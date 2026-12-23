@@ -1,4 +1,4 @@
-import { DESTINATION_MODE, NETWORK, type PublishReview, type ReviewPreview } from '@quaerentor/contracts'
+import { NETWORK, type PublishReview, type ReviewPreview } from '@quaerentor/contracts'
 import { type Clock, failed, type PostBlock, type Result, REVIEW_STATE, STAGE, succeeded } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import type { ReviewEdit, Runs, StoredRun } from '../../runs/index.js'
@@ -6,6 +6,7 @@ import type { PostMedia, WrittenPost, Writings } from '../../writing/index.js'
 import { type DeliveryMessage, messagesOf } from '../domain/delivery.js'
 import { reviewedPost } from '../domain/reviewed-post.js'
 import { nameBlock } from './digest-delivery.js'
+import { anyLiveChannel } from './live-channels.js'
 
 /** The token of `PostReviews` among the providers. */
 export const POST_REVIEWS = Symbol('PostReviews')
@@ -51,12 +52,7 @@ export class PostReviews {
     const run = await this.waiting(owner, botId, runId)
     if (!run.ok) return run
     const posts = await this.writings.postsOf(runId)
-    if (
-      !(await this.anyLive(
-        run.value,
-        posts.map(({ destinationId }) => destinationId)
-      ))
-    )
+    if (!(await anyLiveChannel(this.bots, this.writings, run.value)))
       return failed({ kind: REVIEW_FAILURE.NoLiveChannel })
     const checked = editsOf(posts, edits)
     if (!checked.ok) return checked
@@ -105,7 +101,7 @@ export class PostReviews {
     })
   }
 
-  /** Discards the post that waits: it is in no channel, and its items stay taken. */
+  /** Discards the post that waits: it is in no channel, and its items stay taken or are freed, as the rules it was written under say (task 24.4). */
   async discard(owner: BotOwner, botId: string, runId: string): Promise<Result<StoredRun, ReviewFailure>> {
     const run = await this.waiting(owner, botId, runId)
     if (!run.ok) return run
@@ -118,18 +114,10 @@ export class PostReviews {
     const run = await this.runs.ofBot(owner, botId, runId)
     if (run?.review === undefined) return failed({ kind: REVIEW_FAILURE.NotFound })
     const { state, expiresAt } = run.review
-    if (state !== REVIEW_STATE.Waiting || expiresAt <= this.clock.now()) return failed({ kind: REVIEW_FAILURE.Decided })
+    // A post with no expiry waits on; one whose time is up is the wait's to end, not a person's
+    if (state !== REVIEW_STATE.Waiting || (expiresAt !== undefined && expiresAt <= this.clock.now()))
+      return failed({ kind: REVIEW_FAILURE.Decided })
     return succeeded(run)
-  }
-
-  /** Whether any of the destinations the post was built for is live in the bot's settings of now. */
-  private async anyLive(run: StoredRun, destinationIds: readonly string[]): Promise<boolean> {
-    const newest = await this.bots.newestOf(run.userId, run.botId)
-    return (
-      newest?.configuration.destinations.some(
-        ({ id, mode }) => mode === DESTINATION_MODE.Live && destinationIds.includes(id)
-      ) ?? false
-    )
   }
 }
 

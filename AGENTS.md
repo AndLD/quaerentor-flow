@@ -32,7 +32,7 @@ cite by its role (the branches, the coverage gate, the commands) is in the [proj
 | asked to review the security of the project (not the diff of one change) | [`harness/core/procedures/security-review.md`](./harness/core/procedures/security-review.md) |
 | starting or resuming a phase or a task of the development plan, before any other work on it | [`harness/core/procedures/start-task.md`](./harness/core/procedures/start-task.md) |
 | the project takes a new version of the framework, adopts it from the copy of a first harness, or has found a defect in the framework | [`harness/core/procedures/update-framework.md`](./harness/core/procedures/update-framework.md) |
-| the owner asks to run or continue a flow by waves ("Run flow N by waves"), or when the flow you orchestrate has its wave map switched on, to start its independent steps and tasks at once, row by row | [`docs/engineering/procedures/run-flow-waves.md`](./docs/engineering/procedures/run-flow-waves.md) |
+| the owner asks to run or continue a flow by waves ("Run flow N by waves"), when they ask to run or continue one ("Run flow N", "Continue flow N") and the project's default (`waves.default` in `harness-custom.json`) or the flow's own switch says waves, to start its independent steps and tasks at once, row by row | [`docs/engineering/procedures/run-flow-waves.md`](./docs/engineering/procedures/run-flow-waves.md) |
 <!-- harness:end procedures -->
 
 ---

@@ -5,6 +5,8 @@ model User {
   subject             String?              @unique
   /// The address the identity provider confirmed, as of the last sign-in
   email               String?
+  /// Whether the identity provider had a proof of the email at the last sign-in; the waiting list lets in only those who have it (task 13.16)
+  emailConfirmed      Boolean              @default(true) @map("email_confirmed")
   /// What the user is called, as they wrote it; none until they set one
   name                String?
   /// The key of the user's avatar in the file storage, `avatars/<uuid>.jpg`, never an address; none without an avatar
@@ -52,6 +54,8 @@ model User {
   notifications       Notification[]
   notificationChoices NotificationChoice[]
   emails              EmailLog[]
+  legalAcceptances    LegalAcceptance[]
+  waitlistGroup       WaitlistGroupMember?
 
   @@map("users")
 }
@@ -110,4 +114,35 @@ model SignUpSettings {
   updatedAt   DateTime @map("updated_at") @db.Timestamptz(3)
 
   @@map("sign_up_settings")
+}
+
+/// A person's acceptance of one legal page at a version (task 14.5). It is made at the sign-up under the email, before the account has a
+/// record, and the first sign-in gives it its user; the email of one that no user took is deleted after a month.
+model LegalAcceptance {
+  id         String   @id @db.Uuid
+  /// The email as it was signed up with, in lower case
+  email      String
+  userId     String?  @map("user_id") @db.Uuid
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// terms or privacy
+  document   String
+  /// The version accepted: the day it took effect
+  version    String
+  acceptedAt DateTime @map("accepted_at") @db.Timestamptz(3)
+
+  @@index([email])
+  @@index([userId])
+  @@map("legal_acceptances")
+}
+
+/// How many times one thing was asked in one window of time, to limit a route (I-153): `key` is the keyed hash of the address or of the email,
+/// with the name of the limit, so that no address or email is kept. A window is deleted a day after it ends.
+model RequestCount {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  count       Int
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("request_counts")
 }

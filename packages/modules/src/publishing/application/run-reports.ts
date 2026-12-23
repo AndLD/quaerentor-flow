@@ -193,17 +193,21 @@ function postsOf(
   return written.map((post) => {
     const delivery = delivered.find(({ destinationId }) => destinationId === post.destinationId)
     const channel = configuration?.destinations.find(({ id }) => id === post.destinationId)?.channel
+    // A post that the retention emptied (a preview's, a test run's, a channel test's) has no text to show, even where a delivery recorded
+    // its messages; a published post keeps its messages
+    const deletedAt = delivery?.deletedAt ?? post.deletedAt
     return {
       destinationId: post.destinationId,
       channel: delivery?.chat ?? channel ?? post.destinationId,
       state: delivery?.state ?? DELIVERY_STATE.Pending,
       ...(delivery?.error !== undefined && { error: delivery.error }),
-      messages: (
-        delivery?.messages ??
-        reviewMessages(post.blocks, post.media, isDigest(configuration, post.destinationId) ? digestName : undefined)
+      messages: (post.deletedAt !== undefined
+        ? []
+        : (delivery?.messages ??
+          reviewMessages(post.blocks, post.media, isDigest(configuration, post.destinationId) ? digestName : undefined))
       ).map(shownMessage),
       ...(delivery?.deliveredAt !== undefined && { deliveredAt: delivery.deliveredAt.toISOString() }),
-      ...(delivery?.deletedAt !== undefined && { deletedAt: delivery.deletedAt.toISOString() }),
+      ...(deletedAt !== undefined && { deletedAt: deletedAt.toISOString() }),
       // A post that waits for review is shown with its blocks, which its user may change
       ...(waiting && { blocks: post.blocks.map(shownBlock) })
     }

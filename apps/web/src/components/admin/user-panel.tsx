@@ -1,7 +1,7 @@
 'use client'
 
 import { type AdminUserDetail, limitOverrideSchema, UNLIMITED, userTestModeSchema } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
@@ -13,6 +13,7 @@ import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
 import { PendingLabel } from '@/components/account/pending-label'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** What the admin who reads the page may change of the user: their permissions. */
 export interface UserRights {
@@ -21,12 +22,20 @@ export interface UserRights {
 }
 
 /** A user's page: who they are, their bots and usage, the block, and the limits an admin raised for them. */
-export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; rights: UserRights }): JSX.Element {
+export function UserPanel({
+  detail: read,
+  rights,
+  timeZone
+}: {
+  detail: AdminUserDetail
+  rights: UserRights
+  timeZone: string
+}): JSX.Element {
   const t = useTranslations('AdminUsers')
-  const format = useFormatter()
+  const zoned = useZonedTime(timeZone)
   const [detail, setDetail] = useState(read)
   const [presetsApplied, setPresetsApplied] = useState(0)
-  const { user, bots, limits } = detail
+  const { user, bots, limits, legalAcceptances } = detail
   const { usage } = limits
   return (
     <div className="grid gap-6">
@@ -36,7 +45,7 @@ export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; r
           <span>{t('plan', { plan: user.plan })}</span>
           <span>
             {t('registered', {
-              date: format.dateTime(new Date(user.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
+              date: zoned.day(user.createdAt)
             })}
           </span>
           {user.admin && <span>{t('admin')}</span>}
@@ -56,6 +65,27 @@ export function UserPanel({ detail: read, rights }: { detail: AdminUserDetail; r
                   {t(`botState.${bot.state}`)}
                   {bot.pauseReason !== undefined && `, ${t(`pausedBy.${bot.pauseReason}`)}`}
                 </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SettingsCard>
+      <SettingsCard title={t('legalTitle')} lead={t('legalLead')}>
+        {legalAcceptances.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('legalNone')}</p>
+        ) : (
+          <ul className="grid gap-2">
+            {legalAcceptances.map(({ document, version, acceptedAt }) => (
+              <li
+                key={`${document}-${version}-${acceptedAt}`}
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
+              >
+                <span className="break-words">
+                  {t(`legalDocument.${document}`)}, {t('legalVersion', { version })}
+                </span>
+                <time dateTime={acceptedAt} className="text-sm text-muted-foreground">
+                  {zoned.time(acceptedAt)}
+                </time>
               </li>
             ))}
           </ul>

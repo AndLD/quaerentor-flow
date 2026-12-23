@@ -16,9 +16,9 @@ const mockMethods = jest.fn<Promise<{ google: boolean }>, []>()
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/session/sign-in-methods', () => ({ readSignInMethods: () => mockMethods() }))
-const mockOpen = jest.fn<Promise<boolean>, []>()
+const mockOpen = jest.fn<Promise<{ open: boolean; waitingList: boolean }>, []>()
 
-jest.mock('../../src/lib/session/sign-up-status', () => ({ isSignUpOpen: () => mockOpen() }))
+jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () => mockOpen() }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/sign-in',
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
@@ -46,7 +46,7 @@ const params = (locale: string): Promise<{ locale: string }> => Promise.resolve(
 beforeEach(() => {
   mockSession.mockResolvedValue(null)
   mockMethods.mockResolvedValue({ google: false })
-  mockOpen.mockResolvedValue(true)
+  mockOpen.mockResolvedValue({ open: true, waitingList: false })
 })
 
 describe('the account pages', () => {
@@ -108,7 +108,7 @@ describe('the account pages', () => {
   })
 
   it('say that the sign-up is closed, with no form, while the admins have closed it', async () => {
-    mockOpen.mockResolvedValue(false)
+    mockOpen.mockResolvedValue({ open: false, waitingList: false })
     renderIn('en', await SignUpPage({ params: params('en') }))
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('The sign-up is closed')

@@ -12,7 +12,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import type { TOPIC_EXAMPLES } from '@/lib/guide/steps'
-import { useRunTime } from '../runs/use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { RefusedTopic } from './refused-topic'
 import { ResidenceQuestion } from './residence-question'
 import { SamplePost } from './sample-post'
@@ -49,7 +49,7 @@ function blocked(mode: TestMode): 'closed' | 'region' | 'used' | 'today' | 'busy
 export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }: TestCardProps): JSX.Element {
   const t = useTranslations('Test')
   const router = useRouter()
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
   const start = useApiForm({
     schema: NOTHING,
@@ -91,14 +91,17 @@ export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }:
               : t(`blocked.${reason}`)}
           </p>
           <SamplePost example={example} />
-          <Link href={KEYS_PATH} className="w-fit font-medium underline underline-offset-4">
+          <Link href={KEYS_PATH} className="tap-line w-fit font-medium underline underline-offset-4">
             {t('addKey')}
           </Link>
           {(reason === 'busy' || reason === 'today') && <WaitButton waiting={mode.waiting} />}
         </>
       )}
       {lastRunId !== null && (
-        <Link href={`/app/bots/${botId}/runs/${lastRunId}`} className="w-fit font-medium underline underline-offset-4">
+        <Link
+          href={`/app/bots/${botId}/runs/${lastRunId}`}
+          className="tap-line w-fit font-medium underline underline-offset-4"
+        >
           {t('lastPost')}
         </Link>
       )}

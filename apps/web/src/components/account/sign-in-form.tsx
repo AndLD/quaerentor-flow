@@ -6,6 +6,7 @@ import { type JSX, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { LOCALES } from '@/i18n/locales'
 import { Link, useRouter } from '@/i18n/navigation'
+import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics/events'
 import { createApiClient } from '@/lib/api/client'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -46,6 +47,7 @@ export function SignInForm({
 
   // The person goes where they were going, in the language of their own account
   const enter = (account: Pick<Account, 'language'>): void => {
+    trackEvent(ANALYTICS_EVENT.SignedIn)
     router.replace(next ?? AREA_PATH.Cabinet, {
       locale: LOCALES.find((known) => known === account.language) ?? locale
     })
@@ -102,7 +104,7 @@ export function SignInForm({
       title={t('title')}
       footer={
         <>
-          <Link href="/reset-password" className="underline">
+          <Link href="/reset-password" className="tap-line underline">
             {t('forgot')}
           </Link>
           <p>

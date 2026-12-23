@@ -12,7 +12,7 @@ function KeysTitle(): JSX.Element {
   const t = useTranslations('Keys')
   return (
     <header className="grid gap-2">
-      <Link href={AREA_PATH.Cabinet} className="text-sm underline-offset-4 hover:underline">
+      <Link href={AREA_PATH.Cabinet} className="tap-line text-sm underline-offset-4 hover:underline">
         {t('back')}
       </Link>
       <h1 className="text-2xl font-semibold">{t('title')}</h1>

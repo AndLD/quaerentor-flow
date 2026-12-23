@@ -60,3 +60,12 @@ export async function chooseAtGoogle(page: Page, email: string): Promise<void> {
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Continue' }).click()
 }
+
+const ACCEPT_TERMS = { uk: 'Прийняти й іти далі', en: 'Accept and go on' } as const
+
+/** A person new to the service who signed up with Google is asked to accept the terms of use and the privacy policy (task 14.5): they do. */
+export async function acceptTerms(page: Page, language: Language): Promise<void> {
+  await expect(page).toHaveURL(new RegExp(`/${language}/accept-terms`))
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: ACCEPT_TERMS[language] }).click()
+}

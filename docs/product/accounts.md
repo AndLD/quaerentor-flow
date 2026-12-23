@@ -16,6 +16,20 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
     join the waiting list; with the cap off, there is no limit.
 - An admin approves a person of the waiting list, past the cap too. A person on the waiting list signs in (with Google as well) to a page that
   says so, and is told by email when approved.
+- The service limits the sign-up by itself, beside the identity provider's limits: one network address may ask 20 sign-ups an hour and one
+  email 5, counted in windows of an hour (the hours of the clock). Past either the sign-up answers 429 `too_many_attempts`, with the page
+  text "Too many attempts. Try again a little later." in both languages, before the identity provider is asked, and the next hour lets the
+  address or the email in again (an IPv6 address counts by its /64 network, and one mapped from IPv4 as that IPv4 address; anyone can use up an
+  email's 5 for the hour, which is the price of the limit). A sign-up that the closed switch refuses first is not counted. The counts keep a keyed hash of the address or
+  the email, never the value, and are deleted a day after their window. The deployment may set other numbers (`SIGN_UP_LIMIT_PER_ADDRESS_AN_HOUR`
+  and `SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR` of the API). The network address of a request (here and in the test mode's limit per address) is read
+  from the header `X-Forwarded-For` only when the connection comes from a trusted proxy, and from the connection itself otherwise, so a
+  request that reaches the API without the proxy cannot choose its address. The trusted proxies are those of the private networks and the
+  machine itself unless the deployment says others (`API_TRUSTED_PROXIES`: `none`, `loopback`, `private`, addresses and networks), and the client
+  is the entry that many proxies from the end of the header as `API_PROXY_HOPS` says: 1 for the edge proxy alone, 2 with a CDN before it (never more than the proxies there are).
+  The API's port is reachable only through the edge proxy.
+- What a sign-up leaves is pruned by the service's hourly maintenance too: the acceptances of an email that no user took in 30 days, and the
+  counts of the limit.
 - In the development environment sign-up is off, and only admins and the testers they invite have accounts ([environments](./README.md#environments)).
 
 ## Signing in
@@ -53,8 +67,12 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
   the profile, which shows the email and leads to the security page, the language and time zone, the [notification settings](./notifications.md#settings),
   the [API keys](#the-api-keys), the export of the user's data and the deletion of the account.
 
-- The cabinet and the admin area show the times of runs, posts and deliveries, and of the jobs behind them, in the **account's time zone**: in the
-  admin area the admin's own, never the zone of the bot or of its owner.
+- **One rule for every time shown.** The cabinet, the admin area and the notifications write every date and time in the **account's time zone**,
+  the one chosen in the settings: in the admin area the admin's own, never the zone of the bot, of its owner or of the browser, and never a
+  fixed UTC. This holds for the runs, the posts, the deliveries and the jobs behind them, the sessions, the notifications, the audit log, the
+  email log and the dates of creation and of waiting. A **time of day carries its zone** after it (`Dec 20, 2026, 12:30 AM GMT+2`, and `GMT+0` for
+  UTC); a date shown alone is the date in that zone, and a log's time goes to the second. A message of the service's Telegram bot gives a time in the same way, in the zone of
+  the account it is for.
 
 ## The API keys
 
@@ -88,7 +106,7 @@ browser or an account whose time zone is of those countries gets no test run eit
 
 - A user may **export their data** at any time, from the settings: the export is **made at once, as a file** to save, and is kept nowhere. It holds the
   profile, the bots with every version of their configuration (deleted ones too), their runs and the items they took, the posts written and their
-  deliveries, the library entries the user added, and their notifications. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
+  deliveries, the library entries the user added, their notifications, and the versions of the legal pages they accepted, with the time. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
   are not in it either.
 - Before the account is deleted, the export is offered. To delete it the user confirms, and gives the password if the account has one. Deleting it stops
   the user's bots at once and signs the user out everywhere; the posts already published stay in the channels. The data is erased **30 days** later, and

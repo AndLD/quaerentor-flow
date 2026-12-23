@@ -142,6 +142,18 @@ describe('the users of the admin area', () => {
     })
   })
 
+  it('answers the versions of the legal pages a user accepted with their page, none for a user who accepted nothing', async () => {
+    const { admin, store } = setUp()
+    const accepted = [
+      { document: 'terms', version: '2026-12-22', acceptedAt: '2026-12-22T09:00:00.000Z' },
+      { document: 'privacy', version: '2026-12-22', acceptedAt: '2026-12-22T09:00:00.000Z' }
+    ] as const
+    store.acceptances.set(idOf(1), [...accepted])
+
+    expect((await admin.detail(idOf(1)))?.legalAcceptances).toEqual(accepted)
+    expect((await admin.detail(idOf(2)))?.legalAcceptances).toEqual([])
+  })
+
   it('blocks an active user: their sessions end and their active bots are paused, and a second block ends the sessions again', async () => {
     const { admin, store, ended, synced } = setUp()
     store.bots.set(idOf(1), [

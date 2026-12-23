@@ -4,7 +4,7 @@ import type { JSX } from 'react'
 import { SignUpPanel } from '@/components/admin/signup-panel'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readSignUp } from '@/lib/admin/read-admin'
-import { requireAdminPage } from '@/lib/session/guards'
+import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
 function SignUpTitle(): JSX.Element {
@@ -21,13 +21,16 @@ function SignUpTitle(): JSX.Element {
 export default async function SignUpPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   const access = await requireAdminPage(locale, adminPageAt('/signup'))
-  const { settings, waiting } = await readSignUp()
+  const timeZone = await adminTimeZone(locale)
+  const { settings, waiting, groups } = await readSignUp()
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <SignUpTitle />
       <SignUpPanel
         settings={settings}
         waiting={waiting}
+        groups={groups}
+        timeZone={timeZone}
         rights={{
           manage: access.permissions.includes(PERMISSION.SignupManage),
           approve: access.permissions.includes(PERMISSION.WaitlistApprove)

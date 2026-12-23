@@ -1,7 +1,7 @@
 'use client'
 
 import type { ActiveSession } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
@@ -12,8 +12,7 @@ import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { deviceNameOf } from '@/lib/security/device-name'
 import { PendingLabel } from '@/components/account/pending-label'
-
-const DATE_TIME = { dateStyle: 'medium', timeStyle: 'short' } as const
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** One session: its device and its times, and the way to end it from here. */
 function SessionRow({
@@ -27,21 +26,20 @@ function SessionRow({
 }): JSX.Element {
   const t = useTranslations('Security.sessions')
   const working = useTranslations('Security')('working')
-  const format = useFormatter()
   const [api] = useState(() => createApiClient())
   const form = useApiForm({
     schema: z.object({}),
     send: () => api.DELETE('/account/sessions/{sessionId}', { params: { path: { sessionId: session.id } } }),
     onSuccess: onEnded
   })
-  const when = (iso: string): string => format.dateTime(new Date(iso), { ...DATE_TIME, timeZone })
+  const { time: when } = useZonedTime(timeZone)
   const device = deviceNameOf(session.device) ?? t('unknownDevice')
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 border-t pt-4 first:border-t-0 first:pt-0">
       <div className="grid gap-1 text-sm">
         <p className="font-medium">
           {device}
-          {session.current && <span className="ml-2 font-normal text-success">{t('current')}</span>}
+          {session.current && <span className="ml-2 font-normal text-success-text">{t('current')}</span>}
         </p>
         <p className="text-muted-foreground">{t('lastUsed', { when: when(session.lastUsedAt) })}</p>
         <p className="text-muted-foreground">{t('signedIn', { when: when(session.createdAt) })}</p>

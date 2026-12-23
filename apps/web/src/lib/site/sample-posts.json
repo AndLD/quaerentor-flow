@@ -1,0 +1,32 @@
+{
+  "news": {
+    "en": {
+      "madeAt": "2026-12-22",
+      "body": "<b>📰 Technology news: 22 December</b>\n\n<blockquote expandable>🤖 <a href=\"https://www.techrepublic.com/article/this-week-in-tech-ai-coworkers-delivery-robots-and-data-breaches/\">AI agents move into apps and offices, and tests suggest they may invent or alter visual details</a> · TechRepublic\n🤖 <a href=\"https://www.techrepublic.com/article/this-week-in-tech-ai-coworkers-delivery-robots-and-data-breaches/\">Coco’s delivery robots pilot Niantic Spatial’s visual positioning where GPS is unreliable</a> · TechRepublic\n🔒 <a href=\"https://www.techrepublic.com/article/this-week-in-tech-ai-coworkers-delivery-robots-and-data-breaches/\">Australia Post confirms that delivery instructions were accessed in its data breach</a> · TechRepublic</blockquote>"
+    },
+    "uk": {
+      "madeAt": "2026-12-22",
+      "body": "<b>📰 Новини технологій: 22 грудня</b>\n\n<blockquote expandable>🤖 <a href=\"https://www.techrepublic.com/article/this-week-in-tech-ai-coworkers-delivery-robots-and-data-breaches/\">Агенти на ШІ приходять у застосунки й офіси, а тести показують, що вони можуть вигадувати або змінювати деталі зображень</a> · TechRepublic\n🤖 <a href=\"https://www.techrepublic.com/article/this-week-in-tech-ai-coworkers-delivery-robots-and-data-breaches/\">Доставні роботи Coco випробовують візуальне позиціювання Niantic Spatial там, де GPS ненадійний</a> · TechRepublic\n🔒 <a href=\"https://www.techrepublic.com/article/this-week-in-tech-ai-coworkers-delivery-robots-and-data-breaches/\">Australia Post підтвердила, що під час витоку даних були відкриті й інструкції з доставки</a> · TechRepublic</blockquote>"
+    }
+  },
+  "prices": {
+    "en": {
+      "madeAt": "2026-12-22",
+      "body": "<b>📰 Computer hardware prices: 22 December</b>\n\n<blockquote expandable>📈 <a href=\"https://www.noobfeed.com/hardware/gpu-price-ram-ssd-market\">RTX 5090 sells at about $7,100 in the US against a $1,999 launch price, and RTX 5070 Ti at about $1,400 against $749</a> · Noobfeed\n📈 <a href=\"https://www.noobfeed.com/hardware/nvidia-amd-gpu-price-increase\">TSMC could raise GPU manufacturing costs for NVIDIA and AMD by 10–15% from the first quarter of 2027</a> · Noobfeed\n💻 <a href=\"https://www.newegg.com/insider/?p=94066\">Gaming laptop prices are rising in 2026, and every signal points to the increases accelerating</a> · Newegg</blockquote>"
+    },
+    "uk": {
+      "madeAt": "2026-12-22",
+      "body": "<b>📰 Ціни на комп’ютерне залізо: 22 грудня</b>\n\n<blockquote expandable>📈 <a href=\"https://www.noobfeed.com/hardware/gpu-price-ram-ssd-market\">RTX 5090 у США продають приблизно за $7 100 при стартовій ціні $1 999, а RTX 5070 Ti — приблизно за $1 400 при $749</a> · Noobfeed\n📈 <a href=\"https://www.noobfeed.com/hardware/nvidia-amd-gpu-price-increase\">TSMC може подорожчити виробництво графічних чипів для NVIDIA й AMD на 10–15% із першого кварталу 2027 року</a> · Noobfeed\n💻 <a href=\"https://www.newegg.com/insider/?p=94066\">Ігрові ноутбуки дорожчають у 2026 році, і все вказує на те, що подорожчання прискорюється</a> · Newegg</blockquote>"
+    }
+  },
+  "tickets": {
+    "en": {
+      "madeAt": "2026-12-22",
+      "body": "<b>📰 Concert tickets: 22 December</b>\n\n<blockquote expandable>🎟 <a href=\"https://www.ticketnews.com/2026/12/ella-langley-2027-dandelion-tour/\">Ella Langley adds dates to her 2027 Dandelion Tour: tickets went on sale on 10 December, with advance registration for North American shows</a> · Ticketnews\n🎟 <a href=\"https://www.themetalverse.net/rock-metal-tours-announced-december-13-2026/\">Rush’s three extra nights at the Sphere went on general sale on 16 December, and Jack White added 11 spring dates</a> · The Metalverse\n🎟 <a href=\"https://www.aol.com/articles/tyler-childers-snipe-hunt-2026-194554605\">Tyler Childers’ Snipe Hunt tour has an artist presale and a general on-sale date in December</a> · AOL</blockquote>"
+    },
+    "uk": {
+      "madeAt": "2026-12-22",
+      "body": "<b>📰 Квитки на концерти: 22 грудня</b>\n\n<blockquote expandable>🎟 <a href=\"https://www.ticketnews.com/2026/12/ella-langley-2027-dandelion-tour/\">Ella Langley додала дати до туру Dandelion Tour 2027: квитки з’явилися 10 грудня, на концерти в Північній Америці потрібна попередня реєстрація</a> · Ticketnews\n🎟 <a href=\"https://www.themetalverse.net/rock-metal-tours-announced-december-13-2026/\">Три додаткові вечори Rush у Sphere надійшли в загальний продаж 16 грудня, а Jack White додав 11 весняних дат</a> · The Metalverse\n🎟 <a href=\"https://www.aol.com/articles/tyler-childers-snipe-hunt-2026-194554605\">Тур Tyler Childers Snipe Hunt має попередній продаж для фанатів і дату загального продажу в грудні</a> · AOL</blockquote>"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import type { Limit } from '@quaerentor/contracts'
-import type { RunStage, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
+import type { ReviewRules, RunStage, RunState, RunTrigger, SkipReason } from '@quaerentor/kernel'
 import type { StageRecord } from '../domain/run-flow.js'
 import type { TestRunLimits, TestUsage } from '../domain/test-runs.js'
 import type { TimeWindow } from '../domain/time-window.js'
@@ -59,8 +59,8 @@ export interface RunRepository {
       readonly attempts?: number
       /** Why a run that never began its work ends skipped (a queued run of a blocked user's bot). */
       readonly skipReason?: SkipReason
-      /** A run that ends waiting for review: when its post expires, kept with the move in one transaction. */
-      readonly reviewExpiresAt?: Date
+      /** A run that ends waiting for review: the review it starts, kept with the move in one transaction. */
+      readonly review?: NewReview
     }
   ): Promise<StoredRun | null>
   /**
@@ -68,8 +68,13 @@ export interface RunRepository {
    * between the writing and the publishing stage) or discarded. Nothing when the review was decided first or its time is up: a post is decided once.
    */
   decideReview(runId: string, decision: ReviewDecision): Promise<StoredRun | null>
-  /** Expires the reviews whose time is up, with their runs; how many. */
-  expireReviews(at: Date): Promise<number>
+  /** The runs whose post waits and whose time is up, oldest first, at most `limit`: each is then settled by a decision of the wait. */
+  dueReviews(at: Date, limit: number): Promise<StoredRun[]>
+  /**
+   * Claims the reminder of the posts with no expiry whose waiting time has gone by, once for each (the claim is a conditional update, so two
+   * workers never take one post): the runs claimed.
+   */
+  claimReminders(at: Date, limit: number): Promise<StoredRun[]>
   /** Whether the user is blocked: none of their runs goes on. */
   isBlocked(userId: string): Promise<boolean>
   /** The states of a bot's newest scheduled runs that started, newest first. */
@@ -83,7 +88,18 @@ export interface RunRepository {
   keptHosts(botId: string): Promise<KeptHost[]>
 }
 
-/** What decides a waiting post (task 24.1). */
+/** The review a run that ends waiting starts (task 24.4): the rules it was written under and the times they give. */
+export interface NewReview extends ReviewRules {
+  /** When the post expires; none for a post with no expiry. */
+  readonly expiresAt?: Date
+  /** When a post with no expiry is reminded of; none for a post that expires. */
+  readonly remindAt?: Date
+}
+
+/**
+ * What decides a waiting post (task 24.1): its user publishes or discards it, or its time comes to an end (task 24.4) and it is published by
+ * itself (`publish-at-end`) or dropped (`expire`). A person's decision is refused once the time is up, the wait's after it, so the two never meet.
+ */
 export type ReviewDecision =
   | {
       readonly outcome: 'publish'
@@ -93,3 +109,5 @@ export type ReviewDecision =
       readonly edits: readonly ReviewEdit[]
     }
   | { readonly outcome: 'discard'; readonly at: Date; readonly by: string }
+  | { readonly outcome: 'publish-at-end'; readonly at: Date }
+  | { readonly outcome: 'expire'; readonly at: Date }

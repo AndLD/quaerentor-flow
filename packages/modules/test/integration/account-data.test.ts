@@ -315,6 +315,71 @@ describe('the data of an account', () => {
       expect(data.library.map(({ name }) => name)).toEqual(['entry 1 of a', 'entry 2 of a'])
     })
 
+    it("holds the versions of the legal pages the user accepted, the oldest first, and none of another person's or of an unclaimed sign-up", async () => {
+      const first = new Date('2026-12-01T09:00:00Z')
+      await database.legalAcceptance.createMany({
+        data: [
+          {
+            id: id('a', 8, 1),
+            email: 'a@example.com',
+            userId: ANN,
+            document: 'privacy',
+            version: '2026-12-22',
+            acceptedAt: at
+          },
+          {
+            id: id('a', 8, 2),
+            email: 'a@example.com',
+            userId: ANN,
+            document: 'terms',
+            version: '2026-11-01',
+            acceptedAt: first
+          },
+          {
+            id: id('a', 8, 3),
+            email: 'a@example.com',
+            userId: ANN,
+            document: 'terms',
+            version: '2026-12-22',
+            acceptedAt: at
+          },
+          {
+            id: id('a', 8, 4),
+            email: 'a@example.com',
+            userId: null,
+            document: 'terms',
+            version: '2026-10-01',
+            acceptedAt: first
+          },
+          {
+            id: id('b', 8, 1),
+            email: 'b@example.com',
+            userId: BOB,
+            document: 'terms',
+            version: '2026-12-22',
+            acceptedAt: at
+          }
+        ]
+      })
+
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(data.legalAcceptances).toEqual([
+        { document: 'terms', version: '2026-11-01', acceptedAt: first.toISOString() },
+        { document: 'privacy', version: '2026-12-22', acceptedAt: at.toISOString() },
+        { document: 'terms', version: '2026-12-22', acceptedAt: at.toISOString() }
+      ])
+      expect(JSON.stringify(data)).not.toContain('2026-10-01')
+      // A user who accepted nothing has no such part
+      expect(
+        dataExportSchema.parse(await new PrismaDataExportReader(database).read(BOB, at)).legalAcceptances
+      ).toHaveLength(1)
+      await database.legalAcceptance.deleteMany({ where: { userId: BOB } })
+      expect(
+        dataExportSchema.parse(await new PrismaDataExportReader(database).read(BOB, at)).legalAcceptances
+      ).toBeUndefined()
+    })
+
     it('tells of a key or a token only whose it is, its hint and its date, and holds no record, no token and no other user', async () => {
       const text = JSON.stringify(await new PrismaDataExportReader(database).read(ANN, at))
 

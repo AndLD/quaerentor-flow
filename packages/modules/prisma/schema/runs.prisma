@@ -78,8 +78,19 @@ model RunReview {
   userId    String    @map("user_id") @db.Uuid
   /// waiting, published, discarded or expired
   state     String
-  /// When the post expires: 24 hours after it was written
-  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// When the post expires, by the rules it was written under (task 24.4); none for a post with no expiry
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
+  /// The rules the post was written under, which a later change of the bot's settings does not touch: the hours it waits (for no expiry, the hours after which its user is reminded once)
+  waitHours Int       @default(24) @map("wait_hours")
+  /// What is done at the end of the wait: drop or publish
+  atEnd     String    @default("drop") @map("at_end")
+  /// Whether the items of a post that is dropped are freed
+  freeItems Boolean   @default(false) @map("free_items")
+  /// The items of the dropped post were freed, so that a later run may take them again
+  itemsFreed Boolean  @default(false) @map("items_freed")
+  /// When a post with no expiry is to be reminded of, and when it was; one reminder only
+  remindAt  DateTime? @map("remind_at") @db.Timestamptz(3)
+  remindedAt DateTime? @map("reminded_at") @db.Timestamptz(3)
   /// Whether the user changed the text before publishing it
   edited    Boolean   @default(false)
   /// What the user left of each destination's post (an array of `{ destinationId, blocks }`), applied to the written posts when the run publishes
@@ -90,6 +101,7 @@ model RunReview {
   createdAt DateTime  @map("created_at") @db.Timestamptz(3)
 
   @@index([state, expiresAt])
+  @@index([state, remindAt])
   @@index([userId, state])
   @@map("run_reviews")
 }

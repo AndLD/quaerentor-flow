@@ -2,6 +2,7 @@ import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import { type JobQueue, STAGE, type StageConcurrency } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP, STAGE_CONCURRENCY } from '../../nest/index.js'
+import { SIGN_UP_PRUNING, type SignUpLeavings } from '../../accounts/index.js'
 import { NOTIFICATIONS, type Notifications } from '../../notifications/index.js'
 import { STAGE_RETRY } from '../../runs/index.js'
 import { PUBLISHING_STAGE, type PublishingStage } from '../application/publishing-stage.js'
@@ -14,7 +15,8 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     @Inject(PUBLISHING_STAGE) private readonly stage: PublishingStage,
     @Inject(RUNNER_GROUP) private readonly group: string,
     @Inject(STAGE_CONCURRENCY) private readonly concurrency: StageConcurrency,
-    @Inject(NOTIFICATIONS) private readonly notifications: Notifications
+    @Inject(NOTIFICATIONS) private readonly notifications: Notifications,
+    @Inject(SIGN_UP_PRUNING) private readonly signUps: SignUpLeavings
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -35,9 +37,14 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     )
     // The hourly maintenance: the old notifications first, so that a channel that does not answer does not keep them
     await this.queue.consume(maintenanceQueue, async ({ payload }) => {
-      // The posts whose time for review is up are ended on their own, every few minutes
+      // The posts whose time for review is up are ended on their own, and those with no expiry are reminded of, every few minutes
       if (payload.task === MAINTENANCE_TASK.ExpireReviews) {
-        await this.stage.expireReviews()
+        await this.stage.settleReviews()
+        return
+      }
+      // What the sign-up leaves that no one takes: old acceptances and the counts of its limit (I-153)
+      if (payload.task === MAINTENANCE_TASK.PruneSignUps) {
+        await this.signUps.run()
         return
       }
       await this.notifications.deleteOld()

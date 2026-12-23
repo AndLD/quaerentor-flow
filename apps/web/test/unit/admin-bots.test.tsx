@@ -9,7 +9,7 @@ import type {
   RunToClear
 } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import BotsPage from '../../src/app/[locale]/admin/bots/page'
 import BotPage from '../../src/app/[locale]/admin/bots/[botId]/page'
 import AdminRunPage from '../../src/app/[locale]/admin/bots/[botId]/runs/[runId]/page'
@@ -96,8 +96,8 @@ const configuration = {
   schedule: { times: ['09:00', '18:00'] },
   timeZone: 'Europe/Kyiv'
 }
-const detail = (rest: Partial<AdminBot> = {}): AdminBotDetail =>
-  ({ bot: bot(rest), configuration }) as unknown as AdminBotDetail
+const detail = (rest: Partial<AdminBot> = {}, settings: object = {}): AdminBotDetail =>
+  ({ bot: bot(rest), configuration: { ...configuration, ...settings } }) as unknown as AdminBotDetail
 const report = (rest: Partial<Run> = {}): RunDetail => ({
   run: run(rest),
   topics: [],
@@ -161,6 +161,17 @@ beforeEach(() => {
 })
 
 describe('the bots page', () => {
+  it('writes the day a bot was made in the admin’s zone: 23:30 UTC is the next day in Kyiv (I-132)', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.BotsView]))
+    mockPost.mockResolvedValue({
+      data: { bots: [bot({ createdAt: '2026-12-17T23:30:00.000Z' })], next: null },
+      response: { status: 200 }
+    })
+    renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
+
+    expect(screen.getByText('Dec 18, 2026')).toBeInTheDocument()
+  })
+
   it('does not exist without bots.view, and lists the bots with their owners and a link to each', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
     await expect(BotsPage({ params: Promise.resolve({ locale: 'en' }) })).rejects.toThrow('NOT_FOUND')
@@ -249,10 +260,36 @@ describe("a bot's page", () => {
     expect(screen.getByRole('button', { name: 'What are fixed items?' })).toBeInTheDocument()
     expect(screen.getByText('Failed · Run now')).toBeInTheDocument()
     // 10:00 UTC, in Kyiv
-    expect(screen.getAllByRole('link', { name: 'Dec 17, 2026, 12:00 PM' })).not.toHaveLength(0)
+    expect(screen.getAllByRole('link', { name: 'Dec 17, 2026, 12:00 PM GMT+2' })).not.toHaveLength(0)
     expect(
       screen.getAllByRole('link').some((link) => link.getAttribute('href') === `/en/admin/bots/${BOT}/runs/${RUN}`)
     ).toBe(true)
+  })
+
+  it('says what a bot does with a post that waits for review: off, the rules of a wait that ends, and a wait with no end (task 24.4)', async () => {
+    const rules = { waitHours: 6, noExpiry: false, atEnd: 'drop', freeItems: false }
+    const shown = async (settings: object): Promise<void> => {
+      mockGet.mockImplementation((path: string) =>
+        Promise.resolve(
+          path.endsWith('/runs')
+            ? { data: { runs: [] }, response: { status: 200 } }
+            : { data: detail({}, settings), response: { status: 200 } }
+        )
+      )
+      renderIn('en', await BotPage({ params: params() }))
+    }
+
+    await shown({ reviewBeforePublishing: false })
+    expect(screen.getByText('Review before publishing: off')).toBeInTheDocument()
+    cleanup()
+    await shown({ reviewBeforePublishing: true, reviewRules: { ...rules, freeItems: true } })
+    expect(screen.getByText('Review before publishing: waits 6 h, then dropped, its items freed')).toBeInTheDocument()
+    cleanup()
+    await shown({ reviewBeforePublishing: true, reviewRules: { ...rules, atEnd: 'publish' } })
+    expect(screen.getByText('Review before publishing: waits 6 h, then published by itself')).toBeInTheDocument()
+    cleanup()
+    await shown({ reviewBeforePublishing: true, reviewRules: { ...rules, noExpiry: true } })
+    expect(screen.getByText('Review before publishing: no expiry, a reminder after 6 h')).toBeInTheDocument()
   })
 
   it('has no control and no runs for a viewer of bots alone, and tells a bot that has not run', async () => {
@@ -337,7 +374,7 @@ describe("a run's page", () => {
     expect(screen.getByText('@energy_channel')).toBeInTheDocument()
     expect(screen.getByText('Messages that reached the channel: 1 of 2.')).toBeInTheDocument()
     expect(screen.getByText('the post could not be cleared: refused')).toBeInTheDocument()
-    expect(screen.getByText(/Dec 17, 2026, 12:30 AM.*Dec 17, 2026, 12:00 PM/)).toBeInTheDocument()
+    expect(screen.getByText(/Dec 17, 2026, 12:30 AM GMT\+2.*Dec 17, 2026, 12:00 PM GMT\+2/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Show what it takes' })).not.toBeInTheDocument()
   })
 
@@ -367,7 +404,7 @@ describe("a run's page", () => {
       press('Show what it takes')
       await screen.findByText('gone.example')
       expect(screen.getByText(/It is the newest run of the bot/)).toBeInTheDocument()
-      expect(screen.getByText(/^Dec 17, 2026, 12:00 PM, /)).toBeInTheDocument()
+      expect(screen.getByText(/^Dec 17, 2026, 12:00 PM GMT\+2, /)).toBeInTheDocument()
       press('Cancel')
       press('Show what it takes')
       await screen.findByText('gone.example')

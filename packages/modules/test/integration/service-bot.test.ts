@@ -249,7 +249,7 @@ describe("joining a chat to the service's Telegram bot", () => {
     const unreachable = new HttpBotApi('http://127.0.0.1:1', TOKEN)
 
     await expect(unreachable.send('1', 'hi')).rejects.toThrow(
-      new Error('Telegram could not be reached for sendMessage')
+      /^Telegram could not be reached for sendMessage: TypeError$/
     )
   })
 })

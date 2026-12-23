@@ -19,7 +19,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   permissions only, so one added to a section later is given to no existing role.
 - The **super-admin** role holds every permission and cannot be deleted or emptied. The first super-admin is the owner.
 - Every action of an admin is written to the **audit log**: who did what to which object, and when. A refused action that changed nothing is
-  not in it; a run now that is refused but stays among the bot's runs as skipped is, with the reason.
+  not in it; a run now that is refused but stays among the bot's runs as skipped is, with the reason and the **id of that skipped run**, so that
+  the entry is tied to its run and not guessed from the time of the two. Its times are written by the [rule of the time zone](./accounts.md#the-profile-and-the-settings).
 - The server's log keeps a line for every request: the method, the route, the status and the signed-in user's id, with no body, address or
   email, so that who asked for an action of a user's own can be told as well.
 - An admin never acts as a user (no impersonation).
@@ -54,6 +55,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | | `runners.manage` | the runner groups |
 | | `maintenance.manage` | schedule, cancel and start a maintenance |
 | Website | `content.manage` | the content of the website |
+| | `content.visibility` | which public content of the website is [visible](./website.md#what-is-visible) |
+| | `content.preview` | see the hidden content of the website |
 | | `legal.manage` | the versions of the legal pages |
 | Communication | `notices.send` | a notice to every user |
 | | `emails.view` | the email log |
@@ -72,7 +75,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   cannot see it; today's runs and failures; the queues and their failed jobs, which `queues.manage` retries or deletes there, the newest few shown
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
   It also shows [the service's own resources](#the-services-own-resources).
-- **Users:** search; a user's page with their bots, plan and limits; block and unblock; their sessions and multi-factor sign-in (sign them out
+- **Users:** search; a user's page with their bots, plan and limits and the versions of the legal pages they accepted, with the time; block and unblock; their sessions and multi-factor sign-in (sign them out
   everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits); the account deletions waiting out their 30 days (erase now, cancel).
 - **Sign-up:** the switches of sign-up, of the waiting list and of the user cap ([signing up](./accounts.md#signing-up)), and the waiting list
   to approve.
@@ -81,6 +84,12 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   Either permission shows the page, with the active accounts and the people who wait (the longest-waiting 100 first). A removal ends the
   person's sessions and deletes the service's record of them; the identity provider keeps its user, as the service has no key to delete it, so
   signing in again makes a new account, which waits or opens by the switches of that day. An active, blocked or admin account is never removed here.
+  **Letting in by a number** (`waitlist.approve`): the admin types a whole number from 1 and the page first says how many people that is and
+  shows their emails, the longest-waiting first; one press lets them all in. A number above those who wait lets in all of them, and the question
+  says so. A person whose email the identity provider has not confirmed is passed over and stays on the list. Each person is let in as by the
+  button for one (past the cap, told by email, with an entry of their own in the audit log); a person whose approval fails stays on the list
+  and is named, and the others are let in. Beside the button stand the groups let in so far, each with its day and size and how many of it saw a
+  first post and chose real work (the marks of the first setup, [accounts](./accounts.md)), so that the owner sees when to let in the next.
 - **Bots:** every bot, its configuration read-only; pause, resume, run now.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
 - **Posts:** take a post down, send it again; statistics per destination and period.
@@ -89,6 +98,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 - **The defaults:** the default schedule and limits; **the plans** ([plans and limits](./plans-and-limits.md)).
 - **The queues:** their failed jobs, to retry or delete; **the runner groups:** which runner takes which bots, and their health.
 - **The maintenance mode** ([the website](./website.md#the-maintenance-mode)); **a notice** sent to every user: a text in Ukrainian and in English (up to 500 characters each), shown as it will read with the number of people it reaches, and sent once the admin confirms. It goes to the active accounts, not to the people who wait or are blocked, through the notifications, so each person has it in their bell and by email as they chose ([settings](./notifications.md#settings)). It has a line of the audit log, with its words.
+- **Which public content is visible:** a page lists the content that can be hidden, each entry visible or hidden (hidden until an admin switches it), where it is, who switched it last and when, and a link to look at it. `content.visibility` makes an entry visible, after a confirmation, or hides it, at once; `content.preview` opens the hidden content on the website. Each switch is in the audit log ([the website](./website.md#what-is-visible)).
 - **The website's content:** the landing's texts, the questions and answers, the testimonials, the page of the social project; **the legal
   pages:** their versions, and who accepted which.
 - **The email log:** the emails sent, the bounces and the complaints.
@@ -184,7 +194,8 @@ them starts while it does. A scheduled run or a pass of the retention whose time
 
 The **alarm chat** is the admins' private chat in Telegram, in which the service posts its alarms: the admin events that cannot wait
 ([notifications](./notifications.md#for-the-admins)). Messages that fail on the network, on an error of Telegram's server or on a limit of
-requests are tried again with a growing wait; one that still cannot be sent is logged and fails nothing. Users have no such chat.
+requests are tried again with a growing wait; one that still cannot be sent is logged and fails nothing. Users have no such chat. What the chat says of an
+alarm that ends, the bell of the admins says too ([notifications](./notifications.md#for-the-admins)).
 
 Each message starts with a circle in the colour of its severity, then an emoji of its subject. **Red:** something does not work or is about to
 stop; **yellow:** something needs the admins' care while the service works; **green:** all is well again, or a thing succeeded; **blue:** news that

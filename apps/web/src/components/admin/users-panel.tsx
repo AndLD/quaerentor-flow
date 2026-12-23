@@ -1,7 +1,7 @@
 'use client'
 
 import { type AdminUser, type AdminUserList, userSearchSchema } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SearchButton } from '@/components/account/search-button'
@@ -12,11 +12,12 @@ import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** The users of the service: a search by email, name or id, and the list the newest first, a page at a time. */
-export function UsersPanel({ first }: { first: AdminUserList }): JSX.Element {
+export function UsersPanel({ first, timeZone }: { first: AdminUserList; timeZone: string }): JSX.Element {
   const t = useTranslations('AdminUsers')
-  const format = useFormatter()
+  const zoned = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
   const [search, setSearch] = useState('')
   // The search that the list below answers: "show more" asks for the next page of it, not of what is being typed
@@ -45,7 +46,7 @@ export function UsersPanel({ first }: { first: AdminUserList }): JSX.Element {
     {
       key: 'registered',
       heading: t('columns.registered'),
-      cell: (user) => format.dateTime(new Date(user.createdAt), { dateStyle: 'medium', timeZone: 'UTC' })
+      cell: (user) => zoned.day(user.createdAt)
     },
     { key: 'admin', heading: t('columns.admin'), cell: (user) => t(user.admin ? 'yes' : 'no') },
     {

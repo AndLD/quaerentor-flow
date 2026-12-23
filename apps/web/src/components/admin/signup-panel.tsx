@@ -1,15 +1,18 @@
 'use client'
 
 import {
+  type AdmissionResult,
   LARGEST_USER_CAP,
   type SignUpSettings,
   signUpSwitchesSchema,
   type WaitingList,
-  type WaitingPerson
+  type WaitingPerson,
+  type WaitlistGroup
 } from '@quaerentor/contracts'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
+import { AdmitNextCard } from '@/components/admin/admit-next-card'
 import { CheckField } from '@/components/account/check-field'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
@@ -20,6 +23,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** What the admin who reads the page may do: set the switches and remove a person, or approve a person. */
 export interface SignUpRights {
@@ -37,14 +41,28 @@ const capOf = (text: string): number | string => {
 export function SignUpPanel({
   settings: read,
   waiting: readWaiting,
-  rights
+  groups: readGroups,
+  rights,
+  timeZone
 }: {
   settings: SignUpSettings
   waiting: WaitingList
+  groups: readonly WaitlistGroup[]
   rights: SignUpRights
+  timeZone: string
 }): JSX.Element {
   const [settings, setSettings] = useState(read)
   const [waiting, setWaiting] = useState(readWaiting)
+  const [groups, setGroups] = useState(readGroups)
+  const admitted = ({ waiting: changed, groups: kept, admitted: count }: AdmissionResult): void => {
+    setWaiting(changed)
+    setGroups(kept)
+    setSettings((current) => ({
+      ...current,
+      waiting: changed.total,
+      activeAccounts: current.activeAccounts + count
+    }))
+  }
   return (
     <div className="grid gap-6">
       <SwitchesCard
@@ -54,9 +72,11 @@ export function SignUpPanel({
           setSettings(changed)
         }}
       />
+      <AdmitNextCard groups={groups} canAdmit={rights.approve} timeZone={timeZone} onAdmitted={admitted} />
       <WaitingCard
         waiting={waiting}
         rights={rights}
+        timeZone={timeZone}
         onChanged={(changed, approved) => {
           setWaiting(changed)
           setSettings((current) => ({
@@ -150,21 +170,23 @@ function SwitchesCard({
 function WaitingCard({
   waiting,
   rights,
+  timeZone,
   onChanged
 }: {
   waiting: WaitingList
   rights: SignUpRights
+  timeZone: string
   onChanged: (waiting: WaitingList, approved?: boolean) => void
 }): JSX.Element {
   const t = useTranslations('AdminSignUp')
-  const format = useFormatter()
+  const zoned = useZonedTime(timeZone)
   const columns: [Column<WaitingPerson>, ...Column<WaitingPerson>[]] = [
     { key: 'email', heading: t('columns.email'), cell: (person) => person.email ?? person.id },
     { key: 'name', heading: t('columns.name'), cell: (person) => person.name ?? '—' },
     {
       key: 'since',
       heading: t('columns.since'),
-      cell: (person) => format.dateTime(new Date(person.waitingSince), { dateStyle: 'medium', timeZone: 'UTC' })
+      cell: (person) => zoned.day(person.waitingSince)
     },
     {
       key: 'actions',

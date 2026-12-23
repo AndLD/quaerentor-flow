@@ -25,7 +25,7 @@ product specification's answer to Q19 and the permissions its answer to Q20. Whe
 | [13.13](./13.13.md) | Review the source library in the admin area: approve users' sources for suggestions, edit sources, feeds and tags, and see the dead feeds | C2 | 3 | ⬜ |
 | [13.14](./13.14.md) | Edit the default schedule and limits of the service in the admin area | C2 | 2 | ⬜ |
 | [13.15](./13.15.md) | Say why the admin area is closed and what opens it, and mark the admins without an authenticator app | C2 | 1 | ✅ |
-| [13.16](./13.16.md) | Let in the next people of the waiting list by a number that the admin types, those who have waited longest first | C1 | 1 | ⬜ |
+| [13.16](./13.16.md) | Let in the next people of the waiting list by a number that the admin types, those who have waited longest first | C1 | 1 | ✅ |
 | [13.17](./13.17.md) | Keep the use of resources for 30 days and show it on the dashboard as charts that refresh every 10 seconds | C2 | 5 | ✅ |
 | [13.18](./13.18.md) | Let an admin set any limit of a user to unlimited | C2 | 3 | ✅ |
 | [13.19](./13.19.md) | Let the admins keep presets of limits and apply one to a user | C2 | 3 | ✅ |

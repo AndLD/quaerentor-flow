@@ -8,7 +8,7 @@ import {
 import { failed, type Result } from '@quaerentor/kernel'
 import { type BotOwner, type Bots } from '../../bots/index.js'
 import type { RunReport, RunReports } from '../../publishing/index.js'
-import { RUN_FAILURE, type RunFailure, type Runs, type StoredRun } from '../../runs/index.js'
+import { RUN_FAILURE, type RunRefusal, type Runs, type StoredRun } from '../../runs/index.js'
 import type { AdminBotRecord, BotAdminStore } from './bot-admin-store.js'
 import { CLEARING_REFUSAL, type ClearingResult, type RunClearing } from './run-clearing.js'
 
@@ -76,9 +76,9 @@ export class BotAdmin {
   }
 
   /** Runs the bot now, refused as its owner's "run now" is. */
-  async run(botId: string): Promise<Result<StoredRun, RunFailure>> {
+  async run(botId: string): Promise<Result<StoredRun, RunRefusal>> {
     const record = await this.store.find(botId)
-    return record === null ? failed(RUN_FAILURE.NotFound) : this.runs.runNow(ownerOf(record), botId, true)
+    return record === null ? failed({ failure: RUN_FAILURE.NotFound }) : this.runs.runNowByAdmin(ownerOf(record), botId)
   }
 
   /** A bot's newest runs; nothing when there is no such bot. */

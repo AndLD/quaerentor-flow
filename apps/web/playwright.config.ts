@@ -1,5 +1,14 @@
 import { defineConfig, devices } from '@playwright/test'
-import { PORTS, SITE_URL } from './e2e/support/ports'
+import { PHONE_WIDTH } from './e2e/support/phone'
+import {
+  PORTS,
+  SEARCH_CONSOLE_CODE,
+  SEARCH_ORIGIN,
+  SITE_URL,
+  SUPPORT_URL,
+  UMAMI_SCRIPT_URL,
+  UMAMI_WEBSITE_ID
+} from './e2e/support/ports'
 
 // The end-to-end specs of the web (record 0007): the built app behind an edge like Caddy's, over the built API with a stub of Cognito, a
 // desktop and a 360-pixel phone. CI installs Playwright's Chromium; on a developer's machine the installed Chrome is used, so nothing is
@@ -11,8 +20,19 @@ const CI = Boolean(process.env['CI'])
 const channel = CI ? {} : { channel: 'chrome' }
 // A notice to every user reaches the users of the other specs, which count their notifications: its spec runs alone, after all of them
 const NOTICES = /notices\.spec\.ts/
+// The landing page at each state of the sign-up's switches closes the sign-up to every spec that signs up: it runs last, alone
+const SWITCHES = /landing-switches\.spec\.ts/
+// A number that lets in the next people of the waiting list takes the longest-waiting, whoever they are, so the people of the other specs must not
+// be there: its spec runs alone, last (task 13.16)
+const ADMISSION = /admit-next\.spec\.ts/
+// The public content switched on and off is the service's one state, which every spec that opens the landing page reads: its spec runs alone, last (task 14.14)
+const CONTENT = /content-visibility\.spec\.ts/
+// The pass over every page at 375 pixels (task 14.9) is a project of its own, so that the desktop and the 360-pixel phone do not run it again
+const WIDTH_PASS = /phone-width\.spec\.ts/
+const BY_THEMSELVES = /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
+const PHONE_375 = { ...devices['Pixel 7'], viewport: { width: PHONE_WIDTH, height: 812 } }
 
 const server = (port: number, path: string): { url: string; reuseExistingServer: boolean; timeout: number } => ({
   url: `http://127.0.0.1:${String(port)}${path}`,
@@ -30,10 +50,17 @@ export default defineConfig({
   reporter: CI ? 'github' : 'list',
   use: { baseURL: SITE_URL, trace: 'retain-on-failure', ...channel },
   projects: [
-    { name: 'desktop', testIgnore: NOTICES, use: DESKTOP },
-    { name: 'phone', testIgnore: NOTICES, use: PHONE },
-    { name: 'notices-desktop', testMatch: NOTICES, dependencies: ['desktop', 'phone'], use: DESKTOP },
-    { name: 'notices-phone', testMatch: NOTICES, dependencies: ['notices-desktop'], use: PHONE }
+    { name: 'desktop', testIgnore: [BY_THEMSELVES, WIDTH_PASS], use: DESKTOP },
+    { name: 'phone', testIgnore: [BY_THEMSELVES, WIDTH_PASS], use: PHONE },
+    { name: 'phone-375', testMatch: WIDTH_PASS, use: PHONE_375 },
+    { name: 'notices-desktop', testMatch: NOTICES, dependencies: ['desktop', 'phone', 'phone-375'], use: DESKTOP },
+    { name: 'notices-phone', testMatch: NOTICES, dependencies: ['notices-desktop'], use: PHONE },
+    { name: 'switches-desktop', testMatch: SWITCHES, dependencies: ['notices-phone'], use: DESKTOP },
+    { name: 'switches-phone', testMatch: SWITCHES, dependencies: ['switches-desktop'], use: PHONE },
+    { name: 'admission-desktop', testMatch: ADMISSION, dependencies: ['switches-phone'], use: DESKTOP },
+    { name: 'admission-phone', testMatch: ADMISSION, dependencies: ['admission-desktop'], use: PHONE },
+    { name: 'content-desktop', testMatch: CONTENT, dependencies: ['admission-phone'], use: DESKTOP },
+    { name: 'content-phone', testMatch: CONTENT, dependencies: ['content-desktop'], use: PHONE }
   ],
   webServer: [
     {
@@ -54,7 +81,11 @@ export default defineConfig({
     {
       // The server's output goes to a file as well, which the specs that look for errors in its log read
       command: `mkdir -p test-results && npm run build && npm run start -- --port ${String(PORTS.web)} 2>&1 | tee ${WEB_LOG}`,
-      env: { API_URL: `http://127.0.0.1:${String(PORTS.api)}/api` },
+      env: {
+        API_URL: `http://127.0.0.1:${String(PORTS.api)}/api`,
+        // The landing page's testimonials come from a fixture at build, since the content file is empty until a pull request fills it
+        TESTIMONIALS_FILE: './e2e/fixtures/testimonials.json'
+      },
       ...server(PORTS.web, '/uk')
     },
     {
@@ -65,6 +96,22 @@ export default defineConfig({
         E2E_API_PORT: String(PORTS.api)
       },
       ...server(PORTS.edge, '/uk')
+    },
+    {
+      // A second web server of the same build, started once the first has built it, with the address of the "Support us" link set (task 14.8)
+      // and Umami's script and site (task 14.12): the first has none, so that the link and the cookie notice are absent in every other spec and
+      // present in the specs of the link and of the notice
+      command: `npm run start -- --port ${String(PORTS.supportWeb)}`,
+      env: {
+        API_URL: `http://127.0.0.1:${String(PORTS.api)}/api`,
+        SUPPORT_URL,
+        UMAMI_SCRIPT_URL,
+        UMAMI_WEBSITE_ID,
+        // The same server has the site's address for the search engines (task 14.13): the first is closed to them
+        SITE_ORIGIN: SEARCH_ORIGIN,
+        SEARCH_CONSOLE_CODE
+      },
+      ...server(PORTS.supportWeb, '/uk')
     }
   ]
 })

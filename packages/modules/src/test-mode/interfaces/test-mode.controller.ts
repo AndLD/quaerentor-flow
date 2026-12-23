@@ -8,6 +8,7 @@ import {
   HttpException,
   HttpStatus,
   Inject,
+  Optional,
   NotFoundException,
   Param,
   Post,
@@ -33,6 +34,7 @@ import {
   setupMarkSchema
 } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { addressOf, PROXIES_IN_FRONT, PROXY_TRUST, type AddressedRequest, type ProxyTrust } from '../../http/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { RUN_FAILURE, runAnswerOf } from '../../runs/index.js'
 import { TEST_FAILURE, TEST_MODE, type TestMode, type TestStartRefusal } from '../application/test-mode.js'
@@ -98,29 +100,14 @@ function postRefusal(failure: TestPostFailure): HttpException {
     : new NotFoundException('No such test run')
 }
 
-/** What a request says of where it comes from. */
-interface AddressedRequest {
-  readonly headers: Readonly<Record<string, string | string[] | undefined>>
-  readonly socket: { readonly remoteAddress?: string | undefined }
-}
-
-/**
- * The network address of a request. The edge's proxy sets `X-Forwarded-For` to the address it took the request from, so its last entry is
- * that one, whatever a client sent before it; without a proxy the connection's own is taken.
- */
-export function addressOf({ headers, socket }: AddressedRequest): string | undefined {
-  const forwarded = [headers['x-forwarded-for']].flat().join(',')
-  const last = forwarded.split(',').at(-1)?.trim()
-  return last === undefined || last === '' ? socket.remoteAddress : last
-}
-
 /** The test mode (the routes `getTestMode` to `sendTestPost`). */
 @Controller()
 @UseGuards(SignedIn)
 export class TestModeController {
   constructor(
     @Inject(TEST_MODE) private readonly mode: TestMode,
-    @Inject(TEST_POSTS) private readonly posts: TestPosts
+    @Inject(TEST_POSTS) private readonly posts: TestPosts,
+    @Optional() @Inject(PROXY_TRUST) private readonly proxies: ProxyTrust = PROXIES_IN_FRONT
   ) {}
 
   @Get('bots/:botId/runs/:runId/test-post')
@@ -201,7 +188,7 @@ export class TestModeController {
     @Body(new ZodValidationPipe(startTestRunSchema)) body: StartTestRun,
     @Req() request: AddressedRequest
   ): Answer<Run> {
-    return this.mode.start(user, botId, body.timeZone, addressOf(request), body.wider).then((result) => {
+    return this.mode.start(user, botId, body.timeZone, addressOf(request, this.proxies), body.wider).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })

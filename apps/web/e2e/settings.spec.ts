@@ -11,6 +11,7 @@ import {
 import { pngOf } from './support/png'
 import { TEXTS } from './support/texts'
 import { openUserMenu, signOutByMenu } from './support/menu'
+import { scrollOverflow } from './support/device-width'
 
 const LANGUAGES: readonly Language[] = ['uk', 'en']
 const NEW_PASSWORD = 'another long password'
@@ -295,7 +296,7 @@ for (const language of LANGUAGES) {
         page.getByRole('region', { name: language === 'uk' ? 'Чат у Telegram' : 'Telegram chat' })
       ).toBeVisible()
       await expect(page.getByRole('region')).toHaveCount(6)
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      const overflow = await scrollOverflow(page)
       expect(overflow).toBeLessThanOrEqual(0)
     })
   })

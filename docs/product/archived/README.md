@@ -11,6 +11,7 @@ form; where the two differ, the specification holds.
 | [draft-post-template.html](./draft-post-template.html) | the owner's draft of a Telegram post (2026-12-03), in Telegram HTML (`parse_mode` HTML): the look of a post |
 | [draft-release-0.2.0-0.4.0.txt](./draft-release-0.2.0-0.4.0.txt) | the owner's draft of releases `0.2.0` to `0.4.0` (2026-12-09): the service for many users, its website and admin area, payments, support, a development environment and a referral program; its open points are the questions Q9–Q35 |
 | [design](./design/quaerentor_flow.txt) | the owner's brand material (2026-12-11): the palette, the gradient, the light and dark themes, the status colours and the fonts of Quaerentor Flow ([quaerentor_flow.txt](./design/quaerentor_flow.txt)); the initial logo ([logo_1024.png](./design/logo/initial/logo_1024.png)) and the favicons made from it for Next.js (`favicon-for-app.zip` for `src/app`, `favicon-for-public.zip` for `public`, as [the generator's steps](./design/logo/favicon-setup-instruction.png) say) |
+| [social_project_page_content](./social_project_page_content/README.txt) | the owner's material for the page of the social project "Люди Дії" (2026-12-23): its names, links, cover, ten-second intro video, the organisation's logo, and the transcription of the video about it |
 
 ## The draft of a post
 

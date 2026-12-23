@@ -1,8 +1,9 @@
 import { Controller, Get, Inject, UseGuards } from '@nestjs/common'
-import type { Usage } from '@quaerentor/contracts'
+import type { Plans, Usage } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import type { Answer } from '../../nest/index.js'
 import { USER_LIMITS, type UserLimits } from '../application/user-limits.js'
+import { PLANS } from '../domain/plan.js'
 
 /** The signed-in user's limits and what they use of them (the route `getLimits` of the contracts). */
 @Controller('account/limits')
@@ -13,5 +14,14 @@ export class PlansController {
   @Get()
   read(@CurrentUser() user: User): Answer<Usage> {
     return this.limits.usageOf(user.id)
+  }
+}
+
+/** The plans of the service with their limits (the route `listPlans`), open to everyone: the website's plans page shows what the code defines. */
+@Controller('plans')
+export class PublicPlansController {
+  @Get()
+  list(): Plans {
+    return { plans: Object.entries(PLANS).map(([id, limits]) => ({ id, limits })) }
   }
 }

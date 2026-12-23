@@ -1,0 +1,150 @@
+import { CONTENT_ACCESS, CONTENT_KEY, type ContentAccessKind, type SignUpStatus } from '@quaerentor/contracts'
+import { useTranslations } from 'next-intl'
+import type { JSX } from 'react'
+import { SupportLink } from '@/components/support/support-link'
+import { Button } from '@/components/ui/button'
+import { Card, CardDescription, CardHeader } from '@/components/ui/card'
+import { Link } from '@/i18n/navigation'
+import { contentPathOf } from '@/lib/site/content-catalog'
+import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
+import { TESTIMONIALS } from '@/lib/site/testimonials'
+import { Intro } from './intro'
+import { ExamplePost } from './example-post'
+import { JoinButton } from './join-button'
+import { Section } from './section'
+import { Testimonials } from './testimonials'
+
+/** A titled card with a text: a step, an example, a feature or a plan. */
+function Tile({ title, text }: { title: string; text: string }): JSX.Element {
+  return (
+    <Card className="h-full gap-2 py-5">
+      <CardHeader>
+        <h3 className="text-lg font-semibold">{title}</h3>
+        <CardDescription>{text}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+/**
+ * The landing page (task 14.1, Q17), in the order of the product's website: the promise with the place of the intro video, how it works,
+ * the examples, the features, the testimonials (14.3; hidden while their file is empty), the plans, the questions and the links to the
+ * documentation and the social project. "Support us" (14.8) closes it while its address is set. The links to the legal pages are the footer of every page (14.5).
+ */
+export function Landing({
+  status,
+  supportUrl,
+  socialProject
+}: {
+  status: SignUpStatus
+  supportUrl: string | null
+  /** How the visitor may open the social project's page: none while it is hidden from them, whose card is then not there at all. */
+  socialProject: ContentAccessKind | null
+}): JSX.Element {
+  const site = useTranslations('Site')
+  const t = useTranslations('Landing')
+  const support = useTranslations('Support')
+  const hidden = useTranslations('HiddenContent')
+  return (
+    <div className="flex flex-col gap-16">
+      <section className="flex flex-col items-center gap-6 text-center">
+        <h1 className="text-brand text-4xl sm:text-5xl">{site('title')}</h1>
+        <p className="max-w-2xl text-lg text-muted-foreground">{site('lead')}</p>
+        <JoinButton status={status} />
+        <Intro />
+      </section>
+
+      <Section id="how" title={t('how.title')}>
+        <ol className="grid gap-4 sm:grid-cols-3">
+          {HOW_STEPS.map((step, index) => (
+            <li key={step}>
+              <Tile title={`${String(index + 1)}. ${t(`how.${step}.title`)}`} text={t(`how.${step}.text`)} />
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section id="examples" title={t('examples.title')} lead={t('examples.lead')}>
+        <ul className="grid gap-4 lg:grid-cols-3">
+          {EXAMPLE_SUBJECTS.map((subject) => (
+            <li key={subject} className="flex min-w-0 flex-col gap-3">
+              <Tile title={t(`examples.${subject}.title`)} text={t(`examples.${subject}.text`)} />
+              <ExamplePost subject={subject} signUpOpen={status.open} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="features" title={t('features.title')}>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature) => (
+            <li key={feature}>
+              <Tile title={t(`features.${feature}.title`)} text={t(`features.${feature}.text`)} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Testimonials entries={TESTIMONIALS} />
+
+      <Section id="plans" title={t('plans.title')} lead={t('plans.lead')}>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {LANDING_PLANS.map((plan) => (
+            <li key={plan}>
+              <Tile title={t(`plans.${plan}.title`)} text={t(`plans.${plan}.text`)} />
+            </li>
+          ))}
+        </ul>
+        <Link href={SITE_PATH.Plans} className="w-fit underline underline-offset-4">
+          {t('plans.seeAll')}
+        </Link>
+      </Section>
+
+      <Section id="questions" title={t('questions.title')}>
+        <div className="flex flex-col gap-2">
+          {QUESTIONS.map((question) => (
+            <details key={question} className="rounded-lg border px-4 py-3">
+              <summary className="min-h-6 cursor-pointer font-medium">{t(`questions.${question}.question`)}</summary>
+              <p className="pt-2 text-muted-foreground">{t(`questions.${question}.answer`)}</p>
+            </details>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="more" title={t('more.title')}>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          <li>
+            <Link href={SITE_PATH.Docs} className="block rounded-lg border p-5 underline-offset-4 hover:underline">
+              <span className="block text-lg font-semibold">{t('more.docs.title')}</span>
+              <span className="block text-sm text-muted-foreground">{t('more.docs.text')}</span>
+            </Link>
+          </li>
+          {socialProject !== null && (
+            <li>
+              <Link
+                href={contentPathOf(CONTENT_KEY.SocialProject)}
+                className="block rounded-lg border p-5 underline-offset-4 hover:underline"
+              >
+                <span className="block text-lg font-semibold">{t('more.social.title')}</span>
+                <span className="block text-sm text-muted-foreground">{t('more.social.text')}</span>
+                {socialProject === CONTENT_ACCESS.Preview && (
+                  <span className="mt-2 block text-sm font-medium" data-testid="hidden-content-tag">
+                    {hidden('tag')}
+                  </span>
+                )}
+              </Link>
+            </li>
+          )}
+        </ul>
+      </Section>
+
+      {supportUrl === null ? null : (
+        <Section id="support" title={support('title')} lead={support('lead')}>
+          <Button asChild variant="outline">
+            <SupportLink url={supportUrl} />
+          </Button>
+        </Section>
+      )}
+    </div>
+  )
+}

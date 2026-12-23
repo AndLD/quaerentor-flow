@@ -10,7 +10,7 @@ import { InMemoryJobQueue } from '../../src/queue/index.js'
 import type { LimitStore, PlanRecord } from '../../src/plans/application/limit-store.js'
 import { OVERRIDE_FAILURE, UserLimits } from '../../src/plans/application/user-limits.js'
 import { testsPerDayOf } from '../../src/search/application/data-request-tests.js'
-import { PlansController } from '../../src/plans/interfaces/plans.controller.js'
+import { PlansController, PublicPlansController } from '../../src/plans/interfaces/plans.controller.js'
 import {
   atMost,
   breachedLimit,
@@ -229,6 +229,10 @@ describe("a user's limits", () => {
     store.runsCount = 3
 
     expect(await new PlansController(limitsOf(store)).read(ANN)).toMatchObject({ runsUsed: 3, runsLeft: 0 })
+  })
+
+  it('are listed to everyone as the plans of the code define them', () => {
+    expect(new PublicPlansController().list()).toEqual({ plans: [{ id: 'free', limits: FREE }] })
   })
 })
 

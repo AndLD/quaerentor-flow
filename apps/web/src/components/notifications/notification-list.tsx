@@ -1,22 +1,21 @@
 'use client'
 
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import type { NotificationCentre } from '@/lib/notifications/use-notifications'
 import { useNotificationWords } from '@/lib/notifications/use-words'
 import { NOTIFICATION_SETTINGS_PATH } from '@/lib/session/areas'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { cn } from '@/lib/utils'
 
 /** The list of the notifications, the newest first, with the marking of all of them read and the way to the older ones. */
-export function NotificationList({ centre }: { centre: NotificationCentre }): JSX.Element {
+export function NotificationList({ centre, timeZone }: { centre: NotificationCentre; timeZone: string }): JSX.Element {
   const t = useTranslations('Notifications')
-  const format = useFormatter()
-  const words = useNotificationWords()
+  const { time } = useZonedTime(timeZone)
+  const words = useNotificationWords(timeZone)
   const { items, unread, failed, reload, loadOlder, readAll } = centre
-  // The list opens on the reader's own clock
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
   return (
     <div className="flex flex-col gap-2">
@@ -48,7 +47,7 @@ export function NotificationList({ centre }: { centre: NotificationCentre }): JS
                 <li key={notification.id} className="flex gap-2 py-2">
                   <span
                     aria-hidden="true"
-                    className={cn('mt-1.5 size-2 shrink-0 rounded-full', isUnread && 'bg-primary')}
+                    className={cn('mt-1.5 size-2 shrink-0 rounded-full', isUnread && 'bg-primary-accent')}
                   />
                   <div data-selectable className="min-w-0 break-words">
                     <p className={cn('text-sm', isUnread && 'font-medium')}>
@@ -62,11 +61,7 @@ export function NotificationList({ centre }: { centre: NotificationCentre }): JS
                       </Link>
                     )}
                     <time dateTime={notification.at} className="text-xs text-muted-foreground">
-                      {format.dateTime(new Date(notification.at), {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                        timeZone
-                      })}
+                      {time(notification.at)}
                     </time>
                   </div>
                 </li>
@@ -80,7 +75,7 @@ export function NotificationList({ centre }: { centre: NotificationCentre }): JS
           )}
         </div>
       )}
-      <Link href={NOTIFICATION_SETTINGS_PATH} className="w-fit text-sm underline underline-offset-4">
+      <Link href={NOTIFICATION_SETTINGS_PATH} className="tap-line w-fit text-sm underline underline-offset-4">
         {t('settingsLink')}
       </Link>
     </div>

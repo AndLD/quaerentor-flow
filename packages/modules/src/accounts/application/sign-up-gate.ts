@@ -1,6 +1,6 @@
 import type { Clock } from '@quaerentor/kernel'
-import type { SignUpSwitches } from '../domain/sign-up.js'
-import type { User } from '../domain/user.js'
+import { admissionOf, type SignUpSwitches } from '../domain/sign-up.js'
+import { USER_ACCESS, type User } from '../domain/user.js'
 
 /** The token of `SignUpGate` among the providers. */
 export const SIGN_UP_GATE = Symbol('SignUpGate')
@@ -18,12 +18,11 @@ export interface WaitingAccounts {
   approve(id: string): Promise<User | null>
   /** The accounts that wait, the longest-waiting first. */
   waiting(): Promise<User[]>
+  /** How many accounts are active: the number a cap is held against. */
+  activeCount(): Promise<number>
 }
 
-/**
- * Tells a person that an admin has let them in. The service's own emails come with task 15.5; until then the approval is only logged, and
- * the person sees it at their next sign-in.
- */
+/** Tells a person that an admin has let them in: an email through the queue of the emails, for the admin area and the server's command alike (task 13.16). */
 export interface ApprovalNotice {
   approved(user: User): Promise<void>
 }
@@ -51,6 +50,14 @@ export class SignUpGate {
   /** Whether a new person may sign up now; the cap and the waiting list are the gate's own business. */
   async isOpen(): Promise<boolean> {
     return (await this.settings.switches()).open
+  }
+
+  /** What a visitor is told: whether they may sign up, and whether they would wait for an approval, by the waiting list or by the cap. */
+  async status(): Promise<{ open: boolean; waitingList: boolean }> {
+    const switches = await this.settings.switches()
+    if (!switches.open) return { open: false, waitingList: false }
+    const admission = admissionOf(switches, switches.cap === null ? 0 : await this.accounts.activeCount())
+    return { open: true, waitingList: admission === USER_ACCESS.Waiting }
   }
 
   switches(): Promise<SignUpSwitches> {

@@ -105,12 +105,16 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-117](./I-117.md) | The test `sign-in-devices.test.ts` fails now and then in the pre-push gate | Unclassified | 1 | — |
 | [I-119](./I-119.md) | The cap of a post's items is 100, below the 333 of the owner's bot, whose copy is refused | Unclassified | 2 | — |
 | [I-120](./I-120.md) | A long post is sent to Telegram without pacing, so Telegram may refuse its last messages | Unclassified | 2 | — |
+| [I-122](./I-122.md) | Drop the column `deliveries.retention_days`, which nothing reads or writes since I-113 | Unclassified | 1 | — |
+| [I-123](./I-123.md) | The push gate does not run `check:boundaries`, so a pull request that passed it locally fails on it in CI | Unclassified | 1 | — |
 | [I-125](./I-125.md) | "Run now" pressed while a preview is still writing is skipped, while the cabinet says the run started | Unclassified | 2 | — |
 | [I-126](./I-126.md) | The list of a bot's runs shows the times in UTC, not in the account's time zone | Unclassified | 1 | — |
 | [I-127](./I-127.md) | The audit log of production is empty, and nothing tells who started two previews of a bot | Unclassified | 2 | — |
+| [I-128](./I-128.md) | The retention never deletes the posts of previews and of test runs | Unclassified | 2 | — |
 | [I-129](./I-129.md) | Two worktrees that run the end-to-end tests at once test each other's code | Unclassified | 1 | — |
 | [I-130](./I-130.md) | The test "passes a WebSocket" of `deploy/service/edge.test.mjs` fails now and then | Unclassified | 1 | — |
 | [I-131](./I-131.md) | The lists of runs say "Skipped" without saying which press or schedule it was | Unclassified | 1 | — |
+| [I-132](./I-132.md) | One rule for the time zone of every time shown, and the refused admin run named in its audit entry | Unclassified | 1 | — |
 | [I-133](./I-133.md) | The dashboard's list of failed jobs grows without end and pushes the rest of the page away | Unclassified | 1 | — |
 | [I-134](./I-134.md) | The dashboard says the state of each service in a word, which the eye does not catch in a list | Unclassified | 1 | — |
 | [I-135](./I-135.md) | A run's breakdown has no totals, and its two long sections cannot be folded | Unclassified | 2 | — |
@@ -125,4 +129,26 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-144](./I-144.md) | A bot set up from a sentence in Russian comes back ready, in Ukrainian, without asking the language of its posts | Unclassified | 1 | — |
 | [I-145](./I-145.md) | Run a flow by waves: its independent steps and tasks at once, row by row, until the framework has it | Unclassified | 5 | — |
 | [I-146](./I-146.md) | Clear a wave's worktrees when the wave ends, so the disk does not fill after several waves | Unclassified | 2 | — |
+| [I-147](./I-147.md) | The waves command's `--gate` never reads the usage that it is given, so it always answers ASK | Unclassified | 1 | — |
+| [I-148](./I-148.md) | White text on the primary colour fails contrast, so every primary button is hard to read | Unclassified | 1 | — |
+| [I-149](./I-149.md) | The e2e test "discard a post" of `post-review` fails now and then in the full run | Unclassified | 1 | — |
+| [I-150](./I-150.md) | One lost answer from Telegram raises a red alarm about the service's bot, and the bell never says that it passed again | Unclassified | 3 | — |
+| [I-151](./I-151.md) | The post written for a channel's test outlives the bot's retention: only its delivery is deleted | Unclassified | 1 | — |
+| [I-152](./I-152.md) | Users' acceptances of the legal texts are neither in their data export nor seen by the admins | Unclassified | 2 | — |
+| [I-153](./I-153.md) | `POST /sign-up` has no limit of its own beyond Cognito's | Unclassified | 1 | — |
+| [I-155](./I-155.md) | The legal pages read new settings (`LEGAL_OWNER_*`, with a postal address) instead of the two the owner prepared | Unclassified | 1 | — |
+| [I-156](./I-156.md) | The CI's "static checks" run out of memory in `eslint` now and then, so a green change needs reruns | Unclassified | 1 | — |
+| [I-157](./I-157.md) | `flow-waves --plan` proposes narrow rows by whole apps, against the procedure's wide rows | Unclassified | 2 | — |
+| [I-158](./I-158.md) | No project-wide switch says whether flows run by waves, and nothing keeps a flow's wave map in step with its scope | Unclassified | 2 | — |
+| [I-159](./I-159.md) | The guide counts a copied bot's imported runs of 0.1.1 as its post, so "Post" reads done though the service never posted | Unclassified | 1 | — |
+| [I-160](./I-160.md) | The integration test `redis-resource-samples` takes about two minutes and times out when several workers push at once | Unclassified | 1 | — |
+| [I-161](./I-161.md) | `addressOf` trusts the last `X-Forwarded-For` entry from any sender, so a second proxy puts every user under one address | Unclassified | 1 | — |
+| [I-162](./I-162.md) | The deployment refuses the one Umami value that the owner prepares | Unclassified | 1 | — |
+| [I-163](./I-163.md) | The sitemap leaves out the documentation pages | Unclassified | 1 | — |
+| [I-164](./I-164.md) | The test "tries again when the service does not answer in time" of the Gemini model fails when the machine is loaded | Unclassified | 1 | — |
+| [I-165](./I-165.md) | Green text on a light background fails contrast, at 2.54:1 against the 4.5:1 needed | Unclassified | 1 | — |
+| [I-167](./I-167.md) | The limit of test runs of an address can be passed by changing an IPv6 address | Unclassified | 1 | — |
+| [I-168](./I-168.md) | Two retry tests of Tavily depend on the speed of the machine | Unclassified | 1 | — |
+| [I-169](./I-169.md) | Three tests fail now and then on a busy machine: the items form, the migrations and the edge's `www` redirect | Unclassified | 1 | — |
+| [I-170](./I-170.md) | `worktrees-clear` never frees a finished worktree while the app is open: it takes the app's wrapper process for a use | Unclassified | 1 | — |
 <!-- issue-queue:end -->

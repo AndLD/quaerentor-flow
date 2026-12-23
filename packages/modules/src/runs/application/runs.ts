@@ -4,7 +4,9 @@ import {
   failed,
   type JobQueue,
   type Result,
-  REVIEW_WAITS_MS,
+  DEFAULT_REVIEW_RULES,
+  reviewWaitEnds,
+  type ReviewRules,
   RUN_STATE,
   RUN_TRIGGER,
   type RunStage,
@@ -32,7 +34,7 @@ import {
 import { DEFAULT_TEST_RUN_LIMITS, type TestRunLimits, type TestUsage, testWindow } from '../domain/test-runs.js'
 import { nextTimeWindow } from '../domain/time-window.js'
 import type { CandidateRecord, JudgedCandidate, JudgedCandidateRecord, KeptHost } from './candidate-record.js'
-import type { ReviewDecision, RunRepository, StartOutcome } from './run-repository.js'
+import type { NewReview, ReviewDecision, RunRepository, StartOutcome } from './run-repository.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from './stored-run.js'
 
 /** The limits of the test mode as they are now: those an admin set, else the configuration's, else the service's. */
@@ -79,6 +81,15 @@ export interface TestRefusal {
   readonly opensAt?: Date
 }
 
+/** Why a run did not start, and the skipped run that the refusal left among the bot's runs, where it left one. */
+export interface RunRefusal {
+  readonly failure: RunFailure
+  readonly skippedRunId?: string
+}
+
+const failureOf = (result: Result<StoredRun, RunRefusal>): Result<StoredRun, RunFailure> =>
+  result.ok ? result : failed(result.error.failure)
+
 /** The token of `Runs` among the providers. */
 export const RUNS = Symbol('Runs')
 
@@ -99,17 +110,20 @@ export class Runs {
   ) {}
 
   /** A user's "run now": refused with its reason when the bot is paused, running, or its user's runs are used up. */
-  async runNow(owner: BotOwner, botId: string, byAdmin?: true): Promise<Result<StoredRun, RunFailure>> {
-    const bot = await this.bots.read(owner, botId)
-    if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return this.start(botId, RUN_TRIGGER.Manual, byAdmin)
+  async runNow(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunFailure>> {
+    return failureOf(await this.manualStart(owner, botId))
+  }
+
+  /** An admin's "run now": refused as the owner's is, and a refusal that kept a skipped run among the bot's runs names it (I-132). */
+  runNowByAdmin(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunRefusal>> {
+    return this.manualStart(owner, botId, true)
   }
 
   /** A user's preview: a run that stops before the publishing stage, and is refused as "run now" is. */
   async preview(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return this.start(botId, RUN_TRIGGER.Preview)
+    return failureOf(await this.start(botId, RUN_TRIGGER.Preview))
   }
 
   /**
@@ -119,7 +133,7 @@ export class Runs {
   async testChannel(owner: BotOwner, botId: string, destinationId: string): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId)
+    return failureOf(await this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId))
   }
 
   /**
@@ -202,16 +216,21 @@ export class Runs {
    * when what the run kept is known, is told to the library, which finds the outlets of the bot's items (I-43). With `attempts`, only a stage
    * that was tried no more since is ended.
    */
-  async complete(runId: string, stage: RunStage, final?: RunState, attempts?: number): Promise<boolean> {
+  async complete(
+    runId: string,
+    stage: RunStage,
+    final?: RunState,
+    attempts?: number,
+    reviewRules: ReviewRules = DEFAULT_REVIEW_RULES
+  ): Promise<boolean> {
     const next = NEXT_STAGE[stage]
     const ending = final !== undefined && FINAL_STATES[stage].includes(final) ? final : null
     if (ending === null && next === null)
       throw new Error(`The ${stage} stage ends a run in ${FINAL_STATES[stage].join(' or ')}`)
     const to = ending ?? STAGE_FLOW[stage].during
-    // A post that waits for review expires 24 hours after it was written
-    const reviewExpiresAt =
-      ending === RUN_STATE.AwaitingReview ? new Date(this.clock.now().getTime() + REVIEW_WAITS_MS) : undefined
-    const run = await this.finishStage(runId, stage, to, STAGE_STATE.Done, undefined, attempts, reviewExpiresAt)
+    // A post that waits for review waits by the rules of the bot's configuration it was written under (task 24.4)
+    const review = ending === RUN_STATE.AwaitingReview ? this.newReview(reviewRules) : undefined
+    const run = await this.finishStage(runId, stage, to, STAGE_STATE.Done, undefined, attempts, review)
     if (run !== null && ending === null && next !== null) await this.sendStage(run, next)
     // The items of a preview or a test run are not the bot's: they count in nothing, so no outlet is looked for in them
     if (run !== null && stage === STAGE.Writing && publishes(run.trigger)) {
@@ -224,9 +243,14 @@ export class Runs {
     if (run !== null && kind !== undefined) await this.tellOf(run, kind)
     // A post that waits for review is told to its user, with until when and the way to it; the post's text is in none of the messages
     if (run !== null && ending === RUN_STATE.AwaitingReview && run.review !== undefined) {
-      await this.tellOf(run, NOTIFICATION_KIND.PostAwaitsReview, undefined, {
-        until: run.review.expiresAt.toISOString()
-      })
+      await this.tellOf(
+        run,
+        NOTIFICATION_KIND.PostAwaitsReview,
+        undefined,
+        run.review.expiresAt === undefined
+          ? {}
+          : { until: run.review.expiresAt.toISOString(), waitHours: String(run.review.waitHours) }
+      )
     }
     return run !== null
   }
@@ -276,9 +300,20 @@ export class Runs {
     return this.repository.decideReview(runId, decision)
   }
 
-  /** Ends the waiting of the posts whose 24 hours are up: they are never published; how many. */
-  expireReviews(): Promise<number> {
-    return this.repository.expireReviews(this.clock.now())
+  /** The posts that wait whose time is up, oldest first: the wait ends each of them, by publishing it or dropping it (task 24.4). */
+  dueReviews(limit: number): Promise<StoredRun[]> {
+    return this.repository.dueReviews(this.clock.now(), limit)
+  }
+
+  /**
+   * Reminds the users of the posts with no expiry that have waited as long as their bot's waiting time: one notice for a post, by the user's
+   * channels (task 24.4). The claim of the reminder is one conditional update, so a post is claimed once however many workers run this; how many.
+   */
+  async remindReviews(limit: number): Promise<number> {
+    const claimed = await this.repository.claimReminders(this.clock.now(), limit)
+    for (const run of claimed)
+      await this.tellOf(run, NOTIFICATION_KIND.PostAwaitsReview, 'reminder', { reminder: 'true' })
+    return claimed.length
   }
 
   /** The runs that are not finished and have not moved since `before`. */
@@ -437,22 +472,34 @@ export class Runs {
     })
   }
 
+  private async manualStart(owner: BotOwner, botId: string, byAdmin?: true): Promise<Result<StoredRun, RunRefusal>> {
+    const bot = await this.bots.read(owner, botId)
+    if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
+    return this.start(botId, RUN_TRIGGER.Manual, byAdmin)
+  }
+
   private async start(
     botId: string,
     trigger: RunTrigger,
     byAdmin?: true,
     destinationId?: string
-  ): Promise<Result<StoredRun, RunFailure>> {
+  ): Promise<Result<StoredRun, RunRefusal>> {
     const outcome = await this.startOf(botId, trigger, { byAdmin, destinationId })
     if ('refused' in outcome) {
       if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
         await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })
       }
-      return failed(outcome.refused)
+      return failed({ failure: outcome.refused, ...(outcome.run && { skippedRunId: outcome.run.id }) })
     }
     await this.notifier.settle(outcome.run.userId, RUNS_USED_UP)
     await this.sendStage(outcome.run, STAGE.Search)
     return succeeded(outcome.run)
+  }
+
+  /** The review a post starts waiting in at this moment, by the rules it was written under. */
+  private newReview(rules: ReviewRules): NewReview {
+    const ends = reviewWaitEnds(this.clock.now(), rules.waitHours)
+    return { ...rules, ...(rules.noExpiry ? { remindAt: ends } : { expiresAt: ends }) }
   }
 
   private async finishStage(
@@ -462,7 +509,7 @@ export class Runs {
     state: typeof STAGE_STATE.Done | typeof STAGE_STATE.Failed,
     error?: string,
     attempts?: number,
-    reviewExpiresAt?: Date
+    review?: NewReview
   ): Promise<StoredRun | null> {
     const run = await this.repository.find(runId)
     if (run === null) return null
@@ -474,7 +521,7 @@ export class Runs {
       record: { ...run.stages[stage], state, ...(error !== undefined && { error }), finishedAt: at.toISOString() },
       at,
       ...(attempts !== undefined && { attempts }),
-      ...(reviewExpiresAt !== undefined && { reviewExpiresAt })
+      ...(review !== undefined && { review })
     })
   }
 }

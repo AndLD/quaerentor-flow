@@ -19,25 +19,40 @@ const BLOCKED = /: 403\b/
 const WORDS = {
   en: {
     awaits: (bot: string, until: string, link: string): string =>
-      `A post of “${bot}” waits for your review until ${until}. Open it to read it, change it, publish it or discard it: ${link}`
+      `A post of “${bot}” waits for your review until ${until}. Open it to read it, change it, publish it or discard it: ${link}`,
+    awaitsNoEnd: (bot: string, link: string): string =>
+      `A post of “${bot}” waits for your review, as long as it takes. Open it to read it, change it, publish it or discard it: ${link}`,
+    stillWaits: (bot: string, link: string): string =>
+      `A post of “${bot}” still waits for your review. Open it to publish it or discard it: ${link}`
   },
   uk: {
     awaits: (bot: string, until: string, link: string): string =>
-      `Допис бота «${bot}» чекає на вашу перевірку до ${until}. Відкрийте його, щоб прочитати, змінити, опублікувати чи відхилити: ${link}`
+      `Допис бота «${bot}» чекає на вашу перевірку до ${until}. Відкрийте його, щоб прочитати, змінити, опублікувати чи відхилити: ${link}`,
+    awaitsNoEnd: (bot: string, link: string): string =>
+      `Допис бота «${bot}» чекає на вашу перевірку, доки ви її не зробите. Відкрийте його, щоб прочитати, змінити, опублікувати чи відхилити: ${link}`,
+    stillWaits: (bot: string, link: string): string =>
+      `Допис бота «${bot}» усе ще чекає на вашу перевірку. Відкрийте його, щоб опублікувати чи відхилити: ${link}`
   }
 } as const
 
-/** The moment as a person reads it in their own time zone; the time zone of an account is a name that the platform knows. */
+/**
+ * The moment as a person reads it in their own time zone, which is named after it (the rule of the website's times, I-132); the time zone of
+ * an account is a name that the platform knows.
+ */
 const timeOf = (iso: string, language: ReplyLanguage, timeZone: string): string =>
   new Intl.DateTimeFormat(language === 'uk' ? 'uk-UA' : 'en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'shortOffset',
     timeZone
   }).format(new Date(iso))
 
 /**
  * Tells a user, in their private chat with the service's bot, of an event that the notifications carry to Telegram (task 24.3): that a post
- * waits for their review, with the way to it. It holds no text of the post. Nothing is sent to a user who switched it off, who has not joined
+ * waits for their review (and, for a post with no expiry, still waits), with the way to it. It holds no text of the post. Nothing is sent to a user who switched it off, who has not joined
  * the chat or who left it; a failure of Telegram that passes is the queue's to try again.
  */
 export class TellInChat {
@@ -54,18 +69,22 @@ export class TellInChat {
   /** The job of the chat-notice queue, consumed by every runner that holds the service bot's token. */
   async handle({ userId, kind, params }: ChatNoticeJob): Promise<void> {
     if (kind !== NOTIFICATION_KIND.PostAwaitsReview) return
-    const { botId, runId, botName, until } = params
-    if (typeof botId !== 'string' || typeof runId !== 'string' || typeof until !== 'string') return
+    const { botId, runId, botName, until, reminder } = params
+    if (typeof botId !== 'string' || typeof runId !== 'string') return
     if ((await this.wanting([userId], kind)).length === 0) return
     const chat = await this.chats.chatOfUser(userId)
     const user = await this.userOf(userId)
     if (chat === null || user === null) return
     const link = `${this.siteUrl}/${user.language}/app/bots/${botId}/runs/${runId}`
-    const text = WORDS[user.language].awaits(
-      typeof botName === 'string' ? botName : '',
-      timeOf(until, user.language, user.timeZone),
-      link
-    )
+    const words = WORDS[user.language]
+    const bot = typeof botName === 'string' ? botName : ''
+    // A reminder says the post still waits; a post with no expiry has no moment to name, any other waits until its time is up
+    const text =
+      reminder === 'true'
+        ? words.stillWaits(bot, link)
+        : typeof until === 'string'
+          ? words.awaits(bot, timeOf(until, user.language, user.timeZone), link)
+          : words.awaitsNoEnd(bot, link)
     try {
       await this.api.send(chat.chatId, text)
     } catch (error) {

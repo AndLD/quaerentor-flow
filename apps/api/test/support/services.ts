@@ -1,10 +1,14 @@
 import { systemClock } from '@quaerentor/kernel'
-import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
+import { createFileStorage, createIdentity, DEFAULT_SIGN_UP_LIMITS } from '@quaerentor/modules/accounts'
 import { createDatabase } from '@quaerentor/modules/database'
+import { PROXIES_IN_FRONT } from '@quaerentor/modules/http'
 import { InMemoryJobQueue, InMemoryResourceSamples } from '@quaerentor/modules/queue'
 import { NO_FILES } from '../../../../packages/modules/test/support/accounts/no-files.js'
 import { NO_IDENTITY } from '../../../../packages/modules/test/support/accounts/no-identity.js'
 import type { ApiServices } from '../../src/services.js'
+
+/** The owner that the legal pages name in the tests: made up, like every value here. */
+export const TEST_OWNER = { name: 'Test Owner', address: '1 Test Street, Test City', email: 'owner@example.test' }
 
 /** The services of an API under test: a store that is never reached unless a test gives its own, and no user. */
 export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices => ({
@@ -17,6 +21,9 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   encrypter: null,
   telegramApiUrl: 'http://localhost:9',
   serviceBotName: '',
+  legalOwner: TEST_OWNER,
+  signUpLimits: DEFAULT_SIGN_UP_LIMITS,
+  proxies: PROXIES_IN_FRONT,
   alarms: { send: () => Promise.resolve() },
   emails: { delivers: false, send: () => Promise.resolve({ messageId: null }) },
   siteUrl: 'http://localhost',

@@ -1,6 +1,13 @@
 'use client'
 
-import { API_ERROR_CODE, type Bot, MAX_LOOK_BACK_HOURS, MIN_MINUTES_BETWEEN_RUNS } from '@quaerentor/contracts'
+import {
+  API_ERROR_CODE,
+  type Bot,
+  MAX_LOOK_BACK_HOURS,
+  MIN_MINUTES_BETWEEN_RUNS,
+  REVIEW_AT_END,
+  REVIEW_WAIT_HOURS
+} from '@quaerentor/contracts'
 import { type Limit, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
@@ -52,7 +59,12 @@ export function ScheduleForm({
     const kind = problems[field]
     return kind === undefined
       ? undefined
-      : t(`problem.${kind}`, { hours: MIN_MINUTES_BETWEEN_RUNS / 60, limit: dayLimit, window: MAX_LOOK_BACK_HOURS })
+      : t(`problem.${kind}`, {
+          hours: MIN_MINUTES_BETWEEN_RUNS / 60,
+          limit: dayLimit,
+          window: MAX_LOOK_BACK_HOURS,
+          max: REVIEW_WAIT_HOURS.Max
+        })
   }
   const change = (part: Partial<ScheduleDraft>): void => {
     save.touch()
@@ -176,6 +188,64 @@ export function ScheduleForm({
           }}
         />
         <p className="text-sm text-muted-foreground">{draft.review ? t('reviewOn') : t('reviewOff')}</p>
+        {draft.review && (
+          <>
+            <TextField
+              name="reviewHours"
+              label={t('reviewHours')}
+              hint={
+                draft.reviewNoExpiry ? t('reviewHoursRemind') : t('reviewHoursHint', { max: REVIEW_WAIT_HOURS.Max })
+              }
+              inputMode="numeric"
+              value={draft.reviewHours}
+              error={errorOf('reviewHours')}
+              onChange={(event) => {
+                change({ reviewHours: event.target.value })
+              }}
+            />
+            <CheckField
+              label={t('reviewNoExpiry')}
+              checked={draft.reviewNoExpiry}
+              onChange={(reviewNoExpiry) => {
+                // No expiry has no end to publish at and nothing dropped to free: those choices go back to their defaults
+                change({
+                  reviewNoExpiry,
+                  ...(reviewNoExpiry && { reviewAtEnd: REVIEW_AT_END.Drop, reviewFreesItems: false })
+                })
+              }}
+            />
+            <SelectField
+              name="reviewAtEnd"
+              label={t('reviewAtEnd')}
+              hint={draft.reviewNoExpiry ? t('reviewAtEndNoExpiry') : t('reviewAtEndHint')}
+              value={draft.reviewAtEnd}
+              disabled={draft.reviewNoExpiry}
+              onChange={(event) => {
+                const reviewAtEnd =
+                  event.target.value === REVIEW_AT_END.Publish ? REVIEW_AT_END.Publish : REVIEW_AT_END.Drop
+                change({ reviewAtEnd, ...(reviewAtEnd === REVIEW_AT_END.Publish && { reviewFreesItems: false }) })
+              }}
+            >
+              <option value={REVIEW_AT_END.Drop}>{t('atEnd.drop')}</option>
+              <option value={REVIEW_AT_END.Publish}>{t('atEnd.publish')}</option>
+            </SelectField>
+            <CheckField
+              label={t('reviewFreesItems')}
+              checked={draft.reviewFreesItems}
+              disabled={draft.reviewNoExpiry || draft.reviewAtEnd === REVIEW_AT_END.Publish}
+              onChange={(reviewFreesItems) => {
+                change({ reviewFreesItems })
+              }}
+            />
+            <p className="text-sm text-muted-foreground">{t('reviewItemsHint')}</p>
+            <p className="text-sm text-muted-foreground">{t('reviewKept')}</p>
+            {problems['reviewRules'] !== undefined && (
+              <p role="alert" className="text-sm text-destructive">
+                {errorOf('reviewRules')}
+              </p>
+            )}
+          </>
+        )}
       </SettingsCard>
       <SaveBar save={save} refused={Object.keys(problems).length > 0} />
     </form>

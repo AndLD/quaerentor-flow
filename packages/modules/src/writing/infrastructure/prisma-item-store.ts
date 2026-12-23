@@ -29,7 +29,8 @@ export class PrismaItemStore implements ItemStore {
 
   forRun(botId: string, runId: string): ItemRepository {
     const { database, clock } = this
-    const others = { botId, runId: { not: runId } }
+    // The items of a post that was dropped with its items freed are taken by no one: a later run may take them again (task 24.4)
+    const others = { botId, runId: { not: runId }, freedAt: null }
     return {
       async addRun(items: readonly Item[]): Promise<void> {
         const createdAt = clock.now()

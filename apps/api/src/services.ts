@@ -1,7 +1,9 @@
+import type { LegalOwner } from '@quaerentor/contracts'
 import type { Clock, EmailSender, JobQueue, Logger, ResourceSamples, SecretEncrypter } from '@quaerentor/kernel'
 import type { RunSettings } from '@quaerentor/modules/runs'
-import type { ApiKeyCheck, FileStorage, Identity } from '@quaerentor/modules/accounts'
+import type { ApiKeyCheck, FileStorage, Identity, SignUpLimitSettings } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
+import type { ProxyTrust } from '@quaerentor/modules/http'
 import type { AlarmChannel } from '@quaerentor/modules/notifications'
 import type { Readiness } from './readiness.js'
 
@@ -27,6 +29,12 @@ export interface ApiServices {
   readonly runSettings: RunSettings
   /** The public name of the service's Telegram bot (record 0013), empty where there is none. */
   readonly serviceBotName: string
+  /** The owner the legal pages name (task 14.5), or none where the deployment has not set the details. */
+  readonly legalOwner: LegalOwner | null
+  /** How many sign-ups a window lets through for an address and for an email (I-153). */
+  readonly signUpLimits: SignUpLimitSettings
+  /** The proxies in front of the API, whose `X-Forwarded-For` gives the address of a request (I-161). */
+  readonly proxies: ProxyTrust
   /** The admins' alarm chat (task 15.7). */
   readonly alarms: AlarmChannel
   /** Amazon SES where it is set, else a sender that only logs (task 15.5). */

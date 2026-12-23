@@ -24,7 +24,7 @@ import { startTestRun } from '@/lib/bots/start-test'
 import { useBotSave } from '@/lib/bots/use-bot-save'
 import { markSetup } from '@/lib/setup/mark'
 
-const LINK = 'w-fit font-medium underline underline-offset-4'
+const LINK = 'tap-line w-fit font-medium underline underline-offset-4'
 
 /** Whether another test run can be made now. */
 export const canTestAgain = (mode: TestMode): boolean =>

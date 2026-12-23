@@ -19,7 +19,7 @@ export function SettingsCard({
     <section aria-labelledby={headingId}>
       <Card>
         <CardHeader>
-          <h2 id={headingId} data-selectable={selectable} className="text-lg leading-none font-semibold">
+          <h2 id={headingId} data-selectable={selectable} className="text-lg leading-none font-semibold wrap-anywhere">
             {title}
           </h2>
           {lead !== undefined && <CardDescription data-selectable={selectable}>{lead}</CardDescription>}

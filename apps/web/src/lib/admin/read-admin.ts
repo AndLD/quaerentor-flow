@@ -8,6 +8,7 @@ import type {
   AdminUserDetail,
   AdminUserList,
   AuditList,
+  ContentStateList,
   EmailLogList,
   NoticeAudience,
   RoleList,
@@ -16,12 +17,19 @@ import type {
   ServiceResources,
   SignUpSettings,
   UsageSeries,
-  WaitingList
+  WaitingList,
+  WaitlistGroup
 } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
 const NOT_FOUND = 404
+
+/** The catalog of the public content with each entry's state, asked of the API on the server. */
+export async function readContent(): Promise<ContentStateList['entries']> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/admin/content'), 'the public content')).entries
+}
 
 /** The roles with their permissions and holders, asked of the API on the server. */
 export async function readRoles(): Promise<RoleList['roles']> {
@@ -49,11 +57,23 @@ export async function readUser(userId: string): Promise<AdminUserDetail | null> 
   return answerOf(answer, 'the user')
 }
 
-/** The switches of the sign-up with their counts, and the waiting list, asked of the API on the server. */
-export async function readSignUp(): Promise<{ settings: SignUpSettings; waiting: WaitingList }> {
+/** The switches of the sign-up with their counts, the waiting list and the groups let in by a number, asked of the API on the server. */
+export async function readSignUp(): Promise<{
+  settings: SignUpSettings
+  waiting: WaitingList
+  groups: WaitlistGroup[]
+}> {
   const api = await createServerApi()
-  const [settings, waiting] = await Promise.all([api.GET('/admin/signup'), api.GET('/admin/signup/waiting')])
-  return { settings: await answerOf(settings, 'the sign-up'), waiting: await answerOf(waiting, 'the waiting list') }
+  const [settings, waiting, groups] = await Promise.all([
+    api.GET('/admin/signup'),
+    api.GET('/admin/signup/waiting'),
+    api.GET('/admin/signup/groups')
+  ])
+  return {
+    settings: await answerOf(settings, 'the sign-up'),
+    waiting: await answerOf(waiting, 'the waiting list'),
+    groups: (await answerOf(groups, 'the groups let in')).groups
+  }
 }
 
 /** The first page of every user's bots, the newest first, asked of the API on the server. */

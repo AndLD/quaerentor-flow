@@ -1,5 +1,6 @@
 import { logLevelSchema, portSchema } from '@quaerentor/kernel'
-import { fileStorageEnvironment, identityEnvironment } from '@quaerentor/modules/accounts'
+import { fileStorageEnvironment, identityEnvironment, signUpLimitEnvironment } from '@quaerentor/modules/accounts'
+import { proxyTrustEnvironment } from '@quaerentor/modules/http'
 import { runSettingsEnvironment } from '@quaerentor/modules/runs'
 import { z } from 'zod'
 
@@ -22,6 +23,18 @@ export const environmentSchema = z.object({
     .string()
     .regex(/^[A-Za-z0-9_]{5,32}$|^$/)
     .default(''),
+  /**
+   * Who answers in the terms of use and the privacy policy (task 14.5): the name and the contact email, both or none. With none the pages
+   * say that the service is not open yet, and no new person can sign up. The postal address is optional and shown only when set (I-155).
+   * Never in the repository.
+   */
+  LEGAL_OPERATOR_NAME: z.string().default(''),
+  LEGAL_CONTACT_EMAIL: z.string().default(''),
+  LEGAL_OPERATOR_ADDRESS: z.string().default(''),
+  /** The limits of the sign-up by address and by email in an hour (I-153), beside the user pool's own. */
+  ...signUpLimitEnvironment,
+  /** The proxies in front of the API, whose word about a request's address is taken (I-161); the defaults fit one edge proxy. */
+  ...proxyTrustEnvironment,
   /** The providers of the search and of the model, which check a user's key when it is saved. */
   TAVILY_API_URL: z.url().default('https://api.tavily.com'),
   GEMINI_API_URL: z.url().default('https://generativelanguage.googleapis.com'),

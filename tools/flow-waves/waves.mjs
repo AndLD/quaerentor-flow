@@ -3,7 +3,9 @@
 // being a whole step or one task or issue id of a `tasks` step. The steps stay the flow's record (its State column, `harness flow status`, its log):
 // the map adds nothing to them, so a flow switches between waves and steps at any point and goes on from where the other mode left it.
 // Pure functions on a flow that the framework's parser read, the facts of `harness flow status` and what the files of the tasks say; `cli.mjs` reads them.
+import { ENTRY_HEADING } from '../../harness/tools/lib/flow-check.mjs'
 import { stepIds } from '../../harness/tools/lib/flow-status.mjs'
+import { DEFAULTS } from '../harness-custom/custom.mjs'
 
 /** The two values of a map's switch, named as in the request (`waves: on|off`). */
 export const SWITCH = Object.freeze(['on', 'off'])
@@ -61,11 +63,59 @@ export function parseMap(text, flowNumber) {
 }
 
 /**
+ * The units that workers build now, from the flow's log: the `**Unit:**` of each "step started" entry that no "step ended" entry of the same unit follows.
+ * An entry without the field stands for its step's id; a field may list several units, separated by commas.
+ */
+export function runningUnits(logText) {
+  const from = (logText ?? '').search(/^## Entries\b/m)
+  const running = new Set()
+  if (from < 0) return running
+  let fenced = false
+  let current = null
+  const close = () => {
+    if (!current) return
+    const units = current.units.length ? current.units : [current.step]
+    for (const unit of units) {
+      if (current.started) running.add(unit)
+      else running.delete(unit)
+    }
+  }
+  for (const line of logText.slice(from).split('\n')) {
+    if (/^```/.test(line)) fenced = !fenced
+    if (fenced) continue
+    if (line.startsWith('### ')) {
+      close()
+      const found = line.match(ENTRY_HEADING)
+      const step = found?.[4] ?? found?.[5] ?? null
+      current = step ? { step, started: found[4] !== undefined, units: [] } : null
+    } else if (current) {
+      const unit = line.match(/^\s*-\s*\*\*Unit:\*\*\s*([^·\n]+)/)?.[1]
+      if (unit)
+        current.units = unit
+          .split(',')
+          .map((each) => each.trim())
+          .filter(Boolean)
+    }
+  }
+  close()
+  return running
+}
+
+/**
  * The context the other functions read: the flow, the facts of `gatherFacts`, the truth of `flowTruth` (its steps carry the state to go by), `tasks`, a map
  * of an id to what its file says (`{ needs: string[], sp: number | null, areas: string[] }`), absent for an id without a file, and the entries of the log
- * (`logEntries`), whose "step started" entries without an end name the steps that workers build now.
+ * (`logEntries`), whose "step started" entries without an end name the steps that workers build now, `running`, the units that they build (`runningUnits`), and
+ * `branches`, the remote branches: an id with a branch of its own (`branchedIds`) is claimed by a worker, whatever the plan's files say.
  */
-export function waveContext({ flow, facts, truth, tasks = new Map(), entries = [] }) {
+export function waveContext({
+  flow,
+  facts,
+  truth,
+  tasks = new Map(),
+  entries = [],
+  running = new Set(),
+  branches = []
+}) {
   const builds = new Map(flow.steps.map((step) => [step.id, BUILDS.includes(step.kind) ? stepIds(step, facts) : []]))
   const owner = new Map()
   for (const step of flow.steps) for (const id of builds.get(step.id)) if (!owner.has(id)) owner.set(id, step)
@@ -78,7 +128,8 @@ export function waveContext({ flow, facts, truth, tasks = new Map(), entries = [
   const worked = new Set(
     flow.steps.filter((step) => step.state === RUNNING || open.has(step.id)).map((step) => step.id)
   )
-  return { flow, facts, truth, tasks, builds, owner, stateOf, worked }
+  const branched = branchedIds(branches, [...builds.values()].flat())
+  return { flow, facts, truth, tasks, builds, owner, stateOf, worked, running, branched }
 }
 
 /** The unit an id of a map names: a step (`{ kind: 'step' }`) or an id that a step builds (`{ kind: 'task' }`); null when the flow has neither. */
@@ -94,7 +145,18 @@ export function idDone(id, facts) {
   return facts.statuses.get(id) === DONE && (facts.merged === null || facts.merged.has(id))
 }
 
-const idStarted = (id, facts) => facts.statuses.get(id) === RUNNING || facts.merged?.has(id) === true
+/**
+ * The ids of `ids` that have a branch of their own among the remote branches `refs` (`origin/feature/13.6-search`, `origin/bugfix/I-157-x`): a worker has
+ * claimed them, so the id is started whatever the plan's files say.
+ */
+export function branchedIds(refs, ids) {
+  const escaped = (id) => id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new Set(ids.filter((id) => refs.some((ref) => new RegExp(`/${escaped(id)}-`).test(ref))))
+}
+
+// An id is started by its 🟡 mark, by a branch of its own, or by the log; never by a merged pull request that names it: a record of the plan carries
+// `Plan: <id>` for an id that no worker touched (I-157)
+const idStarted = (id, ctx) => ctx.facts.statuses.get(id) === RUNNING || ctx.branched.has(id) || ctx.running.has(id)
 const stepDone = (stepId, ctx) => ctx.stateOf.get(stepId) === DONE
 
 /** Whether a unit is done: a step by the state to go by, an id by its mark and its merged pull request. */
@@ -165,9 +227,10 @@ export function areasOf(unit, ctx, stated = {}) {
 /**
  * The problems of a map by the rule of a row (I-145): its ids are units of the flow, each once; every step that is not done is held, whole or by the ids it
  * has left; no unit needs one of its own row or of a later row; no two units of a row share an area; a cut, and a unit of a step that stops for the
- * owner, stand alone. A unit that is done is past and is not held to the order.
+ * owner, stand alone; a row with no unit done holds at most `rowLimit` units (`waves.rowLimit` of `harness-custom.json`, six by default). A unit that is done is
+ * past and is not held to the order.
  */
-export function checkMap(map, ctx) {
+export function checkMap(map, ctx, { rowLimit = DEFAULTS.waves.rowLimit } = {}) {
   const problems = []
   const units = []
   const rowOf = new Map()
@@ -218,6 +281,10 @@ export function checkMap(map, ctx) {
   }
   map.rows.forEach((row, index) => {
     const members = units.filter((unit) => unit.row === index)
+    if (members.length > rowLimit && !members.some((unit) => unitDone(unit, ctx)))
+      problems.push(
+        `row ${index + 1}: it holds ${members.length} units, over the row limit of ${rowLimit} (waves.rowLimit)`
+      )
     if (members.length < 2) return
     for (const unit of members.filter(standsAlone))
       problems.push(
@@ -250,8 +317,15 @@ export function unitState(unit, ctx) {
   if (unitDone(unit, ctx)) return { state: UNIT.done, waitingFor: [] }
   const stepState = ctx.stateOf.get(unit.step.id)
   if (HELD.includes(stepState) || HELD.includes(unit.step.state)) return { state: UNIT.held, waitingFor: [] }
-  const started = unit.kind === 'step' ? stepState === RUNNING : idStarted(unit.id, ctx.facts)
-  if (started) return { state: UNIT.running, waitingFor: [] }
+  const started =
+    unit.kind === 'step'
+      ? unit.ids.length
+        ? unit.step.state === RUNNING ||
+          ctx.worked.has(unit.id) ||
+          unit.ids.some((id) => idDone(id, ctx.facts) || idStarted(id, ctx))
+        : stepState === RUNNING
+      : idStarted(unit.id, ctx)
+  if (started || ctx.running.has(unit.id)) return { state: UNIT.running, waitingFor: [] }
   const waitingFor = requirementsOf(unit, ctx)
     .filter((requirement) => !requirementDone(requirement, ctx))
     .map((requirement) => requirement.id)
@@ -302,6 +376,7 @@ export function statusLines(status, flow) {
     lines.push(
       `Current wave: row ${status.current.index + 1} of ${status.rows.length}: ${status.current.units.map(describe).join('; ')}.`
     )
+    lines.push(`Running now: ${status.running.map((unit) => unit.id).join(', ') || 'none'}.`)
     lines.push(`Can start now: ${status.startNow.map((unit) => unit.id).join(', ') || 'none'}.`)
     const next = status.rows[status.current.index + 1]
     if (next) lines.push(`Next wave: row ${next.index + 1}: ${next.units.map((unit) => unit.id).join(', ')}.`)
@@ -325,9 +400,11 @@ export function statusLines(status, flow) {
  * worker yet (a step marked 🟡, or started in the log and not ended, stays whole: its worker builds it); else it stays whole. The units are placed by what they need (a unit before what needs it,
  * in the order of the flow), each in the first row after its needs where it shares no area and that no lone unit holds, else in a new row at the end; a
  * cut, a unit of a step that stops for the owner, and a unit whose areas are not known get a row of their own. A step none of whose ids shares a row is put
- * back whole, at the row of its first or its last id where the rule still holds, so that one worker builds it. Returns `{ map, alone }`, `alone` the units alone for want of their areas.
+ * back whole, at the row of its first or its last id where the rule still holds, so that one worker builds it. A row holds up to `rowLimit` units (wide rows: the
+ * owner's decision of 2026-12-22). Returns `{ map, alone, wide }`, `alone` the units alone for want of their areas, `wide` the step `Needs` that are wider than
+ * their tasks' prerequisites (`wideNeeds`), for the orchestrator to relax.
  */
-export function proposeMap(ctx, { stated = {}, waves = 'off' } = {}) {
+export function proposeMap(ctx, { stated = {}, waves = 'off', rowLimit = DEFAULTS.waves.rowLimit } = {}) {
   const units = []
   for (const step of ctx.flow.steps) {
     if (stepDone(step.id, ctx)) continue
@@ -357,7 +434,8 @@ export function proposeMap(ctx, { stated = {}, waves = 'off' } = {}) {
     const lone = standsAlone(unit) || !areas
     if (!standsAlone(unit) && !areas) alone.push(unit.id)
     const from = Math.max(0, ...needed(unit).map((carrier) => rowOf.get(carrier.id) + 1))
-    const fits = (row) => !row.lone && !lone && row.areas.every((area) => !areas.includes(area))
+    const fits = (row) =>
+      !row.lone && !lone && row.ids.length < rowLimit && row.areas.every((area) => !areas.includes(area))
     let index = rows.findIndex((row, at) => at >= from && fits(row))
     if (index < 0) {
       index = rows.length
@@ -379,15 +457,42 @@ export function proposeMap(ctx, { stated = {}, waves = 'off' } = {}) {
       [step.id],
       ...rest.slice(at)
     ])
-    const fit = candidates.find((rowsOf) => !checkMap({ rows: rowsOf, areas: stated }, ctx).length)
+    const fit = candidates.find((rowsOf) => !checkMap({ rows: rowsOf, areas: stated }, ctx, { rowLimit }).length)
     if (fit) list = fit
   }
   const kept = new Set(list.flat().flatMap((id) => [id, ...(resolveUnit(id, ctx)?.ids ?? [])]))
   const areas = Object.fromEntries(Object.entries(stated).filter(([id]) => kept.has(id)))
   return {
     map: { flow: ctx.flow.number, waves, rows: list, areas },
-    alone: alone.filter((id) => list.flat().includes(id))
+    alone: alone.filter((id) => list.flat().includes(id)),
+    wide: wideNeeds(ctx)
   }
+}
+
+/**
+ * The `Needs` of the steps that build ids and are not done, wider than their tasks' prerequisites (`{ step, need, why }`): step S needs a step T that builds ids,
+ * and no id of S needs an id of T. A step written for the steps mode needs the whole step before it; the map relaxes it to what its tasks truly need
+ * (a D2 decision of `run-flow`). A cut, and any step that builds nothing, is a hard boundary and is never reported; nor is a step whose ids lack a file.
+ */
+export function wideNeeds(ctx) {
+  const wide = []
+  for (const step of ctx.flow.steps) {
+    const ids = ctx.builds.get(step.id) ?? []
+    if (stepDone(step.id, ctx) || !ids.length || ids.some((id) => !ctx.tasks.has(id))) continue
+    const prerequisites = new Set(ids.flatMap((id) => ctx.tasks.get(id).needs))
+    for (const need of step.needs) {
+      const needed = ctx.flow.steps.find((each) => each.id === need)
+      const built = ctx.builds.get(need) ?? []
+      if (!needed || stepDone(need, ctx) || ALONE_KINDS.includes(needed.kind) || !built.length) continue
+      if (built.some((id) => prerequisites.has(id))) continue
+      wide.push({
+        step: step.id,
+        need,
+        why: `step ${step.id} needs step ${need}, but none of ${ids.join(', ')} needs ${built.length > 3 ? `any of the ${built.length} ids of step ${need}` : built.join(', ')}`
+      })
+    }
+  }
+  return wide
 }
 
 /** The map with its switch set: the same map, nothing else changed (the steps keep the record, so a switch converts nothing). */
@@ -449,12 +554,49 @@ export function readTaskFile(text) {
   return { needs: [...new Set(needs)], sp: Number.isFinite(sp) ? sp : null, areas: [...areas] }
 }
 
-/** The area of a path of the repository, or null: `apps/<x>` and `packages/<x>`, `migrations` for the migration chain, a specification file, `deploy`. */
+// The folders of an app's or a package's source that only layer it: the feature is the folder under them
+const LAYERS = Object.freeze([
+  'app',
+  'components',
+  'lib',
+  'application',
+  'domain',
+  'infrastructure',
+  'interfaces',
+  'http'
+])
+// The folders that hold tests: they follow their feature and are never an area of their own
+const TEST_FOLDERS = Object.freeze(['test', 'tests', 'e2e', '__tests__'])
+// A route folder of the web app's router (`[locale]`, `(admin)`) names no feature
+const isRouteWrapper = (segment) => /^[[(].*[\])]$/.test(segment)
+
+/**
+ * The area of a path of the repository, or null. A feature is the first folder under an app's or a package's source, past the folders that only layer it
+ * (`apps/web/src/components/landing` → `web: landing`, `packages/modules/src/writing/domain/x.ts` → `modules: writing`); a file straight in the source is the
+ * app or package alone (`api`). The files that the procedure `run-flow-waves` leaves to Git are never an area: the message files, the generated API client, the
+ * migration chain, `REQUIRED_MIGRATION`, and the plan's generated pages. A specification file, `deploy` and the project's tools (`tooling: <tool>`) are areas too.
+ */
 export function areaOfPath(path) {
-  if (/(^|\/)migrations(\/|$)/.test(path)) return 'migrations'
-  const workspace = path.match(/^(apps|packages)\/([\w-]+)/)
-  if (workspace) return `${workspace[1]}/${workspace[2]}`
+  if (/(^|\/)migrations(\/|$)/.test(path) || /(^|\/)schema-version\.ts$/.test(path)) return null
+  if (/(^|\/)messages\/[\w.-]+\.json$/.test(path) || /\.gen\.[\w.]+$/.test(path)) return null
+  const workspace = path.match(/^(?:apps|packages)\/([\w-]+)\/(.*)$/)
+  if (workspace) {
+    const [, name, rest] = workspace
+    const segments = rest.split('/')
+    if (TEST_FOLDERS.includes(segments[0])) return null
+    // a last segment with an extension is a file, else the path names a folder
+    const folders = /\.\w+$/.test(segments.at(-1)) ? segments.slice(0, -1) : segments
+    const inSource = folders[0] === 'src' ? folders.slice(1) : folders
+    const feature = inSource.find((folder) => !LAYERS.includes(folder) && !isRouteWrapper(folder))
+    if (feature) return `${name}: ${feature}`
+    const layer = inSource.find((folder) => !isRouteWrapper(folder))
+    if (layer) return `${name}: ${layer}`
+    return folders[0] === 'src' ? name : null
+  }
   if (/^docs\/product\/[\w./-]+\.md$/.test(path)) return path
   if (/^deploy\//.test(path)) return 'deploy'
+  const tool = path.match(/^tools\/([\w-]+)\//)
+  if (tool) return `tooling: ${tool[1]}`
+  if (/^\.github\//.test(path)) return 'tooling: ci'
   return null
 }

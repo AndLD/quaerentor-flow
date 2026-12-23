@@ -795,3 +795,610 @@ session that continues the flow reads the flow file, the tail of this log and th
 - The clearing of a wave's worktrees runs from the orchestrator's worktree, which the command keeps, since the app's sessions do not show as processes using theirs.
 - A pull request that changes flow 6's steps changes its map with them and runs `--check`.
 - A step whose ids cannot share a row stays one unit with one worker.
+
+### 2026-12-22 15:34 — step 4h ended: done
+- **Unit:** 4h
+- **Merged:** #544 (24.1), #546 (24.2), #548 (24.3); done: 24.1, 24.2, 24.3.
+- **Not verified:** a separate security review of 24.2 and 24.3 (24.1's Opus review changed four things); the whole of phase 24 at the owner's acceptance (16.9).
+- **Usage after:** 5-hour 0% (resets 2026-12-22T18:30Z) · weekly 76% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 15:34 — decision D1: the choices of step 4h's worker stand
+- A post waits 24 hours; the settings the run took at its start decide the hold; an edit is each channel's blocks as allowlisted Telegram HTML; a `previewReview` route shows what is sent; only the bot's user decides; only the channels live at publishing get the post (none live: refused); `post.awaits_review` is carried by Telegram, on by default; the email names no text of the post. All for review at 16.9.
+- Phase 24 closes with the cut of `0.2.4` (finish-phase), as phase 15 did with `0.2.2`.
+
+### 2026-12-22 15:34 — decision D0: step 4i goes to the command line
+- The app refused the session's start on a turn that another session's end began; the fallback for this step only.
+
+### 2026-12-22 15:34 — step 4i started
+- **Unit:** 4i
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-step-4i (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 0% (resets 2026-12-22T18:30Z) · weekly 76% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 16:25 — step 4i ended: done
+- **Unit:** 4i
+- **Report:** `release/0.2.4` cut and #550 into `main` green (20 of 20); no development version. The migration note was read in full against the orchestrator's list: it holds every item, and adds the way back and the check of a review. The worker added the repository's `tools/` folders to the ignored paths of `docs/migrations/areas.json`, which `harness release` needed: kept.
+- **Usage after:** 5-hour 6% (resets 2026-12-22T18:30Z) · weekly 77% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 16:25 — decision D3: `0.2.4` merged into `main` between two runs of `0.1.1`
+- **Why:** the VM was idle (nothing in its log for four hours), three hours before its 19:00 run; its log was kept as `~/news-bot-0.2.3.log` · **Choice:** #550 merged by merge commit (77a5fb10); Deploy 51076677588 green in all jobs; tag `v0.2.4` pushed at the merge commit; #551 merged `release/0.2.4` back into `develop` (6ac3eac3).
+- **Checked after:** the VM runs `0.2.4` with both start lines; the service's clone is at 77a5fb10, `/api/ready` answers 200 (so the four migrations are in), and the resource samples fill in Redis (94 samples, 16 minutes).
+- **Not checked yet:** a review of a real post, and I-144's manual test against the real model; both at the owner's acceptance (16.9). Phase 24 is closed by the procedure finish-phase in the next record.
+
+### 2026-12-22 16:26 — decision D0: the flow runs by waves from row 5, as the owner asked
+- Step 4j has ended, so the flow goes on by its wave map (`flow-6-service-opened-to-everyone.waves.json`), which `--check` passes. Rows 1 to 4 are done but step 2b, held for the owner (16.10).
+
+### 2026-12-22 16:26 — decision D0: wave 5 gated by hand, the waves command's gate being broken (I-147)
+- `--gate` answers ASK whatever usage it is given (I-147). Its own estimate of the wave is 5-hour 9%, weekly 1.4% (14.1 3 SP, I-122 1 SP, I-123 1 SP); with 6% and 77% used, all three fit under 85% and 90%.
+- I-147 (1 SP, tooling) is filed for a later row: it shares the area `tooling` with I-123, which runs now.
+
+### 2026-12-22 16:26 — decision D0: wave 5 started: 14.1, I-122, I-123
+- **Units:** 14.1, I-122, I-123
+- **Gate:** 5-hour 9%, weekly 1.4% in all; 3 of 3 fit.
+
+### 2026-12-22 16:26 — step 5 started
+- **Unit:** 14.1
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-wave5-14-1 (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 6% (resets 2026-12-22T18:30Z) · weekly 77% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 16:26 — step 5 started
+- **Unit:** I-122
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-wave5-i-122 (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 6% (resets 2026-12-22T18:30Z) · weekly 77% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 16:26 — step 5 started
+- **Unit:** I-123
+- **Executor:** cli, the fallback of session: the app refuses a start on a turn that an automated event began
+- **Worker:** flow-6-wave5-i-123 (fresh, Sonnet 5.5 at high effort)
+- **Usage before:** 5-hour 6% (resets 2026-12-22T18:30Z) · weekly 77% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 17:37 — step 5 ended: partial
+- **Unit:** I-122
+- **Status:** done. #552 drops `deliveries.retention_days`; `REQUIRED_MIGRATION` is now `20261231070000_drop_delivery_retention_days`.
+- **Release note of 0.2.5:** the deploy drops one unused column before the new code runs; no user data is lost; 0.2.3 and 0.2.4 still run on the migrated store, a version before 0.2.3 does not (wording in `issues/archived/I-122.log.md`).
+- **Usage:** Measured use of step 5: 5-hour +9%, weekly +1%; estimated 5-hour 27%, weekly 3.8%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (the three units of wave 5 together, one sample).
+
+### 2026-12-22 17:37 — step 5 ended: partial
+- **Unit:** 14.1
+- **Status:** done. #554, the landing page with a main button that follows the sign-up switches; Lighthouse 92–93/96/100/91 in both languages.
+- **Not verified:** the links to `/docs` and `/social-project` lead to not-found until 14.4 and 14.2; Lighthouse not re-run after the meta description was added.
+- **Deviations:** no Opus review (a read-only field of the public sign-up status; nothing of sign-in, sessions or permissions); `landing-switches` runs alone in its own Playwright projects; the `post-review` e2e test "discard a post" failed once and passed on a rerun.
+
+### 2026-12-22 17:37 — step 5 ended: partial
+- **Unit:** I-123
+- **Status:** done. #553, the push gate runs `check:boundaries` as a project step of `harness-profile.json`; the vendored framework is untouched.
+
+### 2026-12-22 17:37 — decision D2: wave 5's recommendations
+- **My pick, before reading them:** none of wave 5's units left an open decision.
+- **The primary colour fails contrast** (white on #0284c7 is 4.09:1, AA needs 4.5:1): filed as I-148 in 0.2.5, darken `--primary` to #0369a1 or the nearest shade that passes. It is the owner's palette: review later.
+- **The flaky `post-review` "discard a post" test:** filed as I-149 in 0.2.5, beside I-130.
+- **Project steps run after the stack's tests** (a boundary failure shows only after 3–5 minutes): declined for now; reporting it upstream is the owner's (D4).
+- **14.3, 14.5 and 14.8 change `landing.tsx`:** they already sit in rows of their own (7, 8, 9), so no change to the map.
+- **Migration timestamps stay increasing:** taken as a standing note of the briefs.
+
+### 2026-12-22 17:37 — decision D0: wave 5 done; wave 6 next
+- **Worktrees:** wave 5's three and step 4i's are cleared by `worktrees-clear` after this entry.
+
+### 2026-12-22 17:37 — decision D0: wave 6 started: 21.11, I-147
+- **Units:** 21.11 (2 SP), I-147 (1 SP).
+- **Gate:** by hand, because of I-147: estimates 5-hour 5.4%, weekly 0.8%, against 15% and 78% used (stops 85% and 90%): GO.
+- **I-147 widened:** the waves command also names the units already running (a "step started" entry with no "step ended" for its unit), as promised to the owner on 2026-12-22.
+
+### 2026-12-22 17:37 — step 5 started
+- **Unit:** 21.11
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave6-21-11`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 15% (resets 2026-12-22T18:30Z) · weekly 78% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 17:37 — step 5 started
+- **Unit:** I-147
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave6-i-147`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 15% (resets 2026-12-22T18:30Z) · weekly 78% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 17:48 — decision D2: the owner's alarm about the service's bot becomes I-150
+- **What the owner saw:** "A key or the bot of the service failed its check", 15:15 UTC.
+- **What production holds (read only):** the check of the service's Telegram bot failed once as `unavailable` (`getMe` got no answer); the runner's long poll lost Telegram 16 times between 14:56 and 16:00 UTC and none after; the check passed at 15:45 UTC; both service keys passed every check. Nothing to change on the server.
+- **Decision:** I-150 in 0.2.5 (2 SP), a row of its own after I-149: an `unavailable` look raises the alarm only when it fails again, and the bell says when the alarm ends.
+
+### 2026-12-22 18:20 — step 5 ended: partial
+- **Unit:** I-147
+- **Status:** done. #555: `--gate` reads the usage and takes `--plan <subscription>`; the status prints "Running now:" from the log's `**Unit:**` fields, and a running unit is never listed as one that can start.
+- **Usage:** Measured use of step 5: 5-hour +7%, weekly +1%; estimated 5-hour 34.2%, weekly 4.8%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (both units of wave 6, one sample).
+
+### 2026-12-22 18:20 — step 5 ended: partial
+- **Unit:** 21.11
+- **Status:** done. #556, a sample post under each example of the landing page, in both languages, and `service.sh account landing-sample <run id>` to make one from a run.
+- **Deviation:** the six samples were not made by a run of the service (the worker has no key): they were written by hand from a web search of 2026-12-22, under the label "made by a run of a bot".
+
+### 2026-12-22 18:20 — decision D1: 21.11 keeps the chosen example in a cookie
+- **My pick, before the worker's:** a cookie of 30 days; the waiting list is small and the same browser is the common case. The worker suggested the same. A stored field needs a migration for a gain that only a move to another device shows.
+
+### 2026-12-22 18:20 — decision D2: the hand-written samples are remade before the cut of 0.2.5
+- **Why:** a public page may not show a hand-written post under "made by a run of a bot". The cut of 0.2.5 (step 6) waits for six test runs on production (3 examples × 2 languages), `landing-sample` from each, and a reading of each post before they replace `apps/web/src/lib/site/sample-posts.json`; until then 0.2.5 is not cut.
+- **Declined:** I-147's recommendation that the gate exit 1 for WAIT, STOP and ASK: nothing waits on it by script. Taken: the procedure `run-flow-waves` names `--plan <subscription>` and "Running now:" (this record).
+
+### 2026-12-22 18:20 — decision D0: wave 6 done; wave 7 next
+- **Worktrees:** wave 6's two are cleared after this entry.
+
+### 2026-12-22 18:20 — decision D0: wave 7 started: 14.3, I-128
+- **Units:** 14.3, I-128.
+- **Gate:** `flow-waves --gate`, now fixed: GO, 5-hour 22% + 6.5% within 85%, weekly 79% + 1% within 90%.
+
+### 2026-12-22 18:20 — step 5 started
+- **Unit:** 14.3
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave7-14-3`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 22% (resets 2026-12-22T18:30Z) · weekly 79% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 18:20 — step 5 started
+- **Unit:** I-128
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave7-i-128`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 22% (resets 2026-12-22T18:30Z) · weekly 79% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 19:15 — step 5 ended: partial
+- **Unit:** I-128
+- **Status:** done. #559: the retention empties the posts of previews and test runs after 7 days, with their candidates and fixed items; published posts, deliveries and the run rows stay.
+- **Release note of 0.2.5:** the first pass after the deploy empties every such post older than 7 days; count first with `select count(*) from runs where trigger in ('preview','test') and created_at < now() - interval '7 days'` (wording in `issues/archived/I-128.log.md`).
+- **Usage:** Measured use of step 5: 5-hour +6%, weekly +0%; estimated 5-hour 36%, weekly 5%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (both units of wave 7, one sample).
+
+### 2026-12-22 19:15 — step 5 ended: partial
+- **Unit:** 14.3
+- **Status:** done. #558: testimonials in a slider from `apps/web/src/content/testimonials.json`, hidden while it is empty, as it is now.
+
+### 2026-12-22 19:15 — decision D1: wave 7's choices
+- **My pick, before the workers':** 7 days for a preview's or a test run's post, a period of its own; the worker chose the same. A testimonial's name per language (a Cyrillic name reads wrong on the English page): kept.
+- **Filed:** I-151 in 0.2.5 (1 SP, row 9 beside 14.8): a channel's test keeps its written post past the retention.
+- **Declined for now:** a page text of its own for an emptied preview ("Taken down" stays): small gain for web and e2e work in both languages.
+- **For the owner at the release:** the testimonials section shows nothing until a pull request adds an entry.
+
+### 2026-12-22 19:15 — decision D0: wave 7 done; wave 8 next
+- **Worktrees:** wave 7's two are cleared after this entry.
+
+### 2026-12-22 19:15 — decision D0: wave 8 started: 14.5
+- **Gate:** `flow-waves --gate`: GO, 5-hour 28% + 4.3% within 85%, weekly 79% + 0.6% within 90%.
+
+### 2026-12-22 19:15 — step 5 started
+- **Unit:** 14.5
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave8-14-5`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 28% (resets 2026-12-22T18:30Z) · weekly 79% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 20:23 — step 5 ended: partial
+- **Unit:** 14.5
+- **Status:** done. #560: the privacy policy and the terms of use as drafts in both languages, linked from every page's footer and accepted at sign-up; migration `20261231090000_legal_acceptances`. An Opus review found one medium issue (a stranger's sign-up could attach acceptances to a victim's email), fixed before the merge.
+- **Deviation:** `.github/workflows/deploy.yml` and `deploy/sync-github-env.mjs` pass three new secrets, `LEGAL_OWNER_NAME`, `LEGAL_OWNER_ADDRESS`, `LEGAL_OWNER_EMAIL`; the task cannot reach production without them, nothing is loosened: kept.
+- **Usage:** Measured use of step 5: 5-hour +10%, weekly +2%; estimated 5-hour 41.4%, weekly 5.8%. A step over twice its estimate is an escalation (the procedure run-flow, step 7).
+
+### 2026-12-22 20:23 — decision D2: the sign-up opens only with the owner named in the legal texts
+- **My pick, before the worker's:** the legal pages must name the operator; without the three `LEGAL_OWNER_*` values the sign-up stays closed, as built. They are the owner's personal data and are not in `.env.flow-6`: the owner adds them there before the cut of 0.2.5, which waits for them (the sync of `sync-github-env.mjs` sends them as secrets).
+- **D1, taken as built:** every existing user accepts once at their next visit; a failing API reads as accepted, because the acceptance is a consent record, not a permission.
+
+### 2026-12-22 20:23 — decision D2: wave 8's recommendations
+- **Filed in 0.2.5:** I-152 (2 SP, a row of its own): the acceptances go into the data export and the admin's page of a user, as the specification promises. I-153 (1 SP, beside I-148): a limit of its own on `POST /sign-up`, and the pruning of unclaimed acceptance rows on the maintenance schedule.
+- **Filed in 0.2.6:** I-154 (2 SP, in step 7): the "terms changed" notification, needed before the first new version of the texts.
+- **For the owner at 16.9:** read both drafts, above all data kept after erasure (backups, up to 30 days) and liability.
+
+### 2026-12-22 20:23 — decision D0: wave 8 done; wave 9 next
+
+### 2026-12-22 20:23 — decision D0: wave 9 started: 14.8, I-151
+- **Gate:** `flow-waves --gate`: GO, 5-hour 38% + 4.3% within 85%, weekly 81% + 0.7% within 90%.
+
+### 2026-12-22 20:23 — step 5 started
+- **Unit:** 14.8
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave9-14-8`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 20:23 — step 5 started
+- **Unit:** I-151
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that a background task began. Worker `flow-6-wave9-i-151`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 20:37 — decision D2: the legal pages read the values the owner prepared (I-155), and the D2 entry on `LEGAL_OWNER_*` above is withdrawn
+- **What the owner said:** `.env.flow-6` already holds `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, the two that the owner's preparation list (row 7) asked for. 14.5 invented `LEGAL_OWNER_NAME`, `LEGAL_OWNER_ADDRESS` and `LEGAL_OWNER_EMAIL`, all three needed, so the sign-up of 0.2.5 would stay closed. I missed it when I read 14.5's report.
+- **Decision:** I-155 (1 SP, 0.2.5) renames them to the prepared two, both needed; a postal address is optional (`LEGAL_OPERATOR_ADDRESS`), shown only when set. The owner is asked for nothing more. It joins row 9 (its areas are the API, the deployment and the documents; 14.8's is the web).
+
+### 2026-12-22 20:37 — step 5 started
+- **Unit:** I-155
+- **Executor:** session `local_20a7fbed-b890-4d00-8ac3-be936dcb6c3e` (`flow-6-wave9-i-155`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 38% (resets 2026-12-22T18:30Z) · weekly 81% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 21:03 — step 5 ended: partial
+- **Unit:** 14.8
+- **Status:** done. #563: "Support us" in the public header, every footer and a closing section of the landing page, from the optional `SUPPORT_URL` (a variable of `production`, https only); empty, the link shows nowhere.
+- **Usage:** Measured use of step 5: weekly +1%; the fiveHour window reset in between, so that part is cut and counts for nothing; estimated 5-hour 43.2%, weekly 6%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (both command-line units of wave 9 together; the 5-hour window reset between the two samples, so this one counts for nothing).
+
+### 2026-12-22 21:03 — step 5 ended: partial
+- **Unit:** I-151
+- **Status:** done. #562: a channel test's written post is emptied after 7 days, as a preview's.
+- **Release note of 0.2.5:** count first with `select count(*) from runs where trigger = 'channel_test' and created_at < now() - interval '7 days'`.
+
+### 2026-12-22 21:03 — decision D1: wave 9's choices
+- **My pick, before the workers':** one `SUPPORT_URL`, off until Q23 is answered; checked against the owner's preparation list, which has no row for it, so nothing is asked of the owner. A second link (a monobank jar's for abroad) waits for Q23. The link stays out of the cabinet's and admin's headers: the footer covers them.
+- **Declined:** blanking a channel test's message text in its delivery; it is kept as every published post's is, until the run is erased.
+- **Noted:** I-151's worker saw 27 lint errors `outside-sdk-only-in-its-adapter` in untouched files that the hook still passed, likely a path artifact of its worktree; CI was green. Watched for at the next wave, not filed.
+
+### 2026-12-22 21:29 — step 5 ended: partial
+- **Unit:** I-155
+- **Status:** done. #565: the legal pages read `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL` (both open the sign-up) and an optional `LEGAL_OPERATOR_ADDRESS`; no `LEGAL_OWNER_*` is read. An Opus review found nothing blocking.
+- **Deviation:** the issue's file had not reached the remote when the worker read it; it worked from the brief, and this record archives I-155 as done.
+
+### 2026-12-22 21:29 — decision D1: I-155's recommendations
+- **My pick:** nothing more for 0.2.5. Declined: quotes in `env.mjs` (the address is optional and unset), a warning when only one of the two is set (both are prepared), an API e2e for a missing address (unit tests cover it).
+
+### 2026-12-22 21:29 — decision D0: wave 9 done; wave 10 next
+- **Worktrees:** wave 9's are cleared after this entry.
+
+### 2026-12-22 21:29 — decision D0: wave 10 started: I-132
+- **Gate:** `flow-waves --gate`: GO, 5-hour 5% + 2.2% within 85%, weekly 82% + 0.4% within 90%.
+
+### 2026-12-22 21:29 — step 5 started
+- **Unit:** I-132
+- **Executor:** cli, the fallback of session: the app refuses a session on a turn that it began itself. Worker `flow-6-wave10-i-132`, Sonnet 5.5 at high effort.
+- **Usage before:** 5-hour 5% (resets 2026-12-22T23:30Z) · weekly 82% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 22:21 — step 5 ended: partial
+- **Unit:** I-132
+- **Status:** done. #566: every time shown is in the account's zone and a time of day names it (`GMT+2`); the rule is in `docs/product/accounts.md`; an admin's refused run names the skipped run in its audit entry (`change.runId`). No setting or migration.
+- **Not verified:** e2e only in CI (it includes the 360 px phone); no page checked by hand.
+- **Usage:** Measured use of step 5: 5-hour +0%, weekly +0%; estimated 5-hour 45%, weekly 6.3%. A step over twice its estimate is an escalation (the procedure run-flow, step 7).
+
+### 2026-12-22 22:21 — decision D1: I-132's choices
+- **My pick, before the worker's:** the zone written as an offset (`GMT+2`), which reads the same in both languages; taken. The audit entry's new `change.runId` adds a field and changes no meaning: D1.
+- **Filed:** I-156 (1 SP, 0.2.5, in row 10): "static checks" ran out of memory in `eslint` twice on #566 and once on #564; with wide waves every rerun holds up a merge.
+- **Declined for now:** a lint rule against a shown time in UTC; the rule is written and every list has a test.
+
+### 2026-12-22 22:21 — decision D2: the waves are widened, by the owner's word
+- **The owner:** the weekly limit is no problem (a reset by hand is the owner's); waves may be less strict; conflicts of shared files are accepted and solved by the later unit.
+- **Changed:** areas are named by feature (`web: theme`, `api: sign-up`), no longer whole apps; steps 5b and 5c need 4i, steps 7b to 7d need 6 (their tasks' own `Needs` stay); the rows from 10 hold up to six units: row 10 I-132, I-149, I-153, I-150, I-152, I-156; row 11 I-148, 14.4, 14.7, 14.12, 14.13, 13.16; 14.2 alone (step 5c waits for the owner's texts); 14.9; the cut 6; then 0.2.6 in three rows.
+- **A quirk of the command:** it counts I-150 as started because a record commit's body names it (`Plan: I-150`); I-150 has no worker.
+- **On hold:** the owner asked to start no new unit until told.
+
+### 2026-12-22 22:26 — decision D2: wide waves become the rule for every flow, by the owner's word
+- **The owner:** maps for the next and new flows are made the same way as flow 6's widened one.
+- **Changed:** the procedure `run-flow-waves` names areas by feature, leaves shared files to Git (the later unit resolves the conflict), fills a row up to six units, relaxes a step's `Needs` to its tasks' prerequisites when the map is made, and keeps a release's cut as the one hard boundary.
+- **Filed:** I-157 (2 SP, 0.2.5, row 11): `flow-waves --plan` proposes maps that way, so a new flow's map comes out wide without hand work.
+
+### 2026-12-22 22:58 — decision D2: the mode of a run is the project's default unless the owner names it (I-158)
+- **The owner:** a project-wide switch says whether flows run by waves, `off` at first; "Run flow N" follows it, "by steps" and "by waves" override it, and "by waves" makes a wide map when the flow has none. The switch lives in a stable place for the project's own harness settings, until the framework supports it.
+- **Decided:** `harness-custom.json` at the root holds the project's own harness settings (`waves.default`, `waves.rowLimit`); "Continue flow N" keeps the mode the log names; the push hook and CI run `flow-waves --check` on every map that is on, so a change of a flow's scope without its map is refused (the gap the owner asked about).
+- **Filed:** I-158 (2 SP, 0.2.5, row 10). Upstream: [AndLD/harness-framework#279](https://github.com/AndLD/harness-framework/issues/279), a place for project-defined settings, beside #278.
+- **Flow 6** keeps running by waves, as the owner asked for it by name.
+
+### 2026-12-22 23:51 — decision D2: I-150 grows by the cause of the alarms (3 SP)
+- **The owner saw a second pair** in the alarm chat (the bot failed its check at 21:30 UTC, passed at 21:45). The runner's log shows the long poll failing about 55 times from 14:34 to 21:35 UTC, every 5 to 10 minutes, while the server reaches Telegram at once: a stale pooled connection is the likely cause, not the network.
+- **Added to I-150:** log a failed request's cause without its address, retry `getMe` and `getUpdates` once on a connection error (never `sendMessage`), and check the alarm sender and the publisher for the same fault. It stays in row 10.
+
+### 2026-12-22 23:55 — decision D0: row 10 goes on: I-149, I-153, I-150, I-152, I-156, I-158, by the owner's word
+- **Gate:** `flow-waves --gate`: GO for the four it counts (5-hour 21% + 10.8%, weekly 84% + 1.7%); with I-150 and I-158, which it counts as started because a record's commit names them, about 5-hour +20% and weekly +3%, within 85% and 90%. The weekly window reaches about 87%: the owner's reset by hand comes before row 11.
+- **I-158's guard** missed #567 (it merged just before the push of the guard); this record restores it, and its worker's brief repeats it.
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-149
+- **Executor:** session `local_d4b302b5-9d3d-41f8-986d-d0eb77f0da7e` (`flow-6-wave10-i-149`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-153
+- **Executor:** session `local_33ff2ebc-809c-4675-aacf-3b020bbab7bb` (`flow-6-wave10-i-153`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-150
+- **Executor:** session `local_79cccfc2-aec2-4b23-bd49-6fa04ba2f179` (`flow-6-wave10-i-150`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-152
+- **Executor:** session `local_511deb46-af45-43ff-bc72-4ee025088bd1` (`flow-6-wave10-i-152`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-156
+- **Executor:** session `local_3aea25b6-160f-4293-ade3-b2487bf70b15` (`flow-6-wave10-i-156`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-22 23:55 — step 5 started
+- **Unit:** I-158
+- **Executor:** session `local_275e507e-b814-487f-b434-9458444a0f59` (`flow-6-wave10-i-158`), Sonnet 5.5 at high effort, on the owner's turn.
+- **Usage before:** 5-hour 21% (resets 2026-12-22T23:30Z) · weekly 84% (resets 2026-12-27T21:00Z)
+
+### 2026-12-23 00:22 — decision D2: 24.4 in 0.2.5, the choices of a post that waits for review, by the owner's word
+- **The owner asked for:** a waiting time set per bot, no expiry at all, publishing at the end of the wait instead of dropping, and freeing the items of a dropped post.
+- **Decided for the task:** 1 hour to 7 days, 24 hours by default; dropping and keeping the items taken stay the defaults; the combinations that do not fit are refused; a post keeps the rules it was written under; with no expiry, one reminder. Phase 24 is open again (17 SP).
+- **Map:** a row of its own after row 11, with I-157 moved there, so row 11 keeps six units.
+
+### 2026-12-23 02:21 — step 5 ended: partial
+- **Unit:** I-132, I-149, I-153, I-150, I-152, I-156, I-158
+- **Status:** all done. I-149 #570 (a race with the page's refresh; 400 of 400 runs), I-158 #571 (`harness-custom.json`, `--default`, the mode table, the check "wave maps in step with their flows"; its guard's runs passed before the merge), I-150 #572 (second look, a retry of `getMe` and `getUpdates` on a connection error with the cause logged, the end of an alarm in the bell), I-152 #573, I-156 #574 (lint by workspace, 4.7 GB to 2.4 GB; closed here after two clean pull requests more), I-153 #575 (20 an hour per address, 5 per email; table `request_counts`, migration `20261231100000_request_counts`).
+- **Release note of 0.2.5:** the migration `request_counts`; the API reached only through one edge proxy (`addressOf` trusts the last `X-Forwarded-For`); after the deploy, read the runner's line on the service bot's updates, which names the cause and should be rarer.
+- **Usage:** Measured use of step 5: weekly +4%; the fiveHour window reset in between, so that part is cut and counts for nothing; estimated 5-hour 66.6%, weekly 9.3%. A step over twice its estimate is an escalation (the procedure run-flow, step 7). (the 5-hour window reset during the row; the weekly window went from 84% to 88%).
+
+### 2026-12-23 02:21 — decision D2: row 10's recommendations
+- **Filed in 0.2.5, row 12:** I-160 (the `redis-resource-samples` test times out under the load of a wide row: four workers hit it), I-161 (`addressOf` trusts `X-Forwarded-For` from any sender).
+- **Added to I-157:** an id is started only by its own branch, claim, status or log entry, not by a record's `Plan:` line (I-150, I-158 and 13.16 read "running" so); `--check` holds the row limit.
+- **For the owner:** with six pull requests open, each merge makes the host update the others and restart their checks (`update-branches.yml` and the rule "up to date"); a merge queue would cut the reruns. It is a setting of the repository, the owner's.
+- **Declined for now:** the cause of a failed request of the managed bots' API (`HttpTelegramBotsApi`): seen failing nowhere.
+- **Not done by the workers:** the CI monitor with automatic fixes, which the briefs' "report once" excludes; auto-merge carried each pull request.
+
+### 2026-12-23 02:21 — decision D2: the owner's copied bot is right to show "Schedule" not done; I-159 filed
+- **The research** (read only): the copy of 0.1.1 is written paused on purpose (16.10), so it has no next run and step 5 reads "not done yet" rightly; the real channel is published by 0.1.1. Step 4 "Post" reads done only from the imported runs of 0.1.1, which have no delivery: I-159 (1 SP, 0.2.5, row 12).
+
+### 2026-12-23 02:21 — decision D0: row 10 done; row 11 next
+- **Gate:** the weekly window is at 88% and row 11 needs about 3%: past the 90% stop. Row 11 waits for the owner's reset of the weekly window.
+
+### 2026-12-23 03:00 — decision D2: row 11 starts past the weekly stop, by the owner's word
+- **Question:** the weekly window is at 89% (stop 90%) and row 11 needs about 3%; wait for the reset or go on?
+- **Decision:** go on. The owner: "I will reset week later, now you should continue flow 6 by waves". The 5-hour window is at 8%.
+- **Level:** D2, the owner's own decision.
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** I-148
+- **Executor:** session (local_b4d5ab60-c67c-42d5-a499-ad22cb71bb07), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 14.4
+- **Executor:** session (local_60e94c1a-a489-4c13-b431-0618f2258329), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 14.7
+- **Executor:** session (local_3a08bccb-dc9c-4586-b4fb-3ed90c292dc4), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 14.12
+- **Executor:** session (local_efb96653-0077-4ba6-9a4d-99edb1713e18), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 14.13
+- **Executor:** session (local_2c583b66-c99f-44db-ab5d-e6906490a185), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 13.16
+- **Executor:** session (local_3b8785e7-0ae8-422e-9242-f829503d5998), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 08:06 — step 5 ended: partial
+- **Unit:** I-148, 14.4, 14.7, 14.12, 14.13, 13.16, I-160
+- **Status:** all done, each pull request merged with its checks green, and CI green on `develop` at 469e6097 with all six. I-148 #581, 14.4 #582, 14.13 #583, 13.16 #584, 14.12 #580, 14.7 #579 (which fixed I-160 too). The Mac slept on an empty battery until 07:46; every unit had merged by 05:13, so nothing was cut.
+- **Deviations:** #581 also darkened the red text (3.59:1 before); #579 fixed I-160 outside its scope, which the orchestrator accepts.
+- **Release note of 0.2.5:** the migration `waitlist_groups` (everyone who waits now is taken as having confirmed their email; the command `admit` needs `REDIS_URL`, which the API's container has); `SEARCH_INDEXING=on` opens the site to the search engines, `SEARCH_CONSOLE_CODE` is optional, then the owner verifies the domain and sends `/sitemap.xml`; measuring stays off until `UMAMI_WEBSITE_ID` is set (I-162 first).
+- **Usage after:** 5-hour 0% (no window open yet; the reset in `usage.jsonl` is a placeholder) · weekly 93% (resets 2026-12-27T21:00Z). Row 11 took the weekly window from 89% to 93%.
+
+### 2026-12-23 08:06 — decision D2: row 11's findings
+- **Filed in 0.2.5:** I-162 (the deployment refuses `UMAMI_WEBSITE_ID` alone, the one value the owner's preparation asks for; the brief of 14.12 named two settings and did not compare them with that list: the orchestrator's fault), I-163 (the documentation pages are missing from the sitemap), I-164 (a Gemini test that depends on the machine's speed), I-165 (green text at 2.54:1).
+- **Map:** I-162 and I-164 join row 12; I-159, I-163 and I-165 make a row before 14.2, which stands alone; no row passes six units.
+- **Accepted:** search engines are kept out until a setting lets them in; "email not confirmed" is a column kept at each sign-in, with today's rows taken as confirmed.
+- **For the owner at 16.9:** the new palette (`--primary` #0284c7 to #0369a1, the red text #ef4444 to #b91c1c in light), and the privacy policy's words on Umami.
+- **Not taken:** axe on more pages (the tokens' unit test holds the ratio for all of them); a count of people let in whose email failed to queue.
+- **Cleanup:** 11 worktrees of the finished rows removed (17.5 to 29.7 GB free); row 11's six are still held by their sessions.
+
+### 2026-12-23 08:09 — decision D2: row 12 starts past the weekly stop, by the owner's word
+- **Question:** the gate says STOP: the weekly window is at 93% (stop 90%); row 11 took 4%.
+- **Decision:** go on, by the owner's word of 2026-12-23: "I will reset week later, now you should continue flow 6 by waves". The row may end near 97%; row 13 needs the reset. Each worker commits as it goes, so a stop at the limit loses little.
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** 24.4
+- **Executor:** session (local_36370205-cce6-40d8-9fa3-bc93ecd7c976), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** I-157
+- **Executor:** session (local_e1a4c607-ede9-410a-a859-d5a96c81fe04), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** I-161
+- **Executor:** session (local_684d0532-a6f4-4b1b-8dd0-b9b4fd1d4345), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** I-162
+- **Executor:** session (local_ea3d96a8-73d7-4d61-87ff-ca3a847a16f3), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
+
+### 2026-12-23 08:09 — step 5 started
+- **Step:** 5
+- **Unit:** I-164
+- **Executor:** session (local_56c9e49b-b056-45ee-9bf5-32758ee8a808), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 12
+
+### 2026-12-23 09:25 — decision D2: the owner's answers on the website
+- **Question:** what 14.2 and the landing page still need from the owner, asked today.
+- **Answers:** the material of the social project is in `docs/product/archived/social_project_page_content`; the text on how the service helps it is a daily digest of the main Ukrainian news for its Telegram, for now; the landing's video comes later, one per language; no testimonials yet; the "Support us" link and the review of the landing's texts come later.
+- **Choice:** the material is committed and 14.2 says how to use it. The two videos are I-166, in `0.2.6` (step 7c), because they are not ready and must not hold `0.2.5`; until then the picture stays.
+- **Open:** 14.2 still waits for the owner: the consent, the main action, the project's Telegram link and the wording on the organisation.
+
+### 2026-12-23 10:05 — decision D2: 14.14, and step 5c stops for the owner no more
+- **Question:** how the social project's page is built before the organisation has agreed to it.
+- **The owner's answer:** built now and seen by admins only; an admin decides when the website shows it, by a mechanism that later serves other public content, with permissions of its own. The other answers (no call to action, independence, the leader's name, the cover, one video for both languages, no Telegram link yet) are in 14.2.
+- **Choice:** the mechanism is 14.14 (3 SP), in `0.2.5`, step 5 and row 13; 14.2 needs it and stays alone in row 14. Step 5c has what it waited for, so it stops no more.
+- **Still the owner's:** the organisation's consent (Q18) holds up only making the page visible.
+
+### 2026-12-23 10:14 — step 5 ended: partial
+- **Step:** 5
+- **Unit:** I-157, 24.4, I-161, I-162, I-164
+- **Status:** all done, each pull request merged with its required checks green: I-164 #588, I-157 #589, I-161 #590, I-162 #592, 24.4 #591. Row 12 is done; I-160, of the same row, was fixed by #579. Step 5 goes on with row 13.
+- **Deviations:** none. I-162's worker left the issue open in the index; archived with this record. Phase 24 is closed again.
+- **Release note of 0.2.5:** the migration `20261231120000_review_wait_rules` adds columns and rewrites nothing; a bot without the new settings behaves as in `0.2.4`.
+- **Usage after:** 5-hour 30% (resets 10:50Z) · weekly 97% (resets 2026-12-27T21:00Z). Row 12 took the weekly window from 93% to 97%.
+
+### 2026-12-23 10:14 — decision D1: 24.4's choices
+- **Accepted as built:** a user's Discard frees the items too when the bot frees them; a post set to be published at its end with no live channel is dropped and its items kept; the reminder is the existing notice `post.awaits_review`, so the user's choices for it hold. The first one is on the owner's list for 16.9.
+- **Not taken:** changing `docs/migrations/0.2.4.md`, as the worker advised: 24.4 ships in `0.2.5`, and `0.2.4`'s note is right for what it released.
+
+### 2026-12-23 10:14 — decision D2: I-167 and I-168 are filed, both in row 13
+- **I-167:** the limit of test runs of an address is passed by changing an IPv6 address inside its own network (found by I-161). **I-168:** two retry tests of Tavily depend on the machine's speed, as Gemini's did (found by I-164).
+- **Map:** row 13 has six units: I-159, I-163, I-165, 14.14, I-167, I-168.
+
+### 2026-12-23 10:14 — decision D3: the repository stays public
+- **Question:** the social project's material is in the public repository before the organisation has been asked.
+- **The owner's answer (2026-12-23):** "Keep it public".
+
+### 2026-12-23 10:14 — handoff: the owner goes on from their other account
+- **State:** steps 1 to 4j as `harness flow status 6` shows them; step 5 is partial, rows 1 to 12 are done, no worker runs · **Decisions:** the entries of 2026-12-23 above, all of them in the plan's files; what was only in the orchestrator's notes is in [the handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+- **Next step:** row 13 of the waves (I-159, I-163, I-165, 14.14, I-167, I-168): read the handoff file, run `npm run --silent flow-waves -- 6`, gate the row with the new account's usage, start its six workers · **Waiting for:** nothing
+- **Context:** 32% of 500k · **Continued by:** a session that the owner opens on their other account
+
+### 2026-12-23 10:14 — stop: waits for the owner
+- **Digest:** done rows 11 and 12 (I-148, 14.4, 14.7, 14.12, 14.13, 13.16, I-160; I-157, 24.4, I-161, I-162, I-164); decided alone I-162 to I-168, 14.14's shape and the choices of 24.4 (entries of 2026-12-23); usage 5-hour 30%, weekly 97%; next row 13, on the owner's word "Continue flow 6" or "Run flow 6 by waves" in the new session. This session starts nothing more of the flow.
+
+
+### 2026-12-23 10:20 — running
+- **Orchestrator:** local_1f8387fa-68de-4985-be73-fa9eb858de39 (Opus 5.6, account 1), at the owner's word "Continue flow 6" · **Mode:** seamless · **Steps:** by waves, from row 13
+- **Usage:** 5-hour 1% (resets 2026-12-23T13:10Z) · weekly 0% (resets 2026-12-29T07:00Z)
+- **Worktrees of rows 11 and 12:** 11 kept, held by idle sessions of the app of account 2; 24.9 GB free
+
+### 2026-12-23 10:20 — decision D0: wave 13 started: I-159, I-163, I-165, 14.14, I-167, I-168
+- **Units:** I-159, I-163, I-165, 14.14, I-167, I-168
+- **Gate:** GO, 6 of 6 fit: 5-hour 1% + 17.3%, weekly 0% + 2.8%
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-159
+- **Executor:** session · **Worker:** local_c1fe769c-da0c-40c1-bf78-625adc07294f · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-163
+- **Executor:** session · **Worker:** local_ead0573e-7a7e-4893-83d6-6638422a8f65 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-165
+- **Executor:** session · **Worker:** local_4066a1b7-05a3-479a-be49-7655c6e442b8 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** 14.14
+- **Executor:** session · **Worker:** local_d105423c-46c2-4e31-a198-af12be54e227 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-167
+- **Executor:** session · **Worker:** local_54f957b9-4cf3-4dc4-8acf-2d3bc67c8dae · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-168
+- **Executor:** session · **Worker:** local_191e291a-c856-46c3-ade4-dd08283369d9 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 12:01 — step 5 ended: partial
+- **Unit:** I-159, I-163, I-165, I-167, I-168
+- **Status:** all done, each pull request merged with its required checks green: I-165 #597, I-159 #601, I-167 #599, I-163 #596, I-168 #600.
+- **Deviations:** I-159 added an optional field `delivered` to a run in a bot's list of runs, since the web could not tell an imported run apart; I-163 moved `DOC_PAGES` to a file of its own, so the texts stay out of the browser's bundle. Both accepted (D1).
+- **Release note of 0.2.5:** the step "Post" of the owner's copied bot reads not done after the release (I-159, to be read on production).
+- **Usage after:** 5-hour 24% (resets 2026-12-23T13:10Z) · weekly 4% (resets 2026-12-29T07:00Z). Five units of the six; 14.14 is in it too
+
+### 2026-12-23 12:01 — step 5 ended: blocked
+- **Unit:** 14.14
+- **Status:** built and reviewed, #598 open with every required check green, no conflict, behind `develop`. **Not merged:** the check of auto mode refused its worker the switch of auto-merge ("Destructive or Unwanted Actions"). The orchestrator does not merge it by another way, since that is the refused action; the owner is asked.
+- **Review by Opus:** six ways to learn of hidden content, five fixed (the message catalog sent to the browser, the copies of the image optimizer, names and paths in public chunks, the key in the API's document, an error with no audit entry); the sixth is the decision below.
+
+### 2026-12-23 12:01 — decision D1: 14.14's choices
+- **Question:** what an admin with `content.preview` alone sees of a switch; where the two permissions stand. The orchestrator had read the worker's choice before its own pick.
+- **Choice:** as built: such an admin sees the time of the last change and not who made it, as a preview needs no colleague's email; the permissions stand in the section Communication beside `content.manage`, since the catalog has no section Website.
+- **For 14.2:** its files go in the web app's folder content-media/social-project and its texts in the namespace `SocialProject` (14.14's log); its worker checks by a request that the not-found page of the hidden address carries nothing of the content, which a review suspected and nobody confirmed.
+
+### 2026-12-23 12:01 — decision D2: I-169 is filed, in step 5b and row 14
+- **Why:** three workers of row 13 lost a push or a CI run to a test that fails on a busy machine. It changes tests only, so it runs beside 14.2.
+- **Not taken:** the `landing-switches` and `content-visibility` projects of Playwright made one: only when more specs share a global state.
+
+### 2026-12-23 12:15 — decision D0: 14.14 is merged at the owner's word
+- **The owner:** "Why you asked me about it? Go", on the question of merging #598. The orchestrator updated the branch from `develop` and turned on auto-merge; the host merges it once its checks are green.
+- **Why it was asked:** auto mode had refused the worker this very action, and such a refusal is not worked around without the owner's word. Merges that nothing refused are not asked about.
+
+### 2026-12-23 12:15 — decision D0: I-169 starts before row 14
+- **Why:** it needs nothing of 14.14, whose checks run again; 14.2 follows once #598 is merged.
+
+### 2026-12-23 12:15 — step 5b started
+- **Unit:** I-169
+- **Executor:** session · **Worker:** local_aa18c7a3-fbca-4cea-b52d-8849752326c8 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 14
+
+### 2026-12-23 12:28 — step 5 ended: done
+- **Unit:** 14.14, the last one of step 5
+- **Status:** done, merged as #598 with its required checks green, after an update from `develop`.
+- **Release note of 0.2.5:** the migration `20261231130000_content_visibility` (a new table, and two permissions added to the super-admin's role); everything of the catalog is hidden until an admin switches it on.
+- **Usage after:** 5-hour 28% (resets 2026-12-23T13:10Z) · weekly 4% (resets 2026-12-29T07:00Z). Row 13 took 27% of the 5-hour window against 14.4% estimated, and 4% of the weekly against 2.3%
+
+### 2026-12-23 12:28 — decision D0: wave 13 done; wave 14 next: 14.2, I-169
+- **Gate:** 28% and 4% used; both units fit
+- **Worktrees of row 13:** kept, each held by its idle session of the app; 27.7 GB free
+
+### 2026-12-23 12:28 — step 5c started
+- **Unit:** 14.2
+- **Executor:** session · **Worker:** local_52e80932-0558-4cfb-b8d8-2b3caf92cd85 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 14
+
+### 2026-12-23 12:28 — decision D2: I-170 is filed, in step 5b and row 15
+- **Why:** the clearing kept row 13's six worktrees because it takes the app's wrapper process (`disclaimer`) for a use; a wave's worktrees then stay as long as the app is open. A change of a tool only, so it runs beside 14.9.
+
+### 2026-12-23 13:23 — step 5b ended: partial
+- **Unit:** I-169
+- **Status:** done, #602 merged with its required checks green; each of the three files passed 20 runs in a row beside another suite. The edge's failure was never reproduced: its fix (wait until `www` answers TLS) rests on the same error seen for a name that is not served, so the CI is watched for it.
+
+### 2026-12-23 13:23 — step 5c ended: done
+- **Unit:** 14.2
+- **Status:** done, #604 merged with its required checks green. The page is hidden by default. The suspicion on the not-found page was right: the route's name was in the payload of every unknown address; fixed, and held by a test.
+- **Not verified:** the real player of YouTube (the spec stubs it).
+- **For the owner:** the link `x.com/KukurikaMykola` looks like the leader's own account; the Ukrainian page has the short summary of the video too, though it was asked for the English one.
+- **Usage after:** 5-hour 34% (resets 2026-12-23T13:10Z) · weekly 5% (resets 2026-12-29T07:00Z)
+
+### 2026-12-23 13:23 — decision D2: 14.2's choices
+- **Question:** the privacy policy's new version (YouTube after a press) asks every user to accept it again: now, or with a later change? The orchestrator had read the worker's view before its own pick.
+- **Choice:** now, as built: the acceptance first ships in `0.2.5`, so nobody has accepted an older version, and the text does not name the hidden page.
+- **D1, accepted:** the page is served by the website's catch-all route, so that its name is in no visitor's payload.
+
+### 2026-12-23 13:23 — decision D0: wave 14 done; wave 15 next: 14.9, I-170
+- **Gate:** 34% and 5% used; both units fit
+- **Not started yet:** the app refused both sessions, since the turn began by a worker's end. The fallback, the command line, is signed in to account 2 in both of its folders, whose weekly window was at 97% this morning, and a sign-in is the owner's. The units start at the owner's next word.
+
+### 2026-12-23 13:52 — decision D0: wave 15 started: 14.9, I-170
+- **Units:** 14.9, I-170
+- **Gate:** 36% and 5% used; both fit. The owner's word: "I plugged mac and signed in CLI. Continue flow 6". The command line is signed in to account 1, so the fallback works again
+
+### 2026-12-23 13:52 — step 5b started
+- **Unit:** 14.9
+- **Executor:** session · **Worker:** local_f5ce45b1-844d-499c-9bec-2d5381aaca16 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 15
+
+### 2026-12-23 13:52 — step 5b started
+- **Unit:** I-170
+- **Executor:** session · **Worker:** local_7b1e0b10-7034-44fd-b59a-c37601d2678b · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 15
+
+### 2026-12-23 15:20 — step 5b ended: partial
+- **Unit:** I-170
+- **Status:** done on the second try. #606 merged the empty claim commit alone, 9 seconds after the fix was committed: its auto-merge was on before the fix was pushed, and the checks of an empty commit are green at once. The report said "merged"; the clearing on `develop` still kept every worktree, which showed it. The fix, unchanged, came with #608. The other eight pull requests of rows 13 and 14 were compared with their branches: all merged whole.
+- **Checked on the real worktrees:** a dry run of the fixed command would remove all eight of rows 13 and 14; the command of `develop` removed none.
+
+### 2026-12-23 15:20 — step 5b ended: done
+- **Unit:** 14.9, the last one of step 5b
+- **Status:** done, merged as #607. Every page at 375 px in both languages, held by a project of its own (`phone-375`) whose list of pages comes from the page files. It found and fixed a wide bot name, a 500 on a run's page opened by its address, small targets, and 14 overflow checks that could never fail on a phone.
+- **Not reached by the pass:** the closed sign-up page and the second-factor form; both keep their own specs at 360 px.
+- **Deviation, accepted (D1):** the overflow checks of 11 other specs were changed too, since they were blind in the same way.
+- **Merge:** auto mode refused the worker the auto-merge and the CI monitoring; the orchestrator turned the auto-merge on by the owner's word of this day on #598 ("Why you asked me about it? Go").
+- **Usage after:** 5-hour 1% (resets 2026-12-23T18:10Z) · weekly 7% (resets 2026-12-29T07:00Z). Row 15 took 2% of the weekly window against 3.5% estimated; the 5-hour window was reset in between
+
+### 2026-12-23 15:20 — decision D0: the auto-merge of a task is turned on after its last push
+- **Why:** #606. A worker's brief now says: turn the auto-merge on only when the pull request's head is the last commit of the branch and its files are the change, never on the claim; and an orchestrator checks the files of a merged pull request, not its state alone.
+
+### 2026-12-23 15:20 — decision D0: wave 15 done; wave 16 next: the cut of 0.2.5
+- **Orchestrator:** the same session goes on; its context is at 21% after a compaction, under the limit of 50%, so no handoff is written.
+
+### 2026-12-23 16:35 — decision D3: the hand-written samples of the landing page stay in 0.2.5
+- **Decided by the owner:** "keep written by hand, no need for real posts for now. We will change it later probably, but not now. Keep a note on it, but make it not to block the release."
+- **Replaces:** the decision D2 of 2026-12-22 18:20, by which the cut of 0.2.5 waited for six real test runs. The note is in the handoff file, in the owner's list, and in the log of 21.11.

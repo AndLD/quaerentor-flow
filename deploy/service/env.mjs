@@ -21,9 +21,17 @@ export const OPTIONAL = Object.freeze([
   'COGNITO_DOMAIN',
   'GEMINI_MODEL',
   'GEMINI_FALLBACK_MODEL',
+  'LEGAL_CONTACT_EMAIL',
+  'LEGAL_OPERATOR_ADDRESS',
+  'LEGAL_OPERATOR_NAME',
   'LOG_LEVEL',
+  'SEARCH_CONSOLE_CODE',
+  'SEARCH_INDEXING',
   'SERVICE_TELEGRAM_BOT_NAME',
-  'SERVICE_TELEGRAM_BOT_TOKEN'
+  'SERVICE_TELEGRAM_BOT_TOKEN',
+  'SUPPORT_URL',
+  'UMAMI_SCRIPT_URL',
+  'UMAMI_WEBSITE_ID'
 ])
 
 // A name the site is reached by: no scheme, path or port, which the Caddyfile and the guides add themselves
@@ -48,10 +56,29 @@ export function serviceValues(exampleText, env) {
   if (env.COGNITO_DOMAIN && !POOL_ADDRESS.test(env.COGNITO_DOMAIN))
     throw new Error("COGNITO_DOMAIN is the pool's address: https:// and a host name")
   if (env.CERTIFICATE_TRIAL && env.CERTIFICATE_TRIAL !== 'on') throw new Error('CERTIFICATE_TRIAL is on or not set')
+  // The web server refuses to start with an address that is not https, so the deployment refuses it first
+  if (env.SUPPORT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.SUPPORT_URL))
+    throw new Error('SUPPORT_URL is an https address, such as https://example.com/donate')
+  // The site's id alone turns the measuring on, with the script of Umami's cloud (I-162); the web server refuses to start with the script's address
+  // and no id, or with a script that is not https, so the deployment refuses it first
+  if (env.UMAMI_SCRIPT_URL && !env.UMAMI_WEBSITE_ID)
+    throw new Error('UMAMI_SCRIPT_URL is set only with UMAMI_WEBSITE_ID')
+  if (env.UMAMI_SCRIPT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.UMAMI_SCRIPT_URL))
+    throw new Error('UMAMI_SCRIPT_URL is an https address, such as https://umami.example.com/script.js')
+  if (
+    env.UMAMI_WEBSITE_ID &&
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(env.UMAMI_WEBSITE_ID)
+  )
+    throw new Error('UMAMI_WEBSITE_ID is the UUID of the site in Umami')
+  if (env.SEARCH_INDEXING && env.SEARCH_INDEXING !== 'on') throw new Error('SEARCH_INDEXING is on or not set')
+  if (env.SEARCH_CONSOLE_CODE && !/^[A-Za-z0-9_-]{20,100}$/.test(env.SEARCH_CONSOLE_CODE))
+    throw new Error('SEARCH_CONSOLE_CODE is the token of the record, without google-site-verification=')
   const values = names.filter((name) => env[name]).map((name) => `${name}=${env[name]}\n`)
   // With the pool's address the API turns the sign-in with Google on, and needs the site's own address, which the pool sends it back to:
   // derived from the domain, so that no second value can disagree with it
   if (env.COGNITO_DOMAIN) values.push(`SITE_URL=https://${env.SITE_DOMAIN}\n`)
+  // The website's address for the search engines, derived from the domain like SITE_URL: only a deployment that is on for them has it
+  if (env.SEARCH_INDEXING === 'on') values.push(`SITE_ORIGIN=https://${env.SITE_DOMAIN}\n`)
   return values.join('')
 }
 

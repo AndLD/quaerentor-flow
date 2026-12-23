@@ -69,6 +69,93 @@ describe('the values of the service', () => {
   })
 })
 
+describe('the address of the "Support us" link (14.8)', () => {
+  it('is optional and passes on as it is', () => {
+    assert.doesNotMatch(serviceValues(example, full), /SUPPORT_URL/)
+    assert.match(
+      serviceValues(example, { ...full, SUPPORT_URL: 'https://donate.example.test/flow' }),
+      /^SUPPORT_URL=https:\/\/donate\.example\.test\/flow$/m
+    )
+  })
+
+  for (const address of ['http://donate.example.test', 'donate.example.test', 'https://', 'javascript:alert(1)']) {
+    it(`refuses ${address}`, () => {
+      assert.throws(() => serviceValues(example, { ...full, SUPPORT_URL: address }), /SUPPORT_URL/)
+    })
+  }
+})
+
+describe("Umami's values (14.12, I-162)", () => {
+  const umami = {
+    UMAMI_SCRIPT_URL: 'https://analytics.example.test/script.js',
+    UMAMI_WEBSITE_ID: '0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c'
+  }
+
+  it('are optional, and pass on as they are when both are set', () => {
+    assert.doesNotMatch(serviceValues(example, full), /UMAMI/)
+    const values = serviceValues(example, { ...full, ...umami })
+    assert.match(values, /^UMAMI_SCRIPT_URL=https:\/\/analytics\.example\.test\/script\.js$/m)
+    assert.match(values, /^UMAMI_WEBSITE_ID=0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c$/m)
+  })
+
+  it('pass on the site id alone, which the web server answers with the script of the cloud', () => {
+    const values = serviceValues(example, { ...full, UMAMI_WEBSITE_ID: umami.UMAMI_WEBSITE_ID })
+    assert.match(values, /^UMAMI_WEBSITE_ID=0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c$/m)
+    assert.doesNotMatch(values, /UMAMI_SCRIPT_URL/)
+  })
+
+  it('refuse the script with no id, empty or missing', () => {
+    assert.throws(
+      () => serviceValues(example, { ...full, UMAMI_SCRIPT_URL: umami.UMAMI_SCRIPT_URL }),
+      /only with UMAMI_WEBSITE_ID/
+    )
+    assert.throws(
+      () => serviceValues(example, { ...full, UMAMI_SCRIPT_URL: umami.UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID: '' }),
+      /only with UMAMI_WEBSITE_ID/
+    )
+  })
+
+  for (const address of [
+    'http://analytics.example.test/script.js',
+    'analytics.example.test',
+    'https://',
+    'javascript:alert(1)'
+  ]) {
+    it(`refuse the script ${address}`, () => {
+      assert.throws(() => serviceValues(example, { ...full, ...umami, UMAMI_SCRIPT_URL: address }), /UMAMI_SCRIPT_URL/)
+    })
+  }
+
+  it('refuse an id that is not a UUID', () => {
+    assert.throws(() => serviceValues(example, { ...full, ...umami, UMAMI_WEBSITE_ID: 'site' }), /UMAMI_WEBSITE_ID/)
+  })
+})
+
+describe('the search engines (14.13)', () => {
+  it('are shut out by default: no address, no token', () => {
+    assert.doesNotMatch(serviceValues(example, full), /SITE_ORIGIN|SEARCH_/)
+  })
+
+  it('get the origin from the domain when the indexing is on, and the token as it is', () => {
+    const token = 'abcdefghijklmnopqrstuvwxyz0123456789_-AB'
+    const values = serviceValues(example, { ...full, SEARCH_INDEXING: 'on', SEARCH_CONSOLE_CODE: token })
+    assert.match(values, new RegExp(`^SITE_ORIGIN=https://${full.SITE_DOMAIN.replaceAll('.', '\\.')}$`, 'm'))
+    assert.match(values, new RegExp(`^SEARCH_CONSOLE_CODE=${token}$`, 'm'))
+  })
+
+  it('refuses a switch that is not on, and a token that is the whole record', () => {
+    assert.throws(() => serviceValues(example, { ...full, SEARCH_INDEXING: 'yes' }), /on or not set/)
+    assert.throws(
+      () =>
+        serviceValues(example, {
+          ...full,
+          SEARCH_CONSOLE_CODE: 'google-site-verification=abcdefghijklmnopqrstuvwxyz'
+        }),
+      /SEARCH_CONSOLE_CODE/
+    )
+  })
+})
+
 describe("the alarm chat's two values (I-102)", () => {
   const chat = { ALARM_TELEGRAM_TOKEN: '123456:alarm-token', ALARM_TELEGRAM_CHAT: '-100500' }
 

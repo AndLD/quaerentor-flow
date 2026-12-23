@@ -13,13 +13,15 @@ export const TOAST_MS = 8000
 
 function Toast({
   notification,
+  timeZone,
   onDismiss
 }: {
   notification: Notification
+  timeZone: string
   onDismiss: (id: string) => void
 }): JSX.Element {
   const t = useTranslations('Notifications')
-  const { title, detail, link } = useNotificationWords()(notification)
+  const { title, detail, link } = useNotificationWords(timeZone)(notification)
   const { id } = notification
 
   useEffect(() => {
@@ -63,9 +65,11 @@ function Toast({
  */
 export function NotificationToasts({
   toasts,
+  timeZone,
   onDismiss
 }: {
   toasts: readonly Notification[]
+  timeZone: string
   onDismiss: (id: string) => void
 }): JSX.Element {
   const t = useTranslations('Notifications')
@@ -77,7 +81,7 @@ export function NotificationToasts({
       className="pointer-events-none fixed inset-x-3 bottom-3 z-40 flex flex-col items-end gap-2"
     >
       {toasts.map((notification) => (
-        <Toast key={notification.id} notification={notification} onDismiss={onDismiss} />
+        <Toast key={notification.id} notification={notification} timeZone={timeZone} onDismiss={onDismiss} />
       ))}
     </div>
   )

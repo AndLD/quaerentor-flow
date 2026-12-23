@@ -1,13 +1,29 @@
 'use client'
 
 import type { Notification } from '@quaerentor/contracts'
-import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** The names of the free tiers as the service's look at itself writes them, and the key of each name's text. */
 const RESOURCE_TEXT: Readonly<Record<string, 'databaseStorage' | 'queueMemory'>> = {
   'database storage': 'databaseStorage',
   "queue's memory": 'queueMemory'
 }
+
+/** The alarms whose end the admins are told in the bell (I-150), by the kind that raised each. */
+const ENDED_KINDS = [
+  'admin.user_cap_reached',
+  'admin.free_tier_near_limit',
+  'admin.jobs_piling_up',
+  'admin.runner_down',
+  'admin.service_check_failed',
+  'admin.service_key_near_cap',
+  'admin.service_key_spent'
+] as const
+
+type EndedKind = (typeof ENDED_KINDS)[number]
+
+const isEndedKind = (value: unknown): value is EndedKind => ENDED_KINDS.some((kind) => kind === value)
 
 export interface NotificationWords {
   readonly title: string
@@ -21,12 +37,14 @@ export interface NotificationWords {
 }
 
 /** The words of a notification: its kind's text, and under it what its parameters name. */
-export function useNotificationWords(): (notification: Notification) => NotificationWords {
+export function useNotificationWords(timeZone: string): (notification: Notification) => NotificationWords {
   const t = useTranslations('Notifications')
   const locale = useLocale()
-  const format = useFormatter()
+  const { time } = useZonedTime(timeZone)
   return ({ kind, params }) => {
     const {
+      of,
+      name,
       botName,
       group,
       resource,
@@ -40,13 +58,15 @@ export function useNotificationWords(): (notification: Notification) => Notifica
       reason,
       botId,
       runId,
-      until
+      until,
+      reminder
     } = params
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     // The notice of an admin is its text in the person's language; every other event names what it is about
     const notice = kind === 'service.notice' ? params[locale === 'uk' ? 'uk' : 'en'] : undefined
     const detail = [
       notice,
+      name,
       botName,
       channel,
       sent !== undefined && total !== undefined && t('sentParts', { sent: Number(sent), total: Number(total) }),
@@ -56,9 +76,12 @@ export function useNotificationWords(): (notification: Notification) => Notifica
       resourceText === undefined ? resource : t(`resources.${resourceText}`),
       percent !== undefined && `${String(percent)}%`,
       failed !== undefined && t('failedJobs', { count: Number(failed) }),
+      kind === 'post.awaits_review' && reminder === 'true' && t('stillWaits'),
       kind === 'post.awaits_review' &&
+        reminder !== 'true' &&
         typeof until === 'string' &&
-        t('waitsUntil', { until: format.dateTime(new Date(until), { dateStyle: 'medium', timeStyle: 'short' }) }),
+        t('waitsUntil', { until: time(until) }),
+      kind === 'post.awaits_review' && reminder !== 'true' && until === undefined && t('waitsNoEnd'),
       reason
     ]
       .filter(Boolean)
@@ -67,7 +90,8 @@ export function useNotificationWords(): (notification: Notification) => Notifica
     const resendable = kind === 'post.partly_delivered' && typeof botId === 'string' && typeof runId === 'string'
     const toReview = kind === 'post.awaits_review' && typeof botId === 'string' && typeof runId === 'string'
     return {
-      title: t(`kinds.${kind}`),
+      // The end of an alarm says which alarm it was
+      title: kind === 'admin.alarm_ended' && isEndedKind(of) ? t(`ended.${of}`) : t(`kinds.${kind}`),
       detail,
       ...(resendable && { link: { href: `/app/bots/${botId}/runs/${runId}`, label: t('openToResend') } }),
       ...(toReview && { link: { href: `/app/bots/${botId}/runs/${runId}`, label: t('openToReview') } }),

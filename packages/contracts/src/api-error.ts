@@ -24,6 +24,8 @@ export const API_ERROR_CODE = {
   EmailTaken: 'email_taken',
   /** The admins have closed the sign-up: no new account is made (task 12.16). */
   SignUpClosed: 'sign_up_closed',
+  /** The terms of use and the privacy policy cannot be accepted yet: the deployment has not named the owner (task 14.5). */
+  LegalNotPublished: 'legal_not_published',
   /** The account waits on the waiting list for an admin's approval, and has only its waiting page. */
   AwaitingApproval: 'awaiting_approval',
   /** The account is being deleted: it has only its page of the deletion, the export and the way to keep it (task 12.18). */

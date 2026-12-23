@@ -97,6 +97,20 @@ describe('the service’s resources in the store', () => {
     })
   })
 
+  it('tells when the last check of a target failed, and nothing for one that never was or last passed', async () => {
+    const checks = new PrismaServiceCheckStore(database)
+    const later = new Date(NOW.getTime() + 60_000)
+
+    await expect(checks.lastFailure('never-checked')).resolves.toBeNull()
+    // The key was refused at NOW and has not passed since; the other target never passed
+    await expect(checks.lastFailure(KEY)).resolves.toEqual(NOW)
+    await expect(checks.lastFailure('other')).resolves.toEqual(NOW)
+    await checks.record('other', later, null)
+    await expect(checks.lastFailure('other')).resolves.toBeNull()
+    await checks.record('other', new Date(later.getTime() + 60_000), 'unavailable')
+    await expect(checks.lastFailure('other')).resolves.toEqual(new Date(later.getTime() + 60_000))
+  })
+
   it('takes a reason it does not know for none', async () => {
     await database.serviceCheck.update({ where: { target: KEY }, data: { reason: 'odd' } })
 

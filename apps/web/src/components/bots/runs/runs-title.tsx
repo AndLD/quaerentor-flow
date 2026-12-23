@@ -5,10 +5,10 @@ import { Link } from '@/i18n/navigation'
 export function RunsTitle({ back, href, title }: { back: string; href: string; title: string }): JSX.Element {
   return (
     <header className="grid gap-2">
-      <Link href={href} className="text-sm break-words underline-offset-4 hover:underline">
+      <Link href={href} className="tap-line text-sm wrap-anywhere underline-offset-4 hover:underline">
         {back}
       </Link>
-      <h1 data-selectable className="text-2xl font-semibold break-words">
+      <h1 data-selectable className="text-2xl font-semibold wrap-anywhere">
         {title}
       </h1>
     </header>

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
 import {
@@ -130,9 +131,53 @@ describe("the API's users of the admin area", () => {
     expect(page.bots).toMatchObject([{ name: 'News', state: 'active' }])
     expect(page.limits.usage).toMatchObject({ plan: 'free', botsUsed: 1, limits: { bots: 1 } })
     expect(page.limits.override).toEqual(none)
+    expect(page.legalAcceptances).toEqual([])
     expect((await call(VIEWER, 'GET', `/admin/users/${NONE}`)).status).toBe(404)
     expect((await call(VIEWER, 'GET', '/admin/users/not-an-id')).status).toBe(404)
     expect((await search(VIEWER, { search: 'x', after: { createdAt: 'yesterday', id: 'x' } })).status).toBe(400)
+  })
+
+  it('shows which version of each legal page a user accepted, and when, to users.view alone', async () => {
+    const later = new Date('2026-12-22T09:00:00.000Z')
+    const earlier = new Date('2026-12-01T09:00:00.000Z')
+    await database.legalAcceptance.createMany({
+      data: [
+        {
+          id: randomUUID(),
+          email: 'ann@example.com',
+          userId: ANN.id,
+          document: 'privacy',
+          version: '2026-12-22',
+          acceptedAt: later
+        },
+        {
+          id: randomUUID(),
+          email: 'ann@example.com',
+          userId: ANN.id,
+          document: 'terms',
+          version: '2026-12-01',
+          acceptedAt: earlier
+        },
+        {
+          id: randomUUID(),
+          email: 'bob@example.com',
+          userId: BOB.id,
+          document: 'terms',
+          version: '2026-12-22',
+          acceptedAt: later
+        }
+      ]
+    })
+
+    const page = adminUserDetailSchema.parse((await call(VIEWER, 'GET', `/admin/users/${ANN.id}`)).body)
+    expect(page.legalAcceptances).toEqual([
+      { document: 'terms', version: '2026-12-01', acceptedAt: earlier.toISOString() },
+      { document: 'privacy', version: '2026-12-22', acceptedAt: later.toISOString() }
+    ])
+    // Without the permission to read a user, and without a session, the page is refused
+    expect((await call(BOB, 'GET', `/admin/users/${ANN.id}`)).status).toBe(403)
+    expect((await call(null, 'GET', `/admin/users/${ANN.id}`)).status).toBe(401)
+    await database.legalAcceptance.deleteMany({ where: { userId: { in: [ANN.id, BOB.id] } } })
   })
 
   it('lets a permission through to its own routes only', async () => {

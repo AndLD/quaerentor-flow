@@ -15,10 +15,10 @@ release needs some of them, the owner runs a command that takes them from the fi
 | 6 | a second key of Tavily in the account that is there: Tavily gives a customer one account, so its free credits of the month are shared with `0.1.1`. | [Tavily](https://app.tavily.com) | `SERVICE_TAVILY_API_KEY` | [21.8](../development-plan/phases/phase-21-first-result/21.8.md) |
 | 7 | the name and the email that the legal pages show to everyone; an address made for it is better than a private one | – | `LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL` | [14.5](../development-plan/phases/phase-14-website/14.5.md) |
 | 8 | the website in Umami's cloud, on its free plan; its id is in the website's settings | [Umami](https://cloud.umami.is): Websites, Add website, then its Edit | `UMAMI_WEBSITE_ID` | [14.12](../development-plan/phases/phase-14-website/14.12.md) |
-| 9 | the domain in Google Search Console, as a **Domain** property, with its TXT record added at Cloudflare | [Search Console](https://search.google.com/search-console) | nothing | [14.13](../development-plan/phases/phase-14-website/14.13.md) |
+| 9 | the domain in Google Search Console, as a **Domain** property, with its TXT record added at Cloudflare; the token (the part of the record after `google-site-verification=`) may also go to the variable below, for the verification tag of the website | [Search Console](https://search.google.com/search-console) | the variable `SEARCH_CONSOLE_CODE` (optional); `SEARCH_INDEXING=on` in `production` when the domain is to be found (see the deployment guide) | [14.13](../development-plan/phases/phase-14-website/14.13.md) |
 
 **The id of a private channel:** open it in [Telegram Web](https://web.telegram.org/a/); the end of the page's address is the id.
 
 **The bots of 2 and 4 are two different ones,** and neither is the bot of the alarm chat or the publisher of `0.1.1`.
 
-Not prepared here: the texts and pictures of the social project (14.2), which the owner gives when step 5c asks; the sitting in AWS (16.7), after `0.2.7`.
+Not prepared here: the texts and pictures of the social project (14.2), given on 2026-12-23; the sitting in AWS (16.7), after `0.2.7`.

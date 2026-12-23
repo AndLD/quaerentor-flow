@@ -21,7 +21,8 @@ A bot belongs to one user, and its user may create several, within the [plan](./
 - **What it gathers**, which belongs to the bot: its description; its **topics**, each with its **queries** and the words that include an item;
   the **excluding groups**; its **fixed items**; its **sources** (its own set, and its preferences of outlets: blocked, preferred); its
   [language](#language); its **schedule** and its time zone; its time window and how it judges a repeat; its **retention period**; and whether its
-  posts wait for [review before publishing](./publishing.md#review-before-publishing).
+  posts wait for [review before publishing](./publishing.md#review-before-publishing), and how long they wait, what happens at the end
+  of the wait and whether the items of a dropped post are freed.
 - **Where it publishes:** one or more **destinations**. A destination is a channel of a social network (Telegram now; Instagram, Facebook,
   X and others later), and each destination has its own **template**, which lays out the same items in its own way.
 

@@ -6,13 +6,13 @@ import { UserPanel } from '@/components/admin/user-panel'
 import { Link } from '@/i18n/navigation'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readUser } from '@/lib/admin/read-admin'
-import { requireAdminPage } from '@/lib/session/guards'
+import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The way back to the list: an async page cannot use `useTranslations`. */
 function BackToUsers(): JSX.Element {
   const t = useTranslations('AdminUsers')
   return (
-    <Link href="/admin/users" className="text-sm underline-offset-4 hover:underline">
+    <Link href="/admin/users" className="tap-line text-sm underline-offset-4 hover:underline">
       {t('back')}
     </Link>
   )
@@ -26,6 +26,7 @@ export default async function UserPage({
 }): Promise<JSX.Element> {
   const { locale, userId } = await params
   const access = await requireAdminPage(locale, adminPageAt('/users'))
+  const timeZone = await adminTimeZone(locale)
   const detail = await readUser(userId)
   if (detail === null) notFound()
   return (
@@ -33,6 +34,7 @@ export default async function UserPage({
       <BackToUsers />
       <UserPanel
         detail={detail}
+        timeZone={timeZone}
         rights={{
           manage: access.permissions.includes(PERMISSION.UsersManage),
           limits: access.permissions.includes(PERMISSION.UsersLimits)

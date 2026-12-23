@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import {
+  acceptTerms,
   chooseAtGoogle,
   type Language,
   PASSWORD,
@@ -10,6 +11,7 @@ import {
 } from './support/account'
 import { TEXTS } from './support/texts'
 import { signOutByMenu } from './support/menu'
+import { scrollOverflow } from './support/device-width'
 
 // The security page (task 12.17), against the built API and the stub of Cognito with its stub of Google and the pool's real pre-sign-up
 // trigger (apps/api/test/e2e/support/backend.mjs)
@@ -69,6 +71,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/sign-in`)
       await page.getByRole('link', { name: GOOGLE[language] }).click()
       await chooseAtGoogle(page, email)
+      await acceptTerms(page, language)
       await expect(page).toHaveURL(`/${language}/app/welcome`)
 
       await openSecurity(page)
@@ -161,7 +164,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(app.getByRole('img', { name: security.qr })).toBeVisible()
 
       await expect(page.getByRole('region')).toHaveCount(5)
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      const overflow = await scrollOverflow(page)
       expect(overflow).toBeLessThanOrEqual(0)
     })
   })

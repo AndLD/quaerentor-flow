@@ -255,9 +255,16 @@ try {
       FILES_SECRET_ACCESS_KEY: files.secretAccessKey,
       SECRETS_PUBLIC_KEY: secrets.publicKey,
       SERVICE_TELEGRAM_BOT_NAME: SERVICE_BOT.name,
+      // The owner the legal pages name, made up for the tests (task 14.5)
+      LEGAL_OPERATOR_NAME: 'Test Owner',
+      LEGAL_CONTACT_EMAIL: 'owner@example.test',
+      LEGAL_OPERATOR_ADDRESS: '1 Test Street, Test City',
       TELEGRAM_API_URL: services.url,
       TAVILY_API_URL: services.url,
       GEMINI_API_URL: services.url,
+      // Every spec's browser comes from one address and signs up many accounts, whose limit would stop the later ones
+      SIGN_UP_LIMIT_PER_ADDRESS_AN_HOUR: '10000',
+      SIGN_UP_LIMIT_PER_EMAIL_AN_HOUR: '10000',
       // Every spec's browser comes from one address, whose limit of test runs would stop the later ones
       TEST_RUNS_PER_ADDRESS_A_DAY: '100',
       // Every spec of a wider search is one of the service's day

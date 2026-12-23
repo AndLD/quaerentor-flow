@@ -18,7 +18,7 @@ export function ClosedNotice({ ways }: { ways: Pick<AccountSecurity, 'password' 
   return (
     <Notice title={t('title')} text={t(reason)}>
       {settings ? (
-        <Link href={SECURITY_PATH} className="font-medium text-primary underline underline-offset-4">
+        <Link href={SECURITY_PATH} className="font-medium text-primary-accent underline underline-offset-4">
           {t('securityLink')}
         </Link>
       ) : (

@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Link } from '@/i18n/navigation'
 import { type BotEditor, editorPath } from '@/lib/bots/bot-editors'
-import { useRunTime } from './use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 interface EmptyPreviewProps {
   botId: string
@@ -23,8 +23,8 @@ const WIDEN: readonly BotEditor[] = ['search', 'sources', 'schedule']
  */
 export function EmptyPreview({ botId, run, topics, hasChannel, timeZone }: EmptyPreviewProps): JSX.Element {
   const t = useTranslations('Runs.emptyPreview')
-  const when = useRunTime(timeZone)
-  const link = 'w-fit font-medium underline underline-offset-4'
+  const { time: when } = useZonedTime(timeZone)
+  const link = 'tap-line w-fit font-medium underline underline-offset-4'
 
   if (run.state === RUN_STATE.Previewed) {
     return hasChannel ? (

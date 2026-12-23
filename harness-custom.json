@@ -1,0 +1,7 @@
+{
+  "about": "The project's own harness settings, which the framework does not define yet (AndLD/harness-framework#279). The project's tools read them through tools/harness-custom/custom.mjs. When the framework supports a setting, it moves to harness-profile.json and leaves this file.",
+  "waves": {
+    "default": "off",
+    "rowLimit": 6
+  }
+}

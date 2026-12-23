@@ -8,7 +8,7 @@ import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
 import { type Column, DataTable } from '@/components/data/data-table'
 import { Button } from '@/components/ui/button'
-import { useRunTime } from '@/components/bots/runs/use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -85,7 +85,7 @@ export function DeadLetters({
   timeZone: string
 }): JSX.Element {
   const t = useTranslations('AdminDashboard.dead')
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   const [opened, setOpened] = useState(false)
   const newest = newestFirst(letters)
   const folds = newest.length > NEWEST_SHOWN

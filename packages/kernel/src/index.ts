@@ -1,4 +1,5 @@
 export { type Clock, systemClock } from './clock.js'
+export { limitedAddress } from './network-address.js'
 export { describeError } from './describe-error.js'
 export { type Result, succeeded, failed } from './result.js'
 export {
@@ -50,7 +51,14 @@ export {
   type DeliveryState,
   FINISHED_RUN_STATES,
   REVIEW_STATE,
-  REVIEW_WAITS_MS,
+  REVIEW_WAIT_HOURS,
+  REVIEW_AT_END,
+  REVIEW_RULE_PROBLEM,
+  DEFAULT_REVIEW_RULES,
+  reviewRuleProblem,
+  reviewWaitEnds,
+  type ReviewAtEnd,
+  type ReviewRules,
   type ReviewState,
   RUN_STAGES,
   RUN_STATE,

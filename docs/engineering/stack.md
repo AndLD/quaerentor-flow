@@ -199,7 +199,7 @@ and an edge of a few lines (`apps/web/e2e/support/edge.mjs`) that gives the brow
 to the web app. The backend needs Docker; a spec makes its own accounts with a unique email, through the API (`apps/web/e2e/support/account.ts`).
 The backend also starts the built runner for a runner group of its own, with one local server in place of Tavily, Gemini and Telegram (`apps/api/test/e2e/support/run-services.mjs`): a spec that needs a real run moves its bot into that group; every other bot is not run.
 
-**CI** (`.github/workflows/ci.yml`): `static checks` (lint, typecheck, boundaries, the deployment scripts and the compose file, the
+**CI** (`.github/workflows/ci.yml`): `static checks` (lint, which runs ESLint once for each workspace and once for the rest of the repository with `tools/lint/eslint-by-workspace.mjs`, so that its peak memory stays near 2.4 GB instead of 4.7 GB; typecheck, boundaries, the deployment scripts and the compose file, the
 documentation checks); a test job with the coverage gate for each workspace of the service, listed from the profile's coverage packages, on
 Node.js 24, and `packages/bot tests` and `packages/bot end-to-end` on Node.js 22 (the frozen reference keeps its image on 22); the end-to-end jobs of the bot and of the web app; `infrastructure` (the Terraform files, formatted, validated and tested without an account by Terraform and by OpenTofu); `container image` (the bot) and
 `service stack`, which builds the service's images and starts the whole stack under Docker and under Podman. The required check `verify`
@@ -208,6 +208,8 @@ waits for every one of them and holds each changed file to the gate, so a new jo
 ## 5. Definition of done: stack items
 
 - `npm run typecheck`, `npm run lint` and the project's `check:boundaries` pass.
+  The push gate runs `check:boundaries` after its other steps for a change of the service's workspaces (`gate.steps` of `harness-profile.json`), so a boundary that CI holds is held before the push.
+- The project's own harness settings, which the framework's profile file does not define yet, are in `harness-custom.json` at the root, read by the project's tools through `tools/harness-custom/custom.mjs` ([harness-framework#279](https://github.com/AndLD/harness-framework/issues/279)); a setting that the framework adopts moves to the profile and leaves that file. The documentation checks (`checks.project` of `harness-profile.json`, run by the push gate and by CI) hold the step `wave maps in step with their flows`: `flow-waves --check` on every flow whose map is on. To back it out, remove its command from `checks.project` and its step from the `changes` job of `ci.yml`.
 - `npm run test:coverage` holds the coverage gate, with the integration tests run against the MongoDB container.
 - A change of a user flow updates its end-to-end spec and the end-to-end coverage matrix, and `npm run e2e` passes.
 - A new environment value is in `.env.example` with an example value and in the configuration schema; a new owner-edited setting is

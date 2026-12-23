@@ -127,10 +127,38 @@
     ],
     "migrations": "docs/migrations"
   },
+  "gate": {
+    "steps": [
+      {
+        "label": "boundaries of the workspaces",
+        "run": [
+          [
+            "npm",
+            "run",
+            "check:boundaries"
+          ]
+        ],
+        "when": [
+          "apps/**",
+          "packages/kernel/**",
+          "packages/contracts/**",
+          "packages/modules/**",
+          "dependency-cruiser.service.cjs",
+          "tsconfig.service.json",
+          "package.json",
+          "package-lock.json"
+        ]
+      }
+    ]
+  },
   "checks": {
+    "project": [
+      "node tools/flow-waves/maps-in-step.mjs"
+    ],
     "documentationPaths": [
       "**/*.md",
-      "docs/product/archived/**"
+      "docs/product/archived/**",
+      "docs/development-plan/**"
     ]
   }
 }

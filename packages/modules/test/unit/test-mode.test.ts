@@ -7,7 +7,8 @@ import { RUN_FAILURE, type Runs, type StoredRun, type TestUsage } from '../../sr
 import type { TopicJudgement } from '../../src/test-mode/application/topic-judgements.js'
 import { TEST_FAILURE, TEST_MODE, TestMode, TestModeModule, inRefusedRegion } from '../../src/test-mode/index.js'
 import type { TestModeRepository } from '../../src/test-mode/application/test-mode-repository.js'
-import { addressOf, TestModeController } from '../../src/test-mode/interfaces/test-mode.controller.js'
+import { addressOf } from '../../src/http/index.js'
+import { TestModeController } from '../../src/test-mode/interfaces/test-mode.controller.js'
 import { TEST_POSTS, TestPosts } from '../../src/test-mode/application/test-posts.js'
 import { sleepFor } from '../../src/publishing/index.js'
 import { CHAT_WAIT_MS, SEND_TEST_POST, SendTestPost } from '../../src/test-mode/application/send-test-post.js'
@@ -206,6 +207,21 @@ describe('the test mode', () => {
     expect(addresses).toEqual(['hash of 203.0.113.7', undefined])
   })
 
+  it('counts an IPv6 address by its /64 network, as the sign-up does, and an IPv4 one as it is (I-167)', async () => {
+    const { mode, addresses } = setUp()
+
+    await mode.start(user, 'b', 'Europe/Kyiv', '2001:db8:1:2:aaaa:bbbb:cccc:dddd')
+    await mode.start(user, 'b', 'Europe/Kyiv', '2001:DB8:1:2::1')
+    await mode.start(user, 'b', 'Europe/Kyiv', '2001:db8:1:3::1')
+    await mode.start(user, 'b', 'Europe/Kyiv', '::ffff:203.0.113.7')
+
+    const [first, second, other, mapped] = addresses
+    expect(first).toBe(second)
+    expect(other).not.toBe(first)
+    expect(first).toBe('hash of 2001:db8:1:2::/64')
+    expect(mapped).toBe('hash of 203.0.113.7')
+  })
+
   it('refuses a bot whose topics are refused, or are not judged when no judgement of the day is left', async () => {
     const reason = async (fakes: Partial<Fakes>, botId = 'b'): Promise<unknown> => {
       const result = await setUp(fakes).mode.start(user, botId, 'Europe/Kyiv', undefined)
@@ -277,6 +293,10 @@ describe('the routes of the test mode', () => {
     expect(addressOf({ headers: { 'x-forwarded-for': ['198.51.100.9', '203.0.113.7'] }, socket })).toBe('203.0.113.7')
     expect(addressOf({ headers: {}, socket })).toBe('10.0.0.2')
     expect(addressOf({ headers: { 'x-forwarded-for': '' }, socket: {} })).toBeUndefined()
+    // A request that reached the API without a proxy says nothing by its header
+    expect(addressOf({ headers: { 'x-forwarded-for': '203.0.113.7' }, socket: { remoteAddress: '192.0.2.44' } })).toBe(
+      '192.0.2.44'
+    )
   })
 
   it("tells and reports the refusal of a bot's topics, and 404 for a bot that is not the user's", async () => {

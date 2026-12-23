@@ -56,7 +56,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **promo code** | `PromoCode` | code | a discount of the service's own (a percent, an amount or free months) for some payments of a subscription |
 | **queries** | `queries` | query | a few words about one subject that the search sends as they are, one or more per topic |
 | **retention period** | `retentionPeriod` | – | the age after which a published post is deleted from every network; set per bot within its plan |
-| **review before publishing** | – | waiting for review | a bot's switch, off by default, with which a run's post waits until its user publishes it, edited or not, or discards it |
+| **review before publishing** | – | waiting for review | a bot's switch, off by default, with which a run's post waits until its user publishes it, edited or not, or discards it; the bot also chooses how long it waits (1 hour to 7 days, or no expiry), whether it is dropped or published at the end, and whether the items of a dropped post are freed |
 | **role** | `Role` | – | a named set of permissions, which the admins create and change at run time |
 | **runner group** | `RunnerGroup` | – | the runners that take a set of bots, with their own address or proxy |
 | **schedule** | `schedule` | – | when a bot's search runs start, in its time zone, at least 2 hours apart |

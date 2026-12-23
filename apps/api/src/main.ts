@@ -1,6 +1,6 @@
 import { readEnvironment, systemClock } from '@quaerentor/kernel'
 import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/account-data'
-import { createFileStorage, createIdentity } from '@quaerentor/modules/accounts'
+import { createFileStorage, createIdentity, ownerOf, signUpLimitsOf } from '@quaerentor/modules/accounts'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
 import { createAlarmChannel, createEmailSender } from '@quaerentor/modules/notifications'
@@ -14,6 +14,7 @@ import { BullMqJobQueue, KEY_PREFIX, RedisResourceSamples } from '@quaerentor/mo
 import { BOTS, type Bots } from '@quaerentor/modules/bots'
 import { LIBRARY, type Library } from '@quaerentor/modules/library'
 import { PUBLICATIONS, type Publications } from '@quaerentor/modules/publishing'
+import { proxyTrustOf } from '@quaerentor/modules/http'
 import { runSettingsOf } from '@quaerentor/modules/runs'
 import { HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { createApp } from './create-app.js'
@@ -41,6 +42,13 @@ try {
         environment.SECRETS_PUBLIC_KEY === '' ? null : new HybridSecretEncrypter(environment.SECRETS_PUBLIC_KEY),
       telegramApiUrl: environment.TELEGRAM_API_URL,
       serviceBotName: environment.SERVICE_TELEGRAM_BOT_NAME,
+      legalOwner: ownerOf(
+        environment.LEGAL_OPERATOR_NAME,
+        environment.LEGAL_CONTACT_EMAIL,
+        environment.LEGAL_OPERATOR_ADDRESS
+      ),
+      signUpLimits: signUpLimitsOf(environment),
+      proxies: proxyTrustOf(environment),
       keyCheck: keyCheckOf({
         tavilyApiUrl: environment.TAVILY_API_URL,
         geminiApiUrl: environment.GEMINI_API_URL

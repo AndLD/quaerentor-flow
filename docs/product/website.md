@@ -22,23 +22,44 @@ The public pages of the service, its look, its languages, its maintenance mode a
 
 ## The pages
 
-- **The landing page,** in this order: the promise in one line with the intro video (a picture until the video exists, Q17); how it works in
+- **The landing page,** in this order: the promise in one line with the intro video, one for each language of the page (a picture until the videos exist, Q17); how it works in
   three steps; examples of real posts of several subjects (news, prices, tickets); the features; the plans; the testimonials (hidden while
   there are none); questions and answers; links to the documentation and to the page of the social project; "Support us"; and the footer with
   the legal pages.
-- **The page of the social project:** how the service helps one social project, sent to its members (Q18).
-- **The documentation:** how to set up a bot, configure it and connect its destinations.
-- **The pricing page** ([plans](./plans-and-limits.md#the-plans)).
-- **"Support us":** a link to a service that takes donations, shown once its address is set (Q23).
+  Its main button follows the switches of the [sign-up](./accounts.md#signing-up): "Join the waiting list" while the list is on or the cap is reached, with a line on
+  what happens then; "Sign up" when accounts open by themselves; and no button when the sign-up is off. It changes with the switches, with no deployment.
+  The testimonials are a horizontal slider of cards (the name, the photo if there is one, and the words, in the page's language), read from a content
+  file that a pull request edits (`apps/web/src/content/testimonials.json`); the section is not on the page while the file is empty.
+- **The page of the social project** "Люди Дії" ("People of Action"), at `/social-project`: what the project is, its cover and videos, and how the service helps it, with services and not with money. It says that
+  Quaerentor Flow is an independent project, and asks nothing of the visitor. It is [hidden](#what-is-visible) until an admin makes it visible (Q18).
+  The page, in both languages: what the project is and who runs it (from the transcription of the project's own video, and no more), the cover shown whole, the ten-second intro video (it plays only when the visitor starts it), the two-minute video
+  on YouTube with its speaker named and linked, how the service helps (a block of its own, one item for now: a daily digest of the main Ukrainian news for the project's Telegram, named with no link, Q18), one line that Quaerentor Flow is independent, and the links to the organisation's website and social media, where the project's posts and videos come out.
+  **Nothing of YouTube loads before the visitor presses play**: the poster is a file of ours, the press loads the player from the host without cookies (`youtube-nocookie.com`), and the notice beside the poster says what the press loads; the [privacy policy](#the-legal-pages) says the same.
+- **The documentation:** how to set up a bot, configure it and connect its destinations, at `/docs`: an index and four pages in the order to read them (setting up
+  a first bot, its search criteria, the template of its posts, its channels), each with the navigation of the pages and a link to the next. Each page is a content file per language
+  in `apps/web/src/content/docs` that a pull request edits; a unit test holds that both languages say the same and that the pages name the words the cabinet shows.
+- **The pricing page** ([plans](./plans-and-limits.md#the-plans)), at `/plans`, with the checkout at `/checkout`: until the payments of phase 17 they are stub pages. The plans page shows the plans with the limits the service defines for each; the checkout says that payments come later and takes none.
+- **"Support us":** a link to a service that takes donations (Q23), in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
 - The admins edit the content of the website: the landing's texts, the questions and answers, the testimonials and the page of the social
   project. The testimonials are gathered by the owner in person, not by the website.
-- **For search engines** the website publishes a sitemap, and its domain is verified with Google's Search Console. The development
+- **For search engines** the website publishes a sitemap (each public page in both languages, naming the other) and a `robots.txt` that keeps
+  them out of the cabinet, the admin area and the pages of the accounts; its domain is verified with Google's Search Console. Both are on only while
+  the deployment says so (`SEARCH_INDEXING`): otherwise `robots.txt` disallows everything and the sitemap is empty, which is how the development
   environment is closed to them ([environments](./README.md#environments)).
+
+## What is visible
+
+- Some public pages, or sections of a page, can be **hidden**: an admin with `content.visibility` makes each visible or hides it, at once and with no deployment. The list of what can be hidden is fixed by the
+  service; its first entry is the page of the social project. New content of the list is hidden until an admin makes it visible, and content whose state cannot be read is hidden.
+- To a visitor, hidden content does not exist: its page is not found (the same page as for an address that nothing serves), no link, card or sitemap names it, the public API does not list it, and its pictures and videos are not served, by their own address either.
+- An admin with `content.preview` sees it at its address, under a notice that visitors do not see, and the search engines are told not to index it. Every change is in the audit log.
+- Nothing keeps hidden content visible: the pages are read at every request, the API's answer is never cached, and a picture or a video is asked again each time it is used, so that hiding takes it away at once.
+- The pictures and videos of an entry are files of its own folder (`apps/web/content-media/<key>/`), served at `/content-media/<key>/<file>` only to those who may see the entry.
 
 ## Measuring the website
 
-- The website's use is measured by a cookieless analytics service, with events for the steps of the sign-up. No analytics sets cookies.
-- A **cookie notice** has categories (essential, analytics), so that a tool which sets cookies can be added later, after the visitor's consent.
+- The website's use is measured by a cookieless analytics service (Umami), with events for the steps of the sign-up: the form sent, the email confirmed, the sign-in. No analytics sets cookies. Only the public pages are measured, never the cabinet or the admin area.
+- A **cookie notice** has categories (essential, analytics), so that a tool which sets cookies can be added later, after the visitor's consent. It asks once, with analytics off until the visitor allows it, keeps the choice in a cookie of its own for six months, and a link in the footer brings it back to change the choice. Nothing of the analytics is loaded before the consent. The setting `UMAMI_WEBSITE_ID` names the site and turns the measuring on, with the script of Umami's cloud (`UMAMI_SCRIPT_URL` overrides its address, for a self-hosted Umami); with no id nothing is measured and there is no notice. Admins with `analytics.view` find the link to the statistics, and the list of events, on the analytics page of the admin area.
 
 ## The legal pages
 
@@ -48,7 +69,20 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - They are written under Ukrainian law by an AI agent and checked by a lawyer before payments start; they name the
   owner as a private person, with an email.
 - Each legal page has **versions**. A user accepts the current versions at sign-up, and is told when a new one takes effect; the admins see
-  who accepted which version.
+  who accepted which version, on the user's page of the admin area (`users.view`), and the user has it in their data export.
+- **Who answers.** The pages name the operator's name and contact email, and the postal address when there is one, which are settings of the
+  deployment and never in the repository (`LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, both needed; `LEGAL_OPERATOR_ADDRESS`, optional and
+  shown only when set). Without the name or the email the pages say that the service is not open yet,
+  no new person can sign up (the form, the waiting list and a first sign-in with Google are closed), and no one is asked to accept.
+- **Where.** The terms of use and the privacy policy are at `/terms` and `/privacy` in each language, linked from the footer of every page and, in
+  its words, from the box that accepts them at the sign-up. The texts are content files (`apps/web/src/content/legal`), their versions are in the
+  contracts, and a test holds the two together: a new text is a new version.
+- **Acceptance.** The sign-up keeps the versions accepted under the email; the first sign-in gives them to the user. A person who signs up with
+  Google, and every user when a version changes, is led to a page that asks for the acceptance before the cabinet or the admin area. Who joins the
+  waiting list accepts them too. The acceptance of a sign-up that no one signed in to is deleted after 30 days, and the rest goes with the account.
+- **Drafts.** Until the owner has read them at the acceptance of the release and a lawyer has checked them (before payments start), each page says that it is a draft.
+  The texts cover the test mode: what goes to Google on the service's key, the private chat's id, and that Google's Gemini terms ask users in the
+  European Economic Area, Switzerland and the United Kingdom for a key of a paid project, even for their own bot ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)).
 
 ## The maintenance mode
 

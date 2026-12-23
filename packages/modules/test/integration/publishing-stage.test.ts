@@ -13,6 +13,7 @@ import { createLogger } from '../../src/logging/index.js'
 import { MessageNotSent } from '../../src/publishing/application/network-publisher.js'
 import { PublishingStage } from '../../src/publishing/application/publishing-stage.js'
 import { PrismaRunEraser } from '../../src/publishing/infrastructure/prisma-run-eraser.js'
+import { PrismaRunPostSource } from '../../src/publishing/infrastructure/prisma-run-post-source.js'
 import { PrismaDeliveryRepository } from '../../src/publishing/infrastructure/prisma-delivery-repository.js'
 import { TelegramPublisher } from '../../src/publishing/infrastructure/telegram-publisher.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
@@ -404,5 +405,126 @@ describe('the publishing stage against the stub of Telegram', () => {
     expect(await database.delivery.findMany({ where: { runId } })).toEqual([
       expect.objectContaining({ state: 'deleted' })
     ])
+  })
+
+  describe('the posts of previews and of test runs (I-128)', () => {
+    const DAY = 24 * 3_600_000
+
+    /** A finished run of the bot with its post, one candidate and one fixed item, started `ago` days before now. */
+    async function leftBy(trigger: string, state: string, ago: number): Promise<string> {
+      const runId = newId()
+      const at = new Date(now.getTime() - ago * DAY)
+      await database.run.create({
+        data: {
+          id: runId,
+          botId: BOT_ID,
+          userId: ANN.id,
+          botVersion: 1,
+          trigger,
+          state,
+          stages: {},
+          createdAt: at,
+          updatedAt: at
+        }
+      })
+      await posts.save({
+        runId,
+        destinationId: 'main',
+        botId: BOT_ID,
+        blocks: [{ kind: PostBlockKind.Lines, lines: ['<b>Новини</b>', 'Перша'] }],
+        media: { kind: 'photo', url: 'https://example.com/a.jpg' },
+        generatedText: 'Text of the footer',
+        createdAt: at
+      })
+      await database.runCandidate.create({
+        data: {
+          runId,
+          position: 0,
+          topicId: 't',
+          query: 'q',
+          title: 'A story',
+          link: 'https://example.com/story',
+          source: 'example.com',
+          summary: 'What happened',
+          publishedAt: at,
+          foundBy: [],
+          fate: 'found'
+        }
+      })
+      await database.runFixedItem.create({ data: { runId, itemId: 'i', botId: BOT_ID, reason: 'none', createdAt: at } })
+      return runId
+    }
+
+    const leftOf = async (
+      runId: string
+    ): Promise<{ posts: number; emptied: number; candidates: number; fixedItems: number; run: number }> => ({
+      posts: await database.writtenPost.count({ where: { runId } }),
+      emptied: await database.writtenPost.count({ where: { runId, deletedAt: { not: null }, blocks: { equals: [] } } }),
+      candidates: await database.runCandidate.count({ where: { runId } }),
+      fixedItems: await database.runFixedItem.count({ where: { runId } }),
+      run: await database.run.count({ where: { id: runId } })
+    })
+
+    it('empties the posts of a preview and of a test run past 7 days, and keeps a fresh one, a published post and a run that works', async () => {
+      const preview = await leftBy('preview', 'previewed', 8)
+      const test = await leftBy('test', 'previewed', 9)
+      const fresh = await leftBy('preview', 'previewed', 6)
+      const published = await leftBy('manual', 'published', 30)
+      const working = await leftBy('preview', 'writing', 8)
+      const before = await database.writtenPost.count({ where: { deletedAt: { not: null } } })
+
+      expect(await stage.deleteExpired()).toBe(2)
+
+      for (const runId of [preview, test])
+        expect(await leftOf(runId)).toEqual({ posts: 1, emptied: 1, candidates: 0, fixedItems: 0, run: 1 })
+      for (const runId of [fresh, published, working])
+        expect(await leftOf(runId)).toEqual({ posts: 1, emptied: 0, candidates: 1, fixedItems: 1, run: 1 })
+      expect(await database.writtenPost.findFirst({ where: { runId: preview } })).toMatchObject({
+        media: null,
+        generatedText: null,
+        deletedAt: now
+      })
+      expect(await database.writtenPost.count({ where: { deletedAt: { not: null } } })).toBe(before + 2)
+
+      // An emptied post is no sample for the landing page
+      expect(await new PrismaRunPostSource(database).postOfRun(preview)).toBeUndefined()
+      expect(await new PrismaRunPostSource(database).postOfRun(published)).toBeDefined()
+
+      // The next pass finds nothing more to empty
+      expect(await stage.deleteExpired()).toBe(0)
+    })
+
+    it('empties the post of a channel test past 7 days by the rule of a preview, and keeps a younger one (I-151)', async () => {
+      const old = await leftBy('channel_test', 'published', 8)
+      const young = await leftBy('channel_test', 'published', 6)
+
+      expect(await stage.deleteExpired()).toBe(1)
+
+      expect(await leftOf(old)).toEqual({ posts: 1, emptied: 1, candidates: 0, fixedItems: 0, run: 1 })
+      expect(await leftOf(young)).toEqual({ posts: 1, emptied: 0, candidates: 1, fixedItems: 1, run: 1 })
+      expect(await database.writtenPost.findFirst({ where: { runId: old } })).toMatchObject({
+        media: null,
+        generatedText: null,
+        deletedAt: now
+      })
+      expect(await new PrismaRunPostSource(database).postOfRun(old)).toBeUndefined()
+      expect(await stage.deleteExpired()).toBe(0)
+    })
+
+    it('empties the post of a preview whose bot keeps no retention,', async () => {
+      const keep = async (enabled: boolean): Promise<void> => {
+        const bot = await bots.read(ANN, BOT_ID)
+        if (!bot.ok) throw new Error('no bot')
+        const configuration = { ...bot.value.configuration, retention: { enabled, days: 3 } }
+        const saved = await bots.update(ANN, BOT_ID, { version: bot.value.version, configuration })
+        if (!saved.ok) throw new Error('the bot was not saved')
+      }
+      await keep(false)
+      const preview = await leftBy('preview', 'previewed', 10)
+
+      expect(await stage.deleteExpired()).toBe(1)
+      expect(await leftOf(preview)).toMatchObject({ emptied: 1, candidates: 0 })
+      await keep(true)
+    })
   })
 })

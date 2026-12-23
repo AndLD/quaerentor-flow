@@ -24,6 +24,140 @@
     "lead": "Quaerentor Flow searches for what your topics ask for, writes the posts and publishes them in your channels.",
     "footer": "Quaerentor Flow"
   },
+  "Landing": {
+    "join": {
+      "open": "Sign up",
+      "waiting": "Join the waiting list",
+      "waitingNote": "Make your account now. People are let in in turn, longest wait first, and you see where you stand each time you sign in."
+    },
+    "intro": {
+      "caption": "The intro video is on its way."
+    },
+    "how": {
+      "title": "How it works",
+      "describe": {
+        "title": "Say what you follow",
+        "text": "Write the topics and the questions you want covered, and where to look: the feeds and sites you trust."
+      },
+      "search": {
+        "title": "The bot searches on a schedule",
+        "text": "At the times you choose, it finds fresh items, reads them and keeps only what matches."
+      },
+      "publish": {
+        "title": "A post goes to your channel",
+        "text": "It writes a digest grouped by topic, in your template and language, and publishes it to your Telegram channel."
+      }
+    },
+    "examples": {
+      "title": "One service, any subject",
+      "lead": "A bot gathers whatever its topics describe.",
+      "news": {
+        "title": "News",
+        "text": "What happened in your field this morning, with a link to each source.",
+        "idea": "Technology news: what happened in AI, devices and security, with a link to each source"
+      },
+      "prices": {
+        "title": "Prices",
+        "text": "A change in what you buy, rent or watch, found and listed as it appears.",
+        "idea": "Prices of computer hardware: graphics cards, memory and laptops, as they change"
+      },
+      "tickets": {
+        "title": "Tickets",
+        "text": "Events and seats that open for the places and dates you care about.",
+        "idea": "Concert tickets: new tours, presales and dates when tickets go on sale"
+      },
+      "madeAt": "A post made by a run of a bot on {date}, as Telegram shows it. The sources are linked.",
+      "make": "Make one like this"
+    },
+    "features": {
+      "title": "What you get",
+      "topics": {
+        "title": "Topics and queries",
+        "text": "Describe each topic and what it asks for; the bot searches for exactly that."
+      },
+      "sources": {
+        "title": "Sources you choose",
+        "text": "Add your own feeds and sites, or take them from the library the service shares."
+      },
+      "schedule": {
+        "title": "Your schedule",
+        "text": "Pick the days and the hours; a run never takes an item twice."
+      },
+      "channels": {
+        "title": "Your channels",
+        "text": "Posts go to your own Telegram channel, in the template you write."
+      },
+      "review": {
+        "title": "A look before it goes out",
+        "text": "Have a post wait for your approval before it is published."
+      },
+      "keys": {
+        "title": "Your own keys",
+        "text": "The search and the language model work with keys that you bring and keep."
+      }
+    },
+    "testimonials": {
+      "title": "What people say",
+      "previous": "Previous testimonial",
+      "next": "Next testimonial",
+      "slider": "Testimonials"
+    },
+    "plans": {
+      "title": "Plans",
+      "lead": "Start free; more bots and topics come with the other plans, when payments open.",
+      "free": {
+        "title": "Free",
+        "text": "A bot of your own, to see what the service does for you."
+      },
+      "plus": {
+        "title": "Plus",
+        "text": "More bots, more topics and fixed items, and posts that stay longer."
+      },
+      "pro": {
+        "title": "Pro",
+        "text": "The largest limits of the paid plans."
+      },
+      "custom": {
+        "title": "Contact sales",
+        "text": "A plan agreed for your needs."
+      },
+      "seeAll": "See the plans and their limits"
+    },
+    "questions": {
+      "title": "Questions and answers",
+      "what": {
+        "question": "What is Quaerentor Flow?",
+        "answer": "A service that searches for what your topics ask for, writes a digest of it and publishes it in your channels on a schedule."
+      },
+      "cost": {
+        "question": "What does it cost?",
+        "answer": "You can start on the free plan. The paid plans come when payments open."
+      },
+      "keys": {
+        "question": "Do I need my own keys?",
+        "answer": "Yes: the search and the language model work with keys that you bring. The guide in the cabinet shows how to get them."
+      },
+      "channels": {
+        "question": "Where are the posts published?",
+        "answer": "In your Telegram channels, which you connect to a bot."
+      },
+      "control": {
+        "question": "Can I check a post before it is published?",
+        "answer": "Yes. A bot may hold each post for your approval, and you can send a test post first."
+      }
+    },
+    "more": {
+      "title": "Read more",
+      "docs": {
+        "title": "Documentation",
+        "text": "How to set up a bot, its criteria, its template and its channels."
+      },
+      "social": {
+        "title": "The social project",
+        "text": "How the service helps a social project with its services."
+      }
+    }
+  },
   "Cabinet": {
     "title": "Cabinet",
     "overview": "Overview",
@@ -75,6 +209,11 @@
       "lead": "Everyone who signed up, the newest first. Search by email, name or id, and open a user to see their bots and usage, block them or raise their limits."
     },
     "signup": "Sign-up",
+    "content": "Website content",
+    "contentPage": {
+      "title": "Website content",
+      "lead": "Which public pages and sections of the website are visible to everyone. What is hidden does not exist for a visitor: its page is not found and nothing names it. Only admins who may preview see it, under a notice."
+    },
     "signupPage": {
       "title": "Sign-up",
       "lead": "Who may sign up: the three switches, and the people who wait. An approval lets a person in past the cap."
@@ -108,6 +247,21 @@
     "emailsPage": {
       "title": "Emails",
       "lead": "The emails the service sent, the newest first, and what became of them: delivered, bounced or complained of. The log has no address and no text."
+    },
+    "analytics": "Analytics",
+    "analyticsPage": {
+      "title": "Analytics",
+      "lead": "How the website is used, by Umami: the pages visitors open and how far the sign-up goes. The cabinet and the admin area are not measured.",
+      "statistics": "Statistics",
+      "measured": "The public pages are measured for the visitors who allowed analytics in the cookie notice. Umami sets no cookies.",
+      "open": "Open the statistics in Umami",
+      "notSet": "Umami is not set up: the website measures nothing and shows no cookie notice. The owner sets the site’s id (UMAMI_WEBSITE_ID).",
+      "events": "Events of the sign-up funnel",
+      "event": {
+        "sign-up-submitted": "A visitor sent the sign-up form.",
+        "email-confirmed": "A visitor confirmed their email with the code.",
+        "signed-in": "A person signed in with their email and password."
+      }
     }
   },
   "AdminUsers": {
@@ -141,6 +295,14 @@
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left"
     },
+    "legalTitle": "Accepted legal texts",
+    "legalLead": "The version of each page the user accepted, and when.",
+    "legalNone": "Nothing accepted yet.",
+    "legalDocument": {
+      "terms": "Terms of use",
+      "privacy": "Privacy policy"
+    },
+    "legalVersion": "version {version}",
     "usage": "Usage",
     "botsUsed": "Bots: {used} of {limit}",
     "runsUsed": "Runs in the last 24 hours: {used} of {limit}",
@@ -305,7 +467,9 @@
       "created": "Made",
       "actions": "Actions"
     },
-    "fixedItems": "Fixed items: {count}"
+    "fixedItems": "Fixed items: {count}",
+    "reviewOff": "Review before publishing: off",
+    "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}"
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -371,6 +535,84 @@
     "allGiven": "This user holds every role there is.",
     "seeRoles": "The page of the roles"
   },
+  "AdminContent": {
+    "kind": "Kind",
+    "kinds": {
+      "page": "A page",
+      "section": "A section of a page"
+    },
+    "where": "Where",
+    "state": "State",
+    "visible": "Visible to everyone",
+    "hidden": "Hidden from visitors",
+    "changed": "Last changed",
+    "neverChanged": "Never switched: hidden by default",
+    "changedBy": "{who}, {when}",
+    "noOne": "an admin whose account is gone",
+    "makeVisible": "Make visible",
+    "hide": "Hide",
+    "hiding": "Hiding…",
+    "look": "Look at it",
+    "confirmTitle": "Make “{name}” visible?",
+    "confirmText": "Everyone who opens the website will see it at once, and search engines may find it. You can hide it again at any time.",
+    "confirm": "Make it visible",
+    "making": "Making visible…",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "HiddenContent": {
+    "title": "Hidden content.",
+    "text": "Visitors do not see this: to them it does not exist, and search engines are told not to index it. Only admins who may preview hidden content see it.",
+    "tag": "Hidden from visitors"
+  },
+  "SocialProject": {
+    "title": "The social project “People of Action”",
+    "kicker": "The social project",
+    "name": "People of Action",
+    "lead": "An online platform that will show the work of the people who are helping Ukraine in the war.",
+    "coverAlt": "The cover of the project “People of Action”: its name on a green sign over golden ears of wheat.",
+    "about": {
+      "title": "About the project",
+      "run": "The project is run by the Development and Social Justice Party. According to its leader, the organisation exists and is developing, but it has changed its direction: today it helps Ukraine in the war.",
+      "peopleLead": "The platform will show the work of those who help:",
+      "people": {
+        "arms": "many like-minded people took up arms at the start of the war and went to defend Ukraine;",
+        "economy": "others work on the economy to support Ukraine financially;",
+        "volunteers": "many volunteer, the leader among them;",
+        "sport": "and some prove in sport that Ukraine is unbeatable there too."
+      },
+      "hope": "The leader is sure that, seeing this work, people will be even more motivated and sure that Ukraine will win. He calls on everyone to unite and do all they can for the victory."
+    },
+    "videos": {
+      "title": "Videos",
+      "introTitle": "The project’s intro video",
+      "introLabel": "The intro video of the project “People of Action”, 10 seconds, silent until you turn the sound on."
+    },
+    "video": {
+      "title": "A video about the project",
+      "frameTitle": "A video about the project “People of Action”, told by the leader of the organisation",
+      "play": "Play",
+      "speaker": "Told by the leader of the organisation",
+      "leaderName": "Mykola Mykolayovych Kukurika",
+      "summary": "The video is in Ukrainian and lasts about two minutes. In short, the leader says that the organisation exists and is developing, that it helps Ukraine in the war, and that it has created the platform “People of Action”, which will show the work of the people who help.",
+      "notice": "Nothing is loaded from YouTube until you press Play. After the press the video loads from YouTube (Google), which will receive your address and may store data in your browser.",
+      "privacy": "Privacy policy"
+    },
+    "help": {
+      "title": "How the service helps",
+      "lead": "Quaerentor Flow helps the project with its services, not with money.",
+      "digests": {
+        "title": "Daily digests",
+        "text": "A bot in Quaerentor Flow prepares a digest of the main Ukrainian news every day for the project’s Telegram."
+      }
+    },
+    "independence": "Quaerentor Flow is an independent project.",
+    "organisation": {
+      "title": "Where its posts and videos come out",
+      "logoAlt": "The organisation “Development and Social Justice Party”",
+      "text": "The project has no website or social media of its own: its posts and videos come out on the organisation’s website and social media."
+    }
+  },
   "NotFound": {
     "title": "Page not found",
     "text": "There is no such page, or it has moved."
@@ -400,7 +642,7 @@
       "error": "The code is six digits"
     },
     "terms": {
-      "label": "I accept the terms of use and the privacy policy",
+      "label": "I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>",
       "error": "Accept the terms and the policy to continue"
     },
     "name": {
@@ -898,7 +1140,9 @@
         "close": "The runs must be at least {hours} hours apart, over midnight too.",
         "days": "Enter a whole number of days from 1 to 365.",
         "daysLimit": "Your plan allows at most {limit, plural, one {# day} other {# days}}.",
-        "lookBack": "Enter a whole number of hours from 1 to {window}."
+        "lookBack": "Enter a whole number of hours from 1 to {window}.",
+        "reviewHours": "Enter a whole number of hours from 1 to {max}.",
+        "reviewRules": "These choices do not fit together: a post with no expiry cannot be published or dropped at its end, and the items of a post published at its end are not freed."
       },
       "window": "Time window",
       "windowLead": "A run takes what appeared since the end of the last one, at most this far back.",
@@ -908,7 +1152,21 @@
       "review": "Review before publishing",
       "reviewLead": "By default the bot publishes each post on its own. Switch this on to see each post first: it waits for you, you may change its text, and you publish or discard it.",
       "reviews": "Wait for my review before publishing",
-      "reviewOn": "A post waits for you for 24 hours from when it was written. Then it expires and is never published by itself. A later run does not wait for it, and its items are not taken again.",
+      "reviewOn": "A post waits for you from when it was written, for as long as you set below. A later run does not wait for it. A change here changes only the posts written after it.",
+      "reviewHours": "How long a post waits, hours",
+      "reviewHoursHint": "From 1 hour to {max} hours (7 days). 24 hours unless you change it.",
+      "reviewHoursRemind": "With no expiry this is the time after which you are reminded once that the post still waits.",
+      "reviewNoExpiry": "No expiry: a post waits until I publish or discard it",
+      "reviewAtEnd": "At the end of the wait",
+      "reviewAtEndHint": "Drop the post: it is never published and stays in the list as expired. Or publish it by itself, as it stands, to the channels that are live at that moment.",
+      "reviewAtEndNoExpiry": "A post with no expiry has no end, so there is nothing to drop or publish.",
+      "reviewFreesItems": "Free the items of a dropped post, so that a later run may take them again",
+      "reviewItemsHint": "By default the items of a dropped post stay taken and are skipped for good. Freeing them applies to a post that expires and to one you discard; a later run takes them again if they still fall in its time window. It cannot be used with publishing at the end or with no expiry.",
+      "reviewKept": "The items of a post that is published are always kept as taken.",
+      "atEnd": {
+        "drop": "Drop the post",
+        "publish": "Publish it by itself"
+      },
       "reviewOff": "The bot publishes each post as soon as it is written."
     },
     "channels": {
@@ -1426,9 +1684,11 @@
         "waitsUntil": "Waits for your review until {until}",
         "published": "{who, select, you {You} other {The bot’s user}} published it, {when}",
         "discarded": "{who, select, you {You} other {The bot’s user}} discarded it, {when}",
-        "expired": "Not reviewed in 24 hours: it was never published",
+        "expired": "Not reviewed in time: it was dropped and never published",
         "edited": "Changed before it was published",
-        "unchanged": "Published as it was written"
+        "unchanged": "Published as it was written",
+        "publishedAtEnd": "Published by itself at the end of its wait, not by a person",
+        "waitsNoEnd": "Waits for your review, with no expiry"
       }
     },
     "stage": {
@@ -1562,11 +1822,13 @@
       "title": "{count, plural, one {A post waits for your review} other {# posts wait for your review}}",
       "lead": "Open a post to read it, change its text and publish or discard it.",
       "post": "The post of {when}",
-      "until": "Waits until {until}, then it expires"
+      "until": "Waits until {until}, then it is dropped",
+      "untilPublish": "Waits until {until}, then it is published by itself",
+      "noExpiry": "No expiry: waiting for {age}"
     },
     "review": {
       "title": "A post waits for your review",
-      "lead": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It waits until {until}; then it expires and is never published by itself.",
+      "lead": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It waits until {until}; then it is dropped and never published.",
       "count": "{count, plural, one {# message} other {# messages}}",
       "edit": "Change the text of {channel}",
       "editHint": "Each line is Telegram’s text with its formatting. Select a part of a line and press a button to format it. Write & as &amp;, < as &lt; and > as &gt;. The preview above shows what the channel will get.",
@@ -1600,7 +1862,21 @@
       "working": "Working…",
       "leave": "You changed the text and did not publish it. Leave this page and lose the change?",
       "publishButton": "Publish",
-      "discardButton": "Discard"
+      "discardButton": "Discard",
+      "leadPublish": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It waits until {until}; then it is published by itself, as it stands then, to the channels that are live at that moment.",
+      "leadNoExpiry": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It has no expiry: it waits until you decide."
+    },
+    "rules": {
+      "wait": "{hours, plural, one {It waits # hour} other {It waits # hours}} from when it was written.",
+      "waitNoExpiry": "No expiry: it waits until you decide. You are reminded once after {hours, plural, one {# hour} other {# hours}}.",
+      "endDrop": "At the end of the wait it is dropped and never published.",
+      "endPublish": "At the end of the wait it is published by itself, as it stands, to the channels that are live then.",
+      "itemsKept": "The items of a dropped post stay taken.",
+      "itemsFreed": "The items of a dropped post are freed: a later run may take them again.",
+      "wereFreed": "Its items were freed, so a later run may take them again.",
+      "reminded": "You were reminded at {when}.",
+      "ageHours": "{count, plural, one {# hour} other {# hours}}",
+      "ageDays": "{count, plural, one {# day} other {# days}}"
     }
   },
   "Guide": {
@@ -1817,6 +2093,32 @@
     "confirmRemove": "Remove {name} from the waiting list at their request? Their record in the service is deleted.",
     "removeNow": "Remove {name}",
     "removeNote": "Remove a person only when they ask: their account at the identity provider stays, so signing in again makes a new account, which waits or opens by the switches of that day.",
+    "admitTitle": "Let in the next people",
+    "admitLead": "Type how many people to let in: the longest-waiting come first. You see who they are before anything happens. A person is let in as by the button for one: past the cap, and they are told by email.",
+    "groupsLead": "The groups let in by a number so far.",
+    "admitCount": "How many people",
+    "admitHint": "A whole number from 1. A number above those who wait lets in all of them.",
+    "admitError": "Use a whole number from 1 to 1000000.",
+    "admit": "Let in",
+    "questionLabel": "What this lets in",
+    "nobodyToLetIn": "No one can be let in now: no one waits whose email is confirmed.",
+    "question": "Let in {count, plural, one {# person} other {# people}}, the longest-waiting first?",
+    "everyone": "You typed {requested}, and only {count, plural, one {# person} other {# people}} can be let in: this lets in all of them.",
+    "andMore": "and {count, plural, one {# more} other {# more}}",
+    "passedOver": "{count, plural, one {# person is} other {# people are}} passed over and stay on the list: the email is not confirmed.",
+    "letIn": "Let in {count, plural, one {# person} other {# people}}",
+    "admitted": "{count, plural, one {# person was let in} other {# people were let in}}, and they are told by email.",
+    "taken": "{count, plural, one {# more was} other {# more were}} let in by another admin before.",
+    "failed": "{count, plural, one {# person could not be let in and stays} other {# people could not be let in and stay}} on the list:",
+    "noGroups": "No group has been let in by a number yet.",
+    "groupsTitle": "The groups let in",
+    "outOf": "{count} of {size}",
+    "groupColumns": {
+      "day": "Let in on",
+      "size": "People",
+      "firstPost": "Got a first post",
+      "realWork": "Went on to real work"
+    },
     "columns": {
       "email": "Email",
       "name": "Name",
@@ -1837,7 +2139,7 @@
     "more": "Show more",
     "loading": "Loading…",
     "columns": {
-      "at": "When (UTC)",
+      "at": "When",
       "admin": "Admin",
       "action": "Action",
       "target": "Object",
@@ -1872,7 +2174,8 @@
       "user_apply_limit_preset": "Preset of limits applied to a user",
       "limit_preset_create": "Preset of limits made",
       "limit_preset_update": "Preset of limits changed",
-      "limit_preset_delete": "Preset of limits deleted"
+      "limit_preset_delete": "Preset of limits deleted",
+      "content_visibility": "Public content shown or hidden"
     }
   },
   "AdminPosts": {
@@ -2232,12 +2535,26 @@
         "service_down": "A service is down",
         "service_check_failed": "A key or the bot of the service failed its check",
         "service_key_near_cap": "A key of the service is near its cap",
-        "service_key_spent": "A key of the service has used its cap"
+        "service_key_spent": "A key of the service has used its cap",
+        "alarm_ended": "An alarm of the service has ended"
+      }
+    },
+    "ended": {
+      "admin": {
+        "user_cap_reached": "The cap of users has room again",
+        "free_tier_near_limit": "A free tier has room again",
+        "jobs_piling_up": "The failed jobs of the queues are few again",
+        "runner_down": "A runner group has a runner again",
+        "service_check_failed": "A key or the bot of the service passes its check again",
+        "service_key_near_cap": "A key of the service is below its cap’s warning again",
+        "service_key_spent": "A key of the service has room again"
       }
     },
     "settingsLink": "Notification settings",
     "openChannels": "Open the bot’s channels",
     "waitsUntil": "Waits until {until}",
+    "stillWaits": "Still waits for your review",
+    "waitsNoEnd": "Waits for you to publish or discard it",
     "openToReview": "Open the post to review it"
   },
   "NotificationSettings": {
@@ -2284,7 +2601,7 @@
   },
   "AdminEmails": {
     "columns": {
-      "at": "When (UTC)",
+      "at": "When",
       "user": "User",
       "template": "Kind",
       "status": "Status",
@@ -2481,5 +2798,86 @@
       "title": "Your bot",
       "lead": "“{name}” is ready for a test run."
     }
+  },
+  "Legal": {
+    "version": "Version of {version}",
+    "draft": "This text is a draft written for the owner of the service to read. It has not been checked by a lawyer.",
+    "owner": {
+      "title": "Who answers for the service",
+      "name": "Name",
+      "address": "Address",
+      "email": "Email",
+      "notOpen": "The service is not open yet: its owner has not been named, so these texts cannot be accepted and no one new can sign up."
+    },
+    "links": {
+      "label": "Legal pages",
+      "terms": "Terms of use",
+      "privacy": "Privacy policy"
+    }
+  },
+  "AcceptTerms": {
+    "title": "Terms of use and privacy policy",
+    "lead": "Accept the terms of use and the privacy policy in force to go on.",
+    "submit": "Accept and go on",
+    "pending": "Saving…"
+  },
+  "Support": {
+    "link": "Support us",
+    "title": "Support the project",
+    "lead": "If the service is useful to you, a donation helps to keep it running and to make it better."
+  },
+  "Cookies": {
+    "title": "Cookies and measuring",
+    "lead": "The service sets the cookies it needs. With your permission it also measures how the website is used. Choose what to allow; you can change it later in the footer.",
+    "essential": {
+      "label": "Essential",
+      "text": "Your session, the language you chose and this choice. The website does not work without them."
+    },
+    "analytics": {
+      "label": "Analytics",
+      "text": "Which pages are opened and how far the sign-up goes, counted by Umami without cookies and without your name. The public pages only: never the cabinet."
+    },
+    "acceptAll": "Accept all",
+    "essentialOnly": "Essential only",
+    "save": "Save my choice",
+    "settings": "Cookie settings"
+  },
+  "Docs": {
+    "title": "Documentation",
+    "lead": "How to set up a bot, its criteria, its template and its channels, in the order to read them.",
+    "navLabel": "Documentation pages",
+    "pagerLabel": "Documentation pages, one after another",
+    "index": "All pages",
+    "step": "Step {number}",
+    "previous": "Previous: {title}",
+    "next": "Next: {title}",
+    "toCabinet": "Open the cabinet"
+  },
+  "Plans": {
+    "title": "Plans",
+    "lead": "What each plan gives. The limits of the Free plan are the ones the service enforces today; the paid plans come when payments open.",
+    "limits": {
+      "label": "Limits of the plan",
+      "bots": "Bots",
+      "topicsPerBot": "Topics of a bot",
+      "runsPer24Hours": "Runs in 24 hours",
+      "fixedItemsPerBot": "Fixed items of a bot",
+      "retentionDays": "Days a post is kept"
+    },
+    "unlimited": "No limit",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "soon": "The limits of this plan are set when payments open.",
+    "startFree": "Start free",
+    "choose": "Choose {plan}",
+    "contact": "Contacting sales comes with the payments."
+  },
+  "Checkout": {
+    "title": "Checkout",
+    "chosen": "You chose the plan {plan}.",
+    "none": "No plan is chosen yet.",
+    "later": "Payments are not open yet; they come later. Nothing is charged and no card is asked for.",
+    "free": "The Free plan needs no payment: you can start with it now.",
+    "seePlans": "See the plans",
+    "startFree": "Start free"
   }
 }

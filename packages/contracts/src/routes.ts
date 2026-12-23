@@ -37,6 +37,13 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
+import { legalAcceptanceSchema, legalNoticeSchema } from './legal/legal.js'
+import {
+  contentAccessSchema,
+  contentStateListSchema,
+  contentStateSchema,
+  setContentVisibilitySchema
+} from './site/content.js'
 import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
@@ -79,7 +86,7 @@ import {
   requestSecretStatusSchema
 } from './bots/fixed-item-editor.js'
 import { healthSchema } from './health.js'
-import { usageSchema } from './plans/limits.js'
+import { plansSchema, usageSchema } from './plans/limits.js'
 import {
   adminUserDetailSchema,
   adminUserLimitsSchema,
@@ -88,7 +95,15 @@ import {
   limitOverrideSchema,
   userSearchSchema
 } from './admin/users.js'
-import { signUpSettingsSchema, signUpSwitchesSchema, waitingListSchema } from './admin/signup.js'
+import {
+  admissionPreviewSchema,
+  admissionResultSchema,
+  admitNextSchema,
+  signUpSettingsSchema,
+  signUpSwitchesSchema,
+  waitingListSchema,
+  waitlistGroupsSchema
+} from './admin/signup.js'
 import {
   adminBotDetailSchema,
   adminBotListSchema,
@@ -177,6 +192,39 @@ export const API_ROUTES = {
     operationId: 'getSignUpStatus',
     summary: 'Whether a new person may sign up now, by the switches of the sign-up',
     response: signUpStatusSchema
+  },
+  getContentAccess: {
+    method: 'get',
+    path: '/site/content',
+    operationId: 'getContentAccess',
+    summary:
+      'The public content of the website that the person who asks may open: what is visible, and for an admin with content.preview what is hidden too; a hidden entry is not named to anyone else; never cached',
+    response: contentAccessSchema
+  },
+  listContent: {
+    method: 'get',
+    path: '/admin/content',
+    operationId: 'listContent',
+    summary:
+      'The catalog of the public content that can be hidden, each entry visible or hidden, with who changed it last and when; content.visibility or content.preview',
+    response: contentStateListSchema
+  },
+  setContentVisibility: {
+    method: 'put',
+    path: '/admin/content/{key}',
+    operationId: 'setContentVisibility',
+    summary:
+      'Makes an entry of the catalog visible to everyone or hides it, at once; content.visibility; 404 for a key that is not in the catalog',
+    body: setContentVisibilitySchema,
+    response: contentStateSchema
+  },
+  getLegalNotice: {
+    method: 'get',
+    path: '/legal',
+    operationId: 'getLegalNotice',
+    summary:
+      'Who answers for the service, as the deployment sets it, and the versions of the terms of use and of the privacy policy in force; no owner while the details are not set',
+    response: legalNoticeSchema
   },
   signUp: {
     method: 'post',
@@ -278,6 +326,21 @@ export const API_ROUTES = {
     operationId: 'getAccount',
     summary: "The signed-in user's record",
     response: accountSchema
+  },
+  getLegalAcceptance: {
+    method: 'get',
+    path: '/account/legal',
+    operationId: 'getLegalAcceptance',
+    summary: 'Whether the signed-in user accepted the versions in force of the terms of use and of the privacy policy',
+    response: legalAcceptanceSchema
+  },
+  acceptLegal: {
+    method: 'post',
+    path: '/account/legal',
+    operationId: 'acceptLegal',
+    summary:
+      'Accepts the versions in force of the terms of use and of the privacy policy, which the user was shown, with no body; 403 legal_not_published while the owner is not named',
+    response: legalAcceptanceSchema
   },
   updateAccount: {
     method: 'patch',
@@ -438,6 +501,14 @@ export const API_ROUTES = {
     summary:
       "A user's avatar, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
     response: { file: AVATAR_CONTENT_TYPE }
+  },
+  listPlans: {
+    method: 'get',
+    path: '/plans',
+    operationId: 'listPlans',
+    summary:
+      'The plans the service defines with the limits each gives, in the order the website shows them; open to everyone (task 14.7)',
+    response: plansSchema
   },
   getLimits: {
     method: 'get',
@@ -1096,6 +1167,32 @@ export const API_ROUTES = {
     operationId: 'approveWaiting',
     summary: 'Lets a person of the waiting list in, past the cap too; waitlist.approve; 404 when they are not waiting',
     response: waitingListSchema
+  },
+  previewAdmission: {
+    method: 'post',
+    path: '/admin/signup/waiting/preview',
+    operationId: 'previewAdmission',
+    summary:
+      'What letting in the next people of the waiting list by a number would do: how many and who, the longest-waiting first, with their emails confirmed; changes nothing; waitlist.approve',
+    body: admitNextSchema,
+    response: admissionPreviewSchema
+  },
+  admitWaiting: {
+    method: 'post',
+    path: '/admin/signup/waiting/admission',
+    operationId: 'admitWaiting',
+    summary:
+      'Lets in the next people of the waiting list by a number, the longest-waiting first and past the cap, each as the approval of one is, with an entry of the audit log for each; those whose email is not confirmed stay; a person whose approval fails stays on the list and is named; waitlist.approve',
+    body: admitNextSchema,
+    response: admissionResultSchema
+  },
+  listWaitlistGroups: {
+    method: 'get',
+    path: '/admin/signup/groups',
+    operationId: 'listWaitlistGroups',
+    summary:
+      'The groups let in by a number, the newest first, each with its day, its size, and how many of it saw a first post and chose real work; signup.manage or waitlist.approve',
+    response: waitlistGroupsSchema
   },
   removeWaiting: {
     method: 'delete',

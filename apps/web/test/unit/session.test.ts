@@ -3,9 +3,10 @@
  */
 import type { Account } from '@quaerentor/contracts'
 import { leaveIfSignedIn, requireAccount } from '../../src/lib/session/guards'
+import { readLegalAcceptance, readLegalNotice } from '../../src/lib/legal/read-legal'
 import { readSession } from '../../src/lib/session/read-session'
 import { readSignInMethods } from '../../src/lib/session/sign-in-methods'
-import { isSignUpOpen } from '../../src/lib/session/sign-up-status'
+import { readSignUpStatus } from '../../src/lib/session/sign-up-status'
 
 let mockCookies: Record<string, string> = {}
 
@@ -118,17 +119,17 @@ describe('the ways of signing in, asked of the API on the server', () => {
 
 describe('whether a new person may sign up, asked of the API on the server', () => {
   it('gives what the API says', async () => {
-    reply = () => Promise.resolve(answer(200, { open: false }))
+    reply = () => Promise.resolve(answer(200, { open: false, waitingList: false }))
 
-    expect(await isSignUpOpen()).toBe(false)
+    expect(await readSignUpStatus()).toEqual({ open: false, waitingList: false })
     expect(asked[0]?.url).toBe('http://localhost:3001/api/sign-up/status')
   })
 
   it('leaves the form when the API does not say, as the API refuses a closed sign-up itself', async () => {
     reply = () => Promise.resolve(answer(503, { code: 'internal', message: 'Down' }))
-    expect(await isSignUpOpen()).toBe(true)
+    expect(await readSignUpStatus()).toEqual({ open: true, waitingList: false })
     reply = () => Promise.reject(new TypeError('fetch failed'))
-    expect(await isSignUpOpen()).toBe(true)
+    expect(await readSignUpStatus()).toEqual({ open: true, waitingList: false })
   })
 })
 
@@ -147,5 +148,66 @@ describe('an account that is being deleted', () => {
     reply = () => Promise.resolve(answer(200, { ...ann, eraseAt: '2027-01-14T10:00:00.000Z' }))
 
     await expect(requireAccount('uk', '/admin')).rejects.toThrow('REDIRECT /uk/deletion')
+  })
+})
+
+describe('the terms of use and the privacy policy of an account, asked of the API on the server', () => {
+  const versions = { terms: '2026-12-22', privacy: '2026-12-22' }
+  const byPath =
+    (acceptance: unknown): (() => Promise<Response>) =>
+    () =>
+      Promise.resolve(answer(200, asked.at(-1)?.url.endsWith('/account/legal') === true ? acceptance : ann))
+
+  it('asks with the visitor’s cookie, and nothing of a visitor with none', async () => {
+    expect(await readLegalAcceptance()).toBeNull()
+    expect(asked).toHaveLength(0)
+
+    mockCookies = { session: 'abc' }
+    reply = byPath({ accepted: true, published: true, versions })
+    expect(await readLegalAcceptance()).toEqual({ accepted: true, published: true, versions })
+    expect(asked[0]?.url).toBe('http://localhost:3001/api/account/legal')
+    expect(asked[0]?.headers.get('cookie')).toBe('session=abc')
+  })
+
+  it('reads a failure as nothing to ask, so that no one is locked out of their cabinet', async () => {
+    mockCookies = { session: 'abc' }
+    reply = () => Promise.resolve(answer(503, { code: 'internal', message: 'Down' }))
+    expect(await readLegalAcceptance()).toBeNull()
+    reply = () => Promise.reject(new TypeError('fetch failed'))
+    expect(await readLegalAcceptance()).toBeNull()
+  })
+
+  it('sends a user who has not accepted from the areas to the page where they do, and lets in one who has', async () => {
+    mockCookies = { session: 'abc' }
+    reply = byPath({ accepted: false, published: true, versions })
+    await expect(requireAccount('uk', '/app')).rejects.toThrow('REDIRECT /uk/accept-terms?next=%2Fapp')
+
+    reply = byPath({ accepted: true, published: true, versions })
+    expect(await requireAccount('uk', '/app')).toEqual(ann)
+  })
+
+  it('asks no one to accept what is not published', async () => {
+    mockCookies = { session: 'abc' }
+    reply = byPath({ accepted: false, published: false, versions })
+    expect(await requireAccount('uk', '/admin')).toEqual(ann)
+  })
+})
+
+describe('who answers for the service, asked of the API on the server', () => {
+  it('gives what the API says', async () => {
+    const notice = {
+      owner: { name: 'Test Owner', address: '1 Test Street', email: 'owner@example.test' },
+      versions: { terms: '2026-12-22', privacy: '2026-12-22' }
+    }
+    reply = () => Promise.resolve(answer(200, notice))
+    expect(await readLegalNotice()).toEqual(notice)
+    expect(asked[0]?.url).toBe('http://localhost:3001/api/legal')
+  })
+
+  it('names no owner when the API does not say, so that the page says the service is not open', async () => {
+    reply = () => Promise.resolve(answer(503, { code: 'internal', message: 'Down' }))
+    expect(await readLegalNotice()).toMatchObject({ owner: null })
+    reply = () => Promise.reject(new TypeError('fetch failed'))
+    expect(await readLegalNotice()).toMatchObject({ owner: null })
   })
 })

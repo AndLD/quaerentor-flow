@@ -3,6 +3,7 @@ import { type Account, type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { expectTable } from './support/table'
 import { ADMIN_URL } from './support/ports'
+import { fitsDevice } from './support/device-width'
 
 // The sign-up in the admin area (task 13.9): the waiting list with an approval and a removal, and the switches. The specs share one API, so a
 // spec leaves the switches as it found them: it only turns the cap on at a number no spec reaches, and off again. Opening or closing the
@@ -47,8 +48,7 @@ async function waitingPerson(browser: Browser, language: Language): Promise<{ pa
   return { page, person }
 }
 
-const fitsTheScreen = (page: Page): Promise<boolean> =>
-  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+const fitsTheScreen = (page: Page): Promise<boolean> => fitsDevice(page)
 
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   const text = TEXT[language]

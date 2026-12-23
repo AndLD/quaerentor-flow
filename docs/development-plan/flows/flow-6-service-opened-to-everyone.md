@@ -49,18 +49,18 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 4e | cut | `0.2.3` | 4d | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 4f | tasks | `I-140`, `I-138`, `I-139`, `I-137`, `I-136`, `I-133`, `I-134`, `I-135`, `I-143` | 4e | — | 14 | 3.3% | Sonnet 5.5 at high effort | ✅ |
 | 4g | tasks | `I-144`, `13.17`, `13.18`, `13.19` | 4f | — | 12 | 2.8% | Sonnet 5.5 at high effort | ✅ |
-| 4h | tasks | `24.1`, `24.2`, `24.3` | 4g | — | 12 | 3% | Sonnet 5.5 at high effort | 🟡 |
-| 4i | cut | `0.2.4` | 4h | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 4h | tasks | `24.1`, `24.2`, `24.3` | 4g | — | 12 | 3% | Sonnet 5.5 at high effort | ✅ |
+| 4i | cut | `0.2.4` | 4h | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 4j | tasks | `I-145`, `I-146` | 4f | — | 7 | 1.7% | Opus 5.5 at high effort | ✅ |
-| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-122`, `I-123`, `I-128`, `I-132` | 4i | — | 14 | 3.8% | Sonnet 5.5 at high effort | ⬜ |
-| 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9` | 5 | — | 12 | 3% | Sonnet 5.5 at high effort | ⬜ |
-| 5c | tasks | `14.2` | 5 | the owner's texts and pictures of the social project | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 5 | tasks | `14.1`, `21.11`, `14.3`, `14.5`, `14.8`, `I-122`, `I-123`, `I-128`, `I-132`, `I-147`, `I-148`, `I-149`, `I-150`, `I-151`, `I-152`, `I-153`, `I-155`, `I-156`, `I-157`, `I-158`, `24.4`, `I-159`, `I-160`, `I-161`, `I-162`, `I-163`, `I-164`, `I-165`, `14.14`, `I-167`, `I-168` | 4i | — | 46 | 4.5% | Sonnet 5.5 at high effort | ✅ |
+| 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9`, `I-169`, `I-170` | 4i | — | 14 | 3% | Sonnet 5.5 at high effort | ✅ |
+| 5c | tasks | `14.2` | 5 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ✅ |
 | 6 | cut | `0.2.5` | 5b, 5c | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 7 | tasks | `13.6`, `13.13`, `13.14` | 6 | — | 10 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
-| 7b | tasks | `13.10`, `13.11`, `13.12`, `21.15` | 7 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
-| 7c | tasks | `14.6`, `14.10`, `14.11` | 7b | — | 13 | 3.3% | Sonnet 5.5 at high effort | ⬜ |
-| 7d | tasks | `I-114`, `I-115`, `I-116`, `I-105`, `I-124` | 7c | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
-| 8 | cut | `0.2.6` | 7d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 7 | tasks | `13.6`, `13.13`, `13.14`, `I-154` | 6 | — | 12 | 2.5% | Sonnet 5.5 at high effort | ⬜ |
+| 7b | tasks | `13.10`, `13.11`, `13.12`, `21.15` | 6 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
+| 7c | tasks | `14.6`, `14.10`, `14.11`, `I-166` | 6 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ⬜ |
+| 7d | tasks | `I-114`, `I-115`, `I-116`, `I-105`, `I-124` | 6 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
+| 8 | cut | `0.2.6` | 7, 7b, 7c, 7d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 9 | tasks | `I-92`, `I-94`, `I-91`, `I-118`, `I-121` | 8 | — | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 10 | cut | `0.2.7` | 9 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 | 11 | tasks | `16.7` | 10 | one sitting of the owner in AWS | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
@@ -70,7 +70,7 @@ State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked
 
 **The texts are in Ukrainian and English** until step 9, which adds Russian to all of them at once (I-91).
 
-**Five stops are left of seventeen** (the owner's answers of 2026-12-19, in the log). What the owner can prepare is prepared once, before the flow starts, by [this list](../../operations/owner-preparation.md), and waits on their computer. The orchestrator makes the seven final releases itself, each between two scheduled runs of `0.1.1`, whose first run after it is watched, and tells the owner afterwards. A step that waits for the owner (5c) holds up only the steps that need it. Step 2b goes on right after the cut of step 4: its test chat is a topic of a group (I-100), and the orchestrator runs the copy itself.
+**Four stops are left of seventeen** (the owner's answers of 2026-12-19 and, for step 5c, of 2026-12-23, in the log). What the owner can prepare is prepared once, before the flow starts, by [this list](../../operations/owner-preparation.md), and waits on their computer. The orchestrator makes the seven final releases itself, each between two scheduled runs of `0.1.1`, whose first run after it is watched, and tells the owner afterwards. A step that waits for the owner holds up only the steps that need it. Step 2b goes on right after the cut of step 4: its test chat is a topic of a group (I-100), and the orchestrator runs the copy itself.
 
 **Nobody new is let in during this flow:** only the owner and one or two colleagues use the service. The waiting list opens by groups (13.16) after the acceptance, and is switched off with `0.3.0` ([flow 3](./flow-3-payments-support-environments.md)). The move of the owner's real channel (16.5) is in no flow: it comes at the owner's word that `0.1.1` is out of support.
 

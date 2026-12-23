@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DEFAULT_REVIEW_RULES, REVIEW_AT_END, REVIEW_WAIT_HOURS, reviewRuleProblem } from '@quaerentor/kernel/terms'
 import {
   BOT_LANGUAGE,
   FIXED_ITEM_KIND,
@@ -115,6 +116,26 @@ export const destinationSchema = z
     context.addIssue({ code: 'custom', path: ['channel'], message })
   })
 
+/** What happens to a post that waits for review (task 24.4): how long, with no expiry at all, what is done at the end, whether items are freed. */
+export const reviewRulesSchema = z
+  .strictObject({
+    /** The hours a post waits, from one to a week; with no expiry, the hours after which its user is reminded once. */
+    waitHours: z
+      .number()
+      .int('must be a whole number')
+      .min(REVIEW_WAIT_HOURS.Min, `must be at least ${String(REVIEW_WAIT_HOURS.Min)}`)
+      .max(REVIEW_WAIT_HOURS.Max, `must be at most ${String(REVIEW_WAIT_HOURS.Max)}`),
+    noExpiry: z.boolean(),
+    atEnd: z.enum(REVIEW_AT_END),
+    freeItems: z.boolean()
+  })
+  .superRefine((rules, context) => {
+    const problem = reviewRuleProblem(rules)
+    if (problem === undefined) return
+    context.addIssue({ code: 'custom', path: [rules.noExpiry ? 'noExpiry' : 'freeItems'], message: problem })
+  })
+export type ReviewRulesInput = z.infer<typeof reviewRulesSchema>
+
 const configurationShape = {
   /** What the bot gathers, in words the prompts of the model are made from (0.1.0's scope). */
   description: text.max(2000, 'must be at most 2000 characters'),
@@ -134,6 +155,8 @@ const configurationShape = {
   retention: z.strictObject({ enabled: z.boolean(), days: positiveWhole.max(365, 'must be at most 365') }),
   /** Whether a run that would publish waits for its user to publish or discard its post instead (task 24.1); off, the bot publishes on its own. */
   reviewBeforePublishing: z.boolean().default(false),
+  /** The rules of the wait (task 24.4); a version stored before them reads as a day, then dropped, the items kept. */
+  reviewRules: reviewRulesSchema.default(DEFAULT_REVIEW_RULES),
   destinations: z.array(destinationSchema).default([])
 }
 

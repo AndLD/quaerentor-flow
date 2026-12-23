@@ -8,7 +8,7 @@ import {
   type RunTrigger
 } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
-import type { Prisma } from '../../generated/prisma/client.js'
+import { Prisma } from '../../generated/prisma/client.js'
 import { KEPT_FATES } from '../../runs/index.js'
 import type { EraseOutcome, RunEraser, RunToErase } from '../application/run-eraser.js'
 
@@ -160,6 +160,22 @@ export class PrismaRunEraser implements RunEraser {
       },
       left: []
     }
+  }
+
+  async emptyUnpublishedBefore(before: Date, at: Date): Promise<number> {
+    // A channel test is one of them (I-151): its post is emptied by the same rule, and the bot's retention still takes its message from the
+    // channel; a run that works keeps what it writes. The runs are chosen by the database, not by a list of ids, which a store of many test
+    // runs would make longer than a statement may be.
+    const old = Prisma.sql`select id from runs where trigger in (${Prisma.join([...UNPUBLISHED_TRIGGERS])})
+      and created_at < ${before} and state not in (${Prisma.join(UNFINISHED)})`
+    const [posts] = await this.database.$transaction([
+      this.database
+        .$executeRaw`update written_posts set blocks = '[]'::jsonb, media = null, generated_text = null, deleted_at = ${at}
+        where deleted_at is null and run_id in (${old})`,
+      this.database.$executeRaw`delete from run_candidates where run_id in (${old})`,
+      this.database.$executeRaw`delete from run_fixed_items where run_id in (${old})`
+    ])
+    return posts
   }
 
   /** How often each outlet of the bot was kept, and in which topics, counted again from the records of the runs that are left. */

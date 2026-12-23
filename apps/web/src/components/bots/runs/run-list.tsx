@@ -4,13 +4,13 @@ import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
 import { RunSummary } from './run-summary'
-import { useRunTime } from './use-run-time'
+import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** A bot's newest runs, each with what started it, how it ended and the way to its breakdown and posts. */
 export function RunList({ botId, runs, timeZone }: { botId: string; runs: Run[]; timeZone: string }): JSX.Element {
   const t = useTranslations('Runs')
   const bots = useTranslations('Bots')
-  const when = useRunTime(timeZone)
+  const { time: when } = useZonedTime(timeZone)
   return (
     <SettingsCard title={t('list.title')} lead={t('list.lead')}>
       {runs.length === 0 ? (

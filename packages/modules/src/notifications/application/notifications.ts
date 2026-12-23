@@ -5,6 +5,7 @@ import {
   NOTIFICATION_CHANNEL,
   type Notice,
   type Notifier,
+  NOTIFICATION_KIND,
   isToldInChat,
   ongoingOfUser
 } from '@quaerentor/kernel'
@@ -21,6 +22,9 @@ export const NOTIFICATION_PAGE_SIZE = 20
 export const NOTIFICATION_AGE_DAYS = 90
 
 const DAY_MS = 86_400_000
+
+/** The params of an alarm that count something while it goes on. */
+const COUNTED: ReadonlySet<string> = new Set(['percent', 'failed'])
 
 /** How long the work that raised an event waits for its notification: a slow store must not hold a sign-in or a password change. */
 export const NOTIFICATION_WAIT_MS = 2000
@@ -88,13 +92,23 @@ export class Notifications implements Notifier {
         if (!(await this.repository.endAlarm(name))) return
         const text = endedAlarmOf(notice)
         if (text === undefined) return
+        const at = this.clock.now()
         try {
           await this.post(this.newId(), text)
         } catch (error) {
-          // Not said yet: it stays recorded, so that the next look says it
-          await this.repository.beginAlarm(name, this.clock.now())
+          // Not said yet: it stays recorded, so that the next look says it, in the chat and in the bell alike
+          await this.repository.beginAlarm(name, at)
           throw error
         }
+        // The bell of the admins who were told of the alarm says it too, once the chat has: a bell that fails does not say it again
+        // What it counted (a share, a number of jobs) is not carried over: it was true while the alarm went on
+        const named = Object.entries(notice.params ?? {}).filter(([param]) => !COUNTED.has(param))
+        const ended: Notice = {
+          kind: NOTIFICATION_KIND.AlarmEnded,
+          params: { of: notice.kind, ...Object.fromEntries(named) },
+          key: `${name}:ended:${at.toISOString()}`
+        }
+        await this.store(await this.adminsOf(permissionFor(notice.kind)), ended)
       })
     )
   }

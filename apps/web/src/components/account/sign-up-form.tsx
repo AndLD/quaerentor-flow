@@ -6,6 +6,7 @@ import { type JSX, useId, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Link, useRouter } from '@/i18n/navigation'
+import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics/events'
 import { createApiClient } from '@/lib/api/client'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -14,6 +15,7 @@ import { AccountCard } from './account-card'
 import { FormFailure } from './form-failure'
 import { GoogleButton } from './google-button'
 import { SubmitButton } from './submit-button'
+import { TermsLabel } from './terms-label'
 import { TextField } from './text-field'
 
 /** Making an account; the code that confirms its email goes to the address, and the next page asks for it. */
@@ -31,6 +33,7 @@ export function SignUpForm({ google = false }: { google?: boolean }): JSX.Elemen
     schema: signUpSchema,
     send: (body) => api.POST('/sign-up', { body }),
     onSuccess: () => {
+      trackEvent(ANALYTICS_EVENT.SignUpSubmitted)
       router.push('/confirm-email')
     }
   })
@@ -83,7 +86,9 @@ export function SignUpForm({ google = false }: { google?: boolean }): JSX.Elemen
               aria-invalid={form.invalid.includes('acceptsTerms') ? true : undefined}
               aria-describedby={form.invalid.includes('acceptsTerms') ? `${termsId}-error` : undefined}
             />
-            <Label htmlFor={termsId}>{fields('terms.label')}</Label>
+            <Label htmlFor={termsId}>
+              <TermsLabel />
+            </Label>
           </div>
           {form.invalid.includes('acceptsTerms') && (
             <p id={`${termsId}-error`} className="text-sm text-destructive">

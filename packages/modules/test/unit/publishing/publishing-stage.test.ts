@@ -3,7 +3,7 @@ import { MemoryFixedItemRecords } from '../../support/writing/fakes/memory-fixed
 import type { Notifications } from '../../../src/notifications/index.js'
 import { jest } from '@jest/globals'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
-import { maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
+import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import {
   PassingFailure,
   type PostBlock,
@@ -109,12 +109,23 @@ class FakeEraser implements RunEraser {
   /** Whether a run of the bot works. */
   working = false
 
+  /** The cutoffs of the passes that emptied the posts of the previews, and how many posts each emptied. */
+  readonly emptied: { before: Date; at: Date }[] = []
+  emptiedPosts = 0
+  refusesEmptying = false
+
   read(): Promise<null> {
     return Promise.resolve(null)
   }
 
   busy(): Promise<boolean> {
     return Promise.resolve(this.working)
+  }
+
+  emptyUnpublishedBefore(before: Date, at: Date): Promise<number> {
+    if (this.refusesEmptying) return Promise.reject(new Error('the store is down'))
+    this.emptied.push({ before, at })
+    return Promise.resolve(this.emptiedPosts)
   }
 
   erase(runId: string, minKeptRuns: number): Promise<EraseOutcome> {
@@ -318,6 +329,7 @@ const restsOf = (queue: RecordingQueue): RecordingQueue['sent'] =>
   queue.sent.filter(({ id }) => id.includes(PUBLISHING_ACTION.SendRest))
 
 const noOldNotifications = { deleteOld: () => Promise.resolve(0) } as unknown as Notifications
+const noSignUps = { run: () => Promise.resolve() }
 
 describe('the publishing stage', () => {
   it("publishes the media, then the text, to the destination's channel with the bot's own token, and posts once for a job delivered twice", async () => {
@@ -590,6 +602,32 @@ describe('the publishing stage', () => {
     expect(network.deleted).toEqual([1, 2])
   })
 
+  it('empties the posts of previews and of test runs after 7 days of their own, whatever the bot retention is (I-128)', async () => {
+    const { stage, eraser, deliveries, runId } = await setUp({ retentionDays: 3 })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    eraser.emptiedPosts = 2
+
+    // The pass counts the posts it emptied beside the deliveries it deleted, and reads the cutoff 7 days before now
+    expect(await stage.deleteExpired()).toBe(2)
+    expect(eraser.emptied).toEqual([{ before: new Date(now.getTime() - 7 * DAY), at: now }])
+    expect([...deliveries.rows.values()][0]).toMatchObject({ state: 'delivered' })
+
+    now = new Date(now.getTime() + 4 * DAY)
+    expect(await stage.deleteExpired()).toBe(3)
+  })
+
+  it('goes on when the posts of the previews cannot be emptied, which the next pass tries again', async () => {
+    const { stage, eraser, runId } = await setUp({ retentionDays: 3 })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    now = new Date(now.getTime() + 4 * DAY)
+    eraser.refusesEmptying = true
+
+    expect(await stage.deleteExpired()).toBe(1)
+    eraser.refusesEmptying = false
+    expect(await stage.deleteExpired()).toBe(0)
+    expect(eraser.emptied).toHaveLength(1)
+  })
+
   it('deletes the other posts past their retention when one cannot be deleted, which the next pass tries again', async () => {
     const { stage, runId, network, deliveries } = await setUp({ retentionDays: 3, second: true })
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
@@ -741,7 +779,8 @@ describe('the publishing stage', () => {
       stage,
       'default',
       ONE_JOB_A_STAGE,
-      noOldNotifications
+      noOldNotifications,
+      noSignUps
     ).onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
 
@@ -749,6 +788,26 @@ describe('the publishing stage', () => {
 
     expect(stateOf(memory, runId)).toBe(RUN_STATE.Published)
     expect(network.sent).toHaveLength(2)
+  })
+
+  it('hands the pruning of the sign-up to its own job, and does not run the retention for it (I-153)', async () => {
+    const { stage, queue } = await setUp()
+    const run = jest.fn(() => Promise.resolve())
+    const deleteOld = jest.fn(() => Promise.resolve(0))
+    await new PublishingStageConsumer(
+      queue,
+      stage,
+      'default',
+      ONE_JOB_A_STAGE,
+      { deleteOld } as unknown as Notifications,
+      { run }
+    ).onApplicationBootstrap()
+
+    await queue.send(maintenanceQueue, { task: MAINTENANCE_TASK.PruneSignUps }, { id: 'prune-sign-ups-1' })
+    await queue.runPending()
+
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(deleteOld).not.toHaveBeenCalled()
   })
 })
 
@@ -761,7 +820,8 @@ describe("the runner's consumer of a clearing", () => {
       stage,
       'default',
       ONE_JOB_A_STAGE,
-      noOldNotifications
+      noOldNotifications,
+      noSignUps
     ).onApplicationBootstrap()
     await queue.send(
       stageQueue(STAGE.Publishing),
@@ -792,6 +852,11 @@ describe("a user's resend and take-down", () => {
       queue: 'maintenance',
       schedule: { cron: '0 * * * *', timeZone: 'UTC' },
       payload: { task: 'retention' }
+    })
+    expect(queue.schedules.get('prune-sign-ups')).toEqual({
+      queue: 'maintenance',
+      schedule: { cron: '17 * * * *', timeZone: 'UTC' },
+      payload: { task: 'prune-sign-ups' }
     })
   })
 })
@@ -971,6 +1036,36 @@ describe("a run's report", () => {
       state: 'deleted',
       deletedAt: now.toISOString()
     })
+  })
+})
+
+describe('the report of a preview whose post the retention emptied (I-128)', () => {
+  it('shows the post as deleted, with no text', async () => {
+    const { runId, reports, posts } = await setUp()
+    expect((await reports.of(ANN, BOT_ID, runId))?.posts[0]?.messages).not.toEqual([])
+    const [written] = posts.posts
+    if (written === undefined) throw new Error('no post')
+    posts.posts.splice(0, posts.posts.length, { ...written, blocks: [], deletedAt: now })
+
+    expect((await reports.of(ANN, BOT_ID, runId))?.posts[0]).toMatchObject({
+      messages: [],
+      deletedAt: now.toISOString()
+    })
+  })
+})
+
+describe('the report of a channel test whose post the retention emptied (I-151)', () => {
+  it('shows the post as deleted with no text, though its delivery still records the messages', async () => {
+    const { stage, runId, reports, posts } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    expect((await reports.of(ANN, BOT_ID, runId))?.posts[0]).toMatchObject({ state: 'delivered' })
+    const [written] = posts.posts
+    if (written === undefined) throw new Error('no post')
+    posts.posts.splice(0, posts.posts.length, { ...written, blocks: [], deletedAt: now })
+
+    const [post] = (await reports.of(ANN, BOT_ID, runId))?.posts ?? []
+
+    expect(post).toMatchObject({ state: 'delivered', messages: [], deletedAt: now.toISOString() })
   })
 })
 

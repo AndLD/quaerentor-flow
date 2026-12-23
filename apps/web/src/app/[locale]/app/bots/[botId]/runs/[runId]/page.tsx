@@ -97,7 +97,7 @@ export default async function RunPage({
         </>
       )}
       {run.review?.state === REVIEW_STATE.Waiting ? (
-        <ReviewCard botId={botId} runId={run.id} posts={posts} expiresAt={run.review.expiresAt} timeZone={timeZone} />
+        <ReviewCard botId={botId} runId={run.id} posts={posts} review={run.review} timeZone={timeZone} />
       ) : (
         <RunPosts
           botId={botId}
