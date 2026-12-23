@@ -250,7 +250,7 @@
       "statistics": "Statistics",
       "measured": "The public pages are measured for the visitors who allowed analytics in the cookie notice. Umami sets no cookies.",
       "open": "Open the statistics in Umami",
-      "notSet": "Umami is not set up: the website measures nothing and shows no cookie notice. The owner sets the script’s address and the site’s id (UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID).",
+      "notSet": "Umami is not set up: the website measures nothing and shows no cookie notice. The owner sets the site’s id (UMAMI_WEBSITE_ID).",
       "events": "Events of the sign-up funnel",
       "event": {
         "sign-up-submitted": "A visitor sent the sign-up form.",
