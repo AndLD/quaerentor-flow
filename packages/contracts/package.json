@@ -4,6 +4,7 @@
   "private": true,
   "description": "The API's request and answer schemas and the payloads of the queues' jobs (record 0002)",
   "type": "module",
+  "sideEffects": false,
   "engines": {
     "node": ">=24.7"
   },

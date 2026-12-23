@@ -209,6 +209,11 @@
       "lead": "Everyone who signed up, the newest first. Search by email, name or id, and open a user to see their bots and usage, block them or raise their limits."
     },
     "signup": "Sign-up",
+    "content": "Website content",
+    "contentPage": {
+      "title": "Website content",
+      "lead": "Which public pages and sections of the website are visible to everyone. What is hidden does not exist for a visitor: its page is not found and nothing names it. Only admins who may preview see it, under a notice."
+    },
     "signupPage": {
       "title": "Sign-up",
       "lead": "Who may sign up: the three switches, and the people who wait. An approval lets a person in past the cap."
@@ -529,6 +534,39 @@
     "close": "Close",
     "allGiven": "This user holds every role there is.",
     "seeRoles": "The page of the roles"
+  },
+  "AdminContent": {
+    "kind": "Kind",
+    "kinds": {
+      "page": "A page",
+      "section": "A section of a page"
+    },
+    "where": "Where",
+    "state": "State",
+    "visible": "Visible to everyone",
+    "hidden": "Hidden from visitors",
+    "changed": "Last changed",
+    "neverChanged": "Never switched: hidden by default",
+    "changedBy": "{who}, {when}",
+    "noOne": "an admin whose account is gone",
+    "makeVisible": "Make visible",
+    "hide": "Hide",
+    "hiding": "Hiding…",
+    "look": "Look at it",
+    "confirmTitle": "Make “{name}” visible?",
+    "confirmText": "Everyone who opens the website will see it at once, and search engines may find it. You can hide it again at any time.",
+    "confirm": "Make it visible",
+    "making": "Making visible…",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "HiddenContent": {
+    "title": "Hidden content.",
+    "text": "Visitors do not see this: to them it does not exist, and search engines are told not to index it. Only admins who may preview hidden content see it.",
+    "tag": "Hidden from visitors"
+  },
+  "SocialProject": {
+    "title": "The social project"
   },
   "NotFound": {
     "title": "Page not found",
@@ -2091,7 +2129,8 @@
       "user_apply_limit_preset": "Preset of limits applied to a user",
       "limit_preset_create": "Preset of limits made",
       "limit_preset_update": "Preset of limits changed",
-      "limit_preset_delete": "Preset of limits deleted"
+      "limit_preset_delete": "Preset of limits deleted",
+      "content_visibility": "Public content shown or hidden"
     }
   },
   "AdminPosts": {

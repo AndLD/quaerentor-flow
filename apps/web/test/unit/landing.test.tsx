@@ -10,6 +10,7 @@ import { renderIn } from './render'
 const mockStatus = jest.fn<Promise<{ open: boolean; waitingList: boolean }>, []>()
 let mockTestimonials: readonly Testimonial[] = []
 let mockSupportUrl: string | null = null
+let mockSocialProject: 'visible' | 'preview' | null = null
 
 // The page is held at the content file's empty state; the filled state is a test of its own
 jest.mock('../../src/lib/site/testimonials', () => ({
@@ -18,6 +19,7 @@ jest.mock('../../src/lib/site/testimonials', () => ({
   }
 }))
 
+jest.mock('../../src/lib/site/content', () => ({ readContentAccessOf: () => Promise.resolve(mockSocialProject) }))
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () => mockStatus() }))
 jest.mock('next-intl/server', () => ({
@@ -31,6 +33,7 @@ jest.mock('next/navigation', () => ({
 beforeEach(() => {
   mockTestimonials = []
   mockSupportUrl = null
+  mockSocialProject = null
   mockStatus.mockResolvedValue({ open: true, waitingList: false })
 })
 
@@ -85,13 +88,31 @@ describe('the landing page', () => {
     expect(await generateMetadata()).toEqual({ description: messages.en.Site.lead })
   })
 
-  it('links to the documentation and the social project, and shows no testimonials or support link yet', async () => {
+  it('links to the documentation, and shows no card of the social project while it is hidden, nor testimonials or a support link yet', async () => {
     renderIn('en', await LandingPage())
 
     const more = screen.getByRole('region', { name: 'Read more' })
     expect(within(more).getByRole('link', { name: /Documentation/ })).toHaveAttribute('href', '/en/docs')
-    expect(within(more).getByRole('link', { name: /The social project/ })).toHaveAttribute('href', '/en/social-project')
+    expect(within(more).queryByRole('link', { name: /The social project/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/social project/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/Support us/)).not.toBeInTheDocument()
+  })
+
+  it('links to the social project once it is visible, with no mark', async () => {
+    mockSocialProject = 'visible'
+    renderIn('en', await LandingPage())
+
+    const more = screen.getByRole('region', { name: 'Read more' })
+    expect(within(more).getByRole('link', { name: /The social project/ })).toHaveAttribute('href', '/en/social-project')
+    expect(screen.queryByTestId('hidden-content-tag')).not.toBeInTheDocument()
+  })
+
+  it('shows the card to an admin who previews, marked as hidden from visitors', async () => {
+    mockSocialProject = 'preview'
+    renderIn('en', await LandingPage())
+
+    expect(screen.getByRole('link', { name: /The social project/ })).toHaveAttribute('href', '/en/social-project')
+    expect(screen.getByTestId('hidden-content-tag')).toHaveTextContent('Hidden from visitors')
   })
 
   it.each([

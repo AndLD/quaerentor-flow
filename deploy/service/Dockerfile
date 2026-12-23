@@ -63,5 +63,7 @@ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build /app/apps/web/.next/standalone ./
 COPY --from=build /app/apps/web/.next/static apps/web/.next/static
 COPY --from=build /app/apps/web/public apps/web/public
+# The pictures and videos of the public content, served by a route that asks whether the content is visible (task 14.14): never in `public`
+COPY --from=build /app/apps/web/content-media apps/web/content-media
 USER node
 CMD ["node", "apps/web/server.js"]
