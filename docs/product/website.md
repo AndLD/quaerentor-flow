@@ -34,7 +34,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **The documentation:** how to set up a bot, configure it and connect its destinations, at `/docs`: an index and four pages in the order to read them (setting up
   a first bot, its search criteria, the template of its posts, its channels), each with the navigation of the pages and a link to the next. Each page is a content file per language
   in `apps/web/src/content/docs` that a pull request edits; a unit test holds that both languages say the same and that the pages name the words the cabinet shows.
-- **The pricing page** ([plans](./plans-and-limits.md#the-plans)).
+- **The pricing page** ([plans](./plans-and-limits.md#the-plans)), at `/plans`, with the checkout at `/checkout`: until the payments of phase 17 they are stub pages. The plans page shows the plans with the limits the service defines for each; the checkout says that payments come later and takes none.
 - **"Support us":** a link to a service that takes donations (Q23), in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
 - The admins edit the content of the website: the landing's texts, the questions and answers, the testimonials and the page of the social
   project. The testimonials are gathered by the owner in person, not by the website.

@@ -33,3 +33,16 @@ export const usageSchema = z.strictObject({
 })
 
 export type Usage = z.infer<typeof usageSchema>
+
+/** A plan as the pages of the website show it: its id and the limits it gives (task 14.7). */
+export const planSchema = z.strictObject({
+  id: z.string(),
+  limits: limitsSchema
+})
+
+export type Plan = z.infer<typeof planSchema>
+
+/** The plans the service defines, in the order the website shows them; open to everyone. */
+export const plansSchema = z.strictObject({ plans: z.array(planSchema) })
+
+export type Plans = z.infer<typeof plansSchema>

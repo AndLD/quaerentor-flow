@@ -42,7 +42,11 @@ test.describe('a site with its address for the search engines', () => {
 
     expect(addresses).toEqual(
       expect.arrayContaining(
-        LANGUAGES.flatMap((language) => [`${SEARCH_ORIGIN}/${language}`, `${SEARCH_ORIGIN}/${language}/terms`])
+        LANGUAGES.flatMap((language) => [
+          `${SEARCH_ORIGIN}/${language}`,
+          `${SEARCH_ORIGIN}/${language}/terms`,
+          `${SEARCH_ORIGIN}/${language}/plans`
+        ])
       )
     )
     expect(xml).toContain(`hreflang="en" href="${SEARCH_ORIGIN}/en/privacy"`)

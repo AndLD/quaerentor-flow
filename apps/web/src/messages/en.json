@@ -120,7 +120,8 @@
       "custom": {
         "title": "Contact sales",
         "text": "A plan agreed for your needs."
-      }
+      },
+      "seeAll": "See the plans and their limits"
     },
     "questions": {
       "title": "Questions and answers",
@@ -2729,5 +2730,32 @@
     "previous": "Previous: {title}",
     "next": "Next: {title}",
     "toCabinet": "Open the cabinet"
+  },
+  "Plans": {
+    "title": "Plans",
+    "lead": "What each plan gives. The limits of the Free plan are the ones the service enforces today; the paid plans come when payments open.",
+    "limits": {
+      "label": "Limits of the plan",
+      "bots": "Bots",
+      "topicsPerBot": "Topics of a bot",
+      "runsPer24Hours": "Runs in 24 hours",
+      "fixedItemsPerBot": "Fixed items of a bot",
+      "retentionDays": "Days a post is kept"
+    },
+    "unlimited": "No limit",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "soon": "The limits of this plan are set when payments open.",
+    "startFree": "Start free",
+    "choose": "Choose {plan}",
+    "contact": "Contacting sales comes with the payments."
+  },
+  "Checkout": {
+    "title": "Checkout",
+    "chosen": "You chose the plan {plan}.",
+    "none": "No plan is chosen yet.",
+    "later": "Payments are not open yet; they come later. Nothing is charged and no card is asked for.",
+    "free": "The Free plan needs no payment: you can start with it now.",
+    "seePlans": "See the plans",
+    "startFree": "Start free"
   }
 }

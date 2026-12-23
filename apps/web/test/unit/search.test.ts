@@ -79,7 +79,13 @@ describe('the search engines (task 14.13)', () => {
 
       expect(entries).toHaveLength(SITEMAP_PATHS.length * LOCALES.length)
       expect(entries.map((entry) => entry.url)).toEqual(
-        expect.arrayContaining([`${ORIGIN}/uk`, `${ORIGIN}/en`, `${ORIGIN}/uk/terms`, `${ORIGIN}/en/privacy`])
+        expect.arrayContaining([
+          `${ORIGIN}/uk`,
+          `${ORIGIN}/en`,
+          `${ORIGIN}/uk/terms`,
+          `${ORIGIN}/en/privacy`,
+          `${ORIGIN}/en/plans`
+        ])
       )
       expect(entries.find((entry) => entry.url === `${ORIGIN}/en/terms`)?.alternates?.languages).toEqual({
         uk: `${ORIGIN}/uk/terms`,

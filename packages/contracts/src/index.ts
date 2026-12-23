@@ -249,7 +249,17 @@ export {
   type SaveLimitPreset
 } from './admin/limit-presets.js'
 export { UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
-export { limitSchema, limitsSchema, usageSchema, type Limits, type Usage } from './plans/limits.js'
+export {
+  limitSchema,
+  limitsSchema,
+  planSchema,
+  plansSchema,
+  usageSchema,
+  type Limits,
+  type Plan,
+  type Plans,
+  type Usage
+} from './plans/limits.js'
 export {
   ADMIN_USERS_PAGE_SIZE,
   adminUserBotSchema,
