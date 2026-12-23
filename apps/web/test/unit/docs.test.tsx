@@ -101,6 +101,15 @@ describe('the links inside a text', () => {
     ])
   })
 
+  it('keeps no empty piece when a link opens or closes the text', () => {
+    expect(docPieces('[template](/docs/template)')).toEqual([{ text: 'template', page: 'template' }])
+    expect(docPieces('[a](/docs/criteria) and [b](/docs/channels)')).toEqual([
+      { text: 'a', page: 'criteria' },
+      { text: ' and ', page: null },
+      { text: 'b', page: 'channels' }
+    ])
+  })
+
   it('leaves a link to a page that does not exist as words, and a text with no link whole', () => {
     expect(docPieces('See [it](/docs/nowhere).')).toEqual([{ text: 'See [it](/docs/nowhere).', page: null }])
     expect(docPieces('no links')).toEqual([{ text: 'no links', page: null }])
