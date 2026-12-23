@@ -85,22 +85,34 @@ describe('the address of the "Support us" link (14.8)', () => {
   }
 })
 
-describe("Umami's two values (14.12)", () => {
+describe("Umami's values (14.12, I-162)", () => {
   const umami = {
     UMAMI_SCRIPT_URL: 'https://analytics.example.test/script.js',
     UMAMI_WEBSITE_ID: '0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c'
   }
 
-  it('are optional, and pass on together as they are', () => {
+  it('are optional, and pass on as they are when both are set', () => {
     assert.doesNotMatch(serviceValues(example, full), /UMAMI/)
     const values = serviceValues(example, { ...full, ...umami })
     assert.match(values, /^UMAMI_SCRIPT_URL=https:\/\/analytics\.example\.test\/script\.js$/m)
     assert.match(values, /^UMAMI_WEBSITE_ID=0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c$/m)
   })
 
-  it('are refused when only one is set', () => {
-    assert.throws(() => serviceValues(example, { ...full, UMAMI_SCRIPT_URL: umami.UMAMI_SCRIPT_URL }), /together/)
-    assert.throws(() => serviceValues(example, { ...full, UMAMI_WEBSITE_ID: umami.UMAMI_WEBSITE_ID }), /together/)
+  it('pass on the site id alone, which the web server answers with the script of the cloud', () => {
+    const values = serviceValues(example, { ...full, UMAMI_WEBSITE_ID: umami.UMAMI_WEBSITE_ID })
+    assert.match(values, /^UMAMI_WEBSITE_ID=0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c$/m)
+    assert.doesNotMatch(values, /UMAMI_SCRIPT_URL/)
+  })
+
+  it('refuse the script with no id, empty or missing', () => {
+    assert.throws(
+      () => serviceValues(example, { ...full, UMAMI_SCRIPT_URL: umami.UMAMI_SCRIPT_URL }),
+      /only with UMAMI_WEBSITE_ID/
+    )
+    assert.throws(
+      () => serviceValues(example, { ...full, UMAMI_SCRIPT_URL: umami.UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID: '' }),
+      /only with UMAMI_WEBSITE_ID/
+    )
   })
 
   for (const address of [
