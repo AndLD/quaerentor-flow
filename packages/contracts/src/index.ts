@@ -447,6 +447,7 @@ export {
   adminPostSchema,
   adminPostSearchSchema,
   adminPostStatisticsSchema,
+  botStatisticsSchema,
   LONGEST_POST_SEARCH,
   periodCountsSchema,
   STATISTICS_PERIOD,
@@ -455,6 +456,7 @@ export {
   type AdminPostList,
   type AdminPostSearch,
   type AdminPostStatistics,
+  type BotStatistics,
   type PeriodCounts,
   type StatisticsPeriod
 } from './admin/posts.js'

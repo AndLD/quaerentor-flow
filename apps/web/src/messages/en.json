@@ -2020,6 +2020,27 @@
       "reminded": "You were reminded at {when}.",
       "ageHours": "{count, plural, one {# hour} other {# hours}}",
       "ageDays": "{count, plural, one {# day} other {# days}}"
+    },
+    "statistics": {
+      "title": "Statistics",
+      "lead": "What happened to this bot’s posts, from the start of each day in the service’s time zone. Previews and tests are not counted.",
+      "table": "By period",
+      "channels": "By channel",
+      "channel": "Channel",
+      "count": "What",
+      "sent": "published {published}, deleted {deleted}",
+      "periods": {
+        "today": "Today",
+        "last7Days": "7 days",
+        "last30Days": "30 days"
+      },
+      "counts": {
+        "found": "News found",
+        "taken": "News taken",
+        "published": "Posts published",
+        "rejected": "Runs with no post",
+        "deleted": "Posts deleted"
+      }
     }
   },
   "Guide": {
