@@ -242,6 +242,8 @@ export class CognitoStub {
         return this.link(input)
       case 'AdminDeleteUser':
         return this.deleteUser(input)
+      case 'AdminSetUserMFAPreference':
+        return this.resetAuthenticator(input)
     }
     // The calls of a signed-in person are proved by their access token, not by the client
     switch (name) {
@@ -353,6 +355,16 @@ export class CognitoStub {
       return refuse('InvalidParameterException', 'User has not verified software token mfa')
     }
     if (person.authenticator === 'on' || Enabled === true) person.authenticator = Enabled === true ? 'on' : 'verified'
+    return {}
+  }
+
+  /** The pool's administrator turns off the authenticator app's sign-in of a person, by their user name or their subject. */
+  private resetAuthenticator(input: Input): Answer {
+    const person = this.people.find(
+      (known) => this.usernameOf(known) === input['Username'] || known.sub === input['Username']
+    )
+    if (person === undefined) return refuse('UserNotFoundException')
+    if (person.authenticator === 'on') person.authenticator = 'verified'
     return {}
   }
 

@@ -5,6 +5,7 @@ import { USER_ACCESS, type User } from '../domain/user.js'
 import type { AccessTokenVerifier } from './access-token-verifier.js'
 import type { AccessTokens, EndedSessions, SessionEnding } from './access-tokens.js'
 import type { AccountIdentities } from './account-identities.js'
+import type { AdminIdentity } from './admin-identity.js'
 import type { FederatedSignIn } from './federated-identity.js'
 import {
   type Identification,
@@ -32,6 +33,8 @@ export interface Identity {
   readonly accounts: AccountIdentities
   /** What a signed-in person does to their own account, with their access token. */
   readonly own: OwnIdentity
+  /** What an admin does to a person's account at the provider, with the key of the pool's administrator. */
+  readonly admin: AdminIdentity
   readonly verifier: AccessTokenVerifier
   readonly cipher: SessionCipher
   /** The keyed hash of a network address, by a key derived from the sessions' key for this use alone (record 0013). */
