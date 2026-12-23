@@ -5,7 +5,15 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, it } from 'node:test'
-import { WORKTREES_FOLDER, clearWorktrees, git, listWorktrees, reportLines } from './clear.mjs'
+import {
+  WORKTREES_FOLDER,
+  clearWorktrees,
+  git,
+  listWorktrees,
+  processesWithFolders,
+  reportLines,
+  wrapsSession
+} from './clear.mjs'
 
 let root
 let main
@@ -87,6 +95,74 @@ describe('clearing the worktrees of a wave', () => {
     const processes = () => [{ pid: 1, command: 'claude', cwd: tree('idle') }]
     const result = clearWorktrees({ cwd: main, names: ['idle'], processes, merged: () => false })
     assert.deepEqual(result.removed, [tree('idle')])
+  })
+
+  describe("the wrapper of the app's session (I-170)", () => {
+    const DISCLAIMER = '/Applications/Claude.app/Contents/Helpers/disclaimer'
+    const SESSION = '/Users/x/Library/Application Support/Claude/claude-code/a/claude.app/Contents/MacOS/claude'
+    const wrapper = (cwd, wrapped = SESSION, tail = '--args-from-env') => ({
+      pid: 2,
+      command: 'disclaimer',
+      args: `${DISCLAIMER} --pgroup -- ${wrapped} ${tail}`,
+      cwd
+    })
+
+    it('removes a worktree held only by the wrapper and the session it wraps', () => {
+      add('wrapped', 'chore/wrapped')
+      const processes = () => [
+        wrapper(tree('wrapped')),
+        { pid: 3, command: 'claude', args: SESSION, cwd: tree('wrapped') }
+      ]
+      const result = clearWorktrees({ cwd: main, names: ['wrapped'], processes, merged: () => false })
+      assert.deepEqual(result.removed, [tree('wrapped')])
+    })
+
+    it('keeps a worktree that the wrapper holds with one more process, and names that process', () => {
+      add('wrapped-more', 'chore/wrapped-more')
+      const processes = () => [
+        wrapper(tree('wrapped-more')),
+        { pid: 3, command: 'claude', args: SESSION, cwd: tree('wrapped-more') },
+        { pid: 4, command: 'zsh', args: '-zsh', cwd: join(tree('wrapped-more'), 'src') }
+      ]
+      const result = clearWorktrees({ cwd: main, names: ['wrapped-more'], processes, merged: () => false })
+      assert.deepEqual(result.removed, [])
+      assert.match(result.kept[0].reason, /^in use by zsh \(4\)$/)
+    })
+
+    it('keeps a worktree held by a wrapper of another program, or by one whose command line is unknown', () => {
+      add('other', 'chore/other')
+      add('unknown', 'chore/unknown')
+      const processes = () => [
+        wrapper(tree('other'), '/usr/bin/sleep', '30'),
+        wrapper(tree('other'), '/opt/tools/claude-helper'),
+        { ...wrapper(tree('unknown')), args: '' }
+      ]
+      const result = clearWorktrees({ cwd: main, names: ['other', 'unknown'], processes, merged: () => false })
+      assert.deepEqual(result.removed, [])
+      assert.match(result.kept[0].reason, /^in use by disclaimer \(2\), disclaimer \(2\)$/)
+      assert.match(result.kept[1].reason, /^in use by disclaimer \(2\)$/)
+    })
+
+    it('knows a wrapper of a session by its command line only', () => {
+      assert.equal(wrapsSession(wrapper('/x')), true)
+      assert.equal(wrapsSession(wrapper('/x', '/usr/local/bin/claude')), true)
+      assert.equal(wrapsSession(wrapper('/x', '/usr/bin/sleep', '30')), false)
+      assert.equal(wrapsSession(wrapper('/x', '/usr/bin/node', '--eval claude')), false)
+      assert.equal(wrapsSession({ ...wrapper('/x'), command: 'node' }), false)
+      assert.equal(wrapsSession({ command: 'disclaimer', args: `${DISCLAIMER} --pgroup`, cwd: '/x' }), false)
+    })
+
+    it('lists the processes of the machine with their command lines', async () => {
+      const child = spawn('sleep', ['31'], { cwd: main, stdio: 'ignore' })
+      await new Promise((done) => child.once('spawn', done))
+      try {
+        const found = processesWithFolders().find((each) => each.pid === child.pid)
+        assert.equal(found?.command, 'sleep')
+        assert.equal(found?.args, 'sleep 31')
+      } finally {
+        child.kill()
+      }
+    })
   })
 
   it('keeps an unmerged branch, and deletes one whose pull request the host merged', () => {
