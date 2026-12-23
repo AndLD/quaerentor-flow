@@ -43,6 +43,5 @@ the `Reported:` line of the issue that holds it.
 | [I-161](./I-161.md) | `addressOf` trusts the last `X-Forwarded-For` entry from any sender, so a second proxy puts every user under one address | Unclassified | C1 | 1 | ⬜ | — |
 | [I-162](./I-162.md) | The deployment refuses the one Umami value that the owner prepares | Unclassified | C1 | 1 | ⬜ | — |
 | [I-163](./I-163.md) | The sitemap leaves out the documentation pages | Unclassified | C1 | 1 | ⬜ | — |
-| [I-164](./I-164.md) | The test "tries again when the service does not answer in time" of the Gemini model fails when the machine is loaded | Unclassified | C1 | 1 | ⬜ | — |
 | [I-165](./I-165.md) | Green text on a light background fails contrast, at 2.54:1 against the 4.5:1 needed | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
