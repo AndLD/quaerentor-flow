@@ -114,6 +114,16 @@ import {
 } from './admin/bots.js'
 import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
 import {
+  adminQueuesSchema,
+  adminRunnersSchema,
+  failedJobsActionSchema,
+  failedJobsHandledSchema,
+  runnerBotsRequestSchema,
+  runnerBotsSchema,
+  runnerGroupChangedSchema,
+  runnerGroupChangeSchema
+} from './admin/operations.js'
+import {
   adminDashboardSchema,
   deadLetterActionSchema,
   deadLetterHandledSchema,
@@ -1398,5 +1408,56 @@ export const API_ROUTES = {
     summary: 'Takes a failed job out of its queue for good; queues.manage; 404',
     body: deadLetterActionSchema,
     response: deadLetterHandledSchema
+  },
+  listAdminQueues: {
+    method: 'get',
+    path: '/admin/queues',
+    operationId: 'listAdminQueues',
+    summary:
+      'Every queue of the service with its figures and its newest failed jobs, and the runners that take it; queues.manage',
+    response: adminQueuesSchema
+  },
+  retryAllFailedJobs: {
+    method: 'post',
+    path: '/admin/queues/retry-all',
+    operationId: 'retryAllFailedJobs',
+    summary:
+      'Puts the failed jobs of one queue back, up to a fixed number at a time, and tells how many; queues.manage; 404',
+    body: failedJobsActionSchema,
+    response: failedJobsHandledSchema
+  },
+  dropAllFailedJobs: {
+    method: 'post',
+    path: '/admin/queues/drop-all',
+    operationId: 'dropAllFailedJobs',
+    summary:
+      'Takes the failed jobs of one queue out for good, up to a fixed number at a time, and tells how many; queues.manage; 404',
+    body: failedJobsActionSchema,
+    response: failedJobsHandledSchema
+  },
+  listAdminRunners: {
+    method: 'get',
+    path: '/admin/runners',
+    operationId: 'listAdminRunners',
+    summary: 'The runner groups: whether a runner takes each, its bots by state and its queues; runners.manage',
+    response: adminRunnersSchema
+  },
+  listRunnerBots: {
+    method: 'post',
+    path: '/admin/runners/{group}/bots/search',
+    operationId: 'listRunnerBots',
+    summary:
+      'A page of the bots a runner group takes, the newest first, by a body so that no address holds an email; runners.manage; 404',
+    body: runnerBotsRequestSchema,
+    response: runnerBotsSchema
+  },
+  changeRunnerGroup: {
+    method: 'put',
+    path: '/admin/runners/bots/{botId}',
+    operationId: 'changeRunnerGroup',
+    summary:
+      'Moves a bot of any user to a runner group, which takes its runs from then on; runs in flight keep theirs; runners.manage; 404',
+    body: runnerGroupChangeSchema,
+    response: runnerGroupChangedSchema
   }
 } as const satisfies Record<string, ApiRoute>

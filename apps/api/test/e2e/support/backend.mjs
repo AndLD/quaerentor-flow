@@ -170,8 +170,9 @@ try {
       }
       const job = query.get('deadJob')
       if (job !== null) {
-        const search = stageQueue('search', RUNNER_GROUP)
-        await queue.send(search, { broken: true }, { id: job })
+        // The dashboard's specs break the search queue; the specs of the queues' page break the writing one, which nothing else does
+        const stage = stageQueue(query.get('stage') ?? 'search', RUNNER_GROUP)
+        await queue.send(stage, { broken: true }, { id: job })
         return
       }
       // A key of the service that has used its whole cap: it is never picked, so it takes nothing from the specs' test runs (21.7)
