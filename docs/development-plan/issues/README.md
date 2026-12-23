@@ -38,8 +38,8 @@ the `Reported:` line of the issue that holds it.
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
 | [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
 | [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
-| [I-159](./I-159.md) | The guide counts a copied bot's imported runs of 0.1.1 as its post, so "Post" reads done though the service never posted | Unclassified | C1 | 1 | ⬜ | — |
 | [I-163](./I-163.md) | The sitemap leaves out the documentation pages | Unclassified | C1 | 1 | ⬜ | — |
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
 | [I-167](./I-167.md) | The limit of test runs of an address can be passed by changing an IPv6 address | Unclassified | C1 | 1 | ⬜ | — |
+| [I-168](./I-168.md) | Two retry tests of Tavily depend on the speed of the machine | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->

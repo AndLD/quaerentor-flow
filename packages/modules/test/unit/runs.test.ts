@@ -542,6 +542,19 @@ describe('the runs', () => {
     }
   })
 
+  it('answer a run with the mark of a delivery only when its list read one (I-159)', async () => {
+    const { runs, repository } = await setUp()
+    const controller = new RunsController(runs)
+    const started = await controller.start(ANN, BOT_ID)
+    const stored = repository.runs.get(started.id)
+    if (stored === undefined) throw new Error('the run is stored')
+
+    repository.runs.set(started.id, { ...stored, delivered: true })
+
+    expect(started).not.toHaveProperty('delivered')
+    expect((await controller.list(ANN, BOT_ID)).runs).toEqual([expect.objectContaining({ delivered: true })])
+  })
+
   it('preview a bot by its route, refused as a run is', async () => {
     const { runs, repository } = await setUp()
     const controller = new RunsController(runs)
