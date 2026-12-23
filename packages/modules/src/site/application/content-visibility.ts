@@ -1,5 +1,5 @@
 import {
-  CONTENT_CATALOG,
+  CONTENT_KEYS,
   PERMISSION,
   type ContentAccess,
   type ContentKey,
@@ -45,32 +45,40 @@ export class ContentVisibility {
     return accessOf(records, canPreview)
   }
 
-  /** The catalog with each entry's state; a store that cannot be read is an error here, the admin area's to show. */
-  async states(): Promise<ContentStateList> {
-    return this.statesOf(await this.repository.all())
+  /**
+   * The catalog with each entry's state; a store that cannot be read is an error here, the admin area's to show. Who switched an entry is told
+   * to an admin who may switch it only (`withAuthor`): one who may only preview does not learn another admin's email.
+   */
+  async states(withAuthor: boolean): Promise<ContentStateList> {
+    return this.statesOf(await this.repository.all(), withAuthor)
   }
 
-  /** Makes an entry visible or hides it, at once, and says who and when. */
+  /** Makes an entry visible or hides it, at once, and says who and when, from what it kept: a failed read after the switch must not hide it from the log. */
   async set(key: ContentKey, visible: boolean, adminId: string): Promise<ContentState> {
-    await this.repository.save({ key, visible, changedAt: this.clock.now(), changedBy: adminId })
-    const state = (await this.statesOf(await this.repository.all())).entries.find((entry) => sameKey(entry.key, key))
-    if (state === undefined) throw new Error(`The entry ${key} is not in the catalog`)
-    return state
+    const record = { key, visible, changedAt: this.clock.now(), changedBy: adminId }
+    await this.repository.save(record)
+    const [state] = (await this.statesOf([record], true)).entries.filter((entry) => sameKey(entry.key, key))
+    return state ?? { key, visible, changedAt: record.changedAt.toISOString(), changedBy: { id: adminId, email: null } }
   }
 
-  private async statesOf(records: readonly ContentVisibilityRecord[]): Promise<ContentStateList> {
-    const emails = await this.repository.emailsOf(
-      records.flatMap(({ changedBy }) => (changedBy === null ? [] : [changedBy]))
-    )
+  private async statesOf(records: readonly ContentVisibilityRecord[], withAuthor: boolean): Promise<ContentStateList> {
+    const emails = withAuthor
+      ? await this.repository
+          .emailsOf(records.flatMap(({ changedBy }) => (changedBy === null ? [] : [changedBy])))
+          // A name that cannot be read is no reason to fail what is answered
+          .catch((): ReadonlyMap<string, string | null> => new Map())
+      : new Map<string, string | null>()
     return {
-      entries: CONTENT_CATALOG.map(({ key }) => {
+      entries: CONTENT_KEYS.map((key) => {
         const record = records.find((each) => sameKey(each.key, key))
         return {
           key,
           visible: record?.visible ?? false,
           changedAt: record?.changedAt.toISOString() ?? null,
           changedBy:
-            record?.changedBy == null ? null : { id: record.changedBy, email: emails.get(record.changedBy) ?? null }
+            !withAuthor || record?.changedBy == null
+              ? null
+              : { id: record.changedBy, email: emails.get(record.changedBy) ?? null }
         }
       })
     }

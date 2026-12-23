@@ -3,13 +3,14 @@ import {
   AUDIT_ACTION,
   AUDIT_TARGET,
   PERMISSION,
+  type Permission,
   contentKeySchema,
   setContentVisibilitySchema,
   type ContentState,
   type ContentStateList,
   type SetContentVisibility
 } from '@quaerentor/contracts'
-import { Audited, Requires } from '../../access/index.js'
+import { Audited, HeldPermissions, Requires } from '../../access/index.js'
 import { CurrentUser, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { CONTENT_VISIBILITY, type ContentVisibility } from '../application/content-visibility.js'
@@ -22,8 +23,8 @@ export class AdminContentController {
   @Get()
   @Requires(PERMISSION.ContentVisibility, PERMISSION.ContentPreview)
   @Header('Cache-Control', 'no-store')
-  list(): Answer<ContentStateList> {
-    return this.content.states()
+  list(@HeldPermissions() held: readonly Permission[]): Answer<ContentStateList> {
+    return this.content.states(held.includes(PERMISSION.ContentVisibility))
   }
 
   @Put(':key')

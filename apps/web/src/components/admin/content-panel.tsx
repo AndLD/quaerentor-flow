@@ -1,12 +1,6 @@
 'use client'
 
-import {
-  contentEntryOf,
-  type ContentEntry,
-  type ContentState,
-  type ContentStateList,
-  setContentVisibilitySchema
-} from '@quaerentor/contracts'
+import { type ContentState, setContentVisibilitySchema } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -15,7 +9,6 @@ import { Button } from '@/components/ui/button'
 import { Modal, ModalCancel } from '@/components/ui/modal'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
-import type { Locale } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
@@ -26,28 +19,39 @@ export interface ContentRights {
   readonly preview: boolean
 }
 
+/**
+ * An entry of the catalog as the page shows it: its state, and its words and its place in the language of the page, which the server gives so
+ * that the catalog itself is in no chunk of the browser.
+ */
+export interface ContentItem {
+  readonly state: ContentState
+  readonly kind: 'page' | 'section'
+  readonly name: string
+  readonly description: string
+  readonly path: string
+}
+
 /** The public content of the website (task 14.14): each entry of the catalog, visible or hidden, who switched it last, and its switch. */
 export function ContentPanel({
-  entries: read,
+  items: read,
   rights,
   timeZone
 }: {
-  entries: ContentStateList['entries']
+  items: readonly ContentItem[]
   rights: ContentRights
   timeZone: string
 }): JSX.Element {
-  const [entries, setEntries] = useState(read)
+  const [items, setItems] = useState(read)
   return (
     <div className="grid gap-6">
-      {entries.map((state) => (
+      {items.map((item) => (
         <EntryCard
-          key={state.key}
-          entry={contentEntryOf(state.key)}
-          state={state}
+          key={item.state.key}
+          item={item}
           rights={rights}
           timeZone={timeZone}
           onChanged={(changed) => {
-            setEntries((current) => current.map((each) => (each === state ? changed : each)))
+            setItems((current) => current.map((each) => (each === item ? { ...item, state: changed } : each)))
           }}
         />
       ))}
@@ -56,38 +60,36 @@ export function ContentPanel({
 }
 
 function EntryCard({
-  entry,
-  state,
+  item,
   rights,
   timeZone,
   onChanged
 }: {
-  entry: ContentEntry
-  state: ContentState
+  item: ContentItem
   rights: ContentRights
   timeZone: string
   onChanged: (state: ContentState) => void
 }): JSX.Element {
   const t = useTranslations('AdminContent')
-  const locale = useLocale() as Locale
+  const { state, name, description, path, kind } = item
+  const locale = useLocale()
   const { time } = useZonedTime(timeZone)
   const [asking, setAsking] = useState(false)
   const [api] = useState(() => createApiClient())
   const form = useApiForm({
     schema: setContentVisibilitySchema,
-    send: (body) => api.PUT('/admin/content/{key}', { params: { path: { key: entry.key } }, body }),
+    send: (body) => api.PUT('/admin/content/{key}', { params: { path: { key: state.key } }, body }),
     onSuccess: (_body, changed) => {
       setAsking(false)
       onChanged(changed)
     }
   })
-  const name = entry.name[locale]
-  const where = `/${locale}${entry.path}`
+  const where = `/${locale}${path}`
   return (
-    <SettingsCard title={name} lead={entry.description[locale]}>
+    <SettingsCard title={name} lead={description}>
       <dl className="grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
         <dt className="text-muted-foreground">{t('kind')}</dt>
-        <dd>{t(`kinds.${entry.kind}`)}</dd>
+        <dd>{t(`kinds.${kind}`)}</dd>
         <dt className="text-muted-foreground">{t('where')}</dt>
         <dd data-selectable>{where}</dd>
         <dt className="text-muted-foreground">{t('state')}</dt>
@@ -98,7 +100,9 @@ function EntryCard({
         <dd data-selectable>
           {state.changedAt === null
             ? t('neverChanged')
-            : t('changedBy', { who: state.changedBy?.email ?? t('noOne'), when: time(state.changedAt) })}
+            : state.changedBy === null
+              ? time(state.changedAt)
+              : t('changedBy', { who: state.changedBy.email ?? t('noOne'), when: time(state.changedAt) })}
         </dd>
       </dl>
       <FormFailure failure={asking ? null : form.failure} />
@@ -125,7 +129,7 @@ function EntryCard({
           ))}
         {(rights.preview || state.visible) && (
           <Button asChild variant="outline">
-            <Link href={entry.path}>{t('look')}</Link>
+            <Link href={path}>{t('look')}</Link>
           </Button>
         )}
       </div>

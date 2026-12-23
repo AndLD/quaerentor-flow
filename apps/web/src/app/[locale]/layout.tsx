@@ -5,6 +5,8 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
 import { ConsentProvider } from '@/components/consent/consent-provider'
 import { LegalFooter } from '@/components/legal/legal-footer'
+import { clientMessages } from '@/i18n/client-messages'
+import { messages } from '@/i18n/messages'
 import { routing } from '@/i18n/routing'
 import { CONSENT_COOKIE, parseConsent } from '@/lib/analytics/consent'
 import { readUmami } from '@/lib/analytics/umami'
@@ -45,7 +47,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <body>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages(messages[locale])}>
           <ConsentProvider initial={consent} umami={umami}>
             {children}
             <LegalFooter supportUrl={supportUrl} />

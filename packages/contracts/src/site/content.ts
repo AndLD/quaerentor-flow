@@ -9,50 +9,14 @@ export const CONTENT_KEY = {
 
 export type ContentKey = (typeof CONTENT_KEY)[keyof typeof CONTENT_KEY]
 
-/** Whether an entry is a page of its own or a section of another page. */
-export const CONTENT_KIND = { Page: 'page', Section: 'section' } as const
-
-export type ContentKind = (typeof CONTENT_KIND)[keyof typeof CONTENT_KIND]
-
-/** A text in each language of the website. */
-export interface ContentText {
-  readonly uk: string
-  readonly en: string
-}
-
-export interface ContentEntry {
-  readonly key: ContentKey
-  readonly kind: ContentKind
-  /** The path of the page, or of the page the section is on, without its language. */
-  readonly path: string
-  readonly name: ContentText
-  readonly description: ContentText
-}
-
 /**
- * The entries by key: one each, and a key without its entry does not compile. An entry that no admin switched on is hidden, so a deployment
- * never publishes anything by itself.
+ * Every key of the catalog, in the order the admin area lists them. The catalog's names, descriptions and paths are the web app's, server-side
+ * only (`apps/web/src/lib/site/content-catalog.ts`): nothing that names hidden content is in a module that a browser loads or in the API's
+ * published document, which says a key is text.
  */
-const CONTENT_ENTRIES: Readonly<Record<ContentKey, ContentEntry>> = {
-  [CONTENT_KEY.SocialProject]: {
-    key: CONTENT_KEY.SocialProject,
-    kind: CONTENT_KIND.Page,
-    path: '/social-project',
-    name: { uk: 'Сторінка соціального проєкту', en: 'The social project’s page' },
-    description: {
-      uk: 'Сторінка про соціальний проєкт, якому допомагає сервіс, і картка на головній сторінці, що веде до неї.',
-      en: 'The page of the social project that the service helps, and the card of the landing page that leads to it.'
-    }
-  }
-}
-
-/** The catalog, in the order the admin area lists it. */
-export const CONTENT_CATALOG: readonly ContentEntry[] = Object.values(CONTENT_ENTRIES)
+export const CONTENT_KEYS: readonly ContentKey[] = Object.values(CONTENT_KEY)
 
 export const contentKeySchema = z.enum(CONTENT_KEY)
-
-/** The entry of a key. */
-export const contentEntryOf = (key: ContentKey): ContentEntry => CONTENT_ENTRIES[key]
 
 /** How the person who asks may see an entry: as everyone does, or only as an admin who holds `content.preview` does. */
 export const CONTENT_ACCESS = { Visible: 'visible', Preview: 'preview' } as const
@@ -61,12 +25,12 @@ export type ContentAccessKind = (typeof CONTENT_ACCESS)[keyof typeof CONTENT_ACC
 
 /** What the person who asks may see: the entries they may open, and no other (an entry that is hidden from them is not named). */
 export const contentAccessSchema = z.object({
-  entries: z.array(z.object({ key: contentKeySchema, access: z.enum(CONTENT_ACCESS) }))
+  entries: z.array(z.object({ key: z.string(), access: z.enum(CONTENT_ACCESS) }))
 })
 
 /** An entry as the admin area lists it. */
 export const contentStateSchema = z.object({
-  key: contentKeySchema,
+  key: z.string(),
   visible: z.boolean(),
   /** When and by whom it was last switched; nothing for an entry no admin has switched. */
   changedAt: z.iso.datetime().nullable(),

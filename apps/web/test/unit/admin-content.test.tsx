@@ -150,4 +150,13 @@ describe('the page of the public content in the admin area (task 14.14)', () => 
     expect(screen.getByRole('region', { name: 'Сторінка соціального проєкту' })).toBeInTheDocument()
     expect(screen.getByTestId('content-state')).toHaveTextContent('Приховано від відвідувачів')
   })
+
+  it('says when an entry was switched, and not by whom, to an admin who may only preview', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.ContentPreview]))
+    reads({ ...shown, changedBy: null })
+    renderIn('en', await ContentPage({ params: page() }))
+
+    expect(screen.getByText('Dec 23, 2026, 1:30 AM GMT+2')).toBeInTheDocument()
+    expect(screen.queryByText(/editor@example\.com/)).not.toBeInTheDocument()
+  })
 })

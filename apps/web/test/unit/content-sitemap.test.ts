@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { CONTENT_CATALOG } from '@quaerentor/contracts'
+import { CONTENT_CATALOG } from '../../src/lib/site/content-catalog'
 import { sitemapOf } from '../../src/lib/site/search'
 
 // Another task puts a page of the content that can be hidden into the list of pages, whatever the order of the merges (I-163 adds the documentation to it)

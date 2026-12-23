@@ -1,4 +1,4 @@
-import { CONTENT_ACCESS, CONTENT_CATALOG, type ContentAccess, type ContentKey } from '@quaerentor/contracts'
+import { CONTENT_ACCESS, CONTENT_KEYS, type ContentAccess, type ContentKey } from '@quaerentor/contracts'
 
 /** What is kept of an entry that an admin switched. */
 export interface ContentVisibilityRecord {
@@ -14,7 +14,7 @@ export interface ContentVisibilityRecord {
  */
 export function accessOf(records: readonly ContentVisibilityRecord[], canPreview: boolean): ContentAccess {
   const visible = new Set(records.filter((record) => record.visible).map((record) => record.key))
-  const entries = CONTENT_CATALOG.flatMap(({ key }): ContentAccess['entries'] => {
+  const entries = CONTENT_KEYS.flatMap((key): ContentAccess['entries'] => {
     if (visible.has(key)) return [{ key, access: CONTENT_ACCESS.Visible }]
     return canPreview ? [{ key, access: CONTENT_ACCESS.Preview }] : []
   })

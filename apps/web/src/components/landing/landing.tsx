@@ -1,10 +1,11 @@
-import { CONTENT_ACCESS, type ContentAccessKind, type SignUpStatus } from '@quaerentor/contracts'
+import { CONTENT_ACCESS, CONTENT_KEY, type ContentAccessKind, type SignUpStatus } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SupportLink } from '@/components/support/support-link'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader } from '@/components/ui/card'
 import { Link } from '@/i18n/navigation'
+import { contentPathOf } from '@/lib/site/content-catalog'
 import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
 import { TESTIMONIALS } from '@/lib/site/testimonials'
 import { Intro } from './intro'
@@ -121,7 +122,7 @@ export function Landing({
           {socialProject !== null && (
             <li>
               <Link
-                href={SITE_PATH.SocialProject}
+                href={contentPathOf(CONTENT_KEY.SocialProject)}
                 className="block rounded-lg border p-5 underline-offset-4 hover:underline"
               >
                 <span className="block text-lg font-semibold">{t('more.social.title')}</span>

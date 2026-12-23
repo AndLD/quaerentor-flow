@@ -64,7 +64,7 @@ describe('the visibility of the public content', () => {
     expect(await content.accessFor(undefined)).toEqual({ entries: [] })
     expect(await content.accessFor('known')).toEqual({ entries: [{ key: KEY, access: 'preview' }] })
     expect(logged).toHaveBeenCalled()
-    await expect(content.states()).rejects.toThrow('the store is down')
+    await expect(content.states(true)).rejects.toThrow('the store is down')
   })
 
   it.each([
@@ -93,5 +93,29 @@ describe('the visibility of the public content', () => {
     expect(await content.accessFor(undefined)).toEqual({ entries: [{ key: KEY, access: 'visible' }] })
     await content.set(KEY, false, ADMIN_ID)
     expect(await content.accessFor(undefined)).toEqual({ entries: [] })
+  })
+
+  it('names who switched an entry to an admin who may switch it only, and answers a switch from what it kept', async () => {
+    const repository = new MemoryRepository()
+    const { content } = contentOf(repository)
+    await content.set(KEY, true, ADMIN_ID)
+
+    expect((await content.states(true)).entries[0]?.changedBy).toEqual({ id: ADMIN_ID, email: 'admin@example.com' })
+    expect((await content.states(false)).entries[0]).toEqual({
+      key: KEY,
+      visible: true,
+      changedAt: AT.toISOString(),
+      changedBy: null
+    })
+
+    // The switch is kept, and so is answered, when the store cannot be read again or the name cannot be found
+    repository.failing = true
+    repository.emailsOf = () => Promise.reject(new Error('down'))
+    expect(await content.set(KEY, false, ADMIN_ID)).toEqual({
+      key: KEY,
+      visible: false,
+      changedAt: AT.toISOString(),
+      changedBy: { id: ADMIN_ID, email: null }
+    })
   })
 })

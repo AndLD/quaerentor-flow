@@ -1,8 +1,8 @@
-import { CONTENT_CATALOG } from '@quaerentor/contracts'
 import type { MetadataRoute } from 'next'
 import { connection } from 'next/server'
 import { readWebEnvironment } from '@/environment'
 import { LOCALES } from '@/i18n/locales'
+import { CONTENT_CATALOG } from './content-catalog'
 import { PRIVATE_PATHS, SITEMAP_PATHS } from './pages'
 
 /** What the search engines are told (task 14.13): the site's address, and the token of Search Console's verification when there is one. */

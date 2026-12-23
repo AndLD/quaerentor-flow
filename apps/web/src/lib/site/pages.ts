@@ -3,8 +3,6 @@ export const SITE_PATH = {
   SignUp: '/sign-up',
   /** The documentation (task 14.4); its pages are `/docs/<page>`. */
   Docs: '/docs',
-  /** The page of the social project (task 14.2). */
-  SocialProject: '/social-project',
   /** The terms of use and the privacy policy (task 14.5), which every page links to. */
   Terms: '/terms',
   Privacy: '/privacy',

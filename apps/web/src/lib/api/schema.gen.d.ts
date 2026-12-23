@@ -2303,8 +2303,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         entries: {
-                            /** @enum {string} */
-                            key: "social-project";
+                            key: string;
                             /** @enum {string} */
                             access: "visible" | "preview";
                         }[];
@@ -2347,8 +2346,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         entries: {
-                            /** @enum {string} */
-                            key: "social-project";
+                            key: string;
                             visible: boolean;
                             changedAt: string | null;
                             changedBy: {
@@ -2403,8 +2401,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @enum {string} */
-                        key: "social-project";
+                        key: string;
                         visible: boolean;
                         changedAt: string | null;
                         changedBy: {

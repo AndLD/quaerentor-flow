@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import {
   AUDIT_ACTION,
-  CONTENT_CATALOG,
+  CONTENT_KEYS,
   CONTENT_KEY,
   contentAccessSchema,
   contentStateListSchema,
@@ -97,7 +97,7 @@ describe("the API's public content that admins make visible (task 14.14)", () =>
     expect(await seen(SWITCHER)).toEqual([])
     expect(await seen(OTHER_ADMIN)).toEqual([])
     const listed = contentStateListSchema.parse((await call(OWNER, 'GET', '/admin/content')).body)
-    expect(listed.entries.map(({ key }) => key)).toEqual(CONTENT_CATALOG.map(({ key }) => key))
+    expect(listed.entries.map(({ key }) => key)).toEqual(CONTENT_KEYS)
     expect(listed.entries).toEqual([{ key: SOCIAL, visible: false, changedAt: null, changedBy: null }])
   })
 
@@ -171,7 +171,11 @@ describe("the API's public content that admins make visible (task 14.14)", () =>
     expect(await seen(ANN)).toEqual([])
     expect(await seen(PREVIEWER)).toEqual([{ key: SOCIAL, access: 'preview' }])
     const listed = contentStateListSchema.parse((await call(PREVIEWER, 'GET', '/admin/content')).body)
-    expect(listed.entries[0]).toMatchObject({ visible: false, changedBy: { id: OWNER.id } })
+    // An admin who may only preview learns when it was switched, not by whom
+    expect(listed.entries[0]).toMatchObject({ visible: false, changedBy: null })
+    expect(listed.entries[0]?.changedAt).not.toBeNull()
+    const switcher = contentStateListSchema.parse((await call(OWNER, 'GET', '/admin/content')).body)
+    expect(switcher.entries[0]?.changedBy).toMatchObject({ id: OWNER.id })
   })
 
   it('keeps who changed an entry last as no one when their account is gone', async () => {

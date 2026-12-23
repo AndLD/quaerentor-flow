@@ -1,0 +1,45 @@
+import { CONTENT_KEY, type ContentKey } from '@quaerentor/contracts'
+import type { Locale } from '@/i18n/locales'
+
+// The public content that an admin can make visible or hide (task 14.14), as the website knows it. Only server code imports this module: what
+// names hidden content (its path, its name, its description) is in no chunk that a visitor's browser loads. The API knows the keys alone.
+
+/** Whether an entry is a page of its own or a section of another page. */
+export const CONTENT_KIND = { Page: 'page', Section: 'section' } as const
+
+export type ContentKind = (typeof CONTENT_KIND)[keyof typeof CONTENT_KIND]
+
+export interface ContentEntry {
+  readonly key: ContentKey
+  readonly kind: ContentKind
+  /** The path of the page, or of the page the section is on, without its language. */
+  readonly path: string
+  readonly name: Readonly<Record<Locale, string>>
+  readonly description: Readonly<Record<Locale, string>>
+}
+
+/**
+ * The entries by key: one each, and a key without its entry does not compile. A later page or section joins with one key of the contracts and
+ * one entry here. An entry that no admin switched on is hidden, so a deployment never publishes anything by itself.
+ */
+const ENTRIES: Readonly<Record<ContentKey, ContentEntry>> = {
+  [CONTENT_KEY.SocialProject]: {
+    key: CONTENT_KEY.SocialProject,
+    kind: CONTENT_KIND.Page,
+    path: '/social-project',
+    name: { uk: 'Сторінка соціального проєкту', en: 'The social project’s page' },
+    description: {
+      uk: 'Сторінка про соціальний проєкт, якому допомагає сервіс, і картка на головній сторінці, що веде до неї.',
+      en: 'The page of the social project that the service helps, and the card of the landing page that leads to it.'
+    }
+  }
+}
+
+/** The catalog, in the order the admin area lists it. */
+export const CONTENT_CATALOG: readonly ContentEntry[] = Object.values(ENTRIES)
+
+/** The entry of a key. */
+export const contentEntryOf = (key: ContentKey): ContentEntry => ENTRIES[key]
+
+/** The path of the page of an entry. */
+export const contentPathOf = (key: ContentKey): string => ENTRIES[key].path
