@@ -1,7 +1,10 @@
 import { LEGAL_DOCUMENT, LEGAL_VERSIONS } from '@quaerentor/contracts'
 import { LegalPages } from '../../src/accounts/application/legal-pages.js'
+import { LegalVersionBook } from '../../src/accounts/application/legal-versions.js'
+import { PrismaLegalVersionStore } from '../../src/accounts/infrastructure/prisma-legal-version-store.js'
 import { PrismaLegalAcceptanceRepository } from '../../src/accounts/infrastructure/prisma-legal-acceptance-repository.js'
 import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { SUMMARY, textsOf } from '../support/memory-legal-versions.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -22,7 +25,12 @@ describe('the acceptance of the legal pages in the store', () => {
   let drop: () => Promise<void>
   let now = day('2026-12-22')
   const legal = (): LegalPages =>
-    new LegalPages(OWNER, new PrismaLegalAcceptanceRepository(database), { now: () => now })
+    new LegalPages(
+      OWNER,
+      new PrismaLegalAcceptanceRepository(database),
+      new LegalVersionBook(new PrismaLegalVersionStore(database), { now: () => now }),
+      { now: () => now }
+    )
 
   beforeAll(async () => {
     const test = await createTestDatabase('legal_acceptances')
@@ -99,6 +107,48 @@ describe('the acceptance of the legal pages in the store', () => {
 
     expect((await legal().acceptanceOf({ id: cy?.id ?? '', email: null })).accepted).toBe(false)
     expect(await database.legalAcceptance.count({ where: { userId: cy?.id } })).toBe(2)
+  })
+
+  it('asks again when a published version takes effect, at the time it names, and keeps every version and its texts', async () => {
+    const book = new LegalVersionBook(new PrismaLegalVersionStore(database), { now: () => now })
+    const dan = await new PrismaUserRepository(database).ensure(person('dan'), now)
+    const danId = { id: dan?.id ?? '', email: dan?.email ?? null }
+    await legal().accept(danId)
+    expect((await legal().acceptanceOf(danId)).accepted).toBe(true)
+
+    const published = await book.publish('terms', danId.id, textsOf('Terms 2'), SUMMARY, day('2026-12-30'))
+
+    expect(published).toEqual({ document: 'terms', version: '2026-12-30', effectiveAt: '2026-12-30T10:00:00.000Z' })
+    expect((await legal().acceptanceOf(danId)).accepted).toBe(true)
+    expect((await legal().page('terms')).version).toBe(LEGAL_VERSIONS.terms)
+
+    now = day('2026-12-30')
+    const asked = await legal().acceptanceOf(danId)
+    expect(asked).toMatchObject({ accepted: false, versions: { terms: '2026-12-30', privacy: LEGAL_VERSIONS.privacy } })
+    expect((await legal().page('terms')).texts).toEqual(textsOf('Terms 2'))
+
+    await legal().accept(danId)
+    expect((await legal().acceptanceOf(danId)).accepted).toBe(true)
+    const accepted = await database.legalAcceptance.findMany({ where: { userId: danId.id, document: 'terms' } })
+    expect(accepted.map((row) => row.version).sort()).toEqual([LEGAL_VERSIONS.terms, '2026-12-30'].sort())
+    expect(await database.legalVersion.count({ where: { document: 'terms' } })).toBe(1)
+
+    await database.legalVersion.deleteMany()
+  })
+
+  it('cancels a version that has not taken effect and no other', async () => {
+    const book = new LegalVersionBook(new PrismaLegalVersionStore(database), { now: () => now })
+    const eve = await new PrismaUserRepository(database).ensure(person('cancel'), now)
+    await book.publish('privacy', eve?.id ?? '', textsOf('P2'), SUMMARY, day('2026-12-24'))
+    await book.publish('privacy', eve?.id ?? '', textsOf('P3'), SUMMARY, day('2026-12-25'))
+
+    expect(await book.cancel('privacy', '2026-12-25')).toBe('cancelled')
+    expect(await book.cancel('privacy', '2026-12-25')).toBe('not_found')
+
+    now = day('2026-12-24')
+    expect(await book.cancel('privacy', '2026-12-24')).toBe('took_effect')
+    expect(await database.legalVersion.count({ where: { document: 'privacy' } })).toBe(1)
+    await database.legalVersion.deleteMany()
   })
 
   it('forgets the acceptances that no first sign-in took within a month, and no other', async () => {

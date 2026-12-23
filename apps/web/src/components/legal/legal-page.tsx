@@ -1,8 +1,7 @@
-import { LEGAL_VERSIONS, type LegalDocument, type LegalOwner } from '@quaerentor/contracts'
+import type { LegalOwner, LegalText } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import type { LegalContent } from '@/lib/legal/legal-content'
 
 /** Who answers for the service, as the deployment names them (the postal address only when it sets one); or the line that the service is not open yet. */
 function Owner({ owner }: { owner: LegalOwner | null }): JSX.Element {
@@ -42,16 +41,16 @@ function Owner({ owner }: { owner: LegalOwner | null }): JSX.Element {
 }
 
 /**
- * A legal page (task 14.5): who answers for the service, the text in the page's language and the version in force. The text is a draft for the
- * owner to read; it says so, and never that a lawyer has checked it.
+ * A legal page (tasks 14.5 and 14.11): who answers for the service, the text in the page's language and the version in force. The text is a
+ * draft for the owner to read; it says so, and never that a lawyer has checked it.
  */
 export function LegalPage({
-  document,
   content,
+  version,
   owner
 }: {
-  document: LegalDocument
-  content: LegalContent
+  content: LegalText
+  version: string
   owner: LegalOwner | null
 }): JSX.Element {
   const t = useTranslations('Legal')
@@ -59,7 +58,7 @@ export function LegalPage({
     <article className="mx-auto flex max-w-3xl flex-col gap-8">
       <header className="flex flex-col gap-3">
         <h1 className="text-3xl sm:text-4xl">{content.title}</h1>
-        <p className="text-sm text-muted-foreground">{t('version', { version: LEGAL_VERSIONS[document] })}</p>
+        <p className="text-sm text-muted-foreground">{t('version', { version })}</p>
         <p className="text-muted-foreground">{content.lead}</p>
       </header>
       <Owner owner={owner} />

@@ -13,6 +13,7 @@ import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
 import { LEGAL_OPERATOR, LEGAL_PAGES, LegalPages } from './application/legal-pages.js'
+import { LEGAL_VERSION_BOOK, LegalVersionBook } from './application/legal-versions.js'
 import { SIGN_IN_DEVICES, SignInDevices } from './application/sign-in-devices.js'
 import { SIGN_UP_GATE, SignUpGate } from './application/sign-up-gate.js'
 import {
@@ -25,6 +26,7 @@ import { SIGN_UP_PRUNING, SignUpPruning } from './application/sign-up-pruning.js
 import { QueuedApprovalNotice } from './infrastructure/queued-approval-notice.js'
 import { PrismaSignUpSettings } from './infrastructure/prisma-sign-up-settings.js'
 import { PrismaLegalAcceptanceRepository } from './infrastructure/prisma-legal-acceptance-repository.js'
+import { PrismaLegalVersionStore } from './infrastructure/prisma-legal-version-store.js'
 import { PrismaRequestCounts } from './infrastructure/prisma-request-counts.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
@@ -68,10 +70,16 @@ export const IDENTITY = Symbol('Identity')
       inject: [IDENTITY, DATABASE, CLOCK, NOTIFIER, LEGAL_PAGES]
     },
     {
+      provide: LEGAL_VERSION_BOOK,
+      useFactory: (database: Database, clock: Clock) =>
+        new LegalVersionBook(new PrismaLegalVersionStore(database), clock),
+      inject: [DATABASE, CLOCK]
+    },
+    {
       provide: LEGAL_PAGES,
-      useFactory: (owner: LegalOwner | null, database: Database, clock: Clock) =>
-        new LegalPages(owner, new PrismaLegalAcceptanceRepository(database), clock),
-      inject: [LEGAL_OPERATOR, DATABASE, CLOCK]
+      useFactory: (owner: LegalOwner | null, database: Database, book: LegalVersionBook, clock: Clock) =>
+        new LegalPages(owner, new PrismaLegalAcceptanceRepository(database), book, clock),
+      inject: [LEGAL_OPERATOR, DATABASE, LEGAL_VERSION_BOOK, CLOCK]
     },
     {
       provide: GOOGLE_SIGN_IN,
@@ -161,7 +169,7 @@ export const IDENTITY = Symbol('Identity')
     },
     SignedIn
   ],
-  exports: [API_KEYS, SESSIONS, SIGN_UP_GATE, LEGAL_PAGES, SignedIn]
+  exports: [API_KEYS, SESSIONS, SIGN_UP_GATE, LEGAL_PAGES, LEGAL_VERSION_BOOK, SignedIn]
 })
 export class AccountsModule {}
 

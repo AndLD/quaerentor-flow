@@ -22,6 +22,9 @@ export function LegalFooter({ supportUrl }: { supportUrl: string | null }): JSX.
         <Link href={SITE_PATH.Privacy} className="tap-line underline underline-offset-4">
           {t('privacy')}
         </Link>
+        <Link href={SITE_PATH.Cookies} className="tap-line underline underline-offset-4">
+          {t('cookies')}
+        </Link>
         <SupportLink url={supportUrl} className="tap-line underline underline-offset-4" />
         <CookieSettingsButton className="tap-line underline underline-offset-4" />
       </nav>
