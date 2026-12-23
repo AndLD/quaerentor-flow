@@ -1,4 +1,5 @@
 export { type Clock, systemClock } from './clock.js'
+export { limitedAddress } from './network-address.js'
 export { describeError } from './describe-error.js'
 export { type Result, succeeded, failed } from './result.js'
 export {

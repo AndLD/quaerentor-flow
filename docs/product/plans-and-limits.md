@@ -55,7 +55,7 @@ own keys, and its post is shown on the page and sent to the user's private chat 
 ([accounts](./accounts.md#the-test-mode)). It is free, is not one of the plan's runs, and has limits of its own:
 
 - A user has **5 test runs in all, 3 in a day**. The whole service has 40 of them in a day, 15 kept for those who have seen no test post
-  yet, and one network address 5 of its own. The address is kept only as a keyed hash, for that day.
+  yet, and one network address 5 of its own: an IPv4 address by itself, and an IPv6 one by its /64 network, which is what one subscriber holds, as the sign-up counts it, so that a new end of the address starts no new count. The address is kept only as a keyed hash, for that day.
 - A test run that the service failed is none of the user's tries. So that a bot that fails every time cannot use up the service's day, one
   user starts no more than 6 test runs in 24 hours, the failed ones too. When a limit is reached, the user is told which and when it opens again;
   their own key always goes on.
