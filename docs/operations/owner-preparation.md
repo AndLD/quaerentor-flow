@@ -21,4 +21,4 @@ release needs some of them, the owner runs a command that takes them from the fi
 
 **The bots of 2 and 4 are two different ones,** and neither is the bot of the alarm chat or the publisher of `0.1.1`.
 
-Not prepared here: the texts and pictures of the social project (14.2), which the owner gives when step 5c asks; the sitting in AWS (16.7), after `0.2.7`.
+Not prepared here: the texts and pictures of the social project (14.2), given on 2026-12-23; the sitting in AWS (16.7), after `0.2.7`.

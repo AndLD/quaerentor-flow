@@ -30,7 +30,8 @@ The public pages of the service, its look, its languages, its maintenance mode a
   what happens then; "Sign up" when accounts open by themselves; and no button when the sign-up is off. It changes with the switches, with no deployment.
   The testimonials are a horizontal slider of cards (the name, the photo if there is one, and the words, in the page's language), read from a content
   file that a pull request edits (`apps/web/src/content/testimonials.json`); the section is not on the page while the file is empty.
-- **The page of the social project:** how the service helps one social project, sent to its members (Q18).
+- **The page of the social project** "Люди Дії" ("People of Action"), at `/social-project`: what the project is, its cover and videos, and how the service helps it, with services and not with money. It says that
+  Quaerentor Flow is an independent project, and asks nothing of the visitor. It is [hidden](#what-is-visible) until an admin makes it visible (Q18).
 - **The documentation:** how to set up a bot, configure it and connect its destinations, at `/docs`: an index and four pages in the order to read them (setting up
   a first bot, its search criteria, the template of its posts, its channels), each with the navigation of the pages and a link to the next. Each page is a content file per language
   in `apps/web/src/content/docs` that a pull request edits; a unit test holds that both languages say the same and that the pages name the words the cabinet shows.
@@ -42,6 +43,13 @@ The public pages of the service, its look, its languages, its maintenance mode a
   them out of the cabinet, the admin area and the pages of the accounts; its domain is verified with Google's Search Console. Both are on only while
   the deployment says so (`SEARCH_INDEXING`): otherwise `robots.txt` disallows everything and the sitemap is empty, which is how the development
   environment is closed to them ([environments](./README.md#environments)).
+
+## What is visible
+
+- Some public pages, or sections of a page, can be **hidden**: an admin with `content.visibility` makes each visible or hides it, at once and with no deployment. The list of what can be hidden is fixed by the
+  service; its first entry is the page of the social project. New content of the list is hidden until an admin makes it visible.
+- To a visitor, hidden content does not exist: its page is not found, no link or sitemap names it, and its pictures and videos are not served.
+- An admin with `content.preview` sees it at its address, under a notice that visitors do not. Every change is in the audit log.
 
 ## Measuring the website
 
