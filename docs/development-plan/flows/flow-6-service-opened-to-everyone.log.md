@@ -1345,3 +1345,23 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-23 12:28 — decision D2: I-170 is filed, in step 5b and row 15
 - **Why:** the clearing kept row 13's six worktrees because it takes the app's wrapper process (`disclaimer`) for a use; a wave's worktrees then stay as long as the app is open. A change of a tool only, so it runs beside 14.9.
+
+### 2026-12-23 13:23 — step 5b ended: partial
+- **Unit:** I-169
+- **Status:** done, #602 merged with its required checks green; each of the three files passed 20 runs in a row beside another suite. The edge's failure was never reproduced: its fix (wait until `www` answers TLS) rests on the same error seen for a name that is not served, so the CI is watched for it.
+
+### 2026-12-23 13:23 — step 5c ended: done
+- **Unit:** 14.2
+- **Status:** done, #604 merged with its required checks green. The page is hidden by default. The suspicion on the not-found page was right: the route's name was in the payload of every unknown address; fixed, and held by a test.
+- **Not verified:** the real player of YouTube (the spec stubs it).
+- **For the owner:** the link `x.com/KukurikaMykola` looks like the leader's own account; the Ukrainian page has the short summary of the video too, though it was asked for the English one.
+- **Usage after:** 5-hour 34% (resets 2026-12-23T13:10Z) · weekly 5% (resets 2026-12-29T07:00Z)
+
+### 2026-12-23 13:23 — decision D2: 14.2's choices
+- **Question:** the privacy policy's new version (YouTube after a press) asks every user to accept it again: now, or with a later change? The orchestrator had read the worker's view before its own pick.
+- **Choice:** now, as built: the acceptance first ships in `0.2.5`, so nobody has accepted an older version, and the text does not name the hidden page.
+- **D1, accepted:** the page is served by the website's catch-all route, so that its name is in no visitor's payload.
+
+### 2026-12-23 13:23 — decision D0: wave 14 done; wave 15 next: 14.9, I-170
+- **Gate:** 34% and 5% used; both units fit
+- **Not started yet:** the app refused both sessions, since the turn began by a worker's end. The fallback, the command line, is signed in to account 2 in both of its folders, whose weekly window was at 97% this morning, and a sign-in is the owner's. The units start at the owner's next word.
