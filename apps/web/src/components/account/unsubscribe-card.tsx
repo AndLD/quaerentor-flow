@@ -30,7 +30,7 @@ export function UnsubscribeCard({ token }: { token: string | null }): JSX.Elemen
     }
   })
   const settings = (
-    <Link href={NOTIFICATION_SETTINGS_PATH} className="text-sm underline underline-offset-4">
+    <Link href={NOTIFICATION_SETTINGS_PATH} className="tap-line text-sm underline underline-offset-4">
       {t('settings')}
     </Link>
   )

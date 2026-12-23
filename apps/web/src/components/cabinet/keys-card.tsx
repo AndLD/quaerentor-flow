@@ -9,7 +9,7 @@ export function KeysCard(): JSX.Element {
   const t = useTranslations('Cabinet.keys')
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
-      <Link href={KEYS_PATH} className="w-fit font-medium underline underline-offset-4">
+      <Link href={KEYS_PATH} className="tap-line w-fit font-medium underline underline-offset-4">
         {t('open')}
       </Link>
     </SettingsCard>

@@ -139,7 +139,7 @@ export function ProfileCard({
             {t('profile.email', { email })}
           </p>
         )}
-        <Link href={SECURITY_PATH} className="w-fit font-medium underline underline-offset-4">
+        <Link href={SECURITY_PATH} className="tap-line w-fit font-medium underline underline-offset-4">
           {t('profile.security')}
         </Link>
       </div>

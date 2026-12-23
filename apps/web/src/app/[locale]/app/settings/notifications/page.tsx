@@ -12,7 +12,7 @@ function NotificationSettingsHead(): JSX.Element {
   const t = useTranslations('NotificationSettings')
   return (
     <div className="grid gap-2">
-      <Link href={SETTINGS_PATH} className="w-fit text-sm underline underline-offset-4">
+      <Link href={SETTINGS_PATH} className="tap-line w-fit text-sm underline underline-offset-4">
         {t('back')}
       </Link>
       <h1 className="text-2xl font-semibold">{t('title')}</h1>

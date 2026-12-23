@@ -19,7 +19,7 @@ export function ResetPasswordForm(): JSX.Element {
       title={t('title')}
       lead={step === STEP.AskForCode ? t('askLead') : t('resetLead')}
       footer={
-        <Link href="/sign-in" className="underline">
+        <Link href="/sign-in" className="tap-line underline">
           {t('toSignIn')}
         </Link>
       }
