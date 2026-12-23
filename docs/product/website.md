@@ -99,8 +99,14 @@ The public pages of the service, its look, its languages, its maintenance mode a
 ## The maintenance mode
 
 - A **maintenance** is either **scheduled**, announced to the users beforehand and cancellable until it starts, or started at once. It may
-  name when it is expected to end, or not.
-- During a maintenance the website shows a maintenance page, with the expected end when one is given. The admins pass through to the admin
-  area.
+  name when it is expected to end, or not; the maintenance ends when an admin ends it, not at that time. An announcement is for a start up to
+  60 days ahead, and a second maintenance is not started while one is announced or on. An admin with `maintenance.manage` starts, announces,
+  ends and cancels it in the admin area, and each is a line of the audit log.
+- During a maintenance every page of the website shows the maintenance page, with the status 503 for the search engines and the expected end
+  when one is given (in the zone of the visitor's browser), and the service refuses every change of a user. The admin area and the sign-in stay
+  open, so that an admin gets in to end it, and so do what reads, the sender's reports of the emails and what a person has read of their own
+  notifications. Before its start an announced maintenance changes nothing.
 - The bots' scheduled runs go on during a maintenance, unless an admin pauses them.
-- The users are told when a maintenance is announced, starts, ends or is cancelled ([notifications](./notifications.md#for-a-user)).
+- The users are told when a maintenance is announced, starts, ends or is cancelled ([notifications](./notifications.md#for-a-user)), each with
+  when it starts and when it is expected to end. A maintenance that started at once is told as started; the start of an announced one is
+  told within a minute of its time. One that is ended before the users were told it started is told to them as cancelled.

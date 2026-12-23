@@ -8,7 +8,7 @@ import {
   signInSchema,
   type SignIn
 } from '@quaerentor/contracts'
-import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { type Answer, MaintenanceExempt, ZodValidationPipe } from '../../nest/index.js'
 import { SESSIONS, type Sessions, SignInPending } from '../application/sessions.js'
 import { SIGN_IN_DEVICES, type SignInDevices } from '../application/sign-in-devices.js'
 import { accountAnswerOf } from './account-answer.js'
@@ -31,6 +31,8 @@ import {
  * is ever logged.
  */
 @Controller('session')
+// An admin signs in during a maintenance, to end it (task 14.6)
+@MaintenanceExempt()
 export class SessionController {
   private readonly logger = new Logger(SessionController.name)
 

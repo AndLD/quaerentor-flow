@@ -784,6 +784,15 @@ export {
   type SetContentVisibility
 } from './site/content.js'
 export {
+  MAINTENANCE_MAX_ANNOUNCE_DAYS,
+  MAINTENANCE_STATUS,
+  maintenanceStateSchema,
+  startMaintenanceSchema,
+  type MaintenanceState,
+  type MaintenanceStatus,
+  type StartMaintenance
+} from './site/maintenance.js'
+export {
   AUDIT_ACTION,
   AUDIT_ACTIONS,
   AUDIT_TARGET,

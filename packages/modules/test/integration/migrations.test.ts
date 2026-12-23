@@ -10,7 +10,6 @@ import {
   REQUIRED_MIGRATION,
   SchemaOutOfDate
 } from '../../src/database/index.js'
-import { PrismaMaintenanceRepository } from '../../src/site/infrastructure/prisma-maintenance-repository.js'
 import { createTestDatabase } from './support/test-database.js'
 
 const packageDirectory = fileURLToPath(new URL('../../', import.meta.url))
@@ -62,25 +61,35 @@ describe('the migrations', () => {
       await migrateDatabase(test.url, copy)
     }
     const database = createDatabase(test.url)
-    const oldCode = new PrismaMaintenanceRepository(database)
+    // A table of this test's own, which the release before reads and writes by `enabled` and the release after by `mode`
+    const oldCode = {
+      save: (enabled: boolean) =>
+        database.$executeRaw`insert into probe_mode (id, enabled, updated_at) values (1, ${enabled}, now())
+          on conflict (id) do update set enabled = excluded.enabled`,
+      read: () => database.$queryRaw<{ enabled: boolean }[]>`select enabled from probe_mode`
+    }
     const newCode = {
       save: (mode: string) =>
-        database.$executeRaw`insert into site_maintenance (id, mode, updated_at) values (1, ${mode}, now())
+        database.$executeRaw`insert into probe_mode (id, mode, updated_at) values (1, ${mode}, now())
           on conflict (id) do update set mode = excluded.mode`,
-      read: () => database.$queryRaw<{ mode: string }[]>`select mode from site_maintenance`
+      read: () => database.$queryRaw<{ mode: string }[]>`select mode from probe_mode`
     }
     await migrateDatabase(test.url, copy)
+    await addMigration(
+      '20980101000000_probe',
+      'create table probe_mode (id int primary key, enabled boolean not null, updated_at timestamptz not null);'
+    )
 
     await addMigration(
       '20990101000000_expand',
-      `alter table site_maintenance add column mode text;
-       alter table site_maintenance alter column enabled set default false;`
+      `alter table probe_mode add column mode text;
+       alter table probe_mode alter column enabled set default false;`
     )
-    await oldCode.save({ enabled: true, updatedAt: new Date() })
+    await oldCode.save(true)
     await newCode.save('on')
-    expect(await oldCode.read()).toMatchObject({ enabled: true })
+    expect(await oldCode.read()).toEqual([{ enabled: true }])
 
-    await addMigration('20990102000000_contract', 'alter table site_maintenance drop column enabled;')
+    await addMigration('20990102000000_contract', 'alter table probe_mode drop column enabled;')
     await newCode.save('off')
 
     expect(await newCode.read()).toEqual([{ mode: 'off' }])

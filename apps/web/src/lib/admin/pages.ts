@@ -6,6 +6,7 @@ import {
   EyeIcon,
   GlobeIcon,
   GavelIcon,
+  WrenchIcon,
   HistoryIcon,
   MailIcon,
   MegaphoneIcon,
@@ -80,6 +81,7 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     permissions: [PERMISSION.ContentVisibility, PERMISSION.ContentPreview],
     icon: EyeIcon
   },
+  { path: '/maintenance', label: 'maintenance', permissions: [PERMISSION.MaintenanceManage], icon: WrenchIcon },
   { path: '/defaults', label: 'defaults', permissions: [PERMISSION.DefaultsManage], icon: SlidersHorizontalIcon },
   { path: '/legal', label: 'legal', permissions: [PERMISSION.LegalManage], icon: GavelIcon },
   { path: '/notices', label: 'notices', permissions: [PERMISSION.NoticesSend], icon: MegaphoneIcon },

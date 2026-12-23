@@ -136,11 +136,14 @@ const providers = [
     NotificationsGateway,
     NotifyConsumer
   ],
-  exports: [NOTIFIER]
+  exports: [NOTIFIER, NOTICES]
 })
 export class NotificationsModule {}
 
-/** The runner's part: the `Notifier` of the events of its stages, and the service that its hourly maintenance cleans up with. */
+/** The runner's part: the `Notifier` of the events of its stages, the service that its hourly maintenance cleans up with, and the notice to every user (a maintenance that starts, 14.6). */
 @Global()
-@Module({ providers, exports: [NOTIFIER, NOTIFICATIONS] })
+@Module({
+  providers: [...providers, { provide: NOTICES, useFactory: createNotices, inject: [DATABASE, NOTIFICATIONS] }],
+  exports: [NOTIFIER, NOTIFICATIONS, NOTICES]
+})
 export class NotificationsRunnerModule {}

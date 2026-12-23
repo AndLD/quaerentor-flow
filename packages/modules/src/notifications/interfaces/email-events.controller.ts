@@ -10,6 +10,7 @@ import {
   Req,
   UnauthorizedException
 } from '@nestjs/common'
+import { MaintenanceExempt } from '../../nest/index.js'
 import { EMAIL_EVENTS, type EmailEvents } from '../application/email-events.js'
 import { EMAIL_EVENTS_SECRET } from '../application/email-settings.js'
 
@@ -37,7 +38,9 @@ export class EmailEventsController {
     @Inject(EMAIL_EVENTS_SECRET) private readonly secret: string
   ) {}
 
+  // The sender's report of what became of an email is not a change a user makes: it is taken during a maintenance too (task 14.6)
   @Post('email-events')
+  @MaintenanceExempt()
   @HttpCode(200)
   async take(
     @Req() request: IncomingMessage,

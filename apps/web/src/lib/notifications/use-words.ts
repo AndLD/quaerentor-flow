@@ -78,11 +78,14 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       botId,
       runId,
       until,
-      reminder
+      reminder,
+      startsAt,
+      expectedEnd
     } = params
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     // The notice of an admin is its text in the person's language; every other event names what it is about
     const notice = kind === 'service.notice' ? params[locale === 'uk' ? 'uk' : 'en'] : undefined
+    const maintenance = kind.startsWith('service.maintenance_')
     const detail = [
       notice,
       name,
@@ -101,6 +104,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
         typeof until === 'string' &&
         t('waitsUntil', { until: time(until) }),
       kind === 'post.awaits_review' && reminder !== 'true' && until === undefined && t('waitsNoEnd'),
+      maintenance && typeof startsAt === 'string' && t('maintenanceFrom', { time: time(startsAt) }),
+      maintenance && typeof expectedEnd === 'string' && t('maintenanceUntil', { time: time(expectedEnd) }),
       isAnswerKind(kind) &&
         typeof outcome === 'string' &&
         t(`outcomes.${kind}.${outcome}`, { ...NO_OUTCOME_FIGURES, ...params }),
