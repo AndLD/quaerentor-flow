@@ -74,7 +74,7 @@ export class OperationsController {
   }
 
   /** By a body, so that the owners' emails are in no address and no log of one. */
-  @Post('runners/:group/bots')
+  @Post('runners/:group/bots/search')
   @HttpCode(200)
   @Requires(PERMISSION.RunnersManage)
   bots(

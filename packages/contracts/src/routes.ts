@@ -1444,7 +1444,7 @@ export const API_ROUTES = {
   },
   listRunnerBots: {
     method: 'post',
-    path: '/admin/runners/{group}/bots',
+    path: '/admin/runners/{group}/bots/search',
     operationId: 'listRunnerBots',
     summary:
       'A page of the bots a runner group takes, the newest first, by a body so that no address holds an email; runners.manage; 404',

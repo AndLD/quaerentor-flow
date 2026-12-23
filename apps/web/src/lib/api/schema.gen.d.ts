@@ -2222,7 +2222,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/runners/{group}/bots": {
+    "/admin/runners/{group}/bots/search": {
         parameters: {
             query?: never;
             header?: never;

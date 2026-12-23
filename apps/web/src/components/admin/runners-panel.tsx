@@ -86,7 +86,7 @@ function GroupBots({ group, opensBots }: { group: string; opensBots: boolean }):
   const [opened, setOpened] = useState(false)
   const ask = useApiForm({
     schema: runnerBotsRequestSchema,
-    send: (body) => api.POST('/admin/runners/{group}/bots', { params: { path: { group } }, body }),
+    send: (body) => api.POST('/admin/runners/{group}/bots/search', { params: { path: { group } }, body }),
     onSuccess: ({ after }, answer) => {
       setOpened(true)
       setList((current) =>
@@ -172,7 +172,7 @@ function GroupSection({ summary, opensBots }: { summary: RunnerGroupSummary; ope
   const { group, up, bots, queues } = summary
   const columns: Columns<RunnerGroupSummary['queues'][number]> = [
     { key: 'name', heading: t('queue'), cell: (queue) => queue.name },
-    ...(['waiting', 'active', 'delayed', 'failed', 'runners'] as const).map((count) => ({
+    ...(['waiting', 'active', 'failed', 'runners'] as const).map((count) => ({
       key: count,
       heading: t(`counts.${count}`),
       cell: (queue: RunnerGroupSummary['queues'][number]) => queue[count]

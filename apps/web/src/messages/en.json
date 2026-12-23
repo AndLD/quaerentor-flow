@@ -2484,7 +2484,6 @@
     "counts": {
       "waiting": "Waiting",
       "active": "Active",
-      "delayed": "Delayed",
       "failed": "Failed",
       "runners": "Runners"
     },

@@ -20,16 +20,15 @@ import { useDeadLetterColumns } from './dead-letters'
 type Action = 'retry' | 'drop'
 
 /** All the failed jobs of one queue tried again, or dropped, each after a second press; the answer says how many. */
-function QueueActions({ queue }: { queue: FailedJobsOfQueue }): JSX.Element {
+function QueueActions({ queue, onDone }: { queue: FailedJobsOfQueue; onDone: (message: string) => void }): JSX.Element {
   const t = useTranslations('AdminQueues')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [confirming, setConfirming] = useState<Action | null>(null)
-  const [done, setDone] = useState<string | null>(null)
   const body = { queue: queue.name }
   const finished = (action: Action, count: number): void => {
     setConfirming(null)
-    setDone(t(action === 'retry' ? 'retried' : 'dropped', { count }))
+    onDone(t(action === 'retry' ? 'retried' : 'dropped', { count }))
     router.refresh()
   }
   const retry = useApiForm({
@@ -47,7 +46,7 @@ function QueueActions({ queue }: { queue: FailedJobsOfQueue }): JSX.Element {
     }
   })
   const press = (action: Action, form: typeof retry): void => {
-    setDone(null)
+    onDone('')
     if (confirming === action) void form.run(body)
     else setConfirming(action)
   }
@@ -97,17 +96,20 @@ function QueueActions({ queue }: { queue: FailedJobsOfQueue }): JSX.Element {
         )}
       </div>
       <FormFailure failure={retry.failure ?? drop.failure} />
-      {done !== null && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {done}
-        </p>
-      )}
     </div>
   )
 }
 
 /** A queue with failed jobs: how many, the newest ones with their own retry and drop, and the retry and the drop of all. */
-function FailedJobsOfQueueSection({ queue, timeZone }: { queue: FailedJobsOfQueue; timeZone: string }): JSX.Element {
+function FailedJobsOfQueueSection({
+  queue,
+  timeZone,
+  onDone
+}: {
+  queue: FailedJobsOfQueue
+  timeZone: string
+  onDone: (message: string) => void
+}): JSX.Element {
   const t = useTranslations('AdminQueues')
   const columns = useDeadLetterColumns(true, timeZone)
   const heading = `failed-${queue.name}`
@@ -121,7 +123,7 @@ function FailedJobsOfQueueSection({ queue, timeZone }: { queue: FailedJobsOfQueu
           ? t('listedOf', { shown: queue.jobs.length, failed: queue.failed })
           : t('listed', { failed: queue.failed })}
       </p>
-      <QueueActions queue={queue} />
+      <QueueActions queue={queue} onDone={onDone} />
       <DataTable
         label={t('jobsOf', { name: queue.name })}
         columns={columns}
@@ -135,6 +137,8 @@ function FailedJobsOfQueueSection({ queue, timeZone }: { queue: FailedJobsOfQueu
 /** Every queue with what it holds and how many runners take it, then each queue that has failed jobs with all of them to handle (task 13.12). */
 export function QueuesPanel({ queues, timeZone }: { queues: AdminQueues; timeZone: string }): JSX.Element {
   const t = useTranslations('AdminQueues')
+  // What the last press did stays here, since the section of a queue is gone once its failed jobs are
+  const [done, setDone] = useState('')
   if (!queues.reachable) return <p className="text-muted-foreground">{t('unreachable')}</p>
   const columns: [Column<FailedJobsOfQueue>, ...Column<FailedJobsOfQueue>[]] = [
     { key: 'name', heading: t('name'), cell: (queue) => queue.name },
@@ -153,10 +157,15 @@ export function QueuesPanel({ queues, timeZone }: { queues: AdminQueues; timeZon
           {t('failedTitle')}
         </h2>
         <p className="text-sm text-muted-foreground">{t('failedLead', { listed: FAILED_JOBS_LISTED })}</p>
+        <p role="status" className="text-sm font-medium">
+          {done}
+        </p>
         {failing.length === 0 ? (
           <p className="text-muted-foreground">{t('none')}</p>
         ) : (
-          failing.map((queue) => <FailedJobsOfQueueSection key={queue.name} queue={queue} timeZone={timeZone} />)
+          failing.map((queue) => (
+            <FailedJobsOfQueueSection key={queue.name} queue={queue} timeZone={timeZone} onDone={setDone} />
+          ))
         )}
       </section>
     </div>
