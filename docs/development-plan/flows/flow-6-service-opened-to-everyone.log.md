@@ -1608,3 +1608,37 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the 5-hour window is at 71% (resets 2026-12-23T23:10Z), weekly 27%; `flow-waves --gate` says WAIT for row 19, and by the measured rate not even three of its units would fit.
 - **State:** steps 7b and 7c done; 7 has I-154 left, 7d has I-116, I-105, I-124 and I-171. No worker runs.
 - **Next step:** row 19 (I-154, I-116, I-105, I-124, I-171) after the reset, at 01:10, by this same orchestrator; then the cut of `0.2.6`.
+
+### 2026-12-24 00:44 — running
+- **Session:** local_1f8387fa-68de-4985-be73-fa9eb858de39, the orchestrator of the stop before, at the owner's word "Continue flow 6 now, do not wait for reset" · **Mode:** seamless · **Steps:** by waves, from row 19
+- **Usage:** 5-hour 72% (resets 2026-12-23T23:10Z) · weekly 27% (resets 2026-12-29T07:00Z)
+
+### 2026-12-24 00:46 — decision D0: wave 19 started: I-154, I-116, I-105, I-124, I-171
+- **Units:** I-154, I-116, I-105, I-124, I-171
+- **Gate:** 72% and 27% used; the gate said WAIT until 01:10, and the owner said not to wait
+- **Executor:** session, by the owner's word ("launch the next wave as nested sessions, not via command line")
+
+### 2026-12-24 00:46 — step 7 started
+- **Unit:** I-154
+- **Executor:** session · **Worker:** local_78f8692c-9933-48e5-ab2d-1dc6f1922bf7 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
+
+### 2026-12-24 00:46 — step 7d started
+- **Unit:** I-116
+- **Executor:** session · **Worker:** local_8e3993f0-0188-4891-840f-f82aa8a04e83 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
+
+### 2026-12-24 00:46 — step 7d started
+- **Unit:** I-105
+- **Executor:** session · **Worker:** local_120dd4d1-f3d3-4518-851e-60e35f46a1e2 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
+
+### 2026-12-24 00:46 — step 7d started
+- **Unit:** I-124
+- **Executor:** session · **Worker:** local_3d633c30-41ba-4bfd-ad65-f2e2ea0282a7 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
+
+### 2026-12-24 00:46 — step 7d started
+- **Unit:** I-171
+- **Executor:** session · **Worker:** local_64901f6b-de2f-4352-91e8-7d412202cf48 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
