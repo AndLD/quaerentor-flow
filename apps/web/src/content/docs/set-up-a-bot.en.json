@@ -1,0 +1,71 @@
+{
+  "title": "Set up your first bot",
+  "summary": "From one sentence to a first real post, and then to a bot that works on a schedule.",
+  "lead": "A bot follows a subject for you: it searches, picks what fits, writes a post and sends it where you read. This page takes you from nothing to a post you can see, and then shows where each part of the bot is set.",
+  "sections": [
+    {
+      "heading": "1. Before you start",
+      "paragraphs": [
+        "You need an account: press the main button of the landing page, sign up and confirm your email. While the service is not open to everyone, the button puts you on the waiting list and tells you when your turn comes.",
+        "For the first post you need nothing else: no key, no channel and no Telegram bot. The service runs a free test on its own keys. Your own keys and channel are for real work, and they come in section 4."
+      ]
+    },
+    {
+      "heading": "2. Say what you want to follow",
+      "steps": [
+        "In the cabinet open “Test your bot for free”, or press “New bot” on the page of your bots.",
+        "Write one sentence in answer to “What do you want to follow?”, in Ukrainian, English or another language. For example: discounts on children’s bicycles in Kyiv. Press “Propose a bot”.",
+        "The service answers with a bot as proposed: its name, what it gathers, its topics with their queries and words, the language of the posts and how far back a run looks. If your sentence is too wide, a narrower bot is proposed, and if one thing is unclear it asks one question first.",
+        "Read the proposal and change anything. The next pages say what each field does: the [criteria](/docs/criteria) of the search, and the [template](/docs/template) of the post.",
+        "If no proposal comes, fill in the short form of “New bot” instead: a name and what it should follow. It starts with one topic, one run a day at 09:00 and Google News as its source, and you refine it afterwards."
+      ]
+    },
+    {
+      "heading": "3. See a first post",
+      "steps": [
+        "Press “Run a free test”. It is a real run: the search, the choice of what fits and the writing of a post, on the service’s own keys. Wait a little; the post is shown on the page.",
+        "Look at it. If it is what you need, go on to the next section. If not, press “Change it and try again”: change the few things that decide the most (the topic, what to search for, the words to keep, what to leave out, the language, how many items at most) and run again.",
+        "If the topic shows too little, “Run a wider test” searches the web as well, not only the news, and marks the items that only the web search found.",
+        "You may send the post to your private chat in Telegram: press the button, then Start in the service’s Telegram bot."
+      ],
+      "closing": [
+        "Free tests are limited, and the page says how many are left and how many today. A person who lives in the European Economic Area, Switzerland or the United Kingdom has no free test and adds a key of their own instead. The provider of the language model may let people read what a test sends, so put no personal data in your topics."
+      ]
+    },
+    {
+      "heading": "4. Prepare the bot for real work",
+      "paragraphs": [
+        "Press “Prepare it for real work”. The guide lists the steps, and each is done when the service has checked it, not when you say so. You can leave and come back: the bot’s page says which steps are left."
+      ],
+      "steps": [
+        "Your key of Google Gemini. It writes the posts with your own limits. Make it at Google AI Studio, open “API keys” in the cabinet, paste it whole and save; the service checks it with Google. Without one, no real run is made.",
+        "Where the posts go. Either to you, in your private chat with the service’s Telegram bot (a digest: no channel and no bot of your own), or to your own channel by your own Telegram bot. The [channels page](/docs/channels) takes you through both.",
+        "How the post looks: the [template](/docs/template), with a preview. Then send a test post to the channel to see it there.",
+        "The schedule. Choose when the bot runs, then switch the bot on. At least 2 hours lie between two scheduled runs, and the guide shows the time of the first one."
+      ]
+    },
+    {
+      "heading": "5. Where each part of a bot is set",
+      "paragraphs": [
+        "Open a bot and press “Setup”. It has six editors. Every save makes a new version of the bot’s settings, and a run uses the settings as they were when it started."
+      ],
+      "items": [
+        "Search criteria: the topics with their queries, what is left out, and the sources. The [criteria page](/docs/criteria) explains it.",
+        "Post design: the language, the icons of the topics and the template of each channel, with a preview. See the [template page](/docs/template).",
+        "Search schedule: the times and the time zone of the runs, and when the posts are deleted.",
+        "Publishing channels: the Telegram channels the bot posts to, its token, and what each channel gets. See the [channels page](/docs/channels).",
+        "Fixed items: lines that a post always has, such as a rate or a price, filled by a request or by a search.",
+        "Sources: feeds and sites from the shared library, and your own."
+      ]
+    },
+    {
+      "heading": "6. Running, pausing, copying",
+      "items": [
+        "“Run now” starts a run at once. “Preview a post” writes the post and sends it to no channel; it counts as a run.",
+        "“Pause” stops the scheduled runs; “Resume” brings them back. A bot with no live channel has no scheduled runs.",
+        "“Make a copy” makes a new bot with the same settings and none of its tokens, runs or posts. It counts against your plan.",
+        "Your plan sets how many bots, topics and fixed items you have, and how many runs a day. The cabinet shows what is used."
+      ]
+    }
+  ]
+}
