@@ -3,6 +3,7 @@ import type { BotStatistics } from '@quaerentor/contracts'
 import { z } from 'zod'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { BOTS, type Bots } from '../../bots/index.js'
+import type { Answer } from '../../nest/index.js'
 import { POST_STATISTICS, type PostStatistics } from '../application/post-statistics.js'
 
 const uuid = z.uuid()
@@ -17,9 +18,11 @@ export class BotStatisticsController {
   ) {}
 
   @Get()
-  async get(@CurrentUser() user: User, @Param('botId') botId: string): Promise<BotStatistics> {
-    if (!uuid.safeParse(botId).success || (await this.bots.nameOf(user.id, botId)) === undefined)
-      throw new NotFoundException('No such bot')
-    return this.statistics.of(botId)
+  get(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotStatistics> {
+    const name = uuid.safeParse(botId).success ? this.bots.nameOf(user.id, botId) : Promise.resolve(undefined)
+    return name.then((found) => {
+      if (found === undefined) throw new NotFoundException('No such bot')
+      return this.statistics.of(botId)
+    })
   }
 }

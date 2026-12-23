@@ -47,14 +47,15 @@ export class PostStatistics {
       [STATISTICS_PERIOD.Last7Days]: dayStartOf(now, SERVICE_TIME_ZONE, 6),
       [STATISTICS_PERIOD.Last30Days]: dayStartOf(now, SERVICE_TIME_ZONE, 29)
     }
-    const [today, last7Days, last30Days] = await Promise.all(
-      Object.values(STATISTICS_PERIOD).map(async (period) => ({
-        counts: await this.store.countsSince(starts[period], botId),
-        channels: await this.store.channelsSince(starts[period], botId)
-      }))
-    )
-    if (today === undefined || last7Days === undefined || last30Days === undefined)
-      throw new Error('A period is missing')
+    const read = async (since: Date): Promise<{ counts: PeriodCounts; channels: readonly ChannelCounts[] }> => ({
+      counts: await this.store.countsSince(since, botId),
+      channels: await this.store.channelsSince(since, botId)
+    })
+    const [today, last7Days, last30Days] = await Promise.all([
+      read(starts[STATISTICS_PERIOD.Today]),
+      read(starts[STATISTICS_PERIOD.Last7Days]),
+      read(starts[STATISTICS_PERIOD.Last30Days])
+    ])
     const of = (channels: readonly ChannelCounts[], chat: string): { published: number; deleted: number } => {
       const found = channels.find((channel) => channel.chat === chat)
       return found === undefined ? NONE : { published: found.published, deleted: found.deleted }
