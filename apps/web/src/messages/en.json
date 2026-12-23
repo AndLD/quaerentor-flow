@@ -293,7 +293,8 @@
     "defaultsPage": {
       "title": "Defaults of the service",
       "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists."
-    }
+    },
+    "legal": "Legal pages"
   },
   "AdminDeletions": {
     "title": "Deletions",
@@ -787,7 +788,10 @@
     "limitPresetNameTaken": "Another preset has this name. Choose another one.",
     "noDraft": "This bot has no draft any more. Reload the page.",
     "draftStale": "The draft was saved, published or discarded meanwhile, in another tab or on another device. Reload the page before you go on.",
-    "draftBehind": "The live settings were saved after this draft was made. Reload the page to see what changed."
+    "draftBehind": "The live settings were saved after this draft was made. Reload the page to see what changed.",
+    "legalVersionNotNewer": "A new version must take effect after the newest version of the page. Choose a later time, or leave it empty for now.",
+    "legalVersionTooFar": "A version may be scheduled 90 days ahead at most.",
+    "legalVersionTookEffect": "This version has taken effect, so it is kept and cannot be cancelled."
   },
   "SignIn": {
     "title": "Sign in",
@@ -3091,7 +3095,8 @@
     "links": {
       "label": "Legal pages",
       "terms": "Terms of use",
-      "privacy": "Privacy policy"
+      "privacy": "Privacy policy",
+      "cookies": "Cookie notice"
     }
   },
   "AcceptTerms": {
@@ -3379,6 +3384,56 @@
         "retentionDays": "Days a post is kept",
         "dataRequestTestsPerDay": "Tests of data requests in 24 hours"
       }
+    }
+  },
+  "AdminLegal": {
+    "title": "Legal pages",
+    "lead": "The versions of the terms of use, the privacy policy and the cookie notice. A new version takes effect at the time it names, and every version is kept for good. The first version of each page is its text in the website’s files.",
+    "documents": {
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "cookies": "Cookie notice"
+    },
+    "acceptedLead": "Every user accepts the version in force, and accepts a new one at their next visit once it takes effect. A user’s own page shows what they accepted.",
+    "toldLead": "Users are told of a new version; they are not asked to accept it, since their choice of cookies is made in the cookie notice itself.",
+    "versions": "Versions of {page}",
+    "version": "Version {version}",
+    "status": {
+      "in_force": "In force",
+      "scheduled": "Waits to take effect",
+      "replaced": "Replaced"
+    },
+    "takesEffect": "Takes effect {time}",
+    "tookEffect": "Took effect {time}",
+    "firstVersion": "The first version, from the website’s files.",
+    "acceptedBy": "{count} of {users} active users accepted it.",
+    "cancel": "Cancel this version",
+    "confirmCancel": "Cancel version {version}? It has not taken effect, so nobody has been asked to accept it, and it is deleted.",
+    "cancelNow": "Cancel the version",
+    "editor": {
+      "open": "Write a new version",
+      "close": "Close the editor",
+      "title": "A new version",
+      "lead": "It starts from the text in force. Write a section as a line “## Heading”, a paragraph as lines up to a blank line, and a list as lines that begin with “- ”.",
+      "language": {
+        "uk": "Ukrainian",
+        "en": "English"
+      },
+      "textTitle": "Title",
+      "textLead": "Lead",
+      "textBody": "Sections",
+      "textBodyHint": "Each section begins with “## ”. The paragraphs of a section show before its list.",
+      "summary": "What changed, in {language}",
+      "summaryHint": "The users are told this. Up to {most} characters.",
+      "effectiveAt": "Takes effect",
+      "effectiveAtHint": "Leave it empty to take effect now. Otherwise at most {days} days ahead, after the newest version, in your time zone.",
+      "unreadable": "A text must begin with a “## ” heading, and each language needs at least one section.",
+      "invalid": "Check the texts and the summaries: none may be empty, and the summary is up to 500 characters.",
+      "publish": "Publish the version",
+      "confirmAccepted": "Publishing asks every one of the {users} active users to accept it at their next visit, once it takes effect, and it cannot be taken back after that. Publish it?",
+      "confirmTold": "Publishing tells every user of the new version once it takes effect, and it cannot be taken back after that. Publish it?",
+      "publishNow": "Yes, publish it",
+      "published": "Version {version} is published."
     }
   }
 }

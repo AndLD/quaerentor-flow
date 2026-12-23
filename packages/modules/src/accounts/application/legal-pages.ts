@@ -1,14 +1,16 @@
 import { randomUUID } from 'node:crypto'
 import {
+  ACCEPTED_LEGAL_DOCUMENTS,
   type AcceptedLegal,
-  LEGAL_DOCUMENTS,
-  LEGAL_VERSIONS,
+  type AcceptedLegalDocument,
   type LegalAcceptance,
   type LegalDocument,
   type LegalNotice,
-  type LegalOwner
+  type LegalOwner,
+  type LegalPageVersion
 } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
+import type { LegalVersionBook } from './legal-versions.js'
 
 /** The token of `LegalPages` among the providers. */
 export const LEGAL_PAGES = Symbol('LegalPages')
@@ -22,7 +24,7 @@ export interface NewAcceptance {
   /** In lower case. */
   readonly email: string
   readonly userId: string | null
-  readonly document: LegalDocument
+  readonly document: AcceptedLegalDocument
   readonly version: string
   readonly acceptedAt: Date
 }
@@ -35,7 +37,7 @@ export const acceptedLegalOf = (
   rows: readonly { readonly document: string; readonly version: string; readonly acceptedAt: Date }[]
 ): AcceptedLegal[] =>
   rows.flatMap(({ document, version, acceptedAt }) => {
-    const known = LEGAL_DOCUMENTS.find((page) => page === document)
+    const known = ACCEPTED_LEGAL_DOCUMENTS.find((page) => page === document)
     return known === undefined ? [] : [{ document: known, version, acceptedAt: acceptedAt.toISOString() }]
   })
 
@@ -79,13 +81,15 @@ export function ownerOf(name: string, email: string, address: string): LegalOwne
 }
 
 /**
- * The legal pages (task 14.5): who answers for the service, the versions in force, and which version each person accepted. While the
- * deployment names no owner the pages are not published, nobody new signs up, and nobody is asked to accept.
+ * The legal pages (tasks 14.5 and 14.11): who answers for the service, the versions in force (the newest of each page whose time has come),
+ * and which version each person accepted. While the deployment names no owner the pages are not published, nobody new signs up, and nobody
+ * is asked to accept. A new version in force asks every user to accept it again at their next visit.
  */
 export class LegalPages {
   constructor(
     private readonly owner: LegalOwner | null,
     private readonly acceptances: LegalAcceptanceRepository,
+    private readonly versions: LegalVersionBook,
     private readonly clock: Clock
   ) {}
 
@@ -93,41 +97,51 @@ export class LegalPages {
     return this.owner !== null
   }
 
-  notice(): LegalNotice {
-    return { owner: this.owner, versions: { ...LEGAL_VERSIONS } }
+  async notice(): Promise<LegalNotice> {
+    return { owner: this.owner, versions: await this.versions.inForce() }
+  }
+
+  /** The version in force of a page, with its text when an admin published it. */
+  page(document: LegalDocument): Promise<LegalPageVersion> {
+    return this.versions.page(document)
   }
 
   /** Keeps what a person accepted at the sign-up, under their email until their first sign-in gives it a user. */
   async recordSignUp(email: string): Promise<void> {
     const at = this.clock.now()
     await this.acceptances.prune(unclaimedBefore(at))
-    await this.acceptances.add(rowsOf(email, null, at))
+    await this.acceptances.add(rowsOf(email, null, at, await this.versions.inForce()))
   }
 
   async acceptanceOf(user: Acceptor): Promise<LegalAcceptance> {
-    const accepted = await this.acceptances.versionsOf(user.id)
+    const [accepted, versions] = await Promise.all([this.acceptances.versionsOf(user.id), this.versions.inForce()])
     return {
-      accepted: LEGAL_DOCUMENTS.every((document) => accepted.get(document) === LEGAL_VERSIONS[document]),
+      accepted: ACCEPTED_LEGAL_DOCUMENTS.every((document) => accepted.get(document) === versions[document]),
       published: this.published,
-      versions: { ...LEGAL_VERSIONS }
+      versions
     }
   }
 
   /** The user accepts the versions in force, as the page showed them; throws a `LegalNotPublished`. */
   async accept(user: Acceptor): Promise<LegalAcceptance> {
     if (!this.published) throw new LegalNotPublished()
-    await this.acceptances.add(rowsOf(user.email ?? '', user.id, this.clock.now()))
+    await this.acceptances.add(rowsOf(user.email ?? '', user.id, this.clock.now(), await this.versions.inForce()))
     return this.acceptanceOf(user)
   }
 }
 
-function rowsOf(email: string, userId: string | null, acceptedAt: Date): NewAcceptance[] {
-  return LEGAL_DOCUMENTS.map((document) => ({
+function rowsOf(
+  email: string,
+  userId: string | null,
+  acceptedAt: Date,
+  versions: Readonly<Record<LegalDocument, string>>
+): NewAcceptance[] {
+  return ACCEPTED_LEGAL_DOCUMENTS.map((document) => ({
     id: randomUUID(),
     email: email.toLowerCase(),
     userId,
     document,
-    version: LEGAL_VERSIONS[document],
+    version: versions[document],
     acceptedAt
   }))
 }

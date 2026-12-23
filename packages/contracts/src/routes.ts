@@ -37,7 +37,15 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
-import { legalAcceptanceSchema, legalNoticeSchema } from './legal/legal.js'
+import {
+  legalAcceptanceSchema,
+  legalAdminSchema,
+  legalCancelledSchema,
+  legalNoticeSchema,
+  legalPageSchema,
+  legalPublishedSchema,
+  publishLegalSchema
+} from './legal/legal.js'
 import {
   contentAccessSchema,
   contentStateListSchema,
@@ -268,6 +276,14 @@ export const API_ROUTES = {
     summary:
       'Who answers for the service, as the deployment sets it, and the versions of the terms of use and of the privacy policy in force; no owner while the details are not set',
     response: legalNoticeSchema
+  },
+  getLegalPage: {
+    method: 'get',
+    path: '/legal/{document}',
+    operationId: 'getLegalPage',
+    summary:
+      'The version in force of a legal page (terms, privacy or cookies), with its text in both languages; no text for the first version, which is the website’s content file; 404 for another page',
+    response: legalPageSchema
   },
   signUp: {
     method: 'post',
@@ -1650,6 +1666,31 @@ export const API_ROUTES = {
     summary: 'Sets the limits of the test mode, which apply at once; defaults.manage',
     body: testLimitsSchema,
     response: serviceActionSchema
+  },
+  readLegalAdmin: {
+    method: 'get',
+    path: '/admin/legal',
+    operationId: 'readLegalAdmin',
+    summary:
+      'Every version of the terms, the privacy policy and the cookie notice, each in force, scheduled or replaced, with how many users accepted it; legal.manage',
+    response: legalAdminSchema
+  },
+  publishLegalVersion: {
+    method: 'post',
+    path: '/admin/legal/{document}',
+    operationId: 'publishLegalVersion',
+    summary:
+      'Publishes a new version of a legal page, with its texts in both languages, the summary of what changed and the time it takes effect (now when none); users are asked to accept it from then; legal.manage; 404 for another page; 409 when the time is not after the newest version; 422 for a time more than 90 days ahead',
+    body: publishLegalSchema,
+    response: legalPublishedSchema
+  },
+  cancelLegalVersion: {
+    method: 'delete',
+    path: '/admin/legal/{document}/{version}',
+    operationId: 'cancelLegalVersion',
+    summary:
+      'Cancels a version that has not taken effect yet; one in force or replaced is kept for good; legal.manage; 404 for a version that is not there; 409 once it took effect',
+    response: legalCancelledSchema
   },
   readServiceDefaults: {
     method: 'get',

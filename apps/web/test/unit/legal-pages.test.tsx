@@ -1,16 +1,25 @@
-import { LEGAL_DOCUMENT, LEGAL_VERSIONS } from '@quaerentor/contracts'
+import { LEGAL_DOCUMENT, LEGAL_VERSIONS, type LegalText } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { AcceptTermsForm } from '../../src/components/account/accept-terms-form'
 import { SignUpForm } from '../../src/components/account/sign-up-form'
 import { LegalFooter } from '../../src/components/legal/legal-footer'
 import { LegalPage } from '../../src/components/legal/legal-page'
-import { legalContent } from '../../src/lib/legal/legal-content'
+import { firstLegalView } from '../../src/lib/legal/legal-content'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/terms', useRouter: () => mockRouter }))
+
+/** The props of a legal page: the text of the first version, and its version. */
+const pageOf = (
+  document: Parameters<typeof firstLegalView>[0],
+  locale: Parameters<typeof firstLegalView>[1]
+): { content: LegalText; version: string } => {
+  const view = firstLegalView(document, locale)
+  return { content: view.text, version: view.version }
+}
 
 const OWNER = { name: 'Test Owner', address: '1 Test Street, Test City', email: 'owner@example.test' }
 
@@ -24,10 +33,7 @@ describe('a legal page', () => {
     ['en', 'Terms of use', 'Version of 2026-12-22', 'Who answers for the service'],
     ['uk', 'Умови користування', 'Версія від 2026-12-22', 'Хто відповідає за сервіс']
   ] as const)('shows in %s the owner the deployment names, the version and the text', (locale, title, version, who) => {
-    renderIn(
-      locale,
-      <LegalPage document={LEGAL_DOCUMENT.Terms} content={legalContent(LEGAL_DOCUMENT.Terms, locale)} owner={OWNER} />
-    )
+    renderIn(locale, <LegalPage {...pageOf(LEGAL_DOCUMENT.Terms, locale)} owner={OWNER} />)
 
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument()
     expect(screen.getByText(version)).toBeInTheDocument()
@@ -43,14 +49,7 @@ describe('a legal page', () => {
   })
 
   it('leaves out the postal address when the deployment sets none', () => {
-    renderIn(
-      'en',
-      <LegalPage
-        document={LEGAL_DOCUMENT.Terms}
-        content={legalContent(LEGAL_DOCUMENT.Terms, 'en')}
-        owner={{ ...OWNER, address: null }}
-      />
-    )
+    renderIn('en', <LegalPage {...pageOf(LEGAL_DOCUMENT.Terms, 'en')} owner={{ ...OWNER, address: null }} />)
 
     expect(screen.getByText('Test Owner')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'owner@example.test' })).toBeInTheDocument()
@@ -58,10 +57,7 @@ describe('a legal page', () => {
   })
 
   it('says that the service is not open yet, and names no one, while the owner is not named', () => {
-    renderIn(
-      'en',
-      <LegalPage document={LEGAL_DOCUMENT.Privacy} content={legalContent(LEGAL_DOCUMENT.Privacy, 'en')} owner={null} />
-    )
+    renderIn('en', <LegalPage {...pageOf(LEGAL_DOCUMENT.Privacy, 'en')} owner={null} />)
 
     expect(screen.getByRole('status')).toHaveTextContent('The service is not open yet')
     expect(screen.queryByText('Who answers for the service')).not.toBeInTheDocument()
