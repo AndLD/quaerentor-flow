@@ -25,7 +25,7 @@ describe('the legal pages in the admin area', () => {
     return { pages, controller: new LegalAdminController(pages) }
   }
   it('list every version of every page with its status and how many users accepted it, newest first', async () => {
-    const { pages, controller } = setup()
+    const { controller } = setup()
     await controller.publish('terms', { texts: textsOf('T2'), summary: SUMMARY }, admin)
     await controller.publish(
       'terms',
