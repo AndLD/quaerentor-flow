@@ -80,9 +80,12 @@ function ReviewFacts({
         })}
       />
       {review.state === 'published' && <Fact label={t('text')} value={t(review.edited ? 'edited' : 'unchanged')} />}
-      <div className="sm:col-span-2">
-        <ReviewRules review={review} timeZone={timeZone} />
-      </div>
+      {/* A post that waits says its rules in its own card */}
+      {review.state !== 'waiting' && (
+        <div className="sm:col-span-2">
+          <ReviewRules review={review} timeZone={timeZone} />
+        </div>
+      )}
     </>
   )
 }

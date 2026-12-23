@@ -1,3 +1,5 @@
+'use client'
+
 import { type Review, REVIEW_AT_END, REVIEW_STATE } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useSyncExternalStore } from 'react'

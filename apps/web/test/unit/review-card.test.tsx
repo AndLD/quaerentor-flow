@@ -417,7 +417,21 @@ describe('the rules a post waits under (task 24.4)', () => {
     unmount = facts(rulesOf({ state: 'expired', freeItems: true, itemsFreed: true, decidedAt: AT }))
     expect(screen.getByText(/Its items were freed/)).toBeVisible()
     unmount()
+    unmount()
+    // A post that still waits says it in its own card, not among the facts of the run
     facts({ ...noExpiry, remindedAt: AT })
+    expect(screen.queryByText(/You were reminded/)).toBeNull()
+    unmount()
+    renderIn(
+      'en',
+      <ReviewCard
+        botId={BOT_ID}
+        runId={RUN_ID}
+        posts={[post]}
+        review={{ ...noExpiry, remindedAt: AT }}
+        timeZone="UTC"
+      />
+    )
     expect(screen.getByText(/You were reminded at Dec 12, 2026/)).toBeVisible()
   })
 

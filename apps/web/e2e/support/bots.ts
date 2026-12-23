@@ -141,15 +141,23 @@ export const sentBy = async (page: Page, token: string): Promise<string[]> =>
 export const deletedBy = async (page: Page, token: string): Promise<number[]> =>
   (await (await page.request.get(`${ADMIN_URL}/?deletedBy=${encodeURIComponent(token)}`)).json()) as number[]
 
-/** Switches the review before publishing of a bot on, as its user does on the schedule page. */
-export async function askForReview(page: Page, botId: string): Promise<void> {
+/** The rules a post waits for review under (task 24.4): the contract's `reviewRules`. */
+export interface ReviewRulesBody {
+  waitHours: number
+  noExpiry: boolean
+  atEnd: 'drop' | 'publish'
+  freeItems: boolean
+}
+
+/** Switches the review before publishing of a bot on, as its user does on the schedule page, with the rules of the wait when given. */
+export async function askForReview(page: Page, botId: string, reviewRules?: ReviewRulesBody): Promise<void> {
   const bot = (await (await page.request.get(`/api/bots/${botId}`)).json()) as {
     version: number
     configuration: object
   }
   await put(page, `/bots/${botId}`, {
     version: bot.version,
-    configuration: { ...bot.configuration, reviewBeforePublishing: true }
+    configuration: { ...bot.configuration, reviewBeforePublishing: true, ...(reviewRules && { reviewRules }) }
   })
 }
 

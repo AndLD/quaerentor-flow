@@ -1,3 +1,5 @@
+'use client'
+
 import { type Run, REVIEW_STATE } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
