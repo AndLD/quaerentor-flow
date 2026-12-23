@@ -9,9 +9,12 @@ CREATE TABLE "site_content_visibility" (
     CONSTRAINT "site_content_visibility_pkey" PRIMARY KEY ("key")
 );
 
--- The two permissions of the content, given to the super-admin role only (record 0005: a migration that adds a permission adds it here too)
+-- The two permissions of the content, given to the super-admin role only (record 0005: a migration that adds a permission adds it here too),
+-- in the place of the catalog: after 'content.manage'
 UPDATE "roles"
-SET "permissions" = "permissions"
-    || CASE WHEN 'content.visibility' = ANY ("permissions") THEN ARRAY[]::TEXT[] ELSE ARRAY['content.visibility'] END
-    || CASE WHEN 'content.preview' = ANY ("permissions") THEN ARRAY[]::TEXT[] ELSE ARRAY['content.preview'] END
-WHERE "id" = '00000000-0000-4000-8000-000000000001';
+SET "permissions" = "permissions"[1:array_position("permissions", 'content.manage')]
+    || ARRAY['content.visibility', 'content.preview']
+    || "permissions"[array_position("permissions", 'content.manage') + 1:]
+WHERE "id" = '00000000-0000-4000-8000-000000000001'
+  AND NOT ("permissions" @> ARRAY['content.visibility', 'content.preview'])
+  AND 'content.manage' = ANY ("permissions");
