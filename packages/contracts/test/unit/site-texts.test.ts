@@ -1,4 +1,6 @@
 import {
+  sitePhotoKeyOf,
+  sitePhotoPathOf,
   siteQuestionsSchema,
   siteTestimonialsSchema,
   siteTextKeySchema,
@@ -64,5 +66,10 @@ describe('the words of the website that an admin edits (task 14.10)', () => {
     ]) {
       expect(siteTestimonialsSchema.safeParse({ entries: [{ ...person, photo }] }).success).toBe(false)
     }
+  })
+
+  it('names a photo by its key in the storage and by the path of the API that serves it', () => {
+    expect(sitePhotoKeyOf('00000000-0000-4000-8000-000000000000.jpg')).toBe(KEY)
+    expect(sitePhotoPathOf(KEY)).toBe(`/api/files/${KEY}`)
   })
 })
