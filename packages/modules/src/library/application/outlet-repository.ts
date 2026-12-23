@@ -41,6 +41,8 @@ export interface OutletRepository {
   updateFound(botId: string, entryId: string, found: FoundOutlet): Promise<void>
   /** The outlets whose feed some bot wants. */
   wantingFeeds(): Promise<OutletToSearch[]>
+  /** One outlet whose feed an admin asked for, whether or not a bot wants it; the language is that of the bot that wants a feed of it, else the service's. */
+  toSearch(entryId: string): Promise<OutletToSearch | null>
   /** Marks the search of an outlet's feed as made at `at`, unless another runner did since `before`: whether this one is to search. */
   claimSearch(entryId: string, before: Date, at: Date): Promise<boolean>
   /** Makes an entry of the library the feed of an outlet, or keeps why it has none. */

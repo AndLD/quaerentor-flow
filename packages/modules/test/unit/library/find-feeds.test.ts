@@ -68,3 +68,74 @@ describe('the search of the feeds that are due', () => {
     expect(told).toEqual([])
   })
 })
+
+describe("the search of one outlet's feed that an admin asked for", () => {
+  /** The search of `entry`, over a store that holds it; what it claimed, asked and set, and the feeds it added. */
+  async function searchOne(
+    entry: OutletToSearch | null,
+    finds: { feedUrl: string } | { missing: 'none' }
+  ): Promise<{ claimed: string[]; asked: string[]; set: [string, object][]; added: string[] }> {
+    const claimed: string[] = []
+    const asked: string[] = []
+    const set: [string, object][] = []
+    const added: string[] = []
+    const outlets = {
+      toSearch: () => Promise.resolve(entry),
+      claimSearch: (entryId: string) => {
+        claimed.push(entryId)
+        return Promise.resolve(true)
+      },
+      setFeed: (entryId: string, feed: object) => {
+        set.push([entryId, feed])
+        return Promise.resolve()
+      }
+    } as unknown as OutletRepository
+    const finder = {
+      find: (domain: string) => {
+        asked.push(domain)
+        return Promise.resolve(finds)
+      }
+    }
+    const library = {
+      add: ({ address }: { address: string }) => {
+        added.push(address)
+        return Promise.resolve({ entry: { id: 'feed-id' } })
+      }
+    }
+    await new FindFeeds(outlets, library as never, finder, { now: () => at }, () => 'an-id', log).searchOne(
+      entry?.entryId ?? 'x'
+    )
+    return { claimed, asked, set, added }
+  }
+
+  beforeEach(() => {
+    told.length = 0
+  })
+
+  it('searches an outlet that has no feed, whatever its week, and gives it the feed found', async () => {
+    const { claimed, asked, set, added } = await searchOne(outlet('new.example'), {
+      feedUrl: 'https://new.example/rss'
+    })
+    expect(claimed).toEqual(['new.example'])
+    expect(asked).toEqual(['new.example'])
+    expect(added).toEqual(['https://new.example/rss'])
+    expect(set).toEqual([['new.example', { feedId: 'feed-id' }]])
+    expect(told).toEqual([{ entryId: 'new.example', domain: 'new.example', found: true }])
+  })
+
+  it('replaces a feed that is dead, and leaves the reason of an outlet that has none when nothing is found', async () => {
+    expect((await searchOne(outlet('dead.example', 3), { feedUrl: 'https://dead.example/new' })).set).toEqual([
+      ['dead.example', { feedId: 'feed-id' }]
+    ])
+    expect((await searchOne(outlet('none.example'), { missing: 'none' })).set).toEqual([
+      ['none.example', { missing: 'none' }]
+    ])
+    expect((await searchOne(outlet('dead.example', 3), { missing: 'none' })).set).toEqual([])
+  })
+
+  it('does nothing for a feed that answers, or an outlet that is not there', async () => {
+    expect((await searchOne(outlet('fine.example', 0), { feedUrl: 'https://x.example/rss' })).asked).toEqual([])
+    expect((await searchOne(outlet('slow.example', 2), { feedUrl: 'https://x.example/rss' })).asked).toEqual([])
+    expect((await searchOne(null, { feedUrl: 'https://x.example/rss' })).asked).toEqual([])
+  })
+})
