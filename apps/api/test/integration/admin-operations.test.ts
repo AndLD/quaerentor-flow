@@ -101,10 +101,9 @@ describe("the API's queues and runner groups of the admin area", () => {
     expect(code(await call(RUNNERS, 'GET', '/admin/queues'))).toBe('permission_missing')
     const read = adminQueuesSchema.parse((await call(QUEUES, 'GET', '/admin/queues')).body)
     expect(read.reachable).toBe(true)
-    expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({
-      failed: 2,
-      jobs: [{ id: expect.any(String) }, { id: expect.any(String) }]
-    })
+    const listed = read.queues.find(({ name }) => name === 'default.search')
+    expect(listed?.failed).toBe(2)
+    expect(listed?.jobs.map(({ id }) => id).sort()).toEqual(['job-1', 'job-2'])
 
     expect(code(await call(RUNNERS, 'POST', '/admin/queues/retry-all', { queue: 'default.search' }))).toBe(
       'permission_missing'

@@ -8,11 +8,21 @@ import { RunnerGroups } from '../../src/admin-operations/application/runner-grou
 import type { RunnerBotRecord, RunnerStore } from '../../src/admin-operations/application/runner-store.js'
 import { OperationsController } from '../../src/admin-operations/interfaces/operations.controller.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
-import type { Bots } from '../../src/bots/index.js'
+import { Bots } from '../../src/bots/index.js'
+import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
+import { LARGE_LIMITS } from '../support/plans/no-limits.js'
+import { MemoryBots } from '../support/memory-bots.js'
+import { ownerConfiguration } from '../support/owner-configuration.js'
 
 const BOT = '00000000-0000-4000-8000-0000000000b1'
 const RUN = '00000000-0000-4000-8000-0000000000a1'
 const OWNER = '00000000-0000-4000-8000-00000000000a'
+
+/** The bots of the service as the move reads them: in memory, with a schedule in the queue it is given. */
+const botsOf = (queue = new InMemoryJobQueue()): Bots =>
+  new Bots(new MemoryBots(), new BotSchedules(queue), { now: () => new Date(0) }, () => BOT, {
+    limitsOf: () => Promise.resolve(LARGE_LIMITS)
+  })
 
 const botRecord = (index: number): RunnerBotRecord => ({
   id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
@@ -84,7 +94,7 @@ describe('the runner groups', () => {
   it('show each group with its bots by state, its queues and whether a runner takes its runs', async () => {
     const queue = new InMemoryJobQueue()
     await queue.consume(runsQueue('web'), () => Promise.resolve())
-    const groups = new RunnerGroups(storeOf(), queue, {} as Bots)
+    const groups = new RunnerGroups(storeOf(), queue, botsOf())
 
     const read = await groups.read()
 
@@ -107,7 +117,7 @@ describe('the runner groups', () => {
     await queue.consume(runsQueue('web'), () => Promise.resolve())
     queue.isReachable = () => Promise.resolve(false)
 
-    const read = await new RunnerGroups(storeOf(), queue, {} as Bots).read()
+    const read = await new RunnerGroups(storeOf(), queue, botsOf()).read()
 
     expect(read.reachable).toBe(false)
     expect(read.groups).toMatchObject([
@@ -118,15 +128,11 @@ describe('the runner groups', () => {
 
   it('page the bots of a group by the newest first, name their owners only for an admin who may see the users, and move a bot', async () => {
     const records = Array.from({ length: 25 }, (_, index) => botRecord(index + 1))
-    const moves: [string, string][] = []
-    const bots = {
-      moveToGroup: (botId: string, group: string) => {
-        moves.push([botId, group])
-        return Promise.resolve(
-          botId === BOT ? { ok: true, value: { before: 'default' } } : { ok: false, error: 'not-found' }
-        )
-      }
-    } as unknown as Bots
+    const bots = botsOf()
+    await bots.create(
+      { id: OWNER, language: 'en', timeZone: 'UTC' },
+      { name: 'News', configuration: ownerConfiguration }
+    )
     const groups = new RunnerGroups(storeOf(records), new InMemoryJobQueue(), bots)
 
     const first = await groups.botsOf('web', {}, true)
@@ -140,7 +146,6 @@ describe('the runner groups', () => {
 
     expect(await groups.move(BOT, 'web')).toEqual({ group: 'web', before: 'default' })
     expect(await groups.move('00000000-0000-4000-8000-0000000000ff', 'web')).toBeNull()
-    expect(moves.length).toBe(2)
   })
 })
 
@@ -165,7 +170,7 @@ describe('the controller of the queues and the runner groups', () => {
 
   it('tells the audit log what was done to the jobs of a queue or the group of a bot, and nothing when nothing changed', () => {
     const entry = (handler: keyof OperationsController, call: object): unknown =>
-      auditedOf(OperationsController.prototype[handler] as object)?.of({
+      auditedOf((OperationsController.prototype as unknown as Record<string, object>)[handler] as object)?.of({
         params: {},
         body: undefined,
         answer: undefined,
