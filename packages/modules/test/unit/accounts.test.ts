@@ -643,4 +643,15 @@ describe('the identity of the environment', () => {
     expect(createIdentity(pool).cipher).toBeInstanceOf(SymmetricSecretCipher)
     expect(createIdentity({ ...pool, COGNITO_ENDPOINT: 'http://localhost:9' })).toBeDefined()
   })
+
+  it('takes the key of the pool’s administrator whole or not at all, and has no reset without it', async () => {
+    expect(() => createIdentity({ ...pool, COGNITO_ADMIN_ACCESS_KEY_ID: 'AKIAEXAMPLE' })).toThrow(
+      'COGNITO_ADMIN_SECRET_ACCESS_KEY: needed with COGNITO_ADMIN_ACCESS_KEY_ID'
+    )
+    expect(() => createIdentity({ ...pool, COGNITO_ADMIN_SECRET_ACCESS_KEY: 'secret' })).toThrow(
+      'COGNITO_ADMIN_ACCESS_KEY_ID: needed with COGNITO_ADMIN_SECRET_ACCESS_KEY'
+    )
+    await expect(createIdentity(pool).admin.resetAuthenticator('subject')).rejects.toThrow(IdentityUnavailable)
+    await expect(createIdentity(NO_IDENTITY).admin.resetAuthenticator('subject')).rejects.toThrow(IdentityUnavailable)
+  })
 })

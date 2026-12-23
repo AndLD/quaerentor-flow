@@ -37,7 +37,8 @@ export default async function UserPage({
         timeZone={timeZone}
         rights={{
           manage: access.permissions.includes(PERMISSION.UsersManage),
-          limits: access.permissions.includes(PERMISSION.UsersLimits)
+          limits: access.permissions.includes(PERMISSION.UsersLimits),
+          security: access.permissions.includes(PERMISSION.UsersSecurity)
         }}
       />
     </div>

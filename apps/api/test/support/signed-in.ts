@@ -13,8 +13,13 @@ export interface SignedInUser {
 }
 
 /** The identity of an API whose user pool is a started stub, as the composition root makes it. */
-export const stubIdentity = (cognito: CognitoStub): Identity =>
+export const stubIdentity = (cognito: CognitoStub, withAdminKey = true): Identity =>
   createIdentity({
+    // The stub takes any key; without one the pool's administrator cannot be asked, as in an environment that sets none
+    ...(withAdminKey && {
+      COGNITO_ADMIN_ACCESS_KEY_ID: 'AKIAEXAMPLE',
+      COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret'
+    }),
     COGNITO_USER_POOL_ID: cognito.userPoolId,
     COGNITO_CLIENT_ID: cognito.clientId,
     COGNITO_CLIENT_SECRET: cognito.clientSecret,
