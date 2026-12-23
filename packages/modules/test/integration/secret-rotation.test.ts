@@ -321,7 +321,10 @@ describe('the job that moves the stored secrets to a new key pair', () => {
   it('refuses to start when its private keys cannot open what its public key seals', async () => {
     const mismatched = new HybridSecretCipher(newPair.publicKey, oldPair.privateKey)
 
-    await expect(rotationWith(mismatched).run()).rejects.toThrow(/cannot open what its public key seals/)
+    // The batch of the job as the runner makes it
+    await expect(createSecretRotation(database, mismatched, SILENT).run()).rejects.toThrow(
+      /cannot open what its public key seals/
+    )
     await expect(rotationWith(mismatched).check()).rejects.toThrow(/cannot open/)
     expect(await database.userApiKey.count({ where: { keyId: 'first' } })).toBe(4)
   })
