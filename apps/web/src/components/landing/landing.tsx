@@ -1,4 +1,4 @@
-import type { SignUpStatus } from '@quaerentor/contracts'
+import { CONTENT_ACCESS, type ContentAccessKind, type SignUpStatus } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SupportLink } from '@/components/support/support-link'
@@ -30,10 +30,20 @@ function Tile({ title, text }: { title: string; text: string }): JSX.Element {
  * the examples, the features, the testimonials (14.3; hidden while their file is empty), the plans, the questions and the links to the
  * documentation and the social project. "Support us" (14.8) closes it while its address is set. The links to the legal pages are the footer of every page (14.5).
  */
-export function Landing({ status, supportUrl }: { status: SignUpStatus; supportUrl: string | null }): JSX.Element {
+export function Landing({
+  status,
+  supportUrl,
+  socialProject
+}: {
+  status: SignUpStatus
+  supportUrl: string | null
+  /** How the visitor may open the social project's page: none while it is hidden from them, whose card is then not there at all. */
+  socialProject: ContentAccessKind | null
+}): JSX.Element {
   const site = useTranslations('Site')
   const t = useTranslations('Landing')
   const support = useTranslations('Support')
+  const hidden = useTranslations('HiddenContent')
   return (
     <div className="flex flex-col gap-16">
       <section className="flex flex-col items-center gap-6 text-center">
@@ -108,15 +118,22 @@ export function Landing({ status, supportUrl }: { status: SignUpStatus; supportU
               <span className="block text-sm text-muted-foreground">{t('more.docs.text')}</span>
             </Link>
           </li>
-          <li>
-            <Link
-              href={SITE_PATH.SocialProject}
-              className="block rounded-lg border p-5 underline-offset-4 hover:underline"
-            >
-              <span className="block text-lg font-semibold">{t('more.social.title')}</span>
-              <span className="block text-sm text-muted-foreground">{t('more.social.text')}</span>
-            </Link>
-          </li>
+          {socialProject !== null && (
+            <li>
+              <Link
+                href={SITE_PATH.SocialProject}
+                className="block rounded-lg border p-5 underline-offset-4 hover:underline"
+              >
+                <span className="block text-lg font-semibold">{t('more.social.title')}</span>
+                <span className="block text-sm text-muted-foreground">{t('more.social.text')}</span>
+                {socialProject === CONTENT_ACCESS.Preview && (
+                  <span className="mt-2 block text-sm font-medium" data-testid="hidden-content-tag">
+                    {hidden('tag')}
+                  </span>
+                )}
+              </Link>
+            </li>
+          )}
         </ul>
       </Section>
 

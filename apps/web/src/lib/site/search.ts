@@ -1,3 +1,4 @@
+import { CONTENT_CATALOG } from '@quaerentor/contracts'
 import type { MetadataRoute } from 'next'
 import { connection } from 'next/server'
 import { readWebEnvironment } from '@/environment'
@@ -24,12 +25,25 @@ export function robotsOf(settings: SearchSettings | null): MetadataRoute.Robots 
   return { rules: { userAgent: '*', allow: '/', disallow }, sitemap: `${settings.origin}/sitemap.xml` }
 }
 
-/** The sitemap: each public page in each language, naming its other languages, so that the engines show each person their own. */
-export function sitemapOf(settings: SearchSettings | null): MetadataRoute.Sitemap {
+/** The paths of the public content that an admin can hide: none is in the sitemap unless the API has said that everyone may open it. */
+const HIDEABLE_PATHS: ReadonlySet<string> = new Set(CONTENT_CATALOG.map(({ path }) => path))
+
+/**
+ * The sitemap: each public page in each language, naming its other languages, so that the engines show each person their own. A page of the
+ * content that can be hidden (task 14.14) is listed only when `visibleContent`, the paths that the API told a visitor with no session, names
+ * it, whatever else puts it in the list of pages.
+ */
+export function sitemapOf(
+  settings: SearchSettings | null,
+  visibleContent: readonly string[] = []
+): MetadataRoute.Sitemap {
   if (settings === null) return []
   const addressOf = (locale: string, path: string): string => `${settings.origin}/${locale}${path}`
-  return SITEMAP_PATHS.flatMap((path) => {
-    const languages = Object.fromEntries(LOCALES.map((locale) => [locale, addressOf(locale, path)]))
-    return LOCALES.map((locale) => ({ url: addressOf(locale, path), alternates: { languages } }))
-  })
+  const paths = new Set<string>([...SITEMAP_PATHS, ...visibleContent])
+  return [...paths]
+    .filter((path) => !HIDEABLE_PATHS.has(path) || visibleContent.includes(path))
+    .flatMap((path) => {
+      const languages = Object.fromEntries(LOCALES.map((locale) => [locale, addressOf(locale, path)]))
+      return LOCALES.map((locale) => ({ url: addressOf(locale, path), alternates: { languages } }))
+    })
 }

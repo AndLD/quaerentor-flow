@@ -6,6 +6,8 @@ import { SITEMAP_PATHS } from '../../src/lib/site/pages'
 import { readSearchSettings, robotsOf, sitemapOf } from '../../src/lib/site/search'
 
 jest.mock('next/server', () => ({ connection: () => Promise.resolve() }))
+// The sitemap route asks the API which content is visible: none here
+jest.mock('../../src/lib/site/content', () => ({ readVisibleContentPaths: () => Promise.resolve([]) }))
 
 const ORIGIN = 'https://flow.example.test'
 const TOKEN = 'abcdefghijklmnopqrstuvwxyz0123456789_-AB'
