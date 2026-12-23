@@ -144,11 +144,12 @@ describe('the routes of the maintenance mode (task 14.6)', () => {
   })
 
   it('names what it records: the start with what was set, the end with nothing', () => {
-    const { prototype } = AdminMaintenanceController
+    const handlerOf = (name: 'start' | 'end'): object =>
+      Object.getOwnPropertyDescriptor(AdminMaintenanceController.prototype, name)?.value as object
     const call = { params: {}, body: { startsAt: null, expectedEnd: null }, answer: ON, note: {} }
 
-    const start = auditedOf(prototype.start)
-    const end = auditedOf(prototype.end)
+    const start = auditedOf(handlerOf('start'))
+    const end = auditedOf(handlerOf('end'))
 
     expect(start?.action).toBe(AUDIT_ACTION.MaintenanceStart)
     expect(start?.of(call)).toEqual({ type: AUDIT_TARGET.Maintenance, id: null, change: call.body })
