@@ -8,6 +8,8 @@ import type {
   AdminUserDetail,
   AdminUserList,
   AuditList,
+  BlockedDomainList,
+  DataRequestHostList,
   ContentStateList,
   EmailLogList,
   NoticeAudience,
@@ -29,6 +31,18 @@ const NOT_FOUND = 404
 export async function readContent(): Promise<ContentStateList['entries']> {
   const api = await createServerApi()
   return (await answerOf(await api.GET('/admin/content'), 'the public content')).entries
+}
+
+/** The outside domains the users' data requests called, asked of the API on the server. */
+export async function readDataRequestHosts(): Promise<DataRequestHostList> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/data-requests'), 'the data requests')
+}
+
+/** The global block list of domains, asked of the API on the server. */
+export async function readBlockedDomains(): Promise<BlockedDomainList> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/data-requests/blocked'), 'the block list of domains')
 }
 
 /** The roles with their permissions and holders, asked of the API on the server. */

@@ -4,6 +4,7 @@ import {
   BotIcon,
   ChartColumnIcon,
   EyeIcon,
+  GlobeIcon,
   HistoryIcon,
   MailIcon,
   MegaphoneIcon,
@@ -45,6 +46,12 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   },
   { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
   { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
+  {
+    path: '/data-requests',
+    label: 'dataRequests',
+    permissions: [PERMISSION.RequestsView, PERMISSION.RequestsBlock],
+    icon: GlobeIcon
+  },
   {
     path: '/content',
     label: 'content',
