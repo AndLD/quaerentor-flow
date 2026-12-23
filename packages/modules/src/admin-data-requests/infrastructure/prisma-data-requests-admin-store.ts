@@ -20,6 +20,8 @@ interface HostRow {
   last_kind: string | null
   last_reason: string | null
   last_status: number | null
+  /** Every domain called, whatever the limit: the same on each row. */
+  total: number
 }
 
 /** The ledger and the block list in the store. */
@@ -32,6 +34,7 @@ export class PrismaDataRequestsAdminStore implements DataRequestsAdminStore {
              sum(calls)::int as calls,
              sum(failures)::int as failures,
              sum(refusals)::int as refusals,
+             count(*) over ()::int as total,
              max(last_problem_at) as last_problem_at,
              (array_agg(last_kind order by last_problem_at desc nulls last))[1] as last_kind,
              (array_agg(last_reason order by last_problem_at desc nulls last))[1] as last_reason,
@@ -41,9 +44,7 @@ export class PrismaDataRequestsAdminStore implements DataRequestsAdminStore {
       group by host
       order by sum(failures) + sum(refusals) desc, sum(calls) desc, host
       limit ${limit}`
-    const [counted] = await this.database.$queryRaw<{ total: number }[]>`
-      select count(distinct host)::int as total from data_request_days where day >= ${since}::date`
-    return { hosts: rows.map(totalsOf), total: counted?.total ?? 0 }
+    return { hosts: rows.map(totalsOf), total: rows[0]?.total ?? 0 }
   }
 
   async blocked(): Promise<BlockedDomainRecord[]> {

@@ -124,5 +124,9 @@ describe('the ledger of the users data requests', () => {
     days.failing = true
     await expect(ledger.record({ host: 'c.example' })).resolves.toBeUndefined()
     expect(warnings).toEqual([{ error: 'the store is down' }])
+    warnings.length = 0
+    days.add = () => Promise.reject('gone' as unknown as Error)
+    await expect(ledger.record({ host: 'c.example' })).resolves.toBeUndefined()
+    expect(warnings).toEqual([{ error: 'gone' }])
   })
 })
