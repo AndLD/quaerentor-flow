@@ -7,6 +7,7 @@ import SchedulePage from '../../src/app/[locale]/app/bots/[botId]/schedule/page'
 import FixedItemsPage from '../../src/app/[locale]/app/bots/[botId]/items/page'
 import SearchCriteriaPage from '../../src/app/[locale]/app/bots/[botId]/search/page'
 import SourcesPage from '../../src/app/[locale]/app/bots/[botId]/sources/page'
+import DraftPage from '../../src/app/[locale]/app/bots/[botId]/draft/page'
 import BotsPage from '../../src/app/[locale]/app/bots/page'
 import { richBot } from './bot-fixture'
 import { renderIn } from './render'
@@ -221,6 +222,95 @@ describe("a bot's page", () => {
 
     mockBot.mockResolvedValue(null)
     await expect(BotPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+  })
+})
+
+const at = '2026-12-23T10:00:00.000Z'
+const trains = { id: 'trains', name: 'Trains', parts: [], fixedItems: [] }
+const withTrains = {
+  ...richBot.configuration,
+  topics: [...richBot.configuration.topics, trains],
+  include: [...richBot.configuration.include, { topicId: 'trains', words: ['train'], queries: ['trains'] }]
+}
+const drafted = (overrides: { baseVersion?: number; liveVersion?: number } = {}): unknown => ({
+  draft: {
+    revision: 2,
+    baseVersion: overrides.baseVersion ?? richBot.version,
+    configuration: withTrains,
+    createdAt: at,
+    updatedAt: at
+  },
+  live: {
+    version: overrides.liveVersion ?? richBot.version,
+    configuration:
+      overrides.liveVersion === undefined ? richBot.configuration : { ...richBot.configuration, itemLimit: 9 }
+  },
+  base: richBot.configuration
+})
+
+describe("a bot's draft (task 21.15)", () => {
+  it.each([
+    ['en', 'Draft of the settings', 'What differs, publish or discard'],
+    ['uk', 'Чернетка налаштувань', 'Що відрізняється, опублікувати чи скасувати']
+  ] as const)("is told on the bot's page, with the way to it, in %s", async (locale, title, link) => {
+    mockDraft.mockResolvedValue(drafted())
+    renderIn(locale, await BotPage({ params: params(locale) }))
+
+    expect(screen.getByRole('region', { name: title })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', `/${locale}/app/bots/${BOT_ID}/draft`)
+  })
+
+  it('is not told on the page of a bot that has none', async () => {
+    mockDraft.mockResolvedValue({ draft: null, live: { version: 3, configuration: richBot.configuration }, base: null })
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    expect(screen.queryByText('Draft of the settings')).not.toBeInTheDocument()
+  })
+
+  it('lists what it changes in plain words, with the buttons to publish and discard it', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockDraft.mockResolvedValue(drafted())
+    renderIn('en', await DraftPage({ params: params('en') }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Draft of News')
+    expect(screen.getByRole('list', { name: 'What the draft changes' })).toHaveTextContent('+ topic Trains')
+    expect(screen.queryByText('The live settings were saved meanwhile')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Publish the draft' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Discard the draft' })).toBeInTheDocument()
+  })
+
+  it('shows what the live settings gained meanwhile, and says that publishing writes over it', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockDraft.mockResolvedValue(drafted({ liveVersion: richBot.version + 1 }))
+    renderIn('uk', await DraftPage({ params: params('uk') }))
+
+    expect(screen.getByRole('list', { name: 'Робочі налаштування змінилися тим часом' })).toHaveTextContent(
+      'Новин у дописі: 30 → 9'
+    )
+    expect(screen.getByRole('button', { name: 'Опублікувати поверх робочих змін' })).toBeInTheDocument()
+  })
+
+  it('says that the bot has none, and is not found for a bot the visitor has not', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockDraft.mockResolvedValue({ draft: null, live: { version: 3, configuration: richBot.configuration }, base: null })
+    renderIn('en', await DraftPage({ params: params('en') }))
+    expect(screen.getByText(/This bot has no draft/)).toBeInTheDocument()
+
+    mockDraft.mockResolvedValue(null)
+    await expect(DraftPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+  })
+
+  it('is shown by the editors of a bot instead of its live settings, and the live ones by ?live', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockDraft.mockResolvedValue(drafted())
+    const { unmount } = renderIn('en', await SearchCriteriaPage({ params: params('en'), searchParams: NO_SEARCH }))
+    expect(screen.getByTestId('draft-banner')).toHaveTextContent('You are editing the draft')
+    expect(screen.getByDisplayValue('Trains')).toBeInTheDocument()
+    unmount()
+
+    renderIn('en', await SearchCriteriaPage({ params: params('en'), searchParams: Promise.resolve({ live: '1' }) }))
+    expect(screen.getByTestId('draft-banner')).toHaveTextContent('You see the live settings')
+    expect(screen.queryByDisplayValue('Trains')).not.toBeInTheDocument()
   })
 })
 

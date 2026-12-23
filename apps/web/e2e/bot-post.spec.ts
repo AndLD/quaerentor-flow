@@ -67,7 +67,7 @@ for (const language of ['uk', 'en'] as const) {
       await expect(preview.getByText('#first')).toHaveCount(0)
       await expect(preview.getByText('⚡ Energy')).toBeVisible()
       await noOverflow(page)
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByRole('status')).toHaveText(text.saved)
 
       await page.getByRole('link', { name: text.back }).click()
@@ -86,7 +86,7 @@ for (const language of ['uk', 'en'] as const) {
       await page.goto(`/${language}/app/bots/${id}/post`)
       await page.getByLabel(text.itemLimit).fill('1')
       await noOverflow(page)
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByRole('status')).toHaveText(text.saved)
 
       await page.goto(`/${language}/app/bots/${id}`)
@@ -109,7 +109,7 @@ for (const language of ['uk', 'en'] as const) {
 
       await expect(preview.getByText(text.refused)).toBeVisible()
       await expect(preview.getByText(text.sample)).toBeVisible()
-      await page.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(header).toHaveAccessibleDescription(text.wrongWord)
       await expect(header).toBeFocused()
       expect(((await (await page.request.get(`/api/bots/${id}`)).json()) as { version: number }).version).toBe(1)

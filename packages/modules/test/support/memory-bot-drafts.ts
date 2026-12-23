@@ -20,15 +20,15 @@ export class MemoryBotDrafts implements BotDraftRepository {
     return Promise.resolve(bot && bot.userId === userId && !bot.deleted ? (this.drafts.get(botId) ?? null) : null)
   }
 
-  async create(
+  create(
     userId: string,
     botId: string,
     change: { version: number; configuration: BotConfiguration; at: Date }
   ): Promise<StoredDraft | BotFailure> {
     const bot = this.bots.bots.get(botId)
-    if (!bot || bot.userId !== userId || bot.deleted) return BOT_FAILURE.NotFound
-    if (bot.version !== change.version) return BOT_FAILURE.StaleVersion
-    if (this.drafts.has(botId)) return BOT_FAILURE.DraftStale
+    if (!bot || bot.userId !== userId || bot.deleted) return Promise.resolve(BOT_FAILURE.NotFound)
+    if (bot.version !== change.version) return Promise.resolve(BOT_FAILURE.StaleVersion)
+    if (this.drafts.has(botId)) return Promise.resolve(BOT_FAILURE.DraftStale)
     const draft: StoredDraft = {
       botId,
       baseVersion: change.version,
@@ -38,7 +38,7 @@ export class MemoryBotDrafts implements BotDraftRepository {
       updatedAt: change.at
     }
     this.drafts.set(botId, draft)
-    return draft
+    return Promise.resolve(draft)
   }
 
   async replace(

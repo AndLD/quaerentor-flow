@@ -132,6 +132,7 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'app/bots': [at('person', '/app/bots'), at('admin', '/app/bots')],
   'app/bots/[botId]': ofBot(''),
   'app/bots/[botId]/channels': ofBot('/channels'),
+  'app/bots/[botId]/draft': ofBot('/draft'),
   'app/bots/[botId]/items': ofBot('/items'),
   'app/bots/[botId]/post': ofBot('/post'),
   'app/bots/[botId]/runs': ofBot('/runs'),
