@@ -3,6 +3,7 @@
 // `npm run --silent flow-waves -- <n> [status | --check | --plan [--write] | --switch on|off | --gate --five-hour <p>@<reset> --weekly <p>@<reset> [--plan <subscription>]]`
 // (I-145): the waves of flow <n>, read from the repository as `harness flow status` reads it. The names follow the framework's request
 // (harness-framework#278: `harness flow waves <n> --plan | --check | status`), so that dropping this stand-in for the framework's command is a rename.
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -82,6 +83,21 @@ function taskFilePath(root, plan, id) {
   return existsSync(path) ? path : null
 }
 
+// The remote branches of the repository as Git has them (`origin/feature/13.6-x`); none when Git cannot say
+function remoteBranches(root) {
+  try {
+    return execFileSync('git', ['branch', '-r', '--format=%(refname:short)'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    })
+      .split('\n')
+      .filter(Boolean)
+  } catch {
+    return []
+  }
+}
+
 /** What the command reads of a repository: the flow, its map file, and the context of the waves. */
 export function readRepository(root, number) {
   const profile = loadProfile(root)
@@ -95,7 +111,15 @@ export function readRepository(root, number) {
   const entries = logEntries(logText)
   const truth = flowTruth(flow, facts, entries)
   const tasks = new Map()
-  const ctx = waveContext({ flow, facts, truth, tasks, entries, running: runningUnits(logText) })
+  const ctx = waveContext({
+    flow,
+    facts,
+    truth,
+    tasks,
+    entries,
+    running: runningUnits(logText),
+    branches: remoteBranches(root)
+  })
   for (const id of [...ctx.builds.values()].flat()) {
     const path = taskFilePath(root, plan, id)
     if (path) tasks.set(id, readTaskFile(readFileSync(path, 'utf8')))
@@ -210,7 +234,8 @@ export async function run(argv, root = process.cwd()) {
   const parsed = text === null ? null : parseMap(text, number)
   if (flags.plan && !flags.gate) {
     const stated = parsed?.map?.areas ?? {}
-    const { map, alone } = proposeMap(repo.ctx, { stated, waves: parsed?.map?.waves ?? 'off' })
+    const { rowLimit } = readCustom(root).waves
+    const { map, alone, wide } = proposeMap(repo.ctx, { stated, waves: parsed?.map?.waves ?? 'off', rowLimit })
     const json = await formatted(
       repo.mapPath,
       `${JSON.stringify({ ...(parsed?.map?.about ? { about: parsed.map.about } : {}), ...map })}\n`
@@ -218,6 +243,11 @@ export async function run(argv, root = process.cwd()) {
     const notes = alone.length
       ? [`Alone for want of their areas (state them in "areas" to let them share a row): ${alone.join(', ')}.`]
       : []
+    if (wide.length)
+      notes.push(
+        "Step Needs wider than their tasks' prerequisites (relax them in the flow, a D2 decision of `run-flow`):",
+        ...wide.map((each) => `  - ${each.why}`)
+      )
     if (flags.write) writeFileSync(repo.mapPath, json)
     return { lines: [json.trimEnd(), ...notes, ...(flags.write ? [`Written to ${repo.mapPath}.`] : [])], code: 0 }
   }
@@ -240,7 +270,7 @@ export async function run(argv, root = process.cwd()) {
       code: 0
     }
   }
-  const problems = checkMap(parsed.map, repo.ctx)
+  const problems = checkMap(parsed.map, repo.ctx, { rowLimit: readCustom(root).waves.rowLimit })
   if (problems.length)
     return {
       lines: [`The map of flow ${number} breaks the rule of a row:`, ...problems.map((problem) => `  - ${problem}`)],

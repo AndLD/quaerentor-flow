@@ -10,6 +10,7 @@ import { readCustom } from '../harness-custom/custom.mjs'
 import { gateReport, modeLines, parseArgs, run } from './cli.mjs'
 import {
   areaOfPath,
+  branchedIds,
   checkMap,
   parseMap,
   proposeMap,
@@ -182,6 +183,155 @@ describe('a proposed map', () => {
     })
     assert.deepEqual(alone, [])
     assert.deepEqual(checkMap(map, ctx), [])
+  })
+})
+
+// A flow of three `tasks` steps over features of one app, for the wide rows of I-157
+const WIDE_FLOW = `[← Flows](./README.md)
+
+# Flow 8 — A wide flow
+
+**Releases:** \`1.0.0\` · **Needs:** — · **Log:** [\`flow-8-wide.log.md\`](./flow-8-wide.log.md)
+
+## Steps
+
+| # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
+| - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
+| 1 | tasks | \`1.1\`, \`1.2\`, \`1.3\` | — | — | 6 | — | Sonnet 5.5 | ⬜ |
+| 2 | tasks | \`2.1\`, \`2.2\` | 1 | — | 4 | — | Sonnet 5.5 | ⬜ |
+| 3 | tasks | \`3.1\` | 2 | — | 2 | — | Sonnet 5.5 | ⬜ |
+`
+
+const WIDE_TASKS = new Map([
+  ['1.1', { needs: [], sp: 2, areas: ['web: landing'] }],
+  ['1.2', { needs: [], sp: 2, areas: ['web: theme'] }],
+  ['1.3', { needs: [], sp: 2, areas: ['web: footer'] }],
+  ['2.1', { needs: ['1.1'], sp: 2, areas: ['api: sign-up'] }],
+  ['2.2', { needs: [], sp: 2, areas: ['modules: notifications'] }],
+  ['3.1', { needs: [], sp: 2, areas: ['modules: search'] }]
+])
+
+function wideContext({ statuses = {}, merged = [], branches = [], logged = [] } = {}) {
+  const flow = parseFlow('flow-8-wide.md', WIDE_FLOW)
+  const facts = {
+    statuses: new Map([...WIDE_TASKS.keys()].map((id) => [id, statuses[id] ?? '⬜'])),
+    titles: new Map(),
+    merged: new Set(merged),
+    tags: new Set(),
+    lockOf: () => null,
+    releaseRows: [],
+    phases: []
+  }
+  return waveContext({
+    flow,
+    facts,
+    truth: flowTruth(flow, facts, []),
+    tasks: WIDE_TASKS,
+    running: new Set(logged),
+    branches
+  })
+}
+
+describe('the areas of a path, by feature (I-157)', () => {
+  it('names the feature under the source of an app or a package, past its layers', () => {
+    assert.equal(areaOfPath('apps/web/src/components/landing'), 'web: landing')
+    assert.equal(areaOfPath('apps/web/src/components/landing/hero.tsx'), 'web: landing')
+    assert.equal(areaOfPath('apps/web/src/app/[locale]/(admin)/admin/users/page.tsx'), 'web: admin')
+    assert.equal(areaOfPath('packages/modules/src/writing/domain/generated-text.ts'), 'modules: writing')
+    assert.equal(areaOfPath('packages/bot/src/application/writing/write.ts'), 'bot: writing')
+    assert.equal(areaOfPath('packages/contracts/src/bots/bot.ts'), 'contracts: bots')
+    assert.equal(areaOfPath('apps/api/src/main.ts'), 'api')
+    assert.equal(areaOfPath('tools/flow-waves/waves.mjs'), 'tooling: flow-waves')
+  })
+
+  it('never names the shared files, nor the tests that follow their feature', () => {
+    for (const path of [
+      'apps/web/src/messages/en.json',
+      'apps/web/src/lib/api/schema.gen.d.ts',
+      'packages/modules/prisma/migrations/20261231_x/migration.sql',
+      'packages/modules/src/database/schema-version.ts',
+      'apps/web/test/unit/a.test.ts',
+      'apps/web/e2e/landing.spec.ts',
+      'docs/development-plan/README.md'
+    ])
+      assert.equal(areaOfPath(path), null, path)
+  })
+})
+
+describe('a proposed map with wide rows (I-157)', () => {
+  it('shares a row among units of one app that change different features, and orders by a real prerequisite', () => {
+    const ctx = wideContext()
+    const { map } = proposeMap(ctx)
+    assert.deepEqual(map.rows, [['1.1', '1.2', '1.3'], ['2.1', '2.2'], ['3.1']])
+    assert.deepEqual(checkMap(map, ctx), [])
+  })
+
+  it('stops a row at the row limit', () => {
+    const ctx = wideContext()
+    const { map } = proposeMap(ctx, { rowLimit: 2 })
+    assert.deepEqual(map.rows, [['1.1', '1.2'], ['1.3'], ['2.1', '2.2'], ['3.1']])
+    assert.deepEqual(checkMap(map, ctx, { rowLimit: 2 }), [])
+    assert.deepEqual(
+      proposeMap(ctx, { rowLimit: 1 }).map.rows.map((row) => row.length),
+      [1, 1, 1]
+    )
+  })
+
+  it("reports a step Needs wider than its tasks' prerequisites, and not a real one", () => {
+    const { wide } = proposeMap(wideContext())
+    assert.deepEqual(
+      wide.map((each) => [each.step, each.need]),
+      [['3', '2']]
+    )
+    assert.match(wide[0].why, /step 3 needs step 2, but none of 3\.1 needs 2\.1, 2\.2/)
+    assert.deepEqual(proposeMap(wideContext({ merged: ['2.1', '2.2'], statuses: { 2.1: '✅', 2.2: '✅' } })).wide, [])
+  })
+
+  it('does not report a Needs on a cut, nor a step whose ids lack a file', () => {
+    assert.deepEqual(proposeMap(context()).wide, [])
+  })
+})
+
+describe('the row limit of --check (I-157)', () => {
+  const rows = (ids) => ({ flow: 8, waves: 'on', rows: ids, areas: {} })
+
+  it('refuses a row over the limit that has no unit done', () => {
+    const ctx = wideContext()
+    assert.deepEqual(checkMap(rows([['1.1', '1.2', '1.3'], ['2.1', '2.2'], ['3.1']]), ctx, { rowLimit: 3 }), [])
+    const problems = checkMap(rows([['1.1', '1.2', '1.3'], ['2.1', '2.2'], ['3.1']]), ctx, { rowLimit: 2 })
+    assert.deepEqual(problems, ['row 1: it holds 3 units, over the row limit of 2 (waves.rowLimit)'])
+  })
+
+  it('does not hold a row with a unit done, and defaults to six', () => {
+    const ctx = wideContext({ statuses: { 1.1: '✅' }, merged: ['1.1'] })
+    assert.deepEqual(checkMap(rows([['1.1', '1.2', '1.3'], ['2.1', '2.2'], ['3.1']]), ctx, { rowLimit: 2 }), [])
+    assert.deepEqual(checkMap(rows([['1.1', '1.2', '1.3'], ['2.1', '2.2'], ['3.1']]), wideContext()), [])
+  })
+})
+
+describe('the units started (I-157)', () => {
+  const stateOf = (ctx, id) =>
+    waveStatus(proposeMap(ctx, { waves: 'on' }).map, ctx)
+      .rows.flatMap((row) => row.units)
+      .find((unit) => unit.id === id).state
+
+  it('does not count a merged record that names an id as a start', () => {
+    assert.equal(stateOf(wideContext({ merged: ['1.1'] }), '1.1'), 'ready')
+  })
+
+  it('counts a 🟡 mark, a branch of its own, and the log', () => {
+    assert.equal(stateOf(wideContext({ statuses: { 1.1: '🟡' } }), '1.1'), 'running')
+    assert.equal(stateOf(wideContext({ branches: ['origin/feature/1.1-landing'] }), '1.1'), 'running')
+    assert.equal(stateOf(wideContext({ logged: ['1.1'] }), '1.1'), 'running')
+  })
+
+  it('finds the ids that a remote branch names whole', () => {
+    const refs = ['origin/develop', 'origin/bugfix/I-157-waves', 'origin/feature/13.16-x', 'origin/feature/3.11-y']
+    assert.deepEqual([...branchedIds(refs, ['I-157', 'I-15', '13.16', '3.1', '3.11', '1.3'])].sort(), [
+      '13.16',
+      '3.11',
+      'I-157'
+    ])
   })
 })
 
@@ -404,7 +554,7 @@ describe('the files', () => {
     assert.deepEqual(readTaskFile(text), {
       needs: ['2.1', 'I-4'],
       sp: 3,
-      areas: ['apps/web', 'migrations', 'docs/product/website.md']
+      areas: ['web: app', 'docs/product/website.md']
     })
     assert.equal(areaOfPath('deploy/service/compose.yaml'), 'deploy')
     assert.equal(areaOfPath('docs/engineering/stack.md'), null)
