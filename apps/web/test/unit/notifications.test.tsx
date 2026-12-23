@@ -431,6 +431,47 @@ describe('the words of a notification', () => {
     expect(screen.getByText('Telegram bot')).toBeInTheDocument()
   })
 
+  it.each([
+    [
+      'en',
+      'run.cleared',
+      { outcome: 'cleared', botName: 'News', messages: 4, items: 2, candidates: 5, unknown: 0 },
+      'News · Cleared: 4 messages deleted from the channels, and the run is gone with 2 items and 5 candidates. Nothing is left.'
+    ],
+    [
+      'en',
+      'run.cleared',
+      { outcome: 'message_kept', botName: 'News', messages: 0, reason: 'Bad Request: message can’t be deleted' },
+      'News · Not cleared: a message of the post could not be deleted. The run and all it left stay. Ask again once the reason is gone. · Bad Request: message can’t be deleted'
+    ],
+    [
+      'en',
+      'post.resent',
+      { outcome: 'sent_partly', sent: 1, missing: 2, channels: '@energy (2)', reason: 'Forbidden' },
+      '1 message sent. Still missing: 2 messages in @energy (2). · Forbidden'
+    ],
+    ['en', 'post.resent', { outcome: 'whole' }, 'Nothing to send: the post is whole in every channel.'],
+    [
+      'en',
+      'post.taken_down',
+      { outcome: 'taken_down_partly', messages: 2, channels: '@second (2)', reason: 'the destination has no token' },
+      'Taken down in part: 2 messages deleted. Still in the channels: @second (2). · the destination has no token'
+    ],
+    ['uk', 'post.taken_down', { outcome: 'taken_down', messages: 5 }, 'Вилучено: з каналів видалено 5 повідомлень.'],
+    [
+      'uk',
+      'run.cleared',
+      { outcome: 'running' },
+      'Не очищено: запуск бота ще працює. Нічого не видалено. Запросіть ще раз, коли він завершиться.'
+    ]
+  ] as const)('tells in %s what came of a request to the runner: %s %j', async (locale, kind, params, detail) => {
+    stubApi({ [SEARCH]: listOf([notification({ kind, params: { runId: 'r1', ...params } })]) })
+    renderIn(locale, <NotificationBell timeZone="UTC" />)
+    fireEvent.click(bell(locale === 'en' ? /Notifications/ : /Сповіщення/))
+
+    expect(await screen.findByText(detail)).toBeInTheDocument()
+  })
+
   it('has the words for the end of each alarm, in both languages', () => {
     for (const locale of ['en', 'uk'] as const) {
       const ended = messages[locale].Notifications.ended.admin as Record<string, string>

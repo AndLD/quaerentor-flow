@@ -219,8 +219,8 @@ export const stageJobSchema = z.object({
   action: z.enum(PUBLISHING_ACTION).optional(),
   /** Which of the later sendings of the rest the job is, from 0. */
   later: z.int().nonnegative().optional(),
-  /** The admin who cleared the run, for the log's line of it. */
-  clearedBy: z.uuid().optional()
+  /** Who asked for the clearing, the resend or the take-down: its outcome is told to them, and the clearing's log line names them. */
+  askedBy: z.uuid().optional()
 })
 export type StageJob = z.infer<typeof stageJobSchema>
 

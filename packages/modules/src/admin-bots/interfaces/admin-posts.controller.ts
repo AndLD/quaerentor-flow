@@ -9,6 +9,7 @@ import {
   PERMISSION
 } from '@quaerentor/contracts'
 import { z } from 'zod'
+import { CurrentUser, type User } from '../../accounts/index.js'
 import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ADMIN_POSTS, type AdminPosts } from '../application/admin-posts.js'
@@ -55,15 +56,23 @@ export class AdminPostsController {
   @HttpCode(200)
   @Requires(PERMISSION.PostsTakedown)
   @Audited(AUDIT_ACTION.PostTakeDown, runAudited)
-  takeDown(@Param('botId') botId: string, @Param('runId') runId: string): Answer<{ queued: true }> {
-    return this.posts.takeDown(idOf(botId), idOf(runId)).then(queued)
+  takeDown(
+    @CurrentUser() admin: User,
+    @Param('botId') botId: string,
+    @Param('runId') runId: string
+  ): Answer<{ queued: true }> {
+    return this.posts.takeDown(admin.id, idOf(botId), idOf(runId)).then(queued)
   }
 
   @Post('bots/:botId/runs/:runId/resend')
   @HttpCode(200)
   @Requires(PERMISSION.PostsResend)
   @Audited(AUDIT_ACTION.PostResend, runAudited)
-  resend(@Param('botId') botId: string, @Param('runId') runId: string): Answer<{ queued: true }> {
-    return this.posts.resend(idOf(botId), idOf(runId)).then(queued)
+  resend(
+    @CurrentUser() admin: User,
+    @Param('botId') botId: string,
+    @Param('runId') runId: string
+  ): Answer<{ queued: true }> {
+    return this.posts.resend(admin.id, idOf(botId), idOf(runId)).then(queued)
   }
 }

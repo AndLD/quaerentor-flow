@@ -1,0 +1,1 @@
+Added: a bot's page of runs shows the bot's statistics: the news found and taken and the posts published, rejected and deleted for today, 7 and 30 days, and per channel the posts published to it and deleted from it, as the first version's `/stats` and `/channels` told them. A preview, a test run and a channel test are not counted, and only a user's own bot is read.

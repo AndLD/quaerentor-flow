@@ -33,7 +33,12 @@ const RUNS = {
     paused: /запускається лише вручну/,
     previewing: 'Перегляд допису цього бота ще пишеться. Дочекайтеся, коли він буде готовий.',
     skippedPress: 'Пропущено · «Запустити зараз»',
-    started: 'Запуск розпочато.'
+    started: 'Запуск розпочато.',
+    statistics: 'Статистика',
+    byChannel: 'По каналах',
+    postsPublished: 'Опубліковано дописів',
+    periods: ['Сьогодні', '7 днів', '30 днів'],
+    sentOnce: 'опубліковано 1, знято 0'
   },
   en: {
     without: 'What the run went without',
@@ -65,12 +70,20 @@ const RUNS = {
     paused: /runs only when you start it/,
     previewing: 'A preview of this bot is still being written. Wait for it to end.',
     skippedPress: 'Skipped · Run now',
-    started: 'The run has started.'
+    started: 'The run has started.',
+    statistics: 'Statistics',
+    byChannel: 'By channel',
+    postsPublished: 'Posts published',
+    periods: ['Today', '7 days', '30 days'],
+    sentOnce: 'published 1, deleted 0'
   }
 } as const
 
 for (const language of ['uk', 'en'] as const) {
   const text = RUNS[language]
+  /** The row of the published posts when each period counts that many (a row names its period beside each value). */
+  const counted = (posts: number): RegExp =>
+    new RegExp(`${text.postsPublished}${text.periods.map((period) => `\\s*${period}\\s*${String(posts)}`).join('')}$`)
 
   test.describe(`the runs of a bot in ${language}`, () => {
     test.beforeEach(async ({ page }) => {
@@ -245,11 +258,33 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page.getByRole('listitem').filter({ hasText: text.skippedPress })).toHaveCount(1)
     })
 
+    test('count the posts of a bot by period and channel', async ({ page }) => {
+      const { id, token } = await makePublishingBot(page, language)
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+
+      const statistics = page.getByRole('region', { name: text.statistics })
+      const published = statistics.getByRole('row', { name: new RegExp(`^${text.postsPublished}`) })
+      await expect(async () => {
+        await page.goto(`/${language}/app/bots/${id}/runs`)
+        await expect(published).toHaveText(counted(1), { timeout: 2_000 })
+      }).toPass({ timeout: 20_000 })
+      const channels = statistics.getByRole('table', { name: text.byChannel })
+      await expect(channels).toContainText('@energy_channel')
+      await expect(channels).toContainText(text.sentOnce)
+      await noOverflow(page)
+    })
+
     test('say so while a bot has no run, and find no page for a run that is not there', async ({ page }) => {
       const id = await makeBot(page, language)
 
       await page.goto(`/${language}/app/bots/${id}/runs`)
       await expect(page.getByText(text.none)).toBeVisible()
+      // Nothing happened to its posts: zeros, and no table of channels
+      const statistics = page.getByRole('region', { name: text.statistics })
+      await expect(statistics.getByRole('row', { name: new RegExp(`^${text.postsPublished}`) })).toHaveText(counted(0))
+      await expect(statistics.getByRole('table', { name: text.byChannel })).toHaveCount(0)
       await noOverflow(page)
 
       const missing = await page.goto(`/${language}/app/bots/${id}/runs/0a0a0a0a-0a0a-4a0a-8a0a-0a0a0a0a0a0a`)

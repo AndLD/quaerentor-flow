@@ -327,7 +327,7 @@ describe('what a person chose to be told', () => {
   const chooseGroup = (channel: 'app' | 'email', group: string, enabled: boolean): ChooseNotification =>
     ({ scope: 'group', group, channel, enabled }) as never
 
-  it('is the default until a choice is made: everything on the website, and the email but for a post published', async () => {
+  it('is the default until a choice is made: everything on the website, and the email but for a post published and the answers to a request (I-115)', async () => {
     const { controller } = setUp()
 
     const { groups } = await controller.settings(ann)
@@ -342,7 +342,12 @@ describe('what a person chose to be told', () => {
     ])
     const events = groups.flatMap((each) => each.events)
     expect(events.every(({ app }) => app)).toBe(true)
-    expect(events.filter(({ email }) => !email).map(({ kind }) => kind)).toEqual(['post.published'])
+    expect(events.filter(({ email }) => !email).map(({ kind }) => kind)).toEqual([
+      'post.published',
+      'post.resent',
+      'post.taken_down',
+      'run.cleared'
+    ])
     expect(groups.find(({ group }) => group === 'security')).toMatchObject({ locked: true, app: false })
     expect(groups.find(({ group }) => group === 'bots_and_runs')).toMatchObject({
       locked: false,
