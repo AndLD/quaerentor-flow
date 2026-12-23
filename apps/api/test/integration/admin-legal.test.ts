@@ -61,8 +61,8 @@ describe("the API's legal pages in the admin area (task 14.11)", () => {
   const versionsOf = async (document: string): Promise<string[]> =>
     legalAdminSchema
       .parse((await call(OWNER, 'GET', '/admin/legal')).body)
-      .documents.find((entry) => entry.document === document)!
-      .versions.map((entry) => `${entry.version}:${entry.status}`)
+      .documents.filter((entry) => entry.document === document)
+      .flatMap((entry) => entry.versions.map((one) => `${one.version}:${one.status}`))
 
   beforeAll(async () => {
     const test = await createTestDatabase('api_admin_legal')

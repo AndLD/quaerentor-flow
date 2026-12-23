@@ -11,6 +11,7 @@ import {
   UnprocessableEntityException
 } from '@nestjs/common'
 import {
+  API_ERROR_CODE,
   AUDIT_ACTION,
   AUDIT_TARGET,
   LEGAL_DOCUMENTS,
@@ -74,8 +75,9 @@ export class LegalAdminController {
       return await this.legal.publish(documentOf(document), admin.id, body.texts, body.summary, body.effectiveAt)
     } catch (error) {
       if (error instanceof LegalVersionRefused) {
-        const refusal = { code: error.reason, message: error.message }
-        throw error.reason === 'too_far' ? new UnprocessableEntityException(refusal) : new ConflictException(refusal)
+        throw error.reason === 'too_far'
+          ? new UnprocessableEntityException({ code: API_ERROR_CODE.LegalVersionTooFar, message: error.message })
+          : new ConflictException({ code: API_ERROR_CODE.LegalVersionNotNewer, message: error.message })
       }
       throw error
     }
@@ -87,7 +89,10 @@ export class LegalAdminController {
   async cancel(@Param('document') document: string, @Param('version') version: string): Promise<LegalCancelled> {
     const result = await this.legal.cancel(documentOf(document), version)
     if (result === 'not_found') throw new NotFoundException('No such version')
-    if (result === 'took_effect') throw new ConflictException('The version took effect and is kept')
+    if (result === 'took_effect') throw new ConflictException({
+        code: API_ERROR_CODE.LegalVersionTookEffect,
+        message: 'The version took effect and is kept'
+      })
     return CANCELLED
   }
 }

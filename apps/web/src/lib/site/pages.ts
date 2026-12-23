@@ -8,6 +8,8 @@ export const SITE_PATH = {
   /** The terms of use and the privacy policy (task 14.5), which every page links to. */
   Terms: '/terms',
   Privacy: '/privacy',
+  /** The cookie notice (task 14.11). */
+  Cookies: '/cookies',
   /** The plans with their limits and the checkout that takes no payment yet (task 14.7). */
   Plans: '/plans',
   Checkout: '/checkout',
@@ -44,6 +46,7 @@ export const SITEMAP_PATHS = [
   SITE_PATH.Plans,
   SITE_PATH.Terms,
   SITE_PATH.Privacy,
+  SITE_PATH.Cookies,
   SITE_PATH.Docs,
   ...DOC_PAGES.map((page) => `${SITE_PATH.Docs}/${page}`)
 ] as const

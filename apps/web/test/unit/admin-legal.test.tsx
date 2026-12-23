@@ -1,0 +1,283 @@
+import type { Account, LegalAdmin, LegalDocument, OwnAccess, Permission } from '@quaerentor/contracts'
+import { PERMISSION } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import LegalPage from '../../src/app/[locale]/admin/legal/page'
+import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
+import { firstLegalView } from '../../src/lib/legal/legal-content'
+import { bodyToMarkup, markupToBody } from '../../src/lib/legal/legal-markup'
+import { json, refusal, stubApi } from './api-stub'
+import type { Locale } from '../../src/i18n/locales'
+import { renderIn } from './render'
+
+const firstViewOf = (document: LegalDocument, locale: Locale): ReturnType<typeof firstLegalView> =>
+  firstLegalView(document, locale)
+
+const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockAccess = jest.fn<Promise<OwnAccess>, []>()
+const mockGet = jest.fn<Promise<unknown>, [string]>()
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+
+jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
+jest.mock('../../src/lib/api/server-client', () => ({
+  createServerApi: () => Promise.resolve({ GET: (path: string) => mockGet(path) })
+}))
+jest.mock('../../src/lib/legal/read-legal', () => ({
+  readLegalAcceptance: () => Promise.resolve(null),
+  readLegalPage: (document: LegalDocument, locale: Locale) => Promise.resolve(firstViewOf(document, locale))
+}))
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/admin/legal',
+  useRouter: () => mockRouter,
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  },
+  notFound: () => {
+    throw new Error('NOT_FOUND')
+  }
+}))
+
+const admin = {
+  id: 'a',
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  timeZone: 'Europe/Kyiv'
+} as Account
+const access = (permissions: readonly Permission[]): OwnAccess => ({
+  roles: [{ id: '00000000-0000-4000-8000-000000000001', name: 'editors' }],
+  permissions: [...permissions],
+  secondFactor: true
+})
+const SUMMARY = { uk: 'Додано розділ про платежі', en: 'A section on payments was added' }
+const legal: LegalAdmin = {
+  activeUsers: 10,
+  documents: [
+    {
+      document: 'terms',
+      accepted: true,
+      versions: [
+        {
+          version: '2027-01-10',
+          effectiveAt: '2027-01-10T08:00:00.000Z',
+          publishedAt: '2026-12-24T08:00:00.000Z',
+          summary: SUMMARY,
+          status: 'scheduled',
+          acceptedBy: 0
+        },
+        {
+          version: '2026-12-22',
+          effectiveAt: '2026-12-22T00:00:00.000Z',
+          publishedAt: null,
+          summary: null,
+          status: 'in_force',
+          acceptedBy: 7
+        }
+      ]
+    },
+    {
+      document: 'privacy',
+      accepted: true,
+      versions: [
+        {
+          version: '2026-12-23',
+          effectiveAt: '2026-12-23T00:00:00.000Z',
+          publishedAt: null,
+          summary: null,
+          status: 'in_force',
+          acceptedBy: 3
+        }
+      ]
+    },
+    {
+      document: 'cookies',
+      accepted: false,
+      versions: [
+        {
+          version: '2026-12-23',
+          effectiveAt: '2026-12-23T00:00:00.000Z',
+          publishedAt: null,
+          summary: null,
+          status: 'in_force',
+          acceptedBy: 0
+        }
+      ]
+    }
+  ]
+}
+const page = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
+const show = async (locale: 'en' | 'uk' = 'en'): Promise<void> => {
+  renderIn(locale, await LegalPage({ params: page(locale) }))
+}
+const card = (name: string): HTMLElement => screen.getByRole('region', { name })
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  mockSession.mockResolvedValue(admin)
+  mockAccess.mockResolvedValue(access([PERMISSION.LegalManage]))
+  mockGet.mockResolvedValue({ data: legal, response: { status: 200 } })
+})
+
+describe('the page of the legal pages in the admin area (task 14.11)', () => {
+  it('is in the sidebar for legal.manage and no other permission', () => {
+    const legalPage = adminPageAt('/legal')
+    expect(ADMIN_PAGES).toContain(legalPage)
+    expect(isOpenTo(legalPage, [PERMISSION.LegalManage])).toBe(true)
+    expect(isOpenTo(legalPage, [PERMISSION.DefaultsManage, PERMISSION.ContentManage])).toBe(false)
+  })
+
+  it('does not exist without the permission, and asks the API for nothing', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView]))
+
+    await expect(LegalPage({ params: page('en') })).rejects.toThrow('NOT_FOUND')
+    expect(mockGet).not.toHaveBeenCalled()
+  })
+
+  it('lists the versions of each page with their status, what they changed and who accepted them', async () => {
+    await show()
+
+    const terms = card('Terms of use')
+    const [scheduled, inForce] = within(terms).getAllByRole('listitem')
+    expect(scheduled).toHaveTextContent('Version 2027-01-10')
+    expect(scheduled).toHaveTextContent('Waits to take effect')
+    expect(scheduled).toHaveTextContent('Takes effect')
+    expect(scheduled).toHaveTextContent('A section on payments was added')
+    expect(inForce).toHaveTextContent('In force')
+    expect(inForce).toHaveTextContent('The first version, from the website’s files.')
+    expect(inForce).toHaveTextContent('7 of 10 active users accepted it.')
+    expect(within(card('Cookie notice')).queryByText(/active users accepted it/)).not.toBeInTheDocument()
+  })
+
+  it('shows the summaries in the language of the page', async () => {
+    await show('uk')
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Юридичні сторінки')
+    expect(within(card('Умови користування')).getAllByRole('listitem')[0]).toHaveTextContent(
+      'Додано розділ про платежі'
+    )
+  })
+
+  it('cancels a version that waits, after a confirmation, and cannot cancel one in force', async () => {
+    const asked = stubApi({ 'DELETE /api/admin/legal/terms/2027-01-10': () => json({ cancelled: true }) })
+    await show()
+    const terms = card('Terms of use')
+    expect(within(terms).getAllByRole('button', { name: 'Cancel this version' })).toHaveLength(1)
+
+    fireEvent.click(within(terms).getByRole('button', { name: 'Cancel this version' }))
+    expect(asked).toHaveLength(0)
+    fireEvent.click(within(terms).getByRole('button', { name: 'Cancel the version' }))
+
+    await waitFor(() => {
+      expect(mockRouter.refresh).toHaveBeenCalled()
+    })
+    expect(asked).toEqual([{ method: 'DELETE', path: '/api/admin/legal/terms/2027-01-10', body: undefined }])
+  })
+
+  it('opens the editor with the text in force in both languages, and publishes a new version after a confirmation', async () => {
+    const asked = stubApi({
+      'POST /api/admin/legal/privacy': () =>
+        json({ document: 'privacy', version: '2026-12-24', effectiveAt: '2026-12-24T09:00:00.000Z' })
+    })
+    await show()
+    const privacy = card('Privacy policy')
+    fireEvent.click(within(privacy).getByRole('button', { name: 'Write a new version' }))
+    const form = within(privacy).getByRole('form', { name: 'A new version' })
+    const first = firstLegalView('privacy', 'en').text
+
+    expect(within(form).getAllByLabelText('Title')[1]).toHaveValue(first.title)
+    expect((within(form).getAllByLabelText('Sections')[1] as HTMLTextAreaElement).value.startsWith('## ')).toBe(true)
+
+    fireEvent.change(within(form).getAllByLabelText('Title')[1] as HTMLElement, {
+      target: { value: 'Privacy policy, revised' }
+    })
+    fireEvent.change(within(form).getByLabelText('What changed, in Ukrainian'), { target: { value: 'Змінено' } })
+    fireEvent.change(within(form).getByLabelText('What changed, in English'), { target: { value: 'Changed' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Publish the version' }))
+    expect(asked).toHaveLength(0)
+    expect(within(form).getByText(/asks every one of the 10 active users/)).toBeInTheDocument()
+    fireEvent.click(within(form).getByRole('button', { name: 'Yes, publish it' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Version 2026-12-24 is published.')
+    const body = asked[0]?.body as {
+      texts: { en: { title: string; sections: unknown[] } }
+      summary: unknown
+      effectiveAt?: string
+    }
+    expect(body.texts.en.title).toBe('Privacy policy, revised')
+    expect(body.texts.en.sections).toHaveLength(first.sections.length)
+    expect(body.summary).toEqual({ uk: 'Змінено', en: 'Changed' })
+    expect(body.effectiveAt).toBeUndefined()
+    expect(mockRouter.refresh).toHaveBeenCalled()
+  })
+
+  it('sends the time a version takes effect, and tells why the API refused it', async () => {
+    const asked = stubApi({ 'POST /api/admin/legal/terms': () => refusal('legal_version_not_newer', 409) })
+    await show()
+    const terms = card('Terms of use')
+    fireEvent.click(within(terms).getByRole('button', { name: 'Write a new version' }))
+    const form = within(terms).getByRole('form', { name: 'A new version' })
+    fireEvent.change(within(form).getByLabelText('What changed, in Ukrainian'), { target: { value: 'Змінено' } })
+    fireEvent.change(within(form).getByLabelText('What changed, in English'), { target: { value: 'Changed' } })
+    fireEvent.change(within(form).getByLabelText('Takes effect'), { target: { value: '2027-01-01T10:00' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Publish the version' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Yes, publish it' }))
+
+    expect(await within(form).findByRole('alert')).toHaveTextContent('must take effect after the newest version')
+    expect((asked[0]?.body as { effectiveAt: string }).effectiveAt).toBe(new Date('2027-01-01T10:00').toISOString())
+  })
+
+  it('refuses a text it cannot read and a summary left empty, with no request', async () => {
+    const asked = stubApi({})
+    await show()
+    const cookies = card('Cookie notice')
+    fireEvent.click(within(cookies).getByRole('button', { name: 'Write a new version' }))
+    const form = within(cookies).getByRole('form', { name: 'A new version' })
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Publish the version' }))
+    expect(within(form).getByText(/Publishing tells every user/)).toBeInTheDocument()
+    fireEvent.click(within(form).getByRole('button', { name: 'Yes, publish it' }))
+    await waitFor(() => {
+      expect(within(form).getByRole('alert')).toHaveTextContent('Check the texts and the summaries')
+    })
+
+    fireEvent.change(within(form).getAllByLabelText('Sections')[0] as HTMLElement, {
+      target: { value: 'no heading here' }
+    })
+    fireEvent.click(within(form).getByRole('button', { name: 'Yes, publish it' }))
+    expect(await within(form).findByRole('alert')).toHaveTextContent('must begin with a “## ” heading')
+    expect(asked).toHaveLength(0)
+  })
+})
+
+describe('the body of a legal text as lines', () => {
+  const sections = [
+    { heading: '1. One', paragraphs: ['First.', 'Second.'], items: ['a', 'b'] },
+    { heading: '2. Two', paragraphs: ['Only.'] },
+    { heading: '3. Three', items: ['x'] }
+  ]
+
+  it('writes sections, paragraphs and items, and reads them back', () => {
+    const markup = bodyToMarkup(sections)
+
+    expect(markup).toBe('## 1. One\n\nFirst.\n\nSecond.\n\n- a\n- b\n\n## 2. Two\n\nOnly.\n\n## 3. Three\n\n- x')
+    expect(markupToBody(markup)).toEqual(sections)
+  })
+
+  it('joins the lines of a paragraph, and keeps the paragraphs of a section before its list whatever the order', () => {
+    expect(markupToBody('## H\n- a\nline one\nline two\n\nafter')).toEqual([
+      { heading: 'H', paragraphs: ['line one line two', 'after'], items: ['a'] }
+    ])
+  })
+
+  it('refuses text before the first heading, and a body with no section', () => {
+    expect(markupToBody('text\n## H')).toBeNull()
+    expect(markupToBody('  \n')).toBeNull()
+  })
+
+  it('reads the first versions of the pages as they are written', () => {
+    for (const document of ['terms', 'privacy', 'cookies'] as const) {
+      const { sections: first } = firstLegalView(document, 'en').text
+      expect(markupToBody(bodyToMarkup(first))).toEqual(first)
+    }
+  })
+})

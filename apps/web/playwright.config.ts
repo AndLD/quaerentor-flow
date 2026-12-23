@@ -29,10 +29,12 @@ const ADMISSION = /admit-next\.spec\.ts/
 const CONTENT = /content-visibility\.spec\.ts/
 // The schedule a new bot starts with and the limits of a plan are the service's one state, which every spec that makes a bot or counts a limit reads: its spec runs alone, last (task 13.14)
 const DEFAULTS = /admin-defaults\.spec\.ts/
+// A published version of the terms sends every user to accept it, so the spec of the legal pages runs alone, after all the others (task 14.11)
+const LEGAL = /admin-legal\.spec\.ts/
 // The pass over every page at 375 pixels (task 14.9) is a project of its own, so that the desktop and the 360-pixel phone do not run it again
 const WIDTH_PASS = /phone-width\.spec\.ts/
 const BY_THEMSELVES =
-  /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|admin-defaults\.spec\.ts/
+  /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|admin-defaults\.spec\.ts|admin-legal\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 const PHONE_375 = { ...devices['Pixel 7'], viewport: { width: PHONE_WIDTH, height: 812 } }
@@ -65,7 +67,9 @@ export default defineConfig({
     { name: 'content-desktop', testMatch: CONTENT, dependencies: ['admission-phone'], use: DESKTOP },
     { name: 'content-phone', testMatch: CONTENT, dependencies: ['content-desktop'], use: PHONE },
     { name: 'defaults-desktop', testMatch: DEFAULTS, dependencies: ['content-phone'], use: DESKTOP },
-    { name: 'defaults-phone', testMatch: DEFAULTS, dependencies: ['defaults-desktop'], use: PHONE }
+    { name: 'defaults-phone', testMatch: DEFAULTS, dependencies: ['defaults-desktop'], use: PHONE },
+    { name: 'legal-desktop', testMatch: LEGAL, dependencies: ['defaults-phone'], use: DESKTOP },
+    { name: 'legal-phone', testMatch: LEGAL, dependencies: ['legal-desktop'], use: PHONE }
   ],
   webServer: [
     {

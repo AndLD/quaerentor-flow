@@ -1,18 +1,23 @@
-import type { Account, LegalAcceptance, LegalNotice } from '@quaerentor/contracts'
+import type { Account, LegalAcceptance, LegalDocument, LegalNotice } from '@quaerentor/contracts'
 import { screen } from '@testing-library/react'
 import AcceptTermsPage from '../../src/app/[locale]/(account)/accept-terms/page'
 import PrivacyPage, { generateMetadata as privacyMetadata } from '../../src/app/[locale]/(site)/privacy/page'
 import TermsPage, { generateMetadata as termsMetadata } from '../../src/app/[locale]/(site)/terms/page'
+import CookiesPage, { generateMetadata as cookiesMetadata } from '../../src/app/[locale]/(site)/cookies/page'
+import type { Locale } from '../../src/i18n/locales'
+import { firstLegalView, type LegalView } from '../../src/lib/legal/legal-content'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
 const mockNotice = jest.fn<Promise<LegalNotice>, []>()
+const mockPage = jest.fn<LegalView, [LegalDocument, Locale]>()
 const mockAcceptance = jest.fn<Promise<LegalAcceptance | null>, []>()
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/legal/read-legal', () => ({
   readLegalNotice: () => mockNotice(),
-  readLegalAcceptance: () => mockAcceptance()
+  readLegalAcceptance: () => mockAcceptance(),
+  readLegalPage: (document: LegalDocument, locale: Locale) => Promise.resolve(mockPage(document, locale))
 }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/terms',
@@ -25,12 +30,13 @@ jest.mock('next/navigation', () => ({
   }
 }))
 
-const versions = { terms: '2026-12-22', privacy: '2026-12-22' }
+const versions = { terms: '2026-12-22', privacy: '2026-12-22', cookies: '2026-12-23' }
 const OWNER = { name: 'Test Owner', address: '1 Test Street', email: 'owner@example.test' }
 const params = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
 const ann = { id: 'a', email: 'ann@example.com', language: 'en' } as Account
 
 beforeEach(() => {
+  mockPage.mockImplementation(firstLegalView)
   mockSession.mockResolvedValue(ann)
   mockNotice.mockResolvedValue({ owner: OWNER, versions })
   mockAcceptance.mockResolvedValue({ accepted: false, published: true, versions })
@@ -39,7 +45,8 @@ beforeEach(() => {
 describe('the pages of the terms of use and of the privacy policy', () => {
   it.each([
     ['terms', TermsPage, termsMetadata, 'en', 'Terms of use'],
-    ['privacy', PrivacyPage, privacyMetadata, 'uk', 'Політика конфіденційності']
+    ['privacy', PrivacyPage, privacyMetadata, 'uk', 'Політика конфіденційності'],
+    ['cookie notice', CookiesPage, cookiesMetadata, 'en', 'Cookie notice']
   ] as const)(
     'show the %s in the language of the address, with the owner the API names',
     async (_name, Page, metadata, locale, title) => {
@@ -51,6 +58,21 @@ describe('the pages of the terms of use and of the privacy policy', () => {
     }
   )
 
+  it('show the text an admin published, with its version, in place of the first version', async () => {
+    const first = firstLegalView('terms', 'en')
+    mockPage.mockReturnValue({
+      text: { ...first.text, title: 'Terms of use, revised' },
+      version: '2027-01-05',
+      effectiveAt: '2027-01-05T00:00:00.000Z'
+    })
+
+    renderIn('en', await TermsPage({ params: params('en') }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Terms of use, revised')
+    expect(screen.getByText('Version of 2027-01-05')).toBeInTheDocument()
+    expect(await termsMetadata({ params: params('en') })).toEqual({ title: 'Terms of use, revised' })
+  })
+
   it('say that the service is not open yet while the API names no owner', async () => {
     mockNotice.mockResolvedValue({ owner: null, versions })
     renderIn('en', await TermsPage({ params: params('en') }))
@@ -61,6 +83,8 @@ describe('the pages of the terms of use and of the privacy policy', () => {
   it('do not exist in a language the site has not', async () => {
     await expect(TermsPage({ params: params('de') })).rejects.toThrow('NOT FOUND')
     await expect(PrivacyPage({ params: params('de') })).rejects.toThrow('NOT FOUND')
+    await expect(CookiesPage({ params: params('de') })).rejects.toThrow('NOT FOUND')
+    expect(await cookiesMetadata({ params: params('de') })).toEqual({})
     expect(await termsMetadata({ params: params('de') })).toEqual({})
     expect(await privacyMetadata({ params: params('de') })).toEqual({})
   })
