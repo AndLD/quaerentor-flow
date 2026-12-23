@@ -32,7 +32,7 @@ export function GuideProgress({
             >
               {index + 1}. {t(`${each.id}.name`)}
             </Link>{' '}
-            <span className={done ? 'text-success' : 'text-muted-foreground'}>{done ? t('done') : t('left')}</span>
+            <span className={done ? 'text-success-text' : 'text-muted-foreground'}>{done ? t('done') : t('left')}</span>
           </li>
         )
       })}

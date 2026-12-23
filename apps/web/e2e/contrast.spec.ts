@@ -3,9 +3,10 @@ import { expect, type Page, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { makeBot } from './support/bots'
+import { TEXTS } from './support/texts'
 
-// The colour contrast of the pages (I-148): white text on the primary colour, and the primary as a mark, reach WCAG AA in both themes and
-// both languages, on the landing page, a bot's page and the admin area's overview. Axe reads the rendered colours, so a button under a hover
+// The colour contrast of the pages (I-148, I-165): white text on the primary colour, and the primary as a mark, reach WCAG AA in both themes and
+// both languages, on the landing page, a bot’s page, the security page, which shows the current session in green, and the admin area’s overview. Axe reads the rendered colours, so a button under a hover
 // or a card over a gradient is counted as the visitor sees it.
 const THEMES = ['light', 'dark'] as const
 const LANGUAGES: readonly Language[] = ['uk', 'en']
@@ -34,6 +35,14 @@ for (const scheme of THEMES) {
         const id = await makeBot(page, language)
         await page.goto(`/${language}/app/bots/${id}`)
         await expect(page.getByRole('main')).toBeVisible()
+
+        expect(await contrastIssues(page)).toEqual([])
+      })
+
+      test('has no green text that is hard to read on the security page', async ({ page }) => {
+        await signedInAccount(page, language)
+        await page.goto(`/${language}/app/settings/security`)
+        await expect(page.getByText(TEXTS[language].security.thisDevice)).toBeVisible()
 
         expect(await contrastIssues(page)).toEqual([])
       })
