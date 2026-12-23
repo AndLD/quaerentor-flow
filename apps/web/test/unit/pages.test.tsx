@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { Children, isValidElement, type JSX, type ReactNode } from 'react'
 import { ConsentProvider } from '../../src/components/consent/consent-provider'
 import { LegalFooter } from '../../src/components/legal/legal-footer'
-import UnknownPage from '../../src/app/[locale]/[...rest]/page'
+import UnknownPage from '../../src/app/[locale]/(site)/[...rest]/page'
 import AdminPage from '../../src/app/[locale]/admin/page'
 import ErrorPage from '../../src/app/[locale]/error'
 import LocaleLayout, { generateMetadata, viewport } from '../../src/app/[locale]/layout'
@@ -81,8 +81,8 @@ describe('the pages of the shell', () => {
     expect(reset).toHaveBeenCalledTimes(1)
   })
 
-  it('answers not found for a path no page serves', () => {
-    expect(() => UnknownPage()).toThrow('NEXT_NOT_FOUND')
+  it('answers not found for a path no page serves', async () => {
+    await expect(UnknownPage({ params: Promise.resolve({ rest: ['no-such-page'] }) })).rejects.toThrow('NEXT_NOT_FOUND')
   })
 })
 

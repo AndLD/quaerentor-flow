@@ -1,7 +1,13 @@
 'use client'
 
 import { type JSX, type ReactNode, useState } from 'react'
-import { VIDEO_EMBED_HOST } from '@/lib/site/social-project'
+
+/**
+ * The host of the player: YouTube's own for embeds that set no cookie until the visitor plays. Nothing of it is loaded before the press (no frame
+ * is rendered until then); when a content security policy is added to the website, its `frame-src` names this host alone. It lives here, and not
+ * with the page's other constants, because that module reads files and a client component must not import it.
+ */
+export const VIDEO_EMBED_HOST = 'https://www.youtube-nocookie.com'
 
 /**
  * A YouTube video that loads nothing of YouTube until the visitor presses play: a poster from our own files and a button, and only after the

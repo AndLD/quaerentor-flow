@@ -16,12 +16,6 @@ export const SOCIAL_PROJECT_MEDIA = {
  */
 export const ABOUT_VIDEO_ID: Readonly<Record<Locale, string>> = { uk: '4dXGBVL6YLY', en: '4dXGBVL6YLY' }
 
-/**
- * The host of the player: YouTube's own for embeds that set no cookie until the visitor plays. Nothing of it is loaded before the press (the
- * player component renders no frame until then); when a content security policy is added to the website, its `frame-src` names this host alone.
- */
-export const VIDEO_EMBED_HOST = 'https://www.youtube-nocookie.com'
-
 /** The page of the organisation's leader, who speaks in the video. */
 export const LEADER_URL = 'https://www.rozvitok.com.ua/pro-lidera/'
 
