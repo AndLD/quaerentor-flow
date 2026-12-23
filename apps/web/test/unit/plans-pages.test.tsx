@@ -1,7 +1,7 @@
 import { UNLIMITED, type Plans } from '@quaerentor/contracts'
 import { screen, within } from '@testing-library/react'
-import PlansRoute from '../../src/app/[locale]/(site)/plans/page'
-import CheckoutRoute from '../../src/app/[locale]/(site)/checkout/page'
+import PlansRoute, { generateMetadata as plansMetadata } from '../../src/app/[locale]/(site)/plans/page'
+import CheckoutRoute, { generateMetadata as checkoutMetadata } from '../../src/app/[locale]/(site)/checkout/page'
 import { checkoutPlanOf } from '../../src/components/plans/checkout-page'
 import { PlansPage } from '../../src/components/plans/plans-page'
 import { readPlans } from '../../src/lib/plans/read-plans'
@@ -63,6 +63,13 @@ describe('the plans page', () => {
     renderIn('en', await PlansRoute())
 
     expect(screen.getByRole('heading', { level: 1, name: 'Plans' })).toBeInTheDocument()
+  })
+})
+
+describe('the titles of the pages', () => {
+  it('are the names of the pages, as the translator says them', async () => {
+    expect(await plansMetadata()).toEqual({ title: 'title', description: 'lead' })
+    expect(await checkoutMetadata()).toEqual({ title: 'title' })
   })
 })
 
