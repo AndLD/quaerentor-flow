@@ -15,7 +15,7 @@ Grouped as the settings group them:
   how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures;
   the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told.
 - **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent);
-  a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md).
+  a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md) (an outlet an admin switches off is told as rejected).
 - **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, cancelled by an admin, and a reminder before the erasure; a
   data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported; and, in Telegram
   only, a [reminder](./accounts.md#the-cabinet) to go on with a first setup or a guide that stopped half way.

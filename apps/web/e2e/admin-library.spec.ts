@@ -16,6 +16,7 @@ const TEXT = {
     stateLabel: 'Стан',
     search: 'Шукати',
     dead: 'Стрічки, що не відповідають',
+    approvedState: 'Схвалені',
     approve: (address: string) => `Схвалити ${address}`,
     reject: (address: string) => `Відхилити ${address}`,
     edit: (address: string) => `Змінити ${address}`,
@@ -39,6 +40,7 @@ const TEXT = {
     stateLabel: 'State',
     search: 'Search',
     dead: 'Feeds that do not answer',
+    approvedState: 'Approved',
     approve: (address: string) => `Approve ${address}`,
     reject: (address: string) => `Reject ${address}`,
     edit: (address: string) => `Edit ${address}`,
@@ -61,23 +63,26 @@ const TEXT = {
 async function personWithSource(
   browser: Parameters<Parameters<typeof test>[2]>[0]['browser'],
   language: Language,
-  kind: 'domain' | 'outlet'
-): Promise<{ user: Page; domain: string }> {
+  kind: 'feed' | 'outlet'
+): Promise<{ user: Page; domain: string; address: string }> {
   const user = await (await browser.newContext()).newPage()
   await signedInAccount(user, language)
   const botId = await makeBot(user, language)
   const domain = `${randomUUID().slice(0, 8)}.example`
+  // What the library keeps it as: a feed by its address, an outlet by its domain
+  const address = kind === 'feed' ? `https://${domain}/rss` : domain
   const added = await user.request.post(`/api/bots/${botId}/sources`, {
-    data: { kind, address: domain, name: domain, private: false }
+    data: { kind, address, name: domain, private: false }
   })
   expect(added.ok()).toBe(true)
-  return { user, domain }
+  return { user, domain, address }
 }
 
 /** The page of the library, searched for an address, so that the one row is the entry of the spec. */
-async function findEntry(page: Page, language: Language, address: string): Promise<void> {
+async function findEntry(page: Page, language: Language, address: string, state?: string): Promise<void> {
   const text = TEXT[language]
   await page.goto(`/${language}/admin/library`)
+  if (state !== undefined) await page.getByLabel(text.stateLabel).selectOption({ label: state })
   await page.getByLabel(text.searchLabel).fill(address)
   await page.getByRole('button', { name: text.search, exact: true }).click()
   await expect(page.getByRole('rowheader', { name: new RegExp(address) })).toHaveCount(1)
@@ -95,16 +100,18 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await adminOf(page, language, ['library.review', 'library.manage'])
       const { user, domain } = await personWithSource(browser, language, 'outlet')
       await findEntry(page, language, domain)
+      // The row of the entry: the page lists the entries of the other specs too
+      const row = page.getByRole('row', { name: new RegExp(domain) })
       try {
-        await expect(page.getByText(text.notSuggested)).toBeVisible()
+        await expect(row.getByText(text.notSuggested, { exact: true })).toBeVisible()
         await page.getByRole('button', { name: text.approve(domain) }).click()
-        await expect(page.getByText(text.suggested, { exact: true })).toBeVisible()
-        await expect(page.getByRole('cell', { name: new RegExp(text.approved) })).toBeVisible()
+        await expect(row.getByText(text.suggested, { exact: true })).toBeVisible()
+        await expect(row.getByRole('cell', { name: new RegExp(text.approved) })).toBeVisible()
         await expect(page.getByRole('button', { name: text.approve(domain) })).toHaveCount(0)
 
         // Read again from the API, as another admin would: the entry is still approved
-        await findEntry(page, language, domain)
-        await expect(page.getByText(text.suggested, { exact: true })).toBeVisible()
+        await findEntry(page, language, domain, text.approvedState)
+        await expect(row.getByText(text.suggested, { exact: true })).toBeVisible()
 
         const told = (await (await user.request.post('/api/notifications/search', { data: {} })).json()) as {
           items: { kind: string; params: Record<string, string> }[]
@@ -124,8 +131,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
             await page.request.put(`/api/admin/library/${id}/review`, { data: { approved: false } })
         }
       }
-      await expect(page.getByRole('cell', { name: new RegExp(text.rejected) })).toBeVisible()
-      await expect(page.getByText(text.notSuggested)).toBeVisible()
+      await expect(row.getByRole('cell', { name: new RegExp(text.rejected) })).toBeVisible()
+      await expect(row.getByText(text.notSuggested, { exact: true })).toBeVisible()
       const told = (await (await user.request.post('/api/notifications/search', { data: {} })).json()) as {
         items: { kind: string }[]
       }
@@ -137,16 +144,17 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       page
     }) => {
       await adminOf(page, language, ['library.manage'])
-      const { domain } = await personWithSource(browser, language, 'domain')
+      const { domain, address } = await personWithSource(browser, language, 'feed')
       const renamed = `${randomUUID().slice(0, 8)}.example`
       await findEntry(page, language, domain)
-      expect(await page.getByRole('button', { name: /^(Approve|Схвалити)/ }).count()).toBe(0)
+      await expect(page.getByRole('button', { name: text.edit(address) })).toBeVisible()
+      await expect(page.getByRole('button', { name: text.approve(address) })).toHaveCount(0)
 
-      await page.getByRole('button', { name: text.edit(domain) }).click()
-      await page.getByLabel(text.name).fill('The edited news')
-      await page.getByLabel(text.address).fill(`https://www.${renamed}/news`)
-      await page.getByLabel(text.topics).fill('energy, war')
-      await page.getByLabel(text.country).fill('Ukraine')
+      await page.getByRole('button', { name: text.edit(address) }).click()
+      await page.getByLabel(text.name, { exact: true }).fill('The edited news')
+      await page.getByLabel(text.address, { exact: true }).fill(`https://www.${renamed}/news`)
+      await page.getByLabel(text.topics, { exact: true }).fill('energy, war')
+      await page.getByLabel(text.country, { exact: true }).fill('Ukraine')
       await page.getByRole('button', { name: text.save }).click()
       await expect(page.getByText(text.topicsText)).toBeVisible()
       await expect(page.getByText(text.countryText)).toBeVisible()
@@ -159,14 +167,14 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
     test('refuses an address another entry has, and keeps the form open', async ({ browser, page }) => {
       await adminOf(page, language, ['library.manage'])
-      const first = await personWithSource(browser, language, 'domain')
-      const second = await personWithSource(browser, language, 'domain')
+      const first = await personWithSource(browser, language, 'feed')
+      const second = await personWithSource(browser, language, 'feed')
       await findEntry(page, language, first.domain)
-      await page.getByRole('button', { name: text.edit(first.domain) }).click()
-      await page.getByLabel(text.address).fill(second.domain)
+      await page.getByRole('button', { name: text.edit(first.address) }).click()
+      await page.getByLabel(text.address, { exact: true }).fill(second.address)
       await page.getByRole('button', { name: text.save }).click()
       await expect(page.locator('p[role="alert"]')).toBeVisible()
-      await expect(page.getByLabel(text.address)).toHaveValue(second.domain)
+      await expect(page.getByLabel(text.address, { exact: true })).toHaveValue(second.address)
     })
 
     test('keeps the feeds that do not answer in a filter of their own, and is closed to an admin without the permissions', async ({
