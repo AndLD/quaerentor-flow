@@ -19,7 +19,14 @@ describe('the counts of the posts in the store', () => {
     randomUUID()
   ]
 
-  async function run(id: string, botId: string, userId: string, at: Date, state: string, trigger = 'schedule') {
+  async function run(
+    id: string,
+    botId: string,
+    userId: string,
+    at: Date,
+    state: string,
+    trigger = 'schedule'
+  ): Promise<void> {
     await database.run.create({
       data: { id, botId, userId, botVersion: 1, trigger, state, stages: {}, createdAt: at, updatedAt: at }
     })
