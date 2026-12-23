@@ -2019,6 +2019,27 @@
       "reminded": "Вам нагадали о {when}.",
       "ageHours": "{count, plural, one {# годину} few {# години} many {# годин} other {# години}}",
       "ageDays": "{count, plural, one {# добу} few {# доби} many {# діб} other {# доби}}"
+    },
+    "statistics": {
+      "title": "Статистика",
+      "lead": "Що сталося з дописами цього бота від початку кожної доби за часовим поясом сервісу. Перегляди й проби не враховано.",
+      "table": "За періоди",
+      "channels": "По каналах",
+      "channel": "Канал",
+      "count": "Що",
+      "sent": "опубліковано {published}, знято {deleted}",
+      "periods": {
+        "today": "Сьогодні",
+        "last7Days": "7 днів",
+        "last30Days": "30 днів"
+      },
+      "counts": {
+        "found": "Знайдено новин",
+        "taken": "Узято новин",
+        "published": "Опубліковано дописів",
+        "rejected": "Запусків без допису",
+        "deleted": "Знято дописів"
+      }
     }
   },
   "Guide": {

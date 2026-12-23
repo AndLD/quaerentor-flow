@@ -5,7 +5,9 @@ import type { Database } from '../database/index.js'
 import type { Clock, JobQueue } from '@quaerentor/kernel'
 import { CLOCK, DATABASE, JOB_QUEUE } from '../nest/index.js'
 import {
+  POST_STATISTICS,
   PUBLICATIONS,
+  type PostStatistics,
   type Publications,
   PublishingModule,
   RUN_ERASER,
@@ -52,9 +54,9 @@ import { AdminPostsController } from './interfaces/admin-posts.controller.js'
     },
     {
       provide: ADMIN_POSTS,
-      useFactory: (database: Database, publications: Publications, clock: Clock) =>
-        new AdminPosts(new PrismaAdminPostStore(database), publications, clock),
-      inject: [DATABASE, PUBLICATIONS, CLOCK]
+      useFactory: (database: Database, publications: Publications, statistics: PostStatistics) =>
+        new AdminPosts(new PrismaAdminPostStore(database), publications, statistics),
+      inject: [DATABASE, PUBLICATIONS, POST_STATISTICS]
     }
   ]
 })
