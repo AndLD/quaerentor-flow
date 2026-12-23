@@ -79,7 +79,7 @@ describe("the API's review of a post before it is published (task 24.1)", () => 
         createdAt: now
       }
     })
-    await runs.complete(runId, STAGE.Writing, RUN_STATE.AwaitingReview)
+    await runs.complete(runId, STAGE.Writing, RUN_STATE.AwaitingReview, undefined, bot.configuration.reviewRules)
     return runId
   }
 
@@ -112,9 +112,14 @@ describe("the API's review of a post before it is published (task 24.1)", () => 
     await drop()
   })
 
-  const botOf = async (): Promise<Bot> =>
+  const botOf = async (reviewRules?: unknown): Promise<Bot> =>
     botSchema.parse(
-      (await call('POST', '/bots', { name: 'News', configuration: { ...owner, reviewBeforePublishing: true } })).body
+      (
+        await call('POST', '/bots', {
+          name: 'News',
+          configuration: { ...owner, reviewBeforePublishing: true, ...(reviewRules !== undefined && { reviewRules }) }
+        })
+      ).body
     )
 
   it('keeps the switch with the bot’s settings, off for a bot that does not name it', async () => {
@@ -274,5 +279,103 @@ describe("the API's review of a post before it is published (task 24.1)", () => 
     expect([refused.status, code(refused)]).toEqual([422, 'review_edit_refused'])
     for (const user of [BOB, ADMIN]) expect((await call('POST', path, { edits: [] }, user)).status).toBe(404)
     expect(await database.runReview.findUniqueOrThrow({ where: { runId } })).toMatchObject({ state: 'waiting' })
+  })
+
+  describe('the rules of the wait (task 24.4)', () => {
+    const rules = { waitHours: 24, noExpiry: false, atEnd: 'drop', freeItems: false }
+
+    it('keeps a day, then dropped, the items kept, for a bot that does not name them, and what a bot names, for each bot', async () => {
+      const plain = botSchema.parse((await call('POST', '/bots', { name: 'Own', configuration: owner })).body)
+      const chosen = await botOf({ waitHours: 6, noExpiry: false, atEnd: 'publish', freeItems: false })
+
+      expect(plain.configuration.reviewRules).toEqual(rules)
+      expect(chosen.configuration.reviewRules).toEqual({
+        waitHours: 6,
+        noExpiry: false,
+        atEnd: 'publish',
+        freeItems: false
+      })
+      const read = botSchema.parse((await call('GET', `/bots/${chosen.id}`)).body)
+      expect(read.configuration.reviewRules.atEnd).toBe('publish')
+    })
+
+    it('refuses the choices that do not fit together, and a time out of range, with the reason', async () => {
+      for (const [bad, field] of [
+        [{ ...rules, noExpiry: true, atEnd: 'publish' }, 'reviewRules.noExpiry'],
+        [{ ...rules, noExpiry: true, freeItems: true }, 'reviewRules.noExpiry'],
+        [{ ...rules, atEnd: 'publish', freeItems: true }, 'reviewRules.freeItems'],
+        [{ ...rules, waitHours: 0 }, 'reviewRules.waitHours'],
+        [{ ...rules, waitHours: 169 }, 'reviewRules.waitHours']
+      ] as const) {
+        const refused = await call('POST', '/bots', {
+          name: 'Bad',
+          configuration: { ...owner, reviewBeforePublishing: true, reviewRules: bad }
+        })
+        expect([refused.status, code(refused)]).toEqual([400, 'validation_failed'])
+        expect(JSON.stringify(refused.body)).toContain(field)
+      }
+    })
+
+    it('shows the rules a post waits under with it, until when or with no end, and changes none of a post that waits when the bot’s settings change', async () => {
+      const bot = await botOf({ waitHours: 2, noExpiry: false, atEnd: 'drop', freeItems: true })
+      const noEnd = await botOf({ waitHours: 3, noExpiry: true, atEnd: 'drop', freeItems: false })
+      const runId = await waitingRun(bot)
+      const waitsOn = await waitingRun(noEnd)
+      await call('PUT', `/bots/${bot.id}`, {
+        name: 'News',
+        version: bot.version,
+        configuration: { ...bot.configuration, reviewRules: rules }
+      })
+
+      const detail = runDetailSchema.parse((await call('GET', `/bots/${bot.id}/runs/${runId}`)).body)
+      const none = runDetailSchema.parse((await call('GET', `/bots/${noEnd.id}/runs/${waitsOn}`)).body)
+
+      expect(detail.run.review).toMatchObject({
+        waitHours: 2,
+        atEnd: 'drop',
+        freeItems: true,
+        itemsFreed: false,
+        byWait: false
+      })
+      expect(Date.parse(detail.run.review?.expiresAt ?? '') - Date.now()).toBeLessThan(2 * HOUR + 60_000)
+      expect(none.run.review).toMatchObject({ waitHours: 3, state: 'waiting' })
+      expect(none.run.review?.expiresAt).toBeUndefined()
+    })
+
+    it('lets the user publish a post with no expiry long after the bot’s waiting time, and discard one with the items freed', async () => {
+      const noEnd = await botOf({ waitHours: 1, noExpiry: true, atEnd: 'drop', freeItems: false })
+      const freeing = await botOf({ waitHours: 1, noExpiry: false, atEnd: 'drop', freeItems: true })
+      const first = await waitingRun(noEnd)
+      const second = await waitingRun(freeing)
+      await database.item.create({
+        data: {
+          id: '00000000-0000-4000-8000-0000000000f1',
+          botId: freeing.id,
+          runId: second,
+          title: 't',
+          link: 'https://example.com/x',
+          normalizedLink: 'https://example.com/x',
+          source: 's',
+          summary: 's',
+          publishedAt: now,
+          foundBy: [],
+          topicId: 't',
+          importance: 1,
+          createdAt: now
+        }
+      })
+      await database.runReview.update({
+        where: { runId: first },
+        data: { createdAt: new Date(now.getTime() - 400 * 24 * HOUR) }
+      })
+
+      const published = await call('POST', `/bots/${noEnd.id}/runs/${first}/review/publish`, { edits: [] })
+      const discarded = await call('POST', `/bots/${freeing.id}/runs/${second}/review/discard`)
+
+      expect(published.status).toBe(200)
+      expect(discarded.status).toBe(200)
+      expect(runSchema.parse(discarded.body).review).toMatchObject({ state: 'discarded', itemsFreed: true })
+      expect(await database.item.count({ where: { runId: second, freedAt: { not: null } } })).toBe(1)
+    })
   })
 })

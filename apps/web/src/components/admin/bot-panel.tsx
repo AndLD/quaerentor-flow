@@ -61,6 +61,16 @@ export function BotPanel({
             {t('channels', { channels: configuration.destinations.map(({ channel }) => channel).join(', ') || '—' })}
           </li>
           <li>{t('schedule', { times: configuration.schedule.times.join(', '), zone: configuration.timeZone })}</li>
+          <li>
+            {configuration.reviewBeforePublishing
+              ? t('review', {
+                  hours: configuration.reviewRules.waitHours,
+                  noExpiry: String(configuration.reviewRules.noExpiry),
+                  atEnd: configuration.reviewRules.atEnd,
+                  freeItems: String(configuration.reviewRules.freeItems)
+                })
+              : t('reviewOff')}
+          </li>
           <li className="flex items-center gap-1">
             {t('fixedItems', { count: configuration.topics.reduce((sum, topic) => sum + topic.fixedItems.length, 0) })}
             <FixedItemsHelp />

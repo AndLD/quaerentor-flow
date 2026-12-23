@@ -4,6 +4,8 @@ import {
   API_ERROR_CODE,
   DIGEST_CHANNEL,
   publishReviewSchema,
+  REVIEW_AT_END,
+  type Review,
   type ReviewBlock,
   type RunDetail,
   type ReviewPreview
@@ -18,6 +20,7 @@ import { PostMessage } from '@/components/bots/post/post-messages'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
+import { ReviewRules } from '@/components/bots/runs/review-rules'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
@@ -61,13 +64,14 @@ export function ReviewCard({
   botId,
   runId,
   posts,
-  expiresAt,
+  review,
   timeZone
 }: {
   botId: string
   runId: string
   posts: readonly ShownPost[]
-  expiresAt: string
+  /** The review of the waiting post, with the rules it waits under. */
+  review: Review
   timeZone: string
 }): JSX.Element {
   const t = useTranslations('Runs.review')
@@ -154,8 +158,14 @@ export function ReviewCard({
     )
   }
 
+  const leadOf = (): string => {
+    if (review.expiresAt === undefined) return t('leadNoExpiry')
+    return t(review.atEnd === REVIEW_AT_END.Publish ? 'leadPublish' : 'lead', { until: when(review.expiresAt) })
+  }
+
   return (
-    <SettingsCard title={t('title')} lead={t('lead', { until: when(expiresAt) })}>
+    <SettingsCard title={t('title')} lead={leadOf()}>
+      <ReviewRules review={review} timeZone={timeZone} />
       {posts.map((post) => (
         <ChannelPost
           key={post.destinationId}

@@ -462,7 +462,9 @@
       "created": "Made",
       "actions": "Actions"
     },
-    "fixedItems": "Fixed items: {count}"
+    "fixedItems": "Fixed items: {count}",
+    "reviewOff": "Review before publishing: off",
+    "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}"
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -1055,7 +1057,9 @@
         "close": "The runs must be at least {hours} hours apart, over midnight too.",
         "days": "Enter a whole number of days from 1 to 365.",
         "daysLimit": "Your plan allows at most {limit, plural, one {# day} other {# days}}.",
-        "lookBack": "Enter a whole number of hours from 1 to {window}."
+        "lookBack": "Enter a whole number of hours from 1 to {window}.",
+        "reviewHours": "Enter a whole number of hours from 1 to {max}.",
+        "reviewRules": "These choices do not fit together: a post with no expiry cannot be published or dropped at its end, and the items of a post published at its end are not freed."
       },
       "window": "Time window",
       "windowLead": "A run takes what appeared since the end of the last one, at most this far back.",
@@ -1065,7 +1069,21 @@
       "review": "Review before publishing",
       "reviewLead": "By default the bot publishes each post on its own. Switch this on to see each post first: it waits for you, you may change its text, and you publish or discard it.",
       "reviews": "Wait for my review before publishing",
-      "reviewOn": "A post waits for you for 24 hours from when it was written. Then it expires and is never published by itself. A later run does not wait for it, and its items are not taken again.",
+      "reviewOn": "A post waits for you from when it was written, for as long as you set below. A later run does not wait for it. A change here changes only the posts written after it.",
+      "reviewHours": "How long a post waits, hours",
+      "reviewHoursHint": "From 1 hour to {max} hours (7 days). 24 hours unless you change it.",
+      "reviewHoursRemind": "With no expiry this is the time after which you are reminded once that the post still waits.",
+      "reviewNoExpiry": "No expiry: a post waits until I publish or discard it",
+      "reviewAtEnd": "At the end of the wait",
+      "reviewAtEndHint": "Drop the post: it is never published and stays in the list as expired. Or publish it by itself, as it stands, to the channels that are live at that moment.",
+      "reviewAtEndNoExpiry": "A post with no expiry has no end, so there is nothing to drop or publish.",
+      "reviewFreesItems": "Free the items of a dropped post, so that a later run may take them again",
+      "reviewItemsHint": "By default the items of a dropped post stay taken and are skipped for good. Freeing them applies to a post that expires and to one you discard; a later run takes them again if they still fall in its time window. It cannot be used with publishing at the end or with no expiry.",
+      "reviewKept": "The items of a post that is published are always kept as taken.",
+      "atEnd": {
+        "drop": "Drop the post",
+        "publish": "Publish it by itself"
+      },
       "reviewOff": "The bot publishes each post as soon as it is written."
     },
     "channels": {
@@ -1583,9 +1601,11 @@
         "waitsUntil": "Waits for your review until {until}",
         "published": "{who, select, you {You} other {The bot’s user}} published it, {when}",
         "discarded": "{who, select, you {You} other {The bot’s user}} discarded it, {when}",
-        "expired": "Not reviewed in 24 hours: it was never published",
+        "expired": "Not reviewed in time: it was dropped and never published",
         "edited": "Changed before it was published",
-        "unchanged": "Published as it was written"
+        "unchanged": "Published as it was written",
+        "publishedAtEnd": "Published by itself at the end of its wait, not by a person",
+        "waitsNoEnd": "Waits for your review, with no expiry"
       }
     },
     "stage": {
@@ -1719,11 +1739,13 @@
       "title": "{count, plural, one {A post waits for your review} other {# posts wait for your review}}",
       "lead": "Open a post to read it, change its text and publish or discard it.",
       "post": "The post of {when}",
-      "until": "Waits until {until}, then it expires"
+      "until": "Waits until {until}, then it is dropped",
+      "untilPublish": "Waits until {until}, then it is published by itself",
+      "noExpiry": "No expiry: waiting for {age}"
     },
     "review": {
       "title": "A post waits for your review",
-      "lead": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It waits until {until}; then it expires and is never published by itself.",
+      "lead": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It waits until {until}; then it is dropped and never published.",
       "count": "{count, plural, one {# message} other {# messages}}",
       "edit": "Change the text of {channel}",
       "editHint": "Each line is Telegram’s text with its formatting. Select a part of a line and press a button to format it. Write & as &amp;, < as &lt; and > as &gt;. The preview above shows what the channel will get.",
@@ -1757,7 +1779,21 @@
       "working": "Working…",
       "leave": "You changed the text and did not publish it. Leave this page and lose the change?",
       "publishButton": "Publish",
-      "discardButton": "Discard"
+      "discardButton": "Discard",
+      "leadPublish": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It waits until {until}; then it is published by itself, as it stands then, to the channels that are live at that moment.",
+      "leadNoExpiry": "Each channel’s post is shown as the channel will show it. Change its text if you wish, then publish it or discard it. It has no expiry: it waits until you decide."
+    },
+    "rules": {
+      "wait": "{hours, plural, one {It waits # hour} other {It waits # hours}} from when it was written.",
+      "waitNoExpiry": "No expiry: it waits until you decide. You are reminded once after {hours, plural, one {# hour} other {# hours}}.",
+      "endDrop": "At the end of the wait it is dropped and never published.",
+      "endPublish": "At the end of the wait it is published by itself, as it stands, to the channels that are live then.",
+      "itemsKept": "The items of a dropped post stay taken.",
+      "itemsFreed": "The items of a dropped post are freed: a later run may take them again.",
+      "wereFreed": "Its items were freed, so a later run may take them again.",
+      "reminded": "You were reminded at {when}.",
+      "ageHours": "{count, plural, one {# hour} other {# hours}}",
+      "ageDays": "{count, plural, one {# day} other {# days}}"
     }
   },
   "Guide": {
@@ -2433,6 +2469,8 @@
     "settingsLink": "Notification settings",
     "openChannels": "Open the bot’s channels",
     "waitsUntil": "Waits until {until}",
+    "stillWaits": "Still waits for your review",
+    "waitsNoEnd": "Waits for you to publish or discard it",
     "openToReview": "Open the post to review it"
   },
   "NotificationSettings": {

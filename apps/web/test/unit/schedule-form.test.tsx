@@ -74,12 +74,79 @@ describe('the form of the schedule and the retention', () => {
     expect(box).not.toBeChecked()
     expect(screen.getByText('The bot publishes each post as soon as it is written.')).toBeVisible()
     fireEvent.click(box)
-    expect(screen.getByText(/waits for you for 24 hours/)).toBeVisible()
+    expect(screen.getByText(/A post waits for you from when it was written/)).toBeVisible()
+    expect(screen.getByLabelText('How long a post waits, hours')).toHaveValue('24')
     press('Save')
 
     await waitFor(() => {
       expect(asked[0]).toMatchObject({ body: { configuration: { reviewBeforePublishing: true } } })
     })
+  })
+
+  it('sets how long a post waits, no expiry, what happens at the end and whether the items are freed, and sends them with the bot (task 24.4)', async () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot) })
+    renderIn('en', form())
+    expect(screen.queryByLabelText('How long a post waits, hours')).toBeNull()
+    fireEvent.click(screen.getByLabelText('Wait for my review before publishing'))
+
+    type('How long a post waits, hours', '6')
+    fireEvent.change(screen.getByLabelText('At the end of the wait'), { target: { value: 'publish' } })
+    // Publishing at the end cannot free the items of a post that is dropped
+    expect(
+      screen.getByLabelText('Free the items of a dropped post, so that a later run may take them again')
+    ).toBeDisabled()
+    press('Save')
+
+    await waitFor(() => {
+      expect(asked[0]).toMatchObject({
+        body: {
+          configuration: {
+            reviewBeforePublishing: true,
+            reviewRules: { waitHours: 6, noExpiry: false, atEnd: 'publish', freeItems: false }
+          }
+        }
+      })
+    })
+  })
+
+  it('offers no end and no freeing with no expiry, and sends the items freed for a dropped post', async () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot) })
+    renderIn('en', form())
+    fireEvent.click(screen.getByLabelText('Wait for my review before publishing'))
+    const free = screen.getByLabelText('Free the items of a dropped post, so that a later run may take them again')
+
+    fireEvent.click(free)
+    expect(free).toBeChecked()
+    fireEvent.click(screen.getByLabelText('No expiry: a post waits until I publish or discard it'))
+    expect(free).toBeDisabled()
+    expect(free).not.toBeChecked()
+    expect(screen.getByLabelText('At the end of the wait')).toBeDisabled()
+    expect(screen.getByLabelText('How long a post waits, hours')).toHaveAccessibleDescription(
+      'With no expiry this is the time after which you are reminded once that the post still waits.'
+    )
+    fireEvent.click(screen.getByLabelText('No expiry: a post waits until I publish or discard it'))
+    fireEvent.click(free)
+    press('Save')
+
+    await waitFor(() => {
+      expect(asked[0]).toMatchObject({
+        body: { configuration: { reviewRules: { waitHours: 24, noExpiry: false, atEnd: 'drop', freeItems: true } } }
+      })
+    })
+  })
+
+  it('refuses a time of the wait out of range before it sends, and says so in Ukrainian', () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot) })
+    renderIn('uk', form())
+    fireEvent.click(screen.getByLabelText('Чекати на мою перевірку перед публікацією'))
+
+    type('Скільки допис чекає, годин', '200')
+    press('Зберегти')
+
+    expect(screen.getByLabelText('Скільки допис чекає, годин')).toHaveAccessibleDescription(
+      'Введіть ціле число годин від 1 до 168.'
+    )
+    expect(asked).toEqual([])
   })
 
   it('switches the deletion off, with no period shown', async () => {

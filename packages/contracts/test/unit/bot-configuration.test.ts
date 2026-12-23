@@ -509,3 +509,51 @@ describe('the feed addresses that are not HTTPS', () => {
     expect(insecureFeedsOf(sources)).toEqual(['HTTP://a.example/rss', 'http://news.example/rss'])
   })
 })
+
+describe('the rules of the wait for a post that is reviewed (task 24.4)', () => {
+  const withRules = (reviewRules: unknown): Json => ({ ...clone(owner), reviewBeforePublishing: true, reviewRules })
+  const rules = { waitHours: 24, noExpiry: false, atEnd: 'drop', freeItems: false }
+
+  it('read as a day, then dropped, the items kept, in a configuration stored before them', () => {
+    const parsed = botConfigurationSchema.parse(without(owner, 'reviewRules'))
+
+    expect(parsed.reviewRules).toEqual(rules)
+  })
+
+  it('take a time from an hour to a week, and refuse any other, or a part of an hour', () => {
+    for (const waitHours of [1, 24, 168]) {
+      expect(botConfigurationSchema.safeParse(withRules({ ...rules, waitHours })).success).toBe(true)
+    }
+    for (const waitHours of [0, 169, -3, 1.5, '24']) {
+      expect(problemsOf(botConfigurationSchema.safeParse(withRules({ ...rules, waitHours })))).toHaveLength(1)
+    }
+  })
+
+  it('take publishing at the end, the freeing of the items of a dropped post, and no expiry on its own', () => {
+    for (const change of [
+      { atEnd: 'publish' },
+      { freeItems: true },
+      { noExpiry: true },
+      { noExpiry: true, waitHours: 168 }
+    ]) {
+      expect(botConfigurationSchema.safeParse(withRules({ ...rules, ...change })).success).toBe(true)
+    }
+    expect(botConfigurationSchema.safeParse(withRules({ ...rules, atEnd: 'keep' })).success).toBe(false)
+  })
+
+  it('refuse the choices that do not fit together, with the reason', () => {
+    expect(
+      problemsOf(botConfigurationSchema.safeParse(withRules({ ...rules, noExpiry: true, atEnd: 'publish' })))
+    ).toEqual(['reviewRules.noExpiry: a post with no expiry has no end to publish at'])
+    expect(
+      problemsOf(botConfigurationSchema.safeParse(withRules({ ...rules, noExpiry: true, freeItems: true })))
+    ).toEqual(['reviewRules.noExpiry: a post with no expiry is never dropped, so there is nothing to free'])
+    expect(
+      problemsOf(botConfigurationSchema.safeParse(withRules({ ...rules, atEnd: 'publish', freeItems: true })))
+    ).toEqual(['reviewRules.freeItems: the items of a post that is published at the end are not freed'])
+  })
+
+  it('refuse a field that is not one of the rules', () => {
+    expect(botConfigurationSchema.safeParse(withRules({ ...rules, extra: 1 })).success).toBe(false)
+  })
+})

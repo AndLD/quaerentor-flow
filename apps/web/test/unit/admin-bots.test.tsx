@@ -9,7 +9,7 @@ import type {
   RunToClear
 } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import BotsPage from '../../src/app/[locale]/admin/bots/page'
 import BotPage from '../../src/app/[locale]/admin/bots/[botId]/page'
 import AdminRunPage from '../../src/app/[locale]/admin/bots/[botId]/runs/[runId]/page'
@@ -96,8 +96,8 @@ const configuration = {
   schedule: { times: ['09:00', '18:00'] },
   timeZone: 'Europe/Kyiv'
 }
-const detail = (rest: Partial<AdminBot> = {}): AdminBotDetail =>
-  ({ bot: bot(rest), configuration }) as unknown as AdminBotDetail
+const detail = (rest: Partial<AdminBot> = {}, settings: object = {}): AdminBotDetail =>
+  ({ bot: bot(rest), configuration: { ...configuration, ...settings } }) as unknown as AdminBotDetail
 const report = (rest: Partial<Run> = {}): RunDetail => ({
   run: run(rest),
   topics: [],
@@ -264,6 +264,32 @@ describe("a bot's page", () => {
     expect(
       screen.getAllByRole('link').some((link) => link.getAttribute('href') === `/en/admin/bots/${BOT}/runs/${RUN}`)
     ).toBe(true)
+  })
+
+  it('says what a bot does with a post that waits for review: off, the rules of a wait that ends, and a wait with no end (task 24.4)', async () => {
+    const rules = { waitHours: 6, noExpiry: false, atEnd: 'drop', freeItems: false }
+    const shown = async (settings: object): Promise<void> => {
+      mockGet.mockImplementation((path: string) =>
+        Promise.resolve(
+          path.endsWith('/runs')
+            ? { data: { runs: [] }, response: { status: 200 } }
+            : { data: detail({}, settings), response: { status: 200 } }
+        )
+      )
+      renderIn('en', await BotPage({ params: params() }))
+    }
+
+    await shown({ reviewBeforePublishing: false })
+    expect(screen.getByText('Review before publishing: off')).toBeInTheDocument()
+    cleanup()
+    await shown({ reviewBeforePublishing: true, reviewRules: { ...rules, freeItems: true } })
+    expect(screen.getByText('Review before publishing: waits 6 h, then dropped, its items freed')).toBeInTheDocument()
+    cleanup()
+    await shown({ reviewBeforePublishing: true, reviewRules: { ...rules, atEnd: 'publish' } })
+    expect(screen.getByText('Review before publishing: waits 6 h, then published by itself')).toBeInTheDocument()
+    cleanup()
+    await shown({ reviewBeforePublishing: true, reviewRules: { ...rules, noExpiry: true } })
+    expect(screen.getByText('Review before publishing: no expiry, a reminder after 6 h')).toBeInTheDocument()
   })
 
   it('has no control and no runs for a viewer of bots alone, and tells a bot that has not run', async () => {

@@ -12,6 +12,7 @@ import {
   UseGuards
 } from '@nestjs/common'
 import { API_ERROR_CODE, type Run, type RunList } from '@quaerentor/contracts'
+import { REVIEW_STATE } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer } from '../../nest/index.js'
 import { RUNS, type Runs } from '../application/runs.js'
@@ -48,8 +49,15 @@ export function runAnswerOf(run: StoredRun): Run {
     ...(review && {
       review: {
         state: review.state,
-        expiresAt: review.expiresAt.toISOString(),
+        waitHours: review.waitHours,
+        atEnd: review.atEnd,
+        freeItems: review.freeItems,
+        itemsFreed: review.itemsFreed,
+        // A post published with no person to decide it was published by the end of its wait
+        byWait: review.state === REVIEW_STATE.Published && review.decidedBy === undefined,
         edited: review.edited,
+        ...(review.expiresAt && { expiresAt: review.expiresAt.toISOString() }),
+        ...(review.remindedAt && { remindedAt: review.remindedAt.toISOString() }),
         ...(review.decidedAt && { decidedAt: review.decidedAt.toISOString() }),
         ...(review.decidedBy && { decidedBy: review.decidedBy })
       }

@@ -480,7 +480,7 @@ describe('the parts of the emails over a store', () => {
 describe('the notification that a post waits for review (task 24.3)', () => {
   const waits = {
     template: NOTIFICATION_KIND.PostAwaitsReview,
-    params: { botName: 'Energy', botId: 'b1', runId: 'r1', until: '2026-12-23T10:00:00.000Z' },
+    params: { botName: 'Energy', botId: 'b1', runId: 'r1', until: '2026-12-23T10:00:00.000Z', waitHours: '24' },
     siteUrl: SITE
   } as const
 
@@ -494,6 +494,20 @@ describe('the notification that a post waits for review (task 24.3)', () => {
     expect(en.text).toContain(`Open the post: ${SITE}/en/app/bots/b1/runs/r1`)
     expect(uk.subject).toBe('Quaerentor Flow: Допис чекає на вашу перевірку')
     expect(uk.text).toContain(`Відкрити допис: ${SITE}/uk/app/bots/b1/runs/r1`)
+  })
+
+  it('says how many hours the post waits, that one with no expiry has no end, and that a reminder is one: in both languages (task 24.4)', () => {
+    const three = renderEmail({ ...waits, params: { ...waits.params, waitHours: '3' }, language: 'en' })
+    const noEnd = renderEmail({ ...waits, params: { botName: 'Energy', botId: 'b1', runId: 'r1' }, language: 'en' })
+    const reminder = renderEmail({ ...waits, params: { ...waits.params, reminder: 'true' }, language: 'en' })
+    const ukReminder = renderEmail({ ...waits, params: { ...waits.params, reminder: 'true' }, language: 'uk' })
+
+    expect(three.text).toContain('waits for 3 hours')
+    expect(noEnd.text).toContain('waits until you publish or discard it')
+    expect(reminder.subject).toBe('Quaerentor Flow: A post still waits for your review')
+    expect(reminder.text).toContain('still waits for your review')
+    expect(reminder.text).toContain(`Open the post: ${SITE}/en/app/bots/b1/runs/r1`)
+    expect(ukReminder.subject).toBe('Quaerentor Flow: Допис усе ще чекає на вашу перевірку')
   })
 
   it('opens the cabinet when the event names no run', () => {

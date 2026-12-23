@@ -1,10 +1,12 @@
 import {
   FINISHED_RUN_STATES,
+  REVIEW_AT_END,
   REVIEW_STATE,
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
   UNPUBLISHED_TRIGGERS,
+  type ReviewAtEnd,
   type ReviewState,
   type RunStage,
   type RunState,
@@ -16,7 +18,13 @@ import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import { reached, rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import type { ReviewDecision, RunRepository, StartOutcome, StartRequest } from '../application/run-repository.js'
+import type {
+  NewReview,
+  ReviewDecision,
+  RunRepository,
+  StartOutcome,
+  StartRequest
+} from '../application/run-repository.js'
 import {
   type ReviewEdit,
   RUN_FAILURE,
@@ -84,7 +92,13 @@ interface RunRow {
 
 interface ReviewRow {
   readonly state: string
-  readonly expiresAt: Date
+  readonly expiresAt: Date | null
+  readonly waitHours: number
+  readonly atEnd: string
+  readonly freeItems: boolean
+  readonly itemsFreed: boolean
+  readonly remindAt: Date | null
+  readonly remindedAt: Date | null
   readonly edited: boolean
   readonly edits: unknown
   readonly decidedBy: string | null
@@ -97,8 +111,15 @@ const WITH_REVIEW = { review: true } as const
 function reviewOf(row: ReviewRow): StoredReview {
   return {
     state: row.state as ReviewState,
-    expiresAt: row.expiresAt,
+    noExpiry: row.expiresAt === null,
+    waitHours: row.waitHours,
+    atEnd: row.atEnd as ReviewAtEnd,
+    freeItems: row.freeItems,
+    itemsFreed: row.itemsFreed,
     edited: row.edited,
+    ...(row.expiresAt !== null && { expiresAt: row.expiresAt }),
+    ...(row.remindAt !== null && { remindAt: row.remindAt }),
+    ...(row.remindedAt !== null && { remindedAt: row.remindedAt }),
     ...(row.decidedBy !== null && { decidedBy: row.decidedBy }),
     ...(row.decidedAt !== null && { decidedAt: row.decidedAt }),
     ...(row.edits !== null && { edits: row.edits as ReviewEdit[] })
@@ -343,7 +364,13 @@ export class PrismaRunRepository implements RunRepository {
         return skip(SKIP_REASON.Limit, RUN_FAILURE.Limit)
       const last = await transaction.run.findFirst({
         // A preview covers no window: the next run looks at the same items again
-        where: { botId, state: { in: COVERED }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } },
+        // The window of a post dropped with its items freed is not covered: a later run looks at it again (task 24.4)
+        where: {
+          botId,
+          state: { in: COVERED },
+          trigger: { notIn: [...UNPUBLISHED_TRIGGERS] },
+          NOT: { review: { is: { itemsFreed: true } } }
+        },
         orderBy: { createdAt: 'desc' },
         select: { windowTo: true }
       })
@@ -403,7 +430,7 @@ export class PrismaRunRepository implements RunRepository {
       at: Date
       attempts?: number
       skipReason?: SkipReason
-      reviewExpiresAt?: Date
+      review?: NewReview
     }
   ): Promise<StoredRun | null> {
     return this.database.$transaction(async (transaction) => {
@@ -425,14 +452,19 @@ export class PrismaRunRepository implements RunRepository {
         }
       })
       if (count === 0) return null
-      if (change.reviewExpiresAt !== undefined) {
+      if (change.review !== undefined) {
+        const { review } = change
         const row = await transaction.run.findUniqueOrThrow({ where: { id: runId }, select: { userId: true } })
         await transaction.runReview.create({
           data: {
             runId,
             userId: row.userId,
             state: REVIEW_STATE.Waiting,
-            expiresAt: change.reviewExpiresAt,
+            expiresAt: review.expiresAt ?? null,
+            waitHours: review.waitHours,
+            atEnd: review.atEnd,
+            freeItems: review.freeItems,
+            remindAt: review.remindAt ?? null,
             createdAt: change.at
           }
         })
@@ -443,45 +475,77 @@ export class PrismaRunRepository implements RunRepository {
 
   decideReview(runId: string, decision: ReviewDecision): Promise<StoredRun | null> {
     const { at } = decision
-    const published = decision.outcome === 'publish'
+    const published = decision.outcome === 'publish' || decision.outcome === 'publish-at-end'
+    const byWait = decision.outcome === 'publish-at-end' || decision.outcome === 'expire'
+    const state = published
+      ? REVIEW_STATE.Published
+      : decision.outcome === 'expire'
+        ? REVIEW_STATE.Expired
+        : REVIEW_STATE.Discarded
     return this.database.$transaction(async (transaction) => {
       const { count } = await transaction.runReview.updateMany({
-        where: { runId, state: REVIEW_STATE.Waiting, expiresAt: { gt: at } },
+        where: {
+          runId,
+          state: REVIEW_STATE.Waiting,
+          // A person decides while the post waits, the wait when its time is up: a post is decided once, by whichever comes first
+          ...(byWait ? { expiresAt: { lte: at } } : { OR: [{ expiresAt: null }, { expiresAt: { gt: at } }] })
+        },
         data: {
-          state: published ? REVIEW_STATE.Published : REVIEW_STATE.Discarded,
-          decidedBy: decision.by,
+          state,
           decidedAt: at,
-          ...(published && { edited: decision.edited, edits: json(decision.edits) })
+          ...('by' in decision && { decidedBy: decision.by }),
+          ...(decision.outcome === 'publish' && { edited: decision.edited, edits: json(decision.edits) })
         }
       })
       if (count === 0) return null
-      // A published post goes on as a run does between its writing and its publishing; a discarded one ends here
+      // A published post goes on as a run does between its writing and its publishing; a post dropped ends here
+      const to = published ? RUN_STATE.Writing : decision.outcome === 'expire' ? RUN_STATE.Expired : RUN_STATE.Discarded
       await transaction.run.updateMany({
         where: { id: runId, state: RUN_STATE.AwaitingReview },
-        data: { state: published ? RUN_STATE.Writing : RUN_STATE.Discarded, updatedAt: at }
+        data: { state: to, updatedAt: at }
       })
+      if (!published) await this.freeItemsOf(transaction, runId, at)
       return storedRunOf(await transaction.run.findUniqueOrThrow({ where: { id: runId }, include: WITH_REVIEW }))
     })
   }
 
-  expireReviews(at: Date): Promise<number> {
-    return this.database.$transaction(async (transaction) => {
-      const due = await transaction.runReview.findMany({
-        where: { state: REVIEW_STATE.Waiting, expiresAt: { lte: at } },
-        select: { runId: true }
-      })
-      const runIds = due.map(({ runId }) => runId)
-      if (runIds.length === 0) return 0
-      const { count } = await transaction.runReview.updateMany({
-        where: { runId: { in: runIds }, state: REVIEW_STATE.Waiting },
-        data: { state: REVIEW_STATE.Expired, decidedAt: at }
-      })
-      await transaction.run.updateMany({
-        where: { id: { in: runIds }, state: RUN_STATE.AwaitingReview },
-        data: { state: RUN_STATE.Expired, updatedAt: at }
-      })
-      return count
+  /** Frees the items of a dropped post when its rules say so: a later run may take them again. Within the transaction that dropped it. */
+  private async freeItemsOf(transaction: Prisma.TransactionClient, runId: string, at: Date): Promise<void> {
+    const { count } = await transaction.runReview.updateMany({
+      where: { runId, freeItems: true, atEnd: REVIEW_AT_END.Drop },
+      data: { itemsFreed: true }
     })
+    if (count > 0) await transaction.item.updateMany({ where: { runId, freedAt: null }, data: { freedAt: at } })
+  }
+
+  async dueReviews(at: Date, limit: number): Promise<StoredRun[]> {
+    const rows = await this.database.run.findMany({
+      where: { review: { is: { state: REVIEW_STATE.Waiting, expiresAt: { lte: at } } } },
+      orderBy: { review: { expiresAt: 'asc' } },
+      take: limit,
+      include: WITH_REVIEW
+    })
+    return rows.map(storedRunOf)
+  }
+
+  async claimReminders(at: Date, limit: number): Promise<StoredRun[]> {
+    const due = await this.database.runReview.findMany({
+      where: { state: REVIEW_STATE.Waiting, expiresAt: null, remindedAt: null, remindAt: { lte: at } },
+      orderBy: { remindAt: 'asc' },
+      take: limit,
+      select: { runId: true }
+    })
+    const claimed: StoredRun[] = []
+    for (const { runId } of due) {
+      const { count } = await this.database.runReview.updateMany({
+        where: { runId, state: REVIEW_STATE.Waiting, remindedAt: null },
+        data: { remindedAt: at }
+      })
+      if (count === 0) continue
+      const run = await this.find(runId)
+      if (run !== null) claimed.push(run)
+    }
+    return claimed
   }
 
   async isBlocked(userId: string): Promise<boolean> {

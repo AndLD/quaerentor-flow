@@ -1,4 +1,10 @@
-import { BOT_LANGUAGE, type BotLanguage, type BotProposal, type CreateBot } from '@quaerentor/contracts'
+import {
+  BOT_LANGUAGE,
+  type BotLanguage,
+  type BotProposal,
+  type CreateBot,
+  DEFAULT_REVIEW_RULES
+} from '@quaerentor/contracts'
 import { googleNewsSourceOf } from './default-sources'
 
 /** The one run a day of a new bot, in its time zone. */
@@ -21,7 +27,14 @@ const setupOf = (
   language: BotLanguage
 ): Pick<
   CreateBot['configuration'],
-  'languageNotes' | 'sources' | 'schedule' | 'itemLimit' | 'retention' | 'reviewBeforePublishing' | 'destinations'
+  | 'languageNotes'
+  | 'sources'
+  | 'schedule'
+  | 'itemLimit'
+  | 'retention'
+  | 'reviewBeforePublishing'
+  | 'reviewRules'
+  | 'destinations'
 > => ({
   languageNotes: [],
   sources: {
@@ -33,6 +46,7 @@ const setupOf = (
   itemLimit: 30,
   retention: { enabled: false, days: RETENTION_DAYS },
   reviewBeforePublishing: false,
+  reviewRules: DEFAULT_REVIEW_RULES,
   destinations: []
 })
 

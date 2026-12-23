@@ -16,6 +16,7 @@ import {
   type Notifier,
   describeError,
   PassingFailure,
+  REVIEW_AT_END,
   REVIEW_STATE,
   RUN_STATE,
   type RunState,
@@ -46,6 +47,7 @@ import {
   type DigestOutlet,
   nameBlock
 } from './digest-delivery.js'
+import { anyLiveChannel } from './live-channels.js'
 import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './network-publisher.js'
 import type { RunEraser } from './run-eraser.js'
 
@@ -90,6 +92,9 @@ type RunToSend = Pick<StoredRun, 'userId' | 'botId' | 'id'>
 
 /** The name of a destination that the bot cannot post in, which goes on until a post goes out there. */
 const lostAccess = (botId: string, destinationId: string): string => `bot-token:${botId}:${destinationId}`
+
+/** The most posts the end of whose wait, or whose reminder, one pass of the maintenance job settles; the rest wait for the next pass. */
+const SETTLED_PER_PASS = 200
 
 /**
  * The third stage of a run (0.1.0's publisher, per bot): each destination's post sent to its channel with the bot's own token, split by
@@ -153,11 +158,31 @@ export class PublishingStage {
     }
   }
 
-  /** Ends the waiting of the posts whose 24 hours are up (a job of the maintenance queue): they are never published; how many. */
-  async expireReviews(): Promise<number> {
-    const expired = await this.runs.expireReviews()
-    if (expired > 0) this.log.info({ expired }, 'posts that waited for review expired')
-    return expired
+  /**
+   * Ends the waiting of the posts whose time is up, and reminds of the posts that wait with no expiry (a job of the maintenance queue, task 24.4):
+   * a post is published by itself to the channels live now or dropped, by the rules it was written under, with its items freed or kept; a post
+   * whose rules say publish but that has no live channel left is dropped, its items kept. A person's decision that came first stands, the
+   * conditional update of the review decides once. How many posts were ended.
+   */
+  async settleReviews(): Promise<number> {
+    const at = this.clock.now()
+    let ended = 0
+    for (const run of await this.runs.dueReviews(SETTLED_PER_PASS)) {
+      try {
+        const publish =
+          run.review?.atEnd === REVIEW_AT_END.Publish && (await anyLiveChannel(this.bots, this.writings, run))
+        const decided = await this.runs.decideReview(run.id, { outcome: publish ? 'publish-at-end' : 'expire', at })
+        if (decided === null) continue
+        ended += 1
+        if (publish) await this.runs.sendStage(decided, STAGE.Publishing)
+      } catch (error) {
+        // One post that cannot be settled holds back no other; the next pass tries it again
+        this.log.error({ runId: run.id, error: describeError(error) }, "the end of a post's wait was not settled")
+      }
+    }
+    if (ended > 0) this.log.info({ ended }, 'posts that waited for review ended their wait')
+    await this.runs.remindReviews(SETTLED_PER_PASS)
+    return ended
   }
 
   /** Sets the written posts of a run that waited for review to the text its user left of them. */

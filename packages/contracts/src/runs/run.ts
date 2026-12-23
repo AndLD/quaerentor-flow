@@ -2,6 +2,7 @@ import {
   CANDIDATE_FATE,
   DEFAULT_RUNNER_GROUP,
   DELIVERY_STATE,
+  REVIEW_AT_END,
   REVIEW_STATE,
   RUN_STATE,
   RUN_TRIGGER,
@@ -27,15 +28,30 @@ const stageSchema = z.object({
   busy: z.boolean().optional()
 })
 
-/** Where a run's post stands in its review (task 24.1): until when it waits, or who decided and whether the text was changed. */
+/**
+ * Where a run's post stands in its review (task 24.1): until when it waits, or who decided and whether the text was changed. It carries the
+ * rules the post was written under (task 24.4), which later changes of the bot's settings do not touch.
+ */
 export const reviewSchema = z.object({
   state: z.enum(REVIEW_STATE),
-  /** When the post expires, 24 hours after it was written. */
-  expiresAt: z.iso.datetime(),
+  /** When the post expires; none for a post written with no expiry. */
+  expiresAt: z.iso.datetime().optional(),
+  /** The hours the post waits, or after which its user is reminded once when it has no expiry. */
+  waitHours: z.number().int(),
+  /** What is done with the post at the end of its wait. */
+  atEnd: z.enum(REVIEW_AT_END),
+  /** Whether the items of the post are freed when it is dropped. */
+  freeItems: z.boolean(),
+  /** The items of the post were freed, so that a later run may take them again. */
+  itemsFreed: z.boolean(),
+  /** When a post with no expiry was reminded of; none before. */
+  remindedAt: z.iso.datetime().optional(),
   /** When it was published or discarded, or expired. */
   decidedAt: z.iso.datetime().optional(),
-  /** The user who published or discarded it; none for a post that waits or expired. */
+  /** The user who published or discarded it; none for a post that waits, expired, or was published at the end of its wait. */
   decidedBy: z.uuid().optional(),
+  /** The post was published by itself at the end of its wait, not by a person. */
+  byWait: z.boolean(),
   /** The user changed the text before publishing it. */
   edited: z.boolean()
 })

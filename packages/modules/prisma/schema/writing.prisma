@@ -17,6 +17,8 @@ model Item {
   partId         String?  @map("part_id")
   importance     Float
   createdAt      DateTime @map("created_at") @db.Timestamptz(3)
+  /// When the post that listed it was dropped with its items freed (task 24.4): a later run of the bot may take it again; none for a taken item
+  freedAt        DateTime? @map("freed_at") @db.Timestamptz(3)
 
   @@index([botId, normalizedLink])
   @@index([botId, publishedAt])
