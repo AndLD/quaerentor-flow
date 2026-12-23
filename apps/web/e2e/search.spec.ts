@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { DOC_PAGES } from '../src/lib/site/doc-pages'
 import type { Language } from './support/account'
 import { SEARCH_CONSOLE_CODE, SEARCH_ORIGIN, SITE_URL, SUPPORT_SITE_URL } from './support/ports'
 
@@ -45,7 +46,9 @@ test.describe('a site with its address for the search engines', () => {
         LANGUAGES.flatMap((language) => [
           `${SEARCH_ORIGIN}/${language}`,
           `${SEARCH_ORIGIN}/${language}/terms`,
-          `${SEARCH_ORIGIN}/${language}/plans`
+          `${SEARCH_ORIGIN}/${language}/plans`,
+          `${SEARCH_ORIGIN}/${language}/docs`,
+          ...DOC_PAGES.map((page) => `${SEARCH_ORIGIN}/${language}/docs/${page}`)
         ])
       )
     )

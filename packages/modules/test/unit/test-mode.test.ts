@@ -207,6 +207,21 @@ describe('the test mode', () => {
     expect(addresses).toEqual(['hash of 203.0.113.7', undefined])
   })
 
+  it('counts an IPv6 address by its /64 network, as the sign-up does, and an IPv4 one as it is (I-167)', async () => {
+    const { mode, addresses } = setUp()
+
+    await mode.start(user, 'b', 'Europe/Kyiv', '2001:db8:1:2:aaaa:bbbb:cccc:dddd')
+    await mode.start(user, 'b', 'Europe/Kyiv', '2001:DB8:1:2::1')
+    await mode.start(user, 'b', 'Europe/Kyiv', '2001:db8:1:3::1')
+    await mode.start(user, 'b', 'Europe/Kyiv', '::ffff:203.0.113.7')
+
+    const [first, second, other, mapped] = addresses
+    expect(first).toBe(second)
+    expect(other).not.toBe(first)
+    expect(first).toBe('hash of 2001:db8:1:2::/64')
+    expect(mapped).toBe('hash of 203.0.113.7')
+  })
+
   it('refuses a bot whose topics are refused, or are not judged when no judgement of the day is left', async () => {
     const reason = async (fakes: Partial<Fakes>, botId = 'b'): Promise<unknown> => {
       const result = await setUp(fakes).mode.start(user, botId, 'Europe/Kyiv', undefined)

@@ -228,14 +228,27 @@ describe('TavilySearcher', () => {
   })
 
   it('tries again when the service does not answer in time', async () => {
+    // The test drives the time itself: the first call is given up the moment the server has it (the signal the product
+    // made is replaced by one that fires a `TimeoutError`), so no limit of the clock depends on the machine.
     const slow = new SlowThenFixtureStub()
     await slow.start()
     try {
+      let first = true
       const impatient = new TavilySearcher({
         apiKey: 'k',
         apiUrl: slow.url,
-        requestTimeoutMs: 50,
-        sleep: () => Promise.resolve()
+        sleep: () => Promise.resolve(),
+        fetch: (url, init) => {
+          if (!first) return fetch(url, { ...init, signal: undefined })
+          first = false
+          const timer = new AbortController()
+          void slow
+            .waitForRequest(() => true)
+            .then(() => {
+              timer.abort(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
+            })
+          return fetch(url, { ...init, signal: timer.signal })
+        }
       })
       await expect(impatient.search(QUERY, window)).resolves.toHaveLength(1)
       expect(slow.requests).toHaveLength(2)

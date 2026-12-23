@@ -228,18 +228,29 @@ describe('TavilyNewsSearcher', () => {
   })
 
   it('tries again when the service does not answer in time', async () => {
+    // The test drives the time itself: the first call is given up the moment the server has it (the signal the product
+    // made is replaced by one that fires a `TimeoutError`), so no limit of the clock depends on the machine.
     const slow = new SlowThenFixtureStub()
     await slow.start()
+    const realFetch = fetch
+    let first = true
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      if (!first) return realFetch(input, { ...init, signal: undefined })
+      first = false
+      const timer = new AbortController()
+      void slow
+        .waitForRequest(() => true)
+        .then(() => {
+          timer.abort(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
+        })
+      return realFetch(input, { ...init, signal: timer.signal })
+    })
     try {
-      const impatient = new TavilyNewsSearcher({
-        apiKey: 'k',
-        apiUrl: slow.url,
-        requestTimeoutMs: 50,
-        sleep: () => Promise.resolve()
-      })
+      const impatient = new TavilyNewsSearcher({ apiKey: 'k', apiUrl: slow.url, sleep: () => Promise.resolve() })
       await expect(impatient.search(QUERY, window)).resolves.toHaveLength(1)
       expect(slow.requests).toHaveLength(2)
     } finally {
+      fetchSpy.mockRestore()
       await slow.stop()
     }
   })

@@ -7,7 +7,7 @@ import {
   type TestRefusalAnswer,
   TEST_RESIDENCE
 } from '@quaerentor/contracts'
-import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
+import { type Clock, failed, limitedAddress, type Result, succeeded } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import { RUN_FAILURE, type Runs, type StoredRun, type TestRefusal } from '../../runs/index.js'
 import type { ServiceKeyRoom } from '../../service-keys/index.js'
@@ -118,7 +118,7 @@ export class TestMode {
 
   /**
    * `timeZone` is the browser's; either it or the account's being of a refused country refuses, and so does the user's word. `address` is the
-   * request's network address, of which only a keyed hash is kept, for a day.
+   * request's network address, counted as the sign-up counts it (an IPv6 one by its /64 network, I-167), of which only a keyed hash is kept, for a day.
    */
   async start(
     user: BotOwner,
@@ -137,7 +137,12 @@ export class TestMode {
     // room, the run searches the news alone and takes none of the wider runs
     const searchesWeb = wider || searchesTavily(bot.value.configuration)
     const web = searchesWeb && (await this.keys.hasRoom(API_KEY_PROVIDER.Tavily))
-    return this.runs.test(user, botId, address === undefined ? undefined : this.hashAddress(address), web || undefined)
+    return this.runs.test(
+      user,
+      botId,
+      address === undefined ? undefined : this.hashAddress(limitedAddress(address)),
+      web || undefined
+    )
   }
 
   /**

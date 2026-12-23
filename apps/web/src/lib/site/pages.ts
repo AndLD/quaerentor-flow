@@ -1,3 +1,5 @@
+import { DOC_PAGES } from './doc-pages'
+
 /** The public pages of the site that other pages link to; the pages themselves are built by the tasks of phase 14. */
 export const SITE_PATH = {
   SignUp: '/sign-up',
@@ -34,10 +36,17 @@ export const PLAN_LIMIT_ROWS = ['bots', 'topicsPerBot', 'runsPer24Hours', 'fixed
 
 /**
  * The pages of the sitemap (task 14.13), without their language and each in every language: the public pages that a person may find in a search.
- * A task that builds a public page adds its path here (the plans page 14.7, the documentation 14.4, the social project 14.2); the pages of the
+ * A task that builds a public page adds its path here (the plans page 14.7, the social project 14.2); the documentation's pages enter from `DOC_PAGES`; the pages of the
  * accounts and of the two areas are never listed, and `robots.txt` keeps the engines out of them.
  */
-export const SITEMAP_PATHS = ['', SITE_PATH.Plans, SITE_PATH.Terms, SITE_PATH.Privacy] as const
+export const SITEMAP_PATHS = [
+  '',
+  SITE_PATH.Plans,
+  SITE_PATH.Terms,
+  SITE_PATH.Privacy,
+  SITE_PATH.Docs,
+  ...DOC_PAGES.map((page) => `${SITE_PATH.Docs}/${page}`)
+] as const
 
 /** The pages that need a person or answer one, without their language, which `robots.txt` keeps the search engines out of. */
 export const PRIVATE_PATHS = [
