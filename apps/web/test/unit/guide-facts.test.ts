@@ -3,7 +3,7 @@ import { readGuideFacts } from '../../src/lib/guide/read-facts'
 import { richBot } from './bot-fixture'
 
 const mockKeys = jest.fn<Promise<{ provider: string }[]>, []>()
-const mockRuns = jest.fn<Promise<{ state: string }[] | null>, []>()
+const mockRuns = jest.fn<Promise<{ state: string; delivered?: true }[] | null>, []>()
 const mockTelegram = jest.fn<Promise<{ bots: unknown[] }>, []>()
 
 jest.mock('../../src/lib/keys/read-keys', () => ({ readKeys: () => mockKeys() }))
@@ -41,7 +41,7 @@ describe('what the service has checked for the guide to real work', () => {
   it('takes a key of Gemini, a Telegram bot of the user, a published run and a scheduled run to come', async () => {
     mockKeys.mockResolvedValue([{ provider: 'gemini' }])
     mockTelegram.mockResolvedValue({ bots: [{}] })
-    mockRuns.mockResolvedValue([{ state: 'previewed' }, { state: 'published' }])
+    mockRuns.mockResolvedValue([{ state: 'previewed' }, { state: 'published', delivered: true }])
 
     expect(await readGuideFacts(botWith([], { nextRunAt: '2026-12-13T09:00:00.000Z' }))).toEqual({
       geminiKey: true,
@@ -51,6 +51,14 @@ describe('what the service has checked for the guide to real work', () => {
       postSent: true,
       switchedOn: true
     })
+  })
+
+  it('counts a post as sent only for a published run that a delivery reached a channel for, not for runs a copy imported', async () => {
+    mockRuns.mockResolvedValue([{ state: 'published' }, { state: 'published' }, { state: 'previewed' }])
+    expect(await readGuideFacts(botWith([]))).toMatchObject({ postSent: false })
+
+    mockRuns.mockResolvedValue([{ state: 'published' }, { state: 'published', delivered: true }])
+    expect(await readGuideFacts(botWith([]))).toMatchObject({ postSent: true })
   })
 
   it('takes a channel only with its token, and a digest or a channel only while it is not off', async () => {
