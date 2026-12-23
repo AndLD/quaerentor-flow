@@ -2661,5 +2661,16 @@
     "link": "Support us",
     "title": "Support the project",
     "lead": "If the service is useful to you, a donation helps to keep it running and to make it better."
+  },
+  "Docs": {
+    "title": "Documentation",
+    "lead": "How to set up a bot, its criteria, its template and its channels, in the order to read them.",
+    "navLabel": "Documentation pages",
+    "pagerLabel": "Documentation pages, one after another",
+    "index": "All pages",
+    "step": "Step {number}",
+    "previous": "Previous: {title}",
+    "next": "Next: {title}",
+    "toCabinet": "Open the cabinet"
   }
 }

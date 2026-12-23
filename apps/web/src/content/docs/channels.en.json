@@ -1,0 +1,78 @@
+{
+  "title": "Connect the channels of a bot",
+  "summary": "A channel with your own Telegram bot, a channel Telegram connects for you, or a digest in your private chat.",
+  "lead": "A bot publishes to its channels. Today a channel is a Telegram channel; a digest in your private chat needs no channel at all. Open the bot, press “Setup”, then “Publishing channels”.",
+  "sections": [
+    {
+      "heading": "1. Three ways to publish",
+      "items": [
+        "A channel that Telegram connects for you: Telegram makes your bot and adds it to your channel, with nothing to copy and no address to type.",
+        "A channel with a bot of your own, by its token, which you copy from @BotFather and paste in.",
+        "A digest in your private chat with the service’s Telegram bot, with no channel and no Telegram bot of your own. It runs on its schedule with your own key of Gemini."
+      ]
+    },
+    {
+      "heading": "2. Telegram connects the channel",
+      "paragraphs": [
+        "Under “Connect a channel in Telegram”, first press “Join my Telegram”, then Start in the service’s bot: the service learns that the Telegram account is yours. Then:"
+      ],
+      "steps": [
+        "Your Telegram bot: press “Make a new bot in Telegram” and confirm it there, and this page goes on by itself. Or press “Use a bot I have” and paste its token. Telegram lets one person own about 20 bots (40 with Premium); when you have no more, use one you have.",
+        "Your channel: answer “Do you already have a channel?”. If you have, press “Add the bot to my channel”, choose the channel and confirm: the bot is added with the right to post and to delete. If not, open the chat with your bot, press Start, then “Choose or create a channel”.",
+        "The page waits for the channel, at most 15 minutes, and adds it by itself. “Stop waiting” cancels it, and “Try again” starts it again if the wait ended."
+      ],
+      "closing": [
+        "If a right is missing the page names it, and the wait goes on: give the bot “Post messages” or “Delete messages”, or make it an administrator. A channel that another account of the service posts to is refused. A channel that another bot of yours posts to is added only after you confirm “Connect it anyway”."
+      ]
+    },
+    {
+      "heading": "3. A channel with a bot of your own",
+      "steps": [
+        "In Telegram open @BotFather, send /newbot and copy the token it gives you.",
+        "Open your channel, then Administrators, and add your bot with the rights “Post messages” and “Delete messages”. In a group, give it “Delete messages”.",
+        "On the bot’s channels page press “Add a channel”. Write the channel’s address: a @name, or for a private channel its id that starts with -100. For one topic of a group add a slash and the topic’s number, such as -1001234567890/42.",
+        "Paste the token and press “Check and add”. Telegram checks both before anything is saved."
+      ],
+      "closing": [
+        "The token is kept encrypted and is never shown again, only its last characters. To replace it, use “New token for” the channel. “Remove” the channel deletes its token: posts already there stay, and the bot can no longer delete them."
+      ]
+    },
+    {
+      "heading": "4. A digest in your private chat",
+      "paragraphs": [
+        "Under “Digest to your private chat” press “Join the chat in Telegram”, then Start in Telegram, and press “Switch the digest on”. The service’s Telegram bot, one for everyone, sends the digest, and each post starts with the name of its bot, so several of your bots can write to one chat.",
+        "The retention period does not apply to a digest: Telegram lets a bot delete a message in a private chat for 48 hours only, so a post can be taken down within 48 hours. If you stop the bot in Telegram, nothing is sent, and a bot with no other destination is paused until you join again."
+      ]
+    },
+    {
+      "heading": "5. What a channel gets",
+      "paragraphs": ["Each channel, the digest too, is in one of three modes:"],
+      "items": [
+        "Live: it gets the posts of the scheduled runs and of “Run now”. Each live channel costs requests of your Gemini key, since its post is written apart.",
+        "Test: it gets a post only when you press “Post a test here”. That run takes no news, so the next scheduled run still publishes it in the live channels.",
+        "Off: it gets nothing. Its token, template and posts stay, and one press brings it back."
+      ],
+      "closing": [
+        "With no live channel, no scheduled run starts and “Run now” is refused; the bot’s page says so and links to the channels. Switching off the last live channel asks first."
+      ]
+    },
+    {
+      "heading": "6. When it does not work",
+      "items": [
+        "“The bot may not post messages there” or “may not delete messages”: give the bot those rights as an administrator of the channel.",
+        "“The bot is not an administrator of the channel”: add it as one.",
+        "“Another account of the service posts to this channel”: choose another channel.",
+        "“Your plan allows no more channels on this bot”: the plan limits the channels; see the limits in the cabinet.",
+        "“Telegram refuses the token”: the token was made anew or the bot was deleted; add the bot again.",
+        "“This Telegram bot is used by another program”: that program takes its messages; use another bot.",
+        "A token copied in part is refused: copy it whole from @BotFather."
+      ]
+    },
+    {
+      "heading": "7. After the channel is added",
+      "paragraphs": [
+        "Add the channel, then change the look of its posts in “Post design” (see the [template](/docs/template)). Send a test post to see it there. When it looks right, set the channel to live and choose the schedule."
+      ]
+    }
+  ]
+}
