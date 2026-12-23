@@ -89,7 +89,8 @@ export class LegalAdminController {
   async cancel(@Param('document') document: string, @Param('version') version: string): Promise<LegalCancelled> {
     const result = await this.legal.cancel(documentOf(document), version)
     if (result === 'not_found') throw new NotFoundException('No such version')
-    if (result === 'took_effect') throw new ConflictException({
+    if (result === 'took_effect')
+      throw new ConflictException({
         code: API_ERROR_CODE.LegalVersionTookEffect,
         message: 'The version took effect and is kept'
       })

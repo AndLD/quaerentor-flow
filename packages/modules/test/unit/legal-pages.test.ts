@@ -151,7 +151,8 @@ describe('the sign-up while the legal pages are not published', () => {
 
 describe('the routes of the legal pages', () => {
   const acceptances = new MemoryAcceptances()
-  const pages = (owner: typeof OWNER | null): LegalPages => new LegalPages(owner, acceptances, book(), { now: () => NOW })
+  const pages = (owner: typeof OWNER | null): LegalPages =>
+    new LegalPages(owner, acceptances, book(), { now: () => NOW })
 
   it('give the notice to anyone', async () => {
     expect(await new LegalNoticeController(pages(OWNER)).read()).toEqual({ owner: OWNER, versions: LEGAL_VERSIONS })
