@@ -30,10 +30,10 @@ function BotTitle({ bot }: { bot: Bot }): JSX.Element {
   const t = useTranslations('Bots')
   return (
     <header className="grid gap-2">
-      <Link href="/app/bots" className="text-sm underline-offset-4 hover:underline">
+      <Link href="/app/bots" className="tap-line text-sm underline-offset-4 hover:underline">
         {t('back')}
       </Link>
-      <h1 data-selectable className="text-2xl font-semibold break-words">
+      <h1 data-selectable className="text-2xl font-semibold wrap-anywhere">
         {bot.name}
       </h1>
     </header>
@@ -94,7 +94,7 @@ function StateCard({ bot, lastRun, timeZone }: { bot: Bot; lastRun: Run | null; 
           </Link>
         </p>
       )}
-      <Link href={`/app/bots/${bot.id}/runs`} className="w-fit font-medium underline-offset-4 hover:underline">
+      <Link href={`/app/bots/${bot.id}/runs`} className="tap-line w-fit font-medium underline-offset-4 hover:underline">
         {t('runs')}
       </Link>
     </SettingsCard>

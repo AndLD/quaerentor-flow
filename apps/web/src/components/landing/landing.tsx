@@ -104,7 +104,7 @@ export function Landing({
         <div className="flex flex-col gap-2">
           {QUESTIONS.map((question) => (
             <details key={question} className="rounded-lg border px-4 py-3">
-              <summary className="cursor-pointer font-medium">{t(`questions.${question}.question`)}</summary>
+              <summary className="min-h-6 cursor-pointer font-medium">{t(`questions.${question}.question`)}</summary>
               <p className="pt-2 text-muted-foreground">{t(`questions.${question}.answer`)}</p>
             </details>
           ))}

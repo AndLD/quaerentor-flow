@@ -9,12 +9,13 @@ export function Checkbox({ className, ...props }: ComponentProps<typeof Checkbox
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        'peer group size-4 shrink-0 rounded-[4px] border bg-background outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground',
+        // The hit box is 24 pixels (WCAG 2.2, 2.5.8) and the box that is drawn 16: the box is the root's own `after`, so that a press anywhere in the 24 is the checkbox's
+        'peer group relative size-6 shrink-0 rounded-md bg-transparent outline-none after:absolute after:inset-1 after:rounded-[4px] after:border after:bg-background focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:after:border-destructive data-[state=checked]:text-primary-foreground data-[state=checked]:after:border-primary data-[state=checked]:after:bg-primary data-[state=indeterminate]:text-primary-foreground data-[state=indeterminate]:after:border-primary data-[state=indeterminate]:after:bg-primary',
         className
       )}
       {...props}
     >
-      <CheckboxPrimitive.Indicator className="flex items-center justify-center">
+      <CheckboxPrimitive.Indicator className="relative z-10 flex items-center justify-center">
         <CheckIcon className="size-3.5 group-data-[state=indeterminate]:hidden" />
         <MinusIcon className="hidden size-3.5 group-data-[state=indeterminate]:block" />
       </CheckboxPrimitive.Indicator>

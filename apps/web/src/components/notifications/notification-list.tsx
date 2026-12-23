@@ -75,7 +75,7 @@ export function NotificationList({ centre, timeZone }: { centre: NotificationCen
           )}
         </div>
       )}
-      <Link href={NOTIFICATION_SETTINGS_PATH} className="w-fit text-sm underline underline-offset-4">
+      <Link href={NOTIFICATION_SETTINGS_PATH} className="tap-line w-fit text-sm underline underline-offset-4">
         {t('settingsLink')}
       </Link>
     </div>

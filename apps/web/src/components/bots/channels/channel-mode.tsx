@@ -131,7 +131,10 @@ export function ChannelMode({ bot, destination, name, onChanged }: ChannelModePr
             <PendingLabel pending={post.pending} label={t('post')} pendingLabel={t('posting')} />
           </Button>
           {runId !== null && (
-            <Link href={`/app/bots/${bot.id}/runs/${runId}`} className="text-sm underline-offset-4 hover:underline">
+            <Link
+              href={`/app/bots/${bot.id}/runs/${runId}`}
+              className="tap-line text-sm underline-offset-4 hover:underline"
+            >
               {t('seeRun')}
             </Link>
           )}

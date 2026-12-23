@@ -27,7 +27,7 @@ export function SheetContent({
       >
         {children}
         <Dialog.Close
-          className="absolute top-4 right-4 rounded-sm opacity-70 hover:opacity-100"
+          className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-sm opacity-70 hover:opacity-100"
           aria-label={closeLabel}
         >
           <XIcon className="size-4" />

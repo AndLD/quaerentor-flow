@@ -56,7 +56,7 @@ function SendToChannel({ bot, channel: first }: { bot: Bot; channel: Destination
           <PendingLabel pending={post.pending} label={t('button')} pendingLabel={t('sending')} />
         </Button>
         {runId !== null && (
-          <Link href={`/app/bots/${bot.id}/runs/${runId}`} className="text-sm underline underline-offset-4">
+          <Link href={`/app/bots/${bot.id}/runs/${runId}`} className="tap-line text-sm underline underline-offset-4">
             {t('seeRun')}
           </Link>
         )}

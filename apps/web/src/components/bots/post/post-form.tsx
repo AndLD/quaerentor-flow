@@ -78,7 +78,10 @@ export function PostForm({ bot }: { bot: Bot }): JSX.Element {
         )}
         {shown === undefined ? (
           <SettingsCard title={t('noChannel')} lead={t('noChannelLead')}>
-            <Link href={editorPath(bot.id, 'channels')} className="w-fit font-medium underline underline-offset-4">
+            <Link
+              href={editorPath(bot.id, 'channels')}
+              className="tap-line w-fit font-medium underline underline-offset-4"
+            >
               {t('addChannel')}
             </Link>
           </SettingsCard>

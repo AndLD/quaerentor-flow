@@ -13,7 +13,7 @@ export function EditorTitle({ bot, editor }: { bot: Bot; editor: BotEditor }): J
       <Link
         href={`/app/bots/${bot.id}`}
         data-selectable
-        className="text-sm break-words underline-offset-4 hover:underline"
+        className="tap-line text-sm wrap-anywhere underline-offset-4 hover:underline"
       >
         {t('setup.back', { name: bot.name })}
       </Link>

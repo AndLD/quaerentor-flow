@@ -16,14 +16,14 @@ export function LegalFooter({ supportUrl }: { supportUrl: string | null }): JSX.
     <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-4 py-4 text-sm text-muted-foreground">
       <span>{site('footer')}</span>
       <nav aria-label={t('label')} className="flex flex-wrap gap-x-4 gap-y-1">
-        <Link href={SITE_PATH.Terms} className="underline underline-offset-4">
+        <Link href={SITE_PATH.Terms} className="tap-line underline underline-offset-4">
           {t('terms')}
         </Link>
-        <Link href={SITE_PATH.Privacy} className="underline underline-offset-4">
+        <Link href={SITE_PATH.Privacy} className="tap-line underline underline-offset-4">
           {t('privacy')}
         </Link>
-        <SupportLink url={supportUrl} className="underline underline-offset-4" />
-        <CookieSettingsButton className="underline underline-offset-4" />
+        <SupportLink url={supportUrl} className="tap-line underline underline-offset-4" />
+        <CookieSettingsButton className="tap-line underline underline-offset-4" />
       </nav>
     </footer>
   )
