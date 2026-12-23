@@ -6,14 +6,14 @@ const TAGS: Readonly<Record<string, (children: ReactNode, element: Element) => J
   i: (children) => <i>{children}</i>,
   u: (children) => <u>{children}</u>,
   code: (children) => <code className="rounded bg-muted px-1">{children}</code>,
-  blockquote: (children) => <blockquote className="border-l-2 border-primary pl-2">{children}</blockquote>,
+  blockquote: (children) => <blockquote className="border-l-2 border-primary-accent pl-2">{children}</blockquote>,
   'tg-spoiler': (children) => <span className="rounded bg-accent px-1">{children}</span>,
   a: (children, element) => (
     <a
       href={element.getAttribute('href') ?? undefined}
       target="_blank"
       rel="noreferrer"
-      className="text-primary underline"
+      className="text-primary-accent underline"
     >
       {children}
     </a>

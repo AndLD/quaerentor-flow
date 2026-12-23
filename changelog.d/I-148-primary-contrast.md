@@ -1,0 +1,1 @@
+Fixed: white text on the blue buttons, and red messages, are easier to read: the primary colour is a little darker (#0369a1 in place of #0284c7, with #075985 on hover), the red of the messages is darker in the light theme and lighter in the dark one, and links, marks and charts in the primary colour use a shade that reads on each theme.
