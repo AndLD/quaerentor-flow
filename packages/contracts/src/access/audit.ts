@@ -41,6 +41,8 @@ export const AUDIT_ACTION = {
   ServiceKeyRestore: 'service_key.restore',
   TestModeLimits: 'test_mode.limits',
   ContentVisibility: 'content.visibility',
+  DefaultsSchedule: 'defaults.schedule',
+  DefaultsPlanLimits: 'defaults.plan_limits',
   BotSourceSwitch: 'bot.source_switch',
   OutletSwitch: 'outlet.switch',
   OutletFeedSet: 'outlet.feed_set',
@@ -66,6 +68,7 @@ export const AUDIT_TARGET = {
   TestMode: 'test_mode',
   LimitPreset: 'limit_preset',
   Content: 'content',
+  Defaults: 'defaults',
   Outlet: 'outlet'
 } as const
 

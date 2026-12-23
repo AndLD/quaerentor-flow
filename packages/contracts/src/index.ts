@@ -188,6 +188,15 @@ export {
 } from './bots/bot-idea.js'
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'
 export { API_PREFIX, OPENAPI_PATH } from './prefix.js'
+export {
+  defaultsChangedSchema,
+  MOST_PLAN_LIMIT,
+  planLimitsSchema,
+  serviceDefaultsSchema,
+  type DefaultsChanged,
+  type PlanLimits,
+  type ServiceDefaults
+} from './admin/defaults.js'
 export { API_ROUTES, type ApiRoute, type FileAnswer, type RedirectAnswer } from './routes.js'
 export {
   botConfigurationSchema,
@@ -197,6 +206,7 @@ export {
   liveDestinations,
   noneLive,
   newBotConfigurationSchema,
+  scheduleSchema,
   type BotConfiguration,
   type Destination,
   type NewBotConfiguration

@@ -5,6 +5,7 @@ import { AccountsModule } from '../accounts/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, SECRET_CIPHER, SECRET_ENCRYPTER, TELEGRAM_API_URL } from '../nest/index.js'
+import { storedSchedule } from '../service-defaults/index.js'
 import { BotSchedules } from './application/bot-schedules.js'
 import { BOT_SECRETS, BotSecrets } from './application/bot-secrets.js'
 import { BOT_DRAFTS, BotDrafts } from './application/bot-drafts.js'
@@ -23,7 +24,14 @@ import { BotsController } from './interfaces/bots.controller.js'
 const botsProvider = {
   provide: BOTS,
   useFactory: (database: Database, queue: JobQueue, clock: Clock, limits: UserLimits): Bots =>
-    new Bots(new PrismaBotRepository(database), new BotSchedules(queue), clock, randomUUID, limits),
+    new Bots(
+      new PrismaBotRepository(database),
+      new BotSchedules(queue),
+      clock,
+      randomUUID,
+      limits,
+      storedSchedule(database)
+    ),
   inject: [DATABASE, JOB_QUEUE, CLOCK, USER_LIMITS]
 }
 

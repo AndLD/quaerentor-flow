@@ -16,6 +16,7 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
 | **Contact sales** | agreed | – | – | – | – | – | – |
 
 - The topics and the fixed items are counted per bot; a topic has at most 5 queries.
+- The numbers of a plan in this table are those it starts with: an admin with `defaults.manage` changes the limits of a plan without a deployment, and the change holds at once for every user of the plan ([the defaults](./administration.md#the-pages-of-the-admin-area)).
 - The guests are the people a bot is [shared with](./bots.md#sharing-a-bot), the invitations that wait included.
 - A year costs 50% of twelve months.
 - **Contact sales** is a card hidden by default, shown by a switch of the admins, which opens a contact form. An admin then gives that customer

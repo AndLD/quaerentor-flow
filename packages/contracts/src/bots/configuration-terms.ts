@@ -99,6 +99,9 @@ export const MAX_QUERIES_OF_A_TOPIC = 5
 /** The least time between two scheduled runs of a bot, in minutes (the product's bots, The runs). */
 export const MIN_MINUTES_BETWEEN_RUNS = 120
 
+/** The times of day of the one run a day that a new bot starts with, unless an admin set others (task 13.14). */
+export const DEFAULT_SCHEDULE_TIMES: readonly string[] = ['09:00']
+
 /** The longest look-back limit of a run's time window, in hours, and the most items a post may list. */
 export const MAX_LOOK_BACK_HOURS = 168
 export const MAX_ITEM_LIMIT = 300
