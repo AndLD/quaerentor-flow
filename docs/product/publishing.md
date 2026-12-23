@@ -240,6 +240,23 @@ publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a tes
   model that stays unavailable) stays composed, with the reason on its destinations, and nothing is sent. A post that a channel may have,
   whole or in part, is never written again.
 
+### What a resend, a take-down and a clearing say
+
+A resend, a take-down and a [clearing of a run](./administration.md#clearing-a-run) are done by the runner after the page has asked for them, so the page says only that
+they are asked for. When the runner has done one, it tells **the person who asked**, in the bell, in their language, what came of it
+([notifications](./notifications.md#for-a-user)), for a user's own bots and for an admin who acts on another's alike:
+
+- **A resend:** how many messages it sent, and the channels that still miss how many messages, with the reason of the first; or why it did nothing: the post is
+  whole in every channel, the run is in no state that sends again (it works or waits), the language check left nothing of the post written again, or the
+  post could not be written again, with its reason.
+- **A take-down:** how many messages came down; or, when a channel kept some (a destination with no token, a message that Telegram will not delete, a private
+  chat past its 48 hours), how many came down and which channels kept how many, with the reason. One channel that keeps its messages does not stop the others
+  from coming down, and a take-down asked again does the rest. A post with nothing left in any channel says that there is nothing to take down.
+- **A clearing:** how many messages came down and that the run and all it left are gone, with what the store still holds if it does; or why nothing was deleted: a run of
+  the bot works, a message could not be deleted (the run stays), or the run is gone already.
+- A failure that may pass is tried again and told once, at its end. A job that failed on every try says so, and waits among the failed jobs of its queue
+  ([administration](./administration.md#the-pages-of-the-admin-area)); when an admin retries it from there, its own answer comes when it ends.
+
 ## Deletion after the retention period
 
 - Deletion after the **retention period** is a setting of each bot, which its user turns on or off; the period is the bot's, at most what its
