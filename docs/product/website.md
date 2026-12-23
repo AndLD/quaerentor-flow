@@ -83,8 +83,13 @@ The public pages of the service, its look, its languages, its maintenance mode a
   can be cancelled, and one that took effect is kept for good and never changed. Each publication and cancellation is in the audit log.
 - **A new version of the terms or the privacy policy** asks every user to accept it at their next visit once it takes effect, on the page that asks
   for the acceptance before the cabinet or the admin area; the acceptances of the earlier versions stay as they were. The admin area shows, for each
-  version, how many of the active users accepted it. The notification that the legal texts changed (15.1) takes the version, the summary of the
-  changes and the time it takes effect from the versions.
+  version, how many of the active users accepted it.
+- **Telling the users of a version** ([notifications](./notifications.md#for-a-user)). When an admin publishes a version of any page, the terms, the privacy
+  policy or the cookie notice, every active user is told once, at once and not at the time it takes effect: the page, the time it takes effect and the summary of the
+  changes in the user's language, by the channels the user's settings give (the notification cannot be switched off). A user who does not come back is told by email as well
+  as in the bell, and sees the acceptance page at the next visit after the time. A version that is cancelled before it takes effect is told as cancelled to every
+  active user, who is told that the texts in force stay as they were and that nothing is to be accepted; if the telling of a version failed (it is logged, and never fails the admin's publication), the cancellation is told all the same. The first version of each page is a content file: it is told to nobody, and it cannot be cancelled. A version cancelled and published again is told again. A
+  user who signs up between the announcement and the time it takes effect is not told of it; they are asked to accept it at their first visit after the time, like everyone.
 - **Who answers.** The pages name the operator's name and contact email, and the postal address when there is one, which are settings of the
   deployment and never in the repository (`LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, both needed; `LEGAL_OPERATOR_ADDRESS`, optional and
   shown only when set). Without the name or the email the pages say that the service is not open yet,

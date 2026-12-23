@@ -2810,7 +2810,8 @@
         "deletion_reminder": "Your account will be erased soon",
         "deletion_cancelled": "Deletion of your account is cancelled",
         "export_ready": "Your data export is ready",
-        "terms_changed": "The terms or the privacy policy changed",
+        "terms_changed": "The terms, the privacy policy or the cookie notice changed",
+        "terms_change_cancelled": "A change of the terms, the privacy policy or the cookie notice is cancelled",
         "problem_replied": "There is a reply to your problem",
         "setup_reminder": "A reminder in Telegram to finish your setup"
       },
@@ -2881,6 +2882,12 @@
     "stillWaits": "Still waits for your review",
     "waitsNoEnd": "Waits for you to publish or discard it",
     "openToReview": "Open the post to review it",
+    "legalDocuments": {
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "cookies": "Cookie notice"
+    },
+    "legalFrom": "From {time}",
     "maintenanceFrom": "From {time}",
     "maintenanceUntil": "expected end {time}",
     "outcomes": {

@@ -7,6 +7,7 @@ import {
   legalNoticeSchema,
   legalPageSchema,
   legalPublishedSchema,
+  type NotificationList,
   PERMISSION,
   roleSchema
 } from '@quaerentor/contracts'
@@ -155,6 +156,53 @@ describe("the API's legal pages in the admin area (task 14.11)", () => {
     expect((await call(OWNER, 'DELETE', `/admin/legal/privacy/${LEGAL_VERSIONS.privacy}`)).status).toBe(409)
     expect((await call(OWNER, 'DELETE', '/admin/legal/privacy/1999-01-01')).status).toBe(404)
     expect((await call(OWNER, 'DELETE', '/admin/legal/imprint/2026-01-01')).status).toBe(404)
+  })
+
+  it('tells every user once of a new version, with its summary, and tells that it is cancelled, but never of a first version', async () => {
+    const legalNotes = async (user: SignedInUser): Promise<{ kind: string; params: Record<string, unknown> }[]> =>
+      ((await call(user, 'POST', '/notifications/search', {})).body as NotificationList).items.filter(({ kind }) =>
+        kind.startsWith('account.terms_change')
+      )
+    const of = async (user: SignedInUser, document: string, version: string): Promise<string[]> =>
+      (await legalNotes(user))
+        .filter(({ params }) => params['document'] === document && params['version'] === version)
+        .map(({ kind }) => kind)
+        .sort()
+    const before = (await legalNotes(ANN)).length
+
+    const scheduled = legalPublishedSchema.parse(
+      (await call(OWNER, 'POST', '/admin/legal/cookies', { texts: texts('C3'), summary, effectiveAt: inDays(7) })).body
+    )
+
+    // Every active user is told, the admin who published it too, with the summary in both languages and the time
+    expect(await of(ANN, 'cookies', scheduled.version)).toEqual(['account.terms_changed'])
+    expect(await of(OWNER, 'cookies', scheduled.version)).toEqual(['account.terms_changed'])
+    expect((await legalNotes(ANN)).find(({ params }) => params['version'] === scheduled.version)?.params).toEqual({
+      document: 'cookies',
+      version: scheduled.version,
+      effectiveAt: scheduled.effectiveAt,
+      ...summary
+    })
+
+    // A cancelled version is told as cancelled, once; the first versions were told of nobody
+    expect((await call(OWNER, 'DELETE', `/admin/legal/cookies/${scheduled.version}`)).status).toBe(200)
+    expect(await of(ANN, 'cookies', scheduled.version)).toEqual([
+      'account.terms_change_cancelled',
+      'account.terms_changed'
+    ])
+    expect((await call(OWNER, 'DELETE', `/admin/legal/cookies/${scheduled.version}`)).status).toBe(404)
+    expect(await of(ANN, 'cookies', scheduled.version)).toHaveLength(2)
+    expect((await legalNotes(ANN)).length).toBe(before + 2)
+    expect(await of(ANN, 'cookies', LEGAL_VERSIONS.cookies)).toEqual([])
+
+    // The same version published again is a new version for the users: it is told again
+    await call(OWNER, 'POST', '/admin/legal/cookies', {
+      texts: texts('C3'),
+      summary,
+      effectiveAt: scheduled.effectiveAt
+    })
+    expect(await of(ANN, 'cookies', scheduled.version)).toHaveLength(3)
+    await call(OWNER, 'DELETE', `/admin/legal/cookies/${scheduled.version}`)
   })
 
   it('refuses a time before the newest version, a time too far ahead, and a text that is not whole', async () => {

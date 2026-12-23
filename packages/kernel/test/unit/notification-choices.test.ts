@@ -32,6 +32,7 @@ describe('what cannot be switched off', () => {
     expect(locked).toEqual([
       NOTIFICATION_KIND.AccountBlocked,
       NOTIFICATION_KIND.TermsChanged,
+      NOTIFICATION_KIND.TermsChangeCancelled,
       ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Security],
       ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Service].filter((kind) => kind !== NOTIFICATION_KIND.AdminNotice),
       NOTIFICATION_KIND.ServiceDown
