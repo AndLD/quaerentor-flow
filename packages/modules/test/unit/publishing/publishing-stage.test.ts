@@ -24,6 +24,7 @@ import {
 } from '../../../src/publishing/application/network-publisher.js'
 import { Publications } from '../../../src/publishing/application/publications.js'
 import type { EraseOutcome, RunEraser } from '../../../src/publishing/application/run-eraser.js'
+import { ANSWER_KIND, ANSWER_OUTCOME } from '../../../src/publishing/application/action-answers.js'
 import { PublishingStage } from '../../../src/publishing/application/publishing-stage.js'
 import { RunReports } from '../../../src/publishing/application/run-reports.js'
 import type { DeliveryMessage } from '../../../src/publishing/domain/delivery.js'
@@ -825,7 +826,7 @@ describe("the runner's consumer of a clearing", () => {
     ).onApplicationBootstrap()
     await queue.send(
       stageQueue(STAGE.Publishing),
-      { runId, action: PUBLISHING_ACTION.Clear, clearedBy: ANN.id },
+      { runId, action: PUBLISHING_ACTION.Clear, askedBy: ANN.id },
       { id: 'clear-1' }
     )
 
@@ -846,7 +847,11 @@ describe("a user's resend and take-down", () => {
     await expect(controller.takeDown(ANN, BOT_ID, 'other-run')).rejects.toMatchObject({ status: 404 })
     expect(
       queue.sent.filter((job) => job.queue === stageQueue(STAGE.Publishing).name).map((job) => job.payload)
-    ).toEqual([{ runId }, { runId, action: 'resend' }, { runId, action: 'take-down' }])
+    ).toEqual([
+      { runId },
+      { runId, action: 'resend', askedBy: ANN.id },
+      { runId, action: 'take-down', askedBy: ANN.id }
+    ])
     await publications.scheduleMaintenance()
     expect(queue.schedules.get('retention')).toEqual({
       queue: 'maintenance',
@@ -866,7 +871,7 @@ describe("an admin's clearing of a run", () => {
     const { stage, runId, network, eraser } = await setUp({ second: true })
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
 
-    await stage.handle(runId, PUBLISHING_ACTION.Clear, false, { clearedBy: ANN.id })
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false, { askedBy: ANN.id })
 
     expect(network.deleted).toEqual([1, 2, 3, 4])
     expect(eraser.erased).toEqual([{ runId, minKeptRuns: ownerConfiguration.sources.outlets.minKeptRuns }])
@@ -1117,5 +1122,249 @@ describe('publishing jobs at once', () => {
 
     expect(network.deleted).toEqual([1, 2])
     expect((await deliveries.ofRun(runId)).map(({ state }) => state)).toEqual(['deleted'])
+  })
+})
+
+/** The answers that the runner tells the person who asked for a clearing, a resend or a take-down (I-115). */
+const answersOf = (notifier: RecordingNotifier): { kind: string; userId: string; params: Record<string, unknown> }[] =>
+  notifier.told
+    .filter(({ kind }) => [ANSWER_KIND.Clear, ANSWER_KIND.Resend, ANSWER_KIND.TakeDown].some((each) => each === kind))
+    .map(({ kind, userId, params }) => ({ kind, userId, params: { ...params } }))
+const ADMIN_ID = '00000000-0000-4000-8000-0000000000ad'
+
+describe("the answer to an admin's clearing of a run (I-115)", () => {
+  it('tells the admin what was deleted and that nothing is left, or what is', async () => {
+    const done = await setUp({ second: true })
+    await done.stage.handle(done.runId, PUBLISHING_ACTION.Publish, false)
+    await done.stage.handle(done.runId, PUBLISHING_ACTION.Clear, false, { askedBy: ADMIN_ID })
+    expect(answersOf(done.notifier)).toEqual([
+      {
+        kind: ANSWER_KIND.Clear,
+        userId: ADMIN_ID,
+        params: expect.objectContaining({
+          outcome: ANSWER_OUTCOME.Cleared,
+          runId: done.runId,
+          botName: 'News',
+          messages: 4,
+          items: 2,
+          candidates: 5
+        }) as object
+      }
+    ])
+
+    const left = await setUp()
+    await left.stage.handle(left.runId, PUBLISHING_ACTION.Publish, false)
+    left.eraser.outcome = {
+      erased: { posts: 1, deliveries: 1, fixedItems: 0, items: 0, candidates: 0, outlets: { removed: 0, kept: 0 } },
+      left: ['items', 'posts']
+    }
+    await left.stage.handle(left.runId, PUBLISHING_ACTION.Clear, false, { askedBy: ADMIN_ID })
+    expect(answersOf(left.notifier)[0]?.params).toMatchObject({
+      outcome: ANSWER_OUTCOME.ClearedWithLeft,
+      left: 'items, posts'
+    })
+  })
+
+  it('tells why a clearing did nothing: a run of the bot works, a message cannot be deleted, the run is gone, the store refuses', async () => {
+    const working = await setUp()
+    await working.stage.handle(working.runId, PUBLISHING_ACTION.Publish, false)
+    working.eraser.working = true
+    await working.stage.handle(working.runId, PUBLISHING_ACTION.Clear, false, { askedBy: ADMIN_ID })
+
+    const kept = await setUp()
+    await kept.stage.handle(kept.runId, PUBLISHING_ACTION.Publish, false)
+    kept.network.refusesDeleting = true
+    await kept.stage.handle(kept.runId, PUBLISHING_ACTION.Clear, false, { askedBy: ADMIN_ID })
+
+    const gone = await setUp()
+    await gone.stage.handle('00000000-0000-4000-8000-0000000000ff', PUBLISHING_ACTION.Clear, false, {
+      askedBy: ADMIN_ID
+    })
+
+    const refused = await setUp()
+    await refused.stage.handle(refused.runId, PUBLISHING_ACTION.Publish, false)
+    refused.eraser.outcome = { refused: 'running' }
+    await refused.stage.handle(refused.runId, PUBLISHING_ACTION.Clear, false, { askedBy: ADMIN_ID })
+
+    expect(answersOf(working.notifier)[0]?.params).toMatchObject({ outcome: ANSWER_OUTCOME.Running })
+    const [keptAnswer] = answersOf(kept.notifier)
+    expect(keptAnswer?.params).toMatchObject({ outcome: ANSWER_OUTCOME.MessageKept, messages: 0 })
+    expect(JSON.stringify(keptAnswer)).not.toContain(TOKEN)
+    expect(answersOf(gone.notifier)).toEqual([
+      {
+        kind: ANSWER_KIND.Clear,
+        userId: ADMIN_ID,
+        params: { outcome: ANSWER_OUTCOME.Gone, runId: '00000000-0000-4000-8000-0000000000ff' }
+      }
+    ])
+    expect(answersOf(refused.notifier)[0]?.params).toMatchObject({ outcome: ANSWER_OUTCOME.Running })
+  })
+
+  it('tells nothing while a passing failure is tried again, tells at the last try that it failed, and tells the outcome of a try after the admin retried the job', async () => {
+    const { stage, runId, network, notifier } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    network.passingOnDelete = true
+    await expect(stage.handle(runId, PUBLISHING_ACTION.Clear, false, { askedBy: ADMIN_ID })).rejects.toBeInstanceOf(
+      PassingFailure
+    )
+    expect(answersOf(notifier)).toEqual([])
+
+    // The store breaks on the last try: the answer says that the job failed, and the job fails as before
+    network.passingOnDelete = false
+    const erasing = jest.spyOn(FakeEraser.prototype, 'erase').mockRejectedValueOnce(new Error('the store is down'))
+    await expect(stage.handle(runId, PUBLISHING_ACTION.Clear, true, { askedBy: ADMIN_ID })).rejects.toThrow(
+      'the store is down'
+    )
+    erasing.mockRestore()
+    expect(answersOf(notifier)).toEqual([
+      expect.objectContaining({
+        params: expect.objectContaining({ outcome: ANSWER_OUTCOME.Failed, reason: 'the store is down' }) as object
+      })
+    ])
+
+    // The admin retried the failed job from the queues' page: it ends with its own answer
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false, { askedBy: ADMIN_ID })
+    expect(answersOf(notifier).map(({ params }) => params['outcome'])).toEqual([
+      ANSWER_OUTCOME.Failed,
+      ANSWER_OUTCOME.Cleared
+    ])
+  })
+
+  it('tells nobody when the job names none', async () => {
+    const { stage, runId, notifier } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false)
+    expect(answersOf(notifier)).toEqual([])
+  })
+})
+
+describe('the answer to a resend (I-115)', () => {
+  it('tells what was sent, and that a post that is whole has nothing to send', async () => {
+    const { stage, runId, network, notifier } = await setUp()
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { askedBy: ANN.id })
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { askedBy: ANN.id, jobId: 'again' })
+
+    expect(answersOf(notifier)).toEqual([
+      expect.objectContaining({
+        kind: ANSWER_KIND.Resend,
+        userId: ANN.id,
+        params: expect.objectContaining({ outcome: ANSWER_OUTCOME.Sent, sent: 2, botName: 'News' }) as object
+      }),
+      expect.objectContaining({
+        params: expect.objectContaining({ outcome: ANSWER_OUTCOME.Whole }) as object
+      })
+    ])
+  })
+
+  it('tells which channels still miss how many messages, and why', async () => {
+    const { stage, runId, network, notifier } = await setUp()
+    network.failures.push(SEND_FAILURE.Lasting)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    network.failures.push(null, SEND_FAILURE.Lasting)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { askedBy: ANN.id })
+
+    const [answer] = answersOf(notifier)
+    expect(answer?.params).toMatchObject({
+      outcome: ANSWER_OUTCOME.SentPartly,
+      sent: 1,
+      missing: 1,
+      channels: `${ownerConfiguration.destinations[0]?.channel ?? ''} (1)`,
+      reason: expect.any(String) as string
+    })
+    expect(JSON.stringify(answer)).not.toContain(TOKEN)
+  })
+
+  it('tells why a resend was refused: the run is in no state that sends again', async () => {
+    const { stage, runId, notifier } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { askedBy: ANN.id })
+    expect(answersOf(notifier)[0]?.params).toMatchObject({ outcome: ANSWER_OUTCOME.NotResendable, state: 'writing' })
+  })
+
+  it('tells that a post written again was left out, or could not be written', async () => {
+    const rejected = await setUp()
+    rejected.network.failures.push(SEND_FAILURE.Lasting, SEND_FAILURE.Lasting)
+    await rejected.stage.handle(rejected.runId, PUBLISHING_ACTION.Publish, false)
+    rejected.rewriter.outcome = { version: 1, rejected: ['main'] }
+    await rejected.posts.replace(rejected.runId, [])
+    await rejected.stage.handle(rejected.runId, PUBLISHING_ACTION.Resend, false, { askedBy: ANN.id })
+
+    const unwritten = await setUp()
+    unwritten.network.failures.push(SEND_FAILURE.Lasting, SEND_FAILURE.Lasting)
+    await unwritten.stage.handle(unwritten.runId, PUBLISHING_ACTION.Publish, false)
+    unwritten.rewriter.outcome = { failed: 'the model does not answer', passing: false }
+    await unwritten.stage.handle(unwritten.runId, PUBLISHING_ACTION.Resend, false, { askedBy: ANN.id })
+
+    expect(answersOf(rejected.notifier)[0]?.params).toMatchObject({ outcome: ANSWER_OUTCOME.Rejected })
+    expect(answersOf(unwritten.notifier)[0]?.params).toMatchObject({
+      outcome: ANSWER_OUTCOME.NotWritten,
+      reason: 'the model does not answer'
+    })
+  })
+})
+
+describe('the answer to a take-down (I-115)', () => {
+  it('tells how many messages came down, and that a post already down has none', async () => {
+    const { stage, runId, notifier } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    await stage.handle(runId, PUBLISHING_ACTION.TakeDown, false, { askedBy: ANN.id })
+    await stage.handle(runId, PUBLISHING_ACTION.TakeDown, false, { askedBy: ANN.id })
+
+    expect(
+      answersOf(notifier).map(({ kind, userId, params }) => [kind, userId, params['outcome'], params['messages']])
+    ).toEqual([
+      [ANSWER_KIND.TakeDown, ANN.id, ANSWER_OUTCOME.TakenDown, 2],
+      [ANSWER_KIND.TakeDown, ANN.id, ANSWER_OUTCOME.NothingToTakeDown, 0]
+    ])
+  })
+
+  it('tells which channel kept how many messages and why, and goes on with the others', async () => {
+    const { stage, runId, network, notifier, deliveries } = await setUp({ second: true })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    network.refusesIn.add('@second_channel')
+
+    await stage.handle(runId, PUBLISHING_ACTION.TakeDown, false, { askedBy: ANN.id })
+
+    const [answer] = answersOf(notifier)
+    expect(answer?.params).toMatchObject({
+      outcome: ANSWER_OUTCOME.TakenDownPartly,
+      messages: 2,
+      channels: '@second_channel (2)'
+    })
+    expect(JSON.stringify(answer)).not.toContain(TOKEN)
+    expect((await deliveries.ofRun(runId)).map(({ state }) => state).sort()).toEqual(['deleted', 'delivered'])
+  })
+
+  it('tells that a destination with no token kept its messages, and leaves a passing failure to the queue until the last try', async () => {
+    const tokenless = await setUp({ token: false })
+    await tokenless.deliveries.save({
+      runId: tokenless.runId,
+      destinationId: 'main',
+      botId: BOT_ID,
+      chat: '@c',
+      messages: [{ kind: 'text', body: 'b', id: 5 }],
+      state: 'delivered'
+    })
+    await tokenless.stage.handle(tokenless.runId, PUBLISHING_ACTION.TakeDown, false, { askedBy: ANN.id })
+    expect(answersOf(tokenless.notifier)[0]?.params).toMatchObject({
+      outcome: ANSWER_OUTCOME.TakenDownPartly,
+      messages: 0,
+      channels: '@c (1)',
+      reason: 'the destination has no token'
+    })
+
+    const { stage, runId, network, notifier } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    network.passingOnDelete = true
+    await expect(stage.handle(runId, PUBLISHING_ACTION.TakeDown, false, { askedBy: ANN.id })).rejects.toBeInstanceOf(
+      PassingFailure
+    )
+    expect(answersOf(notifier)).toEqual([])
+    await stage.handle(runId, PUBLISHING_ACTION.TakeDown, true, { askedBy: ANN.id })
+    expect(answersOf(notifier)[0]?.params).toMatchObject({ outcome: ANSWER_OUTCOME.TakenDownPartly })
   })
 })

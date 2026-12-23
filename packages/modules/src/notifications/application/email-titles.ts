@@ -10,6 +10,9 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
   [K.PostRejected]: { en: 'A post was left out by the language check', uk: 'Допис не пройшов перевірку мови' },
   [K.PostNotDelivered]: { en: 'A post reached no destination', uk: 'Допис не дійшов нікуди' },
   [K.PostPartlyDelivered]: { en: 'A post reached a channel only in part', uk: 'Пост дійшов до каналу лише частково' },
+  [K.PostResent]: { en: 'The result of sending a post again', uk: 'Результат повторного надсилання допису' },
+  [K.PostTakenDown]: { en: 'The result of taking a post down', uk: 'Результат вилучення допису з каналів' },
+  [K.RunCleared]: { en: 'The result of clearing a run', uk: 'Результат очищення запуску' },
   [K.PostAwaitsReview]: { en: 'A post waits for your review', uk: 'Допис чекає на вашу перевірку' },
   [K.BotPaused]: { en: 'A bot is paused after repeated failures', uk: 'Бота призупинено після кількох невдач поспіль' },
   [K.BotPausedNoChat]: {
