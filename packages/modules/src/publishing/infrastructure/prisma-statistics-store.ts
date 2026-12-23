@@ -15,7 +15,14 @@ export class PrismaStatisticsStore implements StatisticsStore {
         where: { run: { ...ofBot, createdAt: { gte: since }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } } }
       }),
       this.database.item.count({ where: { ...ofBot, createdAt: { gte: since } } }),
-      this.database.run.count({ where: { ...ofBot, createdAt: { gte: since }, state: RUN_STATE.Rejected } }),
+      this.database.run.count({
+        where: {
+          ...ofBot,
+          createdAt: { gte: since },
+          state: RUN_STATE.Rejected,
+          trigger: { notIn: [...UNPUBLISHED_TRIGGERS] }
+        }
+      }),
       this.runsOfDeliveries({ ...ofBot, deliveredAt: { gte: since } }),
       this.runsOfDeliveries({ ...ofBot, deletedAt: { gte: since } })
     ])

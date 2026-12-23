@@ -10,7 +10,8 @@ describe('the counts of the posts in the store', () => {
   const day = (date: number): Date => new Date(Date.UTC(2026, 11, date, 10))
   const [ann, bob] = [randomUUID(), randomUUID()]
   const [news, deleted, others] = [randomUUID(), randomUUID(), randomUUID()]
-  const [older, newer, rejected, ofDeleted, ofOthers, preview] = [
+  const [older, newer, rejected, ofDeleted, ofOthers, preview, rejectedPreview] = [
+    randomUUID(),
     randomUUID(),
     randomUUID(),
     randomUUID(),
@@ -111,6 +112,7 @@ describe('the counts of the posts in the store', () => {
     await run(ofDeleted, deleted, bob, day(3), 'published')
     await run(ofOthers, others, bob, day(5), 'published')
     await run(preview, news, ann, day(5), 'published', 'preview')
+    await run(rejectedPreview, news, ann, day(5), 'rejected', 'preview')
     await delivery(older, news, 'main', '@news', day(2))
     await delivery(newer, news, 'main', '@news', day(5))
     await delivery(newer, news, 'second', '@more', day(5))
