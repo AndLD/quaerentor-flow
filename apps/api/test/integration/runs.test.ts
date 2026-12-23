@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
 import {
   apiErrorSchema,
   botSchema,
+  botStatisticsSchema,
   runDetailSchema,
   runListSchema,
   runSchema,
@@ -281,6 +283,53 @@ describe("the API's runs", () => {
       { position: 1, fate: 'excluded', excludedGroup: 'war' }
     ])
   }
+
+  it("counts the posts of a bot for its user alone, not those of another user's bot", async () => {
+    const mine = await createBot()
+    await raiseLimits(database, BOB.id)
+    const bobs = botSchema.parse((await call('POST', '/bots', { name: 'Bob news', configuration: owner }, BOB)).body)
+    const publish = async (botId: string, userId: string, chat: string, trigger: string): Promise<void> => {
+      const run = await database.run.create({
+        data: {
+          id: randomUUID(),
+          botId,
+          userId,
+          botVersion: 1,
+          trigger,
+          state: 'published',
+          stages: {},
+          createdAt: now,
+          updatedAt: now
+        }
+      })
+      await database.delivery.create({
+        data: {
+          runId: run.id,
+          destinationId: 'main',
+          botId,
+          chat,
+          messages: [],
+          state: 'delivered',
+          deliveredAt: now,
+          createdAt: now,
+          updatedAt: now
+        }
+      })
+    }
+    await publish(mine.id, ANN.id, '@ann_news', 'schedule')
+    await publish(bobs.id, BOB.id, '@bob_news', 'schedule')
+    await publish(bobs.id, BOB.id, '@bob_news', 'manual')
+
+    const own = botStatisticsSchema.parse((await call('GET', `/bots/${mine.id}/statistics`)).body)
+    const theirs = botStatisticsSchema.parse((await call('GET', `/bots/${bobs.id}/statistics`, undefined, BOB)).body)
+
+    expect(own.periods.today).toMatchObject({ published: 1, rejected: 0, deleted: 0 })
+    expect(own.channels).toMatchObject([{ chat: '@ann_news', today: { published: 1, deleted: 0 } }])
+    expect(theirs.periods.today.published).toBe(2)
+    expect(theirs.channels).toMatchObject([{ chat: '@bob_news', last30Days: { published: 2 } }])
+    expect((await call('GET', `/bots/${bobs.id}/statistics`)).status).toBe(404)
+    expect((await call('GET', '/bots/not-an-id/statistics')).status).toBe(404)
+  })
 
   it('pauses a bot, which then neither runs nor keeps its schedule, and resumes it', async () => {
     const bot = await createBot()

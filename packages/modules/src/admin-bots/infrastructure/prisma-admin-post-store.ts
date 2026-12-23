@@ -1,8 +1,7 @@
-import type { PeriodCounts } from '@quaerentor/contracts'
-import { DELIVERY_STATE, RUN_STATE, UNPUBLISHED_TRIGGERS } from '@quaerentor/kernel'
+import { DELIVERY_STATE } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import { Prisma } from '../../generated/prisma/client.js'
-import type { AdminPostRecord, AdminPostStore, ChannelCounts, PostPosition } from '../application/admin-post-store.js'
+import type { AdminPostRecord, AdminPostStore, PostPosition } from '../application/admin-post-store.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -22,7 +21,7 @@ function matching(search: string): Prisma.Sql {
   return Prisma.sql`AND (b.name ILIKE ${like} OR u.email ILIKE ${like} ${byId})`
 }
 
-/** The posts of every bot and their counts in the store (task 13.5); a post is what a run sent, one delivery a destination. */
+/** The posts of every bot in the store (task 13.5); a post is what a run sent, one delivery a destination. */
 export class PrismaAdminPostStore implements AdminPostStore {
   constructor(private readonly database: Database) {}
 
@@ -62,41 +61,8 @@ export class PrismaAdminPostStore implements AdminPostStore {
     }))
   }
 
-  async countsSince(since: Date): Promise<PeriodCounts> {
-    const [found, taken, rejected, published, deleted] = await Promise.all([
-      this.database.runCandidate.count({
-        where: { run: { createdAt: { gte: since }, trigger: { notIn: [...UNPUBLISHED_TRIGGERS] } } }
-      }),
-      this.database.item.count({ where: { createdAt: { gte: since } } }),
-      this.database.run.count({ where: { createdAt: { gte: since }, state: RUN_STATE.Rejected } }),
-      this.runsOfDeliveries({ deliveredAt: { gte: since } }),
-      this.runsOfDeliveries({ deletedAt: { gte: since } })
-    ])
-    return { found, taken, published, rejected, deleted }
-  }
-
-  async channelsSince(since: Date): Promise<readonly ChannelCounts[]> {
-    const count = (where: Prisma.DeliveryWhereInput): Promise<{ chat: string; _count: { _all: number } }[]> =>
-      this.database.delivery
-        .groupBy({ by: ['chat'], where, _count: { _all: true } })
-        .then((rows) => rows.map(({ chat, _count }) => ({ chat, _count })))
-    const [published, deleted] = await Promise.all([
-      count({ deliveredAt: { gte: since } }),
-      count({ deletedAt: { gte: since } })
-    ])
-    const of = (rows: typeof published, chat: string): number => rows.find((row) => row.chat === chat)?._count._all ?? 0
-    return [...new Set([...published, ...deleted].map((row) => row.chat))]
-      .sort((first, second) => first.localeCompare(second))
-      .map((chat) => ({ chat, published: of(published, chat), deleted: of(deleted, chat) }))
-  }
-
   async ownerOf(botId: string): Promise<string | null> {
     const bot = await this.database.bot.findFirst({ where: { id: botId, deletedAt: null }, select: { userId: true } })
     return bot?.userId ?? null
-  }
-
-  /** How many posts the deliveries that match belong to: one a run, however many destinations. */
-  private async runsOfDeliveries(where: Prisma.DeliveryWhereInput): Promise<number> {
-    return (await this.database.delivery.findMany({ where, distinct: ['runId'], select: { runId: true } })).length
   }
 }
