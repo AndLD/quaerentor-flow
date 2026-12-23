@@ -8,9 +8,9 @@ import setUpEn from '@/content/docs/set-up-a-bot.en.json'
 import setUpUk from '@/content/docs/set-up-a-bot.uk.json'
 import templateEn from '@/content/docs/template.en.json'
 import templateUk from '@/content/docs/template.uk.json'
+import { DOC_PAGES } from './doc-pages'
 
-/** The pages of the documentation (task 14.4), in the order a reader follows them; each is a content file per language in `src/content/docs`. */
-export const DOC_PAGES = ['set-up-a-bot', 'criteria', 'template', 'channels'] as const
+export { DOC_PAGES }
 
 export type DocPage = (typeof DOC_PAGES)[number]
 
