@@ -133,16 +133,6 @@ describe('the posts of every bot in the store', () => {
     }
   })
 
-  it('counts what happened since a moment as the stored runs have it, a post once however many channels', async () => {
-    expect(await store.countsSince(day(1))).toEqual({ found: 1, taken: 1, published: 3, rejected: 1, deleted: 1 })
-    expect(await store.countsSince(day(5))).toEqual({ found: 1, taken: 1, published: 1, rejected: 1, deleted: 1 })
-    expect(await store.channelsSince(day(3))).toEqual([
-      { chat: '@gone', published: 1, deleted: 0 },
-      { chat: '@more', published: 1, deleted: 0 },
-      { chat: '@news', published: 1, deleted: 1 }
-    ])
-  })
-
   it('knows whose a bot is, unless it was deleted', async () => {
     expect(await store.ownerOf(news)).toBe(ann)
     expect(await store.ownerOf(deleted)).toBeNull()

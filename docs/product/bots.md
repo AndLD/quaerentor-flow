@@ -152,6 +152,10 @@ The owner may **hand a bot over** to another user, who then owns it.
   recorded, or the job of the next one was lost) is found within about two hours. One that stopped between two stages goes on, unless more than
   6 hours have passed. Any other is ended: as published when its post reached a channel, else as failed, which its user is told as of any failed
   run.
+- **The statistics of a bot** are on its page of runs: the news found and taken and the posts published, rejected and deleted for today, the last 7
+  days and the last 30 days, each from the start of a day in the service's time zone, and per channel the posts published to it and deleted
+  from it, as the [admins see them for every bot](./administration.md#what-the-admins-do-with-runs-and-posts) (the first version's `/stats` and
+  `/channels`). A preview, a test run and a channel test are not counted, and nothing of another user's bot ever is.
 - The user sees each run with its breakdown, and each post with its state; they can take a post down and send again one that reached no
   destination, as the admins can ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).
 - A bot whose scheduled runs keep failing is paused by the service, and its user is told; the user resumes it. A bot paused by the block of its user (the admin area) stays paused after the unblock, for the user to resume.
