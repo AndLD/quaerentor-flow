@@ -1,0 +1,142 @@
+import { z } from 'zod'
+import { API_PREFIX } from '../prefix.js'
+
+// The words of the website that an admin edits (task 14.10): the texts of the landing page and of the social project's page, the questions and
+// answers, and the testimonials, in both languages. What an admin has not set shows the texts the web app ships with; nothing here names them.
+
+/** The languages of the website, as the web app has them (record 0007). */
+export const SITE_LANGUAGES = ['uk', 'en'] as const
+
+export type SiteLanguage = (typeof SITE_LANGUAGES)[number]
+
+/** The groups of texts: each is read and saved as a whole, and the social project's is told only to those who may open that page (task 14.14). */
+export const SITE_TEXT_SCOPE = { Landing: 'landing', SocialProject: 'social-project' } as const
+
+export type SiteTextScope = (typeof SITE_TEXT_SCOPE)[keyof typeof SITE_TEXT_SCOPE]
+
+export const siteTextScopeSchema = z.enum(SITE_TEXT_SCOPE)
+
+/** The most a text may be, in characters. */
+export const LONGEST_SITE_TEXT = 2000
+
+/** A control character: no text of the website holds one, a new line included. */
+const CONTROL = /\p{Cc}/u
+
+/**
+ * A text of the web app's messages. The messages are ICU messages, so the only braces a text may hold are a placeholder of the message, `{name}`,
+ * and no tag opens in one: the web app keeps only the placeholders the shipped message has.
+ */
+const MESSAGE_TEXT = /^(?:[^{}<>]|\{\w+\})*$/
+
+/** The key of a message that an admin may set: `Landing.how.title`, as the web app's messages are named. */
+export const siteTextKeySchema = z
+  .string()
+  .max(120)
+  .regex(/^[A-Za-z]\w*(?:\.\w+)+$/, 'is not the key of a text')
+
+/** The scope a key of a text belongs to, or none for a key that no text of the website has. */
+export function siteTextScopeOf(key: string): SiteTextScope | null {
+  if (key.startsWith('SocialProject.')) return SITE_TEXT_SCOPE.SocialProject
+  return key.startsWith('Landing.') || key === 'Site.lead' ? SITE_TEXT_SCOPE.Landing : null
+}
+
+const plain = (longest: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, 'must not be empty')
+    .max(longest)
+    .refine((text) => !CONTROL.test(text), 'must not hold a control character')
+
+const messageText = plain(LONGEST_SITE_TEXT).regex(
+  MESSAGE_TEXT,
+  'may hold the braces of a placeholder only, and no < or >'
+)
+
+/** A text in each language that an admin set; a language left out keeps the shipped text. At least one is set. */
+export const siteTextSchema = z
+  .strictObject({ uk: messageText.optional(), en: messageText.optional() })
+  .refine((text) => text.uk !== undefined || text.en !== undefined, 'must set a language')
+
+/** The texts an admin set, by message key; a key that is not here shows the shipped text. */
+export const siteTextsSchema = z.record(siteTextKeySchema, siteTextSchema)
+
+/** The most entries of a list (the questions, the testimonials). */
+export const LONGEST_SITE_LIST = 30
+
+const perLanguage = (longest: number) => z.strictObject({ uk: plain(longest), en: plain(longest) })
+
+/** A question and its answer, in each language. */
+export const siteQuestionSchema = z.strictObject({ question: perLanguage(300), answer: perLanguage(LONGEST_SITE_TEXT) })
+
+/** The folder of the testimonials' photos in the file storage, and the name of such a file. */
+const PHOTO_FOLDER = 'site'
+
+export const SITE_PHOTO_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$/
+
+/** The key of a photo in the file storage, which the store keeps in place of an address. */
+export const SITE_PHOTO_KEY = new RegExp(`^${PHOTO_FOLDER}/${SITE_PHOTO_NAME.source.slice(1)}`)
+
+export const sitePhotoKeyOf = (name: string): string => `${PHOTO_FOLDER}/${name}`
+
+/** The path of the API that serves a photo of a key, which the web app shows: no address of the storage is ever kept or told. */
+export const sitePhotoPathOf = (key: string): string => `/${API_PREFIX}/files/${key}`
+
+export const SITE_PHOTO_CONTENT_TYPE = 'image/jpeg'
+
+/** A testimonial: who said it and what, in each language, and the key of the person's photo, if there is one. */
+export const siteTestimonialSchema = z.strictObject({
+  name: perLanguage(120),
+  text: perLanguage(1000),
+  photo: z.string().regex(SITE_PHOTO_KEY).nullable()
+})
+
+/** A list that an admin set, or none: the list that the web app ships with, which shows until an admin saves one. */
+export const siteListSchema = <T extends z.ZodType>(entry: T) =>
+  z.strictObject({ entries: z.array(entry).max(LONGEST_SITE_LIST).nullable() })
+
+export const siteQuestionsSchema = siteListSchema(siteQuestionSchema)
+export const siteTestimonialsSchema = siteListSchema(siteTestimonialSchema)
+
+/** What the website reads of a group: the texts, and for the landing page the two lists (null: the shipped one). */
+export const siteWordsSchema = z.strictObject({
+  texts: siteTextsSchema,
+  questions: z.array(siteQuestionSchema).nullable(),
+  testimonials: z.array(siteTestimonialSchema).nullable()
+})
+
+/** When and by whom a part of the content was last changed; nothing for a part that no admin has set. */
+export const siteChangeSchema = z.strictObject({
+  changedAt: z.iso.datetime(),
+  changedBy: z.object({ id: z.uuid(), email: z.string().nullable() }).nullable()
+})
+
+/** What the editor of the admin area starts from: every group as set, and the last change of each. */
+export const siteContentSchema = z.strictObject({
+  landing: siteWordsSchema,
+  socialProject: z.strictObject({ texts: siteTextsSchema }),
+  changes: z.strictObject({
+    landing: siteChangeSchema.nullable(),
+    socialProject: siteChangeSchema.nullable(),
+    questions: siteChangeSchema.nullable(),
+    testimonials: siteChangeSchema.nullable()
+  })
+})
+
+/** What a save of texts sends: the whole set of a group, which replaces the one before. */
+export const saveSiteTextsSchema = z.strictObject({ texts: siteTextsSchema })
+
+/** A picture of a person, in base64: the API checks that it is a JPEG of the size of an avatar. */
+export const sitePhotoUploadSchema = z.strictObject({ image: z.string().min(1).max(200_000) })
+
+export const sitePhotoSchema = z.strictObject({ key: z.string().regex(SITE_PHOTO_KEY) })
+
+export type SiteTexts = z.infer<typeof siteTextsSchema>
+export type SiteText = z.infer<typeof siteTextSchema>
+export type SiteQuestion = z.infer<typeof siteQuestionSchema>
+export type SiteTestimonial = z.infer<typeof siteTestimonialSchema>
+export type SiteWords = z.infer<typeof siteWordsSchema>
+export type SiteChange = z.infer<typeof siteChangeSchema>
+export type SiteContent = z.infer<typeof siteContentSchema>
+export type SaveSiteTexts = z.infer<typeof saveSiteTextsSchema>
+export type SiteList<T> = { entries: T[] | null }
