@@ -182,5 +182,10 @@ describe('what the handlers of the admin area tell the audit log', () => {
       type: 'domain',
       id: 'bad.example'
     })
+    expect(did(AdminDataRequestsController, 'unblock', {})).toEqual({
+      action: 'domain.unblock',
+      type: 'domain',
+      id: null
+    })
   })
 })

@@ -50,19 +50,21 @@ export class AdminDataRequestsController {
     type: AUDIT_TARGET.Domain,
     id: blockedDomainOf((body as BlockDomain).domain)
   }))
-  async block(@Body(new ZodValidationPipe(blockDomainSchema)) { domain }: BlockDomain): Promise<BlockedDomainList> {
-    const list = await this.requests.block(domain)
-    if (list === null) throw new BadRequestException('Not a domain name')
-    return list
+  block(@Body(new ZodValidationPipe(blockDomainSchema)) { domain }: BlockDomain): Answer<BlockedDomainList> {
+    return this.requests.block(domain).then((list) => {
+      if (list === null) throw new BadRequestException('Not a domain name')
+      return list
+    })
   }
 
   @Delete('blocked/:domain')
   @Requires(PERMISSION.RequestsBlock)
   @Header('Cache-Control', 'no-store')
   @Audited(AUDIT_ACTION.DomainUnblock, ({ params }) => ({ type: AUDIT_TARGET.Domain, id: params['domain'] ?? null }))
-  async unblock(@Param('domain') domain: string): Promise<BlockedDomainList> {
-    const list = await this.requests.unblock(domain)
-    if (list === null) throw new NotFoundException('That domain is not blocked')
-    return list
+  unblock(@Param('domain') domain: string): Answer<BlockedDomainList> {
+    return this.requests.unblock(domain).then((list) => {
+      if (list === null) throw new NotFoundException('That domain is not blocked')
+      return list
+    })
   }
 }
