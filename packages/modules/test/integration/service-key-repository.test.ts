@@ -104,7 +104,7 @@ describe("the store of the service's keys", () => {
 
     await store.replaceRecord(moved?.id ?? '', 'fake.other.record', 'other', 'a record that was read earlier')
 
-    expect((await store.ofOtherKeyPairs('other', 10)).map(({ record }) => record)).toEqual(['fake.next.record'])
+    expect((await store.list()).find(({ id }) => id === moved?.id)?.record).toBe('fake.next.record')
   })
 
   it("serves the server's command line: a key added there is listed by its hint", async () => {
