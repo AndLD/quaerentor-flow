@@ -125,6 +125,32 @@ describe('the email of a notification', () => {
     expect(noEnd.text).not.toContain('expected end')
   })
 
+  it('says which legal page changed, from when and what changed in the language of the person, and what a cancellation cancels (I-154)', () => {
+    const params = {
+      document: 'privacy',
+      version: '2026-12-29',
+      effectiveAt: '2026-12-29T09:00:00.000Z',
+      uk: 'Додали розділ про Telegram',
+      en: 'A section on Telegram is added'
+    }
+    const en = renderEmail({ template: NOTIFICATION_KIND.TermsChanged, params, language: 'en', siteUrl: SITE })
+    const uk = renderEmail({ template: NOTIFICATION_KIND.TermsChanged, params, language: 'uk', siteUrl: SITE })
+    const cancelled = renderEmail({
+      template: NOTIFICATION_KIND.TermsChangeCancelled,
+      params,
+      language: 'en',
+      siteUrl: SITE
+    })
+
+    expect(en.subject).toContain('the privacy policy')
+    expect(en.text).toMatch(/Privacy policy · From Dec 29, 2026.*9:00 AM UTC · A section on Telegram is added/)
+    expect(uk.text).toMatch(/Політика приватності · З 29 груд\. 2026.*09:00 UTC · Додали розділ про Telegram/)
+    expect(en.text).not.toContain('Додали')
+    expect(cancelled.subject).toContain('is cancelled')
+    expect(cancelled.text).toContain('Privacy policy · A section on Telegram is added')
+    expect(cancelled.text).not.toContain('From Dec')
+  })
+
   it('welcomes a person of the waiting list who was let in', () => {
     const email = renderEmail({ template: EMAIL_TEMPLATE.Approval, params: {}, language: 'en', siteUrl: SITE })
     expect(email.subject).toBe('Quaerentor Flow: You are let in')

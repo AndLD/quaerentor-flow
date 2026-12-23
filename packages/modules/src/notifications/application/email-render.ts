@@ -1,4 +1,4 @@
-import { EMAIL_TEMPLATE } from '@quaerentor/contracts'
+import { EMAIL_TEMPLATE, LEGAL_DOCUMENTS } from '@quaerentor/contracts'
 import {
   GROUP_OF,
   NOTIFICATION_GROUP,
@@ -20,6 +20,7 @@ const WORDS = {
     settings: 'Налаштувати сповіщення',
     from: (time: string): string => `З ${time}`,
     expectedEnd: (time: string): string => `очікуване завершення ${time}`,
+    documents: { terms: 'Умови користування', privacy: 'Політика приватності', cookies: 'Сповіщення про cookie' },
     unsubscribe: 'Більше не надсилати листів цієї групи',
     waits: (hours: string): string => `Допис чекає ${hours} год.; потім діє правило бота для кінця очікування.`,
     waitsNoEnd: 'Допис чекає, доки ви його не опублікуєте чи не відхилите.',
@@ -34,6 +35,7 @@ const WORDS = {
     settings: 'Choose the notifications',
     from: (time: string): string => `From ${time}`,
     expectedEnd: (time: string): string => `expected end ${time}`,
+    documents: { terms: 'Terms of use', privacy: 'Privacy policy', cookies: 'Cookie notice' },
     unsubscribe: 'Stop the emails of this group',
     waits: (hours: string): string =>
       `The post waits for ${hours} hours; then the bot’s rule for the end of the wait applies.`,
@@ -63,6 +65,23 @@ function maintenanceDetail(
   return [
     ...(starts === undefined ? [] : [words.from(starts)]),
     ...(ends === undefined ? [] : [words.expectedEnd(ends)])
+  ]
+}
+
+/** What the email of a new version of a legal page (or of its cancellation) says: the page, when it takes effect, and what changed in the person's language. */
+function legalDetail(
+  template: RenderInput['template'],
+  params: NoticeParams,
+  lang: EmailLanguage,
+  words: (typeof WORDS)[EmailLanguage]
+): string[] {
+  if (template !== NOTIFICATION_KIND.TermsChanged && template !== NOTIFICATION_KIND.TermsChangeCancelled) return []
+  const document = LEGAL_DOCUMENTS.find((candidate) => candidate === params['document'])
+  const starts = template === NOTIFICATION_KIND.TermsChanged ? utcText(params['effectiveAt'], lang) : undefined
+  return [
+    ...(document === undefined ? [] : [words.documents[document]]),
+    ...(starts === undefined ? [] : [words.from(starts)]),
+    String(params[lang] ?? '')
   ]
 }
 
@@ -105,7 +124,9 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
     ...(template === NOTIFICATION_KIND.AdminNotice ? [params[lang]] : DETAIL_PARAMS.map((name) => params[name])),
     typeof params['percent'] === 'number' ? `${String(params['percent'])}%` : undefined,
     // A maintenance says when it starts and when it is expected to end
-    ...maintenanceDetail(template, params, lang, words)
+    ...maintenanceDetail(template, params, lang, words),
+    // A new version of a legal page says which page, from when, and what changed
+    ...legalDetail(template, params, lang, words)
   ]
     .filter((value) => value !== undefined && value !== '')
     .join(' · ')

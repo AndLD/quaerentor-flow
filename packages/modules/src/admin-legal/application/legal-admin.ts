@@ -16,6 +16,7 @@ import {
   type LegalVersionBook,
   type LegalVersionEntry
 } from '../../accounts/index.js'
+import type { LegalChangeNotices, PublishedLegalVersion } from './legal-change-notices.js'
 
 /** The token of `LegalAdminPages` among the providers. */
 export const LEGAL_ADMIN = Symbol('LegalAdminPages')
@@ -32,13 +33,15 @@ export const acceptanceKey = (document: string, version: string): string => `${d
 
 /**
  * The legal pages in the admin area (task 14.11): every version of each page with its status and how many users accepted it, a new version
- * published, and one that has not taken effect cancelled. A version in force or replaced is kept for good.
+ * published, and one that has not taken effect cancelled. A version in force or replaced is kept for good. The users are told of a new version
+ * when it is published and of a cancellation of one they were told of (task I-154).
  */
 export class LegalAdminPages {
   constructor(
     private readonly book: LegalVersionBook,
     private readonly store: LegalAdminStore,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly changes: LegalChangeNotices
   ) {}
 
   async read(): Promise<LegalAdmin> {
@@ -65,24 +68,38 @@ export class LegalAdminPages {
     }
   }
 
-  publish(
+  async publish(
     document: LegalDocument,
     admin: string,
     texts: LegalTexts,
     summary: LegalSummary,
     effectiveAt: string | undefined
   ): Promise<LegalPublished> {
-    return this.book.publish(
+    const published = await this.book.publish(
       document,
       admin,
       texts,
       summary,
       effectiveAt === undefined ? undefined : new Date(effectiveAt)
     )
+    const entry = await this.entryOf(document, published.version)
+    if (entry !== undefined) await this.changes.published(document, entry)
+    return published
   }
 
-  cancel(document: LegalDocument, version: string): Promise<LegalCancelResult> {
-    return this.book.cancel(document, version)
+  async cancel(document: LegalDocument, version: string): Promise<LegalCancelResult> {
+    const entry = await this.entryOf(document, version)
+    const result = await this.book.cancel(document, version)
+    if (result === 'cancelled' && entry !== undefined) await this.changes.cancelled(document, entry)
+    return result
+  }
+
+  /** The version as the users are told of it; none for one that is not there, and for the first version of a page, which is told to nobody. */
+  private async entryOf(document: LegalDocument, version: string): Promise<PublishedLegalVersion | undefined> {
+    const entry = (await this.book.history(document)).find((candidate) => candidate.version === version)
+    return entry?.publishedAt == null || entry.summary === null
+      ? undefined
+      : { version, effectiveAt: entry.effectiveAt, publishedAt: entry.publishedAt, summary: entry.summary }
   }
 }
 

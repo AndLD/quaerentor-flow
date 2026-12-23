@@ -32,7 +32,10 @@ export const NOTIFICATION_KIND = {
   /** An admin cancelled the deletion of the account (task 13.11). */
   DeletionCancelled: 'account.deletion_cancelled',
   DataExportReady: 'account.export_ready',
+  /** A new version of the terms, the privacy policy or the cookie notice: its summary and its time are the parameters (I-154). */
   TermsChanged: 'account.terms_changed',
+  /** A version that was told is cancelled before it took effect (I-154). */
+  TermsChangeCancelled: 'account.terms_change_cancelled',
   ProblemReplied: 'account.problem_replied',
   /** A reminder in the user's private chat of Telegram, not in the cabinet or by email, to go on with the first setup or the guide (task 21.12). */
   SetupReminder: 'account.setup_reminder',
@@ -132,6 +135,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.DeletionCancelled]: G.Account,
   [K.DataExportReady]: G.Account,
   [K.TermsChanged]: G.Account,
+  [K.TermsChangeCancelled]: G.Account,
   [K.ProblemReplied]: G.Account,
   [K.SetupReminder]: G.Account,
   [K.NewDeviceSignIn]: G.Security,
@@ -199,6 +203,7 @@ const LOCKED_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
   ...NOTIFICATION_KINDS_OF[G.Security],
   K.AccountBlocked,
   K.TermsChanged,
+  K.TermsChangeCancelled,
   ...NOTIFICATION_KINDS_OF[G.Service].filter((kind) => kind !== K.AdminNotice),
   K.ServiceDown
 ])

@@ -155,6 +155,47 @@ describe('the bell', () => {
   )
 
   it.each([
+    [
+      'en',
+      'account.terms_changed',
+      'The terms, the privacy policy or the cookie notice changed',
+      /Privacy policy · From.*Dec.*2026.*12:00 PM GMT\+2 · A section on Telegram is added/
+    ],
+    [
+      'uk',
+      'account.terms_changed',
+      'Змінилися умови користування, політика приватності або сповіщення про cookie',
+      /Політика приватності · З .*2026.*12:00.*GMT\+2 · Додали розділ про Telegram/
+    ],
+    [
+      'en',
+      'account.terms_change_cancelled',
+      'A change of the terms, the privacy policy or the cookie notice is cancelled',
+      'Privacy policy · A section on Telegram is added'
+    ]
+  ] as const)(
+    'tells in %s a new version of a legal page (%s) with the page, its time and what changed in the person’s language (I-154)',
+    async (locale, kind, title, detail) => {
+      const params = {
+        document: 'privacy',
+        version: '2026-12-24',
+        effectiveAt: '2026-12-24T10:00:00.000Z',
+        uk: 'Додали розділ про Telegram',
+        en: 'A section on Telegram is added'
+      }
+      stubApi({ [SEARCH]: listOf([notification({ kind, params })]) })
+      renderIn(locale, <NotificationBell timeZone="Europe/Kyiv" />)
+      await screen.findByRole('button', { name: /1/ })
+      fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+      const item = within(panel()).getByRole('listitem')
+      expect(item).toHaveTextContent(title)
+      expect(item).toHaveTextContent(detail)
+      if (kind === 'account.terms_change_cancelled') expect(item).not.toHaveTextContent('From')
+    }
+  )
+
+  it.each([
     ['en', 'A post waits for your review', 'Open the post to review it'],
     ['uk', 'Допис чекає на вашу перевірку', 'Відкрити допис для перевірки']
   ] as const)(
