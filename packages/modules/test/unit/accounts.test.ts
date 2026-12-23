@@ -22,6 +22,7 @@ import { type SessionCipher, Sessions, SIGN_IN_WITH, SignInPending } from '../..
 import { USER_DEFAULTS, type User } from '../../src/accounts/domain/user.js'
 import { AccountSettings } from '../../src/accounts/application/account-settings.js'
 import { AccountController } from '../../src/accounts/interfaces/account.controller.js'
+import type { FailedSignIns } from '../../src/accounts/application/failed-sign-ins.js'
 import { SessionController } from '../../src/accounts/interfaces/session.controller.js'
 import { sessionSecretOf } from '../../src/accounts/interfaces/session-cookie.js'
 import { SymmetricSecretCipher } from '../../src/secrets/index.js'
@@ -510,12 +511,14 @@ describe('the guard of the signed-in routes', () => {
 
 describe('the session of the browser', () => {
   const devices = { seen: () => Promise.resolve('mark') } as unknown as SignInDevices
+  const refused: string[] = []
+  const failures = { refused: (email: string) => Promise.resolve(void refused.push(email)) } as unknown as FailedSignIns
 
   it('is opened with a cookie that only the server reads, and answers the user', async () => {
     const { sessions, provider } = signInOf()
     const cookies: string[] = []
     const setHeader = (_name: string, value: string | string[]): void => void cookies.push(...[value].flat())
-    const controller = new SessionController(sessions, devices)
+    const controller = new SessionController(sessions, devices, failures)
     const body = { email: person.email, password: 'password' }
 
     const answer = await controller.signIn(body, { headers: { 'user-agent': 'Firefox' } }, { setHeader })
@@ -539,13 +542,18 @@ describe('the session of the browser', () => {
     provider.failure = new IdentityRefused(IDENTITY_REFUSAL.Credentials)
     await expect(controller.signIn(body, { headers: {} }, { setHeader })).rejects.toMatchObject({ status: 401 })
     expect(cookies).toHaveLength(2)
+    // A wrong password is counted for its account (I-105), and the answer is the one every refusal gets
+    expect(refused).toEqual([person.email])
+    provider.failure = new IdentityRefused(IDENTITY_REFUSAL.EmailNotConfirmed)
+    await expect(controller.signIn(body, { headers: {} }, { setHeader })).rejects.toBeDefined()
+    expect(refused).toEqual([person.email])
 
     expect(await controller.signOut({ headers: {} }, { setHeader })).toEqual({ signedOut: true })
   })
 
   it('goes on with the code of an authenticator app, by a cookie of its own that ends with the wait', async () => {
     const { sessions, provider } = signInOf()
-    const controller = new SessionController(sessions, devices)
+    const controller = new SessionController(sessions, devices, failures)
     const cookies: string[][] = []
     const response = { setHeader: (_name: 'set-cookie', value: string | string[]) => void cookies.push([value].flat()) }
     provider.failure = new SecondFactorNeeded({ username: 'u', session: 's' })
@@ -583,7 +591,7 @@ describe('the session of the browser', () => {
     const cookies: string[] = []
     const setHeader = (_name: string, value: string): void => void cookies.push(value)
 
-    const answer = await new SessionController(sessions, devices).signOut(
+    const answer = await new SessionController(sessions, devices, failures).signOut(
       { headers: { cookie: `session=${secret}` } },
       { setHeader }
     )

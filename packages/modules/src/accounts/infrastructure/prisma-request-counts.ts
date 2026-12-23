@@ -15,6 +15,14 @@ export class PrismaRequestCounts implements RequestCounts {
     return row.count
   }
 
+  async count(key: string, windowStart: Date): Promise<number> {
+    const row = await this.database.requestCount.findUnique({
+      where: { key_windowStart: { key, windowStart } },
+      select: { count: true }
+    })
+    return row === null ? 0 : row.count
+  }
+
   async deleteBefore(before: Date): Promise<void> {
     await this.database.requestCount.deleteMany({ where: { windowStart: { lt: before } } })
   }

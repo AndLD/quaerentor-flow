@@ -28,6 +28,8 @@ export const REQUEST_COUNTS_KEPT_MS = 24 * 3_600_000
 export interface RequestCounts {
   /** Adds one to the count of the key in the window that began at `windowStart`, and returns the count now. */
   add(key: string, windowStart: Date): Promise<number>
+  /** The count of the key in the window that began at `windowStart`; none counted is 0. */
+  count(key: string, windowStart: Date): Promise<number>
   /** Deletes the windows that began before `before`. */
   deleteBefore(before: Date): Promise<void>
 }
