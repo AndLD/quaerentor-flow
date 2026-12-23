@@ -5,6 +5,8 @@ import {
   type BotConfiguration,
   configurationChanges,
   draftOverLive,
+  type FixedItem,
+  fixedItemSchema,
   saveDraftSchema,
   SOURCE_KIND
 } from '../../src/index.js'
@@ -120,8 +122,8 @@ describe('the changes of what a bot leaves out, writes by and reads', () => {
   })
 
   it('tell a topic changed and its fixed items added, changed and removed', () => {
-    const item = {
-      kind: 'search' as const,
+    const item = fixedItemSchema.parse({
+      kind: 'search',
       id: 'rates',
       position: 1,
       emoji: '💵',
@@ -130,8 +132,8 @@ describe('the changes of what a bot leaves out, writes by and reads', () => {
       query: 'rate',
       sources: [],
       description: 'the rate',
-      fields: [{ name: 'rate', type: 'number' as const, description: 'the rate' }]
-    }
+      fields: [{ name: 'rate', type: 'number', description: 'the rate' }]
+    }) as Extract<FixedItem, { kind: 'search' }>
     const base = plain.topics[0]
     if (base === undefined) throw new Error('the configuration has a topic')
     const withItem = (topic: typeof base): BotConfiguration => ({
@@ -149,9 +151,9 @@ describe('the changes of what a bot leaves out, writes by and reads', () => {
     expect(configurationChanges(plain, added)).toEqual([
       { kind: CHANGE_KIND.FixedItemAdded, subject: 'rates', to: base.name }
     ])
-    expect(configurationChanges(added, withItem({ ...base, fixedItems: [{ ...item, query: 'other' }] }))).toEqual([
-      { kind: CHANGE_KIND.FixedItemChanged, subject: 'rates', to: base.name }
-    ])
+    expect(
+      configurationChanges(added, withItem({ ...base, fixedItems: [{ ...item, description: 'another description' }] }))
+    ).toEqual([{ kind: CHANGE_KIND.FixedItemChanged, subject: 'rates', to: base.name }])
     expect(configurationChanges(added, plain)).toEqual([
       { kind: CHANGE_KIND.FixedItemRemoved, subject: 'rates', to: base.name }
     ])
