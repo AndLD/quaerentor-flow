@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, Req } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, Inject, Optional, Post, Req } from '@nestjs/common'
 import {
   type Changed,
   type ConfirmSignUp,
@@ -15,7 +15,7 @@ import {
   signUpSchema,
   type SignUpStatus
 } from '@quaerentor/contracts'
-import { addressOf, type AddressedRequest } from '../../http/index.js'
+import { addressOf, PROXIES_IN_FRONT, PROXY_TRUST, type AddressedRequest, type ProxyTrust } from '../../http/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { ACCOUNT_CREDENTIALS, type AccountCredentials } from '../application/account-credentials.js'
 import { rethrowAsHttp } from './identity-error.js'
@@ -28,7 +28,10 @@ const SENT = { sent: true } as const
  */
 @Controller()
 export class CredentialsController {
-  constructor(@Inject(ACCOUNT_CREDENTIALS) private readonly credentials: AccountCredentials) {}
+  constructor(
+    @Inject(ACCOUNT_CREDENTIALS) private readonly credentials: AccountCredentials,
+    @Optional() @Inject(PROXY_TRUST) private readonly proxies: ProxyTrust = PROXIES_IN_FRONT
+  ) {}
 
   @Get('sign-up/status')
   signUpStatus(): Answer<SignUpStatus> {
@@ -42,7 +45,9 @@ export class CredentialsController {
     @Body(new ZodValidationPipe(signUpSchema)) { email, password, language }: SignUp,
     @Req() request: AddressedRequest
   ): Answer<Sent> {
-    return this.credentials.signUp({ email, password, language }, addressOf(request)).then(() => SENT, rethrowAsHttp)
+    return this.credentials
+      .signUp({ email, password, language }, addressOf(request, this.proxies))
+      .then(() => SENT, rethrowAsHttp)
   }
 
   @Post('sign-up/confirm')

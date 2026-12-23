@@ -8,6 +8,7 @@ import {
   SIGN_UP_LIMIT_SETTINGS
 } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
+import { PROXY_TRUST } from '@quaerentor/modules/http'
 import { AdminSignUpModule } from '@quaerentor/modules/admin-signup'
 import { AdminBotsModule } from '@quaerentor/modules/admin-bots'
 import { AdminDashboardModule } from '@quaerentor/modules/admin-dashboard'
@@ -89,6 +90,7 @@ export class AppModule {
       serviceBotName,
       legalOwner,
       signUpLimits,
+      proxies,
       keyCheck,
       queue,
       samples,
@@ -110,6 +112,7 @@ export class AppModule {
       { provide: SERVICE_BOT_NAME, useValue: serviceBotName },
       { provide: LEGAL_OPERATOR, useValue: legalOwner },
       { provide: SIGN_UP_LIMIT_SETTINGS, useValue: signUpLimits },
+      { provide: PROXY_TRUST, useValue: proxies },
       { provide: API_KEY_CHECK, useValue: keyCheck },
       { provide: JOB_QUEUE, useValue: queue },
       { provide: RESOURCE_SAMPLES, useValue: samples },

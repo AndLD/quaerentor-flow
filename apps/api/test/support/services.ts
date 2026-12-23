@@ -1,6 +1,7 @@
 import { systemClock } from '@quaerentor/kernel'
 import { createFileStorage, createIdentity, DEFAULT_SIGN_UP_LIMITS } from '@quaerentor/modules/accounts'
 import { createDatabase } from '@quaerentor/modules/database'
+import { PROXIES_IN_FRONT } from '@quaerentor/modules/http'
 import { InMemoryJobQueue, InMemoryResourceSamples } from '@quaerentor/modules/queue'
 import { NO_FILES } from '../../../../packages/modules/test/support/accounts/no-files.js'
 import { NO_IDENTITY } from '../../../../packages/modules/test/support/accounts/no-identity.js'
@@ -22,6 +23,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   serviceBotName: '',
   legalOwner: TEST_OWNER,
   signUpLimits: DEFAULT_SIGN_UP_LIMITS,
+  proxies: PROXIES_IN_FRONT,
   alarms: { send: () => Promise.resolve() },
   emails: { delivers: false, send: () => Promise.resolve({ messageId: null }) },
   siteUrl: 'http://localhost',

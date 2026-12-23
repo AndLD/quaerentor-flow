@@ -8,6 +8,7 @@ import {
   HttpException,
   HttpStatus,
   Inject,
+  Optional,
   NotFoundException,
   Param,
   Post,
@@ -33,7 +34,7 @@ import {
   setupMarkSchema
 } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
-import { addressOf, type AddressedRequest } from '../../http/index.js'
+import { addressOf, PROXIES_IN_FRONT, PROXY_TRUST, type AddressedRequest, type ProxyTrust } from '../../http/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { RUN_FAILURE, runAnswerOf } from '../../runs/index.js'
 import { TEST_FAILURE, TEST_MODE, type TestMode, type TestStartRefusal } from '../application/test-mode.js'
@@ -105,7 +106,8 @@ function postRefusal(failure: TestPostFailure): HttpException {
 export class TestModeController {
   constructor(
     @Inject(TEST_MODE) private readonly mode: TestMode,
-    @Inject(TEST_POSTS) private readonly posts: TestPosts
+    @Inject(TEST_POSTS) private readonly posts: TestPosts,
+    @Optional() @Inject(PROXY_TRUST) private readonly proxies: ProxyTrust = PROXIES_IN_FRONT
   ) {}
 
   @Get('bots/:botId/runs/:runId/test-post')
@@ -186,7 +188,7 @@ export class TestModeController {
     @Body(new ZodValidationPipe(startTestRunSchema)) body: StartTestRun,
     @Req() request: AddressedRequest
   ): Answer<Run> {
-    return this.mode.start(user, botId, body.timeZone, addressOf(request), body.wider).then((result) => {
+    return this.mode.start(user, botId, body.timeZone, addressOf(request, this.proxies), body.wider).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })
