@@ -13,10 +13,11 @@ import {
   OUTLET_FEED_FILTER,
   SOURCE_KIND
 } from '@quaerentor/contracts'
-import { type Clock, failed, type JobQueue, type Result, succeeded } from '@quaerentor/kernel'
+import { type Clock, failed, type JobQueue, type Notifier, type Result, succeeded } from '@quaerentor/kernel'
 import type { Bots, StoredBot } from '../../bots/index.js'
 import { normalizedAddress } from '../domain/library-entry.js'
 import type { LibraryAdminStore, OutletRecord } from './library-admin-store.js'
+import { tellAuthor } from './author-notice.js'
 import type { LibraryRepository } from './library-repository.js'
 
 /** The token of `LibraryAdmin` among the providers. */
@@ -79,7 +80,8 @@ export class LibraryAdmin {
     private readonly bots: Pick<Bots, 'read' | 'update'>,
     private readonly queue: JobQueue,
     private readonly clock: Clock,
-    private readonly newId: () => string
+    private readonly newId: () => string,
+    private readonly notifier: Pick<Notifier, 'tell'>
   ) {}
 
   /** A page of the outlets by domain, with the domain after which the next page begins when there is one. */
@@ -90,11 +92,13 @@ export class LibraryAdmin {
     return { outlets: page.map(outletOf), next: found.length > page.length && last ? last.domain : null }
   }
 
-  /** Switches an outlet: off is a rejected one, which no run uses and none adds again; on is a pending one again, which the review of the library (13.13) may approve. */
+  /** Switches an outlet: off is a rejected one, which no run uses and none adds again; on is a pending one again, which the review of the library (13.13) may approve; the user who added it is told when it goes off. */
   async switchOutlet(id: string, on: boolean): Promise<Result<AdminOutlet, LibraryAdminRefusal>> {
     const outlet = await this.store.find(id)
     if (outlet === null) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     if ((outlet.visibility !== LIBRARY_VISIBILITY.Rejected) !== on) {
+      // The user who added an outlet is told when it is switched off, as when the review rejects it; on again is no verdict, it waits for the review
+      if (!on) await tellAuthor(this.notifier, { addedBy: outlet.addedBy, name: outlet.domain }, false)
       await this.store.setVisibility(
         id,
         on ? LIBRARY_VISIBILITY.Pending : LIBRARY_VISIBILITY.Rejected,

@@ -101,7 +101,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 - **Bots:** every bot, its configuration read-only; pause, resume, run now.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
 - **Posts:** take a post down, send it again; statistics per destination and period.
-- **The library of sources:** the sources, the feeds and their tags; the sources waiting for approval; the outlets ([the library](./source-library.md)).
+- **The library of sources:** the sources, the feeds and their tags; the sources waiting for approval; the outlets ([the library](./source-library.md), [what the admins do with it](#the-library-of-sources)).
 - **Users' data requests:** the outside domains the users' requests call in the last 30 days, each with its calls, failures and refusals by the guards and its last problem, the ones with the most problems first (`requests.view`); and the global block list of domains: an admin with `requests.block` adds a domain, typed as a name or an address, or takes it off, and a blocked domain and every name under it are refused by every data request at once. A domain called is blocked with one button after a question. Only the domain of a call is kept, never its address, its query or its answer; each change of the list is in the audit log ([data requests](./data-requests.md)).
 - **The defaults** (`defaults.manage`): **the schedule a new bot starts with** (its times of day, at least 2 hours apart, midnight included; one run a day at 09:00 until an admin sets another) and **the limits of each plan the service has**, each a whole number from 0 to 100000 (never unlimited): bots, topics of a bot, runs in 24 hours, fixed items of a bot, retention period and the tests of the data requests. A change holds from the next bot made and the next limit counted, with no deployment, and **changes no bot that exists**: a bot keeps the schedule it was made with. A limit raised for one user still never lowers what the plan gives. The prices and the plans themselves are set with the payments (**the plans**, [plans and limits](./plans-and-limits.md)). Each change has a line of the audit log, with the numbers set.
 - **The queues:** every queue with its waiting, active, delayed and failed jobs and the runners that take it, and all its failed jobs (the dashboard shows the newest few): each is retried or deleted alone, and a button retries or deletes all the failed jobs of a queue, after a confirmation, at most 500 at a press, the newest first. Each is a line of the audit log, the count of the jobs in it. `queues.manage` opens it.
@@ -176,7 +176,24 @@ cabinet ([a user's bot](./bots.md#the-runs)).
   and its feed. With `outlets.manage` an outlet is switched off, so that no run uses it and none adds it again, or on, which makes it a source of the library that waits for its review again. With `library.manage` an admin gives an outlet a feed by an HTTPS address, which no search replaces and the daily check reads,
   takes its feed away (the feed stays in the library, and no search gives another), or asks for a search of the feed of an outlet that has
   none or none that answers, which a runner makes out of its week ([search](./search.md#the-search-run)). Each change is in the audit log
-  (which keeps the host of a feed, not its address). The outlets a user keeps private are not listed.
+  (which keeps the host of a feed, not its address). The outlets a user keeps private are not listed. The user who added an outlet is told when an admin switches it off, as of a rejection; the page shows a feed an admin has just given as not read by the check yet, until the daily check has read it.
+
+## The library of sources
+
+The page **Library** (`library.manage` or `library.review` opens it) lists the entries of the [library](./source-library.md): the sources (sites), the feeds and the outlets,
+by address, with a search by a part of the address or the name, a filter by kind, and a filter by state: those that wait for the review (what the page
+shows first), the approved, the rejected, and the feeds that do not answer. The sources a user keeps private are never listed. Each entry shows its
+name, its kind, whether a user added it (never which user), its state, whether the library suggests it to the bots now, its tags (topics, country,
+language and kind of content), the bots that use it, and for a feed whether the daily check reads it (and how many checks it has missed in a row, and
+when it was read last) or has not read it yet.
+
+- **Approve or reject** (`library.review`): an admin approves an entry so that it is suggested to every bot, or rejects it so that it is suggested to
+  none. Either is possible from any other state, so that a decision can be changed; an entry in the state asked for is left alone. A rejected outlet
+  is an outlet that is off, and a rejected entry stays in the sets of the bots that already hold it. The user who added the entry is told
+  of the change ([notifications](./notifications.md#for-a-user)), and nobody is told of an entry no user added.
+- **Edit** (`library.manage`): the name, the address and the tags of an entry, each alone or together. The tags are set whole: up to five topics, a country, a language and a kind of content, each of which may be empty. The address is normalized as when a user adds it (a feed is an HTTPS address, a site a domain); the address of an outlet is its domain and is not changed here, and an address that another public entry of the same kind has is refused. A feed at a new address has not been read: the next daily check reads it, and what the old address missed does not count against it.
+
+Each decision and each edit is in the audit log (an edit keeps the host of a new address, never the address).
 
 ## Clearing a run
 
