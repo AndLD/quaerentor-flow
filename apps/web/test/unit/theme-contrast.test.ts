@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-// The theme's colours (I-148): white text on the primary fill, and the primary used as a mark on the page, reach WCAG AA (4.5:1 for text)
+// The theme's colours (I-148, I-165): white text on the primary fill, the primary used as a mark on the page, red text and green text reach WCAG AA (4.5:1 for text)
 // in the light and in the dark theme, with the tokens as globals.css names them
 const CSS = readFileSync(join(__dirname, '../../src/app/globals.css'), 'utf8')
 const AA = 4.5
@@ -54,6 +54,10 @@ describe.each(themes())('the $name theme', ({ get }) => {
 
   it.each(['background', 'card', 'muted'])('gives --destructive AA against --%s', (surface) => {
     expect(contrast(get('destructive'), get(surface))).toBeGreaterThanOrEqual(AA)
+  })
+
+  it.each(['background', 'card', 'muted'])('gives --success-text AA against --%s', (surface) => {
+    expect(contrast(get('success-text'), get(surface))).toBeGreaterThanOrEqual(AA)
   })
 
   it('keeps the hover fill apart from the fill', () => {
