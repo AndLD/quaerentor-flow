@@ -205,6 +205,11 @@ function BlockHost({
         </Button>
       </div>
       <FormFailure failure={form.failure} />
+      {form.invalid.includes('domain') && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('domainError')}
+        </p>
+      )}
     </div>
   )
 }

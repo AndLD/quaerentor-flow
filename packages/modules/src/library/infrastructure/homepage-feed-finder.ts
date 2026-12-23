@@ -71,7 +71,7 @@ export class HomepageFeedFinder implements FeedFinder {
   /** The answer at `address`; one that cannot be read, or that a guard stopped, has no text. */
   private async get(address: string, kind: 'page' | 'feed'): Promise<Answer> {
     try {
-      const request = { method: 'GET', url: address, headers: {}, feed: kind === 'feed' } as const
+      const request = { method: 'GET', url: address, headers: {}, feed: kind === 'feed', own: true } as const
       return { text: (await this.requests.fetch(request)).body, refused: false }
     } catch (error) {
       const status = error instanceof DataRequestFailed ? error.status : undefined

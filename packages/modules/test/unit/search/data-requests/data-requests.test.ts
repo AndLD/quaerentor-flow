@@ -146,6 +146,7 @@ describe('the guards of the data requests before a connection', () => {
     await ask('https://c.example/')
     await ask('not an address')
     await ask('https://f.example/feed', true)
+    await requests.fetch({ method: 'GET', url: 'https://f.example/feed', headers: {}, own: true })
 
     expect(counted).toEqual([
       { host: 'a.example' },

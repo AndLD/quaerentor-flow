@@ -7,6 +7,10 @@ describe('the domain of the block list', () => {
     expect(blockedDomainOf('https://www.example.com:8443/a/b?c=d#e')).toBe('www.example.com')
     expect(blockedDomainOf('com')).toBe('com')
     expect(blockedDomainOf('1.2.3.4')).toBe('1.2.3.4')
+    expect(blockedDomainOf('my_host.example.com')).toBe('my_host.example.com')
+    expect(blockedDomainOf('-edge-.example')).toBe('-edge-.example')
+    expect(blockedDomainOf('2606:4700::1111')).toBe('2606:4700::1111')
+    expect(blockedDomainOf('https://[2606:4700::1111]:8443/x')).toBe('2606:4700::1111')
   })
 
   it('is kept in ASCII as the host of a request is read', () => {
@@ -14,17 +18,7 @@ describe('the domain of the block list', () => {
   })
 
   it('is nothing for what is no domain name', () => {
-    for (const text of [
-      '',
-      ' ',
-      'two words',
-      'http://',
-      'a..b',
-      '-a.example',
-      'a-.example',
-      'a_b.example',
-      'x@y.example'
-    ]) {
+    for (const text of ['', ' ', 'two words', 'http://', 'a..b', 'a b.example', 'a:b:zz', 'x@y.example']) {
       expect(blockedDomainOf(text)).toBeNull()
     }
     expect(blockedDomainOf(`${'a'.repeat(64)}.example`)).toBeNull()

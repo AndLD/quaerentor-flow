@@ -68,7 +68,7 @@ describe('the data requests of the users in the admin area', () => {
     expect(list?.domains.map(({ domain }) => domain)).toEqual(['www.other.example', 'example.com'])
     expect(await admin.block('two words')).toBeNull()
     expect(await admin.block('http://')).toBeNull()
-    expect(await admin.block('-bad-.example')).toBeNull()
+    expect(await admin.block('bad name.example')).toBeNull()
   })
 
   it('takes a domain off the list, and says so when it was not on it', async () => {

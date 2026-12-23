@@ -69,7 +69,10 @@ export const blockedDomainsSchema = z.object({ domains: z.array(blockedDomainSch
 
 /** A name typed as it is: no scheme, port, path or user in front of it. */
 const BARE_NAME = /^[^\s/?#@:\\]+$/
-const LABEL = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
+/** A label as a request's host may have it: Node reads underscores and edge hyphens in a name too, so the list can block them. */
+const LABEL = /^[a-z0-9_-]+$/
+/** An IPv6 address typed bare, which a request reaches as `[address]`. */
+const IPV6 = /^[0-9a-f:.]*:[0-9a-f:.]*$/i
 
 /**
  * The domain a text names, as the block list keeps it: the host of an address, or a name as it is typed, in lower case with no final dot and in the
@@ -79,12 +82,18 @@ export function blockedDomainOf(text: string): string | null {
   const typed = text.trim()
   const address = typed.includes('://')
     ? URL.parse(typed)
-    : BARE_NAME.test(typed)
-      ? URL.parse(`https://${typed}`)
-      : null
+    : IPV6.test(typed)
+      ? URL.parse(`https://[${typed}]/`)
+      : BARE_NAME.test(typed)
+        ? URL.parse(`https://${typed}`)
+        : null
   if (address === null || address.username !== '' || address.password !== '') return null
-  const name = address.hostname.toLowerCase().replace(/\.$/, '')
+  const name = address.hostname
+    .toLowerCase()
+    .replace(/\.$/, '')
+    .replace(/^\[|\]$/g, '')
   if (name.length === 0 || name.length > LONGEST_DOMAIN_NAME) return null
+  if (name.includes(':')) return IPV6.test(name) ? name : null
   return name.split('.').every((label) => LABEL.test(label) && label.length <= 63) ? name : null
 }
 

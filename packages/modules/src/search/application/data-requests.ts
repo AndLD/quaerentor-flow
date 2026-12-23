@@ -27,6 +27,8 @@ export interface DataRequestSpec {
   readonly body?: Readonly<Record<string, string>>
   /** The address is a feed's, which may be longer than a data request's answer (I-49). Only the service's own reads of feeds say so. */
   readonly feed?: boolean
+  /** The request is the service's own read of a page of the library, not a user's: the ledger does not count it. */
+  readonly own?: boolean
 }
 
 /** The token of `DataRequests` among the providers. */
@@ -60,7 +62,7 @@ export class DataRequests {
     } catch (error) {
       if (error instanceof DataRequestRefused) {
         this.log.warn({ host: error.host, refusal: error.refusal }, 'a guard stopped a data request')
-        await this.count(spec, error.host, {
+        await this.count(spec, error.host === '' && host !== undefined ? host : error.host, {
           kind: DATA_REQUEST_PROBLEM_KIND.Refused,
           reason: refusalReasons[error.refusal]
         })
@@ -73,9 +75,9 @@ export class DataRequests {
     return answer
   }
 
-  /** Counts the call in the ledger of the users' requests; the service's own reads of feeds are not the users' (I-49). */
+  /** Counts the call in the ledger of the users' requests; the service's own reads of feeds and pages are not the users' (I-49). */
   private async count(spec: DataRequestSpec, host: string, problem?: DataRequestCall['problem']): Promise<void> {
-    if (spec.feed === true) return
+    if (spec.feed === true || spec.own === true) return
     await this.ledger.record(problem === undefined ? { host } : { host, problem })
   }
 
