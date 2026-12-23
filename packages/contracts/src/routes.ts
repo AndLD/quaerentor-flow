@@ -1267,7 +1267,7 @@ export const API_ROUTES = {
     path: '/admin/outlets/{outletId}/feed',
     operationId: 'setAdminOutletFeed',
     summary:
-      "Gives an outlet the feed at an HTTPS address, which no search replaces; the daily check reads it; library.manage; 404; 422 for an address that is not an HTTPS one",
+      'Gives an outlet the feed at an HTTPS address, which no search replaces; the daily check reads it; library.manage; 404; 422 for an address that is not an HTTPS one',
     body: setOutletFeedSchema,
     response: adminOutletSchema
   },
@@ -1275,7 +1275,8 @@ export const API_ROUTES = {
     method: 'delete',
     path: '/admin/outlets/{outletId}/feed',
     operationId: 'removeAdminOutletFeed',
-    summary: 'Takes the feed from an outlet, and no search gives it another; the feed stays in the library; library.manage; 404',
+    summary:
+      'Takes the feed from an outlet, and no search gives it another; the feed stays in the library; library.manage; 404',
     response: adminOutletSchema
   },
   searchAdminOutletFeed: {

@@ -65,19 +65,25 @@ class MemoryOutlets implements LibraryAdminStore {
     return Promise.resolve(this.records.get(id) ?? null)
   }
 
+  private recordOf(id: string): OutletRecord {
+    const record = this.records.get(id)
+    if (record === undefined) throw new Error(`No outlet ${id}`)
+    return record
+  }
+
   setVisibility(id: string, visibility: OutletRecord['visibility']): Promise<void> {
-    this.records.set(id, { ...this.records.get(id)!, visibility })
+    this.records.set(id, { ...this.recordOf(id), visibility })
     return Promise.resolve()
   }
 
   chooseFeed(id: string, feedId: string): Promise<void> {
     const feed = { id: feedId, address: 'chosen', state: FEED_STATE.Answering, checkedAt: null, byHand: true }
-    this.records.set(id, { ...this.records.get(id)!, feed, missing: null })
+    this.records.set(id, { ...this.recordOf(id), feed, missing: null })
     return Promise.resolve()
   }
 
   takeFeed(id: string): Promise<void> {
-    this.records.set(id, { ...this.records.get(id)!, feed: null, missing: FEED_MISSING.Removed })
+    this.records.set(id, { ...this.recordOf(id), feed: null, missing: FEED_MISSING.Removed })
     return Promise.resolve()
   }
 
@@ -277,7 +283,7 @@ describe('the search in the admin area', () => {
 
   describe('the routes', () => {
     const handler = (name: keyof LibraryAdminController): object =>
-      LibraryAdminController.prototype[name] as unknown as object
+      Object.getOwnPropertyDescriptor(LibraryAdminController.prototype, name)?.value as object
 
     it('name the permission each needs: what changes a bot or a feed is the library, an outlet itself is the outlets', () => {
       expect(requiredOf(LibraryAdminController, handler('sources'))).toEqual([

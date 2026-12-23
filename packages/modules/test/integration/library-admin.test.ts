@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto'
-import { FEED_MISSING, FEED_STATE, LIBRARY_KIND, LIBRARY_VISIBILITY, OUTLET_FEED_FILTER } from '@quaerentor/contracts'
+import {
+  FEED_MISSING,
+  FEED_STATE,
+  LIBRARY_KIND,
+  LIBRARY_VISIBILITY,
+  OUTLET_FEED_FILTER,
+  type OutletFeedFilter
+} from '@quaerentor/contracts'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import type { LibraryAdminStore } from '../../src/library/application/library-admin-store.js'
 import { PrismaLibraryAdminStore } from '../../src/library/infrastructure/prisma-library-admin-store.js'
@@ -111,7 +118,7 @@ describe('the outlets in the admin area, in the store', () => {
     await entry(LIBRARY_KIND.Outlet, 'bare.example', { feedMissing: FEED_MISSING.Refused })
     await entry(LIBRARY_KIND.Outlet, 'a_b.example')
 
-    const domains = async (search: string, feed: (typeof OUTLET_FEED_FILTER)[keyof typeof OUTLET_FEED_FILTER]) =>
+    const domains = async (search: string, feed: OutletFeedFilter): Promise<string[]> =>
       (await store.page(search, feed, null, 10)).map(({ domain }) => domain)
     expect(await domains('NEWS', OUTLET_FEED_FILTER.Any)).toEqual(['news.example'])
     expect(await domains('_', OUTLET_FEED_FILTER.Any)).toEqual(['a_b.example'])

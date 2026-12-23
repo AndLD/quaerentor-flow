@@ -106,8 +106,8 @@ describe("the API's search in the admin area", () => {
 
   it("lists a bot's sources to one who views bots, and switches one as a new version of the bot's settings, audited", async () => {
     const listed = adminBotSourcesSchema.parse((await call(VIEWER, 'GET', `/admin/bots/${botId}/sources`)).body)
-    expect(listed.sources.length).toBeGreaterThan(0)
-    const first = listed.sources[0]!
+    const [first] = listed.sources
+    if (first === undefined) throw new Error('the bot has no source')
     expect(code(await call(VIEWER, 'PUT', `/admin/bots/${botId}/sources/${first.id}`, { enabled: false }))).toBe(
       'permission_missing'
     )
