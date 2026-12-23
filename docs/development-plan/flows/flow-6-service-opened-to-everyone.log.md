@@ -1402,3 +1402,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-23 16:35 — decision D3: the hand-written samples of the landing page stay in 0.2.5
 - **Decided by the owner:** "keep written by hand, no need for real posts for now. We will change it later probably, but not now. Keep a note on it, but make it not to block the release."
 - **Replaces:** the decision D2 of 2026-12-22 18:20, by which the cut of 0.2.5 waited for six real test runs. The note is in the handoff file, in the owner's list, and in the log of 21.11.
+
+### 2026-12-23 16:38 — decision D0: wave 16 started: 6
+- **Units:** 6
+- **Gate:** 4% and 7% used; it fits
+- **Worktrees of rows 13 to 15:** ten removed by the fixed command, none kept; 32.9 GB free before, 45.3 GB after
+
+### 2026-12-23 16:38 — step 6 started
+- **Unit:** 6
+- **Executor:** session · **Worker:** local_f8571a03-ec0a-4a62-8808-c6b51e33ac64 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 4% (resets 2026-12-23T18:10Z) · weekly 7% (resets 2026-12-29T07:00Z)
+- **Wave:** row 16
