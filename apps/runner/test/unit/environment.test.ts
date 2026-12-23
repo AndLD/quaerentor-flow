@@ -1,5 +1,5 @@
 import { DEFAULT_RUNNER_GROUP, readEnvironment } from '@quaerentor/kernel'
-import { environmentSchema, serviceBotOf, stageConcurrencyOf } from '../../src/environment.js'
+import { environmentSchema, runSettingsOfRunner, serviceBotOf, stageConcurrencyOf } from '../../src/environment.js'
 
 describe("the runner's environment", () => {
   it('needs the addresses of the store and the queue', () => {
@@ -29,6 +29,29 @@ describe("the runner's environment", () => {
         /RUNNER_WRITING_CONCURRENCY/
       )
     }
+  })
+})
+
+describe("the runner's clean-up of the old candidate records (I-116)", () => {
+  const ageOf = (more: Record<string, string>): number | undefined =>
+    runSettingsOfRunner(
+      readEnvironment(environmentSchema, { DATABASE_URL: 'postgresql://a:b@c/d', REDIS_URL: 'redis://c', ...more })
+    ).candidatesCleanupDays
+
+  it('is off unless the switch is on, whatever the age says', () => {
+    expect(ageOf({})).toBeUndefined()
+    expect(ageOf({ CANDIDATES_CLEANUP_DAYS: '10' })).toBeUndefined()
+    expect(ageOf({ CANDIDATES_CLEANUP_ENABLED: 'false' })).toBeUndefined()
+  })
+
+  it('deletes past 30 days when it is switched on, or past the age that is set', () => {
+    expect(ageOf({ CANDIDATES_CLEANUP_ENABLED: 'true' })).toBe(30)
+    expect(ageOf({ CANDIDATES_CLEANUP_ENABLED: 'true', CANDIDATES_CLEANUP_DAYS: '10' })).toBe(10)
+  })
+
+  it('refuses a switch that is not true or false, and an age that is not a whole number of days', () => {
+    expect(() => ageOf({ CANDIDATES_CLEANUP_ENABLED: 'yes' })).toThrow(/CANDIDATES_CLEANUP_ENABLED/)
+    expect(() => ageOf({ CANDIDATES_CLEANUP_DAYS: '0' })).toThrow(/CANDIDATES_CLEANUP_DAYS/)
   })
 })
 

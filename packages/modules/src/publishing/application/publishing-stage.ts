@@ -259,7 +259,18 @@ export class PublishingStage {
         if (await this.expire(delivery)) deleted += 1
       }
     }
+    await this.cleanCandidates()
     return deleted + (await this.emptyUnpublished(now))
+  }
+
+  /** The clean-up of the old candidate records, on when the owner sets it (I-116); a failure leaves them for the next pass. */
+  private async cleanCandidates(): Promise<void> {
+    try {
+      const cleaned = await this.runs.deleteOldCandidates()
+      if (cleaned > 0) this.log.info({ cleaned }, 'the old candidate records were cleaned up')
+    } catch (error) {
+      this.log.error({ error: describeError(error) }, 'the old candidate records were not cleaned up')
+    }
   }
 
   /** A failure leaves the posts of the previews as they are: the next pass tries again, and the deliveries' count stands. */

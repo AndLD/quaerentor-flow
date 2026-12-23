@@ -57,6 +57,11 @@ export interface RunSettings {
   readonly testRuns?: TestRunLimits
   /** The limits an admin set, which take the place of the configuration's; nothing while none is set (task 21.7). */
   readonly storedTestLimits?: () => Promise<TestRunLimits | undefined>
+  /**
+   * The age in days past which the records of a finished run's candidates are deleted (I-116); none while the clean-up is off, which is the
+   * default. The records are what the search hands to the writing stage, so no setting stops a run from recording them.
+   */
+  readonly candidatesCleanupDays?: number
 }
 
 /** The limit of a user's runs, as the runs read it (the plans module's `UserLimits`). */
@@ -64,6 +69,9 @@ export interface RunLimits {
   /** The most runs of a user's bots in the rolling 24 hours, the scheduled, the manual and the previews together. */
   runsPer24Hours(userId: string): Promise<Limit>
 }
+
+/** A day, which the age of the clean-up of the candidates counts in. */
+const DAY_MS = 24 * 60 * 60 * 1000
 
 /** The name of the runs of 24 hours being used up, which goes on until a run starts again. */
 const RUNS_USED_UP = 'runs-used-up'
@@ -416,6 +424,16 @@ export class Runs {
   /** A run by its id, for the work of the runners that follows it. */
   find(runId: string): Promise<StoredRun | null> {
     return this.repository.find(runId)
+  }
+
+  /**
+   * Deletes the records of the candidates of the finished runs that began more than the clean-up age ago (I-116): how many it deleted, none
+   * while the clean-up is off. A run that is still at work keeps them, whatever its age.
+   */
+  async deleteOldCandidates(): Promise<number> {
+    const days = this.settings.candidatesCleanupDays
+    if (days === undefined) return 0
+    return this.repository.deleteCandidatesBefore(new Date(this.clock.now().getTime() - days * DAY_MS))
   }
 
   /** The hosts whose items the selection kept in the recorded runs of a bot. */

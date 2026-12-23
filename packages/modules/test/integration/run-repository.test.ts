@@ -485,6 +485,36 @@ describe("the repository of the runs and the start's transaction", () => {
     ])
   })
 
+  it('deletes the candidates of the finished runs that began before a time, and keeps those of a run at work (I-116)', async () => {
+    const candidate = {
+      topicId: 'economy',
+      query: 'q',
+      title: 'T',
+      link: 'https://a.example/1',
+      source: 'a.example',
+      summary: '',
+      publishedAt: start,
+      foundBy: ['tavily'],
+      fate: 'found' as const
+    }
+    // The records the tests before this one left do not count
+    await database.runCandidate.deleteMany()
+    const idOf = (started: StartOutcome): string => ('run' in started ? (started.run?.id ?? '') : '')
+    const old = idOf(await startRun(BOT, new Date(start.getTime() + 200 * HOUR), RUN_TRIGGER.Manual, 500))
+    await finish(old, RUN_STATE.Published)
+    const oldAtWork = idOf(await startRun(BOT, new Date(start.getTime() + 201 * HOUR), RUN_TRIGGER.Manual, 500))
+    const recent = idOf(await startRun(SECOND_BOT, new Date(start.getTime() + 300 * HOUR), RUN_TRIGGER.Manual, 500))
+    await finish(recent, RUN_STATE.Published)
+    for (const id of [old, oldAtWork, recent]) await runs.replaceCandidates(id, [candidate, candidate])
+
+    expect(await runs.deleteCandidatesBefore(new Date(start.getTime() + 250 * HOUR))).toBe(2)
+
+    expect(await runs.candidatesOf(old)).toEqual([])
+    expect(await runs.candidatesOf(oldAtWork)).toHaveLength(2)
+    expect(await runs.candidatesOf(recent)).toHaveLength(2)
+    expect(await runs.deleteCandidatesBefore(new Date(start.getTime() + 250 * HOUR))).toBe(0)
+  })
+
   it('gives the unfinished runs that have not moved since a time, of every bot', async () => {
     const started = await startRun(BOT, new Date(start.getTime() + 100 * HOUR), RUN_TRIGGER.Manual, 500)
     const id = 'run' in started && started.run ? started.run.id : ''
