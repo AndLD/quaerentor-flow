@@ -47,7 +47,7 @@ export function NotificationList({ centre, timeZone }: { centre: NotificationCen
                 <li key={notification.id} className="flex gap-2 py-2">
                   <span
                     aria-hidden="true"
-                    className={cn('mt-1.5 size-2 shrink-0 rounded-full', isUnread && 'bg-primary')}
+                    className={cn('mt-1.5 size-2 shrink-0 rounded-full', isUnread && 'bg-primary-accent')}
                   />
                   <div data-selectable className="min-w-0 break-words">
                     <p className={cn('text-sm', isUnread && 'font-medium')}>
