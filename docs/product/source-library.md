@@ -28,4 +28,4 @@ with its tags. How a run uses a source is in [search](./search.md#the-search-run
 ## The admins
 
 The admins keep the sources, the feeds and their tags, review the sources that wait for approval, and keep the outlets
-([administration](./administration.md#the-pages-of-the-admin-area)).
+([administration](./administration.md#the-library-of-sources)). An admin may approve or reject any entry again, and an entry the library suggests is one that is approved, or that several bots use, and not a feed that stopped answering.

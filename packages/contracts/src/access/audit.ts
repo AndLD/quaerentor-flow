@@ -49,7 +49,9 @@ export const AUDIT_ACTION = {
   OutletSwitch: 'outlet.switch',
   OutletFeedSet: 'outlet.feed_set',
   OutletFeedRemove: 'outlet.feed_remove',
-  OutletFeedSearch: 'outlet.feed_search'
+  OutletFeedSearch: 'outlet.feed_search',
+  LibraryReview: 'library.review',
+  LibraryEntryEdit: 'library.entry_edit'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -72,7 +74,8 @@ export const AUDIT_TARGET = {
   Content: 'content',
   Domain: 'domain',
   Defaults: 'defaults',
-  Outlet: 'outlet'
+  Outlet: 'outlet',
+  LibraryEntry: 'library_entry'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

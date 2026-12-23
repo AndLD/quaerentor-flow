@@ -122,6 +122,13 @@ import {
   clearRunRequestSchema
 } from './admin/bots.js'
 import {
+  adminLibraryEntrySchema,
+  adminLibraryListSchema,
+  adminLibrarySearchSchema,
+  editLibraryEntrySchema,
+  reviewLibraryEntrySchema
+} from './admin/library.js'
+import {
   adminBotSourcesSchema,
   adminOutletListSchema,
   adminOutletSchema,
@@ -1408,6 +1415,33 @@ export const API_ROUTES = {
       "Switches one source of a bot's search on or off, as a new version of the bot's settings kept in its owner's name; library.manage; 404",
     body: setBotSourceSchema,
     response: adminBotSourcesSchema
+  },
+  searchAdminLibrary: {
+    method: 'post',
+    path: '/admin/library/search',
+    operationId: 'searchAdminLibrary',
+    summary:
+      'A page of the entries of the library (feeds, domains and outlets) by address, each with its state, its tags and, for a feed, whether it answers; those a user keeps private are left out; library.manage or library.review',
+    body: adminLibrarySearchSchema,
+    response: adminLibraryListSchema
+  },
+  reviewAdminLibraryEntry: {
+    method: 'put',
+    path: '/admin/library/{entryId}/review',
+    operationId: 'reviewAdminLibraryEntry',
+    summary:
+      'Approves an entry for the suggestions to every bot, or rejects it (an entry the user kept private is not found); the user who added it is told; library.review; 404',
+    body: reviewLibraryEntrySchema,
+    response: adminLibraryEntrySchema
+  },
+  editAdminLibraryEntry: {
+    method: 'put',
+    path: '/admin/library/{entryId}',
+    operationId: 'editAdminLibraryEntry',
+    summary:
+      "Changes an entry's name, its address (not an outlet's; a feed's is an HTTPS address, and a changed feed is read again by the next check) and its tags; library.manage; 404; 409 for an address another entry has or an outlet's; 422 for an address that cannot name the entry",
+    body: editLibraryEntrySchema,
+    response: adminLibraryEntrySchema
   },
   searchAdminOutlets: {
     method: 'post',
