@@ -1255,3 +1255,42 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-23 10:14 — stop: waits for the owner
 - **Digest:** done rows 11 and 12 (I-148, 14.4, 14.7, 14.12, 14.13, 13.16, I-160; I-157, 24.4, I-161, I-162, I-164); decided alone I-162 to I-168, 14.14's shape and the choices of 24.4 (entries of 2026-12-23); usage 5-hour 30%, weekly 97%; next row 13, on the owner's word "Continue flow 6" or "Run flow 6 by waves" in the new session. This session starts nothing more of the flow.
 
+
+### 2026-12-23 10:20 — running
+- **Orchestrator:** local_1f8387fa-68de-4985-be73-fa9eb858de39 (Opus 5.6, account 1), at the owner's word "Continue flow 6" · **Mode:** seamless · **Steps:** by waves, from row 13
+- **Usage:** 5-hour 1% (resets 2026-12-23T13:10Z) · weekly 0% (resets 2026-12-29T07:00Z)
+- **Worktrees of rows 11 and 12:** 11 kept, held by idle sessions of the app of account 2; 24.9 GB free
+
+### 2026-12-23 10:20 — decision D0: wave 13 started: I-159, I-163, I-165, 14.14, I-167, I-168
+- **Units:** I-159, I-163, I-165, 14.14, I-167, I-168
+- **Gate:** GO, 6 of 6 fit: 5-hour 1% + 17.3%, weekly 0% + 2.8%
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-159
+- **Executor:** session · **Worker:** local_c1fe769c-da0c-40c1-bf78-625adc07294f · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-163
+- **Executor:** session · **Worker:** local_ead0573e-7a7e-4893-83d6-6638422a8f65 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-165
+- **Executor:** session · **Worker:** local_4066a1b7-05a3-479a-be49-7655c6e442b8 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** 14.14
+- **Executor:** session · **Worker:** local_d105423c-46c2-4e31-a198-af12be54e227 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-167
+- **Executor:** session · **Worker:** local_54f957b9-4cf3-4dc4-8acf-2d3bc67c8dae · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
+
+### 2026-12-23 10:20 — step 5 started
+- **Unit:** I-168
+- **Executor:** session · **Worker:** local_191e291a-c856-46c3-ade4-dd08283369d9 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 13
