@@ -96,6 +96,7 @@ import {
   limitOverrideSchema,
   userSearchSchema
 } from './admin/users.js'
+import { blockDomainSchema, blockedDomainsSchema, dataRequestHostsSchema } from './admin/data-requests.js'
 import {
   authenticatorResetSchema,
   deletionCancelledSchema,
@@ -1331,6 +1332,37 @@ export const API_ROUTES = {
     summary:
       "Removes a person of the waiting list at their request: their sessions end and the service's record is deleted; signup.manage; 404 when they are not waiting",
     response: waitingListSchema
+  },
+  listDataRequestHosts: {
+    method: 'get',
+    path: '/admin/data-requests',
+    operationId: 'listDataRequestHosts',
+    summary:
+      "The outside domains the users' data requests called in the last 30 days, with the calls, the failures and the refusals of each and its last problem, the ones with the most problems first; requests.view",
+    response: dataRequestHostsSchema
+  },
+  listBlockedDomains: {
+    method: 'get',
+    path: '/admin/data-requests/blocked',
+    operationId: 'listBlockedDomains',
+    summary: 'The global block list of domains, the newest first; requests.view or requests.block',
+    response: blockedDomainsSchema
+  },
+  blockDomain: {
+    method: 'post',
+    path: '/admin/data-requests/blocked',
+    operationId: 'blockDomain',
+    summary:
+      'Puts a domain on the block list: no data request reaches it or any name under it; a name or an address that holds one, and a domain already blocked stays as it is; requests.block',
+    body: blockDomainSchema,
+    response: blockedDomainsSchema
+  },
+  unblockDomain: {
+    method: 'delete',
+    path: '/admin/data-requests/blocked/{domain}',
+    operationId: 'unblockDomain',
+    summary: 'Takes a domain off the block list; requests.block; 404 when it is not on the list',
+    response: blockedDomainsSchema
   },
   searchAdminBots: {
     method: 'post',

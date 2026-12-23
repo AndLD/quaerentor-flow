@@ -9,6 +9,7 @@ import {
 } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
 import { PROXY_TRUST } from '@quaerentor/modules/http'
+import { AdminDataRequestsModule } from '@quaerentor/modules/admin-data-requests'
 import { AdminSignUpModule } from '@quaerentor/modules/admin-signup'
 import { AdminBotsModule } from '@quaerentor/modules/admin-bots'
 import { AdminDashboardModule } from '@quaerentor/modules/admin-dashboard'
@@ -57,6 +58,7 @@ import type { ApiServices } from './services.js'
     AccountsModule,
     AccountDataModule,
     AccessModule,
+    AdminDataRequestsModule,
     AdminSignUpModule,
     AdminUsersModule,
     AdminBotsModule,

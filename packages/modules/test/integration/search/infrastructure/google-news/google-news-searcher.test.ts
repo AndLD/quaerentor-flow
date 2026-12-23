@@ -20,12 +20,18 @@ const stubReader: FeedReader = {
 
 /** The reader of the deployed searcher, with no domain on the block list. */
 const guardedReader = new GuardedFeedReader(
-  new DataRequests(new HttpsGuardedFetcher(), { anyBlocked: () => Promise.resolve(false) }, new HtmlPageReader(), {
-    debug: () => undefined,
-    info: () => undefined,
-    warn: () => undefined,
-    error: () => undefined
-  })
+  new DataRequests(
+    new HttpsGuardedFetcher(),
+    { anyBlocked: () => Promise.resolve(false) },
+    new HtmlPageReader(),
+    {
+      debug: () => undefined,
+      info: () => undefined,
+      warn: () => undefined,
+      error: () => undefined
+    },
+    { record: () => Promise.resolve() }
+  )
 )
 
 const day = createTimeWindow(new Date('2026-12-04T00:00:00Z'), new Date('2026-12-05T00:00:00Z'))

@@ -47,7 +47,7 @@ function waitsText(words: (typeof WORDS)[EmailLanguage], params: NoticeParams, r
 }
 
 /** What the event names, as the website's list shows it under the title. */
-const DETAIL_PARAMS = ['botName', 'channel', 'source', 'service', 'group', 'resource', 'reason'] as const
+const DETAIL_PARAMS = ['name', 'botName', 'channel', 'source', 'service', 'group', 'resource', 'reason'] as const
 
 export interface RenderedEmail {
   readonly subject: string

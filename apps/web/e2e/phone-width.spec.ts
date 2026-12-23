@@ -120,6 +120,7 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     by('admin', (f) => `/admin/bots/${f.failedBot}/runs/${f.failedRun}`)
   ],
   'admin/content': [at('admin', '/admin/content')],
+  'admin/data-requests': [at('admin', '/admin/data-requests')],
   'admin/dashboard': [at('admin', '/admin/dashboard')],
   'admin/defaults': [at('admin', '/admin/defaults')],
   'admin/deletions': [at('admin', '/admin/deletions')],

@@ -18,3 +18,24 @@ model DataRequestTest {
   @@index([userId, sentAt])
   @@map("data_request_tests")
 }
+
+/// What the users' data requests came to against one outside domain on one UTC day, kept for 30 days (13.10). No address and no query: a key may be in one.
+model DataRequestDay {
+  /// Lower case, without the final dot
+  host          String
+  day           DateTime  @db.Date
+  calls         Int
+  /// The calls with no usable answer
+  failures      Int
+  /// The calls a guard of the service stopped
+  refusals      Int
+  /// The last call of the day that went wrong, and how
+  lastProblemAt DateTime? @map("last_problem_at") @db.Timestamptz(3)
+  lastKind      String?   @map("last_kind")
+  lastReason    String?   @map("last_reason")
+  lastStatus    Int?      @map("last_status")
+
+  @@id([host, day])
+  @@index([day])
+  @@map("data_request_days")
+}

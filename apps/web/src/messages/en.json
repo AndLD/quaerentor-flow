@@ -274,6 +274,11 @@
         "signed-in": "A person signed in with their email and password."
       }
     },
+    "dataRequests": "Data requests",
+    "dataRequestsPage": {
+      "title": "Data requests",
+      "lead": "The outside domains that users’ data requests call, how their calls went, and the block list of domains that no request may reach."
+    },
     "search": "Search",
     "searchPage": {
       "title": "The search",
@@ -2316,6 +2321,8 @@
       "limit_preset_update": "Preset of limits changed",
       "limit_preset_delete": "Preset of limits deleted",
       "content_visibility": "Public content shown or hidden",
+      "domain_block": "Domain blocked",
+      "domain_unblock": "Domain taken off the block list",
       "bot_source_switch": "Source of a bot switched",
       "outlet_switch": "Outlet switched",
       "outlet_feed_set": "Feed of an outlet chosen",
@@ -3091,6 +3098,55 @@
     "free": "The Free plan needs no payment: you can start with it now.",
     "seePlans": "See the plans",
     "startFree": "Start free"
+  },
+  "AdminDataRequests": {
+    "hostsTitle": "Domains called",
+    "hostsLead": "The domains that data requests called in the last {days} days, the ones with the most failures and refusals first. A failure is a call with no usable answer; a refusal is a call that a guard of the service stopped. Only the domain is kept, never the address, its query or the answer.",
+    "noCalls": "No data request has called an outside domain in this time.",
+    "onlyProblems": "Only the domains with a failure or a refusal",
+    "noProblems": "No domain has a failure or a refusal in this time.",
+    "firstOf": "The first {shown} of {total} domains.",
+    "columns": {
+      "host": "Domain",
+      "calls": "Calls",
+      "failures": "Failures",
+      "refusals": "Refusals",
+      "problem": "Problem",
+      "actions": "Actions",
+      "domain": "Domain",
+      "since": "Blocked on"
+    },
+    "kinds": {
+      "failed": "failed",
+      "refused": "refused"
+    },
+    "reasons": {
+      "not_https": "the address is not HTTPS",
+      "forbidden_address": "the address is private or reserved",
+      "blocked_domain": "the domain is blocked",
+      "timeout": "took longer than 10 seconds",
+      "too_large": "the answer is too large",
+      "too_many_redirects": "too many redirects",
+      "status": "answered with status {status}",
+      "no_answer": "no usable answer"
+    },
+    "blockedNow": "Blocked",
+    "block": "Block",
+    "blockHost": "Block {host}",
+    "confirmBlock": "Block {host} and every name under its domain? No data request of any user will reach it.",
+    "blockNow": "Block {host} now",
+    "working": "Working…",
+    "cancel": "Cancel",
+    "listTitle": "Block list",
+    "listLead": "A blocked domain, and every name under it, is refused by every data request of every user at once; the item of the request is left out of the post. Take a domain off the list to let it through again.",
+    "domainLabel": "Domain to block",
+    "domainHint": "A name such as example.com, or an address that holds one. Names under it are blocked too.",
+    "domainError": "This is not a domain name.",
+    "add": "Block the domain",
+    "adding": "Blocking…",
+    "nothingBlocked": "No domain is blocked.",
+    "unblock": "Take off the list",
+    "unblockFor": "Take {domain} off the block list"
   },
   "AdminSearch": {
     "search": "Search",
