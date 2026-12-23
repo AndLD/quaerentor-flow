@@ -1124,3 +1124,44 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-23 02:21 — decision D0: row 10 done; row 11 next
 - **Gate:** the weekly window is at 88% and row 11 needs about 3%: past the 90% stop. Row 11 waits for the owner's reset of the weekly window.
+
+### 2026-12-23 03:00 — decision D2: row 11 starts past the weekly stop, by the owner's word
+- **Question:** the weekly window is at 89% (stop 90%) and row 11 needs about 3%; wait for the reset or go on?
+- **Decision:** go on. The owner: "I will reset week later, now you should continue flow 6 by waves". The 5-hour window is at 8%.
+- **Level:** D2, the owner's own decision.
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** I-148
+- **Executor:** session (local_b4d5ab60-c67c-42d5-a499-ad22cb71bb07), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 14.4
+- **Executor:** session (local_60e94c1a-a489-4c13-b431-0618f2258329), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 14.7
+- **Executor:** session (local_3a08bccb-dc9c-4586-b4fb-3ed90c292dc4), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 14.12
+- **Executor:** session (local_efb96653-0077-4ba6-9a4d-99edb1713e18), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 14.13
+- **Executor:** session (local_2c583b66-c99f-44db-ab5d-e6906490a185), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
+
+### 2026-12-23 03:00 — step 5 started
+- **Step:** 5
+- **Unit:** 13.16
+- **Executor:** session (local_3b8785e7-0ae8-422e-9242-f829503d5998), Sonnet 5.5 at high effort, fresh, its own worktree from develop
+- **Wave:** row 11
