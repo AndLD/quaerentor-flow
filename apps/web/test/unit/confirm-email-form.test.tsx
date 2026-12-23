@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { ConfirmEmailForm } from '../../src/components/account/confirm-email-form'
+import { setMeasuring } from '../../src/lib/analytics/events'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
@@ -81,5 +82,22 @@ describe('the confirmation of an email', () => {
     fill('Email', 'ann@example.com')
     fireEvent.click(screen.getByRole('button', { name: 'Send a new code' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts.')
+  })
+
+  it('sends the funnel’s event once the email is confirmed, only while measuring is allowed (task 14.12)', async () => {
+    const track = jest.fn()
+    window.umami = { track }
+    setMeasuring(true)
+    stubApi({ 'POST /api/sign-up/confirm': () => json({ confirmed: true }) })
+    renderIn('en', <ConfirmEmailForm />)
+    fill('Code from the email', '123456')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+
+    await waitFor(() => {
+      expect(track).toHaveBeenCalledWith('email-confirmed')
+    })
+    setMeasuring(false)
+    delete window.umami
   })
 })

@@ -12,7 +12,7 @@ const environmentSchema = z
     UMAMI_WEBSITE_ID: z.uuid().optional()
   })
   .refine((values) => (values.UMAMI_SCRIPT_URL === undefined) === (values.UMAMI_WEBSITE_ID === undefined), {
-    message: 'UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID are set together or not at all',
+    error: 'UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID are set together or not at all',
     path: ['UMAMI_SCRIPT_URL']
   })
 

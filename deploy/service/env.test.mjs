@@ -85,6 +85,40 @@ describe('the address of the "Support us" link (14.8)', () => {
   }
 })
 
+describe("Umami's two values (14.12)", () => {
+  const umami = {
+    UMAMI_SCRIPT_URL: 'https://analytics.example.test/script.js',
+    UMAMI_WEBSITE_ID: '0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c'
+  }
+
+  it('are optional, and pass on together as they are', () => {
+    assert.doesNotMatch(serviceValues(example, full), /UMAMI/)
+    const values = serviceValues(example, { ...full, ...umami })
+    assert.match(values, /^UMAMI_SCRIPT_URL=https:\/\/analytics\.example\.test\/script\.js$/m)
+    assert.match(values, /^UMAMI_WEBSITE_ID=0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c$/m)
+  })
+
+  it('are refused when only one is set', () => {
+    assert.throws(() => serviceValues(example, { ...full, UMAMI_SCRIPT_URL: umami.UMAMI_SCRIPT_URL }), /together/)
+    assert.throws(() => serviceValues(example, { ...full, UMAMI_WEBSITE_ID: umami.UMAMI_WEBSITE_ID }), /together/)
+  })
+
+  for (const address of [
+    'http://analytics.example.test/script.js',
+    'analytics.example.test',
+    'https://',
+    'javascript:alert(1)'
+  ]) {
+    it(`refuse the script ${address}`, () => {
+      assert.throws(() => serviceValues(example, { ...full, ...umami, UMAMI_SCRIPT_URL: address }), /UMAMI_SCRIPT_URL/)
+    })
+  }
+
+  it('refuse an id that is not a UUID', () => {
+    assert.throws(() => serviceValues(example, { ...full, ...umami, UMAMI_WEBSITE_ID: 'site' }), /UMAMI_WEBSITE_ID/)
+  })
+})
+
 describe("the alarm chat's two values (I-102)", () => {
   const chat = { ALARM_TELEGRAM_TOKEN: '123456:alarm-token', ALARM_TELEGRAM_CHAT: '-100500' }
 

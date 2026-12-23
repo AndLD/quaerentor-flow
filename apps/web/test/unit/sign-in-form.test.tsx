@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { SignInForm } from '../../src/components/account/sign-in-form'
+import { setMeasuring } from '../../src/lib/analytics/events'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
@@ -229,5 +230,23 @@ describe('the sign-in form', () => {
     renderIn('en', <SignInForm next={null} notice={null} />)
 
     expect(screen.getByLabelText('Email')).toHaveValue('ann@example.com')
+  })
+
+  it('sends the funnel’s event once the person is in, only while measuring is allowed (task 14.12)', async () => {
+    const track = jest.fn()
+    window.umami = { track }
+    setMeasuring(true)
+    stubApi({ 'POST /api/session': () => json(account) })
+    renderIn('en', <SignInForm next={null} notice={null} />)
+    fill('Email', 'ann@example.com')
+    fill('Password', 'a password')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    await waitFor(() => {
+      expect(track).toHaveBeenCalledWith('signed-in')
+    })
+    setMeasuring(false)
+    delete window.umami
   })
 })

@@ -1,5 +1,6 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { SignUpForm } from '../../src/components/account/sign-up-form'
+import { setMeasuring } from '../../src/lib/analytics/events'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
@@ -102,5 +103,33 @@ describe('the sign-up form', () => {
 
     expect(screen.getByRole('checkbox')).toHaveAttribute('aria-invalid', 'true')
     expect(asked).toHaveLength(0)
+  })
+
+  it('sends the funnel’s event once the account is made, only while measuring is allowed (task 14.12)', async () => {
+    const track = jest.fn()
+    window.umami = { track }
+    stubApi({ 'POST /api/sign-up': () => json({ sent: true }) })
+    const submit = async (): Promise<void> => {
+      mockRouter.push.mockClear()
+      renderIn('en', <SignUpForm />)
+      fill('Email', 'ann@example.com')
+      fill('Password', 'a long enough password')
+      fireEvent.click(screen.getByRole('checkbox'))
+      fireEvent.click(screen.getByRole('button'))
+      await waitFor(() => {
+        expect(mockRouter.push).toHaveBeenCalled()
+      })
+      cleanup()
+    }
+
+    await submit()
+    expect(track).not.toHaveBeenCalled()
+
+    setMeasuring(true)
+    await submit()
+    expect(track).toHaveBeenCalledTimes(1)
+    expect(track).toHaveBeenCalledWith('sign-up-submitted')
+    setMeasuring(false)
+    delete window.umami
   })
 })

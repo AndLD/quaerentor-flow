@@ -30,7 +30,8 @@ const footerOf = (node: ReactNode): ReactNode => elementOf(node, LegalFooter)
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/analytics/umami', () => ({ readUmami: () => Promise.resolve(mockUmami) }))
 jest.mock('next/headers', () => ({
-  cookies: () => Promise.resolve({ get: () => (mockConsentCookie === undefined ? undefined : { value: mockConsentCookie }) })
+  cookies: () =>
+    Promise.resolve({ get: () => (mockConsentCookie === undefined ? undefined : { value: mockConsentCookie }) })
 }))
 jest.mock('next/navigation', () => ({
   notFound: () => {
@@ -122,7 +123,10 @@ describe('the root layout', () => {
     expect(screen.queryByRole('region', { name: 'Cookies and measuring' })).not.toBeInTheDocument()
     cleanup()
 
-    mockUmami = { scriptUrl: 'https://analytics.example.test/script.js', websiteId: '0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c' }
+    mockUmami = {
+      scriptUrl: 'https://analytics.example.test/script.js',
+      websiteId: '0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c'
+    }
     render(await page())
     expect(screen.getByRole('region', { name: 'Cookies and measuring' })).toBeInTheDocument()
     cleanup()
