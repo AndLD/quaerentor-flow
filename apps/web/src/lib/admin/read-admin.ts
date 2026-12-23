@@ -21,6 +21,7 @@ import type {
   RoleList,
   RunDetail,
   RunList,
+  ServiceDefaults,
   ServiceResources,
   SignUpSettings,
   UsageSeries,
@@ -182,6 +183,12 @@ export async function readUsageSeries(): Promise<UsageSeries> {
     await api.GET('/admin/dashboard/usage/{span}', { params: { path: { span: 'hour' } } }),
     'the use of resources'
   )
+}
+
+/** The schedule a new bot starts with and the limits of the plans, asked of the API on the server. */
+export async function readServiceDefaults(): Promise<ServiceDefaults> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/defaults'), "the service's defaults")
 }
 
 /** The dashboard of the service, asked of the API on the server. */

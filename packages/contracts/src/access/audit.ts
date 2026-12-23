@@ -43,6 +43,8 @@ export const AUDIT_ACTION = {
   ContentVisibility: 'content.visibility',
   DomainBlock: 'domain.block',
   DomainUnblock: 'domain.unblock',
+  DefaultsSchedule: 'defaults.schedule',
+  DefaultsPlanLimits: 'defaults.plan_limits',
   BotSourceSwitch: 'bot.source_switch',
   OutletSwitch: 'outlet.switch',
   OutletFeedSet: 'outlet.feed_set',
@@ -69,6 +71,7 @@ export const AUDIT_TARGET = {
   LimitPreset: 'limit_preset',
   Content: 'content',
   Domain: 'domain',
+  Defaults: 'defaults',
   Outlet: 'outlet'
 } as const
 

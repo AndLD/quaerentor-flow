@@ -33,8 +33,10 @@ describe('the form of a new bot', () => {
     expect(asked[0]).toMatchObject({
       method: 'POST',
       path: '/api/bots',
-      body: { name: 'Energy news', configuration: { description: 'Energy', schedule: { times: ['09:00'] } } }
+      body: { name: 'Energy news', configuration: { description: 'Energy' } }
     })
+    // The schedule is the service's default, which the API gives a bot that names none (task 13.14)
+    expect(asked[0]?.body).not.toHaveProperty('configuration.schedule')
   })
 
   it('cautions that the topic looks to be in another language than the posts, and makes the bot still', async () => {
