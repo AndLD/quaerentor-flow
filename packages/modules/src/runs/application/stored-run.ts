@@ -43,6 +43,8 @@ export interface StoredRun {
   /** The destination a channel test sends its post to (task 21.14). */
   readonly destinationId?: string
   readonly state: RunState
+  /** A post of the run reached a channel; known only for a run that a bot's list read (I-159). */
+  readonly delivered?: true
   readonly skipReason?: SkipReason
   readonly timeWindow?: TimeWindow
   readonly stages: Stages

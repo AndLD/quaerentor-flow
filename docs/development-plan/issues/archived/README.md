@@ -140,6 +140,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-156](./I-156.md) | The CI's "static checks" run out of memory in `eslint` now and then, so a green change needs reruns | Unclassified | 1 | — |
 | [I-157](./I-157.md) | `flow-waves --plan` proposes narrow rows by whole apps, against the procedure's wide rows | Unclassified | 2 | — |
 | [I-158](./I-158.md) | No project-wide switch says whether flows run by waves, and nothing keeps a flow's wave map in step with its scope | Unclassified | 2 | — |
+| [I-159](./I-159.md) | The guide counts a copied bot's imported runs of 0.1.1 as its post, so "Post" reads done though the service never posted | Unclassified | 1 | — |
 | [I-160](./I-160.md) | The integration test `redis-resource-samples` takes about two minutes and times out when several workers push at once | Unclassified | 1 | — |
 | [I-161](./I-161.md) | `addressOf` trusts the last `X-Forwarded-For` entry from any sender, so a second proxy puts every user under one address | Unclassified | 1 | — |
 | [I-162](./I-162.md) | The deployment refuses the one Umami value that the owner prepares | Unclassified | 1 | — |

@@ -16,7 +16,8 @@ export async function readGuideFacts(bot: Bot): Promise<GuideFacts> {
     telegramBot: channel || (telegram?.bots.length ?? 0) > 0,
     channel,
     digest: destinations.some((destination) => isDigest(destination) && destination.mode !== DESTINATION_MODE.Off),
-    postSent: (runs ?? []).some(({ state }) => state === RUN_STATE.Published),
+    // The runs that 0.1.1 left in a copied bot are published and have no delivery: only a post that the service sent counts
+    postSent: (runs ?? []).some(({ state, delivered }) => state === RUN_STATE.Published && delivered === true),
     switchedOn: bot.nextRunAt !== undefined
   }
 }

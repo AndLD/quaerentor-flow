@@ -168,6 +168,37 @@ describe("the API's runs", () => {
     expect([200, 409]).toContain(answer.status)
   })
 
+  it('marks a run that a delivery reached a channel for, and not one that a copy of 0.1.1 left with none (I-159)', async () => {
+    const bot = await createBot()
+    const sent = runSchema.parse((await call('POST', `/bots/${bot.id}/runs`)).body)
+    await finishRuns()
+    now = new Date(now.getTime() + HOUR)
+    const imported = runSchema.parse((await call('POST', `/bots/${bot.id}/runs`)).body)
+    await finishRuns()
+    await database.delivery.create({
+      data: {
+        runId: sent.id,
+        destinationId: 'main',
+        botId: bot.id,
+        chat: '@owner_channel',
+        messages: [{ kind: 'text', body: '<b>News</b>', id: 7 }],
+        state: 'delivered',
+        deliveredAt: now,
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+
+    const runs = runListSchema.parse((await call('GET', `/bots/${bot.id}/runs`)).body).runs
+
+    expect(runs.map(({ id, state, delivered }) => [id, state, delivered])).toEqual(
+      expect.arrayContaining([
+        [sent.id, 'published', true],
+        [imported.id, 'published', undefined]
+      ])
+    )
+  })
+
   it("answers a run's breakdown and posts to its bot's user alone", async () => {
     const bot = await createBot()
     const other = await createBot()
