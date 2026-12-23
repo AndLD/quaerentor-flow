@@ -1365,3 +1365,17 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-23 13:23 — decision D0: wave 14 done; wave 15 next: 14.9, I-170
 - **Gate:** 34% and 5% used; both units fit
 - **Not started yet:** the app refused both sessions, since the turn began by a worker's end. The fallback, the command line, is signed in to account 2 in both of its folders, whose weekly window was at 97% this morning, and a sign-in is the owner's. The units start at the owner's next word.
+
+### 2026-12-23 13:52 — decision D0: wave 15 started: 14.9, I-170
+- **Units:** 14.9, I-170
+- **Gate:** 36% and 5% used; both fit. The owner's word: "I plugged mac and signed in CLI. Continue flow 6". The command line is signed in to account 1, so the fallback works again
+
+### 2026-12-23 13:52 — step 5b started
+- **Unit:** 14.9
+- **Executor:** session · **Worker:** local_f5ce45b1-844d-499c-9bec-2d5381aaca16 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 15
+
+### 2026-12-23 13:52 — step 5b started
+- **Unit:** I-170
+- **Executor:** session · **Worker:** local_7b1e0b10-7034-44fd-b59a-c37601d2678b · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 15
