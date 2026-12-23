@@ -69,13 +69,13 @@ const LINK = /\[([^\]]+)\]\(\/docs\/([a-z-]+)\)/g
 export function docPieces(source: string): DocPiece[] {
   const pieces: DocPiece[] = []
   let last = 0
-  for (const match of source.matchAll(LINK)) {
-    const [whole, words, slug] = match
-    if (words === undefined || slug === undefined || !isDocPage(slug)) continue
-    if (match.index > last) pieces.push({ text: source.slice(last, match.index), page: null })
+  source.replace(LINK, (whole: string, words: string, slug: string, offset: number) => {
+    if (!isDocPage(slug)) return whole
+    if (offset > last) pieces.push({ text: source.slice(last, offset), page: null })
     pieces.push({ text: words, page: slug })
-    last = match.index + whole.length
-  }
+    last = offset + whole.length
+    return whole
+  })
   if (last < source.length) pieces.push({ text: source.slice(last), page: null })
   return pieces
 }
