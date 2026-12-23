@@ -2120,6 +2120,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The schedule a new bot starts with and the limits of the plans, as they hold now; defaults.manage */
+        get: operations["readServiceDefaults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/defaults/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the schedule a new bot starts with; no bot that exists is changed; defaults.manage */
+        put: operations["changeDefaultSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/defaults/plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the limits of a plan, which hold for the next use of them; defaults.manage; 404 */
+        put: operations["changePlanLimits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/queues/retry-job": {
         parameters: {
             query?: never;
@@ -4394,7 +4445,7 @@ export interface operations {
                                 neverAdd?: string[];
                             };
                         };
-                        schedule: {
+                        schedule?: {
                             times: string[];
                         };
                         /** @default 24 */
@@ -11607,7 +11658,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    action?: "role.create" | "role.update" | "role.delete" | "admin.grant_role" | "admin.revoke_role" | "admin.first_super_admin" | "user.block" | "user.unblock" | "user.limits" | "user.test_mode" | "user.apply_limit_preset" | "limit_preset.create" | "limit_preset.update" | "limit_preset.delete" | "signup.switches" | "waitlist.approve" | "waitlist.remove" | "bot.pause" | "bot.resume" | "bot.run" | "run.clear" | "post.take_down" | "post.resend" | "queue.retry_job" | "queue.drop_job" | "notice.send" | "service_key.withdraw" | "service_key.restore" | "test_mode.limits" | "content.visibility";
+                    action?: "role.create" | "role.update" | "role.delete" | "admin.grant_role" | "admin.revoke_role" | "admin.first_super_admin" | "user.block" | "user.unblock" | "user.limits" | "user.test_mode" | "user.apply_limit_preset" | "limit_preset.create" | "limit_preset.update" | "limit_preset.delete" | "signup.switches" | "waitlist.approve" | "waitlist.remove" | "bot.pause" | "bot.resume" | "bot.run" | "run.clear" | "post.take_down" | "post.resend" | "queue.retry_job" | "queue.drop_job" | "notice.send" | "service_key.withdraw" | "service_key.restore" | "test_mode.limits" | "content.visibility" | "defaults.schedule" | "defaults.plan_limits";
                     admin?: string;
                     target?: string;
                     after?: {
@@ -15062,6 +15113,157 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         done: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    readServiceDefaults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        schedule: {
+                            times: string[];
+                        };
+                        plans: {
+                            id: string;
+                            limits: {
+                                bots: number | "unlimited";
+                                topicsPerBot: number | "unlimited";
+                                runsPer24Hours: number | "unlimited";
+                                fixedItemsPerBot: number | "unlimited";
+                                retentionDays: number | "unlimited";
+                                dataRequestTestsPerDay: number | "unlimited";
+                            };
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    changeDefaultSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    times: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        changed: true;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        code: "validation_failed" | "not_found" | "unauthenticated" | "sign_in_refused" | "email_not_confirmed" | "second_factor_needed" | "sign_in_expired" | "password_exists" | "last_sign_in_method" | "google_confirmation_needed" | "email_taken" | "sign_up_closed" | "legal_not_published" | "awaiting_approval" | "account_deleting" | "account_blocked" | "user_is_admin" | "user_not_active" | "password_refused" | "code_refused" | "current_password_refused" | "image_refused" | "too_many_attempts" | "identity_unavailable" | "files_unavailable" | "version_conflict" | "secret_refused" | "feed_not_https" | "source_address" | "feed_site_taken" | "channel_not_found" | "channel_not_admin" | "channel_no_post_right" | "channel_no_delete_right" | "channel_not_forum" | "channel_topic_unavailable" | "provider_unavailable" | "telegram_unavailable" | "telegram_bot_limit" | "run_limit" | "bot_limit" | "topic_limit" | "fixed_item_limit" | "data_request_test_limit" | "retention_limit" | "test_residence_needed" | "test_region" | "test_busy" | "test_runs_used" | "test_runs_today" | "test_address_used" | "test_closed" | "test_topic_refused" | "test_judgements_used" | "ideas_used" | "telegram_not_joined" | "run_in_progress" | "preview_in_progress" | "channel_off" | "no_live_channel" | "review_decided" | "review_no_live_channel" | "review_edit_refused" | "bot_owner_blocked" | "bot_owner_deleting" | "request_refused" | "notification_locked" | "permission_missing" | "permission_not_held" | "limit_preset_name_taken" | "role_built_in" | "role_name_taken" | "last_super_admin" | "second_factor_required" | "internal";
+                        message: string;
+                        issues?: {
+                            path: string;
+                            message: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    changePlanLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    bots: number;
+                    topicsPerBot: number;
+                    runsPer24Hours: number;
+                    fixedItemsPerBot: number;
+                    retentionDays: number;
+                    dataRequestTestsPerDay: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        changed: true;
                     };
                 };
             };

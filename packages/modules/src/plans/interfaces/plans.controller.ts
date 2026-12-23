@@ -3,7 +3,6 @@ import type { Plans, Usage } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import type { Answer } from '../../nest/index.js'
 import { USER_LIMITS, type UserLimits } from '../application/user-limits.js'
-import { PLANS } from '../domain/plan.js'
 
 /** The signed-in user's limits and what they use of them (the route `getLimits` of the contracts). */
 @Controller('account/limits')
@@ -17,11 +16,13 @@ export class PlansController {
   }
 }
 
-/** The plans of the service with their limits (the route `listPlans`), open to everyone: the website's plans page shows what the code defines. */
+/** The plans of the service with their limits (the route `listPlans`), open to everyone: the website's plans page shows what holds now. */
 @Controller('plans')
 export class PublicPlansController {
+  constructor(@Inject(USER_LIMITS) private readonly limits: UserLimits) {}
+
   @Get()
-  list(): Plans {
-    return { plans: Object.entries(PLANS).map(([id, limits]) => ({ id, limits })) }
+  async list(): Promise<Plans> {
+    return { plans: await this.limits.plans() }
   }
 }

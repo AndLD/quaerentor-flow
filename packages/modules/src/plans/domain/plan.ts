@@ -49,11 +49,10 @@ export const PLANS: Readonly<Record<PlanId, Limits>> = {
 export const planOf = (id: string): PlanId => Object.values(PLAN).find((known) => known === id) ?? DEFAULT_PLAN
 
 /**
- * The limits of a user: those of their plan, each raised to the user's override where there is one (an override never lowers a limit), or
- * unlimited where the override says so.
+ * The limits of a user: those of their plan (`base`, the code's unless an admin set others, task 13.14), each raised to the user's override
+ * where there is one (an override never lowers a limit), or unlimited where the override says so.
  */
-export function effectiveLimits(plan: PlanId, override: LimitOverride): Limits {
-  const base = PLANS[plan]
+export function effectiveLimits(plan: PlanId, override: LimitOverride, base: Limits = PLANS[plan]): Limits {
   const raised = (name: LimitName): Limit => larger(base[name], override[name] ?? 0)
   return {
     bots: raised(LIMIT.Bots),

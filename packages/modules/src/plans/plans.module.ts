@@ -5,12 +5,14 @@ import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE } from '../nest/index.js'
 import { USER_LIMITS, UserLimits } from './application/user-limits.js'
 import { PrismaLimitStore } from './infrastructure/prisma-limit-store.js'
+import { storedPlanLimits } from '../service-defaults/index.js'
 import { PlansController, PublicPlansController } from './interfaces/plans.controller.js'
 
 /** The facade of the limits, which both processes take. */
 const limitsProvider = {
   provide: USER_LIMITS,
-  useFactory: (database: Database, clock: Clock): UserLimits => new UserLimits(new PrismaLimitStore(database), clock),
+  useFactory: (database: Database, clock: Clock): UserLimits =>
+    new UserLimits(new PrismaLimitStore(database), clock, storedPlanLimits(database)),
   inject: [DATABASE, CLOCK]
 }
 

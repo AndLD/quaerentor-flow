@@ -2,6 +2,7 @@ import {
   BOT_STATE,
   type BotConfiguration,
   type CreateBot,
+  DEFAULT_SCHEDULE_TIMES,
   insecureFeedsOf,
   noneLive,
   PAUSE_REASON,
@@ -30,6 +31,9 @@ export interface BotLimits {
   limitsOf(userId: string): Promise<Limits>
 }
 
+/** The schedule a new bot starts with when its request names none: the one an admin set (task 13.14), read at each use; nothing before a first change. */
+export type NewBotSchedule = () => Promise<BotConfiguration['schedule'] | undefined>
+
 /** The token of `Bots` among the providers. */
 export const BOTS = Symbol('Bots')
 
@@ -54,7 +58,8 @@ export class Bots {
     private readonly schedules: BotSchedules,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly limits: BotLimits
+    private readonly limits: BotLimits,
+    private readonly newBotSchedule: NewBotSchedule = () => Promise.resolve(undefined)
   ) {}
 
   async list(owner: BotOwner): Promise<BotOverview[]> {
@@ -119,7 +124,11 @@ export class Bots {
 
   private async add(owner: BotOwner, request: CreateBot): Promise<Result<StoredBot, LimitBreach>> {
     const limits = await this.limits.limitsOf(owner.id)
-    const configuration = withOwnerDefaults(request.configuration, owner)
+    const configuration = {
+      ...withOwnerDefaults(request.configuration, owner),
+      schedule: request.configuration.schedule ??
+        (await this.newBotSchedule()) ?? { times: [...DEFAULT_SCHEDULE_TIMES] }
+    }
     const limit = breachedLimit(configuration, limits, null)
     if (limit !== null) return failed({ limit })
     const at = this.clock.now()

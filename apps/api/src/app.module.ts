@@ -12,6 +12,7 @@ import { PROXY_TRUST } from '@quaerentor/modules/http'
 import { AdminSignUpModule } from '@quaerentor/modules/admin-signup'
 import { AdminBotsModule } from '@quaerentor/modules/admin-bots'
 import { AdminDashboardModule } from '@quaerentor/modules/admin-dashboard'
+import { AdminDefaultsModule } from '@quaerentor/modules/admin-defaults'
 import { AdminUsersModule } from '@quaerentor/modules/admin-users'
 import { BotsModule } from '@quaerentor/modules/bots'
 import { FixedItemEditorModule } from '@quaerentor/modules/writing'
@@ -59,6 +60,7 @@ import type { ApiServices } from './services.js'
     AdminUsersModule,
     AdminBotsModule,
     AdminDashboardModule,
+    AdminDefaultsModule,
     BotsModule,
     FixedItemEditorModule,
     RunsModule,
