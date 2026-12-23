@@ -3,6 +3,7 @@ import { type Account, type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { ADMIN_URL } from './support/ports'
 import { expectTable } from './support/table'
+import { fitsDevice } from './support/device-width'
 
 // Letting in the next people of the waiting list by a number (task 13.16). A number takes the longest-waiting, whoever they are, so this spec
 // runs alone after all the others (playwright.config.ts), and first lets in everyone who waits from the specs before it.
@@ -50,8 +51,7 @@ async function waitingPerson(browser: Browser, language: Language): Promise<{ pa
   return { page, person }
 }
 
-const fitsTheScreen = (page: Page): Promise<boolean> =>
-  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+const fitsTheScreen = (page: Page): Promise<boolean> => fitsDevice(page)
 
 test.describe('letting in the next people of the waiting list', () => {
   // The languages share one waiting list, so they take turns

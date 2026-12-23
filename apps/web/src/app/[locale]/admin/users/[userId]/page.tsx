@@ -12,7 +12,7 @@ import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 function BackToUsers(): JSX.Element {
   const t = useTranslations('AdminUsers')
   return (
-    <Link href="/admin/users" className="text-sm underline-offset-4 hover:underline">
+    <Link href="/admin/users" className="tap-line text-sm underline-offset-4 hover:underline">
       {t('back')}
     </Link>
   )

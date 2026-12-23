@@ -1,0 +1,369 @@
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { PERMISSIONS } from '@quaerentor/contracts'
+import { expect, type Page, test } from '@playwright/test'
+import { CONTENT_CATALOG, CONTENT_KIND } from '../src/lib/site/content-catalog'
+import { DOC_PAGES } from '../src/lib/site/doc-pages'
+import {
+  chooseAtGoogle,
+  createAccount,
+  type Language,
+  signedInAccount,
+  signInThroughApi,
+  uniqueEmail
+} from './support/account'
+import { adminOf } from './support/admin'
+import { makeBot, makePublishingBot, newestRun, sentBy, withFailures } from './support/bots'
+import { openUserMenu } from './support/menu'
+import { expectUsableOnPhone, findingsOf, expectUsableWhenOpened, PHONE_WIDTH, pagesOfTheApp } from './support/phone'
+import { ADMIN_URL, SUPPORT_SITE_URL, UMAMI_SCRIPT_URL } from './support/ports'
+import { TEXTS } from './support/texts'
+
+// Task 14.9: every page of the website, the cabinet and the admin area at 375 pixels, in both languages. The pages are the files of the app, so
+// a page added later without its visits here fails the first test. One pass per page: it is opened once, read for what scrolls sideways, lies
+// outside the screen, is too small to press or lies under something, and then each control that opens something is pressed and the page is read
+// again. The specs of each page keep their own checks; this is the pass over all of them together. `PHONE_SCREENSHOTS=1` keeps a picture of each
+// page under `test-results/phone-screens`, for the eye: nothing of it is committed.
+
+/** Who looks at the page, and so which data it shows. */
+type Who = 'visitor' | 'person' | 'admin' | 'waiting' | 'terms' | 'deleting'
+
+/** What the data of a person and of the admin put in the addresses of the pages that open a bot, a run or a user. */
+interface Fixture {
+  readonly bot: string
+  readonly longBot: string
+  readonly run: string
+  /** A bot whose run failed, and that run. */
+  readonly failedBot: string
+  readonly failedRun: string
+  readonly user: string
+}
+
+interface Visit {
+  readonly who: Who
+  /** The path after the language, with what the fixture holds. */
+  readonly path: (fixture: Fixture) => string
+  /** The page in a state that its path alone does not reach: it is read again after this. */
+  readonly then?: (page: Page, language: Language) => Promise<void>
+}
+
+const at = (who: Who, path: string, then?: Visit['then']): Visit => ({ who, path: () => path, ...(then && { then }) })
+const by = (who: Who, path: (fixture: Fixture) => string): Visit => ({ who, path })
+
+/** A page of a bot as a person with a new bot sees it, and as the admin with a bot that has runs, a failed run and a long name. */
+const ofBot = (page: string): Visit[] => [
+  by('person', (f) => `/app/bots/${f.bot}${page}`),
+  by('admin', (f) => `/app/bots/${f.bot}${page}`),
+  by('admin', (f) => `/app/bots/${f.longBot}${page}`)
+]
+
+const TEXT = {
+  uk: {
+    menu: 'Меню',
+    close: 'Закрити',
+    run: 'Запустити зараз',
+    bots: 'Боти',
+    users: 'Користувачі',
+    google: 'Продовжити з Google'
+  },
+  en: { menu: 'Menu', close: 'Close', run: 'Run now', bots: 'Bots', users: 'Users', google: 'Continue with Google' }
+} as const satisfies Record<Language, object>
+
+const COOKIES = {
+  uk: { region: 'Cookie та вимірювання', analytics: 'Аналітика', save: 'Зберегти вибір', support: 'Підтримати нас' },
+  en: { region: 'Cookies and measuring', analytics: 'Analytics', save: 'Save my choice', support: 'Support us' }
+} as const satisfies Record<Language, object>
+
+const UNBROKEN = { uk: 'Надзвичайно', en: 'Extraordinarily' } as const
+
+/**
+ * The visits by the folder of the page: every page of the app has its key here (the first test says which one has not), and a visit is the
+ * address that fills it with data or leaves it empty. The pages that a hidden entry of the website's content has are previewed by the admin.
+ */
+const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
+  'not-found': [at('visitor', '/nothing-is-here'), at('admin', '/nothing-is-here')],
+  '(site)': [at('visitor', ''), at('admin', '')],
+  '(site)/[...rest]': CONTENT_CATALOG.filter(({ kind }) => kind === CONTENT_KIND.Page).map(({ path }) =>
+    at('admin', path)
+  ),
+  '(site)/checkout': [at('visitor', '/checkout')],
+  '(site)/docs': [at('visitor', '/docs')],
+  '(site)/docs/[page]': DOC_PAGES.map((page) => at('visitor', `/docs/${page}`)),
+  '(site)/plans': [at('visitor', '/plans')],
+  '(site)/privacy': [at('visitor', '/privacy')],
+  '(site)/terms': [at('visitor', '/terms')],
+  '(account)/accept-terms': [at('terms', '/accept-terms')],
+  '(account)/confirm-email': [at('visitor', '/confirm-email')],
+  '(account)/deletion': [at('deleting', '/deletion')],
+  '(account)/reset-password': [at('visitor', '/reset-password')],
+  '(account)/sign-in': [
+    at('visitor', '/sign-in'),
+    at('visitor', '/sign-in?notice=deletion-scheduled'),
+    at('visitor', '/sign-in', async (page, language) => {
+      await page.getByLabel(TEXTS[language].email, { exact: true }).fill(uniqueEmail('nobody'))
+      await page.getByLabel(TEXTS[language].password, { exact: true }).fill('a password that fits nothing')
+      await page.getByRole('button', { name: TEXTS[language].signIn }).click()
+      await expect(page.getByRole('alert').filter({ hasText: TEXTS[language].signInRefused })).toBeVisible()
+    })
+  ],
+  '(account)/sign-up': [at('visitor', '/sign-up')],
+  '(account)/unsubscribe': [at('visitor', '/unsubscribe'), at('visitor', '/unsubscribe?token=nonsense')],
+  '(account)/waiting': [at('waiting', '/waiting')],
+  admin: [at('admin', '/admin')],
+  'admin/admins': [at('admin', '/admin/admins')],
+  'admin/analytics': [at('admin', '/admin/analytics')],
+  'admin/audit': [at('admin', '/admin/audit')],
+  'admin/bots': [at('admin', '/admin/bots')],
+  'admin/bots/[botId]': [by('admin', (f) => `/admin/bots/${f.bot}`), by('admin', (f) => `/admin/bots/${f.longBot}`)],
+  'admin/bots/[botId]/runs/[runId]': [
+    by('admin', (f) => `/admin/bots/${f.bot}/runs/${f.run}`),
+    by('admin', (f) => `/admin/bots/${f.failedBot}/runs/${f.failedRun}`)
+  ],
+  'admin/content': [at('admin', '/admin/content')],
+  'admin/dashboard': [at('admin', '/admin/dashboard')],
+  'admin/emails': [at('admin', '/admin/emails')],
+  'admin/notices': [at('admin', '/admin/notices')],
+  'admin/posts': [at('admin', '/admin/posts')],
+  'admin/roles': [at('admin', '/admin/roles')],
+  'admin/signup': [at('admin', '/admin/signup')],
+  'admin/users': [at('admin', '/admin/users')],
+  'admin/users/[userId]': [by('admin', (f) => `/admin/users/${f.user}`)],
+  app: [at('person', '/app'), at('admin', '/app')],
+  'app/bots': [at('person', '/app/bots'), at('admin', '/app/bots')],
+  'app/bots/[botId]': ofBot(''),
+  'app/bots/[botId]/channels': ofBot('/channels'),
+  'app/bots/[botId]/items': ofBot('/items'),
+  'app/bots/[botId]/post': ofBot('/post'),
+  'app/bots/[botId]/runs': ofBot('/runs'),
+  'app/bots/[botId]/runs/[runId]': [
+    by('admin', (f) => `/app/bots/${f.bot}/runs/${f.run}`),
+    by('admin', (f) => `/app/bots/${f.failedBot}/runs/${f.failedRun}`)
+  ],
+  'app/bots/[botId]/schedule': ofBot('/schedule'),
+  'app/bots/[botId]/search': ofBot('/search'),
+  'app/bots/[botId]/sources': ofBot('/sources'),
+  'app/keys': [at('person', '/app/keys'), at('admin', '/app/keys')],
+  'app/settings': [at('person', '/app/settings'), at('admin', '/app/settings')],
+  'app/settings/notifications': [at('person', '/app/settings/notifications')],
+  'app/settings/security': [at('person', '/app/settings/security'), at('admin', '/app/settings/security')],
+  'app/welcome': [at('person', '/app/welcome')]
+}
+
+const visitsOf = (who: Who): Visit[] =>
+  Object.values(ROUTES).flatMap((visits) => visits.filter((visit) => visit.who === who))
+
+/** What a page loads for itself has come: the network is quiet, or has been for a moment. */
+async function settle(page: Page): Promise<void> {
+  await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => undefined)
+}
+
+async function shoot(page: Page, language: Language, path: string): Promise<void> {
+  if (process.env['PHONE_SCREENSHOTS'] === undefined) return
+  const folder = join(__dirname, '..', 'test-results', 'phone-screens', language)
+  mkdirSync(folder, { recursive: true })
+  const name = path.replace(/^\/[a-z]{2}/, '').replace(/[^a-zA-Z0-9]+/g, '_') || 'home'
+  await page.screenshot({ path: join(folder, `${name}.png`), fullPage: true })
+}
+
+/** Opens a page and reads it; its problems are listed together, softly, so that one pass tells everything that is wrong. */
+async function look(page: Page, language: Language, visit: Visit, fixture: Fixture): Promise<void> {
+  const path = `/${language}${visit.path(fixture)}`
+  await test.step(path, async () => {
+    const answer = await page.goto(path)
+    const missing = path.includes('nothing-is-here')
+    expect.soft(answer?.status(), `${path} answers`).toBe(missing ? 404 : 200)
+    await expect.soft(page.getByRole('heading').first(), `${path} has a heading`).toBeVisible()
+    await settle(page)
+    await expectUsableOnPhone(page, path)
+    await expectUsableWhenOpened(page, path)
+    if (visit.then) {
+      await visit.then(page, language)
+      await settle(page)
+      await expectUsableOnPhone(page, `${path} after its own action`)
+    }
+    await shoot(page, language, path)
+  })
+}
+
+async function lookAtAll(page: Page, language: Language, who: Who, fixture: Fixture): Promise<void> {
+  for (const visit of visitsOf(who)) await look(page, language, visit, fixture)
+}
+
+const NO_FIXTURE: Fixture = { bot: '', longBot: '', run: '', failedBot: '', failedRun: '', user: '' }
+
+/**
+ * The navigation of an area opens and closes: the menu button opens the sheet, which lists every link and can be scrolled to the last, the
+ * close button closes it, a link closes it and goes there, and the menu of the person opens and closes with Escape.
+ */
+async function lookAtNavigation(
+  page: Page,
+  language: Language,
+  area: 'app' | 'admin',
+  link: string,
+  goesTo: string
+): Promise<void> {
+  await test.step(`the navigation of /${area}`, async () => {
+    const text = TEXT[language]
+    await page.goto(`/${language}/${area}`)
+    await settle(page)
+    const open = page.getByRole('button', { name: text.menu })
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toHaveCount(0)
+
+    await open.click()
+    await expect.soft(sheet).toBeVisible()
+    await expectUsableOnPhone(page, `the menu of /${area}`, false)
+    const end = sheet.getByRole('link').last()
+    await end.scrollIntoViewIfNeeded()
+    const box = await end.boundingBox()
+    expect
+      .soft((box?.y ?? 0) + (box?.height ?? 0), 'the last link of the menu is on the screen')
+      .toBeLessThanOrEqual(812)
+    await sheet.getByRole('button', { name: text.close }).click()
+    await expect.soft(sheet).toHaveCount(0)
+
+    await open.click()
+    await sheet.getByRole('link', { name: link, exact: true }).click()
+    await expect.soft(page).toHaveURL(`/${language}/${area}/${goesTo}`)
+    await expect.soft(sheet).toHaveCount(0)
+
+    await openUserMenu(page, language)
+    await expect.soft(page.getByRole('menu')).toBeVisible()
+    await expectUsableOnPhone(page, `the person's menu of /${area}`, false)
+    await page.keyboard.press('Escape')
+    await expect.soft(page.getByRole('menu')).toHaveCount(0)
+  })
+}
+
+test('every page of the app has its visits in this pass', () => {
+  expect(Object.keys(ROUTES).sort()).toEqual(pagesOfTheApp())
+  for (const [key, visits] of Object.entries(ROUTES)) expect(visits.length, `${key} has a visit`).toBeGreaterThan(0)
+})
+
+test('the pass sees what it is for: a wide box, a small button, a link under a cover and a clean page', async ({
+  page
+}) => {
+  await page.goto('/en/plans')
+  await settle(page)
+  expect(await findingsOf(page)).toEqual([])
+  await page.evaluate(() => {
+    const wide = document.createElement('div')
+    wide.textContent = 'a wide box'
+    wide.style.cssText = 'width: 600px; height: 30px; background: #ddd'
+    const small = document.createElement('div')
+    small.innerHTML =
+      '<button style="width: 10px; height: 10px">x</button><button style="width: 10px; height: 10px">y</button>'
+    const covered = document.createElement('a')
+    covered.href = '/en'
+    covered.textContent = 'a covered link of a fair size'
+    covered.style.cssText = 'display: block; width: 200px; height: 40px'
+    const cover = document.createElement('div')
+    cover.style.cssText = 'position: absolute; width: 200px; height: 40px; margin-top: -40px; background: #fff'
+    document.querySelector('main')?.append(wide, small, covered, cover)
+  })
+  const found = (await findingsOf(page)).map((line) => line.split(':')[0])
+  expect(found).toEqual(expect.arrayContaining(['sideways', 'outside', 'small', 'covered']))
+})
+
+for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
+  test.describe(`at ${String(PHONE_WIDTH)} pixels in ${language}`, () => {
+    test.setTimeout(480_000)
+
+    test('the pages of a visitor', async ({ page }) => {
+      await lookAtAll(page, language, 'visitor', NO_FIXTURE)
+    })
+
+    test('the website with the notice of cookies and the link to support us', async ({ page }) => {
+      // The second web server has both set (playwright.config.ts); nothing leaves the machine
+      await page.route(UMAMI_SCRIPT_URL, (route) => route.fulfill({ contentType: 'text/javascript', body: '' }))
+      await page.goto(`${SUPPORT_SITE_URL}/${language}`)
+      const notice = page.getByRole('region', { name: COOKIES[language].region })
+      await expect(notice).toBeVisible()
+      await settle(page)
+      // The notice lies over the bottom of the page, as a notice does: what it covers is read again once it is answered
+      await expectUsableOnPhone(page, `the cookie notice of /${language}`, false)
+      await expect(page.getByRole('link', { name: COOKIES[language].support }).first()).toBeVisible()
+      await shoot(page, language, `/${language}/with-the-notice`)
+      await notice.getByRole('checkbox', { name: COOKIES[language].analytics }).check()
+      await notice.getByRole('button', { name: COOKIES[language].save }).click()
+      await expect(notice).toHaveCount(0)
+      await expectUsableOnPhone(page, `/${language} after the notice is answered`)
+    })
+
+    test('the page of a person on the waiting list', async ({ page, request }) => {
+      const { email } = await createAccount(request, language)
+      await signInThroughApi(page, { email, password: 'a long enough password', language })
+      expect((await page.request.post(`${ADMIN_URL}/?waitlist=${encodeURIComponent(email)}`)).status()).toBe(204)
+      await lookAtAll(page, language, 'waiting', NO_FIXTURE)
+    })
+
+    test('the page of a person who signed up with Google and has terms to accept', async ({ page }) => {
+      await page.goto(`/${language}/sign-up`)
+      await page.getByRole('link', { name: TEXT[language].google }).click()
+      await chooseAtGoogle(page, uniqueEmail('google-terms'))
+      await expect(page).toHaveURL(new RegExp(`/${language}/accept-terms`))
+      await lookAtAll(page, language, 'terms', NO_FIXTURE)
+    })
+
+    test('the page of a person whose account is being deleted', async ({ page, request }) => {
+      const account = await createAccount(request, language)
+      await signInThroughApi(page, account)
+      const asked = await page.request.post('/api/account/deletion', { data: { password: account.password } })
+      expect(asked.ok()).toBe(true)
+      await signInThroughApi(page, account)
+      await lookAtAll(page, language, 'deleting', NO_FIXTURE)
+    })
+
+    test('the cabinet of a person who has just come', async ({ page }) => {
+      await signedInAccount(page, language)
+      const bot = await makeBot(page, language)
+      await lookAtAll(page, language, 'person', { ...NO_FIXTURE, bot })
+      await lookAtNavigation(page, language, 'app', TEXT[language].bots, 'bots')
+    })
+
+    test('the cabinet and the admin area of an admin, with data', async ({ browser, page, request }) => {
+      const { email } = await adminOf(page, language, PERMISSIONS)
+      expect((await page.request.post(`${ADMIN_URL}/?raiseBotsOf=${encodeURIComponent(email)}`)).status()).toBe(204)
+
+      // A bot that runs and has a failed source and a fixed item that fails, with a post that is sent, and a failed run of a bot of a long name
+      const { id: bot, token } = await makePublishingBot(page, language)
+      await withFailures(page, bot)
+      await page.goto(`/${language}/app/bots/${bot}`)
+      await page.getByRole('button', { name: TEXT[language].run }).click()
+      await expect.poll(() => sentBy(page, token), { timeout: 40_000 }).toHaveLength(1)
+      const { id: run } = await newestRun(page, bot)
+
+      const longBot = await makeBot(
+        page,
+        language,
+        `${UNBROKEN[language].repeat(4)} and a long name of a bot that goes on`
+      )
+      // A bot whose search is refused (the specs' search names an outage): its run fails, as a real one does
+      const failing = await makePublishingBot(page, language, 'Energy outage')
+      await page.goto(`/${language}/app/bots/${failing.id}`)
+      await page.getByRole('button', { name: TEXT[language].run }).click()
+      await expect
+        .poll(async () => (await newestRun(page, failing.id).catch(() => ({ state: '' }))).state, { timeout: 40_000 })
+        .toBe('failed')
+      const failed = await newestRun(page, failing.id)
+
+      // Users of long addresses and names: the admin's list of users, and the page of one of them, who has signed in once (that makes the user)
+      const long = await createAccount(request, language, {
+        label: 'a-very-long-address-of-a-person-who-signed-up-long'
+      })
+      const other = await browser.newContext()
+      const there = await other.newPage()
+      await signInThroughApi(there, long)
+      const { id: user } = (await (await there.request.get('/api/account')).json()) as { id: string }
+      await other.close()
+
+      // An action of an admin, for the audit log to list: the bot of the long name is paused and resumed
+      expect((await page.request.put(`/api/admin/bots/${longBot}/pause`)).ok()).toBe(true)
+      expect((await page.request.put(`/api/admin/bots/${longBot}/resume`)).ok()).toBe(true)
+
+      const fixture: Fixture = { bot, longBot, run, failedBot: failing.id, failedRun: failed.id, user }
+      await lookAtAll(page, language, 'admin', fixture)
+      await lookAtNavigation(page, language, 'admin', TEXT[language].users, 'users')
+    })
+  })
+}

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { PHONE_WIDTH } from './e2e/support/phone'
 import {
   PORTS,
   SEARCH_CONSOLE_CODE,
@@ -26,9 +27,12 @@ const SWITCHES = /landing-switches\.spec\.ts/
 const ADMISSION = /admit-next\.spec\.ts/
 // The public content switched on and off is the service's one state, which every spec that opens the landing page reads: its spec runs alone, last (task 14.14)
 const CONTENT = /content-visibility\.spec\.ts/
+// The pass over every page at 375 pixels (task 14.9) is a project of its own, so that the desktop and the 360-pixel phone do not run it again
+const WIDTH_PASS = /phone-width\.spec\.ts/
 const BY_THEMSELVES = /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
+const PHONE_375 = { ...devices['Pixel 7'], viewport: { width: PHONE_WIDTH, height: 812 } }
 
 const server = (port: number, path: string): { url: string; reuseExistingServer: boolean; timeout: number } => ({
   url: `http://127.0.0.1:${String(port)}${path}`,
@@ -46,9 +50,10 @@ export default defineConfig({
   reporter: CI ? 'github' : 'list',
   use: { baseURL: SITE_URL, trace: 'retain-on-failure', ...channel },
   projects: [
-    { name: 'desktop', testIgnore: BY_THEMSELVES, use: DESKTOP },
-    { name: 'phone', testIgnore: BY_THEMSELVES, use: PHONE },
-    { name: 'notices-desktop', testMatch: NOTICES, dependencies: ['desktop', 'phone'], use: DESKTOP },
+    { name: 'desktop', testIgnore: [BY_THEMSELVES, WIDTH_PASS], use: DESKTOP },
+    { name: 'phone', testIgnore: [BY_THEMSELVES, WIDTH_PASS], use: PHONE },
+    { name: 'phone-375', testMatch: WIDTH_PASS, use: PHONE_375 },
+    { name: 'notices-desktop', testMatch: NOTICES, dependencies: ['desktop', 'phone', 'phone-375'], use: DESKTOP },
     { name: 'notices-phone', testMatch: NOTICES, dependencies: ['notices-desktop'], use: PHONE },
     { name: 'switches-desktop', testMatch: SWITCHES, dependencies: ['notices-phone'], use: DESKTOP },
     { name: 'switches-phone', testMatch: SWITCHES, dependencies: ['switches-desktop'], use: PHONE },
