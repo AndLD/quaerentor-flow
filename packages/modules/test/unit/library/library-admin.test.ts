@@ -15,7 +15,7 @@ import {
   PERMISSION,
   SOURCE_KIND
 } from '@quaerentor/contracts'
-import { requiredOf } from '../../../src/access/index.js'
+import { auditedOf, requiredOf } from '../../../src/access/index.js'
 import type { User } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
@@ -28,6 +28,7 @@ import { MemoryLibrary } from '../../support/memory-library.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { largeLimits } from '../../support/plans/no-limits.js'
 
+const NONE = '00000000-0000-4000-8000-00000000ffff'
 const OWNER = { id: '00000000-0000-4000-8000-00000000000a' } as User
 const at = new Date('2026-12-23T10:00:00Z')
 
@@ -314,6 +315,47 @@ describe('the search in the admin area', () => {
       await expect(controller.searchFeed(live.id)).rejects.toBeInstanceOf(ConflictException)
       await expect(controller.removeFeed(live.id)).resolves.toMatchObject({ missing: 'removed' })
       await expect(controller.searchFeed(live.id)).resolves.toEqual({ queued: true })
+    })
+
+    it('answer the lists and the changes as the application gives them, and 404 for an outlet or a source that is not there', async () => {
+      const site = outlet('a.example')
+      store.add(site)
+      const botId = await botOf()
+      await expect(controller.sources(botId)).resolves.toMatchObject({ sources: [{ id: 'tavily' }, { id: 'rss' }] })
+      await expect(controller.switchSource(botId, 'rss', { enabled: false })).resolves.toMatchObject({
+        sources: [{ enabled: true }, { enabled: false }]
+      })
+      await expect(controller.search({ search: 'a.' })).resolves.toMatchObject({ outlets: [{ id: site.id }] })
+      await expect(controller.switchOutlet(site.id, { on: false })).resolves.toMatchObject({ on: false })
+      await expect(controller.chooseFeed(site.id, { address: 'https://a.example/rss' })).resolves.toMatchObject({
+        feed: { byHand: true }
+      })
+      await expect(controller.searchFeed(NONE)).rejects.toBeInstanceOf(NotFoundException)
+      await expect(controller.removeFeed(NONE)).rejects.toBeInstanceOf(NotFoundException)
+      await expect(controller.switchSource(botId, 'nope', { enabled: true })).rejects.toBeInstanceOf(NotFoundException)
+    })
+
+    it('leave the audit log the bot or the outlet, what was set, and of a feed its host alone', () => {
+      const of = (name: keyof LibraryAdminController, params: Record<string, string>, body?: unknown): unknown =>
+        auditedOf(handler(name))?.of({ params, body, answer: undefined, note: {} })
+      expect(of('switchSource', { botId: 'b', sourceId: 'rss' }, { enabled: false })).toEqual({
+        type: 'bot',
+        id: 'b',
+        change: { source: 'rss', enabled: false }
+      })
+      expect(of('switchOutlet', { outletId: 'o' }, { on: true })).toEqual({
+        type: 'outlet',
+        id: 'o',
+        change: { on: true }
+      })
+      expect(of('removeFeed', { outletId: 'o' })).toEqual({ type: 'outlet', id: 'o', change: {} })
+      expect(of('searchFeed', {})).toEqual({ type: 'outlet', id: null, change: {} })
+      expect(of('switchSource', {}, { enabled: true })).toMatchObject({ type: 'bot', id: null })
+      expect(of('chooseFeed', {}, { address: 'https://a.example/rss' })).toMatchObject({ id: null })
+      const host = (address: string): unknown => of('chooseFeed', { outletId: 'o' }, { address })
+      expect(host('https://News.example/rss?key=s3cret')).toMatchObject({ change: { host: 'news.example' } })
+      expect(host('news.example/rss')).toMatchObject({ change: { host: 'news.example' } })
+      expect(host('https://a b')).toMatchObject({ change: { host: null } })
     })
 
     it('answer 409 for a bot that was saved meanwhile or whose plan refuses it', async () => {
