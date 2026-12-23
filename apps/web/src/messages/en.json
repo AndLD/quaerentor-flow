@@ -273,6 +273,11 @@
         "signed-in": "A person signed in with their email and password."
       }
     },
+    "search": "Search",
+    "searchPage": {
+      "title": "The search",
+      "lead": "The outlets of the library: the sites that the runs of every bot find and read. Switch one off or on, give an outlet the feed that its runs read, take it away, or ask for a search of it. A bot’s own sources are switched on its page."
+    },
     "defaults": "Defaults",
     "defaultsPage": {
       "title": "Defaults of the service",
@@ -2194,6 +2199,11 @@
       "limit_preset_update": "Preset of limits changed",
       "limit_preset_delete": "Preset of limits deleted",
       "content_visibility": "Public content shown or hidden",
+      "bot_source_switch": "Source of a bot switched",
+      "outlet_switch": "Outlet switched",
+      "outlet_feed_set": "Feed of an outlet chosen",
+      "outlet_feed_remove": "Feed of an outlet taken away",
+      "outlet_feed_search": "Feed of an outlet searched",
       "defaults_schedule": "Default schedule of a new bot set",
       "defaults_plan_limits": "Limits of a plan set"
     }
@@ -2963,6 +2973,79 @@
     "free": "The Free plan needs no payment: you can start with it now.",
     "seePlans": "See the plans",
     "startFree": "Start free"
+  },
+  "AdminSearch": {
+    "search": "Search",
+    "searching": "Searching…",
+    "searchLabel": "Part of a domain",
+    "feedLabel": "Feed",
+    "feeds": {
+      "any": "Any outlet",
+      "with": "With a feed",
+      "without": "Without a feed",
+      "dead": "Whose feed does not answer"
+    },
+    "none": "No outlet matches the search.",
+    "table": "The outlets of the library",
+    "more": "Show more",
+    "loading": "Loading…",
+    "columns": {
+      "domain": "Outlet",
+      "state": "State",
+      "usage": "Use",
+      "feed": "Feed",
+      "actions": "Actions"
+    },
+    "on": "On",
+    "off": "Off",
+    "usage": "{bots, plural, one {# bot} other {# bots}}, found by {found}; kept in {runs, plural, one {# run} other {# runs}}",
+    "topics": "Topics: {names}",
+    "feedAnswers": "Answers",
+    "feedDead": "Does not answer",
+    "feedUnchecked": "Not read by the check yet",
+    "feedByHand": "Chosen by an admin",
+    "missing": {
+      "none": "No feed was found",
+      "refused": "The site refused the search",
+      "removed": "Taken away by an admin"
+    },
+    "notSearched": "No feed, not searched yet",
+    "searchedAt": "Searched {when}",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "switchOffFor": "Switch off {domain}",
+    "switchOnFor": "Switch on {domain}",
+    "searchFeed": "Search the feed",
+    "searchFeedFor": "Search the feed of {domain}",
+    "removeFeed": "Take the feed away",
+    "removeFeedFor": "Take the feed of {domain} away",
+    "setFeed": "Give a feed",
+    "setFeedFor": "Give {domain} a feed",
+    "addressLabel": "The feed’s address",
+    "addressHint": "An HTTPS address of a feed (RSS or Atom). The daily check reads it, and no search replaces it.",
+    "saveFeed": "Save the feed",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "queued": "The search of {domain} is queued: a runner makes it. Search the list again to see its result.",
+    "switchedOffNote": "An outlet that is off is used by no run and added by none again."
+  },
+  "AdminBotSources": {
+    "title": "Sources of the search",
+    "lead": "What a run of this bot asks. A source that is off is not asked; the change is a new version of the bot’s settings, kept as its owner’s.",
+    "none": "The bot has no source of the search.",
+    "kinds": {
+      "tavily": "Web search (Tavily)",
+      "google-news-rss": "Google News feed",
+      "rss": "Feeds of outlets"
+    },
+    "feeds": "{count, plural, one {# feed} other {# feeds}}",
+    "on": "On",
+    "off": "Off",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "switchOffFor": "Switch off {name}",
+    "switchOnFor": "Switch on {name}",
+    "working": "Working…"
   },
   "AdminDefaults": {
     "schedule": {

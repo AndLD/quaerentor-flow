@@ -112,6 +112,16 @@ import {
   clearRunAnswerSchema,
   clearRunRequestSchema
 } from './admin/bots.js'
+import {
+  adminBotSourcesSchema,
+  adminOutletListSchema,
+  adminOutletSchema,
+  adminOutletSearchSchema,
+  feedSearchQueuedSchema,
+  setBotSourceSchema,
+  setOutletFeedSchema,
+  setOutletSchema
+} from './admin/search.js'
 import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
 import {
   adminQueuesSchema,
@@ -1229,6 +1239,65 @@ export const API_ROUTES = {
     operationId: 'getAdminBot',
     summary: 'A bot with its owner and its newest configuration, read-only; bots.view; 404',
     response: adminBotDetailSchema
+  },
+  getAdminBotSources: {
+    method: 'get',
+    path: '/admin/bots/{botId}/sources',
+    operationId: 'getAdminBotSources',
+    summary: "The sources of a bot's search, each on or off; bots.view or library.manage; 404",
+    response: adminBotSourcesSchema
+  },
+  setAdminBotSource: {
+    method: 'put',
+    path: '/admin/bots/{botId}/sources/{sourceId}',
+    operationId: 'setAdminBotSource',
+    summary:
+      "Switches one source of a bot's search on or off, as a new version of the bot's settings kept in its owner's name; library.manage; 404",
+    body: setBotSourceSchema,
+    response: adminBotSourcesSchema
+  },
+  searchAdminOutlets: {
+    method: 'post',
+    path: '/admin/outlets/search',
+    operationId: 'searchAdminOutlets',
+    summary:
+      'A page of the outlets of the library by domain, each with its state, its bots and its feed; those a user keeps private are left out; library.manage or outlets.manage',
+    body: adminOutletSearchSchema,
+    response: adminOutletListSchema
+  },
+  setAdminOutlet: {
+    method: 'put',
+    path: '/admin/outlets/{outletId}',
+    operationId: 'setAdminOutlet',
+    summary:
+      'Switches an outlet off (no run uses it and none adds it again) or on (it is pending again, as a source a user added); outlets.manage; 404',
+    body: setOutletSchema,
+    response: adminOutletSchema
+  },
+  setAdminOutletFeed: {
+    method: 'put',
+    path: '/admin/outlets/{outletId}/feed',
+    operationId: 'setAdminOutletFeed',
+    summary:
+      'Gives an outlet the feed at an HTTPS address, which no search replaces; the daily check reads it; library.manage; 404; 422 for an address that is not an HTTPS one',
+    body: setOutletFeedSchema,
+    response: adminOutletSchema
+  },
+  removeAdminOutletFeed: {
+    method: 'delete',
+    path: '/admin/outlets/{outletId}/feed',
+    operationId: 'removeAdminOutletFeed',
+    summary:
+      'Takes the feed from an outlet, and no search gives it another; the feed stays in the library; library.manage; 404',
+    response: adminOutletSchema
+  },
+  searchAdminOutletFeed: {
+    method: 'post',
+    path: '/admin/outlets/{outletId}/feed/search',
+    operationId: 'searchAdminOutletFeed',
+    summary:
+      'Queues the search of an outlet that has no feed, or none that answers: a runner makes it now, out of its week; library.manage; 404; 409 for an outlet whose feed answers',
+    response: feedSearchQueuedSchema
   },
   pauseAdminBot: {
     method: 'put',

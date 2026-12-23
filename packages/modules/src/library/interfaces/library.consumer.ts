@@ -32,7 +32,7 @@ export class LibraryConsumer implements OnApplicationBootstrap {
       case LIBRARY_TASK.FindOutlets:
         return this.outlets.update(job.runId)
       case LIBRARY_TASK.FindFeeds:
-        return this.feeds.searchDue()
+        return job.entryId === undefined ? this.feeds.searchDue() : this.feeds.searchOne(job.entryId)
     }
   }
 }

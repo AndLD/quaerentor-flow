@@ -38,7 +38,12 @@ export const AUDIT_ACTION = {
   TestModeLimits: 'test_mode.limits',
   ContentVisibility: 'content.visibility',
   DefaultsSchedule: 'defaults.schedule',
-  DefaultsPlanLimits: 'defaults.plan_limits'
+  DefaultsPlanLimits: 'defaults.plan_limits',
+  BotSourceSwitch: 'bot.source_switch',
+  OutletSwitch: 'outlet.switch',
+  OutletFeedSet: 'outlet.feed_set',
+  OutletFeedRemove: 'outlet.feed_remove',
+  OutletFeedSearch: 'outlet.feed_search'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -59,7 +64,8 @@ export const AUDIT_TARGET = {
   TestMode: 'test_mode',
   LimitPreset: 'limit_preset',
   Content: 'content',
-  Defaults: 'defaults'
+  Defaults: 'defaults',
+  Outlet: 'outlet'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]
