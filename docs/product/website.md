@@ -38,7 +38,9 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **"Support us":** a link to a service that takes donations (Q23), in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
 - The admins edit the content of the website: the landing's texts, the questions and answers, the testimonials and the page of the social
   project. The testimonials are gathered by the owner in person, not by the website.
-- **For search engines** the website publishes a sitemap, and its domain is verified with Google's Search Console. The development
+- **For search engines** the website publishes a sitemap (each public page in both languages, naming the other) and a `robots.txt` that keeps
+  them out of the cabinet, the admin area and the pages of the accounts; its domain is verified with Google's Search Console. Both are on only while
+  the deployment says so (`SEARCH_INDEXING`): otherwise `robots.txt` disallows everything and the sitemap is empty, which is how the development
   environment is closed to them ([environments](./README.md#environments)).
 
 ## Measuring the website
