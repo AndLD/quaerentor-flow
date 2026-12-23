@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from 'next'
+import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
+import { ConsentProvider } from '@/components/consent/consent-provider'
 import { LegalFooter } from '@/components/legal/legal-footer'
 import { routing } from '@/i18n/routing'
+import { CONSENT_COOKIE, parseConsent } from '@/lib/analytics/consent'
+import { readUmami } from '@/lib/analytics/umami'
 import { readSearchSettings } from '@/lib/site/search'
 import { readSupportUrl } from '@/lib/site/support-link'
 import '../globals.css'
@@ -35,14 +39,17 @@ export default async function LocaleLayout({
 }): Promise<JSX.Element> {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
-  const supportUrl = await readSupportUrl()
+  const [supportUrl, umami, jar] = await Promise.all([readSupportUrl(), readUmami(), cookies()])
+  const consent = parseConsent(jar.get(CONSENT_COOKIE)?.value)
 
   return (
     <html lang={locale}>
       <body>
         <NextIntlClientProvider>
-          {children}
-          <LegalFooter supportUrl={supportUrl} />
+          <ConsentProvider initial={consent} umami={umami}>
+            {children}
+            <LegalFooter supportUrl={supportUrl} />
+          </ConsentProvider>
         </NextIntlClientProvider>
       </body>
     </html>

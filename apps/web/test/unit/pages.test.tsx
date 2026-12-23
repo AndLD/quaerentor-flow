@@ -1,5 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { Children, isValidElement, type JSX, type ReactNode } from 'react'
+import { ConsentProvider } from '../../src/components/consent/consent-provider'
 import { LegalFooter } from '../../src/components/legal/legal-footer'
 import UnknownPage from '../../src/app/[locale]/[...rest]/page'
 import AdminPage from '../../src/app/[locale]/admin/page'
@@ -10,21 +11,30 @@ import SiteLayout from '../../src/app/[locale]/(site)/layout'
 import { renderIn } from './render'
 
 let mockSupportUrl: string | null = null
+let mockUmami: { scriptUrl: string; websiteId: string } | null = null
+let mockConsentCookie: string | undefined
 
-/** The footer element inside the tree of a layout, without rendering its document and provider. */
-function footerOf(node: ReactNode): ReactNode {
+/** The element of a component inside the tree of a layout, without rendering its document and provider. */
+function elementOf(node: ReactNode, type: unknown): ReactNode {
   if (!isValidElement<{ children?: ReactNode }>(node)) return null
-  if (node.type === LegalFooter) return node
+  if (node.type === type) return node
   return (
     Children.toArray(node.props.children)
-      .map((child) => footerOf(child))
+      .map((child) => elementOf(child, type))
       .find((found) => found !== null) ?? null
   )
 }
 
+const footerOf = (node: ReactNode): ReactNode => elementOf(node, LegalFooter)
+
 let mockSearchSettings: { origin: string; token: string | null } | null = null
 jest.mock('../../src/lib/site/search', () => ({ readSearchSettings: () => Promise.resolve(mockSearchSettings) }))
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
+jest.mock('../../src/lib/analytics/umami', () => ({ readUmami: () => Promise.resolve(mockUmami) }))
+jest.mock('next/headers', () => ({
+  cookies: () =>
+    Promise.resolve({ get: () => (mockConsentCookie === undefined ? undefined : { value: mockConsentCookie }) })
+}))
 jest.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
@@ -77,6 +87,11 @@ describe('the pages of the shell', () => {
 })
 
 describe('the root layout', () => {
+  beforeEach(() => {
+    mockUmami = null
+    mockConsentCookie = undefined
+  })
+
   afterEach(() => {
     mockSearchSettings = null
   })
@@ -112,6 +127,33 @@ describe('the root layout', () => {
     renderIn('en', footerOf(element))
 
     expect(screen.getByRole('link', { name: 'Support us' })).toHaveAttribute('href', mockSupportUrl)
+  })
+
+  it('shows the cookie notice only once Umami is set, and not again to a visitor who chose (task 14.12)', async () => {
+    const page = async (): Promise<ReactNode> =>
+      LocaleLayout({ children: 'page', params: Promise.resolve({ locale: 'en' }) })
+    const render = (element: ReactNode): void => {
+      renderIn('en', elementOf(element, ConsentProvider))
+    }
+
+    render(await page())
+    expect(screen.queryByRole('region', { name: 'Cookies and measuring' })).not.toBeInTheDocument()
+    cleanup()
+
+    mockUmami = {
+      scriptUrl: 'https://analytics.example.test/script.js',
+      websiteId: '0b7c2f4e-2f3a-4a49-9f4c-6f1d0c1a2b3c'
+    }
+    render(await page())
+    expect(screen.getByRole('region', { name: 'Cookies and measuring' })).toBeInTheDocument()
+    cleanup()
+
+    mockConsentCookie = encodeURIComponent(JSON.stringify({ v: 1, analytics: false }))
+    document.cookie = `consent=${mockConsentCookie}; Path=/`
+    render(await page())
+    expect(screen.queryByRole('region', { name: 'Cookies and measuring' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cookie settings' })).toBeInTheDocument()
+    document.cookie = 'consent=; Max-Age=0; Path=/'
   })
 
   it('answers not found for a language the site does not have', async () => {

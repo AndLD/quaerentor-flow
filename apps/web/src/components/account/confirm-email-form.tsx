@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Link, useRouter } from '@/i18n/navigation'
+import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics/events'
 import { createApiClient } from '@/lib/api/client'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -30,6 +31,7 @@ export function ConfirmEmailForm(): JSX.Element {
     schema: confirmSignUpSchema,
     send: (body) => api.POST('/sign-up/confirm', { body }),
     onSuccess: () => {
+      trackEvent(ANALYTICS_EVENT.EmailConfirmed)
       router.push(`/sign-in?notice=${NOTICE.EmailConfirmed}`)
     }
   })

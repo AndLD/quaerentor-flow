@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { CookieSettingsButton } from '@/components/consent/cookie-settings-button'
 import { SupportLink } from '@/components/support/support-link'
 import { Link } from '@/i18n/navigation'
 import { SITE_PATH } from '@/lib/site/pages'
@@ -22,6 +23,7 @@ export function LegalFooter({ supportUrl }: { supportUrl: string | null }): JSX.
           {t('privacy')}
         </Link>
         <SupportLink url={supportUrl} className="underline underline-offset-4" />
+        <CookieSettingsButton className="underline underline-offset-4" />
       </nav>
     </footer>
   )

@@ -241,6 +241,21 @@
     "emailsPage": {
       "title": "Emails",
       "lead": "The emails the service sent, the newest first, and what became of them: delivered, bounced or complained of. The log has no address and no text."
+    },
+    "analytics": "Analytics",
+    "analyticsPage": {
+      "title": "Analytics",
+      "lead": "How the website is used, by Umami: the pages visitors open and how far the sign-up goes. The cabinet and the admin area are not measured.",
+      "statistics": "Statistics",
+      "measured": "The public pages are measured for the visitors who allowed analytics in the cookie notice. Umami sets no cookies.",
+      "open": "Open the statistics in Umami",
+      "notSet": "Umami is not set up: the website measures nothing and shows no cookie notice. The owner sets the script’s address and the site’s id (UMAMI_SCRIPT_URL and UMAMI_WEBSITE_ID).",
+      "events": "Events of the sign-up funnel",
+      "event": {
+        "sign-up-submitted": "A visitor sent the sign-up form.",
+        "email-confirmed": "A visitor confirmed their email with the code.",
+        "signed-in": "A person signed in with their email and password."
+      }
     }
   },
   "AdminUsers": {
@@ -2687,6 +2702,22 @@
     "link": "Support us",
     "title": "Support the project",
     "lead": "If the service is useful to you, a donation helps to keep it running and to make it better."
+  },
+  "Cookies": {
+    "title": "Cookies and measuring",
+    "lead": "The service sets the cookies it needs. With your permission it also measures how the website is used. Choose what to allow; you can change it later in the footer.",
+    "essential": {
+      "label": "Essential",
+      "text": "Your session, the language you chose and this choice. The website does not work without them."
+    },
+    "analytics": {
+      "label": "Analytics",
+      "text": "Which pages are opened and how far the sign-up goes, counted by Umami without cookies and without your name. The public pages only: never the cabinet."
+    },
+    "acceptAll": "Accept all",
+    "essentialOnly": "Essential only",
+    "save": "Save my choice",
+    "settings": "Cookie settings"
   },
   "Docs": {
     "title": "Documentation",

@@ -1,5 +1,13 @@
 import { defineConfig, devices } from '@playwright/test'
-import { PORTS, SEARCH_CONSOLE_CODE, SEARCH_ORIGIN, SITE_URL, SUPPORT_URL } from './e2e/support/ports'
+import {
+  PORTS,
+  SEARCH_CONSOLE_CODE,
+  SEARCH_ORIGIN,
+  SITE_URL,
+  SUPPORT_URL,
+  UMAMI_SCRIPT_URL,
+  UMAMI_WEBSITE_ID
+} from './e2e/support/ports'
 
 // The end-to-end specs of the web (record 0007): the built app behind an edge like Caddy's, over the built API with a stub of Cognito, a
 // desktop and a 360-pixel phone. CI installs Playwright's Chromium; on a developer's machine the installed Chrome is used, so nothing is
@@ -81,12 +89,15 @@ export default defineConfig({
       ...server(PORTS.edge, '/uk')
     },
     {
-      // A second web server of the same build, started once the first has built it, with the address of the "Support us" link set (task 14.8):
-      // the first has none, so that the link is absent in every other spec and present in the one of the link
+      // A second web server of the same build, started once the first has built it, with the address of the "Support us" link set (task 14.8)
+      // and Umami's script and site (task 14.12): the first has none, so that the link and the cookie notice are absent in every other spec and
+      // present in the specs of the link and of the notice
       command: `npm run start -- --port ${String(PORTS.supportWeb)}`,
       env: {
         API_URL: `http://127.0.0.1:${String(PORTS.api)}/api`,
         SUPPORT_URL,
+        UMAMI_SCRIPT_URL,
+        UMAMI_WEBSITE_ID,
         // The same server has the site's address for the search engines (task 14.13): the first is closed to them
         SITE_ORIGIN: SEARCH_ORIGIN,
         SEARCH_CONSOLE_CODE
