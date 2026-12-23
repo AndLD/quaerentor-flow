@@ -41,13 +41,13 @@ async function checkRotation(
 ): Promise<number> {
   const { keyId, counts, named } = await rotation.check(oldKeyId)
   for (const { store, keyId: id, records } of counts) write(`${store}: ${String(records)} on "${id}"`)
-  const about = oldKeyId === undefined ? 'a key pair other than the current' : `"${oldKeyId}"`
   if (named.length === 0) {
-    write(`clear: no record names ${about}; the current key pair is "${keyId}"`)
+    const retired = oldKeyId === undefined ? '' : `; "${oldKeyId}" can be retired`
+    write(`clear: no record names a key pair other than the current "${keyId}"${retired}`)
     return 0
   }
-  write(
-    `not clear: ${String(named.reduce((sum, { records }) => sum + records, 0))} records name ${about}; keep its private key`
-  )
+  const ids = [...new Set(named.map((count) => `"${count.keyId}"`))].join(', ')
+  const records = named.reduce((sum, { records }) => sum + records, 0)
+  write(`not clear: ${String(records)} records name ${ids}, not the current "${keyId}"; keep their private keys`)
   return 1
 }

@@ -20,10 +20,10 @@ export const createSecretRotation = (
   new SecretRotation(
     [
       { name: 'user_api_keys', rotate: createApiKeyRotation(database, cipher) },
-      // The tokens of the destinations, then the secret headers of the data requests
+      { name: 'bot_secrets', rotate: (keyId, size) => createBotSecrets(database, cipher).rotateTokens(keyId, size) },
       {
-        name: 'bot_secrets and request_secrets',
-        rotate: (keyId, size) => createBotSecrets(database, cipher).rotate(keyId, size)
+        name: 'request_secrets',
+        rotate: (keyId, size) => createBotSecrets(database, cipher).rotateRequestSecrets(keyId, size)
       },
       { name: 'user_telegram_bots', rotate: createUserBotRotation(database, cipher) },
       { name: 'service_keys', rotate: createServiceKeyRotation(database, cipher) }

@@ -117,13 +117,15 @@ export class SecretRotation {
     return { keyId, moved, failed, stopped: false }
   }
 
-  /** The records that name a key pair, by store: all that do not name the current one, or the ones that name `oldKeyId`. */
+  /**
+   * The records that name a key pair other than the current one, by store. `oldKeyId` only says which pair is to be retired: a mistyped id
+   * must not make a check clear while records still name another pair, so the verdict is about every pair but the current.
+   */
   async check(oldKeyId?: string): Promise<RotationCheck> {
     const keyId = this.currentKeyId()
     if (oldKeyId === keyId) throw new Error(`"${keyId}" is the current key pair: nothing is to be retired`)
     const counts = await this.census.count()
-    const named = counts.filter((count) => (oldKeyId === undefined ? count.keyId !== keyId : count.keyId === oldKeyId))
-    return { keyId, counts, named }
+    return { keyId, counts, named: counts.filter((count) => count.keyId !== keyId) }
   }
 
   private async recordsOfOtherKeys(keyId: string): Promise<number> {

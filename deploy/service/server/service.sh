@@ -13,10 +13,10 @@
 #                                            service-key add|list|put-back|remove; a key is added from standard input)
 #   service.sh rotate-secrets run | check [old key id]
 #                                            the runner's job that moves every stored secret to the key pair of its public key, in batches
-#                                            that a stop between two leaves safe to start again, and the check that no record names an older
-#                                            key pair, so that its private key can be retired (docs/operations/service-deployment.md, "Rotating
-#                                            the key pair of the secrets"): run it after a deployment whose SECRETS_PUBLIC_KEY is the new pair's
-#                                            and whose SECRETS_PRIVATE_KEYS holds both pairs
+#                                            that a stop leaves safe to start again, and the check that no record names an older key pair,
+#                                            so that its private key can be retired (docs/operations/service-deployment.md, "Rotating the key
+#                                            pair of the secrets"): run it after the second of two deployments, the first adding the new
+#                                            private key to SECRETS_PRIVATE_KEYS, the second setting SECRETS_PUBLIC_KEY to the new pair's
 # A release is a folder of $SERVICE_ROOT (/opt/quaerentor) with its compose file, Caddyfiles and environment files; the current one and the
 # one before are kept. One change at a time (a lock).
 # The alarm chat (monitoring.sh configure) is told of a new release, of a rollback by hand, and of a release that was not taken; a message
@@ -324,6 +324,8 @@ case "$command" in
   rollback) rollback ;;
   up | stop | status | logs | account | rotate-secrets)
     folder="$(release_of current)" || {
+      # A check that says nothing must not read as clear
+      [ "$command" != rotate-secrets ] || fail "nothing is deployed"
       echo "nothing is deployed"
       exit 0
     }

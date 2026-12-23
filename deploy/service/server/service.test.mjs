@@ -327,8 +327,11 @@ describe('what service.sh tells the alarm chat', () => {
       assert.deepEqual(rotation(), [])
     })
 
-    it('does nothing where nothing is deployed, and is told of in the usage', () => {
-      assert.equal(service(['rotate-secrets', 'run']).stdout, 'nothing is deployed\n')
+    it('fails where nothing is deployed, so that a check never reads as clear, and is told of in the usage', () => {
+      const result = service(['rotate-secrets', 'check'])
+
+      assert.notEqual(result.status, 0)
+      assert.match(result.stderr, /nothing is deployed/)
       assert.match(service(['nonsense']).stderr, /rotate-secrets run \| check \[old key id\]/)
     })
   })

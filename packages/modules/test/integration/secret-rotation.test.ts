@@ -220,12 +220,16 @@ describe('the job that moves the stored secrets to a new key pair', () => {
     const lines: string[] = []
 
     expect(await rotationCommand(['check', 'first'], rotation, (line) => lines.push(line))).toBe(1)
+    // A mistyped id does not make the check clear while records still name the first pair
+    expect(await rotationCommand(['check', 'frist'], rotation, () => undefined)).toBe(1)
     expect(await rotationCommand(['run'], rotation, (line) => lines.push(line))).toBe(0)
 
     await expectAllOnTheSecond(total)
     lines.length = 0
     expect(await rotationCommand(['check', 'first'], rotation, (line) => lines.push(line))).toBe(0)
-    expect(lines.at(-1)).toContain('clear: no record names "first"')
+    expect(lines.at(-1)).toContain(
+      'clear: no record names a key pair other than the current "second"; "first" can be retired'
+    )
     expect(lines).toContain('service_keys: 2 on "second"')
     expect(await rotationCommand(['check'], rotation, () => undefined)).toBe(0)
     expect(JSON.stringify(lines)).not.toMatch(/v1\.x25519|token-d1|service-gemini-key/)
@@ -302,7 +306,7 @@ describe('the job that moves the stored secrets to a new key pair', () => {
 
     expect(code).toBe(1)
     expect(lines.join('\n')).toContain(
-      'bot_secrets and request_secrets: FAILED, The secret does not open: no private key of the key id "third"'
+      'bot_secrets: FAILED, The secret does not open: no private key of the key id "third"'
     )
     expect(lines.join('\n')).not.toContain('AAAA')
     expect(await database.serviceKey.count({ where: { keyId: 'second' } })).toBe(2)
@@ -311,7 +315,7 @@ describe('the job that moves the stored secrets to a new key pair', () => {
     expect(await rotationCommand(['check', 'third'], rotationWith(rotatingCipher()), (line) => check.push(line))).toBe(
       1
     )
-    expect(check.at(-1)).toContain('1 records name "third"; keep its private key')
+    expect(check.at(-1)).toContain('1 records name "third", not the current "second"')
   })
 
   it('refuses to start when its private keys cannot open what its public key seals', async () => {

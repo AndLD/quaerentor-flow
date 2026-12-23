@@ -130,7 +130,7 @@ describe('the rotation of the stored secrets', () => {
     expect(lines).toEqual([
       'first: 3 on "old"',
       'first: 2 on "new"',
-      'not clear: 3 records name a key pair other than the current; keep its private key'
+      'not clear: 3 records name "old", not the current "new"; keep their private keys'
     ])
     lines.length = 0
     expect(await rotationCommand(['run'], rotation, write, () => true)).toBe(1)
@@ -140,7 +140,7 @@ describe('the rotation of the stored secrets', () => {
     expect(lines.at(-1)).toContain('done: run "check"')
     lines.length = 0
     expect(await rotationCommand(['check'], rotation, write)).toBe(0)
-    expect(lines.at(-1)).toBe('clear: no record names a key pair other than the current; the current key pair is "new"')
+    expect(lines.at(-1)).toBe('clear: no record names a key pair other than the current "new"')
   })
 
   it.each([[[]], [['move']], [['run', 'now']], [['check', 'a', 'b']]])('says how it is used on %j', async (args) => {
