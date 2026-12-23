@@ -90,7 +90,7 @@ describe('the pending deletions of the admin area', () => {
   it('writes the audit target of each action by the id of its path', () => {
     const call = { params: { userId: idOf(1) }, body: undefined, answer: undefined, note: {} }
     const empty = { ...call, params: {} }
-    for (const handler of ['erase', 'cancel']) {
+    for (const handler of ['erase', 'cancel'] as const) {
       const audit = auditedOf(Reflect.get(PendingDeletionsController.prototype, handler))
       expect(audit?.of(call)).toEqual({ type: 'user', id: idOf(1) })
       expect(audit?.of(empty)).toEqual({ type: 'user', id: null })
