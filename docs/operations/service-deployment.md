@@ -106,6 +106,7 @@ Fill `deploy/service/.env.production` (git ignores it) with the names of [`deplo
 | `SITE_DOMAIN` | section 1 |
 | `DATABASE_URL`, `DIRECT_DATABASE_URL` | Neon's console, the project's default branch (Frankfurt): the pooled and the direct connection string |
 | `COGNITO_*`, `SESSIONS_KEY` | [the sign-in guide](./identity.md#10-the-pool-of-production); `COGNITO_DOMAIN` (the pool's address, optional) turns on the sign-in with Google, and the deployment derives `SITE_URL` from `SITE_DOMAIN` |
+| `COGNITO_ADMIN_ACCESS_KEY_ID`, `COGNITO_ADMIN_SECRET_ACCESS_KEY` | optional, both or none: the key of the reset of a person's multi-factor sign-in ([identity guide, section 11](./identity.md#11-the-reset-of-a-persons-multi-factor-sign-in)); with none the reset answers that signing in is not available |
 | `FILES_*` | [the hosting guide](./hosting.md#3-the-check), section 3, written into this file instead of the API's |
 | `SECRETS_PUBLIC_KEY`, `SECRETS_PRIVATE_KEYS` | a new pair of production ([development guide](../engineering/development.md#the-keys-of-the-secrets)); keep the private key's backup as it says |
 | `ALARM_TELEGRAM_TOKEN`, `ALARM_TELEGRAM_CHAT` | leave empty: both are secrets of the repository already (section 7, the outside check), which the deployment passes to the API alone, for [the service's own alarms](../product/administration.md#the-alarm-chat). Without both, the alarms are off and the run warns |

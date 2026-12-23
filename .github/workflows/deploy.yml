@@ -233,6 +233,8 @@ jobs:
           COGNITO_CLIENT_SECRET: ${{ secrets.COGNITO_CLIENT_SECRET }}
           COGNITO_DOMAIN: ${{ vars.COGNITO_DOMAIN }}
           SESSIONS_KEY: ${{ secrets.SESSIONS_KEY }}
+          COGNITO_ADMIN_ACCESS_KEY_ID: ${{ secrets.COGNITO_ADMIN_ACCESS_KEY_ID }}
+          COGNITO_ADMIN_SECRET_ACCESS_KEY: ${{ secrets.COGNITO_ADMIN_SECRET_ACCESS_KEY }}
           FILES_ENDPOINT: ${{ secrets.FILES_ENDPOINT }}
           FILES_REGION: ${{ vars.FILES_REGION }}
           FILES_BUCKET: ${{ secrets.FILES_BUCKET }}
