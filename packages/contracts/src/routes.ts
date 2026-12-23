@@ -37,6 +37,7 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
+import { maintenanceStateSchema, startMaintenanceSchema } from './site/maintenance.js'
 import { legalAcceptanceSchema, legalNoticeSchema } from './legal/legal.js'
 import {
   contentAccessSchema,
@@ -248,6 +249,31 @@ export const API_ROUTES = {
       'Makes an entry of the catalog visible to everyone or hides it, at once; content.visibility; 404 for a key that is not in the catalog',
     body: setContentVisibilitySchema,
     response: contentStateSchema
+  },
+  getMaintenance: {
+    method: 'get',
+    path: '/site/maintenance',
+    operationId: 'getMaintenance',
+    summary:
+      'The maintenance mode: none, announced for a time (with when it starts and when it is expected to end), or on; open to everyone, never cached',
+    response: maintenanceStateSchema
+  },
+  startMaintenance: {
+    method: 'put',
+    path: '/admin/maintenance',
+    operationId: 'startMaintenance',
+    summary:
+      'Starts the maintenance at once, or announces it for a time to come, with an optional time of the expected end; the users are told; maintenance.manage; 409 while one is announced or on',
+    body: startMaintenanceSchema,
+    response: maintenanceStateSchema
+  },
+  endMaintenance: {
+    method: 'delete',
+    path: '/admin/maintenance',
+    operationId: 'endMaintenance',
+    summary:
+      'Ends the maintenance that is on, or cancels the one that is announced; the users are told; maintenance.manage; 409 when there is none',
+    response: maintenanceStateSchema
   },
   getLegalNotice: {
     method: 'get',

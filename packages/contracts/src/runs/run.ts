@@ -236,11 +236,13 @@ export const stageQueue = (stage: RunStage, group: string = DEFAULT_RUNNER_GROUP
   parse: (value) => stageJobSchema.parse(value)
 })
 
-/** The service's own repeated work (record 0004): the retention's pass, the end of the waiting posts, and the pruning of what the sign-up leaves (I-153). */
+/** The service's own repeated work (record 0004): the retention's pass, the end of the waiting posts, the pruning of what the sign-up leaves (I-153), and the start of a scheduled maintenance (14.6). */
 export const MAINTENANCE_TASK = {
   Retention: 'retention',
   ExpireReviews: 'expire-reviews',
-  PruneSignUps: 'prune-sign-ups'
+  PruneSignUps: 'prune-sign-ups',
+  /** The minute's look at a scheduled maintenance, which tells the users when it starts (task 14.6) */
+  MaintenanceWindow: 'maintenance-window'
 } as const
 
 export const maintenanceJobSchema = z.object({ task: z.enum(MAINTENANCE_TASK) })

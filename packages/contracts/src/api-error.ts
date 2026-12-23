@@ -153,6 +153,14 @@ export const API_ERROR_CODE = {
   LastSuperAdmin: 'last_super_admin',
   /** The session of the request did not pass the authenticator app's challenge, which the admin area needs (record 0005, task 13.2). */
   SecondFactorRequired: 'second_factor_required',
+  /** The website is under maintenance: a change is refused until an admin ends it (task 14.6). */
+  Maintenance: 'maintenance',
+  /** A maintenance is announced or on already, so another is not started: it is ended or cancelled first (task 14.6). */
+  MaintenanceExists: 'maintenance_exists',
+  /** There is no maintenance to end or cancel (task 14.6). */
+  MaintenanceNone: 'maintenance_none',
+  /** The time of a maintenance is in the past, too far ahead, or its end is not after its start (task 14.6). */
+  MaintenanceTimeRefused: 'maintenance_time_refused',
   Internal: 'internal'
 } as const
 

@@ -1,4 +1,4 @@
-import { NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
+import { NOTIFICATION_KIND, type NotificationKind, type NoticeParams, type Notifier } from '@quaerentor/kernel'
 import type { NoticeAudience } from './notice-audience.js'
 
 export const NOTICES = Symbol('Notices')
@@ -29,8 +29,16 @@ export class Notices {
   }
 
   /** Tells every active account; how many were handed the notice. A notice of the same id told again adds nothing for those who have it. */
-  async send(id: string, { uk, en }: NoticeText): Promise<number> {
-    const notice = { kind: NOTIFICATION_KIND.AdminNotice, params: { uk, en }, key: noticeKeyOf(id) }
+  send(id: string, { uk, en }: NoticeText): Promise<number> {
+    return this.tellAll(NOTIFICATION_KIND.AdminNotice, { uk, en }, noticeKeyOf(id))
+  }
+
+  /**
+   * Tells every active account an event of the service (the notice of an admin, a maintenance): how many were handed it. The same key told
+   * again adds nothing for those who have it, so that a pass that failed halfway may be run again.
+   */
+  async tellAll(kind: NotificationKind, params: NoticeParams, key: string): Promise<number> {
+    const notice = { kind, params, key }
     let told = 0
     for (let after: string | undefined; ;) {
       const ids = await this.audience.idsAfter(after, NOTICE_PAGE_SIZE)

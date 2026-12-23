@@ -41,6 +41,8 @@ export const AUDIT_ACTION = {
   ServiceKeyRestore: 'service_key.restore',
   TestModeLimits: 'test_mode.limits',
   ContentVisibility: 'content.visibility',
+  MaintenanceStart: 'maintenance.start',
+  MaintenanceEnd: 'maintenance.end',
   DomainBlock: 'domain.block',
   DomainUnblock: 'domain.unblock',
   DefaultsSchedule: 'defaults.schedule',
@@ -70,6 +72,7 @@ export const AUDIT_TARGET = {
   TestMode: 'test_mode',
   LimitPreset: 'limit_preset',
   Content: 'content',
+  Maintenance: 'maintenance',
   Domain: 'domain',
   Defaults: 'defaults',
   Outlet: 'outlet'

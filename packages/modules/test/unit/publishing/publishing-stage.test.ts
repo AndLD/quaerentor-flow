@@ -330,6 +330,7 @@ const restsOf = (queue: RecordingQueue): RecordingQueue['sent'] =>
 
 const noOldNotifications = { deleteOld: () => Promise.resolve(0) } as unknown as Notifications
 const noSignUps = { run: () => Promise.resolve() }
+const noMaintenance = { settle: () => Promise.resolve() } as never
 
 describe('the publishing stage', () => {
   it("publishes the media, then the text, to the destination's channel with the bot's own token, and posts once for a job delivered twice", async () => {
@@ -780,7 +781,8 @@ describe('the publishing stage', () => {
       'default',
       ONE_JOB_A_STAGE,
       noOldNotifications,
-      noSignUps
+      noSignUps,
+      noMaintenance
     ).onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
 
@@ -800,7 +802,8 @@ describe('the publishing stage', () => {
       'default',
       ONE_JOB_A_STAGE,
       { deleteOld } as unknown as Notifications,
-      { run }
+      { run },
+      noMaintenance
     ).onApplicationBootstrap()
 
     await queue.send(maintenanceQueue, { task: MAINTENANCE_TASK.PruneSignUps }, { id: 'prune-sign-ups-1' })
@@ -821,7 +824,8 @@ describe("the runner's consumer of a clearing", () => {
       'default',
       ONE_JOB_A_STAGE,
       noOldNotifications,
-      noSignUps
+      noSignUps,
+      noMaintenance
     ).onApplicationBootstrap()
     await queue.send(
       stageQueue(STAGE.Publishing),

@@ -15,6 +15,9 @@ const REVIEW_EXPIRY_SCHEDULE = { cron: '*/10 * * * *', timeZone: 'UTC' }
 /** The pruning of the sign-up's leavings (I-153): once an hour, past the half of it. */
 const SIGN_UP_PRUNING_SCHEDULE = { cron: '17 * * * *', timeZone: 'UTC' }
 
+/** The look at a scheduled maintenance, which tells the users that it started (task 14.6): every minute. */
+const MAINTENANCE_WINDOW_SCHEDULE = { cron: '* * * * *', timeZone: 'UTC' }
+
 /**
  * The API's side of the posts: a user's resend and take-down of a run's posts become jobs of the runner, which alone opens the bot's token
  * (record 0008), and the pass of the retention is scheduled.
@@ -46,6 +49,9 @@ export class Publications {
     })
     await this.queue.schedule(maintenanceQueue, MAINTENANCE_TASK.PruneSignUps, SIGN_UP_PRUNING_SCHEDULE, {
       task: MAINTENANCE_TASK.PruneSignUps
+    })
+    await this.queue.schedule(maintenanceQueue, MAINTENANCE_TASK.MaintenanceWindow, MAINTENANCE_WINDOW_SCHEDULE, {
+      task: MAINTENANCE_TASK.MaintenanceWindow
     })
   }
 
