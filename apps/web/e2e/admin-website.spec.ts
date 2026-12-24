@@ -157,7 +157,12 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/admin/website`)
       const form = page.getByRole('form', { name: text.questions })
       await expect(form.getByRole('group')).toHaveCount(SHIPPED_QUESTIONS)
+      // Each is folded by its question until it is opened (I-185); the one just added is open
+      await expect(form.getByRole('button', { expanded: false })).toHaveCount(SHIPPED_QUESTIONS)
+      await expect(form.getByRole('button', { expanded: true })).toHaveCount(0)
+      await expect(form.locator('[name="question-0-uk"]')).toBeHidden()
       await form.getByRole('button', { name: text.addQuestion }).click()
+      await expect(form.getByRole('button', { expanded: true })).toHaveCount(1)
       for (const lang of ['uk', 'en'] as const) {
         await form
           .locator(`[name="question-${String(SHIPPED_QUESTIONS)}-${lang}"]`)
