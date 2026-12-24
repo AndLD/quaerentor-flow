@@ -1,6 +1,7 @@
 import { BOT_LANGUAGE, foreignLanguageOf, TEXT_LOOKS } from '../../src/index.js'
 
 const inEnglish = (text: string): string | undefined => foreignLanguageOf(text, BOT_LANGUAGE.English)
+const inRussian = (text: string): string | undefined => foreignLanguageOf(text, BOT_LANGUAGE.Russian)
 const inUkrainian = (text: string): string | undefined => foreignLanguageOf(text, BOT_LANGUAGE.Ukrainian)
 
 describe('the language a text of a post looks to be in', () => {
@@ -44,5 +45,25 @@ describe('the language a text of a post looks to be in', () => {
     expect(inUkrainian('Курс долара від Monobank')).toBeUndefined()
     expect(inEnglish('The news of the Київ City Council')).toBeUndefined()
     expect(inEnglish('Новини тижня від BBC')).toBe(TEXT_LOOKS.Ukrainian)
+  })
+
+  it('tells Ukrainian by its own letters and English in a bot that writes in Russian (I-92)', () => {
+    expect(inRussian('Головні новини дня, їх є багато')).toBe(TEXT_LOOKS.Ukrainian)
+    expect(inRussian('Ґанок')).toBe(TEXT_LOOKS.Ukrainian)
+    expect(inRussian('Daily digest')).toBe(TEXT_LOOKS.English)
+    expect(inRussian('📰 Highlights of {date}')).toBe(TEXT_LOOKS.English)
+  })
+
+  it('says nothing of Russian in a Russian bot, of Cyrillic both languages write, or of a name', () => {
+    expect(inRussian('Главные объявления: ёлка, съезд, эхо, мышь')).toBeUndefined()
+    expect(inRussian('Новости дня')).toBeUndefined()
+    expect(inRussian('Курс доллара от Monobank')).toBeUndefined()
+    expect(inRussian('BBC News')).toBeUndefined()
+    expect(inRussian('')).toBeUndefined()
+  })
+
+  it('leaves the check of a Ukrainian bot as it was: a text with Russian letters is Russian, Ukrainian letters are its own', () => {
+    expect(inUkrainian('Главные объявления')).toBe(TEXT_LOOKS.Russian)
+    expect(inUkrainian('Головні новини, їх є багато')).toBeUndefined()
   })
 })

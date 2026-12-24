@@ -27,6 +27,18 @@ describe('the texts that the service gave a template', () => {
     )
   })
 
+  it('are put into Russian from either language, and the summary that both Ukrainian and Russian write is not another language’s (I-92)', () => {
+    const [moved] = withServiceTextsIn(draftOf('📰 Головне за {date}', '⚠️ Коротко:'), 'ru')
+
+    expect(moved?.template.header.text).toBe('📰 Главное за {date}')
+    expect(moved?.template.summary.text).toBe('⚠️ Коротко:')
+    expect(withServiceTextsIn(draftOf('📰 Главное за {date}', '⚠️ Коротко:'), 'en')[0]?.template.header.text).toBe(
+      '📰 Highlights of {date}'
+    )
+    expect(hasServiceTextsOfAnother(draftOf('📰 Главное за {date}', '⚠️ Коротко:'), 'ru')).toBe(false)
+    expect(hasServiceTextsOfAnother(draftOf('📰 Головне за {date}', '⚠️ Коротко:'), 'ru')).toBe(true)
+  })
+
   it('are told only while one of another language is left', () => {
     expect(hasServiceTextsOfAnother(draftOf('📰 Головне за {date}', '⚠️ Коротко:'), 'uk')).toBe(false)
     expect(hasServiceTextsOfAnother(draftOf('Mine', '⚠️ Коротко:'), 'en')).toBe(true)

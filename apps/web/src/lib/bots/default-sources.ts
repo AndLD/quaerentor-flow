@@ -3,7 +3,9 @@ import { BOT_LANGUAGE, type BotLanguage, GOOGLE_NEWS_RSS_URL, type Source, SOURC
 /** The edition of Google News that each language reads (the product's bots, Language). */
 const EDITION: Readonly<Record<BotLanguage, { hl: string; gl: string; ceid: string }>> = {
   [BOT_LANGUAGE.Ukrainian]: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
-  [BOT_LANGUAGE.English]: { hl: 'en', gl: 'US', ceid: 'US:en' }
+  [BOT_LANGUAGE.English]: { hl: 'en', gl: 'US', ceid: 'US:en' },
+  // The edition of Ukraine in Russian (I-92); the outlets of Russia it lists are left to I-94
+  [BOT_LANGUAGE.Russian]: { hl: 'ru', gl: 'UA', ceid: 'UA:ru' }
 }
 
 /** What one search of a new source may bring to the selection, and how many searches a run makes of it: the first query's. */

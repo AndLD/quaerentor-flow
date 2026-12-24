@@ -24,7 +24,7 @@ const put = async (page: Page, path: string, data: object): Promise<void> => {
 /** A bot with a channel (and a second topic when `secondTopic` names one), searching the stub of Tavily with its user's keys, that the specs' runner takes; and its token. */
 export async function makePublishingBot(
   page: Page,
-  language: Language,
+  language: Language | 'ru',
   topic = 'Energy',
   photo?: string,
   secondTopic?: string

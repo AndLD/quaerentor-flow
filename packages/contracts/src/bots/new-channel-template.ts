@@ -7,7 +7,8 @@ export type ServiceLine = (typeof SERVICE_LINES)[number]
 
 export const SERVICE_TEXTS: Readonly<Record<BotLanguage, Readonly<Record<ServiceLine, string>>>> = {
   [BOT_LANGUAGE.Ukrainian]: { header: '📰 Головне за {date}', summary: '⚠️ Коротко:' },
-  [BOT_LANGUAGE.English]: { header: '📰 Highlights of {date}', summary: '⚠️ In short:' }
+  [BOT_LANGUAGE.English]: { header: '📰 Highlights of {date}', summary: '⚠️ In short:' },
+  [BOT_LANGUAGE.Russian]: { header: '📰 Главное за {date}', summary: '⚠️ Коротко:' }
 }
 
 /**

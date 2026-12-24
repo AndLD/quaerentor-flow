@@ -16,6 +16,10 @@ function isTitleIn(title: string, language: BotLanguage): boolean | undefined {
     if (RUSSIAN_ONLY_LETTERS_PATTERN.test(title)) return false
     return UKRAINIAN_ONLY_LETTERS_PATTERN.test(title) ? true : undefined
   }
+  if (language === BOT_LANGUAGE.Russian) {
+    if (UKRAINIAN_ONLY_LETTERS_PATTERN.test(title)) return false
+    return RUSSIAN_ONLY_LETTERS_PATTERN.test(title) ? true : undefined
+  }
   if (CYRILLIC.test(title)) return false
   return LATIN.test(title) ? true : undefined
 }
