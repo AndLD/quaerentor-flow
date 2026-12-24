@@ -68,6 +68,16 @@ describe('the notice to every user', () => {
     expect(mail.sent).toHaveLength(accounts)
   })
 
+  it('keeps the Russian text when an admin wrote it, and none when not (I-91)', async () => {
+    const { notices, repository } = setUp(1)
+
+    await notices.send(NOTICE, { ...TEXT, ru: 'Завтра технические работы' })
+    await notices.send('00000000-0000-4000-8000-00000000000b', TEXT)
+
+    expect(repository.kept[0]?.params).toEqual({ ...TEXT, ru: 'Завтра технические работы' })
+    expect(repository.kept[1]?.params).toEqual(TEXT)
+  })
+
   it('reaches no one twice when the same notice is sent again, and a new notice reaches all again', async () => {
     const { notices, repository } = setUp(3)
 

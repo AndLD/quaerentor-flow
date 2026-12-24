@@ -99,7 +99,11 @@ describe('the notice to every user in the admin area', () => {
     write('Лише це', 'x'.repeat(501))
     expect(screen.getByText('Write the text, up to 500 characters.')).toBeInTheDocument()
 
-    write('Лише це', 'And this')
+    write('Лише це', 'And this', 'x'.repeat(501))
+    expect(screen.getByText('Write the text, up to 500 characters.')).toBeInTheDocument()
+    expect(screen.queryByText(/It reaches/)).not.toBeInTheDocument()
+
+    write('Лише це', 'And this', '')
     fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
     expect(screen.getByLabelText('In English')).toHaveValue('And this')
   })
