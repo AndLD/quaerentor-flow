@@ -40,7 +40,20 @@ function Key({
 }): JSX.Element {
   const t = useTranslations('AdminDashboard.service.key')
   const format = useFormatter()
-  const { id, provider, label, cap, requests, left, inputTokens, outputTokens, costMicros, outFor, endsOn } = resource
+  const {
+    id,
+    provider,
+    label,
+    cap,
+    requests,
+    botRequests,
+    left,
+    inputTokens,
+    outputTokens,
+    costMicros,
+    outFor,
+    endsOn
+  } = resource
   const name = t('name', { provider, label })
   const used = t('used', { requests, cap, left })
   return (
@@ -50,6 +63,7 @@ function Key({
       <Check check={resource.check} timeZone={timeZone} />
       <progress className="h-2 w-full" max={Math.max(cap, 1)} value={Math.min(requests, cap)} aria-label={used} />
       <p className="text-sm">{used}</p>
+      <p className="text-sm">{t('uses', { tests: requests - botRequests, bots: botRequests })}</p>
       {inputTokens + outputTokens > 0 && (
         <p className="text-sm">{t('tokens', { input: inputTokens, output: outputTokens })}</p>
       )}

@@ -106,7 +106,8 @@ describe('the time window of a run', () => {
         BOT_IDEAS_PER_USER_A_DAY: 10,
         BOT_IDEAS_A_DAY: 60,
         TEST_WIDER_RUNS_PER_USER: 2,
-        TEST_WIDER_RUNS_A_DAY: 5
+        TEST_WIDER_RUNS_A_DAY: 5,
+        TEST_KEYS_KEPT_PERCENT: 30
       })
     ).toEqual({
       pauseAfterFailures: 3,
@@ -121,7 +122,8 @@ describe('the time window of a run', () => {
         ideasPerUserADay: 10,
         ideasADay: 60,
         widerPerUser: 2,
-        widerADay: 5
+        widerADay: 5,
+        keptForTestsPercent: 30
       }
     })
   })

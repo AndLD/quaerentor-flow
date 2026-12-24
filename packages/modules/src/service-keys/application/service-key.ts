@@ -11,6 +11,20 @@ import type { SecretPlace } from '@quaerentor/kernel'
 export const KEY_OUT_REASON = { Refused: 'refused', Spent: 'spent', Withdrawn: 'withdrawn' } as const
 export type KeyOutReason = (typeof KEY_OUT_REASON)[keyof typeof KEY_OUT_REASON]
 
+/**
+ * Whose request a request of a key is: a test run's, which may take the whole cap, or a bot's of a user an admin put on the service's keys
+ * (task 13.21), which leaves the part of the cap kept for the test runs.
+ */
+export const KEY_USE = { Test: 'test', Bots: 'bots' } as const
+export type KeyUse = (typeof KEY_USE)[keyof typeof KEY_USE]
+
+/** The part of every key's cap that the bots of the users on the service's keys never use, in hundredths, when no admin set another. */
+export const DEFAULT_KEPT_FOR_TESTS_PERCENT = 30
+
+/** How many requests of a period a use may count on a key of `cap`: a test run all of them, a bot's the cap less the part kept for the tests. */
+export const capOfUse = (cap: number, use: KeyUse, keptPercent: number): number =>
+  use === KEY_USE.Test ? cap : cap - Math.min(cap, Math.ceil((cap * Math.min(Math.max(keptPercent, 0), 100)) / 100))
+
 /** The cap of a key that none was given for: Gemini's requests of a day and Tavily's credits of a month, less a margin. */
 export const DEFAULT_KEY_CAPS: Readonly<Record<ApiKeyProvider, number>> = {
   [API_KEY_PROVIDER.Gemini]: 400,

@@ -1,12 +1,12 @@
 import type { ApiKeyProvider } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { KeyUsage, ServiceKeyRepository, StoredServiceKey } from '../application/service-key-repository.js'
-import { KEY_OUT_REASON, type KeyOutReason } from '../application/service-key.js'
+import { KEY_OUT_REASON, KEY_USE, type KeyOutReason, type KeyUse } from '../application/service-key.js'
 
 /** An id of the store; anything else names no key, and the store is not asked. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-const NO_USAGE: KeyUsage = { requests: 0, inputTokens: 0, outputTokens: 0, costMicros: 0 }
+const NO_USAGE: KeyUsage = { requests: 0, botRequests: 0, inputTokens: 0, outputTokens: 0, costMicros: 0 }
 
 interface KeyRow {
   readonly id: string
@@ -93,24 +93,29 @@ export class PrismaServiceKeyRepository implements ServiceKeyRepository {
     return changed.count > 0
   }
 
-  async reserve(id: string, period: string, cap: number, day: string): Promise<boolean> {
+  async reserve(id: string, period: string, cap: number, day: string, use: KeyUse = KEY_USE.Test): Promise<boolean> {
     if (cap < 1) return false
-    // One statement: the row is locked while it is counted, so two requests at once never pass the cap
+    const bots = use === KEY_USE.Bots ? 1 : 0
+    // One statement: the row is locked while it is counted, so two requests at once never pass the cap, whoever asks
     const counted = await this.database.$executeRaw`
-      insert into service_key_usage (service_key_id, period, requests) values (${id}::uuid, ${period}, 1)
-      on conflict (service_key_id, period) do update set requests = service_key_usage.requests + 1
+      insert into service_key_usage (service_key_id, period, requests, bot_requests) values (${id}::uuid, ${period}, 1, ${bots})
+      on conflict (service_key_id, period) do update set
+        requests = service_key_usage.requests + 1,
+        bot_requests = service_key_usage.bot_requests + ${bots}
       where service_key_usage.requests < ${cap}`
     if (counted === 0) return false
     await this.database.$executeRaw`
-      insert into service_key_days (service_key_id, day, requests) values (${id}::uuid, ${day}::date, 1)
-      on conflict (service_key_id, day) do update set requests = service_key_days.requests + 1`
+      insert into service_key_days (service_key_id, day, requests, bot_requests) values (${id}::uuid, ${day}::date, 1, ${bots})
+      on conflict (service_key_id, day) do update set
+        requests = service_key_days.requests + 1,
+        bot_requests = service_key_days.bot_requests + ${bots}`
     return true
   }
 
   async spent(
     id: string,
     period: string,
-    { inputTokens, outputTokens, costMicros }: Omit<KeyUsage, 'requests'>,
+    { inputTokens, outputTokens, costMicros }: Omit<KeyUsage, 'requests' | 'botRequests'>,
     day: string
   ): Promise<void> {
     const data = {
@@ -133,8 +138,8 @@ export class PrismaServiceKeyRepository implements ServiceKeyRepository {
   async usageOf(id: string, period: string): Promise<KeyUsage> {
     const row = await this.database.serviceKeyUsage.findUnique({ where: { keyId_period: { keyId: id, period } } })
     if (row === null) return NO_USAGE
-    const { requests, inputTokens, outputTokens, costMicros } = row
-    return { requests, inputTokens, outputTokens, costMicros: Number(costMicros) }
+    const { requests, botRequests, inputTokens, outputTokens, costMicros } = row
+    return { requests, botRequests, inputTokens, outputTokens, costMicros: Number(costMicros) }
   }
 
   async ofOtherKeyPairs(currentKeyId: string, batch: number): Promise<StoredServiceKey[]> {

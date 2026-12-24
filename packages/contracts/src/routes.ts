@@ -112,6 +112,7 @@ import { plansSchema, usageSchema } from './plans/limits.js'
 import {
   adminUserDetailSchema,
   adminUserLimitsSchema,
+  userServiceKeysSchema,
   userTestModeSchema,
   adminUserListSchema,
   limitOverrideSchema,
@@ -1422,6 +1423,15 @@ export const API_ROUTES = {
     operationId: 'setUserTestMode',
     summary: 'Closes the test mode for a user, or opens it again; users.limits; 404',
     body: userTestModeSchema,
+    response: adminUserDetailSchema
+  },
+  setUserServiceKeys: {
+    method: 'put',
+    path: '/admin/users/{userId}/service-keys',
+    operationId: 'setUserServiceKeys',
+    summary:
+      "Puts a user's bots on the service's keys, or back on the user's own (the keys they saved stay and are not used, and the country no longer stops their test runs); users.limits; the audit log keeps whether the countries' hint was shown; 404",
+    body: userServiceKeysSchema,
     response: adminUserDetailSchema
   },
   signOutUserEverywhere: {

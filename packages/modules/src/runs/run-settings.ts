@@ -31,7 +31,9 @@ export const runSettingsEnvironment = {
   BOT_IDEAS_A_DAY: z.coerce.number().int().positive().default(DEFAULT_TEST_RUN_LIMITS.ideasADay),
   /** The most test runs that search the web too: of a user in all, and of the whole service in 24 hours; none with 0. */
   TEST_WIDER_RUNS_PER_USER: z.coerce.number().int().nonnegative().default(DEFAULT_TEST_RUN_LIMITS.widerPerUser),
-  TEST_WIDER_RUNS_A_DAY: z.coerce.number().int().nonnegative().default(DEFAULT_TEST_RUN_LIMITS.widerADay)
+  TEST_WIDER_RUNS_A_DAY: z.coerce.number().int().nonnegative().default(DEFAULT_TEST_RUN_LIMITS.widerADay),
+  /** The part of every service key's cap, in hundredths, kept for the test runs: the bots of users on the service's keys never use it (13.21). */
+  TEST_KEYS_KEPT_PERCENT: z.coerce.number().int().min(0).max(100).default(DEFAULT_TEST_RUN_LIMITS.keptForTestsPercent)
 }
 
 export const runSettingsOf = (environment: {
@@ -47,6 +49,7 @@ export const runSettingsOf = (environment: {
   readonly BOT_IDEAS_A_DAY: number
   readonly TEST_WIDER_RUNS_PER_USER: number
   readonly TEST_WIDER_RUNS_A_DAY: number
+  readonly TEST_KEYS_KEPT_PERCENT: number
 }): RunSettings => ({
   pauseAfterFailures: environment.PAUSE_AFTER_FAILED_RUNS,
   testRuns: {
@@ -60,6 +63,7 @@ export const runSettingsOf = (environment: {
     ideasPerUserADay: environment.BOT_IDEAS_PER_USER_A_DAY,
     ideasADay: environment.BOT_IDEAS_A_DAY,
     widerPerUser: environment.TEST_WIDER_RUNS_PER_USER,
-    widerADay: environment.TEST_WIDER_RUNS_A_DAY
+    widerADay: environment.TEST_WIDER_RUNS_A_DAY,
+    keptForTestsPercent: environment.TEST_KEYS_KEPT_PERCENT
   }
 })

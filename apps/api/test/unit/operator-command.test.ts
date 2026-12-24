@@ -210,7 +210,7 @@ describe('the operator command', () => {
               hint: '…cret',
               cap: 400,
               period: '2026-12-21',
-              usage: { requests: 3, inputTokens: 100, outputTokens: 20, costMicros: 1500 },
+              usage: { requests: 3, botRequests: 0, inputTokens: 100, outputTokens: 20, costMicros: 1500 },
               outFor: 'spent'
             }
           ]),

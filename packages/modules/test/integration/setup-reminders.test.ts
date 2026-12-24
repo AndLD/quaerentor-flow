@@ -112,6 +112,19 @@ describe('the reminders of a setup that stopped half way', () => {
     expect(sent).toHaveLength(1)
   })
 
+  it('does not ask a user whose bots work on the service’s keys for a key of their own (13.21)', async () => {
+    await reach(ANN, stopped, S.Opened, S.PostSeen, S.RealWorkChosen, S.GuideTelegramBot)
+    await database.serviceKeyUser.create({ data: { userId: ANN, enabledAt: stopped } })
+
+    after(25)
+    await remind.look()
+
+    expect(sent).toHaveLength(1)
+    // The step of the key is done for them: the reminder leads to the next one
+    expect(sent[0]?.text).toContain('step=channel&goal=channel')
+    expect(sent[0]?.text).not.toContain('step=key')
+  })
+
   it('reminds once more for the second guide, and says its very step, and never sends the same stop twice', async () => {
     await reach(ANN, stopped, S.Opened)
     after(25)

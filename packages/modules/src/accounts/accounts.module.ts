@@ -9,6 +9,7 @@ import { ACCOUNT_SECURITY, AccountSecurity } from './application/account-securit
 import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
 import type { ApiKeyCheck } from './application/api-key-check.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
+import { PrismaServiceKeySwitch } from './infrastructure/prisma-service-key-switch.js'
 import { BOT_API_KEYS, BotApiKeys } from './application/bot-api-keys.js'
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
@@ -164,7 +165,15 @@ export const IDENTITY = Symbol('Identity')
         check: ApiKeyCheck,
         clock: Clock,
         notifier: Notifier
-      ) => new ApiKeys(new PrismaApiKeyRepository(database), encrypter, check, clock, notifier),
+      ) =>
+        new ApiKeys(
+          new PrismaApiKeyRepository(database),
+          encrypter,
+          check,
+          clock,
+          notifier,
+          new PrismaServiceKeySwitch(database)
+        ),
       inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK, NOTIFIER]
     },
     {
@@ -175,7 +184,15 @@ export const IDENTITY = Symbol('Identity')
         check: ApiKeyCheck,
         clock: Clock,
         notifier: Notifier
-      ) => new BotApiKeys(new PrismaBotKeyRepository(database), encrypter, check, clock, notifier),
+      ) =>
+        new BotApiKeys(
+          new PrismaBotKeyRepository(database),
+          encrypter,
+          check,
+          clock,
+          notifier,
+          new PrismaServiceKeySwitch(database)
+        ),
       inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK, NOTIFIER]
     },
     {
@@ -209,7 +226,13 @@ export class AccountsModule {}
     {
       provide: USER_KEYS,
       useFactory: (database: Database, cipher: SecretCipher, notifier: Notifier) =>
-        new UserKeys(new PrismaApiKeyRepository(database), cipher, notifier, new PrismaBotKeyRepository(database)),
+        new UserKeys(
+          new PrismaApiKeyRepository(database),
+          cipher,
+          notifier,
+          new PrismaBotKeyRepository(database),
+          new PrismaServiceKeySwitch(database)
+        ),
       inject: [DATABASE, SECRET_CIPHER, NOTIFIER]
     }
   ],

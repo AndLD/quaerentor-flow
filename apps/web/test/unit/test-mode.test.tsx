@@ -79,7 +79,8 @@ const mode: TestMode = {
   left: 4,
   leftToday: 2,
   waiting: false,
-  closed: false
+  closed: false,
+  serviceKeys: false
 }
 
 const card = (over: Partial<TestMode> = {}, lastRunId: string | null = null): ReturnType<typeof renderIn> =>
@@ -167,6 +168,13 @@ describe('the test mode on a bot’s page', () => {
     expect(screen.queryByRole('button', { name: 'Run a free test' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Add your own Gemini key to go on' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Tell me by email/ }) !== null).toBe(asks)
+  })
+
+  it('asks a user whose bots are on the service’s keys for no key of their own when no test can run (13.21)', () => {
+    card({ left: 0, leftToday: 0, serviceKeys: true })
+
+    expect(screen.getByText(/Your free tests are used up/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add your own Gemini key to go on' })).not.toBeInTheDocument()
   })
 
   it('asks to be told by email, once', async () => {

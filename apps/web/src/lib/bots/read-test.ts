@@ -1,6 +1,6 @@
 import { API_KEY_PROVIDER, type TestMode, type TestPostStatus, type TopicRefusal } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
-import { readBotKeys, readKeys } from '@/lib/keys/read-keys'
+import { readBotKeys, readKeyList } from '@/lib/keys/read-keys'
 import { createServerApi } from '@/lib/api/server-client'
 
 /** What the visitor may do in the test mode now. */
@@ -26,6 +26,9 @@ export async function readTestPost(botId: string, runId: string): Promise<TestPo
 
 /** Whether the visitor saved a key of Gemini of their own, or the bot has one of its own when a bot is given (I-188). */
 export async function hasOwnGeminiKey(botId?: string): Promise<boolean> {
-  const keys = botId === undefined ? await readKeys() : [...(await readKeys()), ...(await readBotKeys(botId))]
-  return keys.some(({ provider }) => provider === API_KEY_PROVIDER.Gemini)
+  const { keys, serviceKeys } = await readKeyList()
+  // The bots of a user an admin put on the service's keys work with no key of theirs, and are told of none missing (task 13.21)
+  if (serviceKeys) return true
+  const own = botId === undefined ? [] : await readBotKeys(botId)
+  return [...keys, ...own].some(({ provider }) => provider === API_KEY_PROVIDER.Gemini)
 }

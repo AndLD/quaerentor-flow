@@ -15,6 +15,7 @@ import { API_KEY_VERDICT, type ApiKeyCheck } from './api-key-check.js'
 import type { ApiKeyRepository } from './api-key-repository.js'
 import type { BotKeyRepository } from './bot-key-repository.js'
 import { chooseKey, KEY_SOURCE } from './choose-key.js'
+import type { ServiceKeySwitch } from './service-key-switch.js'
 
 /** Where a user's key of a provider is kept: a record opens only there (record 0008). */
 export const apiKeyPlace = (userId: string, provider: string): SecretPlace => ({
@@ -69,8 +70,14 @@ export class ApiKeys {
     private readonly encrypter: SecretEncrypter | null,
     private readonly check: ApiKeyCheck,
     private readonly clock: Clock,
-    private readonly notifier: Pick<Notifier, 'settle'>
+    private readonly notifier: Pick<Notifier, 'settle'>,
+    private readonly serviceSwitch: ServiceKeySwitch = { isOn: () => Promise.resolve(false) }
   ) {}
+
+  /** Whether an admin put the user's bots on the service's keys: the cabinet then asks for no key (task 13.21). */
+  onServiceKeys(userId: string): Promise<boolean> {
+    return this.serviceSwitch.isOn(userId)
+  }
 
   /** The status of the saved key: a key whose quota is used up is the user's too, and is saved with that state. */
   async save(userId: string, provider: ApiKeyProvider, key: string): Promise<Result<ApiKeyStatus, ApiKeyFailure>> {
@@ -117,6 +124,11 @@ export type KeyFinding = (state: ApiKeyState) => Promise<void>
 export type KeyOwner =
   | { readonly source: typeof KEY_SOURCE.Account }
   | { readonly source: typeof KEY_SOURCE.Bot; readonly botId: string; readonly botName: string }
+  /** The user is on the service's keys: no key is opened here, and the run takes one of the service's (`RunKeys`). */
+  | { readonly source: typeof KEY_SOURCE.Service }
+
+/** What stands where a key goes until a key of the service is put there by the request that sends it; it is no key. */
+export const SERVICE_KEY_HELD = 'key-of-the-service-held-by-the-pool'
 
 /** A key opened for a run. */
 export interface OpenedKey {
@@ -130,6 +142,14 @@ export interface OpenedKey {
   readonly named: (reason: string) => string
 }
 
+/** The key opened for a user on the service's keys: it holds nothing, and a state found of it is not kept for the user. */
+const serviceKey = (): OpenedKey => ({
+  key: SERVICE_KEY_HELD,
+  owner: { source: KEY_SOURCE.Service },
+  found: () => Promise.resolve(),
+  named: (reason) => reason
+})
+
 /** The token of `UserKeys` among the providers. */
 export const USER_KEYS = Symbol('UserKeys')
 
@@ -142,22 +162,31 @@ export class UserKeys {
     private readonly repository: ApiKeyRepository,
     private readonly cipher: SecretCipher,
     private readonly notifier: Pick<Notifier, 'tellOngoing' | 'settle'>,
-    private readonly botKeys: BotKeyRepository
+    private readonly botKeys: BotKeyRepository,
+    private readonly serviceSwitch: ServiceKeySwitch = { isOn: () => Promise.resolve(false) }
   ) {}
 
-  /** A user's own key of a provider, the account's, or nothing when they saved none. It is for what belongs to no bot (a library entry's tags). */
+  /**
+   * A user's own key of a provider, the account's, or nothing when they saved none or are on the service's keys, whose requests this does not
+   * send. It is for what belongs to no bot (a library entry's tags).
+   */
   async keyOf(userId: string, provider: ApiKeyProvider): Promise<string | null> {
-    return (await this.open(userId, provider))?.key ?? null
+    const opened = await this.open(userId, provider)
+    return opened === null || opened.owner.source === KEY_SOURCE.Service ? null : opened.key
   }
 
   /**
    * The key a request of a provider is sent with, with the way to keep what a run finds of it, or nothing when none is saved. For a bot (`botId`)
-   * it is the bot's own key when it has one, else the user's; without a bot, the user's.
+   * it is the bot's own key when it has one, else the user's; without a bot, the user's. For a user on the service's keys it is no key but the
+   * mark of the service's: nothing of theirs is read or opened, and `RunKeys` puts a key of the service in its place.
    */
   async open(userId: string, provider: ApiKeyProvider, botId?: string): Promise<OpenedKey | null> {
-    const own = botId === undefined ? null : await this.botKeys.recordOf(botId, provider)
-    const record = await this.repository.recordOf(userId, provider)
-    const source = chooseKey({ bot: own !== null, account: record !== null })
+    const service = await this.serviceSwitch.isOn(userId)
+    // The keys of a user on the service's are not read: they stay saved and are not used
+    const own = service || botId === undefined ? null : await this.botKeys.recordOf(botId, provider)
+    const record = service ? null : await this.repository.recordOf(userId, provider)
+    const source = chooseKey({ bot: own !== null, account: record !== null, service })
+    if (source === KEY_SOURCE.Service) return serviceKey()
     if (source === KEY_SOURCE.Bot && own !== null && botId !== undefined) {
       return this.opened(
         this.cipher.decrypt(own.record, botKeyPlace(botId, provider)),

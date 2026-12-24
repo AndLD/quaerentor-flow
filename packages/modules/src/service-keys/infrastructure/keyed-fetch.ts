@@ -3,7 +3,7 @@ import { ServiceKeysExhausted } from '@quaerentor/kernel'
 import { z } from 'zod'
 import type { KeyedRequests } from '../application/keyed-requests.js'
 import type { KeyLease, ServiceKeyPool } from '../application/service-key-pool.js'
-import { KEY_OUT_REASON, type KeyOutReason, type KeyTokens } from '../application/service-key.js'
+import { KEY_OUT_REASON, KEY_USE, type KeyOutReason, type KeyTokens, type KeyUse } from '../application/service-key.js'
 
 /** What an answer says of the key that sent it: nothing, that it is rate limited for a moment, or that it is out of use. */
 const BUSY = 'busy'
@@ -69,21 +69,22 @@ const PROVIDERS: Readonly<Record<ApiKeyProvider, KeyedProvider>> = {
 }
 
 /**
- * Sends the requests of a test run with the service's keys (record 0013): each is reserved on a key's cap before it is sent, and counted with
+ * Sends the requests of a test run, or of the bots of a user on the service's keys (task 13.21), with the service's keys (record 0013): each is reserved on a key's cap before it is sent, and counted with
  * what it used; a key that is refused or spent is taken out and the request goes with the next one. No answer that it returns holds a key.
  * Throws `ServiceKeysExhausted` when no key has room.
  */
 export function keyedFetch(
   pool: Pick<ServiceKeyPool, 'reserve'>,
   provider: ApiKeyProvider,
-  send: KeyedRequests = (url, init) => fetch(url, init)
+  send: KeyedRequests = (url, init) => fetch(url, init),
+  use: KeyUse = KEY_USE.Test
 ): KeyedRequests {
   const { authorize, verdict, tokens } = PROVIDERS[provider]
   return async (url, init) => {
     const tried = new Set<string>()
     let answered: Response | undefined
     for (;;) {
-      const lease: KeyLease | null = await pool.reserve(provider, tried)
+      const lease: KeyLease | null = await pool.reserve(provider, tried, use)
       // Every key was tried for this request: the last answer says why, and the caller's own tries go on from it
       if (lease === null) {
         if (answered !== undefined) return answered

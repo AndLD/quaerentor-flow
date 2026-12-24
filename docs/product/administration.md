@@ -33,7 +33,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | Users | `users.view` | the users and a user's page, the tags of users included |
 | | `users.manage` | block and unblock a user, and make, change and delete the [tags of users](#the-tags-of-users) and put them on users or take them off |
 | | `users.security` | sign a user out everywhere, reset their multi-factor sign-in |
-| | `users.limits` | a user's limits, the limits of data requests included, the presets of limits, and the closing of the test mode for a user |
+| | `users.limits` | a user's limits, the limits of data requests included, the presets of limits, the closing of the test mode for a user, and the choice of [whose keys a user's bots work on](#the-keys-of-a-users-bots) |
 | | `users.deletion` | the pending deletions: erase now, cancel |
 | Sign-up | `signup.manage` | the switches of sign-up, of the waiting list and of the user cap |
 | | `waitlist.approve` | approve a person of the waiting list |
@@ -145,6 +145,19 @@ The admins keep **tags** on users, to find and filter users by. A tag is the adm
 - **The user:** does not see their tags, nowhere in the cabinet, and is not told when one is put or taken. A tag is data about a person: it is in the [export of the user's data](./accounts.md#deleting-the-account-and-exporting-the-data) with its colour and the time it was put, and it **goes with the erased account** (the tag stays with the service, as it is the admins' own).
 - **For other modules:** one port gives the tags of a user and the list of all tags, read-only. The review of the bots library before a bot appears ([the library](./bots-library.md)) decides by it whose bots wait for an admin.
 
+## The keys of a user's bots
+
+On a user's page an admin with `users.limits` finds a switch: the user's bots work on **their own keys** (the default) or on **the service's keys**
+(the owner, 2026-12-24; [accounts](./accounts.md#the-services-keys-for-a-user), [plans and limits](./plans-and-limits.md#the-test-mode)).
+
+- **A change holds from the next request** (a run under way may send its remaining requests by the new choice) and is in the audit log; it needs `users.limits`. A preset of limits does not carry it, since it names
+  limits and this is a choice of keys.
+- **The countries are a hint and no bar.** Where, by the two signs of a test run (the account's time zone and the user's own answer), the user
+  lives in the European Economic Area, Switzerland or the United Kingdom, the switch tells the admin that Gemini's terms allow only a paid key
+  there and that the free keys of the service are not meant for this user. The admin decides, and the switch works. The audit log keeps, with
+  each change, whether the hint was shown.
+- The page names no key of the service, and the user's own keys are never shown to the admin.
+
 ## The service's own resources
 
 On the dashboard, for the keys and the Telegram bot that the test mode spends ([plans and limits](./plans-and-limits.md)); no page shows a key.
@@ -156,6 +169,8 @@ On the dashboard, for the keys and the Telegram bot that the test mode spends ([
 - **What the test mode brings:** the test runs a day with the empty ones, the refused topics and the failed ones; the way of the users through
   the first setup by the week of their sign-up: how many reached each step, how many stopped there and how long it took. The steps of the
   second guide join them with that guide.
+- **What each use took:** for each key, how many of its requests of the period were test runs' and how many the bots' of users on the service's keys
+  ([the keys of a user's bots](#the-keys-of-a-users-bots)).
 - **With `defaults.manage`:** a key is taken out of use and put back, and the limits of the test mode are changed; the change applies at once
   and is in the audit log.
 

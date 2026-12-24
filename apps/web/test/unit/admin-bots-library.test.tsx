@@ -368,6 +368,7 @@ describe('the right to publish on the page of a user', () => {
     bots: [],
     limits: {} as AdminUserDetail['limits'],
     testMode: { closed: false },
+    serviceKeys: { on: false, regionHint: false },
     legalAcceptances: [],
     publishRight
   })

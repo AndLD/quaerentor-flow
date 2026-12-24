@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
-import { AccountsModule, IDENTITY, type Identity } from '../accounts/index.js'
+import { AccountsModule, IDENTITY, type Identity, PrismaServiceKeySwitch } from '../accounts/index.js'
 import { BOT_DRAFTS, BOTS, type BotDrafts, type Bots, BotsModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import {
@@ -56,7 +56,8 @@ import { TestWaitsConsumer } from './interfaces/test-waits.consumer.js'
           drafts,
           new PrismaTopicJudgements(database),
           identity.hashAddress,
-          clock
+          clock,
+          new PrismaServiceKeySwitch(database)
         ),
       inject: [DATABASE, RUNS, BOTS, BOT_DRAFTS, IDENTITY, CLOCK]
     },

@@ -71,11 +71,10 @@ export class BotApiKeysController {
   }
 
   @Get('bots/:botId/keys')
-  list(@CurrentUser() user: User, @Param('botId') botId: string): Answer<ApiKeyList> {
-    return this.keys.list(user.id, botId).then((keys) => {
-      if (keys === null) throw new NotFoundException('No such bot')
-      return { keys: keys.map(answerOf) }
-    })
+  async list(@CurrentUser() user: User, @Param('botId') botId: string): Promise<ApiKeyList> {
+    const keys = await this.keys.list(user.id, botId)
+    if (keys === null) throw new NotFoundException('No such bot')
+    return { keys: keys.map(answerOf), serviceKeys: await this.keys.onServiceKeys(user.id) }
   }
 
   @Put('bots/:botId/keys/:provider')

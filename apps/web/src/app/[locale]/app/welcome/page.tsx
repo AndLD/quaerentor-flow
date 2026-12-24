@@ -37,7 +37,8 @@ import {
   WHERE_STEP
 } from '@/lib/guide/steps'
 import { KEY_PROVIDERS } from '@/lib/keys/providers'
-import { readKeys } from '@/lib/keys/read-keys'
+import { readKeyList } from '@/lib/keys/read-keys'
+import { ServiceKeysNotice } from '@/components/keys/service-keys-notice'
 import { readLimits } from '@/lib/limits/read-limits'
 import { AREA_PATH, WELCOME_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
@@ -130,7 +131,9 @@ function GuideTitle({
 /** The editor or the action of a step: the same ones as on the pages of the cabinet. */
 async function stepContent(step: string, bot: Bot, account: { timeZone: string }): Promise<ReactNode> {
   if (step === 'key') {
-    const keys = await readKeys()
+    const { keys, serviceKeys } = await readKeyList()
+    // Their bots work on the service's keys: the step asks for none (task 13.21)
+    if (serviceKeys) return <ServiceKeysNotice />
     return (
       <>
         {KEY_PROVIDERS.map((provider) => (
