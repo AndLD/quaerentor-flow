@@ -24,3 +24,15 @@ export { PrismaLibraryRuns } from './infrastructure/prisma-library-runs.js'
 export { LIBRARY_LIST, LibraryList, beginningOf } from './application/library-list.js'
 export type { LibraryListStore, ListedBot, StoredCard } from './application/library-list-store.js'
 export { PrismaLibraryListStore } from './infrastructure/prisma-library-list-store.js'
+export {
+  LIBRARY_LIKES,
+  LIKE_FAILURE,
+  LIKE_READS_PER_WINDOW,
+  LIKE_WINDOW_MS,
+  LIKE_WRITES_PER_WINDOW,
+  LibraryLikes,
+  type LikeFailure,
+  type LikesStore
+} from './application/library-likes.js'
+export { PrismaLikesStore } from './infrastructure/prisma-likes-store.js'
+export { RequestWindow } from './application/request-window.js'

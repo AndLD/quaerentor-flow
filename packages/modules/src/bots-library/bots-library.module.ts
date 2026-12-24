@@ -7,13 +7,16 @@ import { LibraryModule, PUBLIC_SOURCES, type PublicSources } from '../library/in
 import { CLOCK, DATABASE } from '../nest/index.js'
 import { BOTS_LIBRARY, BotsLibrary } from './application/bots-library.js'
 import { LIBRARY_COUNTS } from './application/library-counts.js'
+import { LIBRARY_LIKES, LibraryLikes } from './application/library-likes.js'
 import { LIBRARY_LIST, LibraryList } from './application/library-list.js'
 import { LIBRARY_RUNS } from './application/library-runs.js'
 import { PrismaBotsLibraryStore } from './infrastructure/prisma-bots-library-store.js'
+import { PrismaLikesStore } from './infrastructure/prisma-likes-store.js'
 import { PrismaLibraryListStore } from './infrastructure/prisma-library-list-store.js'
 import { PrismaLibraryCounts } from './infrastructure/prisma-library-counts.js'
 import { PrismaLibraryRuns } from './infrastructure/prisma-library-runs.js'
 import {
+  BotLikesController,
   BotProfileController,
   PublicBotsController,
   PublicLibraryController,
@@ -26,7 +29,13 @@ import {
  */
 @Module({
   imports: [AccountsModule, BotImagesModule, LibraryModule],
-  controllers: [BotProfileController, PublicBotsController, PublicLibraryController, TagSuggestionsController],
+  controllers: [
+    BotLikesController,
+    BotProfileController,
+    PublicBotsController,
+    PublicLibraryController,
+    TagSuggestionsController
+  ],
   providers: [
     {
       provide: LIBRARY_COUNTS,
@@ -51,12 +60,18 @@ import {
       inject: [DATABASE, LIBRARY_COUNTS, PUBLIC_SOURCES, CLOCK, BOT_IMAGES, LIBRARY_RUNS]
     },
     {
+      provide: LIBRARY_LIKES,
+      useFactory: (database: Database, counts: PrismaLibraryCounts, clock: Clock) =>
+        new LibraryLikes(new PrismaLikesStore(database), counts, clock),
+      inject: [DATABASE, LIBRARY_COUNTS, CLOCK]
+    },
+    {
       provide: LIBRARY_LIST,
       useFactory: (database: Database, counts: PrismaLibraryCounts) =>
         new LibraryList(new PrismaLibraryListStore(database), counts),
       inject: [DATABASE, LIBRARY_COUNTS]
     }
   ],
-  exports: [BOTS_LIBRARY, LIBRARY_COUNTS, LIBRARY_LIST, LIBRARY_RUNS]
+  exports: [BOTS_LIBRARY, LIBRARY_COUNTS, LIBRARY_LIKES, LIBRARY_LIST, LIBRARY_RUNS]
 })
 export class BotsLibraryModule {}

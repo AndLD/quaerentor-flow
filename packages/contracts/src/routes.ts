@@ -221,7 +221,10 @@ import {
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
 import {
+  botLikeSchema,
   botProfileSchema,
+  myLikesQuestionSchema,
+  myLikesSchema,
   publicBotRunsSchema,
   publicBotSchema,
   tagSuggestionsSchema,
@@ -2060,5 +2063,30 @@ export const API_ROUTES = {
     summary:
       'The tags that the public bots of other users use, the most used first, for the tags in the settings of a bot; only bots that the one rule of the library shows are counted',
     response: tagSuggestionsSchema
+  },
+  likeBot: {
+    method: 'put',
+    path: '/bots-library/bots/{botId}/like',
+    operationId: 'likeBot',
+    summary:
+      "The signed-in user likes a bot of the bots library; once for a user and a bot, so a second press, or two at once, leave one like. Nobody is shown who liked. 404 for a bot that is not public, whoever asks; 409 own_bot_like for the user's own bot, whose like counts for nothing; 429 too_many_attempts when the user asks too often (60 a minute)",
+    response: botLikeSchema
+  },
+  unlikeBot: {
+    method: 'delete',
+    path: '/bots-library/bots/{botId}/like',
+    operationId: 'unlikeBot',
+    summary:
+      'The signed-in user takes their like of a bot of the bots library back, and it is no error to have none; 404 for a bot that is not public, whoever asks; 429 too_many_attempts when the user asks too often (60 a minute)',
+    response: botLikeSchema
+  },
+  getMyLikes: {
+    method: 'post',
+    path: '/bots-library/likes/mine',
+    operationId: 'getMyLikes',
+    summary:
+      'Which of up to 24 bots of the bots library the signed-in user liked, and which are their own; a bot that is not public is in neither list; never cached; 429 too_many_attempts when the user asks too often (240 a minute)',
+    body: myLikesQuestionSchema,
+    response: myLikesSchema
   }
 } as const satisfies Record<string, ApiRoute>

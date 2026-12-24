@@ -1,6 +1,7 @@
 import { COVER_COLOR, MAX_TAG_LENGTH } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 import { BOT_LANGUAGE } from '../bots/configuration-terms.js'
+import type { PublicBot } from './bots-library.js'
 
 // The list of the bots library (task 25.3): what a visitor asks of it, and the cards it answers with. A card holds the beginning of what the
 // public view (`publicBotSchema`) shows, and nothing the public view does not: the same cleaning is done to its text.
@@ -65,3 +66,32 @@ export const libraryPageSchema = z.object({
   languages: z.array(z.object({ language, count: z.number().int().positive() }))
 })
 export type LibraryPage = z.infer<typeof libraryPageSchema>
+
+/** The beginning of a text, cut at a word and marked when it was cut. */
+export function beginningOf(text: string, length: number = CARD_DESCRIPTION_LENGTH): string {
+  const plain = text.replace(/\s+/g, ' ').trim()
+  if (plain.length <= length) return plain
+  const cut = plain.slice(0, length)
+  const atWord = cut.lastIndexOf(' ')
+  return `${(atWord > length / 2 ? cut.slice(0, atWord) : cut).replace(/[\s,.;:!?-]+$/, '')}…`
+}
+
+/**
+ * The card of a bot made of its public view, as the library's list makes it (task 25.5): the preview in the cabinet shows the card a bot would
+ * have, from the same view that its page is made of. The day of the last run is the day of the view's moment, in UTC.
+ */
+export function publicBotCardOf(bot: PublicBot): PublicBotCard {
+  return {
+    id: bot.id,
+    name: bot.name,
+    tags: bot.tags,
+    description: beginningOf(bot.description),
+    language: bot.language,
+    image: bot.image,
+    coverImage: bot.coverImage,
+    coverColor: bot.coverColor,
+    lastRunDay: bot.lastRunAt === null ? null : bot.lastRunAt.slice(0, 10),
+    likes: bot.likes,
+    promoted: bot.promoted
+  }
+}

@@ -60,6 +60,8 @@ export const API_ERROR_CODE = {
   VersionConflict: 'version_conflict',
   /** The bot may not be published: an admin blocked it or took its user's right to publish (task 25.1). */
   PublishRefused: 'publish_refused',
+  /** A user's like of their own bot, which counts for nothing: none is made (task 25.5). */
+  OwnBotLike: 'own_bot_like',
   /** The user has no name, and a bot that names its author needs one: an email never takes its place (task 25.1). */
   AuthorNameMissing: 'author_name_missing',
   /** The stored settings of a bot hold what this version of the service cannot read, as after going back to an older version (I-179). */
