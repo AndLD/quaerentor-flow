@@ -170,11 +170,13 @@ fi
 answers
 step 'stop and start'
 service stop
-# Each of them ended at the stop signal and none was killed after the grace period (code 137), which the API and the runner were until I-192
+# Each of them ended at the stop signal, none was killed after the grace period (code 137), which the API and the runner were until I-192:
+# 0 is an end of its own, 143 a death by SIGTERM at once (the web's server)
 for container in api runner web; do
   code="$("$runtime" inspect --format '{{.State.ExitCode}}' "quaerentor-server-$container-1")"
-  if [ "$code" != 0 ]; then
-    echo "rehearsal: the container $container ended with code $code at the stop, not 0 (it ignored the signal and was killed after the grace period)" >&2
+  echo "rehearsal: the container $container ended with code $code at the stop"
+  if [ "$code" != 0 ] && [ "$code" != 143 ]; then
+    echo "rehearsal: the container $container did not end at the stop signal: it was killed after the grace period (137)?" >&2
     exit 1
   fi
 done
