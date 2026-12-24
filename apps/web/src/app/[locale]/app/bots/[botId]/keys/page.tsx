@@ -25,17 +25,19 @@ export default async function BotKeysPage({
     <div className="mx-auto grid max-w-2xl gap-6">
       <EditorTitle bot={bot} editor="keys" />
       {serviceKeys ? <ServiceKeysNotice /> : <KeysNotes />}
-      {KEY_PROVIDERS.map(({ provider, name, keysUrl }) => (
-        <BotKeyCard
-          key={provider}
-          botId={bot.id}
-          provider={provider}
-          name={name}
-          keysUrl={keysUrl}
-          own={own.find((status) => status.provider === provider) ?? null}
-          account={account.find((status) => status.provider === provider) ?? null}
-        />
-      ))}
+      {KEY_PROVIDERS.filter(({ provider }) => !serviceKeys || own.some((status) => status.provider === provider)).map(
+        ({ provider, name, keysUrl }) => (
+          <BotKeyCard
+            key={provider}
+            botId={bot.id}
+            provider={provider}
+            name={name}
+            keysUrl={keysUrl}
+            own={own.find((status) => status.provider === provider) ?? null}
+            account={account.find((status) => status.provider === provider) ?? null}
+          />
+        )
+      )}
     </div>
   )
 }

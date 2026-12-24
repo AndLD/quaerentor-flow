@@ -323,7 +323,7 @@ function ServiceKeysCard({
       {canChange && (
         <Button
           variant="outline"
-          className="w-fit"
+          className="h-auto w-fit max-w-full whitespace-normal py-2 text-left"
           disabled={change.pending}
           onClick={() => void change.run({ on: !on })}
         >

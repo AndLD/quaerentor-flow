@@ -258,7 +258,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect(await onServiceKeys()).toBe(true)
 
       await user.goto(`/${language}/app/keys`)
-      await expect(user.getByText(text.cabinetKeysTitle)).toBeVisible()
+      await expect(user.getByRole('heading', { name: text.cabinetKeysTitle })).toBeVisible()
       await noOverflow(user)
 
       await page.getByRole('button', { name: text.serviceOffButton }).click()

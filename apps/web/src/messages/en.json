@@ -2054,7 +2054,7 @@
     "serviceKeys": {
       "title": "Your bots work on the service’s keys",
       "lead": "You need no key of your own: your bots use the keys of the service. Nothing is asked of you here.",
-      "saved": "The keys you saved stay saved and are not used while your bots work on the service’s keys. You may delete them below."
+      "saved": "A key you saved stays saved and is not used while your bots work on the service’s keys. Any such key is listed below, and you may delete it."
     },
     "title": "API keys",
     "back": "Back to the cabinet",
