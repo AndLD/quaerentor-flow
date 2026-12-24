@@ -1,6 +1,6 @@
 'use client'
 
-import type { Notification } from '@quaerentor/contracts'
+import { LEGAL_DOCUMENTS, type Notification } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 
@@ -30,6 +30,12 @@ const ANSWER_KINDS = ['post.resent', 'post.taken_down', 'run.cleared'] as const
 
 const isAnswerKind = (value: string): value is (typeof ANSWER_KINDS)[number] =>
   ANSWER_KINDS.some((kind) => kind === value)
+
+/** The kinds that tell a new version of a legal page, or that one is cancelled (I-154): the page, the time and the summary are in their parameters. */
+const LEGAL_KINDS = ['account.terms_changed', 'account.terms_change_cancelled'] as const
+
+const isLegalDocument = (value: unknown): value is (typeof LEGAL_DOCUMENTS)[number] =>
+  LEGAL_DOCUMENTS.some((document) => document === value)
 
 /** What the words of an outcome name, which a notification that did not need one leaves out. */
 const NO_OUTCOME_FIGURES = {
@@ -80,13 +86,21 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       until,
       reminder,
       startsAt,
-      expectedEnd
+      expectedEnd,
+      document,
+      effectiveAt
     } = params
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     // The notice of an admin is its text in the person's language; every other event names what it is about
-    const notice = kind === 'service.notice' ? params[locale === 'uk' ? 'uk' : 'en'] : undefined
+    const legal = LEGAL_KINDS.some((legalKind) => legalKind === kind)
+    // A new version of a legal page says what changed in the person's language, as the notice of an admin does
+    const notice = kind === 'service.notice' || legal ? params[locale === 'uk' ? 'uk' : 'en'] : undefined
     const maintenance = kind.startsWith('service.maintenance_')
     const detail = [
+      legal && isLegalDocument(document) && t(`legalDocuments.${document}`),
+      kind === 'account.terms_changed' &&
+        typeof effectiveAt === 'string' &&
+        t('legalFrom', { time: time(effectiveAt) }),
       notice,
       name,
       botName,
