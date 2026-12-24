@@ -1841,32 +1841,65 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** (a), written before the recommendations were read · **Decided by:** orchestrator (seamless)
 - **Why:** the Ukrainian version is the one that counts and nobody gets an empty page; the texts that stand now are in three languages.
 
-### 2026-12-24 09:00 — step 9 ended: partial
+### 2026-12-24 08:56 — step 9 ended: partial
 - **Unit:** I-94
 - **Status:** done, #643 merged (d78f7d80), archived by #646; the option "Leave out media from Russia", off by default. Real Google News with it on: 21 of 100 candidates left out
 - **Deviation:** the option stands on the page of sources in a card of its own; its first spec used up the service's daily budget of test runs in the tests, and was changed
 - **Usage after:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z), read once for the row
 
-### 2026-12-24 09:00 — step 9 ended: done
+### 2026-12-24 08:56 — step 9 ended: done
 - **Unit:** I-91
 - **Status:** done, #644 merged (c4dff462); the website, its emails and its sign-in in Russian, chosen by the person only
 - **Deviation:** the replies of the service's Telegram bots are in Russian too. The worker tried a force-push once; auto mode refused it, and nothing was pushed
 - **Usage after:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z), read once for the row. Step 9 took 7% of the weekly window against 4.5% estimated
 
-### 2026-12-24 09:00 — decision D0: the merges of row 22 checked
+### 2026-12-24 08:56 — decision D0: the merges of row 22 checked
 - The trees of #643 and #644 equal the heads of their branches. The recommendations were read after the picks and change none: a field for Russian in the editor of the legal versions stays a possible follow-up.
 - **Worktrees:** two removed, none kept; 38.5 GB free before, 41.1 GB after.
 
-### 2026-12-24 09:00 — decision D2: I-166 moves to `0.2.8`
+### 2026-12-24 08:56 — decision D2: I-166 moves to `0.2.8`
 - **Why:** its file says it: without the owner's two videos at the cut, the next release. The landing page keeps its picture. It stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md) now.
 
-### 2026-12-24 09:00 — decision D0: wave 22 done; wave 23 started: 10
+### 2026-12-24 08:56 — decision D0: wave 22 done; wave 23 started: 10
 - **Units:** 10
 - **Gate:** 36% and 39% used; GO
 
-### 2026-12-24 09:00 — step 10 started
+### 2026-12-24 08:56 — step 10 started
 - **Unit:** 10
 - **Executor:** cli, the fallback of session: this turn began with the end of a background command, and the app starts sessions only on the owner's message · **Worker:** `flow-6-row-23-cut-0-2-7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Usage before:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z)
 - **The orchestrator's own list of the version, written before the note:** no migration, so the schema is that of `0.2.6`; two optional names, `SERVICE_CANDIDATES_CLEANUP_ENABLED` and `SERVICE_CANDIDATES_CLEANUP_DAYS`, both unset; the web image gives its server the folder of the cache; the API client's types are made while the images are built; Russian for a bot, the website, the emails and the Telegram replies; the option to leave out media from Russia, off for every bot that exists; an ending such as `.ru` among the blocked sites; the reason and the daily cap of the notices of data requests; the admin menu in groups; the function of the user pool changed in the repository only (16.7 applies it); `packages/bot` unchanged. Going back to `0.2.6`: an account or a bot in Russian, a blocked ending and the option are what it may not know.
 - **Wave:** row 23
+
+### 2026-12-24 09:30 — decision D2: I-179 is new and goes to `0.2.8`
+- **Question:** `0.2.7` stores a new field with every bot that is saved, and `0.2.6` refuses it; since the readers of many bots parse all rows in one call, one such bot stops the schedules, the list and the retention of all after going back.
+- **Options:** (a) release, with going forward as the only way once a bot was saved, and mend the readers in `0.2.8`; (b) hold the release and store the field only when it is on, which leaves the same hazard with the first bot in Russian.
+- **Choice:** (a) · **Decided by:** orchestrator (seamless)
+- **Why:** nothing that is stored now is refused by `0.2.7`, the night's backup is of `0.2.6`, and three people use the service. The claim was checked in the code of both versions. I-179 stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md).
+
+### 2026-12-24 09:48 — decision D3: `0.2.7` merged into `main` between two runs of `0.1.1`
+- **Why:** the VM was idle since its run of 07:00, and the next bot of the service runs at 16:00; no run was at work. The VM's log was kept as `~/news-bot-0.2.6.log`. The note [0.2.7](../../migrations/0.2.7.md) was read whole against the orchestrator's own list: one statement wrong (the sample posts are in Russian too) and one missing (the replies of the Telegram bots), both sent back and corrected. The 20 checks of #648 were green on its last commit, 2ca29dce.
+- **Choice:** #648 merged by merge commit (fda9bb49), the tag `v0.2.7` at it, its hook passed at the first try · **Decided by:** orchestrator (seamless)
+- **Checked after:** the deployment passed on its first try (51539272930). The VM runs `0.2.7` with both start lines and no error. The service's clone is at fda9bb49, its five containers are healthy with no error, no migration ran, no maintenance is on. `/api/ready`, the landing page, the terms, the privacy policy, the cookie notice, the documentation, the plans and the sign-in answer in Russian too; a browser in Russian gets the Ukrainian page; the Russian terms say that the Ukrainian version counts; `/social-project` is not found; `robots.txt` disallows everything. The web container keeps its cache and logs no EACCES (I-177); the clean-up of candidates is sent to no one.
+- **Not checked yet:** the service's runs of 16:00 to 21:09 and the run of `0.1.1` at 19:00; the admin menu, the option on a bot and that nobody is asked to accept anything, which need a sign-in (16.9).
+
+### 2026-12-24 09:59 — step 10 ended: done
+- **Unit:** 10
+- **Status:** done, `0.2.7` is on both servers; `main` comes back into `develop` by #649
+- **Deviation:** none; the worker was continued once, for the two places of the note
+- **Usage after:** 5-hour 42% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z). The cut took 6% and less than 1% against 3.4% and 0.7% estimated, the orchestrator's own turns included
+
+### 2026-12-24 09:59 — decision D1: step 11 is prepared before the owner's sitting
+- **Question:** the step stops for the owner's sitting in AWS; may a worker start before it?
+- **Choice:** yes, on everything that needs no sign-in to AWS, as the file of 16.7 asks; it runs no command against AWS, sets nothing, and ends in progress with the sitting written as one list · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 09:59 — decision D0: wave 23 done; wave 24 started: 11
+- **Units:** 11
+- **Gate:** 42% and 39% used; GO
+- **Orchestrator:** its context is at 42%; it hands over at 50%
+
+### 2026-12-24 09:59 — step 11 started
+- **Unit:** 11
+- **Executor:** cli, the fallback of session: this turn began with the end of a background command, and the app starts sessions only on the owner's message · **Worker:** `flow-6-row-24-16.7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 42% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z)
+- **Wave:** row 24
