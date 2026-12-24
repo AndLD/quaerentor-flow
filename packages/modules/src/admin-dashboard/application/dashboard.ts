@@ -120,12 +120,13 @@ export class Dashboard {
     )
     const { used, limit } = await this.queue.memory()
     return {
-      health: read.map(({ name, counts: { waiting, active, delayed, failed } }) => ({
+      health: read.map(({ name, counts: { waiting, active, delayed, failed, consumers } }) => ({
         name,
         waiting,
         active,
         delayed,
-        failed
+        failed,
+        runners: consumers
       })),
       deadLetters: read.flatMap(({ name, dead }) => dead.map((letter) => deadLetterEntryOf(name, letter))),
       runners,

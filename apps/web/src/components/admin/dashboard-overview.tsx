@@ -4,6 +4,7 @@ import type { AdminDashboard, FailedRun, QueueHealth, ServiceHealth, UsageSeries
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { type Column, DataTable } from '@/components/data/data-table'
+import { Fold } from '@/components/ui/fold'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { Link } from '@/i18n/navigation'
 import { UsageCharts } from './usage-charts'
@@ -78,12 +79,37 @@ function Failures({
   )
 }
 
+/** The line that a folded table of the queues keeps: the failed jobs, the queues that nothing takes, or that all is well, so that folding hides no alarm. */
+function useQueuesSummary({ queues }: { queues: QueueHealth[] }): { text: string; alert: boolean } {
+  const t = useTranslations('AdminDashboard.queues')
+  if (queues.length === 0) return { text: t('unreachable'), alert: true }
+  const failed = queues.reduce((sum, queue) => sum + queue.failed, 0)
+  const untaken = queues.filter(({ runners }) => runners === 0).map(({ name }) => name)
+  const alarms = [
+    ...(failed > 0 ? [t('summaryFailed', { count: failed })] : []),
+    ...(untaken.length > 0 ? [t('summaryUntaken', { names: untaken.join(', ') })] : [])
+  ]
+  return alarms.length === 0
+    ? { text: t('summaryWell', { count: queues.length }), alert: false }
+    : { text: alarms.join('; '), alert: true }
+}
+
+function QueuesFold({ queues }: { queues: QueueHealth[] }): JSX.Element {
+  const t = useTranslations('AdminDashboard.queues')
+  const { text, alert } = useQueuesSummary({ queues })
+  return (
+    <Fold title={t('title')} summary={text} alert={alert}>
+      <Queues queues={queues} />
+    </Fold>
+  )
+}
+
 function Queues({ queues }: { queues: QueueHealth[] }): JSX.Element {
   const t = useTranslations('AdminDashboard.queues')
   if (queues.length === 0) return <p className="text-muted-foreground">{t('unreachable')}</p>
   const columns: Columns<QueueHealth> = [
     { key: 'name', heading: t('name'), cell: (queue) => queue.name },
-    ...(['waiting', 'active', 'delayed', 'failed'] as const).map((count) => ({
+    ...(['waiting', 'active', 'delayed', 'failed', 'runners'] as const).map((count) => ({
       key: count,
       heading: t(count),
       cell: (queue: QueueHealth) => queue[count]
@@ -177,9 +203,7 @@ export function DashboardOverview({
           <Failures runs={dashboard.runs} opensRuns={opensRuns} timeZone={timeZone} />
         </div>
       </Section>
-      <Section id="queues" title={t('queues.title')}>
-        <Queues queues={dashboard.queues} />
-      </Section>
+      <QueuesFold queues={dashboard.queues} />
       <Section id="usage" title={t('usage.title')}>
         <UsageCharts initial={usage} timeZone={timeZone} />
       </Section>

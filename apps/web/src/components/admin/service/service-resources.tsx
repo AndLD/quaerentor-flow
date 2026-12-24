@@ -3,6 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { type Column, DataTable } from '@/components/data/data-table'
+import { Fold } from '@/components/ui/fold'
 import { DayChart } from './day-chart'
 import { KeyActions } from './key-actions'
 import { LimitsForm } from './limits-form'
@@ -113,10 +114,9 @@ function Funnel({ weeks }: { weeks: FunnelWeek[] }): JSX.Element {
       {weeks.map(({ week, signedUp, steps }) => {
         const title = t('week', { week, signedUp })
         return (
-          <div key={week} className="grid gap-2">
-            <h3 className="font-medium">{title}</h3>
+          <Fold key={week} level={3} title={t('weekOf', { week })} summary={t('signedUp', { signedUp })}>
             <DataTable label={title} columns={columns} rows={steps} rowKey={({ step }) => step} />
-          </div>
+          </Fold>
         )
       })}
     </>
