@@ -7,7 +7,7 @@ import { TextField } from '@/components/account/text-field'
 import { LanguageHint, useLanguageCaution } from '@/components/bots/language-caution'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
-import { LOCALE_NAMES } from '@/i18n/locales'
+import { BOT_LANGUAGE_NAMES } from '@/i18n/locales'
 import type { PostDraft, TopicLookDraft } from '@/lib/bots/post-draft'
 import { ITEM_LIMIT_FIELD } from '@/lib/bots/post-problems'
 import { hasServiceTextsOfAnother, withServiceTextsIn } from '@/lib/bots/service-texts'
@@ -45,7 +45,7 @@ export function LookCard({
       >
         {Object.values(BOT_LANGUAGE).map((known) => (
           <option key={known} value={known} lang={known}>
-            {LOCALE_NAMES[known]}
+            {BOT_LANGUAGE_NAMES[known]}
           </option>
         ))}
       </SelectField>
@@ -78,8 +78,8 @@ export function LookCard({
           </div>
         </div>
       )}
-      {/* The notes are of the language check, which only a bot that writes in Ukrainian has */}
-      {language === BOT_LANGUAGE.Ukrainian && (
+      {/* The notes are of the language check, which a bot that writes in Ukrainian or in Russian has */}
+      {(language === BOT_LANGUAGE.Ukrainian || language === BOT_LANGUAGE.Russian) && (
         <TextAreaField
           name="languageNotes"
           label={t('languageNotes')}

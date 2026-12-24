@@ -9,7 +9,7 @@ const RUSSIAN = ['Новый мост', 'Это объявление']
 
 const pagesOf = (pages: Record<string, string | number>): FakeWeb =>
   new FakeWeb(new Map(Object.entries(pages).map(([path, page]) => [`${SITE}${path}`, page])))
-const find = (web: FakeWeb, language: 'uk' | 'en' = 'uk'): Promise<FeedSearch> =>
+const find = (web: FakeWeb, language: 'uk' | 'en' | 'ru' = 'uk'): Promise<FeedSearch> =>
   new HomepageFeedFinder(web.requests).find('news.example', language)
 
 describe("the search of an outlet's feed on its site", () => {
@@ -66,6 +66,21 @@ describe("the search of an outlet's feed on its site", () => {
     expect(await find(pagesOf(pages), 'en')).toEqual({ feedUrl: `${SITE}/en/rss` })
   })
 
+  it("prefers a feed in Russian for a Russian bot: under its Russian name, or in the site's Russian section (I-92)", async () => {
+    const named = pagesOf({
+      '/': '<a href="/rss/ukr/all">RSS</a>',
+      '/rss/ukr/all': rssOf('news.example', [...UKRAINIAN, 'Ще']),
+      '/rss/rus/all': rssOf('news.example', RUSSIAN)
+    })
+    expect(await find(named, 'ru')).toEqual({ feedUrl: `${SITE}/rss/rus/all` })
+
+    const pages = {
+      '/rss': rssOf('news.example', [...UKRAINIAN, 'Ще']),
+      '/ru/rss': rssOf('news.example', RUSSIAN)
+    }
+    expect(await find(pagesOf(pages), 'ru')).toEqual({ feedUrl: `${SITE}/ru/rss` })
+  })
+
   it('passes over the links of a page that name no feed or no address, and a section that it asked already', async () => {
     const web = pagesOf({
       '/': [
@@ -99,5 +114,14 @@ describe('the language of the titles of a feed', () => {
       false
     ])
     expect([areTitlesIn(['The bridge', '2026'], 'en'), areTitlesIn(UKRAINIAN, 'en')]).toEqual([true, false])
+  })
+
+  it('is told for Russian by the letters that only one of the two has, and not by those both write (I-92)', () => {
+    expect([areTitlesIn(RUSSIAN, 'ru'), areTitlesIn(UKRAINIAN, 'ru'), areTitlesIn(['Новая мова'], 'ru')]).toEqual([
+      true,
+      false,
+      false
+    ])
+    expect(areTitlesIn(['The bridge', '2026'], 'ru')).toBe(false)
   })
 })

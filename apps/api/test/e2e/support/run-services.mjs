@@ -39,15 +39,26 @@ const IN_ENGLISH = {
   'Гарного дня': 'Have a good day'
 }
 
-/** The check of a post's texts: a bot in English has each Ukrainian one translated (I-86); everything else is right as it is. */
+/** The same for a bot in Russian (I-92). */
+const IN_RUSSIAN = {
+  'Нова електростанція запрацювала': 'Новая электростанция заработала',
+  'Сонячну станцію відкрили': 'Солнечную станцию открыли',
+  'Гарного дня': 'Хорошего дня'
+}
+
+/** The check of a post's texts: a bot in English or in Russian has each Ukrainian one translated (I-86, I-92); everything else is right as it is. */
 function checkAnswer(instruction, input) {
-  const toEnglish = instruction.includes('strictly in English')
+  const translations = instruction.includes('strictly in English')
+    ? IN_ENGLISH
+    : instruction.includes('strictly in Russian')
+      ? IN_RUSSIAN
+      : {}
   return {
     texts: JSON.parse(input).texts.map(({ ref, text }) => {
-      const corrected = toEnglish ? (IN_ENGLISH[text] ?? null) : null
+      const corrected = translations[text] ?? null
       return corrected === null
         ? { ref, problems: [], corrected, inLanguage: true }
-        : { ref, problems: ['not in English'], corrected, inLanguage: false }
+        : { ref, problems: ['not in the language'], corrected, inLanguage: false }
     })
   }
 }

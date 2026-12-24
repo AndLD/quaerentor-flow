@@ -5,7 +5,8 @@ describe("a new channel's template", () => {
   it('is one the configuration of a bot takes, in the language of its posts', () => {
     for (const [language, header] of [
       ['uk', '📰 Головне за {date}'],
-      ['en', '📰 Highlights of {date}']
+      ['en', '📰 Highlights of {date}'],
+      ['ru', '📰 Главное за {date}']
     ] as const) {
       const template = newChannelTemplate(language)
 

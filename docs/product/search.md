@@ -51,7 +51,7 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   through the guards of the [data requests](./data-requests.md#the-guards), so a feed over HTTP is never taken. The search asks what the homepage names (its `<link rel="alternate">` of RSS or Atom,
   and its ordinary links to the same site whose address holds `rss`, `feed` or `atom`) and the usual paths (`/rss`, `/feed`, `/rss/all`,
   `/rss/all.rss`, `/rss.xml`, `/feed.xml`, `/xml/rss.xml`), also when the homepage cannot be read; an address named with `rus` or `ru` is tried
-  under its Ukrainian name too for a bot in Ukrainian, and when no feed found is in the bot's language, the same paths under `/uk` or `/en`. Of the
+  under its Ukrainian name too for a bot in Ukrainian (and one named `ukr`, `uk` or `ua`, under its Russian name for a bot in Russian), and when no feed found is in the bot's language, the same paths under `/uk`, `/en` or `/ru`. Of the
   feeds that answer it takes one whose titles are in the language of the bot that found the outlet first (by their letters) over any other, then the one with the most items; it makes the outlet a feed of the `rss` source,
   beside the library's. With none, the outlet keeps why: the site refused its homepage or an address it names (a refusal is never worked
   around), or no feed was found. Tavily's `include_domains` are the bot's preferred
