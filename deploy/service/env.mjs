@@ -105,6 +105,9 @@ export function serviceValues(exampleText, env) {
     throw new Error('EMAIL_FROM is an address, such as no-reply@example.com')
   if (env.SES_REGION && !/^[a-z]{2}(-[a-z]+)+-\d$/.test(env.SES_REGION))
     throw new Error('SES_REGION is an AWS region, such as eu-central-1')
+  // The password of an address that SNS posts to: it stands in a URL, so letters, digits, hyphens and underscores, as long as Terraform wants it
+  if (env.EMAIL_EVENTS_SECRET && !/^[A-Za-z0-9_-]{32,}$/.test(env.EMAIL_EVENTS_SECRET))
+    throw new Error('EMAIL_EVENTS_SECRET is at least 32 letters, digits, hyphens or underscores')
   if (env.SES_ACCESS_KEY_ID && !env.SES_SECRET_ACCESS_KEY)
     throw new Error('SES_SECRET_ACCESS_KEY is missing: it is set with SES_ACCESS_KEY_ID, or neither is')
   if (env.SES_SECRET_ACCESS_KEY && !env.SES_ACCESS_KEY_ID)

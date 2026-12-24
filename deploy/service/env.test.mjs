@@ -386,7 +386,7 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
       ...sender,
       ...key,
       SES_CONFIGURATION_SET: 'events',
-      EMAIL_EVENTS_SECRET: 'not-a-secret-either'
+      EMAIL_EVENTS_SECRET: 'not-a-secret-either-0123456789abcdef'
     })
 
     for (const line of [
@@ -397,7 +397,7 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
     ])
       assert.ok(values.split('\n').includes(line), line)
     assert.match(values, /^SES_ACCESS_KEY_ID=AKIAEXAMPLE$/m)
-    assert.match(values, /^EMAIL_EVENTS_SECRET=not-a-secret-either$/m)
+    assert.match(values, /^EMAIL_EVENTS_SECRET=not-a-secret-either-0123456789abcdef$/m)
   })
 
   it('writes SITE_URL once when the pool of Google is on too', () => {
@@ -414,8 +414,25 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
   })
 
   it('takes the secret of the events alone: the route is there, and nothing is sent', () => {
-    assert.match(serviceValues(example, { ...full, EMAIL_EVENTS_SECRET: 'x' }), /^EMAIL_EVENTS_SECRET=x$/m)
+    const secret = 'x'.repeat(43)
+    assert.match(
+      serviceValues(example, { ...full, EMAIL_EVENTS_SECRET: secret }),
+      new RegExp(`^EMAIL_EVENTS_SECRET=${secret}$`, 'm')
+    )
   })
+
+  for (const secret of ['x', 'a'.repeat(31), `${'a'.repeat(40)}@/:`]) {
+    it(`refuses a secret of the events that does not fit an address (${secret.length} characters), with no value`, () => {
+      assert.throws(
+        () => serviceValues(example, { ...full, EMAIL_EVENTS_SECRET: secret }),
+        (error) => {
+          assert.match(error.message, /EMAIL_EVENTS_SECRET is at least 32/)
+          assert.doesNotMatch(error.message, /aaaa/)
+          return true
+        }
+      )
+    })
+  }
 
   for (const [what, env, message] of [
     ['an address with no region', { EMAIL_FROM: sender.EMAIL_FROM }, /SES_REGION is missing/],

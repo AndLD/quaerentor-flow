@@ -108,6 +108,10 @@ resource "aws_sns_topic_subscription" "api" {
   endpoint_auto_confirms = false
 
   lifecycle {
+    # SNS gives the address back with the password masked, so a plan would take the subscription for changed (and the provider replaces it for a new
+    # address) every time; the secret is rotated on purpose, by replacing the subscription (identity.md, section 12)
+    ignore_changes = [endpoint]
+
     precondition {
       condition     = startswith(var.site_url, "https://")
       error_message = "SNS posts to an https address: site_url starts with https://."

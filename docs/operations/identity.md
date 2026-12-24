@@ -324,20 +324,21 @@ service's own emails to Amazon SES, from the domain `no-reply@<SITE_DOMAIN>`. Th
 needs your sign-in to AWS, to Cloudflare or to GitHub, so none of it was done by an agent. Everything is in the region of the pool (`eu-central-1`); the domain is `quaerentor.dpdns.org`, whose DNS is the Cloudflare zone of [the service's guide](./service-deployment.md); the same
 names work for any other domain. The commands run from `deploy/terraform/identity` with the exports of [section 10](#10-the-pool-of-production). Cost: nothing within SES's free allowance of the account (and a few cents a month beyond it).
 
-**What a deployment needs.** The pool's own emails (the codes) change by Terraform alone: **steps 1 to 6 and 12 need no release**, and they are what lifts the limit of 50 a day. The service's own emails (notifications, the approval of the waiting list) and the
+**What a deployment needs.** The pool's own emails (the codes) change by Terraform alone: **steps 1 to 6 and 11 need no release**, and they are what lifts the limit of 50 a day. The service's own emails (notifications, the approval of the waiting list) and the
 bounces and complaints need the API of the next release after `0.2.7`, with the names of step 8: until then they are only logged, as they are now, and nothing waits for them. The key of section 11 is sent by the same release.
 
-**Which steps wait for AWS.** Steps 1 to 5 and 11 can all be done at once. Step 6 is AWS's answer, usually within a day. Steps 7 to 12 follow it.
+**Which steps wait for AWS.** Steps 1 to 5 can all be done at once. Step 6 is AWS's answer, usually within a day. **Steps 7 to 11 follow the grant** (never the switch of step 11 before it: in the sandbox the codes reach only verified addresses, so sign-ups and resets of everyone else fail); step 11 needs no release and may go right after it, while 7 to 10 wait for the release.
+The values of every plan of this section live in one file of yours, which git ignores, so that no plan is made with a variable missing (a plan without one takes SES, or Google, out again): in `deploy/terraform/identity` make `production.tfvars` with the lines `environment = "production"` and `email_domain = "<SITE_DOMAIN>"`, add `site_url = "https://<SITE_DOMAIN>"` in step 9 and `pool_email_sender = "SES"` in step 11, and, if the sign-in with Google is on, its `google_client_id` and `site_url` (the secret stays in `TF_VAR_google_client_secret`). Every plan below is `terraform plan -var-file=production.tfvars -out <name>.tfplan`, and every shell that makes one after step 9 has the secret of step 9 exported.
 
 1. **The plan of SES, and of the function of the codes (I-91).** Plan production with the domain; the pool's sender stays Cognito's. Without Google's variables a plan of a pool that has Google on takes Google out again: give them as in section 7 if it is on.
 
    ```bash
-   terraform plan -var environment=production -var email_domain=<SITE_DOMAIN> -out ses.tfplan
+   terraform plan -var-file=production.tfvars -out ses.tfplan
    ```
 
    Read it. Expected: **9 to add** (the domain's identity, its MAIL FROM, the configuration set and its event destination, the SNS topic and its policy, the IAM user, its policy and its key), **1 to change** (the function that writes the codes, which gets the Russian texts of
    [I-91](../development-plan/issues/archived/I-91.md)), **0 to destroy**, and the pool and its client unchanged. Anything else (a change that an earlier task left unapplied is a change of the pool's client, in place) read and understand before applying; a pool or a client that `must be replaced` deletes every account: stop and ask.
-   **Undo:** plan again without `-var email_domain` and read it: the nine are destroyed and nothing else.
+   **Undo:** plan again with the line `email_domain` taken out of `production.tfvars` and read it: the nine are destroyed and nothing else.
 2. **Apply** exactly what you read, then print the records for the DNS host:
 
    ```bash
@@ -362,7 +363,7 @@ bounces and complaints need the API of the next release after `0.2.7`, with the 
    The check, once SES has seen them (minutes, up to 72 hours): SES console, Configuration, Identities, the domain: **Verified**, DKIM **Successful**, MAIL FROM **Successful**. **Undo:** delete the records.
 4. **The check of the function of the codes (I-91, no wait):** with the apply of step 2 done, sign up with a test address on `https://<SITE_DOMAIN>/ru/sign-up` (the language of the page is the account's): the code arrives in Russian, still from Cognito's sender. Record the date in
    [the log of 16.7](../development-plan/phases/phase-16-service-hosting/16.7.log.md), with no address. **Undo:** none needed; the function is the repository's code and an older one comes only from a revert of it.
-5. **The key that resets a person's multi-factor sign-in:** section 11, steps 1 and 2 (the IAM user and its key), and keep the two values for step 8. It needs no wait.
+5. **The key that resets a person's multi-factor sign-in:** section 11, steps 1 and 2 (the IAM user and its key), and keep the two values for step 7. It needs no wait.
 6. **The request for production access** (SES console, Account dashboard, Request production access, in the region `eu-central-1`). Until AWS gives it, SES sends only to verified addresses, and a pool switched to SES in that state sends no code to anyone else.
    Mail type: **Transactional**. Website: `https://<SITE_DOMAIN>`. Contact language: English. Tick the acknowledgement of AWS's service terms and the sending policy. The text of "Use case description", ready to paste (change the two numbers if you expect others):
 
@@ -371,11 +372,11 @@ bounces and complaints need the API of the next release after `0.2.7`, with the 
 
    What we send: (1) the codes of the account: confirm the email at sign-up, a new password, confirm a changed email; they are written by our Amazon Cognito user pool through SES, in Ukrainian, English or Russian; (2) notifications about the person's own account and bots: a run that failed, a bot that needs attention, security events (sign-in from a new device, a changed password or email, multi-factor sign-in on or off), a reminder before an account is erased, a data export ready, a new version of the terms, a maintenance announced, and, only where the person switched it on, a post published; (3) one email that tells a person from our waiting list that they have been let in. The alerts for our admins are emails too, off unless an admin switches them on.
 
-   To whom: only to the address that the account holder entered themselves, and confirmed with a code before the account is used (Cognito requires the confirmation), or that a person on the waiting list left when they asked to be let in. Expected volume: about 500 emails a day at first, 2,000 at the most in the first months, in small bursts when an event is told to many.
+   To whom: only to the address that the account holder entered themselves, and confirmed with a code before the account is used (Cognito requires the confirmation; an address that Google has verified, for a person who signs in with Google), or that a person on the waiting list left when they asked to be let in. Expected volume: about 500 emails a day at first, 2,000 at the most in the first months, in small bursts when an event is told to many.
 
-   Bounces and complaints: every email goes through a configuration set that publishes bounce, complaint and delivery events to an SNS topic, which posts them over HTTPS (authenticated) to our API. The API records the status of each email in a log that holds no address and no text, and alerts our admins when bounces reach 5% or complaints 0.1% of a day's emails (at least 20 a day). SES's account-level suppression list is on for bounces and complaints, so an address that bounced or complained is not mailed again. We watch the reputation metrics of the account.
+   Bounces and complaints: every email that our application sends goes through a configuration set that publishes bounce, complaint and delivery events to an SNS topic, which posts them over HTTPS (authenticated) to our API; the codes that our user pool sends use the same account. The API records the status of each email in a log that holds no address and no text, and alerts our admins when bounces reach 5% or complaints 0.1% of a day's emails (at least 20 a day). SES's account-level suppression list is on for bounces and complaints, so an address that bounced or complained is not mailed again. We watch the reputation metrics of the account.
 
-   Unsubscribing: every notification that a person may switch off carries a link that opens a page which stops that group of emails, and the headers List-Unsubscribe and List-Unsubscribe-Post (one click, RFC 8058). The person can also switch each event off, by email and by channel, in the settings at any time. The codes and the security notices are not optional, and are sent only in answer to the person's own action or to an event on their account.
+   Unsubscribing: every notification that a person may switch off carries a link that opens a page which stops that group of emails, and the headers List-Unsubscribe and List-Unsubscribe-Post (one click, RFC 8058). The person can also switch each event off, by email and by channel, in the settings at any time. What a person cannot switch off (the codes, the security notices, an account blocked, a new version of the terms, a planned maintenance) is sent only in answer to the person's own action or to an event of their account or of the service.
 
    The domain is verified in SES with Easy DKIM, a custom MAIL FROM domain with its own SPF, and a DMARC record (p=none for now).
    ```
@@ -394,36 +395,36 @@ bounces and complaints need the API of the next release after `0.2.7`, with the 
    Add the two values of step 5 as `COGNITO_ADMIN_ACCESS_KEY_ID` and `COGNITO_ADMIN_SECRET_ACCESS_KEY` the same way. Then send them:
 
    ```bash
-   node deploy/sync-github-env.mjs production --file deploy/service/.env.production --example deploy/service/.env.example
+   (cd ../../.. && node deploy/sync-github-env.mjs production --file deploy/service/.env.production --example deploy/service/.env.example)
    ```
 
    They are, in the GitHub environment `production`: the **variables** `EMAIL_FROM`, `SES_REGION`, `SES_CONFIGURATION_SET`; the **secrets** `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY`, `EMAIL_EVENTS_SECRET`, `COGNITO_ADMIN_ACCESS_KEY_ID`, `COGNITO_ADMIN_SECRET_ACCESS_KEY` (the script sorts them by name). The deployment sets all or none of the sender's: it refuses one without its pair and names the missing one, never a value,
    and writes `SITE_URL` itself from `SITE_DOMAIN`. **Undo:** delete the values at GitHub; the next deployment sends none and the service only logs again.
 8. **The deployment** of the first release after `0.2.7` ([the service's guide, section 5](./service-deployment.md#5-deploy-check-roll-back)). The check: the service starts (a part of the sender's settings is refused at start, by name), and the admin area's **Emails** page loads.
-9. **The subscription of the API to the events,** only now (SNS asks for the confirmation once, and the route exists only in the API that holds the secret). Export the secret from `.env.production` without printing it, then apply, reading the plan first (**1 to add**: the subscription):
+9. **The subscription of the API to the events,** only now (SNS asks for the confirmation once, and the route exists only in the API that holds the secret). Add `site_url = "https://<SITE_DOMAIN>"` to `production.tfvars`, export the secret from `.env.production` without printing it, then apply, reading the plan first (**1 to add**: the subscription, and nothing else):
 
    ```bash
    export TF_VAR_email_events_secret="$(sed -n 's/^EMAIL_EVENTS_SECRET=//p' ../../service/.env.production)"
    ```
 
    ```bash
-   terraform plan -var environment=production -var email_domain=<SITE_DOMAIN> -var site_url=https://<SITE_DOMAIN> -out events.tfplan
+   terraform plan -var-file=production.tfvars -out events.tfplan
    ```
 
    ```bash
    terraform apply events.tfplan
    ```
 
-   The check: SNS console, Topics, the topic `quaerentor-production-email-events`, Subscriptions: the status is **Confirmed** (the API confirmed it by itself). If it says *Pending confirmation*, the API of step 8 had not the secret: deploy it and select the subscription, Request confirmation. A `site_url` with the Google variables of section 7 also means giving those, or the plan takes Google out. **Undo:** a plan without the secret destroys the subscription.
+   The check: SNS console, Topics, the topic `quaerentor-production-email-events`, Subscriptions: the status is **Confirmed** (the API confirmed it by itself). If it says *Pending confirmation*, the API of step 8 had not the secret: deploy it and select the subscription, Request confirmation. **Undo:** a plan made in a shell without the secret exported destroys the subscription (read every plan).
 10. **The check of the service's own emails:** make a notification of a test account that reaches its email (the settings, the security group: change the password), and look at the **Emails** page: the email is listed, and **delivered** once SES says so. Record it in the log with no address.
-11. **The switch of the pool's sender** (the codes): count the users of the pool before (the admin area's **Users** total, or `aws cognito-idp describe-user-pool --user-pool-id <id> --query UserPool.EstimatedNumberOfUsers`), then plan:
+11. **The switch of the pool's sender** (the codes), **only after AWS has granted production access and the domain is Verified**: count the users of the pool before (the admin area's **Users** total, or `aws cognito-idp describe-user-pool --user-pool-id <id> --query UserPool.EstimatedNumberOfUsers`), then plan:
 
     ```bash
-    terraform plan -var environment=production -var email_domain=<SITE_DOMAIN> -var pool_email_sender=SES -out switch.tfplan
+    terraform plan -var-file=production.tfvars -out switch.tfplan
     ```
 
-    Read it: **1 to change** (the pool: only its `email_configuration`, from `COGNITO_DEFAULT` to `DEVELOPER`, with the domain's identity), **0 to destroy**, nothing `must be replaced`. Apply it. The check, as the task's: sign up with a test address from outside the account: the code arrives **from `no-reply@<SITE_DOMAIN>`**, and the message's original source (Gmail: Show original) says `dkim=pass`, `spf=pass`, `dmarc=pass`;
-    then count the users again: the same, and the accounts sign in as before. Record it in [the log of 16.7](../development-plan/phases/phase-16-service-hosting/16.7.log.md) with no address. **Undo:** apply again without `-var pool_email_sender`: the pool goes back to Cognito's sender, and no account is touched.
+    With `pool_email_sender = "SES"` added to `production.tfvars` first. Read it: **1 to change** (the pool: only its `email_configuration`, from `COGNITO_DEFAULT` to `DEVELOPER`, with the domain's identity), **0 to destroy**, nothing `must be replaced`. Apply it. The check, as the task's: sign up with a test address from outside the account: the code arrives **from `no-reply@<SITE_DOMAIN>`**, and the message's original source (Gmail: Show original) says `dkim=pass`, `spf=pass`, `dmarc=pass`;
+    then count the users again: the same, and the accounts sign in as before. Record it in [the log of 16.7](../development-plan/phases/phase-16-service-hosting/16.7.log.md) with no address. **Undo:** take the line `pool_email_sender` out of `production.tfvars`, plan and apply: the pool goes back to Cognito's sender, and no account is touched.
 12. **The values for the environment `production`,** in one list (all optional: with none a deployment does what it does today):
 
     | Name | Kind | From |
@@ -434,4 +435,6 @@ bounces and complaints need the API of the next release after `0.2.7`, with the 
     | `COGNITO_ADMIN_ACCESS_KEY_ID`, `COGNITO_ADMIN_SECRET_ACCESS_KEY` | secret | step 5; both |
 
 The key of the API (`SES_ACCESS_KEY_ID`) may send from the one address through the domain's identity and the configuration set, and do nothing else of SES or of the account. The state of the pool holds it and the subscription's secret, as it holds the client's: keep the bucket private.
-The key is rotated by `terraform apply -replace='aws_iam_access_key.email_sender[0]'`, then step 7 and a deployment.
+The key is rotated by a plan that replaces it, read and applied: `terraform plan -var-file=production.tfvars -replace='aws_iam_access_key.email_sender[0]' -out rotate.tfplan`. The old key stops working at the apply and the new one reaches the server with the next deployment: put the new
+`SES_ACCESS_KEY_ID` and `SES_SECRET_ACCESS_KEY` in `.env.production` in place of the old lines, send them as in step 7 (those two names; the secret of the events stays), and deploy at once; an email that fails meanwhile is tried again by the queue.
+The secret of the events is rotated the other way round: a new value in `.env.production`, sent and deployed, then `TF_VAR_email_events_secret` with it and a plan with `-replace='aws_sns_topic_subscription.api[0]'` (the subscription's address is not compared by a plan, because SNS hides its password).
