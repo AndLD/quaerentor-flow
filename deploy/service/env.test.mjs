@@ -156,6 +156,59 @@ describe('the search engines (14.13)', () => {
   })
 })
 
+describe("the runner's clean-up of the candidates (I-176)", () => {
+  const on = { SERVICE_CANDIDATES_CLEANUP_ENABLED: 'true', SERVICE_CANDIDATES_CLEANUP_DAYS: '14' }
+
+  it('is off with nothing set or both empty: no line, so the runner keeps its defaults', () => {
+    for (const values of [
+      full,
+      { ...full, SERVICE_CANDIDATES_CLEANUP_ENABLED: '', SERVICE_CANDIDATES_CLEANUP_DAYS: '' }
+    ])
+      assert.doesNotMatch(serviceValues(example, values), /CLEANUP/)
+  })
+
+  it("passes both on under the runner's names, and never under the service's own", () => {
+    const values = serviceValues(example, { ...full, ...on })
+    assert.match(values, /^CANDIDATES_CLEANUP_ENABLED=true$/m)
+    assert.match(values, /^CANDIDATES_CLEANUP_DAYS=14$/m)
+    assert.doesNotMatch(values, /SERVICE_CANDIDATES/)
+  })
+
+  it('passes each on alone', () => {
+    const switched = serviceValues(example, { ...full, SERVICE_CANDIDATES_CLEANUP_ENABLED: 'false' })
+    assert.match(switched, /^CANDIDATES_CLEANUP_ENABLED=false$/m)
+    assert.doesNotMatch(switched, /CANDIDATES_CLEANUP_DAYS/)
+    const days = serviceValues(example, { ...full, SERVICE_CANDIDATES_CLEANUP_DAYS: '90' })
+    assert.match(days, /^CANDIDATES_CLEANUP_DAYS=90$/m)
+    assert.doesNotMatch(days, /CANDIDATES_CLEANUP_ENABLED/)
+  })
+
+  it("does not read the names of the VM's process, which the same environment holds", () => {
+    const values = serviceValues(example, {
+      ...full,
+      CANDIDATES_CLEANUP_ENABLED: 'true',
+      CANDIDATES_CLEANUP_DAYS: '7'
+    })
+    assert.doesNotMatch(values, /CLEANUP/)
+  })
+
+  for (const value of ['yes', 'TRUE', '1', 'on'])
+    it(`refuses the switch ${value}`, () => {
+      assert.throws(
+        () => serviceValues(example, { ...full, SERVICE_CANDIDATES_CLEANUP_ENABLED: value }),
+        /SERVICE_CANDIDATES_CLEANUP_ENABLED/
+      )
+    })
+
+  for (const value of ['0', '-3', '1.5', 'thirty', '30 days', '1000000'])
+    it(`refuses ${value} days`, () => {
+      assert.throws(
+        () => serviceValues(example, { ...full, SERVICE_CANDIDATES_CLEANUP_DAYS: value }),
+        /SERVICE_CANDIDATES_CLEANUP_DAYS/
+      )
+    })
+})
+
 describe("the alarm chat's two values (I-102)", () => {
   const chat = { ALARM_TELEGRAM_TOKEN: '123456:alarm-token', ALARM_TELEGRAM_CHAT: '-100500' }
 

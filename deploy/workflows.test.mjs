@@ -167,6 +167,25 @@ describe('deploy.yml, the service', () => {
     }
   })
 
+  it("shares no name with the VM's process, whose variables the same environment holds (I-176)", () => {
+    const vm = new Set(parseEnvFile(readFileSync(EXAMPLE, 'utf8')).keys())
+    // GEMINI_MODEL, GEMINI_FALLBACK_MODEL and LOG_LEVEL are shared by design: the same value serves both
+    const shared = names.filter(
+      (name) => vm.has(name) && !['GEMINI_MODEL', 'GEMINI_FALLBACK_MODEL', 'LOG_LEVEL'].includes(name)
+    )
+    assert.deepEqual(shared, [])
+    assert.ok(
+      vm.has('CANDIDATES_CLEANUP_ENABLED') && vm.has('CANDIDATES_CLEANUP_DAYS'),
+      "the VM's process keeps its names"
+    )
+    assert.doesNotMatch(job, /^ +CANDIDATES_CLEANUP_(ENABLED|DAYS): /m, 'the service never reads the VM names')
+    assert.match(
+      job,
+      /^ {10}SERVICE_CANDIDATES_CLEANUP_ENABLED: \$\{\{ vars\.SERVICE_CANDIDATES_CLEANUP_ENABLED \}\}$/m
+    )
+    assert.match(job, /^ {10}SERVICE_CANDIDATES_CLEANUP_DAYS: \$\{\{ vars\.SERVICE_CANDIDATES_CLEANUP_DAYS \}\}$/m)
+  })
+
   it('builds on both platforms, and gives the server a token that only reads', () => {
     assert.match(service, /runner: ubuntu-24\.04-arm/)
     assert.match(job, /^ {4}permissions:\n {6}contents: read\n {6}packages: read$/m)
