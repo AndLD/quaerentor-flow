@@ -15,7 +15,7 @@ export function BlockedSitesDetails({
   const t = useTranslations('Bots.criteria')
   return (
     <details className="grid gap-2" open={error !== undefined || undefined}>
-      <summary className="tap-line cursor-pointer text-sm font-medium">{t('blocked')}</summary>
+      <summary className="tap-line cursor-pointer text-sm font-medium">{t('blockedOptional')}</summary>
       <TextAreaField
         name="blocked"
         label={t('blocked')}

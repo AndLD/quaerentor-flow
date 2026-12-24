@@ -1,4 +1,4 @@
-import { isOfRussia, outletDomainOf } from '@quaerentor/kernel'
+import { isOfRussia, normalizeLink, outletDomainOf } from '@quaerentor/kernel'
 
 /** What a run asks of an item to know whether it belongs to Russia: the host it comes from, its link, and the feed that found it, if any. */
 export interface ItemOfRussia {
@@ -41,12 +41,22 @@ export class RussiaRule {
   leavesOut({ source, link, finder }: ItemOfRussia): boolean {
     if (finder !== undefined && this.feeds.has(finder)) return false
     if (!this.appliesTo(source)) return false
-    this.links.add(link)
+    this.links.add(normalizedOrSame(link))
     return true
   }
 
   /** How many links the run left out. */
   get leftOut(): number {
     return this.links.size
+  }
+}
+
+/** The link as the same-link check knows it, so that one story under two addresses counts once; a text that is no link counts as it is. */
+function normalizedOrSame(link: string): string {
+  try {
+    return normalizeLink(link)
+  } catch {
+    // normalizeLink throws only a DomainRuleViolation, for a text that is not a link to a web page
+    return link
   }
 }

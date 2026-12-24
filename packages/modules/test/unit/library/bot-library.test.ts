@@ -148,6 +148,17 @@ describe("the choice of a bot's sources from the library", () => {
     ])
   })
 
+  it('tells a site and a feed that belong to Russia, by their ending and by the list (I-94)', async () => {
+    const botId = await botOf(ANN)
+    await controller.add(ANN, botId, { kind: 'outlet', address: 'https://www.tass.com/', name: 'TASS', private: true })
+    await controller.add(ANN, botId, { kind: 'feed', address: 'https://lenta.ru/rss/', name: 'Lenta', private: true })
+    await controller.add(ANN, botId, { kind: 'feed', address: 'https://grid.example/rss', name: 'Grid', private: true })
+
+    const told = Object.fromEntries((await controller.list(ANN, botId)).sources.map((s) => [s.address, s.ofRussia]))
+
+    expect(told).toEqual({ 'tass.com': true, 'https://lenta.ru/rss/': true, 'https://grid.example/rss': false })
+  })
+
   it('keeps a site in the set of the bot by its registrable domain, those the runs found marked, and takes it off', async () => {
     const botId = await botOf(ANN)
     const added = await controller.add(ANN, botId, {
@@ -163,6 +174,7 @@ describe("the choice of a bot's sources from the library", () => {
     repository.uses.forEach((use) => (use.found = true))
 
     expect((await controller.list(ANN, botId)).sources[0]?.found).toBe(true)
+    expect((await controller.list(ANN, botId)).sources[0]?.ofRussia).toBe(false)
     expect((await controller.remove(ANN, botId, { kind: 'outlet', address: 'grid.example' })).sources).toEqual([])
   })
 
@@ -261,7 +273,15 @@ describe("the choice of a bot's sources from the library", () => {
     const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository, { now: () => at }))
 
     expect((await old.list(ANN, bot.value.id)).sources).toEqual([
-      { kind: 'feed', address: 'http://old.example/rss', name: 'old.example', dead: false, off: false, found: false }
+      {
+        kind: 'feed',
+        address: 'http://old.example/rss',
+        name: 'old.example',
+        dead: false,
+        off: false,
+        found: false,
+        ofRussia: false
+      }
     ])
     await old.remove(ANN, bot.value.id, { kind: 'feed', address: 'http://old.example/rss' })
     expect(await sourcesOf(bot.value.id)).toEqual([expect.objectContaining({ feeds: [] })])

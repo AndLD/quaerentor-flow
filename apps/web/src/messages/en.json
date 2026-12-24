@@ -1137,7 +1137,8 @@
         "noSource": "Switch on at least one source."
       },
       "library": "Choose feeds and sites from the library",
-      "topicsUsedUnlimited": "Topics used: {used}, no limit"
+      "topicsUsedUnlimited": "Topics used: {used}, no limit",
+      "blockedOptional": "Blocked sites (optional)"
     },
     "post": {
       "look": "Language and topics",

@@ -122,6 +122,34 @@ describe('the form of the search criteria', () => {
     })
   })
 
+  it('takes a whole ending among the blocked sites, even one in Cyrillic, and keeps the option of Russia as it was (I-94)', async () => {
+    const asked = stubApi({ [ROUTE]: () => json(richBot) })
+    renderIn('en', form())
+
+    type(screen.getByLabelText('Blocked sites'), 'ads.example\n.RU\n.рф')
+    press('Save')
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]).toMatchObject({
+      body: { configuration: { sources: { blocked: ['ads.example', '.ru', '.xn--p1ai'], leaveOutRussia: false } } }
+    })
+  })
+
+  it('names the line of the blocked sites that is neither a domain nor an ending (I-94)', () => {
+    const asked = stubApi({})
+    renderIn('en', form())
+
+    type(screen.getByLabelText('Blocked sites'), 'ads.example\nru')
+    press('Save')
+
+    expect(screen.getByLabelText('Blocked sites')).toHaveAccessibleDescription(
+      'Line 2 is neither a domain such as example.com nor an ending such as .ru.'
+    )
+    expect(asked).toEqual([])
+  })
+
   it.each([
     ['en', 'Topic 1', 'Search queries', 'Save', 'Query 2 is longer than 400 characters. Make it shorter.'],
     ['uk', 'Тема 1', 'Пошукові запити', 'Зберегти', 'Запит 2 довший за 400 символів. Скоротіть його.']

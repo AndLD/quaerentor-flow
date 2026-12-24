@@ -100,7 +100,10 @@ describe('a bot from a sentence', () => {
       [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'ready', proposal }),
       'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201)
     })
-    renderIn('en', <IdeaCard mode={{ ...mode, ready: false, closed: true }} ownKey timeZone="Europe/Berlin" botLimit={1} />)
+    renderIn(
+      'en',
+      <IdeaCard mode={{ ...mode, ready: false, closed: true }} ownKey timeZone="Europe/Berlin" botLimit={1} />
+    )
     await ask('Your bot, as proposed')
     press('Make the bot')
 
@@ -199,7 +202,10 @@ describe('a bot from a sentence', () => {
   })
 
   it('asks first where the user lives, where the key of the service would be spent', () => {
-    renderIn('en', <IdeaCard mode={{ ...mode, residence: 'unanswered' }} ownKey={false} timeZone="Europe/Berlin" botLimit={1} />)
+    renderIn(
+      'en',
+      <IdeaCard mode={{ ...mode, residence: 'unanswered' }} ownKey={false} timeZone="Europe/Berlin" botLimit={1} />
+    )
     expect(screen.getByRole('button', { name: 'No, I live elsewhere' })).toBeInTheDocument()
     expect(screen.queryByLabelText('What do you want to follow?')).not.toBeInTheDocument()
   })
@@ -207,10 +213,53 @@ describe('a bot from a sentence', () => {
   it.each([{ regionRefused: true }, { closed: true }, { ready: false }, { residence: 'inside' as const }])(
     "is not shown where neither the user's key nor the service's may be spent (%o)",
     (barred) => {
-      const { container } = renderIn('en', <IdeaCard mode={{ ...mode, ...barred }} ownKey={false} timeZone="Europe/Berlin" botLimit={1} />)
+      const { container } = renderIn(
+        'en',
+        <IdeaCard mode={{ ...mode, ...barred }} ownKey={false} timeZone="Europe/Berlin" botLimit={1} />
+      )
       expect(container).toBeEmptyDOMElement()
     }
   )
+})
+
+describe('the proposal of a bot in Russian (I-94)', () => {
+  const russian = { ...proposal, language: 'ru' as const }
+  const routes = {
+    'POST /api/bot-ideas': answered({ state: 'thinking' }),
+    [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'ready', proposal: russian }),
+    'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201)
+  }
+
+  it('offers to leave out media from Russia to a user from Ukraine, and sends it with the blocked sites', async () => {
+    const asked = stubApi(routes)
+    renderIn('en', <IdeaCard mode={mode} ownKey timeZone="Europe/Uzhgorod" botLimit={1} onCreated={jest.fn()} />)
+    await ask('Your bot, as proposed')
+
+    fireEvent.click(screen.getByLabelText('Leave out media from Russia'))
+    type('Blocked sites', 'spam.example\n.ru')
+    press('Make the bot')
+
+    await waitFor(() => {
+      expect(asked.find(({ path }) => path === '/api/bots')).toMatchObject({
+        body: { configuration: { sources: { leaveOutRussia: true, blocked: ['spam.example', '.ru'] } } }
+      })
+    })
+  })
+
+  it('offers it to nobody else, and refuses a blocked line that is no domain', async () => {
+    const asked = stubApi(routes)
+    renderIn('en', <IdeaCard mode={mode} ownKey timeZone="Europe/Berlin" botLimit={1} onCreated={jest.fn()} />)
+    await ask('Your bot, as proposed')
+    expect(screen.queryByLabelText('Leave out media from Russia')).not.toBeInTheDocument()
+
+    type('Blocked sites', 'ru')
+    press('Make the bot')
+
+    expect(screen.getByLabelText('Blocked sites')).toHaveAccessibleDescription(
+      'Line 1 of the blocked sites is neither a domain such as example.com nor an ending such as .ru.'
+    )
+    expect(asked.find(({ path }) => path === '/api/bots')).toBeUndefined()
+  })
 })
 
 describe('the parts of a proposal', () => {
@@ -289,7 +338,10 @@ describe('the parts of a proposal', () => {
         'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201),
         [`POST /api/bots/${BOT_ID}/runs/test`]: () => json({ id: RUN_ID })
       })
-      renderIn('en', <IdeaCard mode={{ ...mode, wider }} ownKey={false} timeZone="Europe/Berlin" botLimit={1} offersTest />)
+      renderIn(
+        'en',
+        <IdeaCard mode={{ ...mode, wider }} ownKey={false} timeZone="Europe/Berlin" botLimit={1} offersTest />
+      )
       await ask(told)
       expect(screen.getByText(caveat)).toBeInTheDocument()
 

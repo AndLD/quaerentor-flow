@@ -100,7 +100,7 @@ describe("the choice of a bot's sources", () => {
     expect(library.getByText('Added')).toBeInTheDocument()
   })
 
-  it('says beside a source of Russia what the option does to it: the user\'s own is read, a found one is left out', () => {
+  it("says beside a source of Russia what the option does to it: the user's own is read, a found one is left out", () => {
     const own: BotSource = { ...added, address: 'https://lenta.ru/rss', name: 'Lenta', ofRussia: true }
     const found: BotSource = { ...chosen, address: 'rt.com', name: 'RT', ofRussia: true }
     renderIn('en', editor([own, found, chosen], [grid, site], true))
