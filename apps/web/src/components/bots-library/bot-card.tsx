@@ -47,7 +47,7 @@ export function BotCard({ bot, className }: { bot: PublicBotCard; className?: st
     <article
       data-testid="bot-card"
       className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-lg border bg-card text-card-foreground',
+        'relative flex h-full min-w-0 flex-col overflow-hidden rounded-lg border bg-card text-card-foreground',
         className
       )}
     >
@@ -72,7 +72,7 @@ export function BotCard({ bot, className }: { bot: PublicBotCard; className?: st
             <CardImage src={bot.image} className="size-full object-cover" fallback={initial} />
           )}
         </div>
-        <h3 className="text-lg leading-snug font-semibold break-words">
+        <h3 className="text-lg leading-snug font-semibold [overflow-wrap:anywhere]">
           {/* The whole card is the link's target, so that a finger finds it */}
           <Link href={botPagePath(bot.id)} className="underline-offset-4 after:absolute after:inset-0 hover:underline">
             {bot.name}
@@ -83,14 +83,16 @@ export function BotCard({ bot, className }: { bot: PublicBotCard; className?: st
             {bot.tags.map((tag) => (
               <li
                 key={tag}
-                className="rounded-full bg-secondary px-2 py-0.5 text-xs break-all text-secondary-foreground"
+                className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground [overflow-wrap:anywhere]"
               >
                 {tag}
               </li>
             ))}
           </ul>
         )}
-        {bot.description !== '' && <p className="text-sm break-words text-muted-foreground">{bot.description}</p>}
+        {bot.description !== '' && (
+          <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{bot.description}</p>
+        )}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-1 text-sm text-muted-foreground">
           <span data-testid="bot-card-language" lang={bot.language}>
             {LOCALE_NAMES[bot.language]}

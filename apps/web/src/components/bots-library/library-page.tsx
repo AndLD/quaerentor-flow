@@ -194,9 +194,9 @@ export function LibraryPage({ answer, state }: { answer: LibraryAnswer; state: L
           <p className="text-sm text-muted-foreground" data-testid="library-count" role="status">
             {t('found', { count: answer.total })}
           </p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {answer.cards.map((bot) => (
-              <li key={bot.id}>
+              <li key={bot.id} className="min-w-0">
                 <BotCard bot={bot} />
               </li>
             ))}
