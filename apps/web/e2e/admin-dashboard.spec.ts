@@ -114,7 +114,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await adminOf(page, language, ['dashboard.view'])
       await page.goto(`/${language}/admin/dashboard`)
 
-      const button = page.getByRole('heading', { name: text.queues }).getByRole('button')
+      const button = page.getByRole('region', { name: text.queues }).getByRole('button')
       const table = page.getByRole('table', { name: text.queuesTable })
       await expect(button).toHaveAttribute('aria-expanded', 'false')
       await expect(table).toBeHidden()

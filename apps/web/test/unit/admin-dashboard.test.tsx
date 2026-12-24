@@ -206,7 +206,8 @@ describe('the dashboard of the admin area', () => {
       runners: 1,
       ...figures
     })
-    const heading = (): HTMLElement => screen.getByRole('heading', { name: /^Queues/ })
+    const fold = (at = 0): HTMLElement =>
+      within(screen.getAllByRole('region', { name: 'Queues' })[at] ?? document.body).getByRole('button')
     const withQueues = async (queues: AdminDashboard['queues']): Promise<void> => {
       reads({ ...dashboard, queues })
       renderIn('en', await DashboardPage({ params: page() }))
@@ -215,7 +216,7 @@ describe('the dashboard of the admin area', () => {
     it('opens folded, and opens and folds again by a press of its heading', async () => {
       renderIn('en', await DashboardPage({ params: page() }))
 
-      const button = within(heading()).getByRole('button')
+      const button = fold()
       expect(button).toHaveAttribute('aria-expanded', 'false')
       expect(screen.queryByRole('table', { name: 'The queues and their jobs' })).not.toBeInTheDocument()
 
@@ -232,7 +233,7 @@ describe('the dashboard of the admin area', () => {
     it('is a button that the keyboard reaches and presses, and it controls the table', async () => {
       renderIn('en', await DashboardPage({ params: page() }))
 
-      const button = within(heading()).getByRole('button')
+      const button = fold()
       // A native button of no form: Tab focuses it, and Enter and Space press it as a click
       expect(button.tagName).toBe('BUTTON')
       expect(button).toHaveAttribute('type', 'button')
@@ -245,33 +246,31 @@ describe('the dashboard of the admin area', () => {
     it('says in one line, folded, that failed jobs wait: the count over all queues', async () => {
       await withQueues([queueRow('a', { failed: 2 }), queueRow('b', { failed: 1 }), queueRow('c')])
 
-      expect(heading()).toHaveTextContent('Queues · 3 failed jobs')
-      expect(heading()).not.toHaveTextContent('no runner')
+      expect(fold()).toHaveTextContent('3 failed jobs')
+      expect(fold()).not.toHaveTextContent('no runner')
       expect(screen.queryByRole('table', { name: 'The queues and their jobs' })).not.toBeInTheDocument()
     })
 
     it('says in one line, folded, that no runner takes a queue, naming it', async () => {
       await withQueues([queueRow('a', { runners: 0 }), queueRow('b'), queueRow('c', { runners: 0, waiting: 4 })])
 
-      expect(heading()).toHaveTextContent('Queues · no runner takes: a, c')
-      expect(heading()).not.toHaveTextContent('failed')
+      expect(fold()).toHaveTextContent('no runner takes: a, c')
+      expect(fold()).not.toHaveTextContent('failed')
     })
 
     it('says both alarms together, and the queue server that does not answer', async () => {
       await withQueues([queueRow('a', { failed: 1, runners: 0 })])
-      expect(heading()).toHaveTextContent('Queues · 1 failed job; no runner takes: a')
+      expect(fold()).toHaveTextContent('1 failed job; no runner takes: a')
 
       reads({ ...dashboard, queues: [] })
       renderIn('en', await DashboardPage({ params: page() }))
-      expect(screen.getAllByRole('heading', { name: /^Queues/ })[1]).toHaveTextContent(
-        'Queues · The queue server does not answer.'
-      )
+      expect(fold(1)).toHaveTextContent('The queue server does not answer.')
     })
 
     it('says that nothing needs attention when no queue fails and every queue is taken', async () => {
       await withQueues([queueRow('a', { waiting: 3, active: 1 }), queueRow('b')])
 
-      expect(heading()).toHaveTextContent('Queues · 2 queues, nothing needs attention')
+      expect(fold()).toHaveTextContent('2 queues, nothing needs attention')
     })
   })
 
@@ -350,7 +349,8 @@ describe('the dashboard of the admin area', () => {
     renderIn('en', await DashboardPage({ params: page() }))
     expect(screen.getByText('No run failed today.')).toBeInTheDocument()
     expect(screen.getByText('No failed job.')).toBeInTheDocument()
-    expect(screen.getByText('The queue server does not answer.')).toBeInTheDocument()
+    // Folded, the heading still says it
+    expect(screen.getByRole('button', { name: 'The queue server does not answer.' })).toBeInTheDocument()
   })
 
   it('retries a job, drops one after a confirmation, and tells a refusal', async () => {

@@ -4,7 +4,7 @@ import type { AdminDashboard, FailedRun, QueueHealth, ServiceHealth, UsageSeries
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { type Column, DataTable } from '@/components/data/data-table'
-import { Fold } from '@/components/ui/fold'
+import { FoldedAtFirst } from '@/components/ui/fold'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { Link } from '@/i18n/navigation'
 import { UsageCharts } from './usage-charts'
@@ -98,9 +98,16 @@ function QueuesFold({ queues }: { queues: QueueHealth[] }): JSX.Element {
   const t = useTranslations('AdminDashboard.queues')
   const { text, alert } = useQueuesSummary({ queues })
   return (
-    <Fold title={t('title')} summary={text} alert={alert}>
-      <Queues queues={queues} />
-    </Fold>
+    <Section id="queues" title={t('title')}>
+      <FoldedAtFirst
+        clamped={false}
+        title={
+          <span className={alert ? 'font-medium text-destructive' : 'font-normal text-muted-foreground'}>{text}</span>
+        }
+      >
+        <Queues queues={queues} />
+      </FoldedAtFirst>
+    </Section>
   )
 }
 
