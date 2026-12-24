@@ -62,8 +62,8 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 7d | tasks | `I-114`, `I-115`, `I-116`, `I-105`, `I-124`, `I-171` | 6 | — | 12 | 3% | Sonnet 5.5 at high effort | ✅ |
 | 8 | cut | `0.2.6` | 7, 7b, 7c, 7d | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 9 | tasks | `I-92`, `I-94`, `I-91`, `I-172`, `I-173`, `I-175`, `I-176`, `I-177` | 8 | — | 17 | 4.25% | Sonnet 5.5 at high effort | ✅ |
-| 10 | cut | `0.2.7` | 9 | — | 1 | 0.7% | Sonnet 5.5 | 🟡 |
-| 11 | tasks | `16.7` | 10 | one sitting of the owner in AWS | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
+| 10 | cut | `0.2.7` | 9 | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
+| 11 | tasks | `16.7` | 10 | one sitting of the owner in AWS | 3 | 0.8% | Sonnet 5.5 at high effort | 🟡 |
 | 12 | tasks | `21.17`, `16.9` | 11 | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.

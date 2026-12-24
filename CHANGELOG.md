@@ -6,6 +6,26 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-24
+
+Migration note: [docs/migrations/0.2.7.md](docs/migrations/0.2.7.md)
+
+### Added
+
+- the website, its emails and its sign-in are in Russian, the third language beside Ukrainian and English: every page of the website, the cabinet and the admin area, the documentation, the legal pages (a translation that says the Ukrainian version counts, and is no new version), the emails of the notifications and, once the sign-in's function is applied to the user pool with the email sender (task 16.7), the codes of the sign-in; until then an account in Russian gets the codes in Ukrainian. An account may choose Russian at the sign-up, in the settings and with Google. A browser set to Russian still opens the website in Ukrainian; Russian opens by the person's own choice. The admins may write the texts, the questions, the testimonials and the notices in Russian too: where there is none, a person in Russian reads the Ukrainian one. The replies of the service's Telegram bots are in Russian too for a person whose Telegram is in Russian, where they were in English.
+- A bot can write its posts in Russian, the third language of a bot beside Ukrainian and English. Its instructions, its check of the language (the letters і, ї, є, ґ are the sign, as ё, ы, э, ъ are for a Ukrainian bot), the summary, the dates and weekdays, the template of a new channel ("Главное за {date}", "Коротко:") and the sample post of the editor are in Russian. A new bot in Russian reads the edition of Google News for Ukraine in Russian, a sentence in Russian offers a bot in Russian, and a bot that exists changes its language in its settings. Nothing from Russia is left out unless the bot's user turns on the option "Leave out media from Russia".
+- a bot has the option "Leave out media from Russia", off until its user turns it on. It keeps every address in `.ru`, `.su` and `.рф`, and the outlets of Russia under another ending that a list of the service names (each with the plain fact it stands on: where the outlet is registered), out of Google News, the web search and the feeds of the bot, and out of the outlets its runs find. A site or a feed that the user added by hand is read all the same, and the page of sources says so beside it. The making of a bot in Russian offers the option to a user from Ukraine (by the time zone), with its reason in plain words; the bot's page of sources holds it for everybody; a bot that turns to Russian gets a hint that leads there. The field of blocked sites is shown closed in the making of a bot and takes a whole ending such as `.ru` besides a domain. The page of a run counts the links the option left out.
+
+### Changed
+
+- the menu of the admin area is in named groups (users and access, bots and their runs, search and sources, the service), on the desktop and on a phone, and a group with no page the admin may open is left out.
+
+### Fixed
+
+- the notice to the admins of a blocked data request says why in words, in Ukrainian and English, in the bell and in the email, and not as a code. It names the registrable domain, so the subdomains of one domain are one notice a day. At most 10 notices a day are sent; the first call of the next day adds one notice of how many more domains were held back.
+- the deployment of the service sends the runner the clean-up of the candidate records of the runs, so it can be turned on on the server: set the variables `SERVICE_CANDIDATES_CLEANUP_ENABLED` (`true`) and `SERVICE_CANDIDATES_CLEANUP_DAYS` (the age in days, 30 when empty) of the environment `production`, which the VM's process does not read. It stays off while they are empty.
+- the website no longer logs a "permission denied" error for each try to keep the words of the landing page in its cache on disk.
+
 ## [0.2.6] - 2026-12-24
 
 Migration note: [docs/migrations/0.2.6.md](docs/migrations/0.2.6.md)
@@ -366,7 +386,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.7...HEAD
+[0.2.7]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.3...v0.2.4
