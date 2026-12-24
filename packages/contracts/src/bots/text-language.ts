@@ -1,6 +1,6 @@
 import { BOT_LANGUAGE, type BotLanguage } from './configuration-terms.js'
 
-// Which language a text of a post looks to be in, by its letters alone (I-93), as the feeds are told (0.1.0's issue I-20). It is a caution,
+// Which language a text of a post looks to be in, by its letters alone (I-93, I-92), as the feeds are told (0.1.0's issue I-20). It is a caution,
 // never a rule: what says nothing for sure gets none.
 
 /** The letters of Russian that Ukrainian does not use, and those of Ukrainian that Russian does not. */
@@ -34,12 +34,14 @@ export function foreignLanguageOf(text: string, language: BotLanguage): TextLook
   const latin = words.filter((word) => !CYRILLIC.test(word) && LATIN.test(word))
   if (cyrillic.length > 0) {
     const told = cyrillicLooks(cyrillic)
+    // Ukrainian and Russian are told from each other by the letters only one has (I-92); the other's letters are the sign
     if (language === BOT_LANGUAGE.Ukrainian) return told === TEXT_LOOKS.Russian ? told : undefined
+    if (language === BOT_LANGUAGE.Russian) return told === TEXT_LOOKS.Ukrainian ? told : undefined
     const sure = cyrillic.some((word) => word.length >= SURE_WORD) && cyrillic.length >= latin.length
     return sure ? (told ?? TEXT_LOOKS.Cyrillic) : undefined
   }
   if (language === BOT_LANGUAGE.English) return undefined
-  // A Latin name is at home in a Ukrainian post: two words of which one is no name are a sentence of another language
+  // A Latin name is at home in a Ukrainian or a Russian post: two words of which one is no name are a sentence of another language
   const sentence = latin.length >= 2 && latin.some((word) => PLAIN_WORD.test(word))
   return sentence ? TEXT_LOOKS.English : undefined
 }

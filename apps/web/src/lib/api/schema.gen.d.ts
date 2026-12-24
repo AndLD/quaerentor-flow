@@ -3887,7 +3887,7 @@ export interface operations {
                     email: string;
                     password: string;
                     /** @enum {string} */
-                    language: "uk" | "en";
+                    language: "uk" | "en" | "ru";
                     /** @constant */
                     acceptsTerms: true;
                 };
@@ -4442,7 +4442,7 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     /** @enum {string} */
-                    language?: "uk" | "en";
+                    language?: "uk" | "en" | "ru";
                     timeZone?: string;
                     onboardingDone?: boolean;
                     tourDone?: boolean;
@@ -5582,7 +5582,7 @@ export interface operations {
                     configuration: {
                         description: string;
                         /** @enum {string} */
-                        language?: "uk" | "en";
+                        language?: "uk" | "en" | "ru";
                         timeZone?: string;
                         topics: {
                             id: string;
@@ -5924,7 +5924,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -6300,7 +6300,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -6658,7 +6658,7 @@ export interface operations {
                     configuration: {
                         description: string;
                         /** @enum {string} */
-                        language: "uk" | "en";
+                        language: "uk" | "en" | "ru";
                         timeZone: string;
                         topics: {
                             id: string;
@@ -7000,7 +7000,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -7424,7 +7424,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -7789,7 +7789,7 @@ export interface operations {
                             configuration: {
                                 description: string;
                                 /** @enum {string} */
-                                language: "uk" | "en";
+                                language: "uk" | "en" | "ru";
                                 timeZone: string;
                                 topics: {
                                     id: string;
@@ -8112,7 +8112,7 @@ export interface operations {
                             configuration: {
                                 description: string;
                                 /** @enum {string} */
-                                language: "uk" | "en";
+                                language: "uk" | "en" | "ru";
                                 timeZone: string;
                                 topics: {
                                     id: string;
@@ -8429,7 +8429,7 @@ export interface operations {
                         base: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -8781,7 +8781,7 @@ export interface operations {
                     configuration: {
                         description: string;
                         /** @enum {string} */
-                        language: "uk" | "en";
+                        language: "uk" | "en" | "ru";
                         timeZone: string;
                         topics: {
                             id: string;
@@ -9112,7 +9112,7 @@ export interface operations {
                             configuration: {
                                 description: string;
                                 /** @enum {string} */
-                                language: "uk" | "en";
+                                language: "uk" | "en" | "ru";
                                 timeZone: string;
                                 topics: {
                                     id: string;
@@ -9435,7 +9435,7 @@ export interface operations {
                             configuration: {
                                 description: string;
                                 /** @enum {string} */
-                                language: "uk" | "en";
+                                language: "uk" | "en" | "ru";
                                 timeZone: string;
                                 topics: {
                                     id: string;
@@ -9752,7 +9752,7 @@ export interface operations {
                         base: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -10171,7 +10171,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -10523,7 +10523,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    language: "uk" | "en";
+                    language: "uk" | "en" | "ru";
                     timeZone: string;
                     topics: {
                         id: string;
@@ -10801,7 +10801,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -11177,7 +11177,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -11553,7 +11553,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -13099,7 +13099,7 @@ export interface operations {
                 "application/json": {
                     sentence: string;
                     /** @enum {string} */
-                    language?: "uk" | "en";
+                    language?: "uk" | "en" | "ru";
                     timeZone: string;
                 };
             };
@@ -13121,7 +13121,7 @@ export interface operations {
                             name: string;
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             lookBackHours: number;
                             topics: {
                                 name: string;
@@ -13195,7 +13195,7 @@ export interface operations {
                             name: string;
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             lookBackHours: number;
                             topics: {
                                 name: string;
@@ -14703,7 +14703,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
@@ -18020,7 +18020,7 @@ export interface operations {
                         configuration: {
                             description: string;
                             /** @enum {string} */
-                            language: "uk" | "en";
+                            language: "uk" | "en" | "ru";
                             timeZone: string;
                             topics: {
                                 id: string;
