@@ -1,4 +1,3 @@
-import { BOT_LANGUAGE, type BotLanguage } from '@quaerentor/contracts'
 import { z } from 'zod'
 
 // What Telegram tells a user's Telegram bot while a channel is connected by it: a message of the user's private chat with it, and the chats
@@ -32,7 +31,7 @@ const update = z.object({
 })
 
 /** The language of the bot's replies: Ukrainian or Russian for a person whose Telegram is in it, else English. */
-export type ReplyLanguage = BotLanguage
+export type ReplyLanguage = 'uk' | 'en' | 'ru'
 
 export type BotUpdate =
   | {
@@ -54,8 +53,8 @@ export type BotUpdate =
     }
 
 const languageOf = (code: string | undefined): ReplyLanguage => {
-  if (code?.startsWith(BOT_LANGUAGE.Ukrainian) === true) return BOT_LANGUAGE.Ukrainian
-  return code?.startsWith(BOT_LANGUAGE.Russian) === true ? BOT_LANGUAGE.Russian : BOT_LANGUAGE.English
+  if (code?.startsWith('uk') === true) return 'uk'
+  return code?.startsWith('ru') === true ? 'ru' : 'en'
 }
 const timeOf = (seconds: number): Date => new Date(seconds * 1000)
 

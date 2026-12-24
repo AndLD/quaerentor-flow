@@ -1,4 +1,3 @@
-import { BOT_LANGUAGE, type BotLanguage } from '@quaerentor/contracts'
 import { z } from 'zod'
 
 // What Telegram tells the service's bot, as far as it answers it: a message of a private chat, or the chat's block of the bot.
@@ -40,7 +39,7 @@ export interface ManagedBot {
 }
 
 /** The language of the bot's replies: Ukrainian or Russian for a person whose Telegram (or account) is in it, else English. */
-export type ReplyLanguage = BotLanguage
+export type ReplyLanguage = 'uk' | 'en' | 'ru'
 
 interface FromChat {
   readonly chatId: string
@@ -67,8 +66,8 @@ const COMMAND = /^\/(start|stop)(?:@\w+)?(?:\s+([A-Za-z0-9_-]{1,64}))?\s*$/
 
 /** The language of a Telegram `language_code` (`uk`, `ru-RU`) or of an account's `language`: Ukrainian, Russian, else English. */
 export const replyLanguageOf = (code: string | undefined): ReplyLanguage => {
-  if (code?.startsWith(BOT_LANGUAGE.Ukrainian) === true) return BOT_LANGUAGE.Ukrainian
-  return code?.startsWith(BOT_LANGUAGE.Russian) === true ? BOT_LANGUAGE.Russian : BOT_LANGUAGE.English
+  if (code?.startsWith('uk') === true) return 'uk'
+  return code?.startsWith('ru') === true ? 'ru' : 'en'
 }
 
 /** The update's id, to confirm it, and what it says; nothing for what the bot does not answer, such as a group's message. */
