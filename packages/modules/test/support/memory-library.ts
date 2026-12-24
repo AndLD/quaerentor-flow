@@ -1,6 +1,7 @@
 import {
   FEED_STATE,
   type FeedState,
+  type LibraryKind,
   LIBRARY_VISIBILITY,
   type LibraryTags,
   type LibraryVisibility
@@ -38,6 +39,17 @@ export class MemoryLibrary implements LibraryRepository {
 
   get(id: string): Promise<LibraryEntry | null> {
     const entry = this.entries.get(id)
+    return Promise.resolve(entry ? this.counted(entry) : null)
+  }
+
+  approvedAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null> {
+    const entry = [...this.entries.values()].find(
+      (each) =>
+        each.kind === kind &&
+        each.address === address &&
+        each.visibility === LIBRARY_VISIBILITY.Approved &&
+        each.feedState !== FEED_STATE.Dead
+    )
     return Promise.resolve(entry ? this.counted(entry) : null)
   }
 

@@ -234,6 +234,9 @@ import {
   myLikesQuestionSchema,
   myLikesSchema,
   publicBotRunsSchema,
+  copiedBotSchema,
+  copyCheckSchema,
+  copyPublicBotSchema,
   publicBotSchema,
   tagSuggestionsSchema,
   updateBotProfileSchema
@@ -2089,6 +2092,23 @@ export const API_ROUTES = {
     summary:
       'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks',
     response: publicBotRunsSchema
+  },
+  checkPublicBotCopy: {
+    method: 'get',
+    path: '/bots-library/bots/{botId}/copy',
+    operationId: 'checkPublicBotCopy',
+    summary:
+      'What the signed-in user is told before they copy a public bot: whether the copy fits the limits of their plan and which limit it would pass, and whether the bot is their own; 404 for a bot that is not public',
+    response: copyCheckSchema
+  },
+  copyPublicBot: {
+    method: 'post',
+    path: '/bots-library/bots/{botId}/copy',
+    operationId: 'copyPublicBot',
+    summary:
+      "Copies a public bot to the signed-in user: a new bot made of what the public sees of it and nothing else, paused, with no channel and no key, which the plan counts; two presses with the same id make one copy; 403 bot_limit or topic_limit when the plan refuses it, 404 for a bot that is not public, 409 own_bot_copy for the user's own bot",
+    body: copyPublicBotSchema,
+    response: copiedBotSchema
   },
   searchPublicBots: {
     method: 'post',

@@ -896,6 +896,7 @@ export {
   type AuditSearch,
   type AuditTarget
 } from './access/audit.js'
+export { FIRST_SEARCH_BUDGET, googleNewsSourceOf } from './bots/google-news-source.js'
 export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
 export {
   startTestRunSchema,
@@ -943,6 +944,14 @@ export {
 } from './test-mode/setup-marks.js'
 export {
   BOT_IMAGE_FOLDER,
+  COPY_LIMIT,
+  copiedBotSchema,
+  copyCheckSchema,
+  copyPublicBotSchema,
+  type CopiedBot,
+  type CopyCheck,
+  type CopyLimit,
+  type CopyPublicBot,
   BOT_REVIEW_STATE,
   COVER_COLOR,
   MAX_LIKE_QUESTION,

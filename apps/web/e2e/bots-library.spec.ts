@@ -299,6 +299,52 @@ for (const language of LANGUAGES) {
       }
     })
 
+    test('copies a public bot from its page to a paused bot in the cabinet: a visitor signs in first, the plan is told before, and what the copy lacks is said (task 25.6)', async ({
+      browser
+    }) => {
+      const copy = messages[language].PublicBotCopy
+      const copied = messages[language].Bots.copied
+      const page = await visitor(browser)
+      const botAddress = `${address}/${ids.news}`
+
+      await page.goto(botAddress)
+      const signIn = page.getByTestId('copy-sign-in')
+      await expect(signIn).toHaveText(copy.signIn)
+      await expectFits(page, `${botAddress} for a visitor`)
+
+      // A visitor signs in first, and comes back to the button
+      const person = await createAccount(page.request, language, { label: 'copier' })
+      await signIn.click()
+      await expect(page).toHaveURL(/\/sign-in\?next=/)
+      await page.getByLabel(messages[language].Fields.email.label, { exact: true }).fill(person.email)
+      await page.getByLabel(messages[language].Fields.password.label, { exact: true }).fill(person.password)
+      await page.getByRole('button', { name: messages[language].SignIn.submit }).click()
+      await expect(page).toHaveURL(botAddress)
+      const button = page.getByTestId('copy-button')
+      await expect(button).toBeEnabled()
+      await expectFits(page, `${botAddress} for a signed-in user`)
+
+      await button.click()
+      await expect(page).toHaveURL(/\/app\/bots\/[0-9a-f-]{36}\?copied=1/)
+      const card = page.getByRole('region', { name: copied.title })
+      await expect(card).toBeVisible()
+      await expect(card.getByText(copied.where)).toBeVisible()
+      await expectFits(page, 'the page of the copy')
+      const bots = (await (await page.request.get('/api/bots')).json()) as { bots: { name: string; state: string }[] }
+      expect(bots.bots).toEqual([expect.objectContaining({ name: bots.bots[0]?.name, state: 'paused' })])
+      expect(bots.bots[0]?.name).toContain(`News of Kyiv ${token}`)
+
+      // It leads to giving what it lacks: the first question of the guide to real work
+      await card.getByRole('link', { name: copied.go }).click()
+      await expect(page).toHaveURL(/\/app\/welcome\?step=where&bot=/)
+
+      // The plan has room for one bot, which the copy took: the next copy is told of before it is made
+      await page.goto(`${address}/${ids.sport}`)
+      await expect(page.getByTestId('copy-limit-bots')).toBeVisible()
+      await expect(page.getByTestId('copy-button')).toBeDisabled()
+      await expectFits(page, `${address}/${ids.sport} with no room for a bot`)
+    })
+
     test('is hidden again at once, with every link gone, and leaves it hidden', async ({ browser, page }) => {
       await adminOf(page, language === 'ru' ? 'en' : language, ['content.visibility', 'content.preview'])
       expect((await page.request.put('/api/admin/content/bots-library', { data: { visible: false } })).ok()).toBe(true)

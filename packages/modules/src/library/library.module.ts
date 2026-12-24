@@ -17,6 +17,7 @@ import { FindOutlets } from './application/find-outlets.js'
 import { LIBRARY, Library } from './application/library.js'
 import { LibraryCopies } from './application/library-copies.js'
 import { LibraryOutlets } from './application/library-outlets.js'
+import { COPIED_SOURCES, CopiedSources } from './application/copied-sources.js'
 import { PUBLIC_SOURCES, PublicSources } from './application/public-sources.js'
 import { ProposeTags } from './application/propose-tags.js'
 import { CHECK_FEEDS, FIND_FEEDS, FIND_OUTLETS, PROPOSE_TAGS } from './application/tokens.js'
@@ -68,6 +69,11 @@ class LibraryCopiesModule {}
       inject: [DATABASE]
     },
     {
+      provide: COPIED_SOURCES,
+      useFactory: (database: Database) => new CopiedSources(new PrismaLibraryRepository(database)),
+      inject: [DATABASE]
+    },
+    {
       provide: LIBRARY_ADMIN,
       useFactory: (bots: Bots, database: Database, queue: JobQueue, clock: Clock, notifier: Notifier) =>
         new LibraryAdmin(
@@ -94,7 +100,7 @@ class LibraryCopiesModule {}
       inject: [BOTS, BOT_DRAFTS, LIBRARY, DATABASE, CLOCK]
     }
   ],
-  exports: [LIBRARY, PUBLIC_SOURCES]
+  exports: [LIBRARY, PUBLIC_SOURCES, COPIED_SOURCES]
 })
 export class LibraryModule {}
 

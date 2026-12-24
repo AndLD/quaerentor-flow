@@ -3,14 +3,24 @@ import type { Clock, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOT_IMAGES, type BotImages, BotImagesModule } from '../bot-images/index.js'
 import type { Database } from '../database/index.js'
-import { LibraryModule, PUBLIC_SOURCES, type PublicSources } from '../library/index.js'
+import { BOTS, type Bots, BotsModule } from '../bots/index.js'
+import {
+  COPIED_SOURCES,
+  type CopiedSources,
+  LibraryModule,
+  PUBLIC_SOURCES,
+  type PublicSources
+} from '../library/index.js'
+import { PlansModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
+import { BOT_COPIER, BotCopier } from './application/bot-copier.js'
 import { BOTS_LIBRARY, BotsLibrary } from './application/bots-library.js'
 import { LIBRARY_ADMIN, LibraryAdmin } from './application/library-admin.js'
 import { LIBRARY_COUNTS } from './application/library-counts.js'
 import { LIBRARY_LIKES, LibraryLikes } from './application/library-likes.js'
 import { LIBRARY_LIST, LibraryList } from './application/library-list.js'
 import { LIBRARY_RUNS } from './application/library-runs.js'
+import { PrismaCopyStore } from './infrastructure/prisma-copy-store.js'
 import { PrismaBotsLibraryStore } from './infrastructure/prisma-bots-library-store.js'
 import { PrismaLikesStore } from './infrastructure/prisma-likes-store.js'
 import { PrismaLibraryAdminStore } from './infrastructure/prisma-library-admin-store.js'
@@ -20,6 +30,7 @@ import { PrismaLibraryRuns } from './infrastructure/prisma-library-runs.js'
 import {
   BotLikesController,
   BotProfileController,
+  CopyBotController,
   PublicBotsController,
   PublicLibraryController,
   TagSuggestionsController
@@ -31,10 +42,11 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
  * counts of its likes and copies. The pages that list, like and copy the bots, and the admin's (task 25.7), are built on it (phase 25).
  */
 @Module({
-  imports: [AccountsModule, BotImagesModule, LibraryModule],
+  imports: [AccountsModule, BotImagesModule, BotsModule, LibraryModule, PlansModule],
   controllers: [
     BotLikesController,
     BotProfileController,
+    CopyBotController,
     PublicBotsController,
     PublicLibraryController,
     TagSuggestionsController,
@@ -70,6 +82,18 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
       inject: [DATABASE, LIBRARY_COUNTS, CLOCK]
     },
     {
+      provide: BOT_COPIER,
+      useFactory: (
+        library: BotsLibrary,
+        bots: Bots,
+        limits: UserLimits,
+        sources: CopiedSources,
+        database: Database,
+        clock: Clock
+      ) => new BotCopier(library, bots, limits, sources, new PrismaCopyStore(database), clock),
+      inject: [BOTS_LIBRARY, BOTS, USER_LIMITS, COPIED_SOURCES, DATABASE, CLOCK]
+    },
+    {
       provide: LIBRARY_ADMIN,
       useFactory: (database: Database, counts: PrismaLibraryCounts, notifier: Notifier, clock: Clock) =>
         new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock),
@@ -82,6 +106,6 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
       inject: [DATABASE, LIBRARY_COUNTS]
     }
   ],
-  exports: [BOTS_LIBRARY, LIBRARY_ADMIN, LIBRARY_COUNTS, LIBRARY_LIKES, LIBRARY_LIST, LIBRARY_RUNS]
+  exports: [BOT_COPIER, BOTS_LIBRARY, LIBRARY_ADMIN, LIBRARY_COUNTS, LIBRARY_LIKES, LIBRARY_LIST, LIBRARY_RUNS]
 })
 export class BotsLibraryModule {}

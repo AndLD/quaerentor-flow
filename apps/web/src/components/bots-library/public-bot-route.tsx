@@ -8,6 +8,7 @@ import { LIKE_PLACE, THUMB, thumbOf } from '@/lib/bots-library/thumb'
 import { readPublicBot } from '@/lib/bots-library/read-public-bot'
 import { LikeControl } from './like-control'
 import { botPagePath } from './bot-card'
+import { CopyBotAction } from './copy-bot-action'
 import { PublicBotView } from './public-bot-view'
 
 /** The longest description that the head of the page holds. */
@@ -54,6 +55,7 @@ export async function PublicBotRoute({
             />
           )
         }
+        copyAction={<CopyBotAction botId={page.bot.id} />}
       />
     </div>
   )
