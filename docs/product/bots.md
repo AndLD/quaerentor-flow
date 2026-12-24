@@ -41,7 +41,7 @@ the template, the schedule, the retention period, the channels and the sources.
 - The cabinet's **Overview** page lists the user's **three newest bots** with each one's state, its next run and the result of its last run, and a link to the list of all of them
   (the list has no limit); a bot whose settings cannot be read is shown there as in the list, with no run asked of it. A user with no bot is told so there, once, with a link to making
   the first one; a list that cannot be read is an error and never "no bots".
-- A bot can be **duplicated**: the copy has the same configuration and no destination's token, runs or posts.
+- A bot can be **duplicated**: the copy has the same configuration and no destination's token, no own [API keys](./accounts.md#the-keys-of-a-bot), runs or posts.
 - A bot may keep a **[draft](#a-draft-of-the-settings)** of its settings beside the live ones.
 - The history of a bot's settings with a restore, and presets of bots, are in the [backlog](./backlog.md).
 
@@ -126,8 +126,8 @@ The owner may **hand a bot over** to another user, who then owns it.
   It is not accepted while a run of the bot works. The retention period is cut to what the new plan allows.
 - **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources, its runs, posts and
   statistics, the posts that wait for review, and its guests (those over the new plan's number rest until it allows them).
-- **What does not:** no token and no key changes hands. The tokens of the channels and the keys in data requests are deleted, the runs use the
-  new owner's own keys, and the personal digest is switched off, since it goes to the former owner's chat. The bot is **paused** until the new owner
+- **What does not:** no token and no key changes hands. The tokens of the channels, the keys in data requests and the bot's own
+  [API keys](./accounts.md#the-keys-of-a-bot) are deleted, the runs use the new owner's own keys of their account, and the personal digest is switched off, since it goes to the former owner's chat. The bot is **paused** until the new owner
   gives what is missing and resumes it. The posts already sent are taken down, and deleted after their period, once the new owner's Telegram bot
   has the right to delete in their channel.
 - Both are told. The runs made before stay counted to the former owner.

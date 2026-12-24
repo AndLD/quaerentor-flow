@@ -7,6 +7,10 @@
 **Partly superseded by [record 0013](./0013-the-test-mode.md) (2026-12-21):** the service has keys of its own for the test runs, and for them alone; a user's bot at work
 still runs on its user's keys, and everything else here holds.
 
+**Added by [I-188](../../issues/archived/I-188.md) (2026-12-24):** a bot may have keys of its own beside the user's, kept in the same envelope in the
+table `bot_api_keys` (the place of a record is `bot_api_keys/<bot>/<provider>/key`), and a run of the bot spends its own key of a provider, else the
+user's; one that fails never falls back to the user's ([the keys of a bot](../../../product/accounts.md#the-keys-of-a-bot)). Everything else here holds.
+
 ## Context
 
 A user's bot publishes with the token of the user's own Telegram bot, and searches and writes with the user's own keys of the search service and

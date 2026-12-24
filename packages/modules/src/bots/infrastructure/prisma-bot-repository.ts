@@ -202,11 +202,15 @@ export class PrismaBotRepository implements BotRepository {
   }
 
   async delete(userId: string, botId: string, at: Date): Promise<boolean> {
-    const { count } = await this.database.bot.updateMany({
-      where: { id: botId, userId, deletedAt: null },
-      data: { deletedAt: at, updatedAt: at }
+    return this.database.$transaction(async (transaction) => {
+      const { count } = await transaction.bot.updateMany({
+        where: { id: botId, userId, deletedAt: null },
+        data: { deletedAt: at, updatedAt: at }
+      })
+      // A deleted bot never runs again: its own keys are erased with it, and the user's stay (I-188)
+      if (count === 1) await transaction.botApiKey.deleteMany({ where: { botId } })
+      return count === 1
     })
-    return count === 1
   }
 
   async setState(

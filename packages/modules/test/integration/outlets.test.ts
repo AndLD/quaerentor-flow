@@ -1,3 +1,4 @@
+import { MemoryBotKeys } from '../support/memory-bot-keys.js'
 import { randomUUID } from 'node:crypto'
 import { type BotConfiguration, LIBRARY_TASK } from '@quaerentor/contracts'
 import { STAGE } from '@quaerentor/kernel'
@@ -161,7 +162,14 @@ describe("the outlets that a bot's runs find", () => {
       runs,
       bots,
       new BotSources(
-        runKeysOf(new UserKeys(new PrismaApiKeyRepository(database), new FakeCipher(), new RecordingNotifier())),
+        runKeysOf(
+          new UserKeys(
+            new PrismaApiKeyRepository(database),
+            new FakeCipher(),
+            new RecordingNotifier(),
+            new MemoryBotKeys()
+          )
+        ),
         new HttpSearchers('http://127.0.0.1:1', new GuardedFeedReader(web.requests), log),
         new LibraryOutlets(store),
         log

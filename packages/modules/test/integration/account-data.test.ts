@@ -100,6 +100,20 @@ describe('the data of an account', () => {
           data: { botId, version, configuration: { name: named('configuration') }, createdAt: at }
         })
       }
+      // The own key of a bot (I-188): in the export by its hint only, and erased with the bot
+      if (n === 1) {
+        await database.botApiKey.create({
+          data: {
+            botId,
+            provider: 'gemini',
+            record: SECRET,
+            hint: '…bkey',
+            keyId: 'key-1',
+            createdAt: at,
+            updatedAt: at
+          }
+        })
+      }
       // The draft of the first bot's settings (task 21.15)
       if (n === 1) {
         await database.botDraft.create({
@@ -228,6 +242,7 @@ describe('the data of an account', () => {
       botVersions: await database.botVersion.count(),
       botDrafts: await database.botDraft.count(),
       botSecrets: await database.botSecret.count(),
+      botApiKeys: await database.botApiKey.count(),
       requestSecrets: await database.requestSecret.count(),
       runs: await database.run.count(),
       runCandidates: await database.runCandidate.count(),
@@ -460,6 +475,7 @@ describe('the data of an account', () => {
       expect(text).toContain('…abcd')
       expect(text).toContain('…wxyz')
       expect(text).toContain('…1234')
+      expect(text).toContain('…bkey')
       expect(text).not.toContain(SECRET)
       for (const forbidden of ['"record"', 'keyId', 'key-1', 'accessToken', 'refreshToken', 'digest', 'secretDigest']) {
         expect(text).not.toContain(forbidden)
@@ -554,6 +570,7 @@ describe('the data of an account', () => {
         botVersions: 4,
         botDrafts: 1,
         botSecrets: 2,
+        botApiKeys: 1,
         requestSecrets: 2,
         runs: 2,
         runCandidates: 2,

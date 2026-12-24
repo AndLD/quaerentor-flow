@@ -84,6 +84,34 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 - When a key fails (it is invalid, or its free quota is spent), the user is told ([notifications](./notifications.md#for-a-user)), and the runs that
   need it fail with that reason.
 
+### The keys of a bot
+
+Beside the keys of the account, which all of its bots share, a bot may have **keys of its own**, one for each provider. The user chooses: keys for
+the whole account, keys of a bot, or both.
+
+- **The rule.** For each provider, what a bot does with a key uses the bot's own key when it has one, else the account's key. A bot with its own key
+  of Gemini and none of Tavily uses the account's Tavily. The choice is made before the request, in **one place of the service**, for every provider
+  the service knows (now and later) and for everything a bot does with a key: its runs, its previews and its channel tests, and every other call to a
+  provider. A [test run](#the-test-mode) spends the service's keys and none of these.
+- **A bot's own key that fails or is spent never falls back** to the account's: the run fails with that key's reason, and the user is told which
+  provider's key it was, and of which bot, in the run's reason and in the notification ([notifications](./notifications.md#for-a-user)). The
+  account's key that fails is told apart, and does not stop a bot that has a key of its own.
+- **In the cabinet,** a bot's page of keys shows, for each provider, which key the bot uses (its own, the account's, or none), and lets the user add,
+  check, replace and remove the bot's own, as the account's page does. The account's page names the bots that have a key of their own, which do not
+  use its key. The first setup keeps asking for one key and does not grow by a step.
+- **The advice,** short, on both pages: a key of its own for each bot is the usual choice with several bots, since each bot then has its own quota,
+  one bot's use does not stop the others, and it is seen which bot spends what; one key for the account is simpler with one bot, or with a few that
+  run rarely. Gemini counts its limits by project and not by key, so two keys of one project share one quota.
+- **Where a key may come from,** said on both pages as a fact and not as a way around a limit: "The keys need not come from one account: each bot can
+  have a key from any account or project of yours. Every provider has its own limits and terms." (the last sentence with links to the providers'
+  terms). Nothing in the service checks or forbids it. The pages say nothing of what is free, of more quota or of several accounts beside it, since
+  a provider's terms forbid getting around the limits of its API ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)).
+- **Kept as the account's keys are** ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md)):
+  checked when saved, encrypted, opened by the runners alone, shown by a masked hint, moved by the rotation of the key pair, and erased with the bot
+  (when it is deleted) and with the account. Only the bot's user sets or reads them; a guest of the bot cannot. A key is no part of the bot's
+  configuration, of its export, of a copy of the bot or of a bot [handed over](./bots.md#handing-a-bot-over), or of its public view in the bots
+  library, and no answer of the API or line of a log holds one.
+
 ## The test mode
 
 The first runs of a new user need no key and no channel ([limits](./plans-and-limits.md#the-test-mode)): the post is made on the service's keys
@@ -107,7 +135,7 @@ browser or an account whose time zone is of those countries gets no test run eit
 
 - A user may **export their data** at any time, from the settings: the export is **made at once, as a file** to save, and is kept nowhere. It holds the
   profile, the bots with every version of their configuration (deleted ones too), their runs and the items they took, the posts written and their
-  deliveries, the library entries the user added, their notifications, the versions of the legal pages they accepted, with the time, and the [tags](./administration.md#the-tags-of-users) the admins put on them, with their colours and when they were put. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
+  deliveries, the library entries the user added, their notifications, the versions of the legal pages they accepted, with the time, and the [tags](./administration.md#the-tags-of-users) the admins put on them, with their colours and when they were put. Keys and tokens are never in it (a bot's own keys too), only whose they are and when they were set; the ways to sign in
   are not in it either.
 - Before the account is deleted, the export is offered. To delete it the user confirms, and gives the password if the account has one. Deleting it stops
   the user's bots at once and signs the user out everywhere; the posts already published stay in the channels. The data is erased **30 days** later, and
@@ -119,7 +147,7 @@ browser or an account whose time zone is of those countries gets no test run eit
   bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners.
 - The user's Telegram bots and channels stay theirs: the service deletes its records and tokens of them, and says before the deletion that a bot
   can be deleted in BotFather.
-- What is erased: the account, its bots with their versions, tokens and keys, the records of the user's Telegram bots, their runs, items, posts and deliveries, the data requests' tests, and the
+- What is erased: the account, its bots with their versions, tokens and keys (a bot's own keys too), the records of the user's Telegram bots, their runs, items, posts and deliveries, the data requests' tests, and the
   library entries the user kept private. A source the user shared with everyone stays in the library, with no name beside it. The sign-in itself is deleted
   too, so the same email can sign up again as a new person.
 
