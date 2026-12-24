@@ -2,6 +2,7 @@ import 'reflect-metadata'
 import type { INestApplication, NestApplicationOptions } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { API_PREFIX } from '@quaerentor/contracts'
+import { stopAtTheSignal } from '@quaerentor/modules/nest'
 import { AppModule } from './app.module.js'
 import { ApiExceptionFilter } from './http/api-exception.filter.js'
 import { correlate } from './http/correlation.js'
@@ -13,7 +14,7 @@ export function configureApp(app: INestApplication): void {
   app.use(correlate)
   app.setGlobalPrefix(API_PREFIX)
   app.useGlobalFilters(new ApiExceptionFilter())
-  app.enableShutdownHooks()
+  stopAtTheSignal(app)
 }
 
 /** The API's app: what every app has, and a line of the log for every request. */

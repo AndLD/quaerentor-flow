@@ -1,0 +1,49 @@
+{
+  "about": "The parts of the end-to-end specs that CI runs as jobs of their own, one job for each (I-192); with no E2E_PART, `npm run e2e` runs them all in one go. The specs listed under a part are its own; the last ordinary part takes every other spec, so a new spec runs without anyone listing it. A name listed here must be a spec that exists. `alone` is the part of the specs that run by themselves, which the config names.",
+  "parts": ["ordinary-1", "ordinary-2", "ordinary-3", "alone"],
+  "specs": {
+    "ordinary-1": [
+      "accounts.spec.ts",
+      "admin-dashboard.spec.ts",
+      "admin-operations.spec.ts",
+      "area-links.spec.ts",
+      "bot-channels.spec.ts",
+      "bot-criteria.spec.ts",
+      "bot-draft.spec.ts",
+      "bot-schedule.spec.ts",
+      "cabinet.spec.ts",
+      "guide-real-work.spec.ts",
+      "landing.spec.ts",
+      "notification-settings.spec.ts",
+      "notifications.spec.ts",
+      "onboarding.spec.ts",
+      "plans.spec.ts",
+      "post-review.spec.ts",
+      "russian.spec.ts",
+      "security.spec.ts",
+      "waiting.spec.ts"
+    ],
+    "ordinary-2": [
+      "admin-audit.spec.ts",
+      "admin-library.spec.ts",
+      "admin-signup.spec.ts",
+      "admin-users.spec.ts",
+      "bot-idea.spec.ts",
+      "bot-items.spec.ts",
+      "bot-post.spec.ts",
+      "bot-runs.spec.ts",
+      "bot-russian.spec.ts",
+      "brand.spec.ts",
+      "connect-channel.spec.ts",
+      "docs.spec.ts",
+      "keys.spec.ts",
+      "landing-samples.spec.ts",
+      "legal.spec.ts",
+      "log.spec.ts",
+      "phone-width.spec.ts",
+      "selection.spec.ts",
+      "settings.spec.ts",
+      "support-link.spec.ts"
+    ]
+  }
+}
