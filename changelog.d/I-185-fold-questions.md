@@ -1,0 +1,1 @@
+Changed: the editor of the website's questions and answers in the admin area folds each question by its heading, which names the question in the admin's language, and all are folded when the page opens. A question just added is open, and so is one whose field the save refuses, so that the error is seen; moving and removing a question work while it is folded.
