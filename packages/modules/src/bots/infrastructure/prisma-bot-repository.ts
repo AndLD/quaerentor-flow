@@ -87,7 +87,18 @@ export class PrismaBotRepository implements BotRepository {
       await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
       if (reached(await transaction.bot.count({ where: { userId, deletedAt: null } }), allowed)) return false
       await transaction.bot.create({
-        data: { id, userId, name, state, runnerGroup, version, createdAt, updatedAt, tagKeys: tagKeysOf(configuration) }
+        data: {
+          id,
+          userId,
+          name,
+          state,
+          runnerGroup,
+          version,
+          createdAt,
+          updatedAt,
+          tagKeys: tagKeysOf(configuration),
+          language: configuration.language
+        }
       })
       await transaction.botVersion.create({ data: { botId: id, version, configuration, createdAt } })
       return true
@@ -158,7 +169,8 @@ export class PrismaBotRepository implements BotRepository {
           ...(change.name !== undefined && { name: change.name }),
           version,
           updatedAt: change.at,
-          tagKeys: tagKeysOf(change.configuration)
+          tagKeys: tagKeysOf(change.configuration),
+          language: change.configuration.language
         }
       })
       if (count === 0) {
@@ -190,11 +202,15 @@ export class PrismaBotRepository implements BotRepository {
   }
 
   async delete(userId: string, botId: string, at: Date): Promise<boolean> {
-    const { count } = await this.database.bot.updateMany({
-      where: { id: botId, userId, deletedAt: null },
-      data: { deletedAt: at, updatedAt: at }
+    return this.database.$transaction(async (transaction) => {
+      const { count } = await transaction.bot.updateMany({
+        where: { id: botId, userId, deletedAt: null },
+        data: { deletedAt: at, updatedAt: at }
+      })
+      // A deleted bot never runs again: its own keys are erased with it, and the user's stay (I-188)
+      if (count === 1) await transaction.botApiKey.deleteMany({ where: { botId } })
+      return count === 1
     })
-    return count === 1
   }
 
   async setState(

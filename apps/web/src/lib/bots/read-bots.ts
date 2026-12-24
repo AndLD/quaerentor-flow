@@ -2,6 +2,7 @@ import type { ApiKeyProvider, Bot, BotList, Run, RequestSecretStatus } from '@qu
 import { redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { answerOf } from '@/lib/api/answer-of'
+import { readBotKeys, readKeys } from '@/lib/keys/read-keys'
 import { createServerApi } from '@/lib/api/server-client'
 import { AREA_PATH } from '@/lib/session/areas'
 import { isUnreadableBot, UNREADABLE_BOT } from './unreadable'
@@ -33,10 +34,9 @@ export async function readRequestSecrets(botId: string): Promise<RequestSecretSt
   return (await answerOf(answer, 'the secret headers')).secrets
 }
 
-/** Whether the visitor keeps a key of a provider, which the sources and the models of their bots use. */
-export async function hasKeyOf(provider: ApiKeyProvider): Promise<boolean> {
-  const api = await createServerApi()
-  const { keys } = await answerOf(await api.GET('/account/keys'), 'the keys')
+/** Whether the visitor keeps a key of a provider, which the sources and the models of their bots use; with a bot, its own key counts too (I-188). */
+export async function hasKeyOf(provider: ApiKeyProvider, botId?: string): Promise<boolean> {
+  const keys = botId === undefined ? await readKeys() : [...(await readKeys()), ...(await readBotKeys(botId))]
   return keys.some((key) => key.provider === provider)
 }
 

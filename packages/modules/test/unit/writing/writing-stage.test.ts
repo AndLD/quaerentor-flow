@@ -1,3 +1,5 @@
+import type { ApiKeyState } from '@quaerentor/contracts'
+import { MemoryBotKeys } from '../../support/memory-bot-keys.js'
 import { LanguageModelContentBlocked } from '../../../src/writing/application/language-model-content-blocked.js'
 import type { TopicGate } from '../../../src/runs/index.js'
 import { type BotConfiguration, botConfigurationSchema } from '@quaerentor/contracts'
@@ -13,7 +15,7 @@ import {
   ServiceKeysExhausted,
   STAGE
 } from '@quaerentor/kernel'
-import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
+import { ApiKeys, BotApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
 import { createLogger } from '../../../src/logging/index.js'
@@ -54,6 +56,7 @@ const ANN = {
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const KEY = `AIza${'k'.repeat(35)}`
+const OWN_KEY = `AIza${'o'.repeat(35)}`
 let at = new Date('2026-12-12T10:00:00Z')
 const clock = { now: () => at }
 const log = createLogger({ service: 'runner', level: 'silent' })
@@ -165,6 +168,8 @@ async function setUp(
     withoutDestinations?: boolean
     topics?: TopicGate
     review?: boolean
+    /** The bot's own key of Gemini, beside the account's, and what the provider tells of it at the first request */
+    ownKey?: { key: string; told?: ApiKeyState }
   } = {}
 ): Promise<{
   stage: WritingStage
@@ -236,7 +241,15 @@ async function setUp(
     await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
   const model = new FakeLanguageModel().reply(...replies)
   const posts = new MemoryPosts()
-  const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier())
+  const botKeys = new MemoryBotKeys(new Map([[BOT_ID, { userId: ANN.id, name: 'News' }]]))
+  if (options.ownKey !== undefined)
+    await new BotApiKeys(botKeys, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(
+      ANN.id,
+      BOT_ID,
+      'gemini',
+      options.ownKey.key
+    )
+  const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier(), botKeys)
   const items = new MemoryItems()
   const records = new MemoryFixedItemRecords()
   const sources = options.fixedSources ?? NO_FIXED_ITEM_SOURCES
@@ -248,6 +261,8 @@ async function setUp(
     {
       modelOf: (...args) => {
         asked.push(args)
+        // What the provider tells of the key at its first request
+        if (options.ownKey?.told !== undefined) void args[1]?.(options.ownKey.told)
         return model
       }
     },
@@ -291,6 +306,37 @@ describe('the writing stage', () => {
     expect(test.items.items).toHaveLength(0)
     expect(test.queue.sent.map((job) => job.queue)).not.toContain('library')
   })
+
+  it("asks the model with the bot's own key when it has one, and the account's otherwise", async () => {
+    const own = await setUp(KEPT, { ownKey: { key: OWN_KEY } })
+    await own.stage.handle(own.runId, 1)
+
+    expect(own.asked.map(([key]) => key)).toEqual([OWN_KEY])
+    expect(own.runs.runs.get(own.runId)?.state).not.toBe(RUN_STATE.Failed)
+  })
+
+  it.each([
+    ['quota_used_up', 'its quota is used up'],
+    ['invalid', 'it is invalid']
+  ] as const)(
+    "fails a run whose own key is %s with that key's reason, naming the provider and the bot, and never takes the account's",
+    async (told, why) => {
+      const failing = [{ failure: new LanguageModelFailed('Gemini answered with status 429') }] as FakeReply[]
+      const { stage, runs, runId, asked } = await setUp(failing, { ownKey: { key: OWN_KEY, told } })
+
+      await stage.handle(runId, 1)
+
+      const failure = runs.runs.get(runId)
+      expect(failure?.state).toBe(RUN_STATE.Failed)
+      const error = (failure?.stages as { writing?: { error?: string } } | undefined)?.writing?.error ?? ''
+      expect(error).toContain('Gemini refused the own key of the bot "News"')
+      expect(error).toContain(why)
+      expect(error).toContain('the key of the account is not used in its place')
+      expect(error).not.toContain(OWN_KEY)
+      // The account's key was never asked for
+      expect(asked.map(([key]) => key)).toEqual([OWN_KEY])
+    }
+  )
 
   it.each([
     ['has no key with room', { serviceHasRoom: false }, []],

@@ -1,4 +1,4 @@
-import { CONTENT_KEY, type ContentAccessKind } from '@quaerentor/contracts'
+import type { ContentAccessKind } from '@quaerentor/contracts'
 import { screen } from '@testing-library/react'
 import ContentOrUnknownPage, { generateMetadata } from '../../src/app/[locale]/(site)/[...rest]/page'
 import { messages } from '../../src/i18n/messages'
@@ -10,8 +10,8 @@ let mockAccess: ContentAccessKind | null = null
 
 jest.mock('../../src/lib/site/content', () => ({
   readContentAccessOf: () => Promise.resolve(mockAccess),
-  requireContent: () => {
-    if (mockAccess === null) throw new Error('NOT_FOUND')
+  requireContent: (key: string | null) => {
+    if (key === null || mockAccess === null) throw new Error('NOT_FOUND')
     return Promise.resolve(mockAccess)
   }
 }))
@@ -28,8 +28,8 @@ jest.mock('../../src/components/social-project/social-project-page', () => ({
   SocialProjectPage: () => <p data-testid="social-project-content" />
 }))
 
-const SOCIAL = { params: Promise.resolve({ rest: ['social-project'] }) }
-const UNKNOWN = { params: Promise.resolve({ rest: ['no-such-page'] }) }
+const SOCIAL = { params: Promise.resolve({ rest: ['social-project'] }), searchParams: Promise.resolve({}) }
+const UNKNOWN = { params: Promise.resolve({ rest: ['no-such-page'] }), searchParams: Promise.resolve({}) }
 
 beforeEach(() => {
   mockAccess = null
@@ -37,11 +37,8 @@ beforeEach(() => {
 
 describe('the page of the social project (tasks 14.14 and 14.2), one route with the unknown addresses', () => {
   it('has a page for every page of the catalog', () => {
-    for (const { key, kind, path } of CONTENT_CATALOG) {
-      // The page of the library itself is task 25.3's; the pages of its bots are under it already (bots-library-route.test.tsx)
-      if (kind === CONTENT_KIND.Page && key !== CONTENT_KEY.BotsLibrary) {
-        expect(contentPageAt(path.slice(1).split('/'))).not.toBeNull()
-      }
+    for (const { kind, path } of CONTENT_CATALOG) {
+      if (kind === CONTENT_KIND.Page) expect(contentPageAt(path.slice(1).split('/'))).not.toBeNull()
     }
     expect(contentPageAt(['social-project'])).not.toBeNull()
     expect(contentPageAt(['social-project', 'x'])).toBeNull()

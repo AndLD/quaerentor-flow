@@ -1,0 +1,105 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  NotFoundException,
+  Param,
+  Put,
+  ServiceUnavailableException,
+  UnprocessableEntityException,
+  UseGuards
+} from '@nestjs/common'
+import {
+  API_ERROR_CODE,
+  API_KEY_PROVIDER,
+  apiKeySchema,
+  type ApiKey,
+  type ApiKeyList,
+  type ApiKeyProvider,
+  type ApiKeyStatus as ApiKeyAnswer,
+  type BotsWithOwnKeys
+} from '@quaerentor/contracts'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { API_KEY_FAILURE, type ApiKeyStatus } from '../application/api-keys.js'
+import {
+  BOT_API_KEY_FAILURE,
+  BOT_API_KEYS,
+  type BotApiKeyFailure,
+  type BotApiKeys
+} from '../application/bot-api-keys.js'
+import type { User } from '../domain/user.js'
+import { CurrentUser, SignedIn } from './signed-in.guard.js'
+
+const answerOf = ({ provider, hint, state, updatedAt }: ApiKeyStatus): ApiKeyAnswer => ({
+  provider,
+  hint,
+  state,
+  updatedAt: updatedAt.toISOString()
+})
+
+/** The HTTP error of a key that was not saved. */
+function keyRefusal(failure: BotApiKeyFailure): Error {
+  if (failure === BOT_API_KEY_FAILURE.NotFound) return new NotFoundException('No such bot')
+  if (failure === API_KEY_FAILURE.Refused) return new UnprocessableEntityException('The provider refused the key')
+  if (failure === API_KEY_FAILURE.NotConfigured) {
+    return new ServiceUnavailableException('The secrets cannot be kept now')
+  }
+  return new ServiceUnavailableException({
+    code: API_ERROR_CODE.ProviderUnavailable,
+    message: 'The provider does not answer now'
+  })
+}
+
+/** A provider named by the path, or 404 for one the service does not know. */
+function providerOf(name: string): ApiKeyProvider {
+  const provider = Object.values(API_KEY_PROVIDER).find((known) => known === name)
+  if (provider === undefined) throw new NotFoundException('No such provider')
+  return provider
+}
+
+/** A bot's own keys of the search and the model (the routes `listBotApiKeys` to `deleteBotApiKey`); a key is never answered back. */
+@Controller()
+@UseGuards(SignedIn)
+export class BotApiKeysController {
+  constructor(@Inject(BOT_API_KEYS) private readonly keys: BotApiKeys) {}
+
+  @Get('account/keys/bots')
+  ofUser(@CurrentUser() user: User): Answer<BotsWithOwnKeys> {
+    return this.keys.ofUser(user.id).then((bots) => ({ bots }))
+  }
+
+  @Get('bots/:botId/keys')
+  list(@CurrentUser() user: User, @Param('botId') botId: string): Answer<ApiKeyList> {
+    return this.keys.list(user.id, botId).then((keys) => {
+      if (keys === null) throw new NotFoundException('No such bot')
+      return { keys: keys.map(answerOf) }
+    })
+  }
+
+  @Put('bots/:botId/keys/:provider')
+  save(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('provider') name: string,
+    @Body(new ZodValidationPipe(apiKeySchema)) body: ApiKey
+  ): Answer<ApiKeyAnswer> {
+    return this.keys.save(user.id, botId, providerOf(name), body.key).then((result) => {
+      if (!result.ok) throw keyRefusal(result.error)
+      return answerOf(result.value)
+    })
+  }
+
+  @Delete('bots/:botId/keys/:provider')
+  delete(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('provider') name: string
+  ): Answer<{ deleted: true }> {
+    return this.keys.delete(user.id, botId, providerOf(name)).then((deleted) => {
+      if (!deleted) throw new NotFoundException('No key of this provider')
+      return { deleted: true as const }
+    })
+  }
+}

@@ -12,6 +12,7 @@ const mockStatus = jest.fn<Promise<{ open: boolean; waitingList: boolean }>, []>
 let mockTestimonials: readonly Testimonial[] = []
 let mockSupportUrl: string | null = null
 let mockSocialProject: 'visible' | 'preview' | null = null
+let mockBotsLibrary: 'visible' | 'preview' | null = null
 let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null }
 let mockLocale: 'en' | 'uk' = 'en'
 
@@ -22,7 +23,9 @@ jest.mock('../../src/lib/site/testimonials', () => ({
   }
 }))
 
-jest.mock('../../src/lib/site/content', () => ({ readContentAccessOf: () => Promise.resolve(mockSocialProject) }))
+jest.mock('../../src/lib/site/content', () => ({
+  readContentAccessOf: (key: string) => Promise.resolve(key === 'bots-library' ? mockBotsLibrary : mockSocialProject)
+}))
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () => mockStatus() }))
 jest.mock('../../src/lib/site/site-words', () => ({ readLandingWords: () => Promise.resolve(mockWords) }))
@@ -39,6 +42,7 @@ beforeEach(() => {
   mockTestimonials = []
   mockSupportUrl = null
   mockSocialProject = null
+  mockBotsLibrary = null
   mockWords = { texts: {}, questions: null, testimonials: null }
   mockLocale = 'en'
   mockStatus.mockResolvedValue({ open: true, waitingList: false })
@@ -166,6 +170,39 @@ describe('the landing page', () => {
     renderIn('en', await LandingPage())
 
     expect(screen.getByRole('link', { name: /The social project/ })).toHaveAttribute('href', '/en/social-project')
+    expect(screen.getByTestId('hidden-content-tag')).toHaveTextContent('Hidden from visitors')
+  })
+
+  it('has no card of the bots library while it is hidden (task 25.3)', async () => {
+    renderIn('en', await LandingPage())
+
+    expect(screen.queryByText(/bots library/i)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['en', 'Read more', /Bots library/, '/en/bots-library'],
+    ['uk', 'Читати далі', /Бібліотека ботів/, '/uk/bots-library']
+  ] as const)(
+    'links to the bots library once it is visible, with no mark, in %s',
+    async (locale, section, name, href) => {
+      mockBotsLibrary = 'visible'
+      mockLocale = locale
+      renderIn(locale, await LandingPage())
+
+      const more = screen.getByRole('region', { name: section })
+      expect(within(more).getByRole('link', { name })).toHaveAttribute('href', href)
+      expect(screen.queryByTestId('hidden-content-tag')).not.toBeInTheDocument()
+    }
+  )
+
+  it('marks the card of the bots library as hidden from visitors for an admin who previews it', async () => {
+    mockBotsLibrary = 'preview'
+    renderIn('en', await LandingPage())
+
+    expect(screen.getByRole('link', { name: /The bots library|Bots library/ })).toHaveAttribute(
+      'href',
+      '/en/bots-library'
+    )
     expect(screen.getByTestId('hidden-content-tag')).toHaveTextContent('Hidden from visitors')
   })
 

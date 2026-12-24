@@ -26,7 +26,12 @@ jest.mock('../../src/components/bots-library/public-bot-view', () => ({
   PublicBotView: ({ bot }: { bot: PublicBot }) => <p data-testid="public-bot-view">{bot.name}</p>
 }))
 
-const page = (...rest: string[]): { params: Promise<{ rest: string[] }> } => ({ params: Promise.resolve({ rest }) })
+const page = (
+  ...rest: string[]
+): { params: Promise<{ rest: string[] }>; searchParams: Promise<Record<string, string>> } => ({
+  params: Promise.resolve({ rest }),
+  searchParams: Promise.resolve({})
+})
 
 beforeEach(() => {
   mockAccess = null
@@ -36,7 +41,12 @@ beforeEach(() => {
 describe('the page of a public bot in the route of the public content (task 25.4)', () => {
   it('is under the library: the id of a bot after its path, and no other address', () => {
     expect(contentPageAt(['bots-library', ID])?.key).toBe('bots-library')
-    for (const rest of [['bots-library', 'x'], ['bots-library', ID, 'x'], ['other', ID], ['bots-library']]) {
+    expect(contentPageAt(['bots-library'])?.key).toBe('bots-library')
+    for (const rest of [
+      ['bots-library', 'x'],
+      ['bots-library', ID, 'x'],
+      ['other', ID]
+    ]) {
       expect(contentPageAt(rest)).toBeNull()
     }
   })

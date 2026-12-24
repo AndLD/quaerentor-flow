@@ -658,6 +658,7 @@ export {
   apiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
+  botsWithOwnKeysSchema,
   destinationTokenSchema,
   destinationTokenStatusSchema,
   type ApiKey,
@@ -665,6 +666,7 @@ export {
   type ApiKeyProvider,
   type ApiKeyState,
   type ApiKeyStatus,
+  type BotsWithOwnKeys,
   type DestinationToken,
   type DestinationTokenStatus
 } from './bots/secrets.js'
@@ -945,3 +947,19 @@ export {
   type TagSuggestions,
   type UpdateBotProfile
 } from './bots-library/bots-library.js'
+export {
+  CARD_DESCRIPTION_LENGTH,
+  LIBRARY_ORDER,
+  LIBRARY_PAGE_SIZE,
+  LIBRARY_TAG_CHOICES,
+  MAX_LIBRARY_SEARCH_LENGTH,
+  MAX_LIBRARY_TAGS,
+  libraryPageSchema,
+  librarySearchSchema,
+  publicBotCardSchema,
+  type LibraryOrder,
+  type LibraryPage,
+  type LibrarySearch,
+  type LibrarySearchInput,
+  type PublicBotCard
+} from './bots-library/library-list.js'

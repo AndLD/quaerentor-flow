@@ -51,7 +51,7 @@ bot's settings later stays hidden until someone puts it on the list.
 - **Shown:** the name, the tags, the description of the profile, the language, what the bot gathers with its topics (their names, icons, notes and
   parts), the words and the queries of each, its schedule with its time zone, the lines of its templates, the sources that an admin approved in the library of
   sources (a feed only while the bot's live settings read it), the pictures, the day it was published, the day of its last run, its last runs with their posts ([below](#the-public-page-of-a-bot)), the number of likes, and whether an admin promoted it.
-- **Never:** keys and tokens, and their hints; the channels and the chats a bot posts to, and any link to them; the headers and the address of a data
+- **Never:** keys and tokens, and their hints (a bot's own [API keys](./accounts.md#the-keys-of-a-bot) among them); the channels and the chats a bot posts to, and any link to them; the headers and the address of a data
   request, and the fixed items made of them (their lines are only in the posts, [below](#the-public-page-of-a-bot)); the sources that are private to their user, and the sources that no one has reviewed; the drafts; the
   address of a template's media; the settings that tune a run (the look-back, the item limit of the post and of each topic, the retention, the review before publishing); the owner's
   email and id.
@@ -108,3 +108,16 @@ the cabinet, with the reason it is not seen.
 - Two counts of copies are kept for each public bot: how many copies were made, and by how many users (one for a user, however many copies). A user's copy
   of their own bot counts in neither. Only the admins see the counts of copies; everyone sees the likes.
 - A like or a copy of a user who is erased goes with the account; a copy that someone made stays when its source goes, and names no source.
+
+## The page of the library
+
+A public page of the website at `/bots-library`, in the three languages; a bot's own page is `/bots-library/<bot id>`. Anyone reads it, with no account.
+
+- **What it lists:** the bots that are public by the one rule above, and no other; the search, each filter and each count read the same rule. A bot that is not public is found by none of them.
+- **The search** is a field with a button that has a search icon, over the bot's name, its description and its tags: a part of a word in any case finds a name or a description, and a tag is found when it is the whole text or one of its words.
+- **The filters:** by tags (a bot must have every tag chosen, at most five) and by language, each offering only what the bots that pass the other filter have, with how many. **The order:** the promoted bots always first, by the place the admins gave them; then by likes (the author's own like counts for nothing), by the last run, or by the newest; bots that tie come newest first. Most liked is the order the library opens in.
+- **By pages** of 24 cards, never the whole library; a page past the last shows the last. The choice (search, tags, language, order, page) is in the page's address, so it can be shared and the way back keeps it; the plain address is the library itself, and a search, a filter or a page past the first is kept from the search engines.
+- **A card** shows the bot's image over its cover (the cover is an image or a colour; a bot with neither has a neutral cover, and a picture that cannot be read gives way to the first letter of the name), the name as a link to the bot's page, its tags, the beginning of its description (cut at a word, about 160 characters, cleaned as the public view is), the language, the count of likes with a thumb up, the day of its last run, and the mark "Promoted". It never shows the author.
+- **The last run** of a bot, here and on its page, is the newest run of the bot that finished and that the bot made for real, by its schedule or started by hand. A preview, a test run, a test of a channel and a run that was refused at its start are never one. It is shown as a day (in UTC); a bot with none says it has not run yet.
+- **An empty library** and **a search with no result** say so, and lead on: to making a bot, or back to the whole library.
+- **Hiding.** The page is one of the website's content that an admin makes visible or hides (page visibility), hidden until an admin switches it on. While it is hidden it does not exist for visitors (the same answer as an unknown address, no mention in the sitemap, and none of its words in what a browser is sent), and its links go from every header, the menu and the landing page. While it is visible every header (the website's, the account pages', the cabinet's and the admin area's) has a link to it: an icon with its name for a screen reader and as a tip, to the left of the language picker and the avatar; the website's header and the landing page name it. The search engines follow the one switch.

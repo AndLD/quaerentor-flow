@@ -40,9 +40,9 @@ const ENTRIES: Readonly<Record<ContentKey, ContentEntry>> = {
     path: '/bots-library',
     name: { uk: 'Бібліотека ботів', en: 'The bots library', ru: 'Библиотека ботов' },
     description: {
-      uk: 'Публічна бібліотека ботів і сторінка кожного публічного бота.',
-      en: 'The public library of bots, and the page of each public bot.',
-      ru: 'Публичная библиотека ботов и страница каждого публичного бота.'
+      uk: 'Публічна сторінка з ботами, яких показали користувачі, сторінка кожного бота та посилання на бібліотеку в шапках, меню й на головній сторінці.',
+      en: 'The public page of the bots that users share, the page of each bot, and the links to the library in the headers, the menu and the landing page.',
+      ru: 'Публичная страница с ботами, которых показали пользователи, страница каждого бота и ссылки на библиотеку в шапках, меню и на главной странице.'
     }
   }
 }

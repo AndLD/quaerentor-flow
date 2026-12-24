@@ -109,6 +109,25 @@ model UserApiKey {
   @@map("user_api_keys")
 }
 
+/// A bot's own key of a provider (I-188), encrypted by record 0008 as the user's is: a run of the bot uses it, else the user's key of that provider.
+model BotApiKey {
+  botId     String   @map("bot_id") @db.Uuid
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// tavily or gemini
+  provider  String
+  record    String
+  hint      String
+  keyId     String   @map("key_id")
+  /// What the last request with the key told: unchecked, valid, invalid or quota_used_up
+  state     String   @default("unchecked")
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@id([botId, provider])
+  @@index([keyId])
+  @@map("bot_api_keys")
+}
+
 /// The admins' switches of the sign-up (task 12.16), one row; with none the service keeps its typed default (the accounts module).
 model SignUpSettings {
   /// Always 1: the switches are one set

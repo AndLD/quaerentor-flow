@@ -17,6 +17,7 @@ const mockPath = jest.fn<string, []>()
 const mockBots = jest.fn<Promise<{ id: string }[]>, []>()
 const mockSetup = jest.fn<Promise<Bot | null>, []>()
 const mockKeys = jest.fn<Promise<{ provider: string }[]>, []>()
+const mockBotKeys = jest.fn<Promise<{ provider: string }[]>, []>()
 const mockRun = jest.fn<Promise<RunDetail>, []>()
 
 jest.mock('next/navigation', () => ({
@@ -44,7 +45,10 @@ jest.mock('../../src/lib/bots/read-test', () => ({
   readTestRefusal: () => Promise.resolve(undefined),
   hasOwnGeminiKey: () => Promise.resolve(false)
 }))
-jest.mock('../../src/lib/keys/read-keys', () => ({ readKeys: () => mockKeys() }))
+jest.mock('../../src/lib/keys/read-keys', () => ({
+  readKeys: () => mockKeys(),
+  readBotKeys: () => mockBotKeys()
+}))
 jest.mock('../../src/lib/telegram/read-telegram-bots', () => ({
   readTelegramBots: () => Promise.resolve({ bots: [], joined: false })
 }))
@@ -71,6 +75,7 @@ beforeEach(() => {
   mockBots.mockResolvedValue([{ id: BOT_ID }])
   mockSetup.mockResolvedValue(richBot)
   mockKeys.mockResolvedValue([{ provider: 'gemini' }])
+  mockBotKeys.mockResolvedValue([])
 })
 
 // The test mode is closed to the user, so no card of a sentence stands beside the form
@@ -135,6 +140,7 @@ describe('the guide to real work', () => {
   it('lists the steps of a channel, says which are done, and names the key with its help', async () => {
     mockSetup.mockResolvedValue(withoutChannel)
     mockKeys.mockResolvedValue([])
+    mockBotKeys.mockResolvedValue([])
     await show({ step: 'key', goal: 'channel', bot: BOT_ID })
 
     expect(list().map((each) => each.textContent)).toEqual([

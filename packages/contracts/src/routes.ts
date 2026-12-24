@@ -79,6 +79,7 @@ import {
   apiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
+  botsWithOwnKeysSchema,
   destinationTokenSchema,
   destinationTokenStatusSchema
 } from './bots/secrets.js'
@@ -226,6 +227,7 @@ import {
   tagSuggestionsSchema,
   updateBotProfileSchema
 } from './bots-library/bots-library.js'
+import { libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -1247,6 +1249,37 @@ export const API_ROUTES = {
     summary: "Deletes the signed-in user's key of a provider",
     response: deletedSchema
   },
+  listBotsWithOwnKeys: {
+    method: 'get',
+    path: '/account/keys/bots',
+    operationId: 'listBotsWithOwnKeys',
+    summary: "The signed-in user's bots that have a key of their own, and for which providers (I-188)",
+    response: botsWithOwnKeysSchema
+  },
+  listBotApiKeys: {
+    method: 'get',
+    path: '/bots/{botId}/keys',
+    operationId: 'listBotApiKeys',
+    summary:
+      "A bot's own keys of the search and the model, by their hints; 404 for a bot that is not the user's (I-188)",
+    response: apiKeyListSchema
+  },
+  setBotApiKey: {
+    method: 'put',
+    path: '/bots/{botId}/keys/{provider}',
+    operationId: 'setBotApiKey',
+    summary:
+      "Checks a bot's own key of a provider with it and keeps it encrypted; answers its hint and state only; 422 secret_refused, 503 provider_unavailable (I-188)",
+    body: apiKeySchema,
+    response: apiKeyStatusSchema
+  },
+  deleteBotApiKey: {
+    method: 'delete',
+    path: '/bots/{botId}/keys/{provider}',
+    operationId: 'deleteBotApiKey',
+    summary: "Deletes a bot's own key of a provider, so that its runs use the account's (I-188)",
+    response: deletedSchema
+  },
   getOwnAccess: {
     method: 'get',
     path: '/account/access',
@@ -1970,6 +2003,15 @@ export const API_ROUTES = {
     summary:
       'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks',
     response: publicBotRunsSchema
+  },
+  searchPublicBots: {
+    method: 'post',
+    path: '/bots-library/search',
+    operationId: 'searchPublicBots',
+    summary:
+      'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer',
+    body: librarySearchSchema,
+    response: libraryPageSchema
   },
   previewBot: {
     method: 'get',

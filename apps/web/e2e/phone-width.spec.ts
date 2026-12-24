@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { CONTENT_KEY, PERMISSIONS } from '@quaerentor/contracts'
+import { PERMISSIONS } from '@quaerentor/contracts'
 import { expect, type Page, test } from '@playwright/test'
 import { CONTENT_CATALOG, CONTENT_KIND } from '../src/lib/site/content-catalog'
 import { DOC_PAGES } from '../src/lib/site/doc-pages'
@@ -13,7 +13,7 @@ import {
   uniqueEmail
 } from './support/account'
 import { adminOf } from './support/admin'
-import { makeBot, makePublishingBot, newestRun, sentBy, withFailures } from './support/bots'
+import { makeBot, makePublishingBot, newestRun, publishInLibrary, sentBy, withFailures } from './support/bots'
 import { openUserMenu } from './support/menu'
 import { expectUsableOnPhone, findingsOf, expectUsableWhenOpened, PHONE_WIDTH, pagesOfTheApp } from './support/phone'
 import { ADMIN_URL, SUPPORT_SITE_URL, UMAMI_SCRIPT_URL } from './support/ports'
@@ -102,10 +102,11 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'not-found': [at('visitor', '/nothing-is-here'), at('admin', '/nothing-is-here')],
   '(site)': [at('visitor', ''), at('admin', '')],
   '(site)/[...rest]': [
-    // The page of the bots library itself is task 25.3's, which adds its visit here; the page of a public bot (task 25.4) is under it
-    ...CONTENT_CATALOG.filter(({ key, kind }) => kind === CONTENT_KIND.Page && key !== CONTENT_KEY.BotsLibrary).map(
-      ({ path }) => at('admin', path)
-    ),
+    ...CONTENT_CATALOG.filter(({ kind }) => kind === CONTENT_KIND.Page).map(({ path }) => at('admin', path)),
+    // The bots library with a search that finds nothing, with its filters chosen, and by the pages that follow
+    at('admin', '/bots-library?q=nothing-is-found-for-this-at-all'),
+    at('admin', '/bots-library?order=newest&language=en&tag=long-tag-name'),
+    // The page of a public bot (task 25.4), with a run that published a post
     by('admin', (f) => `/bots-library/${f.bot}`)
   ],
   '(site)/checkout': [at('visitor', '/checkout')],
@@ -189,6 +190,7 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'app/bots/[botId]/channels': ofBot('/channels'),
   'app/bots/[botId]/draft': ofBot('/draft'),
   'app/bots/[botId]/items': ofBot('/items'),
+  'app/bots/[botId]/keys': ofBot('/keys'),
   'app/bots/[botId]/library': ofBot('/library'),
   'app/bots/[botId]/post': ofBot('/post'),
   'app/bots/[botId]/runs': ofBot('/runs'),
@@ -402,6 +404,13 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         language,
         `${UNBROKEN[language].repeat(4)} and a long name of a bot that goes on`
       )
+      // A bot of the same long name and one of ordinary size in the bots library, with long tags and a description with an unbroken word
+      const libraryBot = await makeBot(page, language, `${UNBROKEN[language].repeat(4)} in the library`)
+      await publishInLibrary(page, libraryBot, {
+        tags: ['long-tag-name', `${UNBROKEN[language]}-tag`.toLowerCase()],
+        description: `${UNBROKEN[language].repeat(6)} is a word that goes on and on, and then the text goes on for a while longer`
+      })
+      await publishInLibrary(page, await makeBot(page, language, 'Short'), { tags: ['long-tag-name'], language: 'en' })
       // A draft of the settings of that bot: the page of the draft, and the editors that show it, are read with it (task 21.15)
       const live = (await (await page.request.get(`/api/bots/${longBot}`)).json()) as {
         version: number

@@ -10,7 +10,7 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
-import { useRouter } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
@@ -22,10 +22,12 @@ interface KeyCardProps {
   /** The provider's page where a key is made. */
   readonly keysUrl: string
   readonly status: ApiKeyStatus | null
+  /** The bots that have a key of this provider of their own, so do not use this one (I-188). */
+  readonly ownedBy?: readonly { readonly botId: string; readonly name: string }[]
 }
 
 /** One provider's key: what is kept of it, a new one, and its deletion. */
-export function KeyCard({ provider, name, keysUrl, status: read }: KeyCardProps): JSX.Element {
+export function KeyCard({ provider, name, keysUrl, status: read, ownedBy = [] }: KeyCardProps): JSX.Element {
   const t = useTranslations('Keys')
   const [status, setStatus] = useState(read)
   return (
@@ -38,6 +40,24 @@ export function KeyCard({ provider, name, keysUrl, status: read }: KeyCardProps)
           <p className={status.state === API_KEY_STATE.Invalid ? 'text-destructive' : 'text-muted-foreground'}>
             {t(`state.${status.state}`)}
           </p>
+        </div>
+      )}
+      {ownedBy.length > 0 && (
+        <div className="grid gap-1 text-sm">
+          <p>{t('ownedBy')}</p>
+          <ul className="grid gap-1">
+            {ownedBy.map((bot) => (
+              <li key={bot.botId}>
+                <Link
+                  href={`/app/bots/${bot.botId}/keys`}
+                  data-selectable
+                  className="tap-line wrap-anywhere underline underline-offset-4"
+                >
+                  {bot.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       <a
@@ -62,16 +82,19 @@ export function KeyCard({ provider, name, keysUrl, status: read }: KeyCardProps)
   )
 }
 
-function KeyForm({
+/** The form of a key: the account's, or a bot's own when `botId` is given (I-188). */
+export function KeyForm({
   provider,
   name,
   replaces,
-  onSaved
+  onSaved,
+  botId
 }: {
   provider: ApiKeyProvider
   name: string
   replaces: boolean
   onSaved: (status: ApiKeyStatus) => void
+  botId?: string
 }): JSX.Element {
   const t = useTranslations('Keys')
   const router = useRouter()
@@ -81,7 +104,10 @@ function KeyForm({
 
   const form = useApiForm({
     schema: apiKeySchema,
-    send: (body) => api.PUT('/account/keys/{provider}', { params: { path: { provider } }, body }),
+    send: (body) =>
+      botId === undefined
+        ? api.PUT('/account/keys/{provider}', { params: { path: { provider } }, body })
+        : api.PUT('/bots/{botId}/keys/{provider}', { params: { path: { botId, provider } }, body }),
     onSuccess: (_body, status) => {
       setKey('')
       setSaved(true)
@@ -118,24 +144,29 @@ function KeyForm({
   )
 }
 
-/** The deletion of a key, which asks to be confirmed before it sends anything. */
-function DeleteKey({
+/** The deletion of a key, the account's or a bot's own, which asks to be confirmed before it sends anything. */
+export function DeleteKey({
   provider,
   name,
-  onDeleted
+  onDeleted,
+  botId
 }: {
   provider: ApiKeyProvider
   name: string
   onDeleted: () => void
+  botId?: string
 }): JSX.Element {
-  const t = useTranslations('Keys.delete')
+  const t = useTranslations(botId === undefined ? 'Keys.delete' : 'Keys.bot.delete')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [confirming, setConfirming] = useState(false)
 
   const form = useApiForm({
     schema: z.object({}),
-    send: () => api.DELETE('/account/keys/{provider}', { params: { path: { provider } } }),
+    send: () =>
+      botId === undefined
+        ? api.DELETE('/account/keys/{provider}', { params: { path: { provider } } })
+        : api.DELETE('/bots/{botId}/keys/{provider}', { params: { path: { botId, provider } } }),
     onSuccess: () => {
       setConfirming(false)
       onDeleted()

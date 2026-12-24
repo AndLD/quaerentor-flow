@@ -1,19 +1,21 @@
 import { CONTENT_KEY, type ContentAccessKind, type ContentKey } from '@quaerentor/contracts'
 import type { Metadata } from 'next'
 import type { JSX } from 'react'
+import { LibraryRoute, libraryMetadata } from '@/components/bots-library/library-route'
 import { PublicBotRoute, publicBotMetadata } from '@/components/bots-library/public-bot-route'
 import { SocialProjectRoute, socialProjectMetadata } from '@/components/social-project/social-project-route'
+import type { SearchParams } from '@/lib/bots-library/library-query'
 import { CONTENT_CATALOG, CONTENT_KIND } from './content-catalog'
 
-/** How the page of an entry of the catalog is drawn, for a visitor who may open it. */
+/** How the page of an entry of the catalog is drawn, for a visitor who may open it, with what the address asked (a page that has no choices ignores it). */
 export interface ContentPage {
-  readonly render: (access: ContentAccessKind) => JSX.Element
-  readonly metadata: (access: ContentAccessKind) => Promise<Metadata>
+  readonly render: (access: ContentAccessKind, params: SearchParams) => JSX.Element
+  readonly metadata: (access: ContentAccessKind, params: SearchParams) => Promise<Metadata>
 }
 
 /** The pages of an entry: the page at its path, and the pages one segment under it (the bots of the library), each as its own entry does. */
 interface ContentPages {
-  readonly page?: ContentPage
+  readonly page: ContentPage
   /** The page at the path of the entry and one more segment, which the page reads as its id. */
   readonly under?: (segment: string) => ContentPage
 }
@@ -27,6 +29,10 @@ const PAGES: Readonly<Partial<Record<ContentKey, ContentPages>>> = {
     }
   },
   [CONTENT_KEY.BotsLibrary]: {
+    page: {
+      render: (access, params) => <LibraryRoute access={access} params={params} />,
+      metadata: libraryMetadata
+    },
     // The page of a bot is the library's own: hidden with it, previewed with it
     under: (botId) => ({
       render: (access) => <PublicBotRoute access={access} botId={botId} />,

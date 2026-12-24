@@ -56,15 +56,16 @@ export class RewritePosts implements PostRewriter {
   ) {}
 
   async rewrite(run: StoredRun, refill: boolean): Promise<Rewritten> {
-    const opened = await this.keys.open(run.userId, API_KEY_PROVIDER.Gemini)
+    const opened = await this.keys.open(run.userId, API_KEY_PROVIDER.Gemini, run.botId)
     if (opened === null) return { failed: "the bot's user has no key of Gemini", passing: false }
     const clean = secretCleaner([opened.key])
     try {
       return await this.write(run, this.models.modelOf(opened.key, opened.found), refill)
     } catch (error) {
-      if (error instanceof LanguageModelUnavailable) return { failed: clean(String(error)), passing: true }
+      if (error instanceof LanguageModelUnavailable)
+        return { failed: clean(opened.named(String(error))), passing: true }
       if (error instanceof WritingFailed) return { failed: clean(error.reason), passing: false }
-      if (error instanceof LanguageModelFailed) return { failed: clean(String(error)), passing: false }
+      if (error instanceof LanguageModelFailed) return { failed: clean(opened.named(String(error))), passing: false }
       throw error
     }
   }

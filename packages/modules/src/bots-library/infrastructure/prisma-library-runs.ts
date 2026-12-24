@@ -1,24 +1,7 @@
 import { DIGEST_CHANNEL } from '@quaerentor/contracts'
-import { CANDIDATE_FATE, DELIVERY_STATE, publishes, RUN_STATE, RUN_TRIGGER, type RunState } from '@quaerentor/kernel'
+import { CANDIDATE_FATE, DELIVERY_STATE, LAST_RUN_STATES, LAST_RUN_TRIGGERS, RUN_STATE } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { LibraryRuns, StoredPublicRun } from '../application/library-runs.js'
-
-/** The triggers of the runs that count for the library: the bot's own, by its schedule or started by hand. */
-const REAL_TRIGGERS: readonly string[] = Object.values(RUN_TRIGGER).filter(publishes)
-
-/**
- * The states of a finished run that did the bot's work: its search ran. A run refused at its start (skipped) or cleared by an admin did not, and
- * one that is still on its way is not finished.
- */
-const LAST_RUN_STATES: readonly RunState[] = [
-  RUN_STATE.Published,
-  RUN_STATE.AwaitingReview,
-  RUN_STATE.Discarded,
-  RUN_STATE.Expired,
-  RUN_STATE.Rejected,
-  RUN_STATE.NotDelivered,
-  RUN_STATE.Failed
-]
 
 /** The deliveries that hold a post a channel has: sent, in part or whole, and not taken down. */
 const IN_CHANNEL: readonly string[] = [DELIVERY_STATE.Delivered, DELIVERY_STATE.Partly]
@@ -46,7 +29,11 @@ export class PrismaLibraryRuns implements LibraryRuns {
     if (botIds.length === 0) return new Map()
     const rows = await this.database.run.groupBy({
       by: ['botId'],
-      where: { botId: { in: [...botIds] }, trigger: { in: [...REAL_TRIGGERS] }, state: { in: [...LAST_RUN_STATES] } },
+      where: {
+        botId: { in: [...botIds] },
+        trigger: { in: [...LAST_RUN_TRIGGERS] },
+        state: { in: [...LAST_RUN_STATES] }
+      },
       _max: { createdAt: true }
     })
     return new Map(rows.flatMap(({ botId, _max }) => (_max.createdAt === null ? [] : [[botId, _max.createdAt]])))
@@ -54,7 +41,7 @@ export class PrismaLibraryRuns implements LibraryRuns {
 
   async publishedRuns(botId: string, limit: number): Promise<readonly StoredPublicRun[]> {
     const runs = await this.database.run.findMany({
-      where: { botId, trigger: { in: [...REAL_TRIGGERS] }, state: RUN_STATE.Published },
+      where: { botId, trigger: { in: [...LAST_RUN_TRIGGERS] }, state: RUN_STATE.Published },
       orderBy: { createdAt: 'desc' },
       take: SCANNED_RUNS,
       select: { id: true, createdAt: true }

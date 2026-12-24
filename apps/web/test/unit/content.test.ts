@@ -68,6 +68,9 @@ describe('what the visitor of a request may open of the public content (task 14.
 
     reply = () => json({ entries: [{ key: KEY, access: 'visible' }] })
     await expect(requireContent(KEY)).resolves.toBe('visible')
+    // An address no entry has is not found whatever is visible, after the same read of the access
+    await expect(requireContent(null)).rejects.toThrow('NOT_FOUND')
+    expect(await readContentAccessOf(null)).toBeNull()
   })
 
   it('names for the sitemap the pages that everyone may open, asked with no cookie, and never a preview', async () => {

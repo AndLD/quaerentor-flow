@@ -6,12 +6,18 @@ export {
   API_KEYS,
   ApiKeys,
   apiKeyPlace,
+  botKeyPlace,
+  failingBotKey,
+  rotateBotApiKeys,
   USER_KEYS,
   UserKeys,
   type ApiKeyStatus,
   type KeyFinding,
+  type KeyOwner,
   type OpenedKey
 } from './application/api-keys.js'
+export { BOT_API_KEYS, BotApiKeys, type BotWithOwnKeys } from './application/bot-api-keys.js'
+export { chooseKey, KEY_SOURCE, type HeldKeys, type KeySource } from './application/choose-key.js'
 export { avatarBytesOf, ImageRefused } from './application/avatar.js'
 export { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 export { IDENTITY_REFUSAL, IdentityRefused, IdentityUnavailable } from './application/identity-provider.js'
@@ -47,7 +53,7 @@ export { signUpLimitEnvironment, signUpLimitsOf } from './infrastructure/sign-up
 export { identityEnvironment } from './infrastructure/cognito-settings.js'
 export { createFileStorage } from './infrastructure/create-file-storage.js'
 export { createServerAdmission } from './infrastructure/create-server-admission.js'
-export { createApiKeyRotation } from './infrastructure/create-api-key-rotation.js'
+export { createApiKeyRotation, createBotApiKeyRotation } from './infrastructure/create-api-key-rotation.js'
 export { createIdentity } from './infrastructure/create-identity.js'
 export { fileStorageEnvironment } from './infrastructure/file-storage-settings.js'
 export { type KeyRequests, type ProviderAddresses, ProviderKeyCheck } from './infrastructure/provider-key-check.js'
