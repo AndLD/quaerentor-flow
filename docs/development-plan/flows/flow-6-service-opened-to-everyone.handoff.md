@@ -23,11 +23,20 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - A new migration comes after the newest one on `develop` (`20261231200000_legal_versions` on 2026-12-23; give each unit of a row a stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
 - Prettier runs from the repository's root. `harness plan summary` also rewrites links in three `apps/*/README.md` and may touch `14.4.log.md`: revert that part.
 - A change that touches secrets, sign-in, sessions or permissions is read by one Opus reviewer before its merge. An admin route that changes something is `@Audited`. What a user or an admin sees leaves a fragment in `changelog.d`.
-- Changed pages are checked at 360 px and on the desktop, in both languages.
+- Changed pages are checked at 360 px and on the desktop, in the three languages; `apps/web/e2e/phone-width.spec.ts` fails for a new page with no visit in it. The web's typecheck, lint and build make the types of the API client (I-175); `npm run generate:api-client` does it by hand.
+- "You build ONE id only, <id>, of step 10b; the other ids are other workers'", since the prompt of the step lists all of its ids. One integration test of the notices fails now and then by chance (I-178): push again, never skip the hook.
 - Docker is started when off and never quit by a worker; the owner's local service, its images and its volumes are not touched, and the compose file is never built. The VM of `0.1.1` is never stopped, cleared or reused.
 - Commit and push each working part, with the log's next step exact.
 - The auto-merge is turned on after the last push, when the pull request's head is the branch's last commit; never on the claim, whose empty commit is green at once (#606 merged without its fix).
 - A push with media may fail with HTTP 400: `git -c http.postBuffer=524288000 push` (14.2).
+
+## `0.2.8`, planned with the owner on 2026-12-24
+
+- **Two words of the owner are waited for:** one to start wave 25, one that `0.2.8` is complete, before its cut (10c). Until the first one no worker starts; the owner may add more points before it.
+- **Keep to a few big releases** (the owner): what is found goes into the open release, and is not split off for its size.
+- **Asked and not answered:** what the owner did, or what the page said, when the password of a sign-up did not work (I-183). The worker starts without it.
+- **At the cut,** beside what the procedure asks, the note settles: a changelog fragment for 16.7, which has none (the emails are only logged until the owner sets the values); each optional name of the emails, with the combinations that stop the API or the deployment; going back to `0.2.7`, whose strict reading refuses each new field of a bot's settings (the tags of 25.1, the limit of I-189) and knows none of the new kinds of notices (`admin.bot_unreadable` and those of phase 25), and what then becomes of the keys of a bot; that the reading of I-179 helps only from `0.2.8` on; whether the new legal texts of 25.9 ask everyone to accept again; the migrations; whether the process of the VM of `0.1.1` changed; and whether the storage of files is set on production, since the images of 25.2 need it.
+- **After it:** steps 7 to 12 of the owner's sitting in AWS ([identity, section 12](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167)); then the acceptance (step 12). Umami measured nothing before I-181, so its numbers begin with `0.2.8`.
 
 ## After `0.2.5`, released on 2026-12-23
 

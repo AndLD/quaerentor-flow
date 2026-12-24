@@ -2021,3 +2021,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-24 14:14 — decision D2: two hidden prerequisites of phase 25 are out of their rows
 - **Question:** the owner asked whether the map is right. The check passed, but it reads the `Needs` alone, and two tasks leaned on work of their own row in their text.
 - **Choice:** 25.7 shows the likes and the copies that 25.5 and 25.6 of its row make: 25.1 now makes their tables and the reader of the counts. 25.9 looks over the whole phase, so it needs 25.8 and 25.10 too and has row 29 alone; the cut is row 30 · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 14:16 — handoff: the orchestrator's context is over its limit and the owner compacts it
+- **State:** production runs `0.2.7`; `0.2.8` is planned (#657, #659, #660, #661) and nothing of its rows 25 to 29 is started; no worker runs, no pull request of the flow is open but this one
+- **Decisions:** those of this day above: the cut of `0.2.8` held, its twelve points, the owner's answers, the review by plan and by tags, the two rows changed
+- **Next step:** at the owner's word, read the usage, run `npm run --silent flow-waves -- 6` with its gate, and start row 25 (I-181, I-182, I-183, I-184, I-186, 25.1), as sessions of the app when the turn began with the owner's own message, else by the command line
+- **Waiting for:** the owner's word to start row 25, and a later one that `0.2.8` is complete
+- **Read first:** the part on `0.2.8` in the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
