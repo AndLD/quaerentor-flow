@@ -18,10 +18,13 @@ import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
+import { blockedSitesOf, offersLeaveOutRussia, useFromUkraine } from '@/lib/bots/leave-out-russia'
 import { botOfProposal } from '@/lib/bots/new-bot'
 import { draftOf, type ProposalDraft, proposalOfDraft } from '@/lib/bots/proposal-draft'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { markSetup } from '@/lib/setup/mark'
+import { BlockedSitesDetails } from '../blocked-sites-details'
+import { LeaveOutRussiaField } from '../leave-out-russia-field'
 import { LimitNotice } from '../limit-notice'
 
 /** The periods that a run may look back, in hours; the proposed one is offered beside them. */
@@ -32,6 +35,8 @@ const anyBody = z.custom<ReturnType<typeof botOfProposal>>()
 interface ProposalFormProps {
   proposal: BotProposal
   botLimit: Limit
+  /** The time zone of the user's account, which with the browser's tells whether the user is from Ukraine. */
+  timeZone: string
   /** A test run can be made now, so the press that makes the bot runs it too. */
   runsTest: boolean
   /** A wider search can be made now, which a test run of a bot that the news rarely answer takes. */
@@ -46,6 +51,7 @@ interface ProposalFormProps {
 export function ProposalForm({
   proposal,
   botLimit,
+  timeZone,
   runsTest,
   widerOpen,
   onLanguage,
@@ -57,6 +63,11 @@ export function ProposalForm({
   const [draft, setDraft] = useState<ProposalDraft>(() => draftOf(proposal))
   const [invalid, setInvalid] = useState<readonly string[]>([])
   const [limited, setLimited] = useState(false)
+  const offersRussia = offersLeaveOutRussia(proposal.language, useFromUkraine(timeZone))
+  const [leaveOutRussia, setLeaveOutRussia] = useState(false)
+  const [blocked, setBlocked] = useState('')
+  const blockedRead = blockedSitesOf(blocked)
+  const [blockedWrong, setBlockedWrong] = useState(false)
 
   const make = useApiForm({
     schema: anyBody,
@@ -110,7 +121,12 @@ export function ProposalForm({
         setLimited(false)
         const read = proposalOfDraft(draft, proposal)
         setInvalid('invalid' in read ? read.invalid : [])
-        if ('proposal' in read) void make.run(botOfProposal(read.proposal))
+        setBlockedWrong('badLine' in blockedRead)
+        if ('proposal' in read && 'sites' in blockedRead) {
+          void make.run(
+            botOfProposal(read.proposal, { leaveOutRussia: offersRussia && leaveOutRussia, blocked: blockedRead.sites })
+          )
+        }
       }}
     >
       <p className="font-medium">{t('proposal')}</p>
@@ -214,6 +230,12 @@ export function ProposalForm({
             </option>
           ))}
       </SelectField>
+      {offersRussia && <LeaveOutRussiaField checked={leaveOutRussia} onChange={setLeaveOutRussia} />}
+      <BlockedSitesDetails
+        value={blocked}
+        error={blockedWrong && 'badLine' in blockedRead ? t('blockedError', { line: blockedRead.badLine }) : undefined}
+        onChange={setBlocked}
+      />
       <SubmitButton pending={make.pending} label={runsTest ? t('run') : t('create')} pendingLabel={t('creating')} />
       {limited && <LimitNotice limit={botLimit} />}
       <FormFailure failure={make.failure} />

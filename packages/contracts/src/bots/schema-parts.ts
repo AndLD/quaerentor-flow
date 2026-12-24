@@ -16,6 +16,17 @@ export const domain = z.string().regex(
   'must be a domain in lower case, such as example.com, with no scheme or path'
 )
 
+/** A whole ending of addresses, written with its dot, such as `.ru`; one that is not Latin as it is written (`.xn--p1ai` for .рф). */
+export const ending = z
+  .string()
+  .regex(
+    /^\.(?:[a-z]{2,}|xn--[a-z0-9-]*[a-z0-9])$/,
+    'must be an ending of addresses in lower case with its dot, such as .ru'
+  )
+
+/** What a user blocks by hand (I-94): a domain, which takes its subdomains, or a whole ending. */
+export const blockedSite = z.union([domain, ending])
+
 /** Adds an issue for each value of `values` that appears before, at the path of that value. */
 export function refuseRepeats(
   values: readonly string[],

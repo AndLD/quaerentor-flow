@@ -1,10 +1,13 @@
 import { isBlockedDomain, type Logger, outletDomainOf } from '@quaerentor/kernel'
 import type { RssFeed } from '../domain/source-settings.js'
+import { RussiaRule } from '../domain/russia-rule.js'
 
 /** An outlet of a bot's set in the library, with its feed when it has one that answers. */
 export interface ActiveOutlet {
   readonly domain: string
   readonly feedUrl?: string
+  /** The user chose it; the bot's runs did not find it (I-94: what the user adds by hand is read whatever the option says). */
+  readonly byHand?: boolean
 }
 
 /** The outlets that a bot's runs found, or its user chose, in the library, which implements it (I-43). */
@@ -24,7 +27,8 @@ export class ActiveOutlets {
     private readonly outlets: OutletsOfBots,
     private readonly botId: string,
     private readonly blocked: readonly string[],
-    private readonly log: Logger
+    private readonly log: Logger,
+    private readonly russia: RussiaRule = RussiaRule.off()
   ) {}
 
   /** The bot's own domains, then the outlets' that are not among them. */
@@ -41,7 +45,16 @@ export class ActiveOutlets {
     return [...own, ...found]
   }
 
+  /** The domains of the outlets the user chose by hand, whom the option to leave out the media of Russia spares. */
+  async chosenByHand(): Promise<string[]> {
+    return (await this.read()).filter(({ byHand }) => byHand === true).map(({ domain }) => domain)
+  }
+
   private async active(): Promise<ActiveOutlet[]> {
+    return (await this.read()).filter(({ domain, byHand }) => byHand === true || !this.russia.appliesTo(domain))
+  }
+
+  private async read(): Promise<ActiveOutlet[]> {
     try {
       return (await this.outlets.activeOf(this.botId)).filter(({ domain }) => !isBlockedDomain(domain, this.blocked))
     } catch (error) {

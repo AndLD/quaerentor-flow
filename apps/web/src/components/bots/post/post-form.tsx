@@ -12,13 +12,14 @@ import { editorPath } from '@/lib/bots/bot-editors'
 import { type PostDraft, postDraftOf, previewRequestOf, withPost } from '@/lib/bots/post-draft'
 import { type PostProblems, postProblemsOf } from '@/lib/bots/post-problems'
 import { useBotSave, useProblemFocus } from '@/lib/bots/use-bot-save'
+import { RussiaHint } from '@/components/bots/russia-hint'
 import { LookCard } from './look-card'
 import { PreviewCard } from './preview-card'
 import { TemplateCard } from './template-card'
 import { usePostText } from './use-post-text'
 
 /** How a bot's posts look: their language and topics, and the template of each channel beside the post it makes. */
-export function PostForm({ bot }: { bot: Bot }): JSX.Element {
+export function PostForm({ bot, timeZone }: { bot: Bot; timeZone: string }): JSX.Element {
   const t = useTranslations('Bots.post')
   const nameOf = useChannelName()
   const [draft, setDraft] = useState<PostDraft>(() => postDraftOf(bot.configuration))
@@ -60,6 +61,12 @@ export function PostForm({ bot }: { bot: Bot }): JSX.Element {
     >
       <div className="grid min-w-0 gap-6">
         <LookCard draft={draft} errorOf={errorOf} onChange={change} />
+        <RussiaHint
+          botId={bot.id}
+          language={draft.language}
+          leavesOut={bot.configuration.sources.leaveOutRussia}
+          timeZone={timeZone}
+        />
         {draft.destinations.length > 1 && (
           <SelectField
             name="destination"

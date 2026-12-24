@@ -69,6 +69,7 @@ describe("the outlets that a bot's runs find", () => {
     sources: {
       sources: [{ id: 'rss', kind: 'rss', enabled: true, maxCandidates: 100, feeds: [] }],
       blocked: [],
+      leaveOutRussia: false,
       outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: true, neverAdd: [] },
       ...changes
     }
@@ -317,10 +318,12 @@ describe("the outlets that a bot's runs find", () => {
     await outlets.update(await runThatKept(['news.example']))
     await library.useBy(ANN.id, botId, [])
     const active = new LibraryOutlets(new PrismaOutletRepository(database))
-    expect(await active.activeOf(botId)).toEqual([{ domain: 'news.example', feedUrl: 'https://news.example/rss' }])
+    expect(await active.activeOf(botId)).toEqual([
+      { domain: 'news.example', feedUrl: 'https://news.example/rss', byHand: false }
+    ])
 
     await database.libraryEntry.updateMany({ where: { kind: 'feed' }, data: { feedState: 'dead' } })
-    expect(await active.activeOf(botId)).toEqual([{ domain: 'news.example' }])
+    expect(await active.activeOf(botId)).toEqual([{ domain: 'news.example', byHand: false }])
     await library.review((await outletsOfBot())[0]?.entryId ?? '', false)
     expect(await active.activeOf(botId)).toEqual([])
   })

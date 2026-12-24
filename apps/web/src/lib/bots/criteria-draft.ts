@@ -7,6 +7,7 @@ import {
 } from '@quaerentor/contracts'
 import { linesOf, textOfLines } from '@/lib/forms/lines'
 import { SEARCH_SERVICES } from './default-sources'
+import { blockedSiteOf } from './leave-out-russia'
 import { newIdOf } from './new-id'
 
 // What the editor of the search criteria holds while its user types, and how it maps to the bot's configuration and back. Words, queries and
@@ -150,7 +151,7 @@ export function withCriteria(configuration: BotConfiguration, draft: CriteriaDra
     sources: {
       ...configuration.sources,
       sources: savedSourcesOf(configuration, draft),
-      blocked: linesOf(draft.blocked.toLowerCase())
+      blocked: linesOf(draft.blocked).map(blockedSiteOf)
     }
   }
 }

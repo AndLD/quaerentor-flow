@@ -74,7 +74,7 @@ export class SearchStage {
       asked = sources
       const found = await this.searchWindow(run, run.timeWindow, queries, sources)
       await this.runs.recordCandidates(runId, found)
-      await this.recordFailures(run, sources, secretCleaner([tavilyKey ?? '']))
+      await this.recordFindings(run, sources, secretCleaner([tavilyKey ?? '']))
       await this.tellOfSources(run, sources)
       await this.runs.complete(runId, STAGE.Search)
     } catch (error) {
@@ -83,7 +83,7 @@ export class SearchStage {
       if (!(error instanceof SearchFailed) && !lastTry) throw new PassingFailure(clean(describeError(error)))
       const reason = error instanceof SearchFailed ? error.reason : describeError(error)
       if (asked !== undefined) {
-        await this.recordFailures(run, asked, clean)
+        await this.recordFindings(run, asked, clean)
         await this.tellOfSources(run, asked)
       }
       await this.runs.fail(runId, STAGE.Search, clean(reason))
@@ -133,10 +133,19 @@ export class SearchStage {
     return found
   }
 
-  /** Keeps the sources that failed with the run, for its page: a search that succeeds without them says nothing else of them. */
-  private async recordFailures(run: StoredRun, sources: RunSources, clean: CleanSecrets): Promise<void> {
+  /**
+   * Keeps with the run, for its page, the sources that failed (a search that succeeds without them says nothing else of them) and how many
+   * links the option to leave out the media of Russia kept out (I-94), so that an empty post is understood. One mark: a second would
+   * write the stage's record over the first.
+   */
+  private async recordFindings(run: StoredRun, sources: RunSources, clean: CleanSecrets): Promise<void> {
     const failedSources = sources.failures().map(({ sourceId, reason }) => ({ sourceId, reason: clean(reason) }))
-    if (failedSources.length > 0) await this.runs.mark(run, STAGE.Search, { failedSources })
+    const leftOutOfRussia = sources.leftOutOfRussia()
+    if (failedSources.length === 0 && leftOutOfRussia === 0) return
+    await this.runs.mark(run, STAGE.Search, {
+      ...(failedSources.length > 0 && { failedSources }),
+      ...(leftOutOfRussia > 0 && { leftOutOfRussia })
+    })
   }
 
   /** A source of the bot that stopped working is told once, until it answers again; a preview and a test run tell nothing. */

@@ -19,6 +19,8 @@ export interface StageRecord {
   readonly busy?: boolean
   /** The sources that failed in the run; only the search stage's record has them. */
   readonly failedSources?: readonly { readonly sourceId: string; readonly reason: string }[]
+  /** How many links the option to leave out the media of Russia kept out of the search (I-94); only the search stage's record has it. */
+  readonly leftOutOfRussia?: number
   /** The destinations whose footer line shows its fallback, and why; only the writing stage's record has them. */
   readonly footerFallbacks?: readonly { readonly destinationId: string; readonly reason: string }[]
   /** The job of the resend that holds a run in publishing again; only the publishing stage's record has it. */

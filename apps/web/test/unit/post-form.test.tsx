@@ -39,7 +39,7 @@ describe('the template of a digest', () => {
   it('is chosen and titled by the name of the private chat, and not by its marker', () => {
     stubApi({ [PREVIEW]: textMessage('<b>NEWS</b>') })
     const bot = { ...richBot, configuration: withDigest(richBot.configuration, 'en') }
-    renderIn('en', <PostForm bot={bot} />)
+    renderIn('en', <PostForm bot={bot} timeZone="Europe/Berlin" />)
 
     expect(screen.getByRole('option', { name: 'Your private chat' })).toBeInTheDocument()
     expect(screen.queryByText('private-chat')).not.toBeInTheDocument()
@@ -51,7 +51,7 @@ describe('the template of a digest', () => {
 describe('the preview of a post', () => {
   it('is asked for once the typing rests, with what is not saved yet', async () => {
     const asked = stubApi({ [PREVIEW]: textMessage('<b>NEWS</b>') })
-    renderIn('en', <PostForm bot={richBot} />)
+    renderIn('en', <PostForm bot={richBot} timeZone="Europe/Berlin" />)
     expect(screen.getByText('Preparing the preview…')).toBeInTheDocument()
 
     type(group('Header').getByLabelText('Text'), 'Ne')
@@ -79,7 +79,7 @@ describe('the preview of a post', () => {
           ]
         })
     })
-    renderIn('en', <PostForm bot={richBot} />)
+    renderIn('en', <PostForm bot={richBot} timeZone="Europe/Berlin" />)
     await rest()
 
     const preview = within(screen.getByRole('region', { name: 'Preview' }))
@@ -97,7 +97,7 @@ describe('the preview of a post', () => {
   it('keeps the last post when the template is refused or the API gives no answer', async () => {
     let answer = textMessage('The last good one')
     const asked = stubApi({ [PREVIEW]: () => answer() })
-    renderIn('en', <PostForm bot={richBot} />)
+    renderIn('en', <PostForm bot={richBot} timeZone="Europe/Berlin" />)
     await rest()
     const header = group('Header').getByLabelText('Text')
 
@@ -129,7 +129,7 @@ describe('the preview of a post', () => {
   it('does not show the answer to a template that was changed meanwhile', async () => {
     const answers: ((response: Response) => void)[] = []
     stubApi({ [PREVIEW]: () => new Promise<Response>((resolve) => answers.push(resolve)) })
-    renderIn('en', <PostForm bot={richBot} />)
+    renderIn('en', <PostForm bot={richBot} timeZone="Europe/Berlin" />)
     await rest()
     type(group('Header').getByLabelText('Text'), 'Newer')
     await rest()
@@ -147,7 +147,7 @@ describe('the preview of a post', () => {
 describe('the form of a post', () => {
   it('saves the language, the topics and the lines of the template', async () => {
     const asked = stubApi({ [SAVE]: () => json({ ...richBot, version: 4 }), [PREVIEW]: textMessage('x') })
-    renderIn('en', <PostForm bot={richBot} />)
+    renderIn('en', <PostForm bot={richBot} timeZone="Europe/Berlin" />)
 
     type(screen.getByLabelText('Language of the posts'), 'en')
     type(group('Energy').getByLabelText('Icon'), '🔥')
@@ -199,7 +199,7 @@ describe('the form of a post', () => {
 
   it('edits the template of the channel chosen, and goes to the one with a wrong line', () => {
     const asked = stubApi({})
-    renderIn('uk', <PostForm bot={richBot} />)
+    renderIn('uk', <PostForm bot={richBot} timeZone="Europe/Berlin" />)
     const channel = screen.getByLabelText('Канал')
 
     type(channel, 'second')
@@ -217,7 +217,7 @@ describe('the form of a post', () => {
 
   it('saves the most items and the notes on the language, which only a bot in Ukrainian has', async () => {
     const asked = stubApi({ [SAVE]: () => json(richBot), [PREVIEW]: textMessage('x') })
-    renderIn('en', <PostForm bot={richBot} />)
+    renderIn('en', <PostForm bot={richBot} timeZone="Europe/Berlin" />)
     const limit = screen.getByLabelText('Items in one post, at most')
 
     type(limit, '301')
@@ -238,7 +238,7 @@ describe('the form of a post', () => {
 
   it('says that a bot with no channel has no template, and shows no preview', () => {
     const bot = { ...richBot, configuration: { ...richBot.configuration, destinations: [] } }
-    renderIn('en', <PostForm bot={bot} />)
+    renderIn('en', <PostForm bot={bot} timeZone="Europe/Berlin" />)
 
     expect(screen.getByRole('region', { name: 'No channel yet' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Preview' })).not.toBeInTheDocument()
@@ -267,7 +267,7 @@ describe('the caution on the language of a template', () => {
 
   it('stands under the field that looks to be in another language, and stops no save', async () => {
     const asked = stubApi({ [SAVE]: () => json({ ...english, version: 4 }), [PREVIEW]: textMessage('x') })
-    renderIn('en', <PostForm bot={english} />)
+    renderIn('en', <PostForm bot={english} timeZone="Europe/Berlin" />)
     expect(screen.getAllByText(/Write these texts in English/).length).toBeGreaterThan(0)
 
     type(group('Header').getByLabelText('Text'), '📰 Події тижня {date}')
@@ -283,7 +283,7 @@ describe('the caution on the language of a template', () => {
 
   it('puts the texts the service gave into the new language after a question, and leaves the user’s', () => {
     stubApi({ [PREVIEW]: textMessage('x') })
-    renderIn('en', <PostForm bot={english} />)
+    renderIn('en', <PostForm bot={english} timeZone="Europe/Berlin" />)
 
     fireEvent.change(screen.getByLabelText('Language of the posts'), { target: { value: 'uk' } })
     expect(screen.getByRole('status')).toHaveTextContent('Put them into Ukrainian too?')
@@ -298,7 +298,7 @@ describe('the caution on the language of a template', () => {
 
   it('keeps the texts when the user says so, and asks nothing of a template the user wrote', () => {
     stubApi({ [PREVIEW]: textMessage('x') })
-    renderIn('en', <PostForm bot={english} />)
+    renderIn('en', <PostForm bot={english} timeZone="Europe/Berlin" />)
     const language = screen.getByLabelText('Language of the posts')
 
     fireEvent.change(language, { target: { value: 'uk' } })

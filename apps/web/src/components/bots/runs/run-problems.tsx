@@ -10,6 +10,7 @@ export function RunProblemsCard({ problems }: { problems: RunProblems }): JSX.El
   const named = (channel: string): string => (channel === DIGEST_CHANNEL ? digest('name') : channel)
   const lines = [
     ...(problems.webLeftOut ? [t('web')] : []),
+    ...(problems.leftOutOfRussia === undefined ? [] : [t('russia', { count: problems.leftOutOfRussia })]),
     ...problems.failedSources.map(({ source, reason }) => t('source', { source, reason })),
     ...problems.leftOutItems.map(({ item, reason }) => t('item', { item, reason })),
     ...problems.footerFallbacks.map(({ channel, reason }) => t('footer', { channel, reason })),

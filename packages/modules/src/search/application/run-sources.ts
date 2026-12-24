@@ -7,6 +7,7 @@ import {
   type SourceSettings
 } from '../domain/source-settings.js'
 import type { TimeWindow } from '@quaerentor/kernel'
+import { RussiaRule } from '../domain/russia-rule.js'
 import type { ItemSearcher } from './item-searcher.js'
 import { SearchFailed } from './search-failed.js'
 
@@ -48,7 +49,8 @@ export class RunSources {
     private readonly queries: number,
     private readonly blocked: readonly string[],
     private readonly log: SearchSourcesLog,
-    private readonly again?: Passes
+    private readonly again?: Passes,
+    private readonly russia: RussiaRule = RussiaRule.off()
   ) {
     for (const source of enabled) {
       const budget = searchBudgetOf(source.settings)
@@ -74,6 +76,11 @@ export class RunSources {
   /** The sources that answered a query of the run and have not failed one since. */
   answered(): string[] {
     return this.answering.map(({ settings }) => settings.id).filter((id) => this.heard.has(id))
+  }
+
+  /** How many links the option to leave out the media of Russia kept out of the run so far (I-94). */
+  leftOutOfRussia(): number {
+    return this.russia.leftOut
   }
 
   /** The sources that failed so far, in the order they failed. */
@@ -120,7 +127,7 @@ export class RunSources {
       }
     })
     this.expectAnswering()
-    return mergeFoundItems(answered, this.blocked)
+    return mergeFoundItems(answered, this.blocked, this.russia)
   }
 
   /**

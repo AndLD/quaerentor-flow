@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { SOURCE_KIND } from './configuration-terms.js'
-import { domain, id, positiveWhole, refuseRepeats } from './schema-parts.js'
+import { blockedSite, domain, id, positiveWhole, refuseRepeats } from './schema-parts.js'
 
 // A bot's sources: 0.1.0's sources file, its rules unchanged. The shared library of sources (11.11) adds its own later.
 
@@ -12,6 +12,9 @@ const domains = z
   .superRefine((values, context) => {
     refuseRepeats(values, (index) => [index], context, 'domain')
   })
+
+/** What a user may block by hand: a domain, or a whole ending such as `.ru` (I-94). */
+export const blockedSiteSchema = blockedSite
 
 const tavilySourceSchema = z.strictObject({
   id,
@@ -73,7 +76,10 @@ export const sourceSchema = z.discriminatedUnion('kind', [
 export const botSourcesSchema = z
   .strictObject({
     sources: z.array(sourceSchema),
-    blocked: z.array(domain).default([]),
+    /** Sites that no source of the bot ever uses: a domain, with its subdomains, or a whole ending such as `.ru` (I-94). */
+    blocked: z.array(blockedSite).default([]),
+    /** Whether the media of Russia are left out of every source of the bot (I-94); off for a bot stored before the option. */
+    leaveOutRussia: z.boolean().default(false),
     outlets: z
       .strictObject({
         minKeptRuns: positiveWhole.default(3),
