@@ -85,6 +85,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-90](./I-90.md) | The alarm chat is not told of a deployment, a disk that fills up, a certificate or domain that runs out, or a server that wants a restart | Unclassified | 3 | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | 3 | — |
 | [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | 1 | — |
+| [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | 2 | — |
 | [I-95](./I-95.md) | A title that the language check translates loses the highlights of its dates and amounts | Unclassified | 2 | — |
 | [I-96](./I-96.md) | On a full disk the watch cannot write what it told, so the alarm of a service that is down comes every minute | Unclassified | 1 | — |
 | [I-97](./I-97.md) | The user menu has no way from the cabinet to the admin area, nor back | Unclassified | 1 | — |
