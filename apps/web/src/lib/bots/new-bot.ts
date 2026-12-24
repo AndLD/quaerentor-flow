@@ -34,8 +34,16 @@ const setupOf = (
   blocking: Blocking
 ): Pick<
   CreateBot['configuration'],
-  'languageNotes' | 'sources' | 'itemLimit' | 'retention' | 'reviewBeforePublishing' | 'reviewRules' | 'destinations'
+  | 'tags'
+  | 'languageNotes'
+  | 'sources'
+  | 'itemLimit'
+  | 'retention'
+  | 'reviewBeforePublishing'
+  | 'reviewRules'
+  | 'destinations'
 > => ({
+  tags: [],
   languageNotes: [],
   sources: {
     sources: [googleNewsSourceOf(language)],

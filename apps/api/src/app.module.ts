@@ -18,6 +18,7 @@ import { AdminLegalModule } from '@quaerentor/modules/admin-legal'
 import { AdminOperationsModule } from '@quaerentor/modules/admin-operations'
 import { AdminUsersModule } from '@quaerentor/modules/admin-users'
 import { BotsModule } from '@quaerentor/modules/bots'
+import { BotsLibraryModule } from '@quaerentor/modules/bots-library'
 import { FixedItemEditorModule } from '@quaerentor/modules/writing'
 import { RunsModule } from '@quaerentor/modules/runs'
 import { PublishingModule } from '@quaerentor/modules/publishing'
@@ -69,6 +70,7 @@ import type { ApiServices } from './services.js'
     AdminLegalModule,
     AdminOperationsModule,
     BotsModule,
+    BotsLibraryModule,
     FixedItemEditorModule,
     RunsModule,
     PublishingModule,

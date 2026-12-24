@@ -1,0 +1,70 @@
+// The bots library (record 0002, task 25.1): a bot's public profile, the likes and the copies. The module that owns it holds the one rule
+// of when a bot is public; no other table says it.
+
+/// The public profile of a bot, kept beside its configuration and not in it. A bot with no row is not published.
+model BotProfile {
+  botId                String    @id @map("bot_id") @db.Uuid
+  bot                  Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// Whether its user switched the bot into the library
+  published            Boolean   @default(false)
+  /// When it was last published; none while it never was
+  publishedAt          DateTime? @map("published_at") @db.Timestamptz(3)
+  /// Published without the author's name and avatar
+  anonymous            Boolean   @default(false)
+  /// The description for the public
+  description          String    @default("")
+  /// The keys in the file storage of the image and of a cover that is an image, `bot-images/<uuid>.jpg`, never an address
+  imageKey             String?   @map("image_key")
+  coverImageKey        String?   @map("cover_image_key")
+  /// A cover that is a colour of a fixed list
+  coverColor           String?   @map("cover_color")
+  /// What the admins set: when and why they blocked it, its place among the promoted and on the landing page (none is not there)
+  blockedAt            DateTime? @map("blocked_at") @db.Timestamptz(3)
+  blockedReason        String?   @map("blocked_reason")
+  promotedOrder        Int?      @map("promoted_order")
+  landingOrder         Int?      @map("landing_order")
+  /// none, waiting, approved or rejected (task 25.10); a bot that waits or was rejected is not public
+  review               String    @default("none")
+  reviewReason         String?   @map("review_reason")
+  reviewedAt           DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  /// A change of an approved bot shows at once and is marked for the admins until they look again (task 25.10)
+  changedSinceApproval Boolean   @default(false) @map("changed_since_approval")
+  createdAt            DateTime  @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  @@index([published, publishedAt])
+  @@index([promotedOrder])
+  @@index([landingOrder])
+  @@map("bot_profiles")
+}
+
+/// A like of a signed-in user for a bot, once for each pair (task 25.5). It goes with the user's account and with the bot.
+model BotLike {
+  botId     String   @map("bot_id") @db.Uuid
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@id([botId, userId])
+  @@index([userId])
+  @@map("bot_likes")
+}
+
+/// A bot that a user made as the copy of a public bot (task 25.6). The copy stays when its source goes: the source is then none, and no count
+/// reads the row.
+model BotCopy {
+  /// The new bot, which belongs to the copier
+  copyBotId   String   @id @map("copy_bot_id") @db.Uuid
+  copy        Bot      @relation("CopyOfBot", fields: [copyBotId], references: [id], onDelete: Cascade)
+  sourceBotId String?  @map("source_bot_id") @db.Uuid
+  source      Bot?     @relation("CopySource", fields: [sourceBotId], references: [id], onDelete: SetNull)
+  /// Who copied it; the people counted are these
+  userId      String   @map("user_id") @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@index([sourceBotId, userId])
+  @@index([userId])
+  @@map("bot_copies")
+}

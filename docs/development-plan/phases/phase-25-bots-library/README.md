@@ -12,7 +12,7 @@ the landing page shows real bots in place of the samples written by hand. It is 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
-| [25.1](./25.1.md) | Specify the bots library and keep a bot's public profile: what is shown of a bot and what never is, with its data and its rules | C3 | 5 | ⬜ |
+| [25.1](./25.1.md) | Specify the bots library and keep a bot's public profile: what is shown of a bot and what never is, with its data and its rules | C3 | 5 | ✅ |
 | [25.2](./25.2.md) | Edit in the cabinet a bot's tags, its switch of the bots library and its public profile with an image and a cover | C2 | 5 | ⬜ |
 | [25.3](./25.3.md) | Show the bots library: a public page with a search, filters and the bots as a grid of cards, the promoted ones first | C2 | 5 | ⬜ |
 | [25.4](./25.4.md) | Show the public page of a bot: its image and cover, its settings without anything private, and its last few runs | C2 | 5 | ⬜ |

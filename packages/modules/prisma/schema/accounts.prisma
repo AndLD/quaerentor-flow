@@ -57,6 +57,11 @@ model User {
   legalAcceptances    LegalAcceptance[]
   legalVersions       LegalVersion[]
   waitlistGroup       WaitlistGroupMember?
+  /// Whether the user may put a bot in the bots library; an admin takes the right away with a reason (task 25.1)
+  mayPublish          Boolean              @default(true) @map("may_publish")
+  publishDeniedReason String?              @map("publish_denied_reason")
+  botLikes            BotLike[]
+  botCopies           BotCopy[]
 
   @@map("users")
 }

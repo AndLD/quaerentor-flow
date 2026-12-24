@@ -22,8 +22,18 @@ model Bot {
   requestSecrets RequestSecret[]
   runs           Run[]
   connection     ChannelConnection?
+  /// The tags of the newest version, each trimmed and in lower case, so that the bots library finds a bot by one (task 25.1); kept by the saves
+  tagKeys        String[]        @default([]) @map("tag_keys")
+  /// The bot's public profile, once its user made one (task 25.1)
+  profile        BotProfile?
+  likes          BotLike[]
+  /// The copies that were made of this bot
+  copiesMade     BotCopy[]       @relation("CopySource")
+  /// Where this bot was copied from, when it is a copy
+  copiedFrom     BotCopy?        @relation("CopyOfBot")
 
   @@index([userId])
+  @@index([tagKeys], type: Gin)
   @@map("bots")
 }
 
