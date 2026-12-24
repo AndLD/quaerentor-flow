@@ -1757,3 +1757,70 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-177
 - **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-177` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 21
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-173
+- **Status:** done, #638 merged (18fbaf9f); the admin menu is in four named groups
+- **Deviation:** none; two tests of `packages/bot` timed out under the load of six workers and passed on the second push
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-92
+- **Status:** done, #641 merged (b7268233); a bot writes in Russian
+- **Deviation:** the reading of ten posts by the real model is not done, since no worker holds its key: it is on the owner's list for 16.9, with its command
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-176
+- **Status:** done, #642 merged (cb1653f2); the deployment sends the runner the settings of the clean-up, which stays off
+- **Deviation:** the first push failed under load and passed on the second
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-172
+- **Status:** done, #637 merged (b6576dc4); the reason stands in words and a day's notices are capped
+- **Deviation:** none
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-177
+- **Status:** done, #640 merged (d5a66bbd); the web image gives its server the folder of the cache; seen on production only after the next deployment
+- **Deviation:** none
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-175
+- **Status:** done, #639 merged (fcfcb840); the client's types are made by the build and are no longer in Git, so the workflow has nothing to refresh
+- **Deviation:** the two test pull requests were not opened; the same was tried with two local branches
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — decision D0: the merges of row 21 checked
+- The tree of each of the six merge commits equals the head of its branch. No worker left an open decision; their recommendations were read after that and change nothing.
+- **The run of `0.1.1` at 07:00, the first on `0.2.6`:** published with 90 items, no channel failed; Tavily still answers 432.
+- **Worktrees:** six removed, none kept; 34.0 GB free before, 41.5 GB after.
+
+### 2026-12-24 07:05 — decision D2: I-121 leaves the flow, as I-118 did
+- **Question:** what a worker could still do for I-121 in `0.2.7`.
+- **Options:** (a) leave it in the queue until the framework's version with the fix; (b) let the workflow that updates pull requests resolve the indexes itself, which needs the plan's tool run with a token that writes; (c) build a second fix here.
+- **Choice:** (a) · **Decided by:** orchestrator (seamless)
+- **Why:** its local part was merged on 2026-12-21 (#503), and the rest is AndLD/harness-framework 277, still open. The conflicts cost a merge or two for each issue, which one command resolves; (b) widens the authority of a workflow for that. What the log only expected is now seen: the host ignores `union`.
+
+### 2026-12-24 07:05 — decision D0: I-91 joins I-94 in row 22
+- **Why:** I-91 needs nothing that I-94 builds. Both write into the message files, which is a conflict to merge and not a reason for a row; the typecheck refuses a text without its Russian, whichever is merged second. The map states their areas by feature. The cut of `0.2.7` is row 23 now.
+- **I-166** stays held: the owner's two videos are not there. Without them at the cut it moves to the next release, as its file says.
+
+### 2026-12-24 07:05 — decision D0: wave 21 done; wave 22 started: I-94, I-91
+- **Units:** I-94, I-91
+- **Gate:** 2% and 34% used; the two units are 7 SP, about 22% of the 5-hour window by the measured rate; GO
+- **Executor:** cli: this turn began with the end of a background command, and the app starts sessions only on the owner's message
+- **Orchestrator:** the same session goes on, its context at 20% after a compaction
+
+### 2026-12-24 07:05 — step 9 started
+- **Unit:** I-94
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-22-I-94` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 22
+
+### 2026-12-24 07:05 — step 9 started
+- **Unit:** I-91
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-22-I-91` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 22
