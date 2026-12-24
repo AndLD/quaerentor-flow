@@ -56,7 +56,7 @@ const OF_THE_LIST: readonly string[] = OUTLETS_OF_RUSSIA.map(({ domain }) => dom
 
 /** The last label of a host in the form addresses carry it: `рф` is `xn--p1ai`. */
 function endingOf(host: string): string {
-  const last = host.split('.').at(-1) ?? ''
+  const last = host.slice(host.lastIndexOf('.') + 1)
   return last === 'рф' ? 'xn--p1ai' : last
 }
 
