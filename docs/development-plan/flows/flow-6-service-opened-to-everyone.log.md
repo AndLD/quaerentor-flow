@@ -1969,3 +1969,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** cli, the fallback of session: the app starts sessions only on the owner's own words · **Worker:** `flow-6-row-25-cut` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Usage before:** 5-hour 2% (resets 2026-12-24T14:10Z) · weekly 42% (resets 2026-12-29T07:00Z)
 - **Wave:** row 25
+
+### 2026-12-24 11:58 — decision D3: the cut of `0.2.8` is held
+- **Question:** the owner said that `0.2.8` is not to be cut yet: they will add several findings and feature requests to it.
+- **Choice:** the cut waits until the owner says that the version is complete · **Decided by:** the owner
+- **Done:** the worker of step 10c was stopped three minutes after its start. It had pushed nothing: no release branch, no pull request and no tag on the host. Production stays on `0.2.7`.
+- **Consequence:** steps 7 to 12 of the owner's sitting for the emails (16.7) need `0.2.8` on the server, so they wait with it; steps 1 to 6 do not.
+
+### 2026-12-24 11:58 — step 10c ended: blocked
+- **Unit:** 10c
+- **Status:** ⏸, started again by a new worker once the additions are merged
+
+### 2026-12-24 11:58 — stop: the owner's findings and requests for `0.2.8`
+- **Done:** step 10b (I-179, I-180); nothing runs
+- **Next:** write each finding as an issue and each request as a task or an issue by the procedure `change-plan`, put them into `0.2.8` in the releases file, give them steps and rows before step 10c, start them by waves; cut only at the owner's word
+- **Usage:** 5-hour 2% (resets 2026-12-24T14:10Z) · weekly 42% (resets 2026-12-29T07:00Z), read at 11:54

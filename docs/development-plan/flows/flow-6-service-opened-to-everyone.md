@@ -64,7 +64,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 9 | tasks | `I-92`, `I-94`, `I-91`, `I-172`, `I-173`, `I-175`, `I-176`, `I-177` | 8 | — | 17 | 4.25% | Sonnet 5.5 at high effort | ✅ |
 | 10 | cut | `0.2.7` | 9 | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10b | tasks | `I-179`, `I-180` | 10 | — | 3 | 0.8% | Sonnet 5.5 at high effort | ✅ |
-| 10c | cut | `0.2.8` | 10b | — | 1 | 0.7% | Sonnet 5.5 | 🟡 |
+| 10c | cut | `0.2.8` | 10b | the owner's findings and requests, which `0.2.8` takes in first | 1 | 0.7% | Sonnet 5.5 | ⏸ |
 | 11 | tasks | `16.7` | 10 | one sitting of the owner in AWS | 3 | 0.8% | Sonnet 5.5 at high effort | ⏸ |
 | 12 | tasks | `21.17`, `16.9` | 10c, 11 | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 
