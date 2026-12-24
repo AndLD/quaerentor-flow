@@ -6,10 +6,13 @@ import type { DestinationDraft, TemplateDraft } from './post-draft'
 /** The headers that the service gave before its texts changed: a template that holds one is still the service's. */
 const EARLIER_HEADERS: Readonly<Record<BotLanguage, readonly string[]>> = {
   [BOT_LANGUAGE.Ukrainian]: [],
-  [BOT_LANGUAGE.English]: ['📰 The news of {date}']
+  [BOT_LANGUAGE.English]: ['📰 The news of {date}'],
+  [BOT_LANGUAGE.Russian]: []
 }
 
+/** A text of another language's, and not also the one of this: the summary line "Коротко:" is the same in Ukrainian and in Russian (I-92). */
 const isServiceTextOfAnother = (line: ServiceLine, text: string, language: BotLanguage): boolean =>
+  text.trim() !== SERVICE_TEXTS[language][line] &&
   Object.values(BOT_LANGUAGE)
     .filter((other) => other !== language)
     .some((other) =>

@@ -90,12 +90,22 @@ describe('what an answer of the model comes to', () => {
     expect(outcomeOf(answer, { ...idea, language: 'uk' })).toMatchObject({ proposal: { language: 'uk' } })
   })
 
-  it('asks for the language where the sentence is in Russian, which the model reads as Ukrainian', () => {
+  it('gives a bot in Russian where the sentence is in Russian, which the model reads as Ukrainian (I-92)', () => {
     const russian = { ...idea, sentence: 'новости о новых электростанциях' }
-    expect(outcomeOf({ ...answer, sentenceLanguage: 'uk' }, russian)).toEqual({ state: 'language' })
-    expect(outcomeOf({ ...answer, sentenceLanguage: 'uk' }, { ...russian, language: 'uk' })).toMatchObject({
-      state: 'ready'
+    expect(outcomeOf({ ...answer, sentenceLanguage: 'uk' }, russian)).toMatchObject({
+      state: 'ready',
+      proposal: { language: 'ru' }
     })
+    expect(outcomeOf({ ...answer, sentenceLanguage: 'uk' }, { ...russian, language: 'uk' })).toMatchObject({
+      state: 'ready',
+      proposal: { language: 'uk' }
+    })
+  })
+
+  it('asks for the language where the sentence mixes the letters of Ukrainian and Russian', () => {
+    const mixed = { ...idea, sentence: 'новини про электростанції' }
+    expect(outcomeOf({ ...answer, sentenceLanguage: 'uk' }, mixed)).toEqual({ state: 'language' })
+    expect(outcomeOf({ ...answer, sentenceLanguage: 'other' }, idea)).toEqual({ state: 'language' })
   })
 
   it('takes the language of the model where the letters of the sentence do not say', () => {

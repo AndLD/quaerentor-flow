@@ -2,7 +2,7 @@ import { POST_LANGUAGE, type PostLanguage } from './render-post.js'
 
 /**
  * What the instructions of the language model and the language check know of one language of a bot: a language is added here (the product's
- * bots, Language; Russian comes with I-92).
+ * bots, Language).
  */
 export interface LanguagePack {
   /** The language's name, as the instructions say it. */
@@ -15,12 +15,14 @@ export interface LanguagePack {
   readonly summaryExample: string
   /** What the check is told beyond the common rules. */
   readonly checkNotes: readonly string[]
-  /** Whether the bot's own notes on the language hold for it: the cabinet takes them for Ukrainian alone. */
+  /** Whether the bot's own notes on the language hold for it: the cabinet takes them for Ukrainian and Russian, whose check is alike. */
   readonly takesBotNotes: boolean
 }
 
 /** The letters of Russian that Ukrainian does not use. */
 export const RUSSIAN_ONLY_LETTERS = ['ё', 'ы', 'э', 'ъ'] as const
+/** The letters of Ukrainian that Russian does not use. */
+export const UKRAINIAN_ONLY_LETTERS = ['і', 'ї', 'є', 'ґ'] as const
 
 export const LANGUAGE_PACKS: Readonly<Record<PostLanguage, LanguagePack>> = {
   [POST_LANGUAGE.Ukrainian]: {
@@ -38,5 +40,13 @@ export const LANGUAGE_PACKS: Readonly<Record<PostLanguage, LanguagePack>> = {
     summaryExample: 'The dollar is at 45.21 hryvnias; applications for the payment close on 31 December.',
     checkNotes: ['Write a name or a brand that is in Cyrillic letters in Latin letters.'],
     takesBotNotes: false
+  },
+  [POST_LANGUAGE.Russian]: {
+    name: 'Russian',
+    foreignLetter: new RegExp(`[${UKRAINIAN_ONLY_LETTERS.join('')}]`, 'u'),
+    foreignLetterNames: UKRAINIAN_ONLY_LETTERS.join(', '),
+    summaryExample: 'Доллар — 45,21 грн; подать заявление на выплату нужно до 31 декабря.',
+    checkNotes: ['What a site adds is, for example, "Читайте нас в Telegram".'],
+    takesBotNotes: true
   }
 }

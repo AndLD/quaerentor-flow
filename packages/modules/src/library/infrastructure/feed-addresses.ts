@@ -18,13 +18,16 @@ const NAME_WORDS = /[._-]/
 const MAX_NAME_WORDS = 4
 /** A feed of the readers' comments, which holds no items of its own. */
 const COMMENTS = /comments/i
-/** `rus` or `ru` as a word of a path or a query. */
+/** `rus` or `ru` as a word of a path or a query, and `ukr`, `uk` or `ua`. */
 const RUSSIAN_NAME = /(?<=[/._=-])(rus|ru)(?=[/._&-]|$)/i
+const UKRAINIAN_NAME = /(?<=[/._=-])(ukr|uk|ua)(?=[/._&-]|$)/i
 const UKRAINIAN_NAMES: Readonly<Record<string, readonly string[]>> = { rus: ['ukr'], ru: ['uk', 'ua'] }
+const RUSSIAN_NAMES: Readonly<Record<string, readonly string[]>> = { ukr: ['rus'], uk: ['ru'], ua: ['ru'] }
 /** The section of a site in the language, where it keeps its copy of a feed. */
 const SECTION: Readonly<Record<BotLanguage, { readonly path: string; readonly known: RegExp }>> = {
   [BOT_LANGUAGE.Ukrainian]: { path: '/uk', known: /^\/(?:uk|ua|ukr)(?:\/|$)/i },
-  [BOT_LANGUAGE.English]: { path: '/en', known: /^\/(?:en|eng)(?:\/|$)/i }
+  [BOT_LANGUAGE.English]: { path: '/en', known: /^\/(?:en|eng)(?:\/|$)/i },
+  [BOT_LANGUAGE.Russian]: { path: '/ru', known: /^\/(?:ru|rus)(?:\/|$)/i }
 }
 
 /** The addresses a search asks: those the homepage names, then those only guessed. */
@@ -75,12 +78,14 @@ function linkedFeedsOf(html: string, page: string): URL[] {
     .filter((url) => (url.host === site || url.host.endsWith(`.${site}`)) && namesAFeed(url))
 }
 
-/** The same address under the Ukrainian names of the `rus` or `ru` it holds; none when it holds neither. */
-function ukrainianNamesOf(address: string): string[] {
+/** The same address under the names of the other language of the two: the Ukrainian ones of the `rus` or `ru` it holds, and the Russian ones of `ukr`, `uk` or `ua`. */
+function otherNamesOf(address: string, language: BotLanguage): string[] {
   const url = new URL(address)
   const path = `${url.pathname}${url.search}`
-  const word = RUSSIAN_NAME.exec(path)?.[1]?.toLowerCase() ?? ''
-  return (UKRAINIAN_NAMES[word] ?? []).map((name) => new URL(path.replace(RUSSIAN_NAME, name), url).href)
+  const [pattern, names] =
+    language === BOT_LANGUAGE.Ukrainian ? [RUSSIAN_NAME, UKRAINIAN_NAMES] : [UKRAINIAN_NAME, RUSSIAN_NAMES]
+  const word = pattern.exec(path)?.[1]?.toLowerCase() ?? ''
+  return (names[word] ?? []).map((name) => new URL(path.replace(pattern, name), url).href)
 }
 
 /** The same address in the site's section of the language (`/uk`, `/en`); none for one already there. */
@@ -105,7 +110,12 @@ export function feedAddressesOf(html: string | undefined, home: string, language
           ...unique(linkedFeedsOf(html, home)).slice(0, MAX_NAMED)
         ].filter((address) => !COMMENTS.test(new URL(address).pathname))
   const named = new Set(
-    fromPage.flatMap((address) => [address, ...(language === BOT_LANGUAGE.Ukrainian ? ukrainianNamesOf(address) : [])])
+    fromPage.flatMap((address) => [
+      address,
+      ...(language === BOT_LANGUAGE.Ukrainian || language === BOT_LANGUAGE.Russian
+        ? otherNamesOf(address, language)
+        : [])
+    ])
   )
   const guessed = unique(USUAL_PATHS.map((path) => new URL(path, home))).filter((address) => !named.has(address))
   return { named: [...named], guessed }

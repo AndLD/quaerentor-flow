@@ -22,8 +22,8 @@ export interface RenderedPost {
   readonly media?: PostMedia
 }
 
-/** The languages a post is written in; the values of a bot's language (`uk`, `en`). */
-export const POST_LANGUAGE = { Ukrainian: 'uk', English: 'en' } as const
+/** The languages a post is written in; the values of a bot's language (`uk`, `en`, `ru`). */
+export const POST_LANGUAGE = { Ukrainian: 'uk', English: 'en', Russian: 'ru' } as const
 export type PostLanguage = (typeof POST_LANGUAGE)[keyof typeof POST_LANGUAGE]
 
 /** Where and how a post writes its dates and times: the time zone of the bot and the language of its post (I-48). */
@@ -39,10 +39,11 @@ export interface PostTimes extends PostLocale {
   readonly window: TimeWindow
 }
 
-/** The locale that writes the dates of a post in each language: Ukrainian as before, English with the day before the month (`16 December`). */
+/** The locale that writes the dates of a post in each language: Ukrainian as before, English with the day before the month (`16 December`), Russian with the month in the genitive (`16 декабря`). */
 const DATE_LOCALES: Readonly<Record<PostLanguage, string>> = {
   [POST_LANGUAGE.Ukrainian]: 'uk-UA',
-  [POST_LANGUAGE.English]: 'en-GB'
+  [POST_LANGUAGE.English]: 'en-GB',
+  [POST_LANGUAGE.Russian]: 'ru-RU'
 }
 
 type Values = Partial<Record<TemplatePlaceholder, string | MarkedText | readonly TextSegment[]>>

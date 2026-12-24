@@ -6,7 +6,7 @@
     {
       "heading": "1. Language and topics",
       "paragraphs": [
-        "“Language and topics” is shared by every channel of the bot. “Language of the posts” is Ukrainian or English; a new bot takes your language. Each topic has an “Icon” and a “Note”, which the template can put into the topic’s heading.",
+        "“Language and topics” is shared by every channel of the bot. “Language of the posts” is Ukrainian, English or Russian; a new bot takes your language. Each topic has an “Icon” and a “Note”, which the template can put into the topic’s heading.",
         "When you change the language, the texts of the template that are still the service’s own are put into the new language after a question: “Change them” or “Keep them as they are”. The texts you wrote yourself stay as they are, and you translate them."
       ]
     },
@@ -58,7 +58,7 @@
       "items": [
         "“Items in one post, at most” limits the items of a post, from 1 up to what your plan allows.",
         "“Photo or video before the text” puts a picture or a video ahead of the text. Give its address, which must start with https://.",
-        "“Notes on the language” are rules, one a line, for the check of the Ukrainian text."
+        "“Notes on the language” are rules, one a line, for the check of the language of the posts, for a bot in Ukrainian or in Russian."
       ]
     },
     {

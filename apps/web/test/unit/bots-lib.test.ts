@@ -6,6 +6,7 @@ describe('the setup of a new bot', () => {
   it.each([
     ['uk', 'UA:uk'],
     ['en', 'US:en'],
+    ['ru', 'UA:ru'],
     ['de', 'US:en']
   ] as const)('is one the contract takes and the Free plan allows, with the edition of %s', (language, ceid) => {
     const body = newBotOf({ name: 'News', topic: 'Energy' }, language)
