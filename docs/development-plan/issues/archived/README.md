@@ -159,6 +159,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-169](./I-169.md) | Three tests fail now and then on a busy machine: the items form, the migrations and the edge's `www` redirect | Unclassified | 1 | — |
 | [I-170](./I-170.md) | `worktrees-clear` never frees a finished worktree while the app is open: it takes the app's wrapper process for a use | Unclassified | 1 | — |
 | [I-171](./I-171.md) | Production does not send the key that resets a person's multi-factor sign-in | Unclassified | 1 | — |
+| [I-172](./I-172.md) | The notice of a blocked data request shows its reason as an English code, and nothing caps the notices of a day | Unclassified | 2 | — |
 | [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | 2 | — |
 | [I-176](./I-176.md) | The clean-up of a run's candidates cannot be turned on on the service's server | Unclassified | 1 | — |
 <!-- issue-queue:end -->

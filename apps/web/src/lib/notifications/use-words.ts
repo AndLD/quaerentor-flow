@@ -1,6 +1,6 @@
 'use client'
 
-import { LEGAL_DOCUMENTS, type Notification } from '@quaerentor/contracts'
+import { DATA_REQUEST_REASON, LEGAL_DOCUMENTS, type Notification } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 
@@ -36,6 +36,12 @@ const LEGAL_KINDS = ['account.terms_changed', 'account.terms_change_cancelled'] 
 
 const isLegalDocument = (value: unknown): value is (typeof LEGAL_DOCUMENTS)[number] =>
   LEGAL_DOCUMENTS.some((document) => document === value)
+
+/** Why a guard stopped a data request, as a key of the words (I-172): the codes have dashes, the keys of the messages underscores. */
+const dataRequestReasonKey = (value: unknown): string | undefined => {
+  const reason = Object.values(DATA_REQUEST_REASON).find((candidate) => candidate === value)
+  return reason?.replaceAll('-', '_')
+}
 
 /** What the words of an outcome name, which a notification that did not need one leaves out. */
 const NO_OUTCOME_FIGURES = {
@@ -88,7 +94,9 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       startsAt,
       expectedEnd,
       document,
-      effectiveAt
+      effectiveAt,
+      more,
+      day
     } = params
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     // The notice of an admin is its text in the person's language; every other event names what it is about
@@ -96,12 +104,16 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
     // A new version of a legal page says what changed in the person's language, as the notice of an admin does
     const notice = kind === 'service.notice' || legal ? params[locale === 'uk' ? 'uk' : 'en'] : undefined
     const maintenance = kind.startsWith('service.maintenance_')
+    // A blocked data request says why in words, and once the day's cap is hit, how many more domains were held back
+    const blocked = kind === 'admin.data_request_blocked'
+    const blockedReason = blocked ? dataRequestReasonKey(reason) : undefined
     const detail = [
       legal && isLegalDocument(document) && t(`legalDocuments.${document}`),
       kind === 'account.terms_changed' &&
         typeof effectiveAt === 'string' &&
         t('legalFrom', { time: time(effectiveAt) }),
       notice,
+      blocked && more !== undefined && t('dataRequestMore', { count: Number(more), day: String(day ?? '') }),
       name,
       botName,
       channel,
@@ -123,7 +135,7 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       isAnswerKind(kind) &&
         typeof outcome === 'string' &&
         t(`outcomes.${kind}.${outcome}`, { ...NO_OUTCOME_FIGURES, ...params }),
-      reason
+      blockedReason === undefined ? reason : t(`dataRequestReasons.${blockedReason}`)
     ]
       .filter(Boolean)
       .join(' · ')

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { SendEmailCommand } from '@aws-sdk/client-sesv2'
 import { jest } from '@jest/globals'
-import { EMAIL_STATUS, EMAIL_TEMPLATE } from '@quaerentor/contracts'
+import { DATA_REQUEST_REASON, EMAIL_STATUS, EMAIL_TEMPLATE } from '@quaerentor/contracts'
 import { type Logger, NOTIFICATION_KIND, SecretRefused } from '@quaerentor/kernel'
 import { QueuedApprovalNotice } from '../../src/accounts/infrastructure/queued-approval-notice.js'
 import { EmailEvents } from '../../src/notifications/application/email-events.js'
@@ -106,6 +106,36 @@ describe('the email of a notification', () => {
     expect(admin.text).toContain('85%')
     expect(admin.html).toContain('&#60;b&#62;database&#60;/b&#62;')
     expect(admin.html).not.toContain('<b>')
+  })
+
+  it('says why a data request was blocked in words in each language, and how many more domains the cap held back (I-172)', () => {
+    const render = (params: Record<string, string | number>, language: string): string =>
+      renderEmail({ template: NOTIFICATION_KIND.DataRequestBlocked, params, language, siteUrl: SITE }).text
+    const words = { uk: new Set<string>(), en: new Set<string>() }
+    for (const reason of Object.values(DATA_REQUEST_REASON)) {
+      for (const language of ['uk', 'en'] as const) {
+        const text = render({ name: 'evil.example', reason }, language)
+        expect(text).toContain('evil.example · ')
+        expect(text).not.toContain(reason)
+        words[language].add(text.split('\n')[1] ?? '')
+      }
+    }
+    expect(words.uk.size).toBe(Object.values(DATA_REQUEST_REASON).length)
+    expect(words.en.size).toBe(Object.values(DATA_REQUEST_REASON).length)
+    expect(render({ name: 'evil.example', reason: 'blocked-domain' }, 'uk')).toContain(
+      'evil.example · домен заблоковано'
+    )
+    expect(render({ name: 'evil.example', reason: 'timeout' }, 'en')).toContain(
+      'evil.example · took longer than 10 seconds'
+    )
+    // A notice with no domain, or with a reason this version does not know, keeps what it has
+    expect(render({ reason: 'new-reason' }, 'en')).toContain('new-reason')
+    expect(render({ name: 'evil.example' }, 'en').split('\n')[1]).toBe('evil.example')
+    expect(render({ more: 1, day: '2026-12-23' }, 'en')).toContain('1 more domain was blocked on 2026-12-23')
+    expect(render({ more: 7, day: '2026-12-23' }, 'en')).toContain('7 more domains were blocked on 2026-12-23')
+    expect(render({ more: 1, day: '2026-12-23' }, 'uk')).toContain('Ще 1 домен заблоковано 2026-12-23')
+    expect(render({ more: 3, day: '2026-12-23' }, 'uk')).toContain('Ще 3 домени заблоковано 2026-12-23')
+    expect(render({ more: 5, day: '2026-12-23' }, 'uk')).toContain('Ще 5 доменів заблоковано 2026-12-23')
   })
 
   it('says when a maintenance starts and when it is expected to end, in UTC and in the language of the person (task 14.6)', () => {
