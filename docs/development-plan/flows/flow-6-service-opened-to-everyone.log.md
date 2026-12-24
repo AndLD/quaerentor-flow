@@ -1694,3 +1694,19 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Usage before:** 5-hour 4% (resets 2026-12-24T04:10Z) · weekly 31% (resets 2026-12-29T07:00Z)
 - **The orchestrator's own list of the version, written before the note:** six migrations (140000, 150000, 160000, 180000, 190000, 200000; there is no 170000), five new tables, and `site_maintenance.enabled` dropped, which `0.2.5` reads only in a class that no app uses, so going back is not broken by it; two optional names for the API (the multi-factor reset, both or none, not set on production) and two for the runner (the clean-up of candidates, off); `packages/bot` unchanged; 17 fragments; new audit actions and notices that `0.2.5` does not know.
 - **Wave:** row 20
+
+### 2026-12-24 03:42 — decision D3: `0.2.6` merged into `main` between two runs of `0.1.1`
+- **Why:** the VM was idle since its run of 19:00, more than three hours before the one of 07:00; its log was kept as `~/news-bot-0.2.5.log`. No run of the service was at work. The note [0.2.6](../../migrations/0.2.6.md) was read whole against the orchestrator's own list, written before it: complete, with one sentence wrong (the clean-up of candidates runs in the hourly pass, not at the end of a run), sent back and corrected. The 20 checks of #633 were green on the branch's last commit.
+- **Read on production before** (select statements only): `site_maintenance` was empty, so the dropped column held nothing.
+- **Choice:** #633 merged by merge commit (2591911c), the tag `v0.2.6` at it · **Decided by:** orchestrator (seamless)
+- **The tag took two pushes:** the hook refused the first, since one test of `apps/api` read an empty list (I-178); the second passed its twelve steps, and the file alone passed eight times of eight. The hook was not skipped.
+- **Checked after:** the deployment passed on its first try (51484709155). The VM runs `0.2.6` with both start lines. The service's clone is at 2591911c, its five containers are healthy, the last migration is `20261231200000_legal_versions` and none is unfinished; the landing page, `/cookies` (linked from the footer), `/terms`, `/privacy`, `/docs` and `/plans` answer in place, `/social-project` is not found and named nowhere, `robots.txt` disallows everything, and no maintenance is on.
+- **Found:** the web container cannot write its cache and logs an error (I-177); the pages answer as they should.
+- **Not checked yet:** the run of `0.1.1` at 07:00; a planned maintenance on production; the admin pages and a bot's draft (the owner's sign-in, 16.9).
+
+### 2026-12-24 04:05 — decision D0: `main` comes back into `develop` from a branch of its own
+- **Why:** #634, whose branch was `main`, was behind `develop` by the record of row 19, and `main` cannot be updated from a pull request. #635 joins both and replaces it.
+
+### 2026-12-24 04:05 — decision D2: I-176, I-177 and I-178 are new; the first two go to `0.2.7`
+- **I-176** (the deployment does not send the settings of the candidates' clean-up; the worker recommended it, and its report was read after the note) and **I-177** (the website's cache) go into step 9 and row 22. **I-178** (the test of the notices failed once) stays in the queue only.
+- The releases file showed `0.2.4` and `0.2.5` as planned; both are released, and it says so now.
