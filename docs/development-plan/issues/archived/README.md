@@ -172,4 +172,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-182](./I-182.md) | The page of the social project: a subtitle without the word "war", a shorter line about where the posts appear, and the two videos aligned | Unclassified | 1 | — |
 | [I-183](./I-183.md) | A password chosen at the sign-up does not work, and only the one set by the reset does | Unclassified | 3 | — |
 | [I-184](./I-184.md) | The Overview page says "Your bots will appear here" although the user has bots | Unclassified | 2 | — |
+| [I-186](./I-186.md) | The admin menu: "Sources library", one group for the website's pages, and groups that fold and stay as the admin left them | Unclassified | 2 | — |
 <!-- issue-queue:end -->

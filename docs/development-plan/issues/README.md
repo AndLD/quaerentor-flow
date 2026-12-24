@@ -33,7 +33,6 @@ the `Reported:` line of the issue that holds it.
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-185](./I-185.md) | Website texts: fold each question and answer of the editor, folded by default | Unclassified | C1 | 1 | ⬜ | — |
-| [I-186](./I-186.md) | The admin menu: "Sources library", one group for the website's pages, and groups that fold and stay as the admin left them | Unclassified | C2 | 2 | ⬜ | — |
 | [I-187](./I-187.md) | The admin dashboard: the table of the queues and the weeks of the first setup are folded by default | Unclassified | C1 | 1 | ⬜ | — |
 | [I-188](./I-188.md) | Let a bot have API keys of its own, beside the keys of the account that all bots share | Unclassified | C3 | 5 | ⬜ | — |
 | [I-189](./I-189.md) | Let a topic of a bot have a limit of its items in a post, with none by default | Unclassified | C2 | 3 | ⬜ | — |
