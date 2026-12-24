@@ -150,7 +150,10 @@ describe('the routes of the bots library (task 25.1)', () => {
     )
     await expect(refusal).rejects.toThrow(ForbiddenException)
     await expect(refusal).rejects.toMatchObject({
-      response: { code: API_ERROR_CODE.PublishRefused, message: expect.stringContaining('Spam') }
+      response: {
+        code: API_ERROR_CODE.PublishRefused,
+        message: 'An admin blocked this bot, so it cannot be published: Spam'
+      }
     })
     await expect(
       new BotProfileController(failing({ refused: PUBLISH_BLOCK.AccountNotActive, reason: null })).update(
