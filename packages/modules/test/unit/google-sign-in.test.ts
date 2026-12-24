@@ -485,9 +485,8 @@ describe('the settings of the sign-in with Google', () => {
     expect(() => createIdentity({ ...pool, COGNITO_DOMAIN: 'https://pool.test' })).toThrow(
       'SITE_URL: needed with COGNITO_DOMAIN'
     )
-    expect(() => createIdentity({ ...pool, SITE_URL: 'https://site.test' })).toThrow(
-      'COGNITO_DOMAIN: needed with SITE_URL'
-    )
+    // The site's address is the emails' too (16.7): alone it is no mistake, and no sign-in with Google
+    expect(createIdentity({ ...pool, SITE_URL: 'https://site.test' }).federation).toBeNull()
     expect(() =>
       createIdentity({ ...NO_IDENTITY, COGNITO_DOMAIN: 'https://pool.test', SITE_URL: 'https://site.test' })
     ).toThrow('COGNITO_DOMAIN: needed with the other values of the sign-in')

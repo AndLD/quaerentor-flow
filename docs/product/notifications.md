@@ -71,7 +71,7 @@ the disk) is not sent twice. A message names no person.
 
 ## Emails
 
-- An email says the same as the website's list does, in the language of the person (Ukrainian or English), with the ways on from it: the
+- An email says the same as the website's list does, in the language of the person (Ukrainian, English or Russian), with the ways on from it: the
   service, the settings of the notifications and, for an event that can be switched off, a link that stops the emails of its group. The link opens a page
   that asks before it stops them; a mail program's one-click unsubscribe does the same. A link is made for one person and one group, and can do
   nothing else. An email of what cannot be switched off has no such link.

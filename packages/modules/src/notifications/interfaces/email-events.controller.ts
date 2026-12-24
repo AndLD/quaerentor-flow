@@ -8,6 +8,7 @@ import {
   NotFoundException,
   Post,
   Req,
+  Res,
   UnauthorizedException
 } from '@nestjs/common'
 import { MaintenanceExempt } from '../../nest/index.js'
@@ -30,6 +31,11 @@ async function textOf(request: IncomingMessage): Promise<string> {
   return Buffer.concat(chunks).toString('utf8')
 }
 
+/** What the controller needs of the response: SNS sends the password of an address only after a challenge, so a refusal names the scheme. */
+interface Challenged {
+  setHeader(name: string, value: string): unknown
+}
+
 /** What SES tells by SNS of the emails it was given (task 15.5): the address of the subscription holds the secret as its basic-auth password. */
 @Controller('notifications')
 export class EmailEventsController {
@@ -44,13 +50,16 @@ export class EmailEventsController {
   @HttpCode(200)
   async take(
     @Req() request: IncomingMessage,
-    @Headers('authorization') authorization: string | undefined
+    @Headers('authorization') authorization: string | undefined,
+    @Res({ passthrough: true }) response: Challenged
   ): Promise<Record<string, never>> {
     // Without a secret the route is not there
     if (this.secret === '') throw new NotFoundException()
     const expected = `Basic ${Buffer.from(`sns:${this.secret}`).toString('base64')}`
-    if (authorization === undefined || !timingSafeEqual(digestOf(authorization), digestOf(expected)))
+    if (authorization === undefined || !timingSafeEqual(digestOf(authorization), digestOf(expected))) {
+      response.setHeader('WWW-Authenticate', 'Basic realm="sns"')
       throw new UnauthorizedException()
+    }
     await this.events.take(await textOf(request))
     return {}
   }

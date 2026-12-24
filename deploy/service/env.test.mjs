@@ -355,3 +355,126 @@ describe("the key that resets a person's multi-factor sign-in (I-171)", () => {
     assert.doesNotMatch(run.stdout + run.stderr, /AKIAEXAMPLE/)
   })
 })
+
+describe('the emails of the accounts through SES (task 16.7)', () => {
+  const sender = { EMAIL_FROM: 'no-reply@example.com', SES_REGION: 'eu-central-1' }
+  const key = { SES_ACCESS_KEY_ID: 'AKIAEXAMPLE', SES_SECRET_ACCESS_KEY: 'not-a-secret' }
+  const names = [
+    'EMAIL_FROM',
+    'SES_REGION',
+    'SES_CONFIGURATION_SET',
+    'SES_ACCESS_KEY_ID',
+    'SES_SECRET_ACCESS_KEY',
+    'EMAIL_EVENTS_SECRET'
+  ]
+
+  it('lists every name in the example, all optional', () => {
+    for (const name of names) {
+      assert.ok(parseEnvFile(example).has(name), `${name} in the example`)
+      assert.ok(OPTIONAL.includes(name), `${name} is optional`)
+    }
+  })
+
+  it('writes none of them, nor SITE_URL, for a deployment that sets none: it does what it did', () => {
+    const values = serviceValues(example, full)
+    for (const name of [...names, 'SITE_URL']) assert.doesNotMatch(values, new RegExp(`^${name}=`, 'm'))
+  })
+
+  it('passes them on, with the links of the emails: SITE_URL from the domain, with no pool at all', () => {
+    const values = serviceValues(example, {
+      ...full,
+      ...sender,
+      ...key,
+      SES_CONFIGURATION_SET: 'events',
+      EMAIL_EVENTS_SECRET: 'not-a-secret-either-0123456789abcdef'
+    })
+
+    for (const line of [
+      'EMAIL_FROM=no-reply@example.com',
+      'SES_REGION=eu-central-1',
+      'SES_CONFIGURATION_SET=events',
+      'SITE_URL=https://example.com'
+    ])
+      assert.ok(values.split('\n').includes(line), line)
+    assert.match(values, /^SES_ACCESS_KEY_ID=AKIAEXAMPLE$/m)
+    assert.match(values, /^EMAIL_EVENTS_SECRET=not-a-secret-either-0123456789abcdef$/m)
+  })
+
+  it('writes SITE_URL once when the pool of Google is on too', () => {
+    const values = serviceValues(example, {
+      ...full,
+      ...sender,
+      COGNITO_DOMAIN: 'https://pool.auth.eu-central-1.amazoncognito.com'
+    })
+    assert.equal(values.split('\n').filter((line) => line.startsWith('SITE_URL=')).length, 1)
+  })
+
+  it('takes the sender without a key: a machine of AWS has a role to send with', () => {
+    assert.doesNotMatch(serviceValues(example, { ...full, ...sender }), /SES_ACCESS_KEY_ID/)
+  })
+
+  it('takes the secret of the events alone: the route is there, and nothing is sent', () => {
+    const secret = 'x'.repeat(43)
+    assert.match(
+      serviceValues(example, { ...full, EMAIL_EVENTS_SECRET: secret }),
+      new RegExp(`^EMAIL_EVENTS_SECRET=${secret}$`, 'm')
+    )
+  })
+
+  for (const secret of ['x', 'a'.repeat(31), `${'a'.repeat(40)}@/:`]) {
+    it(`refuses a secret of the events that does not fit an address (${secret.length} characters), with no value`, () => {
+      assert.throws(
+        () => serviceValues(example, { ...full, EMAIL_EVENTS_SECRET: secret }),
+        (error) => {
+          assert.match(error.message, /EMAIL_EVENTS_SECRET is at least 32/)
+          assert.doesNotMatch(error.message, /aaaa/)
+          return true
+        }
+      )
+    })
+  }
+
+  for (const [what, env, message] of [
+    ['an address with no region', { EMAIL_FROM: sender.EMAIL_FROM }, /SES_REGION is missing/],
+    ['a region with no address', { SES_REGION: sender.SES_REGION }, /EMAIL_FROM is missing/],
+    ['a set with no sender', { SES_CONFIGURATION_SET: 'events' }, /set with EMAIL_FROM and SES_REGION/],
+    ['a key with no sender', key, /set with EMAIL_FROM and SES_REGION/],
+    [
+      'the id of the key alone',
+      { ...sender, SES_ACCESS_KEY_ID: key.SES_ACCESS_KEY_ID },
+      /SES_SECRET_ACCESS_KEY is missing/
+    ],
+    [
+      'the secret of the key alone',
+      { ...sender, SES_SECRET_ACCESS_KEY: key.SES_SECRET_ACCESS_KEY },
+      /SES_ACCESS_KEY_ID is missing/
+    ],
+    ['an address that is none', { ...sender, EMAIL_FROM: 'not an address' }, /EMAIL_FROM is an address/],
+    ['a region that is none', { ...sender, SES_REGION: 'europe' }, /SES_REGION is an AWS region/]
+  ]) {
+    it(`refuses ${what}, naming the name and never a value`, () => {
+      assert.throws(
+        () => serviceValues(example, { ...full, ...env }),
+        (error) => {
+          assert.match(error.message, message)
+          assert.doesNotMatch(error.message, /AKIAEXAMPLE|not-a-secret/)
+          return true
+        }
+      )
+    })
+  }
+
+  it('leaves out the spaces and the line end that a pasted value carries', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'env-'))
+    const output = join(folder, 'values')
+    const script = fileURLToPath(new URL('./env.mjs', import.meta.url))
+    const env = { ...full, ...sender, EMAIL_FROM: ' no-reply@example.com\n', ...key, SES_REGION: 'eu-central-1\r\n' }
+    const run = spawnSync(process.execPath, [script, output], { env, encoding: 'utf8' })
+    const text = run.status === 0 ? readFileSync(output, 'utf8') : ''
+    rmSync(folder, { recursive: true, force: true })
+
+    assert.equal(run.status, 0, run.stderr)
+    assert.match(text, /^EMAIL_FROM=no-reply@example.com$/m)
+    assert.match(text, /^SES_REGION=eu-central-1$/m)
+  })
+})

@@ -368,18 +368,49 @@ describe('the links that stop a group of emails', () => {
 })
 
 describe('the senders', () => {
+  const none = { from: '', region: '', configurationSet: '', siteUrl: '' }
+  const set = { from: 'news@example.com', region: 'eu-west-1', configurationSet: '', siteUrl: 'https://site.test' }
+
   it('only logs where Amazon SES is not set, and takes SES where it is', () => {
-    expect(createEmailSender({ from: '', region: '', configurationSet: '' })).toBeInstanceOf(LoggedEmailSender)
-    expect(createEmailSender({ from: 'news@example.com', region: '', configurationSet: '' })).toBeInstanceOf(
-      LoggedEmailSender
-    )
-    expect(createEmailSender({ from: 'news@example.com', region: 'eu-west-1', configurationSet: '' })).toBeInstanceOf(
-      SesEmailSender
-    )
+    expect(createEmailSender(none)).toBeInstanceOf(LoggedEmailSender)
+    expect(createEmailSender({ ...none, siteUrl: 'https://site.test' })).toBeInstanceOf(LoggedEmailSender)
+    expect(createEmailSender(set)).toBeInstanceOf(SesEmailSender)
+    expect(createEmailSender({ ...set, configurationSet: 'events' })).toBeInstanceOf(SesEmailSender)
+    expect(
+      createEmailSender({ ...set, accessKeyId: 'AKIAEXAMPLE', secretAccessKey: 'not-a-real-secret' })
+    ).toBeInstanceOf(SesEmailSender)
     expect(new LoggedEmailSender().delivers).toBe(false)
     return expect(new LoggedEmailSender().send()).resolves.toEqual({
       messageId: null
     })
+  })
+
+  it('refuses a part of the settings, naming the value and never showing one', () => {
+    expect(() => createEmailSender({ ...set, region: '' })).toThrow('SES_REGION: needed with EMAIL_FROM')
+    expect(() => createEmailSender({ ...set, from: '' })).toThrow('EMAIL_FROM: needed with SES_REGION')
+    expect(() => createEmailSender({ ...set, siteUrl: '' })).toThrow('SITE_URL: needed with EMAIL_FROM')
+    expect(() => createEmailSender({ ...none, configurationSet: 'events' })).toThrow(
+      'SES_CONFIGURATION_SET: needed with EMAIL_FROM and SES_REGION'
+    )
+    expect(() => createEmailSender({ ...set, accessKeyId: 'AKIAEXAMPLE' })).toThrow(
+      'SES_SECRET_ACCESS_KEY: needed with SES_ACCESS_KEY_ID'
+    )
+    expect(() => createEmailSender({ ...set, secretAccessKey: 'not-a-real-secret' })).toThrow(
+      'SES_ACCESS_KEY_ID: needed with SES_SECRET_ACCESS_KEY'
+    )
+    expect(() => createEmailSender({ ...none, accessKeyId: 'AKIAEXAMPLE', secretAccessKey: 'x' })).toThrow(
+      'SES_ACCESS_KEY_ID: needed with EMAIL_FROM and SES_REGION'
+    )
+    const refusal = (): string => {
+      try {
+        createEmailSender({ ...none, from: 'news@example.com', accessKeyId: 'AKIAEXAMPLE' })
+      } catch (error) {
+        return (error as Error).message
+      }
+      return ''
+    }
+    expect(refusal()).not.toBe('')
+    expect(refusal()).not.toMatch(/AKIAEXAMPLE|news@example\.com/)
   })
 
   it('gives SES the email with the headers of a one-click unsubscribe, and answers with its id', async () => {
