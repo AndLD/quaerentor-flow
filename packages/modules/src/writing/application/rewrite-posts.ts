@@ -64,7 +64,7 @@ export class RewritePosts implements PostRewriter {
     } catch (error) {
       if (error instanceof LanguageModelUnavailable)
         return { failed: clean(opened.named(String(error))), passing: true }
-      if (error instanceof WritingFailed) return { failed: clean(opened.named(error.reason)), passing: false }
+      if (error instanceof WritingFailed) return { failed: clean(error.reason), passing: false }
       if (error instanceof LanguageModelFailed) return { failed: clean(opened.named(String(error))), passing: false }
       throw error
     }

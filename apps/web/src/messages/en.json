@@ -1145,7 +1145,7 @@
         "google-news-rss": "Searches Google News by titles. Needs no key.",
         "rss": "Reads the bot’s feeds and keeps what fits its queries."
       },
-      "noTavilyKey": "Needs your own Tavily key, and your account has none.",
+      "noTavilyKey": "Needs a Tavily key, and neither this bot nor your account has one.",
       "blocked": "Blocked sites",
       "blockedHint": "One domain per line, such as example.com, or a whole ending, such as .ru. Nothing from them or their subdomains is used.",
       "problem": {
@@ -1913,7 +1913,10 @@
         "lead": "A bot uses its own key of a provider when it has one, and the account’s key otherwise.",
         "own": "This bot uses its own key.",
         "account": "No key of its own: this bot uses the account’s key, ending {hint}.",
-        "none": "No key of its own, and none for the account. The bot cannot run until you add one here or on the account’s page."
+        "none": {
+          "gemini": "No key of its own, and none for the account. The bot cannot run until you add one here or on the account’s page.",
+          "tavily": "No key of its own, and none for the account. The bot’s sources of Tavily fail until you add one here or on the account’s page."
+        }
       },
       "kept": "Own key set, ending {hint}",
       "state": {

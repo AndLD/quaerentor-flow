@@ -38,7 +38,7 @@ export function BotKeyCard({ botId, provider, name, keysUrl, own: read, account 
         ) : account !== null ? (
           <p>{t('uses.account', { hint: account.hint })}</p>
         ) : (
-          <p role="status">{t('uses.none')}</p>
+          <p role="status">{t(`uses.none.${provider}`)}</p>
         )}
       </div>
       <Link href="/app/keys" className="tap-line w-fit text-sm underline underline-offset-4">

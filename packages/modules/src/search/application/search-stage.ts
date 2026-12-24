@@ -87,12 +87,13 @@ export class SearchStage {
       const clean = secretCleaner(key === null ? [] : [key])
       // A search that failed is the run's failure; anything else (the store, the network of the runner) is tried again by the queue
       if (!(error instanceof SearchFailed) && !lastTry) throw new PassingFailure(clean(describeError(error)))
-      const reason = error instanceof SearchFailed ? error.reason : describeError(error)
+      // Only a search that failed can be a key's failing; the store's own error is not
+      const reason = error instanceof SearchFailed ? named(error.reason) : describeError(error)
       if (asked !== undefined) {
         await this.recordFindings(run, asked, clean, named)
         await this.tellOfSources(run, asked)
       }
-      await this.runs.fail(runId, STAGE.Search, clean(named(reason)))
+      await this.runs.fail(runId, STAGE.Search, clean(reason))
     }
   }
 

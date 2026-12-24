@@ -155,7 +155,9 @@ describe("a bot's own keys (I-188)", () => {
     second.unmount()
 
     renderIn('en', botCard(null, null))
-    expect(screen.getByRole('status')).toHaveTextContent('No key of its own, and none for the account.')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'No key of its own, and none for the account. The bot’s sources of Tavily fail'
+    )
   })
 
   it('says that a spent own key is not followed by the account’s', () => {

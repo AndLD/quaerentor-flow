@@ -16,9 +16,10 @@ export class MemoryBotKeys implements BotKeyRepository {
     return Promise.resolve(bot?.userId === userId ? bot.name : null)
   }
 
-  save(key: StoredBotApiKey): Promise<void> {
+  save(userId: string, key: StoredBotApiKey): Promise<boolean> {
+    if (this.bots.get(key.botId)?.userId !== userId) return Promise.resolve(false)
     this.keys.set(`${key.botId}/${key.provider}`, key)
-    return Promise.resolve()
+    return Promise.resolve(true)
   }
 
   delete(botId: string, provider: string): Promise<boolean> {

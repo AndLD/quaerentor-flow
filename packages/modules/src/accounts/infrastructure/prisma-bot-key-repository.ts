@@ -37,11 +37,18 @@ export class PrismaBotKeyRepository implements BotKeyRepository {
     return bot?.name ?? null
   }
 
-  async save({ botId, provider, record, hint, keyId, state, at }: StoredBotApiKey): Promise<void> {
-    await this.database.botApiKey.upsert({
-      where: { botId_provider: { botId, provider } },
-      create: { botId, provider, record, hint, keyId, state, createdAt: at, updatedAt: at },
-      update: { record, hint, keyId, state, updatedAt: at }
+  async save(userId: string, { botId, provider, record, hint, keyId, state, at }: StoredBotApiKey): Promise<boolean> {
+    return this.database.$transaction(async (transaction) => {
+      // The check of the provider took time: the bot may have been deleted since, and a deleted bot keeps no key
+      const live = await transaction.$queryRaw<{ id: string }[]>`
+        select id from bots where id = ${botId}::uuid and user_id = ${userId}::uuid and deleted_at is null for update`
+      if (live.length === 0) return false
+      await transaction.botApiKey.upsert({
+        where: { botId_provider: { botId, provider } },
+        create: { botId, provider, record, hint, keyId, state, createdAt: at, updatedAt: at },
+        update: { record, hint, keyId, state, updatedAt: at }
+      })
+      return true
     })
   }
 

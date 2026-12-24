@@ -1,5 +1,7 @@
 import type { ApiKeyProvider } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { RUN_TRIGGER } from '@quaerentor/kernel'
+import { RunKeys } from '../../src/service-keys/index.js'
 import {
   ApiKeys,
   BotApiKeys,
@@ -223,6 +225,44 @@ describe("a bot's own keys, as the account's are kept (record 0008)", () => {
     const moved = new UserKeys(new MemoryKeys(), new FakeCipher('new'), new RecordingNotifier(), bots)
     expect((await moved.open(ANN, 'gemini', NEWS))?.key).toBe(OWN_KEY)
     expect((await moved.open(ANN, 'tavily', OTHER))?.key).toBe(ACCOUNT_KEY)
+  })
+})
+
+describe('a bot whose own key is saved while it is deleted (I-188)', () => {
+  it('keeps nothing, and says the bot is not found', async () => {
+    const { bots, notifier } = setUp()
+    const racing = new BotApiKeys(
+      bots,
+      new FakeCipher(),
+      {
+        // The bot is deleted while the provider is asked
+        verdictOf: () => {
+          bots.bots.delete(NEWS)
+          return Promise.resolve('valid')
+        }
+      },
+      clock,
+      notifier
+    )
+
+    expect(await racing.save(ANN, NEWS, 'gemini', OWN_KEY)).toEqual({ ok: false, error: 'not-found' })
+    expect(bots.keys.size).toBe(0)
+  })
+})
+
+describe('what a run of a bot spends (I-188)', () => {
+  it('is the bot’s own key for a scheduled run, a manual one, a preview and a channel test, and the account’s when it has none', async () => {
+    const { account, own, runner } = setUp()
+    await account.save(ANN, 'gemini', ACCOUNT_KEY)
+    await own.save(ANN, NEWS, 'gemini', OWN_KEY)
+    const runKeys = new RunKeys(runner, { hasRoom: () => Promise.resolve(false) }, () => {
+      throw new Error('the service has no key here')
+    })
+
+    for (const trigger of [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual, RUN_TRIGGER.Preview, RUN_TRIGGER.ChannelTest]) {
+      expect((await runKeys.open({ userId: ANN, botId: NEWS, trigger }, 'gemini'))?.key).toBe(OWN_KEY)
+      expect((await runKeys.open({ userId: ANN, botId: OTHER, trigger }, 'gemini'))?.key).toBe(ACCOUNT_KEY)
+    }
   })
 })
 

@@ -65,9 +65,10 @@ describe("the API's secrets", () => {
         const key = request.headers['x-goog-api-key'] ?? request.headers.authorization?.replace('Bearer ', '')
         if (request.url === '/usage' || String(request.url).startsWith('/v1beta/')) {
           const unknown = { error: { details: [{ reason: 'API_KEY_INVALID' }] } }
+          const known = key === KEY || key === BOT_KEY
           response
-            .writeHead(key === KEY ? 200 : 400, { 'content-type': 'application/json' })
-            .end(JSON.stringify(key === KEY ? {} : unknown))
+            .writeHead(known ? 200 : 400, { 'content-type': 'application/json' })
+            .end(JSON.stringify(known ? {} : unknown))
           return
         }
         const good = String(request.url).startsWith(`/bot${TOKEN}/`)
@@ -223,7 +224,10 @@ describe("the API's secrets", () => {
   })
 
   it("keeps a bot's own key as the account's is, and no answer, log line, export, copy or public view holds it", async () => {
-    const bot = botSchema.parse((await call('POST', '/bots', { name: 'Own keys', configuration: owner })).body)
+    await database.user.update({ where: { id: ANN.id }, data: { name: 'Ann Smith' } })
+    const bot = botSchema.parse(
+      (await call('POST', '/bots', { name: 'Own keys', configuration: { ...owner, tags: ['News'] } })).body
+    )
     const wrongPlace = botSchema.parse((await call('POST', '/bots', { name: 'Other', configuration: owner })).body)
     const unknown = `AIzaSy-${'w'.repeat(30)}`
 
@@ -255,7 +259,7 @@ describe("the API's secrets", () => {
     await call('GET', `/bots/${bot.id}`)
     await call('GET', '/bots')
     const copy = botSchema.parse((await call('POST', `/bots/${bot.id}/duplicate`, { name: 'Copied' })).body)
-    await call('PUT', `/bots/${bot.id}/profile`, { published: true })
+    expect((await call('PUT', `/bots/${bot.id}/profile`, { published: true })).status).toBe(200)
     const publicView = await fetch(`${url}/api/bots-library/bots/${bot.id}`)
     const publicText = await publicView.text()
     const exported = await call('GET', '/account/export')
@@ -271,12 +275,19 @@ describe("the API's secrets", () => {
 
     // Another user's bot is not reachable, and a deleted bot's keys are erased with it, the account's staying
     const BOB = await signedIn(url, cognito, 'bob@example.com')
-    const asBob = await fetch(`${url}/api/bots/${bot.id}/keys/gemini`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json', cookie: BOB.cookie },
-      body: JSON.stringify({ key: BOT_KEY })
-    })
-    expect(asBob.status).toBe(404)
+    const asBob = (method: string, path: string): Promise<Response> =>
+      fetch(`${url}/api${path}`, {
+        method,
+        headers: { 'content-type': 'application/json', cookie: BOB.cookie },
+        ...(method === 'PUT' && { body: JSON.stringify({ key: BOT_KEY }) })
+      })
+    const path = `/bots/${bot.id}/keys/gemini`
+    expect([
+      (await asBob('PUT', path)).status,
+      (await asBob('GET', `/bots/${bot.id}/keys`)).status,
+      (await asBob('DELETE', path)).status
+    ]).toEqual([404, 404, 404])
+    expect(await database.botApiKey.count({ where: { botId: bot.id } })).toBe(1)
     await call('PUT', '/account/keys/gemini', { key: KEY })
     expect((await call('DELETE', `/bots/${bot.id}`)).status).toBe(200)
     expect(await database.botApiKey.count({ where: { botId: bot.id } })).toBe(0)

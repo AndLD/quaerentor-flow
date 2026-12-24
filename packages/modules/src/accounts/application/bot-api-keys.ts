@@ -52,7 +52,7 @@ export class BotApiKeys {
     if (verdict === API_KEY_VERDICT.Refused || verdict === API_KEY_VERDICT.Unavailable) return failed(verdict)
     const record = this.encrypter.encrypt(key, botKeyPlace(botId, provider))
     const status = { provider, hint: hintOf(key), state: verdict, updatedAt: this.clock.now() }
-    await this.repository.save({
+    const kept = await this.repository.save(userId, {
       botId,
       provider,
       record,
@@ -61,6 +61,8 @@ export class BotApiKeys {
       state: status.state,
       at: status.updatedAt
     })
+    // The bot was deleted while the provider was asked: nothing is kept
+    if (!kept) return failed(BOT_API_KEY_FAILURE.NotFound)
     // The old key's failing ends with it; what a run finds of this one is told anew
     await this.notifier.settle(userId, failingBotKey(botId, provider))
     return succeeded(status)

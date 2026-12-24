@@ -20,7 +20,8 @@ export interface OwnKeyRecord {
 export interface BotKeyRepository {
   /** The name of a bot of this user that is not deleted; nothing for any other bot. */
   nameOfOwnBot(userId: string, botId: string): Promise<string | null>
-  save(key: StoredBotApiKey): Promise<void>
+  /** Keeps the key only while the bot is still this user's and not deleted, which it checks and holds fixed while it writes; false when it is not. */
+  save(userId: string, key: StoredBotApiKey): Promise<boolean>
   /** False when there was none. */
   delete(botId: string, provider: string): Promise<boolean>
   /** The bot's own keys, by provider. */
