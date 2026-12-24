@@ -266,6 +266,17 @@ describe('what service.sh tells the alarm chat', () => {
     for (const name of ['runner.env', 'web.env', 'stack.env']) assert.doesNotMatch(fileOf(name), /ALARM_/)
   })
 
+  it("gives the clean-up of the candidates to the runner's environment file alone (I-176)", () => {
+    const result = deployWith(['CANDIDATES_CLEANUP_ENABLED=true', 'CANDIDATES_CLEANUP_DAYS=14'], FIRST)
+
+    assert.equal(result.status, 0, result.stderr)
+    const [release] = readdirSync(join(folder, 'releases'))
+    const fileOf = (name) => readFileSync(join(folder, 'releases', release, name), 'utf8')
+    assert.match(fileOf('runner.env'), /^CANDIDATES_CLEANUP_ENABLED='true'$/m)
+    assert.match(fileOf('runner.env'), /^CANDIDATES_CLEANUP_DAYS='14'$/m)
+    for (const name of ['api.env', 'web.env', 'stack.env']) assert.doesNotMatch(fileOf(name), /CANDIDATES_CLEANUP/)
+  })
+
   describe('the address the proxy takes the ports 80 and 443 on (I-104)', () => {
     const bindOf = () => {
       const [release] = readdirSync(join(folder, 'releases'))
