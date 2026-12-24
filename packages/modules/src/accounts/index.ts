@@ -46,6 +46,7 @@ export { signUpLimitEnvironment, signUpLimitsOf } from './infrastructure/sign-up
 export { identityEnvironment } from './infrastructure/cognito-settings.js'
 export { createFileStorage } from './infrastructure/create-file-storage.js'
 export { createServerAdmission } from './infrastructure/create-server-admission.js'
+export { createApiKeyRotation } from './infrastructure/create-api-key-rotation.js'
 export { createIdentity } from './infrastructure/create-identity.js'
 export { fileStorageEnvironment } from './infrastructure/file-storage-settings.js'
 export { type KeyRequests, type ProviderAddresses, ProviderKeyCheck } from './infrastructure/provider-key-check.js'

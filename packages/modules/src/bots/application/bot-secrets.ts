@@ -43,8 +43,13 @@ export class BotSecrets {
 
   /** Re-encrypts up to `batch` tokens of older key pairs with the current one; the number moved, 0 when none is left (record 0008). */
   async rotate(currentKeyId: string, batch: number): Promise<number> {
+    const moved = await this.rotateTokens(currentKeyId, batch)
+    return moved > 0 ? moved : this.rotateRequestSecrets(currentKeyId, batch)
+  }
+
+  /** The same for the destinations' tokens alone. */
+  async rotateTokens(currentKeyId: string, batch: number): Promise<number> {
     const tokens = await this.repository.ofOtherKeys(currentKeyId, batch)
-    if (tokens.length === 0) return this.rotateRequestSecrets(currentKeyId, batch)
     for (const token of tokens) {
       const place = tokenPlace(token.botId, token.destinationId)
       const record = this.cipher.encrypt(this.cipher.decrypt(token.record, place), place)
@@ -53,7 +58,8 @@ export class BotSecrets {
     return tokens.length
   }
 
-  private async rotateRequestSecrets(currentKeyId: string, batch: number): Promise<number> {
+  /** The same for the secret headers of the data requests alone. */
+  async rotateRequestSecrets(currentKeyId: string, batch: number): Promise<number> {
     const secrets = await this.requestSecrets.ofOtherKeys(currentKeyId, batch)
     for (const secret of secrets) {
       const place = requestSecretPlace(secret.botId, secret.name)

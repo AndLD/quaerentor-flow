@@ -84,13 +84,7 @@ export class ServiceKeyPool {
 
   /** Re-encrypts up to `batch` keys of older key pairs with the current one; the number moved, 0 when none is left (record 0008). */
   async rotate(currentKeyId: string, batch: number): Promise<number> {
-    const keys = await this.repository.ofOtherKeyPairs(currentKeyId, batch)
-    for (const { id, record } of keys) {
-      const place = serviceKeyPlace(id)
-      const moved = this.cipher.encrypt(this.cipher.decrypt(record, place), place)
-      await this.repository.replaceRecord(id, moved, this.cipher.keyIdOf(moved))
-    }
-    return keys.length
+    return rotateServiceKeys(this.repository, this.cipher, currentKeyId, batch)
   }
 
   private leaseOf(stored: StoredServiceKey, period: string, day: string): KeyLease {
@@ -111,4 +105,20 @@ export class ServiceKeyPool {
       }
     }
   }
+}
+
+/** The rotation of the service's keys, apart from the pool: the job that moves them needs no clock and no log (record 0008). */
+export async function rotateServiceKeys(
+  repository: Pick<ServiceKeyRepository, 'ofOtherKeyPairs' | 'replaceRecord'>,
+  cipher: SecretCipher,
+  currentKeyId: string,
+  batch: number
+): Promise<number> {
+  const keys = await repository.ofOtherKeyPairs(currentKeyId, batch)
+  for (const { id, record } of keys) {
+    const place = serviceKeyPlace(id)
+    const moved = cipher.encrypt(cipher.decrypt(record, place), place)
+    await repository.replaceRecord(id, moved, cipher.keyIdOf(moved), record)
+  }
+  return keys.length
 }

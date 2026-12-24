@@ -54,7 +54,7 @@ node -e "import('@quaerentor/modules/secrets').then(({ generateSecretKeyPair }) 
 
 The public key goes to the API's environment; the private key to the runners' only, and its backup, encrypted with a passphrase, stays with
 the owner outside the servers. A new pair gets a new id: the runners keep the old private key beside the new one until every record has
-moved to the new id.
+moved to the new id: `service.sh rotate-secrets run` moves them, and `check` tells when none is left ([the steps](../operations/service-deployment.md#5-deploy-check-roll-back)).
 
 ## Working on this repository
 

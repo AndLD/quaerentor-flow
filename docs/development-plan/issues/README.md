@@ -32,7 +32,6 @@ the `Reported:` line of the issue that holds it.
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
 | [I-118](./I-118.md) | The plan index names `0.1.0-dev.1` as the current release | Unclassified | C1 | 1 | 🟡 | — |
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
-| [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
 | [I-172](./I-172.md) | The notice of a blocked data request shows its reason as an English code, and nothing caps the notices of a day | Unclassified | C2 | 2 | ⬜ | — |
 | [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | C2 | 2 | ⬜ | — |

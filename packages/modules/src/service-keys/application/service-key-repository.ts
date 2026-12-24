@@ -48,5 +48,6 @@ export interface ServiceKeyRepository {
   /** The requests of each day from `since` on that the key was asked on, the oldest first. */
   daysOf(id: string, since: string): Promise<{ readonly day: string; readonly requests: number }[]>
   ofOtherKeyPairs(currentKeyId: string, batch: number): Promise<StoredServiceKey[]>
-  replaceRecord(id: string, record: string, keyId: string): Promise<void>
+  /** Replaces the record of a key that still holds `previous`; a key changed or removed meanwhile is left as it is. */
+  replaceRecord(id: string, record: string, keyId: string, previous: string): Promise<void>
 }
