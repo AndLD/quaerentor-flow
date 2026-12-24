@@ -7,7 +7,7 @@
 Asked by the owner on 2026-12-24. A bot is seen by its user alone today. This phase lets a user show one to everyone, so that a new user finds a bot that works and copies it instead of starting from nothing, and so that
 the landing page shows real bots in place of the samples written by hand. It is another thing than the library of sources, and than sharing a bot with a person (phase 22). Release: `0.2.8` ([releases](../../releases.md)).
 
-**Execution order:** 25.1; then 25.2, 25.3 and 25.4 at once; then 25.5, 25.6 and 25.7; then 25.8, 25.9 and 25.10.
+**Execution order:** 25.1; then 25.2, 25.3 and 25.4 at once; then 25.5, 25.6 and 25.7; then 25.8 and 25.10; 25.9 last, since it looks over the whole phase.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
