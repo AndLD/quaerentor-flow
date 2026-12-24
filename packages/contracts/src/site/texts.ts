@@ -58,10 +58,7 @@ const messageText = plain(LONGEST_SITE_TEXT).regex(
 /** A text in each language that an admin set; a language left out keeps the shipped text. At least one is set. */
 export const siteTextSchema = z
   .strictObject({ uk: messageText.optional(), en: messageText.optional(), ru: messageText.optional() })
-  .refine(
-    (text) => text.uk !== undefined || text.en !== undefined || text.ru !== undefined,
-    'must set a language'
-  )
+  .refine((text) => text.uk !== undefined || text.en !== undefined || text.ru !== undefined, 'must set a language')
 
 /** The texts an admin set, by message key; a key that is not here shows the shipped text. */
 export const siteTextsSchema = z.record(siteTextKeySchema, siteTextSchema)

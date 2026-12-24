@@ -20,7 +20,10 @@ export function landingListsOf(
 ): { questions: QuestionText[] | null; testimonials: readonly Testimonial[] } {
   return {
     questions:
-      questions?.map(({ question, answer }) => ({ question: inLanguage(question, locale), answer: inLanguage(answer, locale) })) ?? null,
+      questions?.map(({ question, answer }) => ({
+        question: inLanguage(question, locale),
+        answer: inLanguage(answer, locale)
+      })) ?? null,
     testimonials:
       testimonials?.map(({ name, text, photo }) => ({
         name,

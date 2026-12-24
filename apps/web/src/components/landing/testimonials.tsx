@@ -11,7 +11,11 @@ export function Testimonials({ entries }: { entries: readonly Testimonial[] }): 
   const t = useTranslations('Landing.testimonials')
   const locale = localeOf(useLocale())
   if (entries.length === 0) return null
-  const quotes = entries.map((entry) => ({ name: inLanguage(entry.name, locale), text: inLanguage(entry.text, locale), photo: entry.photo }))
+  const quotes = entries.map((entry) => ({
+    name: inLanguage(entry.name, locale),
+    text: inLanguage(entry.text, locale),
+    photo: entry.photo
+  }))
   return (
     <Section id="testimonials" title={t('title')}>
       <TestimonialSlider quotes={quotes} />

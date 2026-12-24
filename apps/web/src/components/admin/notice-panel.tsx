@@ -59,7 +59,7 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
       <SettingsCard title={t('previewTitle')} lead={t('previewLead', { count: audience.users })}>
         <Preview language={t('uk')} text={uk} />
         <Preview language={t('en')} text={en} />
-        <Preview language={t('ru')} text={ru.trim() === '' ? uk : ru} />
+        {ru.trim() !== '' && <Preview language={t('ru')} text={ru} />}
         <div className="flex flex-wrap gap-2">
           <Button
             disabled={send.pending}

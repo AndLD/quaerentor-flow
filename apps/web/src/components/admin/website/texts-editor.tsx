@@ -34,7 +34,10 @@ type Values = Readonly<Record<string, Readonly<Record<Locale, string>>>>
 const valuesOf = (sections: readonly TextSection[], set: SiteTexts): Values =>
   Object.fromEntries(
     sections.flatMap(({ entries }) =>
-      entries.map(({ key, shipped }) => [key, { uk: set[key]?.uk ?? shipped.uk, en: set[key]?.en ?? shipped.en, ru: set[key]?.ru ?? shipped.ru }])
+      entries.map(({ key, shipped }) => [
+        key,
+        { uk: set[key]?.uk ?? shipped.uk, en: set[key]?.en ?? shipped.en, ru: set[key]?.ru ?? shipped.ru }
+      ])
     )
   )
 

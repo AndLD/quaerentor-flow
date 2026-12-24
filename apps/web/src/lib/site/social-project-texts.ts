@@ -12,5 +12,9 @@ export async function socialProjectTranslator(): Promise<
   ReturnType<typeof createTranslator<Awaited<ReturnType<typeof getMessages>>, 'SocialProject'>>
 > {
   const [locale, messages, { texts }] = await Promise.all([getLocale(), getMessages(), readSocialProjectWords()])
-  return createTranslator({ locale, messages: withSiteTexts(messages, texts, localeOf(locale)), namespace: 'SocialProject' })
+  return createTranslator({
+    locale,
+    messages: withSiteTexts(messages, texts, localeOf(locale)),
+    namespace: 'SocialProject'
+  })
 }

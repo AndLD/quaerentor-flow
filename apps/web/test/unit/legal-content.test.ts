@@ -5,6 +5,12 @@ import { firstLegalView, legalContent, parseLegalContent } from '../../src/lib/l
 const textOf = (document: (typeof LEGAL_DOCUMENTS)[number], locale: (typeof LOCALES)[number]): string =>
   JSON.stringify(legalContent(document, locale))
 
+const WORDS = {
+  uk: { switzerland: /Швейцарії/, paidProject: /платного проєкту/ },
+  en: { switzerland: /Switzerland/, paidProject: /paid project/ },
+  ru: { switzerland: /Швейцарии/, paidProject: /платного проекта/ }
+} as const
+
 describe('the texts of the legal pages', () => {
   it.each(LEGAL_DOCUMENTS.flatMap((document) => LOCALES.map((locale) => [document, locale] as const)))(
     'the %s in %s has the version that the contracts name, so that a new text asks for a new acceptance',
@@ -49,9 +55,9 @@ describe('the texts of the legal pages', () => {
       expect(privacy).toContain('7')
       expect(privacy).toContain('30')
       expect(terms).toMatch(/Gemini/)
-      expect(terms).toMatch(locale === 'en' ? /Switzerland/ : /Швейцарії/)
-      expect(terms).toMatch(locale === 'en' ? /paid project/ : /платного проєкту/)
-      expect(privacy).toMatch(locale === 'en' ? /Switzerland/ : /Швейцарії/)
+      expect(terms).toMatch(WORDS[locale].switzerland)
+      expect(terms).toMatch(WORDS[locale].paidProject)
+      expect(privacy).toMatch(WORDS[locale].switzerland)
     }
   )
 

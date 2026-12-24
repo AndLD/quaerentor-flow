@@ -102,7 +102,8 @@ describe('the search engines (task 14.13)', () => {
       )
       expect(entries.find((entry) => entry.url === `${ORIGIN}/en/terms`)?.alternates?.languages).toEqual({
         uk: `${ORIGIN}/uk/terms`,
-        en: `${ORIGIN}/en/terms`
+        en: `${ORIGIN}/en/terms`,
+        ru: `${ORIGIN}/ru/terms`
       })
     })
   })
