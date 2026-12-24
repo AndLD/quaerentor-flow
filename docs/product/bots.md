@@ -125,7 +125,10 @@ The owner may **hand a bot over** to another user, who then owns it.
 
 ## Language
 
-- A bot writes its post in **Ukrainian or English**. A new bot takes its user's language, and the user may switch it.
+- A bot writes its post in **Ukrainian, English or Russian**. A new bot takes its user's language, and the user may switch it. A bot in Russian
+  reads the edition of Google News for Ukraine in Russian (`hl=ru`, `gl=UA`, `ceid=UA:ru`), and its first template says "Главное за {date}" and "Коротко:".
+  Its language check is that of Ukrainian turned about: the letters only Ukrainian has (і, ї, є, ґ) are the sign, as ё, ы, э, ъ are for a bot in
+  Ukrainian, whose check does not change. The notes on the language are for the check of a bot in Ukrainian or in Russian.
 - A new bot starts on the **default schedule** of the service: one run a day at 09:00 in its time zone, unless an admin set other times ([the defaults](./administration.md#the-pages-of-the-admin-area)). A change of the default reaches the bots made after it only; a bot that exists keeps its schedule, which its user edits.
 - The language is a setting of its own, with a pack per language: the prompt, the language check and the formats of dates and numbers. More
   languages are in the [backlog](./backlog.md).

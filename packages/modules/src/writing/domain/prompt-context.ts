@@ -16,7 +16,8 @@ export type PartOfDay = (typeof PartOfDay)[keyof typeof PartOfDay]
 /** The name of each part of the day as a prompt of the template writes it, in each language. */
 const PART_OF_DAY_NAMES: Readonly<Record<PostLanguage, Readonly<Record<PartOfDay, string>>>> = {
   [POST_LANGUAGE.Ukrainian]: { morning: 'ранок', day: 'день', evening: 'вечір', night: 'ніч' },
-  [POST_LANGUAGE.English]: { morning: 'morning', day: 'day', evening: 'evening', night: 'night' }
+  [POST_LANGUAGE.English]: { morning: 'morning', day: 'day', evening: 'evening', night: 'night' },
+  [POST_LANGUAGE.Russian]: { morning: 'утро', day: 'день', evening: 'вечер', night: 'ночь' }
 }
 
 /** The hour, in the bot's time zone, at which each part of the day starts, in order; the night runs to the morning. */

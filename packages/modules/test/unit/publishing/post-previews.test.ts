@@ -55,6 +55,18 @@ describe('the preview of a post', () => {
     expect(text).toContain('120 thousand</code> people from <u>1 January</u> 15:00 What the item says')
   })
 
+  it('writes the sample of a bot in Russian with its dates and its words (I-92)', () => {
+    const text = textOf({
+      language: 'ru',
+      timeZone: 'Asia/Tokyo',
+      topics: [{ id: 'a', name: 'Тема', parts: [], fixedItems: [] }],
+      template: { ...plain, item: { text: '{title} {time} {summary}', style: 'plain' } }
+    })
+
+    expect(text).toContain('News of 16 декабря')
+    expect(text).toContain('<code>120 тысяч</code> человек с <u>1 января</u> 15:00 Краткое содержание находки.')
+  })
+
   it('sends the media first, and a long post as several messages', () => {
     const media = { kind: 'photo' as const, url: 'https://example.com/a.jpg' }
     const many = Array.from({ length: 60 }, (_, index) => ({

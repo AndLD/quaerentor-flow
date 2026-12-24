@@ -28,7 +28,8 @@ const instructionsOf = (language: BotLanguage): string[] => {
 describe('the instructions of the language model', () => {
   it.each([
     [BOT_LANGUAGE.Ukrainian, 'Ukrainian', 'English'],
-    [BOT_LANGUAGE.English, 'English', 'Ukrainian']
+    [BOT_LANGUAGE.English, 'English', 'Ukrainian'],
+    [BOT_LANGUAGE.Russian, 'Russian', 'Ukrainian']
   ])('asks a bot in %s for its own language and no other', (language, name, other) => {
     const [selection, events, ...written] = instructionsOf(language)
 
@@ -36,7 +37,7 @@ describe('the instructions of the language model', () => {
     for (const instruction of [selection, events, ...written]) expect(instruction).not.toContain(other)
   })
 
-  it.each([BOT_LANGUAGE.Ukrainian, BOT_LANGUAGE.English])(
+  it.each([BOT_LANGUAGE.Ukrainian, BOT_LANGUAGE.English, BOT_LANGUAGE.Russian])(
     'assumes nothing of what a bot in %s gathers, news or a country',
     (language) => {
       for (const instruction of instructionsOf(language)) {
@@ -64,5 +65,16 @@ describe('the instructions of the language model', () => {
     expect(
       languageCheckInstruction(languageRulesOf(BOT_LANGUAGE.English, ['Пиши «тисяч».']), HIGHLIGHT_LIMIT)
     ).not.toContain('Пиши')
+  })
+
+  it("names the letters of Ukrainian as the sign in a Russian bot's language check, and adds its notes (I-92)", () => {
+    const check = languageCheckInstruction(languageRulesOf(BOT_LANGUAGE.Russian, ['Пиши «тысяч».']), HIGHLIGHT_LIMIT)
+
+    expect(check).toContain('Пиши «тысяч».')
+    expect(check).toContain('і, ї, є, ґ')
+    expect(check).not.toContain('ё, ы, э, ъ')
+    expect(languageCheckInstruction(languageRulesOf(BOT_LANGUAGE.Ukrainian, []), HIGHLIGHT_LIMIT)).toContain(
+      'ё, ы, э, ъ'
+    )
   })
 })
