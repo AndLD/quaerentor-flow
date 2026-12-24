@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation'
 import { KEYS_PATH } from '@/lib/session/areas'
 
 /** The way from the cabinet to the user's own keys, which their bots' runs need; a user on the service's keys is told they need none (13.21). */
-export function KeysCard({ onServiceKeys = false }: { onServiceKeys?: boolean }): JSX.Element {
+export function KeysCard({ onServiceKeys }: { onServiceKeys: boolean }): JSX.Element {
   const t = useTranslations('Cabinet.keys')
   return (
     <SettingsCard title={t('title')} lead={t(onServiceKeys ? 'leadService' : 'lead')}>

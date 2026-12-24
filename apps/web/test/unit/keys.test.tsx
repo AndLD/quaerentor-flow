@@ -4,7 +4,7 @@ import KeysPage from '../../src/app/[locale]/app/keys/page'
 import BotKeysPage from '../../src/app/[locale]/app/bots/[botId]/keys/page'
 import { BotKeyCard } from '../../src/components/keys/bot-key-card'
 import { KeyCard } from '../../src/components/keys/key-card'
-import { readKeys } from '../../src/lib/keys/read-keys'
+import { readKeyList, readKeys, readOnServiceKeys } from '../../src/lib/keys/read-keys'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
@@ -261,5 +261,55 @@ describe('the pages of the keys of a user on the service’s keys (task 13.21)',
     expect(screen.getByText(new RegExp(lead))).toBeInTheDocument()
     expect(document.querySelector('a[href="https://www.tavily.com/terms"]')).toBeNull()
     expect(document.body.textContent).not.toMatch(/free|безкошт|бесплатн/i)
+  })
+})
+
+describe('the pages of a bot’s keys and the reading of the switch (task 13.21)', () => {
+  const BOT = '00000000-0000-4000-8000-0000000000b1'
+  const own = (): ApiKeyStatus => ({ ...status('valid'), provider: 'tavily' })
+  const answer = (serviceKeys: boolean) => (path: string) =>
+    Promise.resolve({
+      data: path.endsWith('/keys')
+        ? { keys: [{ ...status('valid'), provider: 'gemini' }], serviceKeys }
+        : { id: BOT, name: 'News', configuration: {} },
+      response: { status: 200 }
+    })
+
+  it('reads whether the bots are on the service’s keys, with the keys', async () => {
+    mockGet.mockImplementation(answer(true))
+
+    expect(await readOnServiceKeys()).toBe(true)
+    expect((await readKeyList()).keys).toHaveLength(1)
+  })
+
+  it('tells a user on the service’s keys so on a bot’s page and shows only the keys the bot has of its own', async () => {
+    mockSession.mockResolvedValue({ id: 'a', access: 'active', eraseAt: null } as Account)
+    mockGet.mockImplementation((path) =>
+      path.startsWith('/bots/') && path.endsWith('/keys')
+        ? Promise.resolve({ data: { keys: [own()], serviceKeys: true }, response: { status: 200 } })
+        : answer(true)(path)
+    )
+
+    renderIn('en', await BotKeysPage({ params: Promise.resolve({ locale: 'en', botId: BOT }) }))
+
+    expect(screen.getByText('Your bots work on the service’s keys')).toBeInTheDocument()
+    expect(screen.getAllByText(/Tavily/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/Which keys to use/)).not.toBeInTheDocument()
+  })
+
+  it('shows a user on the service’s keys the keys they saved, to delete, and no more', async () => {
+    mockSession.mockResolvedValue({ id: 'a', access: 'active', eraseAt: null } as Account)
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data: path === '/account/keys/bots' ? { bots: [] } : { keys: [status('valid')], serviceKeys: true },
+        response: { status: 200 }
+      })
+    )
+
+    renderIn('en', await KeysPage({ params: Promise.resolve({ locale: 'en' }) }))
+
+    expect(screen.getByText('Your bots work on the service’s keys')).toBeInTheDocument()
+    expect(screen.getByText('Key set, ending …kkkk')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Google Gemini key')).not.toBeInTheDocument()
   })
 })

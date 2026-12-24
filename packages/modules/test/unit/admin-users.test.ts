@@ -486,6 +486,19 @@ describe('the presets of limits', () => {
     ).toMatchObject({ id: null })
   })
 
+  it('tell the log whether the countries’ hint was shown with a change of the keys of a user’s bots (13.21)', () => {
+    const audited = auditedOf(Reflect.get(AdminUsersController.prototype, 'serviceKeys') as object)
+    const call = (params: Record<string, unknown>): never =>
+      ({ params, body: { on: true }, answer: { serviceKeys: { on: true, regionHint: true } }, note: {} }) as never
+
+    expect(audited?.of(call({ userId: idOf(1) }))).toEqual({
+      type: 'user',
+      id: idOf(1),
+      change: { on: true, regionHint: true }
+    })
+    expect(audited?.of(call({}))).toMatchObject({ id: null })
+  })
+
   it('name an action of the log and need users.limits', () => {
     for (const handler of ['list', 'create', 'update', 'delete'] as const) {
       expect(requiredOf(LimitPresetsController, Reflect.get(LimitPresetsController.prototype, handler))).toEqual([

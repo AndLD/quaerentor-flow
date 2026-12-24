@@ -165,6 +165,8 @@ async function setUp(
     economyFixed?: readonly object[]
     trigger?: RunTrigger
     serviceHasRoom?: boolean
+    /** An admin put the user's bots on the service's keys (task 13.21) */
+    onServiceKeys?: boolean
     withoutDestinations?: boolean
     topics?: TopicGate
     review?: boolean
@@ -249,7 +251,9 @@ async function setUp(
       'gemini',
       options.ownKey.key
     )
-  const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier(), botKeys)
+  const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier(), botKeys, {
+    isOn: () => Promise.resolve(options.onServiceKeys ?? false)
+  })
   const runKeys = new RunKeys(
     userKeys,
     { hasRoom: () => Promise.resolve(options.serviceHasRoom ?? true) },
@@ -300,6 +304,17 @@ describe('the writing stage', () => {
     expect(test.posts.posts).not.toHaveLength(0)
     expect(test.items.items).toHaveLength(0)
     expect(test.queue.sent.map((job) => job.queue)).not.toContain('library')
+  })
+
+  it("asks the model with the service's key alone for a user on them, whatever keys they saved (13.21)", async () => {
+    const service = await setUp(KEPT, { onServiceKeys: true, ownKey: { key: OWN_KEY } })
+
+    await service.stage.handle(service.runId, 1)
+
+    expect(service.asked).toEqual([[SERVICE_KEY_HELD, expect.any(Function), serviceRequests]])
+    expect(service.runs.runs.get(service.runId)?.state).not.toBe(RUN_STATE.Failed)
+    expect(JSON.stringify(service.asked)).not.toContain(KEY)
+    expect(JSON.stringify(service.asked)).not.toContain(OWN_KEY)
   })
 
   it("asks the model with the bot's own key when it has one, and the account's otherwise", async () => {
@@ -837,6 +852,27 @@ describe('writing a post again for a resend (I-110)', () => {
 
     expect(await test.rewriter.rewrite(run, true)).toMatchObject({ rejected: ['main'] })
     expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toEqual([])
+  })
+
+  it('says why a run of a key that names none could not be written again', async () => {
+    const test = await setUp([...KEPT, KEPT[2] as FakeReply])
+    const run = await stored(test)
+    const unavailable = {
+      modelOf: () => ({ generateStructured: () => Promise.reject(new LanguageModelUnavailable('busy')) })
+    }
+    const rewriter = new RewritePosts(
+      test.bots,
+      { open: () => Promise.resolve({ key: SERVICE_KEY_HELD, fetch: serviceRequests }) },
+      unavailable as never,
+      test.items,
+      test.posts,
+      NO_FIXED_ITEM_SOURCES,
+      new MemoryFixedItemRecords(),
+      clock,
+      log
+    )
+
+    expect(await rewriter.rewrite(run, true)).toMatchObject({ passing: true })
   })
 
   it('says that no key of the service has room for a user on them, and does not pass (13.21)', async () => {
