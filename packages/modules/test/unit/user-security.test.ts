@@ -34,6 +34,7 @@ function setUp(): {
       access: 'active',
       plan: 'free',
       admin: false,
+      tags: [],
       createdAt: new Date()
     })
   }

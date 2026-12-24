@@ -157,6 +157,8 @@ export const API_ERROR_CODE = {
   PermissionNotHeld: 'permission_not_held',
   /** Another preset of limits has the name already (task 13.19). */
   LimitPresetNameTaken: 'limit_preset_name_taken',
+  /** Another tag of the users has the title, in any case (task 13.20). */
+  UserTagTitleTaken: 'user_tag_title_taken',
   /** The super-admin role, which is never changed or deleted. */
   RoleBuiltIn: 'role_built_in',
   /** Another role has the name already. */

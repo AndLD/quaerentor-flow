@@ -23,13 +23,14 @@ export const USER_ADMIN = Symbol('UserAdmin')
 export const USER_ADMIN_REFUSAL = { NotFound: 'not-found', IsAdmin: 'is-admin', NotActive: 'not-active' } as const
 export type UserAdminRefusal = (typeof USER_ADMIN_REFUSAL)[keyof typeof USER_ADMIN_REFUSAL]
 
-const userOf = ({ id, email, name, access, plan, admin, createdAt }: AdminUserRecord): AdminUser => ({
+const userOf = ({ id, email, name, access, plan, admin, tags, createdAt }: AdminUserRecord): AdminUser => ({
   id,
   email,
   name,
   access,
   plan,
   admin,
+  tags: [...tags],
   createdAt: createdAt.toISOString()
 })
 
@@ -69,11 +70,12 @@ export class UserAdmin {
   ) {}
 
   /** A page of the users, the newest first, with the cursor of the next page when there is one. */
-  async search({ search = '', after }: UserSearch): Promise<AdminUserList> {
+  async search({ search = '', tags = [], after }: UserSearch): Promise<AdminUserList> {
     const found = await this.store.page(
       search,
       after === undefined ? null : { createdAt: new Date(after.createdAt), id: after.id },
-      ADMIN_USERS_PAGE_SIZE + 1
+      ADMIN_USERS_PAGE_SIZE + 1,
+      tags
     )
     const users = found.slice(0, ADMIN_USERS_PAGE_SIZE)
     const last = users.at(-1)

@@ -17,6 +17,7 @@ import { AdminDefaultsModule } from '@quaerentor/modules/admin-defaults'
 import { AdminLegalModule } from '@quaerentor/modules/admin-legal'
 import { AdminOperationsModule } from '@quaerentor/modules/admin-operations'
 import { AdminUsersModule } from '@quaerentor/modules/admin-users'
+import { UserTagsModule } from '@quaerentor/modules/user-tags'
 import { BotsModule } from '@quaerentor/modules/bots'
 import { BotsLibraryModule } from '@quaerentor/modules/bots-library'
 import { FixedItemEditorModule } from '@quaerentor/modules/writing'
@@ -64,6 +65,7 @@ import type { ApiServices } from './services.js'
     AdminDataRequestsModule,
     AdminSignUpModule,
     AdminUsersModule,
+    UserTagsModule,
     AdminBotsModule,
     AdminDashboardModule,
     AdminDefaultsModule,
