@@ -24,7 +24,7 @@ export const tagsSchema = z
     const keys = tags.map(tagKeyOf)
     keys.forEach((key, index) => {
       if (keys.indexOf(key) !== index) {
-        context.addIssue({ code: 'custom', path: [index], message: `repeats the tag "${tags[index] ?? key}"` })
+        context.addIssue({ code: 'custom', path: [index], message: `repeats the tag "${String(tags[index])}"` })
       }
     })
   })
