@@ -651,6 +651,13 @@ export class PrismaRunRepository implements RunRepository {
     )
   }
 
+  async deleteCandidatesBefore(cutoff: Date): Promise<number> {
+    const { count } = await this.database.runCandidate.deleteMany({
+      where: { run: { createdAt: { lt: cutoff }, state: { in: [...FINISHED_RUN_STATES] } } }
+    })
+    return count
+  }
+
   async keptHosts(botId: string): Promise<KeptHost[]> {
     const rows = await this.database.runCandidate.groupBy({
       by: ['source', 'runId', 'keptTopicId', 'keptPartId'],

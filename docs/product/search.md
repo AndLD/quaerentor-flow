@@ -91,8 +91,12 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   time, the sources that found it, and its fate: dropped as the same link, excluded (with the group of the excluding words), out of scope, left
   without a judgement, dropped as the same event, or taken (with its topic and importance). A run that fails records the fate each candidate reached. These records are kept apart from the items
   items, so a dropped link never stops a later run from taking it, and they only explain a run: the bot's user and the admins read them as the
-  [breakdown of a run](./administration.md#what-the-admins-do-with-runs-and-posts). The record is on by default and can be switched off; the clean-up of
-  the records older than a configurable age (30 days by default) is off by default.
+  [breakdown of a run](./administration.md#what-the-admins-do-with-runs-and-posts). The record is always made and cannot be switched off: the writing stage reads
+  the candidates the search recorded, so the record is the hand-over between the two (`0.1.1` could switch it off, because its stages shared memory). The
+  clean-up of the records of the **finished** runs that began more than a configurable age ago (30 days by default) is **off by default**: the
+  runner's `CANDIDATES_CLEANUP_ENABLED=true` turns it on and `CANDIDATES_CLEANUP_DAYS` sets the age, and it runs with the hourly maintenance
+  (I-116). A run still at work keeps its records. The breakdown of a cleaned run says that nothing was recorded for it, its items and posts stay, and the
+  count of the candidates found in the statistics, and the outlets the library proposes from the runs that kept them, hold what is left.
 
 ## Search criteria
 

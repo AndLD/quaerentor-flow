@@ -89,6 +89,8 @@ export interface RunRepository {
   candidatesOf(runId: string): Promise<JudgedCandidateRecord[]>
   /** Sets what became of a run's candidates, by their places. */
   judgeCandidates(runId: string, judged: readonly JudgedCandidate[]): Promise<void>
+  /** Deletes the candidates of the finished runs created before the moment: how many it deleted. */
+  deleteCandidatesBefore(cutoff: Date): Promise<number>
   /** The hosts whose items the selection kept in the recorded runs of a bot. */
   keptHosts(botId: string): Promise<KeptHost[]>
 }

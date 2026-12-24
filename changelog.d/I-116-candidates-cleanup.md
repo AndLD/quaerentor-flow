@@ -1,0 +1,1 @@
+Added: the runner can delete the records of the candidates of finished runs older than a set age (30 days by default), with the settings `CANDIDATES_CLEANUP_ENABLED` and `CANDIDATES_CLEANUP_DAYS`. It is off until the owner turns it on, so nothing is deleted now. The breakdown of a cleaned run says that nothing was recorded for it.

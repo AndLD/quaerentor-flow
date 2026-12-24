@@ -18,7 +18,7 @@ import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
 import { DestinationTokens } from '../../src/bots/application/destination-tokens.js'
 import { scheduleJobsOf } from '../../src/bots/domain/schedule.js'
 import { MissingSecretKeys } from '../../src/secrets/index.js'
-import { DEFAULT_TEST_RUN_LIMITS, Runs, runSettingsOf } from '../../src/runs/index.js'
+import { DEFAULT_TEST_RUN_LIMITS, Runs, type RunSettings, runSettingsOf } from '../../src/runs/index.js'
 import { failedInARow } from '../../src/runs/domain/run-flow.js'
 import { nextTimeWindow } from '../../src/runs/domain/time-window.js'
 import { RunStartConsumer } from '../../src/runs/interfaces/run-start.consumer.js'
@@ -223,6 +223,31 @@ describe("a bot's schedule in the queue", () => {
 
     expect(await controller.pause(ANN, BOT_ID)).toMatchObject({ state: 'paused', pauseReason: 'user' })
     expect(await controller.resume(ANN, BOT_ID)).not.toHaveProperty('pauseReason')
+  })
+})
+
+describe('the clean-up of the old candidate records (I-116)', () => {
+  const withSettings = async (settings: RunSettings): Promise<{ runs: Runs; repository: MemoryRuns }> => {
+    const { bots, queue } = await oneBot()
+    const repository = new MemoryRuns()
+    const runs = new Runs(repository, bots, queue, clock, newId, settings, largeLimits(), new RecordingNotifier())
+    return { runs, repository }
+  }
+
+  it('deletes nothing and asks the store nothing while it is off, which is the default', async () => {
+    const { runs, repository } = await withSettings({ pauseAfterFailures: 3 })
+    repository.cleaned = 7
+
+    expect(await runs.deleteOldCandidates()).toBe(0)
+    expect(repository.cutoffsOfCandidates).toEqual([])
+  })
+
+  it('deletes the records of the runs older than its age in days, and says how many went', async () => {
+    const { runs, repository } = await withSettings({ pauseAfterFailures: 3, candidatesCleanupDays: 30 })
+    repository.cleaned = 7
+
+    expect(await runs.deleteOldCandidates()).toBe(7)
+    expect(repository.cutoffsOfCandidates).toEqual([new Date(at.getTime() - 30 * 24 * HOUR)])
   })
 })
 
