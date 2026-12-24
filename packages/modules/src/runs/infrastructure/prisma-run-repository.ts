@@ -17,7 +17,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { BOT_STATE, DESTINATION_MODE, draftOverLive, readStoredConfiguration } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
-import { UnreadableBotError } from '../../bots/application/settings-readings.js'
+import { UnreadableBotError } from '../../bots/index.js'
 import { reached, rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type {
