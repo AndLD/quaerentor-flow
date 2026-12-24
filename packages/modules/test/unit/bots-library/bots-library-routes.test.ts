@@ -6,12 +6,14 @@ import { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE } from '../../../src/bots-li
 import type { BotsLibraryStore, BotWithProfile } from '../../../src/bots-library/application/bots-library-store.js'
 import { LIBRARY_COUNTS } from '../../../src/bots-library/application/library-counts.js'
 import { LIBRARY_LIST, LibraryList } from '../../../src/bots-library/application/library-list.js'
+import type { BotImages } from '../../../src/bot-images/index.js'
 import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module.js'
 import { PrismaLibraryCounts } from '../../../src/bots-library/infrastructure/prisma-library-counts.js'
 import {
   BotProfileController,
   PublicBotsController,
-  PublicLibraryController
+  PublicLibraryController,
+  TagSuggestionsController
 } from '../../../src/bots-library/interfaces/bots-library.controller.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
@@ -49,7 +51,14 @@ const stored = (
   }
 })
 
-function libraryOf(bot: BotWithProfile | null, saves = true): { library: BotsLibrary; saved: unknown[] } {
+const noImages = { available: true, remove: () => Promise.resolve(true) }
+const NO_PROFILE_IMAGES = { set: () => Promise.resolve(false), remove: () => Promise.resolve(false) }
+
+function libraryOf(
+  bot: BotWithProfile | null,
+  saves = true,
+  images: Pick<BotImages, 'available' | 'remove'> = noImages
+): { library: BotsLibrary; saved: unknown[] } {
   const saved: unknown[] = []
   const store: BotsLibraryStore = {
     profileOf: () => Promise.resolve(bot),
@@ -57,10 +66,15 @@ function libraryOf(bot: BotWithProfile | null, saves = true): { library: BotsLib
       saved.push(change)
       return Promise.resolve(saves)
     },
-    publicBot: () => Promise.resolve(null)
+    publicBot: () => Promise.resolve(null),
+    previewBot: () => Promise.resolve(null),
+    publicTagKeys: () => Promise.resolve([])
   }
   const counts = { of: () => Promise.resolve(new Map()) }
-  return { library: new BotsLibrary(store, counts, { of: () => Promise.resolve([]) }, { now: () => at }), saved }
+  return {
+    library: new BotsLibrary(store, counts, { of: () => Promise.resolve([]) }, { now: () => at }, images),
+    saved
+  }
 }
 
 describe('the owner of a bot changing its public profile (task 25.1)', () => {
@@ -176,7 +190,9 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
           configuration,
           profile: { ...stored().profile, published: true, publishedAt: at },
           author: { name: 'Ann', avatarKey: null }
-        })
+        }),
+      previewBot: () => Promise.resolve(null),
+      publicTagKeys: () => Promise.resolve([])
     }
     const sources = [
       { kind: 'feed', address: 'https://live.example/rss', name: 'Live' },
@@ -188,7 +204,8 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       store,
       { of: () => Promise.resolve(new Map()) },
       { of: () => Promise.resolve([...sources]) },
-      { now: () => at }
+      { now: () => at },
+      noImages
     )
 
     const view = await library.publicBot(BOT)
@@ -207,25 +224,28 @@ describe('the routes of the bots library (task 25.1)', () => {
 
   it('answers the owner their profile, and refuses with the status and the code of each failure', async () => {
     const profile = libraryOf(stored()).library
-    const controller = new BotProfileController(profile)
+    const controller = new BotProfileController(profile, NO_PROFILE_IMAGES)
 
     expect(await controller.read({ id: USER } as never, BOT)).toMatchObject({ botId: BOT, published: false })
     expect(await controller.update({ id: USER } as never, BOT, { description: 'x' })).toMatchObject({ botId: BOT })
     await expect(
-      new BotProfileController(failing(PROFILE_FAILURE.NotFound)).read({ id: USER } as never, BOT)
+      new BotProfileController(failing(PROFILE_FAILURE.NotFound), NO_PROFILE_IMAGES).read({ id: USER } as never, BOT)
     ).rejects.toThrow(NotFoundException)
     await expect(
-      new BotProfileController(failing(PROFILE_FAILURE.AuthorUnnamed)).update({ id: USER } as never, BOT, {
-        published: true
-      })
+      new BotProfileController(failing(PROFILE_FAILURE.AuthorUnnamed), NO_PROFILE_IMAGES).update(
+        { id: USER } as never,
+        BOT,
+        {
+          published: true
+        }
+      )
     ).rejects.toMatchObject({ response: { code: API_ERROR_CODE.AuthorNameMissing } })
-    const refusal = new BotProfileController(failing({ refused: PUBLISH_BLOCK.BotBlocked, reason: 'Spam' })).update(
-      { id: USER } as never,
-      BOT,
-      {
-        published: true
-      }
-    )
+    const refusal = new BotProfileController(
+      failing({ refused: PUBLISH_BLOCK.BotBlocked, reason: 'Spam' }),
+      NO_PROFILE_IMAGES
+    ).update({ id: USER } as never, BOT, {
+      published: true
+    })
     await expect(refusal).rejects.toThrow(ForbiddenException)
     await expect(refusal).rejects.toMatchObject({
       response: {
@@ -234,11 +254,10 @@ describe('the routes of the bots library (task 25.1)', () => {
       }
     })
     await expect(
-      new BotProfileController(failing({ refused: PUBLISH_BLOCK.AccountNotActive, reason: null })).update(
-        { id: USER } as never,
-        BOT,
-        { published: true }
-      )
+      new BotProfileController(
+        failing({ refused: PUBLISH_BLOCK.AccountNotActive, reason: null }),
+        NO_PROFILE_IMAGES
+      ).update({ id: USER } as never, BOT, { published: true })
     ).rejects.toMatchObject({ response: { message: 'This account cannot publish bots now' } })
   })
 
@@ -261,7 +280,13 @@ describe('the routes of the bots library (task 25.1)', () => {
     const database = {} as never
 
     const counts = factory(LIBRARY_COUNTS)?.(database)
-    const library = factory(BOTS_LIBRARY)?.(database, counts, { of: () => Promise.resolve([]) }, { now: () => at })
+    const library = factory(BOTS_LIBRARY)?.(
+      database,
+      counts,
+      { of: () => Promise.resolve([]) },
+      { now: () => at },
+      noImages
+    )
 
     expect(counts).toBeInstanceOf(PrismaLibraryCounts)
     expect(library).toBeInstanceOf(BotsLibrary)
@@ -281,5 +306,117 @@ describe('the routes of the bots library (task 25.1)', () => {
 
     expect(answer).toBe(page)
     expect(search).toHaveBeenCalledWith({ text: 'x', tags: [], order: 'likes', page: 1 })
+  })
+})
+
+describe('the edit of the profile in the cabinet (task 25.2)', () => {
+  it('tells the page whether images can be kept, and takes the cover image away when a colour is chosen', async () => {
+    const removed: unknown[][] = []
+    const images = {
+      available: false,
+      remove: (...call: unknown[]) => {
+        removed.push(call)
+        return Promise.resolve(true)
+      }
+    }
+    const { library } = libraryOf(stored(), true, images)
+
+    expect(await library.profileOf(USER, BOT)).toMatchObject({ ok: true, value: { imagesAvailable: false } })
+    await library.update(USER, BOT, { coverColor: 'teal' })
+    await library.update(USER, BOT, { coverColor: null })
+    await library.update(USER, BOT, { description: 'x' })
+
+    expect(removed).toEqual([[USER, BOT, 'cover']])
+  })
+
+  it('suggests the tags that other public bots use, the most used first and then by name, at most forty', async () => {
+    const keys = [['news', 'ai'], ['news'], ['ai', 'zeta'], ['news', 'beta']]
+    const store: BotsLibraryStore = {
+      profileOf: () => Promise.resolve(null),
+      saveProfile: () => Promise.resolve(false),
+      publicBot: () => Promise.resolve(null),
+      previewBot: () => Promise.resolve(null),
+      publicTagKeys: () => Promise.resolve(keys)
+    }
+    const suggesting = new BotsLibrary(
+      store,
+      { of: () => Promise.resolve(new Map()) },
+      { of: () => Promise.resolve([]) },
+      { now: () => at },
+      noImages
+    )
+
+    expect(await suggesting.tagSuggestions(USER)).toEqual({ tags: ['news', 'ai', 'beta', 'zeta'] })
+  })
+
+  it('previews a bot of the user by the code of the public view, before it is published, and finds none of another user', async () => {
+    const asked: unknown[][] = []
+    const store: BotsLibraryStore = {
+      profileOf: () => Promise.resolve(null),
+      saveProfile: () => Promise.resolve(false),
+      publicBot: () => Promise.resolve(null),
+      previewBot: (...call) => {
+        asked.push(call)
+        return Promise.resolve(
+          call[0] === USER
+            ? {
+                id: BOT,
+                name: 'News',
+                configuration: ownerConfiguration,
+                profile: { ...stored().profile, publishedAt: at },
+                author: { name: 'Ann', avatarKey: null }
+              }
+            : null
+        )
+      },
+      publicTagKeys: () => Promise.resolve([])
+    }
+    const library = new BotsLibrary(
+      store,
+      { of: () => Promise.resolve(new Map()) },
+      { of: () => Promise.resolve([]) },
+      { now: () => at },
+      noImages
+    )
+
+    expect(await library.previewOf(USER, BOT)).toMatchObject({ id: BOT, name: 'News', author: { name: 'Ann' } })
+    expect(await library.previewOf('someone-else', BOT)).toBeNull()
+    expect(await library.previewOf(USER, 'x')).toBeNull()
+    expect(asked).toEqual([
+      [USER, BOT, at],
+      ['someone-else', BOT, at]
+    ])
+  })
+
+  it('answers the owner the pictures, the preview and the suggestions, and 404 for a slot that is none or a bot that is not theirs', async () => {
+    const profile = { botId: BOT }
+    const calls: string[] = []
+    const library = {
+      profileOf: () => Promise.resolve({ ok: true, value: profile }),
+      previewOf: (_user: string, botId: string) => Promise.resolve(botId === BOT ? { id: BOT } : null),
+      tagSuggestions: () => Promise.resolve({ tags: ['news'] })
+    } as unknown as BotsLibrary
+    const images = {
+      set: (_user: string, botId: string, slot: string) => {
+        calls.push(`set ${slot}`)
+        return Promise.resolve(botId === BOT)
+      },
+      remove: (_user: string, botId: string, slot: string) => {
+        calls.push(`remove ${slot}`)
+        return Promise.resolve(botId === BOT)
+      }
+    }
+    const controller = new BotProfileController(library, images)
+    const user = { id: USER } as never
+
+    expect(await controller.setImage(user, BOT, 'image', { image: 'AAAA' })).toBe(profile)
+    expect(await controller.removeImage(user, BOT, 'cover')).toBe(profile)
+    expect(await controller.preview(user, BOT)).toEqual({ id: BOT })
+    expect(await new TagSuggestionsController(library).read(user)).toEqual({ tags: ['news'] })
+    expect(calls).toEqual(['set image', 'remove cover'])
+    expect(() => controller.setImage(user, BOT, 'banner', { image: 'AAAA' })).toThrow(NotFoundException)
+    await expect(controller.setImage(user, 'other', 'image', { image: 'AAAA' })).rejects.toThrow(NotFoundException)
+    await expect(controller.removeImage(user, 'other', 'image')).rejects.toThrow(NotFoundException)
+    await expect(controller.preview(user, 'other')).rejects.toThrow(NotFoundException)
   })
 })

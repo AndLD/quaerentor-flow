@@ -173,5 +173,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-183](./I-183.md) | A password chosen at the sign-up does not work, and only the one set by the reset does | Unclassified | 3 | — |
 | [I-184](./I-184.md) | The Overview page says "Your bots will appear here" although the user has bots | Unclassified | 2 | — |
 | [I-186](./I-186.md) | The admin menu: "Sources library", one group for the website's pages, and groups that fold and stay as the admin left them | Unclassified | 2 | — |
+| [I-189](./I-189.md) | Let a topic of a bot have a limit of its items in a post, with none by default | Unclassified | 3 | — |
 | [I-192](./I-192.md) | The checks of a pull request take about 20 minutes: run them in about 10, with no test dropped | Unclassified | 5 | — |
 <!-- issue-queue:end -->

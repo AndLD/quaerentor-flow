@@ -2,7 +2,11 @@ import {
   AVATAR_QUALITY,
   AVATAR_SIDE,
   avatarImageOf,
+  centredCrop,
   centredSquare,
+  COVER_HEIGHT,
+  COVER_WIDTH,
+  coverImageOf,
   NotAnImage
 } from '../../src/lib/avatar/avatar-image'
 
@@ -25,7 +29,7 @@ interface Drawn {
   size: number[]
 }
 
-function stubCanvas(options: { context?: boolean; blob?: boolean } = {}): Drawn {
+function stubCanvas(options: { context?: boolean; blob?: boolean; bytes?: (quality: number) => number } = {}): Drawn {
   const drawn: Drawn = { fills: [], images: [], saved: [], size: [] }
   const context = {
     set fillStyle(color: string) {
@@ -44,7 +48,11 @@ function stubCanvas(options: { context?: boolean; blob?: boolean } = {}): Drawn 
     getContext: () => (options.context === false ? null : context),
     toBlob: (done: (blob: Blob | null) => void, type: string, quality: number) => {
       drawn.saved.push({ type, quality })
-      done(options.blob === false ? null : new Blob(['JPEG!'], { type }))
+      done(
+        options.blob === false
+          ? null
+          : new Blob([options.bytes ? 'x'.repeat(options.bytes(quality)) : 'JPEG!'], { type })
+      )
     }
   }
   jest.spyOn(document, 'createElement').mockReturnValue(canvas as unknown as HTMLElement)
@@ -104,5 +112,66 @@ describe('the avatar made of a chosen file', () => {
     })
 
     await expect(avatarImageOf(new Blob(['a photo']))).rejects.toThrow(NotAnImage)
+  })
+})
+
+describe('the part of a picture that fills a cover', () => {
+  it.each([
+    [1000, 1000, { x: 0, y: 300, width: 1000, height: 400 }],
+    [1440, 576, { x: 0, y: 0, width: 1440, height: 576 }],
+    [720, 1280, { x: 0, y: 496, width: 720, height: 288 }],
+    [300, 300, { x: 0, y: 90, width: 300, height: 120 }]
+  ])('is the widest strip of the shape of %i by %i that it holds, in the middle', (width, height, part) => {
+    expect(centredCrop(width, height, COVER_WIDTH, COVER_HEIGHT)).toEqual(part)
+  })
+})
+
+describe('the cover made of a chosen file (task 25.2)', () => {
+  const closed: boolean[] = []
+
+  beforeEach(() => {
+    closed.length = 0
+    stubBitmap(() => Promise.resolve({ width: 1000, height: 1000, close: () => void closed.push(true) }))
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('is a JPEG of the middle of the picture, drawn at the size of a cover, and the picture is let go', async () => {
+    const drawn = stubCanvas()
+
+    const image = await coverImageOf(new Blob(['a photo']))
+
+    expect(Buffer.from(image, 'base64').toString()).toBe('JPEG!')
+    expect(drawn.size).toEqual([COVER_WIDTH, COVER_HEIGHT])
+    expect(drawn.images).toEqual([[0, 300, 1000, 400, 0, 0, COVER_WIDTH, COVER_HEIGHT]])
+    expect(drawn.saved).toEqual([{ type: 'image/jpeg', quality: AVATAR_QUALITY }])
+    expect(closed).toEqual([true])
+  })
+
+  it('is made again at a lower quality until it is no larger than the API takes', async () => {
+    const drawn = stubCanvas({ bytes: (quality) => (quality > 0.6 ? 90_000 : 30_000) })
+
+    await coverImageOf(new Blob(['a noisy photo']))
+
+    expect(drawn.saved.map(({ quality }) => quality)).toEqual([AVATAR_QUALITY, 0.7, 0.55])
+  })
+
+  it('is the last try when none is small enough, which the API then refuses', async () => {
+    const drawn = stubCanvas({ bytes: () => 90_000 })
+
+    await coverImageOf(new Blob(['a photo']))
+
+    expect(drawn.saved).toHaveLength(4)
+  })
+
+  it('is refused when the file is no picture, or the browser makes no JPEG of it', async () => {
+    stubBitmap(() => Promise.reject(new Error('not an image')))
+    await expect(coverImageOf(new Blob(['text']))).rejects.toThrow(NotAnImage)
+
+    stubBitmap(() => Promise.resolve({ width: 10, height: 10, close: () => void closed.push(true) }))
+    stubCanvas({ blob: false })
+    await expect(coverImageOf(new Blob(['a photo']))).rejects.toThrow(NotAnImage)
   })
 })

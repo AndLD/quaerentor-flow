@@ -212,7 +212,12 @@ import {
 } from './notifications/emails.js'
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
-import { botProfileSchema, publicBotSchema, updateBotProfileSchema } from './bots-library/bots-library.js'
+import {
+  botProfileSchema,
+  publicBotSchema,
+  tagSuggestionsSchema,
+  updateBotProfileSchema
+} from './bots-library/bots-library.js'
 import { libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
@@ -1913,5 +1918,45 @@ export const API_ROUTES = {
       'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer',
     body: librarySearchSchema,
     response: libraryPageSchema
+  },
+  previewBot: {
+    method: 'get',
+    path: '/bots/{botId}/profile/preview',
+    operationId: 'previewBot',
+    summary:
+      'A bot of the signed-in user as everyone would read it in the bots library, built by the same code as the public view and shown to its owner alone, also before it is published or while it is hidden; 404 for a bot of another user',
+    response: publicBotSchema
+  },
+  setBotImage: {
+    method: 'put',
+    path: '/bots/{botId}/profile/images/{slot}',
+    operationId: 'setBotImage',
+    summary:
+      "Keeps a JPEG of at most 64 kB, in base64, as the image or the cover (the slot) of a bot's public profile, and deletes the file it replaces; a cover image takes the place of a cover colour; 422 image_refused, 503 files_unavailable; 404 for a bot of another user or a slot that is none",
+    body: avatarSchema,
+    response: botProfileSchema
+  },
+  removeBotImage: {
+    method: 'delete',
+    path: '/bots/{botId}/profile/images/{slot}',
+    operationId: 'removeBotImage',
+    summary: "Takes the image or the cover (the slot) away from a bot's public profile and deletes its file; 404",
+    response: botProfileSchema
+  },
+  getBotImageFile: {
+    method: 'get',
+    path: '/files/bot-images/{name}',
+    operationId: 'getBotImageFile',
+    summary:
+      "The image or the cover of a bot's public profile, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
+    response: { file: AVATAR_CONTENT_TYPE }
+  },
+  getTagSuggestions: {
+    method: 'get',
+    path: '/bots-library/tag-suggestions',
+    operationId: 'getTagSuggestions',
+    summary:
+      'The tags that the public bots of other users use, the most used first, for the tags in the settings of a bot; only bots that the one rule of the library shows are counted',
+    response: tagSuggestionsSchema
   }
 } as const satisfies Record<string, ApiRoute>

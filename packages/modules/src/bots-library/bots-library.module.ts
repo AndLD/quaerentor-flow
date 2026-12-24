@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import type { Clock } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
+import { BOT_IMAGES, type BotImages, BotImagesModule } from '../bot-images/index.js'
 import type { Database } from '../database/index.js'
 import { LibraryModule, PUBLIC_SOURCES, type PublicSources } from '../library/index.js'
 import { CLOCK, DATABASE } from '../nest/index.js'
@@ -13,7 +14,8 @@ import { PrismaLibraryCounts } from './infrastructure/prisma-library-counts.js'
 import {
   BotProfileController,
   PublicBotsController,
-  PublicLibraryController
+  PublicLibraryController,
+  TagSuggestionsController
 } from './interfaces/bots-library.controller.js'
 
 /**
@@ -21,8 +23,8 @@ import {
  * counts of its likes and copies. The pages that list, like and copy the bots, and the admin's, are built on it (phase 25).
  */
 @Module({
-  imports: [AccountsModule, LibraryModule],
-  controllers: [BotProfileController, PublicBotsController, PublicLibraryController],
+  imports: [AccountsModule, BotImagesModule, LibraryModule],
+  controllers: [BotProfileController, PublicBotsController, PublicLibraryController, TagSuggestionsController],
   providers: [
     {
       provide: LIBRARY_COUNTS,
@@ -31,9 +33,14 @@ import {
     },
     {
       provide: BOTS_LIBRARY,
-      useFactory: (database: Database, counts: PrismaLibraryCounts, sources: PublicSources, clock: Clock) =>
-        new BotsLibrary(new PrismaBotsLibraryStore(database), counts, sources, clock),
-      inject: [DATABASE, LIBRARY_COUNTS, PUBLIC_SOURCES, CLOCK]
+      useFactory: (
+        database: Database,
+        counts: PrismaLibraryCounts,
+        sources: PublicSources,
+        clock: Clock,
+        images: BotImages
+      ) => new BotsLibrary(new PrismaBotsLibraryStore(database), counts, sources, clock, images),
+      inject: [DATABASE, LIBRARY_COUNTS, PUBLIC_SOURCES, CLOCK, BOT_IMAGES]
     },
     {
       provide: LIBRARY_LIST,

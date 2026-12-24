@@ -2,6 +2,7 @@ import { type FileStorage, FileStorageUnavailable } from '../../../src/accounts/
 
 /** A file storage in memory that fails as the test says. */
 export class MemoryFiles implements FileStorage {
+  readonly keeps = true
   readonly files = new Map<string, { bytes: Uint8Array; contentType: string }>()
   /** The calls it took, in order: the name and the key. */
   readonly calls: string[] = []
