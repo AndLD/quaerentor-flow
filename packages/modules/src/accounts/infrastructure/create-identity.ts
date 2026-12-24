@@ -35,10 +35,9 @@ function adminKeyProblems({
   return []
 }
 
-/** The sign-in with Google is on with both of its values, and off with neither. */
+/** The sign-in with Google needs the site's address beside the pool's domain; the address alone is no mistake, for the links of the emails use it too (16.7). */
 function federationProblems({ COGNITO_DOMAIN: domain, SITE_URL: site }: IdentityEnvironment): string[] {
   if (domain !== undefined && site === undefined) return ['SITE_URL: needed with COGNITO_DOMAIN']
-  if (domain === undefined && site !== undefined) return ['COGNITO_DOMAIN: needed with SITE_URL']
   return []
 }
 

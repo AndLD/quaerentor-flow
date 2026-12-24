@@ -68,7 +68,10 @@ try {
       emails: createEmailSender({
         from: environment.EMAIL_FROM,
         region: environment.SES_REGION,
-        configurationSet: environment.SES_CONFIGURATION_SET
+        configurationSet: environment.SES_CONFIGURATION_SET,
+        siteUrl: environment.SITE_URL ?? '',
+        accessKeyId: environment.SES_ACCESS_KEY_ID,
+        secretAccessKey: environment.SES_SECRET_ACCESS_KEY
       }),
       siteUrl: environment.SITE_URL ?? '',
       emailEventsSecret: environment.EMAIL_EVENTS_SECRET

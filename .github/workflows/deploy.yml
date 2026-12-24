@@ -235,6 +235,12 @@ jobs:
           SESSIONS_KEY: ${{ secrets.SESSIONS_KEY }}
           COGNITO_ADMIN_ACCESS_KEY_ID: ${{ secrets.COGNITO_ADMIN_ACCESS_KEY_ID }}
           COGNITO_ADMIN_SECRET_ACCESS_KEY: ${{ secrets.COGNITO_ADMIN_SECRET_ACCESS_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          SES_REGION: ${{ vars.SES_REGION }}
+          SES_CONFIGURATION_SET: ${{ vars.SES_CONFIGURATION_SET }}
+          SES_ACCESS_KEY_ID: ${{ secrets.SES_ACCESS_KEY_ID }}
+          SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}
+          EMAIL_EVENTS_SECRET: ${{ secrets.EMAIL_EVENTS_SECRET }}
           FILES_ENDPOINT: ${{ secrets.FILES_ENDPOINT }}
           FILES_REGION: ${{ vars.FILES_REGION }}
           FILES_BUCKET: ${{ secrets.FILES_BUCKET }}
