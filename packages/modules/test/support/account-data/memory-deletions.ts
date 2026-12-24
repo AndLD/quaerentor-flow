@@ -57,6 +57,13 @@ export class MemoryDeletions implements DeletionRepository, ErasureStore {
     return Promise.resolve(this.avatars.get(userId) ?? null)
   }
 
+  /** The keys of the bots' pictures that each user has, which a test sets. */
+  readonly botImages = new Map<string, string[]>()
+
+  botImageKeysOf(userId: string): Promise<readonly string[]> {
+    return Promise.resolve(this.botImages.get(userId) ?? [])
+  }
+
   erase(userId: string, due: Date): Promise<boolean> {
     const row = this.rows.get(userId)
     if (row === undefined || row.eraseAt > due) return Promise.resolve(false)

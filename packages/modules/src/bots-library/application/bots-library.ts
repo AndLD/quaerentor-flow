@@ -1,4 +1,5 @@
 import {
+  BOT_IMAGE_SLOT,
   type BotProfile,
   LIBRARY_KIND,
   SOURCE_KIND,
@@ -6,14 +7,16 @@ import {
   type PublishBlock,
   PUBLISH_BLOCK,
   readStoredConfiguration,
+  type TagSuggestions,
   type UpdateBotProfile
 } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { z } from 'zod'
+import type { BotImages } from '../../bot-images/index.js'
 import { normalizedAddress, type PublicSources } from '../../library/index.js'
 import { publicBotOf, publicFilePathOf } from './public-view.js'
 import { type BotFacts, isPublic, publishObstacle } from './public-rule.js'
-import type { BotsLibraryStore, BotWithProfile, LibraryCounts } from './bots-library-store.js'
+import type { BotsLibraryStore, BotWithProfile, LibraryCounts, StoredPublicBot } from './bots-library-store.js'
 
 const isId = (id: string): boolean => z.uuid().safeParse(id).success
 
@@ -43,8 +46,11 @@ const factsOf = ({ profile, owner, deleted }: BotWithProfile, change: UpdateBotP
   owner
 })
 
+/** How many tags the suggestions of the settings hold at most. */
+const MOST_SUGGESTED_TAGS = 40
+
 /** The profile as its owner reads it. */
-function profileOf(bot: BotWithProfile): BotProfile {
+function profileOf(bot: BotWithProfile, imagesAvailable: boolean): BotProfile {
   const { profile, owner } = bot
   const facts = factsOf(bot)
   return {
@@ -64,7 +70,8 @@ function profileOf(bot: BotWithProfile): BotProfile {
     mayPublishReason: owner.mayPublish ? null : owner.publishDeniedReason,
     public: isPublic(facts),
     blockedBy: publishObstacle(facts),
-    authorName: owner.name
+    authorName: owner.name,
+    imagesAvailable
   }
 }
 
@@ -77,12 +84,15 @@ export class BotsLibrary {
     private readonly store: BotsLibraryStore,
     private readonly counts: LibraryCounts,
     private readonly sources: Pick<PublicSources, 'of'>,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly images: Pick<BotImages, 'available' | 'remove'>
   ) {}
 
   async profileOf(userId: string, botId: string): Promise<Result<BotProfile, ProfileFailure>> {
     const bot = isId(botId) ? await this.store.profileOf(userId, botId) : null
-    return bot === null || bot.deleted ? failed(PROFILE_FAILURE.NotFound) : succeeded(profileOf(bot))
+    return bot === null || bot.deleted
+      ? failed(PROFILE_FAILURE.NotFound)
+      : succeeded(profileOf(bot, this.images.available))
   }
 
   /**
@@ -103,13 +113,42 @@ export class BotsLibrary {
     const at = this.clock.now()
     const switchedOn = change.published === true && !bot.profile.published
     const saved = await this.store.saveProfile(userId, botId, { ...change, ...(switchedOn && { publishedAt: at }) }, at)
+    // A cover is an image or a colour, never both: a colour chosen takes the image away, and deletes its file
+    if (saved && change.coverColor != null) await this.images.remove(userId, botId, BOT_IMAGE_SLOT.Cover)
     return saved ? this.profileOf(userId, botId) : failed(PROFILE_FAILURE.NotFound)
+  }
+
+  /**
+   * A bot of the user as everyone would read it, built by the same code as the public view, also before it is published and while it is hidden;
+   * nothing for a bot of another user or a deleted one. Its owner alone asks, so it tells nothing that the public view would not.
+   */
+  async previewOf(userId: string, botId: string): Promise<PublicBot | null> {
+    const stored = isId(botId) ? await this.store.previewBot(userId, botId, this.clock.now()) : null
+    return stored === null ? null : this.publicView(stored)
+  }
+
+  /** The tags that the public bots of other users use, the most used first: what the settings of a bot suggest. */
+  async tagSuggestions(userId: string): Promise<TagSuggestions> {
+    const used = new Map<string, number>()
+    for (const keys of await this.store.publicTagKeys(userId)) {
+      for (const key of keys) used.set(key, (used.get(key) ?? 0) + 1)
+    }
+    const tags = [...used]
+      .sort(([first, many], [second, more]) => more - many || first.localeCompare(second))
+      .slice(0, MOST_SUGGESTED_TAGS)
+      .map(([key]) => key)
+    return { tags }
   }
 
   /** A bot as everyone reads it; nothing for a bot that is not public, whoever asks. */
   async publicBot(botId: string): Promise<PublicBot | null> {
     const stored = isId(botId) ? await this.store.publicBot(botId) : null
-    if (stored === null) return null
+    return stored === null ? null : this.publicView(stored)
+  }
+
+  /** The public view of a bot as the store read it; nothing for settings that this version cannot read. */
+  private async publicView(stored: StoredPublicBot): Promise<PublicBot | null> {
+    const botId = stored.id
     const reading = readStoredConfiguration(stored.configuration)
     if (!reading.readable) return null
     const [counts, suggested] = await Promise.all([this.counts.of([botId]), this.sources.of(botId)])

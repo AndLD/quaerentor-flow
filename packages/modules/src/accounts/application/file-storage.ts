@@ -6,6 +6,8 @@ export const FILE_STORAGE = Symbol('FileStorage')
  * storage is new credentials and a copy of the objects. Throws a `FileStorageUnavailable` when the storage gives no answer.
  */
 export interface FileStorage {
+  /** Whether the service keeps files at all: false for an API with no storage configured, so that a page may say so before a picture is sent. */
+  readonly keeps: boolean
   put(key: string, bytes: Uint8Array, contentType: string): Promise<void>
   /** The bytes of a file, or nothing when there is none. */
   get(key: string): Promise<Uint8Array | null>

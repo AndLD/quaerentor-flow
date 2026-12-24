@@ -1,4 +1,5 @@
 import { NO_COPIES } from '../support/no-copies.js'
+import { NO_IMAGES } from '../support/no-images.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
 import type { CreateBot } from '@quaerentor/contracts'
@@ -366,7 +367,8 @@ describe('the bots under the limits of a plan', () => {
         { now: () => at }
       ),
       new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-      NO_COPIES
+      NO_COPIES,
+      NO_IMAGES
     )
     await controller.create(ANN, { name: 'One', configuration: small })
 

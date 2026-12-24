@@ -106,6 +106,17 @@ describe('the erasure of the accounts that are due', () => {
     expect(rows.rows.has('bob')).toBe(true)
   })
 
+  it("deletes the files of the pictures of the user's bots, the deleted ones too, before their rows (task 25.2)", async () => {
+    const { erasure, rows, did, keep } = erasureOf()
+    keep('ann', before)
+    rows.botImages.set('ann', ['bot-images/a.jpg', 'bot-images/b.jpg'])
+
+    await erasure.eraseDue()
+
+    expect(did.slice(-2)).toEqual(['delete file bot-images/a.jpg', 'delete file bot-images/b.jpg'])
+    expect(rows.erased).toEqual(['ann'])
+  })
+
   it("goes on past a token the pool refuses or that does not open, writing down the user's id only", async () => {
     const { erasure, rows, failing, warnings, keep } = erasureOf()
     keep('ann', before)

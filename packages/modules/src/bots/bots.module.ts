@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
+import { BotImagesModule } from '../bot-images/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import type { Database } from '../database/index.js'
 import {
@@ -62,7 +63,7 @@ const botsProvider = {
 
 /** The API's part of the bots: their routes, and their tokens encrypted with the public key only. */
 @Module({
-  imports: [AccountsModule, PlansModule],
+  imports: [AccountsModule, BotImagesModule, PlansModule],
   controllers: [BotsController, BotDraftsController],
   providers: [
     settingsReadingsProvider,

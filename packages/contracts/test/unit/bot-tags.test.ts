@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs'
 import {
   botConfigurationSchema,
+  botImageSlotSchema,
   botProfileSchema,
   MAX_TAG_LENGTH,
   MAX_TAGS_OF_A_BOT,
   tagKeyOf,
   tagsSchema,
+  tagSuggestionsSchema,
   updateBotProfileSchema
 } from '../../src/index.js'
 
@@ -80,8 +82,16 @@ describe('the public profile of a bot (task 25.1)', () => {
         mayPublishReason: null,
         public: false,
         blockedBy: null,
-        authorName: null
+        authorName: null,
+        imagesAvailable: true
       }).success
     ).toBe(true)
+  })
+
+  it('has two slots for pictures and nothing else, and a list of tags as the suggestions', () => {
+    expect(botImageSlotSchema.options).toEqual(['image', 'cover'])
+    expect(botImageSlotSchema.safeParse('banner').success).toBe(false)
+    expect(tagSuggestionsSchema.safeParse({ tags: ['news', 'sport'] }).success).toBe(true)
+    expect(tagSuggestionsSchema.safeParse({ tags: [1] }).success).toBe(false)
   })
 })

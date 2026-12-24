@@ -40,6 +40,7 @@ import {
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { LIMIT } from '../../plans/index.js'
 import { BOT_COPIES, type BotCopies } from '../application/bot-copies.js'
@@ -219,7 +220,8 @@ export class BotsController {
     @Inject(BOTS) private readonly bots: Bots,
     @Inject(DESTINATION_TOKENS) private readonly tokens: DestinationTokens,
     @Inject(REQUEST_SECRETS) private readonly secrets: RequestSecrets,
-    @Inject(BOT_COPIES) private readonly copies: BotCopies
+    @Inject(BOT_COPIES) private readonly copies: BotCopies,
+    @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'discardOf'>
   ) {}
 
   private botOf(result: Result<StoredBot, BotFailure | LimitBreach>): Bot {
@@ -275,8 +277,10 @@ export class BotsController {
 
   @Delete(':botId')
   delete(@CurrentUser() user: User, @Param('botId') botId: string): Answer<{ deleted: true }> {
-    return this.bots.delete(user, botId).then((result) => {
+    return this.bots.delete(user, botId).then(async (result) => {
       if (!result.ok) throw new NotFoundException('No such bot')
+      // The pictures of its public profile go with it (task 25.2)
+      await this.images.discardOf(botId)
       return { deleted: true as const }
     })
   }

@@ -4,6 +4,7 @@ const refuse = (): Promise<never> => Promise.reject(new FileStorageUnavailable('
 
 /** The file storage of an API with none configured: no picture is kept or shown, and everything else is served. */
 export class NoFileStorage implements FileStorage {
+  readonly keeps = false
   readonly put = refuse
   readonly get = refuse
   readonly delete = refuse
