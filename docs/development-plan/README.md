@@ -53,7 +53,7 @@ every pull request that files or finishes an issue would rewrite it, and two suc
 **Order of development.** The [releases file](./releases.md); within a phase, the `Needs` of each task give the order.
 
 <!-- plan-releases:start -->
-Current release: `0.2.3` (🟡 developing). Next: `0.2.4` (⬜ planned). The order of the releases and of their tasks: [releases](./releases.md). The flows that run them: [flows](./flows/README.md).
+Current release: `0.2.3` (🟡 developing). Next: `0.2.7` (⬜ planned). The order of the releases and of their tasks: [releases](./releases.md). The flows that run them: [flows](./flows/README.md).
 <!-- plan-releases:end -->
 
 ---
