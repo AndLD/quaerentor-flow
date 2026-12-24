@@ -1710,3 +1710,50 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-24 04:05 — decision D2: I-176, I-177 and I-178 are new; the first two go to `0.2.7`
 - **I-176** (the deployment does not send the settings of the candidates' clean-up; the worker recommended it, and its report was read after the note) and **I-177** (the website's cache) go into step 9 and row 22. **I-178** (the test of the notices failed once) stays in the queue only.
 - The releases file showed `0.2.4` and `0.2.5` as planned; both are released, and it says so now.
+
+### 2026-12-24 04:20 — step 8 ended: done
+- **Unit:** 8
+- **Status:** done, `0.2.6` is on both servers and `main` is back in `develop` (#635, acd6577d).
+- **Deviation:** none; the worker was continued once, to correct one sentence of the note
+- **Usage after:** 5-hour 11% (resets 2026-12-24T04:10Z) · weekly 32% (resets 2026-12-29T07:00Z). The cut took 7% and 1% against 3.4% and 0.7% estimated, the orchestrator's own turns included
+
+### 2026-12-24 04:20 — decision D2: I-118 leaves the flow; row 21 takes I-176 and I-177, and I-166 waits in row 22
+- **I-118** was done here on 2026-12-21 (#477); what is left is the framework's own fix, reported as AndLD/harness-framework 276 and still open there. It stays in the queue and holds no release.
+- **I-176 and I-177** need nothing of the row and share no area with it, so they start now. **I-166** still waits for the owner's two videos.
+
+### 2026-12-24 04:20 — decision D0: wave 20 done; wave 21 started: I-92, I-172, I-173, I-175, I-176, I-177
+- **Units:** I-92, I-172, I-173, I-175, I-176, I-177
+- **Gate:** 11% and 32% used; the six units are 11 SP, about 34% of the 5-hour window by the measured rate; they fit
+- **Executor:** cli: this turn began with the end of a background command, and the app starts sessions only on the owner's message
+- **Worktrees:** the release's one removed; 42.8 GB free
+- **Orchestrator:** its context is at 44%; it hands over at 50%
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-92
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-92` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-172
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-172` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-173
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-173` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-175
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-175` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-176
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-176` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-177
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-177` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
