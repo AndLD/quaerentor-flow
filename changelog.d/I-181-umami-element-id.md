@@ -1,0 +1,1 @@
+Fixed: allowing analytics in the cookie notice no longer ends in the error "window.umami?.track is not a function", and the website's page views and the events of the sign-up now reach Umami; before this, none had been measured. The script's element has another id, and a measure that fails can no longer break a page.
