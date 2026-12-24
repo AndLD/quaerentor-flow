@@ -161,4 +161,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-171](./I-171.md) | Production does not send the key that resets a person's multi-factor sign-in | Unclassified | 1 | — |
 | [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | 2 | — |
 | [I-175](./I-175.md) | The workflow that updates pull requests leaves the generated API client behind | Unclassified | 2 | — |
+| [I-176](./I-176.md) | The clean-up of a run's candidates cannot be turned on on the service's server | Unclassified | 1 | — |
 <!-- issue-queue:end -->
