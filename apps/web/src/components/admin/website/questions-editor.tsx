@@ -1,22 +1,42 @@
 'use client'
 
 import { LONGEST_SITE_LIST, siteQuestionsSchema, type SiteQuestion } from '@quaerentor/contracts'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
+import { Fold } from '@/components/ui/fold'
 import { Textarea } from '@/components/ui/textarea'
-import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
+import { LOCALE_NAMES, LOCALES, localeOf } from '@/i18n/locales'
 import { withoutBlankRussian } from '@/lib/site/in-language'
 import { moved } from './move'
 import { useSiteSave } from './use-site-save'
 
 const BLANK: SiteQuestion = { question: { uk: '', en: '', ru: '' }, answer: { uk: '', en: '', ru: '' } }
 
+/** The question of an entry in the admin's language, else the first language that has one: what a folded entry shows of itself. */
+function headline(entry: SiteQuestion, language: string): string {
+  const first = LOCALES.map((locale) => entry.question[locale]?.trim() ?? '').find((text) => text !== '') ?? ''
+  const own = entry.question[localeOf(language)]?.trim() ?? ''
+  return own === '' ? first : own
+}
+
+/** The indexes of the entries whose fields the schema refuses in a body that is to be sent. */
+function refusedEntries(body: unknown): readonly number[] {
+  const parsed = siteQuestionsSchema.safeParse(body)
+  if (parsed.success) return []
+  const found = parsed.error.issues.flatMap(({ path }) =>
+    path[0] === 'entries' && typeof path[1] === 'number' ? [path[1]] : []
+  )
+  return [...new Set(found)]
+}
+
 /**
  * The questions and answers of the landing page (task 14.10): the list an admin saved, or while none is saved the shipped one, which the first save
  * turns into the admin's own. Each is in both languages; they are added, removed and moved. "Back to the shipped questions" drops the saved list.
+ * Each folds by its question and starts folded (I-185); one just added is open, and so is one whose field the save refused, and the order changes on
+ * folded ones too.
  */
 export function QuestionsEditor({
   saved: stored,
@@ -26,17 +46,34 @@ export function QuestionsEditor({
   shipped: readonly SiteQuestion[]
 }): JSX.Element {
   const t = useTranslations('AdminWebsite.questions')
+  const language = useLocale()
   const [list, setList] = useState<readonly SiteQuestion[]>(stored ?? shipped)
+  /** Whether each entry is open: it moves, goes and comes with its entry. */
+  const [open, setOpen] = useState<readonly boolean[]>(() => (stored ?? shipped).map(() => false))
   const { form, saved, edited } = useSiteSave(
     siteQuestionsSchema,
     (api, body) => api.PUT('/admin/site-content/questions', { body }),
     ({ entries }) => {
-      if (entries === null) setList(shipped)
+      if (entries === null) {
+        setList(shipped)
+        setOpen(shipped.map(() => false))
+      }
     }
   )
   const change = (next: readonly SiteQuestion[]): void => {
     edited()
     setList(next)
+  }
+  const titleOf = (entry: SiteQuestion, index: number): string => {
+    const text = headline(entry, language)
+    return text === '' ? t('number', { number: index + 1 }) : t('summary', { number: index + 1, text })
+  }
+  const toggle = (index: number): void => {
+    setOpen(open.map((was, at) => (at === index ? !was : was)))
+  }
+  const place = (next: readonly SiteQuestion[], opened: readonly boolean[]): void => {
+    change(next)
+    setOpen(opened)
   }
   return (
     <form
@@ -46,19 +83,65 @@ export function QuestionsEditor({
       className="grid gap-4 rounded-xl border bg-card p-4"
       onSubmit={(event) => {
         event.preventDefault()
-        void form.run({
+        const body = {
           entries: list.map(({ question, answer }) => ({
             question: withoutBlankRussian(question),
             answer: withoutBlankRussian(answer)
           }))
-        })
+        }
+        // An entry with a refused field opens, so that the field is seen with the error
+        const refused = refusedEntries(body)
+        if (refused.length > 0) setOpen(open.map((was, at) => was || refused.includes(at)))
+        void form.run(body)
       }}
     >
       <h2 className="text-lg font-semibold">{t('title')}</h2>
       <p className="text-muted-foreground">{stored === null ? t('leadShipped') : t('lead')}</p>
       {list.map((entry, index) => (
-        <fieldset key={index} className="grid gap-2 rounded-lg border p-3">
-          <legend className="px-1 text-sm font-medium">{t('number', { number: index + 1 })}</legend>
+        <Fold
+          key={index}
+          title={titleOf(entry, index)}
+          opened={open[index] === true}
+          onToggle={() => {
+            toggle(index)
+          }}
+          actions={
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={index === 0}
+                onClick={() => {
+                  place(moved(list, index, -1), moved(open, index, -1))
+                }}
+              >
+                {t('up', { number: index + 1 })}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={index === list.length - 1}
+                onClick={() => {
+                  place(moved(list, index, 1), moved(open, index, 1))
+                }}
+              >
+                {t('down', { number: index + 1 })}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  place(
+                    list.filter((_other, at) => at !== index),
+                    open.filter((_was, at) => at !== index)
+                  )
+                }}
+              >
+                {t('remove', { number: index + 1 })}
+              </Button>
+            </div>
+          }
+        >
           {LOCALES.map((locale) => (
             <div key={locale} className="grid gap-2">
               <label className="grid gap-1 text-sm">
@@ -93,38 +176,7 @@ export function QuestionsEditor({
               </label>
             </div>
           ))}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={index === 0}
-              onClick={() => {
-                change(moved(list, index, -1))
-              }}
-            >
-              {t('up', { number: index + 1 })}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={index === list.length - 1}
-              onClick={() => {
-                change(moved(list, index, 1))
-              }}
-            >
-              {t('down', { number: index + 1 })}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                change(list.filter((_other, at) => at !== index))
-              }}
-            >
-              {t('remove', { number: index + 1 })}
-            </Button>
-          </div>
-        </fieldset>
+        </Fold>
       ))}
       {form.invalid.length > 0 && (
         <p role="alert" className="text-sm text-destructive">
@@ -137,7 +189,7 @@ export function QuestionsEditor({
           variant="outline"
           disabled={list.length >= LONGEST_SITE_LIST}
           onClick={() => {
-            change([...list, BLANK])
+            place([...list, BLANK], [...open, true])
           }}
         >
           {t('add')}

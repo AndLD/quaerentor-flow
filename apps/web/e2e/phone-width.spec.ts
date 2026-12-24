@@ -192,7 +192,15 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
       await expect(page.getByRole('radio').first()).toBeAttached()
     })
   ],
-  'admin/website': [at('admin', '/admin/website')],
+  'admin/website': [
+    at('admin', '/admin/website'),
+    // With the first question and answer opened: they are folded until then (I-185)
+    at('admin', '/admin/website', async (page) => {
+      const questions = page.getByTestId('questions')
+      await questions.getByRole('button', { expanded: false }).first().click()
+      await expect(questions.getByRole('button', { expanded: true })).toHaveCount(1)
+    })
+  ],
   'admin/users/[userId]': [
     by('admin', (f) => `/admin/users/${f.user}`),
     // With the tags of the service on the page, one of them on the user
