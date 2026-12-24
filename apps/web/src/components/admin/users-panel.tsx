@@ -1,6 +1,6 @@
 'use client'
 
-import { type AdminUser, type AdminUserList, userSearchSchema } from '@quaerentor/contracts'
+import { type AdminUser, type AdminUserList, userSearchSchema, type UserTagWithUsers } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -13,21 +13,38 @@ import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { PendingLabel } from '@/components/account/pending-label'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
+import { UserTagChips, UserTagToggle } from './user-tag-chip'
+import { UserTagsManager } from './user-tags-manager'
 
 /** The users of the service: a search by email, name or id, and the list the newest first, a page at a time. */
-export function UsersPanel({ first, timeZone }: { first: AdminUserList; timeZone: string }): JSX.Element {
+export function UsersPanel({
+  first,
+  timeZone,
+  tags: firstTags,
+  canManageTags
+}: {
+  first: AdminUserList
+  timeZone: string
+  tags: readonly UserTagWithUsers[]
+  canManageTags: boolean
+}): JSX.Element {
   const t = useTranslations('AdminUsers')
   const zoned = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
   const [search, setSearch] = useState('')
   // The search that the list below answers: "show more" asks for the next page of it, not of what is being typed
   const [searched, setSearched] = useState('')
+  // The tags of the service, and the ones the list is filtered by: a user must hold every one of them
+  const [tags, setTags] = useState(firstTags)
+  const [chosen, setChosen] = useState<readonly string[]>([])
+  const [searchedTags, setSearchedTags] = useState<readonly string[]>([])
   const [list, setList] = useState(first)
   const found = useApiForm({
     schema: userSearchSchema,
     send: (body) => api.POST('/admin/users/search', { body }),
-    onSuccess: ({ search: asked = '' }, answer) => {
+    onSuccess: ({ search: asked = '', tags: askedTags = [] }, answer) => {
       setSearched(asked)
+      setSearchedTags(askedTags)
       setList(answer)
     }
   })
@@ -50,6 +67,11 @@ export function UsersPanel({ first, timeZone }: { first: AdminUserList; timeZone
     },
     { key: 'admin', heading: t('columns.admin'), cell: (user) => t(user.admin ? 'yes' : 'no') },
     {
+      key: 'tags',
+      heading: t('columns.tags'),
+      cell: (user) => (user.tags.length === 0 ? '—' : <UserTagChips tags={user.tags} />)
+    },
+    {
       key: 'actions',
       heading: t('columns.actions'),
       actions: true,
@@ -62,15 +84,31 @@ export function UsersPanel({ first, timeZone }: { first: AdminUserList; timeZone
       )
     }
   ]
+  /** Chooses or lets go of a tag of the filter, and asks for the list that the new choice gives. */
+  const toggle = (tagId: string): void => {
+    const next = chosen.includes(tagId) ? chosen.filter((id) => id !== tagId) : [...chosen, tagId]
+    setChosen(next)
+    void found.run({ search, tags: next })
+  }
   return (
     <div className="grid gap-6">
+      <UserTagsManager
+        tags={tags}
+        canManage={canManageTags}
+        onChanged={(changed) => {
+          setTags(changed)
+          // A tag that was deleted no longer filters, and the list shows the tags as they are now
+          setChosen((held) => held.filter((id) => changed.some((tag) => tag.id === id)))
+          void found.run({ search: searched, tags: searchedTags.filter((id) => changed.some((tag) => tag.id === id)) })
+        }}
+      />
       <form
         noValidate
         role="search"
         className="grid gap-3"
         onSubmit={(event) => {
           event.preventDefault()
-          void found.run({ search })
+          void found.run({ search, tags: chosen })
         }}
       >
         <TextField
@@ -84,6 +122,25 @@ export function UsersPanel({ first, timeZone }: { first: AdminUserList; timeZone
             setSearch(event.target.value)
           }}
         />
+        {tags.length > 0 && (
+          <fieldset className="grid gap-2">
+            <legend className="mb-1 text-sm font-medium">{t('filterTags')}</legend>
+            <div className="flex flex-wrap gap-2">
+              {tags.map((tag) => (
+                <UserTagToggle
+                  key={tag.id}
+                  tag={tag}
+                  pressed={chosen.includes(tag.id)}
+                  disabled={found.pending}
+                  onToggle={() => {
+                    toggle(tag.id)
+                  }}
+                />
+              ))}
+            </div>
+            <p className="text-sm text-muted-foreground">{t('filterTagsHint')}</p>
+          </fieldset>
+        )}
         <FormFailure failure={found.failure} />
       </form>
       {list.users.length === 0 ? (
@@ -97,7 +154,7 @@ export function UsersPanel({ first, timeZone }: { first: AdminUserList; timeZone
             variant="outline"
             disabled={more.pending}
             onClick={() => {
-              void more.run({ search: searched, after: list.next })
+              void more.run({ search: searched, tags: searchedTags, after: list.next })
             }}
           >
             <PendingLabel pending={more.pending} label={t('more')} pendingLabel={t('loading')} />

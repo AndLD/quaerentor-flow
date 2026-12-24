@@ -28,6 +28,7 @@ import type {
   SignUpSettings,
   SiteContent,
   UsageSeries,
+  UserTagList,
   WaitingList,
   WaitlistGroup
 } from '@quaerentor/contracts'
@@ -71,6 +72,12 @@ export async function readAdmins(): Promise<AdminList['admins']> {
 export async function readUsers(): Promise<AdminUserList> {
   const api = await createServerApi()
   return answerOf(await api.POST('/admin/users/search', { body: {} }), 'the users')
+}
+
+/** The tags the admins put on users, each with how many users hold it, asked of the API on the server. */
+export async function readUserTags(): Promise<UserTagList['tags']> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/admin/user-tags'), 'the tags of users')).tags
 }
 
 /** A user with their bots and limits, asked of the API on the server; nothing when there is no such user. */
