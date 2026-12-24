@@ -2033,3 +2033,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 2b
 - **Status:** done, closed by the owner: I-119 since `0.2.3`; the copy of the bot (16.10) posted to its test chat on 2026-12-23 by a test post, and its item limit is 300 since today
 - **Deviation:** the owner skipped the look at the real channel three days after the copy, and a test post stands for "Run now"; the [log of 16.10](../phases/phase-16-service-hosting/16.10.log.md) says what that leaves unproven. The orchestrator had missed the test post of 2026-12-23 until the owner asked.
+
+### 2026-12-24 14:35 — decision D3: two more points of the owner in `0.2.8`
+- **Choice:** a picker of emoji for the icons of a bot's template (I-190, 3 SP) and the bot renamed in its title instead of a form (I-191, 2 SP), in `0.2.8` as the owner asked · **Decided by:** the owner
+- **Map:** both need nothing and join row 28, beside 25.8 and 25.10, since rows 25 to 27 hold six units already. Step 10b has 73 SP left; row 25 still waits for the owner's word
+- **By the orchestrator:** the picker is on the emoji of a fixed item too; on a touch screen the pencil is always seen, since nothing hovers there
