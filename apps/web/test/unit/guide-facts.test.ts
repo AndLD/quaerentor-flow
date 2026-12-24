@@ -3,10 +3,14 @@ import { readGuideFacts } from '../../src/lib/guide/read-facts'
 import { richBot } from './bot-fixture'
 
 const mockKeys = jest.fn<Promise<{ provider: string }[]>, []>()
+const mockBotKeys = jest.fn<Promise<{ provider: string }[]>, []>()
 const mockRuns = jest.fn<Promise<{ state: string; delivered?: true }[] | null>, []>()
 const mockTelegram = jest.fn<Promise<{ bots: unknown[] }>, []>()
 
-jest.mock('../../src/lib/keys/read-keys', () => ({ readKeys: () => mockKeys() }))
+jest.mock('../../src/lib/keys/read-keys', () => ({
+  readKeys: () => mockKeys(),
+  readBotKeys: () => mockBotKeys()
+}))
 jest.mock('../../src/lib/bots/read-runs', () => ({ readRuns: () => mockRuns() }))
 jest.mock('../../src/lib/telegram/read-telegram-bots', () => ({ readTelegramBots: () => mockTelegram() }))
 
@@ -22,6 +26,7 @@ const digest = { ...main, id: 'digest', network: 'telegram-digest' as const, cha
 
 beforeEach(() => {
   mockKeys.mockResolvedValue([])
+  mockBotKeys.mockResolvedValue([])
   mockRuns.mockResolvedValue([])
   mockTelegram.mockResolvedValue({ bots: [] })
 })
@@ -51,6 +56,14 @@ describe('what the service has checked for the guide to real work', () => {
       postSent: true,
       switchedOn: true
     })
+  })
+
+  it('takes a key of Gemini that the bot has of its own, as the account’s', async () => {
+    mockBotKeys.mockResolvedValue([{ provider: 'gemini' }])
+
+    expect(await readGuideFacts(botWith([]))).toMatchObject({ geminiKey: true })
+    mockBotKeys.mockResolvedValue([{ provider: 'tavily' }])
+    expect(await readGuideFacts(botWith([]))).toMatchObject({ geminiKey: false })
   })
 
   it('counts a post as sent only for a published run that a delivery reached a channel for, not for runs a copy imported', async () => {

@@ -113,6 +113,14 @@ export const RUN_TRIGGER = {
 export type RunTrigger = (typeof RUN_TRIGGER)[keyof typeof RUN_TRIGGER]
 
 /**
+ * **The last run of a bot**, as the bots library shows it (tasks 25.3 and 25.4): the newest run that the bot made for real, by its schedule or
+ * started by hand, and that has finished. A preview, a test run and a channel test are never one, and a run that was refused at its start did
+ * not run at all.
+ */
+export const LAST_RUN_TRIGGERS: readonly RunTrigger[] = [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual]
+export const LAST_RUN_STATES: readonly RunState[] = FINISHED_RUN_STATES.filter((state) => state !== RUN_STATE.Skipped)
+
+/**
  * The triggers of a run that takes no item and is not one of the bot's posts: a preview and a test run only show their post, a channel test
  * sends it to one test channel, so that the next scheduled run still publishes the same items in the live channels.
  */

@@ -1,5 +1,7 @@
+import { MemoryBotKeys } from '../support/memory-bot-keys.js'
 import type { ApiKeyState } from '@quaerentor/contracts'
 import { NO_COPIES } from '../support/no-copies.js'
+import { NO_IMAGES } from '../support/no-images.js'
 import { jest } from '@jest/globals'
 import type { ApiKeyVerdict } from '../../src/accounts/index.js'
 import { keysAre } from '../support/key-check.js'
@@ -225,7 +227,8 @@ describe("a destination's token", () => {
         bots,
         new DestinationTokens(bots, new MemoryTokens(), cipher, telegram(null), clock),
         new RequestSecrets(bots, new MemoryRequestSecrets(), cipher, clock),
-        NO_COPIES
+        NO_COPIES,
+        NO_IMAGES
       )
     const target = { itemId: 'none', requestId: 'usd', header: 'X-Key', value: 'a-key' }
     const nobody = { ...ANN, id: 'nobody' }
@@ -249,7 +252,8 @@ describe("a destination's token", () => {
         bots,
         new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock),
         new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-        NO_COPIES
+        NO_COPIES,
+        NO_IMAGES
       )
     const body = { version: 1, token: TOKEN, destination: SECOND }
 
@@ -284,7 +288,8 @@ describe("a destination's token", () => {
         bots,
         new DestinationTokens(bots, store, cipher, telegram(accepts ? null : CHANNEL_REFUSAL.Token), clock),
         new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-        NO_COPIES
+        NO_COPIES,
+        NO_IMAGES
       )
 
     expect(await controller(true, new FakeCipher()).setToken(ANN, BOT_ID, 'main', { token: TOKEN })).toEqual({
@@ -315,7 +320,8 @@ describe("a destination's token", () => {
         bots,
         new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock),
         new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-        NO_COPIES
+        NO_COPIES,
+        NO_IMAGES
       ).setToken(ANN, BOT_ID, 'main', { token: TOKEN })
 
     for (const [refusal, status, code] of [
@@ -343,7 +349,7 @@ describe("a user's keys", () => {
     expect(await keys.save(ANN.id, 'tavily', KEY)).toEqual({ ok: true, value: status })
     expect(await keys.list(ANN.id)).toEqual([status])
     expect(store.keys.get(`${ANN.id}/tavily`)?.record).not.toContain(KEY)
-    const runner = new UserKeys(store, new FakeCipher('new'), new RecordingNotifier())
+    const runner = new UserKeys(store, new FakeCipher('new'), new RecordingNotifier(), new MemoryBotKeys())
     expect(await runner.keyOf(ANN.id, 'tavily')).toBe(KEY)
     expect(await runner.keyOf(ANN.id, 'gemini')).toBeNull()
     expect(await runner.rotate('new', 5)).toBe(1)
@@ -378,7 +384,7 @@ describe("a user's keys", () => {
     await keys.save(ANN.id, 'gemini', KEY)
     const failing = (): number => notifier.told.filter(({ kind }) => kind === NOTIFICATION_KIND.ApiKeyFailing).length
     const run = async (state: ApiKeyState): Promise<void> =>
-      (await new UserKeys(store, new FakeCipher(), notifier).open(ANN.id, 'gemini'))?.found(state)
+      (await new UserKeys(store, new FakeCipher(), notifier, new MemoryBotKeys()).open(ANN.id, 'gemini'))?.found(state)
 
     await run('quota_used_up')
     await run('quota_used_up')
@@ -401,7 +407,7 @@ describe("a user's keys", () => {
   it('keep what a run finds of them, once a change, and not over a key saved meanwhile', async () => {
     const store = new MemoryKeys()
     await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
-    const runner = new UserKeys(store, new FakeCipher(), new RecordingNotifier())
+    const runner = new UserKeys(store, new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())
     const opened = await runner.open(ANN.id, 'gemini')
     const written = jest.spyOn(store, 'setState')
 

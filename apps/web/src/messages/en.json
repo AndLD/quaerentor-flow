@@ -156,6 +156,10 @@
       "social": {
         "title": "The social project",
         "text": "How the service helps a social project with its services."
+      },
+      "library": {
+        "title": "Bots library",
+        "text": "Bots that other people made and shared: find one that fits and copy it."
       }
     }
   },
@@ -424,7 +428,8 @@
       "plan": "Plan",
       "registered": "Signed up",
       "admin": "Admin",
-      "actions": "Actions"
+      "actions": "Actions",
+      "tags": "Tags"
     },
     "testMode": {
       "title": "Test mode",
@@ -469,6 +474,63 @@
       "change": "{limit}: {now} now, {next} with the preset",
       "noLower": "A number below the plan's changes nothing.",
       "applied": "{name} is applied. The user is told."
+    },
+    "filterTags": "Tags",
+    "filterTagsHint": "Shows the users who hold every tag chosen.",
+    "tags": {
+      "title": "Tags of users",
+      "lead": "The admins’ own tags, one list for the service: each has a title, which no other tag has in any case, and a colour. A user does not see their tags. Deleting a tag takes it from the users who hold it; they stay.",
+      "leadRead": "The tags the admins put on users. Changing them needs the permission to edit users.",
+      "none": "No tag yet.",
+      "list": "The tags of users",
+      "holders": "{count, plural, =0 {No user holds it} one {# user holds it} other {# users hold it}}",
+      "new": "New tag",
+      "newForm": "New tag of users",
+      "editForm": "Edit the tag",
+      "titleError": "Enter a title of up to {max} characters.",
+      "colour": "Colour",
+      "colourError": "Choose a colour.",
+      "preview": "It will look like",
+      "make": "Make the tag",
+      "save": "Save the tag",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editOf": "Edit {title}",
+      "delete": "Delete",
+      "deleteOf": "Delete {title}",
+      "confirmDelete": "Confirm deletion",
+      "confirmDeleteOf": "Confirm deleting {title}",
+      "confirmDeleteText": "{count, plural, =0 {No user holds {title}. Deleting it removes the tag.} one {# user holds {title}. Deleting it takes the tag from them; they stay.} other {# users hold {title}. Deleting it takes the tag from them; they stay.}}",
+      "userTitle": "Tags",
+      "userLead": "The admins’ tags on this user. The user does not see them. Press a tag to put it on or take it off.",
+      "userLeadRead": "The admins’ tags on this user. The user does not see them.",
+      "userList": "Tags of this user",
+      "noneToPut": "There is no tag to put yet. Make one on the page of the users.",
+      "putOf": "Put {title} on this user",
+      "takeOf": "Take {title} from this user",
+      "colours": {
+        "red": "Red",
+        "orange": "Orange",
+        "amber": "Amber",
+        "yellow": "Yellow",
+        "lime": "Lime",
+        "green": "Green",
+        "emerald": "Emerald",
+        "teal": "Teal",
+        "cyan": "Cyan",
+        "sky": "Sky",
+        "blue": "Blue",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "purple": "Purple",
+        "fuchsia": "Fuchsia",
+        "pink": "Pink",
+        "rose": "Rose",
+        "slate": "Slate"
+      },
+      "fieldTitle": "Title of the tag",
+      "unavailable": "The tags could not be read now. Reload the page to try again."
     }
   },
   "AdminBots": {
@@ -549,9 +611,12 @@
       "created": "Made",
       "actions": "Actions"
     },
+    "itemLimit": "Items in a post: at most {limit}",
+    "topicLimits": "; of a topic: {limits}",
     "fixedItems": "Fixed items: {count}",
     "reviewOff": "Review before publishing: off",
-    "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}"
+    "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}",
+    "tags": "Tags in the bots library: {tags}"
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -860,6 +925,7 @@
     "reviewNoLiveChannel": "None of the channels this post was made for is live now, so it cannot be published. Switch a channel to live first, or discard the post.",
     "reviewEditRefused": "The text of this post cannot be sent as it is: the network would read it differently from the preview, or it is empty. Check the formatting and try again.",
     "limitPresetNameTaken": "Another preset has this name. Choose another one.",
+    "userTagTitleTaken": "Another tag has this title, in any case. Choose another one.",
     "noDraft": "This bot has no draft any more. Reload the page.",
     "draftStale": "The draft was saved, published or discarded meanwhile, in another tab or on another device. Reload the page before you go on.",
     "draftBehind": "The live settings were saved after this draft was made. Reload the page to see what changed.",
@@ -1088,7 +1154,9 @@
         "schedule": "Search schedule",
         "channels": "Publishing channels",
         "items": "Fixed items",
-        "sources": "Sources"
+        "sources": "Sources",
+        "library": "Bots library",
+        "keys": "API keys"
       },
       "about": {
         "search": "The topics with their queries, what is left out, and the sources.",
@@ -1096,7 +1164,9 @@
         "schedule": "The times and the time zone of its runs, and when its posts are deleted.",
         "channels": "The Telegram channels it posts to, and the token it posts with.",
         "items": "The lines a post always has, such as a rate or a price, filled by a request or by a search.",
-        "sources": "Sources and sites from the shared library, and your own."
+        "sources": "Sources and sites from the shared library, and your own.",
+        "library": "The tags, the switch that shows the bot to everyone, and its public profile with an image and a cover.",
+        "keys": "The bot’s own keys of the search and the model, beside the account’s."
       },
       "save": "Save",
       "saving": "Saving…",
@@ -1143,7 +1213,7 @@
         "google-news-rss": "Searches Google News by titles. Needs no key.",
         "rss": "Reads the bot’s feeds and keeps what fits its queries."
       },
-      "noTavilyKey": "Needs your own Tavily key, and your account has none.",
+      "noTavilyKey": "Needs a Tavily key, and neither this bot nor your account has one.",
       "blocked": "Blocked sites",
       "blockedHint": "One domain per line, such as example.com, or a whole ending, such as .ru. Nothing from them or their subdomains is used.",
       "problem": {
@@ -1264,6 +1334,8 @@
       "addChannel": "Add a channel",
       "itemLimit": "Items in one post, at most",
       "itemLimitHint": "From 1 to {limit}.",
+      "topicItemLimit": "Items of this topic in one post, at most",
+      "topicItemLimitHint": "From 1 to {limit}. Leave it empty for no limit of its own: only the limit of the post counts.",
       "languageNotes": "Notes on the language",
       "languageNotesHint": "One rule a line, for the check of the language of the posts.",
       "serviceTexts": "Some texts of the templates are still the ones we gave. Put them into {language, select, uk {Ukrainian} ru {Russian} other {English}} too?",
@@ -1701,6 +1773,7 @@
       "ranWith": "Settings",
       "ranWithDraft": "The draft, as it was when the run started",
       "off": "off",
+      "noLimit": "no limit",
       "on": "on",
       "days": "{count, plural, one {# day} other {# days}}",
       "digest": "the digest",
@@ -1723,6 +1796,7 @@
         "topic_removed": "− topic {subject}",
         "topic_changed": "The topic {subject} changed",
         "topic_renamed": "The topic {from} is now called {to}",
+        "topic_item_limit": "The limit of items of the topic {subject}: {from} → {to}",
         "words_changed": "The words of {subject} changed",
         "exclusion_added": "+ left out: {subject}",
         "exclusion_removed": "− left out: {subject}",
@@ -1752,6 +1826,107 @@
       "foundLeftOut": "A site the runs found: left out while “Leave out media from Russia” is on.",
       "hint": "This bot writes in Russian, and Google News in Russian shows media from Russia too. You can leave them all out on the page of sources.",
       "hintLink": "Open the page of sources"
+    },
+    "library": {
+      "saved": "Saved.",
+      "tags": {
+        "title": "Tags",
+        "lead": "Short words that the bots library finds this bot by: up to {max}. They are part of the bot’s settings, and are saved with the button below.",
+        "current": "The tags of this bot",
+        "none": "The bot has no tags yet.",
+        "label": "New tag",
+        "hint": "Letters, digits, spaces, hyphens and underscores, up to {length} characters.",
+        "add": "Add",
+        "remove": "Remove the tag “{tag}”",
+        "suggested": "Tags that other public bots use:",
+        "problem": {
+          "invalid": "A tag is letters, digits, spaces, hyphens and underscores, from 1 to {length} characters.",
+          "repeated": "The bot has this tag already.",
+          "tooMany": "A bot has at most {max} tags."
+        }
+      },
+      "publish": {
+        "title": "Bots library",
+        "lead": "Show this bot to everyone, so that a new user can find it and copy it. You can take it out at any time, and it goes at once.",
+        "status": {
+          "public": "The bot is in the library: everyone can see it.",
+          "hidden": "The bot is switched on, but is not seen now.",
+          "off": "The bot is not in the library."
+        },
+        "reason": {
+          "none": "no reason given",
+          "blocked": "An admin blocked this bot: {reason}",
+          "denied": "An admin took away your right to publish bots: {reason}",
+          "account": "Your account cannot publish bots now.",
+          "waiting": "The bot waits for an admin’s review and is not seen until it is approved.",
+          "rejected": "An admin rejected the bot: {reason}. Change it and switch it on again."
+        },
+        "switch": "Publish to the bots library",
+        "first": {
+          "title": "Before the first publishing, read what everyone will see.",
+          "shown": "Everyone, with no account, will see:",
+          "shownList": {
+            "name": "the name of the bot and its tags",
+            "description": "the description of its public profile",
+            "pictures": "its image and its cover",
+            "settings": "its topics with the words and queries, its schedule and the lines of its post templates, with addresses cut to their site",
+            "sources": "the sources of the shared library that it uses",
+            "author": "the author, as chosen below",
+            "likes": "the day it was published and the number of likes"
+          },
+          "hidden": "No one will see:",
+          "hiddenList": {
+            "keys": "your keys and tokens",
+            "channels": "the channels and chats it posts to, and any link to them",
+            "requests": "the headers and addresses of its data requests, and its fixed lines",
+            "private": "your own sources, and its drafts",
+            "tuning": "what tunes its runs: the look-back, the limits, the retention and the review before publishing",
+            "email": "your email and anything else of your account"
+          },
+          "named": "The author shown is “{name}” with your avatar, as set in your profile. Switch on “Publish anonymously” below to show no author.",
+          "anonymous": "No author is shown: the bot is published anonymously.",
+          "publish": "Publish",
+          "cancel": "Cancel"
+        },
+        "anonymous": "Publish anonymously, with no name and no avatar",
+        "authorAnonymous": "Nothing tells who made the bot, nor that two bots have one author.",
+        "authorUnnamed": "Your profile has no name, and an email is never shown in its place. Set a name, or publish anonymously.",
+        "toSettings": "Set a name",
+        "authorNamed": "The author is shown as “{name}”, with your avatar."
+      },
+      "profile": {
+        "title": "Public profile",
+        "lead": "What the library shows beside the bot’s settings: a description, an image and a cover. You can set it before or after publishing.",
+        "description": "Description",
+        "descriptionHint": "What the bot is for, in a few lines; up to {max} characters.",
+        "save": "Save the description",
+        "cover": "Cover colour",
+        "color": {
+          "slate": "Slate",
+          "red": "Red",
+          "orange": "Orange",
+          "amber": "Amber",
+          "green": "Green",
+          "teal": "Teal",
+          "blue": "Blue",
+          "indigo": "Indigo",
+          "violet": "Violet",
+          "pink": "Pink"
+        },
+        "noColor": "No colour",
+        "coverIsImage": "A picture is the cover now. Choosing a colour takes the picture away.",
+        "image": "Image",
+        "imageHint": "A square, cut from the middle of the picture you choose, beside the bot’s name.",
+        "coverImage": "Cover image",
+        "coverImageHint": "A wide strip, cut from the middle of the picture you choose, at the top of the card and of the page. It takes the place of the colour.",
+        "noImages": "This service keeps no pictures yet, since no file storage is set up for it. Choose a colour for the cover; the pictures can be added when the storage is set up."
+      },
+      "images": {
+        "choose": "Choose a picture",
+        "replace": "Choose another",
+        "remove": "Remove",
+        "notAnImage": "This file is not a picture."
+      }
     }
   },
   "Waiting": {
@@ -1894,6 +2069,44 @@
       "yes": "Yes, delete",
       "no": "Keep it",
       "working": "Deleting…"
+    },
+    "ownedBy": "These bots use a key of their own and not this one:",
+    "notes": {
+      "title": "Which keys to use",
+      "several": "With several bots, a key of its own for each bot is the usual choice: each bot then has its own quota, one bot’s use does not stop the others, and you see which bot spends what.",
+      "few": "One key for the account is simpler with one bot, or with a few that run rarely.",
+      "project": "Gemini counts its limits by project, not by key, so two keys of one project share one quota.",
+      "origin": "The keys need not come from one account: each bot can have a key from any account or project of yours.",
+      "terms": "Every provider has its own limits and terms.",
+      "read": "Read:",
+      "termsOf": "{name} terms"
+    },
+    "bot": {
+      "uses": {
+        "lead": "A bot uses its own key of a provider when it has one, and the account’s key otherwise.",
+        "own": "This bot uses its own key.",
+        "account": "No key of its own: this bot uses the account’s key, ending {hint}.",
+        "none": {
+          "gemini": "No key of its own, and none for the account. The bot cannot run until you add one here or on the account’s page.",
+          "tavily": "No key of its own, and none for the account. The bot’s sources of Tavily fail until you add one here or on the account’s page."
+        }
+      },
+      "kept": "Own key set, ending {hint}",
+      "state": {
+        "unchecked": "Not checked yet.",
+        "valid": "It worked the last time it was used.",
+        "invalid": "The provider refuses this key. This bot’s runs fail until you replace it; the account’s key is not used instead.",
+        "quota_used_up": "Its quota is used up. This bot’s runs fail until the provider renews it or you replace the key; the account’s key is not used instead."
+      },
+      "toAccount": "The account’s keys",
+      "make": "Make a key at {name}",
+      "delete": {
+        "button": "Delete the own {name} key",
+        "confirm": "Delete this bot’s own {name} key? Its runs will use the account’s {name} key, if there is one.",
+        "yes": "Yes, delete",
+        "no": "Keep it",
+        "working": "Deleting…"
+      }
     }
   },
   "Runs": {
@@ -2473,7 +2686,12 @@
       "library_review": "Entry of the library approved or rejected",
       "library_entry_edit": "Entry of the library edited",
       "defaults_schedule": "Default schedule of a new bot set",
-      "defaults_plan_limits": "Limits of a plan set"
+      "defaults_plan_limits": "Limits of a plan set",
+      "user_tag_create": "Tag of users made",
+      "user_tag_update": "Tag of users changed",
+      "user_tag_delete": "Tag of users deleted",
+      "user_tag_put": "Tag put on a user",
+      "user_tag_take": "Tag taken from a user"
     }
   },
   "AdminPosts": {
@@ -3627,6 +3845,106 @@
       "confirmTold": "Publishing tells every user of the new version once it takes effect, and it cannot be taken back after that. Publish it?",
       "publishNow": "Yes, publish it",
       "published": "Version {version} is published."
+    }
+  },
+  "BotsLibrary": {
+    "title": "Bots library",
+    "lead": "Bots that other people made and shared. Find one that fits, look at how it works and copy it to your account.",
+    "link": "Bots library",
+    "search": {
+      "label": "Search the bots library",
+      "placeholder": "Name, description or tag",
+      "button": "Search"
+    },
+    "filters": {
+      "label": "Filters",
+      "language": "Language",
+      "anyLanguage": "Any language",
+      "tags": "Tags",
+      "order": "Order",
+      "clear": "Clear the search and the filters"
+    },
+    "order": {
+      "likes": "Most liked",
+      "last-run": "Recently run",
+      "newest": "Newest"
+    },
+    "found": "{count, plural, one {# bot found} other {# bots found}}",
+    "empty": {
+      "title": "No bots here yet",
+      "text": "Nobody has shared a bot yet. Make yours and be the first.",
+      "action": "Make a bot"
+    },
+    "none": {
+      "title": "No bots found",
+      "text": "Try other words, or take a filter away.",
+      "action": "Clear the search and the filters"
+    },
+    "pagination": {
+      "label": "Pages of the library",
+      "previous": "Previous",
+      "next": "Next",
+      "status": "Page {page} of {pages}"
+    }
+  },
+  "BotCard": {
+    "promoted": "Promoted",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "lastRun": "Last run: {date}",
+    "neverRun": "Not run yet"
+  },
+  "PublicBot": {
+    "by": "By {name}",
+    "promoted": "Promoted",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "lastRun": "Last run: {day}",
+    "neverRan": "Has not run yet",
+    "publishedOn": "In the library since {day}",
+    "language": "Posts in {language}",
+    "imageAlt": "The picture of the bot {name}",
+    "authorAlt": "The picture of {name}",
+    "tagsLabel": "Tags",
+    "about": {
+      "title": "About this bot",
+      "none": "Its author wrote no description."
+    },
+    "settings": {
+      "title": "Its settings",
+      "lead": "What the bot gathers and when it posts. Keys, channels and anything private are never shown.",
+      "gathers": "What it gathers",
+      "topics": "Topics and searches",
+      "parts": "Parts",
+      "words": "Words",
+      "queries": "Searches",
+      "schedule": "Schedule",
+      "scheduleText": "Every day at {times} ({timeZone})",
+      "layout": "How a post looks",
+      "layoutNote": "The lines of the post, in the order they appear.",
+      "line": {
+        "header": "Header",
+        "subheader": "Subheader",
+        "summary": "Summary",
+        "topic": "Topic",
+        "topicNote": "Topic note",
+        "topicPart": "Part of a topic",
+        "item": "Each item",
+        "footer": "Footer"
+      },
+      "withMedia": "With a {kind, select, photo {photo} video {video} other {picture}}",
+      "sources": "Sources",
+      "sourcesNone": "No source of the library of sources is shown.",
+      "kind": {
+        "feed": "Feed",
+        "domain": "Site",
+        "outlet": "Outlet"
+      }
+    },
+    "runs": {
+      "title": "Last runs",
+      "lead": "Only the runs that published a post.",
+      "none": "No run has published a post yet.",
+      "summary": "{day}: found {found, plural, one {# item} other {# items}}, {taken} in the post",
+      "post": "The post"
     }
   }
 }

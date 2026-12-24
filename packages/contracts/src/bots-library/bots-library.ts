@@ -59,9 +59,20 @@ export const botProfileSchema = z.object({
   /** What keeps the bot from being published or from being seen, none when nothing does. */
   blockedBy: z.enum(Object.values(PUBLISH_BLOCK)).nullable(),
   /** The name the page would show as the author's: the account's name, never its email; none when the user has none. */
-  authorName: z.string().nullable()
+  authorName: z.string().nullable(),
+  /** Whether the service keeps files: with no file storage no image can be set, and the page offers the colours alone (task 25.2). */
+  imagesAvailable: z.boolean()
 })
 export type BotProfile = z.infer<typeof botProfileSchema>
+
+/** The two pictures of a profile: the image beside the name, and the cover over the card and the page (task 25.2). */
+export const BOT_IMAGE_SLOT = { Image: 'image', Cover: 'cover' } as const
+export type BotImageSlot = (typeof BOT_IMAGE_SLOT)[keyof typeof BOT_IMAGE_SLOT]
+export const botImageSlotSchema = z.enum(Object.values(BOT_IMAGE_SLOT))
+
+/** The tags that other public bots use, the most used first: what the settings of a bot suggest (task 25.2). */
+export const tagSuggestionsSchema = z.object({ tags: z.array(z.string()) })
+export type TagSuggestions = z.infer<typeof tagSuggestionsSchema>
 
 /** A change of the profile; the images are changed by their own routes (task 25.2). */
 export const updateBotProfileSchema = z
@@ -147,6 +158,8 @@ export const publicBotSchema = z.object({
   coverImage: z.string().nullable(),
   coverColor: coverColor.nullable(),
   publishedAt: z.iso.datetime(),
+  /** The day of the newest finished run of the bot that its schedule or its user started (never a preview or a test); none before the first. */
+  lastRunAt: z.iso.datetime().nullable(),
   /** None for a bot published anonymously: nothing tells who made it, nor that two bots have one author. */
   author: publicAuthorSchema.nullable(),
   likes: z.number().int().nonnegative(),
@@ -154,3 +167,22 @@ export const publicBotSchema = z.object({
   settings: publicSettingsSchema
 })
 export type PublicBot = z.infer<typeof publicBotSchema>
+
+/**
+ * A run of a public bot that published a post, as everyone reads it (task 25.4). Never a preview, a test, a post that waits for review or was discarded
+ * or taken down, and nothing of a channel: no name, no id, no link. The run's moment is told as a day only, as the day of the publishing is.
+ */
+export const publicRunSchema = z.object({
+  /** The day of the run, at its start in UTC. */
+  day: z.iso.datetime(),
+  /** How many items the run's search found, and how many of them the post tells of. */
+  found: z.number().int().nonnegative(),
+  taken: z.number().int().nonnegative(),
+  /** The messages of the post that a channel got, in Telegram's HTML cleaned to what the page may show: the formatting, and links to web pages only. */
+  post: z.array(z.string())
+})
+export type PublicRun = z.infer<typeof publicRunSchema>
+
+/** The last few runs of a public bot that published a post, the newest first. */
+export const publicBotRunsSchema = z.object({ runs: z.array(publicRunSchema) })
+export type PublicBotRuns = z.infer<typeof publicBotRunsSchema>

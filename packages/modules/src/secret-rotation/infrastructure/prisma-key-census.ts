@@ -9,6 +9,7 @@ export class PrismaKeyCensus implements KeyCensus {
     const rows = await this.database.$queryRaw<KeyCount[]>`
       select store, key_id as "keyId", records::int as records from (
         select 'user_api_keys' as store, key_id, count(*) as records from user_api_keys group by key_id
+        union all select 'bot_api_keys', key_id, count(*) from bot_api_keys group by key_id
         union all select 'bot_secrets', key_id, count(*) from bot_secrets group by key_id
         union all select 'request_secrets', key_id, count(*) from request_secrets group by key_id
         union all select 'user_telegram_bots', key_id, count(*) from user_telegram_bots group by key_id

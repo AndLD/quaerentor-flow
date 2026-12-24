@@ -19,6 +19,30 @@ bots read, and than sharing a bot with one person.
   no name is asked for one, or publishes anonymously; an email never takes the place of a name. An admin with the permission to see users always sees the
   owner.
 
+## Editing it in the cabinet
+
+The editor of a bot has a page **"Bots library"**, beside the pages of its search, its sources and its schedule (the address `/app/bots/<id>/library`).
+
+- **The tags** are part of the bot's settings, so they are saved as the other settings are, to the live settings or to a draft. The page suggests the tags that the
+  *public* bots of other users use, the most used first, in lower case; a bot that is hidden, blocked, waiting for a review or of an erased account is never a source of
+  suggestions, nor are the user's own bots. The tags of a bot are also seen on the admin's page of it.
+- **The switch "Publish to the bots library"** takes effect at once, in and out. Before the **first** publishing the page lists what everyone will see, the author's name and
+  avatar included, and what no one will, and asks the user to publish; after that the switch is one click. **The author** is named by default, or the bot is published
+  anonymously; for a user with no name the page offers a link to the profile and the anonymous choice, and an email never takes the place of a name.
+- **Why a bot is not seen** is told to its owner by the reason an admin gave: the bot was blocked, the right to publish was taken, the account cannot publish, the bot waits for a
+  review or was rejected in one (with the reason). While an admin blocks the bot, or the right is taken, the switch cannot be turned on; a bot that is already on can always be
+  turned off.
+- **The profile** holds the description (up to 1000 characters), a cover colour of the fixed list, and two pictures: an **image** (a square, beside the name) and a **cover image**
+  (a wide strip). A cover is an image or a colour, never both: a cover image takes the colour's place, and choosing a colour deletes the image. The profile can be set before or
+  after the publishing.
+- **The pictures** are checked and made smaller as an avatar is, by the same code: the page draws the chosen file again on a canvas (so no data of the camera, no place, leaves
+  the device), the API accepts a JPEG of at most 64 kB and nothing else, keeps it under a new name each time, serves it with no sign-in under long cache headers like an avatar, and
+  **deletes the file it replaces**, the file of a picture that is taken away, those of a bot that is deleted, and those of every bot of an account that is erased. A picture that
+  cannot be read when shown (a file the storage lost) is shown as no picture.
+- **With no file storage** (`FILES_*` not set) the profile says so, offers the colours alone and no upload; sending a picture anyway is refused (`files_unavailable`).
+- **The preview** of what the public would see is built by the same code as the public view (`publicBotOf`), also before the publishing and while the bot is hidden, and shown to
+  its owner alone (`GET /bots/<id>/profile/preview`); it adds nothing that the public view would not.
+
 ## What the public sees of a bot, and what never
 
 What the public sees is **a list of what may be shown, and nothing else**; it is never a list of what is hidden, so that a field that is added to a
@@ -26,16 +50,43 @@ bot's settings later stays hidden until someone puts it on the list.
 
 - **Shown:** the name, the tags, the description of the profile, the language, what the bot gathers with its topics (their names, icons, notes and
   parts), the words and the queries of each, its schedule with its time zone, the lines of its templates, the sources that an admin approved in the library of
-  sources (a feed only while the bot's live settings read it), the pictures, the day it was published, the number of likes, and whether an admin promoted it.
-- **Never:** keys and tokens, and their hints; the channels and the chats a bot posts to, and any link to them; the headers and the address of a data
-  request, and the fixed items made of them; the sources that are private to their user, and the sources that no one has reviewed; the drafts; the
-  address of a template's media; the settings that tune a run (the look-back, the item limit, the retention, the review before publishing); the owner's
+  sources (a feed only while the bot's live settings read it), the pictures, the day it was published, the day of its last run, its last runs with their posts ([below](#the-public-page-of-a-bot)), the number of likes, and whether an admin promoted it.
+- **Never:** keys and tokens, and their hints (a bot's own [API keys](./accounts.md#the-keys-of-a-bot) among them); the channels and the chats a bot posts to, and any link to them; the headers and the address of a data
+  request, and the fixed items made of them (their lines are only in the posts, [below](#the-public-page-of-a-bot)); the sources that are private to their user, and the sources that no one has reviewed; the drafts; the
+  address of a template's media; the settings that tune a run (the look-back, the item limit of the post and of each topic, the retention, the review before publishing); the owner's
   email and id.
 - **Addresses in what a user typed.** A name, a word, a query, a note or a template line may itself hold a key in an address, or link the author's own
   channel. The public sees such an address **cut to its host** (a link of Telegram is shown as `t.me`), and anything that has the form of a key, an email or the
   name of a channel is cleaned. The address of a source of the
   library is shown as the library shows it to every user, without its user information, its query and its fragment.
-- The time of a publishing is shown as a day only.
+- The time of a publishing, of a last run and of each run shown is told as a day only: the time of day could tie the bots of one author together.
+
+## The public page of a bot
+
+- A public bot has a page of its own at `/bots-library/<bot id>`, which stays the same when the bot is renamed and is open to everyone with no account. It shows the
+  cover and the image, the name, the tags, the language, the day of the last run, the likes, the mark "Promoted", the author's name and avatar unless the bot is
+  anonymous, the description, the settings that may be shown, laid out to be read and not as a form, and the last runs. Its body is one component, which the
+  preview in the cabinet shows with the same data. The places of the buttons that like and copy the bot stay empty until those tasks fill them.
+- A bot that is not public is **not found** at its address, its owner too; they read it in the cabinet, where the profile has its preview.
+- **The page is hidden with the library**: it is one of the content that an admin can hide ([website](./website.md#what-is-visible)), under the entry of the library. While
+  that is hidden, no address of a bot is found, and an admin who may preview sees it under the notice, not indexed. It has no switch of its own for search engines: it
+  follows the website's one (`SEARCH_INDEXING`).
+- **The day of the last run** is the day the newest finished run of the bot started, a run of its schedule or one started by hand (by its user or by an admin), whatever became
+  of its post: one that failed, found nothing or waited for review counts. A preview, a test run, a test of a channel, a run refused at its start and one still on its way do not.
+  A bot that never ran has none. The library's page (25.3) reads the same day.
+- **The last runs** are a short list (the newest five) that opens and folds: for each its day, how many items its search found, how many of them the post tells of, and the post
+  itself as the channel got it. A run is there only when its post went to a channel and is still there: a run of the schedule or of the hand, whose post at least one
+  message of a channel got and was not taken down (by its user, by an admin or by the retention, which then ends its stay on the page). Never a preview, a test, a post that waits for review, was
+  discarded or expired, a run that failed or found nothing, a post that went to its user's private chat only, nor the media of a post (only its text).
+- **What the post tells.** The text a channel got, in Telegram's HTML, is rebuilt from the formatting a page shows (bold, italic, underline, strike, code, a spoiler, a quote) and links to
+  web pages, and nothing else. A text is cleaned as the rest of the page is: a key, an email, a handle and the name or the id of any channel the run's post went to or the bot posts to now
+  are replaced, and an address in the words is cut to its host. A link to Telegram, or to anything that is not a web page, loses its link and keeps its words; the address of an
+  article, which is what the post is about, stays a link, without its user information, and a link that holds a key or a channel's name is dropped. A link that carries a secret or a signature in its query, or another Telegram address in it, is dropped too. A channel's name, its id
+  and any link to it are never in an answer.
+- **What a post is, here.** A post is shown as its channel got it, so the lines of its [fixed items](./bots.md) and the news it took (from the sources the bot reads, private ones too) are
+  in it, as the readers of the channel read them; what stays out is the data behind them (the headers and the address of a data request, the key). It is shown whether the channel is
+  public or private, and whenever it was sent: the user who publishes a bot shows its last posts, and the page says so to them (25.2). Hiding the library hides its pages and not the API's
+  answers for a public bot, as before; the open routes have no limit of requests of their own, as the others have none.
 
 ## When a bot is public
 
@@ -57,3 +108,16 @@ the cabinet, with the reason it is not seen.
 - Two counts of copies are kept for each public bot: how many copies were made, and by how many users (one for a user, however many copies). A user's copy
   of their own bot counts in neither. Only the admins see the counts of copies; everyone sees the likes.
 - A like or a copy of a user who is erased goes with the account; a copy that someone made stays when its source goes, and names no source.
+
+## The page of the library
+
+A public page of the website at `/bots-library`, in the three languages; a bot's own page is `/bots-library/<bot id>`. Anyone reads it, with no account.
+
+- **What it lists:** the bots that are public by the one rule above, and no other; the search, each filter and each count read the same rule. A bot that is not public is found by none of them.
+- **The search** is a field with a button that has a search icon, over the bot's name, its description and its tags: a part of a word in any case finds a name or a description, and a tag is found when it is the whole text or one of its words.
+- **The filters:** by tags (a bot must have every tag chosen, at most five) and by language, each offering only what the bots that pass the other filter have, with how many. **The order:** the promoted bots always first, by the place the admins gave them; then by likes (the author's own like counts for nothing), by the last run, or by the newest; bots that tie come newest first. Most liked is the order the library opens in.
+- **By pages** of 24 cards, never the whole library; a page past the last shows the last. The choice (search, tags, language, order, page) is in the page's address, so it can be shared and the way back keeps it; the plain address is the library itself, and a search, a filter or a page past the first is kept from the search engines.
+- **A card** shows the bot's image over its cover (the cover is an image or a colour; a bot with neither has a neutral cover, and a picture that cannot be read gives way to the first letter of the name), the name as a link to the bot's page, its tags, the beginning of its description (cut at a word, about 160 characters, cleaned as the public view is), the language, the count of likes with a thumb up, the day of its last run, and the mark "Promoted". It never shows the author.
+- **The last run** of a bot, here and on its page, is the newest run of the bot that finished and that the bot made for real, by its schedule or started by hand. A preview, a test run, a test of a channel and a run that was refused at its start are never one. It is shown as a day (in UTC); a bot with none says it has not run yet.
+- **An empty library** and **a search with no result** say so, and lead on: to making a bot, or back to the whole library.
+- **Hiding.** The page is one of the website's content that an admin makes visible or hides (page visibility), hidden until an admin switches it on. While it is hidden it does not exist for visitors (the same answer as an unknown address, no mention in the sitemap, and none of its words in what a browser is sent), and its links go from every header, the menu and the landing page. While it is visible every header (the website's, the account pages', the cabinet's and the admin area's) has a link to it: an icon with its name for a screen reader and as a tip, to the left of the language picker and the avatar; the website's header and the landing page name it. The search engines follow the one switch.

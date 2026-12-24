@@ -1,5 +1,5 @@
 import type { Logger, SecretCipher } from '@quaerentor/kernel'
-import { createApiKeyRotation } from '../../accounts/index.js'
+import { createApiKeyRotation, createBotApiKeyRotation } from '../../accounts/index.js'
 import { createBotSecrets } from '../../bots/index.js'
 import type { Database } from '../../database/index.js'
 import { createServiceKeyRotation } from '../../service-keys/index.js'
@@ -20,6 +20,7 @@ export const createSecretRotation = (
   new SecretRotation(
     [
       { name: 'user_api_keys', rotate: createApiKeyRotation(database, cipher) },
+      { name: 'bot_api_keys', rotate: createBotApiKeyRotation(database, cipher) },
       { name: 'bot_secrets', rotate: (keyId, size) => createBotSecrets(database, cipher).rotateTokens(keyId, size) },
       {
         name: 'request_secrets',

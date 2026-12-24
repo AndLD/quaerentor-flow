@@ -1,3 +1,4 @@
+import { MemoryBotKeys } from '../../support/memory-bot-keys.js'
 import { jest } from '@jest/globals'
 import { keysAre } from '../../support/key-check.js'
 import { FEED_STATE, type Logger } from '@quaerentor/kernel'
@@ -204,7 +205,7 @@ describe("the runner's work for the library", () => {
     const store = new MemoryLibrary(entry(), entry({ id: 'e2' }))
     const propose = new ProposeTags(
       store as unknown as LibraryRepository,
-      new UserKeys(keys, new FakeCipher(), new RecordingNotifier()),
+      new UserKeys(keys, new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys()),
       models,
       clock,
       log

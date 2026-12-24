@@ -1,3 +1,4 @@
+import { MemoryBotKeys } from '../support/memory-bot-keys.js'
 import { keysAre } from '../support/key-check.js'
 import type { BotConfiguration, Source } from '@quaerentor/contracts'
 import { RUN_TRIGGER, STAGE } from '@quaerentor/kernel'
@@ -111,7 +112,7 @@ describe('the search stage against the stub servers of the sources', () => {
       runs,
       bots,
       new BotSources(
-        runKeysOf(new UserKeys(keys, new FakeCipher(), new RecordingNotifier())),
+        runKeysOf(new UserKeys(keys, new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())),
         new HttpSearchers(
           tavily.url,
           { read: (address) => stubFeedReader.read(address.replace('https:', 'http:')) },

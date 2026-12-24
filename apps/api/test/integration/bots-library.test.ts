@@ -5,6 +5,8 @@ import {
   apiErrorSchema,
   botProfileSchema,
   botSchema,
+  libraryPageSchema,
+  publicBotRunsSchema,
   publicBotSchema,
   type Bot
 } from '@quaerentor/contracts'
@@ -87,6 +89,8 @@ describe("the API's bots library (task 25.1)", () => {
   })
 
   beforeEach(async () => {
+    await database.delivery.deleteMany()
+    await database.run.deleteMany()
     await database.botProfile.deleteMany()
     await database.botVersion.deleteMany()
     await database.bot.deleteMany()
@@ -110,6 +114,18 @@ describe("the API's bots library (task 25.1)", () => {
     expect((await call(BOB, 'GET', `/bots/${bot.id}/profile`)).status).toBe(404)
     expect((await call(BOB, 'PUT', `/bots/${bot.id}/profile`, { published: true })).status).toBe(404)
     expect((await call(ANN, 'GET', '/bots/not-an-id/profile')).status).toBe(404)
+    expect(await database.botProfile.count()).toBe(0)
+  })
+
+  it('says that no image can be kept where no file storage is set, and refuses one with 503 (task 25.2)', async () => {
+    const bot = await create(ANN)
+
+    expect(botProfileSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}/profile`)).body).imagesAvailable).toBe(false)
+    expect(
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile/images/image`, {
+        image: Buffer.from([0xff, 0xd8, 0xff]).toString('base64')
+      })
+    ).toMatchObject({ status: 503, body: { code: API_ERROR_CODE.FilesUnavailable } })
     expect(await database.botProfile.count()).toBe(0)
   })
 
@@ -366,5 +382,170 @@ describe("the API's bots library (task 25.1)", () => {
     expect((await save(Array.from({ length: 11 }, (_tag, index) => `t${String(index)}`))).status).toBe(400)
     expect((await save(['Sport'])).status).toBe(200)
     expect((await database.bot.findUniqueOrThrow({ where: { id: bot.id } })).tagKeys).toEqual(['sport'])
+  })
+
+  describe('the runs of a public bot (task 25.4)', () => {
+    const runAt = new Date('2026-12-23T08:30:00Z')
+    const addRun = async (
+      botId: string,
+      change: { trigger?: string; state?: string; delivery?: string; body?: string }
+    ): Promise<void> => {
+      const runId = crypto.randomUUID()
+      await database.run.create({
+        data: {
+          id: runId,
+          botId,
+          userId: ANN.id,
+          botVersion: 1,
+          trigger: change.trigger ?? 'scheduled',
+          state: change.state ?? 'published',
+          stages: {},
+          createdAt: runAt,
+          updatedAt: runAt
+        }
+      })
+      await database.delivery.create({
+        data: {
+          runId,
+          destinationId: 'main',
+          botId,
+          chat: '@owner_channel',
+          messages: [{ kind: 'text', body: change.body ?? 'A post', id: 1 }],
+          state: change.delivery ?? 'delivered',
+          createdAt: runAt,
+          updatedAt: runAt
+        }
+      })
+    }
+
+    it('are open to everyone, never cached, and hold the posts that a channel got and nothing of the channel', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+      await addRun(bot.id, {
+        body: '<b>Prices</b> <a href="https://t.me/owner_channel/5">post</a> <a href="https://news.example/a?id=1">more</a> @owner_channel'
+      })
+      await addRun(bot.id, { trigger: 'preview' })
+      await addRun(bot.id, { trigger: 'test' })
+      await addRun(bot.id, { state: 'awaiting_review' })
+      await addRun(bot.id, { delivery: 'deleted' })
+
+      for (const visitor of [null, BOB, ANN]) {
+        const read = await call(visitor, 'GET', `/bots-library/bots/${bot.id}/runs`)
+
+        expect(read.status).toBe(200)
+        expect(read.headers.get('cache-control')).toBe('no-store')
+        expect(publicBotRunsSchema.parse(read.body).runs).toEqual([
+          {
+            day: '2026-12-23T00:00:00.000Z',
+            found: 0,
+            taken: 0,
+            post: ['<b>Prices</b> post <a href="https://news.example/a?id=1">more</a> [hidden]']
+          }
+        ])
+        for (const word of NEVER) expect(read.text).not.toContain(word)
+      }
+      expect(publicBotSchema.parse((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).body).lastRunAt).toBe(
+        '2026-12-23T00:00:00.000Z'
+      )
+    })
+
+    it('are read by the owner of a bot that is not public yet, for the preview of its page, and by no one else', async () => {
+      const bot = await create(ANN)
+      await addRun(bot.id, { body: 'Post to @owner_channel' })
+
+      const read = await call(ANN, 'GET', `/bots/${bot.id}/profile/preview/runs`)
+
+      expect(read.status).toBe(200)
+      expect(publicBotRunsSchema.parse(read.body).runs).toHaveLength(1)
+      for (const word of NEVER) expect(read.text).not.toContain(word)
+      expect((await call(BOB, 'GET', `/bots/${bot.id}/profile/preview/runs`)).status).toBe(404)
+      expect((await call(null, 'GET', `/bots/${bot.id}/profile/preview/runs`)).status).toBe(401)
+    })
+
+    it('are not found for a bot that is not public, for its owner too, nor for an id that is none', async () => {
+      const bot = await create(ANN)
+      await addRun(bot.id, {})
+
+      for (const visitor of [null, ANN]) {
+        expect((await call(visitor, 'GET', `/bots-library/bots/${bot.id}/runs`)).status).toBe(404)
+      }
+      expect((await call(null, 'GET', '/bots-library/bots/not-an-id/runs')).status).toBe(404)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+      await database.botProfile.update({ where: { botId: bot.id }, data: { blockedAt: new Date() } })
+      expect((await call(null, 'GET', `/bots-library/bots/${bot.id}/runs`)).status).toBe(404)
+    })
+  })
+
+  describe('the list (task 25.3)', () => {
+    const search = (body: unknown, user: SignedInUser | null = null): ReturnType<typeof call> =>
+      call(user, 'POST', '/bots-library/search', body)
+
+    it('lists the public bots to everyone, as cards with nothing of the author or the settings, and never caches the answer', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, {
+        published: true,
+        description: 'Daily news at https://t.me/own?k=KEY'
+      })
+      const hidden = await create(BOB)
+      await call(BOB, 'PUT', `/bots/${hidden.id}/profile`, { description: 'Not published' })
+
+      for (const visitor of [null, BOB, ANN]) {
+        const answer = await search({}, visitor)
+        const page = libraryPageSchema.parse(answer.body)
+
+        expect(answer.status).toBe(200)
+        expect(answer.headers.get('cache-control')).toBe('no-store')
+        expect(page.cards).toEqual([
+          {
+            id: bot.id,
+            name: 'News',
+            tags: ['News', 'Ukraine'],
+            description: 'Daily news at t.me',
+            language: 'uk',
+            image: null,
+            coverImage: null,
+            coverColor: null,
+            lastRunDay: null,
+            likes: 0,
+            promoted: false
+          }
+        ])
+        expect(page).toMatchObject({ total: 1, page: 1 })
+        expect(page.tags).toEqual([
+          { tag: 'news', count: 1 },
+          { tag: 'ukraine', count: 1 }
+        ])
+        for (const word of [...NEVER, 'Ann Smith', 'ann@example.com', ANN.id, 'KEY']) {
+          expect(answer.text).not.toContain(word)
+        }
+      }
+    })
+
+    it('searches by the words, the tags and the language, and takes a bot out when it is switched off', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+
+      expect(libraryPageSchema.parse((await search({ text: 'new' })).body).total).toBe(1)
+      expect(libraryPageSchema.parse((await search({ tags: ['ukraine'] })).body).total).toBe(1)
+      expect(libraryPageSchema.parse((await search({ tags: ['ukraine', 'sport'] })).body).total).toBe(0)
+      expect(libraryPageSchema.parse((await search({ language: 'en' })).body).total).toBe(0)
+
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: false })
+
+      const page = libraryPageSchema.parse((await search({ text: 'new' })).body)
+      expect(page).toMatchObject({ cards: [], total: 0, tags: [], languages: [] })
+    })
+
+    it('refuses a search that is not one', async () => {
+      for (const body of [
+        { page: 0 },
+        { order: 'random' },
+        { language: 'de' },
+        { text: 'x'.repeat(101) },
+        { extra: 1 }
+      ]) {
+        expect((await search(body)).status).toBe(400)
+      }
+    })
   })
 })

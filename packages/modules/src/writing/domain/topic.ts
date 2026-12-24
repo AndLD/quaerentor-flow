@@ -14,5 +14,7 @@ export interface Topic {
   readonly name: string
   readonly icon?: string
   readonly note?: string
+  /** The most items of the topic one post lists (the whole topic, when it is shown in parts); none when the topic has no limit of its own (I-189). */
+  readonly itemLimit?: number
   readonly parts: readonly TopicPart[]
 }

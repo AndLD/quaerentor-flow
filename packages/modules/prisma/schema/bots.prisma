@@ -19,11 +19,15 @@ model Bot {
   versions       BotVersion[]
   draft          BotDraft?
   secrets        BotSecret[]
+  /// The bot's own keys of the providers, beside the user's (task I-188)
+  apiKeys        BotApiKey[]
   requestSecrets RequestSecret[]
   runs           Run[]
   connection     ChannelConnection?
   /// The tags of the newest version, each trimmed and in lower case, so that the bots library finds a bot by one (task 25.1); kept by the saves
   tagKeys        String[]        @default([]) @map("tag_keys")
+  /// The language of the newest version's settings, kept by the saves, so that the bots library lists by it (task 25.3); none for a bot not saved since
+  language       String?
   /// The bot's public profile, once its user made one (task 25.1)
   profile        BotProfile?
   likes          BotLike[]
@@ -34,6 +38,7 @@ model Bot {
 
   @@index([userId])
   @@index([tagKeys], type: Gin)
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "bots_name_trgm_idx")
   @@map("bots")
 }
 

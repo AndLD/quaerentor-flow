@@ -7,7 +7,7 @@ import {
   type TemplateDraft,
   withPost
 } from '../../src/lib/bots/post-draft'
-import { type PostProblems, postProblemsOf } from '../../src/lib/bots/post-problems'
+import { type PostProblems, postProblemsOf, topicLimitField } from '../../src/lib/bots/post-problems'
 import { richConfiguration as rich } from './bot-fixture'
 
 const draft = postDraftOf(rich)
@@ -87,6 +87,28 @@ describe("a bot's post in the editor", () => {
 
     expect(saved).toMatchObject({ itemLimit: 5, languageNotes: ['Plain words', 'No calques'] })
     expect(postDraftOf(saved)).toMatchObject({ itemLimit: '5', languageNotes: 'Plain words\nNo calques' })
+  })
+
+  it('saves the limit of a topic only when it is set, and reads an absent one as empty (I-189)', () => {
+    const [first, ...others] = draft.topics
+    if (first === undefined) throw new Error('The fixture has a topic')
+    const limited = withPost(rich, { ...draft, topics: [{ ...first, itemLimit: ' 4 ' }, ...others] })
+
+    expect(limited.topics[0]).toMatchObject({ itemLimit: 4 })
+    expect(limited.topics.slice(1).map((topic) => 'itemLimit' in topic)).toEqual(others.map(() => false))
+    expect(postDraftOf(limited).topics.map(({ itemLimit }) => itemLimit)).toEqual(['4', ...others.map(() => '')])
+    // The stored settings of a topic with no limit hold no such field, so that the version before reads them
+    expect(withPost(rich, draft).topics.map((topic) => 'itemLimit' in topic)).toEqual(rich.topics.map(() => false))
+  })
+
+  it('refuses a limit of a topic that the contract does not take, naming the topic', () => {
+    const [first, ...others] = draft.topics
+    if (first === undefined) throw new Error('The fixture has a topic')
+    for (const itemLimit of ['0', '1.5', '301', 'x'])
+      expect(problemsOf({ ...draft, topics: [{ ...first, itemLimit }, ...others] })).toEqual({
+        [topicLimitField(first.id)]: 'itemLimit'
+      })
+    expect(problemsOf({ ...draft, topics: [{ ...first, itemLimit: '300' }, ...others] })).toEqual({})
   })
 
   it('refuses a number of items that the contract does not take', () => {

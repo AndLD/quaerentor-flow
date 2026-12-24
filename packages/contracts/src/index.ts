@@ -304,6 +304,26 @@ export {
   type LimitPresetList,
   type SaveLimitPreset
 } from './admin/limit-presets.js'
+export {
+  saveUserTagSchema,
+  USER_TAG_COLOUR,
+  USER_TAG_COLOURS,
+  USER_TAG_TITLE_MAX,
+  USER_TAGS_FILTER_MAX,
+  userTagColourSchema,
+  userTagDeletedSchema,
+  userTagListSchema,
+  userTagSchema,
+  userTagsOfUserSchema,
+  userTagWithUsersSchema,
+  type SaveUserTag,
+  type UserTag,
+  type UserTagColour,
+  type UserTagDeleted,
+  type UserTagList,
+  type UserTagsOfUser,
+  type UserTagWithUsers
+} from './admin/user-tags.js'
 export { UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
 export {
   limitSchema,
@@ -638,6 +658,7 @@ export {
   apiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
+  botsWithOwnKeysSchema,
   destinationTokenSchema,
   destinationTokenStatusSchema,
   type ApiKey,
@@ -645,6 +666,7 @@ export {
   type ApiKeyProvider,
   type ApiKeyState,
   type ApiKeyStatus,
+  type BotsWithOwnKeys,
   type DestinationToken,
   type DestinationTokenStatus
 } from './bots/secrets.js'
@@ -900,19 +922,44 @@ export {
   MAX_TAG_LENGTH,
   MAX_TAGS_OF_A_BOT,
   PUBLISH_BLOCK,
+  BOT_IMAGE_SLOT,
+  botImageSlotSchema,
   botProfileSchema,
   publicAuthorSchema,
+  publicBotRunsSchema,
   publicBotSchema,
+  publicRunSchema,
   publicSettingsSchema,
   publicTemplateSchema,
+  tagSuggestionsSchema,
   updateBotProfileSchema,
+  type BotImageSlot,
   type BotProfile,
   type BotReviewState,
   type CoverColor,
   type PublicAuthor,
   type PublicBot,
+  type PublicBotRuns,
+  type PublicRun,
   type PublicSettings,
   type PublicTemplate,
   type PublishBlock,
+  type TagSuggestions,
   type UpdateBotProfile
 } from './bots-library/bots-library.js'
+export {
+  CARD_DESCRIPTION_LENGTH,
+  LIBRARY_ORDER,
+  LIBRARY_PAGE_SIZE,
+  LIBRARY_TAG_CHOICES,
+  MAX_LIBRARY_SEARCH_LENGTH,
+  MAX_LIBRARY_TAGS,
+  libraryPageSchema,
+  librarySearchSchema,
+  publicBotCardSchema,
+  type LibraryOrder,
+  type LibraryPage,
+  type LibrarySearch,
+  type LibrarySearchInput,
+  type PublicBotCard
+} from './bots-library/library-list.js'

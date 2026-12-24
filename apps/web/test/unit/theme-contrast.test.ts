@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { contrast } from '../support/contrast'
 
 // The theme's colours (I-148, I-165): white text on the primary fill, the primary used as a mark on the page, red text and green text reach WCAG AA (4.5:1 for text)
 // in the light and in the dark theme, with the tokens as globals.css names them
@@ -14,17 +15,6 @@ const blocks = (): { light: string; dark: string } => {
 
 const token = (block: string, name: string): string | undefined =>
   new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(block)?.[1]
-
-const channel = (hex: string, from: number): number => {
-  const value = parseInt(hex.slice(from, from + 2), 16) / 255
-  return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
-}
-const luminance = (hex: string): number =>
-  0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5)
-const contrast = (a: string, b: string): number => {
-  const [x, y] = [luminance(a), luminance(b)]
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
-}
 
 const themes = (): { name: string; get: (token: string) => string }[] => {
   const { light, dark } = blocks()

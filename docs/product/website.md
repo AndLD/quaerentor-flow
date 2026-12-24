@@ -58,7 +58,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 ## What is visible
 
 - Some public pages, or sections of a page, can be **hidden**: an admin with `content.visibility` makes each visible or hides it, at once and with no deployment. The list of what can be hidden is fixed by the
-  service; its first entry is the page of the social project. New content of the list is hidden until an admin makes it visible, and content whose state cannot be read is hidden.
+  service; its first entry is the page of the social project, and the bots library (its page and the page of each public bot under it, [the bots library](./bots-library.md#the-public-page-of-a-bot)) is the second. New content of the list is hidden until an admin makes it visible, and content whose state cannot be read is hidden.
 - To a visitor, hidden content does not exist: its page is not found (the same page as for an address that nothing serves), no link, card or sitemap names it, the public API does not list it, and its pictures and videos are not served, by their own address either.
 - An admin with `content.preview` sees it at its address, under a notice that visitors do not see, and the search engines are told not to index it. Every change is in the audit log.
 - Nothing keeps hidden content visible: the pages are read at every request, the API's answer is never cached, and a picture or a video is asked again each time it is used, so that hiding takes it away at once.

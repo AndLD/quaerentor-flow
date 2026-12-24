@@ -63,7 +63,7 @@ export default async function BotPage({
   if (found === UNREADABLE_BOT) return <UnreadableBot back={<BackToBots />} />
   const { bot, lastRun, runs } = found
   // The test mode is for a bot that cannot run at work yet: no channel of its own, or no key of its user's
-  const offered = bot.configuration.destinations.length === 0 || !(await hasOwnGeminiKey())
+  const offered = bot.configuration.destinations.length === 0 || !(await hasOwnGeminiKey(botId))
   const test = offered ? await Promise.all([readTestMode(), readRuns(botId), readTestRefusal(botId)]) : null
   // A bot on its way to real work says which steps are left; one with no channel and no digest is not on it yet
   const facts = await readGuideFacts(bot)

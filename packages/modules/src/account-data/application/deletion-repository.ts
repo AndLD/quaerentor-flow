@@ -30,6 +30,8 @@ export interface DeletionRepository {
 export interface ErasureStore {
   /** The key of the user's avatar in the file storage, or nothing. */
   avatarKeyOf(userId: string): Promise<string | null>
+  /** The keys of the pictures of the public profiles of every bot of the user, the deleted ones too (task 25.2). */
+  botImageKeysOf(userId: string): Promise<readonly string[]>
   /**
    * Erases the user and what is theirs in one transaction that holds the deletion's row, so that a cancel at the same moment wins or loses
    * as a whole. Only a deletion whose time has come at `due` counts. False when there is nothing to erase: the deletion is gone (cancelled,

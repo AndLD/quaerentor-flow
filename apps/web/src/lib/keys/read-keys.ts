@@ -1,4 +1,4 @@
-import type { ApiKeyStatus } from '@quaerentor/contracts'
+import type { ApiKeyStatus, BotsWithOwnKeys } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
@@ -6,4 +6,17 @@ import { createServerApi } from '@/lib/api/server-client'
 export async function readKeys(): Promise<ApiKeyStatus[]> {
   const api = await createServerApi()
   return (await answerOf(await api.GET('/account/keys'), 'the keys')).keys
+}
+
+/** The bots of the signed-in visitor that have a key of their own, which the account's page says do not use its key (I-188). */
+export async function readBotsWithOwnKeys(): Promise<BotsWithOwnKeys['bots']> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/account/keys/bots'), 'the bots with keys of their own')).bots
+}
+
+/** A bot's own keys, by their hints and states (I-188). */
+export async function readBotKeys(botId: string): Promise<ApiKeyStatus[]> {
+  const api = await createServerApi()
+  const answer = await api.GET('/bots/{botId}/keys', { params: { path: { botId } } })
+  return (await answerOf(answer, "the bot's keys")).keys
 }

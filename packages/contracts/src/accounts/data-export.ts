@@ -112,6 +112,8 @@ const exportedBotSchema = z.object({
   destinationTokens: z.array(secretTraceSchema.extend({ destinationId: z.string() })),
   /** The secrets of the bot's data requests. */
   requestSecrets: z.array(secretTraceSchema.extend({ name: z.string() })),
+  /** The providers of which the bot has a key of its own (I-188): the hint and the dates, never the key. */
+  apiKeys: z.array(secretTraceSchema.extend({ provider: z.string() })),
   runs: z.array(exportedRunSchema),
   items: z.array(itemSchema),
   posts: z.array(writtenPostSchema),
@@ -216,7 +218,9 @@ export const dataExportSchema = earlierExportSchema.extend({
   /** The reminders the service sent to the user's private chat of Telegram (task 21.12): which, and when. */
   setupReminders: z.array(z.object({ kind: z.string(), sentAt: z.iso.datetime() })).optional(),
   /** The versions of the terms of use and the privacy policy the user accepted (task 14.5), the oldest first. */
-  legalAcceptances: z.array(acceptedLegalSchema).optional()
+  legalAcceptances: z.array(acceptedLegalSchema).optional(),
+  /** The tags the admins put on the user (task 13.20): their title and colour, and when each was put; they are never shown to the user in the cabinet. */
+  userTags: z.array(z.object({ title: z.string(), colour: z.string(), putAt: z.iso.datetime() })).optional()
 })
 
 /** Reads a file of this version or of the earlier one, which had no notifications. */

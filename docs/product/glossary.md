@@ -12,7 +12,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **admin bot** | `AdminBot` | – | the first version's Telegram bot through which the owner read statistics and took posts down; the admin area replaces it |
 | **alarm chat** | `adminChatId` | admin chat | the admins' private chat in Telegram, to which the service posts its alarms |
 | **anonymous bot** | `anonymous` | – | a public bot whose author is not named: no public answer tells who made it, nor that two bots have one author |
-| **API key** | `ApiKey` | user's key | a user's own key of the search service or of the language model, with which their bots run; kept encrypted, shown by a masked hint |
+| **API key** | `ApiKey` | user's key | a user's own key of the search service or of the language model, with which their bots run; kept encrypted, shown by a masked hint; a bot may have its own beside the account's ([the keys of a bot](./accounts.md#the-keys-of-a-bot)) |
 | **audit log** | `AuditEntry` | – | the record of every action of an admin: who did what to which object, and when |
 | **block** | `blocked` | – | an admin's stop of an account: its user cannot sign in, and its bots do not run, until an admin unblocks it |
 | **bot** | `Bot` | user's bot | what a user creates to gather items by its criteria on its schedule and publish them as posts to its destinations |
@@ -48,7 +48,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **maintenance** | `Maintenance` | maintenance mode | a time when the website shows the maintenance page, scheduled and announced or started at once; admins pass through |
 | **multi-factor sign-in** | `mfa` | – | a second step of signing in; an option of every user and required of every admin |
 | **news** | – | – | the subject of the owner's bot: news about Ukraine, international news that concerns Ukraine included |
-| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default, at most 300 |
+| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default, at most 300; a topic may have one of its own (`itemLimit` of the topic), empty by default |
 | **notification** | `Notification` | – | a message of the service to a user or an admin, in the website at once and in some cases by email, switched off by group or event |
 | **outlet** | `Outlet` | – | a site whose items the runs keep, known by its registrable domain, in the library of sources |
 | **owner** | `BotOwner` | – | the user a bot belongs to, whose plan and keys its runs use; "the owner" of the service is another person, who runs it |
@@ -74,7 +74,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **service's Telegram bot** | – | – | the service's own Telegram bot, which writes to users' private chats; not the alarm's, and not a user's |
 | **source** | `Source` | – | a service or feed that finds items for a query: the search, a feed, or a user's data request |
 | **super-admin** | `SUPER_ADMIN` | – | the role that holds every permission and cannot be deleted or emptied; the owner holds it first |
-| **tag** | `tags` | bot tag | a short word in a bot's settings by which the bots library finds the bot; the same tag in another case is one tag |
+| **tag** | `tags` | bot tag | a short word in a bot's settings by which the bots library finds the bot; the same tag in another case is one tag. Not a user tag |
 | **template** | `PostTemplate` | – | the description of a post's header, topics, item lines, formatting and media, one per destination |
 | **generated line** | `GeneratedLine`, `generatedText` | – | the one line of the template's footer whose text the language model writes anew for every post by the user's prompt, with a fixed fallback |
 | **topic** | `Topic` | – | one group of a bot's topic list; each item belongs to one, and the post lists the items by topic |
@@ -86,4 +86,5 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **trial** | `Trial` | – | seven days of Pro for a new account, without a card, run by the service; one per account |
 | **user** | `User` | account | a person with an account of the service, signed in with an email and a password, Google, or both linked |
 | **user cap** | `userCap` | cap | the number of accounts that open by themselves; the next people join the waiting list |
+| **user tag** | `UserTag` | tag of a user | a labelled colour the admins put on a user, with a title (once, in any case) and one of a fixed list of colours, to find and filter users by; the user does not see it. Not the tag of a bot |
 | **waiting list** | `Waitlist` | – | the people who signed up and wait for an admin's approval |

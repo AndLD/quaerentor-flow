@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals'
-import { CONTENT_KEY, PERMISSION, type Permission } from '@quaerentor/contracts'
+import { CONTENT_KEY, CONTENT_KEYS, PERMISSION, type Permission } from '@quaerentor/contracts'
 import type { Logger } from '@quaerentor/kernel'
 import { USER_ACCESS, type User } from '../../src/accounts/index.js'
 import type { ContentVisibilityRepository } from '../../src/site/application/content-visibility-repository.js'
@@ -62,7 +62,9 @@ describe('the visibility of the public content', () => {
     repository.failing = true
     const { content, logged } = contentOf(repository)
     expect(await content.accessFor(undefined)).toEqual({ entries: [] })
-    expect(await content.accessFor('known')).toEqual({ entries: [{ key: KEY, access: 'preview' }] })
+    expect(await content.accessFor('known')).toEqual({
+      entries: CONTENT_KEYS.map((key) => ({ key, access: 'preview' }))
+    })
     expect(logged).toHaveBeenCalled()
     await expect(content.states(true)).rejects.toThrow('the store is down')
   })
@@ -82,7 +84,9 @@ describe('the visibility of the public content', () => {
   it('previews a hidden entry for an admin who may, and shows a visible one as visible to all', async () => {
     const repository = new MemoryRepository()
     const { content } = contentOf(repository)
-    expect(await content.accessFor('known')).toEqual({ entries: [{ key: KEY, access: 'preview' }] })
+    expect(await content.accessFor('known')).toEqual({
+      entries: CONTENT_KEYS.map((key) => ({ key, access: 'preview' }))
+    })
     const made = await content.set(KEY, true, ADMIN_ID)
     expect(made).toEqual({
       key: KEY,
@@ -135,8 +139,8 @@ describe('the visibility of the public content', () => {
   it('lists an entry that no admin switched as hidden, with no time and no one', async () => {
     const { content } = contentOf(new MemoryRepository())
 
-    expect((await content.states(true)).entries).toEqual([
-      { key: KEY, visible: false, changedAt: null, changedBy: null }
-    ])
+    expect((await content.states(true)).entries).toEqual(
+      CONTENT_KEYS.map((key) => ({ key, visible: false, changedAt: null, changedBy: null }))
+    )
   })
 })

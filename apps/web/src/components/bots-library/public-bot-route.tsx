@@ -1,0 +1,40 @@
+import { CONTENT_ACCESS, type ContentAccessKind } from '@quaerentor/contracts'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import type { JSX } from 'react'
+import { HiddenContentNotice } from '@/components/site/hidden-content-notice'
+import { readPublicBot } from '@/lib/bots-library/read-public-bot'
+import { PublicBotView } from './public-bot-view'
+
+/** The longest description that the head of the page holds. */
+const MAX_META_DESCRIPTION = 160
+
+/** The name and the description of the bot; a page that an admin previews is not indexed. A bot that is not public has none: its page is not found. */
+export async function publicBotMetadata(access: ContentAccessKind, botId: string): Promise<Metadata> {
+  const page = await readPublicBot(botId)
+  if (page === null) return {}
+  const { name, description } = page.bot
+  return {
+    title: name,
+    ...(description !== '' && { description: description.slice(0, MAX_META_DESCRIPTION) }),
+    ...(access === CONTENT_ACCESS.Preview && { robots: { index: false, follow: false } })
+  }
+}
+
+/** The page of a public bot, for those who may open the bots library: under a notice for an admin who previews it. A bot that is not public is not found. */
+export async function PublicBotRoute({
+  access,
+  botId
+}: {
+  access: ContentAccessKind
+  botId: string
+}): Promise<JSX.Element> {
+  const page = await readPublicBot(botId)
+  if (page === null) notFound()
+  return (
+    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+      {access === CONTENT_ACCESS.Preview && <HiddenContentNotice />}
+      <PublicBotView bot={page.bot} runs={page.runs} />
+    </div>
+  )
+}

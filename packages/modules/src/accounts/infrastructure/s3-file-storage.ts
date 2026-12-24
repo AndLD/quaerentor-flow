@@ -11,6 +11,7 @@ import { FILES_TIMEOUT_MS, type FileStorageSettings } from './file-storage-setti
 
 /** An S3-compatible bucket behind the `FileStorage` port. */
 export class S3FileStorage implements FileStorage {
+  readonly keeps = true
   private readonly client: S3Client
 
   constructor(private readonly settings: FileStorageSettings) {

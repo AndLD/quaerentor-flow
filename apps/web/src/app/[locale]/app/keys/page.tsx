@@ -1,9 +1,10 @@
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { KeyCard } from '@/components/keys/key-card'
+import { KeysNotes } from '@/components/keys/keys-notes'
 import { Link } from '@/i18n/navigation'
 import { KEY_PROVIDERS } from '@/lib/keys/providers'
-import { readKeys } from '@/lib/keys/read-keys'
+import { readBotsWithOwnKeys, readKeys } from '@/lib/keys/read-keys'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
 
@@ -25,14 +26,16 @@ function KeysTitle(): JSX.Element {
 export default async function KeysPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   await requireAccount(locale, AREA_PATH.Cabinet)
-  const keys = await readKeys()
+  const [keys, bots] = await Promise.all([readKeys(), readBotsWithOwnKeys()])
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <KeysTitle />
+      <KeysNotes />
       {KEY_PROVIDERS.map((provider) => (
         <KeyCard
           key={provider.provider}
           {...provider}
+          ownedBy={bots.filter(({ providers }) => providers.includes(provider.provider))}
           status={keys.find((status) => status.provider === provider.provider) ?? null}
         />
       ))}

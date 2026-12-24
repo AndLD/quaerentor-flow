@@ -20,6 +20,8 @@ import { signedIn, signedInWithSecondFactor, stubIdentity, type SignedInUser } f
 import { createTestDatabase } from './support/test-database.js'
 
 const SOCIAL = CONTENT_KEY.SocialProject
+/** What an admin who previews is told while no entry was switched: every entry, as a preview. */
+const ALL_PREVIEWED = CONTENT_KEYS.map((key) => ({ key, access: 'preview' }))
 
 describe("the API's public content that admins make visible (task 14.14)", () => {
   let app: INestApplication
@@ -98,7 +100,9 @@ describe("the API's public content that admins make visible (task 14.14)", () =>
     expect(await seen(OTHER_ADMIN)).toEqual([])
     const listed = contentStateListSchema.parse((await call(OWNER, 'GET', '/admin/content')).body)
     expect(listed.entries.map(({ key }) => key)).toEqual(CONTENT_KEYS)
-    expect(listed.entries).toEqual([{ key: SOCIAL, visible: false, changedAt: null, changedBy: null }])
+    expect(listed.entries).toEqual(
+      CONTENT_KEYS.map((key) => ({ key, visible: false, changedAt: null, changedBy: null }))
+    )
   })
 
   it('gives the two permissions to the super-admin and to no other role by itself', async () => {
@@ -113,8 +117,8 @@ describe("the API's public content that admins make visible (task 14.14)", () =>
   })
 
   it('shows every entry as a preview to an admin who holds content.preview, and to no one else', async () => {
-    expect(await seen(OWNER)).toEqual([{ key: SOCIAL, access: 'preview' }])
-    expect(await seen(PREVIEWER)).toEqual([{ key: SOCIAL, access: 'preview' }])
+    expect(await seen(OWNER)).toEqual(ALL_PREVIEWED)
+    expect(await seen(PREVIEWER)).toEqual(ALL_PREVIEWED)
     expect(await seen(PREVIEWER_WITHOUT_CODE)).toEqual([])
     const answer = await call(PREVIEWER, 'GET', '/site/content')
     expect(answer.headers.get('cache-control')).toBe('no-store')
@@ -124,7 +128,7 @@ describe("the API's public content that admins make visible (task 14.14)", () =>
   it('stops previewing for an admin who is blocked, and for a session that ended', async () => {
     const blocked = await signedInWithSecondFactor(url, cognito, 'blocked@example.com')
     await give(blocked, await roleFor('blocked previewers', [PERMISSION.ContentPreview]))
-    expect(await seen(blocked)).toEqual([{ key: SOCIAL, access: 'preview' }])
+    expect(await seen(blocked)).toEqual(ALL_PREVIEWED)
     await database.user.update({ where: { id: blocked.id }, data: { access: 'blocked' } })
     expect(await seen(blocked)).toEqual([])
     expect(await seen({ id: blocked.id, cookie: 'session=not-a-session' })).toEqual([])
@@ -163,13 +167,15 @@ describe("the API's public content that admins make visible (task 14.14)", () =>
     expect(made.changedAt).not.toBeNull()
     expect(await seen(null)).toEqual([{ key: SOCIAL, access: 'visible' }])
     expect(await seen(ANN)).toEqual([{ key: SOCIAL, access: 'visible' }])
-    expect(await seen(PREVIEWER)).toEqual([{ key: SOCIAL, access: 'visible' }])
+    expect(await seen(PREVIEWER)).toEqual(
+      CONTENT_KEYS.map((key) => ({ key, access: key === SOCIAL ? 'visible' : 'preview' }))
+    )
 
     const hidden = contentStateSchema.parse((await set(OWNER, false)).body)
     expect(hidden).toMatchObject({ visible: false, changedBy: { id: OWNER.id, email: 'owner@example.com' } })
     expect(await seen(null)).toEqual([])
     expect(await seen(ANN)).toEqual([])
-    expect(await seen(PREVIEWER)).toEqual([{ key: SOCIAL, access: 'preview' }])
+    expect(await seen(PREVIEWER)).toEqual(ALL_PREVIEWED)
     const listed = contentStateListSchema.parse((await call(PREVIEWER, 'GET', '/admin/content')).body)
     // An admin who may only preview learns when it was switched, not by whom
     expect(listed.entries[0]).toMatchObject({ visible: false, changedBy: null })

@@ -55,6 +55,7 @@ export class PrismaDataExportReader implements DataExportReader {
               orderBy: [{ acceptedAt: 'asc' }, { document: 'asc' }, { id: 'asc' }],
               select: ACCEPTED_LEGAL_COLUMNS
             },
+            userTags: { select: { createdAt: true, tag: { select: { title: true, colour: true } } } },
             setupMarks: { orderBy: [{ at: 'asc' }, { step: 'asc' }], select: { step: true, at: true } },
             setupReminders: { orderBy: [{ at: 'asc' }, { kind: 'asc' }], select: { kind: true, at: true } },
             email: true,
@@ -79,6 +80,7 @@ export class PrismaDataExportReader implements DataExportReader {
             draft: true,
             secrets: { select: { destinationId: true, ...SECRET_TRACE }, orderBy: { destinationId: 'asc' } },
             requestSecrets: { select: { name: true, ...SECRET_TRACE }, orderBy: { name: 'asc' } },
+            apiKeys: { select: { provider: true, ...SECRET_TRACE }, orderBy: { provider: 'asc' } },
             runs: {
               orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
               include: { runCandidates: { orderBy: { position: 'asc' } } }
@@ -143,6 +145,12 @@ export class PrismaDataExportReader implements DataExportReader {
           }),
           ...(user.legalAcceptances.length > 0 && { legalAcceptances: acceptedLegalOf(user.legalAcceptances) }),
           ...(user.testClosure && { testModeClosedAt: iso(user.testClosure.closedAt) }),
+          // What the admins noted of the person: it is data about them, though they never read it in the cabinet
+          ...(user.userTags.length > 0 && {
+            userTags: user.userTags
+              .map(({ createdAt, tag }) => ({ title: tag.title, colour: tag.colour, putAt: iso(createdAt) }))
+              .sort((a, b) => a.title.localeCompare(b.title))
+          }),
           ...(user.setupMarks.length > 0 && {
             setupSteps: user.setupMarks.map(({ step, at }) => ({ step, reachedAt: iso(at) }))
           }),
@@ -208,6 +216,11 @@ export class PrismaDataExportReader implements DataExportReader {
             })),
             requestSecrets: bot.requestSecrets.map(({ createdAt, updatedAt, ...secret }) => ({
               ...secret,
+              createdAt: iso(createdAt),
+              updatedAt: iso(updatedAt)
+            })),
+            apiKeys: bot.apiKeys.map(({ createdAt, updatedAt, ...key }) => ({
+              ...key,
               createdAt: iso(createdAt),
               updatedAt: iso(updatedAt)
             })),

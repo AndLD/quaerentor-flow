@@ -31,6 +31,8 @@ export const topicSchema = z
     name: text,
     icon: text.optional(),
     note: text.optional(),
+    /** The most items of this topic one post lists (I-189); absent when its user set none, and then only the post's limit counts. */
+    itemLimit: positiveWhole.max(MAX_ITEM_LIMIT, `must be at most ${String(MAX_ITEM_LIMIT)}`).optional(),
     parts: z.array(z.strictObject({ id, name: text })).default([]),
     fixedItems: z.array(fixedItemSchema).default([])
   })
