@@ -2170,3 +2170,66 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 25.4
 - **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 26
+
+### 2026-12-24 18:55 — step 10b started
+- **Unit:** I-188
+- **Executor:** session, started on the owner's message ("Yes, start I-188 and I-189 as app sessions") · **Worker:** `local_fbb69066-11f2-4243-95cb-f8042e9c2429` (f6-r26-i-188) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:55 — step 10b started
+- **Unit:** I-189
+- **Executor:** session, started on the owner's message ("Yes, start I-188 and I-189 as app sessions") · **Worker:** `local_13a0f954-aaf4-4ed1-9f36-2edab44ccae7` (f6-r26-i-189) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 20:20 — step 10b ended: partial
+- **Unit:** 25.2
+- **Status:** done but for the preview, #678 (5f85797d) merged, its tree equal to its branch, the required checks green
+- **Deviation:** the preview of the card and of the page is left out as the brief said, since neither component was on `develop`; its route `GET /bots/{id}/profile/preview` is built and tested. No page was looked at in a browser. The worker once pointed git's hooks at nothing to commit, was refused, and made the commit again with the hooks
+- **Usage:** 5-hour 85% (resets 2026-12-24T19:10:00Z) · weekly 59%
+
+### 2026-12-24 20:20 — decision D1: the preview of 25.2 goes to the worker of 25.5
+- **Choice:** 25.5 is the smallest unit of row 27 and works on the same card and page; it adds the preview and the link "See it in the library" to the bot's profile in the cabinet · **Decided by:** orchestrator; the worker's advice had no name for it
+- **For the note of `0.2.8`:** the pictures of the bots need `FILES_*` set on production; without it the page offers the colours only
+
+### 2026-12-24 20:32 — step 10b ended: partial
+- **Unit:** 13.20
+- **Status:** done, #675 (d18a696d) merged, its tree equal to its branch, the required checks green
+- **Deviation:** no Opus review, since it adds no permission and changes no guard; accepted, the routes use `users.view` and `users.manage` (D1). The filter by several tags lists the users who hold all of them, the worker's reading (D1, taken)
+- **For 25.10:** the port `USER_TAG_READER` (`tagsOf`, `all`) in `packages/modules/src/user-tags`
+- **Seen:** the machine's load reached 60 to 80 with six workers, and the push hook's integration tests ran out of their 30 s of setting up
+
+### 2026-12-24 21:03 — step 10b ended: partial
+- **Unit:** I-189
+- **Status:** done, #680 (b3cbfc52) merged, its tree equal to its branch, the required checks green
+- **Deviation:** the pull request was opened after the first working push and not as a draft claim
+- **For the note of `0.2.8`:** a topic's limit is stored only when set, so `0.2.7` refuses only the bots that have one; the SQL of the way back is in the issue's log and was never run on a copy
+
+### 2026-12-24 21:15 — step 10b ended: partial
+- **Unit:** I-188
+- **Status:** done, #679 (4b9200b8) merged, its tree equal to its branch, the required checks green; its Opus review found no leak and no fallback, and its four findings of weight are mended
+- **Deviation:** the pages were not looked at by eye; the handing over of a bot is only specified, with its keys deleted, and is not built
+- **For the note of `0.2.8`:** after going back to `0.2.7` a bot with keys of its own runs silently on the account's keys; its keys stay for the return, but `0.2.7` does not rotate them, so the old private key is kept until `0.2.8` has rotated `bot_api_keys`
+- **For 13.21:** the source is added in `chooseKey` and `KEY_SOURCE`
+
+### 2026-12-24 21:32 — step 10b ended: partial
+- **Unit:** 25.3
+- **Status:** done, #681 (4e31342f) merged, its tree equal to its branch, the required checks green; the claim #677 is closed as replaced by it, its branch kept
+- **Decisions D1,** all read with the worker's report: the last run is a finished one by the schedule or by hand and not a skipped one, the same two lists of the kernel for 25.4; the library opens by likes, then the newest; a search finds a tag by the whole of it or by one of its words · **Decided by:** orchestrator, as the worker did
+- **Known limits, accepted:** a search sorts in memory, enough for a few thousand public bots; a bot from `0.1.0` has no language until it is saved, and is not public before that
+- **For the cut:** the migration `20270101000000_bots_library_search` makes the extension `pg_trgm`, so it is checked first that production's database lets its user make it
+
+### 2026-12-24 21:56 — step 10b ended: partial
+- **Unit:** 25.4
+- **Status:** done, #676 (590307e7) merged at 21:54, its tree equal to its branch, the required checks green with the other five units in; its Opus review had 11 points, handled or said in its log
+- **Deviation:** the page was read in a browser at 375 px in English only
+
+### 2026-12-24 21:56 — decision D2: what the last runs of a public bot show
+- **Read before the pick:** the worker's report, which gives its decisions
+- **Taken:** a run is shown by its day and not by its time, against the words of the task, since a time could tie the bots of an anonymous author together; the posts are shown as a channel got them, those of a private channel and those sent before the publishing too, since the owner of the bot chooses to publish it · **Condition:** the page that publishes a bot says so before the first publishing; 25.5, which adds the preview there, makes sure of the words
+- **Seen again by the owner** in the digest at the cut · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 21:56 — decision D0: wave 26 done; wave 27 next
+- **Usage after:** 5-hour 4% (resets 2026-12-25T00:10:00Z) · weekly 61% (resets 2026-12-29T07:00:00Z); the wave used 10% of the week and about 65% to 75% of a 5-hour window
+- **Worktrees:** 6 removed, none kept, 36.3 GB free; the test servers that the worker of 25.4 left were stopped by their ids first
+- **Gate of row 27:** GO, 6 of 6 fit (30.6% of the 5-hour window, 4.5% of the week in all)
+- **Machine:** six workers at once brought its load to 60 to 80, and pushes ran out of time and were made again
