@@ -71,6 +71,11 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 
 ## The pages of the admin area
 
+The menu of the area stands in named groups: the overview and the dashboard above them, then **Users and access** (roles, admins, users, deletions, sign-up),
+**Bots and their runs** (bots, posts, queues, runners), **Search and sources** (data requests, the search, the library) and **The service** (the content, the website,
+the maintenance mode, the defaults, the legal pages, the notice, the emails, the analytics, the audit log). A page shows in the menu, on a phone as well, only to an admin who holds a
+permission that opens it, and a group with no page the admin may open is left out with its heading.
+
 - **The dashboard:** the health of the services, each shown by a coloured circle (green, it works; red, it does not) with the word for those who
   cannot see it; today's runs and failures; the queues and their failed jobs, which `queues.manage` retries or deletes there, the newest few shown
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
