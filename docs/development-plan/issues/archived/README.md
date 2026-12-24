@@ -163,4 +163,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | 2 | — |
 | [I-175](./I-175.md) | The workflow that updates pull requests leaves the generated API client behind | Unclassified | 2 | — |
 | [I-176](./I-176.md) | The clean-up of a run's candidates cannot be turned on on the service's server | Unclassified | 1 | — |
+| [I-177](./I-177.md) | The website cannot keep its cache on disk and logs an error for each try | Unclassified | 1 | — |
 <!-- issue-queue:end -->
