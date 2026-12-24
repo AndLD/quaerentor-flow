@@ -1903,3 +1903,36 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** cli, the fallback of session: this turn began with the end of a background command, and the app starts sessions only on the owner's message · **Worker:** `flow-6-row-24-16.7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Usage before:** 5-hour 42% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z)
 - **Wave:** row 24
+
+### 2026-12-24 10:45 — decision D2: a release `0.2.8` of its own for the emails and I-179; the Telegram channels move to `0.2.9`
+- **Question:** the pool's codes need no release, but the service's own emails, their events and their settings reach the server only with the release after `0.2.7`, and the acceptance (16.9) looks at those emails.
+- **Options:** (a) the next planned release, `0.2.8`, which holds the Telegram channels and comes after the acceptance; (b) a hotfix of `0.2.7`; (c) a small `0.2.8` from `develop` now, with the code of 16.7 (#650) and I-179, before the owner's sitting is finished, and the channels in `0.2.9`.
+- **Choice:** (c), written before the worker's recommendations were read; its report had already named (a) as its pick · **Decided by:** orchestrator (seamless)
+- **Why:** with (a) the owner would accept emails that are only logged. Every name of the emails is optional, so `0.2.8` changes nothing until the values are set; after AWS's answer the owner sets them and the service's job alone is run again. I-179 comes with it, since it makes going back safe from the next version on. (b) would carry the same code by hand.
+
+### 2026-12-24 10:50 — step 11 ended: partial
+- **Unit:** 11
+- **Status:** #650 merged (efcd4756), its tree equal to its branch: the code of 16.7, its Terraform and the owner's sitting as [one list](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167). It waits for the owner: steps 1 to 6 of the list at any time, 7 to 11 after AWS's answer. Nothing was run against AWS.
+- **Deviation:** none; an Opus reviewer found three blocking points, all mended before the merge
+- **Usage after:** 5-hour 49% (resets 2026-12-24T09:10Z) · weekly 40% (resets 2026-12-29T07:00Z)
+- **The list was read whole by the orchestrator** and corrected in two places: the key of the multi-factor reset is known to the deployment since `0.2.6`, and the values need only the service's own job run again once `0.2.8` is out.
+
+### 2026-12-24 10:50 — decision D2: I-180 is new and goes to `0.2.8`
+- **Why:** the worker recommended to check SNS's signature on the route of the emails' events. The route begins to work with the owner's sitting, so the check comes before it and not after.
+
+### 2026-12-24 10:50 — decision D0: wave 24 started: I-179, I-180
+- **Units:** I-179, I-180
+- **Gate:** 49% and 40% used, the 5-hour window resets at 11:10; the two units are 3 SP, about 9%; GO
+- **Map:** steps 10b and 10c are new, before step 11, which is held for the owner and holds up only step 12
+- **Executor:** cli: this turn began with the end of a background command, and the app starts sessions only on the owner's message
+- **Orchestrator:** its context is at 46%; it hands over at 50%
+
+### 2026-12-24 10:50 — step 10b started
+- **Unit:** I-179
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-24-I-179` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 24
+
+### 2026-12-24 10:50 — step 10b started
+- **Unit:** I-180
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-24-I-180` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 24
