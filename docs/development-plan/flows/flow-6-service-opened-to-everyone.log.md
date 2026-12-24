@@ -2217,3 +2217,19 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decisions D1,** all read with the worker's report: the last run is a finished one by the schedule or by hand and not a skipped one, the same two lists of the kernel for 25.4; the library opens by likes, then the newest; a search finds a tag by the whole of it or by one of its words · **Decided by:** orchestrator, as the worker did
 - **Known limits, accepted:** a search sorts in memory, enough for a few thousand public bots; a bot from `0.1.0` has no language until it is saved, and is not public before that
 - **For the cut:** the migration `20270101000000_bots_library_search` makes the extension `pg_trgm`, so it is checked first that production's database lets its user make it
+
+### 2026-12-24 21:56 — step 10b ended: partial
+- **Unit:** 25.4
+- **Status:** done, #676 (590307e7) merged at 21:54, its tree equal to its branch, the required checks green with the other five units in; its Opus review had 11 points, handled or said in its log
+- **Deviation:** the page was read in a browser at 375 px in English only
+
+### 2026-12-24 21:56 — decision D2: what the last runs of a public bot show
+- **Read before the pick:** the worker's report, which gives its decisions
+- **Taken:** a run is shown by its day and not by its time, against the words of the task, since a time could tie the bots of an anonymous author together; the posts are shown as a channel got them, those of a private channel and those sent before the publishing too, since the owner of the bot chooses to publish it · **Condition:** the page that publishes a bot says so before the first publishing; 25.5, which adds the preview there, makes sure of the words
+- **Seen again by the owner** in the digest at the cut · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 21:56 — decision D0: wave 26 done; wave 27 next
+- **Usage after:** 5-hour 4% (resets 2026-12-25T00:10:00Z) · weekly 61% (resets 2026-12-29T07:00:00Z); the wave used 10% of the week and about 65% to 75% of a 5-hour window
+- **Worktrees:** 6 removed, none kept, 36.3 GB free; the test servers that the worker of 25.4 left were stopped by their ids first
+- **Gate of row 27:** GO, 6 of 6 fit (30.6% of the 5-hour window, 4.5% of the week in all)
+- **Machine:** six workers at once brought its load to 60 to 80, and pushes ran out of time and were made again
