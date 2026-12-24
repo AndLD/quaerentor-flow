@@ -1999,3 +1999,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-24 13:36 — decision D0: the map has four new rows, 25 to 28
 - **Rows:** 25: I-181, I-182, I-183, I-184, I-186, 25.1 · 26: I-188, I-189, 13.20, 25.2, 25.3, 25.4 · 27: I-185, I-187, 13.21, 25.5, 25.6, 25.7 · 28: 25.8, 25.9; the cut (10c) moved to row 29
+
+### 2026-12-24 13:37 — stop: the owner's word before wave 25
+- **Done:** the owner's twelve points are planned in `0.2.8` (#657); no worker was started and none runs
+- **Next, at the owner's word:** read the usage, gate and start row 25 (I-181, I-182, I-183, I-184, I-186, 25.1), each unit with a worker of its own from `origin/develop`; the cut (10c) stays held until the owner says that `0.2.8` is complete
+- **Asked of the owner:** whether the bots library stays in `0.2.8`; whether the keys' advice may speak of several accounts (I-188); at which step the sign-up failed (I-183)
+- **Usage:** 5-hour 9% (resets 2026-12-24T14:10Z) · weekly 43% (resets 2026-12-29T07:00Z)
+- **Orchestrator:** its context is at 52%, over the limit of 50%: a new orchestrator, or this one after a compaction, goes on from this entry
