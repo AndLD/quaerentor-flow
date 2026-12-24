@@ -1645,3 +1645,52 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-24 00:52 — decision D0: the cut of `0.2.6` goes by the command line
 - **Decided by the owner:** "Use the command line", asked whether to hold the cut for a session of the app. Step 8 starts once row 19 is merged and recorded, with no further word.
+
+### 2026-12-24 02:45 — step 7d ended: partial
+- **Unit:** I-171
+- **Merged:** #627 (1b333e69, 11 files)
+- **Deviation:** none; the key itself is made and set by the owner in the sitting of 16.7
+
+### 2026-12-24 02:45 — step 7d ended: partial
+- **Unit:** I-105
+- **Merged:** #630 (768483b4, 22 files)
+- **Deviation:** none; not tried against the real Cognito. The notice shows the account's id, with no link to the user
+
+### 2026-12-24 02:45 — step 7 ended: done
+- **Unit:** I-154
+- **Merged:** #628 (4c3691fc, 23 files)
+- **Deviation:** none; no browser pass of the bell
+
+### 2026-12-24 02:45 — step 7d ended: partial
+- **Unit:** I-116
+- **Merged:** #631 (fd554a85, 21 files)
+- **Deviation:** a force-push of its own claim branch, once, which its brief forbade; nothing else was on the branch
+
+### 2026-12-24 02:45 — step 7d ended: done
+- **Unit:** I-124
+- **Merged:** #629 (7ae7d9cf, 32 files)
+- **Deviation:** none; nothing was rotated on production, where a rotation is the owner's
+
+### 2026-12-24 02:46 — decision D2: the record of a run's candidates cannot be switched off, and the specification no longer says so (I-116)
+- **Options:** build the switch, or drop it from the specification.
+- **Choice:** drop it, as the issue itself offered. The writing stage of the service reads the records that the search stage made, so a run without them has nothing to write; the growth of the table is met by the clean-up by age, off until the owner turns it on. · **Decided by:** orchestrator (seamless); the worker's pick, in its notice of the end, was seen first and is the same. **For the owner's later review.**
+
+### 2026-12-24 02:46 — decision D1: the workers' recommendations of row 19 make no issue
+- Kept in the handoff file's list "Not taken": a limit for an address on the sign-in, a retry of a legal notice that failed, and a rotation that goes past a record that does not open. Each is rare or bounded today.
+
+### 2026-12-24 02:46 — decision D0: wave 19 done; wave 20 next: the cut of `0.2.6`
+- **Wave 19:** five of five merged; each merge commit has the tree of its branch's head. CI of 7ae7d9cf, the last merge, was in progress on `develop`. No migration was added.
+- **Worktrees:** the five of row 19 removed; 42.2 GB free
+- **Usage of row 19:** weekly +4% for 9 SP (the samples of the steps 7 and 7d overlap the other steps of rows 17 to 19, so their +23% and +12% are no overrun of theirs); the 5-hour window was reset in between (4% used after the reset)
+- **Orchestrator:** the same session goes on, its context at 21% after a compaction
+
+### 2026-12-24 02:47 — decision D0: wave 20 started: 8
+- **Units:** 8
+- **Gate:** 4% and 31% used; GO
+
+### 2026-12-24 02:47 — step 8 started
+- **Unit:** 8
+- **Executor:** cli, the fallback of session: the owner's word "Use the command line" · **Worker:** `flow-6-row-20-cut-0-2-6` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 4% (resets 2026-12-24T04:10Z) · weekly 31% (resets 2026-12-29T07:00Z)
+- **The orchestrator's own list of the version, written before the note:** six migrations (140000, 150000, 160000, 180000, 190000, 200000; there is no 170000), five new tables, and `site_maintenance.enabled` dropped, which `0.2.5` reads only in a class that no app uses, so going back is not broken by it; two optional names for the API (the multi-factor reset, both or none, not set on production) and two for the runner (the clean-up of candidates, off); `packages/bot` unchanged; 17 fragments; new audit actions and notices that `0.2.5` does not know.
+- **Wave:** row 20
