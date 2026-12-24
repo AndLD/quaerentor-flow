@@ -16,6 +16,9 @@ import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { UserTagChips, UserTagToggle } from './user-tag-chip'
 import { UserTagsManager } from './user-tags-manager'
 
+/** A search of the list asked for by the page: it always says which tags the list is filtered by, none or some. */
+const filteredSearchSchema = userSearchSchema.required({ tags: true })
+
 /** The users of the service: a search by email, name or id, and the list the newest first, a page at a time. */
 export function UsersPanel({
   first,
@@ -40,9 +43,9 @@ export function UsersPanel({
   const [searchedTags, setSearchedTags] = useState<readonly string[]>([])
   const [list, setList] = useState(first)
   const found = useApiForm({
-    schema: userSearchSchema,
+    schema: filteredSearchSchema,
     send: (body) => api.POST('/admin/users/search', { body }),
-    onSuccess: ({ search: asked = '', tags: askedTags = [] }, answer) => {
+    onSuccess: ({ search: asked = '', tags: askedTags }, answer) => {
       setSearched(asked)
       setSearchedTags(askedTags)
       setList(answer)

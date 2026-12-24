@@ -140,6 +140,16 @@ describe('the tags of users', () => {
     expect(await tags.tagsOf(USER)).toEqual([vip.value])
     expect(await tags.all()).toEqual([vip.value])
   })
+
+  it('are made over the store by the provider of the module', () => {
+    const providers = Reflect.getMetadata('providers', UserTagsModule) as {
+      provide: unknown
+      useFactory?: (...services: unknown[]) => unknown
+    }[]
+    const provider = providers.find((each) => each.provide === USER_TAGS)
+
+    expect(provider?.useFactory?.({}, { now: () => NOW })).toBeInstanceOf(UserTags)
+  })
 })
 
 describe('the contract of a tag', () => {
