@@ -630,6 +630,19 @@ describe('the publishing stage', () => {
     expect(eraser.emptied).toHaveLength(1)
   })
 
+  it('cleans up the old candidate records at each pass, and goes on when the clean-up fails (I-116)', async () => {
+    const { stage, runs, runId } = await setUp({ retentionDays: 3 })
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    const cleanUp = jest.spyOn(runs, 'deleteOldCandidates').mockResolvedValue(12)
+
+    expect(await stage.deleteExpired()).toBe(0)
+    expect(cleanUp).toHaveBeenCalledTimes(1)
+    cleanUp.mockRejectedValue(new Error('the store is down'))
+    now = new Date(now.getTime() + 4 * DAY)
+    expect(await stage.deleteExpired()).toBe(1)
+    expect(cleanUp).toHaveBeenCalledTimes(2)
+  })
+
   it('deletes the other posts past their retention when one cannot be deleted, which the next pass tries again', async () => {
     const { stage, runId, network, deliveries } = await setUp({ retentionDays: 3, second: true })
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)

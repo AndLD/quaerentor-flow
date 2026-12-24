@@ -2,10 +2,9 @@ import { readEnvironment, systemClock } from '@quaerentor/kernel'
 import { assertSchemaIsCurrent, createDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
 import { BullMqJobQueue } from '@quaerentor/modules/queue'
-import { runSettingsOf } from '@quaerentor/modules/runs'
 import { HybridSecretCipher, MissingSecretKeys } from '@quaerentor/modules/secrets'
 import { createRunner } from './create-runner.js'
-import { environmentSchema, serviceBotOf, stageConcurrencyOf } from './environment.js'
+import { environmentSchema, runSettingsOfRunner, serviceBotOf, stageConcurrencyOf } from './environment.js'
 import { startHealthServer } from './health-server.js'
 
 const environment = readEnvironment(environmentSchema, process.env)
@@ -25,7 +24,7 @@ try {
       queue,
       clock: systemClock,
       cipher: keys === '' ? new MissingSecretKeys() : new HybridSecretCipher(environment.SECRETS_PUBLIC_KEY, keys),
-      runSettings: runSettingsOf(environment),
+      runSettings: runSettingsOfRunner(environment),
       runnerGroup: environment.RUNNER_GROUP,
       stageConcurrency: stageConcurrencyOf(environment),
       logger,

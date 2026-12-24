@@ -295,6 +295,15 @@ export class MemoryRuns implements RunRepository {
   /** The hosts that the runs kept news of; a test sets them. */
   kept: KeptHost[] = []
 
+  cutoffsOfCandidates: Date[] = []
+
+  deleteCandidatesBefore(cutoff: Date): Promise<number> {
+    this.cutoffsOfCandidates.push(cutoff)
+    return Promise.resolve(this.cleaned)
+  }
+
+  cleaned = 0
+
   keptHosts(): Promise<KeptHost[]> {
     return Promise.resolve(this.kept)
   }
