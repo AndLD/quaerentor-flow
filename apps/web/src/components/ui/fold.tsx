@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronDownIcon } from 'lucide-react'
-import { type JSX, type ReactNode, useId } from 'react'
+import { type JSX, type ReactNode, useId, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
@@ -14,6 +14,7 @@ export function Fold({
   onToggle,
   actions,
   className,
+  clamped = true,
   children
 }: {
   /** What the folded part shows of itself. */
@@ -23,6 +24,8 @@ export function Fold({
   /** Controls that work on the part whether it is open or not. */
   actions?: ReactNode
   className?: string
+  /** Whether a folded title stops at two lines: a title that says what needs attention must not be cut (I-187). */
+  clamped?: boolean
   children: ReactNode
 }): JSX.Element {
   const headingId = useId()
@@ -37,7 +40,7 @@ export function Fold({
           className="tap-line flex w-full items-center justify-between gap-2 rounded-md text-left break-words outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           onClick={onToggle}
         >
-          <span className={cn(!opened && 'line-clamp-2')}>{title}</span>
+          <span className={cn(!opened && clamped && 'line-clamp-2')}>{title}</span>
           <ChevronDownIcon
             aria-hidden="true"
             className={cn('size-5 shrink-0 transition-transform', opened && 'rotate-180')}
@@ -49,5 +52,30 @@ export function Fold({
         {children}
       </div>
     </section>
+  )
+}
+
+/** A `Fold` that keeps its own state and starts folded, for a part whose page has no need to open it (I-187). */
+export function FoldedAtFirst({
+  title,
+  clamped,
+  children
+}: {
+  title: ReactNode
+  clamped?: boolean
+  children: ReactNode
+}): JSX.Element {
+  const [opened, setOpened] = useState(false)
+  return (
+    <Fold
+      title={title}
+      clamped={clamped}
+      opened={opened}
+      onToggle={() => {
+        setOpened(!opened)
+      }}
+    >
+      {children}
+    </Fold>
   )
 }
