@@ -15,6 +15,7 @@ A context with rules of its own has the layers `domain`, `application`, `infrast
 | [`admin-operations`](./src/admin-operations) | the admins' page of the queues and their failed jobs, and the runner groups with the move of a bot between them |
 | [`admin-signup`](./src/admin-signup) | the admins' switches of the sign-up, its cap and the waiting list |
 | [`admin-users`](./src/admin-users) | the admins' list of users: block, unblock and limits |
+| [`user-tags`](./src/user-tags) | the tags the admins put on users, and the port that other modules read them through |
 | [`bots`](./src/bots) | a user's bot: its configuration and versions, its channels and their tokens, its schedule |
 | [`database`](./src/database) | the database client, the migrations and the check of the schema's version |
 | [`http`](./src/http) | HTTP statuses, and retries with a growing wait |

@@ -74,7 +74,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **service's Telegram bot** | – | – | the service's own Telegram bot, which writes to users' private chats; not the alarm's, and not a user's |
 | **source** | `Source` | – | a service or feed that finds items for a query: the search, a feed, or a user's data request |
 | **super-admin** | `SUPER_ADMIN` | – | the role that holds every permission and cannot be deleted or emptied; the owner holds it first |
-| **tag** | `tags` | bot tag | a short word in a bot's settings by which the bots library finds the bot; the same tag in another case is one tag |
+| **tag** | `tags` | bot tag | a short word in a bot's settings by which the bots library finds the bot; the same tag in another case is one tag. Not a user tag |
 | **template** | `PostTemplate` | – | the description of a post's header, topics, item lines, formatting and media, one per destination |
 | **generated line** | `GeneratedLine`, `generatedText` | – | the one line of the template's footer whose text the language model writes anew for every post by the user's prompt, with a fixed fallback |
 | **topic** | `Topic` | – | one group of a bot's topic list; each item belongs to one, and the post lists the items by topic |
@@ -86,4 +86,5 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **trial** | `Trial` | – | seven days of Pro for a new account, without a card, run by the service; one per account |
 | **user** | `User` | account | a person with an account of the service, signed in with an email and a password, Google, or both linked |
 | **user cap** | `userCap` | cap | the number of accounts that open by themselves; the next people join the waiting list |
+| **user tag** | `UserTag` | tag of a user | a labelled colour the admins put on a user, with a title (once, in any case) and one of a fixed list of colours, to find and filter users by; the user does not see it. Not the tag of a bot |
 | **waiting list** | `Waitlist` | – | the people who signed up and wait for an admin's approval |

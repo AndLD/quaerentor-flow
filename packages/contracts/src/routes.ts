@@ -188,6 +188,13 @@ import {
   limitPresetSchema,
   saveLimitPresetSchema
 } from './admin/limit-presets.js'
+import {
+  saveUserTagSchema,
+  userTagDeletedSchema,
+  userTagListSchema,
+  userTagSchema,
+  userTagsOfUserSchema
+} from './admin/user-tags.js'
 import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
 import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
@@ -1754,6 +1761,52 @@ export const API_ROUTES = {
       "Copies the limits a preset names to the user's raised limits, the others staying as they were, and tells the user; users.limits; 404",
     body: applyLimitPresetSchema,
     response: adminUserLimitsSchema
+  },
+  listUserTags: {
+    method: 'get',
+    path: '/admin/user-tags',
+    operationId: 'listUserTags',
+    summary: 'The tags the admins put on users, by title, each with how many users hold it; users.view',
+    response: userTagListSchema
+  },
+  createUserTag: {
+    method: 'post',
+    path: '/admin/user-tags',
+    operationId: 'createUserTag',
+    summary:
+      'Makes a tag of users: a title, which no other tag has in any case, and a colour of the fixed list; users.manage; 409 user_tag_title_taken',
+    body: saveUserTagSchema,
+    response: userTagSchema
+  },
+  updateUserTag: {
+    method: 'put',
+    path: '/admin/user-tags/{tagId}',
+    operationId: 'updateUserTag',
+    summary:
+      'Renames or recolours a tag of users, which stays on its users; users.manage; 404; 409 user_tag_title_taken',
+    body: saveUserTagSchema,
+    response: userTagSchema
+  },
+  deleteUserTag: {
+    method: 'delete',
+    path: '/admin/user-tags/{tagId}',
+    operationId: 'deleteUserTag',
+    summary: 'Deletes a tag of users and takes it from every user who held it, who stay; users.manage; 404',
+    response: userTagDeletedSchema
+  },
+  putUserTag: {
+    method: 'put',
+    path: '/admin/users/{userId}/tags/{tagId}',
+    operationId: 'putUserTag',
+    summary: 'Puts a tag on a user, once; the user is not told and does not see it; users.manage; 404',
+    response: userTagsOfUserSchema
+  },
+  takeUserTag: {
+    method: 'delete',
+    path: '/admin/users/{userId}/tags/{tagId}',
+    operationId: 'takeUserTag',
+    summary: 'Takes a tag from a user; users.manage; 404',
+    response: userTagsOfUserSchema
   },
   readDashboard: {
     method: 'get',

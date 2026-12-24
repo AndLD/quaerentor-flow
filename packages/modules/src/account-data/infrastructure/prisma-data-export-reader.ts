@@ -55,6 +55,7 @@ export class PrismaDataExportReader implements DataExportReader {
               orderBy: [{ acceptedAt: 'asc' }, { document: 'asc' }, { id: 'asc' }],
               select: ACCEPTED_LEGAL_COLUMNS
             },
+            userTags: { select: { createdAt: true, tag: { select: { title: true, colour: true } } } },
             setupMarks: { orderBy: [{ at: 'asc' }, { step: 'asc' }], select: { step: true, at: true } },
             setupReminders: { orderBy: [{ at: 'asc' }, { kind: 'asc' }], select: { kind: true, at: true } },
             email: true,
@@ -144,6 +145,12 @@ export class PrismaDataExportReader implements DataExportReader {
           }),
           ...(user.legalAcceptances.length > 0 && { legalAcceptances: acceptedLegalOf(user.legalAcceptances) }),
           ...(user.testClosure && { testModeClosedAt: iso(user.testClosure.closedAt) }),
+          // What the admins noted of the person: it is data about them, though they never read it in the cabinet
+          ...(user.userTags.length > 0 && {
+            userTags: user.userTags
+              .map(({ createdAt, tag }) => ({ title: tag.title, colour: tag.colour, putAt: iso(createdAt) }))
+              .sort((a, b) => a.title.localeCompare(b.title))
+          }),
           ...(user.setupMarks.length > 0 && {
             setupSteps: user.setupMarks.map(({ step, at }) => ({ step, reachedAt: iso(at) }))
           }),
