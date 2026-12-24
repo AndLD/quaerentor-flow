@@ -65,7 +65,7 @@ export function BotCard({ bot, className }: { bot: PublicBotCard; className?: st
         )}
       </div>
       <div className="flex flex-1 flex-col gap-3 px-4 pb-4">
-        <div className="-mt-7 flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-background bg-accent text-accent-foreground">
+        <div className="relative z-10 -mt-7 flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border-2 border-background bg-accent text-accent-foreground">
           {bot.image === null ? (
             initial
           ) : (

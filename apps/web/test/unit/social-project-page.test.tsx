@@ -10,8 +10,8 @@ let mockAccess: ContentAccessKind | null = null
 
 jest.mock('../../src/lib/site/content', () => ({
   readContentAccessOf: () => Promise.resolve(mockAccess),
-  requireContent: () => {
-    if (mockAccess === null) throw new Error('NOT_FOUND')
+  requireContent: (key: string | null) => {
+    if (key === null || mockAccess === null) throw new Error('NOT_FOUND')
     return Promise.resolve(mockAccess)
   }
 }))
