@@ -34,7 +34,6 @@ the `Reported:` line of the issue that holds it.
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-181](./I-181.md) | Allowing analytics in the cookie notice crashes the page: `window.umami?.track is not a function` | Unclassified | C1 | 1 | ⬜ | — |
 | [I-183](./I-183.md) | A password chosen at the sign-up does not work, and only the one set by the reset does | Unclassified | C2 | 3 | ⬜ | — |
-| [I-184](./I-184.md) | The Overview page says "Your bots will appear here" although the user has bots | Unclassified | C1 | 2 | ⬜ | — |
 | [I-185](./I-185.md) | Website texts: fold each question and answer of the editor, folded by default | Unclassified | C1 | 1 | ⬜ | — |
 | [I-186](./I-186.md) | The admin menu: "Sources library", one group for the website's pages, and groups that fold and stay as the admin left them | Unclassified | C2 | 2 | ⬜ | — |
 | [I-187](./I-187.md) | The admin dashboard: the table of the queues and the weeks of the first setup are folded by default | Unclassified | C1 | 1 | ⬜ | — |

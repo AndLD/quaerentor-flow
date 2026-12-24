@@ -161,12 +161,17 @@
   "Cabinet": {
     "title": "Cabinet",
     "overview": "Overview",
-    "empty": "Your bots will appear here.",
     "bots": "Bots",
     "keys": {
       "title": "Your API keys",
       "lead": "Your bots search and write with your own keys of the providers.",
       "open": "Manage your keys"
+    },
+    "botsCard": {
+      "title": "Your bots",
+      "none": "You have no bots yet.",
+      "make": "Make the first bot",
+      "all": "All bots ({total})"
     }
   },
   "Limits": {
@@ -2188,7 +2193,7 @@
         },
         "home": {
           "title": "Overview",
-          "text": "Your limits and your keys at a glance."
+          "text": "Your newest bots, your limits and your keys at a glance."
         },
         "bots": {
           "title": "Bots",
