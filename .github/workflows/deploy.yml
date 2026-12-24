@@ -257,6 +257,8 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL }}
           LOG_LEVEL: ${{ vars.LOG_LEVEL }}
+          SERVICE_CANDIDATES_CLEANUP_ENABLED: ${{ vars.SERVICE_CANDIDATES_CLEANUP_ENABLED }}
+          SERVICE_CANDIDATES_CLEANUP_DAYS: ${{ vars.SERVICE_CANDIDATES_CLEANUP_DAYS }}
         run: node deploy/service/env.mjs "$RUNNER_TEMP/service.values"
 
       - name: service.sh on the server
