@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { type BoundFunctions, fireEvent, type queries, screen, within } from '@testing-library/react'
 import { BotIcon, LayoutDashboardIcon } from 'lucide-react'
 import { LanguageSwitch } from '../../src/components/shell/language-switch'
 import { SidebarShell } from '../../src/components/shell/sidebar-shell'
@@ -68,6 +68,11 @@ describe('the "Support us" link of the header (task 14.8)', () => {
   })
 })
 
+const BOTS = { key: 'bots', label: 'Bots and runs' }
+const SERVICE = { key: 'service', label: 'Service' }
+const WEBSITE = { key: 'website', label: 'Website content', parent: SERVICE }
+const icon = <BotIcon aria-hidden="true" />
+
 describe('the sidebar shell', () => {
   const items = [
     { href: '/app', label: 'Overview', icon: <LayoutDashboardIcon aria-hidden="true" /> },
@@ -94,9 +99,9 @@ describe('the sidebar shell', () => {
         title="Admin"
         items={[
           { href: '/admin', label: 'Overview', icon: <LayoutDashboardIcon aria-hidden="true" /> },
-          { href: '/admin/bots', label: 'Bots', group: 'Bots and runs', icon: <BotIcon aria-hidden="true" /> },
-          { href: '/admin/posts', label: 'Posts', group: 'Bots and runs', icon: <BotIcon aria-hidden="true" /> },
-          { href: '/admin/audit', label: 'Audit', group: 'Service', icon: <BotIcon aria-hidden="true" /> }
+          { href: '/admin/bots', label: 'Bots', group: BOTS, icon: <BotIcon aria-hidden="true" /> },
+          { href: '/admin/posts', label: 'Posts', group: BOTS, icon: <BotIcon aria-hidden="true" /> },
+          { href: '/admin/audit', label: 'Audit', group: SERVICE, icon: <BotIcon aria-hidden="true" /> }
         ]}
         userMenu={null}
       >
@@ -141,6 +146,90 @@ describe('the sidebar shell', () => {
     fireEvent.click(within(menu).getByRole('link', { name: 'Other' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('the folding groups of the sidebar', () => {
+  const items = [
+    { href: '/admin', label: 'Overview', icon },
+    { href: '/admin/bots', label: 'Bots', group: BOTS, icon },
+    { href: '/admin/posts', label: 'Posts', group: BOTS, icon },
+    { href: '/admin/content', label: 'Visibility', group: WEBSITE, icon },
+    { href: '/admin/audit', label: 'Audit', group: SERVICE, icon }
+  ]
+  const shell = (folded?: readonly string[]): ReturnType<typeof renderIn> =>
+    renderIn(
+      'en',
+      <SidebarShell title="Admin" items={items} folded={folded} userMenu={null}>
+        page
+      </SidebarShell>
+    )
+  const nav = (): BoundFunctions<typeof queries> => within(screen.getAllByRole('navigation')[0] as HTMLElement)
+  const heading = (name: string): HTMLElement => nav().getByRole('button', { name: new RegExp(`^${name}`) })
+
+  beforeEach(() => {
+    mockPathname.mockReturnValue('/en/admin')
+    document.cookie = 'admin_menu=; Max-Age=0; Path=/'
+  })
+
+  it('opens every group at first, and puts a group inside another under its own heading, which does not fold', () => {
+    shell()
+
+    expect(heading('Bots and runs')).toHaveAttribute('aria-expanded', 'true')
+    expect(heading('Service')).toHaveAttribute('aria-expanded', 'true')
+    expect(nav().queryByRole('button', { name: /Website content/ })).not.toBeInTheDocument()
+    const inner = nav().getByRole('group', { name: 'Website content' })
+    expect(inner.closest('[role="group"][aria-labelledby$="service-label"]')).not.toBeNull()
+    expect(within(inner).getByRole('link', { name: 'Visibility' })).toBeInTheDocument()
+    expect(nav().getByRole('link', { name: 'Overview' }).closest('[role="group"]')).toBeNull()
+  })
+
+  it('folds a group by its button, from the keyboard too, and keeps the fold in a cookie of the browser', () => {
+    shell()
+
+    fireEvent.click(heading('Bots and runs'))
+
+    expect(heading('Bots and runs')).toHaveAttribute('aria-expanded', 'false')
+    expect(nav().queryByRole('link', { name: 'Bots' })).not.toBeInTheDocument()
+    expect(nav().getByRole('link', { name: 'Audit' })).toBeVisible()
+    expect(document.cookie).toContain('admin_menu=bots')
+
+    // A button answers Enter and Space with a click, which is what the browser does; a key press that is not one leaves it as it is
+    heading('Bots and runs').focus()
+    expect(heading('Bots and runs')).toHaveFocus()
+    fireEvent.click(heading('Bots and runs'))
+    expect(heading('Bots and runs')).toHaveAttribute('aria-expanded', 'true')
+    expect(nav().getByRole('link', { name: 'Posts' })).toBeVisible()
+    expect(document.cookie).not.toContain('bots')
+  })
+
+  it('shows a group folded from the first paint, as the cookie said it was left, with nothing to change after the load', () => {
+    shell(['service'])
+
+    expect(heading('Service')).toHaveAttribute('aria-expanded', 'false')
+    expect(nav().queryByRole('link', { name: 'Visibility' })).not.toBeInTheDocument()
+    expect(heading('Bots and runs')).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('shows that a folded group holds the open page, and the page itself once the group opens', () => {
+    mockPathname.mockReturnValue('/en/admin/content')
+    shell(['service', 'bots'])
+
+    expect(heading('Service')).toHaveTextContent('Holds the open page')
+    expect(heading('Bots and runs')).not.toHaveTextContent('Holds the open page')
+    fireEvent.click(heading('Service'))
+    expect(nav().getByRole('link', { name: 'Visibility' })).toHaveAttribute('aria-current', 'page')
+    expect(heading('Service')).not.toHaveTextContent('Holds the open page')
+  })
+
+  it('keeps the same folds in the menu of a narrow screen', () => {
+    shell(['bots'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    const menu = within(screen.getByRole('dialog'))
+    expect(menu.getByRole('button', { name: /Bots and runs/ })).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(menu.getByRole('button', { name: /Service/ }))
+    expect(menu.queryByRole('link', { name: 'Audit' })).not.toBeInTheDocument()
   })
 })
 

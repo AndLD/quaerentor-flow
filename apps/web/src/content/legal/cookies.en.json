@@ -9,6 +9,7 @@
       "items": [
         "The session: it keeps you signed in. No script can read it, and it ends when you sign out or its time is over.",
         "The language you chose.",
+        "For admins only: which groups of the admin menu you folded, in a cookie called admin_menu. It is set only when you fold or unfold a group, kept for a year, and holds nothing but the names of the groups.",
         "Your choice below, in a cookie called consent: it is set only when you choose, and kept for six months."
       ]
     },

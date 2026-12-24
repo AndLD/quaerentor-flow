@@ -3,6 +3,7 @@
     "appName": "Quaerentor Flow",
     "languageSwitch": "Language",
     "menu": "Menu",
+    "holdsOpenPage": "Holds the open page",
     "close": "Close",
     "home": "Go to the home page",
     "skipToContent": "Skip to content",
@@ -193,7 +194,8 @@
       "users": "Users and access",
       "bots": "Bots and their runs",
       "search": "Search and sources",
-      "service": "The service"
+      "service": "The service",
+      "website": "Website content"
     },
     "empty": "The state of the service will appear here.",
     "roles": "Roles",
@@ -221,9 +223,9 @@
       "lead": "Everyone who signed up, the newest first. Search by email, name or id, and open a user to see their bots and usage, block them or raise their limits."
     },
     "signup": "Sign-up",
-    "content": "Website content",
+    "visibility": "Page visibility",
     "contentPage": {
-      "title": "Website content",
+      "title": "Page visibility",
       "lead": "Which public pages and sections of the website are visible to everyone. What is hidden does not exist for a visitor: its page is not found and nothing names it. Only admins who may preview see it, under a notice."
     },
     "maintenance": "Maintenance",
@@ -300,9 +302,9 @@
       "title": "The search",
       "lead": "The outlets of the library: the sites that the runs of every bot find and read. Switch one off or on, give an outlet the feed that its runs read, take it away, or ask for a search of it. A bot’s own sources are switched on its page."
     },
-    "library": "Library",
+    "library": "Sources library",
     "libraryPage": {
-      "title": "The library of sources",
+      "title": "Sources library",
       "lead": "The sources, the feeds and the outlets that the bots use, each with its tags. Approve what a user added so that it is suggested to every bot, or reject it; correct a name, an address and the tags; and see the feeds that stopped answering."
     },
     "defaults": "Defaults",
@@ -756,7 +758,9 @@
     "newPassword": {
       "label": "Password",
       "hint": "At least 10 characters, with no space at the start or the end",
-      "error": "Use at least 10 characters, with no space at the start or the end"
+      "error": "Use at least 10 characters, with no space at the start or the end",
+      "show": "Show",
+      "hide": "Hide"
     },
     "code": {
       "label": "Code from the email",
@@ -867,7 +871,7 @@
     "title": "Sign in",
     "submit": "Sign in",
     "pending": "Signing in…",
-    "confirmed": "Your email is confirmed. Sign in to continue.",
+    "confirmed": "Your email is confirmed. Sign in; if the password does not work, reset it.",
     "passwordChanged": "Your password is changed. Sign in with the new one.",
     "forgot": "Forgot your password?",
     "noAccount": "No account yet?",
@@ -886,11 +890,14 @@
     "hasAccount": "Already have an account?",
     "signIn": "Sign in",
     "closedTitle": "The sign-up is closed",
-    "closed": "New accounts are not being made now. Come back later."
+    "closed": "New accounts are not being made now. Come back later.",
+    "takenHelp": "Did you sign up with this email a moment ago and not confirm it yet? Then the password that counts is the one you chose the first time, not this one: confirm the email with the code from our latest email. If you do not remember that password, reset it after the confirmation. If it was not you who signed up, do not enter any code: sign in with Google where it is offered, or write to the service's admins.",
+    "takenConfirm": "Confirm the email",
+    "takenReset": "Reset the password"
   },
   "ConfirmEmail": {
     "title": "Confirm your email",
-    "lead": "We sent a six-digit code to your email. Enter it here.",
+    "lead": "We sent a six-digit code to your email. Enter it here. If you did not sign up, do not enter it.",
     "submit": "Confirm",
     "pending": "Confirming…",
     "resend": "Send a new code",
@@ -3245,7 +3252,7 @@
     "lead": "The service sets the cookies it needs. With your permission it also measures how the website is used. Choose what to allow; you can change it later in the footer.",
     "essential": {
       "label": "Essential",
-      "text": "Your session, the language you chose and this choice. The website does not work without them."
+      "text": "Your session, the language you chose, the folded groups of the admin menu (admins only) and this choice. The website does not work without them."
     },
     "analytics": {
       "label": "Analytics",

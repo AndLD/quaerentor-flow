@@ -223,7 +223,7 @@ describe('the sign-in form', () => {
   })
 
   it.each([
-    ['confirmed', 'Your email is confirmed. Sign in to continue.'],
+    ['confirmed', 'Your email is confirmed. Sign in; if the password does not work, reset it.'],
     ['password-changed', 'Your password is changed. Sign in with the new one.'],
     ['deletion-scheduled', 'Your account will be deleted in 30 days. Sign in before then to keep it.']
   ] as const)('tells a person who comes from another page what was done (%s)', (notice, text) => {
