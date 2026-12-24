@@ -142,4 +142,99 @@ describe('the public page of a bot (task 25.4)', () => {
     expect(screen.getAllByTestId('public-bot-run')).toHaveLength(2)
     expect(screen.queryByText(/PublicBot\./)).not.toBeInTheDocument()
   })
+
+  it.each(['slate', 'red', 'orange', 'amber', 'green', 'teal', 'blue', 'indigo', 'violet', 'pink'] as const)(
+    'paints a cover of the colour %s, and a neutral one for none',
+    (color) => {
+      const view = renderIn('en', <PublicBotView bot={{ ...BOT, coverColor: color }} runs={[]} />)
+
+      expect(screen.getByTestId('public-bot-cover').className).toMatch(/bg-\w+-\d+/)
+      view.unmount()
+    }
+  )
+
+  it('paints a neutral cover for a bot with none, and shows a cover image that can be read', () => {
+    renderIn(
+      'en',
+      <PublicBotView bot={{ ...BOT, coverColor: null, coverImage: '/api/files/bot-images/c.jpg' }} runs={[]} />
+    )
+
+    expect(screen.getByTestId('public-bot-cover')).toHaveClass('bg-muted')
+    expect(screen.getByTestId('public-bot-cover').querySelector('img')).toHaveAttribute(
+      'src',
+      '/api/files/bot-images/c.jpg'
+    )
+  })
+
+  it('shows the author with a picture, and the initials where it cannot be read', () => {
+    renderIn(
+      'en',
+      <PublicBotView bot={{ ...BOT, author: { name: 'Ann Smith', avatar: '/api/files/avatars/a.jpg' } }} runs={[]} />
+    )
+    const avatar = document.querySelector('img[src="/api/files/avatars/a.jpg"]')
+
+    expect(avatar).toBeDefined()
+    fireEvent.error(avatar as HTMLElement)
+    expect(screen.getByText('AS')).toBeInTheDocument()
+  })
+
+  it('lays out every line a template may have, in its style, and the sources, the parts and the media', () => {
+    const full: PublicBot = {
+      ...BOT,
+      settings: {
+        ...BOT.settings,
+        gathers: '',
+        topics: [{ id: 'a', name: 'A', parts: [] }],
+        include: [{ topicId: 'a', words: [], queries: [] }],
+        templates: [
+          {
+            header: { text: 'H', style: 'bold', upperCase: true },
+            subheader: { text: 'Sub', style: 'italic' },
+            summary: { text: 'Sum', style: 'underline' },
+            topic: { text: 'T', style: 'spoiler' },
+            topicNote: { text: 'N', style: 'plain' },
+            topicPart: { text: 'P', style: 'plain' },
+            item: { text: 'I', style: 'plain' },
+            footer: [
+              { text: 'F1', style: 'plain' },
+              { text: '', style: 'plain' }
+            ]
+          },
+          {
+            header: { text: 'H2', style: 'plain' },
+            topic: { text: 'T2', style: 'plain' },
+            topicPart: { text: '', style: 'plain' },
+            item: { text: 'I2', style: 'plain' },
+            footer: [],
+            media: { kind: 'video' }
+          }
+        ],
+        sources: []
+      }
+    }
+    renderIn('en', <PublicBotView bot={full} runs={[]} />)
+
+    expect(screen.getByText('H')).toHaveClass('font-bold', 'uppercase')
+    expect(screen.getByText('Sub')).toHaveClass('italic')
+    expect(screen.getByText('Sum')).toHaveClass('underline')
+    expect(screen.getByText('T')).toHaveClass('bg-accent')
+    expect(screen.getByText('With a video')).toBeInTheDocument()
+    expect(screen.getByText('No source of the library of sources is shown.')).toBeInTheDocument()
+    expect(screen.queryByText('What it gathers')).not.toBeInTheDocument()
+  })
+
+  it('shows the fallback at once when the browser failed the picture before the page woke up', () => {
+    const complete = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'complete')
+    const width = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'naturalWidth')
+    Object.defineProperty(HTMLImageElement.prototype, 'complete', { configurable: true, get: () => true })
+    Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', { configurable: true, get: () => 0 })
+    try {
+      renderIn('en', <PublicBotView bot={BOT} runs={[]} />)
+
+      expect(screen.queryByRole('img', { name: 'The picture of the bot Kyiv news' })).not.toBeInTheDocument()
+    } finally {
+      if (complete) Object.defineProperty(HTMLImageElement.prototype, 'complete', complete)
+      if (width) Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', width)
+    }
+  })
 })

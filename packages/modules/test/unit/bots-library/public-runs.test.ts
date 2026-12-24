@@ -92,6 +92,16 @@ describe('the post of a run that the public reads (task 25.4)', () => {
       )
     })
 
+    it('reads what is not well formed without leaking: a stray tag, an a with no address, a closing with nothing open, a bad percent-encoding', () => {
+      expect(publicPostText('a <b b </i> c', [])).toBe('a &lt;b b  c')
+      expect(publicPostText('<a>no address</a> <a href="%E0%A4%A">bad</a>', [])).toBe('no address bad')
+      expect(publicPostText('</i>x<blockquote>q</blockquote>', [])).toBe('x<blockquote>q</blockquote>')
+      expect(publicPostText('<a href="https://news.example/%E0%A4%A">z</a>', [])).toBe(
+        '<a href="https://news.example/%E0%A4%A">z</a>'
+      )
+      expect(publicPostText('<a href="">e</a>', [])).toBe('e')
+    })
+
     it('escapes what the text holds so that nothing of it reads as a tag', () => {
       expect(publicPostText('a &lt;script&gt; &amp; &quot;b&quot;', [])).toBe('a &lt;script&gt; &amp; "b"')
     })
