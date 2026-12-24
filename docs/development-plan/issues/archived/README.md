@@ -83,6 +83,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-88](./I-88.md) | The messages of the alarm chat look alike, whether the service is down or works again | Unclassified | 1 | — |
 | [I-89](./I-89.md) | Every text of the website can be selected, the names of buttons and menus too | Unclassified | 2 | — |
 | [I-90](./I-90.md) | The alarm chat is not told of a deployment, a disk that fills up, a certificate or domain that runs out, or a server that wants a restart | Unclassified | 3 | — |
+| [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | 5 | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | 3 | — |
 | [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | 1 | — |
 | [I-95](./I-95.md) | A title that the language check translates loses the highlights of its dates and amounts | Unclassified | 2 | — |

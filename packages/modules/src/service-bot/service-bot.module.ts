@@ -18,6 +18,7 @@ import { AnswerUpdates } from './application/answer-updates.js'
 import type { ManagedBotListener } from './application/managed-bot-listener.js'
 import { PollUpdates } from './application/poll-updates.js'
 import { REMIND_SETUP, RemindSetup } from './application/remind-setup.js'
+import { replyLanguageOf } from './domain/incoming.js'
 import { TELL_IN_CHAT, TellInChat } from './application/tell-in-chat.js'
 import { TELEGRAM_CHATS, TelegramChats } from './application/telegram-chats.js'
 import { HttpBotApi } from './infrastructure/http-bot-api.js'
@@ -106,7 +107,7 @@ const pause = (ms: number, signal: AbortSignal): Promise<void> =>
               where: { id: userId },
               select: { language: true, timeZone: true }
             })
-            return user && { language: user.language === 'uk' ? 'uk' : 'en', timeZone: user.timeZone }
+            return user && { language: replyLanguageOf(user.language), timeZone: user.timeZone }
           },
           settings.siteUrl,
           log

@@ -2,7 +2,7 @@ import { ACCOUNT_ACCESS, SETUP_STEP, type SetupStep } from '@quaerentor/contract
 import { RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { ReminderRepository, StoppedUser } from '../application/reminder-repository.js'
-import type { ReplyLanguage } from '../domain/incoming.js'
+import { replyLanguageOf } from '../domain/incoming.js'
 import type { ReminderKind } from '../application/setup-stop.js'
 
 const STEPS: ReadonlySet<string> = new Set(Object.values(SETUP_STEP))
@@ -31,7 +31,7 @@ export class PrismaReminderRepository implements ReminderRepository {
     return chats.map(({ userId, chatId, user }) => ({
       userId,
       chatId: String(chatId),
-      language: (user.language === 'uk' ? 'uk' : 'en') satisfies ReplyLanguage,
+      language: replyLanguageOf(user.language),
       timeZone: user.timeZone,
       marks: new Set(user.setupMarks.map(({ step }) => step).filter((step): step is SetupStep => STEPS.has(step)))
     }))

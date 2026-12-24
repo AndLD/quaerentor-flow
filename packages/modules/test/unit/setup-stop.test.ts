@@ -69,7 +69,7 @@ describe('the night of a person', () => {
 })
 
 describe('the text of a reminder', () => {
-  it.each(['en', 'uk'] as const)('names what is left, the very step, and the ways to stop, in %s', (language) => {
+  it.each(['en', 'uk', 'ru'] as const)('names what is left, the very step, and the ways to stop, in %s', (language) => {
     const stop = stopOf(marks(S.PostSeen, S.RealWorkChosen, S.GuideKey, S.GuideDigest))
     if (stop === null) throw new Error('no stop')
     const text = reminderText(stop, language, 'https://flow.example')
@@ -83,6 +83,7 @@ describe('the text of a reminder', () => {
     const stop = { kind: REMINDER_KIND.Guide, left: LEFT.Step, step: 'later', path: '/app/welcome?step=later' }
     expect(reminderText(stop, 'en', 'https://x').split('\n\n')[0]).toContain('a step of the setup is waiting')
     expect(reminderText(stop, 'uk', 'https://x').split('\n\n')[0]).toContain('крок налаштування')
+    expect(reminderText(stop, 'ru', 'https://x').split('\n\n')[0]).toContain('шаг настройки')
   })
 
   it('has a line of what is left for every stop', () => {
@@ -98,12 +99,32 @@ describe('the text of a reminder', () => {
       marks(S.PostSeen, S.RealWorkChosen, S.GuideKey, S.GuideTelegramBot, S.GuideChannel),
       marks(S.PostSeen, S.RealWorkChosen, S.GuideKey, S.GuideTelegramBot, S.GuideChannel, S.GuidePost)
     ]
-    for (const language of ['en', 'uk'] as const) {
+    for (const language of ['en', 'uk', 'ru'] as const) {
       for (const one of every) {
         const stop = stopOf(one)
         if (stop === null) throw new Error('no stop')
         expect(reminderText(stop, language, 'https://x').split('\n\n')[0]?.length).toBeGreaterThan(10)
       }
     }
+  })
+
+  it('has a Russian line for every stop, unlike the English and the Ukrainian one, with no Ukrainian letters (I-91)', () => {
+    for (const one of [
+      marks(S.Opened),
+      marks(S.Opened, S.SentenceWritten),
+      marks(S.PostSeen),
+      marks(S.PostSeen, S.RealWorkChosen)
+    ]) {
+      const stop = stopOf(one)
+      if (stop === null) throw new Error('no stop')
+      const line = (language: 'en' | 'uk' | 'ru'): string | undefined =>
+        reminderText(stop, language, 'https://x').split('\n\n')[0]
+      expect(line('ru')).not.toMatch(/[іїєґІЇЄҐ]/)
+      expect(line('ru')).not.toBe(line('en'))
+      expect(line('ru')).not.toBe(line('uk'))
+    }
+    const stop = stopOf(marks(S.PostSeen, S.RealWorkChosen, S.GuideKey, S.GuideDigest))
+    if (stop === null) throw new Error('no stop')
+    expect(reminderText(stop, 'ru', 'https://x')).not.toMatch(/[іїєґІЇЄҐ]/)
   })
 })
