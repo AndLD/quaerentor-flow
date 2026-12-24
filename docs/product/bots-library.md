@@ -19,6 +19,30 @@ bots read, and than sharing a bot with one person.
   no name is asked for one, or publishes anonymously; an email never takes the place of a name. An admin with the permission to see users always sees the
   owner.
 
+## Editing it in the cabinet
+
+The editor of a bot has a page **"Bots library"**, beside the pages of its search, its sources and its schedule (the address `/app/bots/<id>/library`).
+
+- **The tags** are part of the bot's settings, so they are saved as the other settings are, to the live settings or to a draft. The page suggests the tags that the
+  *public* bots of other users use, the most used first, in lower case; a bot that is hidden, blocked, waiting for a review or of an erased account is never a source of
+  suggestions, nor are the user's own bots. The tags of a bot are also seen on the admin's page of it.
+- **The switch "Publish to the bots library"** takes effect at once, in and out. Before the **first** publishing the page lists what everyone will see, the author's name and
+  avatar included, and what no one will, and asks the user to publish; after that the switch is one click. **The author** is named by default, or the bot is published
+  anonymously; for a user with no name the page offers a link to the profile and the anonymous choice, and an email never takes the place of a name.
+- **Why a bot is not seen** is told to its owner by the reason an admin gave: the bot was blocked, the right to publish was taken, the account cannot publish, the bot waits for a
+  review or was rejected in one (with the reason). While an admin blocks the bot, or the right is taken, the switch cannot be turned on; a bot that is already on can always be
+  turned off.
+- **The profile** holds the description (up to 1000 characters), a cover colour of the fixed list, and two pictures: an **image** (a square, beside the name) and a **cover image**
+  (a wide strip). A cover is an image or a colour, never both: a cover image takes the colour's place, and choosing a colour deletes the image. The profile can be set before or
+  after the publishing.
+- **The pictures** are checked and made smaller as an avatar is, by the same code: the page draws the chosen file again on a canvas (so no data of the camera, no place, leaves
+  the device), the API accepts a JPEG of at most 64 kB and nothing else, keeps it under a new name each time, serves it with no sign-in under long cache headers like an avatar, and
+  **deletes the file it replaces**, the file of a picture that is taken away, those of a bot that is deleted, and those of every bot of an account that is erased. A picture that
+  cannot be read when shown (a file the storage lost) is shown as no picture.
+- **With no file storage** (`FILES_*` not set) the profile says so, offers the colours alone and no upload; sending a picture anyway is refused (`files_unavailable`).
+- **The preview** of what the public would see is built by the same code as the public view (`publicBotOf`), also before the publishing and while the bot is hidden, and shown to
+  its owner alone (`GET /bots/<id>/profile/preview`); it adds nothing that the public view would not.
+
 ## What the public sees of a bot, and what never
 
 What the public sees is **a list of what may be shown, and nothing else**; it is never a list of what is hidden, so that a field that is added to a

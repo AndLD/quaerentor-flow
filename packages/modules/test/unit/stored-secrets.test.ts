@@ -1,6 +1,7 @@
 import { MemoryBotKeys } from '../support/memory-bot-keys.js'
 import type { ApiKeyState } from '@quaerentor/contracts'
 import { NO_COPIES } from '../support/no-copies.js'
+import { NO_IMAGES } from '../support/no-images.js'
 import { jest } from '@jest/globals'
 import type { ApiKeyVerdict } from '../../src/accounts/index.js'
 import { keysAre } from '../support/key-check.js'
@@ -226,7 +227,8 @@ describe("a destination's token", () => {
         bots,
         new DestinationTokens(bots, new MemoryTokens(), cipher, telegram(null), clock),
         new RequestSecrets(bots, new MemoryRequestSecrets(), cipher, clock),
-        NO_COPIES
+        NO_COPIES,
+        NO_IMAGES
       )
     const target = { itemId: 'none', requestId: 'usd', header: 'X-Key', value: 'a-key' }
     const nobody = { ...ANN, id: 'nobody' }
@@ -250,7 +252,8 @@ describe("a destination's token", () => {
         bots,
         new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock),
         new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-        NO_COPIES
+        NO_COPIES,
+        NO_IMAGES
       )
     const body = { version: 1, token: TOKEN, destination: SECOND }
 
@@ -285,7 +288,8 @@ describe("a destination's token", () => {
         bots,
         new DestinationTokens(bots, store, cipher, telegram(accepts ? null : CHANNEL_REFUSAL.Token), clock),
         new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-        NO_COPIES
+        NO_COPIES,
+        NO_IMAGES
       )
 
     expect(await controller(true, new FakeCipher()).setToken(ANN, BOT_ID, 'main', { token: TOKEN })).toEqual({
@@ -316,7 +320,8 @@ describe("a destination's token", () => {
         bots,
         new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(refusal), clock),
         new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-        NO_COPIES
+        NO_COPIES,
+        NO_IMAGES
       ).setToken(ANN, BOT_ID, 'main', { token: TOKEN })
 
     for (const [refusal, status, code] of [

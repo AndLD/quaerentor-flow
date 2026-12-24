@@ -18,6 +18,7 @@ export {
 } from './application/api-keys.js'
 export { BOT_API_KEYS, BotApiKeys, type BotWithOwnKeys } from './application/bot-api-keys.js'
 export { chooseKey, KEY_SOURCE, type HeldKeys, type KeySource } from './application/choose-key.js'
+export { avatarBytesOf, ImageRefused } from './application/avatar.js'
 export { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 export { IDENTITY_REFUSAL, IdentityRefused, IdentityUnavailable } from './application/identity-provider.js'
 export { ADMISSION_REFUSAL, type Admission, type ServerAdmission } from './application/server-admission.js'

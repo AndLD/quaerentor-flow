@@ -1,4 +1,5 @@
 import { NO_COPIES } from '../support/no-copies.js'
+import { NO_IMAGES } from '../support/no-images.js'
 import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
@@ -234,7 +235,8 @@ describe('a feed address over HTTP', () => {
         bots,
         new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
         new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-        NO_COPIES
+        NO_COPIES,
+        NO_IMAGES
       ).create(ANN, { name: 'News', configuration: withFeeds(OLD) })
     ).rejects.toMatchObject({ status: 422, response: { code: 'feed_not_https' } })
   })
@@ -348,11 +350,13 @@ describe('the bots moved to another runner group (task 13.12)', () => {
 describe('the controller of the bots', () => {
   it('answers by the contract, and turns a failure into its HTTP error', async () => {
     const bots = botsOf()
+    const discarded: string[] = []
     const controller = new BotsController(
       bots,
       new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
       new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-      NO_COPIES
+      NO_COPIES,
+      { discardOf: (botId) => Promise.resolve(void discarded.push(botId)) }
     )
     const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
     const save = { name: 'Renamed', version: 1, configuration: ownerConfiguration }
@@ -388,6 +392,8 @@ describe('the controller of the bots', () => {
     await expect(controller.read(ANN, 'x')).rejects.toMatchObject({ status: 404 })
     expect(await controller.delete(ANN, BOT_ID)).toEqual({ deleted: true })
     await expect(controller.delete(ANN, BOT_ID)).rejects.toMatchObject({ status: 404 })
+    // The pictures of its public profile are deleted with it, and only with the one deletion that happened
+    expect(discarded).toEqual([BOT_ID])
   })
 })
 

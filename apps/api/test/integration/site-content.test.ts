@@ -31,6 +31,7 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
   const queue = new InMemoryJobQueue()
   const kept = new Map<string, Uint8Array>()
   const files: FileStorage = {
+    keeps: true,
     put: (key, bytes) => Promise.resolve(void kept.set(key, bytes)),
     get: (key) => Promise.resolve(kept.get(key) ?? null),
     delete: (key) => Promise.resolve(void kept.delete(key))

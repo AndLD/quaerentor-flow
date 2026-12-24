@@ -29,6 +29,7 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
   let drop: () => Promise<void>
   const kept = new Map<string, Uint8Array>()
   const files: FileStorage = {
+    keeps: true,
     put: (key, bytes) => Promise.resolve(void kept.set(key, bytes)),
     get: (key) => Promise.resolve(kept.get(key) ?? null),
     delete: (key) => Promise.resolve(void kept.delete(key))
