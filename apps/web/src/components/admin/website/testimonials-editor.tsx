@@ -13,10 +13,11 @@ import { createApiClient } from '@/lib/api/client'
 import { avatarImageOf, NotAnImage } from '@/lib/avatar/avatar-image'
 import { failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { FAILURE_TEXT } from '@/lib/forms/failure-text'
+import { withoutBlankRussian } from '@/lib/site/in-language'
 import { moved } from './move'
 import { useSiteSave } from './use-site-save'
 
-const BLANK: SiteTestimonial = { name: { uk: '', en: '' }, text: { uk: '', en: '' }, photo: null }
+const BLANK: SiteTestimonial = { name: { uk: '', en: '', ru: '' }, text: { uk: '', en: '', ru: '' }, photo: null }
 
 /**
  * The testimonials of the landing page (task 14.10): the list an admin saved, or none while the content file's shows. A photo is chosen from the
@@ -65,7 +66,13 @@ export function TestimonialsEditor({ saved: stored }: { saved: readonly SiteTest
       className="grid gap-4 rounded-xl border bg-card p-4"
       onSubmit={(event) => {
         event.preventDefault()
-        void form.run({ entries: [...list] })
+        void form.run({
+          entries: list.map((entry) => ({
+            ...entry,
+            name: withoutBlankRussian(entry.name),
+            text: withoutBlankRussian(entry.text)
+          }))
+        })
       }}
     >
       <h2 className="text-lg font-semibold">{t('title')}</h2>
@@ -79,7 +86,7 @@ export function TestimonialsEditor({ saved: stored }: { saved: readonly SiteTest
                 <span>{t('name', { language: LOCALE_NAMES[locale] })}</span>
                 <Input
                   name={`name-${String(index)}-${locale}`}
-                  value={entry.name[locale]}
+                  value={entry.name[locale] ?? ''}
                   onChange={(event) => {
                     update(index, { name: { ...entry.name, [locale]: event.target.value } })
                   }}
@@ -89,7 +96,7 @@ export function TestimonialsEditor({ saved: stored }: { saved: readonly SiteTest
                 <span>{t('text', { language: LOCALE_NAMES[locale] })}</span>
                 <Textarea
                   name={`text-${String(index)}-${locale}`}
-                  value={entry.text[locale]}
+                  value={entry.text[locale] ?? ''}
                   onChange={(event) => {
                     update(index, { text: { ...entry.text, [locale]: event.target.value } })
                   }}

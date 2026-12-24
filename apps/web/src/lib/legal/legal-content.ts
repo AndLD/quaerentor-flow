@@ -9,10 +9,13 @@ import {
 import { z } from 'zod'
 import type { Locale } from '@/i18n/locales'
 import cookiesEn from '@/content/legal/cookies.en.json'
+import cookiesRu from '@/content/legal/cookies.ru.json'
 import cookiesUk from '@/content/legal/cookies.uk.json'
 import privacyEn from '@/content/legal/privacy.en.json'
+import privacyRu from '@/content/legal/privacy.ru.json'
 import privacyUk from '@/content/legal/privacy.uk.json'
 import termsEn from '@/content/legal/terms.en.json'
+import termsRu from '@/content/legal/terms.ru.json'
 import termsUk from '@/content/legal/terms.uk.json'
 
 const legalContentSchema = legalTextSchema.extend({
@@ -31,9 +34,9 @@ export interface LegalView {
 }
 
 const FILES: Readonly<Record<LegalDocument, Readonly<Record<Locale, unknown>>>> = {
-  [LEGAL_DOCUMENT.Terms]: { uk: termsUk, en: termsEn },
-  [LEGAL_DOCUMENT.Privacy]: { uk: privacyUk, en: privacyEn },
-  [LEGAL_DOCUMENT.Cookies]: { uk: cookiesUk, en: cookiesEn }
+  [LEGAL_DOCUMENT.Terms]: { uk: termsUk, en: termsEn, ru: termsRu },
+  [LEGAL_DOCUMENT.Privacy]: { uk: privacyUk, en: privacyEn, ru: privacyRu },
+  [LEGAL_DOCUMENT.Cookies]: { uk: cookiesUk, en: cookiesEn, ru: cookiesRu }
 }
 
 /** Checks a content file's data; a malformed text fails the unit test and the build, never the page. */

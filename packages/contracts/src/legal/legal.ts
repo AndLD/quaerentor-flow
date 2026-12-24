@@ -59,7 +59,8 @@ export const legalTextSchema = z.object({
     .max(40)
 })
 
-export const legalTextsSchema = z.object({ uk: legalTextSchema, en: legalTextSchema })
+/** The texts of a version: Ukrainian and English, and Russian where there is a translation, which the page then shows to a person in Russian, else the Ukrainian text (I-91). */
+export const legalTextsSchema = z.object({ uk: legalTextSchema, en: legalTextSchema, ru: legalTextSchema.optional() })
 
 /** What a version changed, in each language: the words the users are told (the notification of 15.1). */
 export const legalSummarySchema = z.object({

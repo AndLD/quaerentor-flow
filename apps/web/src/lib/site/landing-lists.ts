@@ -1,5 +1,6 @@
 import { sitePhotoPathOf, type SiteWords } from '@quaerentor/contracts'
 import type { Locale } from '@/i18n/locales'
+import { inLanguage } from './in-language'
 import { TESTIMONIALS, type Testimonial } from './testimonials'
 
 /** A question and its answer, in the language of the page. */
@@ -19,7 +20,7 @@ export function landingListsOf(
 ): { questions: QuestionText[] | null; testimonials: readonly Testimonial[] } {
   return {
     questions:
-      questions?.map(({ question, answer }) => ({ question: question[locale], answer: answer[locale] })) ?? null,
+      questions?.map(({ question, answer }) => ({ question: inLanguage(question, locale), answer: inLanguage(answer, locale) })) ?? null,
     testimonials:
       testimonials?.map(({ name, text, photo }) => ({
         name,

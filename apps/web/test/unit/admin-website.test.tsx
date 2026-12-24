@@ -419,11 +419,11 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
 
   it('sends nothing for a text whose field the editor does not hold', () => {
     const sections = [
-      { name: 'Landing.how', entries: [{ key: 'Landing.how.title', shipped: { uk: 'Як', en: 'How' } }] }
+      { name: 'Landing.how', entries: [{ key: 'Landing.how.title', shipped: { uk: 'Як', en: 'How', ru: 'Как' } }] }
     ]
 
     expect(textsToSend(sections, {})).toEqual({})
-    expect(textsToSend(sections, { 'Landing.how.title': { uk: 'Як', en: ' Mine ' } })).toEqual({
+    expect(textsToSend(sections, { 'Landing.how.title': { uk: 'Як', en: ' Mine ', ru: 'Как' } })).toEqual({
       'Landing.how.title': { en: 'Mine' }
     })
   })

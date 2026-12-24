@@ -1,4 +1,4 @@
-// The custom-message trigger of the user pool (record 0005): writes the email of a code in the language the person signed up in, Ukrainian
+// The custom-message trigger of the user pool (record 0005): writes the email of a code in the language the person signed up in (Ukrainian, English or Russian), Ukrainian
 // when it is another or none. Cognito puts the code in the place of `codeParameter`.
 
 const SERVICE = 'Quaerentor Flow'
@@ -33,6 +33,23 @@ const TEXTS = {
     email: {
       subject: `${SERVICE}: confirm your new email`,
       message: (code) => `Your code for the new address is <b>${code}</b>. If you did not change it, ignore this email.`
+    }
+  },
+  ru: {
+    confirm: {
+      subject: `${SERVICE}: подтвердите почту`,
+      message: (code) =>
+        `Ваш код подтверждения: <b>${code}</b>. Если вы не регистрировались, просто проигнорируйте это письмо.`
+    },
+    reset: {
+      subject: `${SERVICE}: новый пароль`,
+      message: (code) =>
+        `Ваш код для нового пароля: <b>${code}</b>. Если вы его не запрашивали, просто проигнорируйте это письмо.`
+    },
+    email: {
+      subject: `${SERVICE}: подтвердите новую почту`,
+      message: (code) =>
+        `Ваш код для нового адреса: <b>${code}</b>. Если вы его не меняли, просто проигнорируйте это письмо.`
     }
   }
 }

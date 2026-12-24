@@ -137,6 +137,19 @@ describe('the email of a notice', () => {
     expect(render('en').text).not.toContain(TEXT.uk)
   })
 
+  it('says the Russian text of a notice when it has one, and the Ukrainian one when it has none', () => {
+    const ru = (params: Record<string, string>): string[] =>
+      renderEmail({ template: NOTIFICATION_KIND.AdminNotice, params, language: 'ru', siteUrl: 'https://flow.example' })
+        .text.split('\n')
+        .slice(0, 2)
+
+    expect(ru({ ...TEXT, ru: 'Завтра технические работы' })).toEqual([
+      'Уведомление от сервиса',
+      'Завтра технические работы'
+    ])
+    expect(ru(TEXT)).toEqual(['Уведомление от сервиса', TEXT.uk])
+  })
+
   it('keeps the text of an admin from becoming markup', () => {
     const { html } = renderEmail({
       template: NOTIFICATION_KIND.AdminNotice,

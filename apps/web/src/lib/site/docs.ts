@@ -1,12 +1,16 @@
 import { z } from 'zod'
 import type { Locale } from '@/i18n/locales'
 import channelsEn from '@/content/docs/channels.en.json'
+import channelsRu from '@/content/docs/channels.ru.json'
 import channelsUk from '@/content/docs/channels.uk.json'
 import criteriaEn from '@/content/docs/criteria.en.json'
+import criteriaRu from '@/content/docs/criteria.ru.json'
 import criteriaUk from '@/content/docs/criteria.uk.json'
 import setUpEn from '@/content/docs/set-up-a-bot.en.json'
+import setUpRu from '@/content/docs/set-up-a-bot.ru.json'
 import setUpUk from '@/content/docs/set-up-a-bot.uk.json'
 import templateEn from '@/content/docs/template.en.json'
+import templateRu from '@/content/docs/template.ru.json'
 import templateUk from '@/content/docs/template.uk.json'
 import { DOC_PAGES } from './doc-pages'
 
@@ -40,10 +44,10 @@ const docContentSchema = z.object({
 export type DocContent = z.infer<typeof docContentSchema>
 
 const FILES: Readonly<Record<DocPage, Readonly<Record<Locale, unknown>>>> = {
-  'set-up-a-bot': { uk: setUpUk, en: setUpEn },
-  criteria: { uk: criteriaUk, en: criteriaEn },
-  template: { uk: templateUk, en: templateEn },
-  channels: { uk: channelsUk, en: channelsEn }
+  'set-up-a-bot': { uk: setUpUk, en: setUpEn, ru: setUpRu },
+  criteria: { uk: criteriaUk, en: criteriaEn, ru: criteriaRu },
+  template: { uk: templateUk, en: templateEn, ru: templateRu },
+  channels: { uk: channelsUk, en: channelsEn, ru: channelsRu }
 }
 
 /** Checks a content file's data; a malformed text fails the unit test and the build, never the page. */

@@ -60,6 +60,9 @@ export class NotificationEmails {
   private unsubscribeOf(userId: string, kind: NotificationKind, language: string): { page: string; oneClick: string } {
     const token = this.links.tokenOf(userId, GROUP_OF[kind])
     // The page asks in the person's language; the one-click address needs none
-    return { page: this.links.pageUrl(token, language === 'uk' ? 'uk' : 'en'), oneClick: this.links.oneClickUrl(token) }
+    return {
+      page: this.links.pageUrl(token, language === 'uk' || language === 'ru' ? language : 'en'),
+      oneClick: this.links.oneClickUrl(token)
+    }
   }
 }

@@ -8,10 +8,11 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
+import { withoutBlankRussian } from '@/lib/site/in-language'
 import { moved } from './move'
 import { useSiteSave } from './use-site-save'
 
-const BLANK: SiteQuestion = { question: { uk: '', en: '' }, answer: { uk: '', en: '' } }
+const BLANK: SiteQuestion = { question: { uk: '', en: '', ru: '' }, answer: { uk: '', en: '', ru: '' } }
 
 /**
  * The questions and answers of the landing page (task 14.10): the list an admin saved, or while none is saved the shipped one, which the first save
@@ -45,7 +46,12 @@ export function QuestionsEditor({
       className="grid gap-4 rounded-xl border bg-card p-4"
       onSubmit={(event) => {
         event.preventDefault()
-        void form.run({ entries: [...list] })
+        void form.run({
+          entries: list.map(({ question, answer }) => ({
+            question: withoutBlankRussian(question),
+            answer: withoutBlankRussian(answer)
+          }))
+        })
       }}
     >
       <h2 className="text-lg font-semibold">{t('title')}</h2>
@@ -59,7 +65,7 @@ export function QuestionsEditor({
                 <span>{t('question', { language: LOCALE_NAMES[locale] })}</span>
                 <Textarea
                   name={`question-${String(index)}-${locale}`}
-                  value={entry.question[locale]}
+                  value={entry.question[locale] ?? ''}
                   onChange={(event) => {
                     change(
                       list.map((other, at) =>
@@ -75,7 +81,7 @@ export function QuestionsEditor({
                 <span>{t('answer', { language: LOCALE_NAMES[locale] })}</span>
                 <Textarea
                   name={`answer-${String(index)}-${locale}`}
-                  value={entry.answer[locale]}
+                  value={entry.answer[locale] ?? ''}
                   onChange={(event) => {
                     change(
                       list.map((other, at) =>

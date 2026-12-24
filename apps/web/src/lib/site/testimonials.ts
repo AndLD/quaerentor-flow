@@ -1,11 +1,9 @@
 import { z } from 'zod'
-import { LOCALES } from '@/i18n/locales'
 import file from '@/content/testimonials.json'
 
 const text = z.string().trim().min(1)
-const perLanguage = z.object(
-  Object.fromEntries(LOCALES.map((locale) => [locale, text])) as Record<(typeof LOCALES)[number], typeof text>
-)
+/** Ukrainian and English are always written, Russian where it was: the lists that admins saved before the third language have none (I-91). */
+const perLanguage = z.object({ uk: text, en: text, ru: text.optional() })
 
 /** A testimonial: who said it and what, in each language, and the person's photo as a path under `public/`, by habit `/testimonials/<file>` (none: the initial shows). */
 const testimonialSchema = z.object({

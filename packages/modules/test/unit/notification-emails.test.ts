@@ -94,8 +94,13 @@ describe('the email of a notification', () => {
     expect(en.text).not.toContain('unsubscribe')
   })
 
-  it('says every kind in both languages, sends an admin to the admin area, and escapes what an event names', () => {
-    for (const kind of Object.values(NOTIFICATION_KIND)) expect(TITLES[kind].uk).not.toBe(TITLES[kind].en)
+  it('says every kind in each language, sends an admin to the admin area, and escapes what an event names', () => {
+    for (const kind of Object.values(NOTIFICATION_KIND)) {
+      expect(TITLES[kind].uk).not.toBe(TITLES[kind].en)
+      expect(TITLES[kind].ru).not.toBe(TITLES[kind].en)
+      expect(TITLES[kind].ru).not.toBe(TITLES[kind].uk)
+      expect(TITLES[kind].ru).not.toMatch(/[іїєґІЇЄҐ]/)
+    }
     const admin = renderEmail({
       template: NOTIFICATION_KIND.FreeTierNearLimit,
       params: { resource: '<b>database</b>', percent: 85 },
@@ -108,12 +113,39 @@ describe('the email of a notification', () => {
     expect(admin.html).not.toContain('<b>')
   })
 
+  it('writes the email in Russian for an account in Russian, with the Russian words and the links of /ru/', () => {
+    const ru = renderEmail({
+      template: NOTIFICATION_KIND.RunFailed,
+      params: { botName: 'Энергия', reason: 'no key' },
+      language: 'ru',
+      siteUrl: SITE,
+      unsubscribeUrl: `${SITE}/ru/unsubscribe?token=t`
+    })
+
+    expect(ru.subject).toBe('Quaerentor Flow: Запуск не удался')
+    expect(ru.text).toContain('Энергия · no key')
+    expect(ru.text).toContain(`Открыть сервис: ${SITE}/ru/app`)
+    expect(ru.text).toContain(`Настроить уведомления: ${SITE}/ru/app/settings/notifications`)
+    expect(ru.text).toContain(`Больше не присылать письма этой группы: ${SITE}/ru/unsubscribe?token=t`)
+    expect(ru.text).not.toMatch(/[іїєґ]/)
+    const admin = renderEmail({
+      template: NOTIFICATION_KIND.FreeTierNearLimit,
+      params: {},
+      language: 'ru',
+      siteUrl: SITE
+    })
+    expect(admin.text).toContain(`${SITE}/ru/admin`)
+    const approval = renderEmail({ template: EMAIL_TEMPLATE.Approval, params: {}, language: 'ru', siteUrl: SITE })
+    expect(approval.subject).toBe('Quaerentor Flow: Вас впустили в сервис')
+    expect(approval.text).toContain(`${SITE}/ru/sign-in`)
+  })
+
   it('says why a data request was blocked in words in each language, and how many more domains the cap held back (I-172)', () => {
     const render = (params: Record<string, string | number>, language: string): string =>
       renderEmail({ template: NOTIFICATION_KIND.DataRequestBlocked, params, language, siteUrl: SITE }).text
-    const words = { uk: new Set<string>(), en: new Set<string>() }
+    const words = { uk: new Set<string>(), en: new Set<string>(), ru: new Set<string>() }
     for (const reason of Object.values(DATA_REQUEST_REASON)) {
-      for (const language of ['uk', 'en'] as const) {
+      for (const language of ['uk', 'en', 'ru'] as const) {
         const text = render({ name: 'evil.example', reason }, language)
         expect(text).toContain('evil.example · ')
         expect(text).not.toContain(reason)
@@ -122,6 +154,11 @@ describe('the email of a notification', () => {
     }
     expect(words.uk.size).toBe(Object.values(DATA_REQUEST_REASON).length)
     expect(words.en.size).toBe(Object.values(DATA_REQUEST_REASON).length)
+    expect(words.ru.size).toBe(Object.values(DATA_REQUEST_REASON).length)
+    for (const word of words.ru) expect(word).not.toMatch(/[іїєґ]/)
+    expect(render({ name: 'evil.example', reason: 'blocked-domain' }, 'ru')).toContain(
+      'evil.example · домен заблокирован'
+    )
     expect(render({ name: 'evil.example', reason: 'blocked-domain' }, 'uk')).toContain(
       'evil.example · домен заблоковано'
     )
@@ -136,12 +173,17 @@ describe('the email of a notification', () => {
     expect(render({ more: 1, day: '2026-12-23' }, 'uk')).toContain('Ще 1 домен заблоковано 2026-12-23')
     expect(render({ more: 3, day: '2026-12-23' }, 'uk')).toContain('Ще 3 домени заблоковано 2026-12-23')
     expect(render({ more: 5, day: '2026-12-23' }, 'uk')).toContain('Ще 5 доменів заблоковано 2026-12-23')
+    expect(render({ more: 1, day: '2026-12-23' }, 'ru')).toContain('Ещё 1 домен заблокирован 2026-12-23')
+    expect(render({ more: 2, day: '2026-12-23' }, 'ru')).toContain('Ещё 2 домена заблокировано 2026-12-23')
+    expect(render({ more: 5, day: '2026-12-23' }, 'ru')).toContain('Ещё 5 доменов заблокировано 2026-12-23')
+    expect(render({ more: 21, day: '2026-12-23' }, 'ru')).toContain('Ещё 21 домен заблокирован 2026-12-23')
   })
 
   it('says when a maintenance starts and when it is expected to end, in UTC and in the language of the person (task 14.6)', () => {
     const params = { startsAt: '2026-12-24T10:00:00.000Z', expectedEnd: '2026-12-24T12:30:00.000Z' }
     const en = renderEmail({ template: NOTIFICATION_KIND.MaintenanceAnnounced, params, language: 'en', siteUrl: SITE })
     const uk = renderEmail({ template: NOTIFICATION_KIND.MaintenanceAnnounced, params, language: 'uk', siteUrl: SITE })
+    const ru = renderEmail({ template: NOTIFICATION_KIND.MaintenanceAnnounced, params, language: 'ru', siteUrl: SITE })
     const noEnd = renderEmail({
       template: NOTIFICATION_KIND.MaintenanceStarted,
       params: { startsAt: params.startsAt },
@@ -151,6 +193,7 @@ describe('the email of a notification', () => {
 
     expect(en.text).toMatch(/From Dec 24, 2026.*10:00 AM UTC · expected end Dec 24, 2026.*12:30 PM UTC/)
     expect(uk.text).toMatch(/З 24 груд\. 2026.*10:00 UTC · очікуване завершення 24 груд\. 2026.*12:30 UTC/)
+    expect(ru.text).toMatch(/С 24 дек\. 2026.*10:00 UTC · ожидаемое завершение 24 дек\. 2026.*12:30 UTC/)
     expect(noEnd.text).toContain('From Dec 24, 2026')
     expect(noEnd.text).not.toContain('expected end')
   })
@@ -165,6 +208,13 @@ describe('the email of a notification', () => {
     }
     const en = renderEmail({ template: NOTIFICATION_KIND.TermsChanged, params, language: 'en', siteUrl: SITE })
     const uk = renderEmail({ template: NOTIFICATION_KIND.TermsChanged, params, language: 'uk', siteUrl: SITE })
+    const ru = renderEmail({ template: NOTIFICATION_KIND.TermsChanged, params, language: 'ru', siteUrl: SITE })
+    const ruWritten = renderEmail({
+      template: NOTIFICATION_KIND.TermsChanged,
+      params: { ...params, ru: 'Добавили раздел о Telegram' },
+      language: 'ru',
+      siteUrl: SITE
+    })
     const cancelled = renderEmail({
       template: NOTIFICATION_KIND.TermsChangeCancelled,
       params,
@@ -175,6 +225,9 @@ describe('the email of a notification', () => {
     expect(en.subject).toContain('the privacy policy')
     expect(en.text).toMatch(/Privacy policy · From Dec 29, 2026.*9:00 AM UTC · A section on Telegram is added/)
     expect(uk.text).toMatch(/Політика приватності · З 29 груд\. 2026.*09:00 UTC · Додали розділ про Telegram/)
+    expect(ru.text).toMatch(/Политика конфиденциальности · С 29 дек\. 2026.*09:00 UTC · Додали розділ про Telegram/)
+    expect(ruWritten.text).toContain('Добавили раздел о Telegram')
+    expect(ruWritten.text).not.toContain('Додали')
     expect(en.text).not.toContain('Додали')
     expect(cancelled.subject).toContain('is cancelled')
     expect(cancelled.text).toContain('Privacy policy · A section on Telegram is added')
@@ -567,6 +620,10 @@ describe('the notification that a post waits for review (task 24.3)', () => {
     expect(en.text).toContain(`Open the post: ${SITE}/en/app/bots/b1/runs/r1`)
     expect(uk.subject).toBe('Quaerentor Flow: Допис чекає на вашу перевірку')
     expect(uk.text).toContain(`Відкрити допис: ${SITE}/uk/app/bots/b1/runs/r1`)
+    const ru = renderEmail({ ...waits, language: 'ru' })
+    expect(ru.subject).toBe('Quaerentor Flow: Пост ждёт вашей проверки')
+    expect(ru.text).toContain('Пост ждёт 24 ч.')
+    expect(ru.text).toContain(`Открыть пост: ${SITE}/ru/app/bots/b1/runs/r1`)
   })
 
   it('says how many hours the post waits, that one with no expiry has no end, and that a reminder is one: in both languages (task 24.4)', () => {
@@ -581,6 +638,8 @@ describe('the notification that a post waits for review (task 24.3)', () => {
     expect(reminder.text).toContain('still waits for your review')
     expect(reminder.text).toContain(`Open the post: ${SITE}/en/app/bots/b1/runs/r1`)
     expect(ukReminder.subject).toBe('Quaerentor Flow: Допис усе ще чекає на вашу перевірку')
+    const ruReminder = renderEmail({ ...waits, params: { ...waits.params, reminder: 'true' }, language: 'ru' })
+    expect(ruReminder.subject).toBe('Quaerentor Flow: Пост всё ещё ждёт вашей проверки')
   })
 
   it('opens the cabinet when the event names no run', () => {
