@@ -1,6 +1,7 @@
 import type {
   AdminBotDetail,
   AdminBotList,
+  AdminBotsLibraryList,
   AdminBotSources,
   AdminDashboard,
   AdminLibraryList,
@@ -242,4 +243,10 @@ export async function readRunners(): Promise<AdminRunners> {
 export async function readLegalAdmin(): Promise<LegalAdmin> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/legal'), 'the legal pages')
+}
+
+/** The first page of the bots library of the admin area (not the library of sources), asked of the API on the server. */
+export async function readBotsLibrary(): Promise<AdminBotsLibraryList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/bots-library/search', { body: {} }), 'the bots library')
 }

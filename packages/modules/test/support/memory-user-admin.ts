@@ -43,7 +43,13 @@ export class MemoryUserAdmin implements UserAdminStore {
     const testClosed = this.testClosed.has(userId)
     return Promise.resolve(
       user
-        ? { user, bots: this.bots.get(userId) ?? [], testClosed, legalAcceptances: this.acceptances.get(userId) ?? [] }
+        ? {
+            user,
+            bots: this.bots.get(userId) ?? [],
+            testClosed,
+            legalAcceptances: this.acceptances.get(userId) ?? [],
+            publishRight: { mayPublish: true, reason: null, publishedBots: 0 }
+          }
         : null
     )
   }

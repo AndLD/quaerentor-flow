@@ -150,6 +150,14 @@ import {
   reviewLibraryEntrySchema
 } from './admin/library.js'
 import {
+  adminBotsLibraryListSchema,
+  adminBotsLibrarySearchSchema,
+  adminLibraryBotSchema,
+  libraryPlaceSchema,
+  libraryReasonSchema,
+  publishRightSchema
+} from './admin/bots-library.js'
+import {
   adminBotSourcesSchema,
   adminOutletListSchema,
   adminOutletSchema,
@@ -1601,6 +1609,81 @@ export const API_ROUTES = {
       "Changes an entry's name, its address (not an outlet's; a feed's is an HTTPS address, and a changed feed is read again by the next check) and its tags; library.manage; 404; 409 for an address another entry has or an outlet's; 422 for an address that cannot name the entry",
     body: editLibraryEntrySchema,
     response: adminLibraryEntrySchema
+  },
+  searchAdminBotsLibrary: {
+    method: 'post',
+    path: '/admin/bots-library/search',
+    operationId: 'searchAdminBotsLibrary',
+    summary:
+      'The bots of the bots library for the admins, not the library of sources: the bots that were published, blocked, promoted or marked for the landing page, with their owners (also of the anonymous ones), tags, likes, copies and people who copied, searched, filtered, sorted and in pages of 20, and the figures of the library; bots_library.view or bots_library.manage',
+    body: adminBotsLibrarySearchSchema,
+    response: adminBotsLibraryListSchema
+  },
+  blockLibraryBot: {
+    method: 'put',
+    path: '/admin/bots-library/{botId}/block',
+    operationId: 'blockLibraryBot',
+    summary:
+      'Blocks a bot that has a public profile, with a reason: it leaves the bots library at once, its runs go on, and its owner is told why; a bot blocked already stays so and nobody is told again; bots_library.manage; 404',
+    body: libraryReasonSchema,
+    response: adminLibraryBotSchema
+  },
+  unblockLibraryBot: {
+    method: 'delete',
+    path: '/admin/bots-library/{botId}/block',
+    operationId: 'unblockLibraryBot',
+    summary:
+      'Ends the block of a bot: it returns to the library if its user published it and nothing else keeps it away, and its owner is told; bots_library.manage; 404',
+    response: adminLibraryBotSchema
+  },
+  promoteLibraryBot: {
+    method: 'put',
+    path: '/admin/bots-library/{botId}/promotion',
+    operationId: 'promoteLibraryBot',
+    summary:
+      'Promotes a bot to a place among the promoted, which stand first in the library, the lowest place first; a place may be given twice; bots_library.manage; 404',
+    body: libraryPlaceSchema,
+    response: adminLibraryBotSchema
+  },
+  unpromoteLibraryBot: {
+    method: 'delete',
+    path: '/admin/bots-library/{botId}/promotion',
+    operationId: 'unpromoteLibraryBot',
+    summary: 'Takes a bot out of the promoted; bots_library.manage; 404',
+    response: adminLibraryBotSchema
+  },
+  markLibraryBotForLanding: {
+    method: 'put',
+    path: '/admin/bots-library/{botId}/landing',
+    operationId: 'markLibraryBotForLanding',
+    summary:
+      'Marks a bot for the landing page at a place, the lowest place first; the landing page shows it only while it is public; bots_library.manage; 404',
+    body: libraryPlaceSchema,
+    response: adminLibraryBotSchema
+  },
+  unmarkLibraryBotForLanding: {
+    method: 'delete',
+    path: '/admin/bots-library/{botId}/landing',
+    operationId: 'unmarkLibraryBotForLanding',
+    summary: 'Takes the mark for the landing page from a bot; bots_library.manage; 404',
+    response: adminLibraryBotSchema
+  },
+  takePublishRight: {
+    method: 'put',
+    path: '/admin/users/{userId}/publish-right',
+    operationId: 'takePublishRight',
+    summary:
+      "Takes a user's right to publish bots to the bots library, with a reason: all their public bots are hidden at once and the switch of their cabinet is refused; the user is told why; a right taken already stays so and nobody is told again; bots_library.manage; 404",
+    body: libraryReasonSchema,
+    response: publishRightSchema
+  },
+  givePublishRight: {
+    method: 'delete',
+    path: '/admin/users/{userId}/publish-right',
+    operationId: 'givePublishRight',
+    summary:
+      "Gives a user's right to publish back: their bots that were published return to the library, and the user is told; bots_library.manage; 404",
+    response: publishRightSchema
   },
   searchAdminOutlets: {
     method: 'post',
