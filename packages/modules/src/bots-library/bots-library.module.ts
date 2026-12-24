@@ -7,11 +7,14 @@ import { LibraryModule, PUBLIC_SOURCES, type PublicSources } from '../library/in
 import { CLOCK, DATABASE } from '../nest/index.js'
 import { BOTS_LIBRARY, BotsLibrary } from './application/bots-library.js'
 import { LIBRARY_COUNTS } from './application/library-counts.js'
+import { LIBRARY_LIST, LibraryList } from './application/library-list.js'
 import { PrismaBotsLibraryStore } from './infrastructure/prisma-bots-library-store.js'
+import { PrismaLibraryListStore } from './infrastructure/prisma-library-list-store.js'
 import { PrismaLibraryCounts } from './infrastructure/prisma-library-counts.js'
 import {
   BotProfileController,
   PublicBotsController,
+  PublicLibraryController,
   TagSuggestionsController
 } from './interfaces/bots-library.controller.js'
 
@@ -21,7 +24,7 @@ import {
  */
 @Module({
   imports: [AccountsModule, BotImagesModule, LibraryModule],
-  controllers: [BotProfileController, PublicBotsController, TagSuggestionsController],
+  controllers: [BotProfileController, PublicBotsController, PublicLibraryController, TagSuggestionsController],
   providers: [
     {
       provide: LIBRARY_COUNTS,
@@ -38,8 +41,14 @@ import {
         images: BotImages
       ) => new BotsLibrary(new PrismaBotsLibraryStore(database), counts, sources, clock, images),
       inject: [DATABASE, LIBRARY_COUNTS, PUBLIC_SOURCES, CLOCK, BOT_IMAGES]
+    },
+    {
+      provide: LIBRARY_LIST,
+      useFactory: (database: Database, counts: PrismaLibraryCounts) =>
+        new LibraryList(new PrismaLibraryListStore(database), counts),
+      inject: [DATABASE, LIBRARY_COUNTS]
     }
   ],
-  exports: [BOTS_LIBRARY, LIBRARY_COUNTS]
+  exports: [BOTS_LIBRARY, LIBRARY_COUNTS, LIBRARY_LIST]
 })
 export class BotsLibraryModule {}

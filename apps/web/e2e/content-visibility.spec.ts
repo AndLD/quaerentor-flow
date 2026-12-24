@@ -128,6 +128,8 @@ test.describe.configure({ mode: 'serial' })
 
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   const text = TEXT[language]
+  // The page lists every entry of the catalog: this spec looks at the social project's card
+  const card = (page: Page): ReturnType<Page['locator']> => page.getByRole('region', { name: text.card })
 
   test.describe(`the public content in ${language}`, () => {
     test('is hidden by default: a visitor gets the not-found page, no link and no file', async ({ browser }) => {
@@ -191,14 +193,14 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       await page.goto(`/${language}`)
       await expect(linksToIt(page, language)).toBeVisible()
-      await expect(page.getByTestId('hidden-content-tag')).toHaveText(text.tag)
+      await expect(linksToIt(page, language).getByTestId('hidden-content-tag')).toHaveText(text.tag)
 
       // The page of the admin area shows it without a switch: the admin may look, not switch
       await page.goto(`/${language}/admin/content`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.adminTitle)
-      await expect(page.getByTestId('content-state')).toHaveText(text.hidden)
-      await expect(page.getByRole('button', { name: text.makeVisible })).toHaveCount(0)
-      await expect(page.getByRole('link', { name: text.look })).toBeVisible()
+      await expect(card(page).getByTestId('content-state')).toHaveText(text.hidden)
+      await expect(card(page).getByRole('button', { name: text.makeVisible })).toHaveCount(0)
+      await expect(card(page).getByRole('link', { name: text.look })).toBeVisible()
       expect(await fitsTheScreen(page)).toBe(true)
     })
 
@@ -210,18 +212,18 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const requested: string[] = []
       const guest = await visitor(browser, requested)
       await page.goto(`/${language}/admin/content`)
-      await expect(page.getByTestId('content-state')).toHaveText(text.hidden)
+      await expect(card(page).getByTestId('content-state')).toHaveText(text.hidden)
       expect(await fitsTheScreen(page)).toBe(true)
 
       // A question first, and nothing is switched by declining it
-      await page.getByRole('button', { name: text.makeVisible }).click()
+      await card(page).getByRole('button', { name: text.makeVisible }).click()
       await page.getByRole('dialog').getByRole('button', { name: text.cancel }).click()
       await expect(page.getByRole('dialog')).toHaveCount(0)
       expect((await guest.goto(`/${language}/social-project`))?.status()).toBe(404)
 
-      await page.getByRole('button', { name: text.makeVisible }).click()
+      await card(page).getByRole('button', { name: text.makeVisible }).click()
       await page.getByRole('dialog').getByRole('button', { name: text.confirm }).click()
-      await expect(page.getByTestId('content-state')).toHaveText(text.visible)
+      await expect(card(page).getByTestId('content-state')).toHaveText(text.visible)
 
       // At once, with no deployment: a visitor reads the page, finds the card and the file
       expect((await guest.goto(`/${language}/social-project`))?.status()).toBe(200)
@@ -234,8 +236,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(guest.getByTestId('hidden-content-tag')).toHaveCount(0)
       expect((await guest.request.get(MEDIA)).status()).toBe(200)
 
-      await page.getByRole('button', { name: text.hide }).click()
-      await expect(page.getByTestId('content-state')).toHaveText(text.hidden)
+      await card(page).getByRole('button', { name: text.hide }).click()
+      await expect(card(page).getByTestId('content-state')).toHaveText(text.hidden)
 
       expect((await guest.goto(`/${language}/social-project`))?.status()).toBe(404)
       await guest.goto(`/${language}`)

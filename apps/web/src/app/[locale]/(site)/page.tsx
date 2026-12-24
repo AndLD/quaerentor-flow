@@ -18,13 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * The landing page; its main button follows the switches of the sign-up, asked at every request, its "Support us" section the setting of the
- * address, and its card of the social project whether that content is visible (task 14.14). Its texts, questions and testimonials are those an admin set (task 14.10).
+ * address, and its cards of the social project and of the bots library whether that content is visible (task 14.14). Its texts, questions and testimonials are those an admin set (task 14.10).
  */
 export default async function LandingPage(): Promise<JSX.Element> {
-  const [status, supportUrl, socialProject, words, locale] = await Promise.all([
+  const [status, supportUrl, socialProject, botsLibrary, words, locale] = await Promise.all([
     readSignUpStatus(),
     readSupportUrl(),
     readContentAccessOf(CONTENT_KEY.SocialProject),
+    readContentAccessOf(CONTENT_KEY.BotsLibrary),
     readLandingWords(),
     getLocale()
   ])
@@ -34,6 +35,7 @@ export default async function LandingPage(): Promise<JSX.Element> {
       status={status}
       supportUrl={supportUrl}
       socialProject={socialProject}
+      botsLibrary={botsLibrary}
       questions={questions}
       testimonials={testimonials}
     />

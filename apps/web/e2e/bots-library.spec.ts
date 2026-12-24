@@ -1,0 +1,272 @@
+import { randomUUID } from 'node:crypto'
+import { type Browser, expect, type Page, test } from '@playwright/test'
+import { messages } from '../src/i18n/messages'
+import { type AccountLanguage, createAccount, signInThroughApi } from './support/account'
+import { adminOf } from './support/admin'
+import { type LibraryEntry, makeBot, publishInLibrary } from './support/bots'
+import { fitsDevice } from './support/device-width'
+import { expectUsableOnPhone, PHONE_WIDTH } from './support/phone'
+
+// The page of the bots library (task 25.3), at the phone's width and on the desktop, in the three languages. Whether the page is visible is the
+// service's one state, which every spec that opens a header or the landing page reads, so this spec runs by itself, after the others
+// (playwright.config.ts), and leaves the page hidden as it found it. Every bot is named with the token of this run, so that the bots of other runs
+// and other languages are never counted.
+
+const RUN = randomUUID().slice(0, 6)
+const LANGUAGES = ['uk', 'en', 'ru'] as const satisfies readonly AccountLanguage[]
+
+/** The three bots that a visitor finds, as the people who made them published them, and one that nobody published. */
+const botsOf = (token: string): Record<'news' | 'sport' | 'money' | 'private', LibraryEntry & { name: string }> => ({
+  news: {
+    name: `News of Kyiv ${token}`,
+    tags: [`news-${token}`, `kyiv-${token}`],
+    language: 'uk',
+    description: `Every morning the news of the capital ${token}`
+  },
+  sport: {
+    name: `Sport ${token}`,
+    tags: [`news-${token}`, `sport-${token}`],
+    language: 'en',
+    description: `Results of the day ${token}`
+  },
+  money: { name: `Prices ${token}`, tags: [`money-${token}`], language: 'en' },
+  private: { name: `Private ${token}` }
+})
+
+/** A person who made a bot and shows it in the library (unless the spec says it keeps it), in a browser of their own; the bot's id. */
+async function publisher(
+  browser: Browser,
+  language: AccountLanguage,
+  entry: LibraryEntry & { name: string },
+  publish = true
+): Promise<string> {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  const account = await createAccount(page.request, language, { label: 'maker' })
+  await signInThroughApi(page, account)
+  const id = await makeBot(page, language, entry.name)
+  if (publish) await publishInLibrary(page, id, entry)
+  await context.close()
+  return id
+}
+
+const visitor = async (browser: Browser): Promise<Page> => (await browser.newContext()).newPage()
+
+const cardsOf = (page: Page): ReturnType<Page['getByTestId']> => page.getByTestId('bot-card')
+const linkOf = (page: Page): ReturnType<Page['getByTestId']> => page.getByTestId('library-link')
+
+/** Where the page stands: no sideways scroll, and on a phone everything is large enough to press and nothing lies under another. */
+async function expectFits(page: Page, where: string): Promise<void> {
+  expect(await fitsDevice(page), `${where} fits the screen`).toBe(true)
+  if ((page.viewportSize()?.width ?? 0) <= PHONE_WIDTH + 25) await expectUsableOnPhone(page, where)
+}
+
+test.describe.configure({ mode: 'serial' })
+
+for (const language of LANGUAGES) {
+  const text = messages[language].BotsLibrary
+  const address = `/${language}/bots-library`
+  // The token of this run and this language: the bots of the other languages and of other runs share nothing with it
+  const token = `${RUN}-${language}`
+  const bots = botsOf(token)
+  const ids = {} as Record<keyof typeof bots, string>
+
+  test.describe(`the bots library in ${language}`, () => {
+    test('is hidden by default: not found for a visitor, with no link in any header, on the landing page or in what the API says', async ({
+      browser
+    }) => {
+      const page = await visitor(browser)
+
+      const answer = await page.goto(address)
+      expect(answer?.status()).toBe(404)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(messages[language].NotFound.title)
+      await expect(page.getByText(text.title)).toHaveCount(0)
+      for (const path of [`/${language}`, `/${language}/sign-in`, `/${language}/plans`]) {
+        await page.goto(path)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await expect(linkOf(page)).toHaveCount(0)
+        await expect(page.locator(`a[href$="/bots-library"]`)).toHaveCount(0)
+      }
+      const content = (await (await page.request.get('/api/site/content')).json()) as { entries: { key: string }[] }
+      expect(content.entries.map(({ key }) => key)).not.toContain('bots-library')
+    })
+
+    test('is shown to everyone once an admin makes it visible, with its link in every header and on the landing page', async ({
+      browser,
+      page
+    }) => {
+      ids.news = await publisher(browser, language, bots.news)
+      ids.sport = await publisher(browser, language, bots.sport)
+      ids.money = await publisher(browser, language, bots.money)
+      ids.private = await publisher(browser, language, bots.private, false)
+
+      await adminOf(page, language === 'ru' ? 'en' : language, ['content.visibility', 'content.preview'])
+      expect((await page.request.put('/api/admin/content/bots-library', { data: { visible: true } })).ok()).toBe(true)
+
+      const guest = await visitor(browser)
+      expect((await guest.goto(address))?.status()).toBe(200)
+      await expect(guest.getByRole('heading', { level: 1 })).toHaveText(text.title)
+      await expect(guest.getByTestId('hidden-content-notice')).toHaveCount(0)
+      await expect(guest.locator('meta[name="robots"]')).toHaveCount(0)
+      await expectFits(guest, address)
+
+      // The link of each header, to the left of the language picker, named for a screen reader and as a tip
+      for (const path of [`/${language}`, `/${language}/sign-in`, `/${language}/plans`]) {
+        await guest.goto(path)
+        const link = linkOf(guest)
+        await expect(link).toHaveAttribute('href', address)
+        await expect(link).toHaveAttribute('aria-label', text.link)
+        await expect(link).toHaveAttribute('title', text.link)
+        await expectFits(guest, path)
+      }
+      await guest.goto(`/${language}`)
+      await expect(
+        guest
+          .getByRole('region', { name: messages[language].Landing.more.title })
+          .getByRole('link', { name: messages[language].Landing.more.library.title })
+      ).toHaveAttribute('href', address)
+    })
+
+    test('lists the bots that are public as cards, and no other, with the count, and each card leads to its bot', async ({
+      browser
+    }) => {
+      const page = await visitor(browser)
+
+      await page.goto(`${address}?q=${token}`)
+
+      await expect(cardsOf(page)).toHaveCount(3)
+      await expect(page.getByTestId('library-count')).toContainText('3')
+      await expect(page.getByText(bots.private.name)).toHaveCount(0)
+      const card = cardsOf(page).filter({ hasText: bots.news.name })
+      await expect(card.getByRole('link', { name: bots.news.name })).toHaveAttribute('href', `${address}/${ids.news}`)
+      await expect(card.getByText(`news-${token}`)).toBeVisible()
+      await expect(card.getByText(bots.news.description ?? '')).toBeVisible()
+      await expect(card.getByTestId('bot-card-likes')).toBeVisible()
+      await expect(card.getByTestId('bot-card-last-run')).toContainText(messages[language].BotCard.neverRun)
+      await expect(card.getByTestId('bot-card-promoted')).toHaveCount(0)
+      await expectFits(page, `${address}?q=${token}`)
+    })
+
+    test('searches the name, the description and the tags, and keeps no bot that is not public in any result', async ({
+      browser
+    }) => {
+      const page = await visitor(browser)
+      const search = page.getByRole('search', { name: text.search.label })
+      const find = async (words: string): Promise<void> => {
+        await page.goto(address)
+        await search.getByRole('searchbox').fill(words)
+        await search.getByRole('button', { name: text.search.button }).click()
+        await expect(page).toHaveURL(new RegExp(`q=`))
+      }
+
+      await find(`kyiv ${token}`)
+      await expect(cardsOf(page)).toHaveCount(1)
+      await expect(cardsOf(page)).toContainText(bots.news.name)
+
+      await find(`the capital ${token}`)
+      await expect(cardsOf(page)).toHaveCount(1)
+      await expect(cardsOf(page)).toContainText(bots.news.name)
+
+      await find(`money-${token}`)
+      await expect(cardsOf(page)).toHaveCount(1)
+      await expect(cardsOf(page)).toContainText(bots.money.name)
+
+      await find(`Private ${token}`)
+      await expect(cardsOf(page)).toHaveCount(0)
+      await expect(page.getByTestId('library-empty')).toBeVisible()
+    })
+
+    test('filters by tags and by language, orders, keeps the choice in the address, and the way back keeps it', async ({
+      browser
+    }) => {
+      const page = await visitor(browser)
+      const filters = page.getByRole('group', { name: text.filters.label })
+
+      await page.goto(`${address}?q=${token}`)
+      await filters.getByRole('link', { name: new RegExp(`^news-${token}`) }).click()
+      await expect(page).toHaveURL(new RegExp(`tag=news-${token}`))
+      await expect(cardsOf(page)).toHaveCount(2)
+
+      await filters.getByRole('link', { name: new RegExp(`^sport-${token}`) }).click()
+      await expect(cardsOf(page)).toHaveCount(1)
+      await expect(cardsOf(page)).toContainText(bots.sport.name)
+
+      await filters.getByRole('link', { name: new RegExp(`^news-${token}`) }).click()
+      await expect(page).not.toHaveURL(new RegExp(`tag=news-${token}`))
+      await expect(cardsOf(page)).toHaveCount(1)
+
+      await filters.getByRole('link', { name: 'English' }).click()
+      await expect(page).toHaveURL(/language=en/)
+      await expect(cardsOf(page)).toHaveCount(1)
+      await filters.getByRole('link', { name: text.filters.anyLanguage }).click()
+      await expect(page).not.toHaveURL(/language=/)
+
+      await filters.getByRole('link', { name: text.order.newest }).click()
+      await expect(page).toHaveURL(/order=newest/)
+      await expect(filters.getByRole('link', { name: text.order.newest })).toHaveAttribute('aria-current', 'true')
+      // The newest first: the bot published last is the first card
+      await page.goto(`${address}?q=${token}&order=newest`)
+      await expect(cardsOf(page).first()).toContainText(bots.money.name)
+
+      // The address holds the whole choice: opened again, it is the same page, and the way back leaves it as it was
+      await page.goto(`${address}?q=${token}&tag=news-${token}&language=en`)
+      await expect(cardsOf(page)).toHaveCount(1)
+      await page.goto(`${address}?q=${token}`)
+      await page.goBack()
+      await expect(page).toHaveURL(new RegExp(`tag=news-${token}&language=en`))
+      await expect(cardsOf(page)).toHaveCount(1)
+      await expectFits(page, `${address}?q=${token}&tag=news-${token}&language=en`)
+    })
+
+    test('says that nothing was found and leads back to the whole library', async ({ browser }) => {
+      const page = await visitor(browser)
+
+      await page.goto(`${address}?q=nothing-${token}-nothing`)
+
+      const empty = page.getByTestId('library-empty')
+      await expect(empty.getByRole('heading', { name: text.none.title })).toBeVisible()
+      await expect(cardsOf(page)).toHaveCount(0)
+      await empty.getByRole('link', { name: text.none.action }).click()
+      await expect(page).toHaveURL(address)
+      await expectFits(page, `${address} after a search with no result`)
+    })
+
+    test('has its link in the header of the cabinet and of the admin area, to the left of the language and the person', async ({
+      page
+    }) => {
+      await adminOf(page, language === 'ru' ? 'en' : language, ['content.preview'])
+      for (const area of ['app', 'admin']) {
+        await page.goto(`/${language}/${area}`)
+        const link = linkOf(page)
+        await expect(link).toHaveAttribute('href', address)
+        await expect(link).toHaveAttribute('aria-label', text.link)
+        await expect(link).toHaveAttribute('title', text.link)
+        const [linkBox, languageBox] = await Promise.all([
+          link.boundingBox(),
+          page.getByRole('combobox').first().boundingBox()
+        ])
+        expect(linkBox?.x ?? 0).toBeLessThan(languageBox?.x ?? 0)
+        await expectFits(page, `/${language}/${area}`)
+      }
+    })
+
+    test('is hidden again at once, with every link gone, and leaves it hidden', async ({ browser, page }) => {
+      await adminOf(page, language === 'ru' ? 'en' : language, ['content.visibility', 'content.preview'])
+      expect((await page.request.put('/api/admin/content/bots-library', { data: { visible: false } })).ok()).toBe(true)
+
+      const guest = await visitor(browser)
+      expect((await guest.goto(address))?.status()).toBe(404)
+      expect((await guest.goto(`${address}/${ids.news}`))?.status()).toBe(404)
+      for (const path of [`/${language}`, `/${language}/sign-in`]) {
+        await guest.goto(path)
+        await expect(guest.getByRole('heading', { level: 1 })).toBeVisible()
+        await expect(linkOf(guest)).toHaveCount(0)
+        await expect(guest.locator('a[href$="/bots-library"]')).toHaveCount(0)
+      }
+      // The admin still previews it, under a notice and kept from the search engines
+      await page.goto(address)
+      await expect(page.getByTestId('hidden-content-notice')).toBeVisible()
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    })
+  })
+}

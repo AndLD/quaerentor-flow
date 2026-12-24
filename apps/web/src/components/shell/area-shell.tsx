@@ -5,6 +5,7 @@ import type { JSX, ReactNode } from 'react'
 import { ADMIN_GROUP_PARENT, ADMIN_PAGES, type AdminGroup, type AdminPage, isOpenTo } from '@/lib/admin/pages'
 import { AREA_PATH, type AreaPath } from '@/lib/session/areas'
 import { timeZoneName } from '@/lib/settings/time-zones'
+import { LibraryLink } from '@/components/bots-library/library-link'
 import { NotificationBell } from '@/components/notifications/notification-bell'
 import { type NavigationGroup, SidebarShell } from './sidebar-shell'
 import { type MenuAccount, UserMenu } from './user-menu'
@@ -27,6 +28,7 @@ export function AreaShell({
   account,
   permissions = [],
   adminOpens = false,
+  botsLibrary = false,
   folded = [],
   children
 }: {
@@ -36,6 +38,8 @@ export function AreaShell({
   permissions?: readonly Permission[]
   /** Whether the admin area opens for the person: the menu of the cabinet leads there only then. */
   adminOpens?: boolean
+  /** Whether the person may open the bots library (task 25.3): its link is in the header only then. */
+  botsLibrary?: boolean
   /** The keys of the groups of the menu that the person left folded, from their cookie. */
   folded?: readonly string[]
   children: ReactNode
@@ -59,6 +63,7 @@ export function AreaShell({
         group: group === null ? undefined : groupOf(group),
         icon: <Icon aria-hidden="true" />
       }))}
+      libraryLink={botsLibrary ? <LibraryLink /> : undefined}
       userMenu={
         <>
           <NotificationBell timeZone={timeZoneName(account.timeZone)} />

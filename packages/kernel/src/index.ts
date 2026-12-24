@@ -51,6 +51,8 @@ export {
   type CandidateFate,
   type DeliveryState,
   FINISHED_RUN_STATES,
+  LAST_RUN_STATES,
+  LAST_RUN_TRIGGERS,
   REVIEW_STATE,
   REVIEW_WAIT_HOURS,
   REVIEW_AT_END,

@@ -226,6 +226,7 @@ import {
   tagSuggestionsSchema,
   updateBotProfileSchema
 } from './bots-library/bots-library.js'
+import { libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -1993,6 +1994,15 @@ export const API_ROUTES = {
     summary:
       'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks',
     response: publicBotSchema
+  },
+  searchPublicBots: {
+    method: 'post',
+    path: '/bots-library/search',
+    operationId: 'searchPublicBots',
+    summary:
+      'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer',
+    body: librarySearchSchema,
+    response: libraryPageSchema
   },
   previewBot: {
     method: 'get',

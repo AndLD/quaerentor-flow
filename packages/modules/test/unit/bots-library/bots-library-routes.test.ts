@@ -1,15 +1,18 @@
+import { jest } from '@jest/globals'
 import { ForbiddenException, NotFoundException } from '@nestjs/common'
 import { API_ERROR_CODE, BOT_REVIEW_STATE, PUBLISH_BLOCK } from '@quaerentor/contracts'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE } from '../../../src/bots-library/application/bots-library.js'
 import type { BotsLibraryStore, BotWithProfile } from '../../../src/bots-library/application/bots-library-store.js'
 import { LIBRARY_COUNTS } from '../../../src/bots-library/application/library-counts.js'
+import { LIBRARY_LIST, LibraryList } from '../../../src/bots-library/application/library-list.js'
 import type { BotImages } from '../../../src/bot-images/index.js'
 import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module.js'
 import { PrismaLibraryCounts } from '../../../src/bots-library/infrastructure/prisma-library-counts.js'
 import {
   BotProfileController,
   PublicBotsController,
+  PublicLibraryController,
   TagSuggestionsController
 } from '../../../src/bots-library/interfaces/bots-library.controller.js'
 
@@ -287,6 +290,22 @@ describe('the routes of the bots library (task 25.1)', () => {
 
     expect(counts).toBeInstanceOf(PrismaLibraryCounts)
     expect(library).toBeInstanceOf(BotsLibrary)
+    expect(factory(LIBRARY_LIST)?.(database, counts)).toBeInstanceOf(LibraryList)
+  })
+
+  it('answers the search of the list with what the list finds (task 25.3)', async () => {
+    const page = { cards: [], total: 0, page: 1, pageSize: 24, tags: [], languages: [] }
+    const search = jest.fn(() => Promise.resolve(page))
+
+    const answer = await new PublicLibraryController({ search } as unknown as LibraryList).search({
+      text: 'x',
+      tags: [],
+      order: 'likes',
+      page: 1
+    })
+
+    expect(answer).toBe(page)
+    expect(search).toHaveBeenCalledWith({ text: 'x', tags: [], order: 'likes', page: 1 })
   })
 })
 

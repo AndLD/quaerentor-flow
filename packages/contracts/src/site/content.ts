@@ -4,7 +4,9 @@ import { z } from 'zod'
 
 /** The content that can be hidden, one key each; a page or a section that joins the list adds its key and its entry of the catalog. */
 export const CONTENT_KEY = {
-  SocialProject: 'social-project'
+  SocialProject: 'social-project',
+  /** The bots library (task 25.3): its list at `/bots-library`, and the page of a bot under it (task 25.4). */
+  BotsLibrary: 'bots-library'
 } as const
 
 export type ContentKey = (typeof CONTENT_KEY)[keyof typeof CONTENT_KEY]

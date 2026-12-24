@@ -5,9 +5,11 @@ import {
   ForbiddenException,
   Get,
   Header,
+  HttpCode,
   Inject,
   NotFoundException,
   Param,
+  Post,
   Put,
   UnprocessableEntityException,
   UseGuards
@@ -19,6 +21,9 @@ import {
   type BotImageSlot,
   botImageSlotSchema,
   type BotProfile,
+  type LibraryPage,
+  type LibrarySearch,
+  librarySearchSchema,
   type PublicBot,
   PUBLISH_BLOCK,
   type TagSuggestions,
@@ -29,6 +34,7 @@ import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, rethrowAccountError, SignedIn, type User } from '../../accounts/index.js'
 import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { LIBRARY_LIST, type LibraryList } from '../application/library-list.js'
 import { BOTS_LIBRARY, type BotsLibrary, PROFILE_FAILURE, type ProfileFailure } from '../application/bots-library.js'
 
 const REFUSAL_MESSAGE = {
@@ -141,6 +147,19 @@ export class PublicBotsController {
       if (bot === null) throw new NotFoundException('No such bot')
       return bot
     })
+  }
+}
+
+/** The list of the bots library as everyone reads it, open to everyone and never cached (the route `searchPublicBots`). */
+@Controller('bots-library')
+export class PublicLibraryController {
+  constructor(@Inject(LIBRARY_LIST) private readonly list: LibraryList) {}
+
+  @Post('search')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  search(@Body(new ZodValidationPipe(librarySearchSchema)) search: LibrarySearch): Answer<LibraryPage> {
+    return this.list.search(search)
   }
 }
 

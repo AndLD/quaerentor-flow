@@ -36,6 +36,7 @@ export function Landing({
   status,
   supportUrl,
   socialProject,
+  botsLibrary,
   questions,
   testimonials
 }: {
@@ -47,6 +48,8 @@ export function Landing({
   testimonials: readonly Testimonial[]
   /** How the visitor may open the social project's page: none while it is hidden from them, whose card is then not there at all. */
   socialProject: ContentAccessKind | null
+  /** How the visitor may open the bots library: none while it is hidden from them, whose card is then not there at all (task 25.3). */
+  botsLibrary: ContentAccessKind | null
 }): JSX.Element {
   const site = useTranslations('Site')
   const t = useTranslations('Landing')
@@ -130,6 +133,22 @@ export function Landing({
               <span className="block text-sm text-muted-foreground">{t('more.docs.text')}</span>
             </Link>
           </li>
+          {botsLibrary !== null && (
+            <li>
+              <Link
+                href={contentPathOf(CONTENT_KEY.BotsLibrary)}
+                className="block rounded-lg border p-5 underline-offset-4 hover:underline"
+              >
+                <span className="block text-lg font-semibold">{t('more.library.title')}</span>
+                <span className="block text-sm text-muted-foreground">{t('more.library.text')}</span>
+                {botsLibrary === CONTENT_ACCESS.Preview && (
+                  <span className="mt-2 block text-sm font-medium" data-testid="hidden-content-tag">
+                    {hidden('tag')}
+                  </span>
+                )}
+              </Link>
+            </li>
+          )}
           {socialProject !== null && (
             <li>
               <Link

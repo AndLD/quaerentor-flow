@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test'
 import { newBotOf } from '../../src/lib/bots/new-bot'
-import type { Language } from './account'
+import type { AccountLanguage, Language } from './account'
 import { ADMIN_URL } from './ports'
 
 /** A bot made through the API, as the form makes it; its id. */
-export async function makeBot(page: Page, language: Language, name = 'Energy news'): Promise<string> {
+export async function makeBot(page: Page, language: AccountLanguage, name = 'Energy news'): Promise<string> {
   const response = await page.request.post('/api/bots', { data: newBotOf({ name, topic: 'Energy' }, language) })
   if (!response.ok()) throw new Error(`The making of a test bot failed: ${String(response.status())}`)
   return ((await response.json()) as { id: string }).id
@@ -175,4 +175,34 @@ export async function newestRun(page: Page, botId: string): Promise<{ id: string
 export async function lapseReview(page: Page, runId: string): Promise<void> {
   const lapsed = await page.request.post(`${ADMIN_URL}/?lapseReview=${runId}`)
   if (!lapsed.ok()) throw new Error(`The lapse of a review failed: ${String(lapsed.status())}`)
+}
+
+/** What a bot shows in the bots library (task 25.3): its tags and language, which are settings, and the description of its public profile. */
+export interface LibraryEntry {
+  readonly tags?: readonly string[]
+  readonly language?: AccountLanguage
+  readonly description?: string
+}
+
+/** Switches a bot of the signed-in page's user into the bots library, anonymously (no name is needed for it), with the tags, language and description given. */
+export async function publishInLibrary(page: Page, botId: string, entry: LibraryEntry = {}): Promise<void> {
+  const bot = (await (await page.request.get(`/api/bots/${botId}`)).json()) as {
+    version: number
+    configuration: object
+  }
+  const saved = await page.request.put(`/api/bots/${botId}`, {
+    data: {
+      version: bot.version,
+      configuration: {
+        ...bot.configuration,
+        tags: entry.tags ?? [],
+        ...(entry.language !== undefined && { language: entry.language })
+      }
+    }
+  })
+  if (!saved.ok()) throw new Error(`The change of a test bot failed: ${String(saved.status())} ${await saved.text()}`)
+  const published = await page.request.put(`/api/bots/${botId}/profile`, {
+    data: { published: true, anonymous: true, description: entry.description ?? '' }
+  })
+  if (!published.ok()) throw new Error(`The publishing of a test bot failed: ${String(published.status())}`)
 }
