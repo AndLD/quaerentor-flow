@@ -169,4 +169,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-179](./I-179.md) | One bot whose stored settings cannot be read stops the schedules and the retention of every bot | Unclassified | 2 | — |
 | [I-180](./I-180.md) | The route that takes SES's events trusts the password in its address alone | Unclassified | 1 | — |
 | [I-181](./I-181.md) | Allowing analytics in the cookie notice crashes the page: `window.umami?.track is not a function` | Unclassified | 1 | — |
+| [I-184](./I-184.md) | The Overview page says "Your bots will appear here" although the user has bots | Unclassified | 2 | — |
 <!-- issue-queue:end -->
