@@ -65,5 +65,7 @@ COPY --from=build /app/apps/web/.next/static apps/web/.next/static
 COPY --from=build /app/apps/web/public apps/web/public
 # The pictures and videos of the public content, served by a route that asks whether the content is visible (task 14.14): never in `public`
 COPY --from=build /app/apps/web/content-media apps/web/content-media
+# Next.js keeps the answers it is asked to keep (the words of the landing page, task 14.10) in this folder: the user that runs the server owns it (I-177)
+RUN mkdir -p apps/web/.next/cache && chown node:node apps/web/.next/cache
 USER node
 CMD ["node", "apps/web/server.js"]
