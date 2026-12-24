@@ -5,7 +5,8 @@ import {
   PAUSE_REASON,
   type BotConfiguration,
   type BotState,
-  type PauseReason
+  type PauseReason,
+  tagKeyOf
 } from '@quaerentor/contracts'
 import { DEFAULT_RUNNER_GROUP } from '@quaerentor/kernel'
 import { reached } from '../../plans/index.js'
@@ -39,6 +40,9 @@ interface BotRow {
   readonly createdAt: Date
   readonly updatedAt: Date
 }
+
+/** The tags of a configuration as the store keeps them for the bots library to find by: in lower case, each once. */
+const tagKeysOf = (configuration: BotConfiguration): string[] => [...new Set(configuration.tags.map(tagKeyOf))]
 
 const stateOf = (state: string): BotState => (state === BOT_STATE.Paused ? BOT_STATE.Paused : BOT_STATE.Active)
 
@@ -82,7 +86,9 @@ export class PrismaBotRepository implements BotRepository {
       // Record 0002, rule 1: the user's row first; it is held for the count and the save
       await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
       if (reached(await transaction.bot.count({ where: { userId, deletedAt: null } }), allowed)) return false
-      await transaction.bot.create({ data: { id, userId, name, state, runnerGroup, version, createdAt, updatedAt } })
+      await transaction.bot.create({
+        data: { id, userId, name, state, runnerGroup, version, createdAt, updatedAt, tagKeys: tagKeysOf(configuration) }
+      })
       await transaction.botVersion.create({ data: { botId: id, version, configuration, createdAt } })
       return true
     })
@@ -148,7 +154,12 @@ export class PrismaBotRepository implements BotRepository {
       // A conditional update: a save over a version that another save has passed changes no row (record 0002, rules 2 and 4)
       const { count } = await transaction.bot.updateMany({
         where: { id: botId, userId, deletedAt: null, version: change.version },
-        data: { ...(change.name !== undefined && { name: change.name }), version, updatedAt: change.at }
+        data: {
+          ...(change.name !== undefined && { name: change.name }),
+          version,
+          updatedAt: change.at,
+          tagKeys: tagKeysOf(change.configuration)
+        }
       })
       if (count === 0) {
         const exists = await transaction.bot.count({ where: { id: botId, userId, deletedAt: null } })

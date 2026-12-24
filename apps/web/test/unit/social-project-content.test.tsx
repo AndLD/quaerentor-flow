@@ -58,6 +58,25 @@ describe('the content of the social project’s page (task 14.2)', () => {
     expect(hrefs).toEqual([LEADER, ...ORGANISATION_LINKS.map(({ href }) => href)])
   })
 
+  it.each(['uk', 'en', 'ru'] as const)(
+    'puts the title of each video above its own player in %s, in one row of the two (I-182)',
+    async (locale) => {
+      mockLocale = locale
+      const { SocialProject: words } = messages[locale]
+      const { container } = renderIn(locale, await SocialProjectPage())
+
+      const intro = screen.getByRole('heading', { level: 3, name: words.videos.introTitle })
+      const about = screen.getByRole('heading', { level: 3, name: words.video.title })
+      expect(intro.nextElementSibling?.tagName).toBe('VIDEO')
+      expect(about.nextElementSibling?.querySelector('[data-testid="video-play"]')).not.toBeNull()
+      // Neither title is a caption under its video, and the two columns share the rows of one grid
+      expect(container.querySelector('figcaption')?.textContent).not.toBe(words.videos.introTitle)
+      expect(intro.parentElement?.className).toContain('md:grid-rows-subgrid')
+      expect(about.parentElement?.className).toContain('md:grid-rows-subgrid')
+      expect(intro.parentElement?.parentElement).toBe(about.parentElement?.parentElement)
+    }
+  )
+
   it('shows the cover whole and the files from the content folder, and starts nothing by itself', async () => {
     renderIn('en', await SocialProjectPage())
 

@@ -58,6 +58,10 @@ export const API_ERROR_CODE = {
   FilesUnavailable: 'files_unavailable',
   /** A save over a version that is no longer the latest: another tab or device saved meanwhile. */
   VersionConflict: 'version_conflict',
+  /** The bot may not be published: an admin blocked it or took its user's right to publish (task 25.1). */
+  PublishRefused: 'publish_refused',
+  /** The user has no name, and a bot that names its author needs one: an email never takes its place (task 25.1). */
+  AuthorNameMissing: 'author_name_missing',
   /** The stored settings of a bot hold what this version of the service cannot read, as after going back to an older version (I-179). */
   BotUnreadable: 'bot_unreadable',
   /** A token or a key that its service refused when it was checked. */
