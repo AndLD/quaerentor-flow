@@ -4,6 +4,8 @@ import { API_ERROR_CODE, BOT_REVIEW_STATE, PUBLISH_BLOCK } from '@quaerentor/con
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE } from '../../../src/bots-library/application/bots-library.js'
 import type { BotsLibraryStore, BotWithProfile } from '../../../src/bots-library/application/bots-library-store.js'
+import { LIBRARY_ADMIN, LibraryAdmin } from '../../../src/bots-library/application/library-admin.js'
+import { LibraryAdminController } from '../../../src/bots-library/interfaces/library-admin.controller.js'
 import { LIBRARY_COUNTS } from '../../../src/bots-library/application/library-counts.js'
 import { LIBRARY_LIKES, LibraryLikes } from '../../../src/bots-library/application/library-likes.js'
 import { LIBRARY_LIST, LibraryList } from '../../../src/bots-library/application/library-list.js'
@@ -312,6 +314,10 @@ describe('the routes of the bots library (task 25.1)', () => {
     expect(library).toBeInstanceOf(BotsLibrary)
     expect(factory(LIBRARY_LIST)?.(database, counts)).toBeInstanceOf(LibraryList)
     expect(factory(LIBRARY_LIKES)?.(database, counts, { now: () => at })).toBeInstanceOf(LibraryLikes)
+    expect(
+      factory(LIBRARY_ADMIN)?.(database, counts, { tell: () => Promise.resolve() }, { now: () => at })
+    ).toBeInstanceOf(LibraryAdmin)
+    expect(Reflect.getMetadata('controllers', BotsLibraryModule)).toContain(LibraryAdminController)
   })
 
   it('answers the search of the list with what the list finds (task 25.3)', async () => {

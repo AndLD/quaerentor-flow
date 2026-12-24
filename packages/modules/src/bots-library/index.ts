@@ -36,3 +36,12 @@ export {
 } from './application/library-likes.js'
 export { PrismaLikesStore } from './infrastructure/prisma-likes-store.js'
 export { RequestWindow } from './application/request-window.js'
+export {
+  adminLibraryBotOf,
+  LIBRARY_ADMIN,
+  LIBRARY_ADMIN_REFUSAL,
+  LibraryAdmin,
+  type LibraryAdminRefusal
+} from './application/library-admin.js'
+export type { LibraryAdminStore } from './application/library-admin-store.js'
+export { PrismaLibraryAdminStore } from './infrastructure/prisma-library-admin-store.js'

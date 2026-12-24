@@ -12,13 +12,13 @@ Grouped as the settings group them:
 
 - **Bots and runs:** a post waits for [review](./publishing.md#review-before-publishing); a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
   destination; a post that [reached a channel only in part](./publishing.md#a-post-that-reached-a-destination-only-in-part), with the channel,
-  how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures;
+  how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures; a bot of the user blocked in the [bots library](./bots-library.md#when-a-bot-is-public) by an admin, with the reason, and the end of the block;
   the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told; and what came of a
   resend, a take-down or a clearing of a run that the person asked for ([publishing](./publishing.md#what-a-resend-a-take-down-and-a-clearing-say)), for an admin too, who acts on
   another user's bot.
 - **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent), a bot's own key told apart from the account's and naming the bot;
   a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md) (an outlet an admin switches off is told as rejected).
-- **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, cancelled by an admin, and a reminder before the erasure; a
+- **Account:** the limits changed by an admin; the right to publish to the bots library taken, with the reason, or given back; the account blocked or unblocked; a deletion scheduled, cancelled by an admin, and a reminder before the erasure; a
   data export ready; a new version of the terms of use, the privacy policy or the cookie notice, or a version that was told cancelled before it took effect ([the versions](./website.md#the-legal-pages)); a reply or a new status of a problem the user reported; and, in Telegram
   only, a [reminder](./accounts.md#the-cabinet) to go on with a first setup or a guide that stopped half way.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or

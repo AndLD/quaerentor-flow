@@ -59,9 +59,11 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **post id** | `postId` | – | the id of a post in the service's own store |
 | **preview** | `preview` | – | a post written and shown in the cabinet without being published; counted as a run |
 | **promo code** | `PromoCode` | code | a discount of the service's own (a percent, an amount or free months) for some payments of a subscription |
+| **promoted bot** | `promotedOrder` | promoted | a bot to which an admin gave a place among the promoted: it stands first in the bots library, the lowest place first |
 | **public bot** | `PublicBot` | published bot | a bot that the one rule of the bots library calls public: published by its user, not blocked, not waiting for a review, by a user who may publish |
 | **public profile** | `BotProfile` | bot's profile | what a bot shows beside its settings in the bots library: its description, image and cover, and whether its author is named |
 | **queries** | `queries` | query | a few words about one subject that the search sends as they are, one or more per topic |
+| **right to publish** | `mayPublish` | – | whether a user may show their bots in the bots library; an admin takes it with a reason, which hides all their public bots at once, and gives it back |
 | **retention period** | `retentionPeriod` | – | the age after which a published post is deleted from every network; set per bot within its plan |
 | **review before publishing** | – | waiting for review | a bot's switch, off by default, with which a run's post waits until its user publishes it, edited or not, or discards it; the bot also chooses how long it waits (1 hour to 7 days, or no expiry), whether it is dropped or published at the end, and whether the items of a dropped post are freed |
 | **role** | `Role` | – | a named set of permissions, which the admins create and change at run time |

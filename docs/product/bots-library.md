@@ -102,9 +102,9 @@ admin, it does not wait for a review and was not rejected in one, its user may p
 and the bot either is anonymous or its user has a name. A bot that is not public is **not found** by anyone, its owner included: its owner reads it in
 the cabinet, with the reason it is not seen.
 
-- **Blocking** (an admin): the bot leaves the library at once, its runs go on, its owner is told why.
+- **Blocking** (an admin): the bot leaves the library at once, its runs go on, its owner is told why, and again when the block ends.
 - **The right to publish** (an admin takes it from a user, with a reason): all the user's public bots are hidden at once and the switch in their
-  cabinet is refused; given back, they return.
+  cabinet is refused; given back, they return. The user is told of both. The admin's page for both, and for the places among the promoted and on the landing page, is described in [administration](./administration.md#the-bots-library-in-the-admin-area).
 - **The review before a bot is public** is off by default. Where an admin turned it on for a user, a bot waits for approval and is not public until it
   is approved; one that was rejected is not public, and its user may change it and ask again. The states are none, waiting, approved and rejected.
 

@@ -442,6 +442,33 @@ export {
   type ReviewLibraryEntry
 } from './admin/library.js'
 export {
+  ADMIN_BOTS_LIBRARY_PAGE_SIZE,
+  ADMIN_BOTS_LIBRARY_SHOW,
+  ADMIN_BOTS_LIBRARY_SORT,
+  ADMIN_LIBRARY_STATE,
+  HIGHEST_LIBRARY_PLACE,
+  LONGEST_BOTS_LIBRARY_SEARCH,
+  LONGEST_LIBRARY_REASON,
+  adminBotsLibraryListSchema,
+  adminBotsLibrarySearchSchema,
+  adminBotsLibraryStatisticsSchema,
+  adminHiddenBySchema,
+  adminLibraryBotSchema,
+  libraryPlaceSchema,
+  libraryReasonSchema,
+  publishRightSchema,
+  type AdminBotsLibraryList,
+  type AdminBotsLibrarySearch,
+  type AdminBotsLibraryShow,
+  type AdminBotsLibrarySort,
+  type AdminBotsLibraryStatistics,
+  type AdminLibraryBot,
+  type AdminLibraryState,
+  type LibraryPlace,
+  type LibraryReason,
+  type PublishRight
+} from './admin/bots-library.js'
+export {
   ADMIN_OUTLETS_PAGE_SIZE,
   adminBotSourceSchema,
   adminBotSourcesSchema,

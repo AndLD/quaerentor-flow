@@ -93,7 +93,8 @@ const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail
   bots: [{ id: ID, name: 'Energy news', state: 'active', updatedAt: '2026-12-17T10:00:00.000Z' }],
   limits: { usage, override },
   testMode: { closed: false },
-  legalAcceptances: []
+  legalAcceptances: [],
+  publishRight: { mayPublish: true, reason: null, publishedBots: 0 }
 })
 const params = (userId = OTHER): Promise<{ locale: string; userId: string }> =>
   Promise.resolve({ locale: 'en', userId })
