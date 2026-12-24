@@ -122,6 +122,7 @@ export class WritingStage {
     const run = await this.runs.begin(runId, STAGE.Writing)
     if (run === null) return
     let key: string | null = null
+    let named: (reason: string) => string = (reason) => reason
     let configuration: BotConfiguration | null = null
     try {
       configuration = await this.bots.configurationOf(run.botId, run.botVersion)
@@ -133,6 +134,7 @@ export class WritingStage {
         throw new WritingFailed("the bot's user has no key of Gemini")
       }
       key = opened.key
+      named = opened.named ?? named
       const model = this.models.modelOf(opened.key, opened.found, opened.fetch)
       // A preview and a test run keep their posts to be shown, and take no item
       const preview = !sendsPost(run.trigger)
@@ -190,10 +192,10 @@ export class WritingStage {
           if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelUnavailable) {
             await this.runs.mark(run, STAGE.Writing, { busy: true })
           }
-          throw new PassingFailure(clean(describeError(error)), waitMs)
+          throw new PassingFailure(clean(named(describeError(error))), waitMs)
         }
       }
-      const reason = clean(error instanceof WritingFailed ? error.reason : describeError(error))
+      const reason = clean(named(error instanceof WritingFailed ? error.reason : describeError(error)))
       const later = made > 0 ? `, later tries made: ${String(made)}` : ''
       await this.runs.fail(runId, STAGE.Writing, `${reason}${later}`)
     }

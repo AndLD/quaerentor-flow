@@ -13,6 +13,8 @@ import {
 } from '@quaerentor/kernel'
 import { API_KEY_VERDICT, type ApiKeyCheck } from './api-key-check.js'
 import type { ApiKeyRepository } from './api-key-repository.js'
+import type { BotKeyRepository } from './bot-key-repository.js'
+import { chooseKey, KEY_SOURCE } from './choose-key.js'
 
 /** Where a user's key of a provider is kept: a record opens only there (record 0008). */
 export const apiKeyPlace = (userId: string, provider: string): SecretPlace => ({
@@ -21,8 +23,18 @@ export const apiKeyPlace = (userId: string, provider: string): SecretPlace => ({
   field: 'key'
 })
 
+/** Where a bot's own key of a provider is kept: a record opens only there (record 0008, I-188). */
+export const botKeyPlace = (botId: string, provider: string): SecretPlace => ({
+  table: 'bot_api_keys',
+  rowId: `${botId}/${provider}`,
+  field: 'key'
+})
+
 /** The name of a user's key that fails, which goes on until a request with the key succeeds, or the key is replaced or deleted. */
 const failingKey = (provider: string): string => `api-key:${provider}`
+
+/** The same for a bot's own key, which fails apart from the account's. */
+export const failingBotKey = (botId: string, provider: string): string => `api-key:${provider}:${botId}`
 
 /** How a notification names a provider. */
 const PROVIDER_NAMES: Readonly<Record<ApiKeyProvider, string>> = {
@@ -101,50 +113,111 @@ export class ApiKeys {
 /** What a request with a user's key told of it. */
 export type KeyFinding = (state: ApiKeyState) => Promise<void>
 
+/** Whose key it is: the account's, or a bot's own with the bot's name (a failure of it names both). */
+export type KeyOwner =
+  | { readonly source: typeof KEY_SOURCE.Account }
+  | { readonly source: typeof KEY_SOURCE.Bot; readonly botId: string; readonly botName: string }
+
 /** A key opened for a run. */
 export interface OpenedKey {
   readonly key: string
   readonly found: KeyFinding
+  readonly owner: KeyOwner
+  /**
+   * A failure's reason, with whose key failed when it was a bot's own that the provider refused or found spent: the provider, the bot, and
+   * that the account's key was not tried in its place. Every other reason stays as it is.
+   */
+  readonly named: (reason: string) => string
 }
 
 /** The token of `UserKeys` among the providers. */
 export const USER_KEYS = Symbol('UserKeys')
 
-/** The runner's side of the users' keys: opened just before the call that needs one, and moved to the current key pair by a rotation. */
+/**
+ * The runner's side of the keys of the users and of their bots: opened just before the call that needs one, and moved to the current key
+ * pair by a rotation. `open` is the one place that chooses the key a bot's runs spend ({@link chooseKey}).
+ */
 export class UserKeys {
   constructor(
     private readonly repository: ApiKeyRepository,
     private readonly cipher: SecretCipher,
-    private readonly notifier: Pick<Notifier, 'tellOngoing' | 'settle'>
+    private readonly notifier: Pick<Notifier, 'tellOngoing' | 'settle'>,
+    private readonly botKeys: BotKeyRepository
   ) {}
 
-  /** A user's key of a provider, or nothing when they saved none. */
+  /** A user's own key of a provider, the account's, or nothing when they saved none. It is for what belongs to no bot (a library entry's tags). */
   async keyOf(userId: string, provider: ApiKeyProvider): Promise<string | null> {
     return (await this.open(userId, provider))?.key ?? null
   }
 
-  /** A user's key of a provider with the way to keep what a run finds of it, or nothing when they saved none. */
-  async open(userId: string, provider: ApiKeyProvider): Promise<OpenedKey | null> {
+  /**
+   * The key a request of a provider is sent with, with the way to keep what a run finds of it, or nothing when none is saved. For a bot (`botId`)
+   * it is the bot's own key when it has one, else the user's; without a bot, the user's.
+   */
+  async open(userId: string, provider: ApiKeyProvider, botId?: string): Promise<OpenedKey | null> {
+    const own = botId === undefined ? null : await this.botKeys.recordOf(botId, provider)
     const record = await this.repository.recordOf(userId, provider)
-    if (record === null) return null
+    const source = chooseKey({ bot: own !== null, account: record !== null })
+    if (source === KEY_SOURCE.Bot && own !== null && botId !== undefined) {
+      return this.opened(
+        this.cipher.decrypt(own.record, botKeyPlace(botId, provider)),
+        { source, botId, botName: own.botName },
+        provider,
+        userId,
+        (state) => this.botKeys.setState(botId, provider, own.record, state)
+      )
+    }
+    if (source === KEY_SOURCE.Account && record !== null) {
+      return this.opened(
+        this.cipher.decrypt(record, apiKeyPlace(userId, provider)),
+        { source },
+        provider,
+        userId,
+        (state) => this.repository.setState(userId, provider, record, state)
+      )
+    }
+    return null
+  }
+
+  private opened(
+    key: string,
+    owner: KeyOwner,
+    provider: ApiKeyProvider,
+    userId: string,
+    keep: (state: ApiKeyState) => Promise<void>
+  ): OpenedKey {
     let known: ApiKeyState | undefined
+    let told: ApiKeyState | undefined
     return {
-      key: this.cipher.decrypt(record, apiKeyPlace(userId, provider)),
+      key,
+      owner,
       // Each request with the key tells its state: only a change is written
       found: async (state) => {
+        told = state
         if (state === known) return
         known = state
-        await this.repository.setState(userId, provider, record, state)
-        await this.tellOfState(userId, provider, state)
-      }
+        await keep(state)
+        await this.tellOfState(userId, provider, owner, state)
+      },
+      named: (reason) =>
+        owner.source === KEY_SOURCE.Bot && (told === API_KEY_STATE.Invalid || told === API_KEY_STATE.QuotaUsedUp)
+          ? `${PROVIDER_NAMES[provider]} refused the own key of the bot "${owner.botName}" (${
+              told === API_KEY_STATE.Invalid ? 'it is invalid' : 'its quota is used up'
+            }); the key of the account is not used in its place: ${reason}`
+          : reason
     }
   }
 
-  private tellOfState(userId: string, provider: ApiKeyProvider, state: ApiKeyState): Promise<void> {
-    if (state === API_KEY_STATE.Valid) return this.notifier.settle(userId, failingKey(provider))
-    return this.notifier.tellOngoing(userId, failingKey(provider), {
+  private tellOfState(userId: string, provider: ApiKeyProvider, owner: KeyOwner, state: ApiKeyState): Promise<void> {
+    const name = owner.source === KEY_SOURCE.Bot ? failingBotKey(owner.botId, provider) : failingKey(provider)
+    if (state === API_KEY_STATE.Valid) return this.notifier.settle(userId, name)
+    return this.notifier.tellOngoing(userId, name, {
       kind: NOTIFICATION_KIND.ApiKeyFailing,
-      params: { service: PROVIDER_NAMES[provider], state }
+      params: {
+        service: PROVIDER_NAMES[provider],
+        state,
+        ...(owner.source === KEY_SOURCE.Bot && { botName: owner.botName, botId: owner.botId })
+      }
     })
   }
 
@@ -164,6 +237,22 @@ export async function rotateApiKeys(
   const keys = await repository.ofOtherKeys(currentKeyId, batch)
   for (const key of keys) {
     const place = apiKeyPlace(key.userId, key.provider)
+    const record = cipher.encrypt(cipher.decrypt(key.record, place), place)
+    await repository.replaceRecord({ ...key, record, keyId: cipher.keyIdOf(record) }, key.record)
+  }
+  return keys.length
+}
+
+/** The same for the keys of the bots (I-188). */
+export async function rotateBotApiKeys(
+  repository: Pick<BotKeyRepository, 'ofOtherKeys' | 'replaceRecord'>,
+  cipher: SecretCipher,
+  currentKeyId: string,
+  batch: number
+): Promise<number> {
+  const keys = await repository.ofOtherKeys(currentKeyId, batch)
+  for (const key of keys) {
+    const place = botKeyPlace(key.botId, key.provider)
     const record = cipher.encrypt(cipher.decrypt(key.record, place), place)
     await repository.replaceRecord({ ...key, record, keyId: cipher.keyIdOf(record) }, key.record)
   }

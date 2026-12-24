@@ -1,3 +1,4 @@
+import { MemoryBotKeys } from '../../support/memory-bot-keys.js'
 import { LanguageModelContentBlocked } from '../../../src/writing/application/language-model-content-blocked.js'
 import type { TopicGate } from '../../../src/runs/index.js'
 import { type BotConfiguration, botConfigurationSchema } from '@quaerentor/contracts'
@@ -236,7 +237,7 @@ async function setUp(
     await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
   const model = new FakeLanguageModel().reply(...replies)
   const posts = new MemoryPosts()
-  const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier())
+  const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())
   const items = new MemoryItems()
   const records = new MemoryFixedItemRecords()
   const sources = options.fixedSources ?? NO_FIXED_ITEM_SOURCES

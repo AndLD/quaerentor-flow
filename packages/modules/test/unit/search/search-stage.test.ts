@@ -1,3 +1,4 @@
+import { MemoryBotKeys } from '../../support/memory-bot-keys.js'
 import { jest } from '@jest/globals'
 import type { BotConfiguration } from '@quaerentor/contracts'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
@@ -123,7 +124,7 @@ async function setUp(
     facade,
     bots,
     new BotSources(
-      runKeysOf(new UserKeys(store, new FakeCipher(), new RecordingNotifier())),
+      runKeysOf(new UserKeys(store, new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())),
       searchers,
       NO_OUTLETS,
       log

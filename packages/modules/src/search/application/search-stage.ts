@@ -49,6 +49,7 @@ export class SearchStage {
     if (run === null) return
     let key: string | null = null
     let asked: RunSources | undefined
+    let named: (reason: string, sourceId?: string) => string = (reason) => reason
     try {
       const configuration = await this.bots.configurationOf(run.botId, run.botVersion)
       if (configuration === null || run.timeWindow === undefined)
@@ -60,7 +61,11 @@ export class SearchStage {
         return
       }
       const queries = searchQueriesOf(configuration.include)
-      const { sources, key: tavilyKey } = await this.botSources.forRun(
+      const {
+        sources,
+        key: tavilyKey,
+        named: namedOf
+      } = await this.botSources.forRun(
         {
           userId: run.userId,
           botId: run.botId,
@@ -72,9 +77,10 @@ export class SearchStage {
       )
       key = tavilyKey
       asked = sources
+      named = namedOf
       const found = await this.searchWindow(run, run.timeWindow, queries, sources)
       await this.runs.recordCandidates(runId, found)
-      await this.recordFindings(run, sources, secretCleaner([tavilyKey ?? '']))
+      await this.recordFindings(run, sources, secretCleaner([tavilyKey ?? '']), named)
       await this.tellOfSources(run, sources)
       await this.runs.complete(runId, STAGE.Search)
     } catch (error) {
@@ -83,10 +89,10 @@ export class SearchStage {
       if (!(error instanceof SearchFailed) && !lastTry) throw new PassingFailure(clean(describeError(error)))
       const reason = error instanceof SearchFailed ? error.reason : describeError(error)
       if (asked !== undefined) {
-        await this.recordFindings(run, asked, clean)
+        await this.recordFindings(run, asked, clean, named)
         await this.tellOfSources(run, asked)
       }
-      await this.runs.fail(runId, STAGE.Search, clean(reason))
+      await this.runs.fail(runId, STAGE.Search, clean(named(reason)))
     }
   }
 
@@ -138,8 +144,15 @@ export class SearchStage {
    * links the option to leave out the media of Russia kept out (I-94), so that an empty post is understood. One mark: a second would
    * write the stage's record over the first.
    */
-  private async recordFindings(run: StoredRun, sources: RunSources, clean: CleanSecrets): Promise<void> {
-    const failedSources = sources.failures().map(({ sourceId, reason }) => ({ sourceId, reason: clean(reason) }))
+  private async recordFindings(
+    run: StoredRun,
+    sources: RunSources,
+    clean: CleanSecrets,
+    named: (reason: string, sourceId?: string) => string
+  ): Promise<void> {
+    const failedSources = sources
+      .failures()
+      .map(({ sourceId, reason }) => ({ sourceId, reason: clean(named(reason, sourceId)) }))
     const leftOutOfRussia = sources.leftOutOfRussia()
     if (failedSources.length === 0 && leftOutOfRussia === 0) return
     await this.runs.mark(run, STAGE.Search, {

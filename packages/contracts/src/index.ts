@@ -638,6 +638,7 @@ export {
   apiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
+  botsWithOwnKeysSchema,
   destinationTokenSchema,
   destinationTokenStatusSchema,
   type ApiKey,
@@ -645,6 +646,7 @@ export {
   type ApiKeyProvider,
   type ApiKeyState,
   type ApiKeyStatus,
+  type BotsWithOwnKeys,
   type DestinationToken,
   type DestinationTokenStatus
 } from './bots/secrets.js'

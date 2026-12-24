@@ -1,3 +1,4 @@
+import { MemoryBotKeys } from '../support/memory-bot-keys.js'
 import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { keysAre } from '../support/key-check.js'
 import { STAGE } from '@quaerentor/kernel'
@@ -141,7 +142,7 @@ describe('the writing stage against the stub of the model', () => {
     stage = new WritingStage(
       runs,
       bots,
-      runKeysOf(new UserKeys(keys, new FakeCipher(), new RecordingNotifier())),
+      runKeysOf(new UserKeys(keys, new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())),
       new GeminiModels({ apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined }, log, clock),
       new PrismaItemStore(database, clock),
       posts,

@@ -79,6 +79,7 @@ import {
   apiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
+  botsWithOwnKeysSchema,
   destinationTokenSchema,
   destinationTokenStatusSchema
 } from './bots/secrets.js'
@@ -1232,6 +1233,37 @@ export const API_ROUTES = {
     path: '/account/keys/{provider}',
     operationId: 'deleteApiKey',
     summary: "Deletes the signed-in user's key of a provider",
+    response: deletedSchema
+  },
+  listBotsWithOwnKeys: {
+    method: 'get',
+    path: '/account/keys/bots',
+    operationId: 'listBotsWithOwnKeys',
+    summary: "The signed-in user's bots that have a key of their own, and for which providers (I-188)",
+    response: botsWithOwnKeysSchema
+  },
+  listBotApiKeys: {
+    method: 'get',
+    path: '/bots/{botId}/keys',
+    operationId: 'listBotApiKeys',
+    summary:
+      "A bot's own keys of the search and the model, by their hints; 404 for a bot that is not the user's (I-188)",
+    response: apiKeyListSchema
+  },
+  setBotApiKey: {
+    method: 'put',
+    path: '/bots/{botId}/keys/{provider}',
+    operationId: 'setBotApiKey',
+    summary:
+      "Checks a bot's own key of a provider with it and keeps it encrypted; answers its hint and state only; 422 secret_refused, 503 provider_unavailable (I-188)",
+    body: apiKeySchema,
+    response: apiKeyStatusSchema
+  },
+  deleteBotApiKey: {
+    method: 'delete',
+    path: '/bots/{botId}/keys/{provider}',
+    operationId: 'deleteBotApiKey',
+    summary: "Deletes a bot's own key of a provider, so that its runs use the account's (I-188)",
     response: deletedSchema
   },
   getOwnAccess: {

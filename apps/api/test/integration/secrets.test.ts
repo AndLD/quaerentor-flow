@@ -9,6 +9,7 @@ import { createLogger, NestLogger } from '@quaerentor/modules/logging'
 import { SECRET_ENCRYPTER } from '@quaerentor/modules/nest'
 import { generateSecretKeyPair, HybridSecretCipher, HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { tokenPlace } from '@quaerentor/modules/bots'
+import { botKeyPlace } from '@quaerentor/modules/accounts'
 import { createApp } from '../../src/create-app.js'
 import { keyCheckOf } from '@quaerentor/modules/search'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
@@ -28,6 +29,8 @@ const owner = JSON.parse(
 const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const REFUSED = '987654321:BBHdqTcvCH1vGWJxfSeofSAs0K5PALDzzz'
 const KEY = 'AIzaSyD-a-users-own-key-of-the-model-xyz'
+/** A key made for one bot alone: no other value holds a part of it but its last four characters. */
+const BOT_KEY = 'AIzaSy-MARKED-own-key-of-a-bot-only-qrst'
 const keys = generateSecretKeyPair('2026-12')
 
 describe("the API's secrets", () => {
@@ -217,6 +220,67 @@ describe("the API's secrets", () => {
       expect(text).not.toContain(KEY)
       expect(text).not.toContain(unknown)
     }
+  })
+
+  it("keeps a bot's own key as the account's is, and no answer, log line, export, copy or public view holds it", async () => {
+    const bot = botSchema.parse((await call('POST', '/bots', { name: 'Own keys', configuration: owner })).body)
+    const wrongPlace = botSchema.parse((await call('POST', '/bots', { name: 'Other', configuration: owner })).body)
+    const unknown = `AIzaSy-${'w'.repeat(30)}`
+
+    const refused = await call('PUT', `/bots/${bot.id}/keys/gemini`, { key: unknown })
+    const saved = await call('PUT', `/bots/${bot.id}/keys/gemini`, { key: BOT_KEY })
+    const listed = await call('GET', `/bots/${bot.id}/keys`)
+    const others = await call('GET', `/bots/${wrongPlace.id}/keys`)
+    const ofUser = await call('GET', '/account/keys/bots')
+    const strange = await call('GET', '/bots/not-an-id/keys')
+    const nobody = await call('PUT', '/bots/00000000-0000-4000-8000-000000000000/keys/gemini', { key: BOT_KEY })
+    const noProvider = await call('PUT', `/bots/${bot.id}/keys/bing`, { key: BOT_KEY })
+
+    expect([refused.status, apiErrorSchema.parse(refused.body).code]).toEqual([422, 'secret_refused'])
+    expect(saved.body).toMatchObject({ provider: 'gemini', hint: '…qrst', state: 'valid' })
+    expect(listed.body).toMatchObject({ keys: [{ provider: 'gemini', hint: '…qrst', state: 'valid' }] })
+    expect(others.body).toEqual({ keys: [] })
+    expect(ofUser.body).toEqual({ bots: [{ botId: bot.id, name: 'Own keys', providers: ['gemini'] }] })
+    expect([strange.status, nobody.status, noProvider.status]).toEqual([404, 404, 404])
+    // The account's own key is a record of its own, and the bot's another that opens at its place only
+    const { record } = await database.botApiKey.findUniqueOrThrow({
+      where: { botId_provider: { botId: bot.id, provider: 'gemini' } }
+    })
+    const cipher = new HybridSecretCipher(keys.publicKey, keys.privateKey)
+    expect(record).not.toContain(BOT_KEY)
+    expect(cipher.decrypt(record, botKeyPlace(bot.id, 'gemini'))).toBe(BOT_KEY)
+    expect(() => cipher.decrypt(record, botKeyPlace(wrongPlace.id, 'gemini'))).toThrow()
+
+    // Every other way the bot leaves the service: its read, its list, its copy, the export and the public view
+    await call('GET', `/bots/${bot.id}`)
+    await call('GET', '/bots')
+    const copy = botSchema.parse((await call('POST', `/bots/${bot.id}/duplicate`, { name: 'Copied' })).body)
+    await call('PUT', `/bots/${bot.id}/profile`, { published: true })
+    const publicView = await fetch(`${url}/api/bots-library/bots/${bot.id}`)
+    const publicText = await publicView.text()
+    const exported = await call('GET', '/account/export')
+    expect(exported.status).toBe(200)
+    expect(publicView.status).toBe(200)
+    expect(JSON.stringify(exported.body)).toContain('"provider":"gemini"')
+    expect(await database.botApiKey.count({ where: { botId: copy.id } })).toBe(0)
+    expect(publicText).not.toContain('qrst')
+    for (const text of [...answers, ...lines, publicText]) {
+      expect(text).not.toContain(BOT_KEY)
+      expect(text).not.toContain(unknown)
+    }
+
+    // Another user's bot is not reachable, and a deleted bot's keys are erased with it, the account's staying
+    const BOB = await signedIn(url, cognito, 'bob@example.com')
+    const asBob = await fetch(`${url}/api/bots/${bot.id}/keys/gemini`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', cookie: BOB.cookie },
+      body: JSON.stringify({ key: BOT_KEY })
+    })
+    expect(asBob.status).toBe(404)
+    await call('PUT', '/account/keys/gemini', { key: KEY })
+    expect((await call('DELETE', `/bots/${bot.id}`)).status).toBe(200)
+    expect(await database.botApiKey.count({ where: { botId: bot.id } })).toBe(0)
+    expect(await database.userApiKey.count({ where: { userId: ANN.id, provider: 'gemini' } })).toBe(1)
   })
 
   it('holds an encrypter that cannot open what it stored', () => {

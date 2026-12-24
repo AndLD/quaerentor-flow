@@ -112,6 +112,8 @@ const exportedBotSchema = z.object({
   destinationTokens: z.array(secretTraceSchema.extend({ destinationId: z.string() })),
   /** The secrets of the bot's data requests. */
   requestSecrets: z.array(secretTraceSchema.extend({ name: z.string() })),
+  /** The providers of which the bot has a key of its own (I-188): the hint and the dates, never the key. */
+  apiKeys: z.array(secretTraceSchema.extend({ provider: z.string() })),
   runs: z.array(exportedRunSchema),
   items: z.array(itemSchema),
   posts: z.array(writtenPostSchema),
