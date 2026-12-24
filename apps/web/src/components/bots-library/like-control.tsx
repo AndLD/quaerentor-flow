@@ -9,13 +9,9 @@ import { FormFailure } from '@/components/account/form-failure'
 import { Button } from '@/components/ui/button'
 import { Link, useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
-import { THUMB, type Thumb } from '@/lib/bots-library/likes'
+import { LIKE_PLACE, type LikePlace, THUMB, type Thumb } from '@/lib/bots-library/thumb'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { cn } from '@/lib/utils'
-
-/** Where the thumb sits: on the page of a bot, as a button with a word, or on its card, as a thumb and the count. */
-export const LIKE_PLACE = { Page: 'page', Card: 'card' } as const
-export type LikePlace = (typeof LIKE_PLACE)[keyof typeof LIKE_PLACE]
 
 const NOTHING = z.object({})
 

@@ -138,13 +138,62 @@ for (const language of LANGUAGES) {
       await expect(page.getByTestId('library-count')).toContainText('3')
       await expect(page.getByText(bots.private.name)).toHaveCount(0)
       const card = cardsOf(page).filter({ hasText: bots.news.name })
-      await expect(card.getByRole('link', { name: bots.news.name })).toHaveAttribute('href', `${address}/${ids.news}`)
+      await expect(card.getByRole('link', { name: bots.news.name, exact: true })).toHaveAttribute(
+        'href',
+        `${address}/${ids.news}`
+      )
       await expect(card.getByText(`news-${token}`)).toBeVisible()
       await expect(card.getByText(bots.news.description ?? '')).toBeVisible()
       await expect(card.getByTestId('bot-card-likes')).toBeVisible()
       await expect(card.getByTestId('bot-card-last-run')).toContainText(messages[language].BotCard.neverRun)
       await expect(card.getByTestId('bot-card-promoted')).toHaveCount(0)
       await expectFits(page, `${address}?q=${token}`)
+    })
+
+    test('leads a visitor to the sign-in from the thumb, and lets a signed-in user like once and take it back, on the card and on the page of a bot (task 25.5)', async ({
+      browser
+    }) => {
+      const guest = await visitor(browser)
+      await guest.goto(`${address}?q=${token}`)
+      const signIn = cardsOf(guest).filter({ hasText: bots.news.name }).getByTestId('bot-card-likes')
+      await expect(signIn).toHaveAttribute('href', new RegExp(`/${language}/sign-in\\?next=`))
+      await expect(signIn).toHaveAttribute('href', new RegExp(encodeURIComponent(`/bots-library?q=${token}`)))
+      await guest.goto(`${address}/${ids.news}`)
+      await expect(guest.getByTestId('like-sign-in')).toHaveAttribute(
+        'href',
+        `/${language}/sign-in?next=${encodeURIComponent(`/bots-library/${ids.news}`)}`
+      )
+      await expectFits(guest, `${address}/${ids.news} for a visitor`)
+
+      const context = await browser.newContext()
+      const page = await context.newPage()
+      await signInThroughApi(page, await createAccount(page.request, language, { label: 'liker' }))
+      const thumb = (): ReturnType<Page['getByTestId']> =>
+        cardsOf(page).filter({ hasText: bots.news.name }).getByTestId('bot-card-likes')
+      await page.goto(`${address}?q=${token}`)
+      await expect(thumb()).toHaveAttribute('aria-pressed', 'false')
+      await expect(thumb()).toContainText('0')
+
+      await thumb().click()
+      await expect(thumb()).toHaveAttribute('aria-pressed', 'true')
+      await expect(thumb()).toContainText('1')
+      await page.reload()
+      await expect(thumb()).toHaveAttribute('aria-pressed', 'true')
+      await expect(thumb()).toContainText('1')
+      await expectFits(page, `${address}?q=${token} for a user who liked`)
+
+      // The page of the bot says the same, and its press takes the like back
+      await page.goto(`${address}/${ids.news}`)
+      const press = page.getByTestId('like-button')
+      await expect(press).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByTestId('public-bot')).toContainText(`1`)
+      await press.click()
+      await expect(press).toHaveAttribute('aria-pressed', 'false')
+      await expectFits(page, `${address}/${ids.news} for a user`)
+      await page.goto(`${address}?q=${token}`)
+      await expect(thumb()).toHaveAttribute('aria-pressed', 'false')
+      await expect(thumb()).toContainText('0')
+      await context.close()
     })
 
     test('searches the name, the description and the tags, and keeps no bot that is not public in any result', async ({

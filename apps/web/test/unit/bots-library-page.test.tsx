@@ -2,7 +2,7 @@ import type { LibraryPage as LibraryAnswer, PublicBotCard } from '@quaerentor/co
 import { screen, within } from '@testing-library/react'
 import { LibraryPage } from '../../src/components/bots-library/library-page'
 import { libraryMetadata, LibraryRoute } from '../../src/components/bots-library/library-route'
-import type { LikeViewer } from '../../src/lib/bots-library/likes'
+import type { LikeViewer } from '../../src/lib/bots-library/thumb'
 import { libraryStateOf } from '../../src/lib/bots-library/library-query'
 import { messages } from '../../src/i18n/messages'
 import { json, stubApi } from './api-stub'

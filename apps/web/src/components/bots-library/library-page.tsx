@@ -15,10 +15,9 @@ import {
   withTagToggled
 } from '@/lib/bots-library/library-query'
 import { cn } from '@/lib/utils'
-import type { LikeViewer } from '@/lib/bots-library/likes'
-import { thumbOf } from '@/lib/bots-library/likes'
+import { LIKE_PLACE, type LikeViewer, thumbOf } from '@/lib/bots-library/thumb'
 import { BotCard } from './bot-card'
-import { LIKE_PLACE, LikeControl } from './like-control'
+import { LikeControl } from './like-control'
 
 const chip = (active: boolean): string =>
   cn(

@@ -1,14 +1,7 @@
-import { type MyLikes, SESSION_COOKIE } from '@quaerentor/contracts'
+import { SESSION_COOKIE } from '@quaerentor/contracts'
 import { cookies } from 'next/headers'
 import { createServerApi } from '@/lib/api/server-client'
-
-/** Who looks at a bot's thumb: a visitor with no session, a signed-in user with what they liked, or nobody that can be told now. */
-export const LIKE_VIEWER = { Visitor: 'visitor', User: 'user', Unavailable: 'unavailable' } as const
-
-export type LikeViewer =
-  | { readonly kind: typeof LIKE_VIEWER.Visitor }
-  | { readonly kind: typeof LIKE_VIEWER.User; readonly likes: MyLikes }
-  | { readonly kind: typeof LIKE_VIEWER.Unavailable }
+import { LIKE_VIEWER, type LikeViewer } from './thumb'
 
 const UNAUTHORIZED = 401
 
@@ -28,23 +21,5 @@ export async function readLikeViewer(botIds: readonly string[]): Promise<LikeVie
     return data === undefined ? { kind: LIKE_VIEWER.Unavailable } : { kind: LIKE_VIEWER.User, likes: data }
   } catch {
     return { kind: LIKE_VIEWER.Unavailable }
-  }
-}
-
-/** What the thumb of one bot shows the viewer. */
-export const THUMB = { SignIn: 'sign-in', Press: 'press', Own: 'own', Count: 'count' } as const
-export type Thumb = (typeof THUMB)[keyof typeof THUMB]
-
-/** The thumb of a bot for the viewer, and whether they liked it already. */
-export function thumbOf(viewer: LikeViewer, botId: string): { thumb: Thumb; liked: boolean } {
-  switch (viewer.kind) {
-    case LIKE_VIEWER.Visitor:
-      return { thumb: THUMB.SignIn, liked: false }
-    case LIKE_VIEWER.Unavailable:
-      return { thumb: THUMB.Count, liked: false }
-    case LIKE_VIEWER.User:
-      return viewer.likes.own.includes(botId)
-        ? { thumb: THUMB.Own, liked: false }
-        : { thumb: THUMB.Press, liked: viewer.likes.liked.includes(botId) }
   }
 }
