@@ -7,6 +7,8 @@ import { ContentVisibility, type SessionLookup } from '../../src/site/applicatio
 import { sameKey, type ContentVisibilityRecord } from '../../src/site/application/content-access.js'
 
 const KEY = CONTENT_KEY.SocialProject
+/** What an admin who may preview sees of the bots library, which no one switched. */
+const LIBRARY_PREVIEW = { key: CONTENT_KEY.BotsLibrary, access: 'preview' }
 const ADMIN_ID = '00000000-0000-4000-8000-0000000000a1'
 const AT = new Date('2026-12-23T10:00:00Z')
 
@@ -62,7 +64,7 @@ describe('the visibility of the public content', () => {
     repository.failing = true
     const { content, logged } = contentOf(repository)
     expect(await content.accessFor(undefined)).toEqual({ entries: [] })
-    expect(await content.accessFor('known')).toEqual({ entries: [{ key: KEY, access: 'preview' }] })
+    expect(await content.accessFor('known')).toEqual({ entries: [{ key: KEY, access: 'preview' }, LIBRARY_PREVIEW] })
     expect(logged).toHaveBeenCalled()
     await expect(content.states(true)).rejects.toThrow('the store is down')
   })
@@ -82,7 +84,7 @@ describe('the visibility of the public content', () => {
   it('previews a hidden entry for an admin who may, and shows a visible one as visible to all', async () => {
     const repository = new MemoryRepository()
     const { content } = contentOf(repository)
-    expect(await content.accessFor('known')).toEqual({ entries: [{ key: KEY, access: 'preview' }] })
+    expect(await content.accessFor('known')).toEqual({ entries: [{ key: KEY, access: 'preview' }, LIBRARY_PREVIEW] })
     const made = await content.set(KEY, true, ADMIN_ID)
     expect(made).toEqual({
       key: KEY,
@@ -136,7 +138,8 @@ describe('the visibility of the public content', () => {
     const { content } = contentOf(new MemoryRepository())
 
     expect((await content.states(true)).entries).toEqual([
-      { key: KEY, visible: false, changedAt: null, changedBy: null }
+      { key: KEY, visible: false, changedAt: null, changedBy: null },
+      { key: CONTENT_KEY.BotsLibrary, visible: false, changedAt: null, changedBy: null }
     ])
   })
 })

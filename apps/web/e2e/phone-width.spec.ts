@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { PERMISSIONS } from '@quaerentor/contracts'
+import { CONTENT_KEY, PERMISSIONS } from '@quaerentor/contracts'
 import { expect, type Page, test } from '@playwright/test'
 import { CONTENT_CATALOG, CONTENT_KIND } from '../src/lib/site/content-catalog'
 import { DOC_PAGES } from '../src/lib/site/doc-pages'
@@ -92,9 +92,13 @@ const UNBROKEN = { uk: 'Надзвичайно', en: 'Extraordinarily' } as cons
 const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'not-found': [at('visitor', '/nothing-is-here'), at('admin', '/nothing-is-here')],
   '(site)': [at('visitor', ''), at('admin', '')],
-  '(site)/[...rest]': CONTENT_CATALOG.filter(({ kind }) => kind === CONTENT_KIND.Page).map(({ path }) =>
-    at('admin', path)
-  ),
+  '(site)/[...rest]': [
+    // The page of the bots library itself is task 25.3's, which adds its visit here; the page of a public bot (task 25.4) is under it
+    ...CONTENT_CATALOG.filter(({ key, kind }) => kind === CONTENT_KIND.Page && key !== CONTENT_KEY.BotsLibrary).map(
+      ({ path }) => at('admin', path)
+    ),
+    by('admin', (f) => `/bots-library/${f.bot}`)
+  ],
   '(site)/checkout': [at('visitor', '/checkout')],
   '(site)/docs': [at('visitor', '/docs')],
   '(site)/docs/[page]': DOC_PAGES.map((page) => at('visitor', `/docs/${page}`)),
@@ -356,6 +360,11 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('button', { name: TEXT[language].run }).click()
       await expect.poll(() => sentBy(page, token), { timeout: 40_000 }).toHaveLength(1)
       const { id: run } = await newestRun(page, bot)
+      // The same bot is in the bots library, with no name of its author, and its page there is read with the run that published its post
+      const published = await page.request.put(`/api/bots/${bot}/profile`, {
+        data: { published: true, anonymous: true, description: 'A bot of the pass at phone width.', coverColor: 'teal' }
+      })
+      expect(published.ok()).toBe(true)
 
       const longBot = await makeBot(
         page,

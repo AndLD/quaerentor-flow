@@ -1,0 +1,73 @@
+import type { ContentAccessKind, PublicBot } from '@quaerentor/contracts'
+import { screen } from '@testing-library/react'
+import ContentOrUnknownPage, { generateMetadata } from '../../src/app/[locale]/(site)/[...rest]/page'
+import { PublicBotRoute } from '../../src/components/bots-library/public-bot-route'
+import { contentPageAt } from '../../src/lib/site/content-pages'
+import { renderIn } from './render'
+
+const ID = '00000000-0000-4000-8000-0000000000b1'
+let mockAccess: ContentAccessKind | null = null
+let mockBot: { bot: Partial<PublicBot>; runs: unknown[] } | null = null
+
+jest.mock('../../src/lib/site/content', () => ({
+  readContentAccessOf: () => Promise.resolve(mockAccess),
+  requireContent: () => {
+    if (mockAccess === null) throw new Error('NOT_FOUND')
+    return Promise.resolve(mockAccess)
+  }
+}))
+jest.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('NOT_FOUND')
+  }
+}))
+jest.mock('../../src/lib/bots-library/read-public-bot', () => ({ readPublicBot: () => Promise.resolve(mockBot) }))
+jest.mock('../../src/components/bots-library/public-bot-view', () => ({
+  PublicBotView: ({ bot }: { bot: PublicBot }) => <p data-testid="public-bot-view">{bot.name}</p>
+}))
+
+const page = (...rest: string[]): { params: Promise<{ rest: string[] }> } => ({ params: Promise.resolve({ rest }) })
+
+beforeEach(() => {
+  mockAccess = null
+  mockBot = { bot: { name: 'Kyiv news', description: 'Daily news.' }, runs: [] }
+})
+
+describe('the page of a public bot in the route of the public content (task 25.4)', () => {
+  it('is under the library: the id of a bot after its path, and no other address', () => {
+    expect(contentPageAt(['bots-library', ID])?.key).toBe('bots-library')
+    for (const rest of [['bots-library', 'x'], ['bots-library', ID, 'x'], ['other', ID], ['bots-library']]) {
+      expect(contentPageAt(rest)).toBeNull()
+    }
+  })
+
+  it('is as hidden as the library: not found, and no metadata that names the bot', async () => {
+    await expect(ContentOrUnknownPage(page('bots-library', ID))).rejects.toThrow('NOT_FOUND')
+    expect(await generateMetadata(page('bots-library', ID))).toEqual({})
+  })
+
+  it('shows a public bot to everyone once the library is visible, in the head too', async () => {
+    mockAccess = 'visible'
+    renderIn('en', await PublicBotRoute({ access: 'visible', botId: ID }))
+
+    expect(screen.getByTestId('public-bot-view')).toHaveTextContent('Kyiv news')
+    expect(screen.queryByTestId('hidden-content-notice')).not.toBeInTheDocument()
+    expect(await generateMetadata(page('bots-library', ID))).toEqual({ title: 'Kyiv news', description: 'Daily news.' })
+  })
+
+  it('shows it under the notice to an admin who previews the library, and keeps it from the search engines', async () => {
+    mockAccess = 'preview'
+    renderIn('en', await PublicBotRoute({ access: 'preview', botId: ID }))
+
+    expect(screen.getByTestId('hidden-content-notice')).toBeInTheDocument()
+    expect(await generateMetadata(page('bots-library', ID))).toMatchObject({ robots: { index: false, follow: false } })
+  })
+
+  it('does not find a bot that is not public, whoever asks', async () => {
+    mockAccess = 'visible'
+    mockBot = null
+
+    await expect(PublicBotRoute({ access: 'visible', botId: ID })).rejects.toThrow('NOT_FOUND')
+    expect(await generateMetadata(page('bots-library', ID))).toEqual({})
+  })
+})
