@@ -33,7 +33,5 @@ the `Reported:` line of the issue that holds it.
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
-| [I-177](./I-177.md) | The website cannot keep its cache on disk and logs an error for each try | Unclassified | C1 | 1 | ⬜ | — |
-| [I-175](./I-175.md) | The workflow that updates pull requests leaves the generated API client behind | Unclassified | C2 | 2 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
