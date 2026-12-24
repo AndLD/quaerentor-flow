@@ -68,6 +68,16 @@ export function BotPanel({
           <li className="break-words">
             {t('channels', { channels: configuration.destinations.map(({ channel }) => channel).join(', ') || '—' })}
           </li>
+          <li className="break-words">
+            {t('itemLimit', { limit: configuration.itemLimit })}
+            {configuration.topics.some(({ itemLimit }) => itemLimit !== undefined) &&
+              t('topicLimits', {
+                limits: configuration.topics
+                  .filter(({ itemLimit }) => itemLimit !== undefined)
+                  .map(({ name, itemLimit }) => `${name}: ${String(itemLimit)}`)
+                  .join(', ')
+              })}
+          </li>
           <li>{t('schedule', { times: configuration.schedule.times.join(', '), zone: configuration.timeZone })}</li>
           <li>
             {configuration.reviewBeforePublishing
