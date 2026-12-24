@@ -863,7 +863,7 @@ describe('writing a post again for a resend (I-110)', () => {
     const rewriter = new RewritePosts(
       test.bots,
       { open: () => Promise.resolve({ key: SERVICE_KEY_HELD, fetch: serviceRequests }) },
-      unavailable as never,
+      unavailable,
       test.items,
       test.posts,
       NO_FIXED_ITEM_SOURCES,

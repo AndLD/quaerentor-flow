@@ -487,7 +487,7 @@ describe('the presets of limits', () => {
   })
 
   it('tell the log whether the countries’ hint was shown with a change of the keys of a user’s bots (13.21)', () => {
-    const audited = auditedOf(Reflect.get(AdminUsersController.prototype, 'serviceKeys') as object)
+    const audited = auditedOf(Reflect.get(AdminUsersController.prototype, 'serviceKeys'))
     const call = (params: Record<string, unknown>): never =>
       ({ params, body: { on: true }, answer: { serviceKeys: { on: true, regionHint: true } }, note: {} }) as never
 
