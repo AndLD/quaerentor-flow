@@ -105,7 +105,7 @@ export function publicPostText(html: string, channels: readonly string[]): strin
     const last = stack.pop()
     if (last?.shown === true) out += `</${last.name}>`
   }
-  for (const [token = ''] of html.matchAll(TOKEN)) {
+  for (const { 0: token } of html.matchAll(TOKEN)) {
     if (token === '<') {
       out += '&lt;'
       continue

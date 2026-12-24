@@ -102,6 +102,10 @@ describe('the post of a run that the public reads (task 25.4)', () => {
       expect(publicPostText('<a href="">e</a>', [])).toBe('e')
     })
 
+    it('leaves out what is in angle brackets but is no tag: a comment, a number', () => {
+      expect(publicPostText('a<!-- c -->b<1>c', [])).toBe('abc')
+    })
+
     it('escapes what the text holds so that nothing of it reads as a tag', () => {
       expect(publicPostText('a &lt;script&gt; &amp; &quot;b&quot;', [])).toBe('a &lt;script&gt; &amp; "b"')
     })
