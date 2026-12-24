@@ -1984,3 +1984,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Done:** step 10b (I-179, I-180); nothing runs
 - **Next:** write each finding as an issue and each request as a task or an issue by the procedure `change-plan`, put them into `0.2.8` in the releases file, give them steps and rows before step 10c, start them by waves; cut only at the owner's word
 - **Usage:** 5-hour 2% (resets 2026-12-24T14:10Z) · weekly 42% (resets 2026-12-29T07:00Z), read at 11:54
+
+### 2026-12-24 13:36 — decision D3: the owner's twelve findings and requests go to `0.2.8`
+- **Question:** the owner sent twelve points for the plan and for `0.2.8`; how are they planned, and does the bots library fit a release that was small?
+- **Choice:** all of them are in `0.2.8`, as the owner asked: seven small issues (I-181 to I-187), keys of a bot, a limit of a topic, tags of users and a user on the service's keys (I-188, I-189, 13.20, 13.21), and the public library of bots as phase 25. 63 SP in four rows. They join step 10b, which is open again, so that the cut keeps its id and stands after them; the cut needs them and the owner's word · **Decided by:** the owner; the split by the orchestrator (seamless)
+- **Told to the owner:** the library is 36 of the 63 SP, and the emails and the acceptance wait for the release; it could be `0.2.9` instead.
+
+### 2026-12-24 13:36 — decision D2: what the twelve points left open
+- **Keys of a bot (I-188):** by provider, the bot's own first and else the account's; an own key that fails does not fall back. The page does not tell users to make several accounts for free keys, since Google's terms forbid getting around an API's limits: the owner decides whether it should.
+- **The service's keys for a user (13.21):** a part of the caps stays for the test runs, and the rule of the countries of record 0013 holds.
+- **The bots library:** the choices are in the [log of phase 25](../phases/phase-25-bots-library/log.md).
+- **"Roll down … by default" (I-187)** is read as folded, since the queues and the weeks are always open today.
+- **Decided by:** orchestrator (seamless); the owner may change any of them
+
+### 2026-12-24 13:36 — decision D0: the map has four new rows, 25 to 28
+- **Rows:** 25: I-181, I-182, I-183, I-184, I-186, 25.1 · 26: I-188, I-189, 13.20, 25.2, 25.3, 25.4 · 27: I-185, I-187, 13.21, 25.5, 25.6, 25.7 · 28: 25.8, 25.9; the cut (10c) moved to row 29

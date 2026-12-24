@@ -32,7 +32,7 @@ is updated in the change that starts or finishes it.
 | 10 | Service foundation: the workspaces of the web app, the API and the runner, the store, the queue, Podman and Docker, the CI, the ports of outside services and the brand | 29 | C2 | ✅ Done |
 | 11 | Bots on the service: a user's bot configured in the store, run by the API's schedules, searched, written and published by the runner's queues, with users' data requests and the shared library of sources | 48 | C1–C3 | ✅ Done |
 | 12 | Accounts and the user cabinet: sign-up and sign-in with Amazon Cognito, settings, security, the sign-up's gate, limits, a user's keys, bots and their editors, runs and posts, data export, onboarding and the tutorial | 68 | C2–C3 | ✅ Done |
-| 13 | Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log | 60 | C1–C3 | 🟡 In progress |
+| 13 | Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log | 68 | C1–C3 | 🟡 In progress |
 | 14 | Website: the landing page, the social project's page, testimonials, documentation, legal pages and their versions, content edited by admins, which public content is visible, analytics and the cookie notice, the maintenance mode, payment stubs, "Support us", and every page checked on a phone | 36 | C1–C3 | ⬜ Not started |
 | 15 | Notifications: their kinds by the product specification, stored per person, delivered live over WebSocket to the cabinet and the admin area, by email, and chosen by each person | 19 | C2–C3 | ✅ Done |
 | 16 | Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance | 32 | C1–C3 | 🟡 In progress |
@@ -44,7 +44,8 @@ is updated in the change that starts or finishes it.
 | 22 | Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over | 23 | C2–C3 | ⬜ Not started |
 | 23 | Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account | 26 | C2–C3 | ⬜ Not started |
 | 24 | Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it | 17 | C2–C3 | ✅ Done |
-|  | **Total of Phases 1–24** | **694** | | |
+| 25 | The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account | 36 | C2–C3 | ⬜ Not started |
+|  | **Total of Phases 1–25** | **738** | | |
 <!-- plan-summary:end -->
 
 **Issue queue** (not a phase; its size is not in the totals above): [the open issues](./issues/README.md) and [the archived ones](./issues/archived/README.md). No count stands here:
@@ -136,7 +137,7 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 10 — Service foundation: the workspaces of the web app, the API and the runner, the store, the queue, Podman and Docker, the CI, the ports of outside services and the brand (29 SP)](./phases/phase-10-service-foundation/README.md)
 - [Phase 11 — Bots on the service: a user's bot configured in the store, run by the API's schedules, searched, written and published by the runner's queues, with users' data requests and the shared library of sources (48 SP)](./phases/phase-11-bots-on-the-service/README.md)
 - [Phase 12 — Accounts and the user cabinet: sign-up and sign-in with Amazon Cognito, settings, security, the sign-up's gate, limits, a user's keys, bots and their editors, runs and posts, data export, onboarding and the tutorial (68 SP)](./phases/phase-12-accounts-and-cabinet/README.md)
-- [Phase 13 — Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log (60 SP)](./phases/phase-13-admin-area/README.md)
+- [Phase 13 — Admin area: roles from a catalog of permissions, users and their limits, every bot, run and post, the sources, outlets and feeds with the library's review, the sign-up, data requests, queues and runners, a dashboard and an audit log (68 SP)](./phases/phase-13-admin-area/README.md)
 - [Phase 14 — Website: the landing page, the social project's page, testimonials, documentation, legal pages and their versions, content edited by admins, which public content is visible, analytics and the cookie notice, the maintenance mode, payment stubs, "Support us", and every page checked on a phone (36 SP)](./phases/phase-14-website/README.md)
 - [Phase 15 — Notifications: their kinds by the product specification, stored per person, delivered live over WebSocket to the cabinet and the admin area, by email, and chosen by each person (19 SP)](./phases/phase-15-notifications/README.md)
 - [Phase 16 — Hosting the service: the capacity, the reverse proxy and TLS, the deployment of every service, backups and monitoring, the email sender, the move of production from 0.1.0, and the owner's acceptance (32 SP)](./phases/phase-16-service-hosting/README.md)
@@ -148,4 +149,5 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 22 — Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over (23 SP)](./phases/phase-22-shared-bots/README.md)
 - [Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (26 SP)](./phases/phase-23-telegram-channels/README.md)
 - [Phase 24 — Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it (17 SP)](./phases/phase-24-review-before-publishing/README.md)
+- [Phase 25 — The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account (36 SP)](./phases/phase-25-bots-library/README.md)
 <!-- plan-contents:end -->
