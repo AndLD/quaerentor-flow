@@ -5,7 +5,7 @@ import AdminLayout from '../../src/app/[locale]/admin/layout'
 import AdminsPage from '../../src/app/[locale]/admin/admins/page'
 import AdminPage from '../../src/app/[locale]/admin/page'
 import RolesPage from '../../src/app/[locale]/admin/roles/page'
-import { adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
+import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
@@ -55,6 +55,22 @@ const roles = [
   role(SUPER, 'super-admin', [...PERMISSIONS], true),
   role(SUPPORT, 'support', [PERMISSION.UsersView], false, 0)
 ]
+/** The menu as its named groups show it: each group's heading with its links, and the entries above the groups under none. */
+const groups = (): Record<string, string[]> => {
+  const nav = within(screen.getAllByRole('navigation')[0] as HTMLElement)
+  const named = Object.fromEntries(
+    nav.queryAllByRole('group').map((group) => [
+      (group.querySelector('p') as HTMLElement).textContent,
+      within(group)
+        .getAllByRole('link')
+        .map((link) => link.textContent)
+    ])
+  )
+  const grouped = new Set(Object.values(named).flat())
+  const above = nav.getAllByRole('link').map((link) => link.textContent)
+  return { ...named, '': above.filter((label) => !grouped.has(label)) }
+}
+
 const links = (): string[] =>
   within(screen.getAllByRole('navigation')[0] as HTMLElement)
     .getAllByRole('link')
@@ -92,6 +108,41 @@ describe('the shell of the admin area', () => {
     mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.RolesManage]))
     renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
     expect(links()).toEqual(['Overview', 'Dashboard', 'Roles'])
+  })
+
+  it('puts the pages in named groups, and leaves out a group with no page the admin may open', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.DashboardView, PERMISSION.UsersView, PERMISSION.AuditView]))
+    const { unmount } = renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
+    expect(groups()).toEqual({
+      '': ['Overview', 'Dashboard'],
+      'Users and access': ['Users'],
+      'The service': ['Audit log']
+    })
+    unmount()
+
+    // Every permission: all four groups, in the order of the list
+    mockAccess.mockResolvedValue(access(PERMISSIONS))
+    const all = renderIn('uk', await AdminLayout({ children: 'inside', params: params('uk') }))
+    expect(Object.keys(groups())).toEqual([
+      'Користувачі та доступ',
+      'Боти та їхні запуски',
+      'Пошук і джерела',
+      'Сервіс',
+      ''
+    ])
+    expect(groups()['']).toHaveLength(2)
+    all.unmount()
+
+    // No page of the admin's own: the overview alone, with no group
+    mockAccess.mockResolvedValue(access([PERMISSION.SignupManage]))
+    renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
+    expect(groups()).toEqual({ '': ['Overview'], 'Users and access': ['Sign-up'] })
+  })
+
+  it('keeps the pages of a group next to one another, so that no group is split in the menu', () => {
+    const seen: (string | null)[] = []
+    for (const { group } of ADMIN_PAGES) if (seen.at(-1) !== group) seen.push(group)
+    expect(seen.filter((group) => group !== null)).toEqual([...new Set(seen.filter((group) => group !== null))])
   })
 
   it('does not exist for a user with no role, and is closed, with no pages, for a session without the second factor', async () => {
