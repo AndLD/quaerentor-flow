@@ -183,7 +183,7 @@ for container in api runner web; do
   if [ "$code" != 0 ] && [ "$code" != 143 ]; then
     echo "rehearsal: the container $container did not end at the stop signal: it was killed after the grace period (137)?" >&2
     "$runtime" logs --tail 30 "$name" 2>&1 | cut -c1-300 || true
-    [ "$container" != runner ] || { echo "::warning::the runner was killed after the grace period at the stop (code $code), I-192"; continue; }
+    [ "$container" = runner ] && [ "$code" = 137 ] && { echo "::warning::the runner was killed after the grace period at the stop, I-192"; continue; }
     exit 1
   fi
 done

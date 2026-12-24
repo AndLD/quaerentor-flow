@@ -154,6 +154,8 @@ jobs:
         env:
           TOOL: tofu
         run: |
+          # Terraform's initialization and lock files are not OpenTofu's: it starts from the folders as checked out
+          rm -rf ./*/.terraform ./*/.terraform.lock.hcl
           "$TOOL" fmt -check -recursive -diff
           for part in */; do
             echo "== $part"

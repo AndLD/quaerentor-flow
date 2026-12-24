@@ -64,7 +64,7 @@ export function problemsOfNames(partsFile, specs) {
 /** The ids of the jobs of a workflow file, and what its job `verify` needs, read as the file is written (no YAML library is at hand). */
 export function jobsOf(workflow) {
   const body = workflow.slice(workflow.search(/^jobs:\s*$/m))
-  const ids = [...body.matchAll(/^ {2}([a-z][a-z0-9-]*):\s*$/gm)].map((match) => match[1])
+  const ids = [...body.matchAll(/^ {2}([A-Za-z_][A-Za-z0-9_-]*):\s*$/gm)].map((match) => match[1])
   const needs = /^ {2}verify:[\s\S]*?^ {4}needs:\s*\[([^\]]*)\]/m.exec(body)
   return {
     ids,
