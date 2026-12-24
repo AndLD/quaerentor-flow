@@ -6,6 +6,7 @@ import { BOT_COPIER, BotCopier, COPY_FAILURE } from '../../../src/bots-library/a
 import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module.js'
 import { CopyBotController } from '../../../src/bots-library/interfaces/bots-library.controller.js'
 import { publicBotOf } from '../../../src/bots-library/application/public-view.js'
+import type { CopyStore } from '../../../src/bots-library/application/copy-store.js'
 import { recordOf } from './marked-record.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 
@@ -45,8 +46,8 @@ function copierWith(change: {
       usageOf: () =>
         Promise.resolve({ botsUsed: usage.botsUsed, limits: { bots: usage.bots, topicsPerBot: usage.topicsPerBot } })
     } as never,
-    { entriesOf: () => Promise.resolve([]), attach } as never,
-    { ownerOf: () => Promise.resolve(change.owner ?? null), record },
+    { entriesOf: () => Promise.resolve([]), attach },
+    { ownerOf: () => Promise.resolve(change.owner ?? null), record } satisfies CopyStore,
     { now: () => at },
     () => COPY
   )
@@ -104,10 +105,10 @@ describe('the copy of a public bot, with the stores faked (task 25.6)', () => {
     expect(await copier.check(BOB.id, BOT)).toMatchObject({
       own: false,
       fits: false,
-      breaches: expect.arrayContaining([
+      breaches: [
         { limit: COPY_LIMIT.Bots, needed: 2, allowed: 1 },
         { limit: COPY_LIMIT.TopicsPerBot, needed: ownerConfiguration.topics.length, allowed: 2 }
-      ])
+      ]
     })
   })
 })
@@ -126,7 +127,7 @@ describe('the routes of the copy (task 25.6)', () => {
   it('answers the copy, and each refusal by its own HTTP error and code', async () => {
     const press = (result: unknown): Promise<unknown> => Promise.resolve(answer(result).copy(BOB as never, BOT, {}))
     const code = async (result: unknown): Promise<unknown> =>
-      press(result).catch((error: { getResponse: () => { code?: string } }) => error.getResponse().code)
+      press(result).catch((error: unknown) => (error as { getResponse: () => { code?: string } }).getResponse().code)
 
     expect(await press(succeeded({ botId: COPY }))).toEqual({ botId: COPY })
     await expect(press(failed(COPY_FAILURE.NotFound))).rejects.toThrow(NotFoundException)
