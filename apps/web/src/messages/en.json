@@ -441,6 +441,16 @@
       "reopen": "Open the test mode",
       "working": "Working…"
     },
+    "serviceKeys": {
+      "title": "Keys of the user’s bots",
+      "lead": "Whose keys the user’s bots work on. A change holds from the next run, and a preset of limits does not carry it.",
+      "off": "The bots work on the user’s own keys (the default).",
+      "on": "The bots work on the service’s keys. The user’s own keys stay saved and are not used, and the country no longer stops their test runs.",
+      "regionHint": "By the time zone of the account or the user’s own answer, this user lives in the European Economic Area, Switzerland or the United Kingdom. Gemini’s terms allow only a paid key there, and the free keys of the service are not meant for this user. This is a hint; the choice is yours, and the switch works.",
+      "switchOn": "Put the bots on the service’s keys",
+      "switchOff": "Put the bots on the user’s own keys",
+      "working": "Working…"
+    },
     "botsUsedUnlimited": "Bots: {used}, unlimited",
     "runsUsedUnlimited": "Runs in the last 24 hours: {used}, unlimited",
     "limitHintUnlimited": "The limit now: unlimited",
@@ -2041,6 +2051,11 @@
     "paused": "If you keep it, your bots stay paused until you resume them."
   },
   "Keys": {
+    "serviceKeys": {
+      "title": "Your bots work on the service’s keys",
+      "lead": "You need no key of your own: your bots use the keys of the service. Nothing is asked of you here.",
+      "saved": "The keys you saved stay saved and are not used while your bots work on the service’s keys. You may delete them below."
+    },
     "title": "API keys",
     "back": "Back to the cabinet",
     "lead": "Your bots search and write with your own keys. A key is checked with its provider, kept encrypted and never shown again.",
@@ -2663,6 +2678,7 @@
       "service_key_restore": "Key of the service put back into use",
       "test_mode_limits": "Limits of the test mode changed",
       "user_test_mode": "Test mode closed or opened for a user",
+      "user_service_keys": "The bots of a user put on the service’s keys, or back on their own",
       "user_apply_limit_preset": "Preset of limits applied to a user",
       "user_sign_out": "User signed out everywhere",
       "user_reset_authenticator": "User's multi-factor sign-in reset",
@@ -2875,6 +2891,7 @@
         },
         "used": "{requests} of {cap} requests used, {left} left",
         "tokens": "Tokens: {input} in, {output} out",
+        "uses": "By use: test runs {tests}, bots on the service’s keys {bots}",
         "cost": "Cost this period: {cost}",
         "endsOn": "At the pace of the last week, the cap ends on {day}",
         "chart": "{name}: {total} requests in the last 30 days",
@@ -2942,7 +2959,8 @@
           "ideasPerUserADay": "Bots from a sentence of a user a day",
           "ideasADay": "Bots from a sentence a day on the service’s keys",
           "widerPerUser": "Web-search runs of a user in all",
-          "widerADay": "Web-search runs a day"
+          "widerADay": "Web-search runs a day",
+          "keptForTestsPercent": "Share of every key kept for test runs, in percent (bots on the service’s keys never use it)"
         }
       }
     }

@@ -11,6 +11,7 @@ import {
 import { type Clock, failed, limitedAddress, type Result, succeeded } from '@quaerentor/kernel'
 import type { BotDrafts, BotOwner, Bots } from '../../bots/index.js'
 import { RUN_FAILURE, type Runs, type StoredRun, type TestRefusal } from '../../runs/index.js'
+import type { ServiceKeySwitch } from '../../accounts/index.js'
 import type { ServiceKeyRoom } from '../../service-keys/index.js'
 import { inRefusedRegion } from '../domain/europe.js'
 import { settingsHashOf } from './judged-settings.js'
@@ -60,24 +61,32 @@ export class TestMode {
     private readonly drafts: Pick<BotDrafts, 'settingsOfRun'>,
     private readonly judgements: Pick<TopicJudgements, 'find' | 'countSince' | 'report'>,
     private readonly hashAddress: HashAddress,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly serviceKeys: Pick<ServiceKeySwitch, 'isOn'>
   ) {}
 
   async status(user: BotOwner): Promise<TestModeAnswer> {
-    const [outside, usage, ready, webReady, waiting, closed] = await Promise.all([
+    const [outside, usage, ready, webReady, waiting, closed, onServiceKeys] = await Promise.all([
       this.repository.residenceOf(user.id),
       this.runs.testUsage(user.id),
       this.keys.hasRoom(API_KEY_PROVIDER.Gemini),
       this.keys.hasRoom(API_KEY_PROVIDER.Tavily),
       this.repository.isWaiting(user.id),
-      this.repository.isClosed(user.id)
+      this.repository.isClosed(user.id),
+      this.serviceKeys.isOn(user.id)
     ])
     const { perUser, perUserADay } = await this.runs.testLimits()
     const left = Math.max(perUser - usage.used, 0)
     return {
-      residence:
-        outside === null ? TEST_RESIDENCE.Unanswered : outside ? TEST_RESIDENCE.Outside : TEST_RESIDENCE.Inside,
-      regionRefused: inRefusedRegion(user.timeZone),
+      // The country is no bar for a user an admin put on the service's keys: nothing is asked of them, and nothing of what they said is changed
+      residence: onServiceKeys
+        ? TEST_RESIDENCE.Outside
+        : outside === null
+          ? TEST_RESIDENCE.Unanswered
+          : outside
+            ? TEST_RESIDENCE.Outside
+            : TEST_RESIDENCE.Inside,
+      regionRefused: !onServiceKeys && inRefusedRegion(user.timeZone),
       ready,
       wider: webReady && usage.widerLeft > 0,
       left,
@@ -85,7 +94,8 @@ export class TestMode {
       ...(usage.userOpensAt && { opensAt: usage.userOpensAt.toISOString() }),
       ...(usage.serviceOpensAt && { serviceOpensAt: usage.serviceOpensAt.toISOString() }),
       waiting,
-      closed
+      closed,
+      serviceKeys: onServiceKeys
     }
   }
 
@@ -157,9 +167,12 @@ export class TestMode {
    */
   async refusalOfServiceKey(user: Pick<BotOwner, 'id' | 'timeZone'>, timeZone: string): Promise<TestFailure | null> {
     if (await this.repository.isClosed(user.id)) return TEST_FAILURE.Closed
-    const outside = await this.repository.residenceOf(user.id)
-    if (outside === null) return TEST_FAILURE.ResidenceNeeded
-    if (!outside || inRefusedRegion(timeZone) || inRefusedRegion(user.timeZone)) return TEST_FAILURE.Region
+    // The countries are a hint to the admin and no bar once they put the user on the service's keys; off, the rule holds again (task 13.21)
+    if (!(await this.serviceKeys.isOn(user.id))) {
+      const outside = await this.repository.residenceOf(user.id)
+      if (outside === null) return TEST_FAILURE.ResidenceNeeded
+      if (!outside || inRefusedRegion(timeZone) || inRefusedRegion(user.timeZone)) return TEST_FAILURE.Region
+    }
     return (await this.keys.hasRoom(API_KEY_PROVIDER.Gemini)) ? null : TEST_FAILURE.NoKeyRoom
   }
 

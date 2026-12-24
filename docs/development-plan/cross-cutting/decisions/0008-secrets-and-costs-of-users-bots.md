@@ -11,6 +11,11 @@ still runs on its user's keys, and everything else here holds.
 table `bot_api_keys` (the place of a record is `bot_api_keys/<bot>/<provider>/key`), and a run of the bot spends its own key of a provider, else the
 user's; one that fails never falls back to the user's ([the keys of a bot](../../../product/accounts.md#the-keys-of-a-bot)). Everything else here holds.
 
+**Changed by the owner on 2026-12-24 ([13.21](../../phases/phase-13-admin-area/13.21.md)):** an admin may choose for one user that their bots work on **the
+service's keys** and not on the user's own. Then "a user's bot at work runs on its user's keys", "the service has no key of its own for the users' bots" and
+"the service never spends on their behalf" do not hold for that user: every request of their bots takes a key of the service, reserved against its cap,
+and never falls back to the user's keys ([the rule](../../../product/accounts.md#the-services-keys-for-a-user)). For every other user all of this record holds.
+
 ## Context
 
 A user's bot publishes with the token of the user's own Telegram bot, and searches and writes with the user's own keys of the search service and

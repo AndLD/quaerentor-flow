@@ -25,7 +25,8 @@ const mode: TestMode = {
   left: 4,
   leftToday: 2,
   waiting: false,
-  closed: false
+  closed: false,
+  serviceKeys: false
 }
 
 /** A bot as the first setup makes it: one topic with no parts, the news in English, nothing left out. */

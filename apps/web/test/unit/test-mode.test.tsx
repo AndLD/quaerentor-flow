@@ -79,7 +79,8 @@ const mode: TestMode = {
   left: 4,
   leftToday: 2,
   waiting: false,
-  closed: false
+  closed: false,
+  serviceKeys: false
 }
 
 const card = (over: Partial<TestMode> = {}, lastRunId: string | null = null): ReturnType<typeof renderIn> =>

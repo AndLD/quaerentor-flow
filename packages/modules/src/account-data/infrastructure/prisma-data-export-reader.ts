@@ -51,6 +51,7 @@ export class PrismaDataExportReader implements DataExportReader {
               select: { createdAt: true, refused: true, kind: true, topic: true, reportedAt: true }
             },
             testClosure: { select: { closedAt: true } },
+            serviceKeyUser: { select: { enabledAt: true } },
             legalAcceptances: {
               orderBy: [{ acceptedAt: 'asc' }, { document: 'asc' }, { id: 'asc' }],
               select: ACCEPTED_LEGAL_COLUMNS
@@ -145,6 +146,7 @@ export class PrismaDataExportReader implements DataExportReader {
           }),
           ...(user.legalAcceptances.length > 0 && { legalAcceptances: acceptedLegalOf(user.legalAcceptances) }),
           ...(user.testClosure && { testModeClosedAt: iso(user.testClosure.closedAt) }),
+          ...(user.serviceKeyUser && { serviceKeysSince: iso(user.serviceKeyUser.enabledAt) }),
           // What the admins noted of the person: it is data about them, though they never read it in the cabinet
           ...(user.userTags.length > 0 && {
             userTags: user.userTags

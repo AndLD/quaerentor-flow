@@ -79,7 +79,7 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 
 - A bot searches and writes with its **user's own keys** of the search service and of the language model, entered in the cabinet as the bot's
   token is; the service pays for neither, and each user has the free tier of their own keys. Only a [test run](#the-test-mode) uses keys of
-  the service.
+  the service, and the bots of a user whom an admin put on [the service's keys](#the-services-keys-for-a-user).
 - A key is checked when it is saved, kept encrypted, and shown afterwards only by a masked hint; it is never shown whole again.
 - When a key fails (it is invalid, or its free quota is spent), the user is told ([notifications](./notifications.md#for-a-user)), and the runs that
   need it fail with that reason.
@@ -111,6 +111,33 @@ the whole account, keys of a bot, or both.
   (when it is deleted) and with the account. Only the bot's user sets or reads them; a guest of the bot cannot. A key is no part of the bot's
   configuration, of its export, of a copy of the bot or of a bot [handed over](./bots.md#handing-a-bot-over), or of its public view in the bots
   library, and no answer of the API or line of a log holds one.
+
+### The service's keys for a user
+
+An admin may choose, for one user, that their bots work on **the service's keys** and not on their own (the owner, 2026-12-24;
+[administration](./administration.md#the-keys-of-a-users-bots)). It is the one case besides a [test run](#the-test-mode) where the service's keys
+serve a bot.
+
+- **The rule.** The choice is made before the request, in the same one place as the others (`chooseKey`): for a user on the service's keys it is
+  the service's, whatever the user saved, a bot's own key and the account's included. Those stay saved, are not opened and are not used, and are not
+  deleted by the switch; with the switch off they are the user's again, as the rule of [the keys of a bot](#the-keys-of-a-bot) says.
+- **Every request of every run of their bots** (scheduled, by hand, preview, a channel test, a rewrite of a post, the bots set up from a sentence)
+  takes a key of the service as a test run does: reserved against the key's cap before the request, so that many runs at once never pass it,
+  counted with its tokens and cost, the next key when one is spent or refused. With none left the run fails with that reason ("the service has no
+  key with room left"). **It never falls back to the user's keys**, those of a bot included, and a key of the service that fails never falls back
+  to another source.
+- **The part kept for the tests.** A request of such a bot leaves the share of each cap that the [test mode](./plans-and-limits.md#the-test-mode)
+  keeps for the test runs of new users (30 % by default), so that these bots never use it up; the test runs may take the whole cap. The dashboard
+  shows how much of each key the test runs took and how much these bots.
+- **The countries are a hint, no bar.** For this user the country no longer stops their test runs and asks nothing of them; switched off, the rule
+  of [the test mode](#the-test-mode) holds for them again. How many test runs a user has does not change, and an admin's closing of the test mode
+  still stops them.
+- **In the cabinet** the user is told, on the page of the keys and on a bot's, that their bots work on the service's keys, that none is asked of
+  them and that the keys they saved stay saved and unused; no step, banner or reminder names a key that is missing. A change holds from the next
+  run. The switch is in the user's export, with the day it was put on; and it is a choice of keys, no limit: a [preset of limits](./plans-and-limits.md#presets-and-unlimited-limits)
+  does not carry it.
+- **Never shown.** No key of the service is shown to the user, in a page, an answer of the API, a log, a run's reason or a notification; the
+  provider's answers pass through with the key replaced.
 
 ## The test mode
 

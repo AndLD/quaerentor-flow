@@ -78,6 +78,9 @@ export const adminUserBotSchema = botSchema.pick({
 /** Closes the test mode for a user, or opens it again. */
 export const userTestModeSchema = z.strictObject({ closed: z.boolean() })
 
+/** Puts a user's bots on the service's keys, or back on the user's own (task 13.21). */
+export const userServiceKeysSchema = z.strictObject({ on: z.boolean() })
+
 export const adminUserDetailSchema = z.object({
   user: adminUserSchema,
   bots: z.array(adminUserBotSchema),
@@ -85,6 +88,16 @@ export const adminUserDetailSchema = z.object({
   testMode: z.object({
     /** An admin closed the test mode, and what the service's Telegram bot sends for the user, for this user. */
     closed: z.boolean()
+  }),
+  serviceKeys: z.object({
+    /** The user's bots work on the service's keys: their own stay saved and are not used. */
+    on: z.boolean(),
+    /**
+     * The hint of the countries: by the two signs of a test run, the account's time zone and the user's own answer, the user lives in the
+     * European Economic Area, Switzerland or the United Kingdom, where the provider of the model's terms allow only a paid key and the service's
+     * free keys are not meant for them. It is a hint to the admin, and no bar.
+     */
+    regionHint: z.boolean()
   }),
   /** The versions of the legal pages the user accepted, the oldest first; none for a user who has accepted nothing. */
   legalAcceptances: z.array(acceptedLegalSchema)
@@ -99,3 +112,4 @@ export type AdminUserLimits = z.infer<typeof adminUserLimitsSchema>
 export type AdminUserBot = z.infer<typeof adminUserBotSchema>
 export type AdminUserDetail = z.infer<typeof adminUserDetailSchema>
 export type UserTestMode = z.infer<typeof userTestModeSchema>
+export type UserServiceKeys = z.infer<typeof userServiceKeysSchema>

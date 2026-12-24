@@ -9,6 +9,7 @@ export {
   botKeyPlace,
   failingBotKey,
   rotateBotApiKeys,
+  SERVICE_KEY_HELD,
   USER_KEYS,
   UserKeys,
   type ApiKeyStatus,
@@ -16,6 +17,8 @@ export {
   type KeyOwner,
   type OpenedKey
 } from './application/api-keys.js'
+export { SERVICE_KEY_SWITCH, type ServiceKeySwitch } from './application/service-key-switch.js'
+export { PrismaServiceKeySwitch } from './infrastructure/prisma-service-key-switch.js'
 export { BOT_API_KEYS, BotApiKeys, type BotWithOwnKeys } from './application/bot-api-keys.js'
 export { chooseKey, KEY_SOURCE, type HeldKeys, type KeySource } from './application/choose-key.js'
 export { avatarBytesOf, ImageRefused } from './application/avatar.js'

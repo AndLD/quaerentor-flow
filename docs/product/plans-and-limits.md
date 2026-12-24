@@ -61,7 +61,12 @@ own keys, and its post is shown on the page and sent to the user's private chat 
   user starts no more than 6 test runs in 24 hours, the failed ones too. When a limit is reached, the user is told which and when it opens again;
   their own key always goes on.
 - A person on the waiting list, and a user of the European Economic Area, Switzerland or the United Kingdom, has no test run: they see sample
-  posts, and the latter are asked for a key of their own.
+  posts, and the latter are asked for a key of their own. **Except** a user whose bots an admin put on the service's keys
+  ([accounts](./accounts.md#the-services-keys-for-a-user)): the country no longer stops their test runs, and it holds for them again when the
+  switch is off. How many test runs a user has does not change.
+- **A part of every key's cap is kept for the test runs** of new users, so that the bots of users on the service's keys never use it up: 30 % by
+  default (120 of a free key's 400 requests of a day, which serve the 15 runs kept for newcomers at 4 to 8 requests each, and a little over). It is
+  a value beside the limits of the test mode, which an admin changes on the dashboard, and the test runs may use the whole cap.
 - **Topics that are not served:** sexual content; the sale of drugs or weapons; hatred of people for what they are; violence called for; the
   following of a private person; fraud. News about such a subject is served: "news of the war" is a topic, "where to buy a weapon" is not.
   The judgement is made before a test run searches, and again when the bot's settings change; what the model's provider refuses counts as

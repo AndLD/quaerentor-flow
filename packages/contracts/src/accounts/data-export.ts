@@ -213,6 +213,8 @@ export const dataExportSchema = earlierExportSchema.extend({
     )
     .optional(),
   testModeClosedAt: z.iso.datetime().optional(),
+  /** When an admin put the user's bots on the service's keys (task 13.21); none while they are not. */
+  serviceKeysSince: z.iso.datetime().optional(),
   /** The steps of the first setup that the user reached, each with the time it was first reached. */
   setupSteps: z.array(z.object({ step: z.string(), reachedAt: z.iso.datetime() })).optional(),
   /** The reminders the service sent to the user's private chat of Telegram (task 21.12): which, and when. */

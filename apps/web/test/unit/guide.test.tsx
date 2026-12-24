@@ -16,6 +16,7 @@ const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), pr
 const mockPath = jest.fn<string, []>()
 const mockBots = jest.fn<Promise<{ id: string }[]>, []>()
 const mockSetup = jest.fn<Promise<Bot | null>, []>()
+const onServiceKeys = { value: false }
 const mockKeys = jest.fn<Promise<{ provider: string }[]>, []>()
 const mockBotKeys = jest.fn<Promise<{ provider: string }[]>, []>()
 const mockRun = jest.fn<Promise<RunDetail>, []>()
@@ -47,6 +48,7 @@ jest.mock('../../src/lib/bots/read-test', () => ({
 }))
 jest.mock('../../src/lib/keys/read-keys', () => ({
   readKeys: () => mockKeys(),
+  readKeyList: async () => ({ keys: await mockKeys(), serviceKeys: onServiceKeys.value }),
   readBotKeys: () => mockBotKeys()
 }))
 jest.mock('../../src/lib/telegram/read-telegram-bots', () => ({
@@ -87,7 +89,8 @@ const closedMode = {
   left: 5,
   leftToday: 3,
   waiting: false,
-  closed: true
+  closed: true,
+  serviceKeys: false
 } as const
 
 describe('the guide to real work', () => {

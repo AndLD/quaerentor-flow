@@ -240,3 +240,26 @@ describe("a bot's own keys (I-188)", () => {
     }
   )
 })
+
+describe('the pages of the keys of a user on the service’s keys (task 13.21)', () => {
+  it.each([
+    ['en', 'Your bots work on the service’s keys', 'You need no key of your own'],
+    ['uk', 'Ваші боти працюють на ключах сервісу', 'Власний ключ вам не потрібен'],
+    ['ru', 'Ваши боты работают на ключах сервиса', 'Собственный ключ вам не нужен']
+  ] as const)('tell it in %s, ask for no key and give no advice on getting one', async (locale, title, lead) => {
+    mockSession.mockResolvedValue({ id: 'a', access: 'active', eraseAt: null } as Account)
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data: path === '/account/keys/bots' ? { bots: [] } : { keys: [], serviceKeys: true },
+        response: { status: 200 }
+      })
+    )
+
+    renderIn(locale, await KeysPage({ params: Promise.resolve({ locale }) }))
+
+    expect(screen.getByText(title)).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(lead))).toBeInTheDocument()
+    expect(document.querySelector('a[href="https://www.tavily.com/terms"]')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/free|безкошт|бесплатн/i)
+  })
+})

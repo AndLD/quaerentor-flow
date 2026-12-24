@@ -18,6 +18,7 @@ export const AUDIT_ACTION = {
   DeletionCancel: 'deletion.cancel',
   UserLimits: 'user.limits',
   UserTestMode: 'user.test_mode',
+  UserServiceKeys: 'user.service_keys',
   UserApplyLimitPreset: 'user.apply_limit_preset',
   LimitPresetCreate: 'limit_preset.create',
   LimitPresetUpdate: 'limit_preset.update',

@@ -232,6 +232,31 @@ describe('the users of the admin area', () => {
     expect(() => controller.testMode('not-an-id', { closed: true })).toThrow(NotFoundException)
   })
 
+  it('puts the bots of a user on the service’s keys and back, noting a change only when it is one, with the hint of the countries', async () => {
+    const { admin, controller, store } = setUp()
+    const noted: number[] = []
+    const changed = (): void => void noted.push(1)
+
+    const before = await admin.detail(idOf(1))
+    expect(before?.serviceKeys).toEqual({ on: false, regionHint: false })
+    const on = await admin.setServiceKeys(idOf(1), true, changed)
+    expect(on.ok && on.value.serviceKeys).toEqual({ on: true, regionHint: false })
+    await admin.setServiceKeys(idOf(1), true, changed)
+    // The two signs of a test run: the account's time zone, and the user's own answer
+    store.timeZones.set(idOf(1), 'Europe/Berlin')
+    expect((await controller.serviceKeys(idOf(1), { on: true })).serviceKeys).toEqual({ on: true, regionHint: true })
+    store.timeZones.set(idOf(1), 'Europe/Kyiv')
+    store.livesOutside.set(idOf(1), false)
+    expect((await admin.detail(idOf(1)))?.serviceKeys.regionHint).toBe(true)
+    store.livesOutside.set(idOf(1), true)
+    expect((await admin.detail(idOf(1)))?.serviceKeys.regionHint).toBe(false)
+    await admin.setServiceKeys(idOf(1), false, changed)
+
+    expect(noted).toHaveLength(2)
+    await expect(controller.serviceKeys(NONE, { on: true })).rejects.toBeInstanceOf(NotFoundException)
+    expect(() => controller.serviceKeys('not-an-id', { on: true })).toThrow(NotFoundException)
+  })
+
   it('raises limits for a user, and the limits left empty are the plan again', async () => {
     const { admin } = setUp()
     const none = {
@@ -330,6 +355,7 @@ describe('the controller of the users of the admin area', () => {
     expect(permission('unblock')).toEqual([PERMISSION.UsersManage])
     expect(permission('limits')).toEqual([PERMISSION.UsersLimits])
     expect(permission('testMode')).toEqual([PERMISSION.UsersLimits])
+    expect(permission('serviceKeys')).toEqual([PERMISSION.UsersLimits])
   })
 })
 

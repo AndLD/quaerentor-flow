@@ -1,3 +1,4 @@
+import type { ServiceKeySwitch } from './service-key-switch.js'
 import type { ApiKeyProvider } from '@quaerentor/contracts'
 import {
   type Clock,
@@ -36,8 +37,14 @@ export class BotApiKeys {
     private readonly encrypter: SecretEncrypter | null,
     private readonly check: ApiKeyCheck,
     private readonly clock: Clock,
-    private readonly notifier: Pick<Notifier, 'settle'>
+    private readonly notifier: Pick<Notifier, 'settle'>,
+    private readonly serviceSwitch: ServiceKeySwitch = { isOn: () => Promise.resolve(false) }
   ) {}
+
+  /** Whether an admin put the user's bots on the service's keys: a bot's own keys stay saved and are not used then (task 13.21). */
+  onServiceKeys(userId: string): Promise<boolean> {
+    return this.serviceSwitch.isOn(userId)
+  }
 
   /** The status of the saved key: a key whose quota is used up is the bot's too, and is saved with that state. */
   async save(

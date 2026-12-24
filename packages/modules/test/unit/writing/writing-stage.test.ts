@@ -250,6 +250,11 @@ async function setUp(
       options.ownKey.key
     )
   const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier(), botKeys)
+  const runKeys = new RunKeys(
+    userKeys,
+    { hasRoom: () => Promise.resolve(options.serviceHasRoom ?? true) },
+    () => serviceRequests
+  )
   const items = new MemoryItems()
   const records = new MemoryFixedItemRecords()
   const sources = options.fixedSources ?? NO_FIXED_ITEM_SOURCES
@@ -257,7 +262,7 @@ async function setUp(
   const stage = new WritingStage(
     facade,
     bots,
-    new RunKeys(userKeys, { hasRoom: () => Promise.resolve(options.serviceHasRoom ?? true) }, () => serviceRequests),
+    runKeys,
     {
       modelOf: (...args) => {
         asked.push(args)
@@ -275,17 +280,7 @@ async function setUp(
     log,
     options.topics ?? OPEN_TOPIC_GATE
   )
-  const rewriter = new RewritePosts(
-    bots,
-    userKeys,
-    { modelOf: () => model },
-    items,
-    posts,
-    sources,
-    records,
-    clock,
-    log
-  )
+  const rewriter = new RewritePosts(bots, runKeys, { modelOf: () => model }, items, posts, sources, records, clock, log)
   return { stage, rewriter, facade, bots, runs, runId, posts, model, queue, asked, items }
 }
 

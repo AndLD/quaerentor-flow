@@ -3,9 +3,10 @@ import type { JSX } from 'react'
 import { EditorTitle } from '@/components/bots/editor-title'
 import { BotKeyCard } from '@/components/keys/bot-key-card'
 import { KeysNotes } from '@/components/keys/keys-notes'
+import { ServiceKeysNotice } from '@/components/keys/service-keys-notice'
 import { readBotSetup } from '@/lib/bots/read-bots'
 import { KEY_PROVIDERS } from '@/lib/keys/providers'
-import { readBotKeys, readKeys } from '@/lib/keys/read-keys'
+import { readBotKeys, readKeyList } from '@/lib/keys/read-keys'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
 
@@ -19,11 +20,11 @@ export default async function BotKeysPage({
   await requireAccount(locale, AREA_PATH.Cabinet)
   const bot = await readBotSetup(botId)
   if (bot === null) notFound()
-  const [own, account] = await Promise.all([readBotKeys(botId), readKeys()])
+  const [own, { keys: account, serviceKeys }] = await Promise.all([readBotKeys(botId), readKeyList()])
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <EditorTitle bot={bot} editor="keys" />
-      <KeysNotes />
+      {serviceKeys ? <ServiceKeysNotice /> : <KeysNotes />}
       {KEY_PROVIDERS.map(({ provider, name, keysUrl }) => (
         <BotKeyCard
           key={provider}

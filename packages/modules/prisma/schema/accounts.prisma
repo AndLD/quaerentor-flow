@@ -42,6 +42,7 @@ model User {
   topicJudgements     TestTopicJudgement[]
   botIdeas            BotIdea[]
   testClosure         TestClosure?
+  serviceKeyUser      ServiceKeyUser?
   setupMarks          SetupMark[]
   setupReminders      SetupReminder[]
   telegramLinkCode    TelegramLinkCode?

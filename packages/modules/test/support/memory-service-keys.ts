@@ -3,9 +3,9 @@ import type {
   ServiceKeyRepository,
   StoredServiceKey
 } from '../../src/service-keys/application/service-key-repository.js'
-import type { KeyOutReason } from '../../src/service-keys/application/service-key.js'
+import type { KeyOutReason, KeyUse } from '../../src/service-keys/application/service-key.js'
 
-const NONE: KeyUsage = { requests: 0, inputTokens: 0, outputTokens: 0, costMicros: 0 }
+const NONE: KeyUsage = { requests: 0, botRequests: 0, inputTokens: 0, outputTokens: 0, costMicros: 0 }
 
 /** The service's keys in memory, with the rules of their port. */
 export class MemoryServiceKeys implements ServiceKeyRepository {
@@ -41,18 +41,23 @@ export class MemoryServiceKeys implements ServiceKeyRepository {
     return Promise.resolve(true)
   }
 
-  reserve(id: string, period: string, cap: number, day = period): Promise<boolean> {
+  reserve(id: string, period: string, cap: number, day = period, use: KeyUse = 'test'): Promise<boolean> {
     const used = this.of(id, period)
     if (used.requests >= cap) return Promise.resolve(false)
     this.days.set(`${id}/${day}`, (this.days.get(`${id}/${day}`) ?? 0) + 1)
-    this.usage.set(`${id}/${period}`, { ...used, requests: used.requests + 1 })
+    this.usage.set(`${id}/${period}`, {
+      ...used,
+      requests: used.requests + 1,
+      botRequests: used.botRequests + (use === 'bots' ? 1 : 0)
+    })
     return Promise.resolve(true)
   }
 
-  spent(id: string, period: string, more: Omit<KeyUsage, 'requests'>): Promise<void> {
+  spent(id: string, period: string, more: Omit<KeyUsage, 'requests' | 'botRequests'>): Promise<void> {
     const used = this.of(id, period)
     this.usage.set(`${id}/${period}`, {
       requests: used.requests,
+      botRequests: used.botRequests,
       inputTokens: used.inputTokens + more.inputTokens,
       outputTokens: used.outputTokens + more.outputTokens,
       costMicros: used.costMicros + more.costMicros

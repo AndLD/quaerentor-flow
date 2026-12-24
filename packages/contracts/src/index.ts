@@ -355,6 +355,8 @@ export {
   adminUserBotSchema,
   adminUserDetailSchema,
   adminUserLimitsSchema,
+  userServiceKeysSchema,
+  type UserServiceKeys,
   userTestModeSchema,
   type UserTestMode,
   adminUserListSchema,

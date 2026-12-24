@@ -6,6 +6,11 @@
 
 It replaces one part of [record 0008](./0008-secrets-and-costs-of-users-bots.md), and only for test runs and the personal digest's sending: "the service has no key of its own for the users' bots" (Q10) and "the service never spends on their behalf". A run of a user's bot at work keeps its user's own keys and never falls back to the service's.
 
+**Changed by the owner on 2026-12-24 ([13.21](../../phases/phase-13-admin-area/13.21.md)):** the service's keys are no longer for test runs alone. An admin may
+put one user's bots on them ([the rule](../../../product/accounts.md#the-services-keys-for-a-user)): their runs reserve against the same caps, a part of
+every cap (30 % by default, a value beside the limits below) stays for the test runs of new users, and the countries become a hint to the admin and no bar
+for that user, test runs included, until the switch is off. The limits of the test runs, and the rest of this record, are unchanged.
+
 ## Context
 
 The first setup asks a new user for a key of Gemini, a bot of Telegram and a channel before the first post, and a person who is not technical gives up there. The owner asked on 2026-12-19 for a **test mode**: the setup makes a bot and runs it at once on the service's keys, the post is shown on the page and may come to the user's private chat from the service's own Telegram bot, and only then the user brings their own keys and channel ([phase 21](../../phases/phase-21-first-result/README.md)).
