@@ -573,7 +573,7 @@ const isRouteWrapper = (segment) => /^[[(].*[\])]$/.test(segment)
 /**
  * The area of a path of the repository, or null. A feature is the first folder under an app's or a package's source, past the folders that only layer it
  * (`apps/web/src/components/landing` → `web: landing`, `packages/modules/src/writing/domain/x.ts` → `modules: writing`); a file straight in the source is the
- * app or package alone (`api`). The files that the procedure `run-flow-waves` leaves to Git are never an area: the message files, the generated API client, the
+ * app or package alone (`api`). The files that the procedure `run-flow-waves` leaves to Git are never an area: the message files, the generated files, the
  * migration chain, `REQUIRED_MIGRATION`, and the plan's generated pages. A specification file, `deploy` and the project's tools (`tooling: <tool>`) are areas too.
  */
 export function areaOfPath(path) {

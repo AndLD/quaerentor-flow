@@ -31,7 +31,7 @@ npm run e2e -w apps/web
 Each checkout takes ports of its own from its path (`e2e/support/ports.ts`), so two worktrees run the specs at once without testing each
 other's code. A run stops when a port is taken; `E2E_PORT_BASE=<port>` moves the run to another block of seven.
 
-The client of the API (`src/lib/api`) is generated from the contracts: after a change of them, `npm run generate:api-client` at the root.
+The types of the client of the API (`src/lib/api/schema.gen.d.ts`) are generated from the contracts and are not kept in Git: `typecheck`, `lint`, `typegen` and `build` write them first, and `npm run generate:api-client` at the root writes them by hand (an editor needs them once after a clone).
 
 ## What it may depend on
 
