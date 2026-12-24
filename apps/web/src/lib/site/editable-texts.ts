@@ -26,13 +26,14 @@ export function editableSections(scope: SiteTextScope): readonly TextSection[] {
   const { prefixes, except } = EDITABLE[scope]
   const uk = textsOf(messages.uk, prefixes)
   const en = textsOf(messages.en, prefixes)
-  const sections = new Map<string, { key: string; shipped: { uk: string; en: string } }[]>()
+  const ru = textsOf(messages.ru, prefixes)
+  const sections = new Map<string, { key: string; shipped: { uk: string; en: string; ru: string } }[]>()
   for (const [key, shipped] of uk) {
     if (except.some((prefix) => key.startsWith(`${prefix}.`))) continue
     const section = sectionOf(key)
     sections.set(section, [
       ...(sections.get(section) ?? []),
-      { key, shipped: { uk: shipped, en: en.get(key) ?? shipped } }
+      { key, shipped: { uk: shipped, en: en.get(key) ?? shipped, ru: ru.get(key) ?? shipped } }
     ])
   }
   return [...sections].map(([name, entries]) => ({ name, entries }))
@@ -47,7 +48,8 @@ export function shippedQuestions(): readonly SiteQuestion[] {
   ): string => messages[language].Landing.questions[id][part]
   const both = (id: (typeof QUESTIONS)[number], part: 'question' | 'answer'): SiteQuestion['question'] => ({
     uk: text('uk', id, part),
-    en: text('en', id, part)
+    en: text('en', id, part),
+    ru: text('ru', id, part)
   })
   return QUESTIONS.map((id) => ({ question: both(id, 'question'), answer: both(id, 'answer') }))
 }

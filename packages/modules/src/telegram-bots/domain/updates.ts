@@ -30,7 +30,8 @@ const update = z.object({
     .optional()
 })
 
-export type ReplyLanguage = 'uk' | 'en'
+/** The language of the bot's replies: Ukrainian or Russian for a person whose Telegram is in it, else English. */
+export type ReplyLanguage = 'uk' | 'en' | 'ru'
 
 export type BotUpdate =
   | {
@@ -51,7 +52,10 @@ export type BotUpdate =
       readonly at: Date
     }
 
-const languageOf = (code: string | undefined): ReplyLanguage => (code?.startsWith('uk') === true ? 'uk' : 'en')
+const languageOf = (code: string | undefined): ReplyLanguage => {
+  if (code?.startsWith('uk') === true) return 'uk'
+  return code?.startsWith('ru') === true ? 'ru' : 'en'
+}
 const timeOf = (seconds: number): Date => new Date(seconds * 1000)
 
 /** The update's id, to confirm it, and what it says; nothing for what the connecting does not read. */

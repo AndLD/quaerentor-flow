@@ -68,6 +68,16 @@ describe('the notice to every user', () => {
     expect(mail.sent).toHaveLength(accounts)
   })
 
+  it('keeps the Russian text when an admin wrote it, and none when not (I-91)', async () => {
+    const { notices, repository } = setUp(1)
+
+    await notices.send(NOTICE, { ...TEXT, ru: 'Завтра технические работы' })
+    await notices.send('00000000-0000-4000-8000-00000000000b', TEXT)
+
+    expect(repository.kept[0]?.params).toEqual({ ...TEXT, ru: 'Завтра технические работы' })
+    expect(repository.kept[1]?.params).toEqual(TEXT)
+  })
+
   it('reaches no one twice when the same notice is sent again, and a new notice reaches all again', async () => {
     const { notices, repository } = setUp(3)
 
@@ -135,6 +145,19 @@ describe('the email of a notice', () => {
     expect(render('uk').text.split('\n').slice(0, 2)).toEqual(['Повідомлення від сервісу', TEXT.uk])
     expect(render('en').text.split('\n').slice(0, 2)).toEqual(['A notice from the service', TEXT.en])
     expect(render('en').text).not.toContain(TEXT.uk)
+  })
+
+  it('says the Russian text of a notice when it has one, and the Ukrainian one when it has none', () => {
+    const ru = (params: Record<string, string>): string[] =>
+      renderEmail({ template: NOTIFICATION_KIND.AdminNotice, params, language: 'ru', siteUrl: 'https://flow.example' })
+        .text.split('\n')
+        .slice(0, 2)
+
+    expect(ru({ ...TEXT, ru: 'Завтра технические работы' })).toEqual([
+      'Уведомление от сервиса',
+      'Завтра технические работы'
+    ])
+    expect(ru(TEXT)).toEqual(['Уведомление от сервиса', TEXT.uk])
   })
 
   it('keeps the text of an admin from becoming markup', () => {

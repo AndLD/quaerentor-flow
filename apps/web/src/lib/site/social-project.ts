@@ -12,9 +12,13 @@ export const SOCIAL_PROJECT_MEDIA = {
 
 /**
  * The two-minute video about the project, on YouTube, for each language of the page: another version may come, and then only its id changes.
- * Both languages show the Ukrainian one for now.
+ * Every language shows the Ukrainian one for now.
  */
-export const ABOUT_VIDEO_ID: Readonly<Record<Locale, string>> = { uk: '4dXGBVL6YLY', en: '4dXGBVL6YLY' }
+export const ABOUT_VIDEO_ID: Readonly<Record<Locale, string>> = {
+  uk: '4dXGBVL6YLY',
+  en: '4dXGBVL6YLY',
+  ru: '4dXGBVL6YLY'
+}
 
 /** The page of the organisation's leader, who speaks in the video. */
 export const LEADER_URL = 'https://www.rozvitok.com.ua/pro-lidera/'

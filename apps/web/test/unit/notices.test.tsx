@@ -39,9 +39,10 @@ beforeEach(() => {
   mockGet.mockResolvedValue({ data: { users: 12 }, response: { status: 200 } })
 })
 
-const write = (uk: string, en: string): void => {
+const write = (uk: string, en: string, ru?: string): void => {
   fireEvent.change(screen.getByLabelText('In Ukrainian'), { target: { value: uk } })
   fireEvent.change(screen.getByLabelText('In English'), { target: { value: en } })
+  if (ru !== undefined) fireEvent.change(screen.getByLabelText('In Russian'), { target: { value: ru } })
   fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
 }
 
@@ -69,6 +70,24 @@ describe('the notice to every user in the admin area', () => {
     })
   })
 
+  it('sends the Russian text too when it is written, and previews it', async () => {
+    const asked = stubApi({ [SEND]: () => json({ users: 12 }) })
+    renderIn('en', await NoticesPage({ params: page() }))
+
+    write('Завтра технічні роботи', 'Maintenance tomorrow', ' Завтра технические работы ')
+
+    expect(await screen.findByText('Завтра технические работы')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Send to 12 people' }))
+
+    expect(await screen.findByRole('status')).toBeInTheDocument()
+    expect(asked[0]?.body).toEqual({
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/) as unknown,
+      uk: 'Завтра технічні роботи',
+      en: 'Maintenance tomorrow',
+      ru: 'Завтра технические работы'
+    })
+  })
+
   it('asks for both texts and for no more than the longest, and goes back to edit what it previewed', async () => {
     stubApi({})
     renderIn('en', await NoticesPage({ params: page() }))
@@ -80,7 +99,11 @@ describe('the notice to every user in the admin area', () => {
     write('Лише це', 'x'.repeat(501))
     expect(screen.getByText('Write the text, up to 500 characters.')).toBeInTheDocument()
 
-    write('Лише це', 'And this')
+    write('Лише це', 'And this', 'x'.repeat(501))
+    expect(screen.getByText('Write the text, up to 500 characters.')).toBeInTheDocument()
+    expect(screen.queryByText(/It reaches/)).not.toBeInTheDocument()
+
+    write('Лише це', 'And this', '')
     fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
     expect(screen.getByLabelText('In English')).toHaveValue('And this')
   })

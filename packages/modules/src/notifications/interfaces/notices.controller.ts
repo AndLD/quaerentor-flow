@@ -30,13 +30,13 @@ export class NoticesController {
   @Audited(AUDIT_ACTION.NoticeSend, ({ answer, note }) => ({
     type: AUDIT_TARGET.Notice,
     id: typeof note['id'] === 'string' ? note['id'] : null,
-    change: { uk: note['uk'], en: note['en'], users: (answer as NoticeSent).users }
+    change: { uk: note['uk'], en: note['en'], ru: note['ru'], users: (answer as NoticeSent).users }
   }))
   send(
-    @Body(new ZodValidationPipe(sendNoticeSchema)) { id, uk, en }: SendNotice,
+    @Body(new ZodValidationPipe(sendNoticeSchema)) { id, uk, en, ru }: SendNotice,
     @AuditNote() note: AuditNoter
   ): Answer<NoticeSent> {
-    note({ id, uk, en })
-    return this.notices.send(id, { uk, en }).then((users) => ({ users }))
+    note({ id, uk, en, ru })
+    return this.notices.send(id, { uk, en, ru }).then((users) => ({ users }))
   }
 }

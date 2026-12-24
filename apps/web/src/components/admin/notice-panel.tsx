@@ -25,6 +25,7 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
   const [api] = useState(() => createApiClient())
   const [uk, setUk] = useState('')
   const [en, setEn] = useState('')
+  const [ru, setRu] = useState('')
   const [step, setStep] = useState<Step>({ name: 'write' })
   const [invalid, setInvalid] = useState<readonly string[]>([])
   const send = useApiForm({
@@ -44,6 +45,7 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
           onClick={() => {
             setUk('')
             setEn('')
+            setRu('')
             setStep({ name: 'write' })
           }}
         >
@@ -57,11 +59,12 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
       <SettingsCard title={t('previewTitle')} lead={t('previewLead', { count: audience.users })}>
         <Preview language={t('uk')} text={uk} />
         <Preview language={t('en')} text={en} />
+        {ru.trim() !== '' && <Preview language={t('ru')} text={ru} />}
         <div className="flex flex-wrap gap-2">
           <Button
             disabled={send.pending}
             onClick={() => {
-              void send.run({ id: step.id, uk, en })
+              void send.run({ id: step.id, uk, en, ...(ru.trim() !== '' && { ru }) })
             }}
           >
             <PendingLabel
@@ -92,7 +95,7 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
         onSubmit={(event) => {
           event.preventDefault()
           const id = crypto.randomUUID()
-          const parsed = sendNoticeSchema.safeParse({ id, uk, en })
+          const parsed = sendNoticeSchema.safeParse({ id, uk, en, ...(ru.trim() !== '' && { ru }) })
           setInvalid(parsed.success ? [] : [...new Set(parsed.error.issues.map(({ path }) => String(path[0])))])
           if (parsed.success) setStep({ name: 'confirm', id })
         }}
@@ -115,6 +118,16 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
           error={invalid.includes('en') ? t('error', { largest: NOTICE_TEXT_MAX }) : undefined}
           onChange={(event) => {
             setEn(event.target.value)
+          }}
+        />
+        <TextAreaField
+          name="ru"
+          label={t('ru')}
+          hint={t('ruHint', { largest: NOTICE_TEXT_MAX })}
+          value={ru}
+          error={invalid.includes('ru') ? t('error', { largest: NOTICE_TEXT_MAX }) : undefined}
+          onChange={(event) => {
+            setRu(event.target.value)
           }}
         />
         <Button type="submit" className="w-fit">

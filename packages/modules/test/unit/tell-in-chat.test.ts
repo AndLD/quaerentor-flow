@@ -84,6 +84,26 @@ describe('the notice of a post that waits, in the private chat', () => {
     expect(sent[0]?.text).toContain(`https://flow.example/uk/app/bots/${BOT}/runs/${RUN}`)
   })
 
+  it('speaks Russian to a user whose account is in Russian, with the time in Russian, and no Ukrainian letters (I-91)', async () => {
+    const { tell, sent } = setUp({ user: { language: 'ru', timeZone: 'UTC' } })
+    await tell.handle(job())
+    const noEnd = setUp({ user: { language: 'ru', timeZone: 'UTC' } })
+    await noEnd.tell.handle({
+      userId: ANN,
+      kind: NOTIFICATION_KIND.PostAwaitsReview,
+      params: { botId: BOT, runId: RUN, botName: 'Energy' }
+    })
+    const still = setUp({ user: { language: 'ru', timeZone: 'UTC' } })
+    await still.tell.handle(job({ reminder: 'true' }))
+
+    expect(sent[0]?.text).toContain('ждёт вашей проверки до')
+    expect(sent[0]?.text).toContain('23 дек. 2026')
+    expect(sent[0]?.text).toContain(`https://flow.example/ru/app/bots/${BOT}/runs/${RUN}`)
+    expect(noEnd.sent[0]?.text).toContain('пока вы её не сделаете')
+    expect(still.sent[0]?.text).toContain('всё ещё ждёт вашей проверки')
+    for (const one of [sent, noEnd.sent, still.sent]) expect(one[0]?.text).not.toMatch(/[іїєґІЇЄҐ]/)
+  })
+
   it('sends nothing to a user who switched it off, who has not joined the chat, or whose account is gone', async () => {
     for (const options of [{ wants: false }, { chat: null }, { user: null }]) {
       const { tell, sent } = setUp(options)

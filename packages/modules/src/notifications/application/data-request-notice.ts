@@ -14,6 +14,16 @@ const REASON_WORDS: Readonly<Record<EmailLanguage, Readonly<Record<DataRequestRe
     [DATA_REQUEST_REASON.Status]: 'відповів помилкою',
     [DATA_REQUEST_REASON.NoAnswer]: 'немає придатної відповіді'
   },
+  ru: {
+    [DATA_REQUEST_REASON.NotHttps]: 'адрес не HTTPS',
+    [DATA_REQUEST_REASON.ForbiddenAddress]: 'адрес частный или зарезервирован',
+    [DATA_REQUEST_REASON.BlockedDomain]: 'домен заблокирован',
+    [DATA_REQUEST_REASON.Timeout]: 'длилось дольше 10 секунд',
+    [DATA_REQUEST_REASON.TooLarge]: 'ответ слишком велик',
+    [DATA_REQUEST_REASON.TooManyRedirects]: 'слишком много перенаправлений',
+    [DATA_REQUEST_REASON.Status]: 'ответил ошибкой',
+    [DATA_REQUEST_REASON.NoAnswer]: 'нет пригодного ответа'
+  },
   en: {
     [DATA_REQUEST_REASON.NotHttps]: 'the address is not HTTPS',
     [DATA_REQUEST_REASON.ForbiddenAddress]: 'the address is private or reserved',
@@ -33,6 +43,11 @@ const isReason = (value: unknown): value is DataRequestReason =>
 function moreWords(lang: EmailLanguage, count: number, day: string): string {
   if (lang === 'en') {
     return `${String(count)} more ${count === 1 ? 'domain was' : 'domains were'} blocked on ${day}`
+  }
+  if (lang === 'ru') {
+    const form = new Intl.PluralRules('ru').select(count)
+    const domains = form === 'one' ? 'домен' : form === 'few' ? 'домена' : 'доменов'
+    return `Ещё ${String(count)} ${domains} ${form === 'one' ? 'заблокирован' : 'заблокировано'} ${day}`
   }
   const form = new Intl.PluralRules('uk').select(count)
   const domains = form === 'one' ? 'домен' : form === 'few' ? 'домени' : 'доменів'

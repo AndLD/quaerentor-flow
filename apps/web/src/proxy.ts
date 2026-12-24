@@ -1,6 +1,7 @@
 import { MAINTENANCE_STATUS, SESSION_COOKIE } from '@quaerentor/contracts'
-import { NextResponse, type NextRequest } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
+import { withoutRussianPreference } from './i18n/browser-language'
 import { LOCALES, type Locale } from './i18n/locales'
 import { routing } from './i18n/routing'
 import { AREA_PATH } from './lib/session/areas'
@@ -60,7 +61,8 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
     url.searchParams.set('next', `${page.path}${search}`)
     return NextResponse.redirect(url)
   }
-  return withLanguage(request)
+  // The language the person chose (the saved one) comes first; failing that, the browser's, in which Russian counts as Ukrainian
+  return withLanguage(new NextRequest(request, { headers: withoutRussianPreference(request.headers) }))
 }
 
 // The API (/api), the health checks, Next.js' own files and files with an extension are not pages

@@ -38,8 +38,8 @@ export interface ManagedBot {
   readonly name: string
 }
 
-/** The language of the bot's replies: Ukrainian for a person whose Telegram is in it, else English. */
-export type ReplyLanguage = 'uk' | 'en'
+/** The language of the bot's replies: Ukrainian or Russian for a person whose Telegram (or account) is in it, else English. */
+export type ReplyLanguage = 'uk' | 'en' | 'ru'
 
 interface FromChat {
   readonly chatId: string
@@ -64,7 +64,11 @@ const BLOCKED = 'kicked'
 /** `/start <code>` or `/stop`, with the bot's name after the command where Telegram adds it. */
 const COMMAND = /^\/(start|stop)(?:@\w+)?(?:\s+([A-Za-z0-9_-]{1,64}))?\s*$/
 
-const languageOf = (code: string | undefined): ReplyLanguage => (code?.startsWith('uk') === true ? 'uk' : 'en')
+/** The language of a Telegram `language_code` (`uk`, `ru-RU`) or of an account's `language`: Ukrainian, Russian, else English. */
+export const replyLanguageOf = (code: string | undefined): ReplyLanguage => {
+  if (code?.startsWith('uk') === true) return 'uk'
+  return code?.startsWith('ru') === true ? 'ru' : 'en'
+}
 
 /** The update's id, to confirm it, and what it says; nothing for what the bot does not answer, such as a group's message. */
 export function incomingOf(payload: unknown): { readonly id?: number; readonly said?: Incoming } {
@@ -79,7 +83,7 @@ export function incomingOf(payload: unknown): { readonly id?: number; readonly s
     const made = { id: String(bot.id), username: bot.username, name: bot.first_name }
     return {
       id,
-      said: { kind: 'managed', chatId: String(user.id), bot: made, language: languageOf(user.language_code) }
+      said: { kind: 'managed', chatId: String(user.id), bot: made, language: replyLanguageOf(user.language_code) }
     }
   }
   if (member !== undefined) {
@@ -89,7 +93,7 @@ export function incomingOf(payload: unknown): { readonly id?: number; readonly s
   if (message === undefined || message.chat.type !== PRIVATE) return { id }
   const { from, text } = message
   const chatId = String(message.chat.id)
-  const language = languageOf(from?.language_code)
+  const language = replyLanguageOf(from?.language_code)
   const [, command, code] = COMMAND.exec(text ?? '') ?? []
   if (command === 'stop') return { id, said: { kind: 'stop', chatId, language } }
   if (command !== 'start') return { id, said: { kind: 'other', chatId, language } }

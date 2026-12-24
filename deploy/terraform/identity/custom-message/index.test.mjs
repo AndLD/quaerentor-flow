@@ -20,8 +20,24 @@ test('every email of a code is written in the language of the person, with the p
   }
 })
 
+test('every email of a code in Russian has no Ukrainian letters, the place of the code and its own words', async () => {
+  const TRIGGERS = ['SignUp', 'ResendCode', 'ForgotPassword', 'UpdateUserAttribute', 'VerifyUserAttribute']
+  for (const trigger of TRIGGERS) {
+    const russian = (await handler(eventOf(`CustomMessage_${trigger}`, { locale: 'ru' }))).response
+    const ukrainian = (await handler(eventOf(`CustomMessage_${trigger}`, { locale: 'uk' }))).response
+    const english = (await handler(eventOf(`CustomMessage_${trigger}`, { locale: 'en' }))).response
+
+    assert.match(russian.emailMessage, /Ваш код.*<b>\{####\}<\/b>/)
+    assert.match(russian.emailSubject, /^Quaerentor Flow: /)
+    assert.doesNotMatch(`${russian.emailSubject} ${russian.emailMessage}`, /[іїєґІЇЄҐ]/)
+    assert.notEqual(russian.emailSubject, ukrainian.emailSubject)
+    assert.notEqual(russian.emailMessage, ukrainian.emailMessage)
+    assert.notEqual(russian.emailSubject, english.emailSubject)
+  }
+})
+
 test('a person with no language, or one the service does not speak, gets Ukrainian', async () => {
-  for (const attributes of [{}, { locale: 'fr' }]) {
+  for (const attributes of [{}, { locale: 'fr' }, { locale: 'RU' }]) {
     assert.match((await handler(eventOf('CustomMessage_SignUp', attributes))).response.emailSubject, /підтвердьте/)
   }
 })

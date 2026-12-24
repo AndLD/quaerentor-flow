@@ -102,7 +102,10 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
     // The notice of an admin is its text in the person's language; every other event names what it is about
     const legal = LEGAL_KINDS.some((legalKind) => legalKind === kind)
     // A new version of a legal page says what changed in the person's language, as the notice of an admin does
-    const notice = kind === 'service.notice' || legal ? params[locale === 'uk' ? 'uk' : 'en'] : undefined
+    const notice =
+      kind === 'service.notice' || legal
+        ? ((locale === 'ru' ? params['ru'] : undefined) ?? params[locale === 'en' ? 'en' : 'uk'])
+        : undefined
     const maintenance = kind.startsWith('service.maintenance_')
     // A blocked data request says why in words, and once the day's cap is hit, how many more domains were held back
     const blocked = kind === 'admin.data_request_blocked'

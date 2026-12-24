@@ -11,6 +11,12 @@ const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<BotReply, string>>
     shared: 'Another of your bots already posts to this channel. Go back to the website to confirm or choose another.',
     problem: 'The channel could not be connected. Go back to the website: it says why.'
   },
+  ru: {
+    choose: 'Нажмите кнопку ниже и выберите свой канал или создайте новый.',
+    connected: 'Готово: канал подключён. Вернитесь на сайт.',
+    shared: 'В этот канал уже пишет другой ваш бот. Вернитесь на сайт, чтобы подтвердить или выбрать другой.',
+    problem: 'Не удалось подключить канал. Вернитесь на сайт: там написано почему.'
+  },
   uk: {
     choose: 'Натисніть кнопку нижче й виберіть свій канал або створіть новий.',
     connected: 'Готово: канал підключено. Поверніться на сайт.',
@@ -21,7 +27,8 @@ const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<BotReply, string>>
 
 const BUTTON: Readonly<Record<ReplyLanguage, string>> = {
   en: 'Choose or create a channel',
-  uk: 'Вибрати або створити канал'
+  uk: 'Вибрати або створити канал',
+  ru: 'Выбрать или создать канал'
 }
 
 export const botReplyText = (reply: BotReply, language: ReplyLanguage): string => REPLIES[language][reply]

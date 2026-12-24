@@ -270,7 +270,7 @@ describe('the card of the language and the time zone', () => {
       within(region)
         .getAllByRole('option')
         .map((option) => option.textContent)
-    ).toEqual(['Українська', 'English', ...zones])
+    ).toEqual(['Українська', 'English', 'Русский', ...zones])
 
     fireEvent.change(within(region).getByRole('combobox', { name: 'Time zone' }), { target: { value: 'Asia/Tokyo' } })
     fireEvent.click(within(region).getByRole('button', { name: 'Save' }))

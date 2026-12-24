@@ -7,7 +7,7 @@ import { TextField } from '@/components/account/text-field'
 import { LanguageHint, useLanguageCaution } from '@/components/bots/language-caution'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
-import { BOT_LANGUAGE_NAMES } from '@/i18n/locales'
+import { LOCALE_NAMES } from '@/i18n/locales'
 import type { PostDraft, TopicLookDraft } from '@/lib/bots/post-draft'
 import { ITEM_LIMIT_FIELD } from '@/lib/bots/post-problems'
 import { hasServiceTextsOfAnother, withServiceTextsIn } from '@/lib/bots/service-texts'
@@ -45,7 +45,7 @@ export function LookCard({
       >
         {Object.values(BOT_LANGUAGE).map((known) => (
           <option key={known} value={known} lang={known}>
-            {BOT_LANGUAGE_NAMES[known]}
+            {LOCALE_NAMES[known]}
           </option>
         ))}
       </SelectField>
