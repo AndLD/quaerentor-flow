@@ -5,6 +5,7 @@ import type { JSX } from 'react'
 import { BotControls } from '@/components/bots/bot-controls'
 import { BotFacts } from '@/components/bots/bot-facts'
 import { DraftCard } from '@/components/bots/draft/draft-card'
+import { UnreadableBot } from '@/components/bots/unreadable-bot'
 import { StepsLeftCard } from '@/components/guide/steps-left'
 import { CopyCard } from '@/components/bots/copy-card'
 import { DeleteCard } from '@/components/bots/delete-card'
@@ -16,7 +17,8 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
 import { hasNoLiveDestination } from '@/lib/bots/channel-mode'
 import { nearestExample } from '@/lib/bots/nearest-example'
-import { readBot } from '@/lib/bots/read-bots'
+import { readBotOrUnreadable } from '@/lib/bots/read-bots'
+import { UNREADABLE_BOT } from '@/lib/bots/unreadable'
 import { readBotDraft } from '@/lib/bots/read-draft'
 import { readRuns } from '@/lib/bots/read-runs'
 import { hasOwnGeminiKey, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
@@ -27,14 +29,21 @@ import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
 import { timeZoneName } from '@/lib/settings/time-zones'
 
-/** The title of the page with the way back: an async page cannot use `useTranslations`. */
-function BotTitle({ bot }: { bot: Bot }): JSX.Element {
+/** The way back to the list: an async page cannot use `useTranslations`. */
+function BackToBots(): JSX.Element {
   const t = useTranslations('Bots')
   return (
+    <Link href="/app/bots" className="tap-line text-sm underline-offset-4 hover:underline">
+      {t('back')}
+    </Link>
+  )
+}
+
+/** The title of the page with the way back. */
+function BotTitle({ bot }: { bot: Bot }): JSX.Element {
+  return (
     <header className="grid gap-2">
-      <Link href="/app/bots" className="tap-line text-sm underline-offset-4 hover:underline">
-        {t('back')}
-      </Link>
+      <BackToBots />
       <h1 data-selectable className="text-2xl font-semibold wrap-anywhere">
         {bot.name}
       </h1>
@@ -49,8 +58,9 @@ export default async function BotPage({
 }): Promise<JSX.Element> {
   const { locale, botId } = await params
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
-  const [found, usage, draft] = await Promise.all([readBot(botId), readLimits(), readBotDraft(botId)])
+  const [found, usage, draft] = await Promise.all([readBotOrUnreadable(botId), readLimits(), readBotDraft(botId)])
   if (found === null) notFound()
+  if (found === UNREADABLE_BOT) return <UnreadableBot back={<BackToBots />} />
   const { bot, lastRun, runs } = found
   // The test mode is for a bot that cannot run at work yet: no channel of its own, or no key of its user's
   const offered = bot.configuration.destinations.length === 0 || !(await hasOwnGeminiKey())

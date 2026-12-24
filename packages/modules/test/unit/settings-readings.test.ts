@@ -21,7 +21,7 @@ const watched = (): {
 } => {
   const log = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
   const notifier = new RecordingNotifier()
-  return { settings: new WatchedSettings(log as unknown as Logger, notifier), log, notifier }
+  return { settings: new WatchedSettings(log, notifier), log, notifier }
 }
 
 describe('what reading the stored settings of the bots finds (I-179)', () => {

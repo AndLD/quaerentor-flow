@@ -60,7 +60,6 @@ const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINIS
 /** The triggers of the runs that publish to the live destinations of a bot. */
 const RUNS_FOR_LIVE_CHANNELS: readonly RunTrigger[] = [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual]
 
-/** The destinations of a stored configuration; one stored with no mode is live. */
 /** The settings a test of the draft takes, the draft over the live ones, each read as the store reads them (I-179); what cannot be read stops the test with the bot's error. */
 function draftOverLiveOf(botId: string, live: unknown, draft: unknown): unknown {
   const [liveReading, draftReading] = [readStoredConfiguration(live), readStoredConfiguration(draft)]
@@ -69,6 +68,7 @@ function draftOverLiveOf(botId: string, live: unknown, draft: unknown): unknown 
   return draftOverLive(liveReading.configuration, draftReading.configuration)
 }
 
+/** The destinations of a stored configuration; one stored with no mode is live. */
 function destinationsOf(configuration: unknown): readonly { id: string; mode: string }[] {
   const { destinations } = configuration as { destinations: readonly { id: string; mode?: string }[] }
   return destinations.map(({ id, mode }) => ({ id, mode: mode ?? DESTINATION_MODE.Live }))

@@ -35,7 +35,12 @@ describe('reading the settings of a bot that the store holds (I-179)', () => {
     expect(reading.readable).toBe(true)
     expect(reading).toMatchObject({
       configuration: botConfigurationSchema.parse(owner),
-      ignored: expect.arrayContaining(['newField', 'schedule.jitter', 'destinations.0.pinned', 'topics.0.colour'])
+      ignored: expect.arrayContaining([
+        'newField',
+        'schedule.jitter',
+        'destinations.0.pinned',
+        'topics.0.colour'
+      ]) as unknown
     })
   })
 

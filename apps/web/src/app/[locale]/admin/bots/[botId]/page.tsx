@@ -3,9 +3,11 @@ import { notFound } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { BotPanel } from '@/components/admin/bot-panel'
+import { UnreadableBot } from '@/components/bots/unreadable-bot'
 import { Link } from '@/i18n/navigation'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readBot, readBotRuns, readBotSources } from '@/lib/admin/read-admin'
+import { UNREADABLE_BOT } from '@/lib/bots/unreadable'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount, requireAdminPage } from '@/lib/session/guards'
 import { timeZoneName } from '@/lib/settings/time-zones'
@@ -30,12 +32,13 @@ export default async function BotPage({
   const access = await requireAdminPage(locale, adminPageAt('/bots'))
   const account = await requireAccount(locale, AREA_PATH.Admin)
   const canSeeRuns = access.permissions.includes(PERMISSION.RunsView)
-  const [detail, runs, sources] = await Promise.all([
-    readBot(botId),
+  const detail = await readBot(botId)
+  if (detail === null) notFound()
+  if (detail === UNREADABLE_BOT) return <UnreadableBot back={<BackToBots />} />
+  const [runs, sources] = await Promise.all([
     canSeeRuns ? readBotRuns(botId) : Promise.resolve(null),
     readBotSources(botId)
   ])
-  if (detail === null) notFound()
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <BackToBots />

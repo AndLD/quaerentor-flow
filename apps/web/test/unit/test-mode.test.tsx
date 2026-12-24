@@ -34,6 +34,7 @@ jest.mock('../../src/lib/session/read-session', () => ({
 }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
   readBot: () => mockBot() as unknown,
+  readBotOrUnreadable: () => mockBot() as unknown,
   readBotSetup: () => mockSetup() as unknown,
   hasKeyOf: () => Promise.resolve(false)
 }))

@@ -256,6 +256,16 @@ describe("a bot's page", () => {
     await expect(BotPage({ params: params() })).rejects.toThrow('NOT_FOUND')
   })
 
+  it('says that the settings of a bot cannot be read, with the way back, and asks for nothing else of the API (I-179)', async () => {
+    mockGet.mockResolvedValue({ response: { status: 409 }, error: { code: 'bot_unreadable', message: 'x' } })
+
+    renderIn('en', await BotPage({ params: params() }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Bot settings cannot be read')
+    expect(screen.getByRole('link', { name: 'All bots' })).toHaveAttribute('href', '/en/admin/bots')
+    expect(mockGet).toHaveBeenCalledTimes(1)
+  })
+
   it('shows the owner, the settings and the runs, with the control of who may manage', async () => {
     renderIn('en', await BotPage({ params: params() }))
     expect(screen.getByRole('link', { name: 'ann@example.com' })).toHaveAttribute('href', `/en/admin/users/${OWNER}`)

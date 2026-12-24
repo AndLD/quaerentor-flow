@@ -812,6 +812,7 @@
     "userIsAdmin": "This user holds a role of the admin area. Take their roles first, then block them.",
     "userNotActive": "Only an active user is blocked.",
     "versionConflict": "This bot was changed meanwhile, in another tab or on another device. Reload the page and make your changes again.",
+    "botUnreadable": "The settings of this bot cannot be read by this version of the service.",
     "secretRefused": "This token or key was refused. Check that you copied it whole.",
     "channelNotFound": "Telegram does not show this channel to your bot. Check the address, and add the bot to the channel as an administrator.",
     "channelNotAdmin": "Your bot is not an administrator of this channel. Make it one, with the rights to post and to delete messages.",
@@ -980,6 +981,13 @@
     "empty": "You have no bots yet. Make the first one below.",
     "used": "Bots used: {used} of {limit}",
     "back": "All bots",
+    "unreadable": {
+      "title": "Bot settings cannot be read",
+      "heading": "This bot is on hold",
+      "what": "The service cannot read the settings that were saved for this bot, as after it went back to an older version. The bot does not run on its schedule and its posts are not deleted by the retention until its settings can be read again.",
+      "nothingLost": "Nothing is lost: the settings, the runs and the posts are kept as they were, and nothing here changes them. They can be read again once the service is updated.",
+      "inList": "Its settings cannot be read now, so it does not run. Nothing is lost."
+    },
     "state": {
       "active": "Active",
       "paused": "Paused"

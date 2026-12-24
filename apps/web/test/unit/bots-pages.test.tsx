@@ -25,6 +25,7 @@ jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mock
 jest.mock('../../src/lib/bots/read-bots', () => ({
   readBots: () => mockBots() as unknown,
   readBot: () => mockBot() as unknown,
+  readBotOrUnreadable: () => mockBot() as unknown,
   readBotSetup: () => mockSetup() as unknown,
   readRequestSecrets: () => Promise.resolve([]),
   hasKeyOf: () => Promise.resolve(false)
@@ -156,6 +157,38 @@ describe('the bots page', () => {
     renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
     expect(screen.getByText('Paused after its scheduled runs kept failing')).toBeInTheDocument()
     expect(screen.getByText('None while it is paused')).toBeInTheDocument()
+  })
+})
+
+describe('a bot whose stored settings the service cannot read (I-179)', () => {
+  const unreadable = { ...active, id: '00000000-0000-4000-8000-0000000000b9', name: 'Old bot', unreadable: true }
+
+  it.each([
+    ['en', 'Its settings cannot be read now, so it does not run. Nothing is lost.'],
+    ['uk', 'Його налаштування зараз не вдається прочитати, тому він не працює. Нічого не втрачено.']
+  ] as const)('is listed with its link and a word instead of its state, in %s', async (locale, words) => {
+    mockBots.mockResolvedValue([active, unreadable])
+    renderIn(locale, await BotsPage({ params: Promise.resolve({ locale }) }))
+
+    expect(screen.getByRole('link', { name: 'Old bot' })).toHaveAttribute(
+      'href',
+      `/${locale}/app/bots/${unreadable.id}`
+    )
+    expect(screen.getByText(words)).toBeInTheDocument()
+    expect(screen.getAllByText(locale === 'en' ? 'Active' : 'Працює')).toHaveLength(1)
+  })
+
+  it.each([
+    ['en', 'Bot settings cannot be read', 'All bots'],
+    ['uk', 'Налаштування бота не вдається прочитати', 'Усі боти']
+  ] as const)('has a page that says so, and that nothing is lost, in %s', async (locale, title, back) => {
+    mockBot.mockResolvedValue('unreadable')
+    renderIn(locale, await BotPage({ params: params(locale) }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
+    expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots`)
+    expect(screen.getByRole('status')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })
 
