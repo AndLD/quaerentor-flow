@@ -39,4 +39,5 @@ the `Reported:` line of the issue that holds it.
 | [I-189](./I-189.md) | Let a topic of a bot have a limit of its items in a post, with none by default | Unclassified | C2 | 3 | ⬜ | — |
 | [I-190](./I-190.md) | Pick the icons of a bot's template from a list of emoji, instead of typing them | Unclassified | C2 | 3 | ⬜ | — |
 | [I-191](./I-191.md) | Rename a bot in its title, by a pencil beside it, instead of the form "Rename" | Unclassified | C1 | 2 | ⬜ | — |
+| [I-192](./I-192.md) | The checks of a pull request take about 20 minutes: run them in about 10, with no test dropped | Unclassified | C3 | 5 | ⬜ | — |
 <!-- issue-queue:end -->
