@@ -38,6 +38,9 @@ the template, the schedule, the retention period, the channels and the sources.
   be left out: the bot is **on hold**. It has no schedule and no run, its posts are not deleted by the retention, its row in the list and its page say
   in the website's languages that the settings cannot be read and that nothing is lost, and nothing overwrites them; the admins are told once
   for each bot ([notifications](./notifications.md#for-the-admins)). It runs again once the service can read the settings.
+- The cabinet's **Overview** page lists the user's **three newest bots** with each one's state, its next run and the result of its last run, and a link to the list of all of them
+  (the list has no limit); a bot whose settings cannot be read is shown there as in the list, with no run asked of it. A user with no bot is told so there, once, with a link to making
+  the first one; a list that cannot be read is an error and never "no bots".
 - A bot can be **duplicated**: the copy has the same configuration and no destination's token, runs or posts.
 - A bot may keep a **[draft](#a-draft-of-the-settings)** of its settings beside the live ones.
 - The history of a bot's settings with a restore, and presets of bots, are in the [backlog](./backlog.md).
