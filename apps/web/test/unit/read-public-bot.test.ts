@@ -10,11 +10,11 @@ const answer = (status: number, body: unknown): Response =>
 describe('the reading of the page of a public bot (task 25.4)', () => {
   it('asks the bot and its runs at once, without a cookie, and gives both', async () => {
     const asked: { path: string; cookie: string | null }[] = []
-    globalThis.fetch = (request: Request): Promise<Response> => {
+    globalThis.fetch = ((request: Request): Promise<Response> => {
       const { pathname } = new URL(request.url)
       asked.push({ path: pathname, cookie: request.headers.get('cookie') })
       return Promise.resolve(answer(200, pathname.endsWith('/runs') ? { runs: [{ day: 'x' }] } : { id: ID }))
-    }
+    }) as typeof fetch
 
     expect(await readPublicBot('00000000-0000-4000-8000-0000000000c1')).toEqual({
       bot: { id: ID },
