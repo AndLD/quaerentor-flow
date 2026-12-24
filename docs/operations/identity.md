@@ -382,10 +382,10 @@ The values of every plan of this section live in one file of yours, which git ig
    ```
 
    The check: AWS's answer in the console and by email. If it refuses or asks for more, answer what it asks; **if it is late or refuses, production keeps Cognito's sender and nothing else waits**: record the state of the request in an issue of the queue ([`16.7`](../development-plan/phases/phase-16-service-hosting/16.7.md)). Steps 7 to 12 wait for the grant.
-7. **Once AWS has granted it, the values of the service.** The outputs of step 2 give the first five; the sixth is yours (a new secret, 43 letters, digits, hyphens and underscores):
+7. **Once AWS has granted it, the values of the service.** The outputs of step 2 give the first six (the sixth is the topic that SES publishes to, whose messages alone the API takes, I-180); the seventh is yours (a new secret, 43 letters, digits, hyphens and underscores):
 
    ```bash
-   (umask 077; for name in EMAIL_FROM SES_REGION SES_CONFIGURATION_SET SES_ACCESS_KEY_ID SES_SECRET_ACCESS_KEY; do echo "$name=$(terraform output -raw $name)"; done >> ../../service/.env.production)
+   (umask 077; for name in EMAIL_FROM SES_REGION SES_CONFIGURATION_SET EMAIL_EVENTS_TOPIC_ARN SES_ACCESS_KEY_ID SES_SECRET_ACCESS_KEY; do echo "$name=$(terraform output -raw $name)"; done >> ../../service/.env.production)
    ```
 
    ```bash
@@ -398,7 +398,7 @@ The values of every plan of this section live in one file of yours, which git ig
    (cd ../../.. && node deploy/sync-github-env.mjs production --file deploy/service/.env.production --example deploy/service/.env.example)
    ```
 
-   They are, in the GitHub environment `production`: the **variables** `EMAIL_FROM`, `SES_REGION`, `SES_CONFIGURATION_SET`; the **secrets** `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY`, `EMAIL_EVENTS_SECRET`, `COGNITO_ADMIN_ACCESS_KEY_ID`, `COGNITO_ADMIN_SECRET_ACCESS_KEY` (the script sorts them by name). The deployment sets all or none of the sender's: it refuses one without its pair and names the missing one, never a value,
+   They are, in the GitHub environment `production`: the **variables** `EMAIL_FROM`, `SES_REGION`, `SES_CONFIGURATION_SET`, `EMAIL_EVENTS_TOPIC_ARN`; the **secrets** `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY`, `EMAIL_EVENTS_SECRET`, `COGNITO_ADMIN_ACCESS_KEY_ID`, `COGNITO_ADMIN_SECRET_ACCESS_KEY` (the script sorts them by name). The deployment sets all or none of the sender's, and the secret of the events only with the topic (and the topic only with the secret, which opens the route): it refuses one without its pair and names the missing one, never a value,
    and writes `SITE_URL` itself from `SITE_DOMAIN`. **Undo:** delete the values at GitHub; the next deployment sends none and the service only logs again.
 8. **The deployment** with the new values, `0.2.8` or later being on the server: `gh run list --workflow deploy.yml --branch main --limit 1` names the last run, `gh run view <run id>` its jobs with their ids, and `gh run rerun <run id> --job <job id>` runs the job `service on its server` alone, which leaves the process of the VM as it is ([the service's guide, section 5](./service-deployment.md#5-deploy-check-roll-back)). The check: the service starts (a part of the sender's settings is refused at start, by name), and the admin area's **Emails** page loads.
 9. **The subscription of the API to the events,** only now (SNS asks for the confirmation once, and the route exists only in the API that holds the secret). Add `site_url = "https://<SITE_DOMAIN>"` to `production.tfvars`, export the secret from `.env.production` without printing it, then apply, reading the plan first (**1 to add**: the subscription, and nothing else):
@@ -432,6 +432,7 @@ The values of every plan of this section live in one file of yours, which git ig
     | `EMAIL_FROM`, `SES_REGION`, `SES_CONFIGURATION_SET` | variable | step 2's outputs; the first two together |
     | `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY` | secret | step 2's outputs; both, with the first two |
     | `EMAIL_EVENTS_SECRET` | secret | step 7; the same value as `TF_VAR_email_events_secret` of step 9 |
+    | `EMAIL_EVENTS_TOPIC_ARN` | variable | step 2's output; with the secret and in the region of `SES_REGION`: the route takes the messages of that topic alone, whose signature it checks against Amazon's certificate |
     | `COGNITO_ADMIN_ACCESS_KEY_ID`, `COGNITO_ADMIN_SECRET_ACCESS_KEY` | secret | step 5; both |
 
 The key of the API (`SES_ACCESS_KEY_ID`) may send from the one address through the domain's identity and the configuration set, and do nothing else of SES or of the account. The state of the pool holds it and the subscription's secret, as it holds the client's: keep the bucket private.

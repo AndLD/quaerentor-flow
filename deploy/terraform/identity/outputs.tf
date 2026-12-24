@@ -35,6 +35,11 @@ output "SES_CONFIGURATION_SET" {
   value = local.ses ? aws_sesv2_configuration_set.events[0].configuration_set_name : null
 }
 
+# The topic whose messages the API's route of the events takes, and only those (I-180): a new output of what is already made, so a plan changes nothing
+output "EMAIL_EVENTS_TOPIC_ARN" {
+  value = local.ses ? aws_sns_topic.email_events[0].arn : null
+}
+
 output "SES_ACCESS_KEY_ID" {
   value = local.ses ? aws_iam_access_key.email_sender[0].id : null
 }

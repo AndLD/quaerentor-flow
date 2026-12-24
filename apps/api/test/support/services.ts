@@ -28,6 +28,7 @@ export const testServices = (overrides: Partial<ApiServices> = {}): ApiServices 
   emails: { delivers: false, send: () => Promise.resolve({ messageId: null }) },
   siteUrl: 'http://localhost',
   emailEventsSecret: '',
+  emailEventsTopic: '',
   keyCheck: { verdictOf: () => Promise.resolve('valid') },
   queue: new InMemoryJobQueue(),
   samples: new InMemoryResourceSamples(),

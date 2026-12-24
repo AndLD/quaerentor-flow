@@ -22,6 +22,7 @@ export const OPTIONAL = Object.freeze([
   'COGNITO_ADMIN_SECRET_ACCESS_KEY',
   'COGNITO_DOMAIN',
   'EMAIL_EVENTS_SECRET',
+  'EMAIL_EVENTS_TOPIC_ARN',
   'EMAIL_FROM',
   'GEMINI_MODEL',
   'GEMINI_FALLBACK_MODEL',
@@ -58,6 +59,7 @@ const PASTED = Object.freeze([
   'COGNITO_ADMIN_ACCESS_KEY_ID',
   'COGNITO_ADMIN_SECRET_ACCESS_KEY',
   'EMAIL_EVENTS_SECRET',
+  'EMAIL_EVENTS_TOPIC_ARN',
   'EMAIL_FROM',
   'SES_REGION',
   'SES_ACCESS_KEY_ID',
@@ -108,6 +110,20 @@ export function serviceValues(exampleText, env) {
   // The password of an address that SNS posts to: it stands in a URL, so letters, digits, hyphens and underscores, as long as Terraform wants it
   if (env.EMAIL_EVENTS_SECRET && !/^[A-Za-z0-9_-]{32,}$/.test(env.EMAIL_EVENTS_SECRET))
     throw new Error('EMAIL_EVENTS_SECRET is at least 32 letters, digits, hyphens or underscores')
+  // The route of SES's events takes only the messages of the service's own topic (I-180): the secret opens it, so it never stands without that topic
+  if (env.EMAIL_EVENTS_SECRET && !env.EMAIL_EVENTS_TOPIC_ARN)
+    throw new Error('EMAIL_EVENTS_TOPIC_ARN is missing: it is set with EMAIL_EVENTS_SECRET, or neither is')
+  if (env.EMAIL_EVENTS_TOPIC_ARN && !env.EMAIL_EVENTS_SECRET)
+    throw new Error('EMAIL_EVENTS_SECRET is missing: it is set with EMAIL_EVENTS_TOPIC_ARN, or neither is')
+  if (env.EMAIL_EVENTS_TOPIC_ARN) {
+    const region = /^arn:aws(?:-cn)?:sns:([a-z]{2}(?:-[a-z]+)+-\d):\d{12}:[A-Za-z0-9_-]{1,256}$/.exec(
+      env.EMAIL_EVENTS_TOPIC_ARN
+    )?.[1]
+    if (region === undefined)
+      throw new Error('EMAIL_EVENTS_TOPIC_ARN is an SNS topic ARN, such as arn:aws:sns:eu-central-1:123456789012:name')
+    if (env.SES_REGION && region !== env.SES_REGION)
+      throw new Error('EMAIL_EVENTS_TOPIC_ARN is in the region of SES_REGION')
+  }
   if (env.SES_ACCESS_KEY_ID && !env.SES_SECRET_ACCESS_KEY)
     throw new Error('SES_SECRET_ACCESS_KEY is missing: it is set with SES_ACCESS_KEY_ID, or neither is')
   if (env.SES_SECRET_ACCESS_KEY && !env.SES_ACCESS_KEY_ID)

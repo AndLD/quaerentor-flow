@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { Readable } from 'node:stream'
-import { NotFoundException, UnauthorizedException } from '@nestjs/common'
+import { ForbiddenException, NotFoundException, UnauthorizedException } from '@nestjs/common'
 import { jest } from '@jest/globals'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { EmailLog } from '../../src/notifications/application/email-log.js'
@@ -77,7 +77,7 @@ describe('the link that stops a group of emails', () => {
 })
 
 describe('the events of SES', () => {
-  const take = jest.fn<(body: string) => Promise<void>>(() => Promise.resolve())
+  const take = jest.fn<(body: string) => Promise<boolean>>(() => Promise.resolve(true))
   const request = (text: string): never => Readable.from([Buffer.from(text)]) as never
   const basic = (secret: string): string => `Basic ${Buffer.from(`sns:${secret}`).toString('base64')}`
 
@@ -104,6 +104,15 @@ describe('the events of SES', () => {
     )
 
     expect(take).toHaveBeenCalledWith('{"Type":"Notification"}')
+  })
+
+  it('are refused to a post that is not a message of SNS that passed the check, though its password is right', async () => {
+    const controller = new EmailEventsController({ take } as never, 'the-secret')
+    take.mockResolvedValueOnce(false)
+
+    await expect(controller.take(request('{}'), basic('the-secret'), response)).rejects.toBeInstanceOf(
+      ForbiddenException
+    )
   })
 
   it('are refused to a post with no password, or another', async () => {

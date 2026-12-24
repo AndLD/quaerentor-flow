@@ -241,6 +241,7 @@ jobs:
           SES_ACCESS_KEY_ID: ${{ secrets.SES_ACCESS_KEY_ID }}
           SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}
           EMAIL_EVENTS_SECRET: ${{ secrets.EMAIL_EVENTS_SECRET }}
+          EMAIL_EVENTS_TOPIC_ARN: ${{ vars.EMAIL_EVENTS_TOPIC_ARN }}
           FILES_ENDPOINT: ${{ secrets.FILES_ENDPOINT }}
           FILES_REGION: ${{ vars.FILES_REGION }}
           FILES_BUCKET: ${{ secrets.FILES_BUCKET }}

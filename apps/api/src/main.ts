@@ -3,7 +3,7 @@ import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/accoun
 import { createFileStorage, createIdentity, ownerOf, signUpLimitsOf } from '@quaerentor/modules/accounts'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
-import { createAlarmChannel, createEmailSender } from '@quaerentor/modules/notifications'
+import { createAlarmChannel, createEmailSender, emailEventsOf } from '@quaerentor/modules/notifications'
 import {
   ADMIN_WATCH,
   type AdminWatch,
@@ -25,6 +25,12 @@ const environment = readEnvironment(environmentSchema, process.env)
 const logger = createLogger({ service: 'api', level: environment.LOG_LEVEL })
 
 try {
+  // The route of SES's events is refused before anything starts when it would be open to any message the address's password lets in (I-180)
+  const emailEvents = emailEventsOf({
+    secret: environment.EMAIL_EVENTS_SECRET,
+    topicArn: environment.EMAIL_EVENTS_TOPIC_ARN,
+    region: environment.SES_REGION
+  })
   // The schema is brought up to date before anything is served (record 0003); the runner waits for it
   await migrateDatabase(environment.DIRECT_DATABASE_URL)
   const queue = new BullMqJobQueue(environment.REDIS_URL)
@@ -74,7 +80,8 @@ try {
         secretAccessKey: environment.SES_SECRET_ACCESS_KEY
       }),
       siteUrl: environment.SITE_URL ?? '',
-      emailEventsSecret: environment.EMAIL_EVENTS_SECRET
+      emailEventsSecret: emailEvents.secret,
+      emailEventsTopic: emailEvents.topicArn
     }
   )
   // The queue mirrors the schedules of the store: a lost Redis is a restart (record 0004)
