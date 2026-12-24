@@ -33,8 +33,6 @@ the `Reported:` line of the issue that holds it.
 | [I-118](./I-118.md) | The plan index names `0.1.0-dev.1` as the current release | Unclassified | C1 | 1 | 🟡 | — |
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
-| [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | C2 | 2 | ⬜ | — |
-| [I-172](./I-172.md) | The notice of a blocked data request shows its reason as an English code, and nothing caps the notices of a day | Unclassified | C2 | 2 | ⬜ | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-175](./I-175.md) | The workflow that updates pull requests leaves the generated API client behind | Unclassified | C2 | 2 | ⬜ | — |
 | [I-176](./I-176.md) | The clean-up of a run's candidates cannot be turned on on the service's server | Unclassified | C1 | 1 | ⬜ | — |
