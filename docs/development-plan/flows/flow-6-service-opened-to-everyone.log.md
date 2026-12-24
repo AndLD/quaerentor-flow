@@ -2126,3 +2126,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-186
 - **Status:** done, #665 (9a5f0863) merged at 17:25, its tree equal to its branch
 - **Deviation:** auto mode refused the worker the auto-merge; the owner approved the merge by name, and the orchestrator turned it on
+
+### 2026-12-24 17:53 — decision D3: "Support us" goes to Ko-fi, and the payments of `0.3.0` stay as planned
+- **Choice:** `SUPPORT_URL` is `https://ko-fi.com/quaerentor`, which answers Q23; the owner put it into their file of production's values, and the orchestrator set the variable of the environment `production` at 17:52. The link shows from the next deployment, the cut of `0.2.8`
+- **Payments:** the owner registers no business for now and builds and uses the payments of phase 17 as planned; the tax side was told to them and is theirs · **Decided by:** the owner

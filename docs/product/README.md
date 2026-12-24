@@ -42,7 +42,7 @@ no longer maintained, in the [archive](./archived/README.md). Where the two diff
 - **First version:** the owner's one bot: the search, publishing to Telegram channels only, the deletion after the retention period, and
   the admin bot. Every external service the first version uses must be free of charge.
 - **The service for many users:** the website in Ukrainian and English, with its landing page, the page of the social project, the
-  documentation, "Support us" (Q23), the legal pages and the maintenance mode ([the website](./website.md)); accounts and the cabinet
+  documentation, "Support us", the legal pages and the maintenance mode ([the website](./website.md)); accounts and the cabinet
   ([accounts](./accounts.md)); users' bots with their destinations, their data requests and the shared library of sources ([a user's
   bot](./bots.md)); the plans and their limits, with the payment as stub pages ([plans and limits](./plans-and-limits.md)); the admin area
   with roles made of permissions ([administration](./administration.md)); notifications in the website and by email ([notifications](./notifications.md)).
