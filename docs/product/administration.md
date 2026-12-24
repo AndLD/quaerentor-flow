@@ -127,7 +127,7 @@ that is open says so beside its heading. The group inside a group only heads its
 
 ## The tags of users
 
-The admins keep **tags** on users (task 13.20), to find and filter users by. A tag is the admins' own, one list for the whole service, and it is not the [tag of a bot](./bots-library.md).
+The admins keep **tags** on users, to find and filter users by. A tag is the admins' own, one list for the whole service, and it is not the [tag of a bot](./bots-library.md).
 
 - **A tag** has a **title** and a **colour**. The title is up to 40 characters and is there once whatever its case ("VIP" and "vip" are one title); a title taken is refused, on a new tag and on a rename. The colour is one of a fixed list of 18, chosen **by its name** (red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo, violet, purple, fuchsia, pink, rose, slate), not from a palette.
   Each colour has a fill and an ink for the light and for the dark theme, with a contrast of 4.5:1 or more between them and of 3:1 or more with the page, which a test computes. The **title is always written**, and a tag a user holds is marked also by a tick where it is a switch, so that the colour alone says nothing.

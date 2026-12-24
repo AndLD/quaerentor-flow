@@ -12,7 +12,9 @@ interface UserRow {
   readonly plan: string
   readonly createdAt: Date
   readonly _count: { readonly roles: number }
-  readonly userTags: readonly { readonly tag: { readonly id: string; readonly title: string; readonly titleKey: string; readonly colour: string } }[]
+  readonly userTags: readonly {
+    readonly tag: { readonly id: string; readonly title: string; readonly titleKey: string; readonly colour: string }
+  }[]
 }
 
 const USER_FIELDS = {

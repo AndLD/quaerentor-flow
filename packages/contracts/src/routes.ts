@@ -1745,7 +1745,8 @@ export const API_ROUTES = {
     method: 'put',
     path: '/admin/user-tags/{tagId}',
     operationId: 'updateUserTag',
-    summary: 'Renames or recolours a tag of users, which stays on its users; users.manage; 404; 409 user_tag_title_taken',
+    summary:
+      'Renames or recolours a tag of users, which stays on its users; users.manage; 404; 409 user_tag_title_taken',
     body: saveUserTagSchema,
     response: userTagSchema
   },
