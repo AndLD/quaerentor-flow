@@ -2170,3 +2170,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 25.4
 - **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 26
+
+### 2026-12-24 18:55 — step 10b started
+- **Unit:** I-188
+- **Executor:** session, started on the owner's message ("Yes, start I-188 and I-189 as app sessions") · **Worker:** `local_fbb69066-11f2-4243-95cb-f8042e9c2429` (f6-r26-i-188) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:55 — step 10b started
+- **Unit:** I-189
+- **Executor:** session, started on the owner's message ("Yes, start I-188 and I-189 as app sessions") · **Worker:** `local_13a0f954-aaf4-4ed1-9f36-2edab44ccae7` (f6-r26-i-189) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
