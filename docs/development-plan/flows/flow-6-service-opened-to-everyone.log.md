@@ -2024,5 +2024,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-24 14:16 — handoff: the orchestrator's context is over its limit and the owner compacts it
 - **State:** production runs `0.2.7`; `0.2.8` is planned (#657, #659, #660, #661) and nothing of its rows 25 to 29 is started; no worker runs, no pull request of the flow is open but this one
-- **Next:** wait for the owner's word; then read the usage, run `npm run --silent flow-waves -- 6` with its gate, and start row 25 (I-181, I-182, I-183, I-184, I-186, 25.1), as sessions of the app when the turn began with the owner's own message, else by the command line
+- **Decisions:** those of this day above: the cut of `0.2.8` held, its twelve points, the owner's answers, the review by plan and by tags, the two rows changed
+- **Next step:** at the owner's word, read the usage, run `npm run --silent flow-waves -- 6` with its gate, and start row 25 (I-181, I-182, I-183, I-184, I-186, 25.1), as sessions of the app when the turn began with the owner's own message, else by the command line
+- **Waiting for:** the owner's word to start row 25, and a later one that `0.2.8` is complete
 - **Read first:** the part on `0.2.8` in the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
