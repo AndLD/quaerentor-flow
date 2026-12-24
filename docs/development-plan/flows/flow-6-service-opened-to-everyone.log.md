@@ -2203,3 +2203,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Status:** done, #680 (b3cbfc52) merged, its tree equal to its branch, the required checks green
 - **Deviation:** the pull request was opened after the first working push and not as a draft claim
 - **For the note of `0.2.8`:** a topic's limit is stored only when set, so `0.2.7` refuses only the bots that have one; the SQL of the way back is in the issue's log and was never run on a copy
+
+### 2026-12-24 21:15 — step 10b ended: partial
+- **Unit:** I-188
+- **Status:** done, #679 (4b9200b8) merged, its tree equal to its branch, the required checks green; its Opus review found no leak and no fallback, and its four findings of weight are mended
+- **Deviation:** the pages were not looked at by eye; the handing over of a bot is only specified, with its keys deleted, and is not built
+- **For the note of `0.2.8`:** after going back to `0.2.7` a bot with keys of its own runs silently on the account's keys; its keys stay for the return, but `0.2.7` does not rotate them, so the old private key is kept until `0.2.8` has rotated `bot_api_keys`
+- **For 13.21:** the source is added in `chooseKey` and `KEY_SOURCE`
