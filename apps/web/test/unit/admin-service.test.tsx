@@ -18,6 +18,7 @@ const key = (over: Partial<ServiceKeyResource> = {}): ServiceKeyResource => ({
   cap: 100,
   period: '2026-12',
   requests: 40,
+  botRequests: 0,
   inputTokens: 0,
   outputTokens: 0,
   costMicros: 0,
@@ -43,7 +44,8 @@ const limits = {
   ideasPerUserADay: 10,
   ideasADay: 60,
   widerPerUser: 2,
-  widerADay: 5
+  widerADay: 5,
+  keptForTestsPercent: 30
 }
 
 const resources = (over: Partial<ServiceResources> = {}): ServiceResources => ({

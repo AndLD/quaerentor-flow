@@ -30,6 +30,8 @@ export const serviceKeyResourceSchema = z.object({
   cap: count,
   period: z.string(),
   requests: count,
+  /** Of `requests`, those of the bots of users on the service's keys; the rest are test runs'. */
+  botRequests: count,
   inputTokens: count,
   outputTokens: count,
   costMicros: count,
@@ -79,7 +81,9 @@ export const testLimitsSchema = z.strictObject({
   ideasPerUserADay: count.max(1000),
   ideasADay: count.max(100_000),
   widerPerUser: count.max(1000),
-  widerADay: count.max(100_000)
+  widerADay: count.max(100_000),
+  /** The part of every service key's cap, in hundredths, kept for the test runs; the bots of users on the service's keys never use it. */
+  keptForTestsPercent: count.max(100).default(30)
 })
 
 export const serviceResourcesSchema = z.object({

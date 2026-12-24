@@ -156,7 +156,7 @@ describe('a resend of a post that reached no destination (I-110)', () => {
       log,
       new PrismaRunEraser(database),
       new RecordingNotifier(),
-      new RewritePosts(bots, userKeys, models, items, posts, sources, records, clock, log),
+      new RewritePosts(bots, runKeysOf(userKeys), models, items, posts, sources, records, clock, log),
       new FakeDigestOutlet()
     )
   })

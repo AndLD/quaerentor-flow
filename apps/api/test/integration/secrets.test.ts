@@ -243,7 +243,7 @@ describe("the API's secrets", () => {
     expect([refused.status, apiErrorSchema.parse(refused.body).code]).toEqual([422, 'secret_refused'])
     expect(saved.body).toMatchObject({ provider: 'gemini', hint: '…qrst', state: 'valid' })
     expect(listed.body).toMatchObject({ keys: [{ provider: 'gemini', hint: '…qrst', state: 'valid' }] })
-    expect(others.body).toEqual({ keys: [] })
+    expect(others.body).toEqual({ keys: [], serviceKeys: false })
     expect(ofUser.body).toEqual({ bots: [{ botId: bot.id, name: 'Own keys', providers: ['gemini'] }] })
     expect([strange.status, nobody.status, noProvider.status]).toEqual([404, 404, 404])
     // The account's own key is a record of its own, and the bot's another that opens at its place only

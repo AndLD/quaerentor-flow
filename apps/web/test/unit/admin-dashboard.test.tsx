@@ -113,7 +113,8 @@ const resources = {
     ideasPerUserADay: 10,
     ideasADay: 60,
     widerPerUser: 2,
-    widerADay: 5
+    widerADay: 5,
+    keptForTestsPercent: 30
   }
 }
 const MEGABYTE = 1024 * 1024

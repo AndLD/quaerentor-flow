@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger } from '@quaerentor/kernel'
-import { AccountsModule, API_KEYS, type ApiKeys } from '../accounts/index.js'
+import { AccountsModule, API_KEYS, type ApiKeys, PrismaServiceKeySwitch } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER, RUN_SETTINGS } from '../nest/index.js'
 import { PlansModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
@@ -37,7 +37,8 @@ import { BotIdeasController } from './interfaces/bot-ideas.controller.js'
           plans,
           queue,
           () => testLimitsOf(withStoredTestLimits(database, settings)),
-          clock
+          clock,
+          new PrismaServiceKeySwitch(database)
         ),
       inject: [DATABASE, API_KEYS, TEST_MODE, USER_LIMITS, JOB_QUEUE, RUN_SETTINGS, CLOCK]
     }

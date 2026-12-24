@@ -36,7 +36,8 @@ const mode: TestMode = {
   left: 5,
   leftToday: 3,
   waiting: false,
-  closed: false
+  closed: false,
+  serviceKeys: false
 }
 
 const proposal: BotProposal = {

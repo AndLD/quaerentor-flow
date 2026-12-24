@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
 import type { Clock, Logger } from '@quaerentor/kernel'
-import { USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
+import { UserKeysModule } from '../accounts/index.js'
 import { BOT_SECRETS, type BotSecrets, BOTS, type Bots, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, LOGGER } from '../nest/index.js'
@@ -82,7 +82,7 @@ export class WritingPostsModule {}
       provide: POST_REWRITER,
       useFactory: (
         bots: Bots,
-        keys: UserKeys,
+        keys: RunKeys,
         database: Database,
         settings: GeminiSettings,
         clock: Clock,
@@ -102,7 +102,7 @@ export class WritingPostsModule {}
           clock,
           log
         ),
-      inject: [BOTS, USER_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
+      inject: [BOTS, RUN_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
     },
     WritingStageConsumer
   ],

@@ -36,6 +36,9 @@ export class MemoryUserAdmin implements UserAdminStore {
   /** The users whose authenticator app was recorded as off. */
   readonly authenticatorOff = new Set<string>()
   readonly testClosed = new Set<string>()
+  readonly serviceKeys = new Set<string>()
+  readonly timeZones = new Map<string, string>()
+  readonly livesOutside = new Map<string, boolean>()
   readonly acceptances = new Map<string, AcceptedLegal[]>()
 
   find(userId: string): ReturnType<UserAdminStore['find']> {
@@ -47,6 +50,9 @@ export class MemoryUserAdmin implements UserAdminStore {
             user,
             bots: this.bots.get(userId) ?? [],
             testClosed,
+            serviceKeys: this.serviceKeys.has(userId),
+            timeZone: this.timeZones.get(userId) ?? 'UTC',
+            livesOutside: this.livesOutside.get(userId) ?? null,
             legalAcceptances: this.acceptances.get(userId) ?? [],
             publishRight: { mayPublish: true, reason: null, publishedBots: 0 }
           }
@@ -70,6 +76,13 @@ export class MemoryUserAdmin implements UserAdminStore {
     if (this.testClosed.has(userId) === closed) return Promise.resolve(false)
     if (closed) this.testClosed.add(userId)
     else this.testClosed.delete(userId)
+    return Promise.resolve(true)
+  }
+
+  setServiceKeys(userId: string, on: boolean): Promise<boolean> {
+    if (this.serviceKeys.has(userId) === on) return Promise.resolve(false)
+    if (on) this.serviceKeys.add(userId)
+    else this.serviceKeys.delete(userId)
     return Promise.resolve(true)
   }
 

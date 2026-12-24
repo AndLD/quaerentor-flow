@@ -137,6 +137,16 @@ describe('the service’s resources in the store', () => {
 
     expect((await admin.read()).limits.perUser).toBe(7)
     expect((await testLimitsOf(withStoredTestLimits(database, SETTINGS))).perUser).toBe(7)
+    // A row saved before the share kept for the tests existed takes the configuration's value for it (13.21)
+    const before = Object.fromEntries(
+      Object.entries({ ...DEFAULT_TEST_RUN_LIMITS, perUser: 7 }).filter(([name]) => name !== 'keptForTestsPercent')
+    )
+    await database.testModeLimits.update({ where: { id: 1 }, data: { limits: before } })
+    const configured = { ...SETTINGS, testRuns: { ...DEFAULT_TEST_RUN_LIMITS, keptForTestsPercent: 55 } }
+    expect(await testLimitsOf(withStoredTestLimits(database, configured))).toMatchObject({
+      perUser: 7,
+      keptForTestsPercent: 55
+    })
     // A row that no longer fits its form counts as none
     await database.testModeLimits.update({ where: { id: 1 }, data: { limits: { perUser: 'many' } } })
     expect((await testLimitsOf(withStoredTestLimits(database, SETTINGS))).perUser).toBe(DEFAULT_TEST_RUN_LIMITS.perUser)

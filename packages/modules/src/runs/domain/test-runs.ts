@@ -29,6 +29,12 @@ export interface TestRunLimits {
   readonly widerPerUser: number
   /** The most such runs of the whole service in the rolling 24 hours; the credits of a month are the cap of the service's key. */
   readonly widerADay: number
+  /**
+   * The part of every key of the service's cap that the bots of users an admin put on the service's keys never use, in hundredths (task 13.21):
+   * it stays for the test runs of new users. 30 keeps 120 of a free key's 400 requests of a day, which serve the 15 runs kept for newcomers
+   * (4 to 8 requests each) and a little over.
+   */
+  readonly keptForTestsPercent: number
 }
 
 /** What a user's test runs, and the service's, have used of the limits now. */
@@ -56,7 +62,8 @@ export const DEFAULT_TEST_RUN_LIMITS: TestRunLimits = {
   ideasPerUserADay: 10,
   ideasADay: 60,
   widerPerUser: 2,
-  widerADay: 5
+  widerADay: 5,
+  keptForTestsPercent: 30
 }
 
 /** The most searches a source may make in one test run over its windows, on the service's key; the first window is never cut. */

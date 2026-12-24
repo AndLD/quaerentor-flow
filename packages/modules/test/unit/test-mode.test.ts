@@ -51,6 +51,8 @@ interface Fakes {
   judged: TopicJudgement | null
   /** The user's judgements of the last 24 hours. */
   judgements: number
+  /** An admin put the user's bots on the service's keys (task 13.21). */
+  onServiceKeys: boolean
 }
 
 const LIMITS = {
@@ -64,7 +66,8 @@ const LIMITS = {
   ideasPerUserADay: 10,
   ideasADay: 60,
   widerPerUser: 2,
-  widerADay: 5
+  widerADay: 5,
+  keptForTestsPercent: 30
 }
 const bot = {
   configuration: { topics: [], include: [], destinations: [], sources: { sources: [] } }
@@ -82,7 +85,7 @@ interface SetUp {
 const setUp = (fakes: Partial<Fakes> = {}): SetUp => {
   let waited = false
   const { outside = true, room = true, usage = { used: 1, today: 1, widerLeft: 0 }, started = succeeded(run) } = fakes
-  const { closed = false, judgements = 0 } = fakes
+  const { closed = false, judgements = 0, onServiceKeys = false } = fakes
   let judged = fakes.judged ?? null
   const addresses: (string | undefined)[] = []
   const reported: number[] = []
@@ -129,7 +132,8 @@ const setUp = (fakes: Partial<Fakes> = {}): SetUp => {
       }
     },
     (address) => `hash of ${address}`,
-    clock
+    clock,
+    { isOn: () => Promise.resolve(onServiceKeys) }
   )
   return { mode, saved, asked: () => waited, addresses, reported }
 }
@@ -163,7 +167,8 @@ describe('the test mode', () => {
       left: 4,
       leftToday: 2,
       waiting: false,
-      closed: false
+      closed: false,
+      serviceKeys: false
     })
     const spent = setUp({
       outside: false,
@@ -180,7 +185,8 @@ describe('the test mode', () => {
       opensAt: opens.toISOString(),
       serviceOpensAt: opens.toISOString(),
       waiting: false,
-      closed: false
+      closed: false,
+      serviceKeys: false
     })
   })
 
@@ -200,6 +206,31 @@ describe('the test mode', () => {
     expect(await reason({ closed: true })).toBe(TEST_FAILURE.Closed)
     // A wider run is asked for where a key of Tavily has room
     expect((await setUp({}).mode.start(user, 'b', 'Europe/Kyiv', undefined, true)).ok).toBe(true)
+  })
+
+  it('lets the countries stop no test run of a user an admin put on the service’s keys, and stops them again when it is off (13.21)', async () => {
+    const reason = async (fakes: Partial<Fakes>, zone = 'Europe/Kyiv', account = user): Promise<unknown> => {
+      const result = await setUp(fakes).mode.start(account, 'b', zone, '203.0.113.7')
+      return result.ok ? result.value.id : result.error.failure
+    }
+    const london = { ...user, timeZone: 'Europe/London' }
+
+    expect(await reason({ onServiceKeys: true, outside: false }, 'Europe/Berlin', london)).toBe('r')
+    expect(await reason({ onServiceKeys: true, outside: null })).toBe('r')
+    expect(await reason({ onServiceKeys: false, outside: false }, 'Europe/Berlin', london)).toBe(TEST_FAILURE.Region)
+    expect(await reason({ onServiceKeys: false, outside: null })).toBe(TEST_FAILURE.ResidenceNeeded)
+    // What the switch does not change: a key with room, and the admin's closing of the test mode
+    expect(await reason({ onServiceKeys: true, room: false })).toBe(TEST_FAILURE.NoKeyRoom)
+    expect(await reason({ onServiceKeys: true, closed: true })).toBe(TEST_FAILURE.Closed)
+    expect(await reason({ onServiceKeys: true, started: failed({ failure: RUN_FAILURE.TestRunsUsed }) })).toBe(
+      RUN_FAILURE.TestRunsUsed
+    )
+  })
+
+  it('tells a user on the service’s keys that nothing of the countries is asked, and keeps what they answered', async () => {
+    const on = await setUp({ onServiceKeys: true, outside: false }).mode.status({ ...user, timeZone: 'Europe/Paris' })
+
+    expect(on).toMatchObject({ serviceKeys: true, residence: 'outside', regionRefused: false })
   })
 
   it("passes on a hash of the request's address, and none where there is no address", async () => {

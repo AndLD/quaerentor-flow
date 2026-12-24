@@ -137,7 +137,7 @@ describe("the service's keys", () => {
     expect(asked).not.toContain(SERVICE_KEY_HELD)
     expect(await pool.hasRoom('gemini')).toBe(false)
     const [first] = await keys.list()
-    expect(first?.usage).toEqual({ requests: 5, inputTokens: 500, outputTokens: 125, costMicros: 750 })
+    expect(first?.usage).toEqual({ requests: 5, botRequests: 0, inputTokens: 500, outputTokens: 125, costMicros: 750 })
   })
 
   it('gives the room back when the period begins again', async () => {

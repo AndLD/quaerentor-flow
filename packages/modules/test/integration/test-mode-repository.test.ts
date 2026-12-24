@@ -120,6 +120,14 @@ describe('the store of the test mode', () => {
     })
     await database.testClosure.delete({ where: { userId: ANN } })
 
+    // The bots put on the service's keys are in the export too, with the day, and not once they are put back
+    await database.serviceKeyUser.create({ data: { userId: ANN, enabledAt: at } })
+    expect(await new PrismaDataExportReader(database).read(ANN, at)).toMatchObject({
+      serviceKeysSince: at.toISOString()
+    })
+    await database.serviceKeyUser.delete({ where: { userId: ANN } })
+    expect(await new PrismaDataExportReader(database).read(ANN, at)).not.toHaveProperty('serviceKeysSince')
+
     const runId = '00000000-0000-4000-8000-0000000000c1'
     await database.testRunAddress.create({ data: { runId, addressHash: 'h', at } })
     await repository.forgetAddressesBefore(new Date(at.getTime() - 1))

@@ -64,8 +64,9 @@ export class ApiKeysController {
   constructor(@Inject(API_KEYS) private readonly keys: ApiKeys) {}
 
   @Get()
-  list(@CurrentUser() user: User): Answer<ApiKeyList> {
-    return this.keys.list(user.id).then((keys) => ({ keys: keys.map(answerOf) }))
+  async list(@CurrentUser() user: User): Promise<ApiKeyList> {
+    const [keys, serviceKeys] = await Promise.all([this.keys.list(user.id), this.keys.onServiceKeys(user.id)])
+    return { keys: keys.map(answerOf), serviceKeys }
   }
 
   @Put(':provider')

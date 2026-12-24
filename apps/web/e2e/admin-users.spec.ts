@@ -50,6 +50,11 @@ const TEXT = {
     legalTitle: 'Прийняті юридичні тексти',
     terms: /Умови користування, версія \d{4}-\d{2}-\d{2}/,
     privacy: /Політика конфіденційності, версія \d{4}-\d{2}-\d{2}/,
+    serviceOn: 'Боти працюють на ключах сервісу.',
+    serviceOnButton: 'Перевести ботів на ключі сервісу',
+    serviceOffButton: 'Повернути ботів на власні ключі користувача',
+    serviceOwn: /Боти працюють на власних ключах користувача/,
+    cabinetKeysTitle: 'Ваші боти працюють на ключах сервісу',
     cabinetBots: 'Боти',
     cabinetNoLimit: 'без обмеження',
     notFound: 'Сторінку не знайдено'
@@ -95,6 +100,11 @@ const TEXT = {
     legalTitle: 'Accepted legal texts',
     terms: /Terms of use, version \d{4}-\d{2}-\d{2}/,
     privacy: /Privacy policy, version \d{4}-\d{2}-\d{2}/,
+    serviceOn: 'The bots work on the service’s keys.',
+    serviceOnButton: 'Put the bots on the service’s keys',
+    serviceOffButton: 'Put the bots on the user’s own keys',
+    serviceOwn: /The bots work on the user’s own keys/,
+    cabinetKeysTitle: 'Your bots work on the service’s keys',
     cabinetBots: 'Bots',
     cabinetNoLimit: 'no limit',
     notFound: 'Page not found'
@@ -227,6 +237,33 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('button', { name: text.save }).click()
       await expect(page.getByText(text.saved)).toBeVisible()
       expect(await limits()).toBe(1)
+      await user.context().close()
+    })
+
+    test('puts a user’s bots on the service’s keys and back, and the user is asked for no key meanwhile (13.21)', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['users.view', 'users.limits'])
+      const { page: user, person } = await personWithBot(browser, language)
+      const onServiceKeys = async (): Promise<boolean> =>
+        ((await (await user.request.get('/api/account/keys')).json()) as { serviceKeys: boolean }).serviceKeys
+      expect(await onServiceKeys()).toBe(false)
+
+      await openUser(page, language, person.email)
+      await expect(page.getByText(text.serviceOwn)).toBeVisible()
+      await page.getByRole('button', { name: text.serviceOnButton }).click()
+      await expect(page.getByText(text.serviceOn, { exact: false })).toBeVisible()
+      await noOverflow(page)
+      expect(await onServiceKeys()).toBe(true)
+
+      await user.goto(`/${language}/app/keys`)
+      await expect(user.getByRole('heading', { name: text.cabinetKeysTitle })).toBeVisible()
+      await noOverflow(user)
+
+      await page.getByRole('button', { name: text.serviceOffButton }).click()
+      await expect(page.getByText(text.serviceOwn)).toBeVisible()
+      expect(await onServiceKeys()).toBe(false)
       await user.context().close()
     })
 

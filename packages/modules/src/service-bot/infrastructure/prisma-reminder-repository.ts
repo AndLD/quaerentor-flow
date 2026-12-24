@@ -24,7 +24,14 @@ export class PrismaReminderRepository implements ReminderRepository {
       select: {
         userId: true,
         chatId: true,
-        user: { select: { language: true, timeZone: true, setupMarks: { select: { step: true } } } }
+        user: {
+          select: {
+            language: true,
+            timeZone: true,
+            setupMarks: { select: { step: true } },
+            serviceKeyUser: { select: { userId: true } }
+          }
+        }
       },
       take: limit
     })
@@ -33,7 +40,11 @@ export class PrismaReminderRepository implements ReminderRepository {
       chatId: String(chatId),
       language: replyLanguageOf(user.language),
       timeZone: user.timeZone,
-      marks: new Set(user.setupMarks.map(({ step }) => step).filter((step): step is SetupStep => STEPS.has(step)))
+      marks: new Set([
+        ...user.setupMarks.map(({ step }) => step).filter((step): step is SetupStep => STEPS.has(step)),
+        // A user whose bots work on the service's keys is asked for none: the step of the key is done for them (task 13.21)
+        ...(user.serviceKeyUser === null ? [] : [SETUP_STEP.GuideKey])
+      ])
     }))
   }
 

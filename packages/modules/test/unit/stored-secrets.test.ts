@@ -433,7 +433,7 @@ describe("a user's keys", () => {
 
     const status = { provider: 'gemini', hint: '…kkkk', state: 'valid', updatedAt: at.toISOString() }
     expect(await controller.save(ANN, 'gemini', { key: KEY })).toEqual(status)
-    expect(await controller.list(ANN)).toEqual({ keys: [status] })
+    expect(await controller.list(ANN)).toEqual({ keys: [status], serviceKeys: false })
     for (const [verdict, expected] of [
       ['refused', { status: 422 }],
       ['unavailable', { status: 503, response: { code: 'provider_unavailable' } }]

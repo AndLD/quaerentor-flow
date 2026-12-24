@@ -187,6 +187,7 @@ describe('a request for a bot from a sentence', () => {
   let repository: MemoryIdeas
   let queue: InMemoryJobQueue
   let ownKey: boolean
+  let onServiceKeys = false
   let barred: (typeof TEST_FAILURE)[keyof typeof TEST_FAILURE] | null
 
   const ideas = (): BotIdeas =>
@@ -197,7 +198,8 @@ describe('a request for a bot from a sentence', () => {
       { limitsOf: () => Promise.resolve({ topicsPerBot: 3 }) },
       queue,
       () => Promise.resolve(DEFAULT_TEST_RUN_LIMITS),
-      clock
+      clock,
+      { isOn: () => Promise.resolve(onServiceKeys) }
     )
   const request = { sentence: 'bikes', timeZone: 'Europe/Kyiv' }
 
@@ -205,6 +207,7 @@ describe('a request for a bot from a sentence', () => {
     repository = new MemoryIdeas()
     queue = new InMemoryJobQueue()
     ownKey = false
+    onServiceKeys = false
     barred = null
   })
 
@@ -222,6 +225,13 @@ describe('a request for a bot from a sentence', () => {
     barred = TEST_FAILURE.Region
     expect((await ideas().create(user, request)).ok).toBe(true)
     expect(repository.added[0]?.ownKey).toBe(true)
+  })
+
+  it("spends the service's key for a user an admin put on it, whatever key they saved", async () => {
+    ownKey = true
+    onServiceKeys = true
+    expect((await ideas().create(user, request)).ok).toBe(true)
+    expect(repository.added[0]?.ownKey).toBe(false)
   })
 
   it('is refused where the service spends no key on the user, or the day is full', async () => {
