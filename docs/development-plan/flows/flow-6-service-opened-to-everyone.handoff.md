@@ -20,7 +20,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - The units that run at the same time, and that conflicts in shared files are expected: merge `origin/develop`, resolve, `npm ci`, push; never wait for another unit.
 - Node 24 in every shell; first `npm ci`, `npm run generate -w packages/modules`, `npm run build`. The push hook needs Docker and runs every workspace's tests: group the pushes, and never run two full test runs at once.
-- A new migration comes after the newest one on `develop` (`20261231200000_legal_versions` on 2026-12-23; give each unit of a row a stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
+- A new migration comes after the newest one on `develop` (`20261231210000_bots_library` before row 26, whose units have stamps up to `20270101020000`; give each unit of a row a stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
 - Prettier runs from the repository's root. `harness plan summary` also rewrites links in three `apps/*/README.md` and may touch `14.4.log.md`: revert that part.
 - A change that touches secrets, sign-in, sessions or permissions is read by one Opus reviewer before its merge. An admin route that changes something is `@Audited`. What a user or an admin sees leaves a fragment in `changelog.d`.
 - Changed pages are checked at 360 px and on the desktop, in the three languages; `apps/web/e2e/phone-width.spec.ts` fails for a new page with no visit in it. The web's typecheck, lint and build make the types of the API client (I-175); `npm run generate:api-client` does it by hand.
@@ -32,12 +32,13 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 ## `0.2.8`, planned with the owner on 2026-12-24
 
-- **Two words of the owner are waited for:** one to start wave 25, one that `0.2.8` is complete, before its cut (10c). Until the first one no worker starts; the owner may add more points before it.
+- **One word of the owner is waited for:** that `0.2.8` is complete, before its cut (10c). Rows 25 to 29 run without asking (the owner, 2026-12-24); the owner may add more points before the cut.
 - **Keep to a few big releases** (the owner): what is found goes into the open release, and is not split off for its size.
 - **Asked and not answered:** what the owner did, or what the page said, when the password of a sign-up did not work (I-183). The worker starts without it.
 - **At the cut,** beside what the procedure asks, the note settles: a changelog fragment for 16.7, which has none (the emails are only logged until the owner sets the values); each optional name of the emails, with the combinations that stop the API or the deployment; going back to `0.2.7`, whose strict reading refuses each new field of a bot's settings (the tags of 25.1, the limit of I-189) and knows none of the new kinds of notices (`admin.bot_unreadable` and those of phase 25), and what then becomes of the keys of a bot; that the reading of I-179 helps only from `0.2.8` on; whether the new legal texts of 25.9 ask everyone to accept again; the migrations; whether the process of the VM of `0.1.1` changed; and whether the storage of files is set on production, since the images of 25.2 need it.
 - **Known for the note already:** every bot saved by `0.2.8` holds `tags`, even empty, and `0.2.7` refuses it, so going back needs `jsonb - 'tags'` on `bot_versions` and `bot_drafts` (the [log of 25.1](../phases/phase-25-bots-library/25.1.log.md)). After the cut: the first page views in Umami (I-181), and whether an admin's override hides the new texts of the social project's page (I-182).
 - **"Support us" stays hidden** (the owner, 2026-12-24): the environment `production` has no `SUPPORT_URL`. The owner's file of production's values may still name it, so a sync at the cut passes `--exclude SUPPORT_URL` until the owner says otherwise. The page is `https://ko-fi.com/quaerentor`.
+- **For the note, from I-192:** at a deployment the API and the runner end about a second after the stop signal with code 0, and no longer after 10 s by a kill, so a deployment is up to about 20 s shorter; no setting and no migration, and going back to `0.2.7` brings the wait back.
 - **Open, for after `0.2.8`:** no open route of the API has a limit of requests (25.1).
 - **After it:** steps 7 to 12 of the owner's sitting in AWS ([identity, section 12](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167)); then the acceptance (step 12). Umami measured nothing before I-181, so its numbers begin with `0.2.8`.
 

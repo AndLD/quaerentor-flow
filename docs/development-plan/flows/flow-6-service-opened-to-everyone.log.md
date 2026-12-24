@@ -2133,3 +2133,40 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-24 18:15 — decision D3: "Support us" stays hidden
 - **Choice:** the owner changed their mind after the entry above: the variable `SUPPORT_URL` is taken out of the environment `production`; no deployment ran while it was set, so the link was never shown. The Ko-fi page is kept for later · **Decided by:** the owner
+
+### 2026-12-24 18:51 — step 10b ended: partial
+- **Unit:** I-192
+- **Status:** done, #673 (8ca57d10) merged at 18:38, its tree equal to its branch, the required checks green. A full run of a pull request takes 9 min 5 s, before about 17; the push to `develop` after a merge runs no second one
+- **Found:** the API and the runner ignored the stop signal, so each deployment waited 10 s for each and killed it; now they end in about a second. In the handoff file, for the note of `0.2.8`
+- **Decision D1:** the check `verify` stays skipped on a push to `develop` and is not made to pass at once: the ruleset reads the run of the pull request · **Decided by:** orchestrator; the worker's advice, seen before the pick, is the same
+- **Left:** in one rehearsal of five the runner still took longer than its time to stop, not explained; looked at if it shows on production
+
+### 2026-12-24 18:51 — decision D0: wave 25 done; wave 26 next
+- **Usage after:** 5-hour 21% (resets 2026-12-24T19:10:00Z) · weekly 51% (resets 2026-12-29T07:00:00Z); the wave used 7% of the week
+- **Worktrees:** 7 removed, none kept, 31.8 GB free before and 40.7 after; the branch of I-186 is kept here, since git does not see it as merged
+
+### 2026-12-24 18:51 — decision D0: wave 26 started: 13.20, 25.2, 25.3, 25.4
+- **Units:** I-188, I-189, 13.20, 25.2, 25.3, 25.4; the first two are not started yet
+- **Gate:** GO, 6 of 6 fit: 46.8% of the 5-hour window and 6.8% of the week in all
+- **Executor:** the app refused all six sessions, since the turn did not begin with a message of the owner; the command line is the fallback by the owner's rule of 2026-12-19. Auto mode then refused two of the six starts on the command line (I-188 and I-189, as undermining oversight) and let four run; the two are not tried another way and wait for the owner's message
+- **Shared by 25.2, 25.3 and 25.4:** the library is at `/bots-library` and a bot at `/bots-library/<botId>`; 25.3 makes `BotCard`, 25.4 makes `PublicBotView`, and the preview of 25.2 uses both
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 13.20
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-13-20` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 25.2
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-2` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 25.3
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-3` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 25.4
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
