@@ -128,6 +128,9 @@ describe('the email of a notification', () => {
     expect(render({ name: 'evil.example', reason: 'timeout' }, 'en')).toContain(
       'evil.example · took longer than 10 seconds'
     )
+    // A notice with no domain, or with a reason this version does not know, keeps what it has
+    expect(render({ reason: 'new-reason' }, 'en')).toContain('new-reason')
+    expect(render({ name: 'evil.example' }, 'en').split('\n')[1]).toBe('evil.example')
     expect(render({ more: 1, day: '2026-12-23' }, 'en')).toContain('1 more domain was blocked on 2026-12-23')
     expect(render({ more: 7, day: '2026-12-23' }, 'en')).toContain('7 more domains were blocked on 2026-12-23')
     expect(render({ more: 1, day: '2026-12-23' }, 'uk')).toContain('Ще 1 домен заблоковано 2026-12-23')
