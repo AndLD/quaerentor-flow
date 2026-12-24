@@ -53,4 +53,5 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 ## Not taken, and why
 
 - Upstream, not reported yet: `harness plan summary` rewriting the links of `apps/*/README.md`, and `harness flow status` reading a merged `Plan:` line as a start. Reported: AndLD/harness-framework 278 (waves), 279 (a place for a project's own settings), 280 (the plan folder as documentation).
+- From row 19: `POST /session` has no limit for an address (Cognito's own limit and the notice of I-105 stand); a legal notice that failed to go out is logged and not tried again (I-154); a stored secret that does not open stops its whole store in `rotate-secrets` (I-124).
 - Step 12 could stop needing step 11 (the worker of I-157): not taken, since 16.9 accepts the emails of 16.7 too.
