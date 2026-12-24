@@ -2,11 +2,9 @@ import { EMAIL_STATUS, type EmailStatus } from '@quaerentor/contracts'
 import type { Logger } from '@quaerentor/kernel'
 import { z } from 'zod'
 import type { EmailLog } from './email-log.js'
+import { isSnsConfirmationUrl, type SnsRefusal, type SnsVerifier } from './sns-messages.js'
 
 export const EMAIL_EVENTS = Symbol('EmailEvents')
-
-/** What SNS posts to an address: a notice that wants the address confirmed, or a message with the provider's event in it. */
-const snsSchema = z.object({ Type: z.string(), Message: z.string().optional(), SubscribeURL: z.string().optional() })
 
 /** What SES says of an email it was given: through a configuration set (`eventType`) or an identity's own notices (`notificationType`). */
 const eventSchema = z.object({
@@ -16,9 +14,6 @@ const eventSchema = z.object({
   bounce: z.object({ bounceType: z.string().optional(), bounceSubType: z.string().optional() }).optional(),
   complaint: z.object({ complaintFeedbackType: z.string().optional() }).optional()
 })
-
-/** Only SNS's own address confirms a subscription: a message cannot make the service call another. */
-const CONFIRMATION_URL = /^https:\/\/sns\.[a-z]{2}(?:-[a-z]+)+-\d\.amazonaws\.com(?:\.cn)?\//
 
 /** The provider's words for what became of an email: no address, never. */
 function statusOf(event: z.infer<typeof eventSchema>): { status: EmailStatus; detail: string | null } | null {
@@ -41,36 +36,48 @@ function statusOf(event: z.infer<typeof eventSchema>): { status: EmailStatus; de
 export class EmailEvents {
   constructor(
     private readonly log: EmailLog,
+    private readonly verifier: SnsVerifier,
     private readonly confirm: (url: string) => Promise<void>,
     private readonly logger: Logger
   ) {}
 
-  /** Takes what SNS posted; what is not an event of a known email is ignored. */
-  async take(body: string): Promise<void> {
+  /**
+   * Takes what SNS posted and says whether it was taken: a message whose signature, certificate or topic does not hold is refused (I-180), and what
+   * is a genuine message that is not an event of a known email is taken and ignored.
+   */
+  async take(body: string): Promise<boolean> {
     let raw: unknown
     try {
       raw = JSON.parse(body)
     } catch {
-      return
+      return this.refuse('not-json')
     }
-    const message = snsSchema.safeParse(raw)
-    if (!message.success) return
-    const { Type, Message, SubscribeURL } = message.data
-    if (Type === 'SubscriptionConfirmation' && SubscribeURL !== undefined && CONFIRMATION_URL.test(SubscribeURL)) {
+    const verdict = await this.verifier.verify(raw)
+    if (!verdict.ok) return this.refuse(verdict.reason)
+    const { Type, Message, SubscribeURL } = verdict.message
+    if (Type === 'SubscriptionConfirmation') {
+      if (SubscribeURL === undefined || !isSnsConfirmationUrl(SubscribeURL)) return this.refuse('subscribe-url')
       await this.confirm(SubscribeURL)
-      return
+      return true
     }
-    if (Type !== 'Notification' || Message === undefined) return
+    if (Type !== 'Notification') return true
     let inner: unknown
     try {
       inner = JSON.parse(Message)
     } catch {
-      return
+      return true
     }
     const event = eventSchema.safeParse(inner)
     const result = event.success ? statusOf(event.data) : null
-    if (!event.success || result === null) return
+    if (!event.success || result === null) return true
     if (!(await this.log.settle(event.data.mail.messageId, result.status, result.detail)))
       this.logger.warn({ status: result.status }, 'an email event named an email the log does not hold')
+    return true
+  }
+
+  /** A refusal is logged by its reason alone: what was posted may be a forgery, so none of it is written. */
+  private refuse(reason: SnsRefusal): false {
+    this.logger.warn({ reason }, 'a post to the route of the email events was refused')
+    return false
   }
 }

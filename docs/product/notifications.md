@@ -81,4 +81,8 @@ the disk) is not sent twice. A message names no person.
   and the settings page says that emails are not sent yet.
 - The **email log** of the admin area (`emails.view`) lists the emails sent, the newest first, and what SES says of each: delivered, bounced or complained of.
   It has no address and no text. When more than 5% of a day's emails bounce, or complaints reach 0.1%, the admins are told once until it ends.
+- What SES says reaches the service through Amazon SNS, and the service believes only a message that Amazon signed and that is of its own topic: the
+  signature is checked against Amazon's certificate (fetched from Amazon's host alone, over https), whatever the address's password was. A message
+  that fails is refused and logged by its reason alone, with none of its content, and changes no email's status. The service is told the topic by
+  `EMAIL_EVENTS_TOPIC_ARN` and starts with no route of the events when it has no secret for it; a secret without the topic stops it.
 

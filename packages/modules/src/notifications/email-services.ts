@@ -6,8 +6,10 @@ import { EmailEvents } from './application/email-events.js'
 import { EmailLog } from './application/email-log.js'
 import type { NotificationChoices } from './application/notification-choices.js'
 import { NotificationEmails } from './application/notification-emails.js'
+import { SnsMessages } from './application/sns-messages.js'
 import { UnsubscribeLinks } from './application/unsubscribe-links.js'
 import { confirmSubscription } from './infrastructure/confirm-subscription.js'
+import { FetchedSnsCertificates } from './infrastructure/sns-certificates.js'
 import { PrismaEmailLogRepository } from './infrastructure/prisma-email-log-repository.js'
 import { PrismaEmailRecipients } from './infrastructure/prisma-email-recipients.js'
 
@@ -30,5 +32,5 @@ export const createNotificationEmails = (
 ): NotificationEmails =>
   new NotificationEmails(new PrismaEmailRecipients(database), sender, log, links, choices.whoWants, siteUrl, logger)
 
-export const createEmailEvents = (log: EmailLog, logger: Logger): EmailEvents =>
-  new EmailEvents(log, confirmSubscription, logger)
+export const createEmailEvents = (log: EmailLog, logger: Logger, topicArn: string, clock: Clock): EmailEvents =>
+  new EmailEvents(log, new SnsMessages(topicArn, new FetchedSnsCertificates(), clock), confirmSubscription, logger)

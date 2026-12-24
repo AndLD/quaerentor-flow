@@ -167,4 +167,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-176](./I-176.md) | The clean-up of a run's candidates cannot be turned on on the service's server | Unclassified | 1 | — |
 | [I-177](./I-177.md) | The website cannot keep its cache on disk and logs an error for each try | Unclassified | 1 | — |
 | [I-179](./I-179.md) | One bot whose stored settings cannot be read stops the schedules and the retention of every bot | Unclassified | 2 | — |
+| [I-180](./I-180.md) | The route that takes SES's events trusts the password in its address alone | Unclassified | 1 | — |
 <!-- issue-queue:end -->
