@@ -69,7 +69,7 @@ async function runWith(
   leaveOutRussia: boolean
 ): Promise<{ domains: Map<string, number>; leftOut: number; total: number }> {
   const searchers = new HttpSearchers('https://api.tavily.com', reader, log)
-  const botSources = new BotSources({ open: () => Promise.resolve(null) } as never, searchers, outlets, log)
+  const botSources = new BotSources({ open: () => Promise.resolve(null) }, searchers, outlets, log)
   const { sources } = await botSources.forRun(bot, sourcesOf(leaveOutRussia), QUERIES.length)
   const domains = new Map<string, number>()
   let total = 0
@@ -90,7 +90,7 @@ async function runWith(
       const on = await runWith(true)
       const line = (name: string, { domains, leftOut, total }: Awaited<ReturnType<typeof runWith>>): string =>
         `${name}: ${String(total)} candidates, ${String(leftOut)} links left out, outlets ${JSON.stringify(Object.fromEntries([...domains].sort((a, b) => b[1] - a[1])))}`
-      console.log(`${line('option off', off)}\n${line('option on ', on)}`)
+      process.stdout.write(`${line('option off', off)}\n${line('option on ', on)}\n`)
       expect(on.total).toBeLessThanOrEqual(off.total)
       expect(on.leftOut).toBeGreaterThan(0)
       expect(off.leftOut).toBe(0)
