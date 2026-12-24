@@ -23,6 +23,8 @@ export interface LibraryRepository {
   /** Adds an entry; a public one of the same kind and address that is already there is given instead, so the library holds one. */
   add(entry: NewLibraryEntry): Promise<{ readonly entry: LibraryEntry; readonly created: boolean }>
   get(id: string): Promise<LibraryEntry | null>
+  /** The entry of a kind and an address that an admin approved, unless it is a feed that stopped answering; nothing for any other (task 25.6). */
+  approvedAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null>
   /** Sets a pending entry approved or rejected; nothing when it is not pending. */
   review(id: string, verdict: LibraryVisibility, at: Date): Promise<LibraryEntry | null>
   setTags(id: string, tags: LibraryTags, at: Date): Promise<void>

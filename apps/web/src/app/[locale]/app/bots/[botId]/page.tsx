@@ -7,6 +7,7 @@ import { BotFacts } from '@/components/bots/bot-facts'
 import { DraftCard } from '@/components/bots/draft/draft-card'
 import { UnreadableBot } from '@/components/bots/unreadable-bot'
 import { StepsLeftCard } from '@/components/guide/steps-left'
+import { CopiedCard } from '@/components/bots/copied-card'
 import { CopyCard } from '@/components/bots/copy-card'
 import { DeleteCard } from '@/components/bots/delete-card'
 import { RenameCard } from '@/components/bots/rename-card'
@@ -52,11 +53,15 @@ function BotTitle({ bot }: { bot: Bot }): JSX.Element {
 }
 
 export default async function BotPage({
-  params
+  params,
+  searchParams
 }: {
   params: Promise<{ locale: string; botId: string }>
+  /** `copied` is set by the copy of a public bot, which leads here (task 25.6). */
+  searchParams?: Promise<{ copied?: string }>
 }): Promise<JSX.Element> {
   const { locale, botId } = await params
+  const copied = (await searchParams)?.copied
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
   const [found, usage, draft] = await Promise.all([readBotOrUnreadable(botId), readLimits(), readBotDraft(botId)])
   if (found === null) notFound()
@@ -71,6 +76,7 @@ export default async function BotPage({
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <BotTitle bot={bot} />
+      {copied !== undefined && <CopiedCard botId={bot.id} facts={facts} />}
       <StateCard bot={bot} lastRun={lastRun} timeZone={timeZoneName(account.timeZone)} />
       {draft?.draft && <DraftCard botId={bot.id} />}
       <WaitingCard botId={bot.id} runs={runs} timeZone={timeZoneName(account.timeZone)} />
