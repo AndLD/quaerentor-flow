@@ -76,7 +76,15 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
   It also shows [the service's own resources](#the-services-own-resources).
 - **Users:** search; a user's page with their bots, plan and limits and the versions of the legal pages they accepted, with the time; block and unblock; their sessions and multi-factor sign-in (sign them out
-  everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits); the account deletions waiting out their 30 days (erase now, cancel).
+  everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits).
+  - Signing a user out everywhere (`users.security`) ends every session of the user, and the user is told. **Reset multi-factor sign-in** turns off the
+    code of the authenticator app at the identity provider, so that the password alone signs the person in; it is the only way back for someone
+    who lost their phone, since the provider has no recovery codes. A user who holds a role is not reset (their roles are taken first), as they are not blocked. The person is told, their sessions stay, and they set the app up again when
+    they choose. The reset needs the key of the pool's administrator that the API may be given ([the guide](../operations/identity.md#11-the-reset-of-a-persons-multi-factor-sign-in)); without it the page says that signing in is not available now.
+- **Deletions** (`users.deletion`): the accounts whose owners asked to delete them, the earliest erasure first, each with when it was asked and
+  when its data is erased. An admin **erases** an account now, with its bots, runs and settings and its user at the identity provider, or **cancels**
+  the deletion: the account works again, its bots stay paused for the user to resume, and the user is told. An account that holds a role is not
+  erased before its roles are taken (the last super-admin's too), but its deletion can be cancelled. Both actions are in the audit log.
 - **Sign-up:** the switches of sign-up, of the waiting list and of the user cap ([signing up](./accounts.md#signing-up)), and the waiting list
   to approve.
   An admin with `signup.manage` sets the three switches at once and **removes** a person of the waiting list at their request (the person can
@@ -93,14 +101,18 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 - **Bots:** every bot, its configuration read-only; pause, resume, run now.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
 - **Posts:** take a post down, send it again; statistics per destination and period.
-- **The library of sources:** the sources, the feeds and their tags; the sources waiting for approval; the outlets ([the library](./source-library.md)).
-- **Users' data requests:** the outside domains the users' requests call, their failures, and the global block list of domains ([data requests](./data-requests.md)).
-- **The defaults:** the default schedule and limits; **the plans** ([plans and limits](./plans-and-limits.md)).
-- **The queues:** their failed jobs, to retry or delete; **the runner groups:** which runner takes which bots, and their health.
-- **The maintenance mode** ([the website](./website.md#the-maintenance-mode)); **a notice** sent to every user: a text in Ukrainian and in English (up to 500 characters each), shown as it will read with the number of people it reaches, and sent once the admin confirms. It goes to the active accounts, not to the people who wait or are blocked, through the notifications, so each person has it in their bell and by email as they chose ([settings](./notifications.md#settings)). It has a line of the audit log, with its words.
+- **The library of sources:** the sources, the feeds and their tags; the sources waiting for approval; the outlets ([the library](./source-library.md), [what the admins do with it](#the-library-of-sources)).
+- **Users' data requests:** the outside domains the users' requests call in the last 30 days, each with its calls, failures and refusals by the guards and its last problem, the ones with the most problems first (`requests.view`); and the global block list of domains: an admin with `requests.block` adds a domain, typed as a name or an address, or takes it off, and a blocked domain and every name under it are refused by every data request at once. A domain called is blocked with one button after a question. Only the domain of a call is kept, never its address, its query or its answer; each change of the list is in the audit log ([data requests](./data-requests.md)).
+- **The defaults** (`defaults.manage`): **the schedule a new bot starts with** (its times of day, at least 2 hours apart, midnight included; one run a day at 09:00 until an admin sets another) and **the limits of each plan the service has**, each a whole number from 0 to 100000 (never unlimited): bots, topics of a bot, runs in 24 hours, fixed items of a bot, retention period and the tests of the data requests. A change holds from the next bot made and the next limit counted, with no deployment, and **changes no bot that exists**: a bot keeps the schedule it was made with. A limit raised for one user still never lowers what the plan gives. The prices and the plans themselves are set with the payments (**the plans**, [plans and limits](./plans-and-limits.md)). Each change has a line of the audit log, with the numbers set.
+- **The queues:** every queue with its waiting, active, delayed and failed jobs and the runners that take it, and all its failed jobs (the dashboard shows the newest few): each is retried or deleted alone, and a button retries or deletes all the failed jobs of a queue, after a confirmation, at most 500 at a press, the newest first. Each is a line of the audit log, the count of the jobs in it. `queues.manage` opens it.
+- **The runner groups:** each group with whether a runner is taking the starts of its runs (green or red, with its word), its bots by state, and what its queues hold; the bots of a group, a page at a time, with their owners for who may see the users; and the **move of a bot** to another group, by its name, which may be a new one: the bot's schedule moves with it and its next runs are taken by that group's runners, while a run already started keeps the group it began in. A group with active bots and no runner is told so, since their runs wait. `runners.manage` opens it and moves a bot, and each move is a line of the audit log.
+- **The maintenance mode:** a page shows where it is (none, announced for a time, or on, with when it starts and the expected end), the form that starts one at once (after a confirmation) or announces it for a time, with an optional expected end, in the time zone of the admin's account, and the button that ends it or cancels the announcement, after a confirmation. `maintenance.manage` opens it; each start and end is a line of the audit log ([the website](./website.md#the-maintenance-mode)). **A notice** sent to every user: a text in Ukrainian and in English (up to 500 characters each), shown as it will read with the number of people it reaches, and sent once the admin confirms. It goes to the active accounts, not to the people who wait or are blocked, through the notifications, so each person has it in their bell and by email as they chose ([settings](./notifications.md#settings)). It has a line of the audit log, with its words.
 - **Which public content is visible:** a page lists the content that can be hidden, each entry visible or hidden (hidden until an admin switches it), where it is, who switched it last and when, and a link to look at it. `content.visibility` makes an entry visible, after a confirmation, or hides it, at once; `content.preview` opens the hidden content on the website. Each switch is in the audit log ([the website](./website.md#what-is-visible)).
-- **The website's content:** the landing's texts, the questions and answers, the testimonials, the page of the social project; **the legal
-  pages:** their versions, and who accepted which.
+- **The texts of the website** (`content.manage`): a page of the landing's texts, its questions and answers, its testimonials with their photos and the texts of the social project's page, each in both languages beside the shipped words ([the website](./website.md#the-pages))
+- **The legal pages** (`legal.manage`): the terms of use, the privacy policy and the cookie notice, each with all its versions, newest first: whether it is in force,
+  waits to take effect or is replaced, when it takes effect, what it changed, and how many of the active users accepted it (for the terms and the privacy policy). An editor starts from the text in force,
+  in both languages, and publishes a new version with its summary of the changes and the time it takes effect, after a confirmation, since it asks every user to accept it; a version
+  that has not taken effect is cancelled after a confirmation, and one that has is kept. Who accepted which version is on each user's page (`users.view`). Each publication and cancellation is in the audit log ([the website](./website.md#the-legal-pages)).
 - **The email log:** the emails sent, the bounces and the complaints.
 - **The analytics,** **the audit log,** **roles and admins,** and the admin's own [notification settings](./notifications.md#settings).
 - **Promo codes** ([billing](./billing.md#promo-codes)), **support** ([support](./support.md)) and **referrals** ([referrals](./referrals.md)).
@@ -156,8 +168,32 @@ cabinet ([a user's bot](./bots.md#the-runs)).
   resend while a run or another resend of that bot is working.
 - **Clear a run** ([below](#clearing-a-run)).
 - **Pause and resume** a bot, change its schedule, and **run it now**, as its user can.
-- **The sources and the outlets** of the library: switch one off or on, add or remove a feed, search the feeds of the outlets that need one
-  ([search](./search.md#the-search-run)).
+- **The sources of a bot's search:** on the bot's page, each source of its search (the web search, Google News, the feeds of outlets) is switched
+  on or off with `library.manage`. It is a new version of the bot's settings, saved as its owner's, so that a run reads it at once and the owner
+  sees it in their own page.
+- **The outlets** of the library, on the page Search (`library.manage` or `outlets.manage` opens it): a search by a part of the domain, which of
+  them by their feed (any, with, without, whose feed does not answer), and for each its state, the bots that use it, the runs that kept its items,
+  and its feed. With `outlets.manage` an outlet is switched off, so that no run uses it and none adds it again, or on, which makes it a source of the library that waits for its review again. With `library.manage` an admin gives an outlet a feed by an HTTPS address, which no search replaces and the daily check reads,
+  takes its feed away (the feed stays in the library, and no search gives another), or asks for a search of the feed of an outlet that has
+  none or none that answers, which a runner makes out of its week ([search](./search.md#the-search-run)). Each change is in the audit log
+  (which keeps the host of a feed, not its address). The outlets a user keeps private are not listed. The user who added an outlet is told when an admin switches it off, as of a rejection; the page shows a feed an admin has just given as not read by the check yet, until the daily check has read it.
+
+## The library of sources
+
+The page **Library** (`library.manage` or `library.review` opens it) lists the entries of the [library](./source-library.md): the sources (sites), the feeds and the outlets,
+by address, with a search by a part of the address or the name, a filter by kind, and a filter by state: those that wait for the review (what the page
+shows first), the approved, the rejected, and the feeds that do not answer. The sources a user keeps private are never listed. Each entry shows its
+name, its kind, whether a user added it (never which user), its state, whether the library suggests it to the bots now, its tags (topics, country,
+language and kind of content), the bots that use it, and for a feed whether the daily check reads it (and how many checks it has missed in a row, and
+when it was read last) or has not read it yet.
+
+- **Approve or reject** (`library.review`): an admin approves an entry so that it is suggested to every bot, or rejects it so that it is suggested to
+  none. Either is possible from any other state, so that a decision can be changed; an entry in the state asked for is left alone. A rejected outlet
+  is an outlet that is off, and a rejected entry stays in the sets of the bots that already hold it. The user who added the entry is told
+  of the change ([notifications](./notifications.md#for-a-user)), and nobody is told of an entry no user added.
+- **Edit** (`library.manage`): the name, the address and the tags of an entry, each alone or together. The tags are set whole: up to five topics, a country, a language and a kind of content, each of which may be empty. The address is normalized as when a user adds it (a feed is an HTTPS address, a site a domain); the address of an outlet is its domain and is not changed here, and an address that another public entry of the same kind has is refused. A feed at a new address has not been read: the next daily check reads it, and what the old address missed does not count against it.
+
+Each decision and each edit is in the audit log (an edit keeps the host of a new address, never the address).
 
 ## Clearing a run
 
@@ -174,7 +210,7 @@ another state since, it shows the run again.
    kept, and in which topics, is counted again from the records of the runs that are left.
 3. The check: the store is asked what still has the run's id, and the answer says that nothing is left, or what is.
 
-**In the service.** The run's outlets are the bot's own uses of the library's entries (the entry itself is never deleted, other bots may use it). The confirmation is kept by the API process, so a restart shows the run again. A message that cannot be deleted leaves its reason on the delivery's error, which the run's page shows, and a failure that may pass (a limit of requests) is tried again by the queue.
+**In the service.** The run's outlets are the bot's own uses of the library's entries (the entry itself is never deleted, other bots may use it). The confirmation is kept by the API process, so a restart shows the run again. A message that cannot be deleted leaves its reason on the delivery's error, which the run's page shows, and a failure that may pass (a limit of requests) is tried again by the queue. The admin who confirmed the clearing is told in the bell what came of it, once the runner has done it ([what a clearing, a resend and a take-down say](./publishing.md#what-a-resend-a-take-down-and-a-clearing-say)): how many messages came down and that nothing is left, or why nothing was deleted.
 
 **The outlets.** Each outlet holds the id of the run that added it. One that an admin has changed since (switched it off or on, or added or
 removed its feed) stays, and so does one that the other runs alone would have added. An outlet that stays loses the id.

@@ -1,0 +1,167 @@
+import { HttpException, NotFoundException, UnprocessableEntityException } from '@nestjs/common'
+import { API_ERROR_CODE, AUDIT_ACTION, AUDIT_TARGET, PERMISSION, SITE_TEXT_SCOPE } from '@quaerentor/contracts'
+import { auditedOf, requiredOf } from '../../src/access/index.js'
+import type { FileStorage } from '../../src/accounts/index.js'
+import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
+import {
+  PhotoRefused,
+  SITE_CONTENT,
+  SiteContent,
+  SiteContentHidden,
+  TextOutsideGroup
+} from '../../src/site/application/site-content.js'
+import { PrismaSiteDocuments } from '../../src/site/infrastructure/prisma-site-documents.js'
+import { AdminSiteContentController } from '../../src/site/interfaces/admin-site-content.controller.js'
+import { rethrowSiteError } from '../../src/site/interfaces/site-error.js'
+import { SiteWordsController } from '../../src/site/interfaces/site-words.controller.js'
+import { SiteModule } from '../../src/site/site.module.js'
+import { FileStorageUnavailable } from '../../src/accounts/application/file-storage.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const ADMIN = '00000000-0000-4000-8000-0000000000a1'
+const AT = new Date('2026-12-23T10:00:00Z')
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1]).toString('base64')
+const call = (params: Record<string, string>, body: unknown): never =>
+  ({ params, body, answer: null, note: {} }) as never
+
+describe('the store and the routes of the words of the website (task 14.10)', () => {
+  let database: Database
+  let drop: () => Promise<void>
+  const kept = new Map<string, Uint8Array>()
+  const files: FileStorage = {
+    put: (key, bytes) => Promise.resolve(void kept.set(key, bytes)),
+    get: (key) => Promise.resolve(kept.get(key) ?? null),
+    delete: (key) => Promise.resolve(void kept.delete(key))
+  }
+  const logger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
+  const gate = { accessFor: () => Promise.resolve({ entries: [] }) }
+  const content = (): SiteContent =>
+    new SiteContent(new PrismaSiteDocuments(database), files, gate, { now: () => AT }, logger)
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('site_words')
+    drop = test.drop
+    await migrateDatabase(test.url)
+    database = createDatabase(test.url)
+  })
+
+  beforeEach(async () => {
+    await database.siteDocument.deleteMany()
+    await database.user.deleteMany()
+  })
+
+  afterAll(async () => {
+    await database.$disconnect()
+    await drop()
+  })
+
+  it('keeps a document in one row, the last change over the one before, and none for no one', async () => {
+    const documents = new PrismaSiteDocuments(database)
+    expect(await documents.all()).toEqual([])
+    await documents.save({ key: 'questions', document: { entries: null }, changedAt: AT, changedBy: ADMIN })
+    await documents.save({ key: 'questions', document: { entries: [] }, changedAt: AT, changedBy: null })
+
+    expect(await documents.all()).toEqual([
+      { key: 'questions', document: { entries: [] }, changedAt: AT, changedBy: null }
+    ])
+    expect(await database.siteDocument.count()).toBe(1)
+  })
+
+  it('names the emails of the admins who still have an account, and none for no one', async () => {
+    const documents = new PrismaSiteDocuments(database)
+    await database.user.create({
+      data: { id: ADMIN, email: 'admin@example.com', language: 'en', timeZone: 'UTC', createdAt: AT }
+    })
+
+    expect(await documents.emailsOf([])).toEqual(new Map())
+    expect(await documents.emailsOf([ADMIN, '00000000-0000-4000-8000-0000000000a2'])).toEqual(
+      new Map([[ADMIN, 'admin@example.com']])
+    )
+  })
+
+  it('is made over the store and the files by the provider of the module', () => {
+    const providers = Reflect.getMetadata('providers', SiteModule) as {
+      provide: unknown
+      useFactory?: (...services: unknown[]) => unknown
+    }[]
+    const provider = providers.find((each) => each.provide === SITE_CONTENT)
+
+    expect(provider?.useFactory?.(database, files, gate, { now: () => AT }, logger)).toBeInstanceOf(SiteContent)
+  })
+
+  it('names the permission and the audit action of each route of the admin area, and what each is done to', () => {
+    const controller = AdminSiteContentController
+    const route = (name: string): object => Reflect.get(controller.prototype, name) as object
+    for (const name of ['read', 'saveTexts', 'saveQuestions', 'saveTestimonials', 'uploadPhoto']) {
+      expect(requiredOf(controller, route(name))).toEqual([PERMISSION.ContentManage])
+    }
+    expect(auditedOf(route('read'))).toBeUndefined()
+
+    const texts = auditedOf(route('saveTexts'))
+    expect(texts?.action).toBe(AUDIT_ACTION.SiteTexts)
+    expect(texts?.of(call({ scope: 'landing' }, { texts: { 'Landing.a.b': { en: 'Words' } } }))).toEqual({
+      type: AUDIT_TARGET.Content,
+      id: 'texts:landing',
+      change: { keys: ['Landing.a.b'] }
+    })
+    expect(texts?.of(call({}, { texts: {} }))).toMatchObject({ id: 'texts:' })
+    expect(auditedOf(route('saveQuestions'))?.action).toBe(AUDIT_ACTION.SiteQuestions)
+    expect(auditedOf(route('saveQuestions'))?.of(call({}, { entries: [{}, {}] }))).toEqual({
+      type: AUDIT_TARGET.Content,
+      id: 'questions',
+      change: { entries: 2 }
+    })
+    expect(auditedOf(route('saveTestimonials'))?.of(call({}, { entries: null }))).toMatchObject({
+      id: 'testimonials',
+      change: { entries: null }
+    })
+    expect(auditedOf(route('uploadPhoto'))?.action).toBe(AUDIT_ACTION.SitePhoto)
+    expect(auditedOf(route('uploadPhoto'))?.of(call({}, {}))).toMatchObject({ id: 'photo' })
+  })
+
+  it('answers the admin routes, a group that is not one with 404 and a key out of its group with 422', async () => {
+    const admin = new AdminSiteContentController(content())
+    const user = { id: ADMIN } as never
+
+    expect((await admin.read()).changes.landing).toBeNull()
+    const saved = await admin.saveTexts('landing', { texts: { 'Landing.how.title': { en: 'A' } } }, user)
+    expect(saved.changedAt).toBe(AT.toISOString())
+    expect((await admin.read()).landing.texts).toEqual({ 'Landing.how.title': { en: 'A' } })
+    expect(() => admin.saveTexts('other', { texts: {} }, user)).toThrow(NotFoundException)
+    await expect(admin.saveTexts('landing', { texts: { 'Cabinet.x': { en: 'A' } } }, user)).rejects.toThrow(
+      UnprocessableEntityException
+    )
+    await admin.saveQuestions({ entries: [] }, user)
+    await admin.saveTestimonials({ entries: null }, user)
+    const { key } = await admin.uploadPhoto({ image: JPEG })
+    expect(kept.has(key)).toBe(true)
+    await expect(admin.uploadPhoto({ image: 'AAAA' })).rejects.toMatchObject({
+      response: { code: API_ERROR_CODE.ImageRefused }
+    })
+  })
+
+  it('answers the words to everyone, the social project’s only to those who may open it, and a photo with its headers', async () => {
+    const words = new SiteWordsController(content())
+
+    expect(await words.read('landing', { headers: {} })).toEqual({ texts: {}, questions: null, testimonials: null })
+    expect(() => words.read('other', { headers: {} })).toThrow(NotFoundException)
+    await expect(words.read(SITE_TEXT_SCOPE.SocialProject, { headers: {} })).rejects.toThrow(NotFoundException)
+
+    const { key } = await content().uploadPhoto(JPEG)
+    const headers: Record<string, string> = {}
+    const response = { setHeader: (name: string, value: string): void => void (headers[name] = value) }
+    const file = await words.photo(key.slice('site/'.length), response)
+    expect(file.getHeaders().type).toBe('image/jpeg')
+    expect(headers['cache-control']).toBe('public, max-age=31536000, immutable')
+    expect(headers['x-content-type-options']).toBe('nosniff')
+    await expect(words.photo('nothing.jpg', response)).rejects.toThrow(NotFoundException)
+  })
+
+  it('throws each failure of the words as the answer of the contract, and what it does not know as it is', () => {
+    expect(() => rethrowSiteError(new SiteContentHidden())).toThrow(NotFoundException)
+    expect(() => rethrowSiteError(new TextOutsideGroup('x'))).toThrow(UnprocessableEntityException)
+    expect(() => rethrowSiteError(new PhotoRefused())).toThrow(HttpException)
+    expect(() => rethrowSiteError(new FileStorageUnavailable('down'))).toThrow(HttpException)
+    expect(() => rethrowSiteError(new Error('other'))).toThrow('other')
+  })
+})

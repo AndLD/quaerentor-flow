@@ -32,6 +32,7 @@ describe('what cannot be switched off', () => {
     expect(locked).toEqual([
       NOTIFICATION_KIND.AccountBlocked,
       NOTIFICATION_KIND.TermsChanged,
+      NOTIFICATION_KIND.TermsChangeCancelled,
       ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Security],
       ...NOTIFICATION_KINDS_OF[NOTIFICATION_GROUP.Service].filter((kind) => kind !== NOTIFICATION_KIND.AdminNotice),
       NOTIFICATION_KIND.ServiceDown
@@ -68,6 +69,16 @@ describe('the rules of delivery', () => {
     expect(isNotificationOn(run, Email, none)).toBe(true)
     expect(isNotificationOn(published, App, none)).toBe(true)
     expect(isNotificationOn(published, Email, none)).toBe(false)
+    // The answers to a request to the runner (I-115) are in the bell; the email only when a person chooses it
+    for (const answer of [
+      NOTIFICATION_KIND.PostResent,
+      NOTIFICATION_KIND.PostTakenDown,
+      NOTIFICATION_KIND.RunCleared
+    ]) {
+      expect(isNotificationOn(answer, App, none)).toBe(true)
+      expect(isNotificationOn(answer, Email, none)).toBe(false)
+      expect(isNotificationOn(answer, Email, { groups: {}, events: { [answer]: true } })).toBe(true)
+    }
     expect(isNotificationOn(NOTIFICATION_KIND.UserJoined, App, none)).toBe(true)
     expect(isNotificationOn(NOTIFICATION_KIND.UserJoined, Email, none)).toBe(false)
   })

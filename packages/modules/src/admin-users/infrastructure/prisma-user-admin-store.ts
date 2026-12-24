@@ -122,6 +122,18 @@ export class PrismaUserAdminStore implements UserAdminStore {
     })
   }
 
+  async identityOf(userId: string): ReturnType<UserAdminStore['identityOf']> {
+    const row = await this.database.user.findUnique({
+      where: { id: userId },
+      select: { subject: true, googleOnly: true, _count: { select: { roles: true } } }
+    })
+    return row === null ? null : { subject: row.subject, googleOnly: row.googleOnly, admin: row._count.roles > 0 }
+  }
+
+  async recordAuthenticatorOff(userId: string): Promise<void> {
+    await this.database.user.updateMany({ where: { id: userId }, data: { authenticator: false } })
+  }
+
   async setTestClosed(userId: string, closed: boolean, at: Date): Promise<boolean> {
     if (!closed) return (await this.database.testClosure.deleteMany({ where: { userId } })).count > 0
     const made = await this.database.testClosure.createMany({ data: { userId, closedAt: at }, skipDuplicates: true })

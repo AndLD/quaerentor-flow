@@ -94,6 +94,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-102](./I-102.md) | The service's own alarms never reach the alarm chat in production, because a deployment does not give the API the chat's two values | Unclassified | 1 | — |
 | [I-103](./I-103.md) | Some notifications that the specification promises are never sent, old ones are never deleted, and a user's export leaves them out | Unclassified | 3 | — |
 | [I-104](./I-104.md) | The check "service deployment" fails now and then because port 443 of the runner is in use | Unclassified | 1 | — |
+| [I-105](./I-105.md) | Many failed sign-ins on one account are told to no one | Unclassified | 2 | — |
 | [I-106](./I-106.md) | One post that Telegram refuses to delete stops the retention for every later post of every bot | Unclassified | 1 | — |
 | [I-107](./I-107.md) | A run that never ends keeps its bot from running again | Unclassified | 2 | — |
 | [I-108](./I-108.md) | An overload of the model during the writing of a post fails the run instead of publishing the post without emoji and summary | Unclassified | 1 | — |
@@ -102,11 +103,15 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-111](./I-111.md) | The article that a search fixed item was filled from can be listed again as news in the same post | Unclassified | 1 | — |
 | [I-112](./I-112.md) | A run does not name the sources that failed, the fixed items left out, or why the footer's line fell back | Unclassified | 3 | — |
 | [I-113](./I-113.md) | The retention never deletes a post sent while it was off, and a changed period does not reach the posts already sent | Unclassified | 2 | — |
+| [I-114](./I-114.md) | A bot's user has no statistics | Unclassified | 3 | — |
+| [I-115](./I-115.md) | A clearing, a resend and a take-down answer that they are queued and never say what happened | Unclassified | 2 | — |
+| [I-116](./I-116.md) | The record of a run's candidates cannot be switched off and is never cleaned up by age | Unclassified | 1 | — |
 | [I-117](./I-117.md) | The test `sign-in-devices.test.ts` fails now and then in the pre-push gate | Unclassified | 1 | — |
 | [I-119](./I-119.md) | The cap of a post's items is 100, below the 333 of the owner's bot, whose copy is refused | Unclassified | 2 | — |
 | [I-120](./I-120.md) | A long post is sent to Telegram without pacing, so Telegram may refuse its last messages | Unclassified | 2 | — |
 | [I-122](./I-122.md) | Drop the column `deliveries.retention_days`, which nothing reads or writes since I-113 | Unclassified | 1 | — |
 | [I-123](./I-123.md) | The push gate does not run `check:boundaries`, so a pull request that passed it locally fails on it in CI | Unclassified | 1 | — |
+| [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | 3 | — |
 | [I-125](./I-125.md) | "Run now" pressed while a preview is still writing is skipped, while the cabinet says the run started | Unclassified | 2 | — |
 | [I-126](./I-126.md) | The list of a bot's runs shows the times in UTC, not in the account's time zone | Unclassified | 1 | — |
 | [I-127](./I-127.md) | The audit log of production is empty, and nothing tells who started two previews of a bot | Unclassified | 2 | — |
@@ -136,6 +141,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-151](./I-151.md) | The post written for a channel's test outlives the bot's retention: only its delivery is deleted | Unclassified | 1 | — |
 | [I-152](./I-152.md) | Users' acceptances of the legal texts are neither in their data export nor seen by the admins | Unclassified | 2 | — |
 | [I-153](./I-153.md) | `POST /sign-up` has no limit of its own beyond Cognito's | Unclassified | 1 | — |
+| [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | 2 | — |
 | [I-155](./I-155.md) | The legal pages read new settings (`LEGAL_OWNER_*`, with a postal address) instead of the two the owner prepared | Unclassified | 1 | — |
 | [I-156](./I-156.md) | The CI's "static checks" run out of memory in `eslint` now and then, so a green change needs reruns | Unclassified | 1 | — |
 | [I-157](./I-157.md) | `flow-waves --plan` proposes narrow rows by whole apps, against the procedure's wide rows | Unclassified | 2 | — |
@@ -151,4 +157,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-168](./I-168.md) | Two retry tests of Tavily depend on the speed of the machine | Unclassified | 1 | — |
 | [I-169](./I-169.md) | Three tests fail now and then on a busy machine: the items form, the migrations and the edge's `www` redirect | Unclassified | 1 | — |
 | [I-170](./I-170.md) | `worktrees-clear` never frees a finished worktree while the app is open: it takes the app's wrapper process for a use | Unclassified | 1 | — |
+| [I-171](./I-171.md) | Production does not send the key that resets a person's multi-factor sign-in | Unclassified | 1 | — |
 <!-- issue-queue:end -->

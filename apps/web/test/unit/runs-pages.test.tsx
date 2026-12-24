@@ -10,6 +10,7 @@ const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), pr
 const mockRuns = jest.fn()
 const mockRun = jest.fn()
 const mockSetup = jest.fn()
+const mockStatistics = jest.fn()
 
 jest.mock('../../src/lib/session/read-session', () => ({
   readSession: () => Promise.resolve({ access: 'active', eraseAt: null, timeZone: 'UTC' })
@@ -19,6 +20,7 @@ jest.mock('../../src/lib/bots/read-runs', () => ({
   readRuns: () => mockRuns() as unknown,
   readRun: () => mockRun() as unknown
 }))
+jest.mock('../../src/lib/bots/read-statistics', () => ({ readBotStatistics: () => mockStatistics() as unknown }))
 jest.mock('next-intl/server', () => ({
   getTranslations: (namespace: string) => {
     const { createTranslator } = jest.requireActual<typeof import('next-intl')>('next-intl')
@@ -103,6 +105,21 @@ beforeEach(() => {
   mockSetup.mockResolvedValue({ id: BOT_ID, name: 'News' })
   mockRuns.mockResolvedValue([run, { ...run, id: 'r2', state: 'skipped', skipReason: 'limit' }])
   mockRun.mockResolvedValue(detail)
+  mockStatistics.mockResolvedValue({
+    periods: {
+      today: { found: 9, taken: 4, published: 2, rejected: 1, deleted: 1 },
+      last7Days: { found: 19, taken: 14, published: 12, rejected: 1, deleted: 1 },
+      last30Days: { found: 29, taken: 24, published: 22, rejected: 1, deleted: 1 }
+    },
+    channels: [
+      {
+        chat: '@news',
+        today: { published: 2, deleted: 1 },
+        last7Days: { published: 12, deleted: 1 },
+        last30Days: { published: 22, deleted: 1 }
+      }
+    ]
+  })
 })
 
 describe("a bot's runs", () => {
@@ -144,8 +161,32 @@ describe("a bot's runs", () => {
     expect(screen.getByText('No runs yet')).toBeVisible()
   })
 
+  it('come with the statistics of the bot, by period and by channel', async () => {
+    renderIn('en', await RunsPage({ params }))
+
+    const statistics = screen.getByRole('region', { name: 'Statistics' })
+    const rows = within(within(statistics).getByRole('table', { name: 'By period' })).getAllByRole('row')
+    expect(rows[1]).toHaveTextContent('News found')
+    expect(rows[1]).toHaveTextContent('9')
+    expect(rows[3]).toHaveTextContent('Posts published')
+    expect(rows[3]).toHaveTextContent('22')
+    expect(
+      within(within(statistics).getByRole('table', { name: 'By channel' })).getAllByRole('row')[1]
+    ).toHaveTextContent('@news')
+  })
+
+  it('show no table of channels while no post has reached one', async () => {
+    mockStatistics.mockResolvedValue({ ...((await mockStatistics()) as object), channels: [] })
+    renderIn('en', await RunsPage({ params }))
+
+    expect(screen.queryByRole('table', { name: 'By channel' })).not.toBeInTheDocument()
+  })
+
   it('are not found for a bot of another user', async () => {
     mockSetup.mockResolvedValue(null)
+    await expect(RunsPage({ params })).rejects.toThrow('NOT FOUND')
+    mockSetup.mockResolvedValue({ id: BOT_ID, name: 'News' })
+    mockStatistics.mockResolvedValue(null)
     await expect(RunsPage({ params })).rejects.toThrow('NOT FOUND')
     mockRun.mockResolvedValue(null)
     await expect(RunPage({ params })).rejects.toThrow('NOT FOUND')

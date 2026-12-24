@@ -9,6 +9,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { bodyOf, fieldsOf, LimitFields } from '@/components/admin/limit-fields'
 import { LimitPresetsCard } from '@/components/admin/limit-presets-card'
+import { UserSecurityCard } from '@/components/admin/user-security-card'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
@@ -19,6 +20,7 @@ import { useZonedTime } from '@/lib/time/use-zoned-time'
 export interface UserRights {
   readonly manage: boolean
   readonly limits: boolean
+  readonly security: boolean
 }
 
 /** A user's page: who they are, their bots and usage, the block, and the limits an admin raised for them. */
@@ -106,6 +108,7 @@ export function UserPanel({
         </ul>
       </SettingsCard>
       <AccessCard detail={detail} canManage={rights.manage} onChanged={setDetail} />
+      {rights.security && <UserSecurityCard user={user} />}
       <TestModeCard detail={detail} canChange={rights.limits} onChanged={setDetail} />
       {rights.limits && (
         <LimitsCard

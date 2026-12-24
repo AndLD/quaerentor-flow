@@ -3,9 +3,12 @@ import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
 /** What a bot of the visitor takes from the library, or nothing when the visitor has no such bot. */
-export async function readBotSources(botId: string): Promise<BotSource[] | null> {
+export async function readBotSources(botId: string, inDraft = false): Promise<BotSource[] | null> {
   const api = await createServerApi()
-  const answer = await api.GET('/bots/{botId}/sources', { params: { path: { botId } } })
+  const params = { params: { path: { botId } } }
+  const answer = await (inDraft
+    ? api.GET('/bots/{botId}/draft/sources', params)
+    : api.GET('/bots/{botId}/sources', params))
   if (answer.response.status === 404) return null
   return (await answerOf(answer, "a bot's sources")).sources
 }

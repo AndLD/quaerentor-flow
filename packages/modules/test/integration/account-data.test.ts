@@ -100,6 +100,19 @@ describe('the data of an account', () => {
           data: { botId, version, configuration: { name: named('configuration') }, createdAt: at }
         })
       }
+      // The draft of the first bot's settings (task 21.15)
+      if (n === 1) {
+        await database.botDraft.create({
+          data: {
+            botId,
+            baseVersion: 2,
+            revision: 3,
+            configuration: { name: named('draft') },
+            createdAt: at,
+            updatedAt: at
+          }
+        })
+      }
       await database.botSecret.create({
         data: {
           botId,
@@ -213,6 +226,7 @@ describe('the data of an account', () => {
       limitOverrides: await database.userLimitOverride.count(),
       bots: await database.bot.count(),
       botVersions: await database.botVersion.count(),
+      botDrafts: await database.botDraft.count(),
       botSecrets: await database.botSecret.count(),
       requestSecrets: await database.requestSecret.count(),
       runs: await database.run.count(),
@@ -302,6 +316,14 @@ describe('the data of an account', () => {
       ])
       const [bot] = data.bots
       expect(bot?.versions.map(({ version }) => version)).toEqual([1, 2])
+      expect(bot?.draft).toEqual({
+        baseVersion: 2,
+        revision: 3,
+        createdAt: at.toISOString(),
+        updatedAt: at.toISOString(),
+        configuration: { name: 'draft of a' }
+      })
+      expect(data.bots[1]?.draft).toBeUndefined()
       expect(bot?.runs).toHaveLength(1)
       expect(bot?.runs[0]).toMatchObject({
         trigger: 'scheduled',
@@ -468,6 +490,7 @@ describe('the data of an account', () => {
         limitOverrides: 1,
         bots: 2,
         botVersions: 4,
+        botDrafts: 1,
         botSecrets: 2,
         requestSecrets: 2,
         runs: 2,

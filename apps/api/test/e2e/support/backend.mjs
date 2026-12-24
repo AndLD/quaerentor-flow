@@ -170,8 +170,9 @@ try {
       }
       const job = query.get('deadJob')
       if (job !== null) {
-        const search = stageQueue('search', RUNNER_GROUP)
-        await queue.send(search, { broken: true }, { id: job })
+        // The dashboard's specs break the search queue; the specs of the queues' page break the writing one, which nothing else does
+        const stage = stageQueue(query.get('stage') ?? 'search', RUNNER_GROUP)
+        await queue.send(stage, { broken: true }, { id: job })
         return
       }
       // A key of the service that has used its whole cap: it is never picked, so it takes nothing from the specs' test runs (21.7)
@@ -246,6 +247,9 @@ try {
       COGNITO_CLIENT_ID: cognito.clientId,
       COGNITO_CLIENT_SECRET: cognito.clientSecret,
       COGNITO_ENDPOINT: cognito.url,
+      // The stub takes any key: the reset of a person's multi-factor sign-in is the pool administrator's call (task 13.11)
+      COGNITO_ADMIN_ACCESS_KEY_ID: 'AKIAEXAMPLE',
+      COGNITO_ADMIN_SECRET_ACCESS_KEY: 'not-a-secret',
       COGNITO_DOMAIN: cognito.url,
       SITE_URL,
       FILES_ENDPOINT: files.url,

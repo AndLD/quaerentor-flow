@@ -30,13 +30,11 @@ the `Reported:` line of the issue that holds it.
 | [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | C2 | 5 | ⬜ | — |
 | [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | C2 | 3 | ⬜ | — |
 | [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | C2 | 2 | ⬜ | — |
-| [I-105](./I-105.md) | Many failed sign-ins on one account are told to no one | Unclassified | C2 | 2 | ⬜ | — |
-| [I-114](./I-114.md) | A bot's user has no statistics | Unclassified | C2 | 3 | ⬜ | — |
-| [I-115](./I-115.md) | A clearing, a resend and a take-down answer that they are queued and never say what happened | Unclassified | C2 | 2 | ⬜ | — |
-| [I-116](./I-116.md) | The record of a run's candidates cannot be switched off and is never cleaned up by age | Unclassified | C1 | 1 | ⬜ | — |
 | [I-118](./I-118.md) | The plan index names `0.1.0-dev.1` as the current release | Unclassified | C1 | 1 | 🟡 | — |
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
-| [I-124](./I-124.md) | No job re-encrypts the stored secrets to a new key pair, which record 0008 promises | Unclassified | C2 | 3 | ⬜ | — |
-| [I-154](./I-154.md) | A new version of the legal texts redirects users to accept it, but nobody is told that it changed | Unclassified | C1 | 2 | ⬜ | — |
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
+| [I-172](./I-172.md) | The notice of a blocked data request shows its reason as an English code, and nothing caps the notices of a day | Unclassified | C2 | 2 | ⬜ | — |
+| [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | C2 | 2 | ⬜ | — |
+| [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
+| [I-175](./I-175.md) | The workflow that updates pull requests leaves the generated API client behind | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

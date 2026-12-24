@@ -2,13 +2,15 @@ import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
-import { BOT_COPIES, BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
+import { BOT_COPIES, BOT_DRAFTS, BOTS, type BotDrafts, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
 import { DATA_REQUESTS, type DataRequests, OUTLETS_OF_BOTS, SearchSourcesModule } from '../search/index.js'
 import { GeminiModels, type GeminiSettings } from '../writing/index.js'
 import { BOT_LIBRARY, BotLibrary } from './application/bot-library.js'
+import { LIBRARY_ADMIN, LibraryAdmin } from './application/library-admin.js'
+import { LIBRARY_REVIEW, LibraryReview } from './application/library-review.js'
 import { CheckFeeds } from './application/check-feeds.js'
 import { FindFeeds } from './application/find-feeds.js'
 import { FindOutlets } from './application/find-outlets.js'
@@ -19,10 +21,14 @@ import { ProposeTags } from './application/propose-tags.js'
 import { CHECK_FEEDS, FIND_FEEDS, FIND_OUTLETS, PROPOSE_TAGS } from './application/tokens.js'
 import { GuardedFeedProbe } from './infrastructure/guarded-feed-probe.js'
 import { HomepageFeedFinder } from './infrastructure/homepage-feed-finder.js'
+import { PrismaLibraryAdminStore } from './infrastructure/prisma-library-admin-store.js'
 import { PrismaLibraryRepository } from './infrastructure/prisma-library-repository.js'
+import { PrismaLibraryReviewStore } from './infrastructure/prisma-library-review-store.js'
 import { PrismaOutletRepository } from './infrastructure/prisma-outlet-repository.js'
 import { LibraryConsumer } from './interfaces/library.consumer.js'
+import { LibraryAdminController } from './interfaces/library-admin.controller.js'
 import { LibraryController } from './interfaces/library.controller.js'
+import { LibraryReviewController } from './interfaces/library-review.controller.js'
 
 const libraryProvider = {
   provide: LIBRARY,
@@ -47,18 +53,39 @@ class LibraryCopiesModule {}
 
 /**
  * The API's part of the library: the facade that adds, reviews and suggests the sources, the schedules of the work on the feeds, and the
- * routes of the cabinet's choice of a bot's sources (task 12.15).
+ * routes of the cabinet's choice of a bot's sources (task 12.15), the admin area's search: the sources of a bot, the outlets and their feeds
+ * (task 13.6), and the review of the library (task 13.13).
  */
 @Module({
   imports: [AccountsModule, BotsModule, LibraryCopiesModule],
-  controllers: [LibraryController],
+  controllers: [LibraryController, LibraryAdminController, LibraryReviewController],
   providers: [
     libraryProvider,
     {
+      provide: LIBRARY_ADMIN,
+      useFactory: (bots: Bots, database: Database, queue: JobQueue, clock: Clock, notifier: Notifier) =>
+        new LibraryAdmin(
+          new PrismaLibraryAdminStore(database),
+          new PrismaLibraryRepository(database),
+          bots,
+          queue,
+          clock,
+          randomUUID,
+          notifier
+        ),
+      inject: [BOTS, DATABASE, JOB_QUEUE, CLOCK, NOTIFIER]
+    },
+    {
+      provide: LIBRARY_REVIEW,
+      useFactory: (database: Database, notifier: Notifier, clock: Clock) =>
+        new LibraryReview(new PrismaLibraryReviewStore(database), notifier, clock),
+      inject: [DATABASE, NOTIFIER, CLOCK]
+    },
+    {
       provide: BOT_LIBRARY,
-      useFactory: (bots: Bots, library: Library, database: Database, clock: Clock) =>
-        new BotLibrary(bots, library, new PrismaLibraryRepository(database), clock),
-      inject: [BOTS, LIBRARY, DATABASE, CLOCK]
+      useFactory: (bots: Bots, drafts: BotDrafts, library: Library, database: Database, clock: Clock) =>
+        new BotLibrary(bots, drafts, library, new PrismaLibraryRepository(database), clock),
+      inject: [BOTS, BOT_DRAFTS, LIBRARY, DATABASE, CLOCK]
     }
   ],
   exports: [LIBRARY]

@@ -65,7 +65,7 @@ export function SidebarShell({ title, items, userMenu, children }: SidebarShellP
                   <MenuIcon />
                 </Button>
               </SheetTrigger>
-              <SheetContent closeLabel={t('close')}>
+              <SheetContent closeLabel={t('close')} className="overflow-y-auto">
                 <SheetTitle>
                   <Brand />
                 </SheetTitle>

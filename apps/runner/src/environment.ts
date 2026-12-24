@@ -7,7 +7,7 @@ import {
   type StageConcurrency
 } from '@quaerentor/kernel'
 import type { ServiceBotSettings } from '@quaerentor/modules/nest'
-import { runSettingsEnvironment } from '@quaerentor/modules/runs'
+import { type RunSettings, runSettingsEnvironment, runSettingsOf } from '@quaerentor/modules/runs'
 import { z } from 'zod'
 
 /** Jobs wait for answers most of the time, so several fit in the runner; the bound keeps them within its memory and its store's connections. */
@@ -29,6 +29,9 @@ export const environmentSchema = z.object({
   SECRETS_PUBLIC_KEY: z.string().default(''),
   SECRETS_PRIVATE_KEYS: z.string().default(''),
   ...runSettingsEnvironment,
+  /** The clean-up of the records of the candidates of finished runs (I-116): off unless set, and the age in days it deletes past. */
+  CANDIDATES_CLEANUP_ENABLED: z.enum(['true', 'false']).default('false'),
+  CANDIDATES_CLEANUP_DAYS: z.coerce.number().int().positive().default(30),
   /** Tavily's API, which the search stage asks with each user's key. */
   TAVILY_API_URL: z.url().default('https://api.tavily.com'),
   /** Gemini's API and the names of its models, which the writing stage asks with each user's key; the second is asked when the first is not available. */
@@ -59,6 +62,16 @@ export const serviceBotOf = (environment: z.infer<typeof environmentSchema>): Se
     (environment.SERVICE_TELEGRAM_POLL === '' && environment.RUNNER_GROUP === DEFAULT_RUNNER_GROUP),
   siteUrl: environment.SITE_URL
 })
+
+/** The settings of the runs of this runner: the environment of the runs, and the age of the clean-up of the candidates while it is on. */
+export function runSettingsOfRunner(environment: z.infer<typeof environmentSchema>): RunSettings {
+  return {
+    ...runSettingsOf(environment),
+    ...(environment.CANDIDATES_CLEANUP_ENABLED === 'true' && {
+      candidatesCleanupDays: environment.CANDIDATES_CLEANUP_DAYS
+    })
+  }
+}
 
 /** The setting of each stage, as the modules take it. */
 export function stageConcurrencyOf(environment: z.infer<typeof environmentSchema>): StageConcurrency {

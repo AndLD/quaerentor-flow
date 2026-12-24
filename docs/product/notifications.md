@@ -13,11 +13,13 @@ Grouped as the settings group them:
 - **Bots and runs:** a post waits for [review](./publishing.md#review-before-publishing); a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
   destination; a post that [reached a channel only in part](./publishing.md#a-post-that-reached-a-destination-only-in-part), with the channel,
   how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures;
-  the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told.
+  the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told; and what came of a
+  resend, a take-down or a clearing of a run that the person asked for ([publishing](./publishing.md#what-a-resend-a-take-down-and-a-clearing-say)), for an admin too, who acts on
+  another user's bot.
 - **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent);
-  a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md).
-- **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, and a reminder before the erasure; a
-  data export ready; the terms of use or the privacy policy changed; a reply or a new status of a problem the user reported; and, in Telegram
+  a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md) (an outlet an admin switches off is told as rejected).
+- **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, cancelled by an admin, and a reminder before the erasure; a
+  data export ready; a new version of the terms of use, the privacy policy or the cookie notice, or a version that was told cancelled before it took effect ([the versions](./website.md#the-legal-pages)); a reply or a new status of a problem the user reported; and, in Telegram
   only, a [reminder](./accounts.md#the-cabinet) to go on with a first setup or a guide that stopped half way.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or
   unlinked; signed out everywhere.
@@ -32,7 +34,7 @@ Grouped as the settings group them:
 - scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident);
 - a free tier near its limit; a resource near its limit (the database's space, the machine's memory or disk);
 - a data request blocked by the guards;
-- many failed sign-ins on one account; roles given or taken;
+- many failed sign-ins on one account (10 refused sign-ins of one email within 15 to 30 minutes, a wrong password or the identity provider's own limit; told once while the refusals go on, and again when many come after a whole 15 minutes with none; at most 5 accounts are told of in 15 minutes; the notice names the account by its id, never an email or an address of the network, and an email with no account is told to no one); roles given or taken;
 - email bounces or complaints rising;
 - a backup or a certificate renewal failed; the domain near its end;
 - a new version deployed, or a deployment that failed; a server that wants a restart;
@@ -61,8 +63,8 @@ the disk) is not sent twice. A message names no person.
 - Users and admins alike switch notifications off by group (bots and runs, keys and sources, account, security, shared bots, service; for an admin also
   the group of the admins' events) and by event, in the website, by email and in Telegram apart (Telegram has a column for the one event it carries, the setup reminder). The page is **Settings, Notifications**, and the bell's list leads to it.
   A group's box switches every event of it that can be switched; an event's own box beats its group's, either way.
-- Without a choice every notification reaches the website; the email too, but for a post published and the admins' events, which are many; and Telegram, the setup reminder.
-- Some cannot be switched off: the security events, the account blocked, the terms changed and a planned maintenance; and for the admins, a
+- Without a choice every notification reaches the website; the email too, but for a post published, the answers to a resend, a take-down or a clearing, and the admins' events, which are many; and Telegram, the setup reminder.
+- Some cannot be switched off: the security events, the account blocked, the legal texts changed (and a change cancelled) and a planned maintenance; and for the admins, a
   service down. They are shown as always on, and reach a person by every channel that carries them. An admin's notice to every user is not one of them.
 - A choice holds for what comes after it; what was kept in the list before stays. The choices go with the account when it is erased, and the alarm chat
   is the admins' own, which no one's choice changes.

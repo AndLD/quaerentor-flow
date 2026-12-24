@@ -90,11 +90,13 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   '(site)/docs': [at('visitor', '/docs')],
   '(site)/docs/[page]': DOC_PAGES.map((page) => at('visitor', `/docs/${page}`)),
   '(site)/plans': [at('visitor', '/plans')],
+  '(site)/cookies': [at('visitor', '/cookies')],
   '(site)/privacy': [at('visitor', '/privacy')],
   '(site)/terms': [at('visitor', '/terms')],
   '(account)/accept-terms': [at('terms', '/accept-terms')],
   '(account)/confirm-email': [at('visitor', '/confirm-email')],
   '(account)/deletion': [at('deleting', '/deletion')],
+  '(account)/maintenance': [at('visitor', '/maintenance')],
   '(account)/reset-password': [at('visitor', '/reset-password')],
   '(account)/sign-in': [
     at('visitor', '/sign-in'),
@@ -120,18 +122,29 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     by('admin', (f) => `/admin/bots/${f.failedBot}/runs/${f.failedRun}`)
   ],
   'admin/content': [at('admin', '/admin/content')],
+  'admin/data-requests': [at('admin', '/admin/data-requests')],
   'admin/dashboard': [at('admin', '/admin/dashboard')],
+  'admin/defaults': [at('admin', '/admin/defaults')],
+  'admin/deletions': [at('admin', '/admin/deletions')],
   'admin/emails': [at('admin', '/admin/emails')],
+  'admin/maintenance': [at('admin', '/admin/maintenance')],
+  'admin/legal': [at('admin', '/admin/legal')],
+  'admin/library': [at('admin', '/admin/library')],
   'admin/notices': [at('admin', '/admin/notices')],
   'admin/posts': [at('admin', '/admin/posts')],
+  'admin/queues': [at('admin', '/admin/queues')],
   'admin/roles': [at('admin', '/admin/roles')],
+  'admin/search': [at('admin', '/admin/search')],
+  'admin/runners': [at('admin', '/admin/runners')],
   'admin/signup': [at('admin', '/admin/signup')],
   'admin/users': [at('admin', '/admin/users')],
+  'admin/website': [at('admin', '/admin/website')],
   'admin/users/[userId]': [by('admin', (f) => `/admin/users/${f.user}`)],
   app: [at('person', '/app'), at('admin', '/app')],
   'app/bots': [at('person', '/app/bots'), at('admin', '/app/bots')],
   'app/bots/[botId]': ofBot(''),
   'app/bots/[botId]/channels': ofBot('/channels'),
+  'app/bots/[botId]/draft': ofBot('/draft'),
   'app/bots/[botId]/items': ofBot('/items'),
   'app/bots/[botId]/post': ofBot('/post'),
   'app/bots/[botId]/runs': ofBot('/runs'),
@@ -338,6 +351,18 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         language,
         `${UNBROKEN[language].repeat(4)} and a long name of a bot that goes on`
       )
+      // A draft of the settings of that bot: the page of the draft, and the editors that show it, are read with it (task 21.15)
+      const live = (await (await page.request.get(`/api/bots/${longBot}`)).json()) as {
+        version: number
+        configuration: { schedule: object }
+      }
+      const drafted = await page.request.put(`/api/bots/${longBot}/draft`, {
+        data: {
+          version: live.version,
+          configuration: { ...live.configuration, schedule: { times: ['06:00', '20:00'] }, itemLimit: 12 }
+        }
+      })
+      expect(drafted.ok()).toBe(true)
       // A bot whose search is refused (the specs' search names an outage): its run fails, as a real one does
       const failing = await makePublishingBot(page, language, 'Energy outage')
       await page.goto(`/${language}/app/bots/${failing.id}`)
@@ -355,6 +380,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const there = await other.newPage()
       await signInThroughApi(there, long)
       const { id: user } = (await (await there.request.get('/api/account')).json()) as { id: string }
+      // The same person asks to delete the account, so that the admin's page of the pending deletions lists a long address (task 13.11)
+      expect((await there.request.post('/api/account/deletion', { data: { password: long.password } })).ok()).toBe(true)
       await other.close()
 
       // An action of an admin, for the audit log to list: the bot of the long name is paused and resumed

@@ -2,6 +2,7 @@ import {
   BOT_STATE,
   type BotConfiguration,
   type CreateBot,
+  DEFAULT_SCHEDULE_TIMES,
   insecureFeedsOf,
   noneLive,
   PAUSE_REASON,
@@ -30,6 +31,9 @@ export interface BotLimits {
   limitsOf(userId: string): Promise<Limits>
 }
 
+/** The schedule a new bot starts with when its request names none: the one an admin set (task 13.14), read at each use; nothing before a first change. */
+export type NewBotSchedule = () => Promise<BotConfiguration['schedule'] | undefined>
+
 /** The token of `Bots` among the providers. */
 export const BOTS = Symbol('Bots')
 
@@ -54,7 +58,8 @@ export class Bots {
     private readonly schedules: BotSchedules,
     private readonly clock: Clock,
     private readonly newId: () => string,
-    private readonly limits: BotLimits
+    private readonly limits: BotLimits,
+    private readonly newBotSchedule: NewBotSchedule = () => Promise.resolve(undefined)
   ) {}
 
   async list(owner: BotOwner): Promise<BotOverview[]> {
@@ -119,7 +124,11 @@ export class Bots {
 
   private async add(owner: BotOwner, request: CreateBot): Promise<Result<StoredBot, LimitBreach>> {
     const limits = await this.limits.limitsOf(owner.id)
-    const configuration = withOwnerDefaults(request.configuration, owner)
+    const configuration = {
+      ...withOwnerDefaults(request.configuration, owner),
+      schedule: request.configuration.schedule ??
+        (await this.newBotSchedule()) ?? { times: [...DEFAULT_SCHEDULE_TIMES] }
+    }
     const limit = breachedLimit(configuration, limits, null)
     if (limit !== null) return failed({ limit })
     const at = this.clock.now()
@@ -167,7 +176,9 @@ export class Bots {
   async update(
     owner: Pick<BotOwner, 'id'>,
     botId: string,
-    request: UpdateBot
+    request: UpdateBot,
+    /** The revision of the draft that this save publishes, which goes in the same transaction. */
+    draftRevision?: number
   ): Promise<Result<StoredBot, BotFailure | LimitBreach>> {
     if (!UUID.test(botId)) return failed(BOT_FAILURE.NotFound)
     const current = await this.repository.find(owner.id, botId)
@@ -179,7 +190,11 @@ export class Bots {
     }
     const limit = breachedLimit(request.configuration, await this.limits.limitsOf(owner.id), current.configuration)
     if (limit !== null) return failed({ limit })
-    const saved = await this.repository.saveVersion(owner.id, botId, { ...request, at: this.clock.now() })
+    const saved = await this.repository.saveVersion(owner.id, botId, {
+      ...request,
+      at: this.clock.now(),
+      draftRevision
+    })
     if (typeof saved === 'string') return failed(saved)
     await this.schedules.sync(saved.runnerGroup, botId, scheduleOf(saved))
     return succeeded(saved)
@@ -192,6 +207,23 @@ export class Bots {
     }
     await this.schedules.sync(bot.runnerGroup, botId, null)
     return succeeded(true)
+  }
+
+  /**
+   * Moves a bot of any user to a runner group (task 13.12): the runs it will start are taken by that group's runners, and its schedule moves
+   * with it. A run already started keeps the group it began in (record 0002). Nothing when there is no such bot.
+   */
+  async moveToGroup(
+    botId: string,
+    group: string
+  ): Promise<Result<{ readonly bot: StoredBot; readonly before: string }, typeof BOT_FAILURE.NotFound>> {
+    const moved = UUID.test(botId) ? await this.repository.setRunnerGroup(botId, group, this.clock.now()) : null
+    if (moved === null) return failed(BOT_FAILURE.NotFound)
+    if (moved.before !== group) {
+      await this.schedules.sync(moved.before, botId, null)
+      await this.schedules.sync(group, botId, scheduleOf(moved.bot))
+    }
+    return succeeded(moved)
   }
 
   /** Pauses a bot of the user: its schedule stops. */

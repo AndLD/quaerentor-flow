@@ -21,6 +21,7 @@ export {
   TELEGRAM_TIMEOUT_MS,
   type Answer
 } from './tokens.js'
+export { isMaintenanceExempt, MaintenanceExempt } from './maintenance-exempt.js'
 export { ZodValidationPipe } from './zod-validation.pipe.js'
 export {
   ChangeNote,

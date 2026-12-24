@@ -1402,3 +1402,209 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-23 16:35 — decision D3: the hand-written samples of the landing page stay in 0.2.5
 - **Decided by the owner:** "keep written by hand, no need for real posts for now. We will change it later probably, but not now. Keep a note on it, but make it not to block the release."
 - **Replaces:** the decision D2 of 2026-12-22 18:20, by which the cut of 0.2.5 waited for six real test runs. The note is in the handoff file, in the owner's list, and in the log of 21.11.
+
+### 2026-12-23 16:38 — decision D0: wave 16 started: 6
+- **Units:** 6
+- **Gate:** 4% and 7% used; it fits
+- **Worktrees of rows 13 to 15:** ten removed by the fixed command, none kept; 32.9 GB free before, 45.3 GB after
+
+### 2026-12-23 16:38 — step 6 started
+- **Unit:** 6
+- **Executor:** session · **Worker:** local_f8571a03-ec0a-4a62-8808-c6b51e33ac64 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 4% (resets 2026-12-23T18:10Z) · weekly 7% (resets 2026-12-29T07:00Z)
+- **Wave:** row 16
+
+### 2026-12-23 16:43 — decision D2: the three values of 0.2.5 are set in the environment production
+- **What:** `LEGAL_OPERATOR_NAME`, `LEGAL_CONTACT_EMAIL` (secrets) and `UMAMI_WEBSITE_ID` (a variable), by `sync-github-env.mjs` limited to these names, after its dry run, by the owner's allowance of the command; no value printed. `SEARCH_INDEXING` stays unset, so the search engines stay blocked, until the owner says otherwise.
+
+### 2026-12-23 16:47 — decision D0: the flow goes on by itself after 0.2.5
+- **Decided by the owner:** "After 0.2.5 cut of fully done and deployed, continue flow 6". Row 17 starts once the release is deployed and checked, with no further word; on a turn that a worker's end began, by the command line, the fallback of session.
+
+### 2026-12-23 16:47 — decision D0: the first pass of the clean-up of 0.2.5 deletes nothing
+- **Counted on production** (select statements only): 11 posts of channel tests, 4 of previews and 2 of test runs, none older than 7 days; the oldest such run is of 2026-12-18, so the first post is emptied from 2026-12-25 on.
+- **From the orchestrator's own list of the version, written before the note is read:** seven migrations (070000 to 130000); two changelog entries out of date, sent to the worker (21.11 "a real post each"; 14.12 names `UMAMI_SCRIPT_URL`).
+
+### 2026-12-23 17:23 — decision D3: `0.2.5` merged into `main` between two runs of `0.1.1`
+- **Why:** the VM was idle since its run of 07:01, 97 minutes before the one of 19:00; its log was kept as `~/news-bot-0.2.4.log`. The note [0.2.5](../../migrations/0.2.5.md) was read whole against the orchestrator's own list, written before it, and is complete; the 20 checks of #610 were green on the branch's last commit.
+- **Choice:** #610 merged by merge commit (b4389abc); tag `v0.2.5` pushed at it, from a worktree of the same tree, with the hook's twelve steps passed; `main` back into `develop` by #611 · **Decided by:** orchestrator (seamless)
+- **The deployment took two tries** (51367852964): the VM's job passed; the push of an arm64 image to GitHub's registry failed with "unknown blob", before the service's server was touched. The failed jobs alone were run again, and passed.
+- **Checked after:** the VM runs `0.2.5` with both start lines. The service's clone is at b4389abc, its five containers are healthy with no error in their logs, `/api/ready` 200 (so the seven migrations are in); the landing page, `/terms`, `/privacy`, `/docs` and `/plans` answer, and the legal pages do not say "not open yet"; `/social-project` is not found and named nowhere; `robots.txt` disallows everything.
+- **Settled from the worker's report:** `0.2.4` cannot take a review with no expiry (its column was never empty), so the note's advice holds: publish or discard the waiting posts before going back.
+- **Not checked yet:** the run of `0.1.1` at 19:00; the first hourly pass of the retention; Umami's script after a visitor's yes; the guide of the copied bot (I-159); the acceptance asked of an existing user, and the admin pages (they need a sign-in: the owner's, at 16.9).
+
+### 2026-12-23 17:36 — step 6 ended: done
+- **Unit:** 6
+- **Status:** done, `0.2.5` is on both servers.
+- **Deviation:** the worker merged `main` into the release branch, since `develop` lacked the merge commits of `0.2.3` and `0.2.4`; so `main`, and not the release branch, goes back into `develop` from now on.
+- **Usage after:** 5-hour 10% (resets 2026-12-23T18:10Z) · weekly 8% (resets 2026-12-29T07:00Z). The cut took 6% and 1% against 3.4% and 0.7% estimated, the orchestrator's own turns included
+
+### 2026-12-23 18:00 — decision D0: wave 16 done; wave 17 started: 13.6, 13.14, 13.10, 13.11, 13.12, 21.15
+- **Units:** 13.6, 13.14, 13.10, 13.11, 13.12, 21.15
+- **Gate:** 11% and 8% used; all six fit (45.4% and 6.6% with the safety factor)
+- **Executor:** cli, the fallback of session: the app starts no session on a turn that an automated event began; the owner's word was given before ("After 0.2.5 cut of fully done and deployed, continue flow 6")
+- **Worktrees:** `flow-6-<id>` in the worktrees folder, from 7ab38bc2; one background command waits for all six
+
+### 2026-12-23 18:00 — step 7 started
+- **Unit:** 13.6
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.6` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7 started
+- **Unit:** 13.14
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.14` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7b started
+- **Unit:** 13.10
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.10` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7b started
+- **Unit:** 13.11
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.11` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7b started
+- **Unit:** 13.12
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-13.12` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:00 — step 7b started
+- **Unit:** 21.15
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-17-21.15` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 17
+
+### 2026-12-23 18:02 — handoff: the orchestrator's context is at 49% of its window
+- **State:** steps 1 to 6 done, `0.2.5` on production; row 17 runs, six workers on the command line.
+- **Reports:** the field `result` of `/private/tmp/claude-501/s/514443673865/scratchpad/r17/<id>.json`; `ends.txt` there has a line for each worker that ended. A worker that ended with no report is continued from its branch and its log.
+- **Next step:** when all have ended: check each merge by the files of its commit, log the ends, run `worktrees-clear` on the six worktrees and `elastic-cray-9e7999`, record the row by one pull request, then row 18 (13.13, 14.6, 14.10, 14.11, I-114, I-115).
+- **Decisions:** those of 2026-12-23 above: the hand-written samples stay (D3), `0.2.5` cut (D3), the flow goes on by itself (D0)
+- **Waiting for:** the six workers; and the first run of `0.1.1` on `0.2.5`, at 19:00: its log on the VM says "a post was published".
+
+### 2026-12-23 19:04 — step 7b ended: partial
+- **Unit:** 13.12
+- **Merged:** #616 (d4863c29, 49 files)
+- **Deviation:** `bot.runner_group`, the move of a bot to another group, is added; no time of a runner's last beat, since no heartbeat was built
+
+### 2026-12-23 19:32 — step 7 ended: partial
+- **Unit:** 13.6
+- **Merged:** #612 (90f2eb8e, 40 files)
+- **Deviation:** none; an outlet switched on and a feed given by an admin stay `pending` (D1), approving them is 13.13's
+
+### 2026-12-23 19:53 — step 7b ended: partial
+- **Unit:** 13.11
+- **Merged:** #617 (0c63232f, 56 files)
+- **Deviation:** the key of the reset has no wiring on production yet: I-171
+
+### 2026-12-23 20:15 — step 7 ended: partial
+- **Unit:** 13.14
+- **Merged:** #613 (9c728941, 51 files)
+- **Deviation:** none; its end-to-end spec runs alone, last, in two projects of its own
+
+### 2026-12-23 20:43 — step 7b ended: partial
+- **Unit:** 21.15
+- **Merged:** #618 (9130a5e3, 91 files)
+- **Deviation:** none; the sites taken from the library are not in a draft, and the page says so
+
+### 2026-12-23 21:05 — step 7b ended: done
+- **Unit:** 13.10
+- **Merged:** #614 (3bebc022, 52 files)
+- **Deviation:** a stopped call notifies the admins; the admin menu scrolls on a phone. Its worker tried one force-push of its own branch, which was refused, and went on without it
+
+### 2026-12-23 21:10 — decision D3: how an admin resets a person's multi-factor sign-in (13.11)
+- **Question:** Cognito lets nobody without a session turn a second factor off, except by an administrator's call, and the API held no key of AWS before. Options: a key of an IAM user allowed `AdminSetUserMFAPreference` alone; or a Lambda for the reset alone.
+- **The orchestrator's pick, written before the worker's recommendations were read:** the key. It is one action on one user pool, optional, and nothing else depends on it; a Lambda needs a credential to be called too, and one more thing to deploy.
+- **Choice:** the key, as the worker built it · **Decided by:** orchestrator (seamless). Its wiring is I-171, before `0.2.6`; the key itself is the owner's, made in the sitting of 16.7. Until then the reset answers that signing in is not available.
+
+### 2026-12-23 21:10 — decision D1: the workers' smaller choices stand
+- 13.11: the reset and "erase now" refuse an account that holds a role. 13.14: a new bot may leave its schedule out, and the stored default is taken; the plans are those of the code. 13.10: one row for a domain and a day, with the host only; a name of one label such as `com` can be blocked.
+
+### 2026-12-23 21:15 — decision D2: four issues from the reports of row 17
+- **What:** I-171 (production sends the key of the reset) into step 7d and row 19; I-172 (the notice of a blocked request: its reason in words, a cap) and I-173 (the admin menu in groups) into step 9 and row 21, before the texts are translated to Russian (I-91); I-174 (the settings of tested drafts are never removed) stays in the queue, in no flow. I-64 names that the automatic erasure still takes an account with a role.
+- **To the brief of 13.13:** the notice to a user whose outlet an admin switches off, and "not checked yet" for a feed an admin gives.
+
+### 2026-12-23 21:15 — decision D0: wave 17 done; wave 18 started: 13.13, 14.6, 14.10, 14.11, I-114, I-115
+- **Wave 17:** six of six merged; each merge commit has the tree of its branch's head. `develop` was green at 9130a5e3; the run of 3bebc022, the last merge, was in progress.
+- **Units:** 13.13, 14.6, 14.10, 14.11, I-114, I-115
+- **Gate:** 5% and 19% used; all six fit (45.4% and 6.6% with the safety factor)
+- **Executor:** cli, the fallback of session: the app starts no session on a turn that an automated event began. Each unit has a stamp of its own for a migration, since the workers of row 17 renumbered theirs up to three times
+- **Worktrees of row 17:** six removed, 36.1 GB free before, 43.6 GB after. Kept: `elastic-cray-9e7999`, the cut's: it holds a `.env.manual` that the orchestrator may not look at, so it could not be compared with the owner's
+- **The first run of `0.1.1` on `0.2.5`:** published at 19:04, the run succeeded. Tavily refused the search with status 432, as in the runs of 2026-12-22 19:00 and 2026-12-23 07:00 on `0.2.4`; the other two sources gave the items
+- **Usage of row 17:** weekly +11% against 5.5% estimated for its six units, twice as much; the orchestrator's turns and a compaction are in it, and two steps overlap, so the sample is polluted and no step is escalated. Looked at again after row 18
+
+### 2026-12-23 21:08 — step 7 started
+- **Unit:** 13.13
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-18-13.13` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 18
+
+### 2026-12-23 21:08 — step 7c started
+- **Unit:** 14.6
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-18-14.6` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 18
+
+### 2026-12-23 21:08 — step 7c started
+- **Unit:** 14.10
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-18-14.10` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 18
+
+### 2026-12-23 21:08 — step 7c started
+- **Unit:** 14.11
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-18-14.11` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 18
+
+### 2026-12-23 21:08 — step 7d started
+- **Unit:** I-114
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-18-I-114` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 18
+
+### 2026-12-23 21:08 — step 7d started
+- **Unit:** I-115
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-18-I-115` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 18
+
+### 2026-12-23 21:47 — step 7d ended: partial
+- **Unit:** I-115
+- **Merged:** #625 (8dfec3a2, 33 files)
+- **Deviation:** none; a take-down that one channel refuses goes on to the others
+
+### 2026-12-23 22:16 — step 7d ended: partial
+- **Unit:** I-114
+- **Merged:** #624 (29e3338c, 35 files)
+- **Deviation:** none; no migration. The statistics count only runs that publish, and the admin's "rejected" figure with them
+
+### 2026-12-23 22:38 — step 7 ended: partial
+- **Unit:** 13.13
+- **Merged:** #619 (14022c73, 37 files)
+- **Deviation:** none; with the notice to the author of an outlet an admin switches off
+
+### 2026-12-23 23:02 — step 7c ended: partial
+- **Unit:** 14.11
+- **Merged:** #622 (c6c035e8, 64 files)
+- **Deviation:** the text of the cookie notice is a new draft, not read by the owner. One commit past the hook (`--no-verify`) was refused, and went through the hook afterwards
+
+### 2026-12-23 23:27 — step 7c ended: partial
+- **Unit:** 14.6
+- **Merged:** #620 (0fb4f712, 67 files)
+- **Deviation:** the page `/maintenance` answers "no maintenance" when none is on
+
+### 2026-12-23 23:56 — step 7c ended: done
+- **Unit:** 14.10
+- **Merged:** #621 (890717ea, 64 files)
+- **Deviation:** none; the Opus review found no injection and no gap of authority, its findings settled in the task's log
+
+### 2026-12-24 00:05 — decision D1: the workers' smaller choices stand
+- 14.6: a maintenance ends only by an admin; the expected end is told and not acted on. 14.11: a version is named by its day, planned up to 90 days ahead, and cancelled only before it takes effect. 14.10: of two admins who save one group at once, the last save stays. 13.13: a review can be changed from any state. I-115: the answer comes in the bell, with no email by default. The picks were made before the recommendations were read, and none differs.
+
+### 2026-12-24 00:05 — decision D2: I-166 goes to `0.2.7`; I-175 is new
+- **I-166** (the intro video) waits for the owner's two videos, and its own text moves it to the next release without them: from step 7c to step 9, row 21.
+- **I-175** (the workflow that updates pull requests leaves the generated API client behind) goes into step 9 and row 21.
+
+### 2026-12-24 00:05 — decision D0: wave 18 done; wave 19 next
+- **Wave 18:** six of six merged; each merge commit has the tree of its branch's head. `develop` was green at 0fb4f712; the run of 890717ea, the last merge, was in progress.
+- **Worktrees:** the six of row 18 and `elastic-cray-9e7999` removed (the owner: its env file "is just a copy"); 43.1 GB free. The local branch of 13.13 stays: its head is behind the merged one
+- **Usage of row 18:** 5-hour +66% against 37.8% estimated for 21 SP, about 3.1% for a point; weekly +8% against 5.5%, the orchestrator's turns in it
+
+### 2026-12-24 00:05 — stop: usage
+- **Why:** the 5-hour window is at 71% (resets 2026-12-23T23:10Z), weekly 27%; `flow-waves --gate` says WAIT for row 19, and by the measured rate not even three of its units would fit.
+- **State:** steps 7b and 7c done; 7 has I-154 left, 7d has I-116, I-105, I-124 and I-171. No worker runs.
+- **Next step:** row 19 (I-154, I-116, I-105, I-124, I-171) after the reset, at 01:10, by this same orchestrator; then the cut of `0.2.6`.

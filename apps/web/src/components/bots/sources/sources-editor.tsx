@@ -10,6 +10,7 @@ import {
 import { useRouter } from 'next/navigation'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
+import { useDraftScope } from '@/components/bots/draft/draft-scope'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { ChosenCard } from './chosen-card'
@@ -29,6 +30,7 @@ export function SourcesEditor({
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [sources, setSources] = useState(initialSources)
+  const inDraft = useDraftScope().view === 'draft'
   const params = { path: { botId } }
   const changed = (list: BotSourceList): void => {
     setSources(list.sources)
@@ -36,14 +38,20 @@ export function SourcesEditor({
   }
   const adding = useApiForm({
     schema: addBotSourceSchema,
-    send: (body) => api.POST('/bots/{botId}/sources', { params, body }),
+    send: (body) =>
+      inDraft
+        ? api.POST('/bots/{botId}/draft/sources', { params, body })
+        : api.POST('/bots/{botId}/sources', { params, body }),
     onSuccess: (_body, list) => {
       changed(list)
     }
   })
   const removing = useApiForm({
     schema: removeBotSourceSchema,
-    send: (body) => api.POST('/bots/{botId}/sources/removals', { params, body }),
+    send: (body) =>
+      inDraft
+        ? api.POST('/bots/{botId}/draft/sources/removals', { params, body })
+        : api.POST('/bots/{botId}/sources/removals', { params, body }),
     onSuccess: (_body, list) => {
       changed(list)
     }

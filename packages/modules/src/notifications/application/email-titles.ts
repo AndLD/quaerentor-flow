@@ -10,6 +10,9 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
   [K.PostRejected]: { en: 'A post was left out by the language check', uk: 'Допис не пройшов перевірку мови' },
   [K.PostNotDelivered]: { en: 'A post reached no destination', uk: 'Допис не дійшов нікуди' },
   [K.PostPartlyDelivered]: { en: 'A post reached a channel only in part', uk: 'Пост дійшов до каналу лише частково' },
+  [K.PostResent]: { en: 'The result of sending a post again', uk: 'Результат повторного надсилання допису' },
+  [K.PostTakenDown]: { en: 'The result of taking a post down', uk: 'Результат вилучення допису з каналів' },
+  [K.RunCleared]: { en: 'The result of clearing a run', uk: 'Результат очищення запуску' },
   [K.PostAwaitsReview]: { en: 'A post waits for your review', uk: 'Допис чекає на вашу перевірку' },
   [K.BotPaused]: { en: 'A bot is paused after repeated failures', uk: 'Бота призупинено після кількох невдач поспіль' },
   [K.BotPausedNoChat]: {
@@ -38,10 +41,18 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Заплановано видалення вашого облікового запису'
   },
   [K.DeletionReminder]: { en: 'Your account will be erased soon', uk: 'Ваш обліковий запис скоро буде стерто' },
+  [K.DeletionCancelled]: {
+    en: 'The deletion of your account is cancelled',
+    uk: 'Видалення вашого облікового запису скасовано'
+  },
   [K.DataExportReady]: { en: 'Your data export is ready', uk: 'Експорт ваших даних готовий' },
   [K.TermsChanged]: {
-    en: 'The terms or the privacy policy changed',
-    uk: 'Змінилися умови користування або політика приватності'
+    en: 'The terms, the privacy policy or the cookie notice changed',
+    uk: 'Змінилися умови користування, політика приватності або сповіщення про cookie'
+  },
+  [K.TermsChangeCancelled]: {
+    en: 'A change of the terms, the privacy policy or the cookie notice is cancelled',
+    uk: 'Зміну умов користування, політики приватності або сповіщення про cookie скасовано'
   },
   [K.ProblemReplied]: { en: 'There is a reply to your problem', uk: 'Є відповідь на ваше повідомлення про проблему' },
   [K.SetupReminder]: {

@@ -137,6 +137,65 @@ describe('the bell', () => {
   )
 
   it.each([
+    ['en', 'Maintenance is announced', /From.*2026.*12:00 PM GMT\+2 · expected end.*2026.*2:30 PM GMT\+2/],
+    ['uk', 'Оголошено технічні роботи', /З .*2026.*12:00.*GMT\+2 · очікуване завершення .*2026.*14:30.*GMT\+2/]
+  ] as const)(
+    'tells in %s when an announced maintenance starts and is expected to end, in the account’s zone (task 14.6)',
+    async (locale, title, detail) => {
+      const params = { startsAt: '2026-12-24T10:00:00.000Z', expectedEnd: '2026-12-24T12:30:00.000Z' }
+      stubApi({ [SEARCH]: listOf([notification({ kind: 'service.maintenance_announced', params })]) })
+      renderIn(locale, <NotificationBell timeZone="Europe/Kyiv" />)
+      await screen.findByRole('button', { name: /1/ })
+      fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+      const item = within(panel()).getByRole('listitem')
+      expect(item).toHaveTextContent(title)
+      expect(item).toHaveTextContent(detail)
+    }
+  )
+
+  it.each([
+    [
+      'en',
+      'account.terms_changed',
+      'The terms, the privacy policy or the cookie notice changed',
+      /Privacy policy · From.*Dec.*2026.*12:00 PM GMT\+2 · A section on Telegram is added/
+    ],
+    [
+      'uk',
+      'account.terms_changed',
+      'Змінилися умови користування, політика приватності або сповіщення про cookie',
+      /Політика приватності · З .*2026.*12:00.*GMT\+2 · Додали розділ про Telegram/
+    ],
+    [
+      'en',
+      'account.terms_change_cancelled',
+      'A change of the terms, the privacy policy or the cookie notice is cancelled',
+      'Privacy policy · A section on Telegram is added'
+    ]
+  ] as const)(
+    'tells in %s a new version of a legal page (%s) with the page, its time and what changed in the person’s language (I-154)',
+    async (locale, kind, title, detail) => {
+      const params = {
+        document: 'privacy',
+        version: '2026-12-24',
+        effectiveAt: '2026-12-24T10:00:00.000Z',
+        uk: 'Додали розділ про Telegram',
+        en: 'A section on Telegram is added'
+      }
+      stubApi({ [SEARCH]: listOf([notification({ kind, params })]) })
+      renderIn(locale, <NotificationBell timeZone="Europe/Kyiv" />)
+      await screen.findByRole('button', { name: /1/ })
+      fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+      const item = within(panel()).getByRole('listitem')
+      expect(item).toHaveTextContent(title)
+      expect(item).toHaveTextContent(detail)
+      if (kind === 'account.terms_change_cancelled') expect(item).not.toHaveTextContent('From')
+    }
+  )
+
+  it.each([
     ['en', 'A post waits for your review', 'Open the post to review it'],
     ['uk', 'Допис чекає на вашу перевірку', 'Відкрити допис для перевірки']
   ] as const)(
@@ -411,6 +470,47 @@ describe('the words of a notification', () => {
 
     expect(await screen.findByText(title)).toBeInTheDocument()
     expect(screen.getByText('Telegram bot')).toBeInTheDocument()
+  })
+
+  it.each([
+    [
+      'en',
+      'run.cleared',
+      { outcome: 'cleared', botName: 'News', messages: 4, items: 2, candidates: 5, unknown: 0 },
+      'News · Cleared: 4 messages deleted from the channels, and the run is gone with 2 items and 5 candidates. Nothing is left.'
+    ],
+    [
+      'en',
+      'run.cleared',
+      { outcome: 'message_kept', botName: 'News', messages: 0, reason: 'Bad Request: message can’t be deleted' },
+      'News · Not cleared: a message of the post could not be deleted. The run and all it left stay. Ask again once the reason is gone. · Bad Request: message can’t be deleted'
+    ],
+    [
+      'en',
+      'post.resent',
+      { outcome: 'sent_partly', sent: 1, missing: 2, channels: '@energy (2)', reason: 'Forbidden' },
+      '1 message sent. Still missing: 2 messages in @energy (2). · Forbidden'
+    ],
+    ['en', 'post.resent', { outcome: 'whole' }, 'Nothing to send: the post is whole in every channel.'],
+    [
+      'en',
+      'post.taken_down',
+      { outcome: 'taken_down_partly', messages: 2, channels: '@second (2)', reason: 'the destination has no token' },
+      'Taken down in part: 2 messages deleted. Still in the channels: @second (2). · the destination has no token'
+    ],
+    ['uk', 'post.taken_down', { outcome: 'taken_down', messages: 5 }, 'Вилучено: з каналів видалено 5 повідомлень.'],
+    [
+      'uk',
+      'run.cleared',
+      { outcome: 'running' },
+      'Не очищено: запуск бота ще працює. Нічого не видалено. Запросіть ще раз, коли він завершиться.'
+    ]
+  ] as const)('tells in %s what came of a request to the runner: %s %j', async (locale, kind, params, detail) => {
+    stubApi({ [SEARCH]: listOf([notification({ kind, params: { runId: 'r1', ...params } })]) })
+    renderIn(locale, <NotificationBell timeZone="UTC" />)
+    fireEvent.click(bell(locale === 'en' ? /Notifications/ : /Сповіщення/))
+
+    expect(await screen.findByText(detail)).toBeInTheDocument()
   })
 
   it('has the words for the end of each alarm, in both languages', () => {

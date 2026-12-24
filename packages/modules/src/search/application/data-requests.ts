@@ -1,5 +1,14 @@
+import { DATA_REQUEST_PROBLEM_KIND, DATA_REQUEST_REASON, type DataRequestReason } from '@quaerentor/contracts'
 import type { Logger } from '@quaerentor/kernel'
-import { DATA_REQUEST_LIMITS, DATA_REQUEST_REFUSAL, domainsOf, hostOf, HTTPS_PROTOCOL } from '../domain/data-request.js'
+import type { DataRequestCall, DataRequestRecorder } from './data-request-ledger.js'
+import {
+  DATA_REQUEST_LIMITS,
+  DATA_REQUEST_REFUSAL,
+  type DataRequestRefusal,
+  domainsOf,
+  hostOf,
+  HTTPS_PROTOCOL
+} from '../domain/data-request.js'
 import {
   type BlockedDomains,
   type DataRequestAnswer,
@@ -18,6 +27,8 @@ export interface DataRequestSpec {
   readonly body?: Readonly<Record<string, string>>
   /** The address is a feed's, which may be longer than a data request's answer (I-49). Only the service's own reads of feeds say so. */
   readonly feed?: boolean
+  /** The request is the service's own read of a page of the library, not a user's: the ledger does not count it. */
+  readonly own?: boolean
 }
 
 /** The token of `DataRequests` among the providers. */
@@ -38,18 +49,36 @@ export class DataRequests {
     private readonly fetcher: GuardedFetcher,
     private readonly blocked: BlockedDomains,
     private readonly pages: PageReader,
-    private readonly log: Logger
+    private readonly log: Logger,
+    private readonly ledger: DataRequestRecorder
   ) {}
 
   async fetch(spec: DataRequestSpec): Promise<DataRequestAnswer> {
+    const called = URL.parse(spec.url)
+    const host = called === null ? undefined : hostOf(called)
+    let answer: DataRequestAnswer
     try {
-      return await this.follow(spec)
+      answer = await this.follow(spec)
     } catch (error) {
       if (error instanceof DataRequestRefused) {
         this.log.warn({ host: error.host, refusal: error.refusal }, 'a guard stopped a data request')
+        await this.count(spec, error.host === '' && host !== undefined ? host : error.host, {
+          kind: DATA_REQUEST_PROBLEM_KIND.Refused,
+          reason: refusalReasons[error.refusal]
+        })
+      } else if (host !== undefined) {
+        await this.count(spec, host, failureOf(error))
       }
       throw error
     }
+    if (host !== undefined) await this.count(spec, host)
+    return answer
+  }
+
+  /** Counts the call in the ledger of the users' requests; the service's own reads of feeds and pages are not the users' (I-49). */
+  private async count(spec: DataRequestSpec, host: string, problem?: DataRequestCall['problem']): Promise<void> {
+    if (spec.feed === true || spec.own === true) return
+    await this.ledger.record(problem === undefined ? { host } : { host, problem })
   }
 
   /** The text of the first element of a page that `selector` matches, or nothing. */
@@ -100,6 +129,24 @@ export class DataRequests {
       throw new DataRequestRefused(DATA_REQUEST_REFUSAL.BlockedDomain, host)
     }
   }
+}
+
+/** The reason that the ledger gives of each refusal of a guard. */
+const refusalReasons: Record<DataRequestRefusal, DataRequestReason> = {
+  [DATA_REQUEST_REFUSAL.NotHttps]: DATA_REQUEST_REASON.NotHttps,
+  [DATA_REQUEST_REFUSAL.ForbiddenAddress]: DATA_REQUEST_REASON.ForbiddenAddress,
+  [DATA_REQUEST_REFUSAL.BlockedDomain]: DATA_REQUEST_REASON.BlockedDomain,
+  [DATA_REQUEST_REFUSAL.Timeout]: DATA_REQUEST_REASON.Timeout,
+  [DATA_REQUEST_REFUSAL.TooLarge]: DATA_REQUEST_REASON.TooLarge,
+  [DATA_REQUEST_REFUSAL.TooManyRedirects]: DATA_REQUEST_REASON.TooManyRedirects
+}
+
+/** What went wrong with a call that no guard stopped: a status that is not a success, or no usable answer at all. */
+function failureOf(error: unknown): NonNullable<DataRequestCall['problem']> {
+  if (error instanceof DataRequestFailed && error.status !== undefined) {
+    return { kind: DATA_REQUEST_PROBLEM_KIND.Failed, reason: DATA_REQUEST_REASON.Status, status: error.status }
+  }
+  return { kind: DATA_REQUEST_PROBLEM_KIND.Failed, reason: DATA_REQUEST_REASON.NoAnswer }
 }
 
 /** An address, relative to `base` when it is a redirect's. */

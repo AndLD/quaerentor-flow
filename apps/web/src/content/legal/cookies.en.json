@@ -1,0 +1,43 @@
+{
+  "version": "2026-12-23",
+  "title": "Cookie notice",
+  "lead": "This notice says which cookies Quaerentor Flow sets and what else it loads, why, and how you choose. It is one of the legal pages of the service, with the terms of use and the privacy policy.",
+  "sections": [
+    {
+      "heading": "1. Essential cookies",
+      "paragraphs": ["The website cannot work without these, so they are set without asking."],
+      "items": [
+        "The session: it keeps you signed in. No script can read it, and it ends when you sign out or its time is over.",
+        "The language you chose.",
+        "Your choice below, in a cookie called consent: it is set only when you choose, and kept for six months."
+      ]
+    },
+    {
+      "heading": "2. Analytics",
+      "paragraphs": [
+        "The use of the public pages (which pages are opened and how far the sign-up goes) is counted by Umami. Umami sets no cookies and keeps no name or email. It counts the public pages only, never the cabinet or the admin area.",
+        "Nothing of it is loaded until you allow analytics here. While the owner has not set Umami up, nothing is measured and the notice is not shown."
+      ]
+    },
+    {
+      "heading": "3. Videos",
+      "paragraphs": [
+        "A video of YouTube on the website loads only after you press play. The player then comes from YouTube’s host for embeds that sets no cookie until a video is played (youtube-nocookie.com), and may store data in your browser under Google’s terms."
+      ]
+    },
+    {
+      "heading": "4. Your choice",
+      "items": [
+        "The notice asks once, with analytics off until you allow it.",
+        "You change the choice at any time with the “Cookie settings” link in the footer, which shows while analytics is set up.",
+        "If you delete the cookies of your browser, the notice asks again."
+      ]
+    },
+    {
+      "heading": "5. Versions and changes",
+      "paragraphs": [
+        "Each version of this notice is kept. A new version takes effect at the time it names, the date at the top is its version, and you are told what changed. If a tool that sets cookies is added, this notice changes first and you are asked before the tool loads."
+      ]
+    }
+  ]
+}

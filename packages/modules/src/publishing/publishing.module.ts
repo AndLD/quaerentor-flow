@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, SignUpPruningModule } from '../accounts/index.js'
+import { SiteRunnerModule } from '../site/index.js'
 import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import {
@@ -27,13 +28,16 @@ import { POST_PREVIEWS, PostPreviews } from './application/post-previews.js'
 import { POST_REVIEWS, PostReviews } from './application/post-reviews.js'
 import { PUBLICATIONS, Publications } from './application/publications.js'
 import { PacedPublisher, sleepFor } from './application/paced-publisher.js'
+import { POST_STATISTICS, PostStatistics } from './application/post-statistics.js'
 import { PUBLISHING_STAGE, PublishingStage } from './application/publishing-stage.js'
 import { RUN_ERASER, type RunEraser } from './application/run-eraser.js'
 import { RUN_REPORTS, RunReports } from './application/run-reports.js'
 import { digestOutletOf } from './infrastructure/digest-outlet.js'
 import { PrismaDeliveryRepository } from './infrastructure/prisma-delivery-repository.js'
 import { PrismaRunEraser } from './infrastructure/prisma-run-eraser.js'
+import { PrismaStatisticsStore } from './infrastructure/prisma-statistics-store.js'
 import { TelegramPublisher } from './infrastructure/telegram-publisher.js'
+import { BotStatisticsController } from './interfaces/bot-statistics.controller.js'
 import { PostPreviewsController } from './interfaces/post-previews.controller.js'
 import { PostReviewsController } from './interfaces/post-reviews.controller.js'
 import { PublicationsController } from './interfaces/publications.controller.js'
@@ -43,7 +47,13 @@ import { RunReportsController } from './interfaces/run-reports.controller.js'
 /** The API's part of the publishing: a run's report, a user's resend and take-down, and the schedule of the retention. */
 @Module({
   imports: [AccountsModule, RunsModule, BotsModule, WritingPostsModule],
-  controllers: [RunReportsController, PublicationsController, PostPreviewsController, PostReviewsController],
+  controllers: [
+    RunReportsController,
+    PublicationsController,
+    PostPreviewsController,
+    PostReviewsController,
+    BotStatisticsController
+  ],
   providers: [
     { provide: POST_PREVIEWS, useFactory: (clock: Clock) => new PostPreviews(clock), inject: [CLOCK] },
     {
@@ -67,15 +77,20 @@ import { RunReportsController } from './interfaces/run-reports.controller.js'
       provide: RUN_ERASER,
       useFactory: (database: Database): RunEraser => new PrismaRunEraser(database),
       inject: [DATABASE]
+    },
+    {
+      provide: POST_STATISTICS,
+      useFactory: (database: Database, clock: Clock) => new PostStatistics(new PrismaStatisticsStore(database), clock),
+      inject: [DATABASE, CLOCK]
     }
   ],
-  exports: [PUBLICATIONS, RUN_REPORTS, RUN_ERASER]
+  exports: [PUBLICATIONS, RUN_REPORTS, RUN_ERASER, POST_STATISTICS]
 })
 export class PublishingModule {}
 
 /** The runner's publishing stage (record 0002): the consumer of its group's `publishing` queue and of the maintenance. */
 @Module({
-  imports: [RunsRunnerModule, BotsRunnerModule, WritingModule, SignUpPruningModule],
+  imports: [RunsRunnerModule, BotsRunnerModule, WritingModule, SignUpPruningModule, SiteRunnerModule],
   providers: [
     {
       provide: PUBLISHING_STAGE,

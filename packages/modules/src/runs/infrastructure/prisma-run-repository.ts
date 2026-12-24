@@ -13,7 +13,8 @@ import {
   type RunTrigger,
   type SkipReason
 } from '@quaerentor/kernel'
-import { BOT_STATE, DESTINATION_MODE } from '@quaerentor/contracts'
+import { isDeepStrictEqual } from 'node:util'
+import { BOT_STATE, botConfigurationSchema, DESTINATION_MODE, draftOverLive } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import { reached, rollingWindowStart } from '../../plans/index.js'
@@ -281,6 +282,27 @@ async function testRefusal(
   return opensAt ? { refused: RUN_FAILURE.TestAddressUsed, opensAt } : null
 }
 
+/**
+ * The version number of the settings a run took from the draft: one below 0 (a save never makes one), the same as an earlier run's where
+ * they are the same settings, else the next lower. The bot's row is locked by the caller, so that two runs never take the same number.
+ */
+async function snapshotOf(
+  transaction: Prisma.TransactionClient,
+  botId: string,
+  configuration: unknown,
+  at: Date
+): Promise<number> {
+  const newest = await transaction.botVersion.findFirst({
+    where: { botId, version: { lt: 0 } },
+    orderBy: { version: 'asc' }
+  })
+  const plain: unknown = JSON.parse(JSON.stringify(configuration))
+  if (newest !== null && isDeepStrictEqual(newest.configuration, plain)) return newest.version
+  const version = (newest?.version ?? 0) - 1
+  await transaction.botVersion.create({ data: { botId, version, configuration: json(plain), createdAt: at } })
+  return version
+}
+
 export class PrismaRunRepository implements RunRepository {
   constructor(private readonly database: Database) {}
 
@@ -316,10 +338,21 @@ export class PrismaRunRepository implements RunRepository {
         createdAt: at,
         updatedAt: at
       }
-      const version = await transaction.botVersion.findUniqueOrThrow({
+      const live = await transaction.botVersion.findUniqueOrThrow({
         where: { botId_version: { botId, version: bot.version } },
         select: { configuration: true }
       })
+      // A test of the draft takes its settings over the bot's channels, where the bot has a draft (task 21.15)
+      const stored = request.draft === true ? await transaction.botDraft.findUnique({ where: { botId } }) : null
+      const version = {
+        configuration:
+          stored === null
+            ? live.configuration
+            : draftOverLive(
+                botConfigurationSchema.parse(live.configuration),
+                botConfigurationSchema.parse(stored.configuration)
+              )
+      }
       // A run that publishes for good has a live destination to publish to, or it would spend the key and take items for nobody
       if (RUNS_FOR_LIVE_CHANNELS.includes(trigger) && hasNoneLive(version.configuration))
         return { refused: RUN_FAILURE.NoLiveChannel }
@@ -378,8 +411,11 @@ export class PrismaRunRepository implements RunRepository {
         last?.windowTo ?? null,
         (version.configuration as { lookBackHours: number }).lookBackHours
       )
+      // What the run takes of the draft is kept as a version of its own, which the draft's later changes leave as it was
+      const botVersion =
+        stored === null ? base.botVersion : await snapshotOf(transaction, botId, version.configuration, at)
       const row = await transaction.run.create({
-        data: { ...base, wider, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
+        data: { ...base, botVersion, wider, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
       })
       if (trigger === RUN_TRIGGER.Test && request.addressHash !== undefined) {
         await transaction.testRunAddress.create({ data: { runId, addressHash: request.addressHash, at } })
@@ -613,6 +649,13 @@ export class PrismaRunRepository implements RunRepository {
         })
       )
     )
+  }
+
+  async deleteCandidatesBefore(cutoff: Date): Promise<number> {
+    const { count } = await this.database.runCandidate.deleteMany({
+      where: { run: { createdAt: { lt: cutoff }, state: { in: [...FINISHED_RUN_STATES] } } }
+    })
+    return count
   }
 
   async keptHosts(botId: string): Promise<KeptHost[]> {

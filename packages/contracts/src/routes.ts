@@ -37,13 +37,33 @@ import {
   sentSchema,
   signUpSchema
 } from './accounts/registration.js'
-import { legalAcceptanceSchema, legalNoticeSchema } from './legal/legal.js'
+import { maintenanceStateSchema, startMaintenanceSchema } from './site/maintenance.js'
+import {
+  legalAcceptanceSchema,
+  legalAdminSchema,
+  legalCancelledSchema,
+  legalNoticeSchema,
+  legalPageSchema,
+  legalPublishedSchema,
+  publishLegalSchema
+} from './legal/legal.js'
 import {
   contentAccessSchema,
   contentStateListSchema,
   contentStateSchema,
   setContentVisibilitySchema
 } from './site/content.js'
+import {
+  saveSiteTextsSchema,
+  sitePhotoSchema,
+  sitePhotoUploadSchema,
+  SITE_PHOTO_CONTENT_TYPE,
+  siteChangeSchema,
+  siteContentSchema,
+  siteQuestionsSchema,
+  siteTestimonialsSchema,
+  siteWordsSchema
+} from './site/texts.js'
 import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
@@ -85,6 +105,7 @@ import {
   requestSecretSchema,
   requestSecretStatusSchema
 } from './bots/fixed-item-editor.js'
+import { botDraftSchema, publishDraftSchema, trySettingsChoiceSchema, saveDraftSchema } from './bots/bot-draft.js'
 import { healthSchema } from './health.js'
 import { plansSchema, usageSchema } from './plans/limits.js'
 import {
@@ -95,6 +116,14 @@ import {
   limitOverrideSchema,
   userSearchSchema
 } from './admin/users.js'
+import { blockDomainSchema, blockedDomainsSchema, dataRequestHostsSchema } from './admin/data-requests.js'
+import {
+  authenticatorResetSchema,
+  deletionCancelledSchema,
+  deletionErasedSchema,
+  pendingDeletionListSchema,
+  userSignedOutSchema
+} from './admin/user-security.js'
 import {
   admissionPreviewSchema,
   admissionResultSchema,
@@ -112,7 +141,39 @@ import {
   clearRunAnswerSchema,
   clearRunRequestSchema
 } from './admin/bots.js'
-import { adminPostListSchema, adminPostSearchSchema, adminPostStatisticsSchema } from './admin/posts.js'
+import {
+  adminLibraryEntrySchema,
+  adminLibraryListSchema,
+  adminLibrarySearchSchema,
+  editLibraryEntrySchema,
+  reviewLibraryEntrySchema
+} from './admin/library.js'
+import {
+  adminBotSourcesSchema,
+  adminOutletListSchema,
+  adminOutletSchema,
+  adminOutletSearchSchema,
+  feedSearchQueuedSchema,
+  setBotSourceSchema,
+  setOutletFeedSchema,
+  setOutletSchema
+} from './admin/search.js'
+import {
+  adminPostListSchema,
+  adminPostSearchSchema,
+  adminPostStatisticsSchema,
+  botStatisticsSchema
+} from './admin/posts.js'
+import {
+  adminQueuesSchema,
+  adminRunnersSchema,
+  failedJobsActionSchema,
+  failedJobsHandledSchema,
+  runnerBotsRequestSchema,
+  runnerBotsSchema,
+  runnerGroupChangedSchema,
+  runnerGroupChangeSchema
+} from './admin/operations.js'
 import {
   adminDashboardSchema,
   deadLetterActionSchema,
@@ -126,6 +187,8 @@ import {
   limitPresetSchema,
   saveLimitPresetSchema
 } from './admin/limit-presets.js'
+import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
+import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
 import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
 import {
@@ -218,6 +281,90 @@ export const API_ROUTES = {
     body: setContentVisibilitySchema,
     response: contentStateSchema
   },
+  readSiteWords: {
+    method: 'get',
+    path: '/site/texts/{scope}',
+    operationId: 'readSiteWords',
+    summary:
+      "The words of the website that an admin set, for a group: the texts, and for the landing page the questions and the testimonials (null: the ones the web app ships with); the social project's group is told only to those who may open that page, and is 404 to anyone else; never cached",
+    response: siteWordsSchema
+  },
+  readSiteContent: {
+    method: 'get',
+    path: '/admin/site-content',
+    operationId: 'readSiteContent',
+    summary: 'The words of the website as an admin set them, every group, with the last change of each; content.manage',
+    response: siteContentSchema
+  },
+  saveSiteTexts: {
+    method: 'put',
+    path: '/admin/site-content/texts/{scope}',
+    operationId: 'saveSiteTexts',
+    summary:
+      'Replaces the texts of a group (landing or social-project) with the ones sent, by message key, each in one or both languages; a text left out shows the shipped one, at once and with no deployment; content.manage; 404 for a group that is not one, 422 for a key that is not of the group',
+    body: saveSiteTextsSchema,
+    response: siteChangeSchema
+  },
+  saveSiteQuestions: {
+    method: 'put',
+    path: '/admin/site-content/questions',
+    operationId: 'saveSiteQuestions',
+    summary:
+      'Replaces the questions and answers of the landing page; null brings back the ones the web app ships with; content.manage',
+    body: siteQuestionsSchema,
+    response: siteChangeSchema
+  },
+  saveSiteTestimonials: {
+    method: 'put',
+    path: '/admin/site-content/testimonials',
+    operationId: 'saveSiteTestimonials',
+    summary:
+      'Replaces the testimonials of the landing page; null brings back the file the web app ships with, and a photo that no testimonial keeps any more is deleted; content.manage',
+    body: siteTestimonialsSchema,
+    response: siteChangeSchema
+  },
+  uploadSitePhoto: {
+    method: 'post',
+    path: '/admin/site-content/photos',
+    operationId: 'uploadSitePhoto',
+    summary:
+      "Keeps a JPEG of at most 64 kB, in base64, as a testimonial's photo, and answers its key, which a testimonial then names; content.manage; 422 image_refused, 503 files_unavailable",
+    body: sitePhotoUploadSchema,
+    response: sitePhotoSchema
+  },
+  getSitePhotoFile: {
+    method: 'get',
+    path: '/files/site/{name}',
+    operationId: 'getSitePhotoFile',
+    summary:
+      "A testimonial's photo, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
+    response: { file: SITE_PHOTO_CONTENT_TYPE }
+  },
+  getMaintenance: {
+    method: 'get',
+    path: '/site/maintenance',
+    operationId: 'getMaintenance',
+    summary:
+      'The maintenance mode: none, announced for a time (with when it starts and when it is expected to end), or on; open to everyone, never cached',
+    response: maintenanceStateSchema
+  },
+  startMaintenance: {
+    method: 'put',
+    path: '/admin/maintenance',
+    operationId: 'startMaintenance',
+    summary:
+      'Starts the maintenance at once, or announces it for a time to come, with an optional time of the expected end; the users are told; maintenance.manage; 409 while one is announced or on',
+    body: startMaintenanceSchema,
+    response: maintenanceStateSchema
+  },
+  endMaintenance: {
+    method: 'delete',
+    path: '/admin/maintenance',
+    operationId: 'endMaintenance',
+    summary:
+      'Ends the maintenance that is on, or cancels the one that is announced; the users are told; maintenance.manage; 409 when there is none',
+    response: maintenanceStateSchema
+  },
   getLegalNotice: {
     method: 'get',
     path: '/legal',
@@ -225,6 +372,14 @@ export const API_ROUTES = {
     summary:
       'Who answers for the service, as the deployment sets it, and the versions of the terms of use and of the privacy policy in force; no owner while the details are not set',
     response: legalNoticeSchema
+  },
+  getLegalPage: {
+    method: 'get',
+    path: '/legal/{document}',
+    operationId: 'getLegalPage',
+    summary:
+      'The version in force of a legal page (terms, privacy or cookies), with its text in both languages; no text for the first version, which is the website’s content file; 404 for another page',
+    response: legalPageSchema
   },
   signUp: {
     method: 'post',
@@ -550,6 +705,39 @@ export const API_ROUTES = {
     body: updateBotSchema,
     response: botSchema
   },
+  getBotDraft: {
+    method: 'get',
+    path: '/bots/{botId}/draft',
+    operationId: 'getBotDraft',
+    summary:
+      "The draft of a bot's settings with the live settings and the ones the draft was made over, which what differs is told from (task 21.15); the draft is null while the bot has none; 404 for a bot of another user",
+    response: botDraftSchema
+  },
+  saveBotDraft: {
+    method: 'put',
+    path: '/bots/{botId}/draft',
+    operationId: 'saveBotDraft',
+    summary:
+      'Saves the draft of a bot: the first save over the live version given, a later one over the draft revision given, and a version or a revision that is not the newest is refused with 409 version_conflict or draft_stale; nothing of the plan is checked until it is published, and the channels with their modes are not part of it',
+    body: saveDraftSchema,
+    response: botDraftSchema
+  },
+  publishBotDraft: {
+    method: 'post',
+    path: '/bots/{botId}/draft/publish',
+    operationId: 'publishBotDraft',
+    summary:
+      "Makes the draft the next version of the bot by the check a save passes, the plan's limits too; 404 no_draft, 409 draft_stale when the draft was saved meanwhile, 409 draft_behind when the live settings were saved since the draft was made and overwrite is not true, 403 and 422 as a save",
+    body: publishDraftSchema,
+    response: botSchema
+  },
+  discardBotDraft: {
+    method: 'delete',
+    path: '/bots/{botId}/draft',
+    operationId: 'discardBotDraft',
+    summary: 'Discards the draft of a bot; the live settings stay as they are; 404 for a bot of another user',
+    response: deletedSchema
+  },
   previewPost: {
     method: 'post',
     path: '/post-previews',
@@ -682,7 +870,9 @@ export const API_ROUTES = {
     method: 'post',
     path: '/bots/{botId}/runs/preview',
     operationId: 'previewRun',
-    summary: 'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is',
+    summary:
+      'Writes the posts of a bot without publishing them; counted as a run, and refused as startRun is; it takes the draft of the bot where there is one, unless the live settings are asked for',
+    body: trySettingsChoiceSchema,
     response: runSchema
   },
   postTestToChannel: {
@@ -690,7 +880,8 @@ export const API_ROUTES = {
     path: '/bots/{botId}/destinations/{destinationId}/test-post',
     operationId: 'postTestToChannel',
     summary:
-      "Sends a post to one channel of a bot that is not off, as a run on the user's own key that takes no item and counts among the runs of 24 hours; 404, 409 channel_off, run_in_progress or preview_in_progress, 429 run_limit",
+      "Sends a post to one channel of a bot that is not off, as a run on the user's own key that takes no item and counts among the runs of 24 hours; it is written by the draft of the bot where there is one, unless the live settings are asked for; 404, 409 channel_off, run_in_progress or preview_in_progress, 429 run_limit",
+    body: trySettingsChoiceSchema,
     response: runSchema
   },
   getTestMode: {
@@ -793,6 +984,32 @@ export const API_ROUTES = {
       "What a bot takes from the library: the feeds of its configuration and the sites of its set; 404 for another user's bot",
     response: botSourceListSchema
   },
+  listDraftSources: {
+    method: 'get',
+    path: '/bots/{botId}/draft/sources',
+    operationId: 'listDraftSources',
+    summary:
+      "What the draft of a bot takes from the library: the feeds of the draft and the sites of the bot's set; 404 for another user's bot",
+    response: botSourceListSchema
+  },
+  addDraftSource: {
+    method: 'post',
+    path: '/bots/{botId}/draft/sources',
+    operationId: 'addDraftSource',
+    summary:
+      "Adds a source of the library, or one of the user's own, to the draft of a bot, which is made when the bot has none; a feed is saved in the draft, a site in the bot's set at once; errors as addBotSource",
+    body: addBotSourceSchema,
+    response: botSourceListSchema
+  },
+  removeDraftSource: {
+    method: 'post',
+    path: '/bots/{botId}/draft/sources/removals',
+    operationId: 'removeDraftSource',
+    summary:
+      "Takes a source from the draft of a bot, which is made when the bot has none; a feed leaves in the draft, a site from the bot's set at once",
+    body: removeBotSourceSchema,
+    response: botSourceListSchema
+  },
   addBotSource: {
     method: 'post',
     path: '/bots/{botId}/sources',
@@ -824,6 +1041,14 @@ export const API_ROUTES = {
     operationId: 'getRun',
     summary: "A run with its breakdown and its posts; 404 for another user's bot or run",
     response: runDetailSchema
+  },
+  botStatistics: {
+    method: 'get',
+    path: '/bots/{botId}/statistics',
+    operationId: 'botStatistics',
+    summary:
+      "The news found and taken and the posts published, rejected and deleted of a bot, today and over 7 and 30 days, and by channel; 404 for another user's bot",
+    response: botStatisticsSchema
   },
   resendRun: {
     method: 'post',
@@ -1138,6 +1363,44 @@ export const API_ROUTES = {
     body: userTestModeSchema,
     response: adminUserDetailSchema
   },
+  signOutUserEverywhere: {
+    method: 'post',
+    path: '/admin/users/{userId}/sign-out',
+    operationId: 'signOutUserEverywhere',
+    summary: 'Ends every session of a user, here and at the identity provider, and tells them; users.security; 404',
+    response: userSignedOutSchema
+  },
+  resetUserAuthenticator: {
+    method: 'post',
+    path: '/admin/users/{userId}/reset-authenticator',
+    operationId: 'resetUserAuthenticator',
+    summary:
+      "Turns off a user's multi-factor sign-in at the identity provider, so that a person who lost their phone signs in with the password, and tells them (an account with no authenticator app to turn off changes nothing, tells no one and is not logged); users.security; 404; 409 user_is_admin for a user who holds a role; 429 too_many_attempts; 503 identity_unavailable",
+    response: authenticatorResetSchema
+  },
+  listPendingDeletions: {
+    method: 'get',
+    path: '/admin/deletions',
+    operationId: 'listPendingDeletions',
+    summary: 'The deletions of accounts that wait for their time, the earliest erasure first; users.deletion',
+    response: pendingDeletionListSchema
+  },
+  eraseDeletionNow: {
+    method: 'post',
+    path: '/admin/deletions/{userId}/erase',
+    operationId: 'eraseDeletionNow',
+    summary:
+      "Erases a user's account now, before its time; users.deletion; 404 when the user has no deletion; 409 user_is_admin for a user who holds a role; 429 too_many_attempts; 503 identity_unavailable",
+    response: deletionErasedSchema
+  },
+  cancelPendingDeletion: {
+    method: 'delete',
+    path: '/admin/deletions/{userId}',
+    operationId: 'cancelPendingDeletion',
+    summary:
+      'Cancels the deletion of a user: the account works again, the bots stay paused, and the user is told; users.deletion; 404 when the user has no deletion or its time has come',
+    response: deletionCancelledSchema
+  },
   getSignUp: {
     method: 'get',
     path: '/admin/signup',
@@ -1202,6 +1465,37 @@ export const API_ROUTES = {
       "Removes a person of the waiting list at their request: their sessions end and the service's record is deleted; signup.manage; 404 when they are not waiting",
     response: waitingListSchema
   },
+  listDataRequestHosts: {
+    method: 'get',
+    path: '/admin/data-requests',
+    operationId: 'listDataRequestHosts',
+    summary:
+      "The outside domains the users' data requests called in the last 30 days, with the calls, the failures and the refusals of each and its last problem, the ones with the most problems first; requests.view",
+    response: dataRequestHostsSchema
+  },
+  listBlockedDomains: {
+    method: 'get',
+    path: '/admin/data-requests/blocked',
+    operationId: 'listBlockedDomains',
+    summary: 'The global block list of domains, the newest first; requests.view or requests.block',
+    response: blockedDomainsSchema
+  },
+  blockDomain: {
+    method: 'post',
+    path: '/admin/data-requests/blocked',
+    operationId: 'blockDomain',
+    summary:
+      'Puts a domain on the block list: no data request reaches it or any name under it; a name or an address that holds one, and a domain already blocked stays as it is; requests.block',
+    body: blockDomainSchema,
+    response: blockedDomainsSchema
+  },
+  unblockDomain: {
+    method: 'delete',
+    path: '/admin/data-requests/blocked/{domain}',
+    operationId: 'unblockDomain',
+    summary: 'Takes a domain off the block list; requests.block; 404 when it is not on the list',
+    response: blockedDomainsSchema
+  },
   searchAdminBots: {
     method: 'post',
     path: '/admin/bots/search',
@@ -1217,6 +1511,92 @@ export const API_ROUTES = {
     operationId: 'getAdminBot',
     summary: 'A bot with its owner and its newest configuration, read-only; bots.view; 404',
     response: adminBotDetailSchema
+  },
+  getAdminBotSources: {
+    method: 'get',
+    path: '/admin/bots/{botId}/sources',
+    operationId: 'getAdminBotSources',
+    summary: "The sources of a bot's search, each on or off; bots.view or library.manage; 404",
+    response: adminBotSourcesSchema
+  },
+  setAdminBotSource: {
+    method: 'put',
+    path: '/admin/bots/{botId}/sources/{sourceId}',
+    operationId: 'setAdminBotSource',
+    summary:
+      "Switches one source of a bot's search on or off, as a new version of the bot's settings kept in its owner's name; library.manage; 404",
+    body: setBotSourceSchema,
+    response: adminBotSourcesSchema
+  },
+  searchAdminLibrary: {
+    method: 'post',
+    path: '/admin/library/search',
+    operationId: 'searchAdminLibrary',
+    summary:
+      'A page of the entries of the library (feeds, domains and outlets) by address, each with its state, its tags and, for a feed, whether it answers; those a user keeps private are left out; library.manage or library.review',
+    body: adminLibrarySearchSchema,
+    response: adminLibraryListSchema
+  },
+  reviewAdminLibraryEntry: {
+    method: 'put',
+    path: '/admin/library/{entryId}/review',
+    operationId: 'reviewAdminLibraryEntry',
+    summary:
+      'Approves an entry for the suggestions to every bot, or rejects it (an entry the user kept private is not found); the user who added it is told; library.review; 404',
+    body: reviewLibraryEntrySchema,
+    response: adminLibraryEntrySchema
+  },
+  editAdminLibraryEntry: {
+    method: 'put',
+    path: '/admin/library/{entryId}',
+    operationId: 'editAdminLibraryEntry',
+    summary:
+      "Changes an entry's name, its address (not an outlet's; a feed's is an HTTPS address, and a changed feed is read again by the next check) and its tags; library.manage; 404; 409 for an address another entry has or an outlet's; 422 for an address that cannot name the entry",
+    body: editLibraryEntrySchema,
+    response: adminLibraryEntrySchema
+  },
+  searchAdminOutlets: {
+    method: 'post',
+    path: '/admin/outlets/search',
+    operationId: 'searchAdminOutlets',
+    summary:
+      'A page of the outlets of the library by domain, each with its state, its bots and its feed; those a user keeps private are left out; library.manage or outlets.manage',
+    body: adminOutletSearchSchema,
+    response: adminOutletListSchema
+  },
+  setAdminOutlet: {
+    method: 'put',
+    path: '/admin/outlets/{outletId}',
+    operationId: 'setAdminOutlet',
+    summary:
+      'Switches an outlet off (no run uses it and none adds it again) or on (it is pending again, as a source a user added); outlets.manage; 404',
+    body: setOutletSchema,
+    response: adminOutletSchema
+  },
+  setAdminOutletFeed: {
+    method: 'put',
+    path: '/admin/outlets/{outletId}/feed',
+    operationId: 'setAdminOutletFeed',
+    summary:
+      'Gives an outlet the feed at an HTTPS address, which no search replaces; the daily check reads it; library.manage; 404; 422 for an address that is not an HTTPS one',
+    body: setOutletFeedSchema,
+    response: adminOutletSchema
+  },
+  removeAdminOutletFeed: {
+    method: 'delete',
+    path: '/admin/outlets/{outletId}/feed',
+    operationId: 'removeAdminOutletFeed',
+    summary:
+      'Takes the feed from an outlet, and no search gives it another; the feed stays in the library; library.manage; 404',
+    response: adminOutletSchema
+  },
+  searchAdminOutletFeed: {
+    method: 'post',
+    path: '/admin/outlets/{outletId}/feed/search',
+    operationId: 'searchAdminOutletFeed',
+    summary:
+      'Queues the search of an outlet that has no feed, or none that answers: a runner makes it now, out of its week; library.manage; 404; 409 for an outlet whose feed answers',
+    response: feedSearchQueuedSchema
   },
   pauseAdminBot: {
     method: 'put',
@@ -1383,6 +1763,54 @@ export const API_ROUTES = {
     body: testLimitsSchema,
     response: serviceActionSchema
   },
+  readLegalAdmin: {
+    method: 'get',
+    path: '/admin/legal',
+    operationId: 'readLegalAdmin',
+    summary:
+      'Every version of the terms, the privacy policy and the cookie notice, each in force, scheduled or replaced, with how many users accepted it; legal.manage',
+    response: legalAdminSchema
+  },
+  publishLegalVersion: {
+    method: 'post',
+    path: '/admin/legal/{document}',
+    operationId: 'publishLegalVersion',
+    summary:
+      'Publishes a new version of a legal page, with its texts in both languages, the summary of what changed and the time it takes effect (now when none); users are asked to accept it from then; legal.manage; 404 for another page; 409 when the time is not after the newest version; 422 for a time more than 90 days ahead',
+    body: publishLegalSchema,
+    response: legalPublishedSchema
+  },
+  cancelLegalVersion: {
+    method: 'delete',
+    path: '/admin/legal/{document}/{version}',
+    operationId: 'cancelLegalVersion',
+    summary:
+      'Cancels a version that has not taken effect yet; one in force or replaced is kept for good; legal.manage; 404 for a version that is not there; 409 once it took effect',
+    response: legalCancelledSchema
+  },
+  readServiceDefaults: {
+    method: 'get',
+    path: '/admin/defaults',
+    operationId: 'readServiceDefaults',
+    summary: 'The schedule a new bot starts with and the limits of the plans, as they hold now; defaults.manage',
+    response: serviceDefaultsSchema
+  },
+  changeDefaultSchedule: {
+    method: 'put',
+    path: '/admin/defaults/schedule',
+    operationId: 'changeDefaultSchedule',
+    summary: 'Sets the schedule a new bot starts with; no bot that exists is changed; defaults.manage',
+    body: scheduleSchema,
+    response: defaultsChangedSchema
+  },
+  changePlanLimits: {
+    method: 'put',
+    path: '/admin/defaults/plans/{planId}',
+    operationId: 'changePlanLimits',
+    summary: 'Sets the limits of a plan, which hold for the next use of them; defaults.manage; 404',
+    body: planLimitsSchema,
+    response: defaultsChangedSchema
+  },
   retryDeadLetter: {
     method: 'post',
     path: '/admin/queues/retry-job',
@@ -1398,5 +1826,56 @@ export const API_ROUTES = {
     summary: 'Takes a failed job out of its queue for good; queues.manage; 404',
     body: deadLetterActionSchema,
     response: deadLetterHandledSchema
+  },
+  listAdminQueues: {
+    method: 'get',
+    path: '/admin/queues',
+    operationId: 'listAdminQueues',
+    summary:
+      'Every queue of the service with its figures and its newest failed jobs, and the runners that take it; queues.manage',
+    response: adminQueuesSchema
+  },
+  retryAllFailedJobs: {
+    method: 'post',
+    path: '/admin/queues/retry-all',
+    operationId: 'retryAllFailedJobs',
+    summary:
+      'Puts the failed jobs of one queue back, up to a fixed number at a time, and tells how many; queues.manage; 404',
+    body: failedJobsActionSchema,
+    response: failedJobsHandledSchema
+  },
+  dropAllFailedJobs: {
+    method: 'post',
+    path: '/admin/queues/drop-all',
+    operationId: 'dropAllFailedJobs',
+    summary:
+      'Takes the failed jobs of one queue out for good, up to a fixed number at a time, and tells how many; queues.manage; 404',
+    body: failedJobsActionSchema,
+    response: failedJobsHandledSchema
+  },
+  listAdminRunners: {
+    method: 'get',
+    path: '/admin/runners',
+    operationId: 'listAdminRunners',
+    summary: 'The runner groups: whether a runner takes each, its bots by state and its queues; runners.manage',
+    response: adminRunnersSchema
+  },
+  listRunnerBots: {
+    method: 'post',
+    path: '/admin/runners/{group}/bots/search',
+    operationId: 'listRunnerBots',
+    summary:
+      'A page of the bots a runner group takes, the newest first, by a body so that no address holds an email; runners.manage; 404',
+    body: runnerBotsRequestSchema,
+    response: runnerBotsSchema
+  },
+  changeRunnerGroup: {
+    method: 'put',
+    path: '/admin/runners/bots/{botId}',
+    operationId: 'changeRunnerGroup',
+    summary:
+      'Moves a bot of any user to a runner group, which takes its runs from then on; runs in flight keep theirs; runners.manage; 404',
+    body: runnerGroupChangeSchema,
+    response: runnerGroupChangedSchema
   }
 } as const satisfies Record<string, ApiRoute>

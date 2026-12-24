@@ -2,7 +2,8 @@ import type { BotConfiguration, Source } from '@quaerentor/contracts'
 import { SOURCE_KIND } from '@quaerentor/contracts'
 import { createUser } from '../support/accounts/create-user.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
-import { Bots } from '../../src/bots/index.js'
+import { BotDrafts, Bots } from '../../src/bots/index.js'
+import { PrismaBotDraftRepository } from '../../src/bots/infrastructure/prisma-bot-draft-repository.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createLogger } from '../../src/logging/index.js'
@@ -97,6 +98,7 @@ describe("a test run of a bot with Tavily among its own sources, on the service'
       runs,
       { hasRoom },
       bots,
+      new BotDrafts(new PrismaBotRepository(database), new PrismaBotDraftRepository(database), bots, clock),
       {
         find: () => Promise.resolve({ refused: false, kind: null, topic: null, reported: false }),
         countSince: () => Promise.resolve(0),

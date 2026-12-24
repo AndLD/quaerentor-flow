@@ -26,6 +26,12 @@ export const API_ERROR_CODE = {
   SignUpClosed: 'sign_up_closed',
   /** The terms of use and the privacy policy cannot be accepted yet: the deployment has not named the owner (task 14.5). */
   LegalNotPublished: 'legal_not_published',
+  /** A new version of a legal page must take effect after the newest version of that page (task 14.11). */
+  LegalVersionNotNewer: 'legal_version_not_newer',
+  /** A new version of a legal page may be scheduled 90 days ahead at most (task 14.11). */
+  LegalVersionTooFar: 'legal_version_too_far',
+  /** A version of a legal page that took effect is kept: it is not cancelled (task 14.11). */
+  LegalVersionTookEffect: 'legal_version_took_effect',
   /** The account waits on the waiting list for an admin's approval, and has only its waiting page. */
   AwaitingApproval: 'awaiting_approval',
   /** The account is being deleted: it has only its page of the deletion, the export and the way to keep it (task 12.18). */
@@ -120,6 +126,12 @@ export const API_ERROR_CODE = {
   ChannelOff: 'channel_off',
   /** No run starts for a bot none of whose channels is live (task 21.14). */
   NoLiveChannel: 'no_live_channel',
+  /** The bot has no draft of its settings to publish, discard or test (task 21.15). */
+  NoDraft: 'no_draft',
+  /** The draft was saved meanwhile, in another window: the page read an older revision (task 21.15). */
+  DraftStale: 'draft_stale',
+  /** The live settings were saved since the draft was made: publishing writes over them only when the user has seen them and says so (task 21.15). */
+  DraftBehind: 'draft_behind',
   /** A post that waited for review was published, discarded or expired already: nothing changes (task 24.1). */
   ReviewDecided: 'review_decided',
   /** None of the channels that a waiting post was built for is live now, so it cannot be published (task 24.1). */
@@ -147,6 +159,14 @@ export const API_ERROR_CODE = {
   LastSuperAdmin: 'last_super_admin',
   /** The session of the request did not pass the authenticator app's challenge, which the admin area needs (record 0005, task 13.2). */
   SecondFactorRequired: 'second_factor_required',
+  /** The website is under maintenance: a change is refused until an admin ends it (task 14.6). */
+  Maintenance: 'maintenance',
+  /** A maintenance is announced or on already, so another is not started: it is ended or cancelled first (task 14.6). */
+  MaintenanceExists: 'maintenance_exists',
+  /** There is no maintenance to end or cancel (task 14.6). */
+  MaintenanceNone: 'maintenance_none',
+  /** The time of a maintenance is in the past, too far ahead, or its end is not after its start (task 14.6). */
+  MaintenanceTimeRefused: 'maintenance_time_refused',
   Internal: 'internal'
 } as const
 

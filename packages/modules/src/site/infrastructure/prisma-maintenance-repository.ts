@@ -9,14 +9,31 @@ export class PrismaMaintenanceRepository implements MaintenanceRepository {
 
   async read(): Promise<Maintenance | null> {
     const row = await this.database.maintenance.findUnique({ where: { id: ROW_ID } })
-    return row && { enabled: row.enabled, updatedAt: row.updatedAt }
+    return row?.startsAt == null
+      ? null
+      : { startsAt: row.startsAt, expectedEnd: row.expectedEnd, startTold: row.startTold, setAt: row.updatedAt }
   }
 
-  async save({ enabled, updatedAt }: Maintenance): Promise<void> {
+  async save({ startsAt, expectedEnd, startTold, setAt }: Maintenance): Promise<void> {
     await this.database.maintenance.upsert({
       where: { id: ROW_ID },
-      create: { id: ROW_ID, enabled, updatedAt },
-      update: { enabled, updatedAt }
+      create: { id: ROW_ID, startsAt, expectedEnd, startTold, updatedAt: setAt },
+      update: { startsAt, expectedEnd, startTold, updatedAt: setAt }
     })
+  }
+
+  async markStartTold(setAt: Date): Promise<void> {
+    await this.database.maintenance.updateMany({
+      where: { id: ROW_ID, updatedAt: setAt, startsAt: { not: null } },
+      data: { startTold: true }
+    })
+  }
+
+  async clear(setAt: Date, at: Date): Promise<boolean> {
+    const { count } = await this.database.maintenance.updateMany({
+      where: { id: ROW_ID, updatedAt: setAt, startsAt: { not: null } },
+      data: { startsAt: null, expectedEnd: null, startTold: false, updatedAt: at }
+    })
+    return count > 0
   }
 }

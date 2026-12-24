@@ -33,7 +33,34 @@ the template, the schedule, the retention period, the channels and the sources.
 - Every save of the configuration makes a new version of it. A run uses the configuration as it was when the run started, whatever is saved
   during it.
 - A bot can be **duplicated**: the copy has the same configuration and no destination's token, runs or posts.
+- A bot may keep a **[draft](#a-draft-of-the-settings)** of its settings beside the live ones.
 - The history of a bot's settings with a restore, and presets of bots, are in the [backlog](./backlog.md).
+
+## A draft of the settings
+
+A save of a page of a bot is live at once: the next scheduled run goes by it. A **draft** gives the bot what a test environment gives, so that
+a user changes topics, sources or words and tries them before the live settings feel it. Nobody meets it who does not want it: "Save" works as
+it did, and "Save as a draft" stands beside it.
+
+- **One draft for a bot.** After the first "Save as a draft" the pages of the bot's settings show the draft, and a line at the top says that the
+  live settings are others and leads to them (and back). A bot with a draft is shown in its page, with the way to what differs.
+- **What a draft holds:** what the bot gathers and how it writes: the description, the topics, the words, the sources, the fixed items, the
+  language, the templates, the limits, the period and the schedule (and the rules of the review, which are saved with the schedule). The
+  **channels** with their tokens and modes, the name, the pause and the keys are no part of it and change at once, as they did; a template
+  belongs to its channel, so a channel added beside a draft has its own template in it, and one of a channel removed meanwhile is dropped.
+  The sites that a bot takes from the [library](./source-library.md) are changed at once too; the feeds it reads are in the draft.
+- **Trying it:** a test run ([accounts](./accounts.md#the-test-mode)), a preview and "Post a test here" take the draft where the bot has one,
+  and the user may choose the live settings instead (a switch on the draft's page, kept on the device). The page of the run says that it took
+  the draft, and keeps the settings it ran with whatever the draft becomes. **A scheduled run and "run now" never take a draft.**
+- **What differs:** the draft's page lists, in plain words, what the draft changes against the live settings it was made from ("+ topic Trains",
+  "the schedule: 07:00, 16:00 → 08:00, 18:00"), never a comparison of code.
+- Publishing makes the draft the next version of the bot, by the check that a save passes (the limits of the [plan](./plans-and-limits.md)
+  too), and it holds from the next run; the draft is gone. Discarding it asks once and leaves the live settings as they are.
+- **The live settings changed meanwhile** (in another window, or on purpose): publishing does not write over them unseen. The page shows both
+  changes, and the button says that it publishes over the live changes; a draft saved or discarded in another window is refused as a save of an
+  old version is.
+- The export and the erasure of an account hold the draft as they hold the bot's versions. The history of the versions with a restore stays in
+  the [backlog](./backlog.md), and would list the published versions only.
 
 ## A destination and its token
 
@@ -99,6 +126,7 @@ The owner may **hand a bot over** to another user, who then owns it.
 ## Language
 
 - A bot writes its post in **Ukrainian or English**. A new bot takes its user's language, and the user may switch it.
+- A new bot starts on the **default schedule** of the service: one run a day at 09:00 in its time zone, unless an admin set other times ([the defaults](./administration.md#the-pages-of-the-admin-area)). A change of the default reaches the bots made after it only; a bot that exists keeps its schedule, which its user edits.
 - The language is a setting of its own, with a pack per language: the prompt, the language check and the formats of dates and numbers. More
   languages are in the [backlog](./backlog.md).
 - The texts that the user writes into posts (the template's lines and the names and notes of the topics) are not translated: the forms say so, and
@@ -124,6 +152,10 @@ The owner may **hand a bot over** to another user, who then owns it.
   recorded, or the job of the next one was lost) is found within about two hours. One that stopped between two stages goes on, unless more than
   6 hours have passed. Any other is ended: as published when its post reached a channel, else as failed, which its user is told as of any failed
   run.
+- **The statistics of a bot** are on its page of runs: the news found and taken and the posts published, rejected and deleted for today, the last 7
+  days and the last 30 days, each from the start of a day in the service's time zone, and per channel the posts published to it and deleted
+  from it, as the [admins see them for every bot](./administration.md#what-the-admins-do-with-runs-and-posts) (the first version's `/stats` and
+  `/channels`). A preview, a test run and a channel test are not counted, and nothing of another user's bot ever is.
 - The user sees each run with its breakdown, and each post with its state; they can take a post down and send again one that reached no
   destination, as the admins can ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)).
 - A bot whose scheduled runs keep failing is paused by the service, and its user is told; the user resumes it. A bot paused by the block of its user (the admin area) stays paused after the unblock, for the user to resume.

@@ -15,6 +15,9 @@ const REVIEW_EXPIRY_SCHEDULE = { cron: '*/10 * * * *', timeZone: 'UTC' }
 /** The pruning of the sign-up's leavings (I-153): once an hour, past the half of it. */
 const SIGN_UP_PRUNING_SCHEDULE = { cron: '17 * * * *', timeZone: 'UTC' }
 
+/** The look at a scheduled maintenance, which tells the users that it started (task 14.6): every minute. */
+const MAINTENANCE_WINDOW_SCHEDULE = { cron: '* * * * *', timeZone: 'UTC' }
+
 /**
  * The API's side of the posts: a user's resend and take-down of a run's posts become jobs of the runner, which alone opens the bot's token
  * (record 0008), and the pass of the retention is scheduled.
@@ -26,14 +29,17 @@ export class Publications {
     private readonly clock: Clock
   ) {}
 
-  /** Sends again what a run's posts did not deliver; false when the run is not of the user's bot. */
-  resend(owner: BotOwner, botId: string, runId: string): Promise<boolean> {
-    return this.queueAction(owner, botId, runId, PUBLISHING_ACTION.Resend)
+  /**
+   * Sends again what a run's posts did not deliver; false when the run is not of the user's bot. The runner tells `askedBy` what came of it
+   * (the owner, unless an admin asks as the owner).
+   */
+  resend(owner: BotOwner, botId: string, runId: string, askedBy: string = owner.id): Promise<boolean> {
+    return this.queueAction(owner, botId, runId, PUBLISHING_ACTION.Resend, askedBy)
   }
 
-  /** Takes a run's posts down from their channels; false when the run is not of the user's bot. */
-  takeDown(owner: BotOwner, botId: string, runId: string): Promise<boolean> {
-    return this.queueAction(owner, botId, runId, PUBLISHING_ACTION.TakeDown)
+  /** Takes a run's posts down from their channels; false when the run is not of the user's bot. The runner tells `askedBy` what came of it. */
+  takeDown(owner: BotOwner, botId: string, runId: string, askedBy: string = owner.id): Promise<boolean> {
+    return this.queueAction(owner, botId, runId, PUBLISHING_ACTION.TakeDown, askedBy)
   }
 
   /** The repeated job of the retention, which the API keeps in the queue at its start (record 0004: a lost Redis is a restart). */
@@ -47,19 +53,23 @@ export class Publications {
     await this.queue.schedule(maintenanceQueue, MAINTENANCE_TASK.PruneSignUps, SIGN_UP_PRUNING_SCHEDULE, {
       task: MAINTENANCE_TASK.PruneSignUps
     })
+    await this.queue.schedule(maintenanceQueue, MAINTENANCE_TASK.MaintenanceWindow, MAINTENANCE_WINDOW_SCHEDULE, {
+      task: MAINTENANCE_TASK.MaintenanceWindow
+    })
   }
 
   private async queueAction(
     owner: BotOwner,
     botId: string,
     runId: string,
-    action: typeof PUBLISHING_ACTION.Resend | typeof PUBLISHING_ACTION.TakeDown
+    action: typeof PUBLISHING_ACTION.Resend | typeof PUBLISHING_ACTION.TakeDown,
+    askedBy: string
   ): Promise<boolean> {
     const run = await this.runs.ofBot(owner, botId, runId)
     if (run === null) return false
     await this.queue.send(
       stageQueue(STAGE.Publishing, run.runnerGroup),
-      { runId, action },
+      { runId, action, askedBy },
       { id: `${runId}-${action}-${String(this.clock.now().getTime())}`, retry: STAGE_RETRY[STAGE.Publishing] }
     )
     return true

@@ -1,21 +1,32 @@
 import type {
   AdminBotDetail,
   AdminBotList,
+  AdminBotSources,
   AdminDashboard,
+  AdminLibraryList,
   AdminList,
+  AdminOutletList,
   AdminPostList,
   AdminPostStatistics,
+  AdminQueues,
+  AdminRunners,
   AdminUserDetail,
   AdminUserList,
   AuditList,
+  BlockedDomainList,
+  DataRequestHostList,
   ContentStateList,
   EmailLogList,
   NoticeAudience,
+  PendingDeletionList,
   RoleList,
+  LegalAdmin,
   RunDetail,
   RunList,
+  ServiceDefaults,
   ServiceResources,
   SignUpSettings,
+  SiteContent,
   UsageSeries,
   WaitingList,
   WaitlistGroup
@@ -29,6 +40,18 @@ const NOT_FOUND = 404
 export async function readContent(): Promise<ContentStateList['entries']> {
   const api = await createServerApi()
   return (await answerOf(await api.GET('/admin/content'), 'the public content')).entries
+}
+
+/** The outside domains the users' data requests called, asked of the API on the server. */
+export async function readDataRequestHosts(): Promise<DataRequestHostList> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/data-requests'), 'the data requests')
+}
+
+/** The global block list of domains, asked of the API on the server. */
+export async function readBlockedDomains(): Promise<BlockedDomainList> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/data-requests/blocked'), 'the block list of domains')
 }
 
 /** The roles with their permissions and holders, asked of the API on the server. */
@@ -57,6 +80,12 @@ export async function readUser(userId: string): Promise<AdminUserDetail | null> 
   return answerOf(answer, 'the user')
 }
 
+/** The deletions of accounts that wait for their time, the earliest erasure first, asked of the API on the server. */
+export async function readPendingDeletions(): Promise<PendingDeletionList['deletions']> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/admin/deletions'), 'the pending deletions')).deletions
+}
+
 /** The switches of the sign-up with their counts, the waiting list and the groups let in by a number, asked of the API on the server. */
 export async function readSignUp(): Promise<{
   settings: SignUpSettings
@@ -80,6 +109,26 @@ export async function readSignUp(): Promise<{
 export async function readBots(): Promise<AdminBotList> {
   const api = await createServerApi()
   return answerOf(await api.POST('/admin/bots/search', { body: {} }), 'the bots')
+}
+
+/** The first page of the outlets of the library, by domain, asked of the API on the server. */
+export async function readOutlets(): Promise<AdminOutletList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/outlets/search', { body: {} }), 'the outlets')
+}
+
+/** The first page of the entries of the library that wait for the review, by address, asked of the API on the server. */
+export async function readLibrary(): Promise<AdminLibraryList> {
+  const api = await createServerApi()
+  return answerOf(await api.POST('/admin/library/search', { body: { state: 'waiting' } }), 'the library')
+}
+
+/** The sources of a bot's search, asked of the API on the server; nothing when there is no such bot. */
+export async function readBotSources(botId: string): Promise<AdminBotSources | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/bots/{botId}/sources', { params: { path: { botId } } })
+  if (answer.response.status === NOT_FOUND) return null
+  return answerOf(answer, 'the sources of a bot')
 }
 
 /** A bot of any user with its owner and its configuration, asked of the API on the server; nothing when there is no such bot. */
@@ -145,6 +194,18 @@ export async function readUsageSeries(): Promise<UsageSeries> {
   )
 }
 
+/** The schedule a new bot starts with and the limits of the plans, asked of the API on the server. */
+export async function readServiceDefaults(): Promise<ServiceDefaults> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/defaults'), "the service's defaults")
+}
+
+/** The words of the website as an admin set them, asked of the API on the server (task 14.10). */
+export async function readSiteContent(): Promise<SiteContent> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/site-content'), 'the words of the website')
+}
+
 /** The dashboard of the service, asked of the API on the server. */
 export async function readServiceResources(): Promise<ServiceResources> {
   const api = await createServerApi()
@@ -154,4 +215,22 @@ export async function readServiceResources(): Promise<ServiceResources> {
 export async function readDashboard(): Promise<AdminDashboard> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/dashboard'), 'the dashboard')
+}
+
+/** The queues with their figures and their failed jobs, asked of the API on the server. */
+export async function readQueues(): Promise<AdminQueues> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/queues'), 'the queues')
+}
+
+/** The runner groups with their bots by state and their queues, asked of the API on the server. */
+export async function readRunners(): Promise<AdminRunners> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/runners'), 'the runner groups')
+}
+
+/** Every version of the legal pages, asked of the API on the server (task 14.11). */
+export async function readLegalAdmin(): Promise<LegalAdmin> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/legal'), 'the legal pages')
 }

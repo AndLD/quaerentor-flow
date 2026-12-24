@@ -188,6 +188,7 @@
     "roles": "Roles",
     "admins": "Admins",
     "users": "Users",
+    "deletions": "Deletions",
     "closed": {
       "title": "The admin area is closed",
       "noAuthenticator": "Your account has no authenticator app. Turn one on in the security settings, then sign in again with your password and its code.",
@@ -214,6 +215,11 @@
       "title": "Website content",
       "lead": "Which public pages and sections of the website are visible to everyone. What is hidden does not exist for a visitor: its page is not found and nothing names it. Only admins who may preview see it, under a notice."
     },
+    "maintenance": "Maintenance",
+    "maintenancePage": {
+      "title": "Maintenance mode",
+      "lead": "Start a maintenance at once, or announce one for a time. While it is on, every page of the website shows the maintenance page and the API refuses changes; the admin area and the sign-in stay open. The users are told when it is announced, starts, ends or is cancelled."
+    },
     "signupPage": {
       "title": "Sign-up",
       "lead": "Who may sign up: the three switches, and the people who wait. An approval lets a person in past the cap."
@@ -237,6 +243,16 @@
     "dashboardPage": {
       "title": "Dashboard",
       "lead": "Whether the service is well: its services, today’s runs and failures, the queues with their failed jobs, and the use of its resources."
+    },
+    "queues": "Queues",
+    "queuesPage": {
+      "title": "Queues",
+      "lead": "Every queue of the service with what it holds and how many runners take it, and all the jobs that failed for good, to try again or to drop. The dashboard shows only the newest few."
+    },
+    "runners": "Runner groups",
+    "runnersPage": {
+      "title": "Runner groups",
+      "lead": "Which runner group takes which bots, whether a runner is taking its runs, and what its queues hold. Move a bot to another group to have other runners take its runs from then on."
     },
     "notices": "Notice",
     "noticesPage": {
@@ -262,7 +278,47 @@
         "email-confirmed": "A visitor confirmed their email with the code.",
         "signed-in": "A person signed in with their email and password."
       }
-    }
+    },
+    "dataRequests": "Data requests",
+    "dataRequestsPage": {
+      "title": "Data requests",
+      "lead": "The outside domains that users’ data requests call, how their calls went, and the block list of domains that no request may reach."
+    },
+    "search": "Search",
+    "searchPage": {
+      "title": "The search",
+      "lead": "The outlets of the library: the sites that the runs of every bot find and read. Switch one off or on, give an outlet the feed that its runs read, take it away, or ask for a search of it. A bot’s own sources are switched on its page."
+    },
+    "library": "Library",
+    "libraryPage": {
+      "title": "The library of sources",
+      "lead": "The sources, the feeds and the outlets that the bots use, each with its tags. Approve what a user added so that it is suggested to every bot, or reject it; correct a name, an address and the tags; and see the feeds that stopped answering."
+    },
+    "defaults": "Defaults",
+    "defaultsPage": {
+      "title": "Defaults of the service",
+      "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists."
+    },
+    "website": "Website texts",
+    "websitePage": {
+      "title": "Texts of the website",
+      "lead": "The words of the landing page, its questions and answers and its testimonials, and the texts of the project’s page, in both languages. A change shows at once, with no deployment. What is not set shows the words the service ships with."
+    },
+    "legal": "Legal pages"
+  },
+  "AdminDeletions": {
+    "title": "Deletions",
+    "lead": "The accounts whose owners asked to delete them, with the time their data is erased. Erase an account now, or cancel its deletion: the account then works again, and its bots stay paused for the user to resume.",
+    "none": "No deletion waits.",
+    "asked": "Asked {time}",
+    "erasedAt": "Erased {time}",
+    "adminNote": "This account holds a role of the admin area, so it is not erased before its roles are taken, on the admins page. Its deletion can be cancelled.",
+    "cancel": "Cancel the deletion",
+    "confirmCancel": "Cancel the deletion of {name}? The account works again, and the user is told.",
+    "cancelNow": "Cancel it now",
+    "erase": "Erase now",
+    "confirmErase": "Erase the account of {name} now, with its bots, runs and settings? This cannot be undone.",
+    "eraseNow": "Erase for good"
   },
   "AdminUsers": {
     "search": "Search",
@@ -294,6 +350,19 @@
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left"
+    },
+    "security": {
+      "title": "Sign-in security",
+      "lead": "Sign the user out of every device, or turn off their multi-factor sign-in when they lost their phone: the password alone signs them in then, and they set the authenticator app up again when they choose. The user is told of both.",
+      "signOut": "Sign out everywhere",
+      "confirmSignOut": "Sign {name} out of every session?",
+      "signOutNow": "Sign out now",
+      "signedOut": "The user is signed out everywhere.",
+      "reset": "Reset multi-factor sign-in",
+      "confirmReset": "Turn off the multi-factor sign-in of {name}? Their password alone will sign them in.",
+      "resetNow": "Reset now",
+      "resetDone": "The multi-factor sign-in is turned off. The user can set it up again in their security settings.",
+      "adminNote": "This user holds a role of the admin area, so their multi-factor sign-in is not reset here. Take their roles first, on the admins page."
     },
     "legalTitle": "Accepted legal texts",
     "legalLead": "The version of each page the user accepted, and when.",
@@ -453,8 +522,8 @@
       "confirmLead": "Confirm within {minutes} minutes, as the same admin.",
       "confirm": "Clear the run now",
       "cancel": "Cancel",
-      "asked": "Asked to clear it: the messages come down first, then the run goes. This page waits for it.",
-      "waited": "The run is still here. A message of its post may not be deleted: see the posts above, then ask again.",
+      "asked": "Asked to clear it: the messages come down first, then the run goes. What came of it is told in the notifications. This page waits for it.",
+      "waited": "The run is still here. The notifications say if a message of its post could not be deleted, or a run of the bot works; then ask again.",
       "askAgain": "Ask again",
       "gone": "The run is cleared.",
       "toBot": "Back to the bot"
@@ -559,6 +628,48 @@
     "making": "Making visible…",
     "cancel": "Cancel",
     "close": "Close"
+  },
+  "AdminMaintenance": {
+    "stateTitle": "State",
+    "status": "Status",
+    "statuses": {
+      "off": "No maintenance",
+      "scheduled": "Announced",
+      "active": "On"
+    },
+    "startsScheduled": "Starts",
+    "startsActive": "Started",
+    "expectedEnd": "Expected end",
+    "noEnd": "No end time is told",
+    "endsByAdmin": "It ends when an admin ends it, not at the expected time.",
+    "startTitle": "Start a maintenance",
+    "startLead": "The users are told: at once for a maintenance that starts now, and when it is announced for a later time.",
+    "modeLegend": "When",
+    "atOnce": "At once",
+    "atTime": "At a time",
+    "startsAtLabel": "Starts at",
+    "endLabel": "Expected end (optional)",
+    "zone": "Times are in your time zone: {zone}.",
+    "start": "Start now",
+    "announce": "Announce",
+    "announcing": "Announcing…",
+    "confirmTitle": "Start the maintenance now?",
+    "confirmText": "Every page of the website will show the maintenance page and every change of a user will be refused at once. The admin area stays open, and the users are told.",
+    "confirm": "Start the maintenance",
+    "starting": "Starting…",
+    "endTitle": "End the maintenance",
+    "end": "End the maintenance",
+    "ending": "Ending…",
+    "endConfirmTitle": "End the maintenance?",
+    "endConfirmText": "The website opens again at once, and the users are told that the maintenance ended.",
+    "cancelTitle": "Cancel the announcement",
+    "cancelAnnouncement": "Cancel the announcement",
+    "cancelling": "Cancelling…",
+    "cancelConfirmTitle": "Cancel the announced maintenance?",
+    "cancelConfirmText": "It will not start, and the users are told that it is cancelled.",
+    "back": "Back",
+    "close": "Close",
+    "timeError": "Enter a date and a time."
   },
   "HiddenContent": {
     "title": "Hidden content.",
@@ -714,6 +825,10 @@
     "roleNameTaken": "Another role has this name. Choose another one.",
     "lastSuperAdmin": "The last super-admin keeps the role. Give it to someone else first.",
     "secondFactorRequired": "The admin area opens only for a sign-in with the password and the code of an authenticator app.",
+    "maintenanceTimeRefused": "The start must be ahead, within 60 days, and the expected end after the start.",
+    "maintenanceNone": "There is no maintenance to end or cancel.",
+    "maintenanceExists": "A maintenance is announced or on already. End or cancel it first.",
+    "maintenance": "The service is under maintenance, so changes are paused. Try again when it ends.",
     "notificationLocked": "This notification cannot be switched off.",
     "testAddressUsed": "Too many free tests were run from your network today. Try again tomorrow, or add your own Gemini key.",
     "testClosed": "The free test is closed for your account. Add your own Gemini key to see a post.",
@@ -726,7 +841,13 @@
     "reviewDecided": "This post was published, discarded or has expired already, so nothing was changed.",
     "reviewNoLiveChannel": "None of the channels this post was made for is live now, so it cannot be published. Switch a channel to live first, or discard the post.",
     "reviewEditRefused": "The text of this post cannot be sent as it is: the network would read it differently from the preview, or it is empty. Check the formatting and try again.",
-    "limitPresetNameTaken": "Another preset has this name. Choose another one."
+    "limitPresetNameTaken": "Another preset has this name. Choose another one.",
+    "noDraft": "This bot has no draft any more. Reload the page.",
+    "draftStale": "The draft was saved, published or discarded meanwhile, in another tab or on another device. Reload the page before you go on.",
+    "draftBehind": "The live settings were saved after this draft was made. Reload the page to see what changed.",
+    "legalVersionNotNewer": "A new version must take effect after the newest version of the page. Choose a later time, or leave it empty for now.",
+    "legalVersionTooFar": "A version may be scheduled 90 days ahead at most.",
+    "legalVersionTookEffect": "This version has taken effect, so it is kept and cannot be cancelled."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1509,12 +1630,105 @@
       "left": "When the filling fails, the item is left out and the post still goes out. The run says what failed.",
       "cost": "A bot may have as many fixed items as its plan allows. A request of your own costs the service nothing, but each test of it counts against your daily limit of tests. A search adds one search of each source and one request to the model to every run."
     },
-    "usedUnlimited": "Bots used: {used}, no limit"
+    "usedUnlimited": "Bots used: {used}, no limit",
+    "draft": {
+      "saveDraft": "Save as a draft",
+      "saveToDraft": "Save to the draft",
+      "savingDraft": "Saving the draft…",
+      "savedDraft": "Saved to the draft. Scheduled runs and “Run now” still use the live settings.",
+      "bannerDraft": "You are editing the draft. The live settings are others.",
+      "bannerLive": "You see the live settings. A draft of this bot stands beside them.",
+      "toLive": "See the live settings",
+      "toDraft": "Open the draft",
+      "toChanges": "What differs, publish or discard",
+      "cardTitle": "Draft of the settings",
+      "cardLead": "A draft is a copy of what the bot gathers and how it writes that you can change and test without touching the live settings.",
+      "title": "Draft of {name}",
+      "back": "Back to {name}",
+      "none": "This bot has no draft. “Save as a draft” on any page of its settings starts one.",
+      "changesTitle": "What the draft changes",
+      "changesLead": "Against the live settings it was made from.",
+      "noChanges": "The draft is the same as the live settings.",
+      "liveMovedTitle": "The live settings were saved meanwhile",
+      "liveMovedLead": "These changes were saved to the live settings after the draft was made. Publishing the draft would write over them.",
+      "publish": "Publish the draft",
+      "publishAnyway": "Publish over the live changes",
+      "publishing": "Publishing…",
+      "published": "Published. It holds from the next run.",
+      "publishHint": "The draft becomes the next version of the bot, checked as a save is, and holds from the next run. The channels and the tokens stay as they are.",
+      "discard": "Discard the draft",
+      "discardAsk": "Discard the draft? The live settings stay as they are, and what the draft holds is lost.",
+      "discardYes": "Yes, discard it",
+      "discardNo": "Keep it",
+      "discarding": "Discarding…",
+      "discarded": "The draft is discarded.",
+      "tryTitle": "What tests take",
+      "tryLead": "A test run, a preview and “Post a test here” take the draft. A scheduled run and “Run now” never do.",
+      "tryingDraft": "Tests now take the draft.",
+      "tryingLive": "Tests now take the live settings.",
+      "tryLive": "Test the live settings instead",
+      "tryDraft": "Test the draft",
+      "sitesNote": "The sites of the library are changed at once, not in the draft.",
+      "ranWith": "Settings",
+      "ranWithDraft": "The draft, as it was when the run started",
+      "off": "off",
+      "on": "on",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "digest": "the digest",
+      "sourceKind": {
+        "tavily": "web search",
+        "google-news-rss": "Google News",
+        "rss": "feeds"
+      },
+      "change": {
+        "description": "The description changed",
+        "language": "The language: {from} → {to}",
+        "time_zone": "The time zone: {from} → {to}",
+        "schedule": "The schedule: {from} → {to}",
+        "look_back": "The look-back window: {from} → {to} hours",
+        "item_limit": "Items in a post: {from} → {to}",
+        "retention": "Posts are kept: {from} → {to}",
+        "review": "Review before publishing: {from} → {to}",
+        "review_rules": "The rules of the review changed",
+        "topic_added": "+ topic {subject}",
+        "topic_removed": "− topic {subject}",
+        "topic_changed": "The topic {subject} changed",
+        "topic_renamed": "The topic {from} is now called {to}",
+        "words_changed": "The words of {subject} changed",
+        "exclusion_added": "+ left out: {subject}",
+        "exclusion_removed": "− left out: {subject}",
+        "exclusion_changed": "The words left out under {subject} changed",
+        "notes_changed": "The notes on the language changed",
+        "source_added": "+ source {subject}",
+        "source_removed": "− source {subject}",
+        "source_changed": "The source {subject} changed",
+        "feed_added": "+ feed {subject}",
+        "feed_removed": "− feed {subject}",
+        "blocked_added": "+ blocked site {subject}",
+        "blocked_removed": "− blocked site {subject}",
+        "outlets_changed": "The rules for finding sites changed",
+        "fixed_item_added": "+ fixed item {subject} in {to}",
+        "fixed_item_removed": "− fixed item {subject} in {to}",
+        "fixed_item_changed": "The fixed item {subject} in {to} changed",
+        "template_changed": "The post template of {subject} changed"
+      }
+    }
   },
   "Waiting": {
     "title": "You are on the waiting list",
     "lead": "Your account is made, and waits for an admin to let it in.",
     "next": "When an admin approves it, sign in again and your cabinet opens."
+  },
+  "Maintenance": {
+    "title": "Maintenance in progress",
+    "lead": "The service is being worked on, so the website is closed for a short while. Please come back soon.",
+    "until": "Expected to end around {time}.",
+    "noEnd": "We do not know yet when it ends.",
+    "admins": "Administrators: sign in",
+    "utc": "{time} UTC",
+    "noneTitle": "There is no maintenance now",
+    "noneLead": "The website works as usual.",
+    "home": "Open the front page"
   },
   "Google": {
     "continue": "Continue with Google",
@@ -1728,8 +1942,8 @@
       "no": "Keep it",
       "working": "Working…",
       "asked": {
-        "resend": "Asked to send it again. This page updates itself for a while.",
-        "takeDown": "Asked to take it down. This page updates itself for a while."
+        "resend": "Asked to send it again. What came of it is told in the notifications. This page updates itself for a while.",
+        "takeDown": "Asked to take it down. What came of it is told in the notifications. This page updates itself for a while."
       },
       "previewLead": "The post each channel would get. A preview sends nothing.",
       "previewed": "Not sent: a preview",
@@ -1877,6 +2091,27 @@
       "reminded": "You were reminded at {when}.",
       "ageHours": "{count, plural, one {# hour} other {# hours}}",
       "ageDays": "{count, plural, one {# day} other {# days}}"
+    },
+    "statistics": {
+      "title": "Statistics",
+      "lead": "What happened to this bot’s posts, from the start of each day in the service’s time zone. Previews and tests are not counted.",
+      "table": "By period",
+      "channels": "By channel",
+      "channel": "Channel",
+      "count": "What",
+      "sent": "published {published}, deleted {deleted}",
+      "periods": {
+        "today": "Today",
+        "last7Days": "7 days",
+        "last30Days": "30 days"
+      },
+      "counts": {
+        "found": "News found",
+        "taken": "News taken",
+        "published": "Posts published",
+        "rejected": "Runs with no post",
+        "deleted": "Posts deleted"
+      }
     }
   },
   "Guide": {
@@ -2166,16 +2401,38 @@
       "post_resend": "Post sent again",
       "queue_retry_job": "Queue job tried again",
       "queue_drop_job": "Queue job dropped",
+      "queue_retry_all": "All failed jobs of a queue tried again",
+      "queue_drop_all": "All failed jobs of a queue dropped",
+      "bot_runner_group": "Bot moved to another runner group",
       "notice_send": "Notice sent",
       "service_key_withdraw": "Key of the service taken out of use",
       "service_key_restore": "Key of the service put back into use",
       "test_mode_limits": "Limits of the test mode changed",
       "user_test_mode": "Test mode closed or opened for a user",
       "user_apply_limit_preset": "Preset of limits applied to a user",
+      "user_sign_out": "User signed out everywhere",
+      "user_reset_authenticator": "User's multi-factor sign-in reset",
+      "deletion_erase_now": "Account erased before its time",
+      "deletion_cancel": "Deletion of an account cancelled",
       "limit_preset_create": "Preset of limits made",
       "limit_preset_update": "Preset of limits changed",
       "limit_preset_delete": "Preset of limits deleted",
-      "content_visibility": "Public content shown or hidden"
+      "content_visibility": "Public content shown or hidden",
+      "site_content_texts": "Texts of the website changed",
+      "site_content_questions": "Questions and answers of the landing page changed",
+      "site_content_testimonials": "Testimonials of the landing page changed",
+      "site_content_photo": "Photo of a testimonial added",
+      "domain_block": "Domain blocked",
+      "domain_unblock": "Domain taken off the block list",
+      "bot_source_switch": "Source of a bot switched",
+      "outlet_switch": "Outlet switched",
+      "outlet_feed_set": "Feed of an outlet chosen",
+      "outlet_feed_remove": "Feed of an outlet taken away",
+      "outlet_feed_search": "Feed of an outlet searched",
+      "library_review": "Entry of the library approved or rejected",
+      "library_entry_edit": "Entry of the library edited",
+      "defaults_schedule": "Default schedule of a new bot set",
+      "defaults_plan_limits": "Limits of a plan set"
     }
   },
   "AdminPosts": {
@@ -2194,8 +2451,8 @@
     "resend": "Send again",
     "resendOf": "Send again the post of {name}",
     "asking": "Asking…",
-    "takenDown": "The take-down is asked for.",
-    "resent": "The resend is asked for.",
+    "takenDown": "The take-down is asked for. What came of it is told in the notifications.",
+    "resent": "The resend is asked for. What came of it is told in the notifications.",
     "columns": {
       "at": "When",
       "bot": "Bot",
@@ -2431,6 +2688,70 @@
       }
     }
   },
+  "AdminQueues": {
+    "unreachable": "The queue server does not answer: nothing can be read of the queues now.",
+    "table": "The queues of the service",
+    "name": "Queue",
+    "waiting": "Waiting",
+    "active": "Active",
+    "delayed": "Delayed",
+    "failed": "Failed",
+    "runners": "Runners",
+    "failedTitle": "Failed jobs",
+    "failedLead": "A queue lists its {listed} newest failed jobs. A press of “Retry all” or “Drop all” takes at most 500 of them, the newest first; press again for the rest. A job that is tried again and fails again comes back here.",
+    "none": "No queue holds a failed job.",
+    "listed": "{failed, plural, one {# failed job} other {# failed jobs}}.",
+    "listedOf": "The newest {shown} of {failed} failed jobs.",
+    "jobsOf": "The failed jobs of {name}",
+    "retryAll": "Retry all",
+    "confirmRetryAll": "Confirm: retry all",
+    "retryAllOf": "Retry all the failed jobs of {name}",
+    "confirmRetryAllOf": "Confirm retrying all the failed jobs of {name}",
+    "dropAll": "Drop all",
+    "confirmDropAll": "Confirm: drop all for good",
+    "dropAllOf": "Drop all the failed jobs of {name}",
+    "confirmDropAllOf": "Confirm dropping all the failed jobs of {name}",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "retried": "{count, plural, =0 {No job to try again.} one {# job tried again.} other {# jobs tried again.}}",
+    "dropped": "{count, plural, =0 {No job to drop.} one {# job dropped.} other {# jobs dropped.}}"
+  },
+  "AdminRunners": {
+    "unreachable": "The queue server does not answer: no runner can be told to work, and no queue is read.",
+    "up": "A runner takes its runs",
+    "down": "No runner takes its runs",
+    "upLine": "A runner is taking the starts of this group’s runs.",
+    "downLine": "No runner is taking the starts of this group’s runs.",
+    "bots": "{active, plural, one {# active bot} other {# active bots}}, {paused} paused.",
+    "waiting": "The runs of the active bots of {group} wait until a runner of this group starts.",
+    "queue": "Queue",
+    "counts": {
+      "waiting": "Waiting",
+      "active": "Active",
+      "failed": "Failed",
+      "runners": "Runners"
+    },
+    "queuesOf": "The queues of the group {group}",
+    "showBots": "Show the bots of {group}",
+    "hideBots": "Hide the bots of {group}",
+    "botsOf": "The bots of the group {group}",
+    "noBots": "No bot is in this group.",
+    "loading": "Loading…",
+    "more": "Show more",
+    "bot": "Bot",
+    "owner": "Owner",
+    "state": "State",
+    "botState": {
+      "active": "Active",
+      "paused": "Paused"
+    },
+    "moveHeading": "Move to a group",
+    "moveTo": "The group to move {name} to",
+    "groupPlaceholder": "Group",
+    "move": "Move",
+    "moving": "Moving…",
+    "groupInvalid": "A group’s name has lower-case letters, digits and hyphens, at most 32, and does not start with a hyphen."
+  },
   "Notifications": {
     "title": "Notifications",
     "bell": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}",
@@ -2456,10 +2777,13 @@
         "rejected": "A post was left out by the language check",
         "not_delivered": "A post reached no destination",
         "partly_delivered": "A post reached a channel only in part",
-        "awaits_review": "A post waits for your review"
+        "awaits_review": "A post waits for your review",
+        "resent": "The result of sending a post again",
+        "taken_down": "The result of taking a post down"
       },
       "run": {
-        "failed": "A run failed"
+        "failed": "A run failed",
+        "cleared": "The result of clearing a run"
       },
       "bot": {
         "paused": "A bot is paused after repeated failures",
@@ -2484,8 +2808,10 @@
         "unblocked": "Your account is unblocked",
         "deletion_scheduled": "The deletion of your account is scheduled",
         "deletion_reminder": "Your account will be erased soon",
+        "deletion_cancelled": "Deletion of your account is cancelled",
         "export_ready": "Your data export is ready",
-        "terms_changed": "The terms or the privacy policy changed",
+        "terms_changed": "The terms, the privacy policy or the cookie notice changed",
+        "terms_change_cancelled": "A change of the terms, the privacy policy or the cookie notice is cancelled",
         "problem_replied": "There is a reply to your problem",
         "setup_reminder": "A reminder in Telegram to finish your setup"
       },
@@ -2555,7 +2881,44 @@
     "waitsUntil": "Waits until {until}",
     "stillWaits": "Still waits for your review",
     "waitsNoEnd": "Waits for you to publish or discard it",
-    "openToReview": "Open the post to review it"
+    "openToReview": "Open the post to review it",
+    "legalDocuments": {
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "cookies": "Cookie notice"
+    },
+    "legalFrom": "From {time}",
+    "maintenanceFrom": "From {time}",
+    "maintenanceUntil": "expected end {time}",
+    "outcomes": {
+      "run": {
+        "cleared": {
+          "cleared": "Cleared: {messages, plural, =0 {no message was in a channel} one {# message deleted from the channels} other {# messages deleted from the channels}}, and the run is gone with {items, plural, one {# item} other {# items}} and {candidates, plural, one {# candidate} other {# candidates}}. Nothing is left.{unknown, plural, =0 {} one { # message got no answer when it was sent, so it was not deleted: look in the channel.} other { # messages got no answer when they were sent, so they were not deleted: look in the channel.}}",
+          "cleared_left": "Cleared: {messages, plural, =0 {no message was in a channel} one {# message deleted from the channels} other {# messages deleted from the channels}}, and the run is gone. The store still holds something of it: {left}.{unknown, plural, =0 {} one { # message got no answer when it was sent, so it was not deleted: look in the channel.} other { # messages got no answer when they were sent, so they were not deleted: look in the channel.}}",
+          "running": "Not cleared: a run of the bot works. Nothing was deleted. Ask again when it ends.",
+          "gone": "Nothing to clear: the run is gone already.",
+          "message_kept": "Not cleared: a message of the post could not be deleted. The run and all it left stay. Ask again once the reason is gone.",
+          "failed": "The clearing failed on every try. The job waits among the failed jobs of its queue."
+        }
+      },
+      "post": {
+        "resent": {
+          "sent": "{sent, plural, one {# message} other {# messages}} sent. The post is whole now.",
+          "sent_partly": "{sent, plural, =0 {Nothing could be sent} one {# message sent} other {# messages sent}}. Still missing: {missing, plural, one {# message} other {# messages}} in {channels}.",
+          "whole": "Nothing to send: the post is whole in every channel.",
+          "not_resendable": "Not sent: the run is in no state that sends again (it works or waits). Try again when it ends.",
+          "rejected": "Not sent: the post written again was left out by the language check.",
+          "not_written": "Not sent: the post could not be written again.",
+          "failed": "The resend failed on every try. The job waits among the failed jobs of its queue."
+        },
+        "taken_down": {
+          "taken_down": "Taken down: {messages, plural, one {# message} other {# messages}} deleted from the channels.",
+          "taken_down_partly": "Taken down in part: {messages, plural, =0 {no message} one {# message} other {# messages}} deleted. Still in the channels: {channels}.",
+          "nothing_to_take_down": "Nothing to take down: no channel holds a message of the post.",
+          "failed": "The take-down failed on every try. The job waits among the failed jobs of its queue."
+        }
+      }
+    }
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -2812,7 +3175,8 @@
     "links": {
       "label": "Legal pages",
       "terms": "Terms of use",
-      "privacy": "Privacy policy"
+      "privacy": "Privacy policy",
+      "cookies": "Cookie notice"
     }
   },
   "AcceptTerms": {
@@ -2879,5 +3243,333 @@
     "free": "The Free plan needs no payment: you can start with it now.",
     "seePlans": "See the plans",
     "startFree": "Start free"
+  },
+  "AdminDataRequests": {
+    "hostsTitle": "Domains called",
+    "hostsLead": "The domains that data requests called in the last {days} days, the ones with the most failures and refusals first. A failure is a call with no usable answer; a refusal is a call that a guard of the service stopped. Only the domain is kept, never the address, its query or the answer.",
+    "noCalls": "No data request has called an outside domain in this time.",
+    "onlyProblems": "Only the domains with a failure or a refusal",
+    "noProblems": "No domain has a failure or a refusal in this time.",
+    "firstOf": "The first {shown} of {total} domains.",
+    "columns": {
+      "host": "Domain",
+      "calls": "Calls",
+      "failures": "Failures",
+      "refusals": "Refusals",
+      "problem": "Problem",
+      "actions": "Actions",
+      "domain": "Domain",
+      "since": "Blocked on"
+    },
+    "kinds": {
+      "failed": "failed",
+      "refused": "refused"
+    },
+    "reasons": {
+      "not_https": "the address is not HTTPS",
+      "forbidden_address": "the address is private or reserved",
+      "blocked_domain": "the domain is blocked",
+      "timeout": "took longer than 10 seconds",
+      "too_large": "the answer is too large",
+      "too_many_redirects": "too many redirects",
+      "status": "answered with status {status}",
+      "no_answer": "no usable answer"
+    },
+    "blockedNow": "Blocked",
+    "block": "Block",
+    "blockHost": "Block {host}",
+    "confirmBlock": "Block {host} and every name under its domain? No data request of any user will reach it.",
+    "blockNow": "Block {host} now",
+    "working": "Working…",
+    "cancel": "Cancel",
+    "listTitle": "Block list",
+    "listLead": "A blocked domain, and every name under it, is refused by every data request of every user at once; the item of the request is left out of the post. Take a domain off the list to let it through again.",
+    "domainLabel": "Domain to block",
+    "domainHint": "A name such as example.com, or an address that holds one. Names under it are blocked too.",
+    "domainError": "This is not a domain name.",
+    "add": "Block the domain",
+    "adding": "Blocking…",
+    "nothingBlocked": "No domain is blocked.",
+    "unblock": "Take off the list",
+    "unblockFor": "Take {domain} off the block list"
+  },
+  "AdminLibrary": {
+    "search": "Search",
+    "searching": "Searching…",
+    "searchLabel": "Part of an address or a name",
+    "stateLabel": "State",
+    "kindLabel": "Kind",
+    "states": {
+      "any": "Any state",
+      "waiting": "Waiting for the review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "dead": "Feeds that do not answer"
+    },
+    "kinds": {
+      "any": "Any kind",
+      "feed": "Feed",
+      "domain": "Site",
+      "outlet": "Outlet"
+    },
+    "visibility": {
+      "pending": "Waiting for the review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "private": "Private"
+    },
+    "none": "No entry of the library matches the search.",
+    "table": "The entries of the library",
+    "more": "Show more",
+    "loading": "Loading…",
+    "columns": {
+      "address": "Source",
+      "state": "State",
+      "tags": "Tags",
+      "bots": "Bots",
+      "actions": "Actions"
+    },
+    "suggested": "Suggested to every bot",
+    "notSuggested": "Not suggested",
+    "byUser": "Added by a user",
+    "feedAnswers": "The feed answers",
+    "feedUnchecked": "The feed is not read by the check yet",
+    "feedDead": "The feed does not answer: {checks, plural, one {# check} other {# checks}} missed in a row",
+    "checkedAt": "read {when}",
+    "noTags": "No tags yet",
+    "topics": "Topics: {names}",
+    "country": "Country: {name}",
+    "language": "Language: {name}",
+    "content": "Content: {name}",
+    "approve": "Approve",
+    "approveOf": "Approve {address}",
+    "reject": "Reject",
+    "rejectOf": "Reject {address}",
+    "edit": "Edit",
+    "editOf": "Edit {address}",
+    "editFormOf": "Edit {address}",
+    "nameLabel": "Name",
+    "addressLabel": "Address",
+    "feedAddressHint": "An HTTPS address of a feed (RSS or Atom). A feed at a new address is read by the next daily check.",
+    "domainAddressHint": "A domain such as example.com.",
+    "topicsLabel": "Topics",
+    "topicsHint": "Up to five, between commas.",
+    "countryLabel": "Country",
+    "languageLabel": "Language",
+    "contentLabel": "Kind of content",
+    "invalidField": "This value cannot be used.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "suggestedNote": "An approved entry is suggested to every bot; one that waits is suggested once three bots use it. A feed that does not answer is suggested to none. The user who added an entry is told of its approval or rejection."
+  },
+  "AdminSearch": {
+    "search": "Search",
+    "searching": "Searching…",
+    "searchLabel": "Part of a domain",
+    "feedLabel": "Feed",
+    "feeds": {
+      "any": "Any outlet",
+      "with": "With a feed",
+      "without": "Without a feed",
+      "dead": "Whose feed does not answer"
+    },
+    "none": "No outlet matches the search.",
+    "table": "The outlets of the library",
+    "more": "Show more",
+    "loading": "Loading…",
+    "columns": {
+      "domain": "Outlet",
+      "state": "State",
+      "usage": "Use",
+      "feed": "Feed",
+      "actions": "Actions"
+    },
+    "on": "On",
+    "off": "Off",
+    "usage": "{bots, plural, one {# bot} other {# bots}}, found by {found}; kept in {runs, plural, one {# run} other {# runs}}",
+    "topics": "Topics: {names}",
+    "feedAnswers": "Answers",
+    "feedDead": "Does not answer",
+    "feedUnchecked": "Not read by the check yet",
+    "feedByHand": "Chosen by an admin",
+    "missing": {
+      "none": "No feed was found",
+      "refused": "The site refused the search",
+      "removed": "Taken away by an admin"
+    },
+    "notSearched": "No feed, not searched yet",
+    "searchedAt": "Searched {when}",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "switchOffFor": "Switch off {domain}",
+    "switchOnFor": "Switch on {domain}",
+    "searchFeed": "Search the feed",
+    "searchFeedFor": "Search the feed of {domain}",
+    "removeFeed": "Take the feed away",
+    "removeFeedFor": "Take the feed of {domain} away",
+    "setFeed": "Give a feed",
+    "setFeedFor": "Give {domain} a feed",
+    "addressLabel": "The feed’s address",
+    "addressHint": "An HTTPS address of a feed (RSS or Atom). The daily check reads it, and no search replaces it.",
+    "saveFeed": "Save the feed",
+    "cancel": "Cancel",
+    "working": "Working…",
+    "queued": "The search of {domain} is queued: a runner makes it. Search the list again to see its result.",
+    "switchedOffNote": "An outlet that is off is used by no run and added by none again."
+  },
+  "AdminBotSources": {
+    "title": "Sources of the search",
+    "lead": "What a run of this bot asks. A source that is off is not asked; the change is a new version of the bot’s settings, kept as its owner’s.",
+    "none": "The bot has no source of the search.",
+    "kinds": {
+      "tavily": "Web search (Tavily)",
+      "google-news-rss": "Google News feed",
+      "rss": "Feeds of outlets"
+    },
+    "feeds": "{count, plural, one {# feed} other {# feeds}}",
+    "on": "On",
+    "off": "Off",
+    "switchOff": "Switch off",
+    "switchOn": "Switch on",
+    "switchOffFor": "Switch off {name}",
+    "switchOnFor": "Switch on {name}",
+    "working": "Working…"
+  },
+  "AdminDefaults": {
+    "schedule": {
+      "title": "Schedule of a new bot",
+      "lead": "The times of day at which a bot made from now on runs, in its time zone, at least {hours} hours apart. A bot that exists keeps its own schedule.",
+      "time": "Time {number}",
+      "addTime": "Add a time",
+      "removeTime": "Remove time {number}",
+      "save": "Save the schedule",
+      "working": "Saving…",
+      "saved": "Saved. The next bot made starts on this schedule.",
+      "invalid": "Give at least one time of day, none twice, each at least {hours} hours from the next, midnight included."
+    },
+    "plans": {
+      "title": "Limits of the plans",
+      "lead": "What a plan gives its users, whole numbers from 0. A change holds at once for every user of the plan; a limit raised for one user never lowers what the plan gives. The plans themselves and their prices are set with the payments.",
+      "plan": "Plan {name}",
+      "save": "Save the limits of {name}",
+      "working": "Saving…",
+      "saved": "Saved. The limits of {name} hold from now.",
+      "fieldError": "A whole number from 0 to {max}.",
+      "fields": {
+        "bots": "Bots",
+        "topicsPerBot": "Topics of a bot",
+        "runsPer24Hours": "Runs in 24 hours",
+        "fixedItemsPerBot": "Fixed items of a bot",
+        "retentionDays": "Days a post is kept",
+        "dataRequestTestsPerDay": "Tests of data requests in 24 hours"
+      }
+    }
+  },
+  "AdminWebsite": {
+    "texts": {
+      "hint": "Open a section and write over a text in either language. A field left blank, or with the shipped text, shows the shipped text. Where a text holds a word in braces, such as '{date}', keep it as it is.",
+      "landing": {
+        "title": "Texts of the landing page",
+        "lead": "The words of the landing page, section by section, and the lead under the name of the service."
+      },
+      "project": {
+        "title": "Texts of the project’s page",
+        "lead": "The words of the page, which visitors see only while that page is visible. A change shows there at once."
+      },
+      "restore": "Back to the shipped text",
+      "save": "Save the texts",
+      "working": "Saving…",
+      "saved": "Saved. The pages show the texts now.",
+      "invalid": "A text must be at most 2000 characters, on one line, with no angle brackets, and with braces only for a word such as '{date}'."
+    },
+    "questions": {
+      "title": "Questions and answers",
+      "lead": "The questions of the landing page, as you saved them. Each is in both languages.",
+      "leadShipped": "The landing page shows the questions the service ships with, listed here. Save to make them your own list, then change, add, remove and move them.",
+      "number": "Question {number}",
+      "question": "Question, {language}",
+      "answer": "Answer, {language}",
+      "up": "Move question {number} up",
+      "down": "Move question {number} down",
+      "remove": "Remove question {number}",
+      "add": "Add a question",
+      "save": "Save the questions",
+      "working": "Saving…",
+      "saved": "Saved. The landing page shows these questions now.",
+      "restore": "Back to the shipped questions",
+      "invalid": "Each question and answer must be filled in, in both languages, at most 300 characters for a question and 2000 for an answer, with up to 30 questions."
+    },
+    "testimonials": {
+      "title": "Testimonials",
+      "lead": "The testimonials of the landing page, as you saved them. With none, the section is not on the page.",
+      "leadShipped": "You have saved no list, so the landing page shows the testimonials of the service’s content file, which is empty until one is added there. Add yours and save to show them in its place.",
+      "number": "Testimonial {number}",
+      "name": "Name, {language}",
+      "text": "Words, {language}",
+      "addPhoto": "Photo of testimonial {number}",
+      "changePhoto": "Change the photo of testimonial {number}",
+      "removePhoto": "Remove the photo of testimonial {number}",
+      "notAnImage": "The file is not a picture.",
+      "up": "Move testimonial {number} up",
+      "down": "Move testimonial {number} down",
+      "remove": "Remove testimonial {number}",
+      "add": "Add a testimonial",
+      "save": "Save the testimonials",
+      "working": "Saving…",
+      "saved": "Saved. The landing page shows these testimonials now.",
+      "restore": "Back to the content file",
+      "invalid": "Each testimonial needs a name and words in both languages, with up to 30 testimonials."
+    }
+  },
+  "AdminLegal": {
+    "title": "Legal pages",
+    "lead": "The versions of the terms of use, the privacy policy and the cookie notice. A new version takes effect at the time it names, and every version is kept for good. The first version of each page is its text in the website’s files.",
+    "documents": {
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "cookies": "Cookie notice"
+    },
+    "acceptedLead": "Every user accepts the version in force, and accepts a new one at their next visit once it takes effect. A user’s own page shows what they accepted.",
+    "toldLead": "Users are told of a new version; they are not asked to accept it, since their choice of cookies is made in the cookie notice itself.",
+    "versions": "Versions of {page}",
+    "version": "Version {version}",
+    "status": {
+      "in_force": "In force",
+      "scheduled": "Waits to take effect",
+      "replaced": "Replaced"
+    },
+    "takesEffect": "Takes effect {time}",
+    "tookEffect": "Took effect {time}",
+    "firstVersion": "The first version, from the website’s files.",
+    "acceptedBy": "{count} of {users} active users accepted it.",
+    "cancel": "Cancel this version",
+    "confirmCancel": "Cancel version {version}? It has not taken effect, so nobody has been asked to accept it, and it is deleted.",
+    "cancelNow": "Cancel the version",
+    "editor": {
+      "open": "Write a new version",
+      "close": "Close the editor",
+      "title": "A new version",
+      "lead": "It starts from the text in force. Write a section as a line “## Heading”, a paragraph as lines up to a blank line, and a list as lines that begin with “- ”.",
+      "language": {
+        "uk": "Ukrainian",
+        "en": "English"
+      },
+      "textTitle": "Title",
+      "textLead": "Lead",
+      "textBody": "Sections",
+      "textBodyHint": "Each section begins with “## ”. The paragraphs of a section show before its list.",
+      "summary": "What changed, in {language}",
+      "summaryHint": "The users are told this. Up to {most} characters.",
+      "effectiveAt": "Takes effect",
+      "effectiveAtHint": "Leave it empty to take effect now. Otherwise at most {days} days ahead, after the newest version, in your time zone.",
+      "unreadable": "A text must begin with a “## ” heading, and each language needs at least one section.",
+      "invalid": "Check the texts and the summaries: none may be empty, and the summary is up to 500 characters.",
+      "publish": "Publish the version",
+      "confirmAccepted": "Publishing asks every one of the {users} active users to accept it at their next visit, once it takes effect, and it cannot be taken back after that. Publish it?",
+      "confirmTold": "Publishing tells every user of the new version once it takes effect, and it cannot be taken back after that. Publish it?",
+      "publishNow": "Yes, publish it",
+      "published": "Version {version} is published."
+    }
   }
 }

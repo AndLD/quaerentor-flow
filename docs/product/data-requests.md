@@ -31,5 +31,6 @@ A request that a guard stops, or whose answer fails a check, leaves its item out
 
 ## What the admins see
 
-The admin area lists the outside domains the users' requests call and their failures, keeps the block list of domains, and sets a user's
-limits of data requests ([administration](./administration.md#the-pages-of-the-admin-area)).
+The admin area lists the outside domains the users' requests call in the last 30 days with their failures and the refusals of the guards (the domain
+of each call alone is kept: never the address, its query or the answer), keeps the block list of domains, and sets a user's limits of data
+requests ([administration](./administration.md#the-pages-of-the-admin-area)). The feeds the service reads for the library are not counted.

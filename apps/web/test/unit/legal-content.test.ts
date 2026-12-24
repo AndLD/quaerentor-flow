@@ -1,6 +1,6 @@
 import { LEGAL_DOCUMENT, LEGAL_DOCUMENTS, LEGAL_VERSIONS } from '@quaerentor/contracts'
 import { LOCALES } from '../../src/i18n/locales'
-import { legalContent, parseLegalContent } from '../../src/lib/legal/legal-content'
+import { firstLegalView, legalContent, parseLegalContent } from '../../src/lib/legal/legal-content'
 
 const textOf = (document: (typeof LEGAL_DOCUMENTS)[number], locale: (typeof LOCALES)[number]): string =>
   JSON.stringify(legalContent(document, locale))
@@ -24,6 +24,17 @@ describe('the texts of the legal pages', () => {
       expect(shape('uk')).toEqual(shape('en'))
     }
   )
+
+  it('holds the first version of each page as the contracts name it, with its moment of taking effect', () => {
+    for (const document of LEGAL_DOCUMENTS) {
+      for (const locale of LOCALES) {
+        expect(firstLegalView(document, locale)).toMatchObject({
+          version: LEGAL_VERSIONS[document],
+          effectiveAt: `${LEGAL_VERSIONS[document]}T00:00:00.000Z`
+        })
+      }
+    }
+  })
 
   it('refuses a text with no section or an empty word', () => {
     expect(() => parseLegalContent({ version: 'v', title: 't', lead: 'l', sections: [] })).toThrow()

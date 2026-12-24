@@ -14,6 +14,8 @@ export class MemoryBots implements BotRepository {
   readonly bots = new Map<string, StoredBot & { deleted?: boolean }>()
   /** The configurations of the versions that a save has passed. */
   private readonly passed = new Map<string, StoredBot['configuration']>()
+  /** What a save that publishes a draft does with it: false when the draft has moved on, which refuses the save. */
+  dropDraft: (botId: string, revision: number) => boolean = () => true
 
   create(bot: StoredBot, allowed: number): Promise<boolean> {
     const used = [...this.bots.values()].filter(({ userId, deleted }) => userId === bot.userId && !deleted).length
@@ -47,11 +49,20 @@ export class MemoryBots implements BotRepository {
   async saveVersion(
     userId: string,
     botId: string,
-    change: { version: number; name?: string | undefined; configuration: BotConfiguration; at: Date }
+    change: {
+      version: number
+      name?: string | undefined
+      configuration: BotConfiguration
+      at: Date
+      draftRevision?: number | undefined
+    }
   ): Promise<StoredBot | BotFailure> {
     const bot = await this.find(userId, botId)
     if (bot === null) return BOT_FAILURE.NotFound
     if (bot.version !== change.version) return BOT_FAILURE.StaleVersion
+    if (change.draftRevision !== undefined && !this.dropDraft(botId, change.draftRevision)) {
+      return BOT_FAILURE.DraftStale
+    }
     const saved = {
       ...bot,
       name: change.name ?? bot.name,
@@ -90,6 +101,14 @@ export class MemoryBots implements BotRepository {
     else (changed as { pauseReason?: PauseReason }).pauseReason = change.pauseReason
     this.bots.set(botId, changed)
     return Promise.resolve(changed)
+  }
+
+  setRunnerGroup(botId: string, group: string, at: Date): Promise<{ bot: StoredBot; before: string } | null> {
+    const bot = this.bots.get(botId)
+    if (!bot || bot.deleted) return Promise.resolve(null)
+    const moved = { ...bot, runnerGroup: group, updatedAt: at }
+    this.bots.set(botId, moved)
+    return Promise.resolve({ bot: moved, before: bot.runnerGroup })
   }
 
   keptBots(): Promise<KeptBot[]> {

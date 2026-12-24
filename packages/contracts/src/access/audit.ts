@@ -12,6 +12,10 @@ export const AUDIT_ACTION = {
   AdminFirstSuperAdmin: 'admin.first_super_admin',
   UserBlock: 'user.block',
   UserUnblock: 'user.unblock',
+  UserSignOut: 'user.sign_out',
+  UserResetAuthenticator: 'user.reset_authenticator',
+  DeletionEraseNow: 'deletion.erase_now',
+  DeletionCancel: 'deletion.cancel',
   UserLimits: 'user.limits',
   UserTestMode: 'user.test_mode',
   UserApplyLimitPreset: 'user.apply_limit_preset',
@@ -29,11 +33,33 @@ export const AUDIT_ACTION = {
   PostResend: 'post.resend',
   QueueRetryJob: 'queue.retry_job',
   QueueDropJob: 'queue.drop_job',
+  QueueRetryAll: 'queue.retry_all',
+  QueueDropAll: 'queue.drop_all',
+  BotRunnerGroup: 'bot.runner_group',
   NoticeSend: 'notice.send',
   ServiceKeyWithdraw: 'service_key.withdraw',
   ServiceKeyRestore: 'service_key.restore',
   TestModeLimits: 'test_mode.limits',
-  ContentVisibility: 'content.visibility'
+  ContentVisibility: 'content.visibility',
+  SiteTexts: 'site_content.texts',
+  SiteQuestions: 'site_content.questions',
+  SiteTestimonials: 'site_content.testimonials',
+  SitePhoto: 'site_content.photo',
+  MaintenanceStart: 'maintenance.start',
+  MaintenanceEnd: 'maintenance.end',
+  DomainBlock: 'domain.block',
+  DomainUnblock: 'domain.unblock',
+  DefaultsSchedule: 'defaults.schedule',
+  DefaultsPlanLimits: 'defaults.plan_limits',
+  LegalPublish: 'legal.publish',
+  LegalCancel: 'legal.cancel',
+  BotSourceSwitch: 'bot.source_switch',
+  OutletSwitch: 'outlet.switch',
+  OutletFeedSet: 'outlet.feed_set',
+  OutletFeedRemove: 'outlet.feed_remove',
+  OutletFeedSearch: 'outlet.feed_search',
+  LibraryReview: 'library.review',
+  LibraryEntryEdit: 'library.entry_edit'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -53,7 +79,13 @@ export const AUDIT_TARGET = {
   ServiceKey: 'service_key',
   TestMode: 'test_mode',
   LimitPreset: 'limit_preset',
-  Content: 'content'
+  Content: 'content',
+  Maintenance: 'maintenance',
+  Domain: 'domain',
+  Defaults: 'defaults',
+  Legal: 'legal',
+  Outlet: 'outlet',
+  LibraryEntry: 'library_entry'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

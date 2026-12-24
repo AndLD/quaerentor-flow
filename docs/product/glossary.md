@@ -26,6 +26,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **deletion** | `AccountDeletion` | – | a user's deletion of their account: the bots stop at once, the data is erased 30 days later |
 | **description** | `description` | – | a bot's own words of what it gathers, from which the prompts of the language model are made |
 | **destination** | `Destination` | – | one channel a bot publishes to, with its own template |
+| **draft** | `BotDraft` | draft of the settings | a copy of what a bot gathers and how it writes, kept beside the live settings, which a user changes and tries with a test run, a preview or a test post, then publishes as the next version or discards; the channels, the name, the pause and the keys are no part of it |
 | **editor of the requests** | – | – | the form of the cabinet that defines a fixed item's data request, with its test |
 | **excluding group** | `ExcludedGroup` | – | a named group of words of the search criteria; the selection drops a candidate about them even when it matches a topic, and so does the subject of a filled fixed item |
 | **fixed item** | `FixedItemSettings`, `FilledFixedItem` | – | a line of a topic filled only by its own kind of data (a data request, or a search of its own), never by a taken item; it belongs to its bot |

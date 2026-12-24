@@ -55,6 +55,7 @@ model User {
   notificationChoices NotificationChoice[]
   emails              EmailLog[]
   legalAcceptances    LegalAcceptance[]
+  legalVersions       LegalVersion[]
   waitlistGroup       WaitlistGroupMember?
 
   @@map("users")
@@ -145,4 +146,27 @@ model RequestCount {
   @@id([key, windowStart])
   @@index([windowStart])
   @@map("request_counts")
+}
+
+/// A version of a legal page that an admin published (task 14.11): its texts in both languages, what it changed, and when it takes effect. The
+/// first version of each page is the website's content file and has no row. A version is never changed or deleted once it took effect.
+model LegalVersion {
+  id          String   @id @db.Uuid
+  /// terms, privacy or cookies
+  document    String
+  /// The day it takes effect, with a counter after it when a page has two the same day
+  version     String
+  /// The texts in both languages (the contract's `legalTextsSchema`)
+  texts       Json
+  summaryUk   String   @map("summary_uk")
+  summaryEn   String   @map("summary_en")
+  effectiveAt DateTime @map("effective_at") @db.Timestamptz(3)
+  publishedAt DateTime @map("published_at") @db.Timestamptz(3)
+  /// The admin who published it; none once their account is gone
+  publishedBy String?  @map("published_by") @db.Uuid
+  admin       User?    @relation(fields: [publishedBy], references: [id], onDelete: SetNull)
+
+  @@unique([document, version])
+  @@index([document, effectiveAt])
+  @@map("legal_versions")
 }

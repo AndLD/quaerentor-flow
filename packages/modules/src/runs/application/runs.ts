@@ -1,4 +1,12 @@
-import { LIBRARY_TASK, type Limit, libraryQueue, stageQueue, testPostQueue } from '@quaerentor/contracts'
+import {
+  LIBRARY_TASK,
+  type Limit,
+  libraryQueue,
+  TRY_SETTINGS,
+  type TrySettings,
+  stageQueue,
+  testPostQueue
+} from '@quaerentor/contracts'
 import {
   type Clock,
   failed,
@@ -49,6 +57,11 @@ export interface RunSettings {
   readonly testRuns?: TestRunLimits
   /** The limits an admin set, which take the place of the configuration's; nothing while none is set (task 21.7). */
   readonly storedTestLimits?: () => Promise<TestRunLimits | undefined>
+  /**
+   * The age in days past which the records of a finished run's candidates are deleted (I-116); none while the clean-up is off, which is the
+   * default. The records are what the search hands to the writing stage, so no setting stops a run from recording them.
+   */
+  readonly candidatesCleanupDays?: number
 }
 
 /** The limit of a user's runs, as the runs read it (the plans module's `UserLimits`). */
@@ -57,11 +70,17 @@ export interface RunLimits {
   runsPer24Hours(userId: string): Promise<Limit>
 }
 
+/** A day, which the age of the clean-up of the candidates counts in. */
+const DAY_MS = 24 * 60 * 60 * 1000
+
 /** The name of the runs of 24 hours being used up, which goes on until a run starts again. */
 const RUNS_USED_UP = 'runs-used-up'
 
 /** A run's id: anything else names no run, and the store is not asked. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** The runs that may take the draft of a bot's settings (task 21.15): the tries of it. A scheduled run and "run now" never do. */
+const TAKES_DRAFT: readonly RunTrigger[] = [RUN_TRIGGER.Test, RUN_TRIGGER.Preview, RUN_TRIGGER.ChannelTest]
 
 /** The most characters of a failure's reason that a notification carries; the run's page shows it whole. */
 const REASON_SHOWN = 300
@@ -120,20 +139,29 @@ export class Runs {
   }
 
   /** A user's preview: a run that stops before the publishing stage, and is refused as "run now" is. */
-  async preview(owner: BotOwner, botId: string): Promise<Result<StoredRun, RunFailure>> {
+  async preview(
+    owner: BotOwner,
+    botId: string,
+    settings: TrySettings = TRY_SETTINGS.Draft
+  ): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return failureOf(await this.start(botId, RUN_TRIGGER.Preview))
+    return failureOf(await this.start(botId, RUN_TRIGGER.Preview, undefined, undefined, settings))
   }
 
   /**
    * A post to one channel of a bot that is not off (task 21.14): a run on the user's own key that writes the channel's post and sends it
    * there, takes no item, and counts among the plan's runs as a preview does.
    */
-  async testChannel(owner: BotOwner, botId: string, destinationId: string): Promise<Result<StoredRun, RunFailure>> {
+  async testChannel(
+    owner: BotOwner,
+    botId: string,
+    destinationId: string,
+    settings: TrySettings = TRY_SETTINGS.Draft
+  ): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return failureOf(await this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId))
+    return failureOf(await this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId, settings))
   }
 
   /**
@@ -144,11 +172,12 @@ export class Runs {
     owner: BotOwner,
     botId: string,
     addressHash?: string,
-    wider?: true
+    wider?: true,
+    settings: TrySettings = TRY_SETTINGS.Draft
   ): Promise<Result<StoredRun, TestRefusal>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
-    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, { addressHash, wider })
+    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, { addressHash, wider, settings })
     if ('refused' in outcome) {
       return failed({ failure: outcome.refused, ...(outcome.opensAt && { opensAt: outcome.opensAt }) })
     }
@@ -397,6 +426,16 @@ export class Runs {
     return this.repository.find(runId)
   }
 
+  /**
+   * Deletes the records of the candidates of the finished runs that began more than the clean-up age ago (I-116): how many it deleted, none
+   * while the clean-up is off. A run that is still at work keeps them, whatever its age.
+   */
+  async deleteOldCandidates(): Promise<number> {
+    const days = this.settings.candidatesCleanupDays
+    if (days === undefined) return 0
+    return this.repository.deleteCandidatesBefore(new Date(this.clock.now().getTime() - days * DAY_MS))
+  }
+
   /** The hosts whose items the selection kept in the recorded runs of a bot. */
   keptHosts(botId: string): Promise<KeptHost[]> {
     return this.repository.keptHosts(botId)
@@ -446,12 +485,14 @@ export class Runs {
       addressHash,
       byAdmin,
       wider,
-      destinationId
+      destinationId,
+      settings
     }: {
       addressHash?: string | undefined
       byAdmin?: true | undefined
       wider?: true | undefined
       destinationId?: string | undefined
+      settings?: TrySettings | undefined
     } = {}
   ): Promise<StartOutcome> {
     const at = this.clock.now()
@@ -467,6 +508,8 @@ export class Runs {
       ...(byAdmin && { byAdmin }),
       ...(wider && { wider }),
       ...(destinationId !== undefined && { destinationId }),
+      // Only a test, a preview and a channel test ask for the draft: a scheduled run and "run now" read the live settings
+      ...(settings === TRY_SETTINGS.Draft && TAKES_DRAFT.includes(trigger) && { draft: true as const }),
       windowOf: (lastEnd, lookBackHours) =>
         trigger === RUN_TRIGGER.Test ? testWindow(at) : nextTimeWindow(lastEnd, at, lookBackHours)
     })
@@ -482,9 +525,10 @@ export class Runs {
     botId: string,
     trigger: RunTrigger,
     byAdmin?: true,
-    destinationId?: string
+    destinationId?: string,
+    settings?: TrySettings
   ): Promise<Result<StoredRun, RunRefusal>> {
-    const outcome = await this.startOf(botId, trigger, { byAdmin, destinationId })
+    const outcome = await this.startOf(botId, trigger, { byAdmin, destinationId, settings })
     if ('refused' in outcome) {
       if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
         await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })

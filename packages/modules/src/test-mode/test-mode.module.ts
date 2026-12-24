@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, IDENTITY, type Identity } from '../accounts/index.js'
-import { BOTS, type Bots, BotsModule } from '../bots/index.js'
+import { BOT_DRAFTS, BOTS, type BotDrafts, type Bots, BotsModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import {
   CLOCK,
@@ -47,17 +47,18 @@ import { TestWaitsConsumer } from './interfaces/test-waits.consumer.js'
   providers: [
     {
       provide: TEST_MODE,
-      useFactory: (database: Database, runs: Runs, bots: Bots, identity: Identity, clock: Clock) =>
+      useFactory: (database: Database, runs: Runs, bots: Bots, drafts: BotDrafts, identity: Identity, clock: Clock) =>
         new TestMode(
           new PrismaTestModeRepository(database),
           runs,
           createServiceKeyRoom(database, clock),
           bots,
+          drafts,
           new PrismaTopicJudgements(database),
           identity.hashAddress,
           clock
         ),
-      inject: [DATABASE, RUNS, BOTS, IDENTITY, CLOCK]
+      inject: [DATABASE, RUNS, BOTS, BOT_DRAFTS, IDENTITY, CLOCK]
     },
     {
       provide: TEST_POSTS,

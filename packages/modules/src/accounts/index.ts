@@ -1,5 +1,6 @@
 export { AccountsModule, IDENTITY, SignUpPruningModule, UserKeysModule } from './accounts.module.js'
 export { SessionEnded, tokenOf } from './application/access-tokens.js'
+export type { AdminIdentity } from './application/admin-identity.js'
 export { API_KEY_VERDICT, type ApiKeyCheck, type ApiKeyVerdict } from './application/api-key-check.js'
 export {
   API_KEYS,
@@ -22,6 +23,15 @@ export {
   LegalPages,
   ownerOf
 } from './application/legal-pages.js'
+export {
+  isInForce,
+  LEGAL_VERSION_BOOK,
+  LegalVersionBook,
+  LegalVersionRefused,
+  type LegalCancelResult,
+  type LegalHistory,
+  type LegalVersionEntry
+} from './application/legal-versions.js'
 export { SESSIONS, type Identity, type Sessions } from './application/sessions.js'
 export { SIGN_UP_GATE, SignUpGate, SwitchesRefused } from './application/sign-up-gate.js'
 export {
@@ -36,6 +46,7 @@ export { signUpLimitEnvironment, signUpLimitsOf } from './infrastructure/sign-up
 export { identityEnvironment } from './infrastructure/cognito-settings.js'
 export { createFileStorage } from './infrastructure/create-file-storage.js'
 export { createServerAdmission } from './infrastructure/create-server-admission.js'
+export { createApiKeyRotation } from './infrastructure/create-api-key-rotation.js'
 export { createIdentity } from './infrastructure/create-identity.js'
 export { fileStorageEnvironment } from './infrastructure/file-storage-settings.js'
 export { type KeyRequests, type ProviderAddresses, ProviderKeyCheck } from './infrastructure/provider-key-check.js'

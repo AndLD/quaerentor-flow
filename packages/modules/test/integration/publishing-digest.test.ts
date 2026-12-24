@@ -284,7 +284,7 @@ describe('the publishing of a digest', () => {
       state: 'delivered',
       error: 'Telegram lets a message of a private chat be deleted for 48 hours only'
     })
-    await stage.handle(old, PUBLISHING_ACTION.Clear, false, { clearedBy: ANN.id })
+    await stage.handle(old, PUBLISHING_ACTION.Clear, false, { askedBy: ANN.id })
     expect(telegram.calls.filter(({ token }) => token === SERVICE_TOKEN)).toEqual([])
     expect(await database.delivery.findMany({ where: { runId: old } })).toEqual([])
   })

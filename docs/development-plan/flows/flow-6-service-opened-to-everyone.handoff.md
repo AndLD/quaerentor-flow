@@ -20,7 +20,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - The units that run at the same time, and that conflicts in shared files are expected: merge `origin/develop`, resolve, `npm ci`, push; never wait for another unit.
 - Node 24 in every shell; first `npm ci`, `npm run generate -w packages/modules`, `npm run build`. The push hook needs Docker and runs every workspace's tests: group the pushes, and never run two full test runs at once.
-- A new migration comes after the newest one on `develop` (`20261231120000_review_wait_rules` on 2026-12-23) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
+- A new migration comes after the newest one on `develop` (`20261231200000_legal_versions` on 2026-12-23; give each unit of a row a stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
 - Prettier runs from the repository's root. `harness plan summary` also rewrites links in three `apps/*/README.md` and may touch `14.4.log.md`: revert that part.
 - A change that touches secrets, sign-in, sessions or permissions is read by one Opus reviewer before its merge. An admin route that changes something is `@Audited`. What a user or an admin sees leaves a fragment in `changelog.d`.
 - Changed pages are checked at 360 px and on the desktop, in both languages.
@@ -29,24 +29,14 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - The auto-merge is turned on after the last push, when the pull request's head is the branch's last commit; never on the claim, whose empty commit is green at once (#606 merged without its fix).
 - A push with media may fail with HTTP 400: `git -c http.postBuffer=524288000 push` (14.2).
 
-## Row 13 and row 14
+## After `0.2.5`, released on 2026-12-23
 
-- Before row 13: the worktrees of rows 11 and 12 that are still there are held only by their idle sessions in the app of the first account. Once those sessions are archived or that app is closed, `npm run --silent worktrees-clear -- <paths>`
-  removes them; all of their work is merged. The disk had 25 GB free with them, and a worktree takes about 1.2 GB.
-- 14.14 adds permissions, so it takes the Opus review. I-163 and 14.14 both change the sitemap's list: hidden content is never in it.
-- 14.2 comes after 14.14, and its page stays hidden after the release.
-
-## The cut of `0.2.5` (step 6)
-
-- **Migrations:** `drop_delivery_retention_days` (it drops a column nobody reads before the new code runs; no user's data is lost), `written_posts_deleted_at`, `legal_acceptances`, `request_counts`, `waitlist_groups`, `review_wait_rules` (columns added to `run_reviews` and `items`, nothing rewritten), and `content_visibility` of 14.14 (a new table).
-- **Before it:** the posts of previews, tests and channel tests start to be
-  deleted after their days: count them first with the queries of [I-151](../issues/archived/I-151.log.md).
-- **Values:** `LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, without which nobody new can sign up, and `UMAMI_WEBSITE_ID` go from the owner's file to GitHub by `sync-github-env.mjs`. `SUPPORT_URL` stays empty until Q23 is answered.
-  `SEARCH_INDEXING=on`, with `SEARCH_CONSOLE_CODE` optional, is the owner's choice of the day.
-- **For the release note:** the testimonials are empty; `admit` needs `REDIS_URL`, which the API's container has; the API is reached through one proxy, and a second one in front needs `API_PROXY_HOPS=2`, a name that the deployment does not send yet
-  (add it to `OPTIONAL` in `deploy/service/env.mjs` on that day); the content of 14.14 is hidden.
-- **After it:** the guide of the owner's copied bot, whose step "Post" now reads not done (I-159); `/api/ready`; the runner's lines about the service's Telegram bot (I-150); the script and the statistics address of Umami against its own Edit page (I-162 took them from an example); the next run of `0.1.1` on the VM,
-  whose log is kept before the release.
+- **Still to look at:** the first hourly pass of the retention; the guide of the owner's copied bot, whose step "Post" now reads not done (I-159); the runner's lines about the service's Telegram bot (I-150);
+  the script and the statistics address of Umami against its own Edit page (I-162 took them from an example).
+- **At the next cut (`0.2.6`):** `SEARCH_INDEXING=on` is still the owner's choice of the day, `SUPPORT_URL` waits for Q23. The note names the audit actions of 13.12 and the tables of 13.10, 13.14 and 21.15. The migration of 14.6 drops the column `site_maintenance.enabled`: check whether `0.2.5` still runs on the new schema before the note says how to go back. After the release, one planned maintenance is watched on production, since no real runner has taken its job. A second proxy in front needs `API_PROXY_HOPS=2`, a name to add to `OPTIONAL` in `deploy/service/env.mjs` on that day.
+  The tag is pushed from a worktree with `npm ci` and `generate` done, since the hook runs the tests; `main` goes back into `develop` by its own pull request, a merge commit. A push of an image that ends in "unknown blob" is the
+  registry's: `gh run rerun <run id> --failed`.
+- **The guide of the samples** (service-deployment, section 8) and the text of 21.11 still describe the landing page's samples as made from runs, while they are written by hand.
 
 ## The owner's, at a time of their choice
 
@@ -54,8 +44,10 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
   the organisation's or the leader's own, and the leader's name under the video, both read before the page is made visible.
 - **For the landing page:** the six sample posts, written by hand and kept so by the owner on 2026-12-23, made again from real test runs some day ([the guide](../../operations/service-deployment.md#8-the-samples-of-the-landing-page)); they block no release; its texts read, the two videos (I-166), testimonials, the address of "Support us".
 - **For 16.10:** "Run now" of the copied bot, its post in the test topic, its item limit raised from 100 to 300, and three days later that no post of the real channel is gone.
+- **In the sitting of 16.7, in AWS:** the key that resets a person's multi-factor sign-in ([identity, section 11](../../operations/identity.md)), its two values sent to production by I-171.
+- **For `0.1.1`:** Tavily answers its searches with status 432 since 2026-12-22 at the latest; its plan's limit is the likely cause, to be read in the account.
 - **In other places:** Bot Management Mode in BotFather; the domain in Search Console; a merge queue for `develop` on GitHub, which would spare most of the repeated checks of a wide row.
-- **At 16.9, beside its own list:** the legal drafts (data kept after erasure, liability, the words on Umami); the new colours of the buttons, the red and the green text; the waiting options of 24.4, among them that a user's Discard frees the items too when the bot frees them; a real post reviewed before publishing; the
+- **At 16.9, beside its own list:** the legal drafts (the cookie notice of 14.11, new; data kept after erasure, liability, the words on Umami); the new colours of the buttons, the red and the green text; the waiting options of 24.4, among them that a user's Discard frees the items too when the bot frees them; a real post reviewed before publishing; the
   fix of I-144 against the real model, which no one has run yet (no worker holds a key).
 
 ## Not taken, and why

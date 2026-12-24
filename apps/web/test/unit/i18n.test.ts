@@ -8,6 +8,12 @@ import request from '../../src/i18n/request'
 import proxy, { config } from '../../src/proxy'
 
 // The server entry of next-intl runs inside React's server build only
+// The proxy asks the API whether the website is under maintenance: it is not, here
+jest.mock('../../src/lib/site/maintenance', () => ({
+  ...jest.requireActual<object>('../../src/lib/site/maintenance'),
+  readMaintenance: () => Promise.resolve({ status: 'off', startsAt: null, expectedEnd: null })
+}))
+
 jest.mock('next-intl/server', () => ({ getRequestConfig: (configure: unknown) => configure }))
 
 const mockRootLocale = jest.fn<Promise<string | undefined>, []>()
@@ -22,8 +28,8 @@ function keys(value: object, prefix = ''): string[] {
   )
 }
 
-function visit(path: string, headers: Record<string, string> = {}): string | null {
-  return proxy(new NextRequest(`http://localhost:3000${path}`, { headers })).headers.get('location')
+async function visit(path: string, headers: Record<string, string> = {}): Promise<string | null> {
+  return (await proxy(new NextRequest(`http://localhost:3000${path}`, { headers }))).headers.get('location')
 }
 
 describe('the languages of the website', () => {
@@ -45,10 +51,10 @@ describe('the languages of the website', () => {
     expect(result.messages).toBe(messages[served as keyof typeof messages])
   })
 
-  it('send `/` to Ukrainian, to the browser language and to the saved language first', () => {
-    expect(visit('/')).toBe('http://localhost:3000/uk')
-    expect(visit('/', { 'accept-language': 'en-US,en;q=0.9' })).toBe('http://localhost:3000/en')
-    expect(visit('/', { 'accept-language': 'en', cookie: 'NEXT_LOCALE=uk' })).toBe('http://localhost:3000/uk')
+  it('send `/` to Ukrainian, to the browser language and to the saved language first', async () => {
+    expect(await visit('/')).toBe('http://localhost:3000/uk')
+    expect(await visit('/', { 'accept-language': 'en-US,en;q=0.9' })).toBe('http://localhost:3000/en')
+    expect(await visit('/', { 'accept-language': 'en', cookie: 'NEXT_LOCALE=uk' })).toBe('http://localhost:3000/uk')
   })
 
   it('leave the API, the health checks and files alone', () => {

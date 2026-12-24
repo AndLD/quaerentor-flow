@@ -35,6 +35,7 @@ export function RunFacts({
         {run.review !== undefined && (
           <ReviewFacts review={run.review} reviewer={reviewer} when={when} timeZone={timeZone} />
         )}
+        {run.draft === true && <Fact label={bots('draft.ranWith')} value={bots('draft.ranWithDraft')} />}
         {run.skipReason !== undefined && <Fact label={t('facts.skipped')} value={t(`skipped.${run.skipReason}`)} />}
         {run.timeWindow !== undefined && (
           <Fact

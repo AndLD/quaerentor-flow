@@ -1,13 +1,13 @@
 import { CONTENT_ACCESS, type ContentAccessKind } from '@quaerentor/contracts'
 import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
 import type { JSX } from 'react'
 import { HiddenContentNotice } from '@/components/site/hidden-content-notice'
+import { socialProjectTranslator } from '@/lib/site/social-project-texts'
 import { SocialProjectPage } from './social-project-page'
 
 /** The title; the page that an admin previews is not indexed. */
 export async function socialProjectMetadata(access: ContentAccessKind): Promise<Metadata> {
-  const t = await getTranslations('SocialProject')
+  const t = await socialProjectTranslator()
   return {
     title: t('title'),
     ...(access === CONTENT_ACCESS.Preview && { robots: { index: false, follow: false } })

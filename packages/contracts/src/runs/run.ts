@@ -71,6 +71,8 @@ export const runSchema = z.object({
   delivered: z.literal(true).optional(),
   /** The version of the bot's configuration that the run took at its start. */
   botVersion: z.number().int(),
+  /** The run took the draft of the bot's settings and not the live ones: its settings are kept as it ran with them (task 21.15). */
+  draft: z.literal(true).optional(),
   skipReason: z.enum(SKIP_REASON).optional(),
   /** The publication times the run looks at: from the end of the last finished run's window, at most the look-back limit. */
   timeWindow: z.object({ from: z.iso.datetime(), to: z.iso.datetime() }).optional(),
@@ -217,8 +219,8 @@ export const stageJobSchema = z.object({
   action: z.enum(PUBLISHING_ACTION).optional(),
   /** Which of the later sendings of the rest the job is, from 0. */
   later: z.int().nonnegative().optional(),
-  /** The admin who cleared the run, for the log's line of it. */
-  clearedBy: z.uuid().optional()
+  /** Who asked for the clearing, the resend or the take-down: its outcome is told to them, and the clearing's log line names them. */
+  askedBy: z.uuid().optional()
 })
 export type StageJob = z.infer<typeof stageJobSchema>
 
@@ -234,11 +236,13 @@ export const stageQueue = (stage: RunStage, group: string = DEFAULT_RUNNER_GROUP
   parse: (value) => stageJobSchema.parse(value)
 })
 
-/** The service's own repeated work (record 0004): the retention's pass, the end of the waiting posts, and the pruning of what the sign-up leaves (I-153). */
+/** The service's own repeated work (record 0004): the retention's pass, the end of the waiting posts, the pruning of what the sign-up leaves (I-153), and the start of a scheduled maintenance (14.6). */
 export const MAINTENANCE_TASK = {
   Retention: 'retention',
   ExpireReviews: 'expire-reviews',
-  PruneSignUps: 'prune-sign-ups'
+  PruneSignUps: 'prune-sign-ups',
+  /** The minute's look at a scheduled maintenance, which tells the users when it starts (task 14.6) */
+  MaintenanceWindow: 'maintenance-window'
 } as const
 
 export const maintenanceJobSchema = z.object({ task: z.enum(MAINTENANCE_TASK) })

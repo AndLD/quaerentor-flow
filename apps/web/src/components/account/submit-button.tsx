@@ -11,15 +11,23 @@ export function SubmitButton({
   pending,
   label,
   pendingLabel,
-  wide = false
+  wide = false,
+  onPress
 }: {
   pending: boolean
   label: string
   pendingLabel: string
   wide?: boolean
+  /** Runs when the button is pressed, before the form is sent: a form with a second submit button says which one it was. */
+  onPress?: () => void
 }): JSX.Element {
   return (
-    <Button type="submit" disabled={pending} className={cn('h-auto min-h-9 whitespace-normal', wide && 'w-full')}>
+    <Button
+      type="submit"
+      disabled={pending}
+      className={cn('h-auto min-h-9 whitespace-normal', wide && 'w-full')}
+      {...(onPress && { onClick: onPress })}
+    >
       <PendingLabel pending={pending} label={label} pendingLabel={pendingLabel} />
     </Button>
   )

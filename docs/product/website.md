@@ -40,8 +40,11 @@ The public pages of the service, its look, its languages, its maintenance mode a
   in `apps/web/src/content/docs` that a pull request edits; a unit test holds that both languages say the same and that the pages name the words the cabinet shows.
 - **The pricing page** ([plans](./plans-and-limits.md#the-plans)), at `/plans`, with the checkout at `/checkout`: until the payments of phase 17 they are stub pages. The plans page shows the plans with the limits the service defines for each; the checkout says that payments come later and takes none.
 - **"Support us":** a link to a service that takes donations (Q23), in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
-- The admins edit the content of the website: the landing's texts, the questions and answers, the testimonials and the page of the social
-  project. The testimonials are gathered by the owner in person, not by the website.
+- **The admins edit the words of the website** with `content.manage`, in the admin area and with no deployment, in both languages: every text of the landing page (and the lead under the service's name), the **questions and answers** (a list: added, removed, moved), the **testimonials** (a list, each with a name, words and an optional photo) and the texts of the social project's page. The testimonials are gathered by the owner in person, not by the website.
+  - What an admin has not set shows the texts the service ships with: a text left blank, or equal to the shipped one, is the shipped one; "back to the shipped questions" and "back to the content file" drop a saved list, and the testimonials of the content file (`apps/web/src/content/testimonials.json`) show again.
+  - A text is plain words: a visitor never gets markup from it. A text may hold no `<` or `>` and no brace except the placeholder the shipped text has (`{date}`), and is at most 2000 characters on one line; a question at most 300, up to 30 questions and 30 testimonials.
+  - A change shows at once: the server keeps the landing page's words for a minute and ends that copy at each save. A photo is a small square JPEG that the admin's browser makes of the chosen picture; it is kept in the file storage, served from the service's own domain, and deleted when no testimonial keeps it.
+  - The social project's texts are told by the API only to those who may open that page ([what is visible](#what-is-visible)): hidden, they are as hidden as the page. Every change is in the audit log by the keys it set, never by its words.
 - **For search engines** the website publishes a sitemap (each public page in both languages, naming the other) and a `robots.txt` that keeps
   them out of the cabinet, the admin area and the pages of the accounts; its domain is verified with Google's Search Console. Both are on only while
   the deployment says so (`SEARCH_INDEXING`): otherwise `robots.txt` disallows everything and the sitemap is empty, which is how the development
@@ -68,8 +71,25 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **The refund policy** ([billing](./billing.md#payments)).
 - They are written under Ukrainian law by an AI agent and checked by a lawyer before payments start; they name the
   owner as a private person, with an email.
-- Each legal page has **versions**. A user accepts the current versions at sign-up, and is told when a new one takes effect; the admins see
-  who accepted which version, on the user's page of the admin area (`users.view`), and the user has it in their data export.
+- Each legal page has **versions**. A user accepts the current versions of the terms and the privacy policy at sign-up, and is told when a new one takes effect; the admins see
+  who accepted which version, on the user's page of the admin area (`users.view`), and the user has it in their data export. The cookie notice has versions too,
+  but it is only told: a user's choice of cookies is made in the notice itself.
+- **The cookie notice page** (`/cookies`, linked from the footer) says which cookies the service sets (the session, the language and the visitor's choice), that the analytics sets none and loads only after
+  the visitor allows it, what a video of YouTube loads after the press, and how the choice is changed.
+- **Versions.** The first version of each page is its content file, whose version is its day. An admin with `legal.manage` publishes the next ones in
+  the admin area ([the legal pages](./administration.md#the-pages-of-the-admin-area)): the text in both languages, a short summary of what changed in
+  both languages (up to 500 characters each), and the time it takes effect (now when none; after the newest version of the page and at most 90 days
+  ahead). A version is named by the day it takes effect, with a counter after it when a page has two the same day. The page shows the version in force, whose time has come; a version that waits
+  can be cancelled, and one that took effect is kept for good and never changed. Each publication and cancellation is in the audit log.
+- **A new version of the terms or the privacy policy** asks every user to accept it at their next visit once it takes effect, on the page that asks
+  for the acceptance before the cabinet or the admin area; the acceptances of the earlier versions stay as they were. The admin area shows, for each
+  version, how many of the active users accepted it.
+- **Telling the users of a version** ([notifications](./notifications.md#for-a-user)). When an admin publishes a version of any page, the terms, the privacy
+  policy or the cookie notice, every active user is told once, at once and not at the time it takes effect: the page, the time it takes effect and the summary of the
+  changes in the user's language, by the channels the user's settings give (the notification cannot be switched off). A user who does not come back is told by email as well
+  as in the bell, and sees the acceptance page at the next visit after the time. A version that is cancelled before it takes effect is told as cancelled to every
+  active user, who is told that the texts in force stay as they were and that nothing is to be accepted; if the telling of a version failed (it is logged, and never fails the admin's publication), the cancellation is told all the same. The first version of each page is a content file: it is told to nobody, and it cannot be cancelled. A version cancelled and published again is told again. A
+  user who signs up between the announcement and the time it takes effect is not told of it; they are asked to accept it at their first visit after the time, like everyone.
 - **Who answers.** The pages name the operator's name and contact email, and the postal address when there is one, which are settings of the
   deployment and never in the repository (`LEGAL_OPERATOR_NAME` and `LEGAL_CONTACT_EMAIL`, both needed; `LEGAL_OPERATOR_ADDRESS`, optional and
   shown only when set). Without the name or the email the pages say that the service is not open yet,
@@ -77,7 +97,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **Where.** The terms of use and the privacy policy are at `/terms` and `/privacy` in each language, linked from the footer of every page and, in
   its words, from the box that accepts them at the sign-up. The texts are content files (`apps/web/src/content/legal`), their versions are in the
   contracts, and a test holds the two together: a new text is a new version.
-- **Acceptance.** The sign-up keeps the versions accepted under the email; the first sign-in gives them to the user. A person who signs up with
+- **Acceptance.** The sign-up keeps the versions in force accepted under the email; the first sign-in gives them to the user. A person who signs up with
   Google, and every user when a version changes, is led to a page that asks for the acceptance before the cabinet or the admin area. Who joins the
   waiting list accepts them too. The acceptance of a sign-up that no one signed in to is deleted after 30 days, and the rest goes with the account.
 - **Drafts.** Until the owner has read them at the acceptance of the release and a lawyer has checked them (before payments start), each page says that it is a draft.
@@ -87,8 +107,14 @@ The public pages of the service, its look, its languages, its maintenance mode a
 ## The maintenance mode
 
 - A **maintenance** is either **scheduled**, announced to the users beforehand and cancellable until it starts, or started at once. It may
-  name when it is expected to end, or not.
-- During a maintenance the website shows a maintenance page, with the expected end when one is given. The admins pass through to the admin
-  area.
+  name when it is expected to end, or not; the maintenance ends when an admin ends it, not at that time. An announcement is for a start up to
+  60 days ahead, and a second maintenance is not started while one is announced or on. An admin with `maintenance.manage` starts, announces,
+  ends and cancels it in the admin area, and each is a line of the audit log.
+- During a maintenance every page of the website shows the maintenance page, with the status 503 for the search engines and the expected end
+  when one is given (in the zone of the visitor's browser), and the service refuses every change of a user. The admin area and the sign-in stay
+  open, so that an admin gets in to end it, and so do what reads, the sender's reports of the emails and what a person has read of their own
+  notifications. Before its start an announced maintenance changes nothing.
 - The bots' scheduled runs go on during a maintenance, unless an admin pauses them.
-- The users are told when a maintenance is announced, starts, ends or is cancelled ([notifications](./notifications.md#for-a-user)).
+- The users are told when a maintenance is announced, starts, ends or is cancelled ([notifications](./notifications.md#for-a-user)), each with
+  when it starts and when it is expected to end. A maintenance that started at once is told as started; the start of an announced one is
+  told within a minute of its time. One that is ended before the users were told it started is told to them as cancelled.

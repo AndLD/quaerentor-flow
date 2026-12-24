@@ -94,9 +94,17 @@ describe("the store of the service's keys", () => {
   it('moves a record to the current key pair', async () => {
     const [first] = await store.list('tavily')
 
-    await store.replaceRecord(first?.id ?? '', 'fake.next.record', 'next')
+    await store.replaceRecord(first?.id ?? '', 'fake.next.record', 'next', first?.record ?? '')
 
     expect((await store.ofOtherKeyPairs('current', 10)).map(({ record }) => record)).toEqual(['fake.next.record'])
+  })
+
+  it('moves a record only while it is the one that was read', async () => {
+    const [moved] = await store.ofOtherKeyPairs('current', 10)
+
+    await store.replaceRecord(moved?.id ?? '', 'fake.other.record', 'other', 'a record that was read earlier')
+
+    expect((await store.list()).find(({ id }) => id === moved?.id)?.record).toBe('fake.next.record')
   })
 
   it("serves the server's command line: a key added there is listed by its hint", async () => {

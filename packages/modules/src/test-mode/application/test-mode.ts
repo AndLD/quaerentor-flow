@@ -5,10 +5,11 @@ import {
   SOURCE_KIND,
   type TestMode as TestModeAnswer,
   type TestRefusalAnswer,
-  TEST_RESIDENCE
+  TEST_RESIDENCE,
+  type TrySettings
 } from '@quaerentor/contracts'
 import { type Clock, failed, limitedAddress, type Result, succeeded } from '@quaerentor/kernel'
-import type { BotOwner, Bots } from '../../bots/index.js'
+import type { BotDrafts, BotOwner, Bots } from '../../bots/index.js'
 import { RUN_FAILURE, type Runs, type StoredRun, type TestRefusal } from '../../runs/index.js'
 import type { ServiceKeyRoom } from '../../service-keys/index.js'
 import { inRefusedRegion } from '../domain/europe.js'
@@ -56,6 +57,7 @@ export class TestMode {
     private readonly runs: Pick<Runs, 'test' | 'testUsage' | 'testLimits'>,
     private readonly keys: Pick<ServiceKeyRoom, 'hasRoom'>,
     private readonly bots: Pick<Bots, 'read'>,
+    private readonly drafts: Pick<BotDrafts, 'settingsOfRun'>,
     private readonly judgements: Pick<TopicJudgements, 'find' | 'countSince' | 'report'>,
     private readonly hashAddress: HashAddress,
     private readonly clock: Clock
@@ -125,23 +127,27 @@ export class TestMode {
     botId: string,
     timeZone: string,
     address: string | undefined,
-    wider = false
+    wider = false,
+    settings?: TrySettings
   ): Promise<Result<StoredRun, TestStartRefusal>> {
     const barred = await this.refusalOfServiceKey(user, timeZone)
     if (barred !== null) return failed({ failure: barred })
-    const bot = await this.bots.read(user, botId)
+    // The settings the run will take: the draft's where the bot has one, unless the live ones are asked for (task 21.15)
+    const bot = await this.drafts.settingsOfRun(user, botId, settings)
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
-    const refused = await this.topicStop(user.id, bot.value.configuration)
+    const { configuration } = bot.value.bot
+    const refused = await this.topicStop(user.id, configuration)
     if (refused !== null) return failed({ failure: refused })
     // A bot with Tavily among its own sources asks the service's key too, so its run is a wider one (I-141). With no key of Tavily with
     // room, the run searches the news alone and takes none of the wider runs
-    const searchesWeb = wider || searchesTavily(bot.value.configuration)
+    const searchesWeb = wider || searchesTavily(configuration)
     const web = searchesWeb && (await this.keys.hasRoom(API_KEY_PROVIDER.Tavily))
     return this.runs.test(
       user,
       botId,
       address === undefined ? undefined : this.hashAddress(limitedAddress(address)),
-      web || undefined
+      web || undefined,
+      settings
     )
   }
 

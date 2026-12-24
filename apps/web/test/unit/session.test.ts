@@ -3,7 +3,8 @@
  */
 import type { Account } from '@quaerentor/contracts'
 import { leaveIfSignedIn, requireAccount } from '../../src/lib/session/guards'
-import { readLegalAcceptance, readLegalNotice } from '../../src/lib/legal/read-legal'
+import { firstLegalView } from '../../src/lib/legal/legal-content'
+import { readLegalAcceptance, readLegalNotice, readLegalPage } from '../../src/lib/legal/read-legal'
 import { readSession } from '../../src/lib/session/read-session'
 import { readSignInMethods } from '../../src/lib/session/sign-in-methods'
 import { readSignUpStatus } from '../../src/lib/session/sign-up-status'
@@ -209,5 +210,36 @@ describe('who answers for the service, asked of the API on the server', () => {
     expect(await readLegalNotice()).toMatchObject({ owner: null })
     reply = () => Promise.reject(new TypeError('fetch failed'))
     expect(await readLegalNotice()).toMatchObject({ owner: null })
+  })
+})
+
+describe('the version of a legal page in force, asked of the API on the server', () => {
+  const first = firstLegalView('terms', 'uk')
+
+  it('gives the text an admin published, in the language asked', async () => {
+    const texts = { uk: { ...first.text, title: 'Нова' }, en: { ...first.text, title: 'New' } }
+    reply = () =>
+      Promise.resolve(
+        answer(200, { document: 'terms', version: '2027-01-05', effectiveAt: '2027-01-05T00:00:00.000Z', texts })
+      )
+
+    expect(await readLegalPage('terms', 'en')).toEqual({
+      text: texts.en,
+      version: '2027-01-05',
+      effectiveAt: '2027-01-05T00:00:00.000Z'
+    })
+    expect(asked[0]?.url).toBe('http://localhost:3001/api/legal/terms')
+  })
+
+  it('gives the content file while no version is published, and when the API does not answer', async () => {
+    reply = () =>
+      Promise.resolve(
+        answer(200, { document: 'terms', version: first.version, effectiveAt: first.effectiveAt, texts: null })
+      )
+    expect(await readLegalPage('terms', 'uk')).toEqual(first)
+    reply = () => Promise.resolve(answer(503, { code: 'internal', message: 'Down' }))
+    expect(await readLegalPage('terms', 'uk')).toEqual(first)
+    reply = () => Promise.reject(new TypeError('fetch failed'))
+    expect(await readLegalPage('terms', 'uk')).toEqual(first)
   })
 })

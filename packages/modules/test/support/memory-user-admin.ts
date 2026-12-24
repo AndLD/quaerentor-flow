@@ -25,6 +25,10 @@ export class MemoryUserAdmin implements UserAdminStore {
     return Promise.resolve(found.slice(0, size))
   }
 
+  /** How the identity provider knows each user; a user who is not here has no subject and is not Google-only. */
+  readonly identities = new Map<string, { subject: string | null; googleOnly: boolean }>()
+  /** The users whose authenticator app was recorded as off. */
+  readonly authenticatorOff = new Set<string>()
   readonly testClosed = new Set<string>()
   readonly acceptances = new Map<string, AcceptedLegal[]>()
 
@@ -36,6 +40,18 @@ export class MemoryUserAdmin implements UserAdminStore {
         ? { user, bots: this.bots.get(userId) ?? [], testClosed, legalAcceptances: this.acceptances.get(userId) ?? [] }
         : null
     )
+  }
+
+  identityOf(userId: string): ReturnType<UserAdminStore['identityOf']> {
+    const user = this.users.get(userId)
+    if (user === undefined) return Promise.resolve(null)
+    const identity = this.identities.get(userId) ?? { subject: `subject-${userId}`, googleOnly: false }
+    return Promise.resolve({ ...identity, admin: user.admin })
+  }
+
+  recordAuthenticatorOff(userId: string): Promise<void> {
+    this.authenticatorOff.add(userId)
+    return Promise.resolve()
   }
 
   setTestClosed(userId: string, closed: boolean): Promise<boolean> {

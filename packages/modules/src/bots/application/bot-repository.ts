@@ -21,6 +21,8 @@ export interface BotRepository {
       readonly name?: string | undefined
       readonly configuration: BotConfiguration
       readonly at: Date
+      /** The draft this save publishes, by its revision: it is deleted in the same transaction, and the save is refused (`draft-stale`) when it has changed since. */
+      readonly draftRevision?: number | undefined
     }
   ): Promise<StoredBot | BotFailure>
   /** Changes a bot's name only, whatever its version; nothing when the user has no such bot. */
@@ -33,6 +35,12 @@ export interface BotRepository {
     botId: string,
     change: { readonly state: BotState; readonly pauseReason: PauseReason | null; readonly at: Date }
   ): Promise<StoredBot | null>
+  /** Moves a bot of any user to a runner group, and tells the group it was in; nothing when there is no such bot. */
+  setRunnerGroup(
+    botId: string,
+    group: string,
+    at: Date
+  ): Promise<{ readonly bot: StoredBot; readonly before: string } | null>
   /** The bots of every user whose newest configuration deletes its posts after a time, a deleted bot's included. */
   keptBots(): Promise<KeptBot[]>
   /** The schedules of the active bots of every user. */

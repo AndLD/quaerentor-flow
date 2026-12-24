@@ -9,9 +9,13 @@ import {
 } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
 import { PROXY_TRUST } from '@quaerentor/modules/http'
+import { AdminDataRequestsModule } from '@quaerentor/modules/admin-data-requests'
 import { AdminSignUpModule } from '@quaerentor/modules/admin-signup'
 import { AdminBotsModule } from '@quaerentor/modules/admin-bots'
 import { AdminDashboardModule } from '@quaerentor/modules/admin-dashboard'
+import { AdminDefaultsModule } from '@quaerentor/modules/admin-defaults'
+import { AdminLegalModule } from '@quaerentor/modules/admin-legal'
+import { AdminOperationsModule } from '@quaerentor/modules/admin-operations'
 import { AdminUsersModule } from '@quaerentor/modules/admin-users'
 import { BotsModule } from '@quaerentor/modules/bots'
 import { FixedItemEditorModule } from '@quaerentor/modules/writing'
@@ -55,10 +59,14 @@ import type { ApiServices } from './services.js'
     AccountsModule,
     AccountDataModule,
     AccessModule,
+    AdminDataRequestsModule,
     AdminSignUpModule,
     AdminUsersModule,
     AdminBotsModule,
     AdminDashboardModule,
+    AdminDefaultsModule,
+    AdminLegalModule,
+    AdminOperationsModule,
     BotsModule,
     FixedItemEditorModule,
     RunsModule,

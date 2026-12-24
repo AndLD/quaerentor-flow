@@ -12,7 +12,8 @@ export class FakeWeb implements GuardedFetcher {
     this,
     { anyBlocked: () => Promise.resolve(false) },
     { textAt: () => undefined },
-    SILENT
+    SILENT,
+    { record: () => Promise.resolve() }
   )
 
   constructor(readonly pages: Map<string, string | number> = new Map()) {}

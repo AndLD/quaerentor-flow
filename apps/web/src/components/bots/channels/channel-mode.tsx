@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { leavesNoneLive, withMode } from '@/lib/bots/channel-mode'
+import { useTrySettings } from '@/lib/bots/use-try-settings'
 import { useApiForm } from '@/lib/forms/use-api-form'
 
 const MODES = [DESTINATION_MODE.Live, DESTINATION_MODE.Test, DESTINATION_MODE.Off] as const
@@ -40,6 +41,7 @@ export function ChannelMode({ bot, destination, name, onChanged }: ChannelModePr
   const [api] = useState(() => createApiClient())
   const [asked, setAsked] = useState<DestinationMode | null>(null)
   const [runId, setRunId] = useState<string | null>(null)
+  const { body: tries } = useTrySettings(bot.id)
   const { configuration, version } = bot
   const { id: destinationId, mode } = destination
 
@@ -56,7 +58,8 @@ export function ChannelMode({ bot, destination, name, onChanged }: ChannelModePr
     schema: NOTHING,
     send: () =>
       api.POST('/bots/{botId}/destinations/{destinationId}/test-post', {
-        params: { path: { botId: bot.id, destinationId } }
+        params: { path: { botId: bot.id, destinationId } },
+        body: tries
       }),
     onSuccess: (_body, run) => {
       setRunId(run.id)

@@ -4,14 +4,24 @@ import {
   BotIcon,
   ChartColumnIcon,
   EyeIcon,
+  GlobeIcon,
+  GavelIcon,
+  WrenchIcon,
   HistoryIcon,
   MailIcon,
   MegaphoneIcon,
   KeyRoundIcon,
+  LibraryIcon,
   LayoutDashboardIcon,
+  ListTodoIcon,
   type LucideIcon,
   NewspaperIcon,
+  PencilLineIcon,
+  SlidersHorizontalIcon,
+  SearchIcon,
+  ServerIcon,
   UserCogIcon,
+  UserXIcon,
   UserPlusIcon,
   UsersIcon
 } from 'lucide-react'
@@ -37,6 +47,7 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   },
   { path: '/admins', label: 'admins', permissions: [PERMISSION.AdminsManage], icon: UserCogIcon },
   { path: '/users', label: 'users', permissions: [PERMISSION.UsersView], icon: UsersIcon },
+  { path: '/deletions', label: 'deletions', permissions: [PERMISSION.UsersDeletion], icon: UserXIcon },
   {
     path: '/signup',
     label: 'signup',
@@ -45,12 +56,36 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   },
   { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
   { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
+  { path: '/queues', label: 'queues', permissions: [PERMISSION.QueuesManage], icon: ListTodoIcon },
+  { path: '/runners', label: 'runners', permissions: [PERMISSION.RunnersManage], icon: ServerIcon },
+  {
+    path: '/data-requests',
+    label: 'dataRequests',
+    permissions: [PERMISSION.RequestsView, PERMISSION.RequestsBlock],
+    icon: GlobeIcon
+  },
+  {
+    path: '/search',
+    label: 'search',
+    permissions: [PERMISSION.LibraryManage, PERMISSION.OutletsManage],
+    icon: SearchIcon
+  },
+  {
+    path: '/library',
+    label: 'library',
+    permissions: [PERMISSION.LibraryManage, PERMISSION.LibraryReview],
+    icon: LibraryIcon
+  },
   {
     path: '/content',
     label: 'content',
     permissions: [PERMISSION.ContentVisibility, PERMISSION.ContentPreview],
     icon: EyeIcon
   },
+  { path: '/website', label: 'website', permissions: [PERMISSION.ContentManage], icon: PencilLineIcon },
+  { path: '/maintenance', label: 'maintenance', permissions: [PERMISSION.MaintenanceManage], icon: WrenchIcon },
+  { path: '/defaults', label: 'defaults', permissions: [PERMISSION.DefaultsManage], icon: SlidersHorizontalIcon },
+  { path: '/legal', label: 'legal', permissions: [PERMISSION.LegalManage], icon: GavelIcon },
   { path: '/notices', label: 'notices', permissions: [PERMISSION.NoticesSend], icon: MegaphoneIcon },
   { path: '/emails', label: 'emails', permissions: [PERMISSION.EmailsView], icon: MailIcon },
   { path: '/analytics', label: 'analytics', permissions: [PERMISSION.AnalyticsView], icon: ChartColumnIcon },
