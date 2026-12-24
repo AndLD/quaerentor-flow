@@ -20,6 +20,9 @@ const fill = (label: string, value: string): void => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
+/** The button that sends the form: the field of the password has a button of its own, to show what was typed. */
+const submitButton = (): HTMLElement => screen.getByRole('button', { name: /^(?!Show$|Hide$|Показати$|Сховати$)/ })
+
 beforeEach(() => {
   window.sessionStorage.clear()
 })
@@ -66,7 +69,7 @@ describe('the sign-up form', () => {
       fill(password, 'a long enough password')
       fireEvent.click(screen.getByRole('checkbox', { name: terms }))
 
-      fireEvent.click(screen.getByRole('button'))
+      fireEvent.click(submitButton())
 
       await waitFor(() => {
         expect(mockRouter.push).toHaveBeenCalledWith(`/${language}/confirm-email`)
@@ -93,10 +96,26 @@ describe('the sign-up form', () => {
     fill('Password', 'a long enough password')
     fireEvent.click(screen.getByRole('checkbox'))
 
-    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(submitButton())
 
     expect(await screen.findByRole('alert')).toHaveTextContent(text)
     expect(mockRouter.push).not.toHaveBeenCalled()
+    // Only a taken email is helped on its way to the code of its first sign-up (I-183)
+    expect(screen.queryByRole('link', { name: 'Confirm the email' }) !== null).toBe(code === 'email_taken')
+  })
+
+  it('shows what was typed in the field of the password on request, and hides it again', () => {
+    renderIn('en', <SignUpForm />)
+    fill('Password', 'a long enough password')
+    const password = screen.getByLabelText('Password')
+    expect(password).toHaveAttribute('type', 'password')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show' }))
+    expect(password).toHaveAttribute('type', 'text')
+    expect(password).toHaveValue('a long enough password')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }))
+    expect(password).toHaveAttribute('type', 'password')
   })
 
   it('takes the acceptance back when the box is cleared', () => {
@@ -107,7 +126,7 @@ describe('the sign-up form', () => {
     fireEvent.click(screen.getByRole('checkbox'))
     fireEvent.click(screen.getByRole('checkbox'))
 
-    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(submitButton())
 
     expect(screen.getByRole('checkbox')).toHaveAttribute('aria-invalid', 'true')
     expect(asked).toHaveLength(0)
@@ -124,7 +143,7 @@ describe('the sign-up form', () => {
       fill('Email', 'ann@example.com')
       fill('Password', 'a long enough password')
       fireEvent.click(screen.getByRole('checkbox'))
-      fireEvent.click(screen.getByRole('button'))
+      fireEvent.click(submitButton())
       await waitFor(() => {
         expect(mockRouter.push).toHaveBeenCalled()
       })

@@ -94,6 +94,36 @@ describe('making an account and mending its password through the API', () => {
     ])
   })
 
+  it('keeps the password of the first sign-up while the email waits for its code, and gives a second one nothing (I-183)', async () => {
+    const SECOND = 'the second password chosen'
+    expect(await signUp(' twice@example.com ')).toEqual({ status: 200, body: { sent: true } })
+
+    // Whoever signs up second, in another case or with another password, is told that the email is taken, as anyone is
+    expect(codeOf(await signUp('Twice@Example.com', { password: SECOND }))).toEqual([409, 'email_taken'])
+    // A reset asks for a code that an account without a confirmed email never gets: the code of the sign-up resets nothing
+    expect(await post('/password/forgot', { email: 'twice@example.com' })).toEqual({
+      status: 200,
+      body: { sent: true }
+    })
+    expect(
+      codeOf(await post('/password/reset', { email: 'twice@example.com', code: STUB_CODE, password: SECOND }))
+    ).toEqual([422, 'code_refused'])
+
+    expect(await post('/sign-up/confirm', { email: 'TWICE@example.com', code: STUB_CODE })).toEqual({
+      status: 200,
+      body: { confirmed: true }
+    })
+    expect(codeOf(await signIn('twice@example.com', SECOND))).toEqual([401, 'sign_in_refused'])
+    expect(accountSchema.parse((await signIn('twice@example.com')).body)).toMatchObject({ email: 'twice@example.com' })
+
+    // The reset after the confirmation does give the person the password they want
+    await post('/password/forgot', { email: 'twice@example.com' })
+    await post('/password/reset', { email: 'twice@example.com', code: STUB_CODE, password: SECOND })
+    expect(accountSchema.parse((await signIn('twice@example.com', SECOND)).body)).toMatchObject({
+      email: 'twice@example.com'
+    })
+  })
+
   it('refuses a sign-up by its reason: a taken email, a weak password, a body that is none', async () => {
     cognito.add({ email: 'ann@example.com' })
 
@@ -158,6 +188,6 @@ describe('making an account and mending its password through the API', () => {
 
     expect(written).toContain('The identity provider gave no answer')
     for (const secret of [PASSWORD, NEW_PASSWORD, STUB_CODE, WRONG_CODE]) expect(written).not.toContain(secret)
-    expect(await database.user.count()).toBe(2)
+    expect(await database.user.count()).toBe(3)
   })
 })
