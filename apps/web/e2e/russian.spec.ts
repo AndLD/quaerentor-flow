@@ -20,9 +20,9 @@ async function expectRussianAndFits(page: Page, where: string): Promise<void> {
     copy.querySelectorAll('select').forEach((select) => {
       select.remove()
     })
-    return copy.innerText || copy.textContent
+    return copy.textContent
   })
-  expect(text?.match(UKRAINIAN_LETTERS)?.[0] ?? null, `${where} has no Ukrainian letter`).toBeNull()
+  expect(text.match(UKRAINIAN_LETTERS)?.[0] ?? null, `${where} has no Ukrainian letter`).toBeNull()
   expect(await scrollOverflow(page), `${where} scrolls sideways`).toBeLessThanOrEqual(0)
   if ((page.viewportSize()?.width ?? 0) <= PHONE_WIDTH + 25) await expectUsableOnPhone(page, where)
 }
