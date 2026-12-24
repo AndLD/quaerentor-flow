@@ -1,4 +1,4 @@
-import { type Browser, expect, type Page, test } from '@playwright/test'
+import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { fitsDevice } from './support/device-width'
@@ -7,6 +7,8 @@ import { fitsDevice } from './support/device-width'
 // one state, so this spec runs by itself, after the others (playwright.config.ts), and leaves the content hidden as it found it.
 
 const MEDIA = '/content-media/social-project/cover.webp'
+/** The state of the social project's entry, the first of the page of the admin area: the bots library's follows it (task 25.4), and no one switched it. */
+const socialState = (page: Page): Locator => page.getByTestId('content-state').first()
 const HIDDEN_ADDRESS = 'social-project'
 const UNKNOWN_ADDRESS = 'no-such-page'
 // Words of the page, of the project and of whom it names: none may be in the answer of a hidden page
@@ -196,9 +198,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       // The page of the admin area shows it without a switch: the admin may look, not switch
       await page.goto(`/${language}/admin/content`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.adminTitle)
-      await expect(page.getByTestId('content-state')).toHaveText(text.hidden)
+      await expect(socialState(page)).toHaveText(text.hidden)
       await expect(page.getByRole('button', { name: text.makeVisible })).toHaveCount(0)
-      await expect(page.getByRole('link', { name: text.look })).toBeVisible()
+      await expect(page.getByRole('link', { name: text.look }).first()).toBeVisible()
       expect(await fitsTheScreen(page)).toBe(true)
     })
 
@@ -210,18 +212,18 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const requested: string[] = []
       const guest = await visitor(browser, requested)
       await page.goto(`/${language}/admin/content`)
-      await expect(page.getByTestId('content-state')).toHaveText(text.hidden)
+      await expect(socialState(page)).toHaveText(text.hidden)
       expect(await fitsTheScreen(page)).toBe(true)
 
       // A question first, and nothing is switched by declining it
-      await page.getByRole('button', { name: text.makeVisible }).click()
+      await page.getByRole('button', { name: text.makeVisible }).first().click()
       await page.getByRole('dialog').getByRole('button', { name: text.cancel }).click()
       await expect(page.getByRole('dialog')).toHaveCount(0)
       expect((await guest.goto(`/${language}/social-project`))?.status()).toBe(404)
 
-      await page.getByRole('button', { name: text.makeVisible }).click()
+      await page.getByRole('button', { name: text.makeVisible }).first().click()
       await page.getByRole('dialog').getByRole('button', { name: text.confirm }).click()
-      await expect(page.getByTestId('content-state')).toHaveText(text.visible)
+      await expect(socialState(page)).toHaveText(text.visible)
 
       // At once, with no deployment: a visitor reads the page, finds the card and the file
       expect((await guest.goto(`/${language}/social-project`))?.status()).toBe(200)
@@ -235,7 +237,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect((await guest.request.get(MEDIA)).status()).toBe(200)
 
       await page.getByRole('button', { name: text.hide }).click()
-      await expect(page.getByTestId('content-state')).toHaveText(text.hidden)
+      await expect(socialState(page)).toHaveText(text.hidden)
 
       expect((await guest.goto(`/${language}/social-project`))?.status()).toBe(404)
       await guest.goto(`/${language}`)
