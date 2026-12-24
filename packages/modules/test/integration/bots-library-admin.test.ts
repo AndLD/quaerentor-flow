@@ -353,8 +353,7 @@ describe('the bots library in the admin area, in the store', () => {
   })
 
   describe('the controller', () => {
-    const route = (name: keyof LibraryAdminController): object =>
-      Reflect.get(LibraryAdminController.prototype, name)
+    const route = (name: keyof LibraryAdminController): object => Reflect.get(LibraryAdminController.prototype, name)
 
     it('names the permission of each route, and logs each act with its target, as the answer says it', async () => {
       expect(requiredOf(LibraryAdminController, route('search'))).toEqual([
