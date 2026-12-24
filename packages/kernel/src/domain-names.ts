@@ -15,5 +15,7 @@ export function outletDomainOf(host: string): string {
  */
 export function isBlockedDomain(domain: string, blocked: readonly string[]): boolean {
   const host = domain.toLowerCase().replace(/^www\./, '')
-  return blocked.some((name) => (name.startsWith('.') ? host.endsWith(name) : host === name || host.endsWith(`.${name}`)))
+  return blocked.some((name) =>
+    name.startsWith('.') ? host.endsWith(name) : host === name || host.endsWith(`.${name}`)
+  )
 }

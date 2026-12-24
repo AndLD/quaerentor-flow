@@ -233,9 +233,7 @@ export function ProposalForm({
       {offersRussia && <LeaveOutRussiaField checked={leaveOutRussia} onChange={setLeaveOutRussia} />}
       <BlockedSitesDetails
         value={blocked}
-        error={
-          blockedWrong && 'badLine' in blockedRead ? t('blockedError', { line: blockedRead.badLine }) : undefined
-        }
+        error={blockedWrong && 'badLine' in blockedRead ? t('blockedError', { line: blockedRead.badLine }) : undefined}
         onChange={setBlocked}
       />
       <SubmitButton pending={make.pending} label={runsTest ? t('run') : t('create')} pendingLabel={t('creating')} />

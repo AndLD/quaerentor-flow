@@ -20,6 +20,16 @@ examples below (Ukrainian, Kyiv time, the outlets) are those of the owner's bot.
   ([administration](./administration.md#what-the-admins-do-with-runs-and-posts)); a switch applies from the next run.
 - A source gives a run at most a configurable number of candidates, shared evenly by the queries, so that the selection stays within the free
   tier of the AI service. The library and the bot list **blocked domains**: no source ever uses an item from one of them or from its subdomains.
+- **Media of Russia can be left out (I-94).** The bot's option "Leave out media from Russia" is off until its user turns it on, and a bot stored
+  before it has it off. Under it stands the reason in plain words: Google News in Russian also shows media from Russia, and Ukraine blocks
+  access to many of them because of the war. On, **every** item from an address of Russia is dropped from **every** source of the bot (Google News,
+  Tavily and the feeds) and no outlet of Russia that its runs find is used, **with no judgement of any outlet**: the rule is where an outlet
+  belongs, never what it says. An address belongs to Russia when it ends in `.ru`, `.su` or `.рф`, or when it is, or lies under, an outlet of the
+  service's list of outlets of Russia under another ending (`eadaily.com`, say); the list gives for each name the plain fact it stands on and
+  where that is written, and holds no outlet whose country could not be established. It is a setting of its own and not names written into the user's list, so the service's
+  list may grow without a change of any bot, and turning it off brings everything back. **The user's own word goes before it:** a site or a feed that
+  the user added by hand is read while the option is on, and the page of sources says so beside it; and a site or a whole ending (`.ru`) that the user
+  blocked by hand stays blocked, for a bot in any language, a blocked address going first. The page of each run counts the links the option left out, so that an empty post is understood.
 - **Tavily's outlets and language are optional.** With a list of outlets, Tavily prefers them and still searches the others;
   an empty list, with no active outlet, sends none.
   With a language (`uk`), Tavily prefers results in it, and when the language is strict it returns only results in it; with none, it is

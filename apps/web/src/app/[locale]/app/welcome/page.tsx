@@ -83,7 +83,9 @@ function MadeBot({ name }: { name: string }): JSX.Element {
 async function setupContent(bot: Bot | null, language: string, timeZone: string): Promise<ReactNode> {
   if (bot === null) {
     const [usage, mode, ownKey] = await Promise.all([readLimits(), readTestMode(), hasOwnGeminiKey()])
-    return <FirstBotStep language={language} timeZone={timeZone} botLimit={usage.limits.bots} mode={mode} ownKey={ownKey} />
+    return (
+      <FirstBotStep language={language} timeZone={timeZone} botLimit={usage.limits.bots} mode={mode} ownKey={ownKey} />
+    )
   }
   const [mode, runs, refusal] = await Promise.all([readTestMode(), readRuns(bot.id), readTestRefusal(bot.id)])
   return (

@@ -65,7 +65,10 @@ function endingOf(host: string): string {
  * and nothing else: no outlet is judged, and the user's own word is not this function's to weigh.
  */
 export function isOfRussia(host: string): boolean {
-  const name = host.toLowerCase().replace(/^www\./, '').replace(/\.$/, '')
+  const name = host
+    .toLowerCase()
+    .replace(/^www\./, '')
+    .replace(/\.$/, '')
   if (RUSSIA_ENDINGS.includes(endingOf(name))) return true
   const domain = outletDomainOf(name)
   return OF_THE_LIST.includes(domain)

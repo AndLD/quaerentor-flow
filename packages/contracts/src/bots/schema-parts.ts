@@ -17,10 +17,12 @@ export const domain = z.string().regex(
 )
 
 /** A whole ending of addresses, written with its dot, such as `.ru`; one that is not Latin as it is written (`.xn--p1ai` for .рф). */
-export const ending = z.string().regex(
-  /^\.(?:[a-z]{2,}|xn--[a-z0-9-]*[a-z0-9])$/,
-  'must be an ending of addresses in lower case with its dot, such as .ru'
-)
+export const ending = z
+  .string()
+  .regex(
+    /^\.(?:[a-z]{2,}|xn--[a-z0-9-]*[a-z0-9])$/,
+    'must be an ending of addresses in lower case with its dot, such as .ru'
+  )
 
 /** What a user blocks by hand (I-94): a domain, which takes its subdomains, or a whole ending. */
 export const blockedSite = z.union([domain, ending])
