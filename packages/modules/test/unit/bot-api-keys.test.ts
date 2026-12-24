@@ -11,6 +11,8 @@ import {
   rotateBotApiKeys,
   UserKeys
 } from '../../src/accounts/index.js'
+import { BotApiKeysController } from '../../src/accounts/interfaces/bot-api-keys.controller.js'
+import type { User } from '../../src/accounts/domain/user.js'
 import { keysAre } from '../support/key-check.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { MemoryBotKeys } from '../support/memory-bot-keys.js'
@@ -276,5 +278,60 @@ describe('the key of a provider, whatever the provider is', () => {
       expect((await runner.open(ANN, provider, NEWS))?.key).toBe(`${OWN_KEY}-${provider}`)
       expect((await runner.open(ANN, provider, OTHER))?.key).toBe(ACCOUNT_KEY)
     }
+  })
+})
+
+describe("the routes of a bot's own keys", () => {
+  const user = (id: string): User => ({ id }) as User
+  const controllerOf = (
+    verdict: 'valid' | 'refused' | 'unavailable' = 'valid',
+    configured = true
+  ): {
+    controller: BotApiKeysController
+    store: MemoryBotKeys
+  } => {
+    const { bots } = setUp()
+    return {
+      store: bots,
+      controller: new BotApiKeysController(
+        new BotApiKeys(bots, configured ? new FakeCipher() : null, keysAre(verdict), clock, new RecordingNotifier())
+      )
+    }
+  }
+
+  it('answer the hints of the keys, the bots that have one, and a deletion, and no key', async () => {
+    const { controller } = controllerOf()
+
+    const status = { provider: 'gemini', hint: '…1111', state: 'valid', updatedAt: at.toISOString() }
+    expect(await controller.save(user(ANN), NEWS, 'gemini', { key: OWN_KEY })).toEqual(status)
+    expect(await controller.list(user(ANN), NEWS)).toEqual({ keys: [status] })
+    expect(await controller.ofUser(user(ANN))).toEqual({ bots: [{ botId: NEWS, name: 'News', providers: ['gemini'] }] })
+    expect(JSON.stringify(await controller.list(user(ANN), NEWS))).not.toContain(OWN_KEY)
+    expect(await controller.delete(user(ANN), NEWS, 'gemini')).toEqual({ deleted: true })
+    await expect(controller.delete(user(ANN), NEWS, 'gemini')).rejects.toMatchObject({ status: 404 })
+  })
+
+  it('are 404 for a bot of another user, an unknown bot and a provider the service does not know', async () => {
+    const { controller } = controllerOf()
+
+    await expect(controller.list(user(BOB), NEWS)).rejects.toMatchObject({ status: 404 })
+    await expect(controller.save(user(BOB), NEWS, 'gemini', { key: OWN_KEY })).rejects.toMatchObject({ status: 404 })
+    await expect(controller.delete(user(BOB), NEWS, 'gemini')).rejects.toMatchObject({ status: 404 })
+    await expect(controller.save(user(ANN), 'nobody', 'gemini', { key: OWN_KEY })).rejects.toMatchObject({
+      status: 404
+    })
+    expect(() => controller.save(user(ANN), NEWS, 'openai', { key: OWN_KEY })).toThrow('No such provider')
+  })
+
+  it('refuse a key its provider refuses, tell that the provider does not answer, and that no key pair is configured', async () => {
+    await expect(
+      controllerOf('refused').controller.save(user(ANN), NEWS, 'gemini', { key: OWN_KEY })
+    ).rejects.toMatchObject({ status: 422 })
+    await expect(
+      controllerOf('unavailable').controller.save(user(ANN), NEWS, 'gemini', { key: OWN_KEY })
+    ).rejects.toMatchObject({ status: 503, response: { code: 'provider_unavailable' } })
+    await expect(
+      controllerOf('valid', false).controller.save(user(ANN), NEWS, 'gemini', { key: OWN_KEY })
+    ).rejects.toMatchObject({ status: 503 })
   })
 })

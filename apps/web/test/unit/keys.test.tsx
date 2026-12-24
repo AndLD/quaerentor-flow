@@ -21,6 +21,9 @@ jest.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
   redirect: (to: string) => {
     throw new Error(`REDIRECT ${to}`)
+  },
+  notFound: () => {
+    throw new Error('NOT FOUND')
   }
 }))
 
@@ -158,6 +161,22 @@ describe("a bot's own keys (I-188)", () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'No key of its own, and none for the account. The bot’s sources of Tavily fail'
     )
+  })
+
+  it('is not found for a bot the visitor has not', async () => {
+    mockSession.mockResolvedValue({ id: 'a', access: 'active', eraseAt: null } as Account)
+    mockGet.mockResolvedValue({ data: undefined, response: { status: 404 } })
+
+    await expect(BotKeysPage({ params: Promise.resolve({ locale: 'en', botId: BOT }) })).rejects.toThrow('NOT FOUND')
+  })
+
+  it('shows a key the provider refuses in red, and one that was never checked as it is', () => {
+    const { unmount } = renderIn('en', botCard(own('invalid'), null))
+    expect(screen.getByText(/The provider refuses this key/)).toHaveClass('text-destructive')
+    unmount()
+
+    renderIn('en', botCard(own('unchecked'), null))
+    expect(screen.getByText('Not checked yet.')).toHaveClass('text-muted-foreground')
   })
 
   it('says that a spent own key is not followed by the account’s', () => {
