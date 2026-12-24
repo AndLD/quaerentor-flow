@@ -7,6 +7,7 @@ import {
   readSettingsOrSkip,
   UnreadableBotError,
   unreadableAlarmName,
+  UNWATCHED_SETTINGS,
   WatchedSettings
 } from '../../src/bots/application/settings-readings.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
@@ -58,6 +59,14 @@ describe('what reading the stored settings of the bots finds (I-179)', () => {
 
     expect(text).toContain(BOT)
     expect(text).toMatch(/^🟡 🤖 /)
+  })
+
+  it('reads for a store with no one to tell, and still gives nothing or the error for settings that cannot be read', async () => {
+    const stored = { ...ownerConfiguration, language: 'klingon' }
+
+    expect(await readSettingsOrSkip(UNWATCHED_SETTINGS, BOT, stored)).toBeNull()
+    await expect(readSettings(UNWATCHED_SETTINGS, BOT, stored)).rejects.toBeInstanceOf(UnreadableBotError)
+    expect(await readSettings(UNWATCHED_SETTINGS, BOT, { ...ownerConfiguration, extra: 1 })).toEqual(ownerConfiguration)
   })
 
   it('gives a reader of many nothing, and a reader of one the error, for settings that cannot be read', async () => {
