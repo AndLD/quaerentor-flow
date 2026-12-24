@@ -26,3 +26,12 @@ export { PrismaLibraryRuns } from './infrastructure/prisma-library-runs.js'
 export { LIBRARY_LIST, LibraryList, beginningOf } from './application/library-list.js'
 export type { LibraryListStore, ListedBot, StoredCard } from './application/library-list-store.js'
 export { PrismaLibraryListStore } from './infrastructure/prisma-library-list-store.js'
+export {
+  adminLibraryBotOf,
+  LIBRARY_ADMIN,
+  LIBRARY_ADMIN_REFUSAL,
+  LibraryAdmin,
+  type LibraryAdminRefusal
+} from './application/library-admin.js'
+export type { LibraryAdminStore } from './application/library-admin-store.js'
+export { PrismaLibraryAdminStore } from './infrastructure/prisma-library-admin-store.js'

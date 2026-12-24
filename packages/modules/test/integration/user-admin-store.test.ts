@@ -177,4 +177,34 @@ describe('the users of the admin area in the store', () => {
     expect(await store.setTestClosed(ann, false, at)).toBe(true)
     expect(await store.setTestClosed(ann, false, at)).toBe(false)
   })
+
+  it('reads the right to publish with how many bots are switched in, and the reason only while the right is taken (task 25.7)', async () => {
+    const live = randomUUID()
+    const gone = randomUUID()
+    for (const [id, deletedAt] of [
+      [live, null],
+      [gone, at]
+    ] as const) {
+      await database.bot.create({
+        data: {
+          id,
+          userId: ann,
+          name: 'Published',
+          state: 'active',
+          version: 1,
+          createdAt: at,
+          updatedAt: at,
+          deletedAt
+        }
+      })
+      await database.botProfile.create({ data: { botId: id, published: true, createdAt: at, updatedAt: at } })
+    }
+
+    expect((await store.find(ann))?.publishRight).toEqual({ mayPublish: true, reason: null, publishedBots: 1 })
+    await database.user.update({ where: { id: ann }, data: { mayPublish: false, publishDeniedReason: 'Abuse' } })
+    expect((await store.find(ann))?.publishRight).toEqual({ mayPublish: false, reason: 'Abuse', publishedBots: 1 })
+    // A reason that stayed in the row after the right was given back is not told
+    await database.user.update({ where: { id: ann }, data: { mayPublish: true } })
+    expect((await store.find(ann))?.publishRight).toEqual({ mayPublish: true, reason: null, publishedBots: 1 })
+  })
 })

@@ -152,6 +152,28 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/emails': [at('admin', '/admin/emails')],
   'admin/maintenance': [at('admin', '/admin/maintenance')],
   'admin/legal': [at('admin', '/admin/legal')],
+  'admin/bots-library': [
+    at('admin', '/admin/bots-library'),
+    // With a bot blocked for a long reason and another marked for the landing page (a place among the promoted would reorder the public library that the other specs read), with the form of a block open
+    at('admin', '/admin/bots-library', async (page) => {
+      const { bots } = (await (await page.request.post('/api/admin/bots-library/search', { data: {} })).json()) as {
+        bots: { botId: string }[]
+      }
+      const [blocked, marked] = bots
+      if (blocked !== undefined) {
+        const reason = `A long reason of the block, with an unbroken word: ${'x'.repeat(120)}`
+        await page.request.put(`/api/admin/bots-library/${blocked.botId}/block`, { data: { reason } })
+      }
+      if (marked !== undefined) {
+        await page.request.put(`/api/admin/bots-library/${marked.botId}/landing`, { data: { order: 2 } })
+      }
+      await page.reload()
+      await page
+        .getByRole('button', { name: /^(Block this bot|Заблокувати цього бота)$/ })
+        .first()
+        .click()
+    })
+  ],
   'admin/library': [at('admin', '/admin/library')],
   'admin/notices': [at('admin', '/admin/notices')],
   'admin/posts': [at('admin', '/admin/posts')],
