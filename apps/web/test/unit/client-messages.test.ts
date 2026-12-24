@@ -13,8 +13,8 @@ describe('what a browser is sent of the messages (task 14.14)', () => {
       expect(sent.Landing.more).not.toHaveProperty('social')
       expect(sent.Landing.more).not.toHaveProperty('library')
       expect(JSON.stringify(sent)).not.toContain(all.Landing.more.social.title)
-      expect(JSON.stringify(sent)).not.toContain(all.Landing.more.library.title)
-      expect(JSON.stringify(sent)).not.toContain(all.BotsLibrary.title)
+      expect(JSON.stringify(sent)).not.toContain(all.Landing.more.library.text)
+      expect(JSON.stringify(sent)).not.toContain(all.BotsLibrary.lead)
       // The words of a card are of no page's name, so that the preview of the cabinet and the landing page may use the card
       expect(sent).toHaveProperty('BotCard')
       expect(sent.Landing.more).toHaveProperty('docs')
