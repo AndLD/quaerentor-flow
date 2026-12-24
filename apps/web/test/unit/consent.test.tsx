@@ -3,7 +3,7 @@ import type { JSX } from 'react'
 import { CookieSettingsButton } from '../../src/components/consent/cookie-settings-button'
 import { ConsentProvider } from '../../src/components/consent/consent-provider'
 import { CONSENT_COOKIE, consentCookie, readStoredConsent } from '../../src/lib/analytics/consent'
-import { ANALYTICS_EVENT, setMeasuring, trackEvent } from '../../src/lib/analytics/events'
+import { ANALYTICS_EVENT, setMeasuring, trackEvent, UMAMI_SCRIPT_ID } from '../../src/lib/analytics/events'
 import { renderIn } from './render'
 
 let mockPath = '/en'
@@ -16,6 +16,7 @@ jest.mock('next/script', () => ({
     <button
       type="button"
       data-testid="umami"
+      data-id={props['id']}
       data-src={props['src']}
       data-site={props['data-website-id']}
       data-auto={props['data-auto-track']}
@@ -99,6 +100,9 @@ describe('the cookie notice (task 14.12)', () => {
     expect(storedChoice()).toEqual({ analytics: true })
     const script = screen.getByTestId('umami')
     expect(script).toHaveAttribute('data-src', UMAMI.scriptUrl)
+    // An id that names `window.umami` hides the tracker that the script sets (I-181)
+    expect(script).toHaveAttribute('data-id', UMAMI_SCRIPT_ID)
+    expect(UMAMI_SCRIPT_ID).not.toBe('umami')
     expect(script).toHaveAttribute('data-site', UMAMI.websiteId)
     expect(script).toHaveAttribute('data-auto', 'false')
   })
@@ -201,5 +205,25 @@ describe('the cookie notice (task 14.12)', () => {
     expect(() => {
       trackEvent(ANALYTICS_EVENT.SignUpSubmitted)
     }).not.toThrow()
+  })
+
+  it('never throws when what window.umami holds is not a tracker, or the tracker throws (I-181)', () => {
+    setMeasuring(true)
+    document.cookie = consentCookie({ analytics: true }, false)
+    // A browser makes the element of an id a property of the window: here it is the script's own element
+    window.umami = document.createElement('script') as unknown as typeof window.umami
+    expect(() => {
+      trackEvent(ANALYTICS_EVENT.SignUpSubmitted)
+    }).not.toThrow()
+
+    window.umami = {
+      track: () => {
+        throw new Error('the tracker failed')
+      }
+    }
+    expect(() => {
+      trackEvent(ANALYTICS_EVENT.SignedIn)
+    }).not.toThrow()
+    expect(sent).toEqual([])
   })
 })

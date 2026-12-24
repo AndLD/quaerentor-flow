@@ -32,7 +32,6 @@ the `Reported:` line of the issue that holds it.
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
-| [I-181](./I-181.md) | Allowing analytics in the cookie notice crashes the page: `window.umami?.track is not a function` | Unclassified | C1 | 1 | ⬜ | — |
 | [I-182](./I-182.md) | The page of the social project: a subtitle without the word "war", a shorter line about where the posts appear, and the two videos aligned | Unclassified | C1 | 1 | ⬜ | — |
 | [I-183](./I-183.md) | A password chosen at the sign-up does not work, and only the one set by the reset does | Unclassified | C2 | 3 | ⬜ | — |
 | [I-184](./I-184.md) | The Overview page says "Your bots will appear here" although the user has bots | Unclassified | C1 | 2 | ⬜ | — |
