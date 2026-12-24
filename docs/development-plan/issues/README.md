@@ -32,7 +32,6 @@ the `Reported:` line of the issue that holds it.
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
-| [I-182](./I-182.md) | The page of the social project: a subtitle without the word "war", a shorter line about where the posts appear, and the two videos aligned | Unclassified | C1 | 1 | ⬜ | — |
 | [I-183](./I-183.md) | A password chosen at the sign-up does not work, and only the one set by the reset does | Unclassified | C2 | 3 | ⬜ | — |
 | [I-185](./I-185.md) | Website texts: fold each question and answer of the editor, folded by default | Unclassified | C1 | 1 | ⬜ | — |
 | [I-186](./I-186.md) | The admin menu: "Sources library", one group for the website's pages, and groups that fold and stay as the admin left them | Unclassified | C2 | 2 | ⬜ | — |
