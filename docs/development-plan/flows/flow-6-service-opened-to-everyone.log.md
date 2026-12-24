@@ -2115,3 +2115,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **A site added to a draft shows before the draft is published,** since a site of the set has no draft mark: taken, as only approved sources are shown and none is private (D1)
 - **Going back:** every bot saved by `0.2.8` holds `tags`, even empty, and `0.2.7` refuses each, which stops all schedules and the retention. The note of `0.2.8` gives the way back (the field taken out of the versions and the drafts); in the handoff file, for the cut (D2)
 - **Not taken now:** one limit of requests for all open routes, at the proxy · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 17:37 — step 10b ended: partial
+- **Unit:** I-183
+- **Status:** done, #667 (a0739559) merged at 17:05, its tree equal to its branch. The likely cause: a second sign-up of an email that still waits for its code is refused as taken and the first password holds, which the page did not say; now it does. Not provable on the real pool
+- **Deviation:** a button that shows the new password, by the worker's own idea; an Opus review with one medium finding, mended
+- **Open:** a sign-up that was never confirmed stays in the pool for ever, so a stranger can still sign up first with another person's email, as before; to be decided with the owner
+
+### 2026-12-24 17:37 — step 10b ended: partial
+- **Unit:** I-186
+- **Status:** done, #665 (9a5f0863) merged at 17:25, its tree equal to its branch
+- **Deviation:** auto mode refused the worker the auto-merge; the owner approved the merge by name, and the orchestrator turned it on
