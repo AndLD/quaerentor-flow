@@ -19,6 +19,7 @@ jest.mock('../../src/lib/session/sign-in-methods', () => ({ readSignInMethods: (
 const mockOpen = jest.fn<Promise<{ open: boolean; waitingList: boolean }>, []>()
 
 jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () => mockOpen() }))
+jest.mock('next/headers', () => ({ cookies: () => Promise.resolve({ get: () => undefined }) }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/sign-in',
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),

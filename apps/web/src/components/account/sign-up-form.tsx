@@ -1,6 +1,6 @@
 'use client'
 
-import { signUpSchema } from '@quaerentor/contracts'
+import { API_ERROR_CODE, signUpSchema } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useId, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -12,8 +12,10 @@ import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { useRememberedEmail } from '@/lib/remembered-email'
 import { AccountCard } from './account-card'
+import { EmailTakenHelp } from './email-taken-help'
 import { FormFailure } from './form-failure'
 import { GoogleButton } from './google-button'
+import { NewPasswordField } from './new-password-field'
 import { SubmitButton } from './submit-button'
 import { TermsLabel } from './terms-label'
 import { TextField } from './text-field'
@@ -67,14 +69,7 @@ export function SignUpForm({ google = false }: { google?: boolean }): JSX.Elemen
             setEmail(event.target.value)
           }}
         />
-        <TextField
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          label={fields('newPassword.label')}
-          hint={fields('newPassword.hint')}
-          error={form.invalid.includes('password') ? fields('newPassword.error') : undefined}
-        />
+        <NewPasswordField invalid={form.invalid.includes('password')} />
         <div className="grid gap-2">
           <div className="flex items-center gap-2">
             <Checkbox
@@ -97,6 +92,7 @@ export function SignUpForm({ google = false }: { google?: boolean }): JSX.Elemen
           )}
         </div>
         <FormFailure failure={form.failure} />
+        {form.failure === API_ERROR_CODE.EmailTaken && <EmailTakenHelp />}
         <SubmitButton wide pending={form.pending} label={t('submit')} pendingLabel={t('pending')} />
       </form>
     </AccountCard>

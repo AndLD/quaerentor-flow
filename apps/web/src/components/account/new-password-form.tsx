@@ -12,6 +12,7 @@ import { useRememberedEmail } from '@/lib/remembered-email'
 import { NOTICE } from '@/lib/session/notice'
 import { FormFailure } from './form-failure'
 import { FormStatus } from './form-status'
+import { NewPasswordField } from './new-password-field'
 import { SubmitButton } from './submit-button'
 import { TextField } from './text-field'
 import { PendingLabel } from '@/components/account/pending-label'
@@ -59,14 +60,7 @@ export function NewPasswordForm(): JSX.Element {
         hint={fields('code.hint')}
         error={reset.invalid.includes('code') ? fields('code.error') : undefined}
       />
-      <TextField
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        label={fields('newPassword.label')}
-        hint={fields('newPassword.hint')}
-        error={reset.invalid.includes('password') ? fields('newPassword.error') : undefined}
-      />
+      <NewPasswordField invalid={reset.invalid.includes('password')} />
       <FormFailure failure={reset.failure ?? resend.failure} />
       <SubmitButton wide pending={reset.pending} label={t('submit')} pendingLabel={t('pending')} />
       <Button

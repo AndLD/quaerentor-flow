@@ -24,6 +24,10 @@ jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockA
 jest.mock('../../src/lib/api/server-client', () => ({
   createServerApi: () => Promise.resolve({ GET: (path: string) => mockGet(path) })
 }))
+let mockFolds: string | undefined
+jest.mock('next/headers', () => ({
+  cookies: () => Promise.resolve({ get: () => (mockFolds === undefined ? undefined : { value: mockFolds }) })
+}))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/admin',
   useRouter: () => mockRouter,
@@ -55,19 +59,19 @@ const roles = [
   role(SUPER, 'super-admin', [...PERMISSIONS], true),
   role(SUPPORT, 'support', [PERMISSION.UsersView], false, 0)
 ]
-/** The menu as its named groups show it: each group's heading with its links, and the entries above the groups under none. */
+/** The menu as its named groups show it: each group's heading with its links (an inner group's too, under its own heading), and the entries above the groups under none. */
 const groups = (): Record<string, string[]> => {
   const nav = within(screen.getAllByRole('navigation')[0] as HTMLElement)
-  const named = Object.fromEntries(
-    nav.queryAllByRole('group').map((group) => [
-      (group.querySelector('p') as HTMLElement).textContent,
-      within(group)
-        .getAllByRole('link')
-        .map((link) => link.textContent)
-    ])
-  )
+  const named: Record<string, string[]> = {}
+  for (const group of nav.queryAllByRole('group', { hidden: true })) {
+    const heading = (document.getElementById(group.getAttribute('aria-labelledby') as string) as HTMLElement)
+      .textContent
+    named[heading] = within(group)
+      .getAllByRole('link', { hidden: true })
+      .map((link) => link.textContent)
+  }
   const grouped = new Set(Object.values(named).flat())
-  const above = nav.getAllByRole('link').map((link) => link.textContent)
+  const above = nav.getAllByRole('link', { hidden: true }).map((link) => link.textContent)
   return { ...named, '': above.filter((label) => !grouped.has(label)) }
 }
 
@@ -120,7 +124,7 @@ describe('the shell of the admin area', () => {
     })
     unmount()
 
-    // Every permission: all four groups, in the order of the list
+    // Every permission: all four groups, in the order of the list, and the website's own inside the service
     mockAccess.mockResolvedValue(access(PERMISSIONS))
     const all = renderIn('uk', await AdminLayout({ children: 'inside', params: params('uk') }))
     expect(Object.keys(groups())).toEqual([
@@ -128,8 +132,11 @@ describe('the shell of the admin area', () => {
       'Боти та їхні запуски',
       'Пошук і джерела',
       'Сервіс',
+      'Вміст сайту',
       ''
     ])
+    expect(groups()['Вміст сайту']).toEqual(['Видимість сторінок', 'Тексти сайту', 'Юридичні сторінки'])
+    expect(groups()['Пошук і джерела']).toContain('Бібліотека джерел')
     expect(groups()['']).toHaveLength(2)
     all.unmount()
 
@@ -137,6 +144,36 @@ describe('the shell of the admin area', () => {
     mockAccess.mockResolvedValue(access([PERMISSION.SignupManage]))
     renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
     expect(groups()).toEqual({ '': ['Overview'], 'Users and access': ['Sign-up'] })
+  })
+
+  it('shows the inner group with the one page of it that the admin may open, and leaves it out when they may open none', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.LegalManage, PERMISSION.AuditView]))
+    const { unmount } = renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
+    expect(groups()).toEqual({
+      '': ['Overview'],
+      'The service': ['Legal pages', 'Audit log'],
+      'Website content': ['Legal pages']
+    })
+    unmount()
+
+    mockAccess.mockResolvedValue(access([PERMISSION.AuditView]))
+    renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
+    expect(groups()).toEqual({ '': ['Overview'], 'The service': ['Audit log'] })
+  })
+
+  it('draws the first menu with the groups folded that the cookie names, so that nothing jumps while the page loads', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.BotsView, PERMISSION.AuditView]))
+    mockFolds = 'bots%2Cservice'
+    renderIn('en', await AdminLayout({ children: 'inside', params: params('en') }))
+    mockFolds = undefined
+
+    const nav = within(screen.getAllByRole('navigation')[0] as HTMLElement)
+    expect(nav.getByRole('button', { name: 'Users and access' })).toHaveAttribute('aria-expanded', 'true')
+    expect(nav.getByRole('button', { name: 'Bots and their runs' })).toHaveAttribute('aria-expanded', 'false')
+    expect(nav.getByRole('button', { name: 'The service' })).toHaveAttribute('aria-expanded', 'false')
+    expect(nav.getByRole('link', { name: 'Users' })).toBeVisible()
+    expect(nav.queryByRole('link', { name: 'Bots' })).not.toBeInTheDocument()
+    expect(nav.queryByRole('link', { name: 'Audit log' })).not.toBeInTheDocument()
   })
 
   it('keeps the pages of a group next to one another, so that no group is split in the menu', () => {

@@ -31,9 +31,16 @@ export const ADMIN_GROUP = {
   Users: 'users',
   Bots: 'bots',
   Search: 'search',
-  Service: 'service'
+  Service: 'service',
+  /** The pages of the website's content, a group inside "The service". */
+  Website: 'website'
 } as const
 export type AdminGroup = (typeof ADMIN_GROUP)[keyof typeof ADMIN_GROUP]
+
+/** The group that holds another group: a group with none is of the root level, which folds. */
+export const ADMIN_GROUP_PARENT: Readonly<Partial<Record<AdminGroup, AdminGroup>>> = {
+  [ADMIN_GROUP.Website]: ADMIN_GROUP.Service
+}
 
 /** A page of the admin area: its path after `/admin`, the key of its label, its group in the menu (none: it stands above the groups), the permissions of which any one opens it (none: every admin) and its icon. */
 export interface AdminPage {
@@ -117,17 +124,24 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
   },
   {
     path: '/content',
-    label: 'content',
-    group: ADMIN_GROUP.Service,
+    label: 'visibility',
+    group: ADMIN_GROUP.Website,
     permissions: [PERMISSION.ContentVisibility, PERMISSION.ContentPreview],
     icon: EyeIcon
   },
   {
     path: '/website',
     label: 'website',
-    group: ADMIN_GROUP.Service,
+    group: ADMIN_GROUP.Website,
     permissions: [PERMISSION.ContentManage],
     icon: PencilLineIcon
+  },
+  {
+    path: '/legal',
+    label: 'legal',
+    group: ADMIN_GROUP.Website,
+    permissions: [PERMISSION.LegalManage],
+    icon: GavelIcon
   },
   {
     path: '/maintenance',
@@ -142,13 +156,6 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     group: ADMIN_GROUP.Service,
     permissions: [PERMISSION.DefaultsManage],
     icon: SlidersHorizontalIcon
-  },
-  {
-    path: '/legal',
-    label: 'legal',
-    group: ADMIN_GROUP.Service,
-    permissions: [PERMISSION.LegalManage],
-    icon: GavelIcon
   },
   {
     path: '/notices',
