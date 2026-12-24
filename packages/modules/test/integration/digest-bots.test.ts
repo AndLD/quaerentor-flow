@@ -19,7 +19,7 @@ const ANN = {
   createdAt: new Date(0)
 }
 const at = new Date('2026-12-12T10:00:00Z')
-const [hidden] = ownerConfiguration.destinations
+const [channel] = ownerConfiguration.destinations
 if (channel === undefined) throw new Error('the configuration has a destination')
 const digest = { ...channel, id: 'digest', network: NETWORK.Digest, channel: DIGEST_CHANNEL }
 
@@ -49,7 +49,7 @@ describe('the bots of the digests against the store', () => {
       bots.create(ANN, { name, configuration: { ...ownerConfiguration, destinations } as never })
     await make('Only digest', [digest])
     await make('Channel and digest', [channel, digest])
-    await make('Channel', [hidden])
+    await make('Channel', [channel])
   })
 
   afterAll(async () => {

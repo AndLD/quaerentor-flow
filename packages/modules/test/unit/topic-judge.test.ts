@@ -112,7 +112,7 @@ describe('the refusal that a judgement shows', () => {
   })
 })
 
-const [hidden] = configuration.destinations
+const [channel] = configuration.destinations
 const digestOf = (id: string): BotConfiguration['destinations'][number] => ({
   ...(channel as NonNullable<typeof channel>),
   id,
