@@ -2083,3 +2083,35 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-24 16:42 — decision D3: faster checks of the pull requests in `0.2.8`, before the next waves
 - **Choice:** the checks of a pull request take about 20 minutes, set by the end-to-end specs of the website; I-192 (5 SP) splits them and the rehearsal of the deployment, with no test dropped · **Decided by:** the owner ("Add to 0.2.8 and place it before future waves")
 - **Map:** it joins row 25, which has units done and so takes a seventh, and row 26 waits for it; nothing else in the row changes the CI. Step 10b is 81 SP
+
+### 2026-12-24 16:42 — step 10b started
+- **Unit:** I-192
+- **Executor:** session · **Worker:** `local_6b779c3c-2ffb-4f1d-a280-50e2ae714a93` (f6-r25-i-192) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25 · **Usage before:** 5-hour 3% (resets 2026-12-24T19:10:00Z) · weekly 49% (resets 2026-12-29T07:00:00Z)
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** I-184
+- **Status:** done, #669 (1d5583b2) merged, its tree equal to its branch, the required checks green
+- **Deviation:** the worker did not look at the page by eye
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** I-181
+- **Status:** done, #670 (d0043875) merged, its tree equal to its branch, the required checks green
+- **Deviation:** none; Umami's real script was not called, so the first page views are looked at after the cut
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** 25.1
+- **Status:** done, #671 (bf4e8d01) merged, its tree equal to its branch, the required checks green
+- **Deviation:** no limit of requests on the new open route, since no open route of the API or the proxy has one; its Opus review had 9 findings, all handled
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** I-182
+- **Status:** done, #666 (8f629b49) merged, its tree equal to its branch, the required checks green
+- **Deviation:** none; an override of the two texts by an admin would hide the new words in its language
+
+### 2026-12-24 16:42 — decision D2: what the public view of a bot shows, and the way back to `0.2.7`
+- **Read before the pick:** the worker's recommendations, which came in one note with its decisions
+- **Sources:** only those an admin approved, and a feed only while the live settings read it: taken, since the public list errs to the side of showing less (D1)
+- **A site added to a draft shows before the draft is published,** since a site of the set has no draft mark: taken, as only approved sources are shown and none is private (D1)
+- **Going back:** every bot saved by `0.2.8` holds `tags`, even empty, and `0.2.7` refuses each, which stops all schedules and the retention. The note of `0.2.8` gives the way back (the field taken out of the versions and the drafts); in the handoff file, for the cut (D2)
+- **Not taken now:** one limit of requests for all open routes, at the proxy · **Decided by:** orchestrator (seamless)
