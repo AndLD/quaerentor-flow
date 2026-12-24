@@ -212,7 +212,12 @@ import {
 } from './notifications/emails.js'
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
-import { botProfileSchema, publicBotSchema, updateBotProfileSchema } from './bots-library/bots-library.js'
+import {
+  botProfileSchema,
+  publicBotRunsSchema,
+  publicBotSchema,
+  updateBotProfileSchema
+} from './bots-library/bots-library.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -1903,5 +1908,13 @@ export const API_ROUTES = {
     summary:
       'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks',
     response: publicBotSchema
+  },
+  getPublicBotRuns: {
+    method: 'get',
+    path: '/bots-library/bots/{botId}/runs',
+    operationId: 'getPublicBotRuns',
+    summary:
+      'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks',
+    response: publicBotRunsSchema
   }
 } as const satisfies Record<string, ApiRoute>

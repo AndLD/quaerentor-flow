@@ -3,6 +3,14 @@ export { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE, type ProfileFailure } from 
 export { LIBRARY_COUNTS } from './application/library-counts.js'
 export type { LibraryCount, LibraryCounts } from './application/bots-library-store.js'
 export {
+  LIBRARY_RUNS,
+  PUBLIC_RUN_COUNT,
+  publicRunOf,
+  type LibraryRuns,
+  type StoredPublicRun
+} from './application/library-runs.js'
+export { channelWords, publicLink, publicPostText } from './application/public-post.js'
+export {
   isPublic,
   publishObstacle,
   SEEN_REVIEW_STATES,
@@ -12,3 +20,4 @@ export {
 export { publicBotOf, publicText, type PublicBotRecord } from './application/public-view.js'
 export { publicBotWhere } from './infrastructure/public-bot-where.js'
 export { PrismaLibraryCounts } from './infrastructure/prisma-library-counts.js'
+export { PrismaLibraryRuns } from './infrastructure/prisma-library-runs.js'

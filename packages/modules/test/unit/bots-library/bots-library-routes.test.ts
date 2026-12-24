@@ -4,14 +4,20 @@ import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE } from '../../../src/bots-library/application/bots-library.js'
 import type { BotsLibraryStore, BotWithProfile } from '../../../src/bots-library/application/bots-library-store.js'
 import { LIBRARY_COUNTS } from '../../../src/bots-library/application/library-counts.js'
+import { LIBRARY_RUNS, type LibraryRuns } from '../../../src/bots-library/application/library-runs.js'
 import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module.js'
 import { PrismaLibraryCounts } from '../../../src/bots-library/infrastructure/prisma-library-counts.js'
+import { PrismaLibraryRuns } from '../../../src/bots-library/infrastructure/prisma-library-runs.js'
 import {
   BotProfileController,
   PublicBotsController
 } from '../../../src/bots-library/interfaces/bots-library.controller.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
+const noRuns: LibraryRuns = {
+  lastRunOf: () => Promise.resolve(new Map()),
+  publishedRuns: () => Promise.resolve([])
+}
 const BOT = '00000000-0000-4000-8000-0000000000b1'
 const USER = '00000000-0000-4000-8000-00000000000a'
 
@@ -57,7 +63,10 @@ function libraryOf(bot: BotWithProfile | null, saves = true): { library: BotsLib
     publicBot: () => Promise.resolve(null)
   }
   const counts = { of: () => Promise.resolve(new Map()) }
-  return { library: new BotsLibrary(store, counts, { of: () => Promise.resolve([]) }, { now: () => at }), saved }
+  return {
+    library: new BotsLibrary(store, counts, { of: () => Promise.resolve([]) }, { now: () => at }, noRuns),
+    saved
+  }
 }
 
 describe('the owner of a bot changing its public profile (task 25.1)', () => {
@@ -185,7 +194,8 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       store,
       { of: () => Promise.resolve(new Map()) },
       { of: () => Promise.resolve([...sources]) },
-      { now: () => at }
+      { now: () => at },
+      noRuns
     )
 
     const view = await library.publicBot(BOT)
@@ -248,6 +258,15 @@ describe('the routes of the bots library (task 25.1)', () => {
     await expect(closed.read(BOT)).rejects.toThrow(NotFoundException)
   })
 
+  it('answers everyone the runs of a public bot, and 404 for any other', async () => {
+    const runs = { runs: [] }
+    const open = new PublicBotsController({ publicRuns: () => Promise.resolve(runs) } as unknown as BotsLibrary)
+    const closed = new PublicBotsController({ publicRuns: () => Promise.resolve(null) } as unknown as BotsLibrary)
+
+    expect(await open.runs(BOT)).toBe(runs)
+    await expect(closed.runs(BOT)).rejects.toThrow(NotFoundException)
+  })
+
   it('makes the library and its reader of the counts from the database and the sources', () => {
     const providers = Reflect.getMetadata('providers', BotsLibraryModule) as {
       provide: symbol
@@ -258,9 +277,17 @@ describe('the routes of the bots library (task 25.1)', () => {
     const database = {} as never
 
     const counts = factory(LIBRARY_COUNTS)?.(database)
-    const library = factory(BOTS_LIBRARY)?.(database, counts, { of: () => Promise.resolve([]) }, { now: () => at })
+    const runs = factory(LIBRARY_RUNS)?.(database)
+    const library = factory(BOTS_LIBRARY)?.(
+      database,
+      counts,
+      { of: () => Promise.resolve([]) },
+      { now: () => at },
+      runs
+    )
 
     expect(counts).toBeInstanceOf(PrismaLibraryCounts)
+    expect(runs).toBeInstanceOf(PrismaLibraryRuns)
     expect(library).toBeInstanceOf(BotsLibrary)
   })
 })

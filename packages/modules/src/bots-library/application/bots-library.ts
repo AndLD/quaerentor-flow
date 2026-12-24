@@ -1,8 +1,10 @@
 import {
+  type BotConfiguration,
   type BotProfile,
   LIBRARY_KIND,
   SOURCE_KIND,
   type PublicBot,
+  type PublicBotRuns,
   type PublishBlock,
   PUBLISH_BLOCK,
   readStoredConfiguration,
@@ -11,9 +13,10 @@ import {
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { z } from 'zod'
 import { normalizedAddress, type PublicSources } from '../../library/index.js'
+import { type LibraryRuns, PUBLIC_RUN_COUNT, publicRunOf } from './library-runs.js'
 import { publicBotOf, publicFilePathOf } from './public-view.js'
 import { type BotFacts, isPublic, publishObstacle } from './public-rule.js'
-import type { BotsLibraryStore, BotWithProfile, LibraryCounts } from './bots-library-store.js'
+import type { BotsLibraryStore, BotWithProfile, LibraryCounts, StoredPublicBot } from './bots-library-store.js'
 
 const isId = (id: string): boolean => z.uuid().safeParse(id).success
 
@@ -77,7 +80,8 @@ export class BotsLibrary {
     private readonly store: BotsLibraryStore,
     private readonly counts: LibraryCounts,
     private readonly sources: Pick<PublicSources, 'of'>,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly runs: LibraryRuns
   ) {}
 
   async profileOf(userId: string, botId: string): Promise<Result<BotProfile, ProfileFailure>> {
@@ -108,14 +112,17 @@ export class BotsLibrary {
 
   /** A bot as everyone reads it; nothing for a bot that is not public, whoever asks. */
   async publicBot(botId: string): Promise<PublicBot | null> {
-    const stored = isId(botId) ? await this.store.publicBot(botId) : null
-    if (stored === null) return null
-    const reading = readStoredConfiguration(stored.configuration)
-    if (!reading.readable) return null
-    const [counts, suggested] = await Promise.all([this.counts.of([botId]), this.sources.of(botId)])
+    const found = await this.publicStored(botId)
+    if (found === null) return null
+    const { stored, configuration } = found
+    const [counts, suggested, lastRuns] = await Promise.all([
+      this.counts.of([botId]),
+      this.sources.of(botId),
+      this.runs.lastRunOf([botId])
+    ])
     // A feed added in a draft is in the library's table at once: only the feeds of the live settings are shown
     const liveFeeds = new Set(
-      reading.configuration.sources.sources.flatMap((source) =>
+      configuration.sources.sources.flatMap((source) =>
         source.kind === SOURCE_KIND.Rss
           ? source.feeds.map(({ url }) => normalizedAddress(LIBRARY_KIND.Feed, url) ?? url)
           : []
@@ -125,7 +132,7 @@ export class BotsLibrary {
     return publicBotOf({
       id: stored.id,
       name: stored.name,
-      configuration: reading.configuration,
+      configuration,
       profile: {
         description: stored.profile.description,
         imageKey: stored.profile.imageKey,
@@ -137,7 +144,27 @@ export class BotsLibrary {
       },
       author: stored.author,
       likes: counts.get(botId)?.likes ?? 0,
+      lastRunAt: lastRuns.get(botId) ?? null,
       sources
     })
+  }
+
+  /** The last few runs of a public bot that published a post; nothing for a bot that is not public, whoever asks. */
+  async publicRuns(botId: string): Promise<PublicBotRuns | null> {
+    const found = await this.publicStored(botId)
+    if (found === null) return null
+    const channels = found.configuration.destinations.map(({ channel }) => channel)
+    const runs = await this.runs.publishedRuns(botId, PUBLIC_RUN_COUNT)
+    return { runs: runs.map((run) => publicRunOf(run, channels)) }
+  }
+
+  /** A bot that is public by the one rule, with its settings as they are read; nothing for one that is not public or whose settings cannot be read. */
+  private async publicStored(
+    botId: string
+  ): Promise<{ stored: StoredPublicBot; configuration: BotConfiguration } | null> {
+    const stored = isId(botId) ? await this.store.publicBot(botId) : null
+    if (stored === null) return null
+    const reading = readStoredConfiguration(stored.configuration)
+    return reading.readable ? { stored, configuration: reading.configuration } : null
   }
 }

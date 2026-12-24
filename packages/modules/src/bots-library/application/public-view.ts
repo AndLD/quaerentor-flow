@@ -39,14 +39,17 @@ function hostOf(address: string): string {
   return TELEGRAM_HOST.test(host) ? 't.me' : host.replace(/^www\./, '')
 }
 
+/** A text with what has the form of a key replaced: the kernel's cleaner, and the keys of the providers it does not know. */
+export const withoutKeys = (text: string): string =>
+  OTHER_KEYS.reduce((cleaned, key) => cleaned.replace(key, REDACTED), clean(text))
+
 /**
  * A text that a user typed, as the public may read it: what has the form of a key, an email or the name of a channel is cleaned, and an address in
  * it is cut to its host. A source, a word or a query may itself hold a key in an address, and a template may link the author's own channel, so no
  * address of a user's text is ever shown whole.
  */
 export function publicText(text: string): string {
-  const keyless = OTHER_KEYS.reduce((cleaned, key) => cleaned.replace(key, REDACTED), clean(text))
-  return keyless.replace(ADDRESS, hostOf).replace(EMAIL, '[email]').replace(HANDLE, '[handle]')
+  return withoutKeys(text).replace(ADDRESS, hostOf).replace(EMAIL, '[email]').replace(HANDLE, '[handle]')
 }
 
 /** An address of a source of the library without what may hold a key: the userinfo, the query and the fragment. The library shows it to everyone already. */
@@ -150,14 +153,25 @@ export interface PublicBotRecord {
   /** The author's name and avatar as the user set them in their profile; the reader of the store gives nothing else of the account. */
   readonly author: { readonly name: string | null; readonly avatarKey: string | null }
   readonly likes: number
+  /** When the newest finished run of the bot started; none before its first. */
+  readonly lastRunAt: Date | null
   readonly sources: PublicSettings['sources']
 }
 
 /** The day of a moment, at its start in UTC: the time of the day of a publishing could tie the bots that one author published together. */
-const dayOf = (moment: Date): string => `${moment.toISOString().slice(0, 10)}T00:00:00.000Z`
+export const dayOf = (moment: Date): string => `${moment.toISOString().slice(0, 10)}T00:00:00.000Z`
 
 /** The public view of a bot: the one place that builds what an open route answers. */
-export function publicBotOf({ id, name, configuration, profile, author, likes, sources }: PublicBotRecord): PublicBot {
+export function publicBotOf({
+  id,
+  name,
+  configuration,
+  profile,
+  author,
+  likes,
+  lastRunAt,
+  sources
+}: PublicBotRecord): PublicBot {
   // An anonymous bot names nobody, and a user with no name is never named by anything else
   const authorName = profile.anonymous ? null : author.name
   return {
@@ -170,6 +184,7 @@ export function publicBotOf({ id, name, configuration, profile, author, likes, s
     coverImage: profile.coverImageKey === null ? null : publicFilePathOf(profile.coverImageKey),
     coverColor: profile.coverColor,
     publishedAt: dayOf(profile.publishedAt),
+    lastRunAt: lastRunAt === null ? null : dayOf(lastRunAt),
     // An anonymous bot names nobody: no name, no avatar, and so nothing that ties two bots to one author
     author:
       authorName !== null

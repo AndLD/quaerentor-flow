@@ -110,6 +110,7 @@ function recordOf(
     },
     author: { name: place('author.name'), avatarKey: place('author.avatarKey') },
     likes: 3,
+    lastRunAt: new Date('2026-12-23T08:30:00Z'),
     sources: [0, 1].map((index) => ({
       kind: place(`sources.${String(index)}.kind`),
       address: place(`sources.${String(index)}.address`),
@@ -182,6 +183,12 @@ describe('the public view of a bot (task 25.1)', () => {
     expect(Object.keys(botConfigurationSchema.shape).sort()).toEqual([...onTheList, ...hidden].sort())
   })
 
+  it('tells no date of a run for a bot that never ran', () => {
+    const { record } = recordOf(false)
+
+    expect(publicBotOf({ ...record, lastRunAt: null }).lastRunAt).toBeNull()
+  })
+
   it('gives the cover, the pictures as the paths of the service and the day of the publishing only', () => {
     const { record } = recordOf(false)
     const view = publicBotOf({
@@ -194,6 +201,7 @@ describe('the public view of a bot (task 25.1)', () => {
       coverImage: null,
       coverColor: COVER_COLOR.Teal,
       publishedAt: '2026-12-24T00:00:00.000Z',
+      lastRunAt: '2026-12-23T00:00:00.000Z',
       likes: 3,
       promoted: true
     })

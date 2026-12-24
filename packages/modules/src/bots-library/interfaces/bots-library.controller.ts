@@ -15,6 +15,7 @@ import {
   API_ERROR_CODE,
   type BotProfile,
   type PublicBot,
+  type PublicBotRuns,
   PUBLISH_BLOCK,
   type UpdateBotProfile,
   updateBotProfileSchema
@@ -84,6 +85,15 @@ export class PublicBotsController {
     return this.library.publicBot(botId).then((bot) => {
       if (bot === null) throw new NotFoundException('No such bot')
       return bot
+    })
+  }
+
+  @Get(':botId/runs')
+  @Header('Cache-Control', 'no-store')
+  runs(@Param('botId') botId: string): Answer<PublicBotRuns> {
+    return this.library.publicRuns(botId).then((runs) => {
+      if (runs === null) throw new NotFoundException('No such bot')
+      return runs
     })
   }
 }
