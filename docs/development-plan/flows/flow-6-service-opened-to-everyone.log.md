@@ -2233,3 +2233,38 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Worktrees:** 6 removed, none kept, 36.3 GB free; the test servers that the worker of 25.4 left were stopped by their ids first
 - **Gate of row 27:** GO, 6 of 6 fit (30.6% of the 5-hour window, 4.5% of the week in all)
 - **Machine:** six workers at once brought its load to 60 to 80, and pushes ran out of time and were made again
+
+### 2026-12-24 22:49 — decision D0: wave 27 started: I-185, I-187, 13.21, 25.5, 25.6, 25.7
+- **Units:** I-185, I-187, 13.21, 25.5, 25.6, 25.7, all as sessions, on the owner's message ("Start wave 27")
+- **Gate:** GO, 6 of 6 fit: 30.6% of the 5-hour window and 4.5% of the week in all · **Usage before:** 5-hour 5% (resets 2026-12-25T00:10:00Z) · weekly 61% (resets 2026-12-29T07:00:00Z)
+- **New in the briefs:** a worker reads the machine's load before a push and waits while it is above 25, for up to 10 minutes; it stops the test servers it started
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** I-185
+- **Executor:** session · **Worker:** `local_434f61c8-9d7b-4a31-afd6-187ac6306743` (f6-r27-i-185) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** I-187
+- **Executor:** session · **Worker:** `local_935869b1-872a-447c-9124-688f0e89bf62` (f6-r27-i-187) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 13.21
+- **Executor:** session · **Worker:** `local_64c0da37-703a-4aee-9763-f20d34644b64` (f6-r27-13-21) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 25.5
+- **Executor:** session · **Worker:** `local_7f2105dc-037d-4805-8e74-d43a30d2931b` (f6-r27-25-5) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 25.6
+- **Executor:** session · **Worker:** `local_b4153b93-53ca-4f66-b945-3f5d62577ca0` (f6-r27-25-6) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 25.7
+- **Executor:** session · **Worker:** `local_79e69b9e-1ee1-43b3-ab5b-c1242ece1641` (f6-r27-25-7) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
