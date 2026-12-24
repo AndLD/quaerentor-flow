@@ -607,6 +607,8 @@
       "created": "Made",
       "actions": "Actions"
     },
+    "itemLimit": "Items in a post: at most {limit}",
+    "topicLimits": "; of a topic: {limits}",
     "fixedItems": "Fixed items: {count}",
     "reviewOff": "Review before publishing: off",
     "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}"
@@ -1323,6 +1325,8 @@
       "addChannel": "Add a channel",
       "itemLimit": "Items in one post, at most",
       "itemLimitHint": "From 1 to {limit}.",
+      "topicItemLimit": "Items of this topic in one post, at most",
+      "topicItemLimitHint": "From 1 to {limit}. Leave it empty for no limit of its own: only the limit of the post counts.",
       "languageNotes": "Notes on the language",
       "languageNotesHint": "One rule a line, for the check of the language of the posts.",
       "serviceTexts": "Some texts of the templates are still the ones we gave. Put them into {language, select, uk {Ukrainian} ru {Russian} other {English}} too?",
@@ -1760,6 +1764,7 @@
       "ranWith": "Settings",
       "ranWithDraft": "The draft, as it was when the run started",
       "off": "off",
+      "noLimit": "no limit",
       "on": "on",
       "days": "{count, plural, one {# day} other {# days}}",
       "digest": "the digest",
@@ -1782,6 +1787,7 @@
         "topic_removed": "− topic {subject}",
         "topic_changed": "The topic {subject} changed",
         "topic_renamed": "The topic {from} is now called {to}",
+        "topic_item_limit": "The limit of items of the topic {subject}: {from} → {to}",
         "words_changed": "The words of {subject} changed",
         "exclusion_added": "+ left out: {subject}",
         "exclusion_removed": "− left out: {subject}",

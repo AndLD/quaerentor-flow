@@ -273,6 +273,31 @@ describe("a bot's configuration", () => {
   })
 })
 
+describe('the limit of a topic (I-189)', () => {
+  const withLimit = (itemLimit: unknown): Record<string, unknown> => ({
+    ...owner,
+    topics: (owner['topics'] as Record<string, unknown>[]).map((topic, index) =>
+      index === 0 ? { ...topic, itemLimit } : topic
+    )
+  })
+  const topicsOf = (configuration: unknown): { itemLimit?: number }[] =>
+    (configuration as { topics: { itemLimit?: number }[] }).topics
+
+  it('is absent unless its user set one: a topic with none stores no field for it', () => {
+    const parsed = botConfigurationSchema.parse(owner)
+
+    expect(topicsOf(parsed).map((topic) => 'itemLimit' in topic)).toEqual(topicsOf(parsed).map(() => false))
+    expect(JSON.stringify(parsed)).not.toContain('itemLimit":undefined')
+  })
+
+  it('takes a whole number from 1 to 300, and no other', () => {
+    expect(topicsOf(botConfigurationSchema.parse(withLimit(1)))[0]?.itemLimit).toBe(1)
+    expect(topicsOf(botConfigurationSchema.parse(withLimit(300)))[0]?.itemLimit).toBe(300)
+    for (const wrong of [0, -1, 1.5, 301, '5', null, Number.NaN])
+      expect(botConfigurationSchema.safeParse(withLimit(wrong)).success).toBe(false)
+  })
+})
+
 describe('the template of a destination', () => {
   const templateWith = (change: (value: Json) => void): string[] => {
     const value = template()

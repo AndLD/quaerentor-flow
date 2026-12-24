@@ -40,6 +40,7 @@ const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const ENGLISH_BOT_ID = '00000000-0000-4000-8000-0000000000b2'
 const PREVIEW_BOT_ID = '00000000-0000-4000-8000-0000000000b3'
 const MODES_BOT_ID = '00000000-0000-4000-8000-0000000000b4'
+const LIMITED_BOT_ID = '00000000-0000-4000-8000-0000000000b5'
 const KEY = `AIza${'k'.repeat(35)}`
 let now = new Date('2026-12-12T10:00:00Z')
 const clock = { now: () => now }
@@ -272,6 +273,80 @@ describe('the writing stage against the stub of the model', () => {
 
     expect(await database.run.findUnique({ where: { id: second } })).toMatchObject({ state: 'rejected' })
     expect(await new Writings(posts, new MemoryFixedItemRecords()).postsOf(second)).toEqual([])
+  })
+
+  it("lists the most important items of a topic up to the topic's limit, and the other topics take what it leaves (I-189)", async () => {
+    nextBotId = LIMITED_BOT_ID
+    await bots.create(ANN, {
+      name: 'Limited topic',
+      configuration: {
+        ...ownerConfiguration,
+        itemLimit: 2,
+        topics: ownerConfiguration.topics.map((topic) => (topic.id === 'economy' ? { ...topic, itemLimit: 1 } : topic))
+      }
+    })
+    const started = await runs.runNow(ANN, LIMITED_BOT_ID)
+    const runId = started.ok ? started.value.id : ''
+    await runs.begin(runId, STAGE.Search)
+    const found = (link: string, title: string, topicId: string): Parameters<Runs['recordCandidates']>[1][number] => ({
+      topicId,
+      query: 'курс',
+      title,
+      link,
+      source: 'example.com',
+      summary: title,
+      publishedAt: new Date(now.getTime() - 3_600_000),
+      foundBy: ['tavily'],
+      fate: 'found'
+    })
+    await runs.recordCandidates(runId, [
+      found('https://example.com/e1', 'Economyfirst', 'economy'),
+      found('https://example.com/e2', 'Economysecond', 'economy'),
+      found('https://example.com/en1', 'Energyfirst', 'energy')
+    ])
+    await runs.complete(runId, STAGE.Search)
+    const keep = (ref: string, topicId: string, importance: number): Record<string, unknown> => ({
+      ref,
+      verdict: 'keep',
+      topicId,
+      partId: null,
+      importance,
+      excludedGroup: null
+    })
+    const answers = [
+      { items: [keep('c1', 'economy', 5), keep('c2', 'economy', 4), keep('c3', 'energy', 1)] },
+      {
+        events: [
+          { refs: ['n1'], storedRef: null },
+          { refs: ['n2'], storedRef: null },
+          { refs: ['n3'], storedRef: null }
+        ]
+      },
+      {
+        items: [
+          { ref: 'i1', emoji: '💵', numbers: [], dates: [] },
+          { ref: 'i2', emoji: '⚡', numbers: [], dates: [] }
+        ],
+        summary: null
+      },
+      { text: 'Гарного вам дня' },
+      {
+        texts: [
+          { ref: 't1', problems: [], corrected: null, inLanguage: true },
+          { ref: 't2', problems: [], corrected: null, inLanguage: true },
+          { ref: 't3', problems: [], corrected: null, inLanguage: true }
+        ]
+      }
+    ]
+    for (const answer of answers) gemini.queueReply(GeminiRoute.GenerateContent, geminiAnswer(answer))
+
+    await stage.handle(runId, 1)
+
+    const [post] = await new Writings(posts, new MemoryFixedItemRecords()).postsOf(runId)
+    const written = JSON.stringify(post?.blocks)
+    expect(written).toContain('Economyfirst')
+    expect(written).toContain('Energyfirst')
+    expect(written).not.toContain('Economysecond')
   })
 
   it('asks again for a malformed answer, and fails the stage when every answer is malformed', async () => {

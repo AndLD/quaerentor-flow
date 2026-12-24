@@ -20,6 +20,7 @@ export function ChangeList({
   const value = (kind: ConfigurationChange['kind'], text: string | undefined): string => {
     if (text === undefined) return ''
     if (kind === CHANGE_KIND.Retention) return text === CHANGE_OFF ? t('off') : t('days', { count: Number(text) })
+    if (kind === CHANGE_KIND.TopicItemLimit && text === CHANGE_OFF) return t('noLimit')
     if (kind === CHANGE_KIND.Review) return text === CHANGE_OFF ? t('off') : t('on')
     return text
   }

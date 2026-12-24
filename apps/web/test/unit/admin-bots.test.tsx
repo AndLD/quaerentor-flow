@@ -100,7 +100,8 @@ const configuration = {
   topics: [{ id: 'energy', name: 'Energy', parts: [], fixedItems: [] }],
   destinations: [{ id: 'main', channel: '@energy_channel' }],
   schedule: { times: ['09:00', '18:00'] },
-  timeZone: 'Europe/Kyiv'
+  timeZone: 'Europe/Kyiv',
+  itemLimit: 30
 }
 const detail = (rest: Partial<AdminBot> = {}, settings: object = {}): AdminBotDetail =>
   ({ bot: bot(rest), configuration: { ...configuration, ...settings } }) as unknown as AdminBotDetail
@@ -273,6 +274,7 @@ describe("a bot's page", () => {
     expect(screen.getByText('Channels: @energy_channel')).toBeInTheDocument()
     expect(screen.getByText(/09:00, 18:00/)).toBeInTheDocument()
     expect(screen.getByText('Fixed items: 0')).toBeInTheDocument()
+    expect(screen.getByText('Items in a post: at most 30')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'What are fixed items?' })).toBeInTheDocument()
     expect(screen.getByText('Failed · Run now')).toBeInTheDocument()
     // 10:00 UTC, in Kyiv
@@ -280,6 +282,25 @@ describe("a bot's page", () => {
     expect(
       screen.getAllByRole('link').some((link) => link.getAttribute('href') === `/en/admin/bots/${BOT}/runs/${RUN}`)
     ).toBe(true)
+  })
+
+  it('names the topics that have a limit of items of their own, and no others (I-189)', async () => {
+    const topics = [
+      { id: 'energy', name: 'Energy', parts: [], fixedItems: [], itemLimit: 4 },
+      { id: 'economy', name: 'Economy', parts: [], fixedItems: [] },
+      { id: 'local', name: 'Local', parts: [], fixedItems: [], itemLimit: 2 }
+    ]
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve(
+        path.endsWith('/runs')
+          ? { data: { runs: [] }, response: { status: 200 } }
+          : { data: detail({}, { topics }), response: { status: 200 } }
+      )
+    )
+
+    renderIn('en', await BotPage({ params: params() }))
+
+    expect(screen.getByText('Items in a post: at most 30; of a topic: Energy: 4, Local: 2')).toBeInTheDocument()
   })
 
   it('says what a bot does with a post that waits for review: off, the rules of a wait that ends, and a wait with no end (task 24.4)', async () => {

@@ -160,7 +160,9 @@ describe('the changes of a draft in plain words', () => {
     { kind: CHANGE_KIND.Review, from: 'off', to: 'on' },
     { kind: CHANGE_KIND.SourceAdded, subject: 'rss' },
     { kind: CHANGE_KIND.TemplateChanged, subject: 'private-chat' },
-    { kind: CHANGE_KIND.FixedItemAdded, subject: 'rates', to: 'Economy' }
+    { kind: CHANGE_KIND.FixedItemAdded, subject: 'rates', to: 'Economy' },
+    { kind: CHANGE_KIND.TopicItemLimit, subject: 'Economy', from: 'off', to: '5' },
+    { kind: CHANGE_KIND.TopicItemLimit, subject: 'Economy', from: '5', to: 'off' }
   ]
 
   it('say what changes, in English', () => {
@@ -177,7 +179,9 @@ describe('the changes of a draft in plain words', () => {
       'Review before publishing: off → on',
       '+ source feeds',
       'The post template of the digest changed',
-      '+ fixed item rates in Economy'
+      '+ fixed item rates in Economy',
+      'The limit of items of the topic Economy: no limit → 5',
+      'The limit of items of the topic Economy: 5 → no limit'
     ])
   })
 
