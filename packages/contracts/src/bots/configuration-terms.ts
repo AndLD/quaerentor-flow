@@ -2,7 +2,7 @@
 // validation, the web's forms and the runner's stages.
 
 /** The languages a bot writes its post in (the product's bots, Language). */
-export const BOT_LANGUAGE = { Ukrainian: 'uk', English: 'en' } as const
+export const BOT_LANGUAGE = { Ukrainian: 'uk', English: 'en', Russian: 'ru' } as const
 export type BotLanguage = (typeof BOT_LANGUAGE)[keyof typeof BOT_LANGUAGE]
 
 /**

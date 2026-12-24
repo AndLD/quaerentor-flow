@@ -6,8 +6,8 @@ describe('the language of a sentence, by its letters', () => {
     ['что нового в мире электромобилей'],
     ['курс доллара и цены на нефть'],
     ['последние новости о Tesla']
-  ])('is another language for Russian: %s', (sentence) => {
-    expect(sentenceLanguageOf(sentence)).toBe('other')
+  ])('is Russian for Russian, a language of a bot since I-92: %s', (sentence) => {
+    expect(sentenceLanguageOf(sentence)).toBe('ru')
   })
 
   it.each([

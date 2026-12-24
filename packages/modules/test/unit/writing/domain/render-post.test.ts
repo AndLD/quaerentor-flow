@@ -538,4 +538,8 @@ describe('renderPost in the language of the bot (I-48)', () => {
   it('writes them in Ukrainian for a Ukrainian bot', () => {
     expect(headerIn('uk')).toEqual(['<b>News of 2 грудня</b>', 'Середа · from 06:00 1 грудня to 06:30 2 грудня'])
   })
+
+  it('writes them in Russian for a Russian bot (I-92)', () => {
+    expect(headerIn('ru')).toEqual(['<b>News of 2 декабря</b>', 'Среда · from 06:00 1 декабря to 06:30 2 декабря'])
+  })
 })
