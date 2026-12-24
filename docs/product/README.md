@@ -24,6 +24,7 @@ no longer maintained, in the [archive](./archived/README.md). Where the two diff
 | [Publishing](./publishing.md) | the post as a digest by topic, the item limit, its template and language rules, the destinations and networks, and the deletion after the retention period |
 | [Users' data requests](./data-requests.md) | the fixed items a user fills with requests to outside APIs, and their guards |
 | [The library of sources](./source-library.md) | the shared sources and outlets, their tags, the suggested sets and the review |
+| [The bots library](./bots-library.md) | a user's public bot: its profile, its tags, its named or anonymous author, what the public sees and never, when a bot is public, the likes and the copies |
 | [Plans and limits](./plans-and-limits.md) | the four plans, how the limits are counted, and a move to a smaller plan |
 | [Billing](./billing.md) | the subscriptions through a seller of record, the trial and the promo codes |
 | [The referral program](./referrals.md) | the partners, their codes and links, the rewards and the guards |

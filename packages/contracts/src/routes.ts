@@ -212,6 +212,7 @@ import {
 } from './notifications/emails.js'
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
+import { botProfileSchema, publicBotSchema, updateBotProfileSchema } from './bots-library/bots-library.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -1877,5 +1878,30 @@ export const API_ROUTES = {
       'Moves a bot of any user to a runner group, which takes its runs from then on; runs in flight keep theirs; runners.manage; 404',
     body: runnerGroupChangeSchema,
     response: runnerGroupChangedSchema
+  },
+  getBotProfile: {
+    method: 'get',
+    path: '/bots/{botId}/profile',
+    operationId: 'getBotProfile',
+    summary:
+      'The public profile of a bot of the signed-in user for the bots library: published or not, anonymous or not, the description, what the admins set and whether everyone sees the bot now; 404 for a bot of another user',
+    response: botProfileSchema
+  },
+  updateBotProfile: {
+    method: 'put',
+    path: '/bots/{botId}/profile',
+    operationId: 'updateBotProfile',
+    summary:
+      'Changes the public profile of a bot of the signed-in user, and publishes it to the bots library or takes it out; 403 publish_refused when an admin blocked the bot or took the right to publish, 422 author_name_missing when the user has no name and the bot is not anonymous; 404',
+    body: updateBotProfileSchema,
+    response: botProfileSchema
+  },
+  getPublicBot: {
+    method: 'get',
+    path: '/bots-library/bots/{botId}',
+    operationId: 'getPublicBot',
+    summary:
+      'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks',
+    response: publicBotSchema
   }
 } as const satisfies Record<string, ApiRoute>
