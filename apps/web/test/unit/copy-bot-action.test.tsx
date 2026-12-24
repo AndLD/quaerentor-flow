@@ -140,6 +140,49 @@ describe('the button that copies a public bot (task 25.6)', () => {
   })
 })
 
+describe('the button of the copy when the answers are odd (task 25.6)', () => {
+  it('says that the plan cannot be checked when the API answers with an error', async () => {
+    stubApi({ [CHECK_PATH]: () => refusal('internal', 500) })
+    renderIn('en', <CopyBotAction botId={BOT} />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your plan cannot be checked now.')
+  })
+
+  it('answers as for a bot that is not there when the first answer is a 404', async () => {
+    stubApi({ [CHECK_PATH]: () => refusal('not_found', 404) })
+    renderIn('en', <CopyBotAction botId={BOT} />)
+
+    expect(await screen.findByTestId('copy-gone')).toBeInTheDocument()
+  })
+
+  it('shows nothing of an answer that comes after the page is left', async () => {
+    let answer: (response: Response) => void = () => undefined
+    stubApi({ [CHECK_PATH]: () => new Promise<Response>((resolve) => (answer = resolve)) })
+    const { unmount } = renderIn('en', <CopyBotAction botId={BOT} />)
+
+    unmount()
+    answer(json(fits))
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('copy-limit-bots')).not.toBeInTheDocument()
+    })
+  })
+
+  it('names a limit that the plan has lifted as none rather than failing', async () => {
+    stubApi({
+      [CHECK_PATH]: () =>
+        json({
+          ...fits,
+          fits: false,
+          breaches: [{ limit: 'bots', needed: 2, allowed: 'unlimited' }]
+        } satisfies CopyCheck)
+    })
+    renderIn('en', <CopyBotAction botId={BOT} />)
+
+    expect(await screen.findByTestId('copy-limit-bots')).toBeInTheDocument()
+  })
+})
+
 describe('what a copy lacks, told on its page (task 25.6)', () => {
   it('lists the key, the place of the posts and the switching on, and leads to the guide that asks where the posts go', () => {
     renderIn('en', <CopiedCard botId={COPY} facts={{ geminiKey: false }} />)

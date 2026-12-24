@@ -291,6 +291,14 @@ describe('the copy of a public bot (task 25.6)', () => {
     expect(uses.map(({ entryId }) => entryId).sort()).toEqual([shownFeed.id, shownSite.id].sort())
   })
 
+  it('knows no owner of a bot that is not there or was deleted', async () => {
+    const store = new PrismaCopyStore(database)
+    await database.bot.update({ where: { id: SOURCE }, data: { deletedAt: at } })
+
+    expect(await store.ownerOf(randomUUID())).toBeNull()
+    expect(await store.ownerOf(SOURCE)).toBeNull()
+  })
+
   it('keeps the copy as it is when its source is changed, made private or erased', async () => {
     const result = await copier.copy(owner(BOB), SOURCE)
     if (!result.ok) throw new Error('the copy is made')
