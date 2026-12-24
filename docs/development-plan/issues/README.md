@@ -37,4 +37,5 @@ the `Reported:` line of the issue that holds it.
 | [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | C2 | 2 | ⬜ | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-175](./I-175.md) | The workflow that updates pull requests leaves the generated API client behind | Unclassified | C2 | 2 | ⬜ | — |
+| [I-176](./I-176.md) | The clean-up of a run's candidates cannot be turned on on the service's server | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
