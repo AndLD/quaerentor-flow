@@ -47,3 +47,53 @@ variable "site_url" {
     error_message = "A sign-in with Google needs the site's address to come back to."
   }
 }
+
+variable "email_domain" {
+  description = "The domain whose emails SES sends (task 16.7, record 0005), such as example.com: it is verified in SES by its DNS records (the output EMAIL_DNS_RECORDS). Empty for no SES at all."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.email_domain == "" || can(regex("^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$", var.email_domain))
+    error_message = "The domain is a lower-case name such as example.com: no scheme, path or port."
+  }
+}
+
+variable "email_sender" {
+  description = "The local part of the address the emails come from, at the domain."
+  type        = string
+  default     = "no-reply"
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9._-]{0,63}$", var.email_sender))
+    error_message = "The local part of an address: lower-case letters, digits, dots, hyphens and underscores."
+  }
+}
+
+variable "pool_email_sender" {
+  description = "Who sends the pool's own emails, the codes: COGNITO is Cognito's own sender (50 a day for the whole pool), SES is the domain's. Move it to SES only when AWS has given the account production access: a sandbox sends to verified addresses only, and no one else gets a code."
+  type        = string
+  default     = "COGNITO"
+
+  validation {
+    condition     = contains(["COGNITO", "SES"], var.pool_email_sender)
+    error_message = "The pool's sender is COGNITO or SES."
+  }
+
+  validation {
+    condition     = var.pool_email_sender == "COGNITO" || var.email_domain != ""
+    error_message = "SES sends the pool's emails only for a domain: set email_domain."
+  }
+}
+
+variable "email_events_secret" {
+  description = "The password of the subscription that SES's bounces and complaints reach the API by, the same as EMAIL_EVENTS_SECRET of the API; given by TF_VAR_email_events_secret and never written in a file of the repository. Empty for no subscription: it is made after the API with that secret is deployed, or SNS's confirmation finds no route."
+  type        = string
+  default     = ""
+  sensitive   = true
+
+  validation {
+    condition     = var.email_events_secret == "" || (can(regex("^[A-Za-z0-9_-]{32,}$", var.email_events_secret)) && var.email_domain != "" && var.site_url != "")
+    error_message = "The secret is at least 32 letters, digits, hyphens or underscores (it stands in an address), and a subscription needs email_domain and site_url."
+  }
+}
