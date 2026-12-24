@@ -99,7 +99,8 @@ export class UserAdmin {
       })),
       limits: await this.limitsOf(userId),
       testMode: { closed: found.testClosed },
-      legalAcceptances: [...found.legalAcceptances]
+      legalAcceptances: [...found.legalAcceptances],
+      publishRight: found.publishRight
     }
   }
 

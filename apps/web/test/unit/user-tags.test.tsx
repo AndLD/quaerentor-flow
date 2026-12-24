@@ -280,7 +280,7 @@ describe('the tags on a user’s page', () => {
     })
     renderIn(
       'uk',
-      <UserPanel detail={detail([])} timeZone="Europe/Kyiv" rights={{ manage: true, limits: false, security: false }} />
+      <UserPanel detail={detail([])} timeZone="Europe/Kyiv" rights={{ manage: true, limits: false, security: false, library: false }} />
     )
 
     fireEvent.click(await screen.findByRole('button', { name: 'Поставити Press цьому користувачу' }))

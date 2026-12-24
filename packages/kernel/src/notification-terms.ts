@@ -17,6 +17,9 @@ export const NOTIFICATION_KIND = {
   BotPaused: 'bot.paused',
   /** A bot whose only destination is the digest, paused because its user left the private chat (task 21.13). */
   BotPausedNoChat: 'bot.paused_no_chat',
+  /** An admin blocked a bot of the user in the bots library, with a reason, or ended the block (task 25.7). */
+  BotLibraryBlocked: 'bot.library_blocked',
+  BotLibraryUnblocked: 'bot.library_unblocked',
   RunsUsedUp: 'runs.used_up',
   TestPossible: 'runs.test_possible',
   BotTokenLost: 'bot.token_lost',
@@ -31,6 +34,9 @@ export const NOTIFICATION_KIND = {
   DeletionReminder: 'account.deletion_reminder',
   /** An admin cancelled the deletion of the account (task 13.11). */
   DeletionCancelled: 'account.deletion_cancelled',
+  /** An admin took the user's right to publish bots to the bots library, with a reason, or gave it back (task 25.7). */
+  PublishRightTaken: 'account.publish_right_taken',
+  PublishRightGiven: 'account.publish_right_given',
   DataExportReady: 'account.export_ready',
   /** A new version of the terms, the privacy policy or the cookie notice: its summary and its time are the parameters (I-154). */
   TermsChanged: 'account.terms_changed',
@@ -122,6 +128,8 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.PostAwaitsReview]: G.BotsAndRuns,
   [K.BotPaused]: G.BotsAndRuns,
   [K.BotPausedNoChat]: G.BotsAndRuns,
+  [K.BotLibraryBlocked]: G.BotsAndRuns,
+  [K.BotLibraryUnblocked]: G.BotsAndRuns,
   [K.RunsUsedUp]: G.BotsAndRuns,
   [K.TestPossible]: G.BotsAndRuns,
   [K.BotTokenLost]: G.KeysAndSources,
@@ -135,6 +143,8 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.DeletionScheduled]: G.Account,
   [K.DeletionReminder]: G.Account,
   [K.DeletionCancelled]: G.Account,
+  [K.PublishRightTaken]: G.Account,
+  [K.PublishRightGiven]: G.Account,
   [K.DataExportReady]: G.Account,
   [K.TermsChanged]: G.Account,
   [K.TermsChangeCancelled]: G.Account,

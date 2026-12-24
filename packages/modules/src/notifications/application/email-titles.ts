@@ -62,6 +62,16 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Тепер можна протестувати бота',
     ru: 'Теперь можно протестировать бота'
   },
+  [K.BotLibraryBlocked]: {
+    en: 'A bot of yours is removed from the bots library',
+    uk: 'Вашого бота прибрано з бібліотеки ботів',
+    ru: 'Вашего бота убрали из библиотеки ботов'
+  },
+  [K.BotLibraryUnblocked]: {
+    en: 'A bot of yours may be in the bots library again',
+    uk: 'Ваш бот знову може бути в бібліотеці ботів',
+    ru: 'Ваш бот снова может быть в библиотеке ботов'
+  },
   [K.BotTokenLost]: {
     en: 'A bot’s token or its rights in a channel are lost',
     uk: 'Втрачено токен бота або його права в каналі',
@@ -112,6 +122,16 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     en: 'Your account will be erased soon',
     uk: 'Ваш обліковий запис скоро буде стерто',
     ru: 'Ваш аккаунт скоро будет стёрт'
+  },
+  [K.PublishRightTaken]: {
+    en: 'You can no longer publish bots to the bots library',
+    uk: 'Ви більше не можете публікувати ботів у бібліотеці ботів',
+    ru: 'Вы больше не можете публиковать ботов в библиотеке ботов'
+  },
+  [K.PublishRightGiven]: {
+    en: 'You can publish bots to the bots library again',
+    uk: 'Ви знову можете публікувати ботів у бібліотеці ботів',
+    ru: 'Вы снова можете публиковать ботов в библиотеке ботов'
   },
   [K.DeletionCancelled]: {
     en: 'The deletion of your account is cancelled',

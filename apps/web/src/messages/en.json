@@ -306,6 +306,11 @@
       "title": "The search",
       "lead": "The outlets of the library: the sites that the runs of every bot find and read. Switch one off or on, give an outlet the feed that its runs read, take it away, or ask for a search of it. A bot’s own sources are switched on its page."
     },
+    "botsLibrary": "Bots library",
+    "botsLibraryPage": {
+      "title": "Bots library",
+      "lead": "The public shelf of bots, not the library of sources: the bots that users published, with their owners (which the public never sees), likes and copies. Block a bot, promote it, mark it for the landing page. A user’s right to publish is on the user’s page."
+    },
     "library": "Sources library",
     "libraryPage": {
       "title": "Sources library",
@@ -322,6 +327,97 @@
       "lead": "The words of the landing page, its questions and answers and its testimonials, and the texts of the project’s page, in both languages. A change shows at once, with no deployment. What is not set shows the words the service ships with."
     },
     "legal": "Legal pages"
+  },
+  "AdminBotsLibrary": {
+    "figures": "The library in figures",
+    "figure": {
+      "public": "Seen by everyone",
+      "blocked": "Blocked",
+      "hidden": "Published, not seen",
+      "promoted": "Promoted",
+      "landing": "On the landing page",
+      "likes": "Likes of public bots",
+      "copies": "Copies made",
+      "copiers": "People who copied"
+    },
+    "search": "Search",
+    "searching": "Searching…",
+    "searchLabel": "Search by a bot’s name, its owner’s email or an id",
+    "showLabel": "Show",
+    "show": {
+      "listed": "Every bot that was published or set by an admin",
+      "public": "Seen by everyone",
+      "blocked": "Blocked",
+      "hidden": "Published, but not seen",
+      "promoted": "Promoted",
+      "landing": "Marked for the landing page"
+    },
+    "sortLabel": "Order",
+    "sort": {
+      "published": "Newest published",
+      "likes": "Most liked",
+      "copies": "Most copies",
+      "copiers": "Most people who copied",
+      "promoted": "Place among the promoted",
+      "landing": "Place on the landing page"
+    },
+    "tagLabel": "Tag",
+    "found": "{count, plural, one {# bot} other {# bots}}",
+    "none": "No bot matches.",
+    "listLabel": "Bots of the library",
+    "pages": "Pages of the list",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {pages}",
+    "owner": "Owner: {owner}",
+    "anonymous": "published anonymously",
+    "state": {
+      "public": "Seen by everyone",
+      "blocked": "Blocked",
+      "hidden": "Published, not seen",
+      "unpublished": "Not published"
+    },
+    "hiddenBy": {
+      "user-may-not-publish": "The user’s right to publish is taken",
+      "author-unnamed": "The user has no name and the bot is not anonymous",
+      "account-not-active": "The account is blocked, waiting or being deleted",
+      "review": "Waits for a review, or was rejected in one"
+    },
+    "publishedAt": "published {date}",
+    "blockedAt": "blocked {date}",
+    "blockedReason": "Reason: {reason}",
+    "tags": "Tags: {tags}",
+    "likes": "Likes",
+    "copies": "Copies",
+    "copiers": "People who copied",
+    "notPromoted": "Not promoted",
+    "promotedAt": "Promoted, place {place}",
+    "notOnLanding": "Not on the landing page",
+    "landingAt": "Marked for the landing page, place {place}",
+    "block": "Block this bot",
+    "confirmBlock": "Block {name}? It leaves the library at once, its runs go on, and its owner is told why.",
+    "reasonLabel": "Reason",
+    "reasonHint": "The owner reads it.",
+    "blockNow": "Block it now",
+    "unblock": "End the block",
+    "confirmUnblock": "End the block of {name}? It returns to the library if its user published it, and its owner is told.",
+    "unblockNow": "End the block now",
+    "promotion": {
+      "label": "Place among the promoted",
+      "hint": "The promoted stand first in the library; the lowest place first.",
+      "set": "Promote",
+      "change": "Change the place",
+      "take": "Take out of the promoted"
+    },
+    "landing": {
+      "label": "Place on the landing page",
+      "hint": "The landing page shows the marked bots that are public; the lowest place first.",
+      "set": "Mark for the landing page",
+      "change": "Change the place",
+      "take": "Take the mark away"
+    },
+    "placeInvalid": "A whole number from 1 to {highest}.",
+    "saving": "Saving…"
   },
   "AdminDeletions": {
     "title": "Deletions",
@@ -367,6 +463,22 @@
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left"
+    },
+    "publishRight": {
+      "title": "Right to publish to the bots library",
+      "lead": "A user who may not publish has all their public bots hidden at once and cannot switch a bot into the library. Their bots work as before.",
+      "may": "The user may publish",
+      "mayNot": "The right to publish is taken",
+      "published": "{count, plural, one {# bot is} other {# bots are}} switched into the library",
+      "reason": "Reason: {reason}",
+      "take": "Take the right to publish",
+      "confirmTake": "Take the right to publish from {name}? Their public bots leave the library at once, and they are told why.",
+      "reasonLabel": "Reason",
+      "reasonHint": "The user reads it.",
+      "takeNow": "Take it now",
+      "give": "Give the right back",
+      "confirmGive": "Give the right to publish back to {name}? Their bots that were published return to the library, and they are told.",
+      "giveNow": "Give it back now"
     },
     "security": {
       "title": "Sign-in security",
@@ -2691,7 +2803,15 @@
       "user_tag_update": "Tag of users changed",
       "user_tag_delete": "Tag of users deleted",
       "user_tag_put": "Tag put on a user",
-      "user_tag_take": "Tag taken from a user"
+      "user_tag_take": "Tag taken from a user",
+      "bots_library_block": "Bot blocked in the bots library",
+      "bots_library_unblock": "Bot unblocked in the bots library",
+      "bots_library_promote": "Bot promoted in the bots library",
+      "bots_library_unpromote": "Bot taken out of the promoted",
+      "bots_library_landing": "Bot marked for the landing page",
+      "bots_library_unlanding": "Bot’s mark for the landing page taken away",
+      "user_publish_right_take": "User’s right to publish taken",
+      "user_publish_right_give": "User’s right to publish given back"
     }
   },
   "AdminPosts": {
@@ -3058,6 +3178,8 @@
       "bot": {
         "paused": "A bot is paused after repeated failures",
         "paused_no_chat": "A bot is paused: its private chat was left",
+        "library_blocked": "A bot of yours is removed from the bots library",
+        "library_unblocked": "A bot of yours may be in the bots library again",
         "token_lost": "A bot’s token or its rights in a channel are lost"
       },
       "runs": {
@@ -3079,6 +3201,8 @@
         "deletion_scheduled": "The deletion of your account is scheduled",
         "deletion_reminder": "Your account will be erased soon",
         "deletion_cancelled": "Deletion of your account is cancelled",
+        "publish_right_taken": "You can no longer publish bots to the bots library",
+        "publish_right_given": "You can publish bots to the bots library again",
         "export_ready": "Your data export is ready",
         "terms_changed": "The terms, the privacy policy or the cookie notice changed",
         "terms_change_cancelled": "A change of the terms, the privacy policy or the cookie notice is cancelled",
