@@ -2197,3 +2197,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Deviation:** no Opus review, since it adds no permission and changes no guard; accepted, the routes use `users.view` and `users.manage` (D1). The filter by several tags lists the users who hold all of them, the worker's reading (D1, taken)
 - **For 25.10:** the port `USER_TAG_READER` (`tagsOf`, `all`) in `packages/modules/src/user-tags`
 - **Seen:** the machine's load reached 60 to 80 with six workers, and the push hook's integration tests ran out of their 30 s of setting up
+
+### 2026-12-24 21:03 — step 10b ended: partial
+- **Unit:** I-189
+- **Status:** done, #680 (b3cbfc52) merged, its tree equal to its branch, the required checks green
+- **Deviation:** the pull request was opened after the first working push and not as a draft claim
+- **For the note of `0.2.8`:** a topic's limit is stored only when set, so `0.2.7` refuses only the bots that have one; the SQL of the way back is in the issue's log and was never run on a copy
