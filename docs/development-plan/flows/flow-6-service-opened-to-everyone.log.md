@@ -2014,3 +2014,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The bots library:** the author is named by default, anonymous by choice; the links; the review before publishing, off by default (25.10, 3 SP, row 28). In the [log of phase 25](../phases/phase-25-bots-library/log.md).
 - **The dashboard (I-187):** folded, as read.
 - **Decided by:** the owner. Step 10b has 66 SP left in four rows; wave 25 still waits for the owner's word
+
+### 2026-12-24 14:10 — decision D3: the review of public bots goes by plan and by tags
+- **Choice:** a value for unpaid users, one for paid users, and rules by tags above both; 25.10 grows to 5 SP and needs 13.20, which its row follows already. Step 10b has 68 SP left; wave 25 still waits for the owner's word · **Decided by:** the owner; which rule holds when several fit, by the orchestrator (the [log of phase 25](../phases/phase-25-bots-library/log.md))

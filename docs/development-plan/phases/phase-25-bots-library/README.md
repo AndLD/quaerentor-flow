@@ -1,6 +1,6 @@
 [← Development plan](../../README.md)
 
-# Phase 25 — The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account (39 SP)
+# Phase 25 — The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account (41 SP)
 
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
@@ -21,14 +21,14 @@ the landing page shows real bots in place of the samples written by hand. It is 
 | [25.7](./25.7.md) | Give the admins the bots library: its statistics, blocking a bot, promoting it, marking it for the landing page, and taking the right to publish from a user | C2 | 5 | ⬜ |
 | [25.8](./25.8.md) | Show real bots on the landing page, before the samples written by hand, which an admin can hide | C2 | 3 | ⬜ |
 | [25.9](./25.9.md) | Carry the bots library through the rest of the service: the legal pages, the export and the deletion of an account, the documentation and the notifications | C2 | 3 | ⬜ |
-| [25.10](./25.10.md) | Let the admins review a bot before it appears in the bots library, by a switch that is off by default | C2 | 3 | ⬜ |
+| [25.10](./25.10.md) | Let the admins review a bot before it appears in the bots library, by rules for unpaid users, paid users and users with given tags, all off by default | C2 | 5 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
 
 **Exit criteria:** A user gives a bot tags, a description, an image and a cover, and publishes it; a visitor without an account finds it by a word and by a tag and reads its settings and its last posts, and nothing of its keys or channels is
 in any answer of the service; its author is named, unless it was published anonymously, when only the admins see who it is; another user likes it and copies it, and the copy runs after they give their own key and channel; an admin sees both counts of the copies, promotes the bot, puts it on the landing page, then blocks it, and it is gone from all
-three places at once; a user whose right to publish was taken away cannot publish; with the review switched on, a bot is public only after an admin approved it.
+three places at once; a user whose right to publish was taken away cannot publish; where the review is on for a user, by their plan or their tags, a bot of theirs is public only after an admin approved it.
 
 ## Implementation log
 
