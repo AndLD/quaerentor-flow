@@ -83,7 +83,7 @@ that is open says so beside its heading. The group inside a group only heads its
   cannot see it; today's runs and failures; the queues and their failed jobs, which `queues.manage` retries or deletes there, the newest few shown
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
   The table of the queues is **folded** when the page opens and opens by a press of its heading (a button, so the keyboard presses it too). Its heading keeps
-  one line that folding must not hide: how many jobs failed, which queues no runner takes (each queue's count of runners is in the table), that the queue
+  one line that folding must not hide: how many jobs failed, which queues no runner takes (the page of the queues has each count), that the queue
   server does not answer, or, when none of these, that nothing needs attention; what needs attention is in red and in words. Each week of
   the first setup (below) is folded as well, and its heading keeps the week and how many signed up.
   It also shows [the service's own resources](#the-services-own-resources).

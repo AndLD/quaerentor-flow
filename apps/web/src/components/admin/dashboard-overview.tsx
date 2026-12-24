@@ -109,7 +109,7 @@ function Queues({ queues }: { queues: QueueHealth[] }): JSX.Element {
   if (queues.length === 0) return <p className="text-muted-foreground">{t('unreachable')}</p>
   const columns: Columns<QueueHealth> = [
     { key: 'name', heading: t('name'), cell: (queue) => queue.name },
-    ...(['waiting', 'active', 'delayed', 'failed', 'runners'] as const).map((count) => ({
+    ...(['waiting', 'active', 'delayed', 'failed'] as const).map((count) => ({
       key: count,
       heading: t(count),
       cell: (queue: QueueHealth) => queue[count]

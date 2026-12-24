@@ -2787,7 +2787,6 @@
       "delayed": "Отложенные",
       "failed": "Неудачные",
       "unreachable": "Сервер очередей не отвечает.",
-      "runners": "Исполнители",
       "summaryWell": "{count, plural, one {# очередь} few {# очереди} many {# очередей} other {# очереди}}, ничего не требует внимания",
       "summaryFailed": "{count, plural, one {# неудачная задача} few {# неудачные задачи} many {# неудачных задач} other {# неудачной задачи}}",
       "summaryUntaken": "ни один исполнитель не берёт: {names}"

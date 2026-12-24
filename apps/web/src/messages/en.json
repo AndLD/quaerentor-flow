@@ -2787,7 +2787,6 @@
       "delayed": "Delayed",
       "failed": "Failed",
       "unreachable": "The queue server does not answer.",
-      "runners": "Runners",
       "summaryWell": "{count, plural, one {# queue} other {# queues}}, nothing needs attention",
       "summaryFailed": "{count, plural, one {# failed job} other {# failed jobs}}",
       "summaryUntaken": "no runner takes: {names}"

@@ -2787,7 +2787,6 @@
       "delayed": "Відкладені",
       "failed": "Невдалі",
       "unreachable": "Сервер черг не відповідає.",
-      "runners": "Виконавці",
       "summaryWell": "{count, plural, one {# черга} few {# черги} many {# черг} other {# черги}}, нічого не потребує уваги",
       "summaryFailed": "{count, plural, one {# невдале завдання} few {# невдалі завдання} many {# невдалих завдань} other {# невдалого завдання}}",
       "summaryUntaken": "жоден виконавець не бере: {names}"

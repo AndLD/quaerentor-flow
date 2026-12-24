@@ -223,7 +223,6 @@ describe('the dashboard of the admin area', () => {
       expect(button).toHaveAttribute('aria-expanded', 'true')
       const table = screen.getByRole('table', { name: 'The queues and their jobs' })
       expect(within(table).getByText('default.search')).toBeInTheDocument()
-      expect(within(table).getByRole('columnheader', { name: 'Runners' })).toBeInTheDocument()
 
       fireEvent.click(button)
       expect(button).toHaveAttribute('aria-expanded', 'false')
