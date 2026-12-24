@@ -165,7 +165,7 @@ describe("a bot's own keys (I-188)", () => {
 
   it('is not found for a bot the visitor has not', async () => {
     mockSession.mockResolvedValue({ id: 'a', access: 'active', eraseAt: null } as Account)
-    mockGet.mockResolvedValue({ data: undefined, response: { status: 404 } })
+    mockGet.mockImplementation(() => Promise.resolve({ data: undefined, response: { status: 404 } }))
 
     await expect(BotKeysPage({ params: Promise.resolve({ locale: 'en', botId: BOT }) })).rejects.toThrow('NOT FOUND')
   })
