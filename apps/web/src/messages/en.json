@@ -156,6 +156,10 @@
       "social": {
         "title": "The social project",
         "text": "How the service helps a social project with its services."
+      },
+      "library": {
+        "title": "Bots library",
+        "text": "Bots that other people made and shared: find one that fits and copy it."
       }
     }
   },
@@ -3628,5 +3632,51 @@
       "publishNow": "Yes, publish it",
       "published": "Version {version} is published."
     }
+  },
+  "BotsLibrary": {
+    "title": "Bots library",
+    "lead": "Bots that other people made and shared. Find one that fits, look at how it works and copy it to your account.",
+    "link": "Bots library",
+    "search": {
+      "label": "Search the bots library",
+      "placeholder": "Name, description or tag",
+      "button": "Search"
+    },
+    "filters": {
+      "label": "Filters",
+      "language": "Language",
+      "anyLanguage": "Any language",
+      "tags": "Tags",
+      "order": "Order",
+      "clear": "Clear the search and the filters"
+    },
+    "order": {
+      "likes": "Most liked",
+      "last-run": "Recently run",
+      "newest": "Newest"
+    },
+    "found": "{count, plural, one {# bot found} other {# bots found}}",
+    "empty": {
+      "title": "No bots here yet",
+      "text": "Nobody has shared a bot yet. Make yours and be the first.",
+      "action": "Make a bot"
+    },
+    "none": {
+      "title": "No bots found",
+      "text": "Try other words, or take a filter away.",
+      "action": "Clear the search and the filters"
+    },
+    "pagination": {
+      "label": "Pages of the library",
+      "previous": "Previous",
+      "next": "Next",
+      "status": "Page {page} of {pages}"
+    }
+  },
+  "BotCard": {
+    "promoted": "Promoted",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "lastRun": "Last run: {date}",
+    "neverRun": "Not run yet"
   }
 }

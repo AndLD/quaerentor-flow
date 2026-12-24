@@ -28,8 +28,8 @@ jest.mock('../../src/components/social-project/social-project-page', () => ({
   SocialProjectPage: () => <p data-testid="social-project-content" />
 }))
 
-const SOCIAL = { params: Promise.resolve({ rest: ['social-project'] }) }
-const UNKNOWN = { params: Promise.resolve({ rest: ['no-such-page'] }) }
+const SOCIAL = { params: Promise.resolve({ rest: ['social-project'] }), searchParams: Promise.resolve({}) }
+const UNKNOWN = { params: Promise.resolve({ rest: ['no-such-page'] }), searchParams: Promise.resolve({}) }
 
 beforeEach(() => {
   mockAccess = null

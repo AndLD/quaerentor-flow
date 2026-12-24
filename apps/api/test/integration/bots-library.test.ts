@@ -5,6 +5,7 @@ import {
   apiErrorSchema,
   botProfileSchema,
   botSchema,
+  libraryPageSchema,
   publicBotSchema,
   type Bot
 } from '@quaerentor/contracts'
@@ -366,5 +367,78 @@ describe("the API's bots library (task 25.1)", () => {
     expect((await save(Array.from({ length: 11 }, (_tag, index) => `t${String(index)}`))).status).toBe(400)
     expect((await save(['Sport'])).status).toBe(200)
     expect((await database.bot.findUniqueOrThrow({ where: { id: bot.id } })).tagKeys).toEqual(['sport'])
+  })
+
+  describe('the list (task 25.3)', () => {
+    const search = (body: unknown, user: SignedInUser | null = null): ReturnType<typeof call> =>
+      call(user, 'POST', '/bots-library/search', body)
+
+    it('lists the public bots to everyone, as cards with nothing of the author or the settings, and never caches the answer', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, {
+        published: true,
+        description: 'Daily news at https://t.me/own?k=KEY'
+      })
+      const hidden = await create(BOB)
+      await call(BOB, 'PUT', `/bots/${hidden.id}/profile`, { description: 'Not published' })
+
+      for (const visitor of [null, BOB, ANN]) {
+        const answer = await search({}, visitor)
+        const page = libraryPageSchema.parse(answer.body)
+
+        expect(answer.status).toBe(200)
+        expect(answer.headers.get('cache-control')).toBe('no-store')
+        expect(page.cards).toEqual([
+          {
+            id: bot.id,
+            name: 'News',
+            tags: ['News', 'Ukraine'],
+            description: 'Daily news at t.me',
+            language: 'uk',
+            image: null,
+            coverImage: null,
+            coverColor: null,
+            lastRunDay: null,
+            likes: 0,
+            promoted: false
+          }
+        ])
+        expect(page).toMatchObject({ total: 1, page: 1 })
+        expect(page.tags).toEqual([
+          { tag: 'news', count: 1 },
+          { tag: 'ukraine', count: 1 }
+        ])
+        for (const word of [...NEVER, 'Ann Smith', 'ann@example.com', ANN.id, 'KEY']) {
+          expect(answer.text).not.toContain(word)
+        }
+      }
+    })
+
+    it('searches by the words, the tags and the language, and takes a bot out when it is switched off', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+
+      expect(libraryPageSchema.parse((await search({ text: 'new' })).body).total).toBe(1)
+      expect(libraryPageSchema.parse((await search({ tags: ['ukraine'] })).body).total).toBe(1)
+      expect(libraryPageSchema.parse((await search({ tags: ['ukraine', 'sport'] })).body).total).toBe(0)
+      expect(libraryPageSchema.parse((await search({ language: 'en' })).body).total).toBe(0)
+
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: false })
+
+      const page = libraryPageSchema.parse((await search({ text: 'new' })).body)
+      expect(page).toMatchObject({ cards: [], total: 0, tags: [], languages: [] })
+    })
+
+    it('refuses a search that is not one', async () => {
+      for (const body of [
+        { page: 0 },
+        { order: 'random' },
+        { language: 'de' },
+        { text: 'x'.repeat(101) },
+        { extra: 1 }
+      ]) {
+        expect((await search(body)).status).toBe(400)
+      }
+    })
   })
 })

@@ -6,9 +6,15 @@ import { LibraryModule, PUBLIC_SOURCES, type PublicSources } from '../library/in
 import { CLOCK, DATABASE } from '../nest/index.js'
 import { BOTS_LIBRARY, BotsLibrary } from './application/bots-library.js'
 import { LIBRARY_COUNTS } from './application/library-counts.js'
+import { LIBRARY_LIST, LibraryList } from './application/library-list.js'
 import { PrismaBotsLibraryStore } from './infrastructure/prisma-bots-library-store.js'
+import { PrismaLibraryListStore } from './infrastructure/prisma-library-list-store.js'
 import { PrismaLibraryCounts } from './infrastructure/prisma-library-counts.js'
-import { BotProfileController, PublicBotsController } from './interfaces/bots-library.controller.js'
+import {
+  BotProfileController,
+  PublicBotsController,
+  PublicLibraryController
+} from './interfaces/bots-library.controller.js'
 
 /**
  * The bots library (record 0002, task 25.1): a bot's public profile, the one rule of when a bot is public, what the public sees of it and the
@@ -16,7 +22,7 @@ import { BotProfileController, PublicBotsController } from './interfaces/bots-li
  */
 @Module({
   imports: [AccountsModule, LibraryModule],
-  controllers: [BotProfileController, PublicBotsController],
+  controllers: [BotProfileController, PublicBotsController, PublicLibraryController],
   providers: [
     {
       provide: LIBRARY_COUNTS,
@@ -28,8 +34,14 @@ import { BotProfileController, PublicBotsController } from './interfaces/bots-li
       useFactory: (database: Database, counts: PrismaLibraryCounts, sources: PublicSources, clock: Clock) =>
         new BotsLibrary(new PrismaBotsLibraryStore(database), counts, sources, clock),
       inject: [DATABASE, LIBRARY_COUNTS, PUBLIC_SOURCES, CLOCK]
+    },
+    {
+      provide: LIBRARY_LIST,
+      useFactory: (database: Database, counts: PrismaLibraryCounts) =>
+        new LibraryList(new PrismaLibraryListStore(database), counts),
+      inject: [DATABASE, LIBRARY_COUNTS]
     }
   ],
-  exports: [BOTS_LIBRARY, LIBRARY_COUNTS]
+  exports: [BOTS_LIBRARY, LIBRARY_COUNTS, LIBRARY_LIST]
 })
 export class BotsLibraryModule {}
