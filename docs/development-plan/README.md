@@ -73,7 +73,7 @@ core, hosted with TLS: accounts, a user's own bots and the first pages of the ad
 `0.2.2`, the notifications; `0.2.3`, the first result and the easy start for a new user;
 `0.2.4`, the owner's findings on the admin area and a bot's setup, the history of the use of resources,
 presets of limits and review before publishing; `0.2.5`, the public website with the legal pages, and people let in by small groups; `0.2.6`, the rest of
-the admin area (the owner's split of 2026-12-17); `0.2.7`, Russian as the third language; `0.2.8`, Telegram channels as sources; `0.3.0`, payments, shared bots, support and incidents, and a development environment;
+the admin area (the owner's split of 2026-12-17); `0.2.7`, Russian as the third language; `0.2.8`, the emails from the service's own sender; `0.2.9`, Telegram channels as sources; `0.3.0`, payments, shared bots, support and incidents, and a development environment;
 `0.4.0`, the referral program. Its open questions are the product register's Q9–Q35 and the
 [engineering questions](./cross-cutting/open-questions.md) T1–T17, answered in the design records of phase 9 (and 17.1, 18.1, 19.1, 20.1)
 before the work they shape. Excluded: the other networks and video (the backlog), and an agent that writes the configuration of a fixed item.
