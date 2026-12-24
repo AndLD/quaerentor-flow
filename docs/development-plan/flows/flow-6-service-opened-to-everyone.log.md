@@ -2210,3 +2210,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Deviation:** the pages were not looked at by eye; the handing over of a bot is only specified, with its keys deleted, and is not built
 - **For the note of `0.2.8`:** after going back to `0.2.7` a bot with keys of its own runs silently on the account's keys; its keys stay for the return, but `0.2.7` does not rotate them, so the old private key is kept until `0.2.8` has rotated `bot_api_keys`
 - **For 13.21:** the source is added in `chooseKey` and `KEY_SOURCE`
+
+### 2026-12-24 21:32 — step 10b ended: partial
+- **Unit:** 25.3
+- **Status:** done, #681 (4e31342f) merged, its tree equal to its branch, the required checks green; the claim #677 is closed as replaced by it, its branch kept
+- **Decisions D1,** all read with the worker's report: the last run is a finished one by the schedule or by hand and not a skipped one, the same two lists of the kernel for 25.4; the library opens by likes, then the newest; a search finds a tag by the whole of it or by one of its words · **Decided by:** orchestrator, as the worker did
+- **Known limits, accepted:** a search sorts in memory, enough for a few thousand public bots; a bot from `0.1.0` has no language until it is saved, and is not public before that
+- **For the cut:** the migration `20270101000000_bots_library_search` makes the extension `pg_trgm`, so it is checked first that production's database lets its user make it
