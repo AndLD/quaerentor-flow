@@ -12,7 +12,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **admin bot** | `AdminBot` | – | the first version's Telegram bot through which the owner read statistics and took posts down; the admin area replaces it |
 | **alarm chat** | `adminChatId` | admin chat | the admins' private chat in Telegram, to which the service posts its alarms |
 | **anonymous bot** | `anonymous` | – | a public bot whose author is not named: no public answer tells who made it, nor that two bots have one author |
-| **API key** | `ApiKey` | user's key | a user's own key of the search service or of the language model, with which their bots run; kept encrypted, shown by a masked hint |
+| **API key** | `ApiKey` | user's key | a user's own key of the search service or of the language model, with which their bots run; kept encrypted, shown by a masked hint; a bot may have its own beside the account's ([the keys of a bot](./accounts.md#the-keys-of-a-bot)) |
 | **audit log** | `AuditEntry` | – | the record of every action of an admin: who did what to which object, and when |
 | **block** | `blocked` | – | an admin's stop of an account: its user cannot sign in, and its bots do not run, until an admin unblocks it |
 | **bot** | `Bot` | user's bot | what a user creates to gather items by its criteria on its schedule and publish them as posts to its destinations |

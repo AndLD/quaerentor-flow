@@ -16,7 +16,7 @@ Grouped as the settings group them:
   the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told; and what came of a
   resend, a take-down or a clearing of a run that the person asked for ([publishing](./publishing.md#what-a-resend-a-take-down-and-a-clearing-say)), for an admin too, who acts on
   another user's bot.
-- **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent);
+- **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent), a bot's own key told apart from the account's and naming the bot;
   a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md) (an outlet an admin switches off is told as rejected).
 - **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, cancelled by an admin, and a reminder before the erasure; a
   data export ready; a new version of the terms of use, the privacy policy or the cookie notice, or a version that was told cancelled before it took effect ([the versions](./website.md#the-legal-pages)); a reply or a new status of a problem the user reported; and, in Telegram

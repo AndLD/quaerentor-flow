@@ -27,7 +27,7 @@ bot's settings later stays hidden until someone puts it on the list.
 - **Shown:** the name, the tags, the description of the profile, the language, what the bot gathers with its topics (their names, icons, notes and
   parts), the words and the queries of each, its schedule with its time zone, the lines of its templates, the sources that an admin approved in the library of
   sources (a feed only while the bot's live settings read it), the pictures, the day it was published, the number of likes, and whether an admin promoted it.
-- **Never:** keys and tokens, and their hints; the channels and the chats a bot posts to, and any link to them; the headers and the address of a data
+- **Never:** keys and tokens, and their hints (a bot's own [API keys](./accounts.md#the-keys-of-a-bot) among them); the channels and the chats a bot posts to, and any link to them; the headers and the address of a data
   request, and the fixed items made of them; the sources that are private to their user, and the sources that no one has reviewed; the drafts; the
   address of a template's media; the settings that tune a run (the look-back, the item limit, the retention, the review before publishing); the owner's
   email and id.
