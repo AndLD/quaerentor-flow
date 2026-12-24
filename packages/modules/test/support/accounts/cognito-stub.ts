@@ -433,6 +433,9 @@ export class CognitoStub {
   private confirmForgotPassword(input: Input): Answer {
     const person = this.personOf(input)
     if ('refused' in person) return person
+    // The pool sends no code of a reset to an account without a confirmed email (its ForgotPassword only pretends to), so that the code of
+    // the sign-up resets nothing: whoever signs up second never changes the password of an account that waits for its code (I-183)
+    if (!person.confirmed) return refuse('ExpiredCodeException')
     if (input['ConfirmationCode'] !== person.code) return refuse('CodeMismatchException')
     const password = text(input['Password'])
     if (password.length < MIN_PASSWORD_LENGTH) return refuse('InvalidPasswordException')

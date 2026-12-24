@@ -1,6 +1,6 @@
 'use client'
 
-import { signUpSchema } from '@quaerentor/contracts'
+import { API_ERROR_CODE, signUpSchema } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useId, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -12,6 +12,7 @@ import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { useRememberedEmail } from '@/lib/remembered-email'
 import { AccountCard } from './account-card'
+import { EmailTakenHelp } from './email-taken-help'
 import { FormFailure } from './form-failure'
 import { GoogleButton } from './google-button'
 import { SubmitButton } from './submit-button'
@@ -97,6 +98,7 @@ export function SignUpForm({ google = false }: { google?: boolean }): JSX.Elemen
           )}
         </div>
         <FormFailure failure={form.failure} />
+        {form.failure === API_ERROR_CODE.EmailTaken && <EmailTakenHelp />}
         <SubmitButton wide pending={form.pending} label={t('submit')} pendingLabel={t('pending')} />
       </form>
     </AccountCard>

@@ -83,6 +83,41 @@ describe('the account flows of Cognito', () => {
     })
   })
 
+  it('keeps the password of the first sign-up of an email that waits for its code, whatever a second sign-up brings (I-183)', async () => {
+    const SECOND = 'the second password chosen'
+    await accounts.signUp({ email: 'twice@example.com', password: PASSWORD, language: 'en' })
+
+    await expect(
+      accounts.signUp({ email: 'Twice@Example.com', password: SECOND, language: 'en' })
+    ).rejects.toMatchObject({ reason: 'email_taken' })
+    // Neither password signs in before the code; the second one never does after it
+    await expect(provider.signIn('twice@example.com', PASSWORD)).rejects.toMatchObject({
+      reason: 'email_not_confirmed'
+    })
+    await accounts.resendConfirmation('twice@example.com')
+    await accounts.confirmSignUp('twice@example.com', STUB_CODE)
+
+    await expect(provider.signIn('twice@example.com', SECOND)).rejects.toMatchObject({ reason: 'credentials' })
+    await expect(provider.signIn('twice@example.com', PASSWORD)).resolves.toBeDefined()
+  })
+
+  it('resets the password of an account that is confirmed only, never of one that waits for its code (I-183)', async () => {
+    await accounts.signUp({ email: 'waiting@example.com', password: PASSWORD, language: 'en' })
+
+    await accounts.forgotPassword('waiting@example.com')
+    await expect(
+      accounts.resetPassword('waiting@example.com', STUB_CODE, 'a stranger chose this')
+    ).rejects.toMatchObject({
+      reason: 'code_refused'
+    })
+    await accounts.confirmSignUp('waiting@example.com', STUB_CODE)
+
+    await expect(provider.signIn('waiting@example.com', PASSWORD)).resolves.toBeDefined()
+    await expect(provider.signIn('waiting@example.com', 'a stranger chose this')).rejects.toMatchObject({
+      reason: 'credentials'
+    })
+  })
+
   it('refuses a wrong code, a code of an account that is confirmed already, and one of nobody, alike', async () => {
     cognito.add({ email: 'wait@example.com', confirmed: false })
     cognito.add({ email: 'done@example.com' })
