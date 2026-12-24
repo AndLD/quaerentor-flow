@@ -2006,3 +2006,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Asked of the owner:** whether the bots library stays in `0.2.8`; whether the keys' advice may speak of several accounts (I-188); at which step the sign-up failed (I-183)
 - **Usage:** 5-hour 9% (resets 2026-12-24T14:10Z) · weekly 43% (resets 2026-12-29T07:00Z)
 - **Orchestrator:** its context is at 52%, over the limit of 50%: a new orchestrator, or this one after a compaction, goes on from this entry
+
+### 2026-12-24 14:03 — decision D3: the owner's answers on the twelve points
+- **The release:** everything stays in `0.2.8`. With waves the owner prefers a few big releases to many small ones, since a cut costs more than it gives.
+- **Keys of a bot (I-188):** an own key that fails does not fall back, as planned. The page hints that keys may come from several accounts: it says so as a fact, beside the provider's terms, and promises no free quota; the wording is in the issue.
+- **The service's keys for a user (13.21):** the country is a hint to the admin and not a bar, and with the switch on it no longer stops that user's test runs. It changes record 0013, where the owner had refused both.
+- **The bots library:** the author is named by default, anonymous by choice; the links; the review before publishing, off by default (25.10, 3 SP, row 28). In the [log of phase 25](../phases/phase-25-bots-library/log.md).
+- **The dashboard (I-187):** folded, as read.
+- **Decided by:** the owner. Step 10b has 66 SP left in four rows; wave 25 still waits for the owner's word
