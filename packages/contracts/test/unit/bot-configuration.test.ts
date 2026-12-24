@@ -252,6 +252,21 @@ describe("a bot's configuration", () => {
     expect(updateBotSchema.safeParse({ version: 1, configuration: owner }).success).toBe(true)
   })
 
+  it('takes a whole ending among the blocked sites, and keeps the media of Russia in unless asked (I-94)', () => {
+    const sources = { sources: [] }
+
+    expect(botSourcesSchema.parse({ ...sources, blocked: ['spam.example', '.ru', '.xn--p1ai'] }).blocked).toEqual([
+      'spam.example',
+      '.ru',
+      '.xn--p1ai'
+    ])
+    for (const wrong of ['ru', '.', '.r', '.RU', '.ru.com', '.1', 'http://.ru', '. ru'])
+      expect(botSourcesSchema.safeParse({ ...sources, blocked: [wrong] }).success).toBe(false)
+    // A bot stored before the option reads it as off
+    expect(botSourcesSchema.parse(sources).leaveOutRussia).toBe(false)
+    expect(botSourcesSchema.parse({ ...sources, leaveOutRussia: true }).leaveOutRussia).toBe(true)
+  })
+
   it('takes a post of up to 300 items, and no more (I-119)', () => {
     expect(botConfigurationSchema.parse({ ...owner, itemLimit: 300 }).itemLimit).toBe(300)
     expect(botConfigurationSchema.safeParse({ ...owner, itemLimit: 301 }).success).toBe(false)

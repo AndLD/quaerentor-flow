@@ -17,7 +17,7 @@ export default async function PostTemplatePage({
 }): Promise<JSX.Element> {
   const { locale, botId } = await params
   const { live } = await searchParams
-  await requireAccount(locale, AREA_PATH.Cabinet)
+  const account = await requireAccount(locale, AREA_PATH.Cabinet)
   const edited = await readEditedBot(botId, live !== undefined)
   if (edited === null) notFound()
   const { bot, scope } = edited
@@ -25,7 +25,7 @@ export default async function PostTemplatePage({
     <div className="mx-auto grid max-w-6xl gap-6">
       <EditorTitle bot={bot} editor="post" />
       <DraftEditor botId={bot.id} scope={scope}>
-        <PostForm bot={bot} />
+        <PostForm bot={bot} timeZone={account.timeZone} />
       </DraftEditor>
     </div>
   )

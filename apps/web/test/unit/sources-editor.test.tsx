@@ -38,7 +38,8 @@ const chosen: BotSource = {
   sourceId: site.id,
   dead: true,
   off: false,
-  found: true
+  found: true,
+  ofRussia: false
 }
 const added: BotSource = {
   kind: 'feed',
@@ -47,12 +48,15 @@ const added: BotSource = {
   sourceId: grid.id,
   dead: false,
   off: false,
-  found: false
+  found: false,
+  ofRussia: false
 }
 
-const editor = (sources: BotSource[] = [chosen], library: LibrarySource[] = [grid, site]): JSX.Element => (
-  <SourcesEditor botId={BOT_ID} initialSources={sources} library={library} />
-)
+const editor = (
+  sources: BotSource[] = [chosen],
+  library: LibrarySource[] = [grid, site],
+  leavesOut = false
+): JSX.Element => <SourcesEditor botId={BOT_ID} leavesOut={leavesOut} initialSources={sources} library={library} />
 
 const region = (name: string): BoundFunctions<typeof queries> => within(screen.getByRole('region', { name }))
 const type = (label: string, value: string): void => {
@@ -81,7 +85,8 @@ describe("the choice of a bot's sources", () => {
       name: 'old.example',
       dead: false,
       off: true,
-      found: false
+      found: false,
+      ofRussia: false
     }
     renderIn('en', editor([chosen, bare]))
 
@@ -93,6 +98,24 @@ describe("the choice of a bot's sources", () => {
     expect(library.getByText('Feed · energy · news · Ukraine')).toBeInTheDocument()
     expect(library.getByText('Site · private · does not answer')).toBeInTheDocument()
     expect(library.getByText('Added')).toBeInTheDocument()
+  })
+
+  it("says beside a source of Russia what the option does to it: the user's own is read, a found one is left out", () => {
+    const own: BotSource = { ...added, address: 'https://lenta.ru/rss', name: 'Lenta', ofRussia: true }
+    const found: BotSource = { ...chosen, address: 'rt.com', name: 'RT', ofRussia: true }
+    renderIn('en', editor([own, found, chosen], [grid, site], true))
+
+    const taken = region('This bot’s sources')
+    expect(taken.getByText(/Read even while “Leave out media from Russia” is on/)).toBeInTheDocument()
+    expect(taken.getByText(/left out while “Leave out media from Russia” is on/)).toBeInTheDocument()
+    expect(taken.getAllByText(/Leave out media from Russia/)).toHaveLength(2)
+  })
+
+  it('says nothing of Russia while the option is off', () => {
+    const own: BotSource = { ...added, address: 'https://lenta.ru/rss', name: 'Lenta', ofRussia: true }
+    renderIn('en', editor([own], [grid, site], false))
+
+    expect(screen.queryByText(/Leave out media from Russia/)).not.toBeInTheDocument()
   })
 
   it('finds an entry by words and by a tag, and says when nothing matches', () => {

@@ -13,7 +13,7 @@ import {
   SOURCE_KIND,
   TRY_SETTINGS
 } from '@quaerentor/contracts'
-import { type Clock, failed, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
+import { type Clock, failed, isOfRussia, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
 import {
   BOT_FAILURE,
   type BotDrafts,
@@ -145,7 +145,8 @@ export class BotLibrary {
         ...(entry && { sourceId: entry.id }),
         dead: entry?.feedState === FEED_STATE.Dead,
         off,
-        found: false
+        found: false,
+        ofRussia: isOfRussia(domain)
       }
     })
   }
@@ -300,7 +301,8 @@ function sitesOf(userId: string, uses: readonly BotEntry[]): BotSource[] {
             ...(isVisibleTo(entry, userId) && { sourceId: entry.id }),
             dead: false,
             off: false,
-            found
+            found,
+            ofRussia: isOfRussia(entry.address)
           }
         ]
   )

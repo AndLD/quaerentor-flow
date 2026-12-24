@@ -2,9 +2,10 @@ import { API_KEY_PROVIDER, type BotConfiguration, type BotLanguage, WIDER_SOURCE
 import { type Logger, RUN_TRIGGER, type RunTrigger } from '@quaerentor/kernel'
 import type { KeyOfRun, RunKeys } from '../../service-keys/index.js'
 import { ActiveOutlets, type OutletsOfBots } from './active-outlets.js'
-import { SourceKind, type SourceSettings } from '../domain/source-settings.js'
+import { feedSourceIdOf, SourceKind, type SourceSettings } from '../domain/source-settings.js'
 import { TEST_LOOK_BACK_HOURS, TEST_SEARCHES_PER_RUN } from '../../runs/index.js'
 import { RunSources } from './run-sources.js'
+import { RussiaRule } from '../domain/russia-rule.js'
 import { SearchFailed } from './search-failed.js'
 import type { SearcherFactory } from './searcher-factory.js'
 
@@ -76,7 +77,18 @@ export class BotSources {
       if (opened === null) enabled = enabled.filter((source) => source.kind !== SourceKind.Tavily)
     }
     const key = opened?.key ?? null
-    const outlets = new ActiveOutlets(this.outlets, bot.botId, sources.blocked, this.log)
+    // The feeds of the bot's configuration are the user's own word, so the option to leave out the media of Russia spares them (I-94)
+    const feeds = sources.sources.flatMap((source) => (source.kind === SourceKind.Rss ? source.feeds : []))
+    const ownFeeds = feeds.map(({ domain }) => feedSourceIdOf(domain))
+    const sparing = new RussiaRule(
+      sources.leaveOutRussia,
+      feeds.map(({ domain }) => domain),
+      ownFeeds
+    )
+    const outlets = new ActiveOutlets(this.outlets, bot.botId, sources.blocked, this.log, sparing)
+    const russia = sources.leaveOutRussia
+      ? new RussiaRule(true, [...feeds.map(({ domain }) => domain), ...(await outlets.chosenByHand())], ownFeeds)
+      : RussiaRule.off()
     const run = enabled.map((settings) => ({
       settings,
       searcher: this.searchers.searcherOf(settings, key, outlets, opened?.found, opened?.fetch)
@@ -85,7 +97,7 @@ export class BotSources {
       bot.trigger === RUN_TRIGGER.Test
         ? { passes: TEST_LOOK_BACK_HOURS.length, most: TEST_SEARCHES_PER_RUN }
         : undefined
-    return { sources: new RunSources(run, queries, sources.blocked, this.log, again), key }
+    return { sources: new RunSources(run, queries, sources.blocked, this.log, again, russia), key }
   }
 
   /** The sources of a run for the searches of a bot's fixed items (11.10). */

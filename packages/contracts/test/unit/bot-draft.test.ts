@@ -97,6 +97,17 @@ describe('the changes between two settings of a bot', () => {
   })
 })
 
+describe('the change of the option to leave out media from Russia', () => {
+  it('is told when it is turned on and when it is turned off, and not when it stays', () => {
+    const off: BotConfiguration = { ...live, sources: { ...live.sources, leaveOutRussia: false } }
+    const on: BotConfiguration = { ...live, sources: { ...live.sources, leaveOutRussia: true } }
+
+    expect(configurationChanges(off, on)).toEqual([{ kind: CHANGE_KIND.RussiaLeftOut }])
+    expect(configurationChanges(on, off)).toEqual([{ kind: CHANGE_KIND.RussiaKept }])
+    expect(configurationChanges(on, on)).toEqual([])
+  })
+})
+
 describe('the changes of what a bot leaves out, writes by and reads', () => {
   const excluding = { group: 'Sports', words: ['football'] }
 

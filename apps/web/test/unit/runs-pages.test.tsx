@@ -286,6 +286,7 @@ describe('the page of a run', () => {
       ...detail,
       problems: {
         webLeftOut: true,
+        leftOutOfRussia: 3,
         failedSources: [{ source: 'tavily', reason: 'Tavily answered 401' }],
         leftOutItems: [{ item: 'Rates: {USD}', reason: 'api.example answered 500' }],
         footerFallbacks: [{ channel: '@energy', reason: 'the text repeats an earlier one' }],
@@ -296,6 +297,7 @@ describe('the page of a run', () => {
 
     const problems = screen.getByRole('region', { name: 'What the run went without' })
     expect(problems).toHaveTextContent('This test run left out the web search (Tavily)')
+    expect(problems).toHaveTextContent('3 links were left out because the media is from Russia')
     expect(problems).toHaveTextContent('The source “tavily” failed: Tavily answered 401')
     expect(problems).toHaveTextContent('The fixed item “Rates: {USD}” was left out: api.example answered 500')
     expect(problems).toHaveTextContent('The footer line for @energy shows its spare text: the text repeats')

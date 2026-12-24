@@ -586,6 +586,7 @@ export {
   type RequestSecretStatus
 } from './bots/fixed-item-editor.js'
 export {
+  blockedSiteSchema,
   botSourcesSchema,
   GOOGLE_NEWS_RSS_URL,
   insecureFeedsOf,

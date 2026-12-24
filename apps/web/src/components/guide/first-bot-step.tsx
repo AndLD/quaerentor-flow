@@ -15,6 +15,7 @@ import { markSetup } from '@/lib/setup/mark'
 
 interface FirstBotStepProps {
   language: string
+  timeZone: string
   botLimit: Limit
   mode: TestMode
   ownKey: boolean
@@ -24,7 +25,7 @@ interface FirstBotStepProps {
  * The bot of the first setup (task 21.5): a sentence that the model makes a bot of (21.9), or an example. Where a test run can be made now,
  * the press that makes an example's bot runs it; otherwise the setup offers the run, which says why it cannot.
  */
-export function FirstBotStep({ language, botLimit, mode, ownKey }: FirstBotStepProps): JSX.Element {
+export function FirstBotStep({ language, timeZone, botLimit, mode, ownKey }: FirstBotStepProps): JSX.Element {
   const t = useTranslations('Guide.examples')
   const router = useRouter()
   const [api] = useState(() => createApiClient())
@@ -45,9 +46,10 @@ export function FirstBotStep({ language, botLimit, mode, ownKey }: FirstBotStepP
   }
   return (
     <>
-      <IdeaCard mode={mode} ownKey={ownKey} botLimit={botLimit} offersTest onCreated={stay} />
+      <IdeaCard mode={mode} ownKey={ownKey} botLimit={botLimit} timeZone={timeZone} offersTest onCreated={stay} />
       <NewBotForm
         language={language}
+        timeZone={timeZone}
         botLimit={botLimit}
         examples={TOPIC_EXAMPLES.map((id) => ({
           id,

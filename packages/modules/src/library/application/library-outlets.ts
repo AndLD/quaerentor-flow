@@ -9,6 +9,6 @@ export class LibraryOutlets implements OutletsOfBots {
   async activeOf(botId: string): Promise<ActiveOutlet[]> {
     return (await this.outlets.ofBot(botId))
       .filter(({ visibility }) => visibility !== LIBRARY_VISIBILITY.Rejected)
-      .map(({ domain, feedUrl }) => ({ domain, ...(feedUrl !== null && { feedUrl }) }))
+      .map(({ domain, feedUrl, found }) => ({ domain, ...(feedUrl !== null && { feedUrl }), byHand: !found }))
   }
 }
