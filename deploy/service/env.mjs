@@ -29,6 +29,8 @@ export const OPTIONAL = Object.freeze([
   'LOG_LEVEL',
   'SEARCH_CONSOLE_CODE',
   'SEARCH_INDEXING',
+  'SERVICE_CANDIDATES_CLEANUP_DAYS',
+  'SERVICE_CANDIDATES_CLEANUP_ENABLED',
   'SERVICE_TELEGRAM_BOT_NAME',
   'SERVICE_TELEGRAM_BOT_TOKEN',
   'SUPPORT_URL',
@@ -50,6 +52,16 @@ const PASTED = Object.freeze([
   'COGNITO_ADMIN_ACCESS_KEY_ID',
   'COGNITO_ADMIN_SECRET_ACCESS_KEY'
 ])
+
+/**
+ * The runner's clean-up of the candidate records (I-116, I-176) under the names of the service, for the names the runner reads. The VM's process
+ * reads CANDIDATES_CLEANUP_ENABLED and CANDIDATES_CLEANUP_DAYS of the same environment, so the service's own names carry the values and the
+ * runner's names exist only in the file written here; a name that is not in an example file of an app never reaches that app (service.sh).
+ */
+const CLEANUP = Object.freeze({
+  SERVICE_CANDIDATES_CLEANUP_ENABLED: 'CANDIDATES_CLEANUP_ENABLED',
+  SERVICE_CANDIDATES_CLEANUP_DAYS: 'CANDIDATES_CLEANUP_DAYS'
+})
 
 const tidied = (env) => ({ ...env, ...Object.fromEntries(PASTED.map((name) => [name, env[name]?.trim()])) })
 
@@ -90,7 +102,12 @@ export function serviceValues(exampleText, env) {
   if (env.SEARCH_INDEXING && env.SEARCH_INDEXING !== 'on') throw new Error('SEARCH_INDEXING is on or not set')
   if (env.SEARCH_CONSOLE_CODE && !/^[A-Za-z0-9_-]{20,100}$/.test(env.SEARCH_CONSOLE_CODE))
     throw new Error('SEARCH_CONSOLE_CODE is the token of the record, without google-site-verification=')
-  const values = names.filter((name) => env[name]).map((name) => `${name}=${env[name]}\n`)
+  // The runner refuses to start with any other value, so the deployment refuses it first
+  if (env.SERVICE_CANDIDATES_CLEANUP_ENABLED && !['true', 'false'].includes(env.SERVICE_CANDIDATES_CLEANUP_ENABLED))
+    throw new Error('SERVICE_CANDIDATES_CLEANUP_ENABLED is true, false or not set')
+  if (env.SERVICE_CANDIDATES_CLEANUP_DAYS && !/^[1-9][0-9]{0,5}$/.test(env.SERVICE_CANDIDATES_CLEANUP_DAYS))
+    throw new Error('SERVICE_CANDIDATES_CLEANUP_DAYS is a whole number of days, such as 30')
+  const values = names.filter((name) => env[name]).map((name) => `${CLEANUP[name] ?? name}=${env[name]}\n`)
   // With the pool's address the API turns the sign-in with Google on, and needs the site's own address, which the pool sends it back to:
   // derived from the domain, so that no second value can disagree with it
   if (env.COGNITO_DOMAIN) values.push(`SITE_URL=https://${env.SITE_DOMAIN}\n`)
