@@ -113,6 +113,18 @@ describe("the API's bots library (task 25.1)", () => {
     expect(await database.botProfile.count()).toBe(0)
   })
 
+  it('says that no image can be kept where no file storage is set, and refuses one with 503 (task 25.2)', async () => {
+    const bot = await create(ANN)
+
+    expect(botProfileSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}/profile`)).body).imagesAvailable).toBe(false)
+    expect(
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile/images/image`, {
+        image: Buffer.from([0xff, 0xd8, 0xff]).toString('base64')
+      })
+    ).toMatchObject({ status: 503, body: { code: API_ERROR_CODE.FilesUnavailable } })
+    expect(await database.botProfile.count()).toBe(0)
+  })
+
   it('shows an owner a profile that is not published, with nothing set, until they change it', async () => {
     const bot = await create(ANN)
 

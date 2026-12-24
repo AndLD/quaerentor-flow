@@ -53,6 +53,13 @@ export interface BotsLibraryStore {
   saveProfile(userId: string, botId: string, change: ProfileChange, at: Date): Promise<boolean>
   /** A bot that is public by the one rule, whoever asks; nothing for any other bot. */
   publicBot(botId: string): Promise<StoredPublicBot | null>
+  /**
+   * A bot of the user as the public would read it, public or not (its author's name as it stands, a day for the publishing it has not had yet);
+   * nothing for a bot of another user or a deleted one.
+   */
+  previewBot(userId: string, botId: string, now: Date): Promise<StoredPublicBot | null>
+  /** The tags (as keys) of each public bot of the users other than this one, so that the settings of a bot suggest what others use. */
+  publicTagKeys(userId: string): Promise<readonly (readonly string[])[]>
 }
 
 /** What a bot has been liked and copied: the counts of the bots library. */

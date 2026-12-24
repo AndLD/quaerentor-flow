@@ -604,6 +604,7 @@ describe('the data of an account', () => {
       const real = new PrismaErasureStore(database)
       await erasureOf({
         avatarKeyOf: (userId) => real.avatarKeyOf(userId),
+        botImageKeysOf: (userId) => real.botImageKeysOf(userId),
         erase: () => Promise.reject(new Error('stopped'))
       }).eraseDue()
       expect(await database.user.count({ where: { id: ANN } })).toBe(1)

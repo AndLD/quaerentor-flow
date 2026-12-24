@@ -59,9 +59,20 @@ export const botProfileSchema = z.object({
   /** What keeps the bot from being published or from being seen, none when nothing does. */
   blockedBy: z.enum(Object.values(PUBLISH_BLOCK)).nullable(),
   /** The name the page would show as the author's: the account's name, never its email; none when the user has none. */
-  authorName: z.string().nullable()
+  authorName: z.string().nullable(),
+  /** Whether the service keeps files: with no file storage no image can be set, and the page offers the colours alone (task 25.2). */
+  imagesAvailable: z.boolean()
 })
 export type BotProfile = z.infer<typeof botProfileSchema>
+
+/** The two pictures of a profile: the image beside the name, and the cover over the card and the page (task 25.2). */
+export const BOT_IMAGE_SLOT = { Image: 'image', Cover: 'cover' } as const
+export type BotImageSlot = (typeof BOT_IMAGE_SLOT)[keyof typeof BOT_IMAGE_SLOT]
+export const botImageSlotSchema = z.enum(Object.values(BOT_IMAGE_SLOT))
+
+/** The tags that other public bots use, the most used first: what the settings of a bot suggest (task 25.2). */
+export const tagSuggestionsSchema = z.object({ tags: z.array(z.string()) })
+export type TagSuggestions = z.infer<typeof tagSuggestionsSchema>
 
 /** A change of the profile; the images are changed by their own routes (task 25.2). */
 export const updateBotProfileSchema = z
