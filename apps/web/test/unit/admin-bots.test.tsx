@@ -317,6 +317,19 @@ describe("a bot's page", () => {
     expect(screen.queryByRole('heading', { name: 'Runs' })).not.toBeInTheDocument()
   })
 
+  it('shows a dash for a bot that has no tags', async () => {
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        data: path.endsWith('/runs') ? { runs: [] } : detail({}, { tags: [] }),
+        response: { status: 200 }
+      })
+    )
+
+    renderIn('en', await BotPage({ params: params() }))
+
+    expect(screen.getByText('Tags in the bots library: —')).toBeInTheDocument()
+  })
+
   it('shows an owner with no email by their id, and the reason of a pause', async () => {
     mockGet.mockImplementation((path: string) =>
       Promise.resolve({

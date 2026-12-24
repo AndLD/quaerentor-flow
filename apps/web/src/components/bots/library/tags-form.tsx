@@ -33,7 +33,8 @@ export function TagsForm({ bot, suggested }: { bot: Bot; suggested: readonly str
     setTyped('')
     setTags(added.tags)
   }
-  const shown = suggestionsFor(suggested, tags, typed)
+  // A bot that has all the tags it may have is offered no more
+  const shown = tags.length >= MAX_TAGS_OF_A_BOT ? [] : suggestionsFor(suggested, tags, typed)
 
   return (
     <form

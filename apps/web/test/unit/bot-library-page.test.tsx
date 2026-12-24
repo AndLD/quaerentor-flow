@@ -104,6 +104,51 @@ describe('the tags in the settings of a bot (task 25.2)', () => {
   })
 })
 
+describe('the tags field of the settings (task 25.2)', () => {
+  const tagged = (tags: string[]): ReactElement => (
+    <TagsForm bot={{ ...richBot, configuration: { ...richBot.configuration, tags } }} suggested={['news']} />
+  )
+
+  it('does nothing for Enter on an empty field or another key, and keeps the field off for a bot that has all the tags it may have', () => {
+    stubApi({})
+    const { unmount } = renderIn('en', tagged(['News']))
+    const field = screen.getByLabelText('New tag')
+
+    fireEvent.keyDown(field, { key: 'Enter' })
+    fireEvent.change(field, { target: { value: 'sport' } })
+    fireEvent.keyDown(field, { key: 'a' })
+    expect(screen.getByRole('list', { name: 'The tags of this bot' })).toHaveTextContent('News')
+    expect(screen.queryByText('sport', { selector: 'span' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Add' })).toBeEnabled()
+    unmount()
+
+    const full = Array.from({ length: 10 }, (_unused, index) => `tag ${String(index)}`)
+    renderIn('en', tagged(full))
+    expect(screen.getByLabelText('New tag')).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /^\+ / })).toBeNull()
+  })
+
+  it('says a bot has at most ten tags, where the tenth was added and another is typed', () => {
+    stubApi({})
+    const nine = Array.from({ length: 9 }, (_unused, index) => `tag ${String(index)}`)
+    renderIn('en', tagged(nine))
+
+    fireEvent.change(screen.getByLabelText('New tag'), { target: { value: 'tenth' } })
+    press('Add')
+    fireEvent.change(screen.getByLabelText('New tag'), { target: { value: 'eleventh' } })
+    fireEvent.keyDown(screen.getByLabelText('New tag'), { key: 'Enter' })
+
+    expect(screen.getByLabelText('New tag')).toHaveAccessibleDescription('A bot has at most 10 tags.')
+  })
+
+  it('says there are none for a bot without tags', () => {
+    stubApi({})
+    renderIn('en', tagged([]))
+
+    expect(screen.getByText('The bot has no tags yet.')).toBeVisible()
+  })
+})
+
 describe('the public profile of a bot in the cabinet (task 25.2)', () => {
   it('asks what everyone will see before the first publishing, names the author, and publishes after the user agrees', async () => {
     const asked = stubApi({
@@ -288,5 +333,57 @@ describe('the public profile of a bot in the cabinet (task 25.2)', () => {
     expect(screen.getByTestId('no-images')).toHaveTextContent('no file storage is set up')
     expect(screen.queryByLabelText(/Choose a picture/)).toBeNull()
     expect(screen.getByLabelText('Blue')).toBeInTheDocument()
+  })
+
+  it('takes the colour of the cover away, and takes each picture away by its own button', async () => {
+    const asked = stubApi({
+      [`PUT ${PROFILE}`]: () =>
+        json(profile({ image: '/api/files/bot-images/a.jpg', coverImage: '/api/files/bot-images/c.jpg' })),
+      [`DELETE ${PROFILE}/images/image`]: () => json(profile({ coverImage: '/api/files/bot-images/c.jpg' })),
+      [`DELETE ${PROFILE}/images/cover`]: () => json(profile())
+    })
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({
+          coverColor: 'blue',
+          image: '/api/files/bot-images/a.jpg',
+          coverImage: '/api/files/bot-images/c.jpg'
+        })}
+      />
+    )
+
+    press('No colour')
+    await waitFor(() => {
+      expect(asked[0]).toMatchObject({ body: { coverColor: null } })
+    })
+    await screen.findByText('Saved.')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove' })[0] as HTMLElement)
+    await waitFor(() => {
+      expect(asked[1]).toMatchObject({ method: 'DELETE', path: `${PROFILE}/images/image` })
+    })
+    await screen.findAllByText('Saved.')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove' }).at(-1) as HTMLElement)
+    await waitFor(() => {
+      expect(asked[2]).toMatchObject({ method: 'DELETE', path: `${PROFILE}/images/cover` })
+    })
+  })
+
+  it('shows no picture for a file that cannot be read, and a choice of none changes nothing', () => {
+    const asked = stubApi({})
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({ image: '/api/files/bot-images/lost.jpg', coverImage: '/api/files/bot-images/c.jpg' })}
+      />
+    )
+    const [lost] = document.querySelectorAll('img')
+
+    fireEvent.error(lost as HTMLImageElement)
+    expect(document.querySelectorAll('img')).toHaveLength(1)
+    fireEvent.change(screen.getAllByLabelText(/Choose another/)[0] as HTMLElement, { target: { files: [] } })
+    expect(asked).toEqual([])
   })
 })
