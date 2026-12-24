@@ -1,5 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common'
 import { API_ERROR_CODE, BOT_REVIEW_STATE, PUBLISH_BLOCK } from '@quaerentor/contracts'
+import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE } from '../../../src/bots-library/application/bots-library.js'
 import type { BotsLibraryStore, BotWithProfile } from '../../../src/bots-library/application/bots-library-store.js'
 import { LIBRARY_COUNTS } from '../../../src/bots-library/application/library-counts.js'
@@ -117,6 +118,80 @@ describe('the owner of a bot changing its public profile (task 25.1)', () => {
 
     expect(off.saved).toEqual([{ published: true, publishedAt: at }])
     expect(on.saved).toEqual([{ published: true }])
+  })
+})
+
+describe('the profile and the public view of a bot, by the service (task 25.1)', () => {
+  it('tells the owner the paths of the pictures that the profile has', async () => {
+    const { library } = libraryOf(
+      stored({ profile: { imageKey: 'bot-images/a.jpg', coverImageKey: 'bot-images/b.jpg' } })
+    )
+
+    expect(await library.profileOf(USER, BOT)).toMatchObject({
+      ok: true,
+      value: { image: '/api/files/bot-images/a.jpg', coverImage: '/api/files/bot-images/b.jpg' }
+    })
+  })
+
+  it('finds nothing by a text that is not an id', async () => {
+    const { library } = libraryOf(stored())
+
+    expect(await library.profileOf(USER, 'x')).toEqual({ ok: false, error: PROFILE_FAILURE.NotFound })
+    expect(await library.update(USER, 'x', { description: 'y' })).toEqual({
+      ok: false,
+      error: PROFILE_FAILURE.NotFound
+    })
+    expect(await library.publicBot('x')).toBeNull()
+  })
+
+  it('shows the feeds that its live settings read and the sites of its set, and the likes it has, none when the counts have none', async () => {
+    const configuration = {
+      ...ownerConfiguration,
+      sources: {
+        ...ownerConfiguration.sources,
+        sources: [
+          {
+            id: 'rss',
+            kind: 'rss',
+            enabled: true,
+            maxCandidates: 10,
+            feeds: [
+              { domain: 'live.example', url: 'https://live.example/rss#top' },
+              { domain: 'plain.example', url: 'http://plain.example/rss' }
+            ]
+          }
+        ]
+      }
+    }
+    const store: BotsLibraryStore = {
+      profileOf: () => Promise.resolve(null),
+      saveProfile: () => Promise.resolve(false),
+      publicBot: () =>
+        Promise.resolve({
+          id: BOT,
+          name: 'News',
+          configuration,
+          profile: { ...stored().profile, published: true, publishedAt: at },
+          author: { name: 'Ann', avatarKey: null }
+        })
+    }
+    const sources = [
+      { kind: 'feed', address: 'https://live.example/rss', name: 'Live' },
+      { kind: 'feed', address: 'http://plain.example/rss', name: 'Plain' },
+      { kind: 'feed', address: 'https://draft.example/rss', name: 'Draft' },
+      { kind: 'domain', address: 'site.example', name: 'Site' }
+    ] as const
+    const library = new BotsLibrary(
+      store,
+      { of: () => Promise.resolve(new Map()) },
+      { of: () => Promise.resolve([...sources]) },
+      { now: () => at }
+    )
+
+    const view = await library.publicBot(BOT)
+
+    expect(view?.likes).toBe(0)
+    expect(view?.settings.sources.map(({ name }) => name)).toEqual(['Live', 'Plain', 'Site'])
   })
 })
 
