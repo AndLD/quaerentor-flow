@@ -109,8 +109,11 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
   of its own; production asks AWS for production access once the domain is verified.
 - Until then, and in development for good (Q33), SES stays in its sandbox and sends only to verified addresses; production's pool uses
   Cognito's own sender (50 a day) until SES is out of the sandbox.
-- Bounces and complaints come back through SES's event notifications to the API, which writes the email log and stops sending to an address
-  that bounces; "bounces or complaints rising" is an admin notification.
+- Bounces and complaints come back through SES's event notifications (a configuration set to SNS, and the API's route guarded by a secret) to the
+  API, which writes the email log; **SES's own suppression list, set for bounces and complaints, stops the sending** to an address that bounced
+  or complained (the API keeps no list of its own); "bounces or complaints rising" is an admin notification.
+- The API sends with the key of an IAM user that may send from the one address and nothing else (the server is not in AWS, so it has no role), made
+  with the rest of SES by the infrastructure as code ([16.7](../../phases/phase-16-service-hosting/16.7.md)).
 
 ### How the API checks a request
 
