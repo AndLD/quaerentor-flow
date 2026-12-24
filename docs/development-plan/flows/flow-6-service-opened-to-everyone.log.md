@@ -2190,3 +2190,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-24 20:20 — decision D1: the preview of 25.2 goes to the worker of 25.5
 - **Choice:** 25.5 is the smallest unit of row 27 and works on the same card and page; it adds the preview and the link "See it in the library" to the bot's profile in the cabinet · **Decided by:** orchestrator; the worker's advice had no name for it
 - **For the note of `0.2.8`:** the pictures of the bots need `FILES_*` set on production; without it the page offers the colours only
+
+### 2026-12-24 20:32 — step 10b ended: partial
+- **Unit:** 13.20
+- **Status:** done, #675 (d18a696d) merged, its tree equal to its branch, the required checks green
+- **Deviation:** no Opus review, since it adds no permission and changes no guard; accepted, the routes use `users.view` and `users.manage` (D1). The filter by several tags lists the users who hold all of them, the worker's reading (D1, taken)
+- **For 25.10:** the port `USER_TAG_READER` (`tagsOf`, `all`) in `packages/modules/src/user-tags`
+- **Seen:** the machine's load reached 60 to 80 with six workers, and the push hook's integration tests ran out of their 30 s of setting up
