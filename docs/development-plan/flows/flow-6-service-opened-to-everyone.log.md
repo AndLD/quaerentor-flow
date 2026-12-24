@@ -2038,3 +2038,44 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** a picker of emoji for the icons of a bot's template (I-190, 3 SP) and the bot renamed in its title instead of a form (I-191, 2 SP), in `0.2.8` as the owner asked · **Decided by:** the owner
 - **Map:** both need nothing and join row 28, beside 25.8 and 25.10, since rows 25 to 27 hold six units already. Step 10b has 73 SP left; row 25 still waits for the owner's word
 - **By the orchestrator:** the picker is on the emoji of a fixed item too; on a touch screen the pencil is always seen, since nothing hovers there
+
+### 2026-12-24 14:46 — running
+- **Session:** local_1f8387fa-68de-4985-be73-fa9eb858de39, the same orchestrator after a compaction, its context at 22%
+- **Mode:** seamless · **Steps:** by waves, from row 25
+- **The owner's word:** "Continue flow 6", after "Okay, start wave 25": rows 25 to 29 run; the cut of `0.2.8` (10c) still waits for a word of its own
+- **Usage before:** 5-hour 15% (resets 2026-12-24T14:10:00Z) · weekly 44% (resets 2026-12-29T07:00:00Z)
+
+### 2026-12-24 14:46 — decision D0: wave 25 started: I-181, I-182, I-183, I-184, I-186, 25.1
+- **Units:** I-181, I-182, I-183, I-184, I-186, 25.1 (14 SP)
+- **Gate:** 25% of the 5-hour window and 4% of the weekly in all; GO, all six fit
+- **Asked of the workers beyond their files:** an Opus review for I-183 and 25.1; the one migration of the row is 25.1's
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-181
+- **Executor:** session · **Worker:** `local_0cf66e68-9688-424d-9a28-9bde4d21cf4b` (f6-r25-i-181) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-182
+- **Executor:** session · **Worker:** `local_de7edc64-9da1-4129-90a0-b396d2488a8b` (f6-r25-i-182) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-183
+- **Executor:** session · **Worker:** `local_0a56ed09-4a30-4d30-bb31-6a93ab6327da` (f6-r25-i-183) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-184
+- **Executor:** session · **Worker:** `local_d9b71939-338d-406c-b77f-7013c798ae8e` (f6-r25-i-184) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-186
+- **Executor:** session · **Worker:** `local_c88f449e-40f1-485f-abe2-32a898701ac1` (f6-r25-i-186) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** 25.1
+- **Executor:** session · **Worker:** `local_455d567c-e729-45b5-989f-fd5a3c46f7ab` (f6-r25-25-1) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
