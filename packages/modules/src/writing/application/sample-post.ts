@@ -48,6 +48,17 @@ const SAMPLES: Readonly<Record<BotLanguage, Sample>> = {
     ],
     itemSummary: 'What the item says, in short.',
     summary: 'here the language model tells what matters most in a sentence or two.'
+  },
+  [BOT_LANGUAGE.Russian]: {
+    items: [
+      {
+        text: 'Пример: изменения коснутся 120 тысяч человек с 1 января',
+        highlights: [number('120 тысяч'), date('1 января')]
+      },
+      { text: 'Пример ещё одной находки этой темы', highlights: [] }
+    ],
+    itemSummary: 'Краткое содержание находки.',
+    summary: 'здесь языковая модель одним-двумя предложениями расскажет о самом важном.'
   }
 }
 

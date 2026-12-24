@@ -11,6 +11,8 @@ export const NOTICE_PARALLEL = 20
 export interface NoticeText {
   readonly uk: string
   readonly en: string
+  /** Written when an admin wrote it: a person in Russian reads the Ukrainian text without it. */
+  readonly ru?: string | undefined
 }
 
 /** What a notice of one id is told as: the same for a person each time it is sent, so that it reaches them once. */
@@ -29,8 +31,8 @@ export class Notices {
   }
 
   /** Tells every active account; how many were handed the notice. A notice of the same id told again adds nothing for those who have it. */
-  send(id: string, { uk, en }: NoticeText): Promise<number> {
-    return this.tellAll(NOTIFICATION_KIND.AdminNotice, { uk, en }, noticeKeyOf(id))
+  send(id: string, { uk, en, ru }: NoticeText): Promise<number> {
+    return this.tellAll(NOTIFICATION_KIND.AdminNotice, { uk, en, ...(ru !== undefined && { ru }) }, noticeKeyOf(id))
   }
 
   /**

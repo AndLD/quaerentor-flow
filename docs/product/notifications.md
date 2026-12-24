@@ -33,7 +33,7 @@ Grouped as the settings group them:
 - a new user; a person on the waiting list; the user cap reached;
 - scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident);
 - a free tier near its limit; a resource near its limit (the database's space, the machine's memory or disk);
-- a data request blocked by the guards;
+- a data request blocked by the guards ([data requests](./data-requests.md)): the domain and the reason in words; at most 10 such notices a day, then one that says how many more domains there were;
 - many failed sign-ins on one account (10 refused sign-ins of one email within 15 to 30 minutes, a wrong password or the identity provider's own limit; told once while the refusals go on, and again when many come after a whole 15 minutes with none; at most 5 accounts are told of in 15 minutes; the notice names the account by its id, never an email or an address of the network, and an email with no account is told to no one); roles given or taken;
 - email bounces or complaints rising;
 - a backup or a certificate renewal failed; the domain near its end;
@@ -51,7 +51,7 @@ Users have the cabinet and their email, and in Telegram only the post of a diges
   (the database's space, the queue's memory); a key of the service at 80% of its cap or more; a role given or taken;
 - **blue:** a person on the waiting list; the user cap reached.
 
-What goes on is told once, and once more in green when it ends: in the chat, and in the bell of the admins who were told of it, in both languages.
+What goes on is told once, and once more in green when it ends: in the chat, and in the bell of the admins who were told of it, in each language.
 A check of a key or of the Telegram bot that fails because nothing answers (the network, Telegram's servers) is told only when the look after it, 15
 minutes later, fails too; one that is refused (a key or a token that is not known) is told at once. The service's requests to Telegram that
 get no answer at all are asked again once, at once, for what changes nothing there (the bot's own check and its long poll), and never for a

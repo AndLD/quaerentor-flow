@@ -56,13 +56,13 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 5b | tasks | `14.4`, `14.7`, `14.12`, `14.13`, `13.16`, `14.9`, `I-169`, `I-170` | 4i | — | 14 | 3% | Sonnet 5.5 at high effort | ✅ |
 | 5c | tasks | `14.2` | 5 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ✅ |
 | 6 | cut | `0.2.5` | 5b, 5c | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 7 | tasks | `13.6`, `13.13`, `13.14`, `I-154` | 6 | — | 12 | 2.5% | Sonnet 5.5 at high effort | 🟡 |
+| 7 | tasks | `13.6`, `13.13`, `13.14`, `I-154` | 6 | — | 12 | 2.5% | Sonnet 5.5 at high effort | ✅ |
 | 7b | tasks | `13.10`, `13.11`, `13.12`, `21.15` | 6 | — | 14 | 3.5% | Sonnet 5.5 at high effort | ✅ |
 | 7c | tasks | `14.6`, `14.10`, `14.11` | 6 | — | 13 | 3.3% | Sonnet 5.5 at high effort | ✅ |
-| 7d | tasks | `I-114`, `I-115`, `I-116`, `I-105`, `I-124`, `I-171` | 6 | — | 12 | 3% | Sonnet 5.5 at high effort | 🟡 |
-| 8 | cut | `0.2.6` | 7, 7b, 7c, 7d | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 9 | tasks | `I-92`, `I-94`, `I-91`, `I-118`, `I-121`, `I-172`, `I-173`, `I-166`, `I-175` | 8 | — | 18 | 4.5% | Sonnet 5.5 at high effort | ⬜ |
-| 10 | cut | `0.2.7` | 9 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 7d | tasks | `I-114`, `I-115`, `I-116`, `I-105`, `I-124`, `I-171` | 6 | — | 12 | 3% | Sonnet 5.5 at high effort | ✅ |
+| 8 | cut | `0.2.6` | 7, 7b, 7c, 7d | — | 1 | 0.7% | Sonnet 5.5 | ✅ |
+| 9 | tasks | `I-92`, `I-94`, `I-91`, `I-172`, `I-173`, `I-175`, `I-176`, `I-177` | 8 | — | 17 | 4.25% | Sonnet 5.5 at high effort | ✅ |
+| 10 | cut | `0.2.7` | 9 | — | 1 | 0.7% | Sonnet 5.5 | 🟡 |
 | 11 | tasks | `16.7` | 10 | one sitting of the owner in AWS | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 12 | tasks | `21.17`, `16.9` | 11 | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 

@@ -34,7 +34,10 @@ type Values = Readonly<Record<string, Readonly<Record<Locale, string>>>>
 const valuesOf = (sections: readonly TextSection[], set: SiteTexts): Values =>
   Object.fromEntries(
     sections.flatMap(({ entries }) =>
-      entries.map(({ key, shipped }) => [key, { uk: set[key]?.uk ?? shipped.uk, en: set[key]?.en ?? shipped.en }])
+      entries.map(({ key, shipped }) => [
+        key,
+        { uk: set[key]?.uk ?? shipped.uk, en: set[key]?.en ?? shipped.en, ru: set[key]?.ru ?? shipped.ru }
+      ])
     )
   )
 
@@ -75,7 +78,7 @@ export function TextsEditor({
   )
   const change = (key: string, locale: Locale, text: string): void => {
     edited()
-    setValues((before) => ({ ...before, [key]: { uk: '', en: '', ...before[key], [locale]: text } }))
+    setValues((before) => ({ ...before, [key]: { uk: '', en: '', ru: '', ...before[key], [locale]: text } }))
   }
   return (
     <form

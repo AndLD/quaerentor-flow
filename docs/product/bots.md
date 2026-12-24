@@ -125,7 +125,17 @@ The owner may **hand a bot over** to another user, who then owns it.
 
 ## Language
 
-- A bot writes its post in **Ukrainian or English**. A new bot takes its user's language, and the user may switch it.
+- A bot writes its post in **Ukrainian, English or Russian**. A new bot takes its user's language, and the user may switch it. A bot in Russian
+  reads the edition of Google News for Ukraine in Russian (`hl=ru`, `gl=UA`, `ceid=UA:ru`), and its first template says "Главное за {date}" and "Коротко:".
+  Its language check is that of Ukrainian turned about: the letters only Ukrainian has (і, ї, є, ґ) are the sign, as ё, ы, э, ъ are for a bot in
+  Ukrainian, whose check does not change. The notes on the language are for the check of a bot in Ukrainian or in Russian.
+- **Leave out media from Russia (I-94)** is an option of every bot, off until its user turns it on ([what it does](./search.md#the-search-run)).
+  The making of a bot (the form of a name and a topic, and the proposal from a sentence, in the first setup too) **offers it when the bot is in Russian and
+  the user is from Ukraine**. The account holds no country, so the sign is the time zone (Europe/Kyiv and its other names): the account's when its
+  user chose another than the one every account starts with, else the browser's; no address of the network is looked up. Everybody finds it
+  later on the bot's page of sources, whatever the language of the bot and the place of the user, with the same words, and a bot whose language turns
+  Russian in its settings gets a hint that leads there, under the same rule. The field of **blocked sites** is shown in the making of a bot too, closed at first,
+  and takes a whole ending such as `.ru` besides a domain.
 - A new bot starts on the **default schedule** of the service: one run a day at 09:00 in its time zone, unless an admin set other times ([the defaults](./administration.md#the-pages-of-the-admin-area)). A change of the default reaches the bots made after it only; a bot that exists keeps its schedule, which its user edits.
 - The language is a setting of its own, with a pack per language: the prompt, the language check and the formats of dates and numbers. More
   languages are in the [backlog](./backlog.md).

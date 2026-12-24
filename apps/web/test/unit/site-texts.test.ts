@@ -64,12 +64,20 @@ describe('the texts that an admin set over the messages (task 14.10)', () => {
     expect(first?.shipped.uk).not.toBe(first?.shipped.en)
   })
 
-  it('offers the questions the web app ships with, in both languages', () => {
+  it('offers the questions the web app ships with, in each language', () => {
     const questions = shippedQuestions()
     expect(questions).toHaveLength(Object.keys(messages.en.Landing.questions).length - 1)
     expect(questions[0]).toEqual({
-      question: { uk: messages.uk.Landing.questions.what.question, en: messages.en.Landing.questions.what.question },
-      answer: { uk: messages.uk.Landing.questions.what.answer, en: messages.en.Landing.questions.what.answer }
+      question: {
+        uk: messages.uk.Landing.questions.what.question,
+        en: messages.en.Landing.questions.what.question,
+        ru: messages.ru.Landing.questions.what.question
+      },
+      answer: {
+        uk: messages.uk.Landing.questions.what.answer,
+        en: messages.en.Landing.questions.what.answer,
+        ru: messages.ru.Landing.questions.what.answer
+      }
     })
   })
 })

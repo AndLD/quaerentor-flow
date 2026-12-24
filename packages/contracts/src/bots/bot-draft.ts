@@ -97,6 +97,8 @@ export const CHANGE_KIND = {
   BlockedAdded: 'blocked_added',
   BlockedRemoved: 'blocked_removed',
   OutletsChanged: 'outlets_changed',
+  RussiaLeftOut: 'russia_left_out',
+  RussiaKept: 'russia_kept',
   FixedItemAdded: 'fixed_item_added',
   FixedItemRemoved: 'fixed_item_removed',
   FixedItemChanged: 'fixed_item_changed',
@@ -248,7 +250,10 @@ function sourceChanges(from: BotConfiguration, to: BotConfiguration): Configurat
     ...from.sources.blocked
       .filter((domain) => !blocked.now.has(domain))
       .map((domain) => change(CHANGE_KIND.BlockedRemoved, { subject: domain })),
-    ...(same(from.sources.outlets, to.sources.outlets) ? [] : [change(CHANGE_KIND.OutletsChanged)])
+    ...(same(from.sources.outlets, to.sources.outlets) ? [] : [change(CHANGE_KIND.OutletsChanged)]),
+    ...(from.sources.leaveOutRussia === to.sources.leaveOutRussia
+      ? []
+      : [change(to.sources.leaveOutRussia ? CHANGE_KIND.RussiaLeftOut : CHANGE_KIND.RussiaKept)])
   ]
 }
 

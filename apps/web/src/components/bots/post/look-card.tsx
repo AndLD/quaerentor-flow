@@ -78,8 +78,8 @@ export function LookCard({
           </div>
         </div>
       )}
-      {/* The notes are of the language check, which only a bot that writes in Ukrainian has */}
-      {language === BOT_LANGUAGE.Ukrainian && (
+      {/* The notes are of the language check, which a bot that writes in Ukrainian or in Russian has */}
+      {(language === BOT_LANGUAGE.Ukrainian || language === BOT_LANGUAGE.Russian) && (
         <TextAreaField
           name="languageNotes"
           label={t('languageNotes')}

@@ -83,7 +83,10 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-88](./I-88.md) | The messages of the alarm chat look alike, whether the service is down or works again | Unclassified | 1 | — |
 | [I-89](./I-89.md) | Every text of the website can be selected, the names of buttons and menus too | Unclassified | 2 | — |
 | [I-90](./I-90.md) | The alarm chat is not told of a deployment, a disk that fills up, a certificate or domain that runs out, or a server that wants a restart | Unclassified | 3 | — |
+| [I-91](./I-91.md) | The website, its emails and its sign-in are in Ukrainian and English only, while some of the invited testers rely on Russian | Unclassified | 5 | — |
+| [I-92](./I-92.md) | A bot cannot write its posts in Russian | Unclassified | 3 | — |
 | [I-93](./I-93.md) | Nothing tells a user that the texts of the post's template must be in the language of the bot | Unclassified | 1 | — |
+| [I-94](./I-94.md) | A bot in Russian finds media of Russia among the others, and its user has no simple way to leave them out | Unclassified | 2 | — |
 | [I-95](./I-95.md) | A title that the language check translates loses the highlights of its dates and amounts | Unclassified | 2 | — |
 | [I-96](./I-96.md) | On a full disk the watch cannot write what it told, so the alarm of a service that is down comes every minute | Unclassified | 1 | — |
 | [I-97](./I-97.md) | The user menu has no way from the cabinet to the admin area, nor back | Unclassified | 1 | — |
@@ -158,4 +161,9 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-169](./I-169.md) | Three tests fail now and then on a busy machine: the items form, the migrations and the edge's `www` redirect | Unclassified | 1 | — |
 | [I-170](./I-170.md) | `worktrees-clear` never frees a finished worktree while the app is open: it takes the app's wrapper process for a use | Unclassified | 1 | — |
 | [I-171](./I-171.md) | Production does not send the key that resets a person's multi-factor sign-in | Unclassified | 1 | — |
+| [I-172](./I-172.md) | The notice of a blocked data request shows its reason as an English code, and nothing caps the notices of a day | Unclassified | 2 | — |
+| [I-173](./I-173.md) | The admin menu is one list of more than twenty entries | Unclassified | 2 | — |
+| [I-175](./I-175.md) | The workflow that updates pull requests leaves the generated API client behind | Unclassified | 2 | — |
+| [I-176](./I-176.md) | The clean-up of a run's candidates cannot be turned on on the service's server | Unclassified | 1 | — |
+| [I-177](./I-177.md) | The website cannot keep its cache on disk and logs an error for each try | Unclassified | 1 | — |
 <!-- issue-queue:end -->

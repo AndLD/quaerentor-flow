@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals'
+import type { BotConfiguration } from '@quaerentor/contracts'
 import { ONE_JOB_A_STAGE } from '../../support/stage-concurrency.js'
 import { keysAre } from '../../support/key-check.js'
 import { RUN_STATE, PassingFailure, STAGE, type RunState, NOTIFICATION_KIND } from '@quaerentor/kernel'
@@ -87,7 +88,8 @@ const newId = (): string => `00000000-0000-4000-8000-${String(++ids).padStart(12
 async function setUp(
   answer: (settings: SourceSettings, query: string) => Promise<FoundItems[]>,
   withKey = true,
-  gate: TopicGate = OPEN_TOPIC_GATE
+  gate: TopicGate = OPEN_TOPIC_GATE,
+  configuration: BotConfiguration = everySource
 ): Promise<{
   stage: SearchStage
   runs: MemoryRuns
@@ -99,7 +101,7 @@ async function setUp(
 }> {
   const queue = new RecordingQueue()
   const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
-  await bots.create(ANN, { name: 'News', configuration: everySource })
+  await bots.create(ANN, { name: 'News', configuration })
   const runs = new MemoryRuns()
   const facade = new Runs(
     runs,
@@ -243,6 +245,33 @@ describe('the search stage', () => {
     expect(notifier.settled.map((settled) => settled.split(':').at(-1))).toEqual(['tavily', 'google-news'])
     // Kept with the run for its page (I-112)
     expect(runs.runs.get(runId)?.stages.search.failedSources).toEqual([{ sourceId: 'rss', reason: 'the feed is gone' }])
+  })
+
+  it('records how many links the option to leave out media from Russia kept out, beside a source that failed (I-94)', async () => {
+    const leaving = { ...everySource, sources: { ...everySource.sources, leaveOutRussia: true } }
+    const answer = (settings: SourceSettings): Promise<FoundItems[]> =>
+      settings.id === 'rss'
+        ? Promise.reject(new SearchFailed('the feed is gone'))
+        : Promise.resolve([
+            found('Одне', 'https://lenta.ru/1'),
+            found('Друге', 'https://eadaily.com/2'),
+            found('Третє', 'https://ukrinform.ua/3')
+          ])
+    const on = await setUp(answer, true, OPEN_TOPIC_GATE, leaving)
+    const off = await setUp(answer)
+
+    await on.stage.handle(on.runId, false)
+    await off.stage.handle(off.runId, false)
+
+    const search = on.runs.runs.get(on.runId)?.stages.search
+    expect(search?.leftOutOfRussia).toBe(2)
+    expect(search?.failedSources).toEqual([{ sourceId: 'rss', reason: 'the feed is gone' }])
+    expect((on.runs.candidates.get(on.runId) ?? []).map(({ link }) => link)).toEqual(
+      expect.not.arrayContaining(['https://lenta.ru/1', 'https://eadaily.com/2'])
+    )
+    // The same search with the option off keeps them, and records no count
+    expect((off.runs.candidates.get(off.runId) ?? []).map(({ link }) => link)).toContain('https://lenta.ru/1')
+    expect(off.runs.runs.get(off.runId)?.stages.search.leftOutOfRussia).toBeUndefined()
   })
 
   it('names a stopped source without the bot’s name when that cannot be read', async () => {

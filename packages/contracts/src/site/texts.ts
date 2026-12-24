@@ -5,7 +5,7 @@ import { API_PREFIX } from '../prefix.js'
 // answers, and the testimonials, in both languages. What an admin has not set shows the texts the web app ships with; nothing here names them.
 
 /** The languages of the website, as the web app has them (record 0007). */
-export const SITE_LANGUAGES = ['uk', 'en'] as const
+export const SITE_LANGUAGES = ['uk', 'en', 'ru'] as const
 
 export type SiteLanguage = (typeof SITE_LANGUAGES)[number]
 
@@ -57,8 +57,8 @@ const messageText = plain(LONGEST_SITE_TEXT).regex(
 
 /** A text in each language that an admin set; a language left out keeps the shipped text. At least one is set. */
 export const siteTextSchema = z
-  .strictObject({ uk: messageText.optional(), en: messageText.optional() })
-  .refine((text) => text.uk !== undefined || text.en !== undefined, 'must set a language')
+  .strictObject({ uk: messageText.optional(), en: messageText.optional(), ru: messageText.optional() })
+  .refine((text) => text.uk !== undefined || text.en !== undefined || text.ru !== undefined, 'must set a language')
 
 /** The texts an admin set, by message key; a key that is not here shows the shipped text. */
 export const siteTextsSchema = z.record(siteTextKeySchema, siteTextSchema)
@@ -66,8 +66,14 @@ export const siteTextsSchema = z.record(siteTextKeySchema, siteTextSchema)
 /** The most entries of a list (the questions, the testimonials). */
 export const LONGEST_SITE_LIST = 30
 
-const perLanguage = (longest: number): z.ZodObject<{ uk: z.ZodString; en: z.ZodString }, z.core.$strict> =>
-  z.strictObject({ uk: plain(longest), en: plain(longest) })
+/**
+ * A text of a list in each language: Ukrainian and English are always set, and Russian only where an admin has written it, because the lists
+ * saved before the third language have none (I-91): a page in Russian shows such an entry in the language that it has, never an empty one.
+ */
+const perLanguage = (
+  longest: number
+): z.ZodObject<{ uk: z.ZodString; en: z.ZodString; ru: z.ZodOptional<z.ZodString> }, z.core.$strict> =>
+  z.strictObject({ uk: plain(longest), en: plain(longest), ru: plain(longest).optional() })
 
 /** A question and its answer, in each language. */
 export const siteQuestionSchema = z.strictObject({ question: perLanguage(300), answer: perLanguage(LONGEST_SITE_TEXT) })

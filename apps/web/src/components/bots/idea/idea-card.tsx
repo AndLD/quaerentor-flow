@@ -28,6 +28,8 @@ interface IdeaCardProps {
   /** The user saved a key of Gemini of their own, which the request spends. */
   ownKey: boolean
   botLimit: Limit
+  /** The time zone of the user's account, which with the browser's tells whether the user is from Ukraine. */
+  timeZone: string
   /** The press that makes the bot runs a test of it too, where one can be run: the first setup. */
   offersTest?: boolean
   onCreated?: (botId: string) => void
@@ -48,7 +50,14 @@ const testOpen = (mode: TestMode): boolean =>
  * A bot set up from one sentence (task 21.9). Where neither the user's key nor the service's may be spent, the card is not shown: the form of
  * a name and a topic beside it makes the bot.
  */
-export function IdeaCard({ mode, ownKey, botLimit, offersTest = false, onCreated }: IdeaCardProps): JSX.Element | null {
+export function IdeaCard({
+  mode,
+  ownKey,
+  botLimit,
+  timeZone,
+  offersTest = false,
+  onCreated
+}: IdeaCardProps): JSX.Element | null {
   const t = useTranslations('Idea')
   const refusals = useTranslations('Test.refused.kind')
   const examples = useTranslations('Landing.examples')
@@ -139,6 +148,7 @@ export function IdeaCard({ mode, ownKey, botLimit, offersTest = false, onCreated
           key={idea.id}
           proposal={idea.proposal}
           botLimit={botLimit}
+          timeZone={timeZone}
           runsTest={offersTest && testOpen(mode)}
           widerOpen={mode.wider}
           onLanguage={(language) => void ask(idea.sentence, language)}

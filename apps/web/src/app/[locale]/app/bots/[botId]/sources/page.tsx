@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import type { JSX } from 'react'
 import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { EditorTitle } from '@/components/bots/editor-title'
+import { RussiaCard } from '@/components/bots/sources/russia-card'
 import { SourcesEditor } from '@/components/bots/sources/sources-editor'
 import { readEditedBot } from '@/lib/bots/edited-bot'
 import { readBotSources, readLibrary } from '@/lib/bots/read-library'
@@ -28,7 +29,13 @@ export default async function SourcesPage({
     <div className="mx-auto grid max-w-2xl gap-6">
       <EditorTitle bot={bot} editor="sources" />
       <DraftEditor botId={bot.id} scope={scope} sitesNote>
-        <SourcesEditor botId={botId} initialSources={sources} library={library} />
+        <RussiaCard bot={bot} />
+        <SourcesEditor
+          botId={botId}
+          leavesOut={bot.configuration.sources.leaveOutRussia}
+          initialSources={sources}
+          library={library}
+        />
       </DraftEditor>
     </div>
   )

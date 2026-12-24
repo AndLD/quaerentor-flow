@@ -23,9 +23,8 @@
     ["13.13", "14.6", "14.10", "14.11", "I-114", "I-115"],
     ["I-154", "I-116", "I-105", "I-124", "I-171"],
     ["8"],
-    ["I-92", "I-118", "I-172", "I-173", "I-166", "I-175"],
-    ["I-94", "I-121"],
-    ["I-91"],
+    ["I-92", "I-172", "I-173", "I-175", "I-176", "I-177"],
+    ["I-94", "I-91"],
     ["10"],
     ["11"],
     ["12"]
@@ -64,10 +63,8 @@
     "13.16": ["modules: waiting list", "api: admin sign-up", "web: admin sign-up"],
     "14.9": ["web"],
     "I-92": ["packages/modules", "docs/product/bots.md"],
-    "I-94": ["packages/modules", "apps/web", "docs/product/search.md"],
-    "I-91": ["apps/web", "apps/api", "packages/modules", "deploy"],
-    "I-118": ["plan pages"],
-    "I-121": ["plan pages", "tooling"],
+    "I-94": ["modules: search sources", "web: bot sources", "docs/product/search.md"],
+    "I-91": ["web: languages", "api: account language", "modules: emails", "deploy: identity emails"],
     "I-147": ["tooling"],
     "I-148": ["web: theme"],
     "I-149": ["web: e2e post-review"],
@@ -105,7 +102,6 @@
     "I-163": ["web: sitemap"],
     "I-164": ["tests: gemini timing"],
     "I-165": ["web: theme"],
-    "I-166": ["web: landing"],
     "I-167": ["modules: test mode"],
     "I-168": ["tests: tavily timing"],
     "I-169": ["tests: load timing"],
@@ -113,6 +109,8 @@
     "I-171": ["deploy: identity key"],
     "I-172": ["modules: data requests"],
     "I-173": ["web: admin menu"],
-    "I-175": ["tooling: update-branches"]
+    "I-175": ["tooling: update-branches"],
+    "I-176": ["deploy: settings"],
+    "I-177": ["deploy: web image"]
   }
 }

@@ -1,5 +1,6 @@
 import type { Logger } from '@quaerentor/kernel'
 import { ActiveOutlets, type ActiveOutlet } from '../../../../src/search/application/active-outlets.js'
+import { RussiaRule } from '../../../../src/search/domain/russia-rule.js'
 
 const warnings: string[] = []
 const log: Logger = {
@@ -43,5 +44,29 @@ describe('the outlets of a bot in a run', () => {
     expect(await outlets.domains(['own.example'])).toEqual(['own.example'])
     expect(await outlets.feeds([])).toEqual([])
     expect(warnings).toHaveLength(2)
+  })
+})
+
+describe('the outlets of a bot while it leaves out media from Russia (I-94)', () => {
+  const library: ActiveOutlet[] = [
+    { domain: 'found.example', feedUrl: 'https://found.example/rss' },
+    { domain: 'lenta.ru', feedUrl: 'https://lenta.ru/rss' },
+    { domain: 'eadaily.com', feedUrl: 'https://eadaily.com/rss' },
+    { domain: 'rbc.ru', feedUrl: 'https://rbc.ru/rss', byHand: true },
+    { domain: 'ukr.example', byHand: true }
+  ]
+  const outlets = (rule: RussiaRule): ActiveOutlets =>
+    new ActiveOutlets({ activeOf: () => Promise.resolve(library) }, 'the-bot', [], log, rule)
+
+  it('leave out those the runs found that belong to Russia, by ending and by list, and keep those the user chose', async () => {
+    const left = outlets(new RussiaRule(true))
+
+    expect(await left.domains([])).toEqual(['found.example', 'rbc.ru', 'ukr.example'])
+    expect((await left.feeds([])).map(({ domain }) => domain)).toEqual(['found.example', 'rbc.ru'])
+    expect(await left.chosenByHand()).toEqual(['rbc.ru', 'ukr.example'])
+  })
+
+  it('are all used while the option is off', async () => {
+    expect(await outlets(RussiaRule.off()).domains([])).toEqual(library.map(({ domain }) => domain))
   })
 })

@@ -51,12 +51,12 @@ function cyrillicLanguage(words: readonly string[]): SentenceLanguage | undefine
   const russian = own(RUSSIAN_LETTERS, RUSSIAN_WORDS)
   if (ukrainian > 0 && russian > 0) return OTHER_LANGUAGE
   if (ukrainian > 0) return BOT_LANGUAGE.Ukrainian
-  return russian > 0 ? OTHER_LANGUAGE : undefined
+  return russian > 0 ? BOT_LANGUAGE.Russian : undefined
 }
 
 /**
  * The language of a sentence where its letters say it: Cyrillic letters that only Ukrainian has make it Ukrainian, those that only Russian
- * has (or a mix of both) make it another; a Latin letter beyond ASCII (Polish, German, French) makes it another. Undefined where the letters
+ * has make it Russian (I-92), a mix of both makes it another; a Latin letter beyond ASCII (Polish, German, French) makes it another. Undefined where the letters
  * do not say (a Cyrillic sentence of letters both share, English or any other of ASCII), and the model's own reading of the sentence stands.
  */
 export function sentenceLanguageOf(sentence: string): SentenceLanguage | undefined {

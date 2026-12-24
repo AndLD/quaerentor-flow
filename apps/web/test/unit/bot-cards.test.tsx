@@ -20,7 +20,7 @@ const fill = (label: string, value: string): void => {
 describe('the form of a new bot', () => {
   it('sends the name and the setup of its topic, and goes to the new bot', async () => {
     const asked = stubApi({ 'POST /api/bots': () => json({ id: BOT_ID }) })
-    renderIn('en', <NewBotForm language="uk" botLimit={1} />)
+    renderIn('en', <NewBotForm language="uk" timeZone="Europe/Berlin" botLimit={1} />)
 
     fill('Name', '  Energy news ')
     fill('What should it follow?', 'Energy')
@@ -41,7 +41,7 @@ describe('the form of a new bot', () => {
 
   it('cautions that the topic looks to be in another language than the posts, and makes the bot still', async () => {
     const asked = stubApi({ 'POST /api/bots': () => json({ id: BOT_ID }) })
-    renderIn('en', <NewBotForm language="en" botLimit={1} />)
+    renderIn('en', <NewBotForm language="en" timeZone="Europe/Berlin" botLimit={1} />)
     expect(screen.getByText(/Write these texts in English/)).toBeInTheDocument()
 
     fill('Name', 'Energy')
@@ -58,7 +58,7 @@ describe('the form of a new bot', () => {
 
   it('names what is missing and sends nothing', () => {
     const asked = stubApi({})
-    renderIn('en', <NewBotForm language="en" botLimit={1} />)
+    renderIn('en', <NewBotForm language="en" timeZone="Europe/Berlin" botLimit={1} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Create the bot' }))
 
@@ -88,7 +88,7 @@ describe('the form of a new bot', () => {
     'names the limit of the plan when the bot is refused, in %s',
     async (locale, text, name, topic, create) => {
       stubApi({ 'POST /api/bots': () => refusal('bot_limit', 403) })
-      renderIn(locale, <NewBotForm language={locale} botLimit={1} />)
+      renderIn(locale, <NewBotForm language={locale} timeZone="Europe/Berlin" botLimit={1} />)
 
       fill(name, 'Second')
       fill(topic, 'Energy')
@@ -101,7 +101,7 @@ describe('the form of a new bot', () => {
 
   it('tells any other refusal by its code, and a lost network', async () => {
     stubApi({ 'POST /api/bots': () => refusal('topic_limit', 403) })
-    renderIn('en', <NewBotForm language="en" botLimit={1} />)
+    renderIn('en', <NewBotForm language="en" timeZone="Europe/Berlin" botLimit={1} />)
     fill('Name', 'Second')
     fill('What should it follow?', 'Energy')
     fireEvent.click(screen.getByRole('button', { name: 'Create the bot' }))

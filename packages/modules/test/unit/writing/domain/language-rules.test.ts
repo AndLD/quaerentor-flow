@@ -20,6 +20,20 @@ describe('forbiddenLettersOf', () => {
   })
 })
 
+describe('the letters of a Russian bot (I-92)', () => {
+  const russian = languageRulesOf(BOT_LANGUAGE.Russian, [])
+
+  it('takes the letters only Ukrainian has as the sign, and the letters of Russian as its own', () => {
+    expect(forbiddenLettersOf('Київ, їжак, ґанок, є, ціна', russian)).toEqual(['ї', 'ґ', 'є', 'і'])
+    expect(forbiddenLettersOf('Объявление: ёлка, съезд, эхо, мышь', russian)).toEqual([])
+  })
+
+  it('leaves a Ukrainian bot as it was: the letters only Russian has are the sign', () => {
+    expect(forbiddenLettersOf('Київ, їжак', ukrainian)).toEqual([])
+    expect(forbiddenLettersOf('ёлка', ukrainian)).toEqual(['ё'])
+  })
+})
+
 describe('languageRulesOf', () => {
   it("gives a bot's notes on the language to Ukrainian alone, as the cabinet takes them", () => {
     expect(languageRulesOf(BOT_LANGUAGE.Ukrainian, ['Note'])).toEqual({
@@ -27,5 +41,9 @@ describe('languageRulesOf', () => {
       notes: ['Note']
     })
     expect(languageRulesOf(BOT_LANGUAGE.English, ['Note'])).toEqual({ pack: LANGUAGE_PACKS.en, notes: [] })
+  })
+
+  it('takes them for Russian too, whose check is like that of Ukrainian (I-92)', () => {
+    expect(languageRulesOf(BOT_LANGUAGE.Russian, ['Note'])).toEqual({ pack: LANGUAGE_PACKS.ru, notes: ['Note'] })
   })
 })

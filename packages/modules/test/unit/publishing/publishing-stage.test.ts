@@ -707,7 +707,7 @@ describe('the publishing stage', () => {
       ...run,
       stages: {
         publishing,
-        search: { ...search, failedSources: [{ sourceId: 'tavily', reason: `refused ${TOKEN}` }] },
+        search: { ...search, failedSources: [{ sourceId: 'tavily', reason: `refused ${TOKEN}` }], leftOutOfRussia: 4 },
         writing: { ...writing, footerFallbacks: [{ destinationId: 'main', reason: 'a repeat' }] }
       }
     })
@@ -719,6 +719,7 @@ describe('the publishing stage', () => {
     const report = await reports.of(ANN, BOT_ID, runId)
 
     expect(report?.problems).toEqual({
+      leftOutOfRussia: 4,
       failedSources: [{ source: 'tavily', reason: 'refused [redacted]' }],
       leftOutItems: [{ item: expect.any(String) as string, reason: 'api.example answered 500' }],
       footerFallbacks: [{ channel: '@owner_channel', reason: 'a repeat' }],

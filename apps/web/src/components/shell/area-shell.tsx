@@ -14,8 +14,8 @@ const AREA_PAGES: Readonly<Record<AreaPath, { texts: 'Cabinet' | 'Admin'; pages:
   [AREA_PATH.Cabinet]: {
     texts: 'Cabinet',
     pages: [
-      { path: '', label: 'overview', permissions: [], icon: LayoutDashboardIcon },
-      { path: '/bots', label: 'bots', permissions: [], icon: BotIcon }
+      { path: '', label: 'overview', group: null, permissions: [], icon: LayoutDashboardIcon },
+      { path: '/bots', label: 'bots', group: null, permissions: [], icon: BotIcon }
     ]
   },
   [AREA_PATH.Admin]: { texts: 'Admin', pages: ADMIN_PAGES }
@@ -45,9 +45,10 @@ export function AreaShell({
   return (
     <SidebarShell
       title={t('title')}
-      items={pages.map(({ path, label, icon: Icon }) => ({
+      items={pages.map(({ path, label, group, icon: Icon }) => ({
         href: `${area}${path}`,
         label: t(label),
+        group: group === null ? undefined : t(`groups.${group}`),
         icon: <Icon aria-hidden="true" />
       }))}
       userMenu={

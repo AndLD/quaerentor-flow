@@ -11,10 +11,13 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
+import { blockedSitesOf, offersLeaveOutRussia, useFromUkraine } from '@/lib/bots/leave-out-russia'
 import { botLanguageOf, newBotOf } from '@/lib/bots/new-bot'
 import { valuesOf } from '@/lib/forms/field-values'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { BlockedSitesDetails } from './blocked-sites-details'
 import { LanguageHint, useLanguageCaution } from './language-caution'
+import { LeaveOutRussiaField } from './leave-out-russia-field'
 import { LimitNotice } from './limit-notice'
 
 const NAME_MAX = 100
@@ -22,7 +25,11 @@ const TOPIC_MAX = 100
 
 const newBotFormSchema = z.object({
   name: z.string().trim().min(1).max(NAME_MAX),
-  topic: z.string().trim().min(1).max(TOPIC_MAX)
+  topic: z.string().trim().min(1).max(TOPIC_MAX),
+  blocked: z
+    .string()
+    .default('')
+    .refine((text) => 'sites' in blockedSitesOf(text))
 })
 
 /** A topic to start from: what it fills the two fields with. */
@@ -35,6 +42,8 @@ export interface TopicExample {
 
 interface NewBotFormProps {
   language: string
+  /** The time zone of the user's account, which with the browser's tells whether the user is from Ukraine. */
+  timeZone: string
   botLimit: Limit
   /** Topics the user may start from, under their label (the onboarding, task 12.10). */
   examples?: readonly TopicExample[]
@@ -46,6 +55,7 @@ interface NewBotFormProps {
 /** The form of a new bot: a name and what it follows; the rest is the default setup, which the bot's own pages change. */
 export function NewBotForm({
   language,
+  timeZone,
   botLimit,
   examples = [],
   examplesLabel,
@@ -60,10 +70,20 @@ export function NewBotForm({
   const [topic, setTopic] = useState('')
   const postLanguage = botLanguageOf(language)
   const cautionOf = useLanguageCaution(postLanguage)
+  const offersRussia = offersLeaveOutRussia(postLanguage, useFromUkraine(timeZone))
+  const [leaveOutRussia, setLeaveOutRussia] = useState(false)
+  const [blocked, setBlocked] = useState('')
+  const blockedRead = blockedSitesOf(blocked)
 
   const form = useApiForm({
     schema: newBotFormSchema,
-    send: (body) => api.POST('/bots', { body: newBotOf(body, language) }),
+    send: (body) =>
+      api.POST('/bots', {
+        body: newBotOf(body, language, {
+          leaveOutRussia: offersRussia && leaveOutRussia,
+          blocked: 'sites' in blockedRead ? blockedRead.sites : []
+        })
+      }),
     onSuccess: (_body, bot) => {
       if (onCreated === undefined) router.push(`/app/bots/${bot.id}`)
       else onCreated(bot.id)
@@ -130,6 +150,16 @@ export function NewBotForm({
           }}
         />
         <LanguageHint language={postLanguage} />
+        {offersRussia && <LeaveOutRussiaField checked={leaveOutRussia} onChange={setLeaveOutRussia} />}
+        <BlockedSitesDetails
+          value={blocked}
+          error={
+            form.invalid.includes('blocked') && 'badLine' in blockedRead
+              ? t('criteria.problem.domain', { line: blockedRead.badLine })
+              : undefined
+          }
+          onChange={setBlocked}
+        />
         <SubmitButton pending={form.pending} label={t('new.create')} pendingLabel={t('new.creating')} />
         {limited && <LimitNotice limit={botLimit} />}
         <FormFailure failure={form.failure} />

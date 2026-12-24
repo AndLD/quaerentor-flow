@@ -106,6 +106,7 @@ function problemsOf(
   const items = configuration?.topics.flatMap(({ fixedItems }) => fixedItems) ?? []
   return {
     ...(searchedWithoutWeb(run, configuration) && { webLeftOut: true as const }),
+    ...((stages[STAGE.Search].leftOutOfRussia ?? 0) > 0 && { leftOutOfRussia: stages[STAGE.Search].leftOutOfRussia }),
     failedSources: (stages[STAGE.Search].failedSources ?? []).map(({ sourceId, reason }) => ({
       source: sourceId,
       reason: clean(reason)

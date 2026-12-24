@@ -49,7 +49,7 @@ One app (T11, option 1), Socket.IO (T15, option 1), Playwright (T4, option 2). I
 
 - Next.js's App Router, each area a route group with its own layout; the pages render on the server, and the client components are the forms,
   the editors and the live parts.
-- **Languages:** `uk` and `en` in the path of every page, Ukrainian the default; `/` sends a visitor to their saved language, else to the one
+- **Languages:** `uk`, `en` and `ru` (the list of the contracts, shared with the bots) in the path of every page, Ukrainian the default; a browser set to Russian is read as Ukrainian, so that Russian opens by the person's own choice only (I-91); `/` sends a visitor to their saved language, else to the one
   their browser prefers, else Ukrainian. The texts are message files per language (next-intl), checked by the typecheck so that a key missing
   in one language fails the build. A signed-in user's language is the one of their profile.
 - **Guards:** the app's middleware sends a visitor without a session to the sign-in page and hides the admin area from a user without a

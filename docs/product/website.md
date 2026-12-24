@@ -7,8 +7,13 @@ The public pages of the service, its look, its languages, its maintenance mode a
 
 ## Languages, look and devices
 
-- The website is in **Ukrainian and English**, every page of it, the cabinet and the admin area included; Russian is the third to come, and more languages
-  are in the [backlog](./backlog.md).
+- The website is in **Ukrainian, English and Russian**, every page of it, the cabinet and the admin area included; more languages are in the
+  [backlog](./backlog.md). **Ukrainian is the first version:** the website opens in it for a browser set to Russian, with the switch of the language in
+  sight, and the other languages are no larger than it. Russian opens by the person's own choice only (the switch, the settings, or an address with
+  `/ru`), and is kept then. The legal pages in Russian are a translation of the first version, not a new version: they say that the Ukrainian version
+  counts, and ask nobody to accept anything again. What an admin edits (the texts, the questions, the testimonials, the notices and the texts of a new
+  version of a legal page) may have a Russian text, which is optional where something was saved before: a person in Russian reads the language that has it
+  (the Ukrainian one), never an empty page.
 - Every page works on a phone, a tablet and a computer.
 - The words of the website are not selected by a press that slips: menus, buttons, headings, labels and statuses cannot be selected. What a person
   may copy can: fields, a user's data (names, emails, addresses, what a bot is set up with), the preview and the items of a run, errors and the
@@ -37,15 +42,15 @@ The public pages of the service, its look, its languages, its maintenance mode a
   **Nothing of YouTube loads before the visitor presses play**: the poster is a file of ours, the press loads the player from the host without cookies (`youtube-nocookie.com`), and the notice beside the poster says what the press loads; the [privacy policy](#the-legal-pages) says the same.
 - **The documentation:** how to set up a bot, configure it and connect its destinations, at `/docs`: an index and four pages in the order to read them (setting up
   a first bot, its search criteria, the template of its posts, its channels), each with the navigation of the pages and a link to the next. Each page is a content file per language
-  in `apps/web/src/content/docs` that a pull request edits; a unit test holds that both languages say the same and that the pages name the words the cabinet shows.
+  in `apps/web/src/content/docs` that a pull request edits; a unit test holds that the three languages say the same and that the pages name the words the cabinet shows.
 - **The pricing page** ([plans](./plans-and-limits.md#the-plans)), at `/plans`, with the checkout at `/checkout`: until the payments of phase 17 they are stub pages. The plans page shows the plans with the limits the service defines for each; the checkout says that payments come later and takes none.
 - **"Support us":** a link to a service that takes donations (Q23), in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
-- **The admins edit the words of the website** with `content.manage`, in the admin area and with no deployment, in both languages: every text of the landing page (and the lead under the service's name), the **questions and answers** (a list: added, removed, moved), the **testimonials** (a list, each with a name, words and an optional photo) and the texts of the social project's page. The testimonials are gathered by the owner in person, not by the website.
+- **The admins edit the words of the website** with `content.manage`, in the admin area and with no deployment, in each language: every text of the landing page (and the lead under the service's name), the **questions and answers** (a list: added, removed, moved), the **testimonials** (a list, each with a name, words and an optional photo) and the texts of the social project's page. The testimonials are gathered by the owner in person, not by the website.
   - What an admin has not set shows the texts the service ships with: a text left blank, or equal to the shipped one, is the shipped one; "back to the shipped questions" and "back to the content file" drop a saved list, and the testimonials of the content file (`apps/web/src/content/testimonials.json`) show again.
   - A text is plain words: a visitor never gets markup from it. A text may hold no `<` or `>` and no brace except the placeholder the shipped text has (`{date}`), and is at most 2000 characters on one line; a question at most 300, up to 30 questions and 30 testimonials.
   - A change shows at once: the server keeps the landing page's words for a minute and ends that copy at each save. A photo is a small square JPEG that the admin's browser makes of the chosen picture; it is kept in the file storage, served from the service's own domain, and deleted when no testimonial keeps it.
   - The social project's texts are told by the API only to those who may open that page ([what is visible](#what-is-visible)): hidden, they are as hidden as the page. Every change is in the audit log by the keys it set, never by its words.
-- **For search engines** the website publishes a sitemap (each public page in both languages, naming the other) and a `robots.txt` that keeps
+- **For search engines** the website publishes a sitemap (each public page in each language, naming the others) and a `robots.txt` that keeps
   them out of the cabinet, the admin area and the pages of the accounts; its domain is verified with Google's Search Console. Both are on only while
   the deployment says so (`SEARCH_INDEXING`): otherwise `robots.txt` disallows everything and the sitemap is empty, which is how the development
   environment is closed to them ([environments](./README.md#environments)).

@@ -9,7 +9,7 @@ project adds to them. Keep each section short, and link the documents that hold 
 
 The stack adapters of the profile: node-ts (TypeScript on Node: npm workspaces, Jest with Istanbul coverage, ESLint, Prettier, tsc, Cypress).
 
-The service's web app adds Next.js (App Router) with shadcn/ui on Tailwind CSS, next-intl for Ukrainian and English, a client generated from the API's OpenAPI document, Socket.IO for the live notifications, and Playwright for its end-to-end specs ([record 0007](../development-plan/cross-cutting/decisions/0007-the-web-application.md)).
+The service's web app adds Next.js (App Router) with shadcn/ui on Tailwind CSS, next-intl for Ukrainian, English and Russian, a client generated from the API's OpenAPI document, Socket.IO for the live notifications, and Playwright for its end-to-end specs ([record 0007](../development-plan/cross-cutting/decisions/0007-the-web-application.md)).
 
 The project adds these services, chosen so that the first version costs nothing to run
 ([product versions](../product/README.md#versions-of-the-product)):
@@ -130,7 +130,7 @@ PostgreSQL, Redis and Caddy on a developer's machine, with a health check and a 
 **The contract of the API** ([record 0007](../development-plan/cross-cutting/decisions/0007-the-web-application.md#the-apis-contract)):
 a route is an entry of `API_ROUTES` in `packages/contracts` with the zod schemas of its body and answer. The API validates a body with
 `ZodValidationPipe`, answers every error in the shape of `apiErrorSchema`, and publishes its OpenAPI document at `/api/openapi.json`. The web
-calls it with `createApiClient`, whose types `npm run generate:api-client` writes from the same document; a test of the API fails when they are stale.
+calls it with `createApiClient`, whose types `npm run generate:api-client` writes from the same document; the file is not kept in Git: the web's typecheck, lint and build write it first, so that no two branches can conflict on it (I-175), and a test of the API fails when the document it publishes is not the one the client is made from.
 
 ### 2.2 `packages/bot`, the first version
 

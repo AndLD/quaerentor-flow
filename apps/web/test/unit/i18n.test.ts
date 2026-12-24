@@ -40,6 +40,7 @@ describe('the languages of the website', () => {
   it.each([
     ['en', 'en'],
     ['uk', 'uk'],
+    ['ru', 'ru'],
     ['de', 'uk'],
     [undefined, 'uk']
   ])('serve the messages of %s as %s', async (requested, served) => {
@@ -55,6 +56,13 @@ describe('the languages of the website', () => {
     expect(await visit('/')).toBe('http://localhost:3000/uk')
     expect(await visit('/', { 'accept-language': 'en-US,en;q=0.9' })).toBe('http://localhost:3000/en')
     expect(await visit('/', { 'accept-language': 'en', cookie: 'NEXT_LOCALE=uk' })).toBe('http://localhost:3000/uk')
+  })
+
+  it('open in Ukrainian for a browser set to Russian, and in Russian only by the person’s own choice (I-91)', async () => {
+    expect(await visit('/', { 'accept-language': 'ru-RU,ru;q=0.9' })).toBe('http://localhost:3000/uk')
+    expect(await visit('/', { 'accept-language': 'ru,en;q=0.5' })).toBe('http://localhost:3000/uk')
+    expect(await visit('/', { 'accept-language': 'ru', cookie: 'NEXT_LOCALE=ru' })).toBe('http://localhost:3000/ru')
+    expect(await visit('/ru')).toBeNull()
   })
 
   it('leave the API, the health checks and files alone', () => {

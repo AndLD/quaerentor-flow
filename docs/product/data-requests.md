@@ -27,7 +27,9 @@ Every data request, in a test and in a run:
 - is refused when its domain is on the **block list** that the admins keep for the whole service.
 
 A request that a guard stops, or whose answer fails a check, leaves its item out of the post, and the post still goes out
-([publishing](./publishing.md#fixed-items)). A request blocked by the guards is told to the admins.
+([publishing](./publishing.md#fixed-items)). A request blocked by the guards is told to the admins, in the bell and by email, with the reason in words in the language of each admin. The
+notice names the domain (its registrable domain, so that every subdomain of one domain is one notice) and is sent once a day for a domain and a
+reason, at most 10 notices a day; what the cap holds back is told in one notice at the start of the next day, as the number of domains.
 
 ## What the admins see
 

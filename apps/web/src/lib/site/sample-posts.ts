@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n/locales'
 import samples from './sample-posts.json'
 import type { EXAMPLE_SUBJECTS } from './pages'
 
@@ -11,7 +12,7 @@ export interface SamplePost {
 }
 
 /**
- * The sample posts of the landing page's examples, in both languages: the content of `sample-posts.json`, made anew by the operator command
+ * The sample posts of the landing page's examples, in each language of the website: the content of `sample-posts.json`, made anew by the operator command
  * `landing-sample` ([the guide](../../../../../docs/operations/service-deployment.md#8-the-samples-of-the-landing-page)).
  */
-export const SAMPLE_POSTS: Readonly<Record<ExampleSubject, Readonly<Record<'uk' | 'en', SamplePost>>>> = samples
+export const SAMPLE_POSTS: Readonly<Record<ExampleSubject, Readonly<Record<Locale, SamplePost>>>> = samples

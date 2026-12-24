@@ -26,7 +26,7 @@ describe('the language switch', () => {
       within(select)
         .getAllByRole('option')
         .map((option) => option.textContent)
-    ).toEqual(['Українська', 'English'])
+    ).toEqual(['Українська', 'English', 'Русский'])
     expect(select).toHaveValue('uk')
 
     fireEvent.change(select, { target: { value: 'en' } })
@@ -85,6 +85,33 @@ describe('the sidebar shell', () => {
     const link = screen.getByRole('link', { name: 'Other' })
     expect(link.firstElementChild).toHaveAttribute('aria-hidden', 'true')
     expect(link).toHaveClass('justify-start')
+  })
+
+  it('puts the entries of a named group under its heading, and the entries with no group above the groups', () => {
+    renderIn(
+      'en',
+      <SidebarShell
+        title="Admin"
+        items={[
+          { href: '/admin', label: 'Overview', icon: <LayoutDashboardIcon aria-hidden="true" /> },
+          { href: '/admin/bots', label: 'Bots', group: 'Bots and runs', icon: <BotIcon aria-hidden="true" /> },
+          { href: '/admin/posts', label: 'Posts', group: 'Bots and runs', icon: <BotIcon aria-hidden="true" /> },
+          { href: '/admin/audit', label: 'Audit', group: 'Service', icon: <BotIcon aria-hidden="true" /> }
+        ]}
+        userMenu={null}
+      >
+        page
+      </SidebarShell>
+    )
+
+    const nav = within(screen.getAllByRole('navigation')[0] as HTMLElement)
+    const groups = nav.getAllByRole('group')
+    expect(groups.map((group) => group.getAttribute('aria-labelledby')).every(Boolean)).toBe(true)
+    expect(within(groups[0] as HTMLElement).getByText('Bots and runs')).toBeInTheDocument()
+    expect(within(groups[0] as HTMLElement).getAllByRole('link')).toHaveLength(2)
+    expect(within(groups[1] as HTMLElement).getByRole('link', { name: 'Audit' })).toBeInTheDocument()
+    expect(groups).toHaveLength(2)
+    expect(nav.getByRole('link', { name: 'Overview' }).closest('[role="group"]')).toBeNull()
   })
 
   it('marks the page the visitor is on', () => {

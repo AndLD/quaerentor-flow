@@ -27,10 +27,11 @@ const ENTRIES: Readonly<Record<ContentKey, ContentEntry>> = {
     key: CONTENT_KEY.SocialProject,
     kind: CONTENT_KIND.Page,
     path: '/social-project',
-    name: { uk: 'Сторінка соціального проєкту', en: 'The social project’s page' },
+    name: { uk: 'Сторінка соціального проєкту', en: 'The social project’s page', ru: 'Страница социального проекта' },
     description: {
       uk: 'Сторінка про соціальний проєкт, якому допомагає сервіс, і картка на головній сторінці, що веде до неї.',
-      en: 'The page of the social project that the service helps, and the card of the landing page that leads to it.'
+      en: 'The page of the social project that the service helps, and the card of the landing page that leads to it.',
+      ru: 'Страница о социальном проекте, которому помогает сервис, и карточка на главной странице, которая ведёт к ней.'
     }
   }
 }

@@ -11,21 +11,24 @@ export const PASSWORD = 'a long enough password'
 
 export type Language = 'uk' | 'en'
 
-export interface Account {
+/** The languages an account may have: the specs of the other two keep their own texts, the Russian one is `russian.spec.ts`. */
+export type AccountLanguage = Language | 'ru'
+
+export interface Account<L extends AccountLanguage = Language> {
   readonly email: string
   readonly password: string
-  readonly language: Language
+  readonly language: L
 }
 
 /** An email no other test uses: the specs run in parallel against one user pool. */
 export const uniqueEmail = (label: string): string => `${label}-${randomUUID().slice(0, 8)}@example.com`
 
 /** Makes an account through the API, with its email confirmed unless the spec says it waits for the code. */
-export async function createAccount(
+export async function createAccount<L extends AccountLanguage = Language>(
   request: APIRequestContext,
-  language: Language,
+  language: L,
   { confirmed = true, label = 'person' }: { confirmed?: boolean; label?: string } = {}
-): Promise<Account> {
+): Promise<Account<L>> {
   const account = { email: uniqueEmail(label), password: PASSWORD, language }
   const signUp = await request.post('/api/sign-up', { data: { ...account, acceptsTerms: true } })
   if (!signUp.ok()) throw new Error(`The sign-up of a test account failed: ${String(signUp.status())}`)
@@ -40,7 +43,7 @@ export async function createAccount(
  * Signs a page in through the API, as the sign-in page does, without the page: the fast way to a signed-in browser. The onboarding and the
  * tour are behind the account that results (task 12.10), so that the specs of the cabinet's pages open them as their users find them.
  */
-export async function signInThroughApi(page: Page, { email, password }: Account): Promise<void> {
+export async function signInThroughApi(page: Page, { email, password }: Account<AccountLanguage>): Promise<void> {
   const response = await page.request.post('/api/session', { data: { email, password } })
   if (!response.ok()) throw new Error(`The sign-in of a test account failed: ${String(response.status())}`)
   // A waiting account may change nothing, and needs neither: it has only its waiting page
@@ -48,7 +51,10 @@ export async function signInThroughApi(page: Page, { email, password }: Account)
 }
 
 /** A made account, signed in. */
-export async function signedInAccount(page: Page, language: Language): Promise<Account> {
+export async function signedInAccount<L extends AccountLanguage = Language>(
+  page: Page,
+  language: L
+): Promise<Account<L>> {
   const account = await createAccount(page.request, language)
   await signInThroughApi(page, account)
   return account

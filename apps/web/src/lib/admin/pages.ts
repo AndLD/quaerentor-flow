@@ -26,10 +26,20 @@ import {
   UsersIcon
 } from 'lucide-react'
 
-/** A page of the admin area: its path after `/admin`, the key of its label, the permissions of which any one opens it (none: every admin) and its icon. */
+/** The named groups of the admin menu, each the key of its label; the pages of one group stand together in the list. */
+export const ADMIN_GROUP = {
+  Users: 'users',
+  Bots: 'bots',
+  Search: 'search',
+  Service: 'service'
+} as const
+export type AdminGroup = (typeof ADMIN_GROUP)[keyof typeof ADMIN_GROUP]
+
+/** A page of the admin area: its path after `/admin`, the key of its label, its group in the menu (none: it stands above the groups), the permissions of which any one opens it (none: every admin) and its icon. */
 export interface AdminPage {
   readonly path: string
   readonly label: string
+  readonly group: AdminGroup | null
   readonly permissions: readonly Permission[]
   /** Decoration before the label: a screen reader reads the label alone. */
   readonly icon: LucideIcon
@@ -37,59 +47,131 @@ export interface AdminPage {
 
 /** The pages of the admin area, in the order of its sidebar: a page is shown to, and opened by, an admin who holds a permission of it only. */
 export const ADMIN_PAGES: readonly AdminPage[] = [
-  { path: '', label: 'overview', permissions: [], icon: LayoutDashboardIcon },
-  { path: '/dashboard', label: 'dashboard', permissions: [PERMISSION.DashboardView], icon: ActivityIcon },
+  { path: '', label: 'overview', group: null, permissions: [], icon: LayoutDashboardIcon },
+  { path: '/dashboard', label: 'dashboard', group: null, permissions: [PERMISSION.DashboardView], icon: ActivityIcon },
   {
     path: '/roles',
     label: 'roles',
+    group: ADMIN_GROUP.Users,
     permissions: [PERMISSION.RolesManage, PERMISSION.AdminsManage],
     icon: KeyRoundIcon
   },
-  { path: '/admins', label: 'admins', permissions: [PERMISSION.AdminsManage], icon: UserCogIcon },
-  { path: '/users', label: 'users', permissions: [PERMISSION.UsersView], icon: UsersIcon },
-  { path: '/deletions', label: 'deletions', permissions: [PERMISSION.UsersDeletion], icon: UserXIcon },
+  {
+    path: '/admins',
+    label: 'admins',
+    group: ADMIN_GROUP.Users,
+    permissions: [PERMISSION.AdminsManage],
+    icon: UserCogIcon
+  },
+  { path: '/users', label: 'users', group: ADMIN_GROUP.Users, permissions: [PERMISSION.UsersView], icon: UsersIcon },
+  {
+    path: '/deletions',
+    label: 'deletions',
+    group: ADMIN_GROUP.Users,
+    permissions: [PERMISSION.UsersDeletion],
+    icon: UserXIcon
+  },
   {
     path: '/signup',
     label: 'signup',
+    group: ADMIN_GROUP.Users,
     permissions: [PERMISSION.SignupManage, PERMISSION.WaitlistApprove],
     icon: UserPlusIcon
   },
-  { path: '/bots', label: 'bots', permissions: [PERMISSION.BotsView], icon: BotIcon },
-  { path: '/posts', label: 'posts', permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
-  { path: '/queues', label: 'queues', permissions: [PERMISSION.QueuesManage], icon: ListTodoIcon },
-  { path: '/runners', label: 'runners', permissions: [PERMISSION.RunnersManage], icon: ServerIcon },
+  { path: '/bots', label: 'bots', group: ADMIN_GROUP.Bots, permissions: [PERMISSION.BotsView], icon: BotIcon },
+  { path: '/posts', label: 'posts', group: ADMIN_GROUP.Bots, permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
+  {
+    path: '/queues',
+    label: 'queues',
+    group: ADMIN_GROUP.Bots,
+    permissions: [PERMISSION.QueuesManage],
+    icon: ListTodoIcon
+  },
+  {
+    path: '/runners',
+    label: 'runners',
+    group: ADMIN_GROUP.Bots,
+    permissions: [PERMISSION.RunnersManage],
+    icon: ServerIcon
+  },
   {
     path: '/data-requests',
     label: 'dataRequests',
+    group: ADMIN_GROUP.Search,
     permissions: [PERMISSION.RequestsView, PERMISSION.RequestsBlock],
     icon: GlobeIcon
   },
   {
     path: '/search',
     label: 'search',
+    group: ADMIN_GROUP.Search,
     permissions: [PERMISSION.LibraryManage, PERMISSION.OutletsManage],
     icon: SearchIcon
   },
   {
     path: '/library',
     label: 'library',
+    group: ADMIN_GROUP.Search,
     permissions: [PERMISSION.LibraryManage, PERMISSION.LibraryReview],
     icon: LibraryIcon
   },
   {
     path: '/content',
     label: 'content',
+    group: ADMIN_GROUP.Service,
     permissions: [PERMISSION.ContentVisibility, PERMISSION.ContentPreview],
     icon: EyeIcon
   },
-  { path: '/website', label: 'website', permissions: [PERMISSION.ContentManage], icon: PencilLineIcon },
-  { path: '/maintenance', label: 'maintenance', permissions: [PERMISSION.MaintenanceManage], icon: WrenchIcon },
-  { path: '/defaults', label: 'defaults', permissions: [PERMISSION.DefaultsManage], icon: SlidersHorizontalIcon },
-  { path: '/legal', label: 'legal', permissions: [PERMISSION.LegalManage], icon: GavelIcon },
-  { path: '/notices', label: 'notices', permissions: [PERMISSION.NoticesSend], icon: MegaphoneIcon },
-  { path: '/emails', label: 'emails', permissions: [PERMISSION.EmailsView], icon: MailIcon },
-  { path: '/analytics', label: 'analytics', permissions: [PERMISSION.AnalyticsView], icon: ChartColumnIcon },
-  { path: '/audit', label: 'audit', permissions: [PERMISSION.AuditView], icon: HistoryIcon }
+  {
+    path: '/website',
+    label: 'website',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.ContentManage],
+    icon: PencilLineIcon
+  },
+  {
+    path: '/maintenance',
+    label: 'maintenance',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.MaintenanceManage],
+    icon: WrenchIcon
+  },
+  {
+    path: '/defaults',
+    label: 'defaults',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.DefaultsManage],
+    icon: SlidersHorizontalIcon
+  },
+  {
+    path: '/legal',
+    label: 'legal',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.LegalManage],
+    icon: GavelIcon
+  },
+  {
+    path: '/notices',
+    label: 'notices',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.NoticesSend],
+    icon: MegaphoneIcon
+  },
+  {
+    path: '/emails',
+    label: 'emails',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.EmailsView],
+    icon: MailIcon
+  },
+  {
+    path: '/analytics',
+    label: 'analytics',
+    group: ADMIN_GROUP.Service,
+    permissions: [PERMISSION.AnalyticsView],
+    icon: ChartColumnIcon
+  },
+  { path: '/audit', label: 'audit', group: ADMIN_GROUP.Service, permissions: [PERMISSION.AuditView], icon: HistoryIcon }
 ]
 
 /** Whether an admin who holds these permissions may open a page. */

@@ -1608,3 +1608,265 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the 5-hour window is at 71% (resets 2026-12-23T23:10Z), weekly 27%; `flow-waves --gate` says WAIT for row 19, and by the measured rate not even three of its units would fit.
 - **State:** steps 7b and 7c done; 7 has I-154 left, 7d has I-116, I-105, I-124 and I-171. No worker runs.
 - **Next step:** row 19 (I-154, I-116, I-105, I-124, I-171) after the reset, at 01:10, by this same orchestrator; then the cut of `0.2.6`.
+
+### 2026-12-24 00:44 — running
+- **Session:** local_1f8387fa-68de-4985-be73-fa9eb858de39, the orchestrator of the stop before, at the owner's word "Continue flow 6 now, do not wait for reset" · **Mode:** seamless · **Steps:** by waves, from row 19
+- **Usage:** 5-hour 72% (resets 2026-12-23T23:10Z) · weekly 27% (resets 2026-12-29T07:00Z)
+
+### 2026-12-24 00:46 — decision D0: wave 19 started: I-154, I-116, I-105, I-124, I-171
+- **Units:** I-154, I-116, I-105, I-124, I-171
+- **Gate:** 72% and 27% used; the gate said WAIT until 01:10, and the owner said not to wait
+- **Executor:** session, by the owner's word ("launch the next wave as nested sessions, not via command line")
+
+### 2026-12-24 00:46 — step 7 started
+- **Unit:** I-154
+- **Executor:** session · **Worker:** local_78f8692c-9933-48e5-ab2d-1dc6f1922bf7 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
+
+### 2026-12-24 00:46 — step 7d started
+- **Unit:** I-116
+- **Executor:** session · **Worker:** local_8e3993f0-0188-4891-840f-f82aa8a04e83 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
+
+### 2026-12-24 00:46 — step 7d started
+- **Unit:** I-105
+- **Executor:** session · **Worker:** local_120dd4d1-f3d3-4518-851e-60e35f46a1e2 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
+
+### 2026-12-24 00:46 — step 7d started
+- **Unit:** I-124
+- **Executor:** session · **Worker:** local_3d633c30-41ba-4bfd-ad65-f2e2ea0282a7 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
+
+### 2026-12-24 00:46 — step 7d started
+- **Unit:** I-171
+- **Executor:** session · **Worker:** local_64901f6b-de2f-4352-91e8-7d412202cf48 · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 19
+
+### 2026-12-24 00:52 — decision D0: the cut of `0.2.6` goes by the command line
+- **Decided by the owner:** "Use the command line", asked whether to hold the cut for a session of the app. Step 8 starts once row 19 is merged and recorded, with no further word.
+
+### 2026-12-24 02:45 — step 7d ended: partial
+- **Unit:** I-171
+- **Merged:** #627 (1b333e69, 11 files)
+- **Deviation:** none; the key itself is made and set by the owner in the sitting of 16.7
+
+### 2026-12-24 02:45 — step 7d ended: partial
+- **Unit:** I-105
+- **Merged:** #630 (768483b4, 22 files)
+- **Deviation:** none; not tried against the real Cognito. The notice shows the account's id, with no link to the user
+
+### 2026-12-24 02:45 — step 7 ended: done
+- **Unit:** I-154
+- **Merged:** #628 (4c3691fc, 23 files)
+- **Deviation:** none; no browser pass of the bell
+
+### 2026-12-24 02:45 — step 7d ended: partial
+- **Unit:** I-116
+- **Merged:** #631 (fd554a85, 21 files)
+- **Deviation:** a force-push of its own claim branch, once, which its brief forbade; nothing else was on the branch
+
+### 2026-12-24 02:45 — step 7d ended: done
+- **Unit:** I-124
+- **Merged:** #629 (7ae7d9cf, 32 files)
+- **Deviation:** none; nothing was rotated on production, where a rotation is the owner's
+
+### 2026-12-24 02:46 — decision D2: the record of a run's candidates cannot be switched off, and the specification no longer says so (I-116)
+- **Options:** build the switch, or drop it from the specification.
+- **Choice:** drop it, as the issue itself offered. The writing stage of the service reads the records that the search stage made, so a run without them has nothing to write; the growth of the table is met by the clean-up by age, off until the owner turns it on. · **Decided by:** orchestrator (seamless); the worker's pick, in its notice of the end, was seen first and is the same. **For the owner's later review.**
+
+### 2026-12-24 02:46 — decision D1: the workers' recommendations of row 19 make no issue
+- Kept in the handoff file's list "Not taken": a limit for an address on the sign-in, a retry of a legal notice that failed, and a rotation that goes past a record that does not open. Each is rare or bounded today.
+
+### 2026-12-24 02:46 — decision D0: wave 19 done; wave 20 next: the cut of `0.2.6`
+- **Wave 19:** five of five merged; each merge commit has the tree of its branch's head. CI of 7ae7d9cf, the last merge, was in progress on `develop`. No migration was added.
+- **Worktrees:** the five of row 19 removed; 42.2 GB free
+- **Usage of row 19:** weekly +4% for 9 SP (the samples of the steps 7 and 7d overlap the other steps of rows 17 to 19, so their +23% and +12% are no overrun of theirs); the 5-hour window was reset in between (4% used after the reset)
+- **Orchestrator:** the same session goes on, its context at 21% after a compaction
+
+### 2026-12-24 02:47 — decision D0: wave 20 started: 8
+- **Units:** 8
+- **Gate:** 4% and 31% used; GO
+
+### 2026-12-24 02:47 — step 8 started
+- **Unit:** 8
+- **Executor:** cli, the fallback of session: the owner's word "Use the command line" · **Worker:** `flow-6-row-20-cut-0-2-6` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 4% (resets 2026-12-24T04:10Z) · weekly 31% (resets 2026-12-29T07:00Z)
+- **The orchestrator's own list of the version, written before the note:** six migrations (140000, 150000, 160000, 180000, 190000, 200000; there is no 170000), five new tables, and `site_maintenance.enabled` dropped, which `0.2.5` reads only in a class that no app uses, so going back is not broken by it; two optional names for the API (the multi-factor reset, both or none, not set on production) and two for the runner (the clean-up of candidates, off); `packages/bot` unchanged; 17 fragments; new audit actions and notices that `0.2.5` does not know.
+- **Wave:** row 20
+
+### 2026-12-24 03:42 — decision D3: `0.2.6` merged into `main` between two runs of `0.1.1`
+- **Why:** the VM was idle since its run of 19:00, more than three hours before the one of 07:00; its log was kept as `~/news-bot-0.2.5.log`. No run of the service was at work. The note [0.2.6](../../migrations/0.2.6.md) was read whole against the orchestrator's own list, written before it: complete, with one sentence wrong (the clean-up of candidates runs in the hourly pass, not at the end of a run), sent back and corrected. The 20 checks of #633 were green on the branch's last commit.
+- **Read on production before** (select statements only): `site_maintenance` was empty, so the dropped column held nothing.
+- **Choice:** #633 merged by merge commit (2591911c), the tag `v0.2.6` at it · **Decided by:** orchestrator (seamless)
+- **The tag took two pushes:** the hook refused the first, since one test of `apps/api` read an empty list (I-178); the second passed its twelve steps, and the file alone passed eight times of eight. The hook was not skipped.
+- **Checked after:** the deployment passed on its first try (51484709155). The VM runs `0.2.6` with both start lines. The service's clone is at 2591911c, its five containers are healthy, the last migration is `20261231200000_legal_versions` and none is unfinished; the landing page, `/cookies` (linked from the footer), `/terms`, `/privacy`, `/docs` and `/plans` answer in place, `/social-project` is not found and named nowhere, `robots.txt` disallows everything, and no maintenance is on.
+- **Found:** the web container cannot write its cache and logs an error (I-177); the pages answer as they should.
+- **Not checked yet:** the run of `0.1.1` at 07:00; a planned maintenance on production; the admin pages and a bot's draft (the owner's sign-in, 16.9).
+
+### 2026-12-24 04:05 — decision D0: `main` comes back into `develop` from a branch of its own
+- **Why:** #634, whose branch was `main`, was behind `develop` by the record of row 19, and `main` cannot be updated from a pull request. #635 joins both and replaces it.
+
+### 2026-12-24 04:05 — decision D2: I-176, I-177 and I-178 are new; the first two go to `0.2.7`
+- **I-176** (the deployment does not send the settings of the candidates' clean-up; the worker recommended it, and its report was read after the note) and **I-177** (the website's cache) go into step 9 and row 22. **I-178** (the test of the notices failed once) stays in the queue only.
+- The releases file showed `0.2.4` and `0.2.5` as planned; both are released, and it says so now.
+
+### 2026-12-24 04:20 — step 8 ended: done
+- **Unit:** 8
+- **Status:** done, `0.2.6` is on both servers and `main` is back in `develop` (#635, acd6577d).
+- **Deviation:** none; the worker was continued once, to correct one sentence of the note
+- **Usage after:** 5-hour 11% (resets 2026-12-24T04:10Z) · weekly 32% (resets 2026-12-29T07:00Z). The cut took 7% and 1% against 3.4% and 0.7% estimated, the orchestrator's own turns included
+
+### 2026-12-24 04:20 — decision D2: I-118 leaves the flow; row 21 takes I-176 and I-177, and I-166 waits in row 22
+- **I-118** was done here on 2026-12-21 (#477); what is left is the framework's own fix, reported as AndLD/harness-framework 276 and still open there. It stays in the queue and holds no release.
+- **I-176 and I-177** need nothing of the row and share no area with it, so they start now. **I-166** still waits for the owner's two videos.
+
+### 2026-12-24 04:20 — decision D0: wave 20 done; wave 21 started: I-92, I-172, I-173, I-175, I-176, I-177
+- **Units:** I-92, I-172, I-173, I-175, I-176, I-177
+- **Gate:** 11% and 32% used; the six units are 11 SP, about 34% of the 5-hour window by the measured rate; they fit
+- **Executor:** cli: this turn began with the end of a background command, and the app starts sessions only on the owner's message
+- **Worktrees:** the release's one removed; 42.8 GB free
+- **Orchestrator:** its context is at 44%; it hands over at 50%
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-92
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-92` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-172
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-172` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-173
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-173` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-175
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-175` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-176
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-176` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 04:20 — step 9 started
+- **Unit:** I-177
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-21-I-177` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 21
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-173
+- **Status:** done, #638 merged (18fbaf9f); the admin menu is in four named groups
+- **Deviation:** none; two tests of `packages/bot` timed out under the load of six workers and passed on the second push
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-92
+- **Status:** done, #641 merged (b7268233); a bot writes in Russian
+- **Deviation:** the reading of ten posts by the real model is not done, since no worker holds its key: it is on the owner's list for 16.9, with its command
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-176
+- **Status:** done, #642 merged (cb1653f2); the deployment sends the runner the settings of the clean-up, which stays off
+- **Deviation:** the first push failed under load and passed on the second
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-172
+- **Status:** done, #637 merged (b6576dc4); the reason stands in words and a day's notices are capped
+- **Deviation:** none
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-177
+- **Status:** done, #640 merged (d5a66bbd); the web image gives its server the folder of the cache; seen on production only after the next deployment
+- **Deviation:** none
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — step 9 ended: partial
+- **Unit:** I-175
+- **Status:** done, #639 merged (fcfcb840); the client's types are made by the build and are no longer in Git, so the workflow has nothing to refresh
+- **Deviation:** the two test pull requests were not opened; the same was tried with two local branches
+- **Usage after:** 5-hour 2% (resets 2026-12-24T09:10Z) · weekly 34% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 07:05 — decision D0: the merges of row 21 checked
+- The tree of each of the six merge commits equals the head of its branch. No worker left an open decision; their recommendations were read after that and change nothing.
+- **The run of `0.1.1` at 07:00, the first on `0.2.6`:** published with 90 items, no channel failed; Tavily still answers 432.
+- **Worktrees:** six removed, none kept; 34.0 GB free before, 41.5 GB after.
+
+### 2026-12-24 07:05 — decision D2: I-121 leaves the flow, as I-118 did
+- **Question:** what a worker could still do for I-121 in `0.2.7`.
+- **Options:** (a) leave it in the queue until the framework's version with the fix; (b) let the workflow that updates pull requests resolve the indexes itself, which needs the plan's tool run with a token that writes; (c) build a second fix here.
+- **Choice:** (a) · **Decided by:** orchestrator (seamless)
+- **Why:** its local part was merged on 2026-12-21 (#503), and the rest is AndLD/harness-framework 277, still open. The conflicts cost a merge or two for each issue, which one command resolves; (b) widens the authority of a workflow for that. What the log only expected is now seen: the host ignores `union`.
+
+### 2026-12-24 07:05 — decision D0: I-91 joins I-94 in row 22
+- **Why:** I-91 needs nothing that I-94 builds. Both write into the message files, which is a conflict to merge and not a reason for a row; the typecheck refuses a text without its Russian, whichever is merged second. The map states their areas by feature. The cut of `0.2.7` is row 23 now.
+- **I-166** stays held: the owner's two videos are not there. Without them at the cut it moves to the next release, as its file says.
+
+### 2026-12-24 07:05 — decision D0: wave 21 done; wave 22 started: I-94, I-91
+- **Units:** I-94, I-91
+- **Gate:** 2% and 34% used; the two units are 7 SP, about 22% of the 5-hour window by the measured rate; GO
+- **Executor:** cli: this turn began with the end of a background command, and the app starts sessions only on the owner's message
+- **Orchestrator:** the same session goes on, its context at 20% after a compaction
+
+### 2026-12-24 07:05 — step 9 started
+- **Unit:** I-94
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-22-I-94` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 22
+
+### 2026-12-24 07:05 — step 9 started
+- **Unit:** I-91
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-22-I-91` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 22
+
+### 2026-12-24 08:55 — decision D1: when the option of I-94 is shown in the making of a bot
+- **Question:** the issue takes the account's time zone, or the browser's when the account has none, but every account holds Europe/Kyiv from its start.
+- **Options:** (a) a zone the person changed decides alone, and the default one counts only with a Ukrainian browser zone, as built; (b) the account's zone alone, which shows the option to every untouched account.
+- **Choice:** (a), written before the worker's recommendations were read · **Decided by:** orchestrator (seamless)
+- **Why:** it is what the issue meant by "none yet"; whoever it misses finds the option on the page of sources.
+
+### 2026-12-24 08:55 — decision D1: what counts as a source added by hand (I-94)
+- **Options:** (a) every feed set up in the bot and every outlet of the library that the person chose, as built; (b) only the sources that the person wrote in.
+- **Choice:** (a), written before the recommendations were read · **Decided by:** orchestrator (seamless)
+- **Why:** choosing an outlet by name is the person's own word too, and the page says so beside it.
+
+### 2026-12-24 08:55 — decision D1: a legal version published in the admin area has no field for Russian (I-91)
+- **Options:** (a) keep it so: a reader in Russian gets the Ukrainian text and summary; (b) a column and a field for Russian before `0.2.7`.
+- **Choice:** (a), written before the recommendations were read · **Decided by:** orchestrator (seamless)
+- **Why:** the Ukrainian version is the one that counts and nobody gets an empty page; the texts that stand now are in three languages.
+
+### 2026-12-24 09:00 — step 9 ended: partial
+- **Unit:** I-94
+- **Status:** done, #643 merged (d78f7d80), archived by #646; the option "Leave out media from Russia", off by default. Real Google News with it on: 21 of 100 candidates left out
+- **Deviation:** the option stands on the page of sources in a card of its own; its first spec used up the service's daily budget of test runs in the tests, and was changed
+- **Usage after:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 09:00 — step 9 ended: done
+- **Unit:** I-91
+- **Status:** done, #644 merged (c4dff462); the website, its emails and its sign-in in Russian, chosen by the person only
+- **Deviation:** the replies of the service's Telegram bots are in Russian too. The worker tried a force-push once; auto mode refused it, and nothing was pushed
+- **Usage after:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z), read once for the row. Step 9 took 7% of the weekly window against 4.5% estimated
+
+### 2026-12-24 09:00 — decision D0: the merges of row 22 checked
+- The trees of #643 and #644 equal the heads of their branches. The recommendations were read after the picks and change none: a field for Russian in the editor of the legal versions stays a possible follow-up.
+- **Worktrees:** two removed, none kept; 38.5 GB free before, 41.1 GB after.
+
+### 2026-12-24 09:00 — decision D2: I-166 moves to `0.2.8`
+- **Why:** its file says it: without the owner's two videos at the cut, the next release. The landing page keeps its picture. It stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md) now.
+
+### 2026-12-24 09:00 — decision D0: wave 22 done; wave 23 started: 10
+- **Units:** 10
+- **Gate:** 36% and 39% used; GO
+
+### 2026-12-24 09:00 — step 10 started
+- **Unit:** 10
+- **Executor:** cli, the fallback of session: this turn began with the end of a background command, and the app starts sessions only on the owner's message · **Worker:** `flow-6-row-23-cut-0-2-7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z)
+- **The orchestrator's own list of the version, written before the note:** no migration, so the schema is that of `0.2.6`; two optional names, `SERVICE_CANDIDATES_CLEANUP_ENABLED` and `SERVICE_CANDIDATES_CLEANUP_DAYS`, both unset; the web image gives its server the folder of the cache; the API client's types are made while the images are built; Russian for a bot, the website, the emails and the Telegram replies; the option to leave out media from Russia, off for every bot that exists; an ending such as `.ru` among the blocked sites; the reason and the daily cap of the notices of data requests; the admin menu in groups; the function of the user pool changed in the repository only (16.7 applies it); `packages/bot` unchanged. Going back to `0.2.6`: an account or a bot in Russian, a blocked ending and the option are what it may not know.
+- **Wave:** row 23

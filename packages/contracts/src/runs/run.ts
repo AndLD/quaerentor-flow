@@ -166,6 +166,8 @@ export const runPostSchema = z.object({
 export const runProblemsSchema = z.object({
   /** A test run of a bot with Tavily among its sources asked it nothing: no test run that searches the web was left for it (I-141). */
   webLeftOut: z.literal(true).optional(),
+  /** How many links the option "Leave out media from Russia" kept out of the search; absent when it left none (I-94). */
+  leftOutOfRussia: z.number().int().positive().optional(),
   /** The sources of the search that failed in the run. */
   failedSources: z.array(z.object({ source: z.string(), reason: z.string() })),
   /** The fixed items left out of the post, each by its text as the bot names it. */

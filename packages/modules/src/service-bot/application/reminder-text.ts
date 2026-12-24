@@ -18,6 +18,22 @@ const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>
     post: 'Your bot is almost ready for real work: send its first post to your channel.',
     schedule: 'Your bot is almost ready for real work: choose its schedule and switch it on.'
   },
+  ru: {
+    [LEFT.Write]:
+      'Вашего первого бота ещё нет: напишите предложение о том, что он должен постить, и через минуту он будет готов.',
+    [LEFT.StartTest]: 'Бот создан, а его пробный запуск ждёт: это минута, и вы увидите настоящий пост.',
+    [LEFT.SeePost]: 'Пробный запуск начат, а пост, который он написал, ждёт, чтобы вы его увидели.',
+    [LEFT.Choose]:
+      'Вы увидели свой первый пост. Измените бота и попробуйте ещё раз или подготовьте его к настоящей работе.',
+    [LEFT.Where]:
+      'Вы выбрали настоящую работу: скажите, куда отправлять посты: сюда, в этот чат, или в ваш собственный канал.',
+    key: 'Бот почти готов к настоящей работе: ему нужен ваш ключ Gemini.',
+    digest: 'Бот почти готов к настоящей работе: включите его дайджест в этот чат.',
+    'telegram-bot': 'Бот почти готов к настоящей работе: для канала ему нужен собственный бот в Telegram.',
+    channel: 'Бот почти готов к настоящей работе: подключите его к своему каналу.',
+    post: 'Бот почти готов к настоящей работе: отправьте его первый пост в ваш канал.',
+    schedule: 'Бот почти готов к настоящей работе: выберите расписание и включите его.'
+  },
   uk: {
     [LEFT.Write]:
       'Вашого першого бота ще не створено: напишіть речення про те, що він має постити, і за хвилину він буде готовий.',
@@ -38,14 +54,20 @@ const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>
 /** What a step says that this list does not know: a step added to the guide, before its line is written. */
 const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
   en: 'Your bot is almost ready for real work: a step of the setup is waiting for you.',
-  uk: 'Бот майже готовий до справжньої роботи: на вас чекає крок налаштування.'
+  uk: 'Бот майже готовий до справжньої роботи: на вас чекає крок налаштування.',
+  ru: 'Бот почти готов к настоящей работе: вас ждёт шаг настройки.'
 }
 
-const GO_ON: Readonly<Record<ReplyLanguage, string>> = { en: 'Go on here:', uk: 'Продовжити тут:' }
+const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
+  en: 'Go on here:',
+  uk: 'Продовжити тут:',
+  ru: 'Продолжить здесь:'
+}
 
 const STOP: Readonly<Record<ReplyLanguage, string>> = {
   en: 'To stop: send /stop here to leave this chat, or switch this reminder off in your notification settings:',
-  uk: 'Щоб зупинити: надішліть /stop, щоб вийти з цього чату, або вимкніть це нагадування в налаштуваннях сповіщень:'
+  uk: 'Щоб зупинити: надішліть /stop, щоб вийти з цього чату, або вимкніть це нагадування в налаштуваннях сповіщень:',
+  ru: 'Чтобы остановить: отправьте /stop, чтобы выйти из этого чата, или отключите это напоминание в настройках уведомлений:'
 }
 
 export const NOTIFICATION_SETTINGS_PATH = '/app/settings/notifications'

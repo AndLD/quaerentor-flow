@@ -6,6 +6,7 @@ import {
   type NoticeParams,
   type NotificationKind
 } from '@quaerentor/kernel'
+import { dataRequestDetail } from './data-request-notice.js'
 import { type EmailLanguage, TITLES } from './email-titles.js'
 
 export const SERVICE_NAME = 'Quaerentor Flow'
@@ -42,8 +43,33 @@ const WORDS = {
     waitsNoEnd: 'The post waits until you publish or discard it.',
     stillWaits: 'The post still waits for your review: publish it or discard it.',
     stillWaitsTitle: 'A post still waits for your review'
+  },
+  ru: {
+    approval: 'Вас впустили в сервис',
+    approvalBody: 'Админ подтвердил ваш аккаунт. Теперь можно войти.',
+    open: 'Открыть сервис',
+    openPost: 'Открыть пост',
+    settings: 'Настроить уведомления',
+    from: (time: string): string => `С ${time}`,
+    expectedEnd: (time: string): string => `ожидаемое завершение ${time}`,
+    documents: {
+      terms: 'Условия использования',
+      privacy: 'Политика конфиденциальности',
+      cookies: 'Уведомление о cookie'
+    },
+    unsubscribe: 'Больше не присылать письма этой группы',
+    waits: (hours: string): string => `Пост ждёт ${hours} ч.; затем действует правило бота для конца ожидания.`,
+    waitsNoEnd: 'Пост ждёт, пока вы не опубликуете или не отклоните его.',
+    stillWaits: 'Пост всё ещё ждёт вашей проверки: опубликуйте его или отклоните.',
+    stillWaitsTitle: 'Пост всё ещё ждёт вашей проверки'
   }
 } as const
+
+/** The text of an admin's or a legal event in a language: the Russian one is optional, and falls back to the Ukrainian one. */
+function textIn(params: NoticeParams, lang: EmailLanguage): string | number | undefined {
+  const text: Readonly<Record<string, string | number | undefined>> = params
+  return lang === 'ru' ? (text['ru'] ?? text['uk']) : text[lang]
+}
 
 /** What a post that waits says of its wait: how long, that it has no end, or that it still waits. */
 function waitsText(words: (typeof WORDS)[EmailLanguage], params: NoticeParams, reminder: boolean): string {
@@ -81,7 +107,7 @@ function legalDetail(
   return [
     ...(document === undefined ? [] : [words.documents[document]]),
     ...(starts === undefined ? [] : [words.from(starts)]),
-    String(params[lang] ?? '')
+    String(textIn(params, lang) ?? '')
   ]
 }
 
@@ -112,16 +138,20 @@ function utcText(value: string | number | undefined, lang: EmailLanguage): strin
 
 const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => `&#${String(char.codePointAt(0))};`)
 
-/** The email of an event, in the language of its user (the website's, uk or en): a subject, a short body and the ways on from it. */
+/** The email of an event, in the language of its user (the website's: uk, en or ru): a subject, a short body and the ways on from it. */
 export function renderEmail({ template, params, language, siteUrl, unsubscribeUrl }: RenderInput): RenderedEmail {
-  const lang: EmailLanguage = language === 'uk' ? 'uk' : 'en'
+  const lang: EmailLanguage = language === 'uk' || language === 'ru' ? language : 'en'
   const words = WORDS[lang]
   const approval = template === EMAIL_TEMPLATE.Approval
   const reminder = template === NOTIFICATION_KIND.PostAwaitsReview && params['reminder'] === 'true'
   const title = approval ? words.approval : reminder ? words.stillWaitsTitle : TITLES[template][lang]
   // The notice of an admin is its text in the person's language; every other event names what it is about
   const detail = [
-    ...(template === NOTIFICATION_KIND.AdminNotice ? [params[lang]] : DETAIL_PARAMS.map((name) => params[name])),
+    ...(template === NOTIFICATION_KIND.AdminNotice
+      ? [textIn(params, lang)]
+      : template === NOTIFICATION_KIND.DataRequestBlocked
+        ? dataRequestDetail(params, lang)
+        : DETAIL_PARAMS.map((name) => params[name])),
     typeof params['percent'] === 'number' ? `${String(params['percent'])}%` : undefined,
     // A maintenance says when it starts and when it is expected to end
     ...maintenanceDetail(template, params, lang, words),

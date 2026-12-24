@@ -26,11 +26,12 @@ describe('the sitemap and the content that can be hidden (task 14.14)', () => {
     )
   })
 
-  it('lists it once, in both languages, when it is visible', () => {
+  it('lists it once, in each language, when it is visible', () => {
     const listed = urls(['/social-project']).filter((url) => url.includes('social-project'))
     expect(listed).toEqual([
       'https://flow.example.test/uk/social-project',
-      'https://flow.example.test/en/social-project'
+      'https://flow.example.test/en/social-project',
+      'https://flow.example.test/ru/social-project'
     ])
   })
 })

@@ -13,6 +13,8 @@ export interface ChatUser {
   readonly timeZone: string
 }
 
+const DATE_LOCALE: Readonly<Record<ReplyLanguage, string>> = { uk: 'uk-UA', en: 'en-GB', ru: 'ru-RU' }
+
 /** Telegram answers a chat that blocked the bot with this status. */
 const BLOCKED = /: 403\b/
 
@@ -24,6 +26,14 @@ const WORDS = {
       `A post of “${bot}” waits for your review, as long as it takes. Open it to read it, change it, publish it or discard it: ${link}`,
     stillWaits: (bot: string, link: string): string =>
       `A post of “${bot}” still waits for your review. Open it to publish it or discard it: ${link}`
+  },
+  ru: {
+    awaits: (bot: string, until: string, link: string): string =>
+      `Пост бота «${bot}» ждёт вашей проверки до ${until}. Откройте его, чтобы прочитать, изменить, опубликовать или отклонить: ${link}`,
+    awaitsNoEnd: (bot: string, link: string): string =>
+      `Пост бота «${bot}» ждёт вашей проверки, пока вы её не сделаете. Откройте его, чтобы прочитать, изменить, опубликовать или отклонить: ${link}`,
+    stillWaits: (bot: string, link: string): string =>
+      `Пост бота «${bot}» всё ещё ждёт вашей проверки. Откройте его, чтобы опубликовать или отклонить: ${link}`
   },
   uk: {
     awaits: (bot: string, until: string, link: string): string =>
@@ -40,7 +50,7 @@ const WORDS = {
  * an account is a name that the platform knows.
  */
 const timeOf = (iso: string, language: ReplyLanguage, timeZone: string): string =>
-  new Intl.DateTimeFormat(language === 'uk' ? 'uk-UA' : 'en-GB', {
+  new Intl.DateTimeFormat(DATE_LOCALE[language], {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

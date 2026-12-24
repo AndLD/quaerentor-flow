@@ -1,0 +1,65 @@
+import { DATA_REQUEST_REASON, type DataRequestReason } from '@quaerentor/contracts'
+import type { NoticeParams } from '@quaerentor/kernel'
+import type { EmailLanguage } from './email-titles.js'
+
+/** Why a guard of the service stopped a data request, in words, in each language of the emails (I-172): the website's bell has the same words. */
+const REASON_WORDS: Readonly<Record<EmailLanguage, Readonly<Record<DataRequestReason, string>>>> = {
+  uk: {
+    [DATA_REQUEST_REASON.NotHttps]: 'адреса не HTTPS',
+    [DATA_REQUEST_REASON.ForbiddenAddress]: 'адреса приватна або зарезервована',
+    [DATA_REQUEST_REASON.BlockedDomain]: 'домен заблоковано',
+    [DATA_REQUEST_REASON.Timeout]: 'тривало довше за 10 секунд',
+    [DATA_REQUEST_REASON.TooLarge]: 'відповідь завелика',
+    [DATA_REQUEST_REASON.TooManyRedirects]: 'забагато переадресацій',
+    [DATA_REQUEST_REASON.Status]: 'відповів помилкою',
+    [DATA_REQUEST_REASON.NoAnswer]: 'немає придатної відповіді'
+  },
+  ru: {
+    [DATA_REQUEST_REASON.NotHttps]: 'адрес не HTTPS',
+    [DATA_REQUEST_REASON.ForbiddenAddress]: 'адрес частный или зарезервирован',
+    [DATA_REQUEST_REASON.BlockedDomain]: 'домен заблокирован',
+    [DATA_REQUEST_REASON.Timeout]: 'длилось дольше 10 секунд',
+    [DATA_REQUEST_REASON.TooLarge]: 'ответ слишком велик',
+    [DATA_REQUEST_REASON.TooManyRedirects]: 'слишком много перенаправлений',
+    [DATA_REQUEST_REASON.Status]: 'ответил ошибкой',
+    [DATA_REQUEST_REASON.NoAnswer]: 'нет пригодного ответа'
+  },
+  en: {
+    [DATA_REQUEST_REASON.NotHttps]: 'the address is not HTTPS',
+    [DATA_REQUEST_REASON.ForbiddenAddress]: 'the address is private or reserved',
+    [DATA_REQUEST_REASON.BlockedDomain]: 'the domain is blocked',
+    [DATA_REQUEST_REASON.Timeout]: 'took longer than 10 seconds',
+    [DATA_REQUEST_REASON.TooLarge]: 'the answer is too large',
+    [DATA_REQUEST_REASON.TooManyRedirects]: 'too many redirects',
+    [DATA_REQUEST_REASON.Status]: 'answered with an error',
+    [DATA_REQUEST_REASON.NoAnswer]: 'no usable answer'
+  }
+}
+
+const isReason = (value: unknown): value is DataRequestReason =>
+  Object.values(DATA_REQUEST_REASON).some((reason) => reason === value)
+
+/** The line that tells how many notices of a day the cap held back. */
+function moreWords(lang: EmailLanguage, count: number, day: string): string {
+  if (lang === 'en') {
+    return `${String(count)} more ${count === 1 ? 'domain was' : 'domains were'} blocked on ${day}`
+  }
+  if (lang === 'ru') {
+    const form = new Intl.PluralRules('ru').select(count)
+    const domains = form === 'one' ? 'домен' : form === 'few' ? 'домена' : 'доменов'
+    return `Ещё ${String(count)} ${domains} ${form === 'one' ? 'заблокирован' : 'заблокировано'} ${day}`
+  }
+  const form = new Intl.PluralRules('uk').select(count)
+  const domains = form === 'one' ? 'домен' : form === 'few' ? 'домени' : 'доменів'
+  return `Ще ${String(count)} ${domains} заблоковано ${day}`
+}
+
+/**
+ * What the email of a blocked data request says under its title: the domain and why in words, or, once the notices of a day hit their cap, how
+ * many more domains were blocked that day.
+ */
+export function dataRequestDetail(params: NoticeParams, lang: EmailLanguage): string[] {
+  const { name, reason, more, day } = params
+  if (typeof more === 'number' && typeof day === 'string') return [moreWords(lang, more, day)]
+  return [String(name ?? ''), isReason(reason) ? REASON_WORDS[lang][reason] : String(reason ?? '')]
+}

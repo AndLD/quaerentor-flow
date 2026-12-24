@@ -315,7 +315,10 @@ describe('the guide to real work', () => {
 
   it('fills the new bot from an example of a topic, and offers its test run', async () => {
     const asked = stubApi({ 'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201) })
-    renderIn('uk', <FirstBotStep language="uk" botLimit={1} mode={closedMode} ownKey={false} />)
+    renderIn(
+      'uk',
+      <FirstBotStep language="uk" timeZone="Europe/Berlin" botLimit={1} mode={closedMode} ownKey={false} />
+    )
 
     press('Космос')
     expect(screen.getByRole('button', { name: 'Космос' })).toHaveAttribute('aria-pressed', 'true')
@@ -334,7 +337,16 @@ describe('the guide to real work', () => {
       [`POST /api/bots/${BOT_ID}/runs/test`]: () => json({ id: 'r1' }),
       'POST /api/test-mode/setup-marks': () => json({ marked: true })
     })
-    renderIn('en', <FirstBotStep language="en" botLimit={1} mode={{ ...closedMode, closed: false }} ownKey={false} />)
+    renderIn(
+      'en',
+      <FirstBotStep
+        language="en"
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        mode={{ ...closedMode, closed: false }}
+        ownKey={false}
+      />
+    )
 
     press('Space')
     press('Create the bot')
@@ -350,7 +362,16 @@ describe('the guide to real work', () => {
       'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201),
       [`POST /api/bots/${BOT_ID}/runs/test`]: () => refusal('validation_failed', 400)
     })
-    renderIn('en', <FirstBotStep language="en" botLimit={1} mode={{ ...closedMode, closed: false }} ownKey={false} />)
+    renderIn(
+      'en',
+      <FirstBotStep
+        language="en"
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        mode={{ ...closedMode, closed: false }}
+        ownKey={false}
+      />
+    )
 
     press('Space')
     press('Create the bot')

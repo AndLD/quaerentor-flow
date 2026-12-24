@@ -26,7 +26,7 @@ export function LegalVersionList({
 }): JSX.Element {
   const t = useTranslations('AdminLegal')
   const zoned = useZonedTime(timeZone)
-  const locale = useLocale() === 'uk' ? 'uk' : 'en'
+  const locale = useLocale() === 'en' ? 'en' : 'uk'
   return (
     <ul aria-label={t('versions', { page: t(`documents.${document}`) })} className="grid gap-3">
       {versions.map((version) => (
