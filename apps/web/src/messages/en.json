@@ -184,6 +184,12 @@
   "Admin": {
     "title": "Admin area",
     "overview": "Overview",
+    "groups": {
+      "users": "Users and access",
+      "bots": "Bots and their runs",
+      "search": "Search and sources",
+      "service": "The service"
+    },
     "empty": "The state of the service will appear here.",
     "roles": "Roles",
     "admins": "Admins",

@@ -87,6 +87,33 @@ describe('the sidebar shell', () => {
     expect(link).toHaveClass('justify-start')
   })
 
+  it('puts the entries of a named group under its heading, and the entries with no group above the groups', () => {
+    renderIn(
+      'en',
+      <SidebarShell
+        title="Admin"
+        items={[
+          { href: '/admin', label: 'Overview', icon: <LayoutDashboardIcon aria-hidden="true" /> },
+          { href: '/admin/bots', label: 'Bots', group: 'Bots and runs', icon: <BotIcon aria-hidden="true" /> },
+          { href: '/admin/posts', label: 'Posts', group: 'Bots and runs', icon: <BotIcon aria-hidden="true" /> },
+          { href: '/admin/audit', label: 'Audit', group: 'Service', icon: <BotIcon aria-hidden="true" /> }
+        ]}
+        userMenu={null}
+      >
+        page
+      </SidebarShell>
+    )
+
+    const nav = within(screen.getAllByRole('navigation')[0] as HTMLElement)
+    const groups = nav.getAllByRole('group')
+    expect(groups.map((group) => group.getAttribute('aria-labelledby')).every(Boolean)).toBe(true)
+    expect(within(groups[0] as HTMLElement).getByText('Bots and runs')).toBeInTheDocument()
+    expect(within(groups[0] as HTMLElement).getAllByRole('link')).toHaveLength(2)
+    expect(within(groups[1] as HTMLElement).getByRole('link', { name: 'Audit' })).toBeInTheDocument()
+    expect(groups).toHaveLength(2)
+    expect(nav.getByRole('link', { name: 'Overview' }).closest('[role="group"]')).toBeNull()
+  })
+
   it('marks the page the visitor is on', () => {
     renderIn(
       'en',

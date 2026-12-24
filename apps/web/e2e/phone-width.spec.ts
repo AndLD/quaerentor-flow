@@ -64,9 +64,18 @@ const TEXT = {
     run: 'Запустити зараз',
     bots: 'Боти',
     users: 'Користувачі',
+    adminGroup: 'Користувачі та доступ',
     google: 'Продовжити з Google'
   },
-  en: { menu: 'Menu', close: 'Close', run: 'Run now', bots: 'Bots', users: 'Users', google: 'Continue with Google' }
+  en: {
+    menu: 'Menu',
+    close: 'Close',
+    run: 'Run now',
+    bots: 'Bots',
+    users: 'Users',
+    adminGroup: 'Users and access',
+    google: 'Continue with Google'
+  }
 } as const satisfies Record<Language, object>
 
 const COOKIES = {
@@ -226,6 +235,8 @@ async function lookAtNavigation(
     await open.click()
     await expect.soft(sheet).toBeVisible()
     await expectUsableOnPhone(page, `the menu of /${area}`, false)
+    // The admin's menu is in named groups (I-173): the first heading is in the sheet, which scrolls to the last link
+    if (area === 'admin') await expect.soft(sheet.getByRole('group', { name: text.adminGroup })).toBeVisible()
     const end = sheet.getByRole('link').last()
     await end.scrollIntoViewIfNeeded()
     const box = await end.boundingBox()
