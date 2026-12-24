@@ -173,6 +173,14 @@ describe('the account flows of Cognito', () => {
     await expect(provider.signIn(ann.email, PASSWORD)).resolves.toBeDefined()
   })
 
+  it('answers the reset of an account whose email is not confirmed as that of anyone with a wrong code (I-183)', async () => {
+    cognito.failing = 'UserNotConfirmedException'
+
+    await expect(accounts.resetPassword('anyone@example.com', STUB_CODE, PASSWORD)).rejects.toMatchObject({
+      reason: 'code_refused'
+    })
+  })
+
   it('gives a password with the proof of a Google user, which only the trigger is told', async () => {
     const told: unknown[] = []
     cognito.preSignUp = (event) => {

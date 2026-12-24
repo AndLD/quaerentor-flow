@@ -15,6 +15,7 @@ import { AccountCard } from './account-card'
 import { EmailTakenHelp } from './email-taken-help'
 import { FormFailure } from './form-failure'
 import { GoogleButton } from './google-button'
+import { NewPasswordField } from './new-password-field'
 import { SubmitButton } from './submit-button'
 import { TermsLabel } from './terms-label'
 import { TextField } from './text-field'
@@ -68,14 +69,7 @@ export function SignUpForm({ google = false }: { google?: boolean }): JSX.Elemen
             setEmail(event.target.value)
           }}
         />
-        <TextField
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          label={fields('newPassword.label')}
-          hint={fields('newPassword.hint')}
-          error={form.invalid.includes('password') ? fields('newPassword.error') : undefined}
-        />
+        <NewPasswordField invalid={form.invalid.includes('password')} />
         <div className="grid gap-2">
           <div className="flex items-center gap-2">
             <Checkbox

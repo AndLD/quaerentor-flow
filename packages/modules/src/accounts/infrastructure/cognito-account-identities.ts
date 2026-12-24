@@ -38,6 +38,8 @@ const CONFIRM: Refusals = new Map([
 
 const RESET: Refusals = new Map([
   ['CodeMismatchException', IDENTITY_REFUSAL.CodeRefused],
+  // An account that waits for its code has none of a reset: it answers as one that is not there (I-183)
+  ['UserNotConfirmedException', IDENTITY_REFUSAL.CodeRefused],
   ['ExpiredCodeException', IDENTITY_REFUSAL.CodeRefused],
   ['UserNotFoundException', IDENTITY_REFUSAL.CodeRefused],
   ['InvalidPasswordException', IDENTITY_REFUSAL.PasswordRefused],

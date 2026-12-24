@@ -16,6 +16,7 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
     join the waiting list; with the cap off, there is no limit.
 - An admin approves a person of the waiting list, past the cap too. A person on the waiting list signs in (with Google as well) to a page that
   says so, and is told by email when approved.
+- **An email that signs up again before its code** is refused as taken, whatever the new password: the identity provider keeps the account of the first sign-up, and its password is the one that counts after the confirmation. A second sign-up never changes it, since whoever signs up second may be a stranger; the refusal's page says so, in the same words for every email, and leads to the code. The fields of a new password (the sign-up, the reset) can show what was typed.
 - The service limits the sign-up by itself, beside the identity provider's limits: one network address may ask 20 sign-ups an hour and one
   email 5, counted in windows of an hour (the hours of the clock). Past either the sign-up answers 429 `too_many_attempts`, with the page
   text "Too many attempts. Try again a little later." in both languages, before the identity provider is asked, and the next hour lets the

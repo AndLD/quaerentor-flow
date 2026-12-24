@@ -751,7 +751,9 @@
     "newPassword": {
       "label": "Password",
       "hint": "At least 10 characters, with no space at the start or the end",
-      "error": "Use at least 10 characters, with no space at the start or the end"
+      "error": "Use at least 10 characters, with no space at the start or the end",
+      "show": "Show",
+      "hide": "Hide"
     },
     "code": {
       "label": "Code from the email",
@@ -860,7 +862,7 @@
     "title": "Sign in",
     "submit": "Sign in",
     "pending": "Signing in…",
-    "confirmed": "Your email is confirmed. Sign in with the password you chose when you signed up, or reset it.",
+    "confirmed": "Your email is confirmed. Sign in; if the password does not work, reset it.",
     "passwordChanged": "Your password is changed. Sign in with the new one.",
     "forgot": "Forgot your password?",
     "noAccount": "No account yet?",
@@ -880,13 +882,13 @@
     "signIn": "Sign in",
     "closedTitle": "The sign-up is closed",
     "closed": "New accounts are not being made now. Come back later.",
-    "takenHelp": "Did you sign up with this email a moment ago and not confirm it yet? Then the password that counts is the one you chose the first time, not this one: confirm the email with the code we sent then. If you do not remember that password, reset it after the confirmation.",
+    "takenHelp": "Did you sign up with this email a moment ago and not confirm it yet? Then the password that counts is the one you chose the first time, not this one: confirm the email with the code from our latest email. If you do not remember that password, reset it after the confirmation. If it was not you who signed up, do not enter any code: sign in with Google where it is offered, or write to the service's admins.",
     "takenConfirm": "Confirm the email",
     "takenReset": "Reset the password"
   },
   "ConfirmEmail": {
     "title": "Confirm your email",
-    "lead": "We sent a six-digit code to your email. Enter it here. The password of the account is the one you chose when you first signed up with this email.",
+    "lead": "We sent a six-digit code to your email. Enter it here. If you did not sign up, do not enter it.",
     "submit": "Confirm",
     "pending": "Confirming…",
     "resend": "Send a new code",
