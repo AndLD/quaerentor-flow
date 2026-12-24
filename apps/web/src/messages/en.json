@@ -3773,6 +3773,7 @@
       "lead": "The questions of the landing page, as you saved them. Each is in both languages.",
       "leadShipped": "The landing page shows the questions the service ships with, listed here. Save to make them your own list, then change, add, remove and move them.",
       "number": "Question {number}",
+      "summary": "Question {number}: {text}",
       "question": "Question, {language}",
       "answer": "Answer, {language}",
       "up": "Move question {number} up",
