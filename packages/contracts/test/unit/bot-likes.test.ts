@@ -1,4 +1,5 @@
 import {
+  beginningOf,
   botLikeSchema,
   CARD_DESCRIPTION_LENGTH,
   MAX_LIKE_QUESTION,
@@ -56,5 +57,11 @@ describe('the likes of the bots library (task 25.5)', () => {
     expect(card.description.endsWith('…')).toBe(true)
     expect(card).toMatchObject({ id: ID, name: 'News', likes: 4, promoted: true, lastRunDay: '2026-12-23' })
     expect(publicBotCardOf(view({ lastRunAt: null })).lastRunDay).toBeNull()
+  })
+
+  it('cut a text at a word, or in the middle of a word that has no space, and keep a short one', () => {
+    expect(beginningOf('  A   short\none  ')).toBe('A short one')
+    expect(beginningOf('one two three four', 12)).toBe('one two…')
+    expect(beginningOf('x'.repeat(30), 10)).toBe(`${'x'.repeat(10)}…`)
   })
 })

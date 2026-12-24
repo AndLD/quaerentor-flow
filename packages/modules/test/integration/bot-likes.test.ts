@@ -133,6 +133,14 @@ describe('the likes of the bots library, in the database (task 25.5)', () => {
     expect(await likes.mine(ANN, [PUBLIC, PRIVATE])).toEqual({ ok: true, value: { liked: [], own: [PUBLIC] } })
   })
 
+  it('asks the store of no bot and of a bot with no profile', async () => {
+    const store = new PrismaLikesStore(database)
+
+    expect(await store.among(BOB, [])).toEqual({ liked: [], own: [] })
+    expect(await store.among(BOB, [randomUUID()])).toEqual({ liked: [], own: [] })
+    expect(await store.ownerOfPublicBot(PUBLIC)).toBe(ANN)
+  })
+
   it('loses the likes of an erased account, and the count with them', async () => {
     await likes.like(BOB, PUBLIC)
     await likes.like(CAT, PUBLIC)

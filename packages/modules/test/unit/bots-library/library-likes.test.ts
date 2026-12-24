@@ -113,4 +113,12 @@ describe('the likes of the bots library (task 25.5)', () => {
     expect(await likes.mine(BOB, [BOT, BOT, HIDDEN, 'nope'])).toEqual({ ok: true, value: { liked: [BOT], own: [] } })
     expect(await likes.mine(ANN, [BOT])).toEqual({ ok: true, value: { liked: [], own: [BOT] } })
   })
+
+  it('counts zero for a bot that the counts do not know, and no ids for an empty question', async () => {
+    const store = memoryStore()
+    const likes = new LibraryLikes(store, { of: () => Promise.resolve(new Map()) }, clock)
+
+    expect(await likes.like(BOB, BOT)).toEqual({ ok: true, value: { liked: true, likes: 0 } })
+    expect(await likes.mine(BOB, [])).toEqual({ ok: true, value: { liked: [], own: [] } })
+  })
 })
