@@ -1,0 +1,1 @@
+Fixed: the notice to the admins of a blocked data request says why in words, in Ukrainian and English, in the bell and in the email, and not as a code. It names the registrable domain, so the subdomains of one domain are one notice a day. At most 10 notices a day are sent; the first call of the next day adds one notice of how many more domains were held back.

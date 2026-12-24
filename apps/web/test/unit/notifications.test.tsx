@@ -1,4 +1,4 @@
-import { type Notification, NOTIFICATION_EVENT, notificationSchema } from '@quaerentor/contracts'
+import { DATA_REQUEST_REASON, type Notification, NOTIFICATION_EVENT, notificationSchema } from '@quaerentor/contracts'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { NotificationBell } from '../../src/components/notifications/notification-bell'
 import { TOAST_MS } from '../../src/components/notifications/notification-toasts'
@@ -450,6 +450,27 @@ describe('the words of a notification', () => {
     ['admin.service_check_failed', { name: 'Telegram bot' }, 'Telegram bot']
   ] as const)('names what %s is about', async (kind, params, detail) => {
     stubApi({ [SEARCH]: listOf([notification({ kind, params })]) })
+    renderIn('uk', <NotificationBell timeZone="UTC" />)
+    fireEvent.click(bell(/Сповіщення/))
+
+    expect(await screen.findByText(detail)).toBeInTheDocument()
+  })
+
+  it('has the words of every reason of a blocked data request, in both languages (I-172)', () => {
+    for (const locale of ['en', 'uk'] as const) {
+      const reasons = messages[locale].Notifications.dataRequestReasons as Record<string, string>
+      for (const reason of Object.values(DATA_REQUEST_REASON)) {
+        expect([reason, reasons[reason.replaceAll('-', '_')]]).toEqual([reason, expect.any(String)])
+      }
+    }
+  })
+
+  it.each([
+    [{ name: 'evil.example', reason: 'blocked-domain' }, 'evil.example · домен заблоковано'],
+    [{ name: 'evil.example', reason: 'too-many-redirects' }, 'evil.example · забагато переадресацій'],
+    [{ more: 3, day: '2026-12-23' }, 'Ще 3 домени заблоковано 2026-12-23']
+  ] as const)('says a blocked data request in words: %j', async (params, detail) => {
+    stubApi({ [SEARCH]: listOf([notification({ kind: 'admin.data_request_blocked', params })]) })
     renderIn('uk', <NotificationBell timeZone="UTC" />)
     fireEvent.click(bell(/Сповіщення/))
 
