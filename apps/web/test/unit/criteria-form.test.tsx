@@ -191,7 +191,7 @@ describe('the form of the search criteria', () => {
 
     const tavily = screen.getByRole('checkbox', { name: 'Web search (Tavily)' })
     expect(tavily).toBeDisabled()
-    expect(tavily).toHaveAccessibleDescription('Needs your own Tavily key, and your account has none.')
+    expect(tavily).toHaveAccessibleDescription('Needs a Tavily key, and neither this bot nor your account has one.')
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Google News' }))
     press('Save')

@@ -1,3 +1,4 @@
+import { MemoryBotKeys } from '../../../support/memory-bot-keys.js'
 import { RunKeys, SERVICE_KEY_HELD } from '../../../../src/service-keys/index.js'
 import { keysAre } from '../../../support/key-check.js'
 import type { BotConfiguration } from '@quaerentor/contracts'
@@ -36,7 +37,7 @@ describe("a bot's sources for a run", () => {
   it("takes the user's key of Tavily only when an enabled source needs it, and refuses a run without it", async () => {
     const store = new MemoryKeys()
     const sources = new BotSources(
-      runKeysOf(new UserKeys(store, new FakeCipher(), new RecordingNotifier())),
+      runKeysOf(new UserKeys(store, new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())),
       searchers,
       NO_OUTLETS,
       log
@@ -126,7 +127,7 @@ describe("a bot's sources for a run", () => {
     const answering = { searcherOf: (): ItemSearcher => ({ search: () => Promise.resolve(news) }) }
     const sourcesOf = (outlets: OutletsOfBots = NO_OUTLETS): BotSources =>
       new BotSources(
-        runKeysOf(new UserKeys(new MemoryKeys(), new FakeCipher(), new RecordingNotifier())),
+        runKeysOf(new UserKeys(new MemoryKeys(), new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())),
         answering,
         outlets,
         log

@@ -1151,7 +1151,8 @@
         "channels": "Publishing channels",
         "items": "Fixed items",
         "sources": "Sources",
-        "library": "Bots library"
+        "library": "Bots library",
+        "keys": "API keys"
       },
       "about": {
         "search": "The topics with their queries, what is left out, and the sources.",
@@ -1160,7 +1161,8 @@
         "channels": "The Telegram channels it posts to, and the token it posts with.",
         "items": "The lines a post always has, such as a rate or a price, filled by a request or by a search.",
         "sources": "Sources and sites from the shared library, and your own.",
-        "library": "The tags, the switch that shows the bot to everyone, and its public profile with an image and a cover."
+        "library": "The tags, the switch that shows the bot to everyone, and its public profile with an image and a cover.",
+        "keys": "The bot’s own keys of the search and the model, beside the account’s."
       },
       "save": "Save",
       "saving": "Saving…",
@@ -1207,7 +1209,7 @@
         "google-news-rss": "Searches Google News by titles. Needs no key.",
         "rss": "Reads the bot’s feeds and keeps what fits its queries."
       },
-      "noTavilyKey": "Needs your own Tavily key, and your account has none.",
+      "noTavilyKey": "Needs a Tavily key, and neither this bot nor your account has one.",
       "blocked": "Blocked sites",
       "blockedHint": "One domain per line, such as example.com, or a whole ending, such as .ru. Nothing from them or their subdomains is used.",
       "problem": {
@@ -2063,6 +2065,44 @@
       "yes": "Yes, delete",
       "no": "Keep it",
       "working": "Deleting…"
+    },
+    "ownedBy": "These bots use a key of their own and not this one:",
+    "notes": {
+      "title": "Which keys to use",
+      "several": "With several bots, a key of its own for each bot is the usual choice: each bot then has its own quota, one bot’s use does not stop the others, and you see which bot spends what.",
+      "few": "One key for the account is simpler with one bot, or with a few that run rarely.",
+      "project": "Gemini counts its limits by project, not by key, so two keys of one project share one quota.",
+      "origin": "The keys need not come from one account: each bot can have a key from any account or project of yours.",
+      "terms": "Every provider has its own limits and terms.",
+      "read": "Read:",
+      "termsOf": "{name} terms"
+    },
+    "bot": {
+      "uses": {
+        "lead": "A bot uses its own key of a provider when it has one, and the account’s key otherwise.",
+        "own": "This bot uses its own key.",
+        "account": "No key of its own: this bot uses the account’s key, ending {hint}.",
+        "none": {
+          "gemini": "No key of its own, and none for the account. The bot cannot run until you add one here or on the account’s page.",
+          "tavily": "No key of its own, and none for the account. The bot’s sources of Tavily fail until you add one here or on the account’s page."
+        }
+      },
+      "kept": "Own key set, ending {hint}",
+      "state": {
+        "unchecked": "Not checked yet.",
+        "valid": "It worked the last time it was used.",
+        "invalid": "The provider refuses this key. This bot’s runs fail until you replace it; the account’s key is not used instead.",
+        "quota_used_up": "Its quota is used up. This bot’s runs fail until the provider renews it or you replace the key; the account’s key is not used instead."
+      },
+      "toAccount": "The account’s keys",
+      "make": "Make a key at {name}",
+      "delete": {
+        "button": "Delete the own {name} key",
+        "confirm": "Delete this bot’s own {name} key? Its runs will use the account’s {name} key, if there is one.",
+        "yes": "Yes, delete",
+        "no": "Keep it",
+        "working": "Deleting…"
+      }
     }
   },
   "Runs": {

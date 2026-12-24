@@ -80,6 +80,7 @@ export class PrismaDataExportReader implements DataExportReader {
             draft: true,
             secrets: { select: { destinationId: true, ...SECRET_TRACE }, orderBy: { destinationId: 'asc' } },
             requestSecrets: { select: { name: true, ...SECRET_TRACE }, orderBy: { name: 'asc' } },
+            apiKeys: { select: { provider: true, ...SECRET_TRACE }, orderBy: { provider: 'asc' } },
             runs: {
               orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
               include: { runCandidates: { orderBy: { position: 'asc' } } }
@@ -215,6 +216,11 @@ export class PrismaDataExportReader implements DataExportReader {
             })),
             requestSecrets: bot.requestSecrets.map(({ createdAt, updatedAt, ...secret }) => ({
               ...secret,
+              createdAt: iso(createdAt),
+              updatedAt: iso(updatedAt)
+            })),
+            apiKeys: bot.apiKeys.map(({ createdAt, updatedAt, ...key }) => ({
+              ...key,
               createdAt: iso(createdAt),
               updatedAt: iso(updatedAt)
             })),

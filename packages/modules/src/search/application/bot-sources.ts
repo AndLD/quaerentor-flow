@@ -13,6 +13,8 @@ import type { SearcherFactory } from './searcher-factory.js'
 export interface SourcesOfRun {
   readonly sources: RunSources
   readonly key: string | null
+  /** A failure's reason with whose key failed, when it was a bot's own key of Tavily (I-188); any other reason stays as it is. */
+  readonly named: (reason: string, sourceId?: string) => string
 }
 
 /** The bot a run is of, and its user. */
@@ -77,6 +79,7 @@ export class BotSources {
       if (opened === null) enabled = enabled.filter((source) => source.kind !== SourceKind.Tavily)
     }
     const key = opened?.key ?? null
+    const tavilySources = new Set(enabled.filter((source) => source.kind === SourceKind.Tavily).map(({ id }) => id))
     // The feeds of the bot's configuration are the user's own word, so the option to leave out the media of Russia spares them (I-94)
     const feeds = sources.sources.flatMap((source) => (source.kind === SourceKind.Rss ? source.feeds : []))
     const ownFeeds = feeds.map(({ domain }) => feedSourceIdOf(domain))
@@ -97,7 +100,15 @@ export class BotSources {
       bot.trigger === RUN_TRIGGER.Test
         ? { passes: TEST_LOOK_BACK_HOURS.length, most: TEST_SEARCHES_PER_RUN }
         : undefined
-    return { sources: new RunSources(run, queries, sources.blocked, this.log, again, russia), key }
+    return {
+      sources: new RunSources(run, queries, sources.blocked, this.log, again, russia),
+      key,
+      // Only a source of Tavily failed by the key; a feed that failed says what it says
+      named: (reason, sourceId) =>
+        opened?.named !== undefined && (sourceId === undefined || tavilySources.has(sourceId))
+          ? opened.named(reason)
+          : reason
+    }
   }
 
   /** The sources of a run for the searches of a bot's fixed items (11.10). */

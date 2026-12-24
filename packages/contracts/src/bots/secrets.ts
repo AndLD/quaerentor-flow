@@ -52,8 +52,14 @@ export const apiKeyStatusSchema = z.object({
 
 export const apiKeyListSchema = z.object({ keys: z.array(apiKeyStatusSchema) })
 
+/** The bots of the user that have a key of their own, and for which providers: the account's page says which bots do not use its key (I-188). */
+export const botsWithOwnKeysSchema = z.object({
+  bots: z.array(z.object({ botId: z.string(), name: z.string(), providers: z.array(z.enum(API_KEY_PROVIDER)) }))
+})
+
 export type DestinationToken = z.infer<typeof destinationTokenSchema>
 export type DestinationTokenStatus = z.infer<typeof destinationTokenStatusSchema>
 export type ApiKey = z.infer<typeof apiKeySchema>
 export type ApiKeyStatus = z.infer<typeof apiKeyStatusSchema>
 export type ApiKeyList = z.infer<typeof apiKeyListSchema>
+export type BotsWithOwnKeys = z.infer<typeof botsWithOwnKeysSchema>

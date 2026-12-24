@@ -19,6 +19,8 @@ model Bot {
   versions       BotVersion[]
   draft          BotDraft?
   secrets        BotSecret[]
+  /// The bot's own keys of the providers, beside the user's (task I-188)
+  apiKeys        BotApiKey[]
   requestSecrets RequestSecret[]
   runs           Run[]
   connection     ChannelConnection?
