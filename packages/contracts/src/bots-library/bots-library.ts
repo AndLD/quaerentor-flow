@@ -129,7 +129,7 @@ export const publicSettingsSchema = z.object({
   ),
   schedule: z.object({ times: z.array(z.string()), timeZone: z.string() }),
   templates: z.array(publicTemplateSchema),
-  /** The sources that the library suggests to every bot; never a private one. */
+  /** The sources that an admin approved in the library of sources; never a private or an unreviewed one. */
   sources: z.array(z.object({ kind: z.enum(Object.values(LIBRARY_KIND)), address: z.string(), name: z.string() }))
 })
 export type PublicSettings = z.infer<typeof publicSettingsSchema>

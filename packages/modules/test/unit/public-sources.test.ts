@@ -20,7 +20,7 @@ const entry = (name: string, visibility: LibraryVisibility, change: Partial<Libr
 const sourcesOf = (uses: BotEntry[]): PublicSources => new PublicSources({ usesOf: () => Promise.resolve(uses) })
 
 describe('the sources of a bot that its public page shows (task 25.1)', () => {
-  it('are those the library suggests to every bot, and none that is private, rejected, waiting or dead', async () => {
+  it('are those an admin approved, and none that is private, rejected, not reviewed yet (however many bots use it) or dead', async () => {
     const sources = sourcesOf([
       { entry: entry('approved', LIBRARY_VISIBILITY.Approved), found: false },
       { entry: entry('popular', LIBRARY_VISIBILITY.Pending, { botsUsing: 3 }), found: false },
@@ -30,7 +30,7 @@ describe('the sources of a bot that its public page shows (task 25.1)', () => {
       { entry: entry('dead', LIBRARY_VISIBILITY.Approved, { feedState: FEED_STATE.Dead }), found: false }
     ])
 
-    expect((await sources.of('bot')).map(({ name }) => name)).toEqual(['approved', 'popular'])
+    expect((await sources.of('bot')).map(({ name }) => name)).toEqual(['approved'])
   })
 
   it('are the ones its user chose, not the sites its runs found', async () => {

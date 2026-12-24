@@ -204,9 +204,22 @@ describe("the API's bots library (task 25.1)", () => {
     const entries = [
       entry('Open feed', 'approved', 'https://open.example/rss?apikey=SECRETKEY'),
       entry('Open site', 'approved', 'open.example', 'domain'),
+      entry('Draft feed', 'approved', 'https://draft.example/rss'),
       entry('Private feed', 'private', 'https://private.example/rss'),
       entry('Rejected feed', 'rejected', 'https://rejected.example/rss')
     ]
+    // The bot reads the open feed in its live settings; the draft feed is in the table of the library only
+    const stored = (await database.botVersion.findFirstOrThrow({ where: { botId: bot.id } })).configuration as {
+      sources: { sources: unknown[] }
+    }
+    stored.sources.sources.push({
+      id: 'open',
+      kind: 'rss',
+      enabled: true,
+      maxCandidates: 10,
+      feeds: [{ domain: 'open.example', url: 'https://open.example/rss?apikey=SECRETKEY' }]
+    })
+    await database.botVersion.updateMany({ where: { botId: bot.id }, data: { configuration: stored as never } })
     await database.libraryEntry.createMany({ data: entries })
     await database.libraryUse.createMany({
       data: entries.map(({ id }) => ({ botId: bot.id, entryId: id, createdAt: at }))
@@ -222,7 +235,8 @@ describe("the API's bots library (task 25.1)", () => {
       ])
     )
     expect(publicBotSchema.parse(read.body).settings.sources).toHaveLength(2)
-    for (const word of ['SECRETKEY', 'private.example', 'rejected.example']) expect(read.text).not.toContain(word)
+    for (const word of ['SECRETKEY', 'private.example', 'rejected.example', 'draft.example'])
+      expect(read.text).not.toContain(word)
     await database.libraryUse.deleteMany()
     await database.libraryEntry.deleteMany()
   })

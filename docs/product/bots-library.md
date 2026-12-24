@@ -25,14 +25,15 @@ What the public sees is **a list of what may be shown, and nothing else**; it is
 bot's settings later stays hidden until someone puts it on the list.
 
 - **Shown:** the name, the tags, the description of the profile, the language, what the bot gathers with its topics (their names, icons, notes and
-  parts), the words and the queries of each, its schedule with its time zone, the lines of its templates, the sources that the library suggests to every
-  bot, the pictures, the day it was published, the number of likes, and whether an admin promoted it.
+  parts), the words and the queries of each, its schedule with its time zone, the lines of its templates, the sources that an admin approved in the library of
+  sources (a feed only while the bot's live settings read it), the pictures, the day it was published, the number of likes, and whether an admin promoted it.
 - **Never:** keys and tokens, and their hints; the channels and the chats a bot posts to, and any link to them; the headers and the address of a data
   request, and the fixed items made of them; the sources that are private to their user, and the sources that no one has reviewed; the drafts; the
   address of a template's media; the settings that tune a run (the look-back, the item limit, the retention, the review before publishing); the owner's
   email and id.
 - **Addresses in what a user typed.** A name, a word, a query, a note or a template line may itself hold a key in an address, or link the author's own
-  channel. The public sees such an address **cut to its host**, and anything that has the form of a key is cleaned. The address of a source of the
+  channel. The public sees such an address **cut to its host** (a link of Telegram is shown as `t.me`), and anything that has the form of a key, an email or the
+  name of a channel is cleaned. The address of a source of the
   library is shown as the library shows it to every user, without its user information, its query and its fragment.
 - The time of a publishing is shown as a day only.
 

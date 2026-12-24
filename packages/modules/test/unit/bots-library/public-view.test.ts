@@ -206,11 +206,32 @@ describe('the public view of a bot (task 25.1)', () => {
       ['https://www.example.org/a/KEY/b', 'example.org'],
       ['www.example.com/path?token=1', 'example.com'],
       ['t.me/mychannel', 't.me'],
+      ['telegram.dog/mychannel', 't.me'],
+      ['https://mychannel.t.me/5', 't.me'],
+      ['tg:resolve?domain=mychannel', 't.me'],
+      ['api.example.com/feed?api_key=SECRET', 'api.example.com'],
+      ['//api.example.com/a?key=SECRET', 'api.example.com'],
+      ['_https://example.com/s?k=SECRET', '_example.com'],
+      ['https://example.com/a?q=<b>&key=SECRET', 'example.com'],
       ['https://api.telegram.org/bot123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/send', 'api.telegram.org']
     ])('cuts an address in a text to its host: %s', (address, host) => {
       const cleaned = publicText(`read ${address} today`)
 
       expect(cleaned).toBe(`read ${host} today`)
+    })
+
+    it('cleans the name of a channel, an email and the keys of other providers', () => {
+      expect(publicText('join @mychannel now')).toBe('join [handle] now')
+      expect(publicText('write to ann@example.com')).toBe('write to [email]')
+      for (const key of [
+        'sk-proj-abcdefghijklmnop1234',
+        'ghp_abcdefghijklmnopqrstuv',
+        'AKIAABCDEFGHIJKLMNOP',
+        'Bearer abcdefgh12345',
+        'token=abc123'
+      ]) {
+        expect(publicText(`use ${key} here`)).not.toMatch(/abc|AKIA|sk-|ghp_/)
+      }
     })
 
     it('cleans what has the form of a key where it stands, and leaves plain words alone', () => {

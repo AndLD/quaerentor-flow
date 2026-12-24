@@ -8,29 +8,45 @@ import {
   type PublicSettings,
   type PublicTemplate
 } from '@quaerentor/contracts'
-import { secretCleaner } from '@quaerentor/kernel'
+import { REDACTED, secretCleaner } from '@quaerentor/kernel'
 
 // What the public sees of a bot (task 25.1) is a list of what may be shown, written out field by field, and nothing else: a field that is
 // added to a bot's settings later is hidden until someone puts it here, and the marked-value test holds that.
 
 const clean = secretCleaner()
-/** An address with a scheme, or `www.`, in a text a user typed; or a link to a channel, which would name it. */
-const ADDRESS = /\b(?:[a-z][a-z0-9+.-]*:\/\/|www\.|t\.me\/|telegram\.me\/)[^\s"'<>]*/gi
+/** Keys of other providers than the kernel's cleaner knows, which a user may paste into a word or a query. */
+const OTHER_KEYS = [
+  /\bsk-[A-Za-z0-9_-]{16,}/g,
+  /\bgh[pousr]_[A-Za-z0-9]{20,}/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
+  /\b(?:api[_-]?key|key|token|secret|password|passwd|auth)=[^\s&]+/gi
+]
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g
+/** A name of a channel or a person of Telegram, which would name the author's channel. */
+const HANDLE = /(?<![\w@.])@[A-Za-z][A-Za-z0-9_]{3,31}\b/g
+/** An address of a text a user typed: with a scheme or none (`//host/..`), a link of Telegram, or a host with a path or a query. */
+const ADDRESS = /(?:[a-z][a-z0-9+.-]*:\/\/|\/\/)\S+|\btg:\S*|\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?[/?#]\S*/gi
+const TELEGRAM_HOST = /(?:^|\.)(?:t\.me|telegram\.(?:me|dog))$/i
 
 /** The place that an address of a text stands for: its host and nothing else, as the path, the query and the userinfo may hold a key. */
 function hostOf(address: string): string {
-  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(address) ? address : `https://${address}`
+  if (/^tg:/i.test(address)) return 't.me'
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(address) ? address : `https://${address.replace(/^\/\//, '')}`
   const host = URL.parse(withScheme)?.hostname ?? ''
-  return host === '' ? '[link]' : host.replace(/^www\./, '')
+  if (host === '') return '[link]'
+  // A link of Telegram names a channel, in its path or in its subdomain
+  return TELEGRAM_HOST.test(host) ? 't.me' : host.replace(/^www\./, '')
 }
 
 /**
- * A text that a user typed, as the public may read it: what has the form of a key is cleaned, and an address in it is cut to its host. A
- * source, a word or a query may itself hold a key in an address, and a template may link the author's own channel, so no address of a
- * user's text is ever shown whole.
+ * A text that a user typed, as the public may read it: what has the form of a key, an email or the name of a channel is cleaned, and an address in
+ * it is cut to its host. A source, a word or a query may itself hold a key in an address, and a template may link the author's own channel, so no
+ * address of a user's text is ever shown whole.
  */
 export function publicText(text: string): string {
-  return clean(text).replace(ADDRESS, hostOf)
+  const keyless = OTHER_KEYS.reduce((cleaned, key) => cleaned.replace(key, REDACTED), clean(text))
+  return keyless.replace(ADDRESS, hostOf).replace(EMAIL, '[email]').replace(HANDLE, '[handle]')
 }
 
 /** An address of a source of the library without what may hold a key: the userinfo, the query and the fragment. The library shows it to everyone already. */

@@ -1,5 +1,7 @@
 import {
   type BotProfile,
+  LIBRARY_KIND,
+  SOURCE_KIND,
   type PublicBot,
   type PublishBlock,
   PUBLISH_BLOCK,
@@ -8,7 +10,7 @@ import {
 } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { z } from 'zod'
-import type { PublicSources } from '../../library/index.js'
+import { normalizedAddress, type PublicSources } from '../../library/index.js'
 import { publicBotOf, publicFilePathOf } from './public-view.js'
 import { type BotFacts, isPublic, publishObstacle } from './public-rule.js'
 import type { BotsLibraryStore, BotWithProfile, LibraryCounts } from './bots-library-store.js'
@@ -57,9 +59,9 @@ function profileOf(bot: BotWithProfile): BotProfile {
     review: profile.review,
     reviewReason: profile.reviewReason,
     blocked: profile.blocked,
-    blockedReason: profile.blockedReason,
+    blockedReason: profile.blocked ? profile.blockedReason : null,
     mayPublish: owner.mayPublish,
-    mayPublishReason: owner.publishDeniedReason,
+    mayPublishReason: owner.mayPublish ? null : owner.publishDeniedReason,
     public: isPublic(facts),
     blockedBy: publishObstacle(facts),
     authorName: owner.name
@@ -110,7 +112,16 @@ export class BotsLibrary {
     if (stored === null) return null
     const reading = readStoredConfiguration(stored.configuration)
     if (!reading.readable) return null
-    const [counts, sources] = await Promise.all([this.counts.of([botId]), this.sources.of(botId)])
+    const [counts, suggested] = await Promise.all([this.counts.of([botId]), this.sources.of(botId)])
+    // A feed added in a draft is in the library's table at once: only the feeds of the live settings are shown
+    const liveFeeds = new Set(
+      reading.configuration.sources.sources.flatMap((source) =>
+        source.kind === SOURCE_KIND.Rss
+          ? source.feeds.map(({ url }) => normalizedAddress(LIBRARY_KIND.Feed, url) ?? url)
+          : []
+      )
+    )
+    const sources = suggested.filter(({ kind, address }) => kind !== LIBRARY_KIND.Feed || liveFeeds.has(address))
     return publicBotOf({
       id: stored.id,
       name: stored.name,

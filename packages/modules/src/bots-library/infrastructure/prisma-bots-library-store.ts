@@ -28,7 +28,8 @@ interface ProfileRow {
 const colorOf = (color: string | null): CoverColor | null =>
   Object.values(COVER_COLOR).find((known) => known === color) ?? null
 const reviewOf = (review: string): BotReviewState =>
-  Object.values(BOT_REVIEW_STATE).find((known) => known === review) ?? BOT_REVIEW_STATE.None
+  // A state that this version does not know keeps the bot out of sight, as a review that has not approved it
+  Object.values(BOT_REVIEW_STATE).find((known) => known === review) ?? BOT_REVIEW_STATE.Waiting
 
 /** What a bot that never made a profile has: nothing published, no picture, nothing set by the admins. */
 const NO_PROFILE: StoredProfile = {

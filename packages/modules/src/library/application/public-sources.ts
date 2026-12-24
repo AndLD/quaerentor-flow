@@ -1,5 +1,5 @@
-import type { LibraryKind } from '@quaerentor/kernel'
-import { isSuggested } from '../domain/library-entry.js'
+import { FEED_STATE, LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
+import type { LibraryEntry } from '../domain/library-entry.js'
 import type { LibraryRepository } from './library-repository.js'
 
 /** The token of `PublicSources` among the providers. */
@@ -12,10 +12,13 @@ export interface PublicSource {
   readonly name: string
 }
 
+const isShown = ({ visibility, feedState }: LibraryEntry): boolean =>
+  visibility === LIBRARY_VISIBILITY.Approved && feedState !== FEED_STATE.Dead
+
 /**
- * The sources of a bot that its public page may show: those of the bot's set that the library itself suggests to every bot (approved, or
- * pending and used by several bots; never a private or a rejected one, nor a feed that stopped answering), and no site that its runs found.
- * A source a user keeps private, or no one has reviewed, is never among them.
+ * The sources of a bot that its public page may show: those of the bot's set that an admin approved, and no feed that stopped answering nor
+ * site that its runs found. A source that is private, rejected or not reviewed yet is never among them, even where the library suggests it
+ * to other bots by the count of the bots that use it: that count says nothing of who the bots belong to.
  */
 export class PublicSources {
   constructor(private readonly repository: Pick<LibraryRepository, 'usesOf'>) {}
@@ -23,7 +26,7 @@ export class PublicSources {
   async of(botId: string): Promise<PublicSource[]> {
     const uses = await this.repository.usesOf(botId)
     return uses
-      .filter(({ entry, found }) => !found && isSuggested(entry))
+      .filter(({ entry, found }) => !found && isShown(entry))
       .map(({ entry }) => ({ kind: entry.kind, address: entry.address, name: entry.name }))
   }
 }
