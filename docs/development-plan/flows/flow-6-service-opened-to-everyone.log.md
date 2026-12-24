@@ -2079,3 +2079,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 25.1
 - **Executor:** session · **Worker:** `local_455d567c-e729-45b5-989f-fd5a3c46f7ab` (f6-r25-25-1) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 25
+
+### 2026-12-24 16:42 — decision D3: faster checks of the pull requests in `0.2.8`, before the next waves
+- **Choice:** the checks of a pull request take about 20 minutes, set by the end-to-end specs of the website; I-192 (5 SP) splits them and the rehearsal of the deployment, with no test dropped · **Decided by:** the owner ("Add to 0.2.8 and place it before future waves")
+- **Map:** it joins row 25, which has units done and so takes a seventh, and row 26 waits for it; nothing else in the row changes the CI. Step 10b is 81 SP
