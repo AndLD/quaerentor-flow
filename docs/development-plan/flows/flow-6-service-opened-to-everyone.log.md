@@ -2268,3 +2268,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 25.7
 - **Executor:** session · **Worker:** `local_79e69b9e-1ee1-43b3-ab5b-c1242ece1641` (f6-r27-25-7) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 27
+
+### 2026-12-24 23:49 — step 10b ended: partial
+- **Unit:** I-185
+- **Status:** done, #683 (130370e9) merged, its tree equal to its branch, the required checks green; the page was looked at at 360 px and on the desktop
+- **Deviation:** none; a shared part `Fold` is made, since the ones there cannot be opened by the page
+
+### 2026-12-24 23:49 — decision D0: the sessions of rows 28 and 29 are prepared, on hold
+- **Why:** the owner said "After current wave completed. Do not ask for my approve, run next waves on your own", and the app starts sessions only on a turn that a message of the owner began. So the five were started on that turn, and each does nothing until the orchestrator's message that starts with "Go:"
+- **Held:** I-190 `local_22c85fe8-8270-4199-b3e1-507ebbeab577` · I-191 `local_0bd33bf0-362b-43c9-9c78-2e7e4e7d7837` · 25.8 `local_1158df81-1f3d-42f0-b353-0affa893755e` · 25.10 `local_4d3b22a9-f2c1-47b8-9b43-5e97a1c1cfbe` (row 28) · 25.9 `local_51eec17f-20bb-4ee2-91cd-a6858331acb0` (row 29)
+- **Then:** each row starts by the message, after its gate, when every unit of the row before is done; the flow stops before row 30, since the cut of `0.2.8` still waits for the owner's word that the release is complete
