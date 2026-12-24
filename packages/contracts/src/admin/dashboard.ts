@@ -68,7 +68,9 @@ export const queueHealthSchema = z.object({
   waiting: count,
   active: count,
   delayed: count,
-  failed: count
+  failed: count,
+  /** How many runners take its jobs now: none, and the jobs only wait. */
+  runners: count
 })
 
 export const deadLetterSchema = z.object({

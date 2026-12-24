@@ -114,6 +114,10 @@ describe('the dashboard of the service', () => {
       'chat-notices'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })
+    // How many runners take a queue is told for each, so that the page can say which one nothing takes
+    expect(read.queues.find(({ name }) => name === 'default.search')?.runners).toBe(1)
+    expect(read.queues.find(({ name }) => name === 'web.runs')?.runners).toBe(1)
+    expect(read.queues.find(({ name }) => name === 'web.search')?.runners).toBe(0)
     expect(read.deadLetters).toEqual([
       {
         queue: 'default.search',

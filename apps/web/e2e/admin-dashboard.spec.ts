@@ -15,6 +15,8 @@ const TEXT = {
     columns: ['Служба', 'Стан'],
     failures: 'Невдалі запуски',
     jobs: 'Невдалі завдання черг',
+    queues: /^Черги/,
+    queuesTable: 'Черги та їхні завдання',
     showAll: /^Показати всі \(\d+\)$/,
     showFewer: 'Показати лише 5 найновіших',
     retry: 'Повторити завдання',
@@ -41,6 +43,8 @@ const TEXT = {
     columns: ['Service', 'State'],
     failures: 'Failed runs',
     jobs: 'The failed jobs of the queues',
+    queues: /^Queues/,
+    queuesTable: 'The queues and their jobs',
     showAll: /^Show all \d+$/,
     showFewer: 'Show only the newest 5',
     retry: 'Retry the job',
@@ -104,6 +108,27 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('button', { name: `${text.confirm} ${job}` }).click()
       await expect(page.getByRole('button', { name: `${text.drop} ${job}` })).toHaveCount(0)
       await user.context().close()
+    })
+
+    test('folds the table of the queues, which the keyboard opens and folds again', async ({ page }) => {
+      await adminOf(page, language, ['dashboard.view'])
+      await page.goto(`/${language}/admin/dashboard`)
+
+      const button = page.getByRole('region', { name: text.queues }).getByRole('button')
+      const table = page.getByRole('table', { name: text.queuesTable })
+      await expect(button).toHaveAttribute('aria-expanded', 'false')
+      await expect(table).toBeHidden()
+      await noOverflow(page)
+
+      await button.focus()
+      await page.keyboard.press('Enter')
+      await expect(button).toHaveAttribute('aria-expanded', 'true')
+      await expect(table).toBeVisible()
+      await noOverflow(page)
+
+      await page.keyboard.press('Space')
+      await expect(button).toHaveAttribute('aria-expanded', 'false')
+      await expect(table).toBeHidden()
     })
 
     test('shows the newest five failed jobs, opens the rest and folds them again', async ({ page }) => {

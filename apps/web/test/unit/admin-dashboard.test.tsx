@@ -1,4 +1,4 @@
-import type { Account, AdminDashboard, OwnAccess, Permission, UsageSeries } from '@quaerentor/contracts'
+import type { Account, AdminDashboard, FunnelWeek, OwnAccess, Permission, UsageSeries } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import DashboardPage from '../../src/app/[locale]/admin/dashboard/page'
@@ -59,7 +59,7 @@ const dashboard: AdminDashboard = {
       }
     ]
   },
-  queues: [{ name: 'default.search', waiting: 1, active: 0, delayed: 2, failed: 1 }],
+  queues: [{ name: 'default.search', waiting: 1, active: 0, delayed: 2, failed: 1, runners: 1 }],
   deadLetters: [
     {
       queue: 'default.search',
@@ -130,11 +130,25 @@ const series: UsageSeries = {
     { resource: 'disk', limit: 100 * MEGABYTE, values: [10 * MEGABYTE, 10 * MEGABYTE, 10 * MEGABYTE] }
   ]
 }
-const reads = (read: AdminDashboard): void => {
+const step = (name: string, reached: number): FunnelWeek['steps'][number] => ({
+  step: name as FunnelWeek['steps'][number]['step'],
+  reached,
+  stopped: 0,
+  medianMinutes: 5
+})
+const weeks: FunnelWeek[] = [
+  { week: '2026-12-14', signedUp: 7, steps: [step('opened', 6), step('post-seen', 3)] },
+  { week: '2026-12-07', signedUp: 2, steps: [step('opened', 2)] }
+]
+const readsWith = (read: AdminDashboard, funnel: FunnelWeek[] = []): void => {
   mockGet.mockImplementation((path: string) => {
-    const data = path === '/admin/service' ? resources : path.startsWith('/admin/dashboard/usage') ? series : read
+    const data =
+      path === '/admin/service' ? { ...resources, funnel } : path.startsWith('/admin/dashboard/usage') ? series : read
     return Promise.resolve({ data, response: { status: 200 } })
   })
+}
+const reads = (read: AdminDashboard): void => {
+  readsWith(read)
 }
 const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }))
@@ -178,6 +192,111 @@ describe('the dashboard of the admin area', () => {
     expect(screen.getByText('Now: 2 MB, no limit')).toBeInTheDocument()
     expect(screen.getByText('No sample yet.')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /^Database storage .* over Hour: Now: 512 MB/ })).toBeInTheDocument()
+  })
+
+  describe('the table of the queues, folded by default (I-187)', () => {
+    const queueRow = (
+      name: string,
+      figures: Partial<AdminDashboard['queues'][number]> = {}
+    ): AdminDashboard['queues'][number] => ({
+      name,
+      waiting: 0,
+      active: 0,
+      delayed: 0,
+      failed: 0,
+      runners: 1,
+      ...figures
+    })
+    const fold = (at = 0): HTMLElement =>
+      within(screen.getAllByRole('region', { name: 'Queues' })[at] ?? document.body).getByRole('button')
+    const withQueues = async (queues: AdminDashboard['queues']): Promise<void> => {
+      reads({ ...dashboard, queues })
+      renderIn('en', await DashboardPage({ params: page() }))
+    }
+
+    it('opens folded, and opens and folds again by a press of its heading', async () => {
+      renderIn('en', await DashboardPage({ params: page() }))
+
+      const button = fold()
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByRole('table', { name: 'The queues and their jobs' })).not.toBeInTheDocument()
+
+      fireEvent.click(button)
+      expect(button).toHaveAttribute('aria-expanded', 'true')
+      const table = screen.getByRole('table', { name: 'The queues and their jobs' })
+      expect(within(table).getByText('default.search')).toBeInTheDocument()
+
+      fireEvent.click(button)
+      expect(button).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByRole('table', { name: 'The queues and their jobs' })).not.toBeInTheDocument()
+    })
+
+    it('is a button that the keyboard reaches and presses, and it controls the table', async () => {
+      renderIn('en', await DashboardPage({ params: page() }))
+
+      const button = fold()
+      // A native button of no form: Tab focuses it, and Enter and Space press it as a click
+      expect(button.tagName).toBe('BUTTON')
+      expect(button).toHaveAttribute('type', 'button')
+      expect(button).not.toHaveAttribute('tabindex', '-1')
+      button.focus()
+      expect(button).toHaveFocus()
+      expect(document.getElementById(button.getAttribute('aria-controls') ?? '')).toHaveAttribute('hidden')
+    })
+
+    it('says in one line, folded, that failed jobs wait: the count over all queues', async () => {
+      await withQueues([queueRow('a', { failed: 2 }), queueRow('b', { failed: 1 }), queueRow('c')])
+
+      expect(fold()).toHaveTextContent('3 failed jobs')
+      expect(fold()).not.toHaveTextContent('no runner')
+      expect(screen.queryByRole('table', { name: 'The queues and their jobs' })).not.toBeInTheDocument()
+    })
+
+    it('says in one line, folded, that no runner takes a queue, naming it', async () => {
+      await withQueues([queueRow('a', { runners: 0 }), queueRow('b'), queueRow('c', { runners: 0, waiting: 4 })])
+
+      expect(fold()).toHaveTextContent('no runner takes: a, c')
+      expect(fold()).not.toHaveTextContent('failed')
+    })
+
+    it('says both alarms together, and the queue server that does not answer', async () => {
+      await withQueues([queueRow('a', { failed: 1, runners: 0 })])
+      expect(fold()).toHaveTextContent('1 failed job; no runner takes: a')
+
+      reads({ ...dashboard, queues: [] })
+      renderIn('en', await DashboardPage({ params: page() }))
+      expect(fold(1)).toHaveTextContent('The queue server does not answer.')
+    })
+
+    it('says that nothing needs attention when no queue fails and every queue is taken', async () => {
+      await withQueues([queueRow('a', { waiting: 3, active: 1 }), queueRow('b')])
+
+      expect(fold()).toHaveTextContent('2 queues, nothing needs attention')
+    })
+  })
+
+  describe('the weeks of the first setup, folded by default (I-187)', () => {
+    it('folds each week, shows its main number, and opens its table by a press', async () => {
+      readsWith(dashboard, weeks)
+      renderIn('en', await DashboardPage({ params: page() }))
+
+      const first = screen.getByRole('heading', { name: 'Week of 2026-12-14 · 7 signed up' })
+      const second = screen.getByRole('heading', { name: 'Week of 2026-12-07 · 2 signed up' })
+      expect(screen.queryByRole('table', { name: /^Week of/ })).not.toBeInTheDocument()
+
+      fireEvent.click(within(first).getByRole('button'))
+      const table = screen.getByRole('table', { name: 'Week of 2026-12-14: 7 signed up' })
+      expect(within(table).getByText('Saw the post')).toBeInTheDocument()
+      // The other week stays folded
+      expect(within(second).getByRole('button')).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByRole('table', { name: 'Week of 2026-12-07: 2 signed up' })).not.toBeInTheDocument()
+    })
+
+    it('says that there is no sign-up as before', async () => {
+      renderIn('en', await DashboardPage({ params: page() }))
+
+      expect(screen.getByText('No sign-up in the last 8 weeks.')).toBeInTheDocument()
+    })
   })
 
   it('shows a run that reached no channel with no error text, and a reported refusal with no user', async () => {
@@ -225,13 +344,14 @@ describe('the dashboard of the admin area', () => {
     renderIn('en', await DashboardPage({ params: page() }))
     expect(screen.queryByRole('link', { name: /Dec 19, 2026/ })).not.toBeInTheDocument()
     // The buttons of the charts' spans are for any viewer; a job has none
-    expect(screen.queryByRole('button', { name: /job/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^(Retry|Drop) the job/ })).not.toBeInTheDocument()
 
     reads(quiet)
     renderIn('en', await DashboardPage({ params: page() }))
     expect(screen.getByText('No run failed today.')).toBeInTheDocument()
     expect(screen.getByText('No failed job.')).toBeInTheDocument()
-    expect(screen.getByText('The queue server does not answer.')).toBeInTheDocument()
+    // Folded, the heading still says it
+    expect(screen.getByRole('button', { name: 'The queue server does not answer.' })).toBeInTheDocument()
   })
 
   it('retries a job, drops one after a confirmation, and tells a refusal', async () => {

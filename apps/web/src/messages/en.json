@@ -2803,7 +2803,10 @@
       "active": "Active",
       "delayed": "Delayed",
       "failed": "Failed",
-      "unreachable": "The queue server does not answer."
+      "unreachable": "The queue server does not answer.",
+      "summaryWell": "{count, plural, one {# queue} other {# queues}}, nothing needs attention",
+      "summaryFailed": "{count, plural, one {# failed job} other {# failed jobs}}",
+      "summaryUntaken": "no runner takes: {names}"
     },
     "usage": {
       "title": "Use of resources",
@@ -2919,6 +2922,8 @@
         "title": "The first setup, by week of sign-up",
         "none": "No sign-up in the last 8 weeks.",
         "week": "Week of {week}: {signedUp} signed up",
+        "weekOf": "Week of {week}",
+        "signedUp": "{signedUp} signed up",
         "step": "Step",
         "reached": "Reached",
         "stopped": "Stopped there",
