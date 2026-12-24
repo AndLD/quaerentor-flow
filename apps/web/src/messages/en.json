@@ -170,6 +170,7 @@
     "keys": {
       "title": "Your API keys",
       "lead": "Your bots search and write with your own keys of the providers.",
+      "leadService": "Your bots work on the service’s keys: you need none of your own.",
       "open": "Manage your keys"
     },
     "botsCard": {
@@ -443,7 +444,7 @@
     },
     "serviceKeys": {
       "title": "Keys of the user’s bots",
-      "lead": "Whose keys the user’s bots work on. A change holds from the next run, and a preset of limits does not carry it.",
+      "lead": "Whose keys the user’s bots work on. A change holds from the next request of a run, and a preset of limits does not carry it.",
       "off": "The bots work on the user’s own keys (the default).",
       "on": "The bots work on the service’s keys. The user’s own keys stay saved and are not used, and the country no longer stops their test runs.",
       "regionHint": "By the time zone of the account or the user’s own answer, this user lives in the European Economic Area, Switzerland or the United Kingdom. Gemini’s terms allow only a paid key there, and the free keys of the service are not meant for this user. This is a hint; the choice is yours, and the switch works.",

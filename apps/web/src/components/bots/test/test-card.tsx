@@ -93,9 +93,11 @@ export function TestCard({ botId, mode, example, lastRunId, timeZone, refusal }:
               : t(`blocked.${reason}`)}
           </p>
           <SamplePost example={example} />
-          <Link href={KEYS_PATH} className="tap-line w-fit font-medium underline underline-offset-4">
-            {t('addKey')}
-          </Link>
+          {!mode.serviceKeys && (
+            <Link href={KEYS_PATH} className="tap-line w-fit font-medium underline underline-offset-4">
+              {t('addKey')}
+            </Link>
+          )}
           {(reason === 'busy' || reason === 'today') && <WaitButton waiting={mode.waiting} />}
         </>
       )}

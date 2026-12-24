@@ -1,5 +1,5 @@
 import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
-import { type Clock, type Logger, secretCleaner } from '@quaerentor/kernel'
+import { type Clock, type Logger, secretCleaner, ServiceKeysExhausted } from '@quaerentor/kernel'
 import type { RunKeys } from '../../service-keys/index.js'
 import type { Bots } from '../../bots/index.js'
 import { destinationsToRewrite, type StoredRun } from '../../runs/index.js'
@@ -67,6 +67,8 @@ export class RewritePosts implements PostRewriter {
       if (error instanceof WritingFailed) return { failed: clean(error.reason), passing: false }
       if (error instanceof LanguageModelFailed)
         return { failed: clean(opened.named?.(String(error)) ?? String(error)), passing: false }
+      // No key of the service has room left for a user on them: the post is not written again, and that is the reason; the user's own keys never go on
+      if (error instanceof ServiceKeysExhausted) return { failed: clean(error.message), passing: false }
       throw error
     }
   }

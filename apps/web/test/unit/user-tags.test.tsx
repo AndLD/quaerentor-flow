@@ -209,6 +209,7 @@ describe('the tags on a user’s page', () => {
       user: user({ tags }),
       bots: [],
       testMode: { closed: false },
+      serviceKeys: { on: false, regionHint: false },
       legalAcceptances: [],
       limits: { override: {}, usage: { botsUsed: 1, runsUsed: 1, limits: { bots: 1, runsPer24Hours: 2 } } }
     }) as unknown as AdminUserDetail

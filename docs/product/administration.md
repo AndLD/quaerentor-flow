@@ -142,7 +142,7 @@ The admins keep **tags** on users, to find and filter users by. A tag is the adm
 On a user's page an admin with `users.limits` finds a switch: the user's bots work on **their own keys** (the default) or on **the service's keys**
 (the owner, 2026-12-24; [accounts](./accounts.md#the-services-keys-for-a-user), [plans and limits](./plans-and-limits.md#the-test-mode)).
 
-- **A change holds from the next run** and is in the audit log; it needs `users.limits`. A preset of limits does not carry it, since it names
+- **A change holds from the next request** (a run under way may send its remaining requests by the new choice) and is in the audit log; it needs `users.limits`. A preset of limits does not carry it, since it names
   limits and this is a choice of keys.
 - **The countries are a hint and no bar.** Where, by the two signs of a test run (the account's time zone and the user's own answer), the user
   lives in the European Economic Area, Switzerland or the United Kingdom, the switch tells the admin that Gemini's terms allow only a paid key

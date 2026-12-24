@@ -121,11 +121,13 @@ serve a bot.
 - **The rule.** The choice is made before the request, in the same one place as the others (`chooseKey`): for a user on the service's keys it is
   the service's, whatever the user saved, a bot's own key and the account's included. Those stay saved, are not opened and are not used, and are not
   deleted by the switch; with the switch off they are the user's again, as the rule of [the keys of a bot](#the-keys-of-a-bot) says.
-- **Every request of every run of their bots** (scheduled, by hand, preview, a channel test, a rewrite of a post, the bots set up from a sentence)
+- **Every request of every run of their bots** (scheduled, by hand, preview, a channel test, a rewrite of a post)
   takes a key of the service as a test run does: reserved against the key's cap before the request, so that many runs at once never pass it,
   counted with its tokens and cost, the next key when one is spent or refused. With none left the run fails with that reason ("the service has no
   key with room left"). **It never falls back to the user's keys**, those of a bot included, and a key of the service that fails never falls back
   to another source.
+- **A bot set up from a sentence** on the service's key is a request of the test mode's, under its limits (10 a day for the user, 60 for the service), and so
+  may use the part kept for the tests.
 - **The part kept for the tests.** A request of such a bot leaves the share of each cap that the [test mode](./plans-and-limits.md#the-test-mode)
   keeps for the test runs of new users (30 % by default), so that these bots never use it up; the test runs may take the whole cap. The dashboard
   shows how much of each key the test runs took and how much these bots.
@@ -134,7 +136,7 @@ serve a bot.
   still stops them.
 - **In the cabinet** the user is told, on the page of the keys and on a bot's, that their bots work on the service's keys, that none is asked of
   them and that the keys they saved stay saved and unused; no step, banner or reminder names a key that is missing. A change holds from the next
-  run. The switch is in the user's export, with the day it was put on; and it is a choice of keys, no limit: a [preset of limits](./plans-and-limits.md#presets-and-unlimited-limits)
+  request: a run under way may send its remaining requests by the new choice. The switch is in the user's export, with the day it was put on; and it is a choice of keys, no limit: a [preset of limits](./plans-and-limits.md#presets-and-unlimited-limits)
   does not carry it.
 - **Never shown.** No key of the service is shown to the user, in a page, an answer of the API, a log, a run's reason or a notification; the
   provider's answers pass through with the key replaced.

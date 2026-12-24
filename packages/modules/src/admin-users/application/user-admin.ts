@@ -177,7 +177,7 @@ export class UserAdmin {
   }
 
   /**
-   * Puts the user's bots on the service's keys, or back on their own (task 13.21). From the next run on: a run that began keeps its key. The
+   * Puts the user's bots on the service's keys, or back on their own (task 13.21). From the next request on (a run under way may send its remaining requests by the new choice). The
    * answer carries the hint of the countries, which the audit log keeps with the change.
    */
   async setServiceKeys(

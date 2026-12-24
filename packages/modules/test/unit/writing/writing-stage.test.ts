@@ -839,6 +839,18 @@ describe('writing a post again for a resend (I-110)', () => {
     expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toEqual([])
   })
 
+  it('says that no key of the service has room for a user on them, and does not pass (13.21)', async () => {
+    const exhausted = { failure: new ServiceKeysExhausted('gemini') }
+    const test = await setUp([...KEPT, KEPT[2] as FakeReply, exhausted])
+    const run = await stored(test)
+
+    expect(await test.rewriter.rewrite(run, true)).toEqual({
+      failed: 'the service has no key of gemini with room left',
+      passing: false
+    })
+    expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toHaveLength(1)
+  })
+
   it('says why it could not, and whether that may pass, keeping the post as it was', async () => {
     const unavailable = { failure: new LanguageModelUnavailable('overloaded') }
     const test = await setUp([...KEPT, KEPT[2] as FakeReply, unavailable, unavailable])

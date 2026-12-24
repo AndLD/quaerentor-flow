@@ -27,7 +27,6 @@ import { ownerConfiguration } from '../support/owner-configuration.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { createGeminiStub, geminiAnswer, GeminiRoute } from '../support/search/stubs/replay-stub.js'
 import { NO_FIXED_ITEM_SOURCES } from '../support/writing/fakes/no-fixed-item-sources.js'
-import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { PrismaFixedItemRecords } from '../../src/writing/infrastructure/prisma-fixed-item-records.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -169,7 +168,6 @@ describe("a run of a user's bots on the service's keys, against the stub of the 
       log,
       OPEN_TOPIC_GATE
     )
-    expect(new MemoryFixedItemRecords()).toBeDefined()
   })
 
   afterAll(async () => {
