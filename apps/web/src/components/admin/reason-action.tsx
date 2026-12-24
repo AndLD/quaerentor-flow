@@ -54,7 +54,7 @@ export function ReasonAction({
   }
   return (
     <div className="grid gap-2">
-      <p className="text-sm">{question}</p>
+      <p className="text-sm [overflow-wrap:anywhere]">{question}</p>
       <TextAreaField
         name={name}
         label={fieldLabel}

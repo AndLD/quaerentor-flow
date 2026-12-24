@@ -12,7 +12,9 @@ import {
   HIGHEST_LIBRARY_PLACE,
   libraryPlaceSchema,
   libraryReasonSchema,
-  LONGEST_LIBRARY_REASON
+  LONGEST_BOTS_LIBRARY_SEARCH,
+  LONGEST_LIBRARY_REASON,
+  MAX_TAG_LENGTH
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
@@ -179,8 +181,21 @@ function BotActions({
           />
         )}
       </div>
-      <PlaceControl kind="promotion" botId={bot.botId} order={bot.promotedOrder} onChanged={onChanged} />
-      <PlaceControl kind="landing" botId={bot.botId} order={bot.landingOrder} onChanged={onChanged} />
+      {/* Keyed by the place, so that a place that another admin changed shows in the field after the next search */}
+      <PlaceControl
+        key={`promotion-${String(bot.promotedOrder)}`}
+        kind="promotion"
+        botId={bot.botId}
+        order={bot.promotedOrder}
+        onChanged={onChanged}
+      />
+      <PlaceControl
+        key={`landing-${String(bot.landingOrder)}`}
+        kind="landing"
+        botId={bot.botId}
+        order={bot.landingOrder}
+        onChanged={onChanged}
+      />
       {/* The review of a bot before it is public (task 25.10) comes here, beside the other acts on a bot */}
     </div>
   )
@@ -346,6 +361,8 @@ export function BotsLibraryPanel({
           name="search"
           type="search"
           label={t('searchLabel')}
+          maxLength={LONGEST_BOTS_LIBRARY_SEARCH}
+          {...(found.invalid.includes('search') && { error: t('searchInvalid') })}
           autoComplete="off"
           value={search}
           onChange={(event) => {
@@ -384,6 +401,8 @@ export function BotsLibraryPanel({
           <TextField
             name="tag"
             label={t('tagLabel')}
+            maxLength={MAX_TAG_LENGTH}
+            {...(found.invalid.includes('tag') && { error: t('tagInvalid') })}
             autoComplete="off"
             value={tag}
             onChange={(event) => {

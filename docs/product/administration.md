@@ -109,7 +109,7 @@ that is open says so beside its heading. The group inside a group only heads its
   and is named, and the others are let in. Beside the button stand the groups let in so far, each with its day and size and how many of it saw a
   first post and chose real work (the marks of the first setup, [accounts](./accounts.md)), so that the owner sees when to let in the next.
 - **Bots:** every bot, its configuration read-only; pause, resume, run now.
-- **Bots library** (`bots_library.view` or `bots_library.manage` opens it): see [below](#the-bots-library-in-the-admin-area). It is the public shelf of bots, another page than the **Sources library**, which
+- **Bots library** (`bots_library.view` or `bots_library.manage` opens it and reads its list): see [below](#the-bots-library-in-the-admin-area). It is the public shelf of bots, another page than the **Sources library**, which
   holds the sources that bots read.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
 - **Posts:** take a post down, send it again; statistics per destination and period.
@@ -277,4 +277,4 @@ the page **Sources library** ([above](#the-pages-of-the-admin-area)), which hold
 - **A user's right to publish** (`bots_library.manage`) is on the user's page, in a card of its own. Taken away with a reason, all the user's public bots are hidden at once (the library reads the right at every look), the switch in their cabinet is refused with the reason, and the user is told;
   given back, the bots that were published return, and the user is told. A right taken already stays so, with the first reason. The user's own bots go on running whatever the right.
 - **The review** of a bot before it is public has its place on this page and is another task ([25.10](../development-plan/phases/phase-25-bots-library/25.10.md)).
-- Every act is in the [audit log](#the-pages-of-the-admin-area): a block, the end of a block, a promotion and its end, a mark for the landing page and its end, a right taken and a right given back.
+- Every act is in the [audit log](#the-pages-of-the-admin-area): a block, the end of a block, a promotion and its end, a mark for the landing page and its end, a right taken and a right given back. An act that changes nothing (a second block, a right taken already) is logged too, marked as unchanged and with no reason, since none was stored.

@@ -15,9 +15,21 @@ import {
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
 import { z } from 'zod'
-import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
+import {
+  Audited,
+  AuditNote,
+  type AuditedCall,
+  type AuditedTarget,
+  type AuditNoter,
+  Requires
+} from '../../access/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
-import { LIBRARY_ADMIN, type LibraryAdmin, type LibraryAdminRefusal } from '../application/library-admin.js'
+import {
+  type Changed,
+  LIBRARY_ADMIN,
+  type LibraryAdmin,
+  type LibraryAdminRefusal
+} from '../application/library-admin.js'
 
 const uuid = z.uuid()
 
@@ -27,29 +39,38 @@ function idOf(value: string, what: string): string {
   return value
 }
 
-/** The answer of a change, or the 404 of its refusal. */
-function answerOf<Value>(result: Result<Value, LibraryAdminRefusal>, what: string): Value {
-  if (result.ok) return result.value
-  throw new NotFoundException(`No such ${what}`)
+/** The answer of a change, or the 404 of its refusal; a repeat of an act, which changed nothing, is noted for the log. */
+function answerOf<Value>(result: Result<Changed<Value>, LibraryAdminRefusal>, what: string, note: AuditNoter): Value {
+  if (!result.ok) throw new NotFoundException(`No such ${what}`)
+  if (!result.value.changed) note({ unchanged: true })
+  return result.value.value
 }
 
-/** What the log keeps of a change of a bot: which bot, and what was set. */
-const botAudited =
-  (change: (call: AuditedCall) => Readonly<Record<string, unknown>> = () => ({})) =>
-  (call: AuditedCall): AuditedTarget => ({
-    type: AUDIT_TARGET.Bot,
-    id: call.params['botId'] ?? null,
-    change: { name: (call.answer as AdminLibraryBot).name, ...change(call) }
-  })
+/** An act that changed nothing (a repeat) is in the log as such, with no reason or place that was never stored. */
+const repeated = ({ note }: AuditedCall): boolean => note['unchanged'] === true
 
-const userAudited = ({ params, body }: AuditedCall): AuditedTarget => ({
-  type: AUDIT_TARGET.User,
-  id: params['userId'] ?? null,
-  change:
-    typeof (body as Partial<LibraryReason> | undefined)?.reason === 'string'
-      ? { reason: (body as LibraryReason).reason }
-      : {}
-})
+/**
+ * What the log keeps of an act on a bot: which bot, and what is set now as the answer says it (never the text that was sent, which may not have
+ * been stored), or that a repeat changed nothing.
+ */
+const botAudited =
+  (set: (bot: AdminLibraryBot) => Readonly<Record<string, unknown>> = () => ({})) =>
+  (call: AuditedCall): AuditedTarget => {
+    const bot = call.answer as AdminLibraryBot
+    return {
+      type: AUDIT_TARGET.Bot,
+      id: call.params['botId'] ?? null,
+      change: { name: bot.name, ...(repeated(call) ? { unchanged: true } : set(bot)) }
+    }
+  }
+
+const userAudited =
+  (set: (right: PublishRight) => Readonly<Record<string, unknown>> = () => ({})) =>
+  (call: AuditedCall): AuditedTarget => ({
+    type: AUDIT_TARGET.User,
+    id: call.params['userId'] ?? null,
+    change: repeated(call) ? { unchanged: true } : set(call.answer as PublishRight)
+  })
 
 /**
  * The bots library in the admin area (task 25.7), which is not the library of sources (13.13): the bots that users published with their counts, the
@@ -63,7 +84,7 @@ export class LibraryAdminController {
   /** By a body, so that a search by an email is in no address and no log of one. */
   @Post('bots-library/search')
   @HttpCode(200)
-  @Requires(PERMISSION.BotsLibraryView)
+  @Requires(PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage)
   search(
     @Body(new ZodValidationPipe(adminBotsLibrarySearchSchema)) body: AdminBotsLibrarySearch
   ): Answer<AdminBotsLibraryList> {
@@ -72,70 +93,74 @@ export class LibraryAdminController {
 
   @Put('bots-library/:botId/block')
   @Requires(PERMISSION.BotsLibraryManage)
-  @Audited(AUDIT_ACTION.BotsLibraryBlock, botAudited(({ body }) => ({ reason: (body as LibraryReason).reason })))
+  @Audited(AUDIT_ACTION.BotsLibraryBlock, botAudited(({ blockedReason }) => ({ reason: blockedReason })))
   block(
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(libraryReasonSchema)) { reason }: LibraryReason
+    @Body(new ZodValidationPipe(libraryReasonSchema)) { reason }: LibraryReason,
+    @AuditNote() note: AuditNoter
   ): Answer<AdminLibraryBot> {
-    return this.library.block(idOf(botId, 'bot'), reason).then((result) => answerOf(result, 'bot'))
+    return this.library.block(idOf(botId, 'bot'), reason).then((result) => answerOf(result, 'bot', note))
   }
 
   @Delete('bots-library/:botId/block')
   @Requires(PERMISSION.BotsLibraryManage)
   @Audited(AUDIT_ACTION.BotsLibraryUnblock, botAudited())
-  unblock(@Param('botId') botId: string): Answer<AdminLibraryBot> {
-    return this.library.unblock(idOf(botId, 'bot')).then((result) => answerOf(result, 'bot'))
+  unblock(@Param('botId') botId: string, @AuditNote() note: AuditNoter): Answer<AdminLibraryBot> {
+    return this.library.unblock(idOf(botId, 'bot')).then((result) => answerOf(result, 'bot', note))
   }
 
   @Put('bots-library/:botId/promotion')
   @Requires(PERMISSION.BotsLibraryManage)
-  @Audited(AUDIT_ACTION.BotsLibraryPromote, botAudited(({ body }) => ({ order: (body as LibraryPlace).order })))
+  @Audited(AUDIT_ACTION.BotsLibraryPromote, botAudited(({ promotedOrder }) => ({ order: promotedOrder })))
   promote(
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(libraryPlaceSchema)) { order }: LibraryPlace
+    @Body(new ZodValidationPipe(libraryPlaceSchema)) { order }: LibraryPlace,
+    @AuditNote() note: AuditNoter
   ): Answer<AdminLibraryBot> {
-    return this.library.promote(idOf(botId, 'bot'), order).then((result) => answerOf(result, 'bot'))
+    return this.library.promote(idOf(botId, 'bot'), order).then((result) => answerOf(result, 'bot', note))
   }
 
   @Delete('bots-library/:botId/promotion')
   @Requires(PERMISSION.BotsLibraryManage)
   @Audited(AUDIT_ACTION.BotsLibraryUnpromote, botAudited())
-  unpromote(@Param('botId') botId: string): Answer<AdminLibraryBot> {
-    return this.library.promote(idOf(botId, 'bot'), null).then((result) => answerOf(result, 'bot'))
+  unpromote(@Param('botId') botId: string, @AuditNote() note: AuditNoter): Answer<AdminLibraryBot> {
+    return this.library.promote(idOf(botId, 'bot'), null).then((result) => answerOf(result, 'bot', note))
   }
 
   @Put('bots-library/:botId/landing')
   @Requires(PERMISSION.BotsLibraryManage)
-  @Audited(AUDIT_ACTION.BotsLibraryLanding, botAudited(({ body }) => ({ order: (body as LibraryPlace).order })))
+  @Audited(AUDIT_ACTION.BotsLibraryLanding, botAudited(({ landingOrder }) => ({ order: landingOrder })))
   landing(
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(libraryPlaceSchema)) { order }: LibraryPlace
+    @Body(new ZodValidationPipe(libraryPlaceSchema)) { order }: LibraryPlace,
+    @AuditNote() note: AuditNoter
   ): Answer<AdminLibraryBot> {
-    return this.library.markForLanding(idOf(botId, 'bot'), order).then((result) => answerOf(result, 'bot'))
+    return this.library.markForLanding(idOf(botId, 'bot'), order).then((result) => answerOf(result, 'bot', note))
   }
 
   @Delete('bots-library/:botId/landing')
   @Requires(PERMISSION.BotsLibraryManage)
   @Audited(AUDIT_ACTION.BotsLibraryUnlanding, botAudited())
-  unmark(@Param('botId') botId: string): Answer<AdminLibraryBot> {
-    return this.library.markForLanding(idOf(botId, 'bot'), null).then((result) => answerOf(result, 'bot'))
+  unmark(@Param('botId') botId: string, @AuditNote() note: AuditNoter): Answer<AdminLibraryBot> {
+    return this.library.markForLanding(idOf(botId, 'bot'), null).then((result) => answerOf(result, 'bot', note))
   }
 
   /** On the page of a user; it hides all the user's public bots at once, which the one rule of the library does with the right. */
   @Put('users/:userId/publish-right')
   @Requires(PERMISSION.BotsLibraryManage)
-  @Audited(AUDIT_ACTION.PublishRightTake, userAudited)
+  @Audited(AUDIT_ACTION.PublishRightTake, userAudited(({ reason }) => ({ reason })))
   take(
     @Param('userId') userId: string,
-    @Body(new ZodValidationPipe(libraryReasonSchema)) { reason }: LibraryReason
+    @Body(new ZodValidationPipe(libraryReasonSchema)) { reason }: LibraryReason,
+    @AuditNote() note: AuditNoter
   ): Answer<PublishRight> {
-    return this.library.takeRight(idOf(userId, 'user'), reason).then((result) => answerOf(result, 'user'))
+    return this.library.takeRight(idOf(userId, 'user'), reason).then((result) => answerOf(result, 'user', note))
   }
 
   @Delete('users/:userId/publish-right')
   @Requires(PERMISSION.BotsLibraryManage)
-  @Audited(AUDIT_ACTION.PublishRightGive, userAudited)
-  give(@Param('userId') userId: string): Answer<PublishRight> {
-    return this.library.giveRight(idOf(userId, 'user')).then((result) => answerOf(result, 'user'))
+  @Audited(AUDIT_ACTION.PublishRightGive, userAudited())
+  give(@Param('userId') userId: string, @AuditNote() note: AuditNoter): Answer<PublishRight> {
+    return this.library.giveRight(idOf(userId, 'user')).then((result) => answerOf(result, 'user', note))
   }
 }

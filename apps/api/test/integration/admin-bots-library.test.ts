@@ -44,6 +44,7 @@ describe("the API's bots library in the admin area", () => {
   let VIEWER: SignedInUser
   let MANAGER: SignedInUser
   let OTHER_ADMIN: SignedInUser
+  let ONLY_MANAGE: SignedInUser
   let ANN: SignedInUser
   let BOB: SignedInUser
   const cognito = new CognitoStub()
@@ -111,9 +112,11 @@ describe("the API's bots library in the admin area", () => {
     VIEWER = await signedInWithSecondFactor(url, cognito, 'viewer@example.com')
     MANAGER = await signedInWithSecondFactor(url, cognito, 'manager@example.com')
     OTHER_ADMIN = await signedInWithSecondFactor(url, cognito, 'other@example.com')
+    ONLY_MANAGE = await signedInWithSecondFactor(url, cognito, 'only-manage@example.com')
     expect((await app.get<AccessControl>(ACCESS_CONTROL).firstSuperAdmin('owner@example.com')).ok).toBe(true)
     await roleOf('library watchers', VIEWER, [PERMISSION.BotsLibraryView])
     await roleOf('library managers', MANAGER, [PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage])
+    await roleOf('library doers', ONLY_MANAGE, [PERMISSION.BotsLibraryManage])
     await roleOf('bot watchers', OTHER_ADMIN, [PERMISSION.BotsView, PERMISSION.UsersView])
     ANN = await signedIn(url, cognito, 'ann@example.com')
     BOB = await signedIn(url, cognito, 'bob@example.com')
@@ -155,6 +158,8 @@ describe("the API's bots library in the admin area", () => {
     expect((await call(ANN, 'POST', '/admin/bots-library/search', asked)).status).toBe(403)
     expect(code(await call(OTHER_ADMIN, 'POST', '/admin/bots-library/search', asked))).toBe('permission_missing')
     expect((await call(VIEWER, 'POST', '/admin/bots-library/search', asked)).status).toBe(200)
+    // The page opens to either permission, so its list is read by either
+    expect((await call(ONLY_MANAGE, 'POST', '/admin/bots-library/search', asked)).status).toBe(200)
     expect((await call(MANAGER, 'POST', '/admin/bots-library/search', { show: 'archive' })).status).toBe(400)
     expect((await call(MANAGER, 'POST', '/admin/bots-library/search', { page: 0 })).status).toBe(400)
   })
@@ -213,7 +218,7 @@ describe("the API's bots library in the admin area", () => {
     expect((await call(MANAGER, 'PUT', path, { reason: 'x'.repeat(301) })).status).toBe(400)
     expect(await publicStatus(bot)).toBe(200)
 
-    const blocked = adminLibraryBotSchema.parse((await call(MANAGER, 'PUT', path, { reason: 'Spam' })).body)
+    const blocked = adminLibraryBotSchema.parse((await call(MANAGER, 'PUT', path, { reason: '  Spam  ' })).body)
 
     expect(blocked).toMatchObject({ botId: bot.id, state: 'blocked', blockedReason: 'Spam', hiddenBy: null })
     expect(await publicStatus(bot)).toBe(404)
@@ -239,6 +244,11 @@ describe("the API's bots library in the admin area", () => {
       blockedReason: 'Spam'
     })
     expect(await told(ANN)).toHaveLength(1)
+    // The log says that the repeat changed nothing, and keeps no reason that was never stored
+    expect(await audited('bots_library.block')).toEqual([
+      { targetId: bot.id, change: { name: 'News of Ann', reason: 'Spam' } },
+      { targetId: bot.id, change: { name: 'News of Ann', unchanged: true } }
+    ])
   })
 
   it('ends the block: the bot returns if its user published it, and its owner is told', async () => {
@@ -256,6 +266,10 @@ describe("the API's bots library in the admin area", () => {
     // Ended already: nobody is told again
     await call(MANAGER, 'DELETE', path)
     expect(await told(ANN)).toHaveLength(2)
+    expect(await audited('bots_library.unblock')).toEqual([
+      { targetId: bot.id, change: { name: 'News of Ann' } },
+      { targetId: bot.id, change: { name: 'News of Ann', unchanged: true } }
+    ])
   })
 
   it('keeps a user from switching a blocked bot on, and lets a bot that was off stay off after the block ends', async () => {
@@ -382,6 +396,10 @@ describe("the API's bots library in the admin area", () => {
     // Taken already: nobody is told again
     await call(MANAGER, 'PUT', path, { reason: 'Again' })
     expect(await told(ANN)).toHaveLength(1)
+    expect(await audited('user.publish_right_take')).toEqual([
+      { targetId: ANN.id, change: { reason: 'Abuse' } },
+      { targetId: ANN.id, change: { unchanged: true } }
+    ])
   })
 
   it('gives the right back: the bots that were published return, and the user is told', async () => {

@@ -362,6 +362,8 @@
       "landing": "Place on the landing page"
     },
     "tagLabel": "Tag",
+    "searchInvalid": "The search can be at most 100 characters.",
+    "tagInvalid": "A tag is letters, digits, spaces, hyphens and underscores, at most 24 characters.",
     "found": "{count, plural, one {# bot} other {# bots}}",
     "none": "No bot matches.",
     "listLabel": "Bots of the library",

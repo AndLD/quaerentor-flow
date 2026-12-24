@@ -1615,7 +1615,7 @@ export const API_ROUTES = {
     path: '/admin/bots-library/search',
     operationId: 'searchAdminBotsLibrary',
     summary:
-      'The bots of the bots library for the admins, not the library of sources: the bots that were published, blocked, promoted or marked for the landing page, with their owners (also of the anonymous ones), tags, likes, copies and people who copied, searched, filtered, sorted and in pages of 20, and the figures of the library; bots_library.view',
+      'The bots of the bots library for the admins, not the library of sources: the bots that were published, blocked, promoted or marked for the landing page, with their owners (also of the anonymous ones), tags, likes, copies and people who copied, searched, filtered, sorted and in pages of 20, and the figures of the library; bots_library.view or bots_library.manage',
     body: adminBotsLibrarySearchSchema,
     response: adminBotsLibraryListSchema
   },

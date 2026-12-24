@@ -26,6 +26,12 @@ import {
 /** The token of `LibraryAdmin` among the providers. */
 export const LIBRARY_ADMIN = Symbol('LibraryAdmin')
 
+/** What a change answers: the bot or the right as it stands, and whether this call changed it (a repeat of an act changes nothing). */
+export interface Changed<Value> {
+  readonly changed: boolean
+  readonly value: Value
+}
+
 /** Why a change of the admin's bots library was refused: the bot or the user is not there (a bot with no public profile is not either). */
 export const LIBRARY_ADMIN_REFUSAL = { NotFound: 'not-found' } as const
 export type LibraryAdminRefusal = (typeof LIBRARY_ADMIN_REFUSAL)[keyof typeof LIBRARY_ADMIN_REFUSAL]
@@ -178,36 +184,36 @@ export class LibraryAdmin {
   }
 
   /** Blocks a bot with a reason: it leaves the library at once, its runs go on, and its owner is told why (not again for a bot blocked already). */
-  block(botId: string, reason: string): Promise<Result<AdminLibraryBot, LibraryAdminRefusal>> {
+  block(botId: string, reason: string): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
     return this.change(
       botId,
       (at) => this.store.setBlock(botId, reason, at),
-      (bot) => ({
+      (record) => ({
         kind: NOTIFICATION_KIND.BotLibraryBlocked,
-        params: { botName: bot.name, reason }
+        params: { botName: record.name, reason: record.blockedReason ?? reason }
       })
     )
   }
 
   /** Ends the block of a bot; its owner is told. */
-  unblock(botId: string): Promise<Result<AdminLibraryBot, LibraryAdminRefusal>> {
+  unblock(botId: string): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
     return this.change(
       botId,
       (at) => this.store.setBlock(botId, null, at),
-      (bot) => ({
+      (record) => ({
         kind: NOTIFICATION_KIND.BotLibraryUnblocked,
-        params: { botName: bot.name }
+        params: { botName: record.name }
       })
     )
   }
 
   /** Puts a bot at a place among the promoted, or takes it out when `order` is none. */
-  promote(botId: string, order: number | null): Promise<Result<AdminLibraryBot, LibraryAdminRefusal>> {
+  promote(botId: string, order: number | null): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
     return this.change(botId, (at) => this.store.setPromotion(botId, order, at))
   }
 
   /** Marks a bot for the landing page at a place, or takes the mark away when `order` is none. */
-  markForLanding(botId: string, order: number | null): Promise<Result<AdminLibraryBot, LibraryAdminRefusal>> {
+  markForLanding(botId: string, order: number | null): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
     return this.change(botId, (at) => this.store.setLanding(botId, order, at))
   }
 
@@ -217,42 +223,46 @@ export class LibraryAdmin {
   }
 
   /** Takes the right of a user to publish, with a reason: their bots are hidden at once, and they are told why. */
-  async takeRight(userId: string, reason: string): Promise<Result<PublishRight, LibraryAdminRefusal>> {
+  async takeRight(userId: string, reason: string): Promise<Result<Changed<PublishRight>, LibraryAdminRefusal>> {
     const written = await this.store.setRight(userId, reason)
     if (written === LIBRARY_WRITE.Missing) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     if (written === LIBRARY_WRITE.Changed) {
       await this.notifier.tell(userId, { kind: NOTIFICATION_KIND.PublishRightTaken, params: { reason } })
     }
-    return this.rightAnswer(userId)
+    return this.rightAnswer(userId, written === LIBRARY_WRITE.Changed)
   }
 
   /** Gives the right back: their bots that were published return, and they are told. */
-  async giveRight(userId: string): Promise<Result<PublishRight, LibraryAdminRefusal>> {
+  async giveRight(userId: string): Promise<Result<Changed<PublishRight>, LibraryAdminRefusal>> {
     const written = await this.store.setRight(userId, null)
     if (written === LIBRARY_WRITE.Missing) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     if (written === LIBRARY_WRITE.Changed)
       await this.notifier.tell(userId, { kind: NOTIFICATION_KIND.PublishRightGiven })
-    return this.rightAnswer(userId)
+    return this.rightAnswer(userId, written === LIBRARY_WRITE.Changed)
   }
 
-  private async rightAnswer(userId: string): Promise<Result<PublishRight, LibraryAdminRefusal>> {
+  private async rightAnswer(
+    userId: string,
+    changed: boolean
+  ): Promise<Result<Changed<PublishRight>, LibraryAdminRefusal>> {
     const right = await this.store.rightOf(userId)
-    return right === null ? failed(LIBRARY_ADMIN_REFUSAL.NotFound) : succeeded(right)
+    return right === null ? failed(LIBRARY_ADMIN_REFUSAL.NotFound) : succeeded({ changed, value: right })
   }
 
   /** Writes a change of a profile, tells the owner of it when it changed, and answers the bot as the list shows it. */
   private async change(
     botId: string,
     write: (at: Date) => Promise<LibraryWrite>,
-    notice?: (bot: AdminLibraryBot) => Parameters<Notifier['tell']>[1]
-  ): Promise<Result<AdminLibraryBot, LibraryAdminRefusal>> {
+    notice?: (record: AdminLibraryRecord) => Parameters<Notifier['tell']>[1]
+  ): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
     const written = await write(this.clock.now())
     if (written === LIBRARY_WRITE.Missing) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     const [record] = await this.store.records([botId])
     if (record === undefined) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
+    const changed = written === LIBRARY_WRITE.Changed
+    // The owner is told before anything else is read, so that a failed read does not leave a change that nobody was told of
+    if (changed && notice !== undefined) await this.notifier.tell(record.owner.id, notice(record))
     const bot = adminLibraryBotOf(record, (await this.counts.of([botId])).get(botId) ?? NO_COUNT)
-    if (written === LIBRARY_WRITE.Changed && notice !== undefined)
-      await this.notifier.tell(record.owner.id, notice(bot))
-    return succeeded(bot)
+    return succeeded({ changed, value: bot })
   }
 }
