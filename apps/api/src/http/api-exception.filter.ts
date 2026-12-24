@@ -1,5 +1,6 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common'
 import { API_ERROR_CODE, type ApiError, type ApiErrorCode } from '@quaerentor/contracts'
+import { UnreadableBotError } from '@quaerentor/modules/bots'
 import { ZodError } from 'zod'
 
 interface Reply {
@@ -36,6 +37,14 @@ export class ApiExceptionFilter implements ExceptionFilter {
       return {
         status: HttpStatus.BAD_REQUEST,
         body: { code: API_ERROR_CODE.ValidationFailed, message: 'The request is not valid', issues }
+      }
+    }
+    if (exception instanceof UnreadableBotError) {
+      // The log names the bot and what cannot be read; the answer names neither (I-179)
+      this.logger.warn(exception.message)
+      return {
+        status: HttpStatus.CONFLICT,
+        body: { code: API_ERROR_CODE.BotUnreadable, message: 'The stored settings of this bot cannot be read' }
       }
     }
     if (exception instanceof HttpException) {

@@ -286,6 +286,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'У групі виконавців немає жодного виконавця',
     ru: 'В группе исполнителей нет ни одного исполнителя'
   },
+  [K.BotUnreadable]: {
+    en: 'The settings of a bot cannot be read',
+    uk: 'Налаштування бота не вдається прочитати',
+    ru: 'Настройки бота не удаётся прочитать'
+  },
   [K.ServiceDown]: { en: 'A service is down', uk: 'Сервіс не працює', ru: 'Сервис не работает' },
   [K.ServiceCheckFailed]: {
     en: 'A key or the bot of the service failed its check',

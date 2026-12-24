@@ -295,6 +295,21 @@ describe('the bots renamed, copied and listed with their next run', () => {
     expect(bots.nextRunOf(created.value)).toBeNull()
     expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'active', nextRunAt: null }])
   })
+
+  it('list a bot whose settings this version cannot read with no next run, marked, beside the others (I-179)', async () => {
+    const repository = new MemoryBots()
+    const summary = { name: 'Old', state: 'active' as const, version: 1, updatedAt: at }
+    repository.list = () =>
+      Promise.resolve([
+        { ...summary, id: 'b-unreadable', unreadable: true },
+        { ...summary, id: BOT_ID, times: ['07:00', '16:00'], timeZone: 'Europe/Kyiv', live: true }
+      ])
+
+    expect(await botsOf(repository).list(ANN)).toEqual([
+      { ...summary, id: 'b-unreadable', unreadable: true, nextRunAt: null },
+      { ...summary, id: BOT_ID, nextRunAt: NEXT_RUN }
+    ])
+  })
 })
 
 describe('the bots moved to another runner group (task 13.12)', () => {

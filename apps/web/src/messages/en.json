@@ -2888,6 +2888,7 @@
         "deployment_failed": "A deployment failed",
         "server_wants_restart": "The server wants a restart",
         "runner_down": "A runner group has no runner",
+        "bot_unreadable": "The settings of a bot cannot be read",
         "service_down": "A service is down",
         "service_check_failed": "A key or the bot of the service failed its check",
         "service_key_near_cap": "A key of the service is near its cap",

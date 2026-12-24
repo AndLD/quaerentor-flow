@@ -76,6 +76,8 @@ export const NOTIFICATION_KIND = {
   DeploymentFailed: 'admin.deployment_failed',
   ServerWantsRestart: 'admin.server_wants_restart',
   RunnerDown: 'admin.runner_down',
+  /** The stored settings of a bot hold what this version cannot read, so the bot is left out of the schedules and the retention (I-179). */
+  BotUnreadable: 'admin.bot_unreadable',
   ServiceDown: 'admin.service_down',
   ServiceCheckFailed: 'admin.service_check_failed',
   ServiceKeyNearCap: 'admin.service_key_near_cap',
@@ -174,6 +176,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.DeploymentFailed]: G.Admin,
   [K.ServerWantsRestart]: G.Admin,
   [K.RunnerDown]: G.Admin,
+  [K.BotUnreadable]: G.Admin,
   [K.ServiceDown]: G.Admin,
   [K.ServiceCheckFailed]: G.Admin,
   [K.ServiceKeyNearCap]: G.Admin,

@@ -1,0 +1,97 @@
+import { readFileSync } from 'node:fs'
+import { botConfigurationSchema, readStoredConfiguration } from '../../src/index.js'
+
+type Json = Record<string, unknown>
+
+/** The owner's files and settings of 0.1.0 as one bot's configuration. */
+const owner = JSON.parse(readFileSync(new URL('../fixtures/owner-configuration.json', import.meta.url), 'utf8')) as Json
+
+const stored = (change: (configuration: Json) => void): Json => {
+  const configuration = structuredClone(owner)
+  change(configuration)
+  return configuration
+}
+
+describe('reading the settings of a bot that the store holds (I-179)', () => {
+  it('reads settings that the strict schema accepts, with nothing left out', () => {
+    expect(readStoredConfiguration(owner)).toEqual({
+      readable: true,
+      configuration: botConfigurationSchema.parse(owner),
+      ignored: []
+    })
+  })
+
+  it('leaves out a field of any depth that this version does not know, and names each one', () => {
+    const newer = stored((configuration) => {
+      configuration['newField'] = true
+      ;(configuration['schedule'] as Json)['jitter'] = 5
+      ;((configuration['destinations'] as Json[])[0] as Json)['pinned'] = 'yes'
+      ;((configuration['topics'] as Json[])[0] as Json)['colour'] = 'red'
+    })
+    expect(botConfigurationSchema.safeParse(newer).success).toBe(false)
+
+    const reading = readStoredConfiguration(newer)
+
+    expect(reading.readable).toBe(true)
+    expect(reading).toMatchObject({
+      configuration: botConfigurationSchema.parse(owner),
+      ignored: expect.arrayContaining(['newField', 'schedule.jitter', 'destinations.0.pinned', 'topics.0.colour'])
+    })
+  })
+
+  it('leaves out a field that is unknown inside an item of a union', () => {
+    const newer = stored((configuration) => {
+      const sources = (configuration['sources'] as Json)['sources'] as Json[]
+      sources.forEach((source) => (source['weight'] = 3))
+    })
+
+    const reading = readStoredConfiguration(newer)
+
+    expect(reading.readable).toBe(true)
+    expect(reading).toMatchObject({ configuration: botConfigurationSchema.parse(owner) })
+  })
+
+  it('does not read a value that this version does not know: a language, or a blocked ending written in a way that it does not accept', () => {
+    const languages = readStoredConfiguration(stored((configuration) => (configuration['language'] = 'klingon')))
+    const endings = readStoredConfiguration(
+      stored((configuration) => ((configuration['sources'] as Json)['blocked'] = ['.x1']))
+    )
+
+    expect(languages).toMatchObject({ readable: false, problems: [expect.stringContaining('language')] })
+    expect(endings.readable).toBe(false)
+  })
+
+  it('does not read settings that lack a field, or that a field of an unknown name hides the lack of', () => {
+    const lacking = stored((configuration) => {
+      delete configuration['topics']
+      configuration['extra'] = 1
+    })
+
+    expect(readStoredConfiguration(lacking)).toMatchObject({
+      readable: false,
+      problems: [expect.stringContaining('topics')]
+    })
+    expect(readStoredConfiguration(null).readable).toBe(false)
+    expect(readStoredConfiguration('text').readable).toBe(false)
+  })
+
+  it('names at most ten problems', () => {
+    const broken = stored((configuration) => {
+      configuration['topics'] = Array.from({ length: 30 }, () => ({}))
+    })
+
+    const reading = readStoredConfiguration(broken)
+
+    expect(reading.readable).toBe(false)
+    expect(reading.readable ? [] : reading.problems).toHaveLength(10)
+  })
+
+  it('leaves the stored value as it was', () => {
+    const newer = stored((configuration) => (configuration['newField'] = 1))
+    const before = structuredClone(newer)
+
+    readStoredConfiguration(newer)
+
+    expect(newer).toEqual(before)
+  })
+})

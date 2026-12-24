@@ -64,10 +64,14 @@ export class Bots {
 
   async list(owner: BotOwner): Promise<BotOverview[]> {
     const now = this.clock.now()
-    return (await this.repository.list(owner.id)).map(({ times, timeZone, live, ...summary }) => ({
-      ...summary,
-      nextRunAt: summary.state === BOT_STATE.Active && live ? nextRunOf(times, timeZone, now) : null
-    }))
+    return (await this.repository.list(owner.id)).map((listed) => {
+      if ('unreadable' in listed) return { ...listed, nextRunAt: null }
+      const { times, timeZone, live, ...summary } = listed
+      return {
+        ...summary,
+        nextRunAt: summary.state === BOT_STATE.Active && live ? nextRunOf(times, timeZone, now) : null
+      }
+    })
   }
 
   /** The newest version of a user's bot and its configuration; none for a bot that is gone. */

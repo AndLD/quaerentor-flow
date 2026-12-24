@@ -46,6 +46,12 @@ const ALARMS: Partial<Record<NotificationKind, Alarm>> = {
     words: ({ failed }) => `${String(failed)} failed jobs wait in the queues.`,
     well: () => 'The failed jobs of the queues are few again.'
   },
+  [NOTIFICATION_KIND.BotUnreadable]: {
+    circle: CIRCLE.yellow,
+    subject: '🤖',
+    words: ({ botId }) =>
+      `The stored settings of the bot ${String(botId)} cannot be read by this version of the service: the bot has no schedule and no retention until they can.`
+  },
   [NOTIFICATION_KIND.ServiceCheckFailed]: {
     circle: CIRCLE.red,
     subject: '🗝️',
