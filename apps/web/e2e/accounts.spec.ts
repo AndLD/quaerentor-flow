@@ -100,6 +100,33 @@ for (const language of LANGUAGES) {
       await expect(page).toHaveURL(`/${language}/sign-up`)
     })
 
+    test('keep the first password when a sign-up is made again before the code, and say so plainly (I-183)', async ({
+      page,
+      request
+    }) => {
+      const first = await createAccount(request, language, { confirmed: false, label: 'twice' })
+      await page.goto(`/${language}/sign-up`)
+      await page.getByLabel(text.email, { exact: true }).fill(first.email)
+      await page.getByLabel(text.password, { exact: true }).fill(NEW_PASSWORD)
+      await page.getByRole('checkbox', { name: text.terms }).check()
+      await page.getByRole('button', { name: text.signUp }).click()
+
+      // The page tells the person what to do, and leads them to the code with their email at hand
+      await expect(alertOf(page)).toContainText(text.emailTaken)
+      await page.getByRole('link', { name: text.takenConfirm }).click()
+      await expect(page).toHaveURL(`/${language}/confirm-email`)
+      await expect(page.getByLabel(text.email, { exact: true })).toHaveValue(first.email)
+      await page.getByLabel(text.code, { exact: true }).fill(STUB_CODE)
+      await page.getByRole('button', { name: text.confirm, exact: true }).click()
+      await expect(page).toHaveURL(`/${language}/sign-in?notice=confirmed`)
+
+      // The password that counts is the first one: the second never took hold
+      await fillSignIn(page, language, first.email, NEW_PASSWORD)
+      await expect(alertOf(page)).toContainText(text.signInRefused)
+      await fillSignIn(page, language, first.email, first.password)
+      await expect(page).not.toHaveURL(/sign-in/)
+    })
+
     test('refuse a wrong password, and take a person whose email is not confirmed to confirm it', async ({
       page,
       request
