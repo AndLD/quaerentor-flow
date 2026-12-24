@@ -69,6 +69,7 @@ describe("the outlets that a bot's runs find", () => {
     sources: {
       sources: [{ id: 'rss', kind: 'rss', enabled: true, maxCandidates: 100, feeds: [] }],
       blocked: [],
+      leaveOutRussia: false,
       outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: true, neverAdd: [] },
       ...changes
     }

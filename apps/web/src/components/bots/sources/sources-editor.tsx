@@ -20,10 +20,12 @@ import { AddOwnSource } from './add-own-source'
 /** The choice of a bot's sources from the shared library: what it takes, what the library has, and a source of one's own. */
 export function SourcesEditor({
   botId,
+  leavesOut,
   initialSources,
   library
 }: {
   botId: string
+  leavesOut: boolean
   initialSources: readonly BotSource[]
   library: readonly LibrarySource[]
 }): JSX.Element {
@@ -62,6 +64,7 @@ export function SourcesEditor({
     <>
       <ChosenCard
         sources={sources}
+        leavesOut={leavesOut}
         pending={pending}
         action={<AddOwnSource botId={botId} api={api} onAdded={changed} />}
         onRemove={({ kind, address }) => {

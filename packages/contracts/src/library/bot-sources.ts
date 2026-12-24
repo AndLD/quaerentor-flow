@@ -35,7 +35,9 @@ export const botSourceSchema = z.object({
   /** A feed of a source that is switched off in the bot's configuration, which no run reads. */
   off: z.boolean(),
   /** A site that the bot's runs found. */
-  found: z.boolean()
+  found: z.boolean(),
+  /** The address belongs to Russia: the option "Leave out media from Russia" spares it when the user added it, and leaves out one that a run found (I-94). */
+  ofRussia: z.boolean()
 })
 export type BotSource = z.infer<typeof botSourceSchema>
 

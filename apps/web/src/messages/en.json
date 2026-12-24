@@ -1123,7 +1123,7 @@
       },
       "noTavilyKey": "Needs your own Tavily key, and your account has none.",
       "blocked": "Blocked sites",
-      "blockedHint": "One domain per line, such as example.com. Nothing from them or their subdomains is used.",
+      "blockedHint": "One domain per line, such as example.com, or a whole ending, such as .ru. Nothing from them or their subdomains is used.",
       "problem": {
         "description": "Say what the bot gathers, in up to 2000 characters.",
         "topicName": "Enter a name of the topic.",
@@ -1133,7 +1133,7 @@
         "tooManyQueries": "Enter at most {queries} queries.",
         "longQuery": "Query {line} is longer than {length} characters. Make it shorter.",
         "groupName": "Enter a name of the group.",
-        "domain": "Line {line} is not a domain such as example.com.",
+        "domain": "Line {line} is neither a domain such as example.com nor an ending such as .ru.",
         "noSource": "Switch on at least one source."
       },
       "library": "Choose feeds and sites from the library",
@@ -1716,8 +1716,19 @@
         "fixed_item_added": "+ fixed item {subject} in {to}",
         "fixed_item_removed": "− fixed item {subject} in {to}",
         "fixed_item_changed": "The fixed item {subject} in {to} changed",
-        "template_changed": "The post template of {subject} changed"
+        "template_changed": "The post template of {subject} changed",
+        "russia_left_out": "“Leave out media from Russia” was turned on",
+        "russia_kept": "“Leave out media from Russia” was turned off"
       }
+    },
+    "russia": {
+      "label": "Leave out media from Russia",
+      "reason": "Google News in Russian also shows media from Russia. Because of the war, Ukraine blocks access to many of them. Turn this on to keep all media from Russia out of your posts.",
+      "cardTitle": "Media from Russia",
+      "byHand": "Read even while “Leave out media from Russia” is on: you added it yourself.",
+      "foundLeftOut": "A site the runs found: left out while “Leave out media from Russia” is on.",
+      "hint": "This bot writes in Russian, and Google News in Russian shows media from Russia too. You can leave them all out on the page of sources.",
+      "hintLink": "Open the page of sources"
     }
   },
   "Waiting": {
@@ -2036,7 +2047,8 @@
       "left": {
         "test": "{channel} is a test channel and got no post of this run.",
         "off": "{channel} was off and got no post of this run."
-      }
+      },
+      "russia": "{count, plural, one {# link was} other {# links were}} left out because the media is from Russia (“Leave out media from Russia” is on)."
     },
     "waiting": {
       "title": "{count, plural, one {A post waits for your review} other {# posts wait for your review}}",
@@ -3170,7 +3182,8 @@
     "creating": "Making the bot…",
     "fieldError": "Fill in this field.",
     "searchesWeb": "The test searches the web too, not only the news.",
-    "newsOnly": "Only the news is searched now: the web search of the free tests is used up. The bot can search the web with your own Tavily key."
+    "newsOnly": "Only the news is searched now: the web search of the free tests is used up. The bot can search the web with your own Tavily key.",
+    "blockedError": "Line {line} of the blocked sites is neither a domain such as example.com nor an ending such as .ru."
   },
   "Setup": {
     "title": "Your first post",

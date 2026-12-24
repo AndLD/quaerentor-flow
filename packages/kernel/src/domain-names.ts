@@ -9,8 +9,11 @@ export function outletDomainOf(host: string): string {
   return getDomain(name, { allowPrivateDomains: true }) ?? name
 }
 
-/** Whether `domain` is one of the blocked domains, or a subdomain of one. */
+/**
+ * Whether `domain` is one of the blocked names, or under one: a domain and its subdomains, or a whole ending written with its dot, such as
+ * `.ru`, which every address that ends so is under (I-94).
+ */
 export function isBlockedDomain(domain: string, blocked: readonly string[]): boolean {
   const host = domain.toLowerCase().replace(/^www\./, '')
-  return blocked.some((name) => host === name || host.endsWith(`.${name}`))
+  return blocked.some((name) => (name.startsWith('.') ? host.endsWith(name) : host === name || host.endsWith(`.${name}`)))
 }
