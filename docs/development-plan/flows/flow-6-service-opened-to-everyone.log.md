@@ -2083,3 +2083,90 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-24 16:42 — decision D3: faster checks of the pull requests in `0.2.8`, before the next waves
 - **Choice:** the checks of a pull request take about 20 minutes, set by the end-to-end specs of the website; I-192 (5 SP) splits them and the rehearsal of the deployment, with no test dropped · **Decided by:** the owner ("Add to 0.2.8 and place it before future waves")
 - **Map:** it joins row 25, which has units done and so takes a seventh, and row 26 waits for it; nothing else in the row changes the CI. Step 10b is 81 SP
+
+### 2026-12-24 16:42 — step 10b started
+- **Unit:** I-192
+- **Executor:** session · **Worker:** `local_6b779c3c-2ffb-4f1d-a280-50e2ae714a93` (f6-r25-i-192) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25 · **Usage before:** 5-hour 3% (resets 2026-12-24T19:10:00Z) · weekly 49% (resets 2026-12-29T07:00:00Z)
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** I-184
+- **Status:** done, #669 (1d5583b2) merged, its tree equal to its branch, the required checks green
+- **Deviation:** the worker did not look at the page by eye
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** I-181
+- **Status:** done, #670 (d0043875) merged, its tree equal to its branch, the required checks green
+- **Deviation:** none; Umami's real script was not called, so the first page views are looked at after the cut
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** 25.1
+- **Status:** done, #671 (bf4e8d01) merged, its tree equal to its branch, the required checks green
+- **Deviation:** no limit of requests on the new open route, since no open route of the API or the proxy has one; its Opus review had 9 findings, all handled
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** I-182
+- **Status:** done, #666 (8f629b49) merged, its tree equal to its branch, the required checks green
+- **Deviation:** none; an override of the two texts by an admin would hide the new words in its language
+
+### 2026-12-24 16:42 — decision D2: what the public view of a bot shows, and the way back to `0.2.7`
+- **Read before the pick:** the worker's recommendations, which came in one note with its decisions
+- **Sources:** only those an admin approved, and a feed only while the live settings read it: taken, since the public list errs to the side of showing less (D1)
+- **A site added to a draft shows before the draft is published,** since a site of the set has no draft mark: taken, as only approved sources are shown and none is private (D1)
+- **Going back:** every bot saved by `0.2.8` holds `tags`, even empty, and `0.2.7` refuses each, which stops all schedules and the retention. The note of `0.2.8` gives the way back (the field taken out of the versions and the drafts); in the handoff file, for the cut (D2)
+- **Not taken now:** one limit of requests for all open routes, at the proxy · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 17:37 — step 10b ended: partial
+- **Unit:** I-183
+- **Status:** done, #667 (a0739559) merged at 17:05, its tree equal to its branch. The likely cause: a second sign-up of an email that still waits for its code is refused as taken and the first password holds, which the page did not say; now it does. Not provable on the real pool
+- **Deviation:** a button that shows the new password, by the worker's own idea; an Opus review with one medium finding, mended
+- **Open:** a sign-up that was never confirmed stays in the pool for ever, so a stranger can still sign up first with another person's email, as before; to be decided with the owner
+
+### 2026-12-24 17:37 — step 10b ended: partial
+- **Unit:** I-186
+- **Status:** done, #665 (9a5f0863) merged at 17:25, its tree equal to its branch
+- **Deviation:** auto mode refused the worker the auto-merge; the owner approved the merge by name, and the orchestrator turned it on
+
+### 2026-12-24 17:53 — decision D3: "Support us" goes to Ko-fi, and the payments of `0.3.0` stay as planned
+- **Choice:** `SUPPORT_URL` is `https://ko-fi.com/quaerentor`, which answers Q23; the owner put it into their file of production's values, and the orchestrator set the variable of the environment `production` at 17:52. The link shows from the next deployment, the cut of `0.2.8`
+- **Payments:** the owner registers no business for now and builds and uses the payments of phase 17 as planned; the tax side was told to them and is theirs · **Decided by:** the owner
+
+### 2026-12-24 18:15 — decision D3: "Support us" stays hidden
+- **Choice:** the owner changed their mind after the entry above: the variable `SUPPORT_URL` is taken out of the environment `production`; no deployment ran while it was set, so the link was never shown. The Ko-fi page is kept for later · **Decided by:** the owner
+
+### 2026-12-24 18:51 — step 10b ended: partial
+- **Unit:** I-192
+- **Status:** done, #673 (8ca57d10) merged at 18:38, its tree equal to its branch, the required checks green. A full run of a pull request takes 9 min 5 s, before about 17; the push to `develop` after a merge runs no second one
+- **Found:** the API and the runner ignored the stop signal, so each deployment waited 10 s for each and killed it; now they end in about a second. In the handoff file, for the note of `0.2.8`
+- **Decision D1:** the check `verify` stays skipped on a push to `develop` and is not made to pass at once: the ruleset reads the run of the pull request · **Decided by:** orchestrator; the worker's advice, seen before the pick, is the same
+- **Left:** in one rehearsal of five the runner still took longer than its time to stop, not explained; looked at if it shows on production
+
+### 2026-12-24 18:51 — decision D0: wave 25 done; wave 26 next
+- **Usage after:** 5-hour 21% (resets 2026-12-24T19:10:00Z) · weekly 51% (resets 2026-12-29T07:00:00Z); the wave used 7% of the week
+- **Worktrees:** 7 removed, none kept, 31.8 GB free before and 40.7 after; the branch of I-186 is kept here, since git does not see it as merged
+
+### 2026-12-24 18:51 — decision D0: wave 26 started: 13.20, 25.2, 25.3, 25.4
+- **Units:** I-188, I-189, 13.20, 25.2, 25.3, 25.4; the first two are not started yet
+- **Gate:** GO, 6 of 6 fit: 46.8% of the 5-hour window and 6.8% of the week in all
+- **Executor:** the app refused all six sessions, since the turn did not begin with a message of the owner; the command line is the fallback by the owner's rule of 2026-12-19. Auto mode then refused two of the six starts on the command line (I-188 and I-189, as undermining oversight) and let four run; the two are not tried another way and wait for the owner's message
+- **Shared by 25.2, 25.3 and 25.4:** the library is at `/bots-library` and a bot at `/bots-library/<botId>`; 25.3 makes `BotCard`, 25.4 makes `PublicBotView`, and the preview of 25.2 uses both
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 13.20
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-13-20` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 25.2
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-2` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 25.3
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-3` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 25.4
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
