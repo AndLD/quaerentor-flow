@@ -337,6 +337,20 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
     })
   })
 
+  describe('what the store leaves out', () => {
+    it('leaves out a published bot that has no moment of publishing, and a card of a bot with no settings', async () => {
+      const unmarked = await publish(ANN, 'No moment')
+      await database.botProfile.update({ where: { botId: unmarked }, data: { publishedAt: null } })
+      const empty = await publish(BOB, 'No settings')
+      await database.botVersion.deleteMany({ where: { botId: empty } })
+      const store = new PrismaLibraryListStore(database)
+
+      expect((await store.matching('')).map(({ id }) => id)).toEqual([empty])
+      expect((await store.cards([empty, unmarked])).map(({ id }) => id)).toEqual([unmarked])
+      expect(await store.lastRuns([])).toEqual(new Map())
+    })
+  })
+
   describe('a card', () => {
     it('holds what the public view shows of the bot, cleaned, with the beginning of the description and the day of its last run', async () => {
       const id = await publish(

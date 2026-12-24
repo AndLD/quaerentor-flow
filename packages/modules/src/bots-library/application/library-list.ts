@@ -1,5 +1,4 @@
 import {
-  BOT_LANGUAGE,
   type BotLanguage,
   CARD_DESCRIPTION_LENGTH,
   LIBRARY_ORDER,
@@ -138,7 +137,7 @@ function cardOf(
     name: publicText(card.name),
     tags: tags.map(publicText),
     description: beginningOf(publicText(card.description)),
-    language: Object.values(BOT_LANGUAGE).find((known) => known === language) ?? BOT_LANGUAGE.Ukrainian,
+    language,
     image: card.imageKey === null ? null : publicFilePathOf(card.imageKey),
     coverImage: card.coverImageKey === null ? null : publicFilePathOf(card.coverImageKey),
     coverColor: card.coverColor,

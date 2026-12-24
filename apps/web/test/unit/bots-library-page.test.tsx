@@ -4,6 +4,7 @@ import { LibraryPage } from '../../src/components/bots-library/library-page'
 import { libraryMetadata, LibraryRoute } from '../../src/components/bots-library/library-route'
 import { libraryStateOf } from '../../src/lib/bots-library/library-query'
 import { messages } from '../../src/i18n/messages'
+import { json, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const mockRead = jest.fn<Promise<LibraryAnswer>, [unknown]>()
@@ -132,6 +133,17 @@ describe('the page of the bots library (task 25.3)', () => {
     expect(within(pages).getByRole('link', { name: 'Previous' })).toHaveAttribute('href', '/en/bots-library?q=x')
     expect(within(pages).getByRole('link', { name: 'Next' })).toHaveAttribute('href', '/en/bots-library?q=x&page=3')
   })
+
+  it('has no way back from the first page and none forward from the last', () => {
+    const first = renderIn('en', <LibraryPage answer={answer({ total: 60, page: 1 })} state={open} />)
+    expect(screen.queryByRole('link', { name: 'Previous' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Next' })).toBeInTheDocument()
+    first.unmount()
+
+    renderIn('en', <LibraryPage answer={answer({ total: 60, page: 3 })} state={libraryStateOf({ page: '3' })} />)
+    expect(screen.queryByRole('link', { name: 'Next' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Previous' })).toHaveAttribute('rel', 'prev')
+  })
 })
 
 describe('the route of the bots library (task 25.3)', () => {
@@ -163,5 +175,29 @@ describe('the route of the bots library (task 25.3)', () => {
       expect(await libraryMetadata('visible', params)).toMatchObject({ robots: { index: false, follow: true } })
     }
     expect(await libraryMetadata('preview', {})).toMatchObject({ robots: { index: false, follow: false } })
+  })
+})
+
+describe('the reader of the library (task 25.3)', () => {
+  const { readLibrary } = jest.requireActual<typeof import('../../src/lib/bots-library/read-library')>(
+    '../../src/lib/bots-library/read-library'
+  )
+
+  it('asks the API for the page the address asks, and throws when the API does not answer', async () => {
+    const asked = stubApi({ 'POST /api/bots-library/search': () => json(answer()) })
+
+    expect(
+      await readLibrary(libraryStateOf({ q: 'kyiv', tag: 'news', language: 'en', order: 'newest', page: '2' }))
+    ).toEqual(answer())
+    expect(asked).toEqual([
+      {
+        method: 'POST',
+        path: '/api/bots-library/search',
+        body: { text: 'kyiv', tags: ['news'], language: 'en', order: 'newest', page: 2 }
+      }
+    ])
+
+    stubApi({ 'POST /api/bots-library/search': () => json({ code: 'internal', message: 'Down' }, 503) })
+    await expect(readLibrary(open)).rejects.toThrow('503')
   })
 })

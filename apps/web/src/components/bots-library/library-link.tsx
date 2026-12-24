@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 
 /** The path of the bots library, which a link leads to. */
-export const LIBRARY_PATH = '/bots-library'
+const LIBRARY_PATH = '/bots-library'
 
 /**
  * The link to the bots library that every header has while the page is visible (task 25.3): an icon, named for a screen reader and as a tip, so

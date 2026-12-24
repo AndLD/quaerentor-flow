@@ -69,6 +69,12 @@ describe('the card of a bot of the bots library (task 25.3)', () => {
     expect(container.querySelector('.bg-muted')).not.toBeNull()
   })
 
+  it('has a mark in the place of the picture for a name with no letter', () => {
+    renderIn('en', <BotCard bot={card({ name: ' ' })} />)
+
+    expect(screen.getByText('?')).toBeInTheDocument()
+  })
+
   it('shows the cover and the picture of a bot that has them', () => {
     const { container } = renderIn(
       'en',
@@ -92,5 +98,19 @@ describe('the card of a bot of the bots library (task 25.3)', () => {
     expect(container.querySelectorAll('img')).toHaveLength(0)
     expect(screen.getByText('K')).toBeInTheDocument()
     expect(container.querySelector('.bg-teal-200')).not.toBeNull()
+  })
+
+  it('falls back at once for a picture that failed before the page woke up', () => {
+    const complete = jest.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+    const width = jest.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0)
+    try {
+      const { container } = renderIn('en', <BotCard bot={card({ image: '/api/files/bot-images/a.jpg' })} />)
+
+      expect(container.querySelectorAll('img')).toHaveLength(0)
+      expect(screen.getByText('K')).toBeInTheDocument()
+    } finally {
+      complete.mockRestore()
+      width.mockRestore()
+    }
   })
 })
