@@ -1,4 +1,5 @@
 import { NO_COPIES } from '../support/no-copies.js'
+import { NO_IMAGES } from '../support/no-images.js'
 import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
@@ -218,7 +219,8 @@ describe("a bot's schedule in the queue", () => {
       bots,
       new DestinationTokens(bots, new MemoryTokens(), null, { refusalOf: () => Promise.resolve(null) }, clock),
       new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-      NO_COPIES
+      NO_COPIES,
+      NO_IMAGES
     )
 
     expect(await controller.pause(ANN, BOT_ID)).toMatchObject({ state: 'paused', pauseReason: 'user' })

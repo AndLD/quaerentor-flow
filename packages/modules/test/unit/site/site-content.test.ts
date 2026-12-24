@@ -42,6 +42,7 @@ class MemoryDocuments implements SiteDocuments {
 }
 
 class MemoryFiles implements FileStorage {
+  readonly keeps = true
   kept = new Map<string, Uint8Array>()
   undeletable = false
 

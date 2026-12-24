@@ -101,6 +101,7 @@ const configuration = {
   destinations: [{ id: 'main', channel: '@energy_channel' }],
   schedule: { times: ['09:00', '18:00'] },
   timeZone: 'Europe/Kyiv',
+  tags: ['news', 'sport'],
   itemLimit: 30
 }
 const detail = (rest: Partial<AdminBot> = {}, settings: object = {}): AdminBotDetail =>
@@ -271,6 +272,7 @@ describe("a bot's page", () => {
     renderIn('en', await BotPage({ params: params() }))
     expect(screen.getByRole('link', { name: 'ann@example.com' })).toHaveAttribute('href', `/en/admin/users/${OWNER}`)
     expect(screen.getByText('Topics: Energy')).toBeInTheDocument()
+    expect(screen.getByText('Tags in the bots library: news, sport')).toBeInTheDocument()
     expect(screen.getByText('Channels: @energy_channel')).toBeInTheDocument()
     expect(screen.getByText(/09:00, 18:00/)).toBeInTheDocument()
     expect(screen.getByText('Fixed items: 0')).toBeInTheDocument()
@@ -334,6 +336,19 @@ describe("a bot's page", () => {
     renderIn('en', await BotPage({ params: params() }))
     expect(screen.queryByRole('button', { name: 'Pause the bot' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Runs' })).not.toBeInTheDocument()
+  })
+
+  it('shows a dash for a bot that has no tags', async () => {
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        data: path.endsWith('/runs') ? { runs: [] } : detail({}, { tags: [] }),
+        response: { status: 200 }
+      })
+    )
+
+    renderIn('en', await BotPage({ params: params() }))
+
+    expect(screen.getByText('Tags in the bots library: —')).toBeInTheDocument()
   })
 
   it('shows an owner with no email by their id, and the reason of a pause', async () => {

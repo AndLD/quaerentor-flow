@@ -36,31 +36,95 @@ function readAsDataUrl(blob: Blob): Promise<string> {
   })
 }
 
+/** The width and the height of a bot's cover, in pixels: wide, for the top of a card and of a page. */
+export const COVER_WIDTH = 720
+export const COVER_HEIGHT = 288
+
+/** The qualities a cover is tried at, the best first, until its file is no larger than an avatar may be (the API takes no more). */
+const COVER_QUALITIES = [AVATAR_QUALITY, 0.7, 0.55, 0.4] as const
+
+/** The largest part of a picture, in the middle, that has the shape of the target. */
+export function centredCrop(
+  width: number,
+  height: number,
+  targetWidth: number,
+  targetHeight: number
+): { x: number; y: number; width: number; height: number } {
+  const scale = Math.min(width / targetWidth, height / targetHeight)
+  const cropWidth = Math.round(targetWidth * scale)
+  const cropHeight = Math.round(targetHeight * scale)
+  return {
+    x: Math.round((width - cropWidth) / 2),
+    y: Math.round((height - cropHeight) / 2),
+    width: cropWidth,
+    height: cropHeight
+  }
+}
+
+/** The kind of a picture the API keeps, and the most bytes of it. */
+const MOST_BYTES = 64 * 1024
+
 /**
- * The picture a person chose, as the avatar the API takes: a JPEG of a centred square, in base64. It is drawn again on a canvas, so the
- * photo's own data (its place, its camera) never leaves the device, and the file is a few kilobytes. Throws a `NotAnImage`.
+ * The picture a person chose, drawn again on a canvas of the size given and made a JPEG in base64, at the first of the qualities that fits the
+ * most bytes the API keeps (the last if none does, which the API then refuses). It is drawn again, so the photo's own data (its place, its
+ * camera) never leaves the device. Throws a `NotAnImage`.
  */
-export async function avatarImageOf(file: Blob): Promise<string> {
+async function drawnImageOf(
+  file: Blob,
+  width: number,
+  height: number,
+  area: (bitmap: ImageBitmap) => { x: number; y: number; width: number; height: number },
+  qualities: readonly number[]
+): Promise<string> {
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new NotAnImage()
   })
   try {
     const canvas = document.createElement('canvas')
-    canvas.width = AVATAR_SIDE
-    canvas.height = AVATAR_SIDE
+    canvas.width = width
+    canvas.height = height
     const context = canvas.getContext('2d')
     if (context === null) throw new NotAnImage()
     context.fillStyle = GROUND
-    context.fillRect(0, 0, AVATAR_SIDE, AVATAR_SIDE)
-    const { x, y, side } = centredSquare(bitmap.width, bitmap.height)
-    context.drawImage(bitmap, x, y, side, side, 0, 0, AVATAR_SIDE, AVATAR_SIDE)
-    const jpeg = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, AVATAR_TYPE, AVATAR_QUALITY)
-    })
+    context.fillRect(0, 0, width, height)
+    const part = area(bitmap)
+    context.drawImage(bitmap, part.x, part.y, part.width, part.height, 0, 0, width, height)
+    let jpeg: Blob | null = null
+    for (const quality of qualities) {
+      jpeg = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, AVATAR_TYPE, quality)
+      })
+      if (jpeg === null || jpeg.size <= MOST_BYTES) break
+    }
     if (jpeg === null) throw new NotAnImage()
     // A data address is `data:image/jpeg;base64,<the picture>`
     return (await readAsDataUrl(jpeg)).slice(`data:${AVATAR_TYPE};base64,`.length)
   } finally {
     bitmap.close()
   }
+}
+
+/** The picture a person chose, as the avatar the API takes: a JPEG of a centred square, in base64, a few kilobytes. Throws a `NotAnImage`. */
+export function avatarImageOf(file: Blob): Promise<string> {
+  return drawnImageOf(
+    file,
+    AVATAR_SIDE,
+    AVATAR_SIDE,
+    ({ width, height }) => {
+      const { x, y, side } = centredSquare(width, height)
+      return { x, y, width: side, height: side }
+    },
+    [AVATAR_QUALITY]
+  )
+}
+
+/** The picture a person chose, as a cover the API takes: a JPEG of the middle of it in the shape of a cover. Throws a `NotAnImage`. */
+export function coverImageOf(file: Blob): Promise<string> {
+  return drawnImageOf(
+    file,
+    COVER_WIDTH,
+    COVER_HEIGHT,
+    ({ width, height }) => centredCrop(width, height, COVER_WIDTH, COVER_HEIGHT),
+    COVER_QUALITIES
+  )
 }

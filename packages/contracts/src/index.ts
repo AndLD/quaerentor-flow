@@ -900,12 +900,16 @@ export {
   MAX_TAG_LENGTH,
   MAX_TAGS_OF_A_BOT,
   PUBLISH_BLOCK,
+  BOT_IMAGE_SLOT,
+  botImageSlotSchema,
   botProfileSchema,
   publicAuthorSchema,
   publicBotSchema,
   publicSettingsSchema,
   publicTemplateSchema,
+  tagSuggestionsSchema,
   updateBotProfileSchema,
+  type BotImageSlot,
   type BotProfile,
   type BotReviewState,
   type CoverColor,
@@ -914,5 +918,6 @@ export {
   type PublicSettings,
   type PublicTemplate,
   type PublishBlock,
+  type TagSuggestions,
   type UpdateBotProfile
 } from './bots-library/bots-library.js'
