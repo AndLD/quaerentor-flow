@@ -47,6 +47,15 @@ interface Visit {
   readonly then?: (page: Page, language: Language) => Promise<void>
 }
 
+/** The tags of the service that the pages of the users show: some with long titles, which must wrap. Their ids; a tag made already is found by its title. */
+async function makeTags(page: Page): Promise<string[]> {
+  for (const title of ['Press', 'Beta testers of the first autumn of the service, with a long title that wraps']) {
+    await page.request.post('/api/admin/user-tags', { data: { title, colour: title === 'Press' ? 'teal' : 'rose' } })
+  }
+  const { tags } = (await (await page.request.get('/api/admin/user-tags')).json()) as { tags: { id: string }[] }
+  return tags.map(({ id }) => id)
+}
+
 const at = (who: Who, path: string, then?: Visit['then']): Visit => ({ who, path: () => path, ...(then && { then }) })
 const by = (who: Who, path: (fixture: Fixture) => string): Visit => ({ who, path })
 
@@ -150,15 +159,37 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/search': [at('admin', '/admin/search')],
   'admin/runners': [at('admin', '/admin/runners')],
   'admin/signup': [at('admin', '/admin/signup')],
-  'admin/users': [at('admin', '/admin/users')],
+  'admin/users': [
+    at('admin', '/admin/users'),
+    // With tags in the filter, and the form of a new tag open, its colours and all
+    at('admin', '/admin/users', async (page) => {
+      await makeTags(page)
+      await page.reload()
+      await page.getByRole('button', { name: /^(New tag|Новий тег)$/ }).click()
+      await expect(page.getByRole('radio').first()).toBeAttached()
+    })
+  ],
   'admin/website': [at('admin', '/admin/website')],
-  'admin/users/[userId]': [by('admin', (f) => `/admin/users/${f.user}`)],
+  'admin/users/[userId]': [
+    by('admin', (f) => `/admin/users/${f.user}`),
+    // With the tags of the service on the page, one of them on the user
+    {
+      who: 'admin',
+      path: (f) => `/admin/users/${f.user}`,
+      then: async (page) => {
+        const [first] = await makeTags(page)
+        await page.request.put(`/api/admin/users/${page.url().split('/').pop() ?? ''}/tags/${first ?? ''}`)
+        await page.reload()
+      }
+    }
+  ],
   app: [at('person', '/app'), at('admin', '/app')],
   'app/bots': [at('person', '/app/bots'), at('admin', '/app/bots')],
   'app/bots/[botId]': ofBot(''),
   'app/bots/[botId]/channels': ofBot('/channels'),
   'app/bots/[botId]/draft': ofBot('/draft'),
   'app/bots/[botId]/items': ofBot('/items'),
+  'app/bots/[botId]/library': ofBot('/library'),
   'app/bots/[botId]/post': ofBot('/post'),
   'app/bots/[botId]/runs': ofBot('/runs'),
   'app/bots/[botId]/runs/[runId]': [

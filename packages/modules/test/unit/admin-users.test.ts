@@ -53,6 +53,7 @@ const recordOf = (n: number, rest: Partial<AdminUserRecord> = {}): AdminUserReco
   access: 'active',
   plan: 'free',
   admin: false,
+  tags: [],
   createdAt: new Date(NOW.getTime() + n * 1000),
   ...rest
 })

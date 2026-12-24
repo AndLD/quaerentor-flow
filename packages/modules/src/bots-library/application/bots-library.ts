@@ -1,4 +1,5 @@
 import {
+  BOT_IMAGE_SLOT,
   type BotConfiguration,
   type BotProfile,
   LIBRARY_KIND,
@@ -8,10 +9,12 @@ import {
   type PublishBlock,
   PUBLISH_BLOCK,
   readStoredConfiguration,
+  type TagSuggestions,
   type UpdateBotProfile
 } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { z } from 'zod'
+import type { BotImages } from '../../bot-images/index.js'
 import { normalizedAddress, type PublicSources } from '../../library/index.js'
 import { type LibraryRuns, PUBLIC_RUN_COUNT, publicRunOf } from './library-runs.js'
 import { publicBotOf, publicFilePathOf } from './public-view.js'
@@ -46,8 +49,11 @@ const factsOf = ({ profile, owner, deleted }: BotWithProfile, change: UpdateBotP
   owner
 })
 
+/** How many tags the suggestions of the settings hold at most. */
+const MOST_SUGGESTED_TAGS = 40
+
 /** The profile as its owner reads it. */
-function profileOf(bot: BotWithProfile): BotProfile {
+function profileOf(bot: BotWithProfile, imagesAvailable: boolean): BotProfile {
   const { profile, owner } = bot
   const facts = factsOf(bot)
   return {
@@ -67,7 +73,8 @@ function profileOf(bot: BotWithProfile): BotProfile {
     mayPublishReason: owner.mayPublish ? null : owner.publishDeniedReason,
     public: isPublic(facts),
     blockedBy: publishObstacle(facts),
-    authorName: owner.name
+    authorName: owner.name,
+    imagesAvailable
   }
 }
 
@@ -81,12 +88,15 @@ export class BotsLibrary {
     private readonly counts: LibraryCounts,
     private readonly sources: Pick<PublicSources, 'of'>,
     private readonly clock: Clock,
+    private readonly images: Pick<BotImages, 'available' | 'remove'>,
     private readonly runs: LibraryRuns
   ) {}
 
   async profileOf(userId: string, botId: string): Promise<Result<BotProfile, ProfileFailure>> {
     const bot = isId(botId) ? await this.store.profileOf(userId, botId) : null
-    return bot === null || bot.deleted ? failed(PROFILE_FAILURE.NotFound) : succeeded(profileOf(bot))
+    return bot === null || bot.deleted
+      ? failed(PROFILE_FAILURE.NotFound)
+      : succeeded(profileOf(bot, this.images.available))
   }
 
   /**
@@ -107,14 +117,69 @@ export class BotsLibrary {
     const at = this.clock.now()
     const switchedOn = change.published === true && !bot.profile.published
     const saved = await this.store.saveProfile(userId, botId, { ...change, ...(switchedOn && { publishedAt: at }) }, at)
+    // A cover is an image or a colour, never both: a colour chosen takes the image away, and deletes its file
+    if (saved && change.coverColor != null) await this.images.remove(userId, botId, BOT_IMAGE_SLOT.Cover)
     return saved ? this.profileOf(userId, botId) : failed(PROFILE_FAILURE.NotFound)
+  }
+
+  /**
+   * A bot of the user as everyone would read it, built by the same code as the public view, also before it is published and while it is hidden;
+   * nothing for a bot of another user or a deleted one. Its owner alone asks, so it tells nothing that the public view would not.
+   */
+  async previewOf(userId: string, botId: string): Promise<PublicBot | null> {
+    const stored = isId(botId) ? await this.store.previewBot(userId, botId, this.clock.now()) : null
+    return stored === null ? null : this.publicView(stored)
+  }
+
+  /** The tags that the public bots of other users use, the most used first: what the settings of a bot suggest. */
+  async tagSuggestions(userId: string): Promise<TagSuggestions> {
+    const used = new Map<string, number>()
+    for (const keys of await this.store.publicTagKeys(userId)) {
+      for (const key of keys) used.set(key, (used.get(key) ?? 0) + 1)
+    }
+    const tags = [...used]
+      .sort(([first, many], [second, more]) => more - many || first.localeCompare(second))
+      .slice(0, MOST_SUGGESTED_TAGS)
+      .map(([key]) => key)
+    return { tags }
   }
 
   /** A bot as everyone reads it; nothing for a bot that is not public, whoever asks. */
   async publicBot(botId: string): Promise<PublicBot | null> {
-    const found = await this.publicStored(botId)
-    if (found === null) return null
-    const { stored, configuration } = found
+    const stored = isId(botId) ? await this.store.publicBot(botId) : null
+    return stored === null ? null : this.publicView(stored)
+  }
+
+  /** The last few runs of a public bot that published a post; nothing for a bot that is not public, whoever asks. */
+  async publicRuns(botId: string): Promise<PublicBotRuns | null> {
+    const stored = isId(botId) ? await this.store.publicBot(botId) : null
+    return stored === null ? null : this.runsOf(stored)
+  }
+
+  /**
+   * The same runs of a bot of the user, public or not, for the preview of its page: nothing for a bot of another user or a deleted one. Its
+   * owner alone asks, and the runs are cleaned as they are for everyone.
+   */
+  async previewRuns(userId: string, botId: string): Promise<PublicBotRuns | null> {
+    const stored = isId(botId) ? await this.store.previewBot(userId, botId, this.clock.now()) : null
+    return stored === null ? null : this.runsOf(stored)
+  }
+
+  /** The runs of a bot as the store read it, cleaned for the public; nothing for settings that this version cannot read. */
+  private async runsOf(stored: StoredPublicBot): Promise<PublicBotRuns | null> {
+    const reading = readStoredConfiguration(stored.configuration)
+    if (!reading.readable) return null
+    const channels = reading.configuration.destinations.map(({ channel }) => channel)
+    const runs = await this.runs.publishedRuns(stored.id, PUBLIC_RUN_COUNT)
+    return { runs: runs.map((run) => publicRunOf(run, channels)) }
+  }
+
+  /** The public view of a bot as the store read it; nothing for settings that this version cannot read. */
+  private async publicView(stored: StoredPublicBot): Promise<PublicBot | null> {
+    const botId = stored.id
+    const reading = readStoredConfiguration(stored.configuration)
+    if (!reading.readable) return null
+    const configuration: BotConfiguration = reading.configuration
     const [counts, suggested, lastRuns] = await Promise.all([
       this.counts.of([botId]),
       this.sources.of(botId),
@@ -147,24 +212,5 @@ export class BotsLibrary {
       lastRunAt: lastRuns.get(botId) ?? null,
       sources
     })
-  }
-
-  /** The last few runs of a public bot that published a post; nothing for a bot that is not public, whoever asks. */
-  async publicRuns(botId: string): Promise<PublicBotRuns | null> {
-    const found = await this.publicStored(botId)
-    if (found === null) return null
-    const channels = found.configuration.destinations.map(({ channel }) => channel)
-    const runs = await this.runs.publishedRuns(botId, PUBLIC_RUN_COUNT)
-    return { runs: runs.map((run) => publicRunOf(run, channels)) }
-  }
-
-  /** A bot that is public by the one rule, with its settings as they are read; nothing for one that is not public or whose settings cannot be read. */
-  private async publicStored(
-    botId: string
-  ): Promise<{ stored: StoredPublicBot; configuration: BotConfiguration } | null> {
-    const stored = isId(botId) ? await this.store.publicBot(botId) : null
-    if (stored === null) return null
-    const reading = readStoredConfiguration(stored.configuration)
-    return reading.readable ? { stored, configuration: reading.configuration } : null
   }
 }

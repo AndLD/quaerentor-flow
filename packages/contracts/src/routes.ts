@@ -187,6 +187,13 @@ import {
   limitPresetSchema,
   saveLimitPresetSchema
 } from './admin/limit-presets.js'
+import {
+  saveUserTagSchema,
+  userTagDeletedSchema,
+  userTagListSchema,
+  userTagSchema,
+  userTagsOfUserSchema
+} from './admin/user-tags.js'
 import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
 import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
@@ -216,6 +223,7 @@ import {
   botProfileSchema,
   publicBotRunsSchema,
   publicBotSchema,
+  tagSuggestionsSchema,
   updateBotProfileSchema
 } from './bots-library/bots-library.js'
 
@@ -1723,6 +1731,52 @@ export const API_ROUTES = {
     body: applyLimitPresetSchema,
     response: adminUserLimitsSchema
   },
+  listUserTags: {
+    method: 'get',
+    path: '/admin/user-tags',
+    operationId: 'listUserTags',
+    summary: 'The tags the admins put on users, by title, each with how many users hold it; users.view',
+    response: userTagListSchema
+  },
+  createUserTag: {
+    method: 'post',
+    path: '/admin/user-tags',
+    operationId: 'createUserTag',
+    summary:
+      'Makes a tag of users: a title, which no other tag has in any case, and a colour of the fixed list; users.manage; 409 user_tag_title_taken',
+    body: saveUserTagSchema,
+    response: userTagSchema
+  },
+  updateUserTag: {
+    method: 'put',
+    path: '/admin/user-tags/{tagId}',
+    operationId: 'updateUserTag',
+    summary:
+      'Renames or recolours a tag of users, which stays on its users; users.manage; 404; 409 user_tag_title_taken',
+    body: saveUserTagSchema,
+    response: userTagSchema
+  },
+  deleteUserTag: {
+    method: 'delete',
+    path: '/admin/user-tags/{tagId}',
+    operationId: 'deleteUserTag',
+    summary: 'Deletes a tag of users and takes it from every user who held it, who stay; users.manage; 404',
+    response: userTagDeletedSchema
+  },
+  putUserTag: {
+    method: 'put',
+    path: '/admin/users/{userId}/tags/{tagId}',
+    operationId: 'putUserTag',
+    summary: 'Puts a tag on a user, once; the user is not told and does not see it; users.manage; 404',
+    response: userTagsOfUserSchema
+  },
+  takeUserTag: {
+    method: 'delete',
+    path: '/admin/users/{userId}/tags/{tagId}',
+    operationId: 'takeUserTag',
+    summary: 'Takes a tag from a user; users.manage; 404',
+    response: userTagsOfUserSchema
+  },
   readDashboard: {
     method: 'get',
     path: '/admin/dashboard',
@@ -1916,5 +1970,53 @@ export const API_ROUTES = {
     summary:
       'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks',
     response: publicBotRunsSchema
+  },
+  previewBot: {
+    method: 'get',
+    path: '/bots/{botId}/profile/preview',
+    operationId: 'previewBot',
+    summary:
+      'A bot of the signed-in user as everyone would read it in the bots library, built by the same code as the public view and shown to its owner alone, also before it is published or while it is hidden; 404 for a bot of another user',
+    response: publicBotSchema
+  },
+  previewBotRuns: {
+    method: 'get',
+    path: '/bots/{botId}/profile/preview/runs',
+    operationId: 'previewBotRuns',
+    summary:
+      'The last few runs that published a post of a bot of the signed-in user, as everyone would read them on its page in the bots library, cleaned the same way and shown to its owner alone, also before the bot is published; 404 for a bot of another user',
+    response: publicBotRunsSchema
+  },
+  setBotImage: {
+    method: 'put',
+    path: '/bots/{botId}/profile/images/{slot}',
+    operationId: 'setBotImage',
+    summary:
+      "Keeps a JPEG of at most 64 kB, in base64, as the image or the cover (the slot) of a bot's public profile, and deletes the file it replaces; a cover image takes the place of a cover colour; 422 image_refused, 503 files_unavailable; 404 for a bot of another user or a slot that is none",
+    body: avatarSchema,
+    response: botProfileSchema
+  },
+  removeBotImage: {
+    method: 'delete',
+    path: '/bots/{botId}/profile/images/{slot}',
+    operationId: 'removeBotImage',
+    summary: "Takes the image or the cover (the slot) away from a bot's public profile and deletes its file; 404",
+    response: botProfileSchema
+  },
+  getBotImageFile: {
+    method: 'get',
+    path: '/files/bot-images/{name}',
+    operationId: 'getBotImageFile',
+    summary:
+      "The image or the cover of a bot's public profile, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
+    response: { file: AVATAR_CONTENT_TYPE }
+  },
+  getTagSuggestions: {
+    method: 'get',
+    path: '/bots-library/tag-suggestions',
+    operationId: 'getTagSuggestions',
+    summary:
+      'The tags that the public bots of other users use, the most used first, for the tags in the settings of a bot; only bots that the one rule of the library shows are counted',
+    response: tagSuggestionsSchema
   }
 } as const satisfies Record<string, ApiRoute>

@@ -116,6 +116,18 @@ describe("the API's bots library (task 25.1)", () => {
     expect(await database.botProfile.count()).toBe(0)
   })
 
+  it('says that no image can be kept where no file storage is set, and refuses one with 503 (task 25.2)', async () => {
+    const bot = await create(ANN)
+
+    expect(botProfileSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}/profile`)).body).imagesAvailable).toBe(false)
+    expect(
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile/images/image`, {
+        image: Buffer.from([0xff, 0xd8, 0xff]).toString('base64')
+      })
+    ).toMatchObject({ status: 503, body: { code: API_ERROR_CODE.FilesUnavailable } })
+    expect(await database.botProfile.count()).toBe(0)
+  })
+
   it('shows an owner a profile that is not published, with nothing set, until they change it', async () => {
     const bot = await create(ANN)
 
@@ -434,6 +446,19 @@ describe("the API's bots library (task 25.1)", () => {
       expect(publicBotSchema.parse((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).body).lastRunAt).toBe(
         '2026-12-23T00:00:00.000Z'
       )
+    })
+
+    it('are read by the owner of a bot that is not public yet, for the preview of its page, and by no one else', async () => {
+      const bot = await create(ANN)
+      await addRun(bot.id, { body: 'Post to @owner_channel' })
+
+      const read = await call(ANN, 'GET', `/bots/${bot.id}/profile/preview/runs`)
+
+      expect(read.status).toBe(200)
+      expect(publicBotRunsSchema.parse(read.body).runs).toHaveLength(1)
+      for (const word of NEVER) expect(read.text).not.toContain(word)
+      expect((await call(BOB, 'GET', `/bots/${bot.id}/profile/preview/runs`)).status).toBe(404)
+      expect((await call(null, 'GET', `/bots/${bot.id}/profile/preview/runs`)).status).toBe(401)
     })
 
     it('are not found for a bot that is not public, for its owner too, nor for an id that is none', async () => {

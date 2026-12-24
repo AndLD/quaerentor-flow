@@ -31,7 +31,7 @@ function marked(value: unknown, path: string, numbers: Map<number, string>): unk
 function fullConfiguration(): Record<string, unknown> {
   const base = structuredClone(ownerConfiguration) as unknown as Record<string, unknown>
   const topics = base['topics'] as Record<string, unknown>[]
-  topics[1] = { ...topics[1], note: 'a note', parts: [{ id: 'part', name: 'a part' }] }
+  topics[1] = { ...topics[1], note: 'a note', itemLimit: 5, parts: [{ id: 'part', name: 'a part' }] }
   const destination = (base['destinations'] as { template: Record<string, unknown> }[])[0]
   if (destination === undefined) throw new Error('the fixture has a destination')
   destination.template['media'] = { kind: 'photo', url: 'https://media.example/photo.jpg?key=a' }

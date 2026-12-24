@@ -304,6 +304,26 @@ export {
   type LimitPresetList,
   type SaveLimitPreset
 } from './admin/limit-presets.js'
+export {
+  saveUserTagSchema,
+  USER_TAG_COLOUR,
+  USER_TAG_COLOURS,
+  USER_TAG_TITLE_MAX,
+  USER_TAGS_FILTER_MAX,
+  userTagColourSchema,
+  userTagDeletedSchema,
+  userTagListSchema,
+  userTagSchema,
+  userTagsOfUserSchema,
+  userTagWithUsersSchema,
+  type SaveUserTag,
+  type UserTag,
+  type UserTagColour,
+  type UserTagDeleted,
+  type UserTagList,
+  type UserTagsOfUser,
+  type UserTagWithUsers
+} from './admin/user-tags.js'
 export { UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
 export {
   limitSchema,
@@ -900,6 +920,8 @@ export {
   MAX_TAG_LENGTH,
   MAX_TAGS_OF_A_BOT,
   PUBLISH_BLOCK,
+  BOT_IMAGE_SLOT,
+  botImageSlotSchema,
   botProfileSchema,
   publicAuthorSchema,
   publicBotRunsSchema,
@@ -907,7 +929,9 @@ export {
   publicRunSchema,
   publicSettingsSchema,
   publicTemplateSchema,
+  tagSuggestionsSchema,
   updateBotProfileSchema,
+  type BotImageSlot,
   type BotProfile,
   type BotReviewState,
   type CoverColor,
@@ -918,5 +942,6 @@ export {
   type PublicSettings,
   type PublicTemplate,
   type PublishBlock,
+  type TagSuggestions,
   type UpdateBotProfile
 } from './bots-library/bots-library.js'

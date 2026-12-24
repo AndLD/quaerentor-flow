@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   Header,
@@ -13,15 +14,21 @@ import {
 } from '@nestjs/common'
 import {
   API_ERROR_CODE,
+  type Avatar,
+  avatarSchema,
+  type BotImageSlot,
+  botImageSlotSchema,
   type BotProfile,
   type PublicBot,
   type PublicBotRuns,
   PUBLISH_BLOCK,
+  type TagSuggestions,
   type UpdateBotProfile,
   updateBotProfileSchema
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
-import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { CurrentUser, rethrowAccountError, SignedIn, type User } from '../../accounts/index.js'
+import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { BOTS_LIBRARY, type BotsLibrary, PROFILE_FAILURE, type ProfileFailure } from '../application/bots-library.js'
 
@@ -53,11 +60,69 @@ const profileOf = (result: Result<BotProfile, ProfileFailure>): BotProfile => {
   throw profileRefusal(result.error)
 }
 
-/** The public profile of the signed-in user's bots (the routes `getBotProfile` and `updateBotProfile` of the contracts). */
+/** The slot of a path, or a 404 for a word that names none. */
+function slotOf(slot: string): BotImageSlot {
+  const found = botImageSlotSchema.safeParse(slot)
+  if (!found.success) throw new NotFoundException('No such picture')
+  return found.data
+}
+
+/**
+ * The public profile of the signed-in user's bots, its pictures and its preview (the routes `getBotProfile`, `updateBotProfile`, `previewBot`, `previewBotRuns`,
+ * `setBotImage` and `removeBotImage` of the contracts). A body of a picture holds a photo, so none is ever logged.
+ */
 @Controller('bots')
 @UseGuards(SignedIn)
 export class BotProfileController {
-  constructor(@Inject(BOTS_LIBRARY) private readonly library: BotsLibrary) {}
+  constructor(
+    @Inject(BOTS_LIBRARY) private readonly library: BotsLibrary,
+    @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'set' | 'remove'>
+  ) {}
+
+  @Get(':botId/profile/preview')
+  @Header('Cache-Control', 'no-store')
+  preview(@CurrentUser() user: User, @Param('botId') botId: string): Answer<PublicBot> {
+    return this.library.previewOf(user.id, botId).then((bot) => {
+      if (bot === null) throw new NotFoundException('No such bot')
+      return bot
+    })
+  }
+
+  @Get(':botId/profile/preview/runs')
+  @Header('Cache-Control', 'no-store')
+  previewRuns(@CurrentUser() user: User, @Param('botId') botId: string): Answer<PublicBotRuns> {
+    return this.library.previewRuns(user.id, botId).then((runs) => {
+      if (runs === null) throw new NotFoundException('No such bot')
+      return runs
+    })
+  }
+
+  @Put(':botId/profile/images/:slot')
+  setImage(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('slot') slot: string,
+    @Body(new ZodValidationPipe(avatarSchema)) { image }: Avatar
+  ): Answer<BotProfile> {
+    const wanted = slotOf(slot)
+    return this.images.set(user.id, botId, wanted, image).then((found) => {
+      if (!found) throw new NotFoundException('No such bot')
+      return this.library.profileOf(user.id, botId).then(profileOf)
+    }, rethrowAccountError)
+  }
+
+  @Delete(':botId/profile/images/:slot')
+  removeImage(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('slot') slot: string
+  ): Answer<BotProfile> {
+    const wanted = slotOf(slot)
+    return this.images.remove(user.id, botId, wanted).then((found) => {
+      if (!found) throw new NotFoundException('No such bot')
+      return this.library.profileOf(user.id, botId).then(profileOf)
+    }, rethrowAccountError)
+  }
 
   @Get(':botId/profile')
   read(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
@@ -95,5 +160,18 @@ export class PublicBotsController {
       if (runs === null) throw new NotFoundException('No such bot')
       return runs
     })
+  }
+}
+
+/** The tags that other users' public bots use, for the tags in a bot's settings (the route `getTagSuggestions`). */
+@Controller('bots-library/tag-suggestions')
+@UseGuards(SignedIn)
+export class TagSuggestionsController {
+  constructor(@Inject(BOTS_LIBRARY) private readonly library: BotsLibrary) {}
+
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  read(@CurrentUser() user: User): Answer<TagSuggestions> {
+    return this.library.tagSuggestions(user.id)
   }
 }

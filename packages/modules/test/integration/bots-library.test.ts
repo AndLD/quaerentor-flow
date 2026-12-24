@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { BOT_REVIEW_STATE, COVER_COLOR, type BotReviewState, PUBLISH_BLOCK } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
 import { USER_ACCESS } from '../../src/accounts/index.js'
+import { BotImages } from '../../src/bot-images/application/bot-images.js'
+import { PrismaBotImageStore } from '../../src/bot-images/infrastructure/prisma-bot-image-store.js'
 import { BotsLibrary, PROFILE_FAILURE } from '../../src/bots-library/application/bots-library.js'
 import { isPublic } from '../../src/bots-library/application/public-rule.js'
 import { PrismaBotsLibraryStore } from '../../src/bots-library/infrastructure/prisma-bots-library-store.js'
@@ -10,8 +12,10 @@ import { PrismaLibraryRuns } from '../../src/bots-library/infrastructure/prisma-
 import { publicBotWhere } from '../../src/bots-library/infrastructure/public-bot-where.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import type { StoredBot } from '../../src/bots/index.js'
+import { PrismaErasureStore } from '../../src/account-data/infrastructure/prisma-erasure-store.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createUser } from '../support/accounts/create-user.js'
+import { MemoryFiles } from '../support/accounts/memory-files.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -40,6 +44,8 @@ describe('the store of the bots library (task 25.1)', () => {
   let bots: PrismaBotRepository
   let library: BotsLibrary
   let runs: PrismaLibraryRuns
+  const files = new MemoryFiles()
+  let images: BotImages
 
   beforeAll(async () => {
     const test = await createTestDatabase('bots_library')
@@ -47,9 +53,17 @@ describe('the store of the bots library (task 25.1)', () => {
     await migrateDatabase(test.url)
     database = createDatabase(test.url)
     store = new PrismaBotsLibraryStore(database)
+    images = new BotImages(files, new PrismaBotImageStore(database), clock, { warn: () => undefined })
     bots = new PrismaBotRepository(database)
     runs = new PrismaLibraryRuns(database)
-    library = new BotsLibrary(store, new PrismaLibraryCounts(database), { of: () => Promise.resolve([]) }, clock, runs)
+    library = new BotsLibrary(
+      store,
+      new PrismaLibraryCounts(database),
+      { of: () => Promise.resolve([]) },
+      clock,
+      images,
+      runs
+    )
   })
 
   beforeEach(async () => {
@@ -352,6 +366,7 @@ describe('the store of the bots library (task 25.1)', () => {
         new PrismaLibraryCounts(database),
         { of: () => Promise.resolve([]) },
         { now: () => later },
+        images,
         runs
       ).update(ANN, BOT, { published: true })
       expect(await database.botProfile.findUnique({ where: { botId: BOT } })).toMatchObject({ publishedAt: later })
@@ -475,6 +490,106 @@ describe('the store of the bots library (task 25.1)', () => {
       await database.botVersion.updateMany({ where: { botId: BOT }, data: { configuration: without as never } })
 
       expect((await bots.find(ANN, BOT))?.configuration.tags).toEqual([])
+    })
+  })
+  describe('the pictures, the preview and the suggestions of the tags (task 25.2)', () => {
+    const BOT = '00000000-0000-4000-8000-0000000000e1'
+    const BOBS = '00000000-0000-4000-8000-0000000000e2'
+    const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64')
+
+    beforeEach(async () => {
+      await database.user.update({ where: { id: BOB }, data: { name: 'Bob' } })
+      await bots.create(bot(BOT, ANN, { ...ownerConfiguration, tags: ['News', 'Sport'] }), 10)
+      await bots.create(bot(BOBS, BOB, { ...ownerConfiguration, tags: ['news', 'Київ'] }), 10)
+      files.files.clear()
+    })
+
+    it('keeps the key of a picture in the profile, made with it, replaces the file, and a cover colour takes the cover image away', async () => {
+      expect(await images.set(ANN, BOT, 'image', JPEG)).toBe(true)
+      await images.set(ANN, BOT, 'cover', JPEG)
+      const first = await database.botProfile.findUniqueOrThrow({ where: { botId: BOT } })
+      expect(first.imageKey).toMatch(/^bot-images\/[0-9a-f-]{36}\.jpg$/)
+      const [imageKey, coverKey] = [first.imageKey ?? '', first.coverImageKey ?? '']
+      expect(await library.profileOf(ANN, BOT)).toMatchObject({
+        ok: true,
+        value: {
+          image: `/api/files/${imageKey}`,
+          coverImage: `/api/files/${coverKey}`,
+          coverColor: null
+        }
+      })
+
+      await images.set(ANN, BOT, 'image', JPEG)
+      expect(files.files.size).toBe(2)
+      expect(files.files.has(first.imageKey ?? '')).toBe(false)
+
+      await library.update(ANN, BOT, { coverColor: 'teal' })
+      expect(await database.botProfile.findUniqueOrThrow({ where: { botId: BOT } })).toMatchObject({
+        coverImageKey: null,
+        coverColor: 'teal'
+      })
+      expect(files.files.size).toBe(1)
+    })
+
+    it('finds no bot of another user for a picture, and deletes the files of a bot that was deleted', async () => {
+      expect(await images.set(BOB, BOT, 'image', JPEG)).toBe(false)
+      await images.set(ANN, BOT, 'image', JPEG)
+      await images.set(ANN, BOT, 'cover', JPEG)
+
+      await bots.delete(ANN, BOT, at)
+      expect(await images.set(ANN, BOT, 'image', JPEG)).toBe(false)
+      await images.discardOf(BOT)
+
+      expect(files.files.size).toBe(0)
+      expect(await database.botProfile.findUniqueOrThrow({ where: { botId: BOT } })).toMatchObject({
+        imageKey: null,
+        coverImageKey: null
+      })
+    })
+
+    it('previews a bot of the user before it is published, by the same view, and a bot of another user not at all', async () => {
+      await library.update(ANN, BOT, { description: 'Mine' })
+      await images.set(ANN, BOT, 'image', JPEG)
+
+      const preview = await library.previewOf(ANN, BOT)
+      expect(preview).toMatchObject({
+        id: BOT,
+        description: 'Mine',
+        tags: ['News', 'Sport'],
+        author: { name: 'Ann' },
+        publishedAt: '2026-12-24T00:00:00.000Z'
+      })
+      expect(preview?.image).toMatch(/^\/api\/files\/bot-images\//)
+      expect(await library.publicBot(BOT)).toBeNull()
+      expect(await library.previewOf(BOB, BOT)).toBeNull()
+
+      await library.update(ANN, BOT, { anonymous: true })
+      expect(await library.previewOf(ANN, BOT)).toMatchObject({ author: null })
+      await bots.delete(ANN, BOT, at)
+      expect(await library.previewOf(ANN, BOT)).toBeNull()
+    })
+
+    it('suggests the tags of the public bots of other users only, never those of a bot that is hidden, blocked or the asker’s own', async () => {
+      await library.update(BOB, BOBS, { published: true })
+      await library.update(ANN, BOT, { published: true })
+      expect(await library.tagSuggestions(ANN)).toEqual({ tags: ['news', 'київ'] })
+      expect(await library.tagSuggestions(BOB)).toEqual({ tags: ['news', 'sport'] })
+
+      await database.botProfile.update({ where: { botId: BOBS }, data: { blockedAt: at } })
+      expect(await library.tagSuggestions(ANN)).toEqual({ tags: [] })
+      await database.botProfile.update({ where: { botId: BOBS }, data: { blockedAt: null, published: false } })
+      expect(await library.tagSuggestions(ANN)).toEqual({ tags: [] })
+    })
+
+    it('lists the keys of the pictures of every bot of a user, the deleted ones too, for the erasure of the account', async () => {
+      await images.set(ANN, BOT, 'image', JPEG)
+      await images.set(ANN, BOT, 'cover', JPEG)
+      await bots.delete(ANN, BOT, at)
+
+      const keys = await new PrismaErasureStore(database).botImageKeysOf(ANN)
+
+      expect(keys).toHaveLength(2)
+      expect(await new PrismaErasureStore(database).botImageKeysOf(BOB)).toEqual([])
     })
   })
 })

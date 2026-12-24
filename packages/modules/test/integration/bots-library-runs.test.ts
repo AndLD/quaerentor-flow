@@ -101,6 +101,7 @@ describe('the runs of the bots library (task 25.4)', () => {
       new PrismaLibraryCounts(database),
       { of: () => Promise.resolve([]) },
       { now: () => at },
+      { available: true, remove: () => Promise.resolve(true) },
       runs
     )
   })

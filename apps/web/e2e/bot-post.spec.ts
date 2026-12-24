@@ -20,6 +20,7 @@ const POST = {
     back: 'Назад до «Energy news»',
     run: 'Запустити зараз',
     itemLimit: 'Знахідок у дописі щонайбільше',
+    topicItemLimit: 'Знахідок цієї теми в дописі щонайбільше',
     noChannel: 'Каналу ще немає'
   },
   en: {
@@ -38,6 +39,7 @@ const POST = {
     back: 'Back to Energy news',
     run: 'Run now',
     itemLimit: 'Items in one post, at most',
+    topicItemLimit: 'Items of this topic in one post, at most',
     noChannel: 'No channel yet'
   }
 } as const
@@ -85,6 +87,26 @@ for (const language of ['uk', 'en'] as const) {
       const { id, token } = await makePublishingBot(page, language, 'Energy pair')
       await page.goto(`/${language}/app/bots/${id}/post`)
       await page.getByLabel(text.itemLimit).fill('1')
+      await noOverflow(page)
+      await page.getByRole('button', { name: text.save, exact: true }).click()
+      await expect(page.getByRole('status')).toHaveText(text.saved)
+
+      await page.goto(`/${language}/app/bots/${id}`)
+      await page.getByRole('button', { name: text.run }).click()
+
+      await expect.poll(() => sentBy(page, token), { timeout: 20_000 }).toHaveLength(1)
+      const [post = ''] = await sentBy(page, token)
+      expect(text.titles.filter((title) => post.includes(title))).toHaveLength(1)
+    })
+
+    test('holds the limit of a topic in the next post that its channel gets, with none set by default (I-189)', async ({
+      page
+    }) => {
+      const { id, token } = await makePublishingBot(page, language, 'Energy pair')
+      await page.goto(`/${language}/app/bots/${id}/post`)
+      const limit = page.getByRole('group', { name: 'Energy' }).getByLabel(text.topicItemLimit)
+      await expect(limit).toHaveValue('')
+      await limit.fill('1')
       await noOverflow(page)
       await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByRole('status')).toHaveText(text.saved)

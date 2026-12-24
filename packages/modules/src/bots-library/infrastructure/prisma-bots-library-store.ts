@@ -10,6 +10,9 @@ import type {
 } from '../application/bots-library-store.js'
 import { publicBotWhere } from './public-bot-where.js'
 
+/** How many of the newest public bots the suggestions of the tags read: the most used tags of the library are among them. */
+const MOST_BOTS_READ_FOR_TAGS = 2000
+
 interface ProfileRow {
   readonly published: boolean
   readonly publishedAt: Date | null
@@ -159,5 +162,39 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       profile: { ...profileOf(row), publishedAt: row.publishedAt },
       author
     }
+  }
+
+  async previewBot(userId: string, botId: string, now: Date): Promise<StoredPublicBot | null> {
+    const bot = await this.database.bot.findFirst({
+      where: { id: botId, userId, deletedAt: null },
+      select: {
+        id: true,
+        name: true,
+        profile: true,
+        user: { select: { name: true, avatarKey: true } },
+        versions: { orderBy: { version: 'desc' }, take: 1, select: { configuration: true } }
+      }
+    })
+    const configuration = bot?.versions[0]?.configuration
+    if (bot === null || configuration === undefined) return null
+    const profile = profileOf(bot.profile)
+    return {
+      id: bot.id,
+      name: bot.name,
+      configuration,
+      // Not published yet: the day it would be published on
+      profile: { ...profile, publishedAt: profile.publishedAt ?? now },
+      author: profile.anonymous ? { name: null, avatarKey: null } : bot.user
+    }
+  }
+
+  async publicTagKeys(userId: string): Promise<readonly (readonly string[])[]> {
+    const rows = await this.database.botProfile.findMany({
+      where: { AND: [publicBotWhere, { bot: { userId: { not: userId }, tagKeys: { isEmpty: false } } }] },
+      select: { bot: { select: { tagKeys: true } } },
+      orderBy: { publishedAt: 'desc' },
+      take: MOST_BOTS_READ_FOR_TAGS
+    })
+    return rows.map(({ bot }) => bot.tagKeys)
   }
 }

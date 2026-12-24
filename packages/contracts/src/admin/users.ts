@@ -3,6 +3,7 @@ import { botSchema } from '../bots/bot.js'
 import { acceptedLegalSchema } from '../legal/legal.js'
 import { UNLIMITED } from '@quaerentor/kernel/terms'
 import { usageSchema } from '../plans/limits.js'
+import { USER_TAGS_FILTER_MAX, userTagSchema } from './user-tags.js'
 
 // The users in the admin area (task 13.3): the list with a search, a user's page with their bots and usage, the block, and the raised limits.
 
@@ -22,7 +23,9 @@ export const userCursorSchema = z.strictObject({ createdAt: z.iso.datetime(), id
 export const userSearchSchema = z.strictObject({
   /** Part of the email or of the name, or the whole id; none lists every user. */
   search: z.string().trim().max(LONGEST_USER_SEARCH).optional(),
-  after: userCursorSchema.optional()
+  after: userCursorSchema.optional(),
+  /** Only the users who hold every one of these tags (task 13.20); none for any user. */
+  tags: z.array(z.uuid()).max(USER_TAGS_FILTER_MAX).optional()
 })
 
 /** A user as the list and their page show them. */
@@ -34,6 +37,8 @@ export const adminUserSchema = z.object({
   plan: z.string(),
   /** Whether the user holds a role of the admin area: such a user is never blocked. */
   admin: z.boolean(),
+  /** The tags the admins put on the user (task 13.20), by title. */
+  tags: z.array(userTagSchema),
   createdAt: z.iso.datetime()
 })
 

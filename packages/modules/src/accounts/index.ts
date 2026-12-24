@@ -12,6 +12,7 @@ export {
   type KeyFinding,
   type OpenedKey
 } from './application/api-keys.js'
+export { avatarBytesOf, ImageRefused } from './application/avatar.js'
 export { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 export { IDENTITY_REFUSAL, IdentityRefused, IdentityUnavailable } from './application/identity-provider.js'
 export { ADMISSION_REFUSAL, type Admission, type ServerAdmission } from './application/server-admission.js'

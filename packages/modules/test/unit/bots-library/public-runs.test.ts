@@ -10,6 +10,7 @@ import {
 import { channelWords, publicLink, publicPostText } from '../../../src/bots-library/application/public-post.js'
 
 const BOT = '00000000-0000-4000-8000-0000000000b1'
+const OWNER = '00000000-0000-4000-8000-00000000000a'
 const at = new Date('2026-12-24T10:00:00Z')
 
 describe('the post of a run that the public reads (task 25.4)', () => {
@@ -196,13 +197,16 @@ describe('the runs of a public bot (task 25.4)', () => {
     const store: BotsLibraryStore = {
       profileOf: () => Promise.resolve(null),
       saveProfile: () => Promise.resolve(false),
-      publicBot: () => Promise.resolve(bot)
+      publicBot: () => Promise.resolve(bot),
+      previewBot: (userId) => Promise.resolve(userId === OWNER ? bot : null),
+      publicTagKeys: () => Promise.resolve([])
     }
     return new BotsLibrary(
       store,
       { of: () => Promise.resolve(new Map()) },
       { of: () => Promise.resolve([]) },
       { now: () => at },
+      { available: true, remove: () => Promise.resolve(true) },
       {
         lastRunOf: () => Promise.resolve(new Map()),
         publishedRuns: () => Promise.resolve([]),
@@ -234,6 +238,20 @@ describe('the runs of a public bot (task 25.4)', () => {
     expect(await libraryOf(null).publicRuns(BOT)).toBeNull()
     expect(await libraryOf(stored).publicRuns('x')).toBeNull()
     expect(await unreadable.publicRuns(BOT)).toBeNull()
+  })
+
+  it('gives the owner the same runs of their bot for its preview, and no one else', async () => {
+    const library = libraryOf(stored, {
+      publishedRuns: () =>
+        Promise.resolve([{ startedAt: at, found: 1, taken: 1, messages: ['<b>x</b>'], channels: [] }])
+    })
+
+    expect((await library.previewRuns(OWNER, BOT))?.runs).toEqual([
+      { day: '2026-12-24T00:00:00.000Z', found: 1, taken: 1, post: ['<b>x</b>'] }
+    ])
+    expect(await library.previewRuns('00000000-0000-4000-8000-00000000000b', BOT)).toBeNull()
+    expect(await library.previewRuns(OWNER, 'x')).toBeNull()
+    expect(await libraryOf({ ...stored, configuration: { unknown: 1 } }).previewRuns(OWNER, BOT)).toBeNull()
   })
 
   it('tells the day of the last run in the public view of the bot', async () => {

@@ -84,6 +84,7 @@ export const CHANGE_KIND = {
   TopicRemoved: 'topic_removed',
   TopicChanged: 'topic_changed',
   TopicRenamed: 'topic_renamed',
+  TopicItemLimit: 'topic_item_limit',
   WordsChanged: 'words_changed',
   ExclusionAdded: 'exclusion_added',
   ExclusionRemoved: 'exclusion_removed',
@@ -106,7 +107,7 @@ export const CHANGE_KIND = {
 } as const
 export type ChangeKind = (typeof CHANGE_KIND)[keyof typeof CHANGE_KIND]
 
-/** The value of a switched-off retention in a change. */
+/** The value of a switched-off retention, review or topic limit in a change. */
 export const OFF = 'off'
 
 /** One change in plain words: its kind, what it is about, and the values it goes from and to, where it has them. */
@@ -179,7 +180,19 @@ function topicChanges(from: BotConfiguration, to: BotConfiguration): Configurati
         ...(was.name === topic.name
           ? []
           : [change(CHANGE_KIND.TopicRenamed, { subject: topic.name, from: was.name, to: topic.name })]),
-        ...(same({ ...was, name: '', fixedItems: [] }, { ...topic, name: '', fixedItems: [] })
+        ...(was.itemLimit === topic.itemLimit
+          ? []
+          : [
+              change(CHANGE_KIND.TopicItemLimit, {
+                subject: topic.name,
+                from: was.itemLimit === undefined ? OFF : String(was.itemLimit),
+                to: topic.itemLimit === undefined ? OFF : String(topic.itemLimit)
+              })
+            ]),
+        ...(same(
+          { ...was, name: '', fixedItems: [], itemLimit: undefined },
+          { ...topic, name: '', fixedItems: [], itemLimit: undefined }
+        )
           ? []
           : [change(CHANGE_KIND.TopicChanged, { subject: topic.name })]),
         ...fixed.added.map(({ id }) => change(CHANGE_KIND.FixedItemAdded, { subject: id, to: topic.name })),
