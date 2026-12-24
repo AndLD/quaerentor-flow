@@ -53,5 +53,7 @@ export const environmentSchema = z.object({
   SES_SECRET_ACCESS_KEY: z.string().default(''),
   /** The password of the subscription that SES's events reach the API by; empty, the route of the events is not there. */
   EMAIL_EVENTS_SECRET: z.string().default(''),
+  /** The ARN of the SNS topic that those events are published to (an output of deploy/terraform/identity); set with the secret, and only its messages are taken. */
+  EMAIL_EVENTS_TOPIC_ARN: z.string().default(''),
   LOG_LEVEL: logLevelSchema
 })

@@ -193,7 +193,7 @@ run "keeps_cognitos_sender_and_makes_no_ses_without_a_domain" {
   }
 
   assert {
-    condition     = output.EMAIL_FROM == null && output.SES_REGION == null && length(output.EMAIL_DNS_RECORDS) == 0
+    condition     = output.EMAIL_FROM == null && output.SES_REGION == null && output.EMAIL_EVENTS_TOPIC_ARN == null && length(output.EMAIL_DNS_RECORDS) == 0
     error_message = "The API gets none of the names of SES, and only logs its emails."
   }
 }
@@ -224,6 +224,11 @@ run "verifies_the_domain_and_keeps_the_pool_on_cognitos_sender_until_it_is_moved
   assert {
     condition     = output.EMAIL_FROM == "no-reply@example.com" && output.SES_REGION == "eu-central-1" && output.SES_CONFIGURATION_SET == "quaerentor-production-events"
     error_message = "The API gets the sender, the region and the set by the names it reads."
+  }
+
+  assert {
+    condition     = output.EMAIL_EVENTS_TOPIC_ARN == aws_sns_topic.email_events[0].arn && startswith(output.EMAIL_EVENTS_TOPIC_ARN, "arn:aws:sns:eu-central-1:")
+    error_message = "The API gets the ARN of the topic whose messages it takes (I-180), the topic that is already made."
   }
 
   assert {

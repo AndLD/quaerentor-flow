@@ -358,6 +358,7 @@ describe("the key that resets a person's multi-factor sign-in (I-171)", () => {
 
 describe('the emails of the accounts through SES (task 16.7)', () => {
   const sender = { EMAIL_FROM: 'no-reply@example.com', SES_REGION: 'eu-central-1' }
+  const topic = 'arn:aws:sns:eu-central-1:123456789012:quaerentor-production-email-events'
   const key = { SES_ACCESS_KEY_ID: 'AKIAEXAMPLE', SES_SECRET_ACCESS_KEY: 'not-a-secret' }
   const names = [
     'EMAIL_FROM',
@@ -365,7 +366,8 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
     'SES_CONFIGURATION_SET',
     'SES_ACCESS_KEY_ID',
     'SES_SECRET_ACCESS_KEY',
-    'EMAIL_EVENTS_SECRET'
+    'EMAIL_EVENTS_SECRET',
+    'EMAIL_EVENTS_TOPIC_ARN'
   ]
 
   it('lists every name in the example, all optional', () => {
@@ -386,7 +388,8 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
       ...sender,
       ...key,
       SES_CONFIGURATION_SET: 'events',
-      EMAIL_EVENTS_SECRET: 'not-a-secret-either-0123456789abcdef'
+      EMAIL_EVENTS_SECRET: 'not-a-secret-either-0123456789abcdef',
+      EMAIL_EVENTS_TOPIC_ARN: topic
     })
 
     for (const line of [
@@ -398,6 +401,7 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
       assert.ok(values.split('\n').includes(line), line)
     assert.match(values, /^SES_ACCESS_KEY_ID=AKIAEXAMPLE$/m)
     assert.match(values, /^EMAIL_EVENTS_SECRET=not-a-secret-either-0123456789abcdef$/m)
+    assert.ok(values.split('\n').includes(`EMAIL_EVENTS_TOPIC_ARN=${topic}`))
   })
 
   it('writes SITE_URL once when the pool of Google is on too', () => {
@@ -413,10 +417,10 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
     assert.doesNotMatch(serviceValues(example, { ...full, ...sender }), /SES_ACCESS_KEY_ID/)
   })
 
-  it('takes the secret of the events alone: the route is there, and nothing is sent', () => {
+  it('takes the secret of the events with its topic and no sender: the route is there, and nothing is sent', () => {
     const secret = 'x'.repeat(43)
     assert.match(
-      serviceValues(example, { ...full, EMAIL_EVENTS_SECRET: secret }),
+      serviceValues(example, { ...full, EMAIL_EVENTS_SECRET: secret, EMAIL_EVENTS_TOPIC_ARN: topic }),
       new RegExp(`^EMAIL_EVENTS_SECRET=${secret}$`, 'm')
     )
   })
@@ -424,7 +428,7 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
   for (const secret of ['x', 'a'.repeat(31), `${'a'.repeat(40)}@/:`]) {
     it(`refuses a secret of the events that does not fit an address (${secret.length} characters), with no value`, () => {
       assert.throws(
-        () => serviceValues(example, { ...full, EMAIL_EVENTS_SECRET: secret }),
+        () => serviceValues(example, { ...full, EMAIL_EVENTS_SECRET: secret, EMAIL_EVENTS_TOPIC_ARN: topic }),
         (error) => {
           assert.match(error.message, /EMAIL_EVENTS_SECRET is at least 32/)
           assert.doesNotMatch(error.message, /aaaa/)
@@ -450,6 +454,26 @@ describe('the emails of the accounts through SES (task 16.7)', () => {
       /SES_ACCESS_KEY_ID is missing/
     ],
     ['an address that is none', { ...sender, EMAIL_FROM: 'not an address' }, /EMAIL_FROM is an address/],
+    [
+      'the secret of the events with no topic, which would leave the route open',
+      { EMAIL_EVENTS_SECRET: 'x'.repeat(43) },
+      /EMAIL_EVENTS_TOPIC_ARN is missing/
+    ],
+    ['a topic with no secret', { EMAIL_EVENTS_TOPIC_ARN: topic }, /EMAIL_EVENTS_SECRET is missing/],
+    [
+      'a topic that is no ARN',
+      { EMAIL_EVENTS_SECRET: 'x'.repeat(43), EMAIL_EVENTS_TOPIC_ARN: 'quaerentor-production-email-events' },
+      /EMAIL_EVENTS_TOPIC_ARN is an SNS topic ARN/
+    ],
+    [
+      'a topic in another region than SES',
+      {
+        ...sender,
+        EMAIL_EVENTS_SECRET: 'x'.repeat(43),
+        EMAIL_EVENTS_TOPIC_ARN: topic.replace('eu-central-1', 'eu-west-1')
+      },
+      /in the region of SES_REGION/
+    ],
     ['a region that is none', { ...sender, SES_REGION: 'europe' }, /SES_REGION is an AWS region/]
   ]) {
     it(`refuses ${what}, naming the name and never a value`, () => {

@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
 import {
   Controller,
+  ForbiddenException,
   Headers,
   HttpCode,
   Inject,
@@ -60,7 +61,8 @@ export class EmailEventsController {
       response.setHeader('WWW-Authenticate', 'Basic realm="sns"')
       throw new UnauthorizedException()
     }
-    await this.events.take(await textOf(request))
+    // A message that is not SNS's own, or not of the service's topic, is not told to SNS apart from a refusal: the answer is the same
+    if (!(await this.events.take(await textOf(request)))) throw new ForbiddenException()
     return {}
   }
 }

@@ -1,7 +1,14 @@
+import { jest } from '@jest/globals'
 import type { INestApplication } from '@nestjs/common'
 import { type EmailLogList, emailLogListSchema, type NotificationSettings } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
+import {
+  signedMessage,
+  TEST_CERTIFICATE_URL,
+  TEST_TOPIC,
+  testCertificate
+} from '../../../../packages/modules/test/support/notifications/sns-signing.js'
 import { RecordingSender } from '../../../../packages/modules/test/support/notifications/memory-emails.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { createApp } from '../../src/create-app.js'
@@ -10,6 +17,7 @@ import { signedIn, signedInWithSecondFactor, stubIdentity, type SignedInUser } f
 import { createTestDatabase } from './support/test-database.js'
 
 const SECRET = 'subscription-secret'
+const SNS = testCertificate(new Date(Date.now() - 86_400_000), new Date(Date.now() + 365 * 86_400_000))
 const BASIC = `Basic ${Buffer.from(`sns:${SECRET}`).toString('base64')}`
 
 describe('the emails of the notifications', () => {
@@ -52,7 +60,11 @@ describe('the emails of the notifications', () => {
   const sentTo = (email: string): number => sender.sent.filter(({ to }) => to === email).length
   const logOf = async (status?: string): Promise<EmailLogList> =>
     emailLogListSchema.parse(await call(OWNER, 'POST', '/admin/emails/search', status === undefined ? {} : { status }))
-  const sns = (event: unknown): string => JSON.stringify({ Type: 'Notification', Message: JSON.stringify(event) })
+  /** What SNS posts: the event in a message of the service's topic, signed by the key whose certificate Amazon's host gives. */
+  const sns = (event: unknown, topic = TEST_TOPIC): string =>
+    JSON.stringify(
+      signedMessage(SNS.privateKey, { Type: 'Notification', Message: JSON.stringify(event), TopicArn: topic })
+    )
   const post = (text: string, authorization?: string, status = 200): Promise<unknown> =>
     call(null, 'POST', '/notifications/email-events', text, status, {
       'content-type': 'text/plain; charset=UTF-8',
@@ -60,6 +72,13 @@ describe('the emails of the notifications', () => {
     })
 
   beforeAll(async () => {
+    // Amazon's host is not reached: the certificate comes from the test's own, and every other address goes where it went
+    const fetched = globalThis.fetch
+    jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation((input, init) =>
+        input === TEST_CERTIFICATE_URL ? Promise.resolve(new Response(SNS.pem)) : fetched(input, init)
+      )
     const test = await createTestDatabase('api_emails')
     drop = test.drop
     await cognito.start()
@@ -71,7 +90,8 @@ describe('the emails of the notifications', () => {
         queue,
         emails: sender,
         siteUrl: 'https://news.example',
-        emailEventsSecret: SECRET
+        emailEventsSecret: SECRET,
+        emailEventsTopic: TEST_TOPIC
       })
     )
     await app.listen(0)
@@ -85,6 +105,7 @@ describe('the emails of the notifications', () => {
   })
 
   afterAll(async () => {
+    jest.restoreAllMocks()
     await app.close()
     await cognito.stop()
     await drop()
@@ -183,6 +204,16 @@ describe('the emails of the notifications', () => {
 
     await post(sns(event), undefined, 401)
     await post(sns(event), 'Basic bm9uZTpub25l', 401)
+    // A post with the password that is not a message of the topic signed by Amazon is refused, whatever it says
+    await post(JSON.stringify({ Type: 'Notification', Message: JSON.stringify(event) }), BASIC, 403)
+    await post(sns(event, 'arn:aws:sns:eu-central-1:999999999999:another'), BASIC, 403)
+    await post(
+      sns(event).replace(/"Signature":"(.)/, (_all, first: string) => `"Signature":"${first === 'A' ? 'B' : 'A'}`),
+      BASIC,
+      403
+    )
+    await post('not json', BASIC, 403)
+    expect((await logOf('bounced')).entries).toHaveLength(0)
     await post(sns(event), BASIC)
 
     expect((await logOf('bounced')).entries).toMatchObject([{ status: 'bounced', detail: 'Permanent General' }])

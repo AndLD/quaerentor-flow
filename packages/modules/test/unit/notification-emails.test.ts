@@ -5,6 +5,7 @@ import { DATA_REQUEST_REASON, EMAIL_STATUS, EMAIL_TEMPLATE } from '@quaerentor/c
 import { type Logger, NOTIFICATION_KIND, SecretRefused } from '@quaerentor/kernel'
 import { QueuedApprovalNotice } from '../../src/accounts/infrastructure/queued-approval-notice.js'
 import { EmailEvents } from '../../src/notifications/application/email-events.js'
+import type { SnsMessage, SnsVerifier } from '../../src/notifications/application/sns-messages.js'
 import { EmailLog } from '../../src/notifications/application/email-log.js'
 import { renderEmail } from '../../src/notifications/application/email-render.js'
 import { TITLES } from '../../src/notifications/application/email-titles.js'
@@ -479,6 +480,18 @@ describe('what SES tells of the emails', () => {
   const sns = (message: unknown, type = 'Notification'): string =>
     JSON.stringify({ Type: type, Message: JSON.stringify(message) })
 
+  /** The check of the message is the verifier's (sns-messages.test.ts): here it takes a type and a subscription address from the post. */
+  const verifier: SnsVerifier = {
+    verify: (raw) => {
+      const message = raw as { Type?: string; Message?: unknown }
+      return Promise.resolve(
+        message.Type === 'Forged'
+          ? { ok: false, reason: 'signature' }
+          : { ok: true, message: { ...message, Message: message.Message ?? '' } as SnsMessage }
+      )
+    }
+  }
+
   async function sentEmail(): Promise<
     ReturnType<typeof setUp> & { events: EmailEvents; confirmed: string[]; out: Spy }
   > {
@@ -486,7 +499,12 @@ describe('what SES tells of the emails', () => {
     await setUpped.emails.send({ userId: bob, template: NOTIFICATION_KIND.RunFailed, params: {} })
     const confirmed: string[] = []
     const out = spyLogger()
-    const events = new EmailEvents(setUpped.log, (url) => (confirmed.push(url), Promise.resolve()), out.logger)
+    const events = new EmailEvents(
+      setUpped.log,
+      verifier,
+      (url) => (confirmed.push(url), Promise.resolve()),
+      out.logger
+    )
     return { ...setUpped, events, confirmed, out }
   }
 
@@ -511,23 +529,40 @@ describe('what SES tells of the emails', () => {
     expect(store.kept[0]?.status).toBe('complained')
   })
 
-  it('ignores what is not an event of a known email, and warns of one it does not know', async () => {
+  it('takes and ignores what is no event of a known email, and warns of one it does not know', async () => {
     const { events, store, out } = await sentEmail()
 
     for (const body of [
-      'not json',
-      JSON.stringify({ nothing: 1 }),
       sns('plain text'),
       sns({ eventType: 'Open', mail: { messageId: 'm1' } }),
       sns({ eventType: 'Bounce' }),
-      JSON.stringify({ Type: 'Notification' }),
-      JSON.stringify({ Type: 'Other' })
+      JSON.stringify({ Type: 'UnsubscribeConfirmation' })
     ])
-      await events.take(body)
-    await events.take(sns({ eventType: 'Bounce', mail: { messageId: 'unknown' } }))
+      await expect(events.take(body)).resolves.toBe(true)
+    await expect(events.take(sns({ eventType: 'Bounce', mail: { messageId: 'unknown' } }))).resolves.toBe(true)
 
     expect(store.kept[0]?.status).toBe('sent')
     expect(out.warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses what is not a message that passed the check, and logs the reason alone', async () => {
+    const { events, store, confirmed, out } = await sentEmail()
+    const delivery = { eventType: 'Delivery', mail: { messageId: 'm1' } }
+
+    for (const body of [
+      'not json',
+      JSON.stringify({ Type: 'Forged', Message: JSON.stringify(delivery), Secret: 'content' }),
+      JSON.stringify({ Type: 'SubscriptionConfirmation' })
+    ])
+      await expect(events.take(body)).resolves.toBe(false)
+
+    expect(store.kept[0]?.status).toBe('sent')
+    expect(confirmed).toEqual([])
+    expect(out.warn.mock.calls.map(([fields]) => fields)).toEqual([
+      { reason: 'not-json' },
+      { reason: 'signature' },
+      { reason: 'subscribe-url' }
+    ])
   })
 
   it('confirms a subscription at the address of SNS alone', async () => {
@@ -592,7 +627,9 @@ describe('the parts of the emails over a store', () => {
         out
       )
     ).toBeInstanceOf(NotificationEmails)
-    expect(createEmailEvents(log, out)).toBeInstanceOf(EmailEvents)
+    expect(createEmailEvents(log, out, 'arn:aws:sns:eu-central-1:123456789012:events', clock)).toBeInstanceOf(
+      EmailEvents
+    )
   })
 
   it('make the choices know whether the service sends emails', async () => {

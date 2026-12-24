@@ -26,6 +26,7 @@ import { PlansModule } from '@quaerentor/modules/plans'
 import {
   ALARM_CHANNEL,
   EMAIL_EVENTS_SECRET,
+  EMAIL_EVENTS_TOPIC,
   EMAIL_SENDER,
   EMAIL_SITE_URL,
   NotificationsModule
@@ -106,7 +107,8 @@ export class AppModule {
       alarms,
       emails,
       siteUrl,
-      emailEventsSecret
+      emailEventsSecret,
+      emailEventsTopic
     } = services
     const providers = [
       { provide: READINESS, useValue: isReady },
@@ -128,7 +130,8 @@ export class AppModule {
       { provide: ALARM_CHANNEL, useValue: alarms },
       { provide: EMAIL_SENDER, useValue: emails },
       { provide: EMAIL_SITE_URL, useValue: siteUrl },
-      { provide: EMAIL_EVENTS_SECRET, useValue: emailEventsSecret }
+      { provide: EMAIL_EVENTS_SECRET, useValue: emailEventsSecret },
+      { provide: EMAIL_EVENTS_TOPIC, useValue: emailEventsTopic }
     ]
     return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
   }

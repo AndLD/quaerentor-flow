@@ -42,4 +42,6 @@ export interface ApiServices {
   /** The site's address and the secret of the subscription that SES's events arrive by; empty where they are not set. */
   readonly siteUrl: string
   readonly emailEventsSecret: string
+  /** The ARN of the SNS topic whose messages the route of the events takes; set with the secret (I-180). */
+  readonly emailEventsTopic: string
 }
