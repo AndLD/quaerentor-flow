@@ -44,8 +44,8 @@ is updated in the change that starts or finishes it.
 | 22 | Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over | 23 | C2–C3 | ⬜ Not started |
 | 23 | Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account | 26 | C2–C3 | ⬜ Not started |
 | 24 | Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it | 17 | C2–C3 | ✅ Done |
-| 25 | The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account | 39 | C2–C3 | ⬜ Not started |
-|  | **Total of Phases 1–25** | **741** | | |
+| 25 | The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account | 41 | C2–C3 | ⬜ Not started |
+|  | **Total of Phases 1–25** | **743** | | |
 <!-- plan-summary:end -->
 
 **Issue queue** (not a phase; its size is not in the totals above): [the open issues](./issues/README.md) and [the archived ones](./issues/archived/README.md). No count stands here:
@@ -149,5 +149,5 @@ Before the service takes a payment (`0.3.0`): the gateway's record is accepted (
 - [Phase 22 — Shared bots: a user gives another user access to a bot of theirs, to see it or to edit it, by an invitation, while the bot, its keys and its costs stay the owner's, or hands the bot over (23 SP)](./phases/phase-22-shared-bots/README.md)
 - [Phase 23 — Telegram channels as sources: channels that a user's own separate bot is added to, public channels read by their web page, and channels read and searched through a user's own separate account (26 SP)](./phases/phase-23-telegram-channels/README.md)
 - [Phase 24 — Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it (17 SP)](./phases/phase-24-review-before-publishing/README.md)
-- [Phase 25 — The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account (39 SP)](./phases/phase-25-bots-library/README.md)
+- [Phase 25 — The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account (41 SP)](./phases/phase-25-bots-library/README.md)
 <!-- plan-contents:end -->
