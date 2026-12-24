@@ -2767,6 +2767,17 @@
     "sentParts": "{sent} of {total} messages sent",
     "openToResend": "Open the run to send the rest",
     "failedJobs": "{count, plural, one {# failed job} other {# failed jobs}}",
+    "dataRequestMore": "{count, plural, one {# more domain was} other {# more domains were}} blocked on {day}",
+    "dataRequestReasons": {
+      "not_https": "the address is not HTTPS",
+      "forbidden_address": "the address is private or reserved",
+      "blocked_domain": "the domain is blocked",
+      "timeout": "took longer than 10 seconds",
+      "too_large": "the answer is too large",
+      "too_many_redirects": "too many redirects",
+      "status": "answered with an error",
+      "no_answer": "no usable answer"
+    },
     "resources": {
       "databaseStorage": "database storage",
       "queueMemory": "queue memory"

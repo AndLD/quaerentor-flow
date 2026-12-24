@@ -2767,6 +2767,17 @@
     "sentParts": "Надіслано повідомлень: {sent} з {total}",
     "openToResend": "Відкрити запуск, щоб надіслати решту",
     "failedJobs": "{count, plural, one {# невдале завдання} few {# невдалі завдання} many {# невдалих завдань} other {# невдалих завдань}}",
+    "dataRequestMore": "Ще {count, plural, one {# домен} few {# домени} many {# доменів} other {# домену}} заблоковано {day}",
+    "dataRequestReasons": {
+      "not_https": "адреса не HTTPS",
+      "forbidden_address": "адреса приватна або зарезервована",
+      "blocked_domain": "домен заблоковано",
+      "timeout": "тривало довше за 10 секунд",
+      "too_large": "відповідь завелика",
+      "too_many_redirects": "забагато переадресацій",
+      "status": "відповів помилкою",
+      "no_answer": "немає придатної відповіді"
+    },
     "resources": {
       "databaseStorage": "сховище бази даних",
       "queueMemory": "пам’ять черги"
