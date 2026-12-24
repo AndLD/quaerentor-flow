@@ -222,6 +222,7 @@ import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './noti
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
 import {
   botProfileSchema,
+  publicBotRunsSchema,
   publicBotSchema,
   tagSuggestionsSchema,
   updateBotProfileSchema
@@ -1995,6 +1996,14 @@ export const API_ROUTES = {
       'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks',
     response: publicBotSchema
   },
+  getPublicBotRuns: {
+    method: 'get',
+    path: '/bots-library/bots/{botId}/runs',
+    operationId: 'getPublicBotRuns',
+    summary:
+      'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks',
+    response: publicBotRunsSchema
+  },
   searchPublicBots: {
     method: 'post',
     path: '/bots-library/search',
@@ -2011,6 +2020,14 @@ export const API_ROUTES = {
     summary:
       'A bot of the signed-in user as everyone would read it in the bots library, built by the same code as the public view and shown to its owner alone, also before it is published or while it is hidden; 404 for a bot of another user',
     response: publicBotSchema
+  },
+  previewBotRuns: {
+    method: 'get',
+    path: '/bots/{botId}/profile/preview/runs',
+    operationId: 'previewBotRuns',
+    summary:
+      'The last few runs that published a post of a bot of the signed-in user, as everyone would read them on its page in the bots library, cleaned the same way and shown to its owner alone, also before the bot is published; 404 for a bot of another user',
+    response: publicBotRunsSchema
   },
   setBotImage: {
     method: 'put',

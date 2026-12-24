@@ -1,9 +1,11 @@
 import {
   BOT_IMAGE_SLOT,
+  type BotConfiguration,
   type BotProfile,
   LIBRARY_KIND,
   SOURCE_KIND,
   type PublicBot,
+  type PublicBotRuns,
   type PublishBlock,
   PUBLISH_BLOCK,
   readStoredConfiguration,
@@ -14,6 +16,7 @@ import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import { z } from 'zod'
 import type { BotImages } from '../../bot-images/index.js'
 import { normalizedAddress, type PublicSources } from '../../library/index.js'
+import { type LibraryRuns, PUBLIC_RUN_COUNT, publicRunOf } from './library-runs.js'
 import { publicBotOf, publicFilePathOf } from './public-view.js'
 import { type BotFacts, isPublic, publishObstacle } from './public-rule.js'
 import type { BotsLibraryStore, BotWithProfile, LibraryCounts, StoredPublicBot } from './bots-library-store.js'
@@ -85,7 +88,8 @@ export class BotsLibrary {
     private readonly counts: LibraryCounts,
     private readonly sources: Pick<PublicSources, 'of'>,
     private readonly clock: Clock,
-    private readonly images: Pick<BotImages, 'available' | 'remove'>
+    private readonly images: Pick<BotImages, 'available' | 'remove'>,
+    private readonly runs: LibraryRuns
   ) {}
 
   async profileOf(userId: string, botId: string): Promise<Result<BotProfile, ProfileFailure>> {
@@ -146,15 +150,44 @@ export class BotsLibrary {
     return stored === null ? null : this.publicView(stored)
   }
 
+  /** The last few runs of a public bot that published a post; nothing for a bot that is not public, whoever asks. */
+  async publicRuns(botId: string): Promise<PublicBotRuns | null> {
+    const stored = isId(botId) ? await this.store.publicBot(botId) : null
+    return stored === null ? null : this.runsOf(stored)
+  }
+
+  /**
+   * The same runs of a bot of the user, public or not, for the preview of its page: nothing for a bot of another user or a deleted one. Its
+   * owner alone asks, and the runs are cleaned as they are for everyone.
+   */
+  async previewRuns(userId: string, botId: string): Promise<PublicBotRuns | null> {
+    const stored = isId(botId) ? await this.store.previewBot(userId, botId, this.clock.now()) : null
+    return stored === null ? null : this.runsOf(stored)
+  }
+
+  /** The runs of a bot as the store read it, cleaned for the public; nothing for settings that this version cannot read. */
+  private async runsOf(stored: StoredPublicBot): Promise<PublicBotRuns | null> {
+    const reading = readStoredConfiguration(stored.configuration)
+    if (!reading.readable) return null
+    const channels = reading.configuration.destinations.map(({ channel }) => channel)
+    const runs = await this.runs.publishedRuns(stored.id, PUBLIC_RUN_COUNT)
+    return { runs: runs.map((run) => publicRunOf(run, channels)) }
+  }
+
   /** The public view of a bot as the store read it; nothing for settings that this version cannot read. */
   private async publicView(stored: StoredPublicBot): Promise<PublicBot | null> {
     const botId = stored.id
     const reading = readStoredConfiguration(stored.configuration)
     if (!reading.readable) return null
-    const [counts, suggested] = await Promise.all([this.counts.of([botId]), this.sources.of(botId)])
+    const configuration: BotConfiguration = reading.configuration
+    const [counts, suggested, lastRuns] = await Promise.all([
+      this.counts.of([botId]),
+      this.sources.of(botId),
+      this.runs.lastRunOf([botId])
+    ])
     // A feed added in a draft is in the library's table at once: only the feeds of the live settings are shown
     const liveFeeds = new Set(
-      reading.configuration.sources.sources.flatMap((source) =>
+      configuration.sources.sources.flatMap((source) =>
         source.kind === SOURCE_KIND.Rss
           ? source.feeds.map(({ url }) => normalizedAddress(LIBRARY_KIND.Feed, url) ?? url)
           : []
@@ -164,7 +197,7 @@ export class BotsLibrary {
     return publicBotOf({
       id: stored.id,
       name: stored.name,
-      configuration: reading.configuration,
+      configuration,
       profile: {
         description: stored.profile.description,
         imageKey: stored.profile.imageKey,
@@ -176,6 +209,7 @@ export class BotsLibrary {
       },
       author: stored.author,
       likes: counts.get(botId)?.likes ?? 0,
+      lastRunAt: lastRuns.get(botId) ?? null,
       sources
     })
   }

@@ -14,7 +14,7 @@ const TAGS: Readonly<Record<string, (children: ReactNode, element: Element) => J
     <a
       href={element.getAttribute('href') ?? undefined}
       target="_blank"
-      rel="noreferrer"
+      rel="noreferrer nofollow ugc"
       className="text-primary-accent underline"
     >
       {children}

@@ -6,9 +6,11 @@ import { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE } from '../../../src/bots-li
 import type { BotsLibraryStore, BotWithProfile } from '../../../src/bots-library/application/bots-library-store.js'
 import { LIBRARY_COUNTS } from '../../../src/bots-library/application/library-counts.js'
 import { LIBRARY_LIST, LibraryList } from '../../../src/bots-library/application/library-list.js'
+import { LIBRARY_RUNS, type LibraryRuns } from '../../../src/bots-library/application/library-runs.js'
 import type { BotImages } from '../../../src/bot-images/index.js'
 import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module.js'
 import { PrismaLibraryCounts } from '../../../src/bots-library/infrastructure/prisma-library-counts.js'
+import { PrismaLibraryRuns } from '../../../src/bots-library/infrastructure/prisma-library-runs.js'
 import {
   BotProfileController,
   PublicBotsController,
@@ -17,6 +19,10 @@ import {
 } from '../../../src/bots-library/interfaces/bots-library.controller.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
+const noRuns: LibraryRuns = {
+  lastRunOf: () => Promise.resolve(new Map()),
+  publishedRuns: () => Promise.resolve([])
+}
 const BOT = '00000000-0000-4000-8000-0000000000b1'
 const USER = '00000000-0000-4000-8000-00000000000a'
 
@@ -72,7 +78,7 @@ function libraryOf(
   }
   const counts = { of: () => Promise.resolve(new Map()) }
   return {
-    library: new BotsLibrary(store, counts, { of: () => Promise.resolve([]) }, { now: () => at }, images),
+    library: new BotsLibrary(store, counts, { of: () => Promise.resolve([]) }, { now: () => at }, images, noRuns),
     saved
   }
 }
@@ -205,7 +211,8 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       { of: () => Promise.resolve(new Map()) },
       { of: () => Promise.resolve([...sources]) },
       { now: () => at },
-      noImages
+      noImages,
+      noRuns
     )
 
     const view = await library.publicBot(BOT)
@@ -270,6 +277,15 @@ describe('the routes of the bots library (task 25.1)', () => {
     await expect(closed.read(BOT)).rejects.toThrow(NotFoundException)
   })
 
+  it('answers everyone the runs of a public bot, and 404 for any other', async () => {
+    const runs = { runs: [] }
+    const open = new PublicBotsController({ publicRuns: () => Promise.resolve(runs) } as unknown as BotsLibrary)
+    const closed = new PublicBotsController({ publicRuns: () => Promise.resolve(null) } as unknown as BotsLibrary)
+
+    expect(await open.runs(BOT)).toBe(runs)
+    await expect(closed.runs(BOT)).rejects.toThrow(NotFoundException)
+  })
+
   it('makes the library and its reader of the counts from the database and the sources', () => {
     const providers = Reflect.getMetadata('providers', BotsLibraryModule) as {
       provide: symbol
@@ -280,15 +296,18 @@ describe('the routes of the bots library (task 25.1)', () => {
     const database = {} as never
 
     const counts = factory(LIBRARY_COUNTS)?.(database)
+    const runs = factory(LIBRARY_RUNS)?.(database)
     const library = factory(BOTS_LIBRARY)?.(
       database,
       counts,
       { of: () => Promise.resolve([]) },
       { now: () => at },
-      noImages
+      noImages,
+      runs
     )
 
     expect(counts).toBeInstanceOf(PrismaLibraryCounts)
+    expect(runs).toBeInstanceOf(PrismaLibraryRuns)
     expect(library).toBeInstanceOf(BotsLibrary)
     expect(factory(LIBRARY_LIST)?.(database, counts)).toBeInstanceOf(LibraryList)
   })
@@ -343,7 +362,8 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       { of: () => Promise.resolve(new Map()) },
       { of: () => Promise.resolve([]) },
       { now: () => at },
-      noImages
+      noImages,
+      noRuns
     )
 
     expect(await suggesting.tagSuggestions(USER)).toEqual({ tags: ['news', 'ai', 'beta', 'zeta'] })
@@ -376,7 +396,8 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       { of: () => Promise.resolve(new Map()) },
       { of: () => Promise.resolve([]) },
       { now: () => at },
-      noImages
+      noImages,
+      noRuns
     )
 
     expect(await library.previewOf(USER, BOT)).toMatchObject({ id: BOT, name: 'News', author: { name: 'Ann' } })
@@ -394,6 +415,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     const library = {
       profileOf: () => Promise.resolve({ ok: true, value: profile }),
       previewOf: (_user: string, botId: string) => Promise.resolve(botId === BOT ? { id: BOT } : null),
+      previewRuns: (_user: string, botId: string) => Promise.resolve(botId === BOT ? { runs: [] } : null),
       tagSuggestions: () => Promise.resolve({ tags: ['news'] })
     } as unknown as BotsLibrary
     const images = {
@@ -412,11 +434,13 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     expect(await controller.setImage(user, BOT, 'image', { image: 'AAAA' })).toBe(profile)
     expect(await controller.removeImage(user, BOT, 'cover')).toBe(profile)
     expect(await controller.preview(user, BOT)).toEqual({ id: BOT })
+    expect(await controller.previewRuns(user, BOT)).toEqual({ runs: [] })
     expect(await new TagSuggestionsController(library).read(user)).toEqual({ tags: ['news'] })
     expect(calls).toEqual(['set image', 'remove cover'])
     expect(() => controller.setImage(user, BOT, 'banner', { image: 'AAAA' })).toThrow(NotFoundException)
     await expect(controller.setImage(user, 'other', 'image', { image: 'AAAA' })).rejects.toThrow(NotFoundException)
     await expect(controller.removeImage(user, 'other', 'image')).rejects.toThrow(NotFoundException)
     await expect(controller.preview(user, 'other')).rejects.toThrow(NotFoundException)
+    await expect(controller.previewRuns(user, 'other')).rejects.toThrow(NotFoundException)
   })
 })

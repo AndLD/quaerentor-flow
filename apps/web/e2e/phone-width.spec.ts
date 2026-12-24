@@ -105,7 +105,9 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     ...CONTENT_CATALOG.filter(({ kind }) => kind === CONTENT_KIND.Page).map(({ path }) => at('admin', path)),
     // The bots library with a search that finds nothing, with its filters chosen, and by the pages that follow
     at('admin', '/bots-library?q=nothing-is-found-for-this-at-all'),
-    at('admin', '/bots-library?order=newest&language=en&tag=long-tag-name')
+    at('admin', '/bots-library?order=newest&language=en&tag=long-tag-name'),
+    // The page of a public bot (task 25.4), with a run that published a post
+    by('admin', (f) => `/bots-library/${f.bot}`)
   ],
   '(site)/checkout': [at('visitor', '/checkout')],
   '(site)/docs': [at('visitor', '/docs')],
@@ -391,6 +393,11 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('button', { name: TEXT[language].run }).click()
       await expect.poll(() => sentBy(page, token), { timeout: 40_000 }).toHaveLength(1)
       const { id: run } = await newestRun(page, bot)
+      // The same bot is in the bots library, with no name of its author, and its page there is read with the run that published its post
+      const published = await page.request.put(`/api/bots/${bot}/profile`, {
+        data: { published: true, anonymous: true, description: 'A bot of the pass at phone width.', coverColor: 'teal' }
+      })
+      expect(published.ok()).toBe(true)
 
       const longBot = await makeBot(
         page,

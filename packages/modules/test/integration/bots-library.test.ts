@@ -8,6 +8,7 @@ import { BotsLibrary, PROFILE_FAILURE } from '../../src/bots-library/application
 import { isPublic } from '../../src/bots-library/application/public-rule.js'
 import { PrismaBotsLibraryStore } from '../../src/bots-library/infrastructure/prisma-bots-library-store.js'
 import { PrismaLibraryCounts } from '../../src/bots-library/infrastructure/prisma-library-counts.js'
+import { PrismaLibraryRuns } from '../../src/bots-library/infrastructure/prisma-library-runs.js'
 import { publicBotWhere } from '../../src/bots-library/infrastructure/public-bot-where.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import type { StoredBot } from '../../src/bots/index.js'
@@ -42,6 +43,7 @@ describe('the store of the bots library (task 25.1)', () => {
   let store: PrismaBotsLibraryStore
   let bots: PrismaBotRepository
   let library: BotsLibrary
+  let runs: PrismaLibraryRuns
   const files = new MemoryFiles()
   let images: BotImages
 
@@ -53,12 +55,14 @@ describe('the store of the bots library (task 25.1)', () => {
     store = new PrismaBotsLibraryStore(database)
     images = new BotImages(files, new PrismaBotImageStore(database), clock, { warn: () => undefined })
     bots = new PrismaBotRepository(database)
+    runs = new PrismaLibraryRuns(database)
     library = new BotsLibrary(
       store,
       new PrismaLibraryCounts(database),
       { of: () => Promise.resolve([]) },
       clock,
-      images
+      images,
+      runs
     )
   })
 
@@ -362,7 +366,8 @@ describe('the store of the bots library (task 25.1)', () => {
         new PrismaLibraryCounts(database),
         { of: () => Promise.resolve([]) },
         { now: () => later },
-        images
+        images,
+        runs
       ).update(ANN, BOT, { published: true })
       expect(await database.botProfile.findUnique({ where: { botId: BOT } })).toMatchObject({ publishedAt: later })
     })

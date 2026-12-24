@@ -6,6 +6,7 @@ import {
   botProfileSchema,
   botSchema,
   libraryPageSchema,
+  publicBotRunsSchema,
   publicBotSchema,
   type Bot
 } from '@quaerentor/contracts'
@@ -88,6 +89,8 @@ describe("the API's bots library (task 25.1)", () => {
   })
 
   beforeEach(async () => {
+    await database.delivery.deleteMany()
+    await database.run.deleteMany()
     await database.botProfile.deleteMany()
     await database.botVersion.deleteMany()
     await database.bot.deleteMany()
@@ -379,6 +382,98 @@ describe("the API's bots library (task 25.1)", () => {
     expect((await save(Array.from({ length: 11 }, (_tag, index) => `t${String(index)}`))).status).toBe(400)
     expect((await save(['Sport'])).status).toBe(200)
     expect((await database.bot.findUniqueOrThrow({ where: { id: bot.id } })).tagKeys).toEqual(['sport'])
+  })
+
+  describe('the runs of a public bot (task 25.4)', () => {
+    const runAt = new Date('2026-12-23T08:30:00Z')
+    const addRun = async (
+      botId: string,
+      change: { trigger?: string; state?: string; delivery?: string; body?: string }
+    ): Promise<void> => {
+      const runId = crypto.randomUUID()
+      await database.run.create({
+        data: {
+          id: runId,
+          botId,
+          userId: ANN.id,
+          botVersion: 1,
+          trigger: change.trigger ?? 'scheduled',
+          state: change.state ?? 'published',
+          stages: {},
+          createdAt: runAt,
+          updatedAt: runAt
+        }
+      })
+      await database.delivery.create({
+        data: {
+          runId,
+          destinationId: 'main',
+          botId,
+          chat: '@owner_channel',
+          messages: [{ kind: 'text', body: change.body ?? 'A post', id: 1 }],
+          state: change.delivery ?? 'delivered',
+          createdAt: runAt,
+          updatedAt: runAt
+        }
+      })
+    }
+
+    it('are open to everyone, never cached, and hold the posts that a channel got and nothing of the channel', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+      await addRun(bot.id, {
+        body: '<b>Prices</b> <a href="https://t.me/owner_channel/5">post</a> <a href="https://news.example/a?id=1">more</a> @owner_channel'
+      })
+      await addRun(bot.id, { trigger: 'preview' })
+      await addRun(bot.id, { trigger: 'test' })
+      await addRun(bot.id, { state: 'awaiting_review' })
+      await addRun(bot.id, { delivery: 'deleted' })
+
+      for (const visitor of [null, BOB, ANN]) {
+        const read = await call(visitor, 'GET', `/bots-library/bots/${bot.id}/runs`)
+
+        expect(read.status).toBe(200)
+        expect(read.headers.get('cache-control')).toBe('no-store')
+        expect(publicBotRunsSchema.parse(read.body).runs).toEqual([
+          {
+            day: '2026-12-23T00:00:00.000Z',
+            found: 0,
+            taken: 0,
+            post: ['<b>Prices</b> post <a href="https://news.example/a?id=1">more</a> [hidden]']
+          }
+        ])
+        for (const word of NEVER) expect(read.text).not.toContain(word)
+      }
+      expect(publicBotSchema.parse((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).body).lastRunAt).toBe(
+        '2026-12-23T00:00:00.000Z'
+      )
+    })
+
+    it('are read by the owner of a bot that is not public yet, for the preview of its page, and by no one else', async () => {
+      const bot = await create(ANN)
+      await addRun(bot.id, { body: 'Post to @owner_channel' })
+
+      const read = await call(ANN, 'GET', `/bots/${bot.id}/profile/preview/runs`)
+
+      expect(read.status).toBe(200)
+      expect(publicBotRunsSchema.parse(read.body).runs).toHaveLength(1)
+      for (const word of NEVER) expect(read.text).not.toContain(word)
+      expect((await call(BOB, 'GET', `/bots/${bot.id}/profile/preview/runs`)).status).toBe(404)
+      expect((await call(null, 'GET', `/bots/${bot.id}/profile/preview/runs`)).status).toBe(401)
+    })
+
+    it('are not found for a bot that is not public, for its owner too, nor for an id that is none', async () => {
+      const bot = await create(ANN)
+      await addRun(bot.id, {})
+
+      for (const visitor of [null, ANN]) {
+        expect((await call(visitor, 'GET', `/bots-library/bots/${bot.id}/runs`)).status).toBe(404)
+      }
+      expect((await call(null, 'GET', '/bots-library/bots/not-an-id/runs')).status).toBe(404)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+      await database.botProfile.update({ where: { botId: bot.id }, data: { blockedAt: new Date() } })
+      expect((await call(null, 'GET', `/bots-library/bots/${bot.id}/runs`)).status).toBe(404)
+    })
   })
 
   describe('the list (task 25.3)', () => {

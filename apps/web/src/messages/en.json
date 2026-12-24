@@ -3892,5 +3892,59 @@
     "likes": "{count, plural, one {# like} other {# likes}}",
     "lastRun": "Last run: {date}",
     "neverRun": "Not run yet"
+  },
+  "PublicBot": {
+    "by": "By {name}",
+    "promoted": "Promoted",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "lastRun": "Last run: {day}",
+    "neverRan": "Has not run yet",
+    "publishedOn": "In the library since {day}",
+    "language": "Posts in {language}",
+    "imageAlt": "The picture of the bot {name}",
+    "authorAlt": "The picture of {name}",
+    "tagsLabel": "Tags",
+    "about": {
+      "title": "About this bot",
+      "none": "Its author wrote no description."
+    },
+    "settings": {
+      "title": "Its settings",
+      "lead": "What the bot gathers and when it posts. Keys, channels and anything private are never shown.",
+      "gathers": "What it gathers",
+      "topics": "Topics and searches",
+      "parts": "Parts",
+      "words": "Words",
+      "queries": "Searches",
+      "schedule": "Schedule",
+      "scheduleText": "Every day at {times} ({timeZone})",
+      "layout": "How a post looks",
+      "layoutNote": "The lines of the post, in the order they appear.",
+      "line": {
+        "header": "Header",
+        "subheader": "Subheader",
+        "summary": "Summary",
+        "topic": "Topic",
+        "topicNote": "Topic note",
+        "topicPart": "Part of a topic",
+        "item": "Each item",
+        "footer": "Footer"
+      },
+      "withMedia": "With a {kind, select, photo {photo} video {video} other {picture}}",
+      "sources": "Sources",
+      "sourcesNone": "No source of the library of sources is shown.",
+      "kind": {
+        "feed": "Feed",
+        "domain": "Site",
+        "outlet": "Outlet"
+      }
+    },
+    "runs": {
+      "title": "Last runs",
+      "lead": "Only the runs that published a post.",
+      "none": "No run has published a post yet.",
+      "summary": "{day}: found {found, plural, one {# item} other {# items}}, {taken} in the post",
+      "post": "The post"
+    }
   }
 }

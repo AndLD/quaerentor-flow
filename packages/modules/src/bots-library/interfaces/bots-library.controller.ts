@@ -25,6 +25,7 @@ import {
   type LibrarySearch,
   librarySearchSchema,
   type PublicBot,
+  type PublicBotRuns,
   PUBLISH_BLOCK,
   type TagSuggestions,
   type UpdateBotProfile,
@@ -73,7 +74,7 @@ function slotOf(slot: string): BotImageSlot {
 }
 
 /**
- * The public profile of the signed-in user's bots, its pictures and its preview (the routes `getBotProfile`, `updateBotProfile`, `previewBot`,
+ * The public profile of the signed-in user's bots, its pictures and its preview (the routes `getBotProfile`, `updateBotProfile`, `previewBot`, `previewBotRuns`,
  * `setBotImage` and `removeBotImage` of the contracts). A body of a picture holds a photo, so none is ever logged.
  */
 @Controller('bots')
@@ -90,6 +91,15 @@ export class BotProfileController {
     return this.library.previewOf(user.id, botId).then((bot) => {
       if (bot === null) throw new NotFoundException('No such bot')
       return bot
+    })
+  }
+
+  @Get(':botId/profile/preview/runs')
+  @Header('Cache-Control', 'no-store')
+  previewRuns(@CurrentUser() user: User, @Param('botId') botId: string): Answer<PublicBotRuns> {
+    return this.library.previewRuns(user.id, botId).then((runs) => {
+      if (runs === null) throw new NotFoundException('No such bot')
+      return runs
     })
   }
 
@@ -146,6 +156,15 @@ export class PublicBotsController {
     return this.library.publicBot(botId).then((bot) => {
       if (bot === null) throw new NotFoundException('No such bot')
       return bot
+    })
+  }
+
+  @Get(':botId/runs')
+  @Header('Cache-Control', 'no-store')
+  runs(@Param('botId') botId: string): Answer<PublicBotRuns> {
+    return this.library.publicRuns(botId).then((runs) => {
+      if (runs === null) throw new NotFoundException('No such bot')
+      return runs
     })
   }
 }

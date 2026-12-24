@@ -50,16 +50,43 @@ bot's settings later stays hidden until someone puts it on the list.
 
 - **Shown:** the name, the tags, the description of the profile, the language, what the bot gathers with its topics (their names, icons, notes and
   parts), the words and the queries of each, its schedule with its time zone, the lines of its templates, the sources that an admin approved in the library of
-  sources (a feed only while the bot's live settings read it), the pictures, the day it was published, the number of likes, and whether an admin promoted it.
+  sources (a feed only while the bot's live settings read it), the pictures, the day it was published, the day of its last run, its last runs with their posts ([below](#the-public-page-of-a-bot)), the number of likes, and whether an admin promoted it.
 - **Never:** keys and tokens, and their hints (a bot's own [API keys](./accounts.md#the-keys-of-a-bot) among them); the channels and the chats a bot posts to, and any link to them; the headers and the address of a data
-  request, and the fixed items made of them; the sources that are private to their user, and the sources that no one has reviewed; the drafts; the
+  request, and the fixed items made of them (their lines are only in the posts, [below](#the-public-page-of-a-bot)); the sources that are private to their user, and the sources that no one has reviewed; the drafts; the
   address of a template's media; the settings that tune a run (the look-back, the item limit of the post and of each topic, the retention, the review before publishing); the owner's
   email and id.
 - **Addresses in what a user typed.** A name, a word, a query, a note or a template line may itself hold a key in an address, or link the author's own
   channel. The public sees such an address **cut to its host** (a link of Telegram is shown as `t.me`), and anything that has the form of a key, an email or the
   name of a channel is cleaned. The address of a source of the
   library is shown as the library shows it to every user, without its user information, its query and its fragment.
-- The time of a publishing is shown as a day only.
+- The time of a publishing, of a last run and of each run shown is told as a day only: the time of day could tie the bots of one author together.
+
+## The public page of a bot
+
+- A public bot has a page of its own at `/bots-library/<bot id>`, which stays the same when the bot is renamed and is open to everyone with no account. It shows the
+  cover and the image, the name, the tags, the language, the day of the last run, the likes, the mark "Promoted", the author's name and avatar unless the bot is
+  anonymous, the description, the settings that may be shown, laid out to be read and not as a form, and the last runs. Its body is one component, which the
+  preview in the cabinet shows with the same data. The places of the buttons that like and copy the bot stay empty until those tasks fill them.
+- A bot that is not public is **not found** at its address, its owner too; they read it in the cabinet, where the profile has its preview.
+- **The page is hidden with the library**: it is one of the content that an admin can hide ([website](./website.md#what-is-visible)), under the entry of the library. While
+  that is hidden, no address of a bot is found, and an admin who may preview sees it under the notice, not indexed. It has no switch of its own for search engines: it
+  follows the website's one (`SEARCH_INDEXING`).
+- **The day of the last run** is the day the newest finished run of the bot started, a run of its schedule or one started by hand (by its user or by an admin), whatever became
+  of its post: one that failed, found nothing or waited for review counts. A preview, a test run, a test of a channel, a run refused at its start and one still on its way do not.
+  A bot that never ran has none. The library's page (25.3) reads the same day.
+- **The last runs** are a short list (the newest five) that opens and folds: for each its day, how many items its search found, how many of them the post tells of, and the post
+  itself as the channel got it. A run is there only when its post went to a channel and is still there: a run of the schedule or of the hand, whose post at least one
+  message of a channel got and was not taken down (by its user, by an admin or by the retention, which then ends its stay on the page). Never a preview, a test, a post that waits for review, was
+  discarded or expired, a run that failed or found nothing, a post that went to its user's private chat only, nor the media of a post (only its text).
+- **What the post tells.** The text a channel got, in Telegram's HTML, is rebuilt from the formatting a page shows (bold, italic, underline, strike, code, a spoiler, a quote) and links to
+  web pages, and nothing else. A text is cleaned as the rest of the page is: a key, an email, a handle and the name or the id of any channel the run's post went to or the bot posts to now
+  are replaced, and an address in the words is cut to its host. A link to Telegram, or to anything that is not a web page, loses its link and keeps its words; the address of an
+  article, which is what the post is about, stays a link, without its user information, and a link that holds a key or a channel's name is dropped. A link that carries a secret or a signature in its query, or another Telegram address in it, is dropped too. A channel's name, its id
+  and any link to it are never in an answer.
+- **What a post is, here.** A post is shown as its channel got it, so the lines of its [fixed items](./bots.md) and the news it took (from the sources the bot reads, private ones too) are
+  in it, as the readers of the channel read them; what stays out is the data behind them (the headers and the address of a data request, the key). It is shown whether the channel is
+  public or private, and whenever it was sent: the user who publishes a bot shows its last posts, and the page says so to them (25.2). Hiding the library hides its pages and not the API's
+  answers for a public bot, as before; the open routes have no limit of requests of their own, as the others have none.
 
 ## When a bot is public
 
