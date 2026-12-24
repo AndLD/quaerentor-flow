@@ -168,4 +168,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-177](./I-177.md) | The website cannot keep its cache on disk and logs an error for each try | Unclassified | 1 | — |
 | [I-179](./I-179.md) | One bot whose stored settings cannot be read stops the schedules and the retention of every bot | Unclassified | 2 | — |
 | [I-180](./I-180.md) | The route that takes SES's events trusts the password in its address alone | Unclassified | 1 | — |
+| [I-182](./I-182.md) | The page of the social project: a subtitle without the word "war", a shorter line about where the posts appear, and the two videos aligned | Unclassified | 1 | — |
 <!-- issue-queue:end -->

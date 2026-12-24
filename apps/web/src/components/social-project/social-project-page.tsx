@@ -64,8 +64,10 @@ export async function SocialProjectPage(): Promise<JSX.Element> {
         <h2 id="videos" className="text-2xl font-semibold">
           {t('videos.title')}
         </h2>
-        <div className="grid items-start gap-6 md:grid-cols-[14rem_1fr]">
-          <figure className="mx-auto grid w-full max-w-56 gap-2">
+        {/* One row of two columns on a tablet and a desktop: each column is two rows of the shared grid (a title, then its player), so the titles stand on one line and both players begin at the same height whatever the length of a title. On a phone the grid is a single column, and each title stays above its own player */}
+        <div className="grid gap-x-6 gap-y-3 md:grid-cols-[14rem_1fr] md:grid-rows-[auto_1fr]">
+          <div className="grid gap-3 md:row-span-2 md:grid-rows-subgrid">
+            <h3 className="text-base font-semibold">{t('videos.introTitle')}</h3>
             {/* Nothing plays by itself: the visitor starts it, and the sound is theirs to turn on */}
             <video
               controls
@@ -74,34 +76,35 @@ export async function SocialProjectPage(): Promise<JSX.Element> {
               poster={media.introPoster}
               src={media.intro}
               aria-label={t('videos.introLabel')}
-              className="aspect-[9/16] w-full rounded-lg border bg-black"
+              className="mx-auto aspect-[9/16] w-full max-w-56 self-start rounded-lg border bg-black md:mx-0"
             />
-            <figcaption className="text-xs text-muted-foreground">{t('videos.introTitle')}</figcaption>
-          </figure>
-          <div className="grid gap-3">
-            <h3 className="text-lg font-semibold">{t('video.title')}</h3>
-            <VideoPlayer
-              videoId={ABOUT_VIDEO_ID[locale]}
-              poster={media.videoPoster}
-              title={t('video.frameTitle')}
-              playLabel={t('video.play')}
-              notice={
-                <>
-                  {t('video.notice')}{' '}
-                  <Link href={SITE_PATH.Privacy} className={LINK_CLASS}>
-                    {t('video.privacy')}
-                  </Link>
-                </>
-              }
-            />
-            <p className="text-sm">
-              {t('video.speaker')}:{' '}
-              <a href={LEADER_URL} target="_blank" rel="noreferrer" className={LINK_CLASS}>
-                {t('video.leaderName')}
-              </a>
-              .
-            </p>
-            <p className="text-sm text-muted-foreground">{t('video.summary')}</p>
+          </div>
+          <div className="grid gap-3 md:row-span-2 md:grid-rows-subgrid">
+            <h3 className="text-base font-semibold">{t('video.title')}</h3>
+            <div className="grid content-start gap-3">
+              <VideoPlayer
+                videoId={ABOUT_VIDEO_ID[locale]}
+                poster={media.videoPoster}
+                title={t('video.frameTitle')}
+                playLabel={t('video.play')}
+                notice={
+                  <>
+                    {t('video.notice')}{' '}
+                    <Link href={SITE_PATH.Privacy} className={LINK_CLASS}>
+                      {t('video.privacy')}
+                    </Link>
+                  </>
+                }
+              />
+              <p className="text-sm">
+                {t('video.speaker')}:{' '}
+                <a href={LEADER_URL} target="_blank" rel="noreferrer" className={LINK_CLASS}>
+                  {t('video.leaderName')}
+                </a>
+                .
+              </p>
+              <p className="text-sm text-muted-foreground">{t('video.summary')}</p>
+            </div>
           </div>
         </div>
       </section>
