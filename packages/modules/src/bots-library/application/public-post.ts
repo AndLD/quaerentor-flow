@@ -5,7 +5,12 @@ import { publicText, withoutKeys } from './public-view.js'
 // bot found on the web and of the lines the author's template wrote, so it may hold a key in a link, a handle or the name of the author's own
 // channel, and each of them is cleaned as the rest of the public view is.
 
-const TELEGRAM_HOST = /(?:^|\.)(?:t\.me|telegram\.(?:me|dog))$/i
+/** A host of Telegram, with the dot that ends a name in full, and its web client and its mirror. */
+const TELEGRAM_HOST = /(?:^|\.)(?:t\.me|telegram\.(?:me|dog|org)|telesco\.pe)\.?$/i
+/** Telegram's host anywhere in an address, for the address that another one carries in its query. */
+const TELEGRAM_ANYWHERE = /(?:^|[^a-z0-9])(?:t\.me|telegram\.(?:me|dog|org)|telesco\.pe)(?![a-z0-9-])/i
+/** A name of a query parameter that carries a secret or a signature, with any prefix or suffix: `access_token`, `X-Amz-Signature`, `client_secret`. */
+const SECRET_PARAMETER = /(?:key|token|secret|sig|signature|pass|passwd|password|auth|credential|credentials)(?![a-z])/i
 /** The shortest name of a channel that is looked for in the words of a post: a shorter one would cut common words out of it. */
 const SHORTEST_CHANNEL_NAME = 4
 /** A name of a channel without its `@` is looked for as a word only when it is long or has a digit or an underscore: a plain short word is the post's own. */
@@ -34,6 +39,14 @@ const QUOTE = 'blockquote'
 
 const decoded = (text: string): string =>
   text.replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
+/** An address with its percent-encoding undone, so that an address inside a query is read as it is; one that is not valid is left as it was. */
+const percentDecoded = (text: string): string => {
+  try {
+    return decodeURIComponent(text)
+  } catch {
+    return text
+  }
+}
 const escaped = (text: string): string => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const escapedAttribute = (text: string): string => escaped(text).replaceAll('"', '&quot;')
 const escapedPattern = (text: string): string => text.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -44,9 +57,12 @@ const escapedPattern = (text: string): string => text.replaceAll(/[.*+?^${}()|[\
  */
 export function channelWords(channels: readonly string[]): string[] {
   const words = channels.flatMap((channel) => {
-    const name = channel.trim()
+    // A topic of a forum is a number after a slash: the chat alone is what a text may name
+    const name = channel.trim().replace(/\/\d+$/, '')
     const bare = name.slice(1)
-    return name.startsWith('@') ? [name, ...(DISTINCT_NAME.test(bare) ? [bare] : [])] : [name]
+    if (name.startsWith('@')) return [name, ...(DISTINCT_NAME.test(bare) ? [bare] : [])]
+    // An id is told with its `-100` and without it
+    return /^-100\d+$/.test(name) ? [name, name.slice(4)] : [name]
   })
   return [...new Set(words.filter((word) => word.length >= SHORTEST_CHANNEL_NAME))].sort((a, b) => b.length - a.length)
 }
@@ -67,7 +83,8 @@ function cleanText(text: string, channels: readonly string[]): string {
 export function publicLink(href: string, channels: readonly string[]): string | null {
   const url = URL.parse(decoded(href).trim())
   if (url === null || (url.protocol !== 'https:' && url.protocol !== 'http:') || url.hostname === '') return null
-  if (TELEGRAM_HOST.test(url.hostname)) return null
+  if (TELEGRAM_HOST.test(url.hostname) || TELEGRAM_ANYWHERE.test(percentDecoded(decoded(href)))) return null
+  if ([...url.searchParams.keys()].some((name) => SECRET_PARAMETER.test(name))) return null
   url.username = ''
   url.password = ''
   const address = url.href

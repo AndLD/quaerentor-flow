@@ -164,6 +164,24 @@ describe('the runs of the bots library (task 25.4)', () => {
       ])
     })
 
+    it('hide a channel that another delivery of the run named, which was taken down or never reached', async () => {
+      const id = await addRun(12, { delivery: { messages: sent('Read hidden_old_channel1 daily') } })
+      await database.delivery.create({
+        data: {
+          runId: id,
+          destinationId: 'second',
+          botId: BOT,
+          chat: '@hidden_old_channel1',
+          messages: [],
+          state: DELIVERY_STATE.Deleted,
+          createdAt: day(12),
+          updatedAt: day(12)
+        }
+      })
+
+      expect((await library.publicRuns(BOT))?.runs[0]?.post).toEqual(['Read [hidden] daily'])
+    })
+
     it('are the runs of the bot that is asked, and no other bot’s', async () => {
       await addRun(12, { bot: OTHER })
 

@@ -15,7 +15,7 @@ export interface StoredPublicRun {
   readonly taken: number
   /** The text messages of the post that a channel got, in Telegram's HTML as they were sent. */
   readonly messages: readonly string[]
-  /** The channels the run's post went to, as its deliveries named them: words that a text of the post may hold. */
+  /** Every channel the run's deliveries named, whatever became of each: words that a text of the post may hold. */
   readonly channels: readonly string[]
 }
 

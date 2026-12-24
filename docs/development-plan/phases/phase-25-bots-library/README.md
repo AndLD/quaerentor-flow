@@ -15,7 +15,7 @@ the landing page shows real bots in place of the samples written by hand. It is 
 | [25.1](./25.1.md) | Specify the bots library and keep a bot's public profile: what is shown of a bot and what never is, with its data and its rules | C3 | 5 | ✅ |
 | [25.2](./25.2.md) | Edit in the cabinet a bot's tags, its switch of the bots library and its public profile with an image and a cover | C2 | 5 | ⬜ |
 | [25.3](./25.3.md) | Show the bots library: a public page with a search, filters and the bots as a grid of cards, the promoted ones first | C2 | 5 | ⬜ |
-| [25.4](./25.4.md) | Show the public page of a bot: its image and cover, its settings without anything private, and its last few runs | C2 | 5 | ⬜ |
+| [25.4](./25.4.md) | Show the public page of a bot: its image and cover, its settings without anything private, and its last few runs | C2 | 5 | ✅ |
 | [25.5](./25.5.md) | Let signed-in users like a public bot, once each, and count the likes | C2 | 2 | ⬜ |
 | [25.6](./25.6.md) | Let any user copy a public bot to their own account, and count the copies and the people who made them | C2 | 3 | ⬜ |
 | [25.7](./25.7.md) | Give the admins the bots library: its statistics, blocking a bot, promoting it, marking it for the landing page, and taking the right to publish from a user | C2 | 5 | ⬜ |

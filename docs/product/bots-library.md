@@ -28,7 +28,7 @@ bot's settings later stays hidden until someone puts it on the list.
   parts), the words and the queries of each, its schedule with its time zone, the lines of its templates, the sources that an admin approved in the library of
   sources (a feed only while the bot's live settings read it), the pictures, the day it was published, the day of its last run, its last runs with their posts ([below](#the-public-page-of-a-bot)), the number of likes, and whether an admin promoted it.
 - **Never:** keys and tokens, and their hints; the channels and the chats a bot posts to, and any link to them; the headers and the address of a data
-  request, and the fixed items made of them; the sources that are private to their user, and the sources that no one has reviewed; the drafts; the
+  request, and the fixed items made of them (their lines are only in the posts, [below](#the-public-page-of-a-bot)); the sources that are private to their user, and the sources that no one has reviewed; the drafts; the
   address of a template's media; the settings that tune a run (the look-back, the item limit, the retention, the review before publishing); the owner's
   email and id.
 - **Addresses in what a user typed.** A name, a word, a query, a note or a template line may itself hold a key in an address, or link the author's own
@@ -57,8 +57,12 @@ bot's settings later stays hidden until someone puts it on the list.
 - **What the post tells.** The text a channel got, in Telegram's HTML, is rebuilt from the formatting a page shows (bold, italic, underline, strike, code, a spoiler, a quote) and links to
   web pages, and nothing else. A text is cleaned as the rest of the page is: a key, an email, a handle and the name or the id of any channel the run's post went to or the bot posts to now
   are replaced, and an address in the words is cut to its host. A link to Telegram, or to anything that is not a web page, loses its link and keeps its words; the address of an
-  article, which is what the post is about, stays a link, without its user information, and a link that holds a key or a channel's name is dropped. A channel's name, its id
+  article, which is what the post is about, stays a link, without its user information, and a link that holds a key or a channel's name is dropped. A link that carries a secret or a signature in its query, or another Telegram address in it, is dropped too. A channel's name, its id
   and any link to it are never in an answer.
+- **What a post is, here.** A post is shown as its channel got it, so the lines of its [fixed items](./bots.md) and the news it took (from the sources the bot reads, private ones too) are
+  in it, as the readers of the channel read them; what stays out is the data behind them (the headers and the address of a data request, the key). It is shown whether the channel is
+  public or private, and whenever it was sent: the user who publishes a bot shows its last posts, and the page says so to them (25.2). Hiding the library hides its pages and not the API's
+  answers for a public bot, as before; the open routes have no limit of requests of their own, as the others have none.
 
 ## When a bot is public
 

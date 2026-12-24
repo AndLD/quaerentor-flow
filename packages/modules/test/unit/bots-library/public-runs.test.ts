@@ -50,6 +50,33 @@ describe('the post of a run that the public reads (task 25.4)', () => {
       expect(publicPostText('<a href="https://news.example/mychannel1/a">x</a>', ['mychannel1'])).toBe('x')
     })
 
+    it('drops a link whose query names a secret or a signature, whatever the prefix, and keeps one that only looks like it', () => {
+      for (const query of [
+        'access_token=1',
+        'auth_token=1',
+        'client_secret=1',
+        'X-Amz-Signature=1',
+        'apikey=1',
+        'key=1'
+      ]) {
+        expect(publicPostText(`<a href="https://news.example/a?${query}">x</a>`, [])).toBe('x')
+      }
+      for (const query of ['keyword=1', 'author=ann', 'design=1', 'passenger=2']) {
+        expect(publicPostText(`<a href="https://news.example/a?${query}">x</a>`, [])).not.toBe('x')
+      }
+    })
+
+    it('drops a link to Telegram in any dress: a dot after the host, the web client, the mirror, or one carried in a query', () => {
+      for (const href of [
+        'https://t.me./chan',
+        'https://web.telegram.org/k/#@chan',
+        'https://telesco.pe/chan',
+        'https://x.example/?u=https%3A%2F%2Ft.me%2F%2Binvite'
+      ]) {
+        expect(publicPostText(`<a href="${href}">x</a>`, [])).toBe('x')
+      }
+    })
+
     it('cleans a handle, an email, a key and the address in the words, and the name of the channel where it stands', () => {
       const text = publicPostText(
         'Follow @mychannel, ann@example.com, https://t.me/x?start=KEY sk-proj-abcdefghijklmnop1234 and Zeta_News_7 or -1001234567890',
@@ -72,14 +99,18 @@ describe('the post of a run that the public reads (task 25.4)', () => {
 
   describe('the words that name a channel', () => {
     it('are the name as written, the bare name of a long or numbered one, and an id; never a short plain word', () => {
-      expect(channelWords(['@news', '@kyivnewsdaily', '@zeta_7', '-1001234567890', 'ab'])).toEqual([
-        '@kyivnewsdaily',
-        '-1001234567890',
-        'kyivnewsdaily',
-        '@zeta_7',
-        'zeta_7',
-        '@news'
-      ])
+      expect(channelWords(['@news', '@kyivnewsdaily', '@zeta_7', '-1001234567890', 'ab']).sort()).toEqual(
+        ['-1001234567890', '1234567890', '@kyivnewsdaily', '@news', '@zeta_7', 'kyivnewsdaily', 'zeta_7'].sort()
+      )
+    })
+
+    it('are the chat of a forum without its topic, and an id with and without its -100', () => {
+      expect(channelWords(['@group_7/15', '-1001234567890/42'])).toEqual(
+        expect.arrayContaining(['@group_7', 'group_7', '-1001234567890', '1234567890'])
+      )
+      expect(publicPostText('see group_7 and 1234567890', channelWords(['@group_7/15', '-1001234567890/42']))).toBe(
+        'see [hidden] and [hidden]'
+      )
     })
 
     it('are not the words of a link to a plain site', () => {

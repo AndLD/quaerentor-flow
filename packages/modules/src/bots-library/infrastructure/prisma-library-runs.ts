@@ -24,7 +24,7 @@ const LAST_RUN_STATES: readonly RunState[] = [
 const IN_CHANNEL: readonly string[] = [DELIVERY_STATE.Delivered, DELIVERY_STATE.Partly]
 
 /** How many of the newest published runs are looked at to find those whose post is still in a channel: a few taken down do not empty the list. */
-const SCANNED_RUNS = 40
+const SCANNED_RUNS = 15
 
 interface StoredMessage {
   readonly kind?: unknown
@@ -61,39 +61,42 @@ export class PrismaLibraryRuns implements LibraryRuns {
     })
     if (runs.length === 0) return []
     const runIds = runs.map(({ id }) => id)
-    const [deliveries, fates] = await Promise.all([
-      this.database.delivery.findMany({
-        where: { runId: { in: runIds }, botId, state: { in: [...IN_CHANNEL] }, NOT: { chat: DIGEST_CHANNEL } },
-        orderBy: { createdAt: 'asc' },
-        select: { runId: true, chat: true, messages: true }
-      }),
-      this.database.runCandidate.groupBy({
-        by: ['runId', 'fate'],
-        where: { runId: { in: runIds } },
-        _count: { _all: true }
-      })
-    ])
+    // Every delivery of the runs names a channel that a text of the post may name, whatever became of it; only a delivery in a channel holds a post
+    const deliveries = await this.database.delivery.findMany({
+      where: { runId: { in: runIds }, botId },
+      orderBy: { createdAt: 'asc' },
+      select: { runId: true, chat: true, state: true, messages: true }
+    })
+    const chosen: { id: string; createdAt: Date; messages: string[]; channels: string[] }[] = []
+    for (const { id, createdAt } of runs) {
+      const own = deliveries.filter(({ runId }) => runId === id)
+      // The first destination's post stands for the run; the others hold the same news
+      const messages = own
+        .filter(({ state, chat }) => IN_CHANNEL.includes(state) && chat !== DIGEST_CHANNEL)
+        .map(({ messages: stored }) => sentTexts(stored))
+        .find((texts) => texts.length > 0)
+      if (messages === undefined) continue
+      chosen.push({ id, createdAt, messages, channels: own.map(({ chat }) => chat) })
+      if (chosen.length === limit) break
+    }
+    if (chosen.length === 0) return []
+    const fates = await this.database.runCandidate.groupBy({
+      by: ['runId', 'fate'],
+      where: { runId: { in: chosen.map(({ id }) => id) } },
+      _count: { _all: true }
+    })
     const found = new Map<string, number>()
     const taken = new Map<string, number>()
     for (const { runId, fate, _count } of fates) {
       found.set(runId, (found.get(runId) ?? 0) + _count._all)
       if (fate === CANDIDATE_FATE.Taken) taken.set(runId, _count._all)
     }
-    const published: StoredPublicRun[] = []
-    for (const { id, createdAt } of runs) {
-      const sent = deliveries.filter(({ runId }) => runId === id)
-      // The first destination's post stands for the run; the others hold the same news
-      const messages = sent.map(({ messages }) => sentTexts(messages)).find((texts) => texts.length > 0)
-      if (messages === undefined) continue
-      published.push({
-        startedAt: createdAt,
-        found: found.get(id) ?? 0,
-        taken: taken.get(id) ?? 0,
-        messages,
-        channels: sent.map(({ chat }) => chat)
-      })
-      if (published.length === limit) break
-    }
-    return published
+    return chosen.map(({ id, createdAt, messages, channels }) => ({
+      startedAt: createdAt,
+      found: found.get(id) ?? 0,
+      taken: taken.get(id) ?? 0,
+      messages,
+      channels
+    }))
   }
 }
