@@ -11,7 +11,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import BotsLibraryPage from '../../src/app/[locale]/admin/bots-library/page'
 import { PublishRightCard } from '../../src/components/admin/publish-right-card'
 import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
-import { json, stubApi } from './api-stub'
+import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
@@ -267,6 +267,92 @@ describe('the page of the bots library in the admin area', () => {
   })
 })
 
+describe('the faults and the corners of the page of the bots library', () => {
+  it('says that nothing matches, and names an owner by their name or their id where there is no email', async () => {
+    readsAre(list([]))
+    renderIn('en', await BotsLibraryPage({ params: page() }))
+    expect(screen.getByText('No bot matches.')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Pages of the list' })).not.toBeInTheDocument()
+  })
+
+  it('names the owner by name, then by id, and shows no tags line for a bot with none', async () => {
+    readsAre(
+      list([
+        bot({ tags: [], owner: { id: USER, email: null, name: 'Ann' } }),
+        bot({ botId: OTHER_BOT, name: 'Other', tags: [], owner: { id: USER, email: null, name: null } })
+      ])
+    )
+    renderIn('en', await BotsLibraryPage({ params: page() }))
+    expect(screen.getByText('Owner: Ann')).toBeInTheDocument()
+    expect(screen.getByText(`Owner: ${USER}`)).toBeInTheDocument()
+    expect(screen.queryByText(/^Tags:/)).not.toBeInTheDocument()
+  })
+
+  it('tells a tag or a search that the API would refuse, and asks nothing', async () => {
+    const asked = await open({})
+
+    fireEvent.change(screen.getByLabelText('Tag'), { target: { value: '#news' } })
+    press('Search')
+    expect(await screen.findByText(/A tag is letters, digits, spaces/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Tag'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Search by a bot’s name, its owner’s email or an id'), {
+      target: { value: 'x'.repeat(101) }
+    })
+    press('Search')
+    expect(await screen.findByText('The search can be at most 100 characters.')).toBeInTheDocument()
+    expect(asked).toEqual([])
+  })
+
+  it('shows what the API refused of a block, and of a search', async () => {
+    const asked = await open({
+      [`PUT /api/admin/bots-library/${BOT}/block`]: () => refusal('not_found', 404),
+      'POST /api/admin/bots-library/search': () => refusal('not_found', 404)
+    })
+
+    press('Block this bot')
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Spam' } })
+    press('Block it now')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    press('Cancel')
+    expect(screen.getByRole('button', { name: 'Block this bot' })).toBeInTheDocument()
+
+    press('Search')
+    await waitFor(() => {
+      expect(asked).toHaveLength(2)
+    })
+    expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
+  })
+
+  it('refuses a mark that the API refused, and takes the next page of the same search', async () => {
+    readsAre(list([bot()], { total: 30, page: 1, pages: 2 }))
+    const asked = await open({
+      [`PUT /api/admin/bots-library/${BOT}/landing`]: () => refusal('not_found', 404),
+      'POST /api/admin/bots-library/search': () =>
+        json(list([bot({ name: 'Page two' })], { total: 30, page: 2, pages: 2 }))
+    })
+
+    fireEvent.change(screen.getByLabelText('Place on the landing page'), { target: { value: '2' } })
+    press('Mark for the landing page')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+    press('Next page')
+    expect(await screen.findByText('Page two')).toBeInTheDocument()
+    expect(asked.at(-1)?.body).toMatchObject({ page: 2 })
+  })
+
+  it('shows the bot that is not published, and the one that is kept away by a review', async () => {
+    readsAre(
+      list([
+        bot({ state: 'unpublished', publishedAt: null, promotedOrder: 1 }),
+        bot({ botId: OTHER_BOT, name: 'Waiting', state: 'hidden', hiddenBy: 'review' })
+      ])
+    )
+    renderIn('en', await BotsLibraryPage({ params: page() }))
+    expect(screen.getByText('Not published')).toBeInTheDocument()
+    expect(screen.getByText('Waits for a review, or was rejected in one')).toBeInTheDocument()
+  })
+})
+
 describe('the right to publish on the page of a user', () => {
   const detail = (publishRight: AdminUserDetail['publishRight']): AdminUserDetail => ({
     user: {
@@ -326,5 +412,48 @@ describe('the right to publish on the page of a user', () => {
     renderIn('ru', <PublishRightCard detail={taken} canManage={false} onChanged={jest.fn()} />)
     expect(screen.getByText(/Право публиковать отобрано/)).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  const noEmail = (of: AdminUserDetail): AdminUserDetail => ({ ...of, user: { ...of.user, email: null } })
+
+  it('gives the right back after a confirmation, and shows what the API refused of taking it', async () => {
+    const changed = jest.fn()
+    const asked = stubApi({
+      [`DELETE /api/admin/users/${USER}/publish-right`]: () =>
+        json({ mayPublish: true, reason: null, publishedBots: 1 }),
+      [`PUT /api/admin/users/${USER}/publish-right`]: () => refusal('not_found', 404)
+    })
+    const { unmount } = renderIn(
+      'en',
+      <PublishRightCard
+        detail={detail({ mayPublish: false, reason: 'Abuse', publishedBots: 1 })}
+        canManage
+        onChanged={changed}
+      />
+    )
+
+    press('Give the right back')
+    press('Give it back now')
+    await waitFor(() => {
+      expect(changed).toHaveBeenCalledWith({ mayPublish: true, reason: null, publishedBots: 1 })
+    })
+    expect(asked).toEqual([{ method: 'DELETE', path: `/api/admin/users/${USER}/publish-right`, body: undefined }])
+    unmount()
+
+    renderIn(
+      'en',
+      <PublishRightCard
+        detail={noEmail(detail({ mayPublish: true, reason: null, publishedBots: 0 }))}
+        canManage
+        onChanged={changed}
+      />
+    )
+    press('Take the right to publish')
+    expect(screen.getByText(new RegExp(`Take the right to publish from ${USER}`))).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Abuse' } })
+    press('Take it now')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    press('Cancel')
+    expect(screen.getByRole('button', { name: 'Take the right to publish' })).toBeInTheDocument()
   })
 })
