@@ -2180,3 +2180,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-189
 - **Executor:** session, started on the owner's message ("Yes, start I-188 and I-189 as app sessions") · **Worker:** `local_13a0f954-aaf4-4ed1-9f36-2edab44ccae7` (f6-r26-i-189) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 26
+
+### 2026-12-24 20:20 — step 10b ended: partial
+- **Unit:** 25.2
+- **Status:** done but for the preview, #678 (5f85797d) merged, its tree equal to its branch, the required checks green
+- **Deviation:** the preview of the card and of the page is left out as the brief said, since neither component was on `develop`; its route `GET /bots/{id}/profile/preview` is built and tested. No page was looked at in a browser. The worker once pointed git's hooks at nothing to commit, was refused, and made the commit again with the hooks
+- **Usage:** 5-hour 85% (resets 2026-12-24T19:10:00Z) · weekly 59%
+
+### 2026-12-24 20:20 — decision D1: the preview of 25.2 goes to the worker of 25.5
+- **Choice:** 25.5 is the smallest unit of row 27 and works on the same card and page; it adds the preview and the link "See it in the library" to the bot's profile in the cabinet · **Decided by:** orchestrator; the worker's advice had no name for it
+- **For the note of `0.2.8`:** the pictures of the bots need `FILES_*` set on production; without it the page offers the colours only
