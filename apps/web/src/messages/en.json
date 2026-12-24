@@ -162,12 +162,17 @@
   "Cabinet": {
     "title": "Cabinet",
     "overview": "Overview",
-    "empty": "Your bots will appear here.",
     "bots": "Bots",
     "keys": {
       "title": "Your API keys",
       "lead": "Your bots search and write with your own keys of the providers.",
       "open": "Manage your keys"
+    },
+    "botsCard": {
+      "title": "Your bots",
+      "none": "You have no bots yet.",
+      "make": "Make the first bot",
+      "all": "All bots ({total})"
     }
   },
   "Limits": {
@@ -688,7 +693,7 @@
     "title": "The social project “People of Action”",
     "kicker": "The social project",
     "name": "People of Action",
-    "lead": "An online platform that will show the work of the people who are helping Ukraine in the war.",
+    "lead": "An online platform that will show the work of the people who help Ukraine by acting towards the development of a peaceful future.",
     "coverAlt": "The cover of the project “People of Action”: its name on a green sign over golden ears of wheat.",
     "about": {
       "title": "About the project",
@@ -729,7 +734,7 @@
     "organisation": {
       "title": "Where its posts and videos come out",
       "logoAlt": "The organisation “Development and Social Justice Party”",
-      "text": "The project has no website or social media of its own: its posts and videos come out on the organisation’s website and social media."
+      "text": "Posts and videos come out on the organisation’s website and social media."
     }
   },
   "NotFound": {
@@ -815,6 +820,8 @@
     "userNotActive": "Only an active user is blocked.",
     "versionConflict": "This bot was changed meanwhile, in another tab or on another device. Reload the page and make your changes again.",
     "botUnreadable": "The settings of this bot cannot be read by this version of the service.",
+    "publishRefused": "This bot cannot be published: an admin blocked it or took away your right to publish.",
+    "authorNameMissing": "To publish a bot under your name, set a name in your profile, or publish it anonymously.",
     "secretRefused": "This token or key was refused. Check that you copied it whole.",
     "channelNotFound": "Telegram does not show this channel to your bot. Check the address, and add the bot to the channel as an administrator.",
     "channelNotAdmin": "Your bot is not an administrator of this channel. Make it one, with the rights to post and to delete messages.",
@@ -2190,7 +2197,7 @@
         },
         "home": {
           "title": "Overview",
-          "text": "Your limits and your keys at a glance."
+          "text": "Your newest bots, your limits and your keys at a glance."
         },
         "bots": {
           "title": "Bots",

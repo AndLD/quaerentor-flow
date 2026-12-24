@@ -11,6 +11,16 @@ describe('the words and facts of the social project’s page (task 14.2)', () =>
     expect(sent).not.toContain(messages[locale].SocialProject.video.leaderName)
   })
 
+  it.each(LOCALES)(
+    'keeps the war out of the subtitle in %s, and says of the posts only where they come out (I-182)',
+    (locale) => {
+      const { lead, organisation } = messages[locale].SocialProject
+      expect(lead).not.toMatch(/\bwar\b|войн|війн/i)
+      expect(lead).toMatch(/Ukrain|Украин|Україн/)
+      expect(organisation.text).not.toMatch(/\b(?:own|собственн|власн)/i)
+    }
+  )
+
   it('has a title and a text for every way the service helps', () => {
     for (const locale of LOCALES) {
       for (const key of HELP_KEYS) expect(messages[locale].SocialProject.help[key].title).not.toBe('')

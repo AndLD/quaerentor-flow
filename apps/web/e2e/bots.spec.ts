@@ -14,6 +14,9 @@ const BOTS = {
     title: 'Боти',
     yourBots: 'Ваші боти',
     empty: 'Ботів поки немає. Створіть першого нижче.',
+    overviewNone: 'Ботів поки немає.',
+    overviewMake: 'Створити першого бота',
+    overviewAll: 'Усі боти (1)',
     used: (used: number, limit: number): string => `Використано ботів: ${String(used)} із ${String(limit)}`,
     newBot: 'Новий бот',
     name: 'Назва',
@@ -51,6 +54,9 @@ const BOTS = {
     title: 'Bots',
     yourBots: 'Your bots',
     empty: 'You have no bots yet. Make the first one below.',
+    overviewNone: 'You have no bots yet.',
+    overviewMake: 'Make the first bot',
+    overviewAll: 'All bots (1)',
     used: (used: number, limit: number): string => `Bots used: ${String(used)} of ${String(limit)}`,
     newBot: 'New bot',
     name: 'Name',
@@ -102,6 +108,13 @@ for (const language of ['uk', 'en'] as const) {
 
     test('are an item of the sidebar or the menu, empty at first with the form of a new bot', async ({ page }) => {
       await page.goto(`/${language}/app`)
+      // The overview says that there is no bot, once, and leads to making one (I-184)
+      const overview = page.getByRole('region', { name: text.yourBots })
+      await expect(overview.getByText(text.overviewNone)).toBeVisible()
+      await expect(overview.getByRole('link', { name: text.overviewMake })).toHaveAttribute(
+        'href',
+        `/${language}/app/bots`
+      )
       if ((page.viewportSize()?.width ?? 0) < SIDEBAR_WIDTH) await page.getByRole('button', { name: text.menu }).click()
 
       await page.getByRole('link', { name: text.link }).last().click()
@@ -141,6 +154,27 @@ for (const language of ['uk', 'en'] as const) {
       await expect(list.getByRole('link', { name: 'Energy news' })).toBeVisible()
       await expect(list.getByText(text.used(1, 1))).toBeVisible()
       await expect(list.getByText(text.active, { exact: true })).toBeVisible()
+      await noOverflow(page)
+    })
+
+    test('are listed on the overview with their state and last result, and a link to all of them (I-184)', async ({
+      page
+    }) => {
+      const id = await makeBot(page, language)
+
+      await page.goto(`/${language}/app`)
+
+      const overview = page.getByRole('region', { name: text.yourBots })
+      await expect(overview.getByRole('link', { name: 'Energy news' })).toHaveAttribute(
+        'href',
+        `/${language}/app/bots/${id}`
+      )
+      await expect(overview.getByText(text.active, { exact: true })).toBeVisible()
+      await expect(overview.getByText(text.noRuns)).toBeVisible()
+      await expect(overview.getByRole('link', { name: text.overviewAll })).toHaveAttribute(
+        'href',
+        `/${language}/app/bots`
+      )
       await noOverflow(page)
     })
 
