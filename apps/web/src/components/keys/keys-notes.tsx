@@ -17,17 +17,22 @@ export function KeysNotes(): JSX.Element {
         <li>{t('project')}</li>
       </ul>
       <p className="text-sm">
-        {t('origin')} {t('terms')} {t('read')}{' '}
-        {KEY_PROVIDERS.map((provider, position) => (
-          <span key={provider.provider}>
-            {position > 0 && ', '}
-            <a href={provider.termsUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+        {t('origin')} {t('terms')} {t('read')}
+      </p>
+      <ul className="flex flex-wrap gap-x-4 text-sm">
+        {KEY_PROVIDERS.map((provider) => (
+          <li key={provider.provider}>
+            <a
+              href={provider.termsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="tap-line underline underline-offset-4"
+            >
               {t('termsOf', { name: provider.name })}
             </a>
-          </span>
+          </li>
         ))}
-        .
-      </p>
+      </ul>
     </SettingsCard>
   )
 }
