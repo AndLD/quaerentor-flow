@@ -1,1 +1,0 @@
-Added: the admins are told when one account has 10 refused sign-ins within 15 to 30 minutes (a wrong password, or the sign-in service's own limit), once until the refusals stop for 15 minutes. The notice names the account and holds no email, password or address of the network, and the answer to a refused sign-in is the same for every email.

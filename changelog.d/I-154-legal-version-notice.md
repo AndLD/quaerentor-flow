@@ -1,1 +1,0 @@
-Added: when an admin publishes a new version of the terms of use, the privacy policy or the cookie notice, every user is told at once, in the bell and by email, which page changed, when the new version takes effect and what changed, in their language. A version cancelled before it takes effect is told as cancelled. The notification cannot be switched off.
