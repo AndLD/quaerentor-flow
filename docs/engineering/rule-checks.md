@@ -43,3 +43,9 @@ and the push gate) or remote (the host and CI). The rows of the core rules are g
 
 The host enforces the protection rules with the ruleset that `harness host protect` sets.
 <!-- harness:end rule-map -->
+
+## This project's own rules
+
+| Rule | Mechanism | Moment |
+| ---- | --------- | ------ |
+| Every end-to-end test of the web runs once in CI, whichever part it is in, and a part that fails, is cancelled or did not run turns `verify` red (I-192) | `tools/web-e2e-parts/check.mjs` in the job `static checks` (the tests listed whole and by part of `apps/web/e2e/parts.json`; each job of `ci.yml` is among the needs of `verify`), and `verify` itself (every job it needs must have succeeded) | remote (CI) |

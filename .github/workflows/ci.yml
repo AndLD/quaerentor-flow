@@ -3,6 +3,10 @@ name: CI
 on:
   pull_request:
     branches: [develop, main]
+  # A push to develop runs no job (I-192): the ruleset wants a pull request up to date with it, so what is merged into it has just passed as the same
+  # tree, and a second full run after each merge only took the runners that the open pull requests wait for. Nothing reads the runs of develop; the
+  # pull requests of a release or a hotfix, and the pushes to main, are checked as before. The trigger still lists both protected branches (harness
+  # check values), so the jobs `changes` and `verify` skip it, and every other job needs `changes`.
   push:
     branches: [develop, main]
   # Started by the workflow that updates the pull requests waiting on auto-merge, when it has no token of its own
@@ -44,10 +48,12 @@ jobs:
 
   changes:
     # The required checks must still report, so a documentation-only change runs the workflow but skips the code jobs
+    if: ${{ !(github.event_name == 'push' && github.ref_name == 'develop') }}
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.changes.outputs.code }}
       service: ${{ steps.service.outputs.packages }}
+      web_parts: ${{ steps.web.outputs.parts }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -67,13 +73,23 @@ jobs:
         run: node tools/flow-waves/maps-in-step.mjs
 
       # The service's workspaces are the coverage packages of the profile file other than packages/bot, which has its own job: a workspace
-      # added there gets its job here
-      - name: List the service's workspaces
+      # added there gets its place here. packages/modules, whose integration tests start the containers and take the most time, has a job of its own;
+      # the others share one, whose steps say which of them failed (I-192)
+      - name: List the service's test jobs
         id: service
         run: |
           node harness/tools/harness.mjs profile get coveragePackages |
-            jq -R -s -c '[splits("\\s+") | select(. != "" and . != "packages/bot") | {package: ., slug: gsub("/"; "-")}]' |
+            jq -R -s -c '
+              [splits("\\s+") | select(. != "" and . != "packages/bot")] as $all
+              | [$all[] | select(. == "packages/modules") | {name: ., slug: "modules", packages: [.]}]
+                + (($all | map(select(. != "packages/modules"))) as $others
+                   | if ($others | length) > 0 then [{name: "the other workspaces", slug: "others", packages: $others}] else [] end)' |
             sed 's/^/packages=/' >> "$GITHUB_OUTPUT"
+
+      # The parts of the web's end-to-end specs, a job for each (apps/web/e2e/parts.json): a part added there gets its job here
+      - name: List the parts of the web's end-to-end specs
+        id: web
+        run: jq -c '.parts' apps/web/e2e/parts.json | sed 's/^/parts=/' >> "$GITHUB_OUTPUT"
 
   static:
     name: static checks
@@ -99,48 +115,64 @@ jobs:
       - name: Test the project's own tools (tools/**/*.test.mjs)
         run: npm run test:tools
       - run: npm run docs:check
+      - name: Every end-to-end test is in one part, and verify waits for every job (tools/web-e2e-parts)
+        run: node tools/web-e2e-parts/check.mjs
 
   infrastructure:
     # The cloud resources as code (record 0006), checked without an account: the format, the validity and the tests over mock providers, with
-    # Terraform and with OpenTofu. Nothing is ever applied here: only the owner applies a plan
-    name: infrastructure (${{ matrix.tool }})
+    # Terraform and with OpenTofu, one step each, so that a failure names its tool and both run. Nothing is ever applied here: only the owner applies a plan
+    name: infrastructure
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        tool: [terraform, tofu]
     defaults:
       run:
         working-directory: deploy/terraform
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        if: matrix.tool == 'terraform'
         with:
           terraform_version: 1.17.3
           terraform_wrapper: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
-        if: matrix.tool == 'tofu'
         with:
           tofu_version: 1.13.11
           tofu_wrapper: false
-      - run: ${{ matrix.tool }} fmt -check -recursive -diff
-      - name: Check and test each part (identity, hosting)
+      - name: Terraform, checked and tested (identity, hosting)
+        env:
+          TOOL: terraform
         run: |
+          "$TOOL" fmt -check -recursive -diff
           for part in */; do
             echo "== $part"
-            ${{ matrix.tool }} -chdir="$part" init -backend=false -input=false
-            ${{ matrix.tool }} -chdir="$part" validate
-            ${{ matrix.tool }} -chdir="$part" test
+            "$TOOL" -chdir="$part" init -backend=false -input=false
+            "$TOOL" -chdir="$part" validate
+            "$TOOL" -chdir="$part" test
+          done
+      - name: OpenTofu, checked and tested (identity, hosting)
+        if: ${{ !cancelled() }}
+        env:
+          TOOL: tofu
+        run: |
+          # Terraform's initialization and lock files are not OpenTofu's: it starts from the folders as checked out
+          rm -rf ./*/.terraform ./*/.terraform.lock.hcl
+          "$TOOL" fmt -check -recursive -diff
+          for part in */; do
+            echo "== $part"
+            "$TOOL" -chdir="$part" init -backend=false -input=false
+            "$TOOL" -chdir="$part" validate
+            "$TOOL" -chdir="$part" test
           done
 
   bot:
-    # The tests of packages/bot with the coverage gate (Jest's threshold, from the profile file). The node-ts layout names a job and its shard after the
-    # package, which cannot hold the slash of packages/bot (a job id and an artifact name allow none), so this one job keeps its raw coverage as
-    # `coverage-bot` and the aggregator summarizes it instead of merging shards.
-    name: packages/bot tests
+    # packages/bot in one job, one step for each of its checks, so that a failure names its check and the others still run (I-192): its tests with the
+    # coverage gate (Jest's threshold, from the profile file); its end-to-end specs (stack §4), where the e2e command builds the process and starts it
+    # against the stub servers and a MongoDB container (Docker is on the runner); and its container image (task 6.1), which builds from the Dockerfile
+    # and starts against the stubs and the MongoDB container as a non-root user (the spec test/e2e/container-image.test.ts runs only when NEWS_BOT_IMAGE
+    # names the image).
+    # The node-ts layout names a job and its shard after the package, which cannot hold the slash of packages/bot (a job id and an artifact name allow
+    # none), so this job keeps its raw coverage as `coverage-bot` and the aggregator summarizes it instead of merging shards.
+    name: packages/bot (tests, end-to-end, image)
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -163,11 +195,22 @@ jobs:
           name: coverage-bot
           path: packages/bot/coverage/coverage-final.json
           if-no-files-found: error
+      - name: End-to-end specs
+        if: ${{ !cancelled() }}
+        run: npm run e2e -w packages/bot
+      - name: Build the container image
+        id: image
+        if: ${{ !cancelled() }}
+        run: docker build --tag news-bot:ci .
+      - name: Start the container against the stubs
+        if: ${{ !cancelled() && steps.image.outcome == 'success' }}
+        run: NEWS_BOT_IMAGE=news-bot:ci npm run e2e -w packages/bot -- container-image
 
   service:
-    # The unit and integration tests of one workspace of the service with its coverage gate, on Node.js 24 (record 0008). The integration
-    # tests of packages/modules start PostgreSQL and Redis containers (Docker is on the runner)
-    name: ${{ matrix.package }} tests
+    # The unit and integration tests of the service's workspaces with their coverage gate, on Node.js 24 (record 0008): packages/modules in a job
+    # of its own, the others in one, a step for each so that a failure names the workspace and the others still run (I-192). The integration tests
+    # start PostgreSQL and Redis containers (Docker is on the runner)
+    name: ${{ matrix.name }} tests
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -184,13 +227,30 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Run the tests with coverage and hold the coverage gate
-        run: npm run test:coverage -w "${{ matrix.package }}"
+      - name: Run the tests with coverage and hold the coverage gate, a workspace after another
+        env:
+          PACKAGES: ${{ join(matrix.packages, ' ') }}
+        run: |
+          failed=''
+          for package in $PACKAGES; do
+            echo "::group::$package"
+            npm run test:coverage -w "$package" || { failed="$failed $package"; echo "::error title=Tests of $package::the tests or the coverage gate of $package failed"; }
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ] || { echo "Failed:$failed"; exit 1; }
+      - name: Gather the coverage of each workspace under its name
+        env:
+          PACKAGES: ${{ join(matrix.packages, ' ') }}
+        run: |
+          for package in $PACKAGES; do
+            mkdir -p "coverage-of/${package//\//-}"
+            cp "$package/coverage/coverage-final.json" "coverage-of/${package//\//-}/"
+          done
       - name: Keep the coverage for the aggregator
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: coverage-${{ matrix.slug }}
-          path: ${{ matrix.package }}/coverage/coverage-final.json
+          path: coverage-of
           if-no-files-found: error
 
   stack:
@@ -234,13 +294,17 @@ jobs:
 
   deployment:
     # The deployment of the service rehearsed under Podman, on both platforms of its servers: the images built, deployed by service.sh from a
-    # registry of this run, redeployed, rolled back, a broken release refused, and a server that stands by (deploy/service/server/rehearsal.sh)
-    name: service deployment (${{ matrix.arch }})
+    # registry of this run, redeployed, rolled back, a broken release refused, and a server that stands by (deploy/service/server/rehearsal.sh).
+    # Its two scenarios are jobs of their own on each platform (I-192): `release`, the redeployment, the rollback and the broken release, and
+    # `server`, the standing by, the stop and the start, and the watch
+    name: service deployment (${{ matrix.arch }}, ${{ matrix.scenario }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
+        arch: [amd64, arm64]
+        scenario: [release, server]
         include:
           - arch: amd64
             runner: ubuntu-24.04
@@ -267,32 +331,20 @@ jobs:
           [ -n "$provider" ] || { echo "::error::no docker compose plugin on the runner"; exit 1; }
           echo "PODMAN_COMPOSE_PROVIDER=$provider" >> "$GITHUB_ENV"
       - name: Rehearse the deployment
-        run: deploy/service/server/rehearsal.sh podman
-
-  e2e:
-    # The end-to-end specs of packages/bot (stack §4): the e2e command builds the process and starts it against the stub servers and a MongoDB
-    # container (Docker is on the runner)
-    name: packages/bot end-to-end
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Pull the public images without the runner's own Docker Hub login (I-62)
-        run: docker logout
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '22' # the frozen reference of record 0002 keeps Node.js 22, as its image does
-          cache: npm
-      - run: npm ci
-      - run: npm run e2e -w packages/bot
+        run: deploy/service/server/rehearsal.sh podman ${{ matrix.scenario }}
 
   web-e2e:
-    # The end-to-end specs of the web app (record 0007): Playwright builds the app and drives Chromium at a desktop's and a phone's width
-    name: apps/web end-to-end
+    # The end-to-end specs of the web app (record 0007): Playwright builds the app and drives Chromium at a desktop's and a phone's width. A job for
+    # each part of apps/web/e2e/parts.json, with a database and servers of its own (I-192): the ordinary specs in three parts, and the specs that run by
+    # themselves, since they change the service's one state, in a part of their own
+    name: apps/web end-to-end (${{ matrix.part }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.changes.outputs.web_parts) }}
     steps:
       - name: Pull the public images without the runner's own Docker Hub login (I-62)
         run: docker logout
@@ -305,32 +357,22 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: apps/web
       - run: npm run e2e -w apps/web
-
-  image:
-    # The container image of the process (task 6.1): it builds from the Dockerfile, and the container starts against the stub servers and the MongoDB
-    # container, as a non-root user (the spec test/e2e/container-image.test.ts runs only when NEWS_BOT_IMAGE names the image)
-    name: container image
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Pull the public images without the runner's own Docker Hub login (I-62)
-        run: docker logout
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        env:
+          E2E_PART: ${{ matrix.part }}
+      # What each spec took, to balance the parts by (the list of parts.json): the JSON report of the run
+      - name: Keep the report of the specs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - name: Build the image
-        run: docker build --tag news-bot:ci .
-      - name: Start the container against the stubs
-        run: NEWS_BOT_IMAGE=news-bot:ci npm run e2e -w packages/bot -- container-image
+          name: e2e-report-${{ matrix.part }}
+          path: apps/web/test-results/report.json
+          if-no-files-found: ignore
+          retention-days: 14
 
   verify:
     # A required check. It waits for every job above and reports green when they passed, or were skipped because the change is documentation only
-    needs: [changes, static, infrastructure, bot, service, stack, deployment, e2e, web-e2e, image]
-    if: always()
+    needs: [changes, static, infrastructure, bot, service, stack, deployment, web-e2e]
+    if: ${{ always() && !(github.event_name == 'push' && github.ref_name == 'develop') }}
     runs-on: ubuntu-latest
     steps:
       - name: The jobs it needs passed
@@ -370,9 +412,9 @@ jobs:
       - name: Summarize the coverage (each test job held its package to the coverage gate)
         if: needs.changes.outputs.code == 'true'
         run: |
-          echo '${{ needs.changes.outputs.service }}' | jq -r '.[] | "\(.package) \(.slug)"' | while read -r package slug; do
+          echo '${{ needs.changes.outputs.service }}' | jq -r '.[] | .slug as $job | .packages[] | "\(.) \($job) \(gsub("/"; "-"))"' | while read -r package job slug; do
             mkdir -p "$package/coverage"
-            cp "service-coverage/coverage-$slug/coverage-final.json" "$package/coverage/"
+            cp "service-coverage/coverage-$job/$slug/coverage-final.json" "$package/coverage/"
           done
           node harness/tools/harness.mjs coverage summarize
       - name: Coverage report
