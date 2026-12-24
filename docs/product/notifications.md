@@ -51,7 +51,7 @@ Users have the cabinet and their email, and in Telegram only the post of a diges
   (the database's space, the queue's memory); a key of the service at 80% of its cap or more; a role given or taken;
 - **blue:** a person on the waiting list; the user cap reached.
 
-What goes on is told once, and once more in green when it ends: in the chat, and in the bell of the admins who were told of it, in both languages.
+What goes on is told once, and once more in green when it ends: in the chat, and in the bell of the admins who were told of it, in each language.
 A check of a key or of the Telegram bot that fails because nothing answers (the network, Telegram's servers) is told only when the look after it, 15
 minutes later, fails too; one that is refused (a key or a token that is not known) is told at once. The service's requests to Telegram that
 get no answer at all are asked again once, at once, for what changes nothing there (the bot's own check and its long poll), and never for a

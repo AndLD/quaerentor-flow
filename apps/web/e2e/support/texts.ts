@@ -1,4 +1,4 @@
-import type { Language } from './account'
+import type { AccountLanguage } from './account'
 
 /** What each language's pages say, for the specs to look for. */
 export const TEXTS = {
@@ -104,6 +104,108 @@ export const TEXTS = {
       admin: 'Адмін-панель'
     }
   },
+  ru: {
+    email: 'Электронная почта',
+    password: 'Пароль',
+    code: 'Код из письма',
+    terms: 'Я принимаю условия использования и политику конфиденциальности',
+    signIn: 'Войти',
+    signUp: 'Создать аккаунт',
+    createLink: 'Создать',
+    confirm: 'Подтвердить',
+    resend: 'Отправить новый код',
+    resent: 'Новый код уже в пути.',
+    sendCode: 'Отправить код',
+    change: 'Изменить пароль',
+    forgot: 'Забыли пароль?',
+    signOut: 'Выйти',
+    account: 'Аккаунт',
+    confirmedNotice: 'Почта подтверждена.',
+    changedNotice: 'Пароль изменён.',
+    signInRefused: 'Неверная почта или пароль.',
+    codeRefused: 'Код неверный или устарел.',
+    emailTaken: 'Аккаунт с этой почтой уже существует.',
+    settings: {
+      link: 'Настройки',
+      title: 'Настройки',
+      profile: 'Профиль',
+      emailCard: 'Электронная почта',
+      passwordCard: 'Пароль',
+      passwordlessCard: 'Почта и пароль',
+      securityLink: 'Изменить почту или пароль',
+      preferences: 'Язык и часовой пояс',
+      name: 'Имя',
+      save: 'Сохранить',
+      saved: 'Сохранено.',
+      photo: 'Ваша фотография',
+      choose: 'Изменить фото',
+      remove: 'Удалить фото',
+      notAnImage: 'Этот файл не является изображением.',
+      newEmail: 'Новая электронная почта',
+      emailPassword: 'Пароль',
+      sendCode: 'Отправить код',
+      confirmEmail: 'Подтвердить новую почту',
+      currentEmail: (email: string): string => `Ваша почта: ${email}`,
+      codeSent: (email: string): string => `Код уже в пути на ${email}.`,
+      currentPassword: 'Текущий пароль',
+      newPassword: 'Новый пароль',
+      changePassword: 'Изменить пароль',
+      currentPasswordRefused: 'Текущий пароль неверный.',
+      language: 'Язык',
+      timeZone: 'Часовой пояс'
+    },
+    security: {
+      link: 'Безопасность',
+      title: 'Безопасность',
+      methods: 'Способы входа',
+      app: 'Приложение для кодов',
+      sessions: 'Где вы вошли',
+      yourPassword: 'Пароль',
+      setUp: 'Настроить приложение',
+      qr: 'QR-код для приложения',
+      code: 'Код из приложения',
+      turnOn: 'Включить второй шаг',
+      turnOff: 'Выключить второй шаг',
+      isOn: 'Второй шаг включён.',
+      isOff: 'Второй шаг выключен.',
+      enterCode: 'Введите код',
+      newPassword: 'Новый пароль',
+      addPassword: 'Добавить пароль',
+      confirmGoogle: 'Подтвердить через Google',
+      confirmed: 'Подтверждено.',
+      notConfirmed: 'Это не тот аккаунт Google',
+      passwordAdded: 'Пароль добавлен.',
+      unlink: 'Отключить Google',
+      unlinked: 'Google отключён.',
+      linkGoogle: 'Подключить Google',
+      linked: 'Google подключён.',
+      googleOff: 'Вход через Google для этого аккаунта отключён.',
+      thisDevice: 'Это устройство',
+      endOther: /^Вийти: /,
+      endAll: 'Выйти везде'
+    },
+    deletion: {
+      card: 'Ваши данные',
+      export: 'Скачать мои данные',
+      open: 'Удалить аккаунт',
+      confirmTitle: 'Удалить аккаунт?',
+      submit: 'Удалить аккаунт',
+      yourPassword: 'Пароль',
+      scheduledNotice: 'Аккаунт будет удалён через 30 дней.',
+      pageTitle: 'Ваш аккаунт удаляется',
+      keep: 'Сохранить аккаунт',
+      currentPasswordRefused: 'Текущий пароль неверный.'
+    },
+    titles: {
+      signIn: 'Вход',
+      signUp: 'Создание аккаунта',
+      confirm: 'Подтвердите почту',
+      reset: 'Сброс пароля',
+      cabinet: 'Кабинет',
+      welcome: 'Ваш первый пост',
+      admin: 'Админ-панель'
+    }
+  },
   en: {
     email: 'Email',
     password: 'Password',
@@ -206,4 +308,4 @@ export const TEXTS = {
       admin: 'Admin area'
     }
   }
-} as const satisfies Record<Language, object>
+} as const satisfies Record<AccountLanguage, object>
