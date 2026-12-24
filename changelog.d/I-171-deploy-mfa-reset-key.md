@@ -1,1 +1,0 @@
-Fixed: the deployment of the service sends the optional key that resets a person's multi-factor sign-in (COGNITO_ADMIN_ACCESS_KEY_ID and COGNITO_ADMIN_SECRET_ACCESS_KEY) to the API, so the reset in the admin area can work on production once the key is set; with neither value set nothing changes, and with only one of the two the deployment refuses and names the missing one.
