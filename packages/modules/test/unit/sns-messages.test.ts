@@ -45,7 +45,12 @@ describe('the check of a message of SNS', () => {
     async (version) => {
       const { messages } = verifierOf()
 
-      for (const fields of [notification, confirmation, { ...notification, Subject: undefined }]) {
+      for (const fields of [
+        notification,
+        confirmation,
+        { ...confirmation, Type: 'UnsubscribeConfirmation' },
+        { ...notification, Subject: undefined }
+      ]) {
         const message = signedMessage(
           valid.privateKey,
           JSON.parse(JSON.stringify(fields)) as Record<string, string>,
@@ -135,6 +140,8 @@ describe('the check of a message of SNS', () => {
       'https://sns.eu-central-1.amazonaws.com:8443/SimpleNotificationService-0123456789abcdef.pem',
       'https://s3.eu-central-1.amazonaws.com/SimpleNotificationService-0123456789abcdef.pem',
       'https://sns.eu-central-1.amazonaws.com/other.pem',
+      `${TEST_CERTIFICATE_URL}?Action=GetEndpointAttributes&X-Amz-Signature=0`,
+      `${TEST_CERTIFICATE_URL}#fragment`,
       'https://sns.eu-central-1.amazonaws.com/',
       'not an address'
     ])
@@ -228,10 +235,14 @@ describe('the certificates of SNS fetched', () => {
 
     await expect(certificates.pemAt(TEST_CERTIFICATE_URL)).rejects.toThrow('403')
     await expect(certificates.pemAt(TEST_CERTIFICATE_URL)).rejects.toThrow('too big')
+    // A body that is no certificate is refused and not kept
+    fetched.mockImplementationOnce(() => Promise.resolve(new Response('not a certificate')))
+    await expect(certificates.pemAt(TEST_CERTIFICATE_URL)).rejects.toThrow()
+    await expect(certificates.pemAt(TEST_CERTIFICATE_URL)).resolves.toBe(valid.pem)
     for (let i = 0; i < 20; i += 1)
       await certificates.pemAt(`https://sns.eu-central-1.amazonaws.com/SimpleNotificationService-${String(i)}.pem`)
     await certificates.pemAt('https://sns.eu-central-1.amazonaws.com/SimpleNotificationService-0.pem')
-    expect(fetched).toHaveBeenCalledTimes(23)
+    expect(fetched).toHaveBeenCalledTimes(25)
   })
 })
 

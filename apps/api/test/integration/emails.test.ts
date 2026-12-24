@@ -207,7 +207,11 @@ describe('the emails of the notifications', () => {
     // A post with the password that is not a message of the topic signed by Amazon is refused, whatever it says
     await post(JSON.stringify({ Type: 'Notification', Message: JSON.stringify(event) }), BASIC, 403)
     await post(sns(event, 'arn:aws:sns:eu-central-1:999999999999:another'), BASIC, 403)
-    await post(sns(event).replace(/"Signature":"./, '"Signature":"x'), BASIC, 403)
+    await post(
+      sns(event).replace(/"Signature":"(.)/, (_all, first: string) => `"Signature":"${first === 'A' ? 'B' : 'A'}`),
+      BASIC,
+      403
+    )
     await post('not json', BASIC, 403)
     expect((await logOf('bounced')).entries).toHaveLength(0)
     await post(sns(event), BASIC)

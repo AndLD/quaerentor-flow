@@ -51,7 +51,7 @@ const SNS_HOST = /^sns\.[a-z]{2}(?:-[a-z]+)+-\d\.amazonaws\.com(?:\.cn)?$/
 /** The signing certificate's file, as AWS's own validator for Node.js takes it (https://github.com/aws/aws-js-sns-message-validator). */
 const CERTIFICATE_PATH = /^\/SimpleNotificationService-[A-Za-z0-9]+\.pem$/
 
-function isSnsAddress(address: string, path: RegExp | null): boolean {
+function isSnsAddress(address: string, path: RegExp | null, query: boolean): boolean {
   let url: URL
   try {
     url = new URL(address)
@@ -64,15 +64,16 @@ function isSnsAddress(address: string, path: RegExp | null): boolean {
     url.password === '' &&
     url.port === '' &&
     SNS_HOST.test(url.hostname) &&
-    (path === null || path.test(url.pathname))
+    (path === null || path.test(url.pathname)) &&
+    (query || (url.search === '' && url.hash === ''))
   )
 }
 
-/** The address of a certificate: https, a host of Amazon SNS alone, and no other path than a certificate's file. */
-export const isSnsCertificateUrl = (address: string): boolean => isSnsAddress(address, CERTIFICATE_PATH)
+/** The address of a certificate: https, a host of Amazon SNS alone, no other path than a certificate's file, and no query (a signed call of SNS's API is not one). */
+export const isSnsCertificateUrl = (address: string): boolean => isSnsAddress(address, CERTIFICATE_PATH, false)
 
 /** The address that confirms a subscription: https and a host of Amazon SNS alone, so a message cannot make the service call another. */
-export const isSnsConfirmationUrl = (address: string): boolean => isSnsAddress(address, null)
+export const isSnsConfirmationUrl = (address: string): boolean => isSnsAddress(address, null, true)
 
 /**
  * The string that SNS signed: each signed field of the message's type that it has, in the order below, as `Name\nValue\n`; Subject is left out

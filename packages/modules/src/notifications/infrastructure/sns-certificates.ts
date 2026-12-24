@@ -1,3 +1,4 @@
+import { X509Certificate } from 'node:crypto'
 import type { SnsCertificates } from '../application/sns-messages.js'
 
 /** A certificate is a kilobyte or two; what is bigger is not one. */
@@ -33,6 +34,8 @@ export class FetchedSnsCertificates implements SnsCertificates {
     const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), redirect: 'error' })
     if (!response.ok) throw new Error(`The signing certificate of SNS was not given: ${String(response.status)}`)
     const pem = await textOf(response)
+    // What is not a certificate is not kept: a body that is wrong once must not refuse the genuine messages for an hour
+    new X509Certificate(pem)
     if (this.kept.size >= MAX_KEPT) this.kept.delete(this.kept.keys().next().value as string)
     this.kept.set(url, { pem, at: this.now() })
     return pem
