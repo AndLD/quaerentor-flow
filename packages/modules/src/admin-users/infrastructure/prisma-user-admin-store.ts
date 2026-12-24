@@ -101,6 +101,8 @@ export class PrismaUserAdminStore implements UserAdminStore {
         serviceKeyUser: { select: { userId: true } },
         timeZone: true,
         testResidence: { select: { outside: true } },
+        mayPublish: true,
+        publishDeniedReason: true,
         legalAcceptances: {
           orderBy: [{ acceptedAt: 'asc' }, { document: 'asc' }, { id: 'asc' }],
           select: ACCEPTED_LEGAL_COLUMNS
@@ -113,12 +115,21 @@ export class PrismaUserAdminStore implements UserAdminStore {
       }
     })
     if (row === null) return null
+    const publishedBots = await this.database.botProfile.count({
+      where: { published: true, bot: { userId, deletedAt: null } }
+    })
     return {
       user: userOf(row),
       testClosed: row.testClosure !== null,
       serviceKeys: row.serviceKeyUser !== null,
       timeZone: row.timeZone,
       livesOutside: row.testResidence?.outside ?? null,
+      publishRight: {
+        mayPublish: row.mayPublish,
+        // A reason is told only while the right is taken
+        reason: row.mayPublish ? null : row.publishDeniedReason,
+        publishedBots
+      },
       legalAcceptances: acceptedLegalOf(row.legalAcceptances),
       bots: row.bots.map(({ id, name, state, pauseReason, updatedAt }) => {
         const reason = reasonOf(pauseReason)

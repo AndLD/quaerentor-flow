@@ -444,6 +444,33 @@ export {
   type ReviewLibraryEntry
 } from './admin/library.js'
 export {
+  ADMIN_BOTS_LIBRARY_PAGE_SIZE,
+  ADMIN_BOTS_LIBRARY_SHOW,
+  ADMIN_BOTS_LIBRARY_SORT,
+  ADMIN_LIBRARY_STATE,
+  HIGHEST_LIBRARY_PLACE,
+  LONGEST_BOTS_LIBRARY_SEARCH,
+  LONGEST_LIBRARY_REASON,
+  adminBotsLibraryListSchema,
+  adminBotsLibrarySearchSchema,
+  adminBotsLibraryStatisticsSchema,
+  adminHiddenBySchema,
+  adminLibraryBotSchema,
+  libraryPlaceSchema,
+  libraryReasonSchema,
+  publishRightSchema,
+  type AdminBotsLibraryList,
+  type AdminBotsLibrarySearch,
+  type AdminBotsLibraryShow,
+  type AdminBotsLibrarySort,
+  type AdminBotsLibraryStatistics,
+  type AdminLibraryBot,
+  type AdminLibraryState,
+  type LibraryPlace,
+  type LibraryReason,
+  type PublishRight
+} from './admin/bots-library.js'
+export {
   ADMIN_OUTLETS_PAGE_SIZE,
   adminBotSourceSchema,
   adminBotSourcesSchema,
@@ -871,6 +898,7 @@ export {
   type AuditSearch,
   type AuditTarget
 } from './access/audit.js'
+export { FIRST_SEARCH_BUDGET, googleNewsSourceOf } from './bots/google-news-source.js'
 export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
 export {
   startTestRunSchema,
@@ -918,6 +946,14 @@ export {
 } from './test-mode/setup-marks.js'
 export {
   BOT_IMAGE_FOLDER,
+  COPY_LIMIT,
+  copiedBotSchema,
+  copyCheckSchema,
+  copyPublicBotSchema,
+  type CopiedBot,
+  type CopyCheck,
+  type CopyLimit,
+  type CopyPublicBot,
   BOT_REVIEW_STATE,
   COVER_COLOR,
   MAX_PROFILE_DESCRIPTION_LENGTH,

@@ -211,6 +211,7 @@ describe('the tags on a user’s page', () => {
       testMode: { closed: false },
       serviceKeys: { on: false, regionHint: false },
       legalAcceptances: [],
+      publishRight: { mayPublish: true, reason: null, publishedBots: 0 },
       limits: { override: {}, usage: { botsUsed: 1, runsUsed: 1, limits: { bots: 1, runsPer24Hours: 2 } } }
     }) as unknown as AdminUserDetail
   const ALL = { tags: [VIP, PRESS] }
@@ -281,7 +282,11 @@ describe('the tags on a user’s page', () => {
     })
     renderIn(
       'uk',
-      <UserPanel detail={detail([])} timeZone="Europe/Kyiv" rights={{ manage: true, limits: false, security: false }} />
+      <UserPanel
+        detail={detail([])}
+        timeZone="Europe/Kyiv"
+        rights={{ manage: true, limits: false, security: false, library: false }}
+      />
     )
 
     fireEvent.click(await screen.findByRole('button', { name: 'Поставити Press цьому користувачу' }))

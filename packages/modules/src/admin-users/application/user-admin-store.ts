@@ -1,4 +1,4 @@
-import type { AcceptedLegal, BotState, PauseReason, UserTag } from '@quaerentor/contracts'
+import type { AcceptedLegal, BotState, PauseReason, PublishRight, UserTag } from '@quaerentor/contracts'
 import type { UserAccess } from '../../accounts/index.js'
 
 /** A user as the admin area reads them. */
@@ -55,6 +55,8 @@ export interface UserAdminStore {
     readonly livesOutside: boolean | null
     /** The versions of the legal pages the user accepted, the oldest first. */
     readonly legalAcceptances: readonly AcceptedLegal[]
+    /** The user's right to publish to the bots library, and how many of their bots are switched into it (task 25.7). */
+    readonly publishRight: PublishRight
   } | null>
   /**
    * Blocks an active user and pauses their active bots, as one change; false when the user is not active (or is not there), which changes nothing.

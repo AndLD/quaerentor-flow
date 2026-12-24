@@ -3,6 +3,7 @@ import { botSchema } from '../bots/bot.js'
 import { acceptedLegalSchema } from '../legal/legal.js'
 import { UNLIMITED } from '@quaerentor/kernel/terms'
 import { usageSchema } from '../plans/limits.js'
+import { publishRightSchema } from './bots-library.js'
 import { USER_TAGS_FILTER_MAX, userTagSchema } from './user-tags.js'
 
 // The users in the admin area (task 13.3): the list with a search, a user's page with their bots and usage, the block, and the raised limits.
@@ -100,7 +101,9 @@ export const adminUserDetailSchema = z.object({
     regionHint: z.boolean()
   }),
   /** The versions of the legal pages the user accepted, the oldest first; none for a user who has accepted nothing. */
-  legalAcceptances: z.array(acceptedLegalSchema)
+  legalAcceptances: z.array(acceptedLegalSchema),
+  /** Whether the user may publish bots to the bots library (task 25.7), and the reason when an admin took the right. */
+  publishRight: publishRightSchema
 })
 
 export type UserCursor = z.infer<typeof userCursorSchema>

@@ -105,7 +105,8 @@ export class UserAdmin {
         on: found.serviceKeys,
         regionHint: inRefusedRegion(found.timeZone) || found.livesOutside === false
       },
-      legalAcceptances: [...found.legalAcceptances]
+      legalAcceptances: [...found.legalAcceptances],
+      publishRight: found.publishRight
     }
   }
 

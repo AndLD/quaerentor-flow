@@ -15,6 +15,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { bodyOf, fieldsOf, LimitFields } from '@/components/admin/limit-fields'
 import { LimitPresetsCard } from '@/components/admin/limit-presets-card'
+import { PublishRightCard } from '@/components/admin/publish-right-card'
 import { UserSecurityCard } from '@/components/admin/user-security-card'
 import { UserTagsCard } from '@/components/admin/user-tags-card'
 import { createApiClient } from '@/lib/api/client'
@@ -28,6 +29,8 @@ export interface UserRights {
   readonly manage: boolean
   readonly limits: boolean
   readonly security: boolean
+  /** May take a user's right to publish to the bots library, and give it back (task 25.7). */
+  readonly library: boolean
 }
 
 /** A user's page: who they are, their bots and usage, the block, and the limits an admin raised for them. */
@@ -123,6 +126,13 @@ export function UserPanel({
       </SettingsCard>
       <AccessCard detail={detail} canManage={rights.manage} onChanged={setDetail} />
       {rights.security && <UserSecurityCard user={user} />}
+      <PublishRightCard
+        detail={detail}
+        canManage={rights.library}
+        onChanged={(publishRight) => {
+          setDetail((current) => ({ ...current, publishRight }))
+        }}
+      />
       <TestModeCard detail={detail} canChange={rights.limits} onChanged={setDetail} />
       <ServiceKeysCard detail={detail} canChange={rights.limits} onChanged={setDetail} />
       {rights.limits && (

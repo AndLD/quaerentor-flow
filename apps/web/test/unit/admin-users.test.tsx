@@ -94,7 +94,8 @@ const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail
   limits: { usage, override },
   testMode: { closed: false },
   serviceKeys: { on: false, regionHint: false },
-  legalAcceptances: []
+  legalAcceptances: [],
+  publishRight: { mayPublish: true, reason: null, publishedBots: 0 }
 })
 const params = (userId = OTHER): Promise<{ locale: string; userId: string }> =>
   Promise.resolve({ locale: 'en', userId })

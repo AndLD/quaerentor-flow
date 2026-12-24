@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ConflictException,
   ForbiddenException,
   Get,
   Header,
@@ -21,6 +22,10 @@ import {
   type BotImageSlot,
   botImageSlotSchema,
   type BotProfile,
+  type CopiedBot,
+  type CopyCheck,
+  type CopyPublicBot,
+  copyPublicBotSchema,
   type LibraryPage,
   type LibrarySearch,
   librarySearchSchema,
@@ -34,8 +39,10 @@ import {
 import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, rethrowAccountError, SignedIn, type User } from '../../accounts/index.js'
 import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
+import { botRefusal } from '../../bots/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { LIBRARY_LIST, type LibraryList } from '../application/library-list.js'
+import { BOT_COPIER, type BotCopier, COPY_FAILURE } from '../application/bot-copier.js'
 import { BOTS_LIBRARY, type BotsLibrary, PROFILE_FAILURE, type ProfileFailure } from '../application/bots-library.js'
 
 const REFUSAL_MESSAGE = {
@@ -192,5 +199,49 @@ export class TagSuggestionsController {
   @Header('Cache-Control', 'no-store')
   read(@CurrentUser() user: User): Answer<TagSuggestions> {
     return this.library.tagSuggestions(user.id)
+  }
+}
+
+/**
+ * The copy of a public bot to the signed-in user (the routes `checkPublicBotCopy` and `copyPublicBot`): what the plan says of it before it is made, and the
+ * copy itself. A bot that is not public is not found, whoever asks.
+ */
+@Controller('bots-library/bots')
+@UseGuards(SignedIn)
+export class CopyBotController {
+  constructor(@Inject(BOT_COPIER) private readonly copier: BotCopier) {}
+
+  @Get(':botId/copy')
+  @Header('Cache-Control', 'no-store')
+  check(@CurrentUser() user: User, @Param('botId') botId: string): Answer<CopyCheck> {
+    return this.copier.check(user.id, botId).then((check) => {
+      if (check === null) throw new NotFoundException('No such bot')
+      return check
+    })
+  }
+
+  @Post(':botId/copy')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  copy(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(copyPublicBotSchema)) body: CopyPublicBot
+  ): Answer<CopiedBot> {
+    return this.copier.copy(user, botId, body.id).then((result) => {
+      if (result.ok) return result.value
+      if (typeof result.error === 'object') throw botRefusal(result.error)
+      if (result.error === COPY_FAILURE.NotFound) throw new NotFoundException('No such bot')
+      if (result.error === COPY_FAILURE.Own) {
+        throw new ConflictException({
+          code: API_ERROR_CODE.OwnBotCopy,
+          message: 'This bot is yours: copy it in the cabinet'
+        })
+      }
+      throw new UnprocessableEntityException({
+        code: API_ERROR_CODE.BotNotCopyable,
+        message: 'What the public sees of this bot does not make a bot that works'
+      })
+    })
   }
 }

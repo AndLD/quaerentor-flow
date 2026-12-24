@@ -53,7 +53,8 @@ export class MemoryUserAdmin implements UserAdminStore {
             serviceKeys: this.serviceKeys.has(userId),
             timeZone: this.timeZones.get(userId) ?? 'UTC',
             livesOutside: this.livesOutside.get(userId) ?? null,
-            legalAcceptances: this.acceptances.get(userId) ?? []
+            legalAcceptances: this.acceptances.get(userId) ?? [],
+            publishRight: { mayPublish: true, reason: null, publishedBots: 0 }
           }
         : null
     )
