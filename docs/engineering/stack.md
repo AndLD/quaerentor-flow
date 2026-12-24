@@ -194,7 +194,7 @@ configuration. The fixtures of the external services are recorded answers, commi
 **The web app** (`apps/web`, [record 0007](../development-plan/cross-cutting/decisions/0007-the-web-application.md)): Jest with Testing
 Library in jsdom, compiled by `next/jest`, under `apps/web/test/unit/`; its end-to-end specs under `apps/web/e2e/` run Playwright against the
 built app at a desktop's and a phone's (360 pixels) width. On a developer's machine Playwright drives the installed Chrome; CI installs
-Chromium (job `apps/web end-to-end`). The specs run against the real API: `npm run e2e -w apps/web` builds the API and what it needs, and Playwright
+Chromium (the jobs `apps/web end-to-end`, one for each part of the specs). The specs run against the real API: `npm run e2e -w apps/web` builds the API and what it needs, and Playwright
 starts three processes (`apps/web/playwright.config.ts`): the backend (`apps/api/test/e2e/support/backend.mjs`: PostgreSQL and Redis in
 containers, the stub of Cognito of the API's tests run by Node's type stripping, the built API with a random `SESSIONS_KEY`), the built web app,
 and an edge of a few lines (`apps/web/e2e/support/edge.mjs`) that gives the browser one origin as Caddy does, `/api/*` to the API and the rest
@@ -202,10 +202,13 @@ to the web app. The backend needs Docker; a spec makes its own accounts with a u
 The backend also starts the built runner for a runner group of its own, with one local server in place of Tavily, Gemini and Telegram (`apps/api/test/e2e/support/run-services.mjs`): a spec that needs a real run moves its bot into that group; every other bot is not run.
 
 **CI** (`.github/workflows/ci.yml`): `static checks` (lint, which runs ESLint once for each workspace and once for the rest of the repository with `tools/lint/eslint-by-workspace.mjs`, so that its peak memory stays near 2.4 GB instead of 4.7 GB; typecheck, boundaries, the deployment scripts and the compose file, the
-documentation checks); a test job with the coverage gate for each workspace of the service, listed from the profile's coverage packages, on
-Node.js 24, and `packages/bot tests` and `packages/bot end-to-end` on Node.js 22 (the frozen reference keeps its image on 22); the end-to-end jobs of the bot and of the web app; `infrastructure` (the Terraform files, formatted, validated and tested without an account by Terraform and by OpenTofu); `container image` (the bot) and
-`service stack`, which builds the service's images and starts the whole stack under Docker and under Podman. The required check `verify`
-waits for every one of them and holds each changed file to the gate, so a new job is required once `verify` needs it.
+documentation checks, and `tools/web-e2e-parts/check.mjs`, which lists the web's end-to-end tests whole and by part and fails when a test is in no part or in two, or when a job is not among the needs of `verify`); a test job with the coverage gate for the service's workspaces, listed from the profile's coverage packages, on
+Node.js 24: `packages/modules` in a job of its own and the other workspaces in one (`the other workspaces tests`), a step for each, so that a failure names the workspace; `packages/bot (tests, end-to-end, image)` on Node.js 22 (the frozen reference keeps its image on 22), one step for each check; `apps/web end-to-end` in four jobs, one for each part of
+`apps/web/e2e/parts.json` (`ordinary-1` to `ordinary-3`, and `alone`, the specs that run by themselves); `infrastructure` (the Terraform files, formatted, validated and tested without an account by Terraform and by OpenTofu, a step each); `service stack`, which builds the service's images and starts the whole stack under Docker and under Podman;
+and `service deployment`, the rehearsal of the deployment under Podman on both platforms, in two scenarios on each (`release`, `server`; `deploy/service/server/rehearsal.sh podman <scenario>`). The required check `verify`
+waits for every one of them and holds each changed file to the gate, so a new job is required once `verify` needs it, and a part that fails, is cancelled or did not run turns it red. A push to `develop` runs no job: the ruleset wants a pull request up to date with it, so what is merged has just passed as the same tree.
+
+**The parts of the web's end-to-end specs** (I-192): `E2E_PART` names one (`apps/web/playwright.config.ts`); with none, `npm run e2e -w apps/web` runs everything in the order of before, the ordinary projects and then the chain of the specs that run by themselves. An ordinary part runs the specs that `parts.json` lists for it, and the last one every spec that no other part lists, so a new spec is run without anyone adding it to a list. `alone` runs the chain with no ordinary project before it. CI keeps the report of each part (the artifact `e2e-report-<part>`, 14 days), which says what each spec took: balance the lists by it when a part falls behind the others.
 
 ## 5. Definition of done: stack items
 

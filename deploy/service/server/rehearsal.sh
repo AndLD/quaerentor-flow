@@ -2,10 +2,17 @@
 # A rehearsal of the deployment on this machine (CI runs it under Podman): the images are built, pushed to a registry that lives for the run,
 # and service.sh deploys them as it would on a server, with the domain rehearsal.localhost (Caddy's own certificates) and a database in a
 # container. It deploys, admits a person, deploys again, rolls back, sees a broken release give way to the one before, and stands by.
-#   deploy/service/server/rehearsal.sh docker|podman      (from the repository root; needs the ports 80, 443, 5055 and 5433 free)
+#   deploy/service/server/rehearsal.sh docker|podman [release|server]    (from the repository root; needs the ports 80, 443, 5055 and 5433 free)
+# With no part it does everything, in this order. CI runs the two parts as jobs of their own (I-192), each after the images and the first
+# deployment: `release` admits a person, deploys a second release and goes back, and sees a broken release give way; `server` stands by,
+# stops and starts the service, and has the watch read the certificate and the containers.
 # It removes what it made: containers, the volumes of the project quaerentor-server and its folder.
 set -euo pipefail
-runtime="${1:?usage: rehearsal.sh docker|podman}"
+runtime="${1:?usage: rehearsal.sh docker|podman [release|server]}"
+part="${2:-all}"
+case "$part" in all | release | server) ;; *) echo "rehearsal: the part is release or server, not $part" >&2; exit 2 ;; esac
+# Whether the part in hand has this scenario
+wants() { [ "$part" = all ] || [ "$part" = "$1" ]; }
 work="$(mktemp -d)"
 host=host.containers.internal
 if [ "$runtime" = docker ]; then
@@ -123,6 +130,7 @@ step 'the first deployment'
 deploy "$good"
 answers
 told "text=🟢 🚀 DEPLOYED .*: [0-9].* ($(printf %.12s "$commit"))"
+if wants release; then
 step 'the waiting list is on, and a person of it is let in with raised limits'
 psql() { "$runtime" exec rehearsal-database psql -U news -d news -tAc "$1"; }
 [ "$(psql 'select waiting_list from sign_up_settings')" = t ]
@@ -140,6 +148,8 @@ if SERVICE_WAIT_SECONDS=90 deploy "postgresql://news:wrong@$host:5433/news"; the
 fi
 told 'text=🔴 ↩️ DEPLOYMENT FAILED .*; running now: '
 answers
+fi
+if wants server; then
 step 'standing by: no runner, plain HTTP on this machine only; then the address arrives'
 # A server that serves the website refuses to stand by: this one is made a new server first
 if deploy "$good" --standby; then
@@ -159,7 +169,24 @@ if service rollback; then
 fi
 answers
 step 'stop and start'
+began="$(date +%s)"
 service stop
+echo "rehearsal: the service stopped in $(($(date +%s) - began)) seconds"
+# Each of them ended at the stop signal, none was killed after the grace period (code 137), which the API and the runner were until I-192:
+# 0 is an end of its own, 143 a death by SIGTERM at once (the web's server). The API and the web fail the rehearsal. The runner is told in a
+# warning: on one run in about five it still took more than the grace period, for a cause that is not found (I-192), and a check that fails by chance
+# is no gate
+for container in api runner web; do
+  name="quaerentor-server-$container-1"
+  code="$("$runtime" inspect --format '{{.State.ExitCode}}' "$name")"
+  echo "rehearsal: the container $container ended with code $code at the stop: $("$runtime" inspect --format 'started {{.State.StartedAt}}, finished {{.State.FinishedAt}}, out of memory {{.State.OOMKilled}}' "$name")"
+  if [ "$code" != 0 ] && [ "$code" != 143 ]; then
+    echo "rehearsal: the container $container did not end at the stop signal: it was killed after the grace period (137)?" >&2
+    "$runtime" logs --tail 30 "$name" 2>&1 | cut -c1-300 || true
+    [ "$container" = runner ] && [ "$code" = 137 ] && { echo "::warning::the runner was killed after the grace period at the stop, I-192"; continue; }
+    exit 1
+  fi
+done
 service up
 answers
 step 'the watch reads the certificate that the proxy serves'
@@ -176,4 +203,5 @@ told "text=🔴 🌐 ALARM .*certificate of $domain was not renewed, it has ende
 rm -f "$SERVICE_ROOT"/state/notice-*
 step 'the watch against these containers'
 "$work/clone/deploy/service/server/watch-rehearsal.sh" "$runtime"
+fi
 step 'done'
