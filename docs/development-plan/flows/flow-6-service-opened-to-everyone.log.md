@@ -1936,3 +1936,36 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-180
 - **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-24-I-180` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 24
+
+### 2026-12-24 11:53 — step 10b ended: partial
+- **Unit:** I-180
+- **Status:** done at 11:25, #654 merged (286ce95e), its tree equal to its branch, 20 checks green
+- **Deviation:** none
+
+### 2026-12-24 11:53 — step 10b ended: done
+- **Unit:** I-179
+- **Status:** done, #653 merged (77048e5d), its tree equal to its branch, 20 checks green. The unreadable state of a bot was not looked at in a browser: the end-to-end suite cannot store settings that the API refuses.
+- **Deviation:** none. The lint failure of `prisma-run-repository.ts` that the worker names is no defect of `develop`: from the repository's root, as the gates run it, the file passes.
+- **Usage after:** 5-hour 2% (resets 2026-12-24T14:10Z) · weekly 42% (resets 2026-12-29T07:00Z). The weekly window moved by 2% against 0.8% estimated, the orchestrator's own turns and its compaction included; whole percents are coarse here, so it is noted and stops nothing.
+
+### 2026-12-24 11:54 — decision D1: the topic of the emails' events is set by its full ARN, and a secret without it is refused
+- **Question:** I-180: the topic's bare name or its ARN; and may the route run with the secret alone?
+- **Choice:** the ARN, `EMAIL_EVENTS_TOPIC_ARN`; the secret and the topic only together · **Decided by:** the worker, kept by the orchestrator (seamless). The recommendations stood under a line without a heading mark, so they were seen before this pick.
+- **Why:** a topic of the same name in another account of AWS would pass by its name. Production sets neither yet, so nothing breaks. The owner's list names the setting (identity, section 12, steps 7 and 12).
+
+### 2026-12-24 11:54 — decision D1: what a bot that cannot be read does
+- **Question:** I-179: which stored settings are read all the same, and does the alarm tell when the bot can be read again?
+- **Choice:** a field that the version does not know is left out and logged; an unknown value, a missing field or a refused rule leaves the bot out, marked, and told once to the admins. No "ended" message · **Decided by:** the worker, kept by the orchestrator (seamless); its recommendations were seen before this pick, as above
+- **Why:** a default can stand for a field, but nothing can stand for a value. The rule for the next notes is in the [guide of the releases](../../operations/releasing.md).
+
+### 2026-12-24 11:55 — decision D0: wave 24 done; wave 25 started: 10c
+- **Units:** 10c
+- **Gate:** 2% and 42% used; 3.4% and 0.7% estimated; GO
+- **Executor:** cli: the app refused the session, since this turn began with an automated event
+- **Orchestrator:** its context is at 21% after a compaction
+
+### 2026-12-24 11:55 — step 10c started
+- **Unit:** 10c
+- **Executor:** cli, the fallback of session: the app starts sessions only on the owner's own words · **Worker:** `flow-6-row-25-cut` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 2% (resets 2026-12-24T14:10Z) · weekly 42% (resets 2026-12-29T07:00Z)
+- **Wave:** row 25
