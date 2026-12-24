@@ -2017,3 +2017,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-24 14:10 — decision D3: the review of public bots goes by plan and by tags
 - **Choice:** a value for unpaid users, one for paid users, and rules by tags above both; 25.10 grows to 5 SP and needs 13.20, which its row follows already. Step 10b has 68 SP left; wave 25 still waits for the owner's word · **Decided by:** the owner; which rule holds when several fit, by the orchestrator (the [log of phase 25](../phases/phase-25-bots-library/log.md))
+
+### 2026-12-24 14:14 — decision D2: two hidden prerequisites of phase 25 are out of their rows
+- **Question:** the owner asked whether the map is right. The check passed, but it reads the `Needs` alone, and two tasks leaned on work of their own row in their text.
+- **Choice:** 25.7 shows the likes and the copies that 25.5 and 25.6 of its row make: 25.1 now makes their tables and the reader of the counts. 25.9 looks over the whole phase, so it needs 25.8 and 25.10 too and has row 29 alone; the cut is row 30 · **Decided by:** orchestrator (seamless)
