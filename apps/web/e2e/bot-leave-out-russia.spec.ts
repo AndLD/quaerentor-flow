@@ -6,7 +6,6 @@ import { makeBot, noOverflow } from './support/bots'
 // on the page of sources, where the blocked sites take a whole ending too.
 
 const WORDS = {
-  elsewhere: 'Ні, я живу деінде',
   sentence: 'За чим ви хочете стежити?',
   ask: 'Запропонувати бота',
   proposal: 'Ваш бот, як його запропоновано',
@@ -29,10 +28,13 @@ interface SavedBot {
 const botOf = async (page: Page, id: string): Promise<SavedBot> =>
   (await (await page.request.get(`/api/bots/${id}`)).json()) as SavedBot
 
+/** The proposal of a bot from a sentence in Russian, on the user's own key of the model, so that no test run spends the service's. */
 async function proposeInRussian(page: Page): Promise<ReturnType<Page['getByRole']>> {
-  await page.goto('/uk/app/welcome')
+  expect((await page.request.put('/api/account/keys/gemini', { data: { key: 'stub-key-of-the-model' } })).ok()).toBe(
+    true
+  )
+  await page.goto('/uk/app/bots')
   const card = page.getByRole('region', { name: 'Напишіть, за чим хочете стежити' })
-  await card.getByRole('button', { name: WORDS.elsewhere }).click()
   await card.getByLabel(WORDS.sentence).fill('Новости о новых электростанциях')
   await card.getByRole('button', { name: WORDS.ask }).click()
   await expect(card.getByText(WORDS.proposal)).toBeVisible({ timeout: 30_000 })
@@ -61,10 +63,10 @@ test.describe('the option to leave out media from Russia, for a user from Ukrain
     await noOverflow(page)
 
     await card.getByLabel('Назва', { exact: true }).fill('Моя энергия')
-    await card.getByRole('button', { name: /Запустити безкоштовний тест|Створити бота/ }).click()
-    await page.waitForURL(/\/app\/(bots|welcome)/)
+    await card.getByRole('button', { name: WORDS.make }).click()
+    await page.waitForURL(/\/app\/bots\/[0-9a-f-]{36}$/)
 
-    const bots = (await (await page.request.get('/api/bots')).json()) as { id: string }[]
+    const { bots } = (await (await page.request.get('/api/bots')).json()) as { bots: { id: string }[] }
     const bot = await botOf(page, bots[0]?.id ?? '')
     expect(bot.configuration.sources.leaveOutRussia).toBe(true)
     expect(bot.configuration.sources.blocked).toEqual(['spam.example', '.su'])
