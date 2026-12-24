@@ -70,7 +70,7 @@ flowchart LR
   api -- "ports" --> idp["Cognito, SES, object storage"]
 ```
 
-- **Modules by bounded context:** `accounts`, `account-data`, `access`, `bots`, `runs`, `search`, `writing`, `publishing`, `library`, `plans`, `notifications`,
+- **Modules by bounded context:** `accounts`, `account-data`, `access`, `bots`, `bots-library`, `runs`, `search`, `writing`, `publishing`, `library`, `plans`, `notifications`,
   `site`, `operations`; `billing`, `support` and `referrals` come later. Each module has the four layers below (`domain`, `application`,
   `infrastructure`, `interfaces`) with the same direction of imports, and exports one public entry (its facade, events and contracts).
 - A module imports another only through that entry; the apps import only the modules' entries; the kernel is imported by all. A fact another
@@ -110,6 +110,8 @@ A signed-in person's own calls to the pool (a new email and its code, the passwo
 `deploy/terraform/identity`, for Terraform and OpenTofu ([guide](../operations/identity.md)); its test files run over mock providers in CI. The servers, the network and the bucket of the files in Oracle are `deploy/terraform/hosting`, made the same way ([guide](../operations/hosting.md)).
 
 **The files** ([record 0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#files-t16)): the users' avatars are behind the `FileStorage` port of `accounts`, with `S3FileStorage` (the only importer of the AWS SDK's S3 client, path-style and with the checksums only where required, because Oracle's Object Storage is S3-compatible and not AWS) and `NoFileStorage` when `FILES_*` is not set. The store keeps the object's key (`avatars/<id>.jpg`), never an address; the API serves `/api/files/avatars/<id>.jpg` itself, with no sign-in, under long cache headers. The tests run against a stub of the bucket, `packages/modules/test/support/accounts/s3-stub.ts`, which `apps/api/test/e2e/support/backend.mjs` runs beside the stub of the pool.
+
+**The bots library** (task 25.1): the `bots-library` module keeps a bot's public profile (`bot_profiles`), the likes and the copies (`bot_likes`, `bot_copies`) and the one rule of when a bot is public, which `isPublic` states in code and `publicBotWhere` states as the filter of the store, held together by an integration test over every combination of its facts. The public view is built in one place, `publicBotOf`, field by field from a list of what may be shown, and an open route answers nothing else; the sources it shows come from the library module's `PublicSources`, the ones the library suggests to every bot. The counts of likes and copies have one reader, `LibraryCounts`. The tags of a bot are in its configuration and are mirrored, in lower case, in `bots.tag_keys`, which the saves of the bots module keep.
 
 **The queue** ([record 0004](../development-plan/cross-cutting/decisions/0004-the-queue.md)): the `JobQueue` port of `packages/kernel`, with
 `BullMqJobQueue` (the only importer of BullMQ and ioredis) and `InMemoryJobQueue` for unit tests, both of `packages/modules/src/queue/`. A

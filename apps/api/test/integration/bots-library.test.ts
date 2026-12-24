@@ -1,0 +1,370 @@
+import { readFileSync } from 'node:fs'
+import type { INestApplication } from '@nestjs/common'
+import {
+  API_ERROR_CODE,
+  apiErrorSchema,
+  botProfileSchema,
+  botSchema,
+  publicBotSchema,
+  type Bot
+} from '@quaerentor/contracts'
+import type { Database } from '@quaerentor/modules/database'
+import { createApp } from '../../src/create-app.js'
+import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
+import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
+import { testServices } from '../support/services.js'
+import { signedIn, stubIdentity, type SignedInUser } from '../support/signed-in.js'
+import { createTestDatabase } from './support/test-database.js'
+
+const owner = JSON.parse(
+  readFileSync(
+    new URL('../../../../packages/contracts/test/fixtures/owner-configuration.json', import.meta.url),
+    'utf8'
+  )
+) as Record<string, unknown>
+const withTags = { ...owner, tags: ['News', 'Ukraine'] }
+
+/** What no answer of the public routes may hold, whatever the bot: the channel, the data requests, the keys, the owner. */
+const NEVER = ['owner_channel', 'NBUStatService', 'bank.gov.ua', 'fixedItems', 'secretHeaders', 'channel', 'tokens']
+
+interface LibraryRow {
+  readonly id: string
+  readonly kind: string
+  readonly address: string
+  readonly name: string
+  readonly visibility: string
+  readonly addedBy: string
+  readonly createdAt: Date
+  readonly updatedAt: Date
+}
+
+describe("the API's bots library (task 25.1)", () => {
+  let app: INestApplication
+  let url: string
+  let database: Database
+  let drop: () => Promise<void>
+  let ANN: SignedInUser
+  let BOB: SignedInUser
+  const cognito = new CognitoStub()
+
+  async function call(
+    user: SignedInUser | null,
+    method: string,
+    path: string,
+    body?: unknown
+  ): Promise<{ status: number; body: unknown; text: string; headers: Headers }> {
+    const response = await fetch(`${url}/api${path}`, {
+      method,
+      headers: { 'content-type': 'application/json', ...(user && { cookie: user.cookie }) },
+      ...(body !== undefined && { body: JSON.stringify(body) })
+    })
+    const text = await response.text()
+    return { status: response.status, body: JSON.parse(text) as unknown, text, headers: response.headers }
+  }
+
+  const create = async (user: SignedInUser): Promise<Bot> =>
+    botSchema.parse(
+      (
+        await call(user, 'POST', '/bots', {
+          name: 'News',
+          configuration: { ...withTags, language: 'uk', timeZone: 'Europe/Kyiv' }
+        })
+      ).body
+    )
+
+  beforeAll(async () => {
+    const test = await createTestDatabase('api_bots_library')
+    database = test.database
+    drop = test.drop
+    await cognito.start()
+    app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito) }))
+    await app.listen(0)
+    url = await app.getUrl()
+    ANN = await signedIn(url, cognito, 'ann@example.com')
+    BOB = await signedIn(url, cognito, 'bob@example.com')
+    await raiseLimits(database, ANN.id)
+    await raiseLimits(database, BOB.id)
+  })
+
+  beforeEach(async () => {
+    await database.botProfile.deleteMany()
+    await database.botVersion.deleteMany()
+    await database.bot.deleteMany()
+    await database.user.update({
+      where: { id: ANN.id },
+      data: { name: 'Ann Smith', avatarKey: null, mayPublish: true, publishDeniedReason: null }
+    })
+  })
+
+  afterAll(async () => {
+    await app.close()
+    await cognito.stop()
+    await drop()
+  })
+
+  it('keeps the profile of a bot to its owner, and needs a sign-in', async () => {
+    const bot = await create(ANN)
+
+    expect((await call(null, 'GET', `/bots/${bot.id}/profile`)).status).toBe(401)
+    expect((await call(null, 'PUT', `/bots/${bot.id}/profile`, { published: true })).status).toBe(401)
+    expect((await call(BOB, 'GET', `/bots/${bot.id}/profile`)).status).toBe(404)
+    expect((await call(BOB, 'PUT', `/bots/${bot.id}/profile`, { published: true })).status).toBe(404)
+    expect((await call(ANN, 'GET', '/bots/not-an-id/profile')).status).toBe(404)
+    expect(await database.botProfile.count()).toBe(0)
+  })
+
+  it('shows an owner a profile that is not published, with nothing set, until they change it', async () => {
+    const bot = await create(ANN)
+
+    expect(botProfileSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}/profile`)).body)).toMatchObject({
+      botId: bot.id,
+      published: false,
+      public: false,
+      anonymous: false,
+      authorName: 'Ann Smith',
+      mayPublish: true
+    })
+  })
+
+  it('refuses a body that sets what the admins set, or nothing', async () => {
+    const bot = await create(ANN)
+
+    for (const body of [
+      {},
+      { blockedReason: 'no' },
+      { review: 'approved' },
+      { promoted: true },
+      { coverColor: 'nope' }
+    ]) {
+      expect((await call(ANN, 'PUT', `/bots/${bot.id}/profile`, body)).status).toBe(400)
+    }
+  })
+
+  it('shows no bot to the public before its user publishes it, and the same answer for a bot that is not there', async () => {
+    const bot = await create(ANN)
+    const unknown = '00000000-0000-4000-8000-0000000000ff'
+
+    const hidden = await call(null, 'GET', `/bots-library/bots/${bot.id}`)
+    const missing = await call(null, 'GET', `/bots-library/bots/${unknown}`)
+
+    expect(hidden.status).toBe(404)
+    expect(missing.status).toBe(404)
+    expect(hidden.body).toEqual({ ...(missing.body as object) })
+    expect((await call(null, 'GET', '/bots-library/bots/not-an-id')).status).toBe(404)
+  })
+
+  it('shows a published bot to everyone with its author, its tags and what may be shown of its settings, and never anything private', async () => {
+    const bot = await create(ANN)
+    const published = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, {
+      published: true,
+      description: 'Daily news. Write to https://t.me/ownerchannel?start=KEY',
+      coverColor: 'teal'
+    })
+    expect(published.status).toBe(200)
+    expect(botProfileSchema.parse(published.body)).toMatchObject({ published: true, public: true, coverColor: 'teal' })
+
+    for (const visitor of [null, BOB, ANN]) {
+      const read = await call(visitor, 'GET', `/bots-library/bots/${bot.id}`)
+      const view = publicBotSchema.parse(read.body)
+
+      expect(read.status).toBe(200)
+      expect(read.headers.get('cache-control')).toBe('no-store')
+      expect(view).toMatchObject({
+        id: bot.id,
+        name: 'News',
+        tags: ['News', 'Ukraine'],
+        language: 'uk',
+        likes: 0,
+        promoted: false,
+        author: { name: 'Ann Smith', avatar: null },
+        coverColor: 'teal'
+      })
+      expect(view.description).toBe('Daily news. Write to t.me')
+      expect(view.settings.schedule).toEqual({ times: ['07:00', '16:00'], timeZone: 'Europe/Kyiv' })
+      expect(view.settings.topics.length).toBeGreaterThan(0)
+      expect(view.settings.templates).toHaveLength(1)
+      for (const word of NEVER) expect(read.text).not.toContain(word)
+      for (const private_ of ['ann@example.com', ANN.id, 'KEY']) expect(read.text).not.toContain(private_)
+    }
+  })
+
+  it('shows the sources that the library suggests, cut to their place, and never a private one or one that was rejected', async () => {
+    const bot = await create(ANN)
+    const at = new Date('2026-12-24T10:00:00Z')
+    const entry = (name: string, visibility: string, address: string, kind = 'feed'): LibraryRow => ({
+      id: crypto.randomUUID(),
+      kind,
+      address,
+      name,
+      visibility,
+      addedBy: ANN.id,
+      createdAt: at,
+      updatedAt: at
+    })
+    const entries = [
+      entry('Open feed', 'approved', 'https://open.example/rss?apikey=SECRETKEY'),
+      entry('Open site', 'approved', 'open.example', 'domain'),
+      entry('Draft feed', 'approved', 'https://draft.example/rss'),
+      entry('Private feed', 'private', 'https://private.example/rss'),
+      entry('Rejected feed', 'rejected', 'https://rejected.example/rss')
+    ]
+    // The bot reads the open feed in its live settings; the draft feed is in the table of the library only
+    const stored = (await database.botVersion.findFirstOrThrow({ where: { botId: bot.id } })).configuration as {
+      sources: { sources: unknown[] }
+    }
+    stored.sources.sources.push({
+      id: 'open',
+      kind: 'rss',
+      enabled: true,
+      maxCandidates: 10,
+      feeds: [{ domain: 'open.example', url: 'https://open.example/rss?apikey=SECRETKEY' }]
+    })
+    await database.botVersion.updateMany({ where: { botId: bot.id }, data: { configuration: stored as never } })
+    await database.libraryEntry.createMany({ data: entries })
+    await database.libraryUse.createMany({
+      data: entries.map(({ id }) => ({ botId: bot.id, entryId: id, createdAt: at }))
+    })
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+
+    const read = await call(null, 'GET', `/bots-library/bots/${bot.id}`)
+
+    expect(publicBotSchema.parse(read.body).settings.sources).toEqual(
+      expect.arrayContaining([
+        { kind: 'domain', address: 'open.example', name: 'Open site' },
+        { kind: 'feed', address: 'https://open.example/rss', name: 'Open feed' }
+      ])
+    )
+    expect(publicBotSchema.parse(read.body).settings.sources).toHaveLength(2)
+    for (const word of ['SECRETKEY', 'private.example', 'rejected.example', 'draft.example'])
+      expect(read.text).not.toContain(word)
+    await database.libraryUse.deleteMany()
+    await database.libraryEntry.deleteMany()
+  })
+
+  it('names nobody of a bot published anonymously: not the name, not the account, and the owner is told what it shows', async () => {
+    const bot = await create(ANN)
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true, anonymous: true })
+
+    const read = await call(null, 'GET', `/bots-library/bots/${bot.id}`)
+
+    expect(publicBotSchema.parse(read.body).author).toBeNull()
+    for (const word of ['Ann', 'ann@', ANN.id, 'avatar']) expect(read.text).not.toContain(word)
+    expect(botProfileSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}/profile`)).body).anonymous).toBe(true)
+  })
+
+  it('does not tie two bots of one author when both are anonymous: nothing of them is the same but what the bots have alike', async () => {
+    const first = await create(ANN)
+    const second = await create(ANN)
+    for (const bot of [first, second])
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true, anonymous: true })
+
+    const [one, two] = await Promise.all(
+      [first, second].map(async ({ id }) =>
+        publicBotSchema.parse((await call(null, 'GET', `/bots-library/bots/${id}`)).body)
+      )
+    )
+
+    expect(one?.author).toBeNull()
+    expect(two?.author).toBeNull()
+    expect(JSON.stringify(one)).not.toContain(ANN.id)
+    expect(JSON.stringify(two)).not.toContain(ANN.id)
+  })
+
+  it('asks a user with no name for one, and lets them publish anonymously instead; an email never takes its place', async () => {
+    const bot = await create(ANN)
+    await database.user.update({ where: { id: ANN.id }, data: { name: null } })
+
+    const refused = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+
+    expect(refused.status).toBe(422)
+    expect(apiErrorSchema.parse(refused.body).code).toBe(API_ERROR_CODE.AuthorNameMissing)
+    expect((await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true, anonymous: true })).status).toBe(200)
+    expect(publicBotSchema.parse((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).body).author).toBeNull()
+  })
+
+  it('takes a bot out at once when its user switches it off, and when it is deleted', async () => {
+    const bot = await create(ANN)
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: false })
+    expect((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).status).toBe(404)
+
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+    expect((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).status).toBe(200)
+    await call(ANN, 'DELETE', `/bots/${bot.id}`)
+    expect((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).status).toBe(404)
+  })
+
+  it('tells a user whose bot an admin blocked, or whose right was taken, why they cannot publish, and still lets them edit', async () => {
+    const bot = await create(ANN)
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'mine' })
+    await database.botProfile.update({
+      where: { botId: bot.id },
+      data: { blockedAt: new Date(), blockedReason: 'Spam' }
+    })
+
+    const refused = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+
+    expect(refused.status).toBe(403)
+    expect(apiErrorSchema.parse(refused.body)).toMatchObject({ code: API_ERROR_CODE.PublishRefused })
+    expect(refused.text).toContain('Spam')
+    expect(
+      botProfileSchema.parse((await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'still mine' })).body)
+    ).toMatchObject({
+      blocked: true,
+      blockedReason: 'Spam',
+      blockedBy: 'bot-blocked',
+      description: 'still mine'
+    })
+
+    await database.botProfile.update({ where: { botId: bot.id }, data: { blockedAt: null, blockedReason: null } })
+    await database.user.update({ where: { id: ANN.id }, data: { mayPublish: false, publishDeniedReason: 'Abuse' } })
+    const denied = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+    expect(denied.status).toBe(403)
+    expect(denied.text).toContain('Abuse')
+  })
+
+  it('hides a published bot when its review has not approved it', async () => {
+    const bot = await create(ANN)
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+    await database.botProfile.update({ where: { botId: bot.id }, data: { review: 'waiting' } })
+
+    expect((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).status).toBe(404)
+    expect(botProfileSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}/profile`)).body)).toMatchObject({
+      published: true,
+      public: false,
+      review: 'waiting'
+    })
+  })
+
+  it('stores the tags key with every bot it saves, empty or not, which the version before it refuses to read', async () => {
+    const bot = await create(ANN)
+    const stored = await database.botVersion.findFirstOrThrow({ where: { botId: bot.id } })
+
+    expect(stored.configuration).toMatchObject({ tags: ['News', 'Ukraine'] })
+    const plain = botSchema.parse(
+      (
+        await call(ANN, 'POST', '/bots', {
+          name: 'Plain',
+          configuration: { ...owner, language: 'uk', timeZone: 'Europe/Kyiv' }
+        })
+      ).body
+    )
+    expect((await database.botVersion.findFirstOrThrow({ where: { botId: plain.id } })).configuration).toMatchObject({
+      tags: []
+    })
+  })
+
+  it('refuses a bot saved with more tags than the limit, or a tag twice in two cases', async () => {
+    const bot = await create(ANN)
+    const save = (tags: string[]): Promise<{ status: number }> =>
+      call(ANN, 'PUT', `/bots/${bot.id}`, {
+        version: 1,
+        configuration: { ...withTags, language: 'uk', timeZone: 'Europe/Kyiv', tags }
+      })
+
+    expect((await save(['a', 'A'])).status).toBe(400)
+    expect((await save(Array.from({ length: 11 }, (_tag, index) => `t${String(index)}`))).status).toBe(400)
+    expect((await save(['Sport'])).status).toBe(200)
+    expect((await database.bot.findUniqueOrThrow({ where: { id: bot.id } })).tagKeys).toEqual(['sport'])
+  })
+})

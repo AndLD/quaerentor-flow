@@ -16,6 +16,7 @@ import { TELEGRAM_ADDRESS } from './telegram-address.js'
 import { fixedItemSchema } from './fixed-item-schema.js'
 import { id, positiveWhole, refuseRepeats, text } from './schema-parts.js'
 import { botSourcesSchema } from './sources-schema.js'
+import { tagsSchema } from './tags.js'
 import { postTemplateSchema } from './template-schema.js'
 
 // The configuration of a bot (the product's bots, The configuration): what the owner's files and environment values of 0.1.0 held, per bot,
@@ -139,6 +140,8 @@ export type ReviewRulesInput = z.infer<typeof reviewRulesSchema>
 const configurationShape = {
   /** What the bot gathers, in words the prompts of the model are made from (0.1.0's scope). */
   description: text.max(2000, 'must be at most 2000 characters'),
+  /** The words that the bots library finds the bot by (task 25.1); none by default, so that every stored bot is still read. */
+  tags: tagsSchema,
   language: z.enum(BOT_LANGUAGE),
   timeZone: timeZoneSchema,
   topics: z.array(topicSchema).min(1, 'must hold at least one topic'),
