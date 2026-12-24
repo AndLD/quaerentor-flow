@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { bodyOf, fieldsOf, LimitFields } from '@/components/admin/limit-fields'
 import { LimitPresetsCard } from '@/components/admin/limit-presets-card'
 import { UserSecurityCard } from '@/components/admin/user-security-card'
+import { UserTagsCard } from '@/components/admin/user-tags-card'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
@@ -53,6 +54,13 @@ export function UserPanel({
           {user.admin && <span>{t('admin')}</span>}
         </p>
       </SettingsCard>
+      <UserTagsCard
+        detail={detail}
+        canManage={rights.manage}
+        onChanged={(tags) => {
+          setDetail((current) => ({ ...current, user: { ...current.user, tags } }))
+        }}
+      />
       <SettingsCard title={t('bots')}>
         {bots.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('noBots')}</p>

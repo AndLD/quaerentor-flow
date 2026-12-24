@@ -66,6 +66,155 @@
   }
 }
 
+/* The colours of the tags that the admins put on users (task 13.20): the fill of the chip, and the ink of its title and border. The ink reaches 4.5:1 with the fill (AA for text) and 3:1 with the page in both themes, which a test computes; the title is always written, so the colour alone says nothing */
+[data-tag-colour='red'] {
+  --tag-fill: #fee2e2;
+  --tag-ink: #991b1b;
+}
+[data-tag-colour='orange'] {
+  --tag-fill: #ffedd5;
+  --tag-ink: #9a3412;
+}
+[data-tag-colour='amber'] {
+  --tag-fill: #fef3c7;
+  --tag-ink: #92400e;
+}
+[data-tag-colour='yellow'] {
+  --tag-fill: #fef9c3;
+  --tag-ink: #854d0e;
+}
+[data-tag-colour='lime'] {
+  --tag-fill: #ecfccb;
+  --tag-ink: #3f6212;
+}
+[data-tag-colour='green'] {
+  --tag-fill: #dcfce7;
+  --tag-ink: #166534;
+}
+[data-tag-colour='emerald'] {
+  --tag-fill: #d1fae5;
+  --tag-ink: #065f46;
+}
+[data-tag-colour='teal'] {
+  --tag-fill: #ccfbf1;
+  --tag-ink: #115e59;
+}
+[data-tag-colour='cyan'] {
+  --tag-fill: #cffafe;
+  --tag-ink: #155e75;
+}
+[data-tag-colour='sky'] {
+  --tag-fill: #e0f2fe;
+  --tag-ink: #075985;
+}
+[data-tag-colour='blue'] {
+  --tag-fill: #dbeafe;
+  --tag-ink: #1e40af;
+}
+[data-tag-colour='indigo'] {
+  --tag-fill: #e0e7ff;
+  --tag-ink: #3730a3;
+}
+[data-tag-colour='violet'] {
+  --tag-fill: #ede9fe;
+  --tag-ink: #5b21b6;
+}
+[data-tag-colour='purple'] {
+  --tag-fill: #f3e8ff;
+  --tag-ink: #6b21a8;
+}
+[data-tag-colour='fuchsia'] {
+  --tag-fill: #fae8ff;
+  --tag-ink: #86198f;
+}
+[data-tag-colour='pink'] {
+  --tag-fill: #fce7f3;
+  --tag-ink: #9d174d;
+}
+[data-tag-colour='rose'] {
+  --tag-fill: #ffe4e6;
+  --tag-ink: #9f1239;
+}
+[data-tag-colour='slate'] {
+  --tag-fill: #f1f5f9;
+  --tag-ink: #1e293b;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-tag-colour='red'] {
+    --tag-fill: #7f1d1d;
+    --tag-ink: #fecaca;
+  }
+  [data-tag-colour='orange'] {
+    --tag-fill: #7c2d12;
+    --tag-ink: #fed7aa;
+  }
+  [data-tag-colour='amber'] {
+    --tag-fill: #78350f;
+    --tag-ink: #fde68a;
+  }
+  [data-tag-colour='yellow'] {
+    --tag-fill: #713f12;
+    --tag-ink: #fef08a;
+  }
+  [data-tag-colour='lime'] {
+    --tag-fill: #365314;
+    --tag-ink: #d9f99d;
+  }
+  [data-tag-colour='green'] {
+    --tag-fill: #14532d;
+    --tag-ink: #bbf7d0;
+  }
+  [data-tag-colour='emerald'] {
+    --tag-fill: #064e3b;
+    --tag-ink: #a7f3d0;
+  }
+  [data-tag-colour='teal'] {
+    --tag-fill: #134e4a;
+    --tag-ink: #99f6e4;
+  }
+  [data-tag-colour='cyan'] {
+    --tag-fill: #164e63;
+    --tag-ink: #a5f3fc;
+  }
+  [data-tag-colour='sky'] {
+    --tag-fill: #0c4a6e;
+    --tag-ink: #bae6fd;
+  }
+  [data-tag-colour='blue'] {
+    --tag-fill: #1e3a8a;
+    --tag-ink: #bfdbfe;
+  }
+  [data-tag-colour='indigo'] {
+    --tag-fill: #312e81;
+    --tag-ink: #c7d2fe;
+  }
+  [data-tag-colour='violet'] {
+    --tag-fill: #4c1d95;
+    --tag-ink: #ddd6fe;
+  }
+  [data-tag-colour='purple'] {
+    --tag-fill: #581c87;
+    --tag-ink: #e9d5ff;
+  }
+  [data-tag-colour='fuchsia'] {
+    --tag-fill: #701a75;
+    --tag-ink: #f5d0fe;
+  }
+  [data-tag-colour='pink'] {
+    --tag-fill: #831843;
+    --tag-ink: #fbcfe8;
+  }
+  [data-tag-colour='rose'] {
+    --tag-fill: #881337;
+    --tag-ink: #fecdd3;
+  }
+  [data-tag-colour='slate'] {
+    --tag-fill: #334155;
+    --tag-ink: #e2e8f0;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

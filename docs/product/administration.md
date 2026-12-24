@@ -30,8 +30,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | Area | Permission | What it allows |
 | ---- | ---------- | -------------- |
 | Dashboard | `dashboard.view` | the dashboard, the service's own resources included |
-| Users | `users.view` | the users and a user's page |
-| | `users.manage` | block and unblock a user |
+| Users | `users.view` | the users and a user's page, the tags of users included |
+| | `users.manage` | block and unblock a user, and make, change and delete the [tags of users](#the-tags-of-users) and put them on users or take them off |
 | | `users.security` | sign a user out everywhere, reset their multi-factor sign-in |
 | | `users.limits` | a user's limits, the limits of data requests included, the presets of limits, and the closing of the test mode for a user |
 | | `users.deletion` | the pending deletions: erase now, cancel |
@@ -83,7 +83,7 @@ that is open says so beside its heading. The group inside a group only heads its
   cannot see it; today's runs and failures; the queues and their failed jobs, which `queues.manage` retries or deletes there, the newest few shown
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
   It also shows [the service's own resources](#the-services-own-resources).
-- **Users:** search; a user's page with their bots, plan and limits and the versions of the legal pages they accepted, with the time; block and unblock; their sessions and multi-factor sign-in (sign them out
+- **Users:** search, and a filter by [tags](#the-tags-of-users); a user's page with their tags, bots, plan and limits and the versions of the legal pages they accepted, with the time; block and unblock; their sessions and multi-factor sign-in (sign them out
   everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits).
   - Signing a user out everywhere (`users.security`) ends every session of the user, and the user is told. **Reset multi-factor sign-in** turns off the
     code of the authenticator app at the identity provider, so that the password alone signs the person in; it is the only way back for someone
@@ -124,6 +124,18 @@ that is open says so beside its heading. The group inside a group only heads its
 - **The email log:** the emails sent, the bounces and the complaints.
 - **The analytics,** **the audit log,** **roles and admins,** and the admin's own [notification settings](./notifications.md#settings).
 - **Promo codes** ([billing](./billing.md#promo-codes)), **support** ([support](./support.md)) and **referrals** ([referrals](./referrals.md)).
+
+## The tags of users
+
+The admins keep **tags** on users, to find and filter users by. A tag is the admins' own, one list for the whole service, and it is not the [tag of a bot](./bots-library.md).
+
+- **A tag** has a **title** and a **colour**. The title is up to 40 characters and is there once whatever its case ("VIP" and "vip" are one title); a title taken is refused, on a new tag and on a rename. The colour is one of a fixed list of 18, chosen **by its name** (red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo, violet, purple, fuchsia, pink, rose, slate), not from a palette.
+  Each colour has a fill and an ink for the light and for the dark theme, with a contrast of 4.5:1 or more between them and of 3:1 or more with the page, which a test computes. The **title is always written**, and a tag a user holds is marked also by a tick where it is a switch, so that the colour alone says nothing.
+- **Who:** `users.view` reads the list of tags, each with how many users hold it, and the tags of every user. `users.manage` makes, renames, recolours and deletes a tag, and puts it on a user or takes it off. A user may hold any number of tags, each once.
+- **Where:** on the page of the users, a card lists the tags with how many users hold each and, for `users.manage`, the form of a new tag, the editing and the deleting; a **delete** says first how many users lose the tag, and then takes it from them, while **the users stay**. The list of the users has a column of each user's tags and **filters** by one or several tags: a user is listed when they hold **every** tag chosen, and the search by text narrows the same list. A user's page has the tags the user holds, which `users.manage` presses to put on or take off, one press for one change.
+- **The log:** every change is a line of the audit log (`user_tag.create`, `.update`, `.delete` with the title and the number of users, and `user.tag_put` and `user.tag_take` on the user with the title). A put or a take that changes nothing makes no line.
+- **The user:** does not see their tags, nowhere in the cabinet, and is not told when one is put or taken. A tag is data about a person: it is in the [export of the user's data](./accounts.md#deleting-the-account-and-exporting-the-data) with its colour and the time it was put, and it **goes with the erased account** (the tag stays with the service, as it is the admins' own).
+- **For other modules:** one port gives the tags of a user and the list of all tags, read-only. The review of the bots library before a bot appears ([the library](./bots-library.md)) decides by it whose bots wait for an admin.
 
 ## The service's own resources
 
