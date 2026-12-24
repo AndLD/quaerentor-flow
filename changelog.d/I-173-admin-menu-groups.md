@@ -1,0 +1,1 @@
+Changed: the menu of the admin area is in named groups (users and access, bots and their runs, search and sources, the service), on the desktop and on a phone, and a group with no page the admin may open is left out.
