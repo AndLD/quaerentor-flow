@@ -58,6 +58,8 @@ export interface TopicLookDraft {
   readonly name: string
   readonly icon: string
   readonly note: string
+  /** The most items of the topic one post lists; empty when the topic has no limit of its own (I-189). */
+  readonly itemLimit: string
 }
 
 export interface PostDraft {
@@ -107,7 +109,13 @@ export function postDraftOf(configuration: BotConfiguration): PostDraft {
     language,
     itemLimit: String(itemLimit),
     languageNotes: languageNotes.join('\n'),
-    topics: topics.map(({ id, name, icon, note }) => ({ id, name, icon: icon ?? '', note: note ?? '' })),
+    topics: topics.map(({ id, name, icon, note, itemLimit: own }) => ({
+      id,
+      name,
+      icon: icon ?? '',
+      note: note ?? '',
+      itemLimit: own === undefined ? '' : String(own)
+    })),
     destinations: destinations.map(({ id, channel, template }) => ({
       id,
       channel,
@@ -169,7 +177,16 @@ function withLook({ id, name, parts, fixedItems }: Topic, looks: readonly TopicL
   const look = looks.find((other) => other.id === id)
   const icon = look?.icon.trim() ?? ''
   const note = look?.note.trim() ?? ''
-  return { id, name, ...(icon !== '' && { icon }), ...(note !== '' && { note }), parts, fixedItems }
+  const limit = look?.itemLimit.trim() ?? ''
+  return {
+    id,
+    name,
+    ...(icon !== '' && { icon }),
+    ...(note !== '' && { note }),
+    ...(limit !== '' && { itemLimit: Number(limit) }),
+    parts,
+    fixedItems
+  }
 }
 
 /** The configuration with the post of the editor; what the editor does not show stays as it is. */

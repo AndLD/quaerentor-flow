@@ -26,6 +26,9 @@ export type PostProblems = Readonly<Record<string, PostProblemKind>>
 
 export const ITEM_LIMIT_FIELD = 'itemLimit'
 
+/** The field of a topic's own limit among the problems. */
+export const topicLimitField = (topicId: string): string => `${topicId}.itemLimit`
+
 /** The field of a template's line among the problems; a line of the footer is named by its key. */
 export const templateField = (destinationId: string, line: string, field: string): string =>
   `${destinationId}/${line}.${field}`
@@ -72,6 +75,8 @@ export function postProblemsOf(draft: PostDraft, configuration: BotConfiguration
   const parsed = botConfigurationSchema.safeParse(configuration)
   const found = (parsed.success ? [] : parsed.error.issues).flatMap(({ path: [area, index, part, ...place] }) => {
     if (area === 'itemLimit') return [[ITEM_LIMIT_FIELD, POST_PROBLEM.ItemLimit] as const]
+    const topic = area === 'topics' && part === 'itemLimit' ? draft.topics[Number(index)] : undefined
+    if (topic !== undefined) return [[topicLimitField(topic.id), POST_PROBLEM.ItemLimit] as const]
     const destination = area === 'destinations' && part === 'template' ? draft.destinations[Number(index)] : undefined
     const problem = destination === undefined ? null : problemOf(place, destination.template)
     return destination === undefined || problem === null

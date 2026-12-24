@@ -31,6 +31,16 @@ How the items of a bot's search run become one post on the social networks, and 
   run is left out.
 - One post lists at most the **item limit**, configurable from 1 to 300 and 30 by default. When a run takes more items than that, the most important
   ones are listed, and the others are not and stay in the store as skipped.
+- A topic may have a **limit of its own**, the most items of that topic one post lists: a whole number from 1 to 300, **empty by default**, and
+  then nothing changes. It is set in the settings of the bot, on the page of the post beside the topic's icon and note, and the page of the bot in the
+  admin area, a draft and the comparison of a draft show it. **The topic's limit counts first, then the post's**: from a topic with more items
+  than its limit the most important ones are listed (on a tie, the earlier item of the run), the others are treated as those beyond the limit of the post
+  (they stay in the store as skipped), and only then the limit of the post is applied to what is left, so the places that a topic leaves go to the
+  other topics. A [fixed item](#fixed-items) does not count against the topic's limit, as it does not against the post's, and the limit of a topic
+  shown in parts is the limit of the whole topic, not of each part. A limit that is more than the post's own has no effect.
+- The topic's limit is stored with the topic **only when it is set**: a topic with none has no such field in the stored settings, so a version of
+  the service that does not know the field goes on reading every bot that has none (the field is not part of the
+  [public view](./bots-library.md#what-the-public-sees-of-a-bot-and-what-never) of a bot either).
 
 ### Fixed items
 
