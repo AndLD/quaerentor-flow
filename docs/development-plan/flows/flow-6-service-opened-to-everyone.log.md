@@ -2130,3 +2130,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-24 17:53 — decision D3: "Support us" goes to Ko-fi, and the payments of `0.3.0` stay as planned
 - **Choice:** `SUPPORT_URL` is `https://ko-fi.com/quaerentor`, which answers Q23; the owner put it into their file of production's values, and the orchestrator set the variable of the environment `production` at 17:52. The link shows from the next deployment, the cut of `0.2.8`
 - **Payments:** the owner registers no business for now and builds and uses the payments of phase 17 as planned; the tax side was told to them and is theirs · **Decided by:** the owner
+
+### 2026-12-24 18:15 — decision D3: "Support us" stays hidden
+- **Choice:** the owner changed their mind after the entry above: the variable `SUPPORT_URL` is taken out of the environment `production`; no deployment ran while it was set, so the link was never shown. The Ko-fi page is kept for later · **Decided by:** the owner
