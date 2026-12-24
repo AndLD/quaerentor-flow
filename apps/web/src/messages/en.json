@@ -931,7 +931,8 @@
     "draftBehind": "The live settings were saved after this draft was made. Reload the page to see what changed.",
     "legalVersionNotNewer": "A new version must take effect after the newest version of the page. Choose a later time, or leave it empty for now.",
     "legalVersionTooFar": "A version may be scheduled 90 days ahead at most.",
-    "legalVersionTookEffect": "This version has taken effect, so it is kept and cannot be cancelled."
+    "legalVersionTookEffect": "This version has taken effect, so it is kept and cannot be cancelled.",
+    "ownBotLike": "You cannot like your own bot: the like of its owner counts for nothing."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1870,6 +1871,7 @@
             "description": "the description of its public profile",
             "pictures": "its image and its cover",
             "settings": "its topics with the words and queries, its schedule and the lines of its post templates, with addresses cut to their site",
+            "posts": "its last posts, as its channel got them, also those of a private channel and those sent before the publishing, with the fixed lines and the news of your own sources that stand in them",
             "sources": "the sources of the shared library that it uses",
             "author": "the author, as chosen below",
             "likes": "the day it was published and the number of likes"
@@ -1878,8 +1880,8 @@
           "hiddenList": {
             "keys": "your keys and tokens",
             "channels": "the channels and chats it posts to, and any link to them",
-            "requests": "the headers and addresses of its data requests, and its fixed lines",
-            "private": "your own sources, and its drafts",
+            "requests": "the headers and addresses of its data requests",
+            "private": "the list of your own sources with their addresses, and its drafts; the news they gave can stand in a post",
             "tuning": "what tunes its runs: the look-back, the limits, the retention and the review before publishing",
             "email": "your email and anything else of your account"
           },
@@ -1926,6 +1928,14 @@
         "replace": "Choose another",
         "remove": "Remove",
         "notAnImage": "This file is not a picture."
+      },
+      "preview": {
+        "title": "Preview",
+        "lead": "How everyone will see this bot, made from its saved settings and this profile: its card in the list and its own page. Nothing in it can be pressed.",
+        "card": "The card in the list",
+        "page": "The page of the bot",
+        "link": "See it in the library",
+        "notSeen": "The bot is not seen by others now; this is how it will look when it is."
       }
     }
   },
@@ -3892,6 +3902,14 @@
     "likes": "{count, plural, one {# like} other {# likes}}",
     "lastRun": "Last run: {date}",
     "neverRun": "Not run yet"
+  },
+  "BotLike": {
+    "like": "Like",
+    "count": "{count, plural, one {# like} other {# likes}}",
+    "signIn": "Sign in to like",
+    "signInTo": "Sign in to like the bot {name}",
+    "likeBot": "Like the bot {name}",
+    "own": "This is your bot: your own like counts for nothing."
   },
   "PublicBot": {
     "by": "By {name}",

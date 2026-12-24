@@ -15,7 +15,10 @@ import {
   withTagToggled
 } from '@/lib/bots-library/library-query'
 import { cn } from '@/lib/utils'
+import type { LikeViewer } from '@/lib/bots-library/likes'
+import { thumbOf } from '@/lib/bots-library/likes'
 import { BotCard } from './bot-card'
+import { LIKE_PLACE, LikeControl } from './like-control'
 
 const chip = (active: boolean): string =>
   cn(
@@ -163,7 +166,16 @@ function Pages({ answer, state }: { answer: LibraryAnswer; state: LibraryState }
  * It is all links and one form that read the address, so that a choice can be shared and the way back keeps it. An empty library and a search with
  * no result say so and lead on.
  */
-export function LibraryPage({ answer, state }: { answer: LibraryAnswer; state: LibraryState }): JSX.Element {
+export function LibraryPage({
+  answer,
+  state,
+  viewer
+}: {
+  answer: LibraryAnswer
+  state: LibraryState
+  /** What the viewer liked among the cards (task 25.5); a visitor is led to the sign-in from the thumb. */
+  viewer: LikeViewer
+}): JSX.Element {
   const t = useTranslations('BotsLibrary')
   const filtered = isFiltered(state)
   return (
@@ -197,7 +209,19 @@ export function LibraryPage({ answer, state }: { answer: LibraryAnswer; state: L
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {answer.cards.map((bot) => (
               <li key={bot.id} className="min-w-0">
-                <BotCard bot={bot} />
+                <BotCard
+                  bot={bot}
+                  likeAction={
+                    <LikeControl
+                      botId={bot.id}
+                      name={bot.name}
+                      likes={bot.likes}
+                      {...thumbOf(viewer, bot.id)}
+                      place={LIKE_PLACE.Card}
+                      next={libraryHref(state, { page: answer.page })}
+                    />
+                  }
+                />
               </li>
             ))}
           </ul>

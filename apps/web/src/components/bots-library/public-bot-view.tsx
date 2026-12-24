@@ -18,7 +18,8 @@ export function PublicBotView({
   bot,
   runs,
   likeAction,
-  copyAction
+  copyAction,
+  titleAs: Title = 'h1'
 }: {
   bot: PublicBot
   runs: readonly PublicRun[]
@@ -26,6 +27,8 @@ export function PublicBotView({
   likeAction?: ReactNode
   /** The place of the button that copies the bot (task 25.6). */
   copyAction?: ReactNode
+  /** The heading of the name: the page's own title, or a lower one where the page sits in another (the preview in the cabinet). */
+  titleAs?: 'h1' | 'h3'
 }): JSX.Element {
   const t = useTranslations('PublicBot')
   const locale = localeOf(useLocale())
@@ -56,7 +59,7 @@ export function PublicBotView({
               />
             </div>
             <div className="grid min-w-0 gap-1">
-              <h1 className="text-2xl font-semibold break-words">{name}</h1>
+              <Title className="text-2xl font-semibold break-words">{name}</Title>
               {promoted && (
                 <p className="w-fit rounded-full bg-accent px-2.5 py-0.5 text-sm font-medium text-accent-foreground">
                   {t('promoted')}

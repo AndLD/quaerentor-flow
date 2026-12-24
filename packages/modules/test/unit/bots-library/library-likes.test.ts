@@ -1,4 +1,5 @@
 import type { Clock } from '@quaerentor/kernel'
+import type { LibraryCounts } from '../../../src/bots-library/application/bots-library-store.js'
 import {
   LIBRARY_LIKES,
   LIKE_FAILURE,
@@ -36,7 +37,7 @@ function memoryStore(): LikesStore & { readonly likes: Set<string> } {
   }
 }
 
-const countOf = (store: { readonly likes: Set<string> }) => ({
+const countOf = (store: { readonly likes: Set<string> }): Pick<LibraryCounts, 'of'> => ({
   of: (ids: readonly string[]) =>
     Promise.resolve(
       new Map(

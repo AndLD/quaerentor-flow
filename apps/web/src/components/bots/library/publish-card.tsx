@@ -16,7 +16,7 @@ const REFUSING = new Set<string>([
 ])
 
 /** The words of what everyone will see and what no one will, which the user reads before the first publishing. */
-const SHOWN = ['name', 'description', 'pictures', 'settings', 'sources', 'author', 'likes'] as const
+const SHOWN = ['name', 'description', 'pictures', 'settings', 'sources', 'posts', 'author', 'likes'] as const
 const HIDDEN = ['keys', 'channels', 'requests', 'private', 'tuning', 'email'] as const
 
 /** The switch of the bots library and what is told about it: the reason a bot is not seen, and what the public sees. */
