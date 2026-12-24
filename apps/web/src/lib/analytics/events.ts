@@ -22,6 +22,13 @@ interface UmamiTracker {
   track: (payload: (own: UmamiPayload) => UmamiPayload) => void
 }
 
+/**
+ * The id of Umami's script element. It must name no property that the script sets on `window`: a browser gives an element with an id a property
+ * of that name on `window`, and Umami's script sets its tracker only while `window.umami` is empty, so `id="umami"` kept it from ever being set
+ * (I-181).
+ */
+export const UMAMI_SCRIPT_ID = 'umami-script'
+
 declare global {
   interface Window {
     umami?: UmamiTracker
@@ -53,12 +60,27 @@ function allowed(): boolean {
   return measuring && readStoredConsent(document.cookie)?.analytics === true
 }
 
+/** The tracker, or null when the script has not set one, or when `window.umami` is something else (an element of the page, say). */
+function readTracker(): UmamiTracker | null {
+  const found: unknown = window.umami
+  if (typeof found !== 'object' || found === null || !('track' in found) || typeof found.track !== 'function')
+    return null
+  return found as UmamiTracker
+}
+
 /**
  * The script's own page view is off, and without it the script keeps the address of the page it was loaded on: every send names the address of
- * the page the visitor is on now (without its query, which the visitor's own data may be in).
+ * the page the visitor is on now (without its query, which the visitor's own data may be in). Measuring never breaks a page: no tracker, or a
+ * tracker that throws, is no event.
  */
 function send(name: string | undefined): void {
-  window.umami?.track((own) => ({ ...own, url: window.location.pathname, ...(name === undefined ? {} : { name }) }))
+  const tracker = readTracker()
+  if (tracker === null) return
+  try {
+    tracker.track((own) => ({ ...own, url: window.location.pathname, ...(name === undefined ? {} : { name }) }))
+  } catch {
+    // A failed measure is lost, and the page goes on
+  }
 }
 
 /** Sends an event of the funnel; nothing happens without the visitor's consent, before the script has loaded, or while no Umami is set. */
