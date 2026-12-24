@@ -92,6 +92,10 @@ export const API_ERROR_CODE = {
   TelegramBotLimit: 'telegram_bot_limit',
   /** The runs of the rolling 24 hours are used up. */
   RunLimit: 'run_limit',
+  /** The bot is the user's own: its copy is made in the cabinet, and the public page offers none (task 25.6). */
+  OwnBotCopy: 'own_bot_copy',
+  /** What the public sees of a bot does not make a bot that is valid, so it cannot be copied (task 25.6). */
+  BotNotCopyable: 'bot_not_copyable',
   /** The user's plan allows no more bots. */
   BotLimit: 'bot_limit',
   /** A bot with more topics than the user's plan allows a bot. */

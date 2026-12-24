@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import type { JSX } from 'react'
 import { HiddenContentNotice } from '@/components/site/hidden-content-notice'
 import { readPublicBot } from '@/lib/bots-library/read-public-bot'
+import { CopyBotAction } from './copy-bot-action'
 import { PublicBotView } from './public-bot-view'
 
 /** The longest description that the head of the page holds. */
@@ -34,7 +35,7 @@ export async function PublicBotRoute({
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       {access === CONTENT_ACCESS.Preview && <HiddenContentNotice />}
-      <PublicBotView bot={page.bot} runs={page.runs} />
+      <PublicBotView bot={page.bot} runs={page.runs} copyAction={<CopyBotAction botId={page.bot.id} />} />
     </div>
   )
 }

@@ -1045,7 +1045,9 @@
     "draftBehind": "The live settings were saved after this draft was made. Reload the page to see what changed.",
     "legalVersionNotNewer": "A new version must take effect after the newest version of the page. Choose a later time, or leave it empty for now.",
     "legalVersionTooFar": "A version may be scheduled 90 days ahead at most.",
-    "legalVersionTookEffect": "This version has taken effect, so it is kept and cannot be cancelled."
+    "legalVersionTookEffect": "This version has taken effect, so it is kept and cannot be cancelled.",
+    "ownBotCopy": "This bot is yours. Copy it in the cabinet, on the page of the bot.",
+    "botNotCopyable": "What the public sees of this bot is not enough to make a bot that works, so it cannot be copied."
   },
   "SignIn": {
     "title": "Sign in",
@@ -2041,6 +2043,15 @@
         "remove": "Remove",
         "notAnImage": "This file is not a picture."
       }
+    },
+    "copied": {
+      "title": "The copy is made",
+      "lead": "It is your own bot, paused, and nothing has been sent from it. What it lacks is below.",
+      "key": "A key of Gemini, which writes its posts",
+      "where": "Where its posts go: your private chat of Telegram, or a channel of yours",
+      "on": "To be switched on, when the two are given",
+      "sources": "Its search is Google News and the feeds that the library showed with it; the address of any other source was not shown, so it was not copied.",
+      "go": "Say where its posts go"
     }
   },
   "Waiting": {
@@ -4077,6 +4088,21 @@
       "none": "No run has published a post yet.",
       "summary": "{day}: found {found, plural, one {# item} other {# items}}, {taken} in the post",
       "post": "The post"
+    }
+  },
+  "PublicBotCopy": {
+    "button": "Copy to my bots",
+    "working": "Copying…",
+    "signIn": "Sign in to copy this bot",
+    "note": "The copy is your own bot, paused, with no channel and no key. Nothing private of the author is in it.",
+    "unavailable": "Your plan cannot be checked now. Try again in a moment.",
+    "own": "This is your bot.",
+    "ownLink": "Open it in your cabinet",
+    "gone": "This bot is no longer in the library.",
+    "goneLink": "Back to the library",
+    "limit": {
+      "bots": "Your plan allows at most {allowed, plural, one {# bot} other {# bots}}, and you have made them all. Delete one to copy this bot.",
+      "topics": "This bot has {needed, plural, one {# topic} other {# topics}}, and your plan allows at most {allowed, plural, one {# topic} other {# topics}} in a bot, so it cannot be copied."
     }
   }
 }

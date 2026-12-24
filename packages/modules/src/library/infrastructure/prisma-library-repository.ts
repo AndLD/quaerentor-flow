@@ -75,6 +75,19 @@ export class PrismaLibraryRepository implements LibraryRepository {
     return row === null ? null : entryOf(row)
   }
 
+  async approvedAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null> {
+    const row = await this.database.libraryEntry.findFirst({
+      where: {
+        kind,
+        address,
+        visibility: LIBRARY_VISIBILITY.Approved,
+        OR: [{ feedState: null }, { feedState: { not: FEED_STATE.Dead } }]
+      },
+      include: WITH_USES
+    })
+    return row === null ? null : entryOf(row)
+  }
+
   async review(id: string, verdict: LibraryVisibility, at: Date): Promise<LibraryEntry | null> {
     const { count } = await this.database.libraryEntry.updateMany({
       where: { id, visibility: LIBRARY_VISIBILITY.Pending },
