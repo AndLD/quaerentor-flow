@@ -135,7 +135,6 @@ describe('the users data requests against a local HTTPS server and the store', (
 
   it('shows an admin the domains called with their failures, and a domain they block is then refused by the runner and still listed', async () => {
     await database.dataRequestDay.deleteMany()
-    told.length = 0
     const admin = new DataRequestsAdmin(new PrismaDataRequestsAdminStore(database), { now: () => at })
     const host = `other.${TEST_HOST}`
     let status = 200
@@ -164,9 +163,10 @@ describe('the users data requests against a local HTTPS server and the store', (
     expect((await admin.block(` https://${TEST_HOST}/ `))?.domains.map(({ domain }) => domain)).toEqual([TEST_HOST])
     status = 200
     expect(await ask()).toMatchObject({ refusal: DATA_REQUEST_REFUSAL.BlockedDomain })
-    expect(told.map(({ kind, params }) => [kind, params])).toEqual([
-      ['admin.data_request_blocked', { name: host, reason: 'blocked-domain' }]
-    ])
+    // The test before refused the same domain for the same reason on the same day: the admins are told of it once
+    expect(
+      told.filter(({ params }) => params?.['reason'] === 'blocked-domain').map(({ kind, params }) => [kind, params])
+    ).toEqual([['admin.data_request_blocked', { name: TEST_HOST, reason: 'blocked-domain' }]])
     const [listed] = (await admin.hosts()).hosts
     expect(listed).toMatchObject({
       host,
@@ -181,6 +181,40 @@ describe('the users data requests against a local HTTPS server and the store', (
     expect(await admin.unblock(TEST_HOST)).toBeNull()
     expect(await ask()).not.toBeInstanceOf(Error)
     expect(JSON.stringify(await database.dataRequestDay.findMany())).not.toContain('secret')
+  })
+
+  it('tells the admins once of a server that sends each call to a new subdomain of a blocked domain, and counts each subdomain (I-172)', async () => {
+    await database.dataRequestDay.deleteMany()
+    const notices: Notice[] = []
+    const fresh = new DataRequests(
+      new HttpsGuardedFetcher({ resolve: toLoopback, isForbidden: exceptLoopback, ca: server.ca }),
+      new PrismaBlockedDomains(database),
+      new HtmlPageReader(),
+      log,
+      new DataRequestLedger(
+        new PrismaDataRequestDays(database),
+        {
+          tellAdmins: (notice: Notice): Promise<void> => {
+            notices.push(notice)
+            return Promise.resolve()
+          }
+        },
+        { now: () => at },
+        log
+      )
+    )
+    server.answer((_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' }).end('{}')
+    })
+    await database.blockedDomain.create({ data: { domain: TEST_HOST, createdAt: at } })
+    for (let index = 0; index < 6; index += 1) {
+      const call = fresh.fetch({ method: 'GET', url: server.url('/', `s${String(index)}.${TEST_HOST}`), headers: {} })
+      await expect(call).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.BlockedDomain })
+    }
+    await database.blockedDomain.deleteMany()
+
+    expect(notices.map(({ params }) => params)).toEqual([{ name: TEST_HOST, reason: 'blocked-domain' }])
+    expect(await database.dataRequestDay.count()).toBe(6)
   })
 
   it('counts the tests of a user against the daily limit, also when they are sent at once, and frees them after a day', async () => {

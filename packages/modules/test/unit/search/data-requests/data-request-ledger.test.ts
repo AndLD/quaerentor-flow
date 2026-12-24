@@ -3,6 +3,7 @@ import { DATA_REQUEST_REASON } from '@quaerentor/contracts'
 import { type Logger, type Notice } from '@quaerentor/kernel'
 import { DATA_REQUEST_REFUSAL } from '../../../../src/search/domain/data-request.js'
 import {
+  DATA_REQUEST_NOTICES_PER_DAY,
   type DataRequestCall,
   type DataRequestDays,
   DataRequestLedger,
@@ -79,7 +80,7 @@ describe('the ledger of the users data requests', () => {
     expect(days.pruned[1]).toEqual(new Date(dayOf(now).getTime() - 29 * DAY_MS))
   })
 
-  it('tells the admins of a call that a guard stopped, once a day for each domain and reason, and of no other problem', async () => {
+  it('tells the admins of a call that a guard stopped, once a day for each domain and reason, in the ledger itself, and of no other problem', async () => {
     told.length = 0
     now = NOON
     const refused = { kind: 'refused', reason: 'blocked-domain' } as const
@@ -93,11 +94,6 @@ describe('the ledger of the users data requests', () => {
     await ledger.record({ host: 'bad.example', problem: refused })
 
     expect(told.map(({ kind, params, key }) => [kind, params, key])).toEqual([
-      [
-        'admin.data_request_blocked',
-        { name: 'bad.example', reason: 'blocked-domain' },
-        'admin.data_request_blocked:bad.example:blocked-domain:2026-12-20'
-      ],
       [
         'admin.data_request_blocked',
         { name: 'bad.example', reason: 'blocked-domain' },
@@ -119,6 +115,49 @@ describe('the ledger of the users data requests', () => {
         'admin.data_request_blocked:bad.example:blocked-domain:2026-12-21'
       ]
     ])
+  })
+
+  it('counts the subdomains of one registrable domain together: one notice a day for them all', async () => {
+    told.length = 0
+    now = new Date('2026-12-22T12:00:00Z')
+    const refused = { kind: 'refused', reason: 'forbidden-address' } as const
+    for (const sub of ['a', 'b', 'c.d', 'www'])
+      await ledger.record({ host: `${sub}.evil.example.co.uk`, problem: refused })
+    await ledger.record({ host: 'evil.example.co.uk', problem: refused })
+
+    expect(told.map(({ params, key }) => [params, key])).toEqual([
+      [
+        { name: 'example.co.uk', reason: 'forbidden-address' },
+        'admin.data_request_blocked:example.co.uk:forbidden-address:2026-12-22'
+      ]
+    ])
+  })
+
+  it("tells at most a day's cap of notices, holds the rest back and tells how many more domains on the first call of the next day", async () => {
+    told.length = 0
+    now = new Date('2026-12-23T08:00:00Z')
+    const refused = { kind: 'refused', reason: 'blocked-domain' } as const
+    const total = DATA_REQUEST_NOTICES_PER_DAY + 3
+    for (let index = 0; index < total; index += 1)
+      await ledger.record({ host: `sub.host${String(index)}.example`, problem: refused })
+    // A domain held back, called again, is still one of the held back, and a domain already told adds nothing
+    await ledger.record({ host: `x.host${String(total - 1)}.example`, problem: refused })
+    await ledger.record({ host: 'host0.example', problem: refused })
+    expect(told).toHaveLength(DATA_REQUEST_NOTICES_PER_DAY)
+
+    now = new Date('2026-12-24T00:01:00Z')
+    await ledger.record({ host: 'fine.example' })
+    expect(told).toHaveLength(DATA_REQUEST_NOTICES_PER_DAY + 1)
+    expect(told.at(-1)).toEqual({
+      kind: 'admin.data_request_blocked',
+      params: { more: 3, day: '2026-12-23' },
+      key: 'admin.data_request_blocked:more:2026-12-23'
+    })
+
+    // A day with nothing held back tells nothing at its end
+    now = new Date('2026-12-25T00:01:00Z')
+    await ledger.record({ host: 'fine.example' })
+    expect(told).toHaveLength(DATA_REQUEST_NOTICES_PER_DAY + 1)
   })
 
   it('never fails the request it counts: a store that is down is logged', async () => {

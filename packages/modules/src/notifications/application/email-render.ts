@@ -6,6 +6,7 @@ import {
   type NoticeParams,
   type NotificationKind
 } from '@quaerentor/kernel'
+import { dataRequestDetail } from './data-request-notice.js'
 import { type EmailLanguage, TITLES } from './email-titles.js'
 
 export const SERVICE_NAME = 'Quaerentor Flow'
@@ -121,7 +122,11 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
   const title = approval ? words.approval : reminder ? words.stillWaitsTitle : TITLES[template][lang]
   // The notice of an admin is its text in the person's language; every other event names what it is about
   const detail = [
-    ...(template === NOTIFICATION_KIND.AdminNotice ? [params[lang]] : DETAIL_PARAMS.map((name) => params[name])),
+    ...(template === NOTIFICATION_KIND.AdminNotice
+      ? [params[lang]]
+      : template === NOTIFICATION_KIND.DataRequestBlocked
+        ? dataRequestDetail(params, lang)
+        : DETAIL_PARAMS.map((name) => params[name])),
     typeof params['percent'] === 'number' ? `${String(params['percent'])}%` : undefined,
     // A maintenance says when it starts and when it is expected to end
     ...maintenanceDetail(template, params, lang, words),
