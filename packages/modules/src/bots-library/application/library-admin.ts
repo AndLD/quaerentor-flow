@@ -83,7 +83,8 @@ type Sorter = (first: AdminLibraryKey, second: AdminLibraryKey, counts: Readonly
 
 /** The newest published first; a bot that has no day (one that was never published) last. */
 const byNewest: Sorter = (first, second) =>
-  (second.publishedAt?.getTime() ?? Number.NEGATIVE_INFINITY) - (first.publishedAt?.getTime() ?? Number.NEGATIVE_INFINITY)
+  (second.publishedAt?.getTime() ?? Number.NEGATIVE_INFINITY) -
+  (first.publishedAt?.getTime() ?? Number.NEGATIVE_INFINITY)
 
 /** By a place, the lowest first, the bots that have none last. */
 const byPlace =
@@ -138,9 +139,12 @@ export class LibraryAdmin {
     const sorter = SORTERS[sort]
     // The bots that tie come the newest published first, and then by id, so that the pages never shuffle
     const ordered = [...keys].sort(
-      (first, second) => sorter(first, second, counts) || byNewest(first, second, counts) || first.botId.localeCompare(second.botId)
+      (first, second) =>
+        sorter(first, second, counts) || byNewest(first, second, counts) || first.botId.localeCompare(second.botId)
     )
-    const ids = ordered.slice((page - 1) * ADMIN_BOTS_LIBRARY_PAGE_SIZE, page * ADMIN_BOTS_LIBRARY_PAGE_SIZE).map(({ botId }) => botId)
+    const ids = ordered
+      .slice((page - 1) * ADMIN_BOTS_LIBRARY_PAGE_SIZE, page * ADMIN_BOTS_LIBRARY_PAGE_SIZE)
+      .map(({ botId }) => botId)
     const records = new Map((await this.store.records(ids)).map((record) => [record.botId, record]))
     const bots = ids.flatMap((id) => {
       const record = records.get(id)
@@ -175,18 +179,26 @@ export class LibraryAdmin {
 
   /** Blocks a bot with a reason: it leaves the library at once, its runs go on, and its owner is told why (not again for a bot blocked already). */
   block(botId: string, reason: string): Promise<Result<AdminLibraryBot, LibraryAdminRefusal>> {
-    return this.change(botId, (at) => this.store.setBlock(botId, reason, at), (bot) => ({
-      kind: NOTIFICATION_KIND.BotLibraryBlocked,
-      params: { botName: bot.name, reason }
-    }))
+    return this.change(
+      botId,
+      (at) => this.store.setBlock(botId, reason, at),
+      (bot) => ({
+        kind: NOTIFICATION_KIND.BotLibraryBlocked,
+        params: { botName: bot.name, reason }
+      })
+    )
   }
 
   /** Ends the block of a bot; its owner is told. */
   unblock(botId: string): Promise<Result<AdminLibraryBot, LibraryAdminRefusal>> {
-    return this.change(botId, (at) => this.store.setBlock(botId, null, at), (bot) => ({
-      kind: NOTIFICATION_KIND.BotLibraryUnblocked,
-      params: { botName: bot.name }
-    }))
+    return this.change(
+      botId,
+      (at) => this.store.setBlock(botId, null, at),
+      (bot) => ({
+        kind: NOTIFICATION_KIND.BotLibraryUnblocked,
+        params: { botName: bot.name }
+      })
+    )
   }
 
   /** Puts a bot at a place among the promoted, or takes it out when `order` is none. */
@@ -218,7 +230,8 @@ export class LibraryAdmin {
   async giveRight(userId: string): Promise<Result<PublishRight, LibraryAdminRefusal>> {
     const written = await this.store.setRight(userId, null)
     if (written === LIBRARY_WRITE.Missing) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
-    if (written === LIBRARY_WRITE.Changed) await this.notifier.tell(userId, { kind: NOTIFICATION_KIND.PublishRightGiven })
+    if (written === LIBRARY_WRITE.Changed)
+      await this.notifier.tell(userId, { kind: NOTIFICATION_KIND.PublishRightGiven })
     return this.rightAnswer(userId)
   }
 
@@ -238,7 +251,8 @@ export class LibraryAdmin {
     const [record] = await this.store.records([botId])
     if (record === undefined) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     const bot = adminLibraryBotOf(record, (await this.counts.of([botId])).get(botId) ?? NO_COUNT)
-    if (written === LIBRARY_WRITE.Changed && notice !== undefined) await this.notifier.tell(record.owner.id, notice(bot))
+    if (written === LIBRARY_WRITE.Changed && notice !== undefined)
+      await this.notifier.tell(record.owner.id, notice(bot))
     return succeeded(bot)
   }
 }

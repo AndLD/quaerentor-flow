@@ -369,13 +369,13 @@ describe("the API's bots library in the admin area", () => {
       expect.objectContaining({ kind: 'account.publish_right_taken', params: { reason: 'Abuse' } })
     ])
     expect(await audited('user.publish_right_take')).toEqual([{ targetId: ANN.id, change: { reason: 'Abuse' } }])
-    expect(
-      adminUserDetailSchema.parse((await call(OWNER, 'GET', `/admin/users/${ANN.id}`)).body).publishRight
-    ).toEqual({
-      mayPublish: false,
-      reason: 'Abuse',
-      publishedBots: 1
-    })
+    expect(adminUserDetailSchema.parse((await call(OWNER, 'GET', `/admin/users/${ANN.id}`)).body).publishRight).toEqual(
+      {
+        mayPublish: false,
+        reason: 'Abuse',
+        publishedBots: 1
+      }
+    )
     expect((await listed({ show: 'hidden' })).bots.map(({ botId, hiddenBy }) => ({ botId, hiddenBy }))).toEqual([
       { botId: second.id, hiddenBy: 'user-may-not-publish' }
     ])

@@ -23,7 +23,12 @@ const literal = (search: string): string => search.replace(/[\\%_]/g, (character
 /** The bots that were published, blocked, promoted or marked for the landing page, and are not deleted: the ones the admins' page lists. */
 const listedWhere: Prisma.BotProfileWhereInput = {
   bot: { deletedAt: null },
-  OR: [{ published: true }, { blockedAt: { not: null } }, { promotedOrder: { not: null } }, { landingOrder: { not: null } }]
+  OR: [
+    { published: true },
+    { blockedAt: { not: null } },
+    { promotedOrder: { not: null } },
+    { landingOrder: { not: null } }
+  ]
 }
 
 /** A state that this version does not know keeps the bot out of sight, as a review that has not approved it (as the library's store reads it). */
@@ -191,7 +196,9 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
             data: { mayPublish: false, publishDeniedReason: reason }
           })
     if (changed.count > 0) return LIBRARY_WRITE.Changed
-    return (await this.database.user.count({ where: { id: userId } })) > 0 ? LIBRARY_WRITE.Unchanged : LIBRARY_WRITE.Missing
+    return (await this.database.user.count({ where: { id: userId } })) > 0
+      ? LIBRARY_WRITE.Unchanged
+      : LIBRARY_WRITE.Missing
   }
 
   private async setPlace(
@@ -205,9 +212,7 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
       // Only a profile that holds another place changes (the place is none, or another number)
       where: {
         ...live,
-        ...(order === null
-          ? { [column]: { not: null } }
-          : { OR: [{ [column]: null }, { [column]: { not: order } }] })
+        ...(order === null ? { [column]: { not: null } } : { OR: [{ [column]: null }, { [column]: { not: order } }] })
       },
       data: { [column]: order, updatedAt: at }
     })

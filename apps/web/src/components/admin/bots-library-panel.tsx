@@ -149,7 +149,7 @@ function BotActions({
     }
   })
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div className="grid content-start gap-2">
         {blocked ? (
           <ConfirmedAction
@@ -326,7 +326,6 @@ export function BotsLibraryPanel({
       bots: current.bots.map((was) => (was.botId === bot.botId ? bot : was))
     }))
   }
-  const page = asked.page ?? 1
   const turn = (to: number): void => {
     void found.run({ ...asked, page: to })
   }
@@ -412,7 +411,7 @@ export function BotsLibraryPanel({
             variant="outline"
             disabled={found.pending || list.page <= 1}
             onClick={() => {
-              turn(page - 1)
+              turn(list.page - 1)
             }}
           >
             {t('previous')}
@@ -422,7 +421,7 @@ export function BotsLibraryPanel({
             variant="outline"
             disabled={found.pending || list.page >= list.pages}
             onClick={() => {
-              turn(page + 1)
+              turn(list.page + 1)
             }}
           >
             {t('next')}

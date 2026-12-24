@@ -41,6 +41,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | | `bots.manage` | pause, resume and run any bot |
 | Runs | `runs.view` | the runs and their breakdowns |
 | | `runs.manage` | clear a run |
+| Bots library | `bots_library.view` | the [bots library](#the-bots-library-in-the-admin-area): its bots with their owners and counts |
+| | `bots_library.manage` | block a bot, promote it, mark it for the landing page, take a user's right to publish |
 | Posts | `posts.view` | the posts and their statistics |
 | | `posts.takedown` | take a post down |
 | | `posts.resend` | send a post again |
@@ -72,7 +74,7 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 ## The pages of the admin area
 
 The menu of the area stands in named groups: the overview and the dashboard above them, then **Users and access** (roles, admins, users, deletions, sign-up),
-**Bots and their runs** (bots, posts, queues, runners), **Search and sources** (data requests, the search, the sources library) and **The service** (the group **Website content** inside it, with the page visibility, the website's texts
+**Bots and their runs** (bots, the bots library, posts, queues, runners), **Search and sources** (data requests, the search, the sources library) and **The service** (the group **Website content** inside it, with the page visibility, the website's texts
 and the legal pages, then the maintenance mode, the defaults, the notice, the emails, the analytics, the audit log). A page shows in the menu, on a phone as well, only to an admin who holds a
 permission that opens it, and a group with no page the admin may open is left out with its heading: an admin who may open one page of a group sees the group with that page alone.
 The four groups of the root level **fold**: all are open at first, and a group the admin folds stays folded on the next page, after a reload and on the next visit in that browser
@@ -107,6 +109,8 @@ that is open says so beside its heading. The group inside a group only heads its
   and is named, and the others are let in. Beside the button stand the groups let in so far, each with its day and size and how many of it saw a
   first post and chose real work (the marks of the first setup, [accounts](./accounts.md)), so that the owner sees when to let in the next.
 - **Bots:** every bot, its configuration read-only; pause, resume, run now.
+- **Bots library** (`bots_library.view` or `bots_library.manage` opens it): see [below](#the-bots-library-in-the-admin-area). It is the public shelf of bots, another page than the **Sources library**, which
+  holds the sources that bots read.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
 - **Posts:** take a post down, send it again; statistics per destination and period.
 - **The sources library:** the sources, the feeds and their tags; the sources waiting for approval; the outlets ([the library](./source-library.md), [what the admins do with it](#the-library-of-sources)).
@@ -256,3 +260,21 @@ alarm that ends, the bell of the admins says too ([notifications](./notification
 Each message starts with a circle in the colour of its severity, then an emoji of its subject. **Red:** something does not work or is about to
 stop; **yellow:** something needs the admins' care while the service works; **green:** all is well again, or a thing succeeded; **blue:** news that
 asks for nothing at once.
+
+## The bots library in the admin area
+
+The page **Bots library** (the address `/admin/bots-library`, in the group of the bots) is the admin's side of the [bots library](./bots-library.md). It is a page of its own with its own permissions, and it is not
+the page **Sources library** ([above](#the-pages-of-the-admin-area)), which holds the sources that bots read.
+
+- **The figures** at the top: the bots that everyone sees, the blocked ones, the ones that their users published and that something keeps from being seen (a right taken, an account that cannot publish, a name missing, a review), the promoted ones, those marked for the landing page, and the sums of the likes, the copies and the people who copied of the bots that everyone sees.
+- **The list** holds the bots that were published, blocked, promoted or marked for the landing page and are not deleted, 20 to a page. Each shows its name, its **owner** (the email, also for a bot published anonymously: the admins see what the public never does),
+  its tags, where it stands (seen by everyone, blocked, published but not seen and why, or not published), the days of its publishing and of its block, the reason of the block, the likes, the copies and the people who copied (the counts of the library, which only the admins see in full), and its places.
+  It is searched by a part of the name or of the owner's email or by a whole id of the bot or of the owner, filtered by what it shows (all, seen by everyone, blocked, published but not seen, promoted, marked for the landing page) and by a tag, and ordered by the newest published, the likes, the copies, the people who copied, or a place; bots that tie come the newest published first.
+- **Block** (`bots_library.manage`) takes a reason of up to 300 characters, which the owner reads. The bot leaves the library at once and its runs go on; the owner is told with the reason, and again when the block ends. A bot blocked already stays so, with its first reason, and nobody is told twice. An admin
+  can block a bot that has a public profile, that is, one that its user published or set up at least once.
+- **Promote** puts a bot at a place, a whole number from 1 to 9999: the promoted stand first in the library, the lowest place first, and bots at the same place come the newest first. **Mark for the landing page** puts it at a place for the [landing page](./website.md#what-is-visible)
+  in the same way; the landing page shows a marked bot only while it is public. A mark or a place may be set on a bot that is hidden, which waits for it to be seen. The owner is not told of either.
+- **A user's right to publish** (`bots_library.manage`) is on the user's page, in a card of its own. Taken away with a reason, all the user's public bots are hidden at once (the library reads the right at every look), the switch in their cabinet is refused with the reason, and the user is told;
+  given back, the bots that were published return, and the user is told. A right taken already stays so, with the first reason. The user's own bots go on running whatever the right.
+- **The review** of a bot before it is public has its place on this page and is another task ([25.10](../development-plan/phases/phase-25-bots-library/25.10.md)).
+- Every act is in the [audit log](#the-pages-of-the-admin-area): a block, the end of a block, a promotion and its end, a mark for the landing page and its end, a right taken and a right given back.

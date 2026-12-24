@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  HttpCode,
-  Inject,
-  NotFoundException,
-  Param,
-  Post,
-  Put
-} from '@nestjs/common'
+import { Body, Controller, Delete, HttpCode, Inject, NotFoundException, Param, Post, Put } from '@nestjs/common'
 import {
   type AdminBotsLibraryList,
   type AdminBotsLibrarySearch,
@@ -55,7 +45,10 @@ const botAudited =
 const userAudited = ({ params, body }: AuditedCall): AuditedTarget => ({
   type: AUDIT_TARGET.User,
   id: params['userId'] ?? null,
-  change: typeof (body as Partial<LibraryReason> | undefined)?.reason === 'string' ? { reason: (body as LibraryReason).reason } : {}
+  change:
+    typeof (body as Partial<LibraryReason> | undefined)?.reason === 'string'
+      ? { reason: (body as LibraryReason).reason }
+      : {}
 })
 
 /**

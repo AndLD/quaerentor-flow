@@ -345,7 +345,7 @@
     "searchLabel": "Search by a bot’s name, its owner’s email or an id",
     "showLabel": "Show",
     "show": {
-      "listed": "Every bot that was published or set by an admin",
+      "listed": "All listed bots",
       "public": "Seen by everyone",
       "blocked": "Blocked",
       "hidden": "Published, but not seen",
