@@ -1824,3 +1824,49 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-91
 - **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-22-I-91` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 22
+
+### 2026-12-24 08:55 — decision D1: when the option of I-94 is shown in the making of a bot
+- **Question:** the issue takes the account's time zone, or the browser's when the account has none, but every account holds Europe/Kyiv from its start.
+- **Options:** (a) a zone the person changed decides alone, and the default one counts only with a Ukrainian browser zone, as built; (b) the account's zone alone, which shows the option to every untouched account.
+- **Choice:** (a), written before the worker's recommendations were read · **Decided by:** orchestrator (seamless)
+- **Why:** it is what the issue meant by "none yet"; whoever it misses finds the option on the page of sources.
+
+### 2026-12-24 08:55 — decision D1: what counts as a source added by hand (I-94)
+- **Options:** (a) every feed set up in the bot and every outlet of the library that the person chose, as built; (b) only the sources that the person wrote in.
+- **Choice:** (a), written before the recommendations were read · **Decided by:** orchestrator (seamless)
+- **Why:** choosing an outlet by name is the person's own word too, and the page says so beside it.
+
+### 2026-12-24 08:55 — decision D1: a legal version published in the admin area has no field for Russian (I-91)
+- **Options:** (a) keep it so: a reader in Russian gets the Ukrainian text and summary; (b) a column and a field for Russian before `0.2.7`.
+- **Choice:** (a), written before the recommendations were read · **Decided by:** orchestrator (seamless)
+- **Why:** the Ukrainian version is the one that counts and nobody gets an empty page; the texts that stand now are in three languages.
+
+### 2026-12-24 09:00 — step 9 ended: partial
+- **Unit:** I-94
+- **Status:** done, #643 merged (d78f7d80), archived by #646; the option "Leave out media from Russia", off by default. Real Google News with it on: 21 of 100 candidates left out
+- **Deviation:** the option stands on the page of sources in a card of its own; its first spec used up the service's daily budget of test runs in the tests, and was changed
+- **Usage after:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z), read once for the row
+
+### 2026-12-24 09:00 — step 9 ended: done
+- **Unit:** I-91
+- **Status:** done, #644 merged (c4dff462); the website, its emails and its sign-in in Russian, chosen by the person only
+- **Deviation:** the replies of the service's Telegram bots are in Russian too. The worker tried a force-push once; auto mode refused it, and nothing was pushed
+- **Usage after:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z), read once for the row. Step 9 took 7% of the weekly window against 4.5% estimated
+
+### 2026-12-24 09:00 — decision D0: the merges of row 22 checked
+- The trees of #643 and #644 equal the heads of their branches. The recommendations were read after the picks and change none: a field for Russian in the editor of the legal versions stays a possible follow-up.
+- **Worktrees:** two removed, none kept; 38.5 GB free before, 41.1 GB after.
+
+### 2026-12-24 09:00 — decision D2: I-166 moves to `0.2.8`
+- **Why:** its file says it: without the owner's two videos at the cut, the next release. The landing page keeps its picture. It stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md) now.
+
+### 2026-12-24 09:00 — decision D0: wave 22 done; wave 23 started: 10
+- **Units:** 10
+- **Gate:** 36% and 39% used; GO
+
+### 2026-12-24 09:00 — step 10 started
+- **Unit:** 10
+- **Executor:** cli, the fallback of session: this turn began with the end of a background command, and the app starts sessions only on the owner's message · **Worker:** `flow-6-row-23-cut-0-2-7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z)
+- **The orchestrator's own list of the version, written before the note:** no migration, so the schema is that of `0.2.6`; two optional names, `SERVICE_CANDIDATES_CLEANUP_ENABLED` and `SERVICE_CANDIDATES_CLEANUP_DAYS`, both unset; the web image gives its server the folder of the cache; the API client's types are made while the images are built; Russian for a bot, the website, the emails and the Telegram replies; the option to leave out media from Russia, off for every bot that exists; an ending such as `.ru` among the blocked sites; the reason and the daily cap of the notices of data requests; the admin menu in groups; the function of the user pool changed in the repository only (16.7 applies it); `packages/bot` unchanged. Going back to `0.2.6`: an account or a bot in Russian, a blocked ending and the option are what it may not know.
+- **Wave:** row 23

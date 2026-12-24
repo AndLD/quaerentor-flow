@@ -39,7 +39,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 2 | tasks | `23.2`, `23.8`, `23.3` | 1 | the owner's confirmation of the reader server in Oracle's cloud (23.8) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 3 | tasks | `23.4` | 2 | — | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | tasks | `23.5`, `23.6` | 2 | — | 8 | 4.8% | Opus 5.5 at high effort | ⬜ |
-| 5 | tasks | `23.7` | 3, 4 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 5 | tasks | `23.7`, `I-166` | 3, 4 | — | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.2.8` | 5 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
