@@ -35,7 +35,6 @@ the `Reported:` line of the issue that holds it.
 | [I-185](./I-185.md) | Website texts: fold each question and answer of the editor, folded by default | Unclassified | C1 | 1 | ⬜ | — |
 | [I-187](./I-187.md) | The admin dashboard: the table of the queues and the weeks of the first setup are folded by default | Unclassified | C1 | 1 | ⬜ | — |
 | [I-188](./I-188.md) | Let a bot have API keys of its own, beside the keys of the account that all bots share | Unclassified | C3 | 5 | ⬜ | — |
-| [I-189](./I-189.md) | Let a topic of a bot have a limit of its items in a post, with none by default | Unclassified | C2 | 3 | ⬜ | — |
 | [I-190](./I-190.md) | Pick the icons of a bot's template from a list of emoji, instead of typing them | Unclassified | C2 | 3 | ⬜ | — |
 | [I-191](./I-191.md) | Rename a bot in its title, by a pencil beside it, instead of the form "Rename" | Unclassified | C1 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

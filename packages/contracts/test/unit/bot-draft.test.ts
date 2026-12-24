@@ -71,6 +71,28 @@ describe('the changes between two settings of a bot', () => {
     ])
   })
 
+  it('tell the limit of a topic by itself, not as a change of the topic (I-189)', () => {
+    const topic = live.topics[0]
+    if (topic === undefined) throw new Error('The fixture has a topic')
+    const limited = (itemLimit: number | undefined): BotConfiguration => ({
+      ...live,
+      topics: live.topics.map((one) =>
+        one === topic ? { ...one, ...(itemLimit !== undefined && { itemLimit }) } : one
+      )
+    })
+
+    expect(configurationChanges(live, limited(4))).toEqual([
+      { kind: CHANGE_KIND.TopicItemLimit, subject: topic.name, from: 'off', to: '4' }
+    ])
+    expect(configurationChanges(limited(4), limited(7))).toEqual([
+      { kind: CHANGE_KIND.TopicItemLimit, subject: topic.name, from: '4', to: '7' }
+    ])
+    expect(configurationChanges(limited(4), live)).toEqual([
+      { kind: CHANGE_KIND.TopicItemLimit, subject: topic.name, from: '4', to: 'off' }
+    ])
+    expect(configurationChanges(limited(4), limited(4))).toEqual([])
+  })
+
   it('tell a source and its feeds, a blocked site, a fixed item and the template of a channel', () => {
     const feeds = { id: 'rss', kind: SOURCE_KIND.Rss, enabled: true, maxCandidates: 10, feeds: [] }
     const before: BotConfiguration = { ...live, sources: { ...live.sources, sources: [feeds], blocked: [] } }

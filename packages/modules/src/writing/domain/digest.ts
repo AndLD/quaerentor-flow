@@ -30,9 +30,10 @@ export interface Digest {
 }
 
 /**
- * The digest of a run's items ([publishing: the post, topics](../../../../docs/product/publishing.md#topics)): the most important items up
- * to the item limit are listed (on a tie, the earlier item of the run), grouped by topic in the order of the list, a topic or part with no
- * listed item left out; the others are skipped. The run's filled fixed items (task 8.6) join their topics outside the item limit, by their
+ * The digest of a run's items ([publishing: the post, topics](../../../../docs/product/publishing.md#topics)): the most important items of
+ * each topic up to the topic's own limit, if it has one (I-189; the whole topic when it is shown in parts), then the most important of those
+ * up to the item limit of the post are listed (on a tie, the earlier item of the run), grouped by topic in the order of the list, a topic or
+ * part with no listed item left out; the others are skipped. The topic's limit counts first, so the places that a topic leaves go to the others. The run's filled fixed items (task 8.6) join their topics outside the item limit, by their
  * position, and a topic whose only item is a fixed one is shown. A run with no item makes no post: `undefined`.
  */
 export function composeDigest(
@@ -49,7 +50,14 @@ export function composeDigest(
   }
   const placed = items.map((item) => ({ item, ...resolvePlacement(item.placement, topics) }))
   const byImportance = [...placed].sort((a, b) => b.item.importance - a.item.importance)
-  const kept = new Set(byImportance.slice(0, itemLimit).map((entry) => entry.item))
+  const taken = new Map<Topic, number>()
+  const withinTopics = byImportance.filter(({ topic }) => {
+    const count = taken.get(topic) ?? 0
+    if (topic.itemLimit !== undefined && count >= topic.itemLimit) return false
+    taken.set(topic, count + 1)
+    return true
+  })
+  const kept = new Set(withinTopics.slice(0, itemLimit).map((entry) => entry.item))
   const listedOf = (topic: Topic, part?: TopicPart): Item[] =>
     byImportance
       .filter((entry) => kept.has(entry.item) && entry.topic === topic && entry.part === part)
