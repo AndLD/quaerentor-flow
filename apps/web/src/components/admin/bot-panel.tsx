@@ -64,6 +64,7 @@ export function BotPanel({
           <li className="break-words">
             {t('topics', { names: configuration.topics.map(({ name }) => name).join(', ') })}
           </li>
+          <li className="break-words">{t('tags', { tags: configuration.tags.join(', ') || '—' })}</li>
           <li className="break-words">
             {t('channels', { channels: configuration.destinations.map(({ channel }) => channel).join(', ') || '—' })}
           </li>

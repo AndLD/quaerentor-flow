@@ -100,7 +100,8 @@ const configuration = {
   topics: [{ id: 'energy', name: 'Energy', parts: [], fixedItems: [] }],
   destinations: [{ id: 'main', channel: '@energy_channel' }],
   schedule: { times: ['09:00', '18:00'] },
-  timeZone: 'Europe/Kyiv'
+  timeZone: 'Europe/Kyiv',
+  tags: ['news', 'sport']
 }
 const detail = (rest: Partial<AdminBot> = {}, settings: object = {}): AdminBotDetail =>
   ({ bot: bot(rest), configuration: { ...configuration, ...settings } }) as unknown as AdminBotDetail
@@ -270,6 +271,7 @@ describe("a bot's page", () => {
     renderIn('en', await BotPage({ params: params() }))
     expect(screen.getByRole('link', { name: 'ann@example.com' })).toHaveAttribute('href', `/en/admin/users/${OWNER}`)
     expect(screen.getByText('Topics: Energy')).toBeInTheDocument()
+    expect(screen.getByText('Tags in the bots library: news, sport')).toBeInTheDocument()
     expect(screen.getByText('Channels: @energy_channel')).toBeInTheDocument()
     expect(screen.getByText(/09:00, 18:00/)).toBeInTheDocument()
     expect(screen.getByText('Fixed items: 0')).toBeInTheDocument()

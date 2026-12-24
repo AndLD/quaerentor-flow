@@ -551,7 +551,8 @@
     },
     "fixedItems": "Fixed items: {count}",
     "reviewOff": "Review before publishing: off",
-    "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}"
+    "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}",
+    "tags": "Tags in the bots library: {tags}"
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -1088,7 +1089,8 @@
         "schedule": "Search schedule",
         "channels": "Publishing channels",
         "items": "Fixed items",
-        "sources": "Sources"
+        "sources": "Sources",
+        "library": "Bots library"
       },
       "about": {
         "search": "The topics with their queries, what is left out, and the sources.",
@@ -1096,7 +1098,8 @@
         "schedule": "The times and the time zone of its runs, and when its posts are deleted.",
         "channels": "The Telegram channels it posts to, and the token it posts with.",
         "items": "The lines a post always has, such as a rate or a price, filled by a request or by a search.",
-        "sources": "Sources and sites from the shared library, and your own."
+        "sources": "Sources and sites from the shared library, and your own.",
+        "library": "The tags, the switch that shows the bot to everyone, and its public profile with an image and a cover."
       },
       "save": "Save",
       "saving": "Saving…",
@@ -1752,6 +1755,107 @@
       "foundLeftOut": "A site the runs found: left out while “Leave out media from Russia” is on.",
       "hint": "This bot writes in Russian, and Google News in Russian shows media from Russia too. You can leave them all out on the page of sources.",
       "hintLink": "Open the page of sources"
+    },
+    "library": {
+      "saved": "Saved.",
+      "tags": {
+        "title": "Tags",
+        "lead": "Short words that the bots library finds this bot by: up to {max}. They are part of the bot’s settings, and are saved with the button below.",
+        "current": "The tags of this bot",
+        "none": "The bot has no tags yet.",
+        "label": "New tag",
+        "hint": "Letters, digits, spaces, hyphens and underscores, up to {length} characters.",
+        "add": "Add",
+        "remove": "Remove the tag “{tag}”",
+        "suggested": "Tags that other public bots use:",
+        "problem": {
+          "invalid": "A tag is letters, digits, spaces, hyphens and underscores, from 1 to {length} characters.",
+          "repeated": "The bot has this tag already.",
+          "tooMany": "A bot has at most {max} tags."
+        }
+      },
+      "publish": {
+        "title": "Bots library",
+        "lead": "Show this bot to everyone, so that a new user can find it and copy it. You can take it out at any time, and it goes at once.",
+        "status": {
+          "public": "The bot is in the library: everyone can see it.",
+          "hidden": "The bot is switched on, but is not seen now.",
+          "off": "The bot is not in the library."
+        },
+        "reason": {
+          "none": "no reason given",
+          "blocked": "An admin blocked this bot: {reason}",
+          "denied": "An admin took away your right to publish bots: {reason}",
+          "account": "Your account cannot publish bots now.",
+          "waiting": "The bot waits for an admin’s review and is not seen until it is approved.",
+          "rejected": "An admin rejected the bot: {reason}. Change it and switch it on again."
+        },
+        "switch": "Publish to the bots library",
+        "first": {
+          "title": "Before the first publishing, read what everyone will see.",
+          "shown": "Everyone, with no account, will see:",
+          "shownList": {
+            "name": "the name of the bot and its tags",
+            "description": "the description of its public profile",
+            "pictures": "its image and its cover",
+            "settings": "its topics with the words and queries, its schedule and the lines of its post templates, with addresses cut to their site",
+            "sources": "the sources of the shared library that it uses",
+            "author": "the author, as chosen below",
+            "likes": "the day it was published and the number of likes"
+          },
+          "hidden": "No one will see:",
+          "hiddenList": {
+            "keys": "your keys and tokens",
+            "channels": "the channels and chats it posts to, and any link to them",
+            "requests": "the headers and addresses of its data requests, and its fixed lines",
+            "private": "your own sources, and its drafts",
+            "tuning": "what tunes its runs: the look-back, the limits, the retention and the review before publishing",
+            "email": "your email and anything else of your account"
+          },
+          "named": "The author shown is “{name}” with your avatar, as set in your profile. Switch on “Publish anonymously” below to show no author.",
+          "anonymous": "No author is shown: the bot is published anonymously.",
+          "publish": "Publish",
+          "cancel": "Cancel"
+        },
+        "anonymous": "Publish anonymously, with no name and no avatar",
+        "authorAnonymous": "Nothing tells who made the bot, nor that two bots have one author.",
+        "authorUnnamed": "Your profile has no name, and an email is never shown in its place. Set a name, or publish anonymously.",
+        "toSettings": "Set a name",
+        "authorNamed": "The author is shown as “{name}”, with your avatar."
+      },
+      "profile": {
+        "title": "Public profile",
+        "lead": "What the library shows beside the bot’s settings: a description, an image and a cover. You can set it before or after publishing.",
+        "description": "Description",
+        "descriptionHint": "What the bot is for, in a few lines; up to {max} characters.",
+        "save": "Save the description",
+        "cover": "Cover colour",
+        "color": {
+          "slate": "Slate",
+          "red": "Red",
+          "orange": "Orange",
+          "amber": "Amber",
+          "green": "Green",
+          "teal": "Teal",
+          "blue": "Blue",
+          "indigo": "Indigo",
+          "violet": "Violet",
+          "pink": "Pink"
+        },
+        "noColor": "No colour",
+        "coverIsImage": "A picture is the cover now. Choosing a colour takes the picture away.",
+        "image": "Image",
+        "imageHint": "A square, cut from the middle of the picture you choose, beside the bot’s name.",
+        "coverImage": "Cover image",
+        "coverImageHint": "A wide strip, cut from the middle of the picture you choose, at the top of the card and of the page. It takes the place of the colour.",
+        "noImages": "This service keeps no pictures yet, since no file storage is set up for it. Choose a colour for the cover; the pictures can be added when the storage is set up."
+      },
+      "images": {
+        "choose": "Choose a picture",
+        "replace": "Choose another",
+        "remove": "Remove",
+        "notAnImage": "This file is not a picture."
+      }
     }
   },
   "Waiting": {
