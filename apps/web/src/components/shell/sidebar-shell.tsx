@@ -2,7 +2,7 @@
 
 import { MenuIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useState, type JSX, type ReactElement, type ReactNode } from 'react'
+import { useId, useState, type JSX, type ReactElement, type ReactNode } from 'react'
 import { Brand } from '@/components/brand/brand'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -13,6 +13,8 @@ import { CONTENT_ID, SkipLink } from './skip-link'
 export interface NavigationItem {
   readonly href: string
   readonly label: string
+  /** The name of the group the entry stands in; the entries after one another with the same name make one group, and an entry with none stands above the groups. */
+  readonly group?: string
   /** An element, not a component: the server's frame passes it to this one. Decoration, hidden from a screen reader. */
   readonly icon: ReactElement
 }
@@ -25,18 +27,52 @@ interface SidebarShellProps {
   readonly children: ReactNode
 }
 
+/** The entries in runs of one group: a run with a name gets a heading, and an entry with none stands alone above them. */
+function groupsOf(items: readonly NavigationItem[]): { name: string | undefined; items: NavigationItem[] }[] {
+  const groups: { name: string | undefined; items: NavigationItem[] }[] = []
+  for (const item of items) {
+    const last = groups.at(-1)
+    if (last !== undefined && last.name === item.group) last.items.push(item)
+    else groups.push({ name: item.group, items: [item] })
+  }
+  return groups
+}
+
 function Navigation({ items, onNavigate }: { items: readonly NavigationItem[]; onNavigate?: () => void }): JSX.Element {
   const pathname = usePathname()
+  const id = useId()
   return (
-    <nav className="flex flex-col gap-1">
-      {items.map(({ href, label, icon }) => (
-        <Button key={href} asChild className="w-full justify-start" variant={href === pathname ? 'outline' : 'ghost'}>
-          <Link href={href} onClick={onNavigate} aria-current={href === pathname ? 'page' : undefined}>
-            {icon}
-            {label}
-          </Link>
-        </Button>
-      ))}
+    <nav className="flex flex-col gap-3">
+      {groupsOf(items).map(({ name, items: entries }, index) => {
+        const headingId = `${id}-${String(index)}`
+        return (
+          <div
+            key={name ?? ''}
+            role={name === undefined ? undefined : 'group'}
+            aria-labelledby={name === undefined ? undefined : headingId}
+            className="flex flex-col gap-1"
+          >
+            {name === undefined ? null : (
+              <p id={headingId} className="px-3 pt-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                {name}
+              </p>
+            )}
+            {entries.map(({ href, label, icon }) => (
+              <Button
+                key={href}
+                asChild
+                className="w-full justify-start"
+                variant={href === pathname ? 'outline' : 'ghost'}
+              >
+                <Link href={href} onClick={onNavigate} aria-current={href === pathname ? 'page' : undefined}>
+                  {icon}
+                  {label}
+                </Link>
+              </Button>
+            ))}
+          </div>
+        )
+      })}
     </nav>
   )
 }
