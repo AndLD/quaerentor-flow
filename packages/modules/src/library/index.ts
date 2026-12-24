@@ -7,3 +7,4 @@ export {
   LibraryAdmin,
   type LibraryAdminRefusal
 } from './application/library-admin.js'
+export { PUBLIC_SOURCES, PublicSources, type PublicSource } from './application/public-sources.js'

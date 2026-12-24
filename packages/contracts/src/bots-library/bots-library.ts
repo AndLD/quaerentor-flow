@@ -1,0 +1,156 @@
+import { BOT_REVIEW_STATE, COVER_COLOR, LIBRARY_KIND, MAX_PROFILE_DESCRIPTION_LENGTH } from '@quaerentor/kernel/terms'
+import { z } from 'zod'
+import { BOT_LANGUAGE, MEDIA_KIND, TEXT_STYLE } from '../bots/configuration-terms.js'
+export {
+  BOT_IMAGE_FOLDER,
+  BOT_REVIEW_STATE,
+  COVER_COLOR,
+  MAX_PROFILE_DESCRIPTION_LENGTH,
+  MAX_TAG_LENGTH,
+  MAX_TAGS_OF_A_BOT,
+  type BotReviewState,
+  type CoverColor
+} from '@quaerentor/kernel/terms'
+
+// The bots library (task 25.1): a bot's public profile as its owner edits it, and the public view of a bot, which is a list of what may be
+// shown and nothing else. A field added to a bot's settings later is hidden until someone puts it on this list.
+
+const review = z.enum(Object.values(BOT_REVIEW_STATE))
+const coverColor = z.enum(Object.values(COVER_COLOR))
+
+/** Why a user's bot is not in the library, or why it may not be put there; what the owner is told. */
+export const PUBLISH_BLOCK = {
+  /** An admin blocked the bot. */
+  BotBlocked: 'bot-blocked',
+  /** An admin took the user's right to publish. */
+  UserMayNotPublish: 'user-may-not-publish',
+  /** The user has no name, and the bot is not anonymous: an email never takes the place of a name. */
+  AuthorUnnamed: 'author-unnamed',
+  /** The account is blocked, waits on the waiting list or is being deleted. */
+  AccountNotActive: 'account-not-active'
+} as const
+export type PublishBlock = (typeof PUBLISH_BLOCK)[keyof typeof PUBLISH_BLOCK]
+
+/** A bot's public profile as its owner sees it, with what the admins set beside it. */
+export const botProfileSchema = z.object({
+  botId: z.uuid(),
+  /** Whether the user switched the bot into the library; it may still be hidden (`public`). */
+  published: z.boolean(),
+  publishedAt: z.iso.datetime().nullable(),
+  /** Published without the author's name and avatar. */
+  anonymous: z.boolean(),
+  description: z.string(),
+  /** The path of the image, none until one is set. */
+  image: z.string().nullable(),
+  /** The cover: the path of an image, or a colour of the list; both none for a bot with no cover. */
+  coverImage: z.string().nullable(),
+  coverColor: coverColor.nullable(),
+  /** What the admins set: the state of the review, and the reason of a rejection. */
+  review,
+  reviewReason: z.string().nullable(),
+  /** The reason an admin blocked the bot with, none when it is not blocked. */
+  blockedReason: z.string().nullable(),
+  blocked: z.boolean(),
+  /** Whether the user may publish, and the reason the admins gave when they took the right. */
+  mayPublish: z.boolean(),
+  mayPublishReason: z.string().nullable(),
+  /** Whether everyone sees the bot now (the one rule of the library). */
+  public: z.boolean(),
+  /** What keeps the bot from being published or from being seen, none when nothing does. */
+  blockedBy: z.enum(Object.values(PUBLISH_BLOCK)).nullable(),
+  /** The name the page would show as the author's: the account's name, never its email; none when the user has none. */
+  authorName: z.string().nullable()
+})
+export type BotProfile = z.infer<typeof botProfileSchema>
+
+/** A change of the profile; the images are changed by their own routes (task 25.2). */
+export const updateBotProfileSchema = z
+  .strictObject({
+    published: z.boolean().optional(),
+    anonymous: z.boolean().optional(),
+    description: z.string().trim().max(MAX_PROFILE_DESCRIPTION_LENGTH).optional(),
+    /** A colour of the list, or none to take the colour away. */
+    coverColor: coverColor.nullable().optional()
+  })
+  .refine((change) => Object.keys(change).length > 0, 'Change at least one value')
+export type UpdateBotProfile = z.infer<typeof updateBotProfileSchema>
+
+/** The author of a public bot: the name and the avatar of the account, and nothing else of it. */
+export const publicAuthorSchema = z.object({ name: z.string(), avatar: z.string().nullable() })
+export type PublicAuthor = z.infer<typeof publicAuthorSchema>
+
+const publicLine = z.object({
+  text: z.string(),
+  style: z.enum(Object.values(TEXT_STYLE)),
+  upperCase: z.boolean().optional()
+})
+
+/** A destination's template without the destination: the lines of a post and no address of where it goes. */
+export const publicTemplateSchema = z.object({
+  header: publicLine,
+  subheader: publicLine.optional(),
+  summary: publicLine.optional(),
+  topic: publicLine,
+  topicNote: publicLine.optional(),
+  topicPart: publicLine,
+  item: publicLine.extend({ linked: z.string().optional(), emoji: z.string().optional() }),
+  footer: z.array(
+    publicLine.extend({
+      prompt: z.string().optional(),
+      fallback: z.string().optional(),
+      maxLength: z.number().int().optional()
+    })
+  ),
+  /** The kind of the media of a post, and never its address, which may hold a key. */
+  media: z.object({ kind: z.enum(Object.values(MEDIA_KIND)) }).optional()
+})
+export type PublicTemplate = z.infer<typeof publicTemplateSchema>
+
+/** The settings of a bot that may be shown to everyone. */
+export const publicSettingsSchema = z.object({
+  /** What the bot gathers, in the owner's words. */
+  gathers: z.string(),
+  topics: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      icon: z.string().optional(),
+      note: z.string().optional(),
+      parts: z.array(z.object({ id: z.string(), name: z.string() }))
+    })
+  ),
+  include: z.array(
+    z.object({
+      topicId: z.string(),
+      partId: z.string().optional(),
+      words: z.array(z.string()),
+      queries: z.array(z.string())
+    })
+  ),
+  schedule: z.object({ times: z.array(z.string()), timeZone: z.string() }),
+  templates: z.array(publicTemplateSchema),
+  /** The sources that the library suggests to every bot; never a private one. */
+  sources: z.array(z.object({ kind: z.enum(Object.values(LIBRARY_KIND)), address: z.string(), name: z.string() }))
+})
+export type PublicSettings = z.infer<typeof publicSettingsSchema>
+
+/** A public bot as everyone reads it: no key, no channel, no email, no id of its owner. */
+export const publicBotSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  tags: z.array(z.string()),
+  /** The description of the public profile. */
+  description: z.string(),
+  language: z.enum(Object.values(BOT_LANGUAGE)),
+  /** The paths of the pictures, none for a bot that has none. */
+  image: z.string().nullable(),
+  coverImage: z.string().nullable(),
+  coverColor: coverColor.nullable(),
+  publishedAt: z.iso.datetime(),
+  /** None for a bot published anonymously: nothing tells who made it, nor that two bots have one author. */
+  author: publicAuthorSchema.nullable(),
+  likes: z.number().int().nonnegative(),
+  promoted: z.boolean(),
+  settings: publicSettingsSchema
+})
+export type PublicBot = z.infer<typeof publicBotSchema>

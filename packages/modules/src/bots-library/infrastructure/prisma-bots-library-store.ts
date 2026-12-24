@@ -1,0 +1,162 @@
+import { BOT_REVIEW_STATE, COVER_COLOR, type BotReviewState, type CoverColor } from '@quaerentor/contracts'
+import { USER_ACCESS } from '../../accounts/index.js'
+import type { Database } from '../../database/index.js'
+import type {
+  BotsLibraryStore,
+  BotWithProfile,
+  ProfileChange,
+  StoredProfile,
+  StoredPublicBot
+} from '../application/bots-library-store.js'
+import { publicBotWhere } from './public-bot-where.js'
+
+interface ProfileRow {
+  readonly published: boolean
+  readonly publishedAt: Date | null
+  readonly anonymous: boolean
+  readonly description: string
+  readonly imageKey: string | null
+  readonly coverImageKey: string | null
+  readonly coverColor: string | null
+  readonly blockedAt: Date | null
+  readonly blockedReason: string | null
+  readonly promotedOrder: number | null
+  readonly review: string
+  readonly reviewReason: string | null
+}
+
+const colorOf = (color: string | null): CoverColor | null =>
+  Object.values(COVER_COLOR).find((known) => known === color) ?? null
+const reviewOf = (review: string): BotReviewState =>
+  Object.values(BOT_REVIEW_STATE).find((known) => known === review) ?? BOT_REVIEW_STATE.None
+
+/** What a bot that never made a profile has: nothing published, no picture, nothing set by the admins. */
+const NO_PROFILE: StoredProfile = {
+  published: false,
+  publishedAt: null,
+  anonymous: false,
+  description: '',
+  imageKey: null,
+  coverImageKey: null,
+  coverColor: null,
+  blockedReason: null,
+  blocked: false,
+  promoted: false,
+  review: BOT_REVIEW_STATE.None,
+  reviewReason: null
+}
+
+const profileOf = (row: ProfileRow | null): StoredProfile =>
+  row === null
+    ? NO_PROFILE
+    : {
+        published: row.published,
+        publishedAt: row.publishedAt,
+        anonymous: row.anonymous,
+        description: row.description,
+        imageKey: row.imageKey,
+        coverImageKey: row.coverImageKey,
+        coverColor: colorOf(row.coverColor),
+        blockedReason: row.blockedReason,
+        blocked: row.blockedAt !== null,
+        promoted: row.promotedOrder !== null,
+        review: reviewOf(row.review),
+        reviewReason: row.reviewReason
+      }
+
+/** The store of the bots library, over the bots and their users (it reads them, and writes only the profiles). */
+export class PrismaBotsLibraryStore implements BotsLibraryStore {
+  constructor(private readonly database: Database) {}
+
+  async profileOf(userId: string, botId: string): Promise<BotWithProfile | null> {
+    const row = await this.database.bot.findFirst({
+      where: { id: botId, userId },
+      select: {
+        id: true,
+        deletedAt: true,
+        profile: true,
+        user: {
+          select: {
+            access: true,
+            mayPublish: true,
+            publishDeniedReason: true,
+            name: true,
+            deletion: { select: { userId: true } }
+          }
+        }
+      }
+    })
+    if (row === null) return null
+    const { user } = row
+    return {
+      botId: row.id,
+      deleted: row.deletedAt !== null,
+      profile: profileOf(row.profile),
+      owner: {
+        active: user.access === USER_ACCESS.Active,
+        deleting: user.deletion !== null,
+        mayPublish: user.mayPublish,
+        named: user.name !== null,
+        publishDeniedReason: user.publishDeniedReason,
+        name: user.name
+      }
+    }
+  }
+
+  async saveProfile(userId: string, botId: string, change: ProfileChange, at: Date): Promise<boolean> {
+    const bot = await this.database.bot.count({ where: { id: botId, userId, deletedAt: null } })
+    if (bot === 0) return false
+    const data = {
+      ...(change.published !== undefined && { published: change.published }),
+      ...(change.publishedAt !== undefined && { publishedAt: change.publishedAt }),
+      ...(change.anonymous !== undefined && { anonymous: change.anonymous }),
+      ...(change.description !== undefined && { description: change.description }),
+      ...(change.coverColor !== undefined && { coverColor: change.coverColor }),
+      updatedAt: at
+    }
+    await this.database.botProfile.upsert({
+      where: { botId },
+      create: { botId, ...data, createdAt: at },
+      update: data
+    })
+    return true
+  }
+
+  async publicBot(botId: string): Promise<StoredPublicBot | null> {
+    const row = await this.database.botProfile.findFirst({
+      where: { botId, ...publicBotWhere },
+      select: {
+        description: true,
+        publishedAt: true,
+        anonymous: true,
+        imageKey: true,
+        coverImageKey: true,
+        coverColor: true,
+        promotedOrder: true,
+        review: true,
+        reviewReason: true,
+        published: true,
+        blockedAt: true,
+        blockedReason: true,
+        bot: {
+          select: {
+            id: true,
+            name: true,
+            user: { select: { name: true, avatarKey: true } },
+            versions: { orderBy: { version: 'desc' }, take: 1, select: { configuration: true } }
+          }
+        }
+      }
+    })
+    const configuration = row?.bot.versions[0]?.configuration
+    if (row === null || row.publishedAt === null || configuration === undefined) return null
+    const author = row.anonymous ? { name: null, avatarKey: null } : row.bot.user
+    return {
+      id: row.bot.id,
+      name: row.bot.name,
+      configuration,
+      profile: { ...profileOf(row), publishedAt: row.publishedAt },
+      author
+    }
+  }
+}

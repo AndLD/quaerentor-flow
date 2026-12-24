@@ -813,6 +813,8 @@
     "userNotActive": "Only an active user is blocked.",
     "versionConflict": "This bot was changed meanwhile, in another tab or on another device. Reload the page and make your changes again.",
     "botUnreadable": "The settings of this bot cannot be read by this version of the service.",
+    "publishRefused": "This bot cannot be published: an admin blocked it or took away your right to publish.",
+    "authorNameMissing": "To publish a bot under your name, set a name in your profile, or publish it anonymously.",
     "secretRefused": "This token or key was refused. Check that you copied it whole.",
     "channelNotFound": "Telegram does not show this channel to your bot. Check the address, and add the bot to the channel as an administrator.",
     "channelNotAdmin": "Your bot is not an administrator of this channel. Make it one, with the rights to post and to delete messages.",
