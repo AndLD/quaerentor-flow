@@ -402,6 +402,58 @@ describe('the data of an account', () => {
       ).toBeUndefined()
     })
 
+    it("holds the tags the admins put on the user, with their colour and when, and none of another user's or a tag nobody put", async () => {
+      const put = new Date('2026-12-24T08:00:00Z')
+      await database.userTag.createMany({
+        data: [
+          { id: id('a', 11, 1), title: 'Press', titleKey: 'press', colour: 'blue', createdAt: at, updatedAt: at },
+          {
+            id: id('a', 11, 2),
+            title: 'Beta tester',
+            titleKey: 'beta tester',
+            colour: 'teal',
+            createdAt: at,
+            updatedAt: at
+          },
+          {
+            id: id('a', 11, 3),
+            title: 'Secret of Bob',
+            titleKey: 'secret of bob',
+            colour: 'red',
+            createdAt: at,
+            updatedAt: at
+          },
+          { id: id('a', 11, 4), title: 'Unused', titleKey: 'unused', colour: 'pink', createdAt: at, updatedAt: at }
+        ]
+      })
+      await database.userTagAssignment.createMany({
+        data: [
+          { userId: ANN, tagId: id('a', 11, 1), createdAt: put },
+          { userId: ANN, tagId: id('a', 11, 2), createdAt: at },
+          { userId: BOB, tagId: id('a', 11, 3), createdAt: put }
+        ]
+      })
+
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(data.userTags).toEqual([
+        { title: 'Beta tester', colour: 'teal', putAt: at.toISOString() },
+        { title: 'Press', colour: 'blue', putAt: put.toISOString() }
+      ])
+      expect(JSON.stringify(data)).not.toContain('Secret of Bob')
+      expect(JSON.stringify(data)).not.toContain('Unused')
+      // Bob has his own, and a user with none has no such part
+      expect(dataExportSchema.parse(await new PrismaDataExportReader(database).read(BOB, at)).userTags).toHaveLength(1)
+      await database.userTagAssignment.deleteMany({ where: { userId: BOB } })
+      expect(dataExportSchema.parse(await new PrismaDataExportReader(database).read(BOB, at)).userTags).toBeUndefined()
+      await database.userTagAssignment.deleteMany({
+        where: { tagId: { in: [id('a', 11, 1), id('a', 11, 2), id('a', 11, 3)] } }
+      })
+      await database.userTag.deleteMany({
+        where: { id: { in: [id('a', 11, 1), id('a', 11, 2), id('a', 11, 3), id('a', 11, 4)] } }
+      })
+    })
+
     it('tells of a key or a token only whose it is, its hint and its date, and holds no record, no token and no other user', async () => {
       const text = JSON.stringify(await new PrismaDataExportReader(database).read(ANN, at))
 
@@ -478,6 +530,16 @@ describe('the data of an account', () => {
 
     it("deletes the user's rows in every table and nothing of another user, leaving a public entry with no name", async () => {
       await deletions().request({ userId: ANN, requestedAt: at, eraseAt: due, refreshToken: null })
+      // The tags the admins put on the two users: the tag is the service's, its rows on Ann go with her
+      await database.userTag.create({
+        data: { id: id('a', 10, 1), title: 'VIP', titleKey: 'vip', colour: 'amber', createdAt: at, updatedAt: at }
+      })
+      await database.userTagAssignment.createMany({
+        data: [
+          { userId: ANN, tagId: id('a', 10, 1), createdAt: at },
+          { userId: BOB, tagId: id('a', 10, 1), createdAt: at }
+        ]
+      })
       const before = await counts()
 
       expect(await new PrismaErasureStore(database).erase(ANN, now)).toBe(true)
@@ -522,6 +584,9 @@ describe('the data of an account', () => {
       // Everything left of Bob is whole
       expect(await database.bot.count({ where: { userId: BOB } })).toBe(2)
       expect(await database.libraryEntry.count({ where: { addedBy: BOB } })).toBe(2)
+      // Her tags are gone, Bob's stay, and so does the tag
+      expect(await database.userTagAssignment.findMany({ select: { userId: true } })).toEqual([{ userId: BOB }])
+      expect(await database.userTag.count()).toBe(1)
     })
 
     it('does nothing for an account that is not due, one that has no deletion, and one erased already', async () => {

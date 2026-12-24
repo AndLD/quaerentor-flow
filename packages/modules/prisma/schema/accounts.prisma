@@ -62,6 +62,8 @@ model User {
   publishDeniedReason String?              @map("publish_denied_reason")
   botLikes            BotLike[]
   botCopies           BotCopy[]
+  /// The tags the admins put on the user; the user does not see them (task 13.20)
+  userTags            UserTagAssignment[]
 
   @@map("users")
 }

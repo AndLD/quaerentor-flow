@@ -107,7 +107,7 @@ browser or an account whose time zone is of those countries gets no test run eit
 
 - A user may **export their data** at any time, from the settings: the export is **made at once, as a file** to save, and is kept nowhere. It holds the
   profile, the bots with every version of their configuration (deleted ones too), their runs and the items they took, the posts written and their
-  deliveries, the library entries the user added, their notifications, and the versions of the legal pages they accepted, with the time. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
+  deliveries, the library entries the user added, their notifications, the versions of the legal pages they accepted, with the time, and the [tags](./administration.md#the-tags-of-users) the admins put on them, with their colours and when they were put. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
   are not in it either.
 - Before the account is deleted, the export is offered. To delete it the user confirms, and gives the password if the account has one. Deleting it stops
   the user's bots at once and signs the user out everywhere; the posts already published stay in the channels. The data is erased **30 days** later, and

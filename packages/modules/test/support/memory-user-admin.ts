@@ -6,7 +6,12 @@ export class MemoryUserAdmin implements UserAdminStore {
   readonly users = new Map<string, AdminUserRecord>()
   readonly bots = new Map<string, AdminBotRecord[]>()
 
-  page(search: string, after: UserPosition | null, size: number): Promise<readonly AdminUserRecord[]> {
+  page(
+    search: string,
+    after: UserPosition | null,
+    size: number,
+    tags: readonly string[] = []
+  ): Promise<readonly AdminUserRecord[]> {
     const wanted = search.toLowerCase()
     const found = [...this.users.values()]
       .filter(
@@ -15,6 +20,7 @@ export class MemoryUserAdmin implements UserAdminStore {
             (text) => wanted !== '' && text.toLowerCase().includes(wanted)
           ) || wanted === ''
       )
+      .filter((user) => tags.every((tagId) => user.tags.some(({ id }) => id === tagId)))
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1))
       .filter(
         (user) =>
