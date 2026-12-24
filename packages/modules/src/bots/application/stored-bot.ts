@@ -45,16 +45,19 @@ export interface StoredBot {
 
 export type BotSummary = Omit<StoredBot, 'userId' | 'runnerGroup' | 'configuration' | 'tokens' | 'createdAt'>
 
-/** A bot of a user's list with the schedule it runs on, which the list's next runs are read from. */
-export interface ListedBot extends BotSummary {
+/** The schedule a listed bot runs on, which the list's next runs are read from. */
+interface ListedSchedule {
   readonly times: readonly string[]
   /** Whether its scheduled runs start: not where it has destinations and none is live (task 21.14). */
   readonly live: boolean
   readonly timeZone: string
 }
 
-/** A bot of a user's list with the time of its next scheduled run: none for a paused bot. */
-export type BotOverview = BotSummary & { readonly nextRunAt: Date | null }
+/** A bot of a user's list: with its schedule, or with none because its stored settings cannot be read by this version (I-179). */
+export type ListedBot = BotSummary & (ListedSchedule | { readonly unreadable: true })
+
+/** A bot of a user's list with the time of its next scheduled run: none for a paused bot, or one whose settings cannot be read. */
+export type BotOverview = BotSummary & { readonly nextRunAt: Date | null; readonly unreadable?: true }
 
 /** Why a change of a bot did not happen. */
 export const BOT_FAILURE = {

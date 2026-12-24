@@ -31,6 +31,7 @@ import type {
   WaitingList,
   WaitlistGroup
 } from '@quaerentor/contracts'
+import { isUnreadableBot, UNREADABLE_BOT } from '@/lib/bots/unreadable'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
@@ -132,10 +133,11 @@ export async function readBotSources(botId: string): Promise<AdminBotSources | n
 }
 
 /** A bot of any user with its owner and its configuration, asked of the API on the server; nothing when there is no such bot. */
-export async function readBot(botId: string): Promise<AdminBotDetail | null> {
+export async function readBot(botId: string): Promise<AdminBotDetail | typeof UNREADABLE_BOT | null> {
   const api = await createServerApi()
   const answer = await api.GET('/admin/bots/{botId}', { params: { path: { botId } } })
   if (answer.response.status === NOT_FOUND) return null
+  if (isUnreadableBot(answer)) return UNREADABLE_BOT
   return answerOf(answer, 'the bot')
 }
 

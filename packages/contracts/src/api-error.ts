@@ -58,6 +58,8 @@ export const API_ERROR_CODE = {
   FilesUnavailable: 'files_unavailable',
   /** A save over a version that is no longer the latest: another tab or device saved meanwhile. */
   VersionConflict: 'version_conflict',
+  /** The stored settings of a bot hold what this version of the service cannot read, as after going back to an older version (I-179). */
+  BotUnreadable: 'bot_unreadable',
   /** A token or a key that its service refused when it was checked. */
   SecretRefused: 'secret_refused',
   /** A feed address that is not HTTPS, added to a bot's sources: no run could read it. */

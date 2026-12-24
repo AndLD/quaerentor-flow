@@ -95,6 +95,29 @@ describe("the API's bots", () => {
     ])
   })
 
+  it('lists a bot whose stored settings it cannot read, marked, and answers the bot itself with its own code (I-179)', async () => {
+    const good = await create(ANN, 'Good')
+    const broken = await create(ANN, 'Broken')
+    await database.botVersion.update({
+      where: { botId_version: { botId: broken.id, version: 1 } },
+      data: { configuration: { ...owner, language: 'klingon' } }
+    })
+
+    const list = botListSchema.parse((await call(ANN, 'GET', '/bots')).body)
+    const read = await call(ANN, 'GET', `/bots/${broken.id}`)
+
+    expect(list.bots.map(({ name, unreadable }) => [name, unreadable])).toEqual([
+      ['Good', undefined],
+      ['Broken', true]
+    ])
+    expect(list.bots.find(({ id }) => id === broken.id)).not.toHaveProperty('nextRunAt')
+    expect(read.status).toBe(409)
+    expect(apiErrorSchema.parse(read.body).code).toBe('bot_unreadable')
+    expect((await call(ANN, 'GET', `/bots/${good.id}`)).status).toBe(200)
+    await database.botVersion.deleteMany({ where: { botId: broken.id } })
+    await database.bot.delete({ where: { id: broken.id } })
+  })
+
   it('saves a new version over the newest one only, and keeps every version', async () => {
     const bot = await create(ANN)
     now = new Date('2026-12-12T11:00:00Z')

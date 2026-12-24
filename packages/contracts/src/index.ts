@@ -237,6 +237,7 @@ export {
   type Destination,
   type NewBotConfiguration
 } from './bots/bot-configuration.js'
+export { readStoredConfiguration, type StoredConfigurationReading } from './bots/stored-configuration.js'
 export { TELEGRAM_ADDRESS, telegramTargetOf, type TelegramTarget } from './bots/telegram-address.js'
 export {
   BOT_STATE,

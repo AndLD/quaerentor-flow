@@ -41,13 +41,14 @@ Grouped as the settings group them:
 - a runner down, or a runner group with none;
 - a key or the Telegram bot of the service that fails its check (not for one request that nobody answered: see below); a key of the service near its cap, or with its cap used;
 - the end of each alarm that ends: the user cap with room again, a free tier with room again, the failed jobs few again, a runner group with a runner again, a check that passes again, a key below its cap's warning or with room again. It reaches the same admins as the alarm did, and keeps the red notice company in the bell;
+- the stored settings of a bot that the service cannot read ([bots](./bots.md#the-configuration)): told once for each bot, with its id and no word of its user, and the bot is left out of the schedules and of the retention;
 - a service down.
 
 The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
 Users have the cabinet and their email, and in Telegram only the post of a digest, the test post and that one reminder, in the private chat they joined. The events that cannot wait, with the severity of each:
 
 - **red:** a runner group with no runner; a key or the Telegram bot of the service fails its check; a key of the service has used its cap;
-- **yellow:** the scheduled runs of a bot fail in a row; ten or more failed jobs wait in the queues; a free tier at 80% of its limit or more
+- **yellow:** the stored settings of a bot cannot be read; the scheduled runs of a bot fail in a row; ten or more failed jobs wait in the queues; a free tier at 80% of its limit or more
   (the database's space, the queue's memory); a key of the service at 80% of its cap or more; a role given or taken;
 - **blue:** a person on the waiting list; the user cap reached.
 

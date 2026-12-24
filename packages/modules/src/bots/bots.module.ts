@@ -1,15 +1,25 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Logger, Notifier, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import type { Database } from '../database/index.js'
-import { CLOCK, DATABASE, JOB_QUEUE, SECRET_CIPHER, SECRET_ENCRYPTER, TELEGRAM_API_URL } from '../nest/index.js'
+import {
+  CLOCK,
+  DATABASE,
+  JOB_QUEUE,
+  LOGGER,
+  NOTIFIER,
+  SECRET_CIPHER,
+  SECRET_ENCRYPTER,
+  TELEGRAM_API_URL
+} from '../nest/index.js'
 import { storedSchedule } from '../service-defaults/index.js'
 import { BotSchedules } from './application/bot-schedules.js'
 import { BOT_SECRETS, BotSecrets } from './application/bot-secrets.js'
 import { BOT_DRAFTS, BotDrafts } from './application/bot-drafts.js'
 import { BOTS, Bots } from './application/bots.js'
+import { type SettingsReadings, WatchedSettings } from './application/settings-readings.js'
 import { DESTINATION_TOKENS, DestinationTokens } from './application/destination-tokens.js'
 import { REQUEST_SECRETS, RequestSecrets } from './application/request-secrets.js'
 import { PrismaBotDraftRepository } from './infrastructure/prisma-bot-draft-repository.js'
@@ -20,19 +30,34 @@ import { TelegramChannelCheck } from './infrastructure/telegram-channel-check.js
 import { BotDraftsController } from './interfaces/bot-drafts.controller.js'
 import { BotsController } from './interfaces/bots.controller.js'
 
+/** What reading the stored settings of the bots finds is logged and told to the admins (I-179): the one reader of both processes. */
+const SETTINGS_READINGS = Symbol('SettingsReadings')
+
+const settingsReadingsProvider = {
+  provide: SETTINGS_READINGS,
+  useFactory: (log: Logger, notifier: Notifier): SettingsReadings => new WatchedSettings(log, notifier),
+  inject: [LOGGER, NOTIFIER]
+}
+
 /** The facade of the bots, which both processes take. */
 const botsProvider = {
   provide: BOTS,
-  useFactory: (database: Database, queue: JobQueue, clock: Clock, limits: UserLimits): Bots =>
+  useFactory: (
+    database: Database,
+    queue: JobQueue,
+    clock: Clock,
+    limits: UserLimits,
+    readings: SettingsReadings
+  ): Bots =>
     new Bots(
-      new PrismaBotRepository(database),
+      new PrismaBotRepository(database, readings),
       new BotSchedules(queue),
       clock,
       randomUUID,
       limits,
       storedSchedule(database)
     ),
-  inject: [DATABASE, JOB_QUEUE, CLOCK, USER_LIMITS]
+  inject: [DATABASE, JOB_QUEUE, CLOCK, USER_LIMITS, SETTINGS_READINGS]
 }
 
 /** The API's part of the bots: their routes, and their tokens encrypted with the public key only. */
@@ -40,12 +65,18 @@ const botsProvider = {
   imports: [AccountsModule, PlansModule],
   controllers: [BotsController, BotDraftsController],
   providers: [
+    settingsReadingsProvider,
     botsProvider,
     {
       provide: BOT_DRAFTS,
-      useFactory: (bots: Bots, database: Database, clock: Clock) =>
-        new BotDrafts(new PrismaBotRepository(database), new PrismaBotDraftRepository(database), bots, clock),
-      inject: [BOTS, DATABASE, CLOCK]
+      useFactory: (bots: Bots, database: Database, clock: Clock, readings: SettingsReadings) =>
+        new BotDrafts(
+          new PrismaBotRepository(database, readings),
+          new PrismaBotDraftRepository(database, readings),
+          bots,
+          clock
+        ),
+      inject: [BOTS, DATABASE, CLOCK, SETTINGS_READINGS]
     },
     {
       provide: DESTINATION_TOKENS,
@@ -74,6 +105,7 @@ export class BotsModule {}
 @Module({
   imports: [PlansRunnerModule],
   providers: [
+    settingsReadingsProvider,
     botsProvider,
     {
       provide: BOT_SECRETS,

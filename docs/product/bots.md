@@ -32,6 +32,12 @@ the template, the schedule, the retention period, the channels and the sources.
 - The counts of topics and of fixed items are per bot, and come from the plan; a topic has at most **5 queries**.
 - Every save of the configuration makes a new version of it. A run uses the configuration as it was when the run started, whatever is saved
   during it.
+- **Settings that this version of the service cannot read.** The service reads the settings it stored by its own rules. A field that a *newer*
+  version saved and this one does not know (as after the service went back to the older version) is left out in reading and logged: the bot goes
+  on, and its next save drops the field. A *value* that this version does not know (a language, a blocked ending written in a new way) cannot
+  be left out: the bot is **on hold**. It has no schedule and no run, its posts are not deleted by the retention, its row in the list and its page say
+  in the website's languages that the settings cannot be read and that nothing is lost, and nothing overwrites them; the admins are told once
+  for each bot ([notifications](./notifications.md#for-the-admins)). It runs again once the service can read the settings.
 - A bot can be **duplicated**: the copy has the same configuration and no destination's token, runs or posts.
 - A bot may keep a **[draft](#a-draft-of-the-settings)** of its settings beside the live ones.
 - The history of a bot's settings with a restore, and presets of bots, are in the [backlog](./backlog.md).

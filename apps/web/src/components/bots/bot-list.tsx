@@ -33,7 +33,13 @@ export function BotList({
               <Link href={`/app/bots/${bot.id}`} data-selectable className="text-lg font-medium">
                 {bot.name}
               </Link>
-              <BotFacts bot={bot} timeZone={timeZone} />
+              {bot.unreadable === true ? (
+                <p role="status" className="text-sm">
+                  {t('unreadable.inList')}
+                </p>
+              ) : (
+                <BotFacts bot={bot} timeZone={timeZone} />
+              )}
             </li>
           ))}
         </ul>

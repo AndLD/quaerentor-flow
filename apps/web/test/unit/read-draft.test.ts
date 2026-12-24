@@ -44,6 +44,14 @@ describe("a bot's draft, asked of the API on the server", () => {
     expect(await readBotDraft(BOT_ID)).toBeNull()
   })
 
+  it('is nothing for a bot whose settings the service cannot read, and an error for any other conflict (I-179)', async () => {
+    routes[`GET /api/bots/${BOT_ID}/draft`] = () => answer(409, { code: 'bot_unreadable', message: 'x' })
+    expect(await readBotDraft(BOT_ID)).toBeNull()
+
+    routes[`GET /api/bots/${BOT_ID}/draft`] = () => answer(409, { code: 'version_conflict', message: 'x' })
+    await expect(readBotDraft(BOT_ID)).rejects.toThrow('409')
+  })
+
   it("has the sources of the draft read from the draft's own route", async () => {
     routes[`GET /api/bots/${BOT_ID}/draft/sources`] = () => answer(200, { sources: [] })
     routes[`GET /api/bots/${BOT_ID}/sources`] = () => answer(200, { sources: [{ kind: 'feed' }] })

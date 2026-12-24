@@ -1,7 +1,6 @@
 import {
   type Limit,
   BOT_STATE,
-  botConfigurationSchema,
   noneLive,
   PAUSE_REASON,
   type BotConfiguration,
@@ -22,6 +21,12 @@ import {
   type StoredBot
 } from '../application/stored-bot.js'
 import { nextVersion } from '../domain/bot-version.js'
+import {
+  readSettings,
+  readSettingsOrSkip,
+  type SettingsReadings,
+  UNWATCHED_SETTINGS
+} from '../application/settings-readings.js'
 
 interface BotRow {
   readonly id: string
@@ -54,18 +59,21 @@ interface SecretRow {
 /** The hints of the tokens set: the record of a token never leaves the store through this repository. */
 const TOKEN_STATUS = { destinationId: true, hint: true, updatedAt: true } as const
 
-/** A stored configuration is read through its schema, so that a run never takes a shape the API would refuse. */
-const storedBotOf = (row: BotRow, configuration: unknown, secrets: readonly SecretRow[]): StoredBot => ({
+/** The bot of a row with its configuration, which was read through its schema (I-179), so that a run never takes a shape the API would refuse. */
+const storedBotOf = (row: BotRow, configuration: BotConfiguration, secrets: readonly SecretRow[]): StoredBot => ({
   ...summaryOf(row),
   userId: row.userId,
   runnerGroup: row.runnerGroup,
   createdAt: row.createdAt,
-  configuration: botConfigurationSchema.parse(configuration),
+  configuration,
   tokens: secrets.map(({ destinationId, hint, updatedAt }) => ({ destinationId, hint, updatedAt }))
 })
 
 export class PrismaBotRepository implements BotRepository {
-  constructor(private readonly database: Database) {}
+  constructor(
+    private readonly database: Database,
+    private readonly readings: SettingsReadings = UNWATCHED_SETTINGS
+  ) {}
 
   async create(bot: StoredBot, allowed: Limit): Promise<boolean> {
     // A new bot is active: a pause comes later, by `setState`
@@ -87,17 +95,23 @@ export class PrismaBotRepository implements BotRepository {
       // The newest version is the bot's own: its schedule is what the list's next runs are read from
       include: { versions: { orderBy: { version: 'desc' }, take: 1, select: { configuration: true } } }
     })
-    return rows.flatMap((row) =>
-      row.versions.map(({ configuration }) => {
-        const { schedule, timeZone, destinations } = botConfigurationSchema.parse(configuration)
-        return {
-          ...summaryOf(row),
-          times: schedule.times,
-          timeZone,
-          live: !noneLive(destinations)
-        }
-      })
-    )
+    const listed: ListedBot[] = []
+    for (const row of rows) {
+      for (const { configuration } of row.versions) {
+        const read = await readSettingsOrSkip(this.readings, row.id, configuration)
+        listed.push(
+          read === null
+            ? { ...summaryOf(row), unreadable: true }
+            : {
+                ...summaryOf(row),
+                times: read.schedule.times,
+                timeZone: read.timeZone,
+                live: !noneLive(read.destinations)
+              }
+        )
+      }
+    }
+    return listed
   }
 
   async find(userId: string, botId: string): Promise<StoredBot | null> {
@@ -109,7 +123,7 @@ export class PrismaBotRepository implements BotRepository {
     const version = await this.database.botVersion.findUniqueOrThrow({
       where: { botId_version: { botId, version: row.version } }
     })
-    return storedBotOf(row, version.configuration, row.secrets)
+    return storedBotOf(row, await readSettings(this.readings, botId, version.configuration), row.secrets)
   }
 
   async saveVersion(
@@ -214,11 +228,16 @@ export class PrismaBotRepository implements BotRepository {
       where: { OR: bots.map(({ id, version }) => ({ botId: id, version })) },
       select: { botId: true, configuration: true }
     })
-    return versions.flatMap(({ botId, configuration }) => {
-      const { retention } = botConfigurationSchema.parse(configuration)
+    const kept: KeptBot[] = []
+    for (const { botId, configuration } of versions) {
+      // A bot that cannot be read keeps its posts: the retention deletes nothing for it (I-179)
+      const read = await readSettingsOrSkip(this.readings, botId, configuration)
       const userId = owners.get(botId)
-      return retention.enabled && userId !== undefined ? [{ botId, userId, days: retention.days }] : []
-    })
+      if (read?.retention.enabled === true && userId !== undefined) {
+        kept.push({ botId, userId, days: read.retention.days })
+      }
+    }
+    return kept
   }
 
   async activeSchedules(): Promise<ScheduledBot[]> {
@@ -231,14 +250,22 @@ export class PrismaBotRepository implements BotRepository {
       where: { OR: bots.map(({ id, version }) => ({ botId: id, version })) },
       select: { botId: true, configuration: true }
     })
-    return versions.map(({ botId, configuration }) => {
-      const { schedule, timeZone } = botConfigurationSchema.parse(configuration)
-      return { id: botId, runnerGroup: groups.get(botId) ?? DEFAULT_RUNNER_GROUP, times: schedule.times, timeZone }
-    })
+    const scheduled: ScheduledBot[] = []
+    for (const { botId, configuration } of versions) {
+      const read = await readSettingsOrSkip(this.readings, botId, configuration)
+      if (read === null) continue
+      scheduled.push({
+        id: botId,
+        runnerGroup: groups.get(botId) ?? DEFAULT_RUNNER_GROUP,
+        times: read.schedule.times,
+        timeZone: read.timeZone
+      })
+    }
+    return scheduled
   }
 
   async configurationOf(botId: string, version: number): Promise<BotConfiguration | null> {
     const row = await this.database.botVersion.findUnique({ where: { botId_version: { botId, version } } })
-    return row && botConfigurationSchema.parse(row.configuration)
+    return row && readSettings(this.readings, botId, row.configuration)
   }
 }

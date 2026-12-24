@@ -1,6 +1,7 @@
-import { botConfigurationSchema, type BotConfiguration } from '@quaerentor/contracts'
+import type { BotConfiguration } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { BotDraftRepository } from '../application/bot-draft-repository.js'
+import { readSettings, type SettingsReadings, UNWATCHED_SETTINGS } from '../application/settings-readings.js'
 import { BOT_FAILURE, type BotFailure, type StoredDraft } from '../application/stored-bot.js'
 
 interface DraftRow {
@@ -12,22 +13,29 @@ interface DraftRow {
   readonly updatedAt: Date
 }
 
-/** A stored draft is read through the schema, so that a run never takes a shape the API would refuse. */
-const draftOf = (row: DraftRow): StoredDraft => ({
+/** A stored draft is read through the schema (I-179), so that a run never takes a shape the API would refuse. */
+const draftOf = (row: DraftRow, configuration: BotConfiguration): StoredDraft => ({
   botId: row.botId,
   baseVersion: row.baseVersion,
   revision: row.revision,
-  configuration: botConfigurationSchema.parse(row.configuration),
+  configuration,
   createdAt: row.createdAt,
   updatedAt: row.updatedAt
 })
 
 export class PrismaBotDraftRepository implements BotDraftRepository {
-  constructor(private readonly database: Database) {}
+  constructor(
+    private readonly database: Database,
+    private readonly readings: SettingsReadings = UNWATCHED_SETTINGS
+  ) {}
+
+  private async read(row: DraftRow): Promise<StoredDraft> {
+    return draftOf(row, await readSettings(this.readings, row.botId, row.configuration))
+  }
 
   async find(userId: string, botId: string): Promise<StoredDraft | null> {
     const row = await this.database.botDraft.findFirst({ where: { botId, bot: { userId, deletedAt: null } } })
-    return row && draftOf(row)
+    return row && this.read(row)
   }
 
   create(
@@ -51,7 +59,7 @@ export class PrismaBotDraftRepository implements BotDraftRepository {
         skipDuplicates: true
       })
       if (count === 0) return BOT_FAILURE.DraftStale
-      return draftOf(await transaction.botDraft.findUniqueOrThrow({ where: { botId } }))
+      return this.read(await transaction.botDraft.findUniqueOrThrow({ where: { botId } }))
     })
   }
 
@@ -73,7 +81,7 @@ export class PrismaBotDraftRepository implements BotDraftRepository {
       })
       // Moved on, or published or discarded in another window: the page's copy is not the draft's now
       if (count === 0) return BOT_FAILURE.DraftStale
-      return draftOf(await transaction.botDraft.findUniqueOrThrow({ where: { botId } }))
+      return this.read(await transaction.botDraft.findUniqueOrThrow({ where: { botId } }))
     })
   }
 
