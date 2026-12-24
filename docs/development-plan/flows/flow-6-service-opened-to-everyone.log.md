@@ -2028,3 +2028,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Next step:** at the owner's word, read the usage, run `npm run --silent flow-waves -- 6` with its gate, and start row 25 (I-181, I-182, I-183, I-184, I-186, 25.1), as sessions of the app when the turn began with the owner's own message, else by the command line
 - **Waiting for:** the owner's word to start row 25, and a later one that `0.2.8` is complete
 - **Read first:** the part on `0.2.8` in the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+
+### 2026-12-24 14:25 — step 2b ended: done
+- **Unit:** 2b
+- **Status:** done, closed by the owner: I-119 since `0.2.3`; the copy of the bot (16.10) posted to its test chat on 2026-12-23 by a test post, and its item limit is 300 since today
+- **Deviation:** the owner skipped the look at the real channel three days after the copy, and a test post stands for "Run now"; the [log of 16.10](../phases/phase-16-service-hosting/16.10.log.md) says what that leaves unproven. The orchestrator had missed the test post of 2026-12-23 until the owner asked.
