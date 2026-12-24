@@ -103,6 +103,100 @@ describe('composeDigest', () => {
   })
 })
 
+describe('composeDigest with the limit of a topic (I-189)', () => {
+  const limited = (topic: Topic, itemLimit: number): Topic[] =>
+    topics.map((one) => (one === topic ? { ...topic, itemLimit } : one))
+  const inTopic = (topicId: string, count: number, importance = 3): ReturnType<typeof anItem>[] =>
+    Array.from({ length: count }, (_, index) =>
+      anItem({ id: `${topicId}-${String(index + 1)}`, placement: { topicId }, importance: importance - index * 0.1 })
+    )
+
+  it('changes nothing when no topic has a limit', () => {
+    const items = [...inTopic('economy', 4), ...inTopic('energy', 2)]
+    const digest = composeDigest(items, topics, 30)
+    expect(ids(digest?.listed ?? [])).toEqual([
+      'economy-1',
+      'economy-2',
+      'economy-3',
+      'economy-4',
+      'energy-1',
+      'energy-2'
+    ])
+    expect(digest?.skipped).toEqual([])
+  })
+
+  it('lists the most important items of a topic over its limit and skips the others', () => {
+    const digest = composeDigest([...inTopic('economy', 4), ...inTopic('energy', 2)], limited(economy, 2), 30)
+    expect(ids(digest?.sections[0]?.items ?? [])).toEqual(['economy-1', 'economy-2'])
+    expect(ids(digest?.skipped ?? [])).toEqual(['economy-3', 'economy-4'])
+    expect(ids(digest?.listed ?? [])).toEqual(['economy-1', 'economy-2', 'energy-1', 'energy-2'])
+  })
+
+  it('counts the limits of several topics each by itself', () => {
+    const both = topics.map((one) => (one === economy || one === energy ? { ...one, itemLimit: 1 } : one))
+    const digest = composeDigest(
+      [...inTopic('economy', 3), ...inTopic('energy', 3), ...inTopic('armed-forces', 3)],
+      both,
+      30
+    )
+    expect(ids(digest?.listed ?? [])).toEqual([
+      'economy-1',
+      'armed-forces-1',
+      'armed-forces-2',
+      'armed-forces-3',
+      'energy-1'
+    ])
+    expect(ids(digest?.skipped ?? [])).toEqual(['economy-2', 'energy-2', 'economy-3', 'energy-3'])
+  })
+
+  it('counts the limit of a topic before the limit of the post, so the places it leaves go to the others', () => {
+    const items = [...inTopic('economy', 4, 5), ...inTopic('energy', 3, 2)]
+    const withoutTopicLimit = composeDigest(items, topics, 4)
+    expect(ids(withoutTopicLimit?.listed ?? [])).toEqual(['economy-1', 'economy-2', 'economy-3', 'economy-4'])
+
+    const digest = composeDigest(items, limited(economy, 1), 4)
+    expect(ids(digest?.listed ?? [])).toEqual(['economy-1', 'energy-1', 'energy-2', 'energy-3'])
+    expect(ids(digest?.skipped ?? [])).toEqual(['economy-2', 'economy-3', 'economy-4'])
+  })
+
+  it('still applies the limit of the post to what the topics leave', () => {
+    const items = [...inTopic('economy', 3, 5), ...inTopic('energy', 3, 2)]
+    const digest = composeDigest(items, limited(economy, 2), 3)
+    expect(ids(digest?.listed ?? [])).toEqual(['economy-1', 'economy-2', 'energy-1'])
+    expect(ids(digest?.skipped ?? [])).toEqual(['economy-3', 'energy-2', 'energy-3'])
+  })
+
+  it('counts the whole of a topic shown in parts, not each part', () => {
+    const cities = (id: string, importance: number): ReturnType<typeof anItem> =>
+      anItem({ id, placement: { topicId: 'local', partId: 'cities' }, importance })
+    const systemic = (id: string, importance: number): ReturnType<typeof anItem> =>
+      anItem({ id, placement: { topicId: 'local', partId: 'systemic' }, importance })
+    const digest = composeDigest(
+      [cities('c1', 5), systemic('s1', 4), cities('c2', 3), systemic('s2', 2)],
+      limited(local, 3),
+      30
+    )
+    expect(ids(digest?.listed ?? [])).toEqual(['c1', 'c2', 's1'])
+    expect(ids(digest?.skipped ?? [])).toEqual(['s2'])
+  })
+
+  it('does not count a fixed item against the limit of its topic, and keeps a topic with only a fixed item', () => {
+    const digest = composeDigest(inTopic('economy', 3), limited(economy, 1), 30, [
+      aFilledFixedItem({ id: 'one', position: 1 }),
+      aFilledFixedItem({ id: 'two', position: 2 })
+    ])
+    expect(ids(digest?.sections[0]?.fixed ?? [])).toEqual(['one', 'two'])
+    expect(ids(digest?.listed ?? [])).toEqual(['economy-1'])
+    expect(ids(digest?.skipped ?? [])).toEqual(['economy-2', 'economy-3'])
+  })
+
+  it('lists what a topic leaves of the run when its limit is more than its items', () => {
+    const digest = composeDigest(inTopic('economy', 2), limited(economy, 5), 30)
+    expect(ids(digest?.listed ?? [])).toEqual(['economy-1', 'economy-2'])
+    expect(digest?.skipped).toEqual([])
+  })
+})
+
 describe('withItems', () => {
   it('replaces the items by the ones of the same id in every place, keeping the grouping, the order and the skipped', () => {
     const digest = composeDigest(

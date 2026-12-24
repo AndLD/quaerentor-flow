@@ -549,6 +549,8 @@
       "created": "Создан",
       "actions": "Действия"
     },
+    "itemLimit": "Находок в посте: не более {limit}",
+    "topicLimits": "; по темам: {limits}",
     "fixedItems": "Постоянные строки: {count}",
     "reviewOff": "Проверка перед публикацией: выключена",
     "review": "{noExpiry, select, true {Проверка перед публикацией: без срока, напоминание через {hours} ч} other {Проверка перед публикацией: ждет {hours} ч, затем {atEnd, select, publish {публикуется сам} other {отклоняется, его находки {freeItems, select, true {освобождаются} other {остаются взятыми}}}}}}"
@@ -1266,6 +1268,8 @@
       "addChannel": "Добавить канал",
       "itemLimit": "Находок в посте не более",
       "itemLimitHint": "От 1 до {limit}.",
+      "topicItemLimit": "Находок этой темы в посте не более",
+      "topicItemLimitHint": "От 1 до {limit}. Оставьте пустым, если собственного лимита нет: действует только лимит поста.",
       "languageNotes": "Примечания к языку",
       "languageNotesHint": "Одно правило в строке, для проверки языка постов.",
       "serviceTexts": "Некоторые тексты шаблонов пока те, что дали мы. Перевести и их {language, select, uk {на украинский} ru {на русский} other {на английский}}?",
@@ -1703,6 +1707,7 @@
       "ranWith": "Настройки",
       "ranWithDraft": "Черновик таким, каким он был в начале запуска",
       "off": "выключено",
+      "noLimit": "без лимита",
       "on": "включено",
       "days": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
       "digest": "дайджест",
@@ -1725,6 +1730,7 @@
         "topic_removed": "− тема: {subject}",
         "topic_changed": "Изменилась тема {subject}",
         "topic_renamed": "Тема {from} теперь называется {to}",
+        "topic_item_limit": "Лимит новостей темы {subject}: {from} → {to}",
         "words_changed": "Изменились слова темы {subject}",
         "exclusion_added": "+ исключение: {subject}",
         "exclusion_removed": "− исключение: {subject}",
