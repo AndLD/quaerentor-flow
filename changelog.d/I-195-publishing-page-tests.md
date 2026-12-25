@@ -1,0 +1,1 @@
+Fixed: the reading before the first publishing of a bot in the bots library no longer says that the bot is published anonymously to a user who has no name and has not chosen to publish anonymously; it says nothing of the author until there is one.

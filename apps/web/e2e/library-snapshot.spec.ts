@@ -100,6 +100,14 @@ for (const language of LANGUAGES) {
       expect(runs).toEqual({ runs: [], hidden: true })
       await expectFits(page, 'the page of the library with the history hidden')
 
+      // Shown again: the box is cleared, and the history is open to the public once more
+      await page.getByLabel(text.publish.hideRuns).click()
+      await expect(page.getByLabel(text.publish.hideRuns)).not.toBeChecked()
+      const shown = (await (await page.request.get(`/api/bots-library/bots/${id}/runs`)).json()) as { hidden: boolean }
+      expect(shown.hidden).toBe(false)
+      await page.getByLabel(text.publish.hideRuns).click()
+      await expect(page.getByLabel(text.publish.hideRuns)).toBeChecked()
+
       await page.getByLabel(text.publish.switch).click()
       await expect(page.getByText(text.publish.status.off)).toBeVisible()
       expect((await page.request.get(`/api/bots-library/bots/${id}`)).status()).toBe(404)

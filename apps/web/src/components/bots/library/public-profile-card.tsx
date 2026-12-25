@@ -98,6 +98,7 @@ export function PublicProfileCard({
       {profile.imagesAvailable ? (
         <>
           <ImageField
+            testId="image-field"
             label={t('image')}
             hint={t('imageHint')}
             url={profile.image}
@@ -111,6 +112,7 @@ export function PublicProfileCard({
             }}
           />
           <ImageField
+            testId="cover-field"
             label={t('coverImage')}
             hint={t('coverImageHint')}
             url={profile.coverImage}

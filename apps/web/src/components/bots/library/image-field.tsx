@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 
 /** One picture of a bot's public profile, with the buttons that choose another and take it away. */
 export function ImageField({
+  testId,
   label,
   hint,
   url,
@@ -17,6 +18,8 @@ export function ImageField({
   onChoose,
   onRemove
 }: {
+  /** What the end-to-end specs find the field by, whatever its words are. */
+  testId: string
   label: string
   hint: string
   /** The path of the picture now, none for a profile that has none. */
@@ -43,7 +46,7 @@ export function ImageField({
   }
 
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-2" data-testid={testId}>
       <p className="text-sm font-medium">{label}</p>
       <div className="flex flex-wrap items-center gap-4">
         {shown ? (
