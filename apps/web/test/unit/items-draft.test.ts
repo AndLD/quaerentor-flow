@@ -106,13 +106,13 @@ describe('the drafts of the fixed items', () => {
   })
 
   it('send the values typed for the secrets that a request uses, trimmed, and none that it does not use', () => {
-    const typed = { API_KEY: ' a-key ', GONE: 'another', PATH_KEY: '  ' }
+    const typed = { API_KEY: ' a-key-1234 ', GONE: 'another', PATH_KEY: '  ' }
 
     const test = fixedItemTestSchema.parse(testOf(apiItem, typed))
-    expect(test.secrets).toEqual([{ name: 'API_KEY', value: 'a-key' }])
+    expect(test.secrets).toEqual([{ name: 'API_KEY', value: 'a-key-1234' }])
     expect(testOf(apiItem, {}).secrets).toEqual([])
     expect(testOf({ ...apiItem, fields: [newField()] }, {}).fields).toEqual([])
     // The settings never hold a value: only the names
-    expect(JSON.stringify(withItems(richConfiguration, [apiItem]))).not.toContain('a-key')
+    expect(JSON.stringify(withItems(richConfiguration, [apiItem]))).not.toContain('a-key-1234')
   })
 })
