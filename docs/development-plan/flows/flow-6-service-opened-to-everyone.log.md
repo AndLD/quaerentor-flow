@@ -2368,3 +2368,33 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-25 08:26 — decision D0: wave 28 done; wave 29 next
 - **Usage after:** 5-hour 49% (resets 2026-12-25T09:00:00Z) · weekly 77% (resets 2026-12-29T07:00:00Z); the wave used 44% of a 5-hour window and 5% of the week
 - **Not taken into 25.9:** one notice for each bot in a time window, and a limit on the route of a bot's profile (25.10): the review is off by default, so it stands with the limits of requests that are open for after `0.2.8`
+
+### 2026-12-25 08:27 — decision D0: wave 29 started: 25.9
+- **Units:** 25.9, the session held since 2026-12-24, released by a message
+- **Gate:** GO: 6.5% of the 5-hour window and 1% of the week, with the safety factor · **Usage before:** 5-hour 49% (resets 2026-12-25T09:00:00Z) · weekly 77% (resets 2026-12-29T07:00:00Z)
+- **Worktrees:** 4 of row 28 removed, none kept, 34.1 GB free
+
+### 2026-12-25 08:27 — step 10b started
+- **Unit:** 25.9
+- **Executor:** session · **Worker:** `local_51eec17f-20bb-4ee2-91cd-a6858331acb0` (f6-r29-25-9) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 29
+
+### 2026-12-25 09:28 — step 10b ended: done
+- **Unit:** 25.9
+- **Status:** done, #695 (4f933208) merged at 09:27, its tree equal to its branch, the 18 checks green; phase 25 is closed; an Opus review had 6 points, four handled, two are for the cut and are read below
+- **Not verified:** the publish form of the cabinet by an end-to-end spec (the specs publish by the API); a run of a copied bot; the texts by a lawyer or the owner
+- **Read on production by selects:** no legal version is stored, so the texts of the release will be in force; the five names `FILES_*` are set, so a bot can have images
+
+### 2026-12-25 09:28 — decision D2: everyone accepts the terms and the privacy policy again with `0.2.8`
+- **Read before the pick:** the worker's report, which gives its decision
+- **Taken:** yes, both texts have the version `2026-12-25`: the terms add a permission to show and to copy a public bot, the policy adds public data, and an acceptance that nobody gave cannot be written by a migration
+- **Seen by the owner** in the digest below, before the cut; the versions and the texts go back together if they refuse · **Decided by:** orchestrator (seamless)
+
+### 2026-12-25 09:28 — decision D0: wave 29 done; the flow waits before wave 30
+- **Usage after:** 5-hour 64% (resets 2026-12-25T09:00:00Z) · weekly 79% (resets 2026-12-29T07:00:00Z); the wave used 15% of a 5-hour window and 2% of the week
+
+### 2026-12-25 09:28 — stop: the owner's word that `0.2.8` is complete
+- **Done:** step 10b whole, 26 ids by rows 25 to 29; every task of `0.2.8` is merged into `develop`
+- **Decided alone, for the owner to see (D2):** a public run shows its day and not its time, and its posts as the channel got them, those of a private channel and those from before the publishing too (25.4); a copy of a bot has no template of the post, and a bot that does not fit the plan is refused, not cut (25.6); everyone accepts the legal texts again (25.9)
+- **Usage:** 5-hour 64%, weekly 79%
+- **Next step:** 10c, the cut of `0.2.8`, when the owner says that it is complete; its brief takes the points of the handoff file
