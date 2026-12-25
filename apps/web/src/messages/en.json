@@ -1858,6 +1858,28 @@
       "left": "When the filling fails, the item is left out and the post still goes out. The run says what failed.",
       "cost": "A bot may have as many fixed items as its plan allows. A request of your own costs the service nothing, but each test of it counts against your daily limit of tests. A search adds one search of each source and one request to the model to every run."
     },
+    "emojiPicker": {
+      "open": "Choose an emoji for “{field}”",
+      "title": "Emoji for “{field}”",
+      "search": "Search emoji",
+      "loading": "Loading the emoji…",
+      "failed": "The list of emoji did not load.",
+      "retry": "Try again",
+      "none": "No emoji found.",
+      "found": "Found",
+      "recent": "Used last",
+      "groups": "Groups of emoji",
+      "clear": "Clear the field",
+      "tone": {
+        "label": "Skin tone",
+        "0": "Default skin tone",
+        "1": "Light skin tone",
+        "2": "Medium-light skin tone",
+        "3": "Medium skin tone",
+        "4": "Medium-dark skin tone",
+        "5": "Dark skin tone"
+      }
+    },
     "usedUnlimited": "Bots used: {used}, no limit",
     "draft": {
       "saveDraft": "Save as a draft",
