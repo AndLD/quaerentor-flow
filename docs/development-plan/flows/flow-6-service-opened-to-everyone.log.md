@@ -2398,3 +2398,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decided alone, for the owner to see (D2):** a public run shows its day and not its time, and its posts as the channel got them, those of a private channel and those from before the publishing too (25.4); a copy of a bot has no template of the post, and a bot that does not fit the plan is refused, not cut (25.6); everyone accepts the legal texts again (25.9)
 - **Usage:** 5-hour 64%, weekly 79%
 - **Next step:** 10c, the cut of `0.2.8`, when the owner says that it is complete; its brief takes the points of the handoff file
+
+### 2026-12-25 10:47 — decision D2: `0.2.8` is extended by I-193, I-194 and I-195, and nothing starts before the owner's word
+- **Why:** the owner read the digest and answered on 2026-12-25: a copy of a bot has its whole configuration, the template of the post too, without its keys, channels and runs (I-193); a bot that leaves the library is private again, its pictures too, and access by a link comes only with the shared bots of `0.3.0` (I-194); the form that publishes a bot gets end-to-end tests (I-195). Sign-ups that were never confirmed are left as they are
+- **Replaces:** the decision of 2026-12-25 on 25.6, by which a copy had no template. That a bot which does not fit the plan is refused was not objected to, and stays
+- **Chosen by the orchestrator, for the owner to change:** what may be a key inside a data request or an address is left out of a copy, and the copy says what is missing; the author's private sources are copied, and the author reads this before the publishing; the owner of a bot and the admins of the library still see its pictures while it is private
+- **Map:** a new row before the cut: I-193, I-194, I-195, 9 SP
+- **Held:** the owner said "Do not start fixes on you own" and "Continue planning", so the row waits for their word, and the cut after it. This takes the place of "run next waves on your own" of 2026-12-24
+- **Asked, not decided:** whether a limit of requests on the open routes goes into `0.2.8`
