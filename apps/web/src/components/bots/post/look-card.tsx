@@ -4,6 +4,7 @@ import { type JSX, useState } from 'react'
 import { SelectField } from '@/components/account/select-field'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
+import { EmojiField } from '@/components/bots/emoji-field'
 import { LanguageHint, useLanguageCaution } from '@/components/bots/language-caution'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
@@ -107,12 +108,12 @@ export function LookCard({
           <legend data-selectable className="px-1 font-medium break-words">
             {topic.name}
           </legend>
-          <TextField
+          <EmojiField
             name="icon"
             label={t('icon')}
             value={topic.icon}
-            onChange={(event) => {
-              changeTopic({ ...topic, icon: event.target.value })
+            onChange={(icon) => {
+              changeTopic({ ...topic, icon })
             }}
           />
           <TextField
