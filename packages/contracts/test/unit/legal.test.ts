@@ -35,7 +35,7 @@ describe('the versions of the legal pages', () => {
     expect(ACCEPTED_LEGAL_DOCUMENTS).toEqual(['terms', 'privacy'])
     expect(isAcceptedLegalDocument('cookies')).toBe(false)
     expect(LEGAL_DOCUMENTS).toEqual(['terms', 'privacy', 'cookies'])
-    expect(baselineEffectiveAt('terms')).toBe('2026-12-22T00:00:00.000Z')
+    expect(baselineEffectiveAt('terms')).toBe('2026-12-25T00:00:00.000Z')
   })
 
   it('take a new version with both languages, a summary of what changed and, optionally, a time', () => {
