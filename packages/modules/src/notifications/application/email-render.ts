@@ -18,6 +18,8 @@ const WORDS = {
     approvalBody: 'Адмін підтвердив ваш обліковий запис. Тепер можна увійти.',
     open: 'Відкрити сервіс',
     openPost: 'Відкрити допис',
+    openBot: 'Відкрити публічну сторінку бота',
+    openLanding: 'Відкрити головну сторінку',
     settings: 'Налаштувати сповіщення',
     from: (time: string): string => `З ${time}`,
     expectedEnd: (time: string): string => `очікуване завершення ${time}`,
@@ -33,6 +35,8 @@ const WORDS = {
     approvalBody: 'An admin has approved your account. You can sign in now.',
     open: 'Open the service',
     openPost: 'Open the post',
+    openBot: 'Open the bot’s public page',
+    openLanding: 'Open the landing page',
     settings: 'Choose the notifications',
     from: (time: string): string => `From ${time}`,
     expectedEnd: (time: string): string => `expected end ${time}`,
@@ -49,6 +53,8 @@ const WORDS = {
     approvalBody: 'Админ подтвердил ваш аккаунт. Теперь можно войти.',
     open: 'Открыть сервис',
     openPost: 'Открыть пост',
+    openBot: 'Открыть публичную страницу бота',
+    openLanding: 'Открыть главную страницу',
     settings: 'Настроить уведомления',
     from: (time: string): string => `С ${time}`,
     expectedEnd: (time: string): string => `ожидаемое завершение ${time}`,
@@ -164,7 +170,16 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
   const { botId, runId } = params
   const post = template === NOTIFICATION_KIND.PostAwaitsReview && typeof botId === 'string' && typeof runId === 'string'
   // A post that waits is opened at its own page, and the email says how long it waits: it holds none of the post's text
-  const open = post ? `${siteUrl}/${lang}/app/bots/${botId}/runs/${runId}` : `${siteUrl}/${lang}/${area}`
+  // A bot recommended in the library is opened at its public page, and one chosen for the landing page at the landing page
+  const recommended = template === NOTIFICATION_KIND.BotLibraryPromoted && typeof botId === 'string'
+  const onLanding = template === NOTIFICATION_KIND.BotLibraryOnLanding
+  const open = post
+    ? `${siteUrl}/${lang}/app/bots/${botId}/runs/${runId}`
+    : recommended
+      ? `${siteUrl}/${lang}/bots-library/${botId}`
+      : onLanding
+        ? `${siteUrl}/${lang}`
+        : `${siteUrl}/${lang}/${area}`
   const lines = [
     { text: title, strong: true },
     ...(approval ? [{ text: words.approvalBody }] : []),
@@ -172,7 +187,10 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
     ...(detail === '' ? [] : [{ text: detail }])
   ]
   const links = [
-    { label: post ? words.openPost : words.open, url: open },
+    {
+      label: post ? words.openPost : recommended ? words.openBot : onLanding ? words.openLanding : words.open,
+      url: open
+    },
     ...(approval ? [] : [{ label: words.settings, url: `${siteUrl}/${lang}/app/settings/notifications` }]),
     ...(unsubscribeUrl === undefined ? [] : [{ label: words.unsubscribe, url: unsubscribeUrl }])
   ]

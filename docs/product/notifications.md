@@ -12,7 +12,7 @@ Grouped as the settings group them:
 
 - **Bots and runs:** a post waits for [review](./publishing.md#review-before-publishing); a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
   destination; a post that [reached a channel only in part](./publishing.md#a-post-that-reached-a-destination-only-in-part), with the channel,
-  how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures; a bot of the user blocked in the [bots library](./bots-library.md#when-a-bot-is-public) by an admin, with the reason, and the end of the block; a bot approved for the library, or rejected with the reason ([the review](./bots-library.md#the-review-before-a-bot-is-public));
+  how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures; a bot of the user blocked in the [bots library](./bots-library.md#when-a-bot-is-public) by an admin, with the reason, and the end of the block; a bot approved for the library, or rejected with the reason ([the review](./bots-library.md#the-review-before-a-bot-is-public)); a bot of the user that an admin promoted in the library, or chose for the landing page (once for each, and not again within a day), each with a link to the page;
   the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told; and what came of a
   resend, a take-down or a clearing of a run that the person asked for ([publishing](./publishing.md#what-a-resend-a-take-down-and-a-clearing-say)), for an admin too, who acts on
   another user's bot.

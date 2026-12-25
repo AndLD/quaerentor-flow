@@ -311,8 +311,13 @@ describe("the API's bots library in the admin area", () => {
     expect((await call(MANAGER, 'DELETE', path)).body).toMatchObject({ promotedOrder: null })
     expect(await publicNames()).toEqual(['Newest news', 'Plain news'])
     expect(await audited('bots_library.unpromote')).toEqual([{ targetId: plain.id, change: { name: 'Plain news' } }])
-    // The owner is not told of a promotion
-    expect(await told(ANN)).toEqual([])
+    // The owner is told that the bot is recommended, by the name of its public snapshot, once: not of a place that changed, nor of the mark taken away
+    expect(await told(ANN)).toEqual([
+      expect.objectContaining({ kind: 'bot.library_promoted', params: { botName: 'Plain news', botId: plain.id } })
+    ])
+    expect(await told(BOB)).toEqual([
+      expect.objectContaining({ kind: 'bot.library_promoted', params: { botName: 'Newest news', botId: later.id } })
+    ])
   })
 
   it('marks a bot for the landing page at a place, audited, and takes the mark away', async () => {
@@ -333,6 +338,10 @@ describe("the API's bots library in the admin area", () => {
     expect((await call(MANAGER, 'DELETE', path)).body).toMatchObject({ landingOrder: null })
     expect(await audited('bots_library.unlanding')).toHaveLength(1)
     expect((await listed({ show: 'landing' })).total).toBe(0)
+    // The owner is told that the bot was chosen for the landing page, once, and not of the mark taken away
+    expect(await told(ANN)).toEqual([
+      expect.objectContaining({ kind: 'bot.library_on_landing', params: { botName: 'News of Ann', botId: bot.id } })
+    ])
   })
 
   it('shows the marked bots to everyone on the landing page route, by their places, and only while they are public (task 25.8)', async () => {

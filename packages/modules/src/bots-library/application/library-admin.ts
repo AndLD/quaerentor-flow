@@ -28,6 +28,8 @@ import {
   type AdminRead,
   LIBRARY_WRITE,
   type LibraryAdminStore,
+  MARK_NOTICE,
+  type MarkNotice,
   type LibraryWrite,
   REVIEW_WRITE,
   type ReviewDecided
@@ -255,12 +257,22 @@ export class LibraryAdmin {
 
   /** Puts a bot at a place among the promoted, or takes it out when `order` is none. */
   promote(botId: string, order: number | null): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
-    return this.change(botId, (at) => this.store.setPromotion(botId, order, at))
+    return this.change(
+      botId,
+      (at) => this.store.setPromotion(botId, order, at),
+      undefined,
+      (record, at) => this.tellOfMark(record, MARK_NOTICE.Promoted, at)
+    )
   }
 
   /** Marks a bot for the landing page at a place, or takes the mark away when `order` is none. */
   markForLanding(botId: string, order: number | null): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
-    return this.change(botId, (at) => this.store.setLanding(botId, order, at))
+    return this.change(
+      botId,
+      (at) => this.store.setLanding(botId, order, at),
+      undefined,
+      (record, at) => this.tellOfMark(record, MARK_NOTICE.Landing, at)
+    )
   }
 
   /**
@@ -364,19 +376,38 @@ export class LibraryAdmin {
     return right === null ? failed(LIBRARY_ADMIN_REFUSAL.NotFound) : succeeded({ changed, value: right })
   }
 
+  /**
+   * Tells the author of a bot that an admin promoted it, or chose it for the landing page (I-200), when it is public now and was not told of this
+   * mark within the day. The bot is named by its public snapshot, as everyone reads it, and never the admin; an anonymous bot's author is told as any other.
+   */
+  private async tellOfMark(record: AdminLibraryRecord, mark: MarkNotice, at: Date): Promise<void> {
+    const name = record.snapshots.public?.content?.name
+    if (name === undefined || !isPublic(factsOf(record))) return
+    if (!(await this.store.claimMarkNotice(record.botId, mark, at))) return
+    await this.notifier.tell(record.owner.id, {
+      kind:
+        mark === MARK_NOTICE.Promoted ? NOTIFICATION_KIND.BotLibraryPromoted : NOTIFICATION_KIND.BotLibraryOnLanding,
+      params: { botName: name, botId: record.botId }
+    })
+  }
+
   /** Writes a change of a profile, tells the owner of it when it changed, and answers the bot as the list shows it. */
   private async change(
     botId: string,
     write: (at: Date) => Promise<LibraryWrite>,
-    notice?: (record: AdminLibraryRecord) => Parameters<Notifier['tell']>[1]
+    notice?: (record: AdminLibraryRecord) => Parameters<Notifier['tell']>[1],
+    placed?: (record: AdminLibraryRecord, at: Date) => Promise<void>
   ): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
-    const written = await write(this.clock.now())
+    const at = this.clock.now()
+    const written = await write(at)
     if (written === LIBRARY_WRITE.Missing) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     const [record] = await this.store.records([botId])
     if (record === undefined) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
-    const changed = written === LIBRARY_WRITE.Changed
+    const changed = written === LIBRARY_WRITE.Changed || written === LIBRARY_WRITE.Placed
     // The owner is told before anything else is read, so that a failed read does not leave a change that nobody was told of
-    if (changed && notice !== undefined) await this.notifier.tell(record.owner.id, notice(record))
+    if (written === LIBRARY_WRITE.Changed && notice !== undefined)
+      await this.notifier.tell(record.owner.id, notice(record))
+    if (written === LIBRARY_WRITE.Placed && placed !== undefined) await placed(record, at)
     const bot = adminLibraryBotOf(record, (await this.counts.of([botId])).get(botId) ?? NO_COUNT)
     return succeeded({ changed, value: bot })
   }

@@ -23,6 +23,9 @@ export const NOTIFICATION_KIND = {
   /** An admin approved a bot that waited for a review before the bots library, or rejected it with a reason (task 25.10). */
   BotLibraryApproved: 'bot.library_approved',
   BotLibraryRejected: 'bot.library_rejected',
+  /** An admin promoted a bot of the user in the bots library, or chose it for the landing page; only good news, told once a day at most (I-200). */
+  BotLibraryPromoted: 'bot.library_promoted',
+  BotLibraryOnLanding: 'bot.library_on_landing',
   RunsUsedUp: 'runs.used_up',
   TestPossible: 'runs.test_possible',
   BotTokenLost: 'bot.token_lost',
@@ -137,6 +140,8 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.BotLibraryUnblocked]: G.BotsAndRuns,
   [K.BotLibraryApproved]: G.BotsAndRuns,
   [K.BotLibraryRejected]: G.BotsAndRuns,
+  [K.BotLibraryPromoted]: G.BotsAndRuns,
+  [K.BotLibraryOnLanding]: G.BotsAndRuns,
   [K.RunsUsedUp]: G.BotsAndRuns,
   [K.TestPossible]: G.BotsAndRuns,
   [K.BotTokenLost]: G.KeysAndSources,
