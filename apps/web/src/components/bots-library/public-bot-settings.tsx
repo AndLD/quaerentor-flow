@@ -191,6 +191,11 @@ export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Ele
                       <dt className="text-sm text-muted-foreground">{t('line.footer')}</dt>
                       <dd>
                         <StyledLine line={line} />
+                        {line.prompt !== undefined && (
+                          <span className="mt-1 block text-sm break-words whitespace-pre-line text-muted-foreground">
+                            {t('footerPrompt', { prompt: line.prompt, fallback: line.fallback ?? '' })}
+                          </span>
+                        )}
                       </dd>
                     </div>
                   ))}

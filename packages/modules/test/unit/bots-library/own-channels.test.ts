@@ -1,5 +1,6 @@
 import { DIGEST_CHANNEL, NETWORK } from '@quaerentor/contracts'
 import {
+  CHANNEL_ADDRESS,
   CHANNEL_MARK,
   ownChannelsPattern,
   withoutOwnChannels
@@ -18,7 +19,14 @@ describe('the own channels of a bot, taken out of its texts by their exact names
     ['see http://www.telegram.me/s/my_channel/9 now', `see ${CHANNEL_MARK} now`],
     ['telegram.dog/my_channel', CHANNEL_MARK],
     ['tg://resolve?domain=my_channel&post=5', CHANNEL_MARK],
-    ['a @my_channel, b @my_channel.', `a ${CHANNEL_MARK}, b ${CHANNEL_MARK}.`]
+    ['a @my_channel, b @my_channel.', `a ${CHANNEL_MARK}, b ${CHANNEL_MARK}.`],
+    ['https://my_channel.t.me', CHANNEL_MARK],
+    ['https://t.me/boost/my_channel', CHANNEL_MARK],
+    ['https://user@t.me/my_channel', CHANNEL_MARK],
+    ['https://t.me:443/my_channel', CHANNEL_MARK],
+    ['tg://resolve?post=5&domain=my_channel', CHANNEL_MARK],
+    ['tg:resolve?domain=my_channel', CHANNEL_MARK],
+    ['https://api.example/send?chat_id=%40my_channel', `https://api.example/send?chat_id=${CHANNEL_MARK}`]
   ])('takes out %s', (text, expected) => {
     expect(taken(text, '@my_channel')).toBe(expected)
   })
@@ -55,6 +63,21 @@ describe('the own channels of a bot, taken out of its texts by their exact names
       n: 5,
       ok: true
     })
+  })
+
+  it('keeps a setting that must be an address a valid one, whatever was in it', () => {
+    const settings = {
+      link: 'https://t.me/my_channel/12',
+      media: { url: 't.me/my_channel' },
+      other: 'https://t.me/my_channel'
+    }
+
+    expect(withoutOwnChannels(settings, ownChannelsPattern([telegram('@my_channel')]))).toEqual({
+      link: CHANNEL_ADDRESS,
+      media: { url: CHANNEL_ADDRESS },
+      other: CHANNEL_MARK
+    })
+    expect(URL.canParse(CHANNEL_ADDRESS)).toBe(true)
   })
 
   it('does nothing for a bot with no channel of its own, and the digest names no address', () => {

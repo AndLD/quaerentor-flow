@@ -28,9 +28,12 @@ function SourceLine({ source }: { source: Source }): JSX.Element {
         </>
       )}
       {source.kind === 'google-news-rss' && (
-        <p className="text-sm break-all">
-          {t('edition', { edition: `${source.edition.hl} · ${source.edition.gl} · ${source.edition.ceid}` })}
-        </p>
+        <>
+          <p className="text-sm break-all">
+            {t('edition', { edition: `${source.edition.hl} · ${source.edition.gl} · ${source.edition.ceid}` })}
+          </p>
+          <TypedAddress address={source.url} />
+        </>
       )}
       {source.kind === 'rss' && (
         <ul className="grid gap-1">

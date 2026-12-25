@@ -476,8 +476,35 @@ describe('the whole configuration of a public bot (I-193)', () => {
     expect(search).toHaveTextContent('Only the language uk')
     expect(search).toHaveTextContent('Language: en')
     expect(search).toHaveTextContent('uk · UA · UA:uk')
+    expect(search).toHaveTextContent('https://news.google.com/rss/search')
     expect(search).not.toHaveTextContent('Blocked sites')
     expect(search).not.toHaveTextContent('Leaves out the media of Russia')
+  })
+
+  it('shows the instruction and the spare line of a footer that the model writes, so that the author reads what is public (I-193)', () => {
+    const bot: PublicBot = {
+      ...BOT,
+      settings: {
+        ...BOT.settings,
+        templates: [
+          {
+            network: 'telegram',
+            template: {
+              header: { text: 'H', style: 'plain' },
+              topic: { text: 'T', style: 'plain' },
+              topicPart: { text: 'P', style: 'plain' },
+              item: { text: 'I', style: 'plain' },
+              footer: [{ text: '{generated}', style: 'plain', prompt: 'Write a joke', fallback: 'Have a day' }]
+            }
+          }
+        ]
+      }
+    }
+
+    renderIn('en', <PublicBotView bot={bot} runs={[]} />)
+
+    expect(screen.getByTestId('public-template')).toHaveTextContent('Write a joke')
+    expect(screen.getByTestId('public-template')).toHaveTextContent('Have a day')
   })
 
   it('shows no fold of fixed items, exclusions or notes for a bot that has none', () => {

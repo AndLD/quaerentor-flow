@@ -4362,7 +4362,8 @@
       "network": {
         "telegram": "A Telegram channel or group",
         "telegram-digest": "The digest in a private chat"
-      }
+      },
+      "footerPrompt": "The model is asked: {prompt} Spare line: {fallback}"
     },
     "runs": {
       "title": "Last runs",

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { BotConfiguration, Source } from '@quaerentor/contracts'
 import type { User } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
-import { BotDrafts, Bots } from '../../../src/bots/index.js'
+import { BotDrafts, Bots, type StoredBot } from '../../../src/bots/index.js'
 import { BotLibrary } from '../../../src/library/application/bot-library.js'
 import { Library } from '../../../src/library/application/library.js'
 import { LibraryController } from '../../../src/library/interfaces/library.controller.js'
@@ -423,6 +423,46 @@ describe("the choice of a bot's sources from the library", () => {
       const made = await old.mark(ANN, bot.value.id, marked(true, address))
       expect(made.sources).toEqual([expect.objectContaining({ address, private: true, shared: false })])
       expect((await old.catalog(BEN)).sources).toEqual([])
+    })
+
+    it('keeps the use of a feed, with its mark, when the draft takes the feed out and the saved settings hold it still (I-193)', async () => {
+      const botId = await botOf(ANN)
+      await controller.add(ANN, botId, own('https://grid.example/rss'))
+      await controller.mark(ANN, botId, marked(true))
+      const withoutFeed = (live: StoredBot): StoredBot => ({
+        ...live,
+        configuration: {
+          ...live.configuration,
+          sources: {
+            ...live.configuration.sources,
+            sources: live.configuration.sources.sources.map((source) =>
+              source.kind === 'rss' ? { ...source, feeds: [] } : source
+            )
+          }
+        }
+      })
+      const drafted = new LibraryController(
+        new BotLibrary(
+          bots,
+          {
+            settingsOfRun: (user: User, id: string) =>
+              bots
+                .read(user, id)
+                .then((read) =>
+                  read.ok ? { ok: true as const, value: { bot: withoutFeed(read.value), draft: true } } : read
+                ),
+            saveCurrent: () => Promise.resolve({ ok: true as const, value: {} as never })
+          },
+          library,
+          repository,
+          { now: () => at }
+        )
+      )
+
+      await drafted.removeFromDraft(ANN, botId, { kind: 'feed', address: 'https://grid.example/rss' })
+
+      // The saved settings still read the feed, so the mark that keeps it from the public stays
+      expect(await onlyFeed(botId)).toEqual({ private: true, shared: false })
     })
 
     it('refuses a source that the bot does not take, and the bot of another user', async () => {

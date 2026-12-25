@@ -4362,7 +4362,8 @@
       "network": {
         "telegram": "Канал або група Telegram",
         "telegram-digest": "Дайджест у приватному чаті"
-      }
+      },
+      "footerPrompt": "Моделі кажуть: {prompt} Запасний рядок: {fallback}"
     },
     "runs": {
       "title": "Останні запуски",
