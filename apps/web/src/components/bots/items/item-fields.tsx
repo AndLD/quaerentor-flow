@@ -10,6 +10,7 @@ import type { JSX } from 'react'
 import { CheckField } from '@/components/account/check-field'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
+import { EmojiField } from '@/components/bots/emoji-field'
 import { Button } from '@/components/ui/button'
 import { addressOf, lineOfField, lineOfRequest } from '@/lib/bots/item-lines'
 import { type ItemDraft, newField, newRequest, type SecretValues } from '@/lib/bots/items-draft'
@@ -205,12 +206,12 @@ export function ItemFields(props: ItemProps): JSX.Element {
           onChange({ ...item, subject: event.target.value })
         }}
       />
-      <TextField
+      <EmojiField
         name="emoji"
         label={t('emoji')}
         value={item.emoji}
-        onChange={(event) => {
-          onChange({ ...item, emoji: event.target.value })
+        onChange={(emoji) => {
+          onChange({ ...item, emoji })
         }}
       />
       <TextField

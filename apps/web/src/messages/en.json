@@ -1338,11 +1338,10 @@
       "previewHint": "A preview writes the post and sends it to no channel. It counts as a run."
     },
     "rename": {
-      "title": "Rename",
-      "label": "Name",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Saved."
+      "edit": "Rename the bot",
+      "label": "Name of the bot",
+      "save": "Save the name",
+      "saving": "Saving the name…"
     },
     "copy": {
       "title": "Copy",
@@ -1947,6 +1946,28 @@
       "days": "It is filled on the days you choose, every day when you choose none. On the other days it is not in the post.",
       "left": "When the filling fails, the item is left out and the post still goes out. The run says what failed.",
       "cost": "A bot may have as many fixed items as its plan allows. A request of your own costs the service nothing, but each test of it counts against your daily limit of tests. A search adds one search of each source and one request to the model to every run."
+    },
+    "emojiPicker": {
+      "open": "Choose an emoji for “{field}”",
+      "title": "Emoji for “{field}”",
+      "search": "Search emoji",
+      "loading": "Loading the emoji…",
+      "failed": "The list of emoji did not load.",
+      "retry": "Try again",
+      "none": "No emoji found.",
+      "found": "Found",
+      "recent": "Used last",
+      "groups": "Groups of emoji",
+      "clear": "Clear the field",
+      "tone": {
+        "label": "Skin tone",
+        "0": "Default skin tone",
+        "1": "Light skin tone",
+        "2": "Medium-light skin tone",
+        "3": "Medium skin tone",
+        "4": "Medium-dark skin tone",
+        "5": "Dark skin tone"
+      }
     },
     "usedUnlimited": "Bots used: {used}, no limit",
     "draft": {
