@@ -13,8 +13,20 @@ import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const USER = '00000000-0000-4000-8000-0000000000a1'
-const VIP: UserTagWithUsers = { id: '00000000-0000-4000-8000-0000000000b1', title: 'VIP', colour: 'amber', users: 2 }
-const PRESS: UserTagWithUsers = { id: '00000000-0000-4000-8000-0000000000b2', title: 'Press', colour: 'blue', users: 0 }
+const VIP: UserTagWithUsers = {
+  id: '00000000-0000-4000-8000-0000000000b1',
+  title: 'VIP',
+  colour: 'amber',
+  users: 2,
+  reviewRules: 0
+}
+const PRESS: UserTagWithUsers = {
+  id: '00000000-0000-4000-8000-0000000000b2',
+  title: 'Press',
+  colour: 'blue',
+  users: 0,
+  reviewRules: 0
+}
 const tag = ({ id, title, colour }: UserTagWithUsers): UserTag => ({ id, title, colour })
 const user = (rest: Partial<AdminUser> = {}): AdminUser => ({
   id: USER,
@@ -92,6 +104,31 @@ describe('the tags on the list of the users', () => {
       expect(asked).toHaveLength(4)
     })
     expect(asked[3]).toMatchObject({ body: { tags: [VIP.id] } })
+  })
+
+  it('says in how many rules of the bots library review a tag stands, and offers no delete for it until the rule lets it go', () => {
+    const NAMED = { ...VIP, reviewRules: 2 }
+    renderIn('en', <UsersPanel first={list([user()])} timeZone="Europe/Kyiv" tags={[NAMED, PRESS]} canManageTags />)
+
+    const note = screen.getByTestId('tag-in-rules')
+    expect(note).toHaveTextContent('Named in 2 rules of the bots library review')
+    expect(within(note).getByRole('link', { name: 'Take it out of the rule to delete it' })).toHaveAttribute(
+      'href',
+      '/en/admin/bots-library'
+    )
+    expect(screen.getByRole('button', { name: 'Delete VIP' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Delete Press' })).toBeEnabled()
+  })
+
+  it('tells a tag named in a rule at the moment of the delete, when another admin saved the rule meanwhile', async () => {
+    stubApi({ [`DELETE /api/admin/user-tags/${PRESS.id}`]: () => refusal('user_tag_in_use', 409) })
+    renderIn('en', <UsersPanel first={list([user()])} timeZone="Europe/Kyiv" tags={[PRESS]} canManageTags />)
+
+    press('Delete Press')
+    press('Confirm deleting Press')
+
+    expect(await screen.findByText(/A rule of the review before the bots library names this tag/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Confirm deleting Press' })).toBeInTheDocument()
   })
 
   it('has no filter while there is no tag, and tells so in the list of tags', () => {
@@ -285,7 +322,7 @@ describe('the tags on a user’s page', () => {
       <UserPanel
         detail={detail([])}
         timeZone="Europe/Kyiv"
-        rights={{ manage: true, limits: false, security: false, library: false }}
+        rights={{ manage: true, limits: false, security: false, library: false, libraryView: false }}
       />
     )
 

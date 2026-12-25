@@ -29,6 +29,7 @@ const profile = (rest: Partial<BotProfile> = {}): BotProfile => ({
   coverColor: null,
   review: 'none',
   reviewReason: null,
+  reviewRequired: false,
   blockedReason: null,
   blocked: false,
   mayPublish: true,
@@ -209,6 +210,114 @@ describe('the public profile of a bot in the cabinet (task 25.2)', () => {
       expect(asked).toEqual([{ method: 'PUT', path: PROFILE, body: { anonymous: true } }])
     })
     expect(await screen.findByText('Nothing tells who made the bot, nor that two bots have one author.')).toBeVisible()
+  })
+
+  describe('the review before the library (task 25.10)', () => {
+    it('says before the first publishing that an admin reads the bot first, and asks for a review instead of publishing', async () => {
+      const asked = stubApi({
+        [`PUT ${PROFILE}`]: () =>
+          json(
+            profile({
+              published: true,
+              publishedAt: '2026-12-24T10:00:00.000Z',
+              review: 'waiting',
+              reviewRequired: true
+            })
+          )
+      })
+      renderIn('en', <LibraryProfile botId={BOT_ID} initial={profile({ reviewRequired: true })} />)
+
+      expect(screen.getByTestId('review-required')).toHaveTextContent(
+        'An admin reads a bot before it is in the library'
+      )
+      fireEvent.click(screen.getByLabelText('Publish to the bots library'))
+      const panel = screen.getByTestId('first-publishing')
+      expect(screen.queryByTestId('review-required')).toBeNull()
+      expect(within(panel).getByTestId('first-review')).toHaveTextContent(
+        'It is in the library only after they approve it'
+      )
+      expect(within(panel).queryByRole('button', { name: 'Publish' })).toBeNull()
+      fireEvent.click(within(panel).getByRole('button', { name: 'Ask for a review' }))
+
+      await waitFor(() => {
+        expect(asked).toEqual([{ method: 'PUT', path: PROFILE, body: { published: true } }])
+      })
+      // The bot waits: it is not told to be in the library, and its owner can take the request back
+      expect(await screen.findByText('The bot waits for a review.')).toBeInTheDocument()
+      expect(screen.queryByText('The bot is in the library: everyone can see it.')).toBeNull()
+      expect(screen.getByTestId('review-waiting')).toHaveTextContent('You can take the request back at any time.')
+    })
+
+    it('says nothing of a review where none holds, so that the first publishing reads as before', () => {
+      stubApi({})
+      renderIn('en', <LibraryProfile botId={BOT_ID} initial={profile()} />)
+
+      expect(screen.queryByTestId('review-required')).toBeNull()
+      fireEvent.click(screen.getByLabelText('Publish to the bots library'))
+      expect(screen.queryByTestId('first-review')).toBeNull()
+      expect(within(screen.getByTestId('first-publishing')).getByRole('button', { name: 'Publish' })).toBeEnabled()
+    })
+
+    it('takes the request back, which switches the bot off', async () => {
+      const asked = stubApi({ [`PUT ${PROFILE}`]: () => json(profile({ review: 'none' })) })
+      renderIn(
+        'en',
+        <LibraryProfile
+          botId={BOT_ID}
+          initial={profile({ published: true, publishedAt: '2026-12-24T10:00:00.000Z', review: 'waiting' })}
+        />
+      )
+
+      press('Take the request back')
+
+      await waitFor(() => {
+        expect(asked).toEqual([{ method: 'PUT', path: PROFILE, body: { published: false } }])
+      })
+      expect(screen.queryByTestId('review-waiting')).toBeNull()
+    })
+
+    it('reads the reason of a rejection, and asks again after the bot is changed', async () => {
+      const asked = stubApi({
+        [`PUT ${PROFILE}`]: () =>
+          json(profile({ published: true, publishedAt: '2026-12-24T10:00:00.000Z', review: 'waiting' }))
+      })
+      renderIn(
+        'en',
+        <LibraryProfile
+          botId={BOT_ID}
+          initial={profile({
+            published: true,
+            publishedAt: '2026-12-24T10:00:00.000Z',
+            review: 'rejected',
+            reviewReason: 'Too thin'
+          })}
+        />
+      )
+
+      expect(screen.getByRole('alert')).toHaveTextContent('An admin rejected the bot: Too thin')
+      press('Ask again')
+
+      await waitFor(() => {
+        expect(asked).toEqual([{ method: 'PUT', path: PROFILE, body: { published: true } }])
+      })
+      expect(await screen.findByTestId('review-waiting')).toBeInTheDocument()
+      expect(screen.queryByTestId('review-rejected')).toBeNull()
+    })
+
+    it('is written in the three languages', () => {
+      stubApi({})
+      for (const [locale, text] of [
+        ['uk', 'Адміністратор читає бота'],
+        ['ru', 'Администратор читает бота']
+      ] as const) {
+        const { unmount } = renderIn(
+          locale,
+          <LibraryProfile botId={BOT_ID} initial={profile({ reviewRequired: true })} />
+        )
+        expect(screen.getByTestId('review-required')).toHaveTextContent(text)
+        unmount()
+      }
+    })
   })
 
   it('tells why the bot is not seen, and cannot be switched on while an admin blocks it', () => {

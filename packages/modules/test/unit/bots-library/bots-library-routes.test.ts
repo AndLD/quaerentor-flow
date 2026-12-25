@@ -11,7 +11,9 @@ import { LIBRARY_LIKES, LibraryLikes } from '../../../src/bots-library/applicati
 import { LIBRARY_LIST, LibraryList } from '../../../src/bots-library/application/library-list.js'
 import { LIBRARY_RUNS, type LibraryRuns } from '../../../src/bots-library/application/library-runs.js'
 import type { BotImages } from '../../../src/bot-images/index.js'
+import { PROFILE_SAVE } from '../../../src/bots-library/application/bots-library-store.js'
 import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module.js'
+import { REVIEW_RULES, ReviewRules } from '../../../src/bots-library/application/review-rules.js'
 import { PrismaLibraryCounts } from '../../../src/bots-library/infrastructure/prisma-library-counts.js'
 import { PrismaLibraryRuns } from '../../../src/bots-library/infrastructure/prisma-library-runs.js'
 import {
@@ -20,6 +22,7 @@ import {
   PublicLibraryController,
   TagSuggestionsController
 } from '../../../src/bots-library/interfaces/bots-library.controller.js'
+import { NEVER_REVIEWED, RecordingAdminNotices } from '../../support/review.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const noRuns: LibraryRuns = {
@@ -33,6 +36,8 @@ const stored = (
   change: { owner?: Partial<BotWithProfile['owner']>; profile?: Partial<BotWithProfile['profile']> } = {}
 ): BotWithProfile => ({
   botId: BOT,
+  name: 'Cat news',
+  hasProfile: true,
   deleted: false,
   profile: {
     published: false,
@@ -73,7 +78,7 @@ function libraryOf(
     profileOf: () => Promise.resolve(bot),
     saveProfile: (_user, _bot, change) => {
       saved.push(change)
-      return Promise.resolve(saves)
+      return Promise.resolve(saves ? PROFILE_SAVE.Saved : PROFILE_SAVE.Missing)
     },
     publicBot: () => Promise.resolve(null),
     previewBot: () => Promise.resolve(null),
@@ -81,7 +86,16 @@ function libraryOf(
   }
   const counts = { of: () => Promise.resolve(new Map()) }
   return {
-    library: new BotsLibrary(store, counts, { of: () => Promise.resolve([]) }, { now: () => at }, images, noRuns),
+    library: new BotsLibrary(
+      store,
+      counts,
+      { of: () => Promise.resolve([]) },
+      { now: () => at },
+      images,
+      noRuns,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
+    ),
     saved
   }
 }
@@ -142,7 +156,14 @@ describe('the owner of a bot changing its public profile (task 25.1)', () => {
     await off.library.update(USER, BOT, { published: true })
     await on.library.update(USER, BOT, { published: true })
 
-    expect(off.saved).toEqual([{ published: true, publishedAt: at }])
+    // Switched on, the bot has no review where none holds; a bot already on is not asked again
+    expect(off.saved).toEqual([
+      {
+        published: true,
+        publishedAt: at,
+        review: { state: BOT_REVIEW_STATE.None, basis: null, ruleId: null, askedAt: null }
+      }
+    ])
     expect(on.saved).toEqual([{ published: true }])
   })
 })
@@ -191,7 +212,7 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
     }
     const store: BotsLibraryStore = {
       profileOf: () => Promise.resolve(null),
-      saveProfile: () => Promise.resolve(false),
+      saveProfile: () => Promise.resolve(PROFILE_SAVE.Missing),
       publicBot: () =>
         Promise.resolve({
           id: BOT,
@@ -215,7 +236,9 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       { of: () => Promise.resolve([...sources]) },
       { now: () => at },
       noImages,
-      noRuns
+      noRuns,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
 
     const view = await library.publicBot(BOT)
@@ -300,13 +323,21 @@ describe('the routes of the bots library (task 25.1)', () => {
 
     const counts = factory(LIBRARY_COUNTS)?.(database)
     const runs = factory(LIBRARY_RUNS)?.(database)
+    const review = factory(REVIEW_RULES)?.(
+      database,
+      { all: () => Promise.resolve([]), tagsOf: () => Promise.resolve([]) },
+      { hasPaidPlan: () => Promise.resolve(false) },
+      { now: () => at }
+    )
     const library = factory(BOTS_LIBRARY)?.(
       database,
       counts,
       { of: () => Promise.resolve([]) },
       { now: () => at },
       noImages,
-      runs
+      runs,
+      review,
+      { tellAdmins: () => Promise.resolve() }
     )
 
     expect(counts).toBeInstanceOf(PrismaLibraryCounts)
@@ -314,8 +345,9 @@ describe('the routes of the bots library (task 25.1)', () => {
     expect(library).toBeInstanceOf(BotsLibrary)
     expect(factory(LIBRARY_LIST)?.(database, counts)).toBeInstanceOf(LibraryList)
     expect(factory(LIBRARY_LIKES)?.(database, counts, { now: () => at })).toBeInstanceOf(LibraryLikes)
+    expect(review).toBeInstanceOf(ReviewRules)
     expect(
-      factory(LIBRARY_ADMIN)?.(database, counts, { tell: () => Promise.resolve() }, { now: () => at })
+      factory(LIBRARY_ADMIN)?.(database, counts, { tell: () => Promise.resolve() }, { now: () => at }, library)
     ).toBeInstanceOf(LibraryAdmin)
     expect(Reflect.getMetadata('controllers', BotsLibraryModule)).toContain(LibraryAdminController)
   })
@@ -360,7 +392,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     const keys = [['news', 'ai'], ['news'], ['ai', 'zeta'], ['news', 'beta']]
     const store: BotsLibraryStore = {
       profileOf: () => Promise.resolve(null),
-      saveProfile: () => Promise.resolve(false),
+      saveProfile: () => Promise.resolve(PROFILE_SAVE.Missing),
       publicBot: () => Promise.resolve(null),
       previewBot: () => Promise.resolve(null),
       publicTagKeys: () => Promise.resolve(keys)
@@ -371,7 +403,9 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       { of: () => Promise.resolve([]) },
       { now: () => at },
       noImages,
-      noRuns
+      noRuns,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
 
     expect(await suggesting.tagSuggestions(USER)).toEqual({ tags: ['news', 'ai', 'beta', 'zeta'] })
@@ -381,7 +415,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     const asked: unknown[][] = []
     const store: BotsLibraryStore = {
       profileOf: () => Promise.resolve(null),
-      saveProfile: () => Promise.resolve(false),
+      saveProfile: () => Promise.resolve(PROFILE_SAVE.Missing),
       publicBot: () => Promise.resolve(null),
       previewBot: (...call) => {
         asked.push(call)
@@ -405,7 +439,9 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       { of: () => Promise.resolve([]) },
       { now: () => at },
       noImages,
-      noRuns
+      noRuns,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
 
     expect(await library.previewOf(USER, BOT)).toMatchObject({ id: BOT, name: 'News', author: { name: 'Ann' } })

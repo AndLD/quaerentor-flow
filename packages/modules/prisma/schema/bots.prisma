@@ -1,21 +1,21 @@
 // The bots module (record 0002): a user's bots and every version of each one's configuration.
 model Bot {
-  id             String          @id @db.Uuid
-  userId         String          @map("user_id") @db.Uuid
-  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  id             String             @id @db.Uuid
+  userId         String             @map("user_id") @db.Uuid
+  user           User               @relation(fields: [userId], references: [id], onDelete: Restrict)
   name           String
   /// active or paused
   state          String
   /// The runner group whose runners take its runs: the prefix of its queues (record 0002); `default` unless an admin sets another
-  runnerGroup    String          @default("default") @map("runner_group")
+  runnerGroup    String             @default("default") @map("runner_group")
   /// Who paused it: user, or failures (the service, after its scheduled runs kept failing)
-  pauseReason    String?         @map("pause_reason")
+  pauseReason    String?            @map("pause_reason")
   /// The newest version of the configuration; a save names it, and a save of an older one changes nothing (record 0002, rule 4)
   version        Int
-  createdAt      DateTime        @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime        @map("updated_at") @db.Timestamptz(3)
+  createdAt      DateTime           @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime           @map("updated_at") @db.Timestamptz(3)
   /// Set when its user deleted it; its runs and posts keep naming it
-  deletedAt      DateTime?       @map("deleted_at") @db.Timestamptz(3)
+  deletedAt      DateTime?          @map("deleted_at") @db.Timestamptz(3)
   versions       BotVersion[]
   draft          BotDraft?
   secrets        BotSecret[]
@@ -25,16 +25,16 @@ model Bot {
   runs           Run[]
   connection     ChannelConnection?
   /// The tags of the newest version, each trimmed and in lower case, so that the bots library finds a bot by one (task 25.1); kept by the saves
-  tagKeys        String[]        @default([]) @map("tag_keys")
+  tagKeys        String[]           @default([]) @map("tag_keys")
   /// The language of the newest version's settings, kept by the saves, so that the bots library lists by it (task 25.3); none for a bot not saved since
   language       String?
   /// The bot's public profile, once its user made one (task 25.1)
   profile        BotProfile?
   likes          BotLike[]
   /// The copies that were made of this bot
-  copiesMade     BotCopy[]       @relation("CopySource")
+  copiesMade     BotCopy[]          @relation("CopySource")
   /// Where this bot was copied from, when it is a copy
-  copiedFrom     BotCopy?        @relation("CopyOfBot")
+  copiedFrom     BotCopy?           @relation("CopyOfBot")
 
   @@index([userId])
   @@index([tagKeys], type: Gin)
@@ -72,21 +72,21 @@ model BotVersion {
 
 /// A destination's Telegram token, encrypted by record 0008: only the runners open it.
 model BotSecret {
-  botId         String   @map("bot_id") @db.Uuid
-  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  botId         String           @map("bot_id") @db.Uuid
+  bot           Bot              @relation(fields: [botId], references: [id], onDelete: Cascade)
   /// The id of the destination in the bot's configuration
-  destinationId String   @map("destination_id")
+  destinationId String           @map("destination_id")
   /// The envelope: format version, algorithm id, key id and the sealed value
   record        String
   /// The last four characters, the only part a page shows
   hint          String
   /// The key pair of the record, to find what a rotation has yet to move
-  keyId         String   @map("key_id")
+  keyId         String           @map("key_id")
   /// The user's Telegram bot whose token this is a copy of, so that a new token reaches it (21.10)
-  telegramBotId String?  @map("telegram_bot_id") @db.Uuid
+  telegramBotId String?          @map("telegram_bot_id") @db.Uuid
   telegramBot   UserTelegramBot? @relation(fields: [telegramBotId], references: [id], onDelete: SetNull)
-  createdAt     DateTime @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime @map("updated_at") @db.Timestamptz(3)
+  createdAt     DateTime         @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime         @map("updated_at") @db.Timestamptz(3)
 
   @@id([botId, destinationId])
   @@index([keyId])

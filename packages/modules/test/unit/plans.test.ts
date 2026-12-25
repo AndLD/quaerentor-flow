@@ -27,7 +27,7 @@ import {
   PLANS,
   rollingWindowStart
 } from '../../src/plans/index.js'
-import { effectiveLimits, planOf } from '../../src/plans/domain/plan.js'
+import { effectiveLimits, isPaidPlan, planOf } from '../../src/plans/domain/plan.js'
 import { usageOf } from '../../src/plans/domain/usage.js'
 import { MemoryBots } from '../support/memory-bots.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
@@ -181,6 +181,12 @@ describe("a user's limits", () => {
   it("are their plan's, the default plan's for a user with no record", async () => {
     expect(await limitsOf().limitsOf(ANN.id)).toEqual(FREE)
     expect(await limitsOf().runsPer24Hours('00000000-0000-4000-8000-0000000000ff')).toBe(2)
+  })
+
+  it('are of a free plan for a user with no record and for one on the free plan, and of a paid one for any plan that is not free (task 25.10)', async () => {
+    expect(await limitsOf().hasPaidPlan(ANN.id)).toBe(false)
+    expect(isPaidPlan('free')).toBe(false)
+    expect(isPaidPlan('pro')).toBe(true)
   })
 
   it('show the bots used and the runs of the rolling 24 hours, used and left', async () => {

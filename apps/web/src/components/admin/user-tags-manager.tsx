@@ -15,6 +15,7 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { TextField } from '@/components/account/text-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
+import { Link } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { UserTagChip } from './user-tag-chip'
@@ -92,7 +93,7 @@ function TagForm({
         ? api.POST('/admin/user-tags', { body })
         : api.PUT('/admin/user-tags/{tagId}', { params: { path: { tagId: editing.id } }, body }),
     onSuccess: (_body, tag) => {
-      onSaved({ ...tag, users: editing?.users ?? 0 })
+      onSaved({ ...tag, users: editing?.users ?? 0, reviewRules: editing?.reviewRules ?? 0 })
     }
   })
   return (
@@ -156,6 +157,14 @@ function TagRow({
         <UserTagChip tag={tag} />
         <span className="text-sm text-muted-foreground">{t('holders', { count: tag.users })}</span>
       </div>
+      {tag.reviewRules > 0 && (
+        <p className="text-sm" data-testid="tag-in-rules">
+          {t('inRules', { count: tag.reviewRules })}{' '}
+          <Link href="/admin/bots-library" className="font-medium underline underline-offset-4">
+            {t('inRulesLink')}
+          </Link>
+        </p>
+      )}
       {confirming && (
         <p role="alert" className="text-sm">
           {t('confirmDeleteText', { title: tag.title, count: tag.users })}
@@ -168,7 +177,7 @@ function TagRow({
         <Button
           size="sm"
           variant={confirming ? 'destructive' : 'outline'}
-          disabled={remove.pending}
+          disabled={remove.pending || tag.reviewRules > 0}
           aria-label={t(confirming ? 'confirmDeleteOf' : 'deleteOf', { title: tag.title })}
           onClick={() => {
             if (confirming) void remove.run({})
@@ -231,6 +240,9 @@ export function UserTagsManager({
               <li key={tag.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
                 <UserTagChip tag={tag} />
                 <span className="text-sm text-muted-foreground">{t('holders', { count: tag.users })}</span>
+                {tag.reviewRules > 0 && (
+                  <span className="text-sm text-muted-foreground">{t('inRules', { count: tag.reviewRules })}</span>
+                )}
               </li>
             )
           )}

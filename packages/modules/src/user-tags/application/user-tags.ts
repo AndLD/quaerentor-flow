@@ -22,7 +22,9 @@ export interface UserTagReader {
 export const USER_TAG_REFUSAL = {
   TagNotFound: 'tag-not-found',
   UserNotFound: 'user-not-found',
-  TitleTaken: 'title-taken'
+  TitleTaken: 'title-taken',
+  /** A rule of the review before the bots library names the tag (task 25.10): it is taken out of the rule first. */
+  InUse: 'in-use'
 } as const
 export type UserTagRefusal = (typeof USER_TAG_REFUSAL)[keyof typeof USER_TAG_REFUSAL]
 
@@ -39,15 +41,18 @@ export interface StoredUserTag {
 
 /** The store of the tags of users and of who holds which. */
 export interface UserTagStore {
-  /** Every tag by title, with how many users hold it. */
-  list(): Promise<readonly (StoredUserTag & { readonly users: number })[]>
+  /** Every tag by title, with how many users hold it and in how many rules of the review before the bots library it stands. */
+  list(): Promise<readonly (StoredUserTag & { readonly users: number; readonly reviewRules: number })[]>
   find(id: string): Promise<StoredUserTag | null>
   /** Keeps a new tag; false when another has its title. */
   create(tag: StoredUserTag): Promise<boolean>
   /** Changes a tag's title and colour; not found when there is none of the id, title taken when another has the title. */
   update(tag: Pick<StoredUserTag, 'id' | 'title' | 'titleKey' | 'colour' | 'updatedAt'>): Promise<UserTagRefusal | null>
-  /** Deletes a tag and takes it from its users, and tells how many held it; nothing when there is none of the id. */
-  delete(id: string): Promise<number | null>
+  /**
+   * Deletes a tag and takes it from its users, and tells how many held it; not found when there is none of the id, and in use while a rule of the
+   * review names it. The database holds the second whatever two admins do at once: a rule's tag is `ON DELETE RESTRICT`.
+   */
+  delete(id: string): Promise<Result<number, UserTagRefusal>>
   /** The tags of a user, by title. */
   tagsOf(userId: string): Promise<readonly StoredUserTag[]>
   /** Puts a tag on a user: whether it changed, or which of the two is not there. */
@@ -81,7 +86,11 @@ export class UserTags implements UserTagReader {
 
   /** Every tag by title, each with how many users hold it. */
   async list(): Promise<UserTagWithUsers[]> {
-    return (await this.store.list()).map((stored) => ({ ...tagOf(stored), users: stored.users }))
+    return (await this.store.list()).map((stored) => ({
+      ...tagOf(stored),
+      users: stored.users,
+      reviewRules: stored.reviewRules
+    }))
   }
 
   async all(): Promise<UserTag[]> {
@@ -121,12 +130,12 @@ export class UserTags implements UserTagReader {
     return refused === null ? succeeded({ id, title, colour }) : failed(refused)
   }
 
-  /** Deletes a tag; the users stay, and the count tells how many held it. */
+  /** Deletes a tag that no rule of the review names; the users stay, and the count tells how many held it. */
   async delete(id: string): Promise<Result<{ readonly tag: UserTag; readonly users: number }, UserTagRefusal>> {
     const found = await this.find(id)
     if (found === null) return failed(USER_TAG_REFUSAL.TagNotFound)
-    const users = await this.store.delete(id)
-    return users === null ? failed(USER_TAG_REFUSAL.TagNotFound) : succeeded({ tag: found, users })
+    const deleted = await this.store.delete(id)
+    return deleted.ok ? succeeded({ tag: found, users: deleted.value }) : failed(deleted.error)
   }
 
   /** Puts a tag on a user once. */

@@ -18,6 +18,7 @@ import { createUser } from '../support/accounts/create-user.js'
 import { MemoryFiles } from '../support/accounts/memory-files.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
+import { NEVER_REVIEWED, RecordingAdminNotices } from '../support/review.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const clock: Clock = { now: () => at }
@@ -62,7 +63,9 @@ describe('the store of the bots library (task 25.1)', () => {
       { of: () => Promise.resolve([]) },
       clock,
       images,
-      runs
+      runs,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
   })
 
@@ -367,7 +370,9 @@ describe('the store of the bots library (task 25.1)', () => {
         { of: () => Promise.resolve([]) },
         { now: () => later },
         images,
-        runs
+        runs,
+        NEVER_REVIEWED,
+        new RecordingAdminNotices()
       ).update(ANN, BOT, { published: true })
       expect(await database.botProfile.findUnique({ where: { botId: BOT } })).toMatchObject({ publishedAt: later })
     })

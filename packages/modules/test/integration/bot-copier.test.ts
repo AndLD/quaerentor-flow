@@ -24,6 +24,7 @@ import { createUser } from '../support/accounts/create-user.js'
 import { MemoryFiles } from '../support/accounts/memory-files.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
+import { NEVER_REVIEWED, RecordingAdminNotices } from '../support/review.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const clock: Clock = { now: () => at }
@@ -54,7 +55,9 @@ describe('the copy of a public bot (task 25.6)', () => {
       new PublicSources(repository),
       clock,
       new BotImages(new MemoryFiles(), new PrismaBotImageStore(database), clock, { warn: () => undefined }),
-      new PrismaLibraryRuns(database)
+      new PrismaLibraryRuns(database),
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
     const bots = new Bots(
       new PrismaBotRepository(database),

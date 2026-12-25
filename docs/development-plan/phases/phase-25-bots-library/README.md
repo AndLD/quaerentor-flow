@@ -21,7 +21,7 @@ the landing page shows real bots in place of the samples written by hand. It is 
 | [25.7](./25.7.md) | Give the admins the bots library: its statistics, blocking a bot, promoting it, marking it for the landing page, and taking the right to publish from a user | C2 | 5 | ✅ |
 | [25.8](./25.8.md) | Show real bots on the landing page, before the samples written by hand, which an admin can hide | C2 | 3 | ✅ |
 | [25.9](./25.9.md) | Carry the bots library through the rest of the service: the legal pages, the export and the deletion of an account, the documentation and the notifications | C2 | 3 | ⬜ |
-| [25.10](./25.10.md) | Let the admins review a bot before it appears in the bots library, by rules for unpaid users, paid users and users with given tags, all off by default | C2 | 5 | ⬜ |
+| [25.10](./25.10.md) | Let the admins review a bot before it appears in the bots library, by rules for unpaid users, paid users and users with given tags, all off by default | C2 | 5 | ✅ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).

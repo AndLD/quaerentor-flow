@@ -3,40 +3,90 @@
 
 /// The public profile of a bot, kept beside its configuration and not in it. A bot with no row is not published.
 model BotProfile {
-  botId                String    @id @map("bot_id") @db.Uuid
-  bot                  Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  botId         String         @id @map("bot_id") @db.Uuid
+  bot           Bot            @relation(fields: [botId], references: [id], onDelete: Cascade)
   /// Whether its user switched the bot into the library
-  published            Boolean   @default(false)
+  published     Boolean        @default(false)
   /// When it was last published; none while it never was
-  publishedAt          DateTime? @map("published_at") @db.Timestamptz(3)
+  publishedAt   DateTime?      @map("published_at") @db.Timestamptz(3)
   /// Published without the author's name and avatar
-  anonymous            Boolean   @default(false)
+  anonymous     Boolean        @default(false)
   /// The description for the public
-  description          String    @default("")
+  description   String         @default("")
   /// The keys in the file storage of the image and of a cover that is an image, `bot-images/<uuid>.jpg`, never an address
-  imageKey             String?   @map("image_key")
-  coverImageKey        String?   @map("cover_image_key")
+  imageKey      String?        @map("image_key")
+  coverImageKey String?        @map("cover_image_key")
   /// A cover that is a colour of a fixed list
-  coverColor           String?   @map("cover_color")
+  coverColor    String?        @map("cover_color")
   /// What the admins set: when and why they blocked it, its place among the promoted and on the landing page (none is not there)
-  blockedAt            DateTime? @map("blocked_at") @db.Timestamptz(3)
-  blockedReason        String?   @map("blocked_reason")
-  promotedOrder        Int?      @map("promoted_order")
-  landingOrder         Int?      @map("landing_order")
+  blockedAt     DateTime?      @map("blocked_at") @db.Timestamptz(3)
+  blockedReason String?        @map("blocked_reason")
+  promotedOrder Int?           @map("promoted_order")
+  landingOrder  Int?           @map("landing_order")
   /// none, waiting, approved or rejected (task 25.10); a bot that waits or was rejected is not public
-  review               String    @default("none")
-  reviewReason         String?   @map("review_reason")
-  reviewedAt           DateTime? @map("reviewed_at") @db.Timestamptz(3)
-  /// A change of an approved bot shows at once and is marked for the admins until they look again (task 25.10)
-  changedSinceApproval Boolean   @default(false) @map("changed_since_approval")
-  createdAt            DateTime  @map("created_at") @db.Timestamptz(3)
-  updatedAt            DateTime  @map("updated_at") @db.Timestamptz(3)
+  review        String         @default("none")
+  reviewReason  String?        @map("review_reason")
+  /// When an admin decided (approved, rejected, or looked again at an approved bot), and the bot's name then
+  reviewedAt    DateTime?      @map("reviewed_at") @db.Timestamptz(3)
+  reviewedName  String?        @map("reviewed_name")
+  /// When the user asked to publish and the review held; and which value asked for it: `unpaid`, `paid` or `tags` (then the rule, none once it is taken out)
+  reviewAskedAt DateTime?      @map("review_asked_at") @db.Timestamptz(3)
+  reviewBasis   String?        @map("review_basis")
+  reviewRuleId  String?        @map("review_rule_id") @db.Uuid
+  reviewRule    BotReviewRule? @relation(fields: [reviewRuleId], references: [id], onDelete: SetNull)
+  /// When the user last changed the description, the cover or the author's naming: a change of an approved bot shows at once and is marked for the
+  /// admins, who compare this with `reviewedAt` (a change of the settings or of the name is read from the bot itself)
+  editedAt      DateTime?      @map("edited_at") @db.Timestamptz(3)
+  createdAt     DateTime       @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @map("updated_at") @db.Timestamptz(3)
 
   @@index([published, publishedAt])
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_profiles_description_trgm_idx")
   @@index([promotedOrder])
   @@index([landingOrder])
+  @@index([review])
+  @@index([reviewRuleId])
   @@map("bot_profiles")
+}
+
+/// The review before a bot is in the library, for the users without a paid plan and for those with one (task 25.10): one row, made by the first save.
+/// With no row both are off, and a bot is public as soon as its user publishes it.
+model BotReviewSettings {
+  id        Int      @id @default(1)
+  unpaid    Boolean  @default(false)
+  paid      Boolean  @default(false)
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("bot_review_settings")
+}
+
+/// A rule of the review by tags (task 25.10): the users who hold all its tags get its value. The first rule by `position` that fits holds.
+model BotReviewRule {
+  id        String             @id @db.Uuid
+  position  Int
+  /// Whether the bots of the users it fits wait for a review
+  review    Boolean
+  createdAt DateTime           @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime           @map("updated_at") @db.Timestamptz(3)
+  tags      BotReviewRuleTag[]
+  /// The bots that came to wait by it; they keep waiting when the rule goes
+  profiles  BotProfile[]
+
+  @@index([position])
+  @@map("bot_review_rules")
+}
+
+/// A tag of a rule. The tag cannot be deleted while a row here names it (`Restrict`), so that two admins at once, one deleting the tag and one saving
+/// the rule, never leave a rule with a tag that is gone: the database refuses the second.
+model BotReviewRuleTag {
+  ruleId String        @map("rule_id") @db.Uuid
+  rule   BotReviewRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  tagId  String        @map("tag_id") @db.Uuid
+  tag    UserTag       @relation(fields: [tagId], references: [id], onDelete: Restrict)
+
+  @@id([ruleId, tagId])
+  @@index([tagId])
+  @@map("bot_review_rule_tags")
 }
 
 /// A like of a signed-in user for a bot, once for each pair (task 25.5). It goes with the user's account and with the bot.

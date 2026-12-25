@@ -28,7 +28,7 @@ export function PublicBotView({
   /** The place of the button that copies the bot (task 25.6). */
   copyAction?: ReactNode
   /** The heading of the name: the page's own title, or a lower one where the page sits in another (the preview in the cabinet). */
-  titleAs?: 'h1' | 'h3'
+  titleAs?: 'h1' | 'h3' | 'h4'
 }): JSX.Element {
   const t = useTranslations('PublicBot')
   const locale = localeOf(useLocale())

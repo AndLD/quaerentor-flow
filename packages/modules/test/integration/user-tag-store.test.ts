@@ -54,8 +54,8 @@ describe('the store of the tags of users', () => {
     await store.put(OTHER, id(2, 1), at)
 
     expect(await store.list()).toEqual([
-      { ...tag(2, 'press', USER_TAG_COLOUR.Blue), users: 0 },
-      { ...tag(1, 'VIP', USER_TAG_COLOUR.Amber), users: 2 }
+      { ...tag(2, 'press', USER_TAG_COLOUR.Blue), users: 0, reviewRules: 0 },
+      { ...tag(1, 'VIP', USER_TAG_COLOUR.Amber), users: 2, reviewRules: 0 }
     ])
     expect(await store.find(id(2, 1))).toEqual(tag(1, 'VIP', USER_TAG_COLOUR.Amber))
     expect(await store.find(id(2, 9))).toBeNull()
@@ -128,9 +128,25 @@ describe('the store of the tags of users', () => {
     expect((await users.find(THIRD))?.user.tags.map(({ title }) => title)).toEqual(['Press', 'vip'])
   })
 
+  it('refuses to delete a tag that a rule of the review names, by the key of the database, and counts the rules', async () => {
+    const rule = '00000000-0000-4000-8000-0000000000d1'
+    await database.botReviewRule.create({
+      data: { id: rule, position: 0, review: true, createdAt: new Date(), updatedAt: new Date() }
+    })
+    await database.botReviewRuleTag.create({ data: { ruleId: rule, tagId: id(2, 1) } })
+    try {
+      expect(await store.delete(id(2, 1))).toEqual({ ok: false, error: USER_TAG_REFUSAL.InUse })
+      expect((await store.list()).find((tag) => tag.id === id(2, 1))?.reviewRules).toBe(1)
+      // Nothing was taken from the users either: the refusal undoes the whole delete
+      expect((await store.tagsOf(OTHER)).length).toBe(1)
+    } finally {
+      await database.botReviewRule.delete({ where: { id: rule } })
+    }
+  })
+
   it('deletes a tag with its rows on the users, who stay, and tells how many held it', async () => {
-    expect(await store.delete(id(2, 1))).toBe(3)
-    expect(await store.delete(id(2, 1))).toBeNull()
+    expect(await store.delete(id(2, 1))).toEqual({ ok: true, value: 3 })
+    expect(await store.delete(id(2, 1))).toEqual({ ok: false, error: USER_TAG_REFUSAL.TagNotFound })
     expect(await database.user.count()).toBe(3)
     expect((await store.tagsOf(OTHER)).length).toBe(0)
     expect((await store.tagsOf(THIRD)).map(({ title }) => title)).toEqual(['Press'])

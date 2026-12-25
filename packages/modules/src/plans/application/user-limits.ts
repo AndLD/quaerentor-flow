@@ -4,6 +4,7 @@ import {
   DEFAULT_PLAN,
   effectiveLimits,
   type LimitOverride,
+  isPaidPlan,
   type Limits,
   PLANS,
   type PlanId,
@@ -64,6 +65,12 @@ export class UserLimits {
   /** The most runs of the user's bots in the rolling 24 hours (the runs module's port). */
   async runsPer24Hours(userId: string): Promise<Limit> {
     return (await this.limitsOf(userId)).runsPer24Hours
+  }
+
+  /** Whether the user is on a paid plan: any plan but the free one (the bots library's review reads it, task 25.10). */
+  async hasPaidPlan(userId: string): Promise<boolean> {
+    const record = await this.store.recordOf(userId)
+    return isPaidPlan(record === null ? DEFAULT_PLAN : planOf(record.plan))
   }
 
   async usageOf(userId: string): Promise<UserUsage> {

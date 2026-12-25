@@ -1,5 +1,7 @@
 import {
   ADMIN_BOTS_LIBRARY_PAGE_SIZE,
+  BOT_REVIEW_STATE,
+  REVIEW_BASIS,
   ADMIN_BOTS_LIBRARY_SHOW,
   ADMIN_BOTS_LIBRARY_SORT,
   ADMIN_LIBRARY_STATE,
@@ -7,6 +9,8 @@ import {
   type AdminBotsLibrarySearch,
   type AdminBotsLibrarySort,
   type AdminLibraryBot,
+  type PublicBot,
+  type PublicBotRuns,
   PUBLISH_BLOCK,
   type PublishRight,
   tagKeyOf
@@ -20,8 +24,11 @@ import {
   type AdminLibraryRecord,
   LIBRARY_WRITE,
   type LibraryAdminStore,
-  type LibraryWrite
+  type LibraryWrite,
+  REVIEW_WRITE,
+  type ReviewWrite
 } from './library-admin-store.js'
+import type { BotsLibrary } from './bots-library.js'
 
 /** The token of `LibraryAdmin` among the providers. */
 export const LIBRARY_ADMIN = Symbol('LibraryAdmin')
@@ -30,10 +37,18 @@ export const LIBRARY_ADMIN = Symbol('LibraryAdmin')
 export interface Changed<Value> {
   readonly changed: boolean
   readonly value: Value
+  /** An approved bot that was changed was marked as looked at again, which is not an approval. */
+  readonly looked?: boolean
 }
 
 /** Why a change of the admin's bots library was refused: the bot or the user is not there (a bot with no public profile is not either). */
-export const LIBRARY_ADMIN_REFUSAL = { NotFound: 'not-found' } as const
+export const LIBRARY_ADMIN_REFUSAL = {
+  NotFound: 'not-found',
+  /** The bot was never asked to wait for a review, or is approved already and so cannot be rejected (task 25.10). */
+  NotWaiting: 'not-waiting',
+  /** The bot was changed after the admin read it (task 25.10). */
+  Stale: 'stale'
+} as const
 export type LibraryAdminRefusal = (typeof LIBRARY_ADMIN_REFUSAL)[keyof typeof LIBRARY_ADMIN_REFUSAL]
 
 const NO_COUNT: LibraryCount = { likes: 0, copies: 0, copiers: 0 }
@@ -49,7 +64,7 @@ const factsOf = (record: AdminLibraryRecord): BotFacts => ({
 })
 
 /** A bot of the list, with where it stands: seen by everyone, blocked, hidden by something else, or not published. */
-export function adminLibraryBotOf(record: AdminLibraryRecord, count: LibraryCount): AdminLibraryBot {
+export function adminLibraryBotOf(record: AdminLibraryRecord, count: LibraryCount, readAt: Date): AdminLibraryBot {
   const facts = factsOf(record)
   const blocked = record.blockedAt !== null
   const state = blocked
@@ -81,7 +96,18 @@ export function adminLibraryBotOf(record: AdminLibraryRecord, count: LibraryCoun
     landingOrder: record.landingOrder,
     likes: count.likes,
     copies: count.copies,
-    copiers: count.copiers
+    copiers: count.copiers,
+    readAt: readAt.toISOString(),
+    review: {
+      state: record.review,
+      reason: record.review === BOT_REVIEW_STATE.Rejected ? record.reviewReason : null,
+      basis: record.reviewBasis,
+      ruleTags:
+        record.reviewBasis === REVIEW_BASIS.Tags ? (record.reviewRule?.tags.map((tag) => ({ ...tag })) ?? null) : null,
+      askedAt: record.reviewAskedAt?.toISOString() ?? null,
+      decidedAt: record.reviewedAt?.toISOString() ?? null,
+      changedSinceApproval: record.changedSinceApproval
+    }
   }
 }
 
@@ -123,7 +149,8 @@ export class LibraryAdmin {
     private readonly store: LibraryAdminStore,
     private readonly counts: LibraryCounts,
     private readonly notifier: Pick<Notifier, 'tell'>,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly library: Pick<BotsLibrary, 'previewOf' | 'previewRuns'>
   ) {}
 
   /** A page of the bots that match, ordered, with the figures of the whole library. */
@@ -151,10 +178,12 @@ export class LibraryAdmin {
     const ids = ordered
       .slice((page - 1) * ADMIN_BOTS_LIBRARY_PAGE_SIZE, page * ADMIN_BOTS_LIBRARY_PAGE_SIZE)
       .map(({ botId }) => botId)
+    // The bots are stamped with the moment before they are read: what changes after it is not what the admin read
+    const readAt = this.clock.now()
     const records = new Map((await this.store.records(ids)).map((record) => [record.botId, record]))
     const bots = ids.flatMap((id) => {
       const record = records.get(id)
-      return record === undefined ? [] : [adminLibraryBotOf(record, counts.get(id) ?? NO_COUNT)]
+      return record === undefined ? [] : [adminLibraryBotOf(record, counts.get(id) ?? NO_COUNT, readAt)]
     })
     let likes = 0
     let copies = 0
@@ -173,6 +202,8 @@ export class LibraryAdmin {
         hidden: figures.hidden,
         promoted: figures.promoted,
         landing: figures.landing,
+        waiting: figures.waiting,
+        changed: figures.changed,
         likes,
         copies,
         copiers
@@ -217,6 +248,76 @@ export class LibraryAdmin {
     return this.change(botId, (at) => this.store.setLanding(botId, order, at))
   }
 
+  /**
+   * Approves a bot that waits (or was rejected): it is public at once and its user is told. On an approved bot that was changed since, it only marks
+   * it as looked at again, and nobody is told. A bot that was never asked to wait cannot be approved.
+   */
+  async approve(botId: string, seen: Date): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
+    return this.decide(
+      botId,
+      (at) => this.store.approve(botId, at, seen),
+      (record) => ({
+        kind: NOTIFICATION_KIND.BotLibraryApproved,
+        params: { botName: record.name }
+      })
+    )
+  }
+
+  /** Rejects a bot that waits, with a reason that its user is told; a bot that is approved or was never asked to wait cannot be rejected (block it instead). */
+  async reject(botId: string, reason: string): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
+    return this.decide(
+      botId,
+      (at) => this.store.reject(botId, reason, at),
+      (record) => ({
+        kind: NOTIFICATION_KIND.BotLibraryRejected,
+        params: {
+          botName: record.name,
+          reason: record.review === BOT_REVIEW_STATE.Rejected ? (record.reviewReason ?? reason) : reason
+        }
+      })
+    )
+  }
+
+  /** A bot that its user published as everyone would read it, also while it waits for a review, for the admin who reviews it. */
+  async preview(botId: string): Promise<PublicBot | null> {
+    const owner = await this.store.ownerOf(botId)
+    return owner === null ? null : this.library.previewOf(owner, botId)
+  }
+
+  /** The last runs of that bot as everyone would read them. */
+  async previewRuns(botId: string): Promise<PublicBotRuns | null> {
+    const owner = await this.store.ownerOf(botId)
+    return owner === null ? null : this.library.previewRuns(owner, botId)
+  }
+
+  private async decide(
+    botId: string,
+    write: (at: Date) => Promise<ReviewWrite>,
+    notice: (record: AdminLibraryRecord) => Parameters<Notifier['tell']>[1]
+  ): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
+    const written = await write(this.clock.now())
+    if (written === REVIEW_WRITE.Missing) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
+    if (written === REVIEW_WRITE.NotWaiting) return failed(LIBRARY_ADMIN_REFUSAL.NotWaiting)
+    if (written === REVIEW_WRITE.Stale) return failed(LIBRARY_ADMIN_REFUSAL.Stale)
+    const readAt = this.clock.now()
+    const [record] = await this.store.records([botId])
+    if (record === undefined) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
+    const decided = written === REVIEW_WRITE.Approved || written === REVIEW_WRITE.Rejected
+    // A bot approved while something else keeps it out (a block, a right taken) is not in the library, and its owner is not told that it is
+    const told =
+      written === REVIEW_WRITE.Rejected ||
+      (written === REVIEW_WRITE.Approved &&
+        adminLibraryBotOf(record, NO_COUNT, readAt).state === ADMIN_LIBRARY_STATE.Public)
+    // The owner is told right after the write, as for a block; a look at an approved bot tells no one
+    if (decided && told) await this.notifier.tell(record.owner.id, notice(record))
+    const bot = adminLibraryBotOf(record, (await this.counts.of([botId])).get(botId) ?? NO_COUNT, readAt)
+    return succeeded({
+      changed: written !== REVIEW_WRITE.Unchanged,
+      value: bot,
+      ...(written === REVIEW_WRITE.Looked && { looked: true })
+    })
+  }
+
   /** The right of a user to publish, with how many of their bots are switched into the library. */
   async rightOf(userId: string): Promise<PublishRight | null> {
     return this.store.rightOf(userId)
@@ -257,12 +358,13 @@ export class LibraryAdmin {
   ): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
     const written = await write(this.clock.now())
     if (written === LIBRARY_WRITE.Missing) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
+    const readAt = this.clock.now()
     const [record] = await this.store.records([botId])
     if (record === undefined) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     const changed = written === LIBRARY_WRITE.Changed
     // The owner is told before anything else is read, so that a failed read does not leave a change that nobody was told of
     if (changed && notice !== undefined) await this.notifier.tell(record.owner.id, notice(record))
-    const bot = adminLibraryBotOf(record, (await this.counts.of([botId])).get(botId) ?? NO_COUNT)
+    const bot = adminLibraryBotOf(record, (await this.counts.of([botId])).get(botId) ?? NO_COUNT, readAt)
     return succeeded({ changed, value: bot })
   }
 }

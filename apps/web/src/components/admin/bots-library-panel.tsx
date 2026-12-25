@@ -4,11 +4,14 @@ import {
   ADMIN_BOTS_LIBRARY_SHOW,
   ADMIN_BOTS_LIBRARY_SORT,
   ADMIN_LIBRARY_STATE,
+  type AdminBotReview,
   type AdminBotsLibraryList,
   type AdminBotsLibraryShow,
   type AdminBotsLibrarySort,
   type AdminLibraryBot,
   adminBotsLibrarySearchSchema,
+  approveLibraryBotSchema,
+  BOT_REVIEW_STATE,
   HIGHEST_LIBRARY_PLACE,
   libraryPlaceSchema,
   libraryReasonSchema,
@@ -25,7 +28,9 @@ import { SearchButton } from '@/components/account/search-button'
 import { SelectField } from '@/components/account/select-field'
 import { TextField } from '@/components/account/text-field'
 import { ConfirmedAction } from '@/components/admin/confirmed-action'
+import { LibraryBotPreview } from '@/components/admin/library-bot-preview'
 import { ReasonAction } from '@/components/admin/reason-action'
+import { UserTagChips } from '@/components/admin/user-tag-chip'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { refreshLandingBots } from '@/lib/bots-library/refresh-landing-bots'
@@ -151,8 +156,60 @@ function BotActions({
       onChanged(changed)
     }
   })
+  const approve = useApiForm({
+    schema: approveLibraryBotSchema,
+    // The approval says which moment the bot was read at, so that a bot changed since is read again and not approved unseen
+    send: (body) => api.POST('/admin/bots-library/{botId}/approve', { ...path, body }),
+    onSuccess: (_body, changed) => {
+      onChanged(changed)
+    }
+  })
+  const reject = useApiForm({
+    schema: libraryReasonSchema,
+    send: (body) => api.POST('/admin/bots-library/{botId}/reject', { ...path, body }),
+    onSuccess: (_body, changed) => {
+      onChanged(changed)
+    }
+  })
+  const { review } = bot
+  const waiting = review.state === BOT_REVIEW_STATE.Waiting
+  const rejected = review.state === BOT_REVIEW_STATE.Rejected
+  const looking = review.state === BOT_REVIEW_STATE.Approved && review.changedSinceApproval
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {(waiting || rejected || looking) && (
+        <div className="grid content-start gap-2 sm:col-span-2 lg:col-span-3" data-testid="review-acts">
+          {waiting && <p className="text-sm font-medium">{t('review.decide')}</p>}
+          <div className="flex flex-wrap items-start gap-2">
+            <ConfirmedAction
+              label={t(looking ? 'review.looked' : 'review.approve')}
+              question={t(looking ? 'review.confirmLooked' : 'review.confirmApprove', { name: bot.name })}
+              confirmLabel={t(looking ? 'review.lookedNow' : 'review.approveNow')}
+              pending={approve.pending}
+              failure={approve.failure}
+              onConfirm={() => {
+                void approve.run({ seen: bot.readAt })
+              }}
+            />
+            {waiting && (
+              <ReasonAction
+                name={`reject-${bot.botId}`}
+                label={t('review.reject')}
+                question={t('review.confirmReject', { name: bot.name })}
+                fieldLabel={t('reasonLabel')}
+                hint={t('review.rejectHint')}
+                confirmLabel={t('review.rejectNow')}
+                longest={LONGEST_LIBRARY_REASON}
+                pending={reject.pending}
+                failure={reject.failure}
+                onConfirm={(reason) => {
+                  void reject.run({ reason })
+                }}
+              />
+            )}
+          </div>
+        </div>
+      )}
       <div className="grid content-start gap-2">
         {blocked ? (
           <ConfirmedAction
@@ -197,7 +254,44 @@ function BotActions({
         order={bot.landingOrder}
         onChanged={onChanged}
       />
-      {/* The review of a bot before it is public (task 25.10) comes here, beside the other acts on a bot */}
+    </div>
+  )
+}
+
+/** What the admins read of the review of a bot: where it stands, which rule asked for it, and whether it was changed since the approval. */
+function ReviewLine({ review, when }: { review: AdminBotReview; when: (iso: string) => string }): JSX.Element | null {
+  const t = useTranslations('AdminBotsLibrary.review')
+  if (review.state === BOT_REVIEW_STATE.None) return null
+  return (
+    <div className="grid gap-1 text-sm" data-testid="review-line">
+      <p className="flex flex-wrap gap-x-4 gap-y-1">
+        <span className="font-medium">{t(`state.${review.state}`)}</span>
+        {review.askedAt !== null && <span>{t('askedAt', { date: when(review.askedAt) })}</span>}
+        {review.decidedAt !== null && review.state !== BOT_REVIEW_STATE.Waiting && (
+          <span>{t('decidedAt', { date: when(review.decidedAt) })}</span>
+        )}
+      </p>
+      {review.basis !== null && (
+        <div className="grid gap-1">
+          <p>{t(`basis.${review.basis}`)}</p>
+          {review.basis === 'tags' &&
+            (review.ruleTags === null ? (
+              <p className="text-muted-foreground">{t('basis.ruleGone')}</p>
+            ) : (
+              <UserTagChips tags={review.ruleTags} />
+            ))}
+        </div>
+      )}
+      {review.reason !== null && (
+        <p data-selectable className="[overflow-wrap:anywhere]">
+          {t('reason', { reason: review.reason })}
+        </p>
+      )}
+      {review.changedSinceApproval && (
+        <p role="status" className="font-medium text-destructive">
+          {t('changed')}
+        </p>
+      )}
     </div>
   )
 }
@@ -242,6 +336,8 @@ function BotCard({
           {t('tags', { tags: bot.tags.join(', ') })}
         </p>
       )}
+      <ReviewLine review={bot.review} when={when} />
+      {bot.review.state !== BOT_REVIEW_STATE.None && <LibraryBotPreview botId={bot.botId} />}
       <dl className="grid grid-cols-3 gap-2 text-sm">
         <div>
           <dt className="text-muted-foreground">{t('likes')}</dt>
@@ -274,6 +370,8 @@ function Statistics({ figures }: { figures: AdminBotsLibraryList['statistics'] }
     ['hidden', figures.hidden],
     ['promoted', figures.promoted],
     ['landing', figures.landing],
+    ['waiting', figures.waiting],
+    ['changed', figures.changed],
     ['likes', figures.likes],
     ['copies', figures.copies],
     ['copiers', figures.copiers]

@@ -14,6 +14,8 @@ import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { auditedOf, requiredOf } from '../../src/access/index.js'
 import { LibraryAdmin } from '../../src/bots-library/application/library-admin.js'
 import type { LibraryAdminStore } from '../../src/bots-library/application/library-admin-store.js'
+import { ReviewRules } from '../../src/bots-library/application/review-rules.js'
+import { PrismaReviewSettingsStore } from '../../src/bots-library/infrastructure/prisma-review-settings-store.js'
 import { PrismaLibraryAdminStore } from '../../src/bots-library/infrastructure/prisma-library-admin-store.js'
 import { PrismaLibraryCounts } from '../../src/bots-library/infrastructure/prisma-library-counts.js'
 import { LibraryAdminController } from '../../src/bots-library/interfaces/library-admin.controller.js'
@@ -27,6 +29,10 @@ import { createTestDatabase } from './support/test-database.js'
 
 // The admin's bots library (task 25.7), over the store: what the list finds in each state and order, what each act writes, who is told, and the
 // controller's guards and log entries.
+
+const NO_PREVIEW = { previewOf: () => Promise.resolve(null), previewRuns: () => Promise.resolve(null) }
+const NO_TAGS = { all: () => Promise.resolve([]), tagsOf: () => Promise.resolve([]) }
+const NO_PLAN = { hasPaidPlan: () => Promise.resolve(false) }
 
 const day = (date: number, hour = 10): Date => new Date(Date.UTC(2026, 11, date, hour))
 const at = day(20)
@@ -101,10 +107,17 @@ describe('the bots library in the admin area, in the store', () => {
       await database.user.update({ where: { id }, data: { name } })
     }
     notifier = new RecordingNotifier()
-    admin = new LibraryAdmin(new PrismaLibraryAdminStore(database), new PrismaLibraryCounts(database), notifier, {
-      now: () => at
-    })
-    controller = new LibraryAdminController(admin)
+    admin = new LibraryAdmin(
+      new PrismaLibraryAdminStore(database),
+      new PrismaLibraryCounts(database),
+      notifier,
+      { now: () => at },
+      NO_PREVIEW
+    )
+    controller = new LibraryAdminController(
+      admin,
+      new ReviewRules(new PrismaReviewSettingsStore(database), NO_TAGS, NO_PLAN, { now: () => at }, randomUUID)
+    )
   })
 
   afterAll(async () => {
@@ -337,7 +350,13 @@ describe('the bots library in the admin area, in the store', () => {
 
     // A counter that knows none of the bots gives zeros, and a store that loses a bot after the write refuses it
     const store = new PrismaLibraryAdminStore(database)
-    const blind = new LibraryAdmin(store, { of: () => Promise.resolve(new Map()) }, notifier, { now: () => at })
+    const blind = new LibraryAdmin(
+      store,
+      { of: () => Promise.resolve(new Map()) },
+      notifier,
+      { now: () => at },
+      NO_PREVIEW
+    )
     expect((await blind.search({ sort: ADMIN_BOTS_LIBRARY_SORT.Likes })).bots[0]).toMatchObject({
       likes: 0,
       copies: 0,
@@ -347,7 +366,13 @@ describe('the bots library in the admin area, in the store', () => {
     const forgetful: LibraryAdminStore = Object.assign(Object.create(store) as LibraryAdminStore, {
       records: () => Promise.resolve([])
     })
-    const losing = new LibraryAdmin(forgetful, new PrismaLibraryCounts(database), notifier, { now: () => at })
+    const losing = new LibraryAdmin(
+      forgetful,
+      new PrismaLibraryCounts(database),
+      notifier,
+      { now: () => at },
+      NO_PREVIEW
+    )
     expect((await losing.search({})).bots).toEqual([])
     expect(await losing.unblock(live)).toEqual({ ok: false, error: 'not-found' })
   })

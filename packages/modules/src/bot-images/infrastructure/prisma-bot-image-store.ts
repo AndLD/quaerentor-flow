@@ -17,9 +17,9 @@ export class PrismaBotImageStore implements BotImageStore {
   async setKey(botId: string, slot: BotImageSlot, key: string | null, at: Date): Promise<void> {
     const data =
       slot === BOT_IMAGE_SLOT.Image
-        ? { imageKey: key, updatedAt: at }
+        ? { imageKey: key, editedAt: at, updatedAt: at }
         : // A cover is an image or a colour, never both
-          { coverImageKey: key, ...(key !== null && { coverColor: null }), updatedAt: at }
+          { coverImageKey: key, ...(key !== null && { coverColor: null }), editedAt: at, updatedAt: at }
     await this.database.botProfile.upsert({
       where: { botId },
       create: { botId, ...data, createdAt: at },
@@ -35,7 +35,7 @@ export class PrismaBotImageStore implements BotImageStore {
     if (profile === null) return { image: null, cover: null }
     await this.database.botProfile.update({
       where: { botId },
-      data: { imageKey: null, coverImageKey: null, updatedAt: at }
+      data: { imageKey: null, coverImageKey: null, editedAt: at, updatedAt: at }
     })
     return { image: profile.imageKey, cover: profile.coverImageKey }
   }

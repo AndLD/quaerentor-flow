@@ -63,6 +63,12 @@ const REFUSAL_MESSAGE = {
 /** The HTTP error of a change of the profile that did not happen. */
 function profileRefusal(failure: ProfileFailure): Error {
   if (failure === PROFILE_FAILURE.NotFound) return new NotFoundException('No such bot')
+  if (failure === PROFILE_FAILURE.Busy) {
+    return new ConflictException({
+      code: API_ERROR_CODE.ProfileBusy,
+      message: 'The profile was changed by another request meanwhile: try again'
+    })
+  }
   if (failure === PROFILE_FAILURE.AuthorUnnamed) {
     return new UnprocessableEntityException({
       code: API_ERROR_CODE.AuthorNameMissing,

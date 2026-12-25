@@ -10,6 +10,7 @@ import { createDatabase, migrateDatabase, type Database } from '../../src/databa
 import { createUser } from '../support/accounts/create-user.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
+import { NEVER_REVIEWED, RecordingAdminNotices } from '../support/review.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const ANN = '00000000-0000-4000-8000-00000000000a'
@@ -102,7 +103,9 @@ describe('the runs of the bots library (task 25.4)', () => {
       { of: () => Promise.resolve([]) },
       { now: () => at },
       { available: true, remove: () => Promise.resolve(true) },
-      runs
+      runs,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
   })
 

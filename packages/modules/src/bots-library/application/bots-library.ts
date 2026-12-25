@@ -1,5 +1,6 @@
 import {
   BOT_IMAGE_SLOT,
+  BOT_REVIEW_STATE,
   type BotConfiguration,
   type BotProfile,
   LIBRARY_KIND,
@@ -12,14 +13,22 @@ import {
   type TagSuggestions,
   type UpdateBotProfile
 } from '@quaerentor/contracts'
-import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
+import { type Clock, failed, type Notifier, NOTIFICATION_KIND, type Result, succeeded } from '@quaerentor/kernel'
 import { z } from 'zod'
 import type { BotImages } from '../../bot-images/index.js'
 import { normalizedAddress, type PublicSources } from '../../library/index.js'
 import { type LibraryRuns, PUBLIC_RUN_COUNT, publicRunOf } from './library-runs.js'
 import { publicBotOf, publicFilePathOf } from './public-view.js'
 import { type BotFacts, isPublic, publishObstacle } from './public-rule.js'
-import type { BotsLibraryStore, BotWithProfile, LibraryCounts, StoredPublicBot } from './bots-library-store.js'
+import type { ReviewRules } from './review-rules.js'
+import {
+  type BotsLibraryStore,
+  type BotWithProfile,
+  type LibraryCounts,
+  PROFILE_SAVE,
+  type ProfileChange,
+  type StoredPublicBot
+} from './bots-library-store.js'
 
 const isId = (id: string): boolean => z.uuid().safeParse(id).success
 
@@ -32,11 +41,14 @@ export const PROFILE_FAILURE = {
   NotFound: 'not-found',
   /** An admin blocked the bot or took away the user's right, or the account is not active: the bot is not published. */
   Refused: 'refused',
+  /** Other requests of the owner kept changing the profile, so that this one could not be saved: it is asked again. */
+  Busy: 'busy',
   /** The user has no name and the bot is not anonymous. */
   AuthorUnnamed: 'author-unnamed'
 } as const
 export type ProfileFailure =
   | typeof PROFILE_FAILURE.NotFound
+  | typeof PROFILE_FAILURE.Busy
   | typeof PROFILE_FAILURE.AuthorUnnamed
   | { readonly refused: Exclude<PublishBlock, typeof PUBLISH_BLOCK.AuthorUnnamed>; readonly reason: string | null }
 
@@ -49,11 +61,14 @@ const factsOf = ({ profile, owner, deleted }: BotWithProfile, change: UpdateBotP
   owner
 })
 
+/** How many times a save of the profile is tried again when another request changed the profile meanwhile. */
+const MOST_SAVE_ATTEMPTS = 5
+
 /** How many tags the suggestions of the settings hold at most. */
 const MOST_SUGGESTED_TAGS = 40
 
 /** The profile as its owner reads it. */
-function profileOf(bot: BotWithProfile, imagesAvailable: boolean): BotProfile {
+function profileOf(bot: BotWithProfile, imagesAvailable: boolean, reviewRequired: boolean): BotProfile {
   const { profile, owner } = bot
   const facts = factsOf(bot)
   return {
@@ -66,7 +81,8 @@ function profileOf(bot: BotWithProfile, imagesAvailable: boolean): BotProfile {
     coverImage: profile.coverImageKey === null ? null : publicFilePathOf(profile.coverImageKey),
     coverColor: profile.coverColor,
     review: profile.review,
-    reviewReason: profile.reviewReason,
+    reviewReason: profile.review === BOT_REVIEW_STATE.Rejected ? profile.reviewReason : null,
+    reviewRequired,
     blocked: profile.blocked,
     blockedReason: profile.blocked ? profile.blockedReason : null,
     mayPublish: owner.mayPublish,
@@ -89,14 +105,17 @@ export class BotsLibrary {
     private readonly sources: Pick<PublicSources, 'of'>,
     private readonly clock: Clock,
     private readonly images: Pick<BotImages, 'available' | 'remove'>,
-    private readonly runs: LibraryRuns
+    private readonly runs: LibraryRuns,
+    private readonly review: Pick<ReviewRules, 'holdingFor'>,
+    private readonly notifier: Pick<Notifier, 'tellAdmins'>
   ) {}
 
   async profileOf(userId: string, botId: string): Promise<Result<BotProfile, ProfileFailure>> {
     const bot = isId(botId) ? await this.store.profileOf(userId, botId) : null
-    return bot === null || bot.deleted
-      ? failed(PROFILE_FAILURE.NotFound)
-      : succeeded(profileOf(bot, this.images.available))
+    if (bot === null || bot.deleted) return failed(PROFILE_FAILURE.NotFound)
+    // What the page says before the first publishing: whether a bot of this user would wait for an admin
+    const { review } = await this.review.holdingFor(userId)
+    return succeeded(profileOf(bot, this.images.available, review))
   }
 
   /**
@@ -104,6 +123,20 @@ export class BotsLibrary {
    * name unless the bot is anonymous; taking it out, and every other change, is never refused.
    */
   async update(userId: string, botId: string, change: UpdateBotProfile): Promise<Result<BotProfile, ProfileFailure>> {
+    // The review is decided from the profile as it was read, and the save holds only if the profile is still so: when another request of the same
+    // owner changed it meanwhile (a switch off and a switch on at once), the profile is read again and decided anew
+    for (let attempt = 0; attempt < MOST_SAVE_ATTEMPTS; attempt += 1) {
+      const done = await this.tryUpdate(userId, botId, change)
+      if (done !== PROFILE_SAVE.Conflict) return done
+    }
+    return failed(PROFILE_FAILURE.Busy)
+  }
+
+  private async tryUpdate(
+    userId: string,
+    botId: string,
+    change: UpdateBotProfile
+  ): Promise<Result<BotProfile, ProfileFailure> | typeof PROFILE_SAVE.Conflict> {
     const bot = isId(botId) ? await this.store.profileOf(userId, botId) : null
     if (bot === null || bot.deleted) return failed(PROFILE_FAILURE.NotFound)
     const next = factsOf(bot, change)
@@ -116,10 +149,56 @@ export class BotsLibrary {
     }
     const at = this.clock.now()
     const switchedOn = change.published === true && !bot.profile.published
-    const saved = await this.store.saveProfile(userId, botId, { ...change, ...(switchedOn && { publishedAt: at }) }, at)
+    const review = await this.reviewOf(userId, bot, change, at)
+    const edited =
+      (change.description !== undefined && change.description !== bot.profile.description) ||
+      (change.anonymous !== undefined && change.anonymous !== bot.profile.anonymous) ||
+      (change.coverColor !== undefined && change.coverColor !== bot.profile.coverColor)
+    const saved = await this.store.saveProfile(
+      userId,
+      botId,
+      { ...change, ...(switchedOn && { publishedAt: at }), ...(review && { review }), ...(edited && { edited }) },
+      at,
+      { exists: bot.hasProfile, published: bot.profile.published, review: bot.profile.review }
+    )
+    if (saved === PROFILE_SAVE.Conflict) return PROFILE_SAVE.Conflict
+    if (saved === PROFILE_SAVE.Missing) return failed(PROFILE_FAILURE.NotFound)
+    if (review?.state === BOT_REVIEW_STATE.Waiting) {
+      // The admins who review the library are told once for each asking; a failed notice never undoes the save
+      await this.notifier.tellAdmins({
+        kind: NOTIFICATION_KIND.BotAwaitsLibraryReview,
+        params: { botId, botName: bot.name },
+        key: `${NOTIFICATION_KIND.BotAwaitsLibraryReview}:${botId}:${at.toISOString()}`
+      })
+    }
     // A cover is an image or a colour, never both: a colour chosen takes the image away, and deletes its file
-    if (saved && change.coverColor != null) await this.images.remove(userId, botId, BOT_IMAGE_SLOT.Cover)
-    return saved ? this.profileOf(userId, botId) : failed(PROFILE_FAILURE.NotFound)
+    if (change.coverColor != null) await this.images.remove(userId, botId, BOT_IMAGE_SLOT.Cover)
+    return this.profileOf(userId, botId)
+  }
+
+  /**
+   * What a save does to the review (task 25.10). A bot taken out of the library, or whose request is taken back, has none; one switched on, or asked
+   * for again after a rejection, waits where the review holds for its user now and is public at once where it does not. The value is read when the
+   * user asks and at no other time. Nothing for a save that neither switches the bot off nor asks.
+   */
+  private async reviewOf(
+    userId: string,
+    bot: BotWithProfile,
+    change: UpdateBotProfile,
+    at: Date
+  ): Promise<ProfileChange['review']> {
+    if (change.published === false) {
+      return bot.profile.review === BOT_REVIEW_STATE.None
+        ? undefined
+        : { state: BOT_REVIEW_STATE.None, basis: null, ruleId: null, askedAt: null }
+    }
+    const asks =
+      change.published === true && (!bot.profile.published || bot.profile.review === BOT_REVIEW_STATE.Rejected)
+    if (!asks) return undefined
+    const holding = await this.review.holdingFor(userId)
+    return holding.review
+      ? { state: BOT_REVIEW_STATE.Waiting, basis: holding.basis, ruleId: holding.rule?.id ?? null, askedAt: at }
+      : { state: BOT_REVIEW_STATE.None, basis: null, ruleId: null, askedAt: null }
   }
 
   /**

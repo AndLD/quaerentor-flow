@@ -1,17 +1,23 @@
+import { Prisma } from '../../generated/prisma/client.js'
 import { BOT_REVIEW_STATE, COVER_COLOR, type BotReviewState, type CoverColor } from '@quaerentor/contracts'
 import { USER_ACCESS } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
-import type {
-  BotsLibraryStore,
-  BotWithProfile,
-  ProfileChange,
-  StoredProfile,
-  StoredPublicBot
+import {
+  type BotsLibraryStore,
+  type BotWithProfile,
+  type ExpectedProfile,
+  PROFILE_SAVE,
+  type ProfileChange,
+  type ProfileSave,
+  type StoredProfile,
+  type StoredPublicBot
 } from '../application/bots-library-store.js'
 import { publicBotWhere } from './public-bot-where.js'
 
 /** How many of the newest public bots the suggestions of the tags read: the most used tags of the library are among them. */
 const MOST_BOTS_READ_FOR_TAGS = 2000
+
+const UNIQUE_VIOLATION = 'P2002'
 
 interface ProfileRow {
   readonly published: boolean
@@ -77,6 +83,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       where: { id: botId, userId },
       select: {
         id: true,
+        name: true,
         deletedAt: true,
         profile: true,
         user: {
@@ -94,6 +101,8 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
     const { user } = row
     return {
       botId: row.id,
+      name: row.name,
+      hasProfile: row.profile !== null,
       deleted: row.deletedAt !== null,
       profile: profileOf(row.profile),
       owner: {
@@ -107,23 +116,51 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
     }
   }
 
-  async saveProfile(userId: string, botId: string, change: ProfileChange, at: Date): Promise<boolean> {
+  async saveProfile(
+    userId: string,
+    botId: string,
+    change: ProfileChange,
+    at: Date,
+    expected: ExpectedProfile
+  ): Promise<ProfileSave> {
     const bot = await this.database.bot.count({ where: { id: botId, userId, deletedAt: null } })
-    if (bot === 0) return false
+    if (bot === 0) return PROFILE_SAVE.Missing
     const data = {
       ...(change.published !== undefined && { published: change.published }),
       ...(change.publishedAt !== undefined && { publishedAt: change.publishedAt }),
       ...(change.anonymous !== undefined && { anonymous: change.anonymous }),
       ...(change.description !== undefined && { description: change.description }),
       ...(change.coverColor !== undefined && { coverColor: change.coverColor }),
+      ...(change.review !== undefined && {
+        review: change.review.state,
+        reviewReason: null,
+        reviewBasis: change.review.basis,
+        reviewRuleId: change.review.ruleId,
+        reviewAskedAt: change.review.askedAt
+      }),
+      // What the public reads of the profile changed: an approved bot is then marked for the admins to look again (the first publishing is not an edit)
+      ...(change.edited === true && { editedAt: at }),
       updatedAt: at
     }
-    await this.database.botProfile.upsert({
-      where: { botId },
-      create: { botId, ...data, createdAt: at },
-      update: data
+    if (!expected.exists) {
+      try {
+        await this.database.botProfile.create({ data: { botId, ...data, createdAt: at } })
+        return PROFILE_SAVE.Saved
+      } catch (error) {
+        // Another request made the profile first: this one was decided from a profile that is not there any more
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === UNIQUE_VIOLATION) {
+          return PROFILE_SAVE.Conflict
+        }
+        throw error
+      }
+    }
+    // The write holds only while the profile is as it was read: two requests of one owner at the same moment (a switch off and a switch on) cannot
+    // leave a bot published with the review of the other
+    const { count } = await this.database.botProfile.updateMany({
+      where: { botId, published: expected.published, review: expected.review },
+      data
     })
-    return true
+    return count > 0 ? PROFILE_SAVE.Saved : PROFILE_SAVE.Conflict
   }
 
   async publicBot(botId: string): Promise<StoredPublicBot | null> {

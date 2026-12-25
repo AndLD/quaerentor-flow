@@ -20,6 +20,9 @@ export const NOTIFICATION_KIND = {
   /** An admin blocked a bot of the user in the bots library, with a reason, or ended the block (task 25.7). */
   BotLibraryBlocked: 'bot.library_blocked',
   BotLibraryUnblocked: 'bot.library_unblocked',
+  /** An admin approved a bot that waited for a review before the bots library, or rejected it with a reason (task 25.10). */
+  BotLibraryApproved: 'bot.library_approved',
+  BotLibraryRejected: 'bot.library_rejected',
   RunsUsedUp: 'runs.used_up',
   TestPossible: 'runs.test_possible',
   BotTokenLost: 'bot.token_lost',
@@ -63,6 +66,8 @@ export const NOTIFICATION_KIND = {
   MaintenanceEnded: 'service.maintenance_ended',
   MaintenanceCancelled: 'service.maintenance_cancelled',
   AdminNotice: 'service.notice',
+  /** A bot waits for an admin's review before it is in the bots library (task 25.10). */
+  BotAwaitsLibraryReview: 'admin.bot_awaits_library_review',
   UserJoined: 'admin.user_joined',
   WaitlistJoined: 'admin.waitlist_joined',
   UserCapReached: 'admin.user_cap_reached',
@@ -130,6 +135,8 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.BotPausedNoChat]: G.BotsAndRuns,
   [K.BotLibraryBlocked]: G.BotsAndRuns,
   [K.BotLibraryUnblocked]: G.BotsAndRuns,
+  [K.BotLibraryApproved]: G.BotsAndRuns,
+  [K.BotLibraryRejected]: G.BotsAndRuns,
   [K.RunsUsedUp]: G.BotsAndRuns,
   [K.TestPossible]: G.BotsAndRuns,
   [K.BotTokenLost]: G.KeysAndSources,
@@ -167,6 +174,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.MaintenanceEnded]: G.Service,
   [K.MaintenanceCancelled]: G.Service,
   [K.AdminNotice]: G.Service,
+  [K.BotAwaitsLibraryReview]: G.Admin,
   [K.UserJoined]: G.Admin,
   [K.WaitlistJoined]: G.Admin,
   [K.UserCapReached]: G.Admin,

@@ -49,6 +49,11 @@ export const botProfileSchema = z.object({
   /** What the admins set: the state of the review, and the reason of a rejection. */
   review,
   reviewReason: z.string().nullable(),
+  /**
+   * Whether the review before the library holds for this user now, so that a bot they publish waits for an admin (task 25.10). It says nothing of
+   * which rule holds, which is the admins' business alone.
+   */
+  reviewRequired: z.boolean(),
   /** The reason an admin blocked the bot with, none when it is not blocked. */
   blockedReason: z.string().nullable(),
   blocked: z.boolean(),

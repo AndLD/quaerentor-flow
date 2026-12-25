@@ -105,8 +105,29 @@ the cabinet, with the reason it is not seen.
 - **Blocking** (an admin): the bot leaves the library at once, its runs go on, its owner is told why, and again when the block ends.
 - **The right to publish** (an admin takes it from a user, with a reason): all the user's public bots are hidden at once and the switch in their
   cabinet is refused; given back, they return. The user is told of both. The admin's page for both, and for the places among the promoted and on the landing page, is described in [administration](./administration.md#the-bots-library-in-the-admin-area).
-- **The review before a bot is public** is off by default. Where an admin turned it on for a user, a bot waits for approval and is not public until it
-  is approved; one that was rejected is not public, and its user may change it and ask again. The states are none, waiting, approved and rejected.
+- **The review before a bot is public** is off by default, and is [described below](#the-review-before-a-bot-is-public). Where it holds for a user, a bot
+  waits for an admin's approval and is not public until it is approved; one that was rejected is not public, and its user may change it and ask again. The
+  states are none, waiting, approved and rejected.
+
+## The review before a bot is public
+
+An admin may ask that a bot is read before it is in the library. The setting stands on the admin's page of the bots library ([administration](./administration.md#the-bots-library-in-the-admin-area)), beside
+the list that it fills, and not among the defaults of the service, which are what a new bot and a plan start with (that page links to it). **It is off for everyone until an admin turns it on:** with nothing
+set, a bot is public as soon as its user publishes it, as it was before the review existed.
+
+- **For whom it is on.** The admin sets **a value for the users without a paid plan** (the free plan) and **a value for those with a paid plan** (any other), each on or off, and any number of **rules by tags**
+  ([user tags](./administration.md#the-tags-of-users)), each with a set of one or more tags and a value. A rule is for the users who hold **all** the tags of its set; a rule with no tag does not exist. **A rule by tags stands above the two values by plan:** when several rules fit a user,
+  the first in the admin's order holds, and the admin moves them up and down. So a tag can free trusted users from the review, or ask it of a few while it is off for the rest. The review holds for no one the rules do not name.
+- **The value is taken when the user asks.** When a user switches a bot on, for the first time or again after they took it out, or asks again after a rejection, the service reads their plan and their tags and decides then: where the review holds the bot **waits**, and elsewhere it is public at once.
+  Nothing else decides it. **A change of the values, of the rules, of a user's plan or of their tags changes no bot that is public, and none that waits**; a bot that waits stays so until an admin decides or its user publishes again.
+- **What the user sees.** Before the first publishing the page says that an admin reads the bot first, that it is in the library only after they approve it, and that the user is told (the button asks for a review instead of publishing). A bot that waits says so, with a button that takes the request back, which switches the bot off. The user is told, by the bell and the email
+  they chose, when the bot is approved and when it is rejected. A rejection carries the reason that the admin wrote; the user reads it on the same page, may change the bot, and asks again with a button, which reads the value anew. The page never tells the user which rule asked for the review.
+- **What the admins see.** A bot that waits is a bot of the list that the admins read ([administration](./administration.md#the-bots-library-in-the-admin-area)), with the day it was asked for, the rule that asked for it (the value by plan, or the rule by tags with its tags as they stand now, or that the rule was taken out meanwhile),
+  and the bot as everyone would read it (the same page of the bot, built by the same code, which nothing in it can press). The admins who may manage the page are told when a bot starts to wait, once for each asking.
+- **Approving and rejecting** (`bots_library.manage`): an approval makes the bot public at once, and its user is told; a rejection takes a reason of up to 300 characters, which the user reads. A bot that was rejected may be approved later, by an admin who changed their mind. A bot that was never asked to wait, or is approved already, cannot be rejected (it is blocked instead).
+- **A change of an approved bot shows at once** and is **marked for the admins as changed since the approval**: a new version of its settings, a new name, a new description, a new cover colour or a change of whether it names its author or not (the pictures are one more way to change it); a block, a place among the promoted and any other act of an admin is not a change. An admin who looks again marks it as looked at, which tells the user nothing, and may block the bot.
+  Holding back each change until it is approved again is not built.
+- **Never found while it waits.** A bot that waits, or was rejected, is not found by the public page, the search, the filters, the counts, the suggestions of tags, the landing page or a copy: the one rule of the library reads the state, and a test holds it.
 
 ## Likes and copies
 

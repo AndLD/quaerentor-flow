@@ -34,9 +34,9 @@ export class PrismaUserTagStore implements UserTagStore {
   async list(): ReturnType<UserTagStore['list']> {
     const rows = await this.database.userTag.findMany({
       orderBy: [{ titleKey: 'asc' }, { id: 'asc' }],
-      include: { _count: { select: { users: true } } }
+      include: { _count: { select: { users: true, reviewRules: true } } }
     })
-    return rows.map(({ _count, ...row }) => ({ ...tagOf(row), users: _count.users }))
+    return rows.map(({ _count, ...row }) => ({ ...tagOf(row), users: _count.users, reviewRules: _count.reviewRules }))
   }
 
   async find(id: string): Promise<StoredUserTag | null> {
@@ -65,12 +65,18 @@ export class PrismaUserTagStore implements UserTagStore {
     }
   }
 
-  delete(id: string): Promise<number | null> {
-    return this.database.$transaction(async (transaction) => {
-      const users = await transaction.userTagAssignment.count({ where: { tagId: id } })
-      const { count } = await transaction.userTag.deleteMany({ where: { id } })
-      return count === 0 ? null : users
-    })
+  async delete(id: string): Promise<Result<number, UserTagRefusal>> {
+    try {
+      return await this.database.$transaction(async (transaction) => {
+        const users = await transaction.userTagAssignment.count({ where: { tagId: id } })
+        const { count } = await transaction.userTag.deleteMany({ where: { id } })
+        return count === 0 ? failed(USER_TAG_REFUSAL.TagNotFound) : succeeded(users)
+      })
+    } catch (error) {
+      // A rule of the review names the tag: the key of its rows refuses the delete, also when the rule was saved a moment ago
+      if (codeOf(error) === FOREIGN_KEY) return failed(USER_TAG_REFUSAL.InUse)
+      throw error
+    }
   }
 
   async tagsOf(userId: string): Promise<readonly StoredUserTag[]> {

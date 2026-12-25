@@ -324,8 +324,8 @@ describe("the API's users of the admin area", () => {
     expect((await call(OWNER, 'PUT', `/admin/user-tags/${NONE}`, vip)).status).toBe(404)
     // The viewer reads the list and the tags of users, and changes nothing
     expect(userTagListSchema.parse((await call(VIEWER, 'GET', '/admin/user-tags')).body).tags).toEqual([
-      { ...press, users: 0 },
-      { ...made, users: 0 }
+      { ...press, users: 0, reviewRules: 0 },
+      { ...made, users: 0, reviewRules: 0 }
     ])
     expect(code(await call(VIEWER, 'PUT', `/admin/users/${ANN.id}/tags/${made.id}`))).toBe('permission_missing')
     expect(code(await call(VIEWER, 'DELETE', `/admin/user-tags/${made.id}`))).toBe('permission_missing')

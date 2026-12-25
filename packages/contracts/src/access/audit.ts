@@ -73,6 +73,10 @@ export const AUDIT_ACTION = {
   BotsLibraryUnpromote: 'bots_library.unpromote',
   BotsLibraryLanding: 'bots_library.landing',
   BotsLibraryUnlanding: 'bots_library.unlanding',
+  BotsLibraryApprove: 'bots_library.approve',
+  BotsLibraryReject: 'bots_library.reject',
+  /** An admin changed the rules of the review before the bots library (task 25.10). */
+  BotsLibraryReviewRules: 'bots_library.review_rules',
   PublishRightTake: 'user.publish_right_take',
   PublishRightGive: 'user.publish_right_give'
 } as const
@@ -99,6 +103,8 @@ export const AUDIT_TARGET = {
   Maintenance: 'maintenance',
   Domain: 'domain',
   Defaults: 'defaults',
+  /** The settings of the review before the bots library (task 25.10), which no one id names. */
+  BotsLibrary: 'bots_library',
   Legal: 'legal',
   Outlet: 'outlet',
   LibraryEntry: 'library_entry'

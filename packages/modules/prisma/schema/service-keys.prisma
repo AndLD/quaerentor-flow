@@ -2,28 +2,28 @@
 
 /// A key of the service, encrypted by record 0008 as a user's is: only the runners open it.
 model ServiceKey {
-  id                String            @id @db.Uuid
+  id                 String            @id @db.Uuid
   /// tavily or gemini
-  provider          String
+  provider           String
   /// What the admin calls it, such as the project it belongs to
-  label             String
-  record            String
-  hint              String
+  label              String
+  record             String
+  hint               String
   /// SHA-256 of the provider and the key: the same key is not added twice
-  fingerprint       String            @unique
-  keyId             String            @map("key_id")
+  fingerprint        String            @unique
+  keyId              String            @map("key_id")
   /// The most requests in the provider's period: a day of Gemini, a month of Tavily
-  cap               Int
+  cap                Int
   /// Prices in millionths of a dollar; all zero for a free key
-  inputPriceMicros  Int               @default(0) @map("input_price_micros")
-  outputPriceMicros Int               @default(0) @map("output_price_micros")
-  requestPriceMicros Int              @default(0) @map("request_price_micros")
+  inputPriceMicros   Int               @default(0) @map("input_price_micros")
+  outputPriceMicros  Int               @default(0) @map("output_price_micros")
+  requestPriceMicros Int               @default(0) @map("request_price_micros")
   /// refused or spent, in the period named beside it and no other
-  outReason         String?           @map("out_reason")
-  outPeriod         String?           @map("out_period")
-  createdAt         DateTime          @map("created_at") @db.Timestamptz(3)
-  usage             ServiceKeyUsage[]
-  days              ServiceKeyDay[]
+  outReason          String?           @map("out_reason")
+  outPeriod          String?           @map("out_period")
+  createdAt          DateTime          @map("created_at") @db.Timestamptz(3)
+  usage              ServiceKeyUsage[]
+  days               ServiceKeyDay[]
 
   @@index([provider])
   @@map("service_keys")
