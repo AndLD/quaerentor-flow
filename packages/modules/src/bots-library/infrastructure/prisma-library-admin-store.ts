@@ -18,6 +18,9 @@ import {
   type AdminLibraryRecord,
   LIBRARY_WRITE,
   type LibraryAdminStore,
+  MARK_NOTICE,
+  MARK_NOTICE_PAUSE_MS,
+  type MarkNotice,
   type LibraryWrite,
   type PublishRightRecord,
   REVIEW_WRITE,
@@ -406,15 +409,35 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
     at: Date
   ): Promise<LibraryWrite> {
     const live = { botId, bot: { deletedAt: null } }
+    // A place set on a bot that had none is told apart, since only that is news for the author
+    if (order !== null) {
+      const placed = await this.database.botProfile.updateMany({
+        where: { ...live, [column]: null },
+        data: { [column]: order, updatedAt: at }
+      })
+      if (placed.count > 0) return LIBRARY_WRITE.Placed
+    }
     const changed = await this.database.botProfile.updateMany({
       // Only a profile that holds another place changes (the place is none, or another number)
       where: {
         ...live,
-        ...(order === null ? { [column]: { not: null } } : { OR: [{ [column]: null }, { [column]: { not: order } }] })
+        ...(order === null ? { [column]: { not: null } } : { [column]: { not: order } })
       },
       data: { [column]: order, updatedAt: at }
     })
     return changed.count > 0 ? LIBRARY_WRITE.Changed : this.unchangedOrMissing(botId)
+  }
+
+  async claimMarkNotice(botId: string, mark: MarkNotice, at: Date): Promise<boolean> {
+    const column = mark === MARK_NOTICE.Promoted ? 'promotedToldAt' : 'landingToldAt'
+    const claimed = await this.database.botProfile.updateMany({
+      where: {
+        botId,
+        OR: [{ [column]: null }, { [column]: { lte: new Date(at.getTime() - MARK_NOTICE_PAUSE_MS) } }]
+      },
+      data: { [column]: at }
+    })
+    return claimed.count > 0
   }
 
   private async unchangedOrMissing(botId: string): Promise<LibraryWrite> {

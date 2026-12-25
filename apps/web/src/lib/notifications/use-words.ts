@@ -142,6 +142,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
     ]
       .filter(Boolean)
       .join(' · ')
+    const toBotPage = kind === 'bot.library_promoted' && typeof botId === 'string'
+    const toLanding = kind === 'bot.library_on_landing'
     const toChannels = kind === 'bot.paused_no_chat' && typeof botId === 'string'
     const resendable = kind === 'post.partly_delivered' && typeof botId === 'string' && typeof runId === 'string'
     const toReview = kind === 'post.awaits_review' && typeof botId === 'string' && typeof runId === 'string'
@@ -151,6 +153,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       detail,
       ...(resendable && { link: { href: `/app/bots/${botId}/runs/${runId}`, label: t('openToResend') } }),
       ...(toReview && { link: { href: `/app/bots/${botId}/runs/${runId}`, label: t('openToReview') } }),
+      ...(toBotPage && { link: { href: `/bots-library/${botId}`, label: t('openBotPage') } }),
+      ...(toLanding && { link: { href: '/', label: t('openLanding') } }),
       ...(toChannels && { link: { href: `/app/bots/${botId}/channels`, label: t('openChannels') } })
     }
   }
