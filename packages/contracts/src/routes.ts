@@ -360,7 +360,7 @@ export const API_ROUTES = {
     path: '/admin/site-content/samples',
     operationId: 'saveSiteSamples',
     summary:
-      'Sets which of the landing page\'s samples written by hand (news, prices, tickets) are hidden, all of them if wanted; an empty list shows them all; content.manage',
+      "Sets which of the landing page's samples written by hand (news, prices, tickets) are hidden, all of them if wanted; an empty list shows them all; content.manage",
     body: siteSamplesSchema,
     response: siteChangeSchema
   },

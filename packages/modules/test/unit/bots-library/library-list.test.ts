@@ -44,8 +44,7 @@ function listOf(bots: readonly Fake[]): LibraryList {
         bots
           .filter(({ landing }) => landing !== undefined)
           .sort(
-            (a, b) =>
-              (a.landing ?? 0) - (b.landing ?? 0) || b.bot.publishedAt.getTime() - a.bot.publishedAt.getTime()
+            (a, b) => (a.landing ?? 0) - (b.landing ?? 0) || b.bot.publishedAt.getTime() - a.bot.publishedAt.getTime()
           )
           .slice(0, limit)
           .map(({ bot }) => bot.id)
