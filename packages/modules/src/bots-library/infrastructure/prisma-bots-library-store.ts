@@ -477,7 +477,7 @@ function rowOf(
     imageKey: content.imageKey,
     coverImageKey: content.coverImageKey,
     coverColor: content.coverColor,
-    settings: content.settings as unknown as Prisma.InputJsonValue,
-    sources: [...content.sources] as unknown as Prisma.InputJsonValue
+    settings: content.settings,
+    sources: content.sources.map((source) => ({ ...source }))
   }
 }

@@ -29,6 +29,7 @@ import { SelectField } from '@/components/account/select-field'
 import { TextField } from '@/components/account/text-field'
 import { ConfirmedAction } from '@/components/admin/confirmed-action'
 import { LibraryBotPreview } from '@/components/admin/library-bot-preview'
+import { LibraryDifferences } from '@/components/bots/library/library-differences'
 import { ReasonAction } from '@/components/admin/reason-action'
 import { UserTagChips } from '@/components/admin/user-tag-chip'
 import { Button } from '@/components/ui/button'
@@ -172,7 +173,8 @@ function BotActions({
     }
   })
   const { review } = bot
-  const waiting = review.state === BOT_REVIEW_STATE.Waiting
+  // A publishing that no admin read, or an update that waits while the snapshot that is public stays public (I-199)
+  const waiting = review.state !== BOT_REVIEW_STATE.Rejected && review.waitingAt !== null
   const rejected = review.state === BOT_REVIEW_STATE.Rejected
   const looking = review.state === BOT_REVIEW_STATE.Approved && review.changedSinceApproval
   return (
@@ -261,7 +263,7 @@ function BotActions({
 /** What the admins read of the review of a bot: where it stands, which rule asked for it, and whether it was changed since the approval. */
 function ReviewLine({ review, when }: { review: AdminBotReview; when: (iso: string) => string }): JSX.Element | null {
   const t = useTranslations('AdminBotsLibrary.review')
-  if (review.state === BOT_REVIEW_STATE.None) return null
+  if (review.state === BOT_REVIEW_STATE.None && review.waitingAt === null) return null
   return (
     <div className="grid gap-1 text-sm" data-testid="review-line">
       <p className="flex flex-wrap gap-x-4 gap-y-1">
@@ -286,6 +288,16 @@ function ReviewLine({ review, when }: { review: AdminBotReview; when: (iso: stri
         <p data-selectable className="[overflow-wrap:anywhere]">
           {t('reason', { reason: review.reason })}
         </p>
+      )}
+      {review.waitingAt !== null && (
+        <div className="grid gap-1" data-testid="review-update">
+          <p role="status" className="font-medium">
+            {t(review.differences.length === 0 ? 'waiting.publishing' : 'waiting.update', {
+              date: when(review.waitingAt)
+            })}
+          </p>
+          {review.differences.length > 0 && <LibraryDifferences areas={review.differences} />}
+        </div>
       )}
       {review.changedSinceApproval && (
         <p role="status" className="font-medium text-destructive">
@@ -337,7 +349,9 @@ function BotCard({
         </p>
       )}
       <ReviewLine review={bot.review} when={when} />
-      {bot.review.state !== BOT_REVIEW_STATE.None && <LibraryBotPreview botId={bot.botId} />}
+      {(bot.review.state !== BOT_REVIEW_STATE.None || bot.review.waitingAt !== null) && (
+        <LibraryBotPreview botId={bot.botId} />
+      )}
       <dl className="grid grid-cols-3 gap-2 text-sm">
         <div>
           <dt className="text-muted-foreground">{t('likes')}</dt>

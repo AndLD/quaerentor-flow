@@ -1,0 +1,202 @@
+import type { BotProfile } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { LibraryProfile } from '../../src/components/bots/library/library-profile'
+import { PublicBotRuns } from '../../src/components/bots-library/public-bot-runs'
+import { json, refusal, stubApi } from './api-stub'
+import { BOT_ID } from './bot-fixture'
+import { renderIn } from './render'
+
+const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
+jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots', useRouter: () => mockRouter }))
+jest.mock('../../src/lib/avatar/avatar-image', () => ({ avatarImageOf: jest.fn(), coverImageOf: jest.fn() }))
+
+const PROFILE = `/api/bots/${BOT_ID}/profile`
+const SNAPSHOT = `${PROFILE}/snapshot`
+const UPDATED = '2026-12-20T10:00:00.000Z'
+const profile = (rest: Partial<BotProfile> = {}, snapshot: Partial<BotProfile['snapshot']> = {}): BotProfile => ({
+  botId: BOT_ID,
+  published: true,
+  publishedAt: UPDATED,
+  anonymous: false,
+  description: '',
+  image: null,
+  coverImage: null,
+  coverColor: null,
+  review: 'none',
+  reviewReason: null,
+  reviewRequired: false,
+  blockedReason: null,
+  blocked: false,
+  mayPublish: true,
+  mayPublishReason: null,
+  public: true,
+  blockedBy: null,
+  authorName: 'Ann Smith',
+  imagesAvailable: true,
+  hideRuns: false,
+  snapshot: { publicAt: UPDATED, waitingAt: null, differences: [], rejectedReason: null, hiddenRuns: 0, ...snapshot },
+  ...rest
+})
+const press = (name: string | RegExp): void => {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+
+describe('what the library shows of a bot, in the cabinet (I-199)', () => {
+  it('says that the library shows the bot as it is saved, and offers no button, while nothing differs', () => {
+    renderIn('en', <LibraryProfile botId={BOT_ID} initial={profile()} />)
+
+    expect(screen.getByTestId('snapshot-made')).toHaveTextContent(
+      'The library shows the bot as it was on 20 December 2026.'
+    )
+    expect(screen.getByTestId('snapshot-upToDate')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Update in the library' })).toBeNull()
+  })
+
+  it('says what differs, in plain words, and updates the snapshot by the press, which shows what the API answered', async () => {
+    const asked = stubApi({ [`POST ${SNAPSHOT}`]: () => json(profile({ description: 'New words' })) })
+    renderIn(
+      'en',
+      <LibraryProfile botId={BOT_ID} initial={profile({}, { differences: ['name', 'description', 'templates'] })} />
+    )
+
+    const list = within(screen.getByTestId('snapshot-differs'))
+    expect(list.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'the name',
+      'the description of the profile',
+      'the post templates'
+    ])
+    expect(screen.queryByTestId('update-review-required')).toBeNull()
+    press('Update in the library')
+
+    await waitFor(() => {
+      expect(asked).toEqual([{ method: 'POST', path: SNAPSHOT, body: undefined }])
+    })
+    expect(await screen.findByTestId('snapshot-upToDate')).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Update in the library' })).toBeNull()
+  })
+
+  it('tells only that an admin reads the update first, and what waits, and offers an update that takes its place', () => {
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile(
+          { reviewRequired: true },
+          { differences: ['tags'], waitingAt: '2026-12-21T10:00:00.000Z', hiddenRuns: 2 }
+        )}
+      />
+    )
+
+    expect(screen.getByTestId('update-review-required')).toHaveTextContent('An admin reads the update first.')
+    expect(screen.getByTestId('snapshot-waiting')).toHaveTextContent(
+      'An admin reads your update of 21 December 2026 first'
+    )
+    expect(screen.getByTestId('snapshot-hidden-runs')).toHaveTextContent(
+      '2 posts of the bot since it was published are not shown'
+    )
+    expect(screen.getByRole('button', { name: /Update in the library again/ })).toBeVisible()
+    expect(screen.getByTestId('snapshot-waiting').parentElement?.textContent).not.toMatch(/rule|tag of|unpaid/i)
+  })
+
+  it('reads the reason of a rejected update, and a first publishing that waits says so', () => {
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({}, { rejectedReason: 'Not about news', differences: ['tags'] })}
+      />
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('An admin rejected your last update: Not about news.')
+  })
+
+  it('shows a first publishing that waits with no public snapshot, and nothing for a bot that is not in the library', () => {
+    const { unmount } = renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({ public: false }, { publicAt: null, waitingAt: '2026-12-21T10:00:00.000Z' })}
+      />
+    )
+    expect(screen.getByTestId('snapshot-waiting')).toHaveTextContent(
+      'An admin reads your bot of 21 December 2026 first.'
+    )
+    unmount()
+
+    renderIn(
+      'en',
+      <LibraryProfile botId={BOT_ID} initial={profile({ published: false, public: false }, { publicAt: null })} />
+    )
+    expect(screen.queryByTestId('snapshot-made')).toBeNull()
+    expect(screen.queryByTestId('hide-runs')).toBeNull()
+  })
+
+  it('tells that the bot is not in the library when the press comes late', async () => {
+    stubApi({ [`POST ${SNAPSHOT}`]: () => refusal('bot_not_published', 409) })
+    renderIn('en', <LibraryProfile botId={BOT_ID} initial={profile({}, { differences: ['name'] })} />)
+
+    press('Update in the library')
+
+    expect(await screen.findByText(/is not in the bots library, so there is nothing to update there/)).toBeVisible()
+  })
+
+  it('is written in the three languages', () => {
+    for (const [locale, button, hide] of [
+      ['uk', 'Оновити в бібліотеці', 'Не показувати історію запусків на публічній сторінці'],
+      ['ru', 'Обновить в библиотеке', 'Не показывать историю запусков на публичной странице']
+    ] as const) {
+      const { unmount } = renderIn(
+        locale,
+        <LibraryProfile botId={BOT_ID} initial={profile({}, { differences: ['name', 'gathers'] })} />
+      )
+      expect(screen.getByRole('button', { name: button })).toBeVisible()
+      expect(screen.getByLabelText(hide)).toBeVisible()
+      unmount()
+    }
+  })
+
+  it('hides and shows the history at once, with its own checkbox that needs no update, and says what it is for', async () => {
+    const asked = stubApi({ [`PUT ${PROFILE}`]: () => json(profile({ hideRuns: true })) })
+    renderIn('en', <LibraryProfile botId={BOT_ID} initial={profile()} />)
+
+    const box = within(screen.getByTestId('hide-runs'))
+    expect(box.getByText(/We recommend to leave the history open/)).toBeVisible()
+    fireEvent.click(box.getByLabelText('Do not show the history of runs on the public page'))
+
+    await waitFor(() => {
+      expect(asked).toEqual([{ method: 'PUT', path: PROFILE, body: { hideRuns: true } }])
+    })
+    expect(await screen.findByLabelText('Do not show the history of runs on the public page')).toBeChecked()
+  })
+})
+
+describe('the runs on the public page (I-199)', () => {
+  const runs = [
+    { day: '2026-12-23T00:00:00.000Z', found: 12, taken: 4, post: ['Now'], earlier: false },
+    { day: '2026-12-22T00:00:00.000Z', found: 3, taken: 1, post: ['Before'], earlier: true }
+  ]
+
+  it('marks a run of an earlier version, so that its post is not taken for one of the settings shown', () => {
+    renderIn('en', <PublicBotRuns runs={runs} />)
+
+    const marks = screen.getAllByTestId('public-bot-run-earlier')
+    expect(marks).toHaveLength(1)
+    expect(marks[0]).toHaveTextContent('Earlier version')
+    expect(screen.getAllByTestId('public-bot-run')[1]).toContainElement(marks[0] ?? null)
+  })
+
+  it.each([
+    ['en', 'The author does not show the history of runs.', 'Earlier version'],
+    ['uk', 'Автор не показує історію запусків.', 'Попередня версія'],
+    ['ru', 'Автор не показывает историю запусков.', 'Прежняя версия']
+  ] as const)(
+    'says that the author hides the history, and marks the earlier version, in %s',
+    (locale, hidden, earlier) => {
+      const { unmount } = renderIn(locale, <PublicBotRuns runs={[]} hidden />)
+      expect(screen.getByTestId('public-bot-runs-hidden')).toHaveTextContent(hidden)
+      expect(screen.queryByTestId('public-bot-run')).toBeNull()
+      unmount()
+      renderIn(locale, <PublicBotRuns runs={runs} />)
+      expect(screen.getByTestId('public-bot-run-earlier')).toHaveTextContent(earlier)
+    }
+  )
+})

@@ -15,10 +15,12 @@ import { Link } from '@/i18n/navigation'
 export function LibraryPreview({
   bot,
   runs,
+  historyHidden = false,
   profile
 }: {
   bot: PublicBot
   runs: readonly PublicRun[]
+  historyHidden?: boolean
   profile: Pick<BotProfile, 'public'>
 }): JSX.Element {
   const t = useTranslations('Bots.library.preview')
@@ -42,7 +44,7 @@ export function LibraryPreview({
       <details className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3" data-testid="preview-page">
         <summary className="w-fit cursor-pointer text-sm font-medium">{t('page')}</summary>
         <div inert className="min-w-0 pt-3">
-          <PublicBotView bot={bot} runs={runs} titleAs="h3" />
+          <PublicBotView bot={bot} runs={runs} historyHidden={historyHidden} titleAs="h3" />
         </div>
       </details>
     </SettingsCard>

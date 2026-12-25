@@ -30,4 +30,6 @@ export const publicBot = (change: Partial<PublicBot> = {}): PublicBot => ({
 })
 
 /** One run that published a post. */
-export const publicRuns: PublicRun[] = [{ day: '2026-12-23T00:00:00.000Z', found: 12, taken: 4, post: ['Prices'] }]
+export const publicRuns: PublicRun[] = [
+  { day: '2026-12-23T00:00:00.000Z', found: 12, taken: 4, post: ['Prices'], earlier: false }
+]

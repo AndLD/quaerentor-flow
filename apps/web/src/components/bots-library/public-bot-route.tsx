@@ -46,6 +46,7 @@ export async function PublicBotRoute({
       <PublicBotView
         bot={page.bot}
         runs={page.runs}
+        historyHidden={page.historyHidden}
         likeAction={
           thumb.thumb === THUMB.Count ? undefined : (
             <LikeControl

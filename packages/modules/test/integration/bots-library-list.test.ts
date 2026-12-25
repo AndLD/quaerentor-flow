@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
 import { LIBRARY_ORDER, LIBRARY_PAGE_SIZE, type BotConfiguration, type LibrarySearch } from '@quaerentor/contracts'
 import { LAST_RUN_STATES, RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
 import { LibraryList } from '../../src/bots-library/application/library-list.js'

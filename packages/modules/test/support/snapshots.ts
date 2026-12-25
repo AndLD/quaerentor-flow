@@ -37,7 +37,7 @@ export async function seedSnapshot(
     coverColor: Object.values(COVER_COLOR).find((known: CoverColor) => known === bot.profile?.coverColor) ?? null,
     sources: change.sources ?? []
   })
-  const [{ fingerprint = '' } = {}] = await database.$queryRaw<{ fingerprint: string }[]>(Prisma.sql`
+  const [row] = await database.$queryRaw<{ fingerprint: string }[]>(Prisma.sql`
     select ${Prisma.raw(fingerprintSql('v.configuration'))} as fingerprint
     from bot_versions v where v.bot_id = ${botId}::uuid and v.version = ${newest.version}`)
   const last = await database.botSnapshot.aggregate({ where: { botId }, _max: { number: true } })
@@ -50,7 +50,7 @@ export async function seedSnapshot(
       number: change.number ?? (last._max.number ?? 0) + 1,
       madeAt: change.at ?? new Date(),
       botVersion: newest.version,
-      fingerprint,
+      fingerprint: row?.fingerprint ?? '',
       name: content.name,
       tags: [...content.tags],
       tagKeys: tagKeysOf(content.tags),
@@ -59,8 +59,8 @@ export async function seedSnapshot(
       imageKey: content.imageKey,
       coverImageKey: content.coverImageKey,
       coverColor: content.coverColor,
-      settings: content.settings as unknown as Prisma.InputJsonValue,
-      sources: [...content.sources] as unknown as Prisma.InputJsonValue
+      settings: content.settings,
+      sources: content.sources.map((source) => ({ ...source }))
     }
   })
   return id

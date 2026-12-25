@@ -31,7 +31,8 @@ import { createTestDatabase } from './support/test-database.js'
 // The admin's bots library (task 25.7), over the store: what the list finds in each state and order, what each act writes, who is told, and the
 // controller's guards and log entries.
 
-const NO_PREVIEW = { previewOf: () => Promise.resolve(null), previewRuns: () => Promise.resolve(null) }
+const NO_PREVIEW = { reviewOf: () => Promise.resolve(null) }
+const NO_IMAGES = { discardUnused: () => Promise.resolve() }
 const NO_TAGS = { all: () => Promise.resolve([]), tagsOf: () => Promise.resolve([]) }
 const NO_PLAN = { hasPaidPlan: () => Promise.resolve(false) }
 
@@ -115,7 +116,8 @@ describe('the bots library in the admin area, in the store', () => {
       new PrismaLibraryCounts(database),
       notifier,
       { now: () => at },
-      NO_PREVIEW
+      NO_PREVIEW,
+      NO_IMAGES
     )
     controller = new LibraryAdminController(
       admin,
@@ -358,7 +360,8 @@ describe('the bots library in the admin area, in the store', () => {
       { of: () => Promise.resolve(new Map()) },
       notifier,
       { now: () => at },
-      NO_PREVIEW
+      NO_PREVIEW,
+      NO_IMAGES
     )
     expect((await blind.search({ sort: ADMIN_BOTS_LIBRARY_SORT.Likes })).bots[0]).toMatchObject({
       likes: 0,
@@ -374,7 +377,8 @@ describe('the bots library in the admin area, in the store', () => {
       new PrismaLibraryCounts(database),
       notifier,
       { now: () => at },
-      NO_PREVIEW
+      NO_PREVIEW,
+      NO_IMAGES
     )
     expect((await losing.search({})).bots).toEqual([])
     expect(await losing.unblock(live)).toEqual({ ok: false, error: 'not-found' })

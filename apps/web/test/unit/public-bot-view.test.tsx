@@ -52,9 +52,10 @@ const RUNS: PublicRun[] = [
     day: '2026-12-23T00:00:00.000Z',
     found: 12,
     taken: 4,
-    post: ['<b>Prices</b> <a href="https://news.example/a">more</a>']
+    post: ['<b>Prices</b> <a href="https://news.example/a">more</a>'],
+    earlier: false
   },
-  { day: '2026-12-22T00:00:00.000Z', found: 3, taken: 1, post: ['Second'] }
+  { day: '2026-12-22T00:00:00.000Z', found: 3, taken: 1, post: ['Second'], earlier: true }
 ]
 
 describe('the public page of a bot (task 25.4)', () => {

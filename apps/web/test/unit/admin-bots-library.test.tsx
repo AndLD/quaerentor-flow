@@ -81,7 +81,9 @@ const bot = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
     ruleTags: null,
     askedAt: null,
     decidedAt: null,
-    changedSinceApproval: false
+    changedSinceApproval: false,
+    waitingAt: null,
+    differences: []
   },
   ...rest
 })

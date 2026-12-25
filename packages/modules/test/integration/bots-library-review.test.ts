@@ -974,7 +974,12 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
   describe('the updates of a bot in the library (I-199)', () => {
     const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64')
     /** The review as the two checkboxes of each value say it. */
-    const reviewing = (change: { first?: boolean; updates?: boolean; paidFirst?: boolean; paidUpdates?: boolean }) =>
+    const reviewing = (change: {
+      first?: boolean
+      updates?: boolean
+      paidFirst?: boolean
+      paidUpdates?: boolean
+    }): ReturnType<typeof setReview> =>
       setReview({
         unpaid: change.first ?? false,
         unpaidUpdates: change.updates ?? false,
@@ -1265,7 +1270,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
 
       const hidden = await library.update(ANN, ANN_BOT, { hideRuns: true })
 
-      expect(hidden).toMatchObject({ ok: true, value: { hideRuns: true, snapshot: { waitingAt: expect.any(String) } } })
+      expect(hidden).toMatchObject({ ok: true, value: { hideRuns: true, snapshot: { waitingAt: now.toISOString() } } })
       expect(await library.publicRuns(ANN_BOT)).toEqual({ runs: [], hidden: true })
       expect(await library.previewRuns(ANN, ANN_BOT)).toEqual({ runs: [], hidden: true })
       expect((await snapshots()).map(({ status }) => status)).toEqual(['public', 'waiting'])

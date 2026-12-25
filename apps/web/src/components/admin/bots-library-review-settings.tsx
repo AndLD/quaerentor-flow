@@ -13,7 +13,6 @@ import { type JSX, useId, useState } from 'react'
 import { CheckField } from '@/components/account/check-field'
 import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
-import { SelectField } from '@/components/account/select-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
@@ -25,26 +24,42 @@ interface EditedRule {
   readonly key: string
   readonly id?: string
   readonly tagIds: readonly string[]
+  /** Whether the first publishing of a bot waits for a review, and whether its updates do. */
   readonly review: boolean
+  readonly reviewUpdates: boolean
 }
 
-const editedOf = ({ id, tags, review }: ReviewRule): EditedRule => ({
+/** The two values of the review that a plan has, as the page edits them: the first publishing, and the updates. */
+interface PlanValue {
+  readonly first: boolean
+  readonly updates: boolean
+}
+
+const editedOf = ({ id, tags, review, reviewUpdates }: ReviewRule): EditedRule => ({
   key: id,
   id,
   tagIds: tags.map((tag) => tag.id),
-  review
+  review,
+  reviewUpdates
 })
 
 const bodyOf = (
-  unpaid: boolean,
-  paid: boolean,
+  unpaid: PlanValue,
+  paid: PlanValue,
   rules: readonly EditedRule[],
   basedOn: string | null
 ): SaveReviewSettings => ({
   basedOn,
-  unpaid,
-  paid,
-  rules: rules.map(({ id, tagIds, review }) => ({ ...(id !== undefined && { id }), tagIds: [...tagIds], review }))
+  unpaid: unpaid.first,
+  unpaidUpdates: unpaid.updates,
+  paid: paid.first,
+  paidUpdates: paid.updates,
+  rules: rules.map(({ id, tagIds, review, reviewUpdates }) => ({
+    ...(id !== undefined && { id }),
+    tagIds: [...tagIds],
+    review,
+    reviewUpdates
+  }))
 })
 
 /**
@@ -64,8 +79,8 @@ export function ReviewSettingsCard({
   const nextKey = useId()
   const [counter, setCounter] = useState(0)
   const [saved, setSaved] = useState(settings)
-  const [unpaid, setUnpaid] = useState(settings.unpaid)
-  const [paid, setPaid] = useState(settings.paid)
+  const [unpaid, setUnpaid] = useState<PlanValue>({ first: settings.unpaid, updates: settings.unpaidUpdates })
+  const [paid, setPaid] = useState<PlanValue>({ first: settings.paid, updates: settings.paidUpdates })
   const [rules, setRules] = useState<readonly EditedRule[]>(settings.rules.map(editedOf))
   const [done, setDone] = useState(false)
   const form = useApiForm({
@@ -73,8 +88,8 @@ export function ReviewSettingsCard({
     send: (body) => api.PUT('/admin/bots-library/review-settings', { body }),
     onSuccess: (_body, answer) => {
       setSaved(answer)
-      setUnpaid(answer.unpaid)
-      setPaid(answer.paid)
+      setUnpaid({ first: answer.unpaid, updates: answer.unpaidUpdates })
+      setPaid({ first: answer.paid, updates: answer.paidUpdates })
       setRules(answer.rules.map(editedOf))
       setDone(true)
     }
@@ -104,8 +119,8 @@ export function ReviewSettingsCard({
     JSON.stringify(bodyOf(unpaid, paid, rules, saved.updatedAt)) ===
     JSON.stringify(
       bodyOf(
-        saved.unpaid,
-        saved.paid,
+        { first: saved.unpaid, updates: saved.unpaidUpdates },
+        { first: saved.paid, updates: saved.paidUpdates },
         saved.rules.map((rule) => editedOf(rule)),
         saved.updatedAt
       )
@@ -113,27 +128,53 @@ export function ReviewSettingsCard({
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
       <p className="text-sm text-muted-foreground">{t('off')}</p>
-      <div className="grid gap-2">
-        <CheckField
-          label={t('unpaid')}
-          checked={unpaid}
-          disabled={!canManage || form.pending}
-          onChange={(on) => {
-            edit(() => {
-              setUnpaid(on)
-            })
-          }}
-        />
-        <CheckField
-          label={t('paid')}
-          checked={paid}
-          disabled={!canManage || form.pending}
-          onChange={(on) => {
-            edit(() => {
-              setPaid(on)
-            })
-          }}
-        />
+      <div className="grid gap-3">
+        <fieldset className="grid gap-2" data-testid="review-unpaid">
+          <legend className="text-sm font-medium">{t('unpaid')}</legend>
+          <CheckField
+            label={t('first')}
+            checked={unpaid.first}
+            disabled={!canManage || form.pending}
+            onChange={(on) => {
+              edit(() => {
+                setUnpaid((current) => ({ ...current, first: on }))
+              })
+            }}
+          />
+          <CheckField
+            label={t('updates')}
+            checked={unpaid.updates}
+            disabled={!canManage || form.pending}
+            onChange={(on) => {
+              edit(() => {
+                setUnpaid((current) => ({ ...current, updates: on }))
+              })
+            }}
+          />
+        </fieldset>
+        <fieldset className="grid gap-2" data-testid="review-paid">
+          <legend className="text-sm font-medium">{t('paid')}</legend>
+          <CheckField
+            label={t('first')}
+            checked={paid.first}
+            disabled={!canManage || form.pending}
+            onChange={(on) => {
+              edit(() => {
+                setPaid((current) => ({ ...current, first: on }))
+              })
+            }}
+          />
+          <CheckField
+            label={t('updates')}
+            checked={paid.updates}
+            disabled={!canManage || form.pending}
+            onChange={(on) => {
+              edit(() => {
+                setPaid((current) => ({ ...current, updates: on }))
+              })
+            }}
+          />
+        </fieldset>
       </div>
       <div className="grid gap-3">
         <h3 className="text-base font-semibold">{t('rules.title')}</h3>
@@ -173,18 +214,25 @@ export function ReviewSettingsCard({
                     {t('rules.needsTags')}
                   </p>
                 )}
-                <SelectField
-                  name={`rule-${rule.key}`}
-                  label={t('rules.valueOf', { number: index + 1 })}
-                  value={rule.review ? 'on' : 'off'}
-                  disabled={!canManage || form.pending}
-                  onChange={(event) => {
-                    change(rule.key, { review: event.target.value === 'on' })
-                  }}
-                >
-                  <option value="on">{t('rules.on')}</option>
-                  <option value="off">{t('rules.off')}</option>
-                </SelectField>
+                <fieldset className="grid gap-2">
+                  <legend className="text-sm text-muted-foreground">{t('rules.valueOf', { number: index + 1 })}</legend>
+                  <CheckField
+                    label={t('first')}
+                    checked={rule.review}
+                    disabled={!canManage || form.pending}
+                    onChange={(on) => {
+                      change(rule.key, { review: on })
+                    }}
+                  />
+                  <CheckField
+                    label={t('updates')}
+                    checked={rule.reviewUpdates}
+                    disabled={!canManage || form.pending}
+                    onChange={(on) => {
+                      change(rule.key, { reviewUpdates: on })
+                    }}
+                  />
+                </fieldset>
                 {canManage && (
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -239,7 +287,10 @@ export function ReviewSettingsCard({
             onClick={() => {
               edit(() => {
                 setCounter((count) => count + 1)
-                setRules((current) => [...current, { key: `${nextKey}-${String(counter)}`, tagIds: [], review: true }])
+                setRules((current) => [
+                  ...current,
+                  { key: `${nextKey}-${String(counter)}`, tagIds: [], review: true, reviewUpdates: false }
+                ])
               })
             }}
           >
