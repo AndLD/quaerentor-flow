@@ -2343,3 +2343,28 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 25.10
 - **Executor:** session · **Worker:** `local_4d3b22a9-f2c1-47b8-9b43-5e97a1c1cfbe` (f6-r28-25-10) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Wave:** row 28
+
+### 2026-12-25 08:26 — step 10b ended: partial
+- **Unit:** I-191
+- **Status:** done, #690 (6bb58e2b) merged at 07:01, its tree equal to its branch, the required checks green; looked at at 360 px and on the desktop in the three languages
+- **Deviation:** one push at a load of about 36, above the limit of the brief; the hook passed
+
+### 2026-12-25 08:26 — step 10b ended: partial
+- **Unit:** I-190
+- **Status:** done, #691 (78d9b8f0) merged at 07:26, its tree equal to its branch, the required checks green; the list of emoji is made from `emojibase-data` (MIT), served from the service's own address and read only when the picker opens
+- **Not verified:** how Telegram draws a flag and a skin tone, left for 16.9
+
+### 2026-12-25 08:26 — step 10b ended: partial
+- **Unit:** 25.8
+- **Status:** done, #693 (80d5ba2d) merged at 07:53, its tree equal to its branch, the required checks green; no sample is hidden, as the owner wanted, and no migration was needed
+- **Not verified:** the landing page with real bots at 375 px in the pass of all the pages (looked at at 360 px and on the desktop)
+
+### 2026-12-25 08:26 — step 10b ended: partial
+- **Unit:** 25.10
+- **Status:** done, #692 (2b6a40be) merged at 08:24, its tree equal to its branch, the required checks green; off by default, which tests hold; an Opus review had 9 points, 7 fixed, among them a race that could make a bot public with no review
+- **Taken (D1, the worker's):** the admins who hold `bots_library.manage` are told once for each asking; an approved bot is not rejected but blocked; the settings are saved whole and refused when another admin changed them meanwhile
+- **Deviation:** the column `changed_since_approval` of 25.1 is dropped, since nothing wrote it and no release held it; the change is read from the dates and the name
+
+### 2026-12-25 08:26 — decision D0: wave 28 done; wave 29 next
+- **Usage after:** 5-hour 49% (resets 2026-12-25T09:00:00Z) · weekly 77% (resets 2026-12-29T07:00:00Z); the wave used 44% of a 5-hour window and 5% of the week
+- **Not taken into 25.9:** one notice for each bot in a time window, and a limit on the route of a bot's profile (25.10): the review is off by default, so it stands with the limits of requests that are open for after `0.2.8`
