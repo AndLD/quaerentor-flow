@@ -60,6 +60,8 @@ export interface BotRepository {
   ): Promise<boolean>
   /** The newest versions that the service made by itself because the sources of the bot changed, with what each added and took away (I-202). */
   automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]>
+  /** Whether what was read of a bot at `version` still holds: every version after it is the service's own or changed nothing of the settings (a site by hand, a name, the public profile), I-202. */
+  settingsUnchangedSince(botId: string, version: number): Promise<boolean>
   /** Whether every version of a bot after `version` was made by the service by itself, so that what was read at `version` still holds (I-202). */
   onlyAutomaticSince(botId: string, version: number): Promise<boolean>
   /** A version of a bot's configuration, whatever was saved after it; nothing when there is no such version. */

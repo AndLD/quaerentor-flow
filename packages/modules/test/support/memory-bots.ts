@@ -72,7 +72,7 @@ export class MemoryBots implements BotRepository {
   ): Promise<StoredBot | BotFailure> {
     const bot = await this.find(userId, botId)
     if (bot === null) return BOT_FAILURE.NotFound
-    if (!(await this.onlyAutomaticSince(botId, change.version))) return BOT_FAILURE.StaleVersion
+    if (!(await this.settingsUnchangedSince(botId, change.version))) return BOT_FAILURE.StaleVersion
     if (change.draftRevision !== undefined && !this.dropDraft(botId, change.draftRevision)) {
       return BOT_FAILURE.DraftStale
     }
@@ -164,6 +164,20 @@ export class MemoryBots implements BotRepository {
 
   automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]> {
     return Promise.resolve((this.automaticList.get(botId) ?? []).slice(0, limit))
+  }
+
+  /** The versions that changed nothing of the settings (a site by hand, a name, the profile), as `<bot>/<version>`. */
+  readonly notSettings = new Set<string>()
+
+  settingsUnchangedSince(botId: string, version: number): Promise<boolean> {
+    const bot = this.bots.get(botId)
+    if (bot === undefined) return Promise.resolve(false)
+    if (version >= bot.version) return Promise.resolve(version === bot.version)
+    for (let next = version + 1; next <= bot.version; next += 1) {
+      const key = `${botId}/${String(next)}`
+      if (!this.automatic.has(key) && !this.notSettings.has(key)) return Promise.resolve(false)
+    }
+    return Promise.resolve(true)
   }
 
   onlyAutomaticSince(botId: string, version: number): Promise<boolean> {

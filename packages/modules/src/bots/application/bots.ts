@@ -330,9 +330,12 @@ export class Bots {
     }
   }
 
-  /** Whether what was read of a bot at `version` still holds: it is the bot's newest, or only the service's own versions came after it (I-202). */
+  /** Whether what was read of a bot at `version` still holds: it is the bot's newest, or only versions came after it that the service made or that changed nothing of the settings (I-202). */
   async holds(bot: Pick<StoredBot, 'id' | 'version'>, version: number): Promise<boolean> {
-    return version === bot.version || (version < bot.version && (await this.onlyAutomaticSince(bot.id, version)))
+    return (
+      version === bot.version ||
+      (version < bot.version && (await this.repository.settingsUnchangedSince(bot.id, version)))
+    )
   }
 
   /**

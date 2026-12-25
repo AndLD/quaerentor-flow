@@ -26,7 +26,13 @@ import {
   type ListedBot,
   type StoredBot
 } from '../application/stored-bot.js'
-import { appendVersion, holdBot, onlyAutomaticSince, reconcileSources } from '../../bot-versions/index.js'
+import {
+  appendVersion,
+  holdBot,
+  onlyAutomaticSince,
+  reconcileSources,
+  settingsUnchangedSince
+} from '../../bot-versions/index.js'
 import {
   readSettings,
   readSettingsOrSkip,
@@ -176,7 +182,7 @@ export class PrismaBotRepository implements BotRepository {
       if (bot === null || bot.userId !== userId || bot.deleted) return BOT_FAILURE.NotFound
       if (
         change.version > bot.version ||
-        !(await onlyAutomaticSince(transaction, botId, change.version, bot.version))
+        !(await settingsUnchangedSince(transaction, botId, change.version, bot.version))
       ) {
         return BOT_FAILURE.StaleVersion
       }
@@ -326,10 +332,35 @@ export class PrismaBotRepository implements BotRepository {
       take: limit,
       select: { version: true, createdAt: true, sourcesChange: true }
     })
-    return rows.flatMap(({ version, createdAt, sourcesChange }) => {
+    const changes = rows.flatMap(({ version, createdAt, sourcesChange }) => {
       const read = sourcesChangeSchema.safeParse(sourcesChange)
       return read.success ? [{ version, at: createdAt, change: read.data }] : []
     })
+    // A run that was erased since is not named: there is nothing to open
+    const named = [
+      ...new Set(changes.flatMap(({ change }) => change.added.flatMap(({ runId }) => (runId === null ? [] : [runId]))))
+    ]
+    const existing = new Set(
+      (await this.database.run.findMany({ where: { id: { in: named }, botId }, select: { id: true } })).map(
+        ({ id }) => id
+      )
+    )
+    return changes.map(({ version, at, change }) => ({
+      version,
+      at,
+      change: {
+        ...change,
+        added: change.added.map((source) => ({
+          ...source,
+          runId: source.runId !== null && existing.has(source.runId) ? source.runId : null
+        }))
+      }
+    }))
+  }
+
+  async settingsUnchangedSince(botId: string, version: number): Promise<boolean> {
+    const bot = await this.database.bot.findUnique({ where: { id: botId }, select: { version: true } })
+    return bot !== null && settingsUnchangedSince(this.database, botId, version, bot.version)
   }
 
   async onlyAutomaticSince(botId: string, version: number): Promise<boolean> {

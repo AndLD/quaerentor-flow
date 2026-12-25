@@ -357,6 +357,12 @@ describe("the outlets that a bot's runs find", () => {
       ],
       removed: []
     })
+    // The cabinet names the run that found them
+    const repository = new PrismaBotRepository(database)
+    expect((await repository.automaticVersions(botId, 5))[0]?.change.added.map(({ runId }) => runId)).toEqual([
+      first,
+      first
+    ])
     // The run that found them was made without them, and the version it took is the first
     expect((await database.run.findUniqueOrThrow({ where: { id: first } })).botVersion).toBe(1)
 

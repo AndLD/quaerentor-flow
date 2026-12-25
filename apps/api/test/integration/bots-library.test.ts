@@ -423,7 +423,8 @@ describe("the API's bots library (task 25.1)", () => {
         {
           version: 5,
           at: expect.any(String) as string,
-          added: [{ kind: 'outlet', address: 'found.example', runId: run }],
+          // The run is named while it is there; this one was never made
+          added: [{ kind: 'outlet', address: 'found.example', runId: null }],
           removed: []
         }
       ]

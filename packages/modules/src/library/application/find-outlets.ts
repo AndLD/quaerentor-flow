@@ -74,9 +74,10 @@ export class FindOutlets {
       )
       added.push(domain)
     }
+    // The sites that one run found are one version of the bot, made by the service by itself (I-202); asked on every update, so that sites written by an
+    // update that failed before it are recorded by the next one
+    await this.bots.recordSources(run.botId, VERSION_AUTHOR.Service)
     if (added.length > 0) {
-      // The sites that one run found are one version of the bot, made by the service by itself (I-202)
-      await this.bots.recordSources(run.botId, VERSION_AUTHOR.Service)
       this.log.info({ runId, botId: run.botId, outlets: added }, 'outlets were added')
       await this.feeds.searchDue()
     }

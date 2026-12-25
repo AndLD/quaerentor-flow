@@ -10,9 +10,19 @@ ADD COLUMN     "sources_change" JSONB;
 
 -- The sites that a bot has now become part of its current version (the older ones are not known, and stay empty)
 UPDATE "bot_versions" v SET "sources" = coalesce((
-  SELECT jsonb_agg(jsonb_build_object('kind', e.kind, 'address', e.address, 'private', u.private) ORDER BY e.kind COLLATE "C", e.address COLLATE "C")
+  SELECT jsonb_agg(jsonb_build_object('kind', e.kind, 'address', e.address, 'private', (u.private OR e.visibility = 'private')) ORDER BY e.kind COLLATE "C", e.address COLLATE "C")
   FROM "library_uses" u JOIN "library_entries" e ON e.id = u.entry_id
-  WHERE u.bot_id = v.bot_id AND (e.kind IN ('outlet', 'domain') OR (e.kind = 'feed' AND u.private))
+  WHERE u.bot_id = v.bot_id AND (
+    e.kind IN ('outlet', 'domain')
+    OR (
+      e.kind = 'feed' AND (u.private OR e.visibility = 'private')
+      AND jsonb_path_exists(
+        v.configuration,
+        '$.sources.sources[*].feeds[*] ? (@.domain == $host)',
+        jsonb_build_object('host', lower(regexp_replace(coalesce(substring(e.address from '^[a-zA-Z]+://([^/?#:]+)'), ''), '^www\.', '')))
+      )
+    )
+  )
 ), '[]'::jsonb)
 FROM "bots" b WHERE b.id = v.bot_id AND v.version = b.version;
 

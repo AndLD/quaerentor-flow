@@ -194,22 +194,62 @@ describe('the versions of a bot', () => {
       expect((await database.bot.findUniqueOrThrow({ where: { id: BOT } })).version).toBe(5)
     })
 
-    it('are none when the sources are the same, and the feed of a configuration is in them only while its user keeps it private', async () => {
+    it('are none when the sources are the same, and a feed is in them only while the settings hold it and its user keeps it private', async () => {
+      const feeds = [{ domain: 'news.example', url: 'https://news.example/rss' }]
+      const withFeed = {
+        ...ownerConfiguration,
+        sources: {
+          ...ownerConfiguration.sources,
+          sources: [{ id: 'rss', kind: 'rss' as const, enabled: true, maxCandidates: 10, feeds }]
+        }
+      }
+      await bots.saveVersion(ANN, BOT, { version: 1, configuration: withFeed, at: later })
       await use('feed', 'https://news.example/rss')
+      // A feed that only a draft has, marked private there, is not the bot's yet
+      await use('feed', 'https://draft.example/rss', { private: true })
       await use('domain', 'added.example')
       expect(await record()).toBe(true)
       expect(await record()).toBe(false)
-      await database.libraryUse.updateMany({ where: { entry: { kind: 'feed' } }, data: { private: true } })
+      await database.libraryUse.updateMany({
+        where: { entry: { address: 'https://news.example/rss' } },
+        data: { private: true }
+      })
       expect(await record()).toBe(true)
 
       const stored = await database.botVersion.findUniqueOrThrow({
-        where: { botId_version: { botId: BOT, version: 3 } }
+        where: { botId_version: { botId: BOT, version: 4 } }
       })
       expect(stored.sources).toEqual([
         { kind: 'domain', address: 'added.example', private: false },
         { kind: 'feed', address: 'https://news.example/rss', private: true }
       ])
-      expect((await versions()).length).toBe(3)
+      expect((await versions()).length).toBe(4)
+    })
+
+    it('are private for a source whose entry is private, as for one whose use is marked, so that making it public again is a change', async () => {
+      await use('domain', 'secret.example', { visibility: 'private' })
+      await use('domain', 'marked.example', { private: true })
+      await use('domain', 'open.example')
+
+      await record()
+
+      const stored = await database.botVersion.findUniqueOrThrow({
+        where: { botId_version: { botId: BOT, version: 2 } }
+      })
+      expect(stored.sources).toEqual([
+        { kind: 'domain', address: 'marked.example', private: true },
+        { kind: 'domain', address: 'open.example', private: false },
+        { kind: 'domain', address: 'secret.example', private: true }
+      ])
+    })
+
+    it('are the user’s, not the service’s, when a call of a run meets a site that its user added and no run found', async () => {
+      await use('domain', 'by-hand.example')
+      await use('outlet', 'found.example', { run: randomUUID() })
+
+      await record(VERSION_AUTHOR.Service)
+
+      expect((await versions()).map(({ author }) => author)).toEqual(['user', 'user'])
     })
 
     it('are the service’s for a site that its runs found, one version for the sites of one run, naming the run', async () => {
@@ -235,7 +275,20 @@ describe('the versions of a bot', () => {
         ],
         removed: []
       })
-      expect(await bots.automaticVersions(BOT, 10)).toEqual([{ version: 2, at: later, change: made.sourcesChange }])
+      // The cabinet names a run only while it is there: these runs were never made
+      expect(await bots.automaticVersions(BOT, 10)).toEqual([
+        {
+          version: 2,
+          at: later,
+          change: {
+            added: [
+              { kind: 'outlet', address: 'a.example', private: false, runId: null },
+              { kind: 'outlet', address: 'b.example', private: false, runId: null }
+            ],
+            removed: []
+          }
+        }
+      ])
     })
 
     it('are the service’s for the sites that an erased run took away', async () => {
@@ -296,7 +349,9 @@ describe('the versions of a bot', () => {
         { kind: 'outlet', address: 'one.example', private: false },
         { kind: 'outlet', address: 'two.example', private: false }
       ])
-      const all = (await bots.automaticVersions(BOT, 10)).flatMap(({ change }) => change.added)
+      const all = (await database.botVersion.findMany({ where: { botId: BOT, author: 'service' } })).flatMap(
+        (version) => (version.sourcesChange as { added: { address: string; runId: string }[] }).added
+      )
       expect(all.map(({ address, runId }) => [address, runId]).sort()).toEqual([
         ['one.example', first],
         ['two.example', second]
@@ -426,6 +481,35 @@ describe('the versions of a bot', () => {
       const made = await drafts.create(ANN, BOT, { version: 1, configuration: ownerConfiguration, at: later })
 
       expect(made).toMatchObject({ baseVersion: 2 })
+    })
+
+    it('hold over versions that changed no setting: a site by hand, a new name, a new description', async () => {
+      await use('domain', 'by-hand.example')
+      await record()
+      await bots.rename(ANN, BOT, 'Daily', later)
+      await new PrismaBotsLibraryStore(database).saveProfile(ANN, BOT, { description: 'About' }, later, {
+        exists: false,
+        published: false,
+        review: 'none',
+        waiting: null,
+        public: null
+      })
+      const drafts = new PrismaBotDraftRepository(database)
+
+      expect(await bots.settingsUnchangedSince(BOT, 1)).toBe(true)
+      expect(await bots.onlyAutomaticSince(BOT, 1)).toBe(false)
+      expect(await drafts.create(ANN, BOT, { version: 1, configuration: ownerConfiguration, at: later })).toMatchObject(
+        {
+          baseVersion: 4
+        }
+      )
+      expect(
+        await bots.saveVersion(ANN, BOT, {
+          version: 1,
+          configuration: { ...ownerConfiguration, itemLimit: 7 },
+          at: later
+        })
+      ).toMatchObject({ version: 5, name: 'Daily' })
     })
 
     it('are refused for a version that does not exist yet, and for a bot of another user', async () => {

@@ -127,7 +127,17 @@ describe('the migrations', () => {
       })
       for (let each = 1; each <= version; each += 1) {
         await database.$executeRaw`insert into bot_versions (bot_id, version, configuration, created_at)
-          values (${id}::uuid, ${each}, ${JSON.stringify({ language: 'uk', description: 'v' + String(each), topics: [], destinations: [] })}::jsonb, ${at})`
+          values (${id}::uuid, ${each}, ${JSON.stringify({
+            language: 'uk',
+            description: 'v' + String(each),
+            topics: [],
+            destinations: [],
+            sources: {
+              sources: [
+                { id: 'rss', kind: 'rss', feeds: [{ domain: 'hidden.example', url: 'https://hidden.example/rss' }] }
+              ]
+            }
+          })}::jsonb, ${at})`
       }
     }
     const entry = async (kind: string, address: string, visibility = 'approved'): Promise<string> =>
@@ -145,6 +155,9 @@ describe('the migrations', () => {
     await used(await entry('domain', 'A.example'), { private: true })
     await used(await entry('feed', 'https://plain.example/rss'))
     await used(await entry('feed', 'https://hidden.example/rss'), { private: true })
+    // A feed that the settings do not hold is not among the sources, and a site whose entry is private is a private one
+    await used(await entry('feed', 'https://draft.example/rss'), { private: true })
+    await used(await entry('domain', 'secret.example', 'private'))
     await database.botProfile.create({ data: { botId: bot, createdAt: at, updatedAt: at } })
     await database.botSnapshot.create({
       data: { id: randomUUID(), botId: bot, status: 'public', number: 1, madeAt: at, botVersion: 2, fingerprint: 'old' }
@@ -163,6 +176,7 @@ describe('the migrations', () => {
         [],
         [
           { kind: 'domain', address: 'A.example', private: true },
+          { kind: 'domain', address: 'secret.example', private: true },
           { kind: 'feed', address: 'https://hidden.example/rss', private: true },
           { kind: 'outlet', address: 'b.example', private: false }
         ]

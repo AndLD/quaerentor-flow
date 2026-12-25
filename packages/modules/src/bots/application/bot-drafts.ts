@@ -50,7 +50,10 @@ export class BotDrafts {
     const stored = await this.drafts.find(owner.id, botId)
     if (stored === null) return succeeded({ live, draft: null, base: null })
     // The versions that the service made by itself (the sources its runs found) leave the draft as it was: it is not behind (I-202)
-    if (stored.baseVersion !== live.version && (await this.repository.onlyAutomaticSince(botId, stored.baseVersion))) {
+    if (
+      stored.baseVersion !== live.version &&
+      (await this.repository.settingsUnchangedSince(botId, stored.baseVersion))
+    ) {
       return succeeded({
         live,
         draft: withLiveChannels(live, { ...stored, baseVersion: live.version }),

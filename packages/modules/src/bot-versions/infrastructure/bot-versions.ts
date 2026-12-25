@@ -62,14 +62,29 @@ interface SourceRow {
 const keyOf = ({ kind, address }: Pick<VersionSource, 'kind' | 'address'>): string => `${kind}\n${address}`
 
 /**
- * The sources of a bot as its set of the library says them now: its sites (outlets and domains, chosen or found), and the feeds that its user keeps
+ * The sources of a bot as its set of the library says them now: its sites (outlets and domains, chosen or found), and the feeds of `configuration` (the
+ * settings the version holds: a feed that only a draft has is not the bot's yet) that its user keeps private, by the mark of its use or because its entry is
  * private. Sorted by byte order in the database, so that the list is the same wherever it is written.
  */
-export async function currentSources(transaction: Transaction, botId: string): Promise<CurrentSources> {
+export async function currentSources(
+  transaction: Transaction,
+  botId: string,
+  configuration: unknown
+): Promise<CurrentSources> {
   const rows = await transaction.$queryRaw<SourceRow[]>`
-    select e.kind, e.address, u.private, u.found_by_run
+    select e.kind, e.address, (u.private or e.visibility = 'private') as private, u.found_by_run
     from library_uses u join library_entries e on e.id = u.entry_id
-    where u.bot_id = ${botId}::uuid and (e.kind in ('outlet', 'domain') or (e.kind = 'feed' and u.private))
+    where u.bot_id = ${botId}::uuid and (
+      e.kind in ('outlet', 'domain')
+      or (
+        e.kind = 'feed' and (u.private or e.visibility = 'private')
+        and jsonb_path_exists(
+          ${JSON.stringify(configuration ?? {})}::jsonb,
+          '$.sources.sources[*].feeds[*] ? (@.domain == $host)',
+          jsonb_build_object('host', lower(regexp_replace(coalesce(substring(e.address from '^[a-zA-Z]+://([^/?#:]+)'), ''), '^www\\.', '')))
+        )
+      )
+    )
     order by e.kind collate "C", e.address collate "C"`
   return {
     sources: rows.map(({ kind, address, private: isPrivate }) => ({ kind, address, private: isPrivate })),
@@ -128,7 +143,7 @@ export async function appendVersion(
   })
   if (newest === null) return null
   const stored = storedSourcesOf(newest.sources)
-  const now = await currentSources(transaction, botId)
+  const now = await currentSources(transaction, botId, input.configuration ?? newest.configuration)
   const sourcesChange = sourcesChangeOf(stored, now)
   const renamed = input.name !== undefined && input.name !== held.name
   const changes: VersionChange[] = [
@@ -138,6 +153,11 @@ export async function appendVersion(
     ...(input.profileChanged === true ? [VERSION_CHANGE.Profile] : [])
   ]
   if (changes.length === 0) return null
+  // A change that the service reports as its own but that has a source no run found is a change of the user's that a run's call met first
+  const author =
+    input.author === VERSION_AUTHOR.Service && sourcesChange?.added.some(({ runId }) => runId === null) === true
+      ? VERSION_AUTHOR.User
+      : input.author
   const version = held.version + 1
   await transaction.botVersion.create({
     data: {
@@ -145,7 +165,7 @@ export async function appendVersion(
       version,
       configuration: input.configuration ?? (newest.configuration as Prisma.InputJsonValue),
       createdAt: input.at,
-      author: input.author,
+      author,
       sources: now.sources,
       changes,
       ...(sourcesChange !== null && { sourcesChange })
@@ -172,10 +192,10 @@ export async function reconcileSources(
   const held = await holdBot(transaction, botId)
   if (held === null || held.deleted) return null
   if (input.into === 'newest' || (input.into === 'first' && held.version === FIRST_VERSION)) {
-    const now = await currentSources(transaction, botId)
     const first = await transaction.botVersion.findUnique({
       where: { botId_version: { botId, version: held.version } }
     })
+    const now = await currentSources(transaction, botId, first?.configuration)
     if (first === null || isDeepStrictEqual(storedSourcesOf(first.sources), now.sources)) return null
     await transaction.botVersion.update({
       where: { botId_version: { botId, version: held.version } },
@@ -201,4 +221,26 @@ export async function onlyAutomaticSince(
     where: { botId, version: { gt: version, lte: newest }, author: { not: VERSION_AUTHOR.Service } }
   })
   return others === 0
+}
+
+/**
+ * Whether what a page read of a bot at `version` still holds: every version after it, up to the newest, was made by the service by itself, or changed
+ * something other than the settings (a site by hand, a name, the public profile). Only a change of the settings is in the way of a save (I-202).
+ * Versions before this rule have no list of changes, and count as changes of the settings.
+ */
+export async function settingsUnchangedSince(
+  database: Pick<Transaction, 'botVersion'>,
+  botId: string,
+  version: number,
+  newest: number
+): Promise<boolean> {
+  if (version >= newest) return version === newest
+  const later = await database.botVersion.findMany({
+    where: { botId, version: { gt: version, lte: newest } },
+    select: { author: true, changes: true }
+  })
+  return later.every(
+    ({ author, changes }) =>
+      author === VERSION_AUTHOR.Service || (changes.length > 0 && !changes.includes(VERSION_CHANGE.Settings))
+  )
 }

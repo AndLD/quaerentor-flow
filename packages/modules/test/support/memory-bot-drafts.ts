@@ -27,7 +27,7 @@ export class MemoryBotDrafts implements BotDraftRepository {
   ): Promise<StoredDraft | BotFailure> {
     const bot = this.bots.bots.get(botId)
     if (!bot || bot.userId !== userId || bot.deleted) return BOT_FAILURE.NotFound
-    if (!(await this.bots.onlyAutomaticSince(botId, change.version))) return BOT_FAILURE.StaleVersion
+    if (!(await this.bots.settingsUnchangedSince(botId, change.version))) return BOT_FAILURE.StaleVersion
     if (this.drafts.has(botId)) return BOT_FAILURE.DraftStale
     const draft: StoredDraft = {
       botId,
