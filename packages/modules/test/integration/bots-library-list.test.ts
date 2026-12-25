@@ -170,6 +170,14 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
       expect(await names({ language: 'en' })).toEqual([])
     })
 
+    it('lists a bot whose snapshot holds no known language, with no language, and finds it by no language', async () => {
+      const id = await publish(ANN, 'No language')
+      await database.botSnapshot.updateMany({ where: { botId: id }, data: { language: null } })
+
+      expect(await names({})).toEqual(['No language'])
+      expect(await names({ language: 'uk' })).toEqual([])
+    })
+
     it('finds a bot by what its snapshot says and not by what the bot says now, by its name, its description and its tags', async () => {
       const id = await publish(ANN, 'Rain report', { tags: ['weather'] }, { description: 'Clouds' })
       await database.bot.update({ where: { id }, data: { name: 'Sun report' } })

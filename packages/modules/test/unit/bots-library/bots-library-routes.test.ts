@@ -293,6 +293,40 @@ describe('the routes of the bots library (task 25.1)', () => {
     ).rejects.toMatchObject({ response: { message: 'This account cannot publish bots now' } })
   })
 
+  it('answers the update of a bot in the library, and tells why it was not made (I-199)', async () => {
+    const asked: string[] = []
+    const answering = (error?: unknown): BotsLibrary =>
+      ({
+        updateSnapshot: (_user: string, botId: string) => {
+          asked.push(botId)
+          return Promise.resolve(error === undefined ? { ok: true, value: { botId } } : { ok: false, error })
+        }
+      }) as unknown as BotsLibrary
+    const update = (library: BotsLibrary): Promise<unknown> =>
+      Promise.resolve(new BotProfileController(library, NO_PROFILE_IMAGES).updateSnapshot({ id: USER } as never, BOT))
+
+    expect(await update(answering())).toEqual({ botId: BOT })
+    expect(asked).toEqual([BOT])
+    await expect(update(answering(PROFILE_FAILURE.NotPublished))).rejects.toMatchObject({
+      response: { code: API_ERROR_CODE.BotNotPublished }
+    })
+    await expect(update(answering(PROFILE_FAILURE.Unreadable))).rejects.toMatchObject({
+      response: { code: API_ERROR_CODE.BotUnreadable }
+    })
+    await expect(update(answering(PROFILE_FAILURE.Busy))).rejects.toMatchObject({
+      response: { code: API_ERROR_CODE.ProfileBusy }
+    })
+    await expect(update(answering(PROFILE_FAILURE.NotFound))).rejects.toThrow(NotFoundException)
+  })
+
+  it('answers the landing page its marked bots (task 25.8)', async () => {
+    const landing = { cards: [] }
+
+    expect(
+      await new PublicLibraryController({ landing: () => Promise.resolve(landing) } as unknown as LibraryList).landing()
+    ).toBe(landing)
+  })
+
   it('answers everyone a public bot, and 404 for any other', async () => {
     const view = { id: BOT } as never
     const open = new PublicBotsController({ publicBot: () => Promise.resolve(view) } as unknown as BotsLibrary)

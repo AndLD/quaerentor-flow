@@ -215,6 +215,27 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     expect(screen.getByRole('list', { name: 'Rules by tags' }).children).toHaveLength(2)
   })
 
+  it('saves the two checkboxes of the value for the users with a paid plan, apart from those of the others (I-199)', async () => {
+    const asked = await open({ 'PUT /api/admin/bots-library/review-settings': () => json(settings({ paid: true })) })
+
+    const paid = within(screen.getByTestId('review-paid'))
+    fireEvent.click(paid.getByRole('checkbox', { name: 'Review the first publishing' }))
+    fireEvent.click(paid.getByRole('checkbox', { name: 'Review the updates' }))
+    press('Save the review')
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]?.body).toEqual({
+      basedOn: null,
+      unpaid: false,
+      unpaidUpdates: false,
+      paid: true,
+      paidUpdates: true,
+      rules: []
+    })
+  })
+
   it('moves a rule above another and removes one, and sends the order that is shown', async () => {
     readsAre(
       list([]),
@@ -521,6 +542,20 @@ describe('the review of a user on their page (task 25.10)', () => {
       'href',
       '/en/admin/bots-library'
     )
+  })
+
+  it('tells whether the updates of their bots wait, apart from the first publishing (I-199)', async () => {
+    stubApi({ [path]: () => json(decision({ review: false, reviewUpdates: true })) })
+    renderIn('en', <UserLibraryReviewCard userId={USER} />)
+
+    expect(
+      await screen.findByText('The first publishing of a bot of theirs is in the library as soon as they publish it.')
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'The updates of their bots wait for an admin’s review; the snapshot that is public stays public.'
+      )
+    ).toBeInTheDocument()
   })
 
   it('names the rule that holds, with its tags, and the tags that the user holds', async () => {

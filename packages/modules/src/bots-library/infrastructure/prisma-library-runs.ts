@@ -27,11 +27,8 @@ const sentTexts = (messages: unknown): string[] =>
 
 /** The version of the bot that the post of a run was last written for again, when it was. */
 function postVersionOf(stages: unknown): number | undefined {
-  const record =
-    typeof stages === 'object' && stages !== null
-      ? (stages as Record<string, { postVersion?: unknown } | undefined>)[STAGE.Publishing]
-      : undefined
-  return typeof record?.postVersion === 'number' ? record.postVersion : undefined
+  const { postVersion } = (stages as Record<string, { postVersion?: unknown }>)[STAGE.Publishing] ?? {}
+  return typeof postVersion === 'number' ? postVersion : undefined
 }
 
 /** The runs of the bots library (task 25.4), over the runs, their candidates and their deliveries; it only reads. */
@@ -62,7 +59,7 @@ export class PrismaLibraryRuns implements LibraryRuns {
     // Which versions of the settings these runs were made with (the one they started with, and the one their post was written again for), and what the public sees of each (I-199)
     const versionsOf = (run: { botVersion: number; stages: unknown }): number[] => [
       run.botVersion,
-      ...(postVersionOf(run.stages) === undefined ? [] : [postVersionOf(run.stages) ?? run.botVersion])
+      ...[postVersionOf(run.stages)].filter((version) => version !== undefined)
     ]
     const fingerprints = await this.fingerprintsOf(botId, [...new Set(scanned.flatMap(versionsOf))])
     const published = new Set([
@@ -124,7 +121,7 @@ export class PrismaLibraryRuns implements LibraryRuns {
       taken: taken.get(id) ?? 0,
       messages,
       channels,
-      earlier: earlierOf.get(id) ?? true
+      earlier: earlierOf.get(id) === true
     }))
   }
 

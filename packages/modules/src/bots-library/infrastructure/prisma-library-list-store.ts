@@ -81,12 +81,14 @@ export class PrismaLibraryListStore implements LibraryListStore {
         snapshots: { where: { status: SNAPSHOT_STATUS.Public }, select: SNAPSHOT_SELECT }
       }
     })
-    return rows.flatMap((row) => {
-      const snapshot = row.snapshots[0]
-      return snapshot === undefined
-        ? []
-        : [{ id: row.botId, content: snapshotOf(snapshot).content, promoted: row.promotedOrder !== null }]
-    })
+    return rows.flatMap((row) =>
+      // The public snapshot of a profile that the one rule lets through: at most one
+      row.snapshots.map((snapshot) => ({
+        id: row.botId,
+        content: snapshotOf(snapshot).content,
+        promoted: row.promotedOrder !== null
+      }))
+    )
   }
 
   lastRuns(botIds: readonly string[]): Promise<ReadonlyMap<string, Date>> {
