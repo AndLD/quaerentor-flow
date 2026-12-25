@@ -11,6 +11,10 @@ const POST = {
     header: 'Заголовок',
     text: 'Текст',
     icon: 'Значок',
+    pick: 'Обрати емодзі для «Значок»',
+    pickerTitle: 'Емодзі для «Значок»',
+    search: 'Шукати емодзі',
+    rocket: 'ракета',
     refused: 'Такий шаблон показати не можна.',
     save: 'Зберегти',
     saved: 'Збережено. Діє з наступного запуску.',
@@ -30,6 +34,10 @@ const POST = {
     header: 'Header',
     text: 'Text',
     icon: 'Icon',
+    pick: 'Choose an emoji for “Icon”',
+    pickerTitle: 'Emoji for “Icon”',
+    search: 'Search emoji',
+    rocket: 'rocket',
     refused: 'This template cannot be shown as it is.',
     save: 'Save',
     saved: 'Saved. The next run uses it.',
@@ -61,7 +69,7 @@ for (const language of ['uk', 'en'] as const) {
       await expect(preview.getByText(text.sample)).toBeVisible()
       await expect(preview.getByText('#first')).toBeVisible()
 
-      await page.getByRole('group', { name: 'Energy' }).getByLabel(text.icon).fill('⚡')
+      await page.getByRole('group', { name: 'Energy' }).getByLabel(text.icon, { exact: true }).fill('⚡')
       await page.getByRole('group', { name: text.footer }).getByLabel(text.text).fill('#changed')
 
       // The preview is of what is typed, before it is saved
@@ -80,6 +88,33 @@ for (const language of ['uk', 'en'] as const) {
       expect(post).toContain('<b>⚡ Energy</b>')
       expect(post).toContain(text.titles[0])
       expect(post).toMatch(/\n\n#changed$/)
+    })
+
+    test('picks the icon of a topic from the list of emoji, in a picker that fits the screen (I-190)', async ({
+      page
+    }) => {
+      const { id } = await makePublishingBot(page, language)
+      await page.goto(`/${language}/app/bots/${id}/post`)
+      const preview = page.getByRole('region', { name: text.preview })
+      const topic = page.getByRole('group', { name: 'Energy' })
+      await expect(preview.getByText(text.sample)).toBeVisible()
+
+      await topic.getByRole('button', { name: text.pick }).click()
+      const picker = page.getByRole('dialog', { name: text.pickerTitle })
+      await picker.getByRole('searchbox', { name: text.search }).fill(text.rocket)
+      const rocket = picker.getByRole('button', { name: text.rocket, exact: true })
+      await expect(rocket).toBeVisible()
+      const box = await picker.boundingBox()
+      const width = page.viewportSize()?.width ?? 0
+      expect(box?.x).toBeGreaterThanOrEqual(0)
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width)
+      await noOverflow(page)
+      await rocket.click()
+
+      await expect(picker).toHaveCount(0)
+      await expect(topic.getByLabel(text.icon, { exact: true })).toHaveValue('🚀')
+      await expect(preview.getByText('🚀 Energy')).toBeVisible()
+      await noOverflow(page)
     })
 
     test('holds a lower limit of news items in the next post that its channel gets', async ({ page }) => {

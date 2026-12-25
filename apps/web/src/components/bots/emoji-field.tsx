@@ -235,7 +235,7 @@ function EmojiPicker({ value, onChoose }: { value: string; onChoose: (emoji: str
             </section>
           )}
           {!searching && (
-            <div role="group" aria-label={t('groups')} className="flex flex-wrap gap-1">
+            <div role="group" aria-label={t('groups')} className="flex flex-wrap gap-0.5">
               {groups.map((known) => (
                 <button
                   key={known.key}
