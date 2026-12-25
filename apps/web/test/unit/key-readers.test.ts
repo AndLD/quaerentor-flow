@@ -1,17 +1,28 @@
 import { hasKeyOf } from '../../src/lib/bots/read-bots'
 import { hasOwnGeminiKey } from '../../src/lib/bots/read-test'
 
+const onServiceKeys = { value: false }
 const mockKeys = jest.fn<Promise<{ provider: string }[]>, []>()
 const mockBotKeys = jest.fn<Promise<{ provider: string }[]>, [string]>()
 
 jest.mock('../../src/lib/keys/read-keys', () => ({
   readKeys: () => mockKeys(),
+  readKeyList: async () => ({ keys: await mockKeys(), serviceKeys: onServiceKeys.value }),
   readBotKeys: (botId: string) => mockBotKeys(botId)
 }))
 jest.mock('../../src/lib/api/server-client', () => ({ createServerApi: jest.fn() }))
 
 describe('the reading of which keys a bot has (I-188)', () => {
+  it('counts every key of every provider as held for a user on the service’s keys, and asks for none (13.21)', async () => {
+    onServiceKeys.value = true
+
+    expect(await hasKeyOf('tavily')).toBe(true)
+    expect(await hasKeyOf('gemini', 'bot')).toBe(true)
+    expect(await hasOwnGeminiKey()).toBe(true)
+  })
+
   beforeEach(() => {
+    onServiceKeys.value = false
     mockKeys.mockResolvedValue([])
     mockBotKeys.mockResolvedValue([])
   })

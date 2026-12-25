@@ -304,7 +304,7 @@ describe("the routes of a bot's own keys", () => {
 
     const status = { provider: 'gemini', hint: '…1111', state: 'valid', updatedAt: at.toISOString() }
     expect(await controller.save(user(ANN), NEWS, 'gemini', { key: OWN_KEY })).toEqual(status)
-    expect(await controller.list(user(ANN), NEWS)).toEqual({ keys: [status] })
+    expect(await controller.list(user(ANN), NEWS)).toEqual({ keys: [status], serviceKeys: false })
     expect(await controller.ofUser(user(ANN))).toEqual({ bots: [{ botId: NEWS, name: 'News', providers: ['gemini'] }] })
     expect(JSON.stringify(await controller.list(user(ANN), NEWS))).not.toContain(OWN_KEY)
     expect(await controller.delete(user(ANN), NEWS, 'gemini')).toEqual({ deleted: true })

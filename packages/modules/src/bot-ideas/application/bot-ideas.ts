@@ -36,15 +36,21 @@ export class BotIdeas {
     private readonly plans: { limitsOf(userId: string): Promise<{ readonly topicsPerBot: Limit }> },
     private readonly queue: Pick<JobQueue, 'send'>,
     private readonly limits: () => Promise<IdeaLimits>,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly serviceKeys: { isOn(userId: string): Promise<boolean> }
   ) {}
 
-  /** A user with a key of their own spends it; every other request spends the service's, under the test mode's rules. */
+  /**
+   * A user with a key of their own spends it, unless an admin put them on the service's keys (task 13.21), whose keys of their own are not used;
+   * every other request spends the service's, under the test mode's rules.
+   */
   async create(
     user: { readonly id: string; readonly timeZone: string },
     { sentence, language, timeZone }: CreateBotIdea
   ): Promise<Result<BotIdea, IdeaFailure>> {
-    const ownKey = (await this.keys.list(user.id)).some(({ provider }) => provider === API_KEY_PROVIDER.Gemini)
+    const ownKey =
+      !(await this.serviceKeys.isOn(user.id)) &&
+      (await this.keys.list(user.id)).some(({ provider }) => provider === API_KEY_PROVIDER.Gemini)
     if (!ownKey) {
       const refused = await this.testMode.refusalOfServiceKey(user, timeZone)
       if (refused !== null) return failed(refused)

@@ -98,6 +98,9 @@ export class PrismaUserAdminStore implements UserAdminStore {
       select: {
         ...USER_FIELDS,
         testClosure: { select: { userId: true } },
+        serviceKeyUser: { select: { userId: true } },
+        timeZone: true,
+        testResidence: { select: { outside: true } },
         mayPublish: true,
         publishDeniedReason: true,
         legalAcceptances: {
@@ -118,6 +121,9 @@ export class PrismaUserAdminStore implements UserAdminStore {
     return {
       user: userOf(row),
       testClosed: row.testClosure !== null,
+      serviceKeys: row.serviceKeyUser !== null,
+      timeZone: row.timeZone,
+      livesOutside: row.testResidence?.outside ?? null,
       publishRight: {
         mayPublish: row.mayPublish,
         // A reason is told only while the right is taken
@@ -163,6 +169,16 @@ export class PrismaUserAdminStore implements UserAdminStore {
   async setTestClosed(userId: string, closed: boolean, at: Date): Promise<boolean> {
     if (!closed) return (await this.database.testClosure.deleteMany({ where: { userId } })).count > 0
     const made = await this.database.testClosure.createMany({ data: { userId, closedAt: at }, skipDuplicates: true })
+    return made.count > 0
+  }
+
+  async setServiceKeys(userId: string, on: boolean, at: Date): Promise<boolean> {
+    if (!on) return (await this.database.serviceKeyUser.deleteMany({ where: { userId } })).count > 0
+    if ((await this.database.user.count({ where: { id: userId } })) === 0) return false
+    const made = await this.database.serviceKeyUser.createMany({
+      data: { userId, enabledAt: at },
+      skipDuplicates: true
+    })
     return made.count > 0
   }
 

@@ -417,6 +417,30 @@ describe("the API's users of the admin area", () => {
     expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/test-mode`, { closed: true })).status).toBe(404)
   })
 
+  it('puts a user’s bots on the service’s keys with users.limits, and the log keeps the hint of the countries', async () => {
+    const path = `/admin/users/${ANN.id}/service-keys`
+    expect(code(await call(VIEWER, 'PUT', path, { on: true }))).toBe('permission_missing')
+    expect((await call(OWNER, 'PUT', path, { on: 'yes' })).status).toBe(400)
+    await database.user.update({ where: { id: ANN.id }, data: { timeZone: 'Europe/Berlin' } })
+
+    const on = adminUserDetailSchema.parse((await call(OWNER, 'PUT', path, { on: true })).body)
+    expect(on.serviceKeys).toEqual({ on: true, regionHint: true })
+    expect((await call(ANN, 'GET', '/test-mode')).body).toMatchObject({ serviceKeys: true, regionRefused: false })
+    expect((await call(ANN, 'GET', '/account/keys')).body).toMatchObject({ serviceKeys: true })
+    expect((await call(OWNER, 'PUT', path, { on: false })).body).toMatchObject({ serviceKeys: { on: false } })
+    expect((await call(ANN, 'GET', '/test-mode')).body).toMatchObject({ serviceKeys: false, regionRefused: true })
+    expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/service-keys`, { on: true })).status).toBe(404)
+
+    const entries = await database.auditEntry.findMany({
+      where: { action: 'user.service_keys', targetId: ANN.id },
+      orderBy: { at: 'asc' }
+    })
+    expect(entries.map(({ change }) => change)).toEqual([
+      { on: true, regionHint: true },
+      { on: false, regionHint: true }
+    ])
+  })
+
   it('refuses to block a user who holds a role, and a user who is not there', async () => {
     expect(code(await call(OWNER, 'PUT', `/admin/users/${VIEWER.id}/block`))).toBe('user_is_admin')
     expect((await call(OWNER, 'PUT', `/admin/users/${OWNER.id}/block`)).status).toBe(409)

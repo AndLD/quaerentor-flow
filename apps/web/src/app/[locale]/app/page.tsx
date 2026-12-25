@@ -8,6 +8,7 @@ import { LimitsCard } from '@/components/cabinet/limits-card'
 import { EndSetup } from '@/components/guide/end-setup'
 import { readBots } from '@/lib/bots/read-bots'
 import { readRuns } from '@/lib/bots/read-runs'
+import { readOnServiceKeys } from '@/lib/keys/read-keys'
 import { readLimits } from '@/lib/limits/read-limits'
 import { AREA_PATH, WELCOME_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
@@ -48,7 +49,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
   // A first visit is guided: until the user skips the first setup, goes on from it or has a bot that ran, the home page leads to it
   const ran = firstSetup && hasRun(runs)
   if (firstSetup && !ran) redirect(`/${locale}${WELCOME_PATH}`)
-  const usage = await readLimits()
+  const [usage, onServiceKeys] = await Promise.all([readLimits(), readOnServiceKeys()])
   const lastRuns = new Map(
     newest.filter(({ unreadable }) => unreadable !== true).map(({ id }) => [id, runs.get(id)?.[0] ?? null] as const)
   )
@@ -58,7 +59,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
       <CabinetTitle />
       <BotsCard bots={newest} total={bots.length} lastRuns={lastRuns} timeZone={timeZoneName(account.timeZone)} />
       <LimitsCard usage={usage} />
-      <KeysCard />
+      <KeysCard onServiceKeys={onServiceKeys} />
     </div>
   )
 }
