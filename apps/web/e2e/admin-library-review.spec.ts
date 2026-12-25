@@ -63,18 +63,27 @@ const publicStatus = async (page: Page, bot: string): Promise<number> =>
 async function cleanUp(admin: Page, tag: string): Promise<void> {
   const settings = (await (await admin.request.get('/api/admin/bots-library/review-settings')).json()) as {
     unpaid: boolean
+    unpaidUpdates: boolean
     paid: boolean
+    paidUpdates: boolean
     updatedAt: string | null
-    rules: { id: string; tags: { id: string }[]; review: boolean }[]
+    rules: { id: string; tags: { id: string }[]; review: boolean; reviewUpdates: boolean }[]
   }
   await admin.request.put('/api/admin/bots-library/review-settings', {
     data: {
       basedOn: settings.updatedAt,
       unpaid: settings.unpaid,
+      unpaidUpdates: settings.unpaidUpdates,
       paid: settings.paid,
+      paidUpdates: settings.paidUpdates,
       rules: settings.rules
         .filter(({ tags }) => !tags.some(({ id }) => id === tag))
-        .map(({ id, tags, review }) => ({ id, tagIds: tags.map((held) => held.id), review }))
+        .map(({ id, tags, review, reviewUpdates }) => ({
+          id,
+          tagIds: tags.map((held) => held.id),
+          review,
+          reviewUpdates
+        }))
     }
   })
   await admin.request.delete(`/api/admin/user-tags/${tag}`)
@@ -106,8 +115,10 @@ for (const language of LANGUAGES) {
         // The rule: every user who holds the tag has their bots reviewed
         await page.goto(`/${language}/admin/bots-library`)
         const settings = page.getByRole('region', { name: review.title })
-        await expect(settings.getByRole('checkbox', { name: review.unpaid })).not.toBeChecked()
-        await expect(settings.getByRole('checkbox', { name: review.paid })).not.toBeChecked()
+        for (const value of ['review-unpaid', 'review-paid']) {
+          await expect(settings.getByTestId(value).getByRole('checkbox', { name: review.first })).not.toBeChecked()
+          await expect(settings.getByTestId(value).getByRole('checkbox', { name: review.updates })).not.toBeChecked()
+        }
         await settings.getByRole('button', { name: review.rules.add }).click()
         const rules = await settings.getByRole('listitem').count()
         const group = settings.getByRole('group', { name: numbered(review.rules.tagsOf, rules) })
@@ -181,7 +192,14 @@ for (const language of LANGUAGES) {
         expect(
           (
             await page.request.put('/api/admin/bots-library/review-settings', {
-              data: { basedOn: current.updatedAt, unpaid: false, paid: false, rules: [{ tagIds: [tag], review: true }] }
+              data: {
+                basedOn: current.updatedAt,
+                unpaid: false,
+                unpaidUpdates: false,
+                paid: false,
+                paidUpdates: false,
+                rules: [{ tagIds: [tag], review: true, reviewUpdates: false }]
+              }
             })
           ).ok()
         ).toBe(true)

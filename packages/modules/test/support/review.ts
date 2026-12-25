@@ -2,7 +2,8 @@ import type { Holding } from '../../src/bots-library/application/review-rules.js
 
 /** A review that holds for no one: what the library is with nothing set, which is how it starts. */
 export const NEVER_REVIEWED = {
-  holdingFor: (): Promise<Holding> => Promise.resolve({ review: false, basis: 'unpaid', rule: null })
+  holdingFor: (): Promise<Holding> =>
+    Promise.resolve({ review: false, reviewUpdates: false, basis: 'unpaid', rule: null })
 }
 
 /** The admins' notices of a bot that waits, kept to be read. */

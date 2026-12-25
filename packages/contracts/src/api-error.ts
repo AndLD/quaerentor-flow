@@ -167,10 +167,16 @@ export const API_ERROR_CODE = {
   UserTagTitleTaken: 'user_tag_title_taken',
   /** A rule of the review before the bots library names the tag, so it is not deleted until it is taken out of the rule (task 25.10). */
   UserTagInUse: 'user_tag_in_use',
+  /** A request of a bot uses the secret, so it is not taken away until the request stops using it (I-196). */
+  RequestSecretInUse: 'request_secret_in_use',
+  /** The bot keeps as many secrets as it may, so a new name is not taken until one is taken away (I-196). */
+  RequestSecretLimit: 'request_secret_limit',
   /** A rule of the review names a tag that is not there (deleted meanwhile), or names none (task 25.10). */
   ReviewRuleTagMissing: 'review_rule_tag_missing',
   /** Other requests kept changing a bot's public profile, so that a save could not be made: it is asked again (task 25.10). */
   ProfileBusy: 'profile_busy',
+  /** A bot that is not in the bots library cannot be updated there: it is published first (I-199). */
+  BotNotPublished: 'bot_not_published',
   /** The bot was changed after the admin read it, so it is not approved on what they read: it is read again (task 25.10). */
   ReviewStale: 'review_stale',
   /** The settings of the review were changed by another admin after this page read them: the page is read again (task 25.10). */

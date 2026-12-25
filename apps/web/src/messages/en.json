@@ -437,11 +437,11 @@
     },
     "review": {
       "title": "Review before a bot is in the library",
-      "lead": "Where the review is on, a bot that its user publishes waits for an admin and is public only after it is approved. It is off for everyone until you turn it on here.",
-      "off": "Off by default: with nothing set below, a bot is public as soon as its user publishes it.",
-      "unpaid": "Review the bots of users without a paid plan",
-      "paid": "Review the bots of users with a paid plan",
-      "touches": "A change touches no bot that is public and none that waits, and the value is taken when a user asks to publish.",
+      "lead": "Where the review is on, a bot that its user publishes, and each update of it, waits for an admin: the snapshot that is public stays public until the new one is approved. It is off for everyone until you turn it on here.",
+      "off": "Off by default: with nothing set below, a bot is public as soon as its user publishes it, and so is each update.",
+      "unpaid": "Users without a paid plan",
+      "paid": "Users with a paid plan",
+      "touches": "A change touches no bot that is public and none that waits, and the value is taken when a user asks to publish or to update.",
       "save": "Save the review",
       "saving": "Saving…",
       "saved": "The review is saved.",
@@ -456,8 +456,6 @@
         "takeOut": "Take the tag {title} out of the rule",
         "needsTags": "A rule needs at least one tag.",
         "valueOf": "Rule {number} holds for the users who have all its tags",
-        "on": "Review their bots",
-        "off": "Do not review their bots",
         "up": "Move rule {number} up",
         "down": "Move rule {number} down",
         "remove": "Remove rule {number}",
@@ -489,7 +487,13 @@
         "ruleGone": "The rule was taken out meanwhile."
       },
       "reason": "Reason: {reason}",
-      "changed": "Changed since it was approved: look again, and block it if it should not be public."
+      "changed": "Changed since it was approved: look again, and block it if it should not be public.",
+      "first": "Review the first publishing",
+      "updates": "Review the updates",
+      "waiting": {
+        "update": "The user updated the bot on {date}; the snapshot that is public stays public until you approve this one. It differs from the public one in:",
+        "publishing": "The user published the bot on {date}; no one sees it until you approve it."
+      }
     }
   },
   "AdminDeletions": {
@@ -734,14 +738,16 @@
       "lead": "Which value holds for this user now, from their plan and their tags. It is what a bot they publish next is asked; a bot that waits, or is public already, keeps what it was asked.",
       "loading": "Reading the rules…",
       "unavailable": "The rules could not be read now.",
-      "on": "Their bots wait for an admin’s review before they are in the library.",
-      "off": "Their bots are in the library as soon as they publish them.",
+      "on": "The first publishing of a bot of theirs waits for an admin’s review before it is in the library.",
+      "off": "The first publishing of a bot of theirs is in the library as soon as they publish it.",
       "byRule": "By the first rule that fits them: the tags {tags}.",
       "byPaid": "By the value for the users with a paid plan; no rule by tags fits them.",
       "byUnpaid": "By the value for the users without a paid plan; no rule by tags fits them.",
       "paidPlan": "The user has a paid plan.",
       "freePlan": "The user has the free plan.",
-      "settings": "The rules of the review"
+      "settings": "The rules of the review",
+      "updatesOn": "The updates of their bots wait for an admin’s review; the snapshot that is public stays public.",
+      "updatesOff": "The updates of their bots are public as soon as they press “Update in the library”."
     }
   },
   "AdminBots": {
@@ -1147,11 +1153,14 @@
     "ownBotCopy": "This bot is yours. Copy it in the cabinet, on the page of the bot.",
     "botNotCopyable": "What the public sees of this bot is not enough to make a bot that works, so it cannot be copied.",
     "userTagInUse": "A rule of the review before the bots library names this tag. Take it out of the rule first.",
+    "requestSecretInUse": "A request still uses this secret. Take it out of the requests first.",
+    "requestSecretLimit": "A bot keeps 20 secrets at most. Remove one first.",
     "reviewRuleTagMissing": "A tag of a rule was deleted meanwhile. Reload the page and choose the tags again.",
     "reviewNotWaiting": "This bot does not wait for a review, or it is approved already. Reload the page.",
     "reviewStale": "The bot was changed after you read it. Search again and read it as it stands now.",
     "reviewSettingsStale": "Another admin changed the review after this page read it. Reload the page before you change it.",
-    "profileBusy": "Another request changed this bot’s profile at the same moment. Try again."
+    "profileBusy": "Another request changed this bot’s profile at the same moment. Try again.",
+    "botNotPublished": "This bot is not in the bots library, so there is nothing to update there. Publish it first."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1774,18 +1783,32 @@
       "removeRequest": "Remove request {number}",
       "method": "Method",
       "url": "Address",
-      "urlHint": "HTTPS only. '{date:yyyyMMdd}' is replaced by the date of the post.",
+      "urlHint": "HTTPS only. '{date:yyyyMMdd}' is replaced by the date of the post, and '{secret:NAME}' by a secret of the bot; a secret cannot stand in the host.",
       "requestQuery": "Query, one name=value per line",
-      "queryHint": "Optional. A value may hold '{date:yyyyMMdd}'.",
+      "queryHint": "Optional. A value may hold '{date:yyyyMMdd}' or '{secret:NAME}'.",
       "body": "Body, one name=value per line",
-      "bodyHint": "Sent as JSON.",
+      "bodyHint": "Sent as JSON. A value may hold '{secret:NAME}'.",
       "headers": "Headers, one Name: value per line",
-      "headersHint": "Optional. Do not write a key here.",
-      "secretHeaders": "Headers that hold a key, one name per line",
-      "secretHeadersHint": "Such as X-API-Key. The key is kept encrypted.",
-      "secret": "Key for {header}",
-      "secretSaved": "Saved: {hint}. Type it again to replace it or to test the request.",
-      "secretUnset": "No key is saved yet.",
+      "headersHint": "Optional. Write a key as '{secret:NAME}', never as it is.",
+      "secretsTitle": "Secrets of the bot",
+      "secretsLead": "The keys of the outside APIs. Write '{secret:NAME}' in an address, a query, a header or a body, and give NAME its value here. A value is kept encrypted and never shown again, and it never goes into the settings, a copy of the bot or a public page.",
+      "secretsEmpty": "No secrets yet.",
+      "secretName": "Name",
+      "secretNameHint": "Letters, digits and underscores, such as API_KEY.",
+      "secretValue": "Value of {name}",
+      "secretValueHint": "Type it to save it, to replace it, or to test a request.",
+      "secretSave": "Save the value",
+      "secretSaving": "Saving…",
+      "secretAdd": "Add the secret",
+      "secretRemove": "Remove {name}",
+      "secretSaved": "Saved: {hint}.",
+      "secretUnset": "No value yet.",
+      "secretMissing": "No value is saved for {names}. A request that uses it is not sent, and its item is left out of the post.",
+      "secretUsedBy": "Used by {places}.",
+      "secretUnused": "No request uses it.",
+      "secretKept": "Take it out of the requests to remove it.",
+      "secretPlace": "{topic}: item {item}, request {request}",
+      "secretNeeded": "This request needs a value for {names}.",
       "field": "Value {number}",
       "addField": "Add a value",
       "removeField": "Remove value {number}",
@@ -1820,12 +1843,12 @@
       "sourcesHint": "With none chosen, all the enabled sources are used.",
       "test": "Test the request",
       "testing": "Testing…",
-      "testHint": "Sends the request now. The tests of a day are limited.",
+      "testHint": "Sends the request now. The tests of a day are limited. A saved secret is not read back, so type its value to test.",
       "testInvalid": "Fill in the requests and the values before testing.",
       "answer": "Answer {number}",
       "answerCut": "Only the start of the answer is shown.",
       "testProblem": {
-        "key_missing": "Type the key to test this request",
+        "key_missing": "Type the value of the secret to test this request",
         "refused": "The request was blocked",
         "failed": "No usable answer",
         "not_json": "The answer is not JSON",
@@ -1843,7 +1866,6 @@
         "lookBackHours": "Enter hours from 1 to 168.",
         "url": "Enter an HTTPS address.",
         "headers": "Check the headers: one Name: value per line, no repeats.",
-        "secretHeaders": "Check the header names.",
         "body": "Check the body.",
         "requests": "Check the requests.",
         "fields": "Add at least one value.",
@@ -1889,7 +1911,11 @@
         "lead": "Every run reads these feeds. The web search looks in these sites first.",
         "none": "No feeds or sites yet. Add them from the library or add your own.",
         "remove": "Remove",
-        "removeName": "Remove {name}"
+        "removeName": "Remove {name}",
+        "private": "Private",
+        "privateName": "Keep {name} private",
+        "privateNote": "A private source is not on the bot’s public page, is not copied and is not said to exist there; the bot reads it as before. It is hidden in the settings alone: its news still stand, with their links, in the posts of the public run history. To hide the whole history, use the setting on the page <library>Bots library</library>. What the library shows follows the next update of the bot there.",
+        "privateStays": "The source stays in the library, since others can use it. Only that this bot uses it is hidden."
       },
       "library": {
         "title": "Library",
@@ -2088,7 +2114,7 @@
       },
       "publish": {
         "title": "Bots library",
-        "lead": "Show this bot to everyone, so that a new user can find it and copy it. You can take it out at any time, and it goes at once.",
+        "lead": "Show this bot to everyone, so that a new user can find it and copy it. Everyone reads a copy of the bot made when you publish it; a later change reaches it only when you press “Update in the library”. You can take the bot out at any time, and it goes at once.",
         "status": {
           "public": "The bot is in the library: everyone can see it.",
           "hidden": "The bot is switched on, but is not seen now.",
@@ -2144,7 +2170,9 @@
           "rejectedHint": "Change the bot, and ask again when it is ready.",
           "askAgain": "Ask again",
           "required": "An admin reads a bot before it is in the library. After you switch it on, it waits there until it is approved."
-        }
+        },
+        "hideRuns": "Do not show the history of runs on the public page",
+        "hideRunsHint": "We recommend to leave the history open: it shows people what the bot does. Hide it for a bot whose posts should not be read here, for example because of its private sources. It holds at once, and the day of the last run stays."
       },
       "profile": {
         "title": "Public profile",
@@ -2181,11 +2209,26 @@
       },
       "preview": {
         "title": "Preview",
-        "lead": "How everyone will see this bot, made from its saved settings and this profile: its card in the list and its own page. Nothing in it can be pressed.",
+        "lead": "How everyone will see this bot after you update it in the library, made from its saved settings and this profile: its card in the list and its own page. Nothing in it can be pressed.",
         "card": "The card in the list",
         "page": "The page of the bot",
         "link": "See it in the library",
         "notSeen": "The bot is not seen by others now; this is how it will look when it is."
+      },
+      "snapshot": {
+        "title": "What the library shows",
+        "lead": "Everyone reads the bot as it was when you published it or last pressed “Update in the library”. What you save later stays yours until you update it there. Taking the bot out, being anonymous and hiding the history hold at once.",
+        "made": "The library shows the bot as it was on {day}.",
+        "waiting": "An admin reads your update of {day} first. What everyone sees stays as it is until they approve it; you are told of their decision.",
+        "waitingFirst": "An admin reads your bot of {day} first. It is in the library only after they approve it.",
+        "rejected": "An admin rejected your last update: {reason}. What everyone sees did not change.",
+        "differs": "The bot as it is saved now differs from what the library shows in:",
+        "upToDate": "The library shows the bot as it is saved now.",
+        "hiddenRuns": "{count, plural, one {# post} other {# posts}} of the bot since it was published {count, plural, one {is} other {are}} not shown, because they were made with settings that are not in the library. They are shown after you update the bot.",
+        "reviewRequired": "An admin reads the update first.",
+        "update": "Update in the library",
+        "updateAgain": "Update in the library again (it takes the place of the update that waits)",
+        "sourcesNote": "The library still shows the sources of this bot as they were. A source that you added, took away or marked private reaches it only when you update the bot there."
       }
     },
     "copied": {
@@ -4162,6 +4205,12 @@
     "title": "Bots library",
     "lead": "Bots that other people made and shared. Find one that fits, look at how it works and copy it to your account.",
     "link": "Bots library",
+    "busy": {
+      "title": "Too many pages opened from your address",
+      "lead": "Please wait a moment: this address has opened the pages of the bots library very often, so they are paused for a short while.",
+      "wait": "Try again in about {seconds, plural, one {# second} other {# seconds}}.",
+      "retry": "Try again"
+    },
     "search": {
       "label": "Search the bots library",
       "placeholder": "Name, description or tag",
@@ -4263,7 +4312,9 @@
       "lead": "Only the runs that published a post.",
       "none": "No run has published a post yet.",
       "summary": "{day}: found {found, plural, one {# item} other {# items}}, {taken} in the post",
-      "post": "The post"
+      "post": "The post",
+      "hidden": "The author does not show the history of runs.",
+      "earlier": "Earlier version"
     },
     "report": {
       "lead": "Does this bot break the rules?",
@@ -4285,5 +4336,24 @@
       "bots": "Your plan allows at most {allowed, plural, one {# bot} other {# bots}}, and you have made them all. Delete one to copy this bot.",
       "topics": "This bot has {needed, plural, one {# topic} other {# topics}}, and your plan allows at most {allowed, plural, one {# topic} other {# topics}} in a bot, so it cannot be copied."
     }
+  },
+  "LibraryDifference": {
+    "name": "the name",
+    "tags": "the tags",
+    "description": "the description of the profile",
+    "image": "the image",
+    "cover": "the cover",
+    "language": "the language",
+    "gathers": "what the bot gathers",
+    "topics": "the topics and their parts",
+    "words": "the words and queries",
+    "exclusions": "the exclusions",
+    "notes": "the notes to the model",
+    "schedule": "the schedule and the time zone",
+    "limits": "the limits of items, the look-back and the retention",
+    "templates": "the post templates",
+    "requests": "the data requests",
+    "sources": "the sources",
+    "other": "other settings that the public sees"
   }
 }

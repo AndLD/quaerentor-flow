@@ -14,8 +14,9 @@ const ITEMS = {
     link: 'Посилання на джерело',
     label: 'Назва джерела',
     url: 'Адреса',
-    secretHeaders: 'Заголовки з ключем, по одній назві в рядку',
-    secret: 'Ключ для X-API-Key',
+    headers: 'Заголовки, по одному Name: value в рядку',
+    secret: 'Значення API_KEY',
+    saveValue: 'Зберегти значення',
     name: 'Назва значення',
     place: 'Шлях JSON',
     test: 'Перевірити запит',
@@ -45,8 +46,9 @@ const ITEMS = {
     link: 'Link of the source',
     label: 'Name of the source',
     url: 'Address',
-    secretHeaders: 'Headers that hold a key, one name per line',
-    secret: 'Key for X-API-Key',
+    headers: 'Headers, one Name: value per line',
+    secret: 'Value of API_KEY',
+    saveValue: 'Save the value',
     name: 'Name of the value',
     place: 'JSON path',
     test: 'Test the request',
@@ -65,10 +67,42 @@ const ITEMS = {
     valueLine: 'Value 1: USD (number)',
     requestLine: 'Request 1: GET https://data.e2e.test/rates',
     blocked: 'The request was blocked (forbidden-address)'
+  },
+  ru: {
+    title: 'Фиксированные строки',
+    none: 'В вашем тарифе нет фиксированных пунктов.',
+    limit: 'Ваш тариф допускает не более 1 фиксированного пункта в одном боте.',
+    add: 'Добавить пункт с запросом',
+    text: 'Текст пункта',
+    subject: 'О чем он, по одному в строке',
+    link: 'Ссылка на источник',
+    label: 'Название источника',
+    url: 'Адрес',
+    headers: 'Заголовки, по одному Name: value в строке',
+    secret: 'Значение API_KEY',
+    saveValue: 'Сохранить значение',
+    name: 'Название значения',
+    place: 'Путь JSON',
+    test: 'Проверить запрос',
+    save: 'Сохранить',
+    saved: 'Сохранено. Действует со следующего запуска.',
+    savedKey: 'Сохранено: …-123.',
+    badUrl: 'Введите адрес HTTPS.',
+    help: 'Что такое фиксированные пункты?',
+    helpText: /пункт пропускается, а пост все равно выходит/,
+    editValue: 'Изменить значение 1',
+    editRequest: 'Изменить запрос 1',
+    addValue: 'Добавить значение',
+    removeValue: 'Удалить значение 2',
+    yes: 'Да, удалить',
+    done: 'Готово',
+    valueLine: 'Значение 1: USD (числовое)',
+    requestLine: 'Запрос 1: GET https://data.e2e.test/rates',
+    blocked: 'Запрос заблокирован (forbidden-address)'
   }
 } as const
 
-for (const language of ['uk', 'en'] as const) {
+for (const language of ['uk', 'en', 'ru'] as const) {
   const text = ITEMS[language]
 
   test.describe(`the fixed items in ${language}`, () => {
@@ -121,8 +155,11 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByRole('button', { name: text.editRequest }).click()
       await expect(page.getByLabel(text.name)).toBeHidden()
       await page.getByLabel(text.url, { exact: true }).fill('https://127.0.0.1/rates')
-      await page.getByLabel(text.secretHeaders).fill('X-API-Key')
-      await page.getByLabel(text.secret).fill('a-key-of-the-user-123')
+      // The key is not written in the header: its name is, and the value is kept apart, saved by its own button and never read back
+      await page.getByLabel(text.headers).fill('X-API-Key: {secret:API_KEY}')
+      await page.getByLabel(text.secret).first().fill('a-key-of-the-user-123')
+      await page.getByRole('button', { name: text.saveValue }).first().click()
+      await expect(page.getByText(text.savedKey).first()).toBeVisible()
       await noOverflow(page)
 
       // A private address is never asked
@@ -155,8 +192,15 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page.getByText(text.requestLine)).toBeVisible()
       await page.getByRole('button', { name: text.editRequest }).click()
       await expect(page.getByLabel(text.url, { exact: true })).toHaveValue('https://data.e2e.test/rates')
-      await expect(page.getByText(text.savedKey)).toBeVisible()
-      await expect(page.getByLabel(text.secret)).toHaveValue('')
+      await expect(page.getByText(text.savedKey).first()).toBeVisible()
+      await expect(page.getByLabel(text.secret).first()).toHaveValue('')
+      // The saved bot holds the name and never the value
+      const saved = await (await page.request.get(`/api/bots/${id}`)).text()
+      expect(saved).toContain('{secret:API_KEY}')
+      expect(saved).not.toContain('a-key-of-the-user-123')
+      expect(await (await page.request.get(`/api/bots/${id}/request-secrets`)).text()).not.toContain(
+        'a-key-of-the-user-123'
+      )
       await expect(page.getByText(text.limit)).toBeVisible()
       await expect(page.getByRole('button', { name: text.add })).toBeDisabled()
 

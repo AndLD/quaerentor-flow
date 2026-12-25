@@ -160,6 +160,8 @@ describe('the copy of a public bot (task 25.6)', () => {
         }
       }
     })
+    // What the copy takes is the snapshot: the user updates the bot in the library to the two topics
+    expect((await library.updateSnapshot(ANN, SOURCE)).ok).toBe(true)
     const id = randomUUID()
 
     const both = await Promise.all([copier.copy(owner(BOB), SOURCE, id), copier.copy(owner(BOB), SOURCE, id)])
@@ -280,6 +282,8 @@ describe('the copy of a public bot (task 25.6)', () => {
       }
     }
     await database.botVersion.updateMany({ where: { botId: SOURCE }, data: { configuration } })
+    // The copy is of what the public sees, which is the snapshot: its user updates the bot in the library
+    expect((await library.updateSnapshot(ANN, SOURCE)).ok).toBe(true)
 
     const result = await copier.copy(owner(BOB), SOURCE)
 
@@ -292,6 +296,42 @@ describe('the copy of a public bot (task 25.6)', () => {
     ])
     const uses = await database.libraryUse.findMany({ where: { botId: result.value.botId }, select: { entryId: true } })
     expect(uses.map(({ entryId }) => entryId).sort()).toEqual([shownFeed.id, shownSite.id].sort())
+  })
+
+  it('keeps a source that its user marked private in the snapshot until the update, counts the change as a difference, and leaves it out after (I-197, I-199)', async () => {
+    const now = new Date('2026-12-24T10:00:00Z')
+    const site = {
+      id: randomUUID(),
+      kind: LIBRARY_KIND.Domain,
+      address: 'marked.example',
+      name: 'marked.example',
+      visibility: LIBRARY_VISIBILITY.Approved,
+      createdAt: now,
+      updatedAt: now
+    }
+    await database.libraryEntry.create({ data: site })
+    await database.libraryUse.create({ data: { entryId: site.id, botId: SOURCE, createdAt: now } })
+    expect((await library.updateSnapshot(ANN, SOURCE)).ok).toBe(true)
+    const names = async (): Promise<string[]> =>
+      ((await library.publicBot(SOURCE))?.settings.sources ?? []).map(({ address }) => address)
+    const differences = async (): Promise<string[]> => {
+      const profile = await library.profileOf(ANN, SOURCE)
+      return profile.ok ? profile.value.snapshot.differences : []
+    }
+    expect(await names()).toEqual(['marked.example'])
+    expect(await differences()).toEqual([])
+
+    await database.libraryUse.update({
+      where: { entryId_botId: { entryId: site.id, botId: SOURCE } },
+      data: { private: true }
+    })
+
+    // The page and the copy still show the source, and the user is told that the update carries the change
+    expect(await names()).toEqual(['marked.example'])
+    expect(await differences()).toEqual(['sources'])
+    await library.updateSnapshot(ANN, SOURCE)
+    expect(await names()).toEqual([])
+    expect(await differences()).toEqual([])
   })
 
   it('knows no owner of a bot that is not there or was deleted', async () => {

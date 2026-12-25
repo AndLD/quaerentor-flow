@@ -54,6 +54,7 @@ const BOT = '00000000-0000-4000-8000-0000000000b1'
 const USER = '00000000-0000-4000-8000-0000000000a1'
 const VIP = { id: '00000000-0000-4000-8000-0000000000c1', title: 'VIP', colour: 'amber' } as const
 const TRIAL = { id: '00000000-0000-4000-8000-0000000000c2', title: 'Trial', colour: 'blue' } as const
+const SNAPSHOT = '00000000-0000-4000-8000-0000000000e1'
 const RULE = '00000000-0000-4000-8000-0000000000d1'
 const access = (permissions: readonly Permission[]): OwnAccess => ({
   roles: [{ id: ROLE, name: 'keepers' }],
@@ -62,7 +63,9 @@ const access = (permissions: readonly Permission[]): OwnAccess => ({
 })
 const settings = (rest: Partial<ReviewSettings> = {}): ReviewSettings => ({
   unpaid: false,
+  unpaidUpdates: false,
   paid: false,
+  paidUpdates: false,
   rules: [],
   availableTags: [VIP, TRIAL],
   updatedAt: null,
@@ -84,7 +87,7 @@ const waiting = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
   likes: 0,
   copies: 0,
   copiers: 0,
-  readAt: '2026-12-25T10:00:00.000Z',
+  snapshotId: SNAPSHOT,
   review: {
     state: 'waiting',
     reason: null,
@@ -92,7 +95,9 @@ const waiting = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
     ruleTags: null,
     askedAt: '2026-12-20T10:00:00.000Z',
     decidedAt: null,
-    changedSinceApproval: false
+    changedSinceApproval: false,
+    waitingAt: '2026-12-20T10:00:00.000Z',
+    differences: []
   },
   ...rest
 })
@@ -145,8 +150,12 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
 
     const card = within(screen.getByRole('region', { name: 'Review before a bot is in the library' }))
     expect(card.getByText(/Off by default/)).toBeInTheDocument()
-    expect(card.getByRole('checkbox', { name: 'Review the bots of users without a paid plan' })).not.toBeChecked()
-    expect(card.getByRole('checkbox', { name: 'Review the bots of users with a paid plan' })).not.toBeChecked()
+    // Each value has two checkboxes: the first publishing, and the updates (I-199)
+    for (const group of ['review-unpaid', 'review-paid']) {
+      const value = within(card.getByTestId(group))
+      expect(value.getByRole('checkbox', { name: 'Review the first publishing' })).not.toBeChecked()
+      expect(value.getByRole('checkbox', { name: 'Review the updates' })).not.toBeChecked()
+    }
     expect(card.getByText('No rule: the two values above decide for everyone.')).toBeInTheDocument()
     expect(card.getByRole('button', { name: 'Save the review' })).toBeDisabled()
   })
@@ -155,25 +164,37 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     const saved = settings({
       unpaid: true,
       rules: [
-        { id: RULE, tags: [VIP], review: false },
-        { id: '00000000-0000-4000-8000-0000000000d2', tags: [VIP, TRIAL], review: true }
+        { id: RULE, tags: [VIP], review: false, reviewUpdates: false },
+        { id: '00000000-0000-4000-8000-0000000000d2', tags: [VIP, TRIAL], review: true, reviewUpdates: false }
       ]
     })
     const asked = await open({ 'PUT /api/admin/bots-library/review-settings': () => json(saved) })
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Review the bots of users without a paid plan' }))
+    const unpaid = within(screen.getByTestId('review-unpaid'))
+    fireEvent.click(unpaid.getByRole('checkbox', { name: 'Review the first publishing' }))
     press('Add a rule')
     expect(screen.getByRole('alert')).toHaveTextContent('A rule needs at least one tag.')
     expect(screen.getByRole('button', { name: 'Save the review' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Put the tag VIP in the rule' }))
-    fireEvent.change(screen.getByLabelText('Rule 1 holds for the users who have all its tags'), {
-      target: { value: 'off' }
-    })
+    // A new rule reviews the first publishing and not the updates; this one frees both
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Rule 1 holds for the users who have all its tags' })).getByRole(
+        'checkbox',
+        { name: 'Review the first publishing' }
+      )
+    )
     press('Add a rule')
     fireEvent.click(within(screen.getByRole('group', { name: 'Tags of rule 2' })).getByRole('button', { name: /VIP/ }))
     fireEvent.click(
       within(screen.getByRole('group', { name: 'Tags of rule 2' })).getByRole('button', { name: /Trial/ })
     )
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Rule 2 holds for the users who have all its tags' })).getByRole(
+        'checkbox',
+        { name: 'Review the updates' }
+      )
+    )
+    fireEvent.click(unpaid.getByRole('checkbox', { name: 'Review the updates' }))
     press('Save the review')
 
     expect(await screen.findByText('The review is saved.')).toBeInTheDocument()
@@ -181,10 +202,12 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     expect(asked[0]?.body).toEqual({
       basedOn: null,
       unpaid: true,
+      unpaidUpdates: true,
       paid: false,
+      paidUpdates: false,
       rules: [
-        { tagIds: [VIP.id], review: false },
-        { tagIds: [VIP.id, TRIAL.id], review: true }
+        { tagIds: [VIP.id], review: false, reviewUpdates: false },
+        { tagIds: [VIP.id, TRIAL.id], review: true, reviewUpdates: true }
       ]
     })
     // The page now holds what the API answered, with the ids of the rules
@@ -192,13 +215,34 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     expect(screen.getByRole('list', { name: 'Rules by tags' }).children).toHaveLength(2)
   })
 
+  it('saves the two checkboxes of the value for the users with a paid plan, apart from those of the others (I-199)', async () => {
+    const asked = await open({ 'PUT /api/admin/bots-library/review-settings': () => json(settings({ paid: true })) })
+
+    const paid = within(screen.getByTestId('review-paid'))
+    fireEvent.click(paid.getByRole('checkbox', { name: 'Review the first publishing' }))
+    fireEvent.click(paid.getByRole('checkbox', { name: 'Review the updates' }))
+    press('Save the review')
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]?.body).toEqual({
+      basedOn: null,
+      unpaid: false,
+      unpaidUpdates: false,
+      paid: true,
+      paidUpdates: true,
+      rules: []
+    })
+  })
+
   it('moves a rule above another and removes one, and sends the order that is shown', async () => {
     readsAre(
       list([]),
       settings({
         rules: [
-          { id: RULE, tags: [VIP], review: false },
-          { id: '00000000-0000-4000-8000-0000000000d2', tags: [TRIAL], review: true }
+          { id: RULE, tags: [VIP], review: false, reviewUpdates: false },
+          { id: '00000000-0000-4000-8000-0000000000d2', tags: [TRIAL], review: true, reviewUpdates: false }
         ]
       })
     )
@@ -215,16 +259,18 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     expect(asked[0]?.body).toEqual({
       basedOn: null,
       unpaid: false,
+      unpaidUpdates: false,
       paid: false,
+      paidUpdates: false,
       rules: [
-        { id: '00000000-0000-4000-8000-0000000000d2', tagIds: [TRIAL.id], review: true },
-        { id: RULE, tagIds: [VIP.id], review: false }
+        { id: '00000000-0000-4000-8000-0000000000d2', tagIds: [TRIAL.id], review: true, reviewUpdates: false },
+        { id: RULE, tagIds: [VIP.id], review: false, reviewUpdates: false }
       ]
     })
   })
 
   it('removes a rule, which is then left out of what is saved', async () => {
-    readsAre(list([]), settings({ rules: [{ id: RULE, tags: [VIP], review: true }] }))
+    readsAre(list([]), settings({ rules: [{ id: RULE, tags: [VIP], review: true, reviewUpdates: false }] }))
     const asked = await open({ 'PUT /api/admin/bots-library/review-settings': () => json(settings()) })
 
     press('Remove rule 1')
@@ -234,26 +280,40 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     await waitFor(() => {
       expect(asked).toHaveLength(1)
     })
-    expect(asked[0]?.body).toEqual({ basedOn: null, unpaid: false, paid: false, rules: [] })
+    expect(asked[0]?.body).toEqual({
+      basedOn: null,
+      unpaid: false,
+      unpaidUpdates: false,
+      paid: false,
+      paidUpdates: false,
+      rules: []
+    })
   })
 
   it('tells that a tag was deleted meanwhile, and keeps the page as the admin left it', async () => {
     await open({ 'PUT /api/admin/bots-library/review-settings': () => refusal('review_rule_tag_missing', 409) })
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Review the bots of users with a paid plan' }))
+    const paid = within(screen.getByTestId('review-paid'))
+    fireEvent.click(paid.getByRole('checkbox', { name: 'Review the first publishing' }))
     press('Save the review')
 
     expect(await screen.findByText(/A tag of a rule was deleted meanwhile/)).toBeInTheDocument()
-    expect(screen.getByRole('checkbox', { name: 'Review the bots of users with a paid plan' })).toBeChecked()
+    expect(paid.getByRole('checkbox', { name: 'Review the first publishing' })).toBeChecked()
   })
 
   it('is read, and not changed, by an admin who only views the page', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.BotsLibraryView]))
-    readsAre(list([]), settings({ unpaid: true, rules: [{ id: RULE, tags: [VIP], review: true }] }))
+    readsAre(
+      list([]),
+      settings({ unpaid: true, rules: [{ id: RULE, tags: [VIP], review: true, reviewUpdates: false }] })
+    )
     renderIn('en', await BotsLibraryPage({ params: page() }))
 
-    expect(screen.getByRole('checkbox', { name: 'Review the bots of users without a paid plan' })).toBeDisabled()
-    expect(screen.getByRole('checkbox', { name: 'Review the bots of users without a paid plan' })).toBeChecked()
+    const unpaid = within(screen.getByTestId('review-unpaid')).getByRole('checkbox', {
+      name: 'Review the first publishing'
+    })
+    expect(unpaid).toBeDisabled()
+    expect(unpaid).toBeChecked()
     expect(screen.getByRole('button', { name: 'Put the tag Trial in the rule' })).toBeDisabled()
     expect(screen.queryByRole('button', { name: /Save the review|Add a rule|Remove rule/ })).not.toBeInTheDocument()
   })
@@ -262,9 +322,9 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     renderIn('uk', await BotsLibraryPage({ params: page() }))
 
     expect(screen.getByRole('region', { name: 'Перевірка, перш ніж бот потрапить до бібліотеки' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('checkbox', { name: 'Перевіряти ботів користувачів без платного тарифу' })
-    ).toBeInTheDocument()
+    const unpaid = within(screen.getByTestId('review-unpaid'))
+    expect(unpaid.getByRole('checkbox', { name: 'Перевіряти першу публікацію' })).toBeInTheDocument()
+    expect(unpaid.getByRole('checkbox', { name: 'Перевіряти оновлення' })).toBeInTheDocument()
   })
 })
 
@@ -274,7 +334,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     const approved = waiting({
       state: 'public',
       hiddenBy: null,
-      review: { ...waiting().review, state: 'approved', decidedAt: '2026-12-21T10:00:00.000Z' }
+      review: { ...waiting().review, state: 'approved', decidedAt: '2026-12-21T10:00:00.000Z', waitingAt: null }
     })
     const asked = await open({ [`POST /api/admin/bots-library/${BOT}/approve`]: () => json(approved) })
 
@@ -288,9 +348,39 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
 
     expect(await screen.findByText('Approved')).toBeInTheDocument()
     expect(asked).toEqual([
-      { method: 'POST', path: `/api/admin/bots-library/${BOT}/approve`, body: { seen: '2026-12-25T10:00:00.000Z' } }
+      {
+        method: 'POST',
+        path: `/api/admin/bots-library/${BOT}/approve`,
+        body: { snapshotId: SNAPSHOT, decidedAt: null }
+      }
     ])
     expect(screen.queryByRole('button', { name: 'Reject' })).not.toBeInTheDocument()
+  })
+
+  it('shows an update that waits, and what it differs in from the public snapshot, beside the acts and the preview of what waits (I-199)', async () => {
+    const update = waiting({
+      state: 'public',
+      hiddenBy: null,
+      review: {
+        ...waiting().review,
+        state: 'approved',
+        decidedAt: '2026-12-21T10:00:00.000Z',
+        waitingAt: '2026-12-24T10:00:00.000Z',
+        differences: ['tags', 'description']
+      }
+    })
+    readsAre(list([update]))
+    renderIn('en', await BotsLibraryPage({ params: page() }))
+
+    const line = within(screen.getByTestId('review-update'))
+    expect(line.getByRole('status')).toHaveTextContent('The user updated the bot on')
+    expect(line.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'the tags',
+      'the description of the profile'
+    ])
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Reject' })).toBeVisible()
+    expect(screen.getByTestId('library-bot-preview')).toBeInTheDocument()
   })
 
   it('rejects a bot with a reason that must be written, and shows it', async () => {
@@ -311,7 +401,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     press('Reject it now')
 
     expect(await screen.findByText('Reason: Not about news')).toBeInTheDocument()
-    expect(asked[0]?.body).toEqual({ reason: 'Not about news' })
+    expect(asked[0]?.body).toEqual({ reason: 'Not about news', snapshotId: SNAPSHOT, decidedAt: null })
     expect(screen.getByText('Rejected')).toBeInTheDocument()
   })
 
@@ -319,7 +409,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     const changed = waiting({
       state: 'public',
       hiddenBy: null,
-      review: { ...waiting().review, state: 'approved', changedSinceApproval: true }
+      review: { ...waiting().review, state: 'approved', changedSinceApproval: true, waitingAt: null }
     })
     readsAre(list([changed]))
     const looked = waiting({
@@ -337,7 +427,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
       expect(screen.queryByText(/Changed since it was approved/)).not.toBeInTheDocument()
     })
     expect(asked).toHaveLength(1)
-    expect(asked[0]?.body).toEqual({ seen: '2026-12-25T10:00:00.000Z' })
+    expect(asked[0]?.body).toEqual({ snapshotId: SNAPSHOT, decidedAt: null })
   })
 
   it('tells that a bot changed after it was read is not approved, and that the settings changed by another admin are not overwritten', async () => {
@@ -351,13 +441,15 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     press('Approve it now')
     expect(await screen.findByText(/The bot was changed after you read it/)).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Review the bots of users with a paid plan' }))
+    fireEvent.click(
+      within(screen.getByTestId('review-paid')).getByRole('checkbox', { name: 'Review the first publishing' })
+    )
     press('Save the review')
     expect(await screen.findByText(/Another admin changed the review after this page read it/)).toBeInTheDocument()
   })
 
   it('offers no act on a bot that is not asked to wait, and none to an admin who only views', async () => {
-    readsAre(list([waiting({ review: { ...waiting().review, state: 'none', basis: null } })]))
+    readsAre(list([waiting({ review: { ...waiting().review, state: 'none', basis: null, waitingAt: null } })]))
     renderIn('en', await BotsLibraryPage({ params: page() }))
     expect(screen.queryByTestId('review-acts')).not.toBeInTheDocument()
     expect(screen.queryByTestId('review-line')).not.toBeInTheDocument()
@@ -424,6 +516,7 @@ describe('the preview of a bot that waits, with no network (task 25.10)', () => 
 describe('the review of a user on their page (task 25.10)', () => {
   const decision = (rest: Record<string, unknown> = {}): unknown => ({
     review: true,
+    reviewUpdates: false,
     basis: 'unpaid',
     rule: null,
     paidPlan: false,
@@ -437,7 +530,9 @@ describe('the review of a user on their page (task 25.10)', () => {
     renderIn('en', <UserLibraryReviewCard userId={USER} />)
 
     expect(
-      await screen.findByText('Their bots wait for an admin’s review before they are in the library.')
+      await screen.findByText(
+        'The first publishing of a bot of theirs waits for an admin’s review before it is in the library.'
+      )
     ).toBeInTheDocument()
     expect(
       screen.getByText('By the value for the users without a paid plan; no rule by tags fits them.')
@@ -447,6 +542,20 @@ describe('the review of a user on their page (task 25.10)', () => {
       'href',
       '/en/admin/bots-library'
     )
+  })
+
+  it('tells whether the updates of their bots wait, apart from the first publishing (I-199)', async () => {
+    stubApi({ [path]: () => json(decision({ review: false, reviewUpdates: true })) })
+    renderIn('en', <UserLibraryReviewCard userId={USER} />)
+
+    expect(
+      await screen.findByText('The first publishing of a bot of theirs is in the library as soon as they publish it.')
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'The updates of their bots wait for an admin’s review; the snapshot that is public stays public.'
+      )
+    ).toBeInTheDocument()
   })
 
   it('names the rule that holds, with its tags, and the tags that the user holds', async () => {
@@ -463,7 +572,9 @@ describe('the review of a user on their page (task 25.10)', () => {
     })
     renderIn('en', <UserLibraryReviewCard userId={USER} />)
 
-    expect(await screen.findByText('Their bots are in the library as soon as they publish them.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('The first publishing of a bot of theirs is in the library as soon as they publish it.')
+    ).toBeInTheDocument()
     expect(screen.getByText('By the first rule that fits them: the tags VIP, Trial.')).toBeInTheDocument()
   })
 

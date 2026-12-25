@@ -154,6 +154,7 @@ import {
 import {
   adminBotsLibraryListSchema,
   approveLibraryBotSchema,
+  rejectLibraryBotSchema,
   adminBotsLibrarySearchSchema,
   adminLibraryBotSchema,
   libraryPlaceSchema,
@@ -210,7 +211,13 @@ import {
 import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
 import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
-import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
+import {
+  addBotSourceSchema,
+  botSourceListSchema,
+  librarySchema,
+  markBotSourceSchema,
+  removeBotSourceSchema
+} from './library/bot-sources.js'
 import {
   publishReviewSchema,
   queuedSchema,
@@ -1053,6 +1060,24 @@ export const API_ROUTES = {
     body: removeBotSourceSchema,
     response: botSourceListSchema
   },
+  markDraftSource: {
+    method: 'post',
+    path: '/bots/{botId}/draft/sources/marks',
+    operationId: 'markDraftSource',
+    summary:
+      'Switches the mark "Private" of a source of the draft of a bot on or off (I-197); the mark is the bot\'s own, not a part of the draft; errors as markBotSource',
+    body: markBotSourceSchema,
+    response: botSourceListSchema
+  },
+  markBotSource: {
+    method: 'post',
+    path: '/bots/{botId}/sources/marks',
+    operationId: 'markBotSource',
+    summary:
+      'Switches the mark "Private" of a source of a bot on or off, on a public bot too (I-197): a private source is not on the public page, not copied and not counted, and the bot reads it as before; one that the user added joins the library again when it is switched off, anonymously and for a review; 404 for another user\'s bot or a source it does not take',
+    body: markBotSourceSchema,
+    response: botSourceListSchema
+  },
   addBotSource: {
     method: 'post',
     path: '/bots/{botId}/sources',
@@ -1146,17 +1171,25 @@ export const API_ROUTES = {
     method: 'get',
     path: '/bots/{botId}/request-secrets',
     operationId: 'listRequestSecrets',
-    summary: "Lists the secret headers saved for a bot's data requests, their masked hints only",
+    summary: "Lists the secrets saved for a bot's data requests by name, their masked hints only",
     response: requestSecretListSchema
   },
   setRequestSecret: {
     method: 'put',
-    path: '/bots/{botId}/request-secrets',
+    path: '/bots/{botId}/request-secrets/{name}',
     operationId: 'setRequestSecret',
     summary:
-      "Keeps a secret header of a bot's data request encrypted and answers its hint only; the saved bot names the header; 503 when secrets cannot be kept",
+      "Keeps the value of a secret of a bot's data requests encrypted under its name, which a request writes as {secret:NAME}, and answers its hint only; 409 request_secret_limit, 503 when secrets cannot be kept (I-196)",
     body: requestSecretSchema,
     response: requestSecretStatusSchema
+  },
+  deleteRequestSecret: {
+    method: 'delete',
+    path: '/bots/{botId}/request-secrets/{name}',
+    operationId: 'deleteRequestSecret',
+    summary:
+      "Takes away the value of a secret of a bot's data requests; 409 request_secret_in_use, naming the requests, while one of them uses the name (I-196)",
+    response: deletedSchema
   },
   testFixedItem: {
     method: 'post',
@@ -1677,7 +1710,7 @@ export const API_ROUTES = {
     path: '/admin/bots-library/{botId}/preview',
     operationId: 'previewLibraryBot',
     summary:
-      'A bot that its user published as everyone would read it in the bots library, built by the same code as the public view, also while it waits for a review or was rejected, so that an admin reads what they approve; bots_library.view or bots_library.manage; 404',
+      'A bot that its user published as everyone would read it in the bots library, built by the same code as the public view from the snapshot that waits for a review (else the public one), also when the first publishing was rejected, so that an admin reads what they approve; bots_library.view or bots_library.manage; 404',
     response: publicBotSchema
   },
   previewLibraryBotRuns: {
@@ -1693,7 +1726,7 @@ export const API_ROUTES = {
     path: '/admin/bots-library/{botId}/approve',
     operationId: 'approveLibraryBot',
     summary:
-      'Approves a bot that waits (or was rejected): it is public at once and its user is told; on an approved bot that was changed since it only marks it looked at; the body says the moment the admin read the bot by (readAt of the bot), and a bot changed after it is refused; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait, 409 review_stale for a bot changed since it was read',
+      'Approves a bot that waits (or was rejected), or an update that waits: it is public at once and its user is told; on an approved bot whose snapshot was updated since with no review it only marks it looked at; the body says what the admin read (snapshotId of the bot and decidedAt of its review), and a decision on another snapshot, or after another decision, is refused; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait, 409 review_stale for a bot changed since it was read',
     body: approveLibraryBotSchema,
     response: adminLibraryBotSchema
   },
@@ -1702,8 +1735,8 @@ export const API_ROUTES = {
     path: '/admin/bots-library/{botId}/reject',
     operationId: 'rejectLibraryBot',
     summary:
-      'Rejects a bot that waits, with a reason that its user is told and may answer by changing the bot and asking again; a bot rejected already stays so; bots_library.manage; 404; 409 review_not_waiting for a bot that does not wait',
-    body: libraryReasonSchema,
+      'Rejects what waits (a first publishing, or an update, which leaves the public snapshot public), with a reason that its user is told and may answer by changing the bot and asking again; the body says what the admin read as approveLibraryBot does; a bot rejected already stays so; bots_library.manage; 404; 409 review_not_waiting for a bot that does not wait, 409 review_stale for a snapshot or a decision other than the one read',
+    body: rejectLibraryBotSchema,
     response: adminLibraryBotSchema
   },
   blockLibraryBot: {
@@ -2158,12 +2191,20 @@ export const API_ROUTES = {
     body: updateBotProfileSchema,
     response: botProfileSchema
   },
+  updateBotInLibrary: {
+    method: 'post',
+    path: '/bots/{botId}/profile/snapshot',
+    operationId: 'updateBotInLibrary',
+    summary:
+      'Updates the bot in the bots library (I-199): the snapshot that everyone reads is replaced by the bot as it is saved now, or, where an admin reads updates first, a new one waits and the public one stays public until it is approved; a newer update takes the place of the one that waits; 404; 409 bot_not_published for a bot that is not in the library, 403 publish_refused as updateBotProfile',
+    response: botProfileSchema
+  },
   getPublicBot: {
     method: 'get',
     path: '/bots-library/bots/{botId}',
     operationId: 'getPublicBot',
     summary:
-      'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks',
+      'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     response: publicBotSchema
   },
   getPublicBotRuns: {
@@ -2171,7 +2212,7 @@ export const API_ROUTES = {
     path: '/bots-library/bots/{botId}/runs',
     operationId: 'getPublicBotRuns',
     summary:
-      'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks',
+      'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     response: publicBotRunsSchema
   },
   checkPublicBotCopy: {
@@ -2196,7 +2237,7 @@ export const API_ROUTES = {
     path: '/bots-library/search',
     operationId: 'searchPublicBots',
     summary:
-      'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer',
+      'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     body: librarySearchSchema,
     response: libraryPageSchema
   },
@@ -2245,7 +2286,7 @@ export const API_ROUTES = {
     path: '/files/bot-images/{name}',
     operationId: 'getBotImageFile',
     summary:
-      "The image or the cover of a bot's public profile, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
+      "The image or the cover of a bot's public profile, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)",
     response: { file: AVATAR_CONTENT_TYPE }
   },
   getTagSuggestions: {
@@ -2253,7 +2294,7 @@ export const API_ROUTES = {
     path: '/bots-library/tag-suggestions',
     operationId: 'getTagSuggestions',
     summary:
-      'The tags that the public bots of other users use, the most used first, for the tags in the settings of a bot; only bots that the one rule of the library shows are counted',
+      'The tags that the public bots of other users use, the most used first, for the tags in the settings of a bot; only bots that the one rule of the library shows are counted; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     response: tagSuggestionsSchema
   },
   likeBot: {

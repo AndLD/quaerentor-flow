@@ -5,7 +5,9 @@ import type { JSX } from 'react'
 import { HiddenContentNotice } from '@/components/site/hidden-content-notice'
 import { isFiltered, libraryStateOf, type SearchParams } from '@/lib/bots-library/library-query'
 import { readLikeViewer } from '@/lib/bots-library/likes'
+import { LibraryBusyError } from '@/lib/bots-library/library-busy'
 import { readLibrary } from '@/lib/bots-library/read-library'
+import { LibraryBusy } from './library-busy'
 import { LibraryPage } from './library-page'
 
 /**
@@ -32,7 +34,11 @@ export async function LibraryRoute({
   params: SearchParams
 }): Promise<JSX.Element> {
   const state = libraryStateOf(params)
-  const answer = await readLibrary(state)
+  const answer = await readLibrary(state).catch((error: unknown) => {
+    if (error instanceof LibraryBusyError) return error
+    throw error
+  })
+  if (answer instanceof LibraryBusyError) return <LibraryBusy seconds={answer.retryAfterSeconds} />
   const viewer = await readLikeViewer(answer.cards.map(({ id }) => id))
   return (
     <div className="flex flex-col gap-6">

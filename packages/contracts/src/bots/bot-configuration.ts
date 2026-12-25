@@ -260,3 +260,56 @@ export const liveDestinations = (destinations: readonly Destination[]): Destinat
  */
 export const noneLive = (destinations: readonly Destination[]): boolean =>
   destinations.length > 0 && liveDestinations(destinations).length === 0
+
+/**
+ * The settings of a bot that the bots library keeps in a snapshot (I-199), field by field and nothing else: a field added to the configuration later is
+ * not in a snapshot, and so not public, until someone puts it here. The destinations are not in it (their channels, their tokens, their modes), only
+ * their templates, in the order of the destinations; nor are the tags (a snapshot holds them beside the settings), the sources of the bot's search, the
+ * review before publishing and the keys.
+ */
+export const SNAPSHOT_SETTING_KEYS = [
+  'description',
+  'language',
+  'timeZone',
+  'topics',
+  'include',
+  'exclude',
+  'languageNotes',
+  'schedule',
+  'lookBackHours',
+  'itemLimit',
+  'retention'
+] as const
+
+export const snapshotSettingsSchema = z.object({
+  description: configurationShape.description,
+  language: configurationShape.language,
+  timeZone: configurationShape.timeZone,
+  topics: configurationShape.topics,
+  include: configurationShape.include,
+  exclude: configurationShape.exclude,
+  languageNotes: configurationShape.languageNotes,
+  schedule: configurationShape.schedule,
+  lookBackHours: configurationShape.lookBackHours,
+  itemLimit: configurationShape.itemLimit,
+  retention: configurationShape.retention,
+  /** The template of each destination, in the order of the destinations. */
+  templates: z.array(postTemplateSchema)
+})
+export type SnapshotSettings = z.infer<typeof snapshotSettingsSchema>
+
+/** The settings a snapshot keeps of a configuration. */
+export const snapshotSettingsOf = (configuration: BotConfiguration): SnapshotSettings => ({
+  description: configuration.description,
+  language: configuration.language,
+  timeZone: configuration.timeZone,
+  topics: configuration.topics,
+  include: configuration.include,
+  exclude: configuration.exclude,
+  languageNotes: configuration.languageNotes,
+  schedule: configuration.schedule,
+  lookBackHours: configuration.lookBackHours,
+  itemLimit: configuration.itemLimit,
+  retention: configuration.retention,
+  templates: configuration.destinations.map(({ template }) => template)
+})

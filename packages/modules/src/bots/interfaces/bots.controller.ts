@@ -29,6 +29,7 @@ import {
   createBotSchema,
   type CreateBot,
   destinationTokenSchema,
+  requestSecretNameSchema,
   requestSecretSchema,
   type RequestSecret,
   type RequestSecretList,
@@ -54,6 +55,7 @@ import {
   type TokenFailure
 } from '../application/destination-tokens.js'
 import {
+  REQUEST_SECRET_FAILURE,
   REQUEST_SECRETS,
   type RequestSecrets,
   type RequestSecretStatus as SavedSecret
@@ -318,15 +320,42 @@ export class BotsController {
     })
   }
 
-  @Put(':botId/request-secrets')
+  @Put(':botId/request-secrets/:name')
   setRequestSecret(
     @CurrentUser() user: User,
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(requestSecretSchema)) { value, ...target }: RequestSecret
+    @Param('name', new ZodValidationPipe(requestSecretNameSchema)) name: string,
+    @Body(new ZodValidationPipe(requestSecretSchema)) { value }: RequestSecret
   ): Answer<RequestSecretStatus> {
-    return this.secrets.save(user, botId, target, value).then((result) => {
-      if (!result.ok) throw tokenRefusal(result.error)
+    return this.secrets.save(user, botId, name, value).then((result) => {
+      if (!result.ok) {
+        if (result.error === REQUEST_SECRET_FAILURE.Limit) {
+          throw new ConflictException({
+            code: API_ERROR_CODE.RequestSecretLimit,
+            message: 'The bot keeps as many secrets as it may: take one away first'
+          })
+        }
+        throw tokenRefusal(result.error)
+      }
       return secretAnswerOf(result.value)
+    })
+  }
+
+  @Delete(':botId/request-secrets/:name')
+  deleteRequestSecret(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('name', new ZodValidationPipe(requestSecretNameSchema)) name: string
+  ): Answer<{ deleted: true }> {
+    return this.secrets.remove(user, botId, name).then((result) => {
+      if (result.ok) return { deleted: true as const }
+      if (result.error === TOKEN_FAILURE.NotFound) throw tokenRefusal(result.error)
+      // The names of the places are the ids of the settings; no value is in them
+      const places = result.error.uses.map((use) => `${use.itemId}/${use.requestId}`).join(', ')
+      throw new ConflictException({
+        code: API_ERROR_CODE.RequestSecretInUse,
+        message: `A request uses the secret: ${places}`
+      })
     })
   }
 

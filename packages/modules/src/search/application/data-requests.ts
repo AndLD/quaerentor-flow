@@ -41,7 +41,7 @@ const TO_GET = new Set([301, 302, 303])
 /**
  * The users' data requests under their guards (product: data requests; record 0002 puts them in the search module): HTTPS only, the domain
  * not on the block list, the address checked after the DNS and after each redirect (by the `GuardedFetcher`), 10 seconds for the whole
- * request and 1 MB of its answer (10 MB of a feed's). A redirect to another origin drops the headers, so a user's key goes only where the user sent it. A request a guard
+ * request and 1 MB of its answer (10 MB of a feed's). A redirect to another origin drops the headers and the body, so a user's key goes only where the user sent it. A request a guard
  * stops is logged for the admins and throws `DataRequestRefused`; one with no usable answer throws `DataRequestFailed`.
  */
 export class DataRequests {
@@ -112,7 +112,11 @@ export class DataRequests {
         throw new DataRequestRefused(DATA_REQUEST_REFUSAL.TooManyRedirects, hostOf(url))
       }
       const next = parsed(answer.location, url)
-      if (next.origin !== url.origin) headers = {}
+      if (next.origin !== url.origin) {
+        // Neither the headers nor the body goes where the user did not send them: either may hold a key (I-196)
+        headers = {}
+        body = undefined
+      }
       if (TO_GET.has(answer.status) && method === 'POST') {
         method = 'GET'
         body = undefined

@@ -93,9 +93,21 @@ const botsProvider = {
     },
     {
       provide: REQUEST_SECRETS,
-      useFactory: (bots: Bots, database: Database, encrypter: SecretEncrypter | null, clock: Clock) =>
-        new RequestSecrets(bots, new PrismaRequestSecretRepository(database), encrypter, clock),
-      inject: [BOTS, DATABASE, SECRET_ENCRYPTER, CLOCK]
+      useFactory: (
+        bots: Bots,
+        database: Database,
+        encrypter: SecretEncrypter | null,
+        clock: Clock,
+        readings: SettingsReadings
+      ) =>
+        new RequestSecrets(
+          bots,
+          new PrismaRequestSecretRepository(database),
+          encrypter,
+          clock,
+          new PrismaBotDraftRepository(database, readings)
+        ),
+      inject: [BOTS, DATABASE, SECRET_ENCRYPTER, CLOCK, SETTINGS_READINGS]
     }
   ],
   exports: [BOTS, BOT_DRAFTS, REQUEST_SECRETS]

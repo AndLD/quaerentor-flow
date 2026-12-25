@@ -1,4 +1,5 @@
 import type { AdminBotsLibraryShow, BotReviewState, ReviewBasis, UserTag } from '@quaerentor/contracts'
+import type { BotSnapshots } from './bots-library-store.js'
 import type { OwnerFacts } from './public-rule.js'
 
 /** A bot of the bots library as the admins read it: the profile's facts that the page shows, and its owner's. */
@@ -23,8 +24,10 @@ export interface AdminLibraryRecord {
   readonly reviewRule: { readonly id: string; readonly tags: readonly UserTag[] } | null
   readonly reviewAskedAt: Date | null
   readonly reviewedAt: Date | null
-  /** An approved bot was changed since: its settings, its name or the profile that the public reads. */
+  /** An approved bot's snapshot was updated since, with no review, and no update waits (I-199). */
   readonly changedSinceApproval: boolean
+  /** The snapshots of the bot that matter to the review: the public one, and the one that waits (an update, or a publishing that no admin read yet). */
+  readonly snapshots: BotSnapshots
 }
 
 /** What the list needs of a bot to sort and to cut pages before it reads the bots of one page. */
@@ -69,11 +72,23 @@ export const REVIEW_WRITE = {
   Unchanged: 'unchanged',
   /** The bot was never asked to wait (or an approved one is rejected): there is nothing to decide. */
   NotWaiting: 'not-waiting',
-  /** The bot was changed after the admin read it (`seen`), so it is not approved unseen. */
+  /** The snapshot or the last decision is not the one the admin read, so it is not decided on unread. */
   Stale: 'stale',
   Missing: 'missing'
 } as const
 export type ReviewWrite = (typeof REVIEW_WRITE)[keyof typeof REVIEW_WRITE]
+
+/** What the admin read of a bot, which a decision says back: the snapshot, and when the last decision on it was made (I-199). */
+export interface AdminRead {
+  readonly snapshotId: string | null
+  readonly decidedAt: Date | null
+}
+
+/** What a decision did, and the keys of the pictures that it left with no snapshot to show them. */
+export interface ReviewDecided {
+  readonly write: ReviewWrite
+  readonly released: readonly string[]
+}
 
 /** A user as the right to publish reads them. */
 export interface PublishRightRecord {
@@ -97,10 +112,17 @@ export interface LibraryAdminStore {
   setPromotion(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
   /** Sets the place of a bot on the landing page, or takes the mark away (`order` none). */
   setLanding(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
-  /** Approves a bot that waits or was rejected, or marks an approved one that changed as looked at again, only if nothing of the bot changed after `seen`; the bot's name is kept as the approved one. */
-  approve(botId: string, at: Date, seen: Date): Promise<ReviewWrite>
-  /** Rejects a bot that waits, with a reason; unchanged for a bot rejected already. */
-  reject(botId: string, reason: string, at: Date): Promise<ReviewWrite>
+  /**
+   * Approves the snapshot of a bot that waits (a first publishing, or an update: it becomes the public one, and the public one becomes an earlier
+   * one), or marks an approved bot whose snapshot was updated since as looked at again; only if the snapshot that waits (else the public one) is `read.snapshotId` and the last decision is `read.decidedAt`. Gives the keys of
+   * the pictures that no snapshot shows any more.
+   */
+  approve(botId: string, at: Date, read: AdminRead): Promise<ReviewDecided>
+  /**
+   * Rejects what waits, with a reason: a first publishing is rejected (the bot is not public until it is asked for again), an update is dropped and the
+   * public snapshot stays public; unchanged for a first publishing rejected already.
+   */
+  reject(botId: string, reason: string, at: Date, read: AdminRead): Promise<ReviewDecided>
   /** The owner of a bot that its user published and that is not deleted: who the preview of the bot is read for. */
   ownerOf(botId: string): Promise<string | null>
   /** The right of a user to publish; nothing when there is no such user. */

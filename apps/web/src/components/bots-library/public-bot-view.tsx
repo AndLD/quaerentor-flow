@@ -17,6 +17,7 @@ import { SafeImage } from './safe-image'
 export function PublicBotView({
   bot,
   runs,
+  historyHidden = false,
   likeAction,
   copyAction,
   reportAction,
@@ -24,6 +25,8 @@ export function PublicBotView({
 }: {
   bot: PublicBot
   runs: readonly PublicRun[]
+  /** Its author shows no history of runs (I-199). */
+  historyHidden?: boolean
   /** The place of the button that likes the bot (task 25.5). */
   likeAction?: ReactNode
   /** The place of the button that copies the bot (task 25.6). */
@@ -124,7 +127,7 @@ export function PublicBotView({
         )}
       </section>
       <PublicBotSettings settings={bot.settings} />
-      <PublicBotRuns runs={runs} />
+      <PublicBotRuns runs={runs} hidden={historyHidden} />
       {reportAction}
     </article>
   )

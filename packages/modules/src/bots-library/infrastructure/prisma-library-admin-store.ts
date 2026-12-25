@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { USER_ACCESS } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
 import { Prisma } from '../../generated/prisma/client.js'
+import { SNAPSHOT_STATUS } from '../application/bots-library-store.js'
 import {
   type AdminLibraryFigures,
   type AdminLibraryFilter,
@@ -20,9 +21,21 @@ import {
   type LibraryWrite,
   type PublishRightRecord,
   REVIEW_WRITE,
-  type ReviewWrite
+  type AdminRead,
+  type ReviewDecided
 } from '../application/library-admin-store.js'
 import { publicBotWhere } from './public-bot-where.js'
+import { EARLIER, keysOf, SNAPSHOT_SELECT, snapshotsOf } from './snapshot-rows.js'
+import { unusedImageKeys } from '../../bot-images/index.js'
+
+/** Whether the snapshot that waits (else the public one) and the last decision are those that the admin read. */
+const isWhatWasRead = (
+  profile: { reviewedAt: Date | null },
+  snapshots: ReturnType<typeof snapshotsOf>,
+  read: AdminRead
+): boolean =>
+  (snapshots.waiting ?? snapshots.public)?.id === (read.snapshotId ?? undefined) &&
+  (profile.reviewedAt?.getTime() ?? null) === (read.decidedAt?.getTime() ?? null)
 
 const isId = (value: string): boolean => z.uuid().safeParse(value).success
 
@@ -48,9 +61,8 @@ const basisOf = (basis: string | null): ReviewBasis | null =>
   Object.values(REVIEW_BASIS).find((known) => known === basis) ?? null
 
 /**
- * The approved bots that were changed since an admin approved or looked at them again: the user changed the profile (its edit date), the settings were
- * saved again (a version newer than the approval), or the bot was renamed (its name is not the approved one). A change of the settings or of the
- * profile that the public does not read moves none of these.
+ * The approved bots whose snapshot was updated since an admin approved or looked at them again, with no review, so that no update waits (I-199). The
+ * bot's own saves move nothing: only an update does.
  */
 const changedIds = (database: Database): Promise<string[]> =>
   database
@@ -63,11 +75,8 @@ const changedIds = (database: Database): Promise<string[]> =>
           and p.published
           and p.reviewed_at is not null
           and b.deleted_at is null
-          and (
-            p.edited_at > p.reviewed_at
-            or b.name is distinct from p.reviewed_name
-            or exists (select 1 from bot_versions v where v.bot_id = b.id and v.version > 0 and v.created_at > p.reviewed_at)
-          )`
+          and exists (select 1 from bot_snapshots s where s.bot_id = p.bot_id and s.status = ${SNAPSHOT_STATUS.Public} and s.made_at > p.reviewed_at)
+          and not exists (select 1 from bot_snapshots w where w.bot_id = p.bot_id and w.status = ${SNAPSHOT_STATUS.Waiting})`
     )
     .then((rows) => rows.map(({ id }) => id))
 
@@ -89,7 +98,12 @@ function whereOf(
       case ADMIN_BOTS_LIBRARY_SHOW.Landing:
         return { landingOrder: { not: null } }
       case ADMIN_BOTS_LIBRARY_SHOW.Waiting:
-        return { published: true, review: BOT_REVIEW_STATE.Waiting }
+        // A first publishing that no admin decided yet, or an update that waits (a rejected first publishing keeps its snapshot, and does not wait)
+        return {
+          published: true,
+          review: { not: BOT_REVIEW_STATE.Rejected },
+          snapshots: { some: { status: SNAPSHOT_STATUS.Waiting } }
+        }
       case ADMIN_BOTS_LIBRARY_SHOW.Changed:
         return { botId: { in: [...changed] } }
       default:
@@ -139,8 +153,10 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
         reviewBasis: true,
         reviewAskedAt: true,
         reviewedAt: true,
-        reviewedName: true,
-        editedAt: true,
+        snapshots: {
+          where: { status: { in: [SNAPSHOT_STATUS.Public, SNAPSHOT_STATUS.Waiting] } },
+          select: SNAPSHOT_SELECT
+        },
         reviewRule: {
           select: {
             id: true,
@@ -151,7 +167,6 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
           select: {
             name: true,
             tagKeys: true,
-            versions: { orderBy: { version: 'desc' }, take: 1, select: { createdAt: true } },
             user: {
               select: {
                 id: true,
@@ -166,45 +181,49 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
         }
       }
     })
-    return rows.map(({ bot, review, reviewRule, ...profile }) => ({
-      botId: profile.botId,
-      name: bot.name,
-      owner: { id: bot.user.id, email: bot.user.email, name: bot.user.name },
-      ownerFacts: {
-        active: bot.user.access === USER_ACCESS.Active,
-        deleting: bot.user.deletion !== null,
-        mayPublish: bot.user.mayPublish,
-        named: bot.user.name !== null
-      },
-      tags: bot.tagKeys,
-      published: profile.published,
-      publishedAt: profile.publishedAt,
-      anonymous: profile.anonymous,
-      blockedAt: profile.blockedAt,
-      blockedReason: profile.blockedReason,
-      promotedOrder: profile.promotedOrder,
-      landingOrder: profile.landingOrder,
-      review: reviewOf(review),
-      reviewReason: profile.reviewReason,
-      reviewBasis: basisOf(profile.reviewBasis),
-      reviewRule:
-        reviewRule === null
-          ? null
-          : {
-              id: reviewRule.id,
-              tags: reviewRule.tags
-                .map(({ tag }) => ({ id: tag.id, title: tag.title, colour: userTagColourSchema.parse(tag.colour) }))
-                .sort((first, second) => first.title.localeCompare(second.title))
-            },
-      reviewAskedAt: profile.reviewAskedAt,
-      reviewedAt: profile.reviewedAt,
-      changedSinceApproval:
-        reviewOf(review) === BOT_REVIEW_STATE.Approved &&
-        profile.reviewedAt !== null &&
-        ((profile.editedAt !== null && profile.editedAt > profile.reviewedAt) ||
-          bot.name !== profile.reviewedName ||
-          (bot.versions[0] !== undefined && bot.versions[0].createdAt > profile.reviewedAt))
-    }))
+    return rows.map(({ bot, review, reviewRule, snapshots: rowsOf, ...profile }) => {
+      const snapshots = snapshotsOf(rowsOf)
+      return {
+        botId: profile.botId,
+        name: bot.name,
+        owner: { id: bot.user.id, email: bot.user.email, name: bot.user.name },
+        ownerFacts: {
+          active: bot.user.access === USER_ACCESS.Active,
+          deleting: bot.user.deletion !== null,
+          mayPublish: bot.user.mayPublish,
+          named: bot.user.name !== null
+        },
+        tags: bot.tagKeys,
+        published: profile.published,
+        publishedAt: profile.publishedAt,
+        anonymous: profile.anonymous,
+        blockedAt: profile.blockedAt,
+        blockedReason: profile.blockedReason,
+        promotedOrder: profile.promotedOrder,
+        landingOrder: profile.landingOrder,
+        review: reviewOf(review),
+        reviewReason: profile.reviewReason,
+        reviewBasis: basisOf(profile.reviewBasis),
+        reviewRule:
+          reviewRule === null
+            ? null
+            : {
+                id: reviewRule.id,
+                tags: reviewRule.tags
+                  .map(({ tag }) => ({ id: tag.id, title: tag.title, colour: userTagColourSchema.parse(tag.colour) }))
+                  .sort((first, second) => first.title.localeCompare(second.title))
+              },
+        reviewAskedAt: profile.reviewAskedAt,
+        reviewedAt: profile.reviewedAt,
+        changedSinceApproval:
+          reviewOf(review) === BOT_REVIEW_STATE.Approved &&
+          profile.reviewedAt !== null &&
+          snapshots.waiting === null &&
+          snapshots.public !== null &&
+          snapshots.public.madeAt > profile.reviewedAt,
+        snapshots
+      }
+    })
   }
 
   async figures(): Promise<AdminLibraryFigures> {
@@ -245,60 +264,97 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
     return this.setPlace(botId, 'landingOrder', order, at)
   }
 
-  async approve(botId: string, at: Date, seen: Date): Promise<ReviewWrite> {
-    const [record] = await this.records([botId])
-    if (record === undefined) return REVIEW_WRITE.Missing
-    if (record.review === BOT_REVIEW_STATE.None) return REVIEW_WRITE.NotWaiting
-    // An approved bot that is not marked as changed has nothing to approve or to look at again
-    if (record.review === BOT_REVIEW_STATE.Approved && !record.changedSinceApproval) return REVIEW_WRITE.Unchanged
-    // What the admin read is what is approved: a bot that its user changed after the admin read it (the profile, the pictures, the settings, the
-    // name) or that another admin decided on meanwhile is not approved unseen, and is read again
-    const bot = await this.database.bot.findFirst({
-      where: { id: botId, deletedAt: null },
-      select: {
-        name: true,
-        updatedAt: true,
-        profile: { select: { updatedAt: true } },
-        versions: { where: { version: { gt: 0 } }, orderBy: { version: 'desc' }, take: 1, select: { createdAt: true } }
+  async approve(botId: string, at: Date, read: AdminRead): Promise<ReviewDecided> {
+    return this.decide(botId, async (transaction, profile, snapshots, keysOfSnapshot) => {
+      const { waiting, public: current } = snapshots
+      // What the admin read is what is approved: another snapshot, or a decision that another admin made since, is not decided on unread
+      if (!isWhatWasRead(profile, snapshots, read)) return { write: REVIEW_WRITE.Stale, released: [] }
+      if (waiting !== null) {
+        const released = current === null ? [] : keysOfSnapshot(current.id)
+        if (current !== null) await transaction.botSnapshot.update({ where: { id: current.id }, data: EARLIER })
+        await transaction.botSnapshot.update({ where: { id: waiting.id }, data: { status: SNAPSHOT_STATUS.Public } })
+        await transaction.botProfile.update({
+          where: { botId },
+          data: {
+            review: BOT_REVIEW_STATE.Approved,
+            reviewReason: null,
+            updateReason: null,
+            reviewedAt: at,
+            everPublic: true,
+            updatedAt: at
+          }
+        })
+        return { write: REVIEW_WRITE.Approved, released }
       }
-    })
-    if (bot === null) return REVIEW_WRITE.Missing
-    const changedAfter = [bot.updatedAt, bot.profile?.updatedAt, bot.versions[0]?.createdAt].some(
-      (moment) => moment !== undefined && moment > seen
-    )
-    if (changedAfter) return REVIEW_WRITE.Stale
-    const decided = await this.database.botProfile.updateMany({
-      where: {
-        botId,
-        published: true,
-        updatedAt: { lte: seen },
-        review: { in: [BOT_REVIEW_STATE.Waiting, BOT_REVIEW_STATE.Rejected, BOT_REVIEW_STATE.Approved] }
-      },
-      data: {
-        review: BOT_REVIEW_STATE.Approved,
-        reviewReason: null,
-        reviewedAt: at,
-        reviewedName: bot.name,
-        updatedAt: at
+      // An approved bot whose snapshot was updated with no review: looked at again, so that only an update after this one is marked
+      if (profile.review !== BOT_REVIEW_STATE.Approved || current === null) {
+        return { write: REVIEW_WRITE.NotWaiting, released: [] }
       }
+      if (profile.reviewedAt === null || current.madeAt <= profile.reviewedAt) {
+        return { write: REVIEW_WRITE.Unchanged, released: [] }
+      }
+      await transaction.botProfile.update({ where: { botId }, data: { reviewedAt: at, updatedAt: at } })
+      return { write: REVIEW_WRITE.Looked, released: [] }
     })
-    if (decided.count === 0) return REVIEW_WRITE.Stale
-    // Looked at again: the approval is renewed as of now, so that only a change after this one is marked
-    return record.review === BOT_REVIEW_STATE.Approved ? REVIEW_WRITE.Looked : REVIEW_WRITE.Approved
   }
 
-  async reject(botId: string, reason: string, at: Date): Promise<ReviewWrite> {
-    const decided = await this.database.botProfile.updateMany({
-      where: { botId, published: true, bot: { deletedAt: null }, review: BOT_REVIEW_STATE.Waiting },
-      data: { review: BOT_REVIEW_STATE.Rejected, reviewReason: reason, reviewedAt: at, updatedAt: at }
+  async reject(botId: string, reason: string, at: Date, read: AdminRead): Promise<ReviewDecided> {
+    return this.decide(botId, async (transaction, profile, snapshots, keysOfSnapshot) => {
+      const { waiting, public: current } = snapshots
+      if (!isWhatWasRead(profile, snapshots, read)) return { write: REVIEW_WRITE.Stale, released: [] }
+      if (waiting !== null && current !== null) {
+        // An update: it is dropped, the public snapshot stays public, and its user reads the reason
+        await transaction.botSnapshot.delete({ where: { id: waiting.id } })
+        await transaction.botProfile.update({ where: { botId }, data: { updateReason: reason, updatedAt: at } })
+        return { write: REVIEW_WRITE.Rejected, released: keysOfSnapshot(waiting.id) }
+      }
+      if (waiting !== null && profile.review === BOT_REVIEW_STATE.Waiting) {
+        // A publishing that no admin read: the bot is not public until its user asks again; its snapshot stays, for the admin to read
+        await transaction.botProfile.update({
+          where: { botId },
+          data: { review: BOT_REVIEW_STATE.Rejected, reviewReason: reason, reviewedAt: at, updatedAt: at }
+        })
+        return { write: REVIEW_WRITE.Rejected, released: [] }
+      }
+      return {
+        write: profile.review === BOT_REVIEW_STATE.Rejected ? REVIEW_WRITE.Unchanged : REVIEW_WRITE.NotWaiting,
+        released: []
+      }
     })
-    if (decided.count > 0) return REVIEW_WRITE.Rejected
-    const found = await this.database.botProfile.findFirst({
-      where: { botId, bot: { deletedAt: null } },
-      select: { review: true }
+  }
+
+  /**
+   * A decision on a review, made with the profile locked: it is made against the snapshots as they are at that moment, one after the other with an
+   * update of the user's and with another admin's decision.
+   */
+  private async decide(
+    botId: string,
+    act: (
+      transaction: Prisma.TransactionClient,
+      profile: { review: BotReviewState; reviewedAt: Date | null },
+      snapshots: ReturnType<typeof snapshotsOf>,
+      keysOfSnapshot: (id: string) => string[]
+    ) => Promise<ReviewDecided>
+  ): Promise<ReviewDecided> {
+    return this.database.$transaction(async (transaction) => {
+      const [held] = await transaction.$queryRaw<{ review: string; reviewed_at: Date | null }[]>`
+        select p.review, p.reviewed_at
+        from bot_profiles p join bots b on b.id = p.bot_id
+        where p.bot_id = ${botId}::uuid and p.published and b.deleted_at is null
+        for update of p`
+      if (held === undefined) return { write: REVIEW_WRITE.Missing, released: [] }
+      const rows = await transaction.botSnapshot.findMany({
+        where: { botId, status: { in: [SNAPSHOT_STATUS.Public, SNAPSHOT_STATUS.Waiting] } },
+        select: SNAPSHOT_SELECT
+      })
+      const decided = await act(
+        transaction,
+        { review: reviewOf(held.review), reviewedAt: held.reviewed_at },
+        snapshotsOf(rows),
+        (id) => keysOf(rows.find((row) => row.id === id) ?? { imageKey: null, coverImageKey: null })
+      )
+      return { ...decided, released: await unusedImageKeys(transaction, decided.released) }
     })
-    if (found === null) return REVIEW_WRITE.Missing
-    return reviewOf(found.review) === BOT_REVIEW_STATE.Rejected ? REVIEW_WRITE.Unchanged : REVIEW_WRITE.NotWaiting
   }
 
   async ownerOf(botId: string): Promise<string | null> {

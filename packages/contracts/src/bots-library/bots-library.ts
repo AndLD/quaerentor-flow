@@ -32,6 +32,47 @@ export const PUBLISH_BLOCK = {
 } as const
 export type PublishBlock = (typeof PUBLISH_BLOCK)[keyof typeof PUBLISH_BLOCK]
 
+/**
+ * What a bot's settings differ in from its snapshot in the library (I-199), as the names of the places of the page: what the button "Update in the
+ * library" would change. `other` is a change of the settings that no place above names.
+ */
+export const LIBRARY_DIFFERENCE = {
+  Name: 'name',
+  Tags: 'tags',
+  Description: 'description',
+  Image: 'image',
+  Cover: 'cover',
+  Language: 'language',
+  Gathers: 'gathers',
+  Topics: 'topics',
+  Words: 'words',
+  Exclusions: 'exclusions',
+  Notes: 'notes',
+  Schedule: 'schedule',
+  Limits: 'limits',
+  Templates: 'templates',
+  Requests: 'requests',
+  Sources: 'sources',
+  Other: 'other'
+} as const
+export type LibraryDifference = (typeof LIBRARY_DIFFERENCE)[keyof typeof LIBRARY_DIFFERENCE]
+export const libraryDifferenceSchema = z.enum(LIBRARY_DIFFERENCE)
+
+/** Where a bot's snapshot stands (I-199), as its owner reads it. */
+export const snapshotStateSchema = z.object({
+  /** When the snapshot that everyone reads was made; none while the bot has none (not published, or waiting for its first review). */
+  publicAt: z.iso.datetime().nullable(),
+  /** When the snapshot that waits for an admin was made: the first publishing, or an update; none when nothing waits. */
+  waitingAt: z.iso.datetime().nullable(),
+  /** What the bot as it is saved differs in from its newest snapshot (the one that waits, else the public one); empty when it is up to date. */
+  differences: z.array(libraryDifferenceSchema),
+  /** The reason an admin gave when they rejected the last update, which leaves the public snapshot public; none otherwise. */
+  rejectedReason: z.string().nullable(),
+  /** How many posts of the bot since it was published are not shown, because they were made with settings that are not published. */
+  hiddenRuns: z.number().int().nonnegative()
+})
+export type SnapshotState = z.infer<typeof snapshotStateSchema>
+
 /** A bot's public profile as its owner sees it, with what the admins set beside it. */
 export const botProfileSchema = z.object({
   botId: z.uuid(),
@@ -67,7 +108,11 @@ export const botProfileSchema = z.object({
   /** The name the page would show as the author's: the account's name, never its email; none when the user has none. */
   authorName: z.string().nullable(),
   /** Whether the service keeps files: with no file storage no image can be set, and the page offers the colours alone (task 25.2). */
-  imagesAvailable: z.boolean()
+  imagesAvailable: z.boolean(),
+  /** The public page shows no history of runs (I-199); it holds at once. */
+  hideRuns: z.boolean(),
+  /** The snapshot of the bot in the library and what differs from it (I-199): the description and the pictures above are of the bot as it is saved, not of the snapshot. */
+  snapshot: snapshotStateSchema
 })
 export type BotProfile = z.infer<typeof botProfileSchema>
 
@@ -87,7 +132,9 @@ export const updateBotProfileSchema = z
     anonymous: z.boolean().optional(),
     description: z.string().trim().max(MAX_PROFILE_DESCRIPTION_LENGTH).optional(),
     /** A colour of the list, or none to take the colour away. */
-    coverColor: coverColor.nullable().optional()
+    coverColor: coverColor.nullable().optional(),
+    /** Hide the history of runs from the public page; it holds at once and needs no update of the snapshot (I-199). */
+    hideRuns: z.boolean().optional()
   })
   .refine((change) => Object.keys(change).length > 0, 'Change at least one value')
 export type UpdateBotProfile = z.infer<typeof updateBotProfileSchema>
@@ -123,7 +170,7 @@ export const publicTemplateSchema = z.object({
 })
 export type PublicTemplate = z.infer<typeof publicTemplateSchema>
 
-/** The settings of a bot that may be shown to everyone. */
+/** The settings of a bot that may be shown to everyone (the snapshot's, I-199). */
 export const publicSettingsSchema = z.object({
   /** What the bot gathers, in the owner's words. */
   gathers: z.string(),
@@ -185,12 +232,17 @@ export const publicRunSchema = z.object({
   found: z.number().int().nonnegative(),
   taken: z.number().int().nonnegative(),
   /** The messages of the post that a channel got, in Telegram's HTML cleaned to what the page may show: the formatting, and links to web pages only. */
-  post: z.array(z.string())
+  post: z.array(z.string()),
+  /** The run was made with the settings of an earlier snapshot, not with those that the page shows (I-199). */
+  earlier: z.boolean()
 })
 export type PublicRun = z.infer<typeof publicRunSchema>
 
-/** The last few runs of a public bot that published a post, the newest first. */
-export const publicBotRunsSchema = z.object({ runs: z.array(publicRunSchema) })
+/**
+ * The last few runs of a public bot that published a post, the newest first: only those made with settings that were published (I-199). When the
+ * author hides the history, there are none and `hidden` says why.
+ */
+export const publicBotRunsSchema = z.object({ runs: z.array(publicRunSchema), hidden: z.boolean() })
 export type PublicBotRuns = z.infer<typeof publicBotRunsSchema>
 
 /** How many bots one question of the likes may name: a page of the library holds this many cards. */

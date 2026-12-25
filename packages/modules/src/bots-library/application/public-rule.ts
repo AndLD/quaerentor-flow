@@ -20,6 +20,8 @@ export interface BotFacts {
   readonly blocked: boolean
   readonly review: BotReviewState
   readonly anonymous: boolean
+  /** The bot has a snapshot that everyone reads (I-199): the library shows nothing else of it. */
+  readonly snapshot: boolean
   readonly owner: OwnerFacts
 }
 
@@ -42,7 +44,7 @@ export function publishObstacle(facts: BotFacts): PublishBlock | null {
 
 /**
  * **When a bot is public** (task 25.1), the one rule that every page and endpoint of the bots library reads: its user published it, it is
- * not deleted and not blocked, it does not wait for a review and was not rejected in one, and its user may publish and is not blocked.
+ * not deleted and not blocked, it does not wait for a review and was not rejected in one, it has a public snapshot (I-199), and its user may publish and is not blocked.
  * A user who is being deleted takes their bots out too, and a bot that names its author needs an author with a name: an email never takes
  * the place of one.
  *
@@ -50,6 +52,10 @@ export function publishObstacle(facts: BotFacts): PublishBlock | null {
  */
 export function isPublic(facts: BotFacts): boolean {
   return (
-    facts.published && !facts.deleted && SEEN_REVIEW_STATES.includes(facts.review) && publishObstacle(facts) === null
+    facts.published &&
+    !facts.deleted &&
+    facts.snapshot &&
+    SEEN_REVIEW_STATES.includes(facts.review) &&
+    publishObstacle(facts) === null
   )
 }

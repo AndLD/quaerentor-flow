@@ -21,13 +21,25 @@ export class PrismaReviewSettingsStore implements ReviewSettingsStore {
       this.database.botReviewSettings.findUnique({ where: { id: SETTINGS_ID } }),
       this.database.botReviewRule.findMany({
         orderBy: [{ position: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
-        select: { id: true, review: true, tags: { select: { tagId: true }, orderBy: { tagId: 'asc' } } }
+        select: {
+          id: true,
+          review: true,
+          reviewUpdates: true,
+          tags: { select: { tagId: true }, orderBy: { tagId: 'asc' } }
+        }
       })
     ])
     return {
       unpaid: row?.unpaid ?? false,
+      unpaidUpdates: row?.unpaidUpdates ?? false,
       paid: row?.paid ?? false,
-      rules: rules.map(({ id, review, tags }) => ({ id, review, tagIds: tags.map(({ tagId }) => tagId) })),
+      paidUpdates: row?.paidUpdates ?? false,
+      rules: rules.map(({ id, review, reviewUpdates, tags }) => ({
+        id,
+        review,
+        reviewUpdates,
+        tagIds: tags.map(({ tagId }) => tagId)
+      })),
       updatedAt: row?.updatedAt ?? null
     }
   }
@@ -41,8 +53,21 @@ export class PrismaReviewSettingsStore implements ReviewSettingsStore {
         if ((row?.updated_at.getTime() ?? null) !== (basedOn?.getTime() ?? null)) return REVIEW_SAVE.Stale
         await transaction.botReviewSettings.upsert({
           where: { id: SETTINGS_ID },
-          create: { id: SETTINGS_ID, unpaid: settings.unpaid, paid: settings.paid, updatedAt: at },
-          update: { unpaid: settings.unpaid, paid: settings.paid, updatedAt: at }
+          create: {
+            id: SETTINGS_ID,
+            unpaid: settings.unpaid,
+            unpaidUpdates: settings.unpaidUpdates,
+            paid: settings.paid,
+            paidUpdates: settings.paidUpdates,
+            updatedAt: at
+          },
+          update: {
+            unpaid: settings.unpaid,
+            unpaidUpdates: settings.unpaidUpdates,
+            paid: settings.paid,
+            paidUpdates: settings.paidUpdates,
+            updatedAt: at
+          }
         })
         const kept = settings.rules.map(({ id }) => id)
         // A rule taken out leaves the bots that came to wait by it waiting (their rule is then none)
@@ -50,8 +75,15 @@ export class PrismaReviewSettingsStore implements ReviewSettingsStore {
         for (const [position, rule] of settings.rules.entries()) {
           await transaction.botReviewRule.upsert({
             where: { id: rule.id },
-            create: { id: rule.id, position, review: rule.review, createdAt: at, updatedAt: at },
-            update: { position, review: rule.review, updatedAt: at }
+            create: {
+              id: rule.id,
+              position,
+              review: rule.review,
+              reviewUpdates: rule.reviewUpdates,
+              createdAt: at,
+              updatedAt: at
+            },
+            update: { position, review: rule.review, reviewUpdates: rule.reviewUpdates, updatedAt: at }
           })
           // The tags are written again; a tag that is gone refuses the row by its key, and the whole save with it
           await transaction.botReviewRuleTag.deleteMany({ where: { ruleId: rule.id } })

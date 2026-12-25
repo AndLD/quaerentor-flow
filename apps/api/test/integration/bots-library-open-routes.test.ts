@@ -56,7 +56,10 @@ const NEVER = [
   'bank.gov.ua',
   'fixedItems',
   'secretHeaders',
-  'tokens'
+  'tokens',
+  // A source that the author marked private (I-197): its address, its name and any word of its being there
+  'hidden-source.example',
+  'HiddenSourceName'
 ]
 
 type Section = { text?: string; [key: string]: unknown }
@@ -255,6 +258,39 @@ describe('the open routes of the bots library, over a bot whose every value is m
       }
     })
 
+    // Two sources that an admin approved, one of them marked private by the author (I-197): the open routes show the first and say nothing of the other
+    await database.libraryEntry.createMany({
+      data: [
+        ['Shown source', 'shown-source.example'],
+        ['HiddenSourceName', 'hidden-source.example']
+      ].map(([name, address]) => ({
+        id: crypto.randomUUID(),
+        kind: 'domain',
+        address: String(address),
+        name: String(name),
+        visibility: 'approved',
+        addedBy: ANN.id,
+        createdAt: at,
+        updatedAt: at
+      }))
+    })
+    const entries = await database.libraryEntry.findMany({
+      where: { address: { in: ['shown-source.example', 'hidden-source.example'] } },
+      select: { id: true }
+    })
+    await database.libraryUse.createMany({
+      data: entries.map(({ id }) => ({ botId: bot.id, entryId: id, createdAt: at }))
+    })
+    const marked = await call(ANN, 'POST', `/bots/${bot.id}/sources/marks`, {
+      kind: 'domain',
+      address: 'hidden-source.example',
+      private: true
+    })
+    expect(marked.status).toBe(200)
+    expect(marked.text).toContain('hidden-source.example')
+    // What the library shows follows the next update of the bot there (I-199)
+    expect((await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(200)
+
     // The owner's own page of the bot holds the private values, so that their absence below is the routes' and not the test's
     const own = await call(ANN, 'GET', `/bots/${bot.id}`)
     expect([...own.text.matchAll(PRIVATE)].length).toBeGreaterThan(5)
@@ -278,6 +314,12 @@ describe('the open routes of the bots library, over a bot whose every value is m
       expect({ place, seen: seen.has(place) }).toEqual({ place, seen: true })
     }
     expect(seen.has('configuration.topics.*.note')).toBe(true)
+    // The other source is on the page, so that the absence of the private one is a choice of the page and not an empty list
+    expect(
+      read.some(
+        ({ route, text }) => route.endsWith(`GET /bots-library/bots/${bot.id}`) && text.includes('shown-source.example')
+      )
+    ).toBe(true)
   })
 
   it('names nobody of a bot published anonymously, at any route, though its author has a name', async () => {
@@ -318,6 +360,10 @@ describe('the open routes of the bots library, over a bot whose every value is m
     expect(copy.configuration.destinations).toEqual([])
     expect(copy.configuration.topics.flatMap(({ fixedItems }) => fixedItems)).toEqual([])
     expect(copy.configuration.exclude).toEqual([])
+    // The copy takes the source that the page shows, and none that its author marked private
+    const copiedSources = await call(BOB, 'GET', `/bots/${botId}/sources`)
+    expect(copiedSources.text).toContain('shown-source.example')
+    expect(copiedSources.text).not.toContain('hidden-source.example')
     for (const word of [
       ...NEVER.filter((word) => word !== 'fixedItems' && word !== 'tokens'),
       'ann@example.com',

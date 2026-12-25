@@ -4,69 +4,75 @@ import type { JSX } from 'react'
 import { SelectField } from '@/components/account/select-field'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
-import { type RequestDraft, secretNameOf, type SecretValues } from '@/lib/bots/items-draft'
-import { linesOf } from '@/lib/forms/lines'
+import { type RequestDraft, secretNamesOfRequestDraft, type SecretValues } from '@/lib/bots/items-draft'
+import { SecretValueField } from './secret-value-field'
 import type { PartError } from './use-item-errors'
 
-/** The keys of the headers that a request names as secret: written only, a saved one shown by its hint. */
+/** The secrets that a request uses: a value to give or to replace for each, and a word at once for those that have none. */
 function SecretInputs({
-  itemKey,
+  botId,
   request,
   saved,
   typed,
-  onType
+  onType,
+  onSaved
 }: {
-  itemKey: string
+  botId: string
   request: RequestDraft
   saved: readonly RequestSecretStatus[]
   typed: SecretValues
   onType: (name: string, value: string) => void
+  onSaved: (status: RequestSecretStatus) => void
 }): JSX.Element {
   const t = useTranslations('Bots.items')
+  const names = secretNamesOfRequestDraft(request)
+  const missing = names.filter((name) => !saved.some((secret) => secret.name === name))
   return (
     <>
-      {linesOf(request.secretHeaders).map((header) => {
-        const name = secretNameOf(itemKey, request.id, header)
-        const hint = saved.find((secret) => secret.name === name)?.hint
-        return (
-          <TextField
-            key={name}
-            name="secret"
-            type="password"
-            autoComplete="off"
-            label={t('secret', { header })}
-            hint={hint === undefined ? t('secretUnset') : t('secretSaved', { hint })}
-            value={typed[name] ?? ''}
-            onChange={(event) => {
-              onType(name, event.target.value)
-            }}
-          />
-        )
-      })}
+      {missing.length > 0 && (
+        <p role="status" className="text-sm text-destructive">
+          {t('secretNeeded', { names: missing.join(', ') })} {t('secretMissing', { names: missing.join(', ') })}
+        </p>
+      )}
+      {names.map((name) => (
+        <SecretValueField
+          key={name}
+          botId={botId}
+          name={name}
+          saved={saved.find((secret) => secret.name === name)}
+          typed={typed[name] ?? ''}
+          onType={(value) => {
+            onType(name, value)
+          }}
+          onSaved={onSaved}
+        />
+      ))}
     </>
   )
 }
 
 /** The form of one request of an item to an outside API. */
 export function RequestFields({
-  itemKey,
+  botId,
   request,
   saved,
   typed,
   errorOf,
   onType,
+  onSaved,
   onChange
 }: {
-  itemKey: string
+  botId: string
   request: RequestDraft
   saved: readonly RequestSecretStatus[]
   typed: SecretValues
   errorOf: PartError
   onType: (name: string, value: string) => void
+  onSaved: (status: RequestSecretStatus) => void
   onChange: (request: RequestDraft) => void
 }): JSX.Element {
   const t = useTranslations('Bots.items')
-  const area = (name: 'query' | 'body' | 'headers' | 'secretHeaders'): JSX.Element => (
+  const area = (name: 'query' | 'body' | 'headers'): JSX.Element => (
     <TextAreaField
       name={name}
       label={t(name === 'query' ? 'requestQuery' : name)}
@@ -108,8 +114,7 @@ export function RequestFields({
       {area('query')}
       {request.method === API_METHOD.Post && area('body')}
       {area('headers')}
-      {area('secretHeaders')}
-      <SecretInputs itemKey={itemKey} request={request} saved={saved} typed={typed} onType={onType} />
+      <SecretInputs botId={botId} request={request} saved={saved} typed={typed} onType={onType} onSaved={onSaved} />
     </div>
   )
 }

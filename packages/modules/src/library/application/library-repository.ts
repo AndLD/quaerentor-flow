@@ -16,6 +16,8 @@ export interface NewLibraryEntry {
 export interface BotEntry {
   readonly entry: LibraryEntry
   readonly found: boolean
+  /** The bot's user keeps its use of the entry from the public (I-197); an entry that is private itself is kept so as well. */
+  readonly private: boolean
 }
 
 /** The store of the library. */
@@ -34,6 +36,10 @@ export interface LibraryRepository {
   usesOf(botId: string): Promise<BotEntry[]>
   /** Puts one entry into the bot's set, and leaves the rest of the set as it is. */
   addUse(botId: string, entryId: string, at: Date): Promise<void>
+  /** Switches the mark "private" of the bot's use of an entry (I-197). */
+  setUsePrivate(botId: string, entryId: string, isPrivate: boolean): Promise<void>
+  /** Makes a pending entry private: nothing when it was reviewed or is private already (I-197). */
+  makePrivate(id: string, at: Date): Promise<void>
   /** Takes entries from the bot's set, those its runs found too, which may find them again. */
   stopUsing(botId: string, entryIds: readonly string[]): Promise<void>
   /** Gives a copy of a bot the set of its original, with what is known of each entry. */

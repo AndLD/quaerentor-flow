@@ -2,6 +2,7 @@ import { largeLimits } from '../support/plans/no-limits.js'
 import { createUser } from '../support/accounts/create-user.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
 import { BotSecrets, Bots, RequestSecrets } from '../../src/bots/index.js'
+import { PrismaBotDraftRepository } from '../../src/bots/infrastructure/prisma-bot-draft-repository.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
 import { PrismaRequestSecretRepository } from '../../src/bots/infrastructure/prisma-request-secret-repository.js'
@@ -22,7 +23,7 @@ const BOT_ID = '00000000-0000-4000-8000-0000000000c1'
 const KEY = 'key-of-the-api-5678'
 const at = new Date('2026-12-12T10:00:00Z')
 
-describe('the secret headers of the data requests in the store', () => {
+describe('the secrets of the data requests in the store', () => {
   let database: Database
   let drop: () => Promise<void>
 
@@ -39,7 +40,7 @@ describe('the secret headers of the data requests in the store', () => {
     await drop()
   })
 
-  it('are saved, opened by the runner, moved by a rotation, and replaced by a later save', async () => {
+  it('are saved, opened by the runner, moved by a rotation, replaced and taken away', async () => {
     const clock = { now: () => at }
     const bots = new Bots(
       new PrismaBotRepository(database),
@@ -54,33 +55,35 @@ describe('the secret headers of the data requests in the store', () => {
         ...topic,
         fixedItems: topic.fixedItems.map((item) =>
           item.kind === 'api'
-            ? { ...item, requests: item.requests.map((request) => ({ ...request, secretHeaders: ['X-Key'] })) }
+            ? {
+                ...item,
+                requests: item.requests.map((request) => ({ ...request, headers: { 'X-Key': '{secret:X_KEY}' } }))
+              }
             : item
         )
       }))
     }
     await bots.create(ANN, { name: 'Keyed', configuration })
     const store = new PrismaRequestSecretRepository(database)
-    const target = { itemId: 'nbu-rates', requestId: 'usd', header: 'X-Key' }
+    const drafts = new PrismaBotDraftRepository(database)
+    const secretsOf = (cipher: FakeCipher): RequestSecrets => new RequestSecrets(bots, store, cipher, clock, drafts)
 
-    expect(
-      (await new RequestSecrets(bots, store, new FakeCipher('old'), clock).save(ANN, BOT_ID, target, KEY)).ok
-    ).toBe(true)
-    const secrets = new RequestSecrets(bots, store, new FakeCipher('old'), clock)
+    expect((await secretsOf(new FakeCipher('old')).save(ANN, BOT_ID, 'X_KEY', KEY)).ok).toBe(true)
+    const secrets = secretsOf(new FakeCipher('old'))
     expect(await secrets.list(ANN, BOT_ID)).toEqual({
       ok: true,
-      value: [{ name: 'nbu-rates/usd/x-key', hint: '…5678', updatedAt: at }]
+      value: [{ name: 'X_KEY', hint: '…5678', updatedAt: at }]
     })
     expect(await secrets.list({ ...ANN, id: '00000000-0000-4000-8000-000000000000' }, BOT_ID)).toMatchObject({
       ok: false
     })
     const runner = new BotSecrets(new PrismaDestinationTokenRepository(database), store, new FakeCipher('new'))
-    expect(await runner.headerOf(BOT_ID, 'nbu-rates', 'usd', 'x-key')).toBe(KEY)
-    expect(await runner.headerOf(BOT_ID, 'nbu-rates', 'eur', 'x-key')).toBeNull()
+    expect(await runner.secretOf(BOT_ID, 'X_KEY')).toBe(KEY)
+    expect(await runner.secretOf(BOT_ID, 'OTHER')).toBeNull()
     expect(await runner.rotate('new', 5)).toBe(1)
     expect(await runner.rotate('new', 5)).toBe(0)
     const row = await database.requestSecret.findUniqueOrThrow({
-      where: { botId_name: { botId: BOT_ID, name: 'nbu-rates/usd/x-key' } }
+      where: { botId_name: { botId: BOT_ID, name: 'X_KEY' } }
     })
     expect(row).toMatchObject({ keyId: 'new', hint: '…5678', updatedAt: at })
     await store.replaceRecord(
@@ -88,7 +91,17 @@ describe('the secret headers of the data requests in the store', () => {
       'not the record'
     )
     expect(await store.recordOf(BOT_ID, row.name)).toBe(row.record)
-    await new RequestSecrets(bots, store, new FakeCipher('new'), clock).save(ANN, BOT_ID, target, 'another-key-0000')
-    expect(await runner.headerOf(BOT_ID, 'nbu-rates', 'usd', 'X-Key')).toBe('another-key-0000')
+    await secretsOf(new FakeCipher('new')).save(ANN, BOT_ID, 'X_KEY', 'another-key-0000')
+    expect(await runner.secretOf(BOT_ID, 'X_KEY')).toBe('another-key-0000')
+
+    // A request uses the name, so it stays; one that no request uses goes
+    expect(await secrets.remove(ANN, BOT_ID, 'X_KEY')).toMatchObject({ ok: false, error: { failure: 'in-use' } })
+    await secretsOf(new FakeCipher('new')).save(ANN, BOT_ID, 'UNUSED', KEY)
+    expect(await secrets.remove(ANN, BOT_ID, 'UNUSED')).toEqual({ ok: true, value: undefined })
+    expect(await runner.secretOf(BOT_ID, 'UNUSED')).toBeNull()
+    // A row of the older form is not listed
+    await store.save({ botId: BOT_ID, name: 'nbu-rates/usd/x-key', record: 'r', hint: 'h', keyId: 'old', at })
+    const listed = await secrets.list(ANN, BOT_ID)
+    expect(listed.ok ? listed.value.map((one) => one.name) : []).toEqual(['X_KEY'])
   })
 })

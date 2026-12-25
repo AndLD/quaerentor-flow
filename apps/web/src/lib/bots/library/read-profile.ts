@@ -17,7 +17,9 @@ export async function readTagSuggestions(): Promise<string[]> {
 }
 
 /** A bot of the visitor as everyone would read it in the bots library, and its last runs, also before it is published (task 25.5); nothing for a bot that is not the visitor's. */
-export async function readBotPreview(botId: string): Promise<{ bot: PublicBot; runs: PublicRun[] } | null> {
+export async function readBotPreview(
+  botId: string
+): Promise<{ bot: PublicBot; runs: PublicRun[]; historyHidden: boolean } | null> {
   const api = await createServerApi()
   const params = { params: { path: { botId } } }
   const [bot, runs] = await Promise.all([
@@ -25,8 +27,10 @@ export async function readBotPreview(botId: string): Promise<{ bot: PublicBot; r
     api.GET('/bots/{botId}/profile/preview/runs', params)
   ])
   if (bot.response.status === 404 || runs.response.status === 404) return null
+  const history = await answerOf(runs, "a bot's last runs in the bots library")
   return {
     bot: await answerOf(bot, "a bot's preview in the bots library"),
-    runs: (await answerOf(runs, "a bot's last runs in the bots library")).runs
+    runs: history.runs,
+    historyHidden: history.hidden
   }
 }

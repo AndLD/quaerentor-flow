@@ -20,7 +20,8 @@
         "Open the bot, press “Setup”, then “Bots library”.",
         "Add tags, so that others find the bot, and write a description. Choose a colour for the cover, or choose a picture for the image and for the cover.",
         "Switch on “Publish to the bots library”. The first time, the page lists what everyone will see and what no one will, and asks you to press “Publish”.",
-        "To take the bot out, switch it off: it leaves the library at once."
+        "To take the bot out, switch it off: it leaves the library at once.",
+        "A change of the bot, of its name, its tags, its description or its pictures, reaches the library only when you press “Update in the library” on the same page, which lists what differs. Where the service asks for it, an admin reads the update first, and the library goes on showing the bot as it was until they approve it."
       ],
       "closing": [
         "The page shows a preview of the bot as everyone will see it, before and after you publish. If the service asks for a review, the page says that an admin reads the bot first."
@@ -30,6 +31,7 @@
       "heading": "3. What everyone sees, and what no one does",
       "items": [
         "Everyone sees the bot’s name, tags, description and pictures, its topics with their words and queries, its schedule, the lines of its post and the sources of the shared library that it reads.",
+        "The library shows the bot as it was when you published it or last pressed “Update in the library”; its last posts are shown only when they were made with settings that you published, and a post of an earlier version is marked so. You may hide the whole history of runs on the same page; it holds at once.",
         "Everyone sees its last posts as your channel got them, those of a private channel too, with the news of your own sources that stand in them. Put no personal data in the topics or the posts of a bot that you publish.",
         "Your name and your avatar from your profile are shown, unless you choose “Publish anonymously”. Set a name in your profile first: an email is never shown in its place.",
         "No one sees your keys or tokens, your channels or chats, your own private sources, or your email."

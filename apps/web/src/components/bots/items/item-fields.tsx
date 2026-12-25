@@ -33,6 +33,7 @@ interface ItemProps {
   readonly sources: readonly Source[]
   readonly secrets: readonly RequestSecretStatus[]
   readonly typed: SecretValues
+  readonly onSecretSaved: (status: RequestSecretStatus) => void
   readonly errorsOf: (place: string) => PartError
   readonly onType: (name: string, value: string) => void
   readonly onChange: (item: ItemDraft) => void
@@ -50,6 +51,7 @@ function ApiFields({
   typed,
   errorsOf,
   onType,
+  onSecretSaved,
   onChange,
   opened,
   invalid,
@@ -105,10 +107,11 @@ function ApiFields({
             }}
           >
             <RequestFields
-              itemKey={item.key}
+              botId={botId}
               request={request}
               saved={secrets}
               typed={typed}
+              onSaved={onSecretSaved}
               errorOf={errorsOf(`${item.key}.requests.${String(index)}`)}
               onType={onType}
               onChange={(changed) => {

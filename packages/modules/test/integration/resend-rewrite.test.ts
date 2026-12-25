@@ -127,7 +127,7 @@ describe('a resend of a post that reached no destination (I-110)', () => {
     const records = new PrismaFixedItemRecords(database, clock)
     const sources = {
       requests: { fetch: () => Promise.resolve({ body: `[{"rate": ${rate}}]` }), textAt: () => undefined },
-      headers: { headerOf: () => Promise.resolve(null) },
+      secrets: { secretOf: () => Promise.resolve(null) },
       searchOf: () => Promise.reject(new Error('no search of a fixed item is expected'))
     }
     writing = new WritingStage(
