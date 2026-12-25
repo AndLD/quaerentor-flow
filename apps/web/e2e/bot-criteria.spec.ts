@@ -139,9 +139,12 @@ for (const language of ['uk', 'en'] as const) {
       await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByRole('status')).toHaveText(text.saved)
       const bot = await savedBot(page, id)
-      expect(bot).toMatchObject({ name: 'Renamed', version: 2 })
+      // The new name is a version of its own, which the save of the page does not mind: it changes no setting (I-202)
+      expect(bot).toMatchObject({ name: 'Renamed', version: 3 })
 
-      await page.request.put(`/api/bots/${id}`, { data: { version: 2, configuration: bot.configuration } })
+      await page.request.put(`/api/bots/${id}`, {
+        data: { version: 3, configuration: { ...bot.configuration, itemLimit: 7 } }
+      })
       await queries.fill('energy prices')
       await page.getByRole('button', { name: text.save, exact: true }).click()
       await expect(page.getByRole('alert').filter({ hasText: text.changedMeanwhile })).toBeVisible()
