@@ -11,7 +11,7 @@ reach and its own risk: a separate Telegram bot of the user's own, which the cha
 
 **Telegram's terms stand against the second and the third.** They [forbid](https://telegram.org/tos/content-licensing) the harvesting and the aggregation of its data for the development or the deployment of AI, and
 the service gives every item to a language model. The terms bind the service as well as the user, whoever's bot or account reads. So the design record comes first and stops for the owner, way 1 is built whatever it says, and ways 2 and 3 are built only
-when it says yes. Release: `0.2.9` ([releases](../../releases.md)).
+when it says yes. Release: `0.2.10` ([releases](../../releases.md)).
 
 **Execution order:** 23.1, 23.2, 23.8, 23.3, 23.4, 23.5, 23.6, 23.7: the reader server comes before the first way that reads.
 

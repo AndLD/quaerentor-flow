@@ -15,7 +15,7 @@ address, for a development environment, a fallback or anything else, until the o
 | What is free in the whole account | What this takes for an environment | Who else takes it |
 | --------------------------------- | ---------------------------------- | ----------------- |
 | Ampere: 2 OCPU and 12 GB | 1 OCPU and 6 GB (`ocpus`, `memory_gb`) | the other environment: **the sum is yours to keep**, a plan sees only its own |
-| two AMD micro VMs | none; both, when `capacity` is `micro` | the VM of 0.1.0 has one until the owner says that `0.1.1` is out of support; the other is planned for the reader of Telegram channels in `0.2.9` ([23.8](../development-plan/phases/phase-23-telegram-channels/23.8.md)) |
+| two AMD micro VMs | none; both, when `capacity` is `micro` | the VM of 0.1.0 has one until the owner says that `0.1.1` is out of support; the other is planned for the reader of Telegram channels in `0.2.10` ([23.8](../development-plan/phases/phase-23-telegram-channels/23.8.md)) |
 | 200 GB of disks | 50 GB a VM, so 100 GB while the E5 and the Ampere VM stand side by side | the VM of 0.1.0, 47 GB |
 | files: 20 GB (10 GB on a Pay As You Go account), 50,000 requests a month | the photos, small pictures | the state of Terraform |
 | two networks on a free account | one | 0.1.0 has the other one |

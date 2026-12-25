@@ -2604,3 +2604,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Replaces:** the "Left open (a leak)" of the end of I-193, now I-201. The landing page's kept card (I-194) stays open
 - **To be confirmed by the owner:** the two points that I-203 names as the orchestrator's
 - **Next step:** none is started; rows 32 (I-201, I-202) and 33 (I-203) run at the owner's word, then the stop before the cut (10c)
+
+### 2026-12-25 20:53 — decision D2: a new release `0.2.9` in this flow, steps 10d and 10e; the Telegram channels move to `0.2.10`
+- **By the owner, on 2026-12-25:** `0.2.9` holds, for now, the history of a bot's versions in the cabinet and the admin area (I-204, I-205) and French, German and Polish in the whole service (phase 26). They agreed to I-201, I-202 and I-203 with the two points that I-203 named, and nothing starts before their clear word
+- **Decided by the orchestrator:** the acceptance (16.9, step 12) comes after `0.2.9` and is of it too, as with each release that joined this flow; flow 7, with the Telegram channels, delivers `0.2.10`
+- **Open:** which changes of a bot make a version (I-202), under discussion with the owner
+- **Next step:** at the owner's clear word, rows 32 (I-201, I-202) and 33 (I-203), then the stop before the cut of `0.2.8` (10c); `0.2.9` (rows 35 to 38) follows that cut

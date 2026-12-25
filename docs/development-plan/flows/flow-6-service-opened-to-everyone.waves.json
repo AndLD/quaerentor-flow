@@ -37,6 +37,10 @@
     ["I-201", "I-202"],
     ["I-203"],
     ["10c"],
+    ["I-204", "26.1"],
+    ["I-205", "26.2", "26.3", "26.4", "26.5", "26.6"],
+    ["26.7"],
+    ["10e"],
     ["11"],
     ["12"]
   ],
@@ -159,6 +163,15 @@
     "I-200": ["modules: library notices"],
     "I-201": ["modules: public sources"],
     "I-202": ["modules: bot versions"],
-    "I-203": ["modules: library snapshot"]
+    "I-203": ["modules: library snapshot"],
+    "I-204": ["web: bot versions"],
+    "I-205": ["web: admin bot versions"],
+    "26.1": ["web: languages"],
+    "26.2": ["web: texts in French"],
+    "26.3": ["web: texts in German"],
+    "26.4": ["web: texts in Polish"],
+    "26.5": ["web: admin texts"],
+    "26.6": ["modules: post language"],
+    "26.7": ["tests: languages"]
   }
 }
