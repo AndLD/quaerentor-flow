@@ -128,7 +128,7 @@ describe('the tags on the list of the users', () => {
     press('Confirm deleting Press')
 
     expect(await screen.findByText(/A rule of the review before the bots library names this tag/)).toBeInTheDocument()
-    expect(screen.getByText('Press')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete Press' })).toBeInTheDocument()
   })
 
   it('has no filter while there is no tag, and tells so in the list of tags', () => {
