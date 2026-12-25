@@ -452,8 +452,8 @@ describe('a fixed item', () => {
     expect(itemProblems(item)).toEqual([])
     expect(secretNamesOfRequest(request as never)).toEqual(['PATH_KEY', 'API_KEY'])
     expect(secretUsesOf({ topics: [{ fixedItems: [item as never] }] })).toEqual([
-      { name: 'PATH_KEY', itemId: item['id'], requestId: 'main' },
-      { name: 'API_KEY', itemId: item['id'], requestId: 'main' }
+      { name: 'PATH_KEY', itemId: 'nbu-rates', requestId: 'main' },
+      { name: 'API_KEY', itemId: 'nbu-rates', requestId: 'main' }
     ])
     expect(itemProblems({ ...item, link: 'https://example.com/{secret:API_KEY}' })).toEqual([
       'link: has {secret:API_KEY}; a variable is {date:<format>} of yyyy, yy, MM and dd'

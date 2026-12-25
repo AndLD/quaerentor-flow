@@ -14,7 +14,7 @@ import {
   type FixedItemSearch
 } from '../../../../../src/writing/application/fixed-items/fill-fixed-items.js'
 import { LanguageModelFailed } from '../../../../../src/writing/application/language-model-failed.js'
-import { FieldType } from '../../../../../src/writing/domain/fixed-item.js'
+import { FieldType, type FixedItemsOfRun } from '../../../../../src/writing/domain/fixed-item.js'
 import { anApiFixedItem, aSearchFixedItem } from '../../../../support/writing/builders/fixed-item.js'
 import { MemoryFixedItemRecords } from '../../../../support/writing/fakes/memory-fixed-item-records.js'
 import { FakeLanguageModel } from '../../../../support/writing/fakes/fake-language-model.js'
@@ -356,16 +356,18 @@ describe('the filling of the fixed items in the writing stage', () => {
         fields: [{ name: 'USD', request: 'usd', path: rate, type: FieldType.Text }],
         text: '{USD}'
       })
-    const fillWith = (answer: string, values: Record<string, string>, log: Logger['warn'] = () => undefined) => {
+    const fillWith = (
+      answer: string,
+      values: Record<string, string>,
+      log: Logger['warn'] = () => undefined
+    ): { requests: ScriptedRequests; records: MemoryFixedItemRecords; outcome: Promise<FixedItemsOfRun> } => {
       const requests = new ScriptedRequests({ 'https://api.test/': answer })
-      const outcome = new FillFixedItems(
-        requests,
-        headers(values),
-        new FakeLanguageModel(),
-        new MemoryFixedItemRecords(),
-        { ...logger, warn: log }
-      ).fill([keyed()], bot())
-      return { requests, outcome }
+      const records = new MemoryFixedItemRecords()
+      const outcome = new FillFixedItems(requests, headers(values), new FakeLanguageModel(), records, {
+        ...logger,
+        warn: log
+      }).fill([keyed()], bot())
+      return { requests, records, outcome }
     }
     const logger: Logger = {
       debug: () => undefined,
@@ -408,6 +410,9 @@ describe('the filling of the fixed items in the writing stage', () => {
       expect((await echoed.outcome).failed).toEqual([
         { itemId: 'nbu-rates', reason: '{USD}: the answer repeats a secret of the bot' }
       ])
+      // The outcome that the run keeps holds no value either
+      expect(JSON.stringify([...(await echoed.records.ofRun('run-1')).values()])).not.toContain(KEY)
+      expect(JSON.stringify([...(await echoed.records.ofRun('run-1')).values()])).not.toContain(encodeURIComponent(KEY))
       const refused = new DataRequestRefused(DATA_REQUEST_REFUSAL.ForbiddenAddress, `host-${KEY}`)
       const warnings: unknown[] = []
       const told = fillWith('', { KEY, OTHER: 'other-value' }, (...parts) => warnings.push(parts))

@@ -93,6 +93,8 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.LimitPresetNameTaken]: 'limitPresetNameTaken',
   [API_ERROR_CODE.UserTagTitleTaken]: 'userTagTitleTaken',
   [API_ERROR_CODE.UserTagInUse]: 'userTagInUse',
+  [API_ERROR_CODE.RequestSecretInUse]: 'requestSecretInUse',
+  [API_ERROR_CODE.RequestSecretLimit]: 'requestSecretLimit',
   [API_ERROR_CODE.ReviewRuleTagMissing]: 'reviewRuleTagMissing',
   [API_ERROR_CODE.ReviewNotWaiting]: 'reviewNotWaiting',
   [API_ERROR_CODE.ProfileBusy]: 'profileBusy',
