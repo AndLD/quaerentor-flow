@@ -2640,3 +2640,29 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-202
 - **Executor:** session · **Worker:** `local_0922f74f-b499-46fe-8779-6b29fbb3acd0` (f6-r32-i-202) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
 - **Wave:** row 32
+
+### 2026-12-25 23:09 — step 10b ended: partial
+- **Unit:** I-201
+- **Status:** done, #719 (374f7cb5) merged at 22:21, its tree equal to its branch, the required checks green. No migration; an Opus review's points on what may leak were taken
+- **Decided by the worker (D1):** a source that nobody approved shows its address and never its typed name; a dead feed is shown too
+- **Not verified:** the pages by eye; the end-to-end spec ran in the CI only
+- **Left open:** three copies of a bot make an unapproved source of it "suggested" to every user, with its typed name, since the rule of three bots counts copies. It is asked at the stop before the cut
+
+### 2026-12-25 23:09 — step 10b ended: partial
+- **Unit:** I-202
+- **Status:** done, #720 (d2d14576) merged at 23:08, its tree equal to its branch, the required checks green; its branch held I-201, so its checks are those of the row together. The migration `20270102020000_bot_version_sources`
+- **Not verified:** the pages at 360 px by eye; the migration on a copy of production's data
+- **Not taken:** an issue for the older versions of a bot, which hold no sites (the worker's advice): no bot is public on production, and only a bot's first publishing would show fewer old runs; it goes into the note of the release
+
+### 2026-12-25 23:09 — decision D0: wave 32 done; wave 33 next
+- **Usage after:** 5-hour 35% (resets 2026-12-26T00:30:00Z) · weekly 22% (resets 2026-12-27T21:00:00Z); the wave used 34% and 4%, for 11 SP
+- **Worktrees:** the two of row 32 are given to the clearing; its report is in the end of row 33
+
+### 2026-12-25 23:09 — decision D0: wave 33 started: I-203
+- **Units:** I-203 (5 SP), its held session released by "Go:"
+- **Gate:** GO: at the measure of row 32 about 16% of the 5-hour window and 2% of the week, over 35% and 22%
+
+### 2026-12-25 23:09 — step 10b started
+- **Unit:** I-203
+- **Executor:** session · **Worker:** `local_f9094b8d-4e00-47c4-b322-f047ab30bf06` (f6-r33-i-203) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 33
