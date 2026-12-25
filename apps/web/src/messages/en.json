@@ -2159,7 +2159,7 @@
           "ask": "Ask for a review",
           "typed": "Everything is shown as you typed it: nothing is searched for a key, an email or an address. A key typed outside a secret would be public, so keep every key in a secret of the bot.",
           "preview": "The preview below shows all of it, as everyone will read it.",
-          "sourcesPublic": "Every source of the bot that you have not marked private is public. Mark the private ones on the page “Sources” before you publish.",
+          "sourcesPublic": "Every source of the bot that you have not marked private is public, with its address as it is saved, its query included. Mark the private ones on the page “Sources” before you publish.",
           "copy": "Whoever copies the bot gets all of it but your secrets' values, channels, private sources and history."
         },
         "anonymous": "Publish anonymously, with no name and no avatar",
