@@ -1,15 +1,11 @@
 import {
-  botSourcesSchema,
   type CreateBot,
   createBotSchema,
   DEFAULT_REVIEW_RULES,
   DESTINATION_MODE,
   DIGEST_CHANNEL,
-  googleNewsSourceOf,
   NETWORK,
   type PublicBot,
-  SOURCE_KIND,
-  type Source,
   tagKeyOf,
   tagSchema
 } from '@quaerentor/contracts'
@@ -24,20 +20,6 @@ const tagsOf = (tags: readonly string[]): string[] =>
     (tag, index) =>
       tagSchema.safeParse(tag).success && tags.findIndex((other) => tagKeyOf(other) === tagKeyOf(tag)) === index
   )
-
-/**
- * The sources of a copy: those that the page shows as the bot's own, and Google News in the bot's language when the page shows none of that kind,
- * so that a copy of a bot whose search was all private still has a way to search. The feeds are the page's, each once by its site.
- */
-function sourcesOf(bot: PublicBot): z.input<typeof botSourcesSchema> {
-  const { searchSources } = bot.settings
-  const parsed = botSourcesSchema.safeParse(searchSources)
-  const own = parsed.success ? parsed.data : null
-  if (own === null) return { sources: [googleNewsSourceOf(bot.language)] }
-  const hasSearch = own.sources.some((source) => source.kind !== SOURCE_KIND.Rss && source.enabled)
-  const sources: Source[] = hasSearch ? own.sources : [googleNewsSourceOf(bot.language), ...own.sources]
-  return { ...own, sources }
-}
 
 /**
  * The bot that a copy of a public bot is made of (task 25.6, widened by I-193): built from the public view and from nothing else, so that what the page
@@ -68,7 +50,7 @@ export function copiedDraftOf(bot: PublicBot): z.input<typeof createBotSchema> {
       include: settings.include,
       exclude: settings.exclude,
       languageNotes: settings.languageNotes,
-      sources: sourcesOf(bot),
+      sources: settings.searchSources,
       schedule: { times: settings.schedule.times },
       lookBackHours: settings.lookBackHours,
       itemLimit: settings.itemLimit,

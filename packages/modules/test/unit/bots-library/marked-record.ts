@@ -2,6 +2,7 @@ import { type BotConfiguration, COVER_COLOR } from '@quaerentor/contracts'
 import type { PublicBotRecord } from '../../../src/bots-library/application/public-view.js'
 import { liveContentOf } from '../../../src/bots-library/application/snapshot-content.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
+import { viewOf } from '../../support/sources-view.js'
 
 // A bot whose every value is marked by the place it stands in, and the list of the places that the public may be shown (task 25.1): the tests of the
 // public view and of the copy of a public bot (task 25.6) read what comes out of them by these marks.
@@ -19,21 +20,42 @@ function marked(value: unknown, path: string, numbers: Map<number, string>): unk
   }
   if (Array.isArray(value)) return value.map((each, index) => marked(each, `${path}.${String(index)}`, numbers))
   if (typeof value === 'object' && value !== null) {
+    // The kind of a source or of a fixed item tells which fields it has, so the view reads it: it stays what it is
+    const reads = (key: string): boolean => key === 'kind' && !path.endsWith('.media')
     return Object.fromEntries(
-      Object.entries(value).map(([key, each]) => [key, marked(each, `${path}.${key}`, numbers)])
+      Object.entries(value).map(([key, each]) => [key, reads(key) ? each : marked(each, `${path}.${key}`, numbers)])
     )
   }
   return value
 }
 
-/** The configuration of the owner's bot with every kind of field that a bot may have: a note, a part, a media, tags. */
+/** The configuration of the owner's bot with every kind of field that a bot may have: a note, a part, limits, requests with headers and a body, a search item, a media, tags. */
 export function fullConfiguration(): Record<string, unknown> {
   const base = structuredClone(ownerConfiguration) as unknown as Record<string, unknown>
   const topics = base['topics'] as Record<string, unknown>[]
+  topics[0] = { ...topics[0], itemLimit: 4 }
+  const items = (topics[0]?.['fixedItems'] ?? []) as Record<string, unknown>[]
+  const api = items.find(({ kind }) => kind === 'api') as { requests: Record<string, unknown>[] } | undefined
+  if (api === undefined) throw new Error('the fixture has a data request')
+  api.requests[0] = { ...api.requests[0], method: 'POST', headers: { 'X-Key': '{secret:KEY}' }, body: { a: 'b' }, query: { q: '1' } }
+  items.push({
+    kind: 'search',
+    id: 'search-item',
+    position: 2,
+    text: '{a}',
+    subject: ['a subject'],
+    query: 'a query',
+    description: 'a description',
+    sources: ['rss'],
+    lookBackHours: 12,
+    fields: [{ name: 'a', type: 'text', description: 'a field', maxLength: 50 }]
+  })
   topics[1] = { ...topics[1], note: 'a note', itemLimit: 5, parts: [{ id: 'part', name: 'a part' }] }
   const destination = (base['destinations'] as { template: Record<string, unknown> }[])[0]
   if (destination === undefined) throw new Error('the fixture has a destination')
   destination.template['media'] = { kind: 'photo', url: 'https://media.example/photo.jpg?key=a' }
+  base['destinations'] = [destination, { id: 'digest', network: 'digest', channel: 'private-chat', template: destination.template, mode: 'live' }]
+  base['keptTemplates'] = [{ network: 'telegram', template: destination.template }]
   base['tags'] = ['news', 'ukraine']
   return base
 }
@@ -50,42 +72,30 @@ export function shown(view: unknown, numbers: ReadonlyMap<number, string>): stri
   return [...found].sort()
 }
 
-const TEMPLATE_LINES = ['header', 'subheader', 'summary', 'topic', 'topicNote', 'topicPart'] as const
-const TEMPLATE = 'configuration.destinations.*.template'
+/** The places of the configuration that are never shown: the channels and their modes, the review before publishing and the kept templates. */
+const HIDDEN = [
+  /^configuration\.destinations\.\*\.(id|channel|mode)$/,
+  /^configuration\.(reviewBeforePublishing|reviewRules|keptTemplates)\b/
+]
 
 /**
- * Everything that may be shown of a bot, as the places of the stored data it comes from: the list that the task names (the name, the tags,
- * the description, the language, what the bot gathers with its topics, words and queries, its schedule, its templates and the sources that
- * are not private), and nothing else. A field added to the settings later is not here, and this test fails if the view shows it.
+ * Everything that may be shown of a bot, as the places of the stored data it comes from (I-193): every place of the configuration but those that
+ * `HIDDEN` names, and the name, the description and the pictures of its profile. A field added to the settings later is shown only when it is on the list
+ * of its level (`PUBLIC_FIELDS`), and this test fails if the view shows what it does not name or leaves out what it names.
  */
-export const ALLOWED = [
-  'bot.name',
-  'profile.description',
-  'profile.imageKey',
-  'profile.coverImageKey',
-  'configuration.tags.*',
-  'configuration.description',
-  'configuration.language',
-  'configuration.timeZone',
-  'configuration.schedule.times.*',
-  'configuration.topics.*.id',
-  'configuration.topics.*.name',
-  'configuration.topics.*.icon',
-  'configuration.topics.*.note',
-  'configuration.topics.*.parts.*.id',
-  'configuration.topics.*.parts.*.name',
-  'configuration.include.*.topicId',
-  'configuration.include.*.partId',
-  'configuration.include.*.words.*',
-  'configuration.include.*.queries.*',
-  ...TEMPLATE_LINES.flatMap((line) => [`${TEMPLATE}.${line}.text`, `${TEMPLATE}.${line}.style`]),
-  ...['text', 'style', 'linked', 'emoji'].map((field) => `${TEMPLATE}.item.${field}`),
-  ...['text', 'style', 'prompt', 'fallback', 'maxLength'].map((field) => `${TEMPLATE}.footer.*.${field}`),
-  `${TEMPLATE}.media.kind`,
-  'sources.*.kind',
-  'sources.*.address',
-  'sources.*.name'
-]
+export function allowedOf(configuration: unknown, numbers: ReadonlyMap<number, string>): string[] {
+  const places = shown(configuration, numbers).filter((place) => !HIDDEN.some((hidden) => hidden.test(place)))
+  return [
+    'bot.name',
+    'profile.description',
+    'profile.imageKey',
+    'profile.coverImageKey',
+    ...places,
+    'sources.*.kind',
+    'sources.*.address',
+    'sources.*.name'
+  ]
+}
 export const AUTHOR = ['author.avatarKey', 'author.name']
 
 export function recordOf(
@@ -104,11 +114,13 @@ export function recordOf(
       imageKey: place('profile.imageKey'),
       coverImageKey: place('profile.coverImageKey'),
       coverColor: COVER_COLOR.Teal,
-      sources: [0, 1].map((index) => ({
-        kind: place(`sources.${String(index)}.kind`),
-        address: place(`sources.${String(index)}.address`),
-        name: place(`sources.${String(index)}.name`)
-      })) as never
+      sources: viewOf(
+        [0, 1].map((index) => ({
+          kind: place(`sources.${String(index)}.kind`),
+          address: place(`sources.${String(index)}.address`),
+          name: place(`sources.${String(index)}.name`)
+        })) as never
+      )
     }),
     profile: { publishedAt: new Date('2026-12-24T13:14:15Z'), anonymous, promoted: true },
     author: { name: place('author.name'), avatarKey: place('author.avatarKey') },

@@ -12,7 +12,7 @@ import { channelWords, publicLink, publicPostText } from '../../../src/bots-libr
 import { PROFILE_SAVE } from '../../../src/bots-library/application/bots-library-store.js'
 import { liveContentOf, type SnapshotContent } from '../../../src/bots-library/application/snapshot-content.js'
 import { NEVER_REVIEWED, RecordingAdminNotices } from '../../support/review.js'
-import { viewOf } from '../../support/sources-view.js'
+import { fakeSources, viewOf } from '../../support/sources-view.js'
 
 const BOT = '00000000-0000-4000-8000-0000000000b1'
 const OWNER = '00000000-0000-4000-8000-00000000000a'
@@ -235,7 +235,7 @@ describe('the runs of a public bot (task 25.4, I-199)', () => {
     return new BotsLibrary(
       store,
       { of: () => Promise.resolve(new Map()) },
-      { of: () => Promise.resolve([]) },
+      fakeSources(),
       { now: () => at },
       { available: true, discardUnused: () => Promise.resolve() },
       {

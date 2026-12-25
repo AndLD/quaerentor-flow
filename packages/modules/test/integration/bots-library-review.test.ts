@@ -39,6 +39,7 @@ import { MemoryFiles } from '../support/accounts/memory-files.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
+import { fakeSources } from '../support/sources-view.js'
 
 const START = new Date('2026-12-24T10:00:00Z')
 const ANN = '00000000-0000-4000-8000-00000000000a'
@@ -136,7 +137,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
     library = new BotsLibrary(
       new PrismaBotsLibraryStore(database),
       counts,
-      { of: () => Promise.resolve([]) },
+      fakeSources(),
       clock,
       images,
       new PrismaLibraryRuns(database),
@@ -562,7 +563,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
           saveProfile: () => Promise.resolve({ outcome: PROFILE_SAVE.Conflict, released: [] })
         }),
         new PrismaLibraryCounts(database),
-        { of: () => Promise.resolve([]) },
+        fakeSources(),
         clock,
         new BotImages(new MemoryFiles(), new PrismaBotImageStore(database), clock, { warn: () => undefined }),
         new PrismaLibraryRuns(database),

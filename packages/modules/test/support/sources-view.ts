@@ -8,7 +8,7 @@ export const viewOf = (shown: readonly PublicSource[] = [], privateFeeds: readon
 })
 
 /** A stand-in for the library's public sources that knows no private feed. */
-export const publicSourcesOf = (shown: readonly PublicSource[] = []): {
+export const fakeSources = (shown: readonly PublicSource[] = []): {
   of: () => Promise<PublicSource[]>
   privateFeedsOf: () => Promise<Set<string>>
 } => ({ of: () => Promise.resolve([...shown]), privateFeedsOf: () => Promise.resolve(new Set()) })

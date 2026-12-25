@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals'
 import { ForbiddenException, NotFoundException } from '@nestjs/common'
-import { API_ERROR_CODE, BOT_REVIEW_STATE, PUBLISH_BLOCK } from '@quaerentor/contracts'
+import { API_ERROR_CODE, BOT_REVIEW_STATE, LIBRARY_KIND, PUBLISH_BLOCK } from '@quaerentor/contracts'
+import { normalizedAddress } from '../../../src/library/index.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE } from '../../../src/bots-library/application/bots-library.js'
 import type { BotsLibraryStore, BotWithProfile } from '../../../src/bots-library/application/bots-library-store.js'
@@ -24,7 +25,7 @@ import {
   TagSuggestionsController
 } from '../../../src/bots-library/interfaces/bots-library.controller.js'
 import { NEVER_REVIEWED, RecordingAdminNotices } from '../../support/review.js'
-import { viewOf } from '../../support/sources-view.js'
+import { fakeSources, viewOf } from '../../support/sources-view.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const noRuns: LibraryRuns = {
@@ -98,7 +99,7 @@ function libraryOf(
     library: new BotsLibrary(
       store,
       counts,
-      { of: () => Promise.resolve([]) },
+      fakeSources(),
       { now: () => at },
       images,
       noRuns,
@@ -178,6 +179,9 @@ describe('the owner of a bot changing its public profile (task 25.1)', () => {
   })
 })
 
+/** A feed of the owner's bot, as the library holds its address: a feed that the bot no longer holds is not shown. */
+const LIVE_FEED = normalizedAddress(LIBRARY_KIND.Feed, 'https://www.pravda.com.ua/rss/view_news/') ?? ''
+
 describe('the profile and the public view of a bot, by the service (task 25.1)', () => {
   it('tells the owner the paths of the pictures that the profile has', async () => {
     const { library } = libraryOf(
@@ -210,7 +214,7 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       coverImageKey: null,
       coverColor: null,
       sources: viewOf([
-        { kind: 'feed', address: 'https://live.example/rss', name: 'Live' },
+        { kind: 'feed', address: LIVE_FEED, name: 'Live' },
         { kind: 'domain', address: 'site.example', name: 'Site' }
       ])
     })
@@ -233,7 +237,7 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       store,
       { of: () => Promise.resolve(new Map()) },
       // The live sources of the library are not read for a public view
-      { of: () => Promise.reject(new Error('the public view reads the snapshot')) },
+      { of: () => Promise.reject(new Error('the public view reads the snapshot')), privateFeedsOf: () => Promise.reject(new Error('the public view reads the snapshot')) },
       { now: () => at },
       noImages,
       noRuns,
@@ -366,7 +370,7 @@ describe('the routes of the bots library (task 25.1)', () => {
     const library = factory(BOTS_LIBRARY)?.(
       database,
       counts,
-      { of: () => Promise.resolve([]) },
+      fakeSources(),
       { now: () => at },
       noImages,
       runs,
@@ -435,7 +439,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     const suggesting = new BotsLibrary(
       store,
       { of: () => Promise.resolve(new Map()) },
-      { of: () => Promise.resolve([]) },
+      fakeSources(),
       { now: () => at },
       noImages,
       noRuns,
@@ -481,7 +485,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     const library = new BotsLibrary(
       store,
       { of: () => Promise.resolve(new Map()) },
-      { of: () => Promise.resolve([]) },
+      fakeSources(),
       { now: () => at },
       noImages,
       noRuns,
@@ -493,8 +497,8 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     expect(await library.previewOf('someone-else', BOT)).toBeNull()
     expect(await library.previewOf(USER, 'x')).toBeNull()
     expect(asked).toEqual([
-      [USER, BOT, at, []],
-      ['someone-else', BOT, at, []]
+      [USER, BOT, at, viewOf()],
+      ['someone-else', BOT, at, viewOf()]
     ])
   })
 

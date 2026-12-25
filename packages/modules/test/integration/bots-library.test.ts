@@ -19,6 +19,7 @@ import { MemoryFiles } from '../support/accounts/memory-files.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
 import { NEVER_REVIEWED, RecordingAdminNotices } from '../support/review.js'
+import { fakeSources } from '../support/sources-view.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const clock: Clock = { now: () => at }
@@ -60,7 +61,7 @@ describe('the store of the bots library (task 25.1)', () => {
     library = new BotsLibrary(
       store,
       new PrismaLibraryCounts(database),
-      { of: () => Promise.resolve([]) },
+      fakeSources(),
       clock,
       images,
       runs,
@@ -395,7 +396,7 @@ describe('the store of the bots library (task 25.1)', () => {
       await new BotsLibrary(
         store,
         new PrismaLibraryCounts(database),
-        { of: () => Promise.resolve([]) },
+        fakeSources(),
         { now: () => later },
         images,
         runs,
