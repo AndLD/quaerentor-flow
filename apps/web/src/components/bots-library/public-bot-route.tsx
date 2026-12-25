@@ -6,10 +6,12 @@ import { HiddenContentNotice } from '@/components/site/hidden-content-notice'
 import { readLikeViewer } from '@/lib/bots-library/likes'
 import { LIKE_PLACE, THUMB, thumbOf } from '@/lib/bots-library/thumb'
 import { readPublicBot } from '@/lib/bots-library/read-public-bot'
+import { readLegalNotice } from '@/lib/legal/read-legal'
 import { LikeControl } from './like-control'
 import { botPagePath } from './bot-card'
 import { CopyBotAction } from './copy-bot-action'
 import { PublicBotView } from './public-bot-view'
+import { ReportBotLink } from './report-bot-link'
 
 /** The longest description that the head of the page holds. */
 const MAX_META_DESCRIPTION = 160
@@ -37,6 +39,7 @@ export async function PublicBotRoute({
   const page = await readPublicBot(botId)
   if (page === null) notFound()
   const thumb = thumbOf(await readLikeViewer([page.bot.id]), page.bot.id)
+  const { owner } = await readLegalNotice()
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       {access === CONTENT_ACCESS.Preview && <HiddenContentNotice />}
@@ -56,6 +59,7 @@ export async function PublicBotRoute({
           )
         }
         copyAction={<CopyBotAction botId={page.bot.id} />}
+        reportAction={<ReportBotLink botId={page.bot.id} contactEmail={owner === null ? null : owner.email} />}
       />
     </div>
   )

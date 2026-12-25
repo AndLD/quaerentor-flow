@@ -30,8 +30,8 @@ beforeEach(() => {
 
 describe('a legal page', () => {
   it.each([
-    ['en', 'Terms of use', 'Version of 2026-12-22', 'Who answers for the service'],
-    ['uk', 'Умови користування', 'Версія від 2026-12-22', 'Хто відповідає за сервіс']
+    ['en', 'Terms of use', 'Version of 2026-12-25', 'Who answers for the service'],
+    ['uk', 'Умови користування', 'Версія від 2026-12-25', 'Хто відповідає за сервіс']
   ] as const)('shows in %s the owner the deployment names, the version and the text', (locale, title, version, who) => {
     renderIn(locale, <LegalPage {...pageOf(LEGAL_DOCUMENT.Terms, locale)} owner={OWNER} />)
 

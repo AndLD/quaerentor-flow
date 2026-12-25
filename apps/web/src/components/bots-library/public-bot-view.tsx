@@ -19,6 +19,7 @@ export function PublicBotView({
   runs,
   likeAction,
   copyAction,
+  reportAction,
   titleAs: Title = 'h1'
 }: {
   bot: PublicBot
@@ -27,6 +28,8 @@ export function PublicBotView({
   likeAction?: ReactNode
   /** The place of the button that copies the bot (task 25.6). */
   copyAction?: ReactNode
+  /** The way to report the bot to the service (task 25.9); the preview in the cabinet has none. */
+  reportAction?: ReactNode
   /** The heading of the name: the page's own title, or a lower one where the page sits in another (the preview in the cabinet). */
   titleAs?: 'h1' | 'h3' | 'h4'
 }): JSX.Element {
@@ -122,6 +125,7 @@ export function PublicBotView({
       </section>
       <PublicBotSettings settings={bot.settings} />
       <PublicBotRuns runs={runs} />
+      {reportAction}
     </article>
   )
 }
