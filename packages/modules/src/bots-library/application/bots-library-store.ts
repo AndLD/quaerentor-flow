@@ -1,4 +1,4 @@
-import type { BotReviewState, CoverColor } from '@quaerentor/contracts'
+import type { BotReviewState, CoverColor, ReviewBasis } from '@quaerentor/contracts'
 import type { OwnerFacts } from './public-rule.js'
 
 /** A bot's public profile as the store holds it; a bot that never had one has the defaults. */
@@ -20,6 +20,7 @@ export interface StoredProfile {
 /** A bot of a user with its profile, and the facts about its user that the rule reads. */
 export interface BotWithProfile {
   readonly botId: string
+  readonly name: string
   readonly deleted: boolean
   readonly profile: StoredProfile
   readonly owner: OwnerFacts & { readonly publishDeniedReason: string | null; readonly name: string | null }
@@ -33,6 +34,15 @@ export interface ProfileChange {
   readonly coverColor?: CoverColor | null
   /** The moment the bot was published, set by the save that switches it on. */
   readonly publishedAt?: Date
+  /** The save changes what the public reads of the profile (the description, the author's naming or the cover colour): an approved bot is marked as changed. */
+  readonly edited?: boolean
+  /** The review that the save sets, whole: a bot taken out has none, one switched on or asked for again waits where the review holds (task 25.10). */
+  readonly review?: {
+    readonly state: BotReviewState
+    readonly basis: ReviewBasis | null
+    readonly ruleId: string | null
+    readonly askedAt: Date | null
+  }
 }
 
 /** A public bot as the store reads it: only the facts that the public view is made of. */

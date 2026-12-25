@@ -20,6 +20,7 @@ import {
   PublicLibraryController,
   TagSuggestionsController
 } from '../../../src/bots-library/interfaces/bots-library.controller.js'
+import { NEVER_REVIEWED, RecordingAdminNotices } from '../../support/review.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const noRuns: LibraryRuns = {
@@ -33,6 +34,7 @@ const stored = (
   change: { owner?: Partial<BotWithProfile['owner']>; profile?: Partial<BotWithProfile['profile']> } = {}
 ): BotWithProfile => ({
   botId: BOT,
+  name: 'Cat news',
   deleted: false,
   profile: {
     published: false,
@@ -81,7 +83,16 @@ function libraryOf(
   }
   const counts = { of: () => Promise.resolve(new Map()) }
   return {
-    library: new BotsLibrary(store, counts, { of: () => Promise.resolve([]) }, { now: () => at }, images, noRuns),
+    library: new BotsLibrary(
+      store,
+      counts,
+      { of: () => Promise.resolve([]) },
+      { now: () => at },
+      images,
+      noRuns,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
+    ),
     saved
   }
 }
@@ -215,7 +226,9 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       { of: () => Promise.resolve([...sources]) },
       { now: () => at },
       noImages,
-      noRuns
+      noRuns,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
 
     const view = await library.publicBot(BOT)
@@ -371,7 +384,9 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       { of: () => Promise.resolve([]) },
       { now: () => at },
       noImages,
-      noRuns
+      noRuns,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
 
     expect(await suggesting.tagSuggestions(USER)).toEqual({ tags: ['news', 'ai', 'beta', 'zeta'] })
@@ -405,7 +420,9 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       { of: () => Promise.resolve([]) },
       { now: () => at },
       noImages,
-      noRuns
+      noRuns,
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
 
     expect(await library.previewOf(USER, BOT)).toMatchObject({ id: BOT, name: 'News', author: { name: 'Ann' } })

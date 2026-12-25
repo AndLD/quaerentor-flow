@@ -165,6 +165,12 @@ export const API_ERROR_CODE = {
   LimitPresetNameTaken: 'limit_preset_name_taken',
   /** Another tag of the users has the title, in any case (task 13.20). */
   UserTagTitleTaken: 'user_tag_title_taken',
+  /** A rule of the review before the bots library names the tag, so it is not deleted until it is taken out of the rule (task 25.10). */
+  UserTagInUse: 'user_tag_in_use',
+  /** A rule of the review names a tag that is not there (deleted meanwhile), or names none (task 25.10). */
+  ReviewRuleTagMissing: 'review_rule_tag_missing',
+  /** A bot that does not wait for a review cannot be approved or rejected (task 25.10). */
+  ReviewNotWaiting: 'review_not_waiting',
   /** The super-admin role, which is never changed or deleted. */
   RoleBuiltIn: 'role_built_in',
   /** Another role has the name already. */

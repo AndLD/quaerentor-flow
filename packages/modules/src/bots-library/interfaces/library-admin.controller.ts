@@ -1,9 +1,22 @@
-import { Body, Controller, Delete, HttpCode, Inject, NotFoundException, Param, Post, Put } from '@nestjs/common'
+import {
+  Body,
+  ConflictException,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  Put
+} from '@nestjs/common'
 import {
   type AdminBotsLibraryList,
   type AdminBotsLibrarySearch,
   adminBotsLibrarySearchSchema,
   type AdminLibraryBot,
+  API_ERROR_CODE,
   AUDIT_ACTION,
   AUDIT_TARGET,
   type LibraryPlace,
@@ -11,7 +24,13 @@ import {
   type LibraryReason,
   libraryReasonSchema,
   PERMISSION,
-  type PublishRight
+  type PublicBot,
+  type PublicBotRuns,
+  type PublishRight,
+  type ReviewDecision,
+  type ReviewSettings,
+  type SaveReviewSettings,
+  saveReviewSettingsSchema
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
 import { z } from 'zod'
@@ -27,9 +46,12 @@ import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import {
   type Changed,
   LIBRARY_ADMIN,
+  LIBRARY_ADMIN_REFUSAL,
   type LibraryAdmin,
   type LibraryAdminRefusal
 } from '../application/library-admin.js'
+import { REVIEW_RULES, type ReviewRules } from '../application/review-rules.js'
+import { REVIEW_RULES_REFUSAL } from '../application/review-rules.js'
 
 const uuid = z.uuid()
 
@@ -41,7 +63,15 @@ function idOf(value: string, what: string): string {
 
 /** The answer of a change, or the 404 of its refusal; a repeat of an act, which changed nothing, is noted for the log. */
 function answerOf<Value>(result: Result<Changed<Value>, LibraryAdminRefusal>, what: string, note: AuditNoter): Value {
-  if (!result.ok) throw new NotFoundException(`No such ${what}`)
+  if (!result.ok) {
+    if (result.error === LIBRARY_ADMIN_REFUSAL.NotWaiting) {
+      throw new ConflictException({
+        code: API_ERROR_CODE.ReviewNotWaiting,
+        message: 'The bot does not wait for a review, or is approved already'
+      })
+    }
+    throw new NotFoundException(`No such ${what}`)
+  }
   if (!result.value.changed) note({ unchanged: true })
   return result.value.value
 }
@@ -79,7 +109,10 @@ const userAudited =
  */
 @Controller('admin')
 export class LibraryAdminController {
-  constructor(@Inject(LIBRARY_ADMIN) private readonly library: LibraryAdmin) {}
+  constructor(
+    @Inject(LIBRARY_ADMIN) private readonly library: LibraryAdmin,
+    @Inject(REVIEW_RULES) private readonly review: ReviewRules
+  ) {}
 
   /** By a body, so that a search by an email is in no address and no log of one. */
   @Post('bots-library/search')
@@ -89,6 +122,92 @@ export class LibraryAdminController {
     @Body(new ZodValidationPipe(adminBotsLibrarySearchSchema)) body: AdminBotsLibrarySearch
   ): Answer<AdminBotsLibraryList> {
     return this.library.search(body)
+  }
+
+  @Get('bots-library/review-settings')
+  @Requires(PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage)
+  reviewSettings(): Answer<ReviewSettings> {
+    return this.review.settings()
+  }
+
+  /** All the settings at once; what the log keeps is what is set now (the values and, for each rule in its order, its value and the titles of its tags). */
+  @Put('bots-library/review-settings')
+  @Requires(PERMISSION.BotsLibraryManage)
+  @Audited(AUDIT_ACTION.BotsLibraryReviewRules, ({ answer }): AuditedTarget => {
+    const { unpaid, paid, rules } = answer as ReviewSettings
+    return {
+      type: AUDIT_TARGET.BotsLibrary,
+      id: null,
+      change: {
+        unpaid,
+        paid,
+        rules: rules.map(({ review, tags }) => ({ review, tags: tags.map(({ title }) => title) }))
+      }
+    }
+  })
+  async saveReviewSettings(
+    @Body(new ZodValidationPipe(saveReviewSettingsSchema)) body: SaveReviewSettings
+  ): Promise<ReviewSettings> {
+    const saved = await this.review.save(body)
+    if (!saved.ok) {
+      throw new ConflictException({
+        code:
+          saved.error === REVIEW_RULES_REFUSAL.TagMissing
+            ? API_ERROR_CODE.ReviewRuleTagMissing
+            : API_ERROR_CODE.Internal,
+        message: 'A tag of a rule is not there any more: it was deleted meanwhile'
+      })
+    }
+    return saved.value
+  }
+
+  /** Which value of the review holds for a user now: on the page of the user. */
+  @Get('users/:userId/bots-library-review')
+  @Requires(PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage)
+  async userReview(@Param('userId') userId: string): Promise<ReviewDecision> {
+    const id = idOf(userId, 'user')
+    if ((await this.library.rightOf(id)) === null) throw new NotFoundException('No such user')
+    return this.review.decisionFor(id)
+  }
+
+  /** The bot as everyone would read it, for the admin who decides whether it is public. */
+  @Get('bots-library/:botId/preview')
+  @Requires(PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage)
+  async preview(@Param('botId') botId: string): Promise<PublicBot> {
+    const bot = await this.library.preview(idOf(botId, 'bot'))
+    if (bot === null) throw new NotFoundException('No such bot')
+    return bot
+  }
+
+  @Get('bots-library/:botId/preview/runs')
+  @Requires(PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage)
+  async previewRuns(@Param('botId') botId: string): Promise<PublicBotRuns> {
+    const runs = await this.library.previewRuns(idOf(botId, 'bot'))
+    if (runs === null) throw new NotFoundException('No such bot')
+    return runs
+  }
+
+  @Post('bots-library/:botId/approve')
+  @HttpCode(200)
+  @Requires(PERMISSION.BotsLibraryManage)
+  @Audited(AUDIT_ACTION.BotsLibraryApprove, botAudited(({ review }) => ({ review: review.state, basis: review.basis })))
+  approve(@Param('botId') botId: string, @AuditNote() note: AuditNoter): Answer<AdminLibraryBot> {
+    return this.library.approve(idOf(botId, 'bot')).then((result) => answerOf(result, 'bot', note))
+  }
+
+  @Post('bots-library/:botId/reject')
+  @HttpCode(200)
+  @Requires(PERMISSION.BotsLibraryManage)
+  @Audited(
+    AUDIT_ACTION.BotsLibraryReject,
+    botAudited(({ review }) => ({ review: review.state, reason: review.reason }))
+  )
+  reject(
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(libraryReasonSchema)) { reason }: LibraryReason,
+    @AuditNote() note: AuditNoter
+  ): Answer<AdminLibraryBot> {
+    return this.library.reject(idOf(botId, 'bot'), reason).then((result) => answerOf(result, 'bot', note))
   }
 
   @Put('bots-library/:botId/block')

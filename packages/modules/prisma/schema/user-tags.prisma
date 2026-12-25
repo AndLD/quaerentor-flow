@@ -2,15 +2,17 @@
 
 /// A tag of the admins' own list: a title and a colour of the fixed list of the contract
 model UserTag {
-  id        String              @id @db.Uuid
-  title     String
+  id          String              @id @db.Uuid
+  title       String
   /// The title as it is compared: trimmed and in lower case, so that a title is there once whatever its case
-  titleKey  String              @unique @map("title_key")
+  titleKey    String              @unique @map("title_key")
   /// The name of a colour of the contract's list
-  colour    String
-  createdAt DateTime            @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime            @map("updated_at") @db.Timestamptz(3)
-  users     UserTagAssignment[]
+  colour      String
+  createdAt   DateTime            @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime            @map("updated_at") @db.Timestamptz(3)
+  users       UserTagAssignment[]
+  /// The rules of the review before the bots library that name it (task 25.10); a tag in one is not deleted
+  reviewRules BotReviewRuleTag[]
 
   @@map("user_tags")
 }

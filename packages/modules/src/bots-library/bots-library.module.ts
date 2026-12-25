@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common'
+import { randomUUID } from 'node:crypto'
 import type { Clock, Notifier } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOT_IMAGES, type BotImages, BotImagesModule } from '../bot-images/index.js'
@@ -13,6 +14,7 @@ import {
 } from '../library/index.js'
 import { PlansModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
+import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
 import { BOT_COPIER, BotCopier } from './application/bot-copier.js'
 import { BOTS_LIBRARY, BotsLibrary } from './application/bots-library.js'
 import { LIBRARY_ADMIN, LibraryAdmin } from './application/library-admin.js'
@@ -20,6 +22,8 @@ import { LIBRARY_COUNTS } from './application/library-counts.js'
 import { LIBRARY_LIKES, LibraryLikes } from './application/library-likes.js'
 import { LIBRARY_LIST, LibraryList } from './application/library-list.js'
 import { LIBRARY_RUNS } from './application/library-runs.js'
+import { REVIEW_RULES, ReviewRules } from './application/review-rules.js'
+import { PrismaReviewSettingsStore } from './infrastructure/prisma-review-settings-store.js'
 import { PrismaCopyStore } from './infrastructure/prisma-copy-store.js'
 import { PrismaBotsLibraryStore } from './infrastructure/prisma-bots-library-store.js'
 import { PrismaLikesStore } from './infrastructure/prisma-likes-store.js'
@@ -42,7 +46,7 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
  * counts of its likes and copies. The pages that list, like and copy the bots, and the admin's (task 25.7), are built on it (phase 25).
  */
 @Module({
-  imports: [AccountsModule, BotImagesModule, BotsModule, LibraryModule, PlansModule],
+  imports: [AccountsModule, BotImagesModule, BotsModule, LibraryModule, PlansModule, UserTagsModule],
   controllers: [
     BotLikesController,
     BotProfileController,
@@ -64,6 +68,12 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
       inject: [DATABASE]
     },
     {
+      provide: REVIEW_RULES,
+      useFactory: (database: Database, tags: UserTagReader, limits: UserLimits, clock: Clock) =>
+        new ReviewRules(new PrismaReviewSettingsStore(database), tags, limits, clock, randomUUID),
+      inject: [DATABASE, USER_TAG_READER, USER_LIMITS, CLOCK]
+    },
+    {
       provide: BOTS_LIBRARY,
       useFactory: (
         database: Database,
@@ -71,9 +81,12 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
         sources: PublicSources,
         clock: Clock,
         images: BotImages,
-        runs: PrismaLibraryRuns
-      ) => new BotsLibrary(new PrismaBotsLibraryStore(database), counts, sources, clock, images, runs),
-      inject: [DATABASE, LIBRARY_COUNTS, PUBLIC_SOURCES, CLOCK, BOT_IMAGES, LIBRARY_RUNS]
+        runs: PrismaLibraryRuns,
+        review: ReviewRules,
+        notifier: Notifier
+      ) =>
+        new BotsLibrary(new PrismaBotsLibraryStore(database), counts, sources, clock, images, runs, review, notifier),
+      inject: [DATABASE, LIBRARY_COUNTS, PUBLIC_SOURCES, CLOCK, BOT_IMAGES, LIBRARY_RUNS, REVIEW_RULES, NOTIFIER]
     },
     {
       provide: LIBRARY_LIKES,
@@ -95,9 +108,14 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
     },
     {
       provide: LIBRARY_ADMIN,
-      useFactory: (database: Database, counts: PrismaLibraryCounts, notifier: Notifier, clock: Clock) =>
-        new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock),
-      inject: [DATABASE, LIBRARY_COUNTS, NOTIFIER, CLOCK]
+      useFactory: (
+        database: Database,
+        counts: PrismaLibraryCounts,
+        notifier: Notifier,
+        clock: Clock,
+        library: BotsLibrary
+      ) => new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library),
+      inject: [DATABASE, LIBRARY_COUNTS, NOTIFIER, CLOCK, BOTS_LIBRARY]
     },
     {
       provide: LIBRARY_LIST,
@@ -106,6 +124,15 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
       inject: [DATABASE, LIBRARY_COUNTS]
     }
   ],
-  exports: [BOT_COPIER, BOTS_LIBRARY, LIBRARY_ADMIN, LIBRARY_COUNTS, LIBRARY_LIKES, LIBRARY_LIST, LIBRARY_RUNS]
+  exports: [
+    BOT_COPIER,
+    BOTS_LIBRARY,
+    LIBRARY_ADMIN,
+    LIBRARY_COUNTS,
+    LIBRARY_LIKES,
+    LIBRARY_LIST,
+    LIBRARY_RUNS,
+    REVIEW_RULES
+  ]
 })
 export class BotsLibraryModule {}

@@ -159,6 +159,11 @@ import {
   publishRightSchema
 } from './admin/bots-library.js'
 import {
+  reviewDecisionSchema,
+  reviewSettingsSchema,
+  saveReviewSettingsSchema
+} from './admin/bots-library-review.js'
+import {
   adminBotSourcesSchema,
   adminOutletListSchema,
   adminOutletSchema,
@@ -1634,6 +1639,64 @@ export const API_ROUTES = {
       'The bots of the bots library for the admins, not the library of sources: the bots that were published, blocked, promoted or marked for the landing page, with their owners (also of the anonymous ones), tags, likes, copies and people who copied, searched, filtered, sorted and in pages of 20, and the figures of the library; bots_library.view or bots_library.manage',
     body: adminBotsLibrarySearchSchema,
     response: adminBotsLibraryListSchema
+  },
+  getLibraryReviewSettings: {
+    method: 'get',
+    path: '/admin/bots-library/review-settings',
+    operationId: 'getLibraryReviewSettings',
+    summary:
+      'The settings of the review before a bot is in the bots library: the value for the users without a paid plan, the one for those with a paid plan and the rules by tags in their order, with the tags to choose from; all off by default; bots_library.view or bots_library.manage',
+    response: reviewSettingsSchema
+  },
+  saveLibraryReviewSettings: {
+    method: 'put',
+    path: '/admin/bots-library/review-settings',
+    operationId: 'saveLibraryReviewSettings',
+    summary:
+      'Saves all the settings of the review at once, the rules in the order given (the first that fits a user holds, above the two values by plan); a change touches no bot that is public and none that waits; bots_library.manage; 409 review_rule_tag_missing for a tag that is not there, 422 for a rule with no tag',
+    body: saveReviewSettingsSchema,
+    response: reviewSettingsSchema
+  },
+  getUserLibraryReview: {
+    method: 'get',
+    path: '/admin/users/{userId}/bots-library-review',
+    operationId: 'getUserLibraryReview',
+    summary:
+      'Which value of the review before the bots library holds for a user now, and by which rule, from their plan and their tags; bots_library.view or bots_library.manage; 404',
+    response: reviewDecisionSchema
+  },
+  previewLibraryBot: {
+    method: 'get',
+    path: '/admin/bots-library/{botId}/preview',
+    operationId: 'previewLibraryBot',
+    summary:
+      'A bot that its user published as everyone would read it in the bots library, built by the same code as the public view, also while it waits for a review or was rejected, so that an admin reads what they approve; bots_library.view or bots_library.manage; 404',
+    response: publicBotSchema
+  },
+  previewLibraryBotRuns: {
+    method: 'get',
+    path: '/admin/bots-library/{botId}/preview/runs',
+    operationId: 'previewLibraryBotRuns',
+    summary:
+      'The last runs of a bot that its user published, as everyone would read them on its page, cleaned the same way, for the admin who reviews it; bots_library.view or bots_library.manage; 404',
+    response: publicBotRunsSchema
+  },
+  approveLibraryBot: {
+    method: 'post',
+    path: '/admin/bots-library/{botId}/approve',
+    operationId: 'approveLibraryBot',
+    summary:
+      'Approves a bot that waits (or was rejected): it is public at once and its user is told; on an approved bot that was changed since it only marks it looked at; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait',
+    response: adminLibraryBotSchema
+  },
+  rejectLibraryBot: {
+    method: 'post',
+    path: '/admin/bots-library/{botId}/reject',
+    operationId: 'rejectLibraryBot',
+    summary:
+      'Rejects a bot that waits, with a reason that its user is told and may answer by changing the bot and asking again; a bot rejected already stays so; bots_library.manage; 404; 409 review_not_waiting for a bot that does not wait',
+    body: libraryReasonSchema,
+    response: adminLibraryBotSchema
   },
   blockLibraryBot: {
     method: 'put',

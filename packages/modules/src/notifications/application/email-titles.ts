@@ -72,6 +72,16 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Ваш бот знову може бути в бібліотеці ботів',
     ru: 'Ваш бот снова может быть в библиотеке ботов'
   },
+  [K.BotLibraryApproved]: {
+    en: 'A bot of yours is approved and is in the bots library',
+    uk: 'Вашого бота схвалено, він у бібліотеці ботів',
+    ru: 'Вашего бота одобрили, он в библиотеке ботов'
+  },
+  [K.BotLibraryRejected]: {
+    en: 'A bot of yours was not approved for the bots library',
+    uk: 'Вашого бота не схвалено для бібліотеки ботів',
+    ru: 'Вашего бота не одобрили для библиотеки ботов'
+  },
   [K.BotTokenLost]: {
     en: 'A bot’s token or its rights in a channel are lost',
     uk: 'Втрачено токен бота або його права в каналі',
@@ -227,6 +237,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     ru: 'Технические работы отменены'
   },
   [K.AdminNotice]: { en: 'A notice from the service', uk: 'Повідомлення від сервісу', ru: 'Уведомление от сервиса' },
+  [K.BotAwaitsLibraryReview]: {
+    en: 'A bot waits for your review before the bots library',
+    uk: 'Бот чекає на вашу перевірку перед бібліотекою ботів',
+    ru: 'Бот ждёт вашей проверки перед библиотекой ботов'
+  },
   [K.UserJoined]: {
     en: 'A new user joined',
     uk: 'Приєднався новий користувач',

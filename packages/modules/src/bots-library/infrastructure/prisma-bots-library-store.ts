@@ -77,6 +77,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       where: { id: botId, userId },
       select: {
         id: true,
+        name: true,
         deletedAt: true,
         profile: true,
         user: {
@@ -94,6 +95,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
     const { user } = row
     return {
       botId: row.id,
+      name: row.name,
       deleted: row.deletedAt !== null,
       profile: profileOf(row.profile),
       owner: {
@@ -116,6 +118,15 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       ...(change.anonymous !== undefined && { anonymous: change.anonymous }),
       ...(change.description !== undefined && { description: change.description }),
       ...(change.coverColor !== undefined && { coverColor: change.coverColor }),
+      ...(change.review !== undefined && {
+        review: change.review.state,
+        reviewReason: null,
+        reviewBasis: change.review.basis,
+        reviewRuleId: change.review.ruleId,
+        reviewAskedAt: change.review.askedAt
+      }),
+      // What the public reads of the profile changed: an approved bot is then marked for the admins to look again (the first publishing is not an edit)
+      ...(change.edited === true && { editedAt: at }),
       updatedAt: at
     }
     await this.database.botProfile.upsert({

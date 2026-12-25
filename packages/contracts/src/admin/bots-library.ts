@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { PUBLISH_BLOCK } from '../bots-library/bots-library.js'
+import { BOT_REVIEW_STATE, PUBLISH_BLOCK } from '../bots-library/bots-library.js'
 import { tagSchema } from '../bots/tags.js'
+import { userTagSchema } from './user-tags.js'
 
 // The bots library in the admin area (task 25.7): its bots with their counts, the block of a bot, its place among the promoted and on the landing
 // page, and a user's right to publish. It is not the page of the library of sources (13.13), which holds the sources that bots read.
@@ -27,7 +28,11 @@ export const ADMIN_BOTS_LIBRARY_SHOW = {
   /** Published by their users but not seen: a right taken, an account that cannot publish, a name missing. */
   Hidden: 'hidden',
   Promoted: 'promoted',
-  Landing: 'landing'
+  Landing: 'landing',
+  /** The bots that wait for an admin's review before they are in the library (task 25.10). */
+  Waiting: 'waiting',
+  /** The approved bots that were changed since the approval (task 25.10). */
+  Changed: 'changed'
 } as const
 export type AdminBotsLibraryShow = (typeof ADMIN_BOTS_LIBRARY_SHOW)[keyof typeof ADMIN_BOTS_LIBRARY_SHOW]
 
@@ -76,6 +81,28 @@ export const adminBotsLibrarySearchSchema = z.strictObject({
   page: z.int().min(1).max(10_000).optional()
 })
 
+/** By which rule a bot came to wait: the value for the users without a paid plan, the one for those with a paid plan, or a rule by tags. */
+export const REVIEW_BASIS = { Unpaid: 'unpaid', Paid: 'paid', Tags: 'tags' } as const
+export type ReviewBasis = (typeof REVIEW_BASIS)[keyof typeof REVIEW_BASIS]
+export const reviewBasisSchema = z.enum(REVIEW_BASIS)
+
+/** The review of a bot as the admins read it (task 25.10): where it stands, and which rule asked for it. */
+export const adminBotReviewSchema = z.object({
+  state: z.enum(BOT_REVIEW_STATE),
+  /** The reason of a rejection, none otherwise. */
+  reason: z.string().nullable(),
+  /** The rule that asked for the review when the user published; none for a bot that was never asked to wait. */
+  basis: reviewBasisSchema.nullable(),
+  /** For a rule by tags: its tags as they stand now; none when the rule was taken out meanwhile. */
+  ruleTags: z.array(userTagSchema).nullable(),
+  /** When the user asked to publish, and when an admin decided. */
+  askedAt: z.iso.datetime().nullable(),
+  decidedAt: z.iso.datetime().nullable(),
+  /** The bot was approved and has been changed since: its settings, its name or its public profile (a change shows at once). */
+  changedSinceApproval: z.boolean()
+})
+export type AdminBotReview = z.infer<typeof adminBotReviewSchema>
+
 /** A bot of the list: who owns it, what its user published, what the admins set, and how it was liked and copied. */
 export const adminLibraryBotSchema = z.object({
   botId: z.uuid(),
@@ -97,7 +124,8 @@ export const adminLibraryBotSchema = z.object({
   likes: z.int().nonnegative(),
   /** How many copies were made of the bot, and by how many users. */
   copies: z.int().nonnegative(),
-  copiers: z.int().nonnegative()
+  copiers: z.int().nonnegative(),
+  review: adminBotReviewSchema
 })
 
 /** What the library holds, in figures: the bots in each state, and the sums of the counts of the public ones. */
@@ -107,6 +135,9 @@ export const adminBotsLibraryStatisticsSchema = z.object({
   hidden: z.int().nonnegative(),
   promoted: z.int().nonnegative(),
   landing: z.int().nonnegative(),
+  /** The bots that wait for a review, and the approved ones changed since (task 25.10). */
+  waiting: z.int().nonnegative(),
+  changed: z.int().nonnegative(),
   likes: z.int().nonnegative(),
   copies: z.int().nonnegative(),
   copiers: z.int().nonnegative()

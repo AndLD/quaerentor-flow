@@ -1,4 +1,4 @@
-import type { AdminBotsLibraryShow, BotReviewState } from '@quaerentor/contracts'
+import type { AdminBotsLibraryShow, BotReviewState, ReviewBasis, UserTag } from '@quaerentor/contracts'
 import type { OwnerFacts } from './public-rule.js'
 
 /** A bot of the bots library as the admins read it: the profile's facts that the page shows, and its owner's. */
@@ -17,6 +17,14 @@ export interface AdminLibraryRecord {
   readonly promotedOrder: number | null
   readonly landingOrder: number | null
   readonly review: BotReviewState
+  readonly reviewReason: string | null
+  /** Which value of the review asked for it, and the rule by tags with its tags as they stand (none when the rule was taken out). */
+  readonly reviewBasis: ReviewBasis | null
+  readonly reviewRule: { readonly id: string; readonly tags: readonly UserTag[] } | null
+  readonly reviewAskedAt: Date | null
+  readonly reviewedAt: Date | null
+  /** An approved bot was changed since: its settings, its name or the profile that the public reads. */
+  readonly changedSinceApproval: boolean
 }
 
 /** What the list needs of a bot to sort and to cut pages before it reads the bots of one page. */
@@ -43,11 +51,27 @@ export interface AdminLibraryFigures {
   readonly hidden: number
   readonly promoted: number
   readonly landing: number
+  /** The bots that wait for a review, and the approved ones changed since. */
+  readonly waiting: number
+  readonly changed: number
 }
 
 /** What a write of the admins did. */
 export const LIBRARY_WRITE = { Changed: 'changed', Unchanged: 'unchanged', Missing: 'missing' } as const
 export type LibraryWrite = (typeof LIBRARY_WRITE)[keyof typeof LIBRARY_WRITE]
+
+/** What a decision on a review did: made, a look at an approved bot that changed, nothing (a repeat), or why not. */
+export const REVIEW_WRITE = {
+  Approved: 'approved',
+  Rejected: 'rejected',
+  /** An approved bot that was changed was looked at again: it is no longer marked. */
+  Looked: 'looked',
+  Unchanged: 'unchanged',
+  /** The bot was never asked to wait (or an approved one is rejected): there is nothing to decide. */
+  NotWaiting: 'not-waiting',
+  Missing: 'missing'
+} as const
+export type ReviewWrite = (typeof REVIEW_WRITE)[keyof typeof REVIEW_WRITE]
 
 /** A user as the right to publish reads them. */
 export interface PublishRightRecord {
@@ -71,6 +95,12 @@ export interface LibraryAdminStore {
   setPromotion(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
   /** Sets the place of a bot on the landing page, or takes the mark away (`order` none). */
   setLanding(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
+  /** Approves a bot that waits or was rejected, or marks an approved one that changed as looked at again; the bot's name is kept as the approved one. */
+  approve(botId: string, at: Date): Promise<ReviewWrite>
+  /** Rejects a bot that waits, with a reason; unchanged for a bot rejected already. */
+  reject(botId: string, reason: string, at: Date): Promise<ReviewWrite>
+  /** The owner of a bot that has a profile and is not deleted: who the preview of the bot is read for. */
+  ownerOf(botId: string): Promise<string | null>
   /** The right of a user to publish; nothing when there is no such user. */
   rightOf(userId: string): Promise<PublishRightRecord | null>
   /** Takes the right of a user with a reason, or gives it back (`reason` none); unchanged when it is so already. */

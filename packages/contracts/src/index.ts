@@ -449,8 +449,10 @@ export {
   ADMIN_BOTS_LIBRARY_SORT,
   ADMIN_LIBRARY_STATE,
   HIGHEST_LIBRARY_PLACE,
+  REVIEW_BASIS,
   LONGEST_BOTS_LIBRARY_SEARCH,
   LONGEST_LIBRARY_REASON,
+  adminBotReviewSchema,
   adminBotsLibraryListSchema,
   adminBotsLibrarySearchSchema,
   adminBotsLibraryStatisticsSchema,
@@ -459,6 +461,9 @@ export {
   libraryPlaceSchema,
   libraryReasonSchema,
   publishRightSchema,
+  reviewBasisSchema,
+  type AdminBotReview,
+  type ReviewBasis,
   type AdminBotsLibraryList,
   type AdminBotsLibrarySearch,
   type AdminBotsLibraryShow,
@@ -470,6 +475,20 @@ export {
   type LibraryReason,
   type PublishRight
 } from './admin/bots-library.js'
+export {
+  MOST_REVIEW_RULES,
+  MOST_TAGS_OF_A_REVIEW_RULE,
+  reviewDecisionSchema,
+  reviewRuleInputSchema,
+  reviewRuleSchema,
+  reviewSettingsSchema,
+  saveReviewSettingsSchema,
+  type ReviewDecision,
+  type ReviewRule,
+  type ReviewRuleInput,
+  type ReviewSettings,
+  type SaveReviewSettings
+} from './admin/bots-library-review.js'
 export {
   ADMIN_OUTLETS_PAGE_SIZE,
   adminBotSourceSchema,

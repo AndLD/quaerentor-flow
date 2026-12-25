@@ -61,6 +61,11 @@ function refusal(refused: UserTagRefusal): Error {
         code: API_ERROR_CODE.UserTagTitleTaken,
         message: 'Another tag has the title, in any case'
       })
+    case USER_TAG_REFUSAL.InUse:
+      return new ConflictException({
+        code: API_ERROR_CODE.UserTagInUse,
+        message: 'A rule of the review before the bots library names the tag: take it out of the rule first'
+      })
   }
 }
 

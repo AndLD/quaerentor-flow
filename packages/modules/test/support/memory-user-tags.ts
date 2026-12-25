@@ -13,6 +13,8 @@ export class MemoryUserTags implements UserTagStore {
   readonly held = new Map<string, Set<string>>()
   /** The users that exist. */
   readonly users = new Set<string>()
+  /** The tags that a rule of the review names, as the key of the database holds them. */
+  readonly inRules = new Set<string>()
 
   private byTitle(): StoredUserTag[] {
     return [...this.tags.values()].sort((a, b) => a.titleKey.localeCompare(b.titleKey))
@@ -22,7 +24,8 @@ export class MemoryUserTags implements UserTagStore {
     return Promise.resolve(
       this.byTitle().map((tag) => ({
         ...tag,
-        users: [...this.held.values()].filter((ids) => ids.has(tag.id)).length
+        users: [...this.held.values()].filter((ids) => ids.has(tag.id)).length,
+        reviewRules: this.inRules.has(tag.id) ? 1 : 0
       }))
     )
   }
@@ -47,11 +50,12 @@ export class MemoryUserTags implements UserTagStore {
     return Promise.resolve(null)
   }
 
-  delete(id: string): Promise<number | null> {
-    if (!this.tags.delete(id)) return Promise.resolve(null)
+  delete(id: string): Promise<Result<number, UserTagRefusal>> {
+    if (this.inRules.has(id)) return Promise.resolve(failed(USER_TAG_REFUSAL.InUse))
+    if (!this.tags.delete(id)) return Promise.resolve(failed(USER_TAG_REFUSAL.TagNotFound))
     let users = 0
     for (const ids of this.held.values()) if (ids.delete(id)) users += 1
-    return Promise.resolve(users)
+    return Promise.resolve(succeeded(users))
   }
 
   tagsOf(userId: string): Promise<readonly StoredUserTag[]> {

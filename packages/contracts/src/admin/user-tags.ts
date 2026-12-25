@@ -45,8 +45,14 @@ export const userTagSchema = z.object({
   colour: userTagColourSchema
 })
 
-/** A tag of the list, with how many users hold it. */
-export const userTagWithUsersSchema = userTagSchema.extend({ users: z.number().int().nonnegative() })
+/**
+ * A tag of the list, with how many users hold it, and in how many rules of the review before the bots library it stands (task 25.10): a tag that a
+ * rule names cannot be deleted before it is taken out of the rule.
+ */
+export const userTagWithUsersSchema = userTagSchema.extend({
+  users: z.number().int().nonnegative(),
+  reviewRules: z.number().int().nonnegative()
+})
 
 /** The tags of the service, by title. */
 export const userTagListSchema = z.object({ tags: z.array(userTagWithUsersSchema) })

@@ -8,6 +8,7 @@ import {
   type StoredPublicRun
 } from '../../../src/bots-library/application/library-runs.js'
 import { channelWords, publicLink, publicPostText } from '../../../src/bots-library/application/public-post.js'
+import { NEVER_REVIEWED, RecordingAdminNotices } from '../../support/review.js'
 
 const BOT = '00000000-0000-4000-8000-0000000000b1'
 const OWNER = '00000000-0000-4000-8000-00000000000a'
@@ -211,7 +212,9 @@ describe('the runs of a public bot (task 25.4)', () => {
         lastRunOf: () => Promise.resolve(new Map()),
         publishedRuns: () => Promise.resolve([]),
         ...runs
-      }
+      },
+      NEVER_REVIEWED,
+      new RecordingAdminNotices()
     )
   }
 
