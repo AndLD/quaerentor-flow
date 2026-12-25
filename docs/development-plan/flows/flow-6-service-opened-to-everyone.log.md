@@ -2578,3 +2578,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-25 18:06 — decision D0: the worker of I-193 was killed and is continued in its own session
 - **Why:** its process ended with code 137 while it adapted the spec of I-195 to its page; #711 is open with auto-merge on, two commits were not pushed and one line was not committed, and nothing is lost. The owner asked to continue it
 - **Usage:** 5-hour 24% (resets 2026-12-25T19:10:00Z) · weekly 86% (resets 2026-12-29T07:00:00Z)
+
+### 2026-12-25 18:07 — decision D0: the worker of I-193 killed its own session twice, and is continued with the cause named
+- **Why:** its clean-up of test servers ran `kill -9` on every listening process whose folder is its worktree, and the session's own Claude Code process is one of them (exit code 137 both times). It is told to stop only the `node` process that holds a named port; the rule joins the notes of every brief in the handoff file
