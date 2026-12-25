@@ -30,13 +30,6 @@ export interface OutletToSearch {
 /** The store of the outlets of the library: the bots that use them, and their feeds. */
 export interface OutletRepository {
   ofBot(botId: string): Promise<BotOutlet[]>
-  /** Makes an outlet one that the bot's run found; one of its set already stays as it is. */
-  addFound(
-    botId: string,
-    entryId: string,
-    found: FoundOutlet,
-    run: { readonly id: string; readonly at: Date }
-  ): Promise<void>
   /** Writes how often an outlet of the bot was kept now. */
   updateFound(botId: string, entryId: string, found: FoundOutlet): Promise<void>
   /** The outlets whose feed some bot wants. */

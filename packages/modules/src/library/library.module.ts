@@ -96,9 +96,9 @@ class LibraryCopiesModule {}
     },
     {
       provide: BOT_LIBRARY,
-      useFactory: (bots: Bots, drafts: BotDrafts, library: Library, database: Database, clock: Clock) =>
-        new BotLibrary(bots, drafts, library, new PrismaLibraryRepository(database), clock),
-      inject: [BOTS, BOT_DRAFTS, LIBRARY, DATABASE, CLOCK]
+      useFactory: (bots: Bots, drafts: BotDrafts, library: Library, database: Database) =>
+        new BotLibrary(bots, drafts, library, new PrismaLibraryRepository(database)),
+      inject: [BOTS, BOT_DRAFTS, LIBRARY, DATABASE]
     }
   ],
   exports: [LIBRARY, PUBLIC_SOURCES, COPIED_SOURCES]
@@ -174,11 +174,10 @@ export class LibraryOutletsModule {}
         library: Library,
         database: Database,
         feeds: FindFeeds,
-        clock: Clock,
         log: Logger,
         follower: SnapshotFollower
-      ) => new FindOutlets(runs, bots, library, new PrismaOutletRepository(database), feeds, follower, clock, log),
-      inject: [RUNS, BOTS, LIBRARY, DATABASE, FIND_FEEDS, SNAPSHOT_FOLLOWER, CLOCK, LOGGER]
+      ) => new FindOutlets(runs, bots, library, new PrismaOutletRepository(database), feeds, follower, log),
+      inject: [RUNS, BOTS, LIBRARY, DATABASE, FIND_FEEDS, SNAPSHOT_FOLLOWER, LOGGER]
     },
     LibraryConsumer
   ],

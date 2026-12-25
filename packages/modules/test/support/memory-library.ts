@@ -6,6 +6,7 @@ import {
   type LibraryTags,
   type LibraryVisibility
 } from '@quaerentor/contracts'
+import type { UsesChange } from '../../src/bot-versions/index.js'
 import type { BotEntry, LibraryRepository, NewLibraryEntry } from '../../src/library/application/library-repository.js'
 import type { LibraryEntry } from '../../src/library/domain/library-entry.js'
 
@@ -93,22 +94,23 @@ export class MemoryLibrary implements LibraryRepository {
     return Promise.resolve()
   }
 
-  setUsePrivate(botId: string, entryId: string, isPrivate: boolean): Promise<void> {
-    const use = this.uses.find((each) => each.botId === botId && each.entryId === entryId)
-    if (use) use.private = isPrivate
-    return Promise.resolve()
-  }
-
-  async makePrivate(id: string): Promise<void> {
-    if (this.entries.get(id)?.visibility === LIBRARY_VISIBILITY.Pending) {
-      await this.change(id, { visibility: LIBRARY_VISIBILITY.Private })
+  /** The change of a bot's uses that goes with its version (I-207), in the order of `applyUses`. */
+  async applyUses(
+    botId: string,
+    { add = [], setPrivate = [], makePrivate = [], remove = [] }: UsesChange
+  ): Promise<void> {
+    for (const { entryId, found } of add) await this.addUse(botId, entryId, undefined, found !== undefined)
+    for (const { entryId, private: isPrivate } of setPrivate) {
+      const use = this.uses.find((each) => each.botId === botId && each.entryId === entryId)
+      if (use) use.private = isPrivate
     }
-  }
-
-  stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {
-    const kept = this.uses.filter((use) => use.botId !== botId || !entryIds.includes(use.entryId))
+    for (const id of makePrivate) {
+      if (this.entries.get(id)?.visibility === LIBRARY_VISIBILITY.Pending) {
+        await this.change(id, { visibility: LIBRARY_VISIBILITY.Private })
+      }
+    }
+    const kept = this.uses.filter((use) => use.botId !== botId || !remove.includes(use.entryId))
     this.uses.splice(0, this.uses.length, ...kept)
-    return Promise.resolve()
   }
 
   addedBy(userId: string): Promise<LibraryEntry[]> {
