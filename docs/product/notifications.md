@@ -12,7 +12,7 @@ Grouped as the settings group them:
 
 - **Bots and runs:** a post waits for [review](./publishing.md#review-before-publishing); a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
   destination; a post that [reached a channel only in part](./publishing.md#a-post-that-reached-a-destination-only-in-part), with the channel,
-  how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures; a bot of the user blocked in the [bots library](./bots-library.md#when-a-bot-is-public) by an admin, with the reason, and the end of the block;
+  how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures; a bot of the user blocked in the [bots library](./bots-library.md#when-a-bot-is-public) by an admin, with the reason, and the end of the block; a bot approved for the library, or rejected with the reason ([the review](./bots-library.md#the-review-before-a-bot-is-public));
   the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told; and what came of a
   resend, a take-down or a clearing of a run that the person asked for ([publishing](./publishing.md#what-a-resend-a-take-down-and-a-clearing-say)), for an admin too, who acts on
   another user's bot.
@@ -30,7 +30,7 @@ Grouped as the settings group them:
 
 ## For the admins
 
-- a new user; a person on the waiting list; the user cap reached;
+- a new user; a person on the waiting list; the user cap reached; a bot that waits for the admin's review before the bots library (for those who may manage it, once for each asking);
 - scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident);
 - a free tier near its limit; a resource near its limit (the database's space, the machine's memory or disk);
 - a data request blocked by the guards ([data requests](./data-requests.md)): the domain and the reason in words; at most 10 such notices a day, then one that says how many more domains there were;
