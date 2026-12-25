@@ -42,11 +42,22 @@ const ALLOWED = new Set([
   'configuration.include.*.words.*',
   'configuration.include.*.queries.*',
   ...LINES.map((line) => `${TEMPLATE}.${line}.text`),
-  `${TEMPLATE}.footer.*.text`
+  `${TEMPLATE}.footer.*.text`,
+  `${TEMPLATE}.footer.*.prompt`,
+  `${TEMPLATE}.footer.*.fallback`
 ])
 
 /** What no answer of an open route may hold, whatever the bot: the channel, the data requests, the keys, the owner. */
-const NEVER = ['owner_channel', 'NBUStatService', 'bank.gov.ua', 'fixedItems', 'secretHeaders', 'tokens']
+const NEVER = [
+  'private-media',
+  'PRIVATE-MEDIA',
+  'owner_channel',
+  'NBUStatService',
+  'bank.gov.ua',
+  'fixedItems',
+  'secretHeaders',
+  'tokens'
+]
 
 type Section = { text?: string; [key: string]: unknown }
 
@@ -90,7 +101,13 @@ function markedConfiguration(): Record<string, unknown> {
   const footer = destination.template['footer'] as Section[]
   footer.forEach((section, index) => {
     section.text = `${String(section.text)} ${mark(`${TEMPLATE.replace('*', '0')}.footer.${String(index)}.text`)}`
+    if (section['prompt'] !== undefined) {
+      section['prompt'] = mark(`${TEMPLATE.replace('*', '0')}.footer.${String(index)}.prompt`)
+      section['fallback'] = mark(`${TEMPLATE.replace('*', '0')}.footer.${String(index)}.fallback`)
+    }
   })
+  // The address of the template's media is never shown
+  destination.template['media'] = { kind: 'photo', url: 'https://private-media.example/photo.jpg?key=PRIVATE-MEDIA' }
   return configuration
 }
 
@@ -147,12 +164,12 @@ describe('the open routes of the bots library, over a bot whose every value is m
     )
 
   /** What a visitor, another user and the owner read of the bot, by every open route, as the text of the answers. */
-  async function answers(bot: Bot): Promise<{ route: string; text: string }[]> {
+  async function answers(bot: Bot, madeBy: SignedInUser = ANN): Promise<{ route: string; text: string }[]> {
     const read: { route: string; text: string }[] = []
     for (const [who, user] of [
       ['a visitor', null],
-      ['another user', BOB],
-      ['the owner', ANN]
+      ['another user', madeBy === ANN ? BOB : ANN],
+      ['the owner', madeBy]
     ] as const) {
       const asks: [string, string, unknown?][] = [
         ['POST', '/bots-library/search', {}],
@@ -180,10 +197,11 @@ describe('the open routes of the bots library, over a bot whose every value is m
       }
     }
     // The routes that change something answer with the state alone
-    const liked = await call(BOB, 'PUT', `/bots-library/bots/${bot.id}/like`)
+    const liker = madeBy === ANN ? BOB : ANN
+    const liked = await call(liker, 'PUT', `/bots-library/bots/${bot.id}/like`)
     expect(liked.status).toBe(200)
     read.push({ route: 'another user: PUT like', text: liked.text })
-    const taken = await call(BOB, 'DELETE', `/bots-library/bots/${bot.id}/like`)
+    const taken = await call(liker, 'DELETE', `/bots-library/bots/${bot.id}/like`)
     read.push({ route: 'another user: DELETE like', text: taken.text })
     return read
   }
@@ -260,6 +278,28 @@ describe('the open routes of the bots library, over a bot whose every value is m
       expect({ place, seen: seen.has(place) }).toEqual({ place, seen: true })
     }
     expect(seen.has('configuration.topics.*.note')).toBe(true)
+  })
+
+  it('names nobody of a bot published anonymously, at any route, though its author has a name', async () => {
+    await database.user.update({ where: { id: BOB.id }, data: { name: 'Bob Brown' } })
+    const created = await call(BOB, 'POST', '/bots', {
+      name: 'Anonymous news',
+      configuration: { ...markedConfiguration(), language: 'uk', timeZone: 'Europe/Kyiv' }
+    })
+    const bot = botSchema.parse(created.body)
+    const profile = await call(BOB, 'PUT', `/bots/${bot.id}/profile`, { published: true, anonymous: true })
+    expect({ status: profile.status, body: profile.text.slice(0, 200) }).toEqual({
+      status: 200,
+      body: profile.text.slice(0, 200)
+    })
+
+    const read = await answers(bot, BOB)
+
+    for (const { route, text } of read) {
+      expect({ route, leak: text.includes('Bob Brown') ? 'Bob Brown' : null }).toEqual({ route, leak: null })
+      expect({ route, leak: text.includes('bob@example.com') ? 'email' : null }).toEqual({ route, leak: null })
+    }
+    expect(read.some(({ text }) => text.includes('Anonymous news'))).toBe(true)
   })
 
   it('makes a copy that holds the same marks and none that are private, with no channel, key or request', async () => {

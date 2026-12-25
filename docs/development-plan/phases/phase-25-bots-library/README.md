@@ -2,7 +2,7 @@
 
 # Phase 25 — The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account (41 SP)
 
-**Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** ✅ Done · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Asked by the owner on 2026-12-24. A bot is seen by its user alone today. This phase lets a user show one to everyone, so that a new user finds a bot that works and copies it instead of starting from nothing, and so that
 the landing page shows real bots in place of the samples written by hand. It is another thing than the library of sources, and than sharing a bot with a person (phase 22). Release: `0.2.8` ([releases](../../releases.md)).
@@ -20,7 +20,7 @@ the landing page shows real bots in place of the samples written by hand. It is 
 | [25.6](./25.6.md) | Let any user copy a public bot to their own account, and count the copies and the people who made them | C2 | 3 | ✅ |
 | [25.7](./25.7.md) | Give the admins the bots library: its statistics, blocking a bot, promoting it, marking it for the landing page, and taking the right to publish from a user | C2 | 5 | ✅ |
 | [25.8](./25.8.md) | Show real bots on the landing page, before the samples written by hand, which an admin can hide | C2 | 3 | ✅ |
-| [25.9](./25.9.md) | Carry the bots library through the rest of the service: the legal pages, the export and the deletion of an account, the documentation and the notifications | C2 | 3 | ⬜ |
+| [25.9](./25.9.md) | Carry the bots library through the rest of the service: the legal pages, the export and the deletion of an account, the documentation and the notifications | C2 | 3 | ✅ |
 | [25.10](./25.10.md) | Let the admins review a bot before it appears in the bots library, by rules for unpaid users, paid users and users with given tags, all off by default | C2 | 5 | ✅ |
 <!-- phase-tasks:end -->
 

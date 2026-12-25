@@ -150,6 +150,23 @@ for (const language of LANGUAGES) {
       await expectFits(page, `${address}?q=${token}`)
     })
 
+    test('ends the page of a bot with the link that reports it, which opens a message to the service and fits a phone (task 25.9)', async ({
+      browser
+    }) => {
+      const page = await visitor(browser)
+
+      await page.goto(`${address}/${ids.news}`)
+
+      const report = page
+        .getByTestId('public-bot-report')
+        .getByRole('link', { name: messages[language].PublicBot.report.link })
+      await expect(report).toBeVisible()
+      const href = (await report.getAttribute('href')) ?? ''
+      expect(href.startsWith('mailto:') || href === `/${language}/terms`).toBe(true)
+      if (href.startsWith('mailto:')) expect(decodeURIComponent(href)).toContain(ids.news)
+      await expectFits(page, `${address}/${ids.news}`)
+    })
+
     test('puts the bots that an admin marked on the landing page before the samples, in their order, and takes a blocked one off (task 25.8)', async ({
       browser,
       page
