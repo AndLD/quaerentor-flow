@@ -76,6 +76,7 @@ describe('the public profile of a bot (task 25.1)', () => {
         coverColor: null,
         review: 'none',
         reviewReason: null,
+        reviewRequired: false,
         blocked: false,
         blockedReason: null,
         mayPublish: true,
