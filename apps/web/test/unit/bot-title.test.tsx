@@ -1,4 +1,7 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import type { JSX } from 'react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { messages } from '../../src/i18n/messages'
 import { BotTitle } from '../../src/components/bots/bot-title'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
@@ -189,5 +192,52 @@ describe('the title of a bot, where it is renamed', () => {
     expect(await screen.findByRole('alert')).toBeVisible()
     expect(field()).toHaveValue('Daily')
     expect(screen.getByRole('button', { name: 'Save the name' })).toBeEnabled()
+  })
+
+  it('does not save by Shift+Enter, and sends once for a second press while it waits', async () => {
+    let answer: (response: Response) => void = () => undefined
+    const asked = stubApi({
+      [`PATCH ${PATH}`]: () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve
+        })
+    })
+    renderIn('en', <BotTitle botId={BOT_ID} name="News" />)
+
+    open()
+    type('Daily')
+    fireEvent.keyDown(field(), { key: 'Enter', shiftKey: true })
+    expect(asked).toEqual([])
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    answer(json({ id: BOT_ID, name: 'Daily' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    })
+    expect(asked).toHaveLength(1)
+  })
+
+  it('shows the name that the page reads again, in place of the one that was saved', async () => {
+    stubApi({ [`PATCH ${PATH}`]: () => json({ id: BOT_ID, name: 'Daily' }) })
+    const page = (name: string): JSX.Element => (
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <BotTitle botId={BOT_ID} name={name} />
+      </NextIntlClientProvider>
+    )
+    const { rerender } = render(page('News'))
+    open()
+    type('Daily')
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Daily')
+    })
+
+    rerender(page('Renamed elsewhere'))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Renamed elsewhere')
   })
 })
