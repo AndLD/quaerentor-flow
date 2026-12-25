@@ -45,6 +45,7 @@ describe('the bots library in the admin area, in the store', () => {
   let drop: () => Promise<void>
   let bots: PrismaBotRepository
   let notifier: RecordingNotifier
+  let now = at
   let admin: LibraryAdmin
   let controller: LibraryAdminController
 
@@ -111,11 +112,12 @@ describe('the bots library in the admin area, in the store', () => {
       await database.user.update({ where: { id }, data: { name } })
     }
     notifier = new RecordingNotifier()
+    now = at
     admin = new LibraryAdmin(
       new PrismaLibraryAdminStore(database),
       new PrismaLibraryCounts(database),
       notifier,
-      { now: () => at },
+      { now: () => now },
       NO_PREVIEW,
       NO_IMAGES
     )
@@ -276,8 +278,113 @@ describe('the bots library in the admin area, in the store', () => {
     expect(await admin.markForLanding(id, null)).toMatchObject({
       value: { changed: true, value: { landingOrder: null } }
     })
-    // Nobody is told of a place
-    expect(notifier.told).toHaveLength(2)
+    // A place is told only when a bot gets its first, and each mark apart (the cases of it are below)
+    expect(notifier.told.map(({ kind }) => kind)).toEqual([
+      NOTIFICATION_KIND.BotLibraryBlocked,
+      NOTIFICATION_KIND.BotLibraryUnblocked,
+      NOTIFICATION_KIND.BotLibraryPromoted,
+      NOTIFICATION_KIND.BotLibraryOnLanding
+    ])
+  })
+
+  describe('the notices of a place among the promoted and of a mark for the landing page (I-200)', () => {
+    const told = (): string[] => notifier.told.map(({ kind }) => kind)
+
+    it('tells the author of each mark by the name of the public snapshot, with the bot to open, and never the admin', async () => {
+      const id = await publish(ANN, 'News')
+      // The bot is renamed after its snapshot was made: the public still reads the old name
+      await database.bot.update({ where: { id }, data: { name: 'Renamed, not public yet' } })
+
+      await admin.promote(id, 1)
+      await admin.markForLanding(id, 2)
+
+      expect(notifier.told).toEqual([
+        { userId: ANN, kind: NOTIFICATION_KIND.BotLibraryPromoted, params: { botName: 'News', botId: id } },
+        { userId: ANN, kind: NOTIFICATION_KIND.BotLibraryOnLanding, params: { botName: 'News', botId: id } }
+      ])
+    })
+
+    it('tells the author of an anonymous bot as any other, and nobody else', async () => {
+      const id = await publish(BOB, 'Hidden hand', {}, { anonymous: true })
+      await publish(ANN, 'Other')
+
+      await admin.promote(id, 1)
+
+      expect(notifier.told).toEqual([
+        { userId: BOB, kind: NOTIFICATION_KIND.BotLibraryPromoted, params: { botName: 'Hidden hand', botId: id } }
+      ])
+    })
+
+    it('tells nothing for a changed place, for a mark taken away, or for the same place set again', async () => {
+      const id = await publish(ANN, 'News')
+      await admin.promote(id, 3)
+      await admin.markForLanding(id, 3)
+      expect(told()).toHaveLength(2)
+
+      await admin.promote(id, 1)
+      await admin.promote(id, 1)
+      await admin.markForLanding(id, 1)
+      await admin.promote(id, null)
+      await admin.markForLanding(id, null)
+      await admin.promote(id, null)
+
+      expect(told()).toHaveLength(2)
+    })
+
+    it('tells nothing when the same mark is set again within a day of the last notice, and tells again after the day', async () => {
+      const id = await publish(ANN, 'News')
+      await admin.promote(id, 1)
+      await admin.promote(id, null)
+      now = day(20, 20)
+      await admin.promote(id, 2)
+      expect(told()).toEqual([NOTIFICATION_KIND.BotLibraryPromoted])
+
+      // The landing page's mark has its own day: it was not told yet, so it is told now
+      await admin.markForLanding(id, 1)
+      expect(told()).toEqual([NOTIFICATION_KIND.BotLibraryPromoted, NOTIFICATION_KIND.BotLibraryOnLanding])
+
+      await admin.promote(id, null)
+      now = day(21, 9)
+      await admin.promote(id, 1)
+      expect(told()).toHaveLength(2)
+
+      await admin.promote(id, null)
+      now = day(21, 10)
+      await admin.promote(id, 1)
+      expect(told()).toEqual([
+        NOTIFICATION_KIND.BotLibraryPromoted,
+        NOTIFICATION_KIND.BotLibraryOnLanding,
+        NOTIFICATION_KIND.BotLibraryPromoted
+      ])
+    })
+
+    it('tells nothing for a bot that is not public at that moment, and does not use up the day by it', async () => {
+      const blocked = await publish(ANN, 'Blocked')
+      const unpublished = await publish(ANN, 'Unpublished', {}, { published: false })
+      const waiting = await publish(ANN, 'Waiting', {}, { review: 'waiting' })
+      await admin.block(blocked, 'Spam')
+      notifier.told.length = 0
+
+      for (const id of [blocked, unpublished, waiting]) {
+        await admin.promote(id, 1)
+        await admin.markForLanding(id, 1)
+      }
+      expect(notifier.told).toEqual([])
+
+      // The block ends: the mark is already there, so nothing is new for the author
+      await admin.unblock(blocked)
+      expect(told()).toEqual([NOTIFICATION_KIND.BotLibraryUnblocked])
+
+      // A mark taken away and set once the bot is public is told at once, since nothing was told before
+      await admin.promote(blocked, null)
+      await admin.promote(blocked, 1)
+      expect(told()).toEqual([NOTIFICATION_KIND.BotLibraryUnblocked, NOTIFICATION_KIND.BotLibraryPromoted])
+    })
+
+    it('tells nothing for a bot that does not exist', async () => {
+      expect(await admin.promote(randomUUID(), 1)).toMatchObject({ ok: false })
+      expect(notifier.told).toEqual([])
+    })
   })
 
   it('refuses a bot that is deleted, unknown or has no profile, and a user who is not there', async () => {

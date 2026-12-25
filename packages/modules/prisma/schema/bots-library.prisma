@@ -23,6 +23,9 @@ model BotProfile {
   blockedReason String?        @map("blocked_reason")
   promotedOrder Int?           @map("promoted_order")
   landingOrder  Int?           @map("landing_order")
+  /// When the author was last told that an admin promoted the bot, and that one chose it for the landing page (I-200): a mark set again within a day of it tells no one
+  promotedToldAt DateTime?     @map("promoted_told_at") @db.Timestamptz(3)
+  landingToldAt  DateTime?     @map("landing_told_at") @db.Timestamptz(3)
   /// none, waiting, approved or rejected (task 25.10); a bot that waits or was rejected is not public
   review        String         @default("none")
   reviewReason  String?        @map("review_reason")

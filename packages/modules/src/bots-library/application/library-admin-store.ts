@@ -59,8 +59,21 @@ export interface AdminLibraryFigures {
   readonly changed: number
 }
 
+/** The two marks whose author is told (I-200). */
+export const MARK_NOTICE = { Promoted: 'promoted', Landing: 'landing' } as const
+export type MarkNotice = (typeof MARK_NOTICE)[keyof typeof MARK_NOTICE]
+
+/** How long after a notice of a mark the same mark, set again, tells no one. */
+export const MARK_NOTICE_PAUSE_MS = 24 * 60 * 60 * 1000
+
 /** What a write of the admins did. */
-export const LIBRARY_WRITE = { Changed: 'changed', Unchanged: 'unchanged', Missing: 'missing' } as const
+export const LIBRARY_WRITE = {
+  Changed: 'changed',
+  /** A place was set on a bot that had none: the one change among the places that its author may be told of (I-200). */
+  Placed: 'placed',
+  Unchanged: 'unchanged',
+  Missing: 'missing'
+} as const
 export type LibraryWrite = (typeof LIBRARY_WRITE)[keyof typeof LIBRARY_WRITE]
 
 /** What a decision on a review did: made, a look at an approved bot that changed, nothing (a repeat), or why not. */
@@ -112,6 +125,11 @@ export interface LibraryAdminStore {
   setPromotion(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
   /** Sets the place of a bot on the landing page, or takes the mark away (`order` none). */
   setLanding(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
+  /**
+   * Takes the right to tell the author of a bot of a mark that was just set (I-200): true, and the day of the notice is kept, when the author was
+   * not told of that mark in the day before `at`; false when they were, so a mark set again within a day tells no one.
+   */
+  claimMarkNotice(botId: string, mark: MarkNotice, at: Date): Promise<boolean>
   /**
    * Approves the snapshot of a bot that waits (a first publishing, or an update: it becomes the public one, and the public one becomes an earlier
    * one), or marks an approved bot whose snapshot was updated since as looked at again; only if the snapshot that waits (else the public one) is `read.snapshotId` and the last decision is `read.decidedAt`. Gives the keys of

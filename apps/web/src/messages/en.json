@@ -416,14 +416,14 @@
     "unblockNow": "End the block now",
     "promotion": {
       "label": "Place among the promoted",
-      "hint": "The promoted stand first in the library; the lowest place first.",
+      "hint": "The promoted stand first in the library; the lowest place first. The author is told when a bot gets its first place, once a day at most.",
       "set": "Promote",
       "change": "Change the place",
       "take": "Take out of the promoted"
     },
     "landing": {
       "label": "Place on the landing page",
-      "hint": "The landing page shows the marked bots that are public; the lowest place first.",
+      "hint": "The landing page shows the marked bots that are public; the lowest place first. The author is told that the bot was chosen, once a day at most; the page shows six bots at most.",
       "set": "Mark for the landing page",
       "change": "Change the place",
       "take": "Take the mark away"
@@ -3399,7 +3399,9 @@
         "library_unblocked": "A bot of yours may be in the bots library again",
         "token_lost": "A bot’s token or its rights in a channel are lost",
         "library_approved": "A bot of yours is approved and is in the bots library",
-        "library_rejected": "A bot of yours was not approved for the bots library"
+        "library_rejected": "A bot of yours was not approved for the bots library",
+        "library_promoted": "A bot of yours is recommended in the bots library",
+        "library_on_landing": "A bot of yours was chosen for the landing page"
       },
       "runs": {
         "used_up": "The runs of the last 24 hours are used up",
@@ -3493,6 +3495,8 @@
     },
     "settingsLink": "Notification settings",
     "openChannels": "Open the bot’s channels",
+    "openBotPage": "Open the bot’s public page",
+    "openLanding": "Open the landing page",
     "waitsUntil": "Waits until {until}",
     "stillWaits": "Still waits for your review",
     "waitsNoEnd": "Waits for you to publish or discard it",

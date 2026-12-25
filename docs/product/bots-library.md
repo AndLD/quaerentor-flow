@@ -118,6 +118,7 @@ and the bot either is anonymous or its user has a name. A bot that is not public
 the cabinet, with the reason it is not seen.
 
 - **Blocking** (an admin): the bot leaves the library at once, its runs go on, its owner is told why, and again when the block ends.
+- **Promoting and choosing for the landing page** (an admin): the author is told, in the group "Bots and runs" of the notices, that the bot is recommended in the library (a link to its public page) or chosen for the landing page (a link there), under the name of the public snapshot; see [administration](./administration.md#the-bots-library-in-the-admin-area) for when nothing is sent.
 - **The right to publish** (an admin takes it from a user, with a reason): all the user's public bots are hidden at once and the switch in their
   cabinet is refused; given back, they return. The user is told of both. The admin's page for both, and for the places among the promoted and on the landing page, is described in [administration](./administration.md#the-bots-library-in-the-admin-area).
 - **The review before a bot is public** is off by default, and is [described below](#the-review-before-a-bot-is-public). Where it holds for a user, a bot
