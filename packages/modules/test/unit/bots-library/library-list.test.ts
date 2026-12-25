@@ -8,6 +8,7 @@ import type {
 } from '../../../src/bots-library/application/library-list-store.js'
 import { liveContentOf } from '../../../src/bots-library/application/snapshot-content.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
+import { viewOf } from '../../support/sources-view.js'
 
 const day = (date: number): Date => new Date(Date.UTC(2026, 11, date, 10))
 const SEARCH: LibrarySearch = { text: '', tags: [], order: LIBRARY_ORDER.Newest, page: 1 }
@@ -67,7 +68,7 @@ function listOf(bots: readonly Fake[]): LibraryList {
                     imageKey: null,
                     coverImageKey: 'bot-images/c.jpg',
                     coverColor: null,
-                    sources: []
+                    sources: viewOf()
                   }),
             promoted: bot.promotedOrder !== null
           }))

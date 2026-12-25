@@ -9,6 +9,7 @@ import {
 } from '../../../src/bots-library/application/snapshot-content.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { fullConfiguration, recordOf } from './marked-record.js'
+import { viewOf } from '../../support/sources-view.js'
 
 const content = (change: Partial<Parameters<typeof liveContentOf>[0]> = {}): SnapshotContent =>
   liveContentOf({
@@ -18,7 +19,7 @@ const content = (change: Partial<Parameters<typeof liveContentOf>[0]> = {}): Sna
     imageKey: null,
     coverImageKey: null,
     coverColor: null,
-    sources: [],
+    sources: viewOf(),
     ...change
   })
 

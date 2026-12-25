@@ -1,7 +1,6 @@
 import type { BotReviewState, CoverColor, ReviewBasis } from '@quaerentor/contracts'
-import type { PublicSource } from '../../library/index.js'
 import type { OwnerFacts } from './public-rule.js'
-import type { SnapshotContent } from './snapshot-content.js'
+import type { SnapshotContent, SourcesView } from './snapshot-content.js'
 
 /** Where a snapshot stands (I-199): the one everyone reads, the one that waits for an admin, or a public one that was replaced. */
 export const SNAPSHOT_STATUS = { Public: 'public', Waiting: 'waiting', Earlier: 'earlier' } as const
@@ -101,7 +100,7 @@ export interface ProfileChange {
   readonly snapshot?: {
     readonly place: typeof SNAPSHOT_STATUS.Public | typeof SNAPSHOT_STATUS.Waiting
     /** Read after the bot is held against a save, so that the sources and the settings are of one saved state. */
-    readonly sources: () => Promise<readonly PublicSource[]>
+    readonly sources: () => Promise<SourcesView>
   }
   /** The save takes the bot out of the library: every snapshot is deleted. */
   readonly takeOut?: boolean
@@ -153,7 +152,7 @@ export interface BotsLibraryStore {
     userId: string,
     botId: string,
     now: Date,
-    sources: readonly PublicSource[]
+    sources: SourcesView
   ): Promise<StoredPublicBot | null>
   /**
    * A bot as the admin who reviews it reads it: the snapshot that waits, else the public one, with the public one beside it; nothing for a bot with

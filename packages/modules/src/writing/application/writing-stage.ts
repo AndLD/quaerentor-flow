@@ -1,6 +1,7 @@
 import {
   API_KEY_PROVIDER,
   type BotConfiguration,
+  firstTemplateOf,
   newChannelTemplate,
   TEST_POST_DESTINATION
 } from '@quaerentor/contracts'
@@ -59,7 +60,7 @@ import { WritingFailed } from './writing-failed.js'
 import type { WrittenPostRepository } from './written-post.js'
 
 /**
- * The destinations a run writes for: those that are live (task 21.14), or a channel test's own. A test run writes one post: for the bot's first channel, or, where it has none, by the template that a
+ * The destinations a run writes for: those that are live (task 21.14), or a channel test's own. A test run writes one post: for the bot's first channel, or, where it has none, by the first template that a copy of a public bot keeps (I-193) or, where there is none, the one that a
  * new channel of its language gets (record 0013).
  */
 function destinationsOf(
@@ -70,7 +71,7 @@ function destinationsOf(
   const { destinations, language } = configuration
   return destinations.length > 0
     ? destinations.slice(0, 1)
-    : [{ id: TEST_POST_DESTINATION, template: newChannelTemplate(language) }]
+    : [{ id: TEST_POST_DESTINATION, template: firstTemplateOf(configuration) ?? newChannelTemplate(language) }]
 }
 
 /**

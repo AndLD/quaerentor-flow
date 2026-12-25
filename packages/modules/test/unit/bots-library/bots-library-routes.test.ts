@@ -24,6 +24,7 @@ import {
   TagSuggestionsController
 } from '../../../src/bots-library/interfaces/bots-library.controller.js'
 import { NEVER_REVIEWED, RecordingAdminNotices } from '../../support/review.js'
+import { viewOf } from '../../support/sources-view.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const noRuns: LibraryRuns = {
@@ -208,10 +209,10 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       imageKey: null,
       coverImageKey: null,
       coverColor: null,
-      sources: [
+      sources: viewOf([
         { kind: 'feed', address: 'https://live.example/rss', name: 'Live' },
         { kind: 'domain', address: 'site.example', name: 'Site' }
-      ]
+      ])
     })
     const store = {
       profileOf: () => Promise.resolve(null),
@@ -454,7 +455,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       imageKey: null,
       coverImageKey: null,
       coverColor: null,
-      sources: []
+      sources: viewOf()
     })
     const store: BotsLibraryStore = {
       profileOf: () => Promise.resolve(null),

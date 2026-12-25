@@ -1,4 +1,4 @@
-import { publicText, withoutKeys } from './public-view.js'
+import { publicText, withoutKeys } from './public-text.js'
 
 // The post of a run that the public may read (task 25.4): the text that a channel got, in Telegram's HTML, rebuilt tag by tag from the few that a
 // page shows, so that nothing of the text but its words, its formatting and its links to web pages is told. A text of a post is made of what the

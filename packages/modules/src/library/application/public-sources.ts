@@ -1,4 +1,4 @@
-import { FEED_STATE, LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
+import { FEED_STATE, LIBRARY_KIND, LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
 import type { BotEntry, LibraryRepository } from './library-repository.js'
 
 /** The token of `PublicSources` among the providers. */
@@ -26,5 +26,18 @@ export class PublicSources {
   async of(botId: string): Promise<PublicSource[]> {
     const uses = await this.repository.usesOf(botId)
     return uses.filter(isShown).map(({ entry }) => ({ kind: entry.kind, address: entry.address, name: entry.name }))
+  }
+
+  /**
+   * The addresses of the bot's feeds that its user keeps from the public (I-197): the use is marked, or the entry is private itself. The snapshot
+   * leaves each out of the bot's sources, and counts none; a feed that no entry holds is not among them, since nothing marks it.
+   */
+  async privateFeedsOf(botId: string): Promise<Set<string>> {
+    const uses = await this.repository.usesOf(botId)
+    return new Set(
+      uses
+        .filter(({ entry, private: marked }) => entry.kind === LIBRARY_KIND.Feed && (marked || entry.visibility === LIBRARY_VISIBILITY.Private))
+        .map(({ entry }) => entry.address)
+    )
   }
 }

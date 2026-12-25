@@ -19,7 +19,7 @@ export {
   type BotFacts,
   type OwnerFacts
 } from './application/public-rule.js'
-export { publicBotOf, publicText, type PublicBotRecord } from './application/public-view.js'
+export { publicBotOf, type PublicBotRecord } from './application/public-view.js'
 export { publicBotWhere } from './infrastructure/public-bot-where.js'
 export { PrismaLibraryCounts } from './infrastructure/prisma-library-counts.js'
 export { PrismaLibraryRuns } from './infrastructure/prisma-library-runs.js'

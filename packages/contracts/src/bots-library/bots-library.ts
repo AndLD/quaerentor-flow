@@ -1,6 +1,8 @@
 import { BOT_REVIEW_STATE, COVER_COLOR, LIBRARY_KIND, MAX_PROFILE_DESCRIPTION_LENGTH } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
-import { BOT_LANGUAGE, MEDIA_KIND, TEXT_STYLE } from '../bots/configuration-terms.js'
+import { BOT_LANGUAGE } from '../bots/configuration-terms.js'
+import { snapshotSettingsSchema } from '../bots/bot-configuration.js'
+import { postTemplateSchema } from '../bots/template-schema.js'
 import { limitSchema } from '../plans/limits.js'
 export {
   BOT_IMAGE_FOLDER,
@@ -143,56 +145,36 @@ export type UpdateBotProfile = z.infer<typeof updateBotProfileSchema>
 export const publicAuthorSchema = z.object({ name: z.string(), avatar: z.string().nullable() })
 export type PublicAuthor = z.infer<typeof publicAuthorSchema>
 
-const publicLine = z.object({
-  text: z.string(),
-  style: z.enum(Object.values(TEXT_STYLE)),
-  upperCase: z.boolean().optional()
-})
-
-/** A destination's template without the destination: the lines of a post and no address of where it goes. */
-export const publicTemplateSchema = z.object({
-  header: publicLine,
-  subheader: publicLine.optional(),
-  summary: publicLine.optional(),
-  topic: publicLine,
-  topicNote: publicLine.optional(),
-  topicPart: publicLine,
-  item: publicLine.extend({ linked: z.string().optional(), emoji: z.string().optional() }),
-  footer: z.array(
-    publicLine.extend({
-      prompt: z.string().optional(),
-      fallback: z.string().optional(),
-      maxLength: z.number().int().optional()
-    })
-  ),
-  /** The kind of the media of a post, and never its address, which may hold a key. */
-  media: z.object({ kind: z.enum(Object.values(MEDIA_KIND)) }).optional()
-})
+/** A destination's template without the destination: the lines of a post and no address of where it goes. Shown as the author typed it (I-193). */
+export const publicTemplateSchema = postTemplateSchema
 export type PublicTemplate = z.infer<typeof publicTemplateSchema>
 
-/** The settings of a bot that may be shown to everyone (the snapshot's, I-199). */
+/** A secret that the bot's requests use, with the hosts that its value goes to; a copy tells these before it asks for the value (I-193). */
+export const publicSecretSchema = z.object({ name: z.string(), hosts: z.array(z.string()) })
+export type PublicSecret = z.infer<typeof publicSecretSchema>
+
+/**
+ * The settings of a bot that may be shown to everyone, and that a copy is made of (the snapshot's, I-199 and I-193): every setting of the published
+ * snapshot as it was typed, the data requests with their addresses, queries, headers and bodies, the names of the secrets they use and never a value, and
+ * every source of the bot but the private ones. A key that is not here is not shown, and the test of the fields fails until a new one is put among the shown or the hidden.
+ */
 export const publicSettingsSchema = z.object({
   /** What the bot gathers, in the owner's words. */
   gathers: z.string(),
-  topics: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      icon: z.string().optional(),
-      note: z.string().optional(),
-      parts: z.array(z.object({ id: z.string(), name: z.string() }))
-    })
-  ),
-  include: z.array(
-    z.object({
-      topicId: z.string(),
-      partId: z.string().optional(),
-      words: z.array(z.string()),
-      queries: z.array(z.string())
-    })
-  ),
+  topics: snapshotSettingsSchema.shape.topics,
+  include: snapshotSettingsSchema.shape.include,
+  exclude: snapshotSettingsSchema.shape.exclude,
+  languageNotes: snapshotSettingsSchema.shape.languageNotes,
   schedule: z.object({ times: z.array(z.string()), timeZone: z.string() }),
-  templates: z.array(publicTemplateSchema),
+  lookBackHours: snapshotSettingsSchema.shape.lookBackHours,
+  itemLimit: snapshotSettingsSchema.shape.itemLimit,
+  retention: snapshotSettingsSchema.shape.retention,
+  /** The network and the template of each destination, in their order; never a channel. */
+  templates: snapshotSettingsSchema.shape.templates,
+  /** The sources the bot searches: its own, less the feeds that its user keeps private. */
+  searchSources: snapshotSettingsSchema.shape.sources,
+  /** The secrets by name, with the hosts that each is sent to. */
+  secrets: z.array(publicSecretSchema),
   /** The sources that an admin approved in the library of sources; never a private or an unreviewed one. */
   sources: z.array(z.object({ kind: z.enum(Object.values(LIBRARY_KIND)), address: z.string(), name: z.string() }))
 })
@@ -272,8 +254,13 @@ export const myLikesSchema = z.object({
 })
 export type MyLikes = z.infer<typeof myLikesSchema>
 
-/** The limits of the plan that a copy of a public bot may pass: the number of the user's bots, and the topics of one bot; the copy has no fixed item and keeps no retention. */
-export const COPY_LIMIT = { Bots: 'bots', TopicsPerBot: 'topicsPerBot' } as const
+/** The limits of the plan that a copy of a public bot may pass (I-193): the number of the user's bots, and the topics, the fixed items and the retention of one bot. */
+export const COPY_LIMIT = {
+  Bots: 'bots',
+  TopicsPerBot: 'topicsPerBot',
+  FixedItemsPerBot: 'fixedItemsPerBot',
+  RetentionDays: 'retentionDays'
+} as const
 export type CopyLimit = (typeof COPY_LIMIT)[keyof typeof COPY_LIMIT]
 
 /**
@@ -289,7 +276,9 @@ export const copyCheckSchema = z.object({
   /** Each limit the copy would pass, with what the copy needs and what the plan allows. */
   breaches: z.array(
     z.object({ limit: z.enum(Object.values(COPY_LIMIT)), needed: z.number().int(), allowed: limitSchema })
-  )
+  ),
+  /** The secrets the copy needs, by name, with the hosts that their values would go to; the copy holds no value and fills none in (I-193). */
+  secrets: z.array(publicSecretSchema)
 })
 export type CopyCheck = z.infer<typeof copyCheckSchema>
 

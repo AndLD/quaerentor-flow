@@ -11,7 +11,7 @@ import {
 } from '@quaerentor/contracts'
 import type { LibraryCounts } from './bots-library-store.js'
 import type { LibraryListStore, ListedBot } from './library-list-store.js'
-import { publicFilePathOf, publicText } from './public-view.js'
+import { publicFilePathOf } from './public-view.js'
 import type { SnapshotContent } from './snapshot-content.js'
 
 /** The token of `LibraryList` among the providers. */
@@ -95,10 +95,9 @@ export class LibraryList {
     })
   }
 
-  /** The most common tags of the bots. A tag that the public text would change is left out: it could not be chosen again by what is shown. */
+  /** The most common tags of the bots. */
   private tagChoices(bots: readonly ListedBot[]): LibraryPage['tags'] {
     return counted(bots.flatMap(({ tagKeys }) => tagKeys))
-      .filter(({ key }) => publicText(key) === key)
       .sort(byCountThenName)
       .slice(0, LIBRARY_TAG_CHOICES)
       .map(({ key, count }) => ({ tag: key, count }))
@@ -131,9 +130,9 @@ function cardOf(
 ): PublicBotCard {
   return {
     id,
-    name: publicText(content.name),
-    tags: content.tags.map(publicText),
-    description: beginningOf(publicText(content.description)),
+    name: content.name,
+    tags: [...content.tags],
+    description: beginningOf(content.description),
     language: content.settings.language,
     image: content.imageKey === null ? null : publicFilePathOf(content.imageKey),
     coverImage: content.coverImageKey === null ? null : publicFilePathOf(content.coverImageKey),

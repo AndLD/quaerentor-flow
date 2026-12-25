@@ -4,6 +4,7 @@ import { publicBotOf, type PublicBotRecord } from '../../../src/bots-library/app
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { liveContentOf } from '../../../src/bots-library/application/snapshot-content.js'
 import { ALLOWED, recordOf, shown } from './marked-record.js'
+import { viewOf } from '../../support/sources-view.js'
 
 /** The places of the stored data that a copy takes: a part of what the public may be shown, and nothing outside it. */
 const COPIED = [
@@ -33,7 +34,7 @@ const realRecord = (configuration = ownerConfiguration): PublicBotRecord => ({
     imageKey: 'bot-images/a.jpg',
     coverImageKey: null,
     coverColor: COVER_COLOR.Teal,
-    sources: []
+    sources: viewOf()
   }),
   profile: { publishedAt: new Date('2026-12-24T13:14:15Z'), anonymous: false, promoted: false },
   author: { name: 'Ann', avatarKey: null },
