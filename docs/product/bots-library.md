@@ -93,7 +93,7 @@ bot's settings later stays hidden until someone puts it on the list.
 - **What a post is, here.** A post is shown as its channel got it, so the lines of its [fixed items](./bots.md) and the news it took (from the sources the bot reads, private ones too) are
   in it, as the readers of the channel read them; what stays out is the data behind them (the headers and the address of a data request, the key). It is shown whether the channel is
   public or private, and whenever it was sent: the user who publishes a bot shows its last posts, and the page says so to them (25.2). Hiding the library hides its pages and not the API's
-  answers for a public bot, as before; the open routes have no limit of requests of their own, as the others have none.
+  answers for a public bot, as before. How often one address may ask for the open routes is limited (see "How often one address may open the pages", below).
 
 ## When a bot is public
 
@@ -144,10 +144,18 @@ set, a bot is public as soon as its user publishes it, as it was before the revi
     public in neither list); the pages that read it are not cached.
   - **The limit of requests.** The routes of the likes are the first of the API with a limit for a user: at most 60 presses (likes and takings back) and 240 questions of what the user
     liked in a minute, counted by the user's id in the memory of the API's process (a sliding window); the next ones answer `429 too_many_attempts` and are not counted. It needs no table and no
-    setting; a restart forgets the counts, and with several processes each keeps its own, so the real limit is at most their number times these. The open routes still have none.
+    setting; a restart forgets the counts, and with several processes each keeps its own, so the real limit is at most their number times these. The open routes have a limit by address (below).
 - Two counts of copies are kept for each public bot: how many copies were made, and by how many users (one for a user, however many copies). A user's copy
   of their own bot counts in neither. Only the admins see the counts of copies; everyone sees the likes.
 - A like or a copy of a user who is erased goes with the account; a copy that someone made stays when its source goes, and names no source.
+
+## How often one address may open the pages
+
+The routes of the library that need no sign-in (the search, a bot's page and its runs, the pictures of the bots; the landing page's own route is no part of it, nor is the rest of the website) are limited by the address of the visitor, in a sliding window of a minute (I-198): at most **120 openings of pages** (the search and a bot's page) and **600 requests of any kind** (the pages, the runs of a bot and its pictures, and the tags the cabinet offers). The numbers are far above what a person does; people of one mobile network may share an address. They are settings of the API with these defaults (`LIBRARY_PAGES_PER_MINUTE`, `LIBRARY_REQUESTS_PER_MINUTE`), so nothing is set on production.
+
+- **The address** is taken as the sign-up and the test mode take it ([I-161](../operations/service-deployment.md)): `X-Forwarded-For` on a connection from a trusted proxy alone, the entry that the proxies wrote, never one that the visitor put before it. An IPv6 address counts by its network of 64 bits, a mapped IPv4 one as the IPv4 address. The pages are made by the web application, which asks the API itself: it passes on the `X-Forwarded-For` that the edge wrote for the visitor's own request, as it is, and adds nothing of its own; its connection is from the private network, so the API trusts it as it trusts the edge, and the visitor cannot choose the address they are counted by.
+- **Past the limit** the API answers `429 too_many_attempts` with `Retry-After` (the seconds until the oldest request leaves the window), and no search is made for the request; a request that is refused is not counted. The website then shows, in the visitor's language, a page that asks them to wait a moment, and keeps the search engines from it. That page has the status 200 of the web server's own answer, since a page cannot choose its status after it has begun.
+- **The count** lives in the memory of the API's process, at most 10 000 addresses at once (the one that asked longest ago is forgotten first); a restart forgets it, and with several processes each keeps its own.
 
 ## Copying a public bot
 
