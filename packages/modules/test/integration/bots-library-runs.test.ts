@@ -394,6 +394,72 @@ describe('the runs of the bots library (task 25.4)', () => {
       expect(await shownDays()).toEqual([11, 10])
     })
 
+    /** The next version of the bot with the settings it had and the sources that stand beside them (I-202), by the author. */
+    async function saveSources(
+      version: number,
+      sources: readonly { kind: string; address: string; private: boolean }[],
+      author = 'service'
+    ): Promise<void> {
+      const newest = await database.botVersion.findUniqueOrThrow({
+        where: { botId_version: { botId: BOT, version: version - 1 } }
+      })
+      await database.botVersion.create({
+        data: {
+          botId: BOT,
+          version,
+          configuration: newest.configuration as never,
+          createdAt: at,
+          author,
+          sources: [...sources],
+          changes: ['sources']
+        }
+      })
+      await database.bot.update({ where: { id: BOT }, data: { version } })
+    }
+    const site = { kind: 'outlet', address: 'found.example', private: false }
+
+    it('shows the run that found a site, which was made without it, and not the runs made with it until the update (I-202)', async () => {
+      await addRun(10)
+      await addRun(11)
+      // The run of the 11th found the site: the bot has a version of the service for it, and the runs after that took it
+      await saveSources(2, [site])
+      await addRun(12, { version: 2 })
+      await addRun(13, { version: 2 })
+
+      expect(await shownDays()).toEqual([11, 10])
+      expect((await library.publicBot(BOT))?.lastRunAt).toBe('2026-12-11T00:00:00.000Z')
+      expect(await runs.lastRunOf([BOT])).toEqual(new Map([[BOT, day(11)]]))
+
+      await update()
+
+      expect(await shownDays()).toEqual([13, 12, 11, 10])
+      expect(await runs.lastRunOf([BOT])).toEqual(new Map([[BOT, day(13)]]))
+    })
+
+    it('counts the sites that an erased run took away as a change of the sources: the runs made while they were there are not shown', async () => {
+      await addRun(10)
+      await saveSources(2, [site])
+      await addRun(11, { version: 2 })
+      await saveSources(3, [])
+      await addRun(12, { version: 3 })
+
+      expect(await shownDays()).toEqual([12, 10])
+    })
+
+    it('counts the mark "private" of a source as a change of the sources, and a new name or picture as none', async () => {
+      await saveSources(2, [site], 'user')
+      await update()
+      await addRun(10, { version: 2 })
+      // A version of a new name or picture: the settings and the sources are those of the version before
+      await saveSources(3, [site], 'user')
+      await addRun(11, { version: 3 })
+      expect(await shownDays()).toEqual([11, 10])
+
+      await saveSources(4, [{ ...site, private: true }], 'user')
+      await addRun(12, { version: 4 })
+      expect(await shownDays()).toEqual([11, 10])
+    })
+
     it('counts a run only when the version its post was written again for is published too', async () => {
       await save(2, { description: 'A new thing the bot gathers' })
       const id = await addRun(10, { version: 1 })

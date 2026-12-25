@@ -50,7 +50,7 @@ const BOT: PublicBot = {
         }
       }
     ],
-    sources: [{ kind: 'feed', address: 'https://news.example/rss', name: 'News feed' }]
+    sources: [{ kind: 'feed', address: 'https://news.example/rss', name: 'News feed', found: false }]
   }
 }
 const RUNS: PublicRun[] = [

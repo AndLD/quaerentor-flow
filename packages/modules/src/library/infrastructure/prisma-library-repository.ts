@@ -75,14 +75,9 @@ export class PrismaLibraryRepository implements LibraryRepository {
     return row === null ? null : entryOf(row)
   }
 
-  async approvedAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null> {
+  async publicAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null> {
     const row = await this.database.libraryEntry.findFirst({
-      where: {
-        kind,
-        address,
-        visibility: LIBRARY_VISIBILITY.Approved,
-        OR: [{ feedState: null }, { feedState: { not: FEED_STATE.Dead } }]
-      },
+      where: { kind, address, visibility: { not: LIBRARY_VISIBILITY.Private } },
       include: WITH_USES
     })
     return row === null ? null : entryOf(row)
@@ -120,8 +115,11 @@ export class PrismaLibraryRepository implements LibraryRepository {
     return rows.map(({ entry, found, private: isPrivate }) => ({ entry: entryOf(entry), found, private: isPrivate }))
   }
 
-  async addUse(botId: string, entryId: string, at: Date): Promise<void> {
-    await this.database.libraryUse.createMany({ data: [{ botId, entryId, createdAt: at }], skipDuplicates: true })
+  async addUse(botId: string, entryId: string, at: Date, found = false): Promise<void> {
+    await this.database.libraryUse.createMany({
+      data: [{ botId, entryId, found, createdAt: at }],
+      skipDuplicates: true
+    })
   }
 
   async setUsePrivate(botId: string, entryId: string, isPrivate: boolean): Promise<void> {

@@ -58,10 +58,11 @@ describe('what the public sees of a bot, in a snapshot (I-199)', () => {
   })
 
   it('has one fingerprint expression over the same fields, so that the runs and the snapshot say the same', () => {
-    const sql = fingerprintSql('v.configuration')
+    const sql = fingerprintSql('v.configuration', 'v.sources')
 
     for (const key of SNAPSHOT_SETTING_KEYS) expect(sql).toContain(`'${key}', v.configuration->'${key}'`)
     expect(sql).toContain("'templates'")
+    expect(sql).toContain("'sites', coalesce(v.sources")
     for (const hidden of ['tags', 'reviewRules', 'reviewBeforePublishing', "->'channel'"]) {
       expect(sql).not.toContain(hidden)
     }
@@ -73,9 +74,9 @@ describe('what the public sees of a bot, in a snapshot (I-199)', () => {
 
   it('shows a feed of the library only while a source of the live settings holds it', () => {
     const sources = [
-      { kind: 'feed', address: 'https://live.example/rss', name: 'Live' },
-      { kind: 'feed', address: 'https://draft.example/rss', name: 'Draft' },
-      { kind: 'domain', address: 'site.example', name: 'Site' }
+      { kind: 'feed', address: 'https://live.example/rss', name: 'Live', found: false },
+      { kind: 'feed', address: 'https://draft.example/rss', name: 'Draft', found: false },
+      { kind: 'domain', address: 'site.example', name: 'Site', found: false }
     ] as const
     const configuration = {
       ...ownerConfiguration,
@@ -123,7 +124,7 @@ describe('what a bot differs in from its snapshot (I-199)', () => {
     [LIBRARY_DIFFERENCE.Cover, { coverColor: 'teal' as const }],
     [
       LIBRARY_DIFFERENCE.Sources,
-      { sources: viewOf([{ kind: 'domain' as const, address: 'site.example', name: 'Site' }]) }
+      { sources: viewOf([{ kind: 'domain' as const, address: 'site.example', name: 'Site', found: false }]) }
     ]
   ])('names %s when the bot changes it', (area, change) => {
     expect(differencesOf(content(change), same(), true)).toEqual([area])

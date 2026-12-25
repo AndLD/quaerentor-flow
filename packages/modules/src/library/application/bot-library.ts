@@ -1,5 +1,6 @@
 import {
   type AddBotSource,
+  type AutomaticSources,
   type BotConfiguration,
   botConfigurationSchema,
   type BotSource,
@@ -12,7 +13,8 @@ import {
   type RemoveBotSource,
   type Source,
   SOURCE_KIND,
-  TRY_SETTINGS
+  TRY_SETTINGS,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
 import { type Clock, failed, isOfRussia, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
 import {
@@ -26,6 +28,7 @@ import {
 } from '../../bots/index.js'
 import { isUsableBy, isVisibleTo, type LibraryEntry, normalizedAddress } from '../domain/library-entry.js'
 import type { Library, LibraryFailure } from './library.js'
+import { isHidden, keptOf, shownNameOf } from './public-sources.js'
 import type { BotEntry, LibraryRepository } from './library-repository.js'
 
 /** The token of `BotLibrary` among the providers. */
@@ -67,7 +70,7 @@ const rssSourcesOf = (bot: StoredBot): RssSource[] => bot.configuration.sources.
  */
 export class BotLibrary {
   constructor(
-    private readonly bots: Pick<Bots, 'read' | 'update'>,
+    private readonly bots: Pick<Bots, 'read' | 'update' | 'recordSources' | 'automaticSources'>,
     private readonly drafts: Pick<BotDrafts, 'settingsOfRun' | 'saveCurrent'>,
     private readonly library: Pick<Library, 'add' | 'visibleTo'>,
     private readonly repository: LibraryRepository,
@@ -85,6 +88,11 @@ export class BotLibrary {
     if (!bot.ok) return bot
     const uses = await this.repository.usesOf(botId)
     return succeeded([...(await this.feedsOf(owner.id, bot.value, uses)), ...sitesOf(owner.id, uses)])
+  }
+
+  /** The sites that the service added or took away by itself, by the runs of the bot, version by version (I-202). */
+  async automaticSourcesOf(owner: BotOwner, botId: string): Promise<AutomaticSources | null> {
+    return this.bots.automaticSources(owner, botId)
   }
 
   /** Adds a source of the library, or one of the user's own, to a bot. */
@@ -105,6 +113,8 @@ export class BotLibrary {
     }
     // One row of its own, never the whole set over: two additions at once both stay
     await this.repository.addUse(botId, entry.value.id, this.clock.now())
+    // A site added by hand is a change of the user, a version of the bot (I-202)
+    await this.bots.recordSources(botId, VERSION_AUTHOR.User)
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -128,6 +138,8 @@ export class BotLibrary {
     const { entry } = found.value
     if (isPrivate) await this.keep(owner.id, botId, entry)
     else await this.release(owner.id, botId, entry)
+    // The mark of a source set or taken away is a change of the user, a version of the bot (I-202)
+    await this.bots.recordSources(botId, VERSION_AUTHOR.User)
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -153,6 +165,8 @@ export class BotLibrary {
           .filter(({ entry }) => entry.kind === kind && entry.address === address)
           .map(({ entry }) => entry.id)
     await this.repository.stopUsing(botId, taken)
+    // A site taken away by hand is a change of the user, a version of the bot (I-202)
+    await this.bots.recordSources(botId, VERSION_AUTHOR.User)
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -163,6 +177,7 @@ export class BotLibrary {
     const entries = [...uses.map(({ entry }) => entry), ...(await this.library.visibleTo(userId))]
     return feeds.map(({ domain, url, off }) => {
       const address = feedAddressOf(url)
+      // The bot's own use of the feed comes first, so that an entry of the same address that the user keeps private elsewhere is never taken for it
       const entry = entries.find(
         (candidate) =>
           candidate.kind === LIBRARY_KIND.Feed && candidate.address === address && isUsableBy(candidate, userId)
@@ -170,13 +185,13 @@ export class BotLibrary {
       return {
         kind: LIBRARY_KIND.Feed,
         address,
-        name: entry?.name ?? domain,
+        name: entry === undefined ? domain : shownNameOf(entry, userId),
         ...(entry && { sourceId: entry.id }),
         dead: entry?.feedState === FEED_STATE.Dead,
         off,
         found: false,
         ofRussia: isOfRussia(domain),
-        ...markOf(entry, uses)
+        ...markOf(entry, uses, address)
       }
     })
   }
@@ -374,14 +389,21 @@ function freeId(bot: StoredBot): string {
   return id
 }
 
-/** Whether the bot's user keeps the entry from the public, and whether the library shows it to others all the same (I-197). */
-function markOf(entry: LibraryEntry | undefined, uses: readonly BotEntry[]): Pick<BotSource, 'private' | 'shared'> {
+/**
+ * Whether the bot's user keeps the source from the public, and whether the library shows its entry to others all the same (I-197). It is private by this bot's own
+ * uses and by nothing else (I-201), read as the publishing reads them (`isHidden`): the use is marked, or the entry it holds is private, or another use of the
+ * same address is. An entry of the same address that the user keeps elsewhere, or a source of the configuration that this bot has no use of, makes it no private one.
+ */
+function markOf(
+  entry: LibraryEntry | undefined,
+  uses: readonly BotEntry[],
+  feedAddress?: string
+): Pick<BotSource, 'private' | 'shared'> {
   if (entry === undefined) return { private: false, shared: false }
+  const kept = keptOf(uses)
   const use = uses.find((each) => each.entry.id === entry.id)
-  return {
-    private: entry.visibility === LIBRARY_VISIBILITY.Private || use?.private === true,
-    shared: entry.visibility !== LIBRARY_VISIBILITY.Private
-  }
+  const hidden = use !== undefined ? isHidden(use, kept) : feedAddress !== undefined && kept.feeds.has(feedAddress)
+  return { private: hidden, shared: entry.visibility !== LIBRARY_VISIBILITY.Private }
 }
 
 /** The sites of a bot's set, those its runs found marked. */
@@ -393,7 +415,7 @@ function sitesOf(userId: string, uses: readonly BotEntry[]): BotSource[] {
           {
             kind: entry.kind,
             address: entry.address,
-            name: entry.name,
+            name: shownNameOf(entry, userId),
             ...(isVisibleTo(entry, userId) && { sourceId: entry.id }),
             dead: false,
             off: false,

@@ -3,10 +3,11 @@ import { type APIRequestContext, type Browser, expect, type Locator, type Page, 
 import { messages } from '../src/i18n/messages'
 import { type AccountLanguage, createAccount, signInThroughApi } from './support/account'
 import { adminOf } from './support/admin'
-import { makeBot } from './support/bots'
+import { makeBot, publishInLibrary } from './support/bots'
 import { fitsDevice } from './support/device-width'
 import { expectUsableOnPhone, PHONE_WIDTH } from './support/phone'
 import { pngOf } from './support/png'
+import { ADMIN_URL } from './support/ports'
 
 // The page "Bots library" of a bot in the cabinet, driven by its buttons alone (I-195): the profile with its tags, description, colour and pictures, the
 // first publishing with what the user reads before it, the preview, taking the bot out and publishing it again, and the switch that an admin's block
@@ -351,3 +352,66 @@ for (const language of LANGUAGES) {
     })
   })
 }
+
+// A source that no admin approved is public and copied all the same, and only the mark of the bot makes one private (I-201): the author adds a feed that
+// waits for the review and one that they keep private, publishes the bot, and a person who copies it, and keeps the same feed private on a bot of their
+// own, gets the waiting one, not private, and not the other. A visitor reads the same from the open route.
+test.describe('a source that no admin approved, on the page and in the copy (I-201)', () => {
+  test('is shown and copied, not private in the copy though the copier keeps it private elsewhere, and the one marked private is neither', async ({
+    browser
+  }) => {
+    const waiting = `https://waiting-${RUN}.example/rss`
+    const hidden = `https://hidden-${RUN}.example/rss`
+    const maker = await (await browser.newContext()).newPage()
+    const account = await createAccount(maker.request, 'en', { label: 'maker' })
+    await signInThroughApi(maker, account)
+    const bot = await makeBot(maker, 'en', `Unapproved ${RUN}`)
+    for (const [address, name, isPrivate] of [
+      [waiting, `Waiting ${RUN}`, false],
+      [hidden, `Hidden ${RUN}`, true]
+    ] as const) {
+      const added = await maker.request.post(`/api/bots/${bot}/sources`, {
+        data: { kind: 'feed', address, name, private: isPrivate }
+      })
+      expect(added.ok(), `the source ${name} is added`).toBe(true)
+    }
+    await publishInLibrary(maker, bot)
+    const guest = await visitor(browser)
+
+    // The page: the waiting feed by its address, never the name that its author typed, and nothing of the private one
+    const page = await guest.get(`/api/bots-library/bots/${bot}`)
+    expect(page.status()).toBe(200)
+    const read = await page.text()
+    expect(read).toContain(waiting)
+    expect(read).not.toContain(`Waiting ${RUN}`)
+    for (const word of [hidden, `Hidden ${RUN}`]) expect(read).not.toContain(word)
+
+    // A person who keeps the same feed private on a bot of their own copies the bot
+    const copierPage = await (await browser.newContext()).newPage()
+    const copier = await createAccount(copierPage.request, 'en', { label: 'copier' })
+    await signInThroughApi(copierPage, copier)
+    // The plan has room for one bot, and the copier has two
+    expect((await copierPage.request.post(`${ADMIN_URL}/?raiseBotsOf=${encodeURIComponent(copier.email)}`)).ok()).toBe(
+      true
+    )
+    const own = await makeBot(copierPage, 'en', `Own ${RUN}`)
+    const kept = await copierPage.request.post(`/api/bots/${own}/sources`, {
+      data: { kind: 'feed', address: waiting, name: `Mine ${RUN}`, private: true }
+    })
+    expect(kept.ok()).toBe(true)
+    const copied = await copierPage.request.post(`/api/bots-library/bots/${bot}/copy`, { data: {} })
+    expect(copied.ok(), 'the copy is made').toBe(true)
+    const { botId } = (await copied.json()) as { botId: string }
+
+    const sources = (await (await copierPage.request.get(`/api/bots/${botId}/sources`)).json()) as {
+      sources: { address: string; private: boolean }[]
+    }
+    expect(sources.sources).toEqual([expect.objectContaining({ address: waiting, private: false })])
+    expect(JSON.stringify(sources)).not.toContain(hidden)
+    // Their own bot keeps it private
+    const mine = (await (await copierPage.request.get(`/api/bots/${own}/sources`)).json()) as {
+      sources: { address: string; private: boolean }[]
+    }
+    expect(mine.sources).toEqual([expect.objectContaining({ address: waiting, private: true })])
+  })
+})

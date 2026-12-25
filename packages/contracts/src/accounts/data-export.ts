@@ -97,7 +97,17 @@ const exportedBotSchema = z.object({
   /** When the user deleted the bot; the export has deleted bots too. */
   deletedAt: time.nullable(),
   /** Every version of the configuration, the first to the last. */
-  versions: z.array(z.object({ version: z.number().int(), createdAt: time, configuration: stored })),
+  versions: z.array(
+    z.object({
+      version: z.number().int(),
+      createdAt: time,
+      configuration: stored,
+      /** Who made the version (I-202): user, admin or service, and the sources that stand beside the settings and what it changed. */
+      author: z.string().optional(),
+      sources: z.array(z.object({ kind: z.string(), address: z.string(), private: z.boolean() })).optional(),
+      changes: z.array(z.string()).optional()
+    })
+  ),
   /** The draft of the bot's settings, when it has one (task 21.15); the settings that a test run took from it are among the versions, with a number below 0. */
   draft: z
     .object({

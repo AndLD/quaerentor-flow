@@ -20,6 +20,7 @@ const mockBot = jest.fn()
 const mockSetup = jest.fn()
 const mockLimits = jest.fn<Promise<Usage>, []>()
 const mockSources = jest.fn()
+const mockAutomatic = jest.fn()
 
 const mockFacts = jest.fn<Promise<unknown>, []>()
 jest.mock('../../src/lib/guide/read-facts', () => ({ readGuideFacts: () => mockFacts() }))
@@ -36,6 +37,7 @@ const mockDraft = jest.fn()
 jest.mock('../../src/lib/bots/read-draft', () => ({ readBotDraft: () => mockDraft() as unknown }))
 jest.mock('../../src/lib/bots/read-library', () => ({
   readBotSources: () => mockSources() as unknown,
+  readAutomaticSources: () => mockAutomatic() as unknown,
   readLibrary: () => Promise.resolve([])
 }))
 const mockProfile = jest.fn()
@@ -140,6 +142,7 @@ beforeEach(() => {
   mockLimits.mockResolvedValue(usage)
   mockBots.mockResolvedValue([active])
   mockSources.mockResolvedValue([])
+  mockAutomatic.mockResolvedValue({ changes: [] })
   mockDraft.mockResolvedValue(null)
   mockBot.mockResolvedValue({
     bot: { ...active, configuration: richBot.configuration, tokens: [], createdAt: active.updatedAt },
@@ -438,6 +441,29 @@ describe("the editors of a bot's configuration", () => {
     expect(screen.getByRole('heading', { name: 'Public profile' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Preview' })).toBeInTheDocument()
     expect(screen.getByTestId('preview-card')).toHaveTextContent('Kyiv news')
+  })
+
+  it('tell on the page of the sources which sites the service added by itself, and say nothing of it where it added none (I-202)', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockProfile.mockResolvedValue(null)
+    const { unmount } = renderIn('en', await SourcesPage({ params: params('en'), searchParams: NO_SEARCH }))
+    expect(screen.queryByTestId('automatic-sources')).toBeNull()
+    unmount()
+
+    mockAutomatic.mockResolvedValue({
+      changes: [
+        {
+          version: 2,
+          at: '2026-12-25T10:00:00.000Z',
+          added: [{ kind: 'outlet', address: 'found.example', runId: null }],
+          removed: []
+        }
+      ]
+    })
+    renderIn('en', await SourcesPage({ params: params('en'), searchParams: NO_SEARCH }))
+
+    expect(screen.getByRole('heading', { name: 'Sources added automatically' })).toBeInTheDocument()
+    expect(screen.getByTestId('automatic-sources')).toHaveTextContent('Site added: found.example')
   })
 
   it('are not found when the sources of the bot are not', async () => {

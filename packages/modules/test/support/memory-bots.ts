@@ -1,5 +1,13 @@
-import { type BotConfiguration, type BotState, noneLive, type PauseReason } from '@quaerentor/contracts'
 import {
+  type BotConfiguration,
+  type BotState,
+  noneLive,
+  type PauseReason,
+  type VersionAuthor
+} from '@quaerentor/contracts'
+import { isDeepStrictEqual } from 'node:util'
+import {
+  type AutomaticVersion,
   BOT_FAILURE,
   type BotFailure,
   type ListedBot,
@@ -14,6 +22,10 @@ export class MemoryBots implements BotRepository {
   readonly bots = new Map<string, StoredBot & { deleted?: boolean }>()
   /** The configurations of the versions that a save has passed. */
   private readonly passed = new Map<string, StoredBot['configuration']>()
+  /** Who made each version that a save made, as `<bot>/<version>`. */
+  readonly authors = new Map<string, VersionAuthor>()
+  /** The versions that the service made by itself, as `<bot>/<version>`: a save over an older version holds when only these came after it. */
+  readonly automatic = new Set<string>()
   /** What a save that publishes a draft does with it: false when the draft has moved on, which refuses the save. */
   dropDraft: (botId: string, revision: number) => boolean = () => true
 
@@ -54,14 +66,22 @@ export class MemoryBots implements BotRepository {
       name?: string | undefined
       configuration: BotConfiguration
       at: Date
+      author?: VersionAuthor | undefined
       draftRevision?: number | undefined
     }
   ): Promise<StoredBot | BotFailure> {
     const bot = await this.find(userId, botId)
     if (bot === null) return BOT_FAILURE.NotFound
-    if (bot.version !== change.version) return BOT_FAILURE.StaleVersion
+    if (!(await this.settingsUnchangedSince(botId, change.version))) return BOT_FAILURE.StaleVersion
     if (change.draftRevision !== undefined && !this.dropDraft(botId, change.draftRevision)) {
       return BOT_FAILURE.DraftStale
+    }
+    // A save of what the bot has makes no version
+    if (
+      isDeepStrictEqual(bot.configuration, change.configuration) &&
+      (change.name === undefined || change.name === bot.name)
+    ) {
+      return bot
     }
     const saved = {
       ...bot,
@@ -71,6 +91,7 @@ export class MemoryBots implements BotRepository {
       updatedAt: change.at
     }
     this.passed.set(`${botId}/${String(bot.version)}`, bot.configuration)
+    this.authors.set(`${botId}/${String(saved.version)}`, change.author ?? 'user')
     this.bots.set(botId, saved)
     return saved
   }
@@ -78,7 +99,9 @@ export class MemoryBots implements BotRepository {
   async rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null> {
     const bot = await this.find(userId, botId)
     if (bot === null) return null
-    const renamed = { ...bot, name, updatedAt: at }
+    if (bot.name === name) return bot
+    this.passed.set(`${botId}/${String(bot.version)}`, bot.configuration)
+    const renamed = { ...bot, name, version: bot.version + 1, updatedAt: at }
     this.bots.set(botId, renamed)
     return renamed
   }
@@ -130,6 +153,41 @@ export class MemoryBots implements BotRepository {
           timeZone: bot.configuration.timeZone
         }))
     )
+  }
+
+  recordSources(): Promise<boolean> {
+    return Promise.resolve(false)
+  }
+
+  /** What the service's own versions of a bot added and took away, which a test sets. */
+  readonly automaticList = new Map<string, AutomaticVersion[]>()
+
+  automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]> {
+    return Promise.resolve((this.automaticList.get(botId) ?? []).slice(0, limit))
+  }
+
+  /** The versions that changed nothing of the settings (a site by hand, a name, the profile), as `<bot>/<version>`. */
+  readonly notSettings = new Set<string>()
+
+  settingsUnchangedSince(botId: string, version: number): Promise<boolean> {
+    const bot = this.bots.get(botId)
+    if (bot === undefined) return Promise.resolve(false)
+    if (version >= bot.version) return Promise.resolve(version === bot.version)
+    for (let next = version + 1; next <= bot.version; next += 1) {
+      const key = `${botId}/${String(next)}`
+      if (!this.automatic.has(key) && !this.notSettings.has(key)) return Promise.resolve(false)
+    }
+    return Promise.resolve(true)
+  }
+
+  onlyAutomaticSince(botId: string, version: number): Promise<boolean> {
+    const bot = this.bots.get(botId)
+    if (bot === undefined) return Promise.resolve(false)
+    if (version >= bot.version) return Promise.resolve(version === bot.version)
+    for (let next = version + 1; next <= bot.version; next += 1) {
+      if (!this.automatic.has(`${botId}/${String(next)}`)) return Promise.resolve(false)
+    }
+    return Promise.resolve(true)
   }
 
   configurationOf(botId: string, version: number): Promise<BotConfiguration | null> {

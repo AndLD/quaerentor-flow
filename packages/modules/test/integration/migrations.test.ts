@@ -11,6 +11,9 @@ import {
   SchemaOutOfDate
 } from '../../src/database/index.js'
 import { createTestDatabase } from './support/test-database.js'
+import { randomUUID } from 'node:crypto'
+import { fingerprintSql } from '../../src/bots-library/application/snapshot-content.js'
+import { Prisma } from '../../src/generated/prisma/client.js'
 
 const packageDirectory = fileURLToPath(new URL('../../', import.meta.url))
 const migrations = join(packageDirectory, 'prisma/migrations')
@@ -93,6 +96,102 @@ describe('the migrations', () => {
     await newCode.save('off')
 
     expect(await newCode.read()).toEqual([{ mode: 'off' }])
+    await database.$disconnect()
+    await test.drop()
+    rmSync(copy, { recursive: true, force: true })
+  })
+
+  it('puts the sites that a bot has into its newest version and the fingerprints of its snapshots over them (I-202)', async () => {
+    const test = await createTestDatabase('version_sources')
+    const copy = mkdtempSync(join(tmpdir(), 'migrations-'))
+    cpSync(join(packageDirectory, 'prisma'), join(copy, 'prisma'), { recursive: true })
+    writeFileSync(
+      join(copy, 'prisma.config.ts'),
+      "export default { schema: 'prisma/schema', migrations: { path: 'prisma/migrations' }, datasource: { url: process.env['DIRECT_DATABASE_URL'] } }\n"
+    )
+    const name = '20270102020000_bot_version_sources'
+    rmSync(join(copy, 'prisma/migrations', name), { recursive: true })
+    await migrateDatabase(test.url, copy)
+    const database = createDatabase(test.url)
+    const user = '00000000-0000-4000-8000-00000000000a'
+    const bot = '00000000-0000-4000-8000-0000000000b1'
+    const empty = '00000000-0000-4000-8000-0000000000b2'
+    const at = new Date('2026-12-25T10:00:00Z')
+    await database.user.create({ data: { id: user, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: at } })
+    for (const [id, version] of [
+      [bot, 2],
+      [empty, 1]
+    ] as const) {
+      await database.bot.create({
+        data: { id, userId: user, name: id.slice(-2), state: 'active', version, createdAt: at, updatedAt: at }
+      })
+      for (let each = 1; each <= version; each += 1) {
+        await database.$executeRaw`insert into bot_versions (bot_id, version, configuration, created_at)
+          values (${id}::uuid, ${each}, ${JSON.stringify({
+            language: 'uk',
+            description: 'v' + String(each),
+            topics: [],
+            destinations: [],
+            sources: {
+              sources: [
+                { id: 'rss', kind: 'rss', feeds: [{ domain: 'hidden.example', url: 'https://hidden.example/rss' }] }
+              ]
+            }
+          })}::jsonb, ${at})`
+      }
+    }
+    const entry = async (kind: string, address: string, visibility = 'approved'): Promise<string> =>
+      (
+        await database.libraryEntry.create({
+          data: { id: randomUUID(), kind, address, name: address, visibility, createdAt: at, updatedAt: at }
+        })
+      ).id
+    const used = async (entryId: string, change: { private?: boolean } = {}): Promise<void> => {
+      await database.libraryUse.create({
+        data: { entryId, botId: bot, private: change.private ?? false, createdAt: at }
+      })
+    }
+    await used(await entry('outlet', 'b.example'))
+    await used(await entry('domain', 'A.example'), { private: true })
+    await used(await entry('feed', 'https://plain.example/rss'))
+    await used(await entry('feed', 'https://hidden.example/rss'), { private: true })
+    // A feed that the settings do not hold is not among the sources, and a site whose entry is private is a private one
+    await used(await entry('feed', 'https://draft.example/rss'), { private: true })
+    await used(await entry('domain', 'secret.example', 'private'))
+    await database.botProfile.create({ data: { botId: bot, createdAt: at, updatedAt: at } })
+    await database.botSnapshot.create({
+      data: { id: randomUUID(), botId: bot, status: 'public', number: 1, madeAt: at, botVersion: 2, fingerprint: 'old' }
+    })
+
+    cpSync(join(packageDirectory, 'prisma/migrations', name), join(copy, 'prisma/migrations', name), {
+      recursive: true
+    })
+    await migrateDatabase(test.url, copy)
+
+    const versions = await database.botVersion.findMany({ where: { botId: bot }, orderBy: { version: 'asc' } })
+    expect(versions.map(({ author, changes, sources }) => [author, changes, sources])).toEqual([
+      ['user', [], []],
+      [
+        'user',
+        [],
+        [
+          { kind: 'domain', address: 'A.example', private: true },
+          { kind: 'domain', address: 'secret.example', private: true },
+          { kind: 'feed', address: 'https://hidden.example/rss', private: true },
+          { kind: 'outlet', address: 'b.example', private: false }
+        ]
+      ]
+    ])
+    expect(
+      (await database.botVersion.findUniqueOrThrow({ where: { botId_version: { botId: empty, version: 1 } } })).sources
+    ).toEqual([])
+    const [expected] = await database.$queryRaw<{ fingerprint: string }[]>(
+      Prisma.sql`select ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint from bot_versions v where v.bot_id = ${bot}::uuid and v.version = 2`
+    )
+    expect((await database.botSnapshot.findFirstOrThrow({ where: { botId: bot } })).fingerprint).toBe(
+      expected?.fingerprint
+    )
+    expect(expected?.fingerprint).toMatch(/^[0-9a-f]{32}$/)
     await database.$disconnect()
     await test.drop()
     rmSync(copy, { recursive: true, force: true })

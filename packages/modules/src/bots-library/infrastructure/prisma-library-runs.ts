@@ -128,7 +128,7 @@ export class PrismaLibraryRuns implements LibraryRuns {
   private async fingerprintsOf(botId: string, versions: readonly number[]): Promise<ReadonlyMap<number, string>> {
     if (versions.length === 0) return new Map()
     const rows = await this.database.$queryRaw<{ version: number; fingerprint: string }[]>(Prisma.sql`
-      select v.version, ${Prisma.raw(fingerprintSql('v.configuration'))} as fingerprint
+      select v.version, ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
       from bot_versions v where v.bot_id = ${botId}::uuid and v.version = any(${[...versions]})`)
     return new Map(rows.map(({ version, fingerprint }) => [version, fingerprint]))
   }

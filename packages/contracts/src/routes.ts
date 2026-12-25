@@ -11,6 +11,7 @@ import {
   roleSchema
 } from './access/access.js'
 import { auditListSchema, auditSearchSchema } from './access/audit.js'
+import { automaticSourcesSchema } from './bots/bot-version.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
 import { signInMethodsSchema } from './accounts/federation.js'
 import {
@@ -1033,6 +1034,14 @@ export const API_ROUTES = {
     summary:
       "What a bot takes from the library: the feeds of its configuration and the sites of its set; 404 for another user's bot",
     response: botSourceListSchema
+  },
+  listAutomaticSources: {
+    method: 'get',
+    path: '/bots/{botId}/sources/automatic',
+    operationId: 'listAutomaticSources',
+    summary:
+      "The newest versions of a bot that the service made by itself because its runs found sites, or lost them with an erased run, each with the sites and the run that found them; 404 for another user's bot (I-202)",
+    response: automaticSourcesSchema
   },
   listDraftSources: {
     method: 'get',

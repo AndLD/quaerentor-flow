@@ -245,6 +245,18 @@ export {
   type NewBotConfiguration,
   type SnapshotSettings
 } from './bots/bot-configuration.js'
+export {
+  automaticSourcesSchema,
+  type AutomaticSources,
+  sourcesChangeSchema,
+  VERSION_AUTHOR,
+  VERSION_CHANGE,
+  versionSourceSchema,
+  type SourcesChange,
+  type VersionAuthor,
+  type VersionChange,
+  type VersionSource
+} from './bots/bot-version.js'
 export { tagKeyOf, tagSchema, tagsSchema } from './bots/tags.js'
 export {
   legacySecretName,

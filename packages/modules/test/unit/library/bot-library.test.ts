@@ -1,4 +1,5 @@
 import 'reflect-metadata'
+import { jest } from '@jest/globals'
 import { randomUUID } from 'node:crypto'
 import type { BotConfiguration, Source } from '@quaerentor/contracts'
 import type { User } from '../../../src/accounts/index.js'
@@ -30,6 +31,7 @@ const base: BotConfiguration = { ...ownerConfiguration, sources: { ...ownerConfi
 
 describe("the choice of a bot's sources from the library", () => {
   let repository: MemoryLibrary
+  let store: MemoryBots
   let bots: Bots
   let controller: LibraryController
   let library: Library
@@ -37,7 +39,7 @@ describe("the choice of a bot's sources from the library", () => {
   beforeEach(() => {
     repository = new MemoryLibrary()
     const queue = new InMemoryJobQueue()
-    const store = new MemoryBots()
+    store = new MemoryBots()
     bots = new Bots(store, new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
     const drafts = new BotDrafts(store, new MemoryBotDrafts(store), bots, { now: () => at })
     library = new Library(repository, queue, { now: () => at }, randomUUID)
@@ -126,6 +128,65 @@ describe("the choice of a bot's sources from the library", () => {
     if (!other.ok) throw new Error('no entry was made')
 
     await expect(controller.add(ANN, botId, { sourceId: other.value.id })).rejects.toMatchObject({ status: 422 })
+  })
+
+  it('asks for a version of the bot, the user’s, for a site added or taken away by hand, and for the mark "private" set and taken away (I-202)', async () => {
+    const botId = await botOf(ANN)
+    const recorded = jest.spyOn(bots, 'recordSources')
+    const site = { kind: 'outlet', address: 'one.example', name: 'one.example', private: false } as const
+    const marked = (value: boolean): { kind: 'outlet'; address: string; private: boolean } => ({
+      kind: 'outlet',
+      address: 'one.example',
+      private: value
+    })
+
+    await controller.add(ANN, botId, site)
+    await controller.mark(ANN, botId, marked(true))
+    await controller.mark(ANN, botId, marked(false))
+    await controller.remove(ANN, botId, { kind: 'outlet', address: 'one.example' })
+
+    expect(recorded.mock.calls).toEqual(Array.from({ length: 4 }, () => [botId, 'user']))
+  })
+
+  it('asks for none when a feed is refused, and for the same one when a feed is saved, which makes no version of its own', async () => {
+    const botId = await botOf(ANN)
+    const recorded = jest.spyOn(bots, 'recordSources')
+
+    await expect(controller.add(ANN, botId, feed('http://insecure.example/rss'))).rejects.toMatchObject({ status: 422 })
+    await controller.add(ANN, botId, feed('https://grid.example/rss'))
+
+    expect(recorded.mock.calls).toEqual([[botId, 'user']])
+  })
+
+  it('tells the user of the sites that the service added by itself, and of the sites an erased run took away, newest first, and of no other bot (I-202)', async () => {
+    const botId = await botOf(ANN)
+    const run = randomUUID()
+    store.automaticList.set(botId, [
+      {
+        version: 3,
+        at,
+        change: { added: [], removed: [{ kind: 'outlet', address: 'found.example', private: false }] }
+      },
+      {
+        version: 2,
+        at,
+        change: { added: [{ kind: 'outlet', address: 'found.example', private: false, runId: run }], removed: [] }
+      }
+    ])
+
+    expect(await controller.automatic(ANN, botId)).toEqual({
+      changes: [
+        { version: 3, at: at.toISOString(), added: [], removed: [{ kind: 'outlet', address: 'found.example' }] },
+        {
+          version: 2,
+          at: at.toISOString(),
+          added: [{ kind: 'outlet', address: 'found.example', runId: run }],
+          removed: []
+        }
+      ]
+    })
+    await expect(controller.automatic(BEN, botId)).rejects.toMatchObject({ status: 404 })
+    await expect(controller.automatic(ANN, 'not-a-uuid')).rejects.toMatchObject({ status: 404 })
   })
 
   it('keeps both of two sites added at once', async () => {
@@ -240,7 +301,9 @@ describe("the choice of a bot's sources from the library", () => {
     const botId = await botOf(ANN)
     const failing = {
       read: bots.read.bind(bots),
-      update: () => Promise.resolve({ ok: false, error } as never)
+      update: () => Promise.resolve({ ok: false, error } as never),
+      recordSources: () => Promise.resolve(false),
+      automaticSources: () => Promise.resolve(null)
     }
     const refused = new LibraryController(new BotLibrary(failing, NO_DRAFTS, library, repository, { now: () => at }))
 
@@ -268,7 +331,9 @@ describe("the choice of a bot's sources from the library", () => {
           value: { ...result.value, configuration: { ...result.value.configuration, sources } }
         }
       },
-      update: bots.update.bind(bots)
+      update: bots.update.bind(bots),
+      recordSources: () => Promise.resolve(false),
+      automaticSources: () => Promise.resolve(null)
     }
     const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository, { now: () => at }))
 
@@ -411,7 +476,9 @@ describe("the choice of a bot's sources from the library", () => {
             value: { ...result.value, configuration: { ...result.value.configuration, sources } }
           }
         },
-        update: bots.update.bind(bots)
+        update: bots.update.bind(bots),
+        recordSources: () => Promise.resolve(false),
+        automaticSources: () => Promise.resolve(null)
       }
       const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository, { now: () => at }))
       const address = 'https://old.example/rss'
@@ -498,6 +565,69 @@ describe("the choice of a bot's sources from the library", () => {
 
       expect(await onlyFeed(botId)).toEqual({ private: true, shared: false })
     })
+
+    describe('says "Private" by the mark of this bot alone, and looks through no other source of the user (I-201)', () => {
+      const ADDRESS = 'https://grid.example/rss'
+      const holding = (): BotConfiguration => ({
+        ...base,
+        sources: {
+          ...base.sources,
+          sources: [
+            {
+              id: 'rss',
+              kind: 'rss',
+              enabled: true,
+              maxCandidates: 5,
+              feeds: [{ domain: 'grid.example', url: ADDRESS }]
+            }
+          ]
+        }
+      })
+
+      /** The user keeps the feed private on a bot of theirs, and another user's bot has it as a source that waits for the review. */
+      const keptElsewhere = async (): Promise<string> => {
+        const mine = await botOf(BEN)
+        await controller.add(BEN, mine, feed(ADDRESS, { private: true }))
+        await controller.add(ANN, await botOf(ANN), feed(ADDRESS))
+        return mine
+      }
+
+      it('calls a feed of the configuration that the bot has no use of public, though the user keeps the same one private on another bot', async () => {
+        await keptElsewhere()
+        const copy = await botOf(BEN, holding())
+
+        expect((await onlyFeed(copy, BEN)).private).toBe(false)
+      })
+
+      it('names a source that no admin approved and that another user typed by its address, and one the user typed by their own name', async () => {
+        await controller.add(ANN, await botOf(ANN), feed(ADDRESS, { name: 'Ann’s secret desk' }))
+        const copy = await botOf(BEN, holding())
+        const shared = [...repository.entries.values()].find(({ visibility }) => visibility !== 'private')
+        if (shared === undefined) throw new Error('the shared entry is there')
+        await repository.addUse(copy, shared.id, at)
+
+        expect((await controller.list(BEN, copy)).sources.map(({ name }) => name)).toEqual(['grid.example'])
+        expect((await controller.list(ANN, await botOf(ANN, holding()))).sources.map(({ name }) => name)).toEqual([
+          'Ann’s secret desk'
+        ])
+      })
+
+      it('calls a feed public that the bot uses as the shared entry, and private once its use is marked, while the other bot stays private', async () => {
+        const mine = await keptElsewhere()
+        const copy = await botOf(BEN, holding())
+        const shared = [...repository.entries.values()].find(({ visibility }) => visibility !== 'private')
+        if (shared === undefined) throw new Error('the shared entry is there')
+        await repository.addUse(copy, shared.id, at)
+
+        expect(await onlyFeed(copy, BEN)).toEqual({ private: false, shared: true })
+        expect(await onlyFeed(mine, BEN)).toEqual({ private: true, shared: false })
+
+        await controller.mark(BEN, copy, marked(true, ADDRESS))
+
+        expect(await onlyFeed(copy, BEN)).toEqual({ private: true, shared: true })
+        expect(await onlyFeed(mine, BEN)).toEqual({ private: true, shared: false })
+      })
+    })
   })
 
   it('names a new source of feeds apart from a source of that name, and leaves other sources as they are', async () => {
@@ -524,7 +654,9 @@ describe("the choice of a bot's sources from the library", () => {
     const botId = await botOf(ANN)
     const stale = {
       read: bots.read.bind(bots),
-      update: () => Promise.resolve({ ok: false, error: 'stale-version' } as const)
+      update: () => Promise.resolve({ ok: false, error: 'stale-version' } as const),
+      recordSources: () => Promise.resolve(false),
+      automaticSources: () => Promise.resolve(null)
     }
     const refused = new LibraryController(new BotLibrary(stale, NO_DRAFTS, library, repository, { now: () => at }))
 

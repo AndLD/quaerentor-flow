@@ -6,8 +6,12 @@ import {
   type BotConfiguration,
   type BotState,
   type PauseReason,
-  tagKeyOf
+  sourcesChangeSchema,
+  tagKeyOf,
+  VERSION_AUTHOR,
+  type VersionAuthor
 } from '@quaerentor/contracts'
+import { isDeepStrictEqual } from 'node:util'
 import { DEFAULT_RUNNER_GROUP } from '@quaerentor/kernel'
 import { reached } from '../../plans/index.js'
 import type { Database } from '../../database/index.js'
@@ -15,13 +19,20 @@ import type { BotRepository } from '../application/bot-repository.js'
 import type { KeptBot } from '../application/bot-retention.js'
 import type { ScheduledBot } from '../application/bot-schedules.js'
 import {
+  type AutomaticVersion,
   BOT_FAILURE,
   type BotFailure,
   type BotSummary,
   type ListedBot,
   type StoredBot
 } from '../application/stored-bot.js'
-import { nextVersion } from '../domain/bot-version.js'
+import {
+  appendVersion,
+  holdBot,
+  onlyAutomaticSince,
+  reconcileSources,
+  settingsUnchangedSince
+} from '../../bot-versions/index.js'
 import {
   readSettings,
   readSettingsOrSkip,
@@ -43,6 +54,9 @@ interface BotRow {
 
 /** The tags of a configuration as the store keeps them for the bots library to find by: in lower case, each once. */
 const tagKeysOf = (configuration: BotConfiguration): string[] => [...new Set(configuration.tags.map(tagKeyOf))]
+
+/** A value as the store gives it back: what a round trip through JSON does to it, so that a stored and a fresh one compare. */
+const plain = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
 
 const stateOf = (state: string): BotState => (state === BOT_STATE.Paused ? BOT_STATE.Paused : BOT_STATE.Active)
 
@@ -151,10 +165,10 @@ export class PrismaBotRepository implements BotRepository {
       readonly name?: string | undefined
       readonly configuration: BotConfiguration
       readonly at: Date
+      readonly author?: VersionAuthor
       readonly draftRevision?: number | undefined
     }
   ): Promise<StoredBot | BotFailure> {
-    const version = nextVersion(change.version)
     return this.database.$transaction(async (transaction) => {
       if (change.draftRevision !== undefined) {
         // Publishing a draft: its row is held first, so that a draft saved or discarded meanwhile refuses the save before anything is written
@@ -162,23 +176,31 @@ export class PrismaBotRepository implements BotRepository {
             select revision from bot_drafts where bot_id = ${botId}::uuid for update`
         if (held?.revision !== change.draftRevision) return BOT_FAILURE.DraftStale
       }
-      // A conditional update: a save over a version that another save has passed changes no row (record 0002, rules 2 and 4)
-      const { count } = await transaction.bot.updateMany({
-        where: { id: botId, userId, deletedAt: null, version: change.version },
-        data: {
-          ...(change.name !== undefined && { name: change.name }),
-          version,
-          updatedAt: change.at,
-          tagKeys: tagKeysOf(change.configuration),
-          language: change.configuration.language
-        }
-      })
-      if (count === 0) {
-        const exists = await transaction.bot.count({ where: { id: botId, userId, deletedAt: null } })
-        return exists === 0 ? BOT_FAILURE.NotFound : BOT_FAILURE.StaleVersion
+      // The bot's row is held while the version is read and written (record 0002, rules 2 and 4): a save over a version that another save has passed
+      // is refused, one over a version that only the service's own versions have passed (the sources that its runs found) is not (I-202)
+      const bot = await holdBot(transaction, botId)
+      if (bot === null || bot.userId !== userId || bot.deleted) return BOT_FAILURE.NotFound
+      if (
+        change.version > bot.version ||
+        !(await settingsUnchangedSince(transaction, botId, change.version, bot.version))
+      ) {
+        return BOT_FAILURE.StaleVersion
       }
-      await transaction.botVersion.create({
-        data: { botId, version, configuration: change.configuration, createdAt: change.at }
+      const newest = await transaction.botVersion.findUniqueOrThrow({
+        where: { botId_version: { botId, version: bot.version } }
+      })
+      const before = await readSettings(this.readings, botId, newest.configuration)
+      // What a save of the same settings under the same name changes is nothing: it makes no version
+      await appendVersion(transaction, botId, bot, {
+        author: change.author ?? VERSION_AUTHOR.User,
+        at: change.at,
+        configuration: change.configuration,
+        settingsChanged: !isDeepStrictEqual(plain(before), plain(change.configuration)),
+        ...(change.name !== undefined && { name: change.name })
+      })
+      await transaction.bot.update({
+        where: { id: botId },
+        data: { tagKeys: tagKeysOf(change.configuration), language: change.configuration.language }
       })
       // A draft that is published is gone with the save
       if (change.draftRevision !== undefined) await transaction.botDraft.deleteMany({ where: { botId } })
@@ -194,11 +216,14 @@ export class PrismaBotRepository implements BotRepository {
   }
 
   async rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null> {
-    const { count } = await this.database.bot.updateMany({
-      where: { id: botId, userId, deletedAt: null },
-      data: { name, updatedAt: at }
+    const renamed = await this.database.$transaction(async (transaction) => {
+      const bot = await holdBot(transaction, botId)
+      if (bot === null || bot.userId !== userId || bot.deleted) return false
+      // The name is the bot's own, whatever its version; a new name is a version of its own (I-202)
+      await appendVersion(transaction, botId, bot, { author: VERSION_AUTHOR.User, at, name })
+      return true
     })
-    return count === 0 ? null : this.find(userId, botId)
+    return renamed ? this.find(userId, botId) : null
   }
 
   async delete(userId: string, botId: string, at: Date): Promise<boolean> {
@@ -289,6 +314,58 @@ export class PrismaBotRepository implements BotRepository {
       })
     }
     return scheduled
+  }
+
+  recordSources(
+    botId: string,
+    change: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
+  ): Promise<boolean> {
+    return this.database.$transaction(
+      async (transaction) => (await reconcileSources(transaction, botId, change)) !== null
+    )
+  }
+
+  async automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]> {
+    const rows = await this.database.botVersion.findMany({
+      where: { botId, author: VERSION_AUTHOR.Service },
+      orderBy: { version: 'desc' },
+      take: limit,
+      select: { version: true, createdAt: true, sourcesChange: true }
+    })
+    const changes = rows.flatMap(({ version, createdAt, sourcesChange }) => {
+      const read = sourcesChangeSchema.safeParse(sourcesChange)
+      return read.success ? [{ version, at: createdAt, change: read.data }] : []
+    })
+    // A run that was erased since is not named: there is nothing to open
+    const named = [
+      ...new Set(changes.flatMap(({ change }) => change.added.flatMap(({ runId }) => (runId === null ? [] : [runId]))))
+    ]
+    const existing = new Set(
+      (await this.database.run.findMany({ where: { id: { in: named }, botId }, select: { id: true } })).map(
+        ({ id }) => id
+      )
+    )
+    return changes.map(({ version, at, change }) => ({
+      version,
+      at,
+      change: {
+        ...change,
+        added: change.added.map((source) => ({
+          ...source,
+          runId: source.runId !== null && existing.has(source.runId) ? source.runId : null
+        }))
+      }
+    }))
+  }
+
+  async settingsUnchangedSince(botId: string, version: number): Promise<boolean> {
+    const bot = await this.database.bot.findUnique({ where: { id: botId }, select: { version: true } })
+    return bot !== null && settingsUnchangedSince(this.database, botId, version, bot.version)
+  }
+
+  async onlyAutomaticSince(botId: string, version: number): Promise<boolean> {
+    const bot = await this.database.bot.findUnique({ where: { id: botId }, select: { version: true } })
+    return bot !== null && onlyAutomaticSince(this.database, botId, version, bot.version)
   }
 
   async configurationOf(botId: string, version: number): Promise<BotConfiguration | null> {

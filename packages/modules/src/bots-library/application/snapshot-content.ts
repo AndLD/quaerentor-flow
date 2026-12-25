@@ -69,10 +69,11 @@ export function liveContentOf(live: {
     coverImageKey: live.coverImageKey,
     coverColor: live.coverColor,
     settings: own(snapshotSettingsOf(live.configuration, (url) => live.sources.privateFeeds.has(feedKeyOf(url)))),
-    sources: publicSourcesOf(live.configuration, live.sources.shown).map(({ kind, address, name }) => ({
+    sources: publicSourcesOf(live.configuration, live.sources.shown).map(({ kind, address, name, found }) => ({
       kind,
       address,
-      name: own(name)
+      name: own(name),
+      found
     }))
   }
 }
@@ -147,17 +148,19 @@ export function differencesOf(
 
 /** The sources as a set: the order that the library lists them in does not make a difference. */
 const sourcesKey = (sources: readonly PublicSource[]): string[] =>
-  sources.map(({ kind, address, name }) => `${kind}\n${address}\n${name}`).sort()
+  sources.map(({ kind, address, name, found }) => `${kind}\n${address}\n${name}\n${String(found)}`).sort()
 
 /**
- * The fingerprint of a version's settings as the store computes it, in SQL over the stored JSON of the version (so that one query says which runs of
- * a bot were made with published settings): the same fields as `snapshotSettingsOf`, hashed (the sources of the bot's search are among them, private feeds too: the fingerprint tells which version a run was made with, not what the public sees). `configuration` is the SQL name of the stored column.
+ * The fingerprint of a version as the store computes it, in SQL over the stored columns of the version (so that one query says which runs of
+ * a bot were made with published settings): the same fields as `snapshotSettingsOf`, hashed, and the sources that stand beside them (I-202: the sites of
+ * the bot and its private feeds, with their marks). The sources of the bot's search are among the fields, private feeds too: the fingerprint tells which
+ * version a run was made with, not what the public sees. `configuration` and `sources` are the SQL names of the stored columns.
  */
-export function fingerprintSql(configuration: string): string {
+export function fingerprintSql(configuration: string, sources: string): string {
   const fields = SNAPSHOT_SETTING_KEYS.map((key) => `'${key}', ${configuration}->'${key}'`).join(', ')
   // The destinations are not in a snapshot but their networks and templates are, in order
   const templates = `(select coalesce(jsonb_agg(jsonb_build_object('network', d->'network', 'template', d->'template')), '[]'::jsonb) from jsonb_array_elements(coalesce(${configuration}->'destinations', '[]'::jsonb)) as d)`
-  return `md5(jsonb_build_object(${fields}, 'templates', ${templates})::text)`
+  return `md5(jsonb_build_object(${fields}, 'templates', ${templates}, 'sites', coalesce(${sources}, '[]'::jsonb))::text)`
 }
 
 /**

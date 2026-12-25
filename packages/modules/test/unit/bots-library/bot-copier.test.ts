@@ -48,6 +48,7 @@ function copierWith(change: {
     { publicBot: () => Promise.resolve(change.bot === undefined ? view() : change.bot) },
     {
       createCopy: change.create ?? (() => Promise.resolve(succeeded({}))),
+      recordSources: () => Promise.resolve(true),
       read: () => Promise.resolve(reads.shift() === true ? succeeded({}) : failed('not-found'))
     } as never,
     {

@@ -71,11 +71,16 @@ describe('the repositories of the secrets', () => {
     const bot = await bots.find(ANN, BOT)
     const version = bot?.version ?? 0
 
-    const kept = await bots.saveVersion(ANN, BOT, { version, name: 'News', configuration: ownerConfiguration, at })
+    const kept = await bots.saveVersion(ANN, BOT, {
+      version,
+      name: 'News',
+      configuration: { ...ownerConfiguration, itemLimit: 9 },
+      at
+    })
     const without = await bots.saveVersion(ANN, BOT, {
       version: version + 1,
       name: 'News',
-      configuration: { ...ownerConfiguration, destinations: [] },
+      configuration: { ...ownerConfiguration, itemLimit: 9, destinations: [] },
       at
     })
 

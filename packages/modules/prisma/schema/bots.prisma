@@ -65,6 +65,14 @@ model BotVersion {
   version       Int
   configuration Json
   createdAt     DateTime @map("created_at") @db.Timestamptz(3)
+  /// Who made it: user, admin or service (the sources that the runs found), task I-202
+  author        String   @default("user")
+  /// The sources that stand beside the settings (the sites of the bot, chosen or found, and the feeds its user keeps private), by kind and address; the settings hold no new field, since an older version of the service refuses one it does not know
+  sources       Json     @default("[]")
+  /// What it changed over the version before it: settings, name, sources, profile
+  changes       String[] @default([])
+  /// The sources it added, with the run that found each, and those it took away
+  sourcesChange Json?    @map("sources_change")
 
   @@id([botId, version])
   @@map("bot_versions")

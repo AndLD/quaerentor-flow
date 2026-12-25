@@ -258,7 +258,7 @@ describe('the copy of a public bot (task 25.6)', () => {
     expect(await copier.copy(owner(BOB), 'not-an-id')).toEqual({ ok: false, error: COPY_FAILURE.NotFound })
   })
 
-  it('takes the feeds of the bot, and of the library the sites and the feeds it shows for the bot, and no use it does not show', async () => {
+  it('takes the feeds of the bot, and of the library the sites and the feeds it shows for the bot (waiting ones too), and no use it does not show', async () => {
     const entry = (
       kind: string,
       address: string,
@@ -328,7 +328,11 @@ describe('the copy of a public bot (task 25.6)', () => {
       { domain: 'query.example', url: withQuery.address }
     ])
     const uses = await database.libraryUse.findMany({ where: { botId: result.value.botId }, select: { entryId: true } })
-    expect(uses.map(({ entryId }) => entryId).sort()).toEqual([shownFeed.id, shownSite.id].sort())
+    expect(uses.map(({ entryId }) => entryId).sort()).toEqual([shownFeed.id, shownSite.id, pending.id].sort())
+    // The sites that the copy took are in its first version, which is its only one (I-202)
+    const versions = await database.botVersion.findMany({ where: { botId: result.value.botId } })
+    expect(versions.map(({ version, author }) => [version, author])).toEqual([[1, 'user']])
+    expect(versions[0]?.sources).toEqual([{ kind: shownSite.kind, address: shownSite.address, private: false }])
   })
 
   it('keeps a source that its user marked private in the snapshot until the update, counts the change as a difference, and leaves it out after (I-197, I-199)', async () => {
@@ -415,6 +419,189 @@ describe('the copy of a public bot (task 25.6)', () => {
       expect(text).not.toContain('marked.example')
       expect(text).not.toContain('own.example')
     }
+  })
+
+  describe('every source of a bot that is not marked private on it (I-201)', () => {
+    type Wanted = {
+      readonly visibility: string
+      readonly found?: boolean
+      readonly marked?: boolean
+      readonly name?: string
+    }
+    const WANTED: Record<string, Wanted> = {
+      approved: { visibility: LIBRARY_VISIBILITY.Approved, name: 'Approved name' },
+      waiting: { visibility: LIBRARY_VISIBILITY.Pending, name: 'A name that Ann typed' },
+      rejected: { visibility: LIBRARY_VISIBILITY.Rejected, name: 'A name that nobody read' },
+      marked: { visibility: LIBRARY_VISIBILITY.Approved, marked: true },
+      found: { visibility: LIBRARY_VISIBILITY.Pending, found: true },
+      kept: { visibility: LIBRARY_VISIBILITY.Private }
+    }
+
+    /** One feed and one site of each sort, as the bot's set holds them; the feeds are read by the live settings too. */
+    async function setUp(): Promise<{ feeds: Map<string, string>; sites: Map<string, string> }> {
+      const feeds = new Map<string, string>()
+      const sites = new Map<string, string>()
+      for (const [label, wanted] of Object.entries(WANTED)) {
+        for (const kind of [LIBRARY_KIND.Feed, LIBRARY_KIND.Domain]) {
+          const address = kind === LIBRARY_KIND.Feed ? `https://${label}.feed.example/rss.xml` : `${label}.site.example`
+          const id = randomUUID()
+          await database.libraryEntry.create({
+            data: {
+              id,
+              kind,
+              address,
+              name: wanted.name ?? label,
+              visibility: wanted.visibility,
+              addedBy: ANN,
+              ...(kind === LIBRARY_KIND.Feed && { feedState: FEED_STATE.Answering }),
+              createdAt: at,
+              updatedAt: at
+            }
+          })
+          await database.libraryUse.create({
+            data: {
+              entryId: id,
+              botId: SOURCE,
+              found: wanted.found === true,
+              private: wanted.marked === true,
+              createdAt: at
+            }
+          })
+          ;(kind === LIBRARY_KIND.Feed ? feeds : sites).set(label, address)
+        }
+      }
+      await database.botVersion.updateMany({
+        where: { botId: SOURCE },
+        data: {
+          configuration: {
+            ...ownerConfiguration,
+            sources: {
+              ...ownerConfiguration.sources,
+              sources: [
+                {
+                  id: 'rss',
+                  kind: SOURCE_KIND.Rss,
+                  enabled: true,
+                  maxCandidates: 30,
+                  feeds: [...feeds.values()].map((url) => ({ domain: new URL(url).hostname, url }))
+                }
+              ]
+            }
+          }
+        }
+      })
+      expect((await library.updateSnapshot(ANN, SOURCE)).ok).toBe(true)
+      return { feeds, sites }
+    }
+
+    it('are on the page, with the found sites told apart and the name of an unapproved one given by its address; the marked and the private are not', async () => {
+      const { feeds, sites } = await setUp()
+
+      const shown = (await library.publicBot(SOURCE))?.settings.sources ?? []
+
+      const byAddress = new Map(shown.map((source) => [source.address, source]))
+      for (const label of ['approved', 'waiting', 'rejected', 'found']) {
+        expect(byAddress.has(feeds.get(label) ?? '')).toBe(true)
+        expect(byAddress.has(sites.get(label) ?? '')).toBe(true)
+      }
+      for (const label of ['marked', 'kept']) {
+        expect(byAddress.has(feeds.get(label) ?? '')).toBe(false)
+        expect(byAddress.has(sites.get(label) ?? '')).toBe(false)
+      }
+      expect(byAddress.get(feeds.get('approved') ?? '')).toMatchObject({ name: 'Approved name', found: false })
+      expect(byAddress.get(sites.get('found') ?? '')).toMatchObject({ found: true })
+      expect(byAddress.get(sites.get('waiting') ?? '')).toMatchObject({ name: 'waiting.site.example', found: false })
+      expect(byAddress.get(feeds.get('rejected') ?? '')).toMatchObject({ name: 'rejected.feed.example' })
+      // Nothing that another person typed, nothing of what is kept
+      const text = JSON.stringify(await library.publicBot(SOURCE))
+      expect(text).not.toContain('A name that Ann typed')
+      expect(text).not.toContain('A name that nobody read')
+      expect(text).not.toContain('marked.')
+      expect(text).not.toContain('kept.')
+    })
+
+    it('are in the copy, each as its original holds it: a site that the runs found stays one that they found, and none is private', async () => {
+      const { feeds, sites } = await setUp()
+
+      const result = await copier.copy(owner(BOB), SOURCE)
+
+      if (!result.ok) throw new Error('the copy is made')
+      const uses = await database.libraryUse.findMany({
+        where: { botId: result.value.botId },
+        include: { entry: true }
+      })
+      const held = new Map(uses.map(({ entry, found, private: marked }) => [entry.address, { found, marked }]))
+      for (const label of ['approved', 'waiting', 'rejected', 'found']) {
+        for (const address of [feeds.get(label), sites.get(label)]) {
+          expect(held.get(address ?? '')).toEqual({ found: label === 'found', marked: false })
+        }
+      }
+      expect(uses).toHaveLength(8)
+      const stored = JSON.stringify(
+        await database.botVersion.findFirstOrThrow({ where: { botId: result.value.botId } })
+      )
+      expect(stored).toContain('waiting.feed.example')
+      expect(stored).not.toContain('marked.feed.example')
+      expect(stored).not.toContain('kept.feed.example')
+    })
+
+    it('are in the copy as the shared entry, though the person who copies keeps the same source private on another bot, and the cabinet and the publishing agree', async () => {
+      const { feeds, sites } = await setUp()
+      const repository = new PrismaLibraryRepository(database)
+      // Bob keeps the waiting feed and the waiting site, which Ann's bot shows, as private entries of his own, used by a bot of his
+      await publicBot('00000000-0000-4000-8000-0000000000b1', BOB)
+      for (const [kind, address] of [
+        [LIBRARY_KIND.Feed, feeds.get('waiting') ?? ''],
+        [LIBRARY_KIND.Domain, sites.get('waiting') ?? '']
+      ] as const) {
+        const own = randomUUID()
+        await database.libraryEntry.create({
+          data: {
+            id: own,
+            kind,
+            address,
+            name: 'Bob’s own',
+            visibility: LIBRARY_VISIBILITY.Private,
+            addedBy: BOB,
+            createdAt: at,
+            updatedAt: at
+          }
+        })
+        await database.libraryUse.create({
+          data: { entryId: own, botId: '00000000-0000-4000-8000-0000000000b1', createdAt: at }
+        })
+      }
+
+      const result = await copier.copy(owner(BOB), SOURCE)
+
+      if (!result.ok) throw new Error('the copy is made')
+      const publicEntries = await database.libraryEntry.findMany({
+        where: { visibility: { not: LIBRARY_VISIBILITY.Private } }
+      })
+      const uses = await repository.usesOf(result.value.botId)
+      expect(uses.map(({ entry }) => entry.id).sort()).toEqual(
+        publicEntries
+          .filter(({ address }) => !/marked|kept/.test(address))
+          .map(({ id }) => id)
+          .sort()
+      )
+      expect(
+        uses.every(({ private: marked, entry }) => !marked && entry.visibility !== LIBRARY_VISIBILITY.Private)
+      ).toBe(true)
+      // The publishing of the copy would show every one of them, and none that is kept private
+      const sources = new PublicSources(repository)
+      expect((await sources.of(result.value.botId)).map(({ address }) => address).sort()).toEqual(
+        uses.map(({ entry }) => entry.address).sort()
+      )
+      expect(await sources.privateFeedsOf(result.value.botId)).toEqual(new Set())
+
+      // After the mark, neither the publishing nor a copy of the copy has the source
+      const waiting = uses.find(({ entry }) => entry.address === feeds.get('waiting'))
+      if (waiting === undefined) throw new Error('the copy has the waiting feed')
+      await repository.setUsePrivate(result.value.botId, waiting.entry.id, true)
+      expect((await sources.of(result.value.botId)).map(({ address }) => address)).not.toContain(feeds.get('waiting'))
+      expect(await sources.privateFeedsOf(result.value.botId)).toEqual(new Set([feeds.get('waiting')]))
+    })
   })
 
   it('knows no owner of a bot that is not there or was deleted', async () => {

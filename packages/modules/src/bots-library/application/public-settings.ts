@@ -81,6 +81,6 @@ export function publicSettingsOf(settings: SnapshotSettings, sources: readonly P
       outlets: shownOf('outlets', settings.sources.outlets)
     },
     secrets: secretHostsOf(settings).map(({ name, hosts }) => ({ name, hosts: [...hosts] })),
-    sources: sources.map(({ kind, address, name }) => ({ kind, address: publicAddress(address), name }))
+    sources: sources.map(({ kind, address, name, found }) => ({ kind, address: publicAddress(address), name, found }))
   }
 }

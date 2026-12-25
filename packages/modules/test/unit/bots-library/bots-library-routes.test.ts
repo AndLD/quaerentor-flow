@@ -216,8 +216,8 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       coverImageKey: null,
       coverColor: null,
       sources: viewOf([
-        { kind: 'feed', address: LIVE_FEED, name: 'Live' },
-        { kind: 'domain', address: 'site.example', name: 'Site' }
+        { kind: 'feed', address: LIVE_FEED, name: 'Live', found: false },
+        { kind: 'domain', address: 'site.example', name: 'Site', found: false }
       ])
     })
     const store = {

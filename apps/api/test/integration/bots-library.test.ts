@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common'
 import {
   API_ERROR_CODE,
   apiErrorSchema,
+  automaticSourcesSchema,
   botProfileSchema,
   botSchema,
   libraryPageSchema,
@@ -11,6 +12,7 @@ import {
   type Bot
 } from '@quaerentor/contracts'
 import type { Database } from '@quaerentor/modules/database'
+import { BOTS, type Bots } from '@quaerentor/modules/bots'
 import { createApp } from '../../src/create-app.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
@@ -206,7 +208,7 @@ describe("the API's bots library (task 25.1)", () => {
     }
   })
 
-  it('shows the sources that the library suggests, cut to their place, and never a private one or one that was rejected', async () => {
+  it('shows the sources of a bot’s set, cut to their place, approved or not, and never a private one (I-201)', async () => {
     const bot = await create(ANN)
     const at = new Date('2026-12-24T10:00:00Z')
     const entry = (name: string, visibility: string, address: string, kind = 'feed'): LibraryRow => ({
@@ -224,7 +226,9 @@ describe("the API's bots library (task 25.1)", () => {
       entry('Open site', 'approved', 'open.example', 'domain'),
       entry('Draft feed', 'approved', 'https://draft.example/rss'),
       entry('Private feed', 'private', 'https://private.example/rss'),
-      entry('Rejected feed', 'rejected', 'https://rejected.example/rss')
+      entry('Rejected feed', 'rejected', 'https://rejected.example/rss'),
+      entry('Rejected site', 'rejected', 'rejected-site.example', 'domain'),
+      entry('Typed by Ann', 'pending', 'waiting-site.example', 'domain')
     ]
     // The bot reads the open feed in its live settings; the draft feed is in the table of the library only
     const stored = (await database.botVersion.findFirstOrThrow({ where: { botId: bot.id } })).configuration as {
@@ -248,14 +252,19 @@ describe("the API's bots library (task 25.1)", () => {
 
     expect(publicBotSchema.parse(read.body).settings.sources).toEqual(
       expect.arrayContaining([
-        { kind: 'domain', address: 'open.example', name: 'Open site' },
-        { kind: 'feed', address: 'https://open.example/rss', name: 'Open feed' }
+        { kind: 'domain', address: 'open.example', name: 'Open site', found: false },
+        { kind: 'feed', address: 'https://open.example/rss', name: 'Open feed', found: false },
+        // No admin approved these: they are shown, by their addresses and not by the names that Ann typed
+        { kind: 'domain', address: 'rejected-site.example', name: 'rejected-site.example', found: false },
+        { kind: 'domain', address: 'waiting-site.example', name: 'waiting-site.example', found: false }
       ])
     )
-    expect(publicBotSchema.parse(read.body).settings.sources).toHaveLength(2)
+    expect(publicBotSchema.parse(read.body).settings.sources).toHaveLength(4)
+    expect(read.text).not.toContain('Typed by Ann')
     // The library's list is cut to the place of each source; the bot's own feeds are its settings, shown as typed (I-193), so an author keeps a feed private
     expect(JSON.stringify(publicBotSchema.parse(read.body).settings.sources)).not.toContain('SECRETKEY')
     for (const word of ['private.example', 'rejected.example', 'draft.example']) expect(read.text).not.toContain(word)
+    // A feed that the bot's settings do not read is not the bot's, whatever the library holds of it
     expect(publicBotSchema.parse(read.body).settings.searchSources.sources).toContainEqual(
       expect.objectContaining({ feeds: [{ domain: 'open.example', url: 'https://open.example/rss?apikey=SECRETKEY' }] })
     )
@@ -371,6 +380,72 @@ describe("the API's bots library (task 25.1)", () => {
     expect(uses).toEqual([
       expect.objectContaining({ entryId: after.find(({ visibility }) => visibility === 'pending')?.id, private: false })
     ])
+    await database.libraryUse.deleteMany()
+    await database.libraryEntry.deleteMany()
+  })
+
+  it('makes a version of the bot for a site added or taken away by hand and for its mark, and tells of the sites that the service added by itself (I-202)', async () => {
+    const bot = await create(ANN)
+    const versions = async (): Promise<{ version: number; author: string; changes: string[] }[]> =>
+      database.botVersion.findMany({
+        where: { botId: bot.id },
+        orderBy: { version: 'asc' },
+        select: { version: true, author: true, changes: true }
+      })
+    const site = { kind: 'outlet', address: 'mine.example', name: 'Mine', private: false } as const
+
+    await call(ANN, 'POST', `/bots/${bot.id}/sources`, site)
+    await call(ANN, 'POST', `/bots/${bot.id}/sources`, site)
+    await call(ANN, 'POST', `/bots/${bot.id}/sources/marks`, { kind: 'outlet', address: 'mine.example', private: true })
+    await call(ANN, 'POST', `/bots/${bot.id}/sources/removals`, { kind: 'outlet', address: 'mine.example' })
+
+    expect(await versions()).toEqual([
+      { version: 1, author: 'user', changes: [] },
+      { version: 2, author: 'user', changes: ['sources'] },
+      { version: 3, author: 'user', changes: ['sources'] },
+      { version: 4, author: 'user', changes: ['sources'] }
+    ])
+    // Sites found by a run are the service's version, and the card of the cabinet reads them
+    const run = crypto.randomUUID()
+    const at = new Date('2026-12-25T10:00:00Z')
+    const entry = await database.libraryEntry.create({
+      data: {
+        id: crypto.randomUUID(),
+        kind: 'outlet',
+        address: 'found.example',
+        name: 'found.example',
+        visibility: 'pending',
+        createdAt: at,
+        updatedAt: at
+      }
+    })
+    await database.libraryUse.create({
+      data: { botId: bot.id, entryId: entry.id, found: true, foundByRun: run, createdAt: at }
+    })
+    await app.get<Bots>(BOTS).recordSources(bot.id, 'service')
+
+    const told = await call(ANN, 'GET', `/bots/${bot.id}/sources/automatic`)
+    expect(automaticSourcesSchema.parse(told.body)).toEqual({
+      changes: [
+        {
+          version: 5,
+          at: expect.any(String) as string,
+          // The run is named while it is there; this one was never made
+          added: [{ kind: 'outlet', address: 'found.example', runId: null }],
+          removed: []
+        }
+      ]
+    })
+    // A page that read the bot at version 4 saves over the version of the service, and the found site stays
+    const saved = await call(ANN, 'PUT', `/bots/${bot.id}`, {
+      version: 4,
+      configuration: { ...bot.configuration, itemLimit: 7 }
+    })
+    expect(saved.status).toBe(200)
+    expect(botSchema.parse(saved.body).version).toBe(6)
+    expect((await versions()).at(-1)).toEqual({ version: 6, author: 'user', changes: ['settings'] })
+    expect((await call(BOB, 'GET', `/bots/${bot.id}/sources/automatic`)).status).toBe(404)
+    expect((await call(null, 'GET', `/bots/${bot.id}/sources/automatic`)).status).toBe(401)
     await database.libraryUse.deleteMany()
     await database.libraryEntry.deleteMany()
   })

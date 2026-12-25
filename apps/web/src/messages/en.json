@@ -1914,7 +1914,7 @@
         "removeName": "Remove {name}",
         "private": "Private",
         "privateName": "Keep {name} private",
-        "privateNote": "A private source is not on the bot’s public page, is not copied and is not said to exist there; the bot reads it as before. It is hidden in the settings alone: its news still stand, with their links, in the posts of the public run history. To hide the whole history, use the setting on the page <library>Bots library</library>. What the library shows follows the next update of the bot there.",
+        "privateNote": "A private source is not on the bot’s public page, is not copied and is not said to exist there; the bot reads it as before. It is hidden in the settings alone: its news still stand, with their links, in the posts of the public run history. To hide the whole history, use the setting on the page <library>Bots library</library>. Only your mark makes a source private: an admin’s approval decides only whether it is in the library of sources. What the library shows follows the next update of the bot there.",
         "privateStays": "The source stays in the library, since others can use it. Only that this bot uses it is hidden."
       },
       "library": {
@@ -2085,6 +2085,14 @@
         "russia_kept": "“Leave out media from Russia” was turned off"
       }
     },
+    "automaticSources": {
+      "title": "Sources added automatically",
+      "lead": "The runs of this bot found these sites and added them to its sources, which made a new version of the bot each time. A site that an erased run had found is taken away the same way.",
+      "version": "Version {version}, {date}",
+      "added": "{count, plural, one {Site added} other {Sites added}}: {sites}",
+      "removed": "{count, plural, one {Site taken away} other {Sites taken away}}: {sites}",
+      "run": "The run that found them"
+    },
     "russia": {
       "label": "Leave out media from Russia",
       "reason": "Google News in Russian also shows media from Russia. Because of the war, Ukraine blocks access to many of them. Turn this on to keep all media from Russia out of your posts.",
@@ -2139,7 +2147,7 @@
             "pictures": "its image and its cover",
             "settings": "everything that tunes it, as you typed it: its topics with the words and queries, the words it leaves out, its notes to the model, its schedule, its look-back, its limits and its retention, the lines of its post templates and the address of their media, and the sources of its search",
             "posts": "its last posts, as its channel got them, also those of a private channel and those sent before the publishing, with the fixed lines and the news of your own sources that stand in them",
-            "sources": "the sources of the shared library that it uses, and the feeds of its own that you have not marked private (see “Sources”)",
+            "sources": "every source that it uses and that you have not marked private (see “Sources”): those of the shared library, approved by an admin or not, the feeds of its own and the sites that its runs found",
             "author": "the author, as chosen below",
             "likes": "the day it was published and the number of likes",
             "requests": "its fixed items and their data requests, as you typed them: the address, the query, the headers and the body, and the names of the secrets they use with the hosts the values go to, never a value"
@@ -2159,7 +2167,7 @@
           "ask": "Ask for a review",
           "typed": "Everything is shown as you typed it: nothing is searched for a key, an email or an address. A key typed outside a secret would be public, so keep every key in a secret of the bot.",
           "preview": "The preview below shows all of it, as everyone will read it.",
-          "sourcesPublic": "Every source of the bot that you have not marked private is public, with its address as it is saved, its query included. Mark the private ones on the page “Sources” before you publish.",
+          "sourcesPublic": "Every source of the bot that you have not marked private is public, with its address as it is saved, its query included. An admin’s approval decides only whether a source joins the library of sources, not whether it is public here: only your mark makes a source private. Mark the private ones on the page “Sources” before you publish.",
           "copy": "Whoever copies the bot gets all of it but your secrets' values, channels, private sources and history."
         },
         "anonymous": "Publish anonymously, with no name and no avatar",
@@ -2240,7 +2248,7 @@
       "key": "A key of Gemini, which writes its posts",
       "where": "Where its posts go: your private chat of Telegram, or a channel of yours",
       "on": "To be switched on, when the two are given",
-      "sources": "Its search is Google News and the feeds that the library showed with it; the address of any other source was not shown, so it was not copied.",
+      "sources": "Its search is Google News and the sources that the library showed with it, each one that its author did not mark private, approved by an admin or not; the address of any other source was not shown, so it was not copied.",
       "go": "Say where its posts go"
     }
   },

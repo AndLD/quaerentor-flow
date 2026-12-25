@@ -67,7 +67,7 @@ export class DestinationTokens {
     if (this.encrypter === null) return failed(TOKEN_FAILURE.NotConfigured)
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return bot
-    if (bot.value.version !== version) return failed(BOT_FAILURE.StaleVersion)
+    if (!(await this.bots.holds(bot.value, version))) return failed(BOT_FAILURE.StaleVersion)
     const { configuration } = bot.value
     // A copy of a public bot keeps the author's templates until a channel is connected: the first channel of a network takes the first of them (I-193)
     const changed = botConfigurationSchema.safeParse(
