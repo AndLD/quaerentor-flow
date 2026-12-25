@@ -25,6 +25,14 @@ const CHECKING: Standing = { kind: 'checking' }
 /** A button whose words may take two lines, so that a long one in another language never makes the page wider than a phone. */
 const WRAPPING_BUTTON = 'h-auto min-h-9 max-w-full whitespace-normal'
 
+/** The words of the messages that tell each limit a copy may pass, beside the number of bots. */
+const LIMIT_WORDS = {
+  [COPY_LIMIT.Bots]: 'bots',
+  [COPY_LIMIT.TopicsPerBot]: 'topics',
+  [COPY_LIMIT.FixedItemsPerBot]: 'fixedItems',
+  [COPY_LIMIT.RetentionDays]: 'retention'
+} as const
+
 const HTTP_UNAUTHORIZED = 401
 const HTTP_NOT_FOUND = 404
 
@@ -141,9 +149,22 @@ export function CopyBotAction({ botId }: { botId: string }): JSX.Element {
         <p key={limit} role="alert" data-testid={`copy-limit-${limit}`} className="text-sm text-destructive">
           {limit === COPY_LIMIT.Bots
             ? t('limit.bots', { allowed: allowed === UNLIMITED ? 0 : allowed })
-            : t('limit.topics', { needed, allowed: allowed === UNLIMITED ? 0 : allowed })}
+            : t(`limit.${LIMIT_WORDS[limit]}`, { needed, allowed: allowed === UNLIMITED ? 0 : allowed })}
         </p>
       ))}
+      {check !== null && check.secrets.length > 0 && (
+        <div className="grid gap-1 rounded-md border p-3 text-sm" data-testid="copy-secrets">
+          <p className="font-medium">{t('secrets.title')}</p>
+          <p className="text-muted-foreground">{t('secrets.lead')}</p>
+          <ul className="grid gap-1">
+            {check.secrets.map(({ name, hosts }) => (
+              <li key={name} className="break-words">
+                {t('secrets.item', { name, hosts: hosts.join(', ') })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {breaches.length === 0 && <p className="text-sm text-muted-foreground">{t('note')}</p>}
       <FormFailure failure={form.failure} />
     </div>

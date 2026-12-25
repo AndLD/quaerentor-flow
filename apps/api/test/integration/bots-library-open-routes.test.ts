@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
 import { botSchema, type Bot } from '@quaerentor/contracts'
 import type { Database } from '@quaerentor/modules/database'
+import { generateSecretKeyPair, HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { createApp } from '../../src/create-app.js'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
 import { raiseLimits } from '../../../../packages/modules/test/support/plans/raise-limits.js'
@@ -29,42 +30,26 @@ const normalized = (place: string): string => place.replace(/\.\d+(?=\.|$)/g, '.
 
 const TEMPLATE = 'configuration.destinations.*.template'
 const LINES = ['header', 'subheader', 'summary', 'topic', 'topicNote', 'topicPart', 'item'] as const
+/** The value of a secret of a request (I-196): never in an answer, whatever the route. */
+const SECRET_VALUE = secret('request-secret.value')
 
-/** Every place whose marked value may be in an open answer: the typed words that the page of a bot shows, and nothing else. */
-const ALLOWED = new Set([
-  'bot.name',
-  'profile.description',
-  'run.post',
-  'configuration.description',
-  'configuration.topics.*.name',
-  'configuration.topics.*.note',
-  'configuration.topics.*.parts.*.name',
-  'configuration.include.*.words.*',
-  'configuration.include.*.queries.*',
-  ...LINES.map((line) => `${TEMPLATE}.${line}.text`),
-  `${TEMPLATE}.footer.*.text`,
-  `${TEMPLATE}.footer.*.prompt`,
-  `${TEMPLATE}.footer.*.fallback`
-])
-
-/** What no answer of an open route may hold, whatever the bot: the channel, the data requests, the keys, the owner. */
+/** What no answer of an open route may hold, whatever the bot: the channel, the keys, the owner, the review. */
 const NEVER = [
-  'private-media',
-  'PRIVATE-MEDIA',
   'owner_channel',
-  'NBUStatService',
-  'bank.gov.ua',
-  'fixedItems',
   'secretHeaders',
   'tokens',
+  'reviewRules',
+  'waitHours',
+  'reviewBeforePublishing',
   // A source that the author marked private (I-197): its address, its name and any word of its being there
   'hidden-source.example',
-  'HiddenSourceName'
+  'HiddenSourceName',
+  'hidden-feed.example'
 ]
 
 type Section = { text?: string; [key: string]: unknown }
 
-/** The owner's configuration with every typed value marked by its place, and the private ones marked as private. */
+/** The owner's configuration with every typed value marked by its place. */
 function markedConfiguration(): Record<string, unknown> {
   const configuration = structuredClone(owner)
   configuration['description'] = mark('configuration.description')
@@ -77,11 +62,21 @@ function markedConfiguration(): Record<string, unknown> {
     parts?.forEach((part, at) => {
       part['name'] = mark(`configuration.topics.${String(index)}.parts.${String(at)}.name`)
     })
-    // What a topic's fixed items say is in the posts alone, and the data behind them is never shown
+    // What a fixed item says, with its data requests (I-193): the address, a query, a header, a body and the name of a secret are shown as typed
     const fixed = topic['fixedItems'] as Record<string, unknown>[] | undefined
     fixed?.forEach((item, at) => {
-      item['text'] = `${String(item['text'])} ${secret(`topics.${String(index)}.fixed.${String(at)}.text`)}`
-      item['label'] = secret(`topics.${String(index)}.fixed.${String(at)}.label`)
+      const place = `configuration.topics.${String(index)}.fixedItems.${String(at)}`
+      item['text'] = `${String(item['text'])} ${mark(`${place}.text`)}`
+      item['label'] = mark(`${place}.label`)
+      const requests = item['requests'] as Record<string, unknown>[]
+      requests.forEach((request, number) => {
+        const where = `${place}.requests.${String(number)}`
+        request['url'] = `${String(request['url'])}&m=${mark(`${where}.url`)}`
+        request['query'] = { ...(request['query'] as object), asked: mark(`${where}.query`) }
+        request['headers'] = { 'X-Rates': '{secret:RATES_KEY}', 'X-Note': mark(`${where}.headers`) }
+        request['body'] = { sent: mark(`${where}.body`) }
+        request['method'] = 'POST'
+      })
     })
   })
   const include = configuration['include'] as { words: string[]; queries: string[] }[]
@@ -91,10 +86,10 @@ function markedConfiguration(): Record<string, unknown> {
   })
   const exclude = configuration['exclude'] as { group: string; words: string[] }[]
   exclude.forEach((each, index) => {
-    each.group = secret(`exclude.${String(index)}.group`)
-    each.words = each.words.map((_, at) => secret(`exclude.${String(index)}.words.${String(at)}`))
+    each.group = mark(`configuration.exclude.${String(index)}.group`)
+    each.words = each.words.map((_, at) => mark(`configuration.exclude.${String(index)}.words.${String(at)}`))
   })
-  configuration['languageNotes'] = [secret('languageNotes.0')]
+  configuration['languageNotes'] = [mark('configuration.languageNotes.0')]
   const destination = (configuration['destinations'] as { template: Record<string, unknown> }[])[0]
   if (destination === undefined) throw new Error('the fixture has a destination')
   for (const line of LINES) {
@@ -109,8 +104,29 @@ function markedConfiguration(): Record<string, unknown> {
       section['fallback'] = mark(`${TEMPLATE.replace('*', '0')}.footer.${String(index)}.fallback`)
     }
   })
-  // The address of the template's media is never shown
-  destination.template['media'] = { kind: 'photo', url: 'https://private-media.example/photo.jpg?key=PRIVATE-MEDIA' }
+  // The address of the template's media is a setting of the template, shown as typed
+  destination.template['media'] = { kind: 'photo', url: `https://media.example/photo.jpg?m=${mark('media.url')}` }
+  // The bot's own channel is taken out of a text by its exact name, wherever it stands
+  const header = destination.template['header'] as Section
+  header.text = `${String(header.text)} join @owner_channel or https://t.me/owner_channel`
+  // The review before publishing is the author's affair
+  configuration['reviewBeforePublishing'] = true
+  // Two feeds of the bot's own sources, one of which its author keeps private (I-197)
+  configuration['sources'] = {
+    ...(configuration['sources'] as object),
+    sources: [
+      {
+        id: 'rss',
+        kind: 'rss',
+        enabled: true,
+        maxCandidates: 30,
+        feeds: [
+          { domain: 'shown-feed.example', url: 'https://shown-feed.example/rss.xml' },
+          { domain: 'hidden-feed.example', url: 'https://hidden-feed.example/rss.xml' }
+        ]
+      }
+    ]
+  }
   return configuration
 }
 
@@ -144,7 +160,14 @@ describe('the open routes of the bots library, over a bot whose every value is m
     database = test.database
     drop = test.drop
     await cognito.start()
-    app = await createApp({ logger: false }, testServices({ database, identity: stubIdentity(cognito) }))
+    app = await createApp(
+      { logger: false },
+      testServices({
+        database,
+        identity: stubIdentity(cognito),
+        encrypter: new HybridSecretEncrypter(generateSecretKeyPair('2026-12').publicKey)
+      })
+    )
     await app.listen(0)
     url = await app.getUrl()
     ANN = await signedIn(url, cognito, 'ann@example.com')
@@ -210,13 +233,17 @@ describe('the open routes of the bots library, over a bot whose every value is m
   }
 
   it('shows nothing of the bot at any route but what may be shown, marked or not, and nothing private of its owner', async () => {
-    const created = await call(ANN, 'POST', '/bots', {
-      name: mark('bot.name'),
-      configuration: { ...markedConfiguration(), language: 'uk', timeZone: 'Europe/Kyiv' }
-    })
+    const configuration = { ...markedConfiguration(), language: 'uk', timeZone: 'Europe/Kyiv' }
+    // Every typed value that the page must show, by its place
+    const placed = new Set([...marksOf(JSON.stringify(configuration)), 'bot.name', 'profile.description'])
+    const created = await call(ANN, 'POST', '/bots', { name: mark('bot.name'), configuration })
     expect(created.status).toBe(200)
     const bot = botSchema.parse(created.body)
     sourceId = bot.id
+    // The value of a secret that the bot's requests use is kept apart: it comes out of no route
+    expect((await call(ANN, 'PUT', `/bots/${bot.id}/request-secrets/RATES_KEY`, { value: SECRET_VALUE })).status).toBe(
+      200
+    )
     const published = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, {
       published: true,
       description: mark('profile.description'),
@@ -288,19 +315,48 @@ describe('the open routes of the bots library, over a bot whose every value is m
     })
     expect(marked.status).toBe(200)
     expect(marked.text).toContain('hidden-source.example')
+    // The feeds of the bot's own sources: one shown, one marked private
+    await database.libraryEntry.createMany({
+      data: ['shown-feed.example', 'hidden-feed.example'].map((host) => ({
+        id: crypto.randomUUID(),
+        kind: 'feed',
+        address: `https://${host}/rss.xml`,
+        name: host,
+        visibility: 'approved',
+        feedState: 'answering',
+        addedBy: ANN.id,
+        createdAt: at,
+        updatedAt: at
+      }))
+    })
+    const feeds = await database.libraryEntry.findMany({ where: { kind: 'feed' }, select: { id: true } })
+    await database.libraryUse.createMany({
+      data: feeds.map(({ id }) => ({ botId: bot.id, entryId: id, createdAt: at }))
+    })
+    const markedFeed = await call(ANN, 'POST', `/bots/${bot.id}/sources/marks`, {
+      kind: 'feed',
+      address: 'https://hidden-feed.example/rss.xml',
+      private: true
+    })
+    expect(markedFeed.status).toBe(200)
     // What the library shows follows the next update of the bot there (I-199)
     expect((await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(200)
 
     // The owner's own page of the bot holds the private values, so that their absence below is the routes' and not the test's
     const own = await call(ANN, 'GET', `/bots/${bot.id}`)
-    expect([...own.text.matchAll(PRIVATE)].length).toBeGreaterThan(5)
+    for (const held of ['owner_channel', 'reviewBeforePublishing', '{secret:RATES_KEY}'])
+      expect(own.text).toContain(held)
 
     const read = await answers(bot)
 
     const seen = new Set<string>()
     for (const { route, text } of read) {
       for (const place of marksOf(text)) {
-        expect({ route, place, allowed: ALLOWED.has(place) }).toEqual({ route, place, allowed: true })
+        expect({ route, place, allowed: placed.has(place) || place === 'run.post' }).toEqual({
+          route,
+          place,
+          allowed: true
+        })
         seen.add(place)
       }
       expect({ route, private: [...text.matchAll(PRIVATE)].map((found) => found[1]) }).toEqual({ route, private: [] })
@@ -308,12 +364,15 @@ describe('the open routes of the bots library, over a bot whose every value is m
         expect({ route, leak: text.includes(word) ? word : null }).toEqual({ route, leak: null })
       }
     }
-    // The page of the bot shows every kind of typed value that the list names, so that the test is not empty of what it holds
-    for (const place of ALLOWED) {
-      if (place.endsWith('.note') || place.includes('.parts.')) continue
-      expect({ place, seen: seen.has(place) }).toEqual({ place, seen: true })
-    }
-    expect(seen.has('configuration.topics.*.note')).toBe(true)
+    // The page of the bot shows every typed value of its configuration, by every place, and the names of its secrets with their hosts, never a value
+    const page = read.find(
+      ({ route }) => route.startsWith('a visitor') && route.endsWith(`GET /bots-library/bots/${bot.id}`)
+    )
+    expect(new Set(marksOf(page?.text ?? ''))).toEqual(placed)
+    expect(page?.text).toContain('RATES_KEY')
+    expect(page?.text).toContain('bank.gov.ua')
+    expect(page?.text).toContain('[channel]')
+    expect(page?.text).toContain('shown-feed.example')
     // The other source is on the page, so that the absence of the private one is a choice of the page and not an empty list
     expect(
       read.some(
@@ -344,7 +403,7 @@ describe('the open routes of the bots library, over a bot whose every value is m
     expect(read.some(({ text }) => text.includes('Anonymous news'))).toBe(true)
   })
 
-  it('makes a copy that holds the same marks and none that are private, with no channel, key or request', async () => {
+  it('makes a copy that holds the same marks and none that are private, with no channel, no key and no value of a secret (I-193)', async () => {
     const source = sourceId
     expect(source).not.toBe('')
 
@@ -354,18 +413,28 @@ describe('the open routes of the bots library, over a bot whose every value is m
     const read = await call(BOB, 'GET', `/bots/${botId}`)
     const copy = botSchema.parse(read.body)
 
-    for (const place of marksOf(read.text))
-      expect({ place, allowed: ALLOWED.has(place) }).toEqual({ place, allowed: true })
+    // The page and the copy hold the same: every marked place of the configuration, the description of the profile aside
+    const page = await call(null, 'GET', `/bots-library/bots/${source}`)
+    const shown = new Set(marksOf(page.text))
+    shown.delete('profile.description')
+    expect(new Set(marksOf(read.text))).toEqual(shown)
     expect([...read.text.matchAll(PRIVATE)]).toEqual([])
     expect(copy.configuration.destinations).toEqual([])
-    expect(copy.configuration.topics.flatMap(({ fixedItems }) => fixedItems)).toEqual([])
-    expect(copy.configuration.exclude).toEqual([])
-    // The copy takes the source that the page shows, and none that its author marked private
+    expect(copy.configuration.keptTemplates).toHaveLength(1)
+    expect(copy.configuration.reviewBeforePublishing).toBe(false)
+    expect(copy.configuration.topics.flatMap(({ fixedItems }) => fixedItems).length).toBeGreaterThan(0)
+    expect(read.text).toContain('{secret:RATES_KEY}')
+    // The copy holds no value of the secret: the name is asked for, and the copier gives their own
+    const names = await call(BOB, 'GET', `/bots/${botId}/request-secrets`)
+    expect(names.status).toBe(200)
+    expect(names.text).not.toContain('PRIVATE')
+    expect(copy.configuration.exclude.length).toBeGreaterThan(0)
     const copiedSources = await call(BOB, 'GET', `/bots/${botId}/sources`)
     expect(copiedSources.text).toContain('shown-source.example')
+    expect(read.text).toContain('shown-feed.example')
     expect(copiedSources.text).not.toContain('hidden-source.example')
     for (const word of [
-      ...NEVER.filter((word) => word !== 'fixedItems' && word !== 'tokens'),
+      ...NEVER.filter((word) => !['tokens', 'reviewRules', 'waitHours', 'reviewBeforePublishing'].includes(word)),
       'ann@example.com',
       ANN.id
     ]) {

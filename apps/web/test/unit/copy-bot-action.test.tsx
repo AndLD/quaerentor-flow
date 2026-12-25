@@ -15,7 +15,7 @@ const CHECK_PATH = `GET /api/bots-library/bots/${BOT}/copy`
 const COPY_PATH = `POST /api/bots-library/bots/${BOT}/copy`
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
-const fits: CopyCheck = { name: 'News', own: false, fits: true, breaches: [] }
+const fits: CopyCheck = { name: 'News', own: false, fits: true, breaches: [], secrets: [] }
 
 beforeEach(() => {
   mockRouter.push.mockClear()
@@ -85,6 +85,42 @@ describe('the button that copies a public bot (task 25.6)', () => {
       'Your plan allows at most 1 bot, and you have made them all. Delete one to copy this bot.'
     )
     expect(screen.getByRole('button', { name: 'Copy to my bots' })).toBeDisabled()
+    expect(asked.map(({ method }) => method)).toEqual(['GET'])
+  })
+
+  it('says before anything is made that the fixed items or the retention of the bot pass the plan (I-193)', async () => {
+    stubApi({
+      [CHECK_PATH]: () =>
+        json({
+          ...fits,
+          fits: false,
+          breaches: [
+            { limit: 'fixedItemsPerBot', needed: 3, allowed: 1 },
+            { limit: 'retentionDays', needed: 30, allowed: 14 }
+          ]
+        } satisfies CopyCheck)
+    })
+    renderIn('en', <CopyBotAction botId={BOT} />)
+
+    expect(await screen.findByTestId('copy-limit-fixedItemsPerBot')).toHaveTextContent('3 fixed items')
+    expect(screen.getByTestId('copy-limit-retentionDays')).toHaveTextContent('30 days')
+    expect(screen.getByRole('button', { name: 'Copy to my bots' })).toBeDisabled()
+  })
+
+  it('names each secret of the bot with the host its value would go to, before any value is asked, and fills none in (I-193)', async () => {
+    const asked = stubApi({
+      [CHECK_PATH]: () =>
+        json({
+          ...fits,
+          secrets: [{ name: 'RATES_KEY', hosts: ['rates.example', 'other.example'] }]
+        } satisfies CopyCheck)
+    })
+    renderIn('en', <CopyBotAction botId={BOT} />)
+
+    const secrets = await screen.findByTestId('copy-secrets')
+    expect(secrets).toHaveTextContent('RATES_KEY → rates.example, other.example')
+    expect(secrets).toHaveTextContent('no value')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(asked.map(({ method }) => method)).toEqual(['GET'])
   })
 

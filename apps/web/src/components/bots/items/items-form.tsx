@@ -65,7 +65,7 @@ export function ItemsForm({
     setSecrets((current) => [...current.filter((secret) => secret.name !== status.name), status])
   }
   const places = secretPlacesOf(secretUsesOfItems(save.configuration.topics, items), (use) =>
-    t('secretPlace', { topic: use.topic, item: use.item, request: use.request })
+    t('secretPlace', { topic: use.topic, item: use.item, request: use.request, host: use.host })
   )
   const full = reached(items.length, itemLimit)
 

@@ -1,5 +1,5 @@
 import { FIXED_ITEM_KIND } from './configuration-terms.js'
-import { secretNamesOf } from './schema-parts.js'
+import { secretNamesOf, withDatesOfExample } from './schema-parts.js'
 
 // Which secrets a bot's data requests use (I-196). The names are all that a configuration holds of a secret: the value is kept apart, so that a
 // copy or a snapshot of the settings never carries it. A page that shows a bot's requests publicly (I-193) lists the names with these.
@@ -47,4 +47,35 @@ export function secretUsesOf(configuration: {
         : []
     )
   )
+}
+
+/** A secret of a bot with the hosts that its value is sent to: the hosts of the requests that use it, each once, in order of first use. */
+export interface SecretHosts {
+  readonly name: string
+  readonly hosts: readonly string[]
+}
+
+/** The host that a request's address names, with its date variables filled; none when it cannot be read (the schema refuses such an address). */
+export const hostOfRequest = (url: string): string | null => URL.parse(withDatesOfExample(url))?.host ?? null
+
+/**
+ * The secrets that a configuration's requests use, each with the hosts its value goes to (I-193): a copy tells these before it asks for a value, and a
+ * secret never stands in a host, so the host is the author's and not the value's. Several uses of one name make one entry.
+ */
+export function secretHostsOf(configuration: Parameters<typeof secretUsesOf>[0]): SecretHosts[] {
+  const hosts = new Map<string, Set<string>>()
+  for (const topic of configuration.topics) {
+    for (const item of topic.fixedItems) {
+      if (item.kind !== FIXED_ITEM_KIND.Api) continue
+      for (const request of item.requests) {
+        const host = hostOfRequest(request.url)
+        for (const name of secretNamesOfRequest(request)) {
+          const known = hosts.get(name) ?? new Set<string>()
+          if (host !== null) known.add(host)
+          hosts.set(name, known)
+        }
+      }
+    }
+  }
+  return [...hosts].map(([name, set]) => ({ name, hosts: [...set] }))
 }

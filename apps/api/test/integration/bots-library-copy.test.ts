@@ -25,8 +25,8 @@ const owner = JSON.parse(
   )
 ) as Record<string, unknown>
 
-/** What no copy may hold, whatever its source had: the channel, the data requests, the keys (its fixed items are the empty list of every bot). */
-const NEVER = ['owner_channel', 'NBUStatService', 'bank.gov.ua', 'secretHeaders', 'channel']
+/** What no copy may hold, whatever its source had: the channel, and the old form of the secrets of a request. */
+const NEVER = ['owner_channel', 'secretHeaders']
 
 describe("the API's copy of a public bot (task 25.6)", () => {
   let app: INestApplication
@@ -104,7 +104,7 @@ describe("the API's copy of a public bot (task 25.6)", () => {
     expect(await database.botCopy.count()).toBe(0)
   })
 
-  it("makes the user a paused bot of what the public sees, and keeps the source's channel, keys and requests out of it", async () => {
+  it("makes the user a paused bot of what the public sees, and keeps the source's channel out of it, and keeps its requests and its templates (I-193)", async () => {
     const source = await publishedBot()
 
     const copied = await call(BOB, 'POST', `/bots-library/bots/${source.id}/copy`, {})
@@ -115,7 +115,13 @@ describe("the API's copy of a public bot (task 25.6)", () => {
     const copy = botSchema.parse(read.body)
     expect(copy).toMatchObject({ state: BOT_STATE.Paused, tokens: [], name: source.name })
     expect(copy.configuration.destinations).toEqual([])
-    expect(copy.configuration.topics.flatMap(({ fixedItems }) => fixedItems)).toEqual([])
+    expect(copy.configuration.topics.flatMap(({ fixedItems }) => fixedItems)).toEqual(
+      source.configuration.topics.flatMap(({ fixedItems }) => fixedItems)
+    )
+    expect(copy.configuration.keptTemplates?.map(({ template }) => template)).toEqual(
+      source.configuration.destinations.map(({ template }) => template)
+    )
+    expect(copy.configuration.exclude).toEqual(source.configuration.exclude)
     for (const word of NEVER) expect(read.text).not.toContain(word)
     expect((await call(ANN, 'GET', `/bots/${botId}`)).status).toBe(404)
     expect(await database.botCopy.findMany({ select: { sourceBotId: true, userId: true } })).toEqual([
@@ -155,7 +161,8 @@ describe("the API's copy of a public bot (task 25.6)", () => {
     const check = copyCheckSchema.parse((await call(CAT, 'GET', `/bots-library/bots/${source.id}/copy`)).body)
     const refused = await call(CAT, 'POST', `/bots-library/bots/${source.id}/copy`, {})
 
-    expect(check).toMatchObject({ own: false, fits: false, breaches: [{ limit: 'topicsPerBot', allowed: 2 }] })
+    expect(check).toMatchObject({ own: false, fits: false })
+    expect(check.breaches).toContainEqual({ limit: 'topicsPerBot', needed: 8, allowed: 2 })
     expect(refused.status).toBe(403)
     expect(apiErrorSchema.parse(refused.body).code).toBe(API_ERROR_CODE.TopicLimit)
     expect(await database.bot.count({ where: { userId: CAT.id } })).toBe(0)

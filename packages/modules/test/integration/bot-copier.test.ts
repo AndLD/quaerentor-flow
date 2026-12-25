@@ -80,8 +80,18 @@ describe('the copy of a public bot (task 25.6)', () => {
     await createUser(database, ANN, at)
     await createUser(database, BOB, at)
     // A copier whose plan has room for the 8 topics of the fixture; the limits' own tests make a user with none
-    await limits.setOverride(BOB, { bots: UNLIMITED, topicsPerBot: UNLIMITED })
-    await limits.setOverride(ANN, { bots: UNLIMITED, topicsPerBot: UNLIMITED })
+    await limits.setOverride(BOB, {
+      bots: UNLIMITED,
+      topicsPerBot: UNLIMITED,
+      fixedItemsPerBot: UNLIMITED,
+      retentionDays: UNLIMITED
+    })
+    await limits.setOverride(ANN, {
+      bots: UNLIMITED,
+      topicsPerBot: UNLIMITED,
+      fixedItemsPerBot: UNLIMITED,
+      retentionDays: UNLIMITED
+    })
     await publicBot(SOURCE, ANN)
   })
 
@@ -149,7 +159,7 @@ describe('the copy of a public bot (task 25.6)', () => {
   })
 
   it('makes one copy of two presses at once for a user whose plan has room for one bot', async () => {
-    await limits.setOverride(BOB, {})
+    await limits.setOverride(BOB, { fixedItemsPerBot: UNLIMITED, retentionDays: UNLIMITED })
     await database.botVersion.updateMany({
       where: { botId: SOURCE },
       data: {
@@ -178,7 +188,7 @@ describe('the copy of a public bot (task 25.6)', () => {
   })
 
   it('says before the copy that a plan with no room for another bot refuses it, and refuses the press too', async () => {
-    await limits.setOverride(BOB, { topicsPerBot: UNLIMITED })
+    await limits.setOverride(BOB, { topicsPerBot: UNLIMITED, fixedItemsPerBot: UNLIMITED, retentionDays: UNLIMITED })
     await publicBot(randomUUID(), BOB)
     await database.botProfile.updateMany({ where: { bot: { userId: BOB } }, data: { published: false } })
 
@@ -193,13 +203,33 @@ describe('the copy of a public bot (task 25.6)', () => {
   })
 
   it('says before the copy that a bot with more topics than the plan allows cannot be copied, and makes nothing', async () => {
-    await limits.setOverride(BOB, {})
+    await limits.setOverride(BOB, { fixedItemsPerBot: UNLIMITED, retentionDays: UNLIMITED })
 
     expect(await copier.check(BOB, SOURCE)).toMatchObject({
       fits: false,
       breaches: [{ limit: COPY_LIMIT.TopicsPerBot, needed: ownerConfiguration.topics.length, allowed: 2 }]
     })
     expect(await copier.copy(owner(BOB), SOURCE)).toEqual({ ok: false, error: { limit: COPY_LIMIT.TopicsPerBot } })
+    expect(await botsOf(BOB)).toHaveLength(0)
+  })
+
+  it('says before the copy which of the fixed items and the retention that the whole configuration holds pass the plan, and makes nothing', async () => {
+    const fixed = ownerConfiguration.topics.reduce((sum, { fixedItems }) => sum + fixedItems.length, 0)
+    await limits.setOverride(BOB, { topicsPerBot: UNLIMITED, fixedItemsPerBot: fixed - 1 })
+    await database.botVersion.updateMany({
+      where: { botId: SOURCE },
+      data: { configuration: { ...ownerConfiguration, retention: { enabled: true, days: 30 } } }
+    })
+    expect((await library.updateSnapshot(ANN, SOURCE)).ok).toBe(true)
+
+    expect(await copier.check(BOB, SOURCE)).toMatchObject({
+      fits: false,
+      breaches: [
+        { limit: COPY_LIMIT.FixedItemsPerBot, needed: fixed, allowed: fixed - 1 },
+        { limit: COPY_LIMIT.RetentionDays, needed: 30, allowed: 14 }
+      ]
+    })
+    expect(await copier.copy(owner(BOB), SOURCE)).toEqual({ ok: false, error: { limit: COPY_LIMIT.FixedItemsPerBot } })
     expect(await botsOf(BOB)).toHaveLength(0)
   })
 
@@ -228,7 +258,7 @@ describe('the copy of a public bot (task 25.6)', () => {
     expect(await copier.copy(owner(BOB), 'not-an-id')).toEqual({ ok: false, error: COPY_FAILURE.NotFound })
   })
 
-  it('takes the feeds and the sites that the library shows for the bot, and no source it does not show', async () => {
+  it('takes the feeds of the bot, and of the library the sites and the feeds it shows for the bot, and no use it does not show', async () => {
     const entry = (
       kind: string,
       address: string,
@@ -291,8 +321,11 @@ describe('the copy of a public bot (task 25.6)', () => {
     const stored = await database.botVersion.findFirstOrThrow({ where: { botId: result.value.botId } })
     const feeds = (stored.configuration as { sources: { sources: { kind: string; feeds?: { url: string }[] }[] } })
       .sources.sources
+    // The copy has the feeds of the bot's own sources, each one of them; the library's uses are only those it shows
     expect(feeds.find(({ kind }) => kind === SOURCE_KIND.Rss)?.feeds).toEqual([
-      { domain: 'news.example', url: shownFeed.address }
+      { domain: 'news.example', url: shownFeed.address },
+      { domain: 'pending.example', url: pending.address },
+      { domain: 'query.example', url: withQuery.address }
     ])
     const uses = await database.libraryUse.findMany({ where: { botId: result.value.botId }, select: { entryId: true } })
     expect(uses.map(({ entryId }) => entryId).sort()).toEqual([shownFeed.id, shownSite.id].sort())
@@ -332,6 +365,56 @@ describe('the copy of a public bot (task 25.6)', () => {
     await library.updateSnapshot(ANN, SOURCE)
     expect(await names()).toEqual([])
     expect(await differences()).toEqual([])
+  })
+
+  it('leaves a feed of the bot out of the page, the count and the copy when its use is private, and when its entry is, and shows the other (I-193)', async () => {
+    const entry = (address: string, visibility: string): Prisma.LibraryEntryCreateManyInput & { id: string } => ({
+      id: randomUUID(),
+      kind: LIBRARY_KIND.Feed,
+      address,
+      name: address,
+      visibility,
+      feedState: FEED_STATE.Answering,
+      createdAt: at,
+      updatedAt: at
+    })
+    const marked = entry('https://marked.example/rss.xml', LIBRARY_VISIBILITY.Approved)
+    const own = entry('https://own.example/rss.xml', LIBRARY_VISIBILITY.Private)
+    const open = entry('https://open.example/rss.xml', LIBRARY_VISIBILITY.Approved)
+    await database.libraryEntry.createMany({ data: [marked, own, open] })
+    await database.libraryUse.createMany({
+      data: [marked, own, open].map(({ id }) => ({
+        entryId: id,
+        botId: SOURCE,
+        createdAt: at,
+        private: id === marked.id
+      }))
+    })
+    const feeds = [marked, own, open].map(({ address }) => ({ domain: new URL(address).hostname, url: address }))
+    await database.botVersion.updateMany({
+      where: { botId: SOURCE },
+      data: {
+        configuration: {
+          ...ownerConfiguration,
+          sources: {
+            ...ownerConfiguration.sources,
+            sources: [{ id: 'rss', kind: SOURCE_KIND.Rss, enabled: true, maxCandidates: 30, feeds }]
+          }
+        }
+      }
+    })
+    expect((await library.updateSnapshot(ANN, SOURCE)).ok).toBe(true)
+
+    const page = JSON.stringify((await library.publicBot(SOURCE))?.settings)
+    const result = await copier.copy(owner(BOB), SOURCE)
+
+    if (!result.ok) throw new Error('the copy is made')
+    const copied = JSON.stringify(await database.botVersion.findFirstOrThrow({ where: { botId: result.value.botId } }))
+    for (const text of [page, copied]) {
+      expect(text).toContain('open.example')
+      expect(text).not.toContain('marked.example')
+      expect(text).not.toContain('own.example')
+    }
   })
 
   it('knows no owner of a bot that is not there or was deleted', async () => {

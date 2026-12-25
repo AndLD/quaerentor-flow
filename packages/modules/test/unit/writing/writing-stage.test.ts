@@ -168,6 +168,8 @@ async function setUp(
     /** An admin put the user's bots on the service's keys (task 13.21) */
     onServiceKeys?: boolean
     withoutDestinations?: boolean
+    /** The template that a copy of a public bot keeps until a channel is connected (I-193) */
+    keptTemplate?: object
     topics?: TopicGate
     review?: boolean
     /** The bot's own key of Gemini, beside the account's, and what the provider tells of it at the first request */
@@ -203,6 +205,14 @@ async function setUp(
       ...ownerConfiguration,
       language: options.language ?? 'uk',
       destinations: options.withoutDestinations === true ? [] : destinations,
+      ...(options.keptTemplate !== undefined && {
+        keptTemplates: [
+          {
+            network: 'telegram',
+            template: { ...ownerConfiguration.destinations[0]?.template, ...options.keptTemplate }
+          }
+        ]
+      }),
       reviewBeforePublishing: options.review === true,
       topics
     })
@@ -719,6 +729,23 @@ describe('the writing stage', () => {
     expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('Головне за')
     expect(runs.runs.get(runId)?.state).toBe('previewed')
     expect(queue.sent.map((job) => job.queue)).toContain('default.test-posts')
+  })
+
+  it("writes a test run of a copy of a public bot by the author's template that the copy keeps (I-193)", async () => {
+    const { stage, posts, runId } = await setUp(
+      [...KEPT.slice(0, 3), { answer: { texts: [{ ref: 't1', problems: [], corrected: null, inLanguage: true }] } }],
+      {
+        trigger: 'test',
+        withoutDestinations: true,
+        keptTemplate: { header: { text: 'Дайджест автора за {date}', style: 'bold' }, footer: [] }
+      }
+    )
+
+    await stage.handle(runId, 1)
+
+    expect(posts.posts.map(({ destinationId }) => destinationId)).toEqual(['test-post'])
+    expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('Дайджест автора за')
+    expect(JSON.stringify(posts.posts[0]?.blocks)).not.toContain('Головне за')
   })
 
   it('writes one post for a test run of a bot with several channels', async () => {

@@ -10,10 +10,12 @@ import {
   MIN_MINUTES_BETWEEN_RUNS,
   NETWORK,
   DIGEST_CHANNEL,
-  DESTINATION_MODE
+  DESTINATION_MODE,
+  SOURCE_KIND
 } from './configuration-terms.js'
 import { TELEGRAM_ADDRESS } from './telegram-address.js'
 import { fixedItemSchema } from './fixed-item-schema.js'
+import { PUBLIC_FIELDS } from './public-fields.js'
 import { id, positiveWhole, refuseRepeats, text } from './schema-parts.js'
 import { botSourcesSchema } from './sources-schema.js'
 import { tagsSchema } from './tags.js'
@@ -139,6 +141,10 @@ export const reviewRulesSchema = z
   })
 export type ReviewRulesInput = z.infer<typeof reviewRulesSchema>
 
+/** The template of a destination with the network it is for, as a snapshot, a public page and a copy hold it. */
+export const networkTemplateSchema = z.strictObject({ network: z.enum(NETWORK), template: postTemplateSchema })
+export type NetworkTemplate = z.infer<typeof networkTemplateSchema>
+
 const configurationShape = {
   /** What the bot gathers, in words the prompts of the model are made from (0.1.0's scope). */
   description: text.max(2000, 'must be at most 2000 characters'),
@@ -162,7 +168,13 @@ const configurationShape = {
   reviewBeforePublishing: z.boolean().default(false),
   /** The rules of the wait (task 24.4); a version stored before them reads as a day, then dropped, the items kept. */
   reviewRules: reviewRulesSchema.default(DEFAULT_REVIEW_RULES),
-  destinations: z.array(destinationSchema).default([])
+  destinations: z.array(destinationSchema).default([]),
+  /**
+   * The templates that a copy of a public bot keeps until its user connects a channel (I-193): the first channel of a network takes the first
+   * template of that network, and the template leaves the list. Stored only when there is one, since a version that does not know the field
+   * refuses it (0.2.7); a copy of a bot with no channel has none.
+   */
+  keptTemplates: z.array(networkTemplateSchema).min(1).optional()
 }
 
 type Checked = z.infer<z.ZodObject<typeof configurationShape>>
@@ -262,24 +274,13 @@ export const noneLive = (destinations: readonly Destination[]): boolean =>
   destinations.length > 0 && liveDestinations(destinations).length === 0
 
 /**
- * The settings of a bot that the bots library keeps in a snapshot (I-199), field by field and nothing else: a field added to the configuration later is
- * not in a snapshot, and so not public, until someone puts it here. The destinations are not in it (their channels, their tokens, their modes), only
- * their templates, in the order of the destinations; nor are the tags (a snapshot holds them beside the settings), the sources of the bot's search, the
- * review before publishing and the keys.
+ * The settings of a bot that the bots library keeps in a snapshot (I-199, widened by I-193), field by field and nothing else: a field added to the
+ * configuration later is not in a snapshot, and so not public, until someone puts it among the shown or the hidden of `PUBLIC_FIELDS`, and the test of the
+ * fields fails until then. The destinations are not in it (their channels, their tokens, their modes), only the network and the template of each, in
+ * their order; nor are the tags (a snapshot holds them beside the settings), the review before publishing and the keys. The sources are the bot's own, less
+ * the feeds that are private.
  */
-export const SNAPSHOT_SETTING_KEYS = [
-  'description',
-  'language',
-  'timeZone',
-  'topics',
-  'include',
-  'exclude',
-  'languageNotes',
-  'schedule',
-  'lookBackHours',
-  'itemLimit',
-  'retention'
-] as const
+export const SNAPSHOT_SETTING_KEYS = PUBLIC_FIELDS.configuration.shown
 
 export const snapshotSettingsSchema = z.object({
   description: configurationShape.description,
@@ -289,17 +290,24 @@ export const snapshotSettingsSchema = z.object({
   include: configurationShape.include,
   exclude: configurationShape.exclude,
   languageNotes: configurationShape.languageNotes,
+  sources: configurationShape.sources,
   schedule: configurationShape.schedule,
   lookBackHours: configurationShape.lookBackHours,
   itemLimit: configurationShape.itemLimit,
   retention: configurationShape.retention,
-  /** The template of each destination, in the order of the destinations. */
-  templates: z.array(postTemplateSchema)
+  /** The network and the template of each destination, in the order of the destinations. */
+  templates: z.array(networkTemplateSchema)
 })
 export type SnapshotSettings = z.infer<typeof snapshotSettingsSchema>
 
-/** The settings a snapshot keeps of a configuration. */
-export const snapshotSettingsOf = (configuration: BotConfiguration): SnapshotSettings => ({
+/**
+ * The settings a snapshot keeps of a configuration. `privateFeeds` are the addresses of the feeds that the bot's user keeps from the public (I-197): they
+ * are left out of the bot's sources, and nothing of them is counted.
+ */
+export const snapshotSettingsOf = (
+  configuration: BotConfiguration,
+  isPrivateFeed: (address: string) => boolean = () => false
+): SnapshotSettings => ({
   description: configuration.description,
   language: configuration.language,
   timeZone: configuration.timeZone,
@@ -307,9 +315,46 @@ export const snapshotSettingsOf = (configuration: BotConfiguration): SnapshotSet
   include: configuration.include,
   exclude: configuration.exclude,
   languageNotes: configuration.languageNotes,
+  sources: {
+    ...configuration.sources,
+    sources: configuration.sources.sources.map((source) =>
+      source.kind === SOURCE_KIND.Rss
+        ? { ...source, feeds: source.feeds.filter(({ url }) => !isPrivateFeed(url)) }
+        : source
+    )
+  },
   schedule: configuration.schedule,
   lookBackHours: configuration.lookBackHours,
   itemLimit: configuration.itemLimit,
   retention: configuration.retention,
-  templates: configuration.destinations.map(({ template }) => template)
+  templates: configuration.destinations.map(({ network, template }) => ({ network, template }))
 })
+
+/**
+ * The configuration with a destination added (I-193): when the destination has the first template of a new channel, it takes the first kept template of its
+ * network instead, and that template leaves the kept ones (the key goes with the last). A destination that a user gave a template of their own keeps it.
+ */
+export function withNewDestination(
+  configuration: BotConfiguration,
+  destination: Destination,
+  isFirstTemplate: (template: Destination['template']) => boolean
+): BotConfiguration {
+  const { keptTemplates, ...rest } = configuration
+  const kept = keptTemplates ?? []
+  const index = kept.findIndex(({ network }) => network === destination.network)
+  const taken = index >= 0 && isFirstTemplate(destination.template) ? kept[index] : undefined
+  const remaining = taken === undefined ? kept : kept.filter((_each, position) => position !== index)
+  return {
+    ...rest,
+    ...(remaining.length > 0 && { keptTemplates: remaining }),
+    destinations: [
+      ...configuration.destinations,
+      taken === undefined ? destination : { ...destination, template: taken.template }
+    ]
+  }
+}
+
+/** The template that a test run of a bot with no channel writes by: the first kept one of a copy, else a new channel's. */
+export const firstTemplateOf = (
+  configuration: Pick<BotConfiguration, 'keptTemplates'>
+): Destination['template'] | undefined => configuration.keptTemplates?.[0]?.template

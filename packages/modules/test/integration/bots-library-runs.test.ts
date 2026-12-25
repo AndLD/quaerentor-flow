@@ -12,6 +12,7 @@ import { seedSnapshot } from '../support/snapshots.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
 import { NEVER_REVIEWED, RecordingAdminNotices } from '../support/review.js'
+import { fakeSources } from '../support/sources-view.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const ANN = '00000000-0000-4000-8000-00000000000a'
@@ -102,7 +103,7 @@ describe('the runs of the bots library (task 25.4)', () => {
     library = new BotsLibrary(
       new PrismaBotsLibraryStore(database),
       new PrismaLibraryCounts(database),
-      { of: () => Promise.resolve([]) },
+      fakeSources(),
       { now: () => at },
       { available: true, discardUnused: () => Promise.resolve() },
       runs,

@@ -8,6 +8,7 @@ import type {
 } from '../../../src/bots-library/application/library-list-store.js'
 import { liveContentOf } from '../../../src/bots-library/application/snapshot-content.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
+import { viewOf } from '../../support/sources-view.js'
 
 const day = (date: number): Date => new Date(Date.UTC(2026, 11, date, 10))
 const SEARCH: LibrarySearch = { text: '', tags: [], order: LIBRARY_ORDER.Newest, page: 1 }
@@ -67,7 +68,7 @@ function listOf(bots: readonly Fake[]): LibraryList {
                     imageKey: null,
                     coverImageKey: 'bot-images/c.jpg',
                     coverColor: null,
-                    sources: []
+                    sources: viewOf()
                   }),
             promoted: bot.promotedOrder !== null
           }))
@@ -166,7 +167,7 @@ describe('the list of the bots library, over a store of its own (task 25.3)', ()
     expect(page.total).toBe(3)
   })
 
-  it('names the tags that the bots of the language have, leaves out one that the public text would change, and counts the languages without one', async () => {
+  it('names the tags that the bots of the language have, as they were typed, and counts the languages without one', async () => {
     const list = listOf([
       fake(1, { tagKeys: ['news', 'https://t.me/own?x=1'], language: 'uk' }),
       fake(2, { tagKeys: ['news'], language: 'en' }),
@@ -174,7 +175,10 @@ describe('the list of the bots library, over a store of its own (task 25.3)', ()
     ])
 
     const all = await list.search(SEARCH)
-    expect(all.tags).toEqual([{ tag: 'news', count: 2 }])
+    expect(all.tags).toEqual([
+      { tag: 'news', count: 2 },
+      { tag: 'https://t.me/own?x=1', count: 1 }
+    ])
     expect(all.languages).toEqual([
       { language: 'en', count: 1 },
       { language: 'uk', count: 1 }

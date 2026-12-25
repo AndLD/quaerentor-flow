@@ -28,9 +28,9 @@ const breachOf = (limit: CopyLimit, needed: number, allowed: Limit): Breach | nu
   exceeds(needed, allowed) ? { limit, needed, allowed } : null
 
 /**
- * The copy of a public bot to a user's own account (task 25.6). The copy is built from the public view (`publicBotOf`) and from nothing else, so that
- * what the page does not show cannot be copied; it is the user's own paused bot with no channel and no key, which their plan counts, and it keeps where it
- * came from: the record that the counts of copies read. The bot is read again at each press, so one that stopped being public meanwhile is not found.
+ * The copy of a public bot to a user's own account (task 25.6, I-193). The copy is built from the public view (`publicBotOf`) and from nothing else, so that
+ * what the page does not show cannot be copied; it is the user's own paused bot with the whole configuration of the page, no channel, no key and no value
+ * of a secret, which their plan counts, and it keeps where it came from: the record that the counts of copies read. The bot is read again at each press, so one that stopped being public meanwhile is not found.
  */
 export class BotCopier {
   constructor(
@@ -48,12 +48,25 @@ export class BotCopier {
     const bot = await this.library.publicBot(botId)
     if (bot === null) return null
     const [owner, usage] = await Promise.all([this.store.ownerOf(botId), this.limits.usageOf(userId)])
-    // The copy has no fixed item and keeps no retention, so only the number of bots and of topics can pass a limit
+    // The copy has the whole configuration of the bot, so every limit that a configuration can pass is checked: the bots, and the topics, the fixed items and the retention
+    const { topics, retention } = bot.settings
     const breaches = [
       breachOf(COPY_LIMIT.Bots, usage.botsUsed + 1, usage.limits.bots),
-      breachOf(COPY_LIMIT.TopicsPerBot, bot.settings.topics.length, usage.limits.topicsPerBot)
+      breachOf(COPY_LIMIT.TopicsPerBot, topics.length, usage.limits.topicsPerBot),
+      breachOf(
+        COPY_LIMIT.FixedItemsPerBot,
+        topics.reduce((sum, { fixedItems }) => sum + fixedItems.length, 0),
+        usage.limits.fixedItemsPerBot
+      ),
+      breachOf(COPY_LIMIT.RetentionDays, retention.enabled ? retention.days : 0, usage.limits.retentionDays)
     ].filter((breach): breach is Breach => breach !== null)
-    return { name: bot.name, own: owner === userId, fits: breaches.length === 0, breaches }
+    return {
+      name: bot.name,
+      own: owner === userId,
+      fits: breaches.length === 0,
+      breaches,
+      secrets: bot.settings.secrets
+    }
   }
 
   /**
@@ -66,7 +79,7 @@ export class BotCopier {
     if ((await this.store.ownerOf(botId)) === owner.id) return failed(COPY_FAILURE.Own)
     const id = copyId ?? this.newId()
     const entries = await this.sources.entriesOf(bot.settings.sources)
-    const request = copiedBotOf(bot, entries)
+    const request = copiedBotOf(bot)
     if (request === null) return failed(COPY_FAILURE.NotCopyable)
     const made = await this.made(owner, id, () => this.bots.createCopy(owner, id, request))
     if (!made.ok) return made

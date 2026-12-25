@@ -1,4 +1,10 @@
-import { LIBRARY_DIFFERENCE, SNAPSHOT_SETTING_KEYS, snapshotSettingsOf, tagKeyOf } from '@quaerentor/contracts'
+import {
+  LIBRARY_DIFFERENCE,
+  PUBLIC_FIELDS,
+  SNAPSHOT_SETTING_KEYS,
+  snapshotSettingsOf,
+  tagKeyOf
+} from '@quaerentor/contracts'
 import {
   differencesOf,
   fingerprintSql,
@@ -9,6 +15,7 @@ import {
 } from '../../../src/bots-library/application/snapshot-content.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { fullConfiguration, recordOf } from './marked-record.js'
+import { viewOf } from '../../support/sources-view.js'
 
 const content = (change: Partial<Parameters<typeof liveContentOf>[0]> = {}): SnapshotContent =>
   liveContentOf({
@@ -18,45 +25,36 @@ const content = (change: Partial<Parameters<typeof liveContentOf>[0]> = {}): Sna
     imageKey: null,
     coverImageKey: null,
     coverColor: null,
-    sources: [],
+    sources: viewOf(),
     ...change
   })
 
 describe('what the public sees of a bot, in a snapshot (I-199)', () => {
-  it('holds the settings field by field, and no channel, no review, no key and no source of the search', () => {
+  it('holds the settings field by field, and no channel, no review, no key', () => {
     const { configuration } = recordOf(false, fullConfiguration())
     const settings = snapshotSettingsOf(configuration)
     const stored = JSON.stringify(settings)
 
     expect(Object.keys(settings).sort()).toEqual([...SNAPSHOT_SETTING_KEYS, 'templates'].sort())
-    // The templates of the destinations are in it, and nothing else of them
+    // The network and the template of each destination are in it, and nothing else of them
     expect(settings.templates).toHaveLength(configuration.destinations.length)
     for (const hidden of [
       'destinations.0.channel',
       'destinations.0.id',
       'destinations.0.mode',
-      'destinations.0.network',
       'reviewBeforePublishing',
       'reviewRules',
-      'sources',
+      'keptTemplates',
       'tags'
     ]) {
       expect(stored).not.toContain(`configuration.${hidden}`)
     }
   })
 
-  it('has a decision for every field of the settings: a field that is added later is not in a snapshot until it is put on the list', () => {
-    const decided = [
-      ...SNAPSHOT_SETTING_KEYS,
-      // Held beside the settings, or never public
-      'tags',
-      'sources',
-      'destinations',
-      'reviewBeforePublishing',
-      'reviewRules'
-    ]
-
-    expect(Object.keys(fullConfiguration()).sort()).toEqual([...new Set(decided)].sort())
+  it('has a decision for every field of the settings: a field that is added later is not in a snapshot until it is put on a list', () => {
+    expect(Object.keys(fullConfiguration()).sort()).toEqual(
+      [...PUBLIC_FIELDS.configuration.shown, ...PUBLIC_FIELDS.configuration.hidden].sort()
+    )
   })
 
   it('has one fingerprint expression over the same fields, so that the runs and the snapshot say the same', () => {
@@ -64,8 +62,6 @@ describe('what the public sees of a bot, in a snapshot (I-199)', () => {
 
     for (const key of SNAPSHOT_SETTING_KEYS) expect(sql).toContain(`'${key}', v.configuration->'${key}'`)
     expect(sql).toContain("'templates'")
-    // The sources of the search are in the fingerprint and not in the snapshot: a run made with a source that was not published is not shown
-    expect(sql).toContain("'sources', v.configuration->'sources'")
     for (const hidden of ['tags', 'reviewRules', 'reviewBeforePublishing', "->'channel'"]) {
       expect(sql).not.toContain(hidden)
     }
@@ -125,7 +121,10 @@ describe('what a bot differs in from its snapshot (I-199)', () => {
     [LIBRARY_DIFFERENCE.Image, { imageKey: 'bot-images/a.jpg' }],
     [LIBRARY_DIFFERENCE.Cover, { coverImageKey: 'bot-images/b.jpg' }],
     [LIBRARY_DIFFERENCE.Cover, { coverColor: 'teal' as const }],
-    [LIBRARY_DIFFERENCE.Sources, { sources: [{ kind: 'domain' as const, address: 'site.example', name: 'Site' }] }]
+    [
+      LIBRARY_DIFFERENCE.Sources,
+      { sources: viewOf([{ kind: 'domain' as const, address: 'site.example', name: 'Site' }]) }
+    ]
   ])('names %s when the bot changes it', (area, change) => {
     expect(differencesOf(content(change), same(), true)).toEqual([area])
   })

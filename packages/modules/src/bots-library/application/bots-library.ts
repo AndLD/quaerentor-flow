@@ -20,7 +20,7 @@ import { type LibraryRuns, PUBLIC_RUN_COUNT, publicRunOf } from './library-runs.
 import { publicBotOf, publicFilePathOf } from './public-view.js'
 import { type BotFacts, isPublic, publishObstacle } from './public-rule.js'
 import type { ReviewRules } from './review-rules.js'
-import { differencesOf, liveContentOf, publicSourcesOf, type SnapshotContent } from './snapshot-content.js'
+import { differencesOf, liveContentOf, type SnapshotContent, type SourcesView } from './snapshot-content.js'
 import {
   type BotsLibraryStore,
   type BotWithProfile,
@@ -97,7 +97,7 @@ export class BotsLibrary {
   constructor(
     private readonly store: BotsLibraryStore,
     private readonly counts: LibraryCounts,
-    private readonly sources: Pick<PublicSources, 'of'>,
+    private readonly sources: Pick<PublicSources, 'of' | 'privateFeedsOf'>,
     private readonly clock: Clock,
     private readonly images: Pick<BotImages, 'available' | 'discardUnused'>,
     private readonly runs: LibraryRuns,
@@ -167,6 +167,12 @@ export class BotsLibrary {
     }
   }
 
+  /** What the library says of the bot's sources: those it shows, and the feeds the bot's user keeps private. */
+  private async sourcesOf(botId: string): Promise<SourcesView> {
+    const [shown, privateFeeds] = await Promise.all([this.sources.of(botId), this.sources.privateFeedsOf(botId)])
+    return { shown, privateFeeds }
+  }
+
   /** What a snapshot made now would hold of the bot; nothing when its settings as they are saved cannot be read. */
   private async contentOf(bot: BotWithProfile): Promise<SnapshotContent | null> {
     const reading = readStoredConfiguration(bot.live.configuration)
@@ -179,7 +185,7 @@ export class BotsLibrary {
       imageKey: profile.imageKey,
       coverImageKey: profile.coverImageKey,
       coverColor: profile.coverColor,
-      sources: publicSourcesOf(reading.configuration, await this.sources.of(bot.botId))
+      sources: await this.sourcesOf(bot.botId)
     })
   }
 
@@ -251,7 +257,7 @@ export class BotsLibrary {
         ...change,
         ...(switchedOn && { publishedAt: at }),
         ...(asking !== undefined && {
-          snapshot: { place: asking.place, sources: () => this.sources.of(botId) },
+          snapshot: { place: asking.place, sources: () => this.sourcesOf(botId) },
           ...(asking.review && { review: asking.review })
         }),
         ...(change.published === false && { takeOut: true, review: TAKEN_OUT_REVIEW })
@@ -312,7 +318,7 @@ export class BotsLibrary {
    */
   async previewOf(userId: string, botId: string): Promise<PublicBot | null> {
     const stored = isId(botId)
-      ? await this.store.previewBot(userId, botId, this.clock.now(), await this.sources.of(botId))
+      ? await this.store.previewBot(userId, botId, this.clock.now(), await this.sourcesOf(botId))
       : null
     return stored === null ? null : this.publicView(stored, stored.snapshot.fingerprint)
   }
@@ -374,7 +380,9 @@ export class BotsLibrary {
    * nothing for a bot of another user or a deleted one. Its owner alone asks, and the runs are cleaned as they are for everyone.
    */
   async previewRuns(userId: string, botId: string): Promise<PublicBotRuns | null> {
-    const stored = isId(botId) ? await this.store.previewBot(userId, botId, this.clock.now(), []) : null
+    const stored = isId(botId)
+      ? await this.store.previewBot(userId, botId, this.clock.now(), { shown: [], privateFeeds: new Set() })
+      : null
     return stored === null ? null : this.runsOf(stored, stored.snapshot.fingerprint)
   }
 

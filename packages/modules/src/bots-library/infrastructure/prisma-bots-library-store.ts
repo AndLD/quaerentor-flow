@@ -9,7 +9,6 @@ import {
 import { unusedImageKeys } from '../../bot-images/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
-import type { PublicSource } from '../../library/index.js'
 import {
   type BotsLibraryStore,
   type BotWithProfile,
@@ -26,8 +25,8 @@ import {
 import {
   fingerprintSql,
   liveContentOf,
-  publicSourcesOf,
   type SnapshotContent,
+  type SourcesView,
   tagKeysOf
 } from '../application/snapshot-content.js'
 import { publicBotWhere } from './public-bot-where.js'
@@ -292,7 +291,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       imageKey: bot.profile.imageKey,
       coverImageKey: bot.profile.coverImageKey,
       coverColor: colorOf(bot.profile.coverColor),
-      sources: publicSourcesOf(configuration, await snapshot.sources())
+      sources: await snapshot.sources()
     })
     const fingerprint = await fingerprintOf(transaction, botId, newest.version)
     const existing = await transaction.botSnapshot.findMany({
@@ -362,12 +361,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
     }
   }
 
-  async previewBot(
-    userId: string,
-    botId: string,
-    now: Date,
-    sources: readonly PublicSource[]
-  ): Promise<StoredPublicBot | null> {
+  async previewBot(userId: string, botId: string, now: Date, sources: SourcesView): Promise<StoredPublicBot | null> {
     const bot = await this.database.bot.findFirst({
       where: { id: botId, userId, deletedAt: null },
       select: {
@@ -389,7 +383,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       imageKey: profile.imageKey,
       coverImageKey: profile.coverImageKey,
       coverColor: profile.coverColor,
-      sources: publicSourcesOf(reading.configuration, sources)
+      sources
     })
     return {
       id: bot.id,

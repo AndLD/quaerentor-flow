@@ -1,5 +1,13 @@
-import { type AddDestination, botConfigurationSchema, NETWORK, type Destination } from '@quaerentor/contracts'
+import {
+  type AddDestination,
+  botConfigurationSchema,
+  NETWORK,
+  newChannelTemplate,
+  type Destination,
+  withNewDestination
+} from '@quaerentor/contracts'
 import { type Clock, failed, hintOf, type Result, type SecretEncrypter, succeeded } from '@quaerentor/kernel'
+import { isDeepStrictEqual } from 'node:util'
 import type { BotOwner, Bots } from './bots.js'
 import { type ChannelCheck, type ChannelRefusal } from './channel-check.js'
 import type { DestinationTokenRepository } from './destination-token-repository.js'
@@ -61,10 +69,12 @@ export class DestinationTokens {
     if (!bot.ok) return bot
     if (bot.value.version !== version) return failed(BOT_FAILURE.StaleVersion)
     const { configuration } = bot.value
-    const changed = botConfigurationSchema.safeParse({
-      ...configuration,
-      destinations: [...configuration.destinations, destination]
-    })
+    // A copy of a public bot keeps the author's templates until a channel is connected: the first channel of a network takes the first of them (I-193)
+    const changed = botConfigurationSchema.safeParse(
+      withNewDestination(configuration, destination, (template) =>
+        isDeepStrictEqual(template, newChannelTemplate(configuration.language))
+      )
+    )
     if (!changed.success) return failed(TOKEN_FAILURE.InvalidDestination)
     const refusal = await this.check.refusalOf(token, destination.channel)
     if (refusal !== null) return failed(refusal)

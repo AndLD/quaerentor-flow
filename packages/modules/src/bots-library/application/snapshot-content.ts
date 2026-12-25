@@ -13,6 +13,7 @@ import {
 } from '@quaerentor/contracts'
 import { isDeepStrictEqual } from 'node:util'
 import { normalizedAddress, type PublicSource } from '../../library/index.js'
+import { ownChannelsPattern, withoutOwnChannels } from './own-channels.js'
 
 // **What the public sees of a bot** (I-199), in one place: the snapshot's content is the bot's name, tags, description, pictures, the settings that
 // `snapshotSettingsOf` of the contracts lists field by field, and the sources of the library that the bot uses. The public page, the card, the
@@ -36,7 +37,19 @@ export interface SnapshotContent {
 /** The keys of a snapshot's tags, by which the search finds the bot: each tag trimmed and in lower case. */
 export const tagKeysOf = (tags: readonly string[]): string[] => [...new Set(tags.map(tagKeyOf))]
 
-/** What the bot as it is saved gives for a snapshot. */
+/** What the library says of a bot's sources: those it shows for the bot, and the addresses of the bot's feeds that its user keeps private (I-197). */
+export interface SourcesView {
+  readonly shown: readonly PublicSource[]
+  readonly privateFeeds: ReadonlySet<string>
+}
+
+/** The address of a feed as the library holds it. */
+const feedKeyOf = (url: string): string => normalizedAddress(LIBRARY_KIND.Feed, url) ?? url
+
+/**
+ * What the bot as it is saved gives for a snapshot. Every text is as its author typed it, but the bot's own channels are taken out by their exact names
+ * (`own-channels.ts`), and a feed that is private is left out of the sources (`snapshotSettingsOf`).
+ */
 export function liveContentOf(live: {
   readonly name: string
   readonly configuration: BotConfiguration
@@ -44,17 +57,23 @@ export function liveContentOf(live: {
   readonly imageKey: string | null
   readonly coverImageKey: string | null
   readonly coverColor: CoverColor | null
-  readonly sources: readonly PublicSource[]
+  readonly sources: SourcesView
 }): SnapshotContent {
+  const channels = ownChannelsPattern(live.configuration.destinations)
+  const own = <Value>(value: Value): Value => withoutOwnChannels(value, channels)
   return {
-    name: live.name,
-    tags: live.configuration.tags,
-    description: live.description,
+    name: own(live.name),
+    tags: own(live.configuration.tags),
+    description: own(live.description),
     imageKey: live.imageKey,
     coverImageKey: live.coverImageKey,
     coverColor: live.coverColor,
-    settings: snapshotSettingsOf(live.configuration),
-    sources: live.sources.map(({ kind, address, name }) => ({ kind, address, name }))
+    settings: own(snapshotSettingsOf(live.configuration, (url) => live.sources.privateFeeds.has(feedKeyOf(url)))),
+    sources: publicSourcesOf(live.configuration, live.sources.shown).map(({ kind, address, name }) => ({
+      kind,
+      address,
+      name: own(name)
+    }))
   }
 }
 
@@ -117,7 +136,10 @@ export function differencesOf(
     ],
     [LIBRARY_DIFFERENCE.Templates, differs(now.templates, then.templates)],
     [LIBRARY_DIFFERENCE.Requests, differs(fixedItemsOf(now.topics), fixedItemsOf(then.topics))],
-    [LIBRARY_DIFFERENCE.Sources, differs(sourcesKey(live.sources), sourcesKey(snapshot.sources))]
+    [
+      LIBRARY_DIFFERENCE.Sources,
+      differs(sourcesKey(live.sources), sourcesKey(snapshot.sources)) || differs(now.sources, then.sources)
+    ]
   ]
   const found = checks.flatMap(([area, changed]) => (changed ? [area] : []))
   return found.length === 0 && !sameFingerprint ? [LIBRARY_DIFFERENCE.Other] : found
@@ -129,14 +151,13 @@ const sourcesKey = (sources: readonly PublicSource[]): string[] =>
 
 /**
  * The fingerprint of a version's settings as the store computes it, in SQL over the stored JSON of the version (so that one query says which runs of
- * a bot were made with published settings): the same fields as `snapshotSettingsOf`, and the sources of the bot's search, hashed. `configuration` is the SQL name of the stored column.
+ * a bot were made with published settings): the same fields as `snapshotSettingsOf`, hashed (the sources of the bot's search are among them, private feeds too: the fingerprint tells which version a run was made with, not what the public sees). `configuration` is the SQL name of the stored column.
  */
 export function fingerprintSql(configuration: string): string {
   const fields = SNAPSHOT_SETTING_KEYS.map((key) => `'${key}', ${configuration}->'${key}'`).join(', ')
-  // The sources of the bot's search are not in a snapshot, but a run made with a source that was not published is not shown (the review of I-199)
-  const sources = `'sources', ${configuration}->'sources'`
-  const templates = `(select coalesce(jsonb_agg(d->'template'), '[]'::jsonb) from jsonb_array_elements(coalesce(${configuration}->'destinations', '[]'::jsonb)) as d)`
-  return `md5(jsonb_build_object(${fields}, ${sources}, 'templates', ${templates})::text)`
+  // The destinations are not in a snapshot but their networks and templates are, in order
+  const templates = `(select coalesce(jsonb_agg(jsonb_build_object('network', d->'network', 'template', d->'template')), '[]'::jsonb) from jsonb_array_elements(coalesce(${configuration}->'destinations', '[]'::jsonb)) as d)`
+  return `md5(jsonb_build_object(${fields}, 'templates', ${templates})::text)`
 }
 
 /**

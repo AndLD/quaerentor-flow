@@ -5,6 +5,7 @@ import { Prisma } from '../../src/generated/prisma/client.js'
 import { SNAPSHOT_STATUS, type SnapshotStatus } from '../../src/bots-library/application/bots-library-store.js'
 import { fingerprintSql, liveContentOf, tagKeysOf } from '../../src/bots-library/application/snapshot-content.js'
 import type { PublicSource } from '../../src/library/index.js'
+import { viewOf } from './sources-view.js'
 
 /**
  * Makes a snapshot of a bot as it is saved now, as a row (I-199), for the tests that put a bot in the library by writing its profile: the profile is
@@ -35,7 +36,7 @@ export async function seedSnapshot(
     imageKey: bot.profile.imageKey,
     coverImageKey: bot.profile.coverImageKey,
     coverColor: Object.values(COVER_COLOR).find((known: CoverColor) => known === bot.profile?.coverColor) ?? null,
-    sources: change.sources ?? []
+    sources: viewOf(change.sources)
   })
   const [row] = await database.$queryRaw<{ fingerprint: string }[]>(Prisma.sql`
     select ${Prisma.raw(fingerprintSql('v.configuration'))} as fingerprint

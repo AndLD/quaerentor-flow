@@ -203,7 +203,7 @@ for (const language of LANGUAGES) {
       await expect(card).toContainText(words)
       await colour(page, profile.color.indigo)
       await expect(page.getByRole('radio', { name: profile.color.indigo, exact: true })).toBeChecked()
-      await page.getByTestId('preview-page').locator('summary').click()
+      await page.getByTestId('preview-page').locator('summary').first().click()
       await expect(page.getByTestId('preview-page').getByRole('heading', { name: botName })).toBeVisible()
       await expect(page.getByTestId('preview-page')).toContainText(words)
       await expectFits(page, 'the page of the library with its preview')

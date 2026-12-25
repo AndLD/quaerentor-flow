@@ -27,7 +27,8 @@ const owner = JSON.parse(
 const withTags = { ...owner, tags: ['News', 'Ukraine'] }
 
 /** What no answer of the public routes may hold, whatever the bot: the channel, the data requests, the keys, the owner. */
-const NEVER = ['owner_channel', 'NBUStatService', 'bank.gov.ua', 'fixedItems', 'secretHeaders', 'channel', 'tokens']
+/** What no open answer may hold: the channel, the old secret headers, the tokens and the review (the data requests are shown as typed since I-193). */
+const NEVER = ['owner_channel', 'secretHeaders', 'channel"', 'tokens', 'reviewRules', 'reviewBeforePublishing']
 
 interface LibraryRow {
   readonly id: string
@@ -195,12 +196,13 @@ describe("the API's bots library (task 25.1)", () => {
         author: { name: 'Ann Smith', avatar: null },
         coverColor: 'teal'
       })
-      expect(view.description).toBe('Daily news. Write to t.me')
+      // A text is shown as its author typed it (I-193)
+      expect(view.description).toBe('Daily news. Write to https://t.me/ownerchannel?start=KEY')
       expect(view.settings.schedule).toEqual({ times: ['07:00', '16:00'], timeZone: 'Europe/Kyiv' })
       expect(view.settings.topics.length).toBeGreaterThan(0)
       expect(view.settings.templates).toHaveLength(1)
       for (const word of NEVER) expect(read.text).not.toContain(word)
-      for (const private_ of ['ann@example.com', ANN.id, 'KEY']) expect(read.text).not.toContain(private_)
+      for (const private_ of ['ann@example.com', ANN.id]) expect(read.text).not.toContain(private_)
     }
   })
 
@@ -251,8 +253,12 @@ describe("the API's bots library (task 25.1)", () => {
       ])
     )
     expect(publicBotSchema.parse(read.body).settings.sources).toHaveLength(2)
-    for (const word of ['SECRETKEY', 'private.example', 'rejected.example', 'draft.example'])
-      expect(read.text).not.toContain(word)
+    // The library's list is cut to the place of each source; the bot's own feeds are its settings, shown as typed (I-193), so an author keeps a feed private
+    expect(JSON.stringify(publicBotSchema.parse(read.body).settings.sources)).not.toContain('SECRETKEY')
+    for (const word of ['private.example', 'rejected.example', 'draft.example']) expect(read.text).not.toContain(word)
+    expect(publicBotSchema.parse(read.body).settings.searchSources.sources).toContainEqual(
+      expect.objectContaining({ feeds: [{ domain: 'open.example', url: 'https://open.example/rss?apikey=SECRETKEY' }] })
+    )
     await database.libraryUse.deleteMany()
     await database.libraryEntry.deleteMany()
   })
@@ -613,7 +619,7 @@ describe("the API's bots library (task 25.1)", () => {
             id: bot.id,
             name: 'News',
             tags: ['News', 'Ukraine'],
-            description: 'Daily news at t.me',
+            description: 'Daily news at https://t.me/own?k=KEY',
             language: 'uk',
             image: null,
             coverImage: null,
@@ -628,7 +634,7 @@ describe("the API's bots library (task 25.1)", () => {
           { tag: 'news', count: 1 },
           { tag: 'ukraine', count: 1 }
         ])
-        for (const word of [...NEVER, 'Ann Smith', 'ann@example.com', ANN.id, 'KEY']) {
+        for (const word of [...NEVER, 'Ann Smith', 'ann@example.com', ANN.id]) {
           expect(answer.text).not.toContain(word)
         }
       }

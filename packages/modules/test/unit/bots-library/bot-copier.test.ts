@@ -10,6 +10,7 @@ import type { CopyStore } from '../../../src/bots-library/application/copy-store
 import { liveContentOf } from '../../../src/bots-library/application/snapshot-content.js'
 import { recordOf } from './marked-record.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
+import { viewOf } from '../../support/sources-view.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
 const BOT = '00000000-0000-4000-8000-0000000000b1'
@@ -27,7 +28,7 @@ const view = (): PublicBot => {
       imageKey: null,
       coverImageKey: null,
       coverColor: null,
-      sources: []
+      sources: viewOf()
     })
   })
 }

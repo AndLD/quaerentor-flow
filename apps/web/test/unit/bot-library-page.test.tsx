@@ -163,7 +163,14 @@ describe('the public profile of a bot in the cabinet (task 25.2)', () => {
     fireEvent.click(screen.getByLabelText('Publish to the bots library'))
     const panel = screen.getByTestId('first-publishing')
     expect(asked).toEqual([])
-    expect(panel).toHaveTextContent('your keys and tokens')
+    expect(panel).toHaveTextContent('the values of your secrets, your keys and your tokens')
+    // What the author is told of what is shown and copied (I-193): the data requests, a key outside a secret, the sources that are not private
+    expect(panel).toHaveTextContent('its fixed items and their data requests, as you typed them')
+    expect(screen.getByTestId('first-typed')).toHaveTextContent('A key typed outside a secret would be public')
+    expect(screen.getByTestId('first-sources')).toHaveTextContent(
+      'Every source of the bot that you have not marked private is public'
+    )
+    expect(panel).toHaveTextContent('Whoever copies the bot gets all of it but your secrets')
     // The last posts are shown as the channel got them, fixed lines and the news of own sources included: both lists say it
     expect(panel).toHaveTextContent('its last posts, as its channel got them')
     expect(panel).toHaveTextContent('the news of your own sources that stand in them')

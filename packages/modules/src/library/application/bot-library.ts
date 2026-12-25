@@ -144,9 +144,14 @@ export class BotLibrary {
       const saved = await this.removeFeed(owner, bot.value, feedAddressOf(address), inDraft)
       if (!saved.ok) return saved
     }
-    const taken = (await this.repository.usesOf(botId))
-      .filter(({ entry }) => entry.kind === kind && entry.address === address)
-      .map(({ entry }) => entry.id)
+    // A feed taken out of a draft is still the bot's while its saved settings hold it, and so is its use, with its mark private (I-193)
+    const live = inDraft && kind === LIBRARY_KIND.Feed ? await this.readBot(owner, botId, false) : null
+    const stillHeld = live?.ok === true && holderOf(live.value, feedAddressOf(address)) !== undefined
+    const taken = stillHeld
+      ? []
+      : (await this.repository.usesOf(botId))
+          .filter(({ entry }) => entry.kind === kind && entry.address === address)
+          .map(({ entry }) => entry.id)
     await this.repository.stopUsing(botId, taken)
     return this.sourcesOf(owner, botId, inDraft)
   }

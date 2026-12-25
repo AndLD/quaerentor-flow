@@ -2,6 +2,7 @@ import type { PublicBot, PublicRun } from '@quaerentor/contracts'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { PublicBotView } from '../../src/components/bots-library/public-bot-view'
 import { renderIn } from './render'
+import { publicBot } from './public-bot-fixture'
 
 const line = { text: 'Header', style: 'bold' as const }
 const BOT: PublicBot = {
@@ -19,6 +20,7 @@ const BOT: PublicBot = {
   likes: 3,
   promoted: true,
   settings: {
+    ...publicBot().settings,
     gathers: 'News of Kyiv',
     topics: [
       {
@@ -26,7 +28,8 @@ const BOT: PublicBot = {
         name: 'Transport',
         icon: '🚌',
         note: 'Buses and the metro',
-        parts: [{ id: 'metro', name: 'Metro' }]
+        parts: [{ id: 'metro', name: 'Metro' }],
+        fixedItems: []
       }
     ],
     include: [
@@ -36,12 +39,15 @@ const BOT: PublicBot = {
     schedule: { times: ['07:00', '16:00'], timeZone: 'Europe/Kyiv' },
     templates: [
       {
-        header: line,
-        topic: { text: 'Topic', style: 'plain' },
-        topicPart: { text: 'Part', style: 'italic' },
-        item: { text: 'Item', style: 'plain', emoji: '▪️' },
-        footer: [{ text: 'Footer', style: 'plain' }],
-        media: { kind: 'photo' }
+        network: 'telegram',
+        template: {
+          header: line,
+          topic: { text: 'Topic', style: 'plain' },
+          topicPart: { text: 'Part', style: 'italic' },
+          item: { text: 'Item', style: 'plain', emoji: '▪️' },
+          footer: [{ text: 'Footer', style: 'plain' }],
+          media: { kind: 'photo', url: 'https://media.example/a.jpg' }
+        }
       }
     ],
     sources: [{ kind: 'feed', address: 'https://news.example/rss', name: 'News feed' }]
@@ -185,29 +191,35 @@ describe('the public page of a bot (task 25.4)', () => {
       settings: {
         ...BOT.settings,
         gathers: '',
-        topics: [{ id: 'a', name: 'A', parts: [] }],
+        topics: [{ id: 'a', name: 'A', parts: [], fixedItems: [] }],
         include: [{ topicId: 'a', words: [], queries: [] }],
         templates: [
           {
-            header: { text: 'H', style: 'bold', upperCase: true },
-            subheader: { text: 'Sub', style: 'italic' },
-            summary: { text: 'Sum', style: 'underline' },
-            topic: { text: 'T', style: 'spoiler' },
-            topicNote: { text: 'N', style: 'plain' },
-            topicPart: { text: 'P', style: 'plain' },
-            item: { text: 'I', style: 'plain' },
-            footer: [
-              { text: 'F1', style: 'plain' },
-              { text: '', style: 'plain' }
-            ]
+            network: 'telegram',
+            template: {
+              header: { text: 'H', style: 'bold', upperCase: true },
+              subheader: { text: 'Sub', style: 'italic' },
+              summary: { text: 'Sum', style: 'underline' },
+              topic: { text: 'T', style: 'spoiler' },
+              topicNote: { text: 'N', style: 'plain' },
+              topicPart: { text: 'P', style: 'plain' },
+              item: { text: 'I', style: 'plain' },
+              footer: [
+                { text: 'F1', style: 'plain' },
+                { text: '', style: 'plain' }
+              ]
+            }
           },
           {
-            header: { text: 'H2', style: 'plain' },
-            topic: { text: 'T2', style: 'plain' },
-            topicPart: { text: '', style: 'plain' },
-            item: { text: 'I2', style: 'plain' },
-            footer: [],
-            media: { kind: 'video' }
+            network: 'telegram',
+            template: {
+              header: { text: 'H2', style: 'plain' },
+              topic: { text: 'T2', style: 'plain' },
+              topicPart: { text: '', style: 'plain' },
+              item: { text: 'I2', style: 'plain' },
+              footer: [],
+              media: { kind: 'video', url: 'https://media.example/v.mp4' }
+            }
           }
         ],
         sources: []
@@ -236,6 +248,270 @@ describe('the public page of a bot (task 25.4)', () => {
     } finally {
       if (complete) Object.defineProperty(HTMLImageElement.prototype, 'complete', complete)
       if (width) Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', width)
+    }
+  })
+})
+
+describe('the whole configuration of a public bot (I-193)', () => {
+  const request = {
+    id: 'main',
+    method: 'POST' as const,
+    url: 'https://rates.example/v1/{date:yyyyMMdd}',
+    query: { symbol: 'USD' },
+    headers: { 'X-Key': '{secret:RATES_KEY}' },
+    body: { currency: 'UAH' }
+  }
+  const FULL: PublicBot = {
+    ...BOT,
+    settings: {
+      ...BOT.settings,
+      topics: [
+        {
+          id: 'economy',
+          name: 'Economy',
+          itemLimit: 3,
+          parts: [],
+          fixedItems: [
+            {
+              kind: 'api',
+              id: 'rates',
+              position: 1,
+              emoji: '💵',
+              text: 'Dollar {USD}',
+              subject: ['rate'],
+              link: 'https://rates.example/page?date={date:yyyyMMdd}',
+              label: 'Rates',
+              timeoutMs: 10000,
+              retries: 2,
+              requests: [request],
+              fields: [{ name: 'USD', type: 'number', path: '$.rate', request: 'main', decimalComma: false }]
+            }
+          ]
+        }
+      ],
+      exclude: [{ group: 'Noise', words: ['concert', 'weather'] }],
+      languageNotes: ['Keep proper names as they are.'],
+      lookBackHours: 12,
+      itemLimit: 20,
+      retention: { enabled: true, days: 7 },
+      secrets: [{ name: 'RATES_KEY', hosts: ['rates.example'] }],
+      searchSources: {
+        sources: [
+          {
+            id: 'rss',
+            kind: 'rss',
+            enabled: true,
+            maxCandidates: 30,
+            feeds: [{ domain: 'news.example', url: 'https://news.example/rss.xml' }]
+          }
+        ],
+        blocked: ['bad.example'],
+        leaveOutRussia: true,
+        outlets: { minKeptRuns: 3, maxAdded: 10, findFeeds: true, neverAdd: ['never.example'] }
+      }
+    }
+  }
+
+  it('shows the limits, and folds the exclusions, the notes, the requests, the secrets and the sources, closed', () => {
+    renderIn('en', <PublicBotView bot={FULL} runs={[]} />)
+
+    expect(screen.getByTestId('public-limits')).toHaveTextContent('12')
+    expect(screen.getByTestId('public-limits')).toHaveTextContent('7')
+    for (const id of [
+      'public-exclusions',
+      'public-notes',
+      'public-fixed-items',
+      'public-secrets',
+      'public-search-sources',
+      'public-template'
+    ]) {
+      const fold = screen.getByTestId(id)
+      expect(fold.tagName).toBe('DETAILS')
+      expect(fold).not.toHaveAttribute('open')
+    }
+    expect(screen.getByTestId('public-exclusions')).toHaveTextContent('concert')
+    expect(screen.getByTestId('public-notes')).toHaveTextContent('Keep proper names as they are.')
+  })
+
+  it('shows a request as its author typed it, with the variable of the secret and never a value', () => {
+    renderIn('en', <PublicBotView bot={FULL} runs={[]} />)
+
+    const shown = screen.getByTestId('public-request')
+    expect(shown).toHaveTextContent('POST · main')
+    expect(shown).toHaveTextContent('https://rates.example/v1/{date:yyyyMMdd}')
+    expect(shown).toHaveTextContent('symbol')
+    expect(shown).toHaveTextContent('X-Key')
+    expect(shown).toHaveTextContent('{secret:RATES_KEY}')
+    expect(shown).toHaveTextContent('currency')
+    expect(screen.getByTestId('public-secrets')).toHaveTextContent('RATES_KEY')
+    expect(screen.getByTestId('public-secrets')).toHaveTextContent('rates.example')
+  })
+
+  it('makes an address that a user typed a link that search engines do not follow, and leaves one with a variable as text', () => {
+    renderIn('en', <PublicBotView bot={FULL} runs={[]} />)
+
+    const link = screen.getByRole('link', { name: 'https://news.example/rss.xml', hidden: true })
+    expect(link).toHaveAttribute('rel', expect.stringContaining('nofollow'))
+    expect(link).toHaveAttribute('rel', expect.stringContaining('ugc'))
+    expect(screen.queryByRole('link', { name: /rates\.example\/v1/, hidden: true })).toBeNull()
+    expect(screen.queryByRole('link', { name: /rates\.example\/page/, hidden: true })).toBeNull()
+  })
+
+  it('shows the feeds that its author did not mark private, and the way that its search is set', () => {
+    renderIn('en', <PublicBotView bot={FULL} runs={[]} />)
+
+    const search = screen.getByTestId('public-search-sources')
+    expect(search).toHaveTextContent('news.example')
+    expect(search).toHaveTextContent('bad.example')
+    expect(search).toHaveTextContent('never.example')
+  })
+
+  it('shows each kind of fixed item and of source, with what is set and not what is not (I-193)', () => {
+    const bot: PublicBot = {
+      ...FULL,
+      settings: {
+        ...FULL.settings,
+        secrets: [],
+        topics: [
+          {
+            id: 'a',
+            name: 'A',
+            parts: [],
+            fixedItems: [
+              {
+                kind: 'api',
+                id: 'plain',
+                weekdays: ['mon', 'fri'],
+                position: 2,
+                text: 'Rate {R}',
+                subject: ['rate'],
+                link: 'https://rates.example/page',
+                label: 'Plain',
+                timeoutMs: 1000,
+                retries: 0,
+                requests: [{ id: 'one', method: 'GET', url: 'https://rates.example/a', query: {}, headers: {} }],
+                fields: [{ name: 'R', type: 'text', selector: '.rate', request: 'one' }]
+              },
+              {
+                kind: 'search',
+                id: 'found',
+                position: 1,
+                text: '{Q}',
+                subject: ['q'],
+                query: 'a search',
+                description: 'What it looks for',
+                sources: [],
+                lookBackHours: 24,
+                fields: [{ name: 'Q', type: 'text', description: 'the thing' }]
+              },
+              {
+                kind: 'search',
+                id: 'found-in',
+                position: 3,
+                emoji: '🔎',
+                text: '{Q}',
+                subject: ['q'],
+                query: 'another search',
+                description: 'In two sources',
+                sources: ['rss', 'tavily'],
+                lookBackHours: 12,
+                fields: [{ name: 'Q', type: 'number', description: 'a number', decimalComma: false }]
+              }
+            ]
+          }
+        ],
+        searchSources: {
+          sources: [
+            {
+              id: 'tavily',
+              kind: 'tavily',
+              enabled: true,
+              maxCandidates: 20,
+              searchesPerRun: 4,
+              domains: ['a.example'],
+              language: { code: 'uk', strict: true }
+            },
+            {
+              id: 'tavily-2',
+              kind: 'tavily',
+              enabled: false,
+              maxCandidates: 20,
+              searchesPerRun: 4,
+              domains: [],
+              language: { code: 'en', strict: false }
+            },
+            { id: 'tavily-3', kind: 'tavily', enabled: false, maxCandidates: 5, searchesPerRun: 1, domains: [] },
+            {
+              id: 'google',
+              kind: 'google-news-rss',
+              enabled: true,
+              maxCandidates: 10,
+              searchesPerRun: 2,
+              edition: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
+              url: 'https://news.google.com/rss/search',
+              requestSpacingMs: 2000
+            },
+            { id: 'rss', kind: 'rss', enabled: false, maxCandidates: 30, feeds: [] }
+          ],
+          blocked: [],
+          leaveOutRussia: false,
+          outlets: { minKeptRuns: 3, maxAdded: 0, findFeeds: true, neverAdd: [] }
+        }
+      }
+    }
+
+    renderIn('en', <PublicBotView bot={bot} runs={[]} />)
+
+    expect(screen.getAllByTestId('public-fixed-item')).toHaveLength(3)
+    const items = screen.getByTestId('public-fixed-items')
+    expect(items).toHaveTextContent('Plain')
+    expect(items).toHaveTextContent('mon, fri')
+    expect(items).toHaveTextContent('.rate')
+    expect(items).toHaveTextContent('Searches in: rss, tavily')
+    expect(items).toHaveTextContent('🔎')
+    expect(screen.queryByTestId('public-secrets')).toBeNull()
+    expect(screen.getAllByTestId('public-search-source')).toHaveLength(5)
+    const search = screen.getByTestId('public-search-sources')
+    expect(search).toHaveTextContent('Only sites: a.example')
+    expect(search).toHaveTextContent('Only the language uk')
+    expect(search).toHaveTextContent('Language: en')
+    expect(search).toHaveTextContent('uk · UA · UA:uk')
+    expect(search).toHaveTextContent('https://news.google.com/rss/search')
+    expect(search).not.toHaveTextContent('Blocked sites')
+    expect(search).not.toHaveTextContent('Leaves out the media of Russia')
+  })
+
+  it('shows the instruction and the spare line of a footer that the model writes, so that the author reads what is public (I-193)', () => {
+    const bot: PublicBot = {
+      ...BOT,
+      settings: {
+        ...BOT.settings,
+        templates: [
+          {
+            network: 'telegram',
+            template: {
+              header: { text: 'H', style: 'plain' },
+              topic: { text: 'T', style: 'plain' },
+              topicPart: { text: 'P', style: 'plain' },
+              item: { text: 'I', style: 'plain' },
+              footer: [{ text: '{generated}', style: 'plain', prompt: 'Write a joke', fallback: 'Have a day' }]
+            }
+          }
+        ]
+      }
+    }
+
+    renderIn('en', <PublicBotView bot={bot} runs={[]} />)
+
+    expect(screen.getByTestId('public-template')).toHaveTextContent('Write a joke')
+    expect(screen.getByTestId('public-template')).toHaveTextContent('Have a day')
+  })
+
+  it('shows no fold of fixed items, exclusions or notes for a bot that has none', () => {
+    renderIn('en', <PublicBotView bot={BOT} runs={[]} />)
+
+    for (const id of ['public-fixed-items', 'public-exclusions', 'public-notes', 'public-secrets']) {
+      expect(screen.queryByTestId(id)).toBeNull()
     }
   })
 })

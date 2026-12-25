@@ -233,11 +233,15 @@ export {
   noneLive,
   newBotConfigurationSchema,
   scheduleSchema,
+  firstTemplateOf,
+  networkTemplateSchema,
   SNAPSHOT_SETTING_KEYS,
   snapshotSettingsOf,
+  withNewDestination,
   snapshotSettingsSchema,
   type BotConfiguration,
   type Destination,
+  type NetworkTemplate,
   type NewBotConfiguration,
   type SnapshotSettings
 } from './bots/bot-configuration.js'
@@ -654,8 +658,16 @@ export {
   type RunnerGroupSummary
 } from './admin/operations.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
+export { PUBLIC_FIELDS, shownOf, type PublicLevel } from './bots/public-fields.js'
 export { MAX_REQUEST_SECRETS, SECRET_NAME, secretNamesOf } from './bots/schema-parts.js'
-export { secretNamesOfRequest, secretUsesOf, type SecretUse } from './bots/secrets-of-requests.js'
+export {
+  hostOfRequest,
+  secretHostsOf,
+  secretNamesOfRequest,
+  secretUsesOf,
+  type SecretHosts,
+  type SecretUse
+} from './bots/secrets-of-requests.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,
   fixedItemTestResultSchema,
@@ -1017,6 +1029,7 @@ export {
   publicBotSchema,
   publicRunSchema,
   publicSettingsSchema,
+  publicSecretSchema,
   publicTemplateSchema,
   tagSuggestionsSchema,
   updateBotProfileSchema,
@@ -1034,6 +1047,7 @@ export {
   type PublicBotRuns,
   type PublicRun,
   type PublicSettings,
+  type PublicSecret,
   type PublicTemplate,
   type PublishBlock,
   type TagSuggestions,
