@@ -2278,3 +2278,33 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the owner said "After current wave completed. Do not ask for my approve, run next waves on your own", and the app starts sessions only on a turn that a message of the owner began. So the five were started on that turn, and each does nothing until the orchestrator's message that starts with "Go:"
 - **Held:** I-190 `local_22c85fe8-8270-4199-b3e1-507ebbeab577` · I-191 `local_0bd33bf0-362b-43c9-9c78-2e7e4e7d7837` · 25.8 `local_1158df81-1f3d-42f0-b353-0affa893755e` · 25.10 `local_4d3b22a9-f2c1-47b8-9b43-5e97a1c1cfbe` (row 28) · 25.9 `local_51eec17f-20bb-4ee2-91cd-a6858331acb0` (row 29)
 - **Then:** each row starts by the message, after its gate, when every unit of the row before is done; the flow stops before row 30, since the cut of `0.2.8` still waits for the owner's word that the release is complete
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** I-187
+- **Status:** done, #687 (bcb88840) merged at 00:06, its tree equal to its branch, the required checks green; looked at at 360 px and on the desktop in English and Ukrainian
+- **Deviation:** the column of runners was left out of the table of queues, since it made the page wider than a phone; the folded line names the queues that nothing takes
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** 25.7
+- **Status:** done, #685 (a4ae04d8) merged at 00:30, its tree equal to its branch, the required checks green; an Opus review had 7 points, 6 fixed, the seventh (a NUL character in a text field may give a 500) is of the whole repository
+- **Taken (D1, the worker's):** the right to publish on a user's page needs `bots_library.manage` and not `users.manage`; an owner is told of a block, its end and the right taken or given back, and not of a promotion or a mark
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** 25.6
+- **Status:** done, #686 (9b7f8efe) merged at 00:50, its tree equal to its branch, the required checks green; looked at at 360 px and on the desktop in the three languages
+
+### 2026-12-25 06:05 — decision D2: what a copy of a public bot leaves out, and a bot that does not fit the plan
+- **Read before the pick:** the worker's report and its recommendations came in one notice, so the pick was not made blind
+- **Taken:** a copy has no template of the post, since a template lives in a destination and the task gives the copy no destination; a bot that does not fit the plan is refused with the reason before the press, as the task says ("what does not fit is said before the copy is made"), and is not cut
+- **The worker's argument:** a user of the free plan (1 bot, 2 topics) can copy few bots. Dropping topics helps only one who has no bot yet, and the copy would be another bot than the page showed; so it is not added now
+- **Seen again by the owner** in the digest at the cut · **Decided by:** orchestrator (seamless)
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** 13.21
+- **Status:** done, #684 (4f3bbfef) merged at 01:23, its tree equal to its branch, the required checks green; an Opus review found no leak and no fallback to a user's key, its four important points fixed
+- **Taken (D1, the worker's):** 30% of each service key's cap is kept for the test runs, and an admin may change it
+- **Deviation:** its migration's stamp is older than that of 25.7, which merged first; the names were given so, and a deployment applies both
+
+### 2026-12-25 06:05 — decision D0: the Mac slept from about 01:30 to 06:00
+- **Why:** its battery was empty; the owner plugged it in and said "Continue flow 6 where left of"
+- **State:** no work was lost. 25.5 goes on in its session: one part of the end-to-end tests is red on #688, and its worker has the fix under way
