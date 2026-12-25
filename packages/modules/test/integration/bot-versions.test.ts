@@ -397,6 +397,29 @@ describe('the versions of a bot', () => {
     })
   })
 
+  describe('that the pictures make, at their edges', () => {
+    it('are one for a picture taken away and one for a cover that takes the place of a colour, and none for a bot that is deleted', async () => {
+      const images = new PrismaBotImageStore(database)
+      const store = new PrismaBotsLibraryStore(database)
+      await images.setKey(BOT, 'image', 'bots/a.png', later)
+      await images.setKey(BOT, 'image', null, later)
+      await store.saveProfile(ANN, BOT, { coverColor: 'blue' }, later, {
+        exists: true,
+        published: false,
+        review: 'none',
+        waiting: null,
+        public: null
+      })
+      await images.setKey(BOT, 'cover', 'bots/b.png', later)
+      const before = (await versions()).length
+      await database.bot.update({ where: { id: BOT }, data: { deletedAt: later } })
+      await images.setKey(BOT, 'cover', null, later)
+
+      expect(before).toBe(5)
+      expect((await versions()).length).toBe(before)
+    })
+  })
+
   describe('that nobody makes', () => {
     it('are none for a draft saved and not published, a token, a pause or a resume', async () => {
       const drafts = new PrismaBotDraftRepository(database)
