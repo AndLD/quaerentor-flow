@@ -90,7 +90,8 @@ for (const language of LANGUAGES) {
       await publishInLibrary(page, id, {})
 
       await page.goto(`/${language}/app/bots/${id}/library`)
-      await page.getByLabel(text.publish.hideRuns).check()
+      // The box is the page's own state, which the answer of the API sets: a press, then the box is read
+      await page.getByLabel(text.publish.hideRuns).click()
       await expect(page.getByLabel(text.publish.hideRuns)).toBeChecked()
       const runs = (await (await page.request.get(`/api/bots-library/bots/${id}/runs`)).json()) as {
         runs: unknown[]
@@ -99,7 +100,7 @@ for (const language of LANGUAGES) {
       expect(runs).toEqual({ runs: [], hidden: true })
       await expectFits(page, 'the page of the library with the history hidden')
 
-      await page.getByLabel(text.publish.switch).uncheck()
+      await page.getByLabel(text.publish.switch).click()
       await expect(page.getByText(text.publish.status.off)).toBeVisible()
       expect((await page.request.get(`/api/bots-library/bots/${id}`)).status()).toBe(404)
     })
