@@ -32,4 +32,7 @@ the `Reported:` line of the issue that holds it.
 | [I-166](./I-166.md) | Show the landing page's intro video in the page's language | Unclassified | C1 | 1 | ⬜ | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
+| [I-201](./I-201.md) | Show and copy every source of a bot that is not marked private on that bot, approved by an admin or not, and those its runs found | Unclassified | C2 | 3 | ⬜ | — |
+| [I-202](./I-202.md) | Record a source that a bot's runs found as an automatic change, with a new version of the bot | Unclassified | C3 | 5 | ⬜ | — |
+| [I-203](./I-203.md) | Update a bot in the library by itself when its runs find new sources, by a checkbox that is on by default | Unclassified | C3 | 5 | ⬜ | — |
 <!-- issue-queue:end -->

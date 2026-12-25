@@ -34,6 +34,8 @@
     ["25.9"],
     ["I-196", "I-197", "I-198", "I-199"],
     ["I-193", "I-194", "I-195", "I-200"],
+    ["I-201", "I-202"],
+    ["I-203"],
     ["10c"],
     ["11"],
     ["12"]
@@ -154,6 +156,9 @@
     "I-197": ["web: bot sources"],
     "I-198": ["api: library limits"],
     "I-199": ["modules: library snapshot"],
-    "I-200": ["modules: library notices"]
+    "I-200": ["modules: library notices"],
+    "I-201": ["modules: public sources"],
+    "I-202": ["modules: bot versions"],
+    "I-203": ["modules: library snapshot"]
   }
 }
