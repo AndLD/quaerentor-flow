@@ -24,9 +24,11 @@ export class PrismaBotImageStore implements BotImageStore {
           { coverImageKey: key, ...(key !== null && { coverColor: null }), updatedAt: at }
     await this.database.$transaction(async (transaction) => {
       const held = await holdBot(transaction, botId)
+      // A bot that is not there has no profile to put a picture in
+      if (held === null) return
       const before = await transaction.botProfile.findUnique({
         where: { botId },
-        select: { imageKey: true, coverImageKey: true, coverColor: true }
+        select: { imageKey: true, coverImageKey: true }
       })
       await transaction.botProfile.upsert({
         where: { botId },
@@ -34,11 +36,10 @@ export class PrismaBotImageStore implements BotImageStore {
         update: data
       })
       // A new picture or cover is a change of what the public page shows: a version of the bot, made by its user (I-202)
+      // A cover is an image or a colour, never both: a new cover image differs from the one before, as it does from a colour
       const changed =
-        slot === BOT_IMAGE_SLOT.Image
-          ? (before?.imageKey ?? null) !== key
-          : (before?.coverImageKey ?? null) !== key || (key !== null && (before?.coverColor ?? null) !== null)
-      if (held !== null && !held.deleted && changed) {
+        slot === BOT_IMAGE_SLOT.Image ? (before?.imageKey ?? null) !== key : (before?.coverImageKey ?? null) !== key
+      if (!held.deleted && changed) {
         await appendVersion(transaction, botId, held, { author: VERSION_AUTHOR.User, at, profileChanged: true })
       }
     })

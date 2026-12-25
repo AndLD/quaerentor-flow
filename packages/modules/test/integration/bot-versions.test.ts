@@ -417,6 +417,11 @@ describe('the versions of a bot', () => {
 
       expect(before).toBe(5)
       expect((await versions()).length).toBe(before)
+      // A cover taken away from a bot with none, a bot that is not there, and the pictures of a bot with no profile
+      await images.setKey(BOT, 'cover', null, later)
+      await images.setKey(randomUUID(), 'image', 'bots/c.png', later)
+      expect(await images.clear(randomUUID(), later)).toEqual([])
+      expect((await versions()).length).toBe(before)
     })
   })
 
