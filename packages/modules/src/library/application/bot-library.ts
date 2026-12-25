@@ -138,7 +138,7 @@ export class BotLibrary {
     // A feed of the configuration that no entry holds is not private, and made so below
     if (found.value === undefined) return this.sourcesOf(owner, botId, inDraft)
     const { use, adds } = found.value
-    const marked = isPrivate ? this.keep(owner.id, use.entry) : await this.release(owner.id, use.entry)
+    const marked = isPrivate ? this.keep(owner.id, use.entry, adds) : await this.release(owner.id, use.entry)
     // The mark of a source set or taken away is a change of the user, one version of the bot with the mark (I-202, I-207)
     await this.bots.changeSources(botId, VERSION_AUTHOR.User, {
       ...marked,
@@ -234,10 +234,11 @@ export class BotLibrary {
   }
 
   /** Marks the use private; the entry that only this bot uses, and that its user added and nobody reviewed, is private itself. */
-  private keep(userId: string, entry: LibraryEntry): FullUses {
+  private keep(userId: string, entry: LibraryEntry, adds: boolean): FullUses {
     if (entry.visibility === LIBRARY_VISIBILITY.Private) return NO_USES
+    // The bot's use is counted among those that use the entry, unless it is only being added now: another bot that uses it is never made private with it
     const aloneWithUser =
-      entry.addedBy === userId && entry.visibility === LIBRARY_VISIBILITY.Pending && entry.botsUsing <= 1
+      entry.addedBy === userId && entry.visibility === LIBRARY_VISIBILITY.Pending && entry.botsUsing <= (adds ? 0 : 1)
     return {
       ...NO_USES,
       setPrivate: [{ entryId: entry.id, private: true }],

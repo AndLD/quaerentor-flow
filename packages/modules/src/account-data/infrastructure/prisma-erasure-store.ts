@@ -30,6 +30,10 @@ export class PrismaErasureStore implements ErasureStore {
       const held = await transaction.$queryRaw<unknown[]>`
         select 1 from account_deletions where user_id = ${userId}::uuid and erase_at <= ${due} for update`
       if (held.length === 0) return false
+      // The user's row, then the rows of their bots (record 0002), so that a change of a bot's sources, which holds the bot's row, either ends before the
+      // bot is erased or finds it gone and writes nothing (I-207)
+      await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
+      await transaction.$queryRaw`select id from bots where user_id = ${userId}::uuid order by id for update`
       // Every bot of the user, the deleted ones too
       const botIds = (await transaction.bot.findMany({ where: { userId }, select: { id: true } })).map(({ id }) => id)
       const ofBots = { botId: { in: botIds } }

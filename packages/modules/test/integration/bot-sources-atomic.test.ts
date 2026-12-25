@@ -7,6 +7,7 @@ import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-re
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { BotLibrary } from '../../src/library/application/bot-library.js'
 import { Library } from '../../src/library/index.js'
+import { PrismaLibraryReviewStore } from '../../src/library/infrastructure/prisma-library-review-store.js'
 import { PrismaLibraryRepository } from '../../src/library/infrastructure/prisma-library-repository.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { createUser } from '../support/accounts/create-user.js'
@@ -256,6 +257,28 @@ describe('the change of a bot’s sources and its version, together', () => {
       { version: 1, author: 'user', changes: [] },
       { version: 2, author: 'user', changes: ['settings'] }
     ])
+  })
+
+  it('makes a version of an admin for each bot that uses a feed whose address an admin changes, with its private feeds at the new address, and none for a public one (I-207)', async () => {
+    const feed = await entry('feed', 'https://news.example/rss')
+    await repository.saveVersion(ANN, BOT, {
+      version: 1,
+      configuration: withFeed,
+      at: later,
+      uses: { add: [{ entryId: feed }], setPrivate: [{ entryId: feed, private: true }] }
+    })
+    const store = new PrismaLibraryReviewStore(database)
+
+    expect(await store.change(feed, { address: 'https://news.example/feed' }, later)).toBe('changed')
+    // A name changes no source: no version
+    await store.change(feed, { name: 'News' }, later)
+
+    expect((await versions()).map(({ author, changes }) => [author, changes])).toEqual([
+      ['user', []],
+      ['user', ['settings', 'sources']],
+      ['admin', ['sources']]
+    ])
+    expect(await sourcesOf(3)).toEqual([{ kind: 'feed', address: 'https://news.example/feed', private: true }])
   })
 
   it('writes nothing for a bot that is deleted', async () => {

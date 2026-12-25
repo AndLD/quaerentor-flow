@@ -543,6 +543,25 @@ describe("the choice of a bot's sources from the library", () => {
       expect(await onlyFeed(botId)).toEqual({ private: true, shared: false })
     })
 
+    it('never makes the entry of another bot private, when the feed is marked on a bot that has no use of it yet (I-207)', async () => {
+      const first = await botOf(ANN)
+      await controller.add(ANN, first, own('https://grid.example/rss'))
+      const holding: Source = {
+        id: 'rss',
+        kind: 'rss',
+        enabled: true,
+        maxCandidates: 5,
+        feeds: [{ domain: 'grid.example', url: 'https://grid.example/rss' }]
+      }
+      const second = await botOf(ANN, { ...base, sources: { ...base.sources, sources: [holding] } })
+
+      await controller.mark(ANN, second, marked(true))
+
+      // The first bot still reads the feed as a shared one, and the entry that it uses is not private
+      expect(await onlyFeed(first)).toEqual({ private: false, shared: true })
+      expect([...repository.entries.values()].map(({ visibility }) => visibility)).toEqual(['pending'])
+    })
+
     it('refuses a source that the bot does not take, and the bot of another user', async () => {
       const botId = await botOf(ANN)
 
