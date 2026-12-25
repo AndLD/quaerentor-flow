@@ -4,8 +4,8 @@ import {
   DEFAULT_PLAN,
   effectiveLimits,
   type LimitOverride,
+  isPaidPlan,
   type Limits,
-  PLAN,
   PLANS,
   type PlanId,
   planOf
@@ -70,7 +70,7 @@ export class UserLimits {
   /** Whether the user is on a paid plan: any plan but the free one (the bots library's review reads it, task 25.10). */
   async hasPaidPlan(userId: string): Promise<boolean> {
     const record = await this.store.recordOf(userId)
-    return (record === null ? DEFAULT_PLAN : planOf(record.plan)) !== PLAN.Free
+    return isPaidPlan(record === null ? DEFAULT_PLAN : planOf(record.plan))
   }
 
   async usageOf(userId: string): Promise<UserUsage> {

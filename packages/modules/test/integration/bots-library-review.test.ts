@@ -65,7 +65,8 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
     if (!made.ok) throw new Error('no tag')
     return made.value.id
   }
-  const publish = (userId: string, botId: string) => library.update(userId, botId, { published: true })
+  const publish = (userId: string, botId: string): ReturnType<BotsLibrary['update']> =>
+    library.update(userId, botId, { published: true })
   const inLibrary = async (): Promise<string[]> =>
     (await list.search({ text: '', tags: [], order: 'likes', page: 1 })).cards.map(({ id }) => id)
 

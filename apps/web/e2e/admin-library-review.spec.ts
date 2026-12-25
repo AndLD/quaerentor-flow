@@ -19,7 +19,7 @@ const PHONE = { width: PHONE_WIDTH - 15, height: 800 }
 const DESKTOP = { width: 1440, height: 900 }
 
 test.describe.configure({ mode: 'serial' })
-test.beforeEach(({}, testInfo) => {
+test.beforeEach((_fixtures, testInfo) => {
   test.skip(
     testInfo.project.name !== 'desktop',
     'the settings of the review are one state: the spec runs once, and narrows its page itself'

@@ -30,6 +30,12 @@ export const PLAN = { Free: 'free' } as const
 
 export type PlanId = (typeof PLAN)[keyof typeof PLAN]
 
+/** The plans that cost nothing; any plan not in it is a paid one (a plan is added to `PLAN`, and here only if it is free). */
+const FREE_PLANS: readonly string[] = [PLAN.Free]
+
+/** Whether a plan is a paid one: any plan but a free one. The review of the bots library asks it (task 25.10). */
+export const isPaidPlan = (plan: string): boolean => !FREE_PLANS.includes(plan)
+
 /** A user who pays nothing is on the Free plan. */
 export const DEFAULT_PLAN: PlanId = PLAN.Free
 

@@ -51,7 +51,6 @@ import {
   type LibraryAdminRefusal
 } from '../application/library-admin.js'
 import { REVIEW_RULES, type ReviewRules } from '../application/review-rules.js'
-import { REVIEW_RULES_REFUSAL } from '../application/review-rules.js'
 
 const uuid = z.uuid()
 
@@ -150,11 +149,9 @@ export class LibraryAdminController {
   ): Promise<ReviewSettings> {
     const saved = await this.review.save(body)
     if (!saved.ok) {
+      // The one refusal there is: a tag of a rule is not there (deleted meanwhile)
       throw new ConflictException({
-        code:
-          saved.error === REVIEW_RULES_REFUSAL.TagMissing
-            ? API_ERROR_CODE.ReviewRuleTagMissing
-            : API_ERROR_CODE.Internal,
+        code: API_ERROR_CODE.ReviewRuleTagMissing,
         message: 'A tag of a rule is not there any more: it was deleted meanwhile'
       })
     }
