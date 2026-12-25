@@ -210,3 +210,15 @@ describe('the lists of emoji that the website serves', () => {
     }
   )
 })
+
+describe('the emoji used last that the list does not name', () => {
+  it('shows such an emoji under its own character', async () => {
+    window.localStorage.setItem('quaerentor.recent-emoji', '["abc"]')
+    jest.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(answer(list('en'))))
+
+    const panel = await openPicker('en')
+
+    const recent = await within(panel).findByRole('region', { name: 'Used last' })
+    expect(within(recent).getByRole('button', { name: 'abc' })).toBeInTheDocument()
+  })
+})
