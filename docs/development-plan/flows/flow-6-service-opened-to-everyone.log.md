@@ -2475,3 +2475,43 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-199
 - **Executor:** session · **Worker:** `local_208503a0-f7c8-41b1-841d-79be0676479f` (f6-r30-i-199) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
 - **Wave:** row 30
+
+### 2026-12-25 15:03 — step 10b ended: partial
+- **Unit:** I-197
+- **Status:** done, #704 (202942bd) merged at 13:26, its tree equal to its branch, the required checks green; the mark stands on the bot's use of a source (`library_uses.private`), not in its settings
+- **Not verified:** the Russian page by eye; the migration on a copy of production's data
+
+### 2026-12-25 15:03 — step 10b ended: partial
+- **Unit:** I-198
+- **Status:** done, #707 (375f7fbf) merged at 13:53, its tree equal to its branch, the required checks green; 120 openings of pages and 600 requests a minute for an address, both optional settings with defaults, so production needs no new value
+- **Not verified:** behind the real Caddy of production, that the visitor's address reaches the limit; to be looked at after the cut
+
+### 2026-12-25 15:03 — step 10b ended: partial
+- **Unit:** I-196
+- **Status:** done, #705 (dca9b51e) merged at 14:37, its tree equal to its branch, the required checks green; an Opus review had 9 findings, 7 taken
+- **Not verified:** the SQL of the way back on a copy; a request to a real outside API with a secret in it
+
+### 2026-12-25 15:03 — step 10b ended: partial
+- **Unit:** I-199
+- **Status:** done, #706 (58f855cc) merged at 15:01, its tree equal to its branch, the required checks green, the end-to-end specs run by the CI alone; it merged second, so the join with I-197 is its own; an Opus review had 8 points, 6 mended
+- **Deviation:** a post made with a site that the user added since the last update is shown, since no run records the set of sites; the issue wants no post of an unpublished source. It names no source, only the links of its articles
+
+### 2026-12-25 15:03 — decision D1: the value of a secret has at least 8 characters (I-196)
+- **Read before the pick:** the worker's report, which gives its decision
+- **Taken:** yes: a shorter one is shown whole by its hint and spoils the masking of other texts · **Decided by:** orchestrator (seamless)
+
+### 2026-12-25 15:03 — decision D2: a copied bot says to which host the value of each secret goes, before it asks for it, and no value is filled in beforehand (I-193)
+- **Read before the pick:** the worker's report of I-196, which proposes it
+- **Taken:** yes: the requests of a copy are written by another user, who could point one at a host of their own; it goes into the brief of I-193 · **Decided by:** orchestrator (seamless)
+
+### 2026-12-25 15:03 — decision D0: the post made with an unpublished site is left for the owner, and no unit is added
+- **Why:** to record the sites of each run changes the runs module, which is a new issue; the owner said "Do not start fixes on you own", and the word of this run names the two rows alone. It is asked at the stop before the cut
+
+### 2026-12-25 15:03 — decision D0: wave 30 done; wave 31 next
+- **Usage after:** 5-hour 74% (resets 2026-12-25T15:40:00Z) · weekly 17% (resets 2026-12-27T21:00:00Z); the wave used 73% of a 5-hour window and 10% of the week, 1.9 times its estimate, the orchestrator's own use in it
+- **Worktrees:** 4 of row 30 removed, none kept, 36.8 GB free
+
+### 2026-12-25 15:03 — stop: usage
+- **Why:** `flow-waves --gate` says WAIT for row 31: 74% and 30.2% to come pass 85%; none of its units is started
+- **State:** row 30 done; no worker runs; the four sessions of row 31 are held
+- **Next step:** row 31 (I-193, I-194, I-195, I-200) after the reset, at 17:40, by this same orchestrator; then the stop before the cut (10c)
