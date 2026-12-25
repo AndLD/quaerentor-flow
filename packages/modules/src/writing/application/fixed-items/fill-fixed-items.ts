@@ -127,7 +127,7 @@ export class FillFixedItems {
   private async fromApi(item: ApiFixedItemSettings, bot: FixedItemsOfBot, opened: string[]): Promise<FilledFixedItem> {
     // Every request is made ready before any is sent, so that a secret with no value stops the item before it sends any request
     const values = await this.secretsOf(item, bot, opened)
-    const specs = item.requests.map((request) => dataRequestOf(request, bot, values))
+    const specs = item.requests.map((request) => specOf(request, bot, values))
     const answers = new Map(
       await Promise.all(
         item.requests.map(async (request, index) => {
@@ -224,6 +224,19 @@ function valuesOf<Field extends FieldSettings>(
     )
   }
   return values
+}
+
+/** A request for the run's post; one whose address cannot be read leaves the item out, and no text of the error, which may quote the address, is kept. */
+function specOf(
+  request: ApiFixedItemSettings['requests'][number],
+  bot: FixedItemsOfBot,
+  secrets: Readonly<Record<string, string>>
+): DataRequestSpec {
+  try {
+    return dataRequestOf(request, bot, secrets)
+  } catch {
+    throw new FieldFailed(`the address of "${request.id}" cannot be read`)
+  }
 }
 
 /** Why an item was left out, for the failures that leave it out; nothing for those that fail the stage (the store, a bug). */

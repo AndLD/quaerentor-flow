@@ -389,6 +389,20 @@ describe('the filling of the fixed items in the writing stage', () => {
       })
     })
 
+    it('leaves an item out, naming no address, when the address that the values make cannot be read', async () => {
+      const item = anApiFixedItem('https://api.test', {
+        requests: [{ id: 'usd', method: 'GET', url: 'https://[{date:dd}/{secret:KEY}', query: {}, headers: {} }]
+      })
+      const result = await new FillFixedItems(
+        new ScriptedRequests({}),
+        headers({ KEY }),
+        new FakeLanguageModel(),
+        new MemoryFixedItemRecords(),
+        logger
+      ).fill([item], bot())
+      expect(result.failed).toEqual([{ itemId: 'nbu-rates', reason: 'the address of "usd" cannot be read' }])
+    })
+
     it('is not read again when its value holds a variable', async () => {
       const { requests, outcome } = fillWith(rates, { KEY: '{secret:OTHER}', OTHER: 'other-value' })
       await outcome
