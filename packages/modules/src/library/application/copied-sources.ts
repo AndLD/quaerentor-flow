@@ -1,5 +1,5 @@
-import type { LibraryKind } from '@quaerentor/kernel'
-import type { LibraryEntry } from '../domain/library-entry.js'
+import { LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
+import { type LibraryEntry, normalizedAddress } from '../domain/library-entry.js'
 import type { LibraryRepository } from './library-repository.js'
 
 /** The token of `CopiedSources` among the providers. */
@@ -26,13 +26,14 @@ export interface CopiedEntry {
  * finds no entry and is left out; no source that does not work is made of it.
  */
 export class CopiedSources {
-  constructor(private readonly repository: Pick<LibraryRepository, 'publicAt' | 'addUse'>) {}
+  constructor(private readonly repository: Pick<LibraryRepository, 'publicAt' | 'addUse' | 'get'>) {}
 
   /** The entries that the shown sources stand for, each once; a site that the runs found stays so. */
   async entriesOf(shown: readonly ShownSource[]): Promise<CopiedEntry[]> {
     const found = await Promise.all(
       shown.map(async ({ kind, address, found: byRuns }) => ({
-        entry: await this.repository.publicAt(kind, address),
+        // A feed is held by its normal form, which the page shows cut of its query: the same address with its path root, for one
+        entry: await this.repository.publicAt(kind, normalizedAddress(kind, address) ?? address),
         found: byRuns
       }))
     )
@@ -42,6 +43,11 @@ export class CopiedSources {
 
   /** Puts the entries into the copy's set of the library, which its runs read; one that is there already is left as it is. */
   async attach(botId: string, entries: readonly CopiedEntry[], at: Date): Promise<void> {
-    for (const { entry, found } of entries) await this.repository.addUse(botId, entry.id, at, found)
+    for (const { entry, found } of entries) {
+      // The author may have made the entry private since it was read: a copy never holds a private entry
+      const current = await this.repository.get(entry.id)
+      if (current === null || current.visibility === LIBRARY_VISIBILITY.Private) continue
+      await this.repository.addUse(botId, entry.id, at, found)
+    }
   }
 }

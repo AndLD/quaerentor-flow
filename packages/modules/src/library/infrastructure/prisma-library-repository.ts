@@ -116,7 +116,10 @@ export class PrismaLibraryRepository implements LibraryRepository {
   }
 
   async addUse(botId: string, entryId: string, at: Date, found = false): Promise<void> {
-    await this.database.libraryUse.createMany({ data: [{ botId, entryId, found, createdAt: at }], skipDuplicates: true })
+    await this.database.libraryUse.createMany({
+      data: [{ botId, entryId, found, createdAt: at }],
+      skipDuplicates: true
+    })
   }
 
   async setUsePrivate(botId: string, entryId: string, isPrivate: boolean): Promise<void> {

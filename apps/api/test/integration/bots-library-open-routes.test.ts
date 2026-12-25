@@ -334,7 +334,7 @@ describe('the open routes of the bots library, over a bot whose every value is m
           address,
           name: 'WaitingTypedName',
           visibility,
-          addedBy: BOB.id,
+          addedBy: ANN.id,
           createdAt: at,
           updatedAt: at
         }
@@ -467,6 +467,8 @@ describe('the open routes of the bots library, over a bot whose every value is m
     // A site that no admin approved is in the copy, and the one that the runs found stays so (I-201)
     expect(copiedSources.text).toContain('pending-source.example')
     expect(copiedSources.text).toContain('rejected-source.example')
+    // The name that Ann typed for them reaches no one else, not even the person who copies
+    expect(copiedSources.text).not.toContain('WaitingTypedName')
     const copiedFound = (
       JSON.parse(copiedSources.text) as { sources: { address: string; found: boolean; private: boolean }[] }
     ).sources

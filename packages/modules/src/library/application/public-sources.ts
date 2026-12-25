@@ -1,4 +1,5 @@
-import { LIBRARY_KIND, LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
+import { LIBRARY_KIND, LIBRARY_VISIBILITY, type LibraryKind, outletDomainOf } from '@quaerentor/kernel'
+import type { LibraryEntry } from '../domain/library-entry.js'
 import type { BotEntry, LibraryRepository } from './library-repository.js'
 
 /** The token of `PublicSources` among the providers. */
@@ -18,9 +19,49 @@ export interface PublicSource {
 const isKept = ({ entry: { visibility }, private: marked }: BotEntry): boolean =>
   marked || visibility === LIBRARY_VISIBILITY.Private
 
+/** What the bot's user keeps from the public, by address: private wins over any other use of the same address, and over a site that the runs found on the site of a private feed. */
+export interface KeptSources {
+  readonly feeds: ReadonlySet<string>
+  readonly sites: ReadonlySet<string>
+  /** The registrable domains of the private feeds: the runs may find the site of a feed that its user keeps private, and that site is kept with it. */
+  readonly feedSites: ReadonlySet<string>
+}
+
+export function keptOf(uses: readonly BotEntry[]): KeptSources {
+  const kept = uses.filter(isKept)
+  const isFeed = ({ entry }: BotEntry): boolean => entry.kind === LIBRARY_KIND.Feed
+  return {
+    feeds: new Set(kept.filter(isFeed).map(({ entry }) => entry.address)),
+    sites: new Set(kept.filter((use) => !isFeed(use)).map(({ entry }) => entry.address)),
+    feedSites: new Set(
+      kept.filter(isFeed).flatMap(({ entry }) => {
+        const host = URL.parse(entry.address)?.hostname
+        return host === undefined ? [] : [outletDomainOf(host)]
+      })
+    )
+  }
+}
+
+/** Whether a use is kept from the public, by its own mark or by a use of the same address that is kept (I-201), the page, the snapshot, the copy and the cabinet reading the same. */
+export function isHidden(use: BotEntry, kept: KeptSources): boolean {
+  const { entry, found } = use
+  if (isKept(use)) return true
+  if (entry.kind === LIBRARY_KIND.Feed) return kept.feeds.has(entry.address)
+  return kept.sites.has(entry.address) || (found && kept.feedSites.has(outletDomainOf(entry.address)))
+}
+
 /** The site of an unapproved source, named by its address alone: its host for a feed, the domain itself for a site. */
 const siteNameOf = (kind: LibraryKind, address: string): string =>
   kind === LIBRARY_KIND.Feed ? (URL.parse(address)?.hostname ?? address) : address
+
+/**
+ * The name of an entry as a user is told it: the name as it was approved, or one that the user typed themselves; for any other, whoever typed it, the site
+ * of its address (I-201).
+ */
+export const shownNameOf = (entry: LibraryEntry, userId: string): string =>
+  entry.visibility === LIBRARY_VISIBILITY.Approved || entry.addedBy === userId
+    ? entry.name
+    : siteNameOf(entry.kind, entry.address)
 
 const publicOf = ({ entry, found }: BotEntry): PublicSource => ({
   kind: entry.kind,
@@ -40,7 +81,8 @@ export class PublicSources {
 
   async of(botId: string): Promise<PublicSource[]> {
     const uses = await this.repository.usesOf(botId)
-    return uses.filter((use) => !isKept(use)).map(publicOf)
+    const kept = keptOf(uses)
+    return uses.filter((use) => !isHidden(use, kept)).map(publicOf)
   }
 
   /**
@@ -48,11 +90,6 @@ export class PublicSources {
    * leaves each out of the bot's sources, and counts none; a feed that no entry holds is not among them, since nothing marks it.
    */
   async privateFeedsOf(botId: string): Promise<Set<string>> {
-    const uses = await this.repository.usesOf(botId)
-    return new Set(
-      uses
-        .filter((use) => use.entry.kind === LIBRARY_KIND.Feed && isKept(use))
-        .map(({ entry }) => entry.address)
-    )
+    return new Set(keptOf(await this.repository.usesOf(botId)).feeds)
   }
 }

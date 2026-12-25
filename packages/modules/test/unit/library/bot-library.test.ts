@@ -532,6 +532,19 @@ describe("the choice of a bot's sources from the library", () => {
         expect((await onlyFeed(copy, BEN)).private).toBe(false)
       })
 
+      it('names a source that no admin approved and that another user typed by its address, and one the user typed by their own name', async () => {
+        await controller.add(ANN, await botOf(ANN), feed(ADDRESS, { name: 'Ann’s secret desk' }))
+        const copy = await botOf(BEN, holding())
+        const shared = [...repository.entries.values()].find(({ visibility }) => visibility !== 'private')
+        if (shared === undefined) throw new Error('the shared entry is there')
+        await repository.addUse(copy, shared.id, at)
+
+        expect((await controller.list(BEN, copy)).sources.map(({ name }) => name)).toEqual(['grid.example'])
+        expect((await controller.list(ANN, await botOf(ANN, holding()))).sources.map(({ name }) => name)).toEqual([
+          'Ann’s secret desk'
+        ])
+      })
+
       it('calls a feed public that the bot uses as the shared entry, and private once its use is marked, while the other bot stays private', async () => {
         const mine = await keptElsewhere()
         const copy = await botOf(BEN, holding())

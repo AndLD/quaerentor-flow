@@ -110,6 +110,53 @@ describe('the sources of a bot that its public page shows (task 25.1, I-201)', (
     ])
   })
 
+  it('leave out a site that the runs found on the site of a private feed, and any use of an address that another use keeps private', async () => {
+    const sources = sourcesOf([
+      { entry: entry('secret', LIBRARY_VISIBILITY.Private), found: false, private: false },
+      {
+        entry: entry('found', LIBRARY_VISIBILITY.Pending, { kind: LIBRARY_KIND.Outlet, address: 'secret.example' }),
+        found: true,
+        private: false
+      },
+      // A site that the user chose is theirs to share, though a feed of its domain is private
+      {
+        entry: entry('chosen', LIBRARY_VISIBILITY.Approved, { kind: LIBRARY_KIND.Outlet, address: 'secret.example' }),
+        found: false,
+        private: false
+      },
+      // The same feed twice, once shared and once private: private wins
+      {
+        entry: entry('twin', LIBRARY_VISIBILITY.Pending, { address: 'https://twin.example/rss' }),
+        found: false,
+        private: false
+      },
+      {
+        entry: entry('twin-own', LIBRARY_VISIBILITY.Private, { address: 'https://twin.example/rss' }),
+        found: false,
+        private: false
+      },
+      // The same site twice, found and chosen, one marked
+      {
+        entry: entry('site-a', LIBRARY_VISIBILITY.Pending, { kind: LIBRARY_KIND.Domain, address: 'twin-site.example' }),
+        found: true,
+        private: false
+      },
+      {
+        entry: entry('site-b', LIBRARY_VISIBILITY.Approved, {
+          kind: LIBRARY_KIND.Outlet,
+          address: 'twin-site.example'
+        }),
+        found: false,
+        private: true
+      }
+    ])
+
+    expect((await sources.of('bot')).map(({ name }) => name)).toEqual(['chosen'])
+    expect(await sources.privateFeedsOf('bot')).toEqual(
+      new Set(['https://secret.example/rss', 'https://twin.example/rss'])
+    )
+  })
+
   it('leave out a source that its user marked private, though an admin approved the entry (I-197)', async () => {
     const sources = sourcesOf([
       { entry: entry('shown', LIBRARY_VISIBILITY.Approved), found: false, private: false },
