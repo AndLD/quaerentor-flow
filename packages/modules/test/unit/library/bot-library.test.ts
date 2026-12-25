@@ -443,7 +443,9 @@ describe("the choice of a bot's sources from the library", () => {
           bots,
           {
             settingsOfRun: (user: User, id: string) =>
-              bots.read(user, id).then((read) => (read.ok ? { ok: true as const, value: { bot: read.value, draft: false } } : read)),
+              bots
+                .read(user, id)
+                .then((read) => (read.ok ? { ok: true as const, value: { bot: read.value, draft: false } } : read)),
             saveCurrent: NO_DRAFTS.saveCurrent
           },
           library,
