@@ -70,6 +70,18 @@ function profileRefusal(failure: ProfileFailure): Error {
       message: 'The profile was changed by another request meanwhile: try again'
     })
   }
+  if (failure === PROFILE_FAILURE.NotPublished) {
+    return new ConflictException({
+      code: API_ERROR_CODE.BotNotPublished,
+      message: 'This bot is not in the bots library: publish it first'
+    })
+  }
+  if (failure === PROFILE_FAILURE.Unreadable) {
+    return new UnprocessableEntityException({
+      code: API_ERROR_CODE.BotUnreadable,
+      message: 'The settings of this bot are saved in a form that this version cannot read, so it is not published'
+    })
+  }
   if (failure === PROFILE_FAILURE.AuthorUnnamed) {
     return new UnprocessableEntityException({
       code: API_ERROR_CODE.AuthorNameMissing,
@@ -150,6 +162,12 @@ export class BotProfileController {
       if (!found) throw new NotFoundException('No such bot')
       return this.library.profileOf(user.id, botId).then(profileOf)
     }, rethrowAccountError)
+  }
+
+  @Post(':botId/profile/snapshot')
+  @HttpCode(200)
+  updateSnapshot(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
+    return this.library.updateSnapshot(user.id, botId).then(profileOf)
   }
 
   @Get(':botId/profile')

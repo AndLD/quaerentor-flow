@@ -233,9 +233,13 @@ export {
   noneLive,
   newBotConfigurationSchema,
   scheduleSchema,
+  SNAPSHOT_SETTING_KEYS,
+  snapshotSettingsOf,
+  snapshotSettingsSchema,
   type BotConfiguration,
   type Destination,
-  type NewBotConfiguration
+  type NewBotConfiguration,
+  type SnapshotSettings
 } from './bots/bot-configuration.js'
 export { tagKeyOf, tagSchema, tagsSchema } from './bots/tags.js'
 export {
@@ -458,6 +462,8 @@ export {
   LONGEST_LIBRARY_REASON,
   adminBotReviewSchema,
   approveLibraryBotSchema,
+  rejectLibraryBotSchema,
+  readLibraryBotSchema,
   adminBotsLibraryListSchema,
   adminBotsLibrarySearchSchema,
   adminBotsLibraryStatisticsSchema,
@@ -469,6 +475,8 @@ export {
   reviewBasisSchema,
   type AdminBotReview,
   type ApproveLibraryBot,
+  type RejectLibraryBot,
+  type ReadLibraryBot,
   type ReviewBasis,
   type AdminBotsLibraryList,
   type AdminBotsLibrarySearch,
@@ -999,6 +1007,9 @@ export {
   botImageSlotSchema,
   botLikeSchema,
   botProfileSchema,
+  LIBRARY_DIFFERENCE,
+  libraryDifferenceSchema,
+  snapshotStateSchema,
   myLikesQuestionSchema,
   myLikesSchema,
   publicAuthorSchema,
@@ -1014,8 +1025,10 @@ export {
   type BotProfile,
   type BotReviewState,
   type CoverColor,
+  type LibraryDifference,
   type MyLikes,
   type MyLikesQuestion,
+  type SnapshotState,
   type PublicAuthor,
   type PublicBot,
   type PublicBotRuns,

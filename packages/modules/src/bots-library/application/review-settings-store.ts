@@ -2,13 +2,18 @@
 export interface StoredReviewRule {
   readonly id: string
   readonly tagIds: readonly string[]
+  /** Whether the first publishing of a bot waits for a review. */
   readonly review: boolean
+  /** Whether the updates of a bot wait for one (I-199). */
+  readonly reviewUpdates: boolean
 }
 
 /** The settings of the review before a bot is in the bots library; with nothing saved both values are off and there are no rules. */
 export interface StoredReviewSettings {
   readonly unpaid: boolean
+  readonly unpaidUpdates: boolean
   readonly paid: boolean
+  readonly paidUpdates: boolean
   /** In the admin's order: the first that fits a user holds. */
   readonly rules: readonly StoredReviewRule[]
   readonly updatedAt: Date | null

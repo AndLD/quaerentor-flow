@@ -35,6 +35,5 @@ the `Reported:` line of the issue that holds it.
 | [I-193](./I-193.md) | Show the whole configuration of a public bot on its page, and copy the same: all but its secrets' values, channels, private sources and history | Unclassified | C3 | 8 | ⬜ | — |
 | [I-194](./I-194.md) | Close the pictures of a bot to the public the moment it is not in the bots library | Unclassified | C2 | 2 | ⬜ | — |
 | [I-195](./I-195.md) | Drive the page that publishes a bot by end-to-end tests, as a user does it | Unclassified | C2 | 2 | ⬜ | — |
-| [I-199](./I-199.md) | Publish a bot to the library as a snapshot, which changes only when its user presses "Update in the library" | Unclassified | C3 | 8 | ⬜ | — |
 | [I-200](./I-200.md) | Tell the author when an admin promotes their bot or chooses it for the landing page | Unclassified | C1 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

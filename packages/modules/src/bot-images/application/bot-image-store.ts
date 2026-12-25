@@ -12,6 +12,11 @@ export interface BotImageStore {
   keysOf(userId: string, botId: string): Promise<BotImageKeys | null>
   /** Keeps the key of a slot, made with a profile if the bot had none; a cover image takes the place of a cover colour. */
   setKey(botId: string, slot: BotImageSlot, key: string | null, at: Date): Promise<void>
-  /** Takes the keys of a bot's pictures out of its profile, and gives them; for a bot that is deleted. */
-  clear(botId: string, at: Date): Promise<BotImageKeys>
+  /**
+   * Takes the keys of a bot's pictures out of its profile, deletes its snapshots, and gives every key they held, whether the profile or a snapshot
+   * showed it; for a bot that is deleted.
+   */
+  clear(botId: string, at: Date): Promise<readonly string[]>
+  /** Which of these keys no profile and no snapshot (the public one, or the one that waits) shows: only those files are deleted (I-199). */
+  unused(keys: readonly string[]): Promise<string[]>
 }

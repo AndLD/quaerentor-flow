@@ -2,6 +2,7 @@ import { COVER_COLOR, LIBRARY_KIND, SOURCE_KIND } from '@quaerentor/contracts'
 import { copiedBotOf, copiedDraftOf } from '../../../src/bots-library/application/copy-configuration.js'
 import { publicBotOf, type PublicBotRecord } from '../../../src/bots-library/application/public-view.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
+import { liveContentOf } from '../../../src/bots-library/application/snapshot-content.js'
 import { ALLOWED, recordOf, shown } from './marked-record.js'
 
 /** The places of the stored data that a copy takes: a part of what the public may be shown, and nothing outside it. */
@@ -25,21 +26,19 @@ const COPIED = [
 
 const realRecord = (configuration = ownerConfiguration): PublicBotRecord => ({
   id: '00000000-0000-4000-8000-000000000001',
-  name: 'Space news',
-  configuration,
-  profile: {
+  content: liveContentOf({
+    name: 'Space news',
+    configuration,
     description: 'What happens above us',
     imageKey: 'bot-images/a.jpg',
     coverImageKey: null,
     coverColor: COVER_COLOR.Teal,
-    publishedAt: new Date('2026-12-24T13:14:15Z'),
-    anonymous: false,
-    promoted: false
-  },
+    sources: []
+  }),
+  profile: { publishedAt: new Date('2026-12-24T13:14:15Z'), anonymous: false, promoted: false },
   author: { name: 'Ann', avatarKey: null },
   likes: 3,
-  lastRunAt: null,
-  sources: []
+  lastRunAt: null
 })
 
 describe('the bot that a copy of a public bot is made of (task 25.6)', () => {

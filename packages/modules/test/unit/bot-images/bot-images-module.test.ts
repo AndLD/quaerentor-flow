@@ -12,9 +12,11 @@ describe('the module of the pictures of the bots (task 25.2)', () => {
     const files = new MemoryFiles()
     const database = {
       botProfile: {
-        findUnique: () => Promise.resolve({ imageKey: 'bot-images/a.jpg', coverImageKey: null }),
+        findUnique: () => Promise.resolve({ imageKey: 'bot-images/a.jpg', coverImageKey: null, snapshots: [] }),
         update: () => Promise.resolve({})
-      }
+      },
+      botSnapshot: { deleteMany: () => Promise.resolve({ count: 0 }) },
+      $transaction: (run: (database: unknown) => unknown) => Promise.resolve(run(database))
     }
     files.failing.add('delete')
 

@@ -26,19 +26,22 @@ model BotProfile {
   /// none, waiting, approved or rejected (task 25.10); a bot that waits or was rejected is not public
   review        String         @default("none")
   reviewReason  String?        @map("review_reason")
-  /// When an admin decided (approved, rejected, or looked again at an approved bot), and the bot's name then
+  /// When an admin decided (approved, rejected, or looked again at an approved bot whose snapshot was updated since)
   reviewedAt    DateTime?      @map("reviewed_at") @db.Timestamptz(3)
-  reviewedName  String?        @map("reviewed_name")
-  /// When the user asked to publish and the review held; and which value asked for it: `unpaid`, `paid` or `tags` (then the rule, none once it is taken out)
+  /// When the user asked to publish or to update, and the review held; and which value asked for it: `unpaid`, `paid` or `tags` (then the rule, none once it is taken out)
   reviewAskedAt DateTime?      @map("review_asked_at") @db.Timestamptz(3)
   reviewBasis   String?        @map("review_basis")
   reviewRuleId  String?        @map("review_rule_id") @db.Uuid
   reviewRule    BotReviewRule? @relation(fields: [reviewRuleId], references: [id], onDelete: SetNull)
-  /// When the user last changed the description, the cover or the author's naming: a change of an approved bot shows at once and is marked for the
-  /// admins, who compare this with `reviewedAt` (a change of the settings or of the name is read from the bot itself)
-  editedAt      DateTime?      @map("edited_at") @db.Timestamptz(3)
+  /// The public page shows no history of runs (I-199); it holds at once
+  hideRuns      Boolean        @default(false) @map("hide_runs")
+  /// The bot has been public at least once, so a publishing after that is an update for the review (I-199)
+  everPublic    Boolean        @default(false) @map("ever_public")
+  /// Why an admin rejected the last update, which left the public snapshot public; none otherwise (I-199)
+  updateReason  String?        @map("update_reason")
   createdAt     DateTime       @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime       @map("updated_at") @db.Timestamptz(3)
+  snapshots     BotSnapshot[]
 
   @@index([published, publishedAt])
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_profiles_description_trgm_idx")
@@ -52,25 +55,29 @@ model BotProfile {
 /// The review before a bot is in the library, for the users without a paid plan and for those with one (task 25.10): one row, made by the first save.
 /// With no row both are off, and a bot is public as soon as its user publishes it.
 model BotReviewSettings {
-  id        Int      @id @default(1)
-  unpaid    Boolean  @default(false)
-  paid      Boolean  @default(false)
-  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  id            Int      @id @default(1)
+  /// Whether the first publishing of a bot of a user without a paid plan waits, and whether its updates do (I-199); the same two for a paid plan
+  unpaid        Boolean  @default(false)
+  unpaidUpdates Boolean  @default(false) @map("unpaid_updates")
+  paid          Boolean  @default(false)
+  paidUpdates   Boolean  @default(false) @map("paid_updates")
+  updatedAt     DateTime @map("updated_at") @db.Timestamptz(3)
 
   @@map("bot_review_settings")
 }
 
 /// A rule of the review by tags (task 25.10): the users who hold all its tags get its value. The first rule by `position` that fits holds.
 model BotReviewRule {
-  id        String             @id @db.Uuid
-  position  Int
-  /// Whether the bots of the users it fits wait for a review
-  review    Boolean
-  createdAt DateTime           @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime           @map("updated_at") @db.Timestamptz(3)
-  tags      BotReviewRuleTag[]
+  id            String             @id @db.Uuid
+  position      Int
+  /// Whether the first publishing of a bot of the users it fits waits for a review, and whether its updates do (I-199)
+  review        Boolean
+  reviewUpdates Boolean            @default(false) @map("review_updates")
+  createdAt     DateTime           @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @map("updated_at") @db.Timestamptz(3)
+  tags          BotReviewRuleTag[]
   /// The bots that came to wait by it; they keep waiting when the rule goes
-  profiles  BotProfile[]
+  profiles      BotProfile[]
 
   @@index([position])
   @@map("bot_review_rules")
@@ -118,4 +125,43 @@ model BotCopy {
   @@index([sourceBotId, userId])
   @@index([userId])
   @@map("bot_copies")
+}
+
+/// What the bots library shows of a bot (I-199): a snapshot of the bot made when its user published it or pressed "Update in the library". The public
+/// page, the card, the search, the landing page and the copy read the public one and never the bot itself. At most one is `public` and one `waiting`
+/// (partial unique indexes); a public one that was replaced stays as `earlier`, with nothing but its fingerprint, which says which runs were made
+/// with published settings. They are all deleted when the bot is taken out of the library.
+model BotSnapshot {
+  id            String     @id @db.Uuid
+  botId         String     @map("bot_id") @db.Uuid
+  profile       BotProfile @relation(fields: [botId], references: [botId], onDelete: Cascade)
+  /// public, waiting (for an admin's review) or earlier
+  status        String
+  /// Each snapshot of a bot has the next number
+  number        Int
+  madeAt        DateTime   @map("made_at") @db.Timestamptz(3)
+  /// The version of the bot's settings it was made from
+  botVersion    Int        @map("bot_version")
+  /// What the public sees of the settings of that version, hashed: a version with the same one is the same settings (the runs, I-199)
+  fingerprint   String
+  name          String     @default("")
+  /// The tags as written, and as keys (in lower case) for the search
+  tags          String[]   @default([])
+  tagKeys       String[]   @default([]) @map("tag_keys")
+  language      String?
+  description   String     @default("")
+  /// The keys of the pictures in the file storage; a file is kept while a public or a waiting snapshot shows it
+  imageKey      String?    @map("image_key")
+  coverImageKey String?    @map("cover_image_key")
+  coverColor    String?    @map("cover_color")
+  /// What the public may see of the settings, field by field (the module's `SnapshotSettings`), and the sources of the library the bot uses
+  settings      Json       @default("{}")
+  sources       Json       @default("[]")
+
+  @@unique([botId, number])
+  @@index([botId, status])
+  @@index([tagKeys], type: Gin)
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_snapshots_name_trgm_idx")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_snapshots_description_trgm_idx")
+  @@map("bot_snapshots")
 }

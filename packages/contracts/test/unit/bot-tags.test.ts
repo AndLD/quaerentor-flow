@@ -84,7 +84,9 @@ describe('the public profile of a bot (task 25.1)', () => {
         public: false,
         blockedBy: null,
         authorName: null,
-        imagesAvailable: true
+        imagesAvailable: true,
+        hideRuns: false,
+        snapshot: { publicAt: null, waitingAt: null, differences: ['name'], rejectedReason: null, hiddenRuns: 0 }
       }).success
     ).toBe(true)
   })

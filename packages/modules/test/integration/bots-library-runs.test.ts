@@ -8,6 +8,7 @@ import { PrismaLibraryRuns } from '../../src/bots-library/infrastructure/prisma-
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createUser } from '../support/accounts/create-user.js'
+import { seedSnapshot } from '../support/snapshots.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
 import { NEVER_REVIEWED, RecordingAdminNotices } from '../support/review.js'
@@ -32,6 +33,7 @@ describe('the runs of the bots library (task 25.4)', () => {
     n: number,
     change: {
       bot?: string
+      version?: number
       trigger?: string
       state?: string
       delivery?: { state?: string; chat?: string; messages?: unknown[]; destinationId?: string } | null
@@ -45,7 +47,7 @@ describe('the runs of the bots library (task 25.4)', () => {
         id,
         botId,
         userId: ANN,
-        botVersion: 1,
+        botVersion: change.version ?? 1,
         trigger: change.trigger ?? RUN_TRIGGER.Scheduled,
         state: change.state ?? RUN_STATE.Published,
         stages: {},
@@ -102,7 +104,7 @@ describe('the runs of the bots library (task 25.4)', () => {
       new PrismaLibraryCounts(database),
       { of: () => Promise.resolve([]) },
       { now: () => at },
-      { available: true, remove: () => Promise.resolve(true) },
+      { available: true, discardUnused: () => Promise.resolve() },
       runs,
       NEVER_REVIEWED,
       new RecordingAdminNotices()
@@ -142,6 +144,7 @@ describe('the runs of the bots library (task 25.4)', () => {
       await database.botProfile.create({
         data: { botId: id, published: true, publishedAt: at, createdAt: at, updatedAt: at }
       })
+      await seedSnapshot(database, id, { at })
     }
   })
 
@@ -164,7 +167,7 @@ describe('the runs of the bots library (task 25.4)', () => {
       })
 
       expect((await library.publicRuns(BOT))?.runs).toEqual([
-        { day: '2026-12-12T00:00:00.000Z', found: 4, taken: 2, post: ['<b>News</b> from [hidden]'] }
+        { day: '2026-12-12T00:00:00.000Z', found: 4, taken: 2, post: ['<b>News</b> from [hidden]'], earlier: false }
       ])
     })
 
@@ -293,6 +296,148 @@ describe('the runs of the bots library (task 25.4)', () => {
         ])
       )
       expect((await runs.lastRunOf([])).size).toBe(0)
+    })
+  })
+
+  describe('only the runs made with published settings (I-199)', () => {
+    /** Saves the bot again with a change, as a version of its own, and gives its number. */
+    async function save(version: number, change: Record<string, unknown>): Promise<void> {
+      await database.botVersion.create({
+        data: { botId: BOT, version, configuration: { ...ownerConfiguration, ...change } as never, createdAt: at }
+      })
+      await database.bot.update({ where: { id: BOT }, data: { version } })
+    }
+    const update = async (status: 'public' | 'waiting' = 'public'): Promise<void> => {
+      // What "Update in the library" does to the snapshots, for a test of what the runs read of them
+      if (status === 'public') {
+        await database.botSnapshot.updateMany({
+          where: { botId: BOT, status: 'public' },
+          data: { status: 'earlier', settings: {}, sources: [], name: '', tags: [], tagKeys: [], description: '' }
+        })
+      }
+      await seedSnapshot(database, BOT, { status, at: new Date(at.getTime() + 1000) })
+    }
+
+    it('shows the runs of the settings that were published, and not those of settings that were not', async () => {
+      await addRun(10)
+      await save(2, { description: 'A new thing the bot gathers' })
+      await addRun(11, { version: 2 })
+
+      expect(await shownDays()).toEqual([10])
+      expect((await library.publicBot(BOT))?.lastRunAt).toBe('2026-12-10T00:00:00.000Z')
+    })
+
+    it('counts a version that differs in what the public does not see as the same settings', async () => {
+      await addRun(10)
+      const channel = '@another_channel_1'
+      await save(2, {
+        reviewBeforePublishing: true,
+        destinations: ownerConfiguration.destinations.map((destination) => ({ ...destination, channel }))
+      })
+      await addRun(11, { version: 2 })
+
+      expect(await shownDays()).toEqual([11, 10])
+      expect((await library.publicBot(BOT))?.lastRunAt).toBe('2026-12-11T00:00:00.000Z')
+    })
+
+    it('shows the runs of the settings that the update published, and marks those of the earlier snapshot, which a page is not left empty without', async () => {
+      await addRun(10)
+      await save(2, { description: 'A new thing the bot gathers' })
+      await addRun(11, { version: 2 })
+      await update()
+
+      const shown = (await library.publicRuns(BOT))?.runs ?? []
+
+      expect(shown.map(({ day: shownDay, earlier }) => [shownDay.slice(8, 10), earlier])).toEqual([
+        ['11', false],
+        ['10', true]
+      ])
+      expect((await library.publicBot(BOT))?.lastRunAt).toBe('2026-12-11T00:00:00.000Z')
+    })
+
+    it('does not show the runs of an update that waits for an admin, and takes the day of the last run only from published settings', async () => {
+      await save(2, { description: 'A new thing the bot gathers' })
+      await addRun(10)
+      await addRun(12, { version: 2 })
+      await update('waiting')
+
+      expect(await shownDays()).toEqual([10])
+      expect((await library.publicBot(BOT))?.lastRunAt).toBe('2026-12-10T00:00:00.000Z')
+      expect(await runs.lastRunOf([BOT])).toEqual(new Map([[BOT, day(10)]]))
+    })
+
+    it('counts the run by the version its post was written for again, when that is another', async () => {
+      await save(2, { description: 'A new thing the bot gathers' })
+      const id = await addRun(10, { version: 1 })
+      await database.run.update({ where: { id }, data: { stages: { publishing: { postVersion: 2 } } } })
+
+      expect(await shownDays()).toEqual([])
+    })
+
+    it('does not show the runs made with a source of the search that was not published, and shows them after the update', async () => {
+      await addRun(10)
+      const feed = {
+        id: 'new-feed',
+        kind: 'rss',
+        enabled: true,
+        maxCandidates: 10,
+        feeds: [{ domain: 'new.example', url: 'https://new.example/rss' }]
+      }
+      await save(2, {
+        sources: { ...ownerConfiguration.sources, sources: [...ownerConfiguration.sources.sources, feed] }
+      })
+      await addRun(11, { version: 2 })
+
+      expect(await shownDays()).toEqual([10])
+      await update()
+      expect(await shownDays()).toEqual([11, 10])
+    })
+
+    it('counts a run only when the version its post was written again for is published too', async () => {
+      await save(2, { description: 'A new thing the bot gathers' })
+      const id = await addRun(10, { version: 1 })
+      await database.run.update({ where: { id }, data: { stages: { publishing: { postVersion: 2 } } } })
+      // The run took a published version and its post was rewritten with an unpublished one: not shown
+      expect(await shownDays()).toEqual([])
+      expect(await runs.lastRunOf([BOT])).toEqual(new Map())
+
+      await update()
+      expect(await shownDays()).toEqual([10])
+    })
+
+    it('counts how many posts since the publishing are not shown, for the owner to be told', async () => {
+      await addRun(10)
+      await save(2, { description: 'A new thing the bot gathers' })
+      await addRun(11, { version: 2 })
+      await addRun(12, { version: 2 })
+
+      expect(await runs.hiddenCount(BOT, day(1))).toBe(2)
+      expect(await runs.hiddenCount(BOT, day(12))).toBe(1)
+      await update()
+      expect(await runs.hiddenCount(BOT, day(1))).toBe(0)
+    })
+
+    it('shows none of the history when its author hides it, and the day of the last run stays', async () => {
+      await addRun(10)
+      await database.botProfile.update({ where: { botId: BOT }, data: { hideRuns: true } })
+
+      expect(await library.publicRuns(BOT)).toEqual({ runs: [], hidden: true })
+      expect((await library.publicBot(BOT))?.lastRunAt).toBe('2026-12-10T00:00:00.000Z')
+      await database.botProfile.update({ where: { botId: BOT }, data: { hideRuns: false } })
+      expect(await shownDays()).toEqual([10])
+    })
+
+    it('lets the owner see in the preview the runs of the settings as they are saved', async () => {
+      await addRun(10)
+      await save(2, { description: 'A new thing the bot gathers' })
+      await addRun(11, { version: 2 })
+
+      const preview = (await library.previewRuns(ANN, BOT))?.runs ?? []
+
+      expect(preview.map(({ day: shownDay, earlier }) => [shownDay.slice(8, 10), earlier])).toEqual([
+        ['11', false],
+        ['10', true]
+      ])
     })
   })
 })

@@ -21,6 +21,8 @@ class MemoryImageStore implements BotImageStore {
   keys: BotImageKeys = { image: null, cover: null }
   coverColor: string | null = 'blue'
   bot = true
+  /** The keys that a snapshot of the bots library shows (I-199). */
+  readonly shown = new Set<string>()
 
   keysOf(userId: string, botId: string): Promise<BotImageKeys | null> {
     return Promise.resolve(this.bot && userId === USER && botId === BOT ? this.keys : null)
@@ -32,10 +34,17 @@ class MemoryImageStore implements BotImageStore {
     return Promise.resolve()
   }
 
-  clear(): Promise<BotImageKeys> {
+  clear(): Promise<readonly string[]> {
     const before = this.keys
     this.keys = { image: null, cover: null }
-    return Promise.resolve(before)
+    const keys = [before.image, before.cover, ...this.shown].filter((key) => key !== null)
+    this.shown.clear()
+    return Promise.resolve(keys)
+  }
+
+  unused(keys: readonly string[]): Promise<string[]> {
+    const held = new Set([this.keys.image, this.keys.cover, ...this.shown])
+    return Promise.resolve(keys.filter((key) => !held.has(key)))
   }
 }
 
@@ -65,6 +74,29 @@ describe('the pictures of a bot’s public profile (task 25.2)', () => {
     expect(await images.set(USER, BOT, BOT_IMAGE_SLOT.Image, JPEG_BASE64)).toBe(true)
     expect(store.keys.image).toBe(`bot-images/${SECOND}.jpg`)
     expect([...files.files.keys()]).toEqual([`bot-images/${SECOND}.jpg`])
+  })
+
+  it('keeps the file of a picture that was replaced for as long as a snapshot of the library shows it (I-199)', async () => {
+    const { images, files, store } = imagesOf()
+    await images.set(USER, BOT, BOT_IMAGE_SLOT.Image, JPEG_BASE64)
+    store.shown.add(`bot-images/${FIRST}.jpg`)
+
+    await images.set(USER, BOT, BOT_IMAGE_SLOT.Image, JPEG_BASE64)
+    expect([...files.files.keys()].sort()).toEqual([`bot-images/${FIRST}.jpg`, `bot-images/${SECOND}.jpg`])
+
+    // The snapshot is updated: nothing shows the first picture now, and the next look deletes it
+    store.shown.clear()
+    await images.discardUnused([`bot-images/${FIRST}.jpg`])
+    expect([...files.files.keys()]).toEqual([`bot-images/${SECOND}.jpg`])
+  })
+
+  it('keeps a file that the profile or a snapshot still shows when the library asks to delete it', async () => {
+    const { images, files, store } = imagesOf()
+    await images.set(USER, BOT, BOT_IMAGE_SLOT.Image, JPEG_BASE64)
+
+    await images.discardUnused([store.keys.image, null])
+
+    expect(files.files.size).toBe(1)
   })
 
   it('takes a cover image in the place of a cover colour', async () => {
@@ -114,6 +146,17 @@ describe('the pictures of a bot’s public profile (task 25.2)', () => {
     expect(await images.remove(USER, BOT, BOT_IMAGE_SLOT.Image)).toBe(true)
 
     expect(store.keys.image).toBeNull()
+    expect(files.files.size).toBe(0)
+  })
+
+  it('deletes the pictures of the snapshots of a bot that was deleted too', async () => {
+    const { images, files, store } = imagesOf()
+    await images.set(USER, BOT, BOT_IMAGE_SLOT.Image, JPEG_BASE64)
+    await files.put('bot-images/in-a-snapshot.jpg', JPEG, 'image/jpeg')
+    store.shown.add('bot-images/in-a-snapshot.jpg')
+
+    await images.discardOf(BOT)
+
     expect(files.files.size).toBe(0)
   })
 

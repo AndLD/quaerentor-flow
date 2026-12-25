@@ -169,6 +169,19 @@ export function PublishCard({
           void onChange({ anonymous })
         }}
       />
+      {profile.published && (
+        <div className="grid gap-1" data-testid="hide-runs">
+          <CheckField
+            label={t('hideRuns')}
+            checked={profile.hideRuns}
+            disabled={pending}
+            onChange={(hideRuns) => {
+              void onChange({ hideRuns })
+            }}
+          />
+          <p className="text-sm text-muted-foreground">{t('hideRunsHint')}</p>
+        </div>
+      )}
       {profile.anonymous ? (
         <p className="text-sm text-muted-foreground">{t('authorAnonymous')}</p>
       ) : profile.authorName === null ? (

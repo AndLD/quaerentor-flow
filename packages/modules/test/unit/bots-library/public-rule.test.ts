@@ -7,6 +7,7 @@ const PUBLIC: BotFacts = {
   blocked: false,
   review: BOT_REVIEW_STATE.None,
   anonymous: false,
+  snapshot: true,
   owner: { active: true, deleting: false, mayPublish: true, named: true }
 }
 
@@ -26,6 +27,7 @@ describe('when a bot is public (task 25.1)', () => {
     ['its user did not publish it', changed({ published: false })],
     ['it is deleted', changed({ deleted: true })],
     ['an admin blocked it', changed({ blocked: true })],
+    ['it has no snapshot that everyone reads (I-199)', changed({ snapshot: false })],
     ['it waits for a review', changed({ review: BOT_REVIEW_STATE.Waiting })],
     ['a review rejected it', changed({ review: BOT_REVIEW_STATE.Rejected })],
     ['its user may not publish', changed({ owner: { mayPublish: false } })],

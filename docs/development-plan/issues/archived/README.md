@@ -183,4 +183,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-196](./I-196.md) | Keep the secrets of a bot's data requests by name, and use them as variables anywhere in a request | Unclassified | 8 | — |
 | [I-197](./I-197.md) | A checkbox that makes a source of a bot private, and back | Unclassified | 3 | — |
 | [I-198](./I-198.md) | Limit how often one address may open the pages of the bots library | Unclassified | 2 | — |
+| [I-199](./I-199.md) | Publish a bot to the library as a snapshot, which changes only when its user presses "Update in the library" | Unclassified | 8 | — |
 <!-- issue-queue:end -->

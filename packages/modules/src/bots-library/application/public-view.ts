@@ -1,14 +1,14 @@
 import {
   API_PREFIX,
-  type BotConfiguration,
-  type CoverColor,
-  type Destination,
   type PostTemplate,
   type PublicBot,
   type PublicSettings,
-  type PublicTemplate
+  type PublicTemplate,
+  type SnapshotSettings
 } from '@quaerentor/contracts'
 import { REDACTED, secretCleaner } from '@quaerentor/kernel'
+import type { PublicSource } from '../../library/index.js'
+import type { SnapshotContent } from './snapshot-content.js'
 
 // What the public sees of a bot (task 25.1) is a list of what may be shown, written out field by field, and nothing else: a field that is
 // added to a bot's settings later is hidden until someone puts it here, and the marked-value test holds that.
@@ -109,8 +109,8 @@ function templateOf({
 }
 
 /** The settings a bot shows: its topics, words and queries, its schedule and its templates, and the sources that the library suggests. */
-export function publicSettingsOf(configuration: BotConfiguration, sources: PublicSettings['sources']): PublicSettings {
-  const { description, topics, include, schedule, timeZone, destinations } = configuration
+export function publicSettingsOf(settings: SnapshotSettings, sources: readonly PublicSource[]): PublicSettings {
+  const { description, topics, include, schedule, timeZone, templates } = settings
   return {
     gathers: publicText(description),
     topics: topics.map(({ id, name, icon, note, parts }) => ({
@@ -127,7 +127,7 @@ export function publicSettingsOf(configuration: BotConfiguration, sources: Publi
       queries: queries.map(publicText)
     })),
     schedule: { times: [...schedule.times], timeZone },
-    templates: destinations.map(({ template }: Destination) => templateOf(template)),
+    templates: templates.map(templateOf),
     sources: sources.map(({ kind, address, name }) => ({
       kind,
       address: publicAddress(address),
@@ -139,13 +139,9 @@ export function publicSettingsOf(configuration: BotConfiguration, sources: Publi
 /** What the store gives of a public bot. */
 export interface PublicBotRecord {
   readonly id: string
-  readonly name: string
-  readonly configuration: BotConfiguration
+  /** What the snapshot holds of the bot (I-199): its name, tags, description, pictures, settings and sources. */
+  readonly content: SnapshotContent
   readonly profile: {
-    readonly description: string
-    readonly imageKey: string | null
-    readonly coverImageKey: string | null
-    readonly coverColor: CoverColor | null
     readonly publishedAt: Date
     readonly anonymous: boolean
     readonly promoted: boolean
@@ -155,34 +151,24 @@ export interface PublicBotRecord {
   readonly likes: number
   /** When the newest finished run of the bot started; none before its first. */
   readonly lastRunAt: Date | null
-  readonly sources: PublicSettings['sources']
 }
 
 /** The day of a moment, at its start in UTC: the time of the day of a publishing could tie the bots that one author published together. */
 export const dayOf = (moment: Date): string => `${moment.toISOString().slice(0, 10)}T00:00:00.000Z`
 
 /** The public view of a bot: the one place that builds what an open route answers. */
-export function publicBotOf({
-  id,
-  name,
-  configuration,
-  profile,
-  author,
-  likes,
-  lastRunAt,
-  sources
-}: PublicBotRecord): PublicBot {
+export function publicBotOf({ id, content, profile, author, likes, lastRunAt }: PublicBotRecord): PublicBot {
   // An anonymous bot names nobody, and a user with no name is never named by anything else
   const authorName = profile.anonymous ? null : author.name
   return {
     id,
-    name: publicText(name),
-    tags: [...configuration.tags].map(publicText),
-    description: publicText(profile.description),
-    language: configuration.language,
-    image: profile.imageKey === null ? null : publicFilePathOf(profile.imageKey),
-    coverImage: profile.coverImageKey === null ? null : publicFilePathOf(profile.coverImageKey),
-    coverColor: profile.coverColor,
+    name: publicText(content.name),
+    tags: [...content.tags].map(publicText),
+    description: publicText(content.description),
+    language: content.settings.language,
+    image: content.imageKey === null ? null : publicFilePathOf(content.imageKey),
+    coverImage: content.coverImageKey === null ? null : publicFilePathOf(content.coverImageKey),
+    coverColor: content.coverColor,
     publishedAt: dayOf(profile.publishedAt),
     lastRunAt: lastRunAt === null ? null : dayOf(lastRunAt),
     // An anonymous bot names nobody: no name, no avatar, and so nothing that ties two bots to one author
@@ -195,6 +181,6 @@ export function publicBotOf({
         : null,
     likes,
     promoted: profile.promoted,
-    settings: publicSettingsOf(configuration, sources)
+    settings: publicSettingsOf(content.settings, content.sources)
   }
 }

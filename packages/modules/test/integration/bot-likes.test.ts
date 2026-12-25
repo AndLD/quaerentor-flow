@@ -8,6 +8,7 @@ import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-re
 import type { StoredBot } from '../../src/bots/index.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createUser } from '../support/accounts/create-user.js'
+import { seedSnapshot } from '../support/snapshots.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -60,6 +61,7 @@ describe('the likes of the bots library, in the database (task 25.5)', () => {
     await database.botProfile.create({
       data: { botId: PUBLIC, published: true, publishedAt: at, createdAt: at, updatedAt: at }
     })
+    await seedSnapshot(database, PUBLIC, { at })
   })
 
   afterAll(async () => {

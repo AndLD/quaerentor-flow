@@ -36,7 +36,7 @@ export default async function LibraryPage({
         <TagsForm bot={bot} suggested={suggested} />
       </DraftEditor>
       <LibraryProfile botId={bot.id} initial={profile} />
-      <LibraryPreview bot={preview.bot} runs={preview.runs} profile={profile} />
+      <LibraryPreview bot={preview.bot} runs={preview.runs} historyHidden={preview.historyHidden} profile={profile} />
     </div>
   )
 }

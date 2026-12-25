@@ -44,6 +44,9 @@ export function UserLibraryReviewCard({ userId }: { userId: string }): JSX.Eleme
           <p role="status" className="font-medium">
             {decision.review ? t('on') : t('off')}
           </p>
+          <p role="status" className="font-medium">
+            {decision.reviewUpdates ? t('updatesOn') : t('updatesOff')}
+          </p>
           <p data-selectable className="[overflow-wrap:anywhere]">
             {decision.basis === REVIEW_BASIS.Tags && decision.rule !== null ? (
               <>{t('byRule', { tags: decision.rule.tags.map(({ title }) => title).join(', ') })}</>

@@ -175,6 +175,8 @@ export const API_ERROR_CODE = {
   ReviewRuleTagMissing: 'review_rule_tag_missing',
   /** Other requests kept changing a bot's public profile, so that a save could not be made: it is asked again (task 25.10). */
   ProfileBusy: 'profile_busy',
+  /** A bot that is not in the bots library cannot be updated there: it is published first (I-199). */
+  BotNotPublished: 'bot_not_published',
   /** The bot was changed after the admin read it, so it is not approved on what they read: it is read again (task 25.10). */
   ReviewStale: 'review_stale',
   /** The settings of the review were changed by another admin after this page read them: the page is read again (task 25.10). */

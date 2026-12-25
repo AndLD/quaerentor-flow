@@ -9,6 +9,8 @@ import { busyOf } from './library-busy'
 export interface PublicBotPage {
   readonly bot: PublicBot
   readonly runs: readonly PublicRun[]
+  /** Its author shows no history of runs (I-199). */
+  readonly historyHidden: boolean
 }
 
 /**
@@ -35,5 +37,5 @@ export const readPublicBot = cache(async (botId: string): Promise<PublicBotPage 
       `The API answered ${String(bot.response.status)} and ${String(runs.response.status)} to the page of a bot`
     )
   }
-  return { bot: bot.data, runs: runs.data.runs }
+  return { bot: bot.data, runs: runs.data.runs, historyHidden: runs.data.hidden }
 })

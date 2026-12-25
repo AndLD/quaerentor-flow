@@ -154,6 +154,7 @@ import {
 import {
   adminBotsLibraryListSchema,
   approveLibraryBotSchema,
+  rejectLibraryBotSchema,
   adminBotsLibrarySearchSchema,
   adminLibraryBotSchema,
   libraryPlaceSchema,
@@ -1709,7 +1710,7 @@ export const API_ROUTES = {
     path: '/admin/bots-library/{botId}/preview',
     operationId: 'previewLibraryBot',
     summary:
-      'A bot that its user published as everyone would read it in the bots library, built by the same code as the public view, also while it waits for a review or was rejected, so that an admin reads what they approve; bots_library.view or bots_library.manage; 404',
+      'A bot that its user published as everyone would read it in the bots library, built by the same code as the public view from the snapshot that waits for a review (else the public one), also when the first publishing was rejected, so that an admin reads what they approve; bots_library.view or bots_library.manage; 404',
     response: publicBotSchema
   },
   previewLibraryBotRuns: {
@@ -1725,7 +1726,7 @@ export const API_ROUTES = {
     path: '/admin/bots-library/{botId}/approve',
     operationId: 'approveLibraryBot',
     summary:
-      'Approves a bot that waits (or was rejected): it is public at once and its user is told; on an approved bot that was changed since it only marks it looked at; the body says the moment the admin read the bot by (readAt of the bot), and a bot changed after it is refused; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait, 409 review_stale for a bot changed since it was read',
+      'Approves a bot that waits (or was rejected), or an update that waits: it is public at once and its user is told; on an approved bot whose snapshot was updated since with no review it only marks it looked at; the body says what the admin read (snapshotId of the bot and decidedAt of its review), and a decision on another snapshot, or after another decision, is refused; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait, 409 review_stale for a bot changed since it was read',
     body: approveLibraryBotSchema,
     response: adminLibraryBotSchema
   },
@@ -1734,8 +1735,8 @@ export const API_ROUTES = {
     path: '/admin/bots-library/{botId}/reject',
     operationId: 'rejectLibraryBot',
     summary:
-      'Rejects a bot that waits, with a reason that its user is told and may answer by changing the bot and asking again; a bot rejected already stays so; bots_library.manage; 404; 409 review_not_waiting for a bot that does not wait',
-    body: libraryReasonSchema,
+      'Rejects what waits (a first publishing, or an update, which leaves the public snapshot public), with a reason that its user is told and may answer by changing the bot and asking again; the body says what the admin read as approveLibraryBot does; a bot rejected already stays so; bots_library.manage; 404; 409 review_not_waiting for a bot that does not wait, 409 review_stale for a snapshot or a decision other than the one read',
+    body: rejectLibraryBotSchema,
     response: adminLibraryBotSchema
   },
   blockLibraryBot: {
@@ -2188,6 +2189,14 @@ export const API_ROUTES = {
     summary:
       'Changes the public profile of a bot of the signed-in user, and publishes it to the bots library or takes it out; 403 publish_refused when an admin blocked the bot or took the right to publish, 422 author_name_missing when the user has no name and the bot is not anonymous; 404',
     body: updateBotProfileSchema,
+    response: botProfileSchema
+  },
+  updateBotInLibrary: {
+    method: 'post',
+    path: '/bots/{botId}/profile/snapshot',
+    operationId: 'updateBotInLibrary',
+    summary:
+      'Updates the bot in the bots library (I-199): the snapshot that everyone reads is replaced by the bot as it is saved now, or, where an admin reads updates first, a new one waits and the public one stays public until it is approved; a newer update takes the place of the one that waits; 404; 409 bot_not_published for a bot that is not in the library, 403 publish_refused as updateBotProfile',
     response: botProfileSchema
   },
   getPublicBot: {

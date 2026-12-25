@@ -1,11 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import {
-  AVATAR_CONTENT_TYPE,
-  AVATAR_FILE_NAME,
-  BOT_IMAGE_FOLDER,
-  BOT_IMAGE_SLOT,
-  type BotImageSlot
-} from '@quaerentor/contracts'
+import { AVATAR_CONTENT_TYPE, AVATAR_FILE_NAME, BOT_IMAGE_FOLDER, type BotImageSlot } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
 import { avatarBytesOf, type FileStorage } from '../../accounts/index.js'
 import type { BotImageKeys, BotImageStore } from './bot-image-store.js'
@@ -49,7 +43,8 @@ export class BotImages {
     const key = keyOf(this.newId())
     await this.files.put(key, bytes, AVATAR_CONTENT_TYPE)
     await this.store.setKey(botId, slot, key, this.clock.now())
-    await this.discard(before[slot])
+    // The file that was replaced stays while the snapshot of the bot in the library shows it (I-199)
+    await this.discardUnused([before[slot]])
     return true
   }
 
@@ -59,14 +54,21 @@ export class BotImages {
     if (before === null) return false
     if (before[slot] === null) return true
     await this.store.setKey(botId, slot, null, this.clock.now())
-    await this.discard(before[slot])
+    await this.discardUnused([before[slot]])
     return true
   }
 
-  /** Deletes the pictures of a bot that was deleted. */
+  /** Deletes the pictures of a bot that was deleted, those of its snapshots too. */
   async discardOf(botId: string): Promise<void> {
     const keys = await this.store.clear(botId, this.clock.now())
-    await Promise.all(Object.values(BOT_IMAGE_SLOT).map((slot) => this.discard(keys[slot])))
+    await Promise.all(keys.map((key) => this.discard(key)))
+  }
+
+  /** Deletes those of the files that no profile and no snapshot shows any more: a picture that its user replaced is kept for as long as the library shows it. */
+  async discardUnused(keys: readonly BotImageKeys[BotImageSlot][]): Promise<void> {
+    const named = keys.filter((key) => key !== null)
+    if (named.length === 0) return
+    await Promise.all((await this.store.unused(named)).map((key) => this.discard(key)))
   }
 
   /** The bytes of the picture a name of the path stands for, or nothing when the name is no picture's or the file is not there. */

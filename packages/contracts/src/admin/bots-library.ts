@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BOT_REVIEW_STATE, PUBLISH_BLOCK } from '../bots-library/bots-library.js'
+import { BOT_REVIEW_STATE, libraryDifferenceSchema, PUBLISH_BLOCK } from '../bots-library/bots-library.js'
 import { tagSchema } from '../bots/tags.js'
 import { userTagSchema } from './user-tags.js'
 
@@ -29,9 +29,9 @@ export const ADMIN_BOTS_LIBRARY_SHOW = {
   Hidden: 'hidden',
   Promoted: 'promoted',
   Landing: 'landing',
-  /** The bots that wait for an admin's review before they are in the library (task 25.10). */
+  /** The bots that wait for an admin's review before they are in the library, and those whose update waits (task 25.10, I-199). */
   Waiting: 'waiting',
-  /** The approved bots that were changed since the approval (task 25.10). */
+  /** The approved bots whose snapshot was updated since the approval, with no review (task 25.10, I-199). */
   Changed: 'changed'
 } as const
 export type AdminBotsLibraryShow = (typeof ADMIN_BOTS_LIBRARY_SHOW)[keyof typeof ADMIN_BOTS_LIBRARY_SHOW]
@@ -98,8 +98,14 @@ export const adminBotReviewSchema = z.object({
   /** When the user asked to publish, and when an admin decided. */
   askedAt: z.iso.datetime().nullable(),
   decidedAt: z.iso.datetime().nullable(),
-  /** The bot was approved and has been changed since: its settings, its name or its public profile (a change shows at once). */
-  changedSinceApproval: z.boolean()
+  /** The bot was approved and its snapshot was updated since, with no review (the update shows at once, I-199). */
+  changedSinceApproval: z.boolean(),
+  /**
+   * An update waits (or a bot published again): the snapshot that waits is what the preview shows, and the public one stays public. `differences` is
+   * what it differs in from the public one, none for a first publishing.
+   */
+  waitingAt: z.iso.datetime().nullable(),
+  differences: z.array(libraryDifferenceSchema)
 })
 export type AdminBotReview = z.infer<typeof adminBotReviewSchema>
 
@@ -126,8 +132,11 @@ export const adminLibraryBotSchema = z.object({
   copies: z.int().nonnegative(),
   copiers: z.int().nonnegative(),
   review: adminBotReviewSchema,
-  /** When the service read the bot for this answer: an approval says it back, and is refused if the bot changed after it (task 25.10). */
-  readAt: z.iso.datetime()
+  /**
+   * The snapshot that the admin reads and decides on: the one that waits, else the public one; none for a bot with neither. A decision says it back, and is
+   * refused when it is another by then (task 25.10, I-199).
+   */
+  snapshotId: z.uuid().nullable()
 })
 
 /** What the library holds, in figures: the bots in each state, and the sums of the counts of the public ones. */
@@ -159,9 +168,26 @@ export const libraryReasonSchema = z.strictObject({
   reason: z.string().trim().min(1).max(LONGEST_LIBRARY_REASON)
 })
 
-/** An approval, with the moment of the answer that the admin read the bot by (`readAt` of the bot): a bot changed after it is not approved unseen. */
-export const approveLibraryBotSchema = z.strictObject({ seen: z.iso.datetime() })
-export type ApproveLibraryBot = z.infer<typeof approveLibraryBotSchema>
+/**
+ * What the admin read of a bot, which a decision on it says back (I-199): the snapshot (`snapshotId` of the bot) and when the last decision on it was made
+ * (`decidedAt` of its review, none while there was none). A decision is refused when either is another by then, so that a snapshot that was made, or a
+ * decision that another admin made, after the admin read the bot is never approved or rejected unread.
+ */
+export const readLibraryBotSchema = z.strictObject({
+  snapshotId: z.uuid().nullable(),
+  decidedAt: z.iso.datetime().nullable()
+})
+export type ReadLibraryBot = z.infer<typeof readLibraryBotSchema>
+
+/** An approval of what was read. */
+export const approveLibraryBotSchema = readLibraryBotSchema
+export type ApproveLibraryBot = ReadLibraryBot
+
+/** A rejection of what was read, with the reason that the user reads. */
+export const rejectLibraryBotSchema = readLibraryBotSchema.extend({
+  reason: z.string().trim().min(1).max(LONGEST_LIBRARY_REASON)
+})
+export type RejectLibraryBot = z.infer<typeof rejectLibraryBotSchema>
 
 /** A place among the promoted or on the landing page. */
 export const libraryPlaceSchema = z.strictObject({ order: z.int().min(1).max(HIGHEST_LIBRARY_PLACE) })

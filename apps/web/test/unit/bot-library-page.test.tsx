@@ -38,6 +38,8 @@ const profile = (rest: Partial<BotProfile> = {}): BotProfile => ({
   blockedBy: null,
   authorName: 'Ann Smith',
   imagesAvailable: true,
+  hideRuns: false,
+  snapshot: { publicAt: null, waitingAt: null, differences: [], rejectedReason: null, hiddenRuns: 0 },
   ...rest
 })
 const press = (name: string | RegExp): void => {
