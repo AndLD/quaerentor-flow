@@ -2318,3 +2318,28 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-25 06:22 — decision D0: wave 27 done; wave 28 next
 - **Usage after:** 5-hour 5% (resets 2026-12-25T09:00:00Z) · weekly 72% (resets 2026-12-29T07:00:00Z); the wave used 11% of the week
 - **Worktrees:** 5 removed, none kept, 34.7 GB free; that of 25.5 is cleared after this record
+
+### 2026-12-25 06:23 — decision D0: wave 28 started: I-190, I-191, 25.8, 25.10
+- **Units:** I-190, I-191, 25.8, 25.10, the sessions held since 2026-12-24, released by a message, on the owner's word ("Do not ask for my approve, run next waves on your own")
+- **Gate:** GO, 4 of 4 fit: 28.1% of the 5-hour window and 4.1% of the week in all, with the safety factor · **Usage before:** 5-hour 5% (resets 2026-12-25T09:00:00Z) · weekly 72% (resets 2026-12-29T07:00:00Z)
+- **Worktrees:** that of 25.5 removed, 33.9 GB free
+
+### 2026-12-25 06:23 — step 10b started
+- **Unit:** I-190
+- **Executor:** session · **Worker:** `local_22c85fe8-8270-4199-b3e1-507ebbeab577` (f6-r28-i-190) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 28
+
+### 2026-12-25 06:23 — step 10b started
+- **Unit:** I-191
+- **Executor:** session · **Worker:** `local_0bd33bf0-362b-43c9-9c78-2e7e4e7d7837` (f6-r28-i-191) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 28
+
+### 2026-12-25 06:23 — step 10b started
+- **Unit:** 25.8
+- **Executor:** session · **Worker:** `local_1158df81-1f3d-42f0-b353-0affa893755e` (f6-r28-25-8) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 28
+
+### 2026-12-25 06:23 — step 10b started
+- **Unit:** 25.10
+- **Executor:** session · **Worker:** `local_4d3b22a9-f2c1-47b8-9b43-5e97a1c1cfbe` (f6-r28-25-10) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 28
