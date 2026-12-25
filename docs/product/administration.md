@@ -213,7 +213,7 @@ cabinet ([a user's bot](./bots.md#the-runs)).
 - **Clear a run** ([below](#clearing-a-run)).
 - **Pause and resume** a bot, change its schedule, and **run it now**, as its user can.
 - **The sources of a bot's search:** on the bot's page, each source of its search (the web search, Google News, the feeds of outlets) is switched
-  on or off with `library.manage`. It is a new version of the bot's settings, saved as its owner's, so that a run reads it at once and the owner
+  on or off with `library.manage`. It is a new version of the bot's settings, saved as its owner's and marked as an admin's, so that a run reads it at once and the owner
   sees it in their own page.
 - **The outlets** of the library, on the page Search (`library.manage` or `outlets.manage` opens it): a search by a part of the domain, which of
   them by their feed (any, with, without, whose feed does not answer), and for each its state, the bots that use it, the runs that kept its items,

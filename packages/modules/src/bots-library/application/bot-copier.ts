@@ -1,4 +1,4 @@
-import { COPY_LIMIT, type CopiedBot, type CopyCheck, type CopyLimit } from '@quaerentor/contracts'
+import { COPY_LIMIT, type CopiedBot, type CopyCheck, type CopyLimit, VERSION_AUTHOR } from '@quaerentor/contracts'
 import { type Clock, failed, type Limit, type Result, succeeded } from '@quaerentor/kernel'
 import { randomUUID } from 'node:crypto'
 import type { BotOwner, Bots, LimitBreach } from '../../bots/index.js'
@@ -35,7 +35,7 @@ const breachOf = (limit: CopyLimit, needed: number, allowed: Limit): Breach | nu
 export class BotCopier {
   constructor(
     private readonly library: Pick<BotsLibrary, 'publicBot'>,
-    private readonly bots: Pick<Bots, 'createCopy' | 'read'>,
+    private readonly bots: Pick<Bots, 'createCopy' | 'read' | 'recordSources'>,
     private readonly limits: Pick<UserLimits, 'usageOf'>,
     private readonly sources: Pick<CopiedSources, 'entriesOf' | 'attach'>,
     private readonly store: CopyStore,
@@ -86,6 +86,8 @@ export class BotCopier {
     const at = this.clock.now()
     // Both are idempotent: a press that finds the first one's bot finishes what the first did not
     await this.sources.attach(id, entries, at)
+    // The sites that the copy took are in its first version (I-202)
+    await this.bots.recordSources(id, VERSION_AUTHOR.User, { into: 'first' })
     await this.store.record({ copyBotId: id, sourceBotId: botId, userId: owner.id, createdAt: at })
     return succeeded({ botId: id })
   }

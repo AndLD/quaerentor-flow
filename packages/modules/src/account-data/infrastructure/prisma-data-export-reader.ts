@@ -1,3 +1,4 @@
+import { storedSourcesOf } from '../../bot-versions/index.js'
 import { DATA_EXPORT_FORMAT, type DataExport, UNLIMITED } from '@quaerentor/contracts'
 import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
@@ -241,10 +242,13 @@ export class PrismaDataExportReader implements DataExportReader {
             createdAt: iso(bot.createdAt),
             updatedAt: iso(bot.updatedAt),
             deletedAt: isoOrNull(bot.deletedAt),
-            versions: bot.versions.map(({ version, createdAt, configuration }) => ({
+            versions: bot.versions.map(({ version, createdAt, configuration, author, sources, changes }) => ({
               version,
               createdAt: iso(createdAt),
-              configuration: configuration
+              configuration: configuration,
+              author,
+              sources: storedSourcesOf(sources),
+              changes
             })),
             ...(bot.draft && {
               draft: {

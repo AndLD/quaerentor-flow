@@ -1,5 +1,6 @@
 import {
   type AddBotSource,
+  type AutomaticSources,
   type BotConfiguration,
   botConfigurationSchema,
   type BotSource,
@@ -12,7 +13,8 @@ import {
   type RemoveBotSource,
   type Source,
   SOURCE_KIND,
-  TRY_SETTINGS
+  TRY_SETTINGS,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
 import { type Clock, failed, isOfRussia, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
 import {
@@ -68,7 +70,7 @@ const rssSourcesOf = (bot: StoredBot): RssSource[] => bot.configuration.sources.
  */
 export class BotLibrary {
   constructor(
-    private readonly bots: Pick<Bots, 'read' | 'update'>,
+    private readonly bots: Pick<Bots, 'read' | 'update' | 'recordSources' | 'automaticSources'>,
     private readonly drafts: Pick<BotDrafts, 'settingsOfRun' | 'saveCurrent'>,
     private readonly library: Pick<Library, 'add' | 'visibleTo'>,
     private readonly repository: LibraryRepository,
@@ -86,6 +88,11 @@ export class BotLibrary {
     if (!bot.ok) return bot
     const uses = await this.repository.usesOf(botId)
     return succeeded([...(await this.feedsOf(owner.id, bot.value, uses)), ...sitesOf(owner.id, uses)])
+  }
+
+  /** The sites that the service added or took away by itself, by the runs of the bot, version by version (I-202). */
+  async automaticSourcesOf(owner: BotOwner, botId: string): Promise<AutomaticSources | null> {
+    return this.bots.automaticSources(owner, botId)
   }
 
   /** Adds a source of the library, or one of the user's own, to a bot. */
@@ -106,6 +113,8 @@ export class BotLibrary {
     }
     // One row of its own, never the whole set over: two additions at once both stay
     await this.repository.addUse(botId, entry.value.id, this.clock.now())
+    // A site added by hand is a change of the user, a version of the bot (I-202)
+    await this.bots.recordSources(botId, VERSION_AUTHOR.User)
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -129,6 +138,8 @@ export class BotLibrary {
     const { entry } = found.value
     if (isPrivate) await this.keep(owner.id, botId, entry)
     else await this.release(owner.id, botId, entry)
+    // The mark of a source set or taken away is a change of the user, a version of the bot (I-202)
+    await this.bots.recordSources(botId, VERSION_AUTHOR.User)
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -154,6 +165,8 @@ export class BotLibrary {
           .filter(({ entry }) => entry.kind === kind && entry.address === address)
           .map(({ entry }) => entry.id)
     await this.repository.stopUsing(botId, taken)
+    // A site taken away by hand is a change of the user, a version of the bot (I-202)
+    await this.bots.recordSources(botId, VERSION_AUTHOR.User)
     return this.sourcesOf(owner, botId, inDraft)
   }
 

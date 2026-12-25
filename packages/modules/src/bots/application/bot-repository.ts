@@ -1,7 +1,7 @@
-import type { BotConfiguration, BotState, Limit, PauseReason } from '@quaerentor/contracts'
+import type { BotConfiguration, BotState, Limit, PauseReason, VersionAuthor } from '@quaerentor/contracts'
 import type { ScheduledBot } from './bot-schedules.js'
 import type { KeptBot } from './bot-retention.js'
-import type { BotFailure, ListedBot, StoredBot } from './stored-bot.js'
+import type { AutomaticVersion, BotFailure, ListedBot, StoredBot } from './stored-bot.js'
 
 /** The store of the bots; every query is of one user's bots that are not deleted. */
 export interface BotRepository {
@@ -12,7 +12,10 @@ export interface BotRepository {
   create(bot: StoredBot, allowed: Limit): Promise<boolean>
   list(userId: string): Promise<ListedBot[]>
   find(userId: string, botId: string): Promise<StoredBot | null>
-  /** Saves the next version over `version` only if it is still the newest; the bot keeps its name when none is given. */
+  /**
+   * Saves the next version over `version`: it is still the newest, or every version since is the service's own (I-202). The bot keeps its name when none is
+   * given. A save that changes nothing (the settings, the name or the sources beside them) makes no version, and gives the bot as it is.
+   */
   saveVersion(
     userId: string,
     botId: string,
@@ -21,11 +24,13 @@ export interface BotRepository {
       readonly name?: string | undefined
       readonly configuration: BotConfiguration
       readonly at: Date
+      /** Who saves: the user (by default), or an admin in the user's name. */
+      readonly author?: VersionAuthor
       /** The draft this save publishes, by its revision: it is deleted in the same transaction, and the save is refused (`draft-stale`) when it has changed since. */
       readonly draftRevision?: number | undefined
     }
   ): Promise<StoredBot | BotFailure>
-  /** Changes a bot's name only, whatever its version; nothing when the user has no such bot. */
+  /** Changes a bot's name, as a version of its own when the name is another; nothing when the user has no such bot. */
   rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null>
   /** Marks a bot deleted; false when the user has no such bot. */
   delete(userId: string, botId: string, at: Date): Promise<boolean>
@@ -45,6 +50,20 @@ export interface BotRepository {
   keptBots(): Promise<KeptBot[]>
   /** The schedules of the active bots of every user. */
   activeSchedules(): Promise<ScheduledBot[]>
+  /**
+   * Makes the sources the bot's set of the library says now the sources of its newest version, as a version of their own when they differ (I-202); `into`
+   * puts them into the first version of a bot that has no other. Nothing when the bot is gone or its sources are the same.
+   */
+  recordSources(
+    botId: string,
+    change: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
+  ): Promise<boolean>
+  /** The newest versions that the service made by itself because the sources of the bot changed, with what each added and took away (I-202). */
+  automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]>
+  /** Whether what was read of a bot at `version` still holds: every version after it is the service's own or changed nothing of the settings (a site by hand, a name, the public profile), I-202. */
+  settingsUnchangedSince(botId: string, version: number): Promise<boolean>
+  /** Whether every version of a bot after `version` was made by the service by itself, so that what was read at `version` still holds (I-202). */
+  onlyAutomaticSince(botId: string, version: number): Promise<boolean>
   /** A version of a bot's configuration, whatever was saved after it; nothing when there is no such version. */
   configurationOf(botId: string, version: number): Promise<BotConfiguration | null>
 }

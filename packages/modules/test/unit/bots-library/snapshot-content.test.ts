@@ -58,10 +58,11 @@ describe('what the public sees of a bot, in a snapshot (I-199)', () => {
   })
 
   it('has one fingerprint expression over the same fields, so that the runs and the snapshot say the same', () => {
-    const sql = fingerprintSql('v.configuration')
+    const sql = fingerprintSql('v.configuration', 'v.sources')
 
     for (const key of SNAPSHOT_SETTING_KEYS) expect(sql).toContain(`'${key}', v.configuration->'${key}'`)
     expect(sql).toContain("'templates'")
+    expect(sql).toContain("'sites', coalesce(v.sources")
     for (const hidden of ['tags', 'reviewRules', 'reviewBeforePublishing', "->'channel'"]) {
       expect(sql).not.toContain(hidden)
     }

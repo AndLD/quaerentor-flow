@@ -329,6 +329,10 @@ describe('the copy of a public bot (task 25.6)', () => {
     ])
     const uses = await database.libraryUse.findMany({ where: { botId: result.value.botId }, select: { entryId: true } })
     expect(uses.map(({ entryId }) => entryId).sort()).toEqual([shownFeed.id, shownSite.id, pending.id].sort())
+    // The sites that the copy took are in its first version, which is its only one (I-202)
+    const versions = await database.botVersion.findMany({ where: { botId: result.value.botId } })
+    expect(versions.map(({ version, author }) => [version, author])).toEqual([[1, 'user']])
+    expect(versions[0]?.sources).toEqual([{ kind: shownSite.kind, address: shownSite.address, private: false }])
   })
 
   it('keeps a source that its user marked private in the snapshot until the update, counts the change as a difference, and leaves it out after (I-197, I-199)', async () => {

@@ -21,7 +21,7 @@ export const RUN_IS_SHOWN_SQL = Prisma.raw(`(
 /** The version the post of a run was last written again for, as SQL. */
 export const POST_VERSION_SQL = Prisma.raw(POST_VERSION)
 
-const FINGERPRINT = Prisma.raw(fingerprintSql('v.configuration'))
+const FINGERPRINT = Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))
 
 /** The versions of the bots whose settings were published: a version whose fingerprint a public or an earlier snapshot of the bot holds, or `extra`. */
 export const shownVersions = (botIds: readonly string[], extra: string | null): Prisma.Sql => Prisma.sql`

@@ -17,6 +17,7 @@ import {
   type AddBotSource,
   addBotSourceSchema,
   API_ERROR_CODE,
+  type AutomaticSources,
   type BotSource,
   type BotSourceList,
   FEED_STATE,
@@ -101,6 +102,13 @@ export class LibraryController {
     return this.library
       .catalog(user.id)
       .then((entries) => ({ sources: entries.map((entry) => sourceOf(user.id, entry)) }))
+  }
+
+  @Get('bots/:botId/sources/automatic')
+  async automatic(@CurrentUser() user: User, @Param('botId') botId: string): Promise<AutomaticSources> {
+    const changes = await this.library.automaticSourcesOf(user, botId)
+    if (changes === null) throw new NotFoundException('No such bot')
+    return changes
   }
 
   @Get('bots/:botId/sources')

@@ -1,3 +1,4 @@
+import { VERSION_AUTHOR } from '@quaerentor/contracts'
 import {
   FINISHED_RUN_STATES,
   LIBRARY_KIND,
@@ -7,6 +8,7 @@ import {
   type RunState,
   type RunTrigger
 } from '@quaerentor/kernel'
+import { reconcileSources } from '../../bot-versions/index.js'
 import type { Database } from '../../database/index.js'
 import { Prisma } from '../../generated/prisma/client.js'
 import { KEPT_FATES } from '../../runs/index.js'
@@ -140,6 +142,9 @@ export class PrismaRunEraser implements RunEraser {
     const removed = await transaction.libraryUse.deleteMany({
       where: { botId, foundByRun: runId, entryId: { in: outlets.goes.map(({ entryId }) => entryId) } }
     })
+    // The sites that the erased run had found are an automatic change of the bot: a version of its own (I-202), written under the same hold of the bot's row
+    if (removed.count > 0)
+      await reconcileSources(transaction, botId, { author: VERSION_AUTHOR.Service, at: new Date() })
     // An outlet that stays is the bot's own now
     await transaction.libraryUse.updateMany({ where: { botId, foundByRun: runId }, data: { foundByRun: null } })
     const posts = await transaction.writtenPost.deleteMany({ where: { runId } })

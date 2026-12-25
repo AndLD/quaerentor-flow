@@ -2085,6 +2085,14 @@
         "russia_kept": "“Leave out media from Russia” was turned off"
       }
     },
+    "automaticSources": {
+      "title": "Sources added automatically",
+      "lead": "The runs of this bot found these sites and added them to its sources, which made a new version of the bot each time. A site that an erased run had found is taken away the same way.",
+      "version": "Version {version}, {date}",
+      "added": "{count, plural, one {Site added} other {Sites added}}: {sites}",
+      "removed": "{count, plural, one {Site taken away} other {Sites taken away}}: {sites}",
+      "run": "The run that found them"
+    },
     "russia": {
       "label": "Leave out media from Russia",
       "reason": "Google News in Russian also shows media from Russia. Because of the war, Ukraine blocks access to many of them. Turn this on to keep all media from Russia out of your posts.",

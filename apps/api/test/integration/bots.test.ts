@@ -141,7 +141,10 @@ describe("the API's bots", () => {
     expect(await database.botVersion.count({ where: { botId: bot.id } })).toBe(2)
 
     // An editor's save gives no name: the bot keeps the one it has
-    const edited = await call(ANN, 'PUT', `/bots/${bot.id}`, { version: 2, configuration: changed })
+    const edited = await call(ANN, 'PUT', `/bots/${bot.id}`, {
+      version: 2,
+      configuration: { ...changed, itemLimit: 7 }
+    })
     expect(botSchema.parse(edited.body)).toMatchObject({ name: 'Renamed', version: 3 })
   })
 
@@ -165,7 +168,7 @@ describe("the API's bots", () => {
     expect((await call(null, 'POST', '/post-previews', body)).status).toBe(401)
   })
 
-  it('renames a bot without a new version, and tells it in the list', async () => {
+  it('renames a bot as a version of its own with the settings it had, and tells it in the list', async () => {
     const bot = await create(ANN)
     now = new Date('2026-12-12T11:00:00Z')
 
@@ -173,11 +176,14 @@ describe("the API's bots", () => {
 
     expect(botSchema.parse(renamed.body)).toMatchObject({
       name: 'Daily news',
-      version: 1,
+      version: 2,
       updatedAt: now.toISOString(),
       configuration: bot.configuration
     })
-    expect(await database.botVersion.count({ where: { botId: bot.id } })).toBe(1)
+    expect(await database.botVersion.count({ where: { botId: bot.id } })).toBe(2)
+    // The same name again is no change: it makes no version
+    await call(ANN, 'PATCH', `/bots/${bot.id}`, { name: 'Daily news' })
+    expect(await database.botVersion.count({ where: { botId: bot.id } })).toBe(2)
     expect(botListSchema.parse((await call(ANN, 'GET', '/bots')).body).bots).toMatchObject([{ name: 'Daily news' }])
     expect((await call(ANN, 'PATCH', `/bots/${bot.id}`, { name: ' ' })).status).toBe(400)
     expect((await call(ANN, 'PATCH', `/bots/${bot.id}`, { name: 'x', version: 1 })).status).toBe(400)

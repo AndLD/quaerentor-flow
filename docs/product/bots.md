@@ -30,8 +30,16 @@ Everything the owner's files held in the first version is part of a bot: the top
 the template, the schedule, the retention period, the channels and the sources.
 
 - The counts of topics and of fixed items are per bot, and come from the plan; a topic has at most **5 queries**.
-- Every save of the configuration makes a new version of it. A run uses the configuration as it was when the run started, whatever is saved
-  during it.
+- **A version** comes when something changes in what the bot does or in what its public page shows (I-202). It says who made it: the user, an
+  admin (who switched a source of the bot), or the service by itself (the sites that the bot's runs found, or those an erased run took away), and
+  it holds the sources beside the settings: the bot's sites, chosen or found, and its feeds that are private. A version is made by a change of the
+  settings, a channel added or removed, a feed added or removed, a site added or removed by hand, the mark "private" of a source, a new name, and
+  a new description, image or cover of the public page; **none** is made by a save with nothing changed, a draft that is not published, a new key
+  or token, a pause or a resume, publishing or taking the bot out, being anonymous, hiding the history, the updates by themselves, likes, a
+  promotion or a block. The sites that one run finds are one version, made by the service, and such a version never stands in the user's way: a draft
+  made over an older version is not "behind", and a save from a page that was open still holds, when only such versions came in between, and
+  versions that changed no setting (a site by hand, a new name, the public profile) are no more in its way.
+  A run uses the configuration as it was when the run started, whatever is saved during it.
 - **Settings that this version of the service cannot read.** The service reads the settings it stored by its own rules. A field that a *newer*
   version saved and this one does not know (as after the service went back to the older version) is left out in reading and logged: the bot goes
   on, and its next save drops the field. A *value* that this version does not know (a language, a blocked ending written in a new way) cannot

@@ -29,6 +29,7 @@ export {
   type BotFailure,
   type BotOverview,
   type BotSummary,
+  type AutomaticVersion,
   type ListedBot,
   type LimitBreach,
   type StoredBot,

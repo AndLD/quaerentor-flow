@@ -87,7 +87,7 @@ describe('the repository of the bots', () => {
     ])
   })
 
-  it('renames a bot of the user only, keeping its version, and lists the schedule of the newest version', async () => {
+  it('renames a bot of the user only, as a version of its own with the settings it had, and lists the schedule of the newest version', async () => {
     const id = '00000000-0000-4000-8000-0000000000b1'
     await bots.create(bot(id), 10)
     await bots.saveVersion(ANN, id, {
@@ -98,9 +98,20 @@ describe('the repository of the bots', () => {
     })
 
     expect(await bots.rename(BOB, id, 'Mine', later)).toBeNull()
-    expect(await bots.rename(ANN, id, 'Daily', later)).toMatchObject({ name: 'Daily', version: 2, updatedAt: later })
+    expect(await bots.rename(ANN, id, 'Daily', later)).toMatchObject({ name: 'Daily', version: 3, updatedAt: later })
+    expect(await bots.rename(ANN, id, 'Daily', later)).toMatchObject({ version: 3 })
     expect(await bots.list(ANN)).toMatchObject([{ name: 'Daily', times: ['09:00'] }])
-    expect(await database.botVersion.count({ where: { botId: id } })).toBe(2)
+    expect(
+      await database.botVersion.findMany({
+        where: { botId: id },
+        orderBy: { version: 'asc' },
+        select: { version: true, author: true, changes: true }
+      })
+    ).toEqual([
+      { version: 1, author: 'user', changes: [] },
+      { version: 2, author: 'user', changes: ['settings'] },
+      { version: 3, author: 'user', changes: ['name'] }
+    ])
   })
 
   it('marks a bot deleted, keeping its versions, and a paused bot reads as paused', async () => {

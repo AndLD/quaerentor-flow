@@ -336,6 +336,70 @@ describe("the outlets that a bot's runs find", () => {
     expect(await active.activeOf(botId)).toEqual([])
   })
 
+  it('make one version of the bot by the service for the sites that one run found, naming the run, and none when a run finds none (I-202)', async () => {
+    await createBot({ outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: false, neverAdd: [] } })
+    const first = await runThatKept(['b.example', 'a.example'])
+    await outlets.update(first)
+
+    const newest = await database.botVersion.findMany({ where: { botId }, orderBy: { version: 'asc' } })
+    expect(newest.map(({ version, author, changes }) => [version, author, changes])).toEqual([
+      [1, 'user', []],
+      [2, 'service', ['sources']]
+    ])
+    expect(newest[1]?.sources).toEqual([
+      { kind: 'outlet', address: 'a.example', private: false },
+      { kind: 'outlet', address: 'b.example', private: false }
+    ])
+    expect(newest[1]?.sourcesChange).toMatchObject({
+      added: [
+        { address: 'a.example', runId: first },
+        { address: 'b.example', runId: first }
+      ],
+      removed: []
+    })
+    // The cabinet names the run that found them
+    const repository = new PrismaBotRepository(database)
+    expect((await repository.automaticVersions(botId, 5))[0]?.change.added.map(({ runId }) => runId)).toEqual([
+      first,
+      first
+    ])
+    // The run that found them was made without them, and the version it took is the first
+    expect((await database.run.findUniqueOrThrow({ where: { id: first } })).botVersion).toBe(1)
+
+    // A run that finds nothing new leaves the bot as it is; one that finds a site makes the next version
+    await outlets.update(await runThatKept(['a.example']))
+    expect(await database.botVersion.count({ where: { botId } })).toBe(2)
+    const third = await runThatKept(['c.example'])
+    await outlets.update(third)
+    expect(
+      (await database.botVersion.findMany({ where: { botId }, orderBy: { version: 'asc' } })).map(
+        ({ author }) => author
+      )
+    ).toEqual(['user', 'service', 'service'])
+    expect((await database.bot.findUniqueOrThrow({ where: { id: botId } })).version).toBe(3)
+    expect((await database.run.findUniqueOrThrow({ where: { id: third } })).botVersion).toBe(2)
+  })
+
+  it('make a version for each of two runs that end at once, and leave the sites of both in the newest one (I-202)', async () => {
+    await createBot({ outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: false, neverAdd: [] } })
+    const first = await runThatKept(['one.example'])
+    const second = await runThatKept(['two.example'])
+
+    await Promise.all([outlets.update(first), outlets.update(second)])
+
+    const newest = await database.botVersion.findFirstOrThrow({ where: { botId }, orderBy: { version: 'desc' } })
+    expect(newest.sources).toEqual([
+      { kind: 'outlet', address: 'one.example', private: false },
+      { kind: 'outlet', address: 'two.example', private: false }
+    ])
+    // The sites are those that the runs of the bot kept, so the first update to run may add both; each is named with a run that ended
+    const found = (await database.botVersion.findMany({ where: { botId, author: 'service' } })).flatMap(
+      (version) => (version.sourcesChange as { added: { address: string; runId: string }[] }).added
+    )
+    expect(found.map(({ address }) => address).sort()).toEqual(['one.example', 'two.example'])
+    for (const { runId } of found) expect([first, second]).toContain(runId)
+  })
+
   it('are none of a run that is not there', async () => {
     await outlets.update(randomUUID())
     expect(await database.libraryEntry.count()).toBe(0)
