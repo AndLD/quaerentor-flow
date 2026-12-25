@@ -2,13 +2,16 @@
 
 # Flow 6 — what the next orchestrator needs beside the log
 
-Written on 2026-12-23, when the flow was paused to go on from another account. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
+Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-25 for the same reason. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
 read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from `npm run --silent flow-waves -- 6`. Take a line out when it is settled; delete the file when the flow ends.
 
 ## How the owner wants the flow run
 
 - **By waves**, with wide rows ([run-flow-waves](../../engineering/procedures/run-flow-waves.md)). "Continue flow 6" goes on in that mode.
-- **Start workers without asking**, as sessions of the app; the command line only when the app refuses one, logged as a D0. The app refuses a start on a turn that an automated event began.
+- **Start workers without asking**, as sessions of the app; the command line only when the app refuses one, logged as a D0. The app refuses a start on a turn that an automated event began, and auto mode
+  has denied some starts by the command line, which are then not tried another way. What works: on a turn begun by the owner's message, start the sessions of the later rows too, each told to answer "Ready" and to wait for a message
+  that starts with "Go:", and release them by a message on any turn. A held session has its whole brief from the start; "Go:" adds only the facts of the moment.
+- **Usage** is counted for each account: the week of account 1 stood at 80% on 2026-12-25 and says nothing of account 2. The two rows left are 33 SP; a point took about half a percent of a week on the plan Pro.
 - **A worker reports once, at its end.** Its worktree is cleared after its row; an env file in it never keeps it.
 - **Production's values** are all in `deploy/service/.env.flow-6` of the owner's main checkout. No agent reads that file unless the owner allows the exact command, and none asks the owner for the values again. A task that adds a
   setting first compares its name with the [owner's list](../../operations/owner-preparation.md): 14.5 and 14.12 invented names and cost I-155 and I-162.
@@ -20,22 +23,42 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - The units that run at the same time, and that conflicts in shared files are expected: merge `origin/develop`, resolve, `npm ci`, push; never wait for another unit.
 - Node 24 in every shell; first `npm ci`, `npm run generate -w packages/modules`, `npm run build`. The push hook needs Docker and runs every workspace's tests: group the pushes, and never run two full test runs at once.
-- A new migration comes after the newest one on `develop` (`20261231210000_bots_library` before row 26, whose units have stamps up to `20270101020000`; give each unit of a row a stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
+- A new migration comes after the newest one on `develop` (`20270101050000_bots_library_review` on 2026-12-25; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
 - Prettier runs from the repository's root. `harness plan summary` also rewrites links in three `apps/*/README.md` and may touch `14.4.log.md`: revert that part.
 - A change that touches secrets, sign-in, sessions or permissions is read by one Opus reviewer before its merge. An admin route that changes something is `@Audited`. What a user or an admin sees leaves a fragment in `changelog.d`.
 - Changed pages are checked at 360 px and on the desktop, in the three languages; `apps/web/e2e/phone-width.spec.ts` fails for a new page with no visit in it. The web's typecheck, lint and build make the types of the API client (I-175); `npm run generate:api-client` does it by hand.
 - "You build ONE id only, <id>, of step 10b; the other ids are other workers'", since the prompt of the step lists all of its ids. One integration test of the notices fails now and then by chance (I-178): push again, never skip the hook.
 - Docker is started when off and never quit by a worker; the owner's local service, its images and its volumes are not touched, and the compose file is never built. The VM of `0.1.1` is never stopped, cleared or reused.
 - Commit and push each working part, with the log's next step exact.
+- Before a push, read the machine's load and wait while it is above 25, for up to 10 minutes: with several workers the hook's tests run out of time and fail though they pass alone. Stop the test servers that your end-to-end runs started.
+- In auto mode the app refuses the CI auto-fix (`set_monitor`): go on without it, turn on `gh pr merge <n> --auto --squash` after the last push, and see the pull request merged. A refused permission is not got around; it is said in the report.
+- Never `--no-verify`, never git's hooks pointed elsewhere, no force-push, no attribution lines in commits or pull requests.
+- `playwright.config.ts` matches `bots-library\.spec\.ts` unanchored: a spec whose name ends so joins the chain of the public library, whose two projects run one after the other.
 - The auto-merge is turned on after the last push, when the pull request's head is the branch's last commit; never on the claim, whose empty commit is green at once (#606 merged without its fix).
 - A push with media may fail with HTTP 400: `git -c http.postBuffer=524288000 push` (14.2).
 
+## The orchestrator's own ways
+
+- **A record** is made in a worktree of its own, on a fresh branch from `origin/develop`, documents only, one pull request for a row: its starts are logged at once in the branch, and it is pushed when the row is done. After its squash merge the next branch starts from `origin/develop` again.
+- **A merge is checked** by comparing the merge commit with the pull request's head (`git diff --shortstat` of the two is empty) and by its checks; then the unit's end is logged and what it leaves for the note of the release goes into this file.
+- **The log's times** are read from the clock at the moment of writing. After the unit's end the worktrees are cleared by `npm run --silent worktrees-clear -- <paths>`, never that of a held session.
+- **Production is read** by `ssh -o BatchMode=yes -i ~/.ssh/quaerentor-production ubuntu@quaerentor.dpdns.org` and by selects through `podman exec -i -w /app quaerentor-server-api-1 node -` with `pg`; never an email, a token, a key or a channel is printed, and nothing is changed without the owner's word.
+
+## The cut of `0.2.8`: what the worker's brief says beside `harness flow prompt 6 10c`
+
+- A worktree of its own, the branch `release/0.2.8` from `origin/develop` after a fetch. Read the procedure `release`, `docs/operations/releasing.md` and the note of `0.2.7`, whose form and three readers this one follows; the release is a big one. If `origin/main` holds commits that `develop` lacks, merge it into the release branch; nothing else but fixes is merged there.
+- The note is written against the code and not only the fragments; it settles every point of the part below, each checked and not assumed, and what an existing user notices at once (everyone accepts the legal texts again). A fragment that is out of date is corrected.
+- `SEARCH_INDEXING` and `SUPPORT_URL` stay unset; the samples of the landing page are written by hand and block nothing. The worker runs nothing on production or in AWS and opens no env file but `.env.example`.
+- The worker opens the release pull request into `main`, ready, waits for its checks in the foreground and reports once. It never merges, never turns on auto-merge there, never tags.
+- **Then the orchestrator:** checks the note against the changes, reads production's legal versions once more, syncs the values by `deploy/sync-github-env.mjs` with `--exclude SUPPORT_URL` (a dry run first, names only), merges by a merge commit between two scheduled runs (`0.1.1` at 07:00 and 19:00, the service's bots at 16:00, 20:07 and 21:09, the time of Kyiv), tags from a worktree with `npm ci` and `generate` done, watches the deployment, brings `main` back into `develop` from a branch of its own by a merge commit, and looks at the first runs.
+
 ## `0.2.8`, planned with the owner on 2026-12-24
 
+- **Read the entries of 2026-12-25 in the log,** from the stop at 09:28 on: the owner's decisions on the bots library, which I-193 to I-199 hold. The owner calls the two rows left "the first wave" and "the second wave"; in the map they are rows 30 and 31.
 - **Two words of the owner are waited for:** to start the two rows I-196, I-197, I-198, I-199 and I-193, I-194, I-195 ("Do not start fixes on you own", 2026-12-25), and then that `0.2.8` is complete, before its cut (10c). Rows 25 to 29 are done; the owner may add more points before either.
 - **Keep to a few big releases** (the owner): what is found goes into the open release, and is not split off for its size.
 - **Asked and not answered:** what the owner did, or what the page said, when the password of a sign-up did not work (I-183). The worker starts without it.
-- **At the cut,** beside what the procedure asks, the note settles: a changelog fragment for 16.7, which has none (the emails are only logged until the owner sets the values); each optional name of the emails, with the combinations that stop the API or the deployment; going back to `0.2.7`, whose strict reading refuses each new field of a bot's settings (the tags of 25.1, the limit of I-189) and knows none of the new kinds of notices (`admin.bot_unreadable` and those of phase 25), and what then becomes of the keys of a bot; that the reading of I-179 helps only from `0.2.8` on; that the new legal texts of 25.9 ask everyone to accept again (version `2026-12-25`; production stored no legal version of its own on 2026-12-25, to be read once more before the cut); the migrations; whether the process of the VM of `0.1.1` changed; and whether the storage of files is set on production, since the images of 25.2 need it.
+- **At the cut,** beside what the procedure asks, the note settles: the emails of 16.7, which are only logged until the owner sets the values; each optional name of the emails, with the combinations that stop the API or the deployment; going back to `0.2.7`, whose strict reading refuses each new field of a bot's settings (the tags of 25.1, the limit of I-189) and knows none of the new kinds of notices (`admin.bot_unreadable` and those of phase 25), and what then becomes of the keys of a bot; that the reading of I-179 helps only from `0.2.8` on; that the new legal texts of 25.9 ask everyone to accept again (version `2026-12-25`; production stored no legal version of its own on 2026-12-25, to be read once more before the cut); the migrations; whether the process of the VM of `0.1.1` changed; and whether the storage of files is set on production, since the images of 25.2 need it.
 - **Known for the note already:** every bot saved by `0.2.8` holds `tags`, even empty, and `0.2.7` refuses it, so going back needs `jsonb - 'tags'` on `bot_versions` and `bot_drafts` (the [log of 25.1](../phases/phase-25-bots-library/25.1.log.md)). After the cut: the first page views in Umami (I-181), and whether an admin's override hides the new texts of the social project's page (I-182).
 - **"Support us" stays hidden** (the owner, 2026-12-24): the environment `production` has no `SUPPORT_URL`. The owner's file of production's values may still name it, so a sync at the cut passes `--exclude SUPPORT_URL` until the owner says otherwise. The page is `https://ko-fi.com/quaerentor`.
 - **For the note, from I-192:** at a deployment the API and the runner end about a second after the stop signal with code 0, and no longer after 10 s by a kill, so a deployment is up to about 20 s shorter; no setting and no migration, and going back to `0.2.7` brings the wait back.

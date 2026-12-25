@@ -2431,3 +2431,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Not taken:** the orchestrator's proposal to leave the items of private sources out of the posts shown
 - **Chosen by the orchestrator, for the owner to change:** the setting holds at once and needs no review; the day of the last run stays public when the history is hidden
 - **Held:** nothing starts before the owner's word
+
+### 2026-12-25 12:27 — handoff: the owner continues the flow from the second account, in a new session
+- **State:** production runs `0.2.7`. Rows 25 to 29 of `0.2.8` are merged; I-193 to I-199 are planned (#697 to #701) and none is started. No worker runs, no session is held, and no pull request of the flow is open but this one. This session claims the flow no longer; its context is over the limit
+- **Decisions:** those of 2026-12-25 from the stop at 09:28 on. The owner agreed on this day with every suggestion of the last entry too: the setting that hides the run history holds at once and needs no review, and the day of the last run stays public
+- **Next step:** at the owner's word, claim the flow by a running entry, read the usage of the new account, run `npm run --silent flow-waves -- 6` with its gate, and start row 30 (I-196, I-197, I-198, I-199), with the sessions of row 31 (I-193, I-194, I-195) on hold in the same turn when the owner lets both rows run; step 10b is ⏸ until then
+- **Waiting for:** the owner's word to start the rows, and a later one that `0.2.8` is complete, before its cut (10c)
+- **Read first:** the [handoff file](./flow-6-service-opened-to-everyone.handoff.md), then the seven issues. Nothing that is needed is left in this session's own folder
