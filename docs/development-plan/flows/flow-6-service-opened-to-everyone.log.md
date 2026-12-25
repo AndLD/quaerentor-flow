@@ -2610,3 +2610,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decided by the orchestrator:** the acceptance (16.9, step 12) comes after `0.2.9` and is of it too, as with each release that joined this flow; flow 7, with the Telegram channels, delivers `0.2.10`
 - **Open:** which changes of a bot make a version (I-202), under discussion with the owner
 - **Next step:** at the owner's clear word, rows 32 (I-201, I-202) and 33 (I-203), then the stop before the cut of `0.2.8` (10c); `0.2.9` (rows 35 to 38) follows that cut
+
+### 2026-12-25 21:26 — decision D2: which changes of a bot make a version (I-202)
+- **By the owner, on 2026-12-25:** the list proposed by the orchestrator, every row of it. It stands in [I-202](../issues/I-202.md), which grows from 5 to 8 SP, since a rename, the public profile, the mark "private" and a save with no change join it
+- **Next step:** as before, nothing starts before the owner's clear word; then rows 32 and 33
