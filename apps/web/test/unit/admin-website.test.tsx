@@ -49,9 +49,9 @@ const access = (permissions: readonly Permission[]): OwnAccess => ({
   secondFactor: true
 })
 const EMPTY: SiteContent = {
-  landing: { texts: {}, questions: null, testimonials: null },
+  landing: { texts: {}, questions: null, testimonials: null, samplesHidden: [] },
   socialProject: { texts: {} },
-  changes: { landing: null, socialProject: null, questions: null, testimonials: null }
+  changes: { landing: null, socialProject: null, questions: null, testimonials: null, samples: null }
 }
 const KEY = 'site/00000000-0000-4000-8000-000000000000.jpg'
 const CHANGE = { changedAt: '2026-12-23T10:00:00.000Z', changedBy: null }

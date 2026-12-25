@@ -1,9 +1,17 @@
-import { CONTENT_ACCESS, CONTENT_KEY, type ContentAccessKind, type SignUpStatus } from '@quaerentor/contracts'
+import {
+  CONTENT_ACCESS,
+  CONTENT_KEY,
+  type ContentAccessKind,
+  type LandingSample,
+  type PublicBotCard,
+  type SignUpStatus
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SupportLink } from '@/components/support/support-link'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader } from '@/components/ui/card'
+import { BotCard } from '@/components/bots-library/bot-card'
 import { Link } from '@/i18n/navigation'
 import { contentPathOf } from '@/lib/site/content-catalog'
 import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
@@ -29,7 +37,7 @@ function Tile({ title, text }: { title: string; text: string }): JSX.Element {
 
 /**
  * The landing page (task 14.1, Q17), in the order of the product's website: the promise with the place of the intro video, how it works,
- * the examples, the features, the testimonials (14.3; hidden while their file is empty), the plans, the questions and the links to the
+ * the examples (real bots that an admin marked, then the samples written by hand that are not hidden: task 25.8; the section is not on the page with neither), the features, the testimonials (14.3; hidden while their file is empty), the plans, the questions and the links to the
  * documentation and the social project. "Support us" (14.8) closes it while its address is set. The links to the legal pages are the footer of every page (14.5).
  */
 export function Landing({
@@ -37,6 +45,8 @@ export function Landing({
   supportUrl,
   socialProject,
   botsLibrary,
+  bots,
+  samplesHidden,
   questions,
   testimonials
 }: {
@@ -50,11 +60,16 @@ export function Landing({
   socialProject: ContentAccessKind | null
   /** How the visitor may open the bots library: none while it is hidden from them, whose card is then not there at all (task 25.3). */
   botsLibrary: ContentAccessKind | null
+  /** The real bots that an admin marked for this page, in their order; empty while the library is hidden from the visitor (task 25.8). */
+  bots: readonly PublicBotCard[]
+  /** The samples written by hand that an admin hid (task 25.8). */
+  samplesHidden: readonly LandingSample[]
 }): JSX.Element {
   const site = useTranslations('Site')
   const t = useTranslations('Landing')
   const support = useTranslations('Support')
   const hidden = useTranslations('HiddenContent')
+  const samples = EXAMPLE_SUBJECTS.filter((subject) => !samplesHidden.includes(subject))
   const shipped = QUESTIONS.map((id) => ({
     question: t(`questions.${id}.question`),
     answer: t(`questions.${id}.answer`)
@@ -78,16 +93,47 @@ export function Landing({
         </ol>
       </Section>
 
-      <Section id="examples" title={t('examples.title')} lead={t('examples.lead')}>
-        <ul className="grid gap-4 lg:grid-cols-3">
-          {EXAMPLE_SUBJECTS.map((subject) => (
-            <li key={subject} className="flex min-w-0 flex-col gap-3">
-              <Tile title={t(`examples.${subject}.title`)} text={t(`examples.${subject}.text`)} />
-              <ExamplePost subject={subject} signUpOpen={status.open} />
-            </li>
-          ))}
-        </ul>
-      </Section>
+      {(bots.length > 0 || samples.length > 0) && (
+        <Section id="examples" title={t('examples.title')} lead={t('examples.lead')}>
+          {bots.length > 0 && (
+            <div className="flex flex-col gap-4" data-testid="landing-bots">
+              {samples.length > 0 && <h3 className="text-xl font-semibold">{t('examples.botsTitle')}</h3>}
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {bots.map((bot) => (
+                  <li key={bot.id} className="min-w-0">
+                    <BotCard bot={bot} />
+                  </li>
+                ))}
+              </ul>
+              {botsLibrary === CONTENT_ACCESS.Preview && (
+                <p className="text-sm font-medium" data-testid="hidden-content-tag">
+                  {hidden('tag')}
+                </p>
+              )}
+              <Link
+                href={contentPathOf(CONTENT_KEY.BotsLibrary)}
+                className="w-fit underline underline-offset-4"
+                data-testid="landing-bots-all"
+              >
+                {t('examples.allBots')}
+              </Link>
+            </div>
+          )}
+          {samples.length > 0 && (
+            <div className="flex flex-col gap-4" data-testid="landing-samples">
+              {bots.length > 0 && <h3 className="text-xl font-semibold">{t('examples.samplesTitle')}</h3>}
+              <ul className="grid gap-4 lg:grid-cols-3">
+                {samples.map((subject) => (
+                  <li key={subject} className="flex min-w-0 flex-col gap-3">
+                    <Tile title={t(`examples.${subject}.title`)} text={t(`examples.${subject}.text`)} />
+                    <ExamplePost subject={subject} signUpOpen={status.open} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Section>
+      )}
 
       <Section id="features" title={t('features.title')}>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

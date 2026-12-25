@@ -17,6 +17,8 @@ export const MAX_LIBRARY_TAGS = 5
 export const MAX_LIBRARY_SEARCH_LENGTH = 100
 /** The most tags the filter offers: the ones most bots have. */
 export const LIBRARY_TAG_CHOICES = 40
+/** How many real bots the landing page shows at most (task 25.8): the first ones by the places an admin gave them. */
+export const LANDING_BOTS = 6
 /** The longest beginning of a description that a card shows, in characters. */
 export const CARD_DESCRIPTION_LENGTH = 160
 
@@ -66,6 +68,10 @@ export const libraryPageSchema = z.object({
   languages: z.array(z.object({ language, count: z.number().int().positive() }))
 })
 export type LibraryPage = z.infer<typeof libraryPageSchema>
+
+/** The bots that an admin marked for the landing page and that are public now, as cards, in the order of their places (task 25.8). */
+export const libraryLandingSchema = z.object({ cards: z.array(publicBotCardSchema).max(LANDING_BOTS) })
+export type LibraryLanding = z.infer<typeof libraryLandingSchema>
 
 /** The beginning of a text, cut at a word and marked when it was cut. */
 export function beginningOf(text: string, length: number = CARD_DESCRIPTION_LENGTH): string {

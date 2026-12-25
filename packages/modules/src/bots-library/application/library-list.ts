@@ -1,9 +1,11 @@
 import {
   beginningOf,
   type BotLanguage,
+  LANDING_BOTS,
   LIBRARY_ORDER,
   LIBRARY_PAGE_SIZE,
   LIBRARY_TAG_CHOICES,
+  type LibraryLanding,
   type LibraryPage,
   type LibrarySearch,
   type PublicBotCard,
@@ -64,6 +66,14 @@ export class LibraryList {
         .sort(byCountThenName)
         .map(({ key, count }) => ({ language: key, count }))
     }
+  }
+
+  /**
+   * The bots that an admin marked for the landing page (task 25.8), as cards, by the places given: the store's public ones, so a bot that stops
+   * being public leaves by itself, and at most `LANDING_BOTS`. A bot whose settings cannot be read is left out, as in the list.
+   */
+  async landing(): Promise<LibraryLanding> {
+    return { cards: await this.cardsOf(await this.store.marked(LANDING_BOTS)) }
   }
 
   /** The bots in the order asked: the promoted first, by their own order, then by the order chosen, the newest first among equals. */

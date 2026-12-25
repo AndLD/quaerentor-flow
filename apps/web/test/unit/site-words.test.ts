@@ -18,7 +18,8 @@ jest.mock('react', () => ({ ...jest.requireActual<object>('react'), cache: <T>(r
 const WORDS = {
   texts: { 'Landing.how.title': { en: 'Mine' } },
   questions: null,
-  testimonials: null
+  testimonials: null,
+  samplesHidden: []
 }
 let asked: { url: string; init: (RequestInit & { next?: unknown }) | undefined }[]
 let reply: () => Response | Promise<Response>

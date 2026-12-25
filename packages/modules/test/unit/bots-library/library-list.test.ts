@@ -1,4 +1,4 @@
-import { LIBRARY_ORDER, LIBRARY_PAGE_SIZE, type LibrarySearch } from '@quaerentor/contracts'
+import { LANDING_BOTS, LIBRARY_ORDER, LIBRARY_PAGE_SIZE, type LibrarySearch } from '@quaerentor/contracts'
 import { LibraryList, beginningOf } from '../../../src/bots-library/application/library-list.js'
 import type { LibraryCount } from '../../../src/bots-library/application/bots-library-store.js'
 import type {
@@ -17,6 +17,8 @@ interface Fake {
   readonly settings?: unknown
   readonly likes?: number
   readonly lastRun?: Date
+  /** Its place on the landing page, none when it is not marked. */
+  readonly landing?: number
 }
 const id = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const fake = (n: number, rest: Partial<Fake['bot']> & Partial<Omit<Fake, 'bot'>> = {}): Fake => ({
@@ -24,6 +26,7 @@ const fake = (n: number, rest: Partial<Fake['bot']> & Partial<Omit<Fake, 'bot'>>
   ...(rest.settings !== undefined && { settings: rest.settings }),
   ...(rest.likes !== undefined && { likes: rest.likes }),
   ...(rest.lastRun !== undefined && { lastRun: rest.lastRun }),
+  ...(rest.landing !== undefined && { landing: rest.landing }),
   bot: {
     id: id(n),
     promotedOrder: rest.promotedOrder ?? null,
@@ -36,6 +39,17 @@ const fake = (n: number, rest: Partial<Fake['bot']> & Partial<Omit<Fake, 'bot'>>
 function listOf(bots: readonly Fake[]): LibraryList {
   const store: LibraryListStore = {
     matching: () => Promise.resolve(bots.map(({ bot }) => bot)),
+    marked: (limit) =>
+      Promise.resolve(
+        bots
+          .filter(({ landing }) => landing !== undefined)
+          .sort(
+            (a, b) =>
+              (a.landing ?? 0) - (b.landing ?? 0) || b.bot.publishedAt.getTime() - a.bot.publishedAt.getTime()
+          )
+          .slice(0, limit)
+          .map(({ bot }) => bot.id)
+      ),
     cards: (ids) =>
       Promise.resolve(
         bots
@@ -192,5 +206,42 @@ describe('the list of the bots library, over a store of its own (task 25.3)', ()
 
   it('has no card for a page of none, and asks no store', async () => {
     expect(await listOf([]).search(SEARCH)).toMatchObject({ cards: [], total: 0, page: 1 })
+  })
+})
+
+describe('the bots of the landing page (task 25.8)', () => {
+  const landing = async (bots: readonly Fake[]): Promise<string[]> =>
+    (await listOf(bots).landing()).cards.map(({ name }) => name)
+
+  it('lists the marked bots by their places, the newest first among equals, and no other', async () => {
+    const bots = [fake(1), fake(2, { landing: 3 }), fake(3, { landing: 1 }), fake(4, { landing: 3 }), fake(5)]
+
+    expect(await landing(bots)).toEqual(['Bot 3', 'Bot 4', 'Bot 2'])
+  })
+
+  it('shows none when none is marked', async () => {
+    expect(await landing([fake(1), fake(2)])).toEqual([])
+    expect(await landing([])).toEqual([])
+  })
+
+  it('shows at most the number of the landing page, the lowest places', async () => {
+    const bots = Array.from({ length: LANDING_BOTS + 3 }, (_, number) => fake(number + 1, { landing: number + 1 }))
+
+    const names = await landing(bots)
+
+    expect(names).toHaveLength(LANDING_BOTS)
+    expect(names[0]).toBe('Bot 1')
+  })
+
+  it('leaves out a bot whose settings cannot be read, and keeps the others', async () => {
+    const bots = [fake(1, { landing: 1, settings: { broken: true } }), fake(2, { landing: 2 })]
+
+    expect(await landing(bots)).toEqual(['Bot 2'])
+  })
+
+  it('makes the card as the list does', async () => {
+    const [card] = (await listOf([fake(1, { landing: 1, likes: 4, promotedOrder: 2 })]).landing()).cards
+
+    expect(card).toMatchObject({ name: 'Bot 1', likes: 4, promoted: true, language: 'uk' })
   })
 })

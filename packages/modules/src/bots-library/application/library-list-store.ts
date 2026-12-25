@@ -28,6 +28,8 @@ export interface StoredCard {
 export interface LibraryListStore {
   /** The public bots whose name or description holds the text, or that have it (or a word of it) as a tag; every public bot for no text. */
   matching(text: string): Promise<ListedBot[]>
+  /** The ids of the public bots that an admin marked for the landing page, by their places, the lowest first and the newest published first among equals; at most `limit`. */
+  marked(limit: number): Promise<string[]>
   /** The cards of the given bots that are public; a bot that is not public is not among them. */
   cards(botIds: readonly string[]): Promise<StoredCard[]>
   /** The moment of the newest finished real run of each bot, by `LAST_RUN_TRIGGERS` and `LAST_RUN_STATES`; a bot with none is not in the map. */
