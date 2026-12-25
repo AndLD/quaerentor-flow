@@ -131,5 +131,6 @@ describe('the page of a public bot in the route of the public content (task 25.4
     mockBot = new Error('The API answered 503')
 
     await expect(PublicBotRoute({ access: 'visible', botId: ID })).rejects.toThrow('503')
+    await expect(generateMetadata(page('bots-library', ID))).rejects.toThrow('503')
   })
 })
