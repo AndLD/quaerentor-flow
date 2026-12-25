@@ -82,6 +82,16 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Вашого бота не схвалено для бібліотеки ботів',
     ru: 'Вашего бота не одобрили для библиотеки ботов'
   },
+  [K.BotLibraryPromoted]: {
+    en: 'A bot of yours is recommended in the bots library',
+    uk: 'Вашого бота рекомендовано в бібліотеці ботів',
+    ru: 'Ваш бот рекомендован в библиотеке ботов'
+  },
+  [K.BotLibraryOnLanding]: {
+    en: 'A bot of yours was chosen for the landing page',
+    uk: 'Вашого бота обрано для головної сторінки',
+    ru: 'Ваш бот выбран для главной страницы'
+  },
   [K.BotTokenLost]: {
     en: 'A bot’s token or its rights in a channel are lost',
     uk: 'Втрачено токен бота або його права в каналі',
