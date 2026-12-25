@@ -2308,3 +2308,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-25 06:05 — decision D0: the Mac slept from about 01:30 to 06:00
 - **Why:** its battery was empty; the owner plugged it in and said "Continue flow 6 where left of"
 - **State:** no work was lost. 25.5 goes on in its session: one part of the end-to-end tests is red on #688, and its worker has the fix under way
+
+### 2026-12-25 06:22 — step 10b ended: partial
+- **Unit:** 25.5
+- **Status:** done, #688 (84aedd18) merged at 06:21, its tree equal to its branch, the required checks green; the card, the page and the preview were looked at at 360 px and on the desktop in the three languages
+- **Taken (D1, the worker's):** a like of one's own bot is refused; 60 presses and 240 questions a minute for a user, counted in the memory of the API's process, so a restart forgets them
+- **Not verified:** the way back to the thumb through a real sign-in form
+
+### 2026-12-25 06:22 — decision D0: wave 27 done; wave 28 next
+- **Usage after:** 5-hour 5% (resets 2026-12-25T09:00:00Z) · weekly 72% (resets 2026-12-29T07:00:00Z); the wave used 11% of the week
+- **Worktrees:** 5 removed, none kept, 34.7 GB free; that of 25.5 is cleared after this record
