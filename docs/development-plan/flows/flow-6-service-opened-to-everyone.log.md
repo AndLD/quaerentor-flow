@@ -2525,6 +2525,76 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **State:** production runs `0.2.7`. Row 30 is merged, and its record (#708); no unit of row 31 is started, and no pull request of the flow is open but this one. The four sessions held for row 31 are given up: they did no work, no message "Go:" is to be sent to them, and their worktrees are removed. This session claims the flow no longer
 - **Usage:** account 2 at 76% of the 5-hour window (resets 2026-12-25T15:40:00Z) and 17% of the week (resets 2026-12-27T21:00:00Z)
 - **Decisions:** those of this day from the entry "wave 30 started" on: a secret has at least 8 characters (D1), a copy names the host of each secret (D2), the public run history is not filtered (the owner)
-- **Next step:** claim the flow by a running entry, read the usage of the new account, run `npm run --silent flow-waves -- 6` with its gate, and start row 31 (I-193, I-194, I-195, I-200) with fresh workers; what each brief says is in the [handoff file](./flow-6-service-opened-to-everyone.handoff.md#row-31-what-each-brief-says)
+- **Next step:** claim the flow by a running entry, read the usage of the new account, run `npm run --silent flow-waves -- 6` with its gate, and start row 31 (I-193, I-194, I-195, I-200) with fresh workers; what each brief says is in the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
 - **The owner's word that holds:** row 31 runs without asking, then the flow stops before the cut of `0.2.8` (10c), which waits for a word of its own
 - **Waiting for:** nothing before row 31; after it, the owner's word that `0.2.8` is complete
+
+### 2026-12-25 15:57 — running
+- **Session:** local_27a3d5bb-0f64-404a-b5fc-a0b71c26a7f0 (Opus 5.6, account 1), a new orchestrator after the handoff
+- **Mode:** seamless · **Steps:** by waves, from row 31
+- **The owner's word:** "Continue flow 6 […] Run row 31, the last wave of 0.2.8, without asking me, then stop before the cut": the cut (10c) waits for a word of its own
+- **Usage before:** 5-hour 9% (resets 2026-12-25T14:10:00Z) · weekly 81% (resets 2026-12-29T07:00:00Z), of account 1, plan Pro
+
+### 2026-12-25 15:57 — decision D0: wave 31 started: I-193, I-194, I-195, I-200
+- **Units:** I-193, I-194, I-195, I-200 (14 SP), all as sessions, none held
+- **Gate:** GO, 4 of 4 fit: 25.2% of the 5-hour window and 3.5% of the week in all
+
+### 2026-12-25 15:57 — step 10b started
+- **Unit:** I-193
+- **Executor:** session · **Worker:** `local_beb7c235-a862-4744-8629-0a2b0855be2a` (f6-r31-i-193) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 31
+
+### 2026-12-25 15:57 — step 10b started
+- **Unit:** I-194
+- **Executor:** session · **Worker:** `local_36eb801b-121e-4fbe-ae31-d0913b221524` (f6-r31-i-194) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 31
+
+### 2026-12-25 15:57 — step 10b started
+- **Unit:** I-195
+- **Executor:** session · **Worker:** `local_b7e037fe-ffd3-4aaf-86ba-3f64386bd04d` (f6-r31-i-195) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 31
+
+### 2026-12-25 15:57 — step 10b started
+- **Unit:** I-200
+- **Executor:** session · **Worker:** `local_445a2c37-ab42-46ee-a2a2-05f5f55b548c` (f6-r31-i-200) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 31
+
+### 2026-12-25 18:06 — step 10b ended: partial
+- **Unit:** I-200
+- **Status:** done, #712 (543c50e4) merged at 16:21, its tree equal to its branch, the required checks green; the author is told once a day for each mark, and only while the bot is public
+- **Not verified:** the bell at 360 px by eye; the emails in a real mailbox
+
+### 2026-12-25 18:06 — step 10b ended: partial
+- **Unit:** I-194
+- **Status:** done, #710 (d5b56885) merged at 16:44, its tree equal to its branch, the required checks green; an Opus review found no hole in the rule, and its points on the texts were taken
+- **Deviation:** the route of the pictures moved to the module of the bots library, since the module of the pictures may not read its rule
+- **Left open:** the landing page's kept list may show the card of a bot that its user took out once more, on the first visit after a quiet while; its pictures are closed. It is asked at the stop before the cut
+
+### 2026-12-25 18:06 — step 10b ended: partial
+- **Unit:** I-195
+- **Status:** done, #713 (7e8977d1) merged at 17:11, its tree equal to its branch, the required checks green; the specs passed three times in a row alone
+- **Deviation:** the request for a review is in `admin-library-review.spec.ts`, and "the history shown again" in `library-snapshot.spec.ts`; two small mends of the page (no "anonymously" for a user with no name yet, test ids)
+
+### 2026-12-25 18:06 — decision D0: the worker of I-193 was killed and is continued in its own session
+- **Why:** its process ended with code 137 while it adapted the spec of I-195 to its page; #711 is open with auto-merge on, two commits were not pushed and one line was not committed, and nothing is lost. The owner asked to continue it
+- **Usage:** 5-hour 24% (resets 2026-12-25T19:10:00Z) · weekly 86% (resets 2026-12-29T07:00:00Z)
+
+### 2026-12-25 18:07 — decision D0: the worker of I-193 killed its own session twice, and is continued with the cause named
+- **Why:** its clean-up of test servers ran `kill -9` on every listening process whose folder is its worktree, and the session's own Claude Code process is one of them (exit code 137 both times). It is told to stop only the `node` process that holds a named port; the rule joins the notes of every brief in the handoff file
+
+### 2026-12-25 18:37 — step 10b ended: done
+- **Unit:** I-193, the last of the step
+- **Status:** done, #711 (bf8582e8) merged at 18:34, its tree equal to its branch, the required checks green; the branch held the other three units, so its checks are those of the row together. No migration
+- **Not verified:** the pages by eye; the SQL of the way back on a copy; the Russian and Ukrainian wording by a native reader
+- **Left open (a leak):** a feed that the cabinet shows as private is published when the bot has no use of it and only a private entry of its user names it: the cabinet reads every entry the user sees (`BotLibrary.feedsOf`), the snapshot the bot's uses alone (`PublicSources.privateFeedsOf`). Read in the code by the orchestrator, not tried. The review's point 2 names it, with an admin's edit of a marked entry's address beside it
+
+### 2026-12-25 18:37 — decision D0: wave 31 done, and with it step 10b
+- **Usage after:** 5-hour 27% (resets 2026-12-25T19:10:00Z) · weekly 87% (resets 2026-12-29T07:00:00Z); the wave used 6% of the week, 1.7 times its estimate, across a reset of the 5-hour window
+- **Worktrees:** 4 of row 31 removed, none kept, 35.9 GB free
+
+### 2026-12-25 18:37 — stop: the owner's word before the cut of `0.2.8`
+- **Done:** row 31 (I-193 #711, I-194 #710, I-195 #713, I-200 #712), all on `develop`; step 10b is done. Production runs `0.2.7`, and nothing was cut, tagged or deployed
+- **Decided alone:** only D0 entries in this row
+- **For the owner:** the feed shown as private that is published (above), and the card of a bot taken out that the landing page may show once more (I-194): each mended before the cut, or left for after it. Neither is an issue yet
+- **Usage:** weekly 87% of account 1, which stops at 90% until 2026-12-29T07:00:00Z: the cut is estimated at 0.7%, before the orchestrator's own use; account 2 has more room
+- **Next step:** at the owner's word that `0.2.8` is complete, its cut (10c), by the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
