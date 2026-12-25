@@ -2425,3 +2425,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-25:** they agree with what was proposed for I-199, the runs of published settings alone among it, with one change: whether an update needs a review is a value of its own beside that of the first publishing, for unpaid users, for paid users and in each rule by tags
 - **Chosen by the orchestrator, for the owner to change:** the first publishing is counted for each bot and not for each user; a bot published again after it was taken out counts as an update; where updates are not reviewed, the admins still see the mark that a bot was updated since the approval
 - **Held:** nothing starts before the owner's word
+
+### 2026-12-25 12:20 — decision D2: the public run history is not filtered, and its author can hide it whole (I-197, I-199)
+- **By the owner, on 2026-12-25:** a private source is hidden in the configuration alone, with a note that its news still stand in the public run history; to filter the posts is too complicated for this version. A setting of the publishing, off by default, hides the whole history, with the advice to leave it open
+- **Not taken:** the orchestrator's proposal to leave the items of private sources out of the posts shown
+- **Chosen by the orchestrator, for the owner to change:** the setting holds at once and needs no review; the day of the last run stays public when the history is hidden
+- **Held:** nothing starts before the owner's word
