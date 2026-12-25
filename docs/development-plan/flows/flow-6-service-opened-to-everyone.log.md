@@ -2690,3 +2690,38 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Replaces:** the advice of that stop on the second point: two checks before a publishing. The owner's rule takes the cause away, and the checks are not needed
 - **Stays open:** the card of a bot taken out that the landing page may show once more (I-194), left for after the release
 - **Next step:** row 34 (I-206, I-207) at the owner's word, then the stop before the cut (10c)
+
+### 2026-12-26 00:33 — running
+- **Session:** local_f252eecc-2b8b-485c-b507-fbcd02eb1b6a (Opus 5.6, account 2), the same orchestrator after the stop
+- **Mode:** seamless · **Steps:** by waves, row 34
+- **The owner's word:** "Start both", on 2026-12-26: I-206 and I-207, then the stop before the cut of `0.2.8` (10c)
+- **Usage before:** 5-hour 54% (resets 2026-12-26T00:30:00Z) · weekly 25% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-26 00:33 — decision D0: wave 34 started: I-206, I-207
+- **Units:** I-206, I-207 (7 SP), both as sessions
+- **Gate:** GO, 2 of 2 fit: 12.6% of the 5-hour window and 1.8% of the week in all; at the measure of row 32 about 22% and 3%, which fit too
+
+### 2026-12-26 00:33 — decision D0: this orchestrator finishes row 34 over its context limit
+- **Why:** its context is at 51% of the window, over the 50% of `orchestratorLimits`; what is left of the row is two reports and one record, and the workers report to this session. The cut (10c) goes to a new session
+
+### 2026-12-26 00:33 — step 10b started
+- **Unit:** I-206
+- **Executor:** session · **Worker:** `local_30a4e729-1a7b-4c14-9991-ed63a7ff6176` (f6-r34-i-206) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 34
+
+### 2026-12-26 00:33 — step 10b started
+- **Unit:** I-207
+- **Executor:** session · **Worker:** `local_3b2a64d6-9fd5-436b-83c6-367447adcc39` (f6-r34-i-207) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 34
+
+### 2026-12-26 01:14 — decision D2: I-208 to I-212 join `0.2.8` (step 10b, rows 34 to 36)
+- **By the owner, on 2026-12-26,** after a reading of the bots library that they asked for (the specification against the code, nothing run): the admins are told when a promoted bot or one of the landing page changes (I-208); the run history filters first and then takes the newest (I-209); a source marked private leaves the update that waits (I-210); one update waits at a time, with "Take back the update", and automatic updates need no review (I-211)
+- **I-212, in row 34:** the rule of three counts different users and not bots, since a user's own duplicates reached three alone. It was meant for I-206, whose worker was told while it built; the message was not read before #725 was merged, so it is an issue of its own, given to the same worker
+- **Replaces:** the first of the two points confirmed in I-203 (an automatic update waits for the review), by I-211
+- **Not planned:** six more points of that reading, which stand in the handoff file for after the release
+- **Next step:** row 34 goes on; rows 35 (I-208, I-209, I-210) and 36 (I-211) at the owner's word, then the stop before the cut (10c)
+
+### 2026-12-26 01:15 — step 10b started
+- **Unit:** I-212
+- **Executor:** session · **Worker:** `local_30a4e729-1a7b-4c14-9991-ed63a7ff6176` (f6-r34-i-206) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · continued after I-206, whose code it changes by a few lines (D0, beside the flow's `reuse: never`)
+- **Wave:** row 34
