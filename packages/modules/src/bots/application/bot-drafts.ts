@@ -115,7 +115,12 @@ export class BotDrafts {
     if (draft === null) return failed(BOT_FAILURE.NoDraft)
     if (draft.revision !== revision) return failed(BOT_FAILURE.DraftStale)
     if (draft.baseVersion !== live.version && overwrite !== true) return failed(BOT_FAILURE.DraftBehind)
-    return this.bots.update(owner, botId, { version: live.version, configuration: draft.configuration }, { draftRevision: revision })
+    return this.bots.update(
+      owner,
+      botId,
+      { version: live.version, configuration: draft.configuration },
+      { draftRevision: revision }
+    )
   }
 
   /** Discards the draft: the live settings stay as they are. */

@@ -1,4 +1,4 @@
-import type { BotConfiguration, BotState, PauseReason } from '@quaerentor/contracts'
+import type { BotConfiguration, BotState, PauseReason, SourcesChange } from '@quaerentor/contracts'
 import type { BotShapeLimit, LIMIT } from '../../plans/index.js'
 
 /** A destination whose token is set: its hint, never the token. */
@@ -79,4 +79,11 @@ export type BotFailure = (typeof BOT_FAILURE)[keyof typeof BOT_FAILURE]
 /** A change of a bot that the user's plan refuses: the limit it would pass. */
 export interface LimitBreach {
   readonly limit: BotShapeLimit | typeof LIMIT.Bots
+}
+
+/** A version of a bot that the service made by itself, with the sources it added and took away (I-202). */
+export interface AutomaticVersion {
+  readonly version: number
+  readonly at: Date
+  readonly change: SourcesChange
 }

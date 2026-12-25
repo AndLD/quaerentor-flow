@@ -166,7 +166,9 @@ describe('the bots', () => {
     expect(await bots.delete(ANN, 'not-a-uuid')).toEqual({ ok: false, error: 'not-found' })
     expect(await bots.update(ANN, BOT_ID, save)).toMatchObject({ ok: true, value: { version: 2, name: 'Renamed' } })
     expect(await bots.update(ANN, BOT_ID, save)).toEqual({ ok: false, error: 'stale-version' })
-    expect(await bots.update(ANN, BOT_ID, { version: 2, configuration: { ...ownerConfiguration, itemLimit: 11 } })).toMatchObject({
+    expect(
+      await bots.update(ANN, BOT_ID, { version: 2, configuration: { ...ownerConfiguration, itemLimit: 11 } })
+    ).toMatchObject({
       ok: true,
       value: { version: 3, name: 'Renamed' }
     })

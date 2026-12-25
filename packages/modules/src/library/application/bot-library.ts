@@ -1,5 +1,6 @@
 import {
   type AddBotSource,
+  type AutomaticSources,
   type BotConfiguration,
   botConfigurationSchema,
   type BotSource,
@@ -68,7 +69,7 @@ const rssSourcesOf = (bot: StoredBot): RssSource[] => bot.configuration.sources.
  */
 export class BotLibrary {
   constructor(
-    private readonly bots: Pick<Bots, 'read' | 'update' | 'recordSources'>,
+    private readonly bots: Pick<Bots, 'read' | 'update' | 'recordSources' | 'automaticSources'>,
     private readonly drafts: Pick<BotDrafts, 'settingsOfRun' | 'saveCurrent'>,
     private readonly library: Pick<Library, 'add' | 'visibleTo'>,
     private readonly repository: LibraryRepository,
@@ -86,6 +87,11 @@ export class BotLibrary {
     if (!bot.ok) return bot
     const uses = await this.repository.usesOf(botId)
     return succeeded([...(await this.feedsOf(owner.id, bot.value, uses)), ...sitesOf(owner.id, uses)])
+  }
+
+  /** The sites that the service added or took away by itself, by the runs of the bot, version by version (I-202). */
+  async automaticSourcesOf(owner: BotOwner, botId: string): Promise<AutomaticSources | null> {
+    return this.bots.automaticSources(owner, botId)
   }
 
   /** Adds a source of the library, or one of the user's own, to a bot. */

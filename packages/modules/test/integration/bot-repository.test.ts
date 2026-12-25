@@ -101,7 +101,13 @@ describe('the repository of the bots', () => {
     expect(await bots.rename(ANN, id, 'Daily', later)).toMatchObject({ name: 'Daily', version: 3, updatedAt: later })
     expect(await bots.rename(ANN, id, 'Daily', later)).toMatchObject({ version: 3 })
     expect(await bots.list(ANN)).toMatchObject([{ name: 'Daily', times: ['09:00'] }])
-    expect(await database.botVersion.findMany({ where: { botId: id }, orderBy: { version: 'asc' }, select: { version: true, author: true, changes: true } })).toEqual([
+    expect(
+      await database.botVersion.findMany({
+        where: { botId: id },
+        orderBy: { version: 'asc' },
+        select: { version: true, author: true, changes: true }
+      })
+    ).toEqual([
       { version: 1, author: 'user', changes: [] },
       { version: 2, author: 'user', changes: ['settings'] },
       { version: 3, author: 'user', changes: ['name'] }

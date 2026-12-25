@@ -205,7 +205,8 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         // The bot is held against a save, a rename or a deletion until this save ends, so that the snapshot is made of one saved state of it, and a bot that
         // was deleted meanwhile is not published; held for the writing of a version too, since what the page shows is one (I-202)
         const alive = await holdBot(transaction, botId)
-        if (alive === null || alive.userId !== userId || alive.deleted) return { outcome: PROFILE_SAVE.Missing, released: [] }
+        if (alive === null || alive.userId !== userId || alive.deleted)
+          return { outcome: PROFILE_SAVE.Missing, released: [] }
         const before = await transaction.botProfile.findUnique({
           where: { botId },
           select: { description: true, coverColor: true, coverImageKey: true }

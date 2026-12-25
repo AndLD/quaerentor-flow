@@ -112,6 +112,7 @@ describe('the search in the admin area', () => {
   let library: MemoryLibrary
   let queue: InMemoryJobQueue
   let bots: Bots
+  let memory: MemoryBots
   let notifier: RecordingNotifier
   let admin: LibraryAdmin
   let controller: LibraryAdminController
@@ -120,7 +121,8 @@ describe('the search in the admin area', () => {
     store = new MemoryOutlets()
     library = new MemoryLibrary()
     queue = new InMemoryJobQueue()
-    bots = new Bots(new MemoryBots(), new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
+    memory = new MemoryBots()
+    bots = new Bots(memory, new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
     notifier = new RecordingNotifier()
     let n = 0
     admin = new LibraryAdmin(
@@ -287,6 +289,8 @@ describe('the search in the admin area', () => {
       })
       const saved = await bots.read(OWNER, botId)
       expect(saved.ok && saved.value.version).toBe(2)
+      // The version is marked as an admin's, who made it in the owner's name (I-202)
+      expect(memory.authors.get(`${botId}/2`)).toBe('admin')
       const on = await admin.switchSource(botId, 'tavily', true)
       expect(on).toMatchObject({ ok: true, value: { sources: [{ enabled: true }, { enabled: true }] } })
     })

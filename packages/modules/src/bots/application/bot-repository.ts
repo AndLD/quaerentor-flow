@@ -1,7 +1,7 @@
 import type { BotConfiguration, BotState, Limit, PauseReason, VersionAuthor } from '@quaerentor/contracts'
 import type { ScheduledBot } from './bot-schedules.js'
 import type { KeptBot } from './bot-retention.js'
-import type { BotFailure, ListedBot, StoredBot } from './stored-bot.js'
+import type { AutomaticVersion, BotFailure, ListedBot, StoredBot } from './stored-bot.js'
 
 /** The store of the bots; every query is of one user's bots that are not deleted. */
 export interface BotRepository {
@@ -51,10 +51,15 @@ export interface BotRepository {
   /** The schedules of the active bots of every user. */
   activeSchedules(): Promise<ScheduledBot[]>
   /**
-   * Makes the sources the bot's set of the library says now the sources of its newest version, as a version of their own when they differ (I-202); `intoFirst`
+   * Makes the sources the bot's set of the library says now the sources of its newest version, as a version of their own when they differ (I-202); `into`
    * puts them into the first version of a bot that has no other. Nothing when the bot is gone or its sources are the same.
    */
-  recordSources(botId: string, change: { readonly author: VersionAuthor; readonly at: Date; readonly intoFirst?: boolean }): Promise<boolean>
+  recordSources(
+    botId: string,
+    change: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
+  ): Promise<boolean>
+  /** The newest versions that the service made by itself because the sources of the bot changed, with what each added and took away (I-202). */
+  automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]>
   /** Whether every version of a bot after `version` was made by the service by itself, so that what was read at `version` still holds (I-202). */
   onlyAutomaticSince(botId: string, version: number): Promise<boolean>
   /** A version of a bot's configuration, whatever was saved after it; nothing when there is no such version. */

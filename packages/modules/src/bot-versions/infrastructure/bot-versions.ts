@@ -161,18 +161,21 @@ export async function appendVersion(
 /**
  * Makes the sources of a bot as its set of the library says them now the sources of its newest version, as a version of its own when they differ: by the
  * service when the runs changed them, by the user or an admin when they did. Nothing for a bot that is gone, or whose sources are the same. A new bot that
- * has no run yet (the copy of a public bot, which takes its sources after its first version) takes them into that first version.
+ * has no run yet (the copy of a public bot, which takes its sources after its first version) takes them into that first version (`into: 'first'`), and a bot
+ * that was imported with its sites into its newest one (`into: 'newest'`).
  */
 export async function reconcileSources(
   transaction: Transaction,
   botId: string,
-  input: { readonly author: VersionAuthor; readonly at: Date; readonly intoFirst?: boolean }
+  input: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
 ): Promise<WrittenVersion | null> {
   const held = await holdBot(transaction, botId)
   if (held === null || held.deleted) return null
-  if (input.intoFirst === true && held.version === FIRST_VERSION) {
+  if (input.into === 'newest' || (input.into === 'first' && held.version === FIRST_VERSION)) {
     const now = await currentSources(transaction, botId)
-    const first = await transaction.botVersion.findUnique({ where: { botId_version: { botId, version: held.version } } })
+    const first = await transaction.botVersion.findUnique({
+      where: { botId_version: { botId, version: held.version } }
+    })
     if (first === null || isDeepStrictEqual(storedSourcesOf(first.sources), now.sources)) return null
     await transaction.botVersion.update({
       where: { botId_version: { botId, version: held.version } },

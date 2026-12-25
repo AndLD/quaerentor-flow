@@ -87,7 +87,7 @@ export class BotCopier {
     // Both are idempotent: a press that finds the first one's bot finishes what the first did not
     await this.sources.attach(id, entries, at)
     // The sites that the copy took are in its first version (I-202)
-    await this.bots.recordSources(id, VERSION_AUTHOR.User, { intoFirst: true })
+    await this.bots.recordSources(id, VERSION_AUTHOR.User, { into: 'first' })
     await this.store.record({ copyBotId: id, sourceBotId: botId, userId: owner.id, createdAt: at })
     return succeeded({ botId: id })
   }

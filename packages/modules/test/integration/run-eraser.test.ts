@@ -231,6 +231,26 @@ describe('the store of what a run left', () => {
     expect(await database.item.count()).toBe(0)
   })
 
+  it('takes the sites that the erased run had found out of the bot by a version of the service, and the ones that stay are not touched (I-202)', async () => {
+    const run = await finishedRun(['a.example'])
+    await foundOutlet('gone.example', run)
+    await foundOutlet('reviewed.example', run, { reviewed: true })
+    expect(await bots.recordSources(botId, 'service')).toBe(true)
+
+    await eraser.erase(run, MIN_KEPT_RUNS)
+
+    const versions = await database.botVersion.findMany({ where: { botId }, orderBy: { version: 'asc' } })
+    expect(versions.map(({ author, changes }) => [author, changes])).toEqual([
+      ['user', []],
+      ['service', ['sources']],
+      ['service', ['sources']]
+    ])
+    expect(versions[2]).toMatchObject({
+      sources: [{ kind: 'outlet', address: 'reviewed.example', private: false }],
+      sourcesChange: { added: [], removed: [{ kind: 'outlet', address: 'gone.example', private: false }] }
+    })
+  })
+
   it('leaves an outlet that stays with the bot with no run to go by', async () => {
     const run = await finishedRun(['a.example'])
     const reviewed = await foundOutlet('reviewed.example', run, { reviewed: true })

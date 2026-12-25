@@ -7,6 +7,7 @@ import {
 } from '@quaerentor/contracts'
 import { isDeepStrictEqual } from 'node:util'
 import {
+  type AutomaticVersion,
   BOT_FAILURE,
   type BotFailure,
   type ListedBot,
@@ -21,6 +22,8 @@ export class MemoryBots implements BotRepository {
   readonly bots = new Map<string, StoredBot & { deleted?: boolean }>()
   /** The configurations of the versions that a save has passed. */
   private readonly passed = new Map<string, StoredBot['configuration']>()
+  /** Who made each version that a save made, as `<bot>/<version>`. */
+  readonly authors = new Map<string, VersionAuthor>()
   /** The versions that the service made by itself, as `<bot>/<version>`: a save over an older version holds when only these came after it. */
   readonly automatic = new Set<string>()
   /** What a save that publishes a draft does with it: false when the draft has moved on, which refuses the save. */
@@ -88,6 +91,7 @@ export class MemoryBots implements BotRepository {
       updatedAt: change.at
     }
     this.passed.set(`${botId}/${String(bot.version)}`, bot.configuration)
+    this.authors.set(`${botId}/${String(saved.version)}`, change.author ?? 'user')
     this.bots.set(botId, saved)
     return saved
   }
@@ -153,6 +157,13 @@ export class MemoryBots implements BotRepository {
 
   recordSources(): Promise<boolean> {
     return Promise.resolve(false)
+  }
+
+  /** What the service's own versions of a bot added and took away, which a test sets. */
+  readonly automaticList = new Map<string, AutomaticVersion[]>()
+
+  automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]> {
+    return Promise.resolve((this.automaticList.get(botId) ?? []).slice(0, limit))
   }
 
   onlyAutomaticSince(botId: string, version: number): Promise<boolean> {

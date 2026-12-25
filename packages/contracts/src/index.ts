@@ -246,6 +246,8 @@ export {
   type SnapshotSettings
 } from './bots/bot-configuration.js'
 export {
+  automaticSourcesSchema,
+  type AutomaticSources,
   sourcesChangeSchema,
   VERSION_AUTHOR,
   VERSION_CHANGE,

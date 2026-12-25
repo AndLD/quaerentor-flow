@@ -6,6 +6,7 @@ import {
   type BotConfiguration,
   type BotState,
   type PauseReason,
+  sourcesChangeSchema,
   tagKeyOf,
   VERSION_AUTHOR,
   type VersionAuthor
@@ -18,6 +19,7 @@ import type { BotRepository } from '../application/bot-repository.js'
 import type { KeptBot } from '../application/bot-retention.js'
 import type { ScheduledBot } from '../application/bot-schedules.js'
 import {
+  type AutomaticVersion,
   BOT_FAILURE,
   type BotFailure,
   type BotSummary,
@@ -310,9 +312,24 @@ export class PrismaBotRepository implements BotRepository {
 
   recordSources(
     botId: string,
-    change: { readonly author: VersionAuthor; readonly at: Date; readonly intoFirst?: boolean }
+    change: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
   ): Promise<boolean> {
-    return this.database.$transaction(async (transaction) => (await reconcileSources(transaction, botId, change)) !== null)
+    return this.database.$transaction(
+      async (transaction) => (await reconcileSources(transaction, botId, change)) !== null
+    )
+  }
+
+  async automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]> {
+    const rows = await this.database.botVersion.findMany({
+      where: { botId, author: VERSION_AUTHOR.Service },
+      orderBy: { version: 'desc' },
+      take: limit,
+      select: { version: true, createdAt: true, sourcesChange: true }
+    })
+    return rows.flatMap(({ version, createdAt, sourcesChange }) => {
+      const read = sourcesChangeSchema.safeParse(sourcesChange)
+      return read.success ? [{ version, at: createdAt, change: read.data }] : []
+    })
   }
 
   async onlyAutomaticSince(botId: string, version: number): Promise<boolean> {

@@ -1,4 +1,5 @@
 import {
+  type AutomaticSources,
   BOT_STATE,
   type BotConfiguration,
   type CreateBot,
@@ -20,6 +21,9 @@ import type { BotRetention } from './bot-retention.js'
 import type { BotRepository } from './bot-repository.js'
 import type { BotSchedules, ScheduledBot } from './bot-schedules.js'
 import { BOT_FAILURE, type BotFailure, type BotOverview, type LimitBreach, type StoredBot } from './stored-bot.js'
+
+/** How many automatic versions of a bot the cabinet tells of. */
+const AUTOMATIC_VERSIONS_SHOWN = 10
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -304,11 +308,26 @@ export class Bots {
   recordSources(
     botId: string,
     author: VersionAuthor,
-    options: { readonly intoFirst?: boolean } = {}
+    options: { readonly into?: 'first' | 'newest' } = {}
   ): Promise<boolean> {
     return UUID.test(botId)
       ? this.repository.recordSources(botId, { author, at: this.clock.now(), ...options })
       : Promise.resolve(false)
+  }
+
+  /** The newest versions of a user's bot that the service made by itself because its sources changed; none for a bot that is gone (I-202). */
+  async automaticSources(owner: Pick<BotOwner, 'id'>, botId: string): Promise<AutomaticSources | null> {
+    const bot = UUID.test(botId) ? await this.repository.find(owner.id, botId) : null
+    if (bot === null) return null
+    const versions = await this.repository.automaticVersions(botId, AUTOMATIC_VERSIONS_SHOWN)
+    return {
+      changes: versions.map(({ version, at, change }) => ({
+        version,
+        at: at.toISOString(),
+        added: change.added.map(({ kind, address, runId }) => ({ kind, address, runId })),
+        removed: change.removed.map(({ kind, address }) => ({ kind, address }))
+      }))
+    }
   }
 
   /** Whether what was read of a bot at `version` still holds: it is the bot's newest, or only the service's own versions came after it (I-202). */

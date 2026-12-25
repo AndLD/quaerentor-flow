@@ -23,3 +23,16 @@ export const sourcesChangeSchema = z.strictObject({
   removed: z.array(versionSourceSchema)
 })
 export type SourcesChange = z.infer<typeof sourcesChangeSchema>
+
+/** The sources that the service added or took away by itself in one version of a bot, and when: what the cabinet tells under "sources added automatically" (I-202). */
+export const automaticSourcesSchema = z.object({
+  changes: z.array(
+    z.object({
+      version: z.number().int(),
+      at: z.iso.datetime(),
+      added: z.array(z.object({ kind: z.string(), address: z.string(), runId: z.string().nullable() })),
+      removed: z.array(z.object({ kind: z.string(), address: z.string() }))
+    })
+  )
+})
+export type AutomaticSources = z.infer<typeof automaticSourcesSchema>

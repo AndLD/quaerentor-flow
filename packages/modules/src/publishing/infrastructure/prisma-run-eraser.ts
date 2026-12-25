@@ -143,7 +143,8 @@ export class PrismaRunEraser implements RunEraser {
       where: { botId, foundByRun: runId, entryId: { in: outlets.goes.map(({ entryId }) => entryId) } }
     })
     // The sites that the erased run had found are an automatic change of the bot: a version of its own (I-202), written under the same hold of the bot's row
-    if (removed.count > 0) await reconcileSources(transaction, botId, { author: VERSION_AUTHOR.Service, at: new Date() })
+    if (removed.count > 0)
+      await reconcileSources(transaction, botId, { author: VERSION_AUTHOR.Service, at: new Date() })
     // An outlet that stays is the bot's own now
     await transaction.libraryUse.updateMany({ where: { botId, foundByRun: runId }, data: { foundByRun: null } })
     const posts = await transaction.writtenPost.deleteMany({ where: { runId } })
