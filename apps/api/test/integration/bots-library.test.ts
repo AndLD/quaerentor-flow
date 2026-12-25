@@ -208,7 +208,7 @@ describe("the API's bots library (task 25.1)", () => {
     }
   })
 
-  it('shows the sources that the library suggests, cut to their place, and never a private one or one that was rejected', async () => {
+  it('shows the sources of a bot’s set, cut to their place, approved or not, and never a private one (I-201)', async () => {
     const bot = await create(ANN)
     const at = new Date('2026-12-24T10:00:00Z')
     const entry = (name: string, visibility: string, address: string, kind = 'feed'): LibraryRow => ({
@@ -226,7 +226,9 @@ describe("the API's bots library (task 25.1)", () => {
       entry('Open site', 'approved', 'open.example', 'domain'),
       entry('Draft feed', 'approved', 'https://draft.example/rss'),
       entry('Private feed', 'private', 'https://private.example/rss'),
-      entry('Rejected feed', 'rejected', 'https://rejected.example/rss')
+      entry('Rejected feed', 'rejected', 'https://rejected.example/rss'),
+      entry('Rejected site', 'rejected', 'rejected-site.example', 'domain'),
+      entry('Typed by Ann', 'pending', 'waiting-site.example', 'domain')
     ]
     // The bot reads the open feed in its live settings; the draft feed is in the table of the library only
     const stored = (await database.botVersion.findFirstOrThrow({ where: { botId: bot.id } })).configuration as {
@@ -250,14 +252,19 @@ describe("the API's bots library (task 25.1)", () => {
 
     expect(publicBotSchema.parse(read.body).settings.sources).toEqual(
       expect.arrayContaining([
-        { kind: 'domain', address: 'open.example', name: 'Open site' },
-        { kind: 'feed', address: 'https://open.example/rss', name: 'Open feed' }
+        { kind: 'domain', address: 'open.example', name: 'Open site', found: false },
+        { kind: 'feed', address: 'https://open.example/rss', name: 'Open feed', found: false },
+        // No admin approved these: they are shown, by their addresses and not by the names that Ann typed
+        { kind: 'domain', address: 'rejected-site.example', name: 'rejected-site.example', found: false },
+        { kind: 'domain', address: 'waiting-site.example', name: 'waiting-site.example', found: false }
       ])
     )
-    expect(publicBotSchema.parse(read.body).settings.sources).toHaveLength(2)
+    expect(publicBotSchema.parse(read.body).settings.sources).toHaveLength(4)
+    expect(read.text).not.toContain('Typed by Ann')
     // The library's list is cut to the place of each source; the bot's own feeds are its settings, shown as typed (I-193), so an author keeps a feed private
     expect(JSON.stringify(publicBotSchema.parse(read.body).settings.sources)).not.toContain('SECRETKEY')
     for (const word of ['private.example', 'rejected.example', 'draft.example']) expect(read.text).not.toContain(word)
+    // A feed that the bot's settings do not read is not the bot's, whatever the library holds of it
     expect(publicBotSchema.parse(read.body).settings.searchSources.sources).toContainEqual(
       expect.objectContaining({ feeds: [{ domain: 'open.example', url: 'https://open.example/rss?apikey=SECRETKEY' }] })
     )

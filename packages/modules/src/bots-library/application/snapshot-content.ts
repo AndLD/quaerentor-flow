@@ -69,10 +69,11 @@ export function liveContentOf(live: {
     coverImageKey: live.coverImageKey,
     coverColor: live.coverColor,
     settings: own(snapshotSettingsOf(live.configuration, (url) => live.sources.privateFeeds.has(feedKeyOf(url)))),
-    sources: publicSourcesOf(live.configuration, live.sources.shown).map(({ kind, address, name }) => ({
+    sources: publicSourcesOf(live.configuration, live.sources.shown).map(({ kind, address, name, found }) => ({
       kind,
       address,
-      name: own(name)
+      name: own(name),
+      found
     }))
   }
 }
@@ -147,7 +148,7 @@ export function differencesOf(
 
 /** The sources as a set: the order that the library lists them in does not make a difference. */
 const sourcesKey = (sources: readonly PublicSource[]): string[] =>
-  sources.map(({ kind, address, name }) => `${kind}\n${address}\n${name}`).sort()
+  sources.map(({ kind, address, name, found }) => `${kind}\n${address}\n${name}\n${String(found)}`).sort()
 
 /**
  * The fingerprint of a version as the store computes it, in SQL over the stored columns of the version (so that one query says which runs of

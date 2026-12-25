@@ -31,7 +31,13 @@ const statusOf = (status: string): SnapshotStatus =>
   Object.values(SNAPSHOT_STATUS).find((known) => known === status) ?? SNAPSHOT_STATUS.Earlier
 
 const storedSourcesSchema = z.array(
-  z.object({ kind: z.enum(Object.values(LIBRARY_KIND)), address: z.string(), name: z.string() })
+  z.object({
+    kind: z.enum(Object.values(LIBRARY_KIND)),
+    address: z.string(),
+    name: z.string(),
+    // A snapshot made before I-201 does not say it
+    found: z.boolean().default(false)
+  })
 )
 
 /** What a snapshot with nothing but its fingerprint keeps (a public one that was replaced). */

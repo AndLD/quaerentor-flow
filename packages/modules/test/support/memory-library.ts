@@ -42,13 +42,9 @@ export class MemoryLibrary implements LibraryRepository {
     return Promise.resolve(entry ? this.counted(entry) : null)
   }
 
-  approvedAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null> {
+  publicAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null> {
     const entry = [...this.entries.values()].find(
-      (each) =>
-        each.kind === kind &&
-        each.address === address &&
-        each.visibility === LIBRARY_VISIBILITY.Approved &&
-        each.feedState !== FEED_STATE.Dead
+      (each) => each.kind === kind && each.address === address && each.visibility !== LIBRARY_VISIBILITY.Private
     )
     return Promise.resolve(entry ? this.counted(entry) : null)
   }
@@ -90,9 +86,9 @@ export class MemoryLibrary implements LibraryRepository {
     )
   }
 
-  addUse(botId: string, entryId: string): Promise<void> {
+  addUse(botId: string, entryId: string, _at?: Date, found = false): Promise<void> {
     if (!this.uses.some((use) => use.botId === botId && use.entryId === entryId)) {
-      this.uses.push({ botId, entryId, found: false, private: false })
+      this.uses.push({ botId, entryId, found, private: false })
     }
     return Promise.resolve()
   }
