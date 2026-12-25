@@ -153,7 +153,14 @@ describe('the owner of a bot changing its public profile (task 25.1)', () => {
     await off.library.update(USER, BOT, { published: true })
     await on.library.update(USER, BOT, { published: true })
 
-    expect(off.saved).toEqual([{ published: true, publishedAt: at }])
+    // Switched on, the bot has no review where none holds; a bot already on is not asked again
+    expect(off.saved).toEqual([
+      {
+        published: true,
+        publishedAt: at,
+        review: { state: BOT_REVIEW_STATE.None, basis: null, ruleId: null, askedAt: null }
+      }
+    ])
     expect(on.saved).toEqual([{ published: true }])
   })
 })

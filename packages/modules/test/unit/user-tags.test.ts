@@ -49,8 +49,8 @@ describe('the tags of users', () => {
     await tags.put(OTHER, vip.value.id)
 
     expect(await tags.list()).toEqual([
-      { ...beta.value, users: 0 },
-      { ...vip.value, users: 2 }
+      { ...beta.value, users: 0, reviewRules: 0 },
+      { ...vip.value, users: 2, reviewRules: 0 }
     ])
     expect(await tags.all()).toEqual([beta.value, vip.value])
     expect(await tags.update(vip.value.id, save('Friend', USER_TAG_COLOUR.Teal))).toEqual({
@@ -168,6 +168,25 @@ describe('the contract of a tag', () => {
   })
 })
 
+describe('a tag that a rule of the review names (task 25.10)', () => {
+  it('is not deleted until the rule lets it go, and the controller answers 409 with its own code', async () => {
+    const { tags, store, controller } = setUp()
+    const made = await tags.create(save('VIP'))
+    if (!made.ok) throw new Error('not made')
+    store.inRules.add(made.value.id)
+
+    expect(await tags.delete(made.value.id)).toEqual({ ok: false, error: USER_TAG_REFUSAL.InUse })
+    expect((await tags.list())[0]?.reviewRules).toBe(1)
+    await expect(controller.delete(made.value.id, jest.fn())).rejects.toMatchObject({
+      response: { code: API_ERROR_CODE.UserTagInUse }
+    })
+    expect(await tags.all()).toEqual([made.value])
+
+    store.inRules.delete(made.value.id)
+    expect(await tags.delete(made.value.id)).toMatchObject({ ok: true })
+  })
+})
+
 describe('the controller of the tags of users', () => {
   it('answers the routes and turns a refusal into the HTTP error of it', async () => {
     const { controller } = setUp()
@@ -177,7 +196,7 @@ describe('the controller of the tags of users', () => {
       response: { code: API_ERROR_CODE.UserTagTitleTaken }
     })
     await expect(controller.create(save('vip'))).rejects.toBeInstanceOf(ConflictException)
-    await expect(controller.list()).resolves.toEqual({ tags: [{ ...made, users: 0 }] })
+    await expect(controller.list()).resolves.toEqual({ tags: [{ ...made, users: 0, reviewRules: 0 }] })
     await expect(controller.update(made.id, save('VIP', USER_TAG_COLOUR.Teal))).resolves.toMatchObject({
       colour: 'teal'
     })
