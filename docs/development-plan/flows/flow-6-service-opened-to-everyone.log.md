@@ -2420,3 +2420,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Proposed by the orchestrator, to be confirmed by the owner:** the public page shows only the runs made with settings that were published, those of an earlier snapshot marked so; under a review the approved snapshot stays public while an update waits; the snapshot holds the name, the tags, the description and the pictures too
 - **Map:** I-196, I-197, I-198, I-199; then I-193, I-194, I-195, since the page, the copy and the pictures read the snapshot. 33 SP in all
 - **Held:** nothing starts before the owner's word
+
+### 2026-12-25 11:56 — decision D2: the review has two checkboxes, for the first publishing and for the updates (I-199)
+- **By the owner, on 2026-12-25:** they agree with what was proposed for I-199, the runs of published settings alone among it, with one change: whether an update needs a review is a value of its own beside that of the first publishing, for unpaid users, for paid users and in each rule by tags
+- **Chosen by the orchestrator, for the owner to change:** the first publishing is counted for each bot and not for each user; a bot published again after it was taken out counts as an update; where updates are not reviewed, the admins still see the mark that a bot was updated since the approval
+- **Held:** nothing starts before the owner's word
