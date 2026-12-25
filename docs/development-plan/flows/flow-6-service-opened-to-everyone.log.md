@@ -2233,3 +2233,88 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Worktrees:** 6 removed, none kept, 36.3 GB free; the test servers that the worker of 25.4 left were stopped by their ids first
 - **Gate of row 27:** GO, 6 of 6 fit (30.6% of the 5-hour window, 4.5% of the week in all)
 - **Machine:** six workers at once brought its load to 60 to 80, and pushes ran out of time and were made again
+
+### 2026-12-24 22:49 — decision D0: wave 27 started: I-185, I-187, 13.21, 25.5, 25.6, 25.7
+- **Units:** I-185, I-187, 13.21, 25.5, 25.6, 25.7, all as sessions, on the owner's message ("Start wave 27")
+- **Gate:** GO, 6 of 6 fit: 30.6% of the 5-hour window and 4.5% of the week in all · **Usage before:** 5-hour 5% (resets 2026-12-25T00:10:00Z) · weekly 61% (resets 2026-12-29T07:00:00Z)
+- **New in the briefs:** a worker reads the machine's load before a push and waits while it is above 25, for up to 10 minutes; it stops the test servers it started
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** I-185
+- **Executor:** session · **Worker:** `local_434f61c8-9d7b-4a31-afd6-187ac6306743` (f6-r27-i-185) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** I-187
+- **Executor:** session · **Worker:** `local_935869b1-872a-447c-9124-688f0e89bf62` (f6-r27-i-187) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 13.21
+- **Executor:** session · **Worker:** `local_64c0da37-703a-4aee-9763-f20d34644b64` (f6-r27-13-21) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 25.5
+- **Executor:** session · **Worker:** `local_7f2105dc-037d-4805-8e74-d43a30d2931b` (f6-r27-25-5) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 25.6
+- **Executor:** session · **Worker:** `local_b4153b93-53ca-4f66-b945-3f5d62577ca0` (f6-r27-25-6) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 25.7
+- **Executor:** session · **Worker:** `local_79e69b9e-1ee1-43b3-ab5b-c1242ece1641` (f6-r27-25-7) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 23:49 — step 10b ended: partial
+- **Unit:** I-185
+- **Status:** done, #683 (130370e9) merged, its tree equal to its branch, the required checks green; the page was looked at at 360 px and on the desktop
+- **Deviation:** none; a shared part `Fold` is made, since the ones there cannot be opened by the page
+
+### 2026-12-24 23:49 — decision D0: the sessions of rows 28 and 29 are prepared, on hold
+- **Why:** the owner said "After current wave completed. Do not ask for my approve, run next waves on your own", and the app starts sessions only on a turn that a message of the owner began. So the five were started on that turn, and each does nothing until the orchestrator's message that starts with "Go:"
+- **Held:** I-190 `local_22c85fe8-8270-4199-b3e1-507ebbeab577` · I-191 `local_0bd33bf0-362b-43c9-9c78-2e7e4e7d7837` · 25.8 `local_1158df81-1f3d-42f0-b353-0affa893755e` · 25.10 `local_4d3b22a9-f2c1-47b8-9b43-5e97a1c1cfbe` (row 28) · 25.9 `local_51eec17f-20bb-4ee2-91cd-a6858331acb0` (row 29)
+- **Then:** each row starts by the message, after its gate, when every unit of the row before is done; the flow stops before row 30, since the cut of `0.2.8` still waits for the owner's word that the release is complete
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** I-187
+- **Status:** done, #687 (bcb88840) merged at 00:06, its tree equal to its branch, the required checks green; looked at at 360 px and on the desktop in English and Ukrainian
+- **Deviation:** the column of runners was left out of the table of queues, since it made the page wider than a phone; the folded line names the queues that nothing takes
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** 25.7
+- **Status:** done, #685 (a4ae04d8) merged at 00:30, its tree equal to its branch, the required checks green; an Opus review had 7 points, 6 fixed, the seventh (a NUL character in a text field may give a 500) is of the whole repository
+- **Taken (D1, the worker's):** the right to publish on a user's page needs `bots_library.manage` and not `users.manage`; an owner is told of a block, its end and the right taken or given back, and not of a promotion or a mark
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** 25.6
+- **Status:** done, #686 (9b7f8efe) merged at 00:50, its tree equal to its branch, the required checks green; looked at at 360 px and on the desktop in the three languages
+
+### 2026-12-25 06:05 — decision D2: what a copy of a public bot leaves out, and a bot that does not fit the plan
+- **Read before the pick:** the worker's report and its recommendations came in one notice, so the pick was not made blind
+- **Taken:** a copy has no template of the post, since a template lives in a destination and the task gives the copy no destination; a bot that does not fit the plan is refused with the reason before the press, as the task says ("what does not fit is said before the copy is made"), and is not cut
+- **The worker's argument:** a user of the free plan (1 bot, 2 topics) can copy few bots. Dropping topics helps only one who has no bot yet, and the copy would be another bot than the page showed; so it is not added now
+- **Seen again by the owner** in the digest at the cut · **Decided by:** orchestrator (seamless)
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** 13.21
+- **Status:** done, #684 (4f3bbfef) merged at 01:23, its tree equal to its branch, the required checks green; an Opus review found no leak and no fallback to a user's key, its four important points fixed
+- **Taken (D1, the worker's):** 30% of each service key's cap is kept for the test runs, and an admin may change it
+- **Deviation:** its migration's stamp is older than that of 25.7, which merged first; the names were given so, and a deployment applies both
+
+### 2026-12-25 06:05 — decision D0: the Mac slept from about 01:30 to 06:00
+- **Why:** its battery was empty; the owner plugged it in and said "Continue flow 6 where left of"
+- **State:** no work was lost. 25.5 goes on in its session: one part of the end-to-end tests is red on #688, and its worker has the fix under way
+
+### 2026-12-25 06:22 — step 10b ended: partial
+- **Unit:** 25.5
+- **Status:** done, #688 (84aedd18) merged at 06:21, its tree equal to its branch, the required checks green; the card, the page and the preview were looked at at 360 px and on the desktop in the three languages
+- **Taken (D1, the worker's):** a like of one's own bot is refused; 60 presses and 240 questions a minute for a user, counted in the memory of the API's process, so a restart forgets them
+- **Not verified:** the way back to the thumb through a real sign-in form
+
+### 2026-12-25 06:22 — decision D0: wave 27 done; wave 28 next
+- **Usage after:** 5-hour 5% (resets 2026-12-25T09:00:00Z) · weekly 72% (resets 2026-12-29T07:00:00Z); the wave used 11% of the week
+- **Worktrees:** 5 removed, none kept, 34.7 GB free; that of 25.5 is cleared after this record
