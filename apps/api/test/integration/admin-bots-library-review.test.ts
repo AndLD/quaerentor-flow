@@ -153,6 +153,14 @@ describe("the API's review before the bots library", () => {
       .parse((await call(null, 'POST', '/bots-library/search', { text: '', tags: [], order: 'newest', page: 1 })).body)
       .cards.map(({ name }) => name)
   const settingsPath = '/admin/bots-library/review-settings'
+  /** Saves the settings as a page that has just read them does: against the `updatedAt` that stands. */
+  const putSettings = async (user: SignedInUser, body: Record<string, unknown>): ReturnType<typeof call> => {
+    const read = reviewSettingsSchema.parse((await call(user, 'GET', settingsPath)).body)
+    return call(user, 'PUT', settingsPath, { basedOn: read.updatedAt, ...body })
+  }
+  /** Approves as an admin who read the bot a moment ago would. */
+  const approving = (user: SignedInUser, id: string): ReturnType<typeof call> =>
+    call(user, 'POST', `/admin/bots-library/${id}/approve`, { seen: new Date(Date.now() + 1000).toISOString() })
   const profileOf = async (user: SignedInUser, bot: Bot): Promise<ReturnType<typeof botProfileSchema.parse>> =>
     botProfileSchema.parse((await call(user, 'GET', `/bots/${bot.id}/profile`)).body)
   const tagged = async (title: string): Promise<string> =>
@@ -185,10 +193,10 @@ describe("the API's review before the bots library", () => {
     expect((await call(ANN, 'GET', settingsPath)).status).toBe(403)
     expect(code(await call(OTHER_ADMIN, 'GET', settingsPath))).toBe('permission_missing')
     expect((await call(ONLY_MANAGE, 'GET', settingsPath)).status).toBe(200)
-    expect(code(await call(VIEWER, 'PUT', settingsPath, settings))).toBe('permission_missing')
+    expect(code(await call(VIEWER, 'PUT', settingsPath, { basedOn: null, ...settings }))).toBe('permission_missing')
     expect((await audited('bots_library.review_rules')).length).toBe(0)
 
-    const saved = reviewSettingsSchema.parse((await call(MANAGER, 'PUT', settingsPath, settings)).body)
+    const saved = reviewSettingsSchema.parse((await putSettings(MANAGER, settings)).body)
 
     expect(saved).toMatchObject({
       unpaid: true,
@@ -201,24 +209,23 @@ describe("the API's review before the bots library", () => {
     ])
     // A rule with no tag would fit everyone, and a tag that is not there cannot be named
     expect(
-      (await call(MANAGER, 'PUT', settingsPath, { unpaid: false, paid: false, rules: [{ tagIds: [], review: true }] }))
-        .status
+      (await putSettings(MANAGER, { unpaid: false, paid: false, rules: [{ tagIds: [], review: true }] })).status
     ).toBe(400)
     expect(
       code(
-        await call(MANAGER, 'PUT', settingsPath, {
+        await putSettings(MANAGER, {
           unpaid: false,
           paid: false,
           rules: [{ tagIds: [NONE], review: true }]
         })
       )
     ).toBe('review_rule_tag_missing')
-    expect((await call(MANAGER, 'PUT', settingsPath, { unpaid: 'yes' })).status).toBe(400)
+    expect((await putSettings(MANAGER, { unpaid: 'yes' })).status).toBe(400)
     expect(reviewSettingsSchema.parse((await call(MANAGER, 'GET', settingsPath)).body)).toMatchObject({ unpaid: true })
   })
 
   it('makes a bot wait where the value for the plan is on: it is found by no public page, the admins are told, and the user reads that it waits', async () => {
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
 
     const bot = await published(ANN, 'News of Ann')
 
@@ -249,13 +256,13 @@ describe("the API's review before the bots library", () => {
   })
 
   it('is approved by an admin who manages: the bot is public at once, its user is told, and the act is in the audit log', async () => {
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
     const bot = await published(ANN, 'News of Ann')
     const path = `/admin/bots-library/${bot.id}/approve`
 
-    expect(code(await call(VIEWER, 'POST', path))).toBe('permission_missing')
+    expect(code(await call(VIEWER, 'POST', path, { seen: new Date().toISOString() }))).toBe('permission_missing')
     expect(await publicStatus(bot)).toBe(404)
-    const approved = adminLibraryBotSchema.parse((await call(MANAGER, 'POST', path)).body)
+    const approved = adminLibraryBotSchema.parse((await approving(MANAGER, bot.id)).body)
 
     expect(approved).toMatchObject({ state: 'public', review: { state: 'approved' } })
     expect(await publicStatus(bot)).toBe(200)
@@ -265,13 +272,13 @@ describe("the API's review before the bots library", () => {
       { targetId: bot.id, change: { name: 'News of Ann', review: 'approved', basis: 'unpaid' } }
     ])
     // A repeat changes nothing and tells no one
-    expect((await call(MANAGER, 'POST', path)).status).toBe(200)
+    expect((await approving(MANAGER, bot.id)).status).toBe(200)
     expect((await told(ANN)).length).toBe(1)
-    expect((await call(MANAGER, 'POST', `/admin/bots-library/${NONE}/approve`)).status).toBe(404)
+    expect((await approving(MANAGER, NONE)).status).toBe(404)
   })
 
   it('is rejected with a reason that its user reads and may answer by asking again, and an approved bot is blocked and not rejected', async () => {
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
     const bot = await published(BOB, 'News of Bob')
     const path = `/admin/bots-library/${bot.id}/reject`
 
@@ -294,23 +301,23 @@ describe("the API's review before the bots library", () => {
     ])
 
     // The user changes the bot and asks again, now that the review is off for them
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: false, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: false, paid: false, rules: [] })
     expect((await call(BOB, 'PUT', `/bots/${bot.id}/profile`, { published: true })).status).toBe(200)
     expect(await profileOf(BOB, bot)).toMatchObject({ review: 'none', public: true })
 
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
     const other = await published(ANN, 'News of Ann')
-    await call(MANAGER, 'POST', `/admin/bots-library/${other.id}/approve`)
+    await approving(MANAGER, other.id)
     expect(code(await call(MANAGER, 'POST', `/admin/bots-library/${other.id}/reject`, { reason: 'Late' }))).toBe(
       'review_not_waiting'
     )
-    expect(code(await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`))).toBe('review_not_waiting')
+    expect(code(await approving(MANAGER, bot.id))).toBe('review_not_waiting')
   })
 
   it('lets the user take the request back, and a bot that was taken out waits again when it is published again', async () => {
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
     const bot = await published(ANN, 'News of Ann')
-    await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`)
+    await approving(MANAGER, bot.id)
 
     expect((await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: false })).status).toBe(200)
     expect(await profileOf(ANN, bot)).toMatchObject({ published: false, review: 'none' })
@@ -322,7 +329,7 @@ describe("the API's review before the bots library", () => {
   it('tells an admin which value holds for a user and by which rule, to the permission of the page and no other', async () => {
     const vip = await tagged('VIP')
     await call(OWNER, 'PUT', `/admin/users/${BOB.id}/tags/${vip}`)
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: true, paid: false, rules: [{ tagIds: [vip], review: false }] })
+    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [{ tagIds: [vip], review: false }] })
     const path = (id: string): string => `/admin/users/${id}/bots-library-review`
 
     const free = reviewDecisionSchema.parse((await call(VIEWER, 'GET', path(BOB.id))).body)
@@ -342,7 +349,7 @@ describe("the API's review before the bots library", () => {
 
   it('keeps a tag that a rule names: it cannot be deleted until the rule lets it go, and the list of the tags says where it stands', async () => {
     const vip = await tagged('VIP')
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: false, paid: false, rules: [{ tagIds: [vip], review: true }] })
+    await putSettings(MANAGER, { unpaid: false, paid: false, rules: [{ tagIds: [vip], review: true }] })
 
     const refused = await call(OWNER, 'DELETE', `/admin/user-tags/${vip}`)
 
@@ -353,14 +360,14 @@ describe("the API's review before the bots library", () => {
     ])
     expect(await audited('user_tag.delete')).toEqual([])
 
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: false, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: false, paid: false, rules: [] })
     expect((await call(OWNER, 'DELETE', `/admin/user-tags/${vip}`)).status).toBe(200)
   })
 
   it('lists the approved bots that were changed since, and marks them looked at again when an admin approves them once more', async () => {
-    await call(MANAGER, 'PUT', settingsPath, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
     const bot = await published(ANN, 'News of Ann')
-    await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`)
+    await approving(MANAGER, bot.id)
     expect((await listed({ show: 'changed' })).bots).toEqual([])
 
     expect((await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'A longer description' })).status).toBe(
@@ -373,8 +380,48 @@ describe("the API's review before the bots library", () => {
     ])
     expect(statistics.changed).toBe(1)
     expect(await publicStatus(bot)).toBe(200)
-    await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`)
+    await approving(MANAGER, bot.id)
     expect((await listed({ show: 'changed' })).bots).toEqual([])
     expect((await told(ANN)).filter(({ kind }) => kind === 'bot.library_approved').length).toBe(1)
+  })
+
+  it('does not approve a bot that its user changed after the admin read it, and does not overwrite settings that another admin saved since', async () => {
+    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+    const bot = await published(ANN, 'News of Ann')
+    const read = adminLibraryBotSchema.parse(
+      (await listed({ show: 'waiting' })).bots.find(({ botId }) => botId === bot.id)
+    )
+    expect(
+      (await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'Written after the admin read it' })).status
+    ).toBe(200)
+
+    const refused = await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`, { seen: read.readAt })
+
+    expect(refused.status).toBe(409)
+    expect(code(refused)).toBe('review_stale')
+    expect(await publicStatus(bot)).toBe(404)
+    expect(await audited('bots_library.approve')).toEqual([])
+    expect((await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`, {})).status).toBe(400)
+
+    const stale = await call(MANAGER, 'PUT', settingsPath, { basedOn: null, unpaid: false, paid: false, rules: [] })
+    expect(code(stale)).toBe('review_settings_stale')
+    expect(reviewSettingsSchema.parse((await call(MANAGER, 'GET', settingsPath)).body)).toMatchObject({ unpaid: true })
+  })
+
+  it('logs a look at an approved bot that changed as such, and tells its user nothing', async () => {
+    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+    const bot = await published(ANN, 'News of Ann')
+    await approving(MANAGER, bot.id)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'A new description' })
+
+    expect((await approving(MANAGER, bot.id)).status).toBe(200)
+
+    const entries = await audited('bots_library.approve')
+    expect(entries.map(({ change }) => change)).toEqual([
+      { name: 'News of Ann', review: 'approved', basis: 'unpaid' },
+      { name: 'News of Ann', review: 'approved', basis: 'unpaid', looked: true }
+    ])
+    expect((await told(ANN)).filter(({ kind }) => kind === 'bot.library_approved')).toHaveLength(1)
   })
 })

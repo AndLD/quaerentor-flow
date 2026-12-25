@@ -15,7 +15,7 @@ export interface StoredReviewSettings {
 }
 
 /** What a save of the settings did. */
-export const REVIEW_SAVE = { Saved: 'saved', TagMissing: 'tag-missing' } as const
+export const REVIEW_SAVE = { Saved: 'saved', TagMissing: 'tag-missing', Stale: 'stale' } as const
 export type ReviewSave = (typeof REVIEW_SAVE)[keyof typeof REVIEW_SAVE]
 
 /** The store of the settings of the review (task 25.10). */
@@ -23,7 +23,8 @@ export interface ReviewSettingsStore {
   read(): Promise<StoredReviewSettings>
   /**
    * Replaces all the settings in one transaction: the rules that are not in `rules` are deleted, the others keep their ids and take their new place.
-   * A tag that is not there (deleted before the save, or in the same moment) refuses the whole save, because the key of a rule's tag refuses it.
+   * The save holds only if the settings are still those that were read (`basedOn` is their `updatedAt`, none when nothing was saved): another admin who saved
+   * since makes it `stale`, so that a page left open never writes old values over new ones. A tag that is not there (deleted before the save, or in the same moment) refuses the whole save, because the key of a rule's tag refuses it.
    */
-  save(settings: Omit<StoredReviewSettings, 'updatedAt'>, at: Date): Promise<ReviewSave>
+  save(settings: Omit<StoredReviewSettings, 'updatedAt'>, at: Date, basedOn: Date | null): Promise<ReviewSave>
 }

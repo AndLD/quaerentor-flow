@@ -8,6 +8,7 @@ import {
   type StoredPublicRun
 } from '../../../src/bots-library/application/library-runs.js'
 import { channelWords, publicLink, publicPostText } from '../../../src/bots-library/application/public-post.js'
+import { PROFILE_SAVE } from '../../../src/bots-library/application/bots-library-store.js'
 import { NEVER_REVIEWED, RecordingAdminNotices } from '../../support/review.js'
 
 const BOT = '00000000-0000-4000-8000-0000000000b1'
@@ -197,7 +198,7 @@ describe('the runs of a public bot (task 25.4)', () => {
   const libraryOf = (bot: StoredPublicBot | null, runs: Partial<LibraryRuns> = {}): BotsLibrary => {
     const store: BotsLibraryStore = {
       profileOf: () => Promise.resolve(null),
-      saveProfile: () => Promise.resolve(false),
+      saveProfile: () => Promise.resolve(PROFILE_SAVE.Missing),
       publicBot: () => Promise.resolve(bot),
       previewBot: (userId) => Promise.resolve(userId === OWNER ? bot : null),
       publicTagKeys: () => Promise.resolve([])

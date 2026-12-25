@@ -10,6 +10,7 @@ import {
   type AdminBotsLibrarySort,
   type AdminLibraryBot,
   adminBotsLibrarySearchSchema,
+  approveLibraryBotSchema,
   BOT_REVIEW_STATE,
   HIGHEST_LIBRARY_PLACE,
   libraryPlaceSchema,
@@ -155,8 +156,9 @@ function BotActions({
     }
   })
   const approve = useApiForm({
-    schema: NOTHING,
-    send: () => api.POST('/admin/bots-library/{botId}/approve', path),
+    schema: approveLibraryBotSchema,
+    // The approval says which moment the bot was read at, so that a bot changed since is read again and not approved unseen
+    send: (body) => api.POST('/admin/bots-library/{botId}/approve', { ...path, body }),
     onSuccess: (_body, changed) => {
       onChanged(changed)
     }
@@ -185,7 +187,7 @@ function BotActions({
               pending={approve.pending}
               failure={approve.failure}
               onConfirm={() => {
-                void approve.run({})
+                void approve.run({ seen: bot.readAt })
               }}
             />
             {waiting && (

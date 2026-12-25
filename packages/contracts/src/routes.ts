@@ -152,6 +152,7 @@ import {
 } from './admin/library.js'
 import {
   adminBotsLibraryListSchema,
+  approveLibraryBotSchema,
   adminBotsLibrarySearchSchema,
   adminLibraryBotSchema,
   libraryPlaceSchema,
@@ -1649,7 +1650,7 @@ export const API_ROUTES = {
     path: '/admin/bots-library/review-settings',
     operationId: 'saveLibraryReviewSettings',
     summary:
-      'Saves all the settings of the review at once, the rules in the order given (the first that fits a user holds, above the two values by plan); a change touches no bot that is public and none that waits; bots_library.manage; 409 review_rule_tag_missing for a tag that is not there, 422 for a rule with no tag',
+      'Saves all the settings of the review at once, the rules in the order given (the first that fits a user holds, above the two values by plan); a change touches no bot that is public and none that waits; bots_library.manage; 409 review_settings_stale when another admin saved since the page read them (basedOn), 409 review_rule_tag_missing for a tag that is not there, 422 for a rule with no tag',
     body: saveReviewSettingsSchema,
     response: reviewSettingsSchema
   },
@@ -1682,7 +1683,8 @@ export const API_ROUTES = {
     path: '/admin/bots-library/{botId}/approve',
     operationId: 'approveLibraryBot',
     summary:
-      'Approves a bot that waits (or was rejected): it is public at once and its user is told; on an approved bot that was changed since it only marks it looked at; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait',
+      'Approves a bot that waits (or was rejected): it is public at once and its user is told; on an approved bot that was changed since it only marks it looked at; the body says the moment the admin read the bot by (readAt of the bot), and a bot changed after it is refused; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait, 409 review_stale for a bot changed since it was read',
+    body: approveLibraryBotSchema,
     response: adminLibraryBotSchema
   },
   rejectLibraryBot: {

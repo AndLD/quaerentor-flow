@@ -16,6 +16,8 @@ import {
   type AdminBotsLibrarySearch,
   adminBotsLibrarySearchSchema,
   type AdminLibraryBot,
+  type ApproveLibraryBot,
+  approveLibraryBotSchema,
   API_ERROR_CODE,
   AUDIT_ACTION,
   AUDIT_TARGET,
@@ -50,7 +52,7 @@ import {
   type LibraryAdmin,
   type LibraryAdminRefusal
 } from '../application/library-admin.js'
-import { REVIEW_RULES, type ReviewRules } from '../application/review-rules.js'
+import { REVIEW_RULES, REVIEW_RULES_REFUSAL, type ReviewRules } from '../application/review-rules.js'
 
 const uuid = z.uuid()
 
@@ -63,6 +65,12 @@ function idOf(value: string, what: string): string {
 /** The answer of a change, or the 404 of its refusal; a repeat of an act, which changed nothing, is noted for the log. */
 function answerOf<Value>(result: Result<Changed<Value>, LibraryAdminRefusal>, what: string, note: AuditNoter): Value {
   if (!result.ok) {
+    if (result.error === LIBRARY_ADMIN_REFUSAL.Stale) {
+      throw new ConflictException({
+        code: API_ERROR_CODE.ReviewStale,
+        message: 'The bot was changed after you read it: search again and read it as it stands now'
+      })
+    }
     if (result.error === LIBRARY_ADMIN_REFUSAL.NotWaiting) {
       throw new ConflictException({
         code: API_ERROR_CODE.ReviewNotWaiting,
@@ -72,6 +80,7 @@ function answerOf<Value>(result: Result<Changed<Value>, LibraryAdminRefusal>, wh
     throw new NotFoundException(`No such ${what}`)
   }
   if (!result.value.changed) note({ unchanged: true })
+  if (result.value.looked === true) note({ looked: true })
   return result.value.value
 }
 
@@ -83,13 +92,13 @@ const repeated = ({ note }: AuditedCall): boolean => note['unchanged'] === true
  * been stored), or that a repeat changed nothing.
  */
 const botAudited =
-  (set: (bot: AdminLibraryBot) => Readonly<Record<string, unknown>> = () => ({})) =>
+  (set: (bot: AdminLibraryBot, call: AuditedCall) => Readonly<Record<string, unknown>> = () => ({})) =>
   (call: AuditedCall): AuditedTarget => {
     const bot = call.answer as AdminLibraryBot
     return {
       type: AUDIT_TARGET.Bot,
       id: call.params['botId'] ?? null,
-      change: { name: bot.name, ...(repeated(call) ? { unchanged: true } : set(bot)) }
+      change: { name: bot.name, ...(repeated(call) ? { unchanged: true } : set(bot, call)) }
     }
   }
 
@@ -149,7 +158,13 @@ export class LibraryAdminController {
   ): Promise<ReviewSettings> {
     const saved = await this.review.save(body)
     if (!saved.ok) {
-      // The one refusal there is: a tag of a rule is not there (deleted meanwhile)
+      if (saved.error === REVIEW_RULES_REFUSAL.Stale) {
+        throw new ConflictException({
+          code: API_ERROR_CODE.ReviewSettingsStale,
+          message: 'Another admin changed the review after this page read it: read it again before you change it'
+        })
+      }
+      // The other refusal: a tag of a rule is not there (deleted meanwhile)
       throw new ConflictException({
         code: API_ERROR_CODE.ReviewRuleTagMissing,
         message: 'A tag of a rule is not there any more: it was deleted meanwhile'
@@ -187,9 +202,21 @@ export class LibraryAdminController {
   @Post('bots-library/:botId/approve')
   @HttpCode(200)
   @Requires(PERMISSION.BotsLibraryManage)
-  @Audited(AUDIT_ACTION.BotsLibraryApprove, botAudited(({ review }) => ({ review: review.state, basis: review.basis })))
-  approve(@Param('botId') botId: string, @AuditNote() note: AuditNoter): Answer<AdminLibraryBot> {
-    return this.library.approve(idOf(botId, 'bot')).then((result) => answerOf(result, 'bot', note))
+  @Audited(
+    AUDIT_ACTION.BotsLibraryApprove,
+    botAudited(({ review }, { note }) => ({
+      review: review.state,
+      basis: review.basis,
+      // A look at an approved bot that changed is logged as such, and not as a first approval
+      ...(note['looked'] === true && { looked: true })
+    }))
+  )
+  approve(
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(approveLibraryBotSchema)) { seen }: ApproveLibraryBot,
+    @AuditNote() note: AuditNoter
+  ): Answer<AdminLibraryBot> {
+    return this.library.approve(idOf(botId, 'bot'), new Date(seen)).then((result) => answerOf(result, 'bot', note))
   }
 
   @Post('bots-library/:botId/reject')

@@ -35,7 +35,13 @@ const editedOf = ({ id, tags, review }: ReviewRule): EditedRule => ({
   review
 })
 
-const bodyOf = (unpaid: boolean, paid: boolean, rules: readonly EditedRule[]): SaveReviewSettings => ({
+const bodyOf = (
+  unpaid: boolean,
+  paid: boolean,
+  rules: readonly EditedRule[],
+  basedOn: string | null
+): SaveReviewSettings => ({
+  basedOn,
   unpaid,
   paid,
   rules: rules.map(({ id, tagIds, review }) => ({ ...(id !== undefined && { id }), tagIds: [...tagIds], review }))
@@ -95,12 +101,13 @@ export function ReviewSettingsCard({
   const tagsOf = (rule: EditedRule): readonly string[] => rule.tagIds
   const incomplete = rules.some((rule) => tagsOf(rule).length === 0)
   const unchanged =
-    JSON.stringify(bodyOf(unpaid, paid, rules)) ===
+    JSON.stringify(bodyOf(unpaid, paid, rules, saved.updatedAt)) ===
     JSON.stringify(
       bodyOf(
         saved.unpaid,
         saved.paid,
-        saved.rules.map((rule) => editedOf(rule))
+        saved.rules.map((rule) => editedOf(rule)),
+        saved.updatedAt
       )
     )
   return (
@@ -248,7 +255,7 @@ export function ReviewSettingsCard({
               type="button"
               disabled={form.pending || incomplete || unchanged}
               onClick={() => {
-                void form.run(bodyOf(unpaid, paid, rules))
+                void form.run(bodyOf(unpaid, paid, rules, saved.updatedAt))
               }}
             >
               <PendingLabel pending={form.pending} label={t('save')} pendingLabel={t('saving')} />

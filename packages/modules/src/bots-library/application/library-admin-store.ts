@@ -69,6 +69,8 @@ export const REVIEW_WRITE = {
   Unchanged: 'unchanged',
   /** The bot was never asked to wait (or an approved one is rejected): there is nothing to decide. */
   NotWaiting: 'not-waiting',
+  /** The bot was changed after the admin read it (`seen`), so it is not approved unseen. */
+  Stale: 'stale',
   Missing: 'missing'
 } as const
 export type ReviewWrite = (typeof REVIEW_WRITE)[keyof typeof REVIEW_WRITE]
@@ -95,11 +97,11 @@ export interface LibraryAdminStore {
   setPromotion(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
   /** Sets the place of a bot on the landing page, or takes the mark away (`order` none). */
   setLanding(botId: string, order: number | null, at: Date): Promise<LibraryWrite>
-  /** Approves a bot that waits or was rejected, or marks an approved one that changed as looked at again; the bot's name is kept as the approved one. */
-  approve(botId: string, at: Date): Promise<ReviewWrite>
+  /** Approves a bot that waits or was rejected, or marks an approved one that changed as looked at again, only if nothing of the bot changed after `seen`; the bot's name is kept as the approved one. */
+  approve(botId: string, at: Date, seen: Date): Promise<ReviewWrite>
   /** Rejects a bot that waits, with a reason; unchanged for a bot rejected already. */
   reject(botId: string, reason: string, at: Date): Promise<ReviewWrite>
-  /** The owner of a bot that has a profile and is not deleted: who the preview of the bot is read for. */
+  /** The owner of a bot that its user published and that is not deleted: who the preview of the bot is read for. */
   ownerOf(botId: string): Promise<string | null>
   /** The right of a user to publish; nothing when there is no such user. */
   rightOf(userId: string): Promise<PublishRightRecord | null>

@@ -81,6 +81,7 @@ const waiting = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
   likes: 0,
   copies: 0,
   copiers: 0,
+  readAt: '2026-12-25T10:00:00.000Z',
   review: {
     state: 'waiting',
     reason: null,
@@ -175,6 +176,7 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     expect(await screen.findByText('The review is saved.')).toBeInTheDocument()
     expect(asked).toHaveLength(1)
     expect(asked[0]?.body).toEqual({
+      basedOn: null,
       unpaid: true,
       paid: false,
       rules: [
@@ -208,6 +210,7 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
       expect(asked).toHaveLength(1)
     })
     expect(asked[0]?.body).toEqual({
+      basedOn: null,
       unpaid: false,
       paid: false,
       rules: [
@@ -228,7 +231,7 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     await waitFor(() => {
       expect(asked).toHaveLength(1)
     })
-    expect(asked[0]?.body).toEqual({ unpaid: false, paid: false, rules: [] })
+    expect(asked[0]?.body).toEqual({ basedOn: null, unpaid: false, paid: false, rules: [] })
   })
 
   it('tells that a tag was deleted meanwhile, and keeps the page as the admin left it', async () => {
@@ -281,7 +284,9 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     press('Approve it now')
 
     expect(await screen.findByText('Approved')).toBeInTheDocument()
-    expect(asked).toEqual([{ method: 'POST', path: `/api/admin/bots-library/${BOT}/approve`, body: undefined }])
+    expect(asked).toEqual([
+      { method: 'POST', path: `/api/admin/bots-library/${BOT}/approve`, body: { seen: '2026-12-25T10:00:00.000Z' } }
+    ])
     expect(screen.queryByRole('button', { name: 'Reject' })).not.toBeInTheDocument()
   })
 
@@ -329,6 +334,23 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
       expect(screen.queryByText(/Changed since it was approved/)).not.toBeInTheDocument()
     })
     expect(asked).toHaveLength(1)
+    expect(asked[0]?.body).toEqual({ seen: '2026-12-25T10:00:00.000Z' })
+  })
+
+  it('tells that a bot changed after it was read is not approved, and that the settings changed by another admin are not overwritten', async () => {
+    readsAre(list([waiting()]), settings())
+    await open({
+      [`POST /api/admin/bots-library/${BOT}/approve`]: () => refusal('review_stale', 409),
+      'PUT /api/admin/bots-library/review-settings': () => refusal('review_settings_stale', 409)
+    })
+
+    press('Approve')
+    press('Approve it now')
+    expect(await screen.findByText(/The bot was changed after you read it/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Review the bots of users with a paid plan' }))
+    press('Save the review')
+    expect(await screen.findByText(/Another admin changed the review after this page read it/)).toBeInTheDocument()
   })
 
   it('offers no act on a bot that is not asked to wait, and none to an admin who only views', async () => {

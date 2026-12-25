@@ -125,7 +125,9 @@ export const adminLibraryBotSchema = z.object({
   /** How many copies were made of the bot, and by how many users. */
   copies: z.int().nonnegative(),
   copiers: z.int().nonnegative(),
-  review: adminBotReviewSchema
+  review: adminBotReviewSchema,
+  /** When the service read the bot for this answer: an approval says it back, and is refused if the bot changed after it (task 25.10). */
+  readAt: z.iso.datetime()
 })
 
 /** What the library holds, in figures: the bots in each state, and the sums of the counts of the public ones. */
@@ -156,6 +158,10 @@ export const adminBotsLibraryListSchema = z.object({
 export const libraryReasonSchema = z.strictObject({
   reason: z.string().trim().min(1).max(LONGEST_LIBRARY_REASON)
 })
+
+/** An approval, with the moment of the answer that the admin read the bot by (`readAt` of the bot): a bot changed after it is not approved unseen. */
+export const approveLibraryBotSchema = z.strictObject({ seen: z.iso.datetime() })
+export type ApproveLibraryBot = z.infer<typeof approveLibraryBotSchema>
 
 /** A place among the promoted or on the landing page. */
 export const libraryPlaceSchema = z.strictObject({ order: z.int().min(1).max(HIGHEST_LIBRARY_PLACE) })

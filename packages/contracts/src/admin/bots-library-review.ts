@@ -21,6 +21,8 @@ export const reviewRuleInputSchema = z.strictObject({
 
 /** All the settings, saved at once: the two values by plan and the rules in their order. */
 export const saveReviewSettingsSchema = z.strictObject({
+  /** The `updatedAt` of the settings that the page read (none while nothing was saved): a save is refused when another admin saved since. */
+  basedOn: z.iso.datetime().nullable(),
   /** For the users without a paid plan, and for those with one (any plan but the free one). */
   unpaid: z.boolean(),
   paid: z.boolean(),

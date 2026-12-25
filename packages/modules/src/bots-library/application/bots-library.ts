@@ -21,12 +21,13 @@ import { type LibraryRuns, PUBLIC_RUN_COUNT, publicRunOf } from './library-runs.
 import { publicBotOf, publicFilePathOf } from './public-view.js'
 import { type BotFacts, isPublic, publishObstacle } from './public-rule.js'
 import type { ReviewRules } from './review-rules.js'
-import type {
-  BotsLibraryStore,
-  BotWithProfile,
-  LibraryCounts,
-  ProfileChange,
-  StoredPublicBot
+import {
+  type BotsLibraryStore,
+  type BotWithProfile,
+  type LibraryCounts,
+  PROFILE_SAVE,
+  type ProfileChange,
+  type StoredPublicBot
 } from './bots-library-store.js'
 
 const isId = (id: string): boolean => z.uuid().safeParse(id).success
@@ -40,11 +41,14 @@ export const PROFILE_FAILURE = {
   NotFound: 'not-found',
   /** An admin blocked the bot or took away the user's right, or the account is not active: the bot is not published. */
   Refused: 'refused',
+  /** Other requests of the owner kept changing the profile, so that this one could not be saved: it is asked again. */
+  Busy: 'busy',
   /** The user has no name and the bot is not anonymous. */
   AuthorUnnamed: 'author-unnamed'
 } as const
 export type ProfileFailure =
   | typeof PROFILE_FAILURE.NotFound
+  | typeof PROFILE_FAILURE.Busy
   | typeof PROFILE_FAILURE.AuthorUnnamed
   | { readonly refused: Exclude<PublishBlock, typeof PUBLISH_BLOCK.AuthorUnnamed>; readonly reason: string | null }
 
@@ -56,6 +60,9 @@ const factsOf = ({ profile, owner, deleted }: BotWithProfile, change: UpdateBotP
   anonymous: change.anonymous ?? profile.anonymous,
   owner
 })
+
+/** How many times a save of the profile is tried again when another request changed the profile meanwhile. */
+const MOST_SAVE_ATTEMPTS = 5
 
 /** How many tags the suggestions of the settings hold at most. */
 const MOST_SUGGESTED_TAGS = 40
@@ -116,6 +123,20 @@ export class BotsLibrary {
    * name unless the bot is anonymous; taking it out, and every other change, is never refused.
    */
   async update(userId: string, botId: string, change: UpdateBotProfile): Promise<Result<BotProfile, ProfileFailure>> {
+    // The review is decided from the profile as it was read, and the save holds only if the profile is still so: when another request of the same
+    // owner changed it meanwhile (a switch off and a switch on at once), the profile is read again and decided anew
+    for (let attempt = 0; attempt < MOST_SAVE_ATTEMPTS; attempt += 1) {
+      const done = await this.tryUpdate(userId, botId, change)
+      if (done !== PROFILE_SAVE.Conflict) return done
+    }
+    return failed(PROFILE_FAILURE.Busy)
+  }
+
+  private async tryUpdate(
+    userId: string,
+    botId: string,
+    change: UpdateBotProfile
+  ): Promise<Result<BotProfile, ProfileFailure> | typeof PROFILE_SAVE.Conflict> {
     const bot = isId(botId) ? await this.store.profileOf(userId, botId) : null
     if (bot === null || bot.deleted) return failed(PROFILE_FAILURE.NotFound)
     const next = factsOf(bot, change)
@@ -137,9 +158,12 @@ export class BotsLibrary {
       userId,
       botId,
       { ...change, ...(switchedOn && { publishedAt: at }), ...(review && { review }), ...(edited && { edited }) },
-      at
+      at,
+      { exists: bot.hasProfile, published: bot.profile.published, review: bot.profile.review }
     )
-    if (saved && review?.state === BOT_REVIEW_STATE.Waiting) {
+    if (saved === PROFILE_SAVE.Conflict) return PROFILE_SAVE.Conflict
+    if (saved === PROFILE_SAVE.Missing) return failed(PROFILE_FAILURE.NotFound)
+    if (review?.state === BOT_REVIEW_STATE.Waiting) {
       // The admins who review the library are told once for each asking; a failed notice never undoes the save
       await this.notifier.tellAdmins({
         kind: NOTIFICATION_KIND.BotAwaitsLibraryReview,
@@ -148,8 +172,8 @@ export class BotsLibrary {
       })
     }
     // A cover is an image or a colour, never both: a colour chosen takes the image away, and deletes its file
-    if (saved && change.coverColor != null) await this.images.remove(userId, botId, BOT_IMAGE_SLOT.Cover)
-    return saved ? this.profileOf(userId, botId) : failed(PROFILE_FAILURE.NotFound)
+    if (change.coverColor != null) await this.images.remove(userId, botId, BOT_IMAGE_SLOT.Cover)
+    return this.profileOf(userId, botId)
   }
 
   /**

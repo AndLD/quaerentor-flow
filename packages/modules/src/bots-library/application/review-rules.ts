@@ -20,7 +20,7 @@ import {
 export const REVIEW_RULES = Symbol('ReviewRules')
 
 /** Why the settings were not saved. */
-export const REVIEW_RULES_REFUSAL = { TagMissing: 'tag-missing' } as const
+export const REVIEW_RULES_REFUSAL = { TagMissing: 'tag-missing', Stale: 'stale' } as const
 export type ReviewRulesRefusal = (typeof REVIEW_RULES_REFUSAL)[keyof typeof REVIEW_RULES_REFUSAL]
 
 /** Whether a user is on a paid plan: any plan but the free one. A port of the plans, so that the rules read no plan table. */
@@ -88,8 +88,10 @@ export class ReviewRules {
     if (rules.some(({ tagIds }) => tagIds.some((tagId) => !known.has(tagId)))) {
       return failed(REVIEW_RULES_REFUSAL.TagMissing)
     }
-    const saved = await this.store.save({ unpaid: input.unpaid, paid: input.paid, rules }, this.clock.now())
+    const basedOn = input.basedOn === null ? null : new Date(input.basedOn)
+    const saved = await this.store.save({ unpaid: input.unpaid, paid: input.paid, rules }, this.clock.now(), basedOn)
     if (saved === REVIEW_SAVE.TagMissing) return failed(REVIEW_RULES_REFUSAL.TagMissing)
+    if (saved === REVIEW_SAVE.Stale) return failed(REVIEW_RULES_REFUSAL.Stale)
     return succeeded(await this.settings())
   }
 

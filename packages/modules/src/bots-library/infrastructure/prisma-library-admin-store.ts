@@ -66,7 +66,7 @@ const changedIds = (database: Database): Promise<string[]> =>
           and (
             p.edited_at > p.reviewed_at
             or b.name is distinct from p.reviewed_name
-            or exists (select 1 from bot_versions v where v.bot_id = b.id and v.created_at > p.reviewed_at)
+            or exists (select 1 from bot_versions v where v.bot_id = b.id and v.version > 0 and v.created_at > p.reviewed_at)
           )`
     )
     .then((rows) => rows.map(({ id }) => id))
@@ -245,11 +245,35 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
     return this.setPlace(botId, 'landingOrder', order, at)
   }
 
-  async approve(botId: string, at: Date): Promise<ReviewWrite> {
-    const bot = await this.database.bot.findFirst({ where: { id: botId, deletedAt: null }, select: { name: true } })
+  async approve(botId: string, at: Date, seen: Date): Promise<ReviewWrite> {
+    const [record] = await this.records([botId])
+    if (record === undefined) return REVIEW_WRITE.Missing
+    if (record.review === BOT_REVIEW_STATE.None) return REVIEW_WRITE.NotWaiting
+    // An approved bot that is not marked as changed has nothing to approve or to look at again
+    if (record.review === BOT_REVIEW_STATE.Approved && !record.changedSinceApproval) return REVIEW_WRITE.Unchanged
+    // What the admin read is what is approved: a bot that its user changed after the admin read it (the profile, the pictures, the settings, the
+    // name) or that another admin decided on meanwhile is not approved unseen, and is read again
+    const bot = await this.database.bot.findFirst({
+      where: { id: botId, deletedAt: null },
+      select: {
+        name: true,
+        updatedAt: true,
+        profile: { select: { updatedAt: true } },
+        versions: { where: { version: { gt: 0 } }, orderBy: { version: 'desc' }, take: 1, select: { createdAt: true } }
+      }
+    })
     if (bot === null) return REVIEW_WRITE.Missing
+    const changedAfter = [bot.updatedAt, bot.profile?.updatedAt, bot.versions[0]?.createdAt].some(
+      (moment) => moment !== undefined && moment > seen
+    )
+    if (changedAfter) return REVIEW_WRITE.Stale
     const decided = await this.database.botProfile.updateMany({
-      where: { botId, published: true, review: { in: [BOT_REVIEW_STATE.Waiting, BOT_REVIEW_STATE.Rejected] } },
+      where: {
+        botId,
+        published: true,
+        updatedAt: { lte: seen },
+        review: { in: [BOT_REVIEW_STATE.Waiting, BOT_REVIEW_STATE.Rejected, BOT_REVIEW_STATE.Approved] }
+      },
       data: {
         review: BOT_REVIEW_STATE.Approved,
         reviewReason: null,
@@ -258,17 +282,9 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
         updatedAt: at
       }
     })
-    if (decided.count > 0) return REVIEW_WRITE.Approved
-    const [record] = await this.records([botId])
-    if (record === undefined) return REVIEW_WRITE.Missing
-    if (record.review !== BOT_REVIEW_STATE.Approved) return REVIEW_WRITE.NotWaiting
-    if (!record.changedSinceApproval) return REVIEW_WRITE.Unchanged
+    if (decided.count === 0) return REVIEW_WRITE.Stale
     // Looked at again: the approval is renewed as of now, so that only a change after this one is marked
-    await this.database.botProfile.updateMany({
-      where: { botId, review: BOT_REVIEW_STATE.Approved },
-      data: { reviewedAt: at, reviewedName: bot.name, updatedAt: at }
-    })
-    return REVIEW_WRITE.Looked
+    return record.review === BOT_REVIEW_STATE.Approved ? REVIEW_WRITE.Looked : REVIEW_WRITE.Approved
   }
 
   async reject(botId: string, reason: string, at: Date): Promise<ReviewWrite> {
@@ -287,7 +303,7 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
 
   async ownerOf(botId: string): Promise<string | null> {
     const found = await this.database.botProfile.findFirst({
-      where: { botId, bot: { deletedAt: null } },
+      where: { botId, published: true, bot: { deletedAt: null } },
       select: { bot: { select: { userId: true } } }
     })
     return found?.bot.userId ?? null

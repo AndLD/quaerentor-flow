@@ -32,9 +32,13 @@ export class PrismaReviewSettingsStore implements ReviewSettingsStore {
     }
   }
 
-  async save(settings: Omit<StoredReviewSettings, 'updatedAt'>, at: Date): Promise<ReviewSave> {
+  async save(settings: Omit<StoredReviewSettings, 'updatedAt'>, at: Date, basedOn: Date | null): Promise<ReviewSave> {
     try {
-      await this.database.$transaction(async (transaction) => {
+      return await this.database.$transaction(async (transaction): Promise<ReviewSave> => {
+        // The row is locked for the whole save, so that two admins who save at once are taken one after the other, the second against the first's settings
+        const [row] = await transaction.$queryRaw<{ updated_at: Date }[]>`
+          select updated_at from bot_review_settings where id = ${SETTINGS_ID} for update`
+        if ((row?.updated_at.getTime() ?? null) !== (basedOn?.getTime() ?? null)) return REVIEW_SAVE.Stale
         await transaction.botReviewSettings.upsert({
           where: { id: SETTINGS_ID },
           create: { id: SETTINGS_ID, unpaid: settings.unpaid, paid: settings.paid, updatedAt: at },
@@ -55,8 +59,8 @@ export class PrismaReviewSettingsStore implements ReviewSettingsStore {
             data: rule.tagIds.map((tagId) => ({ ruleId: rule.id, tagId }))
           })
         }
+        return REVIEW_SAVE.Saved
       })
-      return REVIEW_SAVE.Saved
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === FOREIGN_KEY) {
         return REVIEW_SAVE.TagMissing

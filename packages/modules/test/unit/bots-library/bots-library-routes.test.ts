@@ -11,6 +11,7 @@ import { LIBRARY_LIKES, LibraryLikes } from '../../../src/bots-library/applicati
 import { LIBRARY_LIST, LibraryList } from '../../../src/bots-library/application/library-list.js'
 import { LIBRARY_RUNS, type LibraryRuns } from '../../../src/bots-library/application/library-runs.js'
 import type { BotImages } from '../../../src/bot-images/index.js'
+import { PROFILE_SAVE } from '../../../src/bots-library/application/bots-library-store.js'
 import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module.js'
 import { REVIEW_RULES, ReviewRules } from '../../../src/bots-library/application/review-rules.js'
 import { PrismaLibraryCounts } from '../../../src/bots-library/infrastructure/prisma-library-counts.js'
@@ -36,6 +37,7 @@ const stored = (
 ): BotWithProfile => ({
   botId: BOT,
   name: 'Cat news',
+  hasProfile: true,
   deleted: false,
   profile: {
     published: false,
@@ -76,7 +78,7 @@ function libraryOf(
     profileOf: () => Promise.resolve(bot),
     saveProfile: (_user, _bot, change) => {
       saved.push(change)
-      return Promise.resolve(saves)
+      return Promise.resolve(saves ? PROFILE_SAVE.Saved : PROFILE_SAVE.Missing)
     },
     publicBot: () => Promise.resolve(null),
     previewBot: () => Promise.resolve(null),
@@ -210,7 +212,7 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
     }
     const store: BotsLibraryStore = {
       profileOf: () => Promise.resolve(null),
-      saveProfile: () => Promise.resolve(false),
+      saveProfile: () => Promise.resolve(PROFILE_SAVE.Missing),
       publicBot: () =>
         Promise.resolve({
           id: BOT,
@@ -390,7 +392,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     const keys = [['news', 'ai'], ['news'], ['ai', 'zeta'], ['news', 'beta']]
     const store: BotsLibraryStore = {
       profileOf: () => Promise.resolve(null),
-      saveProfile: () => Promise.resolve(false),
+      saveProfile: () => Promise.resolve(PROFILE_SAVE.Missing),
       publicBot: () => Promise.resolve(null),
       previewBot: () => Promise.resolve(null),
       publicTagKeys: () => Promise.resolve(keys)
@@ -413,7 +415,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
     const asked: unknown[][] = []
     const store: BotsLibraryStore = {
       profileOf: () => Promise.resolve(null),
-      saveProfile: () => Promise.resolve(false),
+      saveProfile: () => Promise.resolve(PROFILE_SAVE.Missing),
       publicBot: () => Promise.resolve(null),
       previewBot: (...call) => {
         asked.push(call)

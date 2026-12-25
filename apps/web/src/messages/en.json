@@ -1145,7 +1145,10 @@
     "botNotCopyable": "What the public sees of this bot is not enough to make a bot that works, so it cannot be copied.",
     "userTagInUse": "A rule of the review before the bots library names this tag. Take it out of the rule first.",
     "reviewRuleTagMissing": "A tag of a rule was deleted meanwhile. Reload the page and choose the tags again.",
-    "reviewNotWaiting": "This bot does not wait for a review, or it is approved already. Reload the page."
+    "reviewNotWaiting": "This bot does not wait for a review, or it is approved already. Reload the page.",
+    "reviewStale": "The bot was changed after you read it. Search again and read it as it stands now.",
+    "reviewSettingsStale": "Another admin changed the review after this page read it. Reload the page before you change it.",
+    "profileBusy": "Another request changed this bot’s profile at the same moment. Try again."
   },
   "SignIn": {
     "title": "Sign in",

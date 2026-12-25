@@ -63,7 +63,7 @@ export function PublishCard({
         {status}
       </p>
       {reason !== null && (
-        <p role="alert" data-selectable className="text-sm text-destructive">
+        <p role="alert" data-selectable className="text-sm text-destructive [overflow-wrap:anywhere]">
           {reason}
         </p>
       )}

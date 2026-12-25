@@ -21,9 +21,22 @@ export interface StoredProfile {
 export interface BotWithProfile {
   readonly botId: string
   readonly name: string
+  /** Whether the bot has a profile row yet (a bot that never had one has the defaults). */
+  readonly hasProfile: boolean
   readonly deleted: boolean
   readonly profile: StoredProfile
   readonly owner: OwnerFacts & { readonly publishDeniedReason: string | null; readonly name: string | null }
+}
+
+/** What a save of the profile found. */
+export const PROFILE_SAVE = { Saved: 'saved', Missing: 'missing', Conflict: 'conflict' } as const
+export type ProfileSave = (typeof PROFILE_SAVE)[keyof typeof PROFILE_SAVE]
+
+/** The facts of the profile that a save was decided from. */
+export interface ExpectedProfile {
+  readonly exists: boolean
+  readonly published: boolean
+  readonly review: BotReviewState
 }
 
 /** What a change of the profile sets. */
@@ -59,8 +72,18 @@ export interface StoredPublicBot {
 export interface BotsLibraryStore {
   /** A user's bot with its profile; nothing for a bot of another user or one the user deleted. */
   profileOf(userId: string, botId: string): Promise<BotWithProfile | null>
-  /** Changes the profile of a bot of the user, made if it had none; false when the user has no such bot. */
-  saveProfile(userId: string, botId: string, change: ProfileChange, at: Date): Promise<boolean>
+  /**
+   * Changes the profile of a bot of the user, made if it had none, **only if it still stands as it was read** (`expected`): the review is decided
+   * from what was read, so a save made against a profile that another request changed meanwhile is refused (`conflict`), and the caller reads again.
+   * `missing` when the user has no such bot.
+   */
+  saveProfile(
+    userId: string,
+    botId: string,
+    change: ProfileChange,
+    at: Date,
+    expected: ExpectedProfile
+  ): Promise<ProfileSave>
   /** A bot that is public by the one rule, whoever asks; nothing for any other bot. */
   publicBot(botId: string): Promise<StoredPublicBot | null>
   /**

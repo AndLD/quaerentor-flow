@@ -71,6 +71,7 @@ const bot = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
   likes: 4,
   copies: 3,
   copiers: 2,
+  readAt: '2026-12-25T10:00:00.000Z',
   review: {
     state: 'none',
     reason: null,
