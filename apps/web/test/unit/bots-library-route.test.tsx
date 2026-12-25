@@ -2,6 +2,7 @@ import type { ContentAccessKind, PublicBot } from '@quaerentor/contracts'
 import { screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import ContentOrUnknownPage, { generateMetadata } from '../../src/app/[locale]/(site)/[...rest]/page'
+import { LibraryBusyError } from '../../src/lib/bots-library/library-busy'
 import { PublicBotRoute } from '../../src/components/bots-library/public-bot-route'
 import { contentPageAt } from '../../src/lib/site/content-pages'
 import { renderIn } from './render'
@@ -9,7 +10,7 @@ import { renderIn } from './render'
 const ID = '00000000-0000-4000-8000-0000000000b1'
 let mockAccess: ContentAccessKind | null = null
 let mockOwner: { name: string; email: string; address: null } | null = null
-let mockBot: { bot: Partial<PublicBot>; runs: unknown[] } | null = null
+let mockBot: { bot: Partial<PublicBot>; runs: unknown[] } | Error | null = null
 
 jest.mock('../../src/lib/site/content', () => ({
   readContentAccessOf: () => Promise.resolve(mockAccess),
@@ -30,7 +31,9 @@ jest.mock('../../src/lib/bots-library/likes', () => ({
 jest.mock('../../src/lib/legal/read-legal', () => ({
   readLegalNotice: () => Promise.resolve({ owner: mockOwner, versions: {} })
 }))
-jest.mock('../../src/lib/bots-library/read-public-bot', () => ({ readPublicBot: () => Promise.resolve(mockBot) }))
+jest.mock('../../src/lib/bots-library/read-public-bot', () => ({
+  readPublicBot: () => (mockBot instanceof Error ? Promise.reject(mockBot) : Promise.resolve(mockBot))
+}))
 jest.mock('../../src/components/bots-library/public-bot-view', () => ({
   PublicBotView: ({ bot, reportAction }: { bot: PublicBot; reportAction?: ReactNode }) => (
     <>
@@ -109,5 +112,25 @@ describe('the page of a public bot in the route of the public content (task 25.4
 
     await expect(PublicBotRoute({ access: 'visible', botId: ID })).rejects.toThrow('NOT_FOUND')
     expect(await generateMetadata(page('bots-library', ID))).toEqual({})
+  })
+
+  it('asks the visitor whose address opened too many pages to wait, with no bot and no robots of its own in the head (I-198)', async () => {
+    mockAccess = 'visible'
+    mockBot = new LibraryBusyError(15)
+
+    renderIn('en', await PublicBotRoute({ access: 'visible', botId: ID }))
+
+    expect(screen.getByTestId('library-busy')).toBeInTheDocument()
+    expect(screen.getByTestId('library-busy-wait')).toHaveTextContent('15')
+    expect(screen.queryByTestId('public-bot-view')).not.toBeInTheDocument()
+    expect(await generateMetadata(page('bots-library', ID))).toEqual({})
+  })
+
+  it('throws any other failure of the reading, for the error page', async () => {
+    mockAccess = 'visible'
+    mockBot = new Error('The API answered 503')
+
+    await expect(PublicBotRoute({ access: 'visible', botId: ID })).rejects.toThrow('503')
+    await expect(generateMetadata(page('bots-library', ID))).rejects.toThrow('503')
   })
 })

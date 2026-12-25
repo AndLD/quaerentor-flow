@@ -1,6 +1,7 @@
 import type { LibraryPage as LibraryAnswer, PublicBotCard } from '@quaerentor/contracts'
 import { screen, within } from '@testing-library/react'
 import { LibraryPage } from '../../src/components/bots-library/library-page'
+import { LibraryBusyError, busyOf } from '../../src/lib/bots-library/library-busy'
 import { libraryMetadata, LibraryRoute } from '../../src/components/bots-library/library-route'
 import type { LikeViewer } from '../../src/lib/bots-library/thumb'
 import { libraryStateOf } from '../../src/lib/bots-library/library-query'
@@ -16,6 +17,11 @@ const mockViewer = jest.fn<Promise<LikeViewer>, [readonly string[]]>()
 jest.mock('../../src/lib/bots-library/likes', () => ({
   ...jest.requireActual<object>('../../src/lib/bots-library/likes'),
   readLikeViewer: (ids: readonly string[]) => mockViewer(ids)
+}))
+let mockForwarded: string | null = null
+
+jest.mock('next/headers', () => ({
+  headers: () => Promise.resolve(new Headers(mockForwarded === null ? {} : { 'x-forwarded-for': mockForwarded }))
 }))
 jest.mock('next-intl/server', () => ({
   getTranslations: () => Promise.resolve((key: 'title' | 'lead') => messages.en.BotsLibrary[key])
@@ -178,6 +184,23 @@ describe('the route of the bots library (task 25.3)', () => {
     expect(mockViewer).toHaveBeenCalledWith([card(1).id, card(2).id])
   })
 
+  it('asks the visitor to wait, in their language and with no card, when the API turns their address away (I-198)', async () => {
+    mockRead.mockRejectedValue(new LibraryBusyError(42))
+
+    renderIn('uk', await LibraryRoute({ access: 'visible', params: {} }))
+
+    expect(screen.getByTestId('library-busy')).toHaveTextContent(messages.uk.BotsLibrary.busy.title)
+    expect(screen.getByTestId('library-busy-wait')).toHaveTextContent('42')
+    expect(screen.queryByTestId('bot-card')).not.toBeInTheDocument()
+    expect(mockViewer).not.toHaveBeenCalled()
+  })
+
+  it('throws any other failure of the reading, for the error page', async () => {
+    mockRead.mockRejectedValue(new Error('The API answered 503'))
+
+    await expect(LibraryRoute({ access: 'visible', params: {} })).rejects.toThrow('503')
+  })
+
   it('shows no notice to everyone, once the page is visible', async () => {
     renderIn('en', await LibraryRoute({ access: 'visible', params: {} }))
 
@@ -218,5 +241,36 @@ describe('the reader of the library (task 25.3)', () => {
 
     stubApi({ 'POST /api/bots-library/search': () => json({ code: 'internal', message: 'Down' }, 503) })
     await expect(readLibrary(open)).rejects.toThrow('503')
+  })
+
+  it('passes on the visitor’s address as the proxy wrote it, and throws the request to wait for a 429 (I-198)', async () => {
+    const forwarded: (string | null)[] = []
+    globalThis.fetch = ((request: Request): Promise<Response> => {
+      forwarded.push(request.headers.get('x-forwarded-for'))
+      return Promise.resolve(
+        new Response('{}', { status: 429, headers: { 'content-type': 'application/json', 'retry-after': '7' } })
+      )
+    }) as typeof fetch
+    mockForwarded = '203.0.113.7'
+
+    const error: unknown = await readLibrary(open).catch((caught: unknown) => caught)
+
+    expect(forwarded).toEqual(['203.0.113.7'])
+    expect(error).toBeInstanceOf(LibraryBusyError)
+    expect((error as LibraryBusyError).retryAfterSeconds).toBe(7)
+    mockForwarded = null
+  })
+
+  it('reads the wait of an answer: the seconds named, kept within a few minutes, and a default for none', () => {
+    const answerOf = (status: number, retryAfter?: string): Response =>
+      new Response('{}', { status, headers: retryAfter === undefined ? {} : { 'retry-after': retryAfter } })
+
+    expect(busyOf(answerOf(200))).toBeUndefined()
+    expect(busyOf(answerOf(503, '5'))).toBeUndefined()
+    expect(busyOf(answerOf(429, '12'))?.retryAfterSeconds).toBe(12)
+    expect(busyOf(answerOf(429, '99999'))?.retryAfterSeconds).toBe(300)
+    expect(busyOf(answerOf(429))?.retryAfterSeconds).toBe(30)
+    expect(busyOf(answerOf(429, 'soon'))?.retryAfterSeconds).toBe(30)
+    expect(busyOf(answerOf(429, '0'))?.retryAfterSeconds).toBe(30)
   })
 })

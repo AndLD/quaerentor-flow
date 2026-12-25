@@ -1,6 +1,7 @@
 import { Controller, Get, Inject, NotFoundException, Param, Res, StreamableFile } from '@nestjs/common'
 import { AVATAR_CONTENT_TYPE } from '@quaerentor/contracts'
 import { rethrowAccountError } from '../../accounts/index.js'
+import { LIMIT_KIND, LimitedByAddress } from '../../http/index.js'
 import type { Answer } from '../../nest/index.js'
 import { BOT_IMAGES, type BotImages } from '../application/bot-images.js'
 
@@ -22,6 +23,7 @@ export class BotImageFilesController {
   constructor(@Inject(BOT_IMAGES) private readonly images: BotImages) {}
 
   @Get(':name')
+  @LimitedByAddress(LIMIT_KIND.Request)
   read(@Param('name') name: string, @Res({ passthrough: true }) response: FileResponse): Answer<StreamableFile> {
     return this.images.file(name).then((bytes) => {
       if (bytes === null) throw new NotFoundException('No such file')
