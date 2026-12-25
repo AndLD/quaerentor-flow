@@ -2286,7 +2286,7 @@ export const API_ROUTES = {
     path: '/files/bot-images/{name}',
     operationId: 'getBotImageFile',
     summary:
-      "The image or the cover of a bot's public profile, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)",
+      "The image or the cover of a bot's public profile, with no sign-in while a public snapshot of its bot shows it (I-194; kept for a minute, `Vary: Cookie`), and otherwise only to its signed-in owner and to an admin who sees the bots library's page (`private, no-store`); 404 for a name that is not `<id>.jpg`, a file that is not there, or a picture that the person may not read (as for a file that does not exist), 503 files_unavailable; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)",
     response: { file: AVATAR_CONTENT_TYPE }
   },
   getTagSuggestions: {

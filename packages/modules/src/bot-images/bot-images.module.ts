@@ -5,12 +5,10 @@ import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE } from '../nest/index.js'
 import { BOT_IMAGES, BotImages } from './application/bot-images.js'
 import { PrismaBotImageStore } from './infrastructure/prisma-bot-image-store.js'
-import { BotImageFilesController } from './interfaces/bot-image-files.controller.js'
 
 /** The pictures of the bots' public profiles (task 25.2), taken by the bots, which delete them with a bot, and by the bots library. */
 @Module({
   imports: [AccountsModule],
-  controllers: [BotImageFilesController],
   providers: [
     {
       provide: BOT_IMAGES,

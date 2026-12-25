@@ -1,10 +1,8 @@
-import { NotFoundException } from '@nestjs/common'
 import { BOT_IMAGE_SLOT, type BotImageSlot } from '@quaerentor/contracts'
 import { FileStorageUnavailable } from '../../../src/accounts/application/file-storage.js'
 import { ImageRefused } from '../../../src/accounts/index.js'
 import type { BotImageKeys, BotImageStore } from '../../../src/bot-images/application/bot-image-store.js'
-import { BotImages } from '../../../src/bot-images/application/bot-images.js'
-import { BotImageFilesController } from '../../../src/bot-images/interfaces/bot-image-files.controller.js'
+import { BotImages, PICTURE_ACCESS, type PictureAccess } from '../../../src/bot-images/application/bot-images.js'
 import { MemoryFiles } from '../../support/accounts/memory-files.js'
 
 const at = new Date('2026-12-24T10:00:00Z')
@@ -173,30 +171,42 @@ describe('the pictures of a bot’s public profile (task 25.2)', () => {
     expect(files.files.size).toBe(2)
   })
 
-  it('says whether the storage keeps files, and serves only a name that is an id and .jpg', async () => {
+  it('says whether the storage keeps files, and serves only a name that is an id and .jpg, and only as far as the access says', async () => {
     const { images, files } = imagesOf()
     await images.set(USER, BOT, BOT_IMAGE_SLOT.Image, JPEG_BASE64)
+    const asked: string[] = []
+    const everyone = (key: string): Promise<PictureAccess> => {
+      asked.push(key)
+      return Promise.resolve(PICTURE_ACCESS.Everyone)
+    }
 
     expect(images.available).toBe(true)
-    expect(await images.file(`${FIRST}.jpg`)).toEqual(new Uint8Array(JPEG))
-    for (const name of ['', '..', '../avatars/x.jpg', 'x.jpg', `${FIRST}.png`])
-      expect(await images.file(name)).toBeNull()
+    expect(await images.file(`${FIRST}.jpg`, everyone)).toEqual({
+      bytes: new Uint8Array(JPEG),
+      access: PICTURE_ACCESS.Everyone
+    })
+    for (const name of ['', '..', '../avatars/x.jpg', 'x.jpg', `${FIRST}.png`]) {
+      expect(await images.file(name, everyone)).toBeNull()
+    }
     expect(files.calls.filter((call) => call.startsWith('get'))).toEqual([`get bot-images/${FIRST}.jpg`])
+    expect(asked).toEqual([`bot-images/${FIRST}.jpg`])
   })
-})
 
-describe('the route of the pictures', () => {
-  it('answers the bytes with the headers of an avatar, and 404 for a file that is not there', async () => {
+  it('says no file for a picture that the access lets in but the storage has not', async () => {
     const { images } = imagesOf()
+
+    expect(await images.file(`${FIRST}.jpg`, () => Promise.resolve(PICTURE_ACCESS.Everyone))).toBeNull()
+  })
+
+  it('reads no file for a picture that the person may not read, and says how it may be read otherwise', async () => {
+    const { images, files } = imagesOf()
     await images.set(USER, BOT, BOT_IMAGE_SLOT.Image, JPEG_BASE64)
-    const headers = new Map<string, string>()
-    const controller = new BotImageFilesController(images)
+    files.calls.length = 0
 
-    const file = await controller.read(`${FIRST}.jpg`, { setHeader: (name, value) => void headers.set(name, value) })
-
-    expect(file.getHeaders().type).toBe('image/jpeg')
-    expect(headers.get('cache-control')).toContain('immutable')
-    expect(headers.get('x-content-type-options')).toBe('nosniff')
-    await expect(controller.read('nothing.jpg', { setHeader: () => undefined })).rejects.toThrow(NotFoundException)
+    expect(await images.file(`${FIRST}.jpg`, () => Promise.resolve(null))).toBeNull()
+    expect(files.calls).toEqual([])
+    expect(await images.file(`${FIRST}.jpg`, () => Promise.resolve(PICTURE_ACCESS.Some))).toMatchObject({
+      access: PICTURE_ACCESS.Some
+    })
   })
 })
