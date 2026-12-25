@@ -216,6 +216,21 @@ describe('the page of the bots library in the admin area', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Бібліотека ботів' })).toBeInTheDocument()
   })
 
+  it.each([
+    ['en', /The author is told when a bot gets its first place/, /The author is told that the bot was chosen/],
+    ['uk', /Автора повідомляють, коли бот отримує перше місце/, /Автора повідомляють, що бота обрано/],
+    ['ru', /Автора уведомляют, когда бот получает первое место/, /Автора уведомляют, что бот выбран/]
+  ] as const)(
+    'says in %s beside the place among the promoted and the mark for the landing page that the author is told (I-200)',
+    async (locale, promotion, landing) => {
+      readsAre(list([bot()]))
+      renderIn(locale, await BotsLibraryPage({ params: page() }))
+
+      expect(screen.getByText(promotion)).toBeInTheDocument()
+      expect(screen.getByText(landing)).toBeInTheDocument()
+    }
+  )
+
   it('shows an admin who only views the list and no button to change anything', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.BotsLibraryView]))
     renderIn('en', await BotsLibraryPage({ params: page() }))

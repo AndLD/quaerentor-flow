@@ -199,6 +199,33 @@ describe('the email of a notification', () => {
     expect(noEnd.text).not.toContain('expected end')
   })
 
+  it('names the bot and opens its public page for a bot recommended, and the landing page for one chosen for it, in each language (I-200)', () => {
+    const params = { botName: 'News', botId: 'bot-1' }
+    const email = (
+      template: typeof NOTIFICATION_KIND.BotLibraryPromoted | typeof NOTIFICATION_KIND.BotLibraryOnLanding,
+      language: string
+    ): ReturnType<typeof renderEmail> => renderEmail({ template, params, language, siteUrl: SITE })
+
+    const promoted = email(NOTIFICATION_KIND.BotLibraryPromoted, 'en')
+    expect(promoted.subject).toBe('Quaerentor Flow: A bot of yours is recommended in the bots library')
+    expect(promoted.text).toContain('News')
+    expect(promoted.text).toContain(`Open the bot’s public page: ${SITE}/en/bots-library/bot-1`)
+    expect(promoted.text).toContain(`${SITE}/en/app/settings/notifications`)
+    expect(email(NOTIFICATION_KIND.BotLibraryPromoted, 'uk').text).toContain(
+      `Відкрити публічну сторінку бота: ${SITE}/uk/bots-library/bot-1`
+    )
+    expect(email(NOTIFICATION_KIND.BotLibraryPromoted, 'ru').text).toContain(
+      `Открыть публичную страницу бота: ${SITE}/ru/bots-library/bot-1`
+    )
+
+    const landing = email(NOTIFICATION_KIND.BotLibraryOnLanding, 'en')
+    expect(landing.subject).toBe('Quaerentor Flow: A bot of yours was chosen for the landing page')
+    expect(landing.text).toContain('News')
+    expect(landing.text).toContain(`Open the landing page: ${SITE}/en\n`)
+    expect(email(NOTIFICATION_KIND.BotLibraryOnLanding, 'uk').subject).toContain('обрано для головної сторінки')
+    expect(email(NOTIFICATION_KIND.BotLibraryOnLanding, 'ru').text).toContain(`Открыть главную страницу: ${SITE}/ru\n`)
+  })
+
   it('says which legal page changed, from when and what changed in the language of the person, and what a cancellation cancels (I-154)', () => {
     const params = {
       document: 'privacy',
