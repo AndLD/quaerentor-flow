@@ -25,8 +25,8 @@ export interface LibraryRepository {
   /** Adds an entry; a public one of the same kind and address that is already there is given instead, so the library holds one. */
   add(entry: NewLibraryEntry): Promise<{ readonly entry: LibraryEntry; readonly created: boolean }>
   get(id: string): Promise<LibraryEntry | null>
-  /** The entry of a kind and an address that an admin approved, unless it is a feed that stopped answering; nothing for any other (task 25.6). */
-  approvedAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null>
+  /** The entry of a kind and an address that is not private, whether it is approved, waiting for the review or rejected (task 25.6, I-201); nothing for a private one. */
+  publicAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null>
   /** Sets a pending entry approved or rejected; nothing when it is not pending. */
   review(id: string, verdict: LibraryVisibility, at: Date): Promise<LibraryEntry | null>
   setTags(id: string, tags: LibraryTags, at: Date): Promise<void>
@@ -34,8 +34,8 @@ export interface LibraryRepository {
   useBy(botId: string, entryIds: readonly string[], at: Date): Promise<void>
   /** The bot's set of entries. */
   usesOf(botId: string): Promise<BotEntry[]>
-  /** Puts one entry into the bot's set, and leaves the rest of the set as it is. */
-  addUse(botId: string, entryId: string, at: Date): Promise<void>
+  /** Puts one entry into the bot's set, as one that its runs found when `found`, and leaves the rest of the set as it is. */
+  addUse(botId: string, entryId: string, at: Date, found?: boolean): Promise<void>
   /** Switches the mark "private" of the bot's use of an entry (I-197). */
   setUsePrivate(botId: string, entryId: string, isPrivate: boolean): Promise<void>
   /** Makes a pending entry private: nothing when it was reviewed or is private already (I-197). */

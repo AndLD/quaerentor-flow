@@ -73,9 +73,9 @@ describe('what the public sees of a bot, in a snapshot (I-199)', () => {
 
   it('shows a feed of the library only while a source of the live settings holds it', () => {
     const sources = [
-      { kind: 'feed', address: 'https://live.example/rss', name: 'Live' },
-      { kind: 'feed', address: 'https://draft.example/rss', name: 'Draft' },
-      { kind: 'domain', address: 'site.example', name: 'Site' }
+      { kind: 'feed', address: 'https://live.example/rss', name: 'Live', found: false },
+      { kind: 'feed', address: 'https://draft.example/rss', name: 'Draft', found: false },
+      { kind: 'domain', address: 'site.example', name: 'Site', found: false }
     ] as const
     const configuration = {
       ...ownerConfiguration,
@@ -123,7 +123,7 @@ describe('what a bot differs in from its snapshot (I-199)', () => {
     [LIBRARY_DIFFERENCE.Cover, { coverColor: 'teal' as const }],
     [
       LIBRARY_DIFFERENCE.Sources,
-      { sources: viewOf([{ kind: 'domain' as const, address: 'site.example', name: 'Site' }]) }
+      { sources: viewOf([{ kind: 'domain' as const, address: 'site.example', name: 'Site', found: false }]) }
     ]
   ])('names %s when the bot changes it', (area, change) => {
     expect(differencesOf(content(change), same(), true)).toEqual([area])

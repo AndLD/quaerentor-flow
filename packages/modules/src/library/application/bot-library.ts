@@ -26,6 +26,7 @@ import {
 } from '../../bots/index.js'
 import { isUsableBy, isVisibleTo, type LibraryEntry, normalizedAddress } from '../domain/library-entry.js'
 import type { Library, LibraryFailure } from './library.js'
+import { isHidden, keptOf, shownNameOf } from './public-sources.js'
 import type { BotEntry, LibraryRepository } from './library-repository.js'
 
 /** The token of `BotLibrary` among the providers. */
@@ -163,6 +164,7 @@ export class BotLibrary {
     const entries = [...uses.map(({ entry }) => entry), ...(await this.library.visibleTo(userId))]
     return feeds.map(({ domain, url, off }) => {
       const address = feedAddressOf(url)
+      // The bot's own use of the feed comes first, so that an entry of the same address that the user keeps private elsewhere is never taken for it
       const entry = entries.find(
         (candidate) =>
           candidate.kind === LIBRARY_KIND.Feed && candidate.address === address && isUsableBy(candidate, userId)
@@ -170,13 +172,13 @@ export class BotLibrary {
       return {
         kind: LIBRARY_KIND.Feed,
         address,
-        name: entry?.name ?? domain,
+        name: entry === undefined ? domain : shownNameOf(entry, userId),
         ...(entry && { sourceId: entry.id }),
         dead: entry?.feedState === FEED_STATE.Dead,
         off,
         found: false,
         ofRussia: isOfRussia(domain),
-        ...markOf(entry, uses)
+        ...markOf(entry, uses, address)
       }
     })
   }
@@ -374,14 +376,21 @@ function freeId(bot: StoredBot): string {
   return id
 }
 
-/** Whether the bot's user keeps the entry from the public, and whether the library shows it to others all the same (I-197). */
-function markOf(entry: LibraryEntry | undefined, uses: readonly BotEntry[]): Pick<BotSource, 'private' | 'shared'> {
+/**
+ * Whether the bot's user keeps the source from the public, and whether the library shows its entry to others all the same (I-197). It is private by this bot's own
+ * uses and by nothing else (I-201), read as the publishing reads them (`isHidden`): the use is marked, or the entry it holds is private, or another use of the
+ * same address is. An entry of the same address that the user keeps elsewhere, or a source of the configuration that this bot has no use of, makes it no private one.
+ */
+function markOf(
+  entry: LibraryEntry | undefined,
+  uses: readonly BotEntry[],
+  feedAddress?: string
+): Pick<BotSource, 'private' | 'shared'> {
   if (entry === undefined) return { private: false, shared: false }
+  const kept = keptOf(uses)
   const use = uses.find((each) => each.entry.id === entry.id)
-  return {
-    private: entry.visibility === LIBRARY_VISIBILITY.Private || use?.private === true,
-    shared: entry.visibility !== LIBRARY_VISIBILITY.Private
-  }
+  const hidden = use !== undefined ? isHidden(use, kept) : feedAddress !== undefined && kept.feeds.has(feedAddress)
+  return { private: hidden, shared: entry.visibility !== LIBRARY_VISIBILITY.Private }
 }
 
 /** The sites of a bot's set, those its runs found marked. */
@@ -393,7 +402,7 @@ function sitesOf(userId: string, uses: readonly BotEntry[]): BotSource[] {
           {
             kind: entry.kind,
             address: entry.address,
-            name: entry.name,
+            name: shownNameOf(entry, userId),
             ...(isVisibleTo(entry, userId) && { sourceId: entry.id }),
             dead: false,
             off: false,
