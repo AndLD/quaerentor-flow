@@ -40,8 +40,8 @@ The public pages of the service, its look, its languages, its maintenance mode a
   The page, in both languages: what the project is and who runs it (from the transcription of the project's own video, and no more), the cover shown whole, the ten-second intro video (it plays only when the visitor starts it), the two-minute video
   on YouTube with its speaker named and linked (the two videos side by side from a tablet's width, each title above its own player so that both begin at the same height, and one under the other on a phone), how the service helps (a block of its own, one item for now: a daily digest of the main Ukrainian news for the project's Telegram, named with no link, Q18), one line that Quaerentor Flow is independent, and the links to the organisation's website and social media, where the project's posts and videos come out.
   **Nothing of YouTube loads before the visitor presses play**: the poster is a file of ours, the press loads the player from the host without cookies (`youtube-nocookie.com`), and the notice beside the poster says what the press loads; the [privacy policy](#the-legal-pages) says the same.
-- **The documentation:** how to set up a bot, configure it and connect its destinations, at `/docs`: an index and four pages in the order to read them (setting up
-  a first bot, its search criteria, the template of its posts, its channels), each with the navigation of the pages and a link to the next. Each page is a content file per language
+- **The documentation:** how to set up a bot, configure it and connect its destinations, at `/docs`: an index and five pages in the order to read them (setting up
+  a first bot, its search criteria, the template of its posts, its channels, and [the bots library](./bots-library.md#in-the-rest-of-the-service): copying a bot and publishing one), each with the navigation of the pages and a link to the next. Each page is a content file per language
   in `apps/web/src/content/docs` that a pull request edits; a unit test holds that the three languages say the same and that the pages name the words the cabinet shows.
 - **The pricing page** ([plans](./plans-and-limits.md#the-plans)), at `/plans`, with the checkout at `/checkout`: until the payments of phase 17 they are stub pages. The plans page shows the plans with the limits the service defines for each; the checkout says that payments come later and takes none.
 - **"Support us":** a link to the Ko-fi page of the project, in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
@@ -71,8 +71,8 @@ The public pages of the service, its look, its languages, its maintenance mode a
 
 ## The legal pages
 
-- **The terms of use:** what a user may publish through the service, and that a user answers for the terms of the sites their bots gather from.
-- **The privacy policy,** and the **cookie notice** above.
+- **The terms of use:** what a user may publish through the service, and that a user answers for the terms of the sites their bots gather from. They have a section on the [bots library](./bots-library.md#in-the-rest-of-the-service): what a user allows by publishing a bot (everyone sees it as the library shows it, any user may copy it, and a copy that was made stays), that the author is named unless they choose otherwise, what may not be published, and that an admin may read, block and take the right to publish away.
+- **The privacy policy,** and the **cookie notice** above. The policy has a section on the bots library (what is public, what is kept of likes and copies, what the deletion of an account does to them), and says that a bot may have keys of its own and that an admin may let a user's bots work on the service's keys.
 - **The refund policy** ([billing](./billing.md#payments)).
 - They are written under Ukrainian law by an AI agent and checked by a lawyer before payments start; they name the
   owner as a private person, with an email.
@@ -86,6 +86,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
   both languages (up to 500 characters each), and the time it takes effect (now when none; after the newest version of the page and at most 90 days
   ahead). A version is named by the day it takes effect, with a counter after it when a page has two the same day. The page shows the version in force, whose time has come; a version that waits
   can be cancelled, and one that took effect is kept for good and never changed. Each publication and cancellation is in the audit log.
+- **The texts of `2026-12-25`** (the terms and the privacy policy, in Ukrainian, English and Russian) carry the bots library through the policy and the terms. Their version in the contracts moved from `2026-12-22` and `2026-12-23`, so **every user is asked to accept them at the next visit**, as the rule below says: the terms add a permission (to show and copy a bot) and the policy adds public data, and the acceptance is the record of which text a person agreed to. No acceptance is made for anyone by a migration. They are drafts for the owner like the rest, who decides before the cut whether they stand (the version of a text is in its content file and in the contracts, and a test holds the two together).
 - **A new version of the terms or the privacy policy** asks every user to accept it at their next visit once it takes effect, on the page that asks
   for the acceptance before the cabinet or the admin area; the acceptances of the earlier versions stay as they were. The admin area shows, for each
   version, how many of the active users accepted it.

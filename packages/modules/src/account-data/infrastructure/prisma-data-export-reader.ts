@@ -26,10 +26,7 @@ const ownParams = (kind: string, params: Record<string, string | number>): Recor
     : params
 
 /** A bot's public profile as the export gives it: what the user set and what they were told of; the pictures only as a yes or no, and no rule of the review. */
-const exportedProfile = (
-  botId: string,
-  profile: BotProfile
-): NonNullable<DataExport['botProfiles']>[number] => ({
+const exportedProfile = (botId: string, profile: BotProfile): NonNullable<DataExport['botProfiles']>[number] => ({
   botId,
   published: profile.published,
   publishedAt: isoOrNull(profile.publishedAt),
