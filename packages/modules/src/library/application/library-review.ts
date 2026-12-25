@@ -34,7 +34,8 @@ const entryOf = (record: ReviewedEntry): AdminLibraryEntry => ({
     tags: record.tags,
     feedState: record.feedState,
     failedChecks: record.failedChecks,
-    botsUsing: record.bots
+    botsUsing: record.bots,
+    botsChosen: record.botsChosen
   }),
   tags: record.tags === null ? null : { ...record.tags, topics: [...record.tags.topics] },
   feed:

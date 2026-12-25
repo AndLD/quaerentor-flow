@@ -12,12 +12,13 @@ import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { BotEntry, LibraryRepository, NewLibraryEntry } from '../application/library-repository.js'
 import type { LibraryEntry } from '../domain/library-entry.js'
+import { chosenUses } from './chosen-uses.js'
 
 const WITH_USES = { _count: { select: { uses: true } } } as const
 
 type Row = Prisma.LibraryEntryGetPayload<{ include: typeof WITH_USES }>
 
-const entryOf = (row: Row): LibraryEntry => ({
+const entryOf = (row: Row, botsChosen: number): LibraryEntry => ({
   id: row.id,
   kind: row.kind as LibraryKind,
   address: row.address,
@@ -27,12 +28,22 @@ const entryOf = (row: Row): LibraryEntry => ({
   tags: row.tags === null ? null : libraryTagsSchema.parse(row.tags),
   feedState: row.feedState as FeedState | null,
   failedChecks: row.failedChecks,
-  botsUsing: row._count.uses
+  botsUsing: row._count.uses,
+  botsChosen
 })
 
 /** The library in the store. */
 export class PrismaLibraryRepository implements LibraryRepository {
   constructor(private readonly database: Database) {}
+
+  /** The entries of the rows, each with the number of bots that chose it. */
+  private async entriesOf(rows: readonly Row[]): Promise<LibraryEntry[]> {
+    const chosen = await chosenUses(
+      this.database,
+      rows.map(({ id }) => id)
+    )
+    return rows.map((row) => entryOf(row, chosen.get(row.id) ?? 0))
+  }
 
   async add({
     id,
@@ -67,12 +78,12 @@ export class PrismaLibraryRepository implements LibraryRepository {
             where: { kind, address, visibility: { not: LIBRARY_VISIBILITY.Private } },
             include: WITH_USES
           })
-    return { entry: entryOf(row), created: count === 1 }
+    return { entry: (await this.entriesOf([row]))[0] as LibraryEntry, created: count === 1 }
   }
 
   async get(id: string): Promise<LibraryEntry | null> {
     const row = await this.database.libraryEntry.findUnique({ where: { id }, include: WITH_USES })
-    return row === null ? null : entryOf(row)
+    return row === null ? null : ((await this.entriesOf([row]))[0] as LibraryEntry)
   }
 
   async publicAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null> {
@@ -80,7 +91,7 @@ export class PrismaLibraryRepository implements LibraryRepository {
       where: { kind, address, visibility: { not: LIBRARY_VISIBILITY.Private } },
       include: WITH_USES
     })
-    return row === null ? null : entryOf(row)
+    return row === null ? null : ((await this.entriesOf([row]))[0] as LibraryEntry)
   }
 
   async review(id: string, verdict: LibraryVisibility, at: Date): Promise<LibraryEntry | null> {
@@ -112,7 +123,12 @@ export class PrismaLibraryRepository implements LibraryRepository {
       include: { entry: { include: WITH_USES } },
       orderBy: { entry: { address: 'asc' } }
     })
-    return rows.map(({ entry, found, private: isPrivate }) => ({ entry: entryOf(entry), found, private: isPrivate }))
+    const entries = new Map((await this.entriesOf(rows.map(({ entry }) => entry))).map((entry) => [entry.id, entry]))
+    return rows.map(({ entry, found, private: isPrivate }) => ({
+      entry: entries.get(entry.id) as LibraryEntry,
+      found,
+      private: isPrivate
+    }))
   }
 
   async addUse(botId: string, entryId: string, at: Date, found = false): Promise<void> {
@@ -132,7 +148,7 @@ export class PrismaLibraryRepository implements LibraryRepository {
 
   async addedBy(userId: string): Promise<LibraryEntry[]> {
     const rows = await this.database.libraryEntry.findMany({ where: { addedBy: userId }, include: WITH_USES })
-    return rows.map(entryOf)
+    return this.entriesOf(rows)
   }
 
   async suggestible(bots: number): Promise<LibraryEntry[]> {
@@ -144,9 +160,9 @@ export class PrismaLibraryRepository implements LibraryRepository {
       },
       include: WITH_USES
     })
-    return rows
-      .map(entryOf)
-      .filter((entry) => entry.visibility === LIBRARY_VISIBILITY.Approved || entry.botsUsing >= bots)
+    return (await this.entriesOf(rows)).filter(
+      (entry) => entry.visibility === LIBRARY_VISIBILITY.Approved || entry.botsChosen >= bots
+    )
   }
 
   async feeds(): Promise<LibraryEntry[]> {
@@ -154,7 +170,7 @@ export class PrismaLibraryRepository implements LibraryRepository {
       where: { kind: LIBRARY_KIND.Feed, visibility: { not: LIBRARY_VISIBILITY.Rejected } },
       include: WITH_USES
     })
-    return rows.map(entryOf)
+    return this.entriesOf(rows)
   }
 
   async readersOf(entryId: string): Promise<{ userId: string; botId: string }[]> {

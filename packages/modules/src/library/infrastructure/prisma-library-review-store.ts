@@ -13,6 +13,7 @@ import {
 import { appendVersion, holdBot } from '../../bot-versions/index.js'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
+import { chosenUses } from './chosen-uses.js'
 import type { EntryChange, LibraryReviewStore, ReviewedEntry } from '../application/library-review-store.js'
 
 /** The code of Prisma's error for a unique index that an address would break. */
@@ -33,7 +34,7 @@ const STATE_CONDITION: Record<LibraryStateFilter, Prisma.LibraryEntryWhereInput>
   [LIBRARY_STATE_FILTER.Dead]: { kind: LIBRARY_KIND.Feed, feedState: FEED_STATE.Dead }
 }
 
-const recordOf = (row: Row): ReviewedEntry => ({
+const recordOf = (row: Row, botsChosen: number): ReviewedEntry => ({
   id: row.id,
   kind: row.kind as LibraryKind,
   address: row.address,
@@ -45,6 +46,7 @@ const recordOf = (row: Row): ReviewedEntry => ({
   failedChecks: row.failedChecks,
   checkedAt: row.checkedAt,
   bots: row._count.uses,
+  botsChosen,
   reviewedAt: row.reviewedAt,
   createdAt: row.createdAt
 })
@@ -52,6 +54,14 @@ const recordOf = (row: Row): ReviewedEntry => ({
 /** The entries of the library, read and changed for the admin's review: the private ones of the users are never among them. */
 export class PrismaLibraryReviewStore implements LibraryReviewStore {
   constructor(private readonly database: Database) {}
+
+  private async recordsOf(rows: readonly Row[]): Promise<ReviewedEntry[]> {
+    const chosen = await chosenUses(
+      this.database,
+      rows.map(({ id }) => id)
+    )
+    return rows.map((row) => recordOf(row, chosen.get(row.id) ?? 0))
+  }
 
   async page(
     search: string,
@@ -87,7 +97,7 @@ export class PrismaLibraryReviewStore implements LibraryReviewStore {
       orderBy: [{ address: 'asc' }, { id: 'asc' }],
       take: size
     })
-    return rows.map(recordOf)
+    return this.recordsOf(rows)
   }
 
   async find(id: string): Promise<ReviewedEntry | null> {
@@ -95,7 +105,7 @@ export class PrismaLibraryReviewStore implements LibraryReviewStore {
       where: { id, visibility: { not: LIBRARY_VISIBILITY.Private } },
       include: WITH_USES
     })
-    return row === null ? null : recordOf(row)
+    return row === null ? null : ((await this.recordsOf([row]))[0] as ReviewedEntry)
   }
 
   async setVisibility(id: string, visibility: LibraryVisibility, at: Date): Promise<void> {

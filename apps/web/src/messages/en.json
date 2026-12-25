@@ -4000,7 +4000,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "working": "Working…",
-    "suggestedNote": "An approved entry is suggested to every bot; one that waits is suggested once three bots use it. A feed that does not answer is suggested to none. The user who added an entry is told of its approval or rejection."
+    "suggestedNote": "An approved entry is suggested to every bot; one that waits is suggested once three bots have chosen it, and the copies of a public bot are not counted; until an admin approves it, other users see the site of its address and not the name its user typed. A feed that does not answer is suggested to none. The user who added an entry is told of its approval or rejection."
   },
   "AdminSearch": {
     "search": "Search",

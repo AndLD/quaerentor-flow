@@ -268,6 +268,22 @@ describe("the choice of a bot's sources from the library", () => {
     expect((await controller.list(ANN, botId)).sources).toHaveLength(1)
   })
 
+  it('shows another user the address of a source that three bots chose and no admin approved, and its typed name once approved (I-206)', async () => {
+    for (let n = 0; n < 3; n++) {
+      await controller.add(ANN, await botOf(ANN), feed('https://www.grid.example/rss', { name: 'My private note' }))
+    }
+    const [entry] = (await controller.catalog(ANN)).sources
+    expect(entry).toMatchObject({ name: 'My private note', own: 'pending' })
+
+    const [offered] = (await controller.catalog(BEN)).sources
+    expect(offered).toMatchObject({ id: entry?.id, name: 'grid.example' })
+    expect(offered).not.toHaveProperty('own')
+    expect((await controller.catalog(ANN)).sources[0]?.name).toBe('My private note')
+
+    await library.review(entry?.id ?? '', true)
+    expect((await controller.catalog(BEN)).sources[0]?.name).toBe('My private note')
+  })
+
   it('gives a shared source to another user without its author, with its tags and its dead mark', async () => {
     const botId = await botOf(ANN)
     await controller.add(ANN, botId, feed('https://grid.example/rss'))
@@ -427,6 +443,20 @@ describe("the choice of a bot's sources from the library", () => {
       await controller.mark(ANN, botId, marked(false))
       expect(await onlyFeed(botId)).toEqual({ private: false, shared: true })
       expect(repository.entries.size).toBe(1)
+    })
+
+    it('keeps the entry of the user in the library while a copy of a public bot uses it, though the copy is no choice of its own (I-206)', async () => {
+      const botId = await botOf(ANN)
+      const copy = await botOf(BEN)
+      await controller.add(ANN, botId, own('https://grid.example/rss'))
+      const [entry] = [...repository.entries.values()]
+      repository.copies.add(copy)
+      await repository.addUse(copy, entry?.id ?? '', at)
+
+      await controller.mark(ANN, botId, marked(true))
+
+      expect(await onlyFeed(botId)).toEqual({ private: true, shared: true })
+      expect(repository.entries.get(entry?.id ?? '')?.visibility).toBe('pending')
     })
 
     it('keeps the entry of the user in the library when another bot uses it, and hides the bot alone', async () => {
