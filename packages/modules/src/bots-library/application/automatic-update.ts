@@ -42,7 +42,14 @@ export class AutomaticUpdate implements SnapshotFollower {
       if (userId === null || bot === null || bot.deleted) return
       const { profile, snapshots } = bot
       // Cheap reasons not to follow, read before the hold: the save decides again under it
-      if (!profile.published || !profile.autoUpdate || snapshots.public === null || !isPublic(factsOf(bot))) return
+      if (
+        !profile.published ||
+        !profile.autoUpdate ||
+        profile.updateReason !== null ||
+        snapshots.public === null ||
+        !isPublic(factsOf(bot))
+      )
+        return
       const at = this.clock.now()
       const asking = await askingFor(this.review, userId, bot, at, true)
       if (asking === undefined) return

@@ -177,6 +177,7 @@ describe('the automatic update of a public snapshot', () => {
     ['a bot that is not in the library', { bot: bot({ profile: { published: false } }) }, BOT],
     ['a bot whose user switched the checkbox off', { bot: bot({ profile: { autoUpdate: false } }) }, BOT],
     ['a bot with no public snapshot', { bot: bot({ public: false }) }, BOT],
+    ['a bot whose last update an admin rejected', { bot: bot({ profile: { updateReason: 'No' } }) }, BOT],
     ['a bot that an admin blocked', { bot: bot({ profile: { blocked: true } }) }, BOT],
     ['a bot whose first publishing was rejected', { bot: bot({ profile: { review: BOT_REVIEW_STATE.Rejected } }) }, BOT]
   ])('asks the store for nothing for %s', async (_name, options, botId) => {

@@ -315,6 +315,49 @@ describe('a bot in the library that follows the sources its runs find', () => {
       expect((await snapshots()).find(({ status }) => status === 'public')?.botVersion).toBe(3)
     })
 
+    it('is stopped by new tags, though the fingerprint of the settings does not hold them (Opus review)', async () => {
+      await save({ tags: ['secret-plans'] })
+      await find('found.example')
+
+      expect(await publicSites()).toEqual([])
+      await library.updateSnapshot(ANN, BOT)
+      expect((await library.publicBot(BOT))?.tags).toEqual(['secret-plans'])
+    })
+
+    it('is stopped by a channel that is taken away while a text names it, which the snapshot would show once the channel is not masked (Opus review)', async () => {
+      const [destination] = ownerConfiguration.destinations
+      if (destination === undefined) throw new Error('the owner’s configuration has a channel')
+      await save({
+        description: 'Posts to @old_channel_name daily',
+        destinations: [{ ...destination, channel: '@old_channel_name' }]
+      })
+      await library.updateSnapshot(ANN, BOT)
+      expect(JSON.stringify(await library.publicBot(BOT))).not.toContain('old_channel_name')
+      await save({ destinations: [{ ...destination, channel: '@new_channel_name' }] })
+      await find('found.example')
+
+      // The text still names the old channel, which only a press may publish
+      expect(await publicSites()).toEqual([])
+      expect(JSON.stringify(await library.publicBot(BOT))).not.toContain('old_channel_name')
+    })
+
+    it('does not bring back an update that an admin rejected, run after run, until its user presses (Opus review)', async () => {
+      reviewUpdates = true
+      await find('first.example')
+      expect((await snapshots()).map(({ status }) => status)).toEqual(['public', 'waiting'])
+      // An admin rejects what waits: the snapshot goes and the reason stays
+      await database.botSnapshot.deleteMany({ where: { botId: BOT, status: 'waiting' } })
+      await database.botProfile.update({ where: { botId: BOT }, data: { updateReason: 'No' } })
+      notifier.admins.length = 0
+
+      await library.follow(BOT)
+      await find('second.example')
+
+      expect((await snapshots()).map(({ status }) => status)).toEqual(['public'])
+      expect(notifier.admins).toEqual([])
+      expect((await profile()).snapshot.rejectedReason).toBe('No')
+    })
+
     it('is stopped by an admin’s change as by the user’s', async () => {
       await bots.saveVersion(ANN, BOT, {
         version: 1,

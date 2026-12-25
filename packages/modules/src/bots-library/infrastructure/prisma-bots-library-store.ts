@@ -121,23 +121,52 @@ async function fingerprintOf(database: Queryable, botId: string, version: number
 
 /**
  * Whether a version after `version` was made by hand and the public would see it (I-203): its author is not the service, and it changed the name, the public
- * profile or the sources, or the settings that a snapshot holds (the fingerprint, which holds the destinations' templates, differs from the version
- * before it); a version with no list of changes counts as one. A channel, a token or a secret is in no snapshot, so changing it stops nothing.
+ * profile or the sources, or the settings that a snapshot holds. A settings-only version counts when the fingerprint of the settings (which holds the
+ * destinations' templates) differs from the version before it, or when the snapshot's content differs: the tags, and the texts the bot's own channels are
+ * taken out of, which a channel that was added or taken away changes where a text names it. A version with no list of changes, or settings that cannot be
+ * read, counts as one. A channel, a token or a secret that no text names is in no snapshot, so changing it stops nothing.
  */
 async function changedByHand(database: Queryable, botId: string, version: number): Promise<boolean> {
-  const rows = await database.$queryRaw<{ version: number; author: string; changes: string[]; fingerprint: string }[]>(
+  const rows = await database.$queryRaw<
+    { version: number; author: string; changes: string[]; configuration: unknown; fingerprint: string }[]
+  >(
     Prisma.sql`
-      select v.version, v.author, v.changes, ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
+      select v.version, v.author, v.changes, v.configuration, ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
       from bot_versions v where v.bot_id = ${botId}::uuid and v.version >= ${version} order by v.version`
   )
-  let before = rows[0]?.version === version ? rows[0].fingerprint : null
+  const [live] = await database.$queryRaw<{ name: string; description: string | null }[]>(
+    Prisma.sql`select b.name, p.description from bots b left join bot_profiles p on p.bot_id = b.id where b.id = ${botId}::uuid`
+  )
+  // The texts that a snapshot holds beside the settings, as they stand: both versions of a pair are read with them, so that only the settings differ
+  const contentOf = (configuration: unknown): string | null => {
+    const reading = readStoredConfiguration(configuration)
+    return reading.readable
+      ? JSON.stringify(
+          liveContentOf({
+            name: live?.name ?? '',
+            configuration: reading.configuration,
+            description: live?.description ?? '',
+            imageKey: null,
+            coverImageKey: null,
+            coverColor: null,
+            sources: { shown: [], privateFeeds: new Set() }
+          })
+        )
+      : null
+  }
+  let before = rows[0]?.version === version ? rows[0] : null
   for (const row of rows) {
     if (row.version > version && row.author !== VERSION_AUTHOR.Service) {
-      const sameSettings = before !== null && row.fingerprint === before
       const settingsOnly = row.changes.length > 0 && row.changes.every((change) => change === VERSION_CHANGE.Settings)
-      if (!(settingsOnly && sameSettings)) return true
+      const unseen =
+        settingsOnly &&
+        before !== null &&
+        row.fingerprint === before.fingerprint &&
+        contentOf(row.configuration) !== null &&
+        contentOf(row.configuration) === contentOf(before.configuration)
+      if (!unseen) return true
     }
-    before = row.fingerprint
+    before = row
   }
   return false
 }
@@ -249,8 +278,10 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         } else {
           // The profile is locked for the whole save: two requests of one owner at the same moment (two updates, a switch off and a switch on) are taken one
           // after the other, each against the snapshots that the one before left
-          const [held] = await transaction.$queryRaw<{ published: boolean; review: string; autoUpdate: boolean }[]>`
-            select published, review, auto_update as "autoUpdate" from bot_profiles where bot_id = ${botId}::uuid for update`
+          const [held] = await transaction.$queryRaw<
+            { published: boolean; review: string; autoUpdate: boolean; updateReason: string | null }[]
+          >`
+            select published, review, auto_update as "autoUpdate", update_reason as "updateReason" from bot_profiles where bot_id = ${botId}::uuid for update`
           const current = await transaction.botSnapshot.findMany({
             where: { botId, status: { in: [SNAPSHOT_STATUS.Public, SNAPSHOT_STATUS.Waiting] } },
             select: { id: true, status: true, botVersion: true }
@@ -269,7 +300,10 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
           }
           // An automatic update is decided here, under the hold of the bot and the lock of its profile, so that a press and a version made at the same moment
           // are taken one after the other: it follows only a bot whose changes since the public snapshot are all automatic
-          if (change.automatic === true && !(await this.mayFollow(transaction, botId, held.autoUpdate, current))) {
+          if (
+            change.automatic === true &&
+            !(await this.mayFollow(transaction, botId, held.autoUpdate && held.updateReason === null, current))
+          ) {
             return { outcome: PROFILE_SAVE.Skipped, released: [] }
           }
           await transaction.botProfile.update({ where: { botId }, data })
@@ -307,7 +341,8 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
   }
 
   /**
-   * Whether the public snapshot of a bot follows it now (I-203): the checkbox is on, the bot is in the library with a public snapshot, a version came that
+   * Whether the public snapshot of a bot follows it now (I-203): the checkbox is on and no update was rejected since (the user presses again, which clears
+   * the reason; a rejected one never comes back by itself), the bot is in the library with a public snapshot, a version came that
    * no snapshot was made of, and no version by hand that the public would see has come since the public snapshot.
    */
   private async mayFollow(
