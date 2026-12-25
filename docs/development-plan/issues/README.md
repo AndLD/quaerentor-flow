@@ -37,6 +37,7 @@ the `Reported:` line of the issue that holds it.
 | [I-195](./I-195.md) | Drive the page that publishes a bot by end-to-end tests, as a user does it | Unclassified | C2 | 2 | ⬜ | — |
 | [I-196](./I-196.md) | Keep the secrets of a bot's data requests by name, and use them as variables anywhere in a request | Unclassified | C3 | 8 | ⬜ | — |
 | [I-197](./I-197.md) | A checkbox that makes a source of a bot private, and back | Unclassified | C2 | 3 | ⬜ | — |
+| [I-198](./I-198.md) | Limit how often one address may open the pages of the bots library | Unclassified | C2 | 2 | ⬜ | — |
 | [I-199](./I-199.md) | Publish a bot to the library as a snapshot, which changes only when its user presses "Update in the library" | Unclassified | C3 | 8 | ⬜ | — |
 | [I-200](./I-200.md) | Tell the author when an admin promotes their bot or chooses it for the landing page | Unclassified | C1 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

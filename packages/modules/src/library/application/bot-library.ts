@@ -7,6 +7,7 @@ import {
   FEED_STATE,
   LIBRARY_KIND,
   LIBRARY_VISIBILITY,
+  type MarkBotSource,
   type OwnSource,
   type RemoveBotSource,
   type Source,
@@ -107,6 +108,29 @@ export class BotLibrary {
     return this.sourcesOf(owner, botId, inDraft)
   }
 
+  /**
+   * Switches the mark "private" of a source of the bot (I-197): the bot reads the source as before, and the public does not see that it uses it.
+   * A source that the user added is one with its entry: private, the entry is private; shared, it joins the library anonymously and waits for the review, as a
+   * new one. One taken from the library, or one that others use already, stays there, and only the bot's use of it is hidden.
+   */
+  async mark(
+    owner: BotOwner,
+    botId: string,
+    { kind, address, private: isPrivate }: MarkBotSource,
+    inDraft = false
+  ): Promise<Result<BotSource[], BotLibraryFailure>> {
+    const bot = await this.readBot(owner, botId, inDraft)
+    if (!bot.ok) return bot
+    const found = await this.useOf(owner.id, bot.value, kind, address, isPrivate)
+    if (!found.ok) return found
+    // A feed of the configuration that no entry holds is not private, and made so below
+    if (found.value === undefined) return this.sourcesOf(owner, botId, inDraft)
+    const { entry } = found.value
+    if (isPrivate) await this.keep(owner.id, botId, entry)
+    else await this.release(owner.id, botId, entry)
+    return this.sourcesOf(owner, botId, inDraft)
+  }
+
   /** Takes a source from a bot; the library keeps it. */
   async remove(
     owner: BotOwner,
@@ -146,9 +170,66 @@ export class BotLibrary {
         dead: entry?.feedState === FEED_STATE.Dead,
         off,
         found: false,
-        ofRussia: isOfRussia(domain)
+        ofRussia: isOfRussia(domain),
+        ...markOf(entry, uses)
       }
     })
+  }
+
+  /**
+   * The bot's use of a source, found by its kind and address as the list shows them. A feed of the configuration that has no use yet (one the
+   * library never knew, or one it holds without the bot's use) gets it when it is being made private, and has nothing to change otherwise; a site
+   * has none to get.
+   */
+  private async useOf(
+    userId: string,
+    bot: StoredBot,
+    kind: LibraryEntry['kind'],
+    address: string,
+    isPrivate: boolean
+  ): Promise<Result<BotEntry | undefined, BotLibraryFailure>> {
+    const isFeed = kind === LIBRARY_KIND.Feed
+    const wanted = isFeed ? feedAddressOf(address) : address
+    const held = (await this.repository.usesOf(bot.id)).find(
+      ({ entry }) => entry.kind === kind && entry.address === wanted
+    )
+    if (held !== undefined) return succeeded(held)
+    if (!isFeed || holderOf(bot, wanted) === undefined) return failed(BOT_LIBRARY_FAILURE.NoSource)
+    if (!isPrivate) return succeeded(undefined)
+    const known = (await this.library.visibleTo(userId)).find(
+      (entry) => entry.kind === kind && entry.address === wanted && isUsableBy(entry, userId)
+    )
+    const chosen =
+      known === undefined
+        ? await this.library.add(userId, { kind, address: wanted, name: siteOf(wanted), private: true })
+        : succeeded(known)
+    if (!chosen.ok) return chosen
+    await this.repository.addUse(bot.id, chosen.value.id, this.clock.now())
+    return succeeded({ entry: chosen.value, found: false, private: false })
+  }
+
+  /** Marks the use private; the entry that only this bot uses, and that its user added and nobody reviewed, is private itself. */
+  private async keep(userId: string, botId: string, entry: LibraryEntry): Promise<void> {
+    if (entry.visibility === LIBRARY_VISIBILITY.Private) return
+    await this.repository.setUsePrivate(botId, entry.id, true)
+    const aloneWithUser =
+      entry.addedBy === userId && entry.visibility === LIBRARY_VISIBILITY.Pending && entry.botsUsing <= 1
+    if (aloneWithUser) await this.repository.makePrivate(entry.id, this.clock.now())
+  }
+
+  /** Takes the mark off the use; a private entry of the user's own is replaced by the shared one of its address, which a new entry waits for review. */
+  private async release(userId: string, botId: string, entry: LibraryEntry): Promise<void> {
+    await this.repository.setUsePrivate(botId, entry.id, false)
+    if (entry.visibility !== LIBRARY_VISIBILITY.Private || entry.addedBy !== userId) return
+    const shared = await this.library.add(userId, {
+      kind: entry.kind,
+      address: entry.address,
+      name: entry.name,
+      private: false
+    })
+    if (!shared.ok) return
+    await this.repository.addUse(botId, shared.value.id, this.clock.now())
+    await this.repository.stopUsing(botId, [entry.id])
   }
 
   private async usable(userId: string, id: string): Promise<Result<LibraryEntry, BotLibraryFailure>> {
@@ -288,6 +369,16 @@ function freeId(bot: StoredBot): string {
   return id
 }
 
+/** Whether the bot's user keeps the entry from the public, and whether the library shows it to others all the same (I-197). */
+function markOf(entry: LibraryEntry | undefined, uses: readonly BotEntry[]): Pick<BotSource, 'private' | 'shared'> {
+  if (entry === undefined) return { private: false, shared: false }
+  const use = uses.find((each) => each.entry.id === entry.id)
+  return {
+    private: entry.visibility === LIBRARY_VISIBILITY.Private || use?.private === true,
+    shared: entry.visibility !== LIBRARY_VISIBILITY.Private
+  }
+}
+
 /** The sites of a bot's set, those its runs found marked. */
 function sitesOf(userId: string, uses: readonly BotEntry[]): BotSource[] {
   return uses.flatMap(({ entry, found }) =>
@@ -302,7 +393,8 @@ function sitesOf(userId: string, uses: readonly BotEntry[]): BotSource[] {
             dead: false,
             off: false,
             found,
-            ofRussia: isOfRussia(entry.address)
+            ofRussia: isOfRussia(entry.address),
+            ...markOf(entry, uses)
           }
         ]
   )
