@@ -5,8 +5,10 @@ import type { JSX } from 'react'
 import { HiddenContentNotice } from '@/components/site/hidden-content-notice'
 import { readLikeViewer } from '@/lib/bots-library/likes'
 import { LIKE_PLACE, THUMB, thumbOf } from '@/lib/bots-library/thumb'
+import { LibraryBusyError } from '@/lib/bots-library/library-busy'
 import { readPublicBot } from '@/lib/bots-library/read-public-bot'
 import { readLegalNotice } from '@/lib/legal/read-legal'
+import { LibraryBusy } from './library-busy'
 import { LikeControl } from './like-control'
 import { botPagePath } from './bot-card'
 import { CopyBotAction } from './copy-bot-action'
@@ -18,8 +20,12 @@ const MAX_META_DESCRIPTION = 160
 
 /** The name and the description of the bot; a page that an admin previews is not indexed. A bot that is not public has none: its page is not found. */
 export async function publicBotMetadata(access: ContentAccessKind, botId: string): Promise<Metadata> {
-  const page = await readPublicBot(botId)
-  if (page === null) return {}
+  const page = await readPublicBot(botId).catch((error: unknown) => {
+    if (error instanceof LibraryBusyError) return error
+    throw error
+  })
+  // The page that asks the visitor to wait says itself that it is not to be indexed
+  if (page === null || page instanceof LibraryBusyError) return {}
   const { name, description } = page.bot
   return {
     title: name,
@@ -36,7 +42,11 @@ export async function PublicBotRoute({
   access: ContentAccessKind
   botId: string
 }): Promise<JSX.Element> {
-  const page = await readPublicBot(botId)
+  const page = await readPublicBot(botId).catch((error: unknown) => {
+    if (error instanceof LibraryBusyError) return error
+    throw error
+  })
+  if (page instanceof LibraryBusyError) return <LibraryBusy seconds={page.retryAfterSeconds} />
   if (page === null) notFound()
   const thumb = thumbOf(await readLikeViewer([page.bot.id]), page.bot.id)
   const { owner } = await readLegalNotice()
