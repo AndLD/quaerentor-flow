@@ -33,11 +33,18 @@ function marked(value: unknown, path: string, numbers: Map<number, string>): unk
 export function fullConfiguration(): Record<string, unknown> {
   const base = structuredClone(ownerConfiguration) as unknown as Record<string, unknown>
   const topics = base['topics'] as Record<string, unknown>[]
-  topics[0] = { ...topics[0], itemLimit: 4 }
-  const items = (topics[0]?.['fixedItems'] ?? []) as Record<string, unknown>[]
+  const economy = { ...topics[0], itemLimit: 4 }
+  topics[0] = economy
+  const items = (economy['fixedItems'] ?? []) as Record<string, unknown>[]
   const api = items.find(({ kind }) => kind === 'api') as { requests: Record<string, unknown>[] } | undefined
   if (api === undefined) throw new Error('the fixture has a data request')
-  api.requests[0] = { ...api.requests[0], method: 'POST', headers: { 'X-Key': '{secret:KEY}' }, body: { a: 'b' }, query: { q: '1' } }
+  api.requests[0] = {
+    ...api.requests[0],
+    method: 'POST',
+    headers: { 'X-Key': '{secret:KEY}' },
+    body: { a: 'b' },
+    query: { q: '1' }
+  }
   items.push({
     kind: 'search',
     id: 'search-item',
@@ -54,7 +61,10 @@ export function fullConfiguration(): Record<string, unknown> {
   const destination = (base['destinations'] as { template: Record<string, unknown> }[])[0]
   if (destination === undefined) throw new Error('the fixture has a destination')
   destination.template['media'] = { kind: 'photo', url: 'https://media.example/photo.jpg?key=a' }
-  base['destinations'] = [destination, { id: 'digest', network: 'digest', channel: 'private-chat', template: destination.template, mode: 'live' }]
+  base['destinations'] = [
+    destination,
+    { id: 'digest', network: 'digest', channel: 'private-chat', template: destination.template, mode: 'live' }
+  ]
   base['keptTemplates'] = [{ network: 'telegram', template: destination.template }]
   base['tags'] = ['news', 'ukraine']
   return base

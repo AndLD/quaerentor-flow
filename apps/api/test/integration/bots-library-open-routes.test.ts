@@ -241,7 +241,9 @@ describe('the open routes of the bots library, over a bot whose every value is m
     const bot = botSchema.parse(created.body)
     sourceId = bot.id
     // The value of a secret that the bot's requests use is kept apart: it comes out of no route
-    expect((await call(ANN, 'PUT', `/bots/${bot.id}/request-secrets/RATES_KEY`, { value: SECRET_VALUE })).status).toBe(200)
+    expect((await call(ANN, 'PUT', `/bots/${bot.id}/request-secrets/RATES_KEY`, { value: SECRET_VALUE })).status).toBe(
+      200
+    )
     const published = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, {
       published: true,
       description: mark('profile.description'),
@@ -342,7 +344,8 @@ describe('the open routes of the bots library, over a bot whose every value is m
 
     // The owner's own page of the bot holds the private values, so that their absence below is the routes' and not the test's
     const own = await call(ANN, 'GET', `/bots/${bot.id}`)
-    for (const held of ['owner_channel', 'reviewBeforePublishing', '{secret:RATES_KEY}']) expect(own.text).toContain(held)
+    for (const held of ['owner_channel', 'reviewBeforePublishing', '{secret:RATES_KEY}'])
+      expect(own.text).toContain(held)
 
     const read = await answers(bot)
 
@@ -362,7 +365,9 @@ describe('the open routes of the bots library, over a bot whose every value is m
       }
     }
     // The page of the bot shows every typed value of its configuration, by every place, and the names of its secrets with their hosts, never a value
-    const page = read.find(({ route }) => route.startsWith('a visitor') && route.endsWith(`GET /bots-library/bots/${bot.id}`))
+    const page = read.find(
+      ({ route }) => route.startsWith('a visitor') && route.endsWith(`GET /bots-library/bots/${bot.id}`)
+    )
     expect(new Set(marksOf(page?.text ?? ''))).toEqual(placed)
     expect(page?.text).toContain('RATES_KEY')
     expect(page?.text).toContain('bank.gov.ua')

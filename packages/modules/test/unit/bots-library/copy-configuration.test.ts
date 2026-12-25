@@ -1,4 +1,11 @@
-import { COVER_COLOR, DESTINATION_MODE, LIBRARY_KIND, NETWORK, SOURCE_KIND, type BotConfiguration } from '@quaerentor/contracts'
+import {
+  COVER_COLOR,
+  DESTINATION_MODE,
+  LIBRARY_KIND,
+  NETWORK,
+  SOURCE_KIND,
+  type BotConfiguration
+} from '@quaerentor/contracts'
 import { normalizedAddress } from '../../../src/library/index.js'
 import { copiedBotOf, copiedDraftOf } from '../../../src/bots-library/application/copy-configuration.js'
 import { publicBotOf, type PublicBotRecord } from '../../../src/bots-library/application/public-view.js'
@@ -79,8 +86,19 @@ describe('the bot that a copy of a public bot is made of (task 25.6, I-193)', ()
     if (channel === undefined) throw new Error('the fixture has a destination')
     configuration.destinations = [
       channel,
-      { ...channel, id: 'second', channel: '@second_channel', template: { ...channel.template, header: { text: 'Second', style: 'bold' } } },
-      { id: 'digest-1', network: NETWORK.Digest, channel: 'private-chat', template: channel.template, mode: DESTINATION_MODE.Test }
+      {
+        ...channel,
+        id: 'second',
+        channel: '@second_channel',
+        template: { ...channel.template, header: { text: 'Second', style: 'bold' } }
+      },
+      {
+        id: 'digest-1',
+        network: NETWORK.Digest,
+        channel: 'private-chat',
+        template: channel.template,
+        mode: DESTINATION_MODE.Test
+      }
     ]
 
     const made = copiedBotOf(publicBotOf(realRecord(configuration)))
@@ -90,7 +108,13 @@ describe('the bot that a copy of a public bot is made of (task 25.6, I-193)', ()
       'Second'
     ])
     expect(made?.configuration.destinations).toEqual([
-      { id: 'digest', network: NETWORK.Digest, channel: 'private-chat', template: channel.template, mode: DESTINATION_MODE.Live }
+      {
+        id: 'digest',
+        network: NETWORK.Digest,
+        channel: 'private-chat',
+        template: channel.template,
+        mode: DESTINATION_MODE.Live
+      }
     ])
   })
 
@@ -103,7 +127,8 @@ describe('the bot that a copy of a public bot is made of (task 25.6, I-193)', ()
   })
 
   it('takes the bot own channels out of every text by their exact names, and guesses nothing else', () => {
-    const header = 'Join @owner_channel or t.me/owner_channel/12, https://t.me/Owner_Channel and tg://resolve?domain=owner_channel; mail ann@example.com, @other_one https://news.example/a?key=ABC'
+    const header =
+      'Join @owner_channel or t.me/owner_channel/12, https://t.me/Owner_Channel and tg://resolve?domain=owner_channel; mail ann@example.com, @other_one https://news.example/a?key=ABC'
     const configuration = withTemplateText(ownerConfiguration, header)
 
     const made = copiedBotOf(publicBotOf(realRecord(configuration)))
@@ -122,7 +147,9 @@ describe('the bot that a copy of a public bot is made of (task 25.6, I-193)', ()
 
     const made = copiedBotOf(publicBotOf(realRecord(configuration)))
 
-    expect(made?.configuration.keptTemplates?.[0]?.template.header.text).toBe('ids [channel] and [channel] and 1234567890')
+    expect(made?.configuration.keptTemplates?.[0]?.template.header.text).toBe(
+      'ids [channel] and [channel] and 1234567890'
+    )
   })
 
   it('keeps the variables of the secrets as names, and the public view tells the host of each', () => {
@@ -141,17 +168,23 @@ describe('the bot that a copy of a public bot is made of (task 25.6, I-193)', ()
   })
 
   it('leaves out a feed whose use is private, and no other', () => {
-    const feeds = ownerConfiguration.sources.sources.flatMap((source) => (source.kind === SOURCE_KIND.Rss ? source.feeds : []))
+    const feeds = ownerConfiguration.sources.sources.flatMap((source) =>
+      source.kind === SOURCE_KIND.Rss ? source.feeds : []
+    )
     const [first, second] = feeds
     if (first === undefined || second === undefined) throw new Error('the fixture has feeds')
 
     const privateAddress = normalizedAddress(LIBRARY_KIND.Feed, first.url) ?? first.url
     const made = copiedBotOf(publicBotOf(realRecord(ownerConfiguration, viewOf([], [privateAddress]))))
 
-    const kept = made?.configuration.sources.sources.flatMap((source) => (source.kind === SOURCE_KIND.Rss ? source.feeds : []))
+    const kept = made?.configuration.sources.sources.flatMap((source) =>
+      source.kind === SOURCE_KIND.Rss ? source.feeds : []
+    )
     expect(kept?.map(({ url }) => url)).not.toContain(first.url)
     expect(kept?.map(({ url }) => url)).toContain(second.url)
-    expect(JSON.stringify(publicBotOf(realRecord(ownerConfiguration, viewOf([], [privateAddress]))))).not.toContain(first.url)
+    expect(JSON.stringify(publicBotOf(realRecord(ownerConfiguration, viewOf([], [privateAddress]))))).not.toContain(
+      first.url
+    )
   })
 
   it('keeps the tags that are tags still, each once', () => {

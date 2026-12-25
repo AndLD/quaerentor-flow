@@ -32,7 +32,9 @@ function patternsOf(address: string): string[] {
 }
 
 /** The expression that finds every name and link of the bot's own channels in a text, none when the bot has no channel of its own. */
-export function ownChannelsPattern(destinations: readonly { readonly network: string; readonly channel: string }[]): RegExp | null {
+export function ownChannelsPattern(
+  destinations: readonly { readonly network: string; readonly channel: string }[]
+): RegExp | null {
   const patterns = destinations
     .filter(({ network, channel }) => network !== NETWORK.Digest && channel !== DIGEST_CHANNEL)
     .flatMap(({ channel }) => patternsOf(channel))

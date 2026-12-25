@@ -380,7 +380,9 @@ export class BotsLibrary {
    * nothing for a bot of another user or a deleted one. Its owner alone asks, and the runs are cleaned as they are for everyone.
    */
   async previewRuns(userId: string, botId: string): Promise<PublicBotRuns | null> {
-    const stored = isId(botId) ? await this.store.previewBot(userId, botId, this.clock.now(), { shown: [], privateFeeds: new Set() }) : null
+    const stored = isId(botId)
+      ? await this.store.previewBot(userId, botId, this.clock.now(), { shown: [], privateFeeds: new Set() })
+      : null
     return stored === null ? null : this.runsOf(stored, stored.snapshot.fingerprint)
   }
 

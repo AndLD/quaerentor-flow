@@ -237,7 +237,10 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       store,
       { of: () => Promise.resolve(new Map()) },
       // The live sources of the library are not read for a public view
-      { of: () => Promise.reject(new Error('the public view reads the snapshot')), privateFeedsOf: () => Promise.reject(new Error('the public view reads the snapshot')) },
+      {
+        of: () => Promise.reject(new Error('the public view reads the snapshot')),
+        privateFeedsOf: () => Promise.reject(new Error('the public view reads the snapshot'))
+      },
       { now: () => at },
       noImages,
       noRuns,

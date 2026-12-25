@@ -99,9 +99,9 @@ describe('the drafts of the fixed items', () => {
     ])
     expect(secretNamesOfItem(searchItem)).toEqual([])
     expect(secretUsesOfItems([{ id: topicId, name: 'Rates' }], [searchItem, apiItem])).toEqual([
-      { name: 'PATH_KEY', topic: 'Rates', item: 2, request: 1 },
-      { name: 'API_KEY', topic: 'Rates', item: 2, request: 1 },
-      { name: 'BODY_KEY', topic: 'Rates', item: 2, request: 1 }
+      { name: 'PATH_KEY', topic: 'Rates', item: 2, request: 1, host: 'api.example.com' },
+      { name: 'API_KEY', topic: 'Rates', item: 2, request: 1, host: 'api.example.com' },
+      { name: 'BODY_KEY', topic: 'Rates', item: 2, request: 1, host: 'api.example.com' }
     ])
   })
 

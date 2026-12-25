@@ -30,7 +30,13 @@ describe('the templates that a copy keeps until a channel is connected (I-193)',
 
   it('goes in order: the second channel takes the second template, the third a new channel’s', () => {
     const second = { ...author, header: { text: 'Second', style: 'bold' as const } }
-    const two = { ...copy, keptTemplates: [{ network: 'telegram' as const, template: author }, { network: 'telegram' as const, template: second }] }
+    const two = {
+      ...copy,
+      keptTemplates: [
+        { network: 'telegram' as const, template: author },
+        { network: 'telegram' as const, template: second }
+      ]
+    }
 
     const one = withNewDestination(two, channel('a', '@first_channel'), isFirst)
     const both = withNewDestination(one, channel('b', '@second_channel'), isFirst)
@@ -89,7 +95,12 @@ describe('the hosts that the values of secrets go to (I-193)', () => {
               id: 'a',
               requests: [
                 { id: 'r1', url: 'https://rates.example/v1/{date:yyyy}', query: { key: '{secret:KEY}' }, headers: {} },
-                { id: 'r2', url: 'https://other.example/x', query: {}, headers: { 'X-Key': '{secret:KEY}', 'X-Id': '{secret:ID}' } },
+                {
+                  id: 'r2',
+                  url: 'https://other.example/x',
+                  query: {},
+                  headers: { 'X-Key': '{secret:KEY}', 'X-Id': '{secret:ID}' }
+                },
                 { id: 'r3', url: 'https://rates.example/v2', query: {}, body: { token: '{secret:KEY}' }, headers: {} }
               ]
             },

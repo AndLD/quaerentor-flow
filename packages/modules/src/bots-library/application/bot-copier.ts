@@ -60,7 +60,13 @@ export class BotCopier {
       ),
       breachOf(COPY_LIMIT.RetentionDays, retention.enabled ? retention.days : 0, usage.limits.retentionDays)
     ].filter((breach): breach is Breach => breach !== null)
-    return { name: bot.name, own: owner === userId, fits: breaches.length === 0, breaches, secrets: bot.settings.secrets }
+    return {
+      name: bot.name,
+      own: owner === userId,
+      fits: breaches.length === 0,
+      breaches,
+      secrets: bot.settings.secrets
+    }
   }
 
   /**

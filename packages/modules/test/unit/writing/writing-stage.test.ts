@@ -206,7 +206,12 @@ async function setUp(
       language: options.language ?? 'uk',
       destinations: options.withoutDestinations === true ? [] : destinations,
       ...(options.keptTemplate !== undefined && {
-        keptTemplates: [{ network: 'telegram', template: { ...ownerConfiguration.destinations[0]?.template, ...options.keptTemplate } }]
+        keptTemplates: [
+          {
+            network: 'telegram',
+            template: { ...ownerConfiguration.destinations[0]?.template, ...options.keptTemplate }
+          }
+        ]
       }),
       reviewBeforePublishing: options.review === true,
       topics

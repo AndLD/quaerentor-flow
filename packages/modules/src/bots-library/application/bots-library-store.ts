@@ -148,12 +148,7 @@ export interface BotsLibraryStore {
    * A bot of the user as the public would read it after an update (the bot as it is saved now, the author's name as it stands, a day for the publishing it
    * has not had yet), public or not; nothing for a bot of another user or a deleted one. Its snapshot is made of the bot and written nowhere.
    */
-  previewBot(
-    userId: string,
-    botId: string,
-    now: Date,
-    sources: SourcesView
-  ): Promise<StoredPublicBot | null>
+  previewBot(userId: string, botId: string, now: Date, sources: SourcesView): Promise<StoredPublicBot | null>
   /**
    * A bot as the admin who reviews it reads it: the snapshot that waits, else the public one, with the public one beside it; nothing for a bot with
    * neither or a deleted one.

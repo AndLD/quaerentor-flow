@@ -161,7 +161,11 @@ describe("the API's copy of a public bot (task 25.6)", () => {
     const check = copyCheckSchema.parse((await call(CAT, 'GET', `/bots-library/bots/${source.id}/copy`)).body)
     const refused = await call(CAT, 'POST', `/bots-library/bots/${source.id}/copy`, {})
 
-    expect(check).toMatchObject({ own: false, fits: false, breaches: expect.arrayContaining([{ limit: 'topicsPerBot', needed: 8, allowed: 2 }]) })
+    expect(check).toMatchObject({
+      own: false,
+      fits: false,
+      breaches: expect.arrayContaining([{ limit: 'topicsPerBot', needed: 8, allowed: 2 }])
+    })
     expect(refused.status).toBe(403)
     expect(apiErrorSchema.parse(refused.body).code).toBe(API_ERROR_CODE.TopicLimit)
     expect(await database.bot.count({ where: { userId: CAT.id } })).toBe(0)

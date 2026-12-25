@@ -121,7 +121,10 @@ describe('what a bot differs in from its snapshot (I-199)', () => {
     [LIBRARY_DIFFERENCE.Image, { imageKey: 'bot-images/a.jpg' }],
     [LIBRARY_DIFFERENCE.Cover, { coverImageKey: 'bot-images/b.jpg' }],
     [LIBRARY_DIFFERENCE.Cover, { coverColor: 'teal' as const }],
-    [LIBRARY_DIFFERENCE.Sources, { sources: viewOf([{ kind: 'domain' as const, address: 'site.example', name: 'Site' }]) }]
+    [
+      LIBRARY_DIFFERENCE.Sources,
+      { sources: viewOf([{ kind: 'domain' as const, address: 'site.example', name: 'Site' }]) }
+    ]
   ])('names %s when the bot changes it', (area, change) => {
     expect(differencesOf(content(change), same(), true)).toEqual([area])
   })

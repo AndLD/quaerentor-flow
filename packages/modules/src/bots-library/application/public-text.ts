@@ -3,7 +3,6 @@ import { REDACTED, secretCleaner } from '@quaerentor/kernel'
 // The cleaning of the last posts of a public bot (25.4), which stay as they were: a post is written by a model from what the bot read, so what has the form
 // of a key, an email or the name of a channel is cleaned, and an address is cut to its host. The texts of the bot's own settings are not cleaned (I-193).
 
-
 const clean = secretCleaner()
 /** Keys of other providers than the kernel's cleaner knows, which a user may paste into a word or a query. */
 const OTHER_KEYS = [
@@ -41,4 +40,3 @@ export const withoutKeys = (text: string): string =>
 export function publicText(text: string): string {
   return withoutKeys(text).replace(ADDRESS, hostOf).replace(EMAIL, '[email]').replace(HANDLE, '[handle]')
 }
-

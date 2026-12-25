@@ -1,4 +1,8 @@
-import { botConfigurationSchema, SNAPSHOT_SETTING_KEYS, snapshotSettingsSchema } from '../../src/bots/bot-configuration.js'
+import {
+  botConfigurationSchema,
+  SNAPSHOT_SETTING_KEYS,
+  snapshotSettingsSchema
+} from '../../src/bots/bot-configuration.js'
 import { apiFixedItemSchema, searchFixedItemSchema } from '../../src/bots/fixed-item-schema.js'
 import { PUBLIC_FIELDS, type PublicLevel } from '../../src/bots/public-fields.js'
 import { botSourcesSchema, sourceSchema } from '../../src/bots/sources-schema.js'

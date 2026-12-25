@@ -318,7 +318,9 @@ export const snapshotSettingsOf = (
   sources: {
     ...configuration.sources,
     sources: configuration.sources.sources.map((source) =>
-      source.kind === SOURCE_KIND.Rss ? { ...source, feeds: source.feeds.filter(({ url }) => !isPrivateFeed(url)) } : source
+      source.kind === SOURCE_KIND.Rss
+        ? { ...source, feeds: source.feeds.filter(({ url }) => !isPrivateFeed(url)) }
+        : source
     )
   },
   schedule: configuration.schedule,
@@ -345,10 +347,14 @@ export function withNewDestination(
   return {
     ...rest,
     ...(remaining.length > 0 && { keptTemplates: remaining }),
-    destinations: [...configuration.destinations, taken === undefined ? destination : { ...destination, template: taken.template }]
+    destinations: [
+      ...configuration.destinations,
+      taken === undefined ? destination : { ...destination, template: taken.template }
+    ]
   }
 }
 
 /** The template that a test run of a bot with no channel writes by: the first kept one of a copy, else a new channel's. */
-export const firstTemplateOf = (configuration: Pick<BotConfiguration, 'keptTemplates'>): Destination['template'] | undefined =>
-  configuration.keptTemplates?.[0]?.template
+export const firstTemplateOf = (
+  configuration: Pick<BotConfiguration, 'keptTemplates'>
+): Destination['template'] | undefined => configuration.keptTemplates?.[0]?.template

@@ -1,5 +1,9 @@
 import { DIGEST_CHANNEL, NETWORK } from '@quaerentor/contracts'
-import { CHANNEL_MARK, ownChannelsPattern, withoutOwnChannels } from '../../../src/bots-library/application/own-channels.js'
+import {
+  CHANNEL_MARK,
+  ownChannelsPattern,
+  withoutOwnChannels
+} from '../../../src/bots-library/application/own-channels.js'
 
 const telegram = (channel: string): { network: string; channel: string } => ({ network: NETWORK.Telegram, channel })
 const taken = (text: string, ...channels: string[]): string =>
@@ -43,7 +47,7 @@ describe('the own channels of a bot, taken out of its texts by their exact names
   })
 
   it('takes out every channel of the bot, in every text of a structure, and none from a key', () => {
-    const settings = { a: ['x @one', { b: 'https://t.me/two/1' }], 'one': 'keys are not touched', n: 5, ok: true }
+    const settings = { a: ['x @one', { b: 'https://t.me/two/1' }], one: 'keys are not touched', n: 5, ok: true }
 
     expect(withoutOwnChannels(settings, ownChannelsPattern([telegram('@one'), telegram('@two')]))).toEqual({
       a: [`x ${CHANNEL_MARK}`, { b: CHANNEL_MARK }],

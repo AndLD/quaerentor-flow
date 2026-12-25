@@ -361,12 +361,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
     }
   }
 
-  async previewBot(
-    userId: string,
-    botId: string,
-    now: Date,
-    sources: SourcesView
-  ): Promise<StoredPublicBot | null> {
+  async previewBot(userId: string, botId: string, now: Date, sources: SourcesView): Promise<StoredPublicBot | null> {
     const bot = await this.database.bot.findFirst({
       where: { id: botId, userId, deletedAt: null },
       select: {

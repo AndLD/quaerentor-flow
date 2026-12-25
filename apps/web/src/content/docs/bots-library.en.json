@@ -8,10 +8,10 @@
       "steps": [
         "Open “Bots library” from the header. Search by a word, or choose tags and a language, and open a bot.",
         "Read what it gathers, its schedule and its last posts. Press “Copy to my bots”; if you are not signed in, the button leads you to sign in and brings you back to the bot.",
-        "The copy is your own bot, paused, with no channel and no key. Give it your key of Gemini and say where its posts go (see [the channels](/docs/channels)), then switch it on."
+        "The copy is your own bot, paused, with everything that the page showed: its topics, words, post templates and data requests. It has no channel, no key and no value of a secret. Give it your key of Gemini, give the value of each secret that it names (the box on the page, and the page of the fixed items, say which host each value goes to), say where its posts go (see [the channels](/docs/channels)), then switch it on. The template of the original is kept until you connect your first channel."
       ],
       "closing": [
-        "Your plan counts the copy as one more bot, and the page tells you before you press if it does not fit. A change of the copy never reaches the original, and a change of the original never reaches your copy. You can like a bot with the thumb; nobody is shown who liked it."
+        "Your plan counts the copy as one more bot, and the page tells you before you press if it does not fit: the bots, the topics, the fixed items or the retention. A change of the copy never reaches the original, and a change of the original never reaches your copy. You can like a bot with the thumb; nobody is shown who liked it."
       ]
     },
     {
@@ -30,14 +30,14 @@
     {
       "heading": "3. What everyone sees, and what no one does",
       "items": [
-        "Everyone sees the bot’s name, tags, description and pictures, its topics with their words and queries, its schedule, the lines of its post and the sources of the shared library that it reads.",
+        "Everyone sees every setting of the bot as you typed it: its name, tags, description and pictures, its topics with their words and queries, the words it leaves out, its notes to the model, its schedule, look-back, limits and retention, the lines of its post templates, its data requests (the address, the query, the headers and the body), the names of the secrets they use with the hosts that their values go to, the sources of its search and the sources of the shared library that it reads.",
         "The library shows the bot as it was when you published it or last pressed “Update in the library”; its last posts are shown only when they were made with settings that you published, and a post of an earlier version is marked so. You may hide the whole history of runs on the same page; it holds at once.",
-        "Everyone sees its last posts as your channel got them, those of a private channel too, with the news of your own sources that stand in them. Put no personal data in the topics or the posts of a bot that you publish.",
+        "Everyone sees its last posts as your channel got them, those of a private channel too, with the news of your own sources that stand in them. Nothing that you typed is searched for a key, an email or an address: keep every key in a secret of the bot, and put no personal data in the topics, requests or posts of a bot that you publish. Mark a source of the bot private on the page “Sources” to keep it out; every other source is public.",
         "Your name and your avatar from your profile are shown, unless you choose “Publish anonymously”. Set a name in your profile first: an email is never shown in its place.",
-        "No one sees your keys or tokens, your channels or chats, your own private sources, or your email."
+        "No one sees the values of your secrets, your keys or tokens, your channels or chats (a name or a link of your own channel in a text is replaced by [channel]), the sources that you marked private, the review before publishing, or your email."
       ],
       "closing": [
-        "A bot that you publish may be copied by any user. A copy that was already made stays when you take the bot out or delete it, and it names nobody. The terms of use say what you allow by publishing."
+        "A bot that you publish may be copied by any user, with everything above but your secrets’ values, channels, private sources and history. A copy that was already made stays when you take the bot out or delete it, and it names nobody. The terms of use say what you allow by publishing."
       ]
     },
     {

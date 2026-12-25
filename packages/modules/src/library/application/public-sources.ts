@@ -36,7 +36,10 @@ export class PublicSources {
     const uses = await this.repository.usesOf(botId)
     return new Set(
       uses
-        .filter(({ entry, private: marked }) => entry.kind === LIBRARY_KIND.Feed && (marked || entry.visibility === LIBRARY_VISIBILITY.Private))
+        .filter(
+          ({ entry, private: marked }) =>
+            entry.kind === LIBRARY_KIND.Feed && (marked || entry.visibility === LIBRARY_VISIBILITY.Private)
+        )
         .map(({ entry }) => entry.address)
     )
   }

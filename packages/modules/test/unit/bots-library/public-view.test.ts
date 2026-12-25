@@ -32,7 +32,13 @@ describe('the public view of a bot (task 25.1)', () => {
     expect(Object.keys(configuration)).toEqual(
       expect.arrayContaining(['destinations', 'reviewBeforePublishing', 'reviewRules', 'keptTemplates'])
     )
-    for (const place of ['destinations.0.channel', 'destinations.0.id', 'destinations.0.mode', 'reviewRules', 'keptTemplates']) {
+    for (const place of [
+      'destinations.0.channel',
+      'destinations.0.id',
+      'destinations.0.mode',
+      'reviewRules',
+      'keptTemplates'
+    ]) {
       expect(view).not.toContain(`configuration.${place}`)
     }
     expect(view).not.toMatch(/configuration\.destinations\.\d+\.(id|channel|mode)/)
@@ -73,7 +79,9 @@ describe('the public view of a bot (task 25.1)', () => {
         content: { ...record.content, settings: { ...record.content.settings, topics: topics as never } }
       })
 
-      expect(view.settings.topics[0]?.name).toBe('Mail ann@example.com or see https://news.example/a?key=ABC123 and @someone')
+      expect(view.settings.topics[0]?.name).toBe(
+        'Mail ann@example.com or see https://news.example/a?key=ABC123 and @someone'
+      )
     })
 
     it('cleans the name of an author, which is a name and not a text of the bot', () => {

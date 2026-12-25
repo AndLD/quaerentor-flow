@@ -80,8 +80,18 @@ describe('the copy of a public bot (task 25.6)', () => {
     await createUser(database, ANN, at)
     await createUser(database, BOB, at)
     // A copier whose plan has room for the 8 topics of the fixture; the limits' own tests make a user with none
-    await limits.setOverride(BOB, { bots: UNLIMITED, topicsPerBot: UNLIMITED, fixedItemsPerBot: UNLIMITED, retentionDays: UNLIMITED })
-    await limits.setOverride(ANN, { bots: UNLIMITED, topicsPerBot: UNLIMITED, fixedItemsPerBot: UNLIMITED, retentionDays: UNLIMITED })
+    await limits.setOverride(BOB, {
+      bots: UNLIMITED,
+      topicsPerBot: UNLIMITED,
+      fixedItemsPerBot: UNLIMITED,
+      retentionDays: UNLIMITED
+    })
+    await limits.setOverride(ANN, {
+      bots: UNLIMITED,
+      topicsPerBot: UNLIMITED,
+      fixedItemsPerBot: UNLIMITED,
+      retentionDays: UNLIMITED
+    })
     await publicBot(SOURCE, ANN)
   })
 
@@ -373,7 +383,12 @@ describe('the copy of a public bot (task 25.6)', () => {
     const open = entry('https://open.example/rss.xml', LIBRARY_VISIBILITY.Approved)
     await database.libraryEntry.createMany({ data: [marked, own, open] })
     await database.libraryUse.createMany({
-      data: [marked, own, open].map(({ id }) => ({ entryId: id, botId: SOURCE, createdAt: at, private: id === marked.id }))
+      data: [marked, own, open].map(({ id }) => ({
+        entryId: id,
+        botId: SOURCE,
+        createdAt: at,
+        private: id === marked.id
+      }))
     })
     const feeds = [marked, own, open].map(({ address }) => ({ domain: new URL(address).hostname, url: address }))
     await database.botVersion.updateMany({
@@ -381,7 +396,10 @@ describe('the copy of a public bot (task 25.6)', () => {
       data: {
         configuration: {
           ...ownerConfiguration,
-          sources: { ...ownerConfiguration.sources, sources: [{ id: 'rss', kind: SOURCE_KIND.Rss, enabled: true, maxCandidates: 30, feeds }] }
+          sources: {
+            ...ownerConfiguration.sources,
+            sources: [{ id: 'rss', kind: SOURCE_KIND.Rss, enabled: true, maxCandidates: 30, feeds }]
+          }
         }
       }
     })

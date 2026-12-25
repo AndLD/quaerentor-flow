@@ -5,7 +5,13 @@ import { NO_IMAGES } from '../support/no-images.js'
 import { jest } from '@jest/globals'
 import type { ApiKeyVerdict } from '../../src/accounts/index.js'
 import { keysAre } from '../support/key-check.js'
-import { DIGEST_CHANNEL, type Destination, MAX_REQUEST_SECRETS, NETWORK, newChannelTemplate } from '@quaerentor/contracts'
+import {
+  DIGEST_CHANNEL,
+  type Destination,
+  MAX_REQUEST_SECRETS,
+  NETWORK,
+  newChannelTemplate
+} from '@quaerentor/contracts'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { SecretRefused, NOTIFICATION_KIND } from '@quaerentor/kernel'
@@ -198,15 +204,27 @@ describe("a destination's token", () => {
   it("gives the first channel of a copy of a public bot the template that the copy keeps, once, and the next a new channel's (I-193)", async () => {
     const own = new MemoryBots()
     const authors = { ...MAIN.template, header: { text: 'Дайджест автора', style: 'bold' as const } }
-    const copy = { ...ownerConfiguration, destinations: [], keptTemplates: [{ network: NETWORK.Telegram, template: authors }] }
+    const copy = {
+      ...ownerConfiguration,
+      destinations: [],
+      keptTemplates: [{ network: NETWORK.Telegram, template: authors }]
+    }
     await own.create({ ...botOfOwner(BOT_ID), configuration: copy }, 10)
     const bots = new Bots(own, new BotSchedules(new InMemoryJobQueue()), clock, () => BOT_ID, largeLimits())
     const tokens = new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), telegram(), clock)
     const fresh = newChannelTemplate(copy.language)
 
-    await tokens.connect(ANN, BOT_ID, { version: 1, token: TOKEN, destination: { ...SECOND, id: 'one', template: fresh } })
+    await tokens.connect(ANN, BOT_ID, {
+      version: 1,
+      token: TOKEN,
+      destination: { ...SECOND, id: 'one', template: fresh }
+    })
     const stored = (await own.find(ANN.id, BOT_ID))?.configuration
-    await tokens.connect(ANN, BOT_ID, { version: 2, token: TOKEN, destination: { ...SECOND, id: 'two', channel: '@third_news', template: fresh } })
+    await tokens.connect(ANN, BOT_ID, {
+      version: 2,
+      token: TOKEN,
+      destination: { ...SECOND, id: 'two', channel: '@third_news', template: fresh }
+    })
     const after = (await own.find(ANN.id, BOT_ID))?.configuration
 
     expect(stored?.destinations[0]?.template.header.text).toBe('Дайджест автора')
