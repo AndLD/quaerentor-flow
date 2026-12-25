@@ -5,12 +5,12 @@ import { MemoryLegalVersions, SUMMARY, textsOf } from '../support/memory-legal-v
 const day = (date: string, time = '10:00:00'): Date => new Date(`${date}T${time}Z`)
 
 describe('the versions of the legal pages', () => {
-  let now = day('2026-12-24')
+  let now = day('2027-01-03')
   let store: MemoryLegalVersions
   let book: LegalVersionBook
 
   beforeEach(() => {
-    now = day('2026-12-24')
+    now = day('2027-01-03')
     store = new MemoryLegalVersions()
     book = new LegalVersionBook(store, { now: () => now })
   })
@@ -29,35 +29,35 @@ describe('the versions of the legal pages', () => {
   it('publish a version that takes effect now, and keep the one before it', async () => {
     const published = await book.publish('terms', 'admin', textsOf('T2'), SUMMARY)
 
-    expect(published).toEqual({ document: 'terms', version: '2026-12-24', effectiveAt: now.toISOString() })
-    expect((await book.inForce()).terms).toBe('2026-12-24')
+    expect(published).toEqual({ document: 'terms', version: '2027-01-03', effectiveAt: now.toISOString() })
+    expect((await book.inForce()).terms).toBe('2027-01-03')
     expect((await book.page('terms')).texts).toEqual(textsOf('T2'))
-    expect((await book.history('terms')).map((entry) => entry.version)).toEqual([LEGAL_VERSIONS.terms, '2026-12-24'])
+    expect((await book.history('terms')).map((entry) => entry.version)).toEqual([LEGAL_VERSIONS.terms, '2027-01-03'])
     expect((await book.inForce()).privacy).toBe(LEGAL_VERSIONS.privacy)
   })
 
   it('hold a scheduled version back until its time, and put it in force then', async () => {
-    await book.publish('privacy', 'admin', textsOf('P2'), SUMMARY, day('2026-12-30'))
+    await book.publish('privacy', 'admin', textsOf('P2'), SUMMARY, day('2027-01-09'))
 
     expect((await book.inForce()).privacy).toBe(LEGAL_VERSIONS.privacy)
-    now = day('2026-12-30', '09:59:59')
+    now = day('2027-01-09', '09:59:59')
     expect((await book.inForce()).privacy).toBe(LEGAL_VERSIONS.privacy)
-    now = day('2026-12-30')
-    expect((await book.inForce()).privacy).toBe('2026-12-30')
+    now = day('2027-01-09')
+    expect((await book.inForce()).privacy).toBe('2027-01-09')
   })
 
   it('number a second version of the same day', async () => {
-    await book.publish('cookies', 'admin', textsOf('C2'), SUMMARY, day('2026-12-25', '08:00:00'))
-    const second = await book.publish('cookies', 'admin', textsOf('C3'), SUMMARY, day('2026-12-25', '09:00:00'))
-    const third = await book.publish('cookies', 'admin', textsOf('C4'), SUMMARY, day('2026-12-25', '10:00:00'))
+    await book.publish('cookies', 'admin', textsOf('C2'), SUMMARY, day('2027-01-04', '08:00:00'))
+    const second = await book.publish('cookies', 'admin', textsOf('C3'), SUMMARY, day('2027-01-04', '09:00:00'))
+    const third = await book.publish('cookies', 'admin', textsOf('C4'), SUMMARY, day('2027-01-04', '10:00:00'))
 
-    expect([second.version, third.version]).toEqual(['2026-12-25.2', '2026-12-25.3'])
+    expect([second.version, third.version]).toEqual(['2027-01-04.2', '2027-01-04.3'])
   })
 
   it('refuse a time that is not after the newest version, and one more than 90 days ahead', async () => {
-    await book.publish('terms', 'admin', textsOf('T2'), SUMMARY, day('2026-12-30'))
+    await book.publish('terms', 'admin', textsOf('T2'), SUMMARY, day('2027-01-09'))
 
-    await expect(book.publish('terms', 'admin', textsOf('T3'), SUMMARY, day('2026-12-30'))).rejects.toMatchObject({
+    await expect(book.publish('terms', 'admin', textsOf('T3'), SUMMARY, day('2027-01-09'))).rejects.toMatchObject({
       reason: 'not_after_newest'
     })
     await expect(book.publish('terms', 'admin', textsOf('T3'), SUMMARY)).rejects.toBeInstanceOf(LegalVersionRefused)
@@ -75,13 +75,13 @@ describe('the versions of the legal pages', () => {
 
   it('cancel a scheduled version, and keep the ones in force, replaced or first', async () => {
     await book.publish('terms', 'admin', textsOf('T2'), SUMMARY)
-    now = day('2026-12-25')
-    await book.publish('terms', 'admin', textsOf('T3'), SUMMARY, day('2026-12-28'))
+    now = day('2027-01-04')
+    await book.publish('terms', 'admin', textsOf('T3'), SUMMARY, day('2027-01-07'))
 
-    expect(await book.cancel('terms', '2026-12-24')).toBe('took_effect')
+    expect(await book.cancel('terms', '2027-01-03')).toBe('took_effect')
     expect(await book.cancel('terms', LEGAL_VERSIONS.terms)).toBe('took_effect')
     expect(await book.cancel('terms', '1999-01-01')).toBe('not_found')
-    expect(await book.cancel('terms', '2026-12-28')).toBe('cancelled')
-    expect(store.rows.map((row) => row.version)).toEqual(['2026-12-24'])
+    expect(await book.cancel('terms', '2027-01-07')).toBe('cancelled')
+    expect(store.rows.map((row) => row.version)).toEqual(['2027-01-03'])
   })
 })

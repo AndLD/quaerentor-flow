@@ -4264,6 +4264,11 @@
       "none": "No run has published a post yet.",
       "summary": "{day}: found {found, plural, one {# item} other {# items}}, {taken} in the post",
       "post": "The post"
+    },
+    "report": {
+      "lead": "Does this bot break the rules?",
+      "link": "Report this bot",
+      "subject": "Report of a bot of the bots library: {id}"
     }
   },
   "PublicBotCopy": {

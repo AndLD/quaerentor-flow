@@ -38,7 +38,7 @@ describe('the texts of the documentation', () => {
       const targets = (language: (typeof LOCALES)[number]): string[] =>
         [...textOf(page, language).matchAll(/\]\(([^)]*)\)/g)].map((match) => match[1] ?? '')
       for (const target of targets(locale))
-        expect(target).toMatch(/^\/docs\/(set-up-a-bot|criteria|template|channels)$/)
+        expect(target).toMatch(/^\/docs\/(set-up-a-bot|criteria|template|channels|bots-library)$/)
       expect(targets('uk')).toEqual(targets('en'))
     }
   )
@@ -50,7 +50,7 @@ describe('the texts of the documentation', () => {
 
   // The pages name what the cabinet shows, so a rename in the messages without the text fails here and not in a reader's eyes
   it.each(LOCALES)('name, in %s, the words of the cabinet that they tell the reader to press and fill in', (locale) => {
-    const { Bots, Idea, Test, Keys } = messages[locale]
+    const { Bots, Idea, Test, Keys, PublicBotCopy, PublicBot } = messages[locale]
     const named = (page: DocPage): string => textOf(page, locale)
     expect(named('set-up-a-bot')).toContain(Idea.ask)
     expect(named('set-up-a-bot')).toContain(Idea.run)
@@ -79,6 +79,12 @@ describe('the texts of the documentation', () => {
     expect(named('channels')).toContain(Bots.channels.add.submit)
     expect(named('channels')).toContain(Bots.channels.digest.title)
     expect(named('channels')).toContain(Bots.channels.mode.post)
+    expect(named('bots-library')).toContain(Bots.setup.editor.library)
+    expect(named('bots-library')).toContain(Bots.library.publish.switch)
+    expect(named('bots-library')).toContain(Bots.library.publish.first.publish)
+    expect(named('bots-library')).toContain(PublicBotCopy.button)
+    expect(named('bots-library')).toContain(PublicBot.report.link)
+    expect(named('bots-library')).toContain(messages[locale].BotsLibrary.title)
   })
 
   it.each(LOCALES)(
@@ -118,7 +124,8 @@ describe('the links inside a text', () => {
   it('names the neighbours of a page, and none beyond the ends', () => {
     expect(neighbours('set-up-a-bot')).toEqual({ previous: null, next: 'criteria' })
     expect(neighbours('template')).toEqual({ previous: 'criteria', next: 'channels' })
-    expect(neighbours('channels')).toEqual({ previous: 'template', next: null })
+    expect(neighbours('channels')).toEqual({ previous: 'template', next: 'bots-library' })
+    expect(neighbours('bots-library')).toEqual({ previous: 'channels', next: null })
   })
 })
 
@@ -166,7 +173,7 @@ describe('the pages of the documentation', () => {
   })
 
   it('end the last page with the way to the cabinet, in place of a next page', async () => {
-    renderIn('uk', await DocumentationPage(props('uk', 'channels')))
+    renderIn('uk', await DocumentationPage(props('uk', 'bots-library')))
 
     expect(screen.queryByRole('link', { name: /Далі: / })).toBeNull()
     expect(screen.getByRole('link', { name: 'Відкрити кабінет' })).toHaveAttribute('href', '/uk/app')

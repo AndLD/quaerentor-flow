@@ -164,11 +164,11 @@ browser or an account whose time zone is of those countries gets no test run eit
 
 - A user may **export their data** at any time, from the settings: the export is **made at once, as a file** to save, and is kept nowhere. It holds the
   profile, the bots with every version of their configuration (deleted ones too), their runs and the items they took, the posts written and their
-  deliveries, the library entries the user added, their notifications, the versions of the legal pages they accepted, with the time, and the [tags](./administration.md#the-tags-of-users) the admins put on them, with their colours and when they were put. Keys and tokens are never in it (a bot's own keys too), only whose they are and when they were set; the ways to sign in
+  deliveries, the library entries the user added, their notifications, the versions of the legal pages they accepted, with the time, the [tags](./administration.md#the-tags-of-users) the admins put on them, with their colours and when they were put, and what the [bots library](./bots-library.md#in-the-rest-of-the-service) holds of them: the public profile of each bot (published or not, anonymous or not, the description, whether it has pictures, a block and a review with the reasons the user was told, whether it is promoted or on the landing page), the bots they liked and the bots they copied (each with its day), and the right to publish when an admin took it away, with its reason. Keys and tokens are never in it (a bot's own keys too), only whose they are and when they were set; the ways to sign in
   are not in it either.
 - Before the account is deleted, the export is offered. To delete it the user confirms, and gives the password if the account has one. Deleting it stops
   the user's bots at once and signs the user out everywhere; the posts already published stay in the channels. The data is erased **30 days** later, and
-  the user is reminded before the erasure.
+  the user is reminded before the erasure. The user's public bots leave the [bots library](./bots-library.md#in-the-rest-of-the-service) at once, when the deletion is asked for, and come back if the account is kept.
 - During the 30 days the user can still sign in, and then has one page: the day the data is erased, the export, and the way to **keep the account**. Keeping
   it makes the account work again; its bots stay paused, and the user resumes them. During the 30 days an admin may erase the data at once or cancel the
   deletion.

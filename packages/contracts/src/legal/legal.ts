@@ -25,8 +25,8 @@ export const isAcceptedLegalDocument = (document: LegalDocument): document is Ac
  * store keeps; a new content file gets a new version here (a test holds the two together).
  */
 export const LEGAL_VERSIONS: Readonly<Record<LegalDocument, string>> = {
-  [LEGAL_DOCUMENT.Terms]: '2026-12-22',
-  [LEGAL_DOCUMENT.Privacy]: '2026-12-23',
+  [LEGAL_DOCUMENT.Terms]: '2026-12-25',
+  [LEGAL_DOCUMENT.Privacy]: '2026-12-25',
   [LEGAL_DOCUMENT.Cookies]: '2026-12-23'
 }
 

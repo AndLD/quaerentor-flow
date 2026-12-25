@@ -1,5 +1,6 @@
 import type { ContentAccessKind, PublicBot } from '@quaerentor/contracts'
 import { screen } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import ContentOrUnknownPage, { generateMetadata } from '../../src/app/[locale]/(site)/[...rest]/page'
 import { PublicBotRoute } from '../../src/components/bots-library/public-bot-route'
 import { contentPageAt } from '../../src/lib/site/content-pages'
@@ -7,6 +8,7 @@ import { renderIn } from './render'
 
 const ID = '00000000-0000-4000-8000-0000000000b1'
 let mockAccess: ContentAccessKind | null = null
+let mockOwner: { name: string; email: string; address: null } | null = null
 let mockBot: { bot: Partial<PublicBot>; runs: unknown[] } | null = null
 
 jest.mock('../../src/lib/site/content', () => ({
@@ -25,9 +27,17 @@ jest.mock('../../src/lib/bots-library/likes', () => ({
   ...jest.requireActual<object>('../../src/lib/bots-library/likes'),
   readLikeViewer: () => Promise.resolve({ kind: 'visitor' })
 }))
+jest.mock('../../src/lib/legal/read-legal', () => ({
+  readLegalNotice: () => Promise.resolve({ owner: mockOwner, versions: {} })
+}))
 jest.mock('../../src/lib/bots-library/read-public-bot', () => ({ readPublicBot: () => Promise.resolve(mockBot) }))
 jest.mock('../../src/components/bots-library/public-bot-view', () => ({
-  PublicBotView: ({ bot }: { bot: PublicBot }) => <p data-testid="public-bot-view">{bot.name}</p>
+  PublicBotView: ({ bot, reportAction }: { bot: PublicBot; reportAction?: ReactNode }) => (
+    <>
+      <p data-testid="public-bot-view">{bot.name}</p>
+      {reportAction}
+    </>
+  )
 }))
 
 const page = (
@@ -39,6 +49,7 @@ const page = (
 
 beforeEach(() => {
   mockAccess = null
+  mockOwner = { name: 'Owner', email: 'owner@example.com', address: null }
   mockBot = { bot: { name: 'Kyiv news', description: 'Daily news.' }, runs: [] }
 })
 
@@ -67,6 +78,21 @@ describe('the page of a public bot in the route of the public content (task 25.4
     expect(screen.getByTestId('public-bot-view')).toHaveTextContent('Kyiv news')
     expect(screen.queryByTestId('hidden-content-notice')).not.toBeInTheDocument()
     expect(await generateMetadata(page('bots-library', ID))).toEqual({ title: 'Kyiv news', description: 'Daily news.' })
+  })
+
+  it('has the link that reports the bot, to the email of the legal pages, or to the terms where they name none', async () => {
+    mockAccess = 'visible'
+    renderIn('en', await PublicBotRoute({ access: 'visible', botId: ID }))
+    expect(screen.getByRole('link', { name: 'Report this bot' }).getAttribute('href')).toContain(
+      'mailto:owner@example.com?subject='
+    )
+  })
+
+  it('leads the link that reports it to the terms of use where the legal pages name no owner', async () => {
+    mockAccess = 'visible'
+    mockOwner = null
+    renderIn('en', await PublicBotRoute({ access: 'visible', botId: ID }))
+    expect(screen.getByRole('link', { name: 'Report this bot' })).toHaveAttribute('href', '/en/terms')
   })
 
   it('shows it under the notice to an admin who previews the library, and keeps it from the search engines', async () => {

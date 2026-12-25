@@ -23,7 +23,7 @@ const person = (
 describe('the acceptance of the legal pages in the store', () => {
   let database: Database
   let drop: () => Promise<void>
-  let now = day('2026-12-22')
+  let now = day('2027-01-01')
   const legal = (): LegalPages =>
     new LegalPages(
       OWNER,
@@ -42,7 +42,7 @@ describe('the acceptance of the legal pages in the store', () => {
   beforeEach(async () => {
     await database.legalAcceptance.deleteMany()
     await database.user.deleteMany()
-    now = day('2026-12-22')
+    now = day('2027-01-01')
   })
 
   afterAll(async () => {
@@ -116,21 +116,21 @@ describe('the acceptance of the legal pages in the store', () => {
     await legal().accept(danId)
     expect((await legal().acceptanceOf(danId)).accepted).toBe(true)
 
-    const published = await book.publish('terms', danId.id, textsOf('Terms 2'), SUMMARY, day('2026-12-30'))
+    const published = await book.publish('terms', danId.id, textsOf('Terms 2'), SUMMARY, day('2027-01-09'))
 
-    expect(published).toEqual({ document: 'terms', version: '2026-12-30', effectiveAt: '2026-12-30T10:00:00.000Z' })
+    expect(published).toEqual({ document: 'terms', version: '2027-01-09', effectiveAt: '2027-01-09T10:00:00.000Z' })
     expect((await legal().acceptanceOf(danId)).accepted).toBe(true)
     expect((await legal().page('terms')).version).toBe(LEGAL_VERSIONS.terms)
 
-    now = day('2026-12-30')
+    now = day('2027-01-09')
     const asked = await legal().acceptanceOf(danId)
-    expect(asked).toMatchObject({ accepted: false, versions: { terms: '2026-12-30', privacy: LEGAL_VERSIONS.privacy } })
+    expect(asked).toMatchObject({ accepted: false, versions: { terms: '2027-01-09', privacy: LEGAL_VERSIONS.privacy } })
     expect((await legal().page('terms')).texts).toEqual(textsOf('Terms 2'))
 
     await legal().accept(danId)
     expect((await legal().acceptanceOf(danId)).accepted).toBe(true)
     const accepted = await database.legalAcceptance.findMany({ where: { userId: danId.id, document: 'terms' } })
-    expect(accepted.map((row) => row.version).sort()).toEqual([LEGAL_VERSIONS.terms, '2026-12-30'].sort())
+    expect(accepted.map((row) => row.version).sort()).toEqual([LEGAL_VERSIONS.terms, '2027-01-09'].sort())
     expect(await database.legalVersion.count({ where: { document: 'terms' } })).toBe(1)
 
     await database.legalVersion.deleteMany()
@@ -139,21 +139,21 @@ describe('the acceptance of the legal pages in the store', () => {
   it('cancels a version that has not taken effect and no other', async () => {
     const book = new LegalVersionBook(new PrismaLegalVersionStore(database), { now: () => now })
     const eve = await new PrismaUserRepository(database).ensure(person('cancel'), now)
-    await book.publish('privacy', eve?.id ?? '', textsOf('P2'), SUMMARY, day('2026-12-24'))
-    await book.publish('privacy', eve?.id ?? '', textsOf('P3'), SUMMARY, day('2026-12-25'))
+    await book.publish('privacy', eve?.id ?? '', textsOf('P2'), SUMMARY, day('2027-01-03'))
+    await book.publish('privacy', eve?.id ?? '', textsOf('P3'), SUMMARY, day('2027-01-04'))
 
-    expect(await book.cancel('privacy', '2026-12-25')).toBe('cancelled')
-    expect(await book.cancel('privacy', '2026-12-25')).toBe('not_found')
+    expect(await book.cancel('privacy', '2027-01-04')).toBe('cancelled')
+    expect(await book.cancel('privacy', '2027-01-04')).toBe('not_found')
 
-    now = day('2026-12-24')
-    expect(await book.cancel('privacy', '2026-12-24')).toBe('took_effect')
+    now = day('2027-01-03')
+    expect(await book.cancel('privacy', '2027-01-03')).toBe('took_effect')
     expect(await database.legalVersion.count({ where: { document: 'privacy' } })).toBe(1)
     await database.legalVersion.deleteMany()
   })
 
   it('forgets the acceptances that no first sign-in took within a month, and no other', async () => {
     await legal().recordSignUp('never@example.com')
-    now = day('2027-01-30')
+    now = day('2027-02-20')
     await legal().recordSignUp('fresh@example.com')
 
     const left = await database.legalAcceptance.findMany({ select: { email: true } })

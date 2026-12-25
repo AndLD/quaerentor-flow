@@ -259,7 +259,76 @@ describe('the data of an account', () => {
     }
   }
 
+  /**
+   * What the bots library holds of the two users (task 25.9): Ann's first bot has a profile with a picture, a block, a place and a rejected review, Bob's first
+   * bot a published one; each likes the other's first bot; Ann's second bot is a copy of Bob's first, and Bob's second a copy of Ann's first.
+   */
+  async function seedLibrary(): Promise<void> {
+    const reviewRule = id('a', 12, 1)
+    await database.botReviewRule.create({
+      data: { id: reviewRule, position: 1, review: true, createdAt: at, updatedAt: at }
+    })
+    await database.botProfile.create({
+      data: {
+        botId: id('a', 3, 1),
+        published: false,
+        publishedAt: at,
+        anonymous: true,
+        description: 'Ann describes her bot',
+        imageKey: 'bot-images/ann-image.jpg',
+        coverImageKey: null,
+        coverColor: 'teal',
+        blockedAt: at,
+        blockedReason: 'Too many links',
+        promotedOrder: 2,
+        landingOrder: null,
+        review: 'rejected',
+        reviewReason: 'Too vague',
+        reviewAskedAt: at,
+        reviewedAt: at,
+        reviewBasis: 'tags',
+        reviewRuleId: reviewRule,
+        createdAt: at,
+        updatedAt: at
+      }
+    })
+    await database.botProfile.create({
+      data: {
+        botId: id('b', 3, 1),
+        published: true,
+        publishedAt: at,
+        description: 'Bob describes his bot',
+        createdAt: at,
+        updatedAt: at
+      }
+    })
+    await database.botLike.createMany({
+      data: [
+        { botId: id('b', 3, 1), userId: ANN, createdAt: at },
+        { botId: id('a', 3, 1), userId: BOB, createdAt: at }
+      ]
+    })
+    await database.botCopy.createMany({
+      data: [
+        { copyBotId: id('a', 3, 2), sourceBotId: id('b', 3, 1), userId: ANN, createdAt: at },
+        { copyBotId: id('b', 3, 2), sourceBotId: id('a', 3, 1), userId: BOB, createdAt: at }
+      ]
+    })
+    await database.user.update({
+      where: { id: ANN },
+      data: { mayPublish: false, publishDeniedReason: 'Spam in the descriptions' }
+    })
+  }
+
+  const dropLibrary = async (): Promise<void> => {
+    await database.botCopy.deleteMany()
+    await database.botLike.deleteMany()
+    await database.botProfile.deleteMany()
+    await database.botReviewRule.deleteMany()
+  }
+
   const reset = async (): Promise<void> => {
+    await dropLibrary()
     await database.libraryEntry.deleteMany()
     await database.ongoingAlarm.deleteMany()
     await database.dataRequestTest.deleteMany()
@@ -469,6 +538,70 @@ describe('the data of an account', () => {
       })
     })
 
+    it("holds the public profiles of the user's bots, their likes and their copies, and the right to publish taken, with no picture, no rule of a review and nothing of another user", async () => {
+      await seedLibrary()
+
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(data.botProfiles).toEqual([
+        {
+          botId: id('a', 3, 1),
+          published: false,
+          publishedAt: at.toISOString(),
+          anonymous: true,
+          description: 'Ann describes her bot',
+          hasImage: true,
+          hasCoverImage: false,
+          coverColor: 'teal',
+          blockedAt: at.toISOString(),
+          blockedReason: 'Too many links',
+          promoted: true,
+          onLandingPage: false,
+          review: 'rejected',
+          reviewReason: 'Too vague',
+          reviewAskedAt: at.toISOString(),
+          reviewedAt: at.toISOString()
+        }
+      ])
+      expect(data.botLikes).toEqual([{ botId: id('b', 3, 1), likedAt: at.toISOString() }])
+      expect(data.botCopies).toEqual([{ botId: id('a', 3, 2), sourceBotId: id('b', 3, 1), copiedAt: at.toISOString() }])
+      expect(data.publishRightTaken).toEqual({ reason: 'Spam in the descriptions' })
+      const text = JSON.stringify(data)
+      for (const never of [
+        'bot-images/ann-image.jpg',
+        'reviewBasis',
+        'reviewRuleId',
+        'Bob describes his bot',
+        id('b', 3, 2)
+      ]) {
+        expect(text).not.toContain(never)
+      }
+
+      // Bob's own: his profile, his like and his copy, and a right to publish that stands
+      const bobs = dataExportSchema.parse(await new PrismaDataExportReader(database).read(BOB, at))
+      expect(bobs.botProfiles).toHaveLength(1)
+      expect(bobs.botLikes).toEqual([{ botId: id('a', 3, 1), likedAt: at.toISOString() }])
+      expect(bobs.botCopies).toEqual([{ botId: id('b', 3, 2), sourceBotId: id('a', 3, 1), copiedAt: at.toISOString() }])
+      expect(bobs.publishRightTaken).toBeUndefined()
+      // A copy whose source is gone is in the file with no source
+      await database.botCopy.update({ where: { copyBotId: id('a', 3, 2) }, data: { sourceBotId: null } })
+      await database.botLike.deleteMany({ where: { userId: ANN } })
+      const orphaned = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+      expect(orphaned.botCopies).toEqual([{ botId: id('a', 3, 2), sourceBotId: null, copiedAt: at.toISOString() }])
+      expect(orphaned.botLikes).toBeUndefined()
+      await dropLibrary()
+      await database.user.update({ where: { id: ANN }, data: { mayPublish: true, publishDeniedReason: null } })
+    })
+
+    it('has no part of the bots library for a user who has none of it', async () => {
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(data.botProfiles).toBeUndefined()
+      expect(data.botLikes).toBeUndefined()
+      expect(data.botCopies).toBeUndefined()
+      expect(data.publishRightTaken).toBeUndefined()
+    })
+
     it('tells of a key or a token only whose it is, its hint and its date, and holds no record, no token and no other user', async () => {
       const text = JSON.stringify(await new PrismaDataExportReader(database).read(ANN, at))
 
@@ -604,6 +737,26 @@ describe('the data of an account', () => {
       // Her tags are gone, Bob's stay, and so does the tag
       expect(await database.userTagAssignment.findMany({ select: { userId: true } })).toEqual([{ userId: BOB }])
       expect(await database.userTag.count()).toBe(1)
+    })
+
+    it("erases the user's profiles, likes and copies, and keeps the copies that others made, which then name no one", async () => {
+      await seedLibrary()
+      await deletions().request({ userId: ANN, requestedAt: at, eraseAt: due, refreshToken: null })
+
+      expect(await new PrismaErasureStore(database).botImageKeysOf(ANN)).toEqual(['bot-images/ann-image.jpg'])
+      expect(await new PrismaErasureStore(database).erase(ANN, now)).toBe(true)
+
+      // Ann's profile, her like and her copy are gone, and so is Bob's like of her bot
+      expect(await database.botProfile.findMany({ select: { botId: true } })).toEqual([{ botId: id('b', 3, 1) }])
+      expect(await database.botLike.count()).toBe(0)
+      // Bob's copy of her bot stays, and says where it came from no more
+      expect(await database.botCopy.findMany()).toEqual([
+        { copyBotId: id('b', 3, 2), sourceBotId: null, userId: BOB, createdAt: at }
+      ])
+      expect(await database.bot.count({ where: { id: id('b', 3, 2) } })).toBe(1)
+      // The rule of the review is the service's, and stays
+      expect(await database.botReviewRule.count()).toBe(1)
+      await dropLibrary()
     })
 
     it('does nothing for an account that is not due, one that has no deletion, and one erased already', async () => {

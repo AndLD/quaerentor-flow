@@ -120,6 +120,28 @@ const exportedBotSchema = z.object({
   deliveries: z.array(deliverySchema)
 })
 
+/** What the bots library keeps of a bot's public profile (task 25.9): what the user set, and what the admins did that the user is told of. Which rule asked for a review is not here, as no page tells it. */
+const exportedBotProfileSchema = z.object({
+  botId: z.uuid(),
+  published: z.boolean(),
+  publishedAt: time.nullable(),
+  anonymous: z.boolean(),
+  description: z.string(),
+  hasImage: z.boolean(),
+  hasCoverImage: z.boolean(),
+  coverColor: z.string().nullable(),
+  blockedAt: time.nullable(),
+  blockedReason: z.string().nullable(),
+  /** The place among the promoted bots and on the landing page: whether an admin gave one, which everyone sees on the page. */
+  promoted: z.boolean(),
+  onLandingPage: z.boolean(),
+  /** none, waiting, approved or rejected. */
+  review: z.string(),
+  reviewReason: z.string().nullable(),
+  reviewAskedAt: time.nullable(),
+  reviewedAt: time.nullable()
+})
+
 const raisedSchema = z.union([z.number().int(), z.literal(UNLIMITED)]).nullable()
 
 const limitOverridesSchema = z.object({
@@ -222,7 +244,17 @@ export const dataExportSchema = earlierExportSchema.extend({
   /** The versions of the terms of use and the privacy policy the user accepted (task 14.5), the oldest first. */
   legalAcceptances: z.array(acceptedLegalSchema).optional(),
   /** The tags the admins put on the user (task 13.20): their title and colour, and when each was put; they are never shown to the user in the cabinet. */
-  userTags: z.array(z.object({ title: z.string(), colour: z.string(), putAt: z.iso.datetime() })).optional()
+  userTags: z.array(z.object({ title: z.string(), colour: z.string(), putAt: z.iso.datetime() })).optional(),
+  /** The public profiles the user's bots have in the bots library (task 25.9), those never published too; the pictures are not in the file, only whether a bot has them. */
+  botProfiles: z.array(exportedBotProfileSchema).optional(),
+  /** The bots the user liked (task 25.9): which, and when. The bot's name is not here, since a bot that is no longer public is not the user's to read. */
+  botLikes: z.array(z.object({ botId: z.uuid(), likedAt: z.iso.datetime() })).optional(),
+  /** The bots the user made as copies of public bots (task 25.9): the copy, which is among the user's own bots, the bot it came from (none once that is gone) and when. */
+  botCopies: z
+    .array(z.object({ botId: z.uuid(), sourceBotId: z.uuid().nullable(), copiedAt: z.iso.datetime() }))
+    .optional(),
+  /** Set while an admin has taken the user's right to publish bots to the bots library (task 25.7), with the reason the user was told. */
+  publishRightTaken: z.object({ reason: z.string().nullable() }).optional()
 })
 
 /** Reads a file of this version or of the earlier one, which had no notifications. */

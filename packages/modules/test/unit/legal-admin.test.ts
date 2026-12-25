@@ -11,7 +11,7 @@ import { LegalChangeNotices } from '../../src/admin-legal/application/legal-chan
 import { type Logger, NOTIFICATION_KIND, type NoticeParams, type NotificationKind } from '@quaerentor/kernel'
 import { MemoryLegalVersions, SUMMARY, textsOf } from '../support/memory-legal-versions.js'
 
-const NOW = new Date('2026-12-24T10:00:00Z')
+const NOW = new Date('2027-01-03T10:00:00Z')
 const admin = { id: 'admin-1' } as User
 
 interface Told {
@@ -59,7 +59,7 @@ describe('the legal pages in the admin area', () => {
     await controller.publish('terms', { texts: textsOf('T2'), summary: SUMMARY }, admin)
     await controller.publish(
       'terms',
-      { texts: textsOf('T3'), summary: SUMMARY, effectiveAt: '2026-12-29T00:00:00.000Z' },
+      { texts: textsOf('T3'), summary: SUMMARY, effectiveAt: '2027-01-08T00:00:00.000Z' },
       admin
     )
 
@@ -72,8 +72,8 @@ describe('the legal pages in the admin area', () => {
       ['cookies', false]
     ])
     expect(read.documents[0]?.versions.map((entry) => [entry.version, entry.status, entry.acceptedBy])).toEqual([
-      ['2026-12-29', LEGAL_VERSION_STATUS.Scheduled, 0],
-      ['2026-12-24', LEGAL_VERSION_STATUS.InForce, 0],
+      ['2027-01-08', LEGAL_VERSION_STATUS.Scheduled, 0],
+      ['2027-01-03', LEGAL_VERSION_STATUS.InForce, 0],
       [LEGAL_VERSIONS.terms, LEGAL_VERSION_STATUS.Replaced, 4]
     ])
     expect(read.documents[2]?.versions).toMatchObject([
@@ -99,24 +99,24 @@ describe('the legal pages in the admin area', () => {
       controller.publish('imprint', { texts: textsOf('X'), summary: SUMMARY }, admin)
     ).rejects.toBeInstanceOf(NotFoundException)
     await expect(controller.cancel('privacy', '1999-01-01')).rejects.toBeInstanceOf(NotFoundException)
-    await expect(controller.cancel('privacy', '2026-12-24')).rejects.toBeInstanceOf(ConflictException)
+    await expect(controller.cancel('privacy', '2027-01-03')).rejects.toBeInstanceOf(ConflictException)
   })
 
   it('cancel a scheduled version', async () => {
     const { controller, pages } = setup()
     await controller.publish(
       'cookies',
-      { texts: textsOf('C2'), summary: SUMMARY, effectiveAt: '2026-12-29T00:00:00.000Z' },
+      { texts: textsOf('C2'), summary: SUMMARY, effectiveAt: '2027-01-08T00:00:00.000Z' },
       admin
     )
 
-    expect(await controller.cancel('cookies', '2026-12-29')).toEqual({ cancelled: true })
+    expect(await controller.cancel('cookies', '2027-01-08')).toEqual({ cancelled: true })
     expect((await pages.read()).documents[2]?.versions).toHaveLength(1)
   })
 })
 
 describe('telling the users of a legal version (I-154)', () => {
-  const effective = '2026-12-29T00:00:00.000Z'
+  const effective = '2027-01-08T00:00:00.000Z'
 
   it('tell every user of a new version once: the page, the version, the time and the summary in both languages', async () => {
     const { controller, told } = setup()
@@ -126,8 +126,8 @@ describe('telling the users of a legal version (I-154)', () => {
     expect(told).toEqual([
       {
         kind: NOTIFICATION_KIND.TermsChanged,
-        params: { document: 'privacy', version: '2026-12-29', effectiveAt: effective, ...SUMMARY },
-        key: `legal-published-privacy-2026-12-29-${String(NOW.getTime())}`
+        params: { document: 'privacy', version: '2027-01-08', effectiveAt: effective, ...SUMMARY },
+        key: `legal-published-privacy-2027-01-08-${String(NOW.getTime())}`
       }
     ])
   })
@@ -149,7 +149,7 @@ describe('telling the users of a legal version (I-154)', () => {
     const { controller, told } = setup()
     await controller.publish('terms', { texts: textsOf('T2'), summary: SUMMARY, effectiveAt: effective }, admin)
 
-    await controller.cancel('terms', '2026-12-29')
+    await controller.cancel('terms', '2027-01-08')
     await expect(controller.cancel('terms', '1999-01-01')).rejects.toBeInstanceOf(NotFoundException)
     await expect(controller.cancel('terms', LEGAL_VERSIONS.terms)).rejects.toBeInstanceOf(ConflictException)
 
@@ -159,8 +159,8 @@ describe('telling the users of a legal version (I-154)', () => {
     ])
     expect(told[1]).toEqual({
       kind: NOTIFICATION_KIND.TermsChangeCancelled,
-      params: { document: 'terms', version: '2026-12-29', effectiveAt: effective, ...SUMMARY },
-      key: `legal-cancelled-terms-2026-12-29-${String(NOW.getTime())}`
+      params: { document: 'terms', version: '2027-01-08', effectiveAt: effective, ...SUMMARY },
+      key: `legal-cancelled-terms-2027-01-08-${String(NOW.getTime())}`
     })
   })
 
@@ -169,7 +169,7 @@ describe('telling the users of a legal version (I-154)', () => {
     tellFails.value = true
 
     await controller.publish('terms', { texts: textsOf('T2'), summary: SUMMARY, effectiveAt: effective }, admin)
-    expect(await controller.cancel('terms', '2026-12-29')).toEqual({ cancelled: true })
+    expect(await controller.cancel('terms', '2027-01-08')).toEqual({ cancelled: true })
 
     expect(told).toEqual([])
     expect(logged).toHaveBeenCalledTimes(2)
@@ -191,9 +191,9 @@ describe('the audit and the wiring of the legal pages in the admin area', () => 
     auditedOf(Reflect.get(handlers, handler))
 
   it('name each change for the audit log: the page and the version, the time and the summary, never the texts', () => {
-    const published = { document: 'terms', version: '2026-12-24', effectiveAt: '2026-12-24T10:00:00.000Z' }
+    const published = { document: 'terms', version: '2027-01-03', effectiveAt: '2027-01-03T10:00:00.000Z' }
     const call = {
-      params: { document: 'terms', version: '2026-12-29' },
+      params: { document: 'terms', version: '2027-01-08' },
       body: { texts: textsOf('T'), summary: SUMMARY },
       answer: published,
       note: {}
@@ -202,12 +202,12 @@ describe('the audit and the wiring of the legal pages in the admin area', () => 
     expect(audited('publish')?.action).toBe(AUDIT_ACTION.LegalPublish)
     expect(audited('publish')?.of(call)).toEqual({
       type: AUDIT_TARGET.Legal,
-      id: 'terms:2026-12-24',
+      id: 'terms:2027-01-03',
       change: { effectiveAt: published.effectiveAt, summary: SUMMARY }
     })
-    expect(audited('publish')?.of({ ...call, params: {} })).toMatchObject({ id: ':2026-12-24' })
+    expect(audited('publish')?.of({ ...call, params: {} })).toMatchObject({ id: ':2027-01-03' })
     expect(audited('cancel')?.action).toBe(AUDIT_ACTION.LegalCancel)
-    expect(audited('cancel')?.of(call)).toEqual({ type: AUDIT_TARGET.Legal, id: 'terms:2026-12-29' })
+    expect(audited('cancel')?.of(call)).toEqual({ type: AUDIT_TARGET.Legal, id: 'terms:2027-01-08' })
     expect(audited('cancel')?.of({ ...call, params: {} })).toEqual({ type: AUDIT_TARGET.Legal, id: ':' })
   })
 
@@ -229,7 +229,9 @@ describe('the audit and the wiring of the legal pages in the admin area', () => 
       }[]
     ).find(({ provide }) => provide === LEGAL_ADMIN)?.useFactory
     const database = {
-      legalAcceptance: { groupBy: () => Promise.resolve([{ document: 'terms', version: '2026-12-22', userId: 'u1' }]) },
+      legalAcceptance: {
+        groupBy: () => Promise.resolve([{ document: 'terms', version: LEGAL_VERSIONS.terms, userId: 'u1' }])
+      },
       user: { count: () => Promise.resolve(3) }
     }
     const book = new LegalVersionBook(new MemoryLegalVersions(), { now: () => NOW })
