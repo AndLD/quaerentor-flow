@@ -36,9 +36,51 @@ function without(value: unknown, path: Path, keys: readonly string[]): unknown {
   return value
 }
 
-/** Reads a stored configuration by the rule above, and never throws. */
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** The name of the secret that a header of the older `secretHeaders` becomes: its letters and digits, in upper case, with an underscore for the rest. */
+export function legacySecretName(header: string): string {
+  const name = header.toUpperCase().replace(/[^A-Z0-9]+/g, '_')
+  return (/^[A-Z]/.test(name) ? name : `H_${name}`).slice(0, 40)
+}
+
+/** A request as an older version stored it, with the headers that held a key (`secretHeaders`) as headers whose value is `{secret:NAME}` (I-196). */
+function upgradedRequest(request: unknown): unknown {
+  if (!isRecord(request) || !Array.isArray(request['secretHeaders'])) return request
+  const { secretHeaders, ...rest } = request
+  const headers = isRecord(rest['headers']) ? rest['headers'] : {}
+  const secret = (secretHeaders as unknown[]).flatMap((header) =>
+    typeof header === 'string' ? [[header, `{secret:${legacySecretName(header)}}`] as const] : []
+  )
+  return { ...rest, headers: { ...headers, ...Object.fromEntries(secret) } }
+}
+
+/** The configuration with the requests of its fixed items upgraded, which is read as it is when none is of the older form. */
+function upgradedConfiguration(stored: unknown): unknown {
+  if (!isRecord(stored) || !Array.isArray(stored['topics'])) return stored
+  return {
+    ...stored,
+    topics: stored['topics'].map((topic: unknown) => {
+      if (!isRecord(topic) || !Array.isArray(topic['fixedItems'])) return topic
+      return {
+        ...topic,
+        fixedItems: topic['fixedItems'].map((item: unknown) =>
+          isRecord(item) && Array.isArray(item['requests'])
+            ? { ...item, requests: item['requests'].map(upgradedRequest) }
+            : item
+        )
+      }
+    })
+  }
+}
+
+/**
+ * Reads a stored configuration by the rule above, and never throws. A header that an older version stored as secret (`secretHeaders`) is read as
+ * a header whose value is a variable of a secret, named for it (I-196); its old value was kept under another name, so the user gives it again.
+ */
 export function readStoredConfiguration(stored: unknown): StoredConfigurationReading {
-  let value = stored
+  let value = upgradedConfiguration(stored)
   const ignored: string[] = []
   for (let pass = 0; ; pass += 1) {
     const parsed = botConfigurationSchema.safeParse(value)

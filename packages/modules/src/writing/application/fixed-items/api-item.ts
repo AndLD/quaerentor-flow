@@ -1,6 +1,6 @@
 import type { DataRequestSpec } from '../../../search/index.js'
 import type { ApiFieldSettings, ApiRequestSettings } from '../../domain/fixed-item.js'
-import { valueAtPath, withVariables } from '../../domain/fixed-item-values.js'
+import { valueAtPath, withRequestVariables } from '../../domain/fixed-item-values.js'
 
 // How an API fixed item's requests are made and its answers read: the same for a run and for the test of the editor (12.14)
 
@@ -13,19 +13,26 @@ export interface PostDate {
   readonly timeZone: string
 }
 
-/** A request with the variables of its address, its query and its body replaced by the post's date, and its secret headers added. */
+/** The values of a bot's secrets, by their names. */
+export type SecretValues = Readonly<Record<string, string>>
+
+/**
+ * A request with the variables of its address, its query, its headers and its body replaced: the post's date, and each secret by its value, which
+ * goes in by the rule of its place: escaped in an address and in a query, as it is in a header and in a body (I-196).
+ */
 export function dataRequestOf(
   request: ApiRequestSettings,
   { at, timeZone }: PostDate,
-  secrets: Readonly<Record<string, string>>
+  secrets: SecretValues
 ): DataRequestSpec {
-  const fill = (text: string, encode?: (value: string) => string): string => withVariables(text, at, timeZone, encode)
+  const fill = (text: string, encode?: (value: string) => string): string =>
+    withRequestVariables(text, at, timeZone, secrets, encode)
   const url = new URL(fill(request.url, encodeURIComponent))
   for (const [name, value] of Object.entries(request.query)) url.searchParams.set(name, fill(value))
   return {
     method: request.method,
     url: url.toString(),
-    headers: { ...request.headers, ...secrets },
+    headers: Object.fromEntries(Object.entries(request.headers).map(([name, value]) => [name, fill(value)])),
     ...(request.body !== undefined && {
       body: Object.fromEntries(Object.entries(request.body).map(([name, value]) => [name, fill(value)]))
     })

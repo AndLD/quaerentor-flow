@@ -18,12 +18,12 @@ export { createBotSecrets } from './infrastructure/create-bot-secrets.js'
 export { createChannelHolders } from './infrastructure/create-channel-holders.js'
 export { TelegramChannelCheck } from './infrastructure/telegram-channel-check.js'
 export {
+  REQUEST_SECRET_FAILURE,
   REQUEST_SECRETS,
   RequestSecrets,
-  type RequestSecretStatus,
-  type RequestSecretTarget
+  type RequestSecretStatus
 } from './application/request-secrets.js'
-export { requestSecretName, requestSecretPlace, tokenPlace } from './application/token-place.js'
+export { requestSecretPlace, tokenPlace } from './application/token-place.js'
 export {
   BOT_FAILURE,
   type BotFailure,

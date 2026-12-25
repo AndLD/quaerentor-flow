@@ -8,7 +8,7 @@ import {
 } from '../../../../../src/search/index.js'
 import {
   FillFixedItems,
-  type FixedItemHeaders,
+  type FixedItemSecrets,
   type FixedItemRequests,
   type FixedItemsOfBot,
   type FixedItemSearch
@@ -38,8 +38,8 @@ class ScriptedRequests implements FixedItemRequests {
   }
 }
 
-const headers = (values: Record<string, string>): FixedItemHeaders => ({
-  headerOf: (_botId, itemId, requestId, header) => Promise.resolve(values[`${itemId}/${requestId}/${header}`] ?? null)
+const headers = (values: Record<string, string>): FixedItemSecrets => ({
+  secretOf: (_botId, name) => Promise.resolve(values[name] ?? null)
 })
 
 const noSearch = (): Promise<FixedItemSearch> => Promise.reject(new Error('no search expected'))
@@ -59,7 +59,7 @@ const bot = (overrides: Partial<FixedItemsOfBot> = {}): FixedItemsOfBot => ({
 const rates = '[{"rate": 41.4567}]'
 
 describe('the filling of the fixed items in the writing stage', () => {
-  it('fills an API item from its requests, each sent once with the date of the bot and its secret header opened', async () => {
+  it('fills an API item from its requests, each sent once with the date of the bot and its secret opened', async () => {
     const requests = new ScriptedRequests({ 'https://api.test/': rates })
     const item = anApiFixedItem('https://api.test', {
       requests: [
@@ -68,8 +68,7 @@ describe('the filling of the fixed items in the writing stage', () => {
           method: 'GET',
           url: 'https://api.test/rates/{date:yyyyMMdd}',
           query: { on: '{date:dd.MM.yyyy}' },
-          headers: { accept: 'x' },
-          secretHeaders: ['X-Key']
+          headers: { accept: 'x', 'X-Key': '{secret:KEY}' }
         },
         {
           id: 'eur',
@@ -77,14 +76,13 @@ describe('the filling of the fixed items in the writing stage', () => {
           url: 'https://api.test/eur',
           query: {},
           body: { on: '{date:yyyy-MM-dd}' },
-          headers: {},
-          secretHeaders: []
+          headers: {}
         }
       ]
     })
     const filled = await new FillFixedItems(
       requests,
-      headers({ 'nbu-rates/usd/X-Key': 'k-1' }),
+      headers({ KEY: 'k-1' }),
       new FakeLanguageModel(),
       new MemoryFixedItemRecords(),
       log
@@ -106,9 +104,7 @@ describe('the filling of the fixed items in the writing stage', () => {
   it('reads a field by the selector of a page', async () => {
     const item = anApiFixedItem('https://shop.test', {
       text: 'Ціна: {price}',
-      requests: [
-        { id: 'page', method: 'GET', url: 'https://shop.test/item', query: {}, headers: {}, secretHeaders: [] }
-      ],
+      requests: [{ id: 'page', method: 'GET', url: 'https://shop.test/item', query: {}, headers: {} }],
       fields: [{ name: 'price', request: 'page', selector: 'b', type: FieldType.Text }]
     })
     const filled = await new FillFixedItems(
@@ -138,19 +134,19 @@ describe('the filling of the fixed items in the writing stage', () => {
     await expect(fill('[]')).resolves.toEqual(['the answer of "usd" has nothing at $[0].rate for {USD}'])
     const keyed = anApiFixedItem('https://api.test', {
       requests: [
-        { id: 'usd', method: 'GET', url: 'https://api.test/x', query: {}, headers: {}, secretHeaders: ['x-key'] }
+        { id: 'usd', method: 'GET', url: 'https://api.test/x', query: {}, headers: { 'x-key': '{secret:KEY}' } }
       ],
       fields: [{ name: 'USD', request: 'usd', path: '$[0].rate', type: FieldType.Number, decimalComma: false }],
       text: '{USD}'
     })
-    await expect(fill(rates, keyed)).resolves.toEqual(['the key of the header x-key of "usd" is not set'])
+    await expect(fill(rates, keyed)).resolves.toEqual(['no value is set for the secret KEY'])
   })
 
   it('reads the whole answer when a field has no path, and leaves an item out when its selector or its model finds nothing', async () => {
     const whole = anApiFixedItem('https://api.test', {
       emoji: undefined,
       text: '{word}',
-      requests: [{ id: 'main', method: 'GET', url: 'https://api.test/w', query: {}, headers: {}, secretHeaders: [] }],
+      requests: [{ id: 'main', method: 'GET', url: 'https://api.test/w', query: {}, headers: {} }],
       fields: [{ name: 'word', request: 'main', type: FieldType.Text }]
     })
     const requests = new ScriptedRequests({ 'https://api.test/': '"слово"', 'https://shop.test/': '<p>none</p>' })
@@ -164,7 +160,7 @@ describe('the filling of the fixed items in the writing stage', () => {
     const missing = anApiFixedItem('https://shop.test', {
       id: 'price',
       text: '{price}',
-      requests: [{ id: 'page', method: 'GET', url: 'https://shop.test/x', query: {}, headers: {}, secretHeaders: [] }],
+      requests: [{ id: 'page', method: 'GET', url: 'https://shop.test/x', query: {}, headers: {} }],
       fields: [{ name: 'price', request: 'page', selector: 'b', type: FieldType.Text }]
     })
     const unknown = {
@@ -341,5 +337,84 @@ describe('the filling of the fixed items in the writing stage', () => {
     )
 
     await expect(fill.fill([anApiFixedItem('https://api.test')], bot())).rejects.toThrow('the records are down')
+  })
+
+  describe('the secrets of the requests (I-196)', () => {
+    const KEY = 'sk live/1+2&3 "q"'
+    const keyed = (rate = '$[0].rate'): ReturnType<typeof anApiFixedItem> =>
+      anApiFixedItem('https://api.test', {
+        requests: [
+          {
+            id: 'usd',
+            method: 'POST',
+            url: 'https://api.test/{secret:KEY}/rates',
+            query: { token: '{secret:KEY}', on: '{date:yyyyMMdd}' },
+            headers: { authorization: 'Bearer {secret:KEY}' },
+            body: { key: '{secret:KEY}', note: '{secret:OTHER}' }
+          }
+        ],
+        fields: [{ name: 'USD', request: 'usd', path: rate, type: FieldType.Text }],
+        text: '{USD}'
+      })
+    const fillWith = (answer: string, values: Record<string, string>, log: Logger['warn'] = () => undefined) => {
+      const requests = new ScriptedRequests({ 'https://api.test/': answer })
+      const outcome = new FillFixedItems(
+        requests,
+        headers(values),
+        new FakeLanguageModel(),
+        new MemoryFixedItemRecords(),
+        { ...logger, warn: log }
+      ).fill([keyed()], bot())
+      return { requests, outcome }
+    }
+    const logger: Logger = {
+      debug: () => undefined,
+      info: () => undefined,
+      warn: () => undefined,
+      error: () => undefined
+    }
+
+    it('stands in the address, the query, a header and the body, each by the rules of its place', async () => {
+      const { requests, outcome } = fillWith('[{"rate": "41.45"}]', { KEY, OTHER: 'other-value' })
+      expect((await outcome).failed).toEqual([])
+      const [sent] = requests.sent
+      const encoded = encodeURIComponent(KEY)
+      expect(sent).toEqual({
+        method: 'POST',
+        url: `https://api.test/${encoded}/rates?token=${new URLSearchParams({ t: KEY }).toString().slice(2)}&on=20261212`,
+        headers: { authorization: `Bearer ${KEY}` },
+        body: { key: KEY, note: 'other-value' }
+      })
+    })
+
+    it('is not read again when its value holds a variable', async () => {
+      const { requests, outcome } = fillWith(rates, { KEY: '{secret:OTHER}', OTHER: 'other-value' })
+      await outcome
+      expect(requests.sent[0]?.body).toEqual({ key: '{secret:OTHER}', note: 'other-value' })
+    })
+
+    it('sends nothing, leaves the item out and names every name that has no value, and not its value', async () => {
+      const warnings: unknown[] = []
+      const { requests, outcome } = fillWith(rates, { KEY }, (...parts) => warnings.push(parts))
+      const result = await outcome
+      expect(requests.sent).toEqual([])
+      expect(result.filled).toEqual([])
+      expect(result.failed).toEqual([{ itemId: 'nbu-rates', reason: 'no value is set for the secret OTHER' }])
+      expect(JSON.stringify(warnings)).not.toContain(KEY)
+    })
+
+    it('leaves the item out when the answer repeats a value in a field, and writes no value in its reason', async () => {
+      const echoed = fillWith(`[{"rate": "${encodeURIComponent(KEY)}"}]`, { KEY, OTHER: 'other-value' })
+      expect((await echoed.outcome).failed).toEqual([
+        { itemId: 'nbu-rates', reason: '{USD}: the answer repeats a secret of the bot' }
+      ])
+      const refused = new DataRequestRefused(DATA_REQUEST_REFUSAL.ForbiddenAddress, `host-${KEY}`)
+      const warnings: unknown[] = []
+      const told = fillWith('', { KEY, OTHER: 'other-value' }, (...parts) => warnings.push(parts))
+      told.requests.fetch = () => Promise.reject(refused)
+      const result = await told.outcome
+      expect(JSON.stringify([result, warnings])).not.toContain(KEY)
+      expect(result.failed[0]?.reason).toContain('••••')
+    })
   })
 })

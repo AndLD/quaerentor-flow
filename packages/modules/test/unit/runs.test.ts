@@ -30,6 +30,7 @@ import { MemoryTokens } from '../support/memory-tokens.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { NO_BOT_DRAFTS } from '../support/no-bot-drafts.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -220,7 +221,7 @@ describe("a bot's schedule in the queue", () => {
     const controller = new BotsController(
       bots,
       new DestinationTokens(bots, new MemoryTokens(), null, { refusalOf: () => Promise.resolve(null) }, clock),
-      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
       NO_COPIES,
       NO_IMAGES
     )

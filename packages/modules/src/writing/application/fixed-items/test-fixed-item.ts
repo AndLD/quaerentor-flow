@@ -2,7 +2,8 @@ import {
   FIXED_ITEM_TEST_PROBLEM,
   type FixedItemTest,
   type FixedItemTestProblem,
-  type FixedItemTestResult
+  type FixedItemTestResult,
+  secretNamesOfRequest
 } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
 import type { BotOwner, Bots } from '../../../bots/index.js'
@@ -16,6 +17,7 @@ import {
 import type { ApiFieldSettings, ApiRequestSettings } from '../../domain/fixed-item.js'
 import { checkedValue } from '../../domain/fixed-item-values.js'
 import { dataRequestOf, type PostDate, placeOf, rawValueOf } from './api-item.js'
+import { hidden } from './secret-values.js'
 
 /** Why a test was not made. */
 export const FIXED_ITEM_TEST_FAILURE = {
@@ -30,8 +32,6 @@ export const FIXED_ITEM_TESTS = Symbol('FixedItemTests')
 
 /** The most characters of an answer a test shows. */
 export const SHOWN_ANSWER_LENGTH = 20_000
-
-const HIDDEN = '••••'
 
 type Answered = { readonly body: string } | { readonly problem: FixedItemTestProblem }
 
@@ -51,8 +51,8 @@ function specOf(
 
 /**
  * The test of a fixed item's requests (product: data requests): each sent now as in a run, under the same guards, and counted against the
- * user's daily tests; the answer is shown, and the value each field picks. The secret headers are those given with the test, since the API
- * cannot open a saved one (record 0008), and they are hidden in an answer that repeats them.
+ * user's daily tests; the answer is shown, and the value each field picks. The secrets are those given with the test, since the API
+ * cannot open a saved one (record 0008), and they are hidden, in any form, in an answer or an error that repeats them (I-196).
  */
 export class FixedItemTests {
   constructor(
@@ -101,15 +101,16 @@ export class FixedItemTests {
     given: FixedItemTest['secrets']
   ): Promise<Answered | typeof FIXED_ITEM_TEST_FAILURE.LimitReached> {
     const secrets: Record<string, string> = {}
-    for (const header of request.secretHeaders) {
-      const secret = given.find(
-        (one) => one.requestId === request.id && one.header.toLowerCase() === header.toLowerCase()
-      )
-      if (secret === undefined) {
-        return { problem: { code: FIXED_ITEM_TEST_PROBLEM.KeyMissing, detail: header } }
-      }
-      secrets[header] = secret.value
+    const missing: string[] = []
+    for (const name of secretNamesOfRequest(request)) {
+      const secret = given.find((one) => one.name === name)
+      if (secret === undefined) missing.push(name)
+      else secrets[name] = secret.value
     }
+    if (missing.length > 0) {
+      return { problem: { code: FIXED_ITEM_TEST_PROBLEM.KeyMissing, detail: missing.join(', ') } }
+    }
+    const values = Object.values(secrets)
     const spec = specOf(request, date, secrets)
     if (spec === undefined) {
       return { problem: { code: FIXED_ITEM_TEST_PROBLEM.Failed, detail: 'the address cannot be read' } }
@@ -117,14 +118,13 @@ export class FixedItemTests {
     try {
       const sent = await this.tests.test(userId, spec)
       if (!sent.ok) return FIXED_ITEM_TEST_FAILURE.LimitReached
-      const body = Object.values(secrets).reduce((text, value) => text.replaceAll(value, HIDDEN), sent.value.body)
-      return { body }
+      return { body: hidden(sent.value.body, values) }
     } catch (error) {
       if (error instanceof DataRequestRefused) {
-        return { problem: { code: FIXED_ITEM_TEST_PROBLEM.Refused, detail: error.refusal } }
+        return { problem: { code: FIXED_ITEM_TEST_PROBLEM.Refused, detail: hidden(error.refusal, values) } }
       }
       if (error instanceof DataRequestFailed) {
-        return { problem: { code: FIXED_ITEM_TEST_PROBLEM.Failed, detail: error.reason } }
+        return { problem: { code: FIXED_ITEM_TEST_PROBLEM.Failed, detail: hidden(error.reason, values) } }
       }
       throw error
     }

@@ -231,7 +231,7 @@ export class WritingStage {
     const searches = items.filter((item) => item.kind === FixedItemKind.Search).length
     const fixed = await new FillFixedItems(
       this.fixedSources.requests,
-      this.fixedSources.headers,
+      this.fixedSources.secrets,
       model,
       this.fixedRecords,
       this.log

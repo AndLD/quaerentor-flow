@@ -3,7 +3,7 @@ import type {
   StoredRequestSecret
 } from '../../src/bots/application/request-secret-repository.js'
 
-/** The store of the secret headers of the data requests in memory, with the rules of its port. */
+/** The store of the secrets of the data requests in memory, with the rules of its port. */
 export class MemoryRequestSecrets implements RequestSecretRepository {
   readonly secrets = new Map<string, StoredRequestSecret>()
 
@@ -14,6 +14,11 @@ export class MemoryRequestSecrets implements RequestSecretRepository {
 
   recordOf(botId: string, name: string): Promise<string | null> {
     return Promise.resolve(this.secrets.get(`${botId}/${name}`)?.record ?? null)
+  }
+
+  delete(botId: string, name: string): Promise<void> {
+    this.secrets.delete(`${botId}/${name}`)
+    return Promise.resolve()
   }
 
   ofBot(botId: string): Promise<StoredRequestSecret[]> {

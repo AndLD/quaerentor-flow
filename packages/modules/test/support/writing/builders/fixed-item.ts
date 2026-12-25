@@ -60,16 +60,14 @@ export function anApiFixedItem(
         method: 'GET',
         url: `${base}/NBUStatService/v1/statdirectory/exchange?valcode=USD&date={date:yyyyMMdd}&json`,
         query: {},
-        headers: {},
-        secretHeaders: []
+        headers: {}
       },
       {
         id: 'eur',
         method: 'GET',
         url: `${base}/NBUStatService/v1/statdirectory/exchange?valcode=EUR&date={date:yyyyMMdd}&json`,
         query: {},
-        headers: {},
-        secretHeaders: []
+        headers: {}
       }
     ],
     fields: [field('USD', 'usd'), field('EUR', 'eur')],

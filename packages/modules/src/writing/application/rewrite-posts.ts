@@ -145,7 +145,7 @@ export class RewritePosts implements PostRewriter {
     if (refill) await this.fixedRecords.clear(run.id)
     const fixed = await new FillFixedItems(
       this.fixedSources.requests,
-      this.fixedSources.headers,
+      this.fixedSources.secrets,
       model,
       this.fixedRecords,
       this.log

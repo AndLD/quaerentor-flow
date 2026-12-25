@@ -53,19 +53,19 @@ describe('the test of a fixed item', () => {
   const item = (requests: unknown[], fields: unknown[] = [], secrets: unknown[] = []): FixedItemTest =>
     fixedItemTestSchema.parse({ requests, fields, secrets })
 
-  it('sends each request with the date of the bot’s day and the keys given, and shows the values picked', async () => {
+  it('sends each request with the date of the bot’s day and the secrets given, and shows the values picked', async () => {
     answer = () => '{"rate": 41.5, "echo": "secret-value"}'
     const result = await tests.test(
       OWNER,
       'bot',
       item(
-        [{ url: 'https://api.example.com/rate?date={date:yyyyMMdd}', secretHeaders: ['X-Key'] }],
+        [{ url: 'https://api.example.com/rate?date={date:yyyyMMdd}', headers: { 'X-Key': '{secret:KEY}' } }],
         [
           field('USD', { type: 'number', path: '$.rate', decimals: 2 }),
           field('MISSING', { path: '$.other' }),
           field('LONG', { path: '$.echo', maxLength: 3 })
         ],
-        [{ requestId: 'main', header: 'x-key', value: 'secret-value' }]
+        [{ name: 'KEY', value: 'secret-value' }]
       )
     )
 
@@ -82,6 +82,47 @@ describe('the test of a fixed item', () => {
         ]
       })
     )
+  })
+
+  it('hides a secret in every form that an answer or an error repeats it in, and puts it in each part of the request', async () => {
+    const value = 'a/b c&d"e'
+    answer = () => JSON.stringify({ raw: value, encoded: encodeURIComponent(value), plus: 'a%2fb+c' })
+    const result = await tests.test(
+      OWNER,
+      'bot',
+      item(
+        [
+          {
+            method: 'POST',
+            url: 'https://api.example.com/{secret:KEY}?k={secret:KEY}',
+            body: { key: '{secret:KEY}' },
+            headers: { 'X-Key': '{secret:KEY}' }
+          }
+        ],
+        [field('A', { path: '$.raw' })],
+        [{ name: 'KEY', value }]
+      )
+    )
+
+    expect(sent[0]).toEqual({
+      method: 'POST',
+      url: `https://api.example.com/${encodeURIComponent(value)}?k=${encodeURIComponent(value)}`,
+      headers: { 'X-Key': value },
+      body: { key: value }
+    })
+    expect(JSON.stringify(result)).not.toContain(value)
+    expect(JSON.stringify(result)).not.toContain(encodeURIComponent(value))
+    expect(JSON.stringify(result)).toContain('••••')
+
+    answer = () => {
+      throw new DataRequestFailed(`api.example.com: bad ${value}`)
+    }
+    const failedAnswer = await tests.test(
+      OWNER,
+      'bot',
+      item([{ url: 'https://api.example.com/{secret:KEY}' }], [], [{ name: 'KEY', value }])
+    )
+    expect(JSON.stringify(failedAnswer)).not.toContain(value)
   })
 
   it('reads a page by a selector, cuts a long answer and says that a path needs JSON', async () => {
@@ -121,8 +162,12 @@ describe('the test of a fixed item', () => {
   })
 
   it('sends no request whose key was not given, and passes on a fault', async () => {
-    const result = await tests.test(OWNER, 'bot', item([{ url: 'https://example.com/', secretHeaders: ['X-Key'] }]))
-    expect(result.ok && result.value.answers[0]?.problem).toEqual({ code: 'key_missing', detail: 'X-Key' })
+    const result = await tests.test(
+      OWNER,
+      'bot',
+      item([{ url: 'https://example.com/{secret:A}', headers: { 'X-Key': '{secret:KEY}' } }])
+    )
+    expect(result.ok && result.value.answers[0]?.problem).toEqual({ code: 'key_missing', detail: 'A, KEY' })
     expect(sent).toEqual([])
 
     answer = () => {
