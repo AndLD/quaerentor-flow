@@ -3,7 +3,11 @@ import { PERMISSION, type Permission, SESSION_COOKIE } from '@quaerentor/contrac
 import type { AccessControl } from '../../../src/access/index.js'
 import { USER_ACCESS, type Sessions, type User } from '../../../src/accounts/index.js'
 import { BotImages, PICTURE_ACCESS } from '../../../src/bot-images/index.js'
-import { type ImageViewer, VISITOR } from '../../../src/bots-library/application/picture-readers.js'
+import {
+  type ImageViewer,
+  type PictureReaders,
+  VISITOR
+} from '../../../src/bots-library/application/picture-readers.js'
 import { BotImageFilesController } from '../../../src/bots-library/interfaces/bot-image-files.controller.js'
 import { MemoryFiles } from '../../support/accounts/memory-files.js'
 
@@ -39,7 +43,7 @@ async function controllerOf(options: Options = {}): Promise<{
       viewers.push(who)
       return options.access?.(who) ?? null
     }
-  }
+  } as unknown as PictureReaders as unknown as PictureReaders
   const sessions = {
     userOf: (secret: string | undefined) =>
       Promise.resolve(secret === SECRET && options.user !== null ? { ...ACTIVE_USER, ...options.user } : null),

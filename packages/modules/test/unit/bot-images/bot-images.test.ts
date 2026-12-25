@@ -192,6 +192,12 @@ describe('the pictures of a bot’s public profile (task 25.2)', () => {
     expect(asked).toEqual([`bot-images/${FIRST}.jpg`])
   })
 
+  it('says no file for a picture that the access lets in but the storage has not', async () => {
+    const { images } = imagesOf()
+
+    expect(await images.file(`${FIRST}.jpg`, () => Promise.resolve(PICTURE_ACCESS.Everyone))).toBeNull()
+  })
+
   it('reads no file for a picture that the person may not read, and says how it may be read otherwise', async () => {
     const { images, files } = imagesOf()
     await images.set(USER, BOT, BOT_IMAGE_SLOT.Image, JPEG_BASE64)

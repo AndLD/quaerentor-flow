@@ -41,8 +41,8 @@ const LIBRARY_PAGE_PERMISSIONS: readonly Permission[] = [PERMISSION.BotsLibraryV
 @Controller('files/bot-images')
 export class BotImageFilesController {
   constructor(
-    @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'file'>,
-    @Inject(PICTURE_READERS) private readonly readers: Pick<PictureReaders, 'accessOf'>,
+    @Inject(BOT_IMAGES) private readonly images: BotImages,
+    @Inject(PICTURE_READERS) private readonly readers: PictureReaders,
     @Inject(SESSIONS) private readonly sessions: Sessions,
     @Inject(ACCESS_CONTROL) private readonly access: AccessControl
   ) {}
