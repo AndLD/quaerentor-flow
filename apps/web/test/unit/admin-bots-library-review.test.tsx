@@ -1,0 +1,415 @@
+import type {
+  Account,
+  AdminBotsLibraryList,
+  AdminLibraryBot,
+  OwnAccess,
+  Permission,
+  ReviewSettings
+} from '@quaerentor/contracts'
+import { PERMISSION } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import BotsLibraryPage from '../../src/app/[locale]/admin/bots-library/page'
+import { UserLibraryReviewCard } from '../../src/components/admin/user-library-review-card'
+import { json, refusal, stubApi } from './api-stub'
+import { renderIn } from './render'
+
+const mockSession = jest.fn<Promise<Account | null>, []>()
+const mockAccess = jest.fn<Promise<OwnAccess>, []>()
+const mockPost = jest.fn<Promise<unknown>, [string, unknown]>()
+const mockGet = jest.fn<Promise<unknown>, [string]>()
+
+jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
+jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
+jest.mock('../../src/lib/api/server-client', () => ({
+  createServerApi: () =>
+    Promise.resolve({
+      POST: (path: string, init: unknown) => mockPost(path, init),
+      GET: (path: string) => mockGet(path)
+    })
+}))
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/admin/bots-library',
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`)
+  },
+  notFound: () => {
+    throw new Error('NOT_FOUND')
+  }
+}))
+
+const admin = {
+  id: 'a',
+  email: 'admin@example.com',
+  access: 'active',
+  eraseAt: null,
+  timeZone: 'Europe/Kyiv'
+} as Account
+const ROLE = '00000000-0000-4000-8000-000000000001'
+const BOT = '00000000-0000-4000-8000-0000000000b1'
+const USER = '00000000-0000-4000-8000-0000000000a1'
+const VIP = { id: '00000000-0000-4000-8000-0000000000c1', title: 'VIP', colour: 'amber' } as const
+const TRIAL = { id: '00000000-0000-4000-8000-0000000000c2', title: 'Trial', colour: 'blue' } as const
+const RULE = '00000000-0000-4000-8000-0000000000d1'
+const access = (permissions: readonly Permission[]): OwnAccess => ({
+  roles: [{ id: ROLE, name: 'keepers' }],
+  permissions: [...permissions],
+  secondFactor: true
+})
+const settings = (rest: Partial<ReviewSettings> = {}): ReviewSettings => ({
+  unpaid: false,
+  paid: false,
+  rules: [],
+  availableTags: [VIP, TRIAL],
+  updatedAt: null,
+  ...rest
+})
+const waiting = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
+  botId: BOT,
+  name: 'Kyiv weather',
+  owner: { id: USER, email: 'ann@example.com', name: 'Ann' },
+  anonymous: false,
+  tags: [],
+  state: 'hidden',
+  hiddenBy: 'review',
+  publishedAt: '2026-12-20T10:00:00.000Z',
+  blockedAt: null,
+  blockedReason: null,
+  promotedOrder: null,
+  landingOrder: null,
+  likes: 0,
+  copies: 0,
+  copiers: 0,
+  review: {
+    state: 'waiting',
+    reason: null,
+    basis: 'unpaid',
+    ruleTags: null,
+    askedAt: '2026-12-20T10:00:00.000Z',
+    decidedAt: null,
+    changedSinceApproval: false
+  },
+  ...rest
+})
+const list = (bots: AdminLibraryBot[]): AdminBotsLibraryList => ({
+  bots,
+  statistics: {
+    public: 0,
+    blocked: 0,
+    hidden: 1,
+    promoted: 0,
+    landing: 0,
+    waiting: 1,
+    changed: 0,
+    likes: 0,
+    copies: 0,
+    copiers: 0
+  },
+  total: bots.length,
+  page: 1,
+  pages: 1
+})
+const page = (): Promise<{ locale: string }> => Promise.resolve({ locale: 'en' })
+const press = (name: string | RegExp): void => {
+  fireEvent.click(screen.getByRole('button', { name }))
+}
+const manager = [PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage]
+
+function readsAre(read: AdminBotsLibraryList, review: ReviewSettings = settings()): void {
+  mockPost.mockResolvedValue({ data: read, response: { status: 200 } })
+  mockGet.mockResolvedValue({ data: review, response: { status: 200 } })
+}
+
+beforeEach(() => {
+  mockPost.mockReset()
+  mockGet.mockReset()
+  mockSession.mockResolvedValue(admin)
+  mockAccess.mockResolvedValue(access(manager))
+  readsAre(list([]))
+})
+
+async function open(routes: Parameters<typeof stubApi>[0]): Promise<ReturnType<typeof stubApi>> {
+  const asked = stubApi(routes)
+  renderIn('en', await BotsLibraryPage({ params: page() }))
+  return asked
+}
+
+describe('the review before the bots library on the admin page (task 25.10)', () => {
+  it('is off for everyone while nothing is set, and says so', async () => {
+    renderIn('en', await BotsLibraryPage({ params: page() }))
+
+    const card = within(screen.getByRole('region', { name: 'Review before a bot is in the library' }))
+    expect(card.getByText(/Off by default/)).toBeInTheDocument()
+    expect(card.getByRole('checkbox', { name: 'Review the bots of users without a paid plan' })).not.toBeChecked()
+    expect(card.getByRole('checkbox', { name: 'Review the bots of users with a paid plan' })).not.toBeChecked()
+    expect(card.getByText('No rule: the two values above decide for everyone.')).toBeInTheDocument()
+    expect(card.getByRole('button', { name: 'Save the review' })).toBeDisabled()
+  })
+
+  it('saves the two values and the rules in the order the admin gave, and shows what the API kept', async () => {
+    const saved = settings({
+      unpaid: true,
+      rules: [
+        { id: RULE, tags: [VIP], review: false },
+        { id: '00000000-0000-4000-8000-0000000000d2', tags: [VIP, TRIAL], review: true }
+      ]
+    })
+    const asked = await open({ 'PUT /api/admin/bots-library/review-settings': () => json(saved) })
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Review the bots of users without a paid plan' }))
+    press('Add a rule')
+    expect(screen.getByRole('alert')).toHaveTextContent('A rule needs at least one tag.')
+    expect(screen.getByRole('button', { name: 'Save the review' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Put the tag VIP in the rule' }))
+    fireEvent.change(screen.getByLabelText('Rule 1 holds for the users who have all its tags'), {
+      target: { value: 'off' }
+    })
+    press('Add a rule')
+    fireEvent.click(within(screen.getByRole('group', { name: 'Tags of rule 2' })).getByRole('button', { name: /VIP/ }))
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Tags of rule 2' })).getByRole('button', { name: /Trial/ })
+    )
+    press('Save the review')
+
+    expect(await screen.findByText('The review is saved.')).toBeInTheDocument()
+    expect(asked).toHaveLength(1)
+    expect(asked[0]?.body).toEqual({
+      unpaid: true,
+      paid: false,
+      rules: [
+        { tagIds: [VIP.id], review: false },
+        { tagIds: [VIP.id, TRIAL.id], review: true }
+      ]
+    })
+    // The page now holds what the API answered, with the ids of the rules
+    expect(screen.getByRole('button', { name: 'Save the review' })).toBeDisabled()
+    expect(screen.getByRole('list', { name: 'Rules by tags' }).children).toHaveLength(2)
+  })
+
+  it('moves a rule above another and removes one, and sends the order that is shown', async () => {
+    readsAre(
+      list([]),
+      settings({
+        rules: [
+          { id: RULE, tags: [VIP], review: false },
+          { id: '00000000-0000-4000-8000-0000000000d2', tags: [TRIAL], review: true }
+        ]
+      })
+    )
+    const asked = await open({ 'PUT /api/admin/bots-library/review-settings': () => json(settings()) })
+
+    expect(screen.getByRole('button', { name: 'Move rule 1 up' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Move rule 2 down' })).toBeDisabled()
+    press('Move rule 2 up')
+    press('Save the review')
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]?.body).toEqual({
+      unpaid: false,
+      paid: false,
+      rules: [
+        { id: '00000000-0000-4000-8000-0000000000d2', tagIds: [TRIAL.id], review: true },
+        { id: RULE, tagIds: [VIP.id], review: false }
+      ]
+    })
+  })
+
+  it('removes a rule, which is then left out of what is saved', async () => {
+    readsAre(list([]), settings({ rules: [{ id: RULE, tags: [VIP], review: true }] }))
+    const asked = await open({ 'PUT /api/admin/bots-library/review-settings': () => json(settings()) })
+
+    press('Remove rule 1')
+    expect(screen.getByText('No rule: the two values above decide for everyone.')).toBeInTheDocument()
+    press('Save the review')
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]?.body).toEqual({ unpaid: false, paid: false, rules: [] })
+  })
+
+  it('tells that a tag was deleted meanwhile, and keeps the page as the admin left it', async () => {
+    await open({ 'PUT /api/admin/bots-library/review-settings': () => refusal('review_rule_tag_missing', 409) })
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Review the bots of users with a paid plan' }))
+    press('Save the review')
+
+    expect(await screen.findByText(/A tag of a rule was deleted meanwhile/)).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Review the bots of users with a paid plan' })).toBeChecked()
+  })
+
+  it('is read, and not changed, by an admin who only views the page', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.BotsLibraryView]))
+    readsAre(list([]), settings({ unpaid: true, rules: [{ id: RULE, tags: [VIP], review: true }] }))
+    renderIn('en', await BotsLibraryPage({ params: page() }))
+
+    expect(screen.getByRole('checkbox', { name: 'Review the bots of users without a paid plan' })).toBeDisabled()
+    expect(screen.getByRole('checkbox', { name: 'Review the bots of users without a paid plan' })).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Put the tag Trial in the rule' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /Save the review|Add a rule|Remove rule/ })).not.toBeInTheDocument()
+  })
+
+  it('is written in the three languages', async () => {
+    renderIn('uk', await BotsLibraryPage({ params: page() }))
+
+    expect(screen.getByRole('region', { name: 'Перевірка, перш ніж бот потрапить до бібліотеки' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('checkbox', { name: 'Перевіряти ботів користувачів без платного тарифу' })
+    ).toBeInTheDocument()
+  })
+})
+
+describe('the bots that wait for a review on the admin page (task 25.10)', () => {
+  it('shows which rule asked for the review, and approves a bot at once', async () => {
+    readsAre(list([waiting({ review: { ...waiting().review, basis: 'tags', ruleTags: [VIP] } })]))
+    const approved = waiting({
+      state: 'public',
+      hiddenBy: null,
+      review: { ...waiting().review, state: 'approved', decidedAt: '2026-12-21T10:00:00.000Z' }
+    })
+    const asked = await open({ [`POST /api/admin/bots-library/${BOT}/approve`]: () => json(approved) })
+
+    const line = within(screen.getByTestId('review-line'))
+    expect(line.getByText('Waits for a review')).toBeInTheDocument()
+    expect(line.getByText('Asked for by a rule by tags:')).toBeInTheDocument()
+    expect(line.getByText('VIP')).toBeInTheDocument()
+    press('Approve')
+    expect(screen.getByText(/Approve Kyiv weather\? It is public at once/)).toBeInTheDocument()
+    press('Approve it now')
+
+    expect(await screen.findByText('Approved')).toBeInTheDocument()
+    expect(asked).toEqual([{ method: 'POST', path: `/api/admin/bots-library/${BOT}/approve`, body: undefined }])
+    expect(screen.queryByRole('button', { name: 'Reject' })).not.toBeInTheDocument()
+  })
+
+  it('rejects a bot with a reason that must be written, and shows it', async () => {
+    readsAre(list([waiting()]))
+    const rejected = waiting({
+      review: {
+        ...waiting().review,
+        state: 'rejected',
+        reason: 'Not about news',
+        decidedAt: '2026-12-21T10:00:00.000Z'
+      }
+    })
+    const asked = await open({ [`POST /api/admin/bots-library/${BOT}/reject`]: () => json(rejected) })
+
+    press('Reject')
+    expect(screen.getByRole('button', { name: 'Reject it now' })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Not about news' } })
+    press('Reject it now')
+
+    expect(await screen.findByText('Reason: Not about news')).toBeInTheDocument()
+    expect(asked[0]?.body).toEqual({ reason: 'Not about news' })
+    expect(screen.getByText('Rejected')).toBeInTheDocument()
+  })
+
+  it('says that an approved bot was changed since, and marks it looked at again by the same route', async () => {
+    const changed = waiting({
+      state: 'public',
+      hiddenBy: null,
+      review: { ...waiting().review, state: 'approved', changedSinceApproval: true }
+    })
+    readsAre(list([changed]))
+    const looked = waiting({
+      state: 'public',
+      hiddenBy: null,
+      review: { ...changed.review, changedSinceApproval: false }
+    })
+    const asked = await open({ [`POST /api/admin/bots-library/${BOT}/approve`]: () => json(looked) })
+
+    expect(screen.getByText(/Changed since it was approved/)).toBeInTheDocument()
+    press('I looked again')
+    press('Mark it looked at')
+
+    await waitFor(() => {
+      expect(screen.queryByText(/Changed since it was approved/)).not.toBeInTheDocument()
+    })
+    expect(asked).toHaveLength(1)
+  })
+
+  it('offers no act on a bot that is not asked to wait, and none to an admin who only views', async () => {
+    readsAre(list([waiting({ review: { ...waiting().review, state: 'none', basis: null } })]))
+    renderIn('en', await BotsLibraryPage({ params: page() }))
+    expect(screen.queryByTestId('review-acts')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('review-line')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('library-bot-preview')).not.toBeInTheDocument()
+  })
+
+  it('reads the bot as everyone would only when the admin opens it, and says when it cannot', async () => {
+    readsAre(list([waiting()]))
+    const asked = await open({
+      [`GET /api/admin/bots-library/${BOT}/preview`]: () => refusal('not_found', 404),
+      [`GET /api/admin/bots-library/${BOT}/preview/runs`]: () => refusal('not_found', 404)
+    })
+    expect(asked).toHaveLength(0)
+
+    const details = screen.getByTestId('library-bot-preview')
+    fireEvent.click(within(details).getByText('Read the bot as everyone would'))
+    details.setAttribute('open', '')
+    fireEvent(details, new Event('toggle'))
+    fireEvent(details, new Event('toggle'))
+
+    expect(await screen.findByText('The bot could not be read now.')).toBeInTheDocument()
+    expect(asked.map(({ path }) => path).sort()).toEqual([
+      `/api/admin/bots-library/${BOT}/preview`,
+      `/api/admin/bots-library/${BOT}/preview/runs`
+    ])
+  })
+})
+
+describe('the review of a user on their page (task 25.10)', () => {
+  const decision = (rest: Record<string, unknown> = {}): unknown => ({
+    review: true,
+    basis: 'unpaid',
+    rule: null,
+    paidPlan: false,
+    tags: [],
+    ...rest
+  })
+  const path = `GET /api/admin/users/${USER}/bots-library-review`
+
+  it('tells which value holds for the user, by their plan, and links to the rules', async () => {
+    stubApi({ [path]: () => json(decision()) })
+    renderIn('en', <UserLibraryReviewCard userId={USER} />)
+
+    expect(
+      await screen.findByText('Their bots wait for an admin’s review before they are in the library.')
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('By the value for the users without a paid plan; no rule by tags fits them.')
+    ).toBeInTheDocument()
+    expect(screen.getByText('The user has the free plan.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'The rules of the review' })).toHaveAttribute(
+      'href',
+      '/en/admin/bots-library'
+    )
+  })
+
+  it('names the rule that holds, with its tags, and the tags that the user holds', async () => {
+    stubApi({
+      [path]: () =>
+        json(
+          decision({
+            review: false,
+            basis: 'tags',
+            rule: { id: RULE, review: false, tags: [VIP, TRIAL] },
+            tags: [VIP, TRIAL]
+          })
+        )
+    })
+    renderIn('en', <UserLibraryReviewCard userId={USER} />)
+
+    expect(await screen.findByText('Their bots are in the library as soon as they publish them.')).toBeInTheDocument()
+    expect(screen.getByText('By the first rule that fits them: the tags VIP, Trial.')).toBeInTheDocument()
+  })
+
+  it('says it could not read the rules, without a guess, and speaks the other languages', async () => {
+    stubApi({})
+    renderIn('uk', <UserLibraryReviewCard userId={USER} />)
+
+    expect(await screen.findByText('Правила зараз не вдалося прочитати.')).toBeInTheDocument()
+  })
+})

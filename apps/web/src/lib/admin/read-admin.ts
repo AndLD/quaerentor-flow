@@ -20,6 +20,7 @@ import type {
   EmailLogList,
   NoticeAudience,
   PendingDeletionList,
+  ReviewSettings,
   RoleList,
   LegalAdmin,
   RunDetail,
@@ -249,4 +250,10 @@ export async function readLegalAdmin(): Promise<LegalAdmin> {
 export async function readBotsLibrary(): Promise<AdminBotsLibraryList> {
   const api = await createServerApi()
   return answerOf(await api.POST('/admin/bots-library/search', { body: {} }), 'the bots library')
+}
+
+/** The settings of the review before a bot is in the bots library, asked of the API on the server (task 25.10). */
+export async function readReviewSettings(): Promise<ReviewSettings> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/bots-library/review-settings'), 'the review of the bots library')
 }

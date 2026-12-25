@@ -17,11 +17,16 @@ import { renderIn } from './render'
 const mockSession = jest.fn<Promise<Account | null>, []>()
 const mockAccess = jest.fn<Promise<OwnAccess>, []>()
 const mockPost = jest.fn<Promise<unknown>, [string, unknown]>()
+const mockGet = jest.fn<Promise<unknown>, [string]>()
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
 jest.mock('../../src/lib/api/server-client', () => ({
-  createServerApi: () => Promise.resolve({ POST: (path: string, init: unknown) => mockPost(path, init) })
+  createServerApi: () =>
+    Promise.resolve({
+      POST: (path: string, init: unknown) => mockPost(path, init),
+      GET: (path: string) => mockGet(path)
+    })
 }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/admin/bots-library',
@@ -66,11 +71,31 @@ const bot = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
   likes: 4,
   copies: 3,
   copiers: 2,
+  review: {
+    state: 'none',
+    reason: null,
+    basis: null,
+    ruleTags: null,
+    askedAt: null,
+    decidedAt: null,
+    changedSinceApproval: false
+  },
   ...rest
 })
 const list = (bots: AdminLibraryBot[], rest: Partial<AdminBotsLibraryList> = {}): AdminBotsLibraryList => ({
   bots,
-  statistics: { public: 1, blocked: 0, hidden: 0, promoted: 0, landing: 0, likes: 4, copies: 3, copiers: 2 },
+  statistics: {
+    public: 1,
+    blocked: 0,
+    hidden: 0,
+    promoted: 0,
+    landing: 0,
+    waiting: 0,
+    changed: 0,
+    likes: 4,
+    copies: 3,
+    copiers: 2
+  },
   total: bots.length,
   page: 1,
   pages: 1,
@@ -88,6 +113,12 @@ function readsAre(read: AdminBotsLibraryList): void {
 
 beforeEach(() => {
   mockPost.mockReset()
+  mockGet.mockReset()
+  // The review is off for everyone until an admin turns it on
+  mockGet.mockResolvedValue({
+    data: { unpaid: false, paid: false, rules: [], availableTags: [], updatedAt: null },
+    response: { status: 200 }
+  })
   mockSession.mockResolvedValue(admin)
   mockAccess.mockResolvedValue(access(manager))
   readsAre(list([bot()]))
@@ -135,7 +166,18 @@ describe('the page of the bots library in the admin area', () => {
           })
         ],
         {
-          statistics: { public: 7, blocked: 1, hidden: 2, promoted: 1, landing: 1, likes: 40, copies: 30, copiers: 20 }
+          statistics: {
+            public: 7,
+            blocked: 1,
+            hidden: 2,
+            promoted: 1,
+            landing: 1,
+            waiting: 3,
+            changed: 1,
+            likes: 40,
+            copies: 30,
+            copiers: 20
+          }
         }
       )
     )

@@ -2,8 +2,9 @@ import { PERMISSION } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { BotsLibraryPanel } from '@/components/admin/bots-library-panel'
+import { ReviewSettingsCard } from '@/components/admin/bots-library-review-settings'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readBotsLibrary } from '@/lib/admin/read-admin'
+import { readBotsLibrary, readReviewSettings } from '@/lib/admin/read-admin'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
@@ -26,15 +27,13 @@ export default async function BotsLibraryPage({
   const { locale } = await params
   const access = await requireAdminPage(locale, adminPageAt('/bots-library'))
   const timeZone = await adminTimeZone(locale)
-  const first = await readBotsLibrary()
+  const [first, review] = await Promise.all([readBotsLibrary(), readReviewSettings()])
+  const manage = access.permissions.includes(PERMISSION.BotsLibraryManage)
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <BotsLibraryTitle />
-      <BotsLibraryPanel
-        first={first}
-        timeZone={timeZone}
-        rights={{ manage: access.permissions.includes(PERMISSION.BotsLibraryManage) }}
-      />
+      <ReviewSettingsCard settings={review} canManage={manage} />
+      <BotsLibraryPanel first={first} timeZone={timeZone} rights={{ manage }} />
     </div>
   )
 }

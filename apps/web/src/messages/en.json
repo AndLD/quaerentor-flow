@@ -320,7 +320,9 @@
     "defaults": "Defaults",
     "defaultsPage": {
       "title": "Defaults of the service",
-      "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists."
+      "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists.",
+      "reviewBefore": "Whether a bot is reviewed before it appears in the bots library is not set here, but beside the list that it fills:",
+      "reviewLink": "the review of the bots library"
     },
     "website": "Website texts",
     "websitePage": {
@@ -339,7 +341,9 @@
       "landing": "On the landing page",
       "likes": "Likes of public bots",
       "copies": "Copies made",
-      "copiers": "People who copied"
+      "copiers": "People who copied",
+      "waiting": "Waiting for a review",
+      "changed": "Approved, changed since"
     },
     "search": "Search",
     "searching": "Searching…",
@@ -351,7 +355,9 @@
       "blocked": "Blocked",
       "hidden": "Published, but not seen",
       "promoted": "Promoted",
-      "landing": "Marked for the landing page"
+      "landing": "Marked for the landing page",
+      "waiting": "Waiting for a review",
+      "changed": "Approved and changed since"
     },
     "sortLabel": "Order",
     "sort": {
@@ -420,7 +426,68 @@
       "take": "Take the mark away"
     },
     "placeInvalid": "A whole number from 1 to {highest}.",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "preview": {
+      "summary": "Read the bot as everyone would",
+      "loading": "Reading the bot…",
+      "failed": "The bot could not be read now."
+    },
+    "review": {
+      "title": "Review before a bot is in the library",
+      "lead": "Where the review is on, a bot that its user publishes waits for an admin and is public only after it is approved. It is off for everyone until you turn it on here.",
+      "off": "Off by default: with nothing set below, a bot is public as soon as its user publishes it.",
+      "unpaid": "Review the bots of users without a paid plan",
+      "paid": "Review the bots of users with a paid plan",
+      "touches": "A change touches no bot that is public and none that waits, and the value is taken when a user asks to publish.",
+      "save": "Save the review",
+      "saving": "Saving…",
+      "saved": "The review is saved.",
+      "rules": {
+        "title": "Rules by tags",
+        "lead": "A rule stands above the two values by plan. It fits the users who have all its tags; when several rules fit a user, the first of them holds, so put the rules in the order you want. A tag can free trusted users from the review, or ask it of a few.",
+        "noTags": "No tag of users is made yet. Make one on the page of the users first.",
+        "none": "No rule: the two values above decide for everyone.",
+        "number": "Rule {number}",
+        "tagsOf": "Tags of rule {number}",
+        "putIn": "Put the tag {title} in the rule",
+        "takeOut": "Take the tag {title} out of the rule",
+        "needsTags": "A rule needs at least one tag.",
+        "valueOf": "Rule {number} holds for the users who have all its tags",
+        "on": "Review their bots",
+        "off": "Do not review their bots",
+        "up": "Move rule {number} up",
+        "down": "Move rule {number} down",
+        "remove": "Remove rule {number}",
+        "add": "Add a rule"
+      },
+      "decide": "This bot waits for you.",
+      "approve": "Approve",
+      "confirmApprove": "Approve {name}? It is public at once and its owner is told.",
+      "approveNow": "Approve it now",
+      "looked": "I looked again",
+      "confirmLooked": "Mark {name} as looked at again? Its owner is told nothing.",
+      "lookedNow": "Mark it looked at",
+      "reject": "Reject",
+      "confirmReject": "Reject {name}? Its owner is told why and may change the bot and ask again.",
+      "rejectHint": "The owner reads it.",
+      "rejectNow": "Reject it now",
+      "state": {
+        "none": "No review",
+        "waiting": "Waits for a review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "askedAt": "asked {date}",
+      "decidedAt": "decided {date}",
+      "basis": {
+        "unpaid": "Asked for by the value for the users without a paid plan.",
+        "paid": "Asked for by the value for the users with a paid plan.",
+        "tags": "Asked for by a rule by tags:",
+        "ruleGone": "The rule was taken out meanwhile."
+      },
+      "reason": "Reason: {reason}",
+      "changed": "Changed since it was approved: look again, and block it if it should not be public."
+    }
   },
   "AdminDeletions": {
     "title": "Deletions",
@@ -655,7 +722,23 @@
         "slate": "Slate"
       },
       "fieldTitle": "Title of the tag",
-      "unavailable": "The tags could not be read now. Reload the page to try again."
+      "unavailable": "The tags could not be read now. Reload the page to try again.",
+      "inRules": "{count, plural, one {Named in # rule of the bots library review} other {Named in # rules of the bots library review}}",
+      "inRulesLink": "Take it out of the rule to delete it"
+    },
+    "libraryReview": {
+      "title": "Review before the bots library",
+      "lead": "Which value holds for this user now, from their plan and their tags. It is what a bot they publish next is asked; a bot that waits, or is public already, keeps what it was asked.",
+      "loading": "Reading the rules…",
+      "unavailable": "The rules could not be read now.",
+      "on": "Their bots wait for an admin’s review before they are in the library.",
+      "off": "Their bots are in the library as soon as they publish them.",
+      "byRule": "By the first rule that fits them: the tags {tags}.",
+      "byPaid": "By the value for the users with a paid plan; no rule by tags fits them.",
+      "byUnpaid": "By the value for the users without a paid plan; no rule by tags fits them.",
+      "paidPlan": "The user has a paid plan.",
+      "freePlan": "The user has the free plan.",
+      "settings": "The rules of the review"
     }
   },
   "AdminBots": {
@@ -1059,7 +1142,10 @@
     "legalVersionTookEffect": "This version has taken effect, so it is kept and cannot be cancelled.",
     "ownBotLike": "You cannot like your own bot: the like of its owner counts for nothing.",
     "ownBotCopy": "This bot is yours. Copy it in the cabinet, on the page of the bot.",
-    "botNotCopyable": "What the public sees of this bot is not enough to make a bot that works, so it cannot be copied."
+    "botNotCopyable": "What the public sees of this bot is not enough to make a bot that works, so it cannot be copied.",
+    "userTagInUse": "A rule of the review before the bots library names this tag. Take it out of the rule first.",
+    "reviewRuleTagMissing": "A tag of a rule was deleted meanwhile. Reload the page and choose the tags again.",
+    "reviewNotWaiting": "This bot does not wait for a review, or it is approved already. Reload the page."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1979,7 +2065,8 @@
         "status": {
           "public": "The bot is in the library: everyone can see it.",
           "hidden": "The bot is switched on, but is not seen now.",
-          "off": "The bot is not in the library."
+          "off": "The bot is not in the library.",
+          "waiting": "The bot waits for a review."
         },
         "reason": {
           "none": "no reason given",
@@ -2015,13 +2102,22 @@
           "named": "The author shown is “{name}” with your avatar, as set in your profile. Switch on “Publish anonymously” below to show no author.",
           "anonymous": "No author is shown: the bot is published anonymously.",
           "publish": "Publish",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "review": "An admin reads your bot first. It is in the library only after they approve it, and you are told of their decision.",
+          "ask": "Ask for a review"
         },
         "anonymous": "Publish anonymously, with no name and no avatar",
         "authorAnonymous": "Nothing tells who made the bot, nor that two bots have one author.",
         "authorUnnamed": "Your profile has no name, and an email is never shown in its place. Set a name, or publish anonymously.",
         "toSettings": "Set a name",
-        "authorNamed": "The author is shown as “{name}”, with your avatar."
+        "authorNamed": "The author is shown as “{name}”, with your avatar.",
+        "review": {
+          "waitingHint": "An admin reads the bot before it is in the library. You can take the request back at any time.",
+          "takeBack": "Take the request back",
+          "rejectedHint": "Change the bot, and ask again when it is ready.",
+          "askAgain": "Ask again",
+          "required": "An admin reads a bot before it is in the library. After you switch it on, it waits there until it is approved."
+        }
       },
       "profile": {
         "title": "Public profile",
@@ -2851,7 +2947,10 @@
       "bots_library_landing": "Bot marked for the landing page",
       "bots_library_unlanding": "Bot’s mark for the landing page taken away",
       "user_publish_right_take": "User’s right to publish taken",
-      "user_publish_right_give": "User’s right to publish given back"
+      "user_publish_right_give": "User’s right to publish given back",
+      "bots_library_approve": "Bot approved for the bots library",
+      "bots_library_reject": "Bot rejected for the bots library",
+      "bots_library_review_rules": "Rules of the review before the bots library changed"
     }
   },
   "AdminPosts": {
@@ -3227,7 +3326,9 @@
         "paused_no_chat": "A bot is paused: its private chat was left",
         "library_blocked": "A bot of yours is removed from the bots library",
         "library_unblocked": "A bot of yours may be in the bots library again",
-        "token_lost": "A bot’s token or its rights in a channel are lost"
+        "token_lost": "A bot’s token or its rights in a channel are lost",
+        "library_approved": "A bot of yours is approved and is in the bots library",
+        "library_rejected": "A bot of yours was not approved for the bots library"
       },
       "runs": {
         "used_up": "The runs of the last 24 hours are used up",
@@ -3304,7 +3405,8 @@
         "service_check_failed": "A key or the bot of the service failed its check",
         "service_key_near_cap": "A key of the service is near its cap",
         "service_key_spent": "A key of the service has used its cap",
-        "alarm_ended": "An alarm of the service has ended"
+        "alarm_ended": "An alarm of the service has ended",
+        "bot_awaits_library_review": "A bot waits for your review before the bots library"
       }
     },
     "ended": {

@@ -35,7 +35,15 @@ export function PublishCard({
   const first = profile.publishedAt === null
   const named = !profile.anonymous && profile.authorName !== null
 
-  const status = profile.public ? t('status.public') : profile.published ? t('status.hidden') : t('status.off')
+  const waiting = profile.published && profile.review === BOT_REVIEW_STATE.Waiting && profile.blockedBy === null
+  const rejected = profile.published && profile.review === BOT_REVIEW_STATE.Rejected && profile.blockedBy === null
+  const status = profile.public
+    ? t('status.public')
+    : waiting
+      ? t('status.waiting')
+      : profile.published
+        ? t('status.hidden')
+        : t('status.off')
   const reason =
     profile.blockedBy === PUBLISH_BLOCK.BotBlocked
       ? t('reason.blocked', { reason: profile.blockedReason ?? t('reason.none') })
@@ -68,6 +76,43 @@ export function PublishCard({
           else void onChange({ published: on })
         }}
       />
+      {waiting && (
+        <div className="grid gap-2" data-testid="review-waiting">
+          <p className="text-sm text-muted-foreground">{t('review.waitingHint')}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-fit"
+            disabled={pending}
+            onClick={() => {
+              void onChange({ published: false })
+            }}
+          >
+            {t('review.takeBack')}
+          </Button>
+        </div>
+      )}
+      {rejected && (
+        <div className="grid gap-2" data-testid="review-rejected">
+          <p className="text-sm text-muted-foreground">{t('review.rejectedHint')}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-fit"
+            disabled={pending}
+            onClick={() => {
+              void onChange({ published: true })
+            }}
+          >
+            {t('review.askAgain')}
+          </Button>
+        </div>
+      )}
+      {profile.reviewRequired && !profile.published && !asking && (
+        <p className="text-sm text-muted-foreground" data-testid="review-required">
+          {t('review.required')}
+        </p>
+      )}
       {asking && !profile.published && (
         <div className="grid gap-3 rounded-md border bg-muted/40 p-3 text-sm" data-testid="first-publishing">
           <p className="font-medium">{t('first.title')}</p>
@@ -88,6 +133,11 @@ export function PublishCard({
             </ul>
           </div>
           <p data-selectable>{named ? t('first.named', { name: profile.authorName ?? '' }) : t('first.anonymous')}</p>
+          {profile.reviewRequired && (
+            <p className="font-medium" data-testid="first-review">
+              {t('first.review')}
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -97,7 +147,7 @@ export function PublishCard({
                 void onChange({ published: true })
               }}
             >
-              {t('first.publish')}
+              {t(profile.reviewRequired ? 'first.ask' : 'first.publish')}
             </Button>
             <Button
               type="button"
