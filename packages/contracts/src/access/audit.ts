@@ -18,6 +18,7 @@ export const AUDIT_ACTION = {
   DeletionCancel: 'deletion.cancel',
   UserLimits: 'user.limits',
   UserTestMode: 'user.test_mode',
+  UserServiceKeys: 'user.service_keys',
   UserApplyLimitPreset: 'user.apply_limit_preset',
   LimitPresetCreate: 'limit_preset.create',
   LimitPresetUpdate: 'limit_preset.update',
@@ -64,7 +65,15 @@ export const AUDIT_ACTION = {
   OutletFeedRemove: 'outlet.feed_remove',
   OutletFeedSearch: 'outlet.feed_search',
   LibraryReview: 'library.review',
-  LibraryEntryEdit: 'library.entry_edit'
+  LibraryEntryEdit: 'library.entry_edit',
+  BotsLibraryBlock: 'bots_library.block',
+  BotsLibraryUnblock: 'bots_library.unblock',
+  BotsLibraryPromote: 'bots_library.promote',
+  BotsLibraryUnpromote: 'bots_library.unpromote',
+  BotsLibraryLanding: 'bots_library.landing',
+  BotsLibraryUnlanding: 'bots_library.unlanding',
+  PublishRightTake: 'user.publish_right_take',
+  PublishRightGive: 'user.publish_right_give'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]

@@ -14,6 +14,7 @@ import type { Sessions } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
 import type { Limit } from '@quaerentor/contracts'
 import { LIMIT, type LimitName, type LimitOverride as Raised, type UserLimits } from '../../plans/index.js'
+import { inRefusedRegion } from '../../test-mode/index.js'
 import type { AdminUserRecord, UserAdminStore } from './user-admin-store.js'
 
 /** The token of `UserAdmin` among the providers. */
@@ -99,7 +100,13 @@ export class UserAdmin {
       })),
       limits: await this.limitsOf(userId),
       testMode: { closed: found.testClosed },
-      legalAcceptances: [...found.legalAcceptances]
+      // By the two signs of a test run, the time zone and the user's own answer: either points to the refused countries
+      serviceKeys: {
+        on: found.serviceKeys,
+        regionHint: inRefusedRegion(found.timeZone) || found.livesOutside === false
+      },
+      legalAcceptances: [...found.legalAcceptances],
+      publishRight: found.publishRight
     }
   }
 
@@ -167,6 +174,20 @@ export class UserAdmin {
   ): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
     if ((await this.store.find(userId)) === null) return failed(USER_ADMIN_REFUSAL.NotFound)
     if (await this.store.setTestClosed(userId, closed, this.clock.now())) changed()
+    return this.detailOf(userId)
+  }
+
+  /**
+   * Puts the user's bots on the service's keys, or back on their own (task 13.21). From the next request on (a run under way may send its remaining requests by the new choice). The
+   * answer carries the hint of the countries, which the audit log keeps with the change.
+   */
+  async setServiceKeys(
+    userId: string,
+    on: boolean,
+    changed: () => void = () => undefined
+  ): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
+    if ((await this.store.find(userId)) === null) return failed(USER_ADMIN_REFUSAL.NotFound)
+    if (await this.store.setServiceKeys(userId, on, this.clock.now())) changed()
     return this.detailOf(userId)
   }
 

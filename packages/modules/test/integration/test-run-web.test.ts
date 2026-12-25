@@ -105,7 +105,8 @@ describe("a test run of a bot with Tavily among its own sources, on the service'
         report: () => Promise.resolve()
       },
       (address) => address,
-      clock
+      clock,
+      { isOn: () => Promise.resolve(false) }
     )
     const log = createLogger({ service: 'runner', level: 'silent' })
     const stage = new SearchStage(

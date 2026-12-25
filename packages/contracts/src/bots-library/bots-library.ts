@@ -1,6 +1,7 @@
 import { BOT_REVIEW_STATE, COVER_COLOR, LIBRARY_KIND, MAX_PROFILE_DESCRIPTION_LENGTH } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 import { BOT_LANGUAGE, MEDIA_KIND, TEXT_STYLE } from '../bots/configuration-terms.js'
+import { limitSchema } from '../plans/limits.js'
 export {
   BOT_IMAGE_FOLDER,
   BOT_REVIEW_STATE,
@@ -186,3 +187,32 @@ export type PublicRun = z.infer<typeof publicRunSchema>
 /** The last few runs of a public bot that published a post, the newest first. */
 export const publicBotRunsSchema = z.object({ runs: z.array(publicRunSchema) })
 export type PublicBotRuns = z.infer<typeof publicBotRunsSchema>
+
+/** The limits of the plan that a copy of a public bot may pass: the number of the user's bots, and the topics of one bot; the copy has no fixed item and keeps no retention. */
+export const COPY_LIMIT = { Bots: 'bots', TopicsPerBot: 'topicsPerBot' } as const
+export type CopyLimit = (typeof COPY_LIMIT)[keyof typeof COPY_LIMIT]
+
+/**
+ * What a signed-in user is told before they copy a public bot (task 25.6): whether the copy fits the limits of their plan, and which limit it would
+ * pass, so that nothing is made that the plan then refuses.
+ */
+export const copyCheckSchema = z.object({
+  /** The name the copy would have. */
+  name: z.string(),
+  /** The bot is the user's own: the cabinet copies it, and the public page offers no copy of it. */
+  own: z.boolean(),
+  fits: z.boolean(),
+  /** Each limit the copy would pass, with what the copy needs and what the plan allows. */
+  breaches: z.array(
+    z.object({ limit: z.enum(Object.values(COPY_LIMIT)), needed: z.number().int(), allowed: limitSchema })
+  )
+})
+export type CopyCheck = z.infer<typeof copyCheckSchema>
+
+/** The press that copies a public bot: its `id` is the new bot's, made by the page once for the button, so that two presses of it make one copy. */
+export const copyPublicBotSchema = z.strictObject({ id: z.uuid().optional() })
+export type CopyPublicBot = z.infer<typeof copyPublicBotSchema>
+
+/** The copy that was made: the user's own new bot, which starts paused. */
+export const copiedBotSchema = z.object({ botId: z.uuid() })
+export type CopiedBot = z.infer<typeof copiedBotSchema>

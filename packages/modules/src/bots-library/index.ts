@@ -1,4 +1,6 @@
 export { BotsLibraryModule } from './bots-library.module.js'
+export { BOT_COPIER, BotCopier, COPY_FAILURE, type CopyFailure } from './application/bot-copier.js'
+export { copiedBotOf } from './application/copy-configuration.js'
 export { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE, type ProfileFailure } from './application/bots-library.js'
 export { LIBRARY_COUNTS } from './application/library-counts.js'
 export type { LibraryCount, LibraryCounts } from './application/bots-library-store.js'
@@ -24,3 +26,12 @@ export { PrismaLibraryRuns } from './infrastructure/prisma-library-runs.js'
 export { LIBRARY_LIST, LibraryList, beginningOf } from './application/library-list.js'
 export type { LibraryListStore, ListedBot, StoredCard } from './application/library-list-store.js'
 export { PrismaLibraryListStore } from './infrastructure/prisma-library-list-store.js'
+export {
+  adminLibraryBotOf,
+  LIBRARY_ADMIN,
+  LIBRARY_ADMIN_REFUSAL,
+  LibraryAdmin,
+  type LibraryAdminRefusal
+} from './application/library-admin.js'
+export type { LibraryAdminStore } from './application/library-admin-store.js'
+export { PrismaLibraryAdminStore } from './infrastructure/prisma-library-admin-store.js'

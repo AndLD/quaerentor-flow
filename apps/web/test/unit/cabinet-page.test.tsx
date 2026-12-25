@@ -10,6 +10,7 @@ const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), pr
 const mockLimits = jest.fn<Promise<Usage>, []>()
 
 const mockAccount = jest.fn<Promise<{ onboardingDone: boolean }>, []>()
+const onServiceKeys = { value: false }
 const mockBots = jest.fn<Promise<BotList['bots']>, []>()
 const mockRuns = jest.fn<Promise<Pick<Run, 'state' | 'updatedAt'>[] | null>, [string]>()
 const mockRedirect = jest.fn<never, [string]>((to) => {
@@ -18,6 +19,7 @@ const mockRedirect = jest.fn<never, [string]>((to) => {
 
 jest.mock('../../src/lib/bots/read-bots', () => ({ readBots: () => mockBots() }))
 jest.mock('../../src/lib/bots/read-runs', () => ({ readRuns: (botId: string) => mockRuns(botId) }))
+jest.mock('../../src/lib/keys/read-keys', () => ({ readOnServiceKeys: () => Promise.resolve(onServiceKeys.value) }))
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
 jest.mock('../../src/lib/session/guards', () => ({ requireAccount: () => mockAccount() }))
 jest.mock('next/navigation', () => ({
@@ -60,6 +62,7 @@ beforeEach(() => {
   mockRuns.mockResolvedValue([])
   mockLimits.mockResolvedValue(free)
   mockAccount.mockResolvedValue({ onboardingDone: true })
+  onServiceKeys.value = false
 })
 
 describe('the home page of the cabinet', () => {
@@ -119,6 +122,17 @@ describe('the home page of the cabinet', () => {
     renderIn('en', <LimitsCard usage={{ ...free, plan: 'plus', runsUsed: 2, runsLeft: 0 }} />)
 
     expect(screen.getByRole('region', { name: 'Your plan: plus' })).toHaveTextContent('Runs left0 of 2')
+  })
+
+  it.each([
+    [false, 'Your bots search and write with your own keys of the providers.'],
+    [true, 'Your bots work on the service’s keys: you need none of your own.']
+  ])('says in the card of the keys whether the bots are on the service’s keys (13.21: %s)', async (on, lead) => {
+    onServiceKeys.value = on
+
+    renderIn('en', await CabinetPage({ params }))
+
+    expect(screen.getByText(lead)).toBeInTheDocument()
   })
 
   it('fails, for the error page, when the API gives no limits', async () => {

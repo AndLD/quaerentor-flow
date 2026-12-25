@@ -18,6 +18,7 @@ const key = (over: Partial<ServiceKeyResource> = {}): ServiceKeyResource => ({
   cap: 100,
   period: '2026-12',
   requests: 40,
+  botRequests: 0,
   inputTokens: 0,
   outputTokens: 0,
   costMicros: 0,
@@ -43,7 +44,8 @@ const limits = {
   ideasPerUserADay: 10,
   ideasADay: 60,
   widerPerUser: 2,
-  widerADay: 5
+  widerADay: 5,
+  keptForTestsPercent: 30
 }
 
 const resources = (over: Partial<ServiceResources> = {}): ServiceResources => ({
@@ -153,6 +155,10 @@ describe('the service’s resources on the dashboard', () => {
         .getAllByRole('rowheader')
         .map(({ textContent }) => textContent)
     ).toEqual(['2026-12-21'])
+    // The weeks are folded at first (I-187): a press of the heading opens one
+    expect(screen.queryByRole('table', { name: /^Week of/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Week of 2026-12-14 · 2 signed up' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Week of 2026-12-07 · 1 signed up' }))
     const week = screen.getByRole('table', { name: 'Week of 2026-12-14: 2 signed up' })
     expect(week).toHaveTextContent('5 min')
     expect(week).toHaveTextContent('10 h')

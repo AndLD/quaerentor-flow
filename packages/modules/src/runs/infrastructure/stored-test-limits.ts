@@ -8,10 +8,16 @@ const ROW = 1
 
 /** The limits an admin set, read at each use so that a change applies at once; a row that no longer fits its form counts as none. */
 export const storedTestLimits =
-  (database: Database): (() => Promise<TestRunLimits | undefined>) =>
+  (database: Database, keptForTestsPercent?: number): (() => Promise<TestRunLimits | undefined>) =>
   async () => {
     const row = await database.testModeLimits.findUnique({ where: { id: ROW } })
-    return testLimitsSchema.safeParse(row?.limits).data
+    const limits = row?.limits
+    // A row saved before the share kept for the tests existed takes the configuration's value for it, not the schema's default (13.21)
+    const saved =
+      typeof limits === 'object' && limits !== null && !Array.isArray(limits) && keptForTestsPercent !== undefined
+        ? { keptForTestsPercent, ...limits }
+        : limits
+    return testLimitsSchema.safeParse(saved).data
   }
 
 export const saveTestLimits = async (database: Database, limits: TestRunLimits, at: Date): Promise<void> => {
@@ -22,5 +28,5 @@ export const saveTestLimits = async (database: Database, limits: TestRunLimits, 
 /** The settings of the runs with the limits an admin may set read from the store. */
 export const withStoredTestLimits = (database: Database, settings: RunSettings): RunSettings => ({
   ...settings,
-  storedTestLimits: storedTestLimits(database)
+  storedTestLimits: storedTestLimits(database, settings.testRuns?.keptForTestsPercent)
 })

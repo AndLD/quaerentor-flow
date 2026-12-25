@@ -126,7 +126,24 @@ export class Bots {
     return this.add(owner, request)
   }
 
-  private async add(owner: BotOwner, request: CreateBot): Promise<Result<StoredBot, LimitBreach>> {
+  /**
+   * A new bot made as the copy of a public bot (task 25.6): paused, with the id the page chose for the press so that a second press of it finds the
+   * bot made by the first, refused as a new bot is.
+   */
+  async createCopy(
+    owner: BotOwner,
+    id: string,
+    request: CreateBot
+  ): Promise<Result<StoredBot, typeof BOT_FAILURE.InsecureFeed | LimitBreach>> {
+    if (insecureFeedsOf(request.configuration.sources).length > 0) return failed(BOT_FAILURE.InsecureFeed)
+    return this.add(owner, request, { id, state: BOT_STATE.Paused })
+  }
+
+  private async add(
+    owner: BotOwner,
+    request: CreateBot,
+    own: { readonly id?: string; readonly state?: StoredBot['state'] } = {}
+  ): Promise<Result<StoredBot, LimitBreach>> {
     const limits = await this.limits.limitsOf(owner.id)
     const configuration = {
       ...withOwnerDefaults(request.configuration, owner),
@@ -137,10 +154,10 @@ export class Bots {
     if (limit !== null) return failed({ limit })
     const at = this.clock.now()
     const bot: StoredBot = {
-      id: this.newId(),
+      id: own.id ?? this.newId(),
       userId: owner.id,
       name: request.name,
-      state: BOT_STATE.Active,
+      state: own.state ?? BOT_STATE.Active,
       // Only an admin sets another group (record 0002); a user's bot starts in the default one
       runnerGroup: DEFAULT_RUNNER_GROUP,
       version: FIRST_VERSION,

@@ -2,6 +2,7 @@ import { PERMISSION, type Permission } from '@quaerentor/contracts'
 import {
   ActivityIcon,
   BotIcon,
+  LibraryBigIcon,
   ChartColumnIcon,
   EyeIcon,
   GlobeIcon,
@@ -86,6 +87,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     icon: UserPlusIcon
   },
   { path: '/bots', label: 'bots', group: ADMIN_GROUP.Bots, permissions: [PERMISSION.BotsView], icon: BotIcon },
+  {
+    path: '/bots-library',
+    label: 'botsLibrary',
+    group: ADMIN_GROUP.Bots,
+    permissions: [PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage],
+    icon: LibraryBigIcon
+  },
   { path: '/posts', label: 'posts', group: ADMIN_GROUP.Bots, permissions: [PERMISSION.PostsView], icon: NewspaperIcon },
   {
     path: '/queues',

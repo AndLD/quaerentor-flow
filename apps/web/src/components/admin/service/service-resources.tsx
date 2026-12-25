@@ -3,6 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 import { type Column, DataTable } from '@/components/data/data-table'
+import { FoldedAtFirst } from '@/components/ui/fold'
 import { DayChart } from './day-chart'
 import { KeyActions } from './key-actions'
 import { LimitsForm } from './limits-form'
@@ -39,7 +40,20 @@ function Key({
 }): JSX.Element {
   const t = useTranslations('AdminDashboard.service.key')
   const format = useFormatter()
-  const { id, provider, label, cap, requests, left, inputTokens, outputTokens, costMicros, outFor, endsOn } = resource
+  const {
+    id,
+    provider,
+    label,
+    cap,
+    requests,
+    botRequests,
+    left,
+    inputTokens,
+    outputTokens,
+    costMicros,
+    outFor,
+    endsOn
+  } = resource
   const name = t('name', { provider, label })
   const used = t('used', { requests, cap, left })
   return (
@@ -49,6 +63,7 @@ function Key({
       <Check check={resource.check} timeZone={timeZone} />
       <progress className="h-2 w-full" max={Math.max(cap, 1)} value={Math.min(requests, cap)} aria-label={used} />
       <p className="text-sm">{used}</p>
+      <p className="text-sm">{t('uses', { tests: requests - botRequests, bots: botRequests })}</p>
       {inputTokens + outputTokens > 0 && (
         <p className="text-sm">{t('tokens', { input: inputTokens, output: outputTokens })}</p>
       )}
@@ -113,10 +128,17 @@ function Funnel({ weeks }: { weeks: FunnelWeek[] }): JSX.Element {
       {weeks.map(({ week, signedUp, steps }) => {
         const title = t('week', { week, signedUp })
         return (
-          <div key={week} className="grid gap-2">
-            <h3 className="font-medium">{title}</h3>
+          <FoldedAtFirst
+            key={week}
+            title={
+              <>
+                {t('weekOf', { week })}{' '}
+                <span className="font-normal text-muted-foreground">· {t('signedUp', { signedUp })}</span>
+              </>
+            }
+          >
             <DataTable label={title} columns={columns} rows={steps} rowKey={({ step }) => step} />
-          </div>
+          </FoldedAtFirst>
         )
       })}
     </>

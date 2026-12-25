@@ -93,7 +93,9 @@ const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail
   bots: [{ id: ID, name: 'Energy news', state: 'active', updatedAt: '2026-12-17T10:00:00.000Z' }],
   limits: { usage, override },
   testMode: { closed: false },
-  legalAcceptances: []
+  serviceKeys: { on: false, regionHint: false },
+  legalAcceptances: [],
+  publishRight: { mayPublish: true, reason: null, publishedBots: 0 }
 })
 const params = (userId = OTHER): Promise<{ locale: string; userId: string }> =>
   Promise.resolve({ locale: 'en', userId })
@@ -427,6 +429,41 @@ describe("a user's test mode", () => {
 
     expect(screen.getByText('Open to this user.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Close the test mode' })).not.toBeInTheDocument()
+  })
+})
+
+describe("a user's keys (task 13.21)", () => {
+  it('are put on the service’s and back by an admin with users.limits, with the hint of the countries shown and no bar', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    mockGet.mockResolvedValue({
+      data: { ...detail(), serviceKeys: { on: false, regionHint: true } },
+      response: { status: 200 }
+    })
+    let on = false
+    const asked = stubApi({
+      [`PUT /api/admin/users/${OTHER}/service-keys`]: () => {
+        on = !on
+        return json({ ...detail(), serviceKeys: { on, regionHint: true } })
+      }
+    })
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByText(/Gemini’s terms allow only a paid key there/)).toBeInTheDocument()
+    press('Put the bots on the service’s keys')
+    expect(await screen.findByText(/The bots work on the service’s keys\./)).toBeInTheDocument()
+    press('Put the bots on the user’s own keys')
+    expect(await screen.findByText(/The bots work on the user’s own keys/)).toBeInTheDocument()
+    expect(writes(asked).map(({ body }) => body)).toEqual([{ on: true }, { on: false }])
+  })
+
+  it('are only shown to an admin without users.limits, and no hint is shown where the countries do not point', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByText(/The bots work on the user’s own keys/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Put the bots on the service’s keys' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Gemini’s terms allow only a paid key there/)).not.toBeInTheDocument()
   })
 })
 

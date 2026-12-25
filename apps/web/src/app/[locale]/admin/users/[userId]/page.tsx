@@ -38,7 +38,8 @@ export default async function UserPage({
         rights={{
           manage: access.permissions.includes(PERMISSION.UsersManage),
           limits: access.permissions.includes(PERMISSION.UsersLimits),
-          security: access.permissions.includes(PERMISSION.UsersSecurity)
+          security: access.permissions.includes(PERMISSION.UsersSecurity),
+          library: access.permissions.includes(PERMISSION.BotsLibraryManage)
         }}
       />
     </div>

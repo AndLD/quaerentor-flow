@@ -192,7 +192,7 @@ describe('the service’s look at itself', () => {
       { service: 'runner', group: 'default', up: true }
     ],
     runs: { total: 0, failed: 0, failures: [] },
-    queues: [{ name: 'library', waiting: 0, active: 0, delayed: 0, failed: 0 }],
+    queues: [{ name: 'library', waiting: 0, active: 0, delayed: 0, failed: 0, runners: 1 }],
     deadLetters: [],
     topicRefusals: { counts: [], reports: [] },
     usage: [
@@ -211,7 +211,7 @@ describe('the service’s look at itself', () => {
         { resource: 'databaseStorage', used: 80, limit: 100 },
         { resource: 'queueMemory', used: 1, limit: 0 }
       ],
-      queues: [{ name: 'library', waiting: 0, active: 0, delayed: 0, failed: 10 }],
+      queues: [{ name: 'library', waiting: 0, active: 0, delayed: 0, failed: 10, runners: 1 }],
       services: [{ service: 'runner', group: 'default', up: false }]
     })
     const watch = new AdminWatch(
