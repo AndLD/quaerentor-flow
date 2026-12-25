@@ -102,9 +102,20 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
     const landing = await words(null, 'landing')
     expect(landing.status).toBe(200)
     expect(landing.headers.get('cache-control')).toBe('no-store')
-    expect(siteWordsSchema.parse(landing.body)).toEqual({ texts: {}, questions: null, testimonials: null })
+    expect(siteWordsSchema.parse(landing.body)).toEqual({
+      texts: {},
+      questions: null,
+      testimonials: null,
+      samplesHidden: []
+    })
     const content = siteContentSchema.parse((await call(EDITOR, 'GET', '/admin/site-content')).body)
-    expect(content.changes).toEqual({ landing: null, socialProject: null, questions: null, testimonials: null })
+    expect(content.changes).toEqual({
+      landing: null,
+      socialProject: null,
+      questions: null,
+      testimonials: null,
+      samples: null
+    })
   })
 
   it('lets content.manage read and save, and nothing else', async () => {
@@ -172,7 +183,7 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
       200
     )
     const open = await words(null, 'social-project')
-    expect(siteWordsSchema.parse(open.body)).toEqual({ texts, questions: null, testimonials: null })
+    expect(siteWordsSchema.parse(open.body)).toEqual({ texts, questions: null, testimonials: null, samplesHidden: [] })
     expect(open.headers.get('vary')).toBe('Cookie')
     expect(siteWordsSchema.parse((await words(null, 'landing')).body).texts).toEqual({})
 
@@ -180,6 +191,46 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
       (await call(SWITCHER, 'PUT', `/admin/content/${CONTENT_KEY.SocialProject}`, { visible: false })).status
     ).toBe(200)
     expect((await words(null, 'social-project')).status).toBe(404)
+  })
+
+  it('hides the samples of the landing page that an admin chose, each once, and shows them all again with an empty list (task 25.8)', async () => {
+    const hidden = async (scope: string): Promise<unknown> =>
+      siteWordsSchema.parse((await words(null, scope)).body).samplesHidden
+    expect(await hidden('landing')).toEqual([])
+    expect((await call(SWITCHER, 'PUT', '/admin/site-content/samples', { hidden: ['news'] })).status).toBe(403)
+
+    expect((await call(EDITOR, 'PUT', '/admin/site-content/samples', { hidden: ['tickets', 'news'] })).status).toBe(200)
+    expect(await hidden('landing')).toEqual(['tickets', 'news'])
+    const content = await call(EDITOR, 'GET', '/admin/site-content')
+    expect(siteContentSchema.parse(content.body)).toMatchObject({
+      landing: { samplesHidden: ['tickets', 'news'] },
+      changes: { samples: { changedBy: { id: EDITOR.id } } }
+    })
+
+    for (const body of [
+      { hidden: ['news', 'news'] },
+      { hidden: ['sports'] },
+      { hidden: 'news' },
+      {},
+      { hidden: [], more: 1 }
+    ]) {
+      expect((await call(EDITOR, 'PUT', '/admin/site-content/samples', body)).status).toBe(400)
+    }
+    expect(await hidden('landing')).toEqual(['tickets', 'news'])
+    expect(
+      (await call(EDITOR, 'PUT', '/admin/site-content/samples', { hidden: ['news', 'prices', 'tickets'] })).status
+    ).toBe(200)
+    expect(await hidden('landing')).toEqual(['news', 'prices', 'tickets'])
+    expect((await call(EDITOR, 'PUT', '/admin/site-content/samples', { hidden: [] })).status).toBe(200)
+    expect(await hidden('landing')).toEqual([])
+
+    await database.siteDocument.upsert({
+      where: { key: 'samples' },
+      create: { key: 'samples', document: { hidden: 'all' }, updatedAt: new Date() },
+      update: { document: { hidden: 'all' } }
+    })
+    expect(await hidden('landing')).toEqual([])
+    await database.siteDocument.deleteMany()
   })
 
   it('keeps the questions and answers, in order, and brings the shipped ones back with null', async () => {
@@ -284,6 +335,9 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
     const questions = await count(AUDIT_ACTION.SiteQuestions)
     await call(EDITOR, 'PUT', '/admin/site-content/questions', { entries: null })
     expect(await count(AUDIT_ACTION.SiteQuestions)).toBe(questions + 1)
+    const samples = await count(AUDIT_ACTION.SiteSamples)
+    await call(EDITOR, 'PUT', '/admin/site-content/samples', { hidden: ['news'] })
+    expect(await count(AUDIT_ACTION.SiteSamples)).toBe(samples + 1)
     const photos = await count(AUDIT_ACTION.SitePhoto)
     await call(EDITOR, 'POST', '/admin/site-content/photos', { image: JPEG })
     expect(await count(AUDIT_ACTION.SitePhoto)).toBe(photos + 1)

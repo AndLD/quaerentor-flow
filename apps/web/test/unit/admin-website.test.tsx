@@ -209,6 +209,34 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     expect(mockRefresh).toHaveBeenCalled()
   })
 
+  it('shows each sample of the landing page ticked, hides the ones unticked, all of them if wanted, and shows them again (task 25.8)', async () => {
+    const asked = stubApi({ 'PUT /api/admin/site-content/samples': () => json(CHANGE) })
+    await show({ ...EMPTY, landing: { ...EMPTY.landing, samplesHidden: ['prices'] } })
+    const form = screen.getByRole('form', { name: 'Samples of the landing page' })
+    const box = (name: string): HTMLElement => within(form).getByRole('checkbox', { name })
+
+    expect(box('Show the sample “News”')).toBeChecked()
+    expect(box('Show the sample “Prices”')).not.toBeChecked()
+    expect(box('Show the sample “Tickets”')).toBeChecked()
+    expect(within(form).queryByText(/Every sample is hidden/)).not.toBeInTheDocument()
+
+    fireEvent.click(box('Show the sample “News”'))
+    fireEvent.click(box('Show the sample “Tickets”'))
+    expect(within(form).getByText(/Every sample is hidden/)).toBeInTheDocument()
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the samples' }))
+
+    expect(await within(form).findByRole('status')).toHaveTextContent('Saved.')
+    expect(asked[0]?.body).toEqual({ hidden: ['news', 'prices', 'tickets'] })
+    expect(mockRefresh).toHaveBeenCalled()
+
+    fireEvent.click(box('Show the sample “Prices”'))
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the samples' }))
+    await waitFor(() => {
+      expect(asked).toHaveLength(2)
+    })
+    expect(asked[1]?.body).toEqual({ hidden: ['news', 'tickets'] })
+  })
+
   it('shows the saved questions in place of the shipped ones, and brings the shipped ones back with null', async () => {
     const asked = stubApi({ 'PUT /api/admin/site-content/questions': () => json(CHANGE) })
     await show({

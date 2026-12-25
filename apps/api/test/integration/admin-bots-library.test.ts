@@ -8,6 +8,7 @@ import {
   apiErrorSchema,
   botProfileSchema,
   botSchema,
+  libraryLandingSchema,
   libraryPageSchema,
   notificationListSchema,
   PERMISSION,
@@ -332,6 +333,31 @@ describe("the API's bots library in the admin area", () => {
     expect((await call(MANAGER, 'DELETE', path)).body).toMatchObject({ landingOrder: null })
     expect(await audited('bots_library.unlanding')).toHaveLength(1)
     expect((await listed({ show: 'landing' })).total).toBe(0)
+  })
+
+  it('shows the marked bots to everyone on the landing page route, by their places, and only while they are public (task 25.8)', async () => {
+    const first = await published(ANN, 'First of Ann')
+    const second = await published(BOB, 'Second of Bob')
+    const plain = await published(ANN, 'Plain of Ann')
+    const landing = async (): Promise<{ names: string[]; cache: string | null }> => {
+      const response = await fetch(`${url}/api/bots-library/landing`)
+      const cards = libraryLandingSchema.parse(await response.json()).cards
+      return { names: cards.map(({ name }) => name), cache: response.headers.get('cache-control') }
+    }
+
+    expect(await landing()).toEqual({ names: [], cache: 'no-store' })
+    await call(MANAGER, 'PUT', `/admin/bots-library/${second.id}/landing`, { order: 1 })
+    await call(MANAGER, 'PUT', `/admin/bots-library/${first.id}/landing`, { order: 2 })
+    expect((await landing()).names).toEqual(['Second of Bob', 'First of Ann'])
+    expect(plain.id).not.toBe(first.id)
+
+    await call(MANAGER, 'PUT', `/admin/bots-library/${second.id}/block`, { reason: 'Spam' })
+    expect((await landing()).names).toEqual(['First of Ann'])
+    await call(ANN, 'PUT', `/bots/${first.id}/profile`, { published: false })
+    expect((await landing()).names).toEqual([])
+    await call(MANAGER, 'DELETE', `/admin/bots-library/${first.id}/landing`)
+    await call(ANN, 'PUT', `/bots/${first.id}/profile`, { published: true })
+    expect((await landing()).names).toEqual([])
   })
 
   it('answers 404 for a bot that is not there, is deleted, or never made a profile, and for a path that is no id', async () => {
