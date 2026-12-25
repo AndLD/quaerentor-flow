@@ -36,9 +36,9 @@ const BOTS = {
     resume: 'Відновити',
     run: 'Запустити зараз',
     started: 'Запуск розпочато.',
-    rename: 'Перейменування',
-    save: 'Зберегти',
-    saved: 'Збережено.',
+    rename: 'Перейменувати бота',
+    nameOfBot: 'Назва бота',
+    save: 'Зберегти назву',
     copy: 'Копія',
     makeCopy: 'Зробити копію',
     copyOf: (name: string): string => `${name} (копія)`,
@@ -76,9 +76,9 @@ const BOTS = {
     resume: 'Resume',
     run: 'Run now',
     started: 'The run has started.',
-    rename: 'Rename',
-    save: 'Save',
-    saved: 'Saved.',
+    rename: 'Rename the bot',
+    nameOfBot: 'Name of the bot',
+    save: 'Save the name',
     copy: 'Copy',
     makeCopy: 'Make a copy',
     copyOf: (name: string): string => `${name} (copy)`,
@@ -192,24 +192,55 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page.getByRole('region', { name: text.yourBots }).getByRole('link')).toHaveCount(1)
     })
 
-    test('are named by what is typed, which must not be empty', async ({ page }) => {
+    test('are renamed in the title, by the pencil, and are not when the name is empty or Escape is pressed', async ({
+      page
+    }) => {
       const id = await makeBot(page, language)
       await page.goto(`/${language}/app/bots/${id}`)
-      const card = page.getByRole('region', { name: text.rename })
+      const title = page.getByRole('heading', { level: 1 })
+      const field = page.getByRole('textbox', { name: text.nameOfBot })
 
-      await card.getByLabel(text.name).fill('  Daily energy  ')
-      await card.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.rename }).click()
+      await expect(field).toBeFocused()
+      await field.fill('  Daily energy  ')
+      await page.getByRole('button', { name: text.save }).click()
 
-      await expect(card.getByRole('status')).toHaveText(text.saved)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Daily energy')
+      await expect(title).toHaveText('Daily energy')
+      await expect(field).toHaveCount(0)
+      await expect(page.getByRole('button', { name: text.rename })).toBeFocused()
       await page.reload()
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Daily energy')
-      await expect(card.getByLabel(text.name)).toHaveValue('Daily energy')
+      await expect(title).toHaveText('Daily energy')
 
-      await card.getByLabel(text.name).fill(' ')
-      await card.getByRole('button', { name: text.save }).click()
-      await expect(card.getByLabel(text.name)).toHaveAttribute('aria-invalid', 'true')
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Daily energy')
+      await page.getByRole('button', { name: text.rename }).click()
+      await expect(field).toHaveValue('Daily energy')
+      await field.fill(' ')
+      await field.press('Enter')
+      await expect(field).toHaveAttribute('aria-invalid', 'true')
+      await expect(title).toHaveText('Daily energy')
+
+      await field.fill('Another')
+      await field.press('Escape')
+      await expect(field).toHaveCount(0)
+      await expect(title).toHaveText('Daily energy')
+
+      await page.getByRole('button', { name: text.rename }).click()
+      await field.fill('Weekly energy')
+      await field.press('Enter')
+      await expect(title).toHaveText('Weekly energy')
+      await page.getByRole('link', { name: text.back }).click()
+      await expect(
+        page.getByRole('region', { name: text.yourBots }).getByRole('link', { name: 'Weekly energy' })
+      ).toBeVisible()
+    })
+
+    test('keep a long name with no spaces inside the width, in the title and in its field', async ({ page }) => {
+      const id = await makeBot(page, language, 'W'.repeat(100))
+      await page.goto(`/${language}/app/bots/${id}`)
+      await noOverflow(page)
+
+      await page.getByRole('button', { name: text.rename }).click()
+      await expect(page.getByRole('textbox', { name: text.nameOfBot })).toBeFocused()
+      await noOverflow(page)
     })
 
     test('are copied under a name of the language, when the plan allows more bots', async ({ page }) => {

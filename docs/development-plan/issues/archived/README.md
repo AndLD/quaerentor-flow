@@ -177,5 +177,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-187](./I-187.md) | The admin dashboard: the table of the queues and the weeks of the first setup are folded by default | Unclassified | 1 | — |
 | [I-188](./I-188.md) | Let a bot have API keys of its own, beside the keys of the account that all bots share | Unclassified | 5 | — |
 | [I-189](./I-189.md) | Let a topic of a bot have a limit of its items in a post, with none by default | Unclassified | 3 | — |
+| [I-191](./I-191.md) | Rename a bot in its title, by a pencil beside it, instead of the form "Rename" | Unclassified | 2 | — |
 | [I-192](./I-192.md) | The checks of a pull request take about 20 minutes: run them in about 10, with no test dropped | Unclassified | 5 | — |
 <!-- issue-queue:end -->
