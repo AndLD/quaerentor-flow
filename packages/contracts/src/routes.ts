@@ -158,11 +158,7 @@ import {
   libraryReasonSchema,
   publishRightSchema
 } from './admin/bots-library.js'
-import {
-  reviewDecisionSchema,
-  reviewSettingsSchema,
-  saveReviewSettingsSchema
-} from './admin/bots-library-review.js'
+import { reviewDecisionSchema, reviewSettingsSchema, saveReviewSettingsSchema } from './admin/bots-library-review.js'
 import {
   adminBotSourcesSchema,
   adminOutletListSchema,
