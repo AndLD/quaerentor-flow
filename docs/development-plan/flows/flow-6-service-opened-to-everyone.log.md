@@ -2684,3 +2684,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **For the owner:** (1) an unapproved source is suggested to every user, with its typed name, once three bots use it, and a copy counts as a bot, so the original and two copies are enough (I-201 corrected: not three copies); advice: copies do not count, mended before the cut. (2) the window of two transactions of I-203; advice: mended with it. (3) the card of a bot taken out that the landing page may show once more (I-194). None is an issue yet
 - **Usage:** 5-hour 50%, weekly 24% of account 2
 - **Next step:** at the owner's word that `0.2.8` is complete, its cut (10c), by the [handoff file](./flow-6-service-opened-to-everyone.handoff.md); before it, what they choose of the three points
+
+### 2026-12-26 00:30 — decision D2: I-206 and I-207 join `0.2.8` (step 10b, row 34)
+- **By the owner, on 2026-12-26,** on the first two points of the stop above: copies of a bot do not count in the rule of three, and a name typed by a user is shown to others only once an admin approves the source (I-206); a change of a bot's sources and its version are saved together, so that changes at the same moment are never one version, and the sites that one run finds are one version (I-207)
+- **Replaces:** the advice of that stop on the second point: two checks before a publishing. The owner's rule takes the cause away, and the checks are not needed
+- **Stays open:** the card of a bot taken out that the landing page may show once more (I-194), left for after the release
+- **Next step:** row 34 (I-206, I-207) at the owner's word, then the stop before the cut (10c)
