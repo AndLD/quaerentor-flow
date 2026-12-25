@@ -172,7 +172,6 @@ describe("the outlets that a bot's runs find", () => {
           return Promise.resolve()
         }
       },
-      clock,
       log
     )
     search = new SearchStage(
@@ -433,7 +432,6 @@ describe("the outlets that a bot's runs find", () => {
       new PrismaOutletRepository(database),
       feeds,
       { follow: () => Promise.reject(new Error('the library is down')) },
-      clock,
       Object.assign(Object.create(log) as typeof log, {
         warn: (details: Record<string, unknown>) => warned.push(details)
       })

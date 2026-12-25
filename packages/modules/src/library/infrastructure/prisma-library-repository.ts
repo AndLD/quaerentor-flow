@@ -138,21 +138,6 @@ export class PrismaLibraryRepository implements LibraryRepository {
     })
   }
 
-  async setUsePrivate(botId: string, entryId: string, isPrivate: boolean): Promise<void> {
-    await this.database.libraryUse.updateMany({ where: { botId, entryId }, data: { private: isPrivate } })
-  }
-
-  async makePrivate(id: string, at: Date): Promise<void> {
-    await this.database.libraryEntry.updateMany({
-      where: { id, visibility: LIBRARY_VISIBILITY.Pending },
-      data: { visibility: LIBRARY_VISIBILITY.Private, updatedAt: at }
-    })
-  }
-
-  async stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {
-    await this.database.libraryUse.deleteMany({ where: { botId, entryId: { in: [...entryIds] } } })
-  }
-
   async copyUses(fromBotId: string, toBotId: string, at: Date): Promise<void> {
     const rows = await this.database.libraryUse.findMany({ where: { botId: fromBotId } })
     await this.database.libraryUse.createMany({

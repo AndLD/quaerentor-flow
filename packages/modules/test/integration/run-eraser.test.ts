@@ -235,7 +235,7 @@ describe('the store of what a run left', () => {
     const run = await finishedRun(['a.example'])
     await foundOutlet('gone.example', run)
     await foundOutlet('reviewed.example', run, { reviewed: true })
-    expect(await bots.recordSources(botId, 'service')).toBe(true)
+    expect(await bots.changeSources(botId, 'service', {})).toBe(true)
 
     await eraser.erase(run, MIN_KEPT_RUNS)
 

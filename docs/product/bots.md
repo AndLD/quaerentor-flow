@@ -39,6 +39,10 @@ the template, the schedule, the retention period, the channels and the sources.
   promotion or a block. The sites that one run finds are one version, made by the service, and such a version never stands in the user's way: a draft
   made over an older version is not "behind", and a save from a page that was open still holds, when only such versions came in between, and
   versions that changed no setting (a site by hand, a new name, the public profile) are no more in its way.
+  **Each change is one version, written with it** (I-207): a change of the sources is saved together with its version, in one step under the hold of the
+  bot, so that no source is ever in the bot without the version that made it, and no version takes the change of another. One action is one change: a save
+  of the settings (a private feed and its mark go with it), a site added, taken away or marked, or all the sites that one run found. Two changes at the same
+  moment are two versions, each with its own author; only their order is not known. A change that fails leaves neither its sources nor its version.
   A run uses the configuration as it was when the run started, whatever is saved during it.
 - **Settings that this version of the service cannot read.** The service reads the settings it stored by its own rules. A field that a *newer*
   version saved and this one does not know (as after the service went back to the older version) is left out in reading and logged: the bot goes

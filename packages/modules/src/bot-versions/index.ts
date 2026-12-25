@@ -2,10 +2,14 @@
 // the erasing of a run reach without reaching one another.
 export {
   appendVersion,
+  applyUses,
+  changeSources,
   holdBot,
   onlyAutomaticSince,
   reconcileSources,
   storedSourcesOf,
-  settingsUnchangedSince
+  settingsUnchangedSince,
+  type UsesChange,
+  type UseToAdd
 } from './infrastructure/bot-versions.js'
 export { SNAPSHOT_FOLLOWER, type SnapshotFollower } from './snapshot-follower.js'

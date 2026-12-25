@@ -38,8 +38,9 @@ describe('the draft of a bot’s settings', () => {
     drafts = new BotDrafts(store, new MemoryBotDrafts(store), bots, clock)
     controller = new BotDraftsController(drafts, bots)
     repository = new MemoryLibrary()
+    store.library = repository
     library = new LibraryController(
-      new BotLibrary(bots, drafts, new Library(repository, queue, clock, randomUUID), repository, clock)
+      new BotLibrary(bots, drafts, new Library(repository, queue, clock, randomUUID), repository)
     )
     const bot = await bots.create(ANN, { name: 'News', configuration: base })
     if (!bot.ok) throw new Error('no bot was made')

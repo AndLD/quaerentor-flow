@@ -40,18 +40,6 @@ export class PrismaOutletRepository implements OutletRepository {
     }))
   }
 
-  async addFound(
-    botId: string,
-    entryId: string,
-    found: FoundOutlet,
-    run: { readonly id: string; readonly at: Date }
-  ): Promise<void> {
-    await this.database.libraryUse.createMany({
-      data: [{ botId, entryId, ...columnsOf(found), found: true, foundByRun: run.id, createdAt: run.at }],
-      skipDuplicates: true
-    })
-  }
-
   async updateFound(botId: string, entryId: string, found: FoundOutlet): Promise<void> {
     await this.database.libraryUse.updateMany({ where: { botId, entryId }, data: columnsOf(found) })
   }

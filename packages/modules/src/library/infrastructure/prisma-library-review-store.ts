@@ -7,8 +7,10 @@ import {
   type LibraryKind,
   libraryTagsSchema,
   type LibraryStateFilter,
-  type LibraryVisibility
+  type LibraryVisibility,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
+import { appendVersion, holdBot } from '../../bot-versions/index.js'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { usersChoosing } from './users-choosing.js'
@@ -113,17 +115,39 @@ export class PrismaLibraryReviewStore implements LibraryReviewStore {
   async change(id: string, { name, address, tags }: EntryChange, at: Date): Promise<'changed' | 'taken'> {
     const row = await this.database.libraryEntry.findUniqueOrThrow({ where: { id }, select: { kind: true } })
     try {
-      await this.database.libraryEntry.update({
-        where: { id },
-        data: {
-          ...(name !== undefined && { name }),
-          ...(tags !== undefined && { tags }),
-          // A feed at another address is a new feed: it has not been read, and what the old one missed does not count against it
-          ...(address !== undefined && {
-            address,
-            ...(row.kind === LIBRARY_KIND.Feed && { feedState: FEED_STATE.Answering, failedChecks: 0, checkedAt: null })
-          }),
-          updatedAt: at
+      await this.database.$transaction(async (transaction) => {
+        // The address of an entry is part of what the versions of the bots that use it say (a private feed is stored by it), so a new address is a change of
+        // theirs, made by an admin: the bots are held first, in the order of their ids, as every change of a bot's sources holds the bot before the library's
+        // rows (I-207)
+        const readers =
+          address === undefined
+            ? []
+            : await transaction.$queryRaw<{ bot_id: string }[]>`
+                select distinct bot_id from library_uses where entry_id = ${id}::uuid order by bot_id`
+        const held = []
+        for (const { bot_id: botId } of readers) {
+          const bot = await holdBot(transaction, botId)
+          if (bot !== null && !bot.deleted) held.push({ botId, bot })
+        }
+        await transaction.libraryEntry.update({
+          where: { id },
+          data: {
+            ...(name !== undefined && { name }),
+            ...(tags !== undefined && { tags }),
+            // A feed at another address is a new feed: it has not been read, and what the old one missed does not count against it
+            ...(address !== undefined && {
+              address,
+              ...(row.kind === LIBRARY_KIND.Feed && {
+                feedState: FEED_STATE.Answering,
+                failedChecks: 0,
+                checkedAt: null
+              })
+            }),
+            updatedAt: at
+          }
+        })
+        for (const { botId, bot } of held) {
+          await appendVersion(transaction, botId, bot, { author: VERSION_AUTHOR.Admin, at })
         }
       })
     } catch (error) {

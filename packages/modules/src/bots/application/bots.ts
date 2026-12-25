@@ -17,6 +17,7 @@ import type { Limit } from '@quaerentor/contracts'
 import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
+import type { UsesChange } from '../../bot-versions/index.js'
 import type { BotRetention } from './bot-retention.js'
 import type { BotRepository } from './bot-repository.js'
 import type { BotSchedules, ScheduledBot } from './bot-schedules.js'
@@ -213,6 +214,8 @@ export class Bots {
       readonly draftRevision?: number
       /** Who saves: the user by default; an admin who acts in the user's name says so. */
       readonly author?: VersionAuthor
+      /** A change of the bot's uses of the library that is saved with the settings, in one version (a private feed and its use, I-207). */
+      readonly uses?: UsesChange
     } = {}
   ): Promise<Result<StoredBot, BotFailure | LimitBreach>> {
     if (!UUID.test(botId)) return failed(BOT_FAILURE.NotFound)
@@ -229,7 +232,8 @@ export class Bots {
       ...request,
       at: this.clock.now(),
       author: options.author ?? VERSION_AUTHOR.User,
-      draftRevision: options.draftRevision
+      draftRevision: options.draftRevision,
+      uses: options.uses
     })
     if (typeof saved === 'string') return failed(saved)
     await this.schedules.sync(saved.runnerGroup, botId, scheduleOf(saved))
@@ -302,16 +306,28 @@ export class Bots {
   }
 
   /**
-   * Makes the sources that the bot's set of the library holds now the sources of its newest version, as a version of their own when they differ (I-202): by
-   * the service when its runs found or lost them, by the user or an admin when one changed them. A copy of a public bot takes them into its first version.
+   * Takes the sources that the bot's set of the library holds now into its first version (`into: 'first'`: a copy of a public bot, a duplicate), or into its
+   * newest one (`into: 'newest'`): they are the sources it was made with and no change of it, so they make no version of their own (I-202). Every change of
+   * the sources after that is one version made by `changeSources`.
    */
   recordSources(
     botId: string,
     author: VersionAuthor,
-    options: { readonly into?: 'first' | 'newest' } = {}
+    options: { readonly into: 'first' | 'newest' }
   ): Promise<boolean> {
     return UUID.test(botId)
       ? this.repository.recordSources(botId, { author, at: this.clock.now(), ...options })
+      : Promise.resolve(false)
+  }
+
+  /**
+   * Changes the uses of the bot's set of the library, and writes the version that this makes, in one transaction under the hold of the bot's row (I-207):
+   * every change of the sources is one version, by the one who made it (the user, or the service for the sites that one run found). False for a bot that
+   * is gone, or when the change changes no source.
+   */
+  changeSources(botId: string, author: VersionAuthor, uses: UsesChange): Promise<boolean> {
+    return UUID.test(botId)
+      ? this.repository.changeSources(botId, { author, at: this.clock.now(), uses })
       : Promise.resolve(false)
   }
 

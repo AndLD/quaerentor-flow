@@ -422,7 +422,7 @@ describe("the API's bots library (task 25.1)", () => {
     await database.libraryUse.create({
       data: { botId: bot.id, entryId: entry.id, found: true, foundByRun: run, createdAt: at }
     })
-    await app.get<Bots>(BOTS).recordSources(bot.id, 'service')
+    await app.get<Bots>(BOTS).changeSources(bot.id, 'service', {})
 
     const told = await call(ANN, 'GET', `/bots/${bot.id}/sources/automatic`)
     expect(automaticSourcesSchema.parse(told.body)).toEqual({

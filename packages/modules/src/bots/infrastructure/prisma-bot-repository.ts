@@ -28,10 +28,13 @@ import {
 } from '../application/stored-bot.js'
 import {
   appendVersion,
+  applyUses,
+  changeSources,
   holdBot,
   onlyAutomaticSince,
   reconcileSources,
-  settingsUnchangedSince
+  settingsUnchangedSince,
+  type UsesChange
 } from '../../bot-versions/index.js'
 import {
   readSettings,
@@ -167,6 +170,7 @@ export class PrismaBotRepository implements BotRepository {
       readonly at: Date
       readonly author?: VersionAuthor
       readonly draftRevision?: number | undefined
+      readonly uses?: UsesChange | undefined
     }
   ): Promise<StoredBot | BotFailure> {
     return this.database.$transaction(async (transaction) => {
@@ -190,6 +194,8 @@ export class PrismaBotRepository implements BotRepository {
         where: { botId_version: { botId, version: bot.version } }
       })
       const before = await readSettings(this.readings, botId, newest.configuration)
+      // The change of the bot's uses that goes with the settings (a private feed) is written before the version, which then holds both (I-207)
+      if (change.uses !== undefined) await applyUses(transaction, botId, change.uses, change.at)
       // What a save of the same settings under the same name changes is nothing: it makes no version
       await appendVersion(transaction, botId, bot, {
         author: change.author ?? VERSION_AUTHOR.User,
@@ -323,6 +329,13 @@ export class PrismaBotRepository implements BotRepository {
     return this.database.$transaction(
       async (transaction) => (await reconcileSources(transaction, botId, change)) !== null
     )
+  }
+
+  async changeSources(
+    botId: string,
+    change: { readonly author: VersionAuthor; readonly at: Date; readonly uses: UsesChange }
+  ): Promise<boolean> {
+    return (await changeSources(this.database, botId, change)) !== null
   }
 
   async automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]> {

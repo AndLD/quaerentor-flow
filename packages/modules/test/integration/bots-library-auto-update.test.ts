@@ -15,6 +15,7 @@ import { PrismaRunEraser } from '../../src/publishing/infrastructure/prisma-run-
 import { createUser } from '../support/accounts/create-user.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
+import { inOrder } from './support/in-order.js'
 import { createTestDatabase } from './support/test-database.js'
 
 // A bot in the library that follows the sources its runs find (I-203), over the store: the four cases of the checkbox, the press, what the public does not
@@ -511,6 +512,83 @@ describe('a bot in the library that follows the sources its runs find', () => {
       const rows = await snapshots()
       expect(rows.filter(({ status }) => status === 'public')).toEqual([{ status: 'public', botVersion: 2 }])
       expect(rows).toHaveLength(2)
+    })
+  })
+
+  describe('at the same moment as a change of the sources (I-207)', () => {
+    /** A site that the bot's user keeps private and the public does not see, in the public snapshot. */
+    async function hiddenSite(): Promise<string> {
+      const entry = await database.libraryEntry.create({
+        data: {
+          id: randomUUID(),
+          kind: 'domain',
+          address: 'hidden.example',
+          name: 'hidden.example',
+          visibility: 'approved',
+          createdAt: START,
+          updatedAt: START
+        }
+      })
+      await database.libraryUse.create({
+        data: { botId: BOT, entryId: entry.id, found: false, private: true, createdAt: START }
+      })
+      await bots.recordSources(BOT, { author: VERSION_AUTHOR.User, at: tick() })
+      await library.updateSnapshot(ANN, BOT)
+      expect(await publicSites()).toEqual([])
+      return entry.id
+    }
+
+    const unmark = (entryId: string) => (): Promise<boolean> =>
+      bots.changeSources(BOT, {
+        author: VERSION_AUTHOR.User,
+        at: tick(),
+        uses: { setPrivate: [{ entryId, private: false }] }
+      })
+
+    const foundBy = (run: string, entryId: string) => (): Promise<boolean> =>
+      bots.changeSources(BOT, {
+        author: VERSION_AUTHOR.Service,
+        at: tick(),
+        uses: { add: [{ entryId, found: { runId: run, keptRuns: 3, topics: [], feedLanguage: null } }] }
+      })
+
+    const following = () => (): Promise<void> => library.follow(BOT)
+
+    it.each([
+      ['the run’s site, the update, then the mark taken off', 'a'],
+      ['the mark taken off, the run’s site, then the update', 'b'],
+      ['the run’s site, the mark taken off, then the update', 'c']
+    ])('publishes nothing of a mark taken off by hand, in the order %s', async (_order, order) => {
+      const hidden = await hiddenSite()
+      const site = await database.libraryEntry.create({
+        data: {
+          id: randomUUID(),
+          kind: 'outlet',
+          address: 'found.example',
+          name: 'found.example',
+          visibility: 'approved',
+          createdAt: START,
+          updatedAt: START
+        }
+      })
+      const run = await quietRun()
+
+      if (order === 'a') await inOrder(database, BOT, foundBy(run, site.id), following(), unmark(hidden))
+      else if (order === 'b') await inOrder(database, BOT, unmark(hidden), foundBy(run, site.id), following())
+      else await inOrder(database, BOT, foundBy(run, site.id), unmark(hidden), following())
+
+      // The site that a run found is public when the update came before the user's change, and waits with it otherwise; the one the user unmarked never
+      // reaches the public until the press
+      expect(await publicSites()).toEqual(order === 'a' ? ['found.example'] : [])
+      expect(await publicSites()).not.toContain('hidden.example')
+      const authors = (await database.botVersion.findMany({ where: { botId: BOT }, orderBy: { version: 'asc' } })).map(
+        ({ author }) => author
+      )
+      expect(authors).toEqual(order === 'b' ? ['user', 'user', 'user', 'service'] : ['user', 'user', 'service', 'user'])
+
+      await library.updateSnapshot(ANN, BOT)
+
+      expect(await publicSites()).toEqual(['found.example', 'hidden.example'])
     })
   })
 
