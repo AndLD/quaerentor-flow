@@ -2666,3 +2666,21 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-203
 - **Executor:** session · **Worker:** `local_f9094b8d-4e00-47c4-b322-f047ab30bf06` (f6-r33-i-203) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
 - **Wave:** row 33
+
+### 2026-12-25 23:55 — step 10b ended: done
+- **Unit:** I-203, the last of the step
+- **Status:** done, #721 (aed74d7a) merged at 23:54, its tree equal to its branch, the required checks green; the end-to-end spec of the checkbox ran in the CI. The migration `20270102030000_bot_profile_auto_update`
+- **Deviation:** `Bots.onlyAutomaticSince` of I-202 is not used, since it cannot tell a change that the public does not see; the store decides under the lock of the bot
+- **Not verified:** the pages at 360 px by eye; the migration on a copy of production's data; a real run finding a site under load
+- **Left open:** a site that its user adds or unmarks by hand writes its use and its version in two transactions; a run that records in between may count the change as the service's, and it is then published with no press. A source still marked private is not concerned
+
+### 2026-12-25 23:55 — decision D0: wave 33 done, and with it step 10b
+- **Usage after:** 5-hour 50% (resets 2026-12-26T00:30:00Z) · weekly 24% (resets 2026-12-27T21:00:00Z); the wave used 15% and 2%, for 5 SP
+- **Worktrees:** 2 of row 32 removed, none kept, 34.9 GB free; that of row 33 is given to the clearing
+
+### 2026-12-25 23:55 — stop: the owner's word before the cut of `0.2.8`
+- **Done:** rows 32 and 33 (I-201 #719, I-202 #720, I-203 #721), all on `develop`; step 10b is done. Production runs `0.2.7`, and nothing was cut, tagged or deployed
+- **Decided alone:** only D0 entries of the flow; the worker of I-201 decided (D1) that a source that nobody approved shows its address alone
+- **For the owner:** (1) an unapproved source is suggested to every user, with its typed name, once three bots use it, and a copy counts as a bot, so the original and two copies are enough (I-201 corrected: not three copies); advice: copies do not count, mended before the cut. (2) the window of two transactions of I-203; advice: mended with it. (3) the card of a bot taken out that the landing page may show once more (I-194). None is an issue yet
+- **Usage:** 5-hour 50%, weekly 24% of account 2
+- **Next step:** at the owner's word that `0.2.8` is complete, its cut (10c), by the [handoff file](./flow-6-service-opened-to-everyone.handoff.md); before it, what they choose of the three points
