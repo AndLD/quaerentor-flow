@@ -21,6 +21,9 @@ const TEXTS = {
     library: 'Бібліотека',
     add: (name: string): string => `Додати «${name}»`,
     remove: (name: string): string => `Прибрати «${name}»`,
+    keepPrivate: (name: string): string => `Зробити «${name}» приватним`,
+    stays: 'Джерело залишається в бібліотеці',
+    libraryLink: 'Бібліотека ботів',
     search: 'Пошук у бібліотеці',
     empty: 'Бібліотеці ще нічого запропонувати. Додайте власне джерело.'
   },
@@ -41,6 +44,9 @@ const TEXTS = {
     library: 'Library',
     add: (name: string): string => `Add ${name}`,
     remove: (name: string): string => `Remove ${name}`,
+    keepPrivate: (name: string): string => `Keep ${name} private`,
+    stays: 'The source stays in the library',
+    libraryLink: 'Bots library',
     search: 'Search the library',
     empty: 'The library has nothing to suggest yet. Add your own source.'
   }
@@ -125,6 +131,48 @@ for (const language of ['uk', 'en'] as const) {
       // Another user's bot is not found
       expect((await stranger.request.get(`/api/bots/${id}/sources`)).status()).toBe(404)
       await context.close()
+    })
+
+    test('keep a source of the bot from the public by a checkbox, which stays after a reload and is switched off again', async ({
+      page
+    }) => {
+      await signedInAccount(page, language)
+      const id = await makeBot(page, language)
+      // An address of its own: a feed that others add too would join the library and be shared by them
+      const host = `marked-${crypto.randomUUID().slice(0, 8)}.example`
+      const name = `Marked feed ${language} ${host}`
+      await page.goto(`/${language}/app/bots/${id}/sources`)
+      const chosen = page.getByRole('region', { name: text.chosen })
+      await chosen.getByRole('button', { name: text.open }).click()
+      const window = page.getByRole('dialog', { name: text.open })
+      await window.getByLabel(text.address).fill(`https://${host}/rss`)
+      await window.getByLabel(text.name, { exact: true }).fill(name)
+      await window.getByRole('button', { name: text.submit }).click()
+      await expect(window).toBeHidden()
+
+      // The note says what the mark does and leads to the page of the bots library
+      await expect(chosen.getByRole('link', { name: text.libraryLink })).toHaveAttribute(
+        'href',
+        `/${language}/app/bots/${id}/library`
+      )
+      const box = chosen.getByRole('checkbox', { name: text.keepPrivate(name) })
+      await expect(box).not.toBeChecked()
+      await box.click()
+      await expect(box).toBeChecked()
+      // The entry that this bot alone used is private now, so that nothing of it stays in the library
+      await expect(chosen.getByText(text.stays)).toBeHidden()
+      await noOverflow(page)
+
+      await page.reload()
+      await expect(chosen.getByRole('checkbox', { name: text.keepPrivate(name) })).toBeChecked()
+      const read = await page.request.get(`/api/bots/${id}/sources`)
+      expect(((await read.json()) as { sources: { private: boolean }[] }).sources).toEqual([
+        expect.objectContaining({ private: true, shared: false })
+      ])
+
+      await chosen.getByRole('checkbox', { name: text.keepPrivate(name) }).click()
+      await expect(chosen.getByRole('checkbox', { name: text.keepPrivate(name) })).not.toBeChecked()
+      await noOverflow(page)
     })
   })
 }

@@ -117,11 +117,22 @@ export class PrismaLibraryRepository implements LibraryRepository {
       include: { entry: { include: WITH_USES } },
       orderBy: { entry: { address: 'asc' } }
     })
-    return rows.map(({ entry, found }) => ({ entry: entryOf(entry), found }))
+    return rows.map(({ entry, found, private: isPrivate }) => ({ entry: entryOf(entry), found, private: isPrivate }))
   }
 
   async addUse(botId: string, entryId: string, at: Date): Promise<void> {
     await this.database.libraryUse.createMany({ data: [{ botId, entryId, createdAt: at }], skipDuplicates: true })
+  }
+
+  async setUsePrivate(botId: string, entryId: string, isPrivate: boolean): Promise<void> {
+    await this.database.libraryUse.updateMany({ where: { botId, entryId }, data: { private: isPrivate } })
+  }
+
+  async makePrivate(id: string, at: Date): Promise<void> {
+    await this.database.libraryEntry.updateMany({
+      where: { id, visibility: LIBRARY_VISIBILITY.Pending },
+      data: { visibility: LIBRARY_VISIBILITY.Private, updatedAt: at }
+    })
   }
 
   async stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {

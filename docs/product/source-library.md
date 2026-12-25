@@ -21,6 +21,7 @@ with its tags. How a run uses a source is in [search](./search.md#the-search-run
 - A source is suggested to other bots only once an admin approves it, or once several bots (three) use it. The user who added it is told when it is
   approved or rejected.
 - A bot keeps its own set of sources, and its own preferences of outlets: blocked and preferred.
+- A user may mark any source of a bot **private**, and take the mark off ([below](#a-private-source-of-a-bot)).
 - In the cabinet a bot's user chooses them, searching the library by words and tags, or adds their own: a **feed** is saved in the bot's
   configuration (one feed a site), and a **site** in the bot's set, known by its registrable domain. Every run reads the feeds; the web search
   prefers the sites. Taking a source from a bot leaves it in the library.
@@ -29,3 +30,11 @@ with its tags. How a run uses a source is in [search](./search.md#the-search-run
 
 The admins keep the sources, the feeds and their tags, review the sources that wait for approval, and keep the outlets
 ([administration](./administration.md#the-library-of-sources)). An admin may approve or reject any entry again, and an entry the library suggests is one that is approved, or that several bots use, and not a feed that stopped answering.
+
+## A private source of a bot
+
+Each source of a bot has a checkbox **"Private"** on the bot's page of sources, off for a new one, which can be switched on and off at any time, on a public bot too. The mark belongs to the bot's use of the source, not to the bot's settings, so a bot with no private source is saved as before.
+
+- **What it hides.** A private source is not on the bot's [public page](./bots-library.md#the-public-page-of-a-bot), is not copied and is not counted or said to exist by any open route; the bot reads it as before. It is hidden in the configuration alone: its news still stand, with their links, in the posts of the public run history, which is not filtered. A note beside the checkbox says so, and leads to the setting that hides the whole history, on the cabinet's page "Bots library".
+- **One meaning with the library.** The source the user added is one with its entry. Switched on, the entry is private too when nobody reviewed it and no other bot uses it: it is offered to no one. Switched off, it joins the library anonymously as a new entry and waits for the review, as a new one. For a source taken from the library the mark hides only that this bot uses it. An entry that others use already, or that an admin approved, stays in the library, and the page says so. A source that was private (the entry) shows the mark on, and stays private until the user switches it off.
+- **The public page follows the bot's next update in the library** (I-199): a change of the mark is a difference that the update carries.
