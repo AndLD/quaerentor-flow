@@ -2406,3 +2406,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Map:** a new row before the cut: I-193, I-194, I-195, 9 SP
 - **Held:** the owner said "Do not start fixes on you own" and "Continue planning", so the row waits for their word, and the cut after it. This takes the place of "run next waves on your own" of 2026-12-24
 - **Asked, not decided:** whether a limit of requests on the open routes goes into `0.2.8`
+
+### 2026-12-25 11:15 — decision D2: a public bot shows its whole configuration; I-196, I-197 and I-198 are added to `0.2.8`
+- **By the owner, on 2026-12-25:** the public page shows what the copy takes: the data requests, the exclusions, the notes to the model, the limits of items, the retention and the sources; only the review before publishing is the author's own. Requests are not searched for keys: a bot gets secrets with names, used as variables in any part of a request, whose values a copy does not have (I-196). A source can be marked private and back (I-197). The openings of the library's pages are limited (I-198)
+- **Replaces:** what the entry above chose, that whatever may be a key is left out of a copy; and the rule of 25.1, that the page shows a short list. I-193 is written anew, 8 SP
+- **Chosen by the orchestrator, for the owner to change:** the rest of a bot's texts is shown as typed too, with no search for keys or emails, so that the page and the copy are one; the bot's own channels are taken out by their exact names; the secrets take the place of the secret headers, of which production has none; the checkbox of a source is one with the private entry of the library of sources; about 120 openings of pages in a minute for an address
+- **Map:** two rows before the cut: I-194, I-196, I-197, I-198; then I-193 with I-195, since they need the first. 25 SP in all
+- **Held:** nothing starts before the owner's word
