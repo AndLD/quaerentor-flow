@@ -28,6 +28,14 @@ export function SnapshotCard({
   const { snapshot } = profile
   if (!profile.published || (snapshot.publicAt === null && snapshot.waitingAt === null)) return null
   const differs = snapshot.differences.length > 0
+  // Who made what waits (I-203): an automatic change, which the checkbox follows or not, or a change by hand, which keeps the automatic ones with it
+  const note = snapshot.automatic
+    ? profile.autoUpdate
+      ? ('automaticOn' as const)
+      : ('automaticOff' as const)
+    : profile.autoUpdate
+      ? ('handWaits' as const)
+      : null
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
       {snapshot.publicAt !== null && (
@@ -53,6 +61,11 @@ export function SnapshotCard({
       ) : (
         <p className="text-sm text-muted-foreground" data-testid="snapshot-upToDate">
           {t('upToDate')}
+        </p>
+      )}
+      {differs && note !== null && (
+        <p className="text-sm text-muted-foreground" data-testid="snapshot-automatic">
+          {t(note)}
         </p>
       )}
       {snapshot.hiddenRuns > 0 && (

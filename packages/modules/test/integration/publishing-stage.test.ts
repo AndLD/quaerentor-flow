@@ -1,3 +1,4 @@
+import { noFollower } from '../support/no-follower.js'
 import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -119,7 +120,8 @@ describe('the publishing stage against the stub of Telegram', () => {
         if (!bot.ok) throw new Error('no bot')
         return bot.value.version
       }),
-      new FakeDigestOutlet()
+      new FakeDigestOutlet(),
+      noFollower
     )
   })
 

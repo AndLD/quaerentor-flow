@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, SignUpPruningModule } from '../accounts/index.js'
+import { SNAPSHOT_FOLLOWER, type SnapshotFollower } from '../bot-versions/index.js'
 import { SiteRunnerModule } from '../site/index.js'
 import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
@@ -108,6 +109,7 @@ export class PublishingModule {}
         rewriter: PostRewriter,
         serviceBot: ServiceBotSettings,
         topics: TopicGate,
+        follower: SnapshotFollower,
         telegramTimeoutMs?: number
       ) =>
         new PublishingStage(
@@ -123,7 +125,8 @@ export class PublishingModule {}
           new PrismaRunEraser(database),
           notifier,
           rewriter,
-          digestOutletOf(database, serviceBot.token, topics)
+          digestOutletOf(database, serviceBot.token, topics),
+          follower
         ),
       inject: [
         RUNS,
@@ -139,6 +142,7 @@ export class PublishingModule {}
         POST_REWRITER,
         SERVICE_BOT_SETTINGS,
         TOPIC_GATE,
+        SNAPSHOT_FOLLOWER,
         { token: TELEGRAM_TIMEOUT_MS, optional: true }
       ]
     },

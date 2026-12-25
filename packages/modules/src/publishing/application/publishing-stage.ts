@@ -59,6 +59,7 @@ import {
 } from './digest-delivery.js'
 import { anyLiveChannel } from './live-channels.js'
 import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './network-publisher.js'
+import type { SnapshotFollower } from '../../bot-versions/index.js'
 import type { RunEraser } from './run-eraser.js'
 
 /** The token of `PublishingStage` among the providers. */
@@ -133,7 +134,8 @@ export class PublishingStage {
     private readonly eraser: RunEraser,
     private readonly notifier: Notifier,
     private readonly rewriter: PostRewriter,
-    private readonly outlet: DigestOutlet
+    private readonly outlet: DigestOutlet,
+    private readonly follower: SnapshotFollower
   ) {
     this.digest = new DigestDelivery(outlet, network, log, (delivery) => this.save(delivery))
   }
@@ -616,6 +618,13 @@ export class PublishingStage {
       { runId, botId: run.botId, clearedBy: askedBy, messages, ...outcome.erased, left: outcome.left },
       'a run was cleared'
     )
+    // The sites that the run had found are gone from the bot, an automatic version of it: a public snapshot that follows the bot follows this too (I-203)
+    await this.follower.follow(run.botId).catch((error: unknown) => {
+      this.log.warn(
+        { runId, botId: run.botId, error: String(error) },
+        'the public snapshot of a bot did not follow its sources'
+      )
+    })
     const counts = { messages, unknown, items: outcome.erased.items, candidates: outcome.erased.candidates }
     return outcome.left.length === 0
       ? answer(ANSWER_OUTCOME.Cleared, counts)

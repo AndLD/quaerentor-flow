@@ -2183,7 +2183,9 @@
           "required": "An admin reads a bot before it is in the library. After you switch it on, it waits there until it is approved."
         },
         "hideRuns": "Do not show the history of runs on the public page",
-        "hideRunsHint": "We recommend to leave the history open: it shows people what the bot does. Hide it for a bot whose posts should not be read here, for example because of its private sources. It holds at once, and the day of the last run stays."
+        "hideRunsHint": "We recommend to leave the history open: it shows people what the bot does. Hide it for a bot whose posts should not be read here, for example because of its private sources. It holds at once, and the day of the last run stays.",
+        "autoUpdate": "Update the bot in the library by itself when its runs find new sources",
+        "autoUpdateHint": "On by default. When the only changes since the last update are sources that the bot’s runs found, the library takes them at once, with no press, and the history of runs goes on without a gap. When a change of yours waits, nothing is updated by itself: all the changes, the automatic ones too, reach the library when you press “Update in the library”. A source marked private never does. Switched off, the library keeps the bot as it was until you press the button."
       },
       "profile": {
         "title": "Public profile",
@@ -2236,6 +2238,9 @@
         "differs": "The bot as it is saved now differs from what the library shows in:",
         "upToDate": "The library shows the bot as it is saved now.",
         "hiddenRuns": "{count, plural, one {# post} other {# posts}} of the bot since it was published {count, plural, one {is} other {are}} not shown, because they were made with settings that are not in the library. They are shown after you update the bot.",
+        "automaticOff": "This change is an automatic one: new sources that the runs of the bot found. Updating by itself is off, so the library shows the bot as it was, and the posts made after that change are not shown there until you update the bot.",
+        "automaticOn": "This change is an automatic one: new sources that the runs of the bot found. The library takes it by itself; it waits only for an admin’s review, when there is one.",
+        "handWaits": "Updating by itself is on, but a change of yours waits for the button, and new sources that the bot found wait with it: they all reach the library when you update the bot.",
         "reviewRequired": "An admin reads the update first.",
         "update": "Update in the library",
         "updateAgain": "Update in the library again (it takes the place of the update that waits)",

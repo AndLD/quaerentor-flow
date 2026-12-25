@@ -57,7 +57,8 @@ describe('the public profile of a bot (task 25.1)', () => {
       { coverColor: 'pink-ish' },
       { blockedReason: 'x' },
       { review: 'approved' },
-      { description: 'x'.repeat(1001) }
+      { description: 'x'.repeat(1001) },
+      { autoUpdate: 'yes' }
     ]) {
       expect(updateBotProfileSchema.safeParse(body).success).toBe(false)
     }
@@ -86,7 +87,15 @@ describe('the public profile of a bot (task 25.1)', () => {
         authorName: null,
         imagesAvailable: true,
         hideRuns: false,
-        snapshot: { publicAt: null, waitingAt: null, differences: ['name'], rejectedReason: null, hiddenRuns: 0 }
+        autoUpdate: true,
+        snapshot: {
+          publicAt: null,
+          waitingAt: null,
+          differences: ['name'],
+          rejectedReason: null,
+          hiddenRuns: 0,
+          automatic: false
+        }
       }).success
     ).toBe(true)
   })

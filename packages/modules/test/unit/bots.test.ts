@@ -59,6 +59,9 @@ import { OPEN_TOPIC_GATE } from '../support/open-topic-gate.js'
 import { createLogger } from '../../src/logging/index.js'
 import { SearchModule } from '../../src/search/index.js'
 import { TopicGateModule } from '../../src/test-mode/index.js'
+import { SNAPSHOT_FOLLOWER } from '../../src/bot-versions/index.js'
+import { AutomaticUpdate } from '../../src/bots-library/application/automatic-update.js'
+import { BotsLibraryRunnerModule } from '../../src/bots-library/index.js'
 import { LIBRARY, Library, LibraryModule, LibraryRunnerModule } from '../../src/library/index.js'
 import { PUBLICATIONS, Publications, PublishingModule, PublishingRunnerModule } from '../../src/publishing/index.js'
 import { WRITINGS, Writings, WritingModule } from '../../src/writing/index.js'
@@ -467,7 +470,8 @@ describe('the Nest modules of the bots and the accounts', () => {
         PublishingModule,
         PublishingRunnerModule,
         LibraryModule,
-        LibraryRunnerModule
+        LibraryRunnerModule,
+        BotsLibraryRunnerModule
       ]
     })
     class Root {}
@@ -488,6 +492,7 @@ describe('the Nest modules of the bots and the accounts', () => {
     expect(context.get(WRITINGS, { strict: false })).toBeInstanceOf(Writings)
     expect(context.get(PUBLICATIONS, { strict: false })).toBeInstanceOf(Publications)
     expect(context.get(LIBRARY, { strict: false })).toBeInstanceOf(Library)
+    expect(context.get(SNAPSHOT_FOLLOWER, { strict: false })).toBeInstanceOf(AutomaticUpdate)
     await context.close()
   })
 })

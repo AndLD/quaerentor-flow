@@ -219,7 +219,8 @@ describe('the runs of a public bot (task 25.4, I-199)', () => {
       reviewReason: null,
       hideRuns: change.hideRuns ?? false,
       everPublic: true,
-      updateReason: null
+      updateReason: null,
+      autoUpdate: true
     },
     author: { name: 'Ann', avatarKey: null }
   })
@@ -230,7 +231,9 @@ describe('the runs of a public bot (task 25.4, I-199)', () => {
       publicBot: () => Promise.resolve(bot),
       previewBot: (userId: string) => Promise.resolve(userId === OWNER ? bot : null),
       reviewBot: () => Promise.resolve(null),
-      publicTagKeys: () => Promise.resolve([])
+      publicTagKeys: () => Promise.resolve([]),
+      ownerOf: () => Promise.resolve(null),
+      changedByHandSince: () => Promise.resolve(false)
     } satisfies BotsLibraryStore
     return new BotsLibrary(
       store,

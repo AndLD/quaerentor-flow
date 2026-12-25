@@ -7,6 +7,7 @@ import {
   VERSION_AUTHOR
 } from '@quaerentor/contracts'
 import { type Clock, isBlockedDomain, type Logger, outletDomainOf } from '@quaerentor/kernel'
+import type { SnapshotFollower } from '../../bot-versions/index.js'
 import type { Bots } from '../../bots/index.js'
 import type { Runs } from '../../runs/index.js'
 import { mergeKeptHosts, outletsToAdd } from '../domain/outlet.js'
@@ -37,6 +38,7 @@ export class FindOutlets {
     private readonly library: Pick<Library, 'add'>,
     private readonly outlets: OutletRepository,
     private readonly feeds: Pick<FindFeeds, 'searchDue'>,
+    private readonly follower: SnapshotFollower,
     private readonly clock: Clock,
     private readonly log: Logger
   ) {}
@@ -77,6 +79,14 @@ export class FindOutlets {
     // The sites that one run found are one version of the bot, made by the service by itself (I-202); asked on every update, so that sites written by an
     // update that failed before it are recorded by the next one
     await this.bots.recordSources(run.botId, VERSION_AUTHOR.Service)
+    // A public bot whose user lets it follow its sources takes the new ones into its snapshot, when no change by hand waits (I-203); what fails here is
+    // told and never fails the finding of the outlets, which the next run or the switch of the checkbox brings again
+    await this.follower.follow(run.botId).catch((error: unknown) => {
+      this.log.warn(
+        { runId, botId: run.botId, error: String(error) },
+        'the public snapshot of a bot did not follow its sources'
+      )
+    })
     if (added.length > 0) {
       this.log.info({ runId, botId: run.botId, outlets: added }, 'outlets were added')
       await this.feeds.searchDue()

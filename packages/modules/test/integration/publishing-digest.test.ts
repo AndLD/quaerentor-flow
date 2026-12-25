@@ -1,3 +1,4 @@
+import { noFollower } from '../support/no-follower.js'
 import { DIGEST_CHANNEL, NETWORK, PUBLISHING_ACTION } from '@quaerentor/contracts'
 import { PostBlockKind, STAGE } from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
@@ -149,7 +150,8 @@ describe('the publishing of a digest', () => {
       new PrismaRunEraser(database),
       new RecordingNotifier(),
       new FakeRewriter(() => Promise.resolve(1)),
-      digestOutletOf(database, SERVICE_TOKEN, { digestAllowed: () => Promise.resolve(allowed) })
+      digestOutletOf(database, SERVICE_TOKEN, { digestAllowed: () => Promise.resolve(allowed) }),
+      noFollower
     )
   })
 

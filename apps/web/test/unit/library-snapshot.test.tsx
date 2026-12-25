@@ -34,7 +34,16 @@ const profile = (rest: Partial<BotProfile> = {}, snapshot: Partial<BotProfile['s
   authorName: 'Ann Smith',
   imagesAvailable: true,
   hideRuns: false,
-  snapshot: { publicAt: UPDATED, waitingAt: null, differences: [], rejectedReason: null, hiddenRuns: 0, ...snapshot },
+  autoUpdate: true,
+  snapshot: {
+    publicAt: UPDATED,
+    waitingAt: null,
+    differences: [],
+    rejectedReason: null,
+    hiddenRuns: 0,
+    automatic: false,
+    ...snapshot
+  },
   ...rest
 })
 const press = (name: string | RegExp): void => {
@@ -166,6 +175,84 @@ describe('what the library shows of a bot, in the cabinet (I-199)', () => {
       expect(asked).toEqual([{ method: 'PUT', path: PROFILE, body: { hideRuns: true } }])
     })
     expect(await screen.findByLabelText('Do not show the history of runs on the public page')).toBeChecked()
+  })
+
+  it('switches the update by itself off and on with its own checkbox, which is on by default, and says what it does', async () => {
+    const asked = stubApi({ [`PUT ${PROFILE}`]: () => json(profile({ autoUpdate: false })) })
+    renderIn('en', <LibraryProfile botId={BOT_ID} initial={profile()} />)
+
+    const box = within(screen.getByTestId('auto-update'))
+    const label = 'Update the bot in the library by itself when its runs find new sources'
+    expect(box.getByLabelText(label)).toBeChecked()
+    expect(box.getByText(/On by default\. When the only changes since the last update/)).toBeVisible()
+    fireEvent.click(box.getByLabelText(label))
+
+    await waitFor(() => {
+      expect(asked).toEqual([{ method: 'PUT', path: PROFILE, body: { autoUpdate: false } }])
+    })
+    expect(await screen.findByLabelText(label)).not.toBeChecked()
+  })
+
+  it('offers the checkbox only for a bot that is in the library', () => {
+    renderIn('en', <LibraryProfile botId={BOT_ID} initial={profile({ published: false, public: false })} />)
+
+    expect(screen.queryByTestId('auto-update')).toBeNull()
+  })
+
+  it.each([
+    ['en', 'This change is an automatic one: new sources that the runs of the bot found. Updating by itself is off'],
+    ['uk', 'Ця зміна автоматична: нові джерела, які знайшли запуски бота. Самостійне оновлення вимкнено'],
+    [
+      'ru',
+      'Это изменение автоматическое: новые источники, которые нашли запуски бота. Самостоятельное обновление выключено'
+    ]
+  ] as const)(
+    'says in %s that the change that waits is an automatic one when the update by itself is off',
+    (locale, words) => {
+      renderIn(
+        locale,
+        <LibraryProfile
+          botId={BOT_ID}
+          initial={profile({ autoUpdate: false }, { differences: ['sources'], automatic: true, hiddenRuns: 1 })}
+        />
+      )
+
+      expect(screen.getByTestId('snapshot-automatic')).toHaveTextContent(words)
+      expect(screen.getByTestId('snapshot-hidden-runs')).toBeVisible()
+    }
+  )
+
+  it('says that a change by hand keeps the automatic ones with it while the update by itself is on, and says nothing when it is off', () => {
+    const { unmount } = renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({ autoUpdate: true }, { differences: ['sources', 'name'], automatic: false })}
+      />
+    )
+    expect(screen.getByTestId('snapshot-automatic')).toHaveTextContent(
+      'Updating by itself is on, but a change of yours waits for the button, and new sources that the bot found wait with it'
+    )
+    unmount()
+
+    const second = renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({ autoUpdate: false }, { differences: ['name'], automatic: false })}
+      />
+    )
+    expect(screen.queryByTestId('snapshot-automatic')).toBeNull()
+    second.unmount()
+
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({ autoUpdate: true }, { differences: ['sources'], automatic: true })}
+      />
+    )
+    expect(screen.getByTestId('snapshot-automatic')).toHaveTextContent('The library takes it by itself')
   })
 })
 

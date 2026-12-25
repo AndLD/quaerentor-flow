@@ -1,4 +1,5 @@
 export { BotsLibraryModule } from './bots-library.module.js'
+export { BotsLibraryRunnerModule } from './bots-library-runner.module.js'
 export { BOT_COPIER, BotCopier, COPY_FAILURE, type CopyFailure } from './application/bot-copier.js'
 export { copiedBotOf } from './application/copy-configuration.js'
 export { BOTS_LIBRARY, BotsLibrary, PROFILE_FAILURE, type ProfileFailure } from './application/bots-library.js'

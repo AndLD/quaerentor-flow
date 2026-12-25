@@ -1,3 +1,4 @@
+import { noFollower } from '../support/no-follower.js'
 import { MemoryBotKeys } from '../support/memory-bot-keys.js'
 import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { botConfigurationSchema, PUBLISHING_ACTION } from '@quaerentor/contracts'
@@ -157,7 +158,8 @@ describe('a resend of a post that reached no destination (I-110)', () => {
       new PrismaRunEraser(database),
       new RecordingNotifier(),
       new RewritePosts(bots, runKeysOf(userKeys), models, items, posts, sources, records, clock, log),
-      new FakeDigestOutlet()
+      new FakeDigestOutlet(),
+      noFollower
     )
   })
 
