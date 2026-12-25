@@ -148,7 +148,12 @@ export function PublishCard({
           <p data-testid="first-sources">{t('first.sourcesPublic')}</p>
           <p>{t('first.copy')}</p>
           <p>{t('first.preview')}</p>
-          <p data-selectable>{named ? t('first.named', { name: profile.authorName ?? '' }) : t('first.anonymous')}</p>
+          {/* A user with no name who is not anonymous is told by the author's own line below, and by the button that waits */}
+          {(named || profile.anonymous) && (
+            <p data-selectable data-testid="first-author">
+              {named ? t('first.named', { name: profile.authorName ?? '' }) : t('first.anonymous')}
+            </p>
+          )}
           {profile.reviewRequired && (
             <p className="font-medium" data-testid="first-review">
               {t('first.review')}
