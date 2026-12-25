@@ -32,6 +32,7 @@
     ["I-185", "I-187", "13.21", "25.5", "25.6", "25.7"],
     ["25.8", "25.10", "I-190", "I-191"],
     ["25.9"],
+    ["I-193", "I-194", "I-195"],
     ["10c"],
     ["11"],
     ["12"]
@@ -144,6 +145,9 @@
     "25.10": ["modules: library review"],
     "I-190": ["web: post template"],
     "I-191": ["web: bot page"],
-    "I-192": ["tooling: ci", "deploy"]
+    "I-192": ["tooling: ci", "deploy"],
+    "I-193": ["modules: bot copies"],
+    "I-194": ["modules: bot images"],
+    "I-195": ["web: e2e of publishing"]
   }
 }
