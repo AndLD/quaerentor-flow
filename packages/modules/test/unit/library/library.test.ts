@@ -137,16 +137,25 @@ describe("the runner's work for the library", () => {
     expect(store.entries.get('e1')).toMatchObject({ feedState: 'dead', failedChecks: 4 })
     expect(store.entries.get('e2')).toMatchObject({ feedState: 'answering', failedChecks: 0 })
     expect(warnings).toHaveLength(1)
-    // The reader of the feed is told that the source stopped, once, and the admins that a source is failing
+    // The reader of the feed is told that the source stopped, once, by the site of its address (the name was typed by another user, I-206), and the admins that a source is failing
     expect(notifier.told).toEqual([
       {
         userId: 'u1',
         kind: 'source.stopped',
-        params: { botId: 'b1', source: store.entries.get('e1')?.name },
+        params: { botId: 'b1', source: 'news.example' },
         key: expect.stringMatching(/^source\.stopped:b1:e1:\d{4}-\d\d-\d\d$/) as string
       }
     ])
     expect(notifier.raised.get('source-failing:e1')).toMatchObject({ kind: 'admin.source_failing' })
+  })
+
+  it('tells the reader who added a feed, or any reader once it is approved, the name of the feed (I-206)', async () => {
+    const silent = { answers: () => Promise.resolve(false) }
+    for (const own of [entry({ addedBy: 'u1', failedChecks: 2 }), entry({ visibility: 'approved', failedChecks: 2 })]) {
+      const notifier = new RecordingNotifier()
+      await new CheckFeeds(new MemoryLibrary(own) as unknown as LibraryRepository, silent, clock, log, notifier).check()
+      expect(notifier.told).toMatchObject([{ userId: 'u1', params: { source: 'News' } }])
+    }
   })
 
   it('ends the admins’ alarm once a feed answers again, and tells them nothing of a private one', async () => {

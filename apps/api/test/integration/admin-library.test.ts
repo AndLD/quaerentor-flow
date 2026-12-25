@@ -232,7 +232,7 @@ describe("the API's review of the library in the admin area", () => {
     // Three bots that are not copies suggest it, with the address of its site in place of the name that nobody read
     await bot()
     await bot()
-    expect(await nameFor(BOB)).toBe('chosen.example')
+    expect(await nameFor(BOB)).toBe('www.chosen.example')
     expect(await nameFor(ANN)).toBe(typed)
     const used = await call(REVIEWER, 'POST', '/admin/library/search', { search: 'chosen.example' })
     expect(adminLibraryListSchema.parse(used.body).entries).toMatchObject([{ id, bots: 5, suggested: true }])

@@ -104,17 +104,7 @@ describe('the shared library of sources in the store', () => {
     })
     expect(theirs.ok && theirs.value.id).not.toBe(own.value.id)
 
-    await library.useBy(ANN, bot(1), [own.value.id, shared.value.id])
-    await library.useBy(BEN, bot(2), [own.value.id, shared.value.id])
-    expect(await library.suggested()).toEqual([])
-    await library.useBy(BEN, bot(3), [shared.value.id])
-    expect(await database.libraryUse.count({ where: { entryId: own.value.id } })).toBe(1)
-    expect((await library.suggested()).map((entry) => [entry.id, entry.botsUsing])).toEqual([[shared.value.id, 3]])
-    expect((await library.visibleTo(BEN)).map((entry) => entry.id).sort()).toEqual(
-      [shared.value.id, theirs.ok ? theirs.value.id : ''].sort()
-    )
-
-    // The readers of a feed's entry are its bots with their users, deleted bots aside
+    // The bots are there before they use anything: a bot that is gone chose nothing
     for (const [n, userId] of [
       [1, ANN],
       [2, BEN],
@@ -129,6 +119,17 @@ describe('the shared library of sources in the store', () => {
         data: { id: bot(n), userId, name: 'News', state: 'active', version: 1, createdAt: at, updatedAt: at }
       })
     }
+    await library.useBy(ANN, bot(1), [own.value.id, shared.value.id])
+    await library.useBy(BEN, bot(2), [own.value.id, shared.value.id])
+    expect(await library.suggested()).toEqual([])
+    await library.useBy(BEN, bot(3), [shared.value.id])
+    expect(await database.libraryUse.count({ where: { entryId: own.value.id } })).toBe(1)
+    expect((await library.suggested()).map((entry) => [entry.id, entry.botsUsing])).toEqual([[shared.value.id, 3]])
+    expect((await library.visibleTo(BEN)).map((entry) => entry.id).sort()).toEqual(
+      [shared.value.id, theirs.ok ? theirs.value.id : ''].sort()
+    )
+
+    // The readers of a feed's entry are its bots with their users, deleted bots aside
     const readers = async (): Promise<string[]> =>
       (await new PrismaLibraryRepository(database).readersOf(shared.value.id)).map(
         ({ userId, botId }) => `${userId} ${botId}`
@@ -184,6 +185,12 @@ describe('the shared library of sources in the store', () => {
     expect(await database.botCopy.count()).toBe(2)
     expect(await counts()).toEqual([3, 1, 1])
     expect((await store.suggestible(1)).map(({ id }) => id)).toEqual([added.value.id])
+
+    // A deleted bot chose nothing any more, though its use stays among those that the privacy of a source counts
+    await database.bot.update({ where: { id: bot(4) }, data: { deletedAt: at } })
+    expect(await counts()).toEqual([3, 0, 0])
+    expect(await store.suggestible(1)).toEqual([])
+    await database.bot.update({ where: { id: bot(4) }, data: { deletedAt: null } })
   })
 
   it("gives a bot's set, those its runs found marked, and takes entries from it", async () => {
@@ -194,6 +201,16 @@ describe('the shared library of sources in the store', () => {
       private: true
     })
     if (!own.ok) throw new Error('the site was not added')
+    await database.user.upsert({
+      where: { id: ANN },
+      create: { id: ANN, language: 'en', timeZone: 'Europe/Kyiv', createdAt: at },
+      update: {}
+    })
+    await database.bot.upsert({
+      where: { id: bot(1) },
+      create: { id: bot(1), userId: ANN, name: 'Bot', state: 'active', version: 1, createdAt: at, updatedAt: at },
+      update: { deletedAt: null }
+    })
     const store = new PrismaLibraryRepository(database)
     await store.addUse(bot(1), own.value.id, at)
     await store.addUse(bot(1), own.value.id, at)
