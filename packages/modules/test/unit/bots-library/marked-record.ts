@@ -33,7 +33,7 @@ function marked(value: unknown, path: string, numbers: Map<number, string>): unk
 export function fullConfiguration(): Record<string, unknown> {
   const base = structuredClone(ownerConfiguration) as unknown as Record<string, unknown>
   const topics = base['topics'] as Record<string, unknown>[]
-  const economy = { ...topics[0], itemLimit: 4 }
+  const economy: Record<string, unknown> = { ...topics[0], itemLimit: 4 }
   topics[0] = economy
   const items = (economy['fixedItems'] ?? []) as Record<string, unknown>[]
   const api = items.find(({ kind }) => kind === 'api') as { requests: Record<string, unknown>[] } | undefined
