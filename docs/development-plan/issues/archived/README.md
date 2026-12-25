@@ -180,4 +180,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-190](./I-190.md) | Pick the icons of a bot's template from a list of emoji, instead of typing them | Unclassified | 3 | — |
 | [I-191](./I-191.md) | Rename a bot in its title, by a pencil beside it, instead of the form "Rename" | Unclassified | 2 | — |
 | [I-192](./I-192.md) | The checks of a pull request take about 20 minutes: run them in about 10, with no test dropped | Unclassified | 5 | — |
+| [I-196](./I-196.md) | Keep the secrets of a bot's data requests by name, and use them as variables anywhere in a request | Unclassified | 8 | — |
 <!-- issue-queue:end -->

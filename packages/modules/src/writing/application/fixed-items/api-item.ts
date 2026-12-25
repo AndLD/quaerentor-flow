@@ -1,6 +1,7 @@
 import type { DataRequestSpec } from '../../../search/index.js'
 import type { ApiFieldSettings, ApiRequestSettings } from '../../domain/fixed-item.js'
 import { valueAtPath, withRequestVariables } from '../../domain/fixed-item-values.js'
+import { holdsAny } from './secret-values.js'
 
 // How an API fixed item's requests are made and its answers read: the same for a run and for the test of the editor (12.14)
 
@@ -28,6 +29,10 @@ export function dataRequestOf(
   const fill = (text: string, encode?: (value: string) => string): string =>
     withRequestVariables(text, at, timeZone, secrets, encode)
   const url = new URL(fill(request.url, encodeURIComponent))
+  // The host and the credentials are named by the logs and the admin area: no value may be in them, however the address was written
+  if (holdsAny(`${url.hostname}\n${url.username}\n${url.password}`, Object.values(secrets))) {
+    throw new Error('a secret stands in the host of the address')
+  }
   for (const [name, value] of Object.entries(request.query)) url.searchParams.set(name, fill(value))
   return {
     method: request.method,

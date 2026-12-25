@@ -49,6 +49,24 @@ function specOf(
   }
 }
 
+/** What a field's reading shows, with no value of a secret in it: a value read from a decoded answer may be one that the masked text no longer shows. */
+function hiddenIn(
+  result: FixedItemTestResult['values'][number],
+  values: readonly string[]
+): FixedItemTestResult['values'][number] {
+  const { name, value, problem } = result
+  return {
+    name,
+    ...(value !== undefined && { value: hidden(value, values) }),
+    ...(problem !== undefined && {
+      problem: {
+        code: problem.code,
+        ...(problem.detail !== undefined && { detail: hidden(problem.detail, values) })
+      }
+    })
+  }
+}
+
 /**
  * The test of a fixed item's requests (product: data requests): each sent now as in a run, under the same guards, and counted against the
  * user's daily tests; the answer is shown, and the value each field picks. The secrets are those given with the test, since the API
@@ -76,6 +94,7 @@ export class FixedItemTests {
       if (answer === FIXED_ITEM_TEST_FAILURE.LimitReached) return failed(answer)
       answers.set(request.id, answer)
     }
+    const given = item.secrets.map((secret) => secret.value)
     const fields = item.fields.map(({ request, ...field }) => ({
       ...field,
       request: request ?? item.requests[0]?.id ?? ''
@@ -90,7 +109,7 @@ export class FixedItemTests {
             }
           : { requestId, cut: false, problem: answer.problem }
       ),
-      values: fields.map((field) => this.valueOf(field, answers.get(field.request)))
+      values: fields.map((field) => hiddenIn(this.valueOf(field, answers.get(field.request)), given))
     })
   }
 

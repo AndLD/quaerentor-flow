@@ -403,6 +403,27 @@ describe('the filling of the fixed items in the writing stage', () => {
       expect(result.failed).toEqual([{ itemId: 'nbu-rates', reason: 'the address of "usd" cannot be read' }])
     })
 
+    it('keeps no part of a long value in the reason, when it is echoed in a field that a check cuts or refuses', async () => {
+      const long = 'k'.repeat(60)
+      const item = anApiFixedItem('https://api.test', {
+        requests: [
+          { id: 'usd', method: 'GET', url: 'https://api.test/rates', query: { key: '{secret:KEY}' }, headers: {} }
+        ],
+        fields: [{ name: 'USD', request: 'usd', path: '$.rate', type: FieldType.Number, decimalComma: false }],
+        text: '{USD}'
+      })
+      const warnings: unknown[] = []
+      const result = await new FillFixedItems(
+        new ScriptedRequests({ 'https://api.test/': `{"rate": "${long}"}` }),
+        headers({ KEY: long }),
+        new FakeLanguageModel(),
+        new MemoryFixedItemRecords(),
+        { ...logger, warn: (...parts) => warnings.push(parts) }
+      ).fill([item], bot())
+      expect(JSON.stringify([result, warnings])).not.toContain('kkkkkkkk')
+      expect(result.failed[0]?.reason).toBe('{USD}: the answer repeats a secret of the bot')
+    })
+
     it('is not read again when its value holds a variable', async () => {
       const { requests, outcome } = fillWith(rates, { KEY: '{secret:OTHER}', OTHER: 'other-value' })
       await outcome

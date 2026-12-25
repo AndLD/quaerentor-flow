@@ -9,7 +9,7 @@ import { MAX_REQUEST_SECRETS, SECRET_NAME } from './schema-parts.js'
 const secretValue = z
   .string()
   .trim()
-  .min(1, 'must not be empty')
+  .min(8, 'must be at least 8 characters')
   .max(1000, 'must be at most 1000 characters')
   .regex(/^[\x20-\x7e]+$/, 'must be one line of Latin letters, digits and signs')
 

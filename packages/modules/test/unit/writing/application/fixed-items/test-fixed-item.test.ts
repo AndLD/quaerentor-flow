@@ -125,6 +125,29 @@ describe('the test of a fixed item', () => {
     expect(JSON.stringify(failedAnswer)).not.toContain(value)
   })
 
+  it('hides a value that a decoded answer shows in a field, in the forms a form, JSON and HTML write it in, in either case', async () => {
+    const value = "Ab(c)!'~&<d>"
+    answer = () =>
+      JSON.stringify({
+        raw: value,
+        form: 'Ab%28c%29%21%27~%26%3Cd%3E',
+        unicode: '\\u0041b',
+        html: 'AB(C)!&#39;~&amp;&lt;D&gt;'
+      })
+    const result = await tests.test(
+      OWNER,
+      'bot',
+      item(
+        [{ url: 'https://api.example.com/x?k={secret:KEY}' }],
+        [field('A', { path: '$.raw' }), field('B', { path: '$.html' })],
+        [{ name: 'KEY', value }]
+      )
+    )
+    expect(JSON.stringify(result)).not.toContain('Ab(c)')
+    expect(JSON.stringify(result).toLowerCase()).not.toContain('ab(c)')
+    expect(result.ok && result.value.values.map((one) => one.value)).toEqual(['••••', '••••'])
+  })
+
   it('reads a page by a selector, cuts a long answer and says that a path needs JSON', async () => {
     answer = () => `<p class="rate">41</p>${'x'.repeat(SHOWN_ANSWER_LENGTH)}`
     const result = await tests.test(

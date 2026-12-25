@@ -46,7 +46,8 @@ const DATE_TOKEN = /yyyy|yy|MM|dd/g
 const VARIABLE = /\{([^{}]*)\}/g
 
 /** The name of a secret of a bot's data requests (I-196): letters, digits and underscores, starting with a letter. */
-export const SECRET_NAME = /^[A-Za-z][A-Za-z0-9_]{0,39}$/
+export const SECRET_NAME =
+  /^(?!(?:constructor|prototype|toString|valueOf|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toLocaleString)$)[A-Za-z][A-Za-z0-9_]{0,39}$/
 /** The most secrets one bot keeps. */
 export const MAX_REQUEST_SECRETS = 20
 

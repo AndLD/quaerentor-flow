@@ -42,16 +42,24 @@ function isHttps(value: string, context: z.RefinementCtx): void {
 /** An address with its variables, which, once they are replaced, is HTTPS. */
 const address = withDates.superRefine(isHttps)
 
-/** The part of an address up to its path: its scheme, its credentials and its host. */
-const AUTHORITY_WITH_SECRET = /^https:\/\/[^/?#]*\{secret:/i
+/** What stands for a secret while an address is parsed to see where it lands: a word no host of the service's users is made of. */
+const MARKER = 'zzsecretmarkerzz'
 
 /**
- * The address of a request: its variables may be secrets too, but not in its host or its credentials, which the logs and the admin area name
- * (the domains that the users' requests call).
+ * The address of a request: its variables may be secrets too, but not where the address puts its host or its credentials, which the logs and the
+ * admin area name (the domains that the users' requests call). The address is read as the URL parser reads it, with a marker in the place of
+ * each secret, so that no way of writing the scheme or the slashes hides one there.
  */
 const requestAddress = withVariables.superRefine(isHttps).superRefine((value, context) => {
-  if (AUTHORITY_WITH_SECRET.test(value)) {
-    context.addIssue({ code: 'custom', message: 'must not hold a {secret:NAME} before the first / of its path' })
+  const marked = withDatesOfExample(value.replace(/\{secret:[^{}]*\}/g, MARKER))
+  const parsed = URL.parse(marked)
+  const inAuthority =
+    parsed !== null && `${parsed.hostname}\n${parsed.username}\n${parsed.password}`.toLowerCase().includes(MARKER)
+  if (value.includes('{secret:') && (inAuthority || !/^https:\/\/[^/\\\s]/i.test(value))) {
+    context.addIssue({
+      code: 'custom',
+      message: 'must not hold a {secret:NAME} in its host, and must start with https://'
+    })
   }
 })
 

@@ -43,7 +43,7 @@ describe('the public view of a bot (task 25.1)', () => {
     )
     const view = JSON.stringify(publicBotOf(record))
     for (const field of hidden) expect(view).not.toContain(`configuration.${field}`)
-    for (const marker of ['channel', 'fixedItems', 'headers', 'secretHeaders', 'requests', 'url', 'mode']) {
+    for (const marker of ['channel', 'fixedItems', 'headers', 'requests', 'url', 'mode']) {
       expect(stored).toContain(marker)
       expect(view).not.toMatch(new RegExp(`configuration\\.[^"]*\\.${marker}(\\.|>)`))
     }

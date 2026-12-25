@@ -73,6 +73,7 @@ export function ItemsForm({
     <form
       ref={formRef}
       noValidate
+      method="post"
       className="grid gap-6"
       onSubmit={(event) => {
         event.preventDefault()

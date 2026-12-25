@@ -462,13 +462,17 @@ describe('a fixed item', () => {
       'requests.0.query.token: has {secret:1bad}; a variable is {date:<format>} of yyyy, yy, MM and dd, or {secret:NAME} of a secret of the bot'
     ])
     expect(itemProblems({ ...item, requests: [{ ...request, headers: { 'X-A': '{key}' } }] })).toHaveLength(1)
-    const hostIssue = 'requests.0.url: must not hold a {secret:NAME} before the first / of its path'
+    const hostIssue = 'requests.0.url: must not hold a {secret:NAME} in its host, and must start with https://'
     for (const url of [
       'https://{secret:HOST}.example.com/',
       'https://user:{secret:PASS}@example.com/',
-      'https://example.com{secret:A}/'
+      'https://example.com{secret:A}/',
+      'https:///{secret:K}.evil.com/',
+      'https:/{secret:K}.evil.com/',
+      'https:\\\\{secret:K}.evil.com/',
+      ' https://{secret:K}.evil.com/'
     ]) {
-      expect(itemProblems({ ...item, requests: [{ ...request, url }] })).toEqual([hostIssue])
+      expect(itemProblems({ ...item, requests: [{ ...request, url }] })).toContain(hostIssue)
     }
     expect(itemProblems({ ...item, requests: [{ ...request, secretHeaders: ['X-Key'] }] })).toEqual([
       'requests.0: Unrecognized key: "secretHeaders"'

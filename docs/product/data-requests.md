@@ -20,7 +20,7 @@ A user fills a **fixed item** of a bot with a request of their own to an outside
 A key of an outside API is a **secret of the bot**: a name with a value, kept apart from the bot's settings.
 
 - The secrets are listed on the page of the bot's fixed items, each with where it is used. A value is kept encrypted, as a bot's token is, shown only by a masked
-  hint, never read back, and can be replaced or taken away. Only the data requests use the secrets, and a bot keeps at most 20.
+  hint, never read back (a value is at least 8 characters), and can be replaced or taken away. Only the data requests use the secrets, and a bot keeps at most 20.
 - A request uses a secret by a variable, **`{secret:NAME}`**, in the form of the date's `{date:yyyyMMdd}`: it stands in any part of the request that the
   user edits, the address, the query, a header or the body (not in the address's host, which the logs and the admin area name, nor in the item's link, which a post shows). The
   editor tells at once a name that has no value and takes the value there.

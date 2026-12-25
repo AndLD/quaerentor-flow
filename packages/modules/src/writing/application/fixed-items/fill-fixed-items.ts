@@ -144,6 +144,10 @@ export class FillFixedItems {
       if (raw.value === undefined) {
         throw new FieldFailed(`the answer of "${field.request}" has nothing at ${placeOf(field)} for {${field.name}}`)
       }
+      // Before the value is checked and cut, which would leave a part of it in the reason of a failure
+      if (holdsAny(typeof raw.value === 'string' ? raw.value : JSON.stringify(raw.value), opened)) {
+        throw new FieldFailed(`{${field.name}}: the answer repeats a secret of the bot`)
+      }
       return raw.value
     })
     // What the post shows never holds a secret, also when the outside service sent it back in its answer
