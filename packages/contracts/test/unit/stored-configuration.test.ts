@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { botConfigurationSchema, readStoredConfiguration } from '../../src/index.js'
+import { botConfigurationSchema, legacySecretName, readStoredConfiguration } from '../../src/index.js'
 
 type Json = Record<string, unknown>
 
@@ -98,5 +98,29 @@ describe('reading the settings of a bot that the store holds (I-179)', () => {
     readStoredConfiguration(newer)
 
     expect(newer).toEqual(before)
+  })
+})
+
+describe('reading the requests that an older version stored with secret headers (I-196)', () => {
+  it('reads each secret header as a header whose value is a variable of a secret named for it', () => {
+    const older = stored((configuration) => {
+      const topic = (configuration['topics'] as Json[])[0] as Json
+      const item = (topic['fixedItems'] as Json[]).find((one) => one['kind'] === 'api') as Json
+      for (const request of item['requests'] as Json[]) {
+        request['headers'] = { Accept: 'text/html' }
+        request['secretHeaders'] = ['X-Api-Key', '1st-key']
+      }
+    })
+    const reading = readStoredConfiguration(older)
+    expect(reading).toMatchObject({ readable: true, ignored: [] })
+    const topic = reading.readable ? reading.configuration.topics[0] : undefined
+    const item = topic?.fixedItems.find((one) => one.kind === 'api')
+    expect(item?.kind === 'api' ? item.requests[0]?.headers : undefined).toEqual({
+      Accept: 'text/html',
+      'X-Api-Key': '{secret:X_API_KEY}',
+      '1st-key': '{secret:H_1ST_KEY}'
+    })
+    expect(JSON.stringify(reading)).not.toContain('secretHeaders')
+    expect(legacySecretName('x-api-key')).toBe('X_API_KEY')
   })
 })

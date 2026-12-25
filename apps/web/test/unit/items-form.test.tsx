@@ -14,7 +14,7 @@ const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), pr
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots', useRouter: () => mockRouter }))
 
 const SAVE = `PUT /api/bots/${BOT_ID}`
-const SECRET = `PUT /api/bots/${BOT_ID}/request-secrets`
+const SECRET = `PUT /api/bots/${BOT_ID}/request-secrets/API_KEY`
 const TEST = `POST /api/bots/${BOT_ID}/fixed-item-tests`
 
 const type = (label: string | RegExp, value: string, index = 0): void => {
@@ -28,9 +28,9 @@ const form = (itemLimit: number | 'unlimited' = 5): JSX.Element => (
   <ItemsForm bot={richBot} itemLimit={itemLimit} savedSecrets={[]} />
 )
 
-const secret = { name: 'x/main/x-key', hint: '…1234', updatedAt: '2026-12-16T10:00:00.000Z' }
+const secret = { name: 'API_KEY', hint: '…1234', updatedAt: '2026-12-16T10:00:00.000Z' }
 
-/** Adds an item filled by a request to the first topic and fills it, with a header that holds a key. */
+/** Adds an item filled by a request to the first topic and fills it, with a header that holds a secret. */
 function fillItem(): void {
   press('Add an item filled by a request')
   fillFirst()
@@ -47,8 +47,8 @@ function fillFirst(): void {
   type('JSON path', '$.rate')
   press('Edit request 1')
   type('Address', 'https://api.example.com/')
-  type('Headers that hold a key, one name per line', 'X-Key')
-  type('Key for X-Key', 'a-key-1234')
+  type('Headers, one Name: value per line', 'X-Key: {secret:API_KEY}')
+  type('Value of API_KEY', 'a-key-1234')
 }
 
 /** Confirms the removal that the press of a remove button asked for. */
@@ -82,8 +82,7 @@ const botWithQuote = (quote: Record<string, unknown> = {}): typeof richBot => ({
                     method: 'GET' as const,
                     url: 'https://api.example.com/',
                     query: {},
-                    headers: {},
-                    secretHeaders: ['X-Key']
+                    headers: { 'X-Key': '{secret:API_KEY}' }
                   }
                 ],
                 fields: [{ name: 'USD', type: 'text' as const, selector: '.rate' }],
@@ -97,30 +96,139 @@ const botWithQuote = (quote: Record<string, unknown> = {}): typeof richBot => ({
 })
 
 describe('the form of the fixed items', () => {
-  it('saves a new item, then the key of its header', async () => {
-    const asked = stubApi({
-      [SAVE]: () => json({ ...richBot, version: 4 }),
-      [SECRET]: () => json(secret)
-    })
+  it('saves a new item with the name of its secret and never its value, and the value apart, at once', async () => {
+    const asked = stubApi({ [SAVE]: () => json({ ...richBot, version: 4 }), [SECRET]: () => json(secret) })
     renderIn('en', form())
 
     fillItem()
-    press('Save')
+    press('Save the value')
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]).toMatchObject({ method: 'PUT', path: `/api/bots/${BOT_ID}/request-secrets/API_KEY` })
+    expect(asked[0]?.body).toEqual({ value: 'a-key-1234' })
+    expect((await screen.findAllByText(/Saved: …1234/)).length).toBeGreaterThan(0)
 
+    press('Save')
     await waitFor(() => {
       expect(asked).toHaveLength(2)
     })
-    expect(asked[1]?.body).toMatchObject({ header: 'X-Key', value: 'a-key-1234', requestId: 'main' })
+    expect(JSON.stringify(asked[1]?.body)).toContain('{secret:API_KEY}')
+    expect(JSON.stringify(asked[1]?.body)).not.toContain('a-key-1234')
   })
 
-  it('says why a key was not saved', async () => {
-    stubApi({ [SAVE]: () => json(richBot), [SECRET]: () => refusal('provider_unavailable', 503) })
+  it('tells at once a secret that no value is saved for, and takes the value in the request that uses it', async () => {
+    stubApi({ [SECRET]: () => json(secret) })
+    renderIn('en', <ItemsForm bot={botWithQuote()} itemLimit={5} savedSecrets={[]} />)
+
+    expect(screen.getAllByText(/No value is saved for API_KEY/).length).toBeGreaterThan(0)
+    press('Edit request 1')
+    expect(screen.getByText(/This request needs a value for API_KEY/)).toBeInTheDocument()
+    type('Value of API_KEY', 'a-key-1234', 1)
+    press('Save the value', 1)
+
+    await waitFor(() => {
+      expect(screen.queryByText(/No value is saved for API_KEY/)).not.toBeInTheDocument()
+    })
+    expect(screen.getAllByText(/Saved: …1234/).length).toBeGreaterThan(0)
+  })
+
+  it('saves a value by Enter in its field, says when the network is down, and never sends the form of the settings', async () => {
+    const asked = stubApi({})
     renderIn('en', form())
 
     fillItem()
-    press('Save')
+    const field = screen.getAllByLabelText('Value of API_KEY')[0] as HTMLElement
+    fireEvent.keyDown(field, { key: 'Enter' })
+    fireEvent.keyDown(field, { key: 'a' })
 
     expect(await screen.findByRole('alert')).toBeVisible()
+    expect(asked.map((one) => one.method)).toEqual(['PUT'])
+    expect(asked[0]?.path).toBe(`/api/bots/${BOT_ID}/request-secrets/API_KEY`)
+  })
+
+  it('keeps a secret that the API says a request uses, and says so when the network is down for a removal or an addition', async () => {
+    stubApi({ [`DELETE /api/bots/${BOT_ID}/request-secrets/OLD_KEY`]: () => refusal('request_secret_in_use', 409) })
+    renderIn('en', <ItemsForm bot={richBot} itemLimit={5} savedSecrets={[{ ...secret, name: 'OLD_KEY' }]} />)
+
+    press('Remove OLD_KEY')
+    expect(await screen.findByRole('alert')).toHaveTextContent('still uses this secret')
+    expect(screen.getByText('{secret:OLD_KEY}')).toBeInTheDocument()
+
+    stubApi({})
+    press('Remove OLD_KEY')
+    await waitFor(() => {
+      expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
+    })
+    type('Name', 'NEW_KEY')
+    type(/Value of NEW_KEY/, 'a-key-1234')
+    fireEvent.keyDown(screen.getByLabelText(/Value of NEW_KEY/), { key: 'Enter' })
+    fireEvent.keyDown(screen.getByLabelText('Name'), { key: 'Enter' })
+    await waitFor(() => {
+      expect(screen.getAllByRole('alert').length).toBeGreaterThan(1)
+    })
+  })
+
+  it('says why a new secret was refused, and ignores the other keys of its fields', async () => {
+    stubApi({ [`PUT /api/bots/${BOT_ID}/request-secrets/NEW_KEY`]: () => refusal('request_secret_limit', 409) })
+    renderIn('en', form())
+
+    type('Name', 'NEW_KEY')
+    type(/Value of NEW_KEY/, 'a-key-1234')
+    fireEvent.keyDown(screen.getByLabelText('Name'), { key: 'a' })
+    fireEvent.keyDown(screen.getByLabelText(/Value of NEW_KEY/), { key: 'a' })
+    press('Add the secret')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('20 secrets')
+  })
+
+  it('says why a value was not saved', async () => {
+    stubApi({ [SECRET]: () => refusal('request_secret_limit', 409) })
+    renderIn('en', form())
+
+    fillItem()
+    press('Save the value')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('20 secrets')
+  })
+
+  it('adds a secret by its name, and refuses a name that is not one before it asks', async () => {
+    const asked = stubApi({
+      [`PUT /api/bots/${BOT_ID}/request-secrets/NEW_KEY`]: () => json({ ...secret, name: 'NEW_KEY' })
+    })
+    renderIn('en', form())
+
+    type('Name', 'new key')
+    type(/Value of/, 'a-key-1234')
+    press('Add the secret')
+    expect(await screen.findByRole('alert')).toBeVisible()
+    expect(asked).toHaveLength(0)
+
+    type('Name', 'NEW_KEY')
+    press('Add the secret')
+
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
+    expect(asked[0]?.body).toEqual({ value: 'a-key-1234' })
+    expect(await screen.findByText('{secret:NEW_KEY}')).toBeInTheDocument()
+  })
+
+  it('takes away a secret that no request uses, and keeps the one that a request uses', async () => {
+    const asked = stubApi({ [`DELETE /api/bots/${BOT_ID}/request-secrets/OLD_KEY`]: () => json({ deleted: true }) })
+    const used = { ...secret, name: 'API_KEY' }
+    const old = { ...secret, name: 'OLD_KEY' }
+    renderIn('en', <ItemsForm bot={botWithQuote()} itemLimit={5} savedSecrets={[used, old]} />)
+
+    expect(screen.getByRole('button', { name: 'Remove API_KEY' })).toBeDisabled()
+    expect(screen.getByText(/Used by Energy: item 1, request 1/)).toBeInTheDocument()
+    expect(screen.getByText('No request uses it.')).toBeInTheDocument()
+    press('Remove OLD_KEY')
+
+    await waitFor(() => {
+      expect(screen.queryByText('{secret:OLD_KEY}')).not.toBeInTheDocument()
+    })
+    expect(asked).toHaveLength(1)
   })
 
   it('shows what is wrong, sends nothing, and stops at the limit of the plan', () => {
@@ -230,12 +338,12 @@ describe('the form of the fixed items', () => {
 
   it('shows a saved key by its hint, and edits a saved item of requests with its sources', async () => {
     const asked = stubApi({ [SAVE]: () => json(richBot), [SECRET]: () => json(secret) })
-    const hint = { name: 'quote/main/x-key', hint: '…9999', updatedAt: secret.updatedAt }
+    const hint = { name: 'API_KEY', hint: '…9999', updatedAt: secret.updatedAt }
     const bot = botWithQuote()
     renderIn('en', <ItemsForm bot={bot} itemLimit={5} savedSecrets={[hint]} />)
 
     press('Edit request 1')
-    expect(screen.getByText(/Saved: …9999/)).toBeInTheDocument()
+    expect(screen.getAllByText(/Saved: …9999/).length).toBeGreaterThan(0)
     press('Edit value 1')
     expect(screen.getByLabelText('Selector of a page')).toHaveValue('.rate')
     type('Link of the source', 'https://example.com/day')
@@ -283,8 +391,7 @@ describe('the form of the fixed items', () => {
           method: 'GET' as const,
           url: 'https://user:pass@api.example.com/NBUStatService/v1/statdirectory/exchange?key=SECRET-KEY',
           query: {},
-          headers: { 'X-Token': 'HEADER-VALUE' },
-          secretHeaders: ['X-Key']
+          headers: { 'X-Token': 'HEADER-VALUE' }
         }
       ],
       fields: [
@@ -349,10 +456,9 @@ describe('the form of the fixed items', () => {
           method: 'GET' as const,
           url: 'http://insecure.example/',
           query: {},
-          headers: {},
-          secretHeaders: []
+          headers: {}
         },
-        { id: 'two', method: 'GET' as const, url: 'https://ok.example/', query: {}, headers: {}, secretHeaders: [] }
+        { id: 'two', method: 'GET' as const, url: 'https://ok.example/', query: {}, headers: {} }
       ],
       fields: [{ name: 'USD', type: 'text' as const, selector: '.rate', request: 'main' }]
     })

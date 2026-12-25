@@ -3,7 +3,7 @@ import { SecretRefused, type SecretCipher, type SecretPlace } from '@quaerentor/
 import { apiKeyPlace, botKeyPlace } from '../../src/accounts/application/api-keys.js'
 import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
 import { PrismaBotKeyRepository } from '../../src/accounts/infrastructure/prisma-bot-key-repository.js'
-import { requestSecretName, requestSecretPlace, tokenPlace } from '../../src/bots/application/token-place.js'
+import { requestSecretPlace, tokenPlace } from '../../src/bots/application/token-place.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
 import { PrismaRequestSecretRepository } from '../../src/bots/infrastructure/prisma-request-secret-repository.js'
@@ -91,8 +91,8 @@ describe('the job that moves the stored secrets to a new key pair', () => {
         at
       })
     }
-    for (const header of ['x-api-key', 'authorization']) {
-      const name = requestSecretName('fixed', 'r1', header)
+    for (const header of ['X_API_KEY', 'AUTHORIZATION']) {
+      const name = header
       await requests.save({
         botId: BOT,
         name,

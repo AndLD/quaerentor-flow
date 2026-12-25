@@ -1,8 +1,8 @@
+import { secretNamesOfRequest } from '@quaerentor/contracts'
 import { createTimeWindow, type Logger, type ItemCandidate, type TimeWindow } from '@quaerentor/kernel'
 import { DataRequestFailed, DataRequestRefused, type DataRequestSpec, SearchFailed } from '../../../search/index.js'
 import {
   type ApiFixedItemSettings,
-  type ApiRequestSettings,
   type FieldSettings,
   type FilledFixedItem,
   FixedItemKind,
@@ -17,6 +17,7 @@ import type { LanguageModel } from '../language-model.js'
 import type { LanguagePack } from '../../domain/language-pack.js'
 import { fixedItemInput, fixedItemInstruction } from '../prompts.js'
 import { dataRequestOf, placeOf, rawValueOf } from './api-item.js'
+import { hidden, holdsAny } from './secret-values.js'
 import { fixedItemAnswerSchema } from './fixed-item-answer.js'
 import type { FixedItemOutcome, FixedItemRecords } from './fixed-item-records.js'
 
@@ -26,9 +27,9 @@ export interface FixedItemRequests {
   textAt(html: string, selector: string): string | undefined
 }
 
-/** The secret headers of a bot's data requests, opened in the runner (the bots module's `BotSecrets`). */
-export interface FixedItemHeaders {
-  headerOf(botId: string, itemId: string, requestId: string, header: string): Promise<string | null>
+/** The secrets of a bot's data requests, opened in the runner (the bots module's `BotSecrets`). */
+export interface FixedItemSecrets {
+  secretOf(botId: string, name: string): Promise<string | null>
 }
 
 /** The search of a fixed item filled from a search: the bot's enabled sources, or those the item names. */
@@ -61,14 +62,14 @@ class FieldFailed extends Error {}
 
 /**
  * Fills a run's fixed items (0.1.0's task 8.6 and 8.7, in the runner by 11.10): each item due on the post's day in the bot's time zone, an
- * API item by its data requests (each sent once, under the guards, with its secret headers opened only here) and a search item by its own
+ * API item by its data requests (each sent once, under the guards, with the secrets they use opened only here) and a search item by its own
  * search and the model. An item that cannot be filled is left out with its reason, and the post goes out without it. What a run made of
  * each item is recorded as soon as it is known, and a later try of the stage uses the records, so a run sends an item's requests once.
  */
 export class FillFixedItems {
   constructor(
     private readonly requests: FixedItemRequests,
-    private readonly headers: FixedItemHeaders,
+    private readonly secrets: FixedItemSecrets,
     private readonly model: LanguageModel,
     private readonly records: FixedItemRecords,
     private readonly log: Logger
@@ -107,28 +108,35 @@ export class FillFixedItems {
   }
 
   private async fillOne(item: FixedItemSettings, bot: FixedItemsOfBot): Promise<FixedItemOutcome> {
+    // The values opened for this item, so that nothing written of it can hold one
+    const opened: string[] = []
     try {
       return {
-        filled: item.kind === FixedItemKind.Api ? await this.fromApi(item, bot) : await this.fromSearch(item, bot)
+        filled:
+          item.kind === FixedItemKind.Api ? await this.fromApi(item, bot, opened) : await this.fromSearch(item, bot)
       }
     } catch (error) {
-      const reason = reasonOf(error)
-      if (reason === undefined) throw error
+      const found = reasonOf(error)
+      if (found === undefined) throw error
+      const reason = hidden(found, opened)
       this.log.warn({ botId: bot.botId, fixedItem: item.id, reason }, 'a fixed item was left out')
       return { failed: { itemId: item.id, reason } }
     }
   }
 
-  private async fromApi(item: ApiFixedItemSettings, bot: FixedItemsOfBot): Promise<FilledFixedItem> {
+  private async fromApi(item: ApiFixedItemSettings, bot: FixedItemsOfBot, opened: string[]): Promise<FilledFixedItem> {
+    // Every request is made ready before any is sent, so that a secret with no value stops the item before it sends any request
+    const values = await this.secretsOf(item, bot, opened)
+    const specs = item.requests.map((request) => specOf(request, bot, values))
     const answers = new Map(
       await Promise.all(
-        item.requests.map(async (request) => {
-          const { body } = await this.requests.fetch(await this.specOf(item, request, bot))
+        item.requests.map(async (request, index) => {
+          const { body } = await this.requests.fetch(specs[index] as DataRequestSpec)
           return [request.id, body] as const
         })
       )
     )
-    const values = valuesOf(item.fields, (field) => {
+    const fieldValues = valuesOf(item.fields, (field) => {
       const raw = rawValueOf(field, answers.get(field.request) ?? '', (html, selector) =>
         this.requests.textAt(html, selector)
       )
@@ -136,30 +144,43 @@ export class FillFixedItems {
       if (raw.value === undefined) {
         throw new FieldFailed(`the answer of "${field.request}" has nothing at ${placeOf(field)} for {${field.name}}`)
       }
+      // Before the value is checked and cut, which would leave a part of it in the reason of a failure
+      if (holdsAny(typeof raw.value === 'string' ? raw.value : JSON.stringify(raw.value), opened)) {
+        throw new FieldFailed(`{${field.name}}: the answer repeats a secret of the bot`)
+      }
       return raw.value
     })
+    // What the post shows never holds a secret, also when the outside service sent it back in its answer
+    for (const [name, value] of fieldValues) {
+      if (holdsAny(value.text, opened)) throw new FieldFailed(`{${name}}: the answer repeats a secret of the bot`)
+    }
     return {
       ...shownOf(item),
-      text: filledText(item.text, values),
+      text: filledText(item.text, fieldValues),
       link: withVariables(item.link, bot.at, bot.timeZone, encodeURIComponent),
       label: item.label
     }
   }
 
-  /** A request of an item for the run's post, its secret headers opened. */
-  private async specOf(
+  /** The values of the secrets that the item's requests use, opened here; those that have none fail the item, all by name. */
+  private async secretsOf(
     item: ApiFixedItemSettings,
-    request: ApiRequestSettings,
-    bot: FixedItemsOfBot
-  ): Promise<DataRequestSpec> {
-    const secret = await Promise.all(
-      request.secretHeaders.map(async (header) => {
-        const value = await this.headers.headerOf(bot.botId, item.id, request.id, header)
-        if (value === null) throw new FieldFailed(`the key of the header ${header} of "${request.id}" is not set`)
-        return [header, value] as const
-      })
-    )
-    return dataRequestOf(request, bot, Object.fromEntries(secret))
+    bot: FixedItemsOfBot,
+    opened: string[]
+  ): Promise<Record<string, string>> {
+    const values: Record<string, string> = {}
+    const missing: string[] = []
+    for (const name of new Set(item.requests.flatMap((request) => secretNamesOfRequest(request)))) {
+      const value = await this.secrets.secretOf(bot.botId, name)
+      if (value === null) {
+        missing.push(name)
+      } else {
+        values[name] = value
+        opened.push(value)
+      }
+    }
+    if (missing.length > 0) throw new FieldFailed(`no value is set for the secret ${missing.join(', ')}`)
+    return values
   }
 
   private async fromSearch(item: SearchFixedItemSettings, bot: FixedItemsOfBot): Promise<FilledFixedItem> {
@@ -207,6 +228,19 @@ function valuesOf<Field extends FieldSettings>(
     )
   }
   return values
+}
+
+/** A request for the run's post; one whose address cannot be read leaves the item out, and no text of the error, which may quote the address, is kept. */
+function specOf(
+  request: ApiFixedItemSettings['requests'][number],
+  bot: FixedItemsOfBot,
+  secrets: Readonly<Record<string, string>>
+): DataRequestSpec {
+  try {
+    return dataRequestOf(request, bot, secrets)
+  } catch {
+    throw new FieldFailed(`the address of "${request.id}" cannot be read`)
+  }
 }
 
 /** Why an item was left out, for the failures that leave it out; nothing for those that fail the stage (the store, a bug). */

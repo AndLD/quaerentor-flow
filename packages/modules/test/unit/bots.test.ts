@@ -72,6 +72,7 @@ import { NotificationsRunnerModule } from '../../src/notifications/index.js'
 import { RUNS, Runs, RunsModule, RunsRunnerModule } from '../../src/runs/index.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
 import { LARGE_LIMITS, largeLimits } from '../support/plans/no-limits.js'
+import { NO_BOT_DRAFTS } from '../support/no-bot-drafts.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -234,7 +235,7 @@ describe('a feed address over HTTP', () => {
       new BotsController(
         bots,
         new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
-        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
         NO_COPIES,
         NO_IMAGES
       ).create(ANN, { name: 'News', configuration: withFeeds(OLD) })
@@ -354,7 +355,7 @@ describe('the controller of the bots', () => {
     const controller = new BotsController(
       bots,
       new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
-      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
       NO_COPIES,
       { discardOf: (botId) => Promise.resolve(void discarded.push(botId)) }
     )

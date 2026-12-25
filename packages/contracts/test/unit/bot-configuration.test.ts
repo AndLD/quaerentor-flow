@@ -18,7 +18,9 @@ import {
   maintenanceQueue,
   runsQueue,
   stageQueue,
-  updateBotSchema
+  updateBotSchema,
+  secretNamesOfRequest,
+  secretUsesOf
 } from '../../src/index.js'
 import { domain } from '../../src/bots/schema-parts.js'
 import { botSourcesSchema } from '../../src/bots/sources-schema.js'
@@ -406,8 +408,7 @@ describe('a fixed item', () => {
     const request = {
       id: 'main',
       url: 'https://example.com/',
-      headers: { Accept: 'text/html' },
-      secretHeaders: ['X-Key']
+      headers: { Accept: 'text/html', 'X-Key': '{secret:API_KEY}' }
     }
     const field = { name: 'rate', type: 'text' }
     const item = { ...apiItem(), text: '{rate}', requests: [request], fields: [{ ...field, selector: 'b.price' }] }
@@ -415,7 +416,7 @@ describe('a fixed item', () => {
     expect(
       itemProblems({
         ...item,
-        requests: [{ ...request, headers: { Host: 'a', 'x-key': 'b', 'a b': 'c' } }]
+        requests: [{ ...request, headers: { Host: 'a', 'X-Key': 'b', 'x-key': 'd', 'a b': 'c' } }]
       })
     ).toEqual([
       'requests.0.headers.Host: is a header the service sets itself',
@@ -435,6 +436,54 @@ describe('a fixed item', () => {
       'fields.0.path: must have either a JSON path or a selector of a page',
       'fields.1.path: must have either a JSON path or a selector of a page'
     ])
+  })
+
+  it('takes {secret:NAME} in the address, the query, a header and the body of a request, and nowhere else (I-196)', () => {
+    const request = {
+      id: 'main',
+      method: 'POST',
+      url: 'https://example.com/{secret:PATH_KEY}/rate?on={date:yyyyMMdd}',
+      query: { token: '{secret:API_KEY}' },
+      body: { key: '{secret:API_KEY}', on: '{date:yyyy}' },
+      headers: { Authorization: 'Bearer {secret:API_KEY}' }
+    }
+    const field = { name: 'rate', type: 'text', path: '$.rate' }
+    const item = { ...apiItem(), text: '{rate}', requests: [request], fields: [field] }
+    expect(itemProblems(item)).toEqual([])
+    expect(secretNamesOfRequest(request as never)).toEqual(['PATH_KEY', 'API_KEY'])
+    expect(secretUsesOf({ topics: [{ fixedItems: [item as never] }] })).toEqual([
+      { name: 'PATH_KEY', itemId: 'nbu-rates', requestId: 'main' },
+      { name: 'API_KEY', itemId: 'nbu-rates', requestId: 'main' }
+    ])
+    expect(itemProblems({ ...item, link: 'https://example.com/{secret:API_KEY}' })).toEqual([
+      'link: has {secret:API_KEY}; a variable is {date:<format>} of yyyy, yy, MM and dd'
+    ])
+    expect(itemProblems({ ...item, requests: [{ ...request, query: { token: '{secret:1bad}' } }] })).toEqual([
+      'requests.0.query.token: has {secret:1bad}; a variable is {date:<format>} of yyyy, yy, MM and dd, or {secret:NAME} of a secret of the bot'
+    ])
+    expect(itemProblems({ ...item, requests: [{ ...request, headers: { 'X-A': '{key}' } }] })).toHaveLength(1)
+    const hostIssue = 'requests.0.url: must not hold a {secret:NAME} in its host, and must start with https://'
+    for (const url of [
+      'https://{secret:HOST}.example.com/',
+      'https://user:{secret:PASS}@example.com/',
+      'https://example.com{secret:A}/',
+      'https:///{secret:K}.evil.com/',
+      'https:/{secret:K}.evil.com/',
+      'https:\\\\{secret:K}.evil.com/',
+      ' https://{secret:K}.evil.com/'
+    ]) {
+      expect(itemProblems({ ...item, requests: [{ ...request, url }] })).toContain(hostIssue)
+    }
+    expect(itemProblems({ ...item, requests: [{ ...request, secretHeaders: ['X-Key'] }] })).toEqual([
+      'requests.0: Unrecognized key: "secretHeaders"'
+    ])
+  })
+
+  it('lists the names that no request uses as none, and reads a request with no body or no variable', () => {
+    const bare = { url: 'https://example.com/', query: {}, headers: {} }
+    expect(secretNamesOfRequest(bare)).toEqual([])
+    expect(secretNamesOfRequest({ ...bare, body: { key: '{secret:A}' }, headers: { X: '{secret:A}' } })).toEqual(['A'])
+    expect(secretUsesOf({ topics: [{ fixedItems: [searchItem() as never] }, { fixedItems: [] }] })).toEqual([])
   })
 
   it('refuses days named twice', () => {

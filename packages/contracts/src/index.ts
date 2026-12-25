@@ -238,7 +238,11 @@ export {
   type NewBotConfiguration
 } from './bots/bot-configuration.js'
 export { tagKeyOf, tagSchema, tagsSchema } from './bots/tags.js'
-export { readStoredConfiguration, type StoredConfigurationReading } from './bots/stored-configuration.js'
+export {
+  legacySecretName,
+  readStoredConfiguration,
+  type StoredConfigurationReading
+} from './bots/stored-configuration.js'
 export { TELEGRAM_ADDRESS, telegramTargetOf, type TelegramTarget } from './bots/telegram-address.js'
 export {
   BOT_STATE,
@@ -642,12 +646,15 @@ export {
   type RunnerGroupSummary
 } from './admin/operations.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
+export { MAX_REQUEST_SECRETS, SECRET_NAME, secretNamesOf } from './bots/schema-parts.js'
+export { secretNamesOfRequest, secretUsesOf, type SecretUse } from './bots/secrets-of-requests.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,
   fixedItemTestResultSchema,
   fixedItemTestSchema,
   MAX_TESTED_REQUESTS,
   requestSecretListSchema,
+  requestSecretNameSchema,
   requestSecretSchema,
   requestSecretStatusSchema,
   type FixedItemTest,

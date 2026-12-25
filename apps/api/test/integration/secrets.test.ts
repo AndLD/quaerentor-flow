@@ -117,7 +117,7 @@ describe("the API's secrets", () => {
     await drop()
   })
 
-  it("keeps a data request's secret header, shows its hint only, and tests a request under the guards", async () => {
+  it("keeps a data request's secret by its name, shows its hint only, and tests a request under the guards", async () => {
     const configuration = {
       ...owner,
       topics: (owner as unknown as { topics: { fixedItems?: { kind: string; requests?: object[] }[] }[] }).topics.map(
@@ -125,31 +125,57 @@ describe("the API's secrets", () => {
           ...topic,
           fixedItems: (topic.fixedItems ?? []).map((item) =>
             item.kind === 'api'
-              ? { ...item, requests: (item.requests ?? []).map((one) => ({ ...one, secretHeaders: ['X-Key'] })) }
+              ? {
+                  ...item,
+                  requests: (item.requests ?? []).map((one) => ({ ...one, headers: { 'X-Key': '{secret:API_KEY}' } }))
+                }
               : item
           )
         })
       )
     }
     const bot = botSchema.parse((await call('POST', '/bots', { name: 'Keyed', configuration })).body)
-    const target = { itemId: 'nbu-rates', requestId: 'usd', header: 'X-Key' }
+    const path = `/bots/${bot.id}/request-secrets`
 
-    const saved = await call('PUT', `/bots/${bot.id}/request-secrets`, { ...target, value: KEY })
-    const listed = await call('GET', `/bots/${bot.id}/request-secrets`)
-    const unnamed = await call('PUT', `/bots/${bot.id}/request-secrets`, { ...target, header: 'X-Other', value: KEY })
+    const saved = await call('PUT', `${path}/API_KEY`, { value: KEY })
+    const spare = await call('PUT', `${path}/SPARE`, { value: KEY })
+    const listed = await call('GET', path)
+    const badName = await call('PUT', `${path}/nbu-rates%2Fusd`, { value: KEY })
+    const inUse = await call('DELETE', `${path}/API_KEY`)
+    const unused = await call('DELETE', `${path}/SPARE`)
+    const elsewhere = await call('PUT', '/bots/00000000-0000-4000-8000-000000000000/request-secrets/API_KEY', {
+      value: KEY
+    })
     const tested = await call('POST', `/bots/${bot.id}/fixed-item-tests`, {
-      requests: [{ url: 'https://127.0.0.1/rates' }]
+      requests: [{ url: 'https://127.0.0.1/rates?k={secret:API_KEY}', headers: { 'X-Key': '{secret:API_KEY}' } }],
+      secrets: [{ name: 'API_KEY', value: KEY }]
+    })
+    const missing = await call('POST', `/bots/${bot.id}/fixed-item-tests`, {
+      requests: [{ url: 'https://example.com/{secret:API_KEY}' }]
     })
     const unknown = await call('POST', '/bots/00000000-0000-4000-8000-000000000000/fixed-item-tests', {
       requests: [{ url: 'https://example.com/' }]
     })
 
-    expect(saved.body).toMatchObject({ name: 'nbu-rates/usd/x-key', hint: '…-xyz' })
-    expect(listed.body).toMatchObject({ secrets: [{ name: 'nbu-rates/usd/x-key', hint: '…-xyz' }] })
-    expect([unnamed.status, unknown.status]).toEqual([404, 404])
+    expect(saved.body).toMatchObject({ name: 'API_KEY', hint: '…-xyz' })
+    expect(spare.status).toBe(200)
+    expect(listed.body).toMatchObject({ secrets: [{ name: 'API_KEY', hint: '…-xyz' }, { name: 'SPARE' }] })
+    expect(badName.status).toBe(400)
+    expect([inUse.status, apiErrorSchema.parse(inUse.body).code]).toEqual([409, 'request_secret_in_use'])
+    expect(apiErrorSchema.parse(inUse.body).message).toContain('nbu-rates/usd')
+    expect(unused.body).toEqual({ deleted: true })
+    expect(((await call('GET', path)).body as { secrets: unknown[] }).secrets).toHaveLength(1)
+    expect([elsewhere.status, unknown.status]).toEqual([404, 404])
     expect(tested.body).toMatchObject({
       answers: [{ requestId: 'main', problem: { code: 'refused', detail: 'forbidden-address' } }]
     })
+    expect(missing.body).toMatchObject({
+      answers: [{ requestId: 'main', problem: { code: 'key_missing', detail: 'API_KEY' } }]
+    })
+    const row = await database.requestSecret.findUniqueOrThrow({
+      where: { botId_name: { botId: bot.id, name: 'API_KEY' } }
+    })
+    expect(row.record).not.toContain(KEY)
     expect(`${answers.join()}${lines.join()}`).not.toContain(KEY)
   })
 

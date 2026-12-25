@@ -45,6 +45,15 @@ export function refuseRepeats(
 const DATE_TOKEN = /yyyy|yy|MM|dd/g
 const VARIABLE = /\{([^{}]*)\}/g
 
+/** The name of a secret of a bot's data requests (I-196): letters, digits and underscores, starting with a letter. */
+export const SECRET_NAME =
+  /^(?!(?:constructor|prototype|toString|valueOf|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toLocaleString)$)[A-Za-z][A-Za-z0-9_]{0,39}$/
+/** The most secrets one bot keeps. */
+export const MAX_REQUEST_SECRETS = 20
+
+const SECRET_VARIABLE = /^secret:(.*)$/
+const DATE_VARIABLE = /^date:(.*)$/
+
 /** Whether a date's format has a token, so that it writes something of the date. */
 export function isDateFormat(format: string): boolean {
   return format.match(DATE_TOKEN) !== null
@@ -53,7 +62,7 @@ export function isDateFormat(format: string): boolean {
 /** Adds an issue for each variable of a text that is not `{date:<format>}` with a format of at least one token. */
 export function variablesAreDates(value: string, context: z.RefinementCtx): void {
   for (const match of value.matchAll(VARIABLE)) {
-    const date = /^date:(.*)$/.exec(String(match[1]))
+    const date = DATE_VARIABLE.exec(String(match[1]))
     if (date === null || !isDateFormat(String(date[1]))) {
       context.addIssue({
         code: 'custom',
@@ -63,10 +72,37 @@ export function variablesAreDates(value: string, context: z.RefinementCtx): void
   }
 }
 
-/** The text with each `{date:<format>}` replaced by an example date, to check what the text becomes. */
+/** Adds an issue for each variable of a text that is neither such a date nor `{secret:NAME}` (a part of a data request, I-196). */
+export function variablesAreKnown(value: string, context: z.RefinementCtx): void {
+  for (const match of value.matchAll(VARIABLE)) {
+    const inside = String(match[1])
+    const date = DATE_VARIABLE.exec(inside)
+    const secret = SECRET_VARIABLE.exec(inside)
+    const known = secret === null ? date !== null && isDateFormat(String(date[1])) : SECRET_NAME.test(String(secret[1]))
+    if (!known) {
+      context.addIssue({
+        code: 'custom',
+        message: `has ${match[0]}; a variable is {date:<format>} of yyyy, yy, MM and dd, or {secret:NAME} of a secret of the bot`
+      })
+    }
+  }
+}
+
+/** The names of the secrets that a text uses (`{secret:NAME}`), each once, in order of first use. */
+export function secretNamesOf(value: string): string[] {
+  const names = [...value.matchAll(VARIABLE)].flatMap((match) => {
+    const name = SECRET_VARIABLE.exec(String(match[1]))?.[1]
+    return name !== undefined && SECRET_NAME.test(name) ? [name] : []
+  })
+  return [...new Set(names)]
+}
+
+/** The text with each `{date:<format>}` replaced by an example date and each `{secret:NAME}` by a letter, to check what the text becomes. */
 export function withDatesOfExample(value: string): string {
   return value.replace(VARIABLE, (_variable, inside: string) =>
-    inside.replace(/^date:/, '').replace(DATE_TOKEN, (token) => '2'.repeat(token.length))
+    SECRET_VARIABLE.test(inside)
+      ? 'x'
+      : inside.replace(/^date:/, '').replace(DATE_TOKEN, (token) => '2'.repeat(token.length))
   )
 }
 

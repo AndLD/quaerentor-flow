@@ -1170,17 +1170,25 @@ export const API_ROUTES = {
     method: 'get',
     path: '/bots/{botId}/request-secrets',
     operationId: 'listRequestSecrets',
-    summary: "Lists the secret headers saved for a bot's data requests, their masked hints only",
+    summary: "Lists the secrets saved for a bot's data requests by name, their masked hints only",
     response: requestSecretListSchema
   },
   setRequestSecret: {
     method: 'put',
-    path: '/bots/{botId}/request-secrets',
+    path: '/bots/{botId}/request-secrets/{name}',
     operationId: 'setRequestSecret',
     summary:
-      "Keeps a secret header of a bot's data request encrypted and answers its hint only; the saved bot names the header; 503 when secrets cannot be kept",
+      "Keeps the value of a secret of a bot's data requests encrypted under its name, which a request writes as {secret:NAME}, and answers its hint only; 409 request_secret_limit, 503 when secrets cannot be kept (I-196)",
     body: requestSecretSchema,
     response: requestSecretStatusSchema
+  },
+  deleteRequestSecret: {
+    method: 'delete',
+    path: '/bots/{botId}/request-secrets/{name}',
+    operationId: 'deleteRequestSecret',
+    summary:
+      "Takes away the value of a secret of a bot's data requests; 409 request_secret_in_use, naming the requests, while one of them uses the name (I-196)",
+    response: deletedSchema
   },
   testFixedItem: {
     method: 'post',

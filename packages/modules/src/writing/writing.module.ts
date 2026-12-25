@@ -46,7 +46,7 @@ export class WritingPostsModule {}
         clock: Clock,
         log: Logger,
         requests: DataRequests,
-        headers: BotSecrets,
+        secrets: BotSecrets,
         sources: BotSources,
         topics: TopicGate
       ) =>
@@ -57,7 +57,7 @@ export class WritingPostsModule {}
           new GeminiModels(settings, log, clock),
           new PrismaItemStore(database, clock),
           new PrismaWrittenPostRepository(database),
-          { requests, headers, searchOf: sources.searchOf.bind(sources) },
+          { requests, secrets, searchOf: sources.searchOf.bind(sources) },
           new PrismaFixedItemRecords(database, clock),
           clock,
           randomUUID,
@@ -88,7 +88,7 @@ export class WritingPostsModule {}
         clock: Clock,
         log: Logger,
         requests: DataRequests,
-        headers: BotSecrets,
+        secrets: BotSecrets,
         sources: BotSources
       ) =>
         new RewritePosts(
@@ -97,7 +97,7 @@ export class WritingPostsModule {}
           new GeminiModels(settings, log, clock),
           new PrismaItemStore(database, clock),
           new PrismaWrittenPostRepository(database),
-          { requests, headers, searchOf: sources.searchOf.bind(sources) },
+          { requests, secrets, searchOf: sources.searchOf.bind(sources) },
           new PrismaFixedItemRecords(database, clock),
           clock,
           log
