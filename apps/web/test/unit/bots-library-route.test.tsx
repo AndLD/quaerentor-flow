@@ -88,6 +88,13 @@ describe('the page of a public bot in the route of the public content (task 25.4
     )
   })
 
+  it('leads the link that reports it to the terms of use where the legal pages name no owner', async () => {
+    mockAccess = 'visible'
+    mockOwner = null
+    renderIn('en', await PublicBotRoute({ access: 'visible', botId: ID }))
+    expect(screen.getByRole('link', { name: 'Report this bot' })).toHaveAttribute('href', '/en/terms')
+  })
+
   it('shows it under the notice to an admin who previews the library, and keeps it from the search engines', async () => {
     mockAccess = 'preview'
     renderIn('en', await PublicBotRoute({ access: 'preview', botId: ID }))
