@@ -2614,3 +2614,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-25 21:26 — decision D2: which changes of a bot make a version (I-202)
 - **By the owner, on 2026-12-25:** the list proposed by the orchestrator, every row of it. It stands in [I-202](../issues/I-202.md), which grows from 5 to 8 SP, since a rename, the public profile, the mark "private" and a save with no change join it
 - **Next step:** as before, nothing starts before the owner's clear word; then rows 32 and 33
+
+### 2026-12-25 21:33 — decision D0: "Continue flow 6" starts rows 32 and 33
+- **By the owner, on 2026-12-25:** the wait for their "clear word" is taken away, and with it that line of the entries above. The next session that is told "Continue flow 6", on either account, claims the flow and starts row 32 (I-201, I-202), then row 33 (I-203), without asking
+- **Stays:** the stop before the cut of `0.2.8` (10c), which waits for the owner's word that it is complete
+- **State:** no worker runs, and this session claims the flow no longer
+- **I-202 is not started, though `flow-waves` says "running" until its worker claims it:** the branch `docs/I-202-version-list` was of the plan alone (#717), and the command takes any branch with an id in its name for a claim. Start I-202 beside I-201.
