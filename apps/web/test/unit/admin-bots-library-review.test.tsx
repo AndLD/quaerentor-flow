@@ -19,6 +19,9 @@ const mockAccess = jest.fn<Promise<OwnAccess>, []>()
 const mockPost = jest.fn<Promise<unknown>, [string, unknown]>()
 const mockGet = jest.fn<Promise<unknown>, [string]>()
 
+jest.mock('../../src/lib/bots-library/refresh-landing-bots', () => ({
+  refreshLandingBots: () => Promise.resolve(true)
+}))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
 jest.mock('../../src/lib/api/server-client', () => ({
