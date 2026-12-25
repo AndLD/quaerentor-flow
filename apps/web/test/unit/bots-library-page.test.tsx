@@ -2,6 +2,7 @@ import type { LibraryPage as LibraryAnswer, PublicBotCard } from '@quaerentor/co
 import { screen, within } from '@testing-library/react'
 import { LibraryPage } from '../../src/components/bots-library/library-page'
 import { libraryMetadata, LibraryRoute } from '../../src/components/bots-library/library-route'
+import type { LikeViewer } from '../../src/lib/bots-library/thumb'
 import { libraryStateOf } from '../../src/lib/bots-library/library-query'
 import { messages } from '../../src/i18n/messages'
 import { json, stubApi } from './api-stub'
@@ -10,6 +11,12 @@ import { renderIn } from './render'
 const mockRead = jest.fn<Promise<LibraryAnswer>, [unknown]>()
 
 jest.mock('../../src/lib/bots-library/read-library', () => ({ readLibrary: (state: unknown) => mockRead(state) }))
+const mockViewer = jest.fn<Promise<LikeViewer>, [readonly string[]]>()
+
+jest.mock('../../src/lib/bots-library/likes', () => ({
+  ...jest.requireActual<object>('../../src/lib/bots-library/likes'),
+  readLikeViewer: (ids: readonly string[]) => mockViewer(ids)
+}))
 jest.mock('next-intl/server', () => ({
   getTranslations: () => Promise.resolve((key: 'title' | 'lead') => messages.en.BotsLibrary[key])
 }))
@@ -44,10 +51,11 @@ const answer = (rest: Partial<LibraryAnswer> = {}): LibraryAnswer => ({
   ...rest
 })
 const open = libraryStateOf({})
+const visitor: LikeViewer = { kind: 'visitor' }
 
 describe('the page of the bots library (task 25.3)', () => {
   it('shows the cards in a list, the count, a search with a button named for a screen reader, and the filters', () => {
-    renderIn('en', <LibraryPage answer={answer()} state={open} />)
+    renderIn('en', <LibraryPage answer={answer()} state={open} viewer={visitor} />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Bots library' })).toBeInTheDocument()
     const search = screen.getByRole('search', { name: 'Search the bots library' })
@@ -62,7 +70,7 @@ describe('the page of the bots library (task 25.3)', () => {
 
   it('makes each filter a link that keeps the others, and marks the choice made', () => {
     const state = libraryStateOf({ tag: 'news', language: 'uk', order: 'newest', q: 'kyiv' })
-    renderIn('en', <LibraryPage answer={answer()} state={state} />)
+    renderIn('en', <LibraryPage answer={answer()} state={state} viewer={visitor} />)
 
     const filters = screen.getByRole('group', { name: 'Filters' })
     const links = (name: string | RegExp): HTMLElement => within(filters).getByRole('link', { name })
@@ -81,7 +89,7 @@ describe('the page of the bots library (task 25.3)', () => {
 
   it('keeps the choice in the search form, so that a new search keeps the filters', () => {
     const state = libraryStateOf({ tag: ['news', 'sport'], language: 'en', order: 'last-run', q: 'a "quoted" word' })
-    renderIn('en', <LibraryPage answer={answer()} state={state} />)
+    renderIn('en', <LibraryPage answer={answer()} state={state} viewer={visitor} />)
 
     const search = screen.getByRole('search')
     expect(within(search).getByRole('searchbox')).toHaveValue('a "quoted" word')
@@ -92,7 +100,10 @@ describe('the page of the bots library (task 25.3)', () => {
   })
 
   it('offers a tag that was chosen even when no bot of the search has it', () => {
-    renderIn('en', <LibraryPage answer={answer({ tags: [] })} state={libraryStateOf({ tag: 'old' })} />)
+    renderIn(
+      'en',
+      <LibraryPage answer={answer({ tags: [] })} state={libraryStateOf({ tag: 'old' })} viewer={visitor} />
+    )
 
     expect(within(screen.getByRole('group', { name: 'Filters' })).getByRole('link', { name: 'old' })).toHaveAttribute(
       'aria-current',
@@ -101,7 +112,10 @@ describe('the page of the bots library (task 25.3)', () => {
   })
 
   it('says that the library is empty, and leads to making a bot', () => {
-    renderIn('en', <LibraryPage answer={answer({ cards: [], total: 0, tags: [], languages: [] })} state={open} />)
+    renderIn(
+      'en',
+      <LibraryPage answer={answer({ cards: [], total: 0, tags: [], languages: [] })} state={open} viewer={visitor} />
+    )
 
     const empty = screen.getByTestId('library-empty')
     expect(within(empty).getByRole('heading', { name: 'No bots here yet' })).toBeInTheDocument()
@@ -111,7 +125,7 @@ describe('the page of the bots library (task 25.3)', () => {
 
   it('says that a search found nothing, and leads back to the whole library', () => {
     const state = libraryStateOf({ q: 'zzz', language: 'ru', order: 'newest' })
-    renderIn('uk', <LibraryPage answer={answer({ cards: [], total: 0 })} state={state} />)
+    renderIn('uk', <LibraryPage answer={answer({ cards: [], total: 0 })} state={state} viewer={visitor} />)
 
     const none = screen.getByTestId('library-empty')
     expect(within(none).getByRole('heading', { name: 'Ботів не знайдено' })).toBeInTheDocument()
@@ -122,12 +136,12 @@ describe('the page of the bots library (task 25.3)', () => {
   })
 
   it('has no pages for one page, and the way to the previous and the next for many', () => {
-    const { unmount } = renderIn('en', <LibraryPage answer={answer()} state={open} />)
+    const { unmount } = renderIn('en', <LibraryPage answer={answer()} state={open} viewer={visitor} />)
     expect(screen.queryByRole('navigation', { name: 'Pages of the library' })).not.toBeInTheDocument()
     unmount()
 
     const state = libraryStateOf({ q: 'x', page: '2' })
-    renderIn('en', <LibraryPage answer={answer({ total: 60, page: 2 })} state={state} />)
+    renderIn('en', <LibraryPage answer={answer({ total: 60, page: 2 })} state={state} viewer={visitor} />)
     const pages = screen.getByRole('navigation', { name: 'Pages of the library' })
     expect(within(pages).getByText('Page 2 of 3')).toBeInTheDocument()
     expect(within(pages).getByRole('link', { name: 'Previous' })).toHaveAttribute('href', '/en/bots-library?q=x')
@@ -135,12 +149,15 @@ describe('the page of the bots library (task 25.3)', () => {
   })
 
   it('has no way back from the first page and none forward from the last', () => {
-    const first = renderIn('en', <LibraryPage answer={answer({ total: 60, page: 1 })} state={open} />)
+    const first = renderIn('en', <LibraryPage answer={answer({ total: 60, page: 1 })} state={open} viewer={visitor} />)
     expect(screen.queryByRole('link', { name: 'Previous' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Next' })).toBeInTheDocument()
     first.unmount()
 
-    renderIn('en', <LibraryPage answer={answer({ total: 60, page: 3 })} state={libraryStateOf({ page: '3' })} />)
+    renderIn(
+      'en',
+      <LibraryPage answer={answer({ total: 60, page: 3 })} state={libraryStateOf({ page: '3' })} viewer={visitor} />
+    )
     expect(screen.queryByRole('link', { name: 'Next' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Previous' })).toHaveAttribute('rel', 'prev')
   })
@@ -149,6 +166,7 @@ describe('the page of the bots library (task 25.3)', () => {
 describe('the route of the bots library (task 25.3)', () => {
   beforeEach(() => {
     mockRead.mockResolvedValue(answer())
+    mockViewer.mockResolvedValue(visitor)
   })
 
   it('asks the API what the address asks, and shows a notice to an admin who previews the page', async () => {
@@ -157,6 +175,7 @@ describe('the route of the bots library (task 25.3)', () => {
     expect(mockRead).toHaveBeenCalledWith({ text: 'kyiv', tags: [], language: undefined, order: 'newest', page: 1 })
     expect(screen.getByTestId('hidden-content-notice')).toBeInTheDocument()
     expect(screen.getAllByTestId('bot-card')).toHaveLength(2)
+    expect(mockViewer).toHaveBeenCalledWith([card(1).id, card(2).id])
   })
 
   it('shows no notice to everyone, once the page is visible', async () => {

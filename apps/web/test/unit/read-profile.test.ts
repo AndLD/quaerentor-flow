@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { readBotProfile, readTagSuggestions } from '../../src/lib/bots/library/read-profile'
+import { readBotPreview, readBotProfile, readTagSuggestions } from '../../src/lib/bots/library/read-profile'
 
 jest.mock('next/headers', () => ({
   cookies: () => Promise.resolve({ get: () => ({ value: 'abc' }) })
@@ -47,5 +47,22 @@ describe("a bot's public profile and the suggested tags, asked of the API on the
     routes['GET /api/bots-library/tag-suggestions'] = () => answer(200, { tags: ['news', 'sport'] })
 
     expect(await readTagSuggestions()).toEqual(['news', 'sport'])
+  })
+
+  it("reads a bot's preview with its runs, nothing for a bot that is not the visitor's, and fails on any other answer (task 25.5)", async () => {
+    routes[`GET /api/bots/${BOT_ID}/profile/preview`] = () => answer(200, { id: BOT_ID })
+    routes[`GET /api/bots/${BOT_ID}/profile/preview/runs`] = () => answer(200, { runs: [] })
+    expect(await readBotPreview(BOT_ID)).toEqual({ bot: { id: BOT_ID }, runs: [] })
+
+    routes[`GET /api/bots/${BOT_ID}/profile/preview`] = () => answer(404, { code: 'not_found', message: 'No such bot' })
+    expect(await readBotPreview(BOT_ID)).toBeNull()
+
+    routes[`GET /api/bots/${BOT_ID}/profile/preview`] = () => answer(200, { id: BOT_ID })
+    routes[`GET /api/bots/${BOT_ID}/profile/preview/runs`] = () =>
+      answer(404, { code: 'not_found', message: 'No such bot' })
+    expect(await readBotPreview(BOT_ID)).toBeNull()
+
+    routes[`GET /api/bots/${BOT_ID}/profile/preview/runs`] = () => answer(500, {})
+    await expect(readBotPreview(BOT_ID)).rejects.toThrow('500')
   })
 })

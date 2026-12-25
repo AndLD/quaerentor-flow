@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import type { JSX } from 'react'
 import { HiddenContentNotice } from '@/components/site/hidden-content-notice'
 import { isFiltered, libraryStateOf, type SearchParams } from '@/lib/bots-library/library-query'
+import { readLikeViewer } from '@/lib/bots-library/likes'
 import { readLibrary } from '@/lib/bots-library/read-library'
 import { LibraryPage } from './library-page'
 
@@ -32,10 +33,11 @@ export async function LibraryRoute({
 }): Promise<JSX.Element> {
   const state = libraryStateOf(params)
   const answer = await readLibrary(state)
+  const viewer = await readLikeViewer(answer.cards.map(({ id }) => id))
   return (
     <div className="flex flex-col gap-6">
       {access === CONTENT_ACCESS.Preview && <HiddenContentNotice />}
-      <LibraryPage answer={answer} state={state} />
+      <LibraryPage answer={answer} state={state} viewer={viewer} />
     </div>
   )
 }

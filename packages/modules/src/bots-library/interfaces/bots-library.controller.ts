@@ -7,6 +7,8 @@ import {
   Get,
   Header,
   HttpCode,
+  HttpException,
+  HttpStatus,
   Inject,
   NotFoundException,
   Param,
@@ -21,6 +23,7 @@ import {
   avatarSchema,
   type BotImageSlot,
   botImageSlotSchema,
+  type BotLike,
   type BotProfile,
   type CopiedBot,
   type CopyCheck,
@@ -29,6 +32,9 @@ import {
   type LibraryPage,
   type LibrarySearch,
   librarySearchSchema,
+  type MyLikes,
+  type MyLikesQuestion,
+  myLikesQuestionSchema,
   type PublicBot,
   type PublicBotRuns,
   PUBLISH_BLOCK,
@@ -41,6 +47,7 @@ import { CurrentUser, rethrowAccountError, SignedIn, type User } from '../../acc
 import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
 import { botRefusal } from '../../bots/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { LIBRARY_LIKES, LIKE_FAILURE, type LibraryLikes, type LikeFailure } from '../application/library-likes.js'
 import { LIBRARY_LIST, type LibraryList } from '../application/library-list.js'
 import { BOT_COPIER, type BotCopier, COPY_FAILURE } from '../application/bot-copier.js'
 import { BOTS_LIBRARY, type BotsLibrary, PROFILE_FAILURE, type ProfileFailure } from '../application/bots-library.js'
@@ -199,6 +206,61 @@ export class TagSuggestionsController {
   @Header('Cache-Control', 'no-store')
   read(@CurrentUser() user: User): Answer<TagSuggestions> {
     return this.library.tagSuggestions(user.id)
+  }
+}
+
+/** The HTTP error of a like that was not made or taken back. */
+function likeRefusal(failure: LikeFailure): Error {
+  switch (failure) {
+    case LIKE_FAILURE.NotFound:
+      return new NotFoundException('No such bot')
+    case LIKE_FAILURE.OwnBot:
+      return new ConflictException({
+        code: API_ERROR_CODE.OwnBotLike,
+        message: 'The like of the owner of a bot counts for nothing, so none is made'
+      })
+    case LIKE_FAILURE.TooMany:
+      return new HttpException(
+        { code: API_ERROR_CODE.TooManyAttempts, message: 'Too many requests: try again a little later' },
+        HttpStatus.TOO_MANY_REQUESTS
+      )
+  }
+}
+
+function likeOf<T>(result: Result<T, LikeFailure>): T {
+  if (result.ok) return result.value
+  throw likeRefusal(result.error)
+}
+
+/**
+ * The likes of a signed-in user for the bots of the library (the routes `likeBot`, `unlikeBot` and `getMyLikes`), never cached. Nobody is shown who
+ * liked a bot; a user asks for their own state only. A bot that is not public is not found, whoever asks.
+ */
+@Controller('bots-library')
+@UseGuards(SignedIn)
+export class BotLikesController {
+  constructor(@Inject(LIBRARY_LIKES) private readonly likes: LibraryLikes) {}
+
+  @Put('bots/:botId/like')
+  @Header('Cache-Control', 'no-store')
+  like(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotLike> {
+    return this.likes.like(user.id, botId).then(likeOf)
+  }
+
+  @Delete('bots/:botId/like')
+  @Header('Cache-Control', 'no-store')
+  unlike(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotLike> {
+    return this.likes.unlike(user.id, botId).then(likeOf)
+  }
+
+  @Post('likes/mine')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  mine(
+    @CurrentUser() user: User,
+    @Body(new ZodValidationPipe(myLikesQuestionSchema)) { botIds }: MyLikesQuestion
+  ): Answer<MyLikes> {
+    return this.likes.mine(user.id, botIds).then(likeOf)
   }
 }
 

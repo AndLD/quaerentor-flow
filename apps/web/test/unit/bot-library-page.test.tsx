@@ -161,6 +161,11 @@ describe('the public profile of a bot in the cabinet (task 25.2)', () => {
     const panel = screen.getByTestId('first-publishing')
     expect(asked).toEqual([])
     expect(panel).toHaveTextContent('your keys and tokens')
+    // The last posts are shown as the channel got them, fixed lines and the news of own sources included: both lists say it
+    expect(panel).toHaveTextContent('its last posts, as its channel got them')
+    expect(panel).toHaveTextContent('the news of your own sources that stand in them')
+    expect(panel).not.toHaveTextContent('and its fixed lines')
+    expect(panel).not.toHaveTextContent('your own sources, and its drafts')
     expect(panel).toHaveTextContent('The author shown is “Ann Smith” with your avatar')
     fireEvent.click(within(panel).getByRole('button', { name: 'Publish' }))
 

@@ -17,15 +17,18 @@ import { BOT_COPIER, BotCopier } from './application/bot-copier.js'
 import { BOTS_LIBRARY, BotsLibrary } from './application/bots-library.js'
 import { LIBRARY_ADMIN, LibraryAdmin } from './application/library-admin.js'
 import { LIBRARY_COUNTS } from './application/library-counts.js'
+import { LIBRARY_LIKES, LibraryLikes } from './application/library-likes.js'
 import { LIBRARY_LIST, LibraryList } from './application/library-list.js'
 import { LIBRARY_RUNS } from './application/library-runs.js'
 import { PrismaCopyStore } from './infrastructure/prisma-copy-store.js'
 import { PrismaBotsLibraryStore } from './infrastructure/prisma-bots-library-store.js'
+import { PrismaLikesStore } from './infrastructure/prisma-likes-store.js'
 import { PrismaLibraryAdminStore } from './infrastructure/prisma-library-admin-store.js'
 import { PrismaLibraryListStore } from './infrastructure/prisma-library-list-store.js'
 import { PrismaLibraryCounts } from './infrastructure/prisma-library-counts.js'
 import { PrismaLibraryRuns } from './infrastructure/prisma-library-runs.js'
 import {
+  BotLikesController,
   BotProfileController,
   CopyBotController,
   PublicBotsController,
@@ -41,6 +44,7 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
 @Module({
   imports: [AccountsModule, BotImagesModule, BotsModule, LibraryModule, PlansModule],
   controllers: [
+    BotLikesController,
     BotProfileController,
     CopyBotController,
     PublicBotsController,
@@ -72,6 +76,12 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
       inject: [DATABASE, LIBRARY_COUNTS, PUBLIC_SOURCES, CLOCK, BOT_IMAGES, LIBRARY_RUNS]
     },
     {
+      provide: LIBRARY_LIKES,
+      useFactory: (database: Database, counts: PrismaLibraryCounts, clock: Clock) =>
+        new LibraryLikes(new PrismaLikesStore(database), counts, clock),
+      inject: [DATABASE, LIBRARY_COUNTS, CLOCK]
+    },
+    {
       provide: BOT_COPIER,
       useFactory: (
         library: BotsLibrary,
@@ -96,6 +106,6 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
       inject: [DATABASE, LIBRARY_COUNTS]
     }
   ],
-  exports: [BOT_COPIER, BOTS_LIBRARY, LIBRARY_ADMIN, LIBRARY_COUNTS, LIBRARY_LIST, LIBRARY_RUNS]
+  exports: [BOT_COPIER, BOTS_LIBRARY, LIBRARY_ADMIN, LIBRARY_COUNTS, LIBRARY_LIKES, LIBRARY_LIST, LIBRARY_RUNS]
 })
 export class BotsLibraryModule {}

@@ -6,6 +6,7 @@ import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
 import { FormStatus } from '@/components/account/form-status'
+import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { avatarImageOf, coverImageOf } from '@/lib/avatar/avatar-image'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -21,6 +22,7 @@ type Slot = (typeof SLOT)[keyof typeof SLOT]
  */
 export function LibraryProfile({ botId, initial }: { botId: string; initial: BotProfile }): JSX.Element {
   const t = useTranslations('Bots.library')
+  const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [profile, setProfile] = useState(initial)
   const [saved, setSaved] = useState(false)
@@ -30,6 +32,8 @@ export function LibraryProfile({ botId, initial }: { botId: string; initial: Bot
   const done = (answer: BotProfile): void => {
     setProfile(answer)
     setSaved(true)
+    // The preview below the profile is read on the server: it is read again with the profile saved
+    router.refresh()
   }
   const change = useApiForm({
     schema: updateBotProfileSchema,
