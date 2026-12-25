@@ -2212,7 +2212,8 @@
         "hiddenRuns": "{count, plural, one {# post} other {# posts}} of the bot since it was published {count, plural, one {is} other {are}} not shown, because they were made with settings that are not in the library. They are shown after you update the bot.",
         "reviewRequired": "An admin reads the update first.",
         "update": "Update in the library",
-        "updateAgain": "Update in the library again (it takes the place of the update that waits)"
+        "updateAgain": "Update in the library again (it takes the place of the update that waits)",
+        "sourcesNote": "The library still shows the sources of this bot as they were. A source that you added, took away or marked private reaches it only when you update the bot there."
       }
     },
     "copied": {

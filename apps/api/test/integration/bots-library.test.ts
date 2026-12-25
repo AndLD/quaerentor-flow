@@ -293,6 +293,12 @@ describe("the API's bots library (task 25.1)", () => {
         ({ address }) => address === 'hidden.example'
       )
     ).toMatchObject({ private: true, shared: true })
+    // The library shows the sources as they were until the update, and says that the update carries the change
+    expect((await shown()).sort()).toEqual(['hidden.example', 'kept.example'])
+    expect(
+      botProfileSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}/profile`)).body).snapshot.differences
+    ).toEqual(['sources'])
+    expect((await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(200)
     expect(await shown()).toEqual(['kept.example'])
     // The bot reads it as before, and the entry stays in the library for others
     expect(await database.libraryUse.count({ where: { botId: bot.id } })).toBe(2)
@@ -306,6 +312,8 @@ describe("the API's bots library (task 25.1)", () => {
       private: false
     })
     expect(off.status).toBe(200)
+    expect(await shown()).toEqual(['kept.example'])
+    expect((await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(200)
     expect((await shown()).sort()).toEqual(['hidden.example', 'kept.example'])
     expect(
       (

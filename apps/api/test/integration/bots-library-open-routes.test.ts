@@ -288,6 +288,8 @@ describe('the open routes of the bots library, over a bot whose every value is m
     })
     expect(marked.status).toBe(200)
     expect(marked.text).toContain('hidden-source.example')
+    // What the library shows follows the next update of the bot there (I-199)
+    expect((await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(200)
 
     // The owner's own page of the bot holds the private values, so that their absence below is the routes' and not the test's
     const own = await call(ANN, 'GET', `/bots/${bot.id}`)
