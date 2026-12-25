@@ -44,7 +44,10 @@ const NEVER = [
   // A source that the author marked private (I-197): its address, its name and any word of its being there
   'hidden-source.example',
   'HiddenSourceName',
-  'hidden-feed.example'
+  'hidden-feed.example',
+  // A source that nobody approved and its author marked private, and the name that another person typed for one that waits (I-201)
+  'hidden-waiting.example',
+  'WaitingTypedName'
 ]
 
 type Section = { text?: string; [key: string]: unknown }
@@ -315,6 +318,31 @@ describe('the open routes of the bots library, over a bot whose every value is m
     })
     expect(marked.status).toBe(200)
     expect(marked.text).toContain('hidden-source.example')
+    // A source that no admin approved is public all the same (I-201): waiting for the review, rejected or found by the runs, and by its address alone; the one marked private is not
+    const unapproved: [string, string, boolean, boolean][] = [
+      ['pending-source.example', 'pending', false, false],
+      ['rejected-source.example', 'rejected', false, false],
+      ['found-source.example', 'pending', true, false],
+      ['hidden-waiting.example', 'pending', false, true]
+    ]
+    for (const [address, visibility, found, hidden] of unapproved) {
+      const id = crypto.randomUUID()
+      await database.libraryEntry.create({
+        data: {
+          id,
+          kind: 'domain',
+          address,
+          name: 'WaitingTypedName',
+          visibility,
+          addedBy: BOB.id,
+          createdAt: at,
+          updatedAt: at
+        }
+      })
+      await database.libraryUse.create({
+        data: { botId: bot.id, entryId: id, found, private: hidden, createdAt: at }
+      })
+    }
     // The feeds of the bot's own sources: one shown, one marked private
     await database.libraryEntry.createMany({
       data: ['shown-feed.example', 'hidden-feed.example'].map((host) => ({
@@ -379,6 +407,11 @@ describe('the open routes of the bots library, over a bot whose every value is m
         ({ route, text }) => route.endsWith(`GET /bots-library/bots/${bot.id}`) && text.includes('shown-source.example')
       )
     ).toBe(true)
+    // So are the sources that no admin approved, by their addresses, and one that its runs found is told so (I-201)
+    for (const address of ['pending-source.example', 'rejected-source.example', 'found-source.example']) {
+      expect({ address, shown: page?.text.includes(address) }).toEqual({ address, shown: true })
+    }
+    expect(page?.text).toMatch(/"address":"found-source\.example","name":"found-source\.example","found":true/)
   })
 
   it('names nobody of a bot published anonymously, at any route, though its author has a name', async () => {
@@ -431,6 +464,17 @@ describe('the open routes of the bots library, over a bot whose every value is m
     expect(copy.configuration.exclude.length).toBeGreaterThan(0)
     const copiedSources = await call(BOB, 'GET', `/bots/${botId}/sources`)
     expect(copiedSources.text).toContain('shown-source.example')
+    // A site that no admin approved is in the copy, and the one that the runs found stays so (I-201)
+    expect(copiedSources.text).toContain('pending-source.example')
+    expect(copiedSources.text).toContain('rejected-source.example')
+    const copiedFound = (
+      JSON.parse(copiedSources.text) as { sources: { address: string; found: boolean; private: boolean }[] }
+    ).sources
+    expect(copiedFound.find(({ address }) => address === 'found-source.example')).toMatchObject({
+      found: true,
+      private: false
+    })
+    expect(copiedFound.every(({ private: kept }) => !kept)).toBe(true)
     expect(read.text).toContain('shown-feed.example')
     expect(copiedSources.text).not.toContain('hidden-source.example')
     for (const word of [

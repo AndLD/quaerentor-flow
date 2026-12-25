@@ -175,8 +175,13 @@ export const publicSettingsSchema = z.object({
   searchSources: snapshotSettingsSchema.shape.sources,
   /** The secrets by name, with the hosts that each is sent to. */
   secrets: z.array(publicSecretSchema),
-  /** The sources that an admin approved in the library of sources; never a private or an unreviewed one. */
-  sources: z.array(z.object({ kind: z.enum(Object.values(LIBRARY_KIND)), address: z.string(), name: z.string() }))
+  /**
+   * The sources of the bot's set in the library of sources that its user did not mark private on this bot (I-201), approved by an admin or not; `name` is the
+   * approved name, and the site of its address for a source no admin approved. `found` is a site that the bot's runs found.
+   */
+  sources: z.array(
+    z.object({ kind: z.enum(Object.values(LIBRARY_KIND)), address: z.string(), name: z.string(), found: z.boolean() })
+  )
 })
 export type PublicSettings = z.infer<typeof publicSettingsSchema>
 

@@ -163,6 +163,7 @@ export class BotLibrary {
     const entries = [...uses.map(({ entry }) => entry), ...(await this.library.visibleTo(userId))]
     return feeds.map(({ domain, url, off }) => {
       const address = feedAddressOf(url)
+      // The bot's own use of the feed comes first, so that an entry of the same address that the user keeps private elsewhere is never taken for it
       const entry = entries.find(
         (candidate) =>
           candidate.kind === LIBRARY_KIND.Feed && candidate.address === address && isUsableBy(candidate, userId)
@@ -374,12 +375,16 @@ function freeId(bot: StoredBot): string {
   return id
 }
 
-/** Whether the bot's user keeps the entry from the public, and whether the library shows it to others all the same (I-197). */
+/**
+ * Whether the bot's user keeps the source from the public, and whether the library shows its entry to others all the same (I-197). It is private by this bot's own
+ * use of it and by nothing else (I-201): the use is marked, or the entry it holds is private. An entry of the same address that the user keeps elsewhere, or a
+ * source of the configuration that this bot has no use of, makes it no private one, as the publishing reads it.
+ */
 function markOf(entry: LibraryEntry | undefined, uses: readonly BotEntry[]): Pick<BotSource, 'private' | 'shared'> {
   if (entry === undefined) return { private: false, shared: false }
   const use = uses.find((each) => each.entry.id === entry.id)
   return {
-    private: entry.visibility === LIBRARY_VISIBILITY.Private || use?.private === true,
+    private: use !== undefined && (use.private || entry.visibility === LIBRARY_VISIBILITY.Private),
     shared: entry.visibility !== LIBRARY_VISIBILITY.Private
   }
 }
