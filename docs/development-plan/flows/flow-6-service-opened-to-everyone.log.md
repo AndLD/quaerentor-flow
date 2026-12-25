@@ -2690,3 +2690,26 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Replaces:** the advice of that stop on the second point: two checks before a publishing. The owner's rule takes the cause away, and the checks are not needed
 - **Stays open:** the card of a bot taken out that the landing page may show once more (I-194), left for after the release
 - **Next step:** row 34 (I-206, I-207) at the owner's word, then the stop before the cut (10c)
+
+### 2026-12-26 00:33 — running
+- **Session:** local_f252eecc-2b8b-485c-b507-fbcd02eb1b6a (Opus 5.6, account 2), the same orchestrator after the stop
+- **Mode:** seamless · **Steps:** by waves, row 34
+- **The owner's word:** "Start both", on 2026-12-26: I-206 and I-207, then the stop before the cut of `0.2.8` (10c)
+- **Usage before:** 5-hour 54% (resets 2026-12-26T00:30:00Z) · weekly 25% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-26 00:33 — decision D0: wave 34 started: I-206, I-207
+- **Units:** I-206, I-207 (7 SP), both as sessions
+- **Gate:** GO, 2 of 2 fit: 12.6% of the 5-hour window and 1.8% of the week in all; at the measure of row 32 about 22% and 3%, which fit too
+
+### 2026-12-26 00:33 — decision D0: this orchestrator finishes row 34 over its context limit
+- **Why:** its context is at 51% of the window, over the 50% of `orchestratorLimits`; what is left of the row is two reports and one record, and the workers report to this session. The cut (10c) goes to a new session
+
+### 2026-12-26 00:33 — step 10b started
+- **Unit:** I-206
+- **Executor:** session · **Worker:** `local_30a4e729-1a7b-4c14-9991-ed63a7ff6176` (f6-r34-i-206) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 34
+
+### 2026-12-26 00:33 — step 10b started
+- **Unit:** I-207
+- **Executor:** session · **Worker:** `local_3b2a64d6-9fd5-436b-83c6-367447adcc39` (f6-r34-i-207) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 34
