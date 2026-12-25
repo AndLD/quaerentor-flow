@@ -37,7 +37,11 @@ export const botSourceSchema = z.object({
   /** A site that the bot's runs found. */
   found: z.boolean(),
   /** The address belongs to Russia: the option "Leave out media from Russia" spares it when the user added it, and leaves out one that a run found (I-94). */
-  ofRussia: z.boolean()
+  ofRussia: z.boolean(),
+  /** The bot's user keeps it from the public: it is not on the bot's public page, not copied, and not counted there (I-197). The bot reads it as before. */
+  private: z.boolean(),
+  /** The entry is in the library for others to use, so that making it private hides only that this bot uses it (I-197). */
+  shared: z.boolean()
 })
 export type BotSource = z.infer<typeof botSourceSchema>
 
@@ -59,3 +63,7 @@ export type AddBotSource = z.infer<typeof addBotSourceSchema>
 
 export const removeBotSourceSchema = z.strictObject({ kind, address: z.string().min(1).max(2000) })
 export type RemoveBotSource = z.infer<typeof removeBotSourceSchema>
+
+/** The mark "Private" of a source of a bot, on or off (I-197). */
+export const markBotSourceSchema = z.strictObject({ kind, address: z.string().min(1).max(2000), private: z.boolean() })
+export type MarkBotSource = z.infer<typeof markBotSourceSchema>

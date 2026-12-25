@@ -458,6 +458,42 @@ for (const language of LANGUAGES) {
       await expectFits(page, `${address}/${ids.sport} with no room for a bot`)
     })
 
+    test('asks the visitor whose address opened too many pages to wait, in their language, and lets other addresses in (I-198)', async ({
+      browser
+    }) => {
+      // The edge of these specs passes a visitor's header on as it is, so this visitor has an address of their own, which no other spec shares
+      const mine = `203.0.113.${String(10 + LANGUAGES.indexOf(language))}`
+      const crowded = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-for': mine } })
+      const page = await crowded.newPage()
+      let refusal: Awaited<ReturnType<typeof page.request.post>> | undefined
+      // The API of these specs lets 300 openings of pages a minute in
+      for (let opened = 0; opened < 1000 && refusal === undefined; opened++) {
+        const answer = await page.request.post('/api/bots-library/search', { data: {} })
+        if (answer.status() === 429) refusal = answer
+      }
+      expect(refusal?.headers()['retry-after']).toMatch(/^[1-9]\d*$/)
+      expect(((await refusal?.json()) as { code: string }).code).toBe('too_many_attempts')
+
+      for (const path of [address, `${address}/${ids.news}`]) {
+        await page.goto(path)
+        const busy = page.getByTestId('library-busy')
+        await expect(busy).toBeVisible()
+        await expect(busy).toContainText(text.busy.title)
+        await expect(page.getByTestId('library-busy-wait')).toContainText(/\d/)
+        await expect(busy.getByRole('link', { name: text.busy.retry })).toBeVisible()
+        await expect(cardsOf(page)).toHaveCount(0)
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+        await expectFits(page, `${path} asking to wait`)
+      }
+      await crowded.close()
+
+      // Every other address is let in at once
+      const guest = await visitor(browser)
+      await guest.goto(address)
+      await expect(guest.getByTestId('library-busy')).toHaveCount(0)
+      await expect(guest.getByRole('heading', { level: 1 })).toHaveText(text.title)
+    })
+
     test('is hidden again at once, with every link gone, and leaves it hidden', async ({ browser, page }) => {
       await adminOf(page, language === 'ru' ? 'en' : language, ['content.visibility', 'content.preview'])
       expect((await page.request.put('/api/admin/content/bots-library', { data: { visible: false } })).ok()).toBe(true)

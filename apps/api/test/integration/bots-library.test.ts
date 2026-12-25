@@ -257,6 +257,110 @@ describe("the API's bots library (task 25.1)", () => {
     await database.libraryEntry.deleteMany()
   })
 
+  it('keeps a source off the page of the bot while its author marks it private, and puts it back when they switch the mark off (I-197)', async () => {
+    const bot = await create(ANN)
+    const at = new Date('2026-12-24T10:00:00Z')
+    const row = (name: string, address: string): LibraryRow => ({
+      id: crypto.randomUUID(),
+      kind: 'domain',
+      address,
+      name,
+      visibility: 'approved',
+      addedBy: ANN.id,
+      createdAt: at,
+      updatedAt: at
+    })
+    const [kept, hidden] = [row('Kept site', 'kept.example'), row('Hidden site', 'hidden.example')] as const
+    await database.libraryEntry.createMany({ data: [kept, hidden] })
+    await database.libraryUse.createMany({
+      data: [kept, hidden].map(({ id }) => ({ botId: bot.id, entryId: id, createdAt: at }))
+    })
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+    const shown = async (): Promise<string[]> => {
+      const read = await call(null, 'GET', `/bots-library/bots/${bot.id}`)
+      return publicBotSchema.parse(read.body).settings.sources.map(({ address }) => address)
+    }
+    expect((await shown()).sort()).toEqual(['hidden.example', 'kept.example'])
+
+    const on = await call(ANN, 'POST', `/bots/${bot.id}/sources/marks`, {
+      kind: 'domain',
+      address: 'hidden.example',
+      private: true
+    })
+    expect(on.status).toBe(200)
+    expect(
+      (on.body as { sources: { address: string; private: boolean; shared: boolean }[] }).sources.find(
+        ({ address }) => address === 'hidden.example'
+      )
+    ).toMatchObject({ private: true, shared: true })
+    expect(await shown()).toEqual(['kept.example'])
+    // The bot reads it as before, and the entry stays in the library for others
+    expect(await database.libraryUse.count({ where: { botId: bot.id } })).toBe(2)
+    expect((await call(ANN, 'GET', `/bots/${bot.id}/sources`)).text).toContain('hidden.example')
+    expect((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).text).not.toContain('hidden.example')
+    expect((await call(null, 'POST', '/bots-library/search', {})).text).not.toContain('hidden.example')
+
+    const off = await call(ANN, 'POST', `/bots/${bot.id}/sources/marks`, {
+      kind: 'domain',
+      address: 'hidden.example',
+      private: false
+    })
+    expect(off.status).toBe(200)
+    expect((await shown()).sort()).toEqual(['hidden.example', 'kept.example'])
+    expect(
+      (
+        await call(ANN, 'POST', `/bots/${bot.id}/sources/marks`, {
+          kind: 'domain',
+          address: 'no.example',
+          private: true
+        })
+      ).status
+    ).toBe(404)
+    expect(
+      (
+        await call(null, 'POST', `/bots/${bot.id}/sources/marks`, {
+          kind: 'domain',
+          address: 'hidden.example',
+          private: true
+        })
+      ).status
+    ).toBe(401)
+    await database.libraryUse.deleteMany()
+    await database.libraryEntry.deleteMany()
+  })
+
+  it('makes a source that the author added private in the library too, and shares it again as a new entry, awaiting a review (I-197)', async () => {
+    const bot = await create(ANN)
+    const added = await call(ANN, 'POST', `/bots/${bot.id}/sources`, {
+      kind: 'outlet',
+      address: 'mine.example',
+      name: 'Mine',
+      private: false
+    })
+    expect(added.status).toBe(200)
+    const entryOf = (): Promise<{ id: string; visibility: string }[]> =>
+      database.libraryEntry.findMany({ where: { address: 'mine.example' }, select: { id: true, visibility: true } })
+    expect(await entryOf()).toEqual([expect.objectContaining({ visibility: 'pending' })])
+
+    await call(ANN, 'POST', `/bots/${bot.id}/sources/marks`, { kind: 'outlet', address: 'mine.example', private: true })
+    const priv = await entryOf()
+    expect(priv).toEqual([expect.objectContaining({ visibility: 'private' })])
+
+    await call(ANN, 'POST', `/bots/${bot.id}/sources/marks`, {
+      kind: 'outlet',
+      address: 'mine.example',
+      private: false
+    })
+    const after = await entryOf()
+    expect(after.map(({ visibility }) => visibility).sort()).toEqual(['pending', 'private'])
+    const uses = await database.libraryUse.findMany({ where: { botId: bot.id } })
+    expect(uses).toEqual([
+      expect.objectContaining({ entryId: after.find(({ visibility }) => visibility === 'pending')?.id, private: false })
+    ])
+    await database.libraryUse.deleteMany()
+    await database.libraryEntry.deleteMany()
+  })
+
   it('names nobody of a bot published anonymously: not the name, not the account, and the owner is told what it shows', async () => {
     const bot = await create(ANN)
     await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true, anonymous: true })

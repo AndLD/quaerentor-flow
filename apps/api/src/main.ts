@@ -14,7 +14,7 @@ import { BullMqJobQueue, KEY_PREFIX, RedisResourceSamples } from '@quaerentor/mo
 import { BOTS, type Bots } from '@quaerentor/modules/bots'
 import { LIBRARY, type Library } from '@quaerentor/modules/library'
 import { PUBLICATIONS, type Publications } from '@quaerentor/modules/publishing'
-import { proxyTrustOf } from '@quaerentor/modules/http'
+import { AddressLimit, addressLimitsOf, proxyTrustOf } from '@quaerentor/modules/http'
 import { runSettingsOf } from '@quaerentor/modules/runs'
 import { HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { createApp } from './create-app.js'
@@ -55,6 +55,7 @@ try {
       ),
       signUpLimits: signUpLimitsOf(environment),
       proxies: proxyTrustOf(environment),
+      addressLimit: new AddressLimit(systemClock, addressLimitsOf(environment)),
       keyCheck: keyCheckOf({
         tavilyApiUrl: environment.TAVILY_API_URL,
         geminiApiUrl: environment.GEMINI_API_URL

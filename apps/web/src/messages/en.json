@@ -1896,7 +1896,11 @@
         "lead": "Every run reads these feeds. The web search looks in these sites first.",
         "none": "No feeds or sites yet. Add them from the library or add your own.",
         "remove": "Remove",
-        "removeName": "Remove {name}"
+        "removeName": "Remove {name}",
+        "private": "Private",
+        "privateName": "Keep {name} private",
+        "privateNote": "A private source is not on the bot’s public page, is not copied and is not said to exist there; the bot reads it as before. It is hidden in the settings alone: its news still stand, with their links, in the posts of the public run history. To hide the whole history, use the setting on the page <library>Bots library</library>. What the library shows follows the next update of the bot there.",
+        "privateStays": "The source stays in the library, since others can use it. Only that this bot uses it is hidden."
       },
       "library": {
         "title": "Library",
@@ -4185,6 +4189,12 @@
     "title": "Bots library",
     "lead": "Bots that other people made and shared. Find one that fits, look at how it works and copy it to your account.",
     "link": "Bots library",
+    "busy": {
+      "title": "Too many pages opened from your address",
+      "lead": "Please wait a moment: this address has opened the pages of the bots library very often, so they are paused for a short while.",
+      "wait": "Try again in about {seconds, plural, one {# second} other {# seconds}}.",
+      "retry": "Try again"
+    },
     "search": {
       "label": "Search the bots library",
       "placeholder": "Name, description or tag",
