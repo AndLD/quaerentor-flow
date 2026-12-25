@@ -2368,3 +2368,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-25 08:26 — decision D0: wave 28 done; wave 29 next
 - **Usage after:** 5-hour 49% (resets 2026-12-25T09:00:00Z) · weekly 77% (resets 2026-12-29T07:00:00Z); the wave used 44% of a 5-hour window and 5% of the week
 - **Not taken into 25.9:** one notice for each bot in a time window, and a limit on the route of a bot's profile (25.10): the review is off by default, so it stands with the limits of requests that are open for after `0.2.8`
+
+### 2026-12-25 08:27 — decision D0: wave 29 started: 25.9
+- **Units:** 25.9, the session held since 2026-12-24, released by a message
+- **Gate:** GO: 6.5% of the 5-hour window and 1% of the week, with the safety factor · **Usage before:** 5-hour 49% (resets 2026-12-25T09:00:00Z) · weekly 77% (resets 2026-12-29T07:00:00Z)
+- **Worktrees:** 4 of row 28 removed, none kept, 34.1 GB free
+
+### 2026-12-25 08:27 — step 10b started
+- **Unit:** 25.9
+- **Executor:** session · **Worker:** `local_51eec17f-20bb-4ee2-91cd-a6858331acb0` (f6-r29-25-9) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 29
