@@ -33,7 +33,9 @@ describe('what a copy takes of the library (I-201)', () => {
     const taken = await sources.entriesOf([
       { kind: LIBRARY_KIND.Feed, address: 'https://x.example', found: false },
       { kind: LIBRARY_KIND.Feed, address: 'https://www.x.example/', found: false },
-      { kind: LIBRARY_KIND.Feed, address: 'https://none.example/rss', found: false }
+      { kind: LIBRARY_KIND.Feed, address: 'https://none.example/rss', found: false },
+      // An address that cannot be read is looked for as it is, and found nowhere
+      { kind: LIBRARY_KIND.Feed, address: 'not an address', found: false }
     ])
 
     expect(taken.map(({ entry }) => entry.id)).toEqual(['root'])
