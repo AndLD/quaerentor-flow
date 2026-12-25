@@ -49,9 +49,9 @@ const access = (permissions: readonly Permission[]): OwnAccess => ({
   secondFactor: true
 })
 const EMPTY: SiteContent = {
-  landing: { texts: {}, questions: null, testimonials: null },
+  landing: { texts: {}, questions: null, testimonials: null, samplesHidden: [] },
   socialProject: { texts: {} },
-  changes: { landing: null, socialProject: null, questions: null, testimonials: null }
+  changes: { landing: null, socialProject: null, questions: null, testimonials: null, samples: null }
 }
 const KEY = 'site/00000000-0000-4000-8000-000000000000.jpg'
 const CHANGE = { changedAt: '2026-12-23T10:00:00.000Z', changedBy: null }
@@ -207,6 +207,34 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
       messages.en.Landing.questions.channels.question
     ])
     expect(mockRefresh).toHaveBeenCalled()
+  })
+
+  it('shows each sample of the landing page ticked, hides the ones unticked, all of them if wanted, and shows them again (task 25.8)', async () => {
+    const asked = stubApi({ 'PUT /api/admin/site-content/samples': () => json(CHANGE) })
+    await show({ ...EMPTY, landing: { ...EMPTY.landing, samplesHidden: ['prices'] } })
+    const form = screen.getByRole('form', { name: 'Samples of the landing page' })
+    const box = (name: string): HTMLElement => within(form).getByRole('checkbox', { name })
+
+    expect(box('Show the sample “News”')).toBeChecked()
+    expect(box('Show the sample “Prices”')).not.toBeChecked()
+    expect(box('Show the sample “Tickets”')).toBeChecked()
+    expect(within(form).queryByText(/Every sample is hidden/)).not.toBeInTheDocument()
+
+    fireEvent.click(box('Show the sample “News”'))
+    fireEvent.click(box('Show the sample “Tickets”'))
+    expect(within(form).getByText(/Every sample is hidden/)).toBeInTheDocument()
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the samples' }))
+
+    expect(await within(form).findByRole('status')).toHaveTextContent('Saved.')
+    expect(asked[0]?.body).toEqual({ hidden: ['news', 'prices', 'tickets'] })
+    expect(mockRefresh).toHaveBeenCalled()
+
+    fireEvent.click(box('Show the sample “Prices”'))
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the samples' }))
+    await waitFor(() => {
+      expect(asked).toHaveLength(2)
+    })
+    expect(asked[1]?.body).toEqual({ hidden: ['news', 'tickets'] })
   })
 
   it('shows the saved questions in place of the shipped ones, and brings the shipped ones back with null', async () => {

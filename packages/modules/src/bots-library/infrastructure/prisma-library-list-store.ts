@@ -59,6 +59,16 @@ export class PrismaLibraryListStore implements LibraryListStore {
     )
   }
 
+  async marked(limit: number): Promise<string[]> {
+    const rows = await this.database.botProfile.findMany({
+      where: { AND: [publicBotWhere, { landingOrder: { not: null } }] },
+      orderBy: [{ landingOrder: 'asc' }, { publishedAt: 'desc' }, { botId: 'asc' }],
+      take: limit,
+      select: { botId: true }
+    })
+    return rows.map(({ botId }) => botId)
+  }
+
   async cards(botIds: readonly string[]): Promise<StoredCard[]> {
     const rows = await this.database.botProfile.findMany({
       where: { AND: [publicBotWhere, { botId: { in: [...botIds] } }] },

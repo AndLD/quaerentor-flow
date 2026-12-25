@@ -1,4 +1,6 @@
 import {
+  LANDING_SAMPLES,
+  siteSamplesSchema,
   sitePhotoKeyOf,
   sitePhotoPathOf,
   siteQuestionsSchema,
@@ -71,5 +73,16 @@ describe('the words of the website that an admin edits (task 14.10)', () => {
   it('names a photo by its key in the storage and by the path of the API that serves it', () => {
     expect(sitePhotoKeyOf('00000000-0000-4000-8000-000000000000.jpg')).toBe(KEY)
     expect(sitePhotoPathOf(KEY)).toBe(`/api/files/${KEY}`)
+  })
+
+  it('names the samples of the landing page that are hidden, each once, none or all of them (task 25.8)', () => {
+    expect(siteSamplesSchema.safeParse({ hidden: [] }).success).toBe(true)
+    expect(siteSamplesSchema.safeParse({ hidden: [...LANDING_SAMPLES] }).success).toBe(true)
+    expect(siteSamplesSchema.safeParse({ hidden: ['prices', 'news'] }).success).toBe(true)
+    for (const hidden of [['news', 'news'], ['sports'], 'news', [...LANDING_SAMPLES, 'news']]) {
+      expect(siteSamplesSchema.safeParse({ hidden }).success).toBe(false)
+    }
+    expect(siteSamplesSchema.safeParse({}).success).toBe(false)
+    expect(siteSamplesSchema.safeParse({ hidden: [], more: 1 }).success).toBe(false)
   })
 })

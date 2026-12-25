@@ -6,12 +6,14 @@ import {
   saveSiteTextsSchema,
   sitePhotoUploadSchema,
   siteQuestionsSchema,
+  siteSamplesSchema,
   siteTestimonialsSchema,
   siteTextScopeSchema,
   type SaveSiteTexts,
   type SiteChange,
   type SiteContent as SiteContentAnswer,
   type SiteQuestion,
+  type SiteSamples,
   type SiteTestimonial
 } from '@quaerentor/contracts'
 import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
@@ -34,6 +36,12 @@ const listAudited =
     id,
     change: { entries: (body as { entries: unknown[] | null }).entries?.length ?? null }
   })
+
+const samplesAudited = ({ body }: AuditedCall): AuditedTarget => ({
+  type: AUDIT_TARGET.Content,
+  id: 'samples',
+  change: { hidden: (body as SiteSamples).hidden }
+})
 
 const photoAudited = (): AuditedTarget => ({ type: AUDIT_TARGET.Content, id: 'photo', change: {} })
 
@@ -83,6 +91,17 @@ export class AdminSiteContentController {
     @CurrentUser() admin: User
   ): Answer<SiteChange> {
     return this.content.saveTestimonials(entries, admin.id).catch(rethrowSiteError)
+  }
+
+  @Put('samples')
+  @Requires(PERMISSION.ContentManage)
+  @Header('Cache-Control', 'no-store')
+  @Audited(AUDIT_ACTION.SiteSamples, samplesAudited)
+  saveSamples(
+    @Body(new ZodValidationPipe(siteSamplesSchema)) samples: SiteSamples,
+    @CurrentUser() admin: User
+  ): Answer<SiteChange> {
+    return this.content.saveSamples(samples, admin.id).catch(rethrowSiteError)
   }
 
   @Post('photos')

@@ -28,6 +28,7 @@ import { ConfirmedAction } from '@/components/admin/confirmed-action'
 import { ReasonAction } from '@/components/admin/reason-action'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
+import { refreshLandingBots } from '@/lib/bots-library/refresh-landing-bots'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 
@@ -336,6 +337,8 @@ export function BotsLibraryPanel({
   }
   // A change of a bot is shown at once; the figures and the order are read again by the next search
   const changed = (bot: AdminLibraryBot): void => {
+    // The landing page shows a bot marked, blocked or unmarked at once; the kept copy would end by itself in a minute, so a failure is no matter
+    void refreshLandingBots().catch(() => false)
     setList((current) => ({
       ...current,
       bots: current.bots.map((was) => (was.botId === bot.botId ? bot : was))

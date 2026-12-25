@@ -7,6 +7,7 @@ import {
   SITE_TEXT_SCOPE,
   siteContentSchema,
   siteQuestionsSchema,
+  siteSamplesSchema,
   sitePhotoKeyOf,
   siteTestimonialsSchema,
   siteTextScopeOf,
@@ -15,6 +16,7 @@ import {
   type SiteChange,
   type SiteContent as SiteContentAnswer,
   type SiteQuestion,
+  type SiteSamples,
   type SiteTestimonial,
   type SiteTextScope,
   type SiteTexts,
@@ -104,7 +106,8 @@ export class SiteContent {
     return {
       texts: this.textsOf(scope, records),
       questions: isLanding ? this.listOf(records, SITE_DOCUMENT.Questions, siteQuestionsSchema) : null,
-      testimonials: isLanding ? this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema) : null
+      testimonials: isLanding ? this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema) : null,
+      samplesHidden: isLanding ? this.samplesHiddenOf(records) : []
     }
   }
 
@@ -121,14 +124,16 @@ export class SiteContent {
       landing: {
         texts: this.textsOf(SITE_TEXT_SCOPE.Landing, records),
         questions: this.listOf(records, SITE_DOCUMENT.Questions, siteQuestionsSchema),
-        testimonials: this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema)
+        testimonials: this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema),
+        samplesHidden: this.samplesHiddenOf(records)
       },
       socialProject: { texts: this.textsOf(SITE_TEXT_SCOPE.SocialProject, records) },
       changes: {
         landing: changeOf(SITE_DOCUMENT.LandingTexts),
         socialProject: changeOf(SITE_DOCUMENT.SocialProjectTexts),
         questions: changeOf(SITE_DOCUMENT.Questions),
-        testimonials: changeOf(SITE_DOCUMENT.Testimonials)
+        testimonials: changeOf(SITE_DOCUMENT.Testimonials),
+        samples: changeOf(SITE_DOCUMENT.Samples)
       }
     })
   }
@@ -143,6 +148,11 @@ export class SiteContent {
 
   async saveQuestions(entries: SiteQuestion[] | null, adminId: string): Promise<SiteChange> {
     return this.save(SITE_DOCUMENT.Questions, { entries }, adminId)
+  }
+
+  /** Replaces the list of the landing page's samples that are hidden (task 25.8); an empty list shows them all. */
+  async saveSamples(samples: SiteSamples, adminId: string): Promise<SiteChange> {
+    return this.save(SITE_DOCUMENT.Samples, samples, adminId)
   }
 
   /** Replaces the testimonials; a photo that none keeps any more is deleted once the new list is kept, and a file that cannot be deleted is only logged. */
@@ -213,6 +223,11 @@ export class SiteContent {
       return null
     }
     return found.data
+  }
+
+  /** The samples an admin hid; a document that no longer parses hides none, so that the page is as it was shipped. */
+  private samplesHiddenOf(records: readonly SiteDocumentRecord[]): SiteSamples['hidden'] {
+    return this.parsed(records, SITE_DOCUMENT.Samples, siteSamplesSchema)?.hidden ?? []
   }
 
   private photosOf(records: readonly SiteDocumentRecord[]): string[] {

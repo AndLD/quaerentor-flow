@@ -67,6 +67,9 @@
         "text": "Events and seats that open for the places and dates you care about.",
         "idea": "Concert tickets: new tours, presales and dates when tickets go on sale"
       },
+      "botsTitle": "Bots made by users",
+      "samplesTitle": "Samples",
+      "allBots": "See all bots in the library",
       "madeAt": "A post made by a run of a bot on {date}, as Telegram shows it. The sources are linked.",
       "make": "Make one like this"
     },
@@ -2846,6 +2849,7 @@
       "limit_preset_delete": "Preset of limits deleted",
       "content_visibility": "Public content shown or hidden",
       "site_content_texts": "Texts of the website changed",
+      "site_content_samples": "Samples of the landing page changed",
       "site_content_questions": "Questions and answers of the landing page changed",
       "site_content_testimonials": "Testimonials of the landing page changed",
       "site_content_photo": "Photo of a testimonial added",
@@ -3967,6 +3971,15 @@
       "saved": "Saved. The landing page shows these questions now.",
       "restore": "Back to the shipped questions",
       "invalid": "Each question and answer must be filled in, in both languages, at most 300 characters for a question and 2000 for an answer, with up to 30 questions."
+    },
+    "samples": {
+      "title": "Samples of the landing page",
+      "lead": "The sample posts written by hand under “Examples”. Untick one to hide it; tick it again to show it. The real bots that you mark in the bots library stand before them.",
+      "show": "Show the sample “{sample}”",
+      "allHidden": "Every sample is hidden. With no bot marked for the landing page either, the examples section is not on the page.",
+      "save": "Save the samples",
+      "working": "Saving…",
+      "saved": "Saved. The landing page shows these samples now."
     },
     "testimonials": {
       "title": "Testimonials",

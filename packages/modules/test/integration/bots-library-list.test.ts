@@ -351,6 +351,55 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
     })
   })
 
+  describe('the bots marked for the landing page (task 25.8)', () => {
+    const mark = (botId: string, landingOrder: number): Promise<unknown> =>
+      database.botProfile.update({ where: { botId }, data: { landingOrder } })
+
+    it('lists the marked public bots by their places, the newest published first among equals, as cards', async () => {
+      const third = await publish(ANN, 'Third', {}, { publishedAt: day(1) })
+      const second = await publish(BOB, 'Second', {}, { publishedAt: day(2) })
+      const first = await publish(CAT, 'First', {}, { publishedAt: day(3) })
+      const unmarked = await publish(ANN, 'Unmarked')
+      await mark(third, 5)
+      await mark(second, 5)
+      await mark(first, 1)
+
+      expect(await new PrismaLibraryListStore(database).marked(10)).toEqual([first, second, third])
+      expect((await list.landing()).cards.map(({ name }) => name)).toEqual(['First', 'Second', 'Third'])
+      expect((await list.landing()).cards.map(({ id }) => id)).not.toContain(unmarked)
+    })
+
+    it('leaves a bot out as soon as it is not public, and brings it back with its place when it is again', async () => {
+      const shown = await publish(ANN, 'Shown')
+      const unpublished = await publish(BOB, 'Unpublished', {}, { published: false })
+      const blocked = await publish(CAT, 'Blocked')
+      const deleted = await publish(ANN, 'Deleted')
+      const unnamed = await publish(BOB, 'Unnamed author')
+      for (const [place, id] of [shown, unpublished, blocked, deleted, unnamed].entries()) await mark(id, place + 1)
+      await database.botProfile.update({ where: { botId: blocked }, data: { blockedAt: at, blockedReason: 'Spam' } })
+      await database.bot.update({ where: { id: deleted }, data: { deletedAt: at } })
+      await database.user.update({ where: { id: BOB }, data: { name: null } })
+      const named = async (): Promise<string[]> => (await list.landing()).cards.map(({ name }) => name)
+
+      expect(await named()).toEqual(['Shown'])
+
+      await database.botProfile.update({ where: { botId: blocked }, data: { blockedAt: null, blockedReason: null } })
+      await database.botProfile.update({ where: { botId: unnamed }, data: { anonymous: true } })
+
+      expect(await named()).toEqual(['Shown', 'Blocked', 'Unnamed author'])
+    })
+
+    it('shows none when none is marked, and at most the number asked', async () => {
+      const store = new PrismaLibraryListStore(database)
+      await publish(ANN, 'Plain')
+      expect((await list.landing()).cards).toEqual([])
+
+      for (const [place, name] of ['A', 'B', 'C'].entries()) await mark(await publish(ANN, name), place + 1)
+
+      expect(await store.marked(2)).toHaveLength(2)
+    })
+  })
+
   describe('a card', () => {
     it('holds what the public view shows of the bot, cleaned, with the beginning of the description and the day of its last run', async () => {
       const id = await publish(
