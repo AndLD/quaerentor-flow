@@ -154,9 +154,42 @@ describe('the shared library of sources in the store', () => {
     await store.addUse(bot(1), own.value.id, at)
     await store.addUse(bot(1), own.value.id, at)
 
-    expect(await store.usesOf(bot(1))).toEqual([{ entry: { ...own.value, botsUsing: 1 }, found: false }])
+    expect(await store.usesOf(bot(1))).toEqual([
+      { entry: { ...own.value, botsUsing: 1 }, found: false, private: false }
+    ])
     await store.stopUsing(bot(1), [own.value.id])
     expect(await store.usesOf(bot(1))).toEqual([])
+  })
+
+  it("marks a bot's use of an entry private and takes the mark off, makes a pending entry private once, and carries the mark to a copy (I-197)", async () => {
+    const shared = await library.add(ANN, { kind: 'domain', address: 'marked.example', name: 'Marked', private: false })
+    if (!shared.ok) throw new Error('the site was not added')
+    const store = new PrismaLibraryRepository(database)
+    await store.addUse(bot(8), shared.value.id, at)
+    await store.addUse(bot(9), shared.value.id, at)
+
+    await store.setUsePrivate(bot(8), shared.value.id, true)
+    expect((await store.usesOf(bot(8))).map(({ private: isPrivate }) => isPrivate)).toEqual([true])
+    // The mark is the bot's own: another bot of the entry reads it as it was
+    expect((await store.usesOf(bot(9))).map(({ private: isPrivate }) => isPrivate)).toEqual([false])
+    await store.copyUses(bot(8), bot(3), at)
+    expect((await store.usesOf(bot(3))).map(({ private: isPrivate }) => isPrivate)).toEqual([true])
+    await store.setUsePrivate(bot(8), shared.value.id, false)
+    expect((await store.usesOf(bot(8))).map(({ private: isPrivate }) => isPrivate)).toEqual([false])
+
+    await store.makePrivate(shared.value.id, at)
+    expect((await store.get(shared.value.id))?.visibility).toBe('private')
+    // One that was reviewed is not taken back
+    const approved = await library.add(ANN, {
+      kind: 'domain',
+      address: 'reviewed.example',
+      name: 'Reviewed',
+      private: false
+    })
+    if (!approved.ok) throw new Error('the site was not added')
+    await library.review(approved.value.id, true)
+    await store.makePrivate(approved.value.id, at)
+    expect((await store.get(approved.value.id))?.visibility).toBe('approved')
   })
 
   it("gives a copy of a bot the set of its original, and leaves the original's (I-60)", async () => {

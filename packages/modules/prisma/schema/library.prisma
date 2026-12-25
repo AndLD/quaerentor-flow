@@ -52,6 +52,8 @@ model LibraryUse {
   foundByRun   String?      @map("found_by_run") @db.Uuid
   /// The language of the feed the bot wants of the outlet; none when it wants none
   feedLanguage String?      @map("feed_language")
+  /// The bot's user keeps the source from the public (I-197): off for every bot saved before it, and the bot reads it as before
+  private      Boolean      @default(false)
   createdAt    DateTime     @map("created_at") @db.Timestamptz(3)
 
   @@id([entryId, botId])

@@ -280,11 +280,184 @@ describe("the choice of a bot's sources from the library", () => {
         dead: false,
         off: false,
         found: false,
-        ofRussia: false
+        ofRussia: false,
+        private: false,
+        shared: false
       }
     ])
     await old.remove(ANN, bot.value.id, { kind: 'feed', address: 'http://old.example/rss' })
     expect(await sourcesOf(bot.value.id)).toEqual([expect.objectContaining({ feeds: [] })])
+  })
+
+  describe('the mark "Private" of a source (I-197)', () => {
+    const own = (address: string): ReturnType<typeof feed> => feed(address)
+    const marked = (value: boolean, address = 'https://grid.example/rss'): Parameters<typeof controller.mark>[2] => ({
+      kind: 'feed',
+      address,
+      private: value
+    })
+    const onlyFeed = async (botId: string, user: User = ANN): Promise<{ private: boolean; shared: boolean }> => {
+      const [source] = (await controller.list(user, botId)).sources
+      return { private: source?.private ?? false, shared: source?.shared ?? false }
+    }
+
+    it('is off for a new source, and a source that its user added private is marked from the start', async () => {
+      const botId = await botOf(ANN)
+      await controller.add(ANN, botId, own('https://grid.example/rss'))
+      expect(await onlyFeed(botId)).toEqual({ private: false, shared: true })
+
+      const second = await botOf(ANN)
+      await controller.add(ANN, second, feed('https://mine.example/rss', { private: true }))
+      expect(await onlyFeed(second)).toEqual({ private: true, shared: false })
+    })
+
+    it('makes the entry that the user added and nobody else uses private too, and joins the library again as a new one when it is switched off', async () => {
+      const botId = await botOf(ANN)
+      await controller.add(ANN, botId, own('https://grid.example/rss'))
+      const [entry] = (await controller.catalog(ANN)).sources
+
+      await controller.mark(ANN, botId, marked(true))
+      expect(await onlyFeed(botId)).toEqual({ private: true, shared: false })
+      expect((await controller.catalog(ANN)).sources).toEqual([
+        expect.objectContaining({ id: entry?.id, own: 'private' })
+      ])
+      expect((await controller.catalog(BEN)).sources).toEqual([])
+
+      const back = await controller.mark(ANN, botId, marked(false))
+      expect(back.sources).toEqual([expect.objectContaining({ private: false, shared: true })])
+      const entries = [...repository.entries.values()]
+      const joined = entries.find((each) => each.visibility === 'pending')
+      expect(joined).toMatchObject({ address: 'https://grid.example/rss', addedBy: ANN.id })
+      expect(joined?.id).not.toBe(entry?.id)
+      expect(repository.uses.map((use) => use.entryId)).toEqual([joined?.id])
+      expect(back.sources[0]?.sourceId).toBe(joined?.id)
+    })
+
+    it('hides only that the bot uses a source that the library holds for others, and says that it stays', async () => {
+      const botId = await botOf(ANN)
+      const theirs = await library.add(BEN.id, feed('https://grid.example/rss'))
+      if (!theirs.ok) throw new Error('no entry was made')
+      await library.review(theirs.value.id, true)
+      await controller.add(ANN, botId, { sourceId: theirs.value.id })
+      const version = (await bots.read(ANN, botId)).ok
+
+      await controller.mark(ANN, botId, marked(true))
+      expect(await onlyFeed(botId)).toEqual({ private: true, shared: true })
+      expect((await library.visibleTo(BEN.id)).map(({ id }) => id)).toEqual([theirs.value.id])
+      expect(repository.entries.get(theirs.value.id)?.visibility).toBe('approved')
+      expect(version).toBe(true)
+
+      await controller.mark(ANN, botId, marked(false))
+      expect(await onlyFeed(botId)).toEqual({ private: false, shared: true })
+      expect(repository.entries.size).toBe(1)
+    })
+
+    it('keeps the entry of the user in the library when another bot uses it, and hides the bot alone', async () => {
+      const botId = await botOf(ANN)
+      const other = await botOf(ANN)
+      await controller.add(ANN, botId, own('https://grid.example/rss'))
+      await controller.add(ANN, other, own('https://grid.example/rss'))
+
+      await controller.mark(ANN, botId, marked(true))
+
+      expect(await onlyFeed(botId)).toEqual({ private: true, shared: true })
+      expect(await onlyFeed(other)).toEqual({ private: false, shared: true })
+      expect([...repository.entries.values()].map(({ visibility }) => visibility)).toEqual(['pending'])
+    })
+
+    it('marks a site of the set, and takes the mark off again', async () => {
+      const botId = await botOf(ANN)
+      await controller.add(ANN, botId, { kind: 'outlet', address: 'grid.example', name: 'Grid', private: false })
+      const site = { kind: 'outlet', address: 'grid.example' } as const
+
+      expect((await controller.mark(ANN, botId, { ...site, private: true })).sources[0]).toMatchObject({
+        private: true,
+        shared: false
+      })
+      expect((await controller.mark(ANN, botId, { ...site, private: false })).sources[0]).toMatchObject({
+        private: false,
+        shared: true
+      })
+    })
+
+    it('leaves what the bot reads as it was: the version of the bot and its feeds do not change', async () => {
+      const botId = await botOf(ANN)
+      await controller.add(ANN, botId, own('https://grid.example/rss'))
+      const before = await bots.read(ANN, botId)
+
+      await controller.mark(ANN, botId, marked(true))
+
+      expect(await bots.read(ANN, botId)).toEqual(before)
+    })
+
+    it('makes a feed private that the configuration has with no entry, and takes nothing off one that is not', async () => {
+      const bot = await bots.create(ANN, { name: 'News', configuration: base })
+      if (!bot.ok) throw new Error('no bot was made')
+      const rss: Source = {
+        id: 'rss',
+        kind: 'rss',
+        enabled: true,
+        maxCandidates: 5,
+        feeds: [{ domain: 'old.example', url: 'https://old.example/rss' }]
+      }
+      const read = bots.read.bind(bots)
+      const stored = {
+        read: async (user: User, id: string) => {
+          const result = await read(user, id)
+          if (!result.ok) return result
+          const sources = { ...result.value.configuration.sources, sources: [rss] }
+          return {
+            ok: true as const,
+            value: { ...result.value, configuration: { ...result.value.configuration, sources } }
+          }
+        },
+        update: bots.update.bind(bots)
+      }
+      const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository, { now: () => at }))
+      const address = 'https://old.example/rss'
+
+      expect((await old.mark(ANN, bot.value.id, marked(false, address))).sources).toEqual([
+        expect.objectContaining({ address, private: false, shared: false })
+      ])
+      expect(repository.entries.size).toBe(0)
+      const made = await old.mark(ANN, bot.value.id, marked(true, address))
+      expect(made.sources).toEqual([expect.objectContaining({ address, private: true, shared: false })])
+      expect((await old.catalog(BEN)).sources).toEqual([])
+    })
+
+    it('refuses a source that the bot does not take, and the bot of another user', async () => {
+      const botId = await botOf(ANN)
+
+      await expect(controller.mark(ANN, botId, marked(true))).rejects.toMatchObject({ status: 404 })
+      await controller.add(ANN, botId, own('https://grid.example/rss'))
+      await expect(controller.mark(BEN, botId, marked(true))).rejects.toMatchObject({ status: 404 })
+      await expect(controller.mark(ANN, botId, marked(true, 'nonsense'))).rejects.toMatchObject({ status: 404 })
+      expect(await onlyFeed(botId)).toEqual({ private: false, shared: true })
+    })
+
+    it('is made on the draft of the bot as well, over the same use', async () => {
+      const botId = await botOf(ANN)
+      await controller.add(ANN, botId, own('https://grid.example/rss'))
+      const drafted = new LibraryController(
+        new BotLibrary(
+          bots,
+          {
+            settingsOfRun: (user: User, id: string) =>
+              bots
+                .read(user, id)
+                .then((read) => (read.ok ? { ok: true as const, value: { bot: read.value, draft: false } } : read)),
+            saveCurrent: NO_DRAFTS.saveCurrent
+          },
+          library,
+          repository,
+          { now: () => at }
+        )
+      )
+
+      await drafted.markInDraft(ANN, botId, marked(true))
+
+      expect(await onlyFeed(botId)).toEqual({ private: true, shared: false })
+    })
   })
 
   it('names a new source of feeds apart from a source of that name, and leaves other sources as they are', async () => {

@@ -14,6 +14,7 @@ jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots', useRout
 
 const ADD = `POST /api/bots/${BOT_ID}/sources`
 const REMOVE = `POST /api/bots/${BOT_ID}/sources/removals`
+const MARK = `POST /api/bots/${BOT_ID}/sources/marks`
 
 const grid: LibrarySource = {
   id: '00000000-0000-4000-8000-0000000000e1',
@@ -39,7 +40,9 @@ const chosen: BotSource = {
   dead: true,
   off: false,
   found: true,
-  ofRussia: false
+  ofRussia: false,
+  private: false,
+  shared: true
 }
 const added: BotSource = {
   kind: 'feed',
@@ -49,7 +52,9 @@ const added: BotSource = {
   dead: false,
   off: false,
   found: false,
-  ofRussia: false
+  ofRussia: false,
+  private: false,
+  shared: true
 }
 
 const editor = (
@@ -86,7 +91,9 @@ describe("the choice of a bot's sources", () => {
       dead: false,
       off: true,
       found: false,
-      ofRussia: false
+      ofRussia: false,
+      private: false,
+      shared: false
     }
     renderIn('en', editor([chosen, bare]))
 
@@ -173,6 +180,42 @@ describe("the choice of a bot's sources", () => {
       `/api/bots/${BOT_ID}/draft/sources`,
       `/api/bots/${BOT_ID}/draft/sources/removals`
     ])
+  })
+
+  it('switches the mark Private of a source on and off, tells that the entry stays, and leads to the page of the bots library (I-197)', async () => {
+    const asked = stubApi({ [MARK]: () => json({ sources: [{ ...chosen, private: true }] }) })
+    renderIn('en', editor())
+
+    expect(screen.getByRole('link', { name: 'Bots library' })).toHaveAttribute('href', `/en/app/bots/${BOT_ID}/library`)
+    expect(screen.getByText(/not said to exist there/)).toBeInTheDocument()
+    expect(screen.getByText(/its news still stand, with their links/)).toBeInTheDocument()
+    const box = screen.getByRole('checkbox', { name: 'Keep Sport site private' })
+    expect(box).toHaveAttribute('aria-checked', 'false')
+    fireEvent.click(box)
+
+    expect(await screen.findByText(/The source stays in the library/)).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Keep Sport site private' })).toHaveAttribute('aria-checked', 'true')
+    expect(asked.map(({ body }) => body)).toEqual([{ kind: 'outlet', address: 'sport.example', private: true }])
+  })
+
+  it('takes the mark off a source, in the draft by the same route of the draft (I-197)', async () => {
+    const asked = stubApi({
+      [`POST /api/bots/${BOT_ID}/draft/sources/marks`]: () => json({ sources: [{ ...chosen, private: false }] })
+    })
+    renderIn(
+      'en',
+      <DraftEditor botId={BOT_ID} scope={{ view: 'draft', exists: true, revision: 2 }} sitesNote>
+        {editor([{ ...chosen, private: true, shared: false }])}
+      </DraftEditor>
+    )
+
+    expect(screen.queryByText(/The source stays in the library/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Keep Sport site private' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('checkbox', { name: 'Keep Sport site private' })).toHaveAttribute('aria-checked', 'false')
+    })
+    expect(asked.map(({ body }) => body)).toEqual([{ kind: 'outlet', address: 'sport.example', private: false }])
   })
 
   it('tells why an entry was not taken off', async () => {

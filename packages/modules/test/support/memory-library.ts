@@ -12,7 +12,7 @@ import type { LibraryEntry } from '../../src/library/domain/library-entry.js'
 /** The store of the library in memory, with the rules of the repository's port. */
 export class MemoryLibrary implements LibraryRepository {
   readonly entries = new Map<string, LibraryEntry>()
-  readonly uses: { botId: string; entryId: string; found: boolean }[] = []
+  readonly uses: { botId: string; entryId: string; found: boolean; private: boolean }[] = []
 
   add({
     id,
@@ -69,7 +69,7 @@ export class MemoryLibrary implements LibraryRepository {
     const kept = this.uses.filter((use) => use.botId !== botId || use.found || entryIds.includes(use.entryId))
     const added = entryIds
       .filter((entryId) => !kept.some((use) => use.botId === botId && use.entryId === entryId))
-      .map((entryId) => ({ botId, entryId, found: false }))
+      .map((entryId) => ({ botId, entryId, found: false, private: false }))
     this.uses.splice(0, this.uses.length, ...kept, ...added)
     return Promise.resolve()
   }
@@ -83,16 +83,30 @@ export class MemoryLibrary implements LibraryRepository {
     return Promise.resolve(
       this.uses.flatMap((use) => {
         const entry = this.entries.get(use.entryId)
-        return use.botId === botId && entry ? [{ entry: this.counted(entry), found: use.found }] : []
+        return use.botId === botId && entry
+          ? [{ entry: this.counted(entry), found: use.found, private: use.private }]
+          : []
       })
     )
   }
 
   addUse(botId: string, entryId: string): Promise<void> {
     if (!this.uses.some((use) => use.botId === botId && use.entryId === entryId)) {
-      this.uses.push({ botId, entryId, found: false })
+      this.uses.push({ botId, entryId, found: false, private: false })
     }
     return Promise.resolve()
+  }
+
+  setUsePrivate(botId: string, entryId: string, isPrivate: boolean): Promise<void> {
+    const use = this.uses.find((each) => each.botId === botId && each.entryId === entryId)
+    if (use) use.private = isPrivate
+    return Promise.resolve()
+  }
+
+  async makePrivate(id: string): Promise<void> {
+    if (this.entries.get(id)?.visibility === LIBRARY_VISIBILITY.Pending) {
+      await this.change(id, { visibility: LIBRARY_VISIBILITY.Private })
+    }
   }
 
   stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {

@@ -790,6 +790,8 @@ export {
   librarySchema,
   type Library,
   librarySourceSchema,
+  markBotSourceSchema,
+  type MarkBotSource,
   type LibrarySource,
   ownSourceSchema,
   type OwnSource,
