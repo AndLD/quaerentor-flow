@@ -20,7 +20,7 @@
         "Open the bot, press “Setup”, then “Bots library”.",
         "Add tags, so that others find the bot, and write a description. Choose a colour for the cover, or choose a picture for the image and for the cover.",
         "Switch on “Publish to the bots library”. The first time, the page lists what everyone will see and what no one will, and asks you to press “Publish”.",
-        "To take the bot out, switch it off: it leaves the library at once.",
+        "To take the bot out, switch it off: it leaves the library at once, and its pictures with it (a browser that kept one may show it for a minute more). Only you, signed in, can open them while the bot is private.",
         "A change of the bot, of its name, its tags, its description or its pictures, reaches the library only when you press “Update in the library” on the same page, which lists what differs. Where the service asks for it, an admin reads the update first, and the library goes on showing the bot as it was until they approve it."
       ],
       "closing": [

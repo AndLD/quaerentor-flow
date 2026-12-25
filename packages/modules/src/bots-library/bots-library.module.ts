@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { randomUUID } from 'node:crypto'
 import type { Clock, Notifier } from '@quaerentor/kernel'
+import { AccessModule } from '../access/index.js'
 import { AccountsModule } from '../accounts/index.js'
 import { BOT_IMAGES, type BotImages, BotImagesModule } from '../bot-images/index.js'
 import type { Database } from '../database/index.js'
@@ -22,6 +23,7 @@ import { LIBRARY_COUNTS } from './application/library-counts.js'
 import { LIBRARY_LIKES, LibraryLikes } from './application/library-likes.js'
 import { LIBRARY_LIST, LibraryList } from './application/library-list.js'
 import { LIBRARY_RUNS } from './application/library-runs.js'
+import { PICTURE_READERS, PictureReaders } from './application/picture-readers.js'
 import { REVIEW_RULES, ReviewRules } from './application/review-rules.js'
 import { PrismaReviewSettingsStore } from './infrastructure/prisma-review-settings-store.js'
 import { PrismaCopyStore } from './infrastructure/prisma-copy-store.js'
@@ -31,6 +33,8 @@ import { PrismaLibraryAdminStore } from './infrastructure/prisma-library-admin-s
 import { PrismaLibraryListStore } from './infrastructure/prisma-library-list-store.js'
 import { PrismaLibraryCounts } from './infrastructure/prisma-library-counts.js'
 import { PrismaLibraryRuns } from './infrastructure/prisma-library-runs.js'
+import { PrismaPictureStore } from './infrastructure/prisma-picture-store.js'
+import { BotImageFilesController } from './interfaces/bot-image-files.controller.js'
 import {
   BotLikesController,
   BotProfileController,
@@ -46,8 +50,9 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
  * counts of its likes and copies. The pages that list, like and copy the bots, and the admin's (task 25.7), are built on it (phase 25).
  */
 @Module({
-  imports: [AccountsModule, BotImagesModule, BotsModule, LibraryModule, PlansModule, UserTagsModule],
+  imports: [AccessModule, AccountsModule, BotImagesModule, BotsModule, LibraryModule, PlansModule, UserTagsModule],
   controllers: [
+    BotImageFilesController,
     BotLikesController,
     BotProfileController,
     CopyBotController,
@@ -57,6 +62,11 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
     LibraryAdminController
   ],
   providers: [
+    {
+      provide: PICTURE_READERS,
+      useFactory: (database: Database) => new PictureReaders(new PrismaPictureStore(database)),
+      inject: [DATABASE]
+    },
     {
       provide: LIBRARY_COUNTS,
       useFactory: (database: Database) => new PrismaLibraryCounts(database),

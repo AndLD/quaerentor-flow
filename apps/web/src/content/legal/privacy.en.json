@@ -60,7 +60,7 @@
         "What is never shown: your email, your account’s id, keys and tokens (a bot’s own keys too), channels and chats and any link to them, the addresses and headers of data requests, the list and the addresses of your own private sources, drafts, and the settings that tune a run.",
         "Likes: nobody is shown who liked a bot, only how many did. Copies: the service keeps which user copied which bot and when, and counts the copies and the people who made them; only the admins see these counts.",
         "The admins of the service may read a bot before it is public (a review) and may block it; their acts are written to the audit log. Search engines may read the public pages of the library when the service lets them; a copy that a search engine keeps is its own.",
-        "When you take a bot out, it leaves the library at once. When you ask to delete your account, all your bots leave it at once; when the data is erased, their pictures are deleted from the file storage, and the profiles, your likes and the records of your copies are erased. A copy that another user made of your bot stays with them: it does not name you, and the service keeps no link from it to you."
+        "When you take a bot out, it leaves the library at once, and so do its pictures: the service answers a request for them as for a file that does not exist, within a minute for a browser that kept them. A person who saved a picture keeps their copy. When you ask to delete your account, all your bots leave it at once; when the data is erased, their pictures are deleted from the file storage, and the profiles, your likes and the records of your copies are erased. A copy that another user made of your bot stays with them: it does not name you, and the service keeps no link from it to you."
       ]
     },
     {
@@ -68,7 +68,7 @@
       "items": [
         "Your account and its data: until you delete the account. The data is erased 30 days after you ask; in these 30 days you may sign in and keep it. A deleted account’s data stays in the encrypted backups for up to 30 days more.",
         "The posts in your channels: removed after your plan’s retention period (14, 30 or 60 days for the plans of today).",
-        "A bot in the bots library: until you take it out, delete it or ask to delete your account (it is not shown from then on). Its pictures stay in the file storage until you remove them, delete the bot, or the data of the account is erased; anyone who has the address of a picture may still open it until then. Your likes: until you take them back or the account is erased. The records of your copies: until the account is erased.",
+        "A bot in the bots library: until you take it out, delete it or ask to delete your account (it is not shown from then on). Its pictures stay in the file storage until you remove them, delete the bot, or the data of the account is erased, but the service gives them to everyone only while the bot is in the library; otherwise only you, signed in, and the admins who review the library can open them. Your likes: until you take them back or the account is erased. The records of your copies: until the account is erased.",
         "The posts of previews and of test runs: emptied 7 days after the run.",
         "The acceptance of the legal pages made at a sign-up that no one signed in to: deleted after 30 days.",
         "The service’s samples of its own resource use: 30 days."
