@@ -1,6 +1,6 @@
 import {
+  beginningOf,
   type BotLanguage,
-  CARD_DESCRIPTION_LENGTH,
   LIBRARY_ORDER,
   LIBRARY_PAGE_SIZE,
   LIBRARY_TAG_CHOICES,
@@ -16,14 +16,7 @@ import { publicFilePathOf, publicText } from './public-view.js'
 /** The token of `LibraryList` among the providers. */
 export const LIBRARY_LIST = Symbol('LibraryList')
 
-/** The beginning of a text, cut at a word and marked when it was cut. */
-export function beginningOf(text: string, length: number = CARD_DESCRIPTION_LENGTH): string {
-  const plain = text.replace(/\s+/g, ' ').trim()
-  if (plain.length <= length) return plain
-  const cut = plain.slice(0, length)
-  const atWord = cut.lastIndexOf(' ')
-  return `${(atWord > length / 2 ? cut.slice(0, atWord) : cut).replace(/[\s,.;:!?-]+$/, '')}…`
-}
+export { beginningOf }
 
 const dayOf = (moment: Date): string => moment.toISOString().slice(0, 10)
 

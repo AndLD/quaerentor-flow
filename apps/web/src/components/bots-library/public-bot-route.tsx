@@ -3,7 +3,11 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import type { JSX } from 'react'
 import { HiddenContentNotice } from '@/components/site/hidden-content-notice'
+import { readLikeViewer } from '@/lib/bots-library/likes'
+import { LIKE_PLACE, THUMB, thumbOf } from '@/lib/bots-library/thumb'
 import { readPublicBot } from '@/lib/bots-library/read-public-bot'
+import { LikeControl } from './like-control'
+import { botPagePath } from './bot-card'
 import { CopyBotAction } from './copy-bot-action'
 import { PublicBotView } from './public-bot-view'
 
@@ -32,10 +36,27 @@ export async function PublicBotRoute({
 }): Promise<JSX.Element> {
   const page = await readPublicBot(botId)
   if (page === null) notFound()
+  const thumb = thumbOf(await readLikeViewer([page.bot.id]), page.bot.id)
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       {access === CONTENT_ACCESS.Preview && <HiddenContentNotice />}
-      <PublicBotView bot={page.bot} runs={page.runs} copyAction={<CopyBotAction botId={page.bot.id} />} />
+      <PublicBotView
+        bot={page.bot}
+        runs={page.runs}
+        likeAction={
+          thumb.thumb === THUMB.Count ? undefined : (
+            <LikeControl
+              botId={page.bot.id}
+              name={page.bot.name}
+              likes={page.bot.likes}
+              {...thumb}
+              place={LIKE_PLACE.Page}
+              next={botPagePath(page.bot.id)}
+            />
+          )
+        }
+        copyAction={<CopyBotAction botId={page.bot.id} />}
+      />
     </div>
   )
 }

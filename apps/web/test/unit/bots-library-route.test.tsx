@@ -21,6 +21,10 @@ jest.mock('next/navigation', () => ({
     throw new Error('NOT_FOUND')
   }
 }))
+jest.mock('../../src/lib/bots-library/likes', () => ({
+  ...jest.requireActual<object>('../../src/lib/bots-library/likes'),
+  readLikeViewer: () => Promise.resolve({ kind: 'visitor' })
+}))
 jest.mock('../../src/lib/bots-library/read-public-bot', () => ({ readPublicBot: () => Promise.resolve(mockBot) }))
 jest.mock('../../src/components/bots-library/public-bot-view', () => ({
   PublicBotView: ({ bot }: { bot: PublicBot }) => <p data-testid="public-bot-view">{bot.name}</p>

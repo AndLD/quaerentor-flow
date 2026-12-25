@@ -11,6 +11,7 @@ import SourcesPage from '../../src/app/[locale]/app/bots/[botId]/sources/page'
 import DraftPage from '../../src/app/[locale]/app/bots/[botId]/draft/page'
 import BotsPage from '../../src/app/[locale]/app/bots/page'
 import { richBot } from './bot-fixture'
+import { publicBot, publicRuns } from './public-bot-fixture'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
@@ -38,8 +39,10 @@ jest.mock('../../src/lib/bots/read-library', () => ({
   readLibrary: () => Promise.resolve([])
 }))
 const mockProfile = jest.fn()
+const mockPreview = jest.fn()
 jest.mock('../../src/lib/bots/library/read-profile', () => ({
   readBotProfile: () => mockProfile() as unknown,
+  readBotPreview: () => mockPreview() as unknown,
   readTagSuggestions: () => Promise.resolve(['news', 'sport'])
 }))
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
@@ -61,6 +64,7 @@ jest.mock('next/navigation', () => ({
 }))
 
 const NO_SEARCH = Promise.resolve({})
+const PREVIEW = { bot: publicBot(), runs: publicRuns }
 const PROFILE = {
   botId: '00000000-0000-4000-8000-0000000000b1',
   published: false,
@@ -399,6 +403,7 @@ describe("the editors of a bot's configuration", () => {
 
       mockSetup.mockResolvedValue(richBot)
       mockProfile.mockResolvedValue({ ...PROFILE })
+      mockPreview.mockResolvedValue(PREVIEW)
       renderIn(locale, await Page({ params: params(locale), searchParams: NO_SEARCH }))
 
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
@@ -411,6 +416,7 @@ describe("the editors of a bot's configuration", () => {
     async (Page) => {
       mockSetup.mockResolvedValue(null)
       mockProfile.mockResolvedValue(null)
+      mockPreview.mockResolvedValue(null)
 
       await expect(Page({ params: params('en'), searchParams: NO_SEARCH })).rejects.toThrow('NOT FOUND')
     }
@@ -419,15 +425,19 @@ describe("the editors of a bot's configuration", () => {
   it('has the library page not found for a bot whose profile is not the visitor’s, and shows the tags and the profile for one that is', async () => {
     mockSetup.mockResolvedValue(richBot)
     mockProfile.mockResolvedValue(null)
+    mockPreview.mockResolvedValue(null)
     await expect(LibraryPage({ params: params('en'), searchParams: NO_SEARCH })).rejects.toThrow('NOT FOUND')
 
     mockProfile.mockResolvedValue({ ...PROFILE })
+    mockPreview.mockResolvedValue(PREVIEW)
     renderIn('en', await LibraryPage({ params: params('en'), searchParams: NO_SEARCH }))
 
     expect(screen.getByRole('heading', { name: 'Tags' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '+ news' })).toBeInTheDocument()
     expect(screen.getByLabelText('Publish to the bots library')).not.toBeChecked()
     expect(screen.getByRole('heading', { name: 'Public profile' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Preview' })).toBeInTheDocument()
+    expect(screen.getByTestId('preview-card')).toHaveTextContent('Kyiv news')
   })
 
   it('are not found when the sources of the bot are not', async () => {

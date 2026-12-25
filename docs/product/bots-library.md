@@ -41,7 +41,14 @@ The editor of a bot has a page **"Bots library"**, beside the pages of its searc
   cannot be read when shown (a file the storage lost) is shown as no picture.
 - **With no file storage** (`FILES_*` not set) the profile says so, offers the colours alone and no upload; sending a picture anyway is refused (`files_unavailable`).
 - **The preview** of what the public would see is built by the same code as the public view (`publicBotOf`), also before the publishing and while the bot is hidden, and shown to
-  its owner alone (`GET /bots/<id>/profile/preview`); it adds nothing that the public view would not.
+  its owner alone (`GET /bots/<id>/profile/preview`, and `/runs` for the last posts); it adds nothing that the public view would not. The page "Bots library" shows it under the profile,
+  made by the library's own components: the card as the list shows it, and the page of the bot, folded until the user opens it. It is read again after each save. Nothing in it can be pressed
+  (it is `inert`): the card's link would lead to a page that is not found while the bot is not public, and the thumb and the copy button are for others. While the bot is public the preview
+  has a link "See it in the library", and while it is not it says so.
+- **What the user reads before the first publishing** is true to the public view: everyone sees the bot's **last posts as its channel got them**, those of a private channel and those sent
+  before the publishing too, with the **fixed lines** and the **news of the user's own sources** that stand in them. What no one sees is the keys and tokens, the channels and chats and any link to
+  them, the headers and addresses of the data requests, the *list* of the user's own sources with their addresses and the drafts (the news they gave can stand in a post), what tunes the runs,
+  the email and anything else of the account. The two lists are in the three languages, and a test holds that the words name the posts.
 
 ## What the public sees of a bot, and what never
 
@@ -66,7 +73,7 @@ bot's settings later stays hidden until someone puts it on the list.
 - A public bot has a page of its own at `/bots-library/<bot id>`, which stays the same when the bot is renamed and is open to everyone with no account. It shows the
   cover and the image, the name, the tags, the language, the day of the last run, the likes, the mark "Promoted", the author's name and avatar unless the bot is
   anonymous, the description, the settings that may be shown, laid out to be read and not as a form, and the last runs. Its body is one component, which the
-  preview in the cabinet shows with the same data. The place of the button that likes the bot stays empty until that task fills it; the button that copies it is [below](#copying-a-public-bot).
+  preview in the cabinet shows with the same data. The place of the button that likes the bot holds the thumb ([below](#likes-and-copies)); the button that copies it is [below](#copying-a-public-bot).
 - A bot that is not public is **not found** at its address, its owner too; they read it in the cabinet, where the profile has its preview.
 - **The page is hidden with the library**: it is one of the content that an admin can hide ([website](./website.md#what-is-visible)), under the entry of the library. While
   that is hidden, no address of a bot is found, and an admin who may preview sees it under the notice, not indexed. It has no switch of its own for search engines: it
@@ -103,8 +110,20 @@ the cabinet, with the reason it is not seen.
 
 ## Likes and copies
 
-- Signed-in users like a public bot once each; nobody is shown who. A user's like of their own bot does not count. Any user may copy a public bot to their
-  own account; the copy is made of what the public sees and nothing else, starts paused, and is not in the library until its user publishes it.
+- **Likes.** Signed-in users like a public bot once each, and nobody is shown who: the answers hold the user's own state and the count, never a name, an id or a list of people.
+  A user's like of their own bot counts for nothing, so none is made: the route refuses it (`409 own_bot_like`) and the owner sees the count alone.
+  - **One like for a user and a bot**, kept by the key of the table, so that a second press takes it back and two presses at once (two tabs, a double tap) leave one. The routes are
+    `PUT` and `DELETE /bots-library/bots/<id>/like`, both idempotent: the first makes the like (or finds it), the second takes it back (or finds none). Each answers whether the user likes the bot
+    now and its likes as the page shows them.
+  - **A bot that is not public answers as one that does not exist** (`404`), to make a like or to take it back, whoever asks. A bot taken out of the library keeps its likes for its
+    return; they count again when it is public. The likes of an erased account go with it.
+  - **The thumb** is on the page of a bot (a button "Like", pressed when the user likes the bot) and on its card (a thumb with the count, in the footer, above the card's link). A visitor with no
+    account sees the count and a link to the sign-in that brings them back to the same page, address and choice of filters kept. The button is off while a press is on its way, and the pages
+    are read again after it, so that every count follows. Which bots a user liked is asked once for the whole page of cards (`POST /bots-library/likes/mine`, at most 24 bots, a bot that is not
+    public in neither list); the pages that read it are not cached.
+  - **The limit of requests.** The routes of the likes are the first of the API with a limit for a user: at most 60 presses (likes and takings back) and 240 questions of what the user
+    liked in a minute, counted by the user's id in the memory of the API's process (a sliding window); the next ones answer `429 too_many_attempts` and are not counted. It needs no table and no
+    setting; a restart forgets the counts, and with several processes each keeps its own, so the real limit is at most their number times these. The open routes still have none.
 - Two counts of copies are kept for each public bot: how many copies were made, and by how many users (one for a user, however many copies). A user's copy
   of their own bot counts in neither. Only the admins see the counts of copies; everyone sees the likes.
 - A like or a copy of a user who is erased goes with the account; a copy that someone made stays when its source goes, and names no source.

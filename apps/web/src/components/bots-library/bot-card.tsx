@@ -1,7 +1,7 @@
 import { COVER_COLOR, type CoverColor, type PublicBotCard } from '@quaerentor/contracts'
 import { ThumbsUpIcon } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
 import { LOCALE_NAMES } from '@/i18n/locales'
 import { cn } from '@/lib/utils'
@@ -34,7 +34,16 @@ const dayAsDate = (day: string): Date => new Date(`${day}T00:00:00Z`)
  * the beginning of its description, the day of its last run and its likes. The card is the one of the library's page, of the preview in the cabinet
  * (25.2) and of the landing page (25.8): it takes the card of the list's contract and reads nothing else.
  */
-export function BotCard({ bot, className }: { bot: PublicBotCard; className?: string }): JSX.Element {
+export function BotCard({
+  bot,
+  className,
+  likeAction
+}: {
+  bot: PublicBotCard
+  className?: string
+  /** The thumb of the card (task 25.5), which takes the place of the count of likes; none shows the count alone, as on the landing page. */
+  likeAction?: ReactNode
+}): JSX.Element {
   const t = useTranslations('BotCard')
   const format = useFormatter()
   const cover = bot.coverColor === null ? 'bg-muted' : COVER_CLASS[bot.coverColor]
@@ -97,10 +106,12 @@ export function BotCard({ bot, className }: { bot: PublicBotCard; className?: st
           <span data-testid="bot-card-language" lang={bot.language}>
             {LOCALE_NAMES[bot.language]}
           </span>
-          <span className="flex items-center gap-1.5" data-testid="bot-card-likes">
-            <ThumbsUpIcon aria-hidden="true" className="size-4" />
-            {t('likes', { count: bot.likes })}
-          </span>
+          {likeAction ?? (
+            <span className="flex items-center gap-1.5" data-testid="bot-card-likes">
+              <ThumbsUpIcon aria-hidden="true" className="size-4" />
+              {t('likes', { count: bot.likes })}
+            </span>
+          )}
           <span className="w-full" data-testid="bot-card-last-run">
             {bot.lastRunDay === null ? (
               t('neverRun')

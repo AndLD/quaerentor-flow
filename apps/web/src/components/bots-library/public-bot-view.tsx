@@ -18,7 +18,8 @@ export function PublicBotView({
   bot,
   runs,
   likeAction,
-  copyAction
+  copyAction,
+  titleAs: Title = 'h1'
 }: {
   bot: PublicBot
   runs: readonly PublicRun[]
@@ -26,6 +27,8 @@ export function PublicBotView({
   likeAction?: ReactNode
   /** The place of the button that copies the bot (task 25.6). */
   copyAction?: ReactNode
+  /** The heading of the name: the page's own title, or a lower one where the page sits in another (the preview in the cabinet). */
+  titleAs?: 'h1' | 'h3'
 }): JSX.Element {
   const t = useTranslations('PublicBot')
   const locale = localeOf(useLocale())
@@ -33,12 +36,12 @@ export function PublicBotView({
     bot
   const coverClasses = coverColor === null ? NO_COVER_CLASSES : COVER_CLASSES[coverColor]
   return (
-    <article className="grid gap-8" data-testid="public-bot">
+    <article className="grid grid-cols-[minmax(0,1fr)] gap-8" data-testid="public-bot">
       <header className="overflow-hidden rounded-lg border">
         <div className={`relative h-28 sm:h-44 ${coverClasses}`} data-testid="public-bot-cover">
           <SafeImage src={coverImage} alt="" className="size-full object-cover" fallback={null} />
         </div>
-        <div className="grid gap-4 p-4 sm:p-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:p-6">
           <div className="flex items-start gap-4">
             <div className="size-16 shrink-0 overflow-hidden rounded-lg border bg-muted sm:size-20">
               <SafeImage
@@ -56,7 +59,7 @@ export function PublicBotView({
               />
             </div>
             <div className="grid min-w-0 gap-1">
-              <h1 className="text-2xl font-semibold break-words">{name}</h1>
+              <Title className="text-2xl font-semibold [overflow-wrap:anywhere]">{name}</Title>
               {promoted && (
                 <p className="w-fit rounded-full bg-accent px-2.5 py-0.5 text-sm font-medium text-accent-foreground">
                   {t('promoted')}

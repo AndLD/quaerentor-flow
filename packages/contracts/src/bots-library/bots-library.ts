@@ -188,6 +188,33 @@ export type PublicRun = z.infer<typeof publicRunSchema>
 export const publicBotRunsSchema = z.object({ runs: z.array(publicRunSchema) })
 export type PublicBotRuns = z.infer<typeof publicBotRunsSchema>
 
+/** How many bots one question of the likes may name: a page of the library holds this many cards. */
+export const MAX_LIKE_QUESTION = 24
+
+/** What a signed-in user's press of the thumb answers (task 25.5): whether the bot is liked by them now, and its likes as everyone reads them. */
+export const botLikeSchema = z.object({
+  liked: z.boolean(),
+  /** The likes of the bot as its page shows them: the likes of its owner count for nothing. */
+  likes: z.number().int().nonnegative()
+})
+export type BotLike = z.infer<typeof botLikeSchema>
+
+/** The bots whose likes a signed-in user asks about, at most a page of cards. */
+export const myLikesQuestionSchema = z.strictObject({
+  botIds: z.array(z.uuid()).min(1).max(MAX_LIKE_QUESTION)
+})
+export type MyLikesQuestion = z.infer<typeof myLikesQuestionSchema>
+
+/**
+ * Which of the asked bots the signed-in user liked, and which are their own (whose like does not count, so none is made). A bot that is not public,
+ * or does not exist, is in neither list: it is not told apart.
+ */
+export const myLikesSchema = z.object({
+  liked: z.array(z.uuid()),
+  own: z.array(z.uuid())
+})
+export type MyLikes = z.infer<typeof myLikesSchema>
+
 /** The limits of the plan that a copy of a public bot may pass: the number of the user's bots, and the topics of one bot; the copy has no fixed item and keeps no retention. */
 export const COPY_LIMIT = { Bots: 'bots', TopicsPerBot: 'topicsPerBot' } as const
 export type CopyLimit = (typeof COPY_LIMIT)[keyof typeof COPY_LIMIT]
