@@ -6,6 +6,7 @@ import {
   type VersionAuthor
 } from '@quaerentor/contracts'
 import { isDeepStrictEqual } from 'node:util'
+import type { UsesChange } from '../../src/bot-versions/index.js'
 import {
   type AutomaticVersion,
   BOT_FAILURE,
@@ -28,6 +29,11 @@ export class MemoryBots implements BotRepository {
   readonly automatic = new Set<string>()
   /** What a save that publishes a draft does with it: false when the draft has moved on, which refuses the save. */
   dropDraft: (botId: string, revision: number) => boolean = () => true
+  /** The library whose uses a change of the sources writes, as the transaction of a version does (I-207); none for a test that has no library. */
+  library: { applyUses(botId: string, uses: UsesChange): Promise<void> } | undefined
+
+  /** The changes of the sources that were made, with their authors. */
+  readonly changes: { botId: string; author: VersionAuthor; uses: UsesChange }[] = []
 
   create(bot: StoredBot, allowed: number): Promise<boolean> {
     const used = [...this.bots.values()].filter(({ userId, deleted }) => userId === bot.userId && !deleted).length
@@ -68,6 +74,7 @@ export class MemoryBots implements BotRepository {
       at: Date
       author?: VersionAuthor | undefined
       draftRevision?: number | undefined
+      uses?: UsesChange | undefined
     }
   ): Promise<StoredBot | BotFailure> {
     const bot = await this.find(userId, botId)
@@ -76,6 +83,7 @@ export class MemoryBots implements BotRepository {
     if (change.draftRevision !== undefined && !this.dropDraft(botId, change.draftRevision)) {
       return BOT_FAILURE.DraftStale
     }
+    if (change.uses !== undefined) await this.library?.applyUses(botId, change.uses)
     // A save of what the bot has makes no version
     if (
       isDeepStrictEqual(bot.configuration, change.configuration) &&
@@ -157,6 +165,12 @@ export class MemoryBots implements BotRepository {
 
   recordSources(): Promise<boolean> {
     return Promise.resolve(false)
+  }
+
+  async changeSources(botId: string, change: { author: VersionAuthor; uses: UsesChange }): Promise<boolean> {
+    this.changes.push({ botId, author: change.author, uses: change.uses })
+    await this.library?.applyUses(botId, change.uses)
+    return false
   }
 
   /** What the service's own versions of a bot added and took away, which a test sets. */

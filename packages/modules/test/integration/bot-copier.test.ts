@@ -598,7 +598,10 @@ describe('the copy of a public bot (task 25.6)', () => {
       // After the mark, neither the publishing nor a copy of the copy has the source
       const waiting = uses.find(({ entry }) => entry.address === feeds.get('waiting'))
       if (waiting === undefined) throw new Error('the copy has the waiting feed')
-      await repository.setUsePrivate(result.value.botId, waiting.entry.id, true)
+      await database.libraryUse.updateMany({
+        where: { botId: result.value.botId, entryId: waiting.entry.id },
+        data: { private: true }
+      })
       expect((await sources.of(result.value.botId)).map(({ address }) => address)).not.toContain(feeds.get('waiting'))
       expect(await sources.privateFeedsOf(result.value.botId)).toEqual(new Set([feeds.get('waiting')]))
     })

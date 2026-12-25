@@ -1,4 +1,6 @@
 import {
+  type BotLanguage,
+  LIBRARY_VISIBILITY,
   type SourcesChange,
   VERSION_AUTHOR,
   VERSION_CHANGE,
@@ -9,12 +11,17 @@ import {
 } from '@quaerentor/contracts'
 import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
+import type { Database } from '../../database/index.js'
 import { Prisma } from '../../generated/prisma/client.js'
 
 // **The writing of a version of a bot** (I-202), in one place, for every change that makes one: a save of the settings, a rename, a change of the public
 // profile, a site added or taken away, and the sites that the runs found. A version holds the settings as they were saved (a copy of the newest ones where
 // they did not change), and beside them who made it, the sources (the sites of the bot, chosen or found, and its private feeds), and what it changed. A change
 // that changes nothing makes no version. The bot's row is held (`for update`) while a version is read and written, so two changes at once are one after the other.
+//
+// Every change of the sources is written with its version, in one transaction, under the hold of the bot's row (I-207): `changeSources` for a change of the
+// uses alone, and the save of the settings for a feed, which changes the settings and the use of its source together. The author of a version is the one who made
+// the change; no version takes the change of another, since none is written without the hold.
 
 /** The version of a new bot's settings, as the bots module names it. */
 const FIRST_VERSION = 1
@@ -153,11 +160,6 @@ export async function appendVersion(
     ...(input.profileChanged === true ? [VERSION_CHANGE.Profile] : [])
   ]
   if (changes.length === 0) return null
-  // A change that the service reports as its own but that has a source no run found is a change of the user's that a run's call met first
-  const author =
-    input.author === VERSION_AUTHOR.Service && sourcesChange?.added.some(({ runId }) => runId === null) === true
-      ? VERSION_AUTHOR.User
-      : input.author
   const version = held.version + 1
   await transaction.botVersion.create({
     data: {
@@ -165,7 +167,7 @@ export async function appendVersion(
       version,
       configuration: input.configuration ?? (newest.configuration as Prisma.InputJsonValue),
       createdAt: input.at,
-      author,
+      author: input.author,
       sources: now.sources,
       changes,
       ...(sourcesChange !== null && { sourcesChange })
@@ -176,6 +178,85 @@ export async function appendVersion(
     data: { version, updatedAt: input.at, ...(renamed && { name: input.name }) }
   })
   return { version, changes }
+}
+
+/** One site or feed that a change puts into a bot's set of the library; a run that found it says so, with what it knows of it. */
+export interface UseToAdd {
+  readonly entryId: string
+  readonly found?: {
+    readonly runId: string
+    readonly keptRuns: number
+    readonly topics: readonly string[]
+    readonly feedLanguage: BotLanguage | null
+  }
+}
+
+/**
+ * A change of a bot's set of the library, as data, which is written in the transaction of the version that records it (I-207). The steps run in this order: the
+ * uses to add, the marks "private" to set, the pending entries to make private, and the uses to take away.
+ */
+export interface UsesChange {
+  readonly add?: readonly UseToAdd[]
+  readonly setPrivate?: readonly { readonly entryId: string; readonly private: boolean }[]
+  /** The entries that only the bot's user added and nobody reviewed, to make private; one that was reviewed, or is private, is left. */
+  readonly makePrivate?: readonly string[]
+  readonly remove?: readonly string[]
+}
+
+/** Writes a change of the bot's uses in the transaction that holds the bot's row; the bot's version is the caller's. */
+export async function applyUses(
+  transaction: Transaction,
+  botId: string,
+  { add = [], setPrivate = [], makePrivate = [], remove = [] }: UsesChange,
+  at: Date
+): Promise<void> {
+  if (add.length > 0) {
+    await transaction.libraryUse.createMany({
+      data: add.map(({ entryId, found }) => ({
+        botId,
+        entryId,
+        createdAt: at,
+        ...(found !== undefined && {
+          found: true,
+          foundByRun: found.runId,
+          keptRuns: found.keptRuns,
+          topics: [...found.topics],
+          feedLanguage: found.feedLanguage
+        })
+      })),
+      skipDuplicates: true
+    })
+  }
+  for (const { entryId, private: isPrivate } of setPrivate) {
+    await transaction.libraryUse.updateMany({ where: { botId, entryId }, data: { private: isPrivate } })
+  }
+  if (makePrivate.length > 0) {
+    await transaction.libraryEntry.updateMany({
+      where: { id: { in: [...makePrivate] }, visibility: LIBRARY_VISIBILITY.Pending },
+      data: { visibility: LIBRARY_VISIBILITY.Private, updatedAt: at }
+    })
+  }
+  if (remove.length > 0) {
+    await transaction.libraryUse.deleteMany({ where: { botId, entryId: { in: [...remove] } } })
+  }
+}
+
+/**
+ * Changes the uses of a bot's set of the library and writes the version that this change makes, in one transaction under the hold of the bot's row, so that
+ * the sources and their version stand or fall together (I-207). Two changes at the same moment are two versions, each by its own author. Nothing is written
+ * for a bot that is gone; no version when the change changes no source.
+ */
+export async function changeSources(
+  database: Pick<Database, '$transaction'>,
+  botId: string,
+  input: { readonly author: VersionAuthor; readonly at: Date; readonly uses: UsesChange }
+): Promise<WrittenVersion | null> {
+  return database.$transaction(async (transaction) => {
+    const held = await holdBot(transaction, botId)
+    if (held === null || held.deleted) return null
+    await applyUses(transaction, botId, input.uses, input.at)
+    return appendVersion(transaction, botId, held, { author: input.author, at: input.at })
+  })
 }
 
 /**

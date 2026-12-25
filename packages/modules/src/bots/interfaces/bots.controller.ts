@@ -37,7 +37,8 @@ import {
   type DestinationToken,
   type DestinationTokenStatus,
   type UpdateBot,
-  updateBotSchema
+  updateBotSchema,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
@@ -272,7 +273,11 @@ export class BotsController {
     @Body(new ZodValidationPipe(botNameSchema)) body: BotName
   ): Answer<Bot> {
     return this.bots.duplicate(user, botId, body.name).then(async (result) => {
-      if (result.ok) await this.copies.copy(botId, result.value.id)
+      if (result.ok) {
+        await this.copies.copy(botId, result.value.id)
+        // The sites that the duplicate took are in its first version, not a change of its own (I-207)
+        await this.bots.recordSources(result.value.id, VERSION_AUTHOR.User, { into: 'first' })
+      }
       return this.botOf(result)
     })
   }

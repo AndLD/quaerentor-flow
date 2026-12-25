@@ -1,4 +1,5 @@
 import type { BotConfiguration, BotState, Limit, PauseReason, VersionAuthor } from '@quaerentor/contracts'
+import type { UsesChange } from '../../bot-versions/index.js'
 import type { ScheduledBot } from './bot-schedules.js'
 import type { KeptBot } from './bot-retention.js'
 import type { AutomaticVersion, BotFailure, ListedBot, StoredBot } from './stored-bot.js'
@@ -28,6 +29,8 @@ export interface BotRepository {
       readonly author?: VersionAuthor
       /** The draft this save publishes, by its revision: it is deleted in the same transaction, and the save is refused (`draft-stale`) when it has changed since. */
       readonly draftRevision?: number | undefined
+      /** A change of the bot's uses of the library that goes with the save, written in its transaction, so that the version holds both (I-207). */
+      readonly uses?: UsesChange | undefined
     }
   ): Promise<StoredBot | BotFailure>
   /** Changes a bot's name, as a version of its own when the name is another; nothing when the user has no such bot. */
@@ -57,6 +60,14 @@ export interface BotRepository {
   recordSources(
     botId: string,
     change: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
+  ): Promise<boolean>
+  /**
+   * Changes the uses of the bot's set of the library and writes the version that this makes, in one transaction under the hold of the bot's row (I-207): by
+   * `author`, who made the change. False for a bot that is gone, or when no source changed.
+   */
+  changeSources(
+    botId: string,
+    change: { readonly author: VersionAuthor; readonly at: Date; readonly uses: UsesChange }
   ): Promise<boolean>
   /** The newest versions that the service made by itself because the sources of the bot changed, with what each added and took away (I-202). */
   automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]>

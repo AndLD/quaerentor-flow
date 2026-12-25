@@ -6,8 +6,8 @@ import {
   SOURCE_KIND,
   VERSION_AUTHOR
 } from '@quaerentor/contracts'
-import { type Clock, isBlockedDomain, type Logger, outletDomainOf } from '@quaerentor/kernel'
-import type { SnapshotFollower } from '../../bot-versions/index.js'
+import { isBlockedDomain, type Logger, outletDomainOf } from '@quaerentor/kernel'
+import type { SnapshotFollower, UseToAdd } from '../../bot-versions/index.js'
 import type { Bots } from '../../bots/index.js'
 import type { Runs } from '../../runs/index.js'
 import { mergeKeptHosts, outletsToAdd } from '../domain/outlet.js'
@@ -34,12 +34,11 @@ function feedLanguages({ language, sources }: BotConfiguration): (domain: string
 export class FindOutlets {
   constructor(
     private readonly runs: Pick<Runs, 'find' | 'keptHosts'>,
-    private readonly bots: Pick<Bots, 'configurationOf' | 'recordSources'>,
+    private readonly bots: Pick<Bots, 'configurationOf' | 'changeSources'>,
     private readonly library: Pick<Library, 'add'>,
     private readonly outlets: OutletRepository,
     private readonly feeds: Pick<FindFeeds, 'searchDue'>,
     private readonly follower: SnapshotFollower,
-    private readonly clock: Clock,
     private readonly log: Logger
   ) {}
 
@@ -58,6 +57,7 @@ export class FindOutlets {
     }
 
     const added: string[] = []
+    const found: UseToAdd[] = []
     const room = rules.maxAdded - [...known.values()].filter(({ found }) => found).length
     for (const { domain, runs, topics } of outletsToAdd(kept, new Set(known.keys()), blocked, rules)) {
       if (added.length >= room) break
@@ -68,17 +68,15 @@ export class FindOutlets {
         private: false
       })
       if (!entry.ok || entry.value.visibility === LIBRARY_VISIBILITY.Rejected) continue
-      await this.outlets.addFound(
-        run.botId,
-        entry.value.id,
-        { runs, topics, feedLanguage: feedLanguageOf(domain) },
-        { id: runId, at: this.clock.now() }
-      )
+      found.push({
+        entryId: entry.value.id,
+        found: { runId, keptRuns: runs, topics, feedLanguage: feedLanguageOf(domain) }
+      })
       added.push(domain)
     }
-    // The sites that one run found are one version of the bot, made by the service by itself (I-202); asked on every update, so that sites written by an
-    // update that failed before it are recorded by the next one
-    await this.bots.recordSources(run.botId, VERSION_AUTHOR.Service)
+    // All the sites that this run found are one change: they are written with their version, made by the service by itself and naming this run, in one
+    // transaction (I-202, I-207); a run that finds nothing new makes none
+    if (found.length > 0) await this.bots.changeSources(run.botId, VERSION_AUTHOR.Service, { add: found })
     // A public bot whose user lets it follow its sources takes the new ones into its snapshot, when no change by hand waits (I-203); what fails here is
     // told and never fails the finding of the outlets, which the next run or the switch of the checkbox brings again
     await this.follower.follow(run.botId).catch((error: unknown) => {

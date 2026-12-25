@@ -243,15 +243,6 @@ describe('the versions of a bot', () => {
       ])
     })
 
-    it('are the user’s, not the service’s, when a call of a run meets a site that its user added and no run found', async () => {
-      await use('domain', 'by-hand.example')
-      await use('outlet', 'found.example', { run: randomUUID() })
-
-      await record(VERSION_AUTHOR.Service)
-
-      expect((await versions()).map(({ author }) => author)).toEqual(['user', 'user'])
-    })
-
     it('are the service’s for a site that its runs found, one version for the sites of one run, naming the run', async () => {
       const run = randomUUID()
       await use('outlet', 'b.example', { run })

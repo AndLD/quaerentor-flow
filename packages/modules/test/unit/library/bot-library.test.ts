@@ -40,10 +40,11 @@ describe("the choice of a bot's sources from the library", () => {
     repository = new MemoryLibrary()
     const queue = new InMemoryJobQueue()
     store = new MemoryBots()
+    store.library = repository
     bots = new Bots(store, new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
     const drafts = new BotDrafts(store, new MemoryBotDrafts(store), bots, { now: () => at })
     library = new Library(repository, queue, { now: () => at }, randomUUID)
-    controller = new LibraryController(new BotLibrary(bots, drafts, library, repository, { now: () => at }))
+    controller = new LibraryController(new BotLibrary(bots, drafts, library, repository))
   })
 
   const botOf = async (user: User, configuration: BotConfiguration = base): Promise<string> => {
@@ -130,9 +131,8 @@ describe("the choice of a bot's sources from the library", () => {
     await expect(controller.add(ANN, botId, { sourceId: other.value.id })).rejects.toMatchObject({ status: 422 })
   })
 
-  it('asks for a version of the bot, the user’s, for a site added or taken away by hand, and for the mark "private" set and taken away (I-202)', async () => {
+  it('writes a site added or taken away by hand, and the mark "private" set and taken away, each as one change of the user, with its version (I-202, I-207)', async () => {
     const botId = await botOf(ANN)
-    const recorded = jest.spyOn(bots, 'recordSources')
     const site = { kind: 'outlet', address: 'one.example', name: 'one.example', private: false } as const
     const marked = (value: boolean): { kind: 'outlet'; address: string; private: boolean } => ({
       kind: 'outlet',
@@ -145,17 +145,29 @@ describe("the choice of a bot's sources from the library", () => {
     await controller.mark(ANN, botId, marked(false))
     await controller.remove(ANN, botId, { kind: 'outlet', address: 'one.example' })
 
-    expect(recorded.mock.calls).toEqual(Array.from({ length: 4 }, () => [botId, 'user']))
+    expect(store.changes.map(({ botId: id, author }) => [id, author])).toEqual(
+      Array.from({ length: 4 }, () => [botId, 'user'])
+    )
+    expect(
+      store.changes.map(({ uses }) =>
+        (Object.entries(uses) as [string, readonly unknown[]][])
+          .filter(([, steps]) => steps.length > 0)
+          .map(([step]) => step)
+      )
+    ).toEqual([['add'], ['setPrivate', 'makePrivate'], ['add', 'setPrivate', 'remove'], ['remove']])
+    expect(repository.uses).toEqual([])
   })
 
-  it('asks for none when a feed is refused, and for the same one when a feed is saved, which makes no version of its own', async () => {
+  it('writes the use of a feed with the save of its settings, as one change, and none of its own; a feed that is refused writes nothing', async () => {
     const botId = await botOf(ANN)
-    const recorded = jest.spyOn(bots, 'recordSources')
+    const saved = jest.spyOn(bots, 'update')
 
     await expect(controller.add(ANN, botId, feed('http://insecure.example/rss'))).rejects.toMatchObject({ status: 422 })
     await controller.add(ANN, botId, feed('https://grid.example/rss'))
 
-    expect(recorded.mock.calls).toEqual([[botId, 'user']])
+    expect(store.changes).toEqual([])
+    expect(saved.mock.calls.at(-1)?.[3]?.uses?.add).toHaveLength(1)
+    expect(repository.uses).toHaveLength(1)
   })
 
   it('tells the user of the sites that the service added by itself, and of the sites an erased run took away, newest first, and of no other bot (I-202)', async () => {
@@ -318,10 +330,10 @@ describe("the choice of a bot's sources from the library", () => {
     const failing = {
       read: bots.read.bind(bots),
       update: () => Promise.resolve({ ok: false, error } as never),
-      recordSources: () => Promise.resolve(false),
+      changeSources: () => Promise.resolve(false),
       automaticSources: () => Promise.resolve(null)
     }
-    const refused = new LibraryController(new BotLibrary(failing, NO_DRAFTS, library, repository, { now: () => at }))
+    const refused = new LibraryController(new BotLibrary(failing, NO_DRAFTS, library, repository))
 
     await expect(refused.add(ANN, botId, feed('https://grid.example/rss'))).rejects.toMatchObject({ status })
   })
@@ -348,10 +360,10 @@ describe("the choice of a bot's sources from the library", () => {
         }
       },
       update: bots.update.bind(bots),
-      recordSources: () => Promise.resolve(false),
+      changeSources: bots.changeSources.bind(bots),
       automaticSources: () => Promise.resolve(null)
     }
-    const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository, { now: () => at }))
+    const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository))
 
     expect((await old.list(ANN, bot.value.id)).sources).toEqual([
       {
@@ -507,10 +519,10 @@ describe("the choice of a bot's sources from the library", () => {
           }
         },
         update: bots.update.bind(bots),
-        recordSources: () => Promise.resolve(false),
+        changeSources: bots.changeSources.bind(bots),
         automaticSources: () => Promise.resolve(null)
       }
-      const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository, { now: () => at }))
+      const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository))
       const address = 'https://old.example/rss'
 
       expect((await old.mark(ANN, bot.value.id, marked(false, address))).sources).toEqual([
@@ -551,8 +563,7 @@ describe("the choice of a bot's sources from the library", () => {
             saveCurrent: () => Promise.resolve({ ok: true as const, value: {} as never })
           },
           library,
-          repository,
-          { now: () => at }
+          repository
         )
       )
 
@@ -560,6 +571,25 @@ describe("the choice of a bot's sources from the library", () => {
 
       // The saved settings still read the feed, so the mark that keeps it from the public stays
       expect(await onlyFeed(botId)).toEqual({ private: true, shared: false })
+    })
+
+    it('never makes the entry of another bot private, when the feed is marked on a bot that has no use of it yet (I-207)', async () => {
+      const first = await botOf(ANN)
+      await controller.add(ANN, first, own('https://grid.example/rss'))
+      const holding: Source = {
+        id: 'rss',
+        kind: 'rss',
+        enabled: true,
+        maxCandidates: 5,
+        feeds: [{ domain: 'grid.example', url: 'https://grid.example/rss' }]
+      }
+      const second = await botOf(ANN, { ...base, sources: { ...base.sources, sources: [holding] } })
+
+      await controller.mark(ANN, second, marked(true))
+
+      // The first bot still reads the feed as a shared one, and the entry that it uses is not private
+      expect(await onlyFeed(first)).toEqual({ private: false, shared: true })
+      expect([...repository.entries.values()].map(({ visibility }) => visibility)).toEqual(['pending'])
     })
 
     it('refuses a source that the bot does not take, and the bot of another user', async () => {
@@ -586,8 +616,7 @@ describe("the choice of a bot's sources from the library", () => {
             saveCurrent: NO_DRAFTS.saveCurrent
           },
           library,
-          repository,
-          { now: () => at }
+          repository
         )
       )
 
@@ -685,10 +714,10 @@ describe("the choice of a bot's sources from the library", () => {
     const stale = {
       read: bots.read.bind(bots),
       update: () => Promise.resolve({ ok: false, error: 'stale-version' } as const),
-      recordSources: () => Promise.resolve(false),
+      changeSources: () => Promise.resolve(false),
       automaticSources: () => Promise.resolve(null)
     }
-    const refused = new LibraryController(new BotLibrary(stale, NO_DRAFTS, library, repository, { now: () => at }))
+    const refused = new LibraryController(new BotLibrary(stale, NO_DRAFTS, library, repository))
 
     await expect(refused.add(ANN, botId, feed('https://grid.example/rss'))).rejects.toMatchObject({ status: 409 })
     expect(repository.uses).toEqual([])
