@@ -2,6 +2,7 @@ import type { BotConfiguration } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { BotDraftRepository } from '../application/bot-draft-repository.js'
 import { readSettings, type SettingsReadings, UNWATCHED_SETTINGS } from '../application/settings-readings.js'
+import { onlyAutomaticSince } from '../../bot-versions/index.js'
 import { BOT_FAILURE, type BotFailure, type StoredDraft } from '../application/stored-bot.js'
 
 interface DraftRow {
@@ -46,11 +47,12 @@ export class PrismaBotDraftRepository implements BotDraftRepository {
     return this.database.$transaction(async (transaction) => {
       const bot = await transaction.bot.findFirst({ where: { id: botId, userId, deletedAt: null } })
       if (bot === null) return BOT_FAILURE.NotFound
-      if (bot.version !== change.version) return BOT_FAILURE.StaleVersion
+      // A bot that only the service's own versions have passed is the one the page read (I-202)
+      if (!(await onlyAutomaticSince(transaction, botId, change.version, bot.version))) return BOT_FAILURE.StaleVersion
       const { count } = await transaction.botDraft.createMany({
         data: {
           botId,
-          baseVersion: change.version,
+          baseVersion: bot.version,
           revision: 1,
           configuration: change.configuration,
           createdAt: change.at,

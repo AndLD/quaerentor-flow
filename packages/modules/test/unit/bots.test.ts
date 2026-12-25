@@ -166,7 +166,7 @@ describe('the bots', () => {
     expect(await bots.delete(ANN, 'not-a-uuid')).toEqual({ ok: false, error: 'not-found' })
     expect(await bots.update(ANN, BOT_ID, save)).toMatchObject({ ok: true, value: { version: 2, name: 'Renamed' } })
     expect(await bots.update(ANN, BOT_ID, save)).toEqual({ ok: false, error: 'stale-version' })
-    expect(await bots.update(ANN, BOT_ID, { version: 2, configuration: ownerConfiguration })).toMatchObject({
+    expect(await bots.update(ANN, BOT_ID, { version: 2, configuration: { ...ownerConfiguration, itemLimit: 11 } })).toMatchObject({
       ok: true,
       value: { version: 3, name: 'Renamed' }
     })
@@ -244,7 +244,7 @@ describe('a feed address over HTTP', () => {
 })
 
 describe('the bots renamed, copied and listed with their next run', () => {
-  it('rename a bot of the user only, and leave its version and configuration as they are', async () => {
+  it('rename a bot of the user only, as a version of its own with the configuration it had', async () => {
     const bots = botsOf()
     await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
 
@@ -252,7 +252,7 @@ describe('the bots renamed, copied and listed with their next run', () => {
     expect(await bots.rename(ANN, 'not-a-uuid', 'Mine')).toEqual({ ok: false, error: 'not-found' })
     expect(await bots.rename(ANN, BOT_ID, 'Daily')).toMatchObject({
       ok: true,
-      value: { name: 'Daily', version: 1, configuration: ownerConfiguration }
+      value: { name: 'Daily', version: 2, configuration: ownerConfiguration }
     })
   })
 
@@ -385,7 +385,7 @@ describe('the controller of the bots', () => {
     expect(await controller.read(ANN, BOT_ID)).toEqual(created)
     expect(await controller.update(ANN, BOT_ID, save)).toMatchObject({ version: 2 })
     await expect(controller.update(ANN, BOT_ID, save)).rejects.toMatchObject({ status: 409 })
-    expect(await controller.rename(ANN, BOT_ID, { name: 'Daily' })).toMatchObject({ name: 'Daily', version: 2 })
+    expect(await controller.rename(ANN, BOT_ID, { name: 'Daily' })).toMatchObject({ name: 'Daily', version: 3 })
     await expect(controller.rename(ANN, 'x', { name: 'Daily' })).rejects.toMatchObject({ status: 404 })
     expect(await controller.duplicate(ANN, BOT_ID, { name: 'Copy' })).toMatchObject({ name: 'Copy', version: 1 })
     await expect(controller.duplicate(ANN, 'x', { name: 'Copy' })).rejects.toMatchObject({ status: 404 })

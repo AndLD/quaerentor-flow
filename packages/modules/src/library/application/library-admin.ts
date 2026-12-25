@@ -11,7 +11,8 @@ import {
   LIBRARY_VISIBILITY,
   libraryQueue,
   OUTLET_FEED_FILTER,
-  SOURCE_KIND
+  SOURCE_KIND,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
 import { type Clock, failed, type JobQueue, type Notifier, type Result, succeeded } from '@quaerentor/kernel'
 import type { Bots, StoredBot } from '../../bots/index.js'
@@ -170,7 +171,12 @@ export class LibraryAdmin {
       }
     }
     if (!botConfigurationSchema.safeParse(configuration).success) return failed(LIBRARY_ADMIN_REFUSAL.Conflict)
-    const saved = await this.bots.update({ id: owner }, botId, { version: bot.version, configuration })
+    const saved = await this.bots.update(
+      { id: owner },
+      botId,
+      { version: bot.version, configuration },
+      { author: VERSION_AUTHOR.Admin }
+    )
     return saved.ok ? succeeded(sourcesOf(saved.value)) : failed(LIBRARY_ADMIN_REFUSAL.Conflict)
   }
 

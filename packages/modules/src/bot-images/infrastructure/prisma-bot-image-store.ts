@@ -1,4 +1,5 @@
-import { BOT_IMAGE_SLOT, type BotImageSlot } from '@quaerentor/contracts'
+import { BOT_IMAGE_SLOT, type BotImageSlot, VERSION_AUTHOR } from '@quaerentor/contracts'
+import { appendVersion, holdBot } from '../../bot-versions/index.js'
 import type { Database } from '../../database/index.js'
 import type { BotImageKeys, BotImageStore } from '../application/bot-image-store.js'
 import { unusedImageKeys } from './unused-image-keys.js'
@@ -21,10 +22,25 @@ export class PrismaBotImageStore implements BotImageStore {
         ? { imageKey: key, updatedAt: at }
         : // A cover is an image or a colour, never both
           { coverImageKey: key, ...(key !== null && { coverColor: null }), updatedAt: at }
-    await this.database.botProfile.upsert({
-      where: { botId },
-      create: { botId, ...data, createdAt: at },
-      update: data
+    await this.database.$transaction(async (transaction) => {
+      const held = await holdBot(transaction, botId)
+      const before = await transaction.botProfile.findUnique({
+        where: { botId },
+        select: { imageKey: true, coverImageKey: true, coverColor: true }
+      })
+      await transaction.botProfile.upsert({
+        where: { botId },
+        create: { botId, ...data, createdAt: at },
+        update: data
+      })
+      // A new picture or cover is a change of what the public page shows: a version of the bot, made by its user (I-202)
+      const changed =
+        slot === BOT_IMAGE_SLOT.Image
+          ? (before?.imageKey ?? null) !== key
+          : (before?.coverImageKey ?? null) !== key || (key !== null && (before?.coverColor ?? null) !== null)
+      if (held !== null && !held.deleted && changed) {
+        await appendVersion(transaction, botId, held, { author: VERSION_AUTHOR.User, at, profileChanged: true })
+      }
     })
   }
 

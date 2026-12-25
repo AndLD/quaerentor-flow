@@ -12,7 +12,8 @@ import {
   type RemoveBotSource,
   type Source,
   SOURCE_KIND,
-  TRY_SETTINGS
+  TRY_SETTINGS,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
 import { type Clock, failed, isOfRussia, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
 import {
@@ -67,7 +68,7 @@ const rssSourcesOf = (bot: StoredBot): RssSource[] => bot.configuration.sources.
  */
 export class BotLibrary {
   constructor(
-    private readonly bots: Pick<Bots, 'read' | 'update'>,
+    private readonly bots: Pick<Bots, 'read' | 'update' | 'recordSources'>,
     private readonly drafts: Pick<BotDrafts, 'settingsOfRun' | 'saveCurrent'>,
     private readonly library: Pick<Library, 'add' | 'visibleTo'>,
     private readonly repository: LibraryRepository,
@@ -105,6 +106,8 @@ export class BotLibrary {
     }
     // One row of its own, never the whole set over: two additions at once both stay
     await this.repository.addUse(botId, entry.value.id, this.clock.now())
+    // A site added by hand is a change of the user, a version of the bot (I-202)
+    await this.bots.recordSources(botId, VERSION_AUTHOR.User)
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -128,6 +131,8 @@ export class BotLibrary {
     const { entry } = found.value
     if (isPrivate) await this.keep(owner.id, botId, entry)
     else await this.release(owner.id, botId, entry)
+    // The mark of a source set or taken away is a change of the user, a version of the bot (I-202)
+    await this.bots.recordSources(botId, VERSION_AUTHOR.User)
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -153,6 +158,8 @@ export class BotLibrary {
           .filter(({ entry }) => entry.kind === kind && entry.address === address)
           .map(({ entry }) => entry.id)
     await this.repository.stopUsing(botId, taken)
+    // A site taken away by hand is a change of the user, a version of the bot (I-202)
+    await this.bots.recordSources(botId, VERSION_AUTHOR.User)
     return this.sourcesOf(owner, botId, inDraft)
   }
 

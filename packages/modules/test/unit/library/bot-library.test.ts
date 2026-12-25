@@ -240,7 +240,8 @@ describe("the choice of a bot's sources from the library", () => {
     const botId = await botOf(ANN)
     const failing = {
       read: bots.read.bind(bots),
-      update: () => Promise.resolve({ ok: false, error } as never)
+      update: () => Promise.resolve({ ok: false, error } as never),
+      recordSources: () => Promise.resolve(false)
     }
     const refused = new LibraryController(new BotLibrary(failing, NO_DRAFTS, library, repository, { now: () => at }))
 
@@ -268,7 +269,8 @@ describe("the choice of a bot's sources from the library", () => {
           value: { ...result.value, configuration: { ...result.value.configuration, sources } }
         }
       },
-      update: bots.update.bind(bots)
+      update: bots.update.bind(bots),
+      recordSources: () => Promise.resolve(false)
     }
     const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository, { now: () => at }))
 
@@ -411,7 +413,8 @@ describe("the choice of a bot's sources from the library", () => {
             value: { ...result.value, configuration: { ...result.value.configuration, sources } }
           }
         },
-        update: bots.update.bind(bots)
+        update: bots.update.bind(bots),
+      recordSources: () => Promise.resolve(false)
       }
       const old = new LibraryController(new BotLibrary(stored, NO_DRAFTS, library, repository, { now: () => at }))
       const address = 'https://old.example/rss'
@@ -524,7 +527,8 @@ describe("the choice of a bot's sources from the library", () => {
     const botId = await botOf(ANN)
     const stale = {
       read: bots.read.bind(bots),
-      update: () => Promise.resolve({ ok: false, error: 'stale-version' } as const)
+      update: () => Promise.resolve({ ok: false, error: 'stale-version' } as const),
+      recordSources: () => Promise.resolve(false)
     }
     const refused = new LibraryController(new BotLibrary(stale, NO_DRAFTS, library, repository, { now: () => at }))
 

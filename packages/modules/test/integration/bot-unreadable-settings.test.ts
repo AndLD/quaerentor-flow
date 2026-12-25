@@ -114,9 +114,10 @@ describe('the settings of a bot that this version cannot read (I-179)', () => {
   })
 
   it('drops the unknown field with the next save, which is the version going back and forth', async () => {
-    const saved = await bots.saveVersion(ANN, NEWER, { version: 1, configuration: withRetention, at: later })
+    const changed = { ...withRetention, itemLimit: 4 }
+    const saved = await bots.saveVersion(ANN, NEWER, { version: 1, configuration: changed, at: later })
 
-    expect(saved).toMatchObject({ version: 2, configuration: withRetention })
+    expect(saved).toMatchObject({ version: 2, configuration: changed })
     const stored = await database.botVersion.findUniqueOrThrow({
       where: { botId_version: { botId: NEWER, version: 2 } }
     })

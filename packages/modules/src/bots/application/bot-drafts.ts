@@ -49,6 +49,14 @@ export class BotDrafts {
     if (live === null) return failed(BOT_FAILURE.NotFound)
     const stored = await this.drafts.find(owner.id, botId)
     if (stored === null) return succeeded({ live, draft: null, base: null })
+    // The versions that the service made by itself (the sources its runs found) leave the draft as it was: it is not behind (I-202)
+    if (stored.baseVersion !== live.version && (await this.repository.onlyAutomaticSince(botId, stored.baseVersion))) {
+      return succeeded({
+        live,
+        draft: withLiveChannels(live, { ...stored, baseVersion: live.version }),
+        base: live.configuration
+      })
+    }
     const base =
       stored.baseVersion === live.version
         ? live.configuration
@@ -107,7 +115,7 @@ export class BotDrafts {
     if (draft === null) return failed(BOT_FAILURE.NoDraft)
     if (draft.revision !== revision) return failed(BOT_FAILURE.DraftStale)
     if (draft.baseVersion !== live.version && overwrite !== true) return failed(BOT_FAILURE.DraftBehind)
-    return this.bots.update(owner, botId, { version: live.version, configuration: draft.configuration }, revision)
+    return this.bots.update(owner, botId, { version: live.version, configuration: draft.configuration }, { draftRevision: revision })
   }
 
   /** Discards the draft: the live settings stay as they are. */

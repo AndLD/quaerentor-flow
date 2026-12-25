@@ -3,7 +3,8 @@ import {
   type BotLanguage,
   LIBRARY_KIND,
   LIBRARY_VISIBILITY,
-  SOURCE_KIND
+  SOURCE_KIND,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
 import { type Clock, isBlockedDomain, type Logger, outletDomainOf } from '@quaerentor/kernel'
 import type { Bots } from '../../bots/index.js'
@@ -32,7 +33,7 @@ function feedLanguages({ language, sources }: BotConfiguration): (domain: string
 export class FindOutlets {
   constructor(
     private readonly runs: Pick<Runs, 'find' | 'keptHosts'>,
-    private readonly bots: Pick<Bots, 'configurationOf'>,
+    private readonly bots: Pick<Bots, 'configurationOf' | 'recordSources'>,
     private readonly library: Pick<Library, 'add'>,
     private readonly outlets: OutletRepository,
     private readonly feeds: Pick<FindFeeds, 'searchDue'>,
@@ -74,6 +75,8 @@ export class FindOutlets {
       added.push(domain)
     }
     if (added.length > 0) {
+      // The sites that one run found are one version of the bot, made by the service by itself (I-202)
+      await this.bots.recordSources(run.botId, VERSION_AUTHOR.Service)
       this.log.info({ runId, botId: run.botId, outlets: added }, 'outlets were added')
       await this.feeds.searchDue()
     }

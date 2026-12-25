@@ -39,7 +39,7 @@ export async function seedSnapshot(
     sources: viewOf(change.sources)
   })
   const [row] = await database.$queryRaw<{ fingerprint: string }[]>(Prisma.sql`
-    select ${Prisma.raw(fingerprintSql('v.configuration'))} as fingerprint
+    select ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
     from bot_versions v where v.bot_id = ${botId}::uuid and v.version = ${newest.version}`)
   const last = await database.botSnapshot.aggregate({ where: { botId }, _max: { number: true } })
   const id = randomUUID()

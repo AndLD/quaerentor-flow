@@ -4,8 +4,10 @@ import {
   BOT_REVIEW_STATE,
   type BotConfiguration,
   type BotReviewState,
-  readStoredConfiguration
+  readStoredConfiguration,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
+import { appendVersion, holdBot } from '../../bot-versions/index.js'
 import { unusedImageKeys } from '../../bot-images/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
@@ -107,7 +109,7 @@ type Queryable = Pick<Database, '$queryRaw'> | Pick<Prisma.TransactionClient, '$
 /** The fingerprint of the settings of a version of a bot, by the one expression that says it (`fingerprintSql`). */
 async function fingerprintOf(database: Queryable, botId: string, version: number): Promise<string> {
   const rows = await database.$queryRaw<{ fingerprint: string }[]>(Prisma.sql`
-    select ${Prisma.raw(fingerprintSql('v.configuration'))} as fingerprint
+    select ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
     from bot_versions v where v.bot_id = ${botId}::uuid and v.version = ${version}`)
   return rows[0]?.fingerprint ?? ''
 }
@@ -201,16 +203,15 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
     try {
       return await this.database.$transaction(async (transaction): Promise<ProfileSaved> => {
         // The bot is held against a save, a rename or a deletion until this save ends, so that the snapshot is made of one saved state of it, and a bot that
-        // was deleted meanwhile is not published
-        const [alive] = await transaction.$queryRaw<{ id: string }[]>`
-          select id from bots where id = ${botId}::uuid and user_id = ${userId}::uuid and deleted_at is null for share`
-        if (alive === undefined) return { outcome: PROFILE_SAVE.Missing, released: [] }
+        // was deleted meanwhile is not published; held for the writing of a version too, since what the page shows is one (I-202)
+        const alive = await holdBot(transaction, botId)
+        if (alive === null || alive.userId !== userId || alive.deleted) return { outcome: PROFILE_SAVE.Missing, released: [] }
+        const before = await transaction.botProfile.findUnique({
+          where: { botId },
+          select: { description: true, coverColor: true, coverImageKey: true }
+        })
         // A cover colour takes the cover image away, and the file goes if no snapshot shows it
-        const coverGone =
-          change.coverColor != null
-            ? ((await transaction.botProfile.findUnique({ where: { botId }, select: { coverImageKey: true } }))
-                ?.coverImageKey ?? null)
-            : null
+        const coverGone = change.coverColor != null ? (before?.coverImageKey ?? null) : null
         if (!expected.exists) {
           await transaction.botProfile.create({ data: { botId, ...data, createdAt: at } })
         } else {
@@ -235,6 +236,14 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
             return { outcome: PROFILE_SAVE.Conflict, released: [] }
           }
           await transaction.botProfile.update({ where: { botId }, data })
+        }
+        // A new description or cover is a change of what the public page shows: a version of the bot, made by its user (I-202)
+        const profileChanged =
+          (change.description !== undefined && change.description !== (before?.description ?? '')) ||
+          (change.coverColor !== undefined && change.coverColor !== (before?.coverColor ?? null)) ||
+          coverGone !== null
+        if (profileChanged) {
+          await appendVersion(transaction, botId, alive, { author: VERSION_AUTHOR.User, at, profileChanged })
         }
         const released: string[] = coverGone === null ? [] : [coverGone]
         if (change.takeOut === true) {
