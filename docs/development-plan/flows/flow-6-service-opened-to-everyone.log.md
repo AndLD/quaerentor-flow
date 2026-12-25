@@ -2524,5 +2524,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-25:** they do not wait for the reset of this account
 - **State:** production runs `0.2.7`. Row 30 is merged, and its record (#708); no unit of row 31 is started, and no pull request of the flow is open but this one. The four sessions held for row 31 are given up: they did no work, no message "Go:" is to be sent to them, and their worktrees are removed. This session claims the flow no longer
 - **Usage:** account 2 at 76% of the 5-hour window (resets 2026-12-25T15:40:00Z) and 17% of the week (resets 2026-12-27T21:00:00Z)
+- **Decisions:** those of this day from the entry "wave 30 started" on: a secret has at least 8 characters (D1), a copy names the host of each secret (D2), the public run history is not filtered (the owner)
 - **Next step:** claim the flow by a running entry, read the usage of the new account, run `npm run --silent flow-waves -- 6` with its gate, and start row 31 (I-193, I-194, I-195, I-200) with fresh workers; what each brief says is in the [handoff file](./flow-6-service-opened-to-everyone.handoff.md#row-31-what-each-brief-says)
 - **The owner's word that holds:** row 31 runs without asking, then the flow stops before the cut of `0.2.8` (10c), which waits for a word of its own
+- **Waiting for:** nothing before row 31; after it, the owner's word that `0.2.8` is complete
