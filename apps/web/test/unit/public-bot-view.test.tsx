@@ -365,4 +365,126 @@ describe('the whole configuration of a public bot (I-193)', () => {
     expect(search).toHaveTextContent('bad.example')
     expect(search).toHaveTextContent('never.example')
   })
+
+  it('shows each kind of fixed item and of source, with what is set and not what is not (I-193)', () => {
+    const bot: PublicBot = {
+      ...FULL,
+      settings: {
+        ...FULL.settings,
+        secrets: [],
+        topics: [
+          {
+            id: 'a',
+            name: 'A',
+            parts: [],
+            fixedItems: [
+              {
+                kind: 'api',
+                id: 'plain',
+                weekdays: ['mon', 'fri'],
+                position: 2,
+                text: 'Rate {R}',
+                subject: ['rate'],
+                link: 'https://rates.example/page',
+                label: 'Plain',
+                timeoutMs: 1000,
+                retries: 0,
+                requests: [{ id: 'one', method: 'GET', url: 'https://rates.example/a', query: {}, headers: {} }],
+                fields: [{ name: 'R', type: 'text', selector: '.rate', request: 'one' }]
+              },
+              {
+                kind: 'search',
+                id: 'found',
+                position: 1,
+                text: '{Q}',
+                subject: ['q'],
+                query: 'a search',
+                description: 'What it looks for',
+                sources: [],
+                lookBackHours: 24,
+                fields: [{ name: 'Q', type: 'text', description: 'the thing' }]
+              },
+              {
+                kind: 'search',
+                id: 'found-in',
+                position: 3,
+                emoji: '🔎',
+                text: '{Q}',
+                subject: ['q'],
+                query: 'another search',
+                description: 'In two sources',
+                sources: ['rss', 'tavily'],
+                lookBackHours: 12,
+                fields: [{ name: 'Q', type: 'number', description: 'a number', decimalComma: false }]
+              }
+            ]
+          }
+        ],
+        searchSources: {
+          sources: [
+            {
+              id: 'tavily',
+              kind: 'tavily',
+              enabled: true,
+              maxCandidates: 20,
+              searchesPerRun: 4,
+              domains: ['a.example'],
+              language: { code: 'uk', strict: true }
+            },
+            {
+              id: 'tavily-2',
+              kind: 'tavily',
+              enabled: false,
+              maxCandidates: 20,
+              searchesPerRun: 4,
+              domains: [],
+              language: { code: 'en', strict: false }
+            },
+            { id: 'tavily-3', kind: 'tavily', enabled: false, maxCandidates: 5, searchesPerRun: 1, domains: [] },
+            {
+              id: 'google',
+              kind: 'google-news-rss',
+              enabled: true,
+              maxCandidates: 10,
+              searchesPerRun: 2,
+              edition: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
+              url: 'https://news.google.com/rss/search',
+              requestSpacingMs: 2000
+            },
+            { id: 'rss', kind: 'rss', enabled: false, maxCandidates: 30, feeds: [] }
+          ],
+          blocked: [],
+          leaveOutRussia: false,
+          outlets: { minKeptRuns: 3, maxAdded: 0, findFeeds: true, neverAdd: [] }
+        }
+      }
+    }
+
+    renderIn('en', <PublicBotView bot={bot} runs={[]} />)
+
+    expect(screen.getAllByTestId('public-fixed-item')).toHaveLength(3)
+    const items = screen.getByTestId('public-fixed-items')
+    expect(items).toHaveTextContent('Plain')
+    expect(items).toHaveTextContent('mon, fri')
+    expect(items).toHaveTextContent('.rate')
+    expect(items).toHaveTextContent('Searches in: rss, tavily')
+    expect(items).toHaveTextContent('🔎')
+    expect(screen.queryByTestId('public-secrets')).toBeNull()
+    expect(screen.getAllByTestId('public-search-source')).toHaveLength(5)
+    const search = screen.getByTestId('public-search-sources')
+    expect(search).toHaveTextContent('Only sites: a.example')
+    expect(search).toHaveTextContent('Only the language uk')
+    expect(search).toHaveTextContent('Language: en')
+    expect(search).toHaveTextContent('uk · UA · UA:uk')
+    expect(search).not.toHaveTextContent('Blocked sites')
+    expect(search).not.toHaveTextContent('Leaves out the media of Russia')
+  })
+
+  it('shows no fold of fixed items, exclusions or notes for a bot that has none', () => {
+    renderIn('en', <PublicBotView bot={BOT} runs={[]} />)
+
+    for (const id of ['public-fixed-items', 'public-exclusions', 'public-notes', 'public-secrets']) {
+      expect(screen.queryByTestId(id)).toBeNull()
+    }
+  })
 })
