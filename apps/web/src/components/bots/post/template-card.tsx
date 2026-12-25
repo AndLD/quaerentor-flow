@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SelectField } from '@/components/account/select-field'
 import { TextField } from '@/components/account/text-field'
+import { EmojiField } from '@/components/bots/emoji-field'
 import { LanguageHint, useLanguageCaution } from '@/components/bots/language-caution'
 import { SettingsCard } from '@/components/settings/settings-card'
 import {
@@ -85,13 +86,13 @@ export function TemplateCard({
             </option>
           ))}
         </SelectField>
-        <TextField
+        <EmojiField
           name="emoji"
           label={t('emoji')}
           hint={t('emojiHint')}
           value={item.emoji}
-          onChange={(event) => {
-            change({ item: { ...item, emoji: event.target.value } })
+          onChange={(emoji) => {
+            change({ item: { ...item, emoji } })
           }}
         />
       </LineFields>

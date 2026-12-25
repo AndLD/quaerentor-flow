@@ -27,6 +27,10 @@ How the items of a bot's search run become one post on the social networks, and 
   7. 🎭 Культура, спорт
   8. 📍 Локальні, with the note «великі міста, лише масштабні зміни» (Kyiv, Kharkiv, Dnipro, Lviv, Odesa, Kryvyi Rih and the other large
      cities, large changes only), in two parts: Міста та влада; Системні зміни
+- The **icon of a topic**, the **emoji of an item** in the template and the **emoji of a fixed item** are fields that take any short text, and each has a button
+  that opens a **picker of emoji**: a search in the language of the page (uk, en, ru), the groups, the five skin tones, the emoji used last in this browser
+  and "Clear the field". A press puts the emoji in the field and closes the picker; the preview of the post shows it at once. A value that is no emoji
+  stays as it is, and what the API takes does not change. The list of emoji is a file of the website's own address, loaded when the picker opens.
 - Each item belongs to exactly one topic. In the post, the topics follow the order of the list, and a topic with no item in this
   run is left out.
 - One post lists at most the **item limit**, configurable from 1 to 300 and 30 by default. When a run takes more items than that, the most important
