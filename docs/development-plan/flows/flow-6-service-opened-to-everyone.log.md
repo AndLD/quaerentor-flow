@@ -2598,3 +2598,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **For the owner:** the feed shown as private that is published (above), and the card of a bot taken out that the landing page may show once more (I-194): each mended before the cut, or left for after it. Neither is an issue yet
 - **Usage:** weekly 87% of account 1, which stops at 90% until 2026-12-29T07:00:00Z: the cut is estimated at 0.7%, before the orchestrator's own use; account 2 has more room
 - **Next step:** at the owner's word that `0.2.8` is complete, its cut (10c), by the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+
+### 2026-12-25 20:32 — decision D2: I-201, I-202 and I-203 join `0.2.8` (step 10b, rows 32 and 33)
+- **By the owner, on 2026-12-25,** at the stop before the cut: every source of a bot that is not marked private on it is shown and copied, approved by an admin or not, those found by its runs too (I-201, which takes the place of the leak that I-193 left open); a source found by the runs is an automatic change with a new version (I-202: checked in the code, it is not so today); a checkbox, on by default, updates the public snapshot by itself while no change by hand waits (I-203)
+- **Replaces:** the "Left open (a leak)" of the end of I-193, now I-201. The landing page's kept card (I-194) stays open
+- **To be confirmed by the owner:** the two points that I-203 names as the orchestrator's
+- **Next step:** none is started; rows 32 (I-201, I-202) and 33 (I-203) run at the owner's word, then the stop before the cut (10c)
