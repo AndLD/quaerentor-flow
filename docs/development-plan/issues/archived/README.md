@@ -181,6 +181,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-191](./I-191.md) | Rename a bot in its title, by a pencil beside it, instead of the form "Rename" | Unclassified | 2 | — |
 | [I-192](./I-192.md) | The checks of a pull request take about 20 minutes: run them in about 10, with no test dropped | Unclassified | 5 | — |
 | [I-195](./I-195.md) | Drive the page that publishes a bot by end-to-end tests, as a user does it | Unclassified | 2 | — |
+| [I-194](./I-194.md) | Close the pictures of a bot to the public the moment it is not in the bots library | Unclassified | 2 | — |
 | [I-196](./I-196.md) | Keep the secrets of a bot's data requests by name, and use them as variables anywhere in a request | Unclassified | 8 | — |
 | [I-197](./I-197.md) | A checkbox that makes a source of a bot private, and back | Unclassified | 3 | — |
 | [I-198](./I-198.md) | Limit how often one address may open the pages of the bots library | Unclassified | 2 | — |

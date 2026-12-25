@@ -102,10 +102,11 @@ describe("the API's pictures, preview and tags of a bot's public profile (task 2
     )
     expect(set).toMatchObject({ imagesAvailable: true, coverImage: null })
     expect(set.image).toMatch(/^\/api\/files\/bot-images\/[0-9a-f-]{36}\.jpg$/)
-    const served = await fetch(`${url}${set.image ?? ''}`)
+    const served = await fetch(`${url}${set.image ?? ''}`, { headers: { cookie: ANN.cookie } })
     expect(served.status).toBe(200)
     expect(served.headers.get('content-type')).toBe('image/jpeg')
-    expect(served.headers.get('cache-control')).toContain('immutable')
+    // Not published yet, so only its owner reads it (I-194); the bots library's own tests cover who reads a picture
+    expect(served.headers.get('cache-control')).toBe('private, no-store')
     expect(Buffer.from(await served.arrayBuffer())).toEqual(JPEG)
 
     const replaced = botProfileSchema.parse(
@@ -113,7 +114,7 @@ describe("the API's pictures, preview and tags of a bot's public profile (task 2
     )
     expect(replaced.image).not.toBe(set.image)
     expect(files.files.size).toBe(1)
-    expect((await fetch(`${url}${set.image ?? ''}`)).status).toBe(404)
+    expect((await fetch(`${url}${set.image ?? ''}`, { headers: { cookie: ANN.cookie } })).status).toBe(404)
 
     await call(ANN, 'PUT', `/bots/${bot.id}/profile/images/cover`, { image: JPEG.toString('base64') })
     expect(files.files.size).toBe(2)

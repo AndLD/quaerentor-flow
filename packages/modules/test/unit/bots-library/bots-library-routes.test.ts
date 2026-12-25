@@ -14,6 +14,8 @@ import type { BotImages } from '../../../src/bot-images/index.js'
 import { PROFILE_SAVE } from '../../../src/bots-library/application/bots-library-store.js'
 import { liveContentOf } from '../../../src/bots-library/application/snapshot-content.js'
 import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module.js'
+import { PICTURE_READERS, PictureReaders } from '../../../src/bots-library/application/picture-readers.js'
+import { BotImageFilesController } from '../../../src/bots-library/interfaces/bot-image-files.controller.js'
 import { REVIEW_RULES, ReviewRules } from '../../../src/bots-library/application/review-rules.js'
 import { PrismaLibraryCounts } from '../../../src/bots-library/infrastructure/prisma-library-counts.js'
 import { PrismaLibraryRuns } from '../../../src/bots-library/infrastructure/prisma-library-runs.js'
@@ -379,6 +381,8 @@ describe('the routes of the bots library (task 25.1)', () => {
     expect(factory(LIBRARY_LIST)?.(database, counts)).toBeInstanceOf(LibraryList)
     expect(factory(LIBRARY_LIKES)?.(database, counts, { now: () => at })).toBeInstanceOf(LibraryLikes)
     expect(review).toBeInstanceOf(ReviewRules)
+    expect(factory(PICTURE_READERS)?.(database)).toBeInstanceOf(PictureReaders)
+    expect(Reflect.getMetadata('controllers', BotsLibraryModule)).toContain(BotImageFilesController)
     expect(
       factory(LIBRARY_ADMIN)?.(
         database,
