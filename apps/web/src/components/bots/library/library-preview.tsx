@@ -39,9 +39,9 @@ export function LibraryPreview({
           <BotCard bot={publicBotCardOf(bot)} />
         </div>
       </div>
-      <details className="grid gap-3" data-testid="preview-page">
+      <details className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3" data-testid="preview-page">
         <summary className="w-fit cursor-pointer text-sm font-medium">{t('page')}</summary>
-        <div inert className="pt-3">
+        <div inert className="min-w-0 pt-3">
           <PublicBotView bot={bot} runs={runs} titleAs="h3" />
         </div>
       </details>
