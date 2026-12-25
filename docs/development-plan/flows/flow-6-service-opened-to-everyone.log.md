@@ -2444,3 +2444,34 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Chosen by the orchestrator, for the owner to change:** nothing is sent when a mark is taken away or a place changes
 - **Map:** 2 SP in row 31, beside I-193, I-194 and I-195, since it links the public page and row 30 rebuilds what that page reads. The handoff holds as it is, with eight issues in place of seven
 - **Held:** nothing starts before the owner's word
+
+### 2026-12-25 12:49 — running
+- **Session:** local_92bc1258-bfd8-46ab-aacf-712aa2744a22 (Opus 5.6, account 2), a new orchestrator after the handoff
+- **Mode:** seamless · **Steps:** by waves, from row 30
+- **The owner's word:** "Continue flow 6 […] Run both remaining waves of 0.2.8 without asking me, then stop before the cut": rows 30 and 31 run, the cut (10c) waits for a word of its own
+- **Usage before:** 5-hour 1% (resets 2026-12-25T15:40:00Z) · weekly 7% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-25 12:49 — decision D0: wave 30 started: I-196, I-197, I-198, I-199
+- **Units:** I-196, I-197, I-198, I-199 (21 SP), all as sessions; those of row 31 (I-193, I-194, I-195, I-200) are started in the same turn and held until a message "Go:"
+- **Gate:** GO, 4 of 4 fit: 37.8% of the 5-hour window and 5.3% of the week in all
+- **Asked of the workers beyond their files:** an Opus review for I-196 and I-199; the join of a private source with the snapshot is made by whichever of I-197 and I-199 merges second; migration stamps given to each unit, `20270101060000` to `20270101110000`
+
+### 2026-12-25 12:49 — step 10b started
+- **Unit:** I-196
+- **Executor:** session · **Worker:** `local_e79e7b28-7bff-41c1-8657-6bf216ae2d73` (f6-r30-i-196) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 30
+
+### 2026-12-25 12:49 — step 10b started
+- **Unit:** I-197
+- **Executor:** session · **Worker:** `local_b387c2b2-9aad-495f-ae25-f838ed71dd6d` (f6-r30-i-197) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 30
+
+### 2026-12-25 12:49 — step 10b started
+- **Unit:** I-198
+- **Executor:** session · **Worker:** `local_0042955f-35c7-488a-9ab5-67492afa466c` (f6-r30-i-198) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 30
+
+### 2026-12-25 12:49 — step 10b started
+- **Unit:** I-199
+- **Executor:** session · **Worker:** `local_208503a0-f7c8-41b1-841d-79be0676479f` (f6-r30-i-199) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 30
