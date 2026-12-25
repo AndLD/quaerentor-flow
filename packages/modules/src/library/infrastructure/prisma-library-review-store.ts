@@ -11,7 +11,7 @@ import {
 } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import { chosenUses } from './chosen-uses.js'
+import { usersChoosing } from './users-choosing.js'
 import type { EntryChange, LibraryReviewStore, ReviewedEntry } from '../application/library-review-store.js'
 
 /** The code of Prisma's error for a unique index that an address would break. */
@@ -32,7 +32,7 @@ const STATE_CONDITION: Record<LibraryStateFilter, Prisma.LibraryEntryWhereInput>
   [LIBRARY_STATE_FILTER.Dead]: { kind: LIBRARY_KIND.Feed, feedState: FEED_STATE.Dead }
 }
 
-const recordOf = (row: Row, botsChosen: number): ReviewedEntry => ({
+const recordOf = (row: Row, usersChosen: number): ReviewedEntry => ({
   id: row.id,
   kind: row.kind as LibraryKind,
   address: row.address,
@@ -44,7 +44,7 @@ const recordOf = (row: Row, botsChosen: number): ReviewedEntry => ({
   failedChecks: row.failedChecks,
   checkedAt: row.checkedAt,
   bots: row._count.uses,
-  botsChosen,
+  usersChosen,
   reviewedAt: row.reviewedAt,
   createdAt: row.createdAt
 })
@@ -54,7 +54,7 @@ export class PrismaLibraryReviewStore implements LibraryReviewStore {
   constructor(private readonly database: Database) {}
 
   private async recordsOf(rows: readonly Row[]): Promise<ReviewedEntry[]> {
-    const chosen = await chosenUses(
+    const chosen = await usersChoosing(
       this.database,
       rows.map(({ id }) => id)
     )

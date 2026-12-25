@@ -15,8 +15,8 @@ export interface ReviewedEntry {
   readonly checkedAt: Date | null
   /** Every bot that uses it. */
   readonly bots: number
-  /** The bots that chose it, not counting the copies of public bots: the number the suggestion goes by (I-206). */
-  readonly botsChosen: number
+  /** The different users who chose it in a bot of theirs that is no copy of a public bot: the number the suggestion goes by (I-206). */
+  readonly usersChosen: number
   readonly reviewedAt: Date | null
   readonly createdAt: Date
 }

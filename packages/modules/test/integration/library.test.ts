@@ -13,6 +13,7 @@ import { RecordingNotifier } from '../support/notifications/memory-notifications
 
 const ANN = 'a0000000-0000-4000-8000-00000000000a'
 const BEN = 'b0000000-0000-4000-8000-00000000000b'
+const CAL = 'd0000000-0000-4000-8000-00000000000d'
 const at = new Date('2026-12-12T04:00:00Z')
 const bot = (n: number): string => `c0000000-0000-4000-8000-00000000000${String(n)}`
 
@@ -87,7 +88,7 @@ describe('the shared library of sources in the store', () => {
     })
   })
 
-  it('never shows a private source to others, and suggests a pending one once several bots use it', async () => {
+  it('never shows a private source to others, and suggests a pending one once several users choose it', async () => {
     const own = await library.add(ANN, { kind: 'domain', address: 'secret.example', name: 'Mine', private: true })
     const shared = await library.add(ANN, {
       kind: 'outlet',
@@ -108,7 +109,7 @@ describe('the shared library of sources in the store', () => {
     for (const [n, userId] of [
       [1, ANN],
       [2, BEN],
-      [3, BEN]
+      [3, CAL]
     ] as const) {
       await database.user.upsert({
         where: { id: userId },
@@ -122,7 +123,7 @@ describe('the shared library of sources in the store', () => {
     await library.useBy(ANN, bot(1), [own.value.id, shared.value.id])
     await library.useBy(BEN, bot(2), [own.value.id, shared.value.id])
     expect(await library.suggested()).toEqual([])
-    await library.useBy(BEN, bot(3), [shared.value.id])
+    await library.useBy(CAL, bot(3), [shared.value.id])
     expect(await database.libraryUse.count({ where: { entryId: own.value.id } })).toBe(1)
     expect((await library.suggested()).map((entry) => [entry.id, entry.botsUsing])).toEqual([[shared.value.id, 3]])
     expect((await library.visibleTo(BEN)).map((entry) => entry.id).sort()).toEqual(
@@ -134,7 +135,7 @@ describe('the shared library of sources in the store', () => {
       (await new PrismaLibraryRepository(database).readersOf(shared.value.id)).map(
         ({ userId, botId }) => `${userId} ${botId}`
       )
-    expect((await readers()).sort()).toEqual([`${ANN} ${bot(1)}`, `${BEN} ${bot(2)}`, `${BEN} ${bot(3)}`].sort())
+    expect((await readers()).sort()).toEqual([`${ANN} ${bot(1)}`, `${BEN} ${bot(2)}`, `${CAL} ${bot(3)}`].sort())
     await database.bot.update({ where: { id: bot(3) }, data: { deletedAt: at } })
     expect((await readers()).sort()).toEqual([`${ANN} ${bot(1)}`, `${BEN} ${bot(2)}`].sort())
     await database.bot.update({ where: { id: bot(3) }, data: { deletedAt: null } })
@@ -143,54 +144,74 @@ describe('the shared library of sources in the store', () => {
     expect(await library.suggested()).toEqual([])
   })
 
-  it('counts the bots that chose an entry apart from the copies of public bots, and every bot beside it (I-206)', async () => {
-    const added = await library.add(ANN, {
-      kind: 'domain',
-      address: 'counted.example',
-      name: 'Counted',
-      private: false
-    })
-    if (!added.ok) throw new Error('the site was not added')
-    await database.user.upsert({
-      where: { id: ANN },
-      create: { id: ANN, language: 'en', timeZone: 'Europe/Kyiv', createdAt: at },
-      update: {}
-    })
-    for (const n of [1, 2, 3, 4]) {
-      await database.bot.upsert({
-        where: { id: bot(n) },
-        create: { id: bot(n), userId: ANN, name: 'Bot', state: 'active', version: 1, createdAt: at, updatedAt: at },
-        update: { deletedAt: null }
+  it('counts the different users who chose an entry in a bot that is no copy of a public bot, and every bot beside it (I-206)', async () => {
+    const bid = (n: number): string => `c0000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`
+    for (const id of [ANN, BEN, CAL]) {
+      await database.user.upsert({
+        where: { id },
+        create: { id, language: 'en', timeZone: 'Europe/Kyiv', createdAt: at },
+        update: {}
       })
     }
     await database.botCopy.deleteMany()
-    // Bots 2 and 3 are copies of the bot 1
-    for (const n of [2, 3]) {
-      await database.botCopy.create({ data: { copyBotId: bot(n), sourceBotId: bot(1), userId: ANN, createdAt: at } })
+    const make = async (n: number, userId: string, copyOf?: number): Promise<void> => {
+      await database.bot.upsert({
+        where: { id: bid(n) },
+        create: { id: bid(n), userId, name: 'Bot', state: 'active', version: 1, createdAt: at, updatedAt: at },
+        update: { userId, deletedAt: null }
+      })
+      if (copyOf !== undefined) {
+        await database.botCopy.create({ data: { copyBotId: bid(n), sourceBotId: bid(copyOf), userId, createdAt: at } })
+      }
     }
     const store = new PrismaLibraryRepository(database)
-    const counts = async (): Promise<unknown> => {
-      const [entry] = await store.addedBy(ANN)
-      return [entry?.botsUsing, entry?.botsChosen, (await store.get(added.value.id))?.botsChosen]
+    const entryOf = async (address: string, bots: readonly number[]): Promise<string> => {
+      const added = await library.add(ANN, { kind: 'domain', address, name: address, private: false })
+      if (!added.ok) throw new Error('the site was not added')
+      for (const n of bots) await store.addUse(bid(n), added.value.id, at)
+      return added.value.id
     }
-    for (const n of [1, 2, 3]) await store.addUse(bot(n), added.value.id, at)
-    expect(await counts()).toEqual([3, 1, 1])
-    expect(await store.suggestible(3)).toEqual([])
-    expect((await store.usesOf(bot(2))).map(({ entry }) => entry.botsChosen)).toEqual([1])
+    const counts = async (id: string): Promise<unknown> => {
+      const entry = await store.get(id)
+      return [entry?.botsUsing, entry?.usersChosen]
+    }
+    const suggested = async (): Promise<string[]> => (await store.suggestible(3)).map(({ id }) => id)
 
-    // A fourth bot that is no copy, and the original gone: its copies stay copies, and the one choice left is the fourth bot's
-    await store.addUse(bot(4), added.value.id, at)
-    await database.bot.delete({ where: { id: bot(1) } })
-    await database.libraryUse.deleteMany({ where: { botId: bot(1) } })
-    expect(await database.botCopy.count()).toBe(2)
-    expect(await counts()).toEqual([3, 1, 1])
-    expect((await store.suggestible(1)).map(({ id }) => id)).toEqual([added.value.id])
+    // One user with three bots of their own
+    for (const n of [1, 2, 3]) await make(n, ANN)
+    const alone = await entryOf('alone.example', [1, 2, 3])
+    expect(await counts(alone)).toEqual([3, 1])
 
-    // A deleted bot chose nothing any more, though its use stays among those that the privacy of a source counts
-    await database.bot.update({ where: { id: bot(4) }, data: { deletedAt: at } })
-    expect(await counts()).toEqual([3, 0, 0])
-    expect(await store.suggestible(1)).toEqual([])
-    await database.bot.update({ where: { id: bot(4) }, data: { deletedAt: null } })
+    // One user with a bot and two duplicates of it, which are bots of theirs with no row of a copy
+    for (const n of [4, 5, 6]) await make(n, BEN)
+    const duplicated = await entryOf('duplicated.example', [4, 5, 6])
+    expect(await counts(duplicated)).toEqual([3, 1])
+    expect(await suggested()).toEqual([])
+
+    // Three users with one bot each
+    await make(7, ANN)
+    await make(8, BEN)
+    await make(9, CAL)
+    const three = await entryOf('three.example', [7, 8, 9])
+    expect(await counts(three)).toEqual([3, 3])
+    expect(await suggested()).toEqual([three])
+
+    // Three users of whom one has only a copy of a public bot: two choices, and the copy still counts for the privacy of the source
+    await make(10, CAL, 7)
+    const copied = await entryOf('copied.example', [7, 8, 10])
+    expect(await counts(copied)).toEqual([3, 2])
+    expect((await store.usesOf(bid(10))).map(({ entry }) => entry.usersChosen)).toEqual([2])
+    expect(await suggested()).toEqual([three])
+
+    // A deleted bot chose nothing any more, though its use stays among those that the privacy of a source counts; a copy whose original is gone is still a copy
+    await database.bot.update({ where: { id: bid(9) }, data: { deletedAt: at } })
+    expect(await counts(three)).toEqual([3, 2])
+    expect(await suggested()).toEqual([])
+    await database.bot.update({ where: { id: bid(9) }, data: { deletedAt: null } })
+    await database.libraryUse.deleteMany({ where: { botId: bid(7) } })
+    await database.bot.delete({ where: { id: bid(7) } })
+    expect(await database.botCopy.count()).toBe(1)
+    expect(await counts(copied)).toEqual([2, 1])
   })
 
   it("gives a bot's set, those its runs found marked, and takes entries from it", async () => {
@@ -216,7 +237,7 @@ describe('the shared library of sources in the store', () => {
     await store.addUse(bot(1), own.value.id, at)
 
     expect(await store.usesOf(bot(1))).toEqual([
-      { entry: { ...own.value, botsUsing: 1, botsChosen: 1 }, found: false, private: false }
+      { entry: { ...own.value, botsUsing: 1, usersChosen: 1 }, found: false, private: false }
     ])
     await store.stopUsing(bot(1), [own.value.id])
     expect(await store.usesOf(bot(1))).toEqual([])

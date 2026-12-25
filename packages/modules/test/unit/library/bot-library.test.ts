@@ -19,6 +19,8 @@ const userOf = (letter: string): User =>
   ({ id: `00000000-0000-4000-8000-00000000000${letter}`, language: 'en', timeZone: 'UTC' }) as User
 const ANN = userOf('a')
 const BEN = userOf('b')
+const CAL = userOf('c')
+const DAN = userOf('d')
 const at = new Date('2026-12-16T10:00:00Z')
 
 /** Drafts that these tests of the live settings never reach. */
@@ -49,6 +51,7 @@ describe("the choice of a bot's sources from the library", () => {
   const botOf = async (user: User, configuration: BotConfiguration = base): Promise<string> => {
     const bot = await bots.create(user, { name: 'News', configuration })
     if (!bot.ok) throw new Error('no bot was made')
+    repository.owners.set(bot.value.id, user.id)
     return bot.value.id
   }
 
@@ -256,20 +259,26 @@ describe("the choice of a bot's sources from the library", () => {
     expect((await controller.list(ANN, botId)).sources).toHaveLength(1)
   })
 
-  it('shows another user the address of a source that three bots chose and no admin approved, and its typed name once approved (I-206)', async () => {
+  it('shows another user the address of a source that three users chose and no admin approved, and its typed name once approved (I-206)', async () => {
+    // One user with three bots is one choice
     for (let n = 0; n < 3; n++) {
       await controller.add(ANN, await botOf(ANN), feed('https://www.grid.example/rss', { name: 'My private note' }))
     }
     const [entry] = (await controller.catalog(ANN)).sources
     expect(entry).toMatchObject({ name: 'My private note', own: 'pending' })
+    expect((await controller.catalog(DAN)).sources).toEqual([])
 
-    const [offered] = (await controller.catalog(BEN)).sources
+    await controller.add(BEN, await botOf(BEN), feed('https://www.grid.example/rss', { name: 'Another note' }))
+    expect((await controller.catalog(DAN)).sources).toEqual([])
+    await controller.add(CAL, await botOf(CAL), feed('https://www.grid.example/rss', { name: 'A third note' }))
+
+    const [offered] = (await controller.catalog(DAN)).sources
     expect(offered).toMatchObject({ id: entry?.id, name: 'grid.example' })
     expect(offered).not.toHaveProperty('own')
     expect((await controller.catalog(ANN)).sources[0]?.name).toBe('My private note')
 
     await library.review(entry?.id ?? '', true)
-    expect((await controller.catalog(BEN)).sources[0]?.name).toBe('My private note')
+    expect((await controller.catalog(DAN)).sources[0]?.name).toBe('My private note')
   })
 
   it('gives a shared source to another user without its author, with its tags and its dead mark', async () => {

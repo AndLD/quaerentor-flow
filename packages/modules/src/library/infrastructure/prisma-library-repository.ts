@@ -12,13 +12,13 @@ import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { BotEntry, LibraryRepository, NewLibraryEntry } from '../application/library-repository.js'
 import type { LibraryEntry } from '../domain/library-entry.js'
-import { chosenUses } from './chosen-uses.js'
+import { usersChoosing } from './users-choosing.js'
 
 const WITH_USES = { _count: { select: { uses: true } } } as const
 
 type Row = Prisma.LibraryEntryGetPayload<{ include: typeof WITH_USES }>
 
-const entryOf = (row: Row, botsChosen: number): LibraryEntry => ({
+const entryOf = (row: Row, usersChosen: number): LibraryEntry => ({
   id: row.id,
   kind: row.kind as LibraryKind,
   address: row.address,
@@ -29,16 +29,16 @@ const entryOf = (row: Row, botsChosen: number): LibraryEntry => ({
   feedState: row.feedState as FeedState | null,
   failedChecks: row.failedChecks,
   botsUsing: row._count.uses,
-  botsChosen
+  usersChosen
 })
 
 /** The library in the store. */
 export class PrismaLibraryRepository implements LibraryRepository {
   constructor(private readonly database: Database) {}
 
-  /** The entries of the rows, each with the number of bots that chose it. */
+  /** The entries of the rows, each with the number of users who chose it. */
   private async entriesOf(rows: readonly Row[]): Promise<LibraryEntry[]> {
-    const chosen = await chosenUses(
+    const chosen = await usersChoosing(
       this.database,
       rows.map(({ id }) => id)
     )
@@ -166,7 +166,7 @@ export class PrismaLibraryRepository implements LibraryRepository {
     return this.entriesOf(rows)
   }
 
-  async suggestible(bots: number): Promise<LibraryEntry[]> {
+  async suggestible(users: number): Promise<LibraryEntry[]> {
     const rows = await this.database.libraryEntry.findMany({
       where: {
         visibility: { in: [LIBRARY_VISIBILITY.Approved, LIBRARY_VISIBILITY.Pending] },
@@ -176,7 +176,7 @@ export class PrismaLibraryRepository implements LibraryRepository {
       include: WITH_USES
     })
     return (await this.entriesOf(rows)).filter(
-      (entry) => entry.visibility === LIBRARY_VISIBILITY.Approved || entry.botsChosen >= bots
+      (entry) => entry.visibility === LIBRARY_VISIBILITY.Approved || entry.usersChosen >= users
     )
   }
 

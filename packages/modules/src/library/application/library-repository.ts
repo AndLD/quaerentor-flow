@@ -46,8 +46,8 @@ export interface LibraryRepository {
   copyUses(fromBotId: string, toBotId: string, at: Date): Promise<void>
   /** The entries a user added. */
   addedBy(userId: string): Promise<LibraryEntry[]>
-  /** The entries that may be suggested: approved, or pending and used by at least `bots` bots; the domain's rule decides. */
-  suggestible(bots: number): Promise<LibraryEntry[]>
+  /** The entries that may be suggested: approved, or pending and chosen by at least `users` users; the domain's rule decides. */
+  suggestible(users: number): Promise<LibraryEntry[]>
   /** The bots that read a feed of an entry, with their users: the deleted bots are not among them. */
   readersOf(entryId: string): Promise<{ readonly userId: string; readonly botId: string }[]>
   /** The feeds the check reads: every one but the rejected. */

@@ -8,7 +8,7 @@ import {
   type LibraryVisibility
 } from '@quaerentor/kernel'
 
-/** An entry of the shared library, with the number of bots that use it and of those that chose it. */
+/** An entry of the shared library, with the number of bots that use it and of the users who chose it. */
 export interface LibraryEntry {
   readonly id: string
   readonly kind: LibraryKind
@@ -22,12 +22,12 @@ export interface LibraryEntry {
   readonly failedChecks: number
   /** Every bot that uses it, the copies of public bots too: what a source's privacy and the admin's pages ask for. */
   readonly botsUsing: number
-  /** The bots that use it and are not copies of a public bot (I-206): the number the suggestions go by. */
-  readonly botsChosen: number
+  /** The different users who use it in a bot of theirs that is no copy of a public bot (I-206): the number the suggestions go by. */
+  readonly usersChosen: number
 }
 
-/** The bots, not counting copies, that must have chosen a pending entry before it is suggested to others (product: several bots). */
-export const SUGGESTED_AFTER_BOTS = 3
+/** The different users who must have chosen a pending entry before it is suggested to others (product: several users). */
+export const SUGGESTED_AFTER_USERS = 3
 
 /** The checks in a row a feed may miss before it is marked dead. */
 export const DEAD_AFTER_FAILED_CHECKS = 3
@@ -43,13 +43,13 @@ export function isUsableBy(entry: LibraryEntry, userId: string): boolean {
 }
 
 /**
- * Whether an entry is suggested to every bot: approved by an admin, or pending and chosen by several bots (a copy of a public bot is not a choice); never a private or a rejected one,
+ * Whether an entry is suggested to every bot: approved by an admin, or pending and chosen by several users (a copy of a public bot is not a choice, and several bots of one user are one); never a private or a rejected one,
  * nor a feed the check marked dead.
  */
 export function isSuggested(entry: LibraryEntry): boolean {
   if (entry.feedState === FEED_STATE.Dead) return false
   if (entry.visibility === LIBRARY_VISIBILITY.Approved) return true
-  return entry.visibility === LIBRARY_VISIBILITY.Pending && entry.botsChosen >= SUGGESTED_AFTER_BOTS
+  return entry.visibility === LIBRARY_VISIBILITY.Pending && entry.usersChosen >= SUGGESTED_AFTER_USERS
 }
 
 /** The visibility of an entry a user adds: private when they ask, else pending until an admin reviews it. */

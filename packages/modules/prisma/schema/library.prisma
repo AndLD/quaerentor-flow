@@ -38,7 +38,7 @@ model LibraryEntry {
   @@map("library_entries")
 }
 
-/// A bot that uses an entry: several bots that chose one, copies of public bots not counted (I-206), make it suggested to others.
+/// A bot that uses an entry: several users who chose one, copies of public bots not counted (I-206), make it suggested to others.
 model LibraryUse {
   entryId      String       @map("entry_id") @db.Uuid
   entry        LibraryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
