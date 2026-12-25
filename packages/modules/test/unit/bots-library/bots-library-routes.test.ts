@@ -12,6 +12,7 @@ import { LIBRARY_LIST, LibraryList } from '../../../src/bots-library/application
 import { LIBRARY_RUNS, type LibraryRuns } from '../../../src/bots-library/application/library-runs.js'
 import type { BotImages } from '../../../src/bot-images/index.js'
 import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module.js'
+import { REVIEW_RULES, ReviewRules } from '../../../src/bots-library/application/review-rules.js'
 import { PrismaLibraryCounts } from '../../../src/bots-library/infrastructure/prisma-library-counts.js'
 import { PrismaLibraryRuns } from '../../../src/bots-library/infrastructure/prisma-library-runs.js'
 import {
@@ -320,13 +321,21 @@ describe('the routes of the bots library (task 25.1)', () => {
 
     const counts = factory(LIBRARY_COUNTS)?.(database)
     const runs = factory(LIBRARY_RUNS)?.(database)
+    const review = factory(REVIEW_RULES)?.(
+      database,
+      { all: () => Promise.resolve([]), tagsOf: () => Promise.resolve([]) },
+      { hasPaidPlan: () => Promise.resolve(false) },
+      { now: () => at }
+    )
     const library = factory(BOTS_LIBRARY)?.(
       database,
       counts,
       { of: () => Promise.resolve([]) },
       { now: () => at },
       noImages,
-      runs
+      runs,
+      review,
+      { tellAdmins: () => Promise.resolve() }
     )
 
     expect(counts).toBeInstanceOf(PrismaLibraryCounts)
@@ -334,8 +343,9 @@ describe('the routes of the bots library (task 25.1)', () => {
     expect(library).toBeInstanceOf(BotsLibrary)
     expect(factory(LIBRARY_LIST)?.(database, counts)).toBeInstanceOf(LibraryList)
     expect(factory(LIBRARY_LIKES)?.(database, counts, { now: () => at })).toBeInstanceOf(LibraryLikes)
+    expect(review).toBeInstanceOf(ReviewRules)
     expect(
-      factory(LIBRARY_ADMIN)?.(database, counts, { tell: () => Promise.resolve() }, { now: () => at })
+      factory(LIBRARY_ADMIN)?.(database, counts, { tell: () => Promise.resolve() }, { now: () => at }, library)
     ).toBeInstanceOf(LibraryAdmin)
     expect(Reflect.getMetadata('controllers', BotsLibraryModule)).toContain(LibraryAdminController)
   })

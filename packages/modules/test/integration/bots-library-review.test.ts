@@ -1,6 +1,19 @@
 import { randomUUID } from 'node:crypto'
-import { ADMIN_BOTS_LIBRARY_SHOW, BOT_REVIEW_STATE, REVIEW_BASIS, USER_TAG_COLOUR } from '@quaerentor/contracts'
+import { ConflictException, NotFoundException } from '@nestjs/common'
+import { jest } from '@jest/globals'
+import {
+  ADMIN_BOTS_LIBRARY_SHOW,
+  API_ERROR_CODE,
+  AUDIT_ACTION,
+  AUDIT_TARGET,
+  BOT_REVIEW_STATE,
+  PERMISSION,
+  REVIEW_BASIS,
+  USER_TAG_COLOUR
+} from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { auditedOf, requiredOf } from '../../src/access/index.js'
+import { LibraryAdminController } from '../../src/bots-library/interfaces/library-admin.controller.js'
 import { BotImages } from '../../src/bot-images/application/bot-images.js'
 import { PrismaBotImageStore } from '../../src/bot-images/infrastructure/prisma-bot-image-store.js'
 import { BotsLibrary } from '../../src/bots-library/application/bots-library.js'
@@ -508,6 +521,94 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       await admin.unblock(ANN_BOT)
 
       expect(await changed()).toBe(false)
+    })
+  })
+
+  describe('the routes of the admins', () => {
+    const route = (name: keyof LibraryAdminController): object => Reflect.get(LibraryAdminController.prototype, name)
+    let controller: LibraryAdminController
+    beforeEach(() => {
+      controller = new LibraryAdminController(admin, review)
+    })
+
+    it('name the permission of each route, and log each act with what is set after it', async () => {
+      for (const name of ['reviewSettings', 'userReview', 'preview', 'previewRuns'] as const) {
+        expect(requiredOf(LibraryAdminController, route(name))).toEqual([
+          PERMISSION.BotsLibraryView,
+          PERMISSION.BotsLibraryManage
+        ])
+      }
+      for (const name of ['saveReviewSettings', 'approve', 'reject'] as const) {
+        expect(requiredOf(LibraryAdminController, route(name))).toEqual([PERMISSION.BotsLibraryManage])
+      }
+      expect(auditedOf(route('saveReviewSettings'))?.action).toBe(AUDIT_ACTION.BotsLibraryReviewRules)
+      expect(auditedOf(route('approve'))?.action).toBe(AUDIT_ACTION.BotsLibraryApprove)
+      expect(auditedOf(route('reject'))?.action).toBe(AUDIT_ACTION.BotsLibraryReject)
+
+      const vip = await tag('VIP')
+      const saved = await controller.saveReviewSettings({
+        unpaid: true,
+        paid: false,
+        rules: [{ tagIds: [vip], review: false }]
+      })
+      expect(
+        auditedOf(route('saveReviewSettings'))?.of({ params: {}, body: undefined, answer: saved, note: {} })
+      ).toEqual({
+        type: AUDIT_TARGET.BotsLibrary,
+        id: null,
+        change: { unpaid: true, paid: false, rules: [{ review: false, tags: ['VIP'] }] }
+      })
+      expect(await controller.reviewSettings()).toMatchObject({ unpaid: true })
+
+      await publish(ANN, ANN_BOT)
+      const note = jest.fn()
+      const approved = await controller.approve(ANN_BOT, note)
+      expect(note).not.toHaveBeenCalled()
+      expect(
+        auditedOf(route('approve'))?.of({ params: { botId: ANN_BOT }, body: undefined, answer: approved, note: {} })
+      ).toEqual({
+        type: AUDIT_TARGET.Bot,
+        id: ANN_BOT,
+        change: { name: 'Ann news', review: 'approved', basis: 'unpaid' }
+      })
+      await controller.approve(ANN_BOT, note)
+      expect(note).toHaveBeenCalledWith({ unchanged: true })
+      // A call that names no bot in its path is logged with no id
+      expect(
+        auditedOf(route('approve'))?.of({ params: {}, body: undefined, answer: approved, note: {} })
+      ).toMatchObject({
+        id: null
+      })
+    })
+
+    it('answer 404 for an id that is none, a bot or a user that is not there, and 409 where a bot cannot be decided on or a tag is gone', async () => {
+      const note = jest.fn()
+      expect(() => controller.approve('not-an-id', note)).toThrow(NotFoundException)
+      await expect(controller.approve(randomUUID(), note)).rejects.toThrow(NotFoundException)
+      await expect(controller.preview(randomUUID())).rejects.toThrow(NotFoundException)
+      await expect(controller.previewRuns(randomUUID())).rejects.toThrow(NotFoundException)
+      await expect(controller.userReview(randomUUID())).rejects.toThrow(NotFoundException)
+      await expect(controller.userReview('not-an-id')).rejects.toThrow(NotFoundException)
+
+      // A bot that was never asked to wait cannot be approved or rejected
+      await publish(BOB, BOB_BOT)
+      await expect(controller.approve(BOB_BOT, note)).rejects.toMatchObject({
+        response: { code: API_ERROR_CODE.ReviewNotWaiting }
+      })
+      await expect(controller.reject(BOB_BOT, { reason: 'No' }, note)).rejects.toBeInstanceOf(ConflictException)
+      // A tag that is not there refuses the settings with its own code
+      await expect(
+        controller.saveReviewSettings({ unpaid: false, paid: false, rules: [{ tagIds: [randomUUID()], review: true }] })
+      ).rejects.toMatchObject({ response: { code: API_ERROR_CODE.ReviewRuleTagMissing } })
+    })
+
+    it('read a bot as everyone would, with its runs, and say which value holds for a user', async () => {
+      await review.save({ unpaid: true, paid: false, rules: [] })
+      await publish(ANN, ANN_BOT)
+
+      expect(await controller.preview(ANN_BOT)).toMatchObject({ id: ANN_BOT, name: 'Ann news' })
+      expect(await controller.previewRuns(ANN_BOT)).toEqual({ runs: [] })
+      expect(await controller.userReview(ANN)).toMatchObject({ review: true, basis: REVIEW_BASIS.Unpaid, rule: null })
     })
   })
 })

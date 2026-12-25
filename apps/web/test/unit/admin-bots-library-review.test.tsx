@@ -11,6 +11,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import BotsLibraryPage from '../../src/app/[locale]/admin/bots-library/page'
 import { UserLibraryReviewCard } from '../../src/components/admin/user-library-review-card'
 import { json, refusal, stubApi } from './api-stub'
+import { publicBot, publicRuns } from './public-bot-fixture'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
@@ -338,6 +339,27 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     expect(screen.queryByTestId('library-bot-preview')).not.toBeInTheDocument()
   })
 
+  it('reads the bot as everyone would, with its last runs, once, and shows it with nothing to press', async () => {
+    readsAre(list([waiting()]))
+    const asked = await open({
+      [`GET /api/admin/bots-library/${BOT}/preview`]: () => json(publicBot()),
+      [`GET /api/admin/bots-library/${BOT}/preview/runs`]: () => json({ runs: publicRuns })
+    })
+
+    const details = screen.getByTestId('library-bot-preview')
+    details.setAttribute('open', '')
+    fireEvent(details, new Event('toggle'))
+
+    expect(await within(details).findByRole('heading', { name: 'Kyiv news' })).toBeInTheDocument()
+    expect(details.querySelector('[inert]')).not.toBeNull()
+    // Closed and opened again, it shows what was read and asks nothing more
+    details.removeAttribute('open')
+    fireEvent(details, new Event('toggle'))
+    details.setAttribute('open', '')
+    fireEvent(details, new Event('toggle'))
+    expect(asked).toHaveLength(2)
+  })
+
   it('reads the bot as everyone would only when the admin opens it, and says when it cannot', async () => {
     readsAre(list([waiting()]))
     const asked = await open({
@@ -404,6 +426,20 @@ describe('the review of a user on their page (task 25.10)', () => {
 
     expect(await screen.findByText('Their bots are in the library as soon as they publish them.')).toBeInTheDocument()
     expect(screen.getByText('By the first rule that fits them: the tags VIP, Trial.')).toBeInTheDocument()
+  })
+
+  it('names the value for a paid plan, and says the rules could not be read when the API refuses', async () => {
+    stubApi({ [path]: () => json(decision({ basis: 'paid', paidPlan: true, review: false })) })
+    const { unmount } = renderIn('en', <UserLibraryReviewCard userId={USER} />)
+    expect(
+      await screen.findByText('By the value for the users with a paid plan; no rule by tags fits them.')
+    ).toBeInTheDocument()
+    expect(screen.getByText('The user has a paid plan.')).toBeInTheDocument()
+    unmount()
+
+    stubApi({ [path]: () => refusal('not_found', 404) })
+    renderIn('en', <UserLibraryReviewCard userId={USER} />)
+    expect(await screen.findByText('The rules could not be read now.')).toBeInTheDocument()
   })
 
   it('says it could not read the rules, without a guess, and speaks the other languages', async () => {
