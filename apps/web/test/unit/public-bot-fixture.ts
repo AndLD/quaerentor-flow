@@ -22,8 +22,20 @@ export const publicBot = (change: Partial<PublicBot> = {}): PublicBot => ({
     gathers: 'News of Kyiv',
     topics: [],
     include: [],
+    exclude: [],
+    languageNotes: [],
     schedule: { times: ['07:00'], timeZone: 'Europe/Kyiv' },
+    lookBackHours: 24,
+    itemLimit: 30,
+    retention: { enabled: false, days: 14 },
     templates: [],
+    searchSources: {
+      sources: [],
+      blocked: [],
+      leaveOutRussia: false,
+      outlets: { minKeptRuns: 3, maxAdded: 30, findFeeds: true, neverAdd: [] }
+    },
+    secrets: [],
     sources: []
   },
   ...change

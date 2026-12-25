@@ -1,4 +1,5 @@
 import {
+  hostOfRequest,
   API_METHOD,
   type ApiMethod,
   type BotConfiguration,
@@ -337,6 +338,8 @@ export interface SecretUseOnPage {
   readonly topic: string
   readonly item: number
   readonly request: number
+  /** The host that the request's address names, where the value of the secret is sent (I-193); none while the address cannot be read. */
+  readonly host: string
 }
 
 /** The uses of the secrets in the items of the form, as the form numbers them: the items of each topic from 1, and the requests of each item. */
@@ -354,7 +357,8 @@ export function secretUsesOfItems(
                 name,
                 topic: topic.name,
                 item: itemIndex + 1,
-                request: requestIndex + 1
+                request: requestIndex + 1,
+                host: hostOfRequest(request.url) ?? '?'
               }))
             )
           : []
