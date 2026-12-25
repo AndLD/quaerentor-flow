@@ -245,5 +245,71 @@ for (const language of LANGUAGES) {
         await cleanUp(page, tag)
       }
     })
+
+    test('lets the user ask on the page, take the request back, and ask again, with no public page found in between', async ({
+      browser,
+      page
+    }) => {
+      // An admin and a user are made, a rule is saved, and the user's page is driven by three presses
+      test.setTimeout(90_000)
+      await adminOf(page, account, PERMISSIONS)
+      const title = `Ask ${RUN} ${language}`
+      const { id: tag } = (await (
+        await page.request.post('/api/admin/user-tags', { data: { title, colour: 'amber' } })
+      ).json()) as {
+        id: string
+      }
+      try {
+        const person = await maker(browser, page, language, `Asked ${RUN}-${language}`, tag)
+        const current = (await (await page.request.get('/api/admin/bots-library/review-settings')).json()) as {
+          updatedAt: string | null
+        }
+        expect(
+          (
+            await page.request.put('/api/admin/bots-library/review-settings', {
+              data: {
+                basedOn: current.updatedAt,
+                unpaid: false,
+                unpaidUpdates: false,
+                paid: false,
+                paidUpdates: false,
+                rules: [{ tagIds: [tag], review: true, reviewUpdates: false }]
+              }
+            })
+          ).ok()
+        ).toBe(true)
+
+        // The user reads, before the first request, that an admin reads the bot first, and asks
+        const mine = person.page
+        const switchOf = mine.getByRole('checkbox', { name: cabinet.switch, exact: true })
+        await mine.goto(`/${language}/app/bots/${person.bot}/library`)
+        await expect(mine.getByTestId('review-required')).toBeVisible()
+        // The maker has no name: the bot goes out anonymously
+        const anonymous = mine.getByRole('checkbox', { name: cabinet.anonymous, exact: true })
+        await anonymous.click()
+        await expect(anonymous).toBeChecked()
+        await switchOf.click()
+        await expect(mine.getByTestId('first-review')).toBeVisible()
+        await mine.getByRole('button', { name: cabinet.first.ask, exact: true }).click()
+        await expect(mine.getByTestId('review-waiting')).toBeVisible()
+        expect(await publicStatus(page, person.bot)).toBe(404)
+
+        // The user takes the request back: the bot waits no more, and the admin finds nothing waiting
+        await mine.getByRole('button', { name: cabinet.review.takeBack, exact: true }).click()
+        await expect(mine.getByTestId('review-waiting')).toHaveCount(0)
+        await expect(switchOf).not.toBeChecked()
+        expect(await publicStatus(page, person.bot)).toBe(404)
+        await mine.setViewportSize(PHONE)
+        await expectFits(mine, 'the cabinet of a bot whose request was taken back')
+
+        // And asks again: the bot waits for the admins once more, and no public page finds it
+        await switchOf.click()
+        await expect(mine.getByTestId('review-waiting')).toBeVisible()
+        expect(await publicStatus(page, person.bot)).toBe(404)
+        await expectFits(mine, 'the cabinet of a bot asked for again')
+      } finally {
+        await cleanUp(page, tag)
+      }
+    })
   })
 }
