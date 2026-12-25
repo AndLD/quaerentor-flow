@@ -4166,6 +4166,12 @@
     "title": "Bots library",
     "lead": "Bots that other people made and shared. Find one that fits, look at how it works and copy it to your account.",
     "link": "Bots library",
+    "busy": {
+      "title": "Too many pages opened from your address",
+      "lead": "Please wait a moment: this address has opened the pages of the bots library very often, so they are paused for a short while.",
+      "wait": "Try again in about {seconds, plural, one {# second} other {# seconds}}.",
+      "retry": "Try again"
+    },
     "search": {
       "label": "Search the bots library",
       "placeholder": "Name, description or tag",

@@ -181,4 +181,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-191](./I-191.md) | Rename a bot in its title, by a pencil beside it, instead of the form "Rename" | Unclassified | 2 | — |
 | [I-192](./I-192.md) | The checks of a pull request take about 20 minutes: run them in about 10, with no test dropped | Unclassified | 5 | — |
 | [I-197](./I-197.md) | A checkbox that makes a source of a bot private, and back | Unclassified | 3 | — |
+| [I-198](./I-198.md) | Limit how often one address may open the pages of the bots library | Unclassified | 2 | — |
 <!-- issue-queue:end -->

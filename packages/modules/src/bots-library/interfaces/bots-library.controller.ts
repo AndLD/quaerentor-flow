@@ -47,6 +47,7 @@ import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, rethrowAccountError, SignedIn, type User } from '../../accounts/index.js'
 import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
 import { botRefusal } from '../../bots/index.js'
+import { LIMIT_KIND, LimitedByAddress } from '../../http/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { LIBRARY_LIKES, LIKE_FAILURE, type LibraryLikes, type LikeFailure } from '../application/library-likes.js'
 import { LIBRARY_LIST, type LibraryList } from '../application/library-list.js'
@@ -166,12 +167,13 @@ export class BotProfileController {
   }
 }
 
-/** The bots library as everyone reads it, open to everyone and never cached, so that a block of an admin works at once (the route `getPublicBot`). */
+/** The bots library as everyone reads it, open to everyone and never cached, so that a block of an admin works at once (the routes `getPublicBot` and `getPublicBotRuns`). How often one address asks is limited (I-198): a bot's page is an opening of a page, its runs are a request. */
 @Controller('bots-library/bots')
 export class PublicBotsController {
   constructor(@Inject(BOTS_LIBRARY) private readonly library: BotsLibrary) {}
 
   @Get(':botId')
+  @LimitedByAddress(LIMIT_KIND.Page)
   @Header('Cache-Control', 'no-store')
   read(@Param('botId') botId: string): Answer<PublicBot> {
     return this.library.publicBot(botId).then((bot) => {
@@ -181,6 +183,7 @@ export class PublicBotsController {
   }
 
   @Get(':botId/runs')
+  @LimitedByAddress(LIMIT_KIND.Request)
   @Header('Cache-Control', 'no-store')
   runs(@Param('botId') botId: string): Answer<PublicBotRuns> {
     return this.library.publicRuns(botId).then((runs) => {
@@ -196,6 +199,7 @@ export class PublicLibraryController {
   constructor(@Inject(LIBRARY_LIST) private readonly list: LibraryList) {}
 
   @Post('search')
+  @LimitedByAddress(LIMIT_KIND.Page)
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
   search(@Body(new ZodValidationPipe(librarySearchSchema)) search: LibrarySearch): Answer<LibraryPage> {
@@ -217,6 +221,7 @@ export class TagSuggestionsController {
   constructor(@Inject(BOTS_LIBRARY) private readonly library: BotsLibrary) {}
 
   @Get()
+  @LimitedByAddress(LIMIT_KIND.Request)
   @Header('Cache-Control', 'no-store')
   read(@CurrentUser() user: User): Answer<TagSuggestions> {
     return this.library.tagSuggestions(user.id)

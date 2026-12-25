@@ -2187,7 +2187,7 @@ export const API_ROUTES = {
     path: '/bots-library/bots/{botId}',
     operationId: 'getPublicBot',
     summary:
-      'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks',
+      'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     response: publicBotSchema
   },
   getPublicBotRuns: {
@@ -2195,7 +2195,7 @@ export const API_ROUTES = {
     path: '/bots-library/bots/{botId}/runs',
     operationId: 'getPublicBotRuns',
     summary:
-      'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks',
+      'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     response: publicBotRunsSchema
   },
   checkPublicBotCopy: {
@@ -2220,7 +2220,7 @@ export const API_ROUTES = {
     path: '/bots-library/search',
     operationId: 'searchPublicBots',
     summary:
-      'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer',
+      'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     body: librarySearchSchema,
     response: libraryPageSchema
   },
@@ -2269,7 +2269,7 @@ export const API_ROUTES = {
     path: '/files/bot-images/{name}',
     operationId: 'getBotImageFile',
     summary:
-      "The image or the cover of a bot's public profile, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
+      "The image or the cover of a bot's public profile, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)",
     response: { file: AVATAR_CONTENT_TYPE }
   },
   getTagSuggestions: {
@@ -2277,7 +2277,7 @@ export const API_ROUTES = {
     path: '/bots-library/tag-suggestions',
     operationId: 'getTagSuggestions',
     summary:
-      'The tags that the public bots of other users use, the most used first, for the tags in the settings of a bot; only bots that the one rule of the library shows are counted',
+      'The tags that the public bots of other users use, the most used first, for the tags in the settings of a bot; only bots that the one rule of the library shows are counted; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     response: tagSuggestionsSchema
   },
   likeBot: {
