@@ -2438,3 +2438,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Next step:** at the owner's word, claim the flow by a running entry, read the usage of the new account, run `npm run --silent flow-waves -- 6` with its gate, and start row 30 (I-196, I-197, I-198, I-199), with the sessions of row 31 (I-193, I-194, I-195) on hold in the same turn when the owner lets both rows run; step 10b is ⏸ until then
 - **Waiting for:** the owner's word to start the rows, and a later one that `0.2.8` is complete, before its cut (10c)
 - **Read first:** the [handoff file](./flow-6-service-opened-to-everyone.handoff.md), then the seven issues. Nothing that is needed is left in this session's own folder
+
+### 2026-12-25 12:40 — decision D2: the author is told of a promotion and of the landing page (I-200)
+- **By the owner, on 2026-12-25,** after the handoff above, in the session that handed the flow over: a notice to the author, which 25.7 had left out
+- **Chosen by the orchestrator, for the owner to change:** nothing is sent when a mark is taken away or a place changes
+- **Map:** 2 SP in row 31, beside I-193, I-194 and I-195, since it links the public page and row 30 rebuilds what that page reads. The handoff holds as it is, with eight issues in place of seven
+- **Held:** nothing starts before the owner's word
