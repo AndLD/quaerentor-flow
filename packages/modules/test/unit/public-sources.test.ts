@@ -22,12 +22,16 @@ const sourcesOf = (uses: BotEntry[]): PublicSources => new PublicSources({ usesO
 describe('the sources of a bot that its public page shows (task 25.1)', () => {
   it('are those an admin approved, and none that is private, rejected, not reviewed yet (however many bots use it) or dead', async () => {
     const sources = sourcesOf([
-      { entry: entry('approved', LIBRARY_VISIBILITY.Approved), found: false },
-      { entry: entry('popular', LIBRARY_VISIBILITY.Pending, { botsUsing: 3 }), found: false },
-      { entry: entry('lonely', LIBRARY_VISIBILITY.Pending, { botsUsing: 1 }), found: false },
-      { entry: entry('private', LIBRARY_VISIBILITY.Private), found: false },
-      { entry: entry('rejected', LIBRARY_VISIBILITY.Rejected), found: false },
-      { entry: entry('dead', LIBRARY_VISIBILITY.Approved, { feedState: FEED_STATE.Dead }), found: false }
+      { entry: entry('approved', LIBRARY_VISIBILITY.Approved), found: false, private: false },
+      { entry: entry('popular', LIBRARY_VISIBILITY.Pending, { botsUsing: 3 }), found: false, private: false },
+      { entry: entry('lonely', LIBRARY_VISIBILITY.Pending, { botsUsing: 1 }), found: false, private: false },
+      { entry: entry('private', LIBRARY_VISIBILITY.Private), found: false, private: false },
+      { entry: entry('rejected', LIBRARY_VISIBILITY.Rejected), found: false, private: false },
+      {
+        entry: entry('dead', LIBRARY_VISIBILITY.Approved, { feedState: FEED_STATE.Dead }),
+        found: false,
+        private: false
+      }
     ])
 
     expect((await sources.of('bot')).map(({ name }) => name)).toEqual(['approved'])
@@ -37,15 +41,34 @@ describe('the sources of a bot that its public page shows (task 25.1)', () => {
     const sources = sourcesOf([
       {
         entry: entry('chosen', LIBRARY_VISIBILITY.Approved, { kind: LIBRARY_KIND.Outlet, address: 'chosen.example' }),
-        found: false
+        found: false,
+        private: false
       },
       {
         entry: entry('found', LIBRARY_VISIBILITY.Approved, { kind: LIBRARY_KIND.Outlet, address: 'found.example' }),
-        found: true
+        found: true,
+        private: false
       }
     ])
 
     expect(await sources.of('bot')).toEqual([{ kind: LIBRARY_KIND.Outlet, address: 'chosen.example', name: 'chosen' }])
+  })
+
+  it('leave out a source that its user marked private, though an admin approved the entry (I-197)', async () => {
+    const sources = sourcesOf([
+      { entry: entry('shown', LIBRARY_VISIBILITY.Approved), found: false, private: false },
+      { entry: entry('hidden', LIBRARY_VISIBILITY.Approved), found: false, private: true },
+      {
+        entry: entry('hidden-site', LIBRARY_VISIBILITY.Approved, {
+          kind: LIBRARY_KIND.Outlet,
+          address: 'hidden.example'
+        }),
+        found: false,
+        private: true
+      }
+    ])
+
+    expect((await sources.of('bot')).map(({ name }) => name)).toEqual(['shown'])
   })
 
   it('are none for a bot with none', async () => {

@@ -1,6 +1,5 @@
 import { FEED_STATE, LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
-import type { LibraryEntry } from '../domain/library-entry.js'
-import type { LibraryRepository } from './library-repository.js'
+import type { BotEntry, LibraryRepository } from './library-repository.js'
 
 /** The token of `PublicSources` among the providers. */
 export const PUBLIC_SOURCES = Symbol('PublicSources')
@@ -12,21 +11,20 @@ export interface PublicSource {
   readonly name: string
 }
 
-const isShown = ({ visibility, feedState }: LibraryEntry): boolean =>
-  visibility === LIBRARY_VISIBILITY.Approved && feedState !== FEED_STATE.Dead
+const isShown = ({ entry: { visibility, feedState }, found, private: isPrivate }: BotEntry): boolean =>
+  !found && !isPrivate && visibility === LIBRARY_VISIBILITY.Approved && feedState !== FEED_STATE.Dead
 
 /**
  * The sources of a bot that its public page may show: those of the bot's set that an admin approved, and no feed that stopped answering nor
  * site that its runs found. A source that is private, rejected or not reviewed yet is never among them, even where the library suggests it
- * to other bots by the count of the bots that use it: that count says nothing of who the bots belong to.
+ * to other bots by the count of the bots that use it: that count says nothing of who the bots belong to. A source that the bot's user marked
+ * private (I-197) is not among them either, though the library shows its entry to everyone: the mark hides only that this bot uses it.
  */
 export class PublicSources {
   constructor(private readonly repository: Pick<LibraryRepository, 'usesOf'>) {}
 
   async of(botId: string): Promise<PublicSource[]> {
     const uses = await this.repository.usesOf(botId)
-    return uses
-      .filter(({ entry, found }) => !found && isShown(entry))
-      .map(({ entry }) => ({ kind: entry.kind, address: entry.address, name: entry.name }))
+    return uses.filter(isShown).map(({ entry }) => ({ kind: entry.kind, address: entry.address, name: entry.name }))
   }
 }

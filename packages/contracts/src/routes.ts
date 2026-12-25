@@ -210,7 +210,13 @@ import {
 import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
 import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
-import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
+import {
+  addBotSourceSchema,
+  botSourceListSchema,
+  librarySchema,
+  markBotSourceSchema,
+  removeBotSourceSchema
+} from './library/bot-sources.js'
 import {
   publishReviewSchema,
   queuedSchema,
@@ -1051,6 +1057,24 @@ export const API_ROUTES = {
     summary:
       "Takes a source from the draft of a bot, which is made when the bot has none; a feed leaves in the draft, a site from the bot's set at once",
     body: removeBotSourceSchema,
+    response: botSourceListSchema
+  },
+  markDraftSource: {
+    method: 'post',
+    path: '/bots/{botId}/draft/sources/marks',
+    operationId: 'markDraftSource',
+    summary:
+      'Switches the mark "Private" of a source of the draft of a bot on or off (I-197); the mark is the bot\'s own, not a part of the draft; errors as markBotSource',
+    body: markBotSourceSchema,
+    response: botSourceListSchema
+  },
+  markBotSource: {
+    method: 'post',
+    path: '/bots/{botId}/sources/marks',
+    operationId: 'markBotSource',
+    summary:
+      'Switches the mark "Private" of a source of a bot on or off, on a public bot too (I-197): a private source is not on the public page, not copied and not counted, and the bot reads it as before; one that the user added joins the library again when it is switched off, anonymously and for a review; 404 for another user\'s bot or a source it does not take',
+    body: markBotSourceSchema,
     response: botSourceListSchema
   },
   addBotSource: {

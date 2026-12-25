@@ -22,6 +22,8 @@ import {
   FEED_STATE,
   type Library,
   type LibrarySource,
+  type MarkBotSource,
+  markBotSourceSchema,
   type RemoveBotSource,
   removeBotSourceSchema
 } from '@quaerentor/contracts'
@@ -124,6 +126,26 @@ export class LibraryController {
     @Body(new ZodValidationPipe(removeBotSourceSchema)) body: RemoveBotSource
   ): Answer<BotSourceList> {
     return this.library.remove(user, botId, body).then(listOf)
+  }
+
+  @Post('bots/:botId/sources/marks')
+  @HttpCode(200)
+  mark(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(markBotSourceSchema)) body: MarkBotSource
+  ): Answer<BotSourceList> {
+    return this.library.mark(user, botId, body).then(listOf)
+  }
+
+  @Post('bots/:botId/draft/sources/marks')
+  @HttpCode(200)
+  markInDraft(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(markBotSourceSchema)) body: MarkBotSource
+  ): Answer<BotSourceList> {
+    return this.library.mark(user, botId, body, true).then(listOf)
   }
 
   @Get('bots/:botId/draft/sources')
