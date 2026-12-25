@@ -18,7 +18,9 @@ const mockSession = jest.fn<Promise<Account | null>, []>()
 const mockAccess = jest.fn<Promise<OwnAccess>, []>()
 const mockPost = jest.fn<Promise<unknown>, [string, unknown]>()
 const mockGet = jest.fn<Promise<unknown>, [string]>()
+const mockRefreshLanding = jest.fn<Promise<boolean>, []>()
 
+jest.mock('../../src/lib/bots-library/refresh-landing-bots', () => ({ refreshLandingBots: () => mockRefreshLanding() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => mockAccess() }))
 jest.mock('../../src/lib/api/server-client', () => ({
@@ -120,6 +122,8 @@ beforeEach(() => {
     data: { unpaid: false, paid: false, rules: [], availableTags: [], updatedAt: null },
     response: { status: 200 }
   })
+  mockRefreshLanding.mockReset()
+  mockRefreshLanding.mockResolvedValue(true)
   mockSession.mockResolvedValue(admin)
   mockAccess.mockResolvedValue(access(manager))
   readsAre(list([bot()]))
@@ -292,6 +296,8 @@ describe('the page of the bots library in the admin area', () => {
     fireEvent.change(screen.getByLabelText('Place on the landing page'), { target: { value: '1' } })
     press('Mark for the landing page')
     expect(await screen.findByText('Marked for the landing page, place 1')).toBeInTheDocument()
+    // Each act ends the landing page's kept list of bots, so that it shows there at once (task 25.8)
+    expect(mockRefreshLanding).toHaveBeenCalledTimes(3)
     expect(asked.map(({ method, path, body }) => [method, path.split('/').at(-1), body])).toEqual([
       ['PUT', 'promotion', { order: 3 }],
       ['DELETE', 'promotion', undefined],

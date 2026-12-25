@@ -13,7 +13,7 @@ let mockTestimonials: readonly Testimonial[] = []
 let mockSupportUrl: string | null = null
 let mockSocialProject: 'visible' | 'preview' | null = null
 let mockBotsLibrary: 'visible' | 'preview' | null = null
-let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null }
+let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [] }
 let mockLocale: 'en' | 'uk' = 'en'
 
 // The page is held at the content file's empty state; the filled state is a test of its own
@@ -43,7 +43,7 @@ beforeEach(() => {
   mockSupportUrl = null
   mockSocialProject = null
   mockBotsLibrary = null
-  mockWords = { texts: {}, questions: null, testimonials: null }
+  mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [] }
   mockLocale = 'en'
   mockStatus.mockResolvedValue({ open: true, waitingList: false })
 })
@@ -90,7 +90,8 @@ describe('the landing page', () => {
     mockWords = {
       texts: {},
       questions: [{ question: { uk: 'Що нового?', en: 'What is new?' }, answer: { uk: 'Усе.', en: 'Everything.' } }],
-      testimonials: null
+      testimonials: null,
+      samplesHidden: []
     }
     renderIn('uk', await LandingPage())
 
@@ -114,7 +115,8 @@ describe('the landing page', () => {
           text: { uk: 'Добре', en: 'Good' },
           photo: 'site/00000000-0000-4000-8000-000000000000.jpg'
         }
-      ]
+      ],
+      samplesHidden: []
     }
     const { unmount } = renderIn('en', await LandingPage())
 
@@ -126,7 +128,7 @@ describe('the landing page', () => {
     )
     unmount()
 
-    mockWords = { texts: {}, questions: null, testimonials: [] }
+    mockWords = { texts: {}, questions: null, testimonials: [], samplesHidden: [] }
     renderIn('en', await LandingPage())
     expect(screen.queryByText('From the file')).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'What people say' })).not.toBeInTheDocument()

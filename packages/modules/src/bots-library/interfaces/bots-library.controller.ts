@@ -29,6 +29,7 @@ import {
   type CopyCheck,
   type CopyPublicBot,
   copyPublicBotSchema,
+  type LibraryLanding,
   type LibraryPage,
   type LibrarySearch,
   librarySearchSchema,
@@ -189,7 +190,7 @@ export class PublicBotsController {
   }
 }
 
-/** The list of the bots library as everyone reads it, open to everyone and never cached (the route `searchPublicBots`). */
+/** The list of the bots library as everyone reads it, open to everyone and never cached (the routes `searchPublicBots` and `getLandingBots`). */
 @Controller('bots-library')
 export class PublicLibraryController {
   constructor(@Inject(LIBRARY_LIST) private readonly list: LibraryList) {}
@@ -199,6 +200,13 @@ export class PublicLibraryController {
   @Header('Cache-Control', 'no-store')
   search(@Body(new ZodValidationPipe(librarySearchSchema)) search: LibrarySearch): Answer<LibraryPage> {
     return this.list.search(search)
+  }
+
+  /** The bots marked for the landing page, public now, as cards (the route `getLandingBots`, task 25.8). */
+  @Get('landing')
+  @Header('Cache-Control', 'no-store')
+  landing(): Answer<LibraryLanding> {
+    return this.list.landing()
   }
 }
 

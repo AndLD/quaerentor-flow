@@ -1,6 +1,7 @@
 import { SITE_TEXT_SCOPE } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { SamplesEditor } from '@/components/admin/website/samples-editor'
 import { QuestionsEditor } from '@/components/admin/website/questions-editor'
 import { TestimonialsEditor } from '@/components/admin/website/testimonials-editor'
 import { TextsEditor } from '@/components/admin/website/texts-editor'
@@ -38,6 +39,7 @@ export default async function WebsitePage({ params }: { params: Promise<{ locale
       />
       <QuestionsEditor saved={content.landing.questions} shipped={shippedQuestions()} />
       <TestimonialsEditor saved={content.landing.testimonials} />
+      <SamplesEditor hidden={content.landing.samplesHidden} />
       <TextsEditor
         scope={SITE_TEXT_SCOPE.SocialProject}
         sections={editableSections(SITE_TEXT_SCOPE.SocialProject)}

@@ -50,6 +50,7 @@ export const AUDIT_ACTION = {
   SiteTexts: 'site_content.texts',
   SiteQuestions: 'site_content.questions',
   SiteTestimonials: 'site_content.testimonials',
+  SiteSamples: 'site_content.samples',
   SitePhoto: 'site_content.photo',
   MaintenanceStart: 'maintenance.start',
   MaintenanceEnd: 'maintenance.end',

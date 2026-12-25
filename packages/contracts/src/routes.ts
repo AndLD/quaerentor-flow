@@ -61,6 +61,7 @@ import {
   siteChangeSchema,
   siteContentSchema,
   siteQuestionsSchema,
+  siteSamplesSchema,
   siteTestimonialsSchema,
   siteWordsSchema
 } from './site/texts.js'
@@ -244,7 +245,7 @@ import {
   tagSuggestionsSchema,
   updateBotProfileSchema
 } from './bots-library/bots-library.js'
-import { libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
+import { libraryLandingSchema, libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -354,6 +355,15 @@ export const API_ROUTES = {
     summary:
       'Replaces the testimonials of the landing page; null brings back the file the web app ships with, and a photo that no testimonial keeps any more is deleted; content.manage',
     body: siteTestimonialsSchema,
+    response: siteChangeSchema
+  },
+  saveSiteSamples: {
+    method: 'put',
+    path: '/admin/site-content/samples',
+    operationId: 'saveSiteSamples',
+    summary:
+      "Sets which of the landing page's samples written by hand (news, prices, tickets) are hidden, all of them if wanted; an empty list shows them all; content.manage",
+    body: siteSamplesSchema,
     response: siteChangeSchema
   },
   uploadSitePhoto: {
@@ -2189,6 +2199,14 @@ export const API_ROUTES = {
       'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer',
     body: librarySearchSchema,
     response: libraryPageSchema
+  },
+  getLandingBots: {
+    method: 'get',
+    path: '/bots-library/landing',
+    operationId: 'getLandingBots',
+    summary:
+      'The bots that an admin marked for the landing page and that are public now, as cards of the library, by the places the admin gave them (at most six), open to everyone; none for no mark; never cached',
+    response: libraryLandingSchema
   },
   previewBot: {
     method: 'get',
