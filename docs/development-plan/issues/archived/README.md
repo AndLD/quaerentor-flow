@@ -191,4 +191,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-201](./I-201.md) | Show and copy every source of a bot that is not marked private on that bot, approved by an admin or not, and those its runs found | Unclassified | 3 | — |
 | [I-202](./I-202.md) | Make a new version of a bot for each change of what it does or of what its public page shows, and mark the automatic ones, such as a source that its runs found | Unclassified | 8 | — |
 | [I-203](./I-203.md) | Update a bot in the library by itself when its runs find new sources, by a checkbox that is on by default | Unclassified | 5 | — |
+| [I-206](./I-206.md) | Suggest a source by the bots that chose it and not by their copies, and show others the address of a source that no admin approved, not the name its user typed | Unclassified | 2 | — |
 <!-- issue-queue:end -->

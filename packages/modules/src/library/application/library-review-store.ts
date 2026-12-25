@@ -13,7 +13,10 @@ export interface ReviewedEntry {
   readonly feedState: FeedState | null
   readonly failedChecks: number
   readonly checkedAt: Date | null
+  /** Every bot that uses it. */
   readonly bots: number
+  /** The bots that chose it, not counting the copies of public bots: the number the suggestion goes by (I-206). */
+  readonly botsChosen: number
   readonly reviewedAt: Date | null
   readonly createdAt: Date
 }

@@ -84,11 +84,12 @@ export class BotCopier {
     const made = await this.made(owner, id, () => this.bots.createCopy(owner, id, request))
     if (!made.ok) return made
     const at = this.clock.now()
-    // Both are idempotent: a press that finds the first one's bot finishes what the first did not
+    // All three are idempotent: a press that finds the first one's bot finishes what the first did not. The copy is recorded first, so that
+    // the sources it took are never counted as a choice of its own (I-206), whatever fails after it
+    await this.store.record({ copyBotId: id, sourceBotId: botId, userId: owner.id, createdAt: at })
     await this.sources.attach(id, entries, at)
     // The sites that the copy took are in its first version (I-202)
     await this.bots.recordSources(id, VERSION_AUTHOR.User, { into: 'first' })
-    await this.store.record({ copyBotId: id, sourceBotId: botId, userId: owner.id, createdAt: at })
     return succeeded({ botId: id })
   }
 

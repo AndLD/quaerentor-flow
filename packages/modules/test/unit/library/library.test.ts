@@ -51,6 +51,7 @@ const entry = (overrides: Partial<LibraryEntry> = {}): LibraryEntry => ({
   feedState: FEED_STATE.Answering,
   failedChecks: 0,
   botsUsing: 0,
+  botsChosen: 0,
   ...overrides
 })
 
@@ -63,13 +64,20 @@ describe('the visibility of an entry of the library', () => {
 
   it('makes a pending entry its user at once, and suggests it to others after several bots use it', () => {
     expect([isVisibleTo(entry(), ANN), isVisibleTo(entry(), BEN), isSuggested(entry())]).toEqual([true, false, false])
-    expect(isSuggested(entry({ botsUsing: 2 }))).toBe(false)
-    expect(isVisibleTo(entry({ botsUsing: 3 }), BEN)).toBe(true)
+    expect(isSuggested(entry({ botsUsing: 2, botsChosen: 2 }))).toBe(false)
+    expect(isVisibleTo(entry({ botsUsing: 3, botsChosen: 3 }), BEN)).toBe(true)
+  })
+
+  it('counts the bots that chose a pending entry and not their copies: a bot and two copies of it do not suggest it (I-206)', () => {
+    expect(isSuggested(entry({ botsUsing: 3, botsChosen: 1 }))).toBe(false)
+    expect(isVisibleTo(entry({ botsUsing: 3, botsChosen: 1 }), BEN)).toBe(false)
+    expect(isSuggested(entry({ botsUsing: 4, botsChosen: 3 }))).toBe(true)
+    expect(isSuggested(entry({ botsUsing: 9, botsChosen: 2 }))).toBe(false)
   })
 
   it('suggests an approved entry to every bot, but not a rejected one or a dead feed', () => {
     expect(isVisibleTo(entry({ visibility: 'approved' }), BEN)).toBe(true)
-    expect(isSuggested(entry({ visibility: 'rejected', botsUsing: 9 }))).toBe(false)
+    expect(isSuggested(entry({ visibility: 'rejected', botsUsing: 9, botsChosen: 9 }))).toBe(false)
     expect(isVisibleTo(entry({ visibility: 'rejected' }), ANN)).toBe(true)
     expect(isSuggested(entry({ visibility: 'approved', feedState: FEED_STATE.Dead }))).toBe(false)
   })
@@ -129,16 +137,25 @@ describe("the runner's work for the library", () => {
     expect(store.entries.get('e1')).toMatchObject({ feedState: 'dead', failedChecks: 4 })
     expect(store.entries.get('e2')).toMatchObject({ feedState: 'answering', failedChecks: 0 })
     expect(warnings).toHaveLength(1)
-    // The reader of the feed is told that the source stopped, once, and the admins that a source is failing
+    // The reader of the feed is told that the source stopped, once, by the site of its address (the name was typed by another user, I-206), and the admins that a source is failing
     expect(notifier.told).toEqual([
       {
         userId: 'u1',
         kind: 'source.stopped',
-        params: { botId: 'b1', source: store.entries.get('e1')?.name },
+        params: { botId: 'b1', source: 'news.example' },
         key: expect.stringMatching(/^source\.stopped:b1:e1:\d{4}-\d\d-\d\d$/) as string
       }
     ])
     expect(notifier.raised.get('source-failing:e1')).toMatchObject({ kind: 'admin.source_failing' })
+  })
+
+  it('tells the reader who added a feed, or any reader once it is approved, the name of the feed (I-206)', async () => {
+    const silent = { answers: () => Promise.resolve(false) }
+    for (const own of [entry({ addedBy: 'u1', failedChecks: 2 }), entry({ visibility: 'approved', failedChecks: 2 })]) {
+      const notifier = new RecordingNotifier()
+      await new CheckFeeds(new MemoryLibrary(own) as unknown as LibraryRepository, silent, clock, log, notifier).check()
+      expect(notifier.told).toMatchObject([{ userId: 'u1', params: { source: 'News' } }])
+    }
   })
 
   it('ends the admins’ alarm once a feed answers again, and tells them nothing of a private one', async () => {

@@ -40,7 +40,7 @@ const FIND_FEEDS_SCHEDULE = { cron: '30 * * * *', timeZone: 'UTC' }
 /**
  * The shared library of sources (product: the library of sources; Q12): a source a user adds is theirs at once and joins the library without
  * its author unless it is private; the model proposes its tags in a runner, with the key of that user; it is suggested to other bots once an
- * admin approves it or several bots use it. The editor of a bot's sources (12.x) and the admins' review (13.13) call it.
+ * admin approves it or several bots chose it (the copies of public bots are not counted, I-206). The editor of a bot's sources (12.x) and the admins' review (13.13) call it.
  */
 export class Library {
   constructor(
