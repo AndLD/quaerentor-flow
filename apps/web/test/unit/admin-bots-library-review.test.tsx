@@ -382,6 +382,20 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
   })
 })
 
+describe('the preview of a bot that waits, with no network (task 25.10)', () => {
+  it('says it could not read the bot when the call itself fails, and asks again when it is opened again', async () => {
+    readsAre(list([waiting()]))
+    const asked = await open({})
+
+    const details = screen.getByTestId('library-bot-preview')
+    details.setAttribute('open', '')
+    fireEvent(details, new Event('toggle'))
+
+    expect(await screen.findByText('The bot could not be read now.')).toBeInTheDocument()
+    expect(asked.length).toBeGreaterThan(0)
+  })
+})
+
 describe('the review of a user on their page (task 25.10)', () => {
   const decision = (rest: Record<string, unknown> = {}): unknown => ({
     review: true,
