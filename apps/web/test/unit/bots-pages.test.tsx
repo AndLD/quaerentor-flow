@@ -232,7 +232,7 @@ describe("a bot's page", () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('News')
     expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots`)
     expect(screen.getByText(result)).toBeInTheDocument()
-    expect(screen.getAllByRole('region')).toHaveLength(6)
+    expect(screen.getAllByRole('region')).toHaveLength(5)
   })
 
   it('says that no channel is live, and that no run is next, with the way to the channels (task 21.14)', async () => {

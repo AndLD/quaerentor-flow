@@ -1249,11 +1249,10 @@
       "previewHint": "A preview writes the post and sends it to no channel. It counts as a run."
     },
     "rename": {
-      "title": "Rename",
-      "label": "Name",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Saved."
+      "edit": "Rename the bot",
+      "label": "Name of the bot",
+      "save": "Save the name",
+      "saving": "Saving the name…"
     },
     "copy": {
       "title": "Copy",

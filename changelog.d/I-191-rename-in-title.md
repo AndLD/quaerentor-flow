@@ -1,0 +1,1 @@
+Changed: a bot is renamed in the title of its page, by a pencil beside the name, instead of the card "Rename": a press turns the name into a field with a check button; the button and Enter both save it, and Escape puts the old name back. The pencil is seen when the pointer is over the title, always on a touch screen, and when the keyboard reaches it.
