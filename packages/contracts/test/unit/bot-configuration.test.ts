@@ -479,6 +479,13 @@ describe('a fixed item', () => {
     ])
   })
 
+  it('lists the names that no request uses as none, and reads a request with no body or no variable', () => {
+    const bare = { url: 'https://example.com/', query: {}, headers: {} }
+    expect(secretNamesOfRequest(bare)).toEqual([])
+    expect(secretNamesOfRequest({ ...bare, body: { key: '{secret:A}' }, headers: { X: '{secret:A}' } })).toEqual(['A'])
+    expect(secretUsesOf({ topics: [{ fixedItems: [searchItem() as never] }, { fixedItems: [] }] })).toEqual([])
+  })
+
   it('refuses days named twice', () => {
     expect(itemProblems({ ...searchItem(), weekdays: ['mon', 'mon'] })).toEqual(['weekdays: repeats a day'])
   })

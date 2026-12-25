@@ -133,6 +133,55 @@ describe('the form of the fixed items', () => {
     expect(screen.getAllByText(/Saved: …1234/).length).toBeGreaterThan(0)
   })
 
+  it('saves a value by Enter in its field, says when the network is down, and never sends the form of the settings', async () => {
+    const asked = stubApi({})
+    renderIn('en', form())
+
+    fillItem()
+    const field = screen.getAllByLabelText('Value of API_KEY')[0] as HTMLElement
+    fireEvent.keyDown(field, { key: 'Enter' })
+    fireEvent.keyDown(field, { key: 'a' })
+
+    expect(await screen.findByRole('alert')).toBeVisible()
+    expect(asked.map((one) => one.method)).toEqual(['PUT'])
+    expect(asked[0]?.path).toBe(`/api/bots/${BOT_ID}/request-secrets/API_KEY`)
+  })
+
+  it('keeps a secret that the API says a request uses, and says so when the network is down for a removal or an addition', async () => {
+    stubApi({ [`DELETE /api/bots/${BOT_ID}/request-secrets/OLD_KEY`]: () => refusal('request_secret_in_use', 409) })
+    renderIn('en', <ItemsForm bot={richBot} itemLimit={5} savedSecrets={[{ ...secret, name: 'OLD_KEY' }]} />)
+
+    press('Remove OLD_KEY')
+    expect(await screen.findByRole('alert')).toHaveTextContent('still uses this secret')
+    expect(screen.getByText('{secret:OLD_KEY}')).toBeInTheDocument()
+
+    stubApi({})
+    press('Remove OLD_KEY')
+    await waitFor(() => {
+      expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
+    })
+    type('Name', 'NEW_KEY')
+    type(/Value of NEW_KEY/, 'a-key-1234')
+    fireEvent.keyDown(screen.getByLabelText(/Value of NEW_KEY/), { key: 'Enter' })
+    fireEvent.keyDown(screen.getByLabelText('Name'), { key: 'Enter' })
+    await waitFor(() => {
+      expect(screen.getAllByRole('alert').length).toBeGreaterThan(1)
+    })
+  })
+
+  it('says why a new secret was refused, and ignores the other keys of its fields', async () => {
+    stubApi({ [`PUT /api/bots/${BOT_ID}/request-secrets/NEW_KEY`]: () => refusal('request_secret_limit', 409) })
+    renderIn('en', form())
+
+    type('Name', 'NEW_KEY')
+    type(/Value of NEW_KEY/, 'a-key-1234')
+    fireEvent.keyDown(screen.getByLabelText('Name'), { key: 'a' })
+    fireEvent.keyDown(screen.getByLabelText(/Value of NEW_KEY/), { key: 'a' })
+    press('Add the secret')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('20 secrets')
+  })
+
   it('says why a value was not saved', async () => {
     stubApi({ [SECRET]: () => refusal('request_secret_limit', 409) })
     renderIn('en', form())
