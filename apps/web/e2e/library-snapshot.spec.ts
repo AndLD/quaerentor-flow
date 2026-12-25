@@ -112,5 +112,35 @@ for (const language of LANGUAGES) {
       await expect(page.getByText(text.publish.status.off)).toBeVisible()
       expect((await page.request.get(`/api/bots-library/bots/${id}`)).status()).toBe(404)
     })
+
+    test('updates by itself unless its user switches that off, by a checkbox that is on by default (I-203)', async ({
+      page
+    }) => {
+      const account = await createAccount(page.request, language, { label: 'auto-update' })
+      await signInThroughApi(page, account)
+      const id = await makeBot(page, language, 'Following news')
+      await publishInLibrary(page, id, {})
+      const stored = async (): Promise<boolean> =>
+        ((await (await page.request.get(`/api/bots/${id}/profile`)).json()) as { autoUpdate: boolean }).autoUpdate
+
+      await page.goto(`/${language}/app/bots/${id}/library`)
+      const box = page.getByLabel(text.publish.autoUpdate)
+      await expect(box).toBeChecked()
+      await expect(page.getByTestId('auto-update')).toContainText(text.publish.autoUpdateHint)
+      expect(await stored()).toBe(true)
+      await expectFits(page, 'the page of the library with the update by itself on')
+
+      // Off: the answer of the API sets the box, and it holds after the page is read again
+      await box.click()
+      await expect(box).not.toBeChecked()
+      expect(await stored()).toBe(false)
+      await page.reload()
+      await expect(page.getByLabel(text.publish.autoUpdate)).not.toBeChecked()
+      await expectFits(page, 'the page of the library with the update by itself off')
+
+      await page.getByLabel(text.publish.autoUpdate).click()
+      await expect(page.getByLabel(text.publish.autoUpdate)).toBeChecked()
+      expect(await stored()).toBe(true)
+    })
   })
 }

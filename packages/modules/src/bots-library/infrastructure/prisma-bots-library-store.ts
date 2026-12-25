@@ -5,7 +5,8 @@ import {
   type BotConfiguration,
   type BotReviewState,
   readStoredConfiguration,
-  VERSION_AUTHOR
+  VERSION_AUTHOR,
+  VERSION_CHANGE
 } from '@quaerentor/contracts'
 import { appendVersion, holdBot } from '../../bot-versions/index.js'
 import { unusedImageKeys } from '../../bot-images/index.js'
@@ -58,6 +59,7 @@ interface ProfileRow {
   readonly hideRuns: boolean
   readonly everPublic: boolean
   readonly updateReason: string | null
+  readonly autoUpdate: boolean
 }
 
 const reviewOf = (review: string): BotReviewState =>
@@ -79,7 +81,9 @@ const NO_PROFILE: StoredProfile = {
   reviewReason: null,
   hideRuns: false,
   everPublic: false,
-  updateReason: null
+  updateReason: null,
+  // On by default, for each bot (I-203)
+  autoUpdate: true
 }
 
 const profileOf = (row: ProfileRow | null): StoredProfile =>
@@ -100,7 +104,8 @@ const profileOf = (row: ProfileRow | null): StoredProfile =>
         reviewReason: row.reviewReason,
         hideRuns: row.hideRuns,
         everPublic: row.everPublic,
-        updateReason: row.updateReason
+        updateReason: row.updateReason,
+        autoUpdate: row.autoUpdate
       }
 
 /** What a query of the store can be asked in: the database or a transaction of it. */
@@ -112,6 +117,29 @@ async function fingerprintOf(database: Queryable, botId: string, version: number
     select ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
     from bot_versions v where v.bot_id = ${botId}::uuid and v.version = ${version}`)
   return rows[0]?.fingerprint ?? ''
+}
+
+/**
+ * Whether a version after `version` was made by hand and the public would see it (I-203): its author is not the service, and it changed the name, the public
+ * profile or the sources, or the settings that a snapshot holds (the fingerprint, which holds the destinations' templates, differs from the version
+ * before it); a version with no list of changes counts as one. A channel, a token or a secret is in no snapshot, so changing it stops nothing.
+ */
+async function changedByHand(database: Queryable, botId: string, version: number): Promise<boolean> {
+  const rows = await database.$queryRaw<{ version: number; author: string; changes: string[]; fingerprint: string }[]>(
+    Prisma.sql`
+      select v.version, v.author, v.changes, ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
+      from bot_versions v where v.bot_id = ${botId}::uuid and v.version >= ${version} order by v.version`
+  )
+  let before = rows[0]?.version === version ? rows[0].fingerprint : null
+  for (const row of rows) {
+    if (row.version > version && row.author !== VERSION_AUTHOR.Service) {
+      const sameSettings = before !== null && row.fingerprint === before
+      const settingsOnly = row.changes.length > 0 && row.changes.every((change) => change === VERSION_CHANGE.Settings)
+      if (!(settingsOnly && sameSettings)) return true
+    }
+    before = row.fingerprint
+  }
+  return false
 }
 
 /** The store of the bots library, over the bots and their users (it reads them, and writes only the profiles and the snapshots). */
@@ -180,6 +208,8 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
   ): Promise<ProfileSaved> {
     const bot = await this.database.bot.count({ where: { id: botId, userId, deletedAt: null } })
     if (bot === 0) return { outcome: PROFILE_SAVE.Missing, released: [] }
+    // An automatic update changes a profile that is there: a bot with none was never public
+    if (change.automatic === true && !expected.exists) return { outcome: PROFILE_SAVE.Skipped, released: [] }
     const data = {
       ...(change.published !== undefined && { published: change.published }),
       ...(change.publishedAt !== undefined && { publishedAt: change.publishedAt }),
@@ -188,6 +218,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       ...(change.coverColor !== undefined && { coverColor: change.coverColor }),
       ...(change.coverColor != null && { coverImageKey: null as string | null }),
       ...(change.hideRuns !== undefined && { hideRuns: change.hideRuns }),
+      ...(change.autoUpdate !== undefined && { autoUpdate: change.autoUpdate }),
       ...(change.review !== undefined && {
         review: change.review.state,
         reviewReason: null,
@@ -218,11 +249,11 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         } else {
           // The profile is locked for the whole save: two requests of one owner at the same moment (two updates, a switch off and a switch on) are taken one
           // after the other, each against the snapshots that the one before left
-          const [held] = await transaction.$queryRaw<{ published: boolean; review: string }[]>`
-            select published, review from bot_profiles where bot_id = ${botId}::uuid for update`
+          const [held] = await transaction.$queryRaw<{ published: boolean; review: string; autoUpdate: boolean }[]>`
+            select published, review, auto_update as "autoUpdate" from bot_profiles where bot_id = ${botId}::uuid for update`
           const current = await transaction.botSnapshot.findMany({
             where: { botId, status: { in: [SNAPSHOT_STATUS.Public, SNAPSHOT_STATUS.Waiting] } },
-            select: { id: true, status: true }
+            select: { id: true, status: true, botVersion: true }
           })
           const idOf = (status: SnapshotStatus): string | null =>
             current.find((row) => row.status === status)?.id ?? null
@@ -235,6 +266,11 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
             idOf(SNAPSHOT_STATUS.Public) !== expected.public
           ) {
             return { outcome: PROFILE_SAVE.Conflict, released: [] }
+          }
+          // An automatic update is decided here, under the hold of the bot and the lock of its profile, so that a press and a version made at the same moment
+          // are taken one after the other: it follows only a bot whose changes since the public snapshot are all automatic
+          if (change.automatic === true && !(await this.mayFollow(transaction, botId, held.autoUpdate, current))) {
+            return { outcome: PROFILE_SAVE.Skipped, released: [] }
           }
           await transaction.botProfile.update({ where: { botId }, data })
         }
@@ -268,6 +304,33 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       }
       throw error
     }
+  }
+
+  /**
+   * Whether the public snapshot of a bot follows it now (I-203): the checkbox is on, the bot is in the library with a public snapshot, a version came that
+   * no snapshot was made of, and no version by hand that the public would see has come since the public snapshot.
+   */
+  private async mayFollow(
+    transaction: Prisma.TransactionClient,
+    botId: string,
+    autoUpdate: boolean,
+    current: readonly { readonly status: string; readonly botVersion: number }[]
+  ): Promise<boolean> {
+    const shown = current.find(({ status }) => status === SNAPSHOT_STATUS.Public)
+    const waiting = current.find(({ status }) => status === SNAPSHOT_STATUS.Waiting)
+    if (!autoUpdate || shown === undefined) return false
+    const newest = await transaction.botVersion.aggregate({ where: { botId }, _max: { version: true } })
+    if ((newest._max.version ?? 0) <= Math.max(shown.botVersion, waiting?.botVersion ?? 0)) return false
+    return !(await changedByHand(transaction, botId, shown.botVersion))
+  }
+
+  async ownerOf(botId: string): Promise<string | null> {
+    const row = await this.database.bot.findFirst({ where: { id: botId, deletedAt: null }, select: { userId: true } })
+    return row?.userId ?? null
+  }
+
+  changedByHandSince(botId: string, version: number): Promise<boolean> {
+    return changedByHand(this.database, botId, version)
   }
 
   /**
@@ -355,6 +418,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         hideRuns: true,
         everPublic: true,
         updateReason: true,
+        autoUpdate: true,
         snapshots: { where: { status: SNAPSHOT_STATUS.Public }, select: SNAPSHOT_SELECT },
         bot: { select: { id: true, user: { select: { name: true, avatarKey: true } } } }
       }
@@ -432,6 +496,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
         hideRuns: true,
         everPublic: true,
         updateReason: true,
+        autoUpdate: true,
         snapshots: {
           where: { status: { in: [SNAPSHOT_STATUS.Public, SNAPSHOT_STATUS.Waiting] } },
           select: SNAPSHOT_SELECT

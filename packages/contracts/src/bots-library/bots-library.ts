@@ -71,7 +71,12 @@ export const snapshotStateSchema = z.object({
   /** The reason an admin gave when they rejected the last update, which leaves the public snapshot public; none otherwise. */
   rejectedReason: z.string().nullable(),
   /** How many posts of the bot since it was published are not shown, because they were made with settings that are not published. */
-  hiddenRuns: z.number().int().nonnegative()
+  hiddenRuns: z.number().int().nonnegative(),
+  /**
+   * Whether the user made none of what differs by hand (I-203): every version of the bot since its newest snapshot was made by the service itself, as a
+   * source that its runs found. It is told with the differences, so that the cabinet says which change waits and why.
+   */
+  automatic: z.boolean()
 })
 export type SnapshotState = z.infer<typeof snapshotStateSchema>
 
@@ -113,6 +118,8 @@ export const botProfileSchema = z.object({
   imagesAvailable: z.boolean(),
   /** The public page shows no history of runs (I-199); it holds at once. */
   hideRuns: z.boolean(),
+  /** The snapshot follows the sources that the bot's runs find, when no change by hand waits (I-203); on by default, for each bot. */
+  autoUpdate: z.boolean(),
   /** The snapshot of the bot in the library and what differs from it (I-199): the description and the pictures above are of the bot as it is saved, not of the snapshot. */
   snapshot: snapshotStateSchema
 })
@@ -136,7 +143,9 @@ export const updateBotProfileSchema = z
     /** A colour of the list, or none to take the colour away. */
     coverColor: coverColor.nullable().optional(),
     /** Hide the history of runs from the public page; it holds at once and needs no update of the snapshot (I-199). */
-    hideRuns: z.boolean().optional()
+    hideRuns: z.boolean().optional(),
+    /** Let the public snapshot follow the sources that the bot's runs find (I-203); switching it on updates the snapshot at once when only automatic changes wait. */
+    autoUpdate: z.boolean().optional()
   })
   .refine((change) => Object.keys(change).length > 0, 'Change at least one value')
 export type UpdateBotProfile = z.infer<typeof updateBotProfileSchema>

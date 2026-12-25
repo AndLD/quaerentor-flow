@@ -14,6 +14,7 @@ import {
   TELEGRAM_API_URL,
   TELEGRAM_TIMEOUT_MS
 } from '@quaerentor/modules/nest'
+import { BotsLibraryRunnerModule } from '@quaerentor/modules/bots-library'
 import { LibraryRunnerModule } from '@quaerentor/modules/library'
 import { PublishingRunnerModule } from '@quaerentor/modules/publishing'
 import { RunsRunnerModule } from '@quaerentor/modules/runs'
@@ -37,6 +38,7 @@ import type { RunnerServices } from './services.js'
     WritingModule,
     PublishingRunnerModule,
     LibraryRunnerModule,
+    BotsLibraryRunnerModule,
     ServiceBotRunnerModule,
     TelegramBotsRunnerModule,
     TestModeRunnerModule,

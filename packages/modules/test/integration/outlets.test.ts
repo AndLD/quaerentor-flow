@@ -62,6 +62,8 @@ describe("the outlets that a bot's runs find", () => {
   let outlets: FindOutlets
   let search: SearchStage
   let botId: string
+  /** The bots the finder asked the bots library to let follow. */
+  let followed: string[]
 
   /** The bot of Ann with one source, its own feeds, and the numbers of the outlets that a test sets. */
   const configurationOf = (changes: Partial<BotConfiguration['sources']> = {}): BotConfiguration => ({
@@ -157,7 +159,22 @@ describe("the outlets that a bot's runs find", () => {
     const entries = new PrismaLibraryRepository(database)
     library = new Library(entries, queue, clock, randomUUID)
     feeds = new FindFeeds(store, entries, new HomepageFeedFinder(web.requests), clock, randomUUID, log)
-    outlets = new FindOutlets(runs, bots, library, store, feeds, clock, log)
+    followed = []
+    outlets = new FindOutlets(
+      runs,
+      bots,
+      library,
+      store,
+      feeds,
+      {
+        follow: (id) => {
+          followed.push(id)
+          return Promise.resolve()
+        }
+      },
+      clock,
+      log
+    )
     search = new SearchStage(
       runs,
       bots,
@@ -398,6 +415,33 @@ describe("the outlets that a bot's runs find", () => {
     )
     expect(found.map(({ address }) => address).sort()).toEqual(['one.example', 'two.example'])
     for (const { runId } of found) expect([first, second]).toContain(runId)
+  })
+
+  it('ask the bots library, after the sites are recorded, to let the public snapshot follow, and a refusal of it never fails the finding (I-203)', async () => {
+    await createBot({ outlets: { minKeptRuns: 1, maxAdded: 30, findFeeds: false, neverAdd: [] } })
+    const first = await runThatKept(['a.example'])
+    await outlets.update(first)
+    // Asked on every update, with nothing new as well: a site written by an update that failed before is followed by the next one
+    await outlets.update(await runThatKept(['a.example']))
+    expect(followed).toEqual([botId, botId])
+
+    const warned: Record<string, unknown>[] = []
+    const failing = new FindOutlets(
+      runs,
+      bots,
+      library,
+      new PrismaOutletRepository(database),
+      feeds,
+      { follow: () => Promise.reject(new Error('the library is down')) },
+      clock,
+      Object.assign(Object.create(log) as typeof log, {
+        warn: (details: Record<string, unknown>) => warned.push(details)
+      })
+    )
+    await failing.update(await runThatKept(['b.example']))
+
+    expect(await database.botVersion.count({ where: { botId, author: 'service' } })).toBe(2)
+    expect(warned).toEqual([expect.objectContaining({ botId, error: 'Error: the library is down' })])
   })
 
   it('are none of a run that is not there', async () => {

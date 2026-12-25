@@ -18,7 +18,9 @@ import type { BotImages } from '../../bot-images/index.js'
 import type { PublicSources } from '../../library/index.js'
 import { type LibraryRuns, PUBLIC_RUN_COUNT, publicRunOf } from './library-runs.js'
 import { publicBotOf, publicFilePathOf } from './public-view.js'
-import { type BotFacts, isPublic, publishObstacle } from './public-rule.js'
+import { askingFor, factsOf, sourcesViewOf, TAKEN_OUT_REVIEW } from './asking.js'
+import { AutomaticUpdate } from './automatic-update.js'
+import { isPublic, publishObstacle } from './public-rule.js'
 import type { ReviewRules } from './review-rules.js'
 import { differencesOf, liveContentOf, type SnapshotContent, type SourcesView } from './snapshot-content.js'
 import {
@@ -26,7 +28,6 @@ import {
   type BotWithProfile,
   type LibraryCounts,
   PROFILE_SAVE,
-  type ProfileChange,
   SNAPSHOT_STATUS,
   type StoredPublicBot
 } from './bots-library-store.js'
@@ -59,31 +60,11 @@ export type ProfileFailure =
   | typeof PROFILE_FAILURE.Unreadable
   | { readonly refused: Exclude<PublishBlock, typeof PUBLISH_BLOCK.AuthorUnnamed>; readonly reason: string | null }
 
-const factsOf = ({ profile, owner, deleted, snapshots }: BotWithProfile, change: UpdateBotProfile = {}): BotFacts => ({
-  published: change.published ?? profile.published,
-  deleted,
-  blocked: profile.blocked,
-  review: profile.review,
-  anonymous: change.anonymous ?? profile.anonymous,
-  snapshot: snapshots.public !== null,
-  owner
-})
-
 /** How many times a save of the profile is tried again when another request changed the profile meanwhile. */
 const MOST_SAVE_ATTEMPTS = 5
 
 /** How many tags the suggestions of the settings hold at most. */
 const MOST_SUGGESTED_TAGS = 40
-
-/** What a bot that is taken out is left with: no review. */
-const TAKEN_OUT_REVIEW = { state: BOT_REVIEW_STATE.None, basis: null, ruleId: null, askedAt: null } as const
-
-/** What an asking does: where the snapshot goes, and what the review of the bot becomes. */
-interface Asking {
-  readonly place: typeof SNAPSHOT_STATUS.Public | typeof SNAPSHOT_STATUS.Waiting
-  /** What the review of the bot becomes; none when it stays as it is (an update that is public at once). */
-  readonly review?: NonNullable<ProfileChange['review']>
-}
 
 /**
  * The bots library (task 25.1): a user's own edit of the public profile of a bot, and the public view of a bot, built by the one rule of when
@@ -94,6 +75,9 @@ interface Asking {
  * history, an admin's act, the author's name and avatar, the likes.
  */
 export class BotsLibrary {
+  /** The update of the public snapshot by itself (I-203): asked after an automatic version of a bot, and when its checkbox is switched on. */
+  private readonly automatic: AutomaticUpdate
+
   constructor(
     private readonly store: BotsLibraryStore,
     private readonly counts: LibraryCounts,
@@ -103,7 +87,14 @@ export class BotsLibrary {
     private readonly runs: LibraryRuns,
     private readonly review: Pick<ReviewRules, 'holdingFor'>,
     private readonly notifier: Pick<Notifier, 'tellAdmins'>
-  ) {}
+  ) {
+    this.automatic = new AutomaticUpdate(store, sources, clock, review, notifier)
+  }
+
+  /** Lets the public snapshot of a bot follow it when its user allows and no change by hand waits; nothing otherwise (I-203). */
+  follow(botId: string): Promise<void> {
+    return this.automatic.follow(botId)
+  }
 
   async profileOf(userId: string, botId: string): Promise<Result<BotProfile, ProfileFailure>> {
     const bot = isId(botId) ? await this.store.profileOf(userId, botId) : null
@@ -139,6 +130,7 @@ export class BotsLibrary {
       authorName: owner.name,
       imagesAvailable: this.images.available,
       hideRuns: profile.hideRuns,
+      autoUpdate: profile.autoUpdate,
       snapshot: await this.snapshotStateOf(bot)
     }
   }
@@ -147,6 +139,7 @@ export class BotsLibrary {
   private async snapshotStateOf(bot: BotWithProfile): Promise<SnapshotState> {
     const { profile, snapshots, live } = bot
     const newest = snapshots.waiting ?? snapshots.public
+    let automatic = false
     let differences: SnapshotState['differences'] = []
     if (profile.published && newest !== null) {
       const now = await this.contentOf(bot)
@@ -154,6 +147,8 @@ export class BotsLibrary {
         now === null || newest.content === null
           ? [LIBRARY_DIFFERENCE.Other]
           : differencesOf(now, newest.content, live.fingerprint === newest.fingerprint)
+      // Told with the differences: whether the user made none of them by hand, so that the page says which change waits and why
+      automatic = differences.length > 0 && !(await this.store.changedByHandSince(bot.botId, newest.botVersion))
     }
     return {
       publicAt: snapshots.public?.madeAt.toISOString() ?? null,
@@ -163,14 +158,14 @@ export class BotsLibrary {
       hiddenRuns:
         profile.published && profile.publishedAt !== null && snapshots.public !== null
           ? await this.runs.hiddenCount(bot.botId, profile.publishedAt)
-          : 0
+          : 0,
+      automatic
     }
   }
 
   /** What the library says of the bot's sources: those it shows, and the feeds the bot's user keeps private. */
-  private async sourcesOf(botId: string): Promise<SourcesView> {
-    const [shown, privateFeeds] = await Promise.all([this.sources.of(botId), this.sources.privateFeedsOf(botId)])
-    return { shown, privateFeeds }
+  private sourcesOf(botId: string): Promise<SourcesView> {
+    return sourcesViewOf(this.sources, botId)
   }
 
   /** What a snapshot made now would hold of the bot; nothing when its settings as they are saved cannot be read. */
@@ -244,7 +239,8 @@ export class BotsLibrary {
       return failed({ refused: obstacle, reason })
     }
     const switchedOn = change.published === true && !profile.published
-    const asking = await this.asking(
+    const asking = await askingFor(
+      this.review,
       userId,
       bot,
       at,
@@ -284,31 +280,9 @@ export class BotsLibrary {
         key: `${NOTIFICATION_KIND.BotAwaitsLibraryReview}:${botId}:${at.toISOString()}`
       })
     }
+    // Switching the checkbox on while only automatic changes wait updates the snapshot at once (I-203); with a change by hand waiting it changes nothing
+    if (change.autoUpdate === true) await this.automatic.follow(botId)
     return this.profileOf(userId, botId)
-  }
-
-  /**
-   * What an asking makes of the snapshots and of the review (task 25.10, I-199): nothing for a save that does not ask. A bot that is switched on, asked
-   * for again after a rejection, or updated gets a snapshot, which waits where the review holds for its user now and is public at once where it does
-   * not. The first publishing of a bot that has not been public yet has the value of the first publishing; every publishing after that, and every
-   * update, the value of the updates. The value is read when the user asks and at no other time.
-   */
-  private async asking(userId: string, bot: BotWithProfile, at: Date, asks: boolean): Promise<Asking | undefined> {
-    if (!asks) return undefined
-    const { profile, snapshots } = bot
-    const holding = await this.review.holdingFor(userId)
-    const update = snapshots.public !== null
-    const waits = update || profile.everPublic ? holding.reviewUpdates : holding.review
-    const ask = { basis: holding.basis, ruleId: holding.rule?.id ?? null, askedAt: at }
-    if (update) {
-      // The bot stays what it is (approved or not): only its snapshot, and the ask, change
-      return waits
-        ? { place: SNAPSHOT_STATUS.Waiting, review: { state: profile.review, ...ask } }
-        : { place: SNAPSHOT_STATUS.Public }
-    }
-    return waits
-      ? { place: SNAPSHOT_STATUS.Waiting, review: { state: BOT_REVIEW_STATE.Waiting, ...ask } }
-      : { place: SNAPSHOT_STATUS.Public, review: TAKEN_OUT_REVIEW }
   }
 
   /**

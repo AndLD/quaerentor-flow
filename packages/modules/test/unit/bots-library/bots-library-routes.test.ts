@@ -61,6 +61,7 @@ const stored = (
     hideRuns: false,
     everPublic: false,
     updateReason: null,
+    autoUpdate: true,
     ...change.profile
   },
   live: { configuration: ownerConfiguration, version: 1, fingerprint: 'fp-live' },
@@ -94,7 +95,9 @@ function libraryOf(
     publicBot: () => Promise.resolve(null),
     previewBot: () => Promise.resolve(null),
     reviewBot: () => Promise.resolve(null),
-    publicTagKeys: () => Promise.resolve([])
+    publicTagKeys: () => Promise.resolve([]),
+    ownerOf: () => Promise.resolve(null),
+    changedByHandSince: () => Promise.resolve(false)
   }
   const counts = { of: () => Promise.resolve(new Map()) }
   return {
@@ -233,7 +236,9 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
         } as const),
       previewBot: () => Promise.resolve(null),
       reviewBot: () => Promise.resolve(null),
-      publicTagKeys: () => Promise.resolve([])
+      publicTagKeys: () => Promise.resolve([]),
+      ownerOf: () => Promise.resolve(null),
+      changedByHandSince: () => Promise.resolve(false)
     } satisfies BotsLibraryStore
     const library = new BotsLibrary(
       store,
@@ -441,7 +446,9 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       publicBot: () => Promise.resolve(null),
       previewBot: () => Promise.resolve(null),
       reviewBot: () => Promise.resolve(null),
-      publicTagKeys: () => Promise.resolve(keys)
+      publicTagKeys: () => Promise.resolve(keys),
+      ownerOf: () => Promise.resolve(null),
+      changedByHandSince: () => Promise.resolve(false)
     }
     const suggesting = new BotsLibrary(
       store,
@@ -487,7 +494,9 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
         )
       },
       reviewBot: () => Promise.resolve(null),
-      publicTagKeys: () => Promise.resolve([])
+      publicTagKeys: () => Promise.resolve([]),
+      ownerOf: () => Promise.resolve(null),
+      changedByHandSince: () => Promise.resolve(false)
     }
     const library = new BotsLibrary(
       store,

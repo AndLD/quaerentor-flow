@@ -3,6 +3,7 @@ import { Global, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
 import { BOT_COPIES, BOT_DRAFTS, BOTS, type BotDrafts, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
+import { SNAPSHOT_FOLLOWER, type SnapshotFollower } from '../bot-versions/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
@@ -130,6 +131,11 @@ export class LibraryOutletsModule {}
   providers: [
     libraryProvider,
     {
+      provide: PUBLIC_SOURCES,
+      useFactory: (database: Database) => new PublicSources(new PrismaLibraryRepository(database)),
+      inject: [DATABASE]
+    },
+    {
       provide: CHECK_FEEDS,
       useFactory: (database: Database, requests: DataRequests, clock: Clock, log: Logger, notifier: Notifier) =>
         new CheckFeeds(new PrismaLibraryRepository(database), new GuardedFeedProbe(requests), clock, log, notifier),
@@ -169,11 +175,13 @@ export class LibraryOutletsModule {}
         database: Database,
         feeds: FindFeeds,
         clock: Clock,
-        log: Logger
-      ) => new FindOutlets(runs, bots, library, new PrismaOutletRepository(database), feeds, clock, log),
-      inject: [RUNS, BOTS, LIBRARY, DATABASE, FIND_FEEDS, CLOCK, LOGGER]
+        log: Logger,
+        follower: SnapshotFollower
+      ) => new FindOutlets(runs, bots, library, new PrismaOutletRepository(database), feeds, follower, clock, log),
+      inject: [RUNS, BOTS, LIBRARY, DATABASE, FIND_FEEDS, SNAPSHOT_FOLLOWER, CLOCK, LOGGER]
     },
     LibraryConsumer
-  ]
+  ],
+  exports: [PUBLIC_SOURCES]
 })
 export class LibraryRunnerModule {}

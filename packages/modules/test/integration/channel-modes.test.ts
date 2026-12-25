@@ -1,3 +1,4 @@
+import { noFollower } from '../support/no-follower.js'
 import { NETWORK, PUBLISHING_ACTION, type BotConfiguration } from '@quaerentor/contracts'
 import { PostBlockKind, RUN_TRIGGER, STAGE } from '@quaerentor/kernel'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
@@ -172,7 +173,8 @@ describe('the modes of a bot’s channels', () => {
       new PrismaRunEraser(database),
       new RecordingNotifier(),
       new FakeRewriter(() => Promise.resolve(1)),
-      digestOutletOf(database, SERVICE_TOKEN, { digestAllowed: () => Promise.resolve(true) })
+      digestOutletOf(database, SERVICE_TOKEN, { digestAllowed: () => Promise.resolve(true) }),
+      noFollower
     )
   })
 

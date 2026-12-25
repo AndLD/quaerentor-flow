@@ -8,3 +8,4 @@ export {
   storedSourcesOf,
   settingsUnchangedSince
 } from './infrastructure/bot-versions.js'
+export { SNAPSHOT_FOLLOWER, type SnapshotFollower } from './snapshot-follower.js'

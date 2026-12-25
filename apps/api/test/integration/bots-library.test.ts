@@ -826,6 +826,24 @@ describe("the API's bots library (task 25.1)", () => {
       expect(await database.botSnapshot.count({ where: { botId: bot.id } })).toBe(0)
     })
 
+    it('keeps the update by itself on by default, and switches it off and on by the profile route, which holds with no new snapshot (I-203)', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+      expect(await profileOf(ANN, bot)).toMatchObject({ autoUpdate: true })
+      const snapshots = (): Promise<number> => database.botSnapshot.count({ where: { botId: bot.id } })
+      const before = await snapshots()
+
+      const off = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { autoUpdate: false })
+      expect(botProfileSchema.parse(off.body)).toMatchObject({ autoUpdate: false })
+      expect(await profileOf(ANN, bot)).toMatchObject({ autoUpdate: false })
+      const on = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { autoUpdate: true })
+      expect(botProfileSchema.parse(on.body)).toMatchObject({ autoUpdate: true })
+
+      // Nothing waited, so no snapshot was made by the switch; a value that is no boolean is refused
+      expect(await snapshots()).toBe(before)
+      expect((await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { autoUpdate: 'yes' })).status).toBe(400)
+    })
+
     it('refuses an update of a bot that is not in the library, of another user’s bot and of an id that is none', async () => {
       const bot = await create(ANN)
 

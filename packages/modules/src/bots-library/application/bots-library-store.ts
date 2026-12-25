@@ -42,6 +42,8 @@ export interface StoredProfile {
   readonly everPublic: boolean
   /** Why the last update was rejected, none otherwise. */
   readonly updateReason: string | null
+  /** The snapshot follows the sources that the bot's runs find, when no change by hand waits (I-203). */
+  readonly autoUpdate: boolean
 }
 
 /** A bot of a user with its profile, and the facts about its user that the rule reads. */
@@ -64,7 +66,9 @@ export const PROFILE_SAVE = {
   Missing: 'missing',
   Conflict: 'conflict',
   /** The settings of the bot as they are saved cannot be read by this version, so no snapshot is made of them. */
-  Unreadable: 'unreadable'
+  Unreadable: 'unreadable',
+  /** An automatic update that found nothing to do under the hold of the bot: switched off, nothing new, a change by hand waits, or not public. */
+  Skipped: 'skipped'
 } as const
 export type ProfileSave = (typeof PROFILE_SAVE)[keyof typeof PROFILE_SAVE]
 
@@ -91,6 +95,13 @@ export interface ProfileChange {
   readonly description?: string
   readonly coverColor?: CoverColor | null
   readonly hideRuns?: boolean
+  /** The checkbox of the automatic update (I-203). */
+  readonly autoUpdate?: boolean
+  /**
+   * The save is an automatic update (I-203): it makes its snapshot only if, under the hold of the bot, the checkbox is on, the bot is public, the bot has
+   * a version that no snapshot was made of, and no change by hand has come since the public snapshot; else it changes nothing and says `skipped`.
+   */
+  readonly automatic?: boolean
   /** The moment the bot was published, set by the save that switches it on. */
   readonly publishedAt?: Date
   /**
@@ -156,6 +167,14 @@ export interface BotsLibraryStore {
   reviewBot(botId: string): Promise<{ readonly bot: StoredPublicBot; readonly public: StoredSnapshot | null } | null>
   /** The tags (as keys) of each public bot of the users other than this one, so that the settings of a bot suggest what others use. */
   publicTagKeys(userId: string): Promise<readonly (readonly string[])[]>
+  /** The user of a bot that is not deleted; nothing for a bot that is gone (an automatic update acts for the bot's owner). */
+  ownerOf(botId: string): Promise<string | null>
+  /**
+   * Whether a version after `version` was made by hand and the public would see it (I-203): by a user or an admin, and it changed the name, the public
+   * profile or the sources, or settings that a snapshot holds (its fingerprint differs from the version before it). A channel or a secret is in no
+   * snapshot, so changing it is none; a version with no list of changes counts as one.
+   */
+  changedByHandSince(botId: string, version: number): Promise<boolean>
 }
 
 /** What a bot has been liked and copied: the counts of the bots library. */

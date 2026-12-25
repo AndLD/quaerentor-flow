@@ -203,6 +203,19 @@ export function PublishCard({
           <p className="text-sm text-muted-foreground">{t('hideRunsHint')}</p>
         </div>
       )}
+      {profile.published && (
+        <div className="grid gap-1" data-testid="auto-update">
+          <CheckField
+            label={t('autoUpdate')}
+            checked={profile.autoUpdate}
+            disabled={pending}
+            onChange={(autoUpdate) => {
+              void onChange({ autoUpdate })
+            }}
+          />
+          <p className="text-sm text-muted-foreground">{t('autoUpdateHint')}</p>
+        </div>
+      )}
       {profile.anonymous ? (
         <p className="text-sm text-muted-foreground">{t('authorAnonymous')}</p>
       ) : profile.authorName === null ? (

@@ -38,6 +38,8 @@ model BotProfile {
   reviewRule    BotReviewRule? @relation(fields: [reviewRuleId], references: [id], onDelete: SetNull)
   /// The public page shows no history of runs (I-199); it holds at once
   hideRuns      Boolean        @default(false) @map("hide_runs")
+  /// The public snapshot follows the sources that the bot's runs find, when no change by hand waits (I-203); on by default
+  autoUpdate    Boolean        @default(true) @map("auto_update")
   /// The bot has been public at least once, so a publishing after that is an update for the review (I-199)
   everPublic    Boolean        @default(false) @map("ever_public")
   /// Why an admin rejected the last update, which left the public snapshot public; none otherwise (I-199)
