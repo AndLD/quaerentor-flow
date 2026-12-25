@@ -2515,3 +2515,16 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** `flow-waves --gate` says WAIT for row 31: 74% and 30.2% to come pass 85%; none of its units is started
 - **State:** row 30 done; no worker runs; the four sessions of row 31 are held
 - **Next step:** row 31 (I-193, I-194, I-195, I-200) after the reset, at 17:40, by this same orchestrator; then the stop before the cut (10c)
+
+### 2026-12-25 15:52 — decision D2: the posts of the public run history stay as they are, those made with an unpublished site too (I-199)
+- **By the owner, on 2026-12-25,** asked by the entry "the post made with an unpublished site is left for the owner": it is on purpose. A post is not filtered by its sources, private or not published yet; the author who wants them not read hides the whole run history, and the note beside the checkbox of a source says so (I-197)
+- **Replaces:** that entry, and the deviation named in the end of I-199. Nothing is to be asked at the stop before the cut, and no issue is made
+
+### 2026-12-25 15:52 — handoff: row 31 goes on in a new session of another account
+- **By the owner, on 2026-12-25:** they do not wait for the reset of this account
+- **State:** production runs `0.2.7`. Row 30 is merged, and its record (#708); no unit of row 31 is started, and no pull request of the flow is open but this one. The four sessions held for row 31 are given up: they did no work, no message "Go:" is to be sent to them, and their worktrees are removed. This session claims the flow no longer
+- **Usage:** account 2 at 76% of the 5-hour window (resets 2026-12-25T15:40:00Z) and 17% of the week (resets 2026-12-27T21:00:00Z)
+- **Decisions:** those of this day from the entry "wave 30 started" on: a secret has at least 8 characters (D1), a copy names the host of each secret (D2), the public run history is not filtered (the owner)
+- **Next step:** claim the flow by a running entry, read the usage of the new account, run `npm run --silent flow-waves -- 6` with its gate, and start row 31 (I-193, I-194, I-195, I-200) with fresh workers; what each brief says is in the [handoff file](./flow-6-service-opened-to-everyone.handoff.md#row-31-what-each-brief-says)
+- **The owner's word that holds:** row 31 runs without asking, then the flow stops before the cut of `0.2.8` (10c), which waits for a word of its own
+- **Waiting for:** nothing before row 31; after it, the owner's word that `0.2.8` is complete

@@ -23,7 +23,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - The units that run at the same time, and that conflicts in shared files are expected: merge `origin/develop`, resolve, `npm ci`, push; never wait for another unit.
 - Node 24 in every shell; first `npm ci`, `npm run generate -w packages/modules`, `npm run build`. The push hook needs Docker and runs every workspace's tests: group the pushes, and never run two full test runs at once.
-- A new migration comes after the newest one on `develop` (`20270101050000_bots_library_review` on 2026-12-25; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
+- A new migration comes after the newest one on `develop` (`20270101080000_bot_source_private` on 2026-12-25; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
 - Prettier runs from the repository's root. `harness plan summary` also rewrites links in three `apps/*/README.md` and may touch `14.4.log.md`: revert that part.
 - A change that touches secrets, sign-in, sessions or permissions is read by one Opus reviewer before its merge. An admin route that changes something is `@Audited`. What a user or an admin sees leaves a fragment in `changelog.d`.
 - Changed pages are checked at 360 px and on the desktop, in the three languages; `apps/web/e2e/phone-width.spec.ts` fails for a new page with no visit in it. The web's typecheck, lint and build make the types of the API client (I-175); `npm run generate:api-client` does it by hand.
@@ -36,6 +36,16 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - `playwright.config.ts` matches `bots-library\.spec\.ts` unanchored: a spec whose name ends so joins the chain of the public library, whose two projects run one after the other.
 - The auto-merge is turned on after the last push, when the pull request's head is the branch's last commit; never on the claim, whose empty commit is green at once (#606 merged without its fix).
 - A push with media may fail with HTTP 400: `git -c http.postBuffer=524288000 push` (14.2).
+
+## Row 31: what each brief says
+
+Beside `harness flow prompt 6 10b` narrowed to the one id, and the notes above. The four run at once; the workers branch from `origin/develop` after a fetch, since the app cuts a worktree from `main`. The sessions held for this row by account 2 are given up.
+
+- **For all:** the newest migration on `develop` is `20270101080000_bot_source_private`. The end-to-end specs run on this machine with the installed Chrome (`playwright.config.ts`); a missing Chromium is no reason to leave them to the CI. What the public sees is said in one place (`snapshotSettingsOf` and `SNAPSHOT_SETTING_KEYS` in the contracts, `snapshot-content.ts` and `public-view.ts` of the module), and whether a bot is public in another (`isPublic` in `public-rule.ts`, `publicBotWhere`); see the [log of I-199](../issues/archived/I-199.log.md).
+- **I-193** (8 SP, stamp `20270101090000`, an Opus review of what may leak): widen `SNAPSHOT_SETTING_KEYS`, which the fingerprint follows; the names of the secrets by `secretUsesOf` and `secretNamesOfRequest` of the contracts. A feed whose use or entry is private (`BotEntry.private`) is left out of every list of the configuration, since `PublicSources` covers the library's sources alone. A copy says to which host the value of each secret goes before it asks for it, and fills in none (D2 of 2026-12-25). The search matches the raw name and description: once the texts are shown as typed, say in the log whether that still tells anything hidden. Keep the roles and test ids of the publishing page where possible, for I-195. Say what `0.2.7` does with what is stored, and the way back.
+- **I-194** (2 SP, stamp `20270101100000`, an Opus review): a picture is served while a public snapshot of its bot shows its key. The limit of I-198 counts the pictures too.
+- **I-195** (2 SP, no migration): read `library-snapshot.spec.ts` of I-199 first, so that nothing is written twice. Approving and rejecting send `{snapshotId, decidedAt}`. Find things by role and test id and not by long sentences, since I-193 changes the words; merge `develop` and run the spec once more before the last push. A defect found is fixed when small, else it becomes an issue; no test is weakened.
+- **I-200** (2 SP, stamp `20270101110000`): the notice names the bot by the name of its public snapshot, never the admin; the log of 25.7 says what `0.2.7` does with an unknown kind.
 
 ## The orchestrator's own ways
 
@@ -56,7 +66,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - **Read the entries of 2026-12-25 in the log,** from the stop at 09:28 on: the owner's decisions on the bots library, which I-193 to I-200 hold. The owner calls the two rows left "the first wave" and "the second wave"; in the map they are rows 30 and 31.
 - **The rows run by the owner's word of 2026-12-25** ("Run both remaining waves of `0.2.8` without asking me, then stop before the cut"): row 30 is done, row 31 follows. **One word is still waited for:** that `0.2.8` is complete, before its cut (10c). The owner may add more points before it.
-- **To ask the owner at the stop before the cut:** a post made with a site that the author added since the last update is shown on the public page, since no run records the set of sites (I-199); either the runs record it, a new issue, or it stands.
+- **Settled by the owner on 2026-12-25:** the posts of the public run history are never filtered by their sources, private or not published yet; the author hides the whole history instead. Not a defect, and not to be raised again.
 - **Keep to a few big releases** (the owner): what is found goes into the open release, and is not split off for its size.
 - **Asked and not answered:** what the owner did, or what the page said, when the password of a sign-up did not work (I-183). The worker starts without it.
 - **At the cut,** beside what the procedure asks, the note settles: the emails of 16.7, which are only logged until the owner sets the values; each optional name of the emails, with the combinations that stop the API or the deployment; going back to `0.2.7`, whose strict reading refuses each new field of a bot's settings (the tags of 25.1, the limit of I-189) and knows none of the new kinds of notices (`admin.bot_unreadable` and those of phase 25), and what then becomes of the keys of a bot; that the reading of I-179 helps only from `0.2.8` on; that the new legal texts of 25.9 ask everyone to accept again (version `2026-12-25`; production stored no legal version of its own on 2026-12-25, to be read once more before the cut); the migrations; whether the process of the VM of `0.1.1` changed; and whether the storage of files is set on production, since the images of 25.2 need it.
