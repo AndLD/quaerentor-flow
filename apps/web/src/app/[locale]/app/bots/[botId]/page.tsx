@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { BotControls } from '@/components/bots/bot-controls'
+import { BotTitle } from '@/components/bots/bot-title'
 import { BotFacts } from '@/components/bots/bot-facts'
 import { DraftCard } from '@/components/bots/draft/draft-card'
 import { UnreadableBot } from '@/components/bots/unreadable-bot'
@@ -10,7 +11,6 @@ import { StepsLeftCard } from '@/components/guide/steps-left'
 import { CopiedCard } from '@/components/bots/copied-card'
 import { CopyCard } from '@/components/bots/copy-card'
 import { DeleteCard } from '@/components/bots/delete-card'
-import { RenameCard } from '@/components/bots/rename-card'
 import { WaitingCard } from '@/components/bots/runs/waiting-card'
 import { SetupCard } from '@/components/bots/setup-card'
 import { TestCard } from '@/components/bots/test/test-card'
@@ -40,14 +40,12 @@ function BackToBots(): JSX.Element {
   )
 }
 
-/** The title of the page with the way back. */
-function BotTitle({ bot }: { bot: Bot }): JSX.Element {
+/** The title of the page, where the bot is renamed, with the way back. */
+function BotHeader({ bot }: { bot: Bot }): JSX.Element {
   return (
     <header className="grid gap-2">
       <BackToBots />
-      <h1 data-selectable className="text-2xl font-semibold wrap-anywhere">
-        {bot.name}
-      </h1>
+      <BotTitle botId={bot.id} name={bot.name} />
     </header>
   )
 }
@@ -75,7 +73,7 @@ export default async function BotPage({
   const goal = goalOfFacts(facts)
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
-      <BotTitle bot={bot} />
+      <BotHeader bot={bot} />
       {copied !== undefined && <CopiedCard botId={bot.id} facts={facts} />}
       <StateCard bot={bot} lastRun={lastRun} timeZone={timeZoneName(account.timeZone)} />
       {draft?.draft && <DraftCard botId={bot.id} />}
@@ -93,7 +91,6 @@ export default async function BotPage({
       )}
       <BotControls botId={bot.id} state={bot.state} />
       <SetupCard botId={bot.id} />
-      <RenameCard botId={bot.id} name={bot.name} />
       <CopyCard botId={bot.id} name={bot.name} botLimit={usage.limits.bots} />
       <DeleteCard botId={bot.id} name={bot.name} />
     </div>
