@@ -2558,3 +2558,23 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-200
 - **Executor:** session · **Worker:** `local_445a2c37-ab42-46ee-a2a2-05f5f55b548c` (f6-r31-i-200) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
 - **Wave:** row 31
+
+### 2026-12-25 18:06 — step 10b ended: partial
+- **Unit:** I-200
+- **Status:** done, #712 (543c50e4) merged at 16:21, its tree equal to its branch, the required checks green; the author is told once a day for each mark, and only while the bot is public
+- **Not verified:** the bell at 360 px by eye; the emails in a real mailbox
+
+### 2026-12-25 18:06 — step 10b ended: partial
+- **Unit:** I-194
+- **Status:** done, #710 (d5b56885) merged at 16:44, its tree equal to its branch, the required checks green; an Opus review found no hole in the rule, and its points on the texts were taken
+- **Deviation:** the route of the pictures moved to the module of the bots library, since the module of the pictures may not read its rule
+- **Left open:** the landing page's kept list may show the card of a bot that its user took out once more, on the first visit after a quiet while; its pictures are closed. It is asked at the stop before the cut
+
+### 2026-12-25 18:06 — step 10b ended: partial
+- **Unit:** I-195
+- **Status:** done, #713 (7e8977d1) merged at 17:11, its tree equal to its branch, the required checks green; the specs passed three times in a row alone
+- **Deviation:** the request for a review is in `admin-library-review.spec.ts`, and "the history shown again" in `library-snapshot.spec.ts`; two small mends of the page (no "anonymously" for a user with no name yet, test ids)
+
+### 2026-12-25 18:06 — decision D0: the worker of I-193 was killed and is continued in its own session
+- **Why:** its process ended with code 137 while it adapted the spec of I-195 to its page; #711 is open with auto-merge on, two commits were not pushed and one line was not committed, and nothing is lost. The owner asked to continue it
+- **Usage:** 5-hour 24% (resets 2026-12-25T19:10:00Z) · weekly 86% (resets 2026-12-29T07:00:00Z)
