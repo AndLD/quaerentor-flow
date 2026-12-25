@@ -421,6 +421,21 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       }
     })
 
+    it('are refused by the store when the profile is not as it was read, and a profile made first makes the second creation refused', async () => {
+      const store = new PrismaBotsLibraryStore(database)
+      const expected = { exists: false, published: false, review: BOT_REVIEW_STATE.None }
+
+      expect(await store.saveProfile(BOB, BOB_BOT, { description: 'first' }, now, expected)).toBe(PROFILE_SAVE.Saved)
+      expect(await store.saveProfile(BOB, BOB_BOT, { description: 'second' }, now, expected)).toBe(
+        PROFILE_SAVE.Conflict
+      )
+      expect(
+        await store.saveProfile(BOB, BOB_BOT, { published: true }, now, { ...expected, exists: true, published: true })
+      ).toBe(PROFILE_SAVE.Conflict)
+      expect(await store.saveProfile(ANN, BOB_BOT, { description: 'x' }, now, expected)).toBe(PROFILE_SAVE.Missing)
+      expect((await database.botProfile.findUniqueOrThrow({ where: { botId: BOB_BOT } })).description).toBe('first')
+    })
+
     it('tell the user to try again when the profile keeps changing, and decide anew after one change', async () => {
       const real = new PrismaBotsLibraryStore(database)
       const conflicting = new BotsLibrary(
@@ -734,6 +749,36 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       ).toMatchObject({
         id: null
       })
+    })
+
+    it('answer 409 for a bot changed after it was read and for settings changed after they were read, and note a look at an approved bot', async () => {
+      await setReview({ unpaid: true, paid: false, rules: [] })
+      await publish(ANN, ANN_BOT)
+      const note = jest.fn()
+      const read = later(1).toISOString()
+      later(1)
+      await library.update(ANN, ANN_BOT, { description: 'Changed after it was read' })
+
+      await expect(controller.approve(ANN_BOT, { seen: read }, note)).rejects.toMatchObject({
+        response: { code: API_ERROR_CODE.ReviewStale }
+      })
+      await expect(
+        controller.saveReviewSettings({ basedOn: null, unpaid: false, paid: false, rules: [] })
+      ).rejects.toMatchObject({ response: { code: API_ERROR_CODE.ReviewSettingsStale } })
+
+      await controller.approve(ANN_BOT, { seen: later(1).toISOString() }, note)
+      later(1)
+      await library.update(ANN, ANN_BOT, { description: 'Changed again' })
+      const looked = await controller.approve(ANN_BOT, { seen: later(1).toISOString() }, note)
+      expect(note).toHaveBeenCalledWith({ looked: true })
+      expect(
+        auditedOf(route('approve'))?.of({
+          params: { botId: ANN_BOT },
+          body: undefined,
+          answer: looked,
+          note: { looked: true }
+        })
+      ).toMatchObject({ change: { looked: true } })
     })
 
     it('answer 404 for an id that is none, a bot or a user that is not there, and 409 where a bot cannot be decided on or a tag is gone', async () => {
