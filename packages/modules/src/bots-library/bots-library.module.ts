@@ -113,9 +113,10 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
         counts: PrismaLibraryCounts,
         notifier: Notifier,
         clock: Clock,
-        library: BotsLibrary
-      ) => new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library),
-      inject: [DATABASE, LIBRARY_COUNTS, NOTIFIER, CLOCK, BOTS_LIBRARY]
+        library: BotsLibrary,
+        images: BotImages
+      ) => new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library, images),
+      inject: [DATABASE, LIBRARY_COUNTS, NOTIFIER, CLOCK, BOTS_LIBRARY, BOT_IMAGES]
     },
     {
       provide: LIBRARY_LIST,

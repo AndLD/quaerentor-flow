@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { BotsLibrary } from '../../../src/bots-library/application/bots-library.js'
 import type { BotsLibraryStore, StoredPublicBot } from '../../../src/bots-library/application/bots-library-store.js'
@@ -9,6 +10,7 @@ import {
 } from '../../../src/bots-library/application/library-runs.js'
 import { channelWords, publicLink, publicPostText } from '../../../src/bots-library/application/public-post.js'
 import { PROFILE_SAVE } from '../../../src/bots-library/application/bots-library-store.js'
+import { liveContentOf, type SnapshotContent } from '../../../src/bots-library/application/snapshot-content.js'
 import { NEVER_REVIEWED, RecordingAdminNotices } from '../../support/review.js'
 
 const BOT = '00000000-0000-4000-8000-0000000000b1'
@@ -144,6 +146,7 @@ describe('the post of a run that the public reads (task 25.4)', () => {
       taken: 5,
       messages: ['<b>Hello</b>'],
       channels: ['@mychannel_9'],
+      earlier: false,
       ...change
     })
 
@@ -152,8 +155,13 @@ describe('the post of a run that the public reads (task 25.4)', () => {
         day: '2026-12-23T00:00:00.000Z',
         found: 12,
         taken: 5,
-        post: ['<b>Hello</b>']
+        post: ['<b>Hello</b>'],
+        earlier: false
       })
+    })
+
+    it('says that it was made with the settings of an earlier snapshot (I-199)', () => {
+      expect(publicRunOf(run({ earlier: true }), []).earlier).toBe(true)
     })
 
     it('marks every place of the stored run that it shows, and the channels are not one of them', () => {
@@ -174,11 +182,27 @@ describe('the post of a run that the public reads (task 25.4)', () => {
   })
 })
 
-describe('the runs of a public bot (task 25.4)', () => {
-  const stored: StoredPublicBot = {
-    id: BOT,
+describe('the runs of a public bot (task 25.4, I-199)', () => {
+  const content = liveContentOf({
     name: 'News',
     configuration: ownerConfiguration,
+    description: '',
+    imageKey: null,
+    coverImageKey: null,
+    coverColor: null,
+    sources: []
+  })
+  const stored = (change: { hideRuns?: boolean; content?: SnapshotContent | null } = {}): StoredPublicBot => ({
+    id: BOT,
+    snapshot: {
+      id: '00000000-0000-4000-8000-0000000000c1',
+      status: 'public',
+      madeAt: at,
+      botVersion: 3,
+      fingerprint: 'fp-public',
+      content: change.content === undefined ? content : change.content
+    },
+    channels: ownerConfiguration.destinations.map(({ channel }) => channel),
     profile: {
       published: true,
       publishedAt: at,
@@ -191,27 +215,32 @@ describe('the runs of a public bot (task 25.4)', () => {
       blocked: false,
       promoted: false,
       review: 'none',
-      reviewReason: null
+      reviewReason: null,
+      hideRuns: change.hideRuns ?? false,
+      everPublic: true,
+      updateReason: null
     },
     author: { name: 'Ann', avatarKey: null }
-  }
+  })
   const libraryOf = (bot: StoredPublicBot | null, runs: Partial<LibraryRuns> = {}): BotsLibrary => {
-    const store: BotsLibraryStore = {
+    const store = {
       profileOf: () => Promise.resolve(null),
-      saveProfile: () => Promise.resolve(PROFILE_SAVE.Missing),
+      saveProfile: () => Promise.resolve({ outcome: PROFILE_SAVE.Missing, released: [] }),
       publicBot: () => Promise.resolve(bot),
-      previewBot: (userId) => Promise.resolve(userId === OWNER ? bot : null),
+      previewBot: (userId: string) => Promise.resolve(userId === OWNER ? bot : null),
+      reviewBot: () => Promise.resolve(null),
       publicTagKeys: () => Promise.resolve([])
-    }
+    } satisfies BotsLibraryStore
     return new BotsLibrary(
       store,
       { of: () => Promise.resolve(new Map()) },
       { of: () => Promise.resolve([]) },
       { now: () => at },
-      { available: true, remove: () => Promise.resolve(true) },
+      { available: true, remove: () => Promise.resolve(true), discardUnused: () => Promise.resolve() },
       {
         lastRunOf: () => Promise.resolve(new Map()),
         publishedRuns: () => Promise.resolve([]),
+        hiddenCount: () => Promise.resolve(0),
         ...runs
       },
       NEVER_REVIEWED,
@@ -222,10 +251,12 @@ describe('the runs of a public bot (task 25.4)', () => {
   it('asks for the newest few, cleans each, and cleans of the channels the bot posts to now', async () => {
     const asked: number[] = []
     const channel = ownerConfiguration.destinations[0]?.channel ?? ''
-    const library = libraryOf(stored, {
+    const library = libraryOf(stored(), {
       publishedRuns: (_bot, limit) => {
         asked.push(limit)
-        return Promise.resolve([{ startedAt: at, found: 3, taken: 2, messages: [`Join ${channel} now`], channels: [] }])
+        return Promise.resolve([
+          { startedAt: at, found: 3, taken: 2, messages: [`Join ${channel} now`], channels: [], earlier: false }
+        ])
       }
     })
 
@@ -236,34 +267,66 @@ describe('the runs of a public bot (task 25.4)', () => {
     expect(JSON.stringify(runs)).not.toContain(channel.replace(/^@/, ''))
   })
 
-  it('tells nothing of the runs of a bot that is not public, or whose id is not an id, or whose settings cannot be read', async () => {
-    const unreadable = libraryOf({ ...stored, configuration: { unknown: true } })
+  it('asks for the runs of the settings that the public snapshot shows, which the others are told apart from', async () => {
+    const asked: string[] = []
+    const library = libraryOf(stored(), {
+      publishedRuns: (_bot, _limit, current) => {
+        asked.push(current)
+        return Promise.resolve([])
+      }
+    })
 
+    await library.publicRuns(BOT)
+
+    expect(asked).toEqual(['fp-public'])
+  })
+
+  it('marks a run of an earlier snapshot, so that nobody takes its post for one of the settings shown', async () => {
+    const library = libraryOf(stored(), {
+      publishedRuns: () =>
+        Promise.resolve([{ startedAt: at, found: 1, taken: 1, messages: ['x'], channels: [], earlier: true }])
+    })
+
+    expect((await library.publicRuns(BOT))?.runs.map(({ earlier }) => earlier)).toEqual([true])
+  })
+
+  it('tells nothing of the runs of a bot that is not public, or whose id is not an id, or whose snapshot cannot be read', async () => {
     expect(await libraryOf(null).publicRuns(BOT)).toBeNull()
-    expect(await libraryOf(stored).publicRuns('x')).toBeNull()
-    expect(await unreadable.publicRuns(BOT)).toBeNull()
+    expect(await libraryOf(stored()).publicRuns('x')).toBeNull()
+    // Runs are told of a snapshot that is public; a snapshot that cannot be read is not shown by the page (the bot is not found there)
+    expect(await libraryOf(stored({ content: null })).publicBot(BOT)).toBeNull()
+  })
+
+  it('shows none of the history when its author hides it, and says so, in the preview too, and asks for no run', async () => {
+    const asked = jest.fn(() => Promise.resolve([]))
+    const library = libraryOf(stored({ hideRuns: true }), { publishedRuns: asked })
+
+    expect(await library.publicRuns(BOT)).toEqual({ runs: [], hidden: true })
+    expect(await library.previewRuns(OWNER, BOT)).toEqual({ runs: [], hidden: true })
+    expect(asked).not.toHaveBeenCalled()
   })
 
   it('gives the owner the same runs of their bot for its preview, and no one else', async () => {
-    const library = libraryOf(stored, {
+    const library = libraryOf(stored(), {
       publishedRuns: () =>
-        Promise.resolve([{ startedAt: at, found: 1, taken: 1, messages: ['<b>x</b>'], channels: [] }])
+        Promise.resolve([{ startedAt: at, found: 1, taken: 1, messages: ['<b>x</b>'], channels: [], earlier: false }])
     })
 
     expect((await library.previewRuns(OWNER, BOT))?.runs).toEqual([
-      { day: '2026-12-24T00:00:00.000Z', found: 1, taken: 1, post: ['<b>x</b>'] }
+      { day: '2026-12-24T00:00:00.000Z', found: 1, taken: 1, post: ['<b>x</b>'], earlier: false }
     ])
     expect(await library.previewRuns('00000000-0000-4000-8000-00000000000b', BOT)).toBeNull()
     expect(await library.previewRuns(OWNER, 'x')).toBeNull()
-    expect(await libraryOf({ ...stored, configuration: { unknown: 1 } }).previewRuns(OWNER, BOT)).toBeNull()
   })
 
-  it('tells the day of the last run in the public view of the bot', async () => {
-    const library = libraryOf(stored, {
-      lastRunOf: () => Promise.resolve(new Map([[BOT, new Date('2026-12-23T23:59:00Z')]]))
-    })
+  it('tells the day of the last run in the public view of the bot, and keeps it when the history is hidden', async () => {
+    const lastRunOf = (): Promise<Map<string, Date>> =>
+      Promise.resolve(new Map([[BOT, new Date('2026-12-23T23:59:00Z')]]))
 
-    expect((await library.publicBot(BOT))?.lastRunAt).toBe('2026-12-23T00:00:00.000Z')
-    expect((await libraryOf(stored).publicBot(BOT))?.lastRunAt).toBeNull()
+    expect((await libraryOf(stored(), { lastRunOf }).publicBot(BOT))?.lastRunAt).toBe('2026-12-23T00:00:00.000Z')
+    expect((await libraryOf(stored({ hideRuns: true }), { lastRunOf }).publicBot(BOT))?.lastRunAt).toBe(
+      '2026-12-23T00:00:00.000Z'
+    )
+    expect((await libraryOf(stored()).publicBot(BOT))?.lastRunAt).toBeNull()
   })
 })

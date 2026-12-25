@@ -6,6 +6,7 @@ import type {
   ListedBot,
   StoredCard
 } from '../../../src/bots-library/application/library-list-store.js'
+import { liveContentOf } from '../../../src/bots-library/application/snapshot-content.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 
 const day = (date: number): Date => new Date(Date.UTC(2026, 11, date, 10))
@@ -55,12 +56,19 @@ function listOf(bots: readonly Fake[]): LibraryList {
           .filter(({ bot }) => ids.includes(bot.id))
           .map(({ bot, name, settings }): StoredCard => ({
             id: bot.id,
-            name,
-            configuration: settings ?? { ...ownerConfiguration, language: bot.language ?? 'uk' },
-            description: 'A description',
-            imageKey: null,
-            coverImageKey: 'bot-images/c.jpg',
-            coverColor: null,
+            // A snapshot whose settings cannot be read has no content
+            content:
+              settings !== undefined
+                ? null
+                : liveContentOf({
+                    name,
+                    configuration: { ...ownerConfiguration, language: bot.language ?? 'uk' },
+                    description: 'A description',
+                    imageKey: null,
+                    coverImageKey: 'bot-images/c.jpg',
+                    coverColor: null,
+                    sources: []
+                  }),
             promoted: bot.promotedOrder !== null
           }))
       ),

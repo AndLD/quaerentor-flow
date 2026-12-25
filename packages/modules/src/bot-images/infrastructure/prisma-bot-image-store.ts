@@ -1,6 +1,7 @@
 import { BOT_IMAGE_SLOT, type BotImageSlot } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { BotImageKeys, BotImageStore } from '../application/bot-image-store.js'
+import { unusedImageKeys } from './unused-image-keys.js'
 
 /** The keys of the pictures, in the table of the bots' profiles. */
 export class PrismaBotImageStore implements BotImageStore {
@@ -17,9 +18,9 @@ export class PrismaBotImageStore implements BotImageStore {
   async setKey(botId: string, slot: BotImageSlot, key: string | null, at: Date): Promise<void> {
     const data =
       slot === BOT_IMAGE_SLOT.Image
-        ? { imageKey: key, editedAt: at, updatedAt: at }
+        ? { imageKey: key, updatedAt: at }
         : // A cover is an image or a colour, never both
-          { coverImageKey: key, ...(key !== null && { coverColor: null }), editedAt: at, updatedAt: at }
+          { coverImageKey: key, ...(key !== null && { coverColor: null }), updatedAt: at }
     await this.database.botProfile.upsert({
       where: { botId },
       create: { botId, ...data, createdAt: at },
@@ -27,16 +28,23 @@ export class PrismaBotImageStore implements BotImageStore {
     })
   }
 
-  async clear(botId: string, at: Date): Promise<BotImageKeys> {
+  async clear(botId: string, at: Date): Promise<readonly string[]> {
     const profile = await this.database.botProfile.findUnique({
       where: { botId },
-      select: { imageKey: true, coverImageKey: true }
+      select: { imageKey: true, coverImageKey: true, snapshots: { select: { imageKey: true, coverImageKey: true } } }
     })
-    if (profile === null) return { image: null, cover: null }
+    if (profile === null) return []
+    await this.database.botSnapshot.deleteMany({ where: { botId } })
     await this.database.botProfile.update({
       where: { botId },
-      data: { imageKey: null, coverImageKey: null, editedAt: at, updatedAt: at }
+      data: { imageKey: null, coverImageKey: null, updatedAt: at }
     })
-    return { image: profile.imageKey, cover: profile.coverImageKey }
+    return [profile, ...profile.snapshots]
+      .flatMap(({ imageKey, coverImageKey }) => [imageKey, coverImageKey])
+      .filter((key) => key !== null)
+  }
+
+  unused(keys: readonly string[]): Promise<string[]> {
+    return unusedImageKeys(this.database, keys)
   }
 }

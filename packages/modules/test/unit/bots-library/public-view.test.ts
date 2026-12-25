@@ -1,6 +1,5 @@
 import { botConfigurationSchema, COVER_COLOR } from '@quaerentor/contracts'
 import { publicAddress, publicBotOf, publicText } from '../../../src/bots-library/application/public-view.js'
-import { ownerConfiguration } from '../../support/owner-configuration.js'
 import { ALLOWED, AUTHOR, fullConfiguration, recordOf, shown } from './marked-record.js'
 
 describe('the public view of a bot (task 25.1)', () => {
@@ -26,8 +25,8 @@ describe('the public view of a bot (task 25.1)', () => {
   })
 
   it('holds back every field that the settings have and the list does not name', () => {
-    const { record } = recordOf(false)
-    const stored = JSON.stringify(record.configuration)
+    const { record, configuration } = recordOf(false)
+    const stored = JSON.stringify(configuration)
     const hidden = [
       'exclude',
       'languageNotes',
@@ -38,9 +37,7 @@ describe('the public view of a bot (task 25.1)', () => {
       'reviewRules'
     ]
 
-    expect(Object.keys(record.configuration)).toEqual(
-      expect.arrayContaining([...hidden, 'sources', 'destinations', 'topics'])
-    )
+    expect(Object.keys(configuration)).toEqual(expect.arrayContaining([...hidden, 'sources', 'destinations', 'topics']))
     const view = JSON.stringify(publicBotOf(record))
     for (const field of hidden) expect(view).not.toContain(`configuration.${field}`)
     for (const marker of ['channel', 'fixedItems', 'headers', 'secretHeaders', 'requests', 'url', 'mode']) {
@@ -76,7 +73,7 @@ describe('the public view of a bot (task 25.1)', () => {
     const { record } = recordOf(false)
     const view = publicBotOf({
       ...record,
-      profile: { ...record.profile, imageKey: 'bot-images/a.jpg', coverImageKey: null }
+      content: { ...record.content, imageKey: 'bot-images/a.jpg', coverImageKey: null }
     })
 
     expect(view).toMatchObject({
@@ -145,7 +142,7 @@ describe('the public view of a bot (task 25.1)', () => {
       const { record } = recordOf(false, configuration)
       const view = publicBotOf({
         ...record,
-        configuration: { ...ownerConfiguration, topics: topics as never }
+        content: { ...record.content, settings: { ...record.content.settings, topics: topics as never } }
       })
 
       expect(JSON.stringify(view)).not.toMatch(/secretchannel|KEY/)

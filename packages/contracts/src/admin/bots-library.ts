@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BOT_REVIEW_STATE, PUBLISH_BLOCK } from '../bots-library/bots-library.js'
+import { BOT_REVIEW_STATE, libraryDifferenceSchema, PUBLISH_BLOCK } from '../bots-library/bots-library.js'
 import { tagSchema } from '../bots/tags.js'
 import { userTagSchema } from './user-tags.js'
 
@@ -29,9 +29,9 @@ export const ADMIN_BOTS_LIBRARY_SHOW = {
   Hidden: 'hidden',
   Promoted: 'promoted',
   Landing: 'landing',
-  /** The bots that wait for an admin's review before they are in the library (task 25.10). */
+  /** The bots that wait for an admin's review before they are in the library, and those whose update waits (task 25.10, I-199). */
   Waiting: 'waiting',
-  /** The approved bots that were changed since the approval (task 25.10). */
+  /** The approved bots whose snapshot was updated since the approval, with no review (task 25.10, I-199). */
   Changed: 'changed'
 } as const
 export type AdminBotsLibraryShow = (typeof ADMIN_BOTS_LIBRARY_SHOW)[keyof typeof ADMIN_BOTS_LIBRARY_SHOW]
@@ -98,8 +98,14 @@ export const adminBotReviewSchema = z.object({
   /** When the user asked to publish, and when an admin decided. */
   askedAt: z.iso.datetime().nullable(),
   decidedAt: z.iso.datetime().nullable(),
-  /** The bot was approved and has been changed since: its settings, its name or its public profile (a change shows at once). */
-  changedSinceApproval: z.boolean()
+  /** The bot was approved and its snapshot was updated since, with no review (the update shows at once, I-199). */
+  changedSinceApproval: z.boolean(),
+  /**
+   * An update waits (or a bot published again): the snapshot that waits is what the preview shows, and the public one stays public. `differences` is
+   * what it differs in from the public one, none for a first publishing.
+   */
+  waitingAt: z.iso.datetime().nullable(),
+  differences: z.array(libraryDifferenceSchema)
 })
 export type AdminBotReview = z.infer<typeof adminBotReviewSchema>
 

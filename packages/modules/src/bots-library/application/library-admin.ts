@@ -9,6 +9,8 @@ import {
   type AdminBotsLibrarySearch,
   type AdminBotsLibrarySort,
   type AdminLibraryBot,
+  LIBRARY_DIFFERENCE,
+  type LibraryDifference,
   type PublicBot,
   type PublicBotRuns,
   PUBLISH_BLOCK,
@@ -18,7 +20,8 @@ import {
 import { type Clock, failed, type Notifier, NOTIFICATION_KIND, type Result, succeeded } from '@quaerentor/kernel'
 import type { BotFacts } from './public-rule.js'
 import { isPublic, publishObstacle } from './public-rule.js'
-import type { LibraryCount, LibraryCounts } from './bots-library-store.js'
+import type { BotSnapshots, LibraryCount, LibraryCounts } from './bots-library-store.js'
+import { differencesOf } from './snapshot-content.js'
 import {
   type AdminLibraryKey,
   type AdminLibraryRecord,
@@ -26,8 +29,9 @@ import {
   type LibraryAdminStore,
   type LibraryWrite,
   REVIEW_WRITE,
-  type ReviewWrite
+  type ReviewDecided
 } from './library-admin-store.js'
+import type { BotImages } from '../../bot-images/index.js'
 import type { BotsLibrary } from './bots-library.js'
 
 /** The token of `LibraryAdmin` among the providers. */
@@ -60,6 +64,7 @@ const factsOf = (record: AdminLibraryRecord): BotFacts => ({
   blocked: record.blockedAt !== null,
   review: record.review,
   anonymous: record.anonymous,
+  snapshot: record.snapshots.public !== null,
   owner: record.ownerFacts
 })
 
@@ -106,9 +111,19 @@ export function adminLibraryBotOf(record: AdminLibraryRecord, count: LibraryCoun
         record.reviewBasis === REVIEW_BASIS.Tags ? (record.reviewRule?.tags.map((tag) => ({ ...tag })) ?? null) : null,
       askedAt: record.reviewAskedAt?.toISOString() ?? null,
       decidedAt: record.reviewedAt?.toISOString() ?? null,
-      changedSinceApproval: record.changedSinceApproval
+      changedSinceApproval: record.changedSinceApproval,
+      waitingAt: record.snapshots.waiting?.madeAt.toISOString() ?? null,
+      differences: differencesOfWaiting(record.snapshots)
     }
   }
+}
+
+/** What the snapshot that waits differs in from the public one, for an update; none for a publishing that no admin read yet, which has nothing to differ from. */
+function differencesOfWaiting({ waiting, public: current }: BotSnapshots): LibraryDifference[] {
+  if (waiting === null || current === null) return []
+  return waiting.content === null || current.content === null
+    ? [LIBRARY_DIFFERENCE.Other]
+    : differencesOf(waiting.content, current.content, waiting.fingerprint === current.fingerprint)
 }
 
 type Sorter = (first: AdminLibraryKey, second: AdminLibraryKey, counts: ReadonlyMap<string, LibraryCount>) => number
@@ -150,7 +165,8 @@ export class LibraryAdmin {
     private readonly counts: LibraryCounts,
     private readonly notifier: Pick<Notifier, 'tell'>,
     private readonly clock: Clock,
-    private readonly library: Pick<BotsLibrary, 'previewOf' | 'previewRuns'>
+    private readonly library: Pick<BotsLibrary, 'reviewOf'>,
+    private readonly images: Pick<BotImages, 'discardUnused'>
   ) {}
 
   /** A page of the bots that match, ordered, with the figures of the whole library. */
@@ -268,34 +284,31 @@ export class LibraryAdmin {
     return this.decide(
       botId,
       (at) => this.store.reject(botId, reason, at),
-      (record) => ({
-        kind: NOTIFICATION_KIND.BotLibraryRejected,
-        params: {
-          botName: record.name,
-          reason: record.review === BOT_REVIEW_STATE.Rejected ? (record.reviewReason ?? reason) : reason
-        }
-      })
+      (record) => ({ kind: NOTIFICATION_KIND.BotLibraryRejected, params: { botName: record.name, reason } })
     )
   }
 
-  /** A bot that its user published as everyone would read it, also while it waits for a review, for the admin who reviews it. */
+  /**
+   * A bot as everyone would read it, from the snapshot that waits for a review (else the public one), also while the bot is not public yet, for the
+   * admin who reviews it: what they approve is exactly this.
+   */
   async preview(botId: string): Promise<PublicBot | null> {
-    const owner = await this.store.ownerOf(botId)
-    return owner === null ? null : this.library.previewOf(owner, botId)
+    return (await this.library.reviewOf(botId))?.bot ?? null
   }
 
-  /** The last runs of that bot as everyone would read them. */
+  /** The last runs of that bot as everyone would read them on the page that the preview shows. */
   async previewRuns(botId: string): Promise<PublicBotRuns | null> {
-    const owner = await this.store.ownerOf(botId)
-    return owner === null ? null : this.library.previewRuns(owner, botId)
+    return (await this.library.reviewOf(botId))?.runs ?? null
   }
 
   private async decide(
     botId: string,
-    write: (at: Date) => Promise<ReviewWrite>,
+    write: (at: Date) => Promise<ReviewDecided>,
     notice: (record: AdminLibraryRecord) => Parameters<Notifier['tell']>[1]
   ): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
-    const written = await write(this.clock.now())
+    const { write: written, released } = await write(this.clock.now())
+    // The pictures of a snapshot that went are deleted if nothing shows them now; a failure to delete changes nothing
+    await this.images.discardUnused(released)
     if (written === REVIEW_WRITE.Missing) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     if (written === REVIEW_WRITE.NotWaiting) return failed(LIBRARY_ADMIN_REFUSAL.NotWaiting)
     if (written === REVIEW_WRITE.Stale) return failed(LIBRARY_ADMIN_REFUSAL.Stale)

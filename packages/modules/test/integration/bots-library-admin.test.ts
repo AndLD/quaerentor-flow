@@ -23,6 +23,7 @@ import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-re
 import type { StoredBot } from '../../src/bots/index.js'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { createUser } from '../support/accounts/create-user.js'
+import { seedSnapshot } from '../support/snapshots.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
@@ -77,6 +78,8 @@ describe('the bots library in the admin area, in the store', () => {
         updatedAt: at
       }
     })
+    if ((profile.published ?? true) && (profile.review ?? 'none') !== 'waiting')
+      await seedSnapshot(database, id, { at })
     return id
   }
 

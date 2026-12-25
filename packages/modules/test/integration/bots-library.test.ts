@@ -102,6 +102,8 @@ describe('the store of the bots library (task 25.1)', () => {
       readonly deleting: boolean
       readonly mayPublish: boolean
       readonly named: boolean
+      /** The bot has a snapshot that everyone reads (I-199). */
+      readonly snapshot: boolean
     }
 
     function* everyCase(): Generator<Case> {
@@ -114,7 +116,19 @@ describe('the store of the bots library (task 25.1)', () => {
                   for (const deleting of [false, true])
                     for (const mayPublish of [true, false])
                       for (const named of [true, false])
-                        yield { published, deleted, blocked, review, anonymous, access, deleting, mayPublish, named }
+                        for (const snapshot of [true, false])
+                          yield {
+                            published,
+                            deleted,
+                            blocked,
+                            review,
+                            anonymous,
+                            access,
+                            deleting,
+                            mayPublish,
+                            named,
+                            snapshot
+                          }
     }
 
     it('selects exactly the bots that isPublic says are public, in every combination of the facts', async () => {
@@ -169,6 +183,19 @@ describe('the store of the bots library (task 25.1)', () => {
           updatedAt: at
         }))
       })
+      await database.botSnapshot.createMany({
+        data: rows
+          .filter(({ facts }) => facts.snapshot)
+          .map(({ id }) => ({
+            id: randomUUID(),
+            botId: id,
+            status: 'public',
+            number: 1,
+            madeAt: at,
+            botVersion: 1,
+            fingerprint: 'fingerprint'
+          }))
+      })
 
       const selected = new Set(
         (await database.botProfile.findMany({ where: publicBotWhere, select: { botId: true } })).map(
@@ -182,6 +209,7 @@ describe('the store of the bots library (task 25.1)', () => {
           blocked: facts.blocked,
           review: facts.review,
           anonymous: facts.anonymous,
+          snapshot: facts.snapshot,
           owner: {
             active: facts.access === USER_ACCESS.Active,
             deleting: facts.deleting,
@@ -191,7 +219,7 @@ describe('the store of the bots library (task 25.1)', () => {
         })
       )
 
-      expect(cases).toHaveLength(1536)
+      expect(cases).toHaveLength(3072)
       expect(expected.length).toBeGreaterThan(0)
       expect(expected.length).toBeLessThan(cases.length)
       expect(selected).toEqual(new Set(expected.map(({ id }) => id)))
@@ -377,14 +405,26 @@ describe('the store of the bots library (task 25.1)', () => {
       expect(await database.botProfile.findUnique({ where: { botId: BOT } })).toMatchObject({ publishedAt: later })
     })
 
-    it('is not read when the stored settings of the bot cannot be read by this version', async () => {
-      await library.update(ANN, BOT, { published: true })
+    it('is not published when the stored settings of the bot cannot be read by this version, and the snapshot of one that was is still read', async () => {
+      const unreadable = { configuration: { nothing: 'known' } }
+      await database.botVersion.update({ where: { botId_version: { botId: BOT, version: 1 } }, data: unreadable })
+
+      expect(await library.update(ANN, BOT, { published: true })).toEqual({
+        ok: false,
+        error: PROFILE_FAILURE.Unreadable
+      })
+      expect(await database.botProfile.count({ where: { published: true } })).toBe(0)
+
+      // A bot that was published keeps its snapshot, which is what is read; only an update of it needs the settings
       await database.botVersion.update({
         where: { botId_version: { botId: BOT, version: 1 } },
-        data: { configuration: { nothing: 'known' } }
+        data: { configuration: ownerConfiguration }
       })
+      await library.update(ANN, BOT, { published: true })
+      await database.botVersion.update({ where: { botId_version: { botId: BOT, version: 1 } }, data: unreadable })
 
-      expect(await library.publicBot(BOT)).toBeNull()
+      expect(await library.publicBot(BOT)).not.toBeNull()
+      expect(await library.updateSnapshot(ANN, BOT)).toEqual({ ok: false, error: PROFILE_FAILURE.Unreadable })
     })
 
     it('is for a bot by its id, and a text that is not an id finds none', async () => {

@@ -1,6 +1,5 @@
 import {
   beginningOf,
-  type BotLanguage,
   LANDING_BOTS,
   LIBRARY_ORDER,
   LIBRARY_PAGE_SIZE,
@@ -8,12 +7,12 @@ import {
   type LibraryLanding,
   type LibraryPage,
   type LibrarySearch,
-  type PublicBotCard,
-  readStoredConfiguration
+  type PublicBotCard
 } from '@quaerentor/contracts'
 import type { LibraryCounts } from './bots-library-store.js'
-import type { LibraryListStore, ListedBot, StoredCard } from './library-list-store.js'
+import type { LibraryListStore, ListedBot } from './library-list-store.js'
 import { publicFilePathOf, publicText } from './public-view.js'
+import type { SnapshotContent } from './snapshot-content.js'
 
 /** The token of `LibraryList` among the providers. */
 export const LIBRARY_LIST = Symbol('LibraryList')
@@ -116,36 +115,31 @@ export class LibraryList {
     const byId = new Map(stored.map((card) => [card.id, card]))
     return ids.flatMap((id) => {
       const card = byId.get(id)
-      const reading = card === undefined ? undefined : readStoredConfiguration(card.configuration)
-      if (card === undefined || reading === undefined || !reading.readable) return []
-      const lastRun = runs.get(id)
+      if (card === undefined || card.content === null) return []
       return [
-        cardOf(card, reading.configuration.tags, reading.configuration.language, {
-          likes: counts.get(id)?.likes ?? 0,
-          lastRun
-        })
+        cardOf(card.id, card.content, card.promoted, { likes: counts.get(id)?.likes ?? 0, lastRun: runs.get(id) })
       ]
     })
   }
 }
 
 function cardOf(
-  card: StoredCard,
-  tags: readonly string[],
-  language: BotLanguage,
+  id: string,
+  content: SnapshotContent,
+  promoted: boolean,
   { likes, lastRun }: { likes: number; lastRun: Date | undefined }
 ): PublicBotCard {
   return {
-    id: card.id,
-    name: publicText(card.name),
-    tags: tags.map(publicText),
-    description: beginningOf(publicText(card.description)),
-    language,
-    image: card.imageKey === null ? null : publicFilePathOf(card.imageKey),
-    coverImage: card.coverImageKey === null ? null : publicFilePathOf(card.coverImageKey),
-    coverColor: card.coverColor,
+    id,
+    name: publicText(content.name),
+    tags: content.tags.map(publicText),
+    description: beginningOf(publicText(content.description)),
+    language: content.settings.language,
+    image: content.imageKey === null ? null : publicFilePathOf(content.imageKey),
+    coverImage: content.coverImageKey === null ? null : publicFilePathOf(content.coverImageKey),
+    coverColor: content.coverColor,
     lastRunDay: lastRun === undefined ? null : dayOf(lastRun),
     likes,
-    promoted: card.promoted
+    promoted
   }
 }

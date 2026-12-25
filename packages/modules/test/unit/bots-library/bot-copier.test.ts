@@ -7,6 +7,7 @@ import { BotsLibraryModule } from '../../../src/bots-library/bots-library.module
 import { CopyBotController } from '../../../src/bots-library/interfaces/bots-library.controller.js'
 import { publicBotOf } from '../../../src/bots-library/application/public-view.js'
 import type { CopyStore } from '../../../src/bots-library/application/copy-store.js'
+import { liveContentOf } from '../../../src/bots-library/application/snapshot-content.js'
 import { recordOf } from './marked-record.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 
@@ -19,9 +20,15 @@ const view = (): PublicBot => {
   const { record } = recordOf(false)
   return publicBotOf({
     ...record,
-    name: 'Space news',
-    configuration: { ...ownerConfiguration },
-    sources: []
+    content: liveContentOf({
+      name: 'Space news',
+      configuration: ownerConfiguration,
+      description: 'What happens above us',
+      imageKey: null,
+      coverImageKey: null,
+      coverColor: null,
+      sources: []
+    })
   })
 }
 

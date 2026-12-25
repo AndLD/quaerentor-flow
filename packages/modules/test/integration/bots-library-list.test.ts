@@ -9,6 +9,7 @@ import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-re
 import type { StoredBot } from '../../src/bots/index.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createUser } from '../support/accounts/create-user.js'
+import { seedSnapshot } from '../support/snapshots.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -56,7 +57,14 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
         updatedAt: at
       }
     })
+    if (profile.published ?? true) await seedSnapshot(database, id, { at })
     return id
+  }
+
+  /** What "Update in the library" does to the snapshots: the public one is made again of the bot as it is saved now. */
+  async function update(id: string): Promise<void> {
+    await database.botSnapshot.deleteMany({ where: { botId: id } })
+    await seedSnapshot(database, id, { at })
   }
 
   const names = async (search: Partial<LibrarySearch> = {}): Promise<string[]> =>
@@ -141,7 +149,7 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
       expect(await names({ tags: ['sport', 'weather'] })).toEqual([])
     })
 
-    it('keeps the bots of the language asked, the language of their newest save', async () => {
+    it('keeps the bots of the language asked, the language of their snapshot', async () => {
       const english = await publish(ANN, 'English one', { language: 'en' })
       await publish(BOB, 'Ukrainian one', { language: 'uk' })
       await publish(CAT, 'Russian one', { language: 'ru' })
@@ -149,30 +157,39 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
       expect(await names({ language: 'en' })).toEqual(['English one'])
       expect(await names({ language: 'ru' })).toEqual(['Russian one'])
 
-      // A save of the bot in another language moves it
+      // A save of the bot in another language moves it when its user updates the bot in the library, and not before
       const stored = await database.bot.findUniqueOrThrow({ where: { id: english } })
       await bots.saveVersion(ANN, english, {
         version: stored.version,
         configuration: { ...ownerConfiguration, language: 'ru' },
         at
       })
+      expect(await names({ language: 'ru' })).toEqual(['Russian one'])
+      expect(await names({ language: 'en' })).toEqual(['English one'])
+      await update(english)
       expect((await names({ language: 'ru' })).sort()).toEqual(['English one', 'Russian one'])
+      expect(await names({ language: 'en' })).toEqual([])
     })
 
-    it('has the language of a bot that was saved before it was kept, by the migration of the search', async () => {
-      const id = await publish(ANN, 'Old', { language: 'ru' })
-      await database.bot.update({ where: { id }, data: { language: null } })
-      expect(await names({ language: 'ru' })).toEqual([])
+    it('finds a bot by what its snapshot says and not by what the bot says now, by its name, its description and its tags', async () => {
+      const id = await publish(ANN, 'Rain report', { tags: ['weather'] }, { description: 'Clouds' })
+      await database.bot.update({ where: { id }, data: { name: 'Sun report' } })
+      await database.botProfile.update({ where: { botId: id }, data: { description: 'Sunshine' } })
+      const stored = await database.bot.findUniqueOrThrow({ where: { id } })
+      await bots.saveVersion(ANN, id, {
+        version: stored.version,
+        configuration: { ...ownerConfiguration, tags: ['sport'] },
+        at
+      })
 
-      const sql = readFileSync(
-        new URL('../../prisma/migrations/20270101000000_bots_library_search/migration.sql', import.meta.url),
-        'utf8'
-      )
-      const backfill = sql.split(';').find((statement) => /^\s*UPDATE "bots"/m.test(statement))
-      expect(backfill).toBeDefined()
-      await database.$executeRawUnsafe(backfill ?? '')
+      for (const text of ['Rain', 'Clouds', 'weather']) expect(await names({ text })).toEqual(['Rain report'])
+      for (const text of ['Sun report', 'Sunshine', 'sport']) expect(await names({ text })).toEqual([])
+      expect((await list.search({ ...SEARCH, tags: ['sport'] })).cards).toEqual([])
 
-      expect(await names({ language: 'ru' })).toEqual(['Old'])
+      await update(id)
+
+      for (const text of ['Rain', 'Clouds', 'weather']) expect(await names({ text })).toEqual([])
+      for (const text of ['Sun report', 'Sunshine', 'sport']) expect(await names({ text })).toEqual(['Sun report'])
     })
 
     it('finds none of the bots that the one rule keeps out', async () => {
@@ -338,15 +355,21 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
   })
 
   describe('what the store leaves out', () => {
-    it('leaves out a published bot that has no moment of publishing, and a card of a bot with no settings', async () => {
+    it('leaves out a published bot that has no moment of publishing, and a card of a snapshot with no settings that can be read', async () => {
       const unmarked = await publish(ANN, 'No moment')
       await database.botProfile.update({ where: { botId: unmarked }, data: { publishedAt: null } })
       const empty = await publish(BOB, 'No settings')
-      await database.botVersion.deleteMany({ where: { botId: empty } })
+      await database.botSnapshot.updateMany({ where: { botId: empty }, data: { settings: {} } })
       const store = new PrismaLibraryListStore(database)
 
       expect((await store.matching('')).map(({ id }) => id)).toEqual([empty])
-      expect((await store.cards([empty, unmarked])).map(({ id }) => id)).toEqual([unmarked])
+      const cards = await store.cards([empty, unmarked])
+      expect(cards.map(({ id, content }) => [id, content === null])).toEqual(
+        expect.arrayContaining([
+          [empty, true],
+          [unmarked, false]
+        ])
+      )
       expect(await store.lastRuns([])).toEqual(new Map())
     })
   })
@@ -412,6 +435,7 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
         where: { botId: id },
         data: { imageKey: 'bot-images/a.jpg', coverColor: 'teal' }
       })
+      await update(id)
       await run(id, RUN_TRIGGER.Scheduled, RUN_STATE.Published, day(9, 23))
 
       const [card] = (await list.search(SEARCH)).cards

@@ -439,7 +439,8 @@ describe("the API's bots library (task 25.1)", () => {
             day: '2026-12-23T00:00:00.000Z',
             found: 0,
             taken: 0,
-            post: ['<b>Prices</b> post <a href="https://news.example/a?id=1">more</a> [hidden]']
+            post: ['<b>Prices</b> post <a href="https://news.example/a?id=1">more</a> [hidden]'],
+            earlier: false
           }
         ])
         for (const word of NEVER) expect(read.text).not.toContain(word)
@@ -546,6 +547,114 @@ describe("the API's bots library (task 25.1)", () => {
       ]) {
         expect((await search(body)).status).toBe(400)
       }
+    })
+  })
+
+  describe('a bot in the library is a snapshot, which changes only when its user presses "Update in the library" (I-199)', () => {
+    const profileOf = async (user: SignedInUser, bot: Bot): Promise<ReturnType<typeof botProfileSchema.parse>> =>
+      botProfileSchema.parse((await call(user, 'GET', `/bots/${bot.id}/profile`)).body)
+    const publicOf = async (bot: Bot): Promise<ReturnType<typeof publicBotSchema.parse>> =>
+      publicBotSchema.parse((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).body)
+    const save = async (user: SignedInUser, bot: Bot, change: Record<string, unknown>, name?: string): Promise<Bot> => {
+      const current = botSchema.parse((await call(user, 'GET', `/bots/${bot.id}`)).body)
+      return botSchema.parse(
+        (
+          await call(user, 'PUT', `/bots/${bot.id}`, {
+            version: current.version,
+            ...(name !== undefined && { name }),
+            configuration: { ...current.configuration, ...change }
+          })
+        ).body
+      )
+    }
+    const found = async (text: string): Promise<number> =>
+      libraryPageSchema.parse(
+        (await call(null, 'POST', '/bots-library/search', { text, tags: [], order: 'newest', page: 1 })).body
+      ).total
+
+    it('changes no open route when the bot is saved, renamed or its profile is edited, and all of them when the user updates it', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true, description: 'Old words' })
+      expect((await profileOf(ANN, bot)).snapshot.differences).toEqual([])
+
+      await save(ANN, bot, { tags: ['Weather'], description: 'Brand new thing the bot gathers' }, 'A new name')
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'New words', coverColor: 'teal' })
+
+      expect(await publicOf(bot)).toMatchObject({ name: 'News', tags: ['News', 'Ukraine'], description: 'Old words' })
+      expect((await publicOf(bot)).settings.gathers).not.toContain('Brand new')
+      expect(await found('weather')).toBe(0)
+      expect(await found('new name')).toBe(0)
+      expect(await found('new words')).toBe(0)
+      expect(await found('old words')).toBe(1)
+      expect((await call(null, 'GET', '/bots-library/landing')).text).not.toContain('A new name')
+      expect((await profileOf(ANN, bot)).snapshot.differences).toEqual([
+        'name',
+        'tags',
+        'description',
+        'cover',
+        'gathers'
+      ])
+      expect((await profileOf(ANN, bot)).description).toBe('New words')
+
+      const pressed = await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)
+
+      expect(pressed.status).toBe(200)
+      expect(botProfileSchema.parse(pressed.body).snapshot.differences).toEqual([])
+      expect(await publicOf(bot)).toMatchObject({ name: 'A new name', tags: ['Weather'], description: 'New words' })
+      expect(await found('weather')).toBe(1)
+      expect(await found('old words')).toBe(0)
+    })
+
+    it('says nothing is to be updated for a save that changes nothing the public sees', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+
+      await save(ANN, bot, { reviewBeforePublishing: true })
+
+      expect((await profileOf(ANN, bot)).snapshot.differences).toEqual([])
+    })
+
+    it('holds at once what is not in the snapshot: the naming, the history, the taking out and the deleting of the bot', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+      expect((await publicOf(bot)).author).toMatchObject({ name: 'Ann Smith' })
+
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { anonymous: true })
+      expect((await publicOf(bot)).author).toBeNull()
+      const hidden = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { hideRuns: true })
+      expect(botProfileSchema.parse(hidden.body)).toMatchObject({ hideRuns: true })
+      expect(publicBotRunsSchema.parse((await call(null, 'GET', `/bots-library/bots/${bot.id}/runs`)).body)).toEqual({
+        runs: [],
+        hidden: true
+      })
+
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: false })
+      expect((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).status).toBe(404)
+      expect(await database.botSnapshot.count({ where: { botId: bot.id } })).toBe(0)
+    })
+
+    it('refuses an update of a bot that is not in the library, of another user’s bot and of an id that is none', async () => {
+      const bot = await create(ANN)
+
+      const notPublished = await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)
+      expect(notPublished.status).toBe(409)
+      expect(apiErrorSchema.parse(notPublished.body).code).toBe(API_ERROR_CODE.BotNotPublished)
+      expect((await call(BOB, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(404)
+      expect((await call(ANN, 'POST', '/bots/not-an-id/profile/snapshot')).status).toBe(404)
+      expect((await call(null, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(401)
+    })
+
+    it('copies the snapshot and not the bot', async () => {
+      const bot = await create(ANN)
+      await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+      await save(ANN, bot, { tags: ['Weather'] }, 'Changed name')
+
+      const made = await call(BOB, 'POST', `/bots-library/bots/${bot.id}/copy`, {})
+
+      expect(made.status).toBe(200)
+      const copy = botSchema.parse((await call(BOB, 'GET', `/bots/${(made.body as { botId: string }).botId}`)).body)
+      expect(copy.name).toBe('News')
+      expect(copy.configuration.tags).toEqual(['News', 'Ukraine'])
     })
   })
 })

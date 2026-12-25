@@ -1,13 +1,17 @@
 import { DIGEST_CHANNEL } from '@quaerentor/contracts'
-import { CANDIDATE_FATE, DELIVERY_STATE, LAST_RUN_STATES, LAST_RUN_TRIGGERS, RUN_STATE } from '@quaerentor/kernel'
+import { CANDIDATE_FATE, DELIVERY_STATE, LAST_RUN_TRIGGERS, RUN_STATE, STAGE } from '@quaerentor/kernel'
+import { Prisma } from '../../generated/prisma/client.js'
 import type { Database } from '../../database/index.js'
 import type { LibraryRuns, StoredPublicRun } from '../application/library-runs.js'
+import { SNAPSHOT_STATUS } from '../application/bots-library-store.js'
+import { fingerprintSql } from '../application/snapshot-content.js'
+import { lastShownRuns, RUN_VERSION_SQL, shownVersions } from './shown-runs.js'
 
 /** The deliveries that hold a post a channel has: sent, in part or whole, and not taken down. */
 const IN_CHANNEL: readonly string[] = [DELIVERY_STATE.Delivered, DELIVERY_STATE.Partly]
 
 /** How many of the newest published runs are looked at to find those whose post is still in a channel: a few taken down do not empty the list. */
-const SCANNED_RUNS = 15
+const SCANNED_RUNS = 40
 
 interface StoredMessage {
   readonly kind?: unknown
@@ -21,31 +25,58 @@ const sentTexts = (messages: unknown): string[] =>
     kind === 'text' && typeof body === 'string' && typeof id === 'number' ? [body] : []
   )
 
+/** The version of the bot that the post of a run was last written for again, when it was. */
+function postVersionOf(stages: unknown): number | undefined {
+  const record =
+    typeof stages === 'object' && stages !== null
+      ? (stages as Record<string, { postVersion?: unknown } | undefined>)[STAGE.Publishing]
+      : undefined
+  return typeof record?.postVersion === 'number' ? record.postVersion : undefined
+}
+
 /** The runs of the bots library (task 25.4), over the runs, their candidates and their deliveries; it only reads. */
 export class PrismaLibraryRuns implements LibraryRuns {
   constructor(private readonly database: Database) {}
 
-  async lastRunOf(botIds: readonly string[]): Promise<ReadonlyMap<string, Date>> {
-    if (botIds.length === 0) return new Map()
-    const rows = await this.database.run.groupBy({
-      by: ['botId'],
-      where: {
-        botId: { in: [...botIds] },
-        trigger: { in: [...LAST_RUN_TRIGGERS] },
-        state: { in: [...LAST_RUN_STATES] }
-      },
-      _max: { createdAt: true }
-    })
-    return new Map(rows.flatMap(({ botId, _max }) => (_max.createdAt === null ? [] : [[botId, _max.createdAt]])))
+  lastRunOf(botIds: readonly string[], including?: string): Promise<ReadonlyMap<string, Date>> {
+    return lastShownRuns(this.database, botIds, including ?? null)
   }
 
-  async publishedRuns(botId: string, limit: number): Promise<readonly StoredPublicRun[]> {
-    const runs = await this.database.run.findMany({
+  async hiddenCount(botId: string, since: Date): Promise<number> {
+    const rows = await this.database.$queryRaw<{ hidden: number }[]>(Prisma.sql`
+      select count(*)::int as hidden
+      from runs r
+      where r.bot_id = ${botId}::uuid and r.trigger = any(${[...LAST_RUN_TRIGGERS]}) and r.state = ${RUN_STATE.Published} and r.created_at >= ${since}
+        and not exists (select 1 from (${shownVersions([botId], null)}) shown where shown.version = ${RUN_VERSION_SQL})`)
+    return rows[0]?.hidden ?? 0
+  }
+
+  async publishedRuns(botId: string, limit: number, current: string): Promise<readonly StoredPublicRun[]> {
+    const scanned = await this.database.run.findMany({
       where: { botId, trigger: { in: [...LAST_RUN_TRIGGERS] }, state: RUN_STATE.Published },
       orderBy: { createdAt: 'desc' },
       take: SCANNED_RUNS,
-      select: { id: true, createdAt: true }
+      select: { id: true, createdAt: true, botVersion: true, stages: true }
     })
+    // Which versions of the settings these runs were made with, and what the public sees of each (I-199)
+    const versionOf = (run: { botVersion: number; stages: unknown }): number =>
+      postVersionOf(run.stages) ?? run.botVersion
+    const fingerprints = await this.fingerprintsOf(botId, [...new Set(scanned.map(versionOf))])
+    const published = new Set([
+      current,
+      ...(
+        await this.database.botSnapshot.findMany({
+          where: { botId, status: { in: [SNAPSHOT_STATUS.Public, SNAPSHOT_STATUS.Earlier] } },
+          select: { fingerprint: true }
+        })
+      ).map(({ fingerprint }) => fingerprint)
+    ])
+    const shown = (run: { botVersion: number; stages: unknown }): string | undefined => {
+      const fingerprint = fingerprints.get(versionOf(run))
+      return fingerprint !== undefined && published.has(fingerprint) ? fingerprint : undefined
+    }
+    const runs = scanned.filter((run) => shown(run) !== undefined)
+    const earlierOf = new Map(runs.map((run) => [run.id, shown(run) !== current]))
     if (runs.length === 0) return []
     const runIds = runs.map(({ id }) => id)
     // Every delivery of the runs names a channel that a text of the post may name, whatever became of it; only a delivery in a channel holds a post
@@ -83,7 +114,16 @@ export class PrismaLibraryRuns implements LibraryRuns {
       found: found.get(id) ?? 0,
       taken: taken.get(id) ?? 0,
       messages,
-      channels
+      channels,
+      earlier: earlierOf.get(id) ?? true
     }))
+  }
+
+  private async fingerprintsOf(botId: string, versions: readonly number[]): Promise<ReadonlyMap<number, string>> {
+    if (versions.length === 0) return new Map()
+    const rows = await this.database.$queryRaw<{ version: number; fingerprint: string }[]>(Prisma.sql`
+      select v.version, ${Prisma.raw(fingerprintSql('v.configuration'))} as fingerprint
+      from bot_versions v where v.bot_id = ${botId}::uuid and v.version = any(${[...versions]})`)
+    return new Map(rows.map(({ version, fingerprint }) => [version, fingerprint]))
   }
 }

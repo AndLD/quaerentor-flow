@@ -15,9 +15,13 @@ export class PrismaErasureStore implements ErasureStore {
   async botImageKeysOf(userId: string): Promise<readonly string[]> {
     const profiles = await this.database.botProfile.findMany({
       where: { bot: { userId } },
-      select: { imageKey: true, coverImageKey: true }
+      select: { imageKey: true, coverImageKey: true, snapshots: { select: { imageKey: true, coverImageKey: true } } }
     })
-    return profiles.flatMap(({ imageKey, coverImageKey }) => [imageKey, coverImageKey]).filter((key) => key !== null)
+    // The pictures that the snapshots of the bots library show are the user's too (I-199)
+    return profiles
+      .flatMap((profile) => [profile, ...profile.snapshots])
+      .flatMap(({ imageKey, coverImageKey }) => [imageKey, coverImageKey])
+      .filter((key) => key !== null)
   }
 
   erase(userId: string, due: Date): Promise<boolean> {

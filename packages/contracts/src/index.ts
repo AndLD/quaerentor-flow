@@ -233,9 +233,13 @@ export {
   noneLive,
   newBotConfigurationSchema,
   scheduleSchema,
+  SNAPSHOT_SETTING_KEYS,
+  snapshotSettingsOf,
+  snapshotSettingsSchema,
   type BotConfiguration,
   type Destination,
-  type NewBotConfiguration
+  type NewBotConfiguration,
+  type SnapshotSettings
 } from './bots/bot-configuration.js'
 export { tagKeyOf, tagSchema, tagsSchema } from './bots/tags.js'
 export { readStoredConfiguration, type StoredConfigurationReading } from './bots/stored-configuration.js'
@@ -990,6 +994,9 @@ export {
   botImageSlotSchema,
   botLikeSchema,
   botProfileSchema,
+  LIBRARY_DIFFERENCE,
+  libraryDifferenceSchema,
+  snapshotStateSchema,
   myLikesQuestionSchema,
   myLikesSchema,
   publicAuthorSchema,
@@ -1005,8 +1012,10 @@ export {
   type BotProfile,
   type BotReviewState,
   type CoverColor,
+  type LibraryDifference,
   type MyLikes,
   type MyLikesQuestion,
+  type SnapshotState,
   type PublicAuthor,
   type PublicBot,
   type PublicBotRuns,

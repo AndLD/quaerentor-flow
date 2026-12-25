@@ -30,7 +30,9 @@ export interface UserPlanReader {
 
 /** Which value holds, and by what: the whole of the decision, before it is told in words or kept on a bot. */
 export interface Holding {
+  /** Whether the first publishing of a bot waits for a review, and whether its updates do (I-199): one rule gives both. */
   readonly review: boolean
+  readonly reviewUpdates: boolean
   readonly basis: ReviewBasis
   /** The rule by tags that holds, none when a value by plan does. */
   readonly rule: StoredReviewRule | null
@@ -42,16 +44,18 @@ export interface Holding {
  * With nothing set every value is off.
  */
 export function holdingFor(
-  settings: Pick<StoredReviewSettings, 'unpaid' | 'paid' | 'rules'>,
+  settings: Pick<StoredReviewSettings, 'unpaid' | 'unpaidUpdates' | 'paid' | 'paidUpdates' | 'rules'>,
   facts: { readonly paidPlan: boolean; readonly tagIds: ReadonlySet<string> }
 ): Holding {
   const rule = settings.rules.find(
     ({ tagIds }) => tagIds.length > 0 && tagIds.every((tagId) => facts.tagIds.has(tagId))
   )
-  if (rule !== undefined) return { review: rule.review, basis: REVIEW_BASIS.Tags, rule }
+  if (rule !== undefined) {
+    return { review: rule.review, reviewUpdates: rule.reviewUpdates, basis: REVIEW_BASIS.Tags, rule }
+  }
   return facts.paidPlan
-    ? { review: settings.paid, basis: REVIEW_BASIS.Paid, rule: null }
-    : { review: settings.unpaid, basis: REVIEW_BASIS.Unpaid, rule: null }
+    ? { review: settings.paid, reviewUpdates: settings.paidUpdates, basis: REVIEW_BASIS.Paid, rule: null }
+    : { review: settings.unpaid, reviewUpdates: settings.unpaidUpdates, basis: REVIEW_BASIS.Unpaid, rule: null }
 }
 
 /**
@@ -83,13 +87,24 @@ export class ReviewRules {
       // Only the id of a rule that exists stays: a new rule is given its own, whatever the page sent
       id: rule.id !== undefined && kept.has(rule.id) ? rule.id : this.newId(),
       tagIds: [...new Set(rule.tagIds)],
-      review: rule.review
+      review: rule.review,
+      reviewUpdates: rule.reviewUpdates
     }))
     if (rules.some(({ tagIds }) => tagIds.some((tagId) => !known.has(tagId)))) {
       return failed(REVIEW_RULES_REFUSAL.TagMissing)
     }
     const basedOn = input.basedOn === null ? null : new Date(input.basedOn)
-    const saved = await this.store.save({ unpaid: input.unpaid, paid: input.paid, rules }, this.clock.now(), basedOn)
+    const saved = await this.store.save(
+      {
+        unpaid: input.unpaid,
+        unpaidUpdates: input.unpaidUpdates,
+        paid: input.paid,
+        paidUpdates: input.paidUpdates,
+        rules
+      },
+      this.clock.now(),
+      basedOn
+    )
     if (saved === REVIEW_SAVE.TagMissing) return failed(REVIEW_RULES_REFUSAL.TagMissing)
     if (saved === REVIEW_SAVE.Stale) return failed(REVIEW_RULES_REFUSAL.Stale)
     return succeeded(await this.settings())
@@ -116,6 +131,7 @@ export class ReviewRules {
     const holding = holdingFor(settings, { paidPlan, tagIds: new Set(held.map(({ id }) => id)) })
     return {
       review: holding.review,
+      reviewUpdates: holding.reviewUpdates,
       basis: holding.basis,
       rule: holding.rule === null ? null : ruleOf(holding.rule, available),
       paidPlan,
@@ -129,6 +145,7 @@ const ruleOf = (rule: StoredReviewRule, available: readonly UserTag[]): ReviewRu
   return {
     id: rule.id,
     review: rule.review,
+    reviewUpdates: rule.reviewUpdates,
     tags: rule.tagIds.flatMap((tagId) => {
       const tag = byId.get(tagId)
       return tag === undefined ? [] : [tag]
@@ -139,7 +156,9 @@ const ruleOf = (rule: StoredReviewRule, available: readonly UserTag[]): ReviewRu
 function settingsOf(stored: StoredReviewSettings, available: readonly UserTag[]): ReviewSettings {
   return {
     unpaid: stored.unpaid,
+    unpaidUpdates: stored.unpaidUpdates,
     paid: stored.paid,
+    paidUpdates: stored.paidUpdates,
     rules: stored.rules.map((rule) => ruleOf(rule, available)),
     availableTags: [...available],
     updatedAt: stored.updatedAt?.toISOString() ?? null

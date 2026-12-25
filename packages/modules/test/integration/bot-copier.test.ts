@@ -160,6 +160,8 @@ describe('the copy of a public bot (task 25.6)', () => {
         }
       }
     })
+    // What the copy takes is the snapshot: the user updates the bot in the library to the two topics
+    expect((await library.updateSnapshot(ANN, SOURCE)).ok).toBe(true)
     const id = randomUUID()
 
     const both = await Promise.all([copier.copy(owner(BOB), SOURCE, id), copier.copy(owner(BOB), SOURCE, id)])
@@ -280,6 +282,8 @@ describe('the copy of a public bot (task 25.6)', () => {
       }
     }
     await database.botVersion.updateMany({ where: { botId: SOURCE }, data: { configuration } })
+    // The copy is of what the public sees, which is the snapshot: its user updates the bot in the library
+    expect((await library.updateSnapshot(ANN, SOURCE)).ok).toBe(true)
 
     const result = await copier.copy(owner(BOB), SOURCE)
 

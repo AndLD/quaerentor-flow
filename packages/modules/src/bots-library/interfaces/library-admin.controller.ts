@@ -138,18 +138,24 @@ export class LibraryAdminController {
     return this.review.settings()
   }
 
-  /** All the settings at once; what the log keeps is what is set now (the values and, for each rule in its order, its value and the titles of its tags). */
+  /** All the settings at once; what the log keeps is what is set now (the values and, for each rule in its order, its two values and the titles of its tags). */
   @Put('bots-library/review-settings')
   @Requires(PERMISSION.BotsLibraryManage)
   @Audited(AUDIT_ACTION.BotsLibraryReviewRules, ({ answer }): AuditedTarget => {
-    const { unpaid, paid, rules } = answer as ReviewSettings
+    const { unpaid, unpaidUpdates, paid, paidUpdates, rules } = answer as ReviewSettings
     return {
       type: AUDIT_TARGET.BotsLibrary,
       id: null,
       change: {
         unpaid,
+        unpaidUpdates,
         paid,
-        rules: rules.map(({ review, tags }) => ({ review, tags: tags.map(({ title }) => title) }))
+        paidUpdates,
+        rules: rules.map(({ review, reviewUpdates, tags }) => ({
+          review,
+          reviewUpdates,
+          tags: tags.map(({ title }) => title)
+        }))
       }
     }
   })

@@ -92,6 +92,12 @@ describe("the API's review before the bots library", () => {
     adminBotsLibraryListSchema.parse((await call(MANAGER, 'POST', '/admin/bots-library/search', search)).body)
   const publicStatus = async (bot: Bot): Promise<number> =>
     (await call(null, 'GET', `/bots-library/bots/${bot.id}`)).status
+  const publicDescription = async (bot: Bot): Promise<string> =>
+    publicBotSchema.parse((await call(null, 'GET', `/bots-library/bots/${bot.id}`)).body).description
+  /** The press of "Update in the library" (I-199). */
+  const updateInLibrary = async (user: SignedInUser, bot: Bot): Promise<void> => {
+    expect((await call(user, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(200)
+  }
 
   async function roleOf(name: string, user: SignedInUser, permissions: string[]): Promise<void> {
     const role = roleSchema.parse((await call(OWNER, 'POST', '/admin/roles', { name, permissions })).body)
@@ -176,7 +182,15 @@ describe("the API's review before the bots library", () => {
 
   it('is off by default: a bot is public as soon as its user publishes it, and nobody is asked', async () => {
     const settings = reviewSettingsSchema.parse((await call(VIEWER, 'GET', settingsPath)).body)
-    expect(settings).toMatchObject({ unpaid: false, paid: false, rules: [], availableTags: [], updatedAt: null })
+    expect(settings).toMatchObject({
+      unpaid: false,
+      unpaidUpdates: false,
+      paid: false,
+      paidUpdates: false,
+      rules: [],
+      availableTags: [],
+      updatedAt: null
+    })
 
     const bot = await published(ANN, 'News of Ann')
 
@@ -187,7 +201,13 @@ describe("the API's review before the bots library", () => {
 
   it('is read by either permission of the page and set by the one that manages, and every change is in the audit log with what is set', async () => {
     const vip = await tagged('VIP')
-    const settings = { unpaid: true, paid: false, rules: [{ tagIds: [vip], review: false }] }
+    const settings = {
+      unpaid: true,
+      unpaidUpdates: false,
+      paid: false,
+      paidUpdates: false,
+      rules: [{ tagIds: [vip], review: false, reviewUpdates: false }]
+    }
 
     expect((await call(null, 'GET', settingsPath)).status).toBe(401)
     expect((await call(ANN, 'GET', settingsPath)).status).toBe(403)
@@ -201,22 +221,41 @@ describe("the API's review before the bots library", () => {
     expect(saved).toMatchObject({
       unpaid: true,
       paid: false,
-      rules: [{ review: false, tags: [{ id: vip, title: 'VIP' }] }]
+      rules: [{ review: false, reviewUpdates: false, tags: [{ id: vip, title: 'VIP' }] }]
     })
     expect(saved.availableTags.map(({ title }) => title)).toEqual(['VIP'])
     expect(await audited('bots_library.review_rules')).toEqual([
-      { targetId: null, change: { unpaid: true, paid: false, rules: [{ review: false, tags: ['VIP'] }] } }
+      {
+        targetId: null,
+        change: {
+          unpaid: true,
+          unpaidUpdates: false,
+          paid: false,
+          paidUpdates: false,
+          rules: [{ review: false, reviewUpdates: false, tags: ['VIP'] }]
+        }
+      }
     ])
     // A rule with no tag would fit everyone, and a tag that is not there cannot be named
     expect(
-      (await putSettings(MANAGER, { unpaid: false, paid: false, rules: [{ tagIds: [], review: true }] })).status
+      (
+        await putSettings(MANAGER, {
+          unpaid: false,
+          unpaidUpdates: false,
+          paid: false,
+          paidUpdates: false,
+          rules: [{ tagIds: [], review: true, reviewUpdates: false }]
+        })
+      ).status
     ).toBe(400)
     expect(
       code(
         await putSettings(MANAGER, {
           unpaid: false,
+          unpaidUpdates: false,
           paid: false,
-          rules: [{ tagIds: [NONE], review: true }]
+          paidUpdates: false,
+          rules: [{ tagIds: [NONE], review: true, reviewUpdates: false }]
         })
       )
     ).toBe('review_rule_tag_missing')
@@ -225,7 +264,7 @@ describe("the API's review before the bots library", () => {
   })
 
   it('makes a bot wait where the value for the plan is on: it is found by no public page, the admins are told, and the user reads that it waits', async () => {
-    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
 
     const bot = await published(ANN, 'News of Ann')
 
@@ -256,7 +295,7 @@ describe("the API's review before the bots library", () => {
   })
 
   it('is approved by an admin who manages: the bot is public at once, its user is told, and the act is in the audit log', async () => {
-    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
     const bot = await published(ANN, 'News of Ann')
     const path = `/admin/bots-library/${bot.id}/approve`
 
@@ -278,7 +317,7 @@ describe("the API's review before the bots library", () => {
   })
 
   it('is rejected with a reason that its user reads and may answer by asking again, and an approved bot is blocked and not rejected', async () => {
-    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
     const bot = await published(BOB, 'News of Bob')
     const path = `/admin/bots-library/${bot.id}/reject`
 
@@ -301,11 +340,11 @@ describe("the API's review before the bots library", () => {
     ])
 
     // The user changes the bot and asks again, now that the review is off for them
-    await putSettings(MANAGER, { unpaid: false, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: false, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
     expect((await call(BOB, 'PUT', `/bots/${bot.id}/profile`, { published: true })).status).toBe(200)
     expect(await profileOf(BOB, bot)).toMatchObject({ review: 'none', public: true })
 
-    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
     const other = await published(ANN, 'News of Ann')
     await approving(MANAGER, other.id)
     expect(code(await call(MANAGER, 'POST', `/admin/bots-library/${other.id}/reject`, { reason: 'Late' }))).toBe(
@@ -314,8 +353,9 @@ describe("the API's review before the bots library", () => {
     expect(code(await approving(MANAGER, bot.id))).toBe('review_not_waiting')
   })
 
-  it('lets the user take the request back, and a bot that was taken out waits again when it is published again', async () => {
-    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+  it('lets the user take the request back, and a bot that was taken out waits again when it is published again, as an update', async () => {
+    // A publishing of a bot that was public before counts as an update, which has its own value (I-199)
+    await putSettings(MANAGER, { unpaid: true, unpaidUpdates: true, paid: false, paidUpdates: false, rules: [] })
     const bot = await published(ANN, 'News of Ann')
     await approving(MANAGER, bot.id)
 
@@ -329,7 +369,13 @@ describe("the API's review before the bots library", () => {
   it('tells an admin which value holds for a user and by which rule, to the permission of the page and no other', async () => {
     const vip = await tagged('VIP')
     await call(OWNER, 'PUT', `/admin/users/${BOB.id}/tags/${vip}`)
-    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [{ tagIds: [vip], review: false }] })
+    await putSettings(MANAGER, {
+      unpaid: true,
+      unpaidUpdates: false,
+      paid: false,
+      paidUpdates: false,
+      rules: [{ tagIds: [vip], review: false, reviewUpdates: false }]
+    })
     const path = (id: string): string => `/admin/users/${id}/bots-library-review`
 
     const free = reviewDecisionSchema.parse((await call(VIEWER, 'GET', path(BOB.id))).body)
@@ -339,7 +385,7 @@ describe("the API's review before the bots library", () => {
       review: false,
       basis: 'tags',
       paidPlan: false,
-      rule: { review: false, tags: [{ title: 'VIP' }] }
+      rule: { review: false, reviewUpdates: false, tags: [{ title: 'VIP' }] }
     })
     expect(free.tags.map(({ title }) => title)).toEqual(['VIP'])
     expect(plain).toMatchObject({ review: true, basis: 'unpaid', rule: null, tags: [] })
@@ -349,7 +395,13 @@ describe("the API's review before the bots library", () => {
 
   it('keeps a tag that a rule names: it cannot be deleted until the rule lets it go, and the list of the tags says where it stands', async () => {
     const vip = await tagged('VIP')
-    await putSettings(MANAGER, { unpaid: false, paid: false, rules: [{ tagIds: [vip], review: true }] })
+    await putSettings(MANAGER, {
+      unpaid: false,
+      unpaidUpdates: false,
+      paid: false,
+      paidUpdates: false,
+      rules: [{ tagIds: [vip], review: true, reviewUpdates: false }]
+    })
 
     const refused = await call(OWNER, 'DELETE', `/admin/user-tags/${vip}`)
 
@@ -360,12 +412,12 @@ describe("the API's review before the bots library", () => {
     ])
     expect(await audited('user_tag.delete')).toEqual([])
 
-    await putSettings(MANAGER, { unpaid: false, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: false, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
     expect((await call(OWNER, 'DELETE', `/admin/user-tags/${vip}`)).status).toBe(200)
   })
 
   it('lists the approved bots that were changed since, and marks them looked at again when an admin approves them once more', async () => {
-    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
     const bot = await published(ANN, 'News of Ann')
     await approving(MANAGER, bot.id)
     expect((await listed({ show: 'changed' })).bots).toEqual([])
@@ -373,6 +425,10 @@ describe("the API's review before the bots library", () => {
     expect((await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'A longer description' })).status).toBe(
       200
     )
+    // A change of the profile is the bot's own until its user updates the bot in the library
+    expect((await listed({ show: 'changed' })).bots).toEqual([])
+    expect(await publicDescription(bot)).toBe('')
+    await updateInLibrary(ANN, bot)
 
     const { bots, statistics } = await listed({ show: 'changed' })
     expect(bots).toMatchObject([
@@ -380,13 +436,14 @@ describe("the API's review before the bots library", () => {
     ])
     expect(statistics.changed).toBe(1)
     expect(await publicStatus(bot)).toBe(200)
+    expect(await publicDescription(bot)).toBe('A longer description')
     await approving(MANAGER, bot.id)
     expect((await listed({ show: 'changed' })).bots).toEqual([])
     expect((await told(ANN)).filter(({ kind }) => kind === 'bot.library_approved').length).toBe(1)
   })
 
   it('does not approve a bot that its user changed after the admin read it, and does not overwrite settings that another admin saved since', async () => {
-    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
     const bot = await published(ANN, 'News of Ann')
     const read = adminLibraryBotSchema.parse(
       (await listed({ show: 'waiting' })).bots.find(({ botId }) => botId === bot.id)
@@ -394,6 +451,8 @@ describe("the API's review before the bots library", () => {
     expect(
       (await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'Written after the admin read it' })).status
     ).toBe(200)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    await updateInLibrary(ANN, bot)
 
     const refused = await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`, { seen: read.readAt })
 
@@ -403,17 +462,26 @@ describe("the API's review before the bots library", () => {
     expect(await audited('bots_library.approve')).toEqual([])
     expect((await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`, {})).status).toBe(400)
 
-    const stale = await call(MANAGER, 'PUT', settingsPath, { basedOn: null, unpaid: false, paid: false, rules: [] })
+    const stale = await call(MANAGER, 'PUT', settingsPath, {
+      basedOn: null,
+      unpaid: false,
+      unpaidUpdates: false,
+      paid: false,
+      paidUpdates: false,
+      rules: []
+    })
     expect(code(stale)).toBe('review_settings_stale')
     expect(reviewSettingsSchema.parse((await call(MANAGER, 'GET', settingsPath)).body)).toMatchObject({ unpaid: true })
   })
 
   it('logs a look at an approved bot that changed as such, and tells its user nothing', async () => {
-    await putSettings(MANAGER, { unpaid: true, paid: false, rules: [] })
+    await putSettings(MANAGER, { unpaid: true, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
     const bot = await published(ANN, 'News of Ann')
     await approving(MANAGER, bot.id)
     await new Promise((resolve) => setTimeout(resolve, 20))
     await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'A new description' })
+    await updateInLibrary(ANN, bot)
+    await new Promise((resolve) => setTimeout(resolve, 20))
 
     expect((await approving(MANAGER, bot.id)).status).toBe(200)
 
