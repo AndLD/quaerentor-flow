@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import type { PublicBotCard } from '@quaerentor/contracts'
-import { readLandingBots } from '../../src/lib/bots-library/read-landing-bots'
+import { LANDING_BOTS_TAG, readLandingBots } from '../../src/lib/bots-library/read-landing-bots'
 import { json } from './api-stub'
 
 // Each call asks again: the memo of a request is React's, which a test has no request for
@@ -38,7 +38,7 @@ describe('the bots of the landing page that the server keeps (task 25.8)', () =>
     expect(await readLandingBots()).toEqual([CARD])
 
     expect(asked[0]?.url).toMatch(/\/bots-library\/landing$/)
-    expect(asked[0]?.init?.next).toEqual({ revalidate: 60 })
+    expect(asked[0]?.init?.next).toEqual({ revalidate: 60, tags: [LANDING_BOTS_TAG] })
     expect(asked[0]?.init).not.toHaveProperty('headers')
     expect(asked[0]?.init?.signal).toBeInstanceOf(AbortSignal)
   })

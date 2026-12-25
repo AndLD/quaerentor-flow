@@ -2,7 +2,10 @@ import { libraryLandingSchema, type PublicBotCard } from '@quaerentor/contracts'
 import { cache } from 'react'
 import { readWebEnvironment } from '@/environment'
 
-/** How long the server keeps the bots of the landing page: a bot that an admin marks, or that stops being public, shows or leaves within this time. */
+/** The tag of the kept bots of the landing page: an act of an admin on a bot of the library ends it (`refreshLandingBots`). */
+export const LANDING_BOTS_TAG = 'landing-bots'
+
+/** How long the server keeps the bots of the landing page: a bot that stops being public without an admin's act in this app (its user turns it off) leaves within this time; an admin's act ends the copy at once. */
 const KEPT_SECONDS = 60
 
 /** How long the API has to answer, so that the landing page is never slower for it than for its words. */
@@ -15,7 +18,7 @@ const ANSWER_MS = 2000
 export const readLandingBots = cache(async (): Promise<readonly PublicBotCard[]> => {
   try {
     const response = await fetch(`${readWebEnvironment().API_URL}/bots-library/landing`, {
-      next: { revalidate: KEPT_SECONDS },
+      next: { revalidate: KEPT_SECONDS, tags: [LANDING_BOTS_TAG] },
       signal: AbortSignal.timeout(ANSWER_MS)
     })
     if (!response.ok) return []

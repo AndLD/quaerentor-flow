@@ -150,6 +150,100 @@ for (const language of LANGUAGES) {
       await expectFits(page, `${address}?q=${token}`)
     })
 
+    test('puts the bots that an admin marked on the landing page before the samples, in their order, and takes a blocked one off (task 25.8)', async ({
+      browser,
+      page
+    }) => {
+      const landing = messages[language].Landing
+      const admin = messages[language].AdminBotsLibrary
+      const guest = await visitor(browser)
+      const shelf = guest.getByTestId('landing-bots')
+      /** The landing page as a visitor reads it, read again until the server's kept list follows the act of the admin (it ends a moment after the act). */
+      const landingShows = async (cards: number): Promise<void> => {
+        await expect(async () => {
+          await guest.goto(`/${language}`)
+          await expect(shelf.getByTestId('bot-card')).toHaveCount(cards, { timeout: 1000 })
+        }).toPass()
+      }
+      const samplesShown = async (): Promise<void> => {
+        for (const subject of ['news', 'prices', 'tickets']) {
+          await expect(guest.getByTestId(`example-post-${subject}`)).toBeVisible()
+        }
+      }
+      /** The card of a bot in the admin's list, found by its name. */
+      const cardOfBot = async (name: string): Promise<ReturnType<Page['getByRole']>> => {
+        await page.goto(`/${language}/admin/bots-library`)
+        await page.getByLabel(admin.searchLabel).fill(name)
+        await page.getByRole('button', { name: admin.search, exact: true }).click()
+        const card = page.getByRole('listitem').filter({ hasText: name })
+        await expect(card).toHaveCount(1)
+        return card
+      }
+
+      await landingShows(0)
+      await samplesShown()
+      await adminOf(page, language === 'ru' ? 'en' : language, ['bots_library.view', 'bots_library.manage'])
+      try {
+        // The sport bot at the first place and the bot of the news at the second
+        for (const [name, place] of [
+          [bots.sport.name, '1'],
+          [bots.news.name, '2']
+        ] as const) {
+          const card = await cardOfBot(name)
+          await card.getByLabel(admin.landing.label).fill(place)
+          await card.getByRole('button', { name: admin.landing.set }).click()
+          await expect(card.getByRole('button', { name: admin.landing.take })).toBeVisible()
+        }
+
+        // The cards of the library come before the samples, in the admin's order, with the way to the whole library, and the note of the samples is theirs alone
+        await landingShows(2)
+        await expect(shelf.getByTestId('bot-card').first()).toContainText(bots.sport.name)
+        await expect(shelf.getByTestId('bot-card').last()).toContainText(bots.news.name)
+        await expect(shelf.getByRole('link', { name: bots.sport.name })).toHaveAttribute(
+          'href',
+          `${address}/${ids.sport}`
+        )
+        await expect(shelf.getByRole('link', { name: landing.examples.allBots })).toHaveAttribute('href', address)
+        await expect(shelf.getByRole('heading', { level: 3, name: landing.examples.botsTitle })).toBeVisible()
+        await expect(guest.getByRole('heading', { level: 3, name: landing.examples.samplesTitle })).toBeVisible()
+        await expect(shelf.getByText(bots.private.name)).toHaveCount(0)
+        await expect(shelf.getByText(landing.examples.make)).toHaveCount(0)
+        await samplesShown()
+        const before = await guest.evaluate(() => {
+          const bots = document.querySelector('[data-testid="landing-bots"]')
+          const samples = document.querySelector('[data-testid="landing-samples"]')
+          return Boolean(bots && samples && bots.compareDocumentPosition(samples) & Node.DOCUMENT_POSITION_FOLLOWING)
+        })
+        expect(before).toBe(true)
+        await shelf.scrollIntoViewIfNeeded()
+        await expectFits(guest, `/${language} with real bots`)
+
+        // A bot that an admin blocks leaves the page
+        const sport = await cardOfBot(bots.sport.name)
+        await sport.getByRole('button', { name: admin.block }).click()
+        await sport.getByLabel(admin.reasonLabel).fill('A block of the spec')
+        await sport.getByRole('button', { name: admin.blockNow }).click()
+        await expect(sport.getByText(admin.state.blocked, { exact: true })).toBeVisible()
+        await landingShows(1)
+        await expect(shelf).not.toContainText(bots.sport.name)
+        await sport.getByRole('button', { name: admin.unblock }).click()
+        await sport.getByRole('button', { name: admin.unblockNow }).click()
+        await expect(sport.getByText(admin.state.public, { exact: true })).toBeVisible()
+        await landingShows(2)
+      } finally {
+        // The marks are taken away in the admin's page, whatever happened, which also ends the kept list: the other specs read the landing page as it was
+        for (const name of [bots.sport.name, bots.news.name]) {
+          const card = await cardOfBot(name)
+          if ((await card.getByRole('button', { name: admin.landing.take }).count()) > 0) {
+            await card.getByRole('button', { name: admin.landing.take }).click()
+            await expect(card.getByRole('button', { name: admin.landing.set })).toBeVisible()
+          }
+        }
+      }
+      await landingShows(0)
+      await samplesShown()
+    })
+
     test('leads a visitor to the sign-in from the thumb, and lets a signed-in user like once and take it back, on the card and on the page of a bot (task 25.5)', async ({
       browser
     }) => {
