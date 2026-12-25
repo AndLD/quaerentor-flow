@@ -18,6 +18,9 @@ import {
   type AdminLibraryBot,
   type ApproveLibraryBot,
   approveLibraryBotSchema,
+  rejectLibraryBotSchema,
+  type RejectLibraryBot,
+  type ReadLibraryBot,
   API_ERROR_CODE,
   AUDIT_ACTION,
   AUDIT_TARGET,
@@ -52,6 +55,7 @@ import {
   type LibraryAdmin,
   type LibraryAdminRefusal
 } from '../application/library-admin.js'
+import type { AdminRead } from '../application/library-admin-store.js'
 import { REVIEW_RULES, REVIEW_RULES_REFUSAL, type ReviewRules } from '../application/review-rules.js'
 
 const uuid = z.uuid()
@@ -63,6 +67,12 @@ function idOf(value: string, what: string): string {
 }
 
 /** The answer of a change, or the 404 of its refusal; a repeat of an act, which changed nothing, is noted for the log. */
+/** What the admin read, as the store compares it. */
+const readOf = ({ snapshotId, decidedAt }: ReadLibraryBot): AdminRead => ({
+  snapshotId,
+  decidedAt: decidedAt === null ? null : new Date(decidedAt)
+})
+
 function answerOf<Value>(result: Result<Changed<Value>, LibraryAdminRefusal>, what: string, note: AuditNoter): Value {
   if (!result.ok) {
     if (result.error === LIBRARY_ADMIN_REFUSAL.Stale) {
@@ -219,10 +229,10 @@ export class LibraryAdminController {
   )
   approve(
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(approveLibraryBotSchema)) { seen }: ApproveLibraryBot,
+    @Body(new ZodValidationPipe(approveLibraryBotSchema)) read: ApproveLibraryBot,
     @AuditNote() note: AuditNoter
   ): Answer<AdminLibraryBot> {
-    return this.library.approve(idOf(botId, 'bot'), new Date(seen)).then((result) => answerOf(result, 'bot', note))
+    return this.library.approve(idOf(botId, 'bot'), readOf(read)).then((result) => answerOf(result, 'bot', note))
   }
 
   @Post('bots-library/:botId/reject')
@@ -234,10 +244,10 @@ export class LibraryAdminController {
   )
   reject(
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(libraryReasonSchema)) { reason }: LibraryReason,
+    @Body(new ZodValidationPipe(rejectLibraryBotSchema)) { reason, ...read }: RejectLibraryBot,
     @AuditNote() note: AuditNoter
   ): Answer<AdminLibraryBot> {
-    return this.library.reject(idOf(botId, 'bot'), reason).then((result) => answerOf(result, 'bot', note))
+    return this.library.reject(idOf(botId, 'bot'), reason, readOf(read)).then((result) => answerOf(result, 'bot', note))
   }
 
   @Put('bots-library/:botId/block')

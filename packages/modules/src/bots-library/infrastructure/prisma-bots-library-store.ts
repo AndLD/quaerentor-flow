@@ -185,6 +185,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       ...(change.anonymous !== undefined && { anonymous: change.anonymous }),
       ...(change.description !== undefined && { description: change.description }),
       ...(change.coverColor !== undefined && { coverColor: change.coverColor }),
+      ...(change.coverColor != null && { coverImageKey: null as string | null }),
       ...(change.hideRuns !== undefined && { hideRuns: change.hideRuns }),
       ...(change.review !== undefined && {
         review: change.review.state,
@@ -200,6 +201,17 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
     }
     try {
       return await this.database.$transaction(async (transaction): Promise<ProfileSaved> => {
+        // The bot is held against a save, a rename or a deletion until this save ends, so that the snapshot is made of one saved state of it, and a bot that
+        // was deleted meanwhile is not published
+        const [alive] = await transaction.$queryRaw<{ id: string }[]>`
+          select id from bots where id = ${botId}::uuid and user_id = ${userId}::uuid and deleted_at is null for share`
+        if (alive === undefined) return { outcome: PROFILE_SAVE.Missing, released: [] }
+        // A cover colour takes the cover image away, and the file goes if no snapshot shows it
+        const coverGone =
+          change.coverColor != null
+            ? ((await transaction.botProfile.findUnique({ where: { botId }, select: { coverImageKey: true } }))
+                ?.coverImageKey ?? null)
+            : null
         if (!expected.exists) {
           await transaction.botProfile.create({ data: { botId, ...data, createdAt: at } })
         } else {
@@ -225,7 +237,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
           }
           await transaction.botProfile.update({ where: { botId }, data })
         }
-        const released: string[] = []
+        const released: string[] = coverGone === null ? [] : [coverGone]
         if (change.takeOut === true) {
           const taken = await transaction.botSnapshot.findMany({ where: { botId }, select: SNAPSHOT_SELECT })
           await transaction.botSnapshot.deleteMany({ where: { botId } })
@@ -280,7 +292,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
       imageKey: bot.profile.imageKey,
       coverImageKey: bot.profile.coverImageKey,
       coverColor: colorOf(bot.profile.coverColor),
-      sources: publicSourcesOf(configuration, snapshot.sources)
+      sources: publicSourcesOf(configuration, await snapshot.sources())
     })
     const fingerprint = await fingerprintOf(transaction, botId, newest.version)
     const existing = await transaction.botSnapshot.findMany({

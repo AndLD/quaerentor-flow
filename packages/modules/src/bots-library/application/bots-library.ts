@@ -1,5 +1,4 @@
 import {
-  BOT_IMAGE_SLOT,
   BOT_REVIEW_STATE,
   type BotProfile,
   LIBRARY_DIFFERENCE,
@@ -100,7 +99,7 @@ export class BotsLibrary {
     private readonly counts: LibraryCounts,
     private readonly sources: Pick<PublicSources, 'of'>,
     private readonly clock: Clock,
-    private readonly images: Pick<BotImages, 'available' | 'remove' | 'discardUnused'>,
+    private readonly images: Pick<BotImages, 'available' | 'discardUnused'>,
     private readonly runs: LibraryRuns,
     private readonly review: Pick<ReviewRules, 'holdingFor'>,
     private readonly notifier: Pick<Notifier, 'tellAdmins'>
@@ -245,7 +244,6 @@ export class BotsLibrary {
       at,
       pressed || switchedOn || (change.published === true && profile.review === BOT_REVIEW_STATE.Rejected)
     )
-    const sources = asking === undefined ? [] : await this.sources.of(botId)
     const saved = await this.store.saveProfile(
       userId,
       botId,
@@ -253,7 +251,7 @@ export class BotsLibrary {
         ...change,
         ...(switchedOn && { publishedAt: at }),
         ...(asking !== undefined && {
-          snapshot: { place: asking.place, sources },
+          snapshot: { place: asking.place, sources: () => this.sources.of(botId) },
           ...(asking.review && { review: asking.review })
         }),
         ...(change.published === false && { takeOut: true, review: TAKEN_OUT_REVIEW })
@@ -280,8 +278,6 @@ export class BotsLibrary {
         key: `${NOTIFICATION_KIND.BotAwaitsLibraryReview}:${botId}:${at.toISOString()}`
       })
     }
-    // A cover is an image or a colour, never both: a colour chosen takes the image away, and deletes its file unless a snapshot shows it
-    if (change.coverColor != null) await this.images.remove(userId, botId, BOT_IMAGE_SLOT.Cover)
     return this.profileOf(userId, botId)
   }
 

@@ -129,12 +129,14 @@ const sourcesKey = (sources: readonly PublicSource[]): string[] =>
 
 /**
  * The fingerprint of a version's settings as the store computes it, in SQL over the stored JSON of the version (so that one query says which runs of
- * a bot were made with published settings): the same fields as `snapshotSettingsOf`, hashed. `configuration` is the SQL name of the stored column.
+ * a bot were made with published settings): the same fields as `snapshotSettingsOf`, and the sources of the bot's search, hashed. `configuration` is the SQL name of the stored column.
  */
 export function fingerprintSql(configuration: string): string {
   const fields = SNAPSHOT_SETTING_KEYS.map((key) => `'${key}', ${configuration}->'${key}'`).join(', ')
+  // The sources of the bot's search are not in a snapshot, but a run made with a source that was not published is not shown (the review of I-199)
+  const sources = `'sources', ${configuration}->'sources'`
   const templates = `(select coalesce(jsonb_agg(d->'template'), '[]'::jsonb) from jsonb_array_elements(coalesce(${configuration}->'destinations', '[]'::jsonb)) as d)`
-  return `md5(jsonb_build_object(${fields}, 'templates', ${templates})::text)`
+  return `md5(jsonb_build_object(${fields}, ${sources}, 'templates', ${templates})::text)`
 }
 
 /**

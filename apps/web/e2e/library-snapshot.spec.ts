@@ -41,8 +41,10 @@ for (const language of LANGUAGES) {
       })
 
       // The bot is saved and renamed, and its profile edited: the library shows none of it
-      const saved = await (await page.request.get(`/api/bots/${id}`)).json()
-      const { version, configuration } = saved as { version: number; configuration: object }
+      const { version, configuration } = (await (await page.request.get(`/api/bots/${id}`)).json()) as {
+        version: number
+        configuration: object
+      }
       expect(
         (
           await page.request.put(`/api/bots/${id}`, {

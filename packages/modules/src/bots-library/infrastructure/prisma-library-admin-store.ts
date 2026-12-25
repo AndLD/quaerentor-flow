@@ -21,11 +21,21 @@ import {
   type LibraryWrite,
   type PublishRightRecord,
   REVIEW_WRITE,
+  type AdminRead,
   type ReviewDecided
 } from '../application/library-admin-store.js'
 import { publicBotWhere } from './public-bot-where.js'
 import { EARLIER, keysOf, SNAPSHOT_SELECT, snapshotsOf } from './snapshot-rows.js'
 import { unusedImageKeys } from '../../bot-images/index.js'
+
+/** Whether the snapshot that waits (else the public one) and the last decision are those that the admin read. */
+const isWhatWasRead = (
+  profile: { reviewedAt: Date | null },
+  snapshots: ReturnType<typeof snapshotsOf>,
+  read: AdminRead
+): boolean =>
+  (snapshots.waiting ?? snapshots.public)?.id === (read.snapshotId ?? undefined) &&
+  (profile.reviewedAt?.getTime() ?? null) === (read.decidedAt?.getTime() ?? null)
 
 const isId = (value: string): boolean => z.uuid().safeParse(value).success
 
@@ -254,14 +264,12 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
     return this.setPlace(botId, 'landingOrder', order, at)
   }
 
-  async approve(botId: string, at: Date, seen: Date): Promise<ReviewDecided> {
+  async approve(botId: string, at: Date, read: AdminRead): Promise<ReviewDecided> {
     return this.decide(botId, async (transaction, profile, snapshots, keysOfSnapshot) => {
       const { waiting, public: current } = snapshots
-      // What the admin read is what is approved: a snapshot that was made after they read the bot, or a decision that another admin made since, is not
-      // approved unseen
-      if (profile.reviewedAt !== null && profile.reviewedAt >= seen) return { write: REVIEW_WRITE.Stale, released: [] }
+      // What the admin read is what is approved: another snapshot, or a decision that another admin made since, is not decided on unread
+      if (!isWhatWasRead(profile, snapshots, read)) return { write: REVIEW_WRITE.Stale, released: [] }
       if (waiting !== null) {
-        if (waiting.madeAt >= seen) return { write: REVIEW_WRITE.Stale, released: [] }
         const released = current === null ? [] : keysOfSnapshot(current.id)
         if (current !== null) await transaction.botSnapshot.update({ where: { id: current.id }, data: EARLIER })
         await transaction.botSnapshot.update({ where: { id: waiting.id }, data: { status: SNAPSHOT_STATUS.Public } })
@@ -285,15 +293,15 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
       if (profile.reviewedAt === null || current.madeAt <= profile.reviewedAt) {
         return { write: REVIEW_WRITE.Unchanged, released: [] }
       }
-      if (current.madeAt >= seen) return { write: REVIEW_WRITE.Stale, released: [] }
       await transaction.botProfile.update({ where: { botId }, data: { reviewedAt: at, updatedAt: at } })
       return { write: REVIEW_WRITE.Looked, released: [] }
     })
   }
 
-  async reject(botId: string, reason: string, at: Date): Promise<ReviewDecided> {
+  async reject(botId: string, reason: string, at: Date, read: AdminRead): Promise<ReviewDecided> {
     return this.decide(botId, async (transaction, profile, snapshots, keysOfSnapshot) => {
       const { waiting, public: current } = snapshots
+      if (!isWhatWasRead(profile, snapshots, read)) return { write: REVIEW_WRITE.Stale, released: [] }
       if (waiting !== null && current !== null) {
         // An update: it is dropped, the public snapshot stays public, and its user reads the reason
         await transaction.botSnapshot.delete({ where: { id: waiting.id } })

@@ -72,13 +72,13 @@ const stored = (
   }
 })
 
-const noImages = { available: true, remove: () => Promise.resolve(true), discardUnused: () => Promise.resolve() }
+const noImages = { available: true, discardUnused: () => Promise.resolve() }
 const NO_PROFILE_IMAGES = { set: () => Promise.resolve(false), remove: () => Promise.resolve(false) }
 
 function libraryOf(
   bot: BotWithProfile | null,
   saves = true,
-  images: Pick<BotImages, 'available' | 'remove' | 'discardUnused'> = noImages
+  images: Pick<BotImages, 'available' | 'discardUnused'> = noImages
 ): { library: BotsLibrary; saved: unknown[] } {
   const saved: unknown[] = []
   const store: BotsLibraryStore = {
@@ -169,7 +169,7 @@ describe('the owner of a bot changing its public profile (task 25.1)', () => {
       {
         published: true,
         publishedAt: at,
-        snapshot: { place: 'public', sources: [] },
+        snapshot: { place: 'public', sources: expect.any(Function) as () => Promise<never[]> },
         review: { state: BOT_REVIEW_STATE.None, basis: null, ruleId: null, askedAt: null }
       }
     ])
@@ -375,24 +375,16 @@ describe('the routes of the bots library (task 25.1)', () => {
 })
 
 describe('the edit of the profile in the cabinet (task 25.2)', () => {
-  it('tells the page whether images can be kept, and takes the cover image away when a colour is chosen', async () => {
-    const removed: unknown[][] = []
-    const images = {
-      available: false,
-      remove: (...call: unknown[]) => {
-        removed.push(call)
-        return Promise.resolve(true)
-      },
-      discardUnused: () => Promise.resolve()
-    }
-    const { library } = libraryOf(stored(), true, images)
+  it('tells the page whether images can be kept, and gives the store the colour that takes the cover image away', async () => {
+    const images = { available: false, discardUnused: () => Promise.resolve() }
+    const { library, saved } = libraryOf(stored(), true, images)
 
     expect(await library.profileOf(USER, BOT)).toMatchObject({ ok: true, value: { imagesAvailable: false } })
     await library.update(USER, BOT, { coverColor: 'teal' })
     await library.update(USER, BOT, { coverColor: null })
-    await library.update(USER, BOT, { description: 'x' })
 
-    expect(removed).toEqual([[USER, BOT, 'cover']])
+    // The store makes the cover a colour and the file goes with the picture, in one save (the file stays while a snapshot shows it)
+    expect(saved).toEqual([{ coverColor: 'teal' }, { coverColor: null }])
   })
 
   it('suggests the tags that other public bots use, the most used first and then by name, at most forty', async () => {

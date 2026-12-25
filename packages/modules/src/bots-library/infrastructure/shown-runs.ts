@@ -7,11 +7,19 @@ import { SNAPSHOT_STATUS } from '../application/bots-library-store.js'
 /**
  * **Which runs the bots library may show** (I-199), as SQL: those made with settings that were published, that is, with a version of the bot's settings
  * whose fingerprint (what the public sees of them) is that of the public snapshot or of an earlier one since the bot was last published. A snapshot
- * that waits is not a published one. A run counts by the version its post was last written for, else by the one it started with.
+ * that waits is not a published one. A run counts only when the version it started with is published and, when its post was written again for another version (a
+ * resend keeps the stories of the first and takes the settings of the second), that one too.
  */
-export const RUN_VERSION_SQL = Prisma.raw(
-  `coalesce((r.stages->'${STAGE.Publishing}'->>'postVersion')::int, r.bot_version)`
-)
+const POST_VERSION = `(r.stages->'${STAGE.Publishing}'->>'postVersion')::int`
+
+/** Whether run `r` was made with published settings, by a CTE `shown` of `shownVersions`. */
+export const RUN_IS_SHOWN_SQL = Prisma.raw(`(
+  exists (select 1 from shown where shown.bot_id = r.bot_id and shown.version = r.bot_version)
+  and (${POST_VERSION} is null or exists (select 1 from shown where shown.bot_id = r.bot_id and shown.version = ${POST_VERSION}))
+)`)
+
+/** The version the post of a run was last written again for, as SQL. */
+export const POST_VERSION_SQL = Prisma.raw(POST_VERSION)
 
 const FINGERPRINT = Prisma.raw(fingerprintSql('v.configuration'))
 
@@ -47,8 +55,7 @@ export async function lastShownRuns(
     with shown as (${shownVersions(botIds, extra)})
     select r.bot_id, max(r.created_at) as at
     from runs r
-    join shown on shown.bot_id = r.bot_id and shown.version = ${RUN_VERSION_SQL}
-    where r.bot_id = any(${[...botIds]}::uuid[]) and r.trigger = any(${[...LAST_RUN_TRIGGERS]}) and r.state = any(${[...LAST_RUN_STATES]})
+    where ${RUN_IS_SHOWN_SQL} and r.bot_id = any(${[...botIds]}::uuid[]) and r.trigger = any(${[...LAST_RUN_TRIGGERS]}) and r.state = any(${[...LAST_RUN_STATES]})
     group by r.bot_id`)
   return new Map(rows.map(({ bot_id: id, at }) => [id, at]))
 }

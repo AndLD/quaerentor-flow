@@ -54,6 +54,7 @@ const BOT = '00000000-0000-4000-8000-0000000000b1'
 const USER = '00000000-0000-4000-8000-0000000000a1'
 const VIP = { id: '00000000-0000-4000-8000-0000000000c1', title: 'VIP', colour: 'amber' } as const
 const TRIAL = { id: '00000000-0000-4000-8000-0000000000c2', title: 'Trial', colour: 'blue' } as const
+const SNAPSHOT = '00000000-0000-4000-8000-0000000000e1'
 const RULE = '00000000-0000-4000-8000-0000000000d1'
 const access = (permissions: readonly Permission[]): OwnAccess => ({
   roles: [{ id: ROLE, name: 'keepers' }],
@@ -86,7 +87,7 @@ const waiting = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
   likes: 0,
   copies: 0,
   copiers: 0,
-  readAt: '2026-12-25T10:00:00.000Z',
+  snapshotId: SNAPSHOT,
   review: {
     state: 'waiting',
     reason: null,
@@ -326,7 +327,11 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
 
     expect(await screen.findByText('Approved')).toBeInTheDocument()
     expect(asked).toEqual([
-      { method: 'POST', path: `/api/admin/bots-library/${BOT}/approve`, body: { seen: '2026-12-25T10:00:00.000Z' } }
+      {
+        method: 'POST',
+        path: `/api/admin/bots-library/${BOT}/approve`,
+        body: { snapshotId: SNAPSHOT, decidedAt: null }
+      }
     ])
     expect(screen.queryByRole('button', { name: 'Reject' })).not.toBeInTheDocument()
   })
@@ -375,7 +380,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     press('Reject it now')
 
     expect(await screen.findByText('Reason: Not about news')).toBeInTheDocument()
-    expect(asked[0]?.body).toEqual({ reason: 'Not about news' })
+    expect(asked[0]?.body).toEqual({ reason: 'Not about news', snapshotId: SNAPSHOT, decidedAt: null })
     expect(screen.getByText('Rejected')).toBeInTheDocument()
   })
 
@@ -401,7 +406,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
       expect(screen.queryByText(/Changed since it was approved/)).not.toBeInTheDocument()
     })
     expect(asked).toHaveLength(1)
-    expect(asked[0]?.body).toEqual({ seen: '2026-12-25T10:00:00.000Z' })
+    expect(asked[0]?.body).toEqual({ snapshotId: SNAPSHOT, decidedAt: null })
   })
 
   it('tells that a bot changed after it was read is not approved, and that the settings changed by another admin are not overwritten', async () => {

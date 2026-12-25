@@ -236,7 +236,7 @@ describe('the runs of a public bot (task 25.4, I-199)', () => {
       { of: () => Promise.resolve(new Map()) },
       { of: () => Promise.resolve([]) },
       { now: () => at },
-      { available: true, remove: () => Promise.resolve(true), discardUnused: () => Promise.resolve() },
+      { available: true, discardUnused: () => Promise.resolve() },
       {
         lastRunOf: () => Promise.resolve(new Map()),
         publishedRuns: () => Promise.resolve([]),

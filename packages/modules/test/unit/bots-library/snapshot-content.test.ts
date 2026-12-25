@@ -64,7 +64,9 @@ describe('what the public sees of a bot, in a snapshot (I-199)', () => {
 
     for (const key of SNAPSHOT_SETTING_KEYS) expect(sql).toContain(`'${key}', v.configuration->'${key}'`)
     expect(sql).toContain("'templates'")
-    for (const hidden of ['tags', 'reviewRules', 'reviewBeforePublishing', "'sources'", "->'channel'"]) {
+    // The sources of the search are in the fingerprint and not in the snapshot: a run made with a source that was not published is not shown
+    expect(sql).toContain("'sources', v.configuration->'sources'")
+    for (const hidden of ['tags', 'reviewRules', 'reviewBeforePublishing', "->'channel'"]) {
       expect(sql).not.toContain(hidden)
     }
   })

@@ -154,6 +154,7 @@ import {
 import {
   adminBotsLibraryListSchema,
   approveLibraryBotSchema,
+  rejectLibraryBotSchema,
   adminBotsLibrarySearchSchema,
   adminLibraryBotSchema,
   libraryPlaceSchema,
@@ -1693,7 +1694,7 @@ export const API_ROUTES = {
     path: '/admin/bots-library/{botId}/approve',
     operationId: 'approveLibraryBot',
     summary:
-      'Approves a bot that waits (or was rejected), or an update that waits: it is public at once and its user is told; on an approved bot whose snapshot was updated since with no review it only marks it looked at; the body says the moment the admin read the bot by (readAt of the bot), and a snapshot made after it is refused; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait, 409 review_stale for a bot changed since it was read',
+      'Approves a bot that waits (or was rejected), or an update that waits: it is public at once and its user is told; on an approved bot whose snapshot was updated since with no review it only marks it looked at; the body says what the admin read (snapshotId of the bot and decidedAt of its review), and a decision on another snapshot, or after another decision, is refused; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait, 409 review_stale for a bot changed since it was read',
     body: approveLibraryBotSchema,
     response: adminLibraryBotSchema
   },
@@ -1702,8 +1703,8 @@ export const API_ROUTES = {
     path: '/admin/bots-library/{botId}/reject',
     operationId: 'rejectLibraryBot',
     summary:
-      'Rejects a bot that waits, with a reason that its user is told and may answer by changing the bot and asking again; a bot rejected already stays so; bots_library.manage; 404; 409 review_not_waiting for a bot that does not wait',
-    body: libraryReasonSchema,
+      'Rejects what waits (a first publishing, or an update, which leaves the public snapshot public), with a reason that its user is told and may answer by changing the bot and asking again; the body says what the admin read as approveLibraryBot does; a bot rejected already stays so; bots_library.manage; 404; 409 review_not_waiting for a bot that does not wait, 409 review_stale for a snapshot or a decision other than the one read',
+    body: rejectLibraryBotSchema,
     response: adminLibraryBotSchema
   },
   blockLibraryBot: {

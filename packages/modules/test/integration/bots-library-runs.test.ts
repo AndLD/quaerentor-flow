@@ -104,7 +104,7 @@ describe('the runs of the bots library (task 25.4)', () => {
       new PrismaLibraryCounts(database),
       { of: () => Promise.resolve([]) },
       { now: () => at },
-      { available: true, remove: () => Promise.resolve(true), discardUnused: () => Promise.resolve() },
+      { available: true, discardUnused: () => Promise.resolve() },
       runs,
       NEVER_REVIEWED,
       new RecordingAdminNotices()
@@ -372,6 +372,37 @@ describe('the runs of the bots library (task 25.4)', () => {
       await database.run.update({ where: { id }, data: { stages: { publishing: { postVersion: 2 } } } })
 
       expect(await shownDays()).toEqual([])
+    })
+
+    it('does not show the runs made with a source of the search that was not published, and shows them after the update', async () => {
+      await addRun(10)
+      const feed = {
+        id: 'new-feed',
+        kind: 'rss',
+        enabled: true,
+        maxCandidates: 10,
+        feeds: [{ domain: 'new.example', url: 'https://new.example/rss' }]
+      }
+      await save(2, {
+        sources: { ...ownerConfiguration.sources, sources: [...ownerConfiguration.sources.sources, feed] }
+      })
+      await addRun(11, { version: 2 })
+
+      expect(await shownDays()).toEqual([10])
+      await update()
+      expect(await shownDays()).toEqual([11, 10])
+    })
+
+    it('counts a run only when the version its post was written again for is published too', async () => {
+      await save(2, { description: 'A new thing the bot gathers' })
+      const id = await addRun(10, { version: 1 })
+      await database.run.update({ where: { id }, data: { stages: { publishing: { postVersion: 2 } } } })
+      // The run took a published version and its post was rewritten with an unpublished one: not shown
+      expect(await shownDays()).toEqual([])
+      expect(await runs.lastRunOf([BOT])).toEqual(new Map())
+
+      await update()
+      expect(await shownDays()).toEqual([10])
     })
 
     it('counts how many posts since the publishing are not shown, for the owner to be told', async () => {

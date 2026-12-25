@@ -100,7 +100,8 @@ export interface ProfileChange {
    */
   readonly snapshot?: {
     readonly place: typeof SNAPSHOT_STATUS.Public | typeof SNAPSHOT_STATUS.Waiting
-    readonly sources: readonly PublicSource[]
+    /** Read after the bot is held against a save, so that the sources and the settings are of one saved state. */
+    readonly sources: () => Promise<readonly PublicSource[]>
   }
   /** The save takes the bot out of the library: every snapshot is deleted. */
   readonly takeOut?: boolean

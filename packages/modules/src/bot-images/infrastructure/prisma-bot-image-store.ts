@@ -29,19 +29,22 @@ export class PrismaBotImageStore implements BotImageStore {
   }
 
   async clear(botId: string, at: Date): Promise<readonly string[]> {
-    const profile = await this.database.botProfile.findUnique({
-      where: { botId },
-      select: { imageKey: true, coverImageKey: true, snapshots: { select: { imageKey: true, coverImageKey: true } } }
+    // Read and deleted together, so that a snapshot made meanwhile is not left behind with the pictures of a bot that is gone
+    return this.database.$transaction(async (transaction) => {
+      const profile = await transaction.botProfile.findUnique({
+        where: { botId },
+        select: { imageKey: true, coverImageKey: true, snapshots: { select: { imageKey: true, coverImageKey: true } } }
+      })
+      if (profile === null) return []
+      await transaction.botSnapshot.deleteMany({ where: { botId } })
+      await transaction.botProfile.update({
+        where: { botId },
+        data: { imageKey: null, coverImageKey: null, updatedAt: at }
+      })
+      return [profile, ...profile.snapshots]
+        .flatMap(({ imageKey, coverImageKey }) => [imageKey, coverImageKey])
+        .filter((key) => key !== null)
     })
-    if (profile === null) return []
-    await this.database.botSnapshot.deleteMany({ where: { botId } })
-    await this.database.botProfile.update({
-      where: { botId },
-      data: { imageKey: null, coverImageKey: null, updatedAt: at }
-    })
-    return [profile, ...profile.snapshots]
-      .flatMap(({ imageKey, coverImageKey }) => [imageKey, coverImageKey])
-      .filter((key) => key !== null)
   }
 
   unused(keys: readonly string[]): Promise<string[]> {

@@ -16,6 +16,7 @@ import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { auditedOf, requiredOf } from '../../src/access/index.js'
 import { LibraryAdminController } from '../../src/bots-library/interfaces/library-admin.controller.js'
 import { BotImages } from '../../src/bot-images/application/bot-images.js'
+import type { AdminRead } from '../../src/bots-library/application/library-admin-store.js'
 import { PrismaBotImageStore } from '../../src/bot-images/infrastructure/prisma-bot-image-store.js'
 import { PROFILE_SAVE } from '../../src/bots-library/application/bots-library-store.js'
 import { BotsLibrary, PROFILE_FAILURE } from '../../src/bots-library/application/bots-library.js'
@@ -96,7 +97,20 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
     })
   }
   /** An approval by an admin who read the bot a moment ago, after the last snapshot was made. */
-  const approve = (botId: string): ReturnType<LibraryAdmin['approve']> => admin.approve(botId, later(1))
+  /** What an admin reads of a bot, which a decision says back: the snapshot, and the last decision. */
+  const readNow = async (botId: string): Promise<AdminRead> => {
+    const [found] = (await admin.search({ search: botId })).bots
+    return {
+      snapshotId: found?.snapshotId ?? null,
+      decidedAt: found?.review.decidedAt ? new Date(found.review.decidedAt) : null
+    }
+  }
+  const jsonRead = async (botId: string): Promise<{ snapshotId: string | null; decidedAt: string | null }> => {
+    const { snapshotId, decidedAt } = await readNow(botId)
+    return { snapshotId, decidedAt: decidedAt?.toISOString() ?? null }
+  }
+  const approve = async (botId: string): ReturnType<LibraryAdmin['approve']> =>
+    admin.approve(botId, await readNow(botId))
   const publish = (userId: string, botId: string): ReturnType<BotsLibrary['update']> =>
     library.update(userId, botId, { published: true })
   const inLibrary = async (): Promise<string[]> =>
@@ -590,7 +604,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
     })
 
     it('rejects a bot with a reason that its user reads, and the user may change it and ask again', async () => {
-      const rejected = await admin.reject(ANN_BOT, 'The words are not about news')
+      const rejected = await admin.reject(ANN_BOT, 'The words are not about news', await readNow(ANN_BOT))
 
       expect(rejected).toMatchObject({
         ok: true,
@@ -609,7 +623,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
         value: { review: 'rejected', reviewReason: 'The words are not about news', public: false }
       })
       // A second rejection keeps the first reason and tells no one again
-      expect(await admin.reject(ANN_BOT, 'Another')).toMatchObject({
+      expect(await admin.reject(ANN_BOT, 'Another', await readNow(ANN_BOT))).toMatchObject({
         ok: true,
         value: { changed: false, value: { review: { reason: 'The words are not about news' } } }
       })
@@ -626,14 +640,20 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       await publish(BOB, BOB_BOT)
 
       expect(await approve(BOB_BOT)).toEqual({ ok: false, error: LIBRARY_ADMIN_REFUSAL.NotWaiting })
-      expect(await admin.reject(BOB_BOT, 'No')).toEqual({ ok: false, error: LIBRARY_ADMIN_REFUSAL.NotWaiting })
+      expect(await admin.reject(BOB_BOT, 'No', await readNow(BOB_BOT))).toEqual({
+        ok: false,
+        error: LIBRARY_ADMIN_REFUSAL.NotWaiting
+      })
       await approve(ANN_BOT)
-      expect(await admin.reject(ANN_BOT, 'No')).toEqual({ ok: false, error: LIBRARY_ADMIN_REFUSAL.NotWaiting })
+      expect(await admin.reject(ANN_BOT, 'No', await readNow(ANN_BOT))).toEqual({
+        ok: false,
+        error: LIBRARY_ADMIN_REFUSAL.NotWaiting
+      })
       expect(await approve(randomUUID())).toEqual({ ok: false, error: LIBRARY_ADMIN_REFUSAL.NotFound })
     })
 
     it('leaves a bot that its user took out with no review at all, so that a rejected one is not left rejected', async () => {
-      await admin.reject(ANN_BOT, 'No')
+      await admin.reject(ANN_BOT, 'No', await readNow(ANN_BOT))
 
       await library.update(ANN, ANN_BOT, { published: false })
 
@@ -651,7 +671,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
     })
 
     it('is refused for a snapshot that its user made after it was read, and goes through for the one that was read', async () => {
-      const read = later(1)
+      const read = await readNow(ANN_BOT)
       later(1)
       await library.updateSnapshot(ANN, ANN_BOT)
 
@@ -659,20 +679,20 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       expect(await inLibrary()).toEqual([])
       expect(notifier.told).toEqual([])
 
-      expect(await admin.approve(ANN_BOT, later(1))).toMatchObject({ ok: true, value: { changed: true } })
+      expect(await admin.approve(ANN_BOT, await readNow(ANN_BOT))).toMatchObject({ ok: true, value: { changed: true } })
       expect(await inLibrary()).toEqual([ANN_BOT])
     })
 
     it('is refused for a bot that another admin decided on after it was read, so that a rejection is not overturned unseen', async () => {
-      const read = later(1)
+      const read = await readNow(ANN_BOT)
       later(1)
-      await admin.reject(ANN_BOT, 'No')
+      await admin.reject(ANN_BOT, 'No', await readNow(ANN_BOT))
 
       expect(await admin.approve(ANN_BOT, read)).toEqual({ ok: false, error: LIBRARY_ADMIN_REFUSAL.Stale })
     })
 
     it('is not refused for a save of the bot or of its profile after it was read: what is approved is the snapshot, and no save changes it', async () => {
-      const read = later(1)
+      const read = await readNow(ANN_BOT)
       await bots.saveVersion(ANN, ANN_BOT, {
         version: 1,
         configuration: { ...ownerConfiguration, tags: ['New'] },
@@ -690,7 +710,10 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       await admin.block(ANN_BOT, 'Spam')
       notifier.told.length = 0
 
-      expect(await admin.approve(ANN_BOT, later(1))).toMatchObject({ ok: true, value: { value: { state: 'blocked' } } })
+      expect(await admin.approve(ANN_BOT, await readNow(ANN_BOT))).toMatchObject({
+        ok: true,
+        value: { value: { state: 'blocked' } }
+      })
 
       expect(notifier.told).toEqual([])
       expect(await inLibrary()).toEqual([])
@@ -874,7 +897,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
 
       await publish(ANN, ANN_BOT)
       const note = jest.fn()
-      const approved = await controller.approve(ANN_BOT, { seen: later(1).toISOString() }, note)
+      const approved = await controller.approve(ANN_BOT, await jsonRead(ANN_BOT), note)
       expect(note).not.toHaveBeenCalled()
       expect(
         auditedOf(route('approve'))?.of({ params: { botId: ANN_BOT }, body: undefined, answer: approved, note: {} })
@@ -883,7 +906,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
         id: ANN_BOT,
         change: { name: 'Ann news', review: 'approved', basis: 'unpaid' }
       })
-      await controller.approve(ANN_BOT, { seen: later(1).toISOString() }, note)
+      await controller.approve(ANN_BOT, await jsonRead(ANN_BOT), note)
       expect(note).toHaveBeenCalledWith({ unchanged: true })
       // A call that names no bot in its path is logged with no id
       expect(
@@ -897,11 +920,11 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       await setReview({ unpaid: true, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
       await publish(ANN, ANN_BOT)
       const note = jest.fn()
-      const read = later(1).toISOString()
+      const read = await jsonRead(ANN_BOT)
       later(1)
       await library.updateSnapshot(ANN, ANN_BOT)
 
-      await expect(controller.approve(ANN_BOT, { seen: read }, note)).rejects.toMatchObject({
+      await expect(controller.approve(ANN_BOT, read, note)).rejects.toMatchObject({
         response: { code: API_ERROR_CODE.ReviewStale }
       })
       await expect(
@@ -915,11 +938,11 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
         })
       ).rejects.toMatchObject({ response: { code: API_ERROR_CODE.ReviewSettingsStale } })
 
-      await controller.approve(ANN_BOT, { seen: later(1).toISOString() }, note)
+      await controller.approve(ANN_BOT, await jsonRead(ANN_BOT), note)
       await setReview({ unpaid: false, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
       later(1)
       await library.updateSnapshot(ANN, ANN_BOT)
-      const looked = await controller.approve(ANN_BOT, { seen: later(1).toISOString() }, note)
+      const looked = await controller.approve(ANN_BOT, await jsonRead(ANN_BOT), note)
       expect(note).toHaveBeenCalledWith({ looked: true })
       expect(
         auditedOf(route('approve'))?.of({
@@ -933,8 +956,10 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
 
     it('answer 404 for an id that is none, a bot or a user that is not there, and 409 where a bot cannot be decided on or a tag is gone', async () => {
       const note = jest.fn()
-      expect(() => controller.approve('not-an-id', { seen: now.toISOString() }, note)).toThrow(NotFoundException)
-      await expect(controller.approve(randomUUID(), { seen: now.toISOString() }, note)).rejects.toThrow(
+      expect(() => controller.approve('not-an-id', { snapshotId: null, decidedAt: null }, note)).toThrow(
+        NotFoundException
+      )
+      await expect(controller.approve(randomUUID(), { snapshotId: null, decidedAt: null }, note)).rejects.toThrow(
         NotFoundException
       )
       await expect(controller.preview(randomUUID())).rejects.toThrow(NotFoundException)
@@ -944,10 +969,12 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
 
       // A bot that was never asked to wait cannot be approved or rejected
       await publish(BOB, BOB_BOT)
-      await expect(controller.approve(BOB_BOT, { seen: now.toISOString() }, note)).rejects.toMatchObject({
+      await expect(controller.approve(BOB_BOT, await jsonRead(BOB_BOT), note)).rejects.toMatchObject({
         response: { code: API_ERROR_CODE.ReviewNotWaiting }
       })
-      await expect(controller.reject(BOB_BOT, { reason: 'No' }, note)).rejects.toBeInstanceOf(ConflictException)
+      await expect(
+        controller.reject(BOB_BOT, { reason: 'No', ...(await jsonRead(BOB_BOT)) }, note)
+      ).rejects.toBeInstanceOf(ConflictException)
       // A tag that is not there refuses the settings with its own code
       await expect(
         controller.saveReviewSettings({
@@ -1099,7 +1126,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
 
       // Pressing "Update" on a bot that waits makes a new snapshot that waits, in the place of the first
       expect(await library.updateSnapshot(ANN, ANN_BOT)).toMatchObject({ ok: true, value: { public: false } })
-      await admin.reject(ANN_BOT, 'No')
+      await admin.reject(ANN_BOT, 'No', await readNow(ANN_BOT))
       expect(await library.updateSnapshot(ANN, ANN_BOT)).toMatchObject({
         ok: true,
         value: { review: BOT_REVIEW_STATE.Waiting, public: false }
@@ -1143,7 +1170,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       await publish(ANN, ANN_BOT)
       await saveTags(ANN, ANN_BOT, ['one'])
       await library.updateSnapshot(ANN, ANN_BOT)
-      const read = later(1)
+      const read = await readNow(ANN_BOT)
       later(1)
       await saveTags(ANN, ANN_BOT, ['two'])
       await library.updateSnapshot(ANN, ANN_BOT)
@@ -1152,11 +1179,27 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       expect((await snapshots()).map(({ status }) => status)).toEqual(
         ['public', 'waiting'].map((status, index) => (index === 1 ? status : 'public'))
       )
-      expect(await admin.approve(ANN_BOT, later(1))).toMatchObject({ ok: true, value: { changed: true } })
+      expect(await admin.approve(ANN_BOT, await readNow(ANN_BOT))).toMatchObject({ ok: true, value: { changed: true } })
 
       expect(await publicTags()).toEqual(['two'])
       // The public one that was replaced stays as an earlier one, which says only which runs were made with published settings
       expect((await snapshots()).map(({ status }) => status)).toEqual(['earlier', 'public'])
+    })
+
+    it('rejects what the admin read and nothing else: an update that replaced it meanwhile is not dropped unread', async () => {
+      await reviewing({ first: false, updates: true })
+      await publish(ANN, ANN_BOT)
+      await saveTags(ANN, ANN_BOT, ['one'])
+      await library.updateSnapshot(ANN, ANN_BOT)
+      const read = await readNow(ANN_BOT)
+      await saveTags(ANN, ANN_BOT, ['two'])
+      await library.updateSnapshot(ANN, ANN_BOT)
+
+      expect(await admin.reject(ANN_BOT, 'No', read)).toEqual({ ok: false, error: LIBRARY_ADMIN_REFUSAL.Stale })
+
+      expect((await snapshots()).map(({ status }) => status)).toEqual(['public', 'waiting'])
+      expect(await admin.preview(ANN_BOT)).toMatchObject({ tags: ['two'] })
+      expect(notifier.told).toEqual([])
     })
 
     it('rejects an update with a reason and leaves the public snapshot public, and the user reads the reason until they update again', async () => {
@@ -1166,7 +1209,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       await library.updateSnapshot(ANN, ANN_BOT)
       notifier.told.length = 0
 
-      const rejected = await admin.reject(ANN_BOT, 'Not about news')
+      const rejected = await admin.reject(ANN_BOT, 'Not about news', await readNow(ANN_BOT))
 
       expect(rejected).toMatchObject({ ok: true, value: { changed: true } })
       expect(await publicTags()).toEqual([])
@@ -1221,7 +1264,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
 
       expect(await publicTags()).toEqual([])
       expect((await snapshots()).map(({ status }) => status)).toEqual(['public', 'waiting'])
-      expect(await admin.approve(ANN_BOT, later(1))).toMatchObject({ ok: true })
+      expect(await admin.approve(ANN_BOT, await readNow(ANN_BOT))).toMatchObject({ ok: true })
       expect(await publicTags()).toEqual(['new'])
     })
 
@@ -1260,6 +1303,25 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       // The picture of a bot that is taken out stays, since its user may publish it again
       await library.update(ANN, ANN_BOT, { published: false })
       expect(files.files.has(second)).toBe(true)
+    })
+
+    it('takes the cover image away when a colour is chosen, in the same save, and keeps its file while a snapshot shows it', async () => {
+      await reviewing({ first: false, updates: false })
+      await images.set(ANN, ANN_BOT, 'cover', JPEG)
+      await publish(ANN, ANN_BOT)
+      const cover = (await database.botProfile.findUniqueOrThrow({ where: { botId: ANN_BOT } })).coverImageKey ?? ''
+      expect(files.files.has(cover)).toBe(true)
+
+      await library.update(ANN, ANN_BOT, { coverColor: 'teal' })
+
+      const profile = await database.botProfile.findUniqueOrThrow({ where: { botId: ANN_BOT } })
+      expect(profile).toMatchObject({ coverColor: 'teal', coverImageKey: null })
+      // The public snapshot still shows the picture, so the file stays; the update makes the colour public and the file goes
+      expect(files.files.has(cover)).toBe(true)
+      expect(await library.publicBot(ANN_BOT)).toMatchObject({ coverImage: `/api/files/${cover}`, coverColor: null })
+      await library.updateSnapshot(ANN, ANN_BOT)
+      expect(files.files.has(cover)).toBe(false)
+      expect(await library.publicBot(ANN_BOT)).toMatchObject({ coverImage: null, coverColor: 'teal' })
     })
 
     it('hides the whole history at once, for a bot that is public and one whose update waits, with no update and no review', async () => {

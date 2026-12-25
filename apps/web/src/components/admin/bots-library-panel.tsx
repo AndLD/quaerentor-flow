@@ -15,6 +15,7 @@ import {
   HIGHEST_LIBRARY_PLACE,
   libraryPlaceSchema,
   libraryReasonSchema,
+  rejectLibraryBotSchema,
   LONGEST_BOTS_LIBRARY_SEARCH,
   LONGEST_LIBRARY_REASON,
   MAX_TAG_LENGTH
@@ -159,14 +160,14 @@ function BotActions({
   })
   const approve = useApiForm({
     schema: approveLibraryBotSchema,
-    // The approval says which moment the bot was read at, so that a bot changed since is read again and not approved unseen
+    // The approval says which snapshot the bot was read by and when it was last decided on, so that a snapshot or a decision made since is read again and not decided on unread
     send: (body) => api.POST('/admin/bots-library/{botId}/approve', { ...path, body }),
     onSuccess: (_body, changed) => {
       onChanged(changed)
     }
   })
   const reject = useApiForm({
-    schema: libraryReasonSchema,
+    schema: rejectLibraryBotSchema,
     send: (body) => api.POST('/admin/bots-library/{botId}/reject', { ...path, body }),
     onSuccess: (_body, changed) => {
       onChanged(changed)
@@ -190,7 +191,7 @@ function BotActions({
               pending={approve.pending}
               failure={approve.failure}
               onConfirm={() => {
-                void approve.run({ seen: bot.readAt })
+                void approve.run({ snapshotId: bot.snapshotId, decidedAt: bot.review.decidedAt })
               }}
             />
             {waiting && (
@@ -205,7 +206,7 @@ function BotActions({
                 pending={reject.pending}
                 failure={reject.failure}
                 onConfirm={(reason) => {
-                  void reject.run({ reason })
+                  void reject.run({ reason, snapshotId: bot.snapshotId, decidedAt: bot.review.decidedAt })
                 }}
               />
             )}

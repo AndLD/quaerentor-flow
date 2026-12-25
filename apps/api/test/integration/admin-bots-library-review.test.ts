@@ -164,9 +164,16 @@ describe("the API's review before the bots library", () => {
     const read = reviewSettingsSchema.parse((await call(user, 'GET', settingsPath)).body)
     return call(user, 'PUT', settingsPath, { basedOn: read.updatedAt, ...body })
   }
+  /** What an admin reads of a bot, which a decision says back: the snapshot, and when the last decision was made. */
+  const readOf = async (id: string): Promise<{ snapshotId: string | null; decidedAt: string | null }> => {
+    const found = (await listed({ search: id })).bots.find(({ botId }) => botId === id)
+    return { snapshotId: found?.snapshotId ?? null, decidedAt: found?.review.decidedAt ?? null }
+  }
   /** Approves as an admin who read the bot a moment ago would. */
-  const approving = (user: SignedInUser, id: string): ReturnType<typeof call> =>
-    call(user, 'POST', `/admin/bots-library/${id}/approve`, { seen: new Date(Date.now() + 1000).toISOString() })
+  const approving = async (user: SignedInUser, id: string): ReturnType<typeof call> =>
+    call(user, 'POST', `/admin/bots-library/${id}/approve`, await readOf(id))
+  const rejecting = async (user: SignedInUser, id: string, reason: string): ReturnType<typeof call> =>
+    call(user, 'POST', `/admin/bots-library/${id}/reject`, { reason, ...(await readOf(id)) })
   const profileOf = async (user: SignedInUser, bot: Bot): Promise<ReturnType<typeof botProfileSchema.parse>> =>
     botProfileSchema.parse((await call(user, 'GET', `/bots/${bot.id}/profile`)).body)
   const tagged = async (title: string): Promise<string> =>
@@ -299,7 +306,7 @@ describe("the API's review before the bots library", () => {
     const bot = await published(ANN, 'News of Ann')
     const path = `/admin/bots-library/${bot.id}/approve`
 
-    expect(code(await call(VIEWER, 'POST', path, { seen: new Date().toISOString() }))).toBe('permission_missing')
+    expect(code(await call(VIEWER, 'POST', path, await readOf(bot.id)))).toBe('permission_missing')
     expect(await publicStatus(bot)).toBe(404)
     const approved = adminLibraryBotSchema.parse((await approving(MANAGER, bot.id)).body)
 
@@ -321,9 +328,9 @@ describe("the API's review before the bots library", () => {
     const bot = await published(BOB, 'News of Bob')
     const path = `/admin/bots-library/${bot.id}/reject`
 
-    expect((await call(MANAGER, 'POST', path, { reason: '  ' })).status).toBe(400)
-    expect(code(await call(VIEWER, 'POST', path, { reason: 'No' }))).toBe('permission_missing')
-    const rejected = adminLibraryBotSchema.parse((await call(MANAGER, 'POST', path, { reason: 'Not about news' })).body)
+    expect((await call(MANAGER, 'POST', path, { reason: '  ', ...(await readOf(bot.id)) })).status).toBe(400)
+    expect(code(await rejecting(VIEWER, bot.id, 'No'))).toBe('permission_missing')
+    const rejected = adminLibraryBotSchema.parse((await rejecting(MANAGER, bot.id, 'Not about news')).body)
 
     expect(rejected.review).toMatchObject({ state: 'rejected', reason: 'Not about news' })
     expect(await publicStatus(bot)).toBe(404)
@@ -347,9 +354,7 @@ describe("the API's review before the bots library", () => {
     await putSettings(MANAGER, { unpaid: true, unpaidUpdates: false, paid: false, paidUpdates: false, rules: [] })
     const other = await published(ANN, 'News of Ann')
     await approving(MANAGER, other.id)
-    expect(code(await call(MANAGER, 'POST', `/admin/bots-library/${other.id}/reject`, { reason: 'Late' }))).toBe(
-      'review_not_waiting'
-    )
+    expect(code(await rejecting(MANAGER, other.id, 'Late'))).toBe('review_not_waiting')
     expect(code(await approving(MANAGER, bot.id))).toBe('review_not_waiting')
   })
 
@@ -454,7 +459,10 @@ describe("the API's review before the bots library", () => {
     await new Promise((resolve) => setTimeout(resolve, 20))
     await updateInLibrary(ANN, bot)
 
-    const refused = await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`, { seen: read.readAt })
+    const refused = await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`, {
+      snapshotId: read.snapshotId,
+      decidedAt: read.review.decidedAt
+    })
 
     expect(refused.status).toBe(409)
     expect(code(refused)).toBe('review_stale')
