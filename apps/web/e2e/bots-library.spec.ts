@@ -154,6 +154,8 @@ for (const language of LANGUAGES) {
       browser,
       page
     }) => {
+      // An admin is made, two bots are marked and one is blocked and given back, in the page of the admin area
+      test.setTimeout(120_000)
       const landing = messages[language].Landing
       const admin = messages[language].AdminBotsLibrary
       const guest = await visitor(browser)
