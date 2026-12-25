@@ -18,8 +18,8 @@ with its tags. How a run uses a source is in [search](./search.md#the-search-run
 - A source a user adds joins the library **anonymously**, unless the user marks it **private**: a private source serves that user's bots alone.
   A source the library already holds is the same entry for the next user who adds it. A feed is read over HTTPS only, under the guards of the
   [data requests](./data-requests.md#the-guards).
-- A source is suggested to other bots only once an admin approves it, or once several bots (three) use it. The user who added it is told when it is
-  approved or rejected.
+- A source is suggested to other bots only once an admin approves it, or once several bots (three) have chosen it: **a copy of a public bot is no choice** (it took what its original chose), so a bot and its copies count as one. A source that the user of a copy adds to it by hand does not count either (the copy cannot be told from a bot made by hand once it is changed). The user who added it is told when it is
+  approved or rejected. **The name that a user typed is shown to others only once an admin approves the source:** until then every other user sees the site of its address (I-206), in the library and wherever a source is suggested; its own user sees their name for it.
 - A bot keeps its own set of sources, and its own preferences of outlets: blocked and preferred.
 - A user may mark any source of a bot **private**, and take the mark off ([below](#a-private-source-of-a-bot)). **Only that mark makes a source private on a bot;** the approval of an admin decides only whether an entry is suggested to others and joins the library, and does not decide what a bot's public page shows or its copy takes (I-201).
 - In the cabinet a bot's user chooses them, searching the library by words and tags, or adds their own: a **feed** is saved in the bot's
@@ -29,7 +29,7 @@ with its tags. How a run uses a source is in [search](./search.md#the-search-run
 ## The admins
 
 The admins keep the sources, the feeds and their tags, review the sources that wait for approval, and keep the outlets
-([administration](./administration.md#the-library-of-sources)). An admin may approve or reject any entry again, and an entry the library suggests is one that is approved, or that several bots use, and not a feed that stopped answering.
+([administration](./administration.md#the-library-of-sources)). An admin may approve or reject any entry again, and an entry the library suggests is one that is approved, or that three bots chose (the copies of public bots are not counted), and not a feed that stopped answering. The page counts every bot that uses an entry, the copies too, and a source that only a copy shares with its user's bot does not become private with the bot's mark.
 
 ## A private source of a bot
 

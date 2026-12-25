@@ -37,21 +37,22 @@ import {
   type BotLibrary,
   type BotLibraryFailure
 } from '../application/bot-library.js'
+import { shownNameOf } from '../application/public-sources.js'
 import type { LibraryEntry } from '../domain/library-entry.js'
 
-/** An entry as a user sees it: who added it is never told, only that it is theirs. */
-const sourceOf = (
-  userId: string,
-  { id, kind, address, name, tags, feedState, addedBy, visibility }: LibraryEntry
-): LibrarySource => ({
-  id,
-  kind,
-  address,
-  name,
-  ...(tags && { tags: { ...tags, topics: [...tags.topics] } }),
-  dead: feedState === FEED_STATE.Dead,
-  ...(addedBy === userId && { own: visibility })
-})
+/** An entry as a user sees it: who added it is never told, only that it is theirs, and a name typed by another user only once an admin approved it (I-206). */
+const sourceOf = (userId: string, entry: LibraryEntry): LibrarySource => {
+  const { id, kind, address, tags, feedState, addedBy, visibility } = entry
+  return {
+    id,
+    kind,
+    address,
+    name: shownNameOf(entry, userId),
+    ...(tags && { tags: { ...tags, topics: [...tags.topics] } }),
+    dead: feedState === FEED_STATE.Dead,
+    ...(addedBy === userId && { own: visibility })
+  }
+}
 
 /** The HTTP error of a source that was not added or taken. */
 function refusalOf(failure: BotLibraryFailure): Error {

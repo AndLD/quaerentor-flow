@@ -8,7 +8,7 @@ import {
   type LibraryVisibility
 } from '@quaerentor/kernel'
 
-/** An entry of the shared library, with the number of bots that use it. */
+/** An entry of the shared library, with the number of bots that use it and of those that chose it. */
 export interface LibraryEntry {
   readonly id: string
   readonly kind: LibraryKind
@@ -20,10 +20,13 @@ export interface LibraryEntry {
   readonly tags: LibraryTags | null
   readonly feedState: FeedState | null
   readonly failedChecks: number
+  /** Every bot that uses it, the copies of public bots too: what a source's privacy and the admin's pages ask for. */
   readonly botsUsing: number
+  /** The bots that use it and are not copies of a public bot (I-206): the number the suggestions go by. */
+  readonly botsChosen: number
 }
 
-/** The bots that must use a pending entry before it is suggested to others (product: several bots). */
+/** The bots, not counting copies, that must have chosen a pending entry before it is suggested to others (product: several bots). */
 export const SUGGESTED_AFTER_BOTS = 3
 
 /** The checks in a row a feed may miss before it is marked dead. */
@@ -40,13 +43,13 @@ export function isUsableBy(entry: LibraryEntry, userId: string): boolean {
 }
 
 /**
- * Whether an entry is suggested to every bot: approved by an admin, or pending and used by several bots; never a private or a rejected one,
+ * Whether an entry is suggested to every bot: approved by an admin, or pending and chosen by several bots (a copy of a public bot is not a choice); never a private or a rejected one,
  * nor a feed the check marked dead.
  */
 export function isSuggested(entry: LibraryEntry): boolean {
   if (entry.feedState === FEED_STATE.Dead) return false
   if (entry.visibility === LIBRARY_VISIBILITY.Approved) return true
-  return entry.visibility === LIBRARY_VISIBILITY.Pending && entry.botsUsing >= SUGGESTED_AFTER_BOTS
+  return entry.visibility === LIBRARY_VISIBILITY.Pending && entry.botsChosen >= SUGGESTED_AFTER_BOTS
 }
 
 /** The visibility of an entry a user adds: private when they ask, else pending until an admin reviews it. */
