@@ -33,5 +33,6 @@ the `Reported:` line of the issue that holds it.
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-194](./I-194.md) | Close the pictures of a bot to the public the moment it is not in the bots library | Unclassified | C2 | 2 | ⬜ | — |
+| [I-193](./I-193.md) | Show the whole configuration of a public bot on its page, and copy the same: all but its secrets' values, channels, private sources and history | Unclassified | C3 | 8 | ⬜ | — |
 | [I-195](./I-195.md) | Drive the page that publishes a bot by end-to-end tests, as a user does it | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
