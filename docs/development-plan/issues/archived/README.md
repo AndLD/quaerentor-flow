@@ -185,4 +185,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-198](./I-198.md) | Limit how often one address may open the pages of the bots library | Unclassified | 2 | — |
 | [I-199](./I-199.md) | Publish a bot to the library as a snapshot, which changes only when its user presses "Update in the library" | Unclassified | 8 | — |
 | [I-200](./I-200.md) | Tell the author when an admin promotes their bot or chooses it for the landing page | Unclassified | 2 | — |
+| [I-193](./I-193.md) | Show the whole configuration of a public bot on its page, and copy the same: all but its secrets' values, channels, private sources and history | Unclassified | 8 | — |
 <!-- issue-queue:end -->
