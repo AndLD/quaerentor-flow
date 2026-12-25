@@ -2714,9 +2714,14 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** session · **Worker:** `local_3b2a64d6-9fd5-436b-83c6-367447adcc39` (f6-r34-i-207) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
 - **Wave:** row 34
 
-### 2026-12-26 01:14 — decision D2: I-208 to I-211 join `0.2.8` (step 10b, rows 35 and 36), and I-206 counts users
+### 2026-12-26 01:14 — decision D2: I-208 to I-212 join `0.2.8` (step 10b, rows 34 to 36)
 - **By the owner, on 2026-12-26,** after a reading of the bots library that they asked for (the specification against the code, nothing run): the admins are told when a promoted bot or one of the landing page changes (I-208); the run history filters first and then takes the newest (I-209); a source marked private leaves the update that waits (I-210); one update waits at a time, with "Take back the update", and automatic updates need no review (I-211)
-- **I-206 is wider:** the rule of three counts different users and not bots, since a user's own duplicates reached three alone; its worker was told on this day, and changes the issue with the code
+- **I-212, in row 34:** the rule of three counts different users and not bots, since a user's own duplicates reached three alone. It was meant for I-206, whose worker was told while it built; the message was not read before #725 was merged, so it is an issue of its own, given to the same worker
 - **Replaces:** the first of the two points confirmed in I-203 (an automatic update waits for the review), by I-211
 - **Not planned:** six more points of that reading, which stand in the handoff file for after the release
 - **Next step:** row 34 goes on; rows 35 (I-208, I-209, I-210) and 36 (I-211) at the owner's word, then the stop before the cut (10c)
+
+### 2026-12-26 01:15 — step 10b started
+- **Unit:** I-212
+- **Executor:** session · **Worker:** `local_30a4e729-1a7b-4c14-9991-ed63a7ff6176` (f6-r34-i-206) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · continued after I-206, whose code it changes by a few lines (D0, beside the flow's `reuse: never`)
+- **Wave:** row 34
