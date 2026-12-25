@@ -150,7 +150,9 @@ describe('the settings of the review before the bots library (task 25.10)', () =
     expect(
       reviewSettingsSchema.safeParse({
         unpaid: false,
+        unpaidUpdates: false,
         paid: false,
+        paidUpdates: false,
         rules: [rule],
         availableTags: [vip],
         updatedAt: null
@@ -159,7 +161,9 @@ describe('the settings of the review before the bots library (task 25.10)', () =
     expect(
       reviewSettingsSchema.safeParse({
         unpaid: false,
+        unpaidUpdates: false,
         paid: false,
+        paidUpdates: false,
         rules: [{ ...rule, tags: [] }],
         availableTags: [],
         updatedAt: null
