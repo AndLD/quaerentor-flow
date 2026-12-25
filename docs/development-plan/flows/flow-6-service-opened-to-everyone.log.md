@@ -2413,3 +2413,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Chosen by the orchestrator, for the owner to change:** the rest of a bot's texts is shown as typed too, with no search for keys or emails, so that the page and the copy are one; the bot's own channels are taken out by their exact names; the secrets take the place of the secret headers, of which production has none; the checkbox of a source is one with the private entry of the library of sources; about 120 openings of pages in a minute for an address
 - **Map:** two rows before the cut: I-194, I-196, I-197, I-198; then I-193 with I-195, since they need the first. 25 SP in all
 - **Held:** nothing starts before the owner's word
+
+### 2026-12-25 11:24 — decision D2: a bot in the library is a snapshot, updated by a button (I-199)
+- **By the owner, on 2026-12-25:** a change of a public bot is not shown until its user presses a button that updates the published version. They confirmed too that the secrets of I-196 take the place of the secret headers
+- **Replaces:** the rule of 25.10, that a change of an approved bot shows at once and is marked for the admins
+- **Proposed by the orchestrator, to be confirmed by the owner:** the public page shows only the runs made with settings that were published, those of an earlier snapshot marked so; under a review the approved snapshot stays public while an update waits; the snapshot holds the name, the tags, the description and the pictures too
+- **Map:** I-196, I-197, I-198, I-199; then I-193, I-194, I-195, since the page, the copy and the pictures read the snapshot. 33 SP in all
+- **Held:** nothing starts before the owner's word
