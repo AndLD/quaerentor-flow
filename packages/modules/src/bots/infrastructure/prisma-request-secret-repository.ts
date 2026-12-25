@@ -17,6 +17,10 @@ export class PrismaRequestSecretRepository implements RequestSecretRepository {
     return row?.record ?? null
   }
 
+  async delete(botId: string, name: string): Promise<void> {
+    await this.database.requestSecret.deleteMany({ where: { botId, name } })
+  }
+
   async ofBot(botId: string): Promise<StoredRequestSecret[]> {
     const rows = await this.database.requestSecret.findMany({ where: { botId }, orderBy: { name: 'asc' } })
     return rows.map(({ name, record, hint, keyId, updatedAt }) => ({ botId, name, record, hint, keyId, at: updatedAt }))

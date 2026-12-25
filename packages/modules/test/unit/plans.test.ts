@@ -32,6 +32,7 @@ import { usageOf } from '../../src/plans/domain/usage.js'
 import { MemoryBots } from '../support/memory-bots.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
+import { NO_BOT_DRAFTS } from '../support/no-bot-drafts.js'
 
 const FREE = PLANS.free
 const ANN = {
@@ -372,7 +373,7 @@ describe('the bots under the limits of a plan', () => {
         { refusalOf: () => Promise.resolve(null) },
         { now: () => at }
       ),
-      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
       NO_COPIES,
       NO_IMAGES
     )

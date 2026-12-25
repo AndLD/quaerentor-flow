@@ -9,7 +9,7 @@ import {
   type FixedItemKind,
   fixedItemSchema,
   type FixedItemTest,
-  type RequestSecret,
+  secretNamesOf,
   type Weekday
 } from '@quaerentor/contracts'
 import { linesOf } from '@/lib/forms/lines'
@@ -45,10 +45,8 @@ export interface RequestDraft {
   /** One `name=value` a line. */
   readonly query: string
   readonly body: string
-  /** One `Name: value` a line. */
+  /** One `Name: value` a line; a value may hold `{secret:NAME}`. */
   readonly headers: string
-  /** One header's name a line. */
-  readonly secretHeaders: string
 }
 
 export interface ItemDraft {
@@ -107,7 +105,7 @@ export function newField(): FieldDraft {
 }
 
 export function newRequest(id = newIdOf('request')): RequestDraft {
-  return { id, method: API_METHOD.Get, url: '', query: '', body: '', headers: '', secretHeaders: '' }
+  return { id, method: API_METHOD.Get, url: '', query: '', body: '', headers: '' }
 }
 
 export function newItem(topicId: string, kind: FixedItemKind): ItemDraft {
@@ -183,8 +181,7 @@ function itemDraftOf(item: FixedItem, topicId: string): ItemDraft {
       url: request.url,
       query: pairsText(request.query, '='),
       body: pairsText(request.body ?? {}, '='),
-      headers: pairsText(request.headers, ': '),
-      secretHeaders: request.secretHeaders.join('\n')
+      headers: pairsText(request.headers, ': ')
     }))
   }
 }
@@ -230,8 +227,7 @@ export function requestOf(request: RequestDraft): Record<string, unknown> {
     url: request.url.trim(),
     query: pairsOf(request.query, '='),
     ...(request.method === API_METHOD.Post && Object.keys(body).length > 0 && { body }),
-    headers: pairsOf(request.headers, ':'),
-    secretHeaders: linesOf(request.secretHeaders)
+    headers: pairsOf(request.headers, ':')
   }
 }
 
@@ -283,7 +279,6 @@ export const ITEM_PROBLEM = [
   'lookBackHours',
   'url',
   'headers',
-  'secretHeaders',
   'body',
   'requests',
   'fields',
@@ -318,28 +313,63 @@ export function itemProblemsOf(items: readonly ItemDraft[]): ItemProblems {
   return problems
 }
 
-/** The name of a saved secret header, as the API lists it. */
-export const secretNameOf = (itemId: string, requestId: string, header: string): string =>
-  `${itemId}/${requestId}/${header.toLowerCase()}`
-
-/** The values typed for the secret headers of an item's requests, by `<request>/<header>`. */
+/** The values typed for the secrets of the bot's requests, by their names; they stay in the page's memory, for the tests. */
 export type SecretValues = Readonly<Record<string, string>>
 
-/** The secrets to save for an item: those typed for a header that a request still names. */
-export function secretsOf(item: ItemDraft, typed: SecretValues): RequestSecret[] {
-  return item.requests.flatMap((request) =>
-    linesOf(request.secretHeaders).flatMap((header) => {
-      const value = typed[secretNameOf(item.key, request.id, header)]?.trim() ?? ''
-      return value === '' ? [] : [{ itemId: item.saved?.id ?? item.key, requestId: request.id, header, value }]
-    })
+/** The names of the secrets that a request uses in the parts that the form shows (the body counts for a POST alone), each once. */
+export function secretNamesOfRequestDraft(request: RequestDraft): string[] {
+  const parts = [
+    request.url,
+    request.query,
+    request.headers,
+    ...(request.method === API_METHOD.Post ? [request.body] : [])
+  ]
+  return [...new Set(parts.flatMap(secretNamesOf))]
+}
+
+/** The names of the secrets that the requests of an item use, each once; none for an item filled by a search. */
+export const secretNamesOfItem = (item: ItemDraft): string[] =>
+  item.kind === FIXED_ITEM_KIND.Api ? [...new Set(item.requests.flatMap(secretNamesOfRequestDraft))] : []
+
+/** A request of the form that uses a secret: its topic's name, and the numbers of its item in the topic and of the request in the item. */
+export interface SecretUseOnPage {
+  readonly name: string
+  readonly topic: string
+  readonly item: number
+  readonly request: number
+}
+
+/** The uses of the secrets in the items of the form, as the form numbers them: the items of each topic from 1, and the requests of each item. */
+export function secretUsesOfItems(
+  topics: readonly { readonly id: string; readonly name: string }[],
+  items: readonly ItemDraft[]
+): SecretUseOnPage[] {
+  return topics.flatMap((topic) =>
+    items
+      .filter((item) => item.topicId === topic.id)
+      .flatMap((item, itemIndex) =>
+        item.kind === FIXED_ITEM_KIND.Api
+          ? item.requests.flatMap((request, requestIndex) =>
+              secretNamesOfRequestDraft(request).map((name) => ({
+                name,
+                topic: topic.name,
+                item: itemIndex + 1,
+                request: requestIndex + 1
+              }))
+            )
+          : []
+      )
   )
 }
 
-/** What the test of an item sends: its requests, its fields and the keys typed. */
+/** What the test of an item sends: its requests, its fields and the values typed for the secrets they use. */
 export function testOf(item: ItemDraft, typed: SecretValues): Record<keyof FixedItemTest, unknown> {
   return {
     requests: item.requests.map(requestOf),
     fields: item.fields.filter((field) => field.name.trim() !== '').map((field) => fieldOf(field, item)),
-    secrets: secretsOf(item, typed).map(({ requestId, header, value }) => ({ requestId, header, value }))
+    secrets: secretNamesOfItem(item).flatMap((name) => {
+      const value = typed[name]?.trim() ?? ''
+      return value === '' ? [] : [{ name, value }]
+    })
   }
 }

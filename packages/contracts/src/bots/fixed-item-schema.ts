@@ -14,6 +14,7 @@ import {
   refuseRepeats,
   text,
   variablesAreDates,
+  variablesAreKnown,
   withDatesOfExample
 } from './schema-parts.js'
 
@@ -28,10 +29,37 @@ const whole = z.number().int('must be a whole number')
 /** A text whose variables are all dates with a format, such as `{date:yyyyMMdd}`. */
 const withDates = z.string().superRefine(variablesAreDates)
 
-/** An address with its variables, which, once they are replaced, is HTTPS. */
-const address = withDates.superRefine((value, context) => {
+/** A text of a data request, whose variables are dates or the secrets of the bot, such as `{secret:API_KEY}` (I-196). */
+const withVariables = z.string().superRefine(variablesAreKnown)
+
+/** Refuses an address that is not HTTPS once its variables are replaced. */
+function isHttps(value: string, context: z.RefinementCtx): void {
   if (!URL.canParse(withDatesOfExample(value)) || new URL(withDatesOfExample(value)).protocol !== 'https:') {
     context.addIssue({ code: 'custom', message: 'must be an HTTPS address' })
+  }
+}
+
+/** An address with its variables, which, once they are replaced, is HTTPS. */
+const address = withDates.superRefine(isHttps)
+
+/** What stands for a secret while an address is parsed to see where it lands: a word no host of the service's users is made of. */
+const MARKER = 'zzsecretmarkerzz'
+
+/**
+ * The address of a request: its variables may be secrets too, but not where the address puts its host or its credentials, which the logs and the
+ * admin area name (the domains that the users' requests call). The address is read as the URL parser reads it, with a marker in the place of
+ * each secret, so that no way of writing the scheme or the slashes hides one there.
+ */
+const requestAddress = withVariables.superRefine(isHttps).superRefine((value, context) => {
+  const marked = withDatesOfExample(value.replace(/\{secret:[^{}]*\}/g, MARKER))
+  const parsed = URL.parse(marked)
+  const inAuthority =
+    parsed !== null && `${parsed.hostname}\n${parsed.username}\n${parsed.password}`.toLowerCase().includes(MARKER)
+  if (value.includes('{secret:') && (inAuthority || !/^https:\/\/[^/\\\s]/i.test(value))) {
+    context.addIssue({
+      code: 'custom',
+      message: 'must not hold a {secret:NAME} in its host, and must start with https://'
+    })
   }
 })
 
@@ -102,11 +130,8 @@ export const headerName = z
   .regex(/^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,64}$/, 'must be a header name of letters, digits and -')
   .refine((name) => !RESERVED_HEADERS.has(name.toLowerCase()), 'is a header the service sets itself')
 
-/** A header's value: one line of visible characters. */
-const headerValue = z
-  .string()
-  .max(1000, 'must be at most 1000 characters')
-  .regex(/^[^\r\n\0]*$/, 'must be one line')
+/** A header's value: one line of visible characters, whose variables may be dates or secrets. */
+const headerValue = withVariables.max(1000, 'must be at most 1000 characters').regex(/^[^\r\n\0]*$/, 'must be one line')
 
 export const apiFieldSchema = z.discriminatedUnion('type', [
   z.strictObject({ ...fieldBase, ...apiShape, ...numberShape }),
@@ -118,12 +143,11 @@ export const requestSchema = z
   .strictObject({
     id: id.default('main'),
     method: z.enum(API_METHOD).default(API_METHOD.Get),
-    url: address,
-    query: z.record(z.string(), withDates).default({}),
-    body: z.record(z.string(), withDates).optional(),
-    headers: z.record(z.string(), headerValue).default({}),
-    /** The headers whose values are the user's keys: kept encrypted beside the bot, never in its configuration (11.10). */
-    secretHeaders: z.array(headerName).default([])
+    url: requestAddress,
+    query: z.record(z.string(), withVariables).default({}),
+    body: z.record(z.string(), withVariables).optional(),
+    /** The values of the headers may hold `{secret:NAME}`: a key is kept by its name apart from the configuration, never in it (I-196). */
+    headers: z.record(z.string(), headerValue).default({})
   })
   .superRefine((request, context) => {
     for (const name of Object.keys(request.headers)) {
@@ -131,7 +155,7 @@ export const requestSchema = z
         context.addIssue({ code: 'custom', path: ['headers', name], message: issue.message })
       }
     }
-    const names = [...Object.keys(request.headers), ...request.secretHeaders].map((name) => name.toLowerCase())
+    const names = Object.keys(request.headers).map((name) => name.toLowerCase())
     names.forEach((name, index) => {
       if (names.indexOf(name) !== index) {
         context.addIssue({ code: 'custom', path: ['headers'], message: `repeats the header "${name}"` })

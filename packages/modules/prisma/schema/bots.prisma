@@ -94,11 +94,11 @@ model BotSecret {
   @@map("bot_secrets")
 }
 
-/// A header of a fixed item's data request that holds one of the user's keys, encrypted by record 0008: only the runners open it.
+/// A secret of a bot's data requests, which a request writes as `{secret:NAME}`, encrypted by record 0008: only the runners open it (task I-196).
 model RequestSecret {
   botId     String   @map("bot_id") @db.Uuid
   bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
-  /// The fixed item, its request and the header: `<item>/<request>/<header>`, the header in lower case
+  /// Its name, letters, digits and underscores. A row of the older form, `<item>/<request>/<header>`, is not read
   name      String
   /// The envelope: format version, algorithm id, key id and the sealed value
   record    String

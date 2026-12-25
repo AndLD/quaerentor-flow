@@ -3,6 +3,8 @@ import type { HighlightKind, TextSegment } from './post-writing.js'
 
 /** A variable of a fixed item's address, query, body or link: `{date:<format>}`, the post's date in the bot's time zone by the format's tokens. */
 const VARIABLE = /\{date:([^{}]*)\}/g
+/** A variable of a data request that is a secret of its bot, `{secret:NAME}` (I-196). */
+const REQUEST_VARIABLE = /\{(?:date:([^{}]*)|secret:([^{}]*))\}/g
 /** The tokens of a date's format, longest first so that `yyyy` is not read as two `yy`. */
 const DATE_TOKEN = /yyyy|yy|MM|dd/g
 
@@ -61,6 +63,26 @@ export function withVariables(
 ): string {
   const date = dateOf(at, timeZone)
   return text.replace(VARIABLE, (_variable, format: string) => encode(formatDate(date, format)))
+}
+
+/**
+ * The text of a data request's part with each `{date:<format>}` replaced as above and each `{secret:NAME}` by its value, both passed through
+ * `encode` (an address's escaping). A name that `secrets` has no value for is left as written: the caller has told the user before. The text
+ * is read once, so a value that holds a variable is not replaced again.
+ */
+export function withRequestVariables(
+  text: string,
+  at: Date,
+  timeZone: string,
+  secrets: Readonly<Record<string, string>>,
+  encode: (value: string) => string = (value) => value
+): string {
+  const date = dateOf(at, timeZone)
+  return text.replace(REQUEST_VARIABLE, (variable, format: string | undefined, name: string | undefined) => {
+    if (format !== undefined) return encode(formatDate(date, format))
+    const value = name === undefined ? undefined : secrets[name]
+    return value === undefined ? variable : encode(value)
+  })
 }
 
 /** One step of a JSON path: a member of an object, or an element of an array. */

@@ -117,6 +117,29 @@ describe('the guards of the data requests before a connection', () => {
     ])
   })
 
+  it('sends neither the headers nor the body to another origin, also after a 307 that keeps a POST, and guards the address as it was filled (I-196)', async () => {
+    const fetcher = new ScriptedFetcher({
+      'https://a.example/x?key=k-1': { status: 307, location: 'https://b.example/y' },
+      'https://b.example/y': { status: 200, body: 'ok' }
+    })
+    await requestsOf(fetcher).fetch({
+      method: 'POST',
+      url: 'https://a.example/x?key=k-1',
+      headers: { 'x-key': 'k-1' },
+      body: { key: 'k-1' }
+    })
+    expect(fetcher.steps.map(({ method, url, headers, body }) => [method, url.href, headers, body])).toEqual([
+      ['POST', 'https://a.example/x?key=k-1', { 'x-key': 'k-1' }, '{"key":"k-1"}'],
+      ['POST', 'https://b.example/y', {}, undefined]
+    ])
+    // The address with its secret in is the one the block list and the scheme are applied to
+    const blocked = new ScriptedFetcher({})
+    await expect(
+      requestsOf(blocked, ['a.example']).fetch({ method: 'GET', url: 'https://a.example/k-1', headers: {} })
+    ).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.BlockedDomain })
+    expect(blocked.steps).toEqual([])
+  })
+
   it('fails a request whose answer is not 2xx or whose address cannot be read, without telling the admins', async () => {
     const requests = requestsOf(new ScriptedFetcher({}))
     await expect(requests.fetch({ method: 'GET', url: 'https://a.example/none', headers: {} })).rejects.toThrow(
