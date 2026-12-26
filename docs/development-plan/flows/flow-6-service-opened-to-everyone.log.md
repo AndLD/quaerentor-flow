@@ -3080,3 +3080,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Usage:** 5-hour 54% (resets 2026-12-26T19:50:00Z) · weekly 95% (resets 2026-12-29T07:00:00Z), of account 1; row 39 took 7% of the week in its first 35 minutes
 - **The owner's words of 2026-12-26 stay:** `0.2.9` is cut and released without another word (the entry of 16:59)
 - **Next step:** I-217, and what is left of 26.2, 26.3 and 26.4, by the section "To go on from here" of the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+
+### 2026-12-26 18:02 — decision D2: I-218 joins `0.2.9` (step 10d, row 39)
+- **By the owner, on 2026-12-26:** "Add it to 0.2.9", after the finding of I-216's review was told to them: an old version shows an admin the address of a feed that was made private later and then removed
+- **Choice of the orchestrator:** a source is private in the whole history when any version kept it private, one made public again too; 1 SP; in row 39, not started, for the next orchestrator as I-217 is. The step holds 55 SP
