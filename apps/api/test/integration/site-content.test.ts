@@ -155,7 +155,7 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
       expect((await put({ 'Landing.how.title': { en: refused } })).status).toBe(400)
     }
     expect((await put({ 'Landing.how.title': {} })).status).toBe(400)
-    expect((await put({ 'Landing.how.title': { de: 'Nein' } })).status).toBe(400)
+    expect((await put({ 'Landing.how.title': { xx: 'Nein' } })).status).toBe(400)
     expect((await put({ 'not a key': { en: 'x' } })).status).toBe(400)
     expect((await put({})).status).toBe(200)
   })

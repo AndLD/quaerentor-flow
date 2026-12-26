@@ -44,9 +44,15 @@ const FILES: Readonly<Record<LegalDocument, Readonly<Partial<Record<Locale, unkn
 /** Checks a content file's data; a malformed text fails the unit test and the build, never the page. */
 export const parseLegalContent = (raw: unknown): LegalContent => legalContentSchema.parse(raw)
 
+/** The text of a legal page that a language has of its own in `src/content/legal`; none for a language that has not written it, which shows English. */
+export const ownLegalContent = (document: LegalDocument, locale: Locale): LegalContent | undefined => {
+  const raw = contentOf(locale)?.legal[document] ?? FILES[document][locale]
+  return raw === undefined ? undefined : parseLegalContent(raw)
+}
+
 /** The text of a legal page in a language, from `src/content/legal`: the first version of the page, which a pull request edits together with the version in the contracts. */
 export const legalContent = (document: LegalDocument, locale: Locale): LegalContent =>
-  parseLegalContent(contentOf(locale)?.legal[document] ?? FILES[document][locale] ?? FILES[document].en)
+  ownLegalContent(document, locale) ?? parseLegalContent(FILES[document].en)
 
 /** The first version of a page, from its content file: what shows while no admin has published another, and when the API does not answer. */
 export const firstLegalView = (document: LegalDocument, locale: Locale): LegalView => {

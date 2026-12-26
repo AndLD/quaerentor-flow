@@ -5,7 +5,7 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { LegalVersionList } from './legal-version-list'
 import { PublishLegalForm } from './publish-legal-form'
 
-/** The text in force of a page, in both languages, which the editor of a new version starts from. */
+/** The text in force of a page, in each language that has one of its own, which the editor of a new version starts from. */
 export interface LegalInForce {
   readonly document: LegalDocument
   readonly texts: LegalTexts

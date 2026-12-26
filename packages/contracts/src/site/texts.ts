@@ -5,7 +5,7 @@ import { publicIntroVideoSchema } from './intro-videos.js'
 // The words of the website that an admin edits (task 14.10): the texts of the landing page and of the social project's page, the questions and
 // answers, and the testimonials, in both languages. What an admin has not set shows the texts the web app ships with; nothing here names them.
 
-export { SITE_LANGUAGES, type SiteLanguage } from './languages.js'
+export { ASKED_SITE_LANGUAGES, OPTIONAL_SITE_LANGUAGES, SITE_LANGUAGES, type SiteLanguage } from './languages.js'
 
 /** The groups of texts: each is read and saved as a whole, and the social project's is told only to those who may open that page (task 14.14). */
 export const SITE_TEXT_SCOPE = { Landing: 'landing', SocialProject: 'social-project' } as const
@@ -55,8 +55,15 @@ const messageText = plain(LONGEST_SITE_TEXT).regex(
 
 /** A text in each language that an admin set; a language left out keeps the shipped text. At least one is set. */
 export const siteTextSchema = z
-  .strictObject({ uk: messageText.optional(), en: messageText.optional(), ru: messageText.optional() })
-  .refine((text) => text.uk !== undefined || text.en !== undefined || text.ru !== undefined, 'must set a language')
+  .strictObject({
+    uk: messageText.optional(),
+    en: messageText.optional(),
+    ru: messageText.optional(),
+    fr: messageText.optional(),
+    de: messageText.optional(),
+    pl: messageText.optional()
+  })
+  .refine((text) => Object.keys(text).length > 0, 'must set a language')
 
 /** The texts an admin set, by message key; a key that is not here shows the shipped text. */
 export const siteTextsSchema = z.record(siteTextKeySchema, siteTextSchema)
@@ -65,13 +72,30 @@ export const siteTextsSchema = z.record(siteTextKeySchema, siteTextSchema)
 export const LONGEST_SITE_LIST = 30
 
 /**
- * A text of a list in each language: Ukrainian and English are always set, and Russian only where an admin has written it, because the lists
- * saved before the third language have none (I-91): a page in Russian shows such an entry in the language that it has, never an empty one.
+ * A text of a list in each language: Ukrainian and English are always set, and the others only where an admin has written them, because the lists
+ * saved before them have none (I-91, 26.5): a page in such a language shows an entry in the one order of the service (`textInLanguage`), never an empty one.
  */
 const perLanguage = (
   longest: number
-): z.ZodObject<{ uk: z.ZodString; en: z.ZodString; ru: z.ZodOptional<z.ZodString> }, z.core.$strict> =>
-  z.strictObject({ uk: plain(longest), en: plain(longest), ru: plain(longest).optional() })
+): z.ZodObject<
+  {
+    uk: z.ZodString
+    en: z.ZodString
+    ru: z.ZodOptional<z.ZodString>
+    fr: z.ZodOptional<z.ZodString>
+    de: z.ZodOptional<z.ZodString>
+    pl: z.ZodOptional<z.ZodString>
+  },
+  z.core.$strict
+> =>
+  z.strictObject({
+    uk: plain(longest),
+    en: plain(longest),
+    ru: plain(longest).optional(),
+    fr: plain(longest).optional(),
+    de: plain(longest).optional(),
+    pl: plain(longest).optional()
+  })
 
 /** A question and its answer, in each language. */
 export const siteQuestionSchema = z.strictObject({ question: perLanguage(300), answer: perLanguage(LONGEST_SITE_TEXT) })

@@ -2,15 +2,17 @@ import {
   type LegalAcceptance,
   type LegalDocument,
   type LegalNotice,
+  type LegalTexts,
   LEGAL_VERSIONS,
   SESSION_COOKIE,
+  SITE_LANGUAGES,
   textInLanguage
 } from '@quaerentor/contracts'
 import { cookies } from 'next/headers'
 import { readWebEnvironment } from '@/environment'
 import type { Locale } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
-import { firstLegalView, type LegalView } from './legal-content'
+import { firstLegalView, type LegalView, ownLegalContent } from './legal-content'
 
 /** What the page says when the API does not answer: no owner, so that it says the service is not open yet. */
 const UNKNOWN: LegalNotice = { owner: null, versions: LEGAL_VERSIONS }
@@ -64,4 +66,35 @@ export async function readLegalPage(document: LegalDocument, locale: Locale): Pr
     // The first version stands in
   }
   return firstLegalView(document, locale)
+}
+
+/**
+ * The texts of a page in force, each language's own: what the admin area's editor of a new version starts from (task 26.5). A language that has no
+ * text of its own is left out, so that the editor starts it empty and a new version never stores one language's words as another's: the text that a
+ * page shows for it is the fallback of the service, which is not its own.
+ */
+export async function readLegalTextsInForce(document: LegalDocument): Promise<LegalTexts> {
+  try {
+    const api = createApiClient({ baseUrl: readWebEnvironment().API_URL, cache: 'no-store' })
+    const { data } = await api.GET('/legal/{document}', { params: { path: { document } } })
+    if (data?.texts) return data.texts
+  } catch {
+    // The first version stands in
+  }
+  return firstLegalTexts(document)
+}
+
+/** The first version's texts, from the content files: those that each language has written. */
+function firstLegalTexts(document: LegalDocument): LegalTexts {
+  const own = (locale: Locale): LegalTexts['uk'] | undefined => {
+    const content = ownLegalContent(document, locale)
+    return content === undefined ? undefined : { title: content.title, lead: content.lead, sections: content.sections }
+  }
+  // Ukrainian and English are always written, so the object holds the two that the type asks for
+  return Object.fromEntries(
+    SITE_LANGUAGES.flatMap((locale) => {
+      const text = own(locale)
+      return text === undefined ? [] : [[locale, text] as const]
+    })
+  ) as LegalTexts
 }

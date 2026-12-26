@@ -1,6 +1,8 @@
 'use client'
 
 import {
+  ASKED_SITE_LANGUAGES,
+  type BotLanguage,
   LONGEST_SITE_LIST,
   siteQuestionsSchema,
   SITE_LANGUAGES,
@@ -14,12 +16,13 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
 import { Fold } from '@/components/ui/fold'
 import { Textarea } from '@/components/ui/textarea'
-import { LOCALE_NAMES, localeOf } from '@/i18n/locales'
-import { withoutBlankRussian } from '@/lib/site/in-language'
+import { DEFAULT_LOCALE, LOCALE_NAMES, localeOf, LOCALES } from '@/i18n/locales'
+import { languageTabId, LanguageTabs } from '../language-tabs'
+import { withoutBlankOptional } from '@/lib/site/in-language'
 import { moved } from './move'
 import { useSiteSave } from './use-site-save'
 
-const BLANK: SiteQuestion = { question: { uk: '', en: '', ru: '' }, answer: { uk: '', en: '', ru: '' } }
+const BLANK: SiteQuestion = { question: { uk: '', en: '' }, answer: { uk: '', en: '' } }
 
 /** The question of an entry in the admin's language, else the first language that has one: what a folded entry shows of itself. */
 function headline(entry: SiteQuestion, language: string): string {
@@ -28,14 +31,17 @@ function headline(entry: SiteQuestion, language: string): string {
   return own === '' ? first : own
 }
 
-/** The indexes of the entries whose fields the schema refuses in a body that is to be sent. */
-function refusedEntries(body: unknown): readonly number[] {
+/** The indexes of the entries whose fields the schema refuses in a body that is to be sent, and the first language among the refused fields. */
+function refusedEntries(body: unknown): { readonly entries: readonly number[]; readonly language: BotLanguage | null } {
   const parsed = siteQuestionsSchema.safeParse(body)
-  if (parsed.success) return []
+  if (parsed.success) return { entries: [], language: null }
   const found = parsed.error.issues.flatMap(({ path }) =>
     path[0] === 'entries' && typeof path[1] === 'number' ? [path[1]] : []
   )
-  return [...new Set(found)]
+  const language = parsed.error.issues
+    .map(({ path }) => path[3])
+    .find((name): name is BotLanguage => SITE_LANGUAGES.some((known) => known === name))
+  return { entries: [...new Set(found)], language: language ?? null }
 }
 
 /**
@@ -74,6 +80,12 @@ export function QuestionsEditor({
     const text = headline(entry, language)
     return text === '' ? t('number', { number: index + 1 }) : t('summary', { number: index + 1, text })
   }
+  const [active, setActive] = useState<BotLanguage>(DEFAULT_LOCALE)
+  /** A language is empty when a question or an answer of it is blank in some entry: an optional one then shows another language's text. */
+  const isEmpty = (language: BotLanguage): boolean =>
+    list.some(
+      ({ question, answer }) => (question[language] ?? '').trim() === '' || (answer[language] ?? '').trim() === ''
+    )
   const toggle = (index: number): void => {
     setOpen(open.map((was, at) => (at === index ? !was : was)))
   }
@@ -91,75 +103,90 @@ export function QuestionsEditor({
         event.preventDefault()
         const body = {
           entries: list.map(({ question, answer }) => ({
-            question: withoutBlankRussian(question),
-            answer: withoutBlankRussian(answer)
+            question: withoutBlankOptional(question),
+            answer: withoutBlankOptional(answer)
           }))
         }
         // An entry with a refused field opens, so that the field is seen with the error
         const refused = refusedEntries(body)
-        if (refused.length > 0) setOpen(open.map((was, at) => was || refused.includes(at)))
+        if (refused.entries.length > 0) setOpen(open.map((was, at) => was || refused.entries.includes(at)))
+        // and the tab of the language whose field it is, so that the field is on the screen
+        if (refused.language !== null) setActive(refused.language)
         void form.run(body)
       }}
     >
       <h2 className="text-lg font-semibold">{t('title')}</h2>
       <p className="text-muted-foreground">{stored === null ? t('leadShipped') : t('lead')}</p>
-      {list.map((entry, index) => (
-        <Fold
-          key={index}
-          title={titleOf(entry, index)}
-          opened={open[index] === true}
-          onToggle={() => {
-            toggle(index)
-          }}
-          actions={
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={index === 0}
-                onClick={() => {
-                  place(moved(list, index, -1), moved(open, index, -1))
-                }}
-              >
-                {t('up', { number: index + 1 })}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={index === list.length - 1}
-                onClick={() => {
-                  place(moved(list, index, 1), moved(open, index, 1))
-                }}
-              >
-                {t('down', { number: index + 1 })}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  place(
-                    list.filter((_other, at) => at !== index),
-                    open.filter((_was, at) => at !== index)
-                  )
-                }}
-              >
-                {t('remove', { number: index + 1 })}
-              </Button>
-            </div>
-          }
-        >
-          {SITE_LANGUAGES.map((locale) => (
-            <div key={locale} className="grid gap-2">
+      <LanguageTabs
+        editor="questions-panel"
+        languages={LOCALES}
+        active={active}
+        asked={ASKED_SITE_LANGUAGES}
+        isEmpty={isEmpty}
+        onSelect={setActive}
+      />
+      <div
+        id="questions-panel"
+        role="tabpanel"
+        aria-labelledby={languageTabId('questions-panel', active)}
+        className="grid gap-4"
+      >
+        {list.map((entry, index) => (
+          <Fold
+            key={index}
+            title={titleOf(entry, index)}
+            opened={open[index] === true}
+            onToggle={() => {
+              toggle(index)
+            }}
+            actions={
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={index === 0}
+                  onClick={() => {
+                    place(moved(list, index, -1), moved(open, index, -1))
+                  }}
+                >
+                  {t('up', { number: index + 1 })}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={index === list.length - 1}
+                  onClick={() => {
+                    place(moved(list, index, 1), moved(open, index, 1))
+                  }}
+                >
+                  {t('down', { number: index + 1 })}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    place(
+                      list.filter((_other, at) => at !== index),
+                      open.filter((_was, at) => at !== index)
+                    )
+                  }}
+                >
+                  {t('remove', { number: index + 1 })}
+                </Button>
+              </div>
+            }
+          >
+            <div key={active} className="grid gap-2">
               <label className="grid gap-1 text-sm">
-                <span>{t('question', { language: LOCALE_NAMES[locale] })}</span>
+                <span>{t('question', { language: LOCALE_NAMES[active] })}</span>
                 <Textarea
-                  name={`question-${String(index)}-${locale}`}
-                  value={entry.question[locale] ?? ''}
+                  name={`question-${String(index)}-${active}`}
+                  value={entry.question[active] ?? ''}
                   onChange={(event) => {
                     change(
                       list.map((other, at) =>
                         at === index
-                          ? { ...other, question: { ...other.question, [locale]: event.target.value } }
+                          ? { ...other, question: { ...other.question, [active]: event.target.value } }
                           : other
                       )
                     )
@@ -167,23 +194,23 @@ export function QuestionsEditor({
                 />
               </label>
               <label className="grid gap-1 text-sm">
-                <span>{t('answer', { language: LOCALE_NAMES[locale] })}</span>
+                <span>{t('answer', { language: LOCALE_NAMES[active] })}</span>
                 <Textarea
-                  name={`answer-${String(index)}-${locale}`}
-                  value={entry.answer[locale] ?? ''}
+                  name={`answer-${String(index)}-${active}`}
+                  value={entry.answer[active] ?? ''}
                   onChange={(event) => {
                     change(
                       list.map((other, at) =>
-                        at === index ? { ...other, answer: { ...other.answer, [locale]: event.target.value } } : other
+                        at === index ? { ...other, answer: { ...other.answer, [active]: event.target.value } } : other
                       )
                     )
                   }}
                 />
               </label>
             </div>
-          ))}
-        </Fold>
-      ))}
+          </Fold>
+        ))}
+      </div>
       {form.invalid.length > 0 && (
         <p role="alert" className="text-sm text-destructive">
           {t('invalid')}
