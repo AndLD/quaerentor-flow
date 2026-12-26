@@ -2913,3 +2913,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-26 11:35 — decision D0: the worktree of wave 37 cleared
 - **Removed:** 1 of 1, with its local branch `release/0.2.8`, which is merged in `main` and stays on the host. Free space 24.5 GB before, 25.8 GB after
+
+### 2026-12-26 11:46 — decision D2: I-215 joins `0.2.9` (step 10d, row 38)
+- **By the owner, on 2026-12-26:** the text "Bots library" beside the icon in the header of the cabinet and the admin area; the order, the language and the tags of the library in a sidebar; three sources on a bot's page and the rest behind "+ N"
+- **Choice of the orchestrator:** one issue of 3 SP for the three, which are small and of one part of the web; in the current row, so that its words are there before the translations of row 39; in the admin's preview the whole list is open, since an update is approved by it. The step holds 52 SP
