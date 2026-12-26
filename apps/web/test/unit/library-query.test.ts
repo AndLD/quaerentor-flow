@@ -1,5 +1,6 @@
 import { LIBRARY_ORDER } from '@quaerentor/contracts'
 import {
+  chosenCount,
   DEFAULT_ORDER,
   isFiltered,
   libraryHref,
@@ -75,5 +76,12 @@ describe('the choice of a visitor in the address of the bots library (task 25.3)
     expect(searchOf(state)).toEqual({ text: '', tags: ['news'], language: 'en', order: 'likes', page: 1 })
     expect(isFiltered(state)).toBe(true)
     expect(isFiltered(libraryStateOf({ order: 'newest', page: '2' }))).toBe(false)
+  })
+
+  it('counts what the filters hold: the tags, the language and an order that is not the opening one, and not the search or the page (I-215)', () => {
+    expect(chosenCount(libraryStateOf({}))).toBe(0)
+    expect(chosenCount(libraryStateOf({ q: 'kyiv', page: '3' }))).toBe(0)
+    expect(chosenCount(libraryStateOf({ order: DEFAULT_ORDER }))).toBe(0)
+    expect(chosenCount(libraryStateOf({ tag: ['news', 'sport'], language: 'en', order: 'newest' }))).toBe(4)
   })
 })

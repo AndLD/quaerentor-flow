@@ -37,7 +37,7 @@ const botsOf = (token: string): Record<'news' | 'sport' | 'money' | 'private', L
 async function publisher(
   browser: Browser,
   language: AccountLanguage,
-  entry: LibraryEntry & { name: string },
+  entry: LibraryEntry & { name: string; feeds?: readonly string[] },
   publish = true
 ): Promise<string> {
   const context = await browser.newContext()
@@ -45,6 +45,12 @@ async function publisher(
   const account = await createAccount(page.request, language, { label: 'maker' })
   await signInThroughApi(page, account)
   const id = await makeBot(page, language, entry.name)
+  for (const address of entry.feeds ?? []) {
+    const added = await page.request.post(`/api/bots/${id}/sources`, {
+      data: { kind: 'feed', address, name: address, private: false }
+    })
+    expect(added.ok(), `the source ${address} is added`).toBe(true)
+  }
   if (publish) await publishInLibrary(page, id, entry)
   await context.close()
   return id
@@ -54,6 +60,31 @@ const visitor = async (browser: Browser): Promise<Page> => (await browser.newCon
 
 const cardsOf = (page: Page): ReturnType<Page['getByTestId']> => page.getByTestId('bot-card')
 const linkOf = (page: Page): ReturnType<Page['getByTestId']> => page.getByTestId('library-link')
+
+/** The width from which a header has room for words beside its icons (Tailwind's `sm`), and from which the library's filters are a sidebar (`lg`). */
+const SM = 640
+const LG = 1024
+const widthOf = (page: Page): number => page.viewportSize()?.width ?? 0
+
+/** The link to the library says its name beside its icon from `sm` up, and is the icon alone on a phone, where its name is for a screen reader and a tip. */
+async function expectLinkName(page: Page, name: string): Promise<void> {
+  const link = linkOf(page)
+  await expect(link).toHaveAttribute('aria-label', name)
+  await expect(link).toHaveAttribute('title', name)
+  await expect(link).toHaveText(widthOf(page) < SM ? '' : name, { useInnerText: true })
+}
+
+/**
+ * The filters of the page (I-215): the sidebar from `lg` up, else the one line "Filters", which is folded at first and which this opens. Taken again
+ * before each choice, since how it was left is part of what is tried: a choice does not fold what the visitor opened.
+ */
+async function filtersOf(page: Page): Promise<ReturnType<Page['getByTestId']>> {
+  if (widthOf(page) >= LG) return page.getByTestId('library-filters')
+  const folded = page.getByTestId('library-filters-folded')
+  if (!(await folded.evaluate((details) => (details as HTMLDetailsElement).open)))
+    await folded.locator('summary').click()
+  return folded
+}
 
 /** Where the page stands: no sideways scroll, and on a phone everything is large enough to press and nothing lies under another. */
 async function expectFits(page: Page, where: string): Promise<void> {
@@ -115,8 +146,7 @@ for (const language of LANGUAGES) {
         await guest.goto(path)
         const link = linkOf(guest)
         await expect(link).toHaveAttribute('href', address)
-        await expect(link).toHaveAttribute('aria-label', text.link)
-        await expect(link).toHaveAttribute('title', text.link)
+        await expectLinkName(guest, text.link)
         await expectFits(guest, path)
       }
       await guest.goto(`/${language}`)
@@ -125,6 +155,79 @@ for (const language of LANGUAGES) {
           .getByRole('region', { name: messages[language].Landing.more.title })
           .getByRole('link', { name: messages[language].Landing.more.library.title })
       ).toHaveAttribute('href', address)
+    })
+
+    test('folds the filters into one line on a phone, which opens the same choices and stays open after a choice (I-215)', async ({
+      browser
+    }) => {
+      const page = await (await browser.newContext({ viewport: { width: 360, height: 800 } })).newPage()
+
+      await page.goto(`${address}?q=${token}`)
+      const folded = page.getByTestId('library-filters-folded')
+      await expect(folded).toBeVisible()
+      await expect(page.getByTestId('library-filters')).toBeHidden()
+      await expect(folded).not.toHaveJSProperty('open', true)
+      await expect(cardsOf(page)).toHaveCount(3)
+      await expectFits(page, `${address}?q=${token}`)
+
+      await folded.locator('summary').click()
+      await expect(folded).toHaveJSProperty('open', true)
+      await folded.getByRole('link', { name: new RegExp(`^news-${token}`) }).click()
+      await expect(page).toHaveURL(new RegExp(`tag=news-${token}`))
+      await expect(cardsOf(page)).toHaveCount(2)
+      // What the visitor opened stays open, and the line says how many choices are made
+      await expect(folded).toHaveJSProperty('open', true)
+      await expect(folded.locator('summary')).toContainText('1')
+      await expectFits(page, `${address}?q=${token}&tag=news-${token}`)
+    })
+
+    test('shows a bot’s first three sources and the rest behind "+ N", which rolls the list down and up again, with the rest in the page with no script (I-215)', async ({
+      browser
+    }) => {
+      const fewer = messages[language].PublicBot.settings.sourcesFewer
+      const feeds = [1, 2, 3, 4, 5].map((n) => `https://folded-${String(n)}-${RUN}${language}.example/rss`)
+      const id = await publisher(browser, language, { name: `Folded sources ${RUN}${language}`, feeds })
+      const page = await visitor(browser)
+
+      await page.goto(`${address}/${id}`)
+      const sources = page.getByTestId('public-sources')
+      const toggle = page.getByTestId('public-sources-more').locator('summary')
+      // Every source is in the page, three of them in view
+      await expect(sources.locator('li')).toHaveCount(5)
+      await expect(sources.locator('li').nth(2)).toBeVisible()
+      await expect(sources.locator('li').nth(3)).toBeHidden()
+      await expect(toggle).toHaveText(/^\+ /)
+      await expect(toggle).toHaveCSS('text-decoration-line', 'underline')
+      await expectFits(page, `${address}/${id}`)
+
+      // A press rolls the whole list down, and "Show fewer" under it rolls it up, leaving the visitor at the list
+      await toggle.click()
+      await expect(sources.locator('li').nth(4)).toBeVisible()
+      await expect(toggle).toHaveText(fewer, { useInnerText: true })
+      // The text that closes the list stands under it once the roll is done (the list is the height of its content only then)
+      await expect
+        .poll(async () => {
+          const [lastBox, toggleBox] = [await sources.locator('li').nth(4).boundingBox(), await toggle.boundingBox()]
+          return (lastBox?.y ?? Infinity) + (lastBox?.height ?? 0) <= (toggleBox?.y ?? 0)
+        })
+        .toBe(true)
+      await toggle.click()
+      await expect(sources.locator('li').nth(4)).toBeHidden()
+      await expect(toggle).toHaveText(/^\+ /)
+      await expect(toggle).toBeInViewport()
+
+      // By the keyboard
+      await toggle.focus()
+      await page.keyboard.press('Enter')
+      await expect(sources.locator('li').nth(4)).toBeVisible()
+      await expect(toggle).toBeFocused()
+
+      // With no script the list still rolls down, by the browser's own details
+      const bare = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
+      await bare.goto(`${address}/${id}`)
+      await expect(bare.getByTestId('public-sources').locator('li')).toHaveCount(5)
+      await bare.getByTestId('public-sources-more').locator('summary').click()
+      await expect(bare.getByTestId('public-sources').locator('li').nth(4)).toBeVisible()
     })
 
     test('lists the bots that are public as cards, and no other, with the count, and each card leads to its bot', async ({
@@ -342,30 +445,45 @@ for (const language of LANGUAGES) {
       browser
     }) => {
       const page = await visitor(browser)
-      const filters = page.getByRole('group', { name: text.filters.label })
 
       await page.goto(`${address}?q=${token}`)
-      await filters.getByRole('link', { name: new RegExp(`^news-${token}`) }).click()
+      if (widthOf(page) >= LG) {
+        // The sidebar stands to the left of the cards, and stays in view while the page scrolls
+        const [sidebar, card] = [
+          await page.getByTestId('library-filters').boundingBox(),
+          await cardsOf(page).first().boundingBox()
+        ]
+        expect((sidebar?.x ?? 0) + (sidebar?.width ?? 0)).toBeLessThanOrEqual(card?.x ?? 0)
+        await expect(page.getByTestId('library-filters-folded')).toBeHidden()
+      } else {
+        await expect(page.getByTestId('library-filters-folded')).toBeVisible()
+        await expect(page.getByTestId('library-filters')).toBeHidden()
+        await expect(page.getByTestId('library-filters-folded').locator('summary')).toHaveText(text.filters.label)
+      }
+      await (await filtersOf(page)).getByRole('link', { name: new RegExp(`^news-${token}`) }).click()
       await expect(page).toHaveURL(new RegExp(`tag=news-${token}`))
       await expect(cardsOf(page)).toHaveCount(2)
 
-      await filters.getByRole('link', { name: new RegExp(`^sport-${token}`) }).click()
+      await (await filtersOf(page)).getByRole('link', { name: new RegExp(`^sport-${token}`) }).click()
       await expect(cardsOf(page)).toHaveCount(1)
       await expect(cardsOf(page)).toContainText(bots.sport.name)
 
-      await filters.getByRole('link', { name: new RegExp(`^news-${token}`) }).click()
+      await (await filtersOf(page)).getByRole('link', { name: new RegExp(`^news-${token}`) }).click()
       await expect(page).not.toHaveURL(new RegExp(`tag=news-${token}`))
       await expect(cardsOf(page)).toHaveCount(1)
 
-      await filters.getByRole('link', { name: 'English' }).click()
+      await (await filtersOf(page)).getByRole('link', { name: 'English' }).click()
       await expect(page).toHaveURL(/language=en/)
       await expect(cardsOf(page)).toHaveCount(1)
-      await filters.getByRole('link', { name: text.filters.anyLanguage }).click()
+      await (await filtersOf(page)).getByRole('link', { name: text.filters.anyLanguage }).click()
       await expect(page).not.toHaveURL(/language=/)
 
-      await filters.getByRole('link', { name: text.order.newest }).click()
+      await (await filtersOf(page)).getByRole('link', { name: text.order.newest }).click()
       await expect(page).toHaveURL(/order=newest/)
-      await expect(filters.getByRole('link', { name: text.order.newest })).toHaveAttribute('aria-current', 'true')
+      await expect((await filtersOf(page)).getByRole('link', { name: text.order.newest })).toHaveAttribute(
+        'aria-current',
+        'true'
+      )
       // The newest first: the bot published last is the first card
       await page.goto(`${address}?q=${token}&order=newest`)
       await expect(cardsOf(page).first()).toContainText(bots.money.name)
@@ -401,8 +519,7 @@ for (const language of LANGUAGES) {
         await page.goto(`/${language}/${area}`)
         const link = linkOf(page)
         await expect(link).toHaveAttribute('href', address)
-        await expect(link).toHaveAttribute('aria-label', text.link)
-        await expect(link).toHaveAttribute('title', text.link)
+        await expectLinkName(page, text.link)
         const [linkBox, languageBox] = await Promise.all([
           link.boundingBox(),
           page.getByRole('combobox').first().boundingBox()

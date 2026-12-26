@@ -116,7 +116,7 @@ export function PublicBotView({
           )}
         </div>
       </header>
-      <section aria-labelledby="public-bot-about" className="grid gap-2">
+      <section aria-labelledby="public-bot-about" className="grid grid-cols-[minmax(0,1fr)] gap-2">
         <h2 id="public-bot-about" className="text-xl font-semibold">
           {t('about.title')}
         </h2>

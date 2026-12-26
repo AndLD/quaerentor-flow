@@ -301,3 +301,27 @@
   background-clip: text;
   color: transparent;
 }
+
+/* A native `details` that rolls down and up (I-215): its rest list sits above the text that opens and closes it, which stays below the list, where the
+   press was and where the focus is. A browser without `::details-content` ignores the whole block and shows the same two states with no movement; one
+   whose reader asks for less motion gets no movement either. */
+.roll-details {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roll-details {
+    interpolate-size: allow-keywords;
+  }
+  .roll-details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.25s ease,
+      content-visibility 0.25s allow-discrete;
+  }
+  .roll-details[open]::details-content {
+    block-size: auto;
+  }
+}

@@ -514,4 +514,66 @@ describe('the whole configuration of a public bot (I-193)', () => {
       expect(screen.queryByTestId(id)).toBeNull()
     }
   })
+
+  describe('the sources, folded after the third (I-215)', () => {
+    const sourcesOf = (count: number): PublicBot['settings']['sources'] =>
+      Array.from({ length: count }, (_, n) => ({
+        kind: 'feed' as const,
+        address: `https://news.example/${String(n + 1)}/rss`,
+        name: `Source ${String(n + 1)}`,
+        found: false
+      }))
+    const withSources = (count: number): PublicBot => ({
+      ...BOT,
+      settings: { ...BOT.settings, sources: sourcesOf(count) }
+    })
+
+    it.each([0, 1, 3])('shows %i sources with nothing to press', (count) => {
+      renderIn('en', <PublicBotView bot={withSources(count)} runs={[]} />)
+
+      expect(screen.queryByTestId('public-sources-more')).not.toBeInTheDocument()
+      expect(screen.queryByText(/^\+ \d/)).not.toBeInTheDocument()
+      expect(screen.queryAllByText(/^Source \d$/)).toHaveLength(count)
+    })
+
+    it('shows the first three and the rest behind the underlined "+ 1 more source" for four sources', () => {
+      renderIn('en', <PublicBotView bot={withSources(4)} runs={[]} />)
+
+      const more = screen.getByTestId('public-sources-more')
+      expect(more.tagName).toBe('DETAILS')
+      expect(more).not.toHaveAttribute('open')
+      const toggle = within(more).getByText('+ 1 more source')
+      expect(toggle.closest('summary')).toHaveClass('underline', 'cursor-pointer')
+      // The hidden one is in the page, for a search engine and a browser with no script
+      expect(within(more).getByText('Source 4')).toBeInTheDocument()
+      expect(within(screen.getByTestId('public-sources')).getAllByText(/^Source \d$/)).toHaveLength(4)
+      expect(within(more).queryByText('Source 3')).not.toBeInTheDocument()
+    })
+
+    it('counts the hidden ones in words, and offers "Show fewer" in its place once opened', () => {
+      renderIn('en', <PublicBotView bot={withSources(12)} runs={[]} />)
+
+      const more = screen.getByTestId('public-sources-more')
+      const summary = within(more).getByText('+ 9 more sources').closest('summary')
+      expect(within(more).getAllByText(/^Source \d+$/)).toHaveLength(9)
+      expect(within(summary as HTMLElement).getByText('Show fewer')).toBeInTheDocument()
+      // The press is the browser's own: the same text, below the list, closes it
+      fireEvent.click(summary as HTMLElement)
+      expect(more).toHaveAttribute('open')
+    })
+
+    it.each([
+      ['uk', 4, '+ ще 1 джерело'],
+      ['uk', 6, '+ ще 3 джерела'],
+      ['uk', 12, '+ ще 9 джерел'],
+      ['ru', 4, '+ ещё 1 источник'],
+      ['ru', 6, '+ ещё 3 источника'],
+      ['ru', 12, '+ ещё 9 источников'],
+      ['ru', 24, '+ ещё 21 источник']
+    ] as const)('says it in the plural forms of %s: %i sources, %s', (locale, count, text) => {
+      renderIn(locale, <PublicBotView bot={withSources(count)} runs={[]} />)
+
+      expect(within(screen.getByTestId('public-sources-more')).getByText(text)).toBeInTheDocument()
+    })
+  })
 })

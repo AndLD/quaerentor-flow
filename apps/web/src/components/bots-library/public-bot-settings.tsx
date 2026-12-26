@@ -4,6 +4,7 @@ import type { JSX } from 'react'
 import { Fold, TypedAddress } from './public-bot-fold'
 import { PublicFixedItems, PublicSecrets } from './public-bot-requests'
 import { PublicSearchSources } from './public-bot-sources'
+import { PublicSourceList } from './public-source-list'
 
 type Settings = PublicBot['settings']
 type Template = Settings['templates'][number]['template']
@@ -215,16 +216,7 @@ export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Ele
         {sources.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('sourcesNone')}</p>
         ) : (
-          <ul className="grid gap-2">
-            {sources.map((source, index) => (
-              <li key={`${source.address}-${String(index)}`} className="grid gap-0.5 rounded-lg border p-3">
-                <p className="font-medium break-words">{source.name}</p>
-                <p className="text-sm break-all text-muted-foreground">
-                  {t(`kind.${source.kind}`)} · {source.address}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <PublicSourceList sources={sources} />
         )}
       </div>
     </section>
