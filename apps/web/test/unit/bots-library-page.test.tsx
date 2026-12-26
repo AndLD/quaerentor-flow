@@ -117,6 +117,65 @@ describe('the page of the bots library (task 25.3)', () => {
     )
   })
 
+  it('puts the filters in a sidebar beside the cards, and the same choices in one folded line "Filters" where there is no room (I-215)', () => {
+    renderIn('en', <LibraryPage answer={answer()} state={open} viewer={visitor} />)
+
+    const sidebar = screen.getByRole('complementary', { name: 'Filters' })
+    const wide = within(sidebar).getByTestId('library-filters')
+    const folded = within(sidebar).getByTestId('library-filters-folded')
+    // The search and the title stay over the whole width, outside of the sidebar and the cards
+    expect(sidebar).not.toContainElement(screen.getByRole('search'))
+    expect(sidebar).not.toContainElement(screen.getByRole('heading', { level: 1 }))
+    expect(sidebar).not.toContainElement(screen.getAllByTestId('bot-card')[0])
+    // Folded at first, a native details, so that it works with no script
+    expect(folded.tagName).toBe('DETAILS')
+    expect(folded).not.toHaveAttribute('open')
+    expect(within(folded).getByText('Filters').tagName).toBe('SUMMARY')
+    expect(within(folded).queryByText(/chosen/)).not.toBeInTheDocument()
+    // Both hold every choice, as links that the address holds
+    const hrefs = (root: HTMLElement): (string | null)[] =>
+      within(root)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    expect(hrefs(folded)).toEqual(hrefs(wide))
+    expect(hrefs(wide)).toHaveLength(3 + 3 + 2)
+    // The sidebar stays in view, and scrolls by itself when its tags are many
+    expect(sidebar).toHaveClass('lg:sticky')
+    expect(wide).toHaveClass('lg:overflow-y-auto')
+  })
+
+  it('says in the folded line how many choices are made, with the search text left out', () => {
+    const state = libraryStateOf({ tag: ['news', 'sport'], language: 'uk', order: 'newest', q: 'kyiv' })
+    renderIn('en', <LibraryPage answer={answer()} state={state} viewer={visitor} />)
+
+    expect(within(screen.getByTestId('library-filters-folded')).getByText('4 chosen')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Filters' })).toBe(
+      within(screen.getByTestId('library-filters')).getByRole('group')
+    )
+  })
+
+  it('keeps the sidebar when the library is empty and when a search found nothing, so that a choice can be taken back there', () => {
+    const none = renderIn(
+      'en',
+      <LibraryPage
+        answer={answer({ cards: [], total: 0 })}
+        state={libraryStateOf({ tag: 'sport', language: 'en' })}
+        viewer={visitor}
+      />
+    )
+    expect(screen.getByTestId('library-empty')).toBeInTheDocument()
+    expect(within(screen.getByTestId('library-filters')).getByRole('link', { name: /^sport/ })).toHaveAttribute(
+      'aria-current',
+      'true'
+    )
+    expect(within(screen.getByTestId('library-filters-folded')).getByText('2 chosen')).toBeInTheDocument()
+    none.unmount()
+
+    renderIn('en', <LibraryPage answer={answer({ cards: [], total: 0 })} state={open} viewer={visitor} />)
+    expect(screen.getByTestId('library-empty')).toBeInTheDocument()
+    expect(screen.getByTestId('library-filters')).toBeInTheDocument()
+  })
+
   it('says that the library is empty, and leads to making a bot', () => {
     renderIn(
       'en',

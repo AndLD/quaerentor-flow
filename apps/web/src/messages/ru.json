@@ -4245,6 +4245,7 @@
     },
     "filters": {
       "label": "Фильтры",
+      "chosen": "выбрано: {count}",
       "language": "Язык",
       "anyLanguage": "Любой язык",
       "tags": "Теги",
@@ -4328,6 +4329,8 @@
       "withMedia": "С медиа: {kind, select, photo {фото} video {видео} other {изображение}}",
       "sources": "Источники",
       "sourcesNone": "Ни один источник из библиотеки источников не показан.",
+      "sourcesMore": "показать остальные источники",
+      "sourcesFewer": "Показать меньше",
       "kind": {
         "feed": "Лента",
         "domain": "Сайт",

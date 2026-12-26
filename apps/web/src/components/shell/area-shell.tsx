@@ -63,7 +63,7 @@ export function AreaShell({
         group: group === null ? undefined : groupOf(group),
         icon: <Icon aria-hidden="true" />
       }))}
-      libraryLink={botsLibrary ? <LibraryLink /> : undefined}
+      libraryLink={botsLibrary ? <LibraryLink labelled /> : undefined}
       userMenu={
         <>
           <NotificationBell timeZone={timeZoneName(account.timeZone)} />

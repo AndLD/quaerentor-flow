@@ -4245,6 +4245,7 @@
     },
     "filters": {
       "label": "Filters",
+      "chosen": "{count} chosen",
       "language": "Language",
       "anyLanguage": "Any language",
       "tags": "Tags",
@@ -4328,6 +4329,8 @@
       "withMedia": "With a {kind, select, photo {photo} video {video} other {picture}}",
       "sources": "Sources",
       "sourcesNone": "No source of the library of sources is shown.",
+      "sourcesMore": "show the rest of the sources",
+      "sourcesFewer": "Show fewer",
       "kind": {
         "feed": "Feed",
         "domain": "Site",

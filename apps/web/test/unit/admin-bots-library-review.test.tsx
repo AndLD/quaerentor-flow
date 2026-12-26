@@ -506,6 +506,35 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     expect(asked).toHaveLength(2)
   })
 
+  it('opens the whole list of the sources in the preview, so that nobody approves a source that they did not see (I-215)', async () => {
+    readsAre(list([waiting()]))
+    const bot = publicBot()
+    await open({
+      [`GET /api/admin/bots-library/${BOT}/preview`]: () =>
+        json({
+          ...bot,
+          settings: {
+            ...bot.settings,
+            sources: Array.from({ length: 8 }, (_, n) => ({
+              kind: 'feed' as const,
+              address: `https://news.example/${String(n)}`,
+              name: `Source ${String(n)}`,
+              found: false
+            }))
+          }
+        }),
+      [`GET /api/admin/bots-library/${BOT}/preview/runs`]: () => json({ runs: publicRuns })
+    })
+
+    const details = screen.getByTestId('library-bot-preview')
+    details.setAttribute('open', '')
+    fireEvent(details, new Event('toggle'))
+
+    expect(await within(details).findByText('Source 7')).toBeInTheDocument()
+    expect(within(details).getAllByText(/^Source \d$/)).toHaveLength(8)
+    expect(within(details).queryByTestId('public-sources-more')).not.toBeInTheDocument()
+  })
+
   it('reads the bot as everyone would only when the admin opens it, and says when it cannot', async () => {
     readsAre(list([waiting()]))
     const asked = await open({
