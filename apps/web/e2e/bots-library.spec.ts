@@ -46,7 +46,9 @@ async function publisher(
   await signInThroughApi(page, account)
   const id = await makeBot(page, language, entry.name)
   for (const address of entry.feeds ?? []) {
-    const added = await page.request.post(`/api/bots/${id}/sources`, { data: { kind: 'feed', address, name: address } })
+    const added = await page.request.post(`/api/bots/${id}/sources`, {
+      data: { kind: 'feed', address, name: address, private: false }
+    })
     expect(added.ok(), `the source ${address} is added`).toBe(true)
   }
   if (publish) await publishInLibrary(page, id, entry)
