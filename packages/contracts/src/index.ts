@@ -340,6 +340,7 @@ export {
 } from './bots/bot-draft.js'
 export * from './bots/configuration-terms.js'
 export * from './bots/languages.js'
+export { hasMarkerLetter, type LatinLanguage, latinLanguageOf } from './bots/latin-language.js'
 export {
   foreignLanguageOf,
   RUSSIAN_ONLY_LETTERS_PATTERN,
