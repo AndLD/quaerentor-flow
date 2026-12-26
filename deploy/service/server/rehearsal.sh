@@ -1,7 +1,8 @@
 #!/bin/bash
 # A rehearsal of the deployment on this machine (CI runs it under Podman): the images are built, pushed to a registry that lives for the run,
 # and service.sh deploys them as it would on a server, with the domain rehearsal.localhost (Caddy's own certificates) and a database in a
-# container. It deploys, admits a person, deploys again, rolls back, sees a broken release give way to the one before, and stands by.
+# container. It deploys, shows that the proxy sees the address of each visitor (two clients of different addresses, a forged header, IPv4 and IPv6,
+# HTTP/1.1 and HTTP/2: I-214), admits a person, deploys again, rolls back, sees a broken release give way to the one before, and stands by.
 #   deploy/service/server/rehearsal.sh docker|podman [release|server]    (from the repository root; needs the ports 80, 443, 5055 and 5433 free)
 # With no part it does everything, in this order. CI runs the two parts as jobs of their own (I-192), each after the images and the first
 # deployment: `release` admits a person, deploys a second release and goes back, and sees a broken release give way; `server` stands by,
@@ -24,6 +25,8 @@ registry=localhost:5055
 domain=rehearsal.localhost
 postgres="$(grep -o 'docker.io/library/postgres:[^ ]*' deploy/service/compose.yaml)"
 export SERVICE_ROOT="$work/root" SERVICE_RUNTIME="$runtime" SERVICE_IMAGE_PREFIX="$registry/rehearsal" SERVICE_WAIT_SECONDS=180 SERVICE_ANY_COMMIT=1 SERVICE_REHEARSAL_LOOPBACK=1
+# The proxy listens on ::1 too where the machine has it, and a client of that address is tried as well (I-214)
+if ip -6 addr show dev lo 2>/dev/null | grep -q 'inet6 ::1'; then export SERVICE_REHEARSAL_IPV6=1; fi
 
 # Who holds the proxy's ports (I-104), where `ss` is: the names of another user's processes need root, which CI's runner gives with no password
 sockets() {
@@ -89,6 +92,8 @@ values() {
     FILES_REGION=rehearsal FILES_BUCKET=rehearsal FILES_ACCESS_KEY_ID=rehearsal FILES_SECRET_ACCESS_KEY=rehearsal \
     SECRETS_PUBLIC_KEY="${keys% *}" SECRETS_PRIVATE_KEYS="${keys#* }" node deploy/service/env.mjs "$work/values" >/dev/null
   cat "$work/values"
+  # A small limit of the library's pages per address, for the check of the visitors' addresses (I-214)
+  echo LIBRARY_PAGES_PER_MINUTE=3
 }
 good="postgresql://news:rehearsal@$host:5433/news"
 
@@ -130,6 +135,57 @@ step 'the first deployment'
 deploy "$good"
 answers
 told "text=🟢 🚀 DEPLOYED .*: [0-9].* ($(printf %.12s "$commit"))"
+
+step 'the proxy gives the service the address of each visitor, and takes no one'"'"'s word for it (I-214)'
+# The API refuses the fourth opening of a bot's page of one address in a minute (LIBRARY_PAGES_PER_MINUTE=3). The loopback has a whole network
+# of addresses: each client below connects from one of its own. Under rootless Podman 4.9 the connections of all of them came from 127.0.0.1
+# before the proxy, which counted them as one visitor; a bot that does not exist answers 404 when the guard lets it by and 429 when it does not
+bot=7f1c2a54-0000-4000-8000-000000000214
+# The status of a visit: the client's address, the address the proxy's name goes to, the protocol's option, the options after
+visit() {
+  from="$1" to="$2" protocol="$3"
+  shift 3
+  curl -sk -o /dev/null -w '%{http_code}' --interface "$from" --resolve "$domain:443:$to" "$protocol" "$@" "https://$domain/api/bots-library/bots/$bot"
+}
+let_by() {
+  code="$(visit "$@")"
+  [ "$code" = 404 ] || { echo "rehearsal: the visit from $1 over ${3#--} was answered $code, not let by (404)" >&2; exit 1; }
+}
+refused() {
+  code="$(visit "$@")"
+  [ "$code" = 429 ] || { echo "rehearsal: the visit from $1 over ${3#--} was answered $code, not refused (429)" >&2; exit 1; }
+}
+let_by 127.0.0.2 127.0.0.1 --http1.1
+let_by 127.0.0.2 127.0.0.1 --http2
+let_by 127.0.0.2 127.0.0.1 --http1.1
+# The limit is of the address, whatever the protocol, and a header of the client's own does not move it elsewhere
+refused 127.0.0.2 127.0.0.1 --http2
+refused 127.0.0.2 127.0.0.1 --http1.1 -H 'X-Forwarded-For: 127.0.0.3'
+# Another address is free, whatever it claims to be
+let_by 127.0.0.3 127.0.0.1 --http2
+let_by 127.0.0.3 127.0.0.1 --http1.1 -H 'X-Forwarded-For: 127.0.0.2' -H 'Forwarded: for=127.0.0.2' -H 'X-Real-IP: 127.0.0.2'
+if [ "${SERVICE_REHEARSAL_IPV6:-}" = 1 ]; then
+  let_by ::1 ::1 --http2
+  let_by ::1 ::1 --http1.1
+  let_by ::1 ::1 --http2
+  refused ::1 ::1 --http1.1
+  let_by 127.0.0.3 127.0.0.1 --http2
+else
+  echo '::warning::this runner has no IPv6 loopback: no client of an IPv6 address was tried (I-214)'
+fi
+
+step 'what the proxy on the host network opens stays on the loopback: the containers of the service cannot reach it (I-214)'
+# Caddy's admin port (2019) and the published ports of the API and the web (3001, 3000) are on the host's loopback. A container, the runner
+# that fetches addresses that users typed among them, must not get to them by the name or the address of the host
+for container in runner api; do
+  for target in "$host:2019" "$host:3001" "$host:3000" 10.0.2.2:2019 10.0.2.2:3001; do
+    "$runtime" exec "quaerentor-server-$container-1" node -e \
+      "fetch('http://$target/', { signal: AbortSignal.timeout(4000) }).then(() => process.exit(1), () => process.exit(0))" || {
+      echo "rehearsal: the $container container reached $target, which is on the host's loopback" >&2
+      exit 1
+    }
+  done
+done
 if wants release; then
 step 'the waiting list is on, and a person of it is let in with raised limits'
 psql() { "$runtime" exec rehearsal-database psql -U news -d news -tAc "$1"; }
