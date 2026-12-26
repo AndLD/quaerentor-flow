@@ -3062,3 +3062,21 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-26 16:59 — decision D0: the sessions of 26.7 and 10e are opened and held
 - The app refuses a start on a turn that an event began, so both were started now and wait for "Go:": 26.7 `local_cb39ec81-2381-46ec-a325-d42b58a4ca9e` (f6-r40-26-7), 10e `local_d83f4ea6-c0bf-4c47-8fb7-f52825dd7319` (f6-r41-cut-0-2-9)
+
+### 2026-12-26 17:34 — step 10d ended: partial
+- **Unit:** I-216
+- **Status:** done, #758 (3044adcf), by its report every required check green. No migration, no text. The web and the API are deployed together
+- **Found by its Opus review, not fixed, no issue yet:** seven places, in [its log](../issues/archived/I-216.log.md); the main one is of I-205, so not on production yet: a feed that was public in version 2, private in 3 and removed in 5 shows an admin its address (no query) when version 2 is opened. The owner is asked
+- **Not verified:** the end-to-end specs on the worker's machine
+
+### 2026-12-26 17:34 — decision D2: I-217 joins `0.2.9` (step 10d, row 39)
+- **By the owner, on 2026-12-26:** "Public bot page: move Sources section to be nested to Where it searches toggle"; "Do not start it's worker, I will continue it on another session another account as well"
+- **Choice of the orchestrator:** 1 SP; in row 39, since it needs nothing of the translations and adds no words, so that 26.7 looks over the page as it will be. The step holds 54 SP
+
+### 2026-12-26 17:34 — stop: the owner goes on from a new session on the other account
+- **By the owner, on 2026-12-26:** "Withdraw/stop 26.7 and 10e workers for now. I will continue them on new session on another claude account". Both held sessions are archived; they had answered "Ready" and had no branch of work
+- **State:** I-216 done. 26.2 (#759), 26.3 (#757) and 26.4 (#756) still run as sessions of account 1, and merge by themselves if its week lets them. I-217, 26.7 and 10e are not started
+- **Given to the next orchestrator too:** the look at production of tonight; the timer of this session is cancelled, since the week of account 1 may be over by then
+- **Usage:** 5-hour 54% (resets 2026-12-26T19:50:00Z) · weekly 95% (resets 2026-12-29T07:00:00Z), of account 1; row 39 took 7% of the week in its first 35 minutes
+- **The owner's words of 2026-12-26 stay:** `0.2.9` is cut and released without another word (the entry of 16:59)
+- **Next step:** I-217, and what is left of 26.2, 26.3 and 26.4, by the section "To go on from here" of the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
