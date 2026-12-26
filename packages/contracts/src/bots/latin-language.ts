@@ -44,6 +44,8 @@ const WORD = /\p{L}+(?:['’]\p{L}+)*/gu
 const LATIN = /\p{Script=Latin}/u
 /** A word that starts with a capital letter and is not the first of the text is a name (La Liga, Mbappé, The Last of Us): it gives no evidence. */
 const CAPITAL = /^\p{Lu}/u
+/** English words that join the words of a title (`The Last of Us`, `Lord of the Rings`): between two names they are part of a name, and say nothing of the sentence. */
+const NAME_CONNECTORS: ReadonlySet<string> = new Set(['of', 'the', 'and', 'for'])
 
 /** The fewest words that must give evidence for a language, and the factor by which its evidence must outweigh the next one's. */
 const MIN_EVIDENT_WORDS = 2
@@ -64,14 +66,33 @@ function evidenceOf(word: string): Partial<Record<LatinLanguage, number>> {
 }
 
 /**
+ * The places of the words that join two names in a title (`of` in `The Last of Us: Staffel 3`): a connector that has a capitalised word on each side, over
+ * any other connectors between them. A title that quotes another language in a title of its own is not told by what it quotes.
+ */
+function namesAmong(found: readonly string[]): ReadonlySet<number> {
+  const inside = new Set<number>()
+  const isConnector = (index: number): boolean => NAME_CONNECTORS.has((found[index] ?? '').toLowerCase())
+  for (let index = 1; index < found.length - 1; index++) {
+    if (!isConnector(index) || CAPITAL.test(found[index] ?? '')) continue
+    let left = index - 1
+    while (left > 0 && isConnector(left) && !CAPITAL.test(found[left] ?? '')) left--
+    let right = index + 1
+    while (right < found.length - 1 && isConnector(right) && !CAPITAL.test(found[right] ?? '')) right++
+    if (CAPITAL.test(found[left] ?? '') && CAPITAL.test(found[right] ?? '')) inside.add(index)
+  }
+  return inside
+}
+
+/**
  * The language of a text in Latin letters when its words say it: the language with the most evidence, if at least two words give it and it is at
  * least twice the next one's. Undefined where they do not (a short title, a name, a language none of the four).
  */
 export function latinLanguageOf(text: string): LatinLanguage | undefined {
   const found: string[] = text.replace(SILENT, ' ').match(WORD) ?? []
   const score = new Map<LatinLanguage, { total: number; words: number }>()
+  const insideName = namesAmong(found)
   for (const [index, word] of found.entries()) {
-    if (!LATIN.test(word) || (index > 0 && CAPITAL.test(word))) continue
+    if (!LATIN.test(word) || (index > 0 && CAPITAL.test(word)) || insideName.has(index)) continue
     for (const [language, count] of Object.entries(evidenceOf(word)) as [LatinLanguage, number][]) {
       const before = score.get(language) ?? { total: 0, words: 0 }
       score.set(language, { total: before.total + count, words: before.words + 1 })

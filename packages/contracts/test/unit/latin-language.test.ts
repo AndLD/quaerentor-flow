@@ -81,6 +81,14 @@ describe('the language of a text in Latin letters, by its words and its letters 
     expect(latinLanguageOf('The prix: les prix')).toBeUndefined()
   })
 
+  it('does not take a title of another language that a German or French text quotes for the language of the text (26.7)', () => {
+    expect(latinLanguageOf('The Last of Us: Staffel 3')).toBeUndefined()
+    expect(latinLanguageOf('The Last of Us: Staffel 3 startet am Freitag auf dem Sender')).toBe(BOT_LANGUAGE.German)
+    expect(latinLanguageOf('Lord of the Rings : les prix de la série sont dans le catalogue')).toBe(BOT_LANGUAGE.French)
+    // What is English by its own words stays English, with a title of names in it
+    expect(latinLanguageOf('The Lord of the Rings opens in cinemas, the studio says')).toBe(BOT_LANGUAGE.English)
+  })
+
   it('leaves out what says nothing of a language: a link, a channel, a hashtag, a placeholder and a domain', () => {
     expect(latinLanguageOf('https://le.example/und/jest {title} @les #und lemonde.fr')).toBeUndefined()
   })

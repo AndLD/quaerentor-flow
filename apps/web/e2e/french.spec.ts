@@ -6,15 +6,11 @@ import { PASSWORD, signInThroughApi, STUB_CODE, uniqueEmail } from './support/ac
 import { scrollOverflow } from './support/device-width'
 import { expectUsableOnPhone, PHONE_WIDTH } from './support/phone'
 
-// Task 26.2: the website in French. French is in preview until task 26.7, so this spec runs only where the build offers it
-// (`NEXT_PUBLIC_PREVIEW_LANGUAGES=true` in the environment of the run, and `PREVIEW_LANGUAGES=true` for the API); the production build skips it.
+// Task 26.2: the website in French (offered to everyone since task 26.7, so it runs in every build, on the desktop and on the phone).
 
-const PREVIEW = process.env['NEXT_PUBLIC_PREVIEW_LANGUAGES'] === 'true'
 const fr = messages.fr
 
 test.describe('the website in French', () => {
-  test.skip(!PREVIEW, 'this build is the build of production: set NEXT_PUBLIC_PREVIEW_LANGUAGES=true to run it')
-
   async function expectFrenchAndFits(page: Page, where: string): Promise<void> {
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
     // The names of the languages in the switch, in the settings and on the tabs of the editors are each in their own language: «Українська» is not a text that stayed behind

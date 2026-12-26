@@ -6,7 +6,6 @@ import {
   newChannelTemplate,
   offeredLanguages,
   offeredLanguageSchema,
-  ofLanguage,
   OFFERED_LANGUAGES,
   OPTIONAL_SITE_LANGUAGES,
   PREVIEW_LANGUAGES,
@@ -83,14 +82,6 @@ describe('the languages of the service (task 26.1)', () => {
     expect(SERVICE_TEXTS[language].header).toContain('{date}')
     expect(newChannelTemplate(language).header.text).toBe(SERVICE_TEXTS[language].header)
     expect(googleNewsSourceOf(language)).toHaveProperty('edition.hl', expect.any(String))
-  })
-
-  it('read a table by language, English where the language has no text of its own', () => {
-    const table = { uk: 'так', en: 'yes', ru: 'да', fr: 'oui', de: 'ja', pl: 'tak' }
-
-    expect(ofLanguage(table, 'fr')).toBe('oui')
-    expect(ofLanguage(table, 'de')).toBe('ja')
-    expect(ofLanguage(table, 'uk')).toBe('так')
   })
 
   it.each([

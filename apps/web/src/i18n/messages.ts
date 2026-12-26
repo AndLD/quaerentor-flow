@@ -11,8 +11,8 @@ export type Messages = typeof uk
 
 /**
  * The texts of each language. Ukrainian, English and Russian hold every text: a key that one of them lacks fails the typecheck here (record 0007).
- * French, German and Polish are written by tasks 26.2, 26.3 and 26.4, each in its file (`fr.json`, `de.json`, `pl.json`), and a text that is not
- * there yet is English; they are offered to nobody until task 26.7.
+ * French, German and Polish each hold every text too, in their files (`fr.json`, `de.json`, `pl.json`), as a test of the parity holds. The English
+ * fallback below is for a language added later, whose file is written part by part while it is in `PREVIEW_LANGUAGES`.
  */
 export const messages: Readonly<Record<Locale, Messages>> = {
   uk,

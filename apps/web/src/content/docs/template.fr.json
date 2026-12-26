@@ -6,7 +6,7 @@
     {
       "heading": "1. Langue et sujets",
       "paragraphs": [
-        "« Langue et sujets » est partagé par tous les canaux du bot. « Langue des publications » est l’ukrainien, l’anglais ou le russe ; un nouveau bot prend votre langue. Chaque sujet a une « Icône » et une « Note », que le modèle peut mettre dans le titre du sujet.",
+        "« Langue et sujets » est partagé par tous les canaux du bot. « Langue des publications » est l’ukrainien, l’anglais, le russe, le français, l’allemand ou le polonais ; un nouveau bot prend votre langue. Chaque sujet a une « Icône » et une « Note », que le modèle peut mettre dans le titre du sujet.",
         "Quand vous changez la langue, les textes du modèle qui sont encore ceux du service sont mis dans la nouvelle langue après une question : « Les modifier » ou « Les garder tels quels ». Les textes que vous avez écrits vous-même restent tels quels, et c’est vous qui les traduisez."
       ]
     },

@@ -2,10 +2,8 @@ import { expect, test } from '@playwright/test'
 import { signedInAccount } from './support/account'
 import { makePublishingBot, noOverflow, readyForTheRunner, sentBy } from './support/bots'
 
-// A bot that writes its posts in French, German or Polish (task 26.6), from the sentence to the test post, and from a bot that exists to the post sent. The languages are
-// in preview, so this runs only where the build and the API offer the six (`NEXT_PUBLIC_PREVIEW_LANGUAGES=true` and `PREVIEW_LANGUAGES=true` in the environment of the run),
-// as the second part of `languages-offered.spec.ts` does; task 26.7 offers them to everyone and puts it in the ordinary run.
-const PREVIEW = process.env['NEXT_PUBLIC_PREVIEW_LANGUAGES'] === 'true'
+// A bot that writes its posts in French, German or Polish (task 26.6), from the sentence to the test post, and from a bot that exists to the post sent;
+// offered to everyone, so in the ordinary run, since task 26.7.
 
 const WORDS = {
   elsewhere: 'Ні, я живу деінде',
@@ -43,10 +41,6 @@ const LANGUAGES = [
 
 // The browser's time zone decides with the account's whether the service's key is spent
 test.use({ timezoneId: 'Europe/Kyiv' })
-test.skip(
-  !PREVIEW,
-  'this build is the build of production: set NEXT_PUBLIC_PREVIEW_LANGUAGES=true and PREVIEW_LANGUAGES=true to run it'
-)
 
 for (const { language, sentence, title, date } of LANGUAGES) {
   test.describe(`a bot in ${language}`, () => {

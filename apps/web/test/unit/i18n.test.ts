@@ -74,7 +74,7 @@ describe('the languages of the website', () => {
       ['fr-FR,fr;q=0.9', 'fr'],
       ['de-DE,de;q=0.9', 'de'],
       ['pl-PL,pl;q=0.9', 'pl']
-    ])
+    ] as const)
       expect(await visit('/', { 'accept-language': asked })).toBe(`http://localhost:3000/${language}`)
     expect(await visit('/fr/docs')).toBeNull()
     // An address in a language the website does not have is no page of it

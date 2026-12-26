@@ -77,16 +77,6 @@ export const offeredLanguageSchema = z
   .refine(isOfferedLanguage, { error: 'This language is not offered' })
 
 /**
- * A table by language: the texts of the written languages are all there, and those of a language in preview only as far as its task has got
- * (26.2 to 26.4), the rest being English. While `PREVIEW_LANGUAGES` is empty, as since task 26.7, every table by language must hold all six or the typecheck fails.
- */
-export type ByLanguage<T> = Readonly<Record<WrittenLanguage, T> & Partial<Record<PreviewLanguage, T>>>
-
-/** What a table holds for a language, or for English where the language's own is not written yet. */
-export const ofLanguage = <T>(table: ByLanguage<T>, language: BotLanguage): T =>
-  (table as Readonly<Partial<Record<BotLanguage, T>>>)[language] ?? table[BOT_LANGUAGE.English]
-
-/**
  * The order in which a text that an admin wrote is looked for when the language asked for has none (task 26.1; task 26.5 applies it to every
  * editor): the language's own, then these. Ukrainian and English are always written, so they end every chain; Russian, which had only Ukrainian
  * to fall back on, keeps it first, and the new languages show English, which a person who reads them is likelier to read than Ukrainian.

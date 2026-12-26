@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { newBotOf } from '../../src/lib/bots/new-bot'
-import type { AccountLanguage, Language } from './account'
+import type { AccountLanguage } from './account'
 import { ADMIN_URL } from './ports'
 
 /** A bot made through the API, as the form makes it; its id. */
@@ -24,7 +24,7 @@ const put = async (page: Page, path: string, data: object): Promise<void> => {
 /** A bot with a channel (and a second topic when `secondTopic` names one), searching the stub of Tavily with its user's keys, that the specs' runner takes; and its token. */
 export async function makePublishingBot(
   page: Page,
-  language: Language | 'ru',
+  language: AccountLanguage,
   topic = 'Energy',
   photo?: string,
   secondTopic?: string
