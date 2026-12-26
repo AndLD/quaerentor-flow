@@ -34,6 +34,5 @@ the `Reported:` line of the issue that holds it.
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-204](./I-204.md) | A page in the cabinet with the history of a bot's versions: what changed in each, and whether the change was automatic | Unclassified | C2 | 5 | ⬜ | — |
 | [I-205](./I-205.md) | The history of a bot's versions in the admin area | Unclassified | C2 | 2 | ⬜ | — |
-| [I-214](./I-214.md) | On production every visitor has the address `127.0.0.1`, so the limits per network address are one limit for everyone | Unclassified | C3 | 3 | ⬜ | — |
 | [I-215](./I-215.md) | The bots library: its name in the header of the cabinet and the admin area, the filters in a sidebar, and a bot's sources folded after the third | Unclassified | C2 | 3 | ⬜ | — |
 <!-- issue-queue:end -->
