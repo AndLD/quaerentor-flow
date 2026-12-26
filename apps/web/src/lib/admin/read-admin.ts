@@ -1,4 +1,5 @@
 import type {
+  AdminIntroVideos,
   AdminBotDetail,
   AdminBotList,
   AdminBotsLibraryList,
@@ -215,6 +216,12 @@ export async function readServiceDefaults(): Promise<ServiceDefaults> {
 export async function readSiteContent(): Promise<SiteContent> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/site-content'), 'the words of the website')
+}
+
+/** The intro videos of the landing page as an admin set them, asked of the API on the server (I-166). */
+export async function readIntroVideos(): Promise<AdminIntroVideos> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/site-content/videos'), 'the intro videos')
 }
 
 /** The dashboard of the service, asked of the API on the server. */

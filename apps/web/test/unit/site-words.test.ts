@@ -19,7 +19,8 @@ const WORDS = {
   texts: { 'Landing.how.title': { en: 'Mine' } },
   questions: null,
   testimonials: null,
-  samplesHidden: []
+  samplesHidden: [],
+  introVideos: []
 }
 let asked: { url: string; init: (RequestInit & { next?: unknown }) | undefined }[]
 let reply: () => Response | Promise<Response>

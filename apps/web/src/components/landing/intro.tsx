@@ -1,13 +1,16 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import type { LandingVideo } from '@/lib/site/intro-video'
+import { IntroPlayer } from './intro-player'
 
 /**
- * The place of the intro video: a picture until the video exists (Q17). The video replaces the figure's content, so the page around it
- * stays as it is.
+ * The place of the intro video (I-166): the video that an admin set for the page's language, shown by its poster until it is pressed, and for a
+ * language with none the picture and its caption. Either way the figure stays in its place and at its size, so the page around it does not move.
  */
-export function Intro(): JSX.Element {
+export function Intro({ video = null }: { video?: LandingVideo | null }): JSX.Element {
   const t = useTranslations('Landing.intro')
+  if (video !== null) return <IntroPlayer video={video} />
   return (
     <figure
       data-testid="intro-video"

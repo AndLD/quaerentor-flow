@@ -50,6 +50,24 @@ export const API_ERROR_CODE = {
   CurrentPasswordRefused: 'current_password_refused',
   /** A picture that is not a JPEG, or is larger than an avatar may be. */
   ImageRefused: 'image_refused',
+  /** A file sent for a video that is not of the type it says, or not one that the kind of file may be. */
+  FileRefused: 'file_refused',
+  /** A file larger than its kind may be; the API stops reading it. */
+  FileTooLarge: 'file_too_large',
+  /** An upload that does not say how long it is. */
+  LengthRequired: 'length_required',
+  /** An upload that stopped before its end. */
+  UploadCut: 'upload_cut',
+  /** The intro video that a request names is not in the list. */
+  VideoNotFound: 'video_not_found',
+  /** A file that a video names is not in the storage, or is one that no upload of this kind made. */
+  VideoFileMissing: 'video_file_missing',
+  /** A range of bytes that begins after the file's end. */
+  RangeNotSatisfiable: 'range_not_satisfiable',
+  /** A file that an uploaded video of the list names is not one to throw away. */
+  VideoInUse: 'video_in_use',
+  /** The list of intro videos is full. */
+  TooManyVideos: 'too_many_videos',
   /** The identity provider refuses for a while after too many tries. */
   TooManyAttempts: 'too_many_attempts',
   /** The identity provider gives no answer, or none is configured: no one can sign in now. */
