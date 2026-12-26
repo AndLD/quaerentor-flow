@@ -2985,3 +2985,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** session · **Worker:** `local_f722f2e4-57fe-4209-b52c-fba247585ed7` (f6-r39-26-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 39
 - **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:46 — decision D0: the worktrees of wave 38 cleared
+- **Removed:** 4 of 5, with their merged local branches; the branches on the host stay. Free space 28.0 GB before, 33.1 GB after
+- **Kept:** `wizardly-hopper-b15b03` (I-215), which a shell still holds as its folder; it is named again with the worktrees of wave 39
