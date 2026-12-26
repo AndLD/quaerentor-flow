@@ -113,6 +113,12 @@ function StateCard({ bot, lastRun, timeZone }: { bot: Bot; lastRun: Run | null; 
       <Link href={`/app/bots/${bot.id}/runs`} className="tap-line w-fit font-medium underline-offset-4 hover:underline">
         {t('runs')}
       </Link>
+      <Link
+        href={`/app/bots/${bot.id}/versions`}
+        className="tap-line w-fit font-medium underline-offset-4 hover:underline"
+      >
+        {t('versions')}
+      </Link>
     </SettingsCard>
   )
 }
