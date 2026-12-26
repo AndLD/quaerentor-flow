@@ -3201,3 +3201,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-27 01:17 — decision D0: the worktree of the cut cleared
 - **Removed:** 1 of 1, with its local branch `release/0.2.9`, which stays on the host. Free space 24.1 GB before, 25.4 GB after
+
+### 2026-12-27 01:26 — step 10e ended: done
+- **Unit:** 10e
+- **Status:** done, `0.2.9` is on both servers; `main` is back in `develop` by #769 (1482d7b8), by a merge commit, 21 checks green
+- **Deviation of the worker:** the first run of the checks failed the coverage of the changed files; three tests were added, no code of the product changed
+
+### 2026-12-27 01:26 — decision D0: wave 41 done; no wave starts
+- The next rows hold steps 11 and 12, which are the owner's
+
+### 2026-12-27 01:26 — stop: `0.2.9` is released, as the owner asked
+- **Done in this run (rows 39 to 41):** I-217 (#764), I-218 (#763), 26.7 (#765) with phase 26 closed (#767), and `0.2.9` cut and released (#768, `v0.2.9`, #769)
+- **Decided alone:** D3, the merge of the release, by the owner's word of 2026-12-26 and their leave in the app
+- **Waits for the owner:** the three gaps of the admin's history left by I-218, whether they join the next version; step 11 (16.7, a sitting in AWS), then step 12 (the acceptance: 21.17, 16.9), with the reading of the French, German and Polish texts
+- **Usage:** this run began at 5-hour 8% and weekly 60% of account 2 (plan Pro); at the cut's end they stood at 16% and 65%
+- **Next step:** the look at the first scheduled runs on `0.2.9` after 21:09 on 2026-12-27; no other unit starts until the owner says so. Then "Continue flow 6" for step 11, or "Run flow 7" for `0.2.10`
