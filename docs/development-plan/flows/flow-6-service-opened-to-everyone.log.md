@@ -3158,3 +3158,61 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 26.7
 - **Executor:** session · **Worker:** `local_aada840b-4cd9-40ee-9d21-df017eda109c` (f6-r40-26-7), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 40
+
+### 2026-12-26 23:48 — step 10d ended: done
+- **Unit:** 26.7
+- **Status:** done, #765 (4716393f), its tree equal to its branch, 21 checks green; phase 26 is closed by #767 (214b1cae). French, German and Polish are offered to everyone, on the website and for the bots
+- **Decisions of the worker:** D0, `PREVIEW_LANGUAGES` stays, empty, as the way to add a language later; D1, an admin who edits a legal page in Ukrainian and English alone keeps the shipped French, German and Polish text in the new version, as with Russian since I-92; the owner may change it
+- **Not verified, for the acceptance (16.9):** no person has read the three languages; no post in them was made with the real model; the emails of the codes reach AWS with 16.7
+- **Open, no issue yet:** the message "Published" of a draft goes away when the page refreshes; the spec was made independent of it
+
+### 2026-12-26 23:48 — decision D0: wave 40 done; wave 41 next
+- **Usage:** 5-hour 6% (resets 2026-12-27T01:30:00Z) · weekly 64% (resets 2026-12-27T21:00:00Z). 26.7 took 2% of the week with the orchestrator's own use; its 5-hour window was reset on the way
+
+### 2026-12-26 23:48 — decision D0: wave 41 started: 10e
+- **Units:** 10e (1 SP), alone in its row. The owner's word that the step waits for was given on 2026-12-26 (the entry of 16:59)
+- **Gate:** GO, 1 of 1 fits
+
+### 2026-12-26 23:48 — step 10e started
+- **Unit:** 10e
+- **Executor:** session · **Worker:** `local_57b6a3d0-a740-45ad-b49c-4ada019c42ff` (f6-r41-cut-0-2-9), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 41
+
+### 2026-12-26 23:49 — decision D0: production read before the cut of `0.2.9`, no sync of values, and the orchestrator's own list
+- **Production, by selects in a read-only transaction and by `ss`:** the last migration is `20270102060000_bot_profile_looked_at`; no legal version is stored; two site documents are (the testimonials and the texts of the social project's page), both pages with a switch are visible; 6 bots, five of them with a snapshot in the library. The ports 2019, 3000 and 3001 are free on the server; Caddy holds 80 and 443
+- **No sync:** `0.2.9` adds no name that production needs (`PREVIEW_LANGUAGES` and `NEXT_PUBLIC_PREVIEW_LANGUAGES` stay unset). The file of values was not opened
+- **The list that the note is checked against,** written before the note was read: one migration, `20270102093000_legal_summary_languages`, which only adds a column; no new version of the legal texts, so nobody accepts again; no change in `packages/bot`, the Dockerfiles, the workflows or any dependency, so the VM only restarts; three languages for the website and the bots, and their way back (accounts, bots, site documents, legal versions); Caddy on the host's network, IPv4 alone until the second deployment, its admin port on the loopback, and what going back does to the visitors' addresses; the web and the API deployed together (I-216); the intro videos, their bucket and the 15 minutes of a request; the history of versions in the cabinet and the admin area, and the four places left by I-218; the library's sidebar and folds (I-215, I-217); the emails of the codes in AWS (16.7); what no person or real model has tried
+
+### 2026-12-27 00:45 — decision D0: the cut of `0.2.9` is prepared and checked, not merged yet
+- **Unit:** 10e
+- **Prepared:** #768 into `main`, head 58ee156c, ready, its 21 checks green, no auto-merge; the migration note of `0.2.9` is in it. Beyond `develop` it changes only the version, the changelog, documents and three tests
+- **The note was read whole** against the orchestrator's own list: nothing missing. It corrects the SQL of the log of 26.5, which failed on a list saved as `null`
+- **The steps before the merge are made:** no run at work at 00:44; the ports 2019, 3000 and 3001 free and `net.ipv4.ip_unprivileged_port_start` 80; no legal version stored; none of the names that must stay unset is in the environment `production`; the log of the VM of `0.1.1` is kept as `~/news-bot-0.2.8.log`
+- **Not merged:** the app's automatic permission check refused the merge of #768 into `main` at 00:45, and it was not tried another way. The owner allows it in the app
+- **Next step:** the merge by a merge commit of 58ee156c, not within 30 minutes before a scheduled run (07:00, 16:00, 19:00, 20:07, 21:09), after a new look that no run is at work; then the tag `v0.2.9`, the deployment, `main` back into `develop`, and the checks of the note
+
+### 2026-12-27 01:08 — decision D3: `0.2.9` merged into `main` between two scheduled runs
+- **Why:** the owner's word of 2026-12-26 (the entry of 16:59) covers the cut, and they allowed this very merge in the app on 2026-12-27. At 01:08 no run was at work; the next is that of `0.1.1` at 07:00. The note was read whole (the entry before)
+- **Choice:** #768 merged by merge commit (4f22b3c7), its tree equal to the release branch; the tag `v0.2.9` at it, pushed at the first try with the hook run in full; the release is published on GitHub · **Decided by:** orchestrator (seamless)
+- **Checked after, by selects and logs only:** the deployment passed on its first try (52022704242). The VM of `0.1.1` runs the image `0.2.9` with both start lines and no warning. The service's clone is at 4f22b3c7, its five containers are healthy, and the API, the runner and the web logged no warning or error; Caddy's two warnings say only that plain HTTP has no HTTP/2 and 3. The migration is applied, none is unfinished; 6 bots; the four alarms are as many as before. The website opens in the six languages, with the terms of `2026-12-25` and the cookie notice of `2026-12-23`
+- **The proxy (I-214):** Caddy holds 80, 443 (TCP and UDP) and `127.0.0.1:2019`; the API and the web are on the loopback alone. **Each visitor is counted alone:** of 130 requests of one machine 118 were let by and 12 refused, and another machine was let by in the same minute
+- **Not checked yet:** the first scheduled runs on `0.2.9` (07:00, 16:00, 19:00, 20:07, 21:09); what needs a signed-in person (the admin's page of a bot, the history of versions, the editors); the copy of a real bot at 360 px
+- **A real bot's public page,** in German, was opened on production at 360 px and at 1280 px: no sideways scrolling, and its sources stand inside the fold "Wo er sucht"
+
+### 2026-12-27 01:17 — decision D0: the worktree of the cut cleared
+- **Removed:** 1 of 1, with its local branch `release/0.2.9`, which stays on the host. Free space 24.1 GB before, 25.4 GB after
+
+### 2026-12-27 01:26 — step 10e ended: done
+- **Unit:** 10e
+- **Status:** done, `0.2.9` is on both servers; `main` is back in `develop` by #769 (1482d7b8), by a merge commit, 21 checks green
+- **Deviation of the worker:** the first run of the checks failed the coverage of the changed files; three tests were added, no code of the product changed
+
+### 2026-12-27 01:26 — decision D0: wave 41 done; no wave starts
+- The next rows hold steps 11 and 12, which are the owner's
+
+### 2026-12-27 01:26 — stop: `0.2.9` is released, as the owner asked
+- **Done in this run (rows 39 to 41):** I-217 (#764), I-218 (#763), 26.7 (#765) with phase 26 closed (#767), and `0.2.9` cut and released (#768, `v0.2.9`, #769)
+- **Decided alone:** D3, the merge of the release, by the owner's word of 2026-12-26 and their leave in the app
+- **Waits for the owner:** the three gaps of the admin's history left by I-218, whether they join the next version; step 11 (16.7, a sitting in AWS), then step 12 (the acceptance: 21.17, 16.9), with the reading of the French, German and Polish texts
+- **Usage:** this run began at 5-hour 8% and weekly 60% of account 2 (plan Pro); at the cut's end they stood at 16% and 65%
+- **Next step:** the look at the first scheduled runs on `0.2.9` after 21:09 on 2026-12-27; no other unit starts until the owner says so. Then "Continue flow 6" for step 11, or "Run flow 7" for `0.2.10`
