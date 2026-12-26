@@ -46,7 +46,9 @@ class MemoryDocuments implements SiteDocuments {
       const other = this.records.find(({ key }) => key === record.key)
       if (other !== undefined) {
         const document = other.document as { revision: number }
-        other.document = { ...document, revision: document.revision + 1 }
+        this.records = this.records.map((each) =>
+          each === other ? { ...each, document: { ...document, revision: document.revision + 1 } } : each
+        )
       }
     }
     const found = this.records.find(({ key }) => key === record.key)
@@ -59,6 +61,12 @@ class MemoryDocuments implements SiteDocuments {
   emailsOf(ids: readonly string[]): Promise<ReadonlyMap<string, string | null>> {
     return Promise.resolve(new Map(ids.map((id) => [id, 'admin@example.com'])))
   }
+}
+
+const chunksOf = async (stream: Readable): Promise<Buffer[]> => {
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk as Uint8Array))
+  return chunks
 }
 
 const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(40, 1)])
@@ -97,7 +105,7 @@ describe('the intro videos of the landing page (I-166)', () => {
   ): Promise<string> => (await videos.upload(kind, pieces(bytes), bytes.length, type)).key
 
   /** The keys of the three files of a video that was uploaded, with the languages' subtitles. */
-  const draftOf = async (name: string, withSubtitles: readonly 'uk' | 'en'[] = []): Promise<IntroVideoDraft> => ({
+  const draftOf = async (name: string, withSubtitles: ('uk' | 'en')[] = []): Promise<IntroVideoDraft> => ({
     name,
     video: await upload(SITE_VIDEO_FILE_KIND.Video, MP4, 'video/mp4'),
     seconds: 30,
@@ -109,11 +117,13 @@ describe('the intro videos of the landing page (I-166)', () => {
     ) as IntroVideoDraft['subtitles']
   })
 
+  const revisionOf = async (): Promise<number> => (await videos.list()).revision as number
+
   const added = async (name: string, languages: ('uk' | 'en' | 'ru')[] = []): Promise<string> => {
     const draft = await draftOf(name)
     const list = await videos.create(draft, ADMIN)
     const id = list.videos.at(-1)?.id as string
-    if (languages.length > 0) await videos.save(id, { ...draft, languages }, ADMIN)
+    if (languages.length > 0) await videos.save(id, { ...draft, languages }, ADMIN, await revisionOf())
     return id
   }
 
@@ -266,7 +276,7 @@ describe('the intro videos of the landing page (I-166)', () => {
 
   describe('the list', () => {
     it('is empty and keeps files while nothing was added', async () => {
-      expect(await videos.list()).toEqual({ keeps: true, change: null, videos: [] })
+      expect(await videos.list()).toEqual({ keeps: true, revision: null, change: null, videos: [] })
     })
 
     it('adds a video of the files that were uploaded, with no language, and tells who changed it', async () => {
@@ -310,7 +320,7 @@ describe('the intro videos of the landing page (I-166)', () => {
       const second = await added('Second')
       const secondDraft = (await videos.list()).videos.find(({ id }) => id === second) as IntroVideoDraft
 
-      const list = await videos.save(second, { ...secondDraft, languages: ['en', 'ru'] }, ADMIN)
+      const list = await videos.save(second, { ...secondDraft, languages: ['en', 'ru'] }, ADMIN, await revisionOf())
 
       expect(list.videos.map(({ id, languages }) => [id, languages])).toEqual([
         [first, ['uk']],
@@ -327,11 +337,24 @@ describe('the intro videos of the landing page (I-166)', () => {
       const before = (await videos.list()).videos[0] as IntroVideoDraft & { id: string }
       const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')
 
-      await videos.save(id, { ...before, poster, languages: ['uk'] }, ADMIN)
+      await videos.save(id, { ...before, poster, languages: ['uk'] }, ADMIN, await revisionOf())
 
       expect(files.files.has(before.poster)).toBe(false)
       expect(files.files.has(poster)).toBe(true)
       expect(files.files.has(before.video)).toBe(true)
+    })
+
+    it('refuses to save a video over a list that has moved on since the page was made, so that a change of another admin to it is not undone', async () => {
+      const id = await added('Intro')
+      const seen = await revisionOf()
+      const kept = (await videos.list()).videos[0] as IntroVideoDraft
+      const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')
+      // Another admin saves the same video first
+      await videos.save(id, { ...kept, poster, languages: ['uk'] }, ADMIN, seen)
+
+      await expect(videos.save(id, { ...kept, languages: ['en'] }, ADMIN, seen)).rejects.toThrow(VideosChangedMeanwhile)
+
+      expect((await videos.list()).videos[0]?.languages).toEqual(['uk'])
     })
 
     it('deletes a video, which leaves the website at once, and its files go from the storage', async () => {
@@ -411,7 +434,7 @@ describe('the intro videos of the landing page (I-166)', () => {
       const video = await videos.file(name(draft.video))
       expect(video).toMatchObject({ contentType: 'video/mp4', bytes: MP4.length })
       const part = await video?.open({ start: 2, end: 5 })
-      expect(Buffer.concat(await Array.fromAsync(part as Readable))).toEqual(MP4.subarray(2, 6))
+      expect(Buffer.concat(await chunksOf(part as Readable))).toEqual(MP4.subarray(2, 6))
       expect(await videos.file(name(draft.poster))).toMatchObject({ contentType: 'image/jpeg', bytes: null })
       expect(await videos.file(name(draft.subtitles.uk as string))).toMatchObject({
         contentType: 'text/vtt; charset=utf-8',

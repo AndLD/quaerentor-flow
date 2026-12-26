@@ -37,7 +37,7 @@ function Tile({ title, text }: { title: string; text: string }): JSX.Element {
 }
 
 /**
- * The landing page (task 14.1, Q17), in the order of the product's website: the promise with the place of the intro video, how it works,
+ * The landing page (task 14.1), in the order of the product's website: the promise with the place of the intro video, how it works,
  * the examples (real bots that an admin marked, then the samples written by hand that are not hidden: task 25.8; the section is not on the page with neither), the features, the testimonials (14.3; hidden while their file is empty), the plans, the questions and the links to the
  * documentation and the social project. "Support us" (14.8) closes it while its address is set. The links to the legal pages are the footer of every page (14.5).
  */

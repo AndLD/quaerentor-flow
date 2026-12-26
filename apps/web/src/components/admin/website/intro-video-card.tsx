@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  introVideoUpdateSchema,
+  saveIntroVideoSchema,
   siteVideoPathOf,
   type AdminIntroVideos,
   type IntroVideo,
@@ -51,12 +51,15 @@ function isWebVtt(file: File): Promise<boolean> {
 export function IntroVideoCard({
   video,
   others,
+  revision,
   justSaved,
   onChange
 }: {
   video: IntroVideo
   /** The other videos of the list as they are kept, to tell which language each shows now. */
   others: readonly IntroVideo[]
+  /** The revision of the list that this page has: a save names it, and is refused when another admin saved first. */
+  revision: number
   /** This card was saved just now: it is a new card, since what it shows is what the API kept, and says so. */
   justSaved: boolean
   onChange: (list: AdminIntroVideos, saved?: string) => void
@@ -91,7 +94,7 @@ export function IntroVideoCard({
     setSaved(false)
   }
   const form = useApiForm({
-    schema: introVideoUpdateSchema,
+    schema: saveIntroVideoSchema,
     send: (body) => api.PUT('/admin/site-content/videos/{id}', { params: { path: { id: video.id } }, body }),
     onSuccess: async (_body, answer) => {
       // The save went through whether or not the server's copy could be ended: it ends by itself in a minute
@@ -191,15 +194,16 @@ export function IntroVideoCard({
     seconds: file.seconds,
     poster,
     subtitles: Object.fromEntries(Object.entries(subtitles).filter(([, key]) => key !== undefined)),
-    languages: LOCALES.filter((language) => languages.includes(language))
+    languages: LOCALES.filter((language) => languages.includes(language)),
+    revision
   }
   return (
-    <li>
+    <li className="min-w-0">
       <form
         noValidate
         aria-label={video.name}
         data-testid="intro-video"
-        className="grid gap-3 rounded-lg border p-3"
+        className="grid min-w-0 gap-3 rounded-lg border p-3"
         onSubmit={(event) => {
           event.preventDefault()
           void form.run(body)
@@ -214,7 +218,7 @@ export function IntroVideoCard({
             className="aspect-video w-40 rounded-md border object-cover"
           />
           <div className="grid min-w-0 flex-1 gap-1">
-            <label className="grid gap-1 text-sm">
+            <label className="grid min-w-0 max-w-full gap-1 text-sm">
               <span>{t('name')}</span>
               <Input
                 name="name"
@@ -236,7 +240,7 @@ export function IntroVideoCard({
           </div>
         </div>
 
-        <fieldset className="grid gap-2">
+        <fieldset className="grid min-w-0 gap-2">
           <legend className="text-sm font-medium">{t('shownIn')}</legend>
           {LOCALES.map((language) => {
             const now = shownNow(language)
@@ -270,10 +274,10 @@ export function IntroVideoCard({
           ))}
         </fieldset>
 
-        <fieldset className="grid gap-2">
+        <fieldset className="grid min-w-0 gap-2">
           {LOCALES.map((language) => (
             <div key={language} className="flex flex-wrap items-end gap-3">
-              <label className="grid gap-1 text-sm">
+              <label className="grid min-w-0 max-w-full gap-1 text-sm">
                 <span>{t('subtitles', { language: LOCALE_NAMES[language] })}</span>
                 <Input
                   type="file"
@@ -294,6 +298,7 @@ export function IntroVideoCard({
                   <Button
                     type="button"
                     variant="ghost"
+                    className="h-auto min-h-9 py-1 whitespace-normal"
                     onClick={() => {
                       edited()
                       setSubtitles(({ [language]: _removed, ...rest }) => rest)
@@ -308,7 +313,7 @@ export function IntroVideoCard({
         </fieldset>
 
         <div className="flex flex-wrap gap-3">
-          <label className="grid gap-1 text-sm">
+          <label className="grid min-w-0 max-w-full gap-1 text-sm">
             <span>{t('replacePoster')}</span>
             <Input
               type="file"
@@ -321,7 +326,7 @@ export function IntroVideoCard({
               }}
             />
           </label>
-          <label className="grid gap-1 text-sm">
+          <label className="grid min-w-0 max-w-full gap-1 text-sm">
             <span>{t('replaceVideo')}</span>
             <Input
               type="file"

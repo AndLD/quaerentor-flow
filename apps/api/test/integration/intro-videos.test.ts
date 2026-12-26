@@ -136,8 +136,11 @@ describe('the intro videos of the landing page (I-166)', () => {
   /** What a save sends of a video that the list holds: its own fields, and the languages. */
   const updateOf = (
     { name, video, seconds, poster, subtitles }: IntroVideo,
-    languages: string[]
-  ): Record<string, unknown> => ({ name, video, seconds, poster, subtitles, languages })
+    languages: string[],
+    revision: number | null
+  ): Record<string, unknown> => ({ name, video, seconds, poster, subtitles, languages, revision })
+
+  const revisionNow = async (): Promise<number | null> => (await listed()).revision
 
   const listed = async (): Promise<AdminIntroVideos> =>
     adminIntroVideosSchema.parse((await call(EDITOR, 'GET', '/admin/site-content/videos')).body)
@@ -189,7 +192,7 @@ describe('the intro videos of the landing page (I-166)', () => {
       expect((await call(other, 'DELETE', '/admin/site-content/video-files/x.mp4')).status).toBe(status)
     }
     expect(files.files.size).toBe(0)
-    expect(await listed()).toMatchObject({ keeps: true, change: null, videos: [] })
+    expect(await listed()).toMatchObject({ keeps: true, revision: null, change: null, videos: [] })
   })
 
   it('keeps an uploaded file only when its type, its first bytes and its length are right', async () => {
@@ -311,12 +314,18 @@ describe('the intro videos of the landing page (I-166)', () => {
     const first = (await listed()).videos[0]!
     const second = await added('Second')
 
-    await call(EDITOR, 'PUT', `/admin/site-content/videos/${first.id}`, updateOf(first, ['uk', 'en']))
+    await call(
+      EDITOR,
+      'PUT',
+      `/admin/site-content/videos/${first.id}`,
+      updateOf(first, ['uk', 'en'], await revisionNow())
+    )
     expect(await shown()).toEqual({ uk: first.id, en: first.id })
 
     const moved = await call(EDITOR, 'PUT', `/admin/site-content/videos/${second.id}`, {
       ...second.draft,
-      languages: ['en']
+      languages: ['en'],
+      revision: await revisionNow()
     })
     expect(moved.status).toBe(200)
     expect(adminIntroVideosSchema.parse(moved.body).videos.map(({ languages }) => languages)).toEqual([['uk'], ['en']])
@@ -355,6 +364,8 @@ describe('the intro videos of the landing page (I-166)', () => {
     const beyond = await get(first.video, { range: `bytes=${String(MP4.length)}-` })
     expect(beyond.status).toBe(416)
     expect(beyond.headers.get('content-range')).toBe(`bytes */${String(MP4.length)}`)
+    // An error is never kept for a year
+    expect(beyond.headers.get('cache-control') ?? '').not.toContain('immutable')
     await beyond.arrayBuffer()
     // A header that is not one range of bytes is not one: the whole file
     const odd = await get(first.video, { range: 'bytes=0-1,3-4' })
@@ -410,12 +421,21 @@ describe('the intro videos of the landing page (I-166)', () => {
       EDITOR,
       'PUT',
       '/admin/site-content/videos/00000000-0000-4000-8000-0000000000ff',
-      updateOf(first, [])
+      updateOf(first, [], await revisionNow())
     )
     expect(unknown.status).toBe(404)
     expect((await call(EDITOR, 'POST', '/admin/site-content/videos', { ...draft, name: ' ' })).status).toBe(400)
-    const twice = await call(EDITOR, 'PUT', `/admin/site-content/videos/${first.id}`, updateOf(first, ['uk', 'uk']))
+    const twice = await call(
+      EDITOR,
+      'PUT',
+      `/admin/site-content/videos/${first.id}`,
+      updateOf(first, ['uk', 'uk'], await revisionNow())
+    )
     expect(twice.status).toBe(400)
+    // A page made before another admin's save is told to reload, and changes nothing
+    const stale = await call(EDITOR, 'PUT', `/admin/site-content/videos/${first.id}`, updateOf(first, [], 0))
+    expect(stale.status).toBe(409)
+    expect((stale.body as { code: string }).code).toBe(API_ERROR_CODE.VersionConflict)
   })
 
   it('does not lose a video when two admins add one at once, and ends at ten videos', async () => {

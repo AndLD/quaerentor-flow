@@ -917,6 +917,7 @@ export {
   introVideoSchema,
   introVideoUpdateSchema,
   introVideosDocumentSchema,
+  saveIntroVideoSchema,
   publicIntroVideoSchema,
   siteVideoContentTypeOf,
   siteVideoFileKindSchema,
@@ -930,6 +931,7 @@ export {
   type IntroVideoType,
   type IntroVideoUpdate,
   type PublicIntroVideo,
+  type SaveIntroVideo,
   type SiteVideoFile,
   type SiteVideoFileKind
 } from './site/intro-videos.js'

@@ -56,6 +56,9 @@ const POSTER_WIDTH = 1280
 const POSTER_QUALITIES = [0.85, 0.7, 0.55, 0.4] as const
 const POSTER_TYPE = 'image/jpeg'
 
+/** How long a video with no length in its header is given to tell it, in milliseconds. */
+const UNKNOWN_LENGTH_WAIT_MS = 5000
+
 function once(target: EventTarget, done: string, failed: string): Promise<void> {
   return new Promise((resolve, reject) => {
     target.addEventListener(
@@ -143,6 +146,16 @@ export async function openVideo(file: File): Promise<OpenedVideo> {
   } catch (error) {
     close()
     throw error
+  }
+  // A recording made by a browser or a screen recorder has no length in its header: the player finds it out when it is made to seek to the end
+  if (video.duration === Infinity) {
+    try {
+      const known = once(video, 'durationchange', 'error')
+      video.currentTime = Number.MAX_SAFE_INTEGER
+      await Promise.race([known, new Promise((resolve) => setTimeout(resolve, UNKNOWN_LENGTH_WAIT_MS))])
+    } catch {
+      // A player that gives no length is refused just below
+    }
   }
   const seconds = Math.round(video.duration)
   if (!Number.isFinite(video.duration) || seconds < 1 || video.videoWidth === 0) {

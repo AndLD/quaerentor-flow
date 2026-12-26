@@ -27,7 +27,12 @@ export class S3FileStorage implements FileStorage {
       // The storage is S3-compatible, not AWS: it takes the checksums the SDK adds by default no better than the requests that need them
       requestChecksumCalculation: 'WHEN_REQUIRED',
       responseChecksumValidation: 'WHEN_REQUIRED',
-      requestHandler: { requestTimeout: FILES_TIMEOUT_MS, connectionTimeout: FILES_TIMEOUT_MS }
+      // A bucket that stops answering ends every call after the same time, a stream of 100 MB included, which only a silence of this long stops
+      requestHandler: {
+        requestTimeout: FILES_TIMEOUT_MS,
+        connectionTimeout: FILES_TIMEOUT_MS,
+        socketTimeout: FILES_TIMEOUT_MS
+      }
     })
   }
 
@@ -39,7 +44,13 @@ export class S3FileStorage implements FileStorage {
     )
   }
 
-  async putStream(key: string, body: Readable, length: number, contentType: string): Promise<void> {
+  async putStream(
+    key: string,
+    body: Readable,
+    length: number,
+    contentType: string,
+    signal?: AbortSignal
+  ): Promise<void> {
     // A stream that fails does not end the request that reads it: the request is aborted, so that the bucket keeps nothing and no call hangs
     const abort = new AbortController()
     body.once('error', () => {
@@ -55,7 +66,7 @@ export class S3FileStorage implements FileStorage {
           ContentLength: length,
           ContentType: contentType
         }),
-        { abortSignal: abort.signal }
+        { abortSignal: signal === undefined ? abort.signal : AbortSignal.any([abort.signal, signal]) }
       )
     )
   }

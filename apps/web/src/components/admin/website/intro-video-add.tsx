@@ -180,14 +180,14 @@ export function IntroVideoAdd({
       noValidate
       aria-label={t('addTitle')}
       data-testid="intro-video-add"
-      className="grid gap-3 rounded-lg border p-3"
+      className="grid min-w-0 gap-3 rounded-lg border p-3"
       onSubmit={(event) => {
         event.preventDefault()
         void run()
       }}
     >
       <h3 className="font-medium">{t('addTitle')}</h3>
-      <label className="grid gap-1 text-sm">
+      <label className="grid min-w-0 max-w-full gap-1 text-sm">
         <span>{t('file')}</span>
         <Input
           type="file"
@@ -215,7 +215,7 @@ export function IntroVideoAdd({
               megabytes: (Math.round((file.size / 1024 / 1024) * 10) / 10).toLocaleString('en')
             })}
           </p>
-          <fieldset className="grid gap-2">
+          <fieldset className="grid min-w-0 gap-2">
             <legend className="text-sm font-medium">{t('posterTitle')}</legend>
             {preview !== null && (
               // eslint-disable-next-line @next/next/no-img-element -- a picture made in this page, which the optimizer cannot reach
@@ -225,7 +225,7 @@ export function IntroVideoAdd({
                 className="aspect-video w-full max-w-sm rounded-md border object-cover"
               />
             )}
-            <label className="grid gap-1 text-sm">
+            <label className="grid min-w-0 max-w-full gap-1 text-sm">
               <span>{t('frame', { seconds: Math.round(second) })}</span>
               <input
                 type="range"
@@ -241,7 +241,7 @@ export function IntroVideoAdd({
                 }}
               />
             </label>
-            <label className="grid gap-1 text-sm">
+            <label className="grid min-w-0 max-w-full gap-1 text-sm">
               <span>{t('ownPoster')}</span>
               <Input
                 type="file"
@@ -255,7 +255,7 @@ export function IntroVideoAdd({
               />
             </label>
           </fieldset>
-          <label className="grid gap-1 text-sm">
+          <label className="grid min-w-0 max-w-full gap-1 text-sm">
             <span>{t('name')}</span>
             <Input
               name="name"

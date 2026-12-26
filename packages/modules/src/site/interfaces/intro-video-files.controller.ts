@@ -1,4 +1,5 @@
 import type { IncomingMessage } from 'node:http'
+import type { Readable } from 'node:stream'
 import {
   Controller,
   Get,
@@ -26,6 +27,14 @@ const FILE_HEADERS = {
   'content-security-policy': "default-src 'none'"
 } as const
 
+/** How many files are sent at once: less than the storage client's pool of connections, which the photos and the pictures use too. */
+const MOST_STREAMS = 16
+let streaming = 0
+
+function setFileHeaders(response: FileResponse): void {
+  for (const [header, value] of Object.entries(FILE_HEADERS)) response.setHeader(header, value)
+}
+
 /** The part of an HTTP answer that the handler sets itself. */
 interface FileResponse {
   status(code: number): unknown
@@ -48,8 +57,6 @@ export class IntroVideoFilesController {
   ): Promise<StreamableFile> {
     const file = await this.videos.file(name).catch(rethrowSiteError)
     if (file === null) throw new NotFoundException('No such file')
-    for (const [header, value] of Object.entries(FILE_HEADERS)) response.setHeader(header, value)
-
     const ranged = file.bytes !== null
     if (ranged) response.setHeader('accept-ranges', 'bytes')
     const range = ranged ? byteRangeOf(request.headers.range, file.bytes) : null
@@ -61,11 +68,32 @@ export class IntroVideoFilesController {
       )
     }
     const length = range === null ? file.bytes : range.end - range.start + 1
-    if (request.method === 'HEAD')
+    if (request.method === 'HEAD') {
+      setFileHeaders(response)
       return new StreamableFile(Buffer.alloc(0), { type: file.contentType, ...(length !== null && { length }) })
+    }
 
-    const stream = await file.open(range ?? undefined).catch(rethrowSiteError)
+    // Each answer holds one connection of the storage's pool for as long as its reader reads, so the number of answers at once is capped
+    if (streaming >= MOST_STREAMS) {
+      response.setHeader('retry-after', '5')
+      throw new HttpException(
+        { code: API_ERROR_CODE.FilesUnavailable, message: 'Too many files are being sent now' },
+        HttpStatus.SERVICE_UNAVAILABLE
+      )
+    }
+    streaming++
+    let stream: Readable | null = null
+    try {
+      stream = await file.open(range ?? undefined).catch(rethrowSiteError)
+    } finally {
+      if (stream === null) streaming--
+    }
     if (stream === null) throw new NotFoundException('No such file')
+    stream.once('close', () => {
+      streaming--
+    })
+    // Kept for good only once the file is found and read: an answer that is an error is never cached for a year
+    setFileHeaders(response)
     if (range !== null) {
       response.status(HttpStatus.PARTIAL_CONTENT)
       response.setHeader('content-range', `bytes ${String(range.start)}-${String(range.end)}/${String(file.bytes)}`)

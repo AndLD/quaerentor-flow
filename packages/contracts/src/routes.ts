@@ -69,7 +69,7 @@ import {
 import {
   adminIntroVideosSchema,
   introVideoDraftSchema,
-  introVideoUpdateSchema,
+  saveIntroVideoSchema,
   siteVideoFileSchema
 } from './site/intro-videos.js'
 import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
@@ -438,8 +438,8 @@ export const API_ROUTES = {
     path: '/admin/site-content/videos/{id}',
     operationId: 'saveIntroVideo',
     summary:
-      'Replaces a video with the one sent (its name, files, subtitles and languages): a language that another video had is taken from it, a file that no video names any more is deleted from the storage; answers the list; content.manage; 404 video_not_found, 422 video_file_missing',
-    body: introVideoUpdateSchema,
+      'Replaces a video with the one sent (its name, files, subtitles and languages): a language that another video had is taken from it, a file that no video names any more is deleted from the storage; answers the list; content.manage; 404 video_not_found, 409 version_conflict when the list changed since the revision that the body names, 422 video_file_missing',
+    body: saveIntroVideoSchema,
     response: adminIntroVideosSchema
   },
   deleteIntroVideo: {

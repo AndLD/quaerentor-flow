@@ -23,7 +23,7 @@ export function IntroVideosEditor({ initial }: { initial: AdminIntroVideos }): J
     <section
       aria-labelledby="intro-videos-title"
       data-testid="intro-videos"
-      className="grid gap-4 rounded-xl border bg-card p-4"
+      className="grid min-w-0 gap-4 rounded-xl border bg-card p-4"
     >
       <h2 id="intro-videos-title" className="text-lg font-semibold">
         {t('title')}
@@ -36,13 +36,14 @@ export function IntroVideosEditor({ initial }: { initial: AdminIntroVideos }): J
           {list.videos.length === 0 ? (
             <p className="text-muted-foreground">{t('empty')}</p>
           ) : (
-            <ul aria-label={t('listLabel')} className="grid gap-4">
+            <ul aria-label={t('listLabel')} className="grid min-w-0 gap-4">
               {list.videos.map((video) => (
                 // A video that was saved again is a new card, so that what it shows is what the API kept
                 <IntroVideoCard
                   key={JSON.stringify(video)}
                   video={video}
                   others={list.videos.filter(({ id }) => id !== video.id)}
+                  revision={list.revision ?? 0}
                   justSaved={saved === video.id}
                   onChange={change}
                 />

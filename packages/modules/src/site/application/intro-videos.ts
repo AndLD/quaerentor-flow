@@ -182,7 +182,9 @@ export class IntroVideos {
     kind: SiteVideoFileKind,
     source: AsyncIterable<Uint8Array>,
     length: number | null,
-    contentType: string | undefined
+    contentType: string | undefined,
+    /** Ends the upload when it is aborted, whatever the storage is doing: the longest the upload may take. */
+    signal?: AbortSignal
   ): Promise<SiteVideoFile> {
     if (!this.files.keeps) throw new FileStorageUnavailable('no storage is configured')
     const spec = SITE_VIDEO_FILE_SPEC[kind]
@@ -234,7 +236,7 @@ export class IntroVideos {
     }
     const key = siteVideoKeyOf(`${this.newId()}.${ending}`)
     try {
-      await this.files.putStream(key, Readable.from(body(), { objectMode: false }), length, type)
+      await this.files.putStream(key, Readable.from(body(), { objectMode: false }), length, type, signal)
     } catch (error) {
       await this.files.delete(key).catch(() => undefined)
       // What the client did is its own failure; anything else is the storage's
@@ -264,17 +266,23 @@ export class IntroVideos {
   }
 
   /** Replaces a video; a language that it now shows leaves the video that showed it, and a file that no video names any more is deleted. */
-  async save(id: string, input: IntroVideoUpdate, adminId: string): Promise<AdminIntroVideos> {
+  async save(id: string, input: IntroVideoUpdate, adminId: string, revision: number): Promise<AdminIntroVideos> {
+    // A page that is behind is told so before anything else: its files may be the ones that the newer save threw away
+    if ((await this.state()).revision !== revision) throw new VideosChangedMeanwhile()
     const { type, bytes } = await this.verified(input)
-    const state = await this.mutate(adminId, (videos) => {
-      if (!videos.some((video) => video.id === id)) throw new VideoNotFound()
-      this.checkNotHeldElsewhere(videos, input, id)
-      return videos.map((video) =>
-        video.id === id
-          ? { ...input, id, type, bytes }
-          : { ...video, languages: video.languages.filter((language) => !input.languages.includes(language)) }
-      )
-    })
+    const state = await this.mutate(
+      adminId,
+      (videos) => {
+        if (!videos.some((video) => video.id === id)) throw new VideoNotFound()
+        this.checkNotHeldElsewhere(videos, input, id)
+        return videos.map((video) =>
+          video.id === id
+            ? { ...input, id, type, bytes }
+            : { ...video, languages: video.languages.filter((language) => !input.languages.includes(language)) }
+        )
+      },
+      revision
+    )
     await this.deleteUnused(state.before, state.after.videos)
     return this.answer(state.after)
   }
@@ -336,10 +344,13 @@ export class IntroVideos {
   /** Applies a change to the list over the revision that was read, and again over a newer one while another admin's save came first. */
   private async mutate(
     adminId: string,
-    edit: (videos: IntroVideo[]) => IntroVideo[]
+    edit: (videos: IntroVideo[]) => IntroVideo[],
+    /** The revision that the admin's page was made from: a list that has moved on is not saved over, whoever moved it. */
+    expected?: number
   ): Promise<{ before: IntroVideo[]; after: State }> {
     for (let attempt = 0; attempt < SAVE_TRIES; attempt++) {
       const state = await this.state()
+      if (expected !== undefined && state.revision !== expected) throw new VideosChangedMeanwhile()
       const videos = edit(state.videos)
       const revision = (state.revision ?? -1) + 1
       const record: SiteDocumentRecord = {
@@ -366,8 +377,12 @@ export class IntroVideos {
     return { videos: found.data.videos, revision: found.data.revision, broken: false, record }
   }
 
-  private async answer({ videos, record }: Pick<State, 'videos' | 'record'>): Promise<AdminIntroVideos> {
-    return { keeps: this.files.keeps, change: await this.changeOf(record), videos }
+  private async answer({
+    videos,
+    record,
+    revision
+  }: Pick<State, 'videos' | 'record' | 'revision'>): Promise<AdminIntroVideos> {
+    return { keeps: this.files.keeps, revision, change: await this.changeOf(record), videos }
   }
 
   private async changeOf(record: SiteDocumentRecord | undefined): Promise<SiteChange | null> {

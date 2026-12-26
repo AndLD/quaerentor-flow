@@ -110,6 +110,9 @@ export const introVideoDraftSchema = z.strictObject({
 /** A video that is saved again: the draft and the languages that show it; a language shows one video at most, so one named here leaves the video that had it. */
 export const introVideoUpdateSchema = introVideoDraftSchema.extend({ languages: languagesSchema })
 
+/** What a save of a video sends: the video, and the revision of the list that the admin's page was made from, so that a change made meanwhile by another admin is not undone. */
+export const saveIntroVideoSchema = introVideoUpdateSchema.extend({ revision: z.number().int().min(0) })
+
 /** A video as it is kept. */
 export const introVideoSchema = introVideoUpdateSchema.extend({
   id: z.uuid(),
@@ -145,6 +148,8 @@ export const publicIntroVideoSchema = z.strictObject({
 export const adminIntroVideosSchema = z.strictObject({
   /** Whether the service keeps files at all: none is configured when false, and the page offers no upload. */
   keeps: z.boolean(),
+  /** The revision of the list, which a save of a video names; none while no video was ever added. */
+  revision: z.number().int().min(0).nullable(),
   change: z
     .strictObject({
       changedAt: z.iso.datetime(),
@@ -161,6 +166,7 @@ export const siteVideoFileNameParamSchema = z.string().regex(SITE_VIDEO_FILE_NAM
 
 export type IntroVideo = z.infer<typeof introVideoSchema>
 export type IntroVideoDraft = z.infer<typeof introVideoDraftSchema>
+export type SaveIntroVideo = z.infer<typeof saveIntroVideoSchema>
 export type IntroVideoUpdate = z.infer<typeof introVideoUpdateSchema>
 export type PublicIntroVideo = z.infer<typeof publicIntroVideoSchema>
 export type AdminIntroVideos = z.infer<typeof adminIntroVideosSchema>

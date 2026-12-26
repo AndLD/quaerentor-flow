@@ -15,7 +15,7 @@ export interface FileStorage {
    * Puts a stream of exactly `length` bytes, which are never held whole in memory: the storage reads the stream as it sends it. A stream that fails,
    * or that has more or fewer bytes than `length`, leaves no file under the key.
    */
-  putStream(key: string, body: Readable, length: number, contentType: string): Promise<void>
+  putStream(key: string, body: Readable, length: number, contentType: string, signal?: AbortSignal): Promise<void>
   /** The bytes of a file, or nothing when there is none. */
   get(key: string): Promise<Uint8Array | null>
   /** A file as a stream, whole or the bytes `start` to `end` (both counted in), or nothing when there is none. */

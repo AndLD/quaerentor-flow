@@ -27,7 +27,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 
 ## The pages
 
-- **The landing page,** in this order: the promise in one line with the intro video, one for each language of the page (a picture until the videos exist, Q17); how it works in
+- **The landing page,** in this order: the promise in one line with the intro video of the page's language ([below](#the-intro-video)); how it works in
   three steps; the examples: the real bots that an admin marked, as cards of the [bots library](./bots-library.md#on-the-landing-page), and then samples of posts written by hand on several subjects (news, prices, tickets), each of which an admin can hide (the section is not on the page when every sample is hidden and no bot is marked); the features; the plans; the testimonials (hidden while
   there are none); questions and answers; links to the documentation and to the page of the social project; "Support us"; and the footer with
   the legal pages.
@@ -54,6 +54,12 @@ The public pages of the service, its look, its languages, its maintenance mode a
   them out of the cabinet, the admin area and the pages of the accounts; its domain is verified with Google's Search Console. Both are on only while
   the deployment says so (`SEARCH_INDEXING`): otherwise `robots.txt` disallows everything and the sitemap is empty, which is how the development
   environment is closed to them ([environments](./README.md#environments)).
+
+### The intro video
+
+- **An admin uploads it** ([administration](./administration.md)), for each language of the website, and **one video may serve several languages**; a language shows **one video at most**, and a language with none shows the picture and its caption, as the page did before there was a video. A video is an MP4 (H.264) or a WebM of up to 100 MB and an hour, with a poster, and with subtitles in any language that has them (WebVTT, optional).
+- **On the landing page** the figure stays in its place and at its size. A language with a video shows its **poster and a button to play**; **nothing of the video loads before the press**, and then it plays in the page with the browser's own controls and the subtitles of the page's language. A change shows within a minute (the landing page's other words are kept for as long), and at once after a save.
+- **The files are the service's own** (record 0006): they are kept in its file storage and served from its own domain, a video by ranges (the players ask for them, and Safari plays nothing without them), under a new name at each upload so that a browser keeps them. Only a file of a video of the list is served, to anyone; a deleted video is gone from the website at once and its files from the storage.
 
 ## What is visible
 

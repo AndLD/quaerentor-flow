@@ -4,6 +4,12 @@ import { S3FileStorage } from '../../src/accounts/infrastructure/s3-file-storage
 import { JPEG } from '../support/accounts/jpeg.js'
 import { S3Stub } from '../support/accounts/s3-stub.js'
 
+const chunksOf = async (stream: Readable): Promise<Buffer[]> => {
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk as Uint8Array))
+  return chunks
+}
+
 describe('the files in an S3-compatible bucket', () => {
   const bucket = new S3Stub()
   let files: S3FileStorage
@@ -54,9 +60,9 @@ describe('the files in an S3-compatible bucket', () => {
     expect(bucket.objects.get(key)).toEqual({ bytes, contentType: 'video/mp4' })
     expect(await files.size(key)).toBe(20)
     const part = await files.read(key, { start: 5, end: 9 })
-    expect(Buffer.concat(await Array.fromAsync(part as Readable)).toString()).toBe('56789')
+    expect(Buffer.concat(await chunksOf(part as Readable)).toString()).toBe('56789')
     const whole = await files.read(key)
-    expect(Buffer.concat(await Array.fromAsync(whole as Readable))).toEqual(bytes)
+    expect(Buffer.concat(await chunksOf(whole as Readable))).toEqual(bytes)
   })
 
   it('keeps nothing of a stream that fails in the middle', async () => {

@@ -17,12 +17,12 @@ import {
   AUDIT_ACTION,
   AUDIT_TARGET,
   introVideoDraftSchema,
-  introVideoUpdateSchema,
+  saveIntroVideoSchema,
   PERMISSION,
   siteVideoFileKindSchema,
   type AdminIntroVideos,
   type IntroVideoDraft,
-  type IntroVideoUpdate,
+  type SaveIntroVideo,
   type SiteVideoFile
 } from '@quaerentor/contracts'
 import { Audited, type AuditedCall, type AuditedTarget, Requires } from '../../access/index.js'
@@ -51,7 +51,7 @@ const createAudited = ({ body }: AuditedCall): AuditedTarget => ({
 const saveAudited = ({ params, body }: AuditedCall): AuditedTarget => ({
   type: AUDIT_TARGET.Content,
   id: `video:${params['id'] ?? ''}`,
-  change: { name: (body as IntroVideoUpdate).name, languages: (body as IntroVideoUpdate).languages }
+  change: { name: (body as SaveIntroVideo).name, languages: (body as SaveIntroVideo).languages }
 })
 
 const deleteAudited = ({ params }: AuditedCall): AuditedTarget => ({
@@ -90,19 +90,17 @@ export class AdminIntroVideosController {
   @Requires(PERMISSION.ContentManage)
   @Header('Cache-Control', 'no-store')
   @Audited(AUDIT_ACTION.SiteVideoFile, fileAudited)
-  async upload(@Param('kind') kind: string, @Req() request: IncomingMessage): Promise<SiteVideoFile> {
+  upload(@Param('kind') kind: string, @Req() request: IncomingMessage): Promise<SiteVideoFile> {
     const known = siteVideoFileKindSchema.safeParse(kind)
-    if (!known.success) throw new NotFoundException('No such kind of file')
+    if (!known.success) return Promise.reject(new NotFoundException('No such kind of file'))
     // The server's own limit for a request is raised to this one (the app's setup); a silent connection is cut sooner
     request.socket.setTimeout(UPLOAD_SILENCE_LIMIT_MS, () => request.destroy())
-    const overall = setTimeout(() => request.destroy(), UPLOAD_TIME_LIMIT_MS)
-    try {
-      return await this.videos
-        .upload(known.data, request, declaredLength(request), request.headers['content-type'])
-        .catch(rethrowSiteError)
-    } finally {
-      clearTimeout(overall)
-    }
+    // The longest the whole upload may take, whatever the storage is doing meanwhile
+    const deadline = AbortSignal.timeout(UPLOAD_TIME_LIMIT_MS)
+    deadline.addEventListener('abort', () => request.destroy(), { once: true })
+    return this.videos
+      .upload(known.data, request, declaredLength(request), request.headers['content-type'], deadline)
+      .catch(rethrowSiteError)
   }
 
   @Delete('video-files/:name')
@@ -132,10 +130,10 @@ export class AdminIntroVideosController {
   @Audited(AUDIT_ACTION.SiteVideo, saveAudited)
   save(
     @Param('id') id: string,
-    @Body(new ZodValidationPipe(introVideoUpdateSchema)) input: IntroVideoUpdate,
+    @Body(new ZodValidationPipe(saveIntroVideoSchema)) { revision, ...input }: SaveIntroVideo,
     @CurrentUser() admin: User
   ): Answer<AdminIntroVideos> {
-    return this.videos.save(id, input, admin.id).catch(rethrowSiteError)
+    return this.videos.save(id, input, admin.id, revision).catch(rethrowSiteError)
   }
 
   @Delete('videos/:id')

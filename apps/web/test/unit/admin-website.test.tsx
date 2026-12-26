@@ -57,7 +57,7 @@ const KEY = 'site/00000000-0000-4000-8000-000000000000.jpg'
 const CHANGE = { changedAt: '2026-12-23T10:00:00.000Z', changedBy: null }
 const page = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
 
-const NO_VIDEOS: AdminIntroVideos = { keeps: true, change: null, videos: [] }
+const NO_VIDEOS: AdminIntroVideos = { keeps: true, revision: null, change: null, videos: [] }
 
 const show = async (content: SiteContent = EMPTY, locale: 'en' | 'uk' = 'en'): Promise<void> => {
   mockGet.mockImplementation((path) =>

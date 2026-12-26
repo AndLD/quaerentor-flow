@@ -39,7 +39,7 @@ const video = (changes: Partial<IntroVideo> = {}): IntroVideo => ({
   ...changes
 })
 
-const list = (...videos: IntroVideo[]): AdminIntroVideos => ({ keeps: true, change: null, videos })
+const list = (...videos: IntroVideo[]): AdminIntroVideos => ({ keeps: true, revision: 3, change: null, videos })
 
 const opened = {
   seconds: 42,
@@ -59,7 +59,7 @@ const file = (fileName: string, type: string): File => new File(['x'], fileName,
 
 describe('the intro video in the admin area (I-166)', () => {
   it('says that no file is kept, and offers no upload, when the service has no storage', () => {
-    renderIn('en', <IntroVideosEditor initial={{ keeps: false, change: null, videos: [] }} />)
+    renderIn('en', <IntroVideosEditor initial={{ keeps: false, revision: null, change: null, videos: [] }} />)
 
     expect(screen.getByRole('status')).toHaveTextContent('The service keeps no files now')
     expect(screen.queryByTestId('intro-video-add')).toBeNull()
@@ -210,7 +210,8 @@ describe('the intro video in the admin area (I-166)', () => {
         seconds: 42,
         poster: first.poster,
         subtitles: { ru: key('e', 'vtt') },
-        languages: ['uk', 'ru']
+        languages: ['uk', 'ru'],
+        revision: 3
       })
       expect(mockRefresh).toHaveBeenCalled()
     })
