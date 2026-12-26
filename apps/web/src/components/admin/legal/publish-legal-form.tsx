@@ -23,8 +23,6 @@ import { useApiForm } from '@/lib/forms/use-api-form'
 import { bodyToMarkup, markupToBody } from '@/lib/legal/legal-markup'
 import { languageTabId, LanguageTabs } from '../language-tabs'
 
-const PANEL = 'legal-editor-panel'
-
 interface Draft {
   title: string
   lead: string
@@ -74,6 +72,8 @@ export function PublishLegalForm({
     () => Object.fromEntries(SITE_LANGUAGES.map((language) => [language, ''])) as Summaries
   )
   const [active, setActive] = useState<BotLanguage>(LOCALES[0] ?? 'uk')
+  /** One for each page: the three editors may be open together. */
+  const panel = `legal-editor-${document}`
   const [at, setAt] = useState('')
   const [published, setPublished] = useState<string | null>(null)
   const [unreadable, setUnreadable] = useState(false)
@@ -113,7 +113,16 @@ export function PublishLegalForm({
       ])
     )
     const effectiveAt = instantOf(at)
-    void form.run({ texts, summary: summaries, ...(effectiveAt !== undefined && { effectiveAt }) })
+    const body = { texts, summary: summaries, ...(effectiveAt !== undefined && { effectiveAt }) }
+    // The tab of the first language whose text or summary the schema refuses, so that the field is on the screen
+    const refused = publishLegalSchema.safeParse(body)
+    const refusedAt = refused.success
+      ? undefined
+      : refused.error.issues
+          .map(({ path }) => path[1])
+          .find((name): name is BotLanguage => SITE_LANGUAGES.some((known) => known === name))
+    if (refusedAt !== undefined) setActive(refusedAt)
+    void form.run(body)
   }
   if (!open) {
     return (
@@ -143,14 +152,14 @@ export function PublishLegalForm({
       <h3 className="text-base font-semibold">{t('title')}</h3>
       <p className="text-sm text-muted-foreground">{t('lead')}</p>
       <LanguageTabs
-        editor={PANEL}
+        editor={panel}
         languages={LOCALES}
         active={active}
         asked={ASKED_SITE_LANGUAGES}
         isEmpty={(language) => isBlank(drafts[language]) && summary[language].trim() === ''}
         onSelect={setActive}
       />
-      <div id={PANEL} role="tabpanel" aria-labelledby={languageTabId(PANEL, active)}>
+      <div id={panel} role="tabpanel" aria-labelledby={languageTabId(panel, active)}>
         <fieldset key={active} className="grid gap-3">
           <legend className="text-sm font-semibold">{LOCALE_NAMES[active]}</legend>
           {!isAsked(active) && <p className="text-sm text-muted-foreground">{t('optionalLanguage')}</p>}

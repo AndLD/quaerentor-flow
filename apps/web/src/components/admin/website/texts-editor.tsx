@@ -142,7 +142,8 @@ export function TextsEditor({
                     className="w-fit"
                     onClick={() => {
                       edited()
-                      setValues((before) => ({ ...before, [key]: shipped }))
+                      // Only the language on the screen: the others are not in sight, and a stored text of theirs is not the admin's to lose unseen
+                      setValues((before) => ({ ...before, [key]: { ...before[key], [active]: shipped[active] } }))
                     }}
                   >
                     {t('restore')}

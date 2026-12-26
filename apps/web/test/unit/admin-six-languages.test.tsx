@@ -246,6 +246,23 @@ describe('the texts of the website in six languages', () => {
     expect(asked[0]?.body).toEqual({ texts: { 'Landing.how.title': { fr: 'Comment' } } })
   })
 
+  it('takes back the shipped text of the language on the screen only, and keeps what was written in the others', async () => {
+    const asked = stubApi({
+      'PUT /api/admin/site-content/texts/landing': () => json({ changedAt: '2027-01-01T00:00:00Z', changedBy: null })
+    })
+    const set = { 'Landing.how.title': { uk: 'Моє', en: 'Mine', ru: 'Моё', fr: 'Le mien' } }
+    renderIn('en', <TextsEditor scope="landing" sections={sections} set={set} />)
+    const form = screen.getByRole('form', { name: 'Texts of the landing page' })
+    fireEvent.click(within(form).getByText('Landing.how'))
+
+    fireEvent.click(within(form).getByRole('tab', { name: /^Русский/ }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Back to the shipped text' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the texts' }))
+
+    await screen.findByRole('status')
+    expect(asked[0]?.body).toEqual({ texts: { 'Landing.how.title': { uk: 'Моє', en: 'Mine', fr: 'Le mien' } } })
+  })
+
   it('keeps a stored text of a language that is not offered, so that a save never loses it', () => {
     expect(
       textsToSend(sections, {
@@ -318,6 +335,29 @@ describe('the legal versions in six languages', () => {
     const body = asked[0]?.body as { texts: Record<string, { title: string }> }
     expect(Object.keys(body.texts)).toEqual(['uk', 'en', 'pl'])
     expect(body.texts['pl']?.title).toBe('Warunki')
+  })
+
+  it('opens the tab of a language whose summary is refused, and sends nothing', async () => {
+    const asked = stubApi({})
+    renderIn(
+      'en',
+      <LegalPanel
+        legal={legal}
+        inForce={[{ document: 'terms', texts: { uk: text('Умови'), en: text('Terms') } }]}
+        timeZone="UTC"
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Write a new version' }))
+    const form = screen.getByRole('form', { name: 'A new version' })
+    fireEvent.change(within(form).getByLabelText('What changed, in Українська'), { target: { value: 'Розділ' } })
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Publish the version' }))
+    fireEvent.click(within(form).getByRole('button', { name: 'Yes, publish it' }))
+
+    await waitFor(() => {
+      expect(within(form).getByRole('tab', { name: /^English/ })).toHaveAttribute('aria-selected', 'true')
+    })
+    expect(asked).toHaveLength(0)
   })
 
   it('opens the tab of a language whose text cannot be read, and sends nothing', async () => {

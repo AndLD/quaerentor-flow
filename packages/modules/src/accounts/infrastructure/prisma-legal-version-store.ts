@@ -81,16 +81,16 @@ const documentOf = (value: string): LegalDocument | null =>
   LEGAL_DOCUMENTS.find((document) => document === value) ?? null
 
 /**
- * What a version changed, in each language: the two columns and the others that an admin wrote. A language that holds no usable text (a value
- * of another shape) is left out, so that a summary is never lost for its neighbours.
+ * What a version changed, in each language: the two columns and the others that an admin wrote. A language whose value is no usable text is
+ * left out alone, so that a summary is never lost for its neighbours.
  */
 function summaryOf(uk: string, en: string, others: unknown): LegalSummary {
-  const found = legalSummarySchema.safeParse({
-    uk,
-    en,
-    ...(typeof others === 'object' && others !== null && !Array.isArray(others) ? others : {})
+  const stored = typeof others === 'object' && others !== null && !Array.isArray(others) ? others : {}
+  const kept = OPTIONAL_SITE_LANGUAGES.flatMap((language) => {
+    const found = legalSummarySchema.shape[language].safeParse((stored as Record<string, unknown>)[language])
+    return found.success && found.data !== undefined ? [[language, found.data] as const] : []
   })
-  return found.success ? found.data : { uk, en }
+  return { uk, en, ...Object.fromEntries(kept) }
 }
 
 /** The summaries of the languages other than Ukrainian and English, or none when an admin wrote no other. */

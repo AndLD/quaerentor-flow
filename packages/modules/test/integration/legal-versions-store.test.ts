@@ -104,7 +104,6 @@ describe('the legal versions and their counts in the store', () => {
     expect(summaryOf('2027-01-05')).toEqual(summary)
     expect(summaryOf('2027-01-06')).toEqual(SUMMARY)
     expect(summaryOf('2027-01-07')).toEqual({ uk: 'Старе', en: 'Old' })
-    expect(await store.textsOf('terms', '2027-01-05')).toEqual({ ...textsOf('T2'), fr: textsOf('T2').en })
     expect(
       (
         await database.legalVersion.findUnique({
@@ -112,6 +111,16 @@ describe('the legal versions and their counts in the store', () => {
         })
       )?.summaryOthers
     ).toBeNull()
+    // A language with an unusable value is left out alone
+    await database.legalVersion.update({
+      where: { document_version: { document: 'terms', version: '2027-01-06' } },
+      data: { summaryOthers: { ru: 'Изменено', fr: '', de: 5 } }
+    })
+    expect((await store.list()).find((row) => row.version === '2027-01-06')?.summary).toEqual({
+      ...SUMMARY,
+      ru: 'Изменено'
+    })
+    expect(await store.textsOf('terms', '2027-01-05')).toEqual({ ...textsOf('T2'), fr: textsOf('T2').en })
   })
 
   it('leaves out a row of a page it does not know, and reads texts that do not parse as none', async () => {
