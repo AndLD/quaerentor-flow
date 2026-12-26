@@ -3106,3 +3106,26 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 19:38 — decision D0: the three translations are recorded; no worker of account 1 runs
 - **State:** of row 39 only I-217 and I-218 are left, not started, for the next orchestrator; then 26.7 and 10e. This session starts nothing more and ends here, as the stop of 17:34 says
 - **Usage:** 5-hour 73% (resets 2026-12-26T19:50:00Z) · weekly 97% (resets 2026-12-29T07:00:00Z), of account 1; row 39 (16 SP) took 72% and 9% with the orchestrator's own use
+
+### 2026-12-26 19:44 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 39 to row 41, then stop
+- **By the owner, on 2026-12-26:** "Continue flow 6 by waves"; their word on the cut and the release of `0.2.9` (the entry of 16:59) stands
+- **Usage before:** 5-hour 8% (resets 2026-12-26T20:30:00Z) · weekly 60% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-26 19:44 — decision D0: wave 39 goes on: I-217, I-218
+- **Units:** I-217 and I-218 (1 SP each), the last two of the row
+- **Gate:** GO, 2 of 2 fit (5-hour 3.6%, weekly 0.6% by the estimate; about 10% and 1.4% by the real cost)
+- **Worktrees:** four of the five that the handoff file names are removed, with three merged local branches; `awesome-dijkstra-81394e` (I-205) is kept, a shell still holds it. Free space 22.7 GB before, 27.0 GB after
+
+### 2026-12-26 19:44 — step 10d started
+- **Unit:** I-217
+- **Executor:** session · **Worker:** `local_898482cc-1066-4c75-82e9-22febc5c8e7f` (f6-r39-i-217) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 19:44 — step 10d started
+- **Unit:** I-218
+- **Executor:** session · **Worker:** `local_d232a397-40bb-4e82-b1c5-df79804d0e14` (f6-r39-i-218) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 19:44 — decision D0: the sessions of 26.7 and 10e are opened and held
+- They wait for "Go:": 26.7 `local_aada840b-4cd9-40ee-9d21-df017eda109c` (f6-r40-26-7), 10e `local_57b6a3d0-a740-45ad-b49c-4ada019c42ff` (f6-r41-cut-0-2-9)
