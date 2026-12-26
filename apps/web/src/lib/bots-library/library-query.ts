@@ -1,5 +1,5 @@
 import {
-  BOT_LANGUAGE,
+  offeredLanguages,
   type BotLanguage,
   LIBRARY_ORDER,
   type LibraryOrder,
@@ -44,7 +44,7 @@ export function libraryStateOf(params: SearchParams): LibraryState {
         .filter((tag) => tag !== '' && tag.length <= MAX_TAG_LENGTH)
     )
   ].slice(0, MAX_LIBRARY_TAGS)
-  const language = Object.values(BOT_LANGUAGE).find((known) => known === first(params[LIBRARY_PARAM.Language]))
+  const language = offeredLanguages().find((known) => known === first(params[LIBRARY_PARAM.Language]))
   const order = Object.values(LIBRARY_ORDER).find((known) => known === first(params[LIBRARY_PARAM.Order]))
   const page = Number(first(params[LIBRARY_PARAM.Page]))
   return {

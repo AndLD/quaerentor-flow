@@ -1,4 +1,4 @@
-import { BOT_LANGUAGE, LIBRARY_ORDER, type LibraryPage as LibraryAnswer } from '@quaerentor/contracts'
+import { offeredLanguages, LIBRARY_ORDER, type LibraryPage as LibraryAnswer } from '@quaerentor/contracts'
 import { SearchIcon } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
@@ -107,7 +107,7 @@ function Filters({
             <Choice href={libraryHref(state, { language: undefined })} active={state.language === undefined}>
               {t('filters.anyLanguage')}
             </Choice>
-            {Object.values(BOT_LANGUAGE)
+            {offeredLanguages()
               .filter(
                 (language) =>
                   language === state.language || answer.languages.some((known) => known.language === language)

@@ -1,8 +1,18 @@
 // The typed constants of a bot's configuration, as the owner-edited files of 0.1.0 named them (packages/bot/src/domain), shared by the API's
 // validation, the web's forms and the runner's stages.
 
-/** The languages a bot writes its post in (the product's bots, Language). */
-export const BOT_LANGUAGE = { Ukrainian: 'uk', English: 'en', Russian: 'ru' } as const
+/**
+ * Every language the code knows: those of a bot's post and of the website, one list (record 0007). A new language is added here and in the tables
+ * that the typecheck then names. Which of them people are offered is `offeredLanguages` (`languages.ts`), not this list.
+ */
+export const BOT_LANGUAGE = {
+  Ukrainian: 'uk',
+  English: 'en',
+  Russian: 'ru',
+  French: 'fr',
+  German: 'de',
+  Polish: 'pl'
+} as const
 export type BotLanguage = (typeof BOT_LANGUAGE)[keyof typeof BOT_LANGUAGE]
 
 /**

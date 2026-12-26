@@ -1,5 +1,5 @@
 import { clientMessages } from '../../src/i18n/client-messages'
-import { LOCALES } from '../../src/i18n/locales'
+import { LOCALE_NAMES, LOCALES } from '../../src/i18n/locales'
 import { messages } from '../../src/i18n/messages'
 import { ABOUT_VIDEO_ID, HELP_KEYS, LEADER_URL, ORGANISATION_LINKS } from '../../src/lib/site/social-project'
 
@@ -28,7 +28,7 @@ describe('the words and facts of the social project’s page (task 14.2)', () =>
   })
 
   it('keeps a video for each language, and links only the https addresses the owner gave', () => {
-    expect(Object.keys(ABOUT_VIDEO_ID).sort()).toEqual([...LOCALES].sort())
+    expect(Object.keys(ABOUT_VIDEO_ID).sort()).toEqual(Object.keys(LOCALE_NAMES).sort())
     for (const { href } of ORGANISATION_LINKS) expect(href).toMatch(/^https:\/\//)
     expect(LEADER_URL).toBe('https://www.rozvitok.com.ua/pro-lidera/')
   })

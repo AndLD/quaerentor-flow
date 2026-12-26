@@ -3,7 +3,7 @@ import type { ReplyLanguage } from './incoming.js'
 /** What the service's Telegram bot says, each with the site's address where the person goes on. */
 export type Reply = 'joined' | 'moved' | 'taken' | 'ended' | 'stopped' | 'notJoined' | 'other' | 'botMade'
 
-const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<Reply, string>>>> = {
+const WRITTEN = {
   en: {
     joined: 'Done: this chat is joined to your Quaerentor Flow account. Send /stop to leave.',
     moved:
@@ -42,6 +42,16 @@ const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<Reply, string>>>> 
     botMade:
       'Готово: @{bot} створено, а його токен збережено захищено. Поверніться на сайт, щоб підключити його до каналу.'
   }
+} as const
+
+// Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line below and put it in its own const; until then a language says it in English
+const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<Reply, string>>>> = {
+  ...WRITTEN,
+  fr: WRITTEN.en,
+  // de
+  de: WRITTEN.en,
+  // pl
+  pl: WRITTEN.en
 }
 
 export const replyText = (reply: Reply, language: ReplyLanguage, siteUrl: string, bot = ''): string => {

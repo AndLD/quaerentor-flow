@@ -1,11 +1,12 @@
 import { z } from 'zod'
 import { timeZoneSchema, topicSchema } from './bot-configuration.js'
-import { BOT_LANGUAGE, MEDIA_KIND } from './configuration-terms.js'
+import { MEDIA_KIND } from './configuration-terms.js'
+import { offeredLanguageSchema } from './languages.js'
 import { postTemplateSchema } from './template-schema.js'
 
 /** What a post is shown from before it is saved: a template, the topics it shows, and the language and the time zone of the bot. */
 export const postPreviewRequestSchema = z.strictObject({
-  language: z.enum(BOT_LANGUAGE),
+  language: offeredLanguageSchema,
   timeZone: timeZoneSchema,
   topics: z.array(topicSchema).min(1, 'must hold at least one topic'),
   template: postTemplateSchema
