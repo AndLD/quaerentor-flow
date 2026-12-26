@@ -196,7 +196,7 @@ for (const language of LANGUAGES) {
       await expect(sources.locator('li')).toHaveCount(5)
       await expect(sources.locator('li').nth(2)).toBeVisible()
       await expect(sources.locator('li').nth(3)).toBeHidden()
-      await expect(toggle).toHaveText(/^\+ 2/)
+      await expect(toggle).toHaveText(/^\+ /)
       await expect(toggle).toHaveCSS('text-decoration-line', 'underline')
       await expectFits(page, `${address}/${id}`)
 
@@ -213,7 +213,7 @@ for (const language of LANGUAGES) {
         .toBe(true)
       await toggle.click()
       await expect(sources.locator('li').nth(4)).toBeHidden()
-      await expect(toggle).toHaveText(/^\+ 2/)
+      await expect(toggle).toHaveText(/^\+ /)
       await expect(toggle).toBeInViewport()
 
       // By the keyboard

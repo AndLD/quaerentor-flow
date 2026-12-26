@@ -39,14 +39,7 @@ function Chips({ words }: { words: readonly string[] }): JSX.Element {
 }
 
 /** What a public bot gathers, when it posts, how its posts look, its data requests and the sources it reads, laid out to be read and not as a form; the long parts are folded. */
-export function PublicBotSettings({
-  settings,
-  sourcesOpen = false
-}: {
-  settings: Settings
-  /** The whole list of sources is open, with no fold (the admin's preview, I-215). */
-  sourcesOpen?: boolean
-}): JSX.Element {
+export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Element {
   const t = useTranslations('PublicBot.settings')
   const {
     gathers,
@@ -223,7 +216,7 @@ export function PublicBotSettings({
         {sources.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('sourcesNone')}</p>
         ) : (
-          <PublicSourceList sources={sources} everything={sourcesOpen} />
+          <PublicSourceList sources={sources} />
         )}
       </div>
     </section>

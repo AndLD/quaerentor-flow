@@ -485,7 +485,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     expect(screen.queryByTestId('library-bot-preview')).not.toBeInTheDocument()
   })
 
-  it('reads the bot as everyone would, with its last runs, once, and shows it with nothing to press', async () => {
+  it('reads the bot as everyone would, with its last runs, once, and shows it with no action of a person', async () => {
     readsAre(list([waiting()]))
     const asked = await open({
       [`GET /api/admin/bots-library/${BOT}/preview`]: () => json(publicBot()),
@@ -497,7 +497,8 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     fireEvent(details, new Event('toggle'))
 
     expect(await within(details).findByRole('heading', { name: 'Kyiv news' })).toBeInTheDocument()
-    expect(details.querySelector('[inert]')).not.toBeNull()
+    expect(within(details).queryByRole('button')).not.toBeInTheDocument()
+    expect(details.querySelector('[inert]')).toBeNull()
     // Closed and opened again, it shows what was read and asks nothing more
     details.removeAttribute('open')
     fireEvent(details, new Event('toggle'))
@@ -506,7 +507,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     expect(asked).toHaveLength(2)
   })
 
-  it('opens the whole list of the sources in the preview, so that nobody approves a source that they did not see (I-215)', async () => {
+  it('folds the sources of the preview after the third, as everywhere else, and opens the rest by its text (I-215, the owner’s decision)', async () => {
     readsAre(list([waiting()]))
     const bot = publicBot()
     await open({
@@ -530,9 +531,14 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     details.setAttribute('open', '')
     fireEvent(details, new Event('toggle'))
 
-    expect(await within(details).findByText('Source 7')).toBeInTheDocument()
+    const more = await within(details).findByTestId('public-sources-more')
+    expect(more.tagName).toBe('DETAILS')
+    expect(more).not.toHaveAttribute('open')
+    expect(within(more).getByText('+ 5 more sources')).toBeInTheDocument()
+    expect(within(more).getAllByText(/^Source \d$/)).toHaveLength(5)
+    fireEvent.click(within(more).getByText('+ 5 more sources'))
+    expect(more).toHaveAttribute('open')
     expect(within(details).getAllByText(/^Source \d$/)).toHaveLength(8)
-    expect(within(details).queryByTestId('public-sources-more')).not.toBeInTheDocument()
   })
 
   it('reads the bot as everyone would only when the admin opens it, and says when it cannot', async () => {

@@ -4502,7 +4502,7 @@
       "withMedia": "С медиа: {kind, select, photo {фото} video {видео} other {изображение}}",
       "sources": "Источники",
       "sourcesNone": "Ни один источник из библиотеки источников не показан.",
-      "sourcesMore": "показать остальные источники",
+      "sourcesMore": "+ ещё {count} {count, plural, one {источник} few {источника} many {источников} other {источника}}",
       "sourcesFewer": "Показать меньше",
       "kind": {
         "feed": "Лента",

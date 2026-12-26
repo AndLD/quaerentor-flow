@@ -24,21 +24,15 @@ function SourceItem({ source }: { source: Source }): JSX.Element {
 }
 
 /**
- * The sources of a public bot (I-215): the first three, and the rest behind an underlined "+ N" that rolls the whole list down; "Show fewer", under
- * the list, rolls it up again. It is one native `details` and no script of ours: the hidden sources are in the page (a search engine and a browser with
- * no script reach them), and the text that presses stays in one place and keeps the focus, whichever way the list goes. `everything` shows the whole list
- * with no fold, for the admin's preview, by which an update is reviewed: nobody approves a source that they did not see.
+ * The sources of a public bot (I-215): the first three, and the rest behind an underlined text, "+ 5 more sources", that rolls the whole list down;
+ * "Show fewer", under the list, rolls it up again. It is one native `details` and no script of ours: the hidden sources are in the page (a search
+ * engine and a browser with no script reach them), and the text that presses stays in one place and keeps the focus, whichever way the list goes. The
+ * admin's review shows the same fold as everywhere else: how closely the sources are read is the admin's own decision.
  */
-export function PublicSourceList({
-  sources,
-  everything
-}: {
-  sources: readonly Source[]
-  everything: boolean
-}): JSX.Element {
+export function PublicSourceList({ sources }: { sources: readonly Source[] }): JSX.Element {
   const t = useTranslations('PublicBot.settings')
-  const shown = everything ? sources : sources.slice(0, SOURCES_SHOWN)
-  const rest = everything ? [] : sources.slice(SOURCES_SHOWN)
+  const shown = sources.slice(0, SOURCES_SHOWN)
+  const rest = sources.slice(SOURCES_SHOWN)
   return (
     <div className="grid gap-2" data-testid="public-sources">
       <ul className="grid gap-2">
@@ -49,10 +43,7 @@ export function PublicSourceList({
       {rest.length > 0 && (
         <details className="roll-details group" data-testid="public-sources-more">
           <summary className={TOGGLE}>
-            <span className="group-open:hidden">
-              + {rest.length}
-              <span className="sr-only">: {t('sourcesMore')}</span>
-            </span>
+            <span className="group-open:hidden">{t('sourcesMore', { count: rest.length })}</span>
             <span className="hidden group-open:inline">{t('sourcesFewer')}</span>
           </summary>
           <ul className="grid gap-2">
