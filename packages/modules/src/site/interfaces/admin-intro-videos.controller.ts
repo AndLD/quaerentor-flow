@@ -96,11 +96,17 @@ export class AdminIntroVideosController {
     // The server's own limit for a request is raised to this one (the app's setup); a silent connection is cut sooner
     request.socket.setTimeout(UPLOAD_SILENCE_LIMIT_MS, () => request.destroy())
     // The longest the whole upload may take, whatever the storage is doing meanwhile
-    const deadline = AbortSignal.timeout(UPLOAD_TIME_LIMIT_MS)
-    deadline.addEventListener('abort', () => request.destroy(), { once: true })
+    const deadline = new AbortController()
+    const timer = setTimeout(() => {
+      deadline.abort()
+      request.destroy()
+    }, UPLOAD_TIME_LIMIT_MS)
     return this.videos
-      .upload(known.data, request, declaredLength(request), request.headers['content-type'], deadline)
+      .upload(known.data, request, declaredLength(request), request.headers['content-type'], deadline.signal)
       .catch(rethrowSiteError)
+      .finally(() => {
+        clearTimeout(timer)
+      })
   }
 
   @Delete('video-files/:name')

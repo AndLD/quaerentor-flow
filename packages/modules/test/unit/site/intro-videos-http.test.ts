@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals'
 import 'reflect-metadata'
 import { Readable } from 'node:stream'
 import { HttpException, NotFoundException } from '@nestjs/common'
@@ -103,13 +104,19 @@ describe('the routes of the admin area for the intro videos (I-166)', () => {
   } as unknown as IntroVideos
   const controller = new AdminIntroVideosController(videos)
   const user = { id: 'admin-1' } as never
+  /** What the socket of each request was told to do after a silence. */
+  const silent: (() => void)[] = []
   const request = (headers: Record<string, string>): never => {
     const source = Readable.from([Buffer.from('abc')]) as Readable & {
       headers: Record<string, string>
       socket: { setTimeout: (ms: number, callback: () => void) => void }
     }
     source.headers = headers
-    source.socket = { setTimeout: () => undefined }
+    source.socket = {
+      setTimeout: (_ms, callback) => {
+        silent.push(callback)
+      }
+    }
     return source as never
   }
 
@@ -160,6 +167,29 @@ describe('the routes of the admin area for the intro videos (I-166)', () => {
       'upload ["poster"] null undefined'
     ])
     await expect(controller.upload('music', request({}))).rejects.toThrow(NotFoundException)
+  })
+
+  it('ends an upload that is silent for a minute and one that takes more than fifteen, and the storage is told to stop', async () => {
+    jest.useFakeTimers({ doNotFake: ['queueMicrotask'] })
+    let given: AbortSignal | undefined
+    const slow = new AdminIntroVideosController({
+      upload: (...parameters: unknown[]) => {
+        given = parameters[4] as AbortSignal
+        return new Promise(() => undefined)
+      }
+    } as unknown as IntroVideos)
+    const incoming = request({ 'content-length': '3', 'content-type': 'video/mp4' }) as unknown as Readable
+
+    void slow.upload('video', incoming as never)
+    silent.at(-1)?.()
+    expect(incoming.destroyed).toBe(true)
+    const another = request({ 'content-length': '3', 'content-type': 'video/mp4' }) as unknown as Readable
+    void slow.upload('video', another as never)
+    await jest.advanceTimersByTimeAsync(15 * 60 * 1000 + 1)
+
+    expect(given?.aborted).toBe(true)
+    expect(another.destroyed).toBe(true)
+    jest.useRealTimers()
   })
 
   it('answers the list for each change, and the refusals of the use case as the contract has them', async () => {
