@@ -2910,3 +2910,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-166
 - **Executor:** session · **Worker:** `local_39dee505-fd57-4888-8a41-f457c098bbfa` (f6-r40-i-166) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 38
+
+### 2026-12-26 11:35 — decision D0: the worktree of wave 37 cleared
+- **Removed:** 1 of 1, with its local branch `release/0.2.8`, which is merged in `main` and stays on the host. Free space 24.5 GB before, 25.8 GB after
