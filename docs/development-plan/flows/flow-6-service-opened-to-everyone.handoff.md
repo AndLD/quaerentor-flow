@@ -15,7 +15,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **The look at production of the evening of 2026-12-26 is made** (the log, 21:19): the first three runs on `0.2.8` and that of `0.1.1` are published, no errors.
 - **Worktrees to clear:** `awesome-dijkstra-81394e` (I-205) and `wizardly-heisenberg-d72fea` (26.7), which shells still held at 23:48.
 - **From I-216's review, no issue yet:** the address that an old version shows is I-218, by the owner's word; points 1 to 3 of its log are the host of a private feed alone, and 4, 6 and 7 are the owner's.
-- **From I-218's review, no issue yet, told to the owner on 2026-12-26** ([log](../issues/archived/I-218.log.md)): the admin's history still shows the host of a site found through a private feed, a private site named in `blocked`, `neverAdd` or the domains of Tavily, and the new address of a private feed that was changed. The owner has not answered, so they are not in `0.2.9` and are on production now; the orchestrator would make one issue of them for the next version.
+- **From I-218's review** ([log](../issues/archived/I-218.log.md)): points 1 to 3 are [I-219](../issues/I-219.md), for `0.2.10` (flow 7, step 1a), by the owner's word of 2026-12-27. Point 4, a public feed on the host of a private outlet, is the owner's to decide.
 
 ## How the owner wants the flow run
 
