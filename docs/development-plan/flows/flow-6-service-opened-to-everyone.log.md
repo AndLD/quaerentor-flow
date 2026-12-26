@@ -2845,3 +2845,55 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 07:49 — step 10c started
 - **Executor:** session · **Worker:** `local_9e49b977-c823-470e-891e-bd85585998d4` (f6-r37-cut-0-2-8) · **Account:** account 2 · **Model:** Sonnet 5.5 · **Permissions:** auto · its own worktree
 - **Wave:** row 37
+
+### 2026-12-26 07:51 — decision D0: production read before the cut of `0.2.8`, and no sync of values
+- **Read, by selects alone:** no legal version of its own, so the terms and the privacy policy of `2026-12-25` ask its 3 users to accept again; 6 bots (4 active), 77 versions, 1 draft; the newest migration `20261231200000_legal_versions`, none failed; `pg_trgm` 1.6 can be made by the service's user; the five `FILES_*` are set; 19 MB of data, 39 GB of disk free; the five containers healthy
+- **No sync:** `0.2.8` needs no new value; its new names are optional, and those of the emails wait for the owner's sitting (16.7). `SUPPORT_URL` and `SEARCH_INDEXING` are unset. The file of values was not opened
+- **My own list** of what the version changes is written before the note is read
+- **The worktree of wave 36** is cleared: 1 of 1, 37.8 GB free
+
+### 2026-12-26 10:49 — decision D3: `0.2.8` merged into `main` between two scheduled runs
+- **Why:** the owner's word of 2026-12-26 covers the cut. At 08:27 no run was at work, `0.1.1` had run at 07:00 and the next bot of the service runs at 16:00. The note [0.2.8](../../migrations/0.2.8.md) was read whole against the orchestrator's own list, written before it: nothing missing, I-192 with no fragment of its own included. The 18 checks of #739 were green on its last commit, 8f35b4c2
+- **Choice:** #739 merged by merge commit (015af88c), its tree equal to the release branch; the tag `v0.2.8` at it · **Decided by:** orchestrator (seamless)
+- **The tag** was pushed at the second try, at 10:48: at the first the Mac slept in the tests of the hook, and one suite's store was never set up. No hook was skipped
+- **Checked after:** the deployment passed on its first try (51909176121). The VM of `0.1.1` runs the image `0.2.8` with both start lines and no error. The service's clone is at 015af88c, its five containers are healthy, no error in their logs and no answer 5xx in two hours. The 14 migrations are applied and none failed; 6 bots, none unreadable. `/api/ready`, the website, the terms and the privacy policy (`2026-12-25`) and the cookie notice (`2026-12-23`) answer; two of three users have accepted already
+- **Missed:** the log of the VM's process under `0.2.7` was not kept before the merge, as it was for the versions before; it is gone, and nothing else with it
+- **Seen:** an admin switched on the page of the bots library at 08:59 and that of the social project at 09:27, and one bot is public, so the library is open to everyone, with the points open that the handoff file lists
+- **Found:** the limit of I-198 counts all visitors as one (I-214)
+- **Not checked yet:** the runs of 16:00 to 21:09 and that of `0.1.1` at 19:00; Umami; the page of a real bot and its copy at 360 px
+
+### 2026-12-26 10:49 — decision D2: I-214 joins `0.2.9` (step 10d, row 40)
+- **Question:** rootless Podman hides the address of every visitor on production, so the limits per address (the library's pages, 20 sign-ups an hour, 5 test runs without a key a day) are one limit for everyone. A hotfix, `0.2.9`, or later?
+- **Choice:** `0.2.9`, 3 SP, beside 26.7: no data is open by it, three people use the service, and a change of the edge wants its rehearsal more than speed · **Decided by:** orchestrator (seamless); the owner is told and may ask for a hotfix
+- **The step** holds 44 SP
+- **Its worker:** the app refused to start a session, since an event had begun the turn, and asked for a proposal: it stands as a card that the owner may start; else the orchestrator starts it on a turn that the owner's message begins. In row 40 it holds up no other row
+
+### 2026-12-26 10:49 — decision D0: wave 38 started: I-204, 26.1
+- **Units:** I-204 (5 SP), 26.1 (5 SP), both held since row 35
+- **Gate:** GO, 2 of 2 fit; by the real cost of row 35 about 52% of a window and 7% of the week. **Usage before:** 5-hour 12% (resets 2026-12-26T10:30:00Z) · weekly 39% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 10:49 — step 10d started
+- **Unit:** I-204
+- **Executor:** session · **Worker:** `local_103ffbe9-6709-4800-be5a-fff719614d6e` (f6-r38-i-204) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+
+### 2026-12-26 10:49 — step 10d started
+- **Unit:** 26.1
+- **Executor:** session · **Worker:** `local_cf2de42a-e458-4d0b-8989-610c33b35a35` (f6-r38-26-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+
+### 2026-12-26 11:00 — step 10c ended: done
+- **Unit:** 10c
+- **Status:** done, `0.2.8` is on both servers; `main` is back in `develop` by #740, by a merge commit
+- **Deviation:** none of the worker's; the two of the orchestrator are in the entry of the merge (the tag's second try, the log of the VM)
+- **Usage after:** 5-hour 12% (resets 2026-12-26T10:30:00Z) · weekly 39% (resets 2026-12-27T21:00:00Z); the cut took 10% and 1%
+
+### 2026-12-26 11:04 — step 10d started
+- **Unit:** I-214
+- **Executor:** session · **Worker:** `local_94bceeeb-6b67-4c38-9788-395f2a6536e6`, started by the owner from its card · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 40, ahead of its row, since it needs nothing of the rows before
+
+### 2026-12-26 11:04 — decision D2: I-166 is widened and moves from `0.2.10` to `0.2.9` (step 10d, row 40)
+- **By the owner, on 2026-12-26:** "Admin area: Add ability to upload video for landing page per website language with ability to share one video across several languages", for `0.2.9`. I-166 was the same place of the page with files of the repository, so it is widened (1 to 5 SP) and no second issue is made; it waits for no video of the owner any more
+- **The map:** row 40 with I-214; 26.7, which looks over every page in the new languages, goes to a row of its own after it. The step holds 49 SP, flow 7 loses 1
+- **Its worker** `local_39dee505-fd57-4888-8a41-f457c098bbfa` (f6-r40-i-166) is started and held until "Go:"; the owner was asked about the way it is built, and it starts at their word, or with row 40
