@@ -1,5 +1,7 @@
-import { LOCALES } from '../../src/i18n/locales'
-import { messages } from '../../src/i18n/messages'
+import type { BotLanguage } from '@quaerentor/contracts'
+import { PREVIEW_LANGUAGES } from '@quaerentor/contracts'
+import { written } from '../../src/i18n/messages'
+import { WRITTEN_LOCALES } from '../../src/i18n/locales'
 
 type Texts = Record<string, string>
 
@@ -17,31 +19,88 @@ const tags = (text: string): string =>
     .map(([tag]) => tag)
     .sort()
     .join('|')
-const forms = (text: string): string =>
-  [...text.matchAll(/\b(zero|one|two|few|many|other|=\d+)\s*\{/g)]
-    .map(([, form]) => form)
+const selectors = (text: string): string[] =>
+  [...text.matchAll(/\b(zero|one|two|few|many|other|=\d+)\s*\{/g)].map(([, form]) => form ?? '')
+/** The categories of a plural (`one`, `few`, `many`, `other`) that a text writes, and its exact numbers (`=0`). */
+const categories = (text: string): string =>
+  [...new Set(selectors(text).filter((form) => !form.startsWith('=')))].sort().join(',')
+const numbers = (text: string): string =>
+  selectors(text)
+    .filter((form) => form.startsWith('='))
     .sort()
     .join(',')
 
-const texts = Object.fromEntries(LOCALES.map((locale) => [locale, flat(messages[locale])]))
-const ukrainian = texts['uk'] ?? {}
+/**
+ * The categories of a plural that a language must write (CLDR's cardinal ones, `other` last): French and German tell one from many, Polish also
+ * the few (2 to 4) from the many (5 and more). Russian is held to the same selectors as Ukrainian, as it always was.
+ */
+const NEEDED_FORMS: Readonly<Partial<Record<BotLanguage, readonly string[]>>> = {
+  fr: ['one', 'other'],
+  de: ['one', 'other'],
+  pl: ['one', 'few', 'many', 'other']
+}
+const hasPlural = (text: string): boolean => /,\s*plural\s*,/.test(text)
 
-describe('the messages of the three languages (I-91)', () => {
-  it('has in Russian the placeholders, tags and plural forms of Ukrainian', () => {
-    const own = texts['ru'] ?? {}
-    const different = Object.entries(ukrainian).flatMap(([key, text]) => {
-      const other = own[key] ?? ''
-      return [
-        placeholders(text) === placeholders(other) ? '' : `${key}: placeholders`,
-        tags(text) === tags(other) ? '' : `${key}: tags`,
-        forms(text) === forms(other) ? '' : `${key}: plural forms`
-      ].filter((problem) => problem !== '')
-    })
-    expect(different).toEqual([])
+const texts = Object.fromEntries(Object.entries(written).map(([locale, tree]) => [locale, flat(tree)]))
+const ukrainian = texts['uk'] ?? {}
+const preview: readonly string[] = PREVIEW_LANGUAGES
+const everyLanguage = Object.keys(written) as BotLanguage[]
+/** The languages checked against Ukrainian: English is the other source, whose texts were never written to the same shape (its plurals are `one` and `other`). */
+const checked = everyLanguage.filter((locale) => locale !== 'uk' && locale !== 'en')
+
+/** What is wrong with the texts a language has, against the Ukrainian ones: the same placeholders, tags and plural forms of its own language. */
+function problemsOf(locale: BotLanguage): string[] {
+  const own = texts[locale] ?? {}
+  return Object.entries(own).flatMap(([key, text]) => {
+    const source = ukrainian[key]
+    if (source === undefined) return [`${key}: no such text in Ukrainian`]
+    const needed = NEEDED_FORMS[locale]
+    const pluralProblem =
+      !hasPlural(source) || needed === undefined
+        ? categories(source) === categories(text)
+          ? ''
+          : `${key}: plural forms`
+        : needed.every((form) => selectors(text).includes(form))
+          ? ''
+          : `${key}: plural forms are not ${needed.join(', ')}`
+    return [
+      placeholders(source) === placeholders(text) ? '' : `${key}: placeholders`,
+      tags(source) === tags(text) ? '' : `${key}: tags`,
+      numbers(source) === numbers(text) ? '' : `${key}: exact numbers of a plural`,
+      pluralProblem
+    ].filter((problem) => problem !== '')
   })
+}
+
+describe('the messages of the six languages (I-91, task 26.1)', () => {
+  it.each(checked)(
+    'hold in %s only texts with the placeholders, tags and plural forms of the Ukrainian ones',
+    (locale) => {
+      expect(problemsOf(locale)).toEqual([])
+    }
+  )
+
+  it.each(WRITTEN_LOCALES)('hold in %s every text that Ukrainian holds', (locale) => {
+    const missing = Object.keys(ukrainian).filter((key) => texts[locale]?.[key] === undefined)
+    expect(missing).toEqual([])
+  })
+
+  // A language in preview is being translated by its own task (26.2, 26.3, 26.4): what it has not written yet is English, so it may hold fewer
+  // texts than Ukrainian; task 26.7 empties the list of the languages in preview, and every language must then hold them all
+  it.each(everyLanguage.filter((locale) => preview.includes(locale)))(
+    'let %s hold fewer texts than Ukrainian while it is in preview, and no more',
+    (locale) => {
+      expect(Object.keys(texts[locale] ?? {}).length).toBeLessThanOrEqual(Object.keys(ukrainian).length)
+    }
+  )
 
   it('has no Ukrainian letter in the Russian messages', () => {
     const found = Object.entries(texts['ru'] ?? {}).filter(([, text]) => /[іїєґІЇЄҐ’]/.test(text))
+    expect(found.map(([key]) => key)).toEqual([])
+  })
+
+  it.each(['fr', 'de', 'pl'] as const)('has no Cyrillic letter in the %s messages', (locale) => {
+    const found = Object.entries(texts[locale] ?? {}).filter(([, text]) => /\p{Script=Cyrillic}/u.test(text))
     expect(found.map(([key]) => key)).toEqual([])
   })
 })

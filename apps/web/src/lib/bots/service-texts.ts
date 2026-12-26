@@ -7,7 +7,10 @@ import type { DestinationDraft, TemplateDraft } from './post-draft'
 const EARLIER_HEADERS: Readonly<Record<BotLanguage, readonly string[]>> = {
   [BOT_LANGUAGE.Ukrainian]: [],
   [BOT_LANGUAGE.English]: ['📰 The news of {date}'],
-  [BOT_LANGUAGE.Russian]: []
+  [BOT_LANGUAGE.Russian]: [],
+  [BOT_LANGUAGE.French]: [],
+  [BOT_LANGUAGE.German]: [],
+  [BOT_LANGUAGE.Polish]: []
 }
 
 /** A text of another language's, and not also the one of this: the summary line "Коротко:" is the same in Ukrainian and in Russian (I-92). */

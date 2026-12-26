@@ -13,12 +13,19 @@ export interface ChatUser {
   readonly timeZone: string
 }
 
-const DATE_LOCALE: Readonly<Record<ReplyLanguage, string>> = { uk: 'uk-UA', en: 'en-GB', ru: 'ru-RU' }
+const DATE_LOCALE: Readonly<Record<ReplyLanguage, string>> = {
+  uk: 'uk-UA',
+  en: 'en-GB',
+  ru: 'ru-RU',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  pl: 'pl-PL'
+}
 
 /** Telegram answers a chat that blocked the bot with this status. */
 const BLOCKED = /: 403\b/
 
-const WORDS = {
+const WRITTEN = {
   en: {
     awaits: (bot: string, until: string, link: string): string =>
       `A post of “${bot}” waits for your review until ${until}. Open it to read it, change it, publish it or discard it: ${link}`,
@@ -44,6 +51,16 @@ const WORDS = {
       `Допис бота «${bot}» усе ще чекає на вашу перевірку. Відкрийте його, щоб опублікувати чи відхилити: ${link}`
   }
 } as const
+
+// Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line below and put it in its own const; until then a language says it in English
+const WORDS: Readonly<Record<ReplyLanguage, (typeof WRITTEN)['en']>> = {
+  ...WRITTEN,
+  fr: WRITTEN.en,
+  // de
+  de: WRITTEN.en,
+  // pl
+  pl: WRITTEN.en
+}
 
 /**
  * The moment as a person reads it in their own time zone, which is named after it (the rule of the website's times, I-132); the time zone of

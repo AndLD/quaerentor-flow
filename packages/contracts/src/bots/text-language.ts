@@ -7,6 +7,16 @@ import { BOT_LANGUAGE, type BotLanguage } from './configuration-terms.js'
 export const RUSSIAN_ONLY_LETTERS_PATTERN = /[ёыэъ]/i
 export const UKRAINIAN_ONLY_LETTERS_PATTERN = /[іїєґ]/i
 
+/**
+ * The languages that share their Latin letters with English, which no letter tells from it (task 26.1). Task 26.6 builds their check, by the common
+ * words of each or by the model's answer; until then a text in Latin letters says nothing of a post in them, and only Cyrillic letters are foreign.
+ */
+const LATIN_LANGUAGES_WITH_NO_CHECK: readonly BotLanguage[] = [
+  BOT_LANGUAGE.French,
+  BOT_LANGUAGE.German,
+  BOT_LANGUAGE.Polish
+]
+
 /** The language a text looks to be in: `cyrillic` is Ukrainian or Russian, which its letters do not tell apart. */
 export const TEXT_LOOKS = { Ukrainian: 'uk', Russian: 'ru', English: 'en', Cyrillic: 'cyrillic' } as const
 export type TextLooks = (typeof TEXT_LOOKS)[keyof typeof TEXT_LOOKS]
@@ -40,7 +50,7 @@ export function foreignLanguageOf(text: string, language: BotLanguage): TextLook
     const sure = cyrillic.some((word) => word.length >= SURE_WORD) && cyrillic.length >= latin.length
     return sure ? (told ?? TEXT_LOOKS.Cyrillic) : undefined
   }
-  if (language === BOT_LANGUAGE.English) return undefined
+  if (language === BOT_LANGUAGE.English || LATIN_LANGUAGES_WITH_NO_CHECK.includes(language)) return undefined
   // A Latin name is at home in a Ukrainian or a Russian post: two words of which one is no name are a sentence of another language
   const sentence = latin.length >= 2 && latin.some((word) => PLAIN_WORD.test(word))
   return sentence ? TEXT_LOOKS.English : undefined
