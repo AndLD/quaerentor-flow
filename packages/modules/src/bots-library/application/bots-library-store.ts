@@ -72,6 +72,16 @@ export const PROFILE_SAVE = {
 } as const
 export type ProfileSave = (typeof PROFILE_SAVE)[keyof typeof PROFILE_SAVE]
 
+/** What taking back the update that waits found (I-211). */
+export const TAKE_BACK = {
+  Taken: 'taken',
+  /** The user has no such bot. */
+  Missing: 'missing',
+  /** No update waits: none was made, an admin decided meanwhile, or the user took it back already. */
+  NothingWaits: 'nothing-waits'
+} as const
+export type TakeBack = (typeof TAKE_BACK)[keyof typeof TAKE_BACK]
+
 /** What a save found, and the keys of the pictures that no snapshot of this bot shows any more (a file is deleted when no profile or snapshot shows it). */
 export interface ProfileSaved {
   readonly outcome: ProfileSave
@@ -153,6 +163,15 @@ export interface BotsLibraryStore {
     at: Date,
     expected: ExpectedProfile
   ): Promise<ProfileSaved>
+  /**
+   * Deletes the snapshot that waits for an admin's review of a bot that has a public one, and nothing else (I-211): the public snapshot, the likes, the
+   * history, the places and the changes in the bot stay. It is decided under the hold of the bot and the lock of its profile, one after the other with a
+   * press, an admin's decision and an automatic update. The keys are of the pictures that no snapshot shows any more.
+   */
+  takeBackUpdate(
+    userId: string,
+    botId: string
+  ): Promise<{ readonly outcome: TakeBack; readonly released: readonly string[] }>
   /** A bot that is public by the one rule, whoever asks, with its public snapshot; nothing for any other bot. */
   publicBot(botId: string): Promise<StoredPublicBot | null>
   /**

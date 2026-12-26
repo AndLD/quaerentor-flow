@@ -32,10 +32,15 @@ export function SourcesLibraryNote({ botId, profile }: { botId: string; profile:
   return (
     <section className="grid gap-3 rounded-xl border p-4" data-testid="sources-library-note">
       <p className="text-sm">{t('sourcesNote')}</p>
+      {profile.snapshot.locked && (
+        <p className="text-sm text-muted-foreground" data-testid="sources-update-locked">
+          {t('locked')}
+        </p>
+      )}
       <Button
         type="button"
         className="w-fit"
-        disabled={update.pending}
+        disabled={update.pending || profile.snapshot.locked}
         onClick={() => {
           void update.run({})
         }}

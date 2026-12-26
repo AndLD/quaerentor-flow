@@ -29,7 +29,8 @@ import {
   type LibraryCounts,
   PROFILE_SAVE,
   SNAPSHOT_STATUS,
-  type StoredPublicBot
+  type StoredPublicBot,
+  TAKE_BACK
 } from './bots-library-store.js'
 
 const isId = (id: string): boolean => z.uuid().safeParse(id).success
@@ -50,7 +51,11 @@ export const PROFILE_FAILURE = {
   /** An update of a bot that is not in the library: it is published first (I-199). */
   NotPublished: 'not-published',
   /** The settings of the bot as they are saved cannot be read by this version, so no snapshot is made of them. */
-  Unreadable: 'unreadable'
+  Unreadable: 'unreadable',
+  /** An update or a first publishing waits for an admin: it is not asked for again until they decide or the user takes it back (I-211). */
+  UpdateWaits: 'update-waits',
+  /** No update waits for an admin, so there is nothing to take back (I-211). */
+  NoUpdateWaits: 'no-update-waits'
 } as const
 export type ProfileFailure =
   | typeof PROFILE_FAILURE.NotFound
@@ -58,7 +63,16 @@ export type ProfileFailure =
   | typeof PROFILE_FAILURE.AuthorUnnamed
   | typeof PROFILE_FAILURE.NotPublished
   | typeof PROFILE_FAILURE.Unreadable
+  | typeof PROFILE_FAILURE.UpdateWaits
+  | typeof PROFILE_FAILURE.NoUpdateWaits
   | { readonly refused: Exclude<PublishBlock, typeof PUBLISH_BLOCK.AuthorUnnamed>; readonly reason: string | null }
+
+/**
+ * Whether a snapshot of the bot waits for an admin now (I-211): an update of a public bot, or a first publishing that no admin has rejected (a rejected
+ * one keeps its snapshot, which the admin reads, and does not wait). Only one waits at a time.
+ */
+export const waitsForReview = ({ profile, snapshots }: BotWithProfile): boolean =>
+  snapshots.waiting !== null && profile.review !== BOT_REVIEW_STATE.Rejected
 
 /** How many times a save of the profile is tried again when another request changed the profile meanwhile. */
 const MOST_SAVE_ATTEMPTS = 5
@@ -88,7 +102,7 @@ export class BotsLibrary {
     private readonly review: Pick<ReviewRules, 'holdingFor'>,
     private readonly notifier: Pick<Notifier, 'tellAdmins'>
   ) {
-    this.automatic = new AutomaticUpdate(store, sources, clock, review, notifier)
+    this.automatic = new AutomaticUpdate(store, sources, clock)
   }
 
   /** Lets the public snapshot of a bot follow it when its user allows and no change by hand waits; nothing otherwise (I-203). */
@@ -159,7 +173,8 @@ export class BotsLibrary {
         profile.published && profile.publishedAt !== null && snapshots.public !== null
           ? await this.runs.hiddenCount(bot.botId, profile.publishedAt)
           : 0,
-      automatic
+      automatic,
+      locked: waitsForReview(bot)
     }
   }
 
@@ -202,6 +217,22 @@ export class BotsLibrary {
     return this.retried(userId, botId, (bot, at) => this.updateFrom(userId, bot, { published: true }, at, true))
   }
 
+  /**
+   * "Take back the update" (I-211): the snapshot that waits for an admin is deleted and nothing else, so the public snapshot, the likes, the history, the
+   * places and the changes in the bot stay, and the button of the update is free again. An admin who has the update open is refused as stale, and nobody
+   * is told. A first publishing is not taken back here: the bot is taken out of the library.
+   */
+  async takeBackUpdate(userId: string, botId: string): Promise<Result<BotProfile, ProfileFailure>> {
+    const taken = isId(botId)
+      ? await this.store.takeBackUpdate(userId, botId)
+      : { outcome: TAKE_BACK.Missing, released: [] }
+    if (taken.outcome === TAKE_BACK.Missing) return failed(PROFILE_FAILURE.NotFound)
+    if (taken.outcome === TAKE_BACK.NothingWaits) return failed(PROFILE_FAILURE.NoUpdateWaits)
+    // A picture that only the update showed is deleted if nothing else shows it; a failure to delete never undoes the taking back
+    await this.images.discardUnused(taken.released)
+    return this.profileOf(userId, botId)
+  }
+
   private async retried(
     userId: string,
     botId: string,
@@ -239,13 +270,11 @@ export class BotsLibrary {
       return failed({ refused: obstacle, reason })
     }
     const switchedOn = change.published === true && !profile.published
-    const asking = await askingFor(
-      this.review,
-      userId,
-      bot,
-      at,
-      pressed || switchedOn || (change.published === true && profile.review === BOT_REVIEW_STATE.Rejected)
-    )
+    const asks = pressed || switchedOn || (change.published === true && profile.review === BOT_REVIEW_STATE.Rejected)
+    // One update waits at a time (I-211): nothing is asked for again while an admin reads one. A decision, or the user's taking back, frees it; a press
+    // that came at the same moment as either is refused by the save as a conflict, and is read again here
+    if (asks && waitsForReview(bot)) return failed(PROFILE_FAILURE.UpdateWaits)
+    const asking = await askingFor(this.review, userId, bot, at, asks)
     const saved = await this.store.saveProfile(
       userId,
       botId,

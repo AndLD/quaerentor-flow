@@ -234,7 +234,8 @@ describe('the runs of a public bot (task 25.4, I-199)', () => {
       publicTagKeys: () => Promise.resolve([]),
       ownerOf: () => Promise.resolve(null),
       changedByHandSince: () => Promise.resolve(false),
-      claimChangeNotice: () => Promise.resolve(false)
+      claimChangeNotice: () => Promise.resolve(false),
+      takeBackUpdate: () => Promise.resolve({ outcome: 'nothing-waits' as const, released: [] })
     } satisfies BotsLibraryStore
     return new BotsLibrary(
       store,
