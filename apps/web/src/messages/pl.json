@@ -140,7 +140,7 @@
       },
       "keys": {
         "question": "Czy potrzebuję własnych kluczy?",
-        "answer": "Tak: wyszukiwanie i model językowy działają na kluczach, które przynosisz. Jak je zdobyć, pokazuje przewodnik w panelu."
+        "answer": "Tak: wyszukiwanie i model językowy działają na kluczach, które przynosisz. Jak je zdobyć, pokazuje przewodnik w panelu użytkownika."
       },
       "channels": {
         "question": "Gdzie są publikowane posty?",
@@ -289,7 +289,7 @@
     "analytics": "Analityka",
     "analyticsPage": {
       "title": "Analityka",
-      "lead": "Jak korzysta się ze strony, według Umami: strony, które otwierają odwiedzający, i jak daleko dochodzi rejestracja. Panel i panel administratora nie są mierzone.",
+      "lead": "Jak korzysta się ze strony, według Umami: strony, które otwierają odwiedzający, i jak daleko dochodzi rejestracja. Panel użytkownika i panel administratora nie są mierzone.",
       "statistics": "Statystyki",
       "measured": "Strony publiczne są mierzone dla odwiedzających, którzy zezwolili na analitykę w informacji o plikach cookie. Umami nie ustawia plików cookie.",
       "open": "Otwórz statystyki w Umami",
@@ -1165,7 +1165,7 @@
     "legalVersionTooFar": "Wersję można zaplanować najwyżej 90 dni naprzód.",
     "legalVersionTookEffect": "Ta wersja weszła już w życie, więc jest zachowana i nie można jej anulować.",
     "ownBotLike": "Nie możesz polubić własnego bota: polubienie jego właściciela nic nie znaczy.",
-    "ownBotCopy": "Ten bot jest Twój. Skopiuj go w panelu, na stronie bota.",
+    "ownBotCopy": "Ten bot jest Twój. Skopiuj go w panelu użytkownika, na stronie bota.",
     "botNotCopyable": "To, co publiczność widzi z tego bota, nie wystarcza do utworzenia działającego bota, więc nie można go skopiować.",
     "userTagInUse": "Reguła sprawdzania przed biblioteką botów wymienia ten tag. Najpierw usuń go z reguły.",
     "requestSecretInUse": "Zapytanie nadal używa tego sekretu. Najpierw usuń go z zapytań.",
@@ -1291,7 +1291,7 @@
     },
     "guide": {
       "title": "Konfiguracja i wycieczka",
-      "lead": "Przejdź jeszcze raz przez konfigurację bota albo obejrzyj wycieczkę po panelu.",
+      "lead": "Przejdź jeszcze raz przez konfigurację bota albo obejrzyj wycieczkę po panelu użytkownika.",
       "onboarding": "Pierwszy bot i post próbny",
       "tour": "Pokaż wycieczkę jeszcze raz"
     },
@@ -1596,7 +1596,7 @@
       "runLimit": "Twój plan pozwala na {limit, plural, one {# uruchomienie} few {# uruchomienia} many {# uruchomień} other {# uruchomienia}} wszystkich Twoich botów w ciągu 24 godzin. Uruchomienia ponad to nie rozpoczną się.",
       "timeZone": "Strefa czasowa",
       "retention": "Usuwanie postów",
-      "retentionLead": "Usuwa każdy post z kanałów po kilku dniach od publikacji, także wcześniejsze posty. Zostaje w Twoim panelu.",
+      "retentionLead": "Usuwa każdy post z kanałów po kilku dniach od publikacji, także wcześniejsze posty. Zostaje w Twoim panelu użytkownika.",
       "deletes": "Usuwaj stare posty",
       "days": "Dni, przez które post zostaje",
       "daysHint": "Od 1 do {limit} w Twoim planie.",
@@ -2280,7 +2280,7 @@
   "Waiting": {
     "title": "Jesteś na liście oczekujących",
     "lead": "Twoje konto jest założone i czeka, aż administrator je wpuści.",
-    "next": "Gdy administrator je zatwierdzi, zaloguj się ponownie, a Twój panel się otworzy."
+    "next": "Gdy administrator je zatwierdzi, zaloguj się ponownie, a Twój panel użytkownika się otworzy."
   },
   "Maintenance": {
     "title": "Trwają prace serwisowe",
@@ -2395,7 +2395,7 @@
       "saved": "Zapisany przez Ciebie klucz pozostaje zapisany i nie jest używany, dopóki Twoje boty działają na kluczach usługi. Każdy taki klucz jest wypisany poniżej i możesz go usunąć."
     },
     "title": "Klucze API",
-    "back": "Wróć do panelu",
+    "back": "Wróć do panelu użytkownika",
     "lead": "Twoje boty wyszukują i piszą na Twoich własnych kluczach. Klucz jest sprawdzany u dostawcy, przechowywany w postaci zaszyfrowanej i nigdy więcej nie pokazywany.",
     "about": {
       "gemini": "Model językowy, który wybiera, co trafia do postów, i je pisze. Potrzebuje go każdy bot.",
@@ -2877,7 +2877,7 @@
       "finish": "Zakończ wycieczkę",
       "stops": {
         "start": {
-          "title": "Krótka wycieczka po panelu",
+          "title": "Krótka wycieczka po panelu użytkownika",
           "text": "Zobacz, gdzie co jest. Zajmie to minutę."
         },
         "home": {
@@ -3977,7 +3977,7 @@
     },
     "analytics": {
       "label": "Analityka",
-      "text": "Które strony są otwierane i jak daleko dochodzi rejestracja, liczone przez Umami bez plików cookie i bez Twojego imienia. Tylko strony publiczne: nigdy panel."
+      "text": "Które strony są otwierane i jak daleko dochodzi rejestracja, liczone przez Umami bez plików cookie i bez Twojego imienia. Tylko strony publiczne: nigdy panel użytkownika."
     },
     "acceptAll": "Zaakceptuj wszystkie",
     "essentialOnly": "Tylko niezbędne",
@@ -3993,7 +3993,7 @@
     "step": "Krok {number}",
     "previous": "Poprzednia: {title}",
     "next": "Następna: {title}",
-    "toCabinet": "Otwórz panel"
+    "toCabinet": "Otwórz panel użytkownika"
   },
   "Plans": {
     "title": "Plany",
@@ -4244,10 +4244,170 @@
       }
     }
   },
+  "AdminWebsite": {
+    "texts": {
+      "hint": "Otwórz sekcję i nadpisz tekst w dowolnym języku. Pole pozostawione puste lub z dostarczonym tekstem pokazuje dostarczony tekst. Tam, gdzie tekst zawiera słowo w nawiasach klamrowych, takie jak '{date}', zostaw je bez zmian.",
+      "landing": {
+        "title": "Teksty strony głównej",
+        "lead": "Słowa strony głównej, sekcja po sekcji, i zdanie pod nazwą usługi."
+      },
+      "project": {
+        "title": "Teksty strony projektu",
+        "lead": "Słowa strony, które odwiedzający widzą tylko wtedy, gdy ta strona jest widoczna. Zmiana pokazuje się tam od razu."
+      },
+      "restore": "Wróć do dostarczonego tekstu",
+      "save": "Zapisz teksty",
+      "working": "Zapisywanie…",
+      "saved": "Zapisano. Strony pokazują teraz te teksty.",
+      "invalid": "Tekst może mieć najwyżej 2000 znaków, w jednym wierszu, bez nawiasów ostrych i z nawiasami klamrowymi tylko dla słowa takiego jak '{date}'."
+    },
+    "questions": {
+      "title": "Pytania i odpowiedzi",
+      "lead": "Pytania strony głównej, tak jak je zapisano. Każde jest w każdym języku.",
+      "leadShipped": "Strona główna pokazuje pytania, z którymi dostarczana jest usługa, wypisane tutaj. Zapisz, aby uczynić je własną listą, a potem zmieniaj, dodawaj, usuwaj i przesuwaj.",
+      "number": "Pytanie {number}",
+      "summary": "Pytanie {number}: {text}",
+      "question": "Pytanie, {language}",
+      "answer": "Odpowiedź, {language}",
+      "up": "Przesuń pytanie {number} w górę",
+      "down": "Przesuń pytanie {number} w dół",
+      "remove": "Usuń pytanie {number}",
+      "add": "Dodaj pytanie",
+      "save": "Zapisz pytania",
+      "working": "Zapisywanie…",
+      "saved": "Zapisano. Strona główna pokazuje teraz te pytania.",
+      "restore": "Wróć do dostarczonych pytań",
+      "invalid": "Każde pytanie i każda odpowiedź muszą być wypełnione w każdym języku, najwyżej 300 znaków dla pytania i 2000 dla odpowiedzi, do 30 pytań."
+    },
+    "samples": {
+      "title": "Przykłady strony głównej",
+      "lead": "Przykładowe posty napisane ręcznie w sekcji „Przykłady”. Odznacz jeden, aby go ukryć; zaznacz ponownie, aby go pokazać. Prawdziwe boty, które oznaczysz w bibliotece botów, stoją przed nimi.",
+      "show": "Pokaż przykład „{sample}”",
+      "allHidden": "Każdy przykład jest ukryty. Gdy żaden bot nie jest też oznaczony na stronę główną, sekcji przykładów nie ma na stronie.",
+      "save": "Zapisz przykłady",
+      "working": "Zapisywanie…",
+      "saved": "Zapisano. Strona główna pokazuje teraz te przykłady."
+    },
+    "videos": {
+      "title": "Film wprowadzający",
+      "lead": "Film strony głównej, dla każdego języka strony. Jeden film może obsługiwać kilka języków, a język pokazuje najwyżej jeden film. Język bez filmu pokazuje obraz.",
+      "noStorage": "Usługa nie przechowuje teraz plików, więc nie można przesłać filmu. Strona główna pokazuje swój obraz.",
+      "empty": "Nie ma jeszcze filmu. Strona główna pokazuje swój obraz w każdym języku.",
+      "listLabel": "Filmy",
+      "addTitle": "Dodaj film",
+      "file": "Plik filmu (MP4 lub WebM, do 100 MB)",
+      "checking": "Sprawdzanie pliku…",
+      "problem": {
+        "wrongType": "Wybierz plik MP4 (H.264) lub WebM.",
+        "tooLarge": "Plik jest większy niż 100 MB.",
+        "notPlayable": "Ta przeglądarka nie może odtworzyć pliku, więc przeglądarki odwiedzających mogą też nie móc. Użyj pliku MP4 (H.264) lub WebM, który się tu odtwarza.",
+        "tooLong": "Film trwa dłużej niż godzinę."
+      },
+      "details": "{name}: {seconds} s, {megabytes} MB",
+      "posterTitle": "Plakat",
+      "frame": "Klatka z {seconds} s",
+      "posterOf": "Plakat filmu „{name}”",
+      "ownPoster": "Albo użyj własnego obrazu",
+      "posterRefused": "Tego obrazu nie można użyć. Wybierz obraz JPEG, PNG lub WebP.",
+      "name": "Nazwa (pokazywana tylko na tej liście)",
+      "upload": "Prześlij film",
+      "uploading": "Przesyłanie… {percent}%",
+      "stop": "Zatrzymaj",
+      "stopped": "Przesyłanie zostało zatrzymane. Nic nie dodano.",
+      "added": "Film został dodany. Zaznacz języki, które go pokazują, i zapisz.",
+      "shownIn": "Pokazywany w tych językach",
+      "showsThis": "pokazuje ten film",
+      "showsOther": "pokazuje „{name}”",
+      "showsPicture": "pokazuje obraz",
+      "takes": "Zapisanie odbiera język {language} filmowi „{name}”.",
+      "subtitles": "Napisy dla języka {language} (WebVTT, opcjonalnie)",
+      "subtitlesSet": "Napisy dla języka {language} są ustawione.",
+      "removeSubtitles": "Usuń napisy dla języka {language}",
+      "subtitlesRefused": "To nie jest plik WebVTT: musi zaczynać się od WEBVTT.",
+      "replaceVideo": "Zastąp plik filmu",
+      "replacePoster": "Zastąp plakat",
+      "save": "Zapisz",
+      "working": "Zapisywanie…",
+      "saved": "Zapisano. Strona główna pokaże to w ciągu minuty, a od razu dla tego, co zapisano.",
+      "delete": "Usuń",
+      "confirm": "Film „{name}” jest pokazywany w językach: {languages}. Usunąć go? Te języki znów pokażą obraz.",
+      "confirmYes": "Usuń film",
+      "confirmNo": "Zachowaj",
+      "deleted": "Film został usunięty."
+    },
+    "testimonials": {
+      "title": "Opinie",
+      "lead": "Opinie strony głównej, tak jak je zapisano. Gdy ich nie ma, sekcji nie ma na stronie.",
+      "leadShipped": "Nie zapisano żadnej listy, więc strona główna pokazuje opinie z pliku treści usługi, który jest pusty, dopóki ktoś czegoś tam nie doda. Dodaj swoje i zapisz, aby pokazać je w jego miejsce.",
+      "number": "Opinia {number}",
+      "name": "Imię i nazwisko, {language}",
+      "text": "Słowa, {language}",
+      "addPhoto": "Zdjęcie opinii {number}",
+      "changePhoto": "Zmień zdjęcie opinii {number}",
+      "removePhoto": "Usuń zdjęcie opinii {number}",
+      "notAnImage": "Plik nie jest obrazem.",
+      "up": "Przesuń opinię {number} w górę",
+      "down": "Przesuń opinię {number} w dół",
+      "remove": "Usuń opinię {number}",
+      "add": "Dodaj opinię",
+      "save": "Zapisz opinie",
+      "working": "Zapisywanie…",
+      "saved": "Zapisano. Strona główna pokazuje teraz te opinie.",
+      "restore": "Wróć do pliku treści",
+      "invalid": "Każda opinia potrzebuje imienia i nazwiska oraz słów w każdym języku, do 30 opinii."
+    }
+  },
   "AdminLanguages": {
     "label": "Język tekstów",
     "empty": "jeszcze bez tekstu",
     "optional": "opcjonalny"
+  },
+  "AdminLegal": {
+    "title": "Strony prawne",
+    "lead": "Wersje warunków korzystania, polityki prywatności i informacji o plikach cookie. Nowa wersja wchodzi w życie w podanym czasie, a każda wersja jest przechowywana na stałe. Pierwsza wersja każdej strony to jej tekst w plikach strony.",
+    "documents": {
+      "terms": "Warunki korzystania",
+      "privacy": "Polityka prywatności",
+      "cookies": "Informacja o plikach cookie"
+    },
+    "acceptedLead": "Każdy użytkownik akceptuje obowiązującą wersję i akceptuje nową przy następnej wizycie po jej wejściu w życie. Strona użytkownika pokazuje, co zaakceptował.",
+    "toldLead": "Użytkownicy dostają informację o nowej wersji; nie są proszeni o jej akceptację, ponieważ ich wybór plików cookie jest dokonywany w samej informacji o plikach cookie.",
+    "versions": "Wersje: {page}",
+    "version": "Wersja {version}",
+    "status": {
+      "in_force": "Obowiązuje",
+      "scheduled": "Czeka na wejście w życie",
+      "replaced": "Zastąpiona"
+    },
+    "takesEffect": "Wchodzi w życie {time}",
+    "tookEffect": "Weszła w życie {time}",
+    "firstVersion": "Pierwsza wersja, z plików strony.",
+    "acceptedBy": "Zaakceptowało ją {count} z {users} aktywnych użytkowników.",
+    "cancel": "Anuluj tę wersję",
+    "confirmCancel": "Anulować wersję {version}? Nie weszła w życie, więc nikogo nie proszono o jej akceptację, i zostanie usunięta.",
+    "cancelNow": "Anuluj wersję",
+    "editor": {
+      "open": "Napisz nową wersję",
+      "close": "Zamknij edytor",
+      "title": "Nowa wersja",
+      "lead": "Zaczyna od obowiązującego tekstu. Sekcję zapisz jako wiersz „## Nagłówek”, akapit jako wiersze do pustego wiersza, a listę jako wiersze zaczynające się od „- ”.",
+      "optionalLanguage": "Opcjonalnie. Bez niego osoba, która czyta w tym języku, widzi tekst w innym języku i dostaje informację o wersji w innym języku.",
+      "textTitle": "Tytuł",
+      "textLead": "Wstęp",
+      "textBody": "Sekcje",
+      "textBodyHint": "Każda sekcja zaczyna się od „## ”. Akapity sekcji pokazują się przed jej listą.",
+      "summary": "Co się zmieniło, {language}",
+      "summaryHint": "Użytkownicy to czytają. Do {most} znaków.",
+      "effectiveAt": "Wchodzi w życie",
+      "effectiveAtHint": "Zostaw puste, aby weszła w życie teraz. W przeciwnym razie najwyżej {days} dni naprzód, po najnowszej wersji, w Twojej strefie czasowej.",
+      "unreadable": "Tekst musi zaczynać się od nagłówka „## ”, a każdy język potrzebuje co najmniej jednej sekcji.",
+      "invalid": "Sprawdź teksty i podsumowania: żaden nie może być pusty, a podsumowanie ma do 500 znaków.",
+      "publish": "Opublikuj wersję",
+      "confirmAccepted": "Publikacja prosi każdego z {users} aktywnych użytkowników o jej akceptację przy następnej wizycie, po jej wejściu w życie, i potem nie można jej cofnąć. Opublikować?",
+      "confirmTold": "Publikacja informuje każdego użytkownika o nowej wersji po jej wejściu w życie i potem nie można jej cofnąć. Opublikować?",
+      "publishNow": "Tak, opublikuj",
+      "published": "Wersja {version} została opublikowana."
+    }
   },
   "BotsLibrary": {
     "title": "Biblioteka botów",
@@ -4431,7 +4591,7 @@
     "note": "Kopia jest Twoim własnym botem, wstrzymanym, ze wszystkimi jego ustawieniami, zapytaniami i szablonami postów, bez kanału, bez klucza i bez wartości sekretu. Nie ma w niej niczego prywatnego od autora.",
     "unavailable": "Nie można teraz sprawdzić Twojego planu. Spróbuj ponownie za chwilę.",
     "own": "To Twój bot.",
-    "ownLink": "Otwórz go w panelu",
+    "ownLink": "Otwórz go w panelu użytkownika",
     "gone": "Tego bota nie ma już w bibliotece.",
     "goneLink": "Wróć do biblioteki",
     "limit": {
