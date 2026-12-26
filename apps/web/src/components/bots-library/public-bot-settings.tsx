@@ -4,7 +4,6 @@ import type { JSX } from 'react'
 import { Fold, TypedAddress } from './public-bot-fold'
 import { PublicFixedItems, PublicSecrets } from './public-bot-requests'
 import { PublicSearchSources } from './public-bot-sources'
-import { PublicSourceList } from './public-source-list'
 
 type Settings = PublicBot['settings']
 type Template = Settings['templates'][number]['template']
@@ -41,19 +40,8 @@ function Chips({ words }: { words: readonly string[] }): JSX.Element {
 /** What a public bot gathers, when it posts, how its posts look, its data requests and the sources it reads, laid out to be read and not as a form; the long parts are folded. */
 export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Element {
   const t = useTranslations('PublicBot.settings')
-  const {
-    gathers,
-    topics,
-    include,
-    exclude,
-    languageNotes,
-    schedule,
-    templates,
-    sources,
-    lookBackHours,
-    itemLimit,
-    retention
-  } = settings
+  const { gathers, topics, include, exclude, languageNotes, schedule, templates, lookBackHours, itemLimit, retention } =
+    settings
   // Two destinations of one network with one template are one layout
   const layouts = templates.filter(
     (each, index) => templates.findIndex((other) => JSON.stringify(other) === JSON.stringify(each)) === index
@@ -211,14 +199,6 @@ export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Ele
         </div>
       )}
       <PublicSearchSources settings={settings} />
-      <div className="grid gap-2">
-        <h3 className="font-medium">{t('sources')}</h3>
-        {sources.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('sourcesNone')}</p>
-        ) : (
-          <PublicSourceList sources={sources} />
-        )}
-      </div>
     </section>
   )
 }

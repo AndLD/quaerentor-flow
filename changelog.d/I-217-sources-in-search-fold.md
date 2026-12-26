@@ -1,0 +1,1 @@
+Changed: on a bot's public page, the list "Sources" now stands inside the fold "Where it searches", as its last part, instead of below it. Nothing of the list is seen until the fold is opened; the list itself is as before: the first three sources, the rest behind "+ N more sources". It is the same on the page in the cabinet and in the admin's review.
