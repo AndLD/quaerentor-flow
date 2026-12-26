@@ -1,0 +1,77 @@
+{
+  "title": "Die Vorlage eines Beitrags",
+  "summary": "Die Sprache und die Symbole der Themen, die Zeilen eines Beitrags und was die Wörter in geschweiften Klammern werden, mit Vorschau.",
+  "lead": "Eine Vorlage legt die Zeilen eines Beitrags fest. Jeder Kanal hat seine eigene, daher können dieselben Funde in einem Kanal so und im nächsten anders aussehen. Öffnen Sie den Bot, klicken Sie auf „Einrichtung“ und dann auf „Gestaltung des Beitrags“.",
+  "sections": [
+    {
+      "heading": "1. Sprache und Themen",
+      "paragraphs": [
+        "„Sprache und Themen“ gilt für jeden Kanal des Bots. Die „Sprache der Beiträge“ ist eine der angebotenen Sprachen; ein neuer Bot übernimmt Ihre Sprache. Jedes Thema hat ein „Symbol“ und eine „Notiz“, die die Vorlage in die Überschrift des Themas setzen kann.",
+        "Wenn Sie die Sprache ändern, werden die Texte der Vorlage, die noch die des Dienstes sind, nach einer Frage in die neue Sprache übertragen: „Ändern“ oder „So lassen, wie sie sind“. Die Texte, die Sie selbst geschrieben haben, bleiben, wie sie sind, und Sie übersetzen sie."
+      ]
+    },
+    {
+      "heading": "2. Einen Kanal wählen",
+      "paragraphs": [
+        "Eine Vorlage gehört zu einem Kanal, daher bearbeiten Sie „Vorlage von“ und den Kanal. Haben Sie mehrere Kanäle, wählen Sie zuerst einen. Ein Bot ohne Kanal hat keine Vorlage zu bearbeiten: Fügen Sie zuerst einen Kanal hinzu (siehe [Kanäle](/docs/channels)) oder nutzen Sie „Kanal hinzufügen“ auf dieser Seite."
+      ]
+    },
+    {
+      "heading": "3. Die Zeilen eines Beitrags",
+      "paragraphs": [
+        "Die Vorlage ist eine Liste von Zeilen in der Reihenfolge des Beitrags. Lassen Sie den Text einer Zeile leer, damit es diese Zeile nicht gibt. Jede Zeile hat ihren eigenen Text und ihren Stil: normal, fett, kursiv, unterstrichen oder verborgen, bis man tippt, und wahlweise in Großbuchstaben."
+      ],
+      "items": [
+        "Überschrift und Zeile unter der Überschrift: der Anfang des Beitrags, einmal.",
+        "Bezeichnung der Zusammenfassung: die Bezeichnung der kurzen Zusammenfassung eines Fundes.",
+        "Überschrift eines Themas, Notiz eines Themas und Name eines Teils eines Themas: die Zeilen jedes Themas, für jedes Thema oder jeden Teil wiederholt.",
+        "Fund: die Zeile jedes gefundenen Fundes. „Was zum Fund verlinkt“ legt fest, ob sein Titel, seine Quelle oder nichts ein Link ist; „Emoji eines Fundes“ wird gezeigt, wenn das Sprachmodell keines liefert.",
+        "Fußzeilen: Fügen Sie so viele am Ende des Beitrags hinzu, wie Sie brauchen."
+      ]
+    },
+    {
+      "heading": "4. Die Wörter in geschweiften Klammern",
+      "paragraphs": [
+        "Was in geschweiften Klammern steht, wird in jedem Beitrag ausgefüllt. Die Seite „Was die Wörter in geschweiften Klammern werden“ listet sie auf, und eine Zeile nimmt nur die Wörter an, die dort Sinn ergeben; ein Wort, das sie nicht annimmt, wird beim Speichern mit einer Meldung abgelehnt. Beispiele:"
+      ],
+      "items": [
+        "{date} und {weekday}: der Tag des Beitrags und der Wochentag.",
+        "{since}, {until}, {fromDate} und {fromTime}: wo der Zeitraum des Beitrags beginnt und endet.",
+        "{name}, {icon} und {note}: der Name, das Symbol und die Notiz des Themas oder seines Teils.",
+        "{title}, {source}, {summary}, {emoji} und {time}: die Teile eines Fundes.",
+        "{partOfDay}: Morgen, Tag, Abend oder Nacht."
+      ]
+    },
+    {
+      "heading": "5. Eine Zeile, die das Modell schreibt",
+      "paragraphs": [
+        "Setzen Sie {generated} in eine Zeile, und das Sprachmodell schreibt diese Zeile für jeden Beitrag neu. Nur eine Zeile der Fußzeile kann vom Modell geschrieben werden. Füllen Sie dann aus:"
+      ],
+      "items": [
+        "Was das Sprachmodell gefragt wird: der Prompt, der die Wörter verwenden darf, die das Formular auflistet.",
+        "Text, wenn das Modell keinen liefert: wird stattdessen gezeigt, wenn es nichts liefert, und in der Vorschau.",
+        "Längster Text, in Zeichen: von 1 bis 1000; es sind 150, wenn Sie das Feld leer lassen."
+      ]
+    },
+    {
+      "heading": "6. Funde, Foto und Video",
+      "items": [
+        "„Funde in einem Beitrag, höchstens“ begrenzt die Funde eines Beitrags, von 1 bis zu dem, was Ihr Tarif erlaubt.",
+        "„Foto oder Video vor dem Text“ setzt ein Bild oder ein Video vor den Text. Geben Sie seine Adresse an, die mit https:// beginnen muss.",
+        "„Hinweise zur Sprache“ sind Regeln, eine pro Zeile, für die Prüfung der Sprache der Beiträge, für einen Bot auf Ukrainisch oder auf Russisch."
+      ]
+    },
+    {
+      "heading": "7. Die Vorschau",
+      "paragraphs": [
+        "Die Vorschau zeigt den Beitrag, den ein Kanal bekäme, mit Beispielfunden; es wird nichts gesendet. Sie folgt Ihren Änderungen, während Sie sie vornehmen. Kann eine Vorlage nicht so angezeigt werden, wie sie ist, behält die Vorschau die letzte, die es konnte, und sagt es. Das Formular sagt, was falsch ist, etwa ein leerer Text oder ein Wort in geschweiften Klammern, das die Zeile nicht annimmt. Klicken Sie auf „Speichern“, wenn es so aussieht, wie Sie es möchten: Der nächste Lauf verwendet es."
+      ]
+    },
+    {
+      "heading": "8. Es im Kanal sehen",
+      "paragraphs": [
+        "Die Vorschau verwendet Beispielfunde. Um einen echten Beitrag zu sehen, geben Sie dem Kanal den Modus „Test“ und klicken Sie auf „Hier einen Test veröffentlichen“, wie die [Seite der Kanäle](/docs/channels) es sagt. Der Testbeitrag nimmt keine Nachrichten weg, daher veröffentlicht der nächste geplante Lauf sie noch."
+      ]
+    }
+  ]
+}

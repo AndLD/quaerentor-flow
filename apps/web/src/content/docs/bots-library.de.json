@@ -1,0 +1,52 @@
+{
+  "title": "Die Bot-Bibliothek: einen Bot kopieren oder Ihren veröffentlichen",
+  "summary": "Beginnen Sie mit einem Bot, der funktioniert, oder zeigen Sie einen Bot von Ihnen allen.",
+  "lead": "Die Bot-Bibliothek ist das öffentliche Regal des Dienstes: die Bots, die ihre Nutzer zeigen wollten, die jeder lesen und jeder angemeldete Nutzer kopieren kann. Ihr Link, „Bot-Bibliothek“, steht in der Kopfzeile der Seiten.",
+  "sections": [
+    {
+      "heading": "1. Einen Bot kopieren",
+      "steps": [
+        "Öffnen Sie „Bot-Bibliothek“ in der Kopfzeile. Suchen Sie nach einem Wort oder wählen Sie Tags und eine Sprache und öffnen Sie einen Bot.",
+        "Lesen Sie, was er sammelt, seinen Zeitplan und seine letzten Beiträge. Klicken Sie auf „In meine Bots kopieren“; wenn Sie nicht angemeldet sind, führt Sie der Button zur Anmeldung und danach zurück zum Bot.",
+        "Die Kopie ist Ihr eigener Bot, angehalten, mit allem, was die Seite gezeigt hat: seinen Themen, Wörtern, Beitragsvorlagen und Datenabfragen. Sie hat keinen Kanal, keinen Schlüssel und keinen Wert eines Geheimnisses. Geben Sie ihr Ihren Gemini-Schlüssel, geben Sie den Wert jedes Geheimnisses an, das sie nennt (das Feld auf der Seite und die Seite der festen Funde sagen, an welchen Host jeder Wert geht), sagen Sie, wohin ihre Beiträge gehen (siehe [die Kanäle](/docs/channels)), und schalten Sie sie dann ein. Die Vorlage des Originals bleibt, bis Sie Ihren ersten Kanal verbinden."
+      ],
+      "closing": [
+        "Ihr Tarif zählt die Kopie als einen weiteren Bot, und die Seite sagt es Ihnen vor dem Klick, wenn sie nicht passt: die Bots, die Themen, die festen Funde oder die Aufbewahrung. Eine Änderung der Kopie erreicht nie das Original, und eine Änderung des Originals erreicht nie Ihre Kopie. Sie können einen Bot mit dem Daumen liken; niemandem wird angezeigt, wer ihn geliked hat."
+      ]
+    },
+    {
+      "heading": "2. Einen Bot veröffentlichen",
+      "steps": [
+        "Öffnen Sie den Bot, klicken Sie auf „Einrichtung“ und dann auf „Bot-Bibliothek“.",
+        "Fügen Sie Tags hinzu, damit andere den Bot finden, und schreiben Sie eine Beschreibung. Wählen Sie eine Farbe für das Titelbild oder wählen Sie ein Bild für das Bild und für das Titelbild.",
+        "Schalten Sie „In der Bot-Bibliothek veröffentlichen“ ein. Beim ersten Mal listet die Seite auf, was alle sehen werden und was niemand, und bittet Sie, auf „Veröffentlichen“ zu klicken.",
+        "Um den Bot herauszunehmen, schalten Sie es aus: Er verlässt die Bibliothek sofort, und seine Bilder mit ihm (ein Browser, der eines behalten hat, zeigt es vielleicht noch eine Minute lang, oder ein Jahr lang, wenn er es vor Version 0.2.8 geöffnet hat). Nur Sie, angemeldet, können sie öffnen, solange der Bot privat ist.",
+        "Eine Änderung des Bots, seines Namens, seiner Tags, seiner Beschreibung oder seiner Bilder erreicht die Bibliothek erst, wenn Sie auf derselben Seite auf „In der Bibliothek aktualisieren“ klicken, die auflistet, was sich unterscheidet. Wo der Dienst es verlangt, liest ein Admin die Aktualisierung zuerst, und die Bibliothek zeigt den Bot weiter, wie er war, bis er sie freigibt. Es wartet immer nur eine Aktualisierung: Solange sie wartet, ist der Button gesperrt, Sie können den Bot weiter ändern (die Änderungen bleiben im Bot, noch nicht veröffentlicht), und „Die Aktualisierung zurücknehmen“ löscht die wartende Aktualisierung und sonst nichts."
+      ],
+      "closing": [
+        "Die Seite zeigt eine Vorschau des Bots, so wie alle ihn sehen werden, vor und nach dem Veröffentlichen. Verlangt der Dienst eine Prüfung, sagt die Seite, dass ein Admin den Bot zuerst liest."
+      ]
+    },
+    {
+      "heading": "3. Was alle sehen und was niemand",
+      "items": [
+        "Alle sehen jede Einstellung des Bots so, wie Sie sie eingegeben haben: seinen Namen, seine Tags, seine Beschreibung und seine Bilder, seine Themen mit ihren Wörtern und Suchanfragen, die Wörter, die er auslässt, seine Hinweise an das Modell, seinen Zeitplan, seinen Rückblick, seine Limits und seine Aufbewahrung, die Zeilen seiner Beitragsvorlagen, seine Datenabfragen (die Adresse, die Parameter, die Header und den Body), die Namen der Geheimnisse, die sie nutzen, mit den Hosts, an die ihre Werte gehen, die Quellen seiner Suche und jede Quelle der gemeinsamen Bibliothek, die er liest, von einem Admin freigegeben oder nicht, mit den Seiten, die seine Läufe gefunden haben.",
+        "Die Bibliothek zeigt den Bot, wie er war, als Sie ihn veröffentlicht oder zuletzt „In der Bibliothek aktualisieren“ gedrückt haben; seine letzten Beiträge werden nur angezeigt, wenn sie mit Einstellungen erstellt wurden, die Sie veröffentlicht haben, und ein Beitrag einer früheren Version ist entsprechend markiert. Sie können den ganzen Laufverlauf auf derselben Seite verbergen; es gilt sofort. Neue Quellen, die die Läufe Ihres Bots finden, erreichen die Bibliothek von selbst, ohne Klick, solange das Kästchen „Den Bot in der Bibliothek von selbst aktualisieren, wenn seine Läufe neue Quellen finden“ an ist, was standardmäßig der Fall ist, und keine Änderung von Ihnen wartet; wartet eine, warten alle Änderungen, auch die automatischen, auf den Button. Eine Aktualisierung, die der Bot selbst vornimmt, braucht keine Prüfung, auch dort nicht, wo ein Admin die Aktualisierungen liest, die Sie auslösen; solange eine Aktualisierung von Ihnen auf einen Admin wartet, wird nichts von selbst aktualisiert, und wenn er sie freigibt, folgen die neuen Quellen ihr sofort. Eine Quelle, die Sie als privat markiert haben, tut das nie. Schalten Sie das Kästchen aus, um die Bibliothek zu behalten, wie sie war, bis Sie den Button drücken.",
+        "Alle sehen seine letzten Beiträge so, wie Ihr Kanal sie bekommen hat, auch die eines privaten Kanals, mit den Nachrichten Ihrer eigenen Quellen, die darin stehen. Nichts, was Sie eingegeben haben, wird nach einem Schlüssel, einer E-Mail-Adresse oder einer Adresse durchsucht: Halten Sie jeden Schlüssel in einem Geheimnis des Bots und geben Sie keine personenbezogenen Daten in den Themen, Abfragen oder Beiträgen eines Bots an, den Sie veröffentlichen. Markieren Sie eine Quelle des Bots auf der Seite „Quellen“ als privat, um sie herauszuhalten; jede andere Quelle ist öffentlich, ob ein Admin sie freigegeben hat oder nicht: Diese Freigabe entscheidet nur, ob eine Quelle in die Quellenbibliothek kommt.",
+        "Ihr Name und Ihr Avatar aus Ihrem Profil werden angezeigt, es sei denn, Sie wählen „Anonym veröffentlichen“. Legen Sie zuerst in Ihrem Profil einen Namen fest: Eine E-Mail-Adresse wird nie an seiner Stelle angezeigt.",
+        "Niemand sieht die Werte Ihrer Geheimnisse, Ihre Schlüssel oder Tokens, Ihre Kanäle oder Chats (ein Name oder ein Link Ihres eigenen Kanals in einem Text wird durch [channel] ersetzt), die Quellen, die Sie als privat markiert haben, die Prüfung vor der Veröffentlichung oder Ihre E-Mail-Adresse."
+      ],
+      "closing": [
+        "Ein Bot, den Sie veröffentlichen, kann von jedem Nutzer kopiert werden, mit allem oben Genannten außer den Werten Ihrer Geheimnisse, den Kanälen, den privaten Quellen und dem Verlauf. Eine Kopie, die schon erstellt wurde, bleibt bestehen, wenn Sie den Bot herausnehmen oder löschen, und sie nennt niemanden. Die Nutzungsbedingungen sagen, was Sie mit dem Veröffentlichen erlauben."
+      ]
+    },
+    {
+      "heading": "4. Wenn ein Bot nicht gesehen wird",
+      "items": [
+        "Wo der Dienst es verlangt, liest ein Admin einen Bot, bevor er in der Bibliothek ist. Die Seite sagt Ihnen, dass er wartet; Sie werden informiert, wenn er freigegeben oder abgelehnt wird, mit dem Grund, und nach einer Ablehnung können Sie den Bot ändern und erneut anfragen.",
+        "Ein Admin kann einen Bot sperren oder Ihnen das Recht zu veröffentlichen entziehen, mit einem Grund, den Sie erfahren. Ein gesperrter Bot arbeitet in Ihren Kanälen weiter; er wird nur anderen nicht gezeigt.",
+        "Um einen Bot zu melden, der gegen die Regeln verstößt, nutzen Sie den Link „Diesen Bot melden“ am Ende seiner Seite."
+      ]
+    }
+  ]
+}
