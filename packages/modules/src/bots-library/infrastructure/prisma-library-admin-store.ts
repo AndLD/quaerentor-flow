@@ -311,7 +311,7 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
             updatedAt: at
           }
         })
-        return { write: REVIEW_WRITE.Approved, released }
+        return { write: REVIEW_WRITE.Approved, released, ...(current !== null && { update: true as const }) }
       }
       // An approved bot, or one that has a place, whose snapshot was updated with no review: looked at again, so that only an update after this one is marked
       if ((profile.review !== BOT_REVIEW_STATE.Approved && !profile.placed) || current === null) {

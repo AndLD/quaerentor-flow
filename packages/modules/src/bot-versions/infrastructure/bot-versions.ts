@@ -72,7 +72,8 @@ const keyOf = ({ kind, address }: Pick<VersionSource, 'kind' | 'address'>): stri
 /**
  * The sources of a bot as its set of the library says them now: its sites (outlets and domains, chosen or found), and the feeds of `configuration` (the
  * settings the version holds: a feed that only a draft has is not the bot's yet) that its user keeps private, by the mark of its use or because its entry is
- * private. Sorted by byte order in the database, so that the list is the same wherever it is written.
+ * private; the settings name a feed by its domain or by its address, and the schema ties the two together no more than a person does, so either one holds it (I-211).
+ * Sorted by byte order in the database, so that the list is the same wherever it is written.
  */
 export async function currentSources(
   transaction: Transaction,
@@ -88,8 +89,11 @@ export async function currentSources(
         e.kind = 'feed' and (u.private or e.visibility = 'private')
         and jsonb_path_exists(
           ${JSON.stringify(configuration ?? {})}::jsonb,
-          '$.sources.sources[*].feeds[*] ? (@.domain == $host)',
-          jsonb_build_object('host', lower(regexp_replace(coalesce(substring(e.address from '^[a-zA-Z]+://([^/?#:]+)'), ''), '^www\\.', '')))
+          '$.sources.sources[*].feeds[*] ? (@.domain == $host || @.url == $address)',
+          jsonb_build_object(
+            'host', lower(regexp_replace(coalesce(substring(e.address from '^[a-zA-Z]+://([^/?#:]+)'), ''), '^www\\.', '')),
+            'address', e.address
+          )
         )
       )
     )

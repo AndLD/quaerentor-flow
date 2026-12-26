@@ -231,6 +231,38 @@ describe('the change of a bot’s sources and its version, together', () => {
     expect(await database.libraryUse.count({ where: { botId: BOT } })).toBe(0)
   })
 
+  it('writes a private feed that the settings name by its address while their domain is another one, so that taking its mark off is a version (I-211)', async () => {
+    const feed = await entry('feed', 'https://feeds.other.example/rss', 'approved')
+    const named = {
+      ...ownerConfiguration,
+      sources: {
+        ...ownerConfiguration.sources,
+        sources: [
+          {
+            id: 'rss',
+            kind: 'rss' as const,
+            enabled: true,
+            maxCandidates: 10,
+            feeds: [{ domain: 'news.example', url: 'https://feeds.other.example/rss' }]
+          }
+        ]
+      }
+    }
+    await repository.saveVersion(ANN, BOT, {
+      version: 1,
+      configuration: named,
+      at: later,
+      uses: { add: [{ entryId: feed }], setPrivate: [{ entryId: feed, private: true }] }
+    })
+
+    await bots.changeSources(BOT, VERSION_AUTHOR.User, { setPrivate: [{ entryId: feed, private: false }] })
+
+    expect(await sourcesOf(2)).toEqual([{ kind: 'feed', address: 'https://feeds.other.example/rss', private: true }])
+    // The feed is listed only while it is private, so taking the mark off is a version that loses it
+    expect(await sourcesOf(3)).toEqual([])
+    expect((await versions())[2]).toEqual({ version: 3, author: 'user', changes: ['sources'] })
+  })
+
   it('leaves neither the source nor the version of a change that fails: a use of no entry, a save over a version that has passed', async () => {
     const site = await entry('outlet', 'a.example')
 

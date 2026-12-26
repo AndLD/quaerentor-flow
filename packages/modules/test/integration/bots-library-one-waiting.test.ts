@@ -422,6 +422,20 @@ describe('one update of a bot waits for a review at a time', () => {
       expect((await profile()).snapshot.differences.sort()).toEqual(['description', 'sources'])
     })
 
+    it('do not follow the approval of a first publishing: only what the admin read is public, and the sites found meanwhile wait', async () => {
+      await library.update(ANN, BOT, { published: false })
+      reviewFirst = true
+      tick()
+      expect((await library.update(ANN, BOT, { published: true })).ok).toBe(true)
+      await find('meanwhile.example')
+
+      expect((await approve()).ok).toBe(true)
+
+      expect(await publicSites()).toEqual([])
+      expect(await statuses()).toEqual(['public'])
+      expect((await profile()).snapshot.differences).toEqual(['sources'])
+    })
+
     it('do not follow an approval of a bot whose user switched the checkbox off', async () => {
       await library.update(ANN, BOT, { autoUpdate: false })
       await press('By hand')

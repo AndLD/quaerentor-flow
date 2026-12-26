@@ -105,6 +105,8 @@ export interface AdminRead {
 export interface ReviewDecided {
   readonly write: ReviewWrite
   readonly released: readonly string[]
+  /** An approval made an update public, replacing the public snapshot (and not a first publishing): the sites that the runs found meanwhile follow it (I-211). */
+  readonly update?: true
 }
 
 /** A user as the right to publish reads them. */
