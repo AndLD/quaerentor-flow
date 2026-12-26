@@ -2845,3 +2845,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 07:49 — step 10c started
 - **Executor:** session · **Worker:** `local_9e49b977-c823-470e-891e-bd85585998d4` (f6-r37-cut-0-2-8) · **Account:** account 2 · **Model:** Sonnet 5.5 · **Permissions:** auto · its own worktree
 - **Wave:** row 37
+
+### 2026-12-26 07:51 — decision D0: production read before the cut of `0.2.8`, and no sync of values
+- **Read, by selects alone:** no legal version of its own, so the terms and the privacy policy of `2026-12-25` ask its 3 users to accept again; 6 bots (4 active), 77 versions, 1 draft; the newest migration `20261231200000_legal_versions`, none failed; `pg_trgm` 1.6 can be made by the service's user; the five `FILES_*` are set; 19 MB of data, 39 GB of disk free; the five containers healthy
+- **No sync:** `0.2.8` needs no new value; its new names are optional, and those of the emails wait for the owner's sitting (16.7). `SUPPORT_URL` and `SEARCH_INDEXING` are unset. The file of values was not opened
+- **My own list** of what the version changes is written before the note is read
+- **The worktree of wave 36** is cleared: 1 of 1, 37.8 GB free
