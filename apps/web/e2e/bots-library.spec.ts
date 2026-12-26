@@ -185,7 +185,7 @@ for (const language of LANGUAGES) {
       browser
     }) => {
       const fewer = messages[language].PublicBot.settings.sourcesFewer
-      const feeds = [1, 2, 3, 4, 5].map((n) => `https://folded.example/${RUN}${language}/${String(n)}/rss`)
+      const feeds = [1, 2, 3, 4, 5].map((n) => `https://folded-${String(n)}-${RUN}${language}.example/rss`)
       const id = await publisher(browser, language, { name: `Folded sources ${RUN}${language}`, feeds })
       const page = await visitor(browser)
 
