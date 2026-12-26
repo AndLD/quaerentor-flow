@@ -93,7 +93,7 @@ const GERMAN_LEFT: Readonly<Record<string, string>> = {
 const GERMAN_ANY_STEP = 'Ihr Bot ist fast bereit für die echte Arbeit: Ein Schritt der Einrichtung wartet auf Sie.'
 const GERMAN_GO_ON = 'Hier weitermachen:'
 const GERMAN_STOP =
-  'Zum Beenden: Senden Sie /stop, um diesen Chat zu verlassen, oder schalten Sie diese Erinnerung in Ihren Benachrichtigungseinstellungen aus:'
+  'Zum Beenden: Senden Sie /stop, um diesen Chat zu verlassen, oder schalten Sie diese Erinnerung in Ihren Einstellungen für Benachrichtigungen aus:'
 
 // Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line of the four tables below and put it in its own const; until then a language
 // says it in English

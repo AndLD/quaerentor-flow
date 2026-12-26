@@ -1778,8 +1778,8 @@
       "item": "Fund {number}",
       "remove": "Fund {number} entfernen",
       "add": {
-        "api": "Einen Fund hinzufügen, der durch eine Abfrage gefüllt wird",
-        "search": "Einen Fund hinzufügen, der durch eine Suche gefüllt wird"
+        "api": "Fund per Abfrage hinzufügen",
+        "search": "Fund per Suche hinzufügen"
       },
       "limit": "{limit, plural, =0 {Ihr Tarif hat keine festen Funde.} one {Ihr Tarif erlaubt höchstens # festen Fund in einem Bot.} other {Ihr Tarif erlaubt höchstens # feste Funde in einem Bot.}}",
       "inParts": "Ein in Teilen gezeigtes Thema hat keine festen Funde.",
@@ -3646,7 +3646,7 @@
         "service_key_spent": "Ein Schlüssel des Dienstes hat wieder Platz"
       }
     },
-    "settingsLink": "Benachrichtigungseinstellungen",
+    "settingsLink": "Einstellungen für Benachrichtigungen",
     "openChannels": "Die Kanäle des Bots öffnen",
     "openBotPage": "Die öffentliche Seite des Bots öffnen",
     "openAdminBot": "Den Bot in der Bot-Bibliothek des Admin-Bereichs öffnen",
@@ -3694,7 +3694,7 @@
     }
   },
   "NotificationSettings": {
-    "title": "Benachrichtigungseinstellungen",
+    "title": "Einstellungen für Benachrichtigungen",
     "lead": "Schalten Sie eine ganze Gruppe oder ein einzelnes Ereignis um, auf der Website, per E-Mail und in Telegram getrennt; ein Strich bedeutet, dass der Kanal das Ereignis nicht überträgt. Was „immer an“ ist, lässt sich nicht ausschalten.",
     "back": "Zurück zu den Einstellungen",
     "channels": "Wo",
@@ -3767,8 +3767,8 @@
     "stopping": "Wird beendet …",
     "doneTitle": "Die E-Mails sind beendet",
     "done": "Sie erhalten keine E-Mails der Gruppe „{group}“ mehr.",
-    "refused": "Dieser Link funktioniert nicht. Öffnen Sie die Benachrichtigungseinstellungen und wählen Sie dort.",
-    "settings": "Benachrichtigungseinstellungen"
+    "refused": "Dieser Link funktioniert nicht. Öffnen Sie die Einstellungen für Benachrichtigungen und wählen Sie dort.",
+    "settings": "Einstellungen für Benachrichtigungen"
   },
   "Test": {
     "title": "Ihren Bot kostenlos testen",
