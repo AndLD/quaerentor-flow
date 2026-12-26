@@ -1,4 +1,4 @@
-import { setPreviewLanguages } from '@quaerentor/contracts'
+import { EMAIL_TEMPLATE, setPreviewLanguages } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { dataRequestDetail } from '../../src/notifications/application/data-request-notice.js'
 import { renderEmail } from '../../src/notifications/application/email-render.js'
@@ -17,8 +17,12 @@ const log = { debug: () => undefined, info: () => undefined, warn: () => undefin
 
 describe('the Polish of the emails (task 26.4)', () => {
   // Polish is offered to nobody until task 26.7: the emails speak it only where the preview is on
-  beforeAll(() => setPreviewLanguages(true))
-  afterAll(() => setPreviewLanguages(false))
+  beforeAll(() => {
+    setPreviewLanguages(true)
+  })
+  afterAll(() => {
+    setPreviewLanguages(false)
+  })
 
   it('has a title of its own for every kind of notification, in Polish letters and not in English', () => {
     for (const kind of Object.values(NOTIFICATION_KIND)) {
@@ -46,9 +50,9 @@ describe('the Polish of the emails (task 26.4)', () => {
   })
 
   it('writes the words of the approval and of the legal pages in Polish', () => {
-    expect(renderEmail({ template: 'approval' as never, params: {}, language: 'pl', siteUrl: SITE }).text).toContain(
-      'Administrator zatwierdził Twoje konto.'
-    )
+    expect(
+      renderEmail({ template: EMAIL_TEMPLATE.Approval, params: {}, language: 'pl', siteUrl: SITE }).text
+    ).toContain('Administrator zatwierdził Twoje konto.')
     const legal = renderEmail({
       template: NOTIFICATION_KIND.TermsChanged,
       params: { document: 'privacy', effectiveAt: '2026-12-27T00:00:00.000Z', pl: 'Zmiana' },
