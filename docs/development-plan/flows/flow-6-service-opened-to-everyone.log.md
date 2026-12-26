@@ -2951,3 +2951,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-26:** "I want it to be folded by default for admin review as well. It's admin decision whether to review sources carefully or not". It takes the place of the exception that the orchestrator had added
 - **Sent** to the worker of I-215, whose #747 is still open; it changes the issue, the specification and the tests with the code
 - **Usage:** 5-hour 14% (resets 2026-12-26T15:30:00Z) · weekly 50% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:17 — decision D0: I-215, the folded line says "+ N more sources"
+- **By the owner, on 2026-12-26:** "+ N" is not enough, "add couple words to this line to make it like "+ N sources" or a more clear one". The wording is the orchestrator's choice, with the plural forms of each language
+- **Sent** to the worker of I-215, into #747 with the change of the entry before
