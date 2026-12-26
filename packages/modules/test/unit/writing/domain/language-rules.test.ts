@@ -47,3 +47,21 @@ describe('languageRulesOf', () => {
     expect(languageRulesOf(BOT_LANGUAGE.Russian, ['Note'])).toEqual({ pack: LANGUAGE_PACKS.ru, notes: ['Note'] })
   })
 })
+
+describe('the letters of a bot in French, German or Polish (task 26.6)', () => {
+  it.each([BOT_LANGUAGE.French, BOT_LANGUAGE.German, BOT_LANGUAGE.Polish])(
+    'forbids Cyrillic letters alone in %s: the names of other languages carry their letters',
+    (language) => {
+      const rules = languageRulesOf(language, [])
+      expect(forbiddenLettersOf('Müller, Škoda, Zoë, Łódź, Ørsted, ñandú, ß, œuvre', rules)).toEqual([])
+      expect(forbiddenLettersOf('Київ and Москва', rules)).toEqual(['к', 'и', 'ї', 'в', 'м', 'о', 'с', 'а'])
+    }
+  )
+
+  it.each([BOT_LANGUAGE.French, BOT_LANGUAGE.German, BOT_LANGUAGE.Polish])(
+    'takes no note of the bot in %s: the cabinet has the field for Ukrainian and Russian alone',
+    (language) => {
+      expect(languageRulesOf(language, ['Note']).notes).toEqual([])
+    }
+  )
+})

@@ -51,7 +51,7 @@ const DATE_LOCALES: Readonly<Record<PostLanguage, string>> = {
   [POST_LANGUAGE.Ukrainian]: 'uk-UA',
   [POST_LANGUAGE.English]: 'en-GB',
   [POST_LANGUAGE.Russian]: 'ru-RU',
-  // Task 26.6 reads the dates of the three below again, with their weekdays
+  // French `26 décembre` and `samedi`, German `26. Dezember` and `Samstag`, Polish `26 grudnia` (the genitive) and `sobota` (task 26.6)
   [POST_LANGUAGE.French]: 'fr-FR',
   [POST_LANGUAGE.German]: 'de-DE',
   [POST_LANGUAGE.Polish]: 'pl-PL'

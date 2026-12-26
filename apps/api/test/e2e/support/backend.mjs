@@ -56,7 +56,12 @@ async function stop(code) {
 function start(entry, env, options = []) {
   const child = spawn(process.execPath, [...options, entry], {
     stdio: 'inherit',
-    env: { PATH: process.env.PATH, ...env }
+    // The languages in preview (task 26.6): a run that sets them offers them to the API and the runner too, as the web's build does
+    env: {
+      PATH: process.env.PATH,
+      ...(process.env.PREVIEW_LANGUAGES === 'true' && { PREVIEW_LANGUAGES: 'true' }),
+      ...env
+    }
   })
   stoppers.push(
     () =>

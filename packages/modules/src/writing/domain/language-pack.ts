@@ -49,13 +49,18 @@ export const LANGUAGE_PACKS: Readonly<Record<PostLanguage, LanguagePack>> = {
     checkNotes: ['What a site adds is, for example, "Читайте нас в Telegram".'],
     takesBotNotes: true
   },
-  // The packs of the three below are a start: task 26.6 builds the check of each (its letters are English's, so a letter alone tells nothing)
+  // French, German and Polish share their Latin letters with English: the only letter none of them has is Cyrillic, and no Latin letter is
+  // forbidden, since names carry them (Müller, Škoda, Zoë). The model's own answer tells the rest (task 26.6, its log); the notes are what the model reads.
   [POST_LANGUAGE.French]: {
     name: 'French',
     foreignLetter: /\p{Script=Cyrillic}/u,
     foreignLetterNames: 'any Cyrillic letter',
     summaryExample: 'Le dollar vaut 45,21 hryvnias ; la demande de versement est ouverte jusqu’au 31 décembre.',
-    checkNotes: ['Write a name or a brand that is in Cyrillic letters in Latin letters.'],
+    checkNotes: [
+      'Write a name or a brand that is in Cyrillic letters in Latin letters.',
+      'A name of a person, a brand or an institution stays as it is written; a title or a phrase in English or another language is put into French.',
+      'What a site adds is, for example, "Lire la suite" or "Abonnez-vous".'
+    ],
     takesBotNotes: false
   },
   [POST_LANGUAGE.German]: {
@@ -63,7 +68,12 @@ export const LANGUAGE_PACKS: Readonly<Record<PostLanguage, LanguagePack>> = {
     foreignLetter: /\p{Script=Cyrillic}/u,
     foreignLetterNames: 'any Cyrillic letter',
     summaryExample: 'Der Dollar steht bei 45,21 Hrywnja; der Antrag auf die Zahlung ist bis zum 31. Dezember möglich.',
-    checkNotes: ['Write a name or a brand that is in Cyrillic letters in Latin letters.'],
+    checkNotes: [
+      'Write a name or a brand that is in Cyrillic letters in Latin letters.',
+      'Write ä, ö, ü and ß as letters, never as ae, oe, ue or ss; nouns have a capital letter.',
+      'A name of a person, a brand or an institution stays as it is written; a title or a phrase in English or another language is put into German.',
+      'What a site adds is, for example, "Weiterlesen" or "Jetzt abonnieren".'
+    ],
     takesBotNotes: false
   },
   [POST_LANGUAGE.Polish]: {
@@ -71,7 +81,12 @@ export const LANGUAGE_PACKS: Readonly<Record<PostLanguage, LanguagePack>> = {
     foreignLetter: /\p{Script=Cyrillic}/u,
     foreignLetterNames: 'any Cyrillic letter',
     summaryExample: 'Dolar kosztuje 45,21 hrywny; wniosek o wypłatę można złożyć do 31 grudnia.',
-    checkNotes: ['Write a name or a brand that is in Cyrillic letters in Latin letters.'],
+    checkNotes: [
+      'Write a name or a brand that is in Cyrillic letters in Latin letters.',
+      'Write the Polish letters ą, ć, ę, ł, ń, ó, ś, ź and ż, never the plain letters in their place.',
+      'A name of a person, a brand or an institution stays as it is written; a title or a phrase in English or another language is put into Polish.',
+      'What a site adds is, for example, "Czytaj dalej" or "Zapisz się".'
+    ],
     takesBotNotes: false
   }
 }
