@@ -5,6 +5,7 @@
     "tools/harness-custom/**",
     "tools/lint/**",
     "tools/push-gate/**",
+    "tools/web-e2e-parts/**",
     "tools/worktrees/**"
   ],
   "areas": {}
