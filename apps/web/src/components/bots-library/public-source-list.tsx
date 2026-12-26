@@ -7,8 +7,9 @@ type Source = PublicBot['settings']['sources'][number]
 /** How many sources a public page shows before the rest are folded behind "+ N" (I-215). */
 export const SOURCES_SHOWN = 3
 
-/** The look of the text that opens and closes the rest of the list: it is underlined, so that it is seen to be pressed, as a link is. */
-const TOGGLE = 'w-fit cursor-pointer text-sm underline underline-offset-4'
+/** The look of the text that opens and closes the rest of the list: underlined, with no triangle, so that it looks like a link, which it is for a reader's eye and a keyboard. */
+const TOGGLE =
+  'w-fit cursor-pointer list-none py-1 text-sm underline underline-offset-4 [&::-webkit-details-marker]:hidden'
 
 function SourceItem({ source }: { source: Source }): JSX.Element {
   const t = useTranslations('PublicBot.settings')

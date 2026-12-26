@@ -163,7 +163,7 @@ function FilterSidebar({ answer, state }: { answer: LibraryAnswer; state: Librar
             </span>
           )}
         </summary>
-        <div className="border-t p-3">
+        <div className="max-h-[70dvh] overflow-y-auto border-t p-3">
           <Filters answer={answer} state={state} named={false} />
         </div>
       </details>
