@@ -3010,3 +3010,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-26 16:33 — decision D0: 26.2, 26.3 and 26.4 wait for the reset of 17:30
 - **Usage:** 5-hour 75% (resets 2026-12-26T15:30:00Z) · weekly 58% (resets 2026-12-27T21:00:00Z). I-205, 26.5 and 26.6 used 53% and 7% for 13 SP, about 4.1% and 0.5% a point, so one translation begun now would pass the 85% before the reset
+
+### 2026-12-26 16:35 — decision D2: I-216 joins `0.2.9` (step 10d, row 39)
+- **By the owner, on 2026-12-26:** "Add the fix", after the finding of I-205's worker was told to them: the route of a bot's page in the admin area sends the addresses of private feeds
+- **Choice of the orchestrator:** the answer names the fields that the page shows, in place of a filter; 1 SP; in the current row, since it needs nothing of the translations and adds no words. The step holds 53 SP
