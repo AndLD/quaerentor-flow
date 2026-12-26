@@ -157,6 +157,30 @@ for (const language of LANGUAGES) {
       ).toHaveAttribute('href', address)
     })
 
+    test('folds the filters into one line on a phone, which opens the same choices and stays open after a choice (I-215)', async ({
+      browser
+    }) => {
+      const page = await (await browser.newContext({ viewport: { width: 360, height: 800 } })).newPage()
+
+      await page.goto(`${address}?q=${token}`)
+      const folded = page.getByTestId('library-filters-folded')
+      await expect(folded).toBeVisible()
+      await expect(page.getByTestId('library-filters')).toBeHidden()
+      await expect(folded).not.toHaveJSProperty('open', true)
+      await expect(cardsOf(page)).toHaveCount(3)
+      await expectFits(page, `${address}?q=${token}`)
+
+      await folded.locator('summary').click()
+      await expect(folded).toHaveJSProperty('open', true)
+      await folded.getByRole('link', { name: new RegExp(`^news-${token}`) }).click()
+      await expect(page).toHaveURL(new RegExp(`tag=news-${token}`))
+      await expect(cardsOf(page)).toHaveCount(2)
+      // What the visitor opened stays open, and the line says how many choices are made
+      await expect(folded).toHaveJSProperty('open', true)
+      await expect(folded.locator('summary')).toContainText('1')
+      await expectFits(page, `${address}?q=${token}&tag=news-${token}`)
+    })
+
     test('shows a bot’s first three sources and the rest behind "+ N", which rolls the list down and up again, with the rest in the page with no script (I-215)', async ({
       browser
     }) => {
@@ -179,7 +203,7 @@ for (const language of LANGUAGES) {
       // A press rolls the whole list down, and "Show fewer" under it rolls it up, leaving the visitor at the list
       await toggle.click()
       await expect(sources.locator('li').nth(4)).toBeVisible()
-      await expect(toggle).toHaveText(fewer)
+      await expect(toggle).toHaveText(fewer, { useInnerText: true })
       const [lastBox, toggleBox] = [await sources.locator('li').nth(4).boundingBox(), await toggle.boundingBox()]
       expect(lastBox?.y ?? 0).toBeLessThan(toggleBox?.y ?? 0)
       await toggle.click()
