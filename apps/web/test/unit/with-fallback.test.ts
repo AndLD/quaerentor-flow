@@ -25,7 +25,7 @@ describe('the texts of a language that is still being translated (task 26.1)', (
   })
 
   it('are a whole text where the language wrote one the fallback has as a tree, or the other way', () => {
-    expect(withFallback({ a: { b: 'x' } } as object, { a: 'plain' } as never)).toEqual({ a: 'plain' })
+    expect(withFallback({ a: { b: 'x' } }, { a: 'plain' } as never)).toEqual({ a: 'plain' })
   })
 })
 
