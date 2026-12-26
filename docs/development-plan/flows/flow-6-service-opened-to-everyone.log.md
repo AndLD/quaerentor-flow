@@ -2827,3 +2827,21 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-26 06:23 — decision D0: the worktrees of wave 35 cleared
 - **Removed:** 4 of 4, their merged local branches with them; the remote branches stay. Free space 33 GB before, 37 GB after
+
+### 2026-12-26 07:49 — step 10b ended: done
+- **Unit:** I-211
+- **Status:** done, #737 (8b3fb10f) merged at 07:49, its tree equal to its branch, the required checks green. No migration. One update waits at a time, "Take back the update" deletes only the one that waits, and automatic updates are public with no review
+- **Taken from the review:** a private feed that the settings name by an address other than its domain was missing from a version's sources, and an automatic update could publish it unread
+- **Left open:** the bell keeps the notice of an update that was taken back; the reason of a rejection is cleared by the next press
+- **Not verified:** the pages by eye; the end-to-end case ran in the CI only, and passed after one fix
+- **The step:** all of its ids are done, 155 SP
+
+### 2026-12-26 07:49 — decision D0: wave 36 done; wave 37 (the cut of `0.2.8`) next
+- **Usage after:** 5-hour 2% (resets 2026-12-26T10:30:00Z, a new window) · weekly 38% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 07:49 — decision D3: the cut of `0.2.8` goes on
+- **By the owner's word of 2026-12-26** ("Continue flow 6 by waves without asking me until 0.2.9 cut off"), read as in the entry "running" of 03:34: `0.2.8` is complete, and the orchestrator makes its cut. They were told so twice and did not object
+
+### 2026-12-26 07:49 — step 10c started
+- **Executor:** session · **Worker:** `local_9e49b977-c823-470e-891e-bd85585998d4` (f6-r37-cut-0-2-8) · **Account:** account 2 · **Model:** Sonnet 5.5 · **Permissions:** auto · its own worktree
+- **Wave:** row 37
