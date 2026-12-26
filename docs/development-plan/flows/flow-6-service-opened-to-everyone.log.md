@@ -3135,3 +3135,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Status:** done, #763 (b7dfa345), its tree equal to its branch, 18 checks green. No migration, no text
 - **Found by its Opus review, not fixed, no issue yet:** four places where the admin's history still tells of a private source, in [its log](../issues/archived/I-218.log.md): the host of a site that the service found through a private feed; the lines `blocked`, `neverAdd` and the domains of Tavily; a private feed whose address was changed; a public feed on the host of a private outlet. The owner is told
 - **Not verified:** the end-to-end specs, since no page changed
+
+### 2026-12-26 21:19 — decision D0: the look at production of the evening, the first runs on `0.2.8`
+- **The service:** the scheduled runs of 16:00, 20:07 and 21:09 are published, every stage done (134, 137 and 16 candidates). Every line of the logs of the API and the runner since 15:30 is at the level info. No notice of the kind `admin.bot_unreadable` has ever been sent; the only notices since the release are the three of the posts. The five containers are up for 13 hours, those with a health check healthy
+- **`0.1.1`:** its run of 19:00 published its post (325 found, 92 taken, no failed channel). Tavily still answers it with status 432, as since 2026-12-22
+- **Alarms that stay open, older than the release:** a user's key of Tavily (since 2026-12-22) and three sources that fail (since 2026-12-23)
+- By selects in a read-only transaction and by logs; nothing was changed
