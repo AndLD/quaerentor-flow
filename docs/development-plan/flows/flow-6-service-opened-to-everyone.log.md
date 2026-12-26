@@ -2725,3 +2725,30 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-212
 - **Executor:** session · **Worker:** `local_30a4e729-1a7b-4c14-9991-ed63a7ff6176` (f6-r34-i-206) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · continued after I-206, whose code it changes by a few lines (D0, beside the flow's `reuse: never`)
 - **Wave:** row 34
+
+### 2026-12-26 02:13 — step 10b ended: partial
+- **Unit:** I-206
+- **Status:** done, #725 (4cef1bbb) merged at 01:07 on 2026-12-26, its tree equal to its branch, the required checks green
+- **Not verified:** the pages by eye
+
+### 2026-12-26 02:13 — step 10b ended: partial
+- **Unit:** I-212
+- **Status:** done: its code is #727 (6b2a3b9e), merged at 02:11 under the id I-206, since its worker had read the first message before the issue was written; #729 (1a7e5814) records it. Both trees equal their branches, the required checks green
+- **Deviation:** one id more than one code pull request; nothing was built twice
+- **Not verified:** the speed of the count of users on a large library
+
+### 2026-12-26 02:13 — step 10b ended: partial
+- **Unit:** I-207
+- **Status:** done, #726 (16c86a2b) merged at 01:36, its tree equal to its branch, the required checks green. No migration. A source and its version are written in one transaction, and the guess of the author is gone; an Opus review found no deadlock
+- **Beyond the scope, taken from the review:** an admin's change of a feed's address makes a version by the admin for each bot that uses it; a duplicate of a bot takes its sites into its first version
+- **Left open:** four small points, in the handoff file; one may leak: an admin's approval of a source of the library at the moment its user marks it private may undo the mark
+- **Not verified:** the end-to-end specs ran in the CI only
+
+### 2026-12-26 02:13 — decision D0: wave 34 done; wave 35 next, in a new session
+- **Usage after:** 5-hour 83% (resets 2026-12-26T00:30:00Z) · weekly 28% (resets 2026-12-27T21:00:00Z); the wave used 29% and 3% for 8 SP, with the orchestrator's own reading of the bots library in it
+
+### 2026-12-26 02:13 — stop: usage, and the context of the orchestrator
+- **Done:** row 34 (I-206 #725, I-207 #726, I-212 #727 and #729), all on `develop`. Production runs `0.2.7`, and nothing was cut, tagged or deployed
+- **Why:** the 5-hour window stands at 83% of the 85% until 02:30, and the context of this session at 76%, over its limit of 50%
+- **State:** no worker runs, no pull request of the flow is open but this one, and this session claims the flow no longer
+- **Next step:** "Continue flow 6" in a new session: row 35 (I-208, I-209, I-210), then row 36 (I-211), then the stop before the cut of `0.2.8` (10c), which waits for the owner's word that it is complete
