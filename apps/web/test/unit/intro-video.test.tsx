@@ -54,6 +54,12 @@ describe('the intro video of the landing page (I-166)', () => {
       expect(screen.queryByRole('button', { name: 'Play the video' })).toBeNull()
     })
 
+    it('shows the picture when it is given no video at all', () => {
+      renderIn('en', <Intro />)
+
+      expect(screen.getByText('The intro video is on its way.')).toBeInTheDocument()
+    })
+
     it('shows the poster and a button to play, and asks for nothing of the video before the press', () => {
       const { container } = renderIn('en', <Intro video={introVideoOf([video()], 'en')} />)
 

@@ -78,6 +78,24 @@ describe('the files in an S3-compatible bucket', () => {
     expect(bucket.objects.has(key)).toBe(false)
   })
 
+  it('ends a stream that is put when the caller gives up on it, and keeps nothing', async () => {
+    const key = 'site-videos/44444444-4444-4444-8444-444444444444.mp4'
+    const give = new AbortController()
+    async function* slow(): AsyncGenerator<Buffer> {
+      yield Buffer.alloc(10)
+      await new Promise((resolve) => setTimeout(resolve, 5000))
+      yield Buffer.alloc(10)
+    }
+
+    const put = files.putStream(key, Readable.from(slow()), 20, 'video/mp4', give.signal)
+    setTimeout(() => {
+      give.abort()
+    }, 100)
+
+    await expect(put).rejects.toThrow(FileStorageUnavailable)
+    expect(bucket.objects.has(key)).toBe(false)
+  })
+
   it('has no size and no stream for a key that is not there', async () => {
     expect(await files.size('site-videos/none.mp4')).toBeNull()
     expect(await files.read('site-videos/none.mp4')).toBeNull()
@@ -93,6 +111,11 @@ describe('the files in an S3-compatible bucket', () => {
     await expect(files.put('a.jpg', JPEG, 'image/jpeg')).rejects.toThrow(FileStorageUnavailable)
     await expect(files.get('a.jpg')).rejects.toThrow(FileStorageUnavailable)
     await expect(files.delete('a.jpg')).rejects.toThrow(FileStorageUnavailable)
+    await expect(files.size('a.jpg')).rejects.toThrow(FileStorageUnavailable)
+    await expect(files.read('a.jpg')).rejects.toThrow(FileStorageUnavailable)
+    await expect(files.putStream('a.jpg', Readable.from([Buffer.from('x')]), 1, 'image/jpeg')).rejects.toThrow(
+      FileStorageUnavailable
+    )
     bucket.failing = null
 
     await expect(storageWith({ bucket: 'another' }).get('a.jpg')).rejects.toThrow(FileStorageUnavailable)

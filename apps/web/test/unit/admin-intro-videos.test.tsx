@@ -6,7 +6,8 @@ import { json, stubApi } from './api-stub'
 import { renderIn } from './render'
 
 const mockOpen = jest.fn<Promise<unknown>, [File]>()
-const mockUpload = jest.fn<Promise<unknown>, unknown[]>()
+const mockPoster = jest.fn<Promise<Blob>, [File]>()
+const mockUpload = jest.fn<Promise<unknown>, any[]>() // eslint-disable-line @typescript-eslint/no-explicit-any
 const mockRefresh = jest.fn<Promise<boolean>, []>()
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 
@@ -18,7 +19,7 @@ jest.mock('../../src/lib/site/refresh-site-words', () => ({ refreshSiteWords: ()
 jest.mock('../../src/lib/site/intro-video-file', () => ({
   ...jest.requireActual<object>('../../src/lib/site/intro-video-file'),
   openVideo: (file: File): unknown => mockOpen(file),
-  posterOf: () => Promise.resolve(new Blob(['poster'], { type: 'image/jpeg' })),
+  posterOf: (picture: File): Promise<Blob> => mockPoster(picture),
   uploadVideoFile: (...parameters: unknown[]): unknown => mockUpload(...parameters)
 }))
 
@@ -51,6 +52,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockRefresh.mockResolvedValue(true)
   mockOpen.mockResolvedValue(opened)
+  mockPoster.mockResolvedValue(new Blob(['poster'], { type: 'image/jpeg' }))
   URL.createObjectURL = jest.fn(() => 'blob:preview')
   URL.revokeObjectURL = jest.fn()
 })
@@ -258,6 +260,266 @@ describe('the intro video in the admin area (I-166)', () => {
         expect(screen.queryByRole('form', { name: 'Launch' })).toBeNull()
       })
       expect(asked).toHaveLength(1)
+    })
+  })
+
+  describe('what goes wrong while a video is added', () => {
+    const prepared = async (): Promise<HTMLElement> => {
+      const form = screen.getByRole('form', { name: 'Add a video' })
+      fireEvent.change(form.querySelector('[name="video"]') as Element, {
+        target: { files: [file('launch.mp4', 'video/mp4')] }
+      })
+      await within(form).findByText(/launch\.mp4: 42 s/)
+      await waitFor(() => {
+        expect(form.querySelector('img')).not.toBeNull()
+      })
+      return form
+    }
+
+    it('draws another frame when the slider moves, and says so when the frame cannot be drawn', async () => {
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = await prepared()
+
+      fireEvent.change(form.querySelector('[name="frame"]') as Element, { target: { value: '20' } })
+      await waitFor(() => {
+        expect(opened.frameAt).toHaveBeenLastCalledWith(20)
+      })
+      expect(within(form).getByText('Frame at 20 s')).toBeInTheDocument()
+
+      opened.frameAt.mockRejectedValueOnce(new Error('cannot seek'))
+      fireEvent.change(form.querySelector('[name="frame"]') as Element, { target: { value: '30' } })
+      expect(await within(form).findByRole('alert')).toHaveTextContent('This picture cannot be used')
+    })
+
+    it('takes a picture of the admin’s own for the poster, or refuses it', async () => {
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = await prepared()
+
+      fireEvent.change(form.querySelector('[name="poster"]') as Element, {
+        target: { files: [file('p.png', 'image/png')] }
+      })
+      await waitFor(() => {
+        expect(mockPoster).toHaveBeenCalled()
+      })
+      mockPoster.mockRejectedValueOnce(new Error('no'))
+      fireEvent.change(form.querySelector('[name="poster"]') as Element, {
+        target: { files: [file('p.txt', 'text/plain')] }
+      })
+      expect(await within(form).findByRole('alert')).toHaveTextContent('This picture cannot be used')
+      fireEvent.change(form.querySelector('[name="poster"]') as Element, { target: { files: [] } })
+    })
+
+    it('refuses a video that the API refuses, and throws away the two files that were kept', async () => {
+      mockUpload.mockImplementation((kind: unknown) =>
+        Promise.resolve({ file: { key: kind === 'video' ? key('c', 'mp4') : key('d', 'jpg'), bytes: 1 } })
+      )
+      const asked = stubApi({
+        'POST /api/admin/site-content/videos': () => json({ code: 'too_many_videos', message: 'x' }, 422),
+        [`DELETE /api/admin/site-content/video-files/${name('c', 'mp4')}`]: () => json(list()),
+        [`DELETE /api/admin/site-content/video-files/${name('d', 'jpg')}`]: () => json(list())
+      })
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = await prepared()
+      fireEvent.change(within(form).getByLabelText('Name (shown in this list only)'), { target: { value: 'Mine' } })
+
+      fireEvent.click(within(form).getByRole('button', { name: 'Upload the video' }))
+
+      expect(await within(form).findByRole('alert')).toHaveTextContent('The list is full')
+      await waitFor(() => {
+        expect(asked.filter(({ method }) => method === 'DELETE')).toHaveLength(2)
+      })
+    })
+
+    it('says that the service cannot be reached when the video is uploaded and the list is not', async () => {
+      mockUpload.mockResolvedValue({ file: { key: key('c', 'mp4'), bytes: 1 } })
+      stubApi({})
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = await prepared()
+
+      fireEvent.click(within(form).getByRole('button', { name: 'Upload the video' }))
+
+      expect(await within(form).findByRole('alert')).toHaveTextContent('cannot be reached')
+    })
+
+    it('shows the progress and stops at the press of Stop', async () => {
+      mockUpload.mockImplementation(
+        (_kind: unknown, _blob: unknown, onProgress: (done: number) => void, signal: AbortSignal) =>
+          new Promise((_resolve, reject) => {
+            onProgress(0.4)
+            signal.addEventListener('abort', () => {
+              reject(new UploadStopped())
+            })
+          })
+      )
+      stubApi({})
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = await prepared()
+
+      fireEvent.click(within(form).getByRole('button', { name: 'Upload the video' }))
+      expect(await within(form).findByText(/Uploading… 40%/)).toBeInTheDocument()
+      fireEvent.click(within(form).getByRole('button', { name: 'Stop' }))
+
+      expect(await within(form).findByText('The upload was stopped. Nothing was added.')).toBeInTheDocument()
+    })
+
+    it('says so when the file cannot be opened at all, and takes no file at all as a choice to forget the last', async () => {
+      mockOpen.mockRejectedValue(new Error('odd'))
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = screen.getByRole('form', { name: 'Add a video' })
+
+      fireEvent.change(form.querySelector('[name="video"]') as Element, {
+        target: { files: [file('x.mp4', 'video/mp4')] }
+      })
+      expect(await within(form).findByRole('alert')).toHaveTextContent('cannot play the file')
+      fireEvent.change(form.querySelector('[name="video"]') as Element, { target: { files: [] } })
+      expect(within(form).queryByRole('alert')).toBeNull()
+    })
+
+    it('offers no upload once ten videos are kept', () => {
+      const ten = Array.from({ length: 10 }, (_unused, each) =>
+        video({
+          id: `00000000-0000-4000-8000-0000000001${String(each).padStart(2, '0')}`,
+          name: `V${String(each)}`,
+          languages: []
+        })
+      )
+      renderIn('en', <IntroVideosEditor initial={list(...ten)} />)
+
+      expect(document.querySelector('[data-testid="intro-video-add"] [name="video"]')).toBeDisabled()
+    })
+  })
+
+  describe('what goes wrong with a video of the list', () => {
+    it('replaces the poster and the video file, with what the browser made of them, and saves their keys', async () => {
+      const first = video()
+      mockUpload.mockImplementation((kind: unknown) =>
+        Promise.resolve({ file: { key: kind === 'video' ? key('f', 'webm') : key('d', 'jpg'), bytes: 1 } })
+      )
+      const asked = stubApi({ [`PUT /api/admin/site-content/videos/${first.id}`]: () => json(list(first)) })
+      renderIn('en', <IntroVideosEditor initial={list(first)} />)
+      const card = screen.getByRole('form', { name: 'Launch' })
+
+      fireEvent.change(card.querySelector('[name="poster"]') as Element, {
+        target: { files: [file('p.png', 'image/png')] }
+      })
+      await waitFor(() => {
+        expect(card.querySelector('img')?.getAttribute('src')).toBe('blob:preview')
+      })
+      fireEvent.change(card.querySelector('[name="video"]') as Element, {
+        target: { files: [file('v.webm', 'video/webm')] }
+      })
+      await waitFor(() => {
+        expect(mockUpload.mock.calls.map(([kind]) => kind as string)).toEqual(['poster', 'video'])
+      })
+      await within(card).findByText(/Launch|1 s|42 s/)
+      fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
+
+      await waitFor(() => {
+        expect(asked).toHaveLength(1)
+      })
+      expect(asked[0]?.body).toMatchObject({ video: key('f', 'webm'), poster: key('d', 'jpg'), seconds: 42 })
+    })
+
+    it('says why a poster, a video or subtitles are refused, and keeps what it had', async () => {
+      renderIn('en', <IntroVideosEditor initial={list(video({ subtitles: { uk: key('e', 'vtt') } }))} />)
+      const card = screen.getByRole('form', { name: 'Launch' })
+
+      mockPoster.mockRejectedValueOnce(new Error('no'))
+      fireEvent.change(card.querySelector('[name="poster"]') as Element, {
+        target: { files: [file('p.txt', 'text/plain')] }
+      })
+      expect(await within(card).findByRole('alert')).toHaveTextContent('This picture cannot be used')
+      mockOpen.mockRejectedValueOnce(new VideoRefused(VIDEO_PROBLEM.TooLong))
+      fireEvent.change(card.querySelector('[name="video"]') as Element, {
+        target: { files: [file('v.mp4', 'video/mp4')] }
+      })
+      expect(await within(card).findByText('The video is longer than an hour.')).toBeInTheDocument()
+      mockOpen.mockRejectedValueOnce(new Error('odd'))
+      fireEvent.change(card.querySelector('[name="video"]') as Element, {
+        target: { files: [file('v.mp4', 'video/mp4')] }
+      })
+      expect(await within(card).findByText(/cannot play the file/)).toBeInTheDocument()
+      fireEvent.change(card.querySelector('[name="video"]') as Element, { target: { files: [] } })
+      fireEvent.change(card.querySelector('[name="poster"]') as Element, { target: { files: [] } })
+      fireEvent.change(card.querySelector('[name="subtitles-en"]') as Element, { target: { files: [] } })
+      expect(mockUpload).not.toHaveBeenCalled()
+
+      fireEvent.click(within(card).getByRole('button', { name: 'Remove the subtitles for Українська' }))
+      expect(within(card).queryByText('Subtitles for Українська are set.')).toBeNull()
+    })
+
+    it('tells what the API refused when a file is, and when the network is down, and shows a stop', async () => {
+      mockUpload.mockResolvedValueOnce({ failure: 'file_too_large' })
+      renderIn('en', <IntroVideosEditor initial={list(video())} />)
+      const card = screen.getByRole('form', { name: 'Launch' })
+
+      fireEvent.change(card.querySelector('[name="subtitles-en"]') as Element, {
+        target: { files: [new File(['WEBVTT\n'], 'en.vtt', { type: 'text/vtt' })] }
+      })
+      expect(await within(card).findByRole('alert')).toHaveTextContent('This file is too large.')
+
+      mockUpload.mockRejectedValueOnce(new Error('broken'))
+      fireEvent.change(card.querySelector('[name="subtitles-en"]') as Element, {
+        target: { files: [new File(['\uFEFFWEBVTT\n'], 'en.vtt', { type: 'text/vtt' })] }
+      })
+      await waitFor(() => {
+        expect(within(card).getByRole('alert')).toHaveTextContent('cannot be reached')
+      })
+
+      mockUpload.mockImplementationOnce(
+        (_kind: unknown, _blob: unknown, onProgress: (done: number) => void, signal: AbortSignal) =>
+          new Promise((_resolve, reject) => {
+            onProgress(0.5)
+            signal.addEventListener('abort', () => {
+              reject(new UploadStopped())
+            })
+          })
+      )
+      fireEvent.change(card.querySelector('[name="subtitles-en"]') as Element, {
+        target: { files: [new File(['WEBVTT\n'], 'en.vtt', { type: 'text/vtt' })] }
+      })
+      expect(await within(card).findByText(/Uploading… 50%/)).toBeInTheDocument()
+      fireEvent.click(within(card).getByRole('button', { name: 'Stop' }))
+      await waitFor(() => {
+        expect(within(card).queryByText(/Uploading/)).toBeNull()
+      })
+    })
+
+    it('refuses a blank name before it sends, and tells what the API refused on a save and on a deletion', async () => {
+      const first = video({ languages: [] })
+      const asked = stubApi({
+        [`PUT /api/admin/site-content/videos/${first.id}`]: () => json({ code: 'version_conflict', message: 'x' }, 409),
+        [`DELETE /api/admin/site-content/videos/${first.id}`]: () =>
+          json({ code: 'video_not_found', message: 'x' }, 404)
+      })
+      renderIn('en', <IntroVideosEditor initial={list(first)} />)
+      const card = screen.getByRole('form', { name: 'Launch' })
+
+      fireEvent.change(card.querySelector('[name="name"]') as Element, { target: { value: '  ' } })
+      fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
+      expect(await within(card).findByRole('alert')).toHaveTextContent('Check the fields')
+      expect(asked).toEqual([])
+
+      fireEvent.change(card.querySelector('[name="name"]') as Element, { target: { value: 'Launch' } })
+      fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
+      expect(await within(card).findByText(/changed meanwhile/)).toBeInTheDocument()
+      fireEvent.click(within(card).getByRole('button', { name: 'Delete' }))
+      expect(await within(card).findByText(/not in the list any more/)).toBeInTheDocument()
+    })
+
+    it('says that the service cannot be reached when a deletion gets no answer', async () => {
+      stubApi({})
+      renderIn('en', <IntroVideosEditor initial={list(video({ languages: [] }))} />)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+      expect(await screen.findByText(/cannot be reached/)).toBeInTheDocument()
+    })
+
+    it('names a revision of zero for a list that has none yet', () => {
+      renderIn('en', <IntroVideosEditor initial={{ ...list(video()), revision: null }} />)
+
+      expect(screen.getByRole('form', { name: 'Launch' })).toBeInTheDocument()
     })
   })
 

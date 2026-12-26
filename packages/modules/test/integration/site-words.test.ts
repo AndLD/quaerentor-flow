@@ -94,6 +94,16 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
     expect((await documents.all())[0]?.document).toEqual({ revision: 2, videos: [] })
   })
 
+  it('tells a failure of the store that is no clash of two saves, and does not take it for one (I-166)', async () => {
+    const broken = new PrismaSiteDocuments({
+      siteDocument: { create: () => Promise.reject(new Error('the store is down')) }
+    } as unknown as Database)
+
+    await expect(
+      broken.saveIfRevision({ key: 'intro-videos', document: {}, changedAt: AT, changedBy: ADMIN }, null)
+    ).rejects.toThrow('the store is down')
+  })
+
   it('keeps the samples that are hidden for the landing page, and none for the other group or a document that no longer parses (task 25.8)', async () => {
     const site = content()
     expect((await site.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).samplesHidden).toEqual([])
