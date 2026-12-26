@@ -12,6 +12,7 @@ import {
 } from './access/access.js'
 import { auditListSchema, auditSearchSchema } from './access/audit.js'
 import { automaticSourcesSchema } from './bots/bot-version.js'
+import { botVersionDetailSchema, botVersionPageSchema, botVersionSearchSchema } from './bots/bot-history.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
 import { signInMethodsSchema } from './accounts/federation.js'
 import {
@@ -1101,6 +1102,23 @@ export const API_ROUTES = {
     summary:
       "What a bot takes from the library: the feeds of its configuration and the sites of its set; 404 for another user's bot",
     response: botSourceListSchema
+  },
+  searchBotVersions: {
+    method: 'post',
+    path: '/bots/{botId}/versions/search',
+    operationId: 'searchBotVersions',
+    summary:
+      "A page of the versions of a bot's settings, the newest first, each with who made it, whether the change was automatic and the places it changed (I-204); the settings that a test run took from a draft are none of them; 404 for another user's bot",
+    body: botVersionSearchSchema,
+    response: botVersionPageSchema
+  },
+  getBotVersion: {
+    method: 'get',
+    path: '/bots/{botId}/versions/{version}',
+    operationId: 'getBotVersion',
+    summary:
+      "One version of a bot's settings opened to what each place that it changed was before it and is after it, and the sites that it added and took away with the run that found each; no value of a secret, a token or a key is in it (I-204); 404 for another user's bot or a version it has not",
+    response: botVersionDetailSchema
   },
   listAutomaticSources: {
     method: 'get',
