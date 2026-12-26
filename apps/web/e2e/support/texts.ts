@@ -1,4 +1,4 @@
-import type { AccountLanguage } from './account'
+import type { Language } from './account'
 
 /** What each language's pages say, for the specs to look for. */
 export const TEXTS = {
@@ -311,4 +311,4 @@ export const TEXTS = {
       admin: 'Admin area'
     }
   }
-} as const satisfies Record<AccountLanguage, object>
+} as const satisfies Record<Language | 'ru', object>

@@ -52,9 +52,19 @@ test.describe('a site with its address for the search engines', () => {
         ])
       )
     )
+    for (const language of ['ru', 'fr', 'de', 'pl'])
+      expect(addresses).toEqual(
+        expect.arrayContaining([
+          `${SEARCH_ORIGIN}/${language}`,
+          `${SEARCH_ORIGIN}/${language}/terms`,
+          ...DOC_PAGES.map((page) => `${SEARCH_ORIGIN}/${language}/docs/${page}`)
+        ])
+      )
     expect(xml).toContain(`hreflang="en" href="${SEARCH_ORIGIN}/en/privacy"`)
-    // French, German and Polish are offered to nobody before task 26.7 (the build of the run is the build of production)
-    expect(xml).not.toMatch(/\/(fr|de|pl)(\/|"|<)/)
+    // French, German and Polish are in it since task 26.7, each naming the others
+    expect(xml).toMatch(/hreflang="fr" href="[^"]+\/fr\/privacy"/)
+    expect(xml).toMatch(/hreflang="de" href="[^"]+\/de\/privacy"/)
+    expect(xml).toMatch(/hreflang="pl" href="[^"]+\/pl\/privacy"/)
     for (const address of addresses) {
       expect(address.startsWith(`${SEARCH_ORIGIN}/`)).toBe(true)
       const page = await request.get(`${SUPPORT_SITE_URL}${address.slice(SEARCH_ORIGIN.length)}`)

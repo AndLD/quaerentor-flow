@@ -31,7 +31,10 @@ describe('the sitemap and the content that can be hidden (task 14.14)', () => {
     expect(listed).toEqual([
       'https://flow.example.test/uk/social-project',
       'https://flow.example.test/en/social-project',
-      'https://flow.example.test/ru/social-project'
+      'https://flow.example.test/ru/social-project',
+      'https://flow.example.test/fr/social-project',
+      'https://flow.example.test/de/social-project',
+      'https://flow.example.test/pl/social-project'
     ])
   })
 })

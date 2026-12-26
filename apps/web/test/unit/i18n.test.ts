@@ -41,7 +41,10 @@ describe('the languages of the website', () => {
     ['en', 'en'],
     ['uk', 'uk'],
     ['ru', 'ru'],
-    ['de', 'uk'],
+    ['fr', 'fr'],
+    ['de', 'de'],
+    ['pl', 'pl'],
+    ['ja', 'uk'],
     [undefined, 'uk']
   ])('serve the messages of %s as %s', async (requested, served) => {
     mockRootLocale.mockResolvedValue(requested)
@@ -65,12 +68,17 @@ describe('the languages of the website', () => {
     expect(await visit('/ru')).toBeNull()
   })
 
-  it('offer French, German and Polish to nobody before task 26.7: a browser in them opens Ukrainian (task 26.1)', async () => {
-    expect(LOCALES).toEqual(['uk', 'en', 'ru'])
-    for (const asked of ['fr-FR,fr;q=0.9', 'de-DE,de;q=0.9', 'pl-PL,pl;q=0.9'])
-      expect(await visit('/', { 'accept-language': asked })).toBe('http://localhost:3000/uk')
-    // An address in them is no page of the website
-    expect(await visit('/fr/docs')).not.toBeNull()
+  it('offer French, German and Polish to everyone since task 26.7: a browser in them opens in it', async () => {
+    expect(LOCALES).toEqual(['uk', 'en', 'ru', 'fr', 'de', 'pl'])
+    for (const [asked, language] of [
+      ['fr-FR,fr;q=0.9', 'fr'],
+      ['de-DE,de;q=0.9', 'de'],
+      ['pl-PL,pl;q=0.9', 'pl']
+    ] as const)
+      expect(await visit('/', { 'accept-language': asked })).toBe(`http://localhost:3000/${language}`)
+    expect(await visit('/fr/docs')).toBeNull()
+    // An address in a language the website does not have is no page of it
+    expect(await visit('/ja/docs')).not.toBeNull()
   })
 
   it('leave the API, the health checks and files alone', () => {

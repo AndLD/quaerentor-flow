@@ -25,7 +25,7 @@ describe('the choice of a visitor in the address of the bots library (task 25.3)
 
   it('opens at the first page, by likes, with no filter, whatever is in the address that is no choice', () => {
     expect(libraryStateOf({})).toEqual({ text: '', tags: [], language: undefined, order: DEFAULT_ORDER, page: 1 })
-    expect(libraryStateOf({ language: 'de', order: 'random', page: 'x', tag: ['', 'y'.repeat(30)] })).toEqual({
+    expect(libraryStateOf({ language: 'ja', order: 'random', page: 'x', tag: ['', 'y'.repeat(30)] })).toEqual({
       text: '',
       tags: [],
       language: undefined,

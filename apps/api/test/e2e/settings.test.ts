@@ -162,7 +162,7 @@ describe('the profile and the settings through the API', () => {
       {},
       { name: 'x'.repeat(81) },
       { timeZone: 'Mars/Olympus' },
-      { language: 'de' },
+      { language: 'ja' },
       { email: 'a@example.com' }
     ]) {
       expect(codeOf(await call('PATCH', '/account', cookie, body))).toEqual([400, 'validation_failed'])

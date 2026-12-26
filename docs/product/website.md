@@ -7,21 +7,21 @@ The public pages of the service, its look, its languages, its maintenance mode a
 
 ## Languages, look and devices
 
-- The website is in **Ukrainian, English and Russian**, every page of it, the cabinet and the admin area included; more languages are in the
-  [backlog](./backlog.md), and French, German and Polish are being written (below). **Ukrainian is the first version:** the website opens in it for a browser set to Russian, with the switch of the language in
+- The website is in **Ukrainian, English, Russian, French, German and Polish**, every page of it, the cabinet and the admin area included; more languages are in the
+  [backlog](./backlog.md). **Ukrainian is the first version:** the website opens in it for a browser set to Russian, with the switch of the language in
   sight, and the other languages are no larger than it. Russian opens by the person's own choice only (the switch, the settings, or an address with
   `/ru`), and is kept then. The legal pages in Russian are a translation of the first version, not a new version: they say that the Ukrainian version
   counts, and ask nobody to accept anything again. What an admin edits (the texts, the questions, the testimonials, the notices, the intro video's languages and the texts and summary of a new
   version of a legal page) is written in each language of the website: Ukrainian and English are asked for, and each of the others is optional. A person
   reads the language that has a text, else one by the order of the service, never an empty page: English, then Ukrainian for French, German and Polish; Ukrainian, then English for Russian;
   English for Ukrainian, and Ukrainian for English. A text that is stored is never changed by a language being added, and a legal text that is stored is never changed at all.
-- **French, German and Polish are being written**: the website and the bots have one list
-  of six languages (`BOT_LANGUAGE` of the contracts, `LOCALES` of the web), and every table by language holds all six or has a gap that the typecheck names. They are **offered to
-  nobody** (neither on the website nor for a bot) until all their texts are written: where `PREVIEW_LANGUAGES` (the API and the runner) and `NEXT_PUBLIC_PREVIEW_LANGUAGES` (the web, at its build)
-  are `true`, as in the development and the tests, they are in the switch, in the address, in the sitemap and for a bot; on production neither is set, and an address such as
-  `/fr` is no page. A language whose texts are not all written shows English for those that are not, and a text that an admin wrote in no language of a person's shows
-  English, then Ukrainian (Russian shows Ukrainian first, as it always did). A browser set to French, German or Polish opens the website in it once it is offered, as one
-  set to English does; Ukrainian still opens for a browser set to Ukrainian or Russian. Their words are in the [translation glossary](./translation-glossary.md).
+- **French, German and Polish** (offered since `0.2.9`, phase 26): the website and the bots have one list
+  of six languages (`BOT_LANGUAGE` of the contracts, `LOCALES` of the web), and every table by language holds all six or the typecheck fails. All six are offered to everyone
+  (the switch, the address, the sitemap, the settings, the sign-up, and a bot's language). `PREVIEW_LANGUAGES` of the contracts is **empty**: a language added later goes into it while its texts are
+  written, and is then offered to nobody, neither on the website nor for a bot, except where `PREVIEW_LANGUAGES` (the API and the runner) and `NEXT_PUBLIC_PREVIEW_LANGUAGES` (the web, at its build)
+  are `true`, as in the development; a table of such a language may then have a named gap that says English. A text that an admin wrote in no language of a person's shows
+  English, then Ukrainian for French, German and Polish (Russian shows Ukrainian first, as it always did). A browser set to French, German or Polish opens the website in it, as one
+  set to English does; Ukrainian still opens for a browser set to Ukrainian or Russian. **No person has read the three translations yet** (the owner reads them at the acceptance, 16.9). Their words are in the [translation glossary](./translation-glossary.md).
   **Polish is written**: the messages, the five pages of the documentation, the three legal pages (the same version as the Ukrainian ones, saying that the Ukrainian counts), the sample posts, the names of the content catalog and the emoji,
   the emails, the replies of the two Telegram bots and the emails of the codes; a person who reads it is addressed as «Ty» or with no pronoun, and no person has read it yet: the owner, or a person they trust, reads it at the acceptance.
 - Every page works on a phone, a tablet and a computer.
@@ -47,12 +47,12 @@ The public pages of the service, its look, its languages, its maintenance mode a
   file that a pull request edits (`apps/web/src/content/testimonials.json`); the section is not on the page while the file is empty.
 - **The page of the social project** "Люди Дії" ("People of Action"), at `/social-project`: what the project is, its cover and videos, and how the service helps it, with services and not with money. It says that
   Quaerentor Flow is an independent project, and asks nothing of the visitor. It is [hidden](#what-is-visible) until an admin makes it visible (Q18).
-  The page, in both languages: what the project is and who runs it (from the transcription of the project's own video, and no more), the cover shown whole, the ten-second intro video (it plays only when the visitor starts it), the two-minute video
+  The page, in every language of the website: what the project is and who runs it (from the transcription of the project's own video, and no more), the cover shown whole, the ten-second intro video (it plays only when the visitor starts it), the two-minute video
   on YouTube with its speaker named and linked (the two videos side by side from a tablet's width, each title above its own player so that both begin at the same height, and one under the other on a phone), how the service helps (a block of its own, one item for now: a daily digest of the main Ukrainian news for the project's Telegram, named with no link, Q18), one line that Quaerentor Flow is independent, and the links to the organisation's website and social media, where the project's posts and videos come out.
   **Nothing of YouTube loads before the visitor presses play**: the poster is a file of ours, the press loads the player from the host without cookies (`youtube-nocookie.com`), and the notice beside the poster says what the press loads; the [privacy policy](#the-legal-pages) says the same.
 - **The documentation:** how to set up a bot, configure it and connect its destinations, at `/docs`: an index and five pages in the order to read them (setting up
   a first bot, its search criteria, the template of its posts, its channels, and [the bots library](./bots-library.md#in-the-rest-of-the-service): copying a bot and publishing one), each with the navigation of the pages and a link to the next. Each page is a content file per language
-  in `apps/web/src/content/docs` that a pull request edits; a unit test holds that the three languages say the same and that the pages name the words the cabinet shows.
+  in `apps/web/src/content/docs` that a pull request edits; a unit test holds that every language says the same and that the pages name the words the cabinet shows.
 - **The pricing page** ([plans](./plans-and-limits.md#the-plans)), at `/plans`, with the checkout at `/checkout`: until the payments of phase 17 they are stub pages. The plans page shows the plans with the limits the service defines for each; the checkout says that payments come later and takes none.
 - **"Support us":** a link to the Ko-fi page of the project, in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
 - **The admins edit the words of the website** with `content.manage`, in the admin area and with no deployment, in each language (and choose which of the landing page's three samples are shown, a box for each, in the same page; each change is in the audit log): every text of the landing page (and the lead under the service's name), the **questions and answers** (a list: added, removed, moved; each folds and opens by its question, and all are folded when the page opens, except a question just added and one whose field the save refuses, which are open; moving and removing work on folded ones), the **testimonials** (a list, each with a name, words and an optional photo) and the texts of the social project's page. The testimonials are gathered by the owner in person, not by the website.

@@ -6,10 +6,9 @@ import { createAccount, signInThroughApi } from './support/account'
 import { scrollOverflow } from './support/device-width'
 import { expectUsableOnPhone, PHONE_WIDTH } from './support/phone'
 
-// Task 26.4: the website in Polish, a language in preview: it runs where the build offers it (`NEXT_PUBLIC_PREVIEW_LANGUAGES=true`), as the tasks that
-// write the new languages run it, and task 26.7 turns it on for CI. The public pages, the cabinet and the admin area, at the phone and at the desktop.
+// Task 26.4: the website in Polish (offered to everyone since task 26.7, so it runs in every build). The public pages, the cabinet and the admin area,
+// at the phone and at the desktop.
 
-const PREVIEW = process.env['NEXT_PUBLIC_PREVIEW_LANGUAGES'] === 'true'
 const pl = messages.pl
 
 // The languages are named in their own language wherever the website names them, in the editors too: «Українська» is not a text that stayed behind
@@ -50,8 +49,6 @@ async function expectPolishAndFits(page: Page, where: string, editor = false): P
 }
 
 test.describe('the website in Polish', () => {
-  test.skip(!PREVIEW, 'this build is the build of production: set NEXT_PUBLIC_PREVIEW_LANGUAGES=true to run it')
-
   test('shows the public pages, with no text of another language and nothing cut', async ({ page }) => {
     await page.goto('/pl')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(pl.Site.title)

@@ -12,8 +12,40 @@ function flat(value: unknown, path = '', into: Texts = {}): Texts {
   return into
 }
 
-const placeholders = (text: string): string =>
-  [...new Set([...text.matchAll(/\{\s*(\w+)\s*[,}]/g)].map(([, name]) => name))].sort().join(',')
+/**
+ * The arguments of a message, read as ICU reads it: the name after a `{`, and, inside the branches of a `plural` or a `select`, the arguments of the
+ * branch's own text. A branch's text is no argument, so a word that stands alone in one (`{auf Deutsch}`, `{Deutsch}`) is not taken for one.
+ */
+function argumentsOf(text: string): string[] {
+  const names = new Set<string>()
+  // Reads a message from `from` up to the `}` that closes it, or to the end; returns where it stopped
+  const message = (from: number): number => {
+    let at = from
+    while (at < text.length && text[at] !== '}') at = text[at] === '{' ? argument(at + 1) : at + 1
+    return at
+  }
+  // Reads an argument that starts after its `{`; returns the index after its closing `}`
+  const argument = (start: number): number => {
+    const head = /^\s*(\w+)\s*(?:,\s*(\w+)\s*)?/.exec(text.slice(start))
+    const name = head?.[1]
+    if (name !== undefined) names.add(name)
+    let at = start + (head?.[0].length ?? 0)
+    if (head?.[2] === undefined || !/^(plural|select|selectordinal)$/.test(head[2])) {
+      while (at < text.length && text[at] !== '}') at++
+      return at + 1
+    }
+    at = text[at] === ',' ? at + 1 : at
+    while (at < text.length && text[at] !== '}') {
+      if (text[at] === '{') {
+        at = message(at + 1) + 1
+      } else at++
+    }
+    return at + 1
+  }
+  message(0)
+  return [...names]
+}
+const placeholders = (text: string): string => argumentsOf(text).sort().join(',')
 const tags = (text: string): string =>
   [...text.matchAll(/<\/?\w+[^>]*>/g)]
     .map(([tag]) => tag)
@@ -85,14 +117,21 @@ describe('the messages of the six languages (I-91, task 26.1)', () => {
     expect(missing).toEqual([])
   })
 
-  // A language in preview is being translated by its own task (26.2, 26.3, 26.4): what it has not written yet is English, so it may hold fewer
-  // texts than Ukrainian; task 26.7 empties the list of the languages in preview, and every language must then hold them all
-  it.each(everyLanguage.filter((locale) => preview.includes(locale)))(
-    'let %s hold fewer texts than Ukrainian while it is in preview, and no more',
-    (locale) => {
+  // A language that is in preview is being translated: what it has not written yet is English, so it may hold fewer texts than Ukrainian. Task 26.7
+  // emptied the list, so every language holds them all (above); a language added later joins the list until it does
+  it('lets a language in preview hold no more texts than Ukrainian', () => {
+    for (const locale of everyLanguage.filter((known) => preview.includes(known)))
       expect(Object.keys(texts[locale] ?? {}).length).toBeLessThanOrEqual(Object.keys(ukrainian).length)
-    }
-  )
+  })
+
+  it('reads the arguments of a message as ICU does, not a word of a branch for one', () => {
+    expect(
+      placeholders(
+        'Hello {name}, {n, plural, one {# bot of {owner}} other {# bots}} {a, select, x {Deutsch} other {auf Deutsch}}'
+      )
+    ).toBe('a,n,name,owner')
+    expect(placeholders('no arguments here, only <b>a tag</b> and a # sign')).toBe('')
+  })
 
   it('has no Ukrainian letter in the Russian messages', () => {
     const found = Object.entries(texts['ru'] ?? {}).filter(([, text]) => /[іїєґІЇЄҐ’]/.test(text))

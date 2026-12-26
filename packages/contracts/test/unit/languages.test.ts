@@ -6,7 +6,6 @@ import {
   newChannelTemplate,
   offeredLanguages,
   offeredLanguageSchema,
-  ofLanguage,
   OFFERED_LANGUAGES,
   OPTIONAL_SITE_LANGUAGES,
   PREVIEW_LANGUAGES,
@@ -31,21 +30,25 @@ describe('the languages of the service (task 26.1)', () => {
     expect(ALL).toEqual(['uk', 'en', 'ru', 'fr', 'de', 'pl'])
   })
 
-  it('offer three to everyone, and French, German and Polish to nobody', () => {
-    expect(PREVIEW_LANGUAGES).toEqual(['fr', 'de', 'pl'])
-    expect(WRITTEN_LANGUAGES).toEqual(['uk', 'en', 'ru'])
-    expect(OFFERED_LANGUAGES).toEqual(['uk', 'en', 'ru'])
-    expect(offeredLanguages()).toEqual(['uk', 'en', 'ru'])
+  it('offer all six to everyone, with no language left in preview (task 26.7)', () => {
+    expect(PREVIEW_LANGUAGES).toEqual([])
+    expect(WRITTEN_LANGUAGES).toEqual(ALL)
+    expect(OFFERED_LANGUAGES).toEqual(ALL)
+    expect(offeredLanguages()).toEqual(ALL)
   })
 
-  it('offer all six where the languages in preview are on, and the three again when they are off', () => {
-    setPreviewLanguages(true)
+  it('hide a language that is in preview, as a language added later will be, and offer it where preview is on', () => {
+    setPreviewLanguages(false, ['fr', 'de', 'pl'])
+    expect(offeredLanguages()).toEqual(['uk', 'en', 'ru'])
+    setPreviewLanguages(true, ['fr', 'de', 'pl'])
     expect(offeredLanguages()).toEqual(ALL)
     setPreviewLanguages(false)
-    expect(offeredLanguages()).toEqual(['uk', 'en', 'ru'])
+    expect(offeredLanguages()).toEqual(ALL)
   })
 
-  it.each(['fr', 'de', 'pl'])('refuse %s in a request that names a language while it is hidden', (language) => {
+  it.each(['fr', 'de', 'pl'])('refuse %s in a request that names a language while it is in preview', (language) => {
+    setPreviewLanguages(false, ['fr', 'de', 'pl'])
+
     expect(offeredLanguageSchema.safeParse(language).success).toBe(false)
     expect(updateAccountSchema.safeParse({ language }).success).toBe(false)
     expect(
@@ -58,15 +61,20 @@ describe('the languages of the service (task 26.1)', () => {
     ).toBe(false)
   })
 
-  it.each(['fr', 'de', 'pl'])('take %s in a request where the languages in preview are on', (language) => {
-    setPreviewLanguages(true)
-
+  it.each(ALL)('take %s in a request that names a language', (language) => {
     expect(offeredLanguageSchema.safeParse(language).success).toBe(true)
     expect(updateAccountSchema.safeParse({ language }).success).toBe(true)
+    expect(
+      signUpSchema.safeParse({
+        email: 'a@example.test',
+        password: 'A-long-password-1',
+        language,
+        acceptsTerms: true
+      }).success
+    ).toBe(true)
   })
 
-  it.each(['uk', 'en', 'ru'])('always take %s, and refuse a language the service does not know', (language) => {
-    expect(offeredLanguageSchema.safeParse(language).success).toBe(true)
+  it('refuse a language the service does not know', () => {
     expect(offeredLanguageSchema.safeParse('ja').success).toBe(false)
   })
 
@@ -74,14 +82,6 @@ describe('the languages of the service (task 26.1)', () => {
     expect(SERVICE_TEXTS[language].header).toContain('{date}')
     expect(newChannelTemplate(language).header.text).toBe(SERVICE_TEXTS[language].header)
     expect(googleNewsSourceOf(language)).toHaveProperty('edition.hl', expect.any(String))
-  })
-
-  it('read a table by language, English where the language has no text of its own', () => {
-    const table = { uk: 'так', en: 'yes', ru: 'да', fr: 'oui' }
-
-    expect(ofLanguage(table, 'fr')).toBe('oui')
-    expect(ofLanguage(table, 'de')).toBe('yes')
-    expect(ofLanguage(table, 'uk')).toBe('так')
   })
 
   it.each([

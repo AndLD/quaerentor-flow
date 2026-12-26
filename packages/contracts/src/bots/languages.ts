@@ -6,13 +6,10 @@ import { BOT_LANGUAGE, type BotLanguage } from './configuration-terms.js'
 
 /**
  * The languages whose texts are not all there yet: tried in the development and in the tests, offered to nobody on production, neither on the
- * website nor for a bot. Task 26.7 empties this list, which offers them, and every table by language must then hold all six.
+ * website nor for a bot. It is empty since task 26.7 offered French, German and Polish: every table by language holds all six. A language added
+ * later goes into `BOT_LANGUAGE` and here, written part by part, and leaves this list when its texts are all there.
  */
-export const PREVIEW_LANGUAGES = [
-  BOT_LANGUAGE.French,
-  BOT_LANGUAGE.German,
-  BOT_LANGUAGE.Polish
-] as const satisfies readonly BotLanguage[]
+export const PREVIEW_LANGUAGES = [] as const satisfies readonly BotLanguage[]
 
 export type PreviewLanguage = (typeof PREVIEW_LANGUAGES)[number]
 /** The languages whose texts are all there: every table by language holds them. */
@@ -54,14 +51,21 @@ function previewIsSetInEnvironment(): boolean {
 
 let previewIsOn = previewIsSetInEnvironment()
 
-/** Sets it by hand: the tests of a language in preview do, and put it back after. */
-export function setPreviewLanguages(on: boolean): void {
+let hiddenLanguages: readonly BotLanguage[] = PREVIEW_LANGUAGES
+
+/**
+ * Sets it by hand, for the tests: whether the languages in preview are offered, and which languages are in preview (the list above, empty, unless a test
+ * names some to try the hiding that a language added later will need). A test puts it back after with `setPreviewLanguages(false)`.
+ */
+export function setPreviewLanguages(on: boolean, inPreview: readonly BotLanguage[] = PREVIEW_LANGUAGES): void {
   previewIsOn = on
+  hiddenLanguages = inPreview
 }
 
 /** The languages that people are offered now, in order. */
 export function offeredLanguages(): readonly BotLanguage[] {
-  return previewIsOn ? Object.values(BOT_LANGUAGE) : OFFERED_LANGUAGES
+  const all = Object.values(BOT_LANGUAGE)
+  return previewIsOn ? all : all.filter((language) => !hiddenLanguages.includes(language))
 }
 
 export const isOfferedLanguage = (language: string): language is BotLanguage =>
@@ -71,16 +75,6 @@ export const isOfferedLanguage = (language: string): language is BotLanguage =>
 export const offeredLanguageSchema = z
   .enum(BOT_LANGUAGE)
   .refine(isOfferedLanguage, { error: 'This language is not offered' })
-
-/**
- * A table by language: the texts of the written languages are all there, and those of a language in preview only as far as its task has got
- * (26.2 to 26.4), the rest being English. When task 26.7 empties `PREVIEW_LANGUAGES`, every table by language must hold all six or the typecheck fails.
- */
-export type ByLanguage<T> = Readonly<Record<WrittenLanguage, T> & Partial<Record<PreviewLanguage, T>>>
-
-/** What a table holds for a language, or for English where the language's own is not written yet. */
-export const ofLanguage = <T>(table: ByLanguage<T>, language: BotLanguage): T =>
-  (table as Readonly<Partial<Record<BotLanguage, T>>>)[language] ?? table[BOT_LANGUAGE.English]
 
 /**
  * The order in which a text that an admin wrote is looked for when the language asked for has none (task 26.1; task 26.5 applies it to every
