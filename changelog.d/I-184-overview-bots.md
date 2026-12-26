@@ -1,1 +1,0 @@
-Fixed: the Overview page of the cabinet no longer says "Your bots will appear here" to a user who has bots. It lists the three newest ones with their state, their next run and the result of their last run, and a link to all of them; with no bot it says so and leads to making the first one; a bot whose settings cannot be read is shown as in the list of the bots.
