@@ -12,6 +12,8 @@ import { expectUsableOnPhone, PHONE_WIDTH } from './support/phone'
 const PREVIEW = process.env['NEXT_PUBLIC_PREVIEW_LANGUAGES'] === 'true'
 const pl = messages.pl
 
+// The languages are named in their own language wherever the website names them, in the editors too: «Українська» is not a text that stayed behind
+const NATIVE_NAMES = /Українська|Русский/g
 const CYRILLIC = /.{0,30}\p{Script=Cyrillic}.{0,30}/u
 
 async function expectPolishAndFits(page: Page, where: string): Promise<void> {
@@ -24,16 +26,20 @@ async function expectPolishAndFits(page: Page, where: string): Promise<void> {
     })
     return copy.textContent
   })
-  expect(text.match(CYRILLIC)?.[0] ?? null, `${where} has no Cyrillic letter`).toBeNull()
+  expect(text.replaceAll(NATIVE_NAMES, '').match(CYRILLIC)?.[0], `${where} has no Cyrillic letter`).toBeNull()
   const overflow = await scrollOverflow(page)
   const beyond =
     overflow <= 0
       ? []
       : await page.evaluate((width) => {
           const wide = [...document.body.querySelectorAll('*')].filter(
-            (element) => element.getBoundingClientRect().right > width
+            (element) =>
+              element.getBoundingClientRect().right > width &&
+              ![...element.children].some((child) => child.getBoundingClientRect().right > width)
           )
-          return wide.slice(0, 5).map((element) => `${element.tagName} ${(element.textContent ?? '').slice(0, 40)}`)
+          return wide
+            .slice(0, 5)
+            .map((element) => `${element.tagName}.${element.className} ${(element.textContent ?? '').slice(0, 40)}`)
         }, page.viewportSize()?.width ?? 0)
   expect(overflow, `${where} scrolls sideways: ${beyond.join(' | ')}`).toBeLessThanOrEqual(0)
   if ((page.viewportSize()?.width ?? 0) <= PHONE_WIDTH + 25) await expectUsableOnPhone(page, where)

@@ -614,7 +614,7 @@
     "no": "Nie",
     "columns": {
       "email": "E-mail",
-      "name": "Nazwa",
+      "name": "Imię",
       "access": "Dostęp",
       "plan": "Plan",
       "registered": "Rejestracja",
@@ -3710,10 +3710,10 @@
       "bots_and_runs": "Boty i uruchomienia",
       "keys_and_sources": "Klucze i źródła",
       "account": "Konto",
-      "security": "Bezpieczeństwo",
+      "security": "Ochrona konta",
       "shared_bots": "Boty udostępnione",
       "service": "Usługa",
-      "admin": "Dla administratorów"
+      "admin": "Dla adminów"
     },
     "eventsOf": "{count, plural, one {# zdarzenie} few {# zdarzenia} many {# zdarzeń} other {# zdarzenia}}",
     "emailsNotSent": "E-maile nie są jeszcze wysyłane: usługa tylko je zapisuje w dzienniku, dopóki nie zostanie skonfigurowany jej nadawca e-maili. To, co tu wybierzesz, będzie obowiązywać od tej chwili."
