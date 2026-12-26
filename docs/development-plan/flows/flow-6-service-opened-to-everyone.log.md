@@ -2923,3 +2923,31 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** session · **Worker:** `local_d080c080-0ea6-4011-8b76-704219279793` (f6-r38-i-215) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 38
 - **Gate:** GO, 1 of 1 fits. **Usage before:** 5-hour 58% (resets 2026-12-26T10:30:00Z) · weekly 46% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** I-214
+- **Status:** done, #745 (2bd76a42), its tree equal to its branch, 18 checks green. Caddy alone is on the host network; the API and the web are published on the server's loopback for it
+- **Not verified:** anything on production: the check from two machines after the cut of `0.2.9`; HTTP/3 from a client
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** I-204
+- **Status:** done, #742 (0e715c33), its tree equal to its branch, 18 checks green. No migration
+- **Left open:** a change of the name or the public page is told only as "changed", since a version keeps neither
+- **Not verified:** the pages by eye
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** 26.1
+- **Status:** done, #741 (875dd7cf), its tree equal to its branch, 18 checks green. French, German and Polish are in the code and hidden until 26.7. No migration
+- **Decisions of the worker, D1:** an admin's text missing in fr, de or pl is shown in English, then Ukrainian; Polish speaks to the reader as "Ty" or impersonally, which the owner reads at the acceptance
+- **Not verified:** the half of its e2e spec that needs a preview build; no page looked at in the new languages
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** I-166
+- **Status:** done, #748 (a9b1274f), its tree equal to its branch, 18 checks green. No migration
+- **Deviation:** the server's `requestTimeout` goes from 5 to 15 minutes for every route
+- **Not verified:** a real H.264 file in a browser
+
+### 2026-12-26 14:14 — decision D0: I-215, the sources are folded in the admin's review too
+- **By the owner, on 2026-12-26:** "I want it to be folded by default for admin review as well. It's admin decision whether to review sources carefully or not". It takes the place of the exception that the orchestrator had added
+- **Sent** to the worker of I-215, whose #747 is still open; it changes the issue, the specification and the tests with the code
+- **Usage:** 5-hour 14% (resets 2026-12-26T15:30:00Z) · weekly 50% (resets 2026-12-27T21:00:00Z)
