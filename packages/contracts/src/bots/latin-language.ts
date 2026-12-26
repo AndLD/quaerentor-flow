@@ -71,14 +71,15 @@ function evidenceOf(word: string): Partial<Record<LatinLanguage, number>> {
  */
 function namesAmong(found: readonly string[]): ReadonlySet<number> {
   const inside = new Set<number>()
-  const isConnector = (index: number): boolean => NAME_CONNECTORS.has((found[index] ?? '').toLowerCase())
+  const capital = found.map((word) => CAPITAL.test(word))
+  const connector = found.map((word, index) => !capital[index] && NAME_CONNECTORS.has(word.toLowerCase()))
   for (let index = 1; index < found.length - 1; index++) {
-    if (!isConnector(index) || CAPITAL.test(found[index] ?? '')) continue
+    if (!connector[index]) continue
     let left = index - 1
-    while (left > 0 && isConnector(left) && !CAPITAL.test(found[left] ?? '')) left--
+    while (left > 0 && connector[left]) left--
     let right = index + 1
-    while (right < found.length - 1 && isConnector(right) && !CAPITAL.test(found[right] ?? '')) right++
-    if (CAPITAL.test(found[left] ?? '') && CAPITAL.test(found[right] ?? '')) inside.add(index)
+    while (right < found.length - 1 && connector[right]) right++
+    if (capital[left] && capital[right]) inside.add(index)
   }
   return inside
 }
