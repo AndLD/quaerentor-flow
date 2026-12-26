@@ -217,7 +217,7 @@ export class IntroVideos {
 
     const declared = length
     let counted = first.length
-    let failure: Error | null = null
+    const failed: { error: Error | null } = { error: null }
     async function* body(): AsyncGenerator<Uint8Array> {
       try {
         yield first
@@ -230,8 +230,8 @@ export class IntroVideos {
         }
         if (counted !== declared) throw new UploadCut()
       } catch (error) {
-        failure = error instanceof UploadTooLarge || error instanceof UploadCut ? error : new UploadCut()
-        throw failure
+        failed.error = error instanceof UploadTooLarge || error instanceof UploadCut ? error : new UploadCut()
+        throw failed.error
       }
     }
     const key = siteVideoKeyOf(`${this.newId()}.${ending}`)
@@ -240,7 +240,7 @@ export class IntroVideos {
     } catch (error) {
       await this.files.delete(key).catch(() => undefined)
       // What the client did is its own failure; anything else is the storage's
-      throw failure ?? error
+      throw failed.error ?? error
     }
     return { key, bytes: length }
   }

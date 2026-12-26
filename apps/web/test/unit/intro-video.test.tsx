@@ -24,7 +24,7 @@ describe('the intro video of the landing page (I-166)', () => {
         src: `/api/files/${shared.video}`,
         type: 'video/mp4',
         poster: `/api/files/${shared.poster}`,
-        subtitles: { src: `/api/files/${shared.subtitles.uk}`, language: 'uk', label: 'Українська' }
+        subtitles: { src: `/api/files/${shared.subtitles.uk ?? ''}`, language: 'uk', label: 'Українська' }
       })
       // One video for two languages: the English page has the same video, and the Ukrainian subtitles are not its
       expect(introVideoOf([shared], 'en')).toMatchObject({ id: shared.id, subtitles: null })

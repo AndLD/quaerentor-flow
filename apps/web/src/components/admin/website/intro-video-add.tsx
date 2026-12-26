@@ -2,7 +2,7 @@
 
 import type { AdminIntroVideos } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
-import { type JSX, useEffect, useRef, useState } from 'react'
+import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,18 +19,13 @@ export const fileNameOf = (key: string): string => key.slice(key.lastIndexOf('/'
 
 /** A poster as a picture of the page: made from a blob, and given back when the page is done with it. */
 export function useObjectUrl(blob: Blob | null): string | null {
-  const [address, setAddress] = useState<string | null>(null)
-  useEffect(() => {
-    if (blob === null) {
-      setAddress(null)
-      return
-    }
-    const made = URL.createObjectURL(blob)
-    setAddress(made)
-    return () => {
-      URL.revokeObjectURL(made)
-    }
-  }, [blob])
+  const address = useMemo(() => (blob === null ? null : URL.createObjectURL(blob)), [blob])
+  useEffect(
+    () => () => {
+      if (address !== null) URL.revokeObjectURL(address)
+    },
+    [address]
+  )
   return address
 }
 
@@ -145,10 +140,16 @@ export function IntroVideoAdd({
     const kept: string[] = []
     try {
       const sent = await upload.send('video', file)
-      if (!('file' in sent)) return report(sent)
+      if (!('file' in sent)) {
+        report(sent)
+        return
+      }
       kept.push(sent.file.key)
       const picture = await upload.send('poster', poster)
-      if (!('file' in picture)) return report(picture, kept)
+      if (!('file' in picture)) {
+        report(picture, kept)
+        return
+      }
       kept.push(picture.file.key)
       const { data, error } = await api.POST('/admin/site-content/videos', {
         body: { name: name.trim(), video: sent.file.key, seconds, poster: picture.file.key, subtitles: {} }

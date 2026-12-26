@@ -131,7 +131,7 @@ export const introVideosDocumentSchema = z
       const shown = videos.flatMap(({ languages }) => languages)
       return new Set(shown).size === shown.length
     },
-    { message: 'a language shows one video at most' }
+    { error: 'a language shows one video at most' }
   )
 
 /** What the landing page needs of a video that a language shows. */

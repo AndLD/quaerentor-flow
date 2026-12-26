@@ -207,7 +207,7 @@ export function uploadVideoFile(
       if (event.lengthComputable) onProgress(event.loaded / event.total)
     }
     request.onload = () => {
-      let answer: unknown = null
+      let answer: unknown
       try {
         answer = JSON.parse(request.responseText)
       } catch {

@@ -5,8 +5,8 @@ import { UploadStopped, VIDEO_PROBLEM, VideoRefused } from '../../src/lib/site/i
 import { json, stubApi } from './api-stub'
 import { renderIn } from './render'
 
-const mockOpen = jest.fn()
-const mockUpload = jest.fn()
+const mockOpen = jest.fn<Promise<unknown>, [File]>()
+const mockUpload = jest.fn<Promise<unknown>, unknown[]>()
 const mockRefresh = jest.fn<Promise<boolean>, []>()
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 
@@ -16,10 +16,10 @@ jest.mock('next/navigation', () => ({
 }))
 jest.mock('../../src/lib/site/refresh-site-words', () => ({ refreshSiteWords: () => mockRefresh() }))
 jest.mock('../../src/lib/site/intro-video-file', () => ({
-  ...jest.requireActual('../../src/lib/site/intro-video-file'),
-  openVideo: (file: File) => mockOpen(file),
+  ...jest.requireActual<object>('../../src/lib/site/intro-video-file'),
+  openVideo: (file: File): unknown => mockOpen(file),
   posterOf: () => Promise.resolve(new Blob(['poster'], { type: 'image/jpeg' })),
-  uploadVideoFile: (...parameters: unknown[]) => mockUpload(...parameters)
+  uploadVideoFile: (...parameters: unknown[]): unknown => mockUpload(...parameters)
 }))
 
 const name = (letter: string, ending: string): string =>
@@ -80,7 +80,7 @@ describe('the intro video in the admin area (I-166)', () => {
     }
 
     it('opens the file in the browser, uploads the video and the poster, and adds a video with no language', async () => {
-      mockUpload.mockImplementation((kind: string) =>
+      mockUpload.mockImplementation((kind: unknown) =>
         Promise.resolve({ file: { key: kind === 'video' ? key('c', 'mp4') : key('d', 'jpg'), bytes: 1 } })
       )
       const created = list(video({ id: '00000000-0000-4000-8000-000000000002', name: 'launch', languages: [] }))
@@ -96,7 +96,7 @@ describe('the intro video in the admin area (I-166)', () => {
       fireEvent.click(within(form).getByRole('button', { name: 'Upload the video' }))
 
       expect(await within(form).findByText(/The video is added/)).toBeInTheDocument()
-      expect(mockUpload.mock.calls.map(([kind]) => kind)).toEqual(['video', 'poster'])
+      expect(mockUpload.mock.calls.map(([kind]) => kind as string)).toEqual(['video', 'poster'])
       expect(asked).toEqual([
         {
           method: 'POST',
@@ -131,7 +131,7 @@ describe('the intro video in the admin area (I-166)', () => {
     )
 
     it('adds nothing and throws away the video that was kept when the poster’s upload is refused', async () => {
-      mockUpload.mockImplementation((kind: string) =>
+      mockUpload.mockImplementation((kind: unknown) =>
         Promise.resolve(kind === 'video' ? { file: { key: key('c', 'mp4'), bytes: 1 } } : { failure: 'file_too_large' })
       )
       const asked = stubApi({

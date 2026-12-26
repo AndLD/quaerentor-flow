@@ -233,7 +233,7 @@ describe('the intro videos of the landing page (I-166)', () => {
       expect(files.files.size).toBe(0)
       const none = new IntroVideos(
         documents,
-        { ...files, keeps: false } as unknown as MemoryFiles,
+        Object.create(files, { keeps: { value: false } }) as MemoryFiles,
         { now: () => AT },
         logger()
       )
@@ -257,7 +257,7 @@ describe('the intro videos of the landing page (I-166)', () => {
         },
         delete: () => Promise.resolve()
       }
-      async function* generated(): AsyncGenerator<Uint8Array> {
+      function* generated(): Generator<Uint8Array> {
         yield MP4
         for (let sent = MP4.length; sent < total; sent += chunk.length) {
           yield chunk.subarray(0, Math.min(chunk.length, total - sent))

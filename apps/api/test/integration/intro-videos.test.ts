@@ -92,7 +92,7 @@ describe('the intro videos of the landing page (I-166)', () => {
       },
       body: Buffer.isBuffer(body) ? new Uint8Array(body) : Readable.from(body),
       duplex: 'half'
-    } as RequestInit)
+    })
     const text = await response.text()
     return { status: response.status, body: text === '' ? null : (JSON.parse(text) as unknown) }
   }
@@ -245,9 +245,13 @@ describe('the intro videos of the landing page (I-166)', () => {
             cookie: EDITOR.cookie
           }
         },
-        () => resolve()
+        () => {
+          resolve()
+        }
       )
-      cut.on('error', () => resolve())
+      cut.on('error', () => {
+        resolve()
+      })
       cut.write(MP4)
       setTimeout(() => {
         cut.destroy()
@@ -265,6 +269,7 @@ describe('the intro videos of the landing page (I-166)', () => {
     const chunk = Buffer.alloc(1024 * 1024, 5)
     let sent = 0
     async function* body(): AsyncGenerator<Uint8Array> {
+      await Promise.resolve()
       yield MP4.subarray(0, 13)
       sent = 13
       while (sent < total) {
@@ -311,7 +316,7 @@ describe('the intro videos of the landing page (I-166)', () => {
   })
 
   it('shows a video in the languages that are ticked, and moves a language from the video that had it', async () => {
-    const first = (await listed()).videos[0]!
+    const first = (await listed()).videos[0] as IntroVideo
     const second = await added('Second')
 
     await call(
@@ -338,7 +343,7 @@ describe('the intro videos of the landing page (I-166)', () => {
   })
 
   it('serves a video of the list by ranges, and the poster and the subtitles whole, to anyone', async () => {
-    const first = (await listed()).videos[0]!
+    const first = (await listed()).videos[0] as IntroVideo
     const get = (key: string, headers: Record<string, string> = {}): Promise<Response> =>
       fetch(`${url}/api/files/${key}`, { headers })
 
@@ -378,7 +383,7 @@ describe('the intro videos of the landing page (I-166)', () => {
     const poster = await get(first.poster)
     expect(poster.headers.get('content-type')).toBe('image/jpeg')
     expect(Buffer.from(await poster.arrayBuffer())).toEqual(JPEG)
-    const subtitles = await get(first.subtitles.uk!)
+    const subtitles = await get(first.subtitles.uk as string)
     expect(subtitles.headers.get('content-type')).toBe('text/vtt; charset=utf-8')
     expect(Buffer.from(await subtitles.arrayBuffer())).toEqual(VTT)
   })
@@ -397,13 +402,17 @@ describe('the intro videos of the landing page (I-166)', () => {
 
     expect(answers).toEqual([404, 404, 404, 404, 404])
     expect((await fetch(`${url}/api/files/${stray}`, { headers: { range: 'bytes=0-1' } })).status).toBe(404)
-    await call(EDITOR, 'DELETE', `/admin/site-content/video-files/${stray.split('/')[1]!}`)
+    await call(EDITOR, 'DELETE', `/admin/site-content/video-files/${stray.split('/')[1] as string}`)
     expect(files.files.has(stray)).toBe(false)
   })
 
   it('refuses to discard the file of a video, and a video that names a file that is not there or that another video names', async () => {
-    const first = (await listed()).videos[0]!
-    const discard = await call(EDITOR, 'DELETE', `/admin/site-content/video-files/${first.video.split('/')[1]!}`)
+    const first = (await listed()).videos[0] as IntroVideo
+    const discard = await call(
+      EDITOR,
+      'DELETE',
+      `/admin/site-content/video-files/${first.video.split('/')[1] as string}`
+    )
     expect(discard.status).toBe(409)
     expect((discard.body as { code: string }).code).toBe(API_ERROR_CODE.VideoInUse)
 
@@ -457,7 +466,7 @@ describe('the intro videos of the landing page (I-166)', () => {
   })
 
   it('deletes a video at once: its languages show the picture again, its files are gone, and none is served', async () => {
-    const first = (await listed()).videos[0]!
+    const first = (await listed()).videos[0] as IntroVideo
     expect(Object.keys(await shown())).toContain('uk')
     const names = [first.video, first.poster, ...Object.values(first.subtitles)]
 

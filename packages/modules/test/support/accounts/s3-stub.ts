@@ -100,7 +100,7 @@ export class S3Stub {
       case 'HEAD': {
         const object = this.objects.get(key)
         if (object === undefined) return method === 'HEAD' ? { status: 404 } : refuse(404, 'NoSuchKey')
-        const asked = /^bytes=(\d+)-(\d+)$/.exec(String(headers.range ?? ''))
+        const asked = /^bytes=(\d+)-(\d+)$/.exec(headers.range ?? '')
         if (asked === null) return { status: 200, object }
         const start = Number(asked[1])
         const end = Math.min(Number(asked[2]), object.bytes.length - 1)

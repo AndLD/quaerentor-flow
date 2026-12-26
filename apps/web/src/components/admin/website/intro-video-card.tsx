@@ -31,11 +31,8 @@ function isWebVtt(file: File): Promise<boolean> {
   return new Promise((resolve) => {
     const reader = new FileReader()
     reader.onload = () => {
-      resolve(
-        String(reader.result)
-          .replace(/^\uFEFF/, '')
-          .startsWith('WEBVTT')
-      )
+      const text = typeof reader.result === 'string' ? reader.result : ''
+      resolve(text.replace(/^\uFEFF/, '').startsWith('WEBVTT'))
     }
     reader.onerror = () => {
       resolve(false)
@@ -70,7 +67,7 @@ export function IntroVideoCard({
   const upload = useVideoUpload()
   const [name, setName] = useState(video.name)
   const [languages, setLanguages] = useState<readonly Locale[]>(
-    video.languages.filter((language) => LOCALES.some((each) => each === language)) as Locale[]
+    video.languages.filter((language): language is Locale => LOCALES.some((each) => each === language))
   )
   const [subtitles, setSubtitles] = useState<Subtitles>(video.subtitles)
   const [poster, setPoster] = useState(video.poster)
@@ -193,7 +190,7 @@ export function IntroVideoCard({
     video: file.key,
     seconds: file.seconds,
     poster,
-    subtitles: Object.fromEntries(Object.entries(subtitles).filter(([, key]) => key !== undefined)),
+    subtitles: Object.fromEntries(Object.entries(subtitles)),
     languages: LOCALES.filter((language) => languages.includes(language)),
     revision
   }
@@ -301,7 +298,9 @@ export function IntroVideoCard({
                     className="h-auto min-h-9 py-1 whitespace-normal"
                     onClick={() => {
                       edited()
-                      setSubtitles(({ [language]: _removed, ...rest }) => rest)
+                      setSubtitles((before) =>
+                        Object.fromEntries(Object.entries(before).filter(([each]) => each !== language))
+                      )
                     }}
                   >
                     {t('removeSubtitles', { language: LOCALE_NAMES[language] })}
@@ -372,7 +371,7 @@ export function IntroVideoCard({
             <p>
               {t('confirm', {
                 name: video.name,
-                languages: video.languages.map((language) => LOCALE_NAMES[language as Locale]).join(', ')
+                languages: video.languages.map((language) => LOCALE_NAMES[language]).join(', ')
               })}
             </p>
             <div className="flex flex-wrap gap-2">
