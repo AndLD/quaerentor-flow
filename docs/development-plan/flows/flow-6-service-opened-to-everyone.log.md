@@ -2752,3 +2752,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Why:** the 5-hour window stands at 83% of the 85% until 02:30, and the context of this session at 76%, over its limit of 50%
 - **State:** no worker runs, no pull request of the flow is open but this one, and this session claims the flow no longer
 - **Next step:** "Continue flow 6" in a new session: row 35 (I-208, I-209, I-210), then row 36 (I-211), then the stop before the cut of `0.2.8` (10c), which waits for the owner's word that it is complete
+
+### 2026-12-26 03:26 — decision D2: I-213 joins `0.2.8` (step 10b, row 35)
+- **By the owner, on 2026-12-26,** after the fix was explained to them: an admin's decision on a source of the library is written only when the source is still in the state that was read, so that it does not undo the mark "private" that its user sets at the same moment (I-213, 2 SP). It is the leak left open by the review of I-207
+- **The map:** in row 35 beside I-208, I-209 and I-210, with an area of its own; no row is added. The step holds 155 SP
+- **State:** nothing of it is started; the flow stays stopped as the entry before says
+- **Next step:** "Continue flow 6" in a new session: row 35 (I-208, I-209, I-210, I-213), then row 36 (I-211), then the stop before the cut of `0.2.8` (10c), which waits for the owner's word that it is complete
