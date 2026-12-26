@@ -43,7 +43,7 @@ async function expectPolishAndFits(page: Page, where: string, editor = false): P
           )
           return wide
             .slice(0, 5)
-            .map((element) => `${element.tagName}.${element.className} ${(element.textContent ?? '').slice(0, 40)}`)
+            .map((element) => `${element.tagName}.${element.className} ${element.textContent.slice(0, 40)}`)
         }, page.viewportSize()?.width ?? 0)
   expect(overflow, `${where} scrolls sideways: ${beyond.join(' | ')}`).toBeLessThanOrEqual(0)
   if ((page.viewportSize()?.width ?? 0) <= PHONE_WIDTH + 25) await expectUsableOnPhone(page, where)
