@@ -2789,3 +2789,38 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-213
 - **Executor:** session · **Worker:** `local_d42066bc-1bad-444d-873b-a556a066b557` (f6-r35-i-213) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
 - **Wave:** row 35
+
+### 2026-12-26 06:22 — step 10b ended: partial
+- **Unit:** I-213
+- **Status:** done, #732 (a7d8da38) merged at 04:37, its tree equal to its branch, the required checks green. No migration. Each decision, switch and edit of an admin is one conditional write, and the user is told after it
+- **Beyond the scope, taken from the review:** `chooseFeed` and `takeFeed` of an outlet check the mark too
+- **Not verified:** the pages by eye; the end-to-end specs ran in the CI only
+
+### 2026-12-26 06:22 — step 10b ended: partial
+- **Unit:** I-210
+- **Status:** done, #734 (fdf5b20f) merged at 05:14, its tree equal to its branch, the required checks green. No migration. The mark takes the source out of the snapshot that waits, in one transaction, and gives the snapshot a new id
+- **Left open:** an admin's change of a domain entry's address leaves the old address in a snapshot that waits (rare)
+
+### 2026-12-26 06:22 — step 10b ended: partial
+- **Unit:** I-209
+- **Status:** done, #733 (971acab5) merged at 05:44, its tree equal to its branch, the required checks green. No migration and no index: one query filters and takes the five newest
+- **Left open:** the public page fingerprints every version of a bot, slow only for a bot with very many versions; for after `0.2.8`
+
+### 2026-12-26 06:22 — step 10b ended: partial
+- **Unit:** I-208
+- **Status:** done, #735 (9b2d0541) merged at 06:21, its tree equal to its branch, the required checks green. The migration `20270102060000_bot_profile_looked_at` adds two columns
+- **Left open:** two narrow cases of its review, in its log
+- **Not verified:** the migration on a copy of production's data; the emails in a real mailbox
+
+### 2026-12-26 06:22 — decision D0: wave 35 done; wave 36 next
+- **Usage after:** 5-hour 59% (resets 2026-12-26T05:30:00Z) · weekly 36% (resets 2026-12-27T21:00:00Z); the wave used 52% and 7% for 10 SP, about 5.2% and 0.7% a point, more than row 34
+- **Seen by three of the four workers:** the push hook's tests ran out of time while the others pushed, and passed at a quieter moment; no hook was skipped
+
+### 2026-12-26 06:22 — decision D0: wave 36 started: I-211
+- **Units:** I-211 (5 SP), the session held since row 35
+- **Gate:** GO, 1 of 1 fits. By the real cost of row 35 it takes about 26% of a 5-hour window, which resets at 07:30, before the unit ends
+
+### 2026-12-26 06:22 — step 10b started
+- **Unit:** I-211
+- **Executor:** session · **Worker:** `local_d1994941-ca18-4190-a674-aeff3fca7676` (f6-r36-i-211) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 36
