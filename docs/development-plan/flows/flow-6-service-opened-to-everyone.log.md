@@ -2955,3 +2955,33 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 14:17 — decision D0: I-215, the folded line says "+ N more sources"
 - **By the owner, on 2026-12-26:** "+ N" is not enough, "add couple words to this line to make it like "+ N sources" or a more clear one". The wording is the orchestrator's choice, with the plural forms of each language
 - **Sent** to the worker of I-215, into #747 with the change of the entry before
+
+### 2026-12-26 14:46 — step 10d ended: partial
+- **Unit:** I-215
+- **Status:** done, #747 (cd9025cd) and #749 (e32e9738), each tree equal to its branch, 18 checks green. No migration. The two later words of the owner came after #747 had merged, so they are #749
+- **Deviation:** the admin's preview is not `inert` any more, since its fold could not be pressed; the preview in the cabinet stays `inert`, so its fold shows and does not open
+
+### 2026-12-26 14:46 — decision D0: wave 38 done; wave 39 next
+- **Worktrees:** the clearing of its five is handed to an agent; its report comes with the next entry
+
+### 2026-12-26 14:46 — decision D0: wave 39 started: I-205, 26.5, 26.6
+- **Units:** I-205, 26.5 and 26.6 (13 SP) now; 26.2, 26.3 and 26.4 (15 SP) after the reset of the 5-hour window at 17:30
+- **Gate:** GO, 6 of 6 fit by the estimate (5-hour 50.4%, weekly 7.2%). The orchestrator starts three: rows 35 to 38 cost about 5% of a window a point, so six would take about 140% and stop in the middle. The three translations come second, since the other three write the last texts that they translate
+
+### 2026-12-26 14:46 — step 10d started
+- **Unit:** I-205
+- **Executor:** session · **Worker:** `local_6b33e3b2-c53f-40e3-845f-321c0d29fced` (f6-r39-i-205) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+- **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:46 — step 10d started
+- **Unit:** 26.5
+- **Executor:** session · **Worker:** `local_cd8076e0-9e84-4989-b021-edfa658ca87b` (f6-r39-26-5) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+- **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:46 — step 10d started
+- **Unit:** 26.6
+- **Executor:** session · **Worker:** `local_f722f2e4-57fe-4209-b52c-fba247585ed7` (f6-r39-26-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+- **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
