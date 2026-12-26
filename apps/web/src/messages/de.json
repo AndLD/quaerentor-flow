@@ -237,10 +237,10 @@
       "title": "Sichtbarkeit der Seiten",
       "lead": "Welche öffentlichen Seiten und Bereiche der Website für alle sichtbar sind. Was ausgeblendet ist, existiert für einen Besucher nicht: Die Seite wird nicht gefunden und nichts verweist darauf. Nur Admins mit Vorschau-Recht sehen sie, unter einem Hinweis."
     },
-    "maintenance": "Wartung",
+    "maintenance": "Wartungsarbeiten",
     "maintenancePage": {
       "title": "Wartungsmodus",
-      "lead": "Starten Sie sofort eine Wartung oder kündigen Sie eine für einen bestimmten Zeitpunkt an. Solange sie läuft, zeigt jede Seite der Website die Wartungsseite und die API lehnt Änderungen ab; der Admin-Bereich und die Anmeldung bleiben offen. Die Nutzer werden informiert, wenn sie angekündigt wird, beginnt, endet oder abgesagt wird."
+      "lead": "Starten Sie sofort Wartungsarbeiten oder kündigen Sie sie für einen bestimmten Zeitpunkt an. Solange sie laufen, zeigt jede Seite der Website die Wartungsseite und die API lehnt Änderungen ab; der Admin-Bereich und die Anmeldung bleiben offen. Die Nutzer werden informiert, wenn sie angekündigt werden, beginnen, enden oder abgesagt werden."
     },
     "signupPage": {
       "title": "Registrierung",
@@ -935,7 +935,7 @@
     "stateTitle": "Zustand",
     "status": "Status",
     "statuses": {
-      "off": "Keine Wartung",
+      "off": "Keine Wartungsarbeiten",
       "scheduled": "Angekündigt",
       "active": "Läuft"
     },
@@ -943,9 +943,9 @@
     "startsActive": "Begonnen",
     "expectedEnd": "Voraussichtliches Ende",
     "noEnd": "Es wird kein Endzeitpunkt genannt",
-    "endsByAdmin": "Sie endet, wenn ein Admin sie beendet, nicht zum voraussichtlichen Zeitpunkt.",
-    "startTitle": "Eine Wartung starten",
-    "startLead": "Die Nutzer werden informiert: sofort bei einer Wartung, die jetzt beginnt, und bei der Ankündigung für einen späteren Zeitpunkt.",
+    "endsByAdmin": "Sie enden, wenn ein Admin sie beendet, nicht zum voraussichtlichen Zeitpunkt.",
+    "startTitle": "Wartungsarbeiten starten",
+    "startLead": "Die Nutzer werden informiert: sofort bei Wartungsarbeiten, die jetzt beginnen, und bei der Ankündigung für einen späteren Zeitpunkt.",
     "modeLegend": "Wann",
     "atOnce": "Sofort",
     "atTime": "Zu einem Zeitpunkt",
@@ -955,20 +955,20 @@
     "start": "Jetzt starten",
     "announce": "Ankündigen",
     "announcing": "Wird angekündigt …",
-    "confirmTitle": "Die Wartung jetzt starten?",
+    "confirmTitle": "Die Wartungsarbeiten jetzt starten?",
     "confirmText": "Jede Seite der Website zeigt die Wartungsseite, und jede Änderung eines Nutzers wird sofort abgelehnt. Der Admin-Bereich bleibt offen, und die Nutzer werden informiert.",
-    "confirm": "Wartung starten",
+    "confirm": "Wartungsarbeiten starten",
     "starting": "Wird gestartet …",
-    "endTitle": "Die Wartung beenden",
-    "end": "Wartung beenden",
+    "endTitle": "Die Wartungsarbeiten beenden",
+    "end": "Wartungsarbeiten beenden",
     "ending": "Wird beendet …",
-    "endConfirmTitle": "Die Wartung beenden?",
-    "endConfirmText": "Die Website öffnet sich sofort wieder, und die Nutzer werden informiert, dass die Wartung beendet ist.",
+    "endConfirmTitle": "Die Wartungsarbeiten beenden?",
+    "endConfirmText": "Die Website öffnet sich sofort wieder, und die Nutzer werden informiert, dass die Wartungsarbeiten beendet sind.",
     "cancelTitle": "Die Ankündigung zurückziehen",
     "cancelAnnouncement": "Ankündigung zurückziehen",
     "cancelling": "Wird zurückgezogen …",
-    "cancelConfirmTitle": "Die angekündigte Wartung absagen?",
-    "cancelConfirmText": "Sie beginnt nicht, und die Nutzer werden informiert, dass sie abgesagt ist.",
+    "cancelConfirmTitle": "Die angekündigten Wartungsarbeiten absagen?",
+    "cancelConfirmText": "Sie beginnen nicht, und die Nutzer werden informiert, dass sie abgesagt sind.",
     "back": "Zurück",
     "close": "Schließen",
     "timeError": "Geben Sie ein Datum und eine Uhrzeit ein."
@@ -1141,9 +1141,9 @@
     "lastSuperAdmin": "Der letzte Super-Admin behält die Rolle. Geben Sie sie zuerst jemand anderem.",
     "secondFactorRequired": "Der Admin-Bereich öffnet sich nur bei einer Anmeldung mit dem Passwort und dem Code einer Authenticator-App.",
     "maintenanceTimeRefused": "Der Beginn muss in der Zukunft liegen, innerhalb von 60 Tagen, und das voraussichtliche Ende nach dem Beginn.",
-    "maintenanceNone": "Es gibt keine Wartung, die beendet oder abgesagt werden könnte.",
-    "maintenanceExists": "Eine Wartung ist bereits angekündigt oder läuft. Beenden oder sagen Sie sie zuerst ab.",
-    "maintenance": "Der Dienst wird gewartet, daher sind Änderungen pausiert. Versuchen Sie es erneut, wenn die Wartung endet.",
+    "maintenanceNone": "Es gibt keine Wartungsarbeiten, die beendet oder abgesagt werden könnten.",
+    "maintenanceExists": "Wartungsarbeiten sind bereits angekündigt oder laufen. Beenden oder sagen Sie sie zuerst ab.",
+    "maintenance": "Am Dienst werden Wartungsarbeiten durchgeführt, daher sind Änderungen pausiert. Versuchen Sie es erneut, wenn sie enden.",
     "notificationLocked": "Diese Benachrichtigung kann nicht ausgeschaltet werden.",
     "testAddressUsed": "Von Ihrem Netzwerk aus wurden heute zu viele kostenlose Tests durchgeführt. Versuchen Sie es morgen erneut oder fügen Sie Ihren eigenen Gemini-Schlüssel hinzu.",
     "testClosed": "Der kostenlose Test ist für Ihr Konto geschlossen. Fügen Sie Ihren eigenen Gemini-Schlüssel hinzu, um einen Beitrag zu sehen.",
@@ -2283,13 +2283,13 @@
     "next": "Wenn ein Admin es freigibt, melden Sie sich erneut an, und Ihr persönlicher Bereich öffnet sich."
   },
   "Maintenance": {
-    "title": "Wartung läuft",
+    "title": "Wartungsarbeiten laufen",
     "lead": "An dem Dienst wird gearbeitet, daher ist die Website für kurze Zeit geschlossen. Bitte kommen Sie bald wieder.",
     "until": "Voraussichtliches Ende gegen {time}.",
-    "noEnd": "Wir wissen noch nicht, wann sie endet.",
+    "noEnd": "Wir wissen noch nicht, wann sie enden.",
     "admins": "Administratoren: anmelden",
     "utc": "{time} UTC",
-    "noneTitle": "Es gibt gerade keine Wartung",
+    "noneTitle": "Es gibt gerade keine Wartungsarbeiten",
     "noneLead": "Die Website funktioniert wie gewohnt.",
     "home": "Die Startseite öffnen"
   },
@@ -3599,10 +3599,10 @@
       },
       "service": {
         "digests_waiting": "Ihre Digests warten: Telegram nimmt den Bot des Dienstes gerade nicht an. Ein Kanal mit einem eigenen Bot funktioniert weiterhin",
-        "maintenance_announced": "Eine Wartung ist angekündigt",
-        "maintenance_started": "Die Wartung hat begonnen",
-        "maintenance_ended": "Die Wartung ist beendet",
-        "maintenance_cancelled": "Die Wartung ist abgesagt",
+        "maintenance_announced": "Wartungsarbeiten sind angekündigt",
+        "maintenance_started": "Die Wartungsarbeiten haben begonnen",
+        "maintenance_ended": "Die Wartungsarbeiten sind beendet",
+        "maintenance_cancelled": "Die Wartungsarbeiten sind abgesagt",
         "notice": "Ein Hinweis des Dienstes"
       },
       "admin": {
@@ -4463,7 +4463,7 @@
     "neverRun": "Noch nicht gelaufen"
   },
   "BotLike": {
-    "like": "Gefällt mir",
+    "like": "Like",
     "count": "{count, plural, one {# Like} other {# Likes}}",
     "signIn": "Melden Sie sich an, um zu liken",
     "signInTo": "Melden Sie sich an, um den Bot {name} zu liken",
