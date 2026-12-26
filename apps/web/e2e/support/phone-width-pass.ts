@@ -268,7 +268,8 @@ const NEW_LANGUAGES: readonly AccountLanguage[] = ['fr', 'de', 'pl']
  * every other pass of the run made, in its own language (`french.spec.ts`, `german.spec.ts` and `polish.spec.ts` read the admin's pages with none).
  */
 async function expectNoCyrillicIn(page: Page, language: AccountLanguage, who: Who, path: string): Promise<void> {
-  if (!NEW_LANGUAGES.includes(language) || who === 'admin' || EDITOR_PAGES.test(path)) return
+  if (!NEW_LANGUAGES.includes(language) || who === 'admin' || EDITOR_PAGES.test(path) || SHARED_TAGS_PAGE.test(path))
+    return
   const text = await page.locator('body').evaluate((body) => {
     const copy = body.cloneNode(true) as HTMLElement
     copy.querySelectorAll('select, textarea, input, script, style, [role="tab"]').forEach((element) => {
@@ -282,6 +283,9 @@ async function expectNoCyrillicIn(page: Page, language: AccountLanguage, who: Wh
     .match(/.{0,30}\p{Script=Cyrillic}.{0,30}/u)
   expect.soft(found?.[0] ?? '', `${path} has no text of another language`).toBe('')
 }
+
+/** A bot's page of the library lists the tags that the whole library holds, which the pass in Russian made in Russian letters. */
+const SHARED_TAGS_PAGE = /\/app\/bots\/[^/]+\/library$/
 
 const EDITOR_PAGES = /\/admin\/(website|legal|notices|content)\b/
 
