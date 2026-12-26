@@ -2862,14 +2862,15 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Found:** the limit of I-198 counts all visitors as one (I-214)
 - **Not checked yet:** the runs of 16:00 to 21:09 and that of `0.1.1` at 19:00; Umami; the page of a real bot and its copy at 360 px
 
-### 2026-12-26 10:49 — decision D2: I-214 joins `0.2.9` (step 10d, row 38)
+### 2026-12-26 10:49 — decision D2: I-214 joins `0.2.9` (step 10d, row 40)
 - **Question:** rootless Podman hides the address of every visitor on production, so the limits per address (the library's pages, 20 sign-ups an hour, 5 test runs without a key a day) are one limit for everyone. A hotfix, `0.2.9`, or later?
-- **Choice:** `0.2.9`, 3 SP, beside I-204 and 26.1: no data is open by it, three people use the service, and a change of the edge wants its rehearsal more than speed · **Decided by:** orchestrator (seamless); the owner is told and may ask for a hotfix
+- **Choice:** `0.2.9`, 3 SP, beside 26.7: no data is open by it, three people use the service, and a change of the edge wants its rehearsal more than speed · **Decided by:** orchestrator (seamless); the owner is told and may ask for a hotfix
 - **The step** holds 44 SP
+- **Its worker:** the app refused to start a session, since an event had begun the turn, and asked for a proposal: it stands as a card that the owner may start; else the orchestrator starts it on a turn that the owner's message begins. In row 40 it holds up no other row
 
-### 2026-12-26 10:49 — decision D0: wave 38 started: I-204, 26.1, I-214
-- **Units:** I-204 (5 SP), 26.1 (5 SP), I-214 (3 SP)
-- **Gate:** GO, 3 of 3 fit; by the real cost of row 35 about 68% of a window and 9% of the week. **Usage before:** 5-hour 12% (resets 2026-12-26T10:30:00Z) · weekly 39% (resets 2026-12-27T21:00:00Z)
+### 2026-12-26 10:49 — decision D0: wave 38 started: I-204, 26.1
+- **Units:** I-204 (5 SP), 26.1 (5 SP), both held since row 35
+- **Gate:** GO, 2 of 2 fit; by the real cost of row 35 about 52% of a window and 7% of the week. **Usage before:** 5-hour 12% (resets 2026-12-26T10:30:00Z) · weekly 39% (resets 2026-12-27T21:00:00Z)
 
 ### 2026-12-26 10:49 — step 10d started
 - **Unit:** I-204
