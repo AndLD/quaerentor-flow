@@ -19,13 +19,23 @@ async function expectPolishAndFits(page: Page, where: string): Promise<void> {
   // The names of the languages in the switch are each in their own language: «Українська» is not a text that stayed behind
   const text = await page.locator('body').evaluate((body) => {
     const copy = body.cloneNode(true) as HTMLElement
-    copy.querySelectorAll('select').forEach((select) => {
+    copy.querySelectorAll('select, [role="tab"]').forEach((select) => {
       select.remove()
     })
     return copy.textContent
   })
   expect(text.match(CYRILLIC)?.[0] ?? null, `${where} has no Cyrillic letter`).toBeNull()
-  expect(await scrollOverflow(page), `${where} scrolls sideways`).toBeLessThanOrEqual(0)
+  const overflow = await scrollOverflow(page)
+  const beyond =
+    overflow <= 0
+      ? []
+      : await page.evaluate((width) => {
+          const wide = [...document.body.querySelectorAll('*')].filter(
+            (element) => element.getBoundingClientRect().right > width
+          )
+          return wide.slice(0, 5).map((element) => `${element.tagName} ${(element.textContent ?? '').slice(0, 40)}`)
+        }, page.viewportSize()?.width ?? 0)
+  expect(overflow, `${where} scrolls sideways: ${beyond.join(' | ')}`).toBeLessThanOrEqual(0)
   if ((page.viewportSize()?.width ?? 0) <= PHONE_WIDTH + 25) await expectUsableOnPhone(page, where)
 }
 

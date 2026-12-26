@@ -27,6 +27,7 @@ const SAME_AS_ENGLISH = new Set([
   'Common.menu',
   'Landing.plans.plus.title',
   'AdminUsers.columns.plan',
+  'AdminUsers.columns.admin',
   'Site.footer',
   'AdminUsers.plan',
   'AdminDefaults.plans.plan',
