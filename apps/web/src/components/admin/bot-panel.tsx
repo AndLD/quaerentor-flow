@@ -72,9 +72,7 @@ export function BotPanel({
             {t('topics', { names: configuration.topics.map(({ name }) => name).join(', ') })}
           </li>
           <li className="break-words">{t('tags', { tags: configuration.tags.join(', ') || '—' })}</li>
-          <li className="break-words">
-            {t('channels', { channels: configuration.destinations.map(({ channel }) => channel).join(', ') || '—' })}
-          </li>
+          <li className="break-words">{t('channels', { channels: configuration.channels.join(', ') || '—' })}</li>
           <li className="break-words">
             {t('itemLimit', { limit: configuration.itemLimit })}
             {configuration.topics.some(({ itemLimit }) => itemLimit !== undefined) &&
@@ -97,7 +95,7 @@ export function BotPanel({
               : t('reviewOff')}
           </li>
           <li className="flex items-center gap-1">
-            {t('fixedItems', { count: configuration.topics.reduce((sum, topic) => sum + topic.fixedItems.length, 0) })}
+            {t('fixedItems', { count: configuration.fixedItems })}
             <FixedItemsHelp />
           </li>
         </ul>
