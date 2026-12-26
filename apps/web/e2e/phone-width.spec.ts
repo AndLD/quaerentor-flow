@@ -231,6 +231,12 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'app/bots/[botId]/schedule': ofBot('/schedule'),
   'app/bots/[botId]/search': ofBot('/search'),
   'app/bots/[botId]/sources': ofBot('/sources'),
+  'app/bots/[botId]/versions': ofBot('/versions'),
+  'app/bots/[botId]/versions/[version]': [
+    by('person', (f) => `/app/bots/${f.bot}/versions/1`),
+    by('admin', (f) => `/app/bots/${f.longBot}/versions/1`),
+    by('admin', (f) => `/app/bots/${f.longBot}/versions/2`)
+  ],
   'app/keys': [at('person', '/app/keys'), at('admin', '/app/keys')],
   'app/settings': [at('person', '/app/settings'), at('admin', '/app/settings')],
   'app/settings/notifications': [at('person', '/app/settings/notifications')],
@@ -441,6 +447,22 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         description: `${UNBROKEN[language].repeat(6)} is a word that goes on and on, and then the text goes on for a while longer`
       })
       await publishInLibrary(page, await makeBot(page, language, 'Short'), { tags: ['long-tag-name'], language: 'en' })
+      // A save of its settings, so that its second version tells a change with a word that does not break (I-204)
+      const first = (await (await page.request.get(`/api/bots/${longBot}`)).json()) as {
+        version: number
+        configuration: { description: string }
+      }
+      const saved = await page.request.put(`/api/bots/${longBot}`, {
+        data: {
+          version: first.version,
+          configuration: {
+            ...first.configuration,
+            description: `${UNBROKEN[language].repeat(5)} is what it gathers now`,
+            tags: [`${UNBROKEN[language]}-tag`.toLowerCase()]
+          }
+        }
+      })
+      expect(saved.ok()).toBe(true)
       // A draft of the settings of that bot: the page of the draft, and the editors that show it, are read with it (task 21.15)
       const live = (await (await page.request.get(`/api/bots/${longBot}`)).json()) as {
         version: number
