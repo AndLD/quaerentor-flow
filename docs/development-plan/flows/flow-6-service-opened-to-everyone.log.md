@@ -2851,3 +2851,32 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **No sync:** `0.2.8` needs no new value; its new names are optional, and those of the emails wait for the owner's sitting (16.7). `SUPPORT_URL` and `SEARCH_INDEXING` are unset. The file of values was not opened
 - **My own list** of what the version changes is written before the note is read
 - **The worktree of wave 36** is cleared: 1 of 1, 37.8 GB free
+
+### 2026-12-26 10:49 — decision D3: `0.2.8` merged into `main` between two scheduled runs
+- **Why:** the owner's word of 2026-12-26 covers the cut. At 08:27 no run was at work, `0.1.1` had run at 07:00 and the next bot of the service runs at 16:00. The note [0.2.8](../../migrations/0.2.8.md) was read whole against the orchestrator's own list, written before it: nothing missing, I-192 with no fragment of its own included. The 18 checks of #739 were green on its last commit, 8f35b4c2
+- **Choice:** #739 merged by merge commit (015af88c), its tree equal to the release branch; the tag `v0.2.8` at it · **Decided by:** orchestrator (seamless)
+- **The tag** was pushed at the second try, at 10:48: at the first the Mac slept in the tests of the hook, and one suite's store was never set up. No hook was skipped
+- **Checked after:** the deployment passed on its first try (51909176121). The VM of `0.1.1` runs the image `0.2.8` with both start lines and no error. The service's clone is at 015af88c, its five containers are healthy, no error in their logs and no answer 5xx in two hours. The 14 migrations are applied and none failed; 6 bots, none unreadable. `/api/ready`, the website, the terms and the privacy policy (`2026-12-25`) and the cookie notice (`2026-12-23`) answer; two of three users have accepted already
+- **Missed:** the log of the VM's process under `0.2.7` was not kept before the merge, as it was for the versions before; it is gone, and nothing else with it
+- **Seen:** an admin switched on the page of the bots library at 08:59 and that of the social project at 09:27, and one bot is public, so the library is open to everyone, with the points open that the handoff file lists
+- **Found:** the limit of I-198 counts all visitors as one (I-214)
+- **Not checked yet:** the runs of 16:00 to 21:09 and that of `0.1.1` at 19:00; Umami; the page of a real bot and its copy at 360 px
+
+### 2026-12-26 10:49 — decision D2: I-214 joins `0.2.9` (step 10d, row 38)
+- **Question:** rootless Podman hides the address of every visitor on production, so the limits per address (the library's pages, 20 sign-ups an hour, 5 test runs without a key a day) are one limit for everyone. A hotfix, `0.2.9`, or later?
+- **Choice:** `0.2.9`, 3 SP, beside I-204 and 26.1: no data is open by it, three people use the service, and a change of the edge wants its rehearsal more than speed · **Decided by:** orchestrator (seamless); the owner is told and may ask for a hotfix
+- **The step** holds 44 SP
+
+### 2026-12-26 10:49 — decision D0: wave 38 started: I-204, 26.1, I-214
+- **Units:** I-204 (5 SP), 26.1 (5 SP), I-214 (3 SP)
+- **Gate:** GO, 3 of 3 fit; by the real cost of row 35 about 68% of a window and 9% of the week. **Usage before:** 5-hour 12% (resets 2026-12-26T10:30:00Z) · weekly 39% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 10:49 — step 10d started
+- **Unit:** I-204
+- **Executor:** session · **Worker:** `local_103ffbe9-6709-4800-be5a-fff719614d6e` (f6-r38-i-204) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+
+### 2026-12-26 10:49 — step 10d started
+- **Unit:** 26.1
+- **Executor:** session · **Worker:** `local_cf2de42a-e458-4d0b-8989-610c33b35a35` (f6-r38-26-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
