@@ -42,6 +42,7 @@ const withFeed = {
   sources: {
     ...ownerConfiguration.sources,
     sources: [
+      { id: 'web', kind: 'tavily' as const, enabled: true, maxCandidates: 5, searchesPerRun: 1, domains: [] },
       {
         id: 'rss',
         kind: 'rss' as const,
@@ -319,6 +320,39 @@ describe('a source marked private while an update waits for a review (I-210)', (
     await mark('feed', FEED)
 
     expect(await waiting()).toMatchObject({ feeds: [] })
+  })
+
+  it('leaves a snapshot that cannot be read as it is, since nothing is shown of it', async () => {
+    await waitingBot('first publishing')
+    await database.botSnapshot.updateMany({ where: { botId: BOT, status: 'waiting' }, data: { settings: {} } })
+    const before = await database.botSnapshot.findFirstOrThrow({ where: { botId: BOT, status: 'waiting' } })
+
+    await mark('outlet', SITE)
+
+    expect(await database.botSnapshot.findFirstOrThrow({ where: { botId: BOT, status: 'waiting' } })).toEqual(before)
+  })
+
+  it('reads an address that cannot be normalised, a kind and a state that it does not know, and still takes the private feed out', async () => {
+    await waitingBot('first publishing')
+    const row = await database.botSnapshot.findFirstOrThrow({ where: { botId: BOT, status: 'waiting' } })
+    const settings = row.settings as { sources: { sources: { feeds?: { url: string; domain: string }[] }[] } }
+    for (const source of settings.sources.sources) {
+      source.feeds?.push({ url: 'http://plain.example/rss', domain: 'plain.example' })
+    }
+    await database.botSnapshot.update({ where: { id: row.id }, data: { settings: settings as never } })
+    for (const [kind, address, visibility, isPrivate] of [
+      ['odd', 'odd.example', 'odd', false],
+      ['feed', 'not an address', 'approved', true]
+    ] as const) {
+      const { id } = await database.libraryEntry.create({
+        data: { id: randomUUID(), kind, address, name: address, visibility, createdAt: START, updatedAt: START }
+      })
+      await database.libraryUse.create({ data: { botId: BOT, entryId: id, private: isPrivate, createdAt: START } })
+    }
+
+    await mark('feed', FEED)
+
+    expect(await waiting()).toMatchObject({ feeds: ['http://plain.example/rss'] })
   })
 
   it('leaves a bot with no update that waits as it is', async () => {

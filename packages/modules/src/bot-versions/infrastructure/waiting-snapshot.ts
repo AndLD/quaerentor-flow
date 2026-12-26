@@ -101,7 +101,8 @@ export async function withdrawPrivateFromWaiting(transaction: Prisma.Transaction
       id: randomUUID(),
       botId,
       status: WAITING,
-      number: (last._max.number ?? 0) + 1,
+      // The snapshot that waits is a row of the bot, so there is a number
+      number: (last._max.number as number) + 1,
       madeAt: waiting.madeAt,
       botVersion: waiting.botVersion,
       fingerprint: waiting.fingerprint,
