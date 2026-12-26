@@ -7,7 +7,8 @@ import { EXAMPLE_SUBJECTS } from '../../src/lib/site/pages'
 import { samplePostOf } from '../../src/lib/site/sample-posts'
 import { legalContent, ownLegalContent } from '../../src/lib/legal/legal-content'
 
-const shape = (value: unknown): string => JSON.stringify(value, (_key, part) => (typeof part === 'string' ? 's' : part))
+const shape = (value: unknown): string =>
+  JSON.stringify(value, (_key: string, part: unknown): unknown => (typeof part === 'string' ? 's' : part))
 const links = (value: unknown): string[] =>
   (JSON.stringify(value).match(/\]\(\/docs\/[a-z-]+\)|https?:\/\/[^"\\ <)]+/g) ?? []).sort()
 const cyrillic = /\p{Script=Cyrillic}/u
