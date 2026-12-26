@@ -16,6 +16,7 @@ import templateEn from '@/content/docs/template.en.json'
 import templateRu from '@/content/docs/template.ru.json'
 import templateUk from '@/content/docs/template.uk.json'
 import { DOC_PAGES } from './doc-pages'
+import { contentOf } from './language-content'
 
 export { DOC_PAGES }
 
@@ -46,7 +47,8 @@ const docContentSchema = z.object({
 /** A page of the documentation in one language. A text may link to another page of it as `[words](/docs/criteria)`. */
 export type DocContent = z.infer<typeof docContentSchema>
 
-const FILES: Readonly<Record<DocPage, Readonly<Record<Locale, unknown>>>> = {
+/** The content files of the languages written here, with English always; French, German and Polish are in `language-content`. */
+const FILES: Readonly<Record<DocPage, Readonly<Partial<Record<Locale, unknown>>> & { readonly en: unknown }>> = {
   'set-up-a-bot': { uk: setUpUk, en: setUpEn, ru: setUpRu },
   criteria: { uk: criteriaUk, en: criteriaEn, ru: criteriaRu },
   template: { uk: templateUk, en: templateEn, ru: templateRu },
@@ -60,7 +62,7 @@ export const parseDocContent = (raw: unknown): DocContent => docContentSchema.pa
 export const isDocPage = (slug: string): slug is DocPage => (DOC_PAGES as readonly string[]).includes(slug)
 
 /** The text of a documentation page in a language. */
-export const docContent = (page: DocPage, locale: Locale): DocContent => parseDocContent(FILES[page][locale])
+export const docContent = (page: DocPage, locale: Locale): DocContent => parseDocContent(contentOf(locale)?.docs[page] ?? FILES[page][locale] ?? FILES[page].en)
 
 /** The pages around one, for the links at its foot: `null` at either end of the order. */
 export function neighbours(page: DocPage): { previous: DocPage | null; next: DocPage | null } {

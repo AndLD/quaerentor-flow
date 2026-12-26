@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { DEFAULT_REVIEW_RULES, REVIEW_AT_END, REVIEW_WAIT_HOURS, reviewRuleProblem } from '@quaerentor/kernel/terms'
 import {
-  BOT_LANGUAGE,
   FIXED_ITEM_KIND,
   MAX_QUERIES_OF_A_TOPIC,
   MAX_SEARCH_QUERY_LENGTH,
@@ -13,6 +12,7 @@ import {
   DESTINATION_MODE,
   SOURCE_KIND
 } from './configuration-terms.js'
+import { offeredLanguageSchema } from './languages.js'
 import { TELEGRAM_ADDRESS } from './telegram-address.js'
 import { fixedItemSchema } from './fixed-item-schema.js'
 import { PUBLIC_FIELDS } from './public-fields.js'
@@ -150,7 +150,7 @@ const configurationShape = {
   description: text.max(2000, 'must be at most 2000 characters'),
   /** The words that the bots library finds the bot by (task 25.1); none by default, so that every stored bot is still read. */
   tags: tagsSchema,
-  language: z.enum(BOT_LANGUAGE),
+  language: offeredLanguageSchema,
   timeZone: timeZoneSchema,
   topics: z.array(topicSchema).min(1, 'must hold at least one topic'),
   include: z.array(includedSchema).min(1, 'must hold at least one topic'),

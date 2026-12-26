@@ -1,6 +1,5 @@
-import { SITE_TEXT_SCOPE, type SiteQuestion, type SiteTextScope } from '@quaerentor/contracts'
+import { SITE_TEXT_SCOPE, type SiteLanguage, type SiteQuestion, type SiteTextScope } from '@quaerentor/contracts'
 import type { TextSection } from '@/components/admin/website/texts-editor'
-import { LOCALES } from '@/i18n/locales'
 import { messages } from '@/i18n/messages'
 import { QUESTIONS } from './pages'
 import { textsOf } from './site-texts'
@@ -42,7 +41,7 @@ export function editableSections(scope: SiteTextScope): readonly TextSection[] {
 /** The questions and answers the web app ships with, the list the editor starts from while an admin has saved none. */
 export function shippedQuestions(): readonly SiteQuestion[] {
   const text = (
-    language: (typeof LOCALES)[number],
+    language: SiteLanguage,
     id: (typeof QUESTIONS)[number],
     part: 'question' | 'answer'
   ): string => messages[language].Landing.questions[id][part]

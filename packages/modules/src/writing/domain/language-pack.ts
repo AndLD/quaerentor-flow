@@ -48,5 +48,30 @@ export const LANGUAGE_PACKS: Readonly<Record<PostLanguage, LanguagePack>> = {
     summaryExample: 'Доллар — 45,21 грн; подать заявление на выплату нужно до 31 декабря.',
     checkNotes: ['What a site adds is, for example, "Читайте нас в Telegram".'],
     takesBotNotes: true
+  },
+  // The packs of the three below are a start: task 26.6 builds the check of each (its letters are English's, so a letter alone tells nothing)
+  [POST_LANGUAGE.French]: {
+    name: 'French',
+    foreignLetter: /\p{Script=Cyrillic}/u,
+    foreignLetterNames: 'any Cyrillic letter',
+    summaryExample: 'Le dollar vaut 45,21 hryvnias ; la demande de versement est ouverte jusqu’au 31 décembre.',
+    checkNotes: ['Write a name or a brand that is in Cyrillic letters in Latin letters.'],
+    takesBotNotes: false
+  },
+  [POST_LANGUAGE.German]: {
+    name: 'German',
+    foreignLetter: /\p{Script=Cyrillic}/u,
+    foreignLetterNames: 'any Cyrillic letter',
+    summaryExample: 'Der Dollar steht bei 45,21 Hrywnja; der Antrag auf die Zahlung ist bis zum 31. Dezember möglich.',
+    checkNotes: ['Write a name or a brand that is in Cyrillic letters in Latin letters.'],
+    takesBotNotes: false
+  },
+  [POST_LANGUAGE.Polish]: {
+    name: 'Polish',
+    foreignLetter: /\p{Script=Cyrillic}/u,
+    foreignLetterNames: 'any Cyrillic letter',
+    summaryExample: 'Dolar kosztuje 45,21 hrywny; wniosek o wypłatę można złożyć do 31 grudnia.',
+    checkNotes: ['Write a name or a brand that is in Cyrillic letters in Latin letters.'],
+    takesBotNotes: false
   }
 }

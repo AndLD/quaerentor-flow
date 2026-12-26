@@ -302,6 +302,7 @@ export {
   type SaveDraft
 } from './bots/bot-draft.js'
 export * from './bots/configuration-terms.js'
+export * from './bots/languages.js'
 export {
   foreignLanguageOf,
   RUSSIAN_ONLY_LETTERS_PATTERN,

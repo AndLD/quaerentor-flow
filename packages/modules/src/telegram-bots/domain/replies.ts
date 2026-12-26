@@ -4,13 +4,15 @@ import type { ReplyLanguage } from './updates.js'
 
 export type BotReply = 'choose' | 'connected' | 'shared' | 'problem'
 
+const ENGLISH: Readonly<Record<BotReply, string>> = {
+  choose: 'Press the button below and choose your channel, or create a new one there.',
+  connected: 'Done: the channel is connected. Go back to the website.',
+  shared: 'Another of your bots already posts to this channel. Go back to the website to confirm or choose another.',
+  problem: 'The channel could not be connected. Go back to the website: it says why.'
+}
+
 const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<BotReply, string>>>> = {
-  en: {
-    choose: 'Press the button below and choose your channel, or create a new one there.',
-    connected: 'Done: the channel is connected. Go back to the website.',
-    shared: 'Another of your bots already posts to this channel. Go back to the website to confirm or choose another.',
-    problem: 'The channel could not be connected. Go back to the website: it says why.'
-  },
+  en: ENGLISH,
   ru: {
     choose: 'Нажмите кнопку ниже и выберите свой канал или создайте новый.',
     connected: 'Готово: канал подключён. Вернитесь на сайт.',
@@ -22,13 +24,25 @@ const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<BotReply, string>>
     connected: 'Готово: канал підключено. Поверніться на сайт.',
     shared: 'У цей канал уже пише інший ваш бот. Поверніться на сайт, щоб підтвердити або вибрати інший.',
     problem: 'Канал не вдалося підключити. Поверніться на сайт: там написано чому.'
-  }
+  },
+  // The three below are English until task 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their line
+  fr: ENGLISH,
+  // de
+  de: ENGLISH,
+  // pl
+  pl: ENGLISH
 }
 
 const BUTTON: Readonly<Record<ReplyLanguage, string>> = {
   en: 'Choose or create a channel',
   uk: 'Вибрати або створити канал',
-  ru: 'Выбрать или создать канал'
+  ru: 'Выбрать или создать канал',
+  // English until 26.2 (fr), 26.3 (de) and 26.4 (pl)
+  fr: 'Choose or create a channel',
+  // de
+  de: 'Choose or create a channel',
+  // pl
+  pl: 'Choose or create a channel'
 }
 
 export const botReplyText = (reply: BotReply, language: ReplyLanguage): string => REPLIES[language][reply]

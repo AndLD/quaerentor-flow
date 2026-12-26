@@ -1,6 +1,6 @@
 import { COVER_COLOR, MAX_TAG_LENGTH } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
-import { BOT_LANGUAGE } from '../bots/configuration-terms.js'
+import { offeredLanguageSchema } from '../bots/languages.js'
 import type { PublicBot } from './bots-library.js'
 
 // The list of the bots library (task 25.3): what a visitor asks of it, and the cards it answers with. A card holds the beginning of what the
@@ -22,7 +22,7 @@ export const LANDING_BOTS = 6
 /** The longest beginning of a description that a card shows, in characters. */
 export const CARD_DESCRIPTION_LENGTH = 160
 
-const language = z.enum(Object.values(BOT_LANGUAGE))
+const language = offeredLanguageSchema
 const coverColor = z.enum(Object.values(COVER_COLOR))
 
 /** What a visitor asks: the words of a search, the tags and the language to keep, the order and the page (from 1). */

@@ -1,6 +1,6 @@
 'use client'
 
-import { LONGEST_SITE_LIST, siteQuestionsSchema, type SiteQuestion } from '@quaerentor/contracts'
+import { LONGEST_SITE_LIST, siteQuestionsSchema, SITE_LANGUAGES, type SiteQuestion, textInLanguage } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -8,7 +8,7 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
 import { Fold } from '@/components/ui/fold'
 import { Textarea } from '@/components/ui/textarea'
-import { LOCALE_NAMES, LOCALES, localeOf } from '@/i18n/locales'
+import { LOCALE_NAMES, localeOf } from '@/i18n/locales'
 import { withoutBlankRussian } from '@/lib/site/in-language'
 import { moved } from './move'
 import { useSiteSave } from './use-site-save'
@@ -17,8 +17,8 @@ const BLANK: SiteQuestion = { question: { uk: '', en: '', ru: '' }, answer: { uk
 
 /** The question of an entry in the admin's language, else the first language that has one: what a folded entry shows of itself. */
 function headline(entry: SiteQuestion, language: string): string {
-  const first = LOCALES.map((locale) => entry.question[locale]?.trim() ?? '').find((text) => text !== '') ?? ''
-  const own = entry.question[localeOf(language)]?.trim() ?? ''
+  const first = SITE_LANGUAGES.map((locale) => entry.question[locale]?.trim() ?? '').find((text) => text !== '') ?? ''
+  const own = textInLanguage(entry.question, localeOf(language))?.trim() ?? ''
   return own === '' ? first : own
 }
 
@@ -142,7 +142,7 @@ export function QuestionsEditor({
             </div>
           }
         >
-          {LOCALES.map((locale) => (
+          {SITE_LANGUAGES.map((locale) => (
             <div key={locale} className="grid gap-2">
               <label className="grid gap-1 text-sm">
                 <span>{t('question', { language: LOCALE_NAMES[locale] })}</span>

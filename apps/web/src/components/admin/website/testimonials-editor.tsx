@@ -1,6 +1,6 @@
 'use client'
 
-import { siteTestimonialsSchema, sitePhotoPathOf, LONGEST_SITE_LIST, type SiteTestimonial } from '@quaerentor/contracts'
+import { siteTestimonialsSchema, SITE_LANGUAGES, sitePhotoPathOf, LONGEST_SITE_LIST, type SiteTestimonial } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -8,7 +8,7 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
+import { LOCALE_NAMES } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
 import { avatarImageOf, NotAnImage } from '@/lib/avatar/avatar-image'
 import { failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
@@ -80,7 +80,7 @@ export function TestimonialsEditor({ saved: stored }: { saved: readonly SiteTest
       {list.map((entry, index) => (
         <fieldset key={index} className="grid gap-2 rounded-lg border p-3">
           <legend className="px-1 text-sm font-medium">{t('number', { number: index + 1 })}</legend>
-          {LOCALES.map((locale) => (
+          {SITE_LANGUAGES.map((locale) => (
             <div key={locale} className="grid gap-2">
               <label className="grid gap-1 text-sm">
                 <span>{t('name', { language: LOCALE_NAMES[locale] })}</span>

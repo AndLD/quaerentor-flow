@@ -1,10 +1,24 @@
 import { NOTIFICATION_KIND as K, type NotificationKind } from '@quaerentor/kernel'
+import { FRENCH_TITLES } from './email-titles-fr.js'
+import { GERMAN_TITLES } from './email-titles-de.js'
+import { POLISH_TITLES } from './email-titles-pl.js'
 
-/** The languages of the emails, as of the website. */
-export type EmailLanguage = 'uk' | 'en' | 'ru'
+/** The languages of the emails, as of the website (the contracts' `BotLanguage`, in the same order). */
+export const EMAIL_LANGUAGES = ['uk', 'en', 'ru', 'fr', 'de', 'pl'] as const
+export type EmailLanguage = (typeof EMAIL_LANGUAGES)[number]
 
-/** What each kind says in an email's subject and first line, in each language (the same words as the website's list). */
-export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLanguage, string>>>> = {
+/** The language of an email for a person whose account says `language`: that one when the emails know it, else English. */
+export const emailLanguageOf = (language: string): EmailLanguage =>
+  EMAIL_LANGUAGES.find((known) => known === language) ?? 'en'
+
+/** The languages whose titles are all written here, kind by kind. */
+type WrittenLanguage = 'uk' | 'en' | 'ru'
+
+/**
+ * What each kind says in an email's subject and first line, in each of the languages written here (the same words as the website's list). The
+ * titles of French, German and Polish are each in a file of their own (`email-titles-fr.ts`, `-de`, `-pl`), written by tasks 26.2, 26.3 and 26.4.
+ */
+export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLanguage, string>>>> = {
   [K.PostPublished]: { en: 'A post is published', uk: 'Допис опубліковано', ru: 'Пост опубликован' },
   [K.RunFailed]: { en: 'A run failed', uk: 'Запуск не вдався', ru: 'Запуск не удался' },
   [K.PostRejected]: {
@@ -363,3 +377,17 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     ru: 'Тревога сервиса миновала'
   }
 }
+
+const TITLES_OF_NEW_LANGUAGES: Readonly<
+  Record<'fr' | 'de' | 'pl', Readonly<Partial<Record<NotificationKind, string>>>>
+> = {
+  fr: FRENCH_TITLES,
+  de: GERMAN_TITLES,
+  pl: POLISH_TITLES
+}
+
+/** The title of a kind in a language of the emails; a kind a new language has no title for yet is in English. */
+export const titleOf = (kind: NotificationKind, language: EmailLanguage): string =>
+  language === 'fr' || language === 'de' || language === 'pl'
+    ? (TITLES_OF_NEW_LANGUAGES[language][kind] ?? TITLES[kind].en)
+    : TITLES[kind][language]
