@@ -1,0 +1,1 @@
+Fixed: an admin's decision on a source of the library (approving it, rejecting it, switching an outlet, editing its name, address or tags) no longer undoes the mark "private" that the source's user sets at the same moment: such a source stays private, with its name and address as they were, and nobody else sees it. The user is told of a decision only once it is made.

@@ -14,7 +14,9 @@ import { appendVersion, holdBot } from '../../bot-versions/index.js'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { usersChoosing } from './users-choosing.js'
+import type { EntryWrite } from '../application/entry-write.js'
 import type { EntryChange, LibraryReviewStore, ReviewedEntry } from '../application/library-review-store.js'
+import { writeVisibility } from './entry-visibility.js'
 
 /** The code of Prisma's error for a unique index that an address would break. */
 const UNIQUE_VIOLATION = 'P2002'
@@ -108,14 +110,13 @@ export class PrismaLibraryReviewStore implements LibraryReviewStore {
     return row === null ? null : ((await this.recordsOf([row]))[0] as ReviewedEntry)
   }
 
-  async setVisibility(id: string, visibility: LibraryVisibility, at: Date): Promise<void> {
-    await this.database.libraryEntry.update({ where: { id }, data: { visibility, reviewedAt: at, updatedAt: at } })
+  setVisibility(id: string, from: LibraryVisibility, to: LibraryVisibility, at: Date): Promise<EntryWrite> {
+    return writeVisibility(this.database, id, from, to, at)
   }
 
-  async change(id: string, { name, address, tags }: EntryChange, at: Date): Promise<'changed' | 'taken'> {
-    const row = await this.database.libraryEntry.findUniqueOrThrow({ where: { id }, select: { kind: true } })
+  async change(id: string, { name, address, tags }: EntryChange, at: Date): Promise<'changed' | 'taken' | 'gone'> {
     try {
-      await this.database.$transaction(async (transaction) => {
+      return await this.database.$transaction(async (transaction) => {
         // The address of an entry is part of what the versions of the bots that use it say (a private feed is stored by it), so a new address is a change of
         // theirs, made by an admin: the bots are held first, in the order of their ids, as every change of a bot's sources holds the bot before the library's
         // rows (I-207)
@@ -129,8 +130,14 @@ export class PrismaLibraryReviewStore implements LibraryReviewStore {
           const bot = await holdBot(transaction, botId)
           if (bot !== null && !bot.deleted) held.push({ botId, bot })
         }
-        await transaction.libraryEntry.update({
-          where: { id },
+        const row = await transaction.libraryEntry.findFirst({
+          where: { id, visibility: { not: LIBRARY_VISIBILITY.Private } },
+          select: { kind: true }
+        })
+        if (row === null) return 'gone'
+        // Written only while the entry is not private, which the database checks again after a write that came first (I-213): a mark set meanwhile stays
+        const { count } = await transaction.libraryEntry.updateMany({
+          where: { id, visibility: { not: LIBRARY_VISIBILITY.Private } },
           data: {
             ...(name !== undefined && { name }),
             ...(tags !== undefined && { tags }),
@@ -146,9 +153,11 @@ export class PrismaLibraryReviewStore implements LibraryReviewStore {
             updatedAt: at
           }
         })
+        if (count === 0) return 'gone'
         for (const { botId, bot } of held) {
           await appendVersion(transaction, botId, bot, { author: VERSION_AUTHOR.Admin, at })
         }
+        return 'changed'
       })
     } catch (error) {
       // The partial unique index keeps one public entry of a kind at an address
@@ -157,6 +166,5 @@ export class PrismaLibraryReviewStore implements LibraryReviewStore {
       }
       throw error
     }
-    return 'changed'
   }
 }

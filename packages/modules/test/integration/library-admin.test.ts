@@ -133,8 +133,16 @@ describe('the outlets in the admin area, in the store', () => {
 
   it('switches an outlet, and finds none of a private one or a feed', async () => {
     const id = await entry(LIBRARY_KIND.Outlet, 'a.example')
-    await store.setVisibility(id, LIBRARY_VISIBILITY.Rejected, at)
+    expect(await store.setVisibility(id, LIBRARY_VISIBILITY.Pending, LIBRARY_VISIBILITY.Rejected, at)).toBe('written')
     expect(await store.find(id)).toMatchObject({ visibility: 'rejected' })
+    // Written only from the state that was read: another state is a change, a private or missing entry is gone
+    expect(await store.setVisibility(id, LIBRARY_VISIBILITY.Pending, LIBRARY_VISIBILITY.Approved, at)).toBe('changed')
+    const mine = await entry(LIBRARY_KIND.Outlet, 'm.example', { visibility: 'private' })
+    expect(await store.setVisibility(mine, LIBRARY_VISIBILITY.Pending, LIBRARY_VISIBILITY.Rejected, at)).toBe('gone')
+    expect(await store.setVisibility(randomUUID(), LIBRARY_VISIBILITY.Pending, LIBRARY_VISIBILITY.Rejected, at)).toBe(
+      'gone'
+    )
+    expect(await database.libraryEntry.findUnique({ where: { id: mine } })).toMatchObject({ visibility: 'private' })
     expect(await database.libraryEntry.findUnique({ where: { id } })).toMatchObject({ reviewedAt: at })
     expect(await store.find(await entry(LIBRARY_KIND.Outlet, 'p.example', { visibility: 'private' }))).toBeNull()
     expect(await store.find(await entry(LIBRARY_KIND.Feed, 'https://a.example/rss'))).toBeNull()
@@ -145,6 +153,17 @@ describe('the outlets in the admin area, in the store', () => {
     const feed = await entry(LIBRARY_KIND.Feed, 'https://a.example/rss')
     await store.chooseFeed(id, feed, at)
     expect(await store.find(id)).toMatchObject({ feed: { id: feed, byHand: true }, missing: null })
+    // An outlet that became private is not written
+    const mine = await entry(LIBRARY_KIND.Outlet, 'm.example', {
+      visibility: 'private',
+      feedMissing: FEED_MISSING.Refused
+    })
+    expect(await store.chooseFeed(mine, feed, at)).toBe(false)
+    expect(await store.takeFeed(mine, at)).toBe(false)
+    expect(await database.libraryEntry.findUnique({ where: { id: mine } })).toMatchObject({
+      feedId: null,
+      feedMissing: FEED_MISSING.Refused
+    })
 
     await store.takeFeed(id, at)
     expect(await store.find(id)).toMatchObject({ feed: null, missing: 'removed' })
