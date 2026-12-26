@@ -1,4 +1,4 @@
-import type { LanguageContent } from './index'
+import type { LanguageContent } from './types'
 
 /** What Polish holds besides its messages; task 26.4 fills it, each part in its own line. What is left out is English. */
 export const POLISH_CONTENT: LanguageContent = {
