@@ -5,21 +5,20 @@
 Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-26, when the owner went on from a new session. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
 read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from `npm run --silent flow-waves -- 6`. Take a line out when it is settled; delete the file when the flow ends.
 
-## To go on from here (2026-12-26, 17:34)
+## To go on from here (2026-12-26, 21:27)
 
 - **The owner's word that governs:** "Continue flow 6 by waves, without asking me, through the cut and release of 0.2.9" (2026-12-26). They approved the merge of the release pull request into `main` by a merge commit once its required checks are green, the tag `v0.2.9`, the deployment with its migrations, and `main` back into `develop`; there is **no stop before the cut** any more. `0.2.9` is complete once 26.7 is merged. After the release: both servers, the first scheduled runs on `0.2.9`, and that the limits count each visitor separately (I-214). **Nothing starts after `0.2.9`.**
-- **What is left:** I-217 and I-218 (row 39, not started), then 26.7 (row 40), then the cut (10e). None of them has a session.
+- **What is left:** 26.7 (row 40), which runs since 21:27 in the session `local_aada840b-4cd9-40ee-9d21-df017eda109c`, then the cut (10e), whose session `local_57b6a3d0-a740-45ad-b49c-4ada019c42ff` is held until "Go:". Both are of account 2. I-217 (#764) and I-218 (#763) are merged.
 - **26.2, 26.3 and 26.4 are merged** (#759, #757, #756), and no worker of account 1 runs. What they left for 26.7: the parity test takes a one-word Latin branch of a `select` for a placeholder (26.2); German on the desktop, and the 360 px pass in all six languages (26.3, 26.4); the line `LANGUAGES_IN_PREVIEW` of the lambda (26.4).
 - **Start new sessions,** Sonnet 5.5 at high effort, permissions auto, a worktree each, `source_branch: "develop"`. A session for a later row is opened on a turn that the owner's message begins, and held until "Go:".
 - **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The owner let account 1 pass the weekly stop of 90%; for account 2 they said nothing.
 - **The brief of each worker:** the unit alone, of step 10d; a fetch and a branch from `origin/develop`; then `AGENTS.md`, the output of `harness flow prompt 6 10d` narrowed to the unit, the section "Notes that every worker's brief carries" below, its own task or issue file, `start-task` (the claim first); done means merged with green checks and recorded; it waits for the checks in the foreground and reports once.
-  - **I-217:** the branch `bugfix/I-217-sources-in-search-fold`. No new words, so it does not wait for the translations and they do not wait for it; it is merged before 26.7.
-  - **I-218:** the branch `bugfix/I-218-private-in-every-version`. No text, no migration; one Opus reviewer reads what the admin's history still tells of a private source. It needs nothing of the others.
   - **26.7:** alone in its row; the logs of 26.1 to 26.6 with what each left open, and the line "For 26.7" below; `finish-phase` after its merge. It holds no key of a real model: what needs one, or a person who reads the languages, is named as not done, for the acceptance (16.9).
-- **A look at production that nobody has made yet,** after 21:15 of 2026-12-26 (Kyiv), by selects and logs only: the service's scheduled runs of 16:00, 20:07 and 21:09, the first on `0.2.8` (their states, errors in the logs of the API and the runner, notices of the kind `admin.bot_unreadable`), and the run of `0.1.1` at 19:00 on its VM (`podman logs news-bot`). The result goes into the log and to the owner.
-- **Worktrees to clear with those of row 39:** `awesome-dijkstra-81394e` (I-205), which a shell still held, `recursing-bassi-e02bb4` (I-216), `sad-kepler-848b2d` (26.2), `quizzical-margulis-8dcd4a` (26.3), `optimistic-cohen-71b9ee` (26.4).
+- **The look at production of the evening of 2026-12-26 is made** (the log, 21:19): the first three runs on `0.2.8` and that of `0.1.1` are published, no errors.
+- **Worktree to clear:** `awesome-dijkstra-81394e` (I-205), which a shell still held at 19:43.
 - **For the note of `0.2.9`, from I-216:** the web and the API are deployed together; an old web against the new API fails on the admin's page of a bot (`configuration.destinations`).
 - **From I-216's review, no issue yet:** the address that an old version shows is I-218, by the owner's word; points 1 to 3 of its log are the host of a private feed alone, and 4, 6 and 7 are the owner's.
+- **From I-218's review, no issue yet, told to the owner on 2026-12-26** ([log](../issues/archived/I-218.log.md)): the admin's history still shows the host of a site found through a private feed, a private site named in `blocked`, `neverAdd` or the domains of Tavily, and the new address of a private feed that was changed. The orchestrator would add them to `0.2.9` as one issue; the owner has not answered, and without their word they stay out.
 
 ## How the owner wants the flow run
 
