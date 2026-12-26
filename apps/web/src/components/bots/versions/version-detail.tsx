@@ -1,4 +1,4 @@
-import { type BotVersionDetail, VERSION_MAKER, type VersionSite } from '@quaerentor/contracts'
+import { type BotVersionDetail, VERSION_MAKER, type VersionAdmin, type VersionSite } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
@@ -14,7 +14,7 @@ function Sites({
 }: {
   title: string
   sites: readonly VersionSite[]
-  runHref: (runId: string) => string
+  runHref: ((runId: string) => string) | null
 }): JSX.Element | null {
   const t = useTranslations('BotVersions')
   if (sites.length === 0) return null
@@ -24,9 +24,9 @@ function Sites({
       <ul className="grid list-disc gap-1 ps-5 text-sm">
         {sites.map(({ kind, address, private: isPrivate, runId }) => (
           <li key={`${kind}:${address}`} className="wrap-anywhere" data-selectable>
-            {address}
-            {isPrivate && <span className="text-muted-foreground"> ({t('private')})</span>}
-            {runId !== null && (
+            {address === '' ? t('privateHidden') : address}
+            {isPrivate && address !== '' && <span className="text-muted-foreground"> ({t('private')})</span>}
+            {runId !== null && runHref !== null && (
               <>
                 {' '}
                 <Link href={runHref(runId)} className="underline">
@@ -41,17 +41,20 @@ function Sites({
   )
 }
 
-/** One version opened (I-204): who made it, and what each place that it changed was and is. A version made by the service names the sites and the run. */
+/** One version opened (I-204): who made it, and what each place that it changed was and is. A version made by the service names the sites and the run. In the admin area (`inAdminArea`) the admin who made one is named, and a private source has no address (I-205). */
 export function VersionDetail({
   version,
   timeZone,
   versionHref,
-  runHref
+  runHref,
+  inAdminArea = false
 }: {
-  version: BotVersionDetail
+  version: BotVersionDetail & { admin?: VersionAdmin | null }
   timeZone: string
   versionHref: (version: number) => string
-  runHref: (runId: string) => string
+  /** None where the reader may not open runs (the admin area, without the permission to see them). */
+  runHref: ((runId: string) => string) | null
+  inAdminArea?: boolean
 }): JSX.Element {
   const t = useTranslations('BotVersions')
   const { time: when } = useZonedTime(timeZone)
@@ -60,7 +63,7 @@ export function VersionDetail({
   return (
     <>
       <SettingsCard title={t('version', { version: version.version })} lead={when(version.at)}>
-        <VersionMaker maker={version.maker} />
+        <VersionMaker maker={version.maker} admin={version.admin} inAdminArea={inAdminArea} />
         {version.maker === VERSION_MAKER.Service && <p className="text-sm">{t('automaticLead')}</p>}
         {version.first && <p className="text-sm">{t('detailFirst')}</p>}
         {version.unreadable && <p className="text-sm text-muted-foreground">{t('unreadable')}</p>}

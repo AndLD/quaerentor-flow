@@ -146,6 +146,8 @@ import {
 } from './admin/signup.js'
 import {
   adminBotDetailSchema,
+  adminBotVersionDetailSchema,
+  adminBotVersionPageSchema,
   adminBotListSchema,
   adminBotSchema,
   adminBotSearchSchema,
@@ -1721,6 +1723,23 @@ export const API_ROUTES = {
     operationId: 'getAdminBot',
     summary: 'A bot with its owner and its newest configuration, read-only; bots.view; 404',
     response: adminBotDetailSchema
+  },
+  searchAdminBotVersions: {
+    method: 'post',
+    path: '/admin/bots/{botId}/versions/search',
+    operationId: 'searchAdminBotVersions',
+    summary:
+      "A page of the versions of any bot's settings, the newest first, as the user's own page has them (I-204), and for a version that an admin made, who made it (I-205: the audit log names the admin, and the user is never told); a source that its user keeps private is told as private, with no address; bots.view; 404",
+    body: botVersionSearchSchema,
+    response: adminBotVersionPageSchema
+  },
+  getAdminBotVersion: {
+    method: 'get',
+    path: '/admin/bots/{botId}/versions/{version}',
+    operationId: 'getAdminBotVersion',
+    summary:
+      "One version of any bot's settings opened to what each place that it changed was before it and is after it, with the admin who made it; no value of a secret, a token or a key, and no address of a private source; bots.view; 404",
+    response: adminBotVersionDetailSchema
   },
   getAdminBotSources: {
     method: 'get',

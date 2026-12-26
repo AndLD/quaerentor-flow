@@ -57,6 +57,13 @@ export function BotPanel({
           <span>{t('runnerGroup', { group: bot.runnerGroup })}</span>
           <span>{t('version', { version: bot.version })}</span>
         </p>
+        <Link
+          href={`/admin/bots/${bot.id}/versions`}
+          className="tap-line w-fit underline underline-offset-4"
+          data-testid="bot-versions-link"
+        >
+          {t('versionsLink')}
+        </Link>
       </SettingsCard>
       {canManage && <ControlsCard bot={bot} />}
       <SettingsCard title={t('configuration')} lead={t('configurationLead')}>

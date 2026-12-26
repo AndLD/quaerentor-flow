@@ -33,6 +33,16 @@ export class AuditLog {
     return this.entries.add({ id: this.newId(), at: this.clock.now(), change, ...action })
   }
 
+  /** The entries of these actions made from `from` to `to`, the oldest first: what tells which admin made a change that a record of it names only by its moment. */
+  between(
+    actions: readonly AuditAction[],
+    from: Date,
+    to: Date,
+    size = AUDIT_PAGE_SIZE
+  ): Promise<readonly AuditRecord[]> {
+    return this.entries.between(actions, from, to, size)
+  }
+
   async search(filter: AuditFilter): Promise<AuditPage> {
     const found = await this.entries.page(filter, AUDIT_PAGE_SIZE + 1)
     const entries = found.slice(0, AUDIT_PAGE_SIZE)
