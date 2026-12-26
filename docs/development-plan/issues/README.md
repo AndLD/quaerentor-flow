@@ -31,5 +31,6 @@ the `Reported:` line of the issue that holds it.
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
-| [I-216](./I-216.md) | The admin's page of a bot is sent the bot's whole settings, the addresses of private feeds with them | Unclassified | C2 | 1 | ⬜ | — |
+| [I-217](./I-217.md) | The public page of a bot: the list "Sources" stands inside the fold "Where it searches" | Unclassified | C2 | 1 | ⬜ | — |
+| [I-218](./I-218.md) | The history of a bot's versions shows an admin the address of a feed that was made private and then removed | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
