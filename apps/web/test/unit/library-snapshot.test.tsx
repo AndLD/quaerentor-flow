@@ -124,6 +124,20 @@ describe('what the library shows of a bot, in the cabinet (I-199)', () => {
     expect(screen.getByTestId('snapshot-waiting').parentElement?.textContent).not.toMatch(/rule|tag of|unpaid/i)
   })
 
+  it('keeps the button, locked with its reason, while an update waits and nothing differs from it any more', () => {
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({}, { differences: [], waitingAt: '2026-12-21T10:00:00.000Z', locked: true })}
+      />
+    )
+
+    expect(screen.getByTestId('update-locked')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Update in the library' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Take back the update' })).toBeEnabled()
+  })
+
   it('takes the update back by the button, shows what the API answered, and frees the button', async () => {
     const asked = stubApi({
       [`DELETE ${SNAPSHOT}`]: () => json(profile({}, { differences: ['tags'], waitingAt: null, locked: false }))

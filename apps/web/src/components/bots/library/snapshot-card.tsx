@@ -34,6 +34,8 @@ export function SnapshotCard({
   if (!profile.published || (snapshot.publicAt === null && snapshot.waitingAt === null)) return null
   const differs = snapshot.differences.length > 0
   const takesBack = snapshot.locked && snapshot.publicAt !== null
+  // The button is there while the bot differs from its snapshot, and while an update waits it stays, locked, whatever differs: it says why it cannot be pressed
+  const offersUpdate = differs || takesBack
   // Who made what waits (I-203): an automatic change, which the checkbox follows or not, or a change by hand, which keeps the automatic ones with it
   const note = snapshot.automatic
     ? profile.autoUpdate
@@ -79,7 +81,7 @@ export function SnapshotCard({
           {t('hiddenRuns', { count: snapshot.hiddenRuns })}
         </p>
       )}
-      {snapshot.locked && differs && (
+      {snapshot.locked && offersUpdate && (
         <p className="text-sm text-muted-foreground" data-testid="update-locked">
           {t('locked')}
         </p>
@@ -89,7 +91,7 @@ export function SnapshotCard({
           {t('reviewRequired')}
         </p>
       )}
-      {differs && (
+      {offersUpdate && (
         <Button
           type="button"
           className="w-fit"
