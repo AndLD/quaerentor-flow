@@ -257,7 +257,8 @@ describe('the intro videos of the landing page (I-166)', () => {
         },
         delete: () => Promise.resolve()
       }
-      function* generated(): Generator<Uint8Array> {
+      async function* generated(): AsyncGenerator<Uint8Array> {
+        await Promise.resolve()
         yield MP4
         for (let sent = MP4.length; sent < total; sent += chunk.length) {
           yield chunk.subarray(0, Math.min(chunk.length, total - sent))
