@@ -1,8 +1,10 @@
+import 'reflect-metadata'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { DATA_REQUEST_REASON, setPreviewLanguages } from '@quaerentor/contracts'
 import { dataRequestDetail } from '../../src/notifications/application/data-request-notice.js'
 import { renderEmail } from '../../src/notifications/application/email-render.js'
 import { titleOf, TITLES } from '../../src/notifications/application/email-titles.js'
+import { TellInChat } from '../../src/service-bot/application/tell-in-chat.js'
 import { reminderText } from '../../src/service-bot/application/reminder-text.js'
 import { LEFT } from '../../src/service-bot/application/setup-stop.js'
 import { replyText } from '../../src/service-bot/domain/replies.js'
@@ -68,5 +70,38 @@ describe('the German texts of the emails and of the two Telegram bots (task 26.3
       expect(text).toContain(`${SITE}/de/app/bots/new`)
       expect(text).not.toMatch(/Your bot|go on here/i)
     }
+  })
+
+  it('tell in the private chat, in German, that a post waits, until when, with no expiry, and still', async () => {
+    const sent: string[] = []
+    const log = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
+    const tell = new TellInChat(
+      {
+        chatOfUser: () => Promise.resolve({ userId: 'u', chatId: '77', name: 'Ann', joinedAt: new Date(0) }),
+        leaveOfTelegram: () => Promise.resolve(true)
+      },
+      {
+        updates: () => Promise.resolve([]),
+        send: (_chatId, text) => {
+          sent.push(text)
+          return Promise.resolve()
+        }
+      },
+      (ids) => Promise.resolve(ids),
+      () => Promise.resolve({ language: 'de', timeZone: 'Europe/Berlin' }),
+      SITE,
+      log
+    )
+    const base = { botId: 'b1', runId: 'r1', botName: 'Energie' }
+    const kind = NOTIFICATION_KIND.PostAwaitsReview
+
+    await tell.handle({ userId: 'u', kind, params: { ...base, until: '2026-12-23T10:00:00.000Z' } })
+    await tell.handle({ userId: 'u', kind, params: base })
+    await tell.handle({ userId: 'u', kind, params: { ...base, reminder: 'true' } })
+
+    expect(sent[0]).toContain('Ein Beitrag von „Energie“ wartet bis 23. Dez. 2026, 11:00 GMT+1 auf Ihre Prüfung')
+    expect(sent[0]).toContain(`${SITE}/de/app/bots/b1/runs/r1`)
+    expect(sent[1]).toContain('wartet auf Ihre Prüfung, so lange es dauert')
+    expect(sent[2]).toContain('wartet noch auf Ihre Prüfung')
   })
 })
