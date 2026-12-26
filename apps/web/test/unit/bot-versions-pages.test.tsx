@@ -130,6 +130,32 @@ describe('the page of one version of a bot', () => {
     )
   })
 
+  it('links the run that found a site, and the version before it', async () => {
+    const RUN = '00000000-0000-4000-8000-0000000000f1'
+    mockGet.mockResolvedValue({
+      data: {
+        ...detail,
+        maker: 'service',
+        sites: {
+          known: true,
+          added: [{ kind: 'outlet', address: 'found.example', private: false, runId: RUN }],
+          removed: []
+        }
+      },
+      response: { status: 200 }
+    })
+    renderIn('en', await VersionPage({ params: params() }))
+
+    expect(screen.getByRole('link', { name: 'The run that found it' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT}/runs/${RUN}`
+    )
+    expect(screen.getByRole('link', { name: 'The version before it: 1' })).toHaveAttribute(
+      'href',
+      `/en/app/bots/${BOT}/versions/1`
+    )
+  })
+
   it.each(['0', 'abc', '2.5', '2147483648', '-1'])('is not there for the version %s', async (version) => {
     await expect(VersionPage({ params: params(version) })).rejects.toThrow('NOT FOUND')
   })
