@@ -36,14 +36,25 @@ const WRITTEN_REASON_WORDS: Readonly<Record<'uk' | 'ru' | 'en', Readonly<Record<
   }
 }
 
+/** Why a guard of the service stopped a data request, in Polish (task 26.4): the website's bell has the same words. */
+const POLISH_REASON_WORDS: Readonly<Record<DataRequestReason, string>> = {
+  [DATA_REQUEST_REASON.NotHttps]: 'adres nie jest HTTPS',
+  [DATA_REQUEST_REASON.ForbiddenAddress]: 'adres jest prywatny lub zarezerwowany',
+  [DATA_REQUEST_REASON.BlockedDomain]: 'domena jest zablokowana',
+  [DATA_REQUEST_REASON.Timeout]: 'trwało dłużej niż 10 sekund',
+  [DATA_REQUEST_REASON.TooLarge]: 'odpowiedź jest za duża',
+  [DATA_REQUEST_REASON.TooManyRedirects]: 'zbyt wiele przekierowań',
+  [DATA_REQUEST_REASON.Status]: 'odpowiedział błędem',
+  [DATA_REQUEST_REASON.NoAnswer]: 'brak użytecznej odpowiedzi'
+}
+
 /** Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own reasons and put them in a const of their own; until then a language says them in English. */
 const REASON_WORDS: Readonly<Record<EmailLanguage, Readonly<Record<DataRequestReason, string>>>> = {
   ...WRITTEN_REASON_WORDS,
   fr: WRITTEN_REASON_WORDS.en,
   // de
   de: WRITTEN_REASON_WORDS.en,
-  // pl
-  pl: WRITTEN_REASON_WORDS.en
+  pl: POLISH_REASON_WORDS
 }
 
 const isReason = (value: unknown): value is DataRequestReason =>
@@ -51,6 +62,11 @@ const isReason = (value: unknown): value is DataRequestReason =>
 
 /** The line that tells how many notices of a day the cap held back. */
 function moreWords(lang: EmailLanguage, count: number, day: string): string {
+  if (lang === 'pl') {
+    const form = new Intl.PluralRules('pl').select(count)
+    const domains = form === 'one' ? 'domenę' : form === 'few' ? 'domeny' : 'domen'
+    return `Zablokowano jeszcze ${String(count)} ${domains} dnia ${day}`
+  }
   if (lang !== 'uk' && lang !== 'ru') {
     // English, and the languages that say it in English until their own words are written (tasks 26.2 to 26.4)
     return `${String(count)} more ${count === 1 ? 'domain was' : 'domains were'} blocked on ${day}`
