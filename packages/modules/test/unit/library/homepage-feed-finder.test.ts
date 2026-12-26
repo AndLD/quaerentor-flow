@@ -1,3 +1,4 @@
+import type { BotLanguage } from '@quaerentor/contracts'
 import type { FeedSearch } from '../../../src/library/application/feed-finder.js'
 import { HomepageFeedFinder } from '../../../src/library/infrastructure/homepage-feed-finder.js'
 import { areTitlesIn } from '../../../src/library/infrastructure/feed-language.js'
@@ -6,10 +7,14 @@ import { FakeWeb, rssOf } from '../../support/search/fake-web.js'
 const SITE = 'https://news.example'
 const UKRAINIAN = ['Її новий міст', 'Ґанок і їжа']
 const RUSSIAN = ['Новый мост', 'Это объявление']
+const FRENCH = ['Le gouvernement annonce une nouvelle loi pour les familles', 'Les prix des billets dans le pays']
+const GERMAN = ['Die Regierung hat ein neues Gesetz beschlossen', 'Der Zug nach Berlin ist nicht gefahren']
+const POLISH = ['Rząd ogłosił nowe przepisy dla rodzin', 'Ceny biletów rosną w całej Polsce']
+const ENGLISH = ['The government says the new law is for families', 'The prices are up and they will rise']
 
 const pagesOf = (pages: Record<string, string | number>): FakeWeb =>
   new FakeWeb(new Map(Object.entries(pages).map(([path, page]) => [`${SITE}${path}`, page])))
-const find = (web: FakeWeb, language: 'uk' | 'en' | 'ru' = 'uk'): Promise<FeedSearch> =>
+const find = (web: FakeWeb, language: BotLanguage = 'uk'): Promise<FeedSearch> =>
   new HomepageFeedFinder(web.requests).find('news.example', language)
 
 describe("the search of an outlet's feed on its site", () => {
@@ -81,6 +86,21 @@ describe("the search of an outlet's feed on its site", () => {
     expect(await find(pagesOf(pages), 'ru')).toEqual({ feedUrl: `${SITE}/ru/rss` })
   })
 
+  it.each([
+    ['fr', FRENCH, 'Rząd ogłosił nowe przepisy dla rodzin'],
+    ['de', GERMAN, 'Le gouvernement annonce une nouvelle loi pour les familles'],
+    ['pl', POLISH, 'Die Regierung hat ein neues Gesetz beschlossen']
+  ] as const)(
+    "prefers a feed in %s for a bot in it: in the site's section of the language, not the English feed that comes first (task 26.6)",
+    async (language, own, other) => {
+      const pages = {
+        '/rss': rssOf('news.example', [...ENGLISH, 'The new bridge is open for all', other]),
+        [`/${language}/rss`]: rssOf('news.example', own)
+      }
+      expect(await find(pagesOf(pages), language)).toEqual({ feedUrl: `${SITE}/${language}/rss` })
+    }
+  )
+
   it('passes over the links of a page that name no feed or no address, and a section that it asked already', async () => {
     const web = pagesOf({
       '/': [
@@ -123,5 +143,32 @@ describe('the language of the titles of a feed', () => {
       false
     ])
     expect(areTitlesIn(['The bridge', '2026'], 'ru')).toBe(false)
+  })
+})
+
+describe('the language of the titles of a feed in French, German or Polish (task 26.6)', () => {
+  const LANGUAGES = { fr: FRENCH, de: GERMAN, pl: POLISH, en: ENGLISH } as const
+
+  it.each(['fr', 'de', 'pl'] as const)(
+    'is told by the common words and the letters of the language: %s',
+    (language) => {
+      for (const [other, titles] of Object.entries(LANGUAGES)) {
+        expect(areTitlesIn(titles, language)).toBe(other === language)
+      }
+      expect(areTitlesIn(UKRAINIAN, language)).toBe(false)
+    }
+  )
+
+  it.each(['fr', 'de', 'pl'] as const)('does not take the titles with no sign for the language: %s', (language) => {
+    expect(areTitlesIn(['Bridge opens in Kyiv', 'Tesla Model Y', '2026'], language)).toBe(false)
+  })
+
+  it('leaves the check of an English bot as it was: any Latin title is English', () => {
+    expect(areTitlesIn(FRENCH, 'en')).toBe(true)
+    expect(areTitlesIn(['Bridge opens in Kyiv'], 'en')).toBe(true)
+  })
+
+  it('takes a feed with a few titles of another language and most of its own for the language', () => {
+    expect(areTitlesIn([...FRENCH, ...FRENCH, ENGLISH[0] ?? ''], 'fr')).toBe(true)
   })
 })

@@ -9,7 +9,7 @@ export const SERVICE_TEXTS: Readonly<Record<BotLanguage, Readonly<Record<Service
   [BOT_LANGUAGE.Ukrainian]: { header: '📰 Головне за {date}', summary: '⚠️ Коротко:' },
   [BOT_LANGUAGE.English]: { header: '📰 Highlights of {date}', summary: '⚠️ In short:' },
   [BOT_LANGUAGE.Russian]: { header: '📰 Главное за {date}', summary: '⚠️ Коротко:' },
-  // Task 26.6 reads the three below again with its pack of each language
+  // The three below were read again with the pack of each language (task 26.6): the date follows ("du 26 décembre", "vom 26. Dezember", "z 26 grudnia")
   [BOT_LANGUAGE.French]: { header: "📰 L'essentiel du {date}", summary: '⚠️ En bref :' },
   [BOT_LANGUAGE.German]: { header: '📰 Das Wichtigste vom {date}', summary: '⚠️ Kurz gesagt:' },
   [BOT_LANGUAGE.Polish]: { header: '📰 Najważniejsze z {date}', summary: '⚠️ W skrócie:' }

@@ -1978,7 +1978,7 @@
     },
     "language": {
       "hint": "Write these texts in {language, select, uk {Ukrainian} ru {Russian} fr {French} de {German} pl {Polish} other {English}}, the language of this bot's posts. We do not translate them.",
-      "caution": "This looks {looks, select, uk {Ukrainian} ru {Russian} en {English} other {Ukrainian or Russian}}, and the bot writes in {language, select, uk {Ukrainian} ru {Russian} fr {French} de {German} pl {Polish} other {English}}."
+      "caution": "This looks {looks, select, uk {Ukrainian} ru {Russian} en {English} fr {French} de {German} pl {Polish} other {Ukrainian or Russian}}, and the bot writes in {language, select, uk {Ukrainian} ru {Russian} fr {French} de {German} pl {Polish} other {English}}."
     },
     "noLive": "None of this bot’s channels is live, so its scheduled runs do not start and “Run now” is refused.",
     "toChannels": "Change that on the channels page",
