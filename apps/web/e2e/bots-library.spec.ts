@@ -204,8 +204,13 @@ for (const language of LANGUAGES) {
       await toggle.click()
       await expect(sources.locator('li').nth(4)).toBeVisible()
       await expect(toggle).toHaveText(fewer, { useInnerText: true })
-      const [lastBox, toggleBox] = [await sources.locator('li').nth(4).boundingBox(), await toggle.boundingBox()]
-      expect(lastBox?.y ?? 0).toBeLessThan(toggleBox?.y ?? 0)
+      // The text that closes the list stands under it once the roll is done (the list is the height of its content only then)
+      await expect
+        .poll(async () => {
+          const [lastBox, toggleBox] = [await sources.locator('li').nth(4).boundingBox(), await toggle.boundingBox()]
+          return (lastBox?.y ?? Infinity) + (lastBox?.height ?? 0) <= (toggleBox?.y ?? 0)
+        })
+        .toBe(true)
       await toggle.click()
       await expect(sources.locator('li').nth(4)).toBeHidden()
       await expect(toggle).toHaveText(/^\+ 2/)
