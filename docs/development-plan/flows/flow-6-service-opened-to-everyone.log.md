@@ -3014,3 +3014,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 16:35 — decision D2: I-216 joins `0.2.9` (step 10d, row 39)
 - **By the owner, on 2026-12-26:** "Add the fix", after the finding of I-205's worker was told to them: the route of a bot's page in the admin area sends the addresses of private feeds
 - **Choice of the orchestrator:** the answer names the fields that the page shows, in place of a filter; 1 SP; in the current row, since it needs nothing of the translations and adds no words. The step holds 53 SP
+
+### 2026-12-26 16:38 — stop: the owner goes on from a new session
+- **By the owner, on 2026-12-26:** "Stop waitings. I want to continue work on second claude account new session"
+- **State:** no worker runs, no pull request is open but the one of this record. Of row 39, I-205, 26.5 and 26.6 are done; I-216, 26.2, 26.3 and 26.4 were not started. The two timers of this session (the start of the four at 17:36, the look at production at 21:24) are cancelled
+- **Held sessions of the orchestrator before,** never released, with no branch of work: I-216 `local_0e74f73d-78fe-41dc-81c0-0de3b5d5e90a`, 26.2 `local_70086636-9ea8-43bf-8972-ff604f3c7c41`, 26.3 `local_6bb5134b-a75c-4cca-896f-09410a7ce6a8`, 26.4 `local_4f34e845-42fd-4cb8-86d9-19674df052aa`, 26.7 `local_3c883b16-1f16-494b-b3b4-2ae05dfbd3ed`. The next orchestrator starts its own
+- **Usage:** account 2, 5-hour 78% (resets 2026-12-26T15:30:00Z) · weekly 59% (resets 2026-12-27T21:00:00Z)
+- **Next step:** I-216, 26.2, 26.3 and 26.4 at once, by the section "To go on from here" of the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)

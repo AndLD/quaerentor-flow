@@ -2,8 +2,20 @@
 
 # Flow 6 — what the next orchestrator needs beside the log
 
-Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-25 for the same reason. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
+Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-26, when the owner went on from a new session. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
 read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from `npm run --silent flow-waves -- 6`. Take a line out when it is settled; delete the file when the flow ends.
+
+## To go on from here (2026-12-26, 16:40)
+
+- **The owner's word that governs:** "Continue flow 6 by waves without asking me until 0.2.9 cut off". What is left of `0.2.9`: I-216, 26.2, 26.3 and 26.4 at once (row 39), then 26.7 (row 40). Then **stop before the cut of `0.2.9`** (10e), which waits for the owner's word that it is complete.
+- **Start new sessions for them,** Sonnet 5.5 at high effort, permissions auto, a worktree each, `source_branch: "develop"`. The sessions held by the orchestrator before are named in the log's last stop entry: they report to that one, so they are not released. Their worktrees may be cleared once the owner has closed them.
+- **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The three translations are 15 SP, about 60 to 75% of a window, so they start in a fresh one.
+- **The brief of each worker:** the unit alone, of step 10d; a fetch and a branch from `origin/develop`; then `AGENTS.md`, the output of `harness flow prompt 6 10d` narrowed to the unit, the section "Notes that every worker's brief carries" below, its own task or issue file, `start-task` (the claim first); done means merged with green checks and recorded; it waits for the checks in the foreground and reports once.
+  - **I-216:** the branch `bugfix/I-216-admin-bot-page`. The answer names the fields that the page shows, filled one by one, and is no filter. No text changes and no migration. One Opus reviewer reads what still reaches an admin's browser through this route or a neighbour of it.
+  - **26.2, 26.3, 26.4:** the log of 26.1 names the places of each language, the glossary (`docs/product/translation-glossary.md`) and the log of I-91 give the pattern. Each fills its own language only, in shared tables too; it translates by itself, part by part, a push for each part, with no outside service. The words that joined later are translated as well: I-166 (`AdminWebsite.videos`, `Errors`, `Landing.intro.play`), I-215 (`PublicBot.settings.sourcesMore`, with the plural forms), I-205, 26.5 (`AdminLanguages`, `AdminNotices.field` and `optionalHint`, `AdminLegal.editor.optionalLanguage`). The language stays hidden: `PREVIEW_LANGUAGES` is 26.7's. The log says that no person has read the translation yet.
+  - **26.7:** alone in its row; the logs of 26.1 to 26.6 with what each left open, and the line "For 26.7" below; `finish-phase` after its merge. It holds no key of a real model: what needs one, or a person who reads the languages, is named as not done, for the acceptance (16.9).
+- **A look at production that nobody has made yet,** after 21:15 of 2026-12-26 (Kyiv), by selects and logs only: the service's scheduled runs of 16:00, 20:07 and 21:09, the first on `0.2.8` (their states, errors in the logs of the API and the runner, notices of the kind `admin.bot_unreadable`), and the run of `0.1.1` at 19:00 on its VM (`podman logs news-bot`). The result goes into the log and to the owner.
+- **A worktree to clear with those of row 39:** `wizardly-hopper-b15b03` (I-215), which a shell still held.
 
 ## How the owner wants the flow run
 
@@ -23,7 +35,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - The units that run at the same time, and that conflicts in shared files are expected: merge `origin/develop`, resolve, `npm ci`, push; never wait for another unit.
 - Node 24 in every shell; first `npm ci`, `npm run generate -w packages/modules`, `npm run build`. The push hook needs Docker and runs every workspace's tests: group the pushes, and never run two full test runs at once.
-- A new migration comes after the newest one on `develop` (`20270102030000_bot_profile_auto_update` on 2026-12-25; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
+- A new migration comes after the newest one on `develop` (`20270102093000_legal_summary_languages` on 2026-12-26; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
 - Prettier runs from the repository's root. `harness plan summary` also rewrites links in three `apps/*/README.md` and may touch `14.4.log.md`: revert that part.
 - A change that touches secrets, sign-in, sessions or permissions is read by one Opus reviewer before its merge. An admin route that changes something is `@Audited`. What a user or an admin sees leaves a fragment in `changelog.d`.
 - Changed pages are checked at 360 px and on the desktop, in the three languages; `apps/web/e2e/phone-width.spec.ts` fails for a new page with no visit in it. The web's typecheck, lint and build make the types of the API client (I-175); `npm run generate:api-client` does it by hand.
@@ -62,7 +74,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **For the note of `0.2.9`, from I-166:** `0.2.8` ignores the document `intro-videos`, and the files under `site-videos/` stay in the bucket; `requestTimeout` is 15 minutes for every route.
 - **For the note of `0.2.9`, from 26.5:** the migration `20270102093000_legal_summary_languages` (one nullable column, which `0.2.8` ignores). `0.2.8` cannot read a site document that has the keys `fr`, `de` or `pl` and shows the shipped words instead; the SQL that takes them out before going back is in the log of 26.5.
 - **For 26.7, from row 39:** once the legal files of the three languages exist, the legal editor would put the old French text into a new version made before the languages are offered (26.5); a quoted English title in a German or French feed (26.6); `bot-latin-languages.spec.ts` skips in the CI until then. **For the owner:** the real model's posts in the three languages, by the command in the log of 26.6, read by a person who knows the language.
-- **For the workers of row 39:** the places of each language are in the log of 26.1; the words of I-166 (`AdminWebsite.videos`, `Errors`, `Landing.intro.play`) and of I-215 are translated too. 26.7 empties `PREVIEW_LANGUAGES` and turns on the preview half of `languages-offered.spec.ts` in the CI. Run lint and `check:boundaries` before a push.
+- **For 26.7, from 26.1:** it empties `PREVIEW_LANGUAGES` and turns on the preview half of `languages-offered.spec.ts` in the CI. Run lint and `check:boundaries` before a push.
 - **Open, from row 38, no issue yet:** the preview of a bot's page in the cabinet cannot be pressed, so "+ N more sources" does not open there (I-215); a version keeps neither the bot's name nor its public page, so its history says only "changed" (I-204; a column of `bot_versions`); I-205 can name the admin of a change only from the audit log; a video that was uploaded and never saved stays in the bucket (I-166); `search-schedule-log.test.ts` failed once under load (I-214).
 - **After the first page views of `0.2.8`:** Umami measures them (I-181); an admin's own words for the social project's page may hide its new texts (I-182).
 
