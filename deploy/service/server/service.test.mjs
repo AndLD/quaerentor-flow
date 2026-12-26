@@ -281,29 +281,44 @@ describe('what service.sh tells the alarm chat', () => {
     const bindOf = () => {
       const [release] = readdirSync(join(folder, 'releases'))
       const stack = readFileSync(join(folder, 'releases', release, 'stack.env'), 'utf8')
-      return [/^HTTP_BIND='(.*)'$/m, /^HTTPS_BIND='(.*)'$/m].map((pattern) => stack.match(pattern)?.[1])
+      assert.doesNotMatch(stack, /^HTTPS?_BIND=/m)
+      return stack.match(/^CADDY_BIND='(.*)'$/m)?.[1]
     }
 
-    it('is every address on a server, which the rehearsal variable does not reach', () => {
+    it('is every address, IPv4 and IPv6, on a server, which the rehearsal variables do not reach', () => {
       assert.equal(deploy(FIRST).status, 0)
-      assert.deepEqual(bindOf(), ['0.0.0.0', '0.0.0.0'])
+      assert.equal(bindOf(), '')
     })
 
-    it('stays every address for any value of the rehearsal variable but 1', () => {
+    it('stays every address for any value of the rehearsal variables but 1', () => {
       env.SERVICE_REHEARSAL_LOOPBACK = 'yes'
+      env.SERVICE_REHEARSAL_IPV6 = 'yes'
       assert.equal(deploy(FIRST).status, 0)
-      assert.deepEqual(bindOf(), ['0.0.0.0', '0.0.0.0'])
+      assert.equal(bindOf(), '')
+    })
+
+    it('stays every address when only the rehearsal variable of IPv6 is set', () => {
+      env.SERVICE_REHEARSAL_IPV6 = '1'
+      assert.equal(deploy(FIRST).status, 0)
+      assert.equal(bindOf(), '')
     })
 
     it("is this machine's own address in the rehearsal, which a runner's listener on 127.0.0.2:443 cannot block", () => {
       env.SERVICE_REHEARSAL_LOOPBACK = '1'
       assert.equal(deploy(FIRST).status, 0)
-      assert.deepEqual(bindOf(), ['127.0.0.1', '127.0.0.1'])
+      assert.equal(bindOf(), '127.0.0.1')
+    })
+
+    it("is the machine's own IPv4 and IPv6 address in a rehearsal on a runner that has the second (I-214)", () => {
+      env.SERVICE_REHEARSAL_LOOPBACK = '1'
+      env.SERVICE_REHEARSAL_IPV6 = '1'
+      assert.equal(deploy(FIRST).status, 0)
+      assert.equal(bindOf(), '127.0.0.1 [::1]')
     })
 
     it('is this machine alone for a server that stands by', () => {
       assert.equal(deploy(FIRST, '--standby').status, 0)
-      assert.deepEqual(bindOf(), ['127.0.0.1', '127.0.0.1'])
+      assert.equal(bindOf(), '127.0.0.1')
     })
   })
 
