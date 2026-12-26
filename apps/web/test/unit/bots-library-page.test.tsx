@@ -126,7 +126,7 @@ describe('the page of the bots library (task 25.3)', () => {
     // The search and the title stay over the whole width, outside of the sidebar and the cards
     expect(sidebar).not.toContainElement(screen.getByRole('search'))
     expect(sidebar).not.toContainElement(screen.getByRole('heading', { level: 1 }))
-    expect(sidebar).not.toContainElement(screen.getAllByTestId('bot-card')[0])
+    expect(sidebar).not.toContainElement(screen.getAllByTestId('bot-card')[0] as HTMLElement)
     // Folded at first, a native details, so that it works with no script
     expect(folded.tagName).toBe('DETAILS')
     expect(folded).not.toHaveAttribute('open')
