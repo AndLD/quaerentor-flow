@@ -2917,3 +2917,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 11:46 — decision D2: I-215 joins `0.2.9` (step 10d, row 38)
 - **By the owner, on 2026-12-26:** the text "Bots library" beside the icon in the header of the cabinet and the admin area; the order, the language and the tags of the library in a sidebar; three sources on a bot's page and the rest behind "+ N"
 - **Choice of the orchestrator:** one issue of 3 SP for the three, which are small and of one part of the web; in the current row, so that its words are there before the translations of row 39; in the admin's preview the whole list is open, since an update is approved by it. The step holds 52 SP
+
+### 2026-12-26 11:48 — step 10d started
+- **Unit:** I-215
+- **Executor:** session · **Worker:** `local_d080c080-0ea6-4011-8b76-704219279793` (f6-r38-i-215) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+- **Gate:** GO, 1 of 1 fits. **Usage before:** 5-hour 58% (resets 2026-12-26T10:30:00Z) · weekly 46% (resets 2026-12-27T21:00:00Z)
