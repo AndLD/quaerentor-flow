@@ -36,6 +36,18 @@ const WRITTEN_REASON_WORDS: Readonly<Record<'uk' | 'ru' | 'en', Readonly<Record<
   }
 }
 
+/** Why a data request was stopped, in German (task 26.3): the website's bell has the same words. */
+const GERMAN_REASON_WORDS: Readonly<Record<DataRequestReason, string>> = {
+  [DATA_REQUEST_REASON.NotHttps]: 'die Adresse ist nicht HTTPS',
+  [DATA_REQUEST_REASON.ForbiddenAddress]: 'die Adresse ist privat oder reserviert',
+  [DATA_REQUEST_REASON.BlockedDomain]: 'die Domain ist gesperrt',
+  [DATA_REQUEST_REASON.Timeout]: 'dauerte länger als 10 Sekunden',
+  [DATA_REQUEST_REASON.TooLarge]: 'die Antwort ist zu groß',
+  [DATA_REQUEST_REASON.TooManyRedirects]: 'zu viele Weiterleitungen',
+  [DATA_REQUEST_REASON.Status]: 'mit einem Fehler geantwortet',
+  [DATA_REQUEST_REASON.NoAnswer]: 'keine brauchbare Antwort'
+}
+
 /** Why a guard stopped a data request, in French (task 26.2): the website's bell has the same words. */
 const FRENCH_REASON_WORDS: Readonly<Record<DataRequestReason, string>> = {
   [DATA_REQUEST_REASON.NotHttps]: 'l’adresse n’est pas en HTTPS',
@@ -65,7 +77,7 @@ const REASON_WORDS: Readonly<Record<EmailLanguage, Readonly<Record<DataRequestRe
   ...WRITTEN_REASON_WORDS,
   fr: FRENCH_REASON_WORDS,
   // de
-  de: WRITTEN_REASON_WORDS.en,
+  de: GERMAN_REASON_WORDS,
   pl: POLISH_REASON_WORDS
 }
 
@@ -74,6 +86,8 @@ const isReason = (value: unknown): value is DataRequestReason =>
 
 /** The line that tells how many notices of a day the cap held back. */
 function moreWords(lang: EmailLanguage, count: number, day: string): string {
+  if (lang === 'de')
+    return `${String(count)} weitere ${count === 1 ? 'Domain wurde' : 'Domains wurden'} am ${day} gesperrt`
   if (lang === 'fr') {
     const form = new Intl.PluralRules('fr').select(count)
     return `${String(count)} ${form === 'one' ? 'autre domaine a été bloqué' : 'autres domaines ont été bloqués'} le ${day}`

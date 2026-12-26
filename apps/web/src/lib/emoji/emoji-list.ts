@@ -57,7 +57,7 @@ export function loadEmojiGroups(locale: Locale): Promise<readonly EmojiGroup[]> 
   return request
 }
 
-/** The letters of Polish that a keyboard without them types as their plain ones: "żółw" is found by "zolw". */
+/** The letters of Polish that a keyboard without them types as their plain ones: "żółw" is found by "zolw" (the "ł" has no mark to take off). */
 const POLISH_PLAIN: Readonly<Record<string, string>> = {
   ą: 'a',
   ć: 'c',
@@ -78,6 +78,7 @@ const plain = (text: string): string =>
   text
     .toLocaleLowerCase()
     .replaceAll('ё', 'е')
+    .replaceAll('ß', 'ss')
     .replace(/[ąćęłńóśźż]/g, (letter) => POLISH_PLAIN[letter] ?? letter)
     .normalize('NFD')
     .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')

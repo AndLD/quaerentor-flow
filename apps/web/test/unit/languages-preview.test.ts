@@ -58,13 +58,15 @@ describe('the languages in preview (task 26.1)', () => {
     expect(await visit('/', { 'accept-language': 'en', cookie: 'NEXT_LOCALE=pl' })).toBe('http://localhost:3000/pl')
   })
 
-  it('have texts in English until their own are written: a text that a language lacks is English, and one it has is its own', () => {
-    const german = messages.messages.de
+  it('have their own words, with every key of English, now that French, German and Polish are written (tasks 26.2 to 26.4)', () => {
     const english = messages.messages.en
-    expect(german.Common.languageSwitch).toBe(english.Common.languageSwitch)
-    expect(Object.keys(german)).toEqual(Object.keys(english))
-    // French is written (task 26.2): its own words, with every key of English
-    expect(messages.messages.fr.Common.languageSwitch).toBe('Langue')
-    expect(Object.keys(messages.messages.fr)).toEqual(Object.keys(english))
+    for (const [locale, word] of [
+      ['fr', 'Langue'],
+      ['de', 'Sprache'],
+      ['pl', 'Język']
+    ] as const) {
+      expect(messages.messages[locale].Common.languageSwitch).toBe(word)
+      expect(Object.keys(messages.messages[locale])).toEqual(Object.keys(english))
+    }
   })
 })

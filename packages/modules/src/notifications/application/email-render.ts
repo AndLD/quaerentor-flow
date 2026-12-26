@@ -74,6 +74,27 @@ const WRITTEN = {
   }
 }
 
+/** The words of the German emails (task 26.3), the same as the website's German texts. */
+const GERMAN_WORDS: (typeof WRITTEN)['en'] = {
+  approval: 'Sie wurden eingelassen',
+  approvalBody: 'Ein Admin hat Ihr Konto freigegeben. Sie können sich jetzt anmelden.',
+  open: 'Den Dienst öffnen',
+  openPost: 'Den Beitrag öffnen',
+  openBot: 'Die öffentliche Seite des Bots öffnen',
+  openLanding: 'Die Startseite öffnen',
+  openAdminBot: 'Den Bot in der Bot-Bibliothek des Admin-Bereichs öffnen',
+  settings: 'Benachrichtigungen wählen',
+  from: (time: string): string => `Ab ${time}`,
+  expectedEnd: (time: string): string => `voraussichtliches Ende ${time}`,
+  documents: { terms: 'Nutzungsbedingungen', privacy: 'Datenschutzerklärung', cookies: 'Cookie-Hinweis' },
+  unsubscribe: 'Die E-Mails dieser Gruppe beenden',
+  waits: (hours: string): string =>
+    `Der Beitrag wartet ${hours} Stunden; danach gilt die Regel des Bots für das Ende der Wartezeit.`,
+  waitsNoEnd: 'Der Beitrag wartet, bis Sie ihn veröffentlichen oder verwerfen.',
+  stillWaits: 'Der Beitrag wartet noch auf Ihre Prüfung: Veröffentlichen oder verwerfen Sie ihn.',
+  stillWaitsTitle: 'Der Beitrag wartet noch auf Ihre Prüfung'
+}
+
 /** The words of the emails in French (task 26.2): «vous», and a narrow no-break space before `;`. */
 const FRENCH_WORDS: (typeof WRITTEN)['en'] = {
   approval: 'Vous êtes admis dans le service',
@@ -127,7 +148,7 @@ const WORDS: Readonly<Record<EmailLanguage, (typeof WRITTEN)['en']>> = {
   ...WRITTEN,
   fr: FRENCH_WORDS,
   // de
-  de: WRITTEN.en,
+  de: GERMAN_WORDS,
   pl: POLISH_WORDS
 }
 

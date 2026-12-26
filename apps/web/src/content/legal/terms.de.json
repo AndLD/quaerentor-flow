@@ -1,0 +1,101 @@
+{
+  "version": "2026-12-25",
+  "title": "Nutzungsbedingungen",
+  "lead": "Dies ist eine Übersetzung. Weichen die Fassungen voneinander ab, gilt die ukrainische. Diese Bedingungen gelten zwischen Ihnen und dem Eigentümer von Quaerentor Flow, einer Privatperson, die oben auf dieser Seite genannt ist. Mit der Registrierung akzeptieren Sie sie.",
+  "sections": [
+    {
+      "heading": "1. Was der Dienst ist",
+      "paragraphs": [
+        "Quaerentor Flow durchsucht das Web nach dem, was die Themen Ihres Bots verlangen, wählt aus, was einen Beitrag wert ist, lässt ein Sprachmodell den Beitrag schreiben und veröffentlicht ihn in Ihren eigenen Telegram-Kanälen über Ihre eigenen Telegram-Bots. Es ist ein früher Dienst: Er ändert sich, er kann für Wartungsarbeiten anhalten, und derzeit wird nichts berechnet."
+      ]
+    },
+    {
+      "heading": "2. Ihr Konto",
+      "items": [
+        "Sie registrieren sich mit einer E-Mail-Adresse und einem Passwort oder mit Google. Behalten Sie Ihre Anmeldedaten für sich; Sie sind für das verantwortlich, was über Ihr Konto getan wird.",
+        "Der Dienst ist für Erwachsene gedacht. Der Schlüssel des Modells von Google, den Sie mitbringen, muss von einem Erwachsenen erstellt worden sein, wie es die Bedingungen von Google verlangen.",
+        "Sie können Ihr Konto jederzeit in seinen Einstellungen beenden; seine Daten werden nach 30 Tagen gelöscht (siehe die Datenschutzerklärung).",
+        "Wir können ein Konto sperren, seine Bots anhalten oder einen Beitrag zurücknehmen, wenn das nötig ist, um Missbrauch zu stoppen, den Dienst sicher zu halten oder dem Gesetz zu folgen."
+      ]
+    },
+    {
+      "heading": "3. Was Sie veröffentlichen",
+      "paragraphs": [
+        "Ein Bot veröffentlicht in Ihren Kanälen, in Ihrem Namen, nach Ihren Einstellungen. Sie sind der Herausgeber jedes Beitrags und verantworten ihn."
+      ],
+      "items": [
+        "Veröffentlichen Sie nichts Rechtswidriges, nichts, was einer Person schadet oder sie belästigt, und nichts, was Rechte anderer verletzt, das Urheberrecht eingeschlossen.",
+        "Halten Sie sich an die Bedingungen von Telegram und der anderen Dienste, die Sie verbinden.",
+        "Beiträge werden von einem Sprachmodell aus dem geschrieben, was die Suche gefunden hat: Sie können falsch, unvollständig oder schlecht formuliert sein. Lesen Sie sie oder schalten Sie die Prüfung vor der Veröffentlichung ein, so oft das Thema es erfordert.",
+        "Ein bereits veröffentlichter Beitrag bleibt in Ihrem Kanal, bis Sie ihn entfernen oder bis ihn die Aufbewahrungsdauer des Bots entfernt."
+      ]
+    },
+    {
+      "heading": "4. Die Bot-Bibliothek",
+      "paragraphs": [
+        "Einen Bot in der Bot-Bibliothek zu zeigen, ist Ihre Entscheidung. Es ist für jeden Bot aus, bis Sie es einschalten, und Sie können es jederzeit ausschalten: Der Bot verlässt die Bibliothek dann sofort."
+      ],
+      "items": [
+        "Mit dem Veröffentlichen eines Bots erlauben Sie allen, mit oder ohne Konto, ihn so zu sehen, wie die Bibliothek ihn zeigt: seinen Namen, seine Tags, seine Beschreibung und seine Sprache, seine Bilder und jede Einstellung des Bots, so wie Sie sie eingegeben haben: seine Themen, Wörter und Suchanfragen, die Wörter, die er auslässt, seine Hinweise an das Modell, seinen Zeitplan, seinen Rückblick, seine Limits und seine Aufbewahrung, die Zeilen seiner Beitragsvorlagen (die Anweisungen und die Ersatzzeile einer Fußzeile, die ein Modell ebenfalls schreibt) mit der Adresse ihrer Medien, seine festen Funde mit ihren Datenabfragen (die Adresse, die Parameter, die Header und den Body) und die Namen der Geheimnisse, die sie nutzen, mit den Hosts, an die ihre Werte gehen, die Quellen seiner Suche, die Tage seiner Veröffentlichung und seines letzten Laufs, die Quellen der Bibliothek, die er liest, wie vielen Personen er gefallen hat, und seine letzten Beiträge so, wie Ihr Kanal sie bekommen hat. Die Beiträge eines privaten Kanals und die vor Ihrer Veröffentlichung gesendeten werden ebenfalls angezeigt. Die Bibliothek zeigt keinen Wert eines Geheimnisses, Schlüssels oder Tokens, keinen Kanal und keinen Chat (ein Name oder ein Link eines Ihrer eigenen Kanäle in einem Text wird entfernt), keine Quelle, die Sie als privat markiert haben, nichts von der Prüfung vor der Veröffentlichung und keine E-Mail-Adresse. Was Sie eingegeben haben, wird so angezeigt, wie Sie es eingegeben haben: Es wird nicht nach einem Schlüssel, einer E-Mail-Adresse oder einer Adresse gesucht, halten Sie also jeden Schlüssel in einem Geheimnis des Bots und geben Sie keine personenbezogenen Daten in einem Text an.",
+        "Was die Bibliothek zeigt, ist eine Kopie des Bots, die beim Veröffentlichen erstellt und nur erneut erstellt wird, wenn Sie „In der Bibliothek aktualisieren“ drücken: Eine spätere Änderung des Bots, seines Namens, seiner Beschreibung oder seiner Bilder wird erst angezeigt, wenn Sie es drücken, und ein Admin kann die Aktualisierung zuerst lesen, wenn der Dienst das verlangt. Den Bot herausnehmen, anonym oder namentlich sein und den Verlauf seiner Läufe verbergen gilt sofort. Seine letzten Beiträge werden nur angezeigt, wenn sie mit Einstellungen erstellt wurden, die Sie veröffentlicht haben, und sind als aus einer früheren Fassung gekennzeichnet, wenn sie mit einer früheren Kopie erstellt wurden; Sie können den ganzen Verlauf verbergen.",
+        "Mit dem Veröffentlichen eines Bots erlauben Sie jedem Nutzer, ihn zu kopieren. Eine Kopie hat alles, was die Bibliothek zeigt, so wie Sie es eingegeben haben, und gehört demjenigen, der sie erstellt hat; sie hat keinen der Werte Ihrer Geheimnisse, keinen Ihrer Kanäle, keine Ihrer privaten Quellen und nichts von Ihrem Verlauf, und die Person, die sie kopiert, erfährt, an welchen Host jedes Geheimnis geht, bevor sie einen Wert angibt. Eine Kopie, die schon erstellt wurde, bleibt bestehen, wenn Sie den Bot aus der Bibliothek nehmen, löschen oder Ihr Konto löschen; sie nennt Sie nicht, und Sie können sie nicht zurückrufen.",
+        "Die Bibliothek nennt Sie mit dem Namen und dem Bild Ihres Profils, es sei denn, Sie wählen, den Bot anonym zu veröffentlichen, was Sie jederzeit ändern können. Niemandem wird angezeigt, wem ein Bot gefallen hat oder wer ihn kopiert hat. Die Admins des Dienstes sehen, wer einen Bot erstellt hat und wie viele Kopien er hat.",
+        "Veröffentlichen Sie nur, was Sie veröffentlichen dürfen: Ihre eigenen Worte und Bilder, die Sie verwenden dürfen. Veröffentlichen Sie nichts Rechtswidriges, nichts, was einer Person schadet oder sie belästigt, nichts, was Rechte anderer verletzt, keine personenbezogenen Daten anderer Personen, keinen Schlüssel, kein Token und keinen Link, der ein Geheimnis trägt, und nichts, was sich als eine andere Person oder ein anderer Dienst ausgibt.",
+        "Ein Admin kann einen Bot lesen, bevor er in der Bibliothek erscheint, wenn der Dienst diese Prüfung verlangt, und kann einen Bot sperren oder einem Konto das Recht zu veröffentlichen entziehen, um Missbrauch zu stoppen, den Dienst sicher zu halten oder dem Gesetz zu folgen. Sie erfahren den Grund. Ein gesperrter Bot arbeitet in Ihren Kanälen weiter; er wird nur anderen nicht gezeigt.",
+        "Um einen Bot der Bibliothek zu melden, nutzen Sie den Link auf seiner Seite oder schreiben Sie dem Eigentümer an die E-Mail-Adresse oben auf dieser Seite."
+      ]
+    },
+    {
+      "heading": "5. Die Seiten, aus denen Ihre Bots sammeln",
+      "paragraphs": [
+        "Ihr Bot liest die Quellen, die Sie gewählt haben. Sie verantworten die Bedingungen dieser Seiten. Der Dienst umgeht keine Seite, die eine Website nicht ausliefern will, und er bewahrt von einer Seite nicht mehr auf, als ein Beitrag braucht: Titel, kurze Auszüge und Links."
+      ]
+    },
+    {
+      "heading": "6. Ihre eigenen Schlüssel",
+      "items": [
+        "Ein Bot bei der Arbeit läuft mit Ihren eigenen Schlüsseln: dem des Modells (Gemini von Google), dem der Suche, wo Sie eine nutzen, und dem Ihres Telegram-Bots. Sie bezahlen diese Dienste selbst und halten sich an ihre Bedingungen. Lässt ein Admin Ihre Bots mit den Schlüsseln des Dienstes arbeiten, nutzen das Modell und die Suche dann die Schlüssel des Dienstes, und die Regeln des Testmodus zu dem, was Sie in den Themen schreiben, gelten für sie.",
+        "Der Dienst bewahrt Ihre Schlüssel verschlüsselt auf, zeigt nur ihre letzten vier Zeichen und öffnet sie nur, um die Aufrufe Ihres Bots auszuführen. Verlieren Sie einen Schlüssel, erstellen Sie bei seinem Anbieter einen neuen und geben Sie ihn erneut ein."
+      ]
+    },
+    {
+      "heading": "7. Der Testmodus",
+      "paragraphs": [
+        "Damit Sie einen echten Beitrag sehen können, bevor Sie einen Schlüssel mitbringen, lässt der Dienst ein neues Konto einige Testläufe mit den eigenen Schlüsseln des Dienstes durchführen. Der Beitrag wird auf der Seite angezeigt und, wenn Sie ihn verbinden, in Ihrem privaten Chat mit dem Telegram-Bot des Dienstes."
+      ],
+      "items": [
+        "Testläufe sind begrenzt, pro Konto, pro Tag und für den ganzen Dienst; die Seite sagt Ihnen, welches Limit Sie erreicht haben. Ein Testlauf ist kein Lauf Ihres Tarifs.",
+        "Was Sie in den Themen eines Testlaufs schreiben, geht mit dem Schlüssel des Dienstes an das Modell von Google. Im unbezahlten Dienst von Google können Menschen lesen, was gesendet wird, daher geben Sie in den Themen keine personenbezogenen Daten an.",
+        "Der Testmodus wird im Europäischen Wirtschaftsraum, in der Schweiz und im Vereinigten Königreich nicht angeboten. Sie sagen vor Ihrem ersten Testlauf einmal, dass Sie dort nicht leben.",
+        "Die Gemini-Bedingungen von Google verlangen von Nutzern im Europäischen Wirtschaftsraum, in der Schweiz und im Vereinigten Königreich den Schlüssel eines bezahlten Projekts, auch für ihren eigenen Bot. Wenn Sie dort leben und Ihren eigenen Schlüssel mitbringen, verwenden Sie den Schlüssel eines bezahlten Projekts. Der Dienst kann einen kostenlosen Schlüssel nicht von einem bezahlten unterscheiden und sperrt keinen, daher ist die Einhaltung der Bedingungen von Google Ihre Sache.",
+        "Der Dienst kann den Testmodus jederzeit schließen, für alle oder für ein Konto."
+      ]
+    },
+    {
+      "heading": "8. Tarife und Zahlung",
+      "paragraphs": [
+        "Der Dienst hat Tarife mit Limits für Bots, Themen und Läufe. Heute wird keine Zahlung erhoben. Wenn kostenpflichtige Tarife beginnen, werden die Preise und die Bedingungen von Zahlung und Erstattung veröffentlicht und Ihnen vorher mitgeteilt, und es wird nichts ohne Ihr Zutun berechnet."
+      ]
+    },
+    {
+      "heading": "9. Was der Dienst nicht verspricht",
+      "items": [
+        "Der Dienst wird so angeboten, wie er ist. Er hängt von Diensten anderer ab (Telegram, Google, einem Suchdienst, einem Hoster), die ausfallen, sich ändern oder einen Aufruf ablehnen können; dann kann ein Lauf oder ein Beitrag verspätet, falsch oder nicht vorhanden sein.",
+        "Wir versprechen nicht, dass ein Beitrag wahr, vollständig oder für Ihren Zweck geeignet ist.",
+        "Soweit das Gesetz es erlaubt, haftet der Eigentümer nicht für Verluste aus der Nutzung des Dienstes oder aus seinem Stillstand, außer für das, was das Gesetz nicht ausschließen lässt. Diese Bedingungen nehmen Ihnen keines der Rechte, die Ihnen das zwingende Recht Ihres Landes als Verbraucher gibt."
+      ]
+    },
+    {
+      "heading": "10. Änderungen dieser Bedingungen",
+      "paragraphs": [
+        "Eine neue Fassung dieser Bedingungen oder der Datenschutzerklärung erhält ein neues Datum. Sie werden informiert, wann sie in Kraft tritt, und gebeten, sie zu akzeptieren, bevor Sie fortfahren. Wir bewahren auf, welche Fassung Sie akzeptiert haben und wann."
+      ]
+    },
+    {
+      "heading": "11. Recht und Kontakt",
+      "paragraphs": [
+        "Auf diese Bedingungen findet das Recht der Ukraine Anwendung. Schreiben Sie dem Eigentümer an die E-Mail-Adresse oben auf dieser Seite, wenn Sie Fragen dazu haben."
+      ]
+    }
+  ]
+}

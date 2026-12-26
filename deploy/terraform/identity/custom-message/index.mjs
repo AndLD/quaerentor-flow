@@ -1,5 +1,5 @@
 // The custom-message trigger of the user pool (record 0005): writes the email of a code in the language the person signed up in (Ukrainian, English or Russian), Ukrainian
-// when it is another or none, French in French (task 26.2) and Polish in Polish (task 26.4), but English for German until task 26.3 writes theirs in `TEXTS`. Cognito puts the code in the place of `codeParameter`.
+// when it is another or none; French, German and Polish each have their own words (tasks 26.2, 26.3 and 26.4). Cognito puts the code in the place of `codeParameter`.
 
 const SERVICE = 'Quaerentor Flow'
 
@@ -69,6 +69,23 @@ const TEXTS = {
         `Ваш код для нового адреса: <b>${code}</b>. Если вы его не меняли, просто проигнорируйте это письмо.`
     }
   },
+  de: {
+    confirm: {
+      subject: `${SERVICE}: E-Mail-Adresse bestätigen`,
+      message: (code) =>
+        `Ihr Bestätigungscode lautet <b>${code}</b>. Wenn Sie sich nicht registriert haben, ignorieren Sie diese E-Mail einfach.`
+    },
+    reset: {
+      subject: `${SERVICE}: ein neues Passwort`,
+      message: (code) =>
+        `Ihr Code für ein neues Passwort lautet <b>${code}</b>. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail einfach.`
+    },
+    email: {
+      subject: `${SERVICE}: neue E-Mail-Adresse bestätigen`,
+      message: (code) =>
+        `Ihr Code für die neue Adresse lautet <b>${code}</b>. Wenn Sie sie nicht geändert haben, ignorieren Sie diese E-Mail einfach.`
+    }
+  },
   pl: {
     confirm: {
       subject: `${SERVICE}: potwierdź e-mail`,
@@ -88,9 +105,6 @@ const TEXTS = {
   }
 }
 
-/** The languages of the website whose texts of the codes are not written yet: a person of one reads English, not Ukrainian. */
-const LANGUAGES_IN_PREVIEW = ['de']
-
 const TEXT_OF_TRIGGER = {
   CustomMessage_SignUp: 'confirm',
   CustomMessage_ResendCode: 'confirm',
@@ -104,7 +118,7 @@ export async function handler(event) {
   const text = TEXT_OF_TRIGGER[event.triggerSource]
   const locale = event.request.userAttributes.locale
   if (text !== undefined) {
-    const { subject, message } = (TEXTS[locale] ?? (LANGUAGES_IN_PREVIEW.includes(locale) ? TEXTS.en : TEXTS.uk))[text]
+    const { subject, message } = (TEXTS[locale] ?? TEXTS.uk)[text]
     event.response.emailSubject = subject
     event.response.emailMessage = message(event.request.codeParameter)
   }

@@ -52,6 +52,16 @@ const WRITTEN = {
   }
 } as const
 
+/** The notice in German (task 26.3). */
+const GERMAN_WORDS: (typeof WRITTEN)['en'] = {
+  awaits: (bot: string, until: string, link: string): string =>
+    `Ein Beitrag von „${bot}“ wartet bis ${until} auf Ihre Prüfung. Öffnen Sie ihn, um ihn zu lesen, zu ändern, zu veröffentlichen oder zu verwerfen: ${link}`,
+  awaitsNoEnd: (bot: string, link: string): string =>
+    `Ein Beitrag von „${bot}“ wartet auf Ihre Prüfung, so lange es dauert. Öffnen Sie ihn, um ihn zu lesen, zu ändern, zu veröffentlichen oder zu verwerfen: ${link}`,
+  stillWaits: (bot: string, link: string): string =>
+    `Ein Beitrag von „${bot}“ wartet noch auf Ihre Prüfung. Öffnen Sie ihn, um ihn zu veröffentlichen oder zu verwerfen: ${link}`
+}
+
 /** What the service's Telegram bot tells of a post that waits for review, in French (task 26.2). */
 const FRENCH: (typeof WRITTEN)['en'] = {
   awaits: (bot: string, until: string, link: string): string =>
@@ -77,7 +87,7 @@ const WORDS: Readonly<Record<ReplyLanguage, (typeof WRITTEN)['en']>> = {
   ...WRITTEN,
   fr: FRENCH,
   // de
-  de: WRITTEN.en,
+  de: GERMAN_WORDS,
   pl: POLISH
 }
 
