@@ -94,7 +94,8 @@ describe('the public profile of a bot (task 25.1)', () => {
           differences: ['name'],
           rejectedReason: null,
           hiddenRuns: 0,
-          automatic: false
+          automatic: false,
+          locked: false
         }
       }).success
     ).toBe(true)
