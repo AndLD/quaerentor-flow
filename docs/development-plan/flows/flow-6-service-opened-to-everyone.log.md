@@ -3190,3 +3190,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The steps before the merge are made:** no run at work at 00:44; the ports 2019, 3000 and 3001 free and `net.ipv4.ip_unprivileged_port_start` 80; no legal version stored; none of the names that must stay unset is in the environment `production`; the log of the VM of `0.1.1` is kept as `~/news-bot-0.2.8.log`
 - **Not merged:** the app's automatic permission check refused the merge of #768 into `main` at 00:45, and it was not tried another way. The owner allows it in the app
 - **Next step:** the merge by a merge commit of 58ee156c, not within 30 minutes before a scheduled run (07:00, 16:00, 19:00, 20:07, 21:09), after a new look that no run is at work; then the tag `v0.2.9`, the deployment, `main` back into `develop`, and the checks of the note
+
+### 2026-12-27 01:08 — decision D3: `0.2.9` merged into `main` between two scheduled runs
+- **Why:** the owner's word of 2026-12-26 (the entry of 16:59) covers the cut, and they allowed this very merge in the app on 2026-12-27. At 01:08 no run was at work; the next is that of `0.1.1` at 07:00. The note was read whole (the entry before)
+- **Choice:** #768 merged by merge commit (4f22b3c7), its tree equal to the release branch; the tag `v0.2.9` at it, pushed at the first try with the hook run in full; the release is published on GitHub · **Decided by:** orchestrator (seamless)
+- **Checked after, by selects and logs only:** the deployment passed on its first try (52022704242). The VM of `0.1.1` runs the image `0.2.9` with both start lines and no warning. The service's clone is at 4f22b3c7, its five containers are healthy, and the API, the runner and the web logged no warning or error; Caddy's two warnings say only that plain HTTP has no HTTP/2 and 3. The migration is applied, none is unfinished; 6 bots; the four alarms are as many as before. The website opens in the six languages, with the terms of `2026-12-25` and the cookie notice of `2026-12-23`
+- **The proxy (I-214):** Caddy holds 80, 443 (TCP and UDP) and `127.0.0.1:2019`; the API and the web are on the loopback alone. **Each visitor is counted alone:** of 130 requests of one machine 118 were let by and 12 refused, and another machine was let by in the same minute
+- **Not checked yet:** the first scheduled runs on `0.2.9` (07:00, 16:00, 19:00, 20:07, 21:09); what needs a signed-in person (the admin's page of a bot, the history of versions, the editors); a real bot's page and its copy at 360 px
+
+### 2026-12-27 01:17 — decision D0: the worktree of the cut cleared
+- **Removed:** 1 of 1, with its local branch `release/0.2.9`, which stays on the host. Free space 24.1 GB before, 25.4 GB after
