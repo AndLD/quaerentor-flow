@@ -3106,3 +3106,55 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 19:38 — decision D0: the three translations are recorded; no worker of account 1 runs
 - **State:** of row 39 only I-217 and I-218 are left, not started, for the next orchestrator; then 26.7 and 10e. This session starts nothing more and ends here, as the stop of 17:34 says
 - **Usage:** 5-hour 73% (resets 2026-12-26T19:50:00Z) · weekly 97% (resets 2026-12-29T07:00:00Z), of account 1; row 39 (16 SP) took 72% and 9% with the orchestrator's own use
+
+### 2026-12-26 19:44 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 39 to row 41, then stop
+- **By the owner, on 2026-12-26:** "Continue flow 6 by waves"; their word on the cut and the release of `0.2.9` (the entry of 16:59) stands
+- **Usage before:** 5-hour 8% (resets 2026-12-26T20:30:00Z) · weekly 60% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-26 19:44 — decision D0: wave 39 goes on: I-217, I-218
+- **Units:** I-217 and I-218 (1 SP each), the last two of the row
+- **Gate:** GO, 2 of 2 fit (5-hour 3.6%, weekly 0.6% by the estimate; about 10% and 1.4% by the real cost)
+- **Worktrees:** four of the five that the handoff file names are removed, with three merged local branches; `awesome-dijkstra-81394e` (I-205) is kept, a shell still holds it. Free space 22.7 GB before, 27.0 GB after
+
+### 2026-12-26 19:44 — step 10d started
+- **Unit:** I-217
+- **Executor:** session · **Worker:** `local_898482cc-1066-4c75-82e9-22febc5c8e7f` (f6-r39-i-217) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 19:44 — step 10d started
+- **Unit:** I-218
+- **Executor:** session · **Worker:** `local_d232a397-40bb-4e82-b1c5-df79804d0e14` (f6-r39-i-218) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 19:44 — decision D0: the sessions of 26.7 and 10e are opened and held
+- They wait for "Go:": 26.7 `local_aada840b-4cd9-40ee-9d21-df017eda109c` (f6-r40-26-7), 10e `local_57b6a3d0-a740-45ad-b49c-4ada019c42ff` (f6-r41-cut-0-2-9)
+
+### 2026-12-26 20:52 — step 10d ended: partial
+- **Unit:** I-218
+- **Status:** done, #763 (b7dfa345), its tree equal to its branch, 18 checks green. No migration, no text
+- **Found by its Opus review, not fixed, no issue yet:** four places where the admin's history still tells of a private source, in [its log](../issues/archived/I-218.log.md): the host of a site that the service found through a private feed; the lines `blocked`, `neverAdd` and the domains of Tavily; a private feed whose address was changed; a public feed on the host of a private outlet. The owner is told
+- **Not verified:** the end-to-end specs, since no page changed
+
+### 2026-12-26 21:19 — decision D0: the look at production of the evening, the first runs on `0.2.8`
+- **The service:** the scheduled runs of 16:00, 20:07 and 21:09 are published, every stage done (134, 137 and 16 candidates). Every line of the logs of the API and the runner since 15:30 is at the level info. No notice of the kind `admin.bot_unreadable` has ever been sent; the only notices since the release are the three of the posts. The five containers are up for 13 hours, those with a health check healthy
+- **`0.1.1`:** its run of 19:00 published its post (325 found, 92 taken, no failed channel). Tavily still answers it with status 432, as since 2026-12-22
+- **Alarms that stay open, older than the release:** a user's key of Tavily (since 2026-12-22) and three sources that fail (since 2026-12-23)
+- By selects in a read-only transaction and by logs; nothing was changed
+
+### 2026-12-26 21:27 — step 10d ended: partial
+- **Unit:** I-217
+- **Status:** done, #764 (4c45ecb0), its tree equal to its branch, 18 checks green. No migration, no new words
+- **Not verified:** no accessibility tool was run, only the order of the headings; on the worker's machine the test of 25.8 in `bots-library.spec.ts` ran out of time on the admin's search click, twice, and passed in the CI
+
+### 2026-12-26 21:27 — decision D0: wave 39 done; wave 40 next
+- **Usage:** 5-hour 21% (resets 2026-12-26T20:30:00Z) · weekly 62% (resets 2026-12-27T21:00:00Z). I-217 and I-218 took 13% and 2% with the orchestrator's own use
+
+### 2026-12-26 21:27 — decision D0: wave 40 started: 26.7
+- **Units:** 26.7 (3 SP), alone in its row
+- **Gate:** GO, 1 of 1 fits
+
+### 2026-12-26 21:27 — step 10d started
+- **Unit:** 26.7
+- **Executor:** session · **Worker:** `local_aada840b-4cd9-40ee-9d21-df017eda109c` (f6-r40-26-7), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 40
