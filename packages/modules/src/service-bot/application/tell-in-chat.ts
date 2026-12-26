@@ -62,6 +62,16 @@ const GERMAN_WORDS: (typeof WRITTEN)['en'] = {
     `Ein Beitrag von „${bot}“ wartet noch auf Ihre Prüfung. Öffnen Sie ihn, um ihn zu veröffentlichen oder zu verwerfen: ${link}`
 }
 
+/** What the service's Telegram bot tells of a post that waits for review, in French (task 26.2). */
+const FRENCH: (typeof WRITTEN)['en'] = {
+  awaits: (bot: string, until: string, link: string): string =>
+    `Une publication de « ${bot} » attend votre relecture jusqu’au ${until}. Ouvrez-la pour la lire, la modifier, la publier ou l’écarter\u202f: ${link}`,
+  awaitsNoEnd: (bot: string, link: string): string =>
+    `Une publication de « ${bot} » attend votre relecture, aussi longtemps qu’il le faut. Ouvrez-la pour la lire, la modifier, la publier ou l’écarter\u202f: ${link}`,
+  stillWaits: (bot: string, link: string): string =>
+    `Une publication de « ${bot} » attend toujours votre relecture. Ouvrez-la pour la publier ou l’écarter\u202f: ${link}`
+}
+
 /** The notices of the chat in Polish (task 26.4). */
 const POLISH: (typeof WRITTEN)['en'] = {
   awaits: (bot: string, until: string, link: string): string =>
@@ -75,7 +85,7 @@ const POLISH: (typeof WRITTEN)['en'] = {
 // Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line below and put it in its own const; until then a language says it in English
 const WORDS: Readonly<Record<ReplyLanguage, (typeof WRITTEN)['en']>> = {
   ...WRITTEN,
-  fr: WRITTEN.en,
+  fr: FRENCH,
   // de
   de: GERMAN_WORDS,
   pl: POLISH

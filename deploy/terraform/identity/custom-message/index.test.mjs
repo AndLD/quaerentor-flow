@@ -36,6 +36,20 @@ test('every email of a code in Russian has no Ukrainian letters, the place of th
   }
 })
 
+test('every email of a code in French is in French, formal, with the place of the code and no Cyrillic letter (task 26.2)', async () => {
+  const TRIGGERS = ['SignUp', 'ResendCode', 'ForgotPassword', 'UpdateUserAttribute', 'VerifyUserAttribute']
+  for (const trigger of TRIGGERS) {
+    const french = (await handler(eventOf(`CustomMessage_${trigger}`, { locale: 'fr' }))).response
+    const english = (await handler(eventOf(`CustomMessage_${trigger}`, { locale: 'en' }))).response
+
+    assert.match(french.emailMessage, /Votre code.*<b>\{####\}<\/b>/)
+    assert.match(french.emailSubject, /^Quaerentor Flow\u202f: /)
+    assert.doesNotMatch(`${french.emailSubject} ${french.emailMessage}`, /\p{Script=Cyrillic}/u)
+    assert.notEqual(french.emailSubject, english.emailSubject)
+    assert.notEqual(french.emailMessage, english.emailMessage)
+  }
+})
+
 test('a person with no language, or one the service does not speak, gets Ukrainian', async () => {
   for (const attributes of [{}, { locale: 'ja' }, { locale: 'RU' }]) {
     assert.match((await handler(eventOf('CustomMessage_SignUp', attributes))).response.emailSubject, /підтвердьте/)
@@ -52,16 +66,6 @@ test('every email of a code in Polish has its own words, the place of the code a
     assert.doesNotMatch(`${polish.emailSubject} ${polish.emailMessage}`, /\p{Script=Cyrillic}/u)
     assert.notEqual(polish.emailSubject, english.emailSubject)
     assert.notEqual(polish.emailMessage, english.emailMessage)
-  }
-})
-
-test('a person of French gets English until task 26.2 writes theirs (task 26.1)', async () => {
-  for (const trigger of ['SignUp', 'ResendCode', 'ForgotPassword', 'UpdateUserAttribute', 'VerifyUserAttribute']) {
-    const english = (await handler(eventOf(`CustomMessage_${trigger}`, { locale: 'en' }))).response
-    for (const locale of ['fr']) {
-      const answer = (await handler(eventOf(`CustomMessage_${trigger}`, { locale }))).response
-      assert.deepEqual(answer, english)
-    }
   }
 })
 

@@ -71,9 +71,8 @@ const POLISH_PLAIN: Readonly<Record<string, string>> = {
 }
 
 /**
- * Lower case, with the Russian "ё" as "е", the German "ß" as "ss", the letters of Polish as the plain ones and the accents and umlauts of the Latin
- * languages (é, ä, ö, ü, ...) taken off, so that a search finds a word however it is typed: "frohlich" finds "fröhlich", and "gruss" finds "Gruß". The
- * marks of a Cyrillic letter ("й", "ї") stay.
+ * Lower case, with the Russian "ё" as "е", the letters of Polish as the plain ones and the accents of other Latin letters taken off (French "é" as
+ * "e"), so that a search finds a word however it is typed. A Cyrillic letter keeps its mark: "й" is not "и".
  */
 const plain = (text: string): string =>
   text
@@ -82,7 +81,7 @@ const plain = (text: string): string =>
     .replaceAll('ß', 'ss')
     .replace(/[ąćęłńóśźż]/g, (letter) => POLISH_PLAIN[letter] ?? letter)
     .normalize('NFD')
-    .replace(/(\p{Script=Latin})\p{Mn}+/gu, '$1')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
     .normalize('NFC')
 
 /** The emoji whose name or search words hold every word of the query, or that is the query itself (a pasted emoji). The first `MAX_FOUND`. */

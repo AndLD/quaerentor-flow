@@ -42,8 +42,14 @@ const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<BotReply, string>>
     shared: 'У цей канал уже пише інший ваш бот. Поверніться на сайт, щоб підтвердити або вибрати інший.',
     problem: 'Канал не вдалося підключити. Поверніться на сайт: там написано чому.'
   },
-  // The three below are English until task 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their line
-  fr: ENGLISH,
+  // The two below are English until task 26.3 (de) and 26.4 (pl) each write their line
+  fr: {
+    choose: 'Appuyez sur le bouton ci-dessous et choisissez votre canal, ou créez-en un nouveau là-bas.',
+    connected: 'C’est fait\u202f: le canal est relié. Retournez sur le site.',
+    shared:
+      'Un autre de vos bots publie déjà dans ce canal. Retournez sur le site pour confirmer ou en choisir un autre.',
+    problem: 'Le canal n’a pas pu être relié. Retournez sur le site\u202f: il en donne la raison.'
+  },
   // de
   de: GERMAN,
   pl: POLISH
@@ -53,8 +59,8 @@ const BUTTON: Readonly<Record<ReplyLanguage, string>> = {
   en: 'Choose or create a channel',
   uk: 'Вибрати або створити канал',
   ru: 'Выбрать или создать канал',
-  // English until 26.2 (fr), 26.3 (de) and 26.4 (pl)
-  fr: 'Choose or create a channel',
+  fr: 'Choisir ou créer un canal',
+  // English until 26.3 (de) and 26.4 (pl)
   // de
   de: 'Kanal wählen oder erstellen',
   pl: 'Wybierz lub utwórz kanał'

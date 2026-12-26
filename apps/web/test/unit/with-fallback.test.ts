@@ -29,20 +29,7 @@ describe('the texts of a language that is still being translated (task 26.1)', (
   })
 })
 
-describe('the content of a page in French before its task writes it (task 26.1; German and Polish have written their own, tasks 26.3 and 26.4)', () => {
-  it.each(['fr'] as const)(
-    'is English in %s: the docs, the legal pages, the sample posts and the catalog',
-    (locale) => {
-      expect(contentOf(locale)).toEqual({ docs: {}, legal: {}, samples: {}, catalog: {} })
-      expect(docContent('criteria', locale)).toEqual(docContent('criteria', 'en'))
-      expect(legalContent('terms', locale)).toEqual(legalContent('terms', 'en'))
-      expect(samplePostOf('news', locale)).toEqual(samplePostOf('news', 'en'))
-      const entry = contentEntryOf('social-project')
-      expect(contentNameOf(entry, locale)).toBe(contentNameOf(entry, 'en'))
-      expect(contentDescriptionOf(entry, locale)).toBe(contentDescriptionOf(entry, 'en'))
-    }
-  )
-
+describe('the content of a page in French, German or Polish (tasks 26.2, 26.3 and 26.4; each wrote its own after task 26.1 left it English)', () => {
   it('is German’s own, written by task 26.3: the docs, the legal pages, the sample posts and the catalog', () => {
     expect(Object.keys(contentOf('de')?.docs ?? {}).sort()).toEqual([...DOC_PAGES].sort())
     expect(Object.keys(contentOf('de')?.legal ?? {}).sort()).toEqual(['cookies', 'privacy', 'terms'])

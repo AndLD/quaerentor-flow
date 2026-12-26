@@ -48,6 +48,18 @@ const GERMAN_REASON_WORDS: Readonly<Record<DataRequestReason, string>> = {
   [DATA_REQUEST_REASON.NoAnswer]: 'keine brauchbare Antwort'
 }
 
+/** Why a guard stopped a data request, in French (task 26.2): the website's bell has the same words. */
+const FRENCH_REASON_WORDS: Readonly<Record<DataRequestReason, string>> = {
+  [DATA_REQUEST_REASON.NotHttps]: 'l’adresse n’est pas en HTTPS',
+  [DATA_REQUEST_REASON.ForbiddenAddress]: 'l’adresse est privée ou réservée',
+  [DATA_REQUEST_REASON.BlockedDomain]: 'le domaine est bloqué',
+  [DATA_REQUEST_REASON.Timeout]: 'a duré plus de 10 secondes',
+  [DATA_REQUEST_REASON.TooLarge]: 'la réponse est trop volumineuse',
+  [DATA_REQUEST_REASON.TooManyRedirects]: 'trop de redirections',
+  [DATA_REQUEST_REASON.Status]: 'a répondu par une erreur',
+  [DATA_REQUEST_REASON.NoAnswer]: 'aucune réponse exploitable'
+}
+
 /** Why a guard of the service stopped a data request, in Polish (task 26.4): the website's bell has the same words. */
 const POLISH_REASON_WORDS: Readonly<Record<DataRequestReason, string>> = {
   [DATA_REQUEST_REASON.NotHttps]: 'adres nie jest HTTPS',
@@ -63,7 +75,7 @@ const POLISH_REASON_WORDS: Readonly<Record<DataRequestReason, string>> = {
 /** Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own reasons and put them in a const of their own; until then a language says them in English. */
 const REASON_WORDS: Readonly<Record<EmailLanguage, Readonly<Record<DataRequestReason, string>>>> = {
   ...WRITTEN_REASON_WORDS,
-  fr: WRITTEN_REASON_WORDS.en,
+  fr: FRENCH_REASON_WORDS,
   // de
   de: GERMAN_REASON_WORDS,
   pl: POLISH_REASON_WORDS
@@ -76,6 +88,10 @@ const isReason = (value: unknown): value is DataRequestReason =>
 function moreWords(lang: EmailLanguage, count: number, day: string): string {
   if (lang === 'de')
     return `${String(count)} weitere ${count === 1 ? 'Domain wurde' : 'Domains wurden'} am ${day} gesperrt`
+  if (lang === 'fr') {
+    const form = new Intl.PluralRules('fr').select(count)
+    return `${String(count)} ${form === 'one' ? 'autre domaine a été bloqué' : 'autres domaines ont été bloqués'} le ${day}`
+  }
   if (lang === 'pl') {
     const form = new Intl.PluralRules('pl').select(count)
     const domains = form === 'one' ? 'domenę' : form === 'few' ? 'domeny' : 'domen'

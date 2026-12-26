@@ -95,6 +95,31 @@ const GERMAN_GO_ON = 'Hier weitermachen:'
 const GERMAN_STOP =
   'Zum Beenden: Senden Sie /stop, um diesen Chat zu verlassen, oder schalten Sie diese Erinnerung in Ihren Einstellungen für Benachrichtigungen aus:'
 
+// The reminder in French (task 26.2): «vous», a narrow no-break space (U+202F) before `:`
+const FRENCH_LEFT: Readonly<Record<string, string>> = {
+  [LEFT.Write]:
+    'Votre premier bot n’est pas encore créé\u202f: écrivez une phrase sur ce qu’il doit publier, et il est créé en une minute.',
+  [LEFT.StartTest]:
+    'Votre bot est créé, et son exécution d’essai vous attend\u202f: cela prend une minute, et vous voyez une vraie publication.',
+  [LEFT.SeePost]: 'Votre exécution d’essai a démarré, et la publication qu’elle a rédigée attend que vous la voyiez.',
+  [LEFT.Choose]:
+    'Vous avez vu votre première publication. Modifiez le bot et réessayez, ou préparez-le pour le vrai travail.',
+  [LEFT.Where]:
+    'Vous avez choisi le vrai travail\u202f: dites où les publications doivent aller, ici dans ce chat ou dans un canal à vous.',
+  key: 'Votre bot est presque prêt pour le vrai travail\u202f: il lui faut votre clé Gemini.',
+  digest: 'Votre bot est presque prêt pour le vrai travail\u202f: activez son résumé dans ce chat.',
+  'telegram-bot':
+    'Votre bot est presque prêt pour le vrai travail\u202f: il lui faut un bot Telegram à lui pour publier dans votre canal.',
+  channel: 'Votre bot est presque prêt pour le vrai travail\u202f: reliez-le à votre canal.',
+  post: 'Votre bot est presque prêt pour le vrai travail\u202f: envoyez sa première publication dans votre canal.',
+  schedule: 'Votre bot est presque prêt pour le vrai travail\u202f: choisissez sa planification et mettez-le en marche.'
+}
+const FRENCH_ANY_STEP =
+  'Votre bot est presque prêt pour le vrai travail\u202f: une étape de la configuration vous attend.'
+const FRENCH_GO_ON = 'Continuer ici\u202f:'
+const FRENCH_STOP =
+  'Pour arrêter\u202f: envoyez /stop ici pour quitter ce chat, ou désactivez ce rappel dans vos paramètres de notifications\u202f:'
+
 /** The reminder in Polish (task 26.4): what is left, in the words of the guide of the website. */
 const POLISH_LEFT: Readonly<Record<string, string>> = {
   [LEFT.Write]:
@@ -121,7 +146,7 @@ const POLISH_STOP =
 // says it in English
 const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>>> = {
   ...WRITTEN_LEFT,
-  fr: WRITTEN_LEFT.en,
+  fr: FRENCH_LEFT,
   // de
   de: GERMAN_LEFT,
   pl: POLISH_LEFT
@@ -129,7 +154,7 @@ const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>
 
 const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
   ...WRITTEN_ANY_STEP,
-  fr: WRITTEN_ANY_STEP.en,
+  fr: FRENCH_ANY_STEP,
   // de
   de: GERMAN_ANY_STEP,
   pl: POLISH_ANY_STEP
@@ -137,7 +162,7 @@ const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
 
 const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
   ...WRITTEN_GO_ON,
-  fr: WRITTEN_GO_ON.en,
+  fr: FRENCH_GO_ON,
   // de
   de: GERMAN_GO_ON,
   pl: POLISH_GO_ON
@@ -145,7 +170,7 @@ const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
 
 const STOP: Readonly<Record<ReplyLanguage, string>> = {
   ...WRITTEN_STOP,
-  fr: WRITTEN_STOP.en,
+  fr: FRENCH_STOP,
   // de
   de: GERMAN_STOP,
   pl: POLISH_STOP

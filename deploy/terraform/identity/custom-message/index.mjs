@@ -1,5 +1,5 @@
 // The custom-message trigger of the user pool (record 0005): writes the email of a code in the language the person signed up in (Ukrainian, English or Russian), Ukrainian
-// when it is another or none, but English for French until task 26.2 writes its own in `TEXTS` (German has its own, task 26.3, and Polish, task 26.4). Cognito puts the code in the place of `codeParameter`.
+// when it is another or none; French, German and Polish each have their own words (tasks 26.2, 26.3 and 26.4). Cognito puts the code in the place of `codeParameter`.
 
 const SERVICE = 'Quaerentor Flow'
 
@@ -33,6 +33,23 @@ const TEXTS = {
     email: {
       subject: `${SERVICE}: confirm your new email`,
       message: (code) => `Your code for the new address is <b>${code}</b>. If you did not change it, ignore this email.`
+    }
+  },
+  fr: {
+    confirm: {
+      subject: `${SERVICE}\u202f: confirmez votre e-mail`,
+      message: (code) =>
+        `Votre code de confirmation est <b>${code}</b>. Si vous ne vous êtes pas inscrit, ignorez cet e-mail.`
+    },
+    reset: {
+      subject: `${SERVICE}\u202f: un nouveau mot de passe`,
+      message: (code) =>
+        `Votre code pour un nouveau mot de passe est <b>${code}</b>. Si vous ne l’avez pas demandé, ignorez cet e-mail.`
+    },
+    email: {
+      subject: `${SERVICE}\u202f: confirmez votre nouvel e-mail`,
+      message: (code) =>
+        `Votre code pour la nouvelle adresse est <b>${code}</b>. Si vous ne l’avez pas modifiée, ignorez cet e-mail.`
     }
   },
   ru: {
@@ -88,9 +105,6 @@ const TEXTS = {
   }
 }
 
-/** The languages of the website whose texts of the codes are not written yet: a person of one reads English, not Ukrainian. */
-const LANGUAGES_IN_PREVIEW = ['fr', 'pl']
-
 const TEXT_OF_TRIGGER = {
   CustomMessage_SignUp: 'confirm',
   CustomMessage_ResendCode: 'confirm',
@@ -104,7 +118,7 @@ export async function handler(event) {
   const text = TEXT_OF_TRIGGER[event.triggerSource]
   const locale = event.request.userAttributes.locale
   if (text !== undefined) {
-    const { subject, message } = (TEXTS[locale] ?? (LANGUAGES_IN_PREVIEW.includes(locale) ? TEXTS.en : TEXTS.uk))[text]
+    const { subject, message } = (TEXTS[locale] ?? TEXTS.uk)[text]
     event.response.emailSubject = subject
     event.response.emailMessage = message(event.request.codeParameter)
   }
