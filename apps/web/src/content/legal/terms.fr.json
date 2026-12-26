@@ -1,0 +1,101 @@
+{
+  "version": "2026-12-25",
+  "title": "Conditions d’utilisation",
+  "lead": "Ceci est une traduction. En cas de divergence entre les versions, la version ukrainienne fait foi. Ces conditions lient vous et le propriétaire de Quaerentor Flow, une personne physique nommée en haut de cette page. En vous inscrivant, vous les acceptez.",
+  "sections": [
+    {
+      "heading": "1. Ce qu’est le service",
+      "paragraphs": [
+        "Quaerentor Flow cherche sur le web ce que demandent les sujets de votre bot, choisit ce qui mérite une publication, fait rédiger la publication par un modèle de langage et la diffuse dans vos propres canaux Telegram par vos propres bots Telegram. C’est un service à ses débuts : il évolue, il peut s’arrêter pour maintenance, et rien n’est facturé pour l’instant."
+      ]
+    },
+    {
+      "heading": "2. Votre compte",
+      "items": [
+        "Vous vous inscrivez avec un e-mail et un mot de passe, ou avec Google. Gardez votre connexion pour vous ; vous répondez de ce qui est fait par votre compte.",
+        "Le service est destiné aux adultes. La clé du modèle de Google que vous apportez doit être créée par un adulte, comme l’exigent les conditions de Google.",
+        "Vous pouvez fermer votre compte à tout moment dans ses paramètres ; ses données sont effacées après 30 jours (voir la politique de confidentialité).",
+        "Nous pouvons bloquer un compte, mettre ses bots en pause ou retirer une publication quand cela est nécessaire pour arrêter un abus, pour garder le service sûr ou pour respecter la loi."
+      ]
+    },
+    {
+      "heading": "3. Ce que vous publiez",
+      "paragraphs": [
+        "Un bot publie dans vos canaux, en votre nom, selon vos paramètres. Vous êtes l’éditeur de chaque publication, et vous en répondez."
+      ],
+      "items": [
+        "Ne publiez rien d’illégal, rien qui nuise à une personne ou la harcèle, et rien qui enfreigne les droits d’autrui, y compris le droit d’auteur.",
+        "Respectez les conditions de Telegram et des autres services que vous reliez.",
+        "Les publications sont rédigées par un modèle de langage à partir de ce que la recherche a trouvé : elles peuvent être fausses, incomplètes ou mal formulées. Relisez-les, ou activez la relecture avant publication, aussi souvent que le sujet l’exige.",
+        "Une publication déjà diffusée reste dans votre canal jusqu’à ce que vous la retiriez, ou jusqu’à ce que la durée de conservation du bot la retire."
+      ]
+    },
+    {
+      "heading": "4. La bibliothèque de bots",
+      "paragraphs": [
+        "Montrer un bot dans la bibliothèque de bots est votre choix. C’est désactivé pour chaque bot jusqu’à ce que vous l’activiez, et vous pouvez le désactiver à tout moment : le bot quitte alors aussitôt la bibliothèque."
+      ],
+      "items": [
+        "En publiant un bot, vous autorisez tout le monde, avec ou sans compte, à le voir tel que la bibliothèque le montre : son nom, ses étiquettes, sa description et sa langue, ses images, et chaque réglage du bot tel que vous l’avez saisi : ses sujets, ses mots et ses requêtes, les mots qu’il exclut, ses notes au modèle, sa planification, son recul, ses limites et sa conservation, les lignes de ses modèles de publication (les consignes et la ligne de remplacement d’un pied de page qu’un modèle rédige aussi) avec l’adresse de leurs médias, ses éléments fixes avec leurs requêtes de données (l’adresse, la requête, les en-têtes et le corps) et les noms des secrets qu’elles utilisent avec les hôtes vers lesquels vont leurs valeurs, les sources de sa recherche, les jours de sa publication et de sa dernière exécution, les sources de la bibliothèque qu’il lit, combien de personnes l’ont aimé, et ses dernières publications telles que votre canal les a reçues. Les publications d’un canal privé, et celles envoyées avant votre publication, sont montrées aussi. La bibliothèque ne montre aucune valeur de secret, de clé ou de jeton, aucun canal ni chat (le nom ou le lien d’un de vos propres canaux dans un texte est retiré), aucune source que vous avez marquée privée, rien de la relecture avant publication, et aucun e-mail. Ce que vous avez saisi est montré tel que vous l’avez saisi : rien n’est recherché pour une clé, un e-mail ou une adresse, gardez donc chaque clé dans un secret du bot et ne mettez aucune donnée personnelle dans un texte.",
+        "Ce que la bibliothèque montre est une copie du bot faite quand vous le publiez, et refaite seulement quand vous appuyez sur « Mettre à jour dans la bibliothèque » : une modification ultérieure du bot, de son nom, de sa description ou de ses images n’est pas montrée tant que vous n’appuyez pas, et un administrateur peut lire d’abord la mise à jour quand le service l’exige. Retirer le bot, choisir d’être anonyme ou nommé, et masquer l’historique de ses exécutions valent aussitôt. Ses dernières publications ne sont montrées que si elles ont été faites avec des paramètres que vous avez publiés, et sont marquées comme d’une version antérieure quand elles ont été faites avec une copie antérieure ; vous pouvez masquer tout l’historique.",
+        "En publiant un bot, vous autorisez chaque utilisateur à le copier. Une copie a tout ce que la bibliothèque montre, tel que vous l’avez saisi, et appartient à qui l’a faite ; elle n’a aucune valeur de vos secrets, aucun de vos canaux, aucune de vos sources privées et aucun de votre historique, et la personne qui la copie est informée de l’hôte vers lequel va chaque secret avant de donner une valeur. Une copie déjà faite reste quand vous retirez le bot de la bibliothèque, le supprimez ou supprimez votre compte ; elle ne vous nomme pas, et vous ne pouvez pas la rappeler.",
+        "La bibliothèque vous nomme, par le nom et l’image de votre profil, sauf si vous choisissez de publier le bot de façon anonyme, ce que vous pouvez changer à tout moment. Personne ne voit qui a aimé un bot ni qui l’a copié. Les administrateurs du service peuvent voir qui a créé un bot et combien de copies il a.",
+        "Ne publiez que ce que vous avez le droit de publier : vos propres mots, et des images que vous pouvez utiliser. Ne publiez rien d’illégal, rien qui nuise à une personne ou la harcèle, rien qui enfreigne les droits d’autrui, aucune donnée personnelle d’autres personnes, aucune clé, aucun jeton ni lien qui porte un secret, et rien qui se fasse passer pour une autre personne ou un autre service.",
+        "Un administrateur peut lire un bot avant qu’il apparaisse dans la bibliothèque, quand le service exige cette relecture, et peut bloquer un bot ou retirer à un compte le droit de publier, pour arrêter un abus, garder le service sûr ou respecter la loi. Vous en êtes informé avec le motif. Un bot bloqué continue de fonctionner dans vos canaux ; il n’est simplement pas montré aux autres.",
+        "Pour signaler un bot de la bibliothèque, utilisez le lien sur sa page, ou écrivez au propriétaire à l’e-mail en haut de cette page."
+      ]
+    },
+    {
+      "heading": "5. Les sites où vos bots collectent",
+      "paragraphs": [
+        "Votre bot lit les sources que vous avez choisies. Vous répondez des conditions de ces sites. Le service ne contourne pas une page qu’un site refuse de servir, et il ne conserve d’une page que ce dont une publication a besoin : des titres, de courts extraits et des liens."
+      ]
+    },
+    {
+      "heading": "6. Vos propres clés",
+      "items": [
+        "Un bot en fonctionnement utilise vos propres clés : du modèle (Gemini de Google), de la recherche là où vous en utilisez une, et de votre bot Telegram. Vous payez vous-même ces services, et vous respectez leurs conditions. Si un administrateur laisse vos bots fonctionner avec les clés du service, le modèle et la recherche utilisent alors les clés du service, et les règles du mode d’essai sur ce que vous écrivez dans les sujets s’y appliquent.",
+        "Le service conserve vos clés chiffrées, n’en montre que les quatre derniers caractères et ne les ouvre que pour faire les appels de votre bot. Si vous perdez une clé, créez-en une nouvelle chez son fournisseur et saisissez-la de nouveau."
+      ]
+    },
+    {
+      "heading": "7. Le mode d’essai",
+      "paragraphs": [
+        "Pour que vous puissiez voir une vraie publication avant d’apporter une clé, le service laisse un nouveau compte faire quelques exécutions d’essai avec ses propres clés. La publication est montrée sur la page et, si vous le rejoignez, dans votre chat privé avec le bot Telegram du service."
+      ],
+      "items": [
+        "Les exécutions d’essai sont limitées, par compte, par jour et pour l’ensemble du service ; la page vous dit quelle limite vous avez atteinte. Une exécution d’essai n’est pas une exécution de votre formule.",
+        "Ce que vous écrivez dans les sujets d’une exécution d’essai va au modèle de Google avec la clé du service. Dans le service gratuit de Google, des personnes peuvent lire ce qui est envoyé : ne mettez donc aucune donnée personnelle dans les sujets.",
+        "Le mode d’essai n’est pas proposé dans l’Espace économique européen, en Suisse et au Royaume-Uni. Vous dites une seule fois que vous n’y vivez pas avant votre première exécution d’essai.",
+        "Les conditions de Gemini de Google demandent aux utilisateurs de l’Espace économique européen, de la Suisse et du Royaume-Uni une clé d’un projet payant, même pour leur propre bot. Si vous y vivez et apportez votre propre clé, utilisez une clé d’un projet payant. Le service ne peut pas distinguer une clé gratuite d’une clé payante et n’en bloque aucune : respecter les conditions de Google vous revient donc.",
+        "Le service peut fermer le mode d’essai à tout moment, pour tout le monde ou pour un seul compte."
+      ]
+    },
+    {
+      "heading": "8. Formules et paiement",
+      "paragraphs": [
+        "Le service a des formules avec des limites de bots, de sujets et d’exécutions. Aujourd’hui, aucun paiement n’est pris. Quand les formules payantes commenceront, les prix et les conditions de paiement et de remboursement seront publiés et vous seront communiqués à l’avance, et rien ne sera facturé sans une action de votre part."
+      ]
+    },
+    {
+      "heading": "9. Ce que le service ne promet pas",
+      "items": [
+        "Le service est offert tel quel. Il dépend de services d’autrui (Telegram, Google, un service de recherche, un hébergeur) qui peuvent tomber en panne, changer ou refuser un appel ; une exécution ou une publication peut alors être en retard, erronée ou manquante.",
+        "Nous ne promettons pas qu’une publication soit vraie, complète ou adaptée à votre usage.",
+        "Dans la mesure où la loi le permet, le propriétaire n’est pas responsable des pertes dues à l’usage du service ou à son arrêt, sauf ce que la loi ne permet pas d’exclure. Ces conditions ne vous retirent aucun des droits que la loi impérative de votre pays vous donne en tant que consommateur."
+      ]
+    },
+    {
+      "heading": "10. Modifications de ces conditions",
+      "paragraphs": [
+        "Une nouvelle version de ces conditions ou de la politique de confidentialité reçoit une nouvelle date. Vous êtes informé de son entrée en vigueur, et l’on vous demande de l’accepter avant de continuer. Nous conservons la version que vous avez acceptée, et quand."
+      ]
+    },
+    {
+      "heading": "11. Droit applicable et contact",
+      "paragraphs": [
+        "Le droit ukrainien s’applique à ces conditions. Écrivez au propriétaire, à l’e-mail en haut de cette page, pour toute question à leur sujet."
+      ]
+    }
+  ]
+}
