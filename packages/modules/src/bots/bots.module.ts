@@ -19,16 +19,19 @@ import { storedSchedule } from '../service-defaults/index.js'
 import { BotSchedules } from './application/bot-schedules.js'
 import { BOT_SECRETS, BotSecrets } from './application/bot-secrets.js'
 import { BOT_DRAFTS, BotDrafts } from './application/bot-drafts.js'
+import { BOT_HISTORY, BotHistory } from './application/bot-history.js'
 import { BOTS, Bots } from './application/bots.js'
 import { type SettingsReadings, WatchedSettings } from './application/settings-readings.js'
 import { DESTINATION_TOKENS, DestinationTokens } from './application/destination-tokens.js'
 import { REQUEST_SECRETS, RequestSecrets } from './application/request-secrets.js'
 import { PrismaBotDraftRepository } from './infrastructure/prisma-bot-draft-repository.js'
+import { PrismaBotHistoryStore } from './infrastructure/prisma-bot-history-store.js'
 import { PrismaBotRepository } from './infrastructure/prisma-bot-repository.js'
 import { PrismaDestinationTokenRepository } from './infrastructure/prisma-destination-token-repository.js'
 import { PrismaRequestSecretRepository } from './infrastructure/prisma-request-secret-repository.js'
 import { TelegramChannelCheck } from './infrastructure/telegram-channel-check.js'
 import { BotDraftsController } from './interfaces/bot-drafts.controller.js'
+import { BotHistoryController } from './interfaces/bot-history.controller.js'
 import { BotsController } from './interfaces/bots.controller.js'
 
 /** What reading the stored settings of the bots finds is logged and told to the admins (I-179): the one reader of both processes. */
@@ -64,10 +67,15 @@ const botsProvider = {
 /** The API's part of the bots: their routes, and their tokens encrypted with the public key only. */
 @Module({
   imports: [AccountsModule, BotImagesModule, PlansModule],
-  controllers: [BotsController, BotDraftsController],
+  controllers: [BotsController, BotDraftsController, BotHistoryController],
   providers: [
     settingsReadingsProvider,
     botsProvider,
+    {
+      provide: BOT_HISTORY,
+      useFactory: (database: Database): BotHistory => new BotHistory(new PrismaBotHistoryStore(database)),
+      inject: [DATABASE]
+    },
     {
       provide: BOT_DRAFTS,
       useFactory: (bots: Bots, database: Database, clock: Clock, readings: SettingsReadings) =>
@@ -110,7 +118,7 @@ const botsProvider = {
       inject: [BOTS, DATABASE, SECRET_ENCRYPTER, CLOCK, SETTINGS_READINGS]
     }
   ],
-  exports: [BOTS, BOT_DRAFTS, REQUEST_SECRETS]
+  exports: [BOTS, BOT_DRAFTS, BOT_HISTORY, REQUEST_SECRETS]
 })
 export class BotsModule {}
 

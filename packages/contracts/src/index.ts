@@ -257,6 +257,41 @@ export {
   type VersionChange,
   type VersionSource
 } from './bots/bot-version.js'
+export {
+  areaChangeSchema,
+  BOT_VERSIONS_PAGE_SIZE,
+  botVersionDetailSchema,
+  botVersionPageSchema,
+  botVersionSearchSchema,
+  botVersionSummarySchema,
+  changeItemSchema,
+  VERSION_MAKER,
+  versionAreaSchema,
+  versionSiteSchema,
+  type BotVersionDetail,
+  type BotVersionPage,
+  type BotVersionSearch,
+  type BotVersionSummary,
+  type VersionMaker,
+  type VersionSite
+} from './bots/bot-history.js'
+export {
+  AREA_OF_SETTING,
+  CHANGE_ITEM_KEY,
+  CODED_ITEM_KEYS,
+  configurationChangesOf,
+  safeAddress,
+  SETTINGS_AREA,
+  settingsAreasOf,
+  VERSION_AREA,
+  VERSION_AREAS,
+  type AreaChange,
+  type ChangeItem,
+  type ChangeItemKey,
+  type ChangeMarks,
+  type SettingsArea,
+  type VersionArea
+} from './bots/version-changes.js'
 export { tagKeyOf, tagSchema, tagsSchema } from './bots/tags.js'
 export {
   legacySecretName,
