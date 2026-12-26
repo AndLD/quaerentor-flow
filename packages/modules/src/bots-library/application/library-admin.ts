@@ -114,7 +114,10 @@ export function adminLibraryBotOf(record: AdminLibraryRecord, count: LibraryCoun
         record.reviewBasis === REVIEW_BASIS.Tags ? (record.reviewRule?.tags.map((tag) => ({ ...tag })) ?? null) : null,
       askedAt: record.reviewAskedAt?.toISOString() ?? null,
       decidedAt: record.reviewedAt?.toISOString() ?? null,
-      changedSinceApproval: record.changedSinceApproval,
+      // A bot that is not approved, and has a place, is marked only while everyone sees it (I-208)
+      changedSinceApproval:
+        record.changedSinceApproval &&
+        (record.review === BOT_REVIEW_STATE.Approved || state === ADMIN_LIBRARY_STATE.Public),
       waitingAt: record.snapshots.waiting?.madeAt.toISOString() ?? null,
       differences: differencesOfWaiting(record.snapshots)
     }

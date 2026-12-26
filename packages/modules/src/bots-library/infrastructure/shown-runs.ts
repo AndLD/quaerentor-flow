@@ -10,7 +10,9 @@ import { SNAPSHOT_STATUS } from '../application/bots-library-store.js'
  * that waits is not a published one. A run counts only when the version it started with is published and, when its post was written again for another version (a
  * resend keeps the stories of the first and takes the settings of the second), that one too.
  */
-const POST_VERSION = `(r.stages->'${STAGE.Publishing}'->>'postVersion')::int`
+const POST_VERSION_AT = `(r.stages->'${STAGE.Publishing}'->'postVersion')`
+/** Only a whole number is a version: any other value that is not a number is none, and a number that is not whole names no version. */
+const POST_VERSION = `(case when jsonb_typeof${POST_VERSION_AT} = 'number' then (case when ${POST_VERSION_AT}::text ~ '^[0-9]{1,9}$' then ${POST_VERSION_AT}::text::int else -1 end) end)`
 
 /** Whether run `r` was made with published settings, by a CTE `shown` of `shownVersions`. */
 export const RUN_IS_SHOWN_SQL = Prisma.raw(`(
@@ -25,15 +27,18 @@ const FINGERPRINT = Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))
 
 /** The versions of the bots whose settings were published: a version whose fingerprint a public or an earlier snapshot of the bot holds, or `extra`. */
 export const shownVersions = (botIds: readonly string[], extra: string | null): Prisma.Sql => Prisma.sql`
-  select v.bot_id, v.version
-  from bot_versions v
-  where v.bot_id = any(${[...botIds]}::uuid[])
-    and (
-      ${FINGERPRINT} = ${extra}::text
-      or exists (
-        select 1 from bot_snapshots s
-        where s.bot_id = v.bot_id and s.status in (${SNAPSHOT_STATUS.Public}, ${SNAPSHOT_STATUS.Earlier}) and s.fingerprint = ${FINGERPRINT}
-      )
+  select p.bot_id, p.version
+  from (
+    -- The fingerprint is made once for each version: the bot may have a thousand of them, and the public page reads them all (I-209)
+    select v.bot_id, v.version, ${FINGERPRINT} as fingerprint
+    from bot_versions v
+    where v.bot_id = any(${[...botIds]}::uuid[])
+    offset 0
+  ) p
+  where p.fingerprint = ${extra}::text
+    or exists (
+      select 1 from bot_snapshots s
+      where s.bot_id = p.bot_id and s.status in (${SNAPSHOT_STATUS.Public}, ${SNAPSHOT_STATUS.Earlier}) and s.fingerprint = p.fingerprint
     )`
 
 interface LastRunRow {

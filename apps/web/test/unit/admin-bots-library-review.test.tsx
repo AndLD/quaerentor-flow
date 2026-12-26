@@ -140,13 +140,13 @@ beforeEach(() => {
 
 async function open(routes: Parameters<typeof stubApi>[0]): Promise<ReturnType<typeof stubApi>> {
   const asked = stubApi(routes)
-  renderIn('en', await BotsLibraryPage({ params: page() }))
+  renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
   return asked
 }
 
 describe('the review before the bots library on the admin page (task 25.10)', () => {
   it('is off for everyone while nothing is set, and says so', async () => {
-    renderIn('en', await BotsLibraryPage({ params: page() }))
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
     const card = within(screen.getByRole('region', { name: 'Review before a bot is in the library' }))
     expect(card.getByText(/Off by default/)).toBeInTheDocument()
@@ -307,7 +307,7 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
       list([]),
       settings({ unpaid: true, rules: [{ id: RULE, tags: [VIP], review: true, reviewUpdates: false }] })
     )
-    renderIn('en', await BotsLibraryPage({ params: page() }))
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
     const unpaid = within(screen.getByTestId('review-unpaid')).getByRole('checkbox', {
       name: 'Review the first publishing'
@@ -319,7 +319,7 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
   })
 
   it('is written in the three languages', async () => {
-    renderIn('uk', await BotsLibraryPage({ params: page() }))
+    renderIn('uk', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
     expect(screen.getByRole('region', { name: 'Перевірка, перш ніж бот потрапить до бібліотеки' })).toBeInTheDocument()
     const unpaid = within(screen.getByTestId('review-unpaid'))
@@ -370,7 +370,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
       }
     })
     readsAre(list([update]))
-    renderIn('en', await BotsLibraryPage({ params: page() }))
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
     const line = within(screen.getByTestId('review-update'))
     expect(line.getByRole('status')).toHaveTextContent('The user updated the bot on')
@@ -419,15 +419,36 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     })
     const asked = await open({ [`POST /api/admin/bots-library/${BOT}/approve`]: () => json(looked) })
 
-    expect(screen.getByText(/Changed since it was approved/)).toBeInTheDocument()
+    expect(screen.getByText(/Its user changed it after an admin approved it/)).toBeInTheDocument()
     press('I looked again')
     press('Mark it looked at')
 
     await waitFor(() => {
-      expect(screen.queryByText(/Changed since it was approved/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/Its user changed it after an admin approved it/)).not.toBeInTheDocument()
     })
     expect(asked).toHaveLength(1)
     expect(asked[0]?.body).toEqual({ snapshotId: SNAPSHOT, decidedAt: null })
+  })
+
+  it('says that a bot with a place, that no review asked for, was changed since an admin looked, and marks it looked at again (I-208)', async () => {
+    const changed = waiting({
+      state: 'public',
+      hiddenBy: null,
+      promotedOrder: 1,
+      review: { ...waiting().review, state: 'none', changedSinceApproval: true, waitingAt: null }
+    })
+    readsAre(list([changed]))
+    const looked = waiting({ ...changed, review: { ...changed.review, changedSinceApproval: false } })
+    const asked = await open({ [`POST /api/admin/bots-library/${BOT}/approve`]: () => json(looked) })
+
+    expect(screen.getByText(/Its user changed it after an admin approved it, gave it a place/)).toBeInTheDocument()
+    press('I looked again')
+    press('Mark it looked at')
+
+    await waitFor(() => {
+      expect(screen.queryByText(/Its user changed it after an admin/)).not.toBeInTheDocument()
+    })
+    expect(asked).toHaveLength(1)
   })
 
   it('tells that a bot changed after it was read is not approved, and that the settings changed by another admin are not overwritten', async () => {
@@ -450,7 +471,7 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
 
   it('offers no act on a bot that is not asked to wait, and none to an admin who only views', async () => {
     readsAre(list([waiting({ review: { ...waiting().review, state: 'none', basis: null, waitingAt: null } })]))
-    renderIn('en', await BotsLibraryPage({ params: page() }))
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
     expect(screen.queryByTestId('review-acts')).not.toBeInTheDocument()
     expect(screen.queryByTestId('review-line')).not.toBeInTheDocument()
     expect(screen.queryByTestId('library-bot-preview')).not.toBeInTheDocument()

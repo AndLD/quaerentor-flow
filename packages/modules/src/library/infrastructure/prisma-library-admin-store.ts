@@ -10,7 +10,9 @@ import {
 } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
+import type { EntryWrite } from '../application/entry-write.js'
 import type { LibraryAdminStore, OutletRecord } from '../application/library-admin-store.js'
+import { writeVisibility } from './entry-visibility.js'
 
 /** The most topics of an outlet that the list names. */
 const TOPICS_SHOWN = 6
@@ -100,22 +102,24 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
     return row === null ? null : recordOf(row)
   }
 
-  async setVisibility(id: string, visibility: LibraryVisibility, at: Date): Promise<void> {
-    await this.database.libraryEntry.update({ where: { id }, data: { visibility, reviewedAt: at, updatedAt: at } })
+  setVisibility(id: string, from: LibraryVisibility, to: LibraryVisibility, at: Date): Promise<EntryWrite> {
+    return writeVisibility(this.database, id, from, to, at)
   }
 
-  async chooseFeed(id: string, feedId: string, at: Date): Promise<void> {
-    await this.database.libraryEntry.update({
-      where: { id },
+  async chooseFeed(id: string, feedId: string, at: Date): Promise<boolean> {
+    const { count } = await this.database.libraryEntry.updateMany({
+      where: { id, visibility: { not: LIBRARY_VISIBILITY.Private } },
       data: { feedId, feedMissing: null, feedByHand: true, updatedAt: at }
     })
+    return count > 0
   }
 
-  async takeFeed(id: string, at: Date): Promise<void> {
-    await this.database.libraryEntry.update({
-      where: { id },
+  async takeFeed(id: string, at: Date): Promise<boolean> {
+    const { count } = await this.database.libraryEntry.updateMany({
+      where: { id, visibility: { not: LIBRARY_VISIBILITY.Private } },
       data: { feedId: null, feedMissing: FEED_MISSING.Removed, feedByHand: false, updatedAt: at }
     })
+    return count > 0
   }
 
   async ownerOf(botId: string): Promise<string | null> {

@@ -226,6 +226,22 @@ describe('the email of a notification', () => {
     expect(email(NOTIFICATION_KIND.BotLibraryOnLanding, 'ru').text).toContain(`Открыть главную страницу: ${SITE}/ru\n`)
   })
 
+  it("names the bot and opens it in the admin's bots library, found by its id, in each language (I-208)", () => {
+    const params = { botName: 'News', botId: 'bot-1' }
+    const email = (language: string): ReturnType<typeof renderEmail> =>
+      renderEmail({ template: NOTIFICATION_KIND.PlacedBotChanged, params, language, siteUrl: SITE })
+
+    expect(email('en').subject).toBe('Quaerentor Flow: A bot that you promoted or put on the landing page was changed')
+    expect(email('en').text).toContain('News')
+    expect(email('en').text).toContain(
+      `Open the bot in the admin’s bots library: ${SITE}/en/admin/bots-library?search=bot-1`
+    )
+    expect(email('uk').text).toContain(
+      `Відкрити бота в бібліотеці ботів адмінки: ${SITE}/uk/admin/bots-library?search=bot-1`
+    )
+    expect(email('ru').subject).toContain('изменён')
+  })
+
   it('says which legal page changed, from when and what changed in the language of the person, and what a cancellation cancels (I-154)', () => {
     const params = {
       document: 'privacy',

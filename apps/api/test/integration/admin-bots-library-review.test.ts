@@ -500,4 +500,32 @@ describe("the API's review before the bots library", () => {
     ])
     expect((await told(ANN)).filter(({ kind }) => kind === 'bot.library_approved')).toHaveLength(1)
   })
+
+  it('marks a promoted bot that no review asked for when its user updates it, tells the admins of the places and no one else once, and "I looked again" clears it (I-208)', async () => {
+    const bot = await published(ANN, 'News of Ann')
+    expect((await call(MANAGER, 'PUT', `/admin/bots-library/${bot.id}/promotion`, { order: 1 })).status).toBe(200)
+    const placed = (user: SignedInUser): Promise<{ kind: string; params: Record<string, unknown> }[]> =>
+      told(user).then((all) => all.filter(({ kind }) => kind === 'admin.placed_bot_changed'))
+    expect((await listed({ show: 'changed' })).bots).toEqual([])
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'A new description' })
+    await updateInLibrary(ANN, bot)
+    await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'Another description' })
+    await updateInLibrary(ANN, bot)
+
+    const { bots, statistics } = await listed({ show: 'changed' })
+    expect(bots).toMatchObject([{ botId: bot.id, review: { state: 'none', changedSinceApproval: true } }])
+    expect(statistics.changed).toBe(1)
+    // The admins who manage the library are told once, naming the bot; the viewer, the owner of the bot and the other users are not
+    expect(await placed(MANAGER)).toMatchObject([{ params: { botId: bot.id, botName: 'News of Ann' } }])
+    expect(await placed(VIEWER)).toEqual([])
+    expect(await placed(ANN)).toEqual([])
+    expect((await told(ANN)).map(({ kind }) => kind)).not.toContain('admin.placed_bot_changed')
+
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect((await approving(MANAGER, bot.id)).status).toBe(200)
+    expect((await listed({ show: 'changed' })).bots).toEqual([])
+    expect((await told(ANN)).filter(({ kind }) => kind === 'bot.library_approved')).toEqual([])
+  })
 })

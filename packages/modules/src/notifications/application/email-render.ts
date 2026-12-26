@@ -20,6 +20,7 @@ const WORDS = {
     openPost: 'Відкрити допис',
     openBot: 'Відкрити публічну сторінку бота',
     openLanding: 'Відкрити головну сторінку',
+    openAdminBot: 'Відкрити бота в бібліотеці ботів адмінки',
     settings: 'Налаштувати сповіщення',
     from: (time: string): string => `З ${time}`,
     expectedEnd: (time: string): string => `очікуване завершення ${time}`,
@@ -37,6 +38,7 @@ const WORDS = {
     openPost: 'Open the post',
     openBot: 'Open the bot’s public page',
     openLanding: 'Open the landing page',
+    openAdminBot: 'Open the bot in the admin’s bots library',
     settings: 'Choose the notifications',
     from: (time: string): string => `From ${time}`,
     expectedEnd: (time: string): string => `expected end ${time}`,
@@ -55,6 +57,7 @@ const WORDS = {
     openPost: 'Открыть пост',
     openBot: 'Открыть публичную страницу бота',
     openLanding: 'Открыть главную страницу',
+    openAdminBot: 'Открыть бота в библиотеке ботов админки',
     settings: 'Настроить уведомления',
     from: (time: string): string => `С ${time}`,
     expectedEnd: (time: string): string => `ожидаемое завершение ${time}`,
@@ -173,13 +176,17 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
   // A bot recommended in the library is opened at its public page, and one chosen for the landing page at the landing page
   const recommended = template === NOTIFICATION_KIND.BotLibraryPromoted && typeof botId === 'string'
   const onLanding = template === NOTIFICATION_KIND.BotLibraryOnLanding
-  const open = post
-    ? `${siteUrl}/${lang}/app/bots/${botId}/runs/${runId}`
-    : recommended
-      ? `${siteUrl}/${lang}/bots-library/${botId}`
-      : onLanding
-        ? `${siteUrl}/${lang}`
-        : `${siteUrl}/${lang}/${area}`
+  // A bot of the places that was changed is opened on the admin's page of the bots library, found by its id
+  const placed = template === NOTIFICATION_KIND.PlacedBotChanged && typeof botId === 'string'
+  const open = placed
+    ? `${siteUrl}/${lang}/admin/bots-library?search=${encodeURIComponent(botId)}`
+    : post
+      ? `${siteUrl}/${lang}/app/bots/${botId}/runs/${runId}`
+      : recommended
+        ? `${siteUrl}/${lang}/bots-library/${botId}`
+        : onLanding
+          ? `${siteUrl}/${lang}`
+          : `${siteUrl}/${lang}/${area}`
   const lines = [
     { text: title, strong: true },
     ...(approval ? [{ text: words.approvalBody }] : []),
@@ -188,7 +195,15 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
   ]
   const links = [
     {
-      label: post ? words.openPost : recommended ? words.openBot : onLanding ? words.openLanding : words.open,
+      label: placed
+        ? words.openAdminBot
+        : post
+          ? words.openPost
+          : recommended
+            ? words.openBot
+            : onLanding
+              ? words.openLanding
+              : words.open,
       url: open
     },
     ...(approval ? [] : [{ label: words.settings, url: `${siteUrl}/${lang}/app/settings/notifications` }]),

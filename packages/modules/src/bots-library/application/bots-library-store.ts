@@ -175,6 +175,11 @@ export interface BotsLibraryStore {
    * snapshot, so changing it is none; a version with no list of changes counts as one.
    */
   changedByHandSince(botId: string, version: number): Promise<boolean>
+  /**
+   * Takes the right to tell the admins that a bot of the places was changed by its user (I-208): true, and the day of the notice is kept, when the bot has
+   * a place, an admin has looked at it before, it is public now, and the admins were not told since they last looked; so several updates tell once.
+   */
+  claimChangeNotice(botId: string, at: Date): Promise<boolean>
 }
 
 /** What a bot has been liked and copied: the counts of the bots library. */

@@ -134,7 +134,7 @@ beforeEach(() => {
 /** Stubs the calls of the browser, then draws the page: the page's client takes the stub that stands when it is made. */
 async function open(routes: Parameters<typeof stubApi>[0]): Promise<ReturnType<typeof stubApi>> {
   const asked = stubApi(routes)
-  renderIn('en', await BotsLibraryPage({ params: page() }))
+  renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
   return asked
 }
 
@@ -152,7 +152,7 @@ describe('the page of the bots library in the admin area', () => {
 
   it('does not exist without a permission of the bots library', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.LibraryManage, PERMISSION.BotsView]))
-    await expect(BotsLibraryPage({ params: page() })).rejects.toThrow('NOT_FOUND')
+    await expect(BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) })).rejects.toThrow('NOT_FOUND')
   })
 
   it('reads the first page and shows the figures, each bot with its owner, its counts and its places', async () => {
@@ -188,7 +188,7 @@ describe('the page of the bots library in the admin area', () => {
         }
       )
     )
-    renderIn('en', await BotsLibraryPage({ params: page() }))
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
     expect(mockPost).toHaveBeenCalledWith('/admin/bots-library/search', { body: {} })
     expect(screen.getByRole('heading', { level: 1, name: 'Bots library' })).toBeInTheDocument()
@@ -210,7 +210,7 @@ describe('the page of the bots library in the admin area', () => {
 
   it('says why a published bot is not seen, in the three languages', async () => {
     readsAre(list([bot({ state: 'hidden', hiddenBy: 'user-may-not-publish' })]))
-    renderIn('uk', await BotsLibraryPage({ params: page() }))
+    renderIn('uk', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
     expect(screen.getByText('Право користувача публікувати забрано')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Бібліотека ботів' })).toBeInTheDocument()
@@ -224,7 +224,7 @@ describe('the page of the bots library in the admin area', () => {
     'says in %s beside the place among the promoted and the mark for the landing page that the author is told (I-200)',
     async (locale, promotion, landing) => {
       readsAre(list([bot()]))
-      renderIn(locale, await BotsLibraryPage({ params: page() }))
+      renderIn(locale, await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
       expect(screen.getByText(promotion)).toBeInTheDocument()
       expect(screen.getByText(landing)).toBeInTheDocument()
@@ -233,7 +233,7 @@ describe('the page of the bots library in the admin area', () => {
 
   it('shows an admin who only views the list and no button to change anything', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.BotsLibraryView]))
-    renderIn('en', await BotsLibraryPage({ params: page() }))
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
     expect(screen.getByText('Kyiv weather')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Block|Promote|Mark for the landing page/ })).not.toBeInTheDocument()
@@ -336,7 +336,7 @@ describe('the page of the bots library in the admin area', () => {
 describe('the faults and the corners of the page of the bots library', () => {
   it('says that nothing matches, and names an owner by their name or their id where there is no email', async () => {
     readsAre(list([]))
-    renderIn('en', await BotsLibraryPage({ params: page() }))
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
     expect(screen.getByText('No bot matches.')).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Pages of the list' })).not.toBeInTheDocument()
   })
@@ -348,7 +348,7 @@ describe('the faults and the corners of the page of the bots library', () => {
         bot({ botId: OTHER_BOT, name: 'Other', tags: [], owner: { id: USER, email: null, name: null } })
       ])
     )
-    renderIn('en', await BotsLibraryPage({ params: page() }))
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
     expect(screen.getByText('Owner: Ann')).toBeInTheDocument()
     expect(screen.getByText(`Owner: ${USER}`)).toBeInTheDocument()
     expect(screen.queryByText(/^Tags:/)).not.toBeInTheDocument()
@@ -413,7 +413,7 @@ describe('the faults and the corners of the page of the bots library', () => {
         bot({ botId: OTHER_BOT, name: 'Waiting', state: 'hidden', hiddenBy: 'review' })
       ])
     )
-    renderIn('en', await BotsLibraryPage({ params: page() }))
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
     expect(screen.getByText('Not published')).toBeInTheDocument()
     expect(screen.getByText('Waits for a review, or was rejected in one')).toBeInTheDocument()
   })
@@ -522,5 +522,22 @@ describe('the right to publish on the page of a user', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     press('Cancel')
     expect(screen.getByRole('button', { name: 'Take the right to publish' })).toBeInTheDocument()
+  })
+
+  it('opens at one bot when a notice links it by its id (I-208)', async () => {
+    const id = '11111111-1111-4111-8111-111111111111'
+    mockPost.mockClear()
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({ search: id }) }))
+
+    expect(mockPost).toHaveBeenCalledWith('/admin/bots-library/search', { body: { search: id } })
+    expect(screen.getByLabelText(/Search by a bot/)).toHaveValue(id)
+  })
+
+  it('ignores a search of the link that is not an id (I-208)', async () => {
+    mockPost.mockClear()
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({ search: 'x' }) }))
+
+    expect(mockPost).toHaveBeenCalledWith('/admin/bots-library/search', { body: {} })
+    expect(screen.getByLabelText(/Search by a bot/)).toHaveValue('')
   })
 })

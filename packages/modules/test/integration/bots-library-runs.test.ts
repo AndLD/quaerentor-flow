@@ -494,6 +494,134 @@ describe('the runs of the bots library (task 25.4)', () => {
       expect(await shownDays()).toEqual([10])
     })
 
+    describe('filtered before the newest are taken (I-209)', () => {
+      /** Adds the runs of the days from `first` to `last`, as `change` says; more than a month of days, which only their order tells apart. */
+      const addRuns = async (first: number, last: number, change: Parameters<typeof addRun>[1] = {}): Promise<void> => {
+        for (let n = first; n <= last; n++) await addRun(n, change)
+      }
+
+      it('shows the five older runs of published settings under more than 40 newer ones of settings that are not published', async () => {
+        await addRuns(1, 6)
+        await save(2, { description: 'A new thing the bot gathers' })
+        await addRuns(7, 52, { version: 2 })
+
+        expect(await shownDays()).toEqual([6, 5, 4, 3, 2])
+        expect((await library.publicBot(BOT))?.lastRunAt).toBe('2026-12-06T00:00:00.000Z')
+        expect(await runs.lastRunOf([BOT])).toEqual(new Map([[BOT, day(6)]]))
+      })
+
+      it('shows the five older runs under more than 40 newer ones whose post was taken down', async () => {
+        await addRuns(1, 6)
+        await addRuns(7, 52, { delivery: { state: DELIVERY_STATE.Deleted } })
+
+        expect(await shownDays()).toEqual([6, 5, 4, 3, 2])
+      })
+
+      it('shows the older runs under more than 40 newer ones of both kinds, mixed', async () => {
+        await addRuns(1, 4)
+        await save(2, { description: 'A new thing the bot gathers' })
+        for (let n = 5; n <= 50; n++) {
+          await addRun(n, n % 2 === 0 ? { version: 2 } : { delivery: { state: DELIVERY_STATE.Deleted } })
+        }
+
+        expect(await shownDays()).toEqual([4, 3, 2, 1])
+      })
+
+      it('marks a shown run of an earlier snapshot, as before, when the newer runs are hidden', async () => {
+        await addRun(1)
+        await save(2, { description: 'A new thing the bot gathers' })
+        await addRun(2, { version: 2 })
+        await update()
+        await save(3, { description: 'Yet another thing' })
+        await addRuns(3, 50, { version: 3 })
+
+        expect(
+          ((await library.publicRuns(BOT))?.runs ?? []).map(({ day: shown, earlier }) => [shown.slice(8, 10), earlier])
+        ).toEqual([
+          ['02', false],
+          ['01', true]
+        ])
+      })
+
+      it('shows the five older runs when the post of the newer ones was written again for a version that is not published', async () => {
+        await addRuns(1, 6)
+        await save(2, { description: 'A new thing the bot gathers' })
+        for (let n = 7; n <= 52; n++) {
+          const id = await addRun(n)
+          await database.run.update({ where: { id }, data: { stages: { publishing: { postVersion: 2 } } } })
+        }
+
+        expect(await shownDays()).toEqual([6, 5, 4, 3, 2])
+      })
+
+      it('marks a run as of an earlier snapshot when only the version its post was written again for is not the one shown', async () => {
+        await addRun(1)
+        await save(2, { description: 'A new thing the bot gathers' })
+        await update()
+        // Started with the version of the earlier snapshot, its post written again for the one shown
+        const id = await addRun(2, { version: 1 })
+        await database.run.update({ where: { id }, data: { stages: { publishing: { postVersion: 2 } } } })
+
+        expect(
+          ((await library.publicRuns(BOT))?.runs ?? []).map(({ day: shown, earlier }) => [shown.slice(8, 10), earlier])
+        ).toEqual([
+          ['02', true],
+          ['01', true]
+        ])
+      })
+
+      it('ignores a version of the post that is not a number, and hides one that is a number of no version', async () => {
+        const text = await addRun(1)
+        await database.run.update({ where: { id: text }, data: { stages: { publishing: { postVersion: 'two' } } } })
+        const none = await addRun(2)
+        await database.run.update({ where: { id: none }, data: { stages: { publishing: { postVersion: 2.5 } } } })
+        const missing = await addRun(3)
+        await database.run.update({ where: { id: missing }, data: { stages: { publishing: { postVersion: 9 } } } })
+
+        expect(await shownDays()).toEqual([1])
+      })
+
+      it('does not show a run whose version has no record, and shows the run whose second destination holds the post', async () => {
+        await addRun(1, { version: 7 })
+        const id = await addRun(2, { delivery: { state: DELIVERY_STATE.Deleted } })
+        await database.delivery.create({
+          data: {
+            runId: id,
+            destinationId: 'second',
+            botId: BOT,
+            chat: '@second_channel_1',
+            messages: sent('The second one') as never,
+            state: DELIVERY_STATE.Delivered,
+            createdAt: day(2),
+            updatedAt: day(2)
+          }
+        })
+
+        expect((await library.publicRuns(BOT))?.runs.map(({ post }) => post)).toEqual([['The second one']])
+      })
+
+      it('does not show the runs that are hidden, and the count of those hidden holds, whatever their number', async () => {
+        await addRuns(1, 3)
+        await save(2, { description: 'A new thing the bot gathers' })
+        await addRuns(4, 50, { version: 2 })
+
+        expect(await shownDays()).toEqual([3, 2, 1])
+        expect(await runs.hiddenCount(BOT, day(1))).toBe(47)
+      })
+
+      it('lets the owner see in the preview the five newest runs of the saved settings, under more than 40 of them', async () => {
+        await addRuns(1, 6)
+        await save(2, { description: 'A new thing the bot gathers' })
+        await addRuns(7, 52, { version: 2 })
+
+        const preview = (await library.previewRuns(ANN, BOT))?.runs ?? []
+
+        expect(preview.map(({ day: shown, earlier }) => [shown.slice(0, 10), earlier])).toEqual(
+          [52, 51, 50, 49, 48].map((n) => [day(n).toISOString().slice(0, 10), false])
+        )
+      })
+    })
+
     it('lets the owner see in the preview the runs of the settings as they are saved', async () => {
       await addRun(10)
       await save(2, { description: 'A new thing the bot gathers' })
