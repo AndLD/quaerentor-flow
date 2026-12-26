@@ -32,6 +32,8 @@ type Who = 'visitor' | 'person' | 'admin' | 'waiting' | 'terms' | 'deleting'
 interface Fixture {
   readonly bot: string
   readonly longBot: string
+  /** A bot in the bots library, of a long name, with long tags and five feeds, so that its list of sources is folded after the third (I-215). */
+  readonly libraryBot: string
   /** A bot of a long name with a second version that changed a description with an unbroken word (I-204). */
   readonly versioned: string
   readonly run: string
@@ -108,8 +110,9 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     // The bots library with a search that finds nothing, with its filters chosen, and by the pages that follow
     at('admin', '/bots-library?q=nothing-is-found-for-this-at-all'),
     at('admin', '/bots-library?order=newest&language=en&tag=long-tag-name'),
-    // The page of a public bot (task 25.4), with a run that published a post
-    by('admin', (f) => `/bots-library/${f.bot}`)
+    // The page of a public bot (task 25.4), with a run that published a post, and one whose sources are folded after the third (I-215)
+    by('admin', (f) => `/bots-library/${f.bot}`),
+    by('admin', (f) => `/bots-library/${f.libraryBot}`)
   ],
   '(site)/checkout': [at('visitor', '/checkout')],
   '(site)/docs': [at('visitor', '/docs')],
@@ -286,7 +289,16 @@ async function lookAtAll(page: Page, language: Language, who: Who, fixture: Fixt
   for (const visit of visitsOf(who)) await look(page, language, visit, fixture)
 }
 
-const NO_FIXTURE: Fixture = { bot: '', longBot: '', versioned: '', run: '', failedBot: '', failedRun: '', user: '' }
+const NO_FIXTURE: Fixture = {
+  bot: '',
+  longBot: '',
+  libraryBot: '',
+  versioned: '',
+  run: '',
+  failedBot: '',
+  failedRun: '',
+  user: ''
+}
 
 /**
  * The navigation of an area opens and closes: the menu button opens the sheet, which lists every link and can be scrolled to the last, the
@@ -444,6 +456,13 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       )
       // A bot of the same long name and one of ordinary size in the bots library, with long tags and a description with an unbroken word
       const libraryBot = await makeBot(page, language, `${UNBROKEN[language].repeat(4)} in the library`)
+      for (const n of [1, 2, 3, 4, 5]) {
+        const address = `https://feed-${String(n)}.example/${'a-long-path-of-a-feed-'.repeat(4)}rss`
+        const added = await page.request.post(`/api/bots/${libraryBot}/sources`, {
+          data: { kind: 'feed', address, name: address.slice(0, 100), private: false }
+        })
+        expect(added.ok(), `the feed ${String(n)} is added`).toBe(true)
+      }
       await publishInLibrary(page, libraryBot, {
         tags: ['long-tag-name', `${UNBROKEN[language]}-tag`.toLowerCase()],
         description: `${UNBROKEN[language].repeat(6)} is a word that goes on and on, and then the text goes on for a while longer`
@@ -503,7 +522,16 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect((await page.request.put(`/api/admin/bots/${longBot}/pause`)).ok()).toBe(true)
       expect((await page.request.put(`/api/admin/bots/${longBot}/resume`)).ok()).toBe(true)
 
-      const fixture: Fixture = { bot, longBot, versioned, run, failedBot: failing.id, failedRun: failed.id, user }
+      const fixture: Fixture = {
+        bot,
+        longBot,
+        libraryBot,
+        versioned,
+        run,
+        failedBot: failing.id,
+        failedRun: failed.id,
+        user
+      }
       await lookAtAll(page, language, 'admin', fixture)
       await lookAtNavigation(page, language, 'admin', TEXT[language].users, 'users')
     })

@@ -17,7 +17,7 @@ const NAMES = { uk: 'Бібліотека ботів', en: 'Bots library', ru: '
 
 describe('the links to the bots library in the headers (task 25.3)', () => {
   it.each(['uk', 'en', 'ru'] as const)(
-    'is an icon with its name for a screen reader and as a tip in the header of the cabinet and of the admin area, in %s',
+    'says its name beside the icon, and keeps it for a screen reader and as a tip, in the header of the cabinet and of the admin area, in %s (I-215)',
     (locale) => {
       for (const area of [AREA_PATH.Cabinet, AREA_PATH.Admin]) {
         const { unmount } = renderIn(
@@ -30,7 +30,10 @@ describe('the links to the bots library in the headers (task 25.3)', () => {
         const link = within(screen.getByRole('banner')).getByRole('link', { name: NAMES[locale] })
         expect(link).toHaveAttribute('href', `/${locale}/bots-library`)
         expect(link).toHaveAttribute('title', NAMES[locale])
-        expect(link.textContent).toBe('')
+        expect(link.textContent).toBe(NAMES[locale])
+        // On a phone the words are gone and the icon stays alone, a square as high as its neighbours
+        expect(within(link).getByText(NAMES[locale])).toHaveClass('hidden', 'sm:inline')
+        expect(link).toHaveClass('size-9')
         unmount()
       }
     }
@@ -50,7 +53,7 @@ describe('the links to the bots library in the headers (task 25.3)', () => {
     expect(link.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('is in the header of the website with its name, and in the header of the account pages as an icon', () => {
+  it('is in the header of the website and in that of the account pages with its name', () => {
     const site = renderIn(
       'en',
       <SiteShell supportUrl={null} botsLibrary>
@@ -65,10 +68,9 @@ describe('the links to the bots library in the headers (task 25.3)', () => {
     site.unmount()
 
     renderIn('en', <AccountShell botsLibrary>page</AccountShell>)
-    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Bots library' })).toHaveAttribute(
-      'href',
-      '/en/bots-library'
-    )
+    const link = within(screen.getByRole('banner')).getByRole('link', { name: 'Bots library' })
+    expect(link).toHaveAttribute('href', '/en/bots-library')
+    expect(link).toHaveTextContent('Bots library')
   })
 
   it('is in no header while the page is hidden, and its name is in none of them', () => {

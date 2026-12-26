@@ -18,6 +18,7 @@ export function PublicBotView({
   bot,
   runs,
   historyHidden = false,
+  sourcesOpen = false,
   likeAction,
   copyAction,
   reportAction,
@@ -27,6 +28,8 @@ export function PublicBotView({
   runs: readonly PublicRun[]
   /** Its author shows no history of runs (I-199). */
   historyHidden?: boolean
+  /** The whole list of the bot's sources is open at first, not folded after the third (the admin's preview, by which an update is reviewed, I-215). */
+  sourcesOpen?: boolean
   /** The place of the button that likes the bot (task 25.5). */
   likeAction?: ReactNode
   /** The place of the button that copies the bot (task 25.6). */
@@ -116,7 +119,7 @@ export function PublicBotView({
           )}
         </div>
       </header>
-      <section aria-labelledby="public-bot-about" className="grid gap-2">
+      <section aria-labelledby="public-bot-about" className="grid grid-cols-[minmax(0,1fr)] gap-2">
         <h2 id="public-bot-about" className="text-xl font-semibold">
           {t('about.title')}
         </h2>
@@ -126,7 +129,7 @@ export function PublicBotView({
           <p className="break-words whitespace-pre-line">{description}</p>
         )}
       </section>
-      <PublicBotSettings settings={bot.settings} />
+      <PublicBotSettings settings={bot.settings} sourcesOpen={sourcesOpen} />
       <PublicBotRuns runs={runs} hidden={historyHidden} />
       {reportAction}
     </article>

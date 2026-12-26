@@ -4418,6 +4418,7 @@
     },
     "filters": {
       "label": "Фільтри",
+      "chosen": "обрано: {count}",
       "language": "Мова",
       "anyLanguage": "Будь-яка мова",
       "tags": "Теги",
@@ -4501,6 +4502,8 @@
       "withMedia": "З медіа: {kind, select, photo {фото} video {відео} other {зображення}}",
       "sources": "Джерела",
       "sourcesNone": "Жодного джерела з бібліотеки джерел не показано.",
+      "sourcesMore": "показати решту джерел",
+      "sourcesFewer": "Показати менше",
       "kind": {
         "feed": "Стрічка",
         "domain": "Сайт",

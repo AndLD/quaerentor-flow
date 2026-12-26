@@ -4,6 +4,7 @@ import type { JSX } from 'react'
 import { Fold, TypedAddress } from './public-bot-fold'
 import { PublicFixedItems, PublicSecrets } from './public-bot-requests'
 import { PublicSearchSources } from './public-bot-sources'
+import { PublicSourceList } from './public-source-list'
 
 type Settings = PublicBot['settings']
 type Template = Settings['templates'][number]['template']
@@ -38,7 +39,14 @@ function Chips({ words }: { words: readonly string[] }): JSX.Element {
 }
 
 /** What a public bot gathers, when it posts, how its posts look, its data requests and the sources it reads, laid out to be read and not as a form; the long parts are folded. */
-export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Element {
+export function PublicBotSettings({
+  settings,
+  sourcesOpen = false
+}: {
+  settings: Settings
+  /** The whole list of sources is open, with no fold (the admin's preview, I-215). */
+  sourcesOpen?: boolean
+}): JSX.Element {
   const t = useTranslations('PublicBot.settings')
   const {
     gathers,
@@ -215,16 +223,7 @@ export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Ele
         {sources.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('sourcesNone')}</p>
         ) : (
-          <ul className="grid gap-2">
-            {sources.map((source, index) => (
-              <li key={`${source.address}-${String(index)}`} className="grid gap-0.5 rounded-lg border p-3">
-                <p className="font-medium break-words">{source.name}</p>
-                <p className="text-sm break-all text-muted-foreground">
-                  {t(`kind.${source.kind}`)} · {source.address}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <PublicSourceList sources={sources} everything={sourcesOpen} />
         )}
       </div>
     </section>

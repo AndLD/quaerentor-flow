@@ -53,7 +53,13 @@ export function LibraryBotPreview({ botId }: { botId: string }): JSX.Element {
       )}
       {read !== null && read !== 'failed' && (
         <div inert className="min-w-0 pt-3">
-          <PublicBotView bot={read.bot} runs={read.runs.runs} historyHidden={read.runs.hidden} titleAs="h4" />
+          <PublicBotView
+            bot={read.bot}
+            runs={read.runs.runs}
+            historyHidden={read.runs.hidden}
+            sourcesOpen
+            titleAs="h4"
+          />
         </div>
       )}
     </details>
