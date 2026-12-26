@@ -43,6 +43,11 @@ export interface BotHistoryStore {
   /** The versions below `below` (all when none), the newest first, `count` of them. */
   versionsBelow(botId: string, below: number | undefined, count: number): Promise<VersionRow[]>
   findVersion(botId: string, version: number): Promise<VersionRow | null>
+  /**
+   * The stored sources of the versions that keep any source private, and nothing else of them (not the settings): the bot's whole history, so that a bot with
+   * very many versions is read as fast as one with few.
+   */
+  versionSourcesWithPrivate(botId: string): Promise<unknown[]>
   /** Which of the runs are of this bot and still there: a run that was erased is not named. */
   runsThere(botId: string, runIds: readonly string[]): Promise<ReadonlySet<string>>
 }
@@ -63,7 +68,11 @@ export function makerOf(row: Pick<VersionRow, 'author' | 'changes'>): VersionMak
   return row.author === VERSION_AUTHOR.User ? VERSION_MAKER.User : VERSION_MAKER.Unknown
 }
 
-/** The sources that the bot keeps private now: a source that its user marked private later is private in the older versions too (I-205). */
+/**
+ * The sources that are private in the history that is read: a source that its user marked private later is private in the older versions too (I-205).
+ * For the user it is what the bot keeps private now; for the admin area (no user named) it is what any version of the bot kept private, whether the newest
+ * version still names it or not (I-218), and a source that was made public again stays in it: the safe side.
+ */
 interface PrivateNow {
   readonly feeds: ReadonlySet<string>
   readonly sites: ReadonlySet<string>
@@ -71,8 +80,8 @@ interface PrivateNow {
 
 const siteKey = (kind: string, address: string): string => `${kind}\n${address}`
 
-function privateNowOf(newest: VersionRow | undefined): PrivateNow {
-  const kept = storedSourcesOf(newest?.sources).filter((source) => source.private)
+function privateIn(stored: readonly unknown[]): PrivateNow {
+  const kept = stored.flatMap((sources) => storedSourcesOf(sources)).filter((source) => source.private)
   return {
     feeds: new Set(kept.filter((source) => source.kind === LIBRARY_KIND.Feed).map(({ address }) => address)),
     sites: new Set(kept.map(({ kind, address }) => siteKey(kind, address)))
@@ -182,7 +191,7 @@ export class BotHistory {
     if (!UUID.test(botId) || !(await this.store.hasBot(userId, botId))) return null
     // One more than a page: its last is the version before the page's last, which that one is compared with, and its presence says there is a next page
     const rows = await this.store.versionsBelow(botId, after, BOT_VERSIONS_PAGE_SIZE + 1)
-    const now = await this.privateNow(botId)
+    const now = await this.privateNow(userId, botId)
     const shown = rows.slice(0, BOT_VERSIONS_PAGE_SIZE)
     const versions = shown.map((row, index) => {
       const before = rows[index + 1] ?? null
@@ -199,7 +208,7 @@ export class BotHistory {
     const row = await this.store.findVersion(botId, version)
     if (row === null) return null
     const before = (await this.store.versionsBelow(botId, version, 1))[0] ?? null
-    const now = await this.privateNow(botId)
+    const now = await this.privateNow(userId, botId)
     const comparison = compare(row, before, now)
     const there = await this.store.runsThere(botId, runsNamedBy(row))
     return {
@@ -210,9 +219,10 @@ export class BotHistory {
     }
   }
 
-  /** What the bot keeps private in its newest version: told as private in every older version that names it. */
-  private async privateNow(botId: string): Promise<PrivateNow> {
+  /** What is told as private in every version that names it: what the newest version keeps private for a user, what any version kept private for the admin area. */
+  private async privateNow(userId: string | null, botId: string): Promise<PrivateNow> {
+    if (userId === null) return privateIn(await this.store.versionSourcesWithPrivate(botId))
     const [newest] = await this.store.versionsBelow(botId, undefined, 1)
-    return privateNowOf(newest)
+    return privateIn([newest?.sources])
   }
 }
