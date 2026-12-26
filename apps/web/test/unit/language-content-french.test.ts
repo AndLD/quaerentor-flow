@@ -1,3 +1,4 @@
+import { type EmojiGroup, searchEmoji } from '../../src/lib/emoji/emoji-list'
 import { LEGAL_DOCUMENTS, LEGAL_VERSIONS } from '@quaerentor/contracts'
 import { CONTENT_CATALOG, contentDescriptionOf, contentNameOf } from '../../src/lib/site/content-catalog'
 import { DOC_PAGES } from '../../src/lib/site/doc-pages'
@@ -50,5 +51,15 @@ describe('the French content besides the messages (task 26.2)', () => {
   it.each(CONTENT_CATALOG)('names the content $key in French', (entry) => {
     expect(contentNameOf(entry, 'fr')).not.toBe(contentNameOf(entry, 'en'))
     expect(contentDescriptionOf(entry, 'fr')).not.toBe(contentDescriptionOf(entry, 'en'))
+  })
+
+  it('finds an emoji by a French word typed without its accent, and keeps the mark of a Cyrillic letter', () => {
+    const smile = { emoji: '😀', name: 'visage rieur', words: 'émoticône très souriant', tones: [] }
+    const army = { emoji: '🪖', name: 'шолом', words: 'військовий', tones: [] }
+    const groups: EmojiGroup[] = [{ key: 'smileys', name: 'Smileys', emoji: [smile, army] }]
+    expect(searchEmoji(groups, 'emoticone')).toEqual([smile])
+    expect(searchEmoji(groups, 'TRÈS souriant')).toEqual([smile])
+    expect(searchEmoji(groups, 'вiйськовий')).toEqual([])
+    expect(searchEmoji(groups, 'військовий')).toEqual([army])
   })
 })
