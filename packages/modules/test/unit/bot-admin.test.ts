@@ -1,4 +1,4 @@
-import { ADMIN_BOTS_PAGE_SIZE, PERMISSION } from '@quaerentor/contracts'
+import { ADMIN_BOTS_PAGE_SIZE, adminBotDetailSchema, PERMISSION } from '@quaerentor/contracts'
 import { requiredOf } from '../../src/access/index.js'
 import { AdminBotsModule } from '../../src/admin-bots/admin-bots.module.js'
 import { failed, succeeded } from '@quaerentor/kernel'
@@ -10,6 +10,7 @@ import type { Bots } from '../../src/bots/index.js'
 import type { RunClearing } from '../../src/admin-bots/application/run-clearing.js'
 import type { RunReports } from '../../src/publishing/index.js'
 import { RUN_FAILURE, type RunFailure, type Runs } from '../../src/runs/index.js'
+import { ownerConfiguration } from '../support/owner-configuration.js'
 
 const at = new Date('2026-12-17T10:00:00Z')
 const ownerOf = (id: string): object => ({ id, language: 'en', timeZone: 'UTC' })
@@ -52,7 +53,9 @@ function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminB
   const bots = {
     pause: done('pause'),
     resume: done('resume'),
-    configurationOf: (botId: string) => Promise.resolve(botId === idOf(1) ? { topics: [] } : null)
+    // A field that the page does not name, as a version of the service that is not yet built would add to the configuration
+    configurationOf: (botId: string) =>
+      Promise.resolve(botId === idOf(1) ? { ...ownerConfiguration, anotherNewField: 'not sent' } : null)
   } as unknown as Bots
   const runs = {
     runNowByAdmin: (owner: { id: string }, botId: string) => {
@@ -119,12 +122,52 @@ describe('the bots of the admin area', () => {
     expect(second.next).toBeNull()
   })
 
-  it('opens a bot with its configuration, and none that is not there or has none', async () => {
+  it('opens a bot with what its page shows of the configuration, and none that is not there or has none', async () => {
     const { admin } = setUp()
 
-    expect(await admin.detail(idOf(1))).toMatchObject({ bot: { id: idOf(1) }, configuration: { topics: [] } })
+    const detail = await admin.detail(idOf(1))
+    expect(detail).toMatchObject({
+      bot: { id: idOf(1) },
+      configuration: {
+        topics: ownerConfiguration.topics.map(({ name, itemLimit }) => ({ name, ...(itemLimit && { itemLimit }) })),
+        channels: ['@owner_channel'],
+        itemLimit: ownerConfiguration.itemLimit,
+        schedule: ownerConfiguration.schedule,
+        timeZone: ownerConfiguration.timeZone,
+        fixedItems: ownerConfiguration.topics.reduce((sum, topic) => sum + topic.fixedItems.length, 0)
+      }
+    })
+    expect(adminBotDetailSchema.safeParse(detail).success).toBe(true)
     expect(await admin.detail(idOf(2))).toBeNull()
     expect(await admin.detail(idOf(99))).toBeNull()
+  })
+
+  it("names the fields of a bot's page one by one, so that a field of the configuration that is not named is never sent (I-216)", async () => {
+    const { admin } = setUp()
+
+    const shown = (await admin.detail(idOf(1)))?.configuration
+    expect(Object.keys(shown ?? {}).sort()).toEqual([
+      'channels',
+      'fixedItems',
+      'itemLimit',
+      'reviewBeforePublishing',
+      'reviewRules',
+      'schedule',
+      'tags',
+      'timeZone',
+      'topics'
+    ])
+    const text = JSON.stringify(await admin.detail(idOf(1)))
+    for (const hidden of [
+      'anotherNewField',
+      'pravda.com.ua',
+      'bank.gov.ua',
+      ownerConfiguration.description,
+      ...ownerConfiguration.include.flatMap(({ queries }) => queries),
+      ...ownerConfiguration.languageNotes
+    ]) {
+      expect([hidden, text.includes(hidden)]).toEqual([hidden, false])
+    }
   })
 
   it("acts in the owner's name, and answers nothing for a bot that is not there or whose owner's action is refused", async () => {
@@ -182,7 +225,7 @@ describe('the bots of the admin area', () => {
     const { controller } = setUp()
 
     expect((await controller.search({ search: 'bot' })).bots).toHaveLength(3)
-    expect((await controller.read(idOf(1))).configuration).toEqual({ topics: [] })
+    expect((await controller.read(idOf(1))).configuration).toMatchObject({ channels: ['@owner_channel'] })
     expect(await controller.resume(idOf(3))).toMatchObject({ id: idOf(3) })
     expect(await controller.report(idOf(1), idOf(7))).toMatchObject({ run: { id: idOf(7) }, topics: [], posts: [] })
   })

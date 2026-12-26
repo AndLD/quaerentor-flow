@@ -588,6 +588,7 @@ export {
 export {
   ADMIN_BOTS_PAGE_SIZE,
   adminBotCursorSchema,
+  adminBotConfigurationSchema,
   adminBotDetailSchema,
   adminBotListSchema,
   adminBotSchema,
@@ -602,6 +603,7 @@ export {
   runToClearSchema,
   versionAdminSchema,
   type AdminBot,
+  type AdminBotConfiguration,
   type AdminBotDetail,
   type AdminBotList,
   type AdminBotSearch,

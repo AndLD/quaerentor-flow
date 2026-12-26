@@ -112,7 +112,7 @@ that is open says so beside its heading. The group inside a group only heads its
   button for one (past the cap, told by email, with an entry of their own in the audit log); a person whose approval fails stays on the list
   and is named, and the others are let in. Beside the button stand the groups let in so far, each with its day and size and how many of it saw a
   first post and chose real work (the marks of the first setup, [accounts](./accounts.md)), so that the owner sees when to let in the next.
-- **Bots:** every bot, its configuration read-only; pause, resume, run now.
+- **Bots:** every bot, what its page shows of its configuration, read-only; pause, resume, run now. The answer of the route names those fields one by one (the names and the item limits of the topics, the tags, the channels, the bot's item limit, the schedule and its time zone, the rules of the review, the number of fixed items) and nothing else: **no address of a source, no search query, no note to the model and no data request of the bot is sent to the admin's browser, not only left unshown** (I-216).
 - **Bots library** (`bots_library.view` or `bots_library.manage` opens it and reads its list): see [below](#the-bots-library-in-the-admin-area). It is the public shelf of bots, another page than the **Sources library**, which
   holds the sources that bots read.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
@@ -221,7 +221,7 @@ cabinet ([a user's bot](./bots.md#the-runs)).
   audit log: the entries of a switch of a source of that bot or of a change of a feed's address in the two minutes after it: one admin's entries name the admin; when none stands there,
   or two admins' do, the page says only "an admin". A version keeps no admin of its own, and no column holds one. The bot's user is never told who: they read "an admin". As for the
   user, no value of a secret, a token or a key is shown, and **the address of a source that its user keeps private is not shown to an admin** in this history, in any version that names it, even one from before the user made it
-  private: it is told as a private source. (The bot's own page in the admin area shows no address of a source, only the number of its feeds.) A link to the run that found a site is there only for an admin who may see runs (`runs.view`).
+  private: it is told as a private source. (The bot's own page in the admin area shows no address of a source, only the number of its feeds, and its answer holds none, I-216.) A link to the run that found a site is there only for an admin who may see runs (`runs.view`).
 - **The outlets** of the library, on the page Search (`library.manage` or `outlets.manage` opens it): a search by a part of the domain, which of
   them by their feed (any, with, without, whose feed does not answer), and for each its state, the bots that use it, the runs that kept its items,
   and its feed. With `outlets.manage` an outlet is switched off, so that no run uses it and none adds it again, or on, which makes it a source of the library that waits for its review again. With `library.manage` an admin gives an outlet a feed by an HTTPS address, which no search replaces and the daily check reads,
