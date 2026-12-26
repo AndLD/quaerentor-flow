@@ -83,6 +83,21 @@ export async function makePublishingBot(
   return { id, token }
 }
 
+/** Moves a bot into the group of the specs' runner and gives it the source that the runner's stub answers (the bot of a test run from a sentence). */
+export async function readyForTheRunner(page: Page, id: string): Promise<void> {
+  const { version, configuration } = (await (await page.request.get(`/api/bots/${id}`)).json()) as {
+    version: number
+    configuration: { sources: object }
+  }
+  const tavily = { id: 'tavily', kind: 'tavily', enabled: false, maxCandidates: 30, searchesPerRun: 1, domains: [] }
+  const saved = await page.request.put(`/api/bots/${id}`, {
+    data: { version, configuration: { ...configuration, sources: { ...configuration.sources, sources: [tavily] } } }
+  })
+  if (!saved.ok()) throw new Error(`The change of a test bot failed: ${String(saved.status())}`)
+  const moved = await page.request.post(`${ADMIN_URL}/?runBot=${id}`)
+  if (!moved.ok()) throw new Error(`The move of a test bot failed: ${String(moved.status())}`)
+}
+
 /** Gives a bot a second source that always fails, and a fixed item whose data request fails. */
 export async function withFailures(page: Page, botId: string): Promise<void> {
   const account = (await (await page.request.get('/api/account')).json()) as { email: string }

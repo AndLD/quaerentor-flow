@@ -146,6 +146,8 @@ import {
 } from './admin/signup.js'
 import {
   adminBotDetailSchema,
+  adminBotVersionDetailSchema,
+  adminBotVersionPageSchema,
   adminBotListSchema,
   adminBotSchema,
   adminBotSearchSchema,
@@ -352,7 +354,7 @@ export const API_ROUTES = {
     path: '/admin/site-content/texts/{scope}',
     operationId: 'saveSiteTexts',
     summary:
-      'Replaces the texts of a group (landing or social-project) with the ones sent, by message key, each in one or both languages; a text left out shows the shipped one, at once and with no deployment; content.manage; 404 for a group that is not one, 422 for a key that is not of the group',
+      'Replaces the texts of a group (landing or social-project) with the ones sent, by message key, each in one or more of the six languages (uk, en, ru, fr, de, pl); a text left out shows the shipped one, at once and with no deployment; content.manage; 404 for a group that is not one, 422 for a key that is not of the group',
     body: saveSiteTextsSchema,
     response: siteChangeSchema
   },
@@ -497,7 +499,7 @@ export const API_ROUTES = {
     path: '/legal/{document}',
     operationId: 'getLegalPage',
     summary:
-      'The version in force of a legal page (terms, privacy or cookies), with its text in both languages; no text for the first version, which is the website’s content file; 404 for another page',
+      'The version in force of a legal page (terms, privacy or cookies), with its text in each language that has one (Ukrainian and English always, the others where an admin wrote them); no text for the first version, which is the website’s content file; 404 for another page',
     response: legalPageSchema
   },
   signUp: {
@@ -1722,6 +1724,23 @@ export const API_ROUTES = {
     summary: 'A bot with its owner and its newest configuration, read-only; bots.view; 404',
     response: adminBotDetailSchema
   },
+  searchAdminBotVersions: {
+    method: 'post',
+    path: '/admin/bots/{botId}/versions/search',
+    operationId: 'searchAdminBotVersions',
+    summary:
+      "A page of the versions of any bot's settings, the newest first, as the user's own page has them (I-204), and for a version that an admin made, who made it (I-205: the audit log names the admin, and the user is never told); a source that its user keeps private is told as private, with no address; bots.view; 404",
+    body: botVersionSearchSchema,
+    response: adminBotVersionPageSchema
+  },
+  getAdminBotVersion: {
+    method: 'get',
+    path: '/admin/bots/{botId}/versions/{version}',
+    operationId: 'getAdminBotVersion',
+    summary:
+      "One version of any bot's settings opened to what each place that it changed was before it and is after it, with the admin who made it; no value of a secret, a token or a key, and no address of a private source; bots.view; 404",
+    response: adminBotVersionDetailSchema
+  },
   getAdminBotSources: {
     method: 'get',
     path: '/admin/bots/{botId}/sources',
@@ -2166,7 +2185,7 @@ export const API_ROUTES = {
     path: '/admin/legal/{document}',
     operationId: 'publishLegalVersion',
     summary:
-      'Publishes a new version of a legal page, with its texts in both languages, the summary of what changed and the time it takes effect (now when none); users are asked to accept it from then; legal.manage; 404 for another page; 409 when the time is not after the newest version; 422 for a time more than 90 days ahead',
+      'Publishes a new version of a legal page, with its texts in Ukrainian and English and in each other language of the website that the admin wrote, the summary of what changed (the same languages) and the time it takes effect (now when none); users are asked to accept it from then; legal.manage; 404 for another page; 409 when the time is not after the newest version; 422 for a time more than 90 days ahead',
     body: publishLegalSchema,
     response: legalPublishedSchema
   },

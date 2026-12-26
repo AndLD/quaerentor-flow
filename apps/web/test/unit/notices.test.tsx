@@ -39,10 +39,15 @@ beforeEach(() => {
   mockGet.mockResolvedValue({ data: { users: 12 }, response: { status: 200 } })
 })
 
+/** Writes the text of a language: its tab is opened first, since the editor shows one language at a time. */
+const writeIn = (name: string, text: string): void => {
+  fireEvent.click(screen.getByRole('tab', { name: new RegExp(`^${name}`) }))
+  fireEvent.change(screen.getByLabelText(`Text, ${name}`), { target: { value: text } })
+}
 const write = (uk: string, en: string, ru?: string): void => {
-  fireEvent.change(screen.getByLabelText('In Ukrainian'), { target: { value: uk } })
-  fireEvent.change(screen.getByLabelText('In English'), { target: { value: en } })
-  if (ru !== undefined) fireEvent.change(screen.getByLabelText('In Russian'), { target: { value: ru } })
+  writeIn('Українська', uk)
+  writeIn('English', en)
+  if (ru !== undefined) writeIn('Русский', ru)
   fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
 }
 
@@ -105,7 +110,8 @@ describe('the notice to every user in the admin area', () => {
 
     write('Лише це', 'And this', '')
     fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
-    expect(screen.getByLabelText('In English')).toHaveValue('And this')
+    fireEvent.click(screen.getByRole('tab', { name: /^English/ }))
+    expect(screen.getByLabelText('Text, English')).toHaveValue('And this')
   })
 
   it('sends the same notice under the same id when it is sent again after a failure', async () => {
@@ -122,14 +128,16 @@ describe('the notice to every user in the admin area', () => {
     expect(asked).toHaveLength(2)
     expect((asked[0]?.body as { id: string }).id).toBe((asked[1]?.body as { id: string }).id)
     fireEvent.click(screen.getByRole('button', { name: 'Write another' }))
-    expect(screen.getByLabelText('In English')).toHaveValue('')
+    fireEvent.click(screen.getByRole('tab', { name: /^English/ }))
+    expect(screen.getByLabelText('Text, English')).toHaveValue('')
   })
 
   it('is in the language of the admin, and closed to an admin without the permission', async () => {
     stubApi({})
     renderIn('uk', await NoticesPage({ params: page('uk') }))
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Повідомлення')
-    expect(screen.getByLabelText('Українською')).toBeInTheDocument()
+    expect(screen.getByRole('tablist', { name: 'Мова текстів' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Текст, Українська')).toBeInTheDocument()
 
     mockAccess.mockResolvedValue(access([PERMISSION.EmailsView]))
     await expect(NoticesPage({ params: page() })).rejects.toThrow('NOT_FOUND')

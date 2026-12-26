@@ -59,6 +59,70 @@ describe('the legal versions and their counts in the store', () => {
     expect(await store.textsOf('terms', '1999-01-01')).toBeNull()
   })
 
+  it('keeps the summary in every language that an admin wrote, and reads a version from before as Ukrainian and English alone (26.5)', async () => {
+    const store = new PrismaLegalVersionStore(database)
+    const summary = { ...SUMMARY, ru: 'Добавлен раздел', fr: 'Une section a été ajoutée', pl: 'Dodano rozdział' }
+    const admin = await database.user.create({
+      data: { id: id(9), language: 'en', timeZone: 'Europe/Kyiv', createdAt: day('2026-12-01') }
+    })
+    await store.add({
+      id: id(6),
+      document: 'terms',
+      version: '2027-01-05',
+      texts: { ...textsOf('T2'), fr: textsOf('T2').en },
+      summary,
+      effectiveAt: day('2027-01-05'),
+      publishedAt: day('2026-12-24'),
+      publishedBy: admin.id
+    })
+    await store.add({
+      id: id(7),
+      document: 'terms',
+      version: '2027-01-06',
+      texts: textsOf('T3'),
+      summary: SUMMARY,
+      effectiveAt: day('2027-01-06'),
+      publishedAt: day('2026-12-24'),
+      publishedBy: admin.id
+    })
+    // A row as it was before the column: none of the other languages
+    await database.legalVersion.create({
+      data: {
+        id: id(8),
+        document: 'privacy',
+        version: '2027-01-07',
+        texts: textsOf('P'),
+        summaryUk: 'Старе',
+        summaryEn: 'Old',
+        effectiveAt: day('2027-01-07'),
+        publishedAt: day('2026-12-24')
+      }
+    })
+
+    const rows = await store.list()
+    const summaryOf = (version: string): unknown => rows.find((row) => row.version === version)?.summary
+    expect(summaryOf('2027-01-05')).toEqual(summary)
+    expect(summaryOf('2027-01-06')).toEqual(SUMMARY)
+    expect(summaryOf('2027-01-07')).toEqual({ uk: 'Старе', en: 'Old' })
+    expect(
+      (
+        await database.legalVersion.findUnique({
+          where: { document_version: { document: 'terms', version: '2027-01-06' } }
+        })
+      )?.summaryOthers
+    ).toBeNull()
+    // A language with an unusable value is left out alone
+    await database.legalVersion.update({
+      where: { document_version: { document: 'terms', version: '2027-01-06' } },
+      data: { summaryOthers: { ru: 'Изменено', fr: '', de: 5 } }
+    })
+    expect((await store.list()).find((row) => row.version === '2027-01-06')?.summary).toEqual({
+      ...SUMMARY,
+      ru: 'Изменено'
+    })
+    expect(await store.textsOf('terms', '2027-01-05')).toEqual({ ...textsOf('T2'), fr: textsOf('T2').en })
+  })
+
   it('leaves out a row of a page it does not know, and reads texts that do not parse as none', async () => {
     await database.legalVersion.createMany({
       data: [

@@ -11,9 +11,10 @@ The public pages of the service, its look, its languages, its maintenance mode a
   [backlog](./backlog.md), and French, German and Polish are being written (below). **Ukrainian is the first version:** the website opens in it for a browser set to Russian, with the switch of the language in
   sight, and the other languages are no larger than it. Russian opens by the person's own choice only (the switch, the settings, or an address with
   `/ru`), and is kept then. The legal pages in Russian are a translation of the first version, not a new version: they say that the Ukrainian version
-  counts, and ask nobody to accept anything again. What an admin edits (the texts, the questions, the testimonials, the notices and the texts of a new
-  version of a legal page) may have a Russian text, which is optional where something was saved before: a person in Russian reads the language that has it
-  (the Ukrainian one), never an empty page.
+  counts, and ask nobody to accept anything again. What an admin edits (the texts, the questions, the testimonials, the notices, the intro video's languages and the texts and summary of a new
+  version of a legal page) is written in each language of the website: Ukrainian and English are asked for, and each of the others is optional. A person
+  reads the language that has a text, else one by the order of the service, never an empty page: English, then Ukrainian for French, German and Polish; Ukrainian, then English for Russian;
+  English for Ukrainian, and Ukrainian for English. A text that is stored is never changed by a language being added, and a legal text that is stored is never changed at all.
 - **French, German and Polish are being written**: the website and the bots have one list
   of six languages (`BOT_LANGUAGE` of the contracts, `LOCALES` of the web), and every table by language holds all six or has a gap that the typecheck names. They are **offered to
   nobody** (neither on the website nor for a bot) until all their texts are written: where `PREVIEW_LANGUAGES` (the API and the runner) and `NEXT_PUBLIC_PREVIEW_LANGUAGES` (the web, at its build)
@@ -95,8 +96,8 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **The cookie notice page** (`/cookies`, linked from the footer) says which cookies the service sets (the session, the language and the visitor's choice), that the analytics sets none and loads only after
   the visitor allows it, what a video of YouTube loads after the press, and how the choice is changed.
 - **Versions.** The first version of each page is its content file, whose version is its day. An admin with `legal.manage` publishes the next ones in
-  the admin area ([the legal pages](./administration.md#the-pages-of-the-admin-area)): the text in both languages, a short summary of what changed in
-  both languages (up to 500 characters each), and the time it takes effect (now when none; after the newest version of the page and at most 90 days
+  the admin area ([the legal pages](./administration.md#the-pages-of-the-admin-area)): the text in Ukrainian and English and, where the admin writes them, in Russian, French, German and Polish, a short summary of what changed in
+  each of those languages (up to 500 characters each), and the time it takes effect (now when none; after the newest version of the page and at most 90 days
   ahead). A version is named by the day it takes effect, with a counter after it when a page has two the same day. The page shows the version in force, whose time has come; a version that waits
   can be cancelled, and one that took effect is kept for good and never changed. Each publication and cancellation is in the audit log.
 - **The texts of `2026-12-25`** (the terms and the privacy policy, in Ukrainian, English and Russian) carry the bots library through the policy and the terms. Their version in the contracts moved from `2026-12-22` and `2026-12-23`, so **every user is asked to accept them at the next visit**, as the rule below says: the terms add a permission (to show and copy a bot) and the policy adds public data, and the acceptance is the record of which text a person agreed to. No acceptance is made for anyone by a migration. They are drafts for the owner like the rest, who decides before the cut whether they stand (the version of a text is in its content file and in the contracts, and a test holds the two together).

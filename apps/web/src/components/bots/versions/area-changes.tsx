@@ -14,8 +14,8 @@ function ChangeLine({ item }: { item: ChangeItem }): JSX.Element {
         : item.value
   return (
     <li className="wrap-anywhere" data-selectable>
-      {t(`item.${item.key}`, { value })}
-      {item.private === true && <span className="text-muted-foreground"> ({t('private')})</span>}
+      {item.private === true && item.value === '' ? t('privateHidden') : t(`item.${item.key}`, { value })}
+      {item.private === true && item.value !== '' && <span className="text-muted-foreground"> ({t('private')})</span>}
       {item.more === true && <span className="block text-xs text-muted-foreground">{t('more')}</span>}
     </li>
   )

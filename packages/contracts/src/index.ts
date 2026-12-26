@@ -340,6 +340,7 @@ export {
 } from './bots/bot-draft.js'
 export * from './bots/configuration-terms.js'
 export * from './bots/languages.js'
+export { hasMarkerLetter, type LatinLanguage, latinLanguageOf } from './bots/latin-language.js'
 export {
   foreignLanguageOf,
   RUSSIAN_ONLY_LETTERS_PATTERN,
@@ -591,18 +592,26 @@ export {
   adminBotListSchema,
   adminBotSchema,
   adminBotSearchSchema,
+  adminBotVersionDetailSchema,
+  adminBotVersionPageSchema,
+  adminBotVersionSummarySchema,
   CLEARING_CONFIRMATION_MINUTES,
   clearRunAnswerSchema,
   clearRunRequestSchema,
   LONGEST_BOT_SEARCH,
   runToClearSchema,
+  versionAdminSchema,
   type AdminBot,
   type AdminBotDetail,
   type AdminBotList,
   type AdminBotSearch,
+  type AdminBotVersionDetail,
+  type AdminBotVersionPage,
+  type AdminBotVersionSummary,
   type ClearRunAnswer,
   type ClearRunRequest,
-  type RunToClear
+  type RunToClear,
+  type VersionAdmin
 } from './admin/bots.js'
 export {
   adminDeliverySchema,
@@ -976,6 +985,8 @@ export {
 export {
   LONGEST_SITE_LIST,
   LONGEST_SITE_TEXT,
+  ASKED_SITE_LANGUAGES,
+  OPTIONAL_SITE_LANGUAGES,
   SITE_LANGUAGES,
   SITE_PHOTO_CONTENT_TYPE,
   LANDING_SAMPLES,

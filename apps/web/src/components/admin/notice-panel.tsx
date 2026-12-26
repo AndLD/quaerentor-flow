@@ -1,6 +1,13 @@
 'use client'
 
-import { NOTICE_TEXT_MAX, type NoticeAudience, sendNoticeSchema } from '@quaerentor/contracts'
+import {
+  ASKED_SITE_LANGUAGES,
+  type BotLanguage,
+  NOTICE_TEXT_MAX,
+  type NoticeAudience,
+  sendNoticeSchema,
+  SITE_LANGUAGES
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -8,8 +15,26 @@ import { PendingLabel } from '@/components/account/pending-label'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
+import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { languageTabId, LanguageTabs } from './language-tabs'
+
+const PANEL = 'notice-panel'
+
+type Texts = Readonly<Record<BotLanguage, string>>
+
+const NO_TEXTS: Texts = Object.fromEntries(SITE_LANGUAGES.map((language) => [language, ''])) as Texts
+
+/** The texts to send: Ukrainian and English as typed, and each other language where it holds a text. */
+const bodyOf = (id: string, texts: Texts): Record<string, string> => ({
+  id,
+  ...Object.fromEntries(
+    SITE_LANGUAGES.filter(
+      (language) => ASKED_SITE_LANGUAGES.some((asked) => asked === language) || texts[language].trim() !== ''
+    ).map((language) => [language, texts[language]])
+  )
+})
 
 type Step =
   | { readonly name: 'write' }
@@ -17,15 +42,14 @@ type Step =
   | { readonly name: 'sent'; readonly users: number }
 
 /**
- * A notice to every user: the text in both languages, then a preview of what each reads and how many it reaches, and only then the send. The page
+ * A notice to every user: the text in each language (Ukrainian and English asked for, the others optional), then a preview of what each reads and how many it reaches, and only then the send. The page
  * makes the notice's id when it shows the preview, so that a second press of the button, or a second try, reaches no one twice.
  */
 export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Element {
   const t = useTranslations('AdminNotices')
   const [api] = useState(() => createApiClient())
-  const [uk, setUk] = useState('')
-  const [en, setEn] = useState('')
-  const [ru, setRu] = useState('')
+  const [texts, setTexts] = useState<Texts>(NO_TEXTS)
+  const [active, setActive] = useState<BotLanguage>(DEFAULT_LOCALE)
   const [step, setStep] = useState<Step>({ name: 'write' })
   const [invalid, setInvalid] = useState<readonly string[]>([])
   const send = useApiForm({
@@ -43,9 +67,7 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
         <Button
           variant="outline"
           onClick={() => {
-            setUk('')
-            setEn('')
-            setRu('')
+            setTexts(NO_TEXTS)
             setStep({ name: 'write' })
           }}
         >
@@ -57,14 +79,14 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
   if (step.name === 'confirm') {
     return (
       <SettingsCard title={t('previewTitle')} lead={t('previewLead', { count: audience.users })}>
-        <Preview language={t('uk')} text={uk} />
-        <Preview language={t('en')} text={en} />
-        {ru.trim() !== '' && <Preview language={t('ru')} text={ru} />}
+        {LOCALES.filter((language) => texts[language].trim() !== '').map((language) => (
+          <Preview key={language} language={LOCALE_NAMES[language]} text={texts[language]} />
+        ))}
         <div className="flex flex-wrap gap-2">
           <Button
             disabled={send.pending}
             onClick={() => {
-              void send.run({ id: step.id, uk, en, ...(ru.trim() !== '' && { ru }) })
+              void send.run(bodyOf(step.id, texts))
             }}
           >
             <PendingLabel
@@ -95,41 +117,39 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
         onSubmit={(event) => {
           event.preventDefault()
           const id = crypto.randomUUID()
-          const parsed = sendNoticeSchema.safeParse({ id, uk, en, ...(ru.trim() !== '' && { ru }) })
+          const parsed = sendNoticeSchema.safeParse(bodyOf(id, texts))
           setInvalid(parsed.success ? [] : [...new Set(parsed.error.issues.map(({ path }) => String(path[0])))])
+          // The tab of the first language whose text is refused, so that the error is on the screen
+          const refused = LOCALES.find(
+            (language) => !parsed.success && parsed.error.issues.some(({ path }) => path[0] === language)
+          )
+          if (refused !== undefined) setActive(refused)
           if (parsed.success) setStep({ name: 'confirm', id })
         }}
       >
-        <TextAreaField
-          name="uk"
-          label={t('uk')}
-          hint={t('hint', { largest: NOTICE_TEXT_MAX })}
-          value={uk}
-          error={invalid.includes('uk') ? t('error', { largest: NOTICE_TEXT_MAX }) : undefined}
-          onChange={(event) => {
-            setUk(event.target.value)
-          }}
+        <LanguageTabs
+          editor={PANEL}
+          languages={LOCALES}
+          active={active}
+          asked={ASKED_SITE_LANGUAGES}
+          isEmpty={(language) => texts[language].trim() === ''}
+          onSelect={setActive}
         />
-        <TextAreaField
-          name="en"
-          label={t('en')}
-          hint={t('hint', { largest: NOTICE_TEXT_MAX })}
-          value={en}
-          error={invalid.includes('en') ? t('error', { largest: NOTICE_TEXT_MAX }) : undefined}
-          onChange={(event) => {
-            setEn(event.target.value)
-          }}
-        />
-        <TextAreaField
-          name="ru"
-          label={t('ru')}
-          hint={t('ruHint', { largest: NOTICE_TEXT_MAX })}
-          value={ru}
-          error={invalid.includes('ru') ? t('error', { largest: NOTICE_TEXT_MAX }) : undefined}
-          onChange={(event) => {
-            setRu(event.target.value)
-          }}
-        />
+        <div id={PANEL} role="tabpanel" aria-labelledby={languageTabId(PANEL, active)}>
+          <TextAreaField
+            key={active}
+            name={active}
+            label={t('field', { language: LOCALE_NAMES[active] })}
+            hint={t(ASKED_SITE_LANGUAGES.some((asked) => asked === active) ? 'hint' : 'optionalHint', {
+              largest: NOTICE_TEXT_MAX
+            })}
+            value={texts[active]}
+            error={invalid.includes(active) ? t('error', { largest: NOTICE_TEXT_MAX }) : undefined}
+            onChange={(event) => {
+              setTexts({ ...texts, [active]: event.target.value })
+            }}
+          />
+        </div>
         <Button type="submit" className="w-fit">
           {t('preview')}
         </Button>

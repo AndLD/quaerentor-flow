@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { noOverflow } from './support/bots'
+import { openLanguage } from './support/language-tabs'
 
 // The legal pages in the admin area (task 14.11): an admin publishes a version of the cookie notice, a user is asked to accept a new version of the
 // terms at their next visit, and a version that waits is cancelled. A version of the terms in force asks every user of the service to accept it, so this spec
@@ -18,7 +19,7 @@ const TEXT = {
     write: 'Написати нову версію',
     form: 'Нова версія',
     textTitle: 'Заголовок',
-    summary: { uk: 'Що змінилося, мовою: Українська', en: 'Що змінилося, мовою: Англійська' },
+    summary: { uk: 'Що змінилося, мовою: Українська', en: 'Що змінилося, мовою: English' },
     effectiveAt: 'Набуває чинності',
     publish: 'Опублікувати версію',
     publishNow: 'Так, опублікувати',
@@ -39,7 +40,7 @@ const TEXT = {
     write: 'Write a new version',
     form: 'A new version',
     textTitle: 'Title',
-    summary: { uk: 'What changed, in Ukrainian', en: 'What changed, in English' },
+    summary: { uk: 'What changed, in Українська', en: 'What changed, in English' },
     effectiveAt: 'Takes effect',
     publish: 'Publish the version',
     publishNow: 'Yes, publish it',
@@ -77,11 +78,11 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const card = page.getByRole('region', { name: text.cookies })
       await card.getByRole('button', { name: text.write }).click()
       const form = card.getByRole('form', { name: text.form })
-      await form
-        .getByLabel(text.textTitle)
-        .nth(language === 'uk' ? 0 : 1)
-        .fill(text.revised)
+      await openLanguage(form, language)
+      await form.getByLabel(text.textTitle).fill(text.revised)
+      await openLanguage(form, 'uk')
       await form.getByLabel(text.summary.uk).fill('Зміни')
+      await openLanguage(form, 'en')
       await form.getByLabel(text.summary.en).fill('Changes')
       await noOverflow(page)
       await form.getByRole('button', { name: text.publish }).click()
@@ -144,7 +145,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       await card.getByRole('button', { name: text.write }).click()
       const form = card.getByRole('form', { name: text.form })
+      await openLanguage(form, 'uk')
       await form.getByLabel(text.summary.uk).fill('Зміни')
+      await openLanguage(form, 'en')
       await form.getByLabel(text.summary.en).fill('Changes')
       const inTwoDays = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 16)
       await form.getByLabel(text.effectiveAt).fill(inTwoDays)

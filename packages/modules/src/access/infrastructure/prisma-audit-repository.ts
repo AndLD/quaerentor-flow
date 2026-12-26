@@ -5,6 +5,8 @@ import type { AuditFilter, AuditRecord, AuditRepository, NewAuditEntry } from '.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+type AuditRow = Prisma.AuditEntryGetPayload<object>
+
 /** The audit log in the store (task 13.8). */
 export class PrismaAuditRepository implements AuditRepository {
   constructor(private readonly database: Database) {}
@@ -29,6 +31,19 @@ export class PrismaAuditRepository implements AuditRepository {
       orderBy: [{ at: 'desc' }, { id: 'desc' }],
       take: size
     })
+    return this.recordsOf(rows)
+  }
+
+  async between(actions: readonly string[], from: Date, to: Date, size: number): Promise<readonly AuditRecord[]> {
+    const rows = await this.database.auditEntry.findMany({
+      where: { action: { in: [...actions] }, at: { gte: from, lte: to } },
+      orderBy: [{ at: 'asc' }, { id: 'asc' }],
+      take: size
+    })
+    return this.recordsOf(rows)
+  }
+
+  private async recordsOf(rows: readonly AuditRow[]): Promise<AuditRecord[]> {
     const emails = await this.emailsOf(
       rows.flatMap((row) => [
         ...(row.actorId === null ? [] : [row.actorId]),

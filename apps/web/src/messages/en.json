@@ -835,7 +835,12 @@
     "fixedItems": "Fixed items: {count}",
     "reviewOff": "Review before publishing: off",
     "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}",
-    "tags": "Tags in the bots library: {tags}"
+    "tags": "Tags in the bots library: {tags}",
+    "versionsLink": "Versions of the settings",
+    "versionsTitle": "Versions of the settings",
+    "versionsLead": "Every change of the bot, the newest first: what changed in it and who made it, the user, an admin or the service. The user reads only \"an admin\" of an admin.",
+    "versionsBack": "All the versions",
+    "versionTitle": "Version {version}"
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -1973,7 +1978,7 @@
     },
     "language": {
       "hint": "Write these texts in {language, select, uk {Ukrainian} ru {Russian} fr {French} de {German} pl {Polish} other {English}}, the language of this bot's posts. We do not translate them.",
-      "caution": "This looks {looks, select, uk {Ukrainian} ru {Russian} en {English} other {Ukrainian or Russian}}, and the bot writes in {language, select, uk {Ukrainian} ru {Russian} fr {French} de {German} pl {Polish} other {English}}."
+      "caution": "This looks {looks, select, uk {Ukrainian} ru {Russian} en {English} fr {French} de {German} pl {Polish} other {Ukrainian or Russian}}, and the bot writes in {language, select, uk {Ukrainian} ru {Russian} fr {French} de {German} pl {Polish} other {English}}."
     },
     "noLive": "None of this bot’s channels is live, so its scheduled runs do not start and “Run now” is refused.",
     "toChannels": "Change that on the channels page",
@@ -2566,7 +2571,10 @@
         "drop": "the post is dropped",
         "publish": "the post is published"
       }
-    }
+    },
+    "makerAdminNamed": "Made by an admin:",
+    "makerAdminUnnamed": "Made by an admin (the audit log does not say which)",
+    "privateHidden": "A source that its user keeps private: its address is not shown"
   },
   "Runs": {
     "title": "Runs and posts",
@@ -3713,11 +3721,9 @@
   "AdminNotices": {
     "writeTitle": "Write the notice",
     "writeLead": "Each person reads the text of their own language.",
-    "uk": "In Ukrainian",
-    "en": "In English",
-    "ru": "In Russian",
+    "field": "Text, {language}",
     "hint": "Up to {largest} characters.",
-    "ruHint": "Optional. Without it, people who read Russian see the Ukrainian text. Up to {largest} characters.",
+    "optionalHint": "Optional. Without it, people who read this language see the text of another one. Up to {largest} characters.",
     "error": "Write the text, up to {largest} characters.",
     "preview": "Preview",
     "previewTitle": "Check the notice",
@@ -4351,6 +4357,11 @@
       "invalid": "Each testimonial needs a name and words in both languages, with up to 30 testimonials."
     }
   },
+  "AdminLanguages": {
+    "label": "Language of the texts",
+    "empty": "no text yet",
+    "optional": "optional"
+  },
   "AdminLegal": {
     "title": "Legal pages",
     "lead": "The versions of the terms of use, the privacy policy and the cookie notice. A new version takes effect at the time it names, and every version is kept for good. The first version of each page is its text in the website’s files.",
@@ -4380,10 +4391,7 @@
       "close": "Close the editor",
       "title": "A new version",
       "lead": "It starts from the text in force. Write a section as a line “## Heading”, a paragraph as lines up to a blank line, and a list as lines that begin with “- ”.",
-      "language": {
-        "uk": "Ukrainian",
-        "en": "English"
-      },
+      "optionalLanguage": "Optional. Without it, a person who reads this language sees the text of another one, and is told of the version in another language.",
       "textTitle": "Title",
       "textLead": "Lead",
       "textBody": "Sections",

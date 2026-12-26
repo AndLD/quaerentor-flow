@@ -3,6 +3,7 @@ import { messages } from '../src/i18n/messages'
 import { type Language } from './support/account'
 import { adminOf } from './support/admin'
 import { fitsDevice } from './support/device-width'
+import { openLanguage } from './support/language-tabs'
 
 // The words of the website in the admin area (task 14.10): the landing page's texts, its questions and answers and its testimonials, and the
 // texts of the social project's page. What an admin saves is the service's one state, which every spec that opens the landing page reads, so this
@@ -162,6 +163,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.title)
       const form = page.getByRole('form', { name: text.landing })
       await form.getByText('Landing.how', { exact: true }).click()
+      await openLanguage(form, language)
       await form.locator(`[name="Landing.how.title.${language}"]`).fill(MARK[language])
       await form.getByRole('button', { name: text.saveTexts }).click()
       await expect(form.getByRole('status')).toHaveText(text.savedTexts)
@@ -192,6 +194,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       })
       const form = page.getByRole('form', { name: text.landing })
       await form.getByText('Landing.how', { exact: true }).click()
+      await openLanguage(form, language)
       await form.locator(`[name="Landing.how.title.${language}"]`).fill('<img src=x onerror=alert(1)>')
       await form.getByRole('button', { name: text.saveTexts }).click()
 
@@ -214,6 +217,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await form.getByRole('button', { name: text.addQuestion }).click()
       await expect(form.getByRole('button', { expanded: true })).toHaveCount(1)
       for (const lang of ['uk', 'en'] as const) {
+        await openLanguage(form, lang)
         await form
           .locator(`[name="question-${String(SHIPPED_QUESTIONS)}-${lang}"]`)
           .fill(`Is <b>this</b> safe? ${lang}`)
@@ -254,6 +258,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         ['text-0-uk', 'Дуже корисно'],
         ['text-0-en', 'Very useful']
       ] as const) {
+        await openLanguage(form, name.endsWith('-uk') ? 'uk' : 'en')
         await form.locator(`[name="${name}"]`).fill(value)
       }
       await form.locator('[name="photo-0"]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG })
@@ -291,6 +296,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/admin/website`)
       const form = page.getByRole('form', { name: text.social })
       await form.locator('summary', { hasText: /^SocialProject\.kicker$/ }).click()
+      await openLanguage(form, language)
       await form.locator(`[name="SocialProject.kicker.${language}"]`).fill(MARK[language])
       await form.getByRole('button', { name: text.saveTexts }).click()
       await expect(form.getByRole('status')).toHaveText(text.savedTexts)

@@ -16,8 +16,8 @@ French, German and Polish to both at once, since the website and the bots have o
 | [26.2](./26.2.md) | Translate the whole service into French: the website, the cabinet, the admin area, the documentation, the legal pages, the notices and the emails | C2 | 5 | ⬜ |
 | [26.3](./26.3.md) | Translate the whole service into German: the website, the cabinet, the admin area, the documentation, the legal pages, the notices and the emails | C2 | 5 | ⬜ |
 | [26.4](./26.4.md) | Translate the whole service into Polish: the website, the cabinet, the admin area, the documentation, the legal pages, the notices and the emails | C2 | 5 | ⬜ |
-| [26.5](./26.5.md) | Let the admins write everything that they configure in six languages: the texts of the website, the questions, the testimonials, the notices, the tags and the legal versions | C2 | 3 | ⬜ |
-| [26.6](./26.6.md) | Bots that write their posts in French, German and Polish | C3 | 8 | ⬜ |
+| [26.5](./26.5.md) | Let the admins write everything that they configure in six languages: the texts of the website, the questions, the testimonials, the notices, the tags and the legal versions | C2 | 3 | ✅ |
+| [26.6](./26.6.md) | Bots that write their posts in French, German and Polish | C3 | 8 | ✅ |
 | [26.7](./26.7.md) | Look over the whole service in the three new languages, and offer them to everyone | C2 | 3 | ⬜ |
 <!-- phase-tasks:end -->
 

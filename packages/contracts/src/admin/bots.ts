@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { botSchema } from '../bots/bot.js'
+import { botVersionDetailSchema, botVersionPageSchema, botVersionSummarySchema } from '../bots/bot-history.js'
 import { botConfigurationSchema } from '../bots/bot-configuration.js'
 import { DELIVERY_STATE, RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel/terms'
 
@@ -82,3 +83,22 @@ export const clearRunAnswerSchema = z.discriminatedUnion('outcome', [
 export type ClearRunRequest = z.infer<typeof clearRunRequestSchema>
 export type RunToClear = z.infer<typeof runToClearSchema>
 export type ClearRunAnswer = z.infer<typeof clearRunAnswerSchema>
+
+// The history of a bot's versions in the admin area (I-205): the table and the comparison of the user's page (I-204), and who made a version that an admin made.
+
+/** The admin who made a version, by the audit log: none for a version that no entry of it names with certainty. Shown here and never to the bot's user. */
+export const versionAdminSchema = z.strictObject({ id: z.uuid(), email: z.string().nullable() })
+export type VersionAdmin = z.infer<typeof versionAdminSchema>
+
+/** A version as a row of the admin's table. */
+export const adminBotVersionSummarySchema = botVersionSummarySchema.extend({ admin: versionAdminSchema.nullable() })
+export type AdminBotVersionSummary = z.infer<typeof adminBotVersionSummarySchema>
+
+export const adminBotVersionPageSchema = botVersionPageSchema.extend({
+  versions: z.array(adminBotVersionSummarySchema)
+})
+export type AdminBotVersionPage = z.infer<typeof adminBotVersionPageSchema>
+
+/** One version opened for the admin: the address of a source that its user keeps private is never in it, a line or a site says only that it is private. */
+export const adminBotVersionDetailSchema = botVersionDetailSchema.extend({ admin: versionAdminSchema.nullable() })
+export type AdminBotVersionDetail = z.infer<typeof adminBotVersionDetailSchema>

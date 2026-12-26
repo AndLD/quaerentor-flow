@@ -60,7 +60,7 @@ const SAMPLES: Readonly<Record<BotLanguage, Sample>> = {
     itemSummary: 'Краткое содержание находки.',
     summary: 'здесь языковая модель одним-двумя предложениями расскажет о самом важном.'
   },
-  // The samples of the three below are for task 26.6 to read again with its packs
+  // The samples of the three below were read again with the pack of each language (task 26.6)
   [BOT_LANGUAGE.French]: {
     items: [
       {

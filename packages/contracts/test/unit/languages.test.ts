@@ -1,4 +1,5 @@
 import {
+  ASKED_SITE_LANGUAGES,
   BOT_LANGUAGE,
   type BotLanguage,
   googleNewsSourceOf,
@@ -7,9 +8,12 @@ import {
   offeredLanguageSchema,
   ofLanguage,
   OFFERED_LANGUAGES,
+  OPTIONAL_SITE_LANGUAGES,
   PREVIEW_LANGUAGES,
   SERVICE_TEXTS,
+  sendNoticeSchema,
   setPreviewLanguages,
+  SITE_LANGUAGES,
   signUpSchema,
   textInLanguage,
   updateAccountSchema,
@@ -95,4 +99,21 @@ describe('the languages of the service (task 26.1)', () => {
       expect(textInLanguage(texts as Partial<Record<BotLanguage, string>>, language)).toBe(shown)
     }
   )
+})
+
+describe('the languages of the website that an editor writes (26.5)', () => {
+  it('are every language the code knows, with Ukrainian and English asked for and the others optional', () => {
+    expect([...SITE_LANGUAGES]).toEqual(Object.values(BOT_LANGUAGE))
+    expect([...ASKED_SITE_LANGUAGES]).toEqual(['uk', 'en'])
+    expect(OPTIONAL_SITE_LANGUAGES).toEqual(['ru', 'fr', 'de', 'pl'])
+  })
+
+  it('take a notice in each of them, Ukrainian and English alone asked for', () => {
+    const id = '00000000-0000-4000-8000-000000000001'
+
+    expect(sendNoticeSchema.safeParse({ id, uk: 'a', en: 'b' }).success).toBe(true)
+    expect(sendNoticeSchema.safeParse({ id, uk: 'a', en: 'b', ru: 'c', fr: 'd', de: 'e', pl: 'f' }).success).toBe(true)
+    expect(sendNoticeSchema.safeParse({ id, uk: 'a', en: 'b', fr: '' }).success).toBe(false)
+    expect(sendNoticeSchema.safeParse({ id, uk: 'a', fr: 'd' }).success).toBe(false)
+  })
 })
