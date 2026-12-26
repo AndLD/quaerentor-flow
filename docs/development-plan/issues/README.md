@@ -34,7 +34,5 @@ the `Reported:` line of the issue that holds it.
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-204](./I-204.md) | A page in the cabinet with the history of a bot's versions: what changed in each, and whether the change was automatic | Unclassified | C2 | 5 | ⬜ | — |
 | [I-205](./I-205.md) | The history of a bot's versions in the admin area | Unclassified | C2 | 2 | ⬜ | — |
-| [I-209](./I-209.md) | The run history of a public bot goes empty after 40 runs with settings that are not published | Unclassified | C2 | 2 | ⬜ | — |
-| [I-208](./I-208.md) | Tell the admins when a bot that they promoted or put on the landing page changes what everyone sees | Unclassified | C2 | 3 | ⬜ | — |
 | [I-211](./I-211.md) | One update waits for a review at a time: the button is locked until the admin decides or the user takes the update back, and automatic updates need no review | Unclassified | C3 | 5 | ⬜ | — |
 <!-- issue-queue:end -->
