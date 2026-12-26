@@ -1,4 +1,10 @@
 # The edge on the owner's machine, and on a server that does not have the website's address yet: plain HTTP (docs/operations/hosting.md)
+{
+	# The addresses to listen on, empty for every one (IPv4 and IPv6). Only a proxy on the host's network is told them (compose.server.yaml, I-214),
+	# since it publishes no ports; in a compose network of its own the variable is not set
+	default_bind {$CADDY_BIND:}
+}
+
 import routes.caddy
 
 :80 {
