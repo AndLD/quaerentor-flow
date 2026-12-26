@@ -67,3 +67,15 @@ describe('the language a text of a post looks to be in', () => {
     expect(inUkrainian('Головні новини, їх є багато')).toBeUndefined()
   })
 })
+
+describe('the check of a bot in French, German or Polish before task 26.6 builds it (task 26.1)', () => {
+  it.each([BOT_LANGUAGE.French, BOT_LANGUAGE.German, BOT_LANGUAGE.Polish])(
+    'takes Cyrillic letters in a post in %s as foreign, and says nothing of Latin ones, which no letter tells from English',
+    (language) => {
+      expect(foreignLanguageOf('Головне за день', language)).toBe(TEXT_LOOKS.Cyrillic)
+      expect(foreignLanguageOf('Новости дня: крым', language)).toBe(TEXT_LOOKS.Russian)
+      expect(foreignLanguageOf('The news of the day', language)).toBeUndefined()
+      expect(foreignLanguageOf('Les nouvelles du jour', language)).toBeUndefined()
+    }
+  )
+})

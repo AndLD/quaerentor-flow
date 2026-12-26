@@ -65,6 +65,14 @@ describe('the languages of the website', () => {
     expect(await visit('/ru')).toBeNull()
   })
 
+  it('offer French, German and Polish to nobody before task 26.7: a browser in them opens Ukrainian (task 26.1)', async () => {
+    expect(LOCALES).toEqual(['uk', 'en', 'ru'])
+    for (const asked of ['fr-FR,fr;q=0.9', 'de-DE,de;q=0.9', 'pl-PL,pl;q=0.9'])
+      expect(await visit('/', { 'accept-language': asked })).toBe('http://localhost:3000/uk')
+    // An address in them is no page of the website
+    expect(await visit('/fr/docs')).not.toBeNull()
+  })
+
   it('leave the API, the health checks and files alone', () => {
     const matcher = new RegExp(`^${config.matcher[0] ?? ''}$`)
 

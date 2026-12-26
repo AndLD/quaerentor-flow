@@ -8,7 +8,11 @@ import { BOT_LANGUAGE, type BotLanguage } from './configuration-terms.js'
  * The languages whose texts are not all there yet: tried in the development and in the tests, offered to nobody on production, neither on the
  * website nor for a bot. Task 26.7 empties this list, which offers them, and every table by language must then hold all six.
  */
-export const PREVIEW_LANGUAGES = [BOT_LANGUAGE.French, BOT_LANGUAGE.German, BOT_LANGUAGE.Polish] as const satisfies readonly BotLanguage[]
+export const PREVIEW_LANGUAGES = [
+  BOT_LANGUAGE.French,
+  BOT_LANGUAGE.German,
+  BOT_LANGUAGE.Polish
+] as const satisfies readonly BotLanguage[]
 
 export type PreviewLanguage = (typeof PREVIEW_LANGUAGES)[number]
 /** The languages whose texts are all there: every table by language holds them. */
@@ -50,10 +54,13 @@ export function offeredLanguages(): readonly BotLanguage[] {
   return previewIsOn ? Object.values(BOT_LANGUAGE) : OFFERED_LANGUAGES
 }
 
-export const isOfferedLanguage = (language: string): language is BotLanguage => offeredLanguages().some((known) => known === language)
+export const isOfferedLanguage = (language: string): language is BotLanguage =>
+  offeredLanguages().some((known) => known === language)
 
 /** A language that a request may name: one of the known, and offered. A stored one that is no longer offered is still read by the schemas of the answers. */
-export const offeredLanguageSchema = z.enum(BOT_LANGUAGE).refine(isOfferedLanguage, { message: 'This language is not offered' })
+export const offeredLanguageSchema = z
+  .enum(BOT_LANGUAGE)
+  .refine(isOfferedLanguage, { error: 'This language is not offered' })
 
 /**
  * A table by language: the texts of the written languages are all there, and those of a language in preview only as far as its task has got

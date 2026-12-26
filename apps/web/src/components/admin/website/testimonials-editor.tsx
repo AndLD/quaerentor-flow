@@ -1,6 +1,12 @@
 'use client'
 
-import { siteTestimonialsSchema, SITE_LANGUAGES, sitePhotoPathOf, LONGEST_SITE_LIST, type SiteTestimonial } from '@quaerentor/contracts'
+import {
+  siteTestimonialsSchema,
+  SITE_LANGUAGES,
+  sitePhotoPathOf,
+  LONGEST_SITE_LIST,
+  type SiteTestimonial
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'

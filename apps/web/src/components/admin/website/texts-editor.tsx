@@ -1,6 +1,12 @@
 'use client'
 
-import { saveSiteTextsSchema, SITE_LANGUAGES, type SiteLanguage, type SiteTexts, type SiteTextScope } from '@quaerentor/contracts'
+import {
+  saveSiteTextsSchema,
+  SITE_LANGUAGES,
+  type SiteLanguage,
+  type SiteTexts,
+  type SiteTextScope
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'

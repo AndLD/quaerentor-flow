@@ -8,12 +8,19 @@ The public pages of the service, its look, its languages, its maintenance mode a
 ## Languages, look and devices
 
 - The website is in **Ukrainian, English and Russian**, every page of it, the cabinet and the admin area included; more languages are in the
-  [backlog](./backlog.md). **Ukrainian is the first version:** the website opens in it for a browser set to Russian, with the switch of the language in
+  [backlog](./backlog.md), and French, German and Polish are being written (below). **Ukrainian is the first version:** the website opens in it for a browser set to Russian, with the switch of the language in
   sight, and the other languages are no larger than it. Russian opens by the person's own choice only (the switch, the settings, or an address with
   `/ru`), and is kept then. The legal pages in Russian are a translation of the first version, not a new version: they say that the Ukrainian version
   counts, and ask nobody to accept anything again. What an admin edits (the texts, the questions, the testimonials, the notices and the texts of a new
   version of a legal page) may have a Russian text, which is optional where something was saved before: a person in Russian reads the language that has it
   (the Ukrainian one), never an empty page.
+- **French, German and Polish are being written** ([phase 26](../development-plan/phases/phase-26-more-languages/README.md)): the website and the bots have one list
+  of six languages (`BOT_LANGUAGE` of the contracts, `LOCALES` of the web), and every table by language holds all six or has a gap that the typecheck names. They are **offered to
+  nobody** (neither on the website nor for a bot) until task 26.7: where `PREVIEW_LANGUAGES` (the API and the runner) and `NEXT_PUBLIC_PREVIEW_LANGUAGES` (the web, at its build)
+  are `true`, as in the development and the tests, they are in the switch, in the address, in the sitemap and for a bot; on production neither is set, and an address such as
+  `/fr` is no page. A language whose texts are not all written shows English for those that are not, and a text that an admin wrote in no language of a person's shows
+  English, then Ukrainian (Russian shows Ukrainian first, as it always did). A browser set to French, German or Polish opens the website in it once it is offered, as one
+  set to English does; Ukrainian still opens for a browser set to Ukrainian or Russian. Their words are in the [translation glossary](./translation-glossary.md).
 - Every page works on a phone, a tablet and a computer.
 - The words of the website are not selected by a press that slips: menus, buttons, headings, labels and statuses cannot be selected. What a person
   may copy can: fields, a user's data (names, emails, addresses, what a bot is set up with), the preview and the items of a run, errors and the

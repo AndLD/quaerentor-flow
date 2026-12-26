@@ -18,7 +18,9 @@ export interface LanguageContent {
   /** The content file of a legal page, as `legal-content.ts` checks it: the same version as the Ukrainian one, saying that the Ukrainian counts. */
   readonly legal: Readonly<Partial<Record<LegalDocument, unknown>>>
   /** The sample post of each example of the landing page, from the operator's command `landing-sample`. */
-  readonly samples: Readonly<Partial<Record<(typeof EXAMPLE_SUBJECTS)[number], { readonly madeAt: string; readonly body: string }>>>
+  readonly samples: Readonly<
+    Partial<Record<(typeof EXAMPLE_SUBJECTS)[number], { readonly madeAt: string; readonly body: string }>>
+  >
   /** The name and the description, in the admin area, of the content that an admin can hide. */
   readonly catalog: Readonly<Partial<Record<ContentKey, { readonly name: string; readonly description: string }>>>
 }

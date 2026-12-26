@@ -67,9 +67,12 @@ describe('the texts of the legal pages', () => {
     }
   })
 
-  it.each(WRITTEN_LOCALES)('hold no email, address or name of a person, in %s: those are the deployment’s', (locale) => {
-    for (const document of LEGAL_DOCUMENTS) {
-      expect(textOf(document, locale)).not.toMatch(/@\w|\bstreet\b|вул\./i)
+  it.each(WRITTEN_LOCALES)(
+    'hold no email, address or name of a person, in %s: those are the deployment’s',
+    (locale) => {
+      for (const document of LEGAL_DOCUMENTS) {
+        expect(textOf(document, locale)).not.toMatch(/@\w|\bstreet\b|вул\./i)
+      }
     }
-  })
+  )
 })

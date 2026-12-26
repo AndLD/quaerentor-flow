@@ -55,7 +55,11 @@ export async function readLegalPage(document: LegalDocument, locale: Locale): Pr
     const api = createApiClient({ baseUrl: readWebEnvironment().API_URL, cache: 'no-store' })
     const { data } = await api.GET('/legal/{document}', { params: { path: { document } } })
     if (data?.texts)
-      return { text: textInLanguage(data.texts, locale) ?? data.texts.uk, version: data.version, effectiveAt: data.effectiveAt }
+      return {
+        text: textInLanguage(data.texts, locale) ?? data.texts.uk,
+        version: data.version,
+        effectiveAt: data.effectiveAt
+      }
   } catch {
     // The first version stands in
   }

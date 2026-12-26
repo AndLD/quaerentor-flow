@@ -11,7 +11,11 @@ export const UKRAINIAN_ONLY_LETTERS_PATTERN = /[іїєґ]/i
  * The languages that share their Latin letters with English, which no letter tells from it (task 26.1). Task 26.6 builds their check, by the common
  * words of each or by the model's answer; until then a text in Latin letters says nothing of a post in them, and only Cyrillic letters are foreign.
  */
-const LATIN_LANGUAGES_WITH_NO_CHECK: readonly BotLanguage[] = [BOT_LANGUAGE.French, BOT_LANGUAGE.German, BOT_LANGUAGE.Polish]
+const LATIN_LANGUAGES_WITH_NO_CHECK: readonly BotLanguage[] = [
+  BOT_LANGUAGE.French,
+  BOT_LANGUAGE.German,
+  BOT_LANGUAGE.Polish
+]
 
 /** The language a text looks to be in: `cyrillic` is Ukrainian or Russian, which its letters do not tell apart. */
 export const TEXT_LOOKS = { Ukrainian: 'uk', Russian: 'ru', English: 'en', Cyrillic: 'cyrillic' } as const

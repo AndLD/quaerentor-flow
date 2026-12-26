@@ -40,11 +40,8 @@ export function editableSections(scope: SiteTextScope): readonly TextSection[] {
 
 /** The questions and answers the web app ships with, the list the editor starts from while an admin has saved none. */
 export function shippedQuestions(): readonly SiteQuestion[] {
-  const text = (
-    language: SiteLanguage,
-    id: (typeof QUESTIONS)[number],
-    part: 'question' | 'answer'
-  ): string => messages[language].Landing.questions[id][part]
+  const text = (language: SiteLanguage, id: (typeof QUESTIONS)[number], part: 'question' | 'answer'): string =>
+    messages[language].Landing.questions[id][part]
   const both = (id: (typeof QUESTIONS)[number], part: 'question' | 'answer'): SiteQuestion['question'] => ({
     uk: text('uk', id, part),
     en: text('en', id, part),

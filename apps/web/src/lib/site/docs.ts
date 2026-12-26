@@ -62,7 +62,8 @@ export const parseDocContent = (raw: unknown): DocContent => docContentSchema.pa
 export const isDocPage = (slug: string): slug is DocPage => (DOC_PAGES as readonly string[]).includes(slug)
 
 /** The text of a documentation page in a language. */
-export const docContent = (page: DocPage, locale: Locale): DocContent => parseDocContent(contentOf(locale)?.docs[page] ?? FILES[page][locale] ?? FILES[page].en)
+export const docContent = (page: DocPage, locale: Locale): DocContent =>
+  parseDocContent(contentOf(locale)?.docs[page] ?? FILES[page][locale] ?? FILES[page].en)
 
 /** The pages around one, for the links at its foot: `null` at either end of the order. */
 export function neighbours(page: DocPage): { previous: DocPage | null; next: DocPage | null } {

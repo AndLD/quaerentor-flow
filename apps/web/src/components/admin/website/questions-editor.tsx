@@ -1,6 +1,12 @@
 'use client'
 
-import { LONGEST_SITE_LIST, siteQuestionsSchema, SITE_LANGUAGES, type SiteQuestion, textInLanguage } from '@quaerentor/contracts'
+import {
+  LONGEST_SITE_LIST,
+  siteQuestionsSchema,
+  SITE_LANGUAGES,
+  type SiteQuestion,
+  textInLanguage
+} from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
