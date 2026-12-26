@@ -363,3 +363,138 @@ describe('every field of the settings has a place (I-204)', () => {
     }
   )
 })
+
+/** A configuration with one of each kind of what the lines tell: every kind of source, of fixed item, of channel, and the review that never ends. */
+const rich = ((): BotConfiguration => {
+  const template = owner.destinations[0]?.template
+  if (template === undefined) throw new Error('the fixture has a channel')
+  const [first, ...others] = owner.topics
+  if (first === undefined) throw new Error('the fixture has topics')
+  const apiItem = apiItemOf(owner)
+  const [request, ...moreRequests] = apiItem.requests
+  if (request === undefined) throw new Error('the item has a request')
+  return botConfigurationSchema.parse({
+    ...owner,
+    tags: ['news'],
+    topics: [
+      {
+        ...first,
+        itemLimit: 4,
+        fixedItems: [
+          {
+            ...apiItem,
+            requests: [{ ...request, method: 'POST', body: { id: '{secret:BODY_KEY}', plain: 'x' } }, ...moreRequests]
+          },
+          {
+            kind: 'search',
+            id: 'weather',
+            text: 'Weather {temperature}',
+            subject: ['weather'],
+            query: 'weather in Kyiv',
+            description: 'the weather',
+            sources: ['tavily'],
+            fields: [{ name: 'temperature', type: 'number', description: 'the temperature' }]
+          }
+        ]
+      },
+      ...others,
+      { id: 'extra', name: 'Extra', icon: '🔥', note: 'a note', parts: [{ id: 'one', name: 'One' }] }
+    ],
+    include: [...owner.include, { topicId: 'extra', partId: 'one', words: ['w'], queries: ['q'] }],
+    sources: {
+      sources: [
+        { id: 'tavily', kind: 'tavily', enabled: true, maxCandidates: 5, searchesPerRun: 2, domains: ['a.example'] },
+        {
+          id: 'rss',
+          kind: 'rss',
+          enabled: false,
+          maxCandidates: 5,
+          feeds: [{ domain: 'b.example', url: 'https://b.example/rss' }]
+        }
+      ],
+      blocked: ['.ru'],
+      leaveOutRussia: true,
+      outlets: { minKeptRuns: 2, maxAdded: 5, findFeeds: false, neverAdd: ['n.example'] }
+    },
+    destinations: [
+      ...owner.destinations,
+      { id: 'digest', network: 'telegram-digest', channel: 'private-chat', template, mode: 'test' },
+      { id: 'second', network: 'telegram', channel: '@second_channel', template, mode: 'off' }
+    ],
+    keptTemplates: [{ network: 'telegram', template }],
+    reviewBeforePublishing: true,
+    reviewRules: { waitHours: 5, noExpiry: true, atEnd: 'drop', freeItems: false },
+    retention: { enabled: true, days: 5 }
+  })
+})()
+
+describe('every kind of line of the settings (I-204)', () => {
+  const blank = botConfigurationSchema.parse({
+    ...owner,
+    destinations: [],
+    sources: { sources: [], outlets: {} },
+    retention: { enabled: false, days: 3 }
+  })
+
+  it('tells what came and what went between a plain bot and a bot with one of each, in every place, and shows no value of a request', () => {
+    const came = configurationChangesOf(blank, rich)
+    const went = configurationChangesOf(rich, blank)
+    const told = JSON.stringify([came, went])
+
+    expect(came.map(({ area }) => area)).toEqual(
+      expect.arrayContaining([
+        VERSION_AREA.Tags,
+        VERSION_AREA.Topics,
+        VERSION_AREA.Words,
+        VERSION_AREA.Limits,
+        VERSION_AREA.Requests,
+        VERSION_AREA.Sources,
+        VERSION_AREA.Channels,
+        VERSION_AREA.Templates,
+        VERSION_AREA.Review
+      ])
+    )
+    expect(went.map(({ area }) => area)).toContain(VERSION_AREA.Channels)
+    expect(told).not.toContain('"plain"')
+    expect(told).toContain(CHANGE_ITEM_KEY.FixedSearch)
+    expect(told).toContain(CHANGE_ITEM_KEY.RequestBody)
+    expect(told).toContain(CHANGE_ITEM_KEY.DigestTest)
+    expect(told).toContain(CHANGE_ITEM_KEY.ChannelOff)
+    expect(told).toContain(CHANGE_ITEM_KEY.ReviewWaitNoExpiry)
+    expect(told).toContain(CHANGE_ITEM_KEY.OutletsFindFeedsOff)
+    expect(told).toContain(CHANGE_ITEM_KEY.LeaveOutRussiaOn)
+    expect(told).toContain('BODY_KEY')
+  })
+
+  it('tells a setting that this release does not know as another setting', () => {
+    const unknown = { ...owner, surprise: true } as unknown as BotConfiguration
+
+    expect(areasOf(unknown)).toEqual([VERSION_AREA.Other])
+  })
+
+  it('tells a channel kept for a digest, a test channel and a channel that is off, each with its own words', () => {
+    const modes = (mode: 'live' | 'test' | 'off', network: 'telegram' | 'telegram-digest'): BotConfiguration =>
+      changed((c) => ({
+        ...c,
+        destinations: [
+          {
+            id: 'x',
+            network,
+            channel: network === 'telegram' ? '@a_channel' : 'private-chat',
+            template: ownerTemplate,
+            mode
+          }
+        ]
+      }))
+    const keys = (after: BotConfiguration): string[] =>
+      (configurationChangesOf(blank, after).find(({ area }) => area === VERSION_AREA.Channels)?.added ?? []).map(
+        ({ key }) => key
+      )
+
+    expect(keys(modes('live', 'telegram'))).toEqual([CHANGE_ITEM_KEY.ChannelLive])
+    expect(keys(modes('test', 'telegram'))).toEqual([CHANGE_ITEM_KEY.ChannelTest])
+    expect(keys(modes('off', 'telegram'))).toEqual([CHANGE_ITEM_KEY.ChannelOff])
+    expect(keys(modes('live', 'telegram-digest'))).toEqual([CHANGE_ITEM_KEY.DigestLive])
+    expect(keys(modes('off', 'telegram-digest'))).toEqual([CHANGE_ITEM_KEY.DigestOff])
+  })
+})

@@ -240,6 +240,17 @@ describe('the history of the versions of a bot', () => {
     expect(await history.page(null, BOT)).toBeNull()
   })
 
+  it('reads no version below 1 from the store, whatever it is asked', async () => {
+    await database.botVersion.create({
+      data: { botId: BOT, version: -2, configuration: ownerConfiguration, createdAt: later }
+    })
+    const store = new PrismaBotHistoryStore(database)
+
+    expect(await store.findVersion(BOT, -2)).toBeNull()
+    expect(await store.findVersion(BOT, 1)).toMatchObject({ version: 1 })
+    expect(await store.runsThere(BOT, [])).toEqual(new Set())
+  })
+
   it('reads any bot without an owner, as the admin area does', async () => {
     expect((await history.page(null, BOT))?.versions).toHaveLength(1)
   })

@@ -1,7 +1,8 @@
 import { FIXED_ITEM_KIND, NETWORK, SOURCE_KIND } from './configuration-terms.js'
-import { type BotConfiguration, type SnapshotSettings, snapshotSettingsOf } from './bot-configuration.js'
+import type { BotConfiguration, SnapshotSettings } from './bot-configuration.js'
 import { LIBRARY_DIFFERENCE } from '../bots-library/bots-library.js'
 import { secretNamesOfRequest } from './secrets-of-requests.js'
+import type { Source } from './sources-schema.js'
 
 // What a version of a bot changed over the one before it (I-204), told in the places of the settings. One place holds the comparison, and the cabinet's
 // page of the versions, the admin's (I-205) and the list of differences of the bots library (I-199) all read it: a place that one of them names, the others
@@ -172,13 +173,13 @@ const canonical = (value: unknown): unknown => {
   return Object.fromEntries(
     Object.entries(value)
       .filter(([, each]) => each !== undefined)
-      .sort(([first], [second]) => (first < second ? -1 : first > second ? 1 : 0))
+      .sort(([first], [second]) => (first < second ? -1 : 1))
       .map(([key, each]) => [key, canonical(each)])
   )
 }
 
 /** A value as one text, with the keys in order and nothing undefined, so that two values are the same when their texts are. */
-const fingerprint = (value: unknown): string => JSON.stringify(canonical(value) ?? null)
+const fingerprint = (value: unknown): string => JSON.stringify(canonical(value))
 
 const differs = (first: unknown, second: unknown): boolean => fingerprint(first) !== fingerprint(second)
 
@@ -246,9 +247,8 @@ export function safeAddress(address: string): string {
   const question = withoutFragment.indexOf('?')
   const path = question < 0 ? withoutFragment : withoutFragment.slice(0, question)
   // The credentials stand before the last @ of the authority, which ends at the first slash of either kind; a password may hold an @ or a space
-  const parts = /^(\s*[a-z][a-z0-9+.-]*:[/\\]*)([^/\\]*)(.*)$/is.exec(path)
-  const clean = parts === null ? path : `${parts[1] ?? ''}${(parts[2] ?? '').split('@').at(-1) ?? ''}${parts[3] ?? ''}`
-  return question < 0 ? clean.trim() : `${clean.trim()}?…`
+  const clean = path.replace(/^(\s*[a-z][a-z0-9+.-]*:[/\\]*)[^/\\]*@/is, '$1').trim()
+  return question < 0 ? clean : `${clean}?…`
 }
 
 /**
@@ -256,11 +256,9 @@ export function safeAddress(address: string): string {
  * endpoint): only the host is shown, with `/…` where a path stood.
  */
 export function safeRequestAddress(address: string): string {
-  const shown = safeAddress(address).replace(/\?…$/, '')
-  const parts = /^(\s*[a-z][a-z0-9+.-]*:[/\\]*[^/\\]*)(.*)$/is.exec(shown)
-  if (parts === null) return '…'
-  const rest = parts[2] ?? ''
-  return rest.replace(/^[/\\]*$/, '') === '' && !address.includes('?') ? (parts[1] ?? '') : `${parts[1] ?? ''}/…`
+  const shown = safeAddress(address)
+  const host = /^[a-z][a-z0-9+.-]*:[/\\]*[^/\\?]*/i.exec(shown)?.[0] ?? ''
+  return shown === host ? host : `${host}/…`
 }
 
 const topicLabelOf = (configuration: BotConfiguration, topicId: string, partId?: string): string => {
@@ -270,7 +268,7 @@ const topicLabelOf = (configuration: BotConfiguration, topicId: string, partId?:
   return part === undefined ? name : `${name} / ${part.name}`
 }
 
-const names = (record: Readonly<Record<string, unknown>> | undefined): string => Object.keys(record ?? {}).join(', ')
+const names = (record: Readonly<Record<string, unknown>>): string => Object.keys(record).join(', ')
 
 const textsOf = (template: BotConfiguration['destinations'][number]['template']): string => {
   const { header, subheader, summary, topic, topicNote, topicPart, item, footer } = template
@@ -398,7 +396,7 @@ function requestLines(configuration: BotConfiguration): Lines['requests'] {
   )
 }
 
-const SOURCE_LABEL: Record<string, string> = {
+const SOURCE_LABEL: Record<Source['kind'], string> = {
   [SOURCE_KIND.Tavily]: 'Tavily',
   [SOURCE_KIND.GoogleNewsRss]: 'Google News',
   [SOURCE_KIND.Rss]: 'RSS'
@@ -408,7 +406,7 @@ function sourceLines(configuration: BotConfiguration, marks: ChangeMarks): Lines
   const { sources, blocked, leaveOutRussia, outlets } = configuration.sources
   return [
     ...sources.flatMap((source) => {
-      const label = SOURCE_LABEL[source.kind] ?? source.kind
+      const label = SOURCE_LABEL[source.kind]
       const domains =
         source.kind === SOURCE_KIND.Tavily && source.domains.length > 0 ? `: ${source.domains.join(', ')}` : ''
       const rest = source.kind === SOURCE_KIND.Rss ? { ...source, feeds: undefined } : source
@@ -583,12 +581,8 @@ export function configurationChangesOf(
     const change = areaChangeOf(area, was[area], is[area])
     return change === null ? [] : [change]
   })
-  const named = new Set(settingsAreasOf(snapshotSettingsOf(after), snapshotSettingsOf(before)))
-  // A place that the public comparison names and that no line shows still changed
-  const unshown = [...named].filter((area) => !changes.some((change) => change.area === area))
-  const rest =
-    differs(before, after) && changes.length === 0 && unshown.length === 0
-      ? [{ area: VERSION_AREA.Other, removed: [], added: [] } satisfies AreaChange]
-      : unshown.map((area) => ({ area, removed: [], added: [] }) satisfies AreaChange)
-  return [...changes, ...rest]
+  // A change that no line tells (a setting that this release does not know) is still told
+  return changes.length === 0 && differs(before, after)
+    ? [{ area: VERSION_AREA.Other, removed: [], added: [] }]
+    : changes
 }

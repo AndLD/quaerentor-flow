@@ -210,6 +210,89 @@ describe('one version opened (I-204)', () => {
   })
 })
 
+describe('the lines of a change (I-204)', () => {
+  const show = (version: BotVersionDetail): void => {
+    renderIn(
+      'en',
+      <VersionDetail
+        version={version}
+        timeZone="Europe/Kyiv"
+        versionHref={hrefs.versionHref}
+        runHref={(runId) => `/app/bots/${BOT_ID}/runs/${runId}`}
+      />
+    )
+  }
+  const base: BotVersionDetail = {
+    ...detail,
+    maker: VERSION_MAKER.User,
+    previous: null,
+    changes: [],
+    sites: { known: true, added: [], removed: [] }
+  }
+
+  it('puts a code in words, marks a private feed and a line that has more, and says when nothing stood before or after', () => {
+    show({
+      ...base,
+      changes: [
+        {
+          area: 'sources',
+          removed: [],
+          added: [{ key: 'feed', value: 'https://own.example/rss?…', private: true, more: true }]
+        },
+        {
+          area: 'review',
+          removed: [{ key: 'reviewAtEnd', value: 'drop' }],
+          added: [{ key: 'reviewAtEnd', value: 'publish' }]
+        },
+        { area: 'language', removed: [], added: [{ key: 'language', value: 'xx' }] },
+        {
+          area: 'topics',
+          removed: [{ key: 'topic', value: 'Old' }],
+          added: [{ key: 'topic', value: 'New' }],
+          reordered: true
+        }
+      ]
+    })
+
+    const sources = screen.getByTestId('version-change-sources')
+    expect(sources).toHaveTextContent('Feed: https://own.example/rss?… (private source)')
+    expect(sources).toHaveTextContent('values of requests are never shown')
+    expect(sources).toHaveTextContent('nothing')
+    expect(screen.getByTestId('version-change-review')).toHaveTextContent('At the end of the wait: the post is dropped')
+    expect(screen.getByTestId('version-change-review')).toHaveTextContent(
+      'At the end of the wait: the post is published'
+    )
+    expect(screen.getByTestId('version-change-language')).toHaveTextContent('Language: xx')
+    expect(screen.getByTestId('version-change-topics')).toHaveTextContent('The same lines in another order.')
+    expect(screen.queryByRole('link', { name: /The version before it/ })).toBeNull()
+  })
+
+  it('tells a version that cannot be read, and one that changed nothing that the page can tell', () => {
+    show({ ...base, unreadable: true })
+    expect(screen.getByText('cannot be read', { exact: false })).toBeInTheDocument()
+  })
+
+  it('says that nothing can be told of a version that only the sites changed or that changed nothing', () => {
+    show(base)
+    expect(screen.getByText('Nothing in the settings changed that this page can tell.')).toBeInTheDocument()
+  })
+
+  it('tells the sites of a version made by hand without a run', () => {
+    show({
+      ...base,
+      sites: {
+        known: true,
+        added: [{ kind: 'domain', address: 'hand.example', private: false, runId: null }],
+        removed: []
+      }
+    })
+
+    expect(screen.getByText('hand.example')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'The run that found it' })).toBeNull()
+    expect(screen.queryByText('Nothing in the settings changed that this page can tell.')).toBeNull()
+  })
+})
+
 describe('the words of the history (I-204)', () => {
   const read = (locale: (typeof LOCALES)[number], path: string): unknown =>
     path
