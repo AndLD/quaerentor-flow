@@ -32,7 +32,13 @@ const visibilityOf = (visibility: string): LibraryVisibility =>
   // A state that this version does not know is kept from the public, as the rule reads a private entry
   Object.values(LIBRARY_VISIBILITY).find((known) => known === visibility) ?? LIBRARY_VISIBILITY.Private
 
-const keyOf = (kind: string, address: string): string => `${kind}\n${address}`
+/** What the snapshot puts in place of the bot's own channel in a text (`own-channels.ts` of the bots library). */
+const MASKED_CHANNEL = '[channel]'
+
+const hostOf = (address: string): string[] => {
+  const host = URL.parse(address)?.hostname
+  return host === undefined ? [] : [host.toLowerCase().replace(/^www\./, '')]
+}
 
 /**
  * Takes what a bot's user keeps private out of the snapshot of the bot that waits for a review, when it holds any. The bot's row is held by the caller, so no
@@ -55,18 +61,31 @@ export async function withdrawPrivateFromWaiting(transaction: Prisma.Transaction
     entry: { kind: kindOf(entry.kind), address: entry.address, visibility: visibilityOf(entry.visibility) }
   }))
   const kept = keptOf(sourceUses)
-  const hidden = new Set(
-    sourceUses.filter((use) => isHidden(use, kept)).map(({ entry }) => keyOf(entry.kind, entry.address))
-  )
   const stored = storedSourcesSchema.safeParse(waiting.sources)
   const settings = snapshotSettingsSchema.safeParse(waiting.settings)
   // What cannot be read is not shown by anything, and nothing is guessed of it
   if (!stored.success || !settings.success) return
-  const sources = stored.data.filter(({ kind, address }) => !hidden.has(keyOf(kind, address)))
-  const isPrivateFeed = (url: string): boolean => kept.feeds.has(normalizedAddress(LIBRARY_KIND.Feed, url) ?? url)
+  // Each source that the snapshot holds is read by the rule as the library's source of its kind and address, whether the bot still has a use of it or not: a
+  // site whose use went (a run erased, the user took it away) is kept with a private feed all the same, and a use that changed its kind does not hide it
+  const sources = stored.data.filter(
+    ({ kind, address, found }) =>
+      !isHidden(
+        {
+          found,
+          private: false,
+          entry: { kind: kindOf(kind), address, visibility: LIBRARY_VISIBILITY.Approved }
+        },
+        kept
+      )
+  )
+  // The bot's own channel is masked in the url that a snapshot keeps (`[channel]`), so such a feed is known by its site
+  const privateHosts = new Set([...kept.feeds].flatMap((address) => hostOf(address)))
+  const isPrivateFeed = (url: string, domain: string): boolean =>
+    kept.feeds.has(normalizedAddress(LIBRARY_KIND.Feed, url) ?? url) ||
+    (url.includes(MASKED_CHANNEL) && privateHosts.has(domain.toLowerCase().replace(/^www\./, '')))
   const sourcesOfSettings = settings.data.sources.sources.map((source) =>
     source.kind === SOURCE_KIND.Rss
-      ? { ...source, feeds: source.feeds.filter(({ url }) => !isPrivateFeed(url)) }
+      ? { ...source, feeds: source.feeds.filter(({ url, domain }) => !isPrivateFeed(url, domain)) }
       : source
   )
   const feedsOf = (list: typeof sourcesOfSettings): number =>

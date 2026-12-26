@@ -300,6 +300,27 @@ describe('a source marked private while an update waits for a review (I-210)', (
     })
   })
 
+  it('takes out a site that the runs found on the site of a feed whose use is gone, when the feed is marked', async () => {
+    await waitingBot('first publishing')
+    await database.libraryUse.deleteMany({ where: { botId: BOT, entry: { address: FEED_SITE } } })
+
+    await mark('feed', FEED)
+
+    expect(await waiting()).toMatchObject({ sources: [FOUND, SITE].sort(), feeds: [] })
+  })
+
+  it('takes out a feed whose url holds the bot’s own channel as the snapshot keeps it, by its site', async () => {
+    await waitingBot('first publishing')
+    const row = await database.botSnapshot.findFirstOrThrow({ where: { botId: BOT, status: 'waiting' } })
+    const settings = row.settings as { sources: { sources: { feeds?: { url: string }[] }[] } }
+    for (const source of settings.sources.sources) for (const feed of source.feeds ?? []) feed.url = `${FEED}/[channel]`
+    await database.botSnapshot.update({ where: { id: row.id }, data: { settings: settings as never } })
+
+    await mark('feed', FEED)
+
+    expect(await waiting()).toMatchObject({ feeds: [] })
+  })
+
   it('leaves a bot with no update that waits as it is', async () => {
     await waitingBot('update')
     await approve(await read())
