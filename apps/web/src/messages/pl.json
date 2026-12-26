@@ -244,6 +244,116 @@
       "hint": "Sześć cyfr, które aplikacja uwierzytelniająca pokazuje teraz"
     }
   },
+  "Errors": {
+    "validation": "Sprawdź pola i spróbuj ponownie.",
+    "general": "Coś poszło nie tak. Spróbuj ponownie.",
+    "signInRefused": "E-mail lub hasło są nieprawidłowe.",
+    "emailNotConfirmed": "Najpierw potwierdź swój e-mail.",
+    "emailTaken": "Konto z tym adresem e-mail już istnieje. Zaloguj się albo zresetuj hasło.",
+    "passwordRefused": "To hasło nie zostało przyjęte. Wybierz inne.",
+    "codeRefused": "Kod jest nieprawidłowy lub wygasł. Sprawdź go albo poproś o nowy.",
+    "tooManyAttempts": "Zbyt wiele prób. Spróbuj ponownie nieco później.",
+    "identityUnavailable": "Logowanie jest teraz niedostępne. Spróbuj ponownie nieco później.",
+    "network": "Nie można połączyć się z usługą. Sprawdź połączenie i spróbuj ponownie.",
+    "currentPasswordRefused": "Obecne hasło jest nieprawidłowe.",
+    "imageRefused": "Tego obrazu nie można użyć. Wybierz inny.",
+    "filesUnavailable": "Zdjęć nie można teraz zapisać ani pokazać. Spróbuj ponownie nieco później.",
+    "fileRefused": "Tego pliku nie można użyć. Wybierz film MP4 lub WebM, plakat JPEG albo plik napisów WebVTT.",
+    "fileTooLarge": "Ten plik jest za duży.",
+    "lengthRequired": "Przeglądarka nie podała rozmiaru pliku, więc go nie przyjęto. Spróbuj w innej przeglądarce.",
+    "uploadCut": "Przesyłanie zatrzymało się przed końcem pliku. Spróbuj ponownie.",
+    "videoNotFound": "Tego filmu nie ma już na liście. Odśwież stronę.",
+    "videoFileMissing": "Plik tego filmu nie jest już przechowywany. Prześlij go ponownie.",
+    "tooManyVideos": "Lista jest pełna: przechowywanych jest dziesięć filmów. Najpierw usuń jeden.",
+    "videoInUse": "Ten plik należy do filmu z listy.",
+    "runLimit": "Uruchomienia z ostatnich 24 godzin zostały wykorzystane. Spróbuj ponownie, gdy się zwolnią.",
+    "testResidenceNeeded": "Najpierw powiedz, czy mieszkasz w jednym z tych krajów.",
+    "testRegion": "W Twoim kraju nie wykonuje się darmowych testów. Dodaj własny klucz Gemini, aby zobaczyć post.",
+    "testBusy": "Darmowe testy są na razie wykorzystane. Spróbuj ponownie później albo dodaj własny klucz Gemini.",
+    "testRunsUsed": "Twoje darmowe testy zostały wykorzystane. Dodaj własny klucz Gemini, aby kontynuować.",
+    "telegramNotJoined": "Najpierw dołącz bota usługi w Telegramie.",
+    "testRunsToday": "Dzisiejsze darmowe testy zostały wykorzystane. Spróbuj ponownie jutro albo dodaj własny klucz Gemini.",
+    "runInProgress": "Ten bot już się uruchomił. Poczekaj, aż uruchomienie się zakończy.",
+    "previewInProgress": "Podgląd tego bota jest jeszcze pisany. Poczekaj, aż się zakończy.",
+    "botOwnerBlocked": "Użytkownik tego bota jest zablokowany, więc żaden z jego botów się nie uruchamia.",
+    "botOwnerDeleting": "Konto tego bota jest usuwane, więc żaden z jego botów się nie uruchamia.",
+    "botLimit": "Twój plan nie pozwala na więcej botów.",
+    "topicLimit": "Twój plan pozwala na mniej tematów w bocie.",
+    "fixedItemLimit": "Twój plan pozwala na mniej stałych znalezisk w bocie.",
+    "retentionLimit": "Twój plan pozwala na krótszy okres przechowywania.",
+    "signUpClosed": "Rejestracja jest teraz zamknięta i nie można założyć nowego konta.",
+    "awaitingApproval": "Twoje konto czeka, aż administrator je wpuści.",
+    "secondFactorNeeded": "Wpisz kod z aplikacji uwierzytelniającej.",
+    "signInExpired": "Logowanie czekało zbyt długo. Wpisz hasło ponownie.",
+    "passwordExists": "To konto ma już hasło. Użyj go albo zresetuj je na stronie logowania.",
+    "googleConfirmationNeeded": "Potwierdzenie przez Google jest zbyt stare. Potwierdź ponownie.",
+    "lastSignInMethod": "To jedyny sposób wejścia na Twoje konto, więc pozostaje włączony.",
+    "accountDeleting": "To konto jest usuwane. Zachowaj je, aby znów korzystać z usługi.",
+    "accountBlocked": "To konto jest zablokowane. Jeśli uważasz, że to pomyłka, napisz do administratorów usługi.",
+    "userIsAdmin": "Ten użytkownik ma rolę w panelu administratora. Najpierw odbierz mu role, potem go zablokuj.",
+    "userNotActive": "Zablokować można tylko aktywnego użytkownika.",
+    "versionConflict": "Ten bot został w międzyczasie zmieniony, w innej karcie lub na innym urządzeniu. Odśwież stronę i wprowadź zmiany ponownie.",
+    "botUnreadable": "Ta wersja usługi nie może odczytać ustawień tego bota.",
+    "publishRefused": "Tego bota nie można opublikować: administrator go zablokował albo odebrał Ci prawo do publikowania.",
+    "authorNameMissing": "Aby opublikować bota pod swoim imieniem, ustaw nazwę w profilu albo opublikuj go anonimowo.",
+    "secretRefused": "Ten token lub klucz został odrzucony. Sprawdź, czy skopiowano go w całości.",
+    "channelNotFound": "Telegram nie pokazuje tego kanału Twojemu botowi. Sprawdź adres i dodaj bota do kanału jako administratora.",
+    "channelNotAdmin": "Twój bot nie jest administratorem tego kanału. Ustaw go nim, z prawami do publikowania i usuwania wiadomości.",
+    "channelNoPostRight": "Twój bot nie może publikować w tym kanale. Włącz „Publikowanie wiadomości” w jego uprawnieniach administratora.",
+    "channelNoDeleteRight": "Twój bot nie może usuwać wiadomości w tym kanale. Włącz „Usuwanie wiadomości” w jego uprawnieniach administratora.",
+    "channelNotForum": "Adres wskazuje temat, a ten czat nie jest grupą z tematami. Włącz „Tematy” w grupie albo zapisz adres bez ukośnika.",
+    "channelTopicUnavailable": "Telegram nic nie przyjmuje dla tego tematu: jest zamknięty lub zniknął, albo numer jest zły. Skopiuj link do wiadomości w temacie i weź numer sprzed numeru wiadomości.",
+    "telegramUnavailable": "Telegram teraz nie odpowiada. Spróbuj ponownie nieco później.",
+    "providerUnavailable": "Dostawca teraz nie odpowiada. Spróbuj ponownie nieco później.",
+    "feedNotHttps": "Adres kanału RSS musi zaczynać się od https://. Kanału przez http:// nie można odczytać.",
+    "testLimit": "Wykorzystano wszystkie testy zapytań z ostatnich 24 godzin. Spróbuj ponownie później.",
+    "sourceAddress": "Tego adresu nie można użyć. Wpisz pełny adres kanału RSS zaczynający się od https:// albo stronę w rodzaju example.com.",
+    "feedSiteTaken": "Ten bot czyta już kanał RSS z tej strony. Najpierw go usuń.",
+    "permissionMissing": "Twoje role tego nie dają. Poproś administratora, który zarządza rolami.",
+    "permissionNotHeld": "Możesz nadać lub odebrać tylko to, co sam posiadasz.",
+    "roleBuiltIn": "Rola superadministratora nigdy nie jest zmieniana ani usuwana.",
+    "roleNameTaken": "Inna rola ma tę nazwę. Wybierz inną.",
+    "lastSuperAdmin": "Ostatni superadministrator zachowuje rolę. Najpierw nadaj ją komuś innemu.",
+    "secondFactorRequired": "Panel administratora otwiera się tylko po zalogowaniu hasłem i kodem z aplikacji uwierzytelniającej.",
+    "maintenanceTimeRefused": "Początek musi być w przyszłości, w ciągu 60 dni, a przewidywany koniec po początku.",
+    "maintenanceNone": "Nie ma prac serwisowych do zakończenia ani odwołania.",
+    "maintenanceExists": "Prace serwisowe są już ogłoszone lub trwają. Najpierw je zakończ lub odwołaj.",
+    "maintenance": "Trwają prace serwisowe, więc zmiany są wstrzymane. Spróbuj ponownie, gdy się zakończą.",
+    "notificationLocked": "Tego powiadomienia nie można wyłączyć.",
+    "testAddressUsed": "Z Twojej sieci wykonano dziś zbyt wiele darmowych testów. Spróbuj ponownie jutro albo dodaj własny klucz Gemini.",
+    "testClosed": "Darmowy test jest zamknięty dla Twojego konta. Dodaj własny klucz Gemini, aby zobaczyć post.",
+    "testTopicRefused": "Darmowy test nie obsługuje tematu tego bota.",
+    "testJudgementsUsed": "Dziś zbyt wiele razy zmieniasz tematy. Spróbuj ponownie jutro albo dodaj własny klucz Gemini.",
+    "ideasUsed": "Dziś utworzono zbyt wiele botów ze zdania. Wypełnij formularz, podając nazwę i temat, albo spróbuj ponownie jutro.",
+    "telegramBotLimit": "Usługa nie przechowuje dla Ciebie więcej botów w Telegramie. Użyj jednego z tych, które tu masz.",
+    "channelOff": "Ten kanał jest wyłączony. Najpierw włącz go albo ustaw na test.",
+    "noLiveChannel": "Żaden z kanałów tego bota nie jest aktywny, więc uruchomienie nie działałoby dla nikogo. Najpierw ustaw kanał jako aktywny.",
+    "reviewDecided": "Ten post został już opublikowany, odrzucony albo wygasł, więc nic nie zmieniono.",
+    "reviewNoLiveChannel": "Żaden z kanałów, dla których powstał ten post, nie jest teraz aktywny, więc nie można go opublikować. Najpierw ustaw kanał jako aktywny albo odrzuć post.",
+    "reviewEditRefused": "Tekstu tego posta nie można wysłać w tej postaci: sieć odczytałaby go inaczej niż podgląd albo jest pusty. Sprawdź formatowanie i spróbuj ponownie.",
+    "limitPresetNameTaken": "Inny zestaw ma tę nazwę. Wybierz inną.",
+    "userTagTitleTaken": "Inny tag ma ten tytuł, bez względu na wielkość liter. Wybierz inny.",
+    "noDraft": "Ten bot nie ma już wersji roboczej. Odśwież stronę.",
+    "draftStale": "Wersja robocza została w międzyczasie zapisana, opublikowana lub odrzucona, w innej karcie lub na innym urządzeniu. Odśwież stronę, zanim przejdziesz dalej.",
+    "draftBehind": "Aktywne ustawienia zapisano po utworzeniu tej wersji roboczej. Odśwież stronę, aby zobaczyć, co się zmieniło.",
+    "legalVersionNotNewer": "Nowa wersja musi wejść w życie po najnowszej wersji strony. Wybierz późniejszy termin albo zostaw pole puste, aby wprowadzić ją teraz.",
+    "legalVersionTooFar": "Wersję można zaplanować najwyżej 90 dni naprzód.",
+    "legalVersionTookEffect": "Ta wersja weszła już w życie, więc jest zachowana i nie można jej anulować.",
+    "ownBotLike": "Nie możesz polubić własnego bota: polubienie jego właściciela nic nie znaczy.",
+    "ownBotCopy": "Ten bot jest Twój. Skopiuj go w panelu, na stronie bota.",
+    "botNotCopyable": "To, co publiczność widzi z tego bota, nie wystarcza do utworzenia działającego bota, więc nie można go skopiować.",
+    "userTagInUse": "Reguła sprawdzania przed biblioteką botów wymienia ten tag. Najpierw usuń go z reguły.",
+    "requestSecretInUse": "Zapytanie nadal używa tego sekretu. Najpierw usuń go z zapytań.",
+    "requestSecretLimit": "Bot przechowuje najwyżej 20 sekretów. Najpierw usuń jeden.",
+    "reviewRuleTagMissing": "Tag reguły został w międzyczasie usunięty. Odśwież stronę i wybierz tagi ponownie.",
+    "reviewNotWaiting": "Ten bot nie czeka na sprawdzenie albo został już zatwierdzony. Odśwież stronę.",
+    "reviewStale": "Bot został zmieniony po tym, jak go przeczytano. Wyszukaj ponownie i przeczytaj go w obecnej postaci.",
+    "reviewSettingsStale": "Inny administrator zmienił sprawdzanie po tym, jak ta strona je odczytała. Odśwież stronę, zanim je zmienisz.",
+    "profileBusy": "Inne żądanie zmieniło profil tego bota w tej samej chwili. Spróbuj ponownie.",
+    "botNotPublished": "Tego bota nie ma w bibliotece botów, więc nie ma tam czego aktualizować. Najpierw go opublikuj.",
+    "updateWaiting": "Aktualizacja tego bota czeka na administratora, więc nie można o nią poprosić ponownie, dopóki nie zdecyduje albo jej nie wycofasz.",
+    "noUpdateWaiting": "Żadna aktualizacja tego bota nie czeka na administratora, więc nie ma czego wycofywać."
+  },
   "SignIn": {
     "title": "Logowanie",
     "submit": "Zaloguj się",
@@ -295,6 +405,77 @@
     "resending": "Wysyłanie…",
     "toSignIn": "Wróć do logowania"
   },
+  "Settings": {
+    "title": "Ustawienia",
+    "saved": "Zapisano.",
+    "saving": "Zapisywanie…",
+    "save": "Zapisz",
+    "profile": {
+      "title": "Profil",
+      "lead": "Twoja nazwa i zdjęcie.",
+      "photo": "Twoje zdjęcie",
+      "choose": "Zmień zdjęcie",
+      "remove": "Usuń zdjęcie",
+      "notAnImage": "Ten plik nie jest obrazem.",
+      "email": "Twój e-mail: {email}",
+      "security": "Zmień e-mail lub hasło"
+    },
+    "preferences": {
+      "title": "Język i strefa czasowa",
+      "lead": "Język strony i e-maili. Oba ustawienia są też domyślne dla nowego bota.",
+      "language": "Język",
+      "timeZone": "Strefa czasowa"
+    },
+    "telegram": {
+      "title": "Czat w Telegramie",
+      "lead": "Dołącz swój czat z botem Quaerentor Flow w Telegramie, aby trafiały tam także Twoje posty próbne.",
+      "join": "Dołącz mój Telegram",
+      "change": "Dołącz inne konto Telegram",
+      "move": "Przenieś czat tutaj",
+      "leave": "Opuść",
+      "joined": "Dołączono: {name}",
+      "press": "Otwórz bota w Telegramie i naciśnij Start. Link działa jednorazowo, przez 10 minut.",
+      "open": "Otwórz Telegram",
+      "qr": "Kod QR linku do bota w Telegramie",
+      "waiting": "Czekanie na Start…",
+      "taken": "Ten czat w Telegramie jest dołączony do innego konta. Przenieś go tutaj tylko wtedy, gdy jest Twój.",
+      "ended": "Link wygasł, zanim naciśnięto Start. Pobierz nowy.",
+      "pending": "Chwileczkę…",
+      "failed": "To się nie udało. Spróbuj ponownie."
+    },
+    "data": {
+      "title": "Twoje dane",
+      "lead": "Pobierz to, co usługa przechowuje o Tobie, albo usuń swoje konto.",
+      "export": "Pobierz moje dane",
+      "exportHint": "Plik JSON z Twoim profilem, botami, uruchomieniami i postami. Nie ma w nim kluczy ani tokenów.",
+      "delete": "Usuń moje konto",
+      "confirm": {
+        "title": "Usunąć Twoje konto?",
+        "exportFirst": "Aby zachować kopię, najpierw pobierz swoje dane.",
+        "bots": "Twoje boty zatrzymują się natychmiast.",
+        "posts": "Opublikowane już posty zostają w swoich kanałach.",
+        "telegram": "Twoje boty i kanały w Telegramie pozostają Twoje. Bota, którego już nie potrzebujesz, można usunąć w @BotFather.",
+        "erase": "Twoje dane zostaną wymazane po {days} dniach. Do tego czasu możesz się zalogować i zachować konto.",
+        "passwordLabel": "Twoje hasło",
+        "passwordHint": "Podaj hasło, aby potwierdzić.",
+        "noPassword": "Logujesz się przez Google, więc hasło nie jest potrzebne.",
+        "submit": "Usuń konto",
+        "pending": "Usuwanie…",
+        "cancel": "Zachowaj konto"
+      }
+    },
+    "guide": {
+      "title": "Konfiguracja i wycieczka",
+      "lead": "Przejdź jeszcze raz przez konfigurację bota albo obejrzyj wycieczkę po panelu.",
+      "onboarding": "Pierwszy bot i post próbny",
+      "tour": "Pokaż wycieczkę jeszcze raz"
+    },
+    "notifications": {
+      "title": "Powiadomienia",
+      "lead": "Wybierz, o czym usługa Cię informuje, na stronie i e-mailem.",
+      "link": "Wybierz, o czym informować"
+    }
+  },
   "Waiting": {
     "title": "Jesteś na liście oczekujących",
     "lead": "Twoje konto jest założone i czeka, aż administrator je wpuści.",
@@ -315,6 +496,88 @@
     "continue": "Kontynuuj przez Google",
     "or": "lub"
   },
+  "Security": {
+    "title": "Bezpieczeństwo",
+    "working": "Trwa…",
+    "cancel": "Anuluj",
+    "yourPassword": "Twoje hasło",
+    "methods": {
+      "title": "Sposoby logowania",
+      "lead": "Jeden z nich zawsze pozostaje włączony.",
+      "password": "Hasło",
+      "hasPassword": "Możesz się logować za pomocą e-maila i hasła.",
+      "noPassword": "Twoje konto nie ma jeszcze hasła. Dodaj je, aby logować się także bez Google. Pozostałe Twoje urządzenia zostaną wylogowane.",
+      "confirmFirst": "Najpierw zaloguj się ponownie kontem Google, abyśmy wiedzieli, że to Ty.",
+      "confirmGoogle": "Potwierdź przez Google",
+      "googleConfirmed": "Potwierdzono. Dodaj hasło w ciągu kilku minut.",
+      "notConfirmed": "To nie jest konto Google, którym tu się logujesz. Wybierz to samo.",
+      "confirmFailed": "Google nie potwierdziło, że to Ty. Spróbuj ponownie.",
+      "newPassword": "Nowe hasło",
+      "addPassword": "Dodaj hasło",
+      "passwordAdded": "Hasło zostało dodane. Możesz się nim teraz logować.",
+      "isLinked": "Google jest połączone: loguje Cię.",
+      "notLinked": "Google nie jest połączone.",
+      "linkGoogle": "Połącz z Google",
+      "unlinkGoogle": "Odłącz Google",
+      "unlinkHint": "Pozostałe Twoje urządzenia zostaną wylogowane.",
+      "onlyGoogle": "Google jest teraz Twoim jedynym sposobem wejścia. Dodaj hasło, aby je odłączyć.",
+      "googleLinked": "Google zostało połączone.",
+      "googleUnlinked": "Google zostało odłączone. Od teraz loguj się hasłem.",
+      "otherAccount": "To konto Google ma inny adres e-mail albo należy do innego użytkownika. Wybierz to z adresem e-mail tego konta.",
+      "linkFailed": "Nie połączono z Google. Spróbuj ponownie."
+    },
+    "authenticator": {
+      "title": "Aplikacja uwierzytelniająca",
+      "lead": "Drugi krok przy logowaniu hasłem: kod z aplikacji w telefonie. Logowanie przez Google go nie wymaga.",
+      "needsPassword": "Działa z hasłem. Najpierw dodaj je powyżej.",
+      "isOn": "Drugi krok jest włączony.",
+      "isOff": "Drugi krok jest wyłączony.",
+      "turnOn": "Skonfiguruj aplikację",
+      "turnOff": "Wyłącz drugi krok",
+      "scan": "Zeskanuj ten kod aplikacją uwierzytelniającą, taką jak Google Authenticator lub 1Password.",
+      "qr": "Kod QR dla aplikacji uwierzytelniającej",
+      "byHand": "Albo wpisz ten klucz ręcznie:",
+      "confirm": "Włącz drugi krok",
+      "done": {
+        "on": "Gotowe. Następne logowanie hasłem poprosi o kod. Zachowaj aplikację: jest potrzebna, żeby wejść.",
+        "off": "Gotowe. Samo hasło wystarcza teraz do zalogowania."
+      }
+    },
+    "sessions": {
+      "title": "Zalogowane urządzenia",
+      "lead": "Jeśli nie znasz jakiegoś urządzenia, wyloguj je i zmień hasło.",
+      "current": "To urządzenie",
+      "unknownDevice": "Nieznane urządzenie",
+      "lastUsed": "Ostatnio używane {when}",
+      "signedIn": "Zalogowano {when}",
+      "end": "Wyloguj",
+      "endOf": "Wyloguj: {device}",
+      "endAll": "Wyloguj wszędzie"
+    },
+    "saved": "Zapisano.",
+    "email": {
+      "title": "E-mail",
+      "current": "Twój e-mail: {email}",
+      "newLabel": "Nowy e-mail",
+      "submit": "Wyślij kod",
+      "sent": "Kod jest w drodze na adres {email}. Wpisz go, aby potwierdzić nowy adres.",
+      "confirm": "Potwierdź nowy e-mail",
+      "confirming": "Potwierdzanie…",
+      "another": "Użyj innego e-maila",
+      "passwordLabel": "Twoje hasło",
+      "passwordHint": "Nowy e-mail przejmuje kody konta, więc wymaga hasła."
+    },
+    "password": {
+      "title": "Hasło",
+      "currentLabel": "Obecne hasło",
+      "newLabel": "Nowe hasło",
+      "submit": "Zmień hasło"
+    },
+    "passwordless": {
+      "title": "E-mail i hasło",
+      "text": "Logujesz się przez Google, a Twój e-mail pochodzi stamtąd. Aby zmienić e-mail tutaj, najpierw dodaj hasło, powyżej."
+    }
+  },
   "Deletion": {
     "title": "Twoje konto jest usuwane",
     "lead": "Jego dane zostaną wymazane dnia {date}.",
@@ -323,6 +586,298 @@
     "keep": "Zachowaj moje konto",
     "keeping": "Zachowywanie…",
     "paused": "Jeśli je zachowasz, Twoje boty pozostaną wstrzymane, dopóki ich nie wznowisz."
+  },
+  "Keys": {
+    "serviceKeys": {
+      "title": "Twoje boty działają na kluczach usługi",
+      "lead": "Nie potrzebujesz własnego klucza: Twoje boty korzystają z kluczy usługi. Nic się tu od Ciebie nie wymaga.",
+      "saved": "Zapisany przez Ciebie klucz pozostaje zapisany i nie jest używany, dopóki Twoje boty działają na kluczach usługi. Każdy taki klucz jest wypisany poniżej i możesz go usunąć."
+    },
+    "title": "Klucze API",
+    "back": "Wróć do panelu",
+    "lead": "Twoje boty wyszukują i piszą na Twoich własnych kluczach. Klucz jest sprawdzany u dostawcy, przechowywany w postaci zaszyfrowanej i nigdy więcej nie pokazywany.",
+    "about": {
+      "gemini": "Model językowy, który wybiera, co trafia do postów, i je pisze. Potrzebuje go każdy bot.",
+      "tavily": "Wyszukiwarka internetowa. Bot potrzebuje jej tylko wtedy, gdy szuka przez Tavily."
+    },
+    "none": "Nie ma jeszcze klucza.",
+    "kept": "Klucz ustawiony, kończy się na {hint}",
+    "state": {
+      "unchecked": "Jeszcze nie sprawdzony.",
+      "valid": "Zadziałał przy ostatnim użyciu.",
+      "invalid": "Dostawca odrzuca ten klucz. Wymień go.",
+      "quota_used_up": "Jego limit został wykorzystany. Poczekaj, aż dostawca go odnowi, albo użyj innego klucza."
+    },
+    "make": "Utwórz klucz w {name}",
+    "key": "Klucz {name}",
+    "newKey": "Nowy klucz {name}",
+    "keyError": "Skopiuj cały klucz: co najmniej 16 znaków i bez spacji.",
+    "save": "Sprawdź i zapisz klucz {name}",
+    "checking": "Sprawdzanie klucza…",
+    "saved": "Klucz został zapisany.",
+    "delete": {
+      "button": "Usuń klucz {name}",
+      "confirm": "Usunąć klucz {name}? Uruchomienia, które go potrzebują, będą się nie udawać, dopóki nie dodasz innego.",
+      "yes": "Tak, usuń",
+      "no": "Zachowaj",
+      "working": "Usuwanie…"
+    },
+    "ownedBy": "Te boty używają własnego klucza, a nie tego:",
+    "notes": {
+      "title": "Których kluczy używać",
+      "several": "Przy kilku botach zwykle wybiera się osobny klucz dla każdego bota: wtedy każdy bot ma własny limit, użycie jednego bota nie zatrzymuje pozostałych i widać, który bot ile zużywa.",
+      "few": "Jeden klucz dla konta jest prostszy przy jednym bocie albo przy kilku, które uruchamiają się rzadko.",
+      "project": "Gemini liczy limity według projektu, a nie według klucza, więc dwa klucze jednego projektu mają wspólny limit.",
+      "origin": "Klucze nie muszą pochodzić z jednego konta: każdy bot może mieć klucz z dowolnego Twojego konta lub projektu.",
+      "terms": "Każdy dostawca ma własne limity i warunki.",
+      "read": "Przeczytaj:",
+      "termsOf": "Warunki {name}"
+    },
+    "bot": {
+      "uses": {
+        "lead": "Bot używa własnego klucza dostawcy, jeśli go ma, a w przeciwnym razie klucza konta.",
+        "own": "Ten bot używa własnego klucza.",
+        "account": "Brak własnego klucza: ten bot używa klucza konta, który kończy się na {hint}.",
+        "none": {
+          "gemini": "Brak własnego klucza i klucza konta. Bot nie może się uruchomić, dopóki nie dodasz go tutaj lub na stronie konta.",
+          "tavily": "Brak własnego klucza i klucza konta. Źródła bota z Tavily nie działają, dopóki nie dodasz klucza tutaj lub na stronie konta."
+        }
+      },
+      "kept": "Własny klucz ustawiony, kończy się na {hint}",
+      "state": {
+        "unchecked": "Jeszcze nie sprawdzony.",
+        "valid": "Zadziałał przy ostatnim użyciu.",
+        "invalid": "Dostawca odrzuca ten klucz. Uruchomienia tego bota nie udają się, dopóki go nie wymienisz; klucz konta nie jest używany zamiast niego.",
+        "quota_used_up": "Jego limit został wykorzystany. Uruchomienia tego bota nie udają się, dopóki dostawca go nie odnowi albo nie wymienisz klucza; klucz konta nie jest używany zamiast niego."
+      },
+      "toAccount": "Klucze konta",
+      "make": "Utwórz klucz w {name}",
+      "delete": {
+        "button": "Usuń własny klucz {name}",
+        "confirm": "Usunąć własny klucz {name} tego bota? Jego uruchomienia będą używać klucza {name} konta, jeśli taki istnieje.",
+        "yes": "Tak, usuń",
+        "no": "Zachowaj",
+        "working": "Usuwanie…"
+      }
+    }
+  },
+  "Notifications": {
+    "title": "Powiadomienia",
+    "bell": "{count, plural, =0 {Powiadomienia (brak nowych)} one {Powiadomienia (# nieprzeczytane)} few {Powiadomienia (# nieprzeczytane)} many {Powiadomienia (# nieprzeczytanych)} other {Powiadomienia (# nieprzeczytanego)}}",
+    "readAll": "Oznacz wszystkie jako przeczytane",
+    "none": "Nie ma jeszcze powiadomień.",
+    "loading": "Wczytywanie…",
+    "failed": "Nie udało się odczytać powiadomień.",
+    "again": "Spróbuj ponownie",
+    "arrived": "Nowe powiadomienia",
+    "older": "Pokaż starsze",
+    "unread": "Nieprzeczytane",
+    "dismiss": "Zamknij powiadomienie",
+    "sentParts": "Wysłano wiadomości: {sent} z {total}",
+    "openToResend": "Otwórz uruchomienie, aby wysłać resztę",
+    "failedJobs": "{count, plural, one {# nieudane zadanie} few {# nieudane zadania} many {# nieudanych zadań} other {# nieudanego zadania}}",
+    "dataRequestMore": "{count, plural, one {Zablokowano # kolejną domenę} few {Zablokowano # kolejne domeny} many {Zablokowano # kolejnych domen} other {Zablokowano # kolejnej domeny}} dnia {day}",
+    "dataRequestReasons": {
+      "not_https": "adres nie jest HTTPS",
+      "forbidden_address": "adres jest prywatny lub zarezerwowany",
+      "blocked_domain": "domena jest zablokowana",
+      "timeout": "trwało dłużej niż 10 sekund",
+      "too_large": "odpowiedź jest za duża",
+      "too_many_redirects": "zbyt wiele przekierowań",
+      "status": "odpowiedział błędem",
+      "no_answer": "brak użytecznej odpowiedzi"
+    },
+    "resources": {
+      "databaseStorage": "miejsce w bazie danych",
+      "queueMemory": "pamięć kolejek"
+    },
+    "kinds": {
+      "post": {
+        "published": "Post został opublikowany",
+        "rejected": "Post został pominięty przez kontrolę języka",
+        "not_delivered": "Post nie dotarł do żadnego miejsca docelowego",
+        "partly_delivered": "Post dotarł do kanału tylko częściowo",
+        "awaits_review": "Post czeka na Twoje sprawdzenie",
+        "resent": "Wynik ponownego wysłania posta",
+        "taken_down": "Wynik wycofania posta"
+      },
+      "run": {
+        "failed": "Uruchomienie się nie udało",
+        "cleared": "Wynik wyczyszczenia uruchomienia"
+      },
+      "bot": {
+        "paused": "Bot został wstrzymany po powtarzających się błędach",
+        "paused_no_chat": "Bot został wstrzymany: jego prywatny czat został opuszczony",
+        "library_blocked": "Twój bot został usunięty z biblioteki botów",
+        "library_unblocked": "Twój bot może znów być w bibliotece botów",
+        "token_lost": "Token bota lub jego uprawnienia w kanale zostały utracone",
+        "library_approved": "Twój bot został zatwierdzony i jest w bibliotece botów",
+        "library_rejected": "Twój bot nie został zatwierdzony do biblioteki botów",
+        "library_promoted": "Twój bot jest polecany w bibliotece botów",
+        "library_on_landing": "Twój bot został wybrany na stronę główną"
+      },
+      "runs": {
+        "used_up": "Uruchomienia z ostatnich 24 godzin zostały wykorzystane",
+        "test_possible": "Możesz teraz przetestować swojego bota"
+      },
+      "api_key": {
+        "failing": "Twój klucz API zawodzi"
+      },
+      "source": {
+        "stopped": "Źródło przestało działać",
+        "approved": "Twoje źródło zostało zatwierdzone do biblioteki",
+        "rejected": "Twoje źródło zostało odrzucone do biblioteki"
+      },
+      "account": {
+        "limits_changed": "Administrator zmienił Twoje limity",
+        "blocked": "Twoje konto jest zablokowane",
+        "unblocked": "Twoje konto zostało odblokowane",
+        "deletion_scheduled": "Usunięcie Twojego konta zostało zaplanowane",
+        "deletion_reminder": "Twoje konto wkrótce zostanie wymazane",
+        "deletion_cancelled": "Usunięcie Twojego konta zostało anulowane",
+        "publish_right_taken": "Nie możesz już publikować botów w bibliotece botów",
+        "publish_right_given": "Możesz znów publikować boty w bibliotece botów",
+        "export_ready": "Eksport Twoich danych jest gotowy",
+        "terms_changed": "Warunki korzystania, polityka prywatności lub informacja o plikach cookie uległy zmianie",
+        "terms_change_cancelled": "Zmiana warunków korzystania, polityki prywatności lub informacji o plikach cookie została anulowana",
+        "problem_replied": "Jest odpowiedź na Twój problem",
+        "setup_reminder": "Przypomnienie w Telegramie o dokończeniu konfiguracji"
+      },
+      "security": {
+        "new_device": "Logowanie z nowego urządzenia",
+        "password_changed": "Twoje hasło zostało zmienione",
+        "email_changed": "Twój e-mail został zmieniony",
+        "mfa_enabled": "Logowanie wieloskładnikowe jest włączone",
+        "mfa_disabled": "Logowanie wieloskładnikowe jest wyłączone",
+        "google_linked": "Google zostało połączone",
+        "google_unlinked": "Google zostało odłączone",
+        "signed_out_everywhere": "Wylogowano Cię wszędzie"
+      },
+      "shared": {
+        "invitation": "Zaproszenie do udostępnionego bota",
+        "invitation_answered": "Odpowiedziano na Twoje zaproszenie",
+        "access_changed": "Zmienił się Twój dostęp do udostępnionego bota"
+      },
+      "service": {
+        "digests_waiting": "Twoje podsumowania czekają: Telegram nie przyjmuje teraz bota usługi. Kanał z Twoim własnym botem nadal działa",
+        "maintenance_announced": "Ogłoszono prace serwisowe",
+        "maintenance_started": "Rozpoczęły się prace serwisowe",
+        "maintenance_ended": "Prace serwisowe się zakończyły",
+        "maintenance_cancelled": "Prace serwisowe zostały odwołane",
+        "notice": "Komunikat od usługi"
+      },
+      "admin": {
+        "user_joined": "Dołączył nowy użytkownik",
+        "waitlist_joined": "Ktoś dołączył do listy oczekujących",
+        "user_cap_reached": "Osiągnięto limit użytkowników",
+        "runs_failing": "Uruchomienia bota według harmonogramu nie udają się kolejno",
+        "source_failing": "Źródło zawodzi",
+        "jobs_piling_up": "Nieudane zadania się gromadzą",
+        "incident": "Incydent",
+        "free_tier_near_limit": "Plan darmowy zbliża się do limitu",
+        "resource_near_limit": "Zasób zbliża się do limitu",
+        "data_request_blocked": "Żądanie danych zostało zablokowane",
+        "failed_sign_ins": "Wiele nieudanych logowań na jednym koncie",
+        "roles_changed": "Rola w panelu administratora została nadana lub odebrana",
+        "email_bounces": "Rośnie liczba odrzuconych e-maili",
+        "backup_failed": "Kopia zapasowa się nie udała",
+        "domain_ending": "Domena zbliża się do końca ważności",
+        "deployed": "Wdrożono nową wersję",
+        "deployment_failed": "Wdrożenie się nie udało",
+        "server_wants_restart": "Serwer wymaga restartu",
+        "runner_down": "Grupa runnerów nie ma żadnego runnera",
+        "bot_unreadable": "Nie można odczytać ustawień bota",
+        "service_down": "Usługa nie działa",
+        "service_check_failed": "Klucz lub bot usługi nie przeszedł sprawdzenia",
+        "service_key_near_cap": "Klucz usługi zbliża się do swojego limitu",
+        "service_key_spent": "Klucz usługi wykorzystał swój limit",
+        "alarm_ended": "Alarm usługi się zakończył",
+        "bot_awaits_library_review": "Bot czeka na Twoje sprawdzenie przed wejściem do biblioteki botów",
+        "placed_bot_changed": "Bot, który wyróżniono lub umieszczono na stronie głównej, został zmieniony"
+      }
+    },
+    "ended": {
+      "admin": {
+        "user_cap_reached": "Limit użytkowników znów ma miejsce",
+        "free_tier_near_limit": "Plan darmowy znów ma zapas",
+        "jobs_piling_up": "Nieudanych zadań w kolejkach jest znów mało",
+        "runner_down": "Grupa runnerów znów ma runnera",
+        "service_check_failed": "Klucz lub bot usługi znów przechodzi sprawdzenie",
+        "service_key_near_cap": "Klucz usługi znów jest poniżej progu ostrzeżenia o limicie",
+        "service_key_spent": "Klucz usługi znów ma zapas"
+      }
+    },
+    "settingsLink": "Ustawienia powiadomień",
+    "openChannels": "Otwórz kanały bota",
+    "openBotPage": "Otwórz publiczną stronę bota",
+    "openAdminBot": "Otwórz bota w bibliotece botów administratora",
+    "openLanding": "Otwórz stronę główną",
+    "waitsUntil": "Czeka do {until}",
+    "stillWaits": "Nadal czeka na Twoje sprawdzenie",
+    "waitsNoEnd": "Czeka, aż go opublikujesz lub odrzucisz",
+    "openToReview": "Otwórz post, aby go sprawdzić",
+    "legalDocuments": {
+      "terms": "Warunki korzystania",
+      "privacy": "Polityka prywatności",
+      "cookies": "Informacja o plikach cookie"
+    },
+    "legalFrom": "Od {time}",
+    "maintenanceFrom": "Od {time}",
+    "maintenanceUntil": "przewidywany koniec {time}",
+    "outcomes": {
+      "run": {
+        "cleared": {
+          "cleared": "Wyczyszczono: {messages, plural, =0 {w kanale nie było żadnej wiadomości} one {usunięto # wiadomość z kanałów} few {usunięto # wiadomości z kanałów} many {usunięto # wiadomości z kanałów} other {usunięto # wiadomości z kanałów}}, a uruchomienie zniknęło razem z {items, plural, one {# znaleziskiem} few {# znaleziskami} many {# znaleziskami} other {# znaleziska}} i {candidates, plural, one {# kandydatem} few {# kandydatami} many {# kandydatami} other {# kandydata}}. Nic nie zostało.{unknown, plural, =0 {} one { # wiadomość nie dostała odpowiedzi przy wysłaniu, więc nie została usunięta: sprawdź kanał.} few { # wiadomości nie dostały odpowiedzi przy wysłaniu, więc nie zostały usunięte: sprawdź kanał.} many { # wiadomości nie dostało odpowiedzi przy wysłaniu, więc nie zostało usuniętych: sprawdź kanał.} other { # wiadomości nie dostało odpowiedzi przy wysłaniu, więc nie zostało usuniętych: sprawdź kanał.}}",
+          "cleared_left": "Wyczyszczono: {messages, plural, =0 {w kanale nie było żadnej wiadomości} one {usunięto # wiadomość z kanałów} few {usunięto # wiadomości z kanałów} many {usunięto # wiadomości z kanałów} other {usunięto # wiadomości z kanałów}}, a uruchomienie zniknęło. W magazynie nadal coś po nim zostało: {left}.{unknown, plural, =0 {} one { # wiadomość nie dostała odpowiedzi przy wysłaniu, więc nie została usunięta: sprawdź kanał.} few { # wiadomości nie dostały odpowiedzi przy wysłaniu, więc nie zostały usunięte: sprawdź kanał.} many { # wiadomości nie dostało odpowiedzi przy wysłaniu, więc nie zostało usuniętych: sprawdź kanał.} other { # wiadomości nie dostało odpowiedzi przy wysłaniu, więc nie zostało usuniętych: sprawdź kanał.}}",
+          "running": "Nie wyczyszczono: uruchomienie bota trwa. Nic nie zostało usunięte. Poproś ponownie, gdy się zakończy.",
+          "gone": "Nie ma czego czyścić: uruchomienie już zniknęło.",
+          "message_kept": "Nie wyczyszczono: nie udało się usunąć wiadomości posta. Uruchomienie i wszystko, co po nim zostało, pozostają. Poproś ponownie, gdy przyczyna zniknie.",
+          "failed": "Czyszczenie nie udało się przy żadnej próbie. Zadanie czeka wśród nieudanych zadań swojej kolejki."
+        }
+      },
+      "post": {
+        "resent": {
+          "sent": "{sent, plural, one {Wysłano # wiadomość} few {Wysłano # wiadomości} many {Wysłano # wiadomości} other {Wysłano # wiadomości}}. Post jest teraz kompletny.",
+          "sent_partly": "{sent, plural, =0 {Nie udało się nic wysłać} one {Wysłano # wiadomość} few {Wysłano # wiadomości} many {Wysłano # wiadomości} other {Wysłano # wiadomości}}. Nadal brakuje: {missing, plural, one {# wiadomości} few {# wiadomości} many {# wiadomości} other {# wiadomości}} w {channels}.",
+          "whole": "Nie ma czego wysyłać: post jest kompletny w każdym kanale.",
+          "not_resendable": "Nie wysłano: uruchomienie jest w stanie, w którym nie można wysłać ponownie (trwa lub czeka). Spróbuj ponownie, gdy się zakończy.",
+          "rejected": "Nie wysłano: ponownie napisany post został pominięty przez kontrolę języka.",
+          "not_written": "Nie wysłano: nie udało się napisać posta ponownie.",
+          "failed": "Ponowne wysłanie nie udało się przy żadnej próbie. Zadanie czeka wśród nieudanych zadań swojej kolejki."
+        },
+        "taken_down": {
+          "taken_down": "Wycofano: {messages, plural, one {usunięto # wiadomość} few {usunięto # wiadomości} many {usunięto # wiadomości} other {usunięto # wiadomości}} z kanałów.",
+          "taken_down_partly": "Wycofano częściowo: {messages, plural, =0 {nie usunięto żadnej wiadomości} one {usunięto # wiadomość} few {usunięto # wiadomości} many {usunięto # wiadomości} other {usunięto # wiadomości}}. Nadal w kanałach: {channels}.",
+          "nothing_to_take_down": "Nie ma czego wycofywać: żaden kanał nie zawiera wiadomości tego posta.",
+          "failed": "Wycofanie nie udało się przy żadnej próbie. Zadanie czeka wśród nieudanych zadań swojej kolejki."
+        }
+      }
+    }
+  },
+  "NotificationSettings": {
+    "title": "Ustawienia powiadomień",
+    "lead": "Włącz lub wyłącz całą grupę albo jedno zdarzenie, osobno na stronie, e-mailem i w Telegramie; kreska oznacza, że kanał nie przenosi tego zdarzenia. Tego, co oznaczono jako „zawsze włączone”, nie można wyłączyć.",
+    "back": "Wróć do ustawień",
+    "channels": "Gdzie",
+    "website": "Strona",
+    "email": "E-mail",
+    "telegram": "Telegram",
+    "groupOn": "{group}: {channel}",
+    "eventOn": "{event}: {channel}",
+    "always": "Zawsze włączone",
+    "saving": "Zapisywanie…",
+    "failed": "Nie udało się odczytać ustawień.",
+    "groups": {
+      "bots_and_runs": "Boty i uruchomienia",
+      "keys_and_sources": "Klucze i źródła",
+      "account": "Konto",
+      "security": "Bezpieczeństwo",
+      "shared_bots": "Boty udostępnione",
+      "service": "Usługa",
+      "admin": "Dla administratorów"
+    },
+    "eventsOf": "{count, plural, one {# zdarzenie} few {# zdarzenia} many {# zdarzeń} other {# zdarzenia}}",
+    "emailsNotSent": "E-maile nie są jeszcze wysyłane: usługa tylko je zapisuje w dzienniku, dopóki nie zostanie skonfigurowany jej nadawca e-maili. To, co tu wybierzesz, będzie obowiązywać od tej chwili."
   },
   "Unsubscribe": {
     "title": "Przestać wysyłać te e-maile?",
@@ -333,6 +888,46 @@
     "done": "Nie dostaniesz już więcej e-maili z grupy „{group}”.",
     "refused": "Ten link nie działa. Otwórz ustawienia powiadomień i wybierz tam.",
     "settings": "Ustawienia powiadomień"
+  },
+  "Idea": {
+    "title": "Napisz, co chcesz śledzić",
+    "lead": "Napisz jedno zdanie. Nazwa bota, tematy i wyszukiwania zostaną zaproponowane do obejrzenia i zmiany.",
+    "sentence": "Co chcesz śledzić?",
+    "sentenceHint": "Na przykład: zniżki na rowery dziecięce w Kijowie. Po ukraińsku, angielsku lub w innym języku.",
+    "ask": "Zaproponuj bota",
+    "asking": "Myślenie…",
+    "question": "Pytanie o Twoje zdanie",
+    "whichLanguage": "W jakim języku mają być posty?",
+    "failed": "Propozycja nie nadeszła. Spróbuj ponownie albo wypełnij formularz, podając nazwę i temat.",
+    "proposal": "Twój bot w zaproponowanej postaci",
+    "narrowed": "Twoje zdanie jest szerokie, więc zaproponowano węższego bota. Zmień go, jak chcesz.",
+    "name": "Nazwa",
+    "description": "Co zbiera",
+    "topic": "Temat {number, number}",
+    "topicName": "Nazwa tematu",
+    "queries": "Czego szuka",
+    "words": "Słowa tego tematu",
+    "onePerLine": "Jedno w wierszu.",
+    "leftOut": "Pominięte: {group}",
+    "leftOutHint": "Jedno słowo w wierszu; wyczyść pole, aby nic nie pomijać.",
+    "language": "Język postów",
+    "languages": {
+      "uk": "Ukraiński",
+      "en": "Angielski",
+      "ru": "Rosyjski",
+      "fr": "Francuski",
+      "de": "Niemiecki",
+      "pl": "Polski"
+    },
+    "period": "Jak daleko wstecz patrzy uruchomienie",
+    "hours": "{hours, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}}",
+    "run": "Uruchom darmowy test",
+    "create": "Utwórz bota",
+    "creating": "Tworzenie bota…",
+    "fieldError": "Wypełnij to pole.",
+    "searchesWeb": "Test przeszukuje też internet, nie tylko wiadomości.",
+    "newsOnly": "Przeszukiwane są teraz tylko wiadomości: wyszukiwanie w internecie w darmowych testach zostało wykorzystane. Bot może przeszukiwać internet za pomocą Twojego własnego klucza Tavily.",
+    "blockedError": "Wiersz {line} zablokowanych stron nie jest ani domeną w rodzaju example.com, ani końcówką w rodzaju .ru."
   },
   "Setup": {
     "title": "Twój pierwszy post",
