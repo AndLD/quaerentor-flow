@@ -193,6 +193,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-203](./I-203.md) | Update a bot in the library by itself when its runs find new sources, by a checkbox that is on by default | Unclassified | 5 | — |
 | [I-206](./I-206.md) | Suggest a source by the users that chose it and not by their copies or their number of bots, and show others the address of a source that no admin approved, not the name its user typed | Unclassified | 2 | — |
 | [I-207](./I-207.md) | Save a change of a bot's sources and its version together, so that each change is one version with its own author | Unclassified | 5 | — |
-| [I-212](./I-212.md) | Suggest a source once three different users chose it, not three bots | Unclassified | 1 | — |
 | [I-209](./I-209.md) | The run history of a public bot goes empty after 40 runs with settings that are not published | Unclassified | 2 | — |
+| [I-212](./I-212.md) | Suggest a source once three different users chose it, not three bots | Unclassified | 1 | — |
 <!-- issue-queue:end -->
