@@ -79,14 +79,17 @@ describe('the texts of the legal pages', () => {
 
 describe('the text that a language has of its own (26.5)', () => {
   it.each(LEGAL_DOCUMENTS)(
-    'is the %s of Ukrainian, English and Russian, and none for a language that has not written it',
+    'is the %s of Ukrainian, English and Russian, and of a new language only when it has written it',
     (document) => {
       for (const locale of ['uk', 'en', 'ru'] as const) {
         expect(ownLegalContent(document, locale)).toEqual(legalContent(document, locale))
       }
-      expect(ownLegalContent(document, 'pl')).toBeUndefined()
-      // The page of such a language shows the English text, which the editor does not take for its own
-      expect(legalContent(document, 'pl')).toEqual(legalContent(document, 'en'))
+      for (const locale of ['fr', 'de', 'pl'] as const) {
+        const own = ownLegalContent(document, locale)
+        // A language that has not written the page shows the English text, which the editor does not take for its own
+        if (own === undefined) expect(legalContent(document, locale)).toEqual(legalContent(document, 'en'))
+        else expect(own).toEqual(legalContent(document, locale))
+      }
     }
   )
 })
