@@ -16,7 +16,10 @@ const pl = messages.pl
 const NATIVE_NAMES = /Українська|Русский/g
 const CYRILLIC = /.{0,30}\p{Script=Cyrillic}.{0,30}/u
 
-async function expectPolishAndFits(page: Page, where: string): Promise<void> {
+/** The editors of the admin area show the text of every language, Ukrainian's too, so that their Cyrillic letters are the texts that they edit. */
+const EDITORS = ['website', 'legal', 'notices', 'content']
+
+async function expectPolishAndFits(page: Page, where: string, editor = false): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl')
   // The names of the languages in the switch are each in their own language: «Українська» is not a text that stayed behind
   const text = await page.locator('body').evaluate((body) => {
@@ -26,7 +29,8 @@ async function expectPolishAndFits(page: Page, where: string): Promise<void> {
     })
     return copy.textContent
   })
-  expect(text.replaceAll(NATIVE_NAMES, '').match(CYRILLIC)?.[0], `${where} has no Cyrillic letter`).toBeUndefined()
+  if (!editor)
+    expect(text.replaceAll(NATIVE_NAMES, '').match(CYRILLIC)?.[0], `${where} has no Cyrillic letter`).toBeUndefined()
   const overflow = await scrollOverflow(page)
   const beyond =
     overflow <= 0
@@ -126,7 +130,7 @@ test.describe('the website in Polish', () => {
     ]) {
       await page.goto(`/pl/admin${path === '' ? '' : `/${path}`}`)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await expectPolishAndFits(page, `/pl/admin/${path}`)
+      await expectPolishAndFits(page, `/pl/admin/${path}`, EDITORS.includes(path))
     }
   })
 })
