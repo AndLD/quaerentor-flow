@@ -42,6 +42,7 @@ const profile = (rest: Partial<BotProfile> = {}, snapshot: Partial<BotProfile['s
     rejectedReason: null,
     hiddenRuns: 0,
     automatic: false,
+    locked: false,
     ...snapshot
   },
   ...rest
@@ -84,27 +85,114 @@ describe('what the library shows of a bot, in the cabinet (I-199)', () => {
     expect(screen.queryByRole('button', { name: 'Update in the library' })).toBeNull()
   })
 
-  it('tells only that an admin reads the update first, and what waits, and offers an update that takes its place', () => {
+  it('tells that an admin reads the update first before the press, where the review of the updates is on', () => {
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({ reviewRequired: true }, { differences: ['tags'], hiddenRuns: 2 })}
+      />
+    )
+
+    expect(screen.getByTestId('update-review-required')).toHaveTextContent('An admin reads the update first.')
+    expect(screen.getByRole('button', { name: 'Update in the library' })).toBeEnabled()
+    expect(screen.queryByTestId('snapshot-take-back')).toBeNull()
+  })
+
+  it('locks the button while an update waits, says why and what waits, and offers to take the update back (I-211)', () => {
     renderIn(
       'en',
       <LibraryProfile
         botId={BOT_ID}
         initial={profile(
           { reviewRequired: true },
-          { differences: ['tags'], waitingAt: '2026-12-21T10:00:00.000Z', hiddenRuns: 2 }
+          { differences: ['tags'], waitingAt: '2026-12-21T10:00:00.000Z', hiddenRuns: 2, locked: true }
         )}
       />
     )
 
-    expect(screen.getByTestId('update-review-required')).toHaveTextContent('An admin reads the update first.')
     expect(screen.getByTestId('snapshot-waiting')).toHaveTextContent(
       'An admin reads your update of 21 December 2026 first'
     )
+    expect(screen.getByTestId('update-locked')).toHaveTextContent('is locked while an admin reads an update')
+    expect(screen.queryByTestId('update-review-required')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Update in the library' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Take back the update' })).toBeEnabled()
     expect(screen.getByTestId('snapshot-hidden-runs')).toHaveTextContent(
       '2 posts of the bot since it was published are not shown'
     )
-    expect(screen.getByRole('button', { name: /Update in the library again/ })).toBeVisible()
     expect(screen.getByTestId('snapshot-waiting').parentElement?.textContent).not.toMatch(/rule|tag of|unpaid/i)
+  })
+
+  it('keeps the button, locked with its reason, while an update waits and nothing differs from it any more', () => {
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({}, { differences: [], waitingAt: '2026-12-21T10:00:00.000Z', locked: true })}
+      />
+    )
+
+    expect(screen.getByTestId('update-locked')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Update in the library' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Take back the update' })).toBeEnabled()
+  })
+
+  it('takes the update back by the button, shows what the API answered, and frees the button', async () => {
+    const asked = stubApi({
+      [`DELETE ${SNAPSHOT}`]: () => json(profile({}, { differences: ['tags'], waitingAt: null, locked: false }))
+    })
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({}, { differences: ['tags'], waitingAt: '2026-12-21T10:00:00.000Z', locked: true })}
+      />
+    )
+
+    press('Take back the update')
+
+    await waitFor(() => {
+      expect(asked).toEqual([{ method: 'DELETE', path: SNAPSHOT, body: undefined }])
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Take back the update' })).toBeNull()
+    })
+    expect(screen.queryByTestId('snapshot-waiting')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Update in the library' })).toBeEnabled()
+  })
+
+  it('says so when the API refuses a taking back because no update waits (the update was decided meanwhile)', async () => {
+    stubApi({
+      [`DELETE ${SNAPSHOT}`]: () => json({ code: 'no_update_waiting', message: 'Nothing waits' }, 409)
+    })
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile({}, { differences: ['tags'], waitingAt: '2026-12-21T10:00:00.000Z', locked: true })}
+      />
+    )
+
+    press('Take back the update')
+
+    expect(await screen.findByText(/No update of this bot waits for an admin/)).toBeVisible()
+  })
+
+  it('locks a first publishing that waits too, with no taking back here: the switch takes the request back', () => {
+    renderIn(
+      'en',
+      <LibraryProfile
+        botId={BOT_ID}
+        initial={profile(
+          { public: false },
+          { publicAt: null, waitingAt: '2026-12-21T10:00:00.000Z', differences: ['tags'], locked: true }
+        )}
+      />
+    )
+
+    expect(screen.getByRole('button', { name: 'Update in the library' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Take back the update' })).toBeNull()
   })
 
   it('reads the reason of a rejected update, and a first publishing that waits says so', () => {

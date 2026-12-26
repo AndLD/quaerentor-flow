@@ -318,6 +318,103 @@ for (const language of LANGUAGES) {
       }
     })
 
+    test('locks the button while an update waits, takes it back and refuses the admin who had it open as stale, and an update by itself needs no review (I-211)', async ({
+      browser,
+      page
+    }) => {
+      test.setTimeout(90_000)
+      await adminOf(page, account, PERMISSIONS)
+      const name = `One ${RUN}-${language}`
+      const tag = await tagOf(page, `One ${RUN} ${language}`)
+      const person = await maker(browser, page, language, name, tag)
+      const snapshot = messages[language].Bots.library.snapshot
+      const stale = messages[language].Errors.reviewStale
+      try {
+        // The updates of the bots of the tag are read by an admin; their first publishing is not
+        const current = (await (await page.request.get('/api/admin/bots-library/review-settings')).json()) as {
+          updatedAt: string | null
+        }
+        expect(
+          (
+            await page.request.put('/api/admin/bots-library/review-settings', {
+              data: {
+                basedOn: current.updatedAt,
+                unpaid: false,
+                unpaidUpdates: false,
+                paid: false,
+                paidUpdates: false,
+                rules: [{ tagIds: [tag], review: false, reviewUpdates: true }]
+              }
+            })
+          ).ok()
+        ).toBe(true)
+        await person.publish()
+        expect(await publicStatus(page, person.bot)).toBe(200)
+
+        // The admin area says beside the switches that what a bot makes by itself needs no review
+        await page.goto(`/${language}/admin/bots-library`)
+        await expect(page.getByTestId('review-automatic')).toContainText(review.automatic)
+        await page.setViewportSize(PHONE)
+        await expectFits(page, 'the settings of the review with its note on automatic updates')
+        await page.setViewportSize(DESKTOP)
+
+        // The user changes the bot and presses the button: the update waits, and the button is locked with the reason
+        const mine = person.page
+        expect(
+          (await mine.request.put(`/api/bots/${person.bot}/profile`, { data: { description: 'The new words' } })).ok()
+        ).toBe(true)
+        await mine.goto(`/${language}/app/bots/${person.bot}/library`)
+        await mine.getByRole('button', { name: snapshot.update, exact: true }).click()
+        await expect(mine.getByTestId('snapshot-waiting')).toBeVisible()
+        await expect(mine.getByTestId('update-locked')).toBeVisible()
+        await expect(mine.getByRole('button', { name: snapshot.update, exact: true })).toBeDisabled()
+        expect((await mine.request.post(`/api/bots/${person.bot}/profile/snapshot`)).status()).toBe(409)
+        await mine.setViewportSize(PHONE)
+        await expectFits(mine, 'the cabinet of a bot whose update waits')
+
+        // The admin opens it, and the user takes the update back meanwhile: the admin is refused and nobody is told
+        await page.goto(`/${language}/admin/bots-library`)
+        await page.getByLabel(text.searchLabel).fill(name)
+        await page.getByLabel(text.showLabel).selectOption('waiting')
+        await page.getByRole('button', { name: text.search, exact: true }).click()
+        const bot = page.getByRole('listitem').filter({ hasText: name })
+        await expect(bot).toHaveCount(1)
+        await mine.getByRole('button', { name: snapshot.takeBack, exact: true }).click()
+        await expect(mine.getByTestId('snapshot-waiting')).toHaveCount(0)
+        await expect(mine.getByRole('button', { name: snapshot.update, exact: true })).toBeEnabled()
+        await bot.getByRole('button', { name: review.approve, exact: true }).click()
+        await bot.getByRole('button', { name: review.approveNow }).click()
+        await expect(page.getByText(stale)).toBeVisible()
+        expect(
+          ((await (await page.request.get(`/api/bots-library/bots/${person.bot}`)).json()) as { description: string })
+            .description
+        ).not.toBe('The new words')
+
+        // The user presses again, and the admin reads and approves what waits now
+        await mine.getByRole('button', { name: snapshot.update, exact: true }).click()
+        await expect(mine.getByTestId('snapshot-waiting')).toBeVisible()
+        await page.goto(`/${language}/admin/bots-library?search=${person.bot}`)
+        const fresh = page.getByRole('listitem').filter({ hasText: name })
+        await fresh.getByRole('button', { name: review.approve, exact: true }).click()
+        await fresh.getByRole('button', { name: review.approveNow }).click()
+        await expect
+          .poll(
+            async () =>
+              (
+                (await (await page.request.get(`/api/bots-library/bots/${person.bot}`)).json()) as {
+                  description: string
+                }
+              ).description
+          )
+          .toBe('The new words')
+        await mine.reload()
+        await expect(mine.getByTestId('snapshot-waiting')).toHaveCount(0)
+        await expect(mine.getByTestId('snapshot-upToDate')).toBeVisible()
+      } finally {
+        await cleanUp(page, tag)
+      }
+    })
+
     test('marks a promoted bot that no review asked for when its user updates it, opens it from the link of the notice, and clears the mark when the admin looks (I-208)', async ({
       browser,
       page

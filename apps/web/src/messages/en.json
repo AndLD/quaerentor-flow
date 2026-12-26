@@ -442,6 +442,7 @@
       "unpaid": "Users without a paid plan",
       "paid": "Users with a paid plan",
       "touches": "A change touches no bot that is public and none that waits, and the value is taken when a user asks to publish or to update.",
+      "automatic": "The updates that a bot makes by itself, when its runs find new sources, are public without a review, whatever is set here; a change that its user presses waits only where the updates are reviewed. While an update waits, a bot is not updated by itself. A bot can still be blocked.",
       "save": "Save the review",
       "saving": "Saving…",
       "saved": "The review is saved.",
@@ -1160,7 +1161,9 @@
     "reviewStale": "The bot was changed after you read it. Search again and read it as it stands now.",
     "reviewSettingsStale": "Another admin changed the review after this page read it. Reload the page before you change it.",
     "profileBusy": "Another request changed this bot’s profile at the same moment. Try again.",
-    "botNotPublished": "This bot is not in the bots library, so there is nothing to update there. Publish it first."
+    "botNotPublished": "This bot is not in the bots library, so there is nothing to update there. Publish it first.",
+    "updateWaiting": "The update of this bot waits for an admin, so it cannot be asked for again until they decide or you take it back.",
+    "noUpdateWaiting": "No update of this bot waits for an admin, so there is nothing to take back."
   },
   "SignIn": {
     "title": "Sign in",
@@ -2239,11 +2242,13 @@
         "upToDate": "The library shows the bot as it is saved now.",
         "hiddenRuns": "{count, plural, one {# post} other {# posts}} of the bot since it was published {count, plural, one {is} other {are}} not shown, because they were made with settings that are not in the library. They are shown after you update the bot.",
         "automaticOff": "This change is an automatic one: new sources that the runs of the bot found. Updating by itself is off, so the library shows the bot as it was, and the posts made after that change are not shown there until you update the bot.",
-        "automaticOn": "This change is an automatic one: new sources that the runs of the bot found. The library takes it by itself; it waits only for an admin’s review, when there is one.",
+        "automaticOn": "This change is an automatic one: new sources that the runs of the bot found. The library takes it by itself, with no review: an update that the bot makes by itself is public at once, though an admin reads the updates that you press.",
         "handWaits": "Updating by itself is on, but a change of yours waits for the button, and new sources that the bot found wait with it: they all reach the library when you update the bot.",
         "reviewRequired": "An admin reads the update first.",
         "update": "Update in the library",
-        "updateAgain": "Update in the library again (it takes the place of the update that waits)",
+        "locked": "“Update in the library” is locked while an admin reads an update: only one waits at a time. You can go on changing the bot; what you change stays in the bot, not published yet, and reaches the library with the next update.",
+        "takeBack": "Take back the update",
+        "takeBackNote": "It deletes the update that waits and nothing else: what everyone sees, the likes, the history and the places stay, and so do your changes in the bot. The button is free again.",
         "sourcesNote": "The library still shows the sources of this bot as they were. A source that you added, took away or marked private reaches it only when you update the bot there."
       }
     },

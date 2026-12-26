@@ -76,7 +76,12 @@ export const snapshotStateSchema = z.object({
    * Whether the user made none of what differs by hand (I-203): every version of the bot since its newest snapshot was made by the service itself, as a
    * source that its runs found. It is told with the differences, so that the cabinet says which change waits and why.
    */
-  automatic: z.boolean()
+  automatic: z.boolean(),
+  /**
+   * Whether a snapshot waits for an admin's review (I-211): an update of a public bot, or a first publishing no admin has rejected. Only one waits at a
+   * time, so while it does "Update in the library" is locked, and the user may take an update back.
+   */
+  locked: z.boolean()
 })
 export type SnapshotState = z.infer<typeof snapshotStateSchema>
 

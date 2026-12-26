@@ -50,6 +50,13 @@ export function LibraryProfile({ botId, initial }: { botId: string; initial: Bot
       done(answer)
     }
   })
+  const takeBack = useApiForm({
+    schema: z.object({}),
+    send: () => api.DELETE('/bots/{botId}/profile/snapshot', { params }),
+    onSuccess: (_body, answer: BotProfile) => {
+      done(answer)
+    }
+  })
   const upload = useApiForm({
     schema: z.object({ slot: z.enum([SLOT.Image, SLOT.Cover]), image: z.string().min(1) }),
     send: ({ slot, image }) =>
@@ -66,7 +73,7 @@ export function LibraryProfile({ botId, initial }: { botId: string; initial: Bot
     }
   })
 
-  const pending = change.pending || update.pending || upload.pending || remove.pending
+  const pending = change.pending || update.pending || takeBack.pending || upload.pending || remove.pending
   const send = (body: UpdateBotProfile): Promise<void> => {
     setSaved(false)
     return change.run(body)
@@ -92,6 +99,10 @@ export function LibraryProfile({ botId, initial }: { botId: string; initial: Bot
           setSaved(false)
           return update.run({})
         }}
+        onTakeBack={() => {
+          setSaved(false)
+          return takeBack.run({})
+        }}
       />
       <PublicProfileCard
         profile={profile}
@@ -108,7 +119,9 @@ export function LibraryProfile({ botId, initial }: { botId: string; initial: Bot
       />
       <div className="grid gap-2">
         <FormStatus text={saved ? t('saved') : null} />
-        <FormFailure failure={change.failure ?? update.failure ?? upload.failure ?? remove.failure} />
+        <FormFailure
+          failure={change.failure ?? update.failure ?? takeBack.failure ?? upload.failure ?? remove.failure}
+        />
       </div>
     </>
   )

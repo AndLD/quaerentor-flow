@@ -17,7 +17,15 @@ import {
   type PublishRight,
   tagKeyOf
 } from '@quaerentor/contracts'
-import { type Clock, failed, type Notifier, NOTIFICATION_KIND, type Result, succeeded } from '@quaerentor/kernel'
+import {
+  type Clock,
+  failed,
+  type Logger,
+  type Notifier,
+  NOTIFICATION_KIND,
+  type Result,
+  succeeded
+} from '@quaerentor/kernel'
 import type { BotFacts } from './public-rule.js'
 import { isPublic, publishObstacle } from './public-rule.js'
 import type { BotSnapshots, LibraryCount, LibraryCounts } from './bots-library-store.js'
@@ -171,8 +179,9 @@ export class LibraryAdmin {
     private readonly counts: LibraryCounts,
     private readonly notifier: Pick<Notifier, 'tell'>,
     private readonly clock: Clock,
-    private readonly library: Pick<BotsLibrary, 'reviewOf'>,
-    private readonly images: Pick<BotImages, 'discardUnused'>
+    private readonly library: Pick<BotsLibrary, 'reviewOf' | 'follow'>,
+    private readonly images: Pick<BotImages, 'discardUnused'>,
+    private readonly log: Pick<Logger, 'warn'>
   ) {}
 
   /** A page of the bots that match, ordered, with the figures of the whole library. */
@@ -324,7 +333,7 @@ export class LibraryAdmin {
     write: (at: Date) => Promise<ReviewDecided>,
     notice: (record: AdminLibraryRecord) => Parameters<Notifier['tell']>[1]
   ): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
-    const { write: written, released } = await write(this.clock.now())
+    const { write: written, released, update } = await write(this.clock.now())
     // The pictures of a snapshot that went are deleted if nothing shows them now; a failure to delete changes nothing
     await this.images.discardUnused(released)
     if (written === REVIEW_WRITE.Missing) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
@@ -339,6 +348,16 @@ export class LibraryAdmin {
       (written === REVIEW_WRITE.Approved && adminLibraryBotOf(record, NO_COUNT).state === ADMIN_LIBRARY_STATE.Public)
     // The owner is told right after the write, as for a block; a look at an approved bot tells no one
     if (decided && told) await this.notifier.tell(record.owner.id, notice(record))
+    // What the bot's runs found while the update waited follows the approval at once, if no change by hand came since (I-211); a first publishing that is
+    // approved is only what the admin read. It never fails the decision, which is made, and the next run or the next press brings it again
+    if (written === REVIEW_WRITE.Approved && update === true) {
+      await this.library.follow(botId).catch((error: unknown) => {
+        this.log.warn(
+          { botId, error: String(error) },
+          'the public snapshot of a bot did not follow its sources after an approval'
+        )
+      })
+    }
     const bot = adminLibraryBotOf(record, (await this.counts.of([botId])).get(botId) ?? NO_COUNT)
     return succeeded({
       changed: written !== REVIEW_WRITE.Unchanged,

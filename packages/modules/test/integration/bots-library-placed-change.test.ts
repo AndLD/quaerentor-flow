@@ -17,6 +17,8 @@ import { RecordingNotifier } from '../support/notifications/memory-notifications
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
 
+const NO_LOG = { warn: () => undefined }
+
 // A bot that an admin promoted or put on the landing page, changed by its user (I-208), over the stores: the mark and the notice for a bot that was never
 // reviewed and for an approved one, for the press, a bot taken out and published again, and for an update that waits for a review; what an automatic update
 // (I-203) does not do; one notice for several updates and a new one after "I looked again"; a bot with no place; the filter and the figures.
@@ -127,7 +129,7 @@ describe('a bot with a place that its user changes', () => {
       review,
       notifier
     )
-    admin = new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library, images)
+    admin = new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library, images, NO_LOG)
   })
 
   beforeEach(async () => {

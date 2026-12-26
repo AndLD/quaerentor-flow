@@ -177,6 +177,10 @@ export const API_ERROR_CODE = {
   ProfileBusy: 'profile_busy',
   /** A bot that is not in the bots library cannot be updated there: it is published first (I-199). */
   BotNotPublished: 'bot_not_published',
+  /** An update or a first publishing of the bot waits for an admin, so it cannot be asked for again until they decide or the user takes it back (I-211). */
+  UpdateWaiting: 'update_waiting',
+  /** No update of the bot waits for an admin, so there is nothing to take back (I-211). */
+  NoUpdateWaiting: 'no_update_waiting',
   /** The bot was changed after the admin read it, so it is not approved on what they read: it is read again (task 25.10). */
   ReviewStale: 'review_stale',
   /** The settings of the review were changed by another admin after this page read them: the page is read again (task 25.10). */

@@ -344,14 +344,17 @@ describe('a bot in the library that follows the sources its runs find', () => {
 
     it('does not bring back an update that an admin rejected, run after run, until its user presses (Opus review)', async () => {
       reviewUpdates = true
+      await library.update(ANN, BOT, { autoUpdate: false })
       await find('first.example')
+      // The user presses, and the update waits for an admin
+      await library.updateSnapshot(ANN, BOT)
       expect((await snapshots()).map(({ status }) => status)).toEqual(['public', 'waiting'])
       // An admin rejects what waits: the snapshot goes and the reason stays
       await database.botSnapshot.deleteMany({ where: { botId: BOT, status: 'waiting' } })
       await database.botProfile.update({ where: { botId: BOT }, data: { updateReason: 'No' } })
       notifier.admins.length = 0
 
-      await library.follow(BOT)
+      await library.update(ANN, BOT, { autoUpdate: true })
       await find('second.example')
 
       expect((await snapshots()).map(({ status }) => status)).toEqual(['public'])
@@ -427,16 +430,17 @@ describe('a bot in the library that follows the sources its runs find', () => {
       expect((await profile()).snapshot.automatic).toBe(false)
     })
 
-    it('waits for the review as any update when the checkbox is on and an admin reads the updates first', async () => {
+    it('is public at once where an admin reads the updates first, and tells nobody: an automatic update needs no review (I-211)', async () => {
       reviewUpdates = true
       await find('found.example')
 
       const state = await profile()
 
-      // The update waits for the review, as any other, and what everyone sees stays until then
-      expect(state.snapshot.waitingAt).not.toBeNull()
+      expect(state.snapshot.waitingAt).toBeNull()
+      expect(state.snapshot.locked).toBe(false)
       expect(state.snapshot.differences).toEqual([])
-      expect(await publicSites()).toEqual([])
+      expect(await publicSites()).toEqual(['found.example'])
+      expect(notifier.admins).toEqual([])
     })
   })
 
@@ -468,20 +472,31 @@ describe('a bot in the library that follows the sources its runs find', () => {
     })
   })
 
-  describe('where an admin reads the updates first', () => {
-    it('waits for the review as any other update, with the public one in place, and the admins are told once', async () => {
+  describe('where an admin reads the updates first (I-211)', () => {
+    it('are public at once, one snapshot for each, and nobody is told, the history staying whole', async () => {
       reviewUpdates = true
 
       await find('first.example')
       await find('second.example')
 
-      expect(await publicSites()).toEqual([])
-      expect(await snapshots()).toEqual([
-        { status: 'public', botVersion: 1 },
-        { status: 'waiting', botVersion: 3 }
-      ])
-      expect(notifier.admins).toHaveLength(1)
-      expect((await profile()).snapshot.waitingAt).not.toBeNull()
+      expect(await publicSites()).toEqual(['first.example', 'second.example'])
+      expect((await snapshots()).map(({ status }) => status)).toEqual(['earlier', 'earlier', 'public'])
+      expect(notifier.admins).toEqual([])
+    })
+
+    it('stop while an update waits for an admin: what the admin reads is not replaced, and nobody is told', async () => {
+      reviewUpdates = true
+      await save({ itemLimit: 7 })
+      expect((await library.updateSnapshot(ANN, BOT)).ok).toBe(true)
+      const waiting = await database.botSnapshot.findFirstOrThrow({ where: { botId: BOT, status: 'waiting' } })
+      notifier.admins.length = 0
+
+      await find('first.example')
+
+      const after = await database.botSnapshot.findMany({ where: { botId: BOT }, orderBy: { number: 'asc' } })
+      expect(after.map(({ status }) => status)).toEqual(['public', 'waiting'])
+      expect(after[1]?.id).toBe(waiting.id)
+      expect(notifier.admins).toEqual([])
     })
   })
 
@@ -719,13 +734,9 @@ describe('a bot in the library that follows the sources its runs find', () => {
       await database.botSnapshot.deleteMany({ where: { botId: BOT } })
       await database.botProfile.delete({ where: { botId: BOT } })
       const store = new PrismaBotsLibraryStore(database)
-      const follower = new AutomaticUpdate(
-        store,
-        new PublicSources(new PrismaLibraryRepository(database)),
-        { now: () => now },
-        review,
-        notifier
-      )
+      const follower = new AutomaticUpdate(store, new PublicSources(new PrismaLibraryRepository(database)), {
+        now: () => now
+      })
 
       await follower.follow(BOT)
 

@@ -2205,7 +2205,15 @@ export const API_ROUTES = {
     path: '/bots/{botId}/profile/snapshot',
     operationId: 'updateBotInLibrary',
     summary:
-      'Updates the bot in the bots library (I-199): the snapshot that everyone reads is replaced by the bot as it is saved now, or, where an admin reads updates first, a new one waits and the public one stays public until it is approved; a newer update takes the place of the one that waits; 404; 409 bot_not_published for a bot that is not in the library, 403 publish_refused as updateBotProfile',
+      'Updates the bot in the bots library (I-199): the snapshot that everyone reads is replaced by the bot as it is saved now, or, where an admin reads updates first, a new one waits and the public one stays public until it is approved; only one waits at a time, so 409 update_waiting while an update or a first publishing waits for an admin (I-211); 404; 409 bot_not_published for a bot that is not in the library, 403 publish_refused as updateBotProfile',
+    response: botProfileSchema
+  },
+  takeBackBotUpdate: {
+    method: 'delete',
+    path: '/bots/{botId}/profile/snapshot',
+    operationId: 'takeBackBotUpdate',
+    summary:
+      "Takes back the update of a public bot that waits for an admin (I-211): only that snapshot is deleted, and the public one, the likes, the history, the places and the changes in the bot stay; the button of the update is free again, the bot leaves the admins' list, and an admin who has the update open is refused with review_stale; 409 no_update_waiting when none waits (a first publishing is taken back by switching the bot out of the library); 404",
     response: botProfileSchema
   },
   getPublicBot: {

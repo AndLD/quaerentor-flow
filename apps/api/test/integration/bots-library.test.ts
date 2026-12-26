@@ -855,6 +855,44 @@ describe("the API's bots library (task 25.1)", () => {
       expect((await call(null, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(401)
     })
 
+    it('refuses a second press while an update waits for an admin, takes the update back by its route, and frees the button (I-211)', async () => {
+      await database.botReviewSettings.upsert({
+        where: { id: 1 },
+        create: { id: 1, unpaidUpdates: true, updatedAt: new Date() },
+        update: { unpaidUpdates: true }
+      })
+      try {
+        const bot = await create(ANN)
+        await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })
+        await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'New words' })
+
+        const waits = await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)
+        expect(waits.status).toBe(200)
+        expect(botProfileSchema.parse(waits.body).snapshot).toMatchObject({ locked: true, differences: [] })
+
+        const second = await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)
+        expect(second.status).toBe(409)
+        expect(apiErrorSchema.parse(second.body).code).toBe(API_ERROR_CODE.UpdateWaiting)
+        expect(await database.botSnapshot.count({ where: { botId: bot.id, status: 'waiting' } })).toBe(1)
+        expect((await call(BOB, 'DELETE', `/bots/${bot.id}/profile/snapshot`)).status).toBe(404)
+        expect((await call(null, 'DELETE', `/bots/${bot.id}/profile/snapshot`)).status).toBe(401)
+
+        const taken = await call(ANN, 'DELETE', `/bots/${bot.id}/profile/snapshot`)
+        expect(taken.status).toBe(200)
+        expect(botProfileSchema.parse(taken.body)).toMatchObject({
+          description: 'New words',
+          snapshot: { locked: false, waitingAt: null, differences: ['description'] }
+        })
+        expect(await publicOf(bot)).toMatchObject({ description: '' })
+        const again = await call(ANN, 'DELETE', `/bots/${bot.id}/profile/snapshot`)
+        expect(again.status).toBe(409)
+        expect(apiErrorSchema.parse(again.body).code).toBe(API_ERROR_CODE.NoUpdateWaiting)
+        expect((await call(ANN, 'POST', `/bots/${bot.id}/profile/snapshot`)).status).toBe(200)
+      } finally {
+        await database.botReviewSettings.deleteMany()
+      }
+    })
+
     it('copies the snapshot and not the bot', async () => {
       const bot = await create(ANN)
       await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })

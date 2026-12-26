@@ -41,6 +41,8 @@ import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
 import { fakeSources } from '../support/sources-view.js'
 
+const NO_LOG = { warn: () => undefined }
+
 const START = new Date('2026-12-24T10:00:00Z')
 const ANN = '00000000-0000-4000-8000-00000000000a'
 const BOB = '00000000-0000-4000-8000-00000000000b'
@@ -144,7 +146,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       review,
       notifier
     )
-    admin = new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library, images)
+    admin = new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library, images, NO_LOG)
     list = new LibraryList(new PrismaLibraryListStore(database), counts)
   })
 
@@ -674,7 +676,9 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
     it('is refused for a snapshot that its user made after it was read, and goes through for the one that was read', async () => {
       const read = await readNow(ANN_BOT)
       later(1)
-      await library.updateSnapshot(ANN, ANN_BOT)
+      // The user takes the bot out and asks again: the snapshot that waits is another one, and what was read is not approved
+      await library.update(ANN, ANN_BOT, { published: false })
+      await publish(ANN, ANN_BOT)
 
       expect(await admin.approve(ANN_BOT, read)).toEqual({ ok: false, error: LIBRARY_ADMIN_REFUSAL.Stale })
       expect(await inLibrary()).toEqual([])
@@ -923,7 +927,8 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       const note = jest.fn()
       const read = await jsonRead(ANN_BOT)
       later(1)
-      await library.updateSnapshot(ANN, ANN_BOT)
+      await library.update(ANN, ANN_BOT, { published: false })
+      await publish(ANN, ANN_BOT)
 
       await expect(controller.approve(ANN_BOT, read, note)).rejects.toMatchObject({
         response: { code: API_ERROR_CODE.ReviewStale }
@@ -1125,8 +1130,9 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       await reviewing({ first: true, updates: false })
       await publish(ANN, ANN_BOT)
 
-      // Pressing "Update" on a bot that waits makes a new snapshot that waits, in the place of the first
-      expect(await library.updateSnapshot(ANN, ANN_BOT)).toMatchObject({ ok: true, value: { public: false } })
+      // Pressing "Update" on a bot whose first publishing waits is refused: one snapshot waits at a time (I-211)
+      expect(await library.updateSnapshot(ANN, ANN_BOT)).toEqual({ ok: false, error: PROFILE_FAILURE.UpdateWaits })
+      expect((await snapshots()).map(({ status }) => status)).toEqual(['waiting'])
       await admin.reject(ANN_BOT, 'No', await readNow(ANN_BOT))
       expect(await library.updateSnapshot(ANN, ANN_BOT)).toMatchObject({
         ok: true,
@@ -1166,20 +1172,19 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       expect(JSON.stringify(await profileOf())).not.toMatch(/basis|rule|unpaid|paid/)
     })
 
-    it('approves exactly the snapshot that was read: a newer update takes the place of the one that waits, and the old read is refused', async () => {
+    it('approves exactly the snapshot that was read: an update taken back and made again is another one, and the old read is refused', async () => {
       await reviewing({ first: false, updates: true })
       await publish(ANN, ANN_BOT)
       await saveTags(ANN, ANN_BOT, ['one'])
       await library.updateSnapshot(ANN, ANN_BOT)
       const read = await readNow(ANN_BOT)
       later(1)
+      expect(await library.takeBackUpdate(ANN, ANN_BOT)).toMatchObject({ ok: true })
       await saveTags(ANN, ANN_BOT, ['two'])
       await library.updateSnapshot(ANN, ANN_BOT)
 
       expect(await admin.approve(ANN_BOT, read)).toEqual({ ok: false, error: LIBRARY_ADMIN_REFUSAL.Stale })
-      expect((await snapshots()).map(({ status }) => status)).toEqual(
-        ['public', 'waiting'].map((status, index) => (index === 1 ? status : 'public'))
-      )
+      expect((await snapshots()).map(({ status }) => status)).toEqual(['public', 'waiting'])
       expect(await admin.approve(ANN_BOT, await readNow(ANN_BOT))).toMatchObject({ ok: true, value: { changed: true } })
 
       expect(await publicTags()).toEqual(['two'])
@@ -1187,12 +1192,13 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       expect((await snapshots()).map(({ status }) => status)).toEqual(['earlier', 'public'])
     })
 
-    it('rejects what the admin read and nothing else: an update that replaced it meanwhile is not dropped unread', async () => {
+    it('rejects what the admin read and nothing else: an update that was taken back and made again is not dropped unread', async () => {
       await reviewing({ first: false, updates: true })
       await publish(ANN, ANN_BOT)
       await saveTags(ANN, ANN_BOT, ['one'])
       await library.updateSnapshot(ANN, ANN_BOT)
       const read = await readNow(ANN_BOT)
+      await library.takeBackUpdate(ANN, ANN_BOT)
       await saveTags(ANN, ANN_BOT, ['two'])
       await library.updateSnapshot(ANN, ANN_BOT)
 
@@ -1269,16 +1275,19 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
       expect(await publicTags()).toEqual(['new'])
     })
 
-    it('is a snapshot of one request when two updates come at once, and of the bot as it was saved when a save comes during one', async () => {
+    it('is one snapshot that waits when two updates come at once, and of the bot as it was saved when a save comes during one', async () => {
       await reviewing({ first: false, updates: true })
       await publish(ANN, ANN_BOT)
       await saveTags(ANN, ANN_BOT, ['new'])
 
       const both = await Promise.all([library.updateSnapshot(ANN, ANN_BOT), library.updateSnapshot(ANN, ANN_BOT)])
 
-      expect(both.map(({ ok }) => ok)).toEqual([true, true])
+      // One is taken, the other finds it waiting and is refused: at most one snapshot waits (I-211)
+      expect(both.filter(({ ok }) => ok)).toHaveLength(1)
+      expect(both.filter((answer) => !answer.ok)).toEqual([{ ok: false, error: PROFILE_FAILURE.UpdateWaits }])
       expect((await snapshots()).map(({ status }) => status)).toEqual(['public', 'waiting'])
 
+      await library.takeBackUpdate(ANN, ANN_BOT)
       await Promise.all([library.updateSnapshot(ANN, ANN_BOT), saveTags(ANN, ANN_BOT, ['during'])])
       const waiting = await database.botSnapshot.findFirstOrThrow({ where: { botId: ANN_BOT, status: 'waiting' } })
       // A snapshot holds the tags of one saved state of the bot, never a mix of two, and what the save left over is told as a difference
