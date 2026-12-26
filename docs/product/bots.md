@@ -159,6 +159,14 @@ The owner may **hand a bot over** to another user, who then owns it.
   reads the edition of Google News for Ukraine in Russian (`hl=ru`, `gl=UA`, `ceid=UA:ru`), and its first template says "Главное за {date}" and "Коротко:".
   Its language check is that of Ukrainian turned about: the letters only Ukrainian has (і, ї, є, ґ) are the sign, as ё, ы, э, ъ are for a bot in
   Ukrainian, whose check does not change. The notes on the language are for the check of a bot in Ukrainian or in Russian.
+- **French, German and Polish (task 26.6)** each have a pack like that of Russian: the instructions to the model, the summary, the dates and the weekdays in the language
+  (`26 décembre` and `samedi`, `26. Dezember` and `Samstag`, `26 grudnia` and `sobota`), the names of the parts of the day, the first template ("L'essentiel du {date}",
+  "Das Wichtigste vom {date}", "Najważniejsze z {date}") and the sample post of the editor. A bot reads the edition of Google News of the country the language is of (France, Germany,
+  Poland: `hl=fr, gl=FR`, `hl=de, gl=DE`, `hl=pl, gl=PL`) and its model writes the queries of a topic in the language; the section of a site that a feed is looked for in is `/fr`, `/de` or `/pl`.
+  **The check of the language** cannot tell these languages and English by their letters, which they share. **A post** is judged by the model's own answer on every text, with the Cyrillic
+  letters the one letter that is forbidden (no Latin letter is, since names carry them). **A text a person writes into a form, the titles of a feed and a sentence** are judged without
+  the model, by the common words of each language and the letters that mark it (`ąćęłńóśźż`, `äöüß`, `àâçéèêëîïôùûÿ`), where at least two words give the evidence and it is twice that of any other
+  language; a text with less says nothing and gets no caution. The check of a bot in Ukrainian, English or Russian does not change. A bot in these languages is made only where they are offered.
 - **Leave out media from Russia (I-94)** is an option of every bot, off until its user turns it on ([what it does](./search.md#the-search-run)).
   The making of a bot (the form of a name and a topic, and the proposal from a sentence, in the first setup too) **offers it when the bot is in Russian and
   the user is from Ukraine**. The account holds no country, so the sign is the time zone (Europe/Kyiv and its other names): the account's when its

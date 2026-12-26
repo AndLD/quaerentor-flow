@@ -46,13 +46,36 @@ const IN_RUSSIAN = {
   'Гарного дня': 'Хорошего дня'
 }
 
-/** The check of a post's texts: a bot in English or in Russian has each Ukrainian one translated (I-86, I-92); everything else is right as it is. */
+/** The same for a bot in French, in German and in Polish (task 26.6). */
+const IN_FRENCH = {
+  'Нова електростанція запрацювала': 'Une nouvelle centrale électrique a démarré',
+  'Сонячну станцію відкрили': 'Une centrale solaire a ouvert',
+  'Гарного дня': 'Bonne journée'
+}
+const IN_GERMAN = {
+  'Нова електростанція запрацювала': 'Ein neues Kraftwerk hat den Betrieb aufgenommen',
+  'Сонячну станцію відкрили': 'Ein Solarkraftwerk wurde eröffnet',
+  'Гарного дня': 'Einen schönen Tag'
+}
+const IN_POLISH = {
+  'Нова електростанція запрацювала': 'Nowa elektrownia zaczęła działać',
+  'Сонячну станцію відкрили': 'Otwarto elektrownię słoneczną',
+  'Гарного дня': 'Miłego dnia'
+}
+
+/** The translations of the language that the check's instruction names. */
+const TRANSLATIONS = {
+  English: IN_ENGLISH,
+  Russian: IN_RUSSIAN,
+  French: IN_FRENCH,
+  German: IN_GERMAN,
+  Polish: IN_POLISH
+}
+
+/** The check of a post's texts: a bot in another language than Ukrainian has each Ukrainian one translated (I-86, I-92, 26.6); everything else is right as it is. */
 function checkAnswer(instruction, input) {
-  const translations = instruction.includes('strictly in English')
-    ? IN_ENGLISH
-    : instruction.includes('strictly in Russian')
-      ? IN_RUSSIAN
-      : {}
+  const language = Object.keys(TRANSLATIONS).find((name) => instruction.includes(`strictly in ${name}`))
+  const translations = language === undefined ? {} : TRANSLATIONS[language]
   return {
     texts: JSON.parse(input).texts.map(({ ref, text }) => {
       const corrected = translations[text] ?? null

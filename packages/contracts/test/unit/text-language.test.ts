@@ -68,14 +68,46 @@ describe('the language a text of a post looks to be in', () => {
   })
 })
 
-describe('the check of a bot in French, German or Polish before task 26.6 builds it (task 26.1)', () => {
+describe('the check of a bot in French, German or Polish (task 26.6)', () => {
   it.each([BOT_LANGUAGE.French, BOT_LANGUAGE.German, BOT_LANGUAGE.Polish])(
-    'takes Cyrillic letters in a post in %s as foreign, and says nothing of Latin ones, which no letter tells from English',
+    'takes Cyrillic letters in a post in %s as foreign',
     (language) => {
       expect(foreignLanguageOf('Головне за день', language)).toBe(TEXT_LOOKS.Cyrillic)
       expect(foreignLanguageOf('Новости дня: крым', language)).toBe(TEXT_LOOKS.Russian)
-      expect(foreignLanguageOf('The news of the day', language)).toBeUndefined()
-      expect(foreignLanguageOf('Les nouvelles du jour', language)).toBeUndefined()
     }
   )
+
+  it.each([
+    ['The government says the new law is for families', BOT_LANGUAGE.French, TEXT_LOOKS.English],
+    ['The government says the new law is for families', BOT_LANGUAGE.German, TEXT_LOOKS.English],
+    ['The government says the new law is for families', BOT_LANGUAGE.Polish, TEXT_LOOKS.English],
+    ['Die Regierung hat ein neues Gesetz beschlossen', BOT_LANGUAGE.French, TEXT_LOOKS.German],
+    ['Le gouvernement annonce une nouvelle loi pour les familles', BOT_LANGUAGE.Polish, TEXT_LOOKS.French],
+    ['Rząd ogłosił nowe przepisy dla rodzin', BOT_LANGUAGE.German, TEXT_LOOKS.Polish]
+  ])('takes a text of another Latin language as foreign: %s in a bot in %s', (text, language, looks) => {
+    expect(foreignLanguageOf(text, language)).toBe(looks)
+  })
+
+  it.each([
+    ['Le gouvernement annonce une nouvelle loi pour les familles', BOT_LANGUAGE.French],
+    ['Die Regierung hat ein neues Gesetz beschlossen', BOT_LANGUAGE.German],
+    ['Rząd ogłosił nowe przepisy dla rodzin', BOT_LANGUAGE.Polish]
+  ])("leaves a text in the bot's own language alone: %s", (text, language) => {
+    expect(foreignLanguageOf(text, language)).toBeUndefined()
+  })
+
+  it.each([BOT_LANGUAGE.French, BOT_LANGUAGE.German, BOT_LANGUAGE.Polish])(
+    'says nothing of a text with no special letter and too few common words, in %s',
+    (language) => {
+      expect(foreignLanguageOf('Bridge opens in Kyiv', language)).toBeUndefined()
+      expect(foreignLanguageOf('Apple Watch Series 10', language)).toBeUndefined()
+      expect(foreignLanguageOf('Tesla Model Y', language)).toBeUndefined()
+    }
+  )
+
+  it('leaves the check of an English bot as it was: a Latin text says nothing of it', () => {
+    expect(
+      foreignLanguageOf('Le gouvernement annonce une nouvelle loi pour les familles', BOT_LANGUAGE.English)
+    ).toBeUndefined()
+  })
 })

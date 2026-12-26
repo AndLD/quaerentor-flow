@@ -18,4 +18,12 @@ describe('the keyless search of Google News that a new bot and a copy of a publi
     expect(googleNewsSourceOf(BOT_LANGUAGE.Ukrainian)).toMatchObject({ edition: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' } })
     expect(googleNewsSourceOf(BOT_LANGUAGE.Russian)).toMatchObject({ edition: { hl: 'ru', gl: 'UA', ceid: 'UA:ru' } })
   })
+
+  it.each([
+    [BOT_LANGUAGE.French, { hl: 'fr', gl: 'FR', ceid: 'FR:fr' }],
+    [BOT_LANGUAGE.German, { hl: 'de', gl: 'DE', ceid: 'DE:de' }],
+    [BOT_LANGUAGE.Polish, { hl: 'pl', gl: 'PL', ceid: 'PL:pl' }]
+  ])('reads the edition of the country that %s is of (task 26.6)', (language, edition) => {
+    expect(googleNewsSourceOf(language)).toMatchObject({ edition })
+  })
 })
