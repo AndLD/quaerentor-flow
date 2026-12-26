@@ -1,0 +1,71 @@
+{
+  "title": "Skonfiguruj swojego pierwszego bota",
+  "summary": "Od jednego zdania do pierwszego prawdziwego posta, a potem do bota, który działa według harmonogramu.",
+  "lead": "Bot śledzi dla Ciebie jakiś temat: wyszukuje, wybiera to, co pasuje, pisze post i wysyła go tam, gdzie czytasz. Ta strona prowadzi od zera do posta, który możesz zobaczyć, a potem pokazuje, gdzie ustawia się każdą część bota.",
+  "sections": [
+    {
+      "heading": "1. Zanim zaczniesz",
+      "paragraphs": [
+        "Potrzebujesz konta: naciśnij główny przycisk na stronie głównej, zarejestruj się i potwierdź e-mail. Dopóki usługa nie jest otwarta dla wszystkich, przycisk zapisuje Cię na listę oczekujących i daje znać, gdy przyjdzie Twoja kolej.",
+        "Do pierwszego posta nie potrzebujesz niczego więcej: ani klucza, ani kanału, ani bota w Telegramie. Usługa wykonuje darmowy test na własnych kluczach. Własne klucze i kanał są do prawdziwej pracy i pojawiają się w sekcji 4."
+      ]
+    },
+    {
+      "heading": "2. Napisz, co chcesz śledzić",
+      "steps": [
+        "W panelu użytkownika otwórz „Przetestuj swojego bota za darmo” albo naciśnij „Nowy bot” na stronie swoich botów.",
+        "Napisz jedno zdanie w odpowiedzi na „Co chcesz śledzić?”, po ukraińsku, angielsku lub w innym języku. Na przykład: zniżki na rowery dziecięce w Kijowie. Naciśnij „Zaproponuj bota”.",
+        "Usługa odpowiada botem w zaproponowanej postaci: jego nazwą, tym, co zbiera, jego tematami z zapytaniami i słowami, językiem postów i tym, jak daleko wstecz patrzy uruchomienie. Jeśli Twoje zdanie jest zbyt szerokie, zostanie zaproponowany węższy bot, a gdy coś jest niejasne, najpierw zada jedno pytanie.",
+        "Przeczytaj propozycję i zmień, co chcesz. Kolejne strony mówią, co robi każde pole: [kryteria](/docs/criteria) wyszukiwania i [szablon](/docs/template) posta.",
+        "Jeśli propozycja nie nadejdzie, wypełnij zamiast tego krótki formularz „Nowy bot”: nazwę i to, co ma śledzić. Zaczyna od jednego tematu, jednego uruchomienia dziennie o 09:00 i Google News jako źródła, a dopracujesz go potem."
+      ]
+    },
+    {
+      "heading": "3. Zobacz pierwszy post",
+      "steps": [
+        "Naciśnij „Uruchom darmowy test”. To prawdziwe uruchomienie: wyszukiwanie, wybór tego, co pasuje, i napisanie posta, na własnych kluczach usługi. Poczekaj chwilę; post pokaże się na stronie.",
+        "Obejrzyj go. Jeśli to jest to, czego potrzebujesz, przejdź do następnej sekcji. Jeśli nie, naciśnij „Zmień i spróbuj ponownie”: zmień kilka rzeczy, które decydują najbardziej (temat, czego szukać, słowa do zachowania, co pominąć, język, ile znalezisk najwyżej) i uruchom jeszcze raz.",
+        "Jeśli temat daje za mało, „Uruchom szerszy test” przeszukuje także internet, nie tylko wiadomości, i oznacza znaleziska, które znalazło tylko wyszukiwanie w internecie.",
+        "Post możesz wysłać na swój prywatny czat w Telegramie: naciśnij przycisk, a potem Start w bocie usługi w Telegramie."
+      ],
+      "closing": [
+        "Darmowe testy są ograniczone, a strona mówi, ile ich zostało i ile dziś. Osoba mieszkająca w Europejskim Obszarze Gospodarczym, w Szwajcarii lub w Wielkiej Brytanii nie ma darmowego testu i zamiast tego dodaje własny klucz. Dostawca modelu językowego może pozwalać ludziom czytać to, co wysyła test, więc nie wpisuj w tematach danych osobowych."
+      ]
+    },
+    {
+      "heading": "4. Przygotuj bota do prawdziwej pracy",
+      "paragraphs": [
+        "Naciśnij „Przygotuj go do prawdziwej pracy”. Przewodnik wypisuje kroki, a każdy jest zrobiony, gdy usługa go sprawdzi, a nie gdy tak powiesz. Możesz wyjść i wrócić: strona bota mówi, które kroki zostały."
+      ],
+      "steps": [
+        "Twój klucz Google Gemini. Pisze posty w ramach Twoich własnych limitów. Utwórz go w Google AI Studio, otwórz „Klucze API” w panelu użytkownika, wklej go w całości i zapisz; usługa sprawdza go w Google. Bez klucza nie wykonuje się żadne prawdziwe uruchomienie.",
+        "Dokąd trafiają posty. Albo do Ciebie, na Twój prywatny czat z botem usługi w Telegramie (podsumowanie: bez kanału i bez własnego bota), albo na Twój własny kanał przez Twojego własnego bota w Telegramie. [Strona o kanałach](/docs/channels) przeprowadza przez jedno i drugie.",
+        "Jak wygląda post: [szablon](/docs/template), z podglądem. Potem wyślij post próbny na kanał, aby zobaczyć go tam.",
+        "Harmonogram. Wybierz, kiedy bot się uruchamia, a potem włącz bota. Między dwoma uruchomieniami według harmonogramu mijają co najmniej 2 godziny, a przewodnik pokazuje godzinę pierwszego z nich."
+      ]
+    },
+    {
+      "heading": "5. Gdzie ustawia się każdą część bota",
+      "paragraphs": [
+        "Otwórz bota i naciśnij „Konfiguracja”. Ma sześć edytorów. Każdy zapis tworzy nową wersję ustawień bota, a uruchomienie używa ustawień takich, jakie były w chwili jego rozpoczęcia."
+      ],
+      "items": [
+        "Kryteria wyszukiwania: tematy z ich zapytaniami, to, co jest pomijane, i źródła. Wyjaśnia to [strona o kryteriach](/docs/criteria).",
+        "Wygląd posta: język, ikony tematów i szablon każdego kanału, z podglądem. Zobacz [stronę o szablonie](/docs/template).",
+        "Harmonogram wyszukiwania: godziny i strefa czasowa uruchomień oraz termin usuwania postów.",
+        "Kanały publikacji: kanały w Telegramie, do których bot publikuje, jego token i to, co dostaje każdy kanał. Zobacz [stronę o kanałach](/docs/channels).",
+        "Stałe pozycje: wiersze, które post zawsze ma, takie jak kurs lub cena, wypełniane zapytaniem albo wyszukiwaniem.",
+        "Źródła: kanały RSS i strony z udostępnionej biblioteki oraz Twoje własne."
+      ]
+    },
+    {
+      "heading": "6. Uruchamianie, wstrzymywanie, kopiowanie",
+      "items": [
+        "„Uruchom teraz” rozpoczyna uruchomienie od razu. „Podgląd posta” pisze post i nie wysyła go do żadnego kanału; liczy się jako uruchomienie.",
+        "„Wstrzymaj” zatrzymuje uruchomienia według harmonogramu; „Wznów” je przywraca. Bot bez aktywnego kanału nie ma uruchomień według harmonogramu.",
+        "„Utwórz kopię” tworzy nowego bota z tymi samymi ustawieniami i bez jego tokenów, uruchomień i postów. Liczy się do Twojego planu.",
+        "Twój plan określa, ile masz botów, tematów i stałych pozycji oraz ile uruchomień dziennie. Panel użytkownika pokazuje, ile zostało wykorzystane."
+      ]
+    }
+  ]
+}

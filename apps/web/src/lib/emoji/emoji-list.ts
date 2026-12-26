@@ -57,14 +57,28 @@ export function loadEmojiGroups(locale: Locale): Promise<readonly EmojiGroup[]> 
   return request
 }
 
+/** The letters of Polish that a keyboard without them types as their plain ones: "żółw" is found by "zolw". */
+const POLISH_PLAIN: Readonly<Record<string, string>> = {
+  ą: 'a',
+  ć: 'c',
+  ę: 'e',
+  ł: 'l',
+  ń: 'n',
+  ó: 'o',
+  ś: 's',
+  ź: 'z',
+  ż: 'z'
+}
+
 /**
- * Lower case, with the Russian "ё" as "е" and the accents of Latin letters taken off (French "é" as "e"), so that a search finds a word however it
- * is typed. A Cyrillic letter keeps its mark: "й" is not "и".
+ * Lower case, with the Russian "ё" as "е", the letters of Polish as the plain ones and the accents of other Latin letters taken off (French "é" as
+ * "e"), so that a search finds a word however it is typed. A Cyrillic letter keeps its mark: "й" is not "и".
  */
 const plain = (text: string): string =>
   text
     .toLocaleLowerCase()
     .replaceAll('ё', 'е')
+    .replace(/[ąćęłńóśźż]/g, (letter) => POLISH_PLAIN[letter] ?? letter)
     .normalize('NFD')
     .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
     .normalize('NFC')

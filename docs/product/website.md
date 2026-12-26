@@ -22,6 +22,8 @@ The public pages of the service, its look, its languages, its maintenance mode a
   `/fr` is no page. A language whose texts are not all written shows English for those that are not, and a text that an admin wrote in no language of a person's shows
   English, then Ukrainian (Russian shows Ukrainian first, as it always did). A browser set to French, German or Polish opens the website in it once it is offered, as one
   set to English does; Ukrainian still opens for a browser set to Ukrainian or Russian. Their words are in the [translation glossary](./translation-glossary.md).
+  **Polish is written**: the messages, the five pages of the documentation, the three legal pages (the same version as the Ukrainian ones, saying that the Ukrainian counts), the sample posts, the names of the content catalog and the emoji,
+  the emails, the replies of the two Telegram bots and the emails of the codes; a person who reads it is addressed as «Ty» or with no pronoun, and no person has read it yet: the owner, or a person they trust, reads it at the acceptance.
 - Every page works on a phone, a tablet and a computer.
 - The words of the website are not selected by a press that slips: menus, buttons, headings, labels and statuses cannot be selected. What a person
   may copy can: fields, a user's data (names, emails, addresses, what a bot is set up with), the preview and the items of a run, errors and the
