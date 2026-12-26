@@ -151,14 +151,19 @@ describe("the admin area's history of a bot's versions", () => {
     expect(two?.versions[0]?.maker).toBe(VERSION_MAKER.Admin)
   })
 
-  it('prefers the switch of the bot to an edit of a feed, and names no one for an entry of the server’s own command', async () => {
-    const { history } = setUp([
+  it('names no one when a switch of a source and an edit of a feed of two admins stand together, or an entry is the server’s own', async () => {
+    const both = setUp([
       entry(AUDIT_ACTION.LibraryEntryEdit, 'ben-admin', 'entry-1', minute(0.5), { host: 'feed.example' }),
+      entry(AUDIT_ACTION.BotSourceSwitch, 'ann-admin', BOT, minute(1))
+    ])
+    const same = setUp([
+      entry(AUDIT_ACTION.LibraryEntryEdit, 'ann-admin', 'entry-1', minute(0.5), { host: 'feed.example' }),
       entry(AUDIT_ACTION.BotSourceSwitch, 'ann-admin', BOT, minute(1))
     ])
     const commanded = setUp([entry(AUDIT_ACTION.BotSourceSwitch, null, BOT, minute(1))])
 
-    expect((await history.page(BOT))?.versions[0]?.admin?.id).toBe('ann-admin')
+    expect((await both.history.page(BOT))?.versions[0]?.admin).toBeNull()
+    expect((await same.history.page(BOT))?.versions[0]?.admin?.id).toBe('ann-admin')
     expect((await commanded.history.page(BOT))?.versions[0]?.admin).toBeNull()
   })
 
@@ -179,5 +184,35 @@ describe("the admin area's history of a bot's versions", () => {
     expect(JSON.stringify(detail)).not.toContain('hidden.example')
     expect(JSON.stringify(detail)).not.toContain('gone.example')
     expect(detail?.admin?.id).toBe('ann-admin')
+  })
+})
+
+describe('a site that became private in the very version that is opened (I-205)', () => {
+  it('is hidden on the side where it was still public too', async () => {
+    const address = 'https://turned.example/rss'
+    const { history } = setUp([])
+    const fake = history as unknown as { history: { detail: unknown } }
+    fake.history.detail = () =>
+      Promise.resolve({
+        ...summary(2, VERSION_MAKER.User),
+        changes: [
+          {
+            area: 'sources',
+            removed: [{ key: 'feed', value: address }],
+            added: [{ key: 'feed', value: address, private: true }]
+          }
+        ],
+        sites: {
+          known: true,
+          added: [{ kind: 'feed', address, private: true, runId: null }],
+          removed: [{ kind: 'feed', address, private: false, runId: null }]
+        },
+        previous: 1
+      })
+
+    const detail = await history.detail(BOT, 2)
+
+    expect(JSON.stringify(detail)).not.toContain('turned.example')
+    expect(detail?.sites.removed[0]).toMatchObject({ address: '', private: true })
   })
 })

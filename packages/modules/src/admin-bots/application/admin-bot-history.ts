@@ -3,6 +3,7 @@ import {
   type AdminBotVersionDetail,
   type AdminBotVersionPage,
   type AreaChange,
+  type ChangeItem,
   type BotVersionDetail,
   type BotVersionPage,
   type BotVersionSummary,
@@ -29,15 +30,26 @@ const AFTER_MS = 120_000
 /** What an admin sees of a source that its user keeps private: that there is one, never where. */
 const HIDDEN_ADDRESS = ''
 
-const hiddenLines = (changes: readonly AreaChange[]): AreaChange[] =>
-  changes.map((change) => ({
-    ...change,
-    removed: change.removed.map((item) => (item.private === true ? { ...item, value: HIDDEN_ADDRESS } : item)),
-    added: change.added.map((item) => (item.private === true ? { ...item, value: HIDDEN_ADDRESS } : item))
-  }))
+/** Every address that a version tells as private, on either side: a site that its user made private in this very version stands on both. */
+function privateAddressesIn(detail: BotVersionDetail): ReadonlySet<string> {
+  return new Set([
+    ...detail.changes.flatMap(({ added, removed }) =>
+      [...added, ...removed].flatMap((item) => (item.private === true ? [item.value] : []))
+    ),
+    ...[...detail.sites.added, ...detail.sites.removed].flatMap((site) => (site.private ? [site.address] : []))
+  ])
+}
 
-const hiddenSites = (sites: readonly VersionSite[]): VersionSite[] =>
-  sites.map((site) => (site.private ? { ...site, address: HIDDEN_ADDRESS } : site))
+const hiddenLines = (changes: readonly AreaChange[], hidden: ReadonlySet<string>): AreaChange[] => {
+  const hide = (item: ChangeItem): ChangeItem =>
+    item.private === true || hidden.has(item.value) ? { ...item, value: HIDDEN_ADDRESS, private: true } : item
+  return changes.map((change) => ({ ...change, removed: change.removed.map(hide), added: change.added.map(hide) }))
+}
+
+const hiddenSites = (sites: readonly VersionSite[], hidden: ReadonlySet<string>): VersionSite[] =>
+  sites.map((site) =>
+    site.private || hidden.has(site.address) ? { ...site, address: HIDDEN_ADDRESS, private: true } : site
+  )
 
 /** Reads the history of any bot for the admin area, and names the admin of each version that an admin made, by the audit log. */
 export class AdminBotHistory {
@@ -57,10 +69,11 @@ export class AdminBotHistory {
     const detail: BotVersionDetail | null = await this.history.detail(null, botId, version)
     if (detail === null) return null
     const { sites } = detail
+    const hidden = privateAddressesIn(detail)
     return {
       ...(await this.withAdmin(botId, detail)),
-      changes: hiddenLines(detail.changes),
-      sites: { ...sites, added: hiddenSites(sites.added), removed: hiddenSites(sites.removed) }
+      changes: hiddenLines(detail.changes, hidden),
+      sites: { ...sites, added: hiddenSites(sites.added, hidden), removed: hiddenSites(sites.removed, hidden) }
     }
   }
 
@@ -72,9 +85,9 @@ export class AdminBotHistory {
   }
 
   /**
-   * The admin who made the version at that moment: the one who switched a source of this bot (the first entry from just before the version), else the one
-   * who changed a feed's address when only one admin did within those minutes. A version keeps no admin of its own (no column was added for it), so when
-   * the log says nothing sure the version is told as an admin's alone.
+   * The admin who made the version at that moment: the one admin whose entry, a switch of a source of this bot or a change of a feed's address, stands in
+   * the minutes around it. When none stands there, or two admins' do, the log does not say which, and the version is told as an admin's alone (a version
+   * keeps no admin of its own, and no column was added for it).
    */
   private async adminOf(botId: string, at: string): Promise<VersionAdmin | null> {
     const moment = new Date(at).getTime()
@@ -83,11 +96,14 @@ export class AdminBotHistory {
       new Date(moment - BEFORE_MS),
       new Date(moment + AFTER_MS)
     )
-    const switched = entries.find((entry) => entry.action === AUDIT_ACTION.BotSourceSwitch && entry.target.id === botId)
-    const candidates = switched
-      ? [switched]
-      : entries.filter((entry) => entry.action === AUDIT_ACTION.LibraryEntryEdit && 'host' in entry.change)
-    const admins = new Map(candidates.flatMap(({ actor }) => (actor === null ? [] : [[actor.id, actor] as const])))
+    const made = entries.filter(
+      (entry) =>
+        (entry.action === AUDIT_ACTION.BotSourceSwitch && entry.target.id === botId) ||
+        (entry.action === AUDIT_ACTION.LibraryEntryEdit && 'host' in entry.change)
+    )
+    // An entry of the server's own command names no one, and then the version is not told to be anyone's
+    if (made.some((entry) => entry.actor === null)) return null
+    const admins = new Map(made.flatMap(({ actor }) => (actor === null ? [] : [[actor.id, actor] as const])))
     if (admins.size !== 1) return null
     const [admin] = [...admins.values()]
     return admin === undefined ? null : { id: admin.id, email: admin.email }

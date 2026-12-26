@@ -227,4 +227,40 @@ describe("the API's history of a bot's versions in the admin area", () => {
     const ownDetail = await call(ANN, 'GET', `/bots/${botId}/versions/${String(added?.version)}`)
     expect(ownDetail.text).toContain('private-feed.example')
   })
+
+  it('hides the address of a source that its user made private afterwards, in every version that names it', async () => {
+    const open = 'https://made-private-later.example/feed/rss.xml'
+    expect(
+      (
+        await call(ANN, 'POST', `/bots/${botId}/sources`, {
+          kind: 'feed',
+          address: open,
+          name: 'Open feed',
+          private: false
+        })
+      ).status
+    ).toBe(200)
+    const before = adminBotVersionPageSchema.parse(
+      (await call(VIEWER, 'POST', `/admin/bots/${botId}/versions/search`, {})).body
+    )
+    const addedIn = before.versions[0]?.version
+    expect((await call(VIEWER, 'GET', `/admin/bots/${botId}/versions/${String(addedIn)}`)).text).toContain(
+      'made-private-later.example'
+    )
+
+    expect(
+      (await call(ANN, 'POST', `/bots/${botId}/sources/marks`, { kind: 'feed', address: open, private: true })).status
+    ).toBe(200)
+
+    const marked = adminBotVersionPageSchema.parse(
+      (await call(VIEWER, 'POST', `/admin/bots/${botId}/versions/search`, {})).body
+    )
+    for (const { version } of marked.versions.slice(0, 2)) {
+      const seen = await call(VIEWER, 'GET', `/admin/bots/${botId}/versions/${String(version)}`)
+      expect(seen.text).not.toContain('made-private-later.example')
+    }
+    expect((await call(ANN, 'GET', `/bots/${botId}/versions/${String(addedIn)}`)).text).toContain(
+      'made-private-later.example'
+    )
+  })
 })
