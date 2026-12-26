@@ -5,6 +5,7 @@ import { failed, succeeded } from '@quaerentor/kernel'
 import { BOT_ADMIN, BotAdmin } from '../../src/admin-bots/application/bot-admin.js'
 import type { AdminBotRecord, BotAdminStore } from '../../src/admin-bots/application/bot-admin-store.js'
 import { AdminBotsController } from '../../src/admin-bots/interfaces/admin-bots.controller.js'
+import { ADMIN_BOT_HISTORY, AdminBotHistory } from '../../src/admin-bots/application/admin-bot-history.js'
 import type { Bots } from '../../src/bots/index.js'
 import type { RunClearing } from '../../src/admin-bots/application/run-clearing.js'
 import type { RunReports } from '../../src/publishing/index.js'
@@ -102,7 +103,7 @@ function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminB
     }
   } as unknown as RunClearing
   const admin = new BotAdmin(store, bots, runs, reports, clearing)
-  return { admin, seen, controller: new AdminBotsController(admin) }
+  return { admin, seen, controller: new AdminBotsController(admin, {} as unknown as AdminBotHistory) }
 }
 
 describe('the bots of the admin area', () => {
@@ -208,12 +209,44 @@ describe('the bots of the admin area', () => {
     expect(provider?.useFactory?.({}, {}, {}, {}, {}, {}, {})).toBeInstanceOf(BotAdmin)
   })
 
+  it('makes the history of the versions over the history of the bots and the audit log', () => {
+    const providers = Reflect.getMetadata('providers', AdminBotsModule) as {
+      provide: unknown
+      useFactory?: (...services: unknown[]) => unknown
+    }[]
+    const provider = providers.find((each) => each.provide === ADMIN_BOT_HISTORY)
+
+    expect(provider?.useFactory?.({}, {})).toBeInstanceOf(AdminBotHistory)
+  })
+
+  it('answers the versions of a bot, and 404 for a bot or a version that is not there or not a number (I-205)', async () => {
+    const BOT = idOf(1)
+    const page = { versions: [], next: null }
+    const history = {
+      page: (botId: string, after?: number) => Promise.resolve(botId === BOT ? { ...page, next: after ?? null } : null),
+      detail: (botId: string, version: number) =>
+        Promise.resolve(botId === BOT && version === 2 ? ({ version } as never) : null)
+    } as unknown as AdminBotHistory
+    const versions = new AdminBotsController({} as unknown as BotAdmin, history)
+
+    expect(await versions.versions(BOT, {})).toEqual(page)
+    expect((await versions.versions(BOT, { after: 3 })).next).toBe(3)
+    expect(await versions.version(BOT, '2')).toMatchObject({ version: 2 })
+    await expect(versions.versions(idOf(2), {})).rejects.toThrow('No such bot')
+    expect(() => versions.versions('x', {})).toThrow('No such bot')
+    for (const bad of ['3', '0', 'x', '-1', '99999999999']) {
+      await expect(versions.version(BOT, bad)).rejects.toThrow('No such version')
+    }
+  })
+
   it('names the permission of each route: view for the list, the page and the runs, manage for the actions', () => {
     const permission = (name: keyof AdminBotsController): readonly string[] =>
       requiredOf(AdminBotsController, Reflect.get(AdminBotsController.prototype, name))
 
     expect(permission('search')).toEqual([PERMISSION.BotsView])
     expect(permission('read')).toEqual([PERMISSION.BotsView])
+    expect(permission('versions')).toEqual([PERMISSION.BotsView])
+    expect(permission('version')).toEqual([PERMISSION.BotsView])
     for (const name of ['pause', 'resume', 'run'] as const) expect(permission(name)).toEqual([PERMISSION.BotsManage])
     expect(permission('runs')).toEqual([PERMISSION.RunsView])
     expect(permission('report')).toEqual([PERMISSION.RunsView])

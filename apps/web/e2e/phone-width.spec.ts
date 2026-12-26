@@ -149,6 +149,11 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     by('admin', (f) => `/admin/bots/${f.bot}/runs/${f.run}`),
     by('admin', (f) => `/admin/bots/${f.failedBot}/runs/${f.failedRun}`)
   ],
+  'admin/bots/[botId]/versions': [by('admin', (f) => `/admin/bots/${f.versioned}/versions`)],
+  'admin/bots/[botId]/versions/[version]': [
+    by('admin', (f) => `/admin/bots/${f.versioned}/versions/1`),
+    by('admin', (f) => `/admin/bots/${f.versioned}/versions/2`)
+  ],
   'admin/content': [at('admin', '/admin/content')],
   'admin/data-requests': [at('admin', '/admin/data-requests')],
   'admin/dashboard': [at('admin', '/admin/dashboard')],

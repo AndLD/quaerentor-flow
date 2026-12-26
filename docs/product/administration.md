@@ -216,6 +216,12 @@ cabinet ([a user's bot](./bots.md#the-runs)).
 - **The sources of a bot's search:** on the bot's page, each source of its search (the web search, Google News, the feeds of outlets) is switched
   on or off with `library.manage`. It is a new version of the bot's settings, saved as its owner's and marked as an admin's, so that a run reads it at once and the owner
   sees it in their own page.
+- **The versions of a bot's settings** (`bots.view`, I-205): the bot's page links to the table that its user has (I-204: [bots](./bots.md)), read for any bot, with the
+  same comparison. For a version that an admin made (a source switched off, or the address of a feed that the bot uses changed) the page names the admin, found in the
+  audit log: the entries of a switch of a source of that bot or of a change of a feed's address in the two minutes after it: one admin's entries name the admin; when none stands there,
+  or two admins' do, the page says only "an admin". A version keeps no admin of its own, and no column holds one. The bot's user is never told who: they read "an admin". As for the
+  user, no value of a secret, a token or a key is shown, and **the address of a source that its user keeps private is not shown to an admin** in this history, in any version that names it, even one from before the user made it
+  private: it is told as a private source. (The bot's own page in the admin area shows no address of a source, only the number of its feeds.) A link to the run that found a site is there only for an admin who may see runs (`runs.view`).
 - **The outlets** of the library, on the page Search (`library.manage` or `outlets.manage` opens it): a search by a part of the domain, which of
   them by their feed (any, with, without, whose feed does not answer), and for each its state, the bots that use it, the runs that kept its items,
   and its feed. With `outlets.manage` an outlet is switched off, so that no run uses it and none adds it again, or on, which makes it a source of the library that waits for its review again. With `library.manage` an admin gives an outlet a feed by an HTTPS address, which no search replaces and the daily check reads,

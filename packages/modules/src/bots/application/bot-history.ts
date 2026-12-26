@@ -63,13 +63,30 @@ export function makerOf(row: Pick<VersionRow, 'author' | 'changes'>): VersionMak
   return row.author === VERSION_AUTHOR.User ? VERSION_MAKER.User : VERSION_MAKER.Unknown
 }
 
-/** Whether the private feeds of a version make a feed of its settings private. */
-function marksOf(row: VersionRow): { isPrivateFeed: (url: string) => boolean } {
-  const privateFeeds = new Set(
-    storedSourcesOf(row.sources).flatMap((source) =>
+/** The sources that the bot keeps private now: a source that its user marked private later is private in the older versions too (I-205). */
+interface PrivateNow {
+  readonly feeds: ReadonlySet<string>
+  readonly sites: ReadonlySet<string>
+}
+
+const siteKey = (kind: string, address: string): string => `${kind}\n${address}`
+
+function privateNowOf(newest: VersionRow | undefined): PrivateNow {
+  const kept = storedSourcesOf(newest?.sources).filter((source) => source.private)
+  return {
+    feeds: new Set(kept.filter((source) => source.kind === LIBRARY_KIND.Feed).map(({ address }) => address)),
+    sites: new Set(kept.map(({ kind, address }) => siteKey(kind, address)))
+  }
+}
+
+/** Whether the private feeds of a version, or those that the bot keeps private now, make a feed of its settings private. */
+function marksOf(row: VersionRow, now: PrivateNow): { isPrivateFeed: (url: string) => boolean } {
+  const privateFeeds = new Set([
+    ...now.feeds,
+    ...storedSourcesOf(row.sources).flatMap((source) =>
       source.kind === LIBRARY_KIND.Feed && source.private ? [source.address] : []
     )
-  )
+  ])
   return { isPrivateFeed: (url) => privateFeeds.has(normalizedAddress(LIBRARY_KIND.Feed, url) ?? url) }
 }
 
@@ -91,13 +108,16 @@ function inOrder(changes: readonly AreaChange[]): AreaChange[] {
 }
 
 /** A version against the one before it: its places with their lines; no lines for the places that are only named (the name, the public page, the sites). */
-function compare(row: VersionRow, before: VersionRow | null): Comparison {
+function compare(row: VersionRow, before: VersionRow | null, kept: PrivateNow): Comparison {
   if (before === null) return { unreadable: false, changes: [] }
   const now = readStoredConfiguration(row.configuration)
   const then = readStoredConfiguration(before.configuration)
   const found: AreaChange[] =
     now.readable && then.readable
-      ? configurationChangesOf(then.configuration, now.configuration, { before: marksOf(before), after: marksOf(row) })
+      ? configurationChangesOf(then.configuration, now.configuration, {
+          before: marksOf(before, kept),
+          after: marksOf(row, kept)
+        })
       : []
   const named = [
     ...namedPlacesOf(row),
@@ -123,7 +143,8 @@ function summaryOf(row: VersionRow, comparison: Comparison, first: boolean): Bot
 /** The sites that a version added and took away, by what its change of the sources says: one that has none says nothing of them, and no address shows a query. */
 function sitesOf(
   row: VersionRow,
-  there: ReadonlySet<string>
+  there: ReadonlySet<string>,
+  now: PrivateNow
 ): { known: boolean; added: VersionSite[]; removed: VersionSite[] } {
   const known = row.changes.length > 0
   const read = known ? sourcesChangeSchema.safeParse(row.sourcesChange) : null
@@ -131,7 +152,7 @@ function sitesOf(
   const shown = ({ kind, address, private: isPrivate }: VersionSource): Omit<VersionSite, 'runId'> => ({
     kind,
     address: safeAddress(address),
-    private: isPrivate
+    private: isPrivate || now.sites.has(siteKey(kind, address))
   })
   return {
     known,
@@ -161,10 +182,11 @@ export class BotHistory {
     if (!UUID.test(botId) || !(await this.store.hasBot(userId, botId))) return null
     // One more than a page: its last is the version before the page's last, which that one is compared with, and its presence says there is a next page
     const rows = await this.store.versionsBelow(botId, after, BOT_VERSIONS_PAGE_SIZE + 1)
+    const now = await this.privateNow(botId)
     const shown = rows.slice(0, BOT_VERSIONS_PAGE_SIZE)
     const versions = shown.map((row, index) => {
       const before = rows[index + 1] ?? null
-      return summaryOf(row, compare(row, before), before === null)
+      return summaryOf(row, compare(row, before, now), before === null)
     })
     const last = shown.at(-1)
     return { versions, next: rows.length > BOT_VERSIONS_PAGE_SIZE && last !== undefined ? last.version : null }
@@ -177,13 +199,20 @@ export class BotHistory {
     const row = await this.store.findVersion(botId, version)
     if (row === null) return null
     const before = (await this.store.versionsBelow(botId, version, 1))[0] ?? null
-    const comparison = compare(row, before)
+    const now = await this.privateNow(botId)
+    const comparison = compare(row, before, now)
     const there = await this.store.runsThere(botId, runsNamedBy(row))
     return {
       ...summaryOf(row, comparison, before === null),
       changes: comparison.changes,
-      sites: sitesOf(row, there),
+      sites: sitesOf(row, there, now),
       previous: before?.version ?? null
     }
+  }
+
+  /** What the bot keeps private in its newest version: told as private in every older version that names it. */
+  private async privateNow(botId: string): Promise<PrivateNow> {
+    const [newest] = await this.store.versionsBelow(botId, undefined, 1)
+    return privateNowOf(newest)
   }
 }

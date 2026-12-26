@@ -835,7 +835,12 @@
     "fixedItems": "Fixed items: {count}",
     "reviewOff": "Review before publishing: off",
     "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}",
-    "tags": "Tags in the bots library: {tags}"
+    "tags": "Tags in the bots library: {tags}",
+    "versionsLink": "Versions of the settings",
+    "versionsTitle": "Versions of the settings",
+    "versionsLead": "Every change of the bot, the newest first: what changed in it and who made it, the user, an admin or the service. The user reads only \"an admin\" of an admin.",
+    "versionsBack": "All the versions",
+    "versionTitle": "Version {version}"
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -2566,7 +2571,10 @@
         "drop": "the post is dropped",
         "publish": "the post is published"
       }
-    }
+    },
+    "makerAdminNamed": "Made by an admin:",
+    "makerAdminUnnamed": "Made by an admin (the audit log does not say which)",
+    "privateHidden": "A source that its user keeps private: its address is not shown"
   },
   "Runs": {
     "title": "Runs and posts",
