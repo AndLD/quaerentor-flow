@@ -21,6 +21,8 @@ import {
   type ProfileSaved,
   SNAPSHOT_STATUS,
   type SnapshotStatus,
+  TAKE_BACK,
+  type TakeBack,
   type StoredProfile,
   type StoredPublicBot,
   type StoredSnapshot
@@ -349,8 +351,8 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
 
   /**
    * Whether the public snapshot of a bot follows it now (I-203): the checkbox is on and no update was rejected since (the user presses again, which clears
-   * the reason; a rejected one never comes back by itself), the bot is in the library with a public snapshot, a version came that
-   * no snapshot was made of, and no version by hand that the public would see has come since the public snapshot.
+   * the reason; a rejected one never comes back by itself), the bot is in the library with a public snapshot and none waits for an admin (I-211), a
+   * version came that no snapshot was made of, and no version by hand that the public would see has come since the public snapshot.
    */
   private async mayFollow(
     transaction: Prisma.TransactionClient,
@@ -360,10 +362,38 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
   ): Promise<boolean> {
     const shown = current.find(({ status }) => status === SNAPSHOT_STATUS.Public)
     const waiting = current.find(({ status }) => status === SNAPSHOT_STATUS.Waiting)
-    if (!autoUpdate || shown === undefined) return false
+    // One update waits at a time (I-211): what an admin reads is never replaced by an automatic one, which needs no review and so has nothing to wait for
+    if (!autoUpdate || shown === undefined || waiting !== undefined) return false
     const newest = await transaction.botVersion.aggregate({ where: { botId }, _max: { version: true } })
-    if ((newest._max.version ?? 0) <= Math.max(shown.botVersion, waiting?.botVersion ?? 0)) return false
+    if ((newest._max.version ?? 0) <= shown.botVersion) return false
     return !(await changedByHand(transaction, botId, shown.botVersion))
+  }
+
+  async takeBackUpdate(
+    userId: string,
+    botId: string
+  ): Promise<{ readonly outcome: TakeBack; readonly released: readonly string[] }> {
+    return this.database.$transaction(async (transaction) => {
+      // The same order as a save: the bot is held, then the profile's row is locked, so that a press, an admin's decision and an automatic update that
+      // come at the same moment are taken one after the other with this
+      const alive = await holdBot(transaction, botId)
+      if (alive === null || alive.userId !== userId || alive.deleted)
+        return { outcome: TAKE_BACK.Missing, released: [] }
+      const [held] = await transaction.$queryRaw<{ review: string }[]>`
+        select review from bot_profiles where bot_id = ${botId}::uuid and published for update`
+      if (held === undefined) return { outcome: TAKE_BACK.NothingWaits, released: [] }
+      const rows = await transaction.botSnapshot.findMany({
+        where: { botId, status: { in: [SNAPSHOT_STATUS.Public, SNAPSHOT_STATUS.Waiting] } },
+        select: SNAPSHOT_SELECT
+      })
+      const { waiting, public: current } = snapshotsOf(rows)
+      // Only an update is taken back, never a first publishing (it is taken back by taking the bot out of the library)
+      if (waiting === null || current === null) return { outcome: TAKE_BACK.NothingWaits, released: [] }
+      await transaction.botSnapshot.delete({ where: { id: waiting.id } })
+      const gone = rows.find((row) => row.id === waiting.id)
+      const released = await unusedImageKeys(transaction, gone === undefined ? [] : keysOf(gone))
+      return { outcome: TAKE_BACK.Taken, released }
+    })
   }
 
   async ownerOf(botId: string): Promise<string | null> {

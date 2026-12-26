@@ -98,7 +98,8 @@ function libraryOf(
     publicTagKeys: () => Promise.resolve([]),
     ownerOf: () => Promise.resolve(null),
     changedByHandSince: () => Promise.resolve(false),
-    claimChangeNotice: () => Promise.resolve(false)
+    claimChangeNotice: () => Promise.resolve(false),
+    takeBackUpdate: () => Promise.resolve({ outcome: 'nothing-waits' as const, released: [] })
   }
   const counts = { of: () => Promise.resolve(new Map()) }
   return {
@@ -240,7 +241,8 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       publicTagKeys: () => Promise.resolve([]),
       ownerOf: () => Promise.resolve(null),
       changedByHandSince: () => Promise.resolve(false),
-      claimChangeNotice: () => Promise.resolve(false)
+      claimChangeNotice: () => Promise.resolve(false),
+      takeBackUpdate: () => Promise.resolve({ outcome: 'nothing-waits' as const, released: [] })
     } satisfies BotsLibraryStore
     const library = new BotsLibrary(
       store,
@@ -451,7 +453,8 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       publicTagKeys: () => Promise.resolve(keys),
       ownerOf: () => Promise.resolve(null),
       changedByHandSince: () => Promise.resolve(false),
-      claimChangeNotice: () => Promise.resolve(false)
+      claimChangeNotice: () => Promise.resolve(false),
+      takeBackUpdate: () => Promise.resolve({ outcome: 'nothing-waits' as const, released: [] })
     }
     const suggesting = new BotsLibrary(
       store,
@@ -500,7 +503,8 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       publicTagKeys: () => Promise.resolve([]),
       ownerOf: () => Promise.resolve(null),
       changedByHandSince: () => Promise.resolve(false),
-      claimChangeNotice: () => Promise.resolve(false)
+      claimChangeNotice: () => Promise.resolve(false),
+      takeBackUpdate: () => Promise.resolve({ outcome: 'nothing-waits' as const, released: [] })
     }
     const library = new BotsLibrary(
       store,

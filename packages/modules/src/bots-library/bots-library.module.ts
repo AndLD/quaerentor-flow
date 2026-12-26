@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 import { randomUUID } from 'node:crypto'
-import type { Clock, Notifier } from '@quaerentor/kernel'
+import type { Clock, Logger, Notifier } from '@quaerentor/kernel'
 import { AccessModule } from '../access/index.js'
 import { AccountsModule } from '../accounts/index.js'
 import { BOT_IMAGES, type BotImages, BotImagesModule } from '../bot-images/index.js'
@@ -14,7 +14,7 @@ import {
   type PublicSources
 } from '../library/index.js'
 import { PlansModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
-import { CLOCK, DATABASE, NOTIFIER } from '../nest/index.js'
+import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
 import { BOT_COPIER, BotCopier } from './application/bot-copier.js'
 import { BOTS_LIBRARY, BotsLibrary } from './application/bots-library.js'
@@ -124,9 +124,10 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
         notifier: Notifier,
         clock: Clock,
         library: BotsLibrary,
-        images: BotImages
-      ) => new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library, images),
-      inject: [DATABASE, LIBRARY_COUNTS, NOTIFIER, CLOCK, BOTS_LIBRARY, BOT_IMAGES]
+        images: BotImages,
+        log: Logger
+      ) => new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library, images, log),
+      inject: [DATABASE, LIBRARY_COUNTS, NOTIFIER, CLOCK, BOTS_LIBRARY, BOT_IMAGES, LOGGER]
     },
     {
       provide: LIBRARY_LIST,

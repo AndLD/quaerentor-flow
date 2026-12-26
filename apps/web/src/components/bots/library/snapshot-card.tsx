@@ -13,21 +13,29 @@ import { LibraryDifferences } from './library-differences'
  * What the library shows of the bot and what it does not show yet (I-199): everyone reads a snapshot, made when the bot was published and when its user
  * pressed "Update in the library", so a save of the bot reaches the public only by that press. The button is offered while the bot as it is saved and its
  * snapshot differ, with what differs in plain words; where an admin reads updates first, the user is told so, and only that.
+ *
+ * One update waits at a time (I-211): while an admin reads one, the button is locked and says why, the changes go on staying in the bot, and "Take back the
+ * update" deletes the one that waits and nothing else. A first publishing that waits is taken back where it was asked for, by the switch.
  */
 export function SnapshotCard({
   profile,
   pending,
-  onUpdate
+  onUpdate,
+  onTakeBack
 }: {
   profile: BotProfile
   pending: boolean
   onUpdate: () => Promise<void>
+  onTakeBack: () => Promise<void>
 }): JSX.Element | null {
   const t = useTranslations('Bots.library.snapshot')
   const locale = localeOf(useLocale())
   const { snapshot } = profile
   if (!profile.published || (snapshot.publicAt === null && snapshot.waitingAt === null)) return null
   const differs = snapshot.differences.length > 0
+  const takesBack = snapshot.locked && snapshot.publicAt !== null
+  // The button is there while the bot differs from its snapshot, and while an update waits it stays, locked, whatever differs: it says why it cannot be pressed
+  const offersUpdate = differs || takesBack
   // Who made what waits (I-203): an automatic change, which the checkbox follows or not, or a change by hand, which keeps the automatic ones with it
   const note = snapshot.automatic
     ? profile.autoUpdate
@@ -73,22 +81,43 @@ export function SnapshotCard({
           {t('hiddenRuns', { count: snapshot.hiddenRuns })}
         </p>
       )}
-      {differs && profile.reviewRequired && (
+      {snapshot.locked && offersUpdate && (
+        <p className="text-sm text-muted-foreground" data-testid="update-locked">
+          {t('locked')}
+        </p>
+      )}
+      {!snapshot.locked && differs && profile.reviewRequired && (
         <p className="text-sm text-muted-foreground" data-testid="update-review-required">
           {t('reviewRequired')}
         </p>
       )}
-      {differs && (
+      {offersUpdate && (
         <Button
           type="button"
           className="w-fit"
-          disabled={pending}
+          disabled={pending || snapshot.locked}
           onClick={() => {
             void onUpdate()
           }}
         >
-          {t(snapshot.waitingAt !== null ? 'updateAgain' : 'update')}
+          {t('update')}
         </Button>
+      )}
+      {takesBack && (
+        <div className="grid gap-2" data-testid="snapshot-take-back">
+          <p className="text-sm text-muted-foreground">{t('takeBackNote')}</p>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-fit"
+            disabled={pending}
+            onClick={() => {
+              void onTakeBack()
+            }}
+          >
+            {t('takeBack')}
+          </Button>
+        </div>
       )}
     </SettingsCard>
   )

@@ -457,7 +457,9 @@ describe("the API's review before the bots library", () => {
       (await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { description: 'Written after the admin read it' })).status
     ).toBe(200)
     await new Promise((resolve) => setTimeout(resolve, 20))
-    await updateInLibrary(ANN, bot)
+    // The first publishing waits, and one snapshot waits at a time (I-211): the user takes it back and asks again, which is another snapshot
+    expect((await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: false })).status).toBe(200)
+    expect((await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })).status).toBe(200)
 
     const refused = await call(MANAGER, 'POST', `/admin/bots-library/${bot.id}/approve`, {
       snapshotId: read.snapshotId,

@@ -99,6 +99,8 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.ReviewNotWaiting]: 'reviewNotWaiting',
   [API_ERROR_CODE.ProfileBusy]: 'profileBusy',
   [API_ERROR_CODE.BotNotPublished]: 'botNotPublished',
+  [API_ERROR_CODE.UpdateWaiting]: 'updateWaiting',
+  [API_ERROR_CODE.NoUpdateWaiting]: 'noUpdateWaiting',
   [API_ERROR_CODE.ReviewStale]: 'reviewStale',
   [API_ERROR_CODE.ReviewSettingsStale]: 'reviewSettingsStale',
   [API_ERROR_CODE.LastSuperAdmin]: 'lastSuperAdmin',

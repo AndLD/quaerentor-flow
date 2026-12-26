@@ -8,11 +8,11 @@ import { renderIn } from './render'
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 jest.mock('next/navigation', () => ({ usePathname: () => '/en/app/bots', useRouter: () => mockRouter }))
 
-const profile = (published: boolean, differences: BotProfile['snapshot']['differences']): BotProfile =>
+const profile = (published: boolean, differences: BotProfile['snapshot']['differences'], locked = false): BotProfile =>
   ({
     botId: BOT_ID,
     published,
-    snapshot: { publicAt: null, waitingAt: null, differences, rejectedReason: null, hiddenRuns: 0 }
+    snapshot: { publicAt: null, waitingAt: null, differences, rejectedReason: null, hiddenRuns: 0, locked }
   }) as BotProfile
 
 describe('the sources of a bot and its snapshot in the library (I-199)', () => {
@@ -32,6 +32,13 @@ describe('the sources of a bot and its snapshot in the library (I-199)', () => {
       expect(screen.queryByTestId('sources-library-note')).toBeNull()
     })
     expect(mockRouter.refresh).toHaveBeenCalled()
+  })
+
+  it('locks the button while an update waits for an admin, and says why', () => {
+    renderIn('en', <SourcesLibraryNote botId={BOT_ID} profile={profile(true, ['sources'], true)} />)
+
+    expect(screen.getByRole('button', { name: 'Update in the library' })).toBeDisabled()
+    expect(screen.getByTestId('sources-update-locked')).toHaveTextContent('is locked while an admin reads an update')
   })
 
   it('says nothing where the bot is not in the library, or the sources are what the library shows', () => {

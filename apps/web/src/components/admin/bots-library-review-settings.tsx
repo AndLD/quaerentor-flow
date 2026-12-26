@@ -176,6 +176,9 @@ export function ReviewSettingsCard({
           />
         </fieldset>
       </div>
+      <p className="text-sm text-muted-foreground" data-testid="review-automatic">
+        {t('automatic')}
+      </p>
       <div className="grid gap-3">
         <h3 className="text-base font-semibold">{t('rules.title')}</h3>
         <p className="text-sm text-muted-foreground">{t('rules.lead')}</p>

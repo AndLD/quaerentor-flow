@@ -46,7 +46,8 @@ const profile = (rest: Partial<BotProfile> = {}): BotProfile => ({
     differences: [],
     rejectedReason: null,
     hiddenRuns: 0,
-    automatic: false
+    automatic: false,
+    locked: false
   },
   ...rest
 })

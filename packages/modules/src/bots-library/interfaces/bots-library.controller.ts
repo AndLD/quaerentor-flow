@@ -76,6 +76,19 @@ function profileRefusal(failure: ProfileFailure): Error {
       message: 'This bot is not in the bots library: publish it first'
     })
   }
+  if (failure === PROFILE_FAILURE.UpdateWaits) {
+    return new ConflictException({
+      code: API_ERROR_CODE.UpdateWaiting,
+      message:
+        'An admin reads the update of this bot: it is asked for again after they decide, or when you take it back'
+    })
+  }
+  if (failure === PROFILE_FAILURE.NoUpdateWaits) {
+    return new ConflictException({
+      code: API_ERROR_CODE.NoUpdateWaiting,
+      message: 'No update of this bot waits for an admin'
+    })
+  }
   if (failure === PROFILE_FAILURE.Unreadable) {
     return new UnprocessableEntityException({
       code: API_ERROR_CODE.BotUnreadable,
@@ -168,6 +181,11 @@ export class BotProfileController {
   @HttpCode(200)
   updateSnapshot(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
     return this.library.updateSnapshot(user.id, botId).then(profileOf)
+  }
+
+  @Delete(':botId/profile/snapshot')
+  takeBackUpdate(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
+    return this.library.takeBackUpdate(user.id, botId).then(profileOf)
   }
 
   @Get(':botId/profile')

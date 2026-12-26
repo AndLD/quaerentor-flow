@@ -160,6 +160,14 @@ describe('the review before the bots library on the admin page (task 25.10)', ()
     expect(card.getByRole('button', { name: 'Save the review' })).toBeDisabled()
   })
 
+  it('says beside the switches that the updates a bot makes by itself are public without a review, and a bot can be blocked (I-211)', async () => {
+    renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
+
+    const card = within(screen.getByRole('region', { name: 'Review before a bot is in the library' }))
+    expect(card.getByTestId('review-automatic')).toHaveTextContent('are public without a review, whatever is set here')
+    expect(card.getByTestId('review-automatic')).toHaveTextContent('A bot can still be blocked.')
+  })
+
   it('saves the two values and the rules in the order the admin gave, and shows what the API kept', async () => {
     const saved = settings({
       unpaid: true,
