@@ -177,7 +177,8 @@ function BotActions({
   // A publishing that no admin read, or an update that waits while the snapshot that is public stays public (I-199)
   const waiting = review.state !== BOT_REVIEW_STATE.Rejected && review.waitingAt !== null
   const rejected = review.state === BOT_REVIEW_STATE.Rejected
-  const looking = review.state === BOT_REVIEW_STATE.Approved && review.changedSinceApproval
+  // A bot is marked when its user changed it after an admin approved it, gave it a place or looked at it (I-208)
+  const looking = review.changedSinceApproval
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {(waiting || rejected || looking) && (
@@ -264,7 +265,7 @@ function BotActions({
 /** What the admins read of the review of a bot: where it stands, which rule asked for it, and whether it was changed since the approval. */
 function ReviewLine({ review, when }: { review: AdminBotReview; when: (iso: string) => string }): JSX.Element | null {
   const t = useTranslations('AdminBotsLibrary.review')
-  if (review.state === BOT_REVIEW_STATE.None && review.waitingAt === null) return null
+  if (review.state === BOT_REVIEW_STATE.None && review.waitingAt === null && !review.changedSinceApproval) return null
   return (
     <div className="grid gap-1 text-sm" data-testid="review-line">
       <p className="flex flex-wrap gap-x-4 gap-y-1">
@@ -350,9 +351,9 @@ function BotCard({
         </p>
       )}
       <ReviewLine review={bot.review} when={when} />
-      {(bot.review.state !== BOT_REVIEW_STATE.None || bot.review.waitingAt !== null) && (
-        <LibraryBotPreview botId={bot.botId} />
-      )}
+      {(bot.review.state !== BOT_REVIEW_STATE.None ||
+        bot.review.waitingAt !== null ||
+        bot.review.changedSinceApproval) && <LibraryBotPreview botId={bot.botId} />}
       <dl className="grid grid-cols-3 gap-2 text-sm">
         <div>
           <dt className="text-muted-foreground">{t('likes')}</dt>
@@ -415,21 +416,26 @@ function Statistics({ figures }: { figures: AdminBotsLibraryList['statistics'] }
 export function BotsLibraryPanel({
   first,
   rights,
-  timeZone
+  timeZone,
+  firstSearch = ''
 }: {
   first: AdminBotsLibraryList
   rights: BotsLibraryRights
   timeZone: string
+  /** What `first` was asked for: a link from a notice opens the list at one bot. */
+  firstSearch?: string
 }): JSX.Element {
   const t = useTranslations('AdminBotsLibrary')
   const zoned = useZonedTime(timeZone)
   const [api] = useState(() => createApiClient())
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(firstSearch)
   const [tag, setTag] = useState('')
   const [show, setShow] = useState<AdminBotsLibraryShow>(ADMIN_BOTS_LIBRARY_SHOW.Listed)
   const [sort, setSort] = useState<AdminBotsLibrarySort>(ADMIN_BOTS_LIBRARY_SORT.Published)
   // What the list below answers: the pages ask for the same search, whatever is being typed meanwhile
-  const [asked, setAsked] = useState<z.infer<typeof adminBotsLibrarySearchSchema>>({})
+  const [asked, setAsked] = useState<z.infer<typeof adminBotsLibrarySearchSchema>>(
+    firstSearch === '' ? {} : { search: firstSearch }
+  )
   const [list, setList] = useState(first)
   const found = useApiForm({
     schema: adminBotsLibrarySearchSchema,

@@ -323,6 +323,13 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
           released.push(...taken.flatMap(keysOf))
         }
         if (change.snapshot !== undefined) {
+          // An automatic update is no change that the admins read (I-208): while nothing is marked, the day they last looked moves along with the public snapshot
+          if (change.automatic === true && change.snapshot.place === SNAPSHOT_STATUS.Public) {
+            await transaction.$executeRaw`
+              update bot_profiles p set looked_at = ${at}
+              where p.bot_id = ${botId}::uuid and p.looked_at is not null
+                and not exists (select 1 from bot_snapshots s where s.bot_id = p.bot_id and s.status = ${SNAPSHOT_STATUS.Public} and s.made_at > p.looked_at)`
+          }
           const made = await this.snapshotNow(transaction, botId, change.snapshot, at)
           // Nothing of the save is kept: a bot that is switched on with no snapshot would be one that no one reads
           if (made === null) throw new SettingsUnreadable()
@@ -362,6 +369,24 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
   async ownerOf(botId: string): Promise<string | null> {
     const row = await this.database.bot.findFirst({ where: { id: botId, deletedAt: null }, select: { userId: true } })
     return row?.userId ?? null
+  }
+
+  async claimChangeNotice(botId: string, at: Date): Promise<boolean> {
+    const claimed = await this.database.botProfile.updateMany({
+      where: {
+        AND: [
+          publicBotWhere,
+          {
+            botId,
+            changeToldAt: null,
+            lookedAt: { not: null },
+            OR: [{ promotedOrder: { not: null } }, { landingOrder: { not: null } }]
+          }
+        ]
+      },
+      data: { changeToldAt: at }
+    })
+    return claimed.count > 0
   }
 
   changedByHandSince(botId: string, version: number): Promise<boolean> {

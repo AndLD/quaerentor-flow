@@ -24,7 +24,11 @@ export interface AdminLibraryRecord {
   readonly reviewRule: { readonly id: string; readonly tags: readonly UserTag[] } | null
   readonly reviewAskedAt: Date | null
   readonly reviewedAt: Date | null
-  /** An approved bot's snapshot was updated since, with no review, and no update waits (I-199). */
+  /**
+   * The snapshot of an approved bot, or of one that has a place among the promoted or on the landing page, was updated by its user since an admin approved it,
+   * gave it the place or looked again, with no update waiting (I-199, I-208). An automatic update (I-203) never marks. A bot that is not approved is marked
+   * only while it is public: the list reads that from its state.
+   */
   readonly changedSinceApproval: boolean
   /** The snapshots of the bot that matter to the review: the public one, and the one that waits (an update, or a publishing that no admin read yet). */
   readonly snapshots: BotSnapshots

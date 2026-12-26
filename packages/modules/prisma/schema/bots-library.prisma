@@ -26,6 +26,11 @@ model BotProfile {
   /// When the author was last told that an admin promoted the bot, and that one chose it for the landing page (I-200): a mark set again within a day of it tells no one
   promotedToldAt DateTime?     @map("promoted_told_at") @db.Timestamptz(3)
   landingToldAt  DateTime?     @map("landing_told_at") @db.Timestamptz(3)
+  /// When an admin last looked at what the public sees of the bot: approved it, gave it a place among the promoted or on the landing page, or looked again (I-208).
+  /// A public snapshot that its user made after this day marks the bot; an automatic update moves the day along when nothing is marked. None while no admin has
+  lookedAt       DateTime?     @map("looked_at") @db.Timestamptz(3)
+  /// When the admins were told that a bot that has a place was changed by its user: once until an admin looks again (I-208)
+  changeToldAt   DateTime?     @map("change_told_at") @db.Timestamptz(3)
   /// none, waiting, approved or rejected (task 25.10); a bot that waits or was rejected is not public
   review        String         @default("none")
   reviewReason  String?        @map("review_reason")

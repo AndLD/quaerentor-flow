@@ -285,6 +285,40 @@ describe('the bell', () => {
     }
   )
 
+  it.each([
+    [
+      'en',
+      'A bot that you promoted or put on the landing page was changed',
+      'Open the bot in the admin’s bots library'
+    ],
+    [
+      'uk',
+      'Бота, якого ви рекомендували або обрали для головної сторінки, змінено',
+      'Відкрити бота в бібліотеці ботів адмінки'
+    ],
+    [
+      'ru',
+      'Бот, которого вы рекомендовали или выбрали для главной страницы, изменён',
+      'Открыть бота в библиотеке ботов админки'
+    ]
+  ] as const)(
+    "says in %s that a bot of the places was changed, names it, and links it in the admin's bots library (I-208)",
+    async (locale, title, label) => {
+      const params = { botName: 'Energy news', botId: 'b1' }
+      stubApi({ [SEARCH]: listOf([notification({ kind: 'admin.placed_bot_changed', params })]) })
+      renderIn(locale, <NotificationBell timeZone="UTC" />)
+      await screen.findByRole('button', { name: /1/ })
+      fireEvent.click(screen.getAllByRole('button')[0] as HTMLElement)
+
+      const item = within(panel()).getByRole('listitem')
+      expect(item).toHaveTextContent(`${title}Energy news`)
+      expect(within(item).getByRole('link', { name: label })).toHaveAttribute(
+        'href',
+        `/${locale}/admin/bots-library?search=b1`
+      )
+    }
+  )
+
   it('shows at most 99 and says so', async () => {
     stubApi({ [SEARCH]: listOf([notification()], 150) })
     renderIn('en', <NotificationBell timeZone="UTC" />)

@@ -247,9 +247,12 @@ export async function readLegalAdmin(): Promise<LegalAdmin> {
 }
 
 /** The first page of the bots library of the admin area (not the library of sources), asked of the API on the server. */
-export async function readBotsLibrary(): Promise<AdminBotsLibraryList> {
+export async function readBotsLibrary(search?: string): Promise<AdminBotsLibraryList> {
   const api = await createServerApi()
-  return answerOf(await api.POST('/admin/bots-library/search', { body: {} }), 'the bots library')
+  return answerOf(
+    await api.POST('/admin/bots-library/search', { body: search === undefined ? {} : { search } }),
+    'the bots library'
+  )
 }
 
 /** The settings of the review before a bot is in the bots library, asked of the API on the server (task 25.10). */
