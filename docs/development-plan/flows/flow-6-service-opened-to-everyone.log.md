@@ -3158,3 +3158,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 26.7
 - **Executor:** session · **Worker:** `local_aada840b-4cd9-40ee-9d21-df017eda109c` (f6-r40-26-7), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 40
+
+### 2026-12-26 23:48 — step 10d ended: done
+- **Unit:** 26.7
+- **Status:** done, #765 (4716393f), its tree equal to its branch, 21 checks green; phase 26 is closed by #767 (214b1cae). French, German and Polish are offered to everyone, on the website and for the bots
+- **Decisions of the worker:** D0, `PREVIEW_LANGUAGES` stays, empty, as the way to add a language later; D1, an admin who edits a legal page in Ukrainian and English alone keeps the shipped French, German and Polish text in the new version, as with Russian since I-92; the owner may change it
+- **Not verified, for the acceptance (16.9):** no person has read the three languages; no post in them was made with the real model; the emails of the codes reach AWS with 16.7
+- **Open, no issue yet:** the message "Published" of a draft goes away when the page refreshes; the spec was made independent of it
+
+### 2026-12-26 23:48 — decision D0: wave 40 done; wave 41 next
+- **Usage:** 5-hour 6% (resets 2026-12-27T01:30:00Z) · weekly 64% (resets 2026-12-27T21:00:00Z). 26.7 took 2% of the week with the orchestrator's own use; its 5-hour window was reset on the way
+
+### 2026-12-26 23:48 — decision D0: wave 41 started: 10e
+- **Units:** 10e (1 SP), alone in its row. The owner's word that the step waits for was given on 2026-12-26 (the entry of 16:59)
+- **Gate:** GO, 1 of 1 fits
+
+### 2026-12-26 23:48 — step 10e started
+- **Unit:** 10e
+- **Executor:** session · **Worker:** `local_57b6a3d0-a740-45ad-b49c-4ada019c42ff` (f6-r41-cut-0-2-9), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 41
