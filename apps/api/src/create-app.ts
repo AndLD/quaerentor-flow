@@ -1,8 +1,10 @@
 import 'reflect-metadata'
+import type { Server } from 'node:http'
 import type { INestApplication, NestApplicationOptions } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { API_PREFIX } from '@quaerentor/contracts'
 import { stopAtTheSignal } from '@quaerentor/modules/nest'
+import { UPLOAD_TIME_LIMIT_MS } from '@quaerentor/modules/site'
 import { AppModule } from './app.module.js'
 import { ApiExceptionFilter } from './http/api-exception.filter.js'
 import { correlate } from './http/correlation.js'
@@ -14,6 +16,8 @@ export function configureApp(app: INestApplication): void {
   app.use(correlate)
   app.setGlobalPrefix(API_PREFIX)
   app.useGlobalFilters(new ApiExceptionFilter())
+  // Node.js ends a request that takes longer than five minutes to arrive; a video of 100 MB over a slow line may take longer (I-166)
+  ;(app.getHttpServer() as Server).requestTimeout = UPLOAD_TIME_LIMIT_MS
   stopAtTheSignal(app)
 }
 

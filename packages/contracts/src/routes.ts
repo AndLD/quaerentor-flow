@@ -66,6 +66,12 @@ import {
   siteTestimonialsSchema,
   siteWordsSchema
 } from './site/texts.js'
+import {
+  adminIntroVideosSchema,
+  introVideoDraftSchema,
+  introVideoUpdateSchema,
+  siteVideoFileSchema
+} from './site/intro-videos.js'
 import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
@@ -273,6 +279,8 @@ export interface ApiRoute {
   readonly operationId: string
   readonly summary: string
   readonly body?: z.ZodType
+  /** The media types of a body that is the raw bytes of a file, not JSON. */
+  readonly upload?: readonly string[]
   readonly response: z.ZodType | FileAnswer | RedirectAnswer
 }
 
@@ -390,6 +398,65 @@ export const API_ROUTES = {
     summary:
       "A testimonial's photo, with no sign-in (its name is not guessable); 404 for a name that is not `<id>.jpg` or a file that is not there, 503 files_unavailable",
     response: { file: SITE_PHOTO_CONTENT_TYPE }
+  },
+  readIntroVideos: {
+    method: 'get',
+    path: '/admin/site-content/videos',
+    operationId: 'readIntroVideos',
+    summary:
+      'The intro videos of the landing page with the languages that show each, and whether the service keeps files at all; content.manage; never cached',
+    response: adminIntroVideosSchema
+  },
+  uploadSiteVideoFile: {
+    method: 'post',
+    path: '/admin/site-content/video-files/{kind}',
+    operationId: 'uploadSiteVideoFile',
+    summary:
+      'Keeps a file of an intro video, the raw bytes as the body, with its type as the Content-Type and its length as the Content-Length: a video (MP4 or WebM, up to 100 MB), its poster (a JPEG up to 512 kB) or subtitles (WebVTT up to 256 kB); the bytes are streamed to the storage and counted as they arrive, and a file is kept only when the whole of it came and its first bytes are those of its type; answers its key; content.manage; 411 length_required, 413 file_too_large, 422 file_refused, 400 upload_cut, 503 files_unavailable',
+    upload: ['video/mp4', 'video/webm', 'image/jpeg', 'text/vtt'],
+    response: siteVideoFileSchema
+  },
+  discardSiteVideoFile: {
+    method: 'delete',
+    path: '/admin/site-content/video-files/{name}',
+    operationId: 'discardSiteVideoFile',
+    summary:
+      'Deletes an uploaded file that no video of the list names, which an admin who gave up the upload leaves behind; a file that a video names is refused; content.manage; 404 for a name that is not a file name, 409 video_in_use',
+    response: adminIntroVideosSchema
+  },
+  createIntroVideo: {
+    method: 'post',
+    path: '/admin/site-content/videos',
+    operationId: 'createIntroVideo',
+    summary:
+      'Adds a video to the list from the files that the uploads kept: it has no language yet, so the website shows no change until a language is ticked; answers the list; content.manage; 422 video_file_missing or too_many_videos',
+    body: introVideoDraftSchema,
+    response: adminIntroVideosSchema
+  },
+  saveIntroVideo: {
+    method: 'put',
+    path: '/admin/site-content/videos/{id}',
+    operationId: 'saveIntroVideo',
+    summary:
+      'Replaces a video with the one sent (its name, files, subtitles and languages): a language that another video had is taken from it, a file that no video names any more is deleted from the storage; answers the list; content.manage; 404 video_not_found, 422 video_file_missing',
+    body: introVideoUpdateSchema,
+    response: adminIntroVideosSchema
+  },
+  deleteIntroVideo: {
+    method: 'delete',
+    path: '/admin/site-content/videos/{id}',
+    operationId: 'deleteIntroVideo',
+    summary:
+      'Deletes a video: it leaves the website at once, its languages show the picture again, and its files are deleted from the storage; answers the list; content.manage; 404 video_not_found',
+    response: adminIntroVideosSchema
+  },
+  getSiteVideoFile: {
+    method: 'get',
+    path: '/files/site-videos/{name}',
+    operationId: 'getSiteVideoFile',
+    summary:
+      'A file of an intro video of the list (the video by ranges, the poster, the subtitles), with no sign-in, kept by browsers for good because a file has a new name at each upload; 404 for a name that no video of the list names, 416 for a range that is outside the file, 503 files_unavailable',
+    response: { file: 'video/mp4' }
   },
   getMaintenance: {
     method: 'get',

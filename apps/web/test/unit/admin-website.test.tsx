@@ -1,4 +1,4 @@
-import type { Account, OwnAccess, Permission, SiteContent, SiteQuestion } from '@quaerentor/contracts'
+import type { Account, AdminIntroVideos, OwnAccess, Permission, SiteContent, SiteQuestion } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { textsToSend } from '../../src/components/admin/website/texts-editor'
@@ -49,7 +49,7 @@ const access = (permissions: readonly Permission[]): OwnAccess => ({
   secondFactor: true
 })
 const EMPTY: SiteContent = {
-  landing: { texts: {}, questions: null, testimonials: null, samplesHidden: [] },
+  landing: { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] },
   socialProject: { texts: {} },
   changes: { landing: null, socialProject: null, questions: null, testimonials: null, samples: null }
 }
@@ -57,8 +57,15 @@ const KEY = 'site/00000000-0000-4000-8000-000000000000.jpg'
 const CHANGE = { changedAt: '2026-12-23T10:00:00.000Z', changedBy: null }
 const page = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
 
+const NO_VIDEOS: AdminIntroVideos = { keeps: true, change: null, videos: [] }
+
 const show = async (content: SiteContent = EMPTY, locale: 'en' | 'uk' = 'en'): Promise<void> => {
-  mockGet.mockResolvedValue({ data: content, response: { status: 200 } })
+  mockGet.mockImplementation((path) =>
+    Promise.resolve({
+      data: path === '/admin/site-content/videos' ? NO_VIDEOS : content,
+      response: { status: 200 }
+    })
+  )
   renderIn(locale, await WebsitePage({ params: page(locale) }))
 }
 
@@ -211,7 +218,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
 
   it('shows each sample of the landing page ticked, hides the ones unticked, all of them if wanted, and shows them again (task 25.8)', async () => {
     const asked = stubApi({ 'PUT /api/admin/site-content/samples': () => json(CHANGE) })
-    await show({ ...EMPTY, landing: { ...EMPTY.landing, samplesHidden: ['prices'] } })
+    await show({ ...EMPTY, landing: { ...EMPTY.landing, samplesHidden: ['prices'], introVideos: [] } })
     const form = screen.getByRole('form', { name: 'Samples of the landing page' })
     const box = (name: string): HTMLElement => within(form).getByRole('checkbox', { name })
 

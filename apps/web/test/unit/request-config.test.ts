@@ -6,7 +6,7 @@ import { messages } from '../../src/i18n/messages'
 import config from '../../src/i18n/request'
 
 let mockLocale: string | undefined = 'en'
-let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [] }
+let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] }
 
 jest.mock('next/root-params', () => ({ locale: () => Promise.resolve(mockLocale) }))
 jest.mock('next-intl/server', () => ({ getRequestConfig: (make: () => unknown) => make }))
@@ -17,7 +17,7 @@ const read = (): Promise<{ locale: string; messages: typeof messages.en }> =>
 
 beforeEach(() => {
   mockLocale = 'en'
-  mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [] }
+  mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] }
 })
 
 describe('the messages of a request (task 14.10)', () => {
@@ -30,7 +30,8 @@ describe('the messages of a request (task 14.10)', () => {
       texts: { 'Landing.how.title': { en: 'How it really works' }, 'Site.lead': { uk: 'Мій' } },
       questions: null,
       testimonials: null,
-      samplesHidden: []
+      samplesHidden: [],
+      introVideos: []
     }
 
     const english = await read()

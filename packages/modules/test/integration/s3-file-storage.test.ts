@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream'
 import { FileStorageUnavailable } from '../../src/accounts/application/file-storage.js'
 import { S3FileStorage } from '../../src/accounts/infrastructure/s3-file-storage.js'
 import { JPEG } from '../support/accounts/jpeg.js'
@@ -42,6 +43,38 @@ describe('the files in an S3-compatible bucket', () => {
 
     expect(bucket.objects.size).toBe(0)
     expect(bucket.calls).toEqual([`PUT ${key}`, `GET ${key}`, `DELETE ${key}`])
+  })
+
+  it('puts a stream of the length it said, reads a range of it as a stream, and tells its size', async () => {
+    const key = 'site-videos/22222222-2222-4222-8222-222222222222.mp4'
+    const bytes = Buffer.from('0123456789abcdefghij')
+
+    await files.putStream(key, Readable.from([bytes.subarray(0, 8), bytes.subarray(8)]), bytes.length, 'video/mp4')
+
+    expect(bucket.objects.get(key)).toEqual({ bytes, contentType: 'video/mp4' })
+    expect(await files.size(key)).toBe(20)
+    const part = await files.read(key, { start: 5, end: 9 })
+    expect(Buffer.concat(await Array.fromAsync(part as Readable)).toString()).toBe('56789')
+    const whole = await files.read(key)
+    expect(Buffer.concat(await Array.fromAsync(whole as Readable))).toEqual(bytes)
+  })
+
+  it('keeps nothing of a stream that fails in the middle', async () => {
+    const key = 'site-videos/33333333-3333-4333-8333-333333333333.mp4'
+    async function* cut(): AsyncGenerator<Buffer> {
+      yield Buffer.alloc(1000)
+      await Promise.resolve()
+      throw new Error('the connection was cut')
+    }
+
+    await expect(files.putStream(key, Readable.from(cut()), 5000, 'video/mp4')).rejects.toThrow(FileStorageUnavailable)
+
+    expect(bucket.objects.has(key)).toBe(false)
+  })
+
+  it('has no size and no stream for a key that is not there', async () => {
+    expect(await files.size('site-videos/none.mp4')).toBeNull()
+    expect(await files.read('site-videos/none.mp4')).toBeNull()
   })
 
   it('has no file for a key that is not there, and deleting it is no failure', async () => {

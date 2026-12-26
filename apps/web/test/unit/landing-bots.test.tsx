@@ -19,7 +19,7 @@ jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () 
 jest.mock('../../src/lib/bots-library/read-landing-bots', () => ({ readLandingBots: () => mockBots() }))
 jest.mock('../../src/lib/site/site-words', () => ({
   readLandingWords: (): Promise<SiteWords> =>
-    Promise.resolve({ texts: {}, questions: null, testimonials: null, samplesHidden: mockHidden })
+    Promise.resolve({ texts: {}, questions: null, testimonials: null, samplesHidden: mockHidden, introVideos: [] })
 }))
 jest.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve('en') }))
 jest.mock('next/navigation', () => ({

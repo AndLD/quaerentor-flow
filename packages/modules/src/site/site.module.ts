@@ -7,13 +7,16 @@ import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, LOGGER } from '../nest/index.js'
 import { NOTICES, type Notices } from '../notifications/index.js'
 import { CONTENT_VISIBILITY, ContentVisibility } from './application/content-visibility.js'
+import { INTRO_VIDEOS, IntroVideos } from './application/intro-videos.js'
 import { MAINTENANCE_MODE, MaintenanceMode } from './application/maintenance-mode.js'
 import { SITE_CONTENT, SiteContent } from './application/site-content.js'
 import { PrismaContentVisibilityRepository } from './infrastructure/prisma-content-visibility-repository.js'
 import { PrismaMaintenanceRepository } from './infrastructure/prisma-maintenance-repository.js'
 import { PrismaSiteDocuments } from './infrastructure/prisma-site-documents.js'
 import { AdminContentController } from './interfaces/admin-content.controller.js'
+import { AdminIntroVideosController } from './interfaces/admin-intro-videos.controller.js'
 import { AdminSiteContentController } from './interfaces/admin-site-content.controller.js'
+import { IntroVideoFilesController } from './interfaces/intro-video-files.controller.js'
 import { ContentController } from './interfaces/content.controller.js'
 import { AdminMaintenanceController, MaintenanceController } from './interfaces/maintenance.controller.js'
 import { MaintenanceGuard } from './interfaces/maintenance.guard.js'
@@ -30,6 +33,8 @@ const createMaintenanceMode = (database: Database, notices: Notices, clock: Cloc
     AdminContentController,
     SiteWordsController,
     AdminSiteContentController,
+    AdminIntroVideosController,
+    IntroVideoFilesController,
     MaintenanceController,
     AdminMaintenanceController
   ],
@@ -50,6 +55,12 @@ const createMaintenanceMode = (database: Database, notices: Notices, clock: Cloc
         logger: Logger
       ) => new SiteContent(new PrismaSiteDocuments(database), files, visibility, clock, logger),
       inject: [DATABASE, FILE_STORAGE, CONTENT_VISIBILITY, CLOCK, LOGGER]
+    },
+    {
+      provide: INTRO_VIDEOS,
+      useFactory: (database: Database, files: FileStorage, clock: Clock, logger: Logger) =>
+        new IntroVideos(new PrismaSiteDocuments(database), files, clock, logger),
+      inject: [DATABASE, FILE_STORAGE, CLOCK, LOGGER]
     },
     { provide: MAINTENANCE_MODE, useFactory: createMaintenanceMode, inject: [DATABASE, NOTICES, CLOCK, LOGGER] },
     { provide: APP_GUARD, useClass: MaintenanceGuard }

@@ -7,6 +7,7 @@ import { localeOf } from '@/i18n/locales'
 import { readLandingBots } from '@/lib/bots-library/read-landing-bots'
 import { readSignUpStatus } from '@/lib/session/sign-up-status'
 import { readContentAccessOf } from '@/lib/site/content'
+import { introVideoOf } from '@/lib/site/intro-video'
 import { landingListsOf } from '@/lib/site/landing-lists'
 import { readLandingWords } from '@/lib/site/site-words'
 import { readSupportUrl } from '@/lib/site/support-link'
@@ -51,6 +52,7 @@ export default async function LandingPage(): Promise<JSX.Element> {
       samplesHidden={words.samplesHidden}
       questions={questions}
       testimonials={testimonials}
+      introVideo={introVideoOf(words.introVideos, localeOf(locale))}
     />
   )
 }

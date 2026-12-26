@@ -31,7 +31,10 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
   const files: FileStorage = {
     keeps: true,
     put: (key, bytes) => Promise.resolve(void kept.set(key, bytes)),
+    putStream: () => Promise.reject(new Error('not used')),
     get: (key) => Promise.resolve(kept.get(key) ?? null),
+    read: () => Promise.resolve(null),
+    size: () => Promise.resolve(null),
     delete: (key) => Promise.resolve(void kept.delete(key))
   }
   const logger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
@@ -66,6 +69,29 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
       { key: 'questions', document: { entries: [] }, changedAt: AT, changedBy: null }
     ])
     expect(await database.siteDocument.count()).toBe(1)
+  })
+
+  it('saves a document only over the revision that it read, so that two saves at once keep one of them and tell the other (I-166)', async () => {
+    const documents = new PrismaSiteDocuments(database)
+    const record = (revision: number): Parameters<PrismaSiteDocuments['saveIfRevision']>[0] => ({
+      key: 'intro-videos',
+      document: { revision, videos: [] },
+      changedAt: AT,
+      changedBy: ADMIN
+    })
+
+    // Two admins who read no document: one creates it, the other is told it was created
+    const firsts = await Promise.all([
+      documents.saveIfRevision(record(0), null),
+      documents.saveIfRevision(record(0), null)
+    ])
+    expect(firsts.filter(Boolean)).toHaveLength(1)
+    // Two who read revision 0: one saves revision 1, the other is told
+    const seconds = await Promise.all([documents.saveIfRevision(record(1), 0), documents.saveIfRevision(record(1), 0)])
+    expect(seconds.filter(Boolean)).toHaveLength(1)
+    expect(await documents.saveIfRevision(record(2), 0)).toBe(false)
+    expect(await documents.saveIfRevision(record(2), 1)).toBe(true)
+    expect((await documents.all())[0]?.document).toEqual({ revision: 2, videos: [] })
   })
 
   it('keeps the samples that are hidden for the landing page, and none for the other group or a document that no longer parses (task 25.8)', async () => {
@@ -169,7 +195,8 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
       texts: {},
       questions: null,
       testimonials: null,
-      samplesHidden: []
+      samplesHidden: [],
+      introVideos: []
     })
     expect(() => words.read('other', { headers: {} })).toThrow(NotFoundException)
     await expect(words.read(SITE_TEXT_SCOPE.SocialProject, { headers: {} })).rejects.toThrow(NotFoundException)

@@ -14,6 +14,8 @@ export interface StubObject {
 interface Reply {
   readonly status: number
   readonly object?: StubObject
+  /** The bytes of the object that a ranged answer holds, both counted in. */
+  readonly range?: { start: number; end: number }
   /** The code of the error the SDK reads in the body of an answer that refuses. */
   readonly code?: string
 }
@@ -48,7 +50,11 @@ export class S3Stub {
           response.writeHead(reply.status, { 'content-type': 'application/xml' }).end(body)
         } else if (reply.object !== undefined) {
           const { bytes, contentType } = reply.object
-          response.writeHead(reply.status, { 'content-type': contentType, 'content-length': bytes.length }).end(bytes)
+          const sent = reply.range === undefined ? bytes : bytes.subarray(reply.range.start, reply.range.end + 1)
+          // A HEAD answers the size and no bytes
+          response
+            .writeHead(reply.status, { 'content-type': contentType, 'content-length': sent.length })
+            .end(method === 'HEAD' ? undefined : sent)
         } else {
           response.writeHead(reply.status, { etag: '"stub"' }).end()
         }
@@ -90,9 +96,15 @@ export class S3Stub {
         this.objects.set(key, { bytes: body, contentType: typeof contentType === 'string' ? contentType : '' })
         return { status: 200 }
       }
-      case 'GET': {
+      case 'GET':
+      case 'HEAD': {
         const object = this.objects.get(key)
-        return object === undefined ? refuse(404, 'NoSuchKey') : { status: 200, object }
+        if (object === undefined) return method === 'HEAD' ? { status: 404 } : refuse(404, 'NoSuchKey')
+        const asked = /^bytes=(\d+)-(\d+)$/.exec(String(headers.range ?? ''))
+        if (asked === null) return { status: 200, object }
+        const start = Number(asked[1])
+        const end = Math.min(Number(asked[2]), object.bytes.length - 1)
+        return { status: 206, object, range: { start, end } }
       }
       case 'DELETE':
         this.objects.delete(key)
