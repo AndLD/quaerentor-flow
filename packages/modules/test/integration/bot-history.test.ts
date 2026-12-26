@@ -275,6 +275,7 @@ describe('the history of the versions of a bot', () => {
     const [item] = ownerConfiguration.topics[0]?.fixedItems ?? []
     if (item?.kind !== 'api') throw new Error('the owner’s configuration has an API item first')
     const [request, ...otherRequests] = item.requests
+    if (request === undefined) throw new Error('the item has a request')
     const withKey = {
       ...ownerConfiguration,
       topics: ownerConfiguration.topics.map((topic, index) =>
@@ -287,7 +288,7 @@ describe('the history of the versions of a bot', () => {
                   requests: [
                     ...[
                       {
-                        ...request!,
+                        ...request,
                         url: `https://user:${secret}@bank.gov.ua/path?key=${secret}`,
                         headers: { Authorization: `Bearer ${secret}`, 'X-Name': '{secret:NAME}' },
                         query: { key: secret },

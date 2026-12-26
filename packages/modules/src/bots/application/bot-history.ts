@@ -5,6 +5,7 @@ import {
   type BotVersionPage,
   type BotVersionSummary,
   configurationChangesOf,
+  MAX_VERSION_NUMBER,
   readStoredConfiguration,
   safeAddress,
   sourcesChangeSchema,
@@ -171,7 +172,7 @@ export class BotHistory {
 
   /** One version opened to its changes; nothing when there is no such bot or version. */
   async detail(userId: string | null, botId: string, version: number): Promise<BotVersionDetail | null> {
-    if (!UUID.test(botId) || !Number.isSafeInteger(version) || version < 1) return null
+    if (!UUID.test(botId) || !Number.isSafeInteger(version) || version < 1 || version > MAX_VERSION_NUMBER) return null
     if (!(await this.store.hasBot(userId, botId))) return null
     const row = await this.store.findVersion(botId, version)
     if (row === null) return null

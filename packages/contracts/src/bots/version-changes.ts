@@ -178,7 +178,7 @@ const canonical = (value: unknown): unknown => {
 }
 
 /** A value as one text, with the keys in order and nothing undefined, so that two values are the same when their texts are. */
-const fingerprint = (value: unknown): string => JSON.stringify(canonical(value)) ?? 'undefined'
+const fingerprint = (value: unknown): string => JSON.stringify(canonical(value) ?? null)
 
 const differs = (first: unknown, second: unknown): boolean => fingerprint(first) !== fingerprint(second)
 
@@ -245,9 +245,22 @@ export function safeAddress(address: string): string {
   const withoutFragment = hash < 0 ? address : address.slice(0, hash)
   const question = withoutFragment.indexOf('?')
   const path = question < 0 ? withoutFragment : withoutFragment.slice(0, question)
-  const credentials = /^([a-z][a-z0-9+.-]*:\/\/)[^/@\s]*@/i.exec(path)
-  const clean = credentials === null ? path : `${credentials[1] ?? ''}${path.slice(credentials[0].length)}`
-  return question < 0 ? clean : `${clean}?…`
+  // The credentials stand before the last @ of the authority, which ends at the first slash of either kind; a password may hold an @ or a space
+  const parts = /^(\s*[a-z][a-z0-9+.-]*:[/\\]*)([^/\\]*)(.*)$/is.exec(path)
+  const clean = parts === null ? path : `${parts[1] ?? ''}${(parts[2] ?? '').split('@').at(-1) ?? ''}${parts[3] ?? ''}`
+  return question < 0 ? clean.trim() : `${clean.trim()}?…`
+}
+
+/**
+ * The address of a data request or of a fixed item's link, which a key may stand in (a bot's token in the path of Telegram's API, a key before the name of an
+ * endpoint): only the host is shown, with `/…` where a path stood.
+ */
+export function safeRequestAddress(address: string): string {
+  const shown = safeAddress(address).replace(/\?…$/, '')
+  const parts = /^(\s*[a-z][a-z0-9+.-]*:[/\\]*[^/\\]*)(.*)$/is.exec(shown)
+  if (parts === null) return '…'
+  const rest = parts[2] ?? ''
+  return rest.replace(/^[/\\]*$/, '') === '' && !address.includes('?') ? (parts[1] ?? '') : `${parts[1] ?? ''}/…`
 }
 
 const topicLabelOf = (configuration: BotConfiguration, topicId: string, partId?: string): string => {
@@ -259,14 +272,17 @@ const topicLabelOf = (configuration: BotConfiguration, topicId: string, partId?:
 
 const names = (record: Readonly<Record<string, unknown>> | undefined): string => Object.keys(record ?? {}).join(', ')
 
-const textsOf = (template: BotConfiguration['destinations'][number]['template']): string =>
-  Object.entries(template)
-    .flatMap(([part, value]) => {
-      if (Array.isArray(value)) return value.map((each: { text: string }) => `${part}: ${each.text}`)
-      if (typeof value === 'object' && value !== null && 'text' in value) return [`${part}: ${String(value.text)}`]
-      return []
-    })
-    .join(' | ')
+const textsOf = (template: BotConfiguration['destinations'][number]['template']): string => {
+  const { header, subheader, summary, topic, topicNote, topicPart, item, footer } = template
+  const single = Object.entries({ header, subheader, summary, topic, topicNote, topicPart, item }).flatMap(
+    ([part, each]) => (each === undefined ? [] : [`${part}: ${each.text}`])
+  )
+  return [...single, ...footer.map(({ text }) => `footer: ${text}`)].join(' | ')
+}
+
+/** The value with some of its fields left out. */
+const without = <Value extends object, Key extends keyof Value>(value: Value, ...keys: Key[]): Omit<Value, Key> =>
+  Object.fromEntries(Object.entries(value).filter(([key]) => !keys.some((left) => left === key))) as Omit<Value, Key>
 
 const channelKeyOf = (network: string, mode: string): ChangeItemKey => {
   const digest = network === NETWORK.Digest
@@ -279,7 +295,7 @@ function topicLines(configuration: BotConfiguration): Lines['topics'] {
   return configuration.topics.map((topic) => {
     const parts = topic.parts.length === 0 ? '' : ` (${topic.parts.map(({ name }) => name).join(', ')})`
     const note = topic.note === undefined ? '' : ` — ${topic.note}`
-    const { itemLimit: _limit, fixedItems: _items, ...kept } = topic
+    const kept = without(topic, 'itemLimit', 'fixedItems')
     return line(
       `topic:${topic.id}`,
       CHANGE_ITEM_KEY.Topic,
@@ -300,7 +316,7 @@ function limitLines(configuration: BotConfiguration): Lines['limits'] {
     ...configuration.topics.flatMap(({ id, name, itemLimit }) =>
       itemLimit === undefined
         ? []
-        : [line(`topicLimit:${id}`, CHANGE_ITEM_KEY.TopicLimit, `${name}: ${String(itemLimit)}`)]
+        : [line(`topicLimit:${id}`, CHANGE_ITEM_KEY.TopicLimit, `${name}: ${String(itemLimit)}`, itemLimit)]
     )
   ]
 }
@@ -314,7 +330,12 @@ function requestLines(configuration: BotConfiguration): Lines['requests'] {
       }
       const { requests, ...rest } = item
       return [
-        line(`item:${topic.id}:${item.id}`, CHANGE_ITEM_KEY.FixedApi, `${where}: ${safeAddress(item.link)}`, rest),
+        line(
+          `item:${topic.id}:${item.id}`,
+          CHANGE_ITEM_KEY.FixedApi,
+          `${where}: ${safeRequestAddress(item.link)}`,
+          rest
+        ),
         ...requests.flatMap((request) => {
           const at = `${where} / ${request.id}`
           const secrets = secretNamesOfRequest(request)
@@ -326,7 +347,7 @@ function requestLines(configuration: BotConfiguration): Lines['requests'] {
             line(
               `request:${topic.id}:${item.id}:${request.id}`,
               CHANGE_ITEM_KEY.Request,
-              `${at}: ${request.method} ${safeAddress(request.url)}`,
+              `${at}: ${request.method} ${safeRequestAddress(request.url)}`,
               { method: request.method, url: request.url }
             ),
             ...(Object.keys(request.query).length === 0
@@ -366,7 +387,8 @@ function requestLines(configuration: BotConfiguration): Lines['requests'] {
               line(
                 `requestSecret:${topic.id}:${item.id}:${request.id}:${name}`,
                 CHANGE_ITEM_KEY.RequestSecret,
-                `${at}: ${name}`
+                `${at}: ${name}`,
+                name
               )
             )
           ]
@@ -427,7 +449,7 @@ function sourceLines(configuration: BotConfiguration, marks: ChangeMarks): Lines
 
 function channelLines(configuration: BotConfiguration): Lines['channels'] {
   return configuration.destinations.map((destination) => {
-    const { template: _template, ...kept } = destination
+    const kept = without(destination, 'template')
     return line(
       `destination:${destination.id}`,
       channelKeyOf(destination.network, destination.mode),
@@ -490,8 +512,8 @@ function linesOf(configuration: BotConfiguration, marks: ChangeMarks): Lines {
       const where = topicLabelOf(configuration, entry.topicId, entry.partId)
       const key = `${entry.topicId}/${entry.partId ?? ''}`
       return [
-        line(`words:${key}`, CHANGE_ITEM_KEY.Words, `${where}: ${entry.words.join(', ')}`),
-        line(`queries:${key}`, CHANGE_ITEM_KEY.Queries, `${where}: ${entry.queries.join(' | ')}`)
+        line(`words:${key}`, CHANGE_ITEM_KEY.Words, `${where}: ${entry.words.join(', ')}`, entry.words),
+        line(`queries:${key}`, CHANGE_ITEM_KEY.Queries, `${where}: ${entry.queries.join(' | ')}`, entry.queries)
       ]
     }),
     exclusions: configuration.exclude.map((entry) =>
@@ -513,24 +535,37 @@ function linesOf(configuration: BotConfiguration, marks: ChangeMarks): Lines {
 }
 
 /** The lines of a place that went, and those that came; a line whose id stands on both sides but which changed goes and comes with its two readings. */
-function areaChangeOf(area: VersionArea, before: readonly Line[], after: readonly Line[]): AreaChange | null {
-  const was = new Map(before.map((each) => [each.id, each]))
-  const is = new Map(after.map((each) => [each.id, each]))
-  const goes = before.filter((each) => is.get(each.id)?.fingerprint !== each.fingerprint)
-  const comes = after.filter((each) => was.get(each.id)?.fingerprint !== each.fingerprint)
+/** The lines with the same id told apart by their number among them, so that two lines that the settings allow to repeat are two lines. */
+function numbered(lines: readonly Line[]): Line[] {
+  const seen = new Map<string, number>()
+  return lines.map((each) => {
+    const count = seen.get(each.id) ?? 0
+    seen.set(each.id, count + 1)
+    return count === 0 ? each : { ...each, id: `${each.id}#${String(count + 1)}` }
+  })
+}
+
+function areaChangeOf(area: VersionArea, was: readonly Line[], is: readonly Line[]): AreaChange | null {
+  const before = numbered(was)
+  const after = numbered(is)
+  const wasById = new Map(before.map((each) => [each.id, each]))
+  const isById = new Map(after.map((each) => [each.id, each]))
+  const goes = before.filter((each) => isById.get(each.id)?.fingerprint !== each.fingerprint)
+  const comes = after.filter((each) => wasById.get(each.id)?.fingerprint !== each.fingerprint)
   const sameAsShown = (first: Line, second: Line | undefined): boolean =>
     second !== undefined && fingerprint(first.shown) === fingerprint(second.shown)
-  const removed = goes.map((each) => {
-    const other = is.get(each.id)
-    return sameAsShown(each, other) ? { ...each.shown, more: true as const } : each.shown
-  })
-  const added = comes.map((each) => {
-    const other = was.get(each.id)
-    return sameAsShown(each, other) ? { ...each.shown, more: true as const } : each.shown
-  })
-  if (removed.length > 0 || added.length > 0) return { area, removed, added }
-  const order = (lines: readonly Line[]): string[] => lines.map(({ id }) => id)
-  return differs(order(before), order(after)) ? { area, removed: [], added: [], reordered: true } : null
+  const removed = goes.map((each) =>
+    sameAsShown(each, isById.get(each.id)) ? { ...each.shown, more: true as const } : each.shown
+  )
+  const added = comes.map((each) =>
+    sameAsShown(each, wasById.get(each.id)) ? { ...each.shown, more: true as const } : each.shown
+  )
+  // The lines that stand on both sides, in the order each side has them: another order is a change of its own
+  const common = (lines: readonly Line[], other: ReadonlyMap<string, Line>): string[] =>
+    lines.filter(({ id }) => other.has(id)).map(({ id }) => id)
+  const reordered = differs(common(before, isById), common(after, wasById))
+  if (removed.length === 0 && added.length === 0 && !reordered) return null
+  return { area, removed, added, ...(reordered && { reordered: true as const }) }
 }
 
 /**

@@ -3,7 +3,8 @@ import {
   type BotVersionDetail,
   type BotVersionPage,
   type BotVersionSearch,
-  botVersionSearchSchema
+  botVersionSearchSchema,
+  MAX_VERSION_NUMBER
 } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { ZodValidationPipe } from '../../nest/index.js'
@@ -35,7 +36,10 @@ export class BotHistoryController {
     @Param('botId') botId: string,
     @Param('version') version: string
   ): Promise<BotVersionDetail> {
-    const detail = WHOLE_NUMBER.test(version) ? await this.history.detail(user.id, botId, Number(version)) : null
+    const detail =
+      WHOLE_NUMBER.test(version) && Number(version) <= MAX_VERSION_NUMBER
+        ? await this.history.detail(user.id, botId, Number(version))
+        : null
     if (detail === null) throw new NotFoundException('No such version')
     return detail
   }

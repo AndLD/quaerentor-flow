@@ -1,3 +1,4 @@
+import { MAX_VERSION_NUMBER } from '@quaerentor/contracts'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import type { JSX } from 'react'
@@ -20,7 +21,10 @@ export default async function VersionsPage({
   const { locale, botId } = await params
   const { after } = await searchParams
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
-  const cursor = after !== undefined && /^[1-9]\d{0,9}$/.test(after) ? Number(after) : undefined
+  const cursor =
+    after !== undefined && /^[1-9]\d{0,9}$/.test(after) && Number(after) <= MAX_VERSION_NUMBER
+      ? Number(after)
+      : undefined
   const [bot, page, t] = await Promise.all([
     readBotSetup(botId),
     readBotVersions(botId, cursor),

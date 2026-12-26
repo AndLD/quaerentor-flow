@@ -1,4 +1,4 @@
-import { type AreaChange, type BotLanguage, type ChangeItem, CHANGE_ITEM_KEY } from '@quaerentor/contracts'
+import { type AreaChange, type ChangeItem, CHANGE_ITEM_KEY } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { LOCALE_NAMES } from '@/i18n/locales'
@@ -8,7 +8,7 @@ function ChangeLine({ item }: { item: ChangeItem }): JSX.Element {
   const t = useTranslations('BotVersions')
   const value =
     item.key === CHANGE_ITEM_KEY.Language
-      ? (LOCALE_NAMES[item.value as BotLanguage] ?? item.value)
+      ? (Object.entries(LOCALE_NAMES).find(([code]) => code === item.value)?.[1] ?? item.value)
       : item.key === CHANGE_ITEM_KEY.ReviewAtEnd
         ? t(`code.atEnd.${item.value as 'drop' | 'publish'}`)
         : item.value
@@ -54,6 +54,9 @@ export function AreaChanges({ changes }: { changes: readonly AreaChange[] }): JS
               <Lines title={t('before')} items={removed} />
               <Lines title={t('after')} items={added} />
             </div>
+          )}
+          {reordered === true && (removed.length > 0 || added.length > 0) && (
+            <p className="text-sm text-muted-foreground">{t('reordered')}</p>
           )}
         </section>
       ))}

@@ -260,6 +260,7 @@ export {
 export {
   areaChangeSchema,
   BOT_VERSIONS_PAGE_SIZE,
+  MAX_VERSION_NUMBER,
   botVersionDetailSchema,
   botVersionPageSchema,
   botVersionSearchSchema,
@@ -281,6 +282,7 @@ export {
   CODED_ITEM_KEYS,
   configurationChangesOf,
   safeAddress,
+  safeRequestAddress,
   SETTINGS_AREA,
   settingsAreasOf,
   VERSION_AREA,

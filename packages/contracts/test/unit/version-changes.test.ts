@@ -5,6 +5,7 @@ import {
   CHANGE_ITEM_KEY,
   configurationChangesOf,
   safeAddress,
+  safeRequestAddress,
   settingsAreasOf,
   snapshotSettingsOf,
   VERSION_AREA,
@@ -32,6 +33,27 @@ const apiItemOf = (
   const item = configuration.topics[0]?.fixedItems[0]
   if (item?.kind !== 'api') throw new Error('the fixture has an item of an API first')
   return item
+}
+
+const ownerTemplate = ((): BotConfiguration['destinations'][number]['template'] => {
+  const template = owner.destinations[0]?.template
+  if (template === undefined) throw new Error('the fixture has a channel')
+  return template
+})()
+
+/** The configuration with the first request of its first API item changed. */
+const withRequest = (
+  configuration: BotConfiguration,
+  change: (
+    request: ReturnType<typeof apiItemOf>['requests'][number]
+  ) => ReturnType<typeof apiItemOf>['requests'][number]
+): BotConfiguration => {
+  const next = structuredClone(configuration)
+  const item = apiItemOf(next)
+  const [first, ...rest] = item.requests
+  if (first === undefined) throw new Error('the item has a request')
+  item.requests = [change(first), ...rest]
+  return next
 }
 
 /** One change for each place, the place it must be told in, and the lines that tell it. */
@@ -188,7 +210,8 @@ describe('the places of a version’s changes (I-204)', () => {
   })
 
   it('names the line of a feed that its user keeps private, and marks it', () => {
-    const feeds = (c: BotConfiguration) => c.sources.sources.flatMap((s) => (s.kind === 'rss' ? s.feeds : []))
+    const feeds = (c: BotConfiguration): { url: string }[] =>
+      c.sources.sources.flatMap((s) => (s.kind === 'rss' ? s.feeds : []))
     const url = feeds(owner)[0]?.url ?? ''
     const after = changed((c) => ({
       ...c,
@@ -204,23 +227,16 @@ describe('the places of a version’s changes (I-204)', () => {
 
   it('says that more changed than the line tells when a value of a request changed, and shows no value of it', () => {
     const secret = 'sk-live-0123456789'
-    const before = changed((c) => {
-      apiItemOf(c).requests[0] = {
-        ...apiItemOf(c).requests[0]!,
-        headers: { Authorization: 'Bearer old-token-value' },
-        query: { key: 'old-key-value' }
-      }
-      return c
-    })
-    const after = changed((c) => {
-      apiItemOf(c).requests[0] = {
-        ...apiItemOf(c).requests[0]!,
-        url: 'https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange',
-        headers: { Authorization: `Bearer ${secret}` },
-        query: { key: secret }
-      }
-      return c
-    }, before)
+    const before = withRequest(owner, (request) => ({
+      ...request,
+      headers: { Authorization: 'Bearer old-token-value' },
+      query: { key: 'old-key-value' }
+    }))
+    const after = withRequest(before, (request) => ({
+      ...request,
+      headers: { Authorization: `Bearer ${secret}` },
+      query: { key: secret }
+    }))
     const places = configurationChangesOf(before, after)
     const told = JSON.stringify(places)
 
@@ -235,32 +251,68 @@ describe('the places of a version’s changes (I-204)', () => {
   })
 
   it('shows a secret of a request by its name and never by what it holds', () => {
-    const after = changed((c) => {
-      apiItemOf(c).requests[0] = {
-        ...apiItemOf(c).requests[0]!,
-        headers: { Authorization: 'Bearer {secret:API_KEY}' },
-        query: { token: '{secret:QUERY_TOKEN}' }
-      }
-      return c
-    })
+    const after = withRequest(owner, (request) => ({
+      ...request,
+      headers: { Authorization: 'Bearer {secret:API_KEY}' },
+      query: { token: '{secret:QUERY_TOKEN}' }
+    }))
     const places = configurationChangesOf(owner, after)
 
-    expect(places[0]?.added).toContainEqual({
-      key: CHANGE_ITEM_KEY.RequestSecret,
-      value: expect.stringContaining('API_KEY')
-    })
-    expect(places[0]?.added).toContainEqual({
-      key: CHANGE_ITEM_KEY.RequestSecret,
-      value: expect.stringContaining('QUERY_TOKEN')
-    })
+    const secrets = (places[0]?.added ?? []).filter(({ key }) => key === CHANGE_ITEM_KEY.RequestSecret)
+    expect(secrets.map(({ value }) => value.split(': ').at(-1)).sort()).toEqual(['API_KEY', 'QUERY_TOKEN'])
   })
 
-  it('never shows the credentials or the query of an address', () => {
+  it('never shows the credentials, the query or the fragment of an address, whatever the password holds', () => {
     expect(safeAddress('https://user:pass@example.com/rss?key=abc#top')).toBe('https://example.com/rss?…')
     expect(safeAddress('https://example.com/rss')).toBe('https://example.com/rss')
+    expect(safeAddress('https://user:p@ss@host.example/x')).toBe('https://host.example/x')
+    expect(safeAddress('https://user:my pass@host.example/x')).toBe('https://host.example/x')
+    expect(safeAddress('https:user:pass@host.example/x')).toBe('https:host.example/x')
+    expect(safeAddress('https:\\\\user:pass@host.example/x')).toBe('https:\\\\host.example/x')
     expect(safeAddress('https://example.com/{date:yyyyMMdd}/x?a={secret:KEY}')).toBe(
       'https://example.com/{date:yyyyMMdd}/x?…'
     )
+  })
+
+  it('shows only the host of a data request, since a key may stand in its path', () => {
+    expect(safeRequestAddress('https://api.telegram.org/bot123:ABC/getMe')).toBe('https://api.telegram.org/…')
+    expect(safeRequestAddress('https://v6.exchangerate-api.com/v6/KEY/latest/USD?x=1')).toBe(
+      'https://v6.exchangerate-api.com/…'
+    )
+    expect(safeRequestAddress('https://user:p@ss@bank.gov.ua')).toBe('https://bank.gov.ua')
+  })
+
+  it('tells two lines that the settings allow to repeat as two, and a rename of a topic only as a rename', () => {
+    const twice = changed((c) => ({
+      ...c,
+      exclude: [
+        { group: 'x', words: ['a'] },
+        { group: 'x', words: ['b'] }
+      ]
+    }))
+    const renamed = changed((c) => ({ ...c, topics: c.topics.map((t, i) => (i === 0 ? { ...t, name: 'Other' } : t)) }))
+
+    expect(areasOf(twice, twice)).toEqual([])
+    expect(areasOf(renamed)).toEqual([VERSION_AREA.Topics])
+  })
+
+  it('tells another order of the lines of a place that also has an added line, and a list of words that was cut in two', () => {
+    const [first, ...others] = owner.schedule.times
+    const added = changed((c) => ({
+      ...c,
+      schedule: { times: [...others, '23:00', ...(first === undefined ? [] : [first])] }
+    }))
+    const split = changed((c) => ({
+      ...c,
+      include: c.include.map((e, i) => (i === 0 ? { ...e, words: ['a, b'] } : e))
+    }))
+    const cut = changed((c) => ({
+      ...c,
+      include: c.include.map((e, i) => (i === 0 ? { ...e, words: ['a', 'b'] } : e))
+    }))
+
+    expect(configurationChangesOf(owner, added)[0]).toMatchObject({ area: VERSION_AREA.Schedule, reordered: true })
+    expect(areasOf(cut, split)).toEqual([VERSION_AREA.Words])
   })
 })
 
@@ -281,7 +333,7 @@ describe('every field of the settings has a place (I-204)', () => {
       const before = changed((c) => ({
         ...c,
         tags: ['a'],
-        keptTemplates: [{ network: 'telegram', template: c.destinations[0]!.template }],
+        keptTemplates: [{ network: 'telegram', template: ownerTemplate }],
         reviewBeforePublishing: false
       }))
       const mutations: Record<keyof BotConfiguration, Mutation> = {
@@ -301,10 +353,8 @@ describe('every field of the settings has a place (I-204)', () => {
         reviewBeforePublishing: (c) => ({ ...c, reviewBeforePublishing: true }),
         reviewRules: (c) => ({ ...c, reviewRules: { ...c.reviewRules, freeItems: !c.reviewRules.freeItems } }),
         destinations: (c) => ({ ...c, destinations: [] }),
-        keptTemplates: (c) => {
-          const { keptTemplates: _kept, ...rest } = c
-          return rest
-        }
+        keptTemplates: (c) =>
+          Object.fromEntries(Object.entries(c).filter(([key]) => key !== 'keptTemplates')) as BotConfiguration
       }
       const found = areasOf(mutations[field](structuredClone(before)), before)
 

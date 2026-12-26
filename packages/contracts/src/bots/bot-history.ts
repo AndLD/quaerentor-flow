@@ -5,6 +5,9 @@ import { CHANGE_ITEM_KEY, VERSION_AREA } from './version-changes.js'
 // What a version holds beside the settings (its maker, its sources, its list of changes) is I-202's; the comparison with the version before it is
 // `configurationChangesOf`, one place for the cabinet's page, the admin's (I-205) and the library's list of differences.
 
+/** The highest version number that the store holds (a 32-bit integer): a number above it is no version. */
+export const MAX_VERSION_NUMBER = 2_147_483_647
+
 /** How many versions a page of the table holds. */
 export const BOT_VERSIONS_PAGE_SIZE = 20
 
@@ -47,7 +50,7 @@ export type BotVersionSummary = z.infer<typeof botVersionSummarySchema>
 
 export const botVersionSearchSchema = z.strictObject({
   /** The version after which (below it) the page begins, from the `next` of the page before. */
-  after: z.number().int().positive().optional()
+  after: z.number().int().positive().max(MAX_VERSION_NUMBER).optional()
 })
 export type BotVersionSearch = z.infer<typeof botVersionSearchSchema>
 
