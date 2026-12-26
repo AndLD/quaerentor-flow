@@ -2917,3 +2917,71 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 11:46 — decision D2: I-215 joins `0.2.9` (step 10d, row 38)
 - **By the owner, on 2026-12-26:** the text "Bots library" beside the icon in the header of the cabinet and the admin area; the order, the language and the tags of the library in a sidebar; three sources on a bot's page and the rest behind "+ N"
 - **Choice of the orchestrator:** one issue of 3 SP for the three, which are small and of one part of the web; in the current row, so that its words are there before the translations of row 39; in the admin's preview the whole list is open, since an update is approved by it. The step holds 52 SP
+
+### 2026-12-26 11:48 — step 10d started
+- **Unit:** I-215
+- **Executor:** session · **Worker:** `local_d080c080-0ea6-4011-8b76-704219279793` (f6-r38-i-215) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+- **Gate:** GO, 1 of 1 fits. **Usage before:** 5-hour 58% (resets 2026-12-26T10:30:00Z) · weekly 46% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** I-214
+- **Status:** done, #745 (2bd76a42), its tree equal to its branch, 18 checks green. Caddy alone is on the host network; the API and the web are published on the server's loopback for it
+- **Not verified:** anything on production: the check from two machines after the cut of `0.2.9`; HTTP/3 from a client
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** I-204
+- **Status:** done, #742 (0e715c33), its tree equal to its branch, 18 checks green. No migration
+- **Left open:** a change of the name or the public page is told only as "changed", since a version keeps neither
+- **Not verified:** the pages by eye
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** 26.1
+- **Status:** done, #741 (875dd7cf), its tree equal to its branch, 18 checks green. French, German and Polish are in the code and hidden until 26.7. No migration
+- **Decisions of the worker, D1:** an admin's text missing in fr, de or pl is shown in English, then Ukrainian; Polish speaks to the reader as "Ty" or impersonally, which the owner reads at the acceptance
+- **Not verified:** the half of its e2e spec that needs a preview build; no page looked at in the new languages
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** I-166
+- **Status:** done, #748 (a9b1274f), its tree equal to its branch, 18 checks green. No migration
+- **Deviation:** the server's `requestTimeout` goes from 5 to 15 minutes for every route
+- **Not verified:** a real H.264 file in a browser
+
+### 2026-12-26 14:14 — decision D0: I-215, the sources are folded in the admin's review too
+- **By the owner, on 2026-12-26:** "I want it to be folded by default for admin review as well. It's admin decision whether to review sources carefully or not". It takes the place of the exception that the orchestrator had added
+- **Sent** to the worker of I-215, whose #747 is still open; it changes the issue, the specification and the tests with the code
+- **Usage:** 5-hour 14% (resets 2026-12-26T15:30:00Z) · weekly 50% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:17 — decision D0: I-215, the folded line says "+ N more sources"
+- **By the owner, on 2026-12-26:** "+ N" is not enough, "add couple words to this line to make it like "+ N sources" or a more clear one". The wording is the orchestrator's choice, with the plural forms of each language
+- **Sent** to the worker of I-215, into #747 with the change of the entry before
+
+### 2026-12-26 14:46 — step 10d ended: partial
+- **Unit:** I-215
+- **Status:** done, #747 (cd9025cd) and #749 (e32e9738), each tree equal to its branch, 18 checks green. No migration. The two later words of the owner came after #747 had merged, so they are #749
+- **Deviation:** the admin's preview is not `inert` any more, since its fold could not be pressed; the preview in the cabinet stays `inert`, so its fold shows and does not open
+
+### 2026-12-26 14:46 — decision D0: wave 38 done; wave 39 next
+- **Worktrees:** the clearing of its five is handed to an agent; its report comes with the next entry
+
+### 2026-12-26 14:46 — decision D0: wave 39 started: I-205, 26.5, 26.6
+- **Units:** I-205, 26.5 and 26.6 (13 SP) now; 26.2, 26.3 and 26.4 (15 SP) after the reset of the 5-hour window at 17:30
+- **Gate:** GO, 6 of 6 fit by the estimate (5-hour 50.4%, weekly 7.2%). The orchestrator starts three: rows 35 to 38 cost about 5% of a window a point, so six would take about 140% and stop in the middle. The three translations come second, since the other three write the last texts that they translate
+
+### 2026-12-26 14:46 — step 10d started
+- **Unit:** I-205
+- **Executor:** session · **Worker:** `local_6b33e3b2-c53f-40e3-845f-321c0d29fced` (f6-r39-i-205) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+- **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:46 — step 10d started
+- **Unit:** 26.5
+- **Executor:** session · **Worker:** `local_cd8076e0-9e84-4989-b021-edfa658ca87b` (f6-r39-26-5) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+- **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:46 — step 10d started
+- **Unit:** 26.6
+- **Executor:** session · **Worker:** `local_f722f2e4-57fe-4209-b52c-fba247585ed7` (f6-r39-26-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+- **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
