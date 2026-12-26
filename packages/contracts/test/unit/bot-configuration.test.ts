@@ -649,7 +649,12 @@ describe('the rules of the wait for a post that is reviewed (task 24.4)', () => 
   })
 })
 
-describe('the language of a bot in French, German or Polish before task 26.7 (task 26.1)', () => {
+// Since task 26.7 the three are offered; the hiding of a language that is still being written is tried with them named in preview by hand
+describe('the language of a bot in a language that is in preview (task 26.1)', () => {
+  beforeEach(() => {
+    setPreviewLanguages(false, ['fr', 'de', 'pl'])
+  })
+
   afterEach(() => {
     setPreviewLanguages(false)
   })

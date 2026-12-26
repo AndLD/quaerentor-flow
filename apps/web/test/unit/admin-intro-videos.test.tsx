@@ -182,7 +182,8 @@ describe('the intro video in the admin area (I-166)', () => {
 
       expect(within(card).getByText('shows this video')).toBeInTheDocument()
       expect(within(card).getByText('shows “Reel”')).toBeInTheDocument()
-      expect(within(card).getByText('shows the picture')).toBeInTheDocument()
+      // Russian, French, German and Polish have no video of their own
+      expect(within(card).getAllByText('shows the picture')).toHaveLength(4)
       expect(within(card).queryByText(/Saving takes/)).toBeNull()
 
       fireEvent.click(within(card).getByRole('checkbox', { name: 'English' }))

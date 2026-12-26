@@ -102,7 +102,7 @@ describe('the guards of the pages', () => {
     mockCookies = { session: 'abc' }
     await expect(leaveIfSignedIn('uk', null)).rejects.toThrow('REDIRECT /en/app')
     await expect(leaveIfSignedIn('uk', '/admin')).rejects.toThrow('REDIRECT /en/admin')
-    reply = () => Promise.resolve(answer(200, { ...ann, language: 'de' }))
+    reply = () => Promise.resolve(answer(200, { ...ann, language: 'ja' }))
     await expect(leaveIfSignedIn('uk', null)).rejects.toThrow('REDIRECT /uk/app')
   })
 })

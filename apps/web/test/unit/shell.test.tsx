@@ -26,7 +26,7 @@ describe('the language switch', () => {
       within(select)
         .getAllByRole('option')
         .map((option) => option.textContent)
-    ).toEqual(['Українська', 'English', 'Русский'])
+    ).toEqual(['Українська', 'English', 'Русский', 'Français', 'Deutsch', 'Polski'])
     expect(select).toHaveValue('uk')
 
     fireEvent.change(select, { target: { value: 'en' } })

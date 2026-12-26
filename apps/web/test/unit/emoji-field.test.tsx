@@ -19,7 +19,14 @@ function Harness({ initial = '' }: { initial?: string }): React.JSX.Element {
 const input = (): HTMLInputElement => screen.getByRole('textbox', { name: 'Emoji' })
 
 async function openPicker(locale: WrittenLanguage, initial = ''): Promise<HTMLElement> {
-  const opener = { en: /Choose an emoji for/, uk: /Обрати емодзі для/, ru: /Выбрать эмодзи для/ }[locale]
+  const opener = {
+    en: /Choose an emoji for/,
+    uk: /Обрати емодзі для/,
+    ru: /Выбрать эмодзи для/,
+    fr: /Choisir un émoji pour/,
+    de: /Ein Emoji für .* wählen/,
+    pl: /Wybierz emoji dla pola/
+  }[locale]
   renderIn(locale, <Harness initial={initial} />)
   fireEvent.click(screen.getByRole('button', { name: opener }))
   const panel = screen.getByRole('dialog')

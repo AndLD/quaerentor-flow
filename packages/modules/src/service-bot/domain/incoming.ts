@@ -42,8 +42,6 @@ export interface ManagedBot {
 export const REPLY_LANGUAGES = ['uk', 'en', 'ru', 'fr', 'de', 'pl'] as const
 /** The language of the bot's replies: that of a person's Telegram (or account) when it is one that is offered, else English. */
 export type ReplyLanguage = (typeof REPLY_LANGUAGES)[number]
-/** The languages everyone is offered, which a caller that names none gets (the contracts' `OFFERED_LANGUAGES`). */
-const OFFERED_TO_EVERYONE: readonly ReplyLanguage[] = ['uk', 'en', 'ru']
 
 interface FromChat {
   readonly chatId: string
@@ -71,13 +69,13 @@ const COMMAND = /^\/(start|stop)(?:@\w+)?(?:\s+([A-Za-z0-9_-]{1,64}))?\s*$/
 /** The language of a Telegram `language_code` (`uk`, `ru-RU`, `fr`) or of an account's `language`, among the `offered` ones, else English. */
 export const replyLanguageOf = (
   code: string | undefined,
-  offered: readonly ReplyLanguage[] = OFFERED_TO_EVERYONE
+  offered: readonly ReplyLanguage[] = REPLY_LANGUAGES
 ): ReplyLanguage => offered.find((language) => code?.toLowerCase().startsWith(language) === true) ?? 'en'
 
 /** The update's id, to confirm it, and what it says; nothing for what the bot does not answer, such as a group's message. */
 export function incomingOf(
   payload: unknown,
-  offered: readonly ReplyLanguage[] = OFFERED_TO_EVERYONE
+  offered: readonly ReplyLanguage[] = REPLY_LANGUAGES
 ): { readonly id?: number; readonly said?: Incoming } {
   const parsed = update.safeParse(payload)
   if (!parsed.success) {

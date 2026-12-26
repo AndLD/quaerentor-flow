@@ -141,7 +141,7 @@ describe('what an answer of the model comes to', () => {
     })
 
     it("asks for the language where it is not offered yet, and takes the user's choice", () => {
-      setPreviewLanguages(false)
+      setPreviewLanguages(false, ['fr', 'de', 'pl'])
       const polish = { ...idea, sentence: 'rząd ogłosił nowe przepisy dla rodzin' }
       expect(outcomeOf({ ...answer, sentenceLanguage: 'pl' }, polish)).toEqual({ state: 'language' })
       expect(outcomeOf({ ...answer, sentenceLanguage: 'pl' }, { ...polish, language: 'en' })).toMatchObject({

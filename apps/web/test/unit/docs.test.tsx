@@ -181,11 +181,11 @@ describe('the pages of the documentation', () => {
 
   it('do not exist for an address that names no page or no language', async () => {
     await expect(DocumentationPage(props('en', 'nowhere'))).rejects.toThrow('NOT FOUND')
-    await expect(DocumentationPage(props('de', 'criteria'))).rejects.toThrow('NOT FOUND')
-    await expect(DocsIndexPage(props('de'))).rejects.toThrow('NOT FOUND')
+    await expect(DocumentationPage(props('ja', 'criteria'))).rejects.toThrow('NOT FOUND')
+    await expect(DocsIndexPage(props('ja'))).rejects.toThrow('NOT FOUND')
     expect(await pageMetadata(props('en', 'nowhere'))).toEqual({})
-    expect(await pageMetadata(props('de', 'criteria'))).toEqual({})
-    expect(await indexMetadata(props('de'))).toEqual({})
+    expect(await pageMetadata(props('ja', 'criteria'))).toEqual({})
+    expect(await indexMetadata(props('ja'))).toEqual({})
   })
 
   it('render a page given its content directly', () => {

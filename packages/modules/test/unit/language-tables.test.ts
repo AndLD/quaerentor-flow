@@ -67,30 +67,24 @@ describe.each(ALL)('every table by language, in %s (task 26.1)', (language) => {
 })
 
 describe('the languages of the replies of the bots, which a Telegram account names by its code (task 26.1)', () => {
-  it('are the three of everyone while the others are hidden: a person whose Telegram is in French is answered in English', () => {
-    expect(replyLanguageOf('fr-FR')).toBe('en')
-    expect(replyLanguageOf('pl')).toBe('en')
-    expect(replyLanguageOf('de-AT')).toBe('en')
+  it('are the six of everyone: a person whose Telegram is in French, German or Polish is answered in it, and one in a language we lack in English', () => {
+    expect(replyLanguageOf('fr-FR')).toBe('fr')
+    expect(replyLanguageOf('pl')).toBe('pl')
+    expect(replyLanguageOf('de-AT')).toBe('de')
     expect(replyLanguageOf('uk-UA')).toBe('uk')
+    expect(replyLanguageOf('ja')).toBe('en')
   })
 
-  it('include French, German and Polish where they are offered, and an account’s own language always', () => {
-    expect(replyLanguageOf('fr-FR', ALL as never)).toBe('fr')
-    expect(replyLanguageOf('de', ALL as never)).toBe('de')
-    expect(replyLanguageOf('PL', ALL as never)).toBe('pl')
-    expect(replyLanguageOf('pl', REPLY_LANGUAGES)).toBe('pl')
-    expect(replyLanguageOf('ja', ALL as never)).toBe('en')
-  })
-
-  it('are chosen for the updates by the list that the caller offers', () => {
+  it('leave a language out of the replies where a caller offers fewer, English then answering', () => {
     const message = {
       update_id: 1,
       message: { chat: { id: 5, type: 'private' }, from: { first_name: 'Ann', language_code: 'fr' }, text: '/stop' }
     }
-    expect(incomingOf(message)).toMatchObject({ said: { kind: 'stop', language: 'en' } })
-    expect(incomingOf(message, offeredLanguages())).toMatchObject({ said: { kind: 'stop', language: 'en' } })
-    expect(incomingOf(message, ALL as never)).toMatchObject({ said: { kind: 'stop', language: 'fr' } })
+    expect(incomingOf(message)).toMatchObject({ said: { kind: 'stop', language: 'fr' } })
+    expect(incomingOf(message, offeredLanguages())).toMatchObject({ said: { kind: 'stop', language: 'fr' } })
+    expect(incomingOf(message, ['uk', 'en', 'ru'])).toMatchObject({ said: { kind: 'stop', language: 'en' } })
     expect(botUpdateOf({ update_id: 2 }, ALL as never)).toEqual({ id: 2 })
+    expect(replyLanguageOf('pl', REPLY_LANGUAGES)).toBe('pl')
   })
 })
 
@@ -102,9 +96,9 @@ describe('the titles of the emails (task 26.1)', () => {
   })
 
   it('are chosen for an account’s language when the emails know it, else English', () => {
-    expect(EMAIL_LANGUAGES.map((known) => emailLanguageOf(known))).toEqual(['uk', 'en', 'ru', 'en', 'en', 'en'])
-    setPreviewLanguages(true)
     expect(EMAIL_LANGUAGES.map((known) => emailLanguageOf(known))).toEqual([...EMAIL_LANGUAGES])
+    setPreviewLanguages(false, ['fr', 'de', 'pl'])
+    expect(EMAIL_LANGUAGES.map((known) => emailLanguageOf(known))).toEqual(['uk', 'en', 'ru', 'en', 'en', 'en'])
     setPreviewLanguages(false)
     expect(emailLanguageOf('ja')).toBe('en')
     expect(emailLanguageOf('')).toBe('en')

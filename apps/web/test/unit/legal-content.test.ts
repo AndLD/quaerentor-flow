@@ -8,7 +8,10 @@ const textOf = (document: (typeof LEGAL_DOCUMENTS)[number], locale: (typeof WRIT
 const WORDS = {
   uk: { switzerland: /Швейцарії/, paidProject: /платного проєкту/ },
   en: { switzerland: /Switzerland/, paidProject: /paid project/ },
-  ru: { switzerland: /Швейцарии/, paidProject: /платного проекта/ }
+  ru: { switzerland: /Швейцарии/, paidProject: /платного проекта/ },
+  fr: { switzerland: /Suisse/, paidProject: /projet payant/ },
+  de: { switzerland: /Schweiz/, paidProject: /bezahlten Projekts/ },
+  pl: { switzerland: /Szwajcarii/, paidProject: /płatnego projektu/ }
 } as const
 
 describe('the texts of the legal pages', () => {

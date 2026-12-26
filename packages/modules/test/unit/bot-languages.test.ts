@@ -24,21 +24,25 @@ describe('the language of the replies of the bots (I-91)', () => {
     ['ru', 'ru'],
     ['ru-RU', 'ru'],
     ['en', 'en'],
-    ['de', 'en'],
+    ['de', 'de'],
+    ['ja', 'en'],
     [undefined, 'en']
   ])('reads %s of Telegram or of an account as %s', (code, language) => {
     expect(replyLanguageOf(code)).toBe(language)
   })
 
-  it('has the languages of the contracts, and no other, and offers three of the six to everyone (task 26.1)', () => {
+  it('has the languages of the contracts, and no other, and offers all six to everyone (tasks 26.1 and 26.7)', () => {
     expect(Object.values(BOT_LANGUAGE).sort()).toEqual(['de', 'en', 'fr', 'pl', 'ru', 'uk'])
-    expect(offeredLanguages()).toEqual(['uk', 'en', 'ru'])
+    expect(offeredLanguages()).toEqual(['uk', 'en', 'ru', 'fr', 'de', 'pl'])
   })
 
   it.each([
     ['uk', 'uk'],
     ['ru', 'ru'],
-    ['fr', 'en']
+    ['fr', 'fr'],
+    ['de-AT', 'de'],
+    ['pl', 'pl'],
+    ['ja', 'en']
   ])('answers the service bot in the language_code %s with %s', (code, language) => {
     const message = (text: string): object => ({
       update_id: 1,
@@ -58,7 +62,8 @@ describe('the language of the replies of the bots (I-91)', () => {
   it.each([
     ['uk', 'uk'],
     ['ru', 'ru'],
-    ['fr', 'en']
+    ['fr', 'fr'],
+    ['ja', 'en']
   ])('answers the connecting bot in the language_code %s with %s', (code, language) => {
     const said = botUpdateOf({
       update_id: 3,

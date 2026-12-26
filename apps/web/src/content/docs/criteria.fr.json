@@ -35,7 +35,7 @@
       ],
       "items": [
         "Google News cherche dans les actualités par titres et n’a besoin d’aucune clé.",
-        "La recherche sur le web (Tavily) cherche sur tout le web et exige votre propre clé Tavily dans « Clés d’API ». Sans elle, la page dit que la clé est nécessaire.",
+        "Recherche sur le web (Tavily) cherche sur tout le web et exige votre propre clé Tavily dans « Clés d’API ». Sans elle, la page dit que la clé est nécessaire.",
         "Les flux de médias lisent les flux du bot et gardent ce qui correspond à ses requêtes."
       ]
     },
