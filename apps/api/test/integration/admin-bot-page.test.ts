@@ -14,6 +14,7 @@ import { createTestDatabase } from './support/test-database.js'
 
 interface Topic {
   id: string
+  name: string
   note?: string
   itemLimit?: number
   fixedItems?: unknown[]
@@ -37,6 +38,7 @@ const topics = owner.topics
     note: `a note of ${topic.id} for the model`,
     itemLimit: topic.id === 'economy' ? 5 : 3
   }))
+const topicNames = topics.map(({ name }) => name)
 const include = owner.include.filter((words) => ids.includes(words.topicId))
 const configuration = {
   ...owner,
@@ -138,8 +140,8 @@ describe("the API's page of a bot in the admin area", () => {
     expect(bot).toMatchObject({ id: botId, name: 'News', owner: { id: ANN.id } })
     expect(shown).toEqual({
       topics: [
-        { name: expect.any(String), itemLimit: 5 },
-        { name: expect.any(String), itemLimit: 3 }
+        { name: topicNames[0], itemLimit: 5 },
+        { name: topicNames[1], itemLimit: 3 }
       ],
       tags: ['energy-news'],
       channels: ['@owner_channel'],
@@ -162,7 +164,7 @@ describe("the API's page of a bot in the admin area", () => {
       'bank.gov.ua',
       'NBUStatService',
       ...include.flatMap(({ queries }) => queries),
-      ...topics.map(({ note }) => note ?? ''),
+      ...topics.map(({ note }) => note),
       owner.description,
       ...owner.languageNotes
     ]) {
