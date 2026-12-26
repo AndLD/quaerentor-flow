@@ -25,7 +25,7 @@ function setUp(stored: AuditRecord[] = []): { log: AuditLog; added: NewAuditEntr
         return Promise.resolve()
       },
       page: (_filter, size) => Promise.resolve(stored.slice(0, size)),
-      between: () => Promise.resolve([])
+      between: (_actions, _from, _to, size) => Promise.resolve(stored.slice(0, size))
     },
     { now: () => now },
     () => 'new-id'
@@ -34,6 +34,13 @@ function setUp(stored: AuditRecord[] = []): { log: AuditLog; added: NewAuditEntr
 }
 
 describe('the audit log', () => {
+  it('reads the entries of some actions between two moments, by the page size unless a size is given (I-205)', async () => {
+    const { log } = setUp(Array.from({ length: AUDIT_PAGE_SIZE + 5 }, (_, index) => record(index)))
+
+    expect(await log.between([AUDIT_ACTION.BotSourceSwitch], now, now)).toHaveLength(AUDIT_PAGE_SIZE)
+    expect(await log.between([AUDIT_ACTION.BotSourceSwitch], now, now, 3)).toHaveLength(3)
+  })
+
   it('keeps an action with the moment and no change when none is given', async () => {
     const { log, added } = setUp()
     const action: AuditedAction = {

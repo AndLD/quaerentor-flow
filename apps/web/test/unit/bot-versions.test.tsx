@@ -333,6 +333,34 @@ describe('the words of the history (I-204)', () => {
 })
 
 describe('the history in the admin area (I-205)', () => {
+  it('names an admin whose account is erased by their id', () => {
+    renderIn(
+      'en',
+      <VersionList
+        inAdminArea
+        page={{
+          next: null,
+          versions: [
+            {
+              version: 2,
+              at,
+              maker: VERSION_MAKER.Admin,
+              first: false,
+              areas: [],
+              unreadable: false,
+              admin: { id: '00000000-0000-4000-8000-0000000000ad', email: null }
+            }
+          ]
+        }}
+        timeZone="Europe/Kyiv"
+        versionHref={(version) => `/admin/bots/${BOT_ID}/versions/${String(version)}`}
+        olderHref={(after) => `/admin/bots/${BOT_ID}/versions?after=${String(after)}`}
+      />
+    )
+
+    expect(screen.getByRole('link', { name: '00000000-0000-4000-8000-0000000000ad' })).toBeInTheDocument()
+  })
+
   const ADMIN = '00000000-0000-4000-8000-0000000000ad'
   const named = { id: ADMIN, email: 'ann-admin@example.com' }
   const adminPage = {
