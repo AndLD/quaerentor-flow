@@ -2255,7 +2255,7 @@
         "rejected": "Ein Admin hat Ihre letzte Aktualisierung abgelehnt: {reason}. Was alle sehen, hat sich nicht geändert.",
         "differs": "Der Bot, wie er jetzt gespeichert ist, unterscheidet sich von dem, was die Bibliothek zeigt, in:",
         "upToDate": "Die Bibliothek zeigt den Bot, wie er jetzt gespeichert ist.",
-        "hiddenRuns": "{count, plural, one {# Beitrag} other {# Beiträge}} des Bots seit der Veröffentlichung {count, plural, one {wird} other {werden}} nicht angezeigt, weil {count, plural, one {er} other {sie}} mit Einstellungen erstellt wurde{count, plural, one {} other {n}}, die nicht in der Bibliothek sind. Sie werden angezeigt, nachdem Sie den Bot aktualisiert haben.",
+        "hiddenRuns": "{count, plural, one {# Beitrag des Bots seit der Veröffentlichung wird nicht angezeigt, weil er} other {# Beiträge des Bots seit der Veröffentlichung werden nicht angezeigt, weil sie}} mit Einstellungen erstellt {count, plural, one {wurde} other {wurden}}, die nicht in der Bibliothek sind. Nach der Aktualisierung des Bots {count, plural, one {wird er} other {werden sie}} angezeigt.",
         "automaticOff": "Diese Änderung ist eine automatische: neue Quellen, die die Läufe des Bots gefunden haben. Das automatische Aktualisieren ist aus, daher zeigt die Bibliothek den Bot, wie er war, und die nach dieser Änderung erstellten Beiträge werden dort nicht angezeigt, bis Sie den Bot aktualisieren.",
         "automaticOn": "Diese Änderung ist eine automatische: neue Quellen, die die Läufe des Bots gefunden haben. Die Bibliothek übernimmt sie von selbst, ohne Prüfung: Eine Aktualisierung, die der Bot selbst vornimmt, ist sofort öffentlich, während ein Admin die Aktualisierungen liest, die Sie auslösen.",
         "handWaits": "Das automatische Aktualisieren ist an, aber eine Änderung von Ihnen wartet auf den Button, und neue Quellen, die der Bot gefunden hat, warten mit ihr: Sie erreichen alle die Bibliothek, wenn Sie den Bot aktualisieren.",
@@ -2276,5 +2276,1228 @@
       "sources": "Seine Suche ist Google News und die Quellen, die die Bibliothek mit ihm zeigte, jede, die ihr Autor nicht als privat markiert hat, von einem Admin freigegeben oder nicht; die Adresse jeder anderen Quelle wurde nicht gezeigt, daher wurde sie nicht kopiert.",
       "go": "Sagen Sie, wohin seine Beiträge gehen"
     }
+  },
+  "Waiting": {
+    "title": "Sie stehen auf der Warteliste",
+    "lead": "Ihr Konto ist angelegt und wartet darauf, dass ein Admin es einlässt.",
+    "next": "Wenn ein Admin es freigibt, melden Sie sich erneut an, und Ihr persönlicher Bereich öffnet sich."
+  },
+  "Maintenance": {
+    "title": "Wartung läuft",
+    "lead": "An dem Dienst wird gearbeitet, daher ist die Website für kurze Zeit geschlossen. Bitte kommen Sie bald wieder.",
+    "until": "Voraussichtliches Ende gegen {time}.",
+    "noEnd": "Wir wissen noch nicht, wann sie endet.",
+    "admins": "Administratoren: anmelden",
+    "utc": "{time} UTC",
+    "noneTitle": "Es gibt gerade keine Wartung",
+    "noneLead": "Die Website funktioniert wie gewohnt.",
+    "home": "Die Startseite öffnen"
+  },
+  "Google": {
+    "continue": "Weiter mit Google",
+    "or": "oder"
+  },
+  "Security": {
+    "title": "Sicherheit",
+    "working": "Wird ausgeführt …",
+    "cancel": "Abbrechen",
+    "yourPassword": "Ihr Passwort",
+    "methods": {
+      "title": "Arten der Anmeldung",
+      "lead": "Eine davon bleibt immer eingeschaltet.",
+      "password": "Passwort",
+      "hasPassword": "Sie können sich mit Ihrer E-Mail-Adresse und Ihrem Passwort anmelden.",
+      "noPassword": "Ihr Konto hat noch kein Passwort. Fügen Sie eines hinzu, um sich auch ohne Google anzumelden. Ihre anderen Geräte werden abgemeldet.",
+      "confirmFirst": "Melden Sie sich zuerst erneut mit Ihrem Google-Konto an, damit wir wissen, dass Sie es sind.",
+      "confirmGoogle": "Mit Google bestätigen",
+      "googleConfirmed": "Bestätigt. Fügen Sie das Passwort innerhalb weniger Minuten hinzu.",
+      "notConfirmed": "Das ist nicht das Google-Konto, mit dem Sie sich hier anmelden. Wählen Sie dasselbe.",
+      "confirmFailed": "Google hat nicht bestätigt, dass Sie es sind. Versuchen Sie es erneut.",
+      "newPassword": "Neues Passwort",
+      "addPassword": "Passwort hinzufügen",
+      "passwordAdded": "Das Passwort ist hinzugefügt. Sie können sich jetzt damit anmelden.",
+      "isLinked": "Google ist verknüpft: Es meldet Sie an.",
+      "notLinked": "Google ist nicht verknüpft.",
+      "linkGoogle": "Google verknüpfen",
+      "unlinkGoogle": "Google trennen",
+      "unlinkHint": "Ihre anderen Geräte werden abgemeldet.",
+      "onlyGoogle": "Google ist jetzt Ihr einziger Zugang. Fügen Sie ein Passwort hinzu, um es zu trennen.",
+      "googleLinked": "Google ist verknüpft.",
+      "googleUnlinked": "Google ist getrennt. Melden Sie sich ab jetzt mit Ihrem Passwort an.",
+      "otherAccount": "Dieses Google-Konto hat eine andere E-Mail-Adresse oder gehört einem anderen Nutzer. Wählen Sie das mit der E-Mail-Adresse dieses Kontos.",
+      "linkFailed": "Google wurde nicht verknüpft. Versuchen Sie es erneut."
+    },
+    "authenticator": {
+      "title": "Authenticator-App",
+      "lead": "Ein zweiter Schritt bei der Anmeldung mit Ihrem Passwort: ein Code aus einer App auf Ihrem Telefon. Eine Anmeldung mit Google verlangt ihn nicht.",
+      "needsPassword": "Sie funktioniert mit einem Passwort. Fügen Sie oben zuerst eines hinzu.",
+      "isOn": "Der zweite Schritt ist an.",
+      "isOff": "Der zweite Schritt ist aus.",
+      "turnOn": "Die App einrichten",
+      "turnOff": "Den zweiten Schritt ausschalten",
+      "scan": "Scannen Sie diesen Code mit einer Authenticator-App, etwa Google Authenticator oder 1Password.",
+      "qr": "QR-Code für die Authenticator-App",
+      "byHand": "Oder geben Sie diesen Schlüssel von Hand ein:",
+      "confirm": "Den zweiten Schritt einschalten",
+      "done": {
+        "on": "Fertig. Die nächste Anmeldung mit Ihrem Passwort verlangt einen Code. Behalten Sie die App: Sie brauchen sie, um hineinzukommen.",
+        "off": "Fertig. Ihr Passwort allein meldet Sie an."
+      }
+    },
+    "sessions": {
+      "title": "Wo Sie angemeldet sind",
+      "lead": "Wenn Sie ein Gerät nicht kennen, melden Sie es ab und ändern Sie Ihr Passwort.",
+      "current": "Dieses Gerät",
+      "unknownDevice": "Unbekanntes Gerät",
+      "lastUsed": "Zuletzt verwendet {when}",
+      "signedIn": "Angemeldet {when}",
+      "end": "Abmelden",
+      "endOf": "Abmelden: {device}",
+      "endAll": "Überall abmelden"
+    },
+    "saved": "Gespeichert.",
+    "email": {
+      "title": "E-Mail-Adresse",
+      "current": "Ihre E-Mail-Adresse: {email}",
+      "newLabel": "Neue E-Mail-Adresse",
+      "submit": "Code senden",
+      "sent": "Ein Code ist unterwegs an {email}. Geben Sie ihn ein, um die neue Adresse zu bestätigen.",
+      "confirm": "Die neue E-Mail-Adresse bestätigen",
+      "confirming": "Wird bestätigt …",
+      "another": "Eine andere E-Mail-Adresse verwenden",
+      "passwordLabel": "Ihr Passwort",
+      "passwordHint": "Eine neue E-Mail-Adresse übernimmt die Codes des Kontos, daher wird das Passwort verlangt."
+    },
+    "password": {
+      "title": "Passwort",
+      "currentLabel": "Aktuelles Passwort",
+      "newLabel": "Neues Passwort",
+      "submit": "Passwort ändern"
+    },
+    "passwordless": {
+      "title": "E-Mail-Adresse und Passwort",
+      "text": "Sie melden sich mit Google an, und Ihre E-Mail-Adresse stammt von dort. Um die E-Mail-Adresse hier zu ändern, fügen Sie zuerst oben ein Passwort hinzu."
+    }
+  },
+  "Deletion": {
+    "title": "Ihr Konto wird gelöscht",
+    "lead": "Seine Daten werden am {date} gelöscht.",
+    "text": "Ihre Bots sind angehalten, und nichts läuft. Die bereits veröffentlichten Beiträge bleiben in ihren Kanälen. Bis dahin können Sie Ihre Daten herunterladen oder das Konto behalten.",
+    "export": "Meine Daten herunterladen",
+    "keep": "Mein Konto behalten",
+    "keeping": "Wird behalten …",
+    "paused": "Wenn Sie es behalten, bleiben Ihre Bots angehalten, bis Sie sie fortsetzen."
+  },
+  "Keys": {
+    "serviceKeys": {
+      "title": "Ihre Bots arbeiten mit den Schlüsseln des Dienstes",
+      "lead": "Sie brauchen keinen eigenen Schlüssel: Ihre Bots verwenden die Schlüssel des Dienstes. Hier wird nichts von Ihnen verlangt.",
+      "saved": "Ein Schlüssel, den Sie gespeichert haben, bleibt gespeichert und wird nicht verwendet, solange Ihre Bots mit den Schlüsseln des Dienstes arbeiten. Jeder solche Schlüssel steht unten in der Liste, und Sie können ihn löschen."
+    },
+    "title": "API-Schlüssel",
+    "back": "Zurück zum persönlichen Bereich",
+    "lead": "Ihre Bots suchen und schreiben mit Ihren eigenen Schlüsseln. Ein Schlüssel wird bei seinem Anbieter geprüft, verschlüsselt aufbewahrt und nie wieder angezeigt.",
+    "about": {
+      "gemini": "Das Sprachmodell, das auswählt, was in die Beiträge kommt, und sie schreibt. Jeder Bot braucht es.",
+      "tavily": "Eine Websuche. Ein Bot braucht sie nur, wenn er mit Tavily sucht."
+    },
+    "none": "Noch kein Schlüssel.",
+    "kept": "Schlüssel gesetzt, endet auf {hint}",
+    "state": {
+      "unchecked": "Noch nicht geprüft.",
+      "valid": "Er hat bei der letzten Verwendung funktioniert.",
+      "invalid": "Der Anbieter lehnt diesen Schlüssel ab. Ersetzen Sie ihn.",
+      "quota_used_up": "Sein Kontingent ist aufgebraucht. Warten Sie, bis der Anbieter es erneuert, oder verwenden Sie einen anderen Schlüssel."
+    },
+    "make": "Einen Schlüssel bei {name} erstellen",
+    "key": "Schlüssel von {name}",
+    "newKey": "Neuer Schlüssel von {name}",
+    "keyError": "Kopieren Sie den ganzen Schlüssel: mindestens 16 Zeichen und kein Leerzeichen.",
+    "save": "Den Schlüssel von {name} prüfen und speichern",
+    "checking": "Der Schlüssel wird geprüft …",
+    "saved": "Der Schlüssel ist gespeichert.",
+    "delete": {
+      "button": "Den Schlüssel von {name} löschen",
+      "confirm": "Den Schlüssel von {name} löschen? Läufe, die ihn brauchen, schlagen fehl, bis Sie einen anderen hinzufügen.",
+      "yes": "Ja, löschen",
+      "no": "Behalten",
+      "working": "Wird gelöscht …"
+    },
+    "ownedBy": "Diese Bots verwenden einen eigenen Schlüssel und nicht diesen:",
+    "notes": {
+      "title": "Welche Schlüssel verwendet werden",
+      "several": "Bei mehreren Bots ist ein eigener Schlüssel für jeden Bot die übliche Wahl: Jeder Bot hat dann sein eigenes Kontingent, die Nutzung eines Bots stoppt die anderen nicht, und Sie sehen, welcher Bot was verbraucht.",
+      "few": "Ein Schlüssel für das Konto ist einfacher bei einem Bot oder bei wenigen, die selten laufen.",
+      "project": "Gemini zählt seine Limits pro Projekt, nicht pro Schlüssel, daher teilen zwei Schlüssel eines Projekts ein Kontingent.",
+      "origin": "Die Schlüssel müssen nicht aus einem Konto stammen: Jeder Bot kann einen Schlüssel aus einem beliebigen Konto oder Projekt von Ihnen haben.",
+      "terms": "Jeder Anbieter hat seine eigenen Limits und Bedingungen.",
+      "read": "Lesen:",
+      "termsOf": "Bedingungen von {name}"
+    },
+    "bot": {
+      "uses": {
+        "lead": "Ein Bot verwendet den eigenen Schlüssel eines Anbieters, wenn er einen hat, sonst den Schlüssel des Kontos.",
+        "own": "Dieser Bot verwendet seinen eigenen Schlüssel.",
+        "account": "Kein eigener Schlüssel: Dieser Bot verwendet den Schlüssel des Kontos, der auf {hint} endet.",
+        "none": {
+          "gemini": "Kein eigener Schlüssel und keiner für das Konto. Der Bot kann nicht laufen, bis Sie hier oder auf der Seite des Kontos einen hinzufügen.",
+          "tavily": "Kein eigener Schlüssel und keiner für das Konto. Die Tavily-Quellen des Bots schlagen fehl, bis Sie hier oder auf der Seite des Kontos einen hinzufügen."
+        }
+      },
+      "kept": "Eigener Schlüssel gesetzt, endet auf {hint}",
+      "state": {
+        "unchecked": "Noch nicht geprüft.",
+        "valid": "Er hat bei der letzten Verwendung funktioniert.",
+        "invalid": "Der Anbieter lehnt diesen Schlüssel ab. Die Läufe dieses Bots schlagen fehl, bis Sie ihn ersetzen; der Schlüssel des Kontos wird nicht stattdessen verwendet.",
+        "quota_used_up": "Sein Kontingent ist aufgebraucht. Die Läufe dieses Bots schlagen fehl, bis der Anbieter es erneuert oder Sie den Schlüssel ersetzen; der Schlüssel des Kontos wird nicht stattdessen verwendet."
+      },
+      "toAccount": "Die Schlüssel des Kontos",
+      "make": "Einen Schlüssel bei {name} erstellen",
+      "delete": {
+        "button": "Den eigenen Schlüssel von {name} löschen",
+        "confirm": "Den eigenen Schlüssel von {name} dieses Bots löschen? Seine Läufe verwenden dann den Schlüssel von {name} des Kontos, falls es einen gibt.",
+        "yes": "Ja, löschen",
+        "no": "Behalten",
+        "working": "Wird gelöscht …"
+      }
+    }
+  },
+  "BotVersions": {
+    "title": "Versionen der Einstellungen",
+    "lead": "Jede Änderung des Bots, die neueste zuerst: was sich darin geändert hat und ob die Änderung automatisch war.",
+    "back": "Zurück zu {name}",
+    "version": "Version {version}",
+    "first": "Die erste Version des Bots.",
+    "changed": "Geändert: {areas}",
+    "nothingTold": "In den Einstellungen hat sich nichts geändert, was diese Seite sagen kann.",
+    "unreadable": "Diese Version oder die davor kann von dieser Version des Dienstes nicht gelesen werden, daher wird nicht gesagt, was sich darin geändert hat.",
+    "older": "Ältere Versionen",
+    "open": "Was sich geändert hat",
+    "makerUser": "Von Ihnen erstellt",
+    "makerAdmin": "Von einem Admin erstellt",
+    "makerService": "Automatisch erstellt",
+    "makerUnknown": "Wer sie erstellt hat, ist nicht bekannt: Sie stammt aus der Zeit, bevor der Verlauf geführt wurde",
+    "detailLead": "{when}",
+    "detailFirst": "Das ist die erste Version des Bots: Es gibt davor nichts zum Vergleichen.",
+    "before": "Vorher",
+    "after": "Nachher",
+    "none": "nichts",
+    "reordered": "Dieselben Zeilen in anderer Reihenfolge.",
+    "noLines": "Diese Stelle hat sich geändert, und ihre Einzelheiten werden nicht aufbewahrt.",
+    "more": "Mehr hat sich geändert, als die Zeile sagt: Die Werte von Abfragen werden nie angezeigt.",
+    "private": "private Quelle",
+    "toList": "Alle Versionen",
+    "previous": "Die Version davor: {version}",
+    "sitesTitle": "Seiten",
+    "sitesAdded": "Hinzugefügte Seiten",
+    "sitesRemoved": "Entfernte Seiten",
+    "sitesRun": "Der Lauf, der sie gefunden hat",
+    "sitesUnknown": "Diese Version wurde erstellt, bevor die Seiten in den Versionen aufbewahrt wurden, daher wird nicht gesagt, welche Seiten sie hinzugefügt oder entfernt hat.",
+    "automaticLead": "Der Dienst hat diese Version von selbst erstellt, weil seine Läufe Seiten gefunden haben.",
+    "list": {
+      "title": "Die Versionen"
+    },
+    "area": {
+      "name": "der Name",
+      "profile": "die öffentliche Seite",
+      "tags": "die Tags",
+      "gathers": "was der Bot sammelt",
+      "language": "die Sprache",
+      "topics": "die Themen",
+      "words": "die Wörter und Suchanfragen",
+      "exclusions": "die Ausschlüsse",
+      "notes": "die Hinweise an das Modell",
+      "schedule": "der Zeitplan",
+      "limits": "die Limits",
+      "requests": "die Datenabfragen",
+      "sources": "die Quellen",
+      "channels": "die Kanäle",
+      "templates": "die Beitragsvorlagen",
+      "review": "die Prüfung vor der Veröffentlichung",
+      "other": "weitere Einstellungen"
+    },
+    "item": {
+      "description": "{value}",
+      "language": "Sprache: {value}",
+      "tag": "Tag: {value}",
+      "topic": "Thema: {value}",
+      "topicLimit": "Limit eines Themas: {value}",
+      "words": "Wörter, {value}",
+      "queries": "Suchanfragen, {value}",
+      "exclude": "Ausgelassen, {value}",
+      "note": "Notiz: {value}",
+      "time": "Läuft um {value}",
+      "timeZone": "Zeitzone: {value}",
+      "itemLimit": "Höchstens {value} Funde in einem Beitrag",
+      "lookBackHours": "Blickt {value} Stunden zurück",
+      "retentionOn": "Beiträge werden nach {value} Tagen gelöscht",
+      "retentionOff": "Beiträge werden aufbewahrt",
+      "fixedSearch": "Fester Fund aus einer Suche, {value}",
+      "fixedApi": "Fester Fund aus einer Abfrage, {value}",
+      "request": "Abfrage, {value}",
+      "requestQuery": "Parameter der Abfrage (nur ihre Namen werden angezeigt), {value}",
+      "requestHeaders": "Header (nur ihre Namen werden angezeigt), {value}",
+      "requestBody": "Felder des Bodys (nur ihre Namen werden angezeigt), {value}",
+      "requestSecret": "Verwendet ein Geheimnis, {value}",
+      "sourceOn": "Quelle an: {value}",
+      "sourceOff": "Quelle aus: {value}",
+      "feed": "Feed: {value}",
+      "blocked": "Gesperrte Seite: {value}",
+      "leaveOutRussiaOn": "Lässt die Medien Russlands aus",
+      "leaveOutRussiaOff": "Lässt die Medien Russlands nicht aus",
+      "outletsMinKeptRuns": "Ein Medium wird nach {value} Läufen hinzugefügt, die seine Funde behalten haben",
+      "outletsMaxAdded": "Es werden höchstens {value} Medien hinzugefügt",
+      "outletsFindFeedsOn": "Sucht nach den Feeds der Medien",
+      "outletsFindFeedsOff": "Sucht nicht nach den Feeds der Medien",
+      "neverAdd": "Wird nie als Medium hinzugefügt: {value}",
+      "channelLive": "Kanal {value}, live",
+      "channelTest": "Kanal {value}, Test",
+      "channelOff": "Kanal {value}, aus",
+      "digestLive": "Digest in einem privaten Chat, live",
+      "digestTest": "Digest in einem privaten Chat, Test",
+      "digestOff": "Digest in einem privaten Chat, aus",
+      "template": "Beitragsvorlage, {value}",
+      "keptTemplate": "Für einen neuen Kanal aufbewahrte Vorlage, {value}",
+      "reviewOn": "Ein Beitrag wartet darauf, dass sein Nutzer ihn veröffentlicht",
+      "reviewOff": "Ein Beitrag wird sofort veröffentlicht",
+      "reviewWait": "Ein Beitrag wartet {value} Stunden",
+      "reviewWaitNoExpiry": "Ein Beitrag wartet ohne Ende; eine Erinnerung nach {value} Stunden",
+      "reviewAtEnd": "Am Ende der Wartezeit: {value}",
+      "reviewFreeItemsOn": "Ein Beitrag, der nicht veröffentlicht wird, gibt seine Funde frei",
+      "reviewFreeItemsOff": "Ein Beitrag, der nicht veröffentlicht wird, behält seine Funde"
+    },
+    "code": {
+      "atEnd": {
+        "drop": "der Beitrag wird verworfen",
+        "publish": "der Beitrag wird veröffentlicht"
+      }
+    },
+    "makerAdminNamed": "Von einem Admin erstellt:",
+    "makerAdminUnnamed": "Von einem Admin erstellt (das Auditprotokoll sagt nicht, von welchem)",
+    "privateHidden": "Eine Quelle, die ihr Nutzer privat hält: Ihre Adresse wird nicht angezeigt"
+  },
+  "Runs": {
+    "title": "Läufe und Beiträge",
+    "run": "Lauf",
+    "toRuns": "Alle Läufe",
+    "back": "Zurück zu {name}",
+    "list": {
+      "title": "Seine Läufe",
+      "lead": "Die neuesten 50 Läufe, jeweils mit dem, was aus dem wurde, was er gefunden hat, und seinen Beiträgen."
+    },
+    "trigger": {
+      "scheduled": "Geplant",
+      "manual": "Jetzt ausgeführt",
+      "preview": "Vorschau",
+      "test": "Testlauf",
+      "admin": "Lauf eines Admins",
+      "channel_test": "Testbeitrag in einen Kanal"
+    },
+    "skipped": {
+      "limit": "Die Läufe von 24 Stunden waren aufgebraucht",
+      "running": "Ein anderer Lauf des Bots war noch nicht beendet",
+      "paused": "Der Bot war angehalten",
+      "topic": "Der Testlauf bedient kein Thema des Bots",
+      "judgements": "Die Themen konnten nicht geprüft werden: Die heutigen Prüfungen sind aufgebraucht",
+      "provider": "Der Anbieter des Modells hat nach seinen eigenen Regeln abgelehnt, was dieser Lauf gesendet hat",
+      "closed": "Der Testmodus wurde für Ihr Konto geschlossen"
+    },
+    "facts": {
+      "title": "Wie es lief",
+      "result": "Ergebnis",
+      "started": "Begonnen",
+      "skipped": "Warum er nicht gestartet ist",
+      "window": "Veröffentlicht zwischen",
+      "between": "{from} bis {to}",
+      "failed": "{stage}: {error}",
+      "inProgress": "Der Lauf läuft noch. Diese Seite aktualisiert sich selbst.",
+      "review": {
+        "title": "Prüfung",
+        "text": "Sein Text",
+        "waiting": "Wartet auf die Prüfung bis {until}",
+        "waitsUntil": "Wartet auf Ihre Prüfung bis {until}",
+        "published": "{who, select, you {Sie haben den Beitrag} other {Der Nutzer des Bots hat den Beitrag}} {when} veröffentlicht",
+        "discarded": "{who, select, you {Sie haben den Beitrag} other {Der Nutzer des Bots hat den Beitrag}} {when} verworfen",
+        "expired": "Nicht rechtzeitig geprüft: Der Beitrag wurde verworfen und nie veröffentlicht",
+        "edited": "Vor der Veröffentlichung geändert",
+        "unchanged": "So veröffentlicht, wie er geschrieben wurde",
+        "publishedAtEnd": "Am Ende seiner Wartezeit von selbst veröffentlicht, nicht von einer Person",
+        "waitsNoEnd": "Wartet ohne Frist auf Ihre Prüfung"
+      }
+    },
+    "stage": {
+      "search": "Suche",
+      "writing": "Schreiben",
+      "publishing": "Veröffentlichen"
+    },
+    "stageState": {
+      "waiting": "Nicht gestartet",
+      "running": "Läuft",
+      "done": "Fertig",
+      "failed": "Fehlgeschlagen"
+    },
+    "posts": {
+      "title": "Beiträge",
+      "lead": "Der Beitrag jedes Kanals, so wie der Kanal ihn bekommen hat.",
+      "none": "Dieser Lauf hat keinen Beitrag geschrieben.",
+      "state": {
+        "pending": "Noch nicht gesendet",
+        "delivered": "Gesendet",
+        "partly": "Teilweise gesendet",
+        "failed": "Hat den Kanal nicht erreicht",
+        "deleted": "Zurückgenommen"
+      },
+      "sentAt": "Gesendet {when}",
+      "deletedAt": "Zurückgenommen {when}",
+      "unsent": "Diese Nachricht wurde nicht gesendet.",
+      "unknown": "Telegram hat nicht rechtzeitig geantwortet: Diese Nachricht ist möglicherweise hinausgegangen, daher wird sie nie erneut gesendet.",
+      "resend": "Erneut senden",
+      "reached": "Nachrichten, die den Kanal erreicht haben: {sent} von {total}.",
+      "restSoon": "Der Dienst sendet den Rest in wenigen Minuten von selbst.",
+      "restHeld": "Der Dienst sendet den Rest nicht von selbst, da eine Nachricht keine Antwort bekam: Sehen Sie im Kanal nach und senden Sie dann den Rest.",
+      "resendRest": "Den Rest senden",
+      "takeDown": "Den Beitrag zurücknehmen",
+      "confirm": "Den Beitrag aus jedem Kanal löschen? Das lässt sich nicht rückgängig machen.",
+      "yes": "Ja, zurücknehmen",
+      "no": "Behalten",
+      "working": "Wird ausgeführt …",
+      "asked": {
+        "resend": "Das erneute Senden ist angefordert. Was daraus wurde, steht in den Benachrichtigungen. Diese Seite aktualisiert sich eine Weile selbst.",
+        "takeDown": "Das Zurücknehmen ist angefordert. Was daraus wurde, steht in den Benachrichtigungen. Diese Seite aktualisiert sich eine Weile selbst."
+      },
+      "previewLead": "Der Beitrag, den jeder Kanal bekäme. Eine Vorschau sendet nichts.",
+      "previewed": "Nicht gesendet: eine Vorschau",
+      "testLead": "Der Beitrag Ihres Testlaufs. Er wird in keinen Kanal gesendet.",
+      "previewedTest": "In keinen Kanal gesendet: ein Testlauf",
+      "testPost": "Testbeitrag",
+      "digest": "Ihr privater Chat",
+      "digestHours": "Dieser Beitrag kann nach dem Senden 48 Stunden lang zurückgenommen werden: Telegram erlaubt einem Bot nicht, eine Nachricht in einem privaten Chat länger zu löschen.",
+      "inNoChannel": {
+        "discarded": "Verworfen: Er ist in keinem Kanal",
+        "expired": "Abgelaufen: Er ist in keinem Kanal"
+      }
+    },
+    "breakdown": {
+      "title": "Was aus den Funden wurde",
+      "lead": "Nach dem Thema, dessen Suche jeden Fund gefunden hat.",
+      "total": "Alle Themen",
+      "showTopics": "Die Zahlen jedes Themas anzeigen ({count})",
+      "hideTopics": "Die Zahlen jedes Themas verbergen",
+      "none": "Für diesen Lauf wurde nichts aufgezeichnet.",
+      "help": "Was die Zahlen bedeuten",
+      "count": {
+        "found": "Gefunden",
+        "sameLinks": "Derselbe Link",
+        "outOfScope": "Nicht zu den Themen",
+        "excluded": "Ausgelassen",
+        "unjudged": "Nicht beurteilt",
+        "kept": "Bestanden",
+        "sameEvents": "Dasselbe Ereignis",
+        "taken": "Übernommen"
+      },
+      "about": {
+        "found": "Alles, was die Quellen zu den Suchanfragen geliefert haben.",
+        "sameLinks": "Sein Link ist schon in diesem Lauf oder in einem früheren Fund, daher wird er nicht noch einmal beurteilt.",
+        "outOfScope": "Das Modell hat festgestellt, dass er zu keinem Thema des Bots gehört.",
+        "excluded": "Über einen Gegenstand, den der Bot auslässt oder den ein fester Fund des Beitrags schon zeigt.",
+        "unjudged": "Das Modell hat kein brauchbares Urteil geliefert, daher hat der Lauf ihn nicht übernommen.",
+        "kept": "Zu den Themen gehörig und nicht ausgelassen. Wiederholte Ereignisse werden daraus noch entfernt.",
+        "sameEvents": "Ein anderer Fund, aus diesem oder einem früheren Lauf, erzählt vom selben Ereignis.",
+        "taken": "Die Funde, die der Lauf behalten hat; der Beitrag wird aus ihnen gemacht."
+      },
+      "byGroup": "Ausgelassen durch: {groups}",
+      "bySource": "Gefunden von: {sources}",
+      "fixedItems": "von festen Funden gezeigt"
+    },
+    "kept": {
+      "title": "Funde, die bestanden haben",
+      "lead": "Die wichtigsten zuerst; 5 ist die höchste Wichtigkeit.",
+      "size": "{count, plural, one {# Fund} other {# Funde}}",
+      "none": "Kein Fund hat die Auswahl bestanden.",
+      "importance": "Wichtigkeit {importance}",
+      "fate": {
+        "found": "nicht beurteilt",
+        "same_link": "derselbe Link",
+        "excluded": "ausgelassen",
+        "out_of_scope": "nicht zu den Themen",
+        "unjudged": "nicht beurteilt",
+        "kept": "bestanden",
+        "same_event": "dasselbe Ereignis",
+        "taken": "übernommen"
+      },
+      "widerOnly": "nur von der weiteren Suche gefunden"
+    },
+    "emptyPreview": {
+      "window": "Eine Vorschau betrachtet, was ein jetzt gestarteter Lauf betrachten würde: was von {from} bis {to} erschienen ist.",
+      "nothingFound": "In dieser Zeit hat keine Quelle etwas gefunden.",
+      "nothingKept": "Die Quellen haben {found, plural, one {# Fund} other {# Funde}} gefunden, aber keiner ergab einen Beitrag: Sie waren schon bekannt oder haben Ihre Kriterien nicht erfüllt.",
+      "retry": "Gleich nach einer Veröffentlichung gibt es wenig Neues: Versuchen Sie es später erneut. Oder erweitern Sie, was der Bot betrachtet:",
+      "change": {
+        "search": "Die Themen und Wörter ändern",
+        "sources": "Die Quellen ändern",
+        "schedule": "Weiter zurückblicken"
+      },
+      "noChannel": "Der Bot hat keinen Kanal, daher gibt es keinen Beitrag zu zeigen.",
+      "addChannel": "Einen Kanal hinzufügen",
+      "notWritten": "Es konnte kein Beitrag geschrieben werden: Der Text des Modells war nicht in der Sprache des Bots. Versuchen Sie es erneut."
+    },
+    "problems": {
+      "web": "Dieser Testlauf hat die Websuche (Tavily) ausgelassen: Zu diesem Zeitpunkt stand keine für einen Testlauf zur Verfügung.",
+      "title": "Worauf der Lauf verzichten musste",
+      "source": "Die Quelle „{source}“ ist fehlgeschlagen: {reason}",
+      "item": "Der feste Fund „{item}“ wurde ausgelassen: {reason}",
+      "footer": "Die Fußzeile für {channel} zeigt ihren Ersatztext: {reason}",
+      "left": {
+        "test": "{channel} ist ein Testkanal und hat keinen Beitrag dieses Laufs bekommen.",
+        "off": "{channel} war aus und hat keinen Beitrag dieses Laufs bekommen."
+      },
+      "russia": "{count, plural, one {# Link wurde} other {# Links wurden}} ausgelassen, weil das Medium aus Russland stammt („Medien aus Russland auslassen“ ist an)."
+    },
+    "waiting": {
+      "title": "{count, plural, one {Ein Beitrag wartet auf Ihre Prüfung} other {# Beiträge warten auf Ihre Prüfung}}",
+      "lead": "Öffnen Sie einen Beitrag, um ihn zu lesen, seinen Text zu ändern und ihn zu veröffentlichen oder zu verwerfen.",
+      "post": "Der Beitrag von {when}",
+      "until": "Wartet bis {until}, dann wird er verworfen",
+      "untilPublish": "Wartet bis {until}, dann wird er von selbst veröffentlicht",
+      "noExpiry": "Ohne Frist: wartet seit {age}"
+    },
+    "review": {
+      "title": "Ein Beitrag wartet auf Ihre Prüfung",
+      "lead": "Der Beitrag jedes Kanals wird so gezeigt, wie der Kanal ihn zeigen wird. Ändern Sie seinen Text, wenn Sie möchten, und veröffentlichen oder verwerfen Sie ihn dann. Er wartet bis {until}; dann wird er verworfen und nie veröffentlicht.",
+      "count": "{count, plural, one {# Nachricht} other {# Nachrichten}}",
+      "edit": "Den Text von {channel} ändern",
+      "editHint": "Jede Zeile ist der Text von Telegram mit seiner Formatierung. Markieren Sie einen Teil einer Zeile und drücken Sie einen Button, um ihn zu formatieren. Schreiben Sie & als &amp;, < als &lt; und > als &gt;. Die Vorschau oben zeigt, was der Kanal bekommen wird.",
+      "block": "Teil {number}",
+      "topic": "Thema {number}",
+      "heading": "Überschrift von Thema {number}",
+      "line": "Teil {number}, Zeile {line}",
+      "tools": "Formatierung von Teil {number}, Zeile {line}",
+      "tool": {
+        "bold": "Fett",
+        "italic": "Kursiv",
+        "underline": "Unterstrichen",
+        "spoiler": "Spoiler",
+        "code": "Code",
+        "link": "Link"
+      },
+      "linkAsk": "Die Adresse des Links",
+      "addLine": "Eine Zeile hinzufügen",
+      "removeLine": "Zeile {line} entfernen",
+      "publish": {
+        "confirm": "Diesen Beitrag jetzt in den Kanälen veröffentlichen, die live sind? Er wird einmal gesendet.",
+        "yes": "Ja, veröffentlichen",
+        "done": "Das Veröffentlichen ist angefordert. Diese Seite aktualisiert sich eine Weile selbst."
+      },
+      "discard": {
+        "confirm": "Diesen Beitrag verwerfen? Er wird in keinen Kanal gesendet, und seine Funde werden nicht noch einmal übernommen.",
+        "yes": "Ja, verwerfen",
+        "done": "Der Beitrag wurde verworfen."
+      },
+      "back": "Noch nicht",
+      "working": "Wird ausgeführt …",
+      "leave": "Sie haben den Text geändert und nicht veröffentlicht. Diese Seite verlassen und die Änderung verlieren?",
+      "publishButton": "Veröffentlichen",
+      "discardButton": "Verwerfen",
+      "leadPublish": "Der Beitrag jedes Kanals wird so gezeigt, wie der Kanal ihn zeigen wird. Ändern Sie seinen Text, wenn Sie möchten, und veröffentlichen oder verwerfen Sie ihn dann. Er wartet bis {until}; dann wird er von selbst veröffentlicht, so wie er dann ist, in den Kanälen, die in diesem Moment live sind.",
+      "leadNoExpiry": "Der Beitrag jedes Kanals wird so gezeigt, wie der Kanal ihn zeigen wird. Ändern Sie seinen Text, wenn Sie möchten, und veröffentlichen oder verwerfen Sie ihn dann. Er hat keine Frist: Er wartet, bis Sie entscheiden."
+    },
+    "rules": {
+      "wait": "{hours, plural, one {Er wartet # Stunde} other {Er wartet # Stunden}} ab dem Zeitpunkt, an dem er geschrieben wurde.",
+      "waitNoExpiry": "Ohne Frist: Er wartet, bis Sie entscheiden. Sie werden nach {hours, plural, one {# Stunde} other {# Stunden}} einmal erinnert.",
+      "endDrop": "Am Ende der Wartezeit wird er verworfen und nie veröffentlicht.",
+      "endPublish": "Am Ende der Wartezeit wird er von selbst veröffentlicht, so wie er ist, in den Kanälen, die dann live sind.",
+      "itemsKept": "Die Funde eines verworfenen Beitrags bleiben vergeben.",
+      "itemsFreed": "Die Funde eines verworfenen Beitrags werden freigegeben: Ein späterer Lauf kann sie wieder nehmen.",
+      "wereFreed": "Seine Funde wurden freigegeben, daher kann ein späterer Lauf sie wieder nehmen.",
+      "reminded": "Sie wurden um {when} erinnert.",
+      "ageHours": "{count, plural, one {# Stunde} other {# Stunden}}",
+      "ageDays": "{count, plural, one {# Tag} other {# Tage}}"
+    },
+    "statistics": {
+      "title": "Statistik",
+      "lead": "Was mit den Beiträgen dieses Bots geschehen ist, ab dem Beginn jedes Tages in der Zeitzone des Dienstes. Vorschauen und Tests werden nicht gezählt.",
+      "table": "Nach Zeitraum",
+      "channels": "Nach Kanal",
+      "channel": "Kanal",
+      "count": "Was",
+      "sent": "veröffentlicht {published}, gelöscht {deleted}",
+      "periods": {
+        "today": "Heute",
+        "last7Days": "7 Tage",
+        "last30Days": "30 Tage"
+      },
+      "counts": {
+        "found": "Gefundene Nachrichten",
+        "taken": "Übernommene Nachrichten",
+        "published": "Veröffentlichte Beiträge",
+        "rejected": "Läufe ohne Beitrag",
+        "deleted": "Gelöschte Beiträge"
+      }
+    }
+  },
+  "Guide": {
+    "nav": {
+      "back": "Zurück",
+      "next": "Weiter",
+      "skip": "Die Einrichtung überspringen",
+      "finish": "Abschließen und den Bot öffnen"
+    },
+    "examples": {
+      "title": "Mit einem Beispiel beginnen",
+      "technology": {
+        "label": "Technik",
+        "name": "Technik-Nachrichten",
+        "topic": "Künstliche Intelligenz"
+      },
+      "space": {
+        "label": "Weltraum",
+        "name": "Weltraum-Nachrichten",
+        "topic": "Weltraumforschung"
+      },
+      "energy": {
+        "label": "Energie",
+        "name": "Energie-Nachrichten",
+        "topic": "Erneuerbare Energien"
+      },
+      "cars": {
+        "label": "Autos",
+        "name": "Elektroautos",
+        "topic": "Elektroautos"
+      }
+    },
+    "noBot": {
+      "title": "Es gibt noch keinen Bot",
+      "make": "Einen Bot erstellen"
+    },
+    "tour": {
+      "progress": "Rundgang: {n} von {total}",
+      "back": "Zurück",
+      "next": "Weiter",
+      "end": "Den Rundgang beenden",
+      "finish": "Den Rundgang abschließen",
+      "stops": {
+        "start": {
+          "title": "Ein kurzer Rundgang durch den persönlichen Bereich",
+          "text": "Sehen Sie, wo alles ist. Es dauert eine Minute."
+        },
+        "home": {
+          "title": "Übersicht",
+          "text": "Ihre neuesten Bots, Ihre Limits und Ihre Schlüssel auf einen Blick."
+        },
+        "bots": {
+          "title": "Bots",
+          "text": "Jeder Bot hat seine eigene Suche, seine Quellen, Kanäle, Beitragsvorlage und seinen Zeitplan. Öffnen Sie einen Bot, um einen Beitrag in der Vorschau zu sehen oder ihn jetzt auszuführen."
+        },
+        "keys": {
+          "title": "Schlüssel",
+          "text": "Ihre eigenen Schlüssel von Google Gemini und Tavily. Sie werden verschlüsselt aufbewahrt, und nur ihre letzten Zeichen werden angezeigt."
+        },
+        "settings": {
+          "title": "Einstellungen",
+          "text": "Ihr Profil, Ihre Sprache und Zeitzone und Ihre Daten. Hier können Sie auch die Einrichtung und diesen Rundgang erneut starten. Um sie zu öffnen, klicken Sie oben rechts auf Ihr Bild."
+        }
+      }
+    },
+    "real": {
+      "title": "Für die echte Arbeit vorbereiten",
+      "lead": "Jeder Schritt ist erledigt, wenn der Dienst ihn geprüft hat, nicht wenn Sie es sagen. Sie können weggehen und wiederkommen: Die Seite des Bots sagt, welche Schritte noch offen sind.",
+      "stepsLabel": "Schritte zur echten Arbeit",
+      "done": "erledigt",
+      "left": "noch nicht erledigt",
+      "whyFails": "Warum die Prüfung meistens fehlschlägt",
+      "where": {
+        "title": "Wohin sollen die Beiträge gehen?",
+        "lead": "Sie können das später ändern.",
+        "digest": {
+          "title": "An mich in Telegram",
+          "text": "Die Beiträge kommen in Ihren privaten Chat mit dem Telegram-Bot des Dienstes: kein Kanal und kein eigener Bot. {steps} Schritte.",
+          "choose": "An mich senden"
+        },
+        "channel": {
+          "title": "In meinen Kanal",
+          "text": "Die Beiträge gehen in einen Telegram-Kanal von Ihnen, über einen Bot von Ihnen. {steps} Schritte.",
+          "choose": "In meinen Kanal senden"
+        }
+      },
+      "key": {
+        "name": "Gemini-Schlüssel",
+        "title": "Ihr Schlüssel von Google Gemini",
+        "what": "Der Schlüssel schreibt die Beiträge, mit Ihren eigenen Limits. Der Dienst prüft ihn, wenn Sie ihn speichern.",
+        "picture": "Ein Schlüssel",
+        "linkLabel": "Einen Schlüssel in Google AI Studio erstellen",
+        "reasons": {
+          "copied": "Der Schlüssel wurde mit einem Leerzeichen oder nur zum Teil kopiert: Kopieren Sie ihn ganz.",
+          "quota": "Der Schlüssel gehört zu einem Projekt ohne Kontingent: Erstellen Sie ihn in einem neuen Projekt.",
+          "restricted": "Der Schlüssel ist in den Einstellungen von Google auf andere Adressen oder Dienste beschränkt: Heben Sie die Beschränkungen auf."
+        },
+        "noKey": {
+          "title": "Kein Weg zu einem Schlüssel?",
+          "lead": "Sagen Sie, was davon auf Sie zutrifft.",
+          "verify": "Google verlangt, das <verify>Konto per Telefon zu bestätigen</verify>: Tun Sie das und erstellen Sie dann den Schlüssel.",
+          "region": "Ihr Land gehört nicht zu den <regions>verfügbaren Regionen</regions>: Dort kann der Schlüssel nicht erstellt werden.",
+          "age": "Sie sind unter 18, was die Bedingungen von Google nicht erlauben: Der Schlüssel muss von einem Erwachsenen erstellt werden.",
+          "quota": "Das Projekt hat kein Kontingent mehr: Erstellen Sie ein neues Projekt und darin einen neuen Schlüssel.",
+          "none": "Wo es keinen Weg gibt, geht nichts verloren: Ihr Bot und seine Einstellungen bleiben erhalten, und Sie können wiederkommen, wenn sich ein Weg öffnet."
+        }
+      },
+      "digest": {
+        "name": "Privater Chat",
+        "title": "Ihr privater Chat",
+        "what": "Verbinden Sie Ihr Telegram-Konto mit dem Bot des Dienstes und schalten Sie den Digest ein. Der Dienst prüft, ob der Digest an ist.",
+        "picture": "Eine Sprechblase",
+        "reasons": {
+          "notJoined": "Der Chat ist nicht verbunden: Drücken Sie den Button und dann in Telegram auf Start.",
+          "stopped": "Sie haben den Bot in Telegram beendet: Verbinden Sie ihn erneut."
+        }
+      },
+      "telegram-bot": {
+        "name": "Telegram-Bot",
+        "title": "Ihr Telegram-Bot",
+        "what": "Ein Bot von Ihnen veröffentlicht in Ihrem Kanal. Telegram erstellt ihn für Sie, oder Sie geben das Token eines vorhandenen an.",
+        "picture": "Ein Roboter",
+        "linkLabel": "@BotFather öffnen",
+        "reasons": {
+          "limit": "Telegram erlaubt einer Person etwa 20 Bots: Verwenden Sie einen, den Sie haben.",
+          "oldApp": "Eine alte Telegram-App tut mit dem Link nichts: Aktualisieren Sie sie.",
+          "token": "Das Token wurde nur zum Teil kopiert: Kopieren Sie es ganz von @BotFather."
+        }
+      },
+      "channel": {
+        "name": "Kanal",
+        "title": "Ihr Kanal",
+        "what": "Der Bot muss Administrator des Kanals sein, mit den Rechten zum Veröffentlichen und Löschen von Nachrichten. Der Dienst prüft beides bei Telegram.",
+        "picture": "Ein Megafon",
+        "linkLabel": "Telegram öffnen",
+        "reasons": {
+          "rights": "Der Bot darf dort nicht veröffentlichen oder löschen: Geben Sie ihm „Nachrichten veröffentlichen“ und „Nachrichten löschen“.",
+          "admin": "Der Bot ist kein Administrator des Kanals: Fügen Sie ihn als einen hinzu.",
+          "taken": "Ein anderes Konto des Dienstes veröffentlicht in diesem Kanal: Wählen Sie einen anderen."
+        }
+      },
+      "post": {
+        "name": "Beitrag",
+        "title": "Wie der Beitrag aussieht",
+        "what": "Ändern Sie das Aussehen des Beitrags und senden Sie dann einen in Ihren Kanal, um ihn dort zu sehen. Der Dienst sieht, dass er hinausgegangen ist.",
+        "picture": "Ein Beitrag",
+        "reasons": {
+          "key": "Der Gemini-Schlüssel ist nicht gespeichert: Der Beitrag kann nicht geschrieben werden.",
+          "busy": "Der Bot läuft: Warten Sie, bis der Lauf endet.",
+          "refused": "Telegram hat den Beitrag abgelehnt: Lesen Sie den Grund auf der Seite des Laufs."
+        },
+        "send": "Einen Beitrag in Ihren Kanal senden",
+        "sendLead": "Ein Testbeitrag an {channel}. Er nimmt keine Nachrichten weg, daher veröffentlicht der nächste geplante Lauf sie noch.",
+        "noChannel": "Fügen Sie zuerst einen Kanal hinzu.",
+        "button": "Hier einen Test veröffentlichen",
+        "sending": "Wird gesendet …",
+        "sent": "Ein Testbeitrag ist unterwegs.",
+        "seeRun": "Den Lauf ansehen"
+      },
+      "schedule": {
+        "name": "Zeitplan",
+        "title": "Suchzeitplan",
+        "what": "Wählen Sie, wann der Bot läuft. Wenn alles davor erledigt ist, ist der Bot an, und sein erster Lauf hat eine Zeit.",
+        "picture": "Eine Uhr",
+        "reasons": {
+          "paused": "Der Bot ist angehalten: Schalten Sie ihn ein.",
+          "noneLive": "Kein Kanal ist live: Schalten Sie auf der Seite der Kanäle einen auf live."
+        },
+        "on": "Der Bot ist an",
+        "nextRun": "Sein erster geplanter Lauf: {time}.",
+        "paused": "Der Bot ist angehalten, daher steht kein geplanter Lauf an.",
+        "switchOn": "Den Bot einschalten",
+        "working": "Wird umgeschaltet …",
+        "noneLive": "Keiner seiner Kanäle ist live, daher steht kein geplanter Lauf an.",
+        "toChannels": "Ändern Sie das auf der Seite der Kanäle"
+      },
+      "leftOnBot": {
+        "title": "Verbleibende Schritte zur echten Arbeit",
+        "lead": "Der Dienst hat diese noch nicht geprüft:",
+        "go": "Mit der Anleitung weitermachen",
+        "all": "Jeder Schritt ist erledigt."
+      }
+    }
+  },
+  "AdminSignUp": {
+    "switchesTitle": "Die Schalter",
+    "switchesLead": "Ist die Registrierung aus, sind das Formular und die Warteliste geschlossen. Ist die Warteliste an, wartet jeder Neue; ist sie aus, öffnen sich Konten von selbst bis zur Obergrenze, und die Nächsten warten.",
+    "counts": "{active, plural, one {# aktives Konto} other {# aktive Konten}}, {waiting, plural, one {# Person wartet} other {# Personen warten}}.",
+    "open": "Die Registrierung ist offen",
+    "waitingList": "Neue Personen kommen auf die Warteliste",
+    "capOn": "Die aktiven Konten begrenzen (die Obergrenze)",
+    "cap": "Die Obergrenze",
+    "capHint": "Eine ganze Zahl von 0 bis {largest}: die aktiven Konten, ab denen Neue warten müssen.",
+    "capError": "Verwenden Sie eine ganze Zahl von 0 bis {largest}.",
+    "save": "Schalter speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Die Schalter sind gespeichert.",
+    "openIs": "Die Registrierung ist offen.",
+    "closedIs": "Die Registrierung ist geschlossen.",
+    "waitingListIs": "Neue Personen kommen auf die Warteliste.",
+    "noWaitingListIs": "Die Warteliste ist aus.",
+    "noCapIs": "Es gibt keine Obergrenze.",
+    "capIs": "Die Obergrenze ist {cap}.",
+    "waitingTitle": "Die Warteliste",
+    "waitingLead": "Wer am längsten wartet, zuerst. Eine Freigabe lässt die Person ein, auch an der Obergrenze vorbei.",
+    "nobody": "Niemand wartet.",
+    "firstOf": "Die ersten {shown} von {total} Personen, die warten.",
+    "approve": "Freigeben",
+    "approveFor": "{name} freigeben",
+    "remove": "Entfernen",
+    "removeFor": "{name} entfernen",
+    "working": "Wird ausgeführt …",
+    "cancel": "Abbrechen",
+    "confirmRemove": "{name} auf eigenen Wunsch von der Warteliste entfernen? Der Datensatz im Dienst wird gelöscht.",
+    "removeNow": "{name} entfernen",
+    "removeNote": "Entfernen Sie eine Person nur, wenn sie darum bittet: Ihr Konto beim Identitätsanbieter bleibt bestehen, daher legt eine erneute Anmeldung ein neues Konto an, das nach den Schaltern dieses Tages wartet oder sich öffnet.",
+    "admitTitle": "Die Nächsten einlassen",
+    "admitLead": "Geben Sie ein, wie viele Personen eingelassen werden sollen: Wer am längsten wartet, kommt zuerst. Sie sehen, wer sie sind, bevor etwas geschieht. Eine Person wird eingelassen wie mit dem Button für eine einzelne: an der Obergrenze vorbei, und sie wird per E-Mail informiert.",
+    "groupsLead": "Die Gruppen, die bisher nach Zahl eingelassen wurden.",
+    "admitCount": "Wie viele Personen",
+    "admitHint": "Eine ganze Zahl ab 1. Eine Zahl über der Zahl der Wartenden lässt alle ein.",
+    "admitError": "Verwenden Sie eine ganze Zahl von 1 bis 1000000.",
+    "admit": "Einlassen",
+    "questionLabel": "Was dies einlässt",
+    "nobodyToLetIn": "Es kann jetzt niemand eingelassen werden: Niemand wartet, dessen E-Mail-Adresse bestätigt ist.",
+    "question": "{count, plural, one {# Person} other {# Personen}} einlassen, wer am längsten wartet, zuerst?",
+    "everyone": "Sie haben {requested} eingegeben, und es können nur {count, plural, one {# Person} other {# Personen}} eingelassen werden: Dies lässt alle ein.",
+    "andMore": "und {count, plural, one {# weitere} other {# weitere}}",
+    "passedOver": "{count, plural, one {# Person wird übergangen und bleibt} other {# Personen werden übergangen und bleiben}} auf der Liste: Die E-Mail-Adresse ist nicht bestätigt.",
+    "letIn": "{count, plural, one {# Person} other {# Personen}} einlassen",
+    "admitted": "{count, plural, one {# Person wurde eingelassen} other {# Personen wurden eingelassen}} und per E-Mail informiert.",
+    "taken": "{count, plural, one {# weitere wurde} other {# weitere wurden}} vorher von einem anderen Admin eingelassen.",
+    "failed": "{count, plural, one {# Person konnte nicht eingelassen werden und bleibt} other {# Personen konnten nicht eingelassen werden und bleiben}} auf der Liste:",
+    "noGroups": "Bisher wurde noch keine Gruppe nach Zahl eingelassen.",
+    "groupsTitle": "Die eingelassenen Gruppen",
+    "outOf": "{count} von {size}",
+    "groupColumns": {
+      "day": "Eingelassen am",
+      "size": "Personen",
+      "firstPost": "Haben einen ersten Beitrag bekommen",
+      "realWork": "Sind zur echten Arbeit übergegangen"
+    },
+    "columns": {
+      "email": "E-Mail-Adresse",
+      "name": "Name",
+      "since": "Wartet seit",
+      "actions": "Aktionen"
+    }
+  },
+  "AdminAudit": {
+    "actionLabel": "Aktion",
+    "anyAction": "Jede Aktion",
+    "adminLabel": "Admin: E-Mail-Adresse oder ID",
+    "targetLabel": "ID des Objekts",
+    "filter": "Filtern",
+    "filtering": "Wird gefiltert …",
+    "none": "Kein Eintrag passt zum Filter.",
+    "table": "Die Aktionen der Admins",
+    "server": "Der Befehl des Servers",
+    "more": "Mehr anzeigen",
+    "loading": "Wird geladen …",
+    "columns": {
+      "at": "Wann",
+      "admin": "Admin",
+      "action": "Aktion",
+      "target": "Objekt",
+      "change": "Was sich geändert hat"
+    },
+    "actions": {
+      "role_create": "Rolle erstellt",
+      "role_update": "Rolle geändert",
+      "role_delete": "Rolle gelöscht",
+      "admin_grant_role": "Rolle vergeben",
+      "admin_revoke_role": "Rolle entzogen",
+      "admin_first_super_admin": "Erster Super-Admin angelegt",
+      "user_block": "Nutzer gesperrt",
+      "user_unblock": "Nutzer entsperrt",
+      "user_limits": "Limits eines Nutzers festgelegt",
+      "signup_switches": "Schalter der Registrierung festgelegt",
+      "waitlist_approve": "Wartende Person freigegeben",
+      "waitlist_remove": "Wartende Person entfernt",
+      "bot_pause": "Bot angehalten",
+      "bot_resume": "Bot fortgesetzt",
+      "bot_run": "Bot ausgeführt",
+      "run_clear": "Lauf gelöscht",
+      "post_take_down": "Beitrag zurückgenommen",
+      "post_resend": "Beitrag erneut gesendet",
+      "queue_retry_job": "Aufgabe einer Warteschlange erneut versucht",
+      "queue_drop_job": "Aufgabe einer Warteschlange verworfen",
+      "queue_retry_all": "Alle fehlgeschlagenen Aufgaben einer Warteschlange erneut versucht",
+      "queue_drop_all": "Alle fehlgeschlagenen Aufgaben einer Warteschlange verworfen",
+      "bot_runner_group": "Bot in eine andere Runner-Gruppe verschoben",
+      "notice_send": "Hinweis gesendet",
+      "service_key_withdraw": "Schlüssel des Dienstes außer Betrieb genommen",
+      "service_key_restore": "Schlüssel des Dienstes wieder in Betrieb genommen",
+      "test_mode_limits": "Limits des Testmodus geändert",
+      "user_test_mode": "Testmodus für einen Nutzer geschlossen oder geöffnet",
+      "user_service_keys": "Die Bots eines Nutzers auf die Schlüssel des Dienstes oder zurück auf die eigenen umgestellt",
+      "user_apply_limit_preset": "Limit-Preset auf einen Nutzer angewendet",
+      "user_sign_out": "Nutzer überall abgemeldet",
+      "user_reset_authenticator": "Multi-Faktor-Anmeldung eines Nutzers zurückgesetzt",
+      "deletion_erase_now": "Konto vor der Zeit gelöscht",
+      "deletion_cancel": "Löschung eines Kontos abgebrochen",
+      "limit_preset_create": "Limit-Preset erstellt",
+      "limit_preset_update": "Limit-Preset geändert",
+      "limit_preset_delete": "Limit-Preset gelöscht",
+      "content_visibility": "Öffentlicher Inhalt angezeigt oder verborgen",
+      "site_content_texts": "Texte der Website geändert",
+      "site_content_samples": "Beispiele der Startseite geändert",
+      "site_content_questions": "Fragen und Antworten der Startseite geändert",
+      "site_content_testimonials": "Stimmen von Nutzern auf der Startseite geändert",
+      "site_content_photo": "Foto zu einer Stimme von Nutzern hinzugefügt",
+      "site_content_video_file": "Datei eines Einführungsvideos hochgeladen oder verworfen",
+      "site_content_video": "Einführungsvideo der Startseite geändert",
+      "domain_block": "Domain gesperrt",
+      "domain_unblock": "Domain von der Sperrliste genommen",
+      "bot_source_switch": "Quelle eines Bots umgeschaltet",
+      "outlet_switch": "Medium umgeschaltet",
+      "outlet_feed_set": "Feed eines Mediums gewählt",
+      "outlet_feed_remove": "Feed eines Mediums entfernt",
+      "outlet_feed_search": "Feed eines Mediums gesucht",
+      "library_review": "Eintrag der Bibliothek freigegeben oder abgelehnt",
+      "library_entry_edit": "Eintrag der Bibliothek bearbeitet",
+      "defaults_schedule": "Standardzeitplan eines neuen Bots festgelegt",
+      "defaults_plan_limits": "Limits eines Tarifs festgelegt",
+      "user_tag_create": "Tag für Nutzer erstellt",
+      "user_tag_update": "Tag für Nutzer geändert",
+      "user_tag_delete": "Tag für Nutzer gelöscht",
+      "user_tag_put": "Tag an einen Nutzer vergeben",
+      "user_tag_take": "Tag einem Nutzer entzogen",
+      "bots_library_block": "Bot in der Bot-Bibliothek gesperrt",
+      "bots_library_unblock": "Bot in der Bot-Bibliothek entsperrt",
+      "bots_library_promote": "Bot in der Bot-Bibliothek hervorgehoben",
+      "bots_library_unpromote": "Bot aus den Hervorgehobenen genommen",
+      "bots_library_landing": "Bot für die Startseite markiert",
+      "bots_library_unlanding": "Markierung eines Bots für die Startseite entfernt",
+      "user_publish_right_take": "Recht eines Nutzers zu veröffentlichen entzogen",
+      "user_publish_right_give": "Recht eines Nutzers zu veröffentlichen zurückgegeben",
+      "bots_library_approve": "Bot für die Bot-Bibliothek freigegeben",
+      "bots_library_reject": "Bot für die Bot-Bibliothek abgelehnt",
+      "bots_library_review_rules": "Regeln der Prüfung vor der Bot-Bibliothek geändert"
+    }
+  },
+  "AdminPosts": {
+    "recent": "Jüngste Beiträge",
+    "search": "Suchen",
+    "searching": "Suche läuft …",
+    "searchLabel": "Name des Bots, E-Mail-Adresse des Eigentümers oder ID",
+    "none": "Kein Beitrag gefunden.",
+    "table": "Die Beiträge der Bots",
+    "more": "Mehr anzeigen",
+    "loading": "Wird geladen …",
+    "takeDown": "Zurücknehmen",
+    "confirmTakeDown": "Aus den Kanälen nehmen",
+    "takeDownOf": "Den Beitrag von {name} zurücknehmen",
+    "confirmTakeDownOf": "Das Zurücknehmen des Beitrags von {name} bestätigen",
+    "resend": "Erneut senden",
+    "resendOf": "Den Beitrag von {name} erneut senden",
+    "asking": "Wird angefordert …",
+    "takenDown": "Das Zurücknehmen ist angefordert. Was daraus wurde, steht in den Benachrichtigungen.",
+    "resent": "Das erneute Senden ist angefordert. Was daraus wurde, steht in den Benachrichtigungen.",
+    "columns": {
+      "at": "Wann",
+      "bot": "Bot",
+      "owner": "Eigentümer",
+      "channels": "Kanäle",
+      "actions": "Aktionen"
+    },
+    "state": {
+      "pending": "wird gesendet",
+      "delivered": "zugestellt",
+      "partly": "teilweise zugestellt",
+      "failed": "nicht zugestellt",
+      "deleted": "zurückgenommen"
+    },
+    "statistics": {
+      "title": "Statistik",
+      "table": "Nach Zeitraum",
+      "channels": "Nach Kanal",
+      "channel": "Kanal",
+      "count": "Was",
+      "sent": "veröffentlicht {published}, gelöscht {deleted}",
+      "periods": {
+        "today": "Heute",
+        "last7Days": "7 Tage",
+        "last30Days": "30 Tage"
+      },
+      "counts": {
+        "found": "Gefundene Nachrichten",
+        "taken": "Übernommene Nachrichten",
+        "published": "Veröffentlichte Beiträge",
+        "rejected": "Läufe ohne Beitrag",
+        "deleted": "Gelöschte Beiträge"
+      }
+    }
+  },
+  "AdminDashboard": {
+    "services": {
+      "title": "Dienste",
+      "table": "Die Dienste",
+      "service": "Dienst",
+      "state": "Zustand",
+      "up": "funktioniert",
+      "down": "antwortet nicht",
+      "runnerOf": "Runner der Gruppe {group}",
+      "names": {
+        "api": "API",
+        "database": "Datenbank",
+        "queue": "Warteschlange (Redis)",
+        "runner": "Runner"
+      }
+    },
+    "runs": {
+      "title": "Läufe von heute",
+      "table": "Fehlgeschlagene Läufe",
+      "summary": "Läufe heute: {total}, fehlgeschlagen: {failed}.",
+      "none": "Heute ist kein Lauf fehlgeschlagen.",
+      "at": "Wann",
+      "bot": "Bot",
+      "owner": "Eigentümer",
+      "state": "Zustand",
+      "error": "Grund",
+      "states": {
+        "failed": "Fehlgeschlagen",
+        "not_delivered": "Nicht zugestellt"
+      }
+    },
+    "queues": {
+      "title": "Warteschlangen",
+      "table": "Die Warteschlangen und ihre Aufgaben",
+      "name": "Warteschlange",
+      "waiting": "Wartend",
+      "active": "Aktiv",
+      "delayed": "Verzögert",
+      "failed": "Fehlgeschlagen",
+      "unreachable": "Der Warteschlangen-Server antwortet nicht.",
+      "summaryWell": "{count, plural, one {# Warteschlange} other {# Warteschlangen}}, nichts braucht Aufmerksamkeit",
+      "summaryFailed": "{count, plural, one {# fehlgeschlagene Aufgabe} other {# fehlgeschlagene Aufgaben}}",
+      "summaryUntaken": "kein Runner übernimmt: {names}"
+    },
+    "usage": {
+      "title": "Nutzung der Ressourcen",
+      "lead": "Wie viel von jeder Ressource im Verhältnis zu ihrem Limit genutzt wird, so wie der Dienst sie alle 10 Sekunden misst. Ein Abschnitt ohne Linie ist eine Zeit ohne Messwert.",
+      "spans": "Zeitraum der Diagramme",
+      "span": {
+        "hour": "Stunde",
+        "day": "Tag",
+        "week": "7 Tage",
+        "month": "30 Tage"
+      },
+      "now": "Jetzt: {used} von {limit} ({share})",
+      "nowNoLimit": "Jetzt: {used}, kein Limit",
+      "none": "Noch kein Messwert.",
+      "chart": "{name} über {span}: {now}",
+      "limitLine": "Limit",
+      "megabytes": "{value} MB",
+      "noLimit": "kein Limit",
+      "refreshing": "Die Diagramme aktualisieren sich alle 10 Sekunden, solange diese Seite geöffnet ist.",
+      "names": {
+        "databaseStorage": "Datenbankspeicher (kostenloser Tarif)",
+        "queueMemory": "Speicher des Warteschlangen-Servers",
+        "memory": "Speicher des Servers",
+        "disk": "Festplatte des Servers"
+      }
+    },
+    "dead": {
+      "title": "Fehlgeschlagene Aufgaben",
+      "table": "Die fehlgeschlagenen Aufgaben der Warteschlangen",
+      "job": "Aufgabe",
+      "at": "Wann",
+      "reason": "Grund",
+      "actions": "Aktionen",
+      "none": "Keine fehlgeschlagene Aufgabe.",
+      "count": "Angezeigt: {shown} von {total}.",
+      "showAll": "Alle {total} anzeigen",
+      "showFewer": "Nur die neuesten {shown} anzeigen",
+      "retry": "Erneut versuchen",
+      "retryOf": "Die Aufgabe {id} erneut versuchen",
+      "drop": "Verwerfen",
+      "confirmDrop": "Endgültig verwerfen",
+      "dropOf": "Die Aufgabe {id} verwerfen",
+      "confirmDropOf": "Das Verwerfen der Aufgabe {id} bestätigen",
+      "working": "Wird ausgeführt …"
+    },
+    "topics": {
+      "title": "Abgelehnte Themen",
+      "table": "Abgelehnte Themen nach Art",
+      "reports": "Als falsch gemeldete Ablehnungen",
+      "kind": "Art",
+      "refused": "Abgelehnt",
+      "reported": "Gemeldet",
+      "at": "Gemeldet am",
+      "none": "Es wurde kein Thema abgelehnt.",
+      "kinds": {
+        "sexual": "Sexuelle Inhalte",
+        "sales": "Verkauf von Drogen oder Waffen",
+        "hatred": "Hass",
+        "violence": "Gewalt",
+        "surveillance": "Verfolgung einer Person",
+        "fraud": "Betrug",
+        "provider": "Vom Anbieter des Modells abgelehnt"
+      }
+    },
+    "service": {
+      "keys": "Die Schlüssel und der Bot des Dienstes",
+      "noKeys": "Der Dienst hat noch keinen Schlüssel; fügen Sie einen auf dem Server hinzu.",
+      "bot": "Der Telegram-Bot des Dienstes",
+      "check": {
+        "never": "Noch nicht geprüft.",
+        "well": "Letzte Prüfung bestanden",
+        "failing": "Letzte Prüfung fehlgeschlagen",
+        "okAt": "Letzte gute Antwort: {when}",
+        "badAt": "Letzte schlechte Antwort: {when} ({reason})",
+        "reasons": {
+          "refused": "abgelehnt",
+          "unavailable": "hat nicht geantwortet"
+        }
+      },
+      "key": {
+        "name": "{provider}: {label}",
+        "out": {
+          "refused": "Außer Betrieb: Der Anbieter hat ihn abgelehnt",
+          "spent": "Außer Betrieb: für diesen Zeitraum aufgebraucht",
+          "withdrawn": "Außer Betrieb: von einem Admin entzogen"
+        },
+        "used": "{requests} von {cap} Anfragen genutzt, {left} übrig",
+        "tokens": "Tokens: {input} ein, {output} aus",
+        "uses": "Nach Nutzung: Testläufe {tests}, Bots mit den Schlüsseln des Dienstes {bots}",
+        "cost": "Kosten in diesem Zeitraum: {cost}",
+        "endsOn": "Im Tempo der letzten Woche ist die Obergrenze am {day} erreicht",
+        "chart": "{name}: {total} Anfragen in den letzten 30 Tagen",
+        "withdraw": "Außer Betrieb nehmen",
+        "withdrawOf": "{name} außer Betrieb nehmen",
+        "confirmWithdraw": "Bestätigen",
+        "confirmWithdrawOf": "Das Außerbetriebnehmen von {name} bestätigen",
+        "restore": "Wieder in Betrieb nehmen",
+        "restoreOf": "{name} wieder in Betrieb nehmen",
+        "working": "Wird ausgeführt …"
+      },
+      "tests": {
+        "title": "Testläufe",
+        "none": "Kein Testlauf in den letzten 30 Tagen.",
+        "chart": "{total} Testläufe in den letzten 30 Tagen",
+        "table": "Testläufe nach Tag",
+        "day": "Tag",
+        "runs": "Läufe",
+        "empty": "Leer",
+        "refused": "Abgelehnte Themen",
+        "failed": "Fehlgeschlagen"
+      },
+      "funnel": {
+        "title": "Die erste Einrichtung, nach Woche der Registrierung",
+        "none": "Keine Registrierung in den letzten 8 Wochen.",
+        "week": "Woche vom {week}: {signedUp} registriert",
+        "weekOf": "Woche vom {week}",
+        "signedUp": "{signedUp} registriert",
+        "step": "Schritt",
+        "reached": "Erreicht",
+        "stopped": "Dort aufgehört",
+        "took": "Zeit seit der Registrierung",
+        "minutes": "{minutes} Min.",
+        "hours": "{hours} Std.",
+        "days": "{days} Tage",
+        "steps": {
+          "opened": "Hat die Einrichtung geöffnet",
+          "sentence-written": "Hat einen Satz geschrieben",
+          "settings-accepted": "Hat die Einstellungen übernommen",
+          "test-started": "Hat einen Testlauf gestartet",
+          "post-seen": "Hat den Beitrag gesehen",
+          "sent-to-telegram": "Hat ihn an Telegram gesendet",
+          "changed-and-retried": "Hat geändert und es erneut versucht",
+          "real-work-chosen": "Hat die echte Arbeit gewählt",
+          "guide-key": "Hat in der Anleitung den Schlüssel gespeichert",
+          "guide-telegram-bot": "Hatte in der Anleitung einen Telegram-Bot",
+          "guide-channel": "Hat in der Anleitung einen Kanal verbunden",
+          "guide-digest": "Hat in der Anleitung den Digest eingeschaltet",
+          "guide-post": "Hat in der Anleitung einen Beitrag in den Kanal gesendet",
+          "guide-switched-on": "Hat in der Anleitung den Bot eingeschaltet"
+        }
+      },
+      "limits": {
+        "title": "Limits des Testmodus",
+        "save": "Limits speichern",
+        "saved": "Gespeichert.",
+        "working": "Wird gespeichert …",
+        "fieldError": "Eine ganze Zahl ab 0.",
+        "fields": {
+          "perUser": "Testläufe eines Nutzers insgesamt",
+          "perUserADay": "Testläufe eines Nutzers pro Tag",
+          "serviceADay": "Testläufe des Dienstes pro Tag",
+          "startedPerUserADay": "Läufe, die ein Nutzer pro Tag starten darf, auch fehlgeschlagene",
+          "perAddressADay": "Testläufe einer Adresse pro Tag",
+          "keptForNewcomers": "Vom Tag für Neulinge zurückgehalten",
+          "judgementsPerUserADay": "Themenbeurteilungen eines Nutzers pro Tag",
+          "ideasPerUserADay": "Bots aus einem Satz eines Nutzers pro Tag",
+          "ideasADay": "Bots aus einem Satz pro Tag mit den Schlüsseln des Dienstes",
+          "widerPerUser": "Läufe mit Websuche eines Nutzers insgesamt",
+          "widerADay": "Läufe mit Websuche pro Tag",
+          "keptForTestsPercent": "Anteil jedes Schlüssels, der für Testläufe zurückgehalten wird, in Prozent (Bots mit den Schlüsseln des Dienstes nutzen ihn nie)"
+        }
+      }
+    }
+  },
+  "AdminQueues": {
+    "unreachable": "Der Warteschlangen-Server antwortet nicht: Von den Warteschlangen kann jetzt nichts gelesen werden.",
+    "table": "Die Warteschlangen des Dienstes",
+    "name": "Warteschlange",
+    "waiting": "Wartend",
+    "active": "Aktiv",
+    "delayed": "Verzögert",
+    "failed": "Fehlgeschlagen",
+    "runners": "Runner",
+    "failedTitle": "Fehlgeschlagene Aufgaben",
+    "failedLead": "Eine Warteschlange listet ihre {listed} neuesten fehlgeschlagenen Aufgaben auf. Ein Klick auf „Alle erneut versuchen“ oder „Alle verwerfen“ nimmt höchstens 500 davon, die neuesten zuerst; klicken Sie erneut für den Rest. Eine Aufgabe, die erneut versucht wird und wieder fehlschlägt, kommt hierher zurück.",
+    "none": "Keine Warteschlange enthält eine fehlgeschlagene Aufgabe.",
+    "listed": "{failed, plural, one {# fehlgeschlagene Aufgabe} other {# fehlgeschlagene Aufgaben}}.",
+    "listedOf": "Die neuesten {shown} von {failed} fehlgeschlagenen Aufgaben.",
+    "jobsOf": "Die fehlgeschlagenen Aufgaben von {name}",
+    "retryAll": "Alle erneut versuchen",
+    "confirmRetryAll": "Bestätigen: alle erneut versuchen",
+    "retryAllOf": "Alle fehlgeschlagenen Aufgaben von {name} erneut versuchen",
+    "confirmRetryAllOf": "Das erneute Versuchen aller fehlgeschlagenen Aufgaben von {name} bestätigen",
+    "dropAll": "Alle verwerfen",
+    "confirmDropAll": "Bestätigen: alle endgültig verwerfen",
+    "dropAllOf": "Alle fehlgeschlagenen Aufgaben von {name} verwerfen",
+    "confirmDropAllOf": "Das Verwerfen aller fehlgeschlagenen Aufgaben von {name} bestätigen",
+    "cancel": "Abbrechen",
+    "working": "Wird ausgeführt …",
+    "retried": "{count, plural, =0 {Keine Aufgabe zum erneuten Versuchen.} one {# Aufgabe erneut versucht.} other {# Aufgaben erneut versucht.}}",
+    "dropped": "{count, plural, =0 {Keine Aufgabe zum Verwerfen.} one {# Aufgabe verworfen.} other {# Aufgaben verworfen.}}"
+  },
+  "AdminRunners": {
+    "unreachable": "Der Warteschlangen-Server antwortet nicht: Es kann keinem Runner gesagt werden, dass er arbeiten soll, und keine Warteschlange wird gelesen.",
+    "up": "Ein Runner übernimmt seine Läufe",
+    "down": "Kein Runner übernimmt seine Läufe",
+    "upLine": "Ein Runner übernimmt die Starts der Läufe dieser Gruppe.",
+    "downLine": "Kein Runner übernimmt die Starts der Läufe dieser Gruppe.",
+    "bots": "{active, plural, one {# aktiver Bot} other {# aktive Bots}}, {paused} angehalten.",
+    "waiting": "Die Läufe der aktiven Bots von {group} warten, bis ein Runner dieser Gruppe startet.",
+    "queue": "Warteschlange",
+    "counts": {
+      "waiting": "Wartend",
+      "active": "Aktiv",
+      "failed": "Fehlgeschlagen",
+      "runners": "Runner"
+    },
+    "queuesOf": "Die Warteschlangen der Gruppe {group}",
+    "showBots": "Die Bots von {group} anzeigen",
+    "hideBots": "Die Bots von {group} verbergen",
+    "botsOf": "Die Bots der Gruppe {group}",
+    "noBots": "Kein Bot ist in dieser Gruppe.",
+    "loading": "Wird geladen …",
+    "more": "Mehr anzeigen",
+    "bot": "Bot",
+    "owner": "Eigentümer",
+    "state": "Zustand",
+    "botState": {
+      "active": "Aktiv",
+      "paused": "Angehalten"
+    },
+    "moveHeading": "In eine Gruppe verschieben",
+    "moveTo": "Die Gruppe, in die {name} verschoben wird",
+    "groupPlaceholder": "Gruppe",
+    "move": "Verschieben",
+    "moving": "Wird verschoben …",
+    "groupInvalid": "Der Name einer Gruppe besteht aus Kleinbuchstaben, Ziffern und Bindestrichen, höchstens 32, und beginnt nicht mit einem Bindestrich."
   }
 }
