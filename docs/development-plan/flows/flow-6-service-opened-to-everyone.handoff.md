@@ -91,7 +91,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - **For the social project's page:** the organisation's consent, then the switch in the admin area; the Telegram link, if there will be one; whether `x.com/KukurikaMykola` is
   the organisation's or the leader's own, and the leader's name under the video, both read before the page is made visible.
-- **For the landing page:** the six sample posts, written by hand and kept so by the owner on 2026-12-23, made again from real test runs some day ([the guide](../../operations/service-deployment.md#8-the-samples-of-the-landing-page)); they block no release; its texts read, the two videos (I-166), testimonials.
+- **For the landing page:** the six sample posts, written by hand and kept so by the owner on 2026-12-23, made again from real test runs some day ([the guide](../../operations/service-deployment.md#8-the-samples-of-the-landing-page)); they block no release; its texts read, the intro videos, which the owner uploads once I-166 is released, testimonials.
 - **In the sitting of 16.7, in AWS:** the key that resets a person's multi-factor sign-in ([identity, section 11](../../operations/identity.md)), its two values sent to production by I-171.
 - **For `0.1.1`:** Tavily answers its searches with status 432 since 2026-12-22 at the latest; its plan's limit is the likely cause, to be read in the account.
 - **In other places:** Bot Management Mode in BotFather; the domain in Search Console; a merge queue for `develop` on GitHub, which would spare most of the repeated checks of a wide row.

@@ -42,7 +42,8 @@
     ["10c"],
     ["I-204", "26.1"],
     ["I-205", "26.2", "26.3", "26.4", "26.5", "26.6"],
-    ["26.7", "I-214"],
+    ["I-166", "I-214"],
+    ["26.7"],
     ["10e"],
     ["11"],
     ["12"]
@@ -176,6 +177,7 @@
     "I-212": ["modules: count of a suggested source"],
     "I-213": ["modules: decisions on a source"],
     "I-214": ["deploy: the edge"],
+    "I-166": ["web: landing video"],
     "I-204": ["web: bot versions"],
     "I-205": ["web: admin bot versions"],
     "26.1": ["web: languages"],

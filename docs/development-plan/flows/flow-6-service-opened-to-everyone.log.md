@@ -2887,3 +2887,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Status:** done, `0.2.8` is on both servers; `main` is back in `develop` by #740, by a merge commit
 - **Deviation:** none of the worker's; the two of the orchestrator are in the entry of the merge (the tag's second try, the log of the VM)
 - **Usage after:** 5-hour 12% (resets 2026-12-26T10:30:00Z) · weekly 39% (resets 2026-12-27T21:00:00Z); the cut took 10% and 1%
+
+### 2026-12-26 11:04 — step 10d started
+- **Unit:** I-214
+- **Executor:** session · **Worker:** `local_94bceeeb-6b67-4c38-9788-395f2a6536e6`, started by the owner from its card · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 40, ahead of its row, since it needs nothing of the rows before
+
+### 2026-12-26 11:04 — decision D2: I-166 is widened and moves from `0.2.10` to `0.2.9` (step 10d, row 40)
+- **By the owner, on 2026-12-26:** "Admin area: Add ability to upload video for landing page per website language with ability to share one video across several languages", for `0.2.9`. I-166 was the same place of the page with files of the repository, so it is widened (1 to 5 SP) and no second issue is made; it waits for no video of the owner any more
+- **The map:** row 40 with I-214; 26.7, which looks over every page in the new languages, goes to a row of its own after it. The step holds 49 SP, flow 7 loses 1
+- **Its worker** `local_39dee505-fd57-4888-8a41-f457c098bbfa` (f6-r40-i-166) is started and held until "Go:"; the owner was asked about the way it is built, and it starts at their word, or with row 40
