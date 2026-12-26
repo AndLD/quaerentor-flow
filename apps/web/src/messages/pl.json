@@ -1,1 +1,427 @@
-{}
+{
+  "Common": {
+    "appName": "Quaerentor Flow",
+    "languageSwitch": "Język",
+    "menu": "Menu",
+    "holdsOpenPage": "Przytrzymuje otwartą stronę",
+    "close": "Zamknij",
+    "home": "Przejdź na stronę główną",
+    "skipToContent": "Przejdź do treści",
+    "signOut": "Wyloguj się",
+    "account": "Konto",
+    "cabinet": "Panel",
+    "adminArea": "Panel administratora",
+    "settings": "Ustawienia",
+    "security": "Bezpieczeństwo",
+    "leave": {
+      "message": "Odrzucić to, co zostało wpisane?",
+      "discard": "Odrzuć",
+      "keep": "Edytuj dalej"
+    }
+  },
+  "Site": {
+    "cabinet": "Panel",
+    "title": "To, co śledzisz, samo Cię znajduje",
+    "lead": "Quaerentor Flow wyszukuje to, czego dotyczą Twoje tematy, pisze posty i publikuje je w Twoich kanałach.",
+    "footer": "Quaerentor Flow"
+  },
+  "Landing": {
+    "join": {
+      "open": "Zarejestruj się",
+      "waiting": "Dołącz do listy oczekujących",
+      "waitingNote": "Załóż konto już teraz. Osoby są wpuszczane po kolei, od najdłużej oczekujących, a przy każdym logowaniu zobaczysz, na którym miejscu jesteś."
+    },
+    "intro": {
+      "caption": "Film wprowadzający jest w drodze.",
+      "play": "Odtwórz film"
+    },
+    "how": {
+      "title": "Jak to działa",
+      "describe": {
+        "title": "Napisz, co śledzisz",
+        "text": "Wpisz tematy i pytania, które mają zostać omówione, oraz gdzie szukać: kanały i strony, którym ufasz."
+      },
+      "search": {
+        "title": "Bot szuka według harmonogramu",
+        "text": "W wybranych przez Ciebie porach znajduje świeże znaleziska, czyta je i zostawia tylko to, co pasuje."
+      },
+      "publish": {
+        "title": "Post trafia na Twój kanał",
+        "text": "Pisze podsumowanie pogrupowane według tematów, w Twoim szablonie i języku, i publikuje je na Twoim kanale w Telegramie."
+      }
+    },
+    "examples": {
+      "title": "Jedna usługa, dowolny temat",
+      "lead": "Bot zbiera wszystko, co opisują jego tematy.",
+      "news": {
+        "title": "Wiadomości",
+        "text": "Co wydarzyło się dziś rano w Twojej dziedzinie, z linkiem do każdego źródła.",
+        "idea": "Wiadomości technologiczne: co wydarzyło się w sztucznej inteligencji, urządzeniach i bezpieczeństwie, z linkiem do każdego źródła"
+      },
+      "prices": {
+        "title": "Ceny",
+        "text": "Zmiana cen tego, co kupujesz, wynajmujesz lub oglądasz, znaleziona i wypisana na bieżąco.",
+        "idea": "Ceny sprzętu komputerowego: kart graficznych, pamięci i laptopów, w miarę jak się zmieniają"
+      },
+      "tickets": {
+        "title": "Bilety",
+        "text": "Wydarzenia i miejsca, które pojawiają się w interesujących Cię lokalizacjach i terminach.",
+        "idea": "Bilety na koncerty: nowe trasy, przedsprzedaże i terminy rozpoczęcia sprzedaży biletów"
+      },
+      "botsTitle": "Boty stworzone przez użytkowników",
+      "samplesTitle": "Przykłady",
+      "allBots": "Zobacz wszystkie boty w bibliotece",
+      "madeAt": "Post wygenerowany podczas uruchomienia bota dnia {date}, tak jak pokazuje go Telegram. Źródła są podlinkowane.",
+      "make": "Stwórz taki sam"
+    },
+    "features": {
+      "title": "Co dostajesz",
+      "topics": {
+        "title": "Tematy i zapytania",
+        "text": "Opisz każdy temat i czego dotyczy; bot szuka dokładnie tego."
+      },
+      "sources": {
+        "title": "Źródła, które wybierasz",
+        "text": "Dodaj własne kanały RSS i strony albo weź je z biblioteki, którą udostępnia usługa."
+      },
+      "schedule": {
+        "title": "Twój harmonogram",
+        "text": "Wybierz dni i godziny; uruchomienie nigdy nie bierze tego samego znaleziska dwa razy."
+      },
+      "channels": {
+        "title": "Twoje kanały",
+        "text": "Posty trafiają na Twój własny kanał w Telegramie, w szablonie, który napiszesz."
+      },
+      "review": {
+        "title": "Rzut oka przed publikacją",
+        "text": "Niech post czeka na Twoje zatwierdzenie, zanim zostanie opublikowany."
+      },
+      "keys": {
+        "title": "Twoje własne klucze",
+        "text": "Wyszukiwanie i model językowy działają na kluczach, które przynosisz i które zostają u Ciebie."
+      }
+    },
+    "testimonials": {
+      "title": "Co mówią ludzie",
+      "previous": "Poprzednia opinia",
+      "next": "Następna opinia",
+      "slider": "Opinie"
+    },
+    "plans": {
+      "title": "Plany",
+      "lead": "Zacznij za darmo; więcej botów i tematów dają pozostałe plany, gdy ruszą płatności.",
+      "free": {
+        "title": "Darmowy",
+        "text": "Własny bot, żeby zobaczyć, co usługa może dla Ciebie zrobić."
+      },
+      "plus": {
+        "title": "Plus",
+        "text": "Więcej botów, więcej tematów i stałych znalezisk oraz posty, które są przechowywane dłużej."
+      },
+      "pro": {
+        "title": "Pro",
+        "text": "Największe limity spośród planów płatnych."
+      },
+      "custom": {
+        "title": "Skontaktuj się z nami",
+        "text": "Plan uzgodniony pod Twoje potrzeby."
+      },
+      "seeAll": "Zobacz plany i ich limity"
+    },
+    "questions": {
+      "title": "Pytania i odpowiedzi",
+      "what": {
+        "question": "Czym jest Quaerentor Flow?",
+        "answer": "Usługą, która wyszukuje to, czego dotyczą Twoje tematy, pisze z tego podsumowanie i publikuje je w Twoich kanałach według harmonogramu."
+      },
+      "cost": {
+        "question": "Ile to kosztuje?",
+        "answer": "Możesz zacząć od planu darmowego. Plany płatne pojawią się, gdy ruszą płatności."
+      },
+      "keys": {
+        "question": "Czy potrzebuję własnych kluczy?",
+        "answer": "Tak: wyszukiwanie i model językowy działają na kluczach, które przynosisz. Jak je zdobyć, pokazuje przewodnik w panelu."
+      },
+      "channels": {
+        "question": "Gdzie są publikowane posty?",
+        "answer": "W Twoich kanałach w Telegramie, które podłączasz do bota."
+      },
+      "control": {
+        "question": "Czy mogę sprawdzić post przed publikacją?",
+        "answer": "Tak. Bot może wstrzymać każdy post do Twojego zatwierdzenia, a wcześniej możesz wysłać post próbny."
+      }
+    },
+    "more": {
+      "title": "Czytaj dalej",
+      "docs": {
+        "title": "Dokumentacja",
+        "text": "Jak skonfigurować bota, jego kryteria, szablon i kanały."
+      },
+      "social": {
+        "title": "Projekt społeczny",
+        "text": "Jak usługa pomaga projektowi społecznemu w jego działaniach."
+      },
+      "library": {
+        "title": "Biblioteka botów",
+        "text": "Boty, które stworzyli i udostępnili inni: znajdź pasujący i skopiuj go."
+      }
+    }
+  },
+  "Cabinet": {
+    "title": "Panel",
+    "overview": "Przegląd",
+    "bots": "Boty",
+    "keys": {
+      "title": "Twoje klucze API",
+      "lead": "Twoje boty wyszukują i piszą na Twoich własnych kluczach dostawców.",
+      "leadService": "Twoje boty działają na kluczach usługi: Twoje własne nie są potrzebne.",
+      "open": "Zarządzaj kluczami"
+    },
+    "botsCard": {
+      "title": "Twoje boty",
+      "none": "Nie masz jeszcze żadnego bota.",
+      "make": "Stwórz pierwszego bota",
+      "all": "Wszystkie boty ({total})"
+    }
+  },
+  "Limits": {
+    "title": "Twój plan: {plan}",
+    "runsHint": "Uruchomienia według harmonogramu, uruchomienia, które rozpoczynasz, i podglądy wszystkich Twoich botów liczą się z ostatnich 24 godzin.",
+    "runsLeft": "Pozostałe uruchomienia",
+    "bots": "Boty",
+    "of": "{value} z {limit}",
+    "plans": {
+      "free": "Darmowy"
+    },
+    "unlimited": "Bez limitu",
+    "ofUnlimited": "{value}, bez limitu"
+  },
+  "HiddenContent": {
+    "title": "Ukryta treść.",
+    "text": "Odwiedzający tego nie widzą: dla nich to nie istnieje, a wyszukiwarki dostają polecenie, by tego nie indeksować. Widzą to tylko administratorzy, którzy mogą oglądać ukrytą treść.",
+    "tag": "Ukryte przed odwiedzającymi"
+  },
+  "NotFound": {
+    "title": "Nie znaleziono strony",
+    "text": "Nie ma takiej strony albo została przeniesiona."
+  },
+  "Error": {
+    "title": "Coś poszło nie tak",
+    "text": "Nie udało się wyświetlić strony. Spróbuj ponownie.",
+    "retry": "Spróbuj ponownie"
+  },
+  "Fields": {
+    "email": {
+      "label": "E-mail",
+      "error": "Podaj prawidłowy adres e-mail"
+    },
+    "password": {
+      "label": "Hasło",
+      "error": "Podaj hasło"
+    },
+    "newPassword": {
+      "label": "Hasło",
+      "hint": "Co najmniej 10 znaków, bez spacji na początku i na końcu",
+      "error": "Użyj co najmniej 10 znaków, bez spacji na początku i na końcu",
+      "show": "Pokaż",
+      "hide": "Ukryj"
+    },
+    "code": {
+      "label": "Kod z e-maila",
+      "hint": "Sześć cyfr",
+      "error": "Kod składa się z sześciu cyfr"
+    },
+    "terms": {
+      "label": "Akceptuję <terms>warunki korzystania</terms> i <privacy>politykę prywatności</privacy>",
+      "error": "Zaakceptuj warunki i politykę, aby kontynuować"
+    },
+    "name": {
+      "label": "Nazwa",
+      "error": "Użyj najwyżej 80 znaków"
+    },
+    "authenticatorCode": {
+      "label": "Kod z aplikacji",
+      "hint": "Sześć cyfr, które aplikacja uwierzytelniająca pokazuje teraz"
+    }
+  },
+  "SignIn": {
+    "title": "Logowanie",
+    "submit": "Zaloguj się",
+    "pending": "Logowanie…",
+    "confirmed": "Twój e-mail został potwierdzony. Zaloguj się; jeśli hasło nie działa, zresetuj je.",
+    "passwordChanged": "Hasło zostało zmienione. Zaloguj się nowym.",
+    "forgot": "Nie pamiętasz hasła?",
+    "noAccount": "Nie masz jeszcze konta?",
+    "signUp": "Załóż je",
+    "googleFailed": "Logowanie przez Google się nie powiodło. Spróbuj ponownie albo zaloguj się hasłem.",
+    "googleUnlinked": "Google jest wyłączone dla tego konta. Zaloguj się hasłem; Google możesz podłączyć ponownie na stronie bezpieczeństwa.",
+    "codeTitle": "Wpisz kod",
+    "codeLead": "Otwórz aplikację uwierzytelniającą i wpisz kod, który pokazuje dla Quaerentor Flow.",
+    "codeBack": "Wróć do hasła",
+    "deletionScheduled": "Twoje konto zostanie usunięte za {days} dni. Zaloguj się wcześniej, aby je zachować."
+  },
+  "SignUp": {
+    "title": "Załóż konto",
+    "submit": "Załóż konto",
+    "pending": "Zakładanie…",
+    "hasAccount": "Masz już konto?",
+    "signIn": "Zaloguj się",
+    "closedTitle": "Rejestracja jest zamknięta",
+    "closed": "Nowe konta nie są teraz zakładane. Wróć później.",
+    "takenHelp": "Czy ten adres e-mail został przed chwilą użyty do rejestracji i nie jest jeszcze potwierdzony? W takim razie obowiązuje hasło wybrane za pierwszym razem, a nie to: potwierdź e-mail kodem z naszej ostatniej wiadomości. Jeśli nie pamiętasz tego hasła, zresetuj je po potwierdzeniu. Jeśli to nie Ty zakładasz konto, nie wpisuj żadnego kodu: zaloguj się przez Google, tam gdzie jest dostępne, albo napisz do administratorów usługi.",
+    "takenConfirm": "Potwierdź e-mail",
+    "takenReset": "Zresetuj hasło"
+  },
+  "ConfirmEmail": {
+    "title": "Potwierdź e-mail",
+    "lead": "Wysłaliśmy sześciocyfrowy kod na Twój adres e-mail. Wpisz go tutaj. Jeśli to nie Ty zakładasz konto, nie wpisuj go.",
+    "submit": "Potwierdź",
+    "pending": "Potwierdzanie…",
+    "resend": "Wyślij nowy kod",
+    "resending": "Wysyłanie…",
+    "resent": "Nowy kod jest w drodze.",
+    "toSignIn": "Wróć do logowania"
+  },
+  "ResetPassword": {
+    "title": "Zresetuj hasło",
+    "askLead": "Podaj swój adres e-mail, a wyślemy Ci kod.",
+    "askSubmit": "Wyślij kod",
+    "askPending": "Wysyłanie…",
+    "sent": "Jeśli istnieje konto z tym adresem e-mail, kod jest w drodze.",
+    "resetLead": "Wpisz kod z e-maila i nowe hasło.",
+    "submit": "Zmień hasło",
+    "pending": "Zmienianie…",
+    "resend": "Wyślij nowy kod",
+    "resending": "Wysyłanie…",
+    "toSignIn": "Wróć do logowania"
+  },
+  "Waiting": {
+    "title": "Jesteś na liście oczekujących",
+    "lead": "Twoje konto jest założone i czeka, aż administrator je wpuści.",
+    "next": "Gdy administrator je zatwierdzi, zaloguj się ponownie, a Twój panel się otworzy."
+  },
+  "Maintenance": {
+    "title": "Trwają prace serwisowe",
+    "lead": "Trwają prace nad usługą, więc strona jest na chwilę zamknięta. Wróć wkrótce.",
+    "until": "Przewidywany koniec około {time}.",
+    "noEnd": "Nie wiemy jeszcze, kiedy się skończą.",
+    "admins": "Administratorzy: zaloguj się",
+    "utc": "{time} UTC",
+    "noneTitle": "Teraz nie ma prac serwisowych",
+    "noneLead": "Strona działa jak zwykle.",
+    "home": "Otwórz stronę główną"
+  },
+  "Google": {
+    "continue": "Kontynuuj przez Google",
+    "or": "lub"
+  },
+  "Deletion": {
+    "title": "Twoje konto jest usuwane",
+    "lead": "Jego dane zostaną wymazane dnia {date}.",
+    "text": "Twoje boty są wstrzymane i nic się nie uruchamia. Opublikowane już posty zostają w swoich kanałach. Do tego czasu możesz pobrać swoje dane albo zachować konto.",
+    "export": "Pobierz moje dane",
+    "keep": "Zachowaj moje konto",
+    "keeping": "Zachowywanie…",
+    "paused": "Jeśli je zachowasz, Twoje boty pozostaną wstrzymane, dopóki ich nie wznowisz."
+  },
+  "Unsubscribe": {
+    "title": "Przestać wysyłać te e-maile?",
+    "lead": "Nie będziesz już dostawać e-maili z tej grupy. Strona nadal Cię informuje, a to, czego nie można wyłączyć, nadal przychodzi e-mailem. Możesz to zmienić w ustawieniach.",
+    "stop": "Przestań wysyłać e-maile",
+    "stopping": "Wyłączanie…",
+    "doneTitle": "E-maile zostały wyłączone",
+    "done": "Nie dostaniesz już więcej e-maili z grupy „{group}”.",
+    "refused": "Ten link nie działa. Otwórz ustawienia powiadomień i wybierz tam.",
+    "settings": "Ustawienia powiadomień"
+  },
+  "Setup": {
+    "title": "Twój pierwszy post",
+    "lead": "Stwórz bota i zobacz jego prawdziwy post, bez klucza i bez kanału.",
+    "made": {
+      "title": "Twój bot",
+      "lead": "Bot „{name}” jest gotowy do uruchomienia próbnego."
+    }
+  },
+  "Legal": {
+    "version": "Wersja z dnia {version}",
+    "draft": "Ten tekst jest projektem napisanym do przeczytania przez właściciela usługi. Nie został sprawdzony przez prawnika.",
+    "owner": {
+      "title": "Kto odpowiada za usługę",
+      "name": "Nazwa",
+      "address": "Adres",
+      "email": "E-mail",
+      "notOpen": "Usługa nie jest jeszcze otwarta: jej właściciel nie został wskazany, więc te teksty nie mogą zostać zaakceptowane i nikt nowy nie może się zarejestrować."
+    },
+    "links": {
+      "label": "Strony prawne",
+      "terms": "Warunki korzystania",
+      "privacy": "Polityka prywatności",
+      "cookies": "Informacja o plikach cookie"
+    }
+  },
+  "AcceptTerms": {
+    "title": "Warunki korzystania i polityka prywatności",
+    "lead": "Zaakceptuj obowiązujące warunki korzystania i politykę prywatności, aby przejść dalej.",
+    "submit": "Zaakceptuj i przejdź dalej",
+    "pending": "Zapisywanie…"
+  },
+  "Support": {
+    "link": "Wesprzyj nas",
+    "title": "Wesprzyj projekt",
+    "lead": "Jeśli usługa jest dla Ciebie przydatna, darowizna pomaga utrzymać ją przy życiu i ulepszać."
+  },
+  "Cookies": {
+    "title": "Pliki cookie i pomiary",
+    "lead": "Usługa ustawia potrzebne jej pliki cookie. Za Twoją zgodą mierzy też, jak korzysta się ze strony. Wybierz, na co się zgadzasz; możesz to później zmienić w stopce.",
+    "essential": {
+      "label": "Niezbędne",
+      "text": "Twoja sesja, wybrany język, zwinięte grupy menu administratora (tylko dla administratorów) i ten wybór. Strona nie działa bez nich."
+    },
+    "analytics": {
+      "label": "Analityka",
+      "text": "Które strony są otwierane i jak daleko dochodzi rejestracja, liczone przez Umami bez plików cookie i bez Twojego imienia. Tylko strony publiczne: nigdy panel."
+    },
+    "acceptAll": "Zaakceptuj wszystkie",
+    "essentialOnly": "Tylko niezbędne",
+    "save": "Zapisz mój wybór",
+    "settings": "Ustawienia plików cookie"
+  },
+  "Docs": {
+    "title": "Dokumentacja",
+    "lead": "Jak skonfigurować bota, jego kryteria, szablon i kanały, w kolejności czytania.",
+    "navLabel": "Strony dokumentacji",
+    "pagerLabel": "Strony dokumentacji, jedna po drugiej",
+    "index": "Wszystkie strony",
+    "step": "Krok {number}",
+    "previous": "Poprzednia: {title}",
+    "next": "Następna: {title}",
+    "toCabinet": "Otwórz panel"
+  },
+  "Plans": {
+    "title": "Plany",
+    "lead": "Co daje każdy plan. Limity planu darmowego to te, które usługa egzekwuje dziś; plany płatne pojawią się, gdy ruszą płatności.",
+    "limits": {
+      "label": "Limity planu",
+      "bots": "Boty",
+      "topicsPerBot": "Tematy bota",
+      "runsPer24Hours": "Uruchomienia w ciągu 24 godzin",
+      "fixedItemsPerBot": "Stałe znaleziska bota",
+      "retentionDays": "Dni przechowywania posta"
+    },
+    "unlimited": "Bez limitu",
+    "days": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+    "soon": "Limity tego planu zostaną ustalone, gdy ruszą płatności.",
+    "startFree": "Zacznij za darmo",
+    "choose": "Wybierz plan {plan}",
+    "contact": "Kontakt w sprawie planu pojawi się razem z płatnościami."
+  },
+  "Checkout": {
+    "title": "Płatność",
+    "chosen": "Wybrano plan {plan}.",
+    "none": "Nie wybrano jeszcze planu.",
+    "later": "Płatności nie są jeszcze otwarte; pojawią się później. Nic nie jest pobierane i nie prosimy o kartę.",
+    "free": "Plan darmowy nie wymaga płatności: możesz zacząć od niego już teraz.",
+    "seePlans": "Zobacz plany",
+    "startFree": "Zacznij za darmo"
+  }
+}
