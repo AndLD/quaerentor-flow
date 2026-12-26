@@ -2989,3 +2989,24 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 14:46 — decision D0: the worktrees of wave 38 cleared
 - **Removed:** 4 of 5, with their merged local branches; the branches on the host stay. Free space 28.0 GB before, 33.1 GB after
 - **Kept:** `wizardly-hopper-b15b03` (I-215), which a shell still holds as its folder; it is named again with the worktrees of wave 39
+
+### 2026-12-26 16:33 — step 10d ended: partial
+- **Unit:** 26.6
+- **Status:** done, #750 (bfc9dadd), its tree equal to its branch, 18 checks green. No migration. The languages stay hidden
+- **Left open:** a quoted English title in a German or French feed can count as English
+- **Not verified:** the posts of the real model in the three languages; the command for the owner is in its log
+
+### 2026-12-26 16:33 — step 10d ended: partial
+- **Unit:** I-205
+- **Status:** done, #752 (c987d26f), its tree equal to its branch, 18 checks green. No migration: the admin of a version is read from the audit log, and named only when it is certain
+- **Found, not of its scope:** the route of a bot's page in the admin area answers with the whole configuration, the addresses of private feeds with it, though the page shows only their number. The orchestrator read the contract (`adminBotDetailSchema`): so it is
+- **Not verified:** the pages by eye
+
+### 2026-12-26 16:33 — step 10d ended: partial
+- **Unit:** 26.5
+- **Status:** done, #751 (dfd976e8), its tree equal to its branch, 18 checks green after one test of `bots-library.spec.ts`, which it did not touch, was run again
+- **Migration:** `20270102093000_legal_summary_languages` adds one nullable column, `legal_versions.summary_others`
+- **Not verified:** the editors by eye at 360 px
+
+### 2026-12-26 16:33 — decision D0: 26.2, 26.3 and 26.4 wait for the reset of 17:30
+- **Usage:** 5-hour 75% (resets 2026-12-26T15:30:00Z) · weekly 58% (resets 2026-12-27T21:00:00Z). I-205, 26.5 and 26.6 used 53% and 7% for 13 SP, about 4.1% and 0.5% a point, so one translation begun now would pass the 85% before the reset
