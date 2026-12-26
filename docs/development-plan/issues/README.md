@@ -36,6 +36,5 @@ the `Reported:` line of the issue that holds it.
 | [I-205](./I-205.md) | The history of a bot's versions in the admin area | Unclassified | C2 | 2 | ⬜ | — |
 | [I-208](./I-208.md) | Tell the admins when a bot that they promoted or put on the landing page changes what everyone sees | Unclassified | C2 | 3 | ⬜ | — |
 | [I-209](./I-209.md) | The run history of a public bot goes empty after 40 runs with settings that are not published | Unclassified | C2 | 2 | ⬜ | — |
-| [I-210](./I-210.md) | A source marked private leaves the update that waits for a review, so that its approval does not publish it | Unclassified | C2 | 3 | ⬜ | — |
 | [I-211](./I-211.md) | One update waits for a review at a time: the button is locked until the admin decides or the user takes the update back, and automatic updates need no review | Unclassified | C3 | 5 | ⬜ | — |
 <!-- issue-queue:end -->

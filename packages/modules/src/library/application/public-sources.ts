@@ -1,4 +1,11 @@
-import { LIBRARY_KIND, LIBRARY_VISIBILITY, type LibraryKind, outletDomainOf } from '@quaerentor/kernel'
+import {
+  isHidden,
+  keptOf,
+  type KeptSources,
+  LIBRARY_KIND,
+  LIBRARY_VISIBILITY,
+  type LibraryKind
+} from '@quaerentor/kernel'
 import type { LibraryEntry } from '../domain/library-entry.js'
 import type { BotEntry, LibraryRepository } from './library-repository.js'
 
@@ -15,40 +22,7 @@ export interface PublicSource {
   readonly found: boolean
 }
 
-/** Whether the bot's user keeps the use from the public: the mark of this bot, or an entry that is private itself (I-197). */
-const isKept = ({ entry: { visibility }, private: marked }: BotEntry): boolean =>
-  marked || visibility === LIBRARY_VISIBILITY.Private
-
-/** What the bot's user keeps from the public, by address: private wins over any other use of the same address, and over a site that the runs found on the site of a private feed. */
-export interface KeptSources {
-  readonly feeds: ReadonlySet<string>
-  readonly sites: ReadonlySet<string>
-  /** The registrable domains of the private feeds: the runs may find the site of a feed that its user keeps private, and that site is kept with it. */
-  readonly feedSites: ReadonlySet<string>
-}
-
-export function keptOf(uses: readonly BotEntry[]): KeptSources {
-  const kept = uses.filter(isKept)
-  const isFeed = ({ entry }: BotEntry): boolean => entry.kind === LIBRARY_KIND.Feed
-  return {
-    feeds: new Set(kept.filter(isFeed).map(({ entry }) => entry.address)),
-    sites: new Set(kept.filter((use) => !isFeed(use)).map(({ entry }) => entry.address)),
-    feedSites: new Set(
-      kept.filter(isFeed).flatMap(({ entry }) => {
-        const host = URL.parse(entry.address)?.hostname
-        return host === undefined ? [] : [outletDomainOf(host)]
-      })
-    )
-  }
-}
-
-/** Whether a use is kept from the public, by its own mark or by a use of the same address that is kept (I-201), the page, the snapshot, the copy and the cabinet reading the same. */
-export function isHidden(use: BotEntry, kept: KeptSources): boolean {
-  const { entry, found } = use
-  if (isKept(use)) return true
-  if (entry.kind === LIBRARY_KIND.Feed) return kept.feeds.has(entry.address)
-  return kept.sites.has(entry.address) || (found && kept.feedSites.has(outletDomainOf(entry.address)))
-}
+export { isHidden, keptOf, type KeptSources }
 
 /** The site of an unapproved source, named by its address alone: its host for a feed, the domain itself for a site. */
 const siteNameOf = (kind: LibraryKind, address: string): string =>

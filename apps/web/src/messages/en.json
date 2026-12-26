@@ -1914,7 +1914,7 @@
         "removeName": "Remove {name}",
         "private": "Private",
         "privateName": "Keep {name} private",
-        "privateNote": "A private source is not on the bot’s public page, is not copied and is not said to exist there; the bot reads it as before. It is hidden in the settings alone: its news still stand, with their links, in the posts of the public run history. To hide the whole history, use the setting on the page <library>Bots library</library>. Only your mark makes a source private: an admin’s approval decides only whether it is in the library of sources. What the library shows follows the next update of the bot there.",
+        "privateNote": "A private source is not on the bot’s public page, is not copied and is not said to exist there; the bot reads it as before. It is hidden in the settings alone: its news still stand, with their links, in the posts of the public run history. To hide the whole history, use the setting on the page <library>Bots library</library>. Only your mark makes a source private: an admin’s approval decides only whether it is in the library of sources. What the library shows follows the next update of the bot there; the one exception is an update that waits for an admin’s review: a source that you mark private leaves it at once, so that its approval never makes the source public.",
         "privateStays": "The source stays in the library, since others can use it. Only that this bot uses it is hidden."
       },
       "library": {

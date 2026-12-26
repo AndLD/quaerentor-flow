@@ -13,6 +13,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import type { Database } from '../../database/index.js'
 import { Prisma } from '../../generated/prisma/client.js'
+import { withdrawPrivateFromWaiting } from './waiting-snapshot.js'
 
 // **The writing of a version of a bot** (I-202), in one place, for every change that makes one: a save of the settings, a rename, a change of the public
 // profile, a site added or taken away, and the sites that the runs found. A version holds the settings as they were saved (a copy of the newest ones where
@@ -239,6 +240,9 @@ export async function applyUses(
   if (remove.length > 0) {
     await transaction.libraryUse.deleteMany({ where: { botId, entryId: { in: [...remove] } } })
   }
+  // A source that is private now leaves the update that waits for a review, in this transaction (I-210); only an added or marked use can make one so
+  if (add.length > 0 || setPrivate.length > 0 || makePrivate.length > 0)
+    await withdrawPrivateFromWaiting(transaction, botId)
 }
 
 /**
