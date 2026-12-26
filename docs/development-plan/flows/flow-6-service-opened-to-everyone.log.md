@@ -3129,3 +3129,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-26 19:44 — decision D0: the sessions of 26.7 and 10e are opened and held
 - They wait for "Go:": 26.7 `local_aada840b-4cd9-40ee-9d21-df017eda109c` (f6-r40-26-7), 10e `local_57b6a3d0-a740-45ad-b49c-4ada019c42ff` (f6-r41-cut-0-2-9)
+
+### 2026-12-26 20:52 — step 10d ended: partial
+- **Unit:** I-218
+- **Status:** done, #763 (b7dfa345), its tree equal to its branch, 18 checks green. No migration, no text
+- **Found by its Opus review, not fixed, no issue yet:** four places where the admin's history still tells of a private source, in [its log](../issues/archived/I-218.log.md): the host of a site that the service found through a private feed; the lines `blocked`, `neverAdd` and the domains of Tavily; a private feed whose address was changed; a public feed on the host of a private outlet. The owner is told
+- **Not verified:** the end-to-end specs, since no page changed
