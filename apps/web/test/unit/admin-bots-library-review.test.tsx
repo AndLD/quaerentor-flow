@@ -534,6 +534,10 @@ describe('the bots that wait for a review on the admin page (task 25.10)', () =>
     const more = await within(details).findByTestId('public-sources-more')
     expect(more.tagName).toBe('DETAILS')
     expect(more).not.toHaveAttribute('open')
+    // The list stands inside the fold "Where it searches" (I-217)
+    expect(
+      within(within(details).getByTestId('public-search-sources')).getByTestId('public-sources')
+    ).toBeInTheDocument()
     expect(within(more).getByText('+ 5 more sources')).toBeInTheDocument()
     expect(within(more).getAllByText(/^Source \d$/)).toHaveLength(5)
     fireEvent.click(within(more).getByText('+ 5 more sources'))

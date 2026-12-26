@@ -515,6 +515,58 @@ describe('the whole configuration of a public bot (I-193)', () => {
     }
   })
 
+  describe('the sources stand inside the fold "Where it searches" (I-217)', () => {
+    const sourcesOf = (count: number): PublicBot['settings']['sources'] =>
+      Array.from({ length: count }, (_, n) => ({
+        kind: 'feed' as const,
+        address: `https://news.example/${String(n + 1)}/rss`,
+        name: `Source ${String(n + 1)}`,
+        found: false
+      }))
+    const withSources = (count: number): PublicBot => ({
+      ...BOT,
+      settings: { ...BOT.settings, sources: sourcesOf(count) }
+    })
+
+    it.each([0, 3, 7])('has the heading and the list in the fold and nowhere else, for %i sources', (count) => {
+      renderIn('en', <PublicBotView bot={withSources(count)} runs={[]} />)
+
+      const fold = screen.getByTestId('public-search-sources')
+      expect(fold).not.toHaveAttribute('open')
+      const headings = screen.getAllByRole('heading', { name: 'Sources', hidden: true })
+      expect(headings).toHaveLength(1)
+      expect(fold).toContainElement(headings[0] as HTMLElement)
+      expect(headings[0]?.tagName).toBe('H3')
+      expect(within(fold).queryAllByText(/^Source \d$/)).toHaveLength(count)
+      expect(screen.queryAllByText(/^Source \d$/)).toHaveLength(count)
+      if (count === 0) {
+        expect(within(fold).getByText('No source of the library of sources is shown.')).toBeInTheDocument()
+      } else {
+        expect(within(fold).getByTestId('public-sources')).toBeInTheDocument()
+      }
+    })
+
+    it('puts the list last in the fold, after what tunes the search', () => {
+      renderIn('en', <PublicBotView bot={withSources(4)} runs={[]} />)
+
+      const body = screen.getByTestId('public-search-sources').lastElementChild as HTMLElement
+      expect(body.lastElementChild).toContainElement(screen.getByTestId('public-sources'))
+    })
+
+    it('leaves the inner fold as it was when the outer one is opened and closed', () => {
+      renderIn('en', <PublicBotView bot={withSources(5)} runs={[]} />)
+
+      const outer = screen.getByTestId('public-search-sources')
+      const inner = screen.getByTestId('public-sources-more')
+      fireEvent.click(within(outer).getByText('Where it searches'))
+      fireEvent.click(within(inner).getByText('+ 2 more sources'))
+      expect(inner).toHaveAttribute('open')
+      outer.removeAttribute('open')
+      outer.setAttribute('open', '')
+      expect(inner).toHaveAttribute('open')
+    })
+  })
+
   describe('the sources, folded after the third (I-215)', () => {
     const sourcesOf = (count: number): PublicBot['settings']['sources'] =>
       Array.from({ length: count }, (_, n) => ({

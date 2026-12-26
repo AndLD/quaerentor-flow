@@ -192,6 +192,18 @@ for (const language of LANGUAGES) {
       await page.goto(`${address}/${id}`)
       const sources = page.getByTestId('public-sources')
       const toggle = page.getByTestId('public-sources-more').locator('summary')
+      // The list is the last part of the fold "Where it searches", and nothing of it is seen while that is closed (I-217)
+      const search = page.getByTestId('public-search-sources')
+      await expect(search).not.toHaveAttribute('open', '')
+      await expect(sources).toBeHidden()
+      await expect(
+        page.getByRole('heading', { name: messages[language].PublicBot.settings.sources, exact: true })
+      ).toBeHidden()
+      // The fold opens by the keyboard too
+      const searchToggle = search.locator(':scope > summary')
+      await searchToggle.focus()
+      await page.keyboard.press('Enter')
+      await expect(sources).toBeVisible()
       // Every source is in the page, three of them in view
       await expect(sources.locator('li')).toHaveCount(5)
       await expect(sources.locator('li').nth(2)).toBeVisible()
@@ -222,10 +234,19 @@ for (const language of LANGUAGES) {
       await expect(sources.locator('li').nth(4)).toBeVisible()
       await expect(toggle).toBeFocused()
 
+      // The outer fold closes by the keyboard and opens again with the inner one as it was left
+      await searchToggle.focus()
+      await page.keyboard.press('Space')
+      await expect(sources).toBeHidden()
+      await page.keyboard.press('Space')
+      await expect(sources.locator('li').nth(4)).toBeVisible()
+      await expectFits(page, `${address}/${id}`)
+
       // With no script the list still rolls down, by the browser's own details
       const bare = await (await browser.newContext({ javaScriptEnabled: false })).newPage()
       await bare.goto(`${address}/${id}`)
       await expect(bare.getByTestId('public-sources').locator('li')).toHaveCount(5)
+      await bare.getByTestId('public-search-sources').locator(':scope > summary').click()
       await bare.getByTestId('public-sources-more').locator('summary').click()
       await expect(bare.getByTestId('public-sources').locator('li').nth(4)).toBeVisible()
     })
