@@ -26,7 +26,7 @@ async function expectPolishAndFits(page: Page, where: string): Promise<void> {
     })
     return copy.textContent
   })
-  expect(text.replaceAll(NATIVE_NAMES, '').match(CYRILLIC)?.[0], `${where} has no Cyrillic letter`).toBeNull()
+  expect(text.replaceAll(NATIVE_NAMES, '').match(CYRILLIC)?.[0], `${where} has no Cyrillic letter`).toBeUndefined()
   const overflow = await scrollOverflow(page)
   const beyond =
     overflow <= 0
