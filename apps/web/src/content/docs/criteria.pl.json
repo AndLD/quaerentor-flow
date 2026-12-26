@@ -1,0 +1,65 @@
+{
+  "title": "Kryteria wyszukiwania bota",
+  "summary": "Opis, tematy z ich zapytaniami i słowami, to, co pominąć, oraz źródła.",
+  "lead": "Kryteria mówią, czego bot szuka i co zachowuje. Otwórz bota, naciśnij „Konfiguracja”, a potem „Kryteria wyszukiwania”. Gdy skończysz, naciśnij „Zapisz”: następne uruchomienie użyje tego, co zapisano.",
+  "sections": [
+    {
+      "heading": "1. Opis",
+      "paragraphs": [
+        "Pole „Co bot zbiera” mówi modelowi językowemu, do czego służy bot i co wykracza poza jego zakres. Napisz go tak, jak powiedziałbyś osobie, która wykonuje dla Ciebie tę pracę, w najwyżej 2000 znaków. Nic w nim nie zakłada wiadomości: mogą to być ceny, bilety, wydarzenia albo dowolny inny temat, w dowolnym regionie."
+      ]
+    },
+    {
+      "heading": "2. Tematy",
+      "paragraphs": [
+        "Post grupuje znalezione rzeczy według tematów. Każdy temat ma nazwę, zapytania i słowa. Twój plan określa, ile tematów może mieć bot, a strona pokazuje, ile jest wykorzystanych."
+      ],
+      "items": [
+        "Nazwa tematu: jest jego nagłówkiem w poście.",
+        "Zapytania wyszukiwania: jedno w wierszu, do 5, każde to kilka słów o jednym przedmiocie. Są wysyłane do wyszukiwarki. Kilka krótkich zapytań, po jednym na każde ujęcie, sprawdza się lepiej niż jedno długie.",
+        "Słowa, które włączają: jedno słowo lub wyrażenie w wierszu. Nie są wyszukiwane. Ocenia się je według znaczenia, aby stwierdzić, czy znalezisko znalezione zapytaniem należy do tematu.",
+        "„Podziel na części” dzieli jeden temat na części z własnymi nazwami, dla długiego tematu, który lepiej czyta się w kawałkach. Temat pokazywany w częściach nie ma stałych pozycji.",
+        "„Dodaj temat” i „Usuń temat” zmieniają ich liczbę."
+      ]
+    },
+    {
+      "heading": "3. Co pominąć",
+      "paragraphs": [
+        "Pole „Co pominąć” zawiera grupy słów. Znalezisko dotyczące któregokolwiek z nich jest odrzucane, nawet gdy pasuje do tematu. Nadaj grupie nazwę i wpisz jedno słowo lub wyrażenie w wierszu. Użyj tego do tego, co wciąż wraca i nie jest tym, czego chcesz: temat, osoba, rodzaj strony."
+      ]
+    },
+    {
+      "heading": "4. Źródła",
+      "paragraphs": [
+        "Uruchomienie pyta każde włączone źródło i co najmniej jedno musi być włączone. Strona pokazuje, ile wyszukiwań uruchomienie wykonuje w każdym z nich z Twoimi zapytaniami."
+      ],
+      "items": [
+        "Google News przeszukuje wiadomości według tytułów i nie wymaga klucza.",
+        "Wyszukiwanie w internecie (Tavily) przeszukuje cały internet i wymaga Twojego własnego klucza Tavily w „Klucze API”. Bez niego strona mówi, że klucz jest potrzebny.",
+        "Kanały RSS wydawców czytają kanały RSS bota i zostawiają to, co pasuje do jego zapytań."
+      ]
+    },
+    {
+      "heading": "5. Kanały RSS, strony i biblioteka",
+      "paragraphs": [
+        "„Wybierz kanały RSS i strony z biblioteki” otwiera źródła bota. Biblioteka zawiera źródła, które wszyscy udostępniają, i Twoje własne. Przeszukaj ją po nazwie lub po tagu i naciśnij „Dodaj”, aby dodać źródło do bota; lista „Źródła tego bota” pokazuje, co bot ma, a „Usuń” zdejmuje źródło.",
+        "Aby dodać źródło, którego tam nie ma, użyj „Dodaj własne źródło”: wybierz kanał RSS (RSS lub Atom, który czyta każde uruchomienie) albo stronę (w której wyszukiwanie w internecie szuka najpierw, więc wymaga włączenia tego wyszukiwania), wpisz jego adres i nazwę i naciśnij „Dodaj źródło”. Zostaje dodane do tego bota i do biblioteki bez Twojego imienia. Inni dostają je w propozycji, gdy administrator je zatwierdzi albo gdy wybierze je trzech różnych ludzi w botach, które sami stworzyli (każdy liczy się raz, bez względu na liczbę botów, a kopia cudzego bota się nie liczy), a dopóki administrator go nie zatwierdzi, widzą stronę z jego adresu, a nie wpisaną przez Ciebie nazwę. Włącz „Zachowaj jako prywatne”, jeśli ma go używać tylko Twój bot i nikt inny nie ma go widzieć."
+      ]
+    },
+    {
+      "heading": "6. Zablokowane strony",
+      "paragraphs": [
+        "„Zablokowane strony” to lista domen, jedna w wierszu, na przykład example.com. Nic z nich ani z ich subdomen nie jest używane, niezależnie od tego, które źródło to znalazło."
+      ]
+    },
+    {
+      "heading": "7. Wypróbowanie zmiany",
+      "items": [
+        "Pisz to, co mówią teksty, w języku postów bota: nazwy i notatki, które piszesz, nie są tłumaczone, a formularz ostrzega, gdy pole wygląda na napisane w innym języku.",
+        "Po zmianie naciśnij „Podgląd posta” na stronie bota. Pisze post i nie wysyła go do żadnego kanału. Podgląd liczy się jako uruchomienie, więc pilnuj limitu swojego planu.",
+        "Każdy zapis to wersja: zapis nie zmienia uruchomienia, które trwa, a następne uruchomienie używa nowej.",
+        "Jeśli w poście jest za dużo tego, co nie pasuje, dodaj słowa do „Co pominąć”; jeśli jest go za mało, poszerz zapytania, dodaj źródło albo dodaj kanał RSS."
+      ]
+    }
+  ]
+}

@@ -62,14 +62,23 @@ const GERMAN_WORDS: (typeof WRITTEN)['en'] = {
     `Ein Beitrag von „${bot}“ wartet noch auf Ihre Prüfung. Öffnen Sie ihn, um ihn zu veröffentlichen oder zu verwerfen: ${link}`
 }
 
+/** The notices of the chat in Polish (task 26.4). */
+const POLISH: (typeof WRITTEN)['en'] = {
+  awaits: (bot: string, until: string, link: string): string =>
+    `Post bota „${bot}” czeka na Twoje sprawdzenie do ${until}. Otwórz go, aby go przeczytać, zmienić, opublikować albo odrzucić: ${link}`,
+  awaitsNoEnd: (bot: string, link: string): string =>
+    `Post bota „${bot}” czeka na Twoje sprawdzenie, tak długo, jak trzeba. Otwórz go, aby go przeczytać, zmienić, opublikować albo odrzucić: ${link}`,
+  stillWaits: (bot: string, link: string): string =>
+    `Post bota „${bot}” nadal czeka na Twoje sprawdzenie. Otwórz go, aby go opublikować albo odrzucić: ${link}`
+}
+
 // Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line below and put it in its own const; until then a language says it in English
 const WORDS: Readonly<Record<ReplyLanguage, (typeof WRITTEN)['en']>> = {
   ...WRITTEN,
   fr: WRITTEN.en,
   // de
   de: GERMAN_WORDS,
-  // pl
-  pl: WRITTEN.en
+  pl: POLISH
 }
 
 /**

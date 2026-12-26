@@ -1,5 +1,5 @@
 // The custom-message trigger of the user pool (record 0005): writes the email of a code in the language the person signed up in (Ukrainian, English or Russian), Ukrainian
-// when it is another or none, German (task 26.3), but English for French and Polish until tasks 26.2 and 26.4 each write theirs in `TEXTS`. Cognito puts the code in the place of `codeParameter`.
+// when it is another or none, but English for French until task 26.2 writes its own in `TEXTS` (German has its own, task 26.3, and Polish, task 26.4). Cognito puts the code in the place of `codeParameter`.
 
 const SERVICE = 'Quaerentor Flow'
 
@@ -67,6 +67,23 @@ const TEXTS = {
       subject: `${SERVICE}: neue E-Mail-Adresse bestätigen`,
       message: (code) =>
         `Ihr Code für die neue Adresse lautet <b>${code}</b>. Wenn Sie sie nicht geändert haben, ignorieren Sie diese E-Mail einfach.`
+    }
+  },
+  pl: {
+    confirm: {
+      subject: `${SERVICE}: potwierdź e-mail`,
+      message: (code) =>
+        `Twój kod potwierdzający: <b>${code}</b>. Jeśli to nie Ty zakładasz konto, zignoruj tę wiadomość.`
+    },
+    reset: {
+      subject: `${SERVICE}: nowe hasło`,
+      message: (code) =>
+        `Twój kod do nowego hasła: <b>${code}</b>. Jeśli to nie Ty o niego prosisz, zignoruj tę wiadomość.`
+    },
+    email: {
+      subject: `${SERVICE}: potwierdź nowy e-mail`,
+      message: (code) =>
+        `Twój kod dla nowego adresu: <b>${code}</b>. Jeśli to nie Ty zmieniasz adres, zignoruj tę wiadomość.`
     }
   }
 }

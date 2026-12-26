@@ -95,6 +95,28 @@ const GERMAN_GO_ON = 'Hier weitermachen:'
 const GERMAN_STOP =
   'Zum Beenden: Senden Sie /stop, um diesen Chat zu verlassen, oder schalten Sie diese Erinnerung in Ihren Einstellungen für Benachrichtigungen aus:'
 
+/** The reminder in Polish (task 26.4): what is left, in the words of the guide of the website. */
+const POLISH_LEFT: Readonly<Record<string, string>> = {
+  [LEFT.Write]:
+    'Twojego pierwszego bota jeszcze nie ma: napisz zdanie o tym, co ma publikować, a za minutę będzie gotowy.',
+  [LEFT.StartTest]: 'Bot jest utworzony, a jego uruchomienie próbne czeka: to minuta i zobaczysz prawdziwy post.',
+  [LEFT.SeePost]: 'Uruchomienie próbne się rozpoczęło, a post, który napisało, czeka, aż go zobaczysz.',
+  [LEFT.Choose]: 'Zobaczono Twój pierwszy post. Zmień bota i spróbuj ponownie albo przygotuj go do prawdziwej pracy.',
+  [LEFT.Where]:
+    'Wybrano prawdziwą pracę: powiedz, dokąd mają trafiać posty: tutaj, na ten czat, czy na Twój własny kanał.',
+  key: 'Bot jest prawie gotowy do prawdziwej pracy: potrzebuje Twojego klucza Gemini.',
+  digest: 'Bot jest prawie gotowy do prawdziwej pracy: włącz jego podsumowanie na ten czat.',
+  'telegram-bot': 'Bot jest prawie gotowy do prawdziwej pracy: do kanału potrzebuje własnego bota w Telegramie.',
+  channel: 'Bot jest prawie gotowy do prawdziwej pracy: połącz go ze swoim kanałem.',
+  post: 'Bot jest prawie gotowy do prawdziwej pracy: wyślij jego pierwszy post na swój kanał.',
+  schedule: 'Bot jest prawie gotowy do prawdziwej pracy: wybierz harmonogram i go włącz.'
+}
+
+const POLISH_ANY_STEP = 'Bot jest prawie gotowy do prawdziwej pracy: czeka na Ciebie krok konfiguracji.'
+const POLISH_GO_ON = 'Przejdź dalej tutaj:'
+const POLISH_STOP =
+  'Aby przestać: wyślij /stop, aby opuścić ten czat, albo wyłącz to przypomnienie w ustawieniach powiadomień:'
+
 // Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line of the four tables below and put it in its own const; until then a language
 // says it in English
 const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>>> = {
@@ -102,8 +124,7 @@ const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>
   fr: WRITTEN_LEFT.en,
   // de
   de: GERMAN_LEFT,
-  // pl
-  pl: WRITTEN_LEFT.en
+  pl: POLISH_LEFT
 }
 
 const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
@@ -111,8 +132,7 @@ const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
   fr: WRITTEN_ANY_STEP.en,
   // de
   de: GERMAN_ANY_STEP,
-  // pl
-  pl: WRITTEN_ANY_STEP.en
+  pl: POLISH_ANY_STEP
 }
 
 const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
@@ -120,8 +140,7 @@ const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
   fr: WRITTEN_GO_ON.en,
   // de
   de: GERMAN_GO_ON,
-  // pl
-  pl: WRITTEN_GO_ON.en
+  pl: POLISH_GO_ON
 }
 
 const STOP: Readonly<Record<ReplyLanguage, string>> = {
@@ -129,8 +148,7 @@ const STOP: Readonly<Record<ReplyLanguage, string>> = {
   fr: WRITTEN_STOP.en,
   // de
   de: GERMAN_STOP,
-  // pl
-  pl: WRITTEN_STOP.en
+  pl: POLISH_STOP
 }
 
 export const NOTIFICATION_SETTINGS_PATH = '/app/settings/notifications'

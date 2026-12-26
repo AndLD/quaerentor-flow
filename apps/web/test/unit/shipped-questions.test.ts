@@ -9,7 +9,8 @@ jest.mock('../../src/i18n/messages', () => {
     written: {
       ...actual.written,
       fr: { Landing: { questions: { [ids[0] as string]: { question: 'Une question ?', answer: 'Une réponse.' } } } },
-      de: { Landing: { questions: { [ids[0] as string]: { question: '', answer: 'Antwort' } } } }
+      de: { Landing: { questions: { [ids[0] as string]: { question: '', answer: 'Antwort' } } } },
+      pl: { Landing: { questions: { [ids[0] as string]: { question: '', answer: 'Odpowiedź' } } } }
     }
   }
 })

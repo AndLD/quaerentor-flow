@@ -95,6 +95,26 @@ const GERMAN_WORDS: (typeof WRITTEN)['en'] = {
   stillWaitsTitle: 'Der Beitrag wartet noch auf Ihre Prüfung'
 }
 
+/** The words of the emails in Polish (task 26.4), as the Polish of the website says them. */
+const POLISH_WORDS: (typeof WRITTEN)['en'] = {
+  approval: 'Wpuszczono Cię do usługi',
+  approvalBody: 'Administrator zatwierdził Twoje konto. Możesz się teraz zalogować.',
+  open: 'Otwórz usługę',
+  openPost: 'Otwórz post',
+  openBot: 'Otwórz publiczną stronę bota',
+  openLanding: 'Otwórz stronę główną',
+  openAdminBot: 'Otwórz bota w bibliotece botów administratora',
+  settings: 'Wybierz powiadomienia',
+  from: (time: string): string => `Od ${time}`,
+  expectedEnd: (time: string): string => `przewidywany koniec ${time}`,
+  documents: { terms: 'Warunki korzystania', privacy: 'Polityka prywatności', cookies: 'Informacja o plikach cookie' },
+  unsubscribe: 'Przestań wysyłać e-maile z tej grupy',
+  waits: (hours: string): string => `Post czeka ${hours} godz.; potem obowiązuje reguła bota dla końca oczekiwania.`,
+  waitsNoEnd: 'Post czeka, aż go opublikujesz lub odrzucisz.',
+  stillWaits: 'Post nadal czeka na Twoje sprawdzenie: opublikuj go albo odrzuć.',
+  stillWaitsTitle: 'Post nadal czeka na Twoje sprawdzenie'
+}
+
 /**
  * The words of every language of the emails. Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own and put them in a const of their own;
  * until then a language says them in English.
@@ -104,8 +124,7 @@ const WORDS: Readonly<Record<EmailLanguage, (typeof WRITTEN)['en']>> = {
   fr: WRITTEN.en,
   // de
   de: GERMAN_WORDS,
-  // pl
-  pl: WRITTEN.en
+  pl: POLISH_WORDS
 }
 
 /** The text of an admin's or a legal event in a language, in the one order of the service for a language with none (the contracts' `textInLanguage`). */
