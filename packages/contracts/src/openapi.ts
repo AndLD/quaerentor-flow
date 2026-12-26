@@ -46,6 +46,14 @@ function operation(route: ApiRoute): Record<string, unknown> {
     ...(parameters.length > 0 && { parameters }),
     summary: route.summary,
     ...(route.body && { requestBody: { required: true, content: content(route.body, 'input') } }),
+    ...(route.upload && {
+      requestBody: {
+        required: true,
+        content: Object.fromEntries(
+          route.upload.map((type) => [type, { schema: { type: 'string', format: 'binary' } }])
+        )
+      }
+    }),
     responses: {
       ...success(route.response),
       default: { description: 'Error', content: content(apiErrorSchema, 'output') }

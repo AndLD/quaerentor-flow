@@ -52,6 +52,8 @@ export const AUDIT_ACTION = {
   SiteTestimonials: 'site_content.testimonials',
   SiteSamples: 'site_content.samples',
   SitePhoto: 'site_content.photo',
+  SiteVideoFile: 'site_content.video_file',
+  SiteVideo: 'site_content.video',
   MaintenanceStart: 'maintenance.start',
   MaintenanceEnd: 'maintenance.end',
   DomainBlock: 'domain.block',

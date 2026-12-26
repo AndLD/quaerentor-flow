@@ -156,6 +156,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-163](./I-163.md) | The sitemap leaves out the documentation pages | Unclassified | 1 | — |
 | [I-164](./I-164.md) | The test "tries again when the service does not answer in time" of the Gemini model fails when the machine is loaded | Unclassified | 1 | — |
 | [I-165](./I-165.md) | Green text on a light background fails contrast, at 2.54:1 against the 4.5:1 needed | Unclassified | 1 | — |
+| [I-166](./I-166.md) | The intro video of the landing page is uploaded in the admin area, for one or several languages of the website | Unclassified | 5 | — |
 | [I-167](./I-167.md) | The limit of test runs of an address can be passed by changing an IPv6 address | Unclassified | 1 | — |
 | [I-168](./I-168.md) | Two retry tests of Tavily depend on the speed of the machine | Unclassified | 1 | — |
 | [I-169](./I-169.md) | Three tests fail now and then on a busy machine: the items form, the migrations and the edge's `www` redirect | Unclassified | 1 | — |
