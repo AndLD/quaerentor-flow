@@ -1,4 +1,5 @@
 import { CONTENT_KEY, LEGAL_DOCUMENTS, LEGAL_VERSIONS } from '@quaerentor/contracts'
+import { searchEmoji } from '../../src/lib/emoji/emoji-list'
 import { messages, written } from '../../src/i18n/messages'
 import { contentOf } from '../../src/lib/site/language-content'
 import { contentDescriptionOf, contentEntryOf, contentNameOf } from '../../src/lib/site/content-catalog'
@@ -146,5 +147,21 @@ describe('the pages that Polish holds besides its messages (task 26.4)', () => {
     const entry = contentEntryOf(key)
     expect(contentNameOf(entry, 'pl')).not.toEqual(contentNameOf(entry, 'en'))
     expect(contentDescriptionOf(entry, 'pl')).not.toEqual(contentDescriptionOf(entry, 'en'))
+  })
+})
+
+describe('the names of the emoji in Polish (task 26.4)', () => {
+  const groups = [
+    {
+      key: 'animals-nature',
+      name: 'Zwierzęta i natura',
+      emoji: [{ emoji: '🐢', name: 'żółw', words: 'zwierzę gad skorupa', tones: [] }]
+    }
+  ]
+
+  it('are found by a word typed with or without the Polish letters', () => {
+    expect(searchEmoji(groups, 'żółw').map((entry) => entry.emoji)).toEqual(['🐢'])
+    expect(searchEmoji(groups, 'zolw').map((entry) => entry.emoji)).toEqual(['🐢'])
+    expect(searchEmoji(groups, 'ZWIERZE').map((entry) => entry.emoji)).toEqual(['🐢'])
   })
 })

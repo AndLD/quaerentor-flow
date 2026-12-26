@@ -57,8 +57,25 @@ export function loadEmojiGroups(locale: Locale): Promise<readonly EmojiGroup[]> 
   return request
 }
 
-/** Lower case, with the Russian "ё" as "е", so that a search finds a word however it is typed. */
-const plain = (text: string): string => text.toLocaleLowerCase().replaceAll('ё', 'е')
+/** The letters of Polish that a keyboard without them types as their plain ones: "żółw" is found by "zolw". */
+const POLISH_PLAIN: Readonly<Record<string, string>> = {
+  ą: 'a',
+  ć: 'c',
+  ę: 'e',
+  ł: 'l',
+  ń: 'n',
+  ó: 'o',
+  ś: 's',
+  ź: 'z',
+  ż: 'z'
+}
+
+/** Lower case, with the Russian "ё" as "е" and the letters of Polish as the plain ones, so that a search finds a word however it is typed. */
+const plain = (text: string): string =>
+  text
+    .toLocaleLowerCase()
+    .replaceAll('ё', 'е')
+    .replace(/[ąćęłńóśźż]/g, (letter) => POLISH_PLAIN[letter] ?? letter)
 
 /** The emoji whose name or search words hold every word of the query, or that is the query itself (a pasted emoji). The first `MAX_FOUND`. */
 export function searchEmoji(groups: readonly EmojiGroup[], query: string): readonly EmojiEntry[] {
