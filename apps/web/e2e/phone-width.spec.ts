@@ -32,6 +32,8 @@ type Who = 'visitor' | 'person' | 'admin' | 'waiting' | 'terms' | 'deleting'
 interface Fixture {
   readonly bot: string
   readonly longBot: string
+  /** A bot of a long name with a second version that changed a description with an unbroken word (I-204). */
+  readonly versioned: string
   readonly run: string
   /** A bot whose run failed, and that run. */
   readonly failedBot: string
@@ -234,8 +236,8 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'app/bots/[botId]/versions': ofBot('/versions'),
   'app/bots/[botId]/versions/[version]': [
     by('person', (f) => `/app/bots/${f.bot}/versions/1`),
-    by('admin', (f) => `/app/bots/${f.longBot}/versions/1`),
-    by('admin', (f) => `/app/bots/${f.longBot}/versions/2`)
+    by('admin', (f) => `/app/bots/${f.versioned}/versions/1`),
+    by('admin', (f) => `/app/bots/${f.versioned}/versions/2`)
   ],
   'app/keys': [at('person', '/app/keys'), at('admin', '/app/keys')],
   'app/settings': [at('person', '/app/settings'), at('admin', '/app/settings')],
@@ -284,7 +286,7 @@ async function lookAtAll(page: Page, language: Language, who: Who, fixture: Fixt
   for (const visit of visitsOf(who)) await look(page, language, visit, fixture)
 }
 
-const NO_FIXTURE: Fixture = { bot: '', longBot: '', run: '', failedBot: '', failedRun: '', user: '' }
+const NO_FIXTURE: Fixture = { bot: '', longBot: '', versioned: '', run: '', failedBot: '', failedRun: '', user: '' }
 
 /**
  * The navigation of an area opens and closes: the menu button opens the sheet, which lists every link and can be scrolled to the last, the
@@ -447,12 +449,13 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         description: `${UNBROKEN[language].repeat(6)} is a word that goes on and on, and then the text goes on for a while longer`
       })
       await publishInLibrary(page, await makeBot(page, language, 'Short'), { tags: ['long-tag-name'], language: 'en' })
+      const versioned = await makeBot(page, language, `${UNBROKEN[language].repeat(4)} and its versions`)
       // A save of its settings, so that its second version tells a change with a word that does not break (I-204)
-      const first = (await (await page.request.get(`/api/bots/${longBot}`)).json()) as {
+      const first = (await (await page.request.get(`/api/bots/${versioned}`)).json()) as {
         version: number
         configuration: { description: string }
       }
-      const saved = await page.request.put(`/api/bots/${longBot}`, {
+      const saved = await page.request.put(`/api/bots/${versioned}`, {
         data: {
           version: first.version,
           configuration: {
@@ -500,7 +503,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect((await page.request.put(`/api/admin/bots/${longBot}/pause`)).ok()).toBe(true)
       expect((await page.request.put(`/api/admin/bots/${longBot}/resume`)).ok()).toBe(true)
 
-      const fixture: Fixture = { bot, longBot, run, failedBot: failing.id, failedRun: failed.id, user }
+      const fixture: Fixture = { bot, longBot, versioned, run, failedBot: failing.id, failedRun: failed.id, user }
       await lookAtAll(page, language, 'admin', fixture)
       await lookAtNavigation(page, language, 'admin', TEXT[language].users, 'users')
     })
