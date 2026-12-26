@@ -1,6 +1,7 @@
 import type { PublicIntroVideo } from '@quaerentor/contracts'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { Intro } from '../../src/components/landing/intro'
+import type { Locale } from '../../src/i18n/locales'
 import { introVideoOf } from '../../src/lib/site/intro-video'
 import { renderIn } from './render'
 
@@ -30,8 +31,8 @@ describe('the intro video of the landing page (I-166)', () => {
       expect(introVideoOf([shared], 'en')).toMatchObject({ id: shared.id, subtitles: null })
     })
 
-    it('is none for a language whose texts are not written yet, whatever a video says', () => {
-      expect(introVideoOf([video({ languages: ['uk'] })], 'fr')).toBeNull()
+    it('is none for a language whose texts are not written yet (one added later), whatever a video says', () => {
+      expect(introVideoOf([video({ languages: ['uk'] })], 'xx' as Locale)).toBeNull()
     })
 
     it('is none for a language that no video has, and the picture shows then', () => {

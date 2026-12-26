@@ -1,5 +1,5 @@
 import { LEGAL_DOCUMENT, LEGAL_DOCUMENTS, LEGAL_VERSIONS } from '@quaerentor/contracts'
-import { WRITTEN_LOCALES } from '../../src/i18n/locales'
+import { type Locale, WRITTEN_LOCALES } from '../../src/i18n/locales'
 import { firstLegalView, legalContent, ownLegalContent, parseLegalContent } from '../../src/lib/legal/legal-content'
 
 const textOf = (document: (typeof LEGAL_DOCUMENTS)[number], locale: (typeof WRITTEN_LOCALES)[number]): string =>
@@ -93,6 +93,18 @@ describe('the text that a language has of its own (26.5)', () => {
         if (own === undefined) expect(legalContent(document, locale)).toEqual(legalContent(document, 'en'))
         else expect(own).toEqual(legalContent(document, locale))
       }
+    }
+  )
+})
+
+describe('a language that is added later (26.1, 26.7)', () => {
+  const later = 'xx' as Locale
+
+  it.each(LEGAL_DOCUMENTS)(
+    'has no text of its own in the %s until it writes one, and the page shows English',
+    (document) => {
+      expect(ownLegalContent(document, later)).toBeUndefined()
+      expect(legalContent(document, later)).toEqual(legalContent(document, 'en'))
     }
   )
 })
