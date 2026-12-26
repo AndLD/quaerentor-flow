@@ -196,7 +196,9 @@ for (const language of LANGUAGES) {
       const search = page.getByTestId('public-search-sources')
       await expect(search).not.toHaveAttribute('open', '')
       await expect(sources).toBeHidden()
-      await expect(page.getByRole('heading', { name: messages[language].PublicBot.settings.sources })).toBeHidden()
+      await expect(
+        page.getByRole('heading', { name: messages[language].PublicBot.settings.sources, exact: true })
+      ).toBeHidden()
       // The fold opens by the keyboard too
       const searchToggle = search.locator(':scope > summary')
       await searchToggle.focus()
