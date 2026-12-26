@@ -263,4 +263,39 @@ describe("the API's history of a bot's versions in the admin area", () => {
       'made-private-later.example'
     )
   })
+  it('hides the address of a feed that was private in some version and is removed in a later one, in every version that names it', async () => {
+    const was = 'https://was-private-then-removed.example/inner/rss.xml'
+    const never = 'https://never-private-feed.example/open/rss.xml'
+    const bodyOf = (address: string, isPrivate: boolean): object => ({
+      kind: 'feed',
+      address,
+      name: 'A feed',
+      private: isPrivate
+    })
+    expect((await call(ANN, 'POST', `/bots/${botId}/sources`, bodyOf(never, false))).status).toBe(200)
+    expect((await call(ANN, 'POST', `/bots/${botId}/sources`, bodyOf(was, false))).status).toBe(200)
+    expect(
+      (await call(ANN, 'POST', `/bots/${botId}/sources/marks`, { kind: 'feed', address: was, private: true })).status
+    ).toBe(200)
+    expect((await call(ANN, 'POST', `/bots/${botId}/sources/removals`, { kind: 'feed', address: was })).status).toBe(
+      200
+    )
+
+    const page = await call(VIEWER, 'POST', `/admin/bots/${botId}/versions/search`, {})
+    const numbers = adminBotVersionPageSchema.parse(page.body).versions.map(({ version }) => version)
+    const seen = [page.text]
+    for (const version of numbers) {
+      seen.push((await call(VIEWER, 'GET', `/admin/bots/${botId}/versions/${String(version)}`)).text)
+    }
+    for (const text of seen) {
+      expect(text).not.toContain('was-private-then-removed.example')
+      expect(text).not.toContain('/inner/')
+    }
+    expect(seen.some((text) => text.includes('never-private-feed.example'))).toBe(true)
+    const ownTexts: string[] = []
+    for (const version of numbers) {
+      ownTexts.push((await call(ANN, 'GET', `/bots/${botId}/versions/${String(version)}`)).text)
+    }
+    expect(ownTexts.some((text) => text.includes('was-private-then-removed.example'))).toBe(true)
+  })
 })

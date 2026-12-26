@@ -357,4 +357,52 @@ describe('the history of the versions of a bot', () => {
       runId: null
     })
   })
+
+  it('tells an admin as private a feed that some version kept private and a later version removed, and an owner as before (I-218)', async () => {
+    const url = 'https://was-private.example/inner/rss.xml'
+    const address = normalizedAddress(LIBRARY_KIND.Feed, url) ?? url
+    const feed = await entry('feed', address)
+    const withFeed = {
+      ...ownerConfiguration,
+      sources: {
+        ...ownerConfiguration.sources,
+        sources: [
+          {
+            id: 'rss',
+            kind: 'rss' as const,
+            enabled: true,
+            maxCandidates: 10,
+            feeds: [{ domain: 'was-private.example', url }]
+          }
+        ]
+      }
+    }
+    await repository.saveVersion(ANN, BOT, {
+      version: 1,
+      configuration: withFeed,
+      at: later,
+      uses: { add: [{ entryId: feed }] }
+    })
+    await repository.saveVersion(ANN, BOT, {
+      version: 2,
+      configuration: withFeed,
+      at: later,
+      uses: { setPrivate: [{ entryId: feed, private: true }] }
+    })
+    await repository.saveVersion(ANN, BOT, {
+      version: 3,
+      configuration: ownerConfiguration,
+      at: later,
+      uses: { remove: [feed] }
+    })
+
+    const marked = (lines: readonly { key: string; private?: boolean }[] | undefined): unknown =>
+      lines?.find(({ key }) => key === 'feed')?.private
+    const admin = await history.detail(null, BOT, 2)
+    const owner = await history.detail(ANN, BOT, 2)
+
+    // The admin area hides what is marked (AdminBotHistory); the owner's own history is not marked by what a later version did
+    expect(marked(admin?.changes[0]?.added)).toBe(true)
+    expect(marked(owner?.changes[0]?.added)).toBeUndefined()
+  })
 })
