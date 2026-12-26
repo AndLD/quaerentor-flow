@@ -1,5 +1,5 @@
 // The custom-message trigger of the user pool (record 0005): writes the email of a code in the language the person signed up in (Ukrainian, English or Russian), Ukrainian
-// when it is another or none, but English for French, German and Polish until tasks 26.2, 26.3 and 26.4 each write theirs in `TEXTS`. Cognito puts the code in the place of `codeParameter`.
+// when it is another or none, French in French (task 26.2), but English for German and Polish until tasks 26.3 and 26.4 each write theirs in `TEXTS`. Cognito puts the code in the place of `codeParameter`.
 
 const SERVICE = 'Quaerentor Flow'
 
@@ -35,6 +35,23 @@ const TEXTS = {
       message: (code) => `Your code for the new address is <b>${code}</b>. If you did not change it, ignore this email.`
     }
   },
+  fr: {
+    confirm: {
+      subject: `${SERVICE}\u202f: confirmez votre e-mail`,
+      message: (code) =>
+        `Votre code de confirmation est <b>${code}</b>. Si vous ne vous êtes pas inscrit, ignorez cet e-mail.`
+    },
+    reset: {
+      subject: `${SERVICE}\u202f: un nouveau mot de passe`,
+      message: (code) =>
+        `Votre code pour un nouveau mot de passe est <b>${code}</b>. Si vous ne l’avez pas demandé, ignorez cet e-mail.`
+    },
+    email: {
+      subject: `${SERVICE}\u202f: confirmez votre nouvel e-mail`,
+      message: (code) =>
+        `Votre code pour la nouvelle adresse est <b>${code}</b>. Si vous ne l’avez pas modifiée, ignorez cet e-mail.`
+    }
+  },
   ru: {
     confirm: {
       subject: `${SERVICE}: подтвердите почту`,
@@ -55,7 +72,7 @@ const TEXTS = {
 }
 
 /** The languages of the website whose texts of the codes are not written yet: a person of one reads English, not Ukrainian. */
-const LANGUAGES_IN_PREVIEW = ['fr', 'de', 'pl']
+const LANGUAGES_IN_PREVIEW = ['de', 'pl']
 
 const TEXT_OF_TRIGGER = {
   CustomMessage_SignUp: 'confirm',

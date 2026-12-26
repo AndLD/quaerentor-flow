@@ -70,11 +70,36 @@ const WRITTEN_STOP: Readonly<Record<'uk' | 'en' | 'ru', string>> = {
   ru: 'Чтобы остановить: отправьте /stop, чтобы выйти из этого чата, или отключите это напоминание в настройках уведомлений:'
 }
 
+// The reminder in French (task 26.2): «vous», a narrow no-break space (U+202F) before `:`
+const FRENCH_LEFT: Readonly<Record<string, string>> = {
+  [LEFT.Write]:
+    'Votre premier bot n’est pas encore créé\u202f: écrivez une phrase sur ce qu’il doit publier, et il est créé en une minute.',
+  [LEFT.StartTest]:
+    'Votre bot est créé, et son exécution d’essai vous attend\u202f: cela prend une minute, et vous voyez une vraie publication.',
+  [LEFT.SeePost]: 'Votre exécution d’essai a démarré, et la publication qu’elle a rédigée attend que vous la voyiez.',
+  [LEFT.Choose]:
+    'Vous avez vu votre première publication. Modifiez le bot et réessayez, ou préparez-le pour le vrai travail.',
+  [LEFT.Where]:
+    'Vous avez choisi le vrai travail\u202f: dites où les publications doivent aller, ici dans ce chat ou dans un canal à vous.',
+  key: 'Votre bot est presque prêt pour le vrai travail\u202f: il lui faut votre clé Gemini.',
+  digest: 'Votre bot est presque prêt pour le vrai travail\u202f: activez son résumé dans ce chat.',
+  'telegram-bot':
+    'Votre bot est presque prêt pour le vrai travail\u202f: il lui faut un bot Telegram à lui pour publier dans votre canal.',
+  channel: 'Votre bot est presque prêt pour le vrai travail\u202f: reliez-le à votre canal.',
+  post: 'Votre bot est presque prêt pour le vrai travail\u202f: envoyez sa première publication dans votre canal.',
+  schedule: 'Votre bot est presque prêt pour le vrai travail\u202f: choisissez sa planification et mettez-le en marche.'
+}
+const FRENCH_ANY_STEP =
+  'Votre bot est presque prêt pour le vrai travail\u202f: une étape de la configuration vous attend.'
+const FRENCH_GO_ON = 'Continuer ici\u202f:'
+const FRENCH_STOP =
+  'Pour arrêter\u202f: envoyez /stop ici pour quitter ce chat, ou désactivez ce rappel dans vos paramètres de notifications\u202f:'
+
 // Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line of the four tables below and put it in its own const; until then a language
 // says it in English
 const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>>> = {
   ...WRITTEN_LEFT,
-  fr: WRITTEN_LEFT.en,
+  fr: FRENCH_LEFT,
   // de
   de: WRITTEN_LEFT.en,
   // pl
@@ -83,7 +108,7 @@ const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>
 
 const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
   ...WRITTEN_ANY_STEP,
-  fr: WRITTEN_ANY_STEP.en,
+  fr: FRENCH_ANY_STEP,
   // de
   de: WRITTEN_ANY_STEP.en,
   // pl
@@ -92,7 +117,7 @@ const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
 
 const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
   ...WRITTEN_GO_ON,
-  fr: WRITTEN_GO_ON.en,
+  fr: FRENCH_GO_ON,
   // de
   de: WRITTEN_GO_ON.en,
   // pl
@@ -101,7 +126,7 @@ const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
 
 const STOP: Readonly<Record<ReplyLanguage, string>> = {
   ...WRITTEN_STOP,
-  fr: WRITTEN_STOP.en,
+  fr: FRENCH_STOP,
   // de
   de: WRITTEN_STOP.en,
   // pl
