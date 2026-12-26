@@ -195,4 +195,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-207](./I-207.md) | Save a change of a bot's sources and its version together, so that each change is one version with its own author | Unclassified | 5 | — |
 | [I-210](./I-210.md) | A source marked private leaves the update that waits for a review, so that its approval does not publish it | Unclassified | 3 | — |
 | [I-212](./I-212.md) | Suggest a source once three different users chose it, not three bots | Unclassified | 1 | — |
+| [I-213](./I-213.md) | An admin's decision on a source of the library does not undo the mark "private" that its user sets at the same moment | Unclassified | 2 | — |
 <!-- issue-queue:end -->
