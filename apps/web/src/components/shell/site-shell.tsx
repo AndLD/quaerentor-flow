@@ -29,7 +29,7 @@ export function SiteShell({
           <Brand />
         </Link>
         <div className="flex flex-wrap items-center gap-2">
-          {botsLibrary && <LibraryLink labelled />}
+          {botsLibrary && <LibraryLink />}
           <LanguageSwitch />
           <Button asChild variant="outline" size="sm">
             <SupportLink url={supportUrl} />

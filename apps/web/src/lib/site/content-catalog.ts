@@ -1,5 +1,6 @@
 import { CONTENT_KEY, type ContentKey } from '@quaerentor/contracts'
 import type { Locale } from '@/i18n/locales'
+import { contentOf, type LanguageOfOlderContent, olderLanguageOf } from './language-content'
 
 // The public content that an admin can make visible or hide (task 14.14), as the website knows it. Only server code imports this module: what
 // names hidden content (its path, its name, its description) is in no chunk that a visitor's browser loads. The API knows the keys alone.
@@ -14,8 +15,9 @@ export interface ContentEntry {
   readonly kind: ContentKind
   /** The path of the page, or of the page the section is on, without its language. */
   readonly path: string
-  readonly name: Readonly<Record<Locale, string>>
-  readonly description: Readonly<Record<Locale, string>>
+  /** In the languages written here: French, German and Polish keep theirs in `language-content`, and the others see English. */
+  readonly name: Readonly<Record<LanguageOfOlderContent, string>>
+  readonly description: Readonly<Record<LanguageOfOlderContent, string>>
 }
 
 /**
@@ -55,3 +57,11 @@ export const contentEntryOf = (key: ContentKey): ContentEntry => ENTRIES[key]
 
 /** The path of the page of an entry. */
 export const contentPathOf = (key: ContentKey): string => ENTRIES[key].path
+
+/** The name of an entry in a language, as the admin area lists it: the language's own, else English. */
+export const contentNameOf = (entry: ContentEntry, locale: Locale): string =>
+  contentOf(locale)?.catalog[entry.key]?.name ?? entry.name[olderLanguageOf(locale)]
+
+/** The description of an entry in a language, as the admin area lists it: the language's own, else English. */
+export const contentDescriptionOf = (entry: ContentEntry, locale: Locale): string =>
+  contentOf(locale)?.catalog[entry.key]?.description ?? entry.description[olderLanguageOf(locale)]

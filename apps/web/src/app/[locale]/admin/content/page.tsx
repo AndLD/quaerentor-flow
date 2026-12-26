@@ -1,9 +1,9 @@
 import { PERMISSION } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
-import { CONTENT_CATALOG } from '@/lib/site/content-catalog'
+import { CONTENT_CATALOG, contentDescriptionOf, contentNameOf } from '@/lib/site/content-catalog'
 import { type ContentItem, ContentPanel } from '@/components/admin/content-panel'
-import { LOCALES } from '@/i18n/locales'
+import { localeOf } from '@/i18n/locales'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readContent } from '@/lib/admin/read-admin'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
@@ -24,7 +24,7 @@ export default async function ContentPage({ params }: { params: Promise<{ locale
   const { locale } = await params
   const access = await requireAdminPage(locale, adminPageAt('/content'))
   const timeZone = await adminTimeZone(locale)
-  const language = LOCALES.find((known) => known === locale) ?? LOCALES[0]
+  const language = localeOf(locale)
   const items = (await readContent()).flatMap((state): ContentItem[] => {
     const entry = CONTENT_CATALOG.find(({ key }) => key === state.key)
     return entry === undefined
@@ -33,8 +33,8 @@ export default async function ContentPage({ params }: { params: Promise<{ locale
           {
             state,
             kind: entry.kind,
-            name: entry.name[language],
-            description: entry.description[language],
+            name: contentNameOf(entry, language),
+            description: contentDescriptionOf(entry, language),
             path: entry.path
           }
         ]

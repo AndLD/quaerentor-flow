@@ -2,6 +2,7 @@ export { BotsModule, BotsRunnerModule } from './bots.module.js'
 export type { ScheduledBot } from './application/bot-schedules.js'
 export { BOT_SECRETS, BotSecrets } from './application/bot-secrets.js'
 export { BOT_DRAFTS, BotDrafts, type DraftState, type SettingsOfRun } from './application/bot-drafts.js'
+export { BOT_HISTORY, BotHistory, type BotHistoryStore, type VersionRow } from './application/bot-history.js'
 export { BOTS, Bots, type BotLimits, type BotOwner } from './application/bots.js'
 export { UnreadableBotError } from './application/settings-readings.js'
 export {

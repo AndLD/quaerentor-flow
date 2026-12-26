@@ -7,6 +7,7 @@ import {
   SNAPSHOT_SETTING_KEYS,
   SOURCE_KIND,
   type SnapshotSettings,
+  settingsAreasOf,
   snapshotSettingsOf,
   snapshotSettingsSchema,
   tagKeyOf
@@ -89,26 +90,18 @@ const plain = <Value>(value: Value): Value => JSON.parse(JSON.stringify(value)) 
 
 const differs = (first: unknown, second: unknown): boolean => !isDeepStrictEqual(plain(first), plain(second))
 
-/** The part of the settings of a topic that is not a fixed item or a limit. */
-const topicsWithoutRequests = (topics: SnapshotSettings['topics']): unknown =>
-  topics.map(({ id, name, icon, note, parts }) => ({ id, name, icon, note, parts }))
-const fixedItemsOf = (topics: SnapshotSettings['topics']): unknown =>
-  topics.map(({ id, fixedItems }) => ({ id, fixedItems }))
-const topicLimitsOf = (topics: SnapshotSettings['topics']): unknown =>
-  topics.map(({ id, itemLimit }) => ({ id, itemLimit }))
-
 /**
  * What a bot as it is saved differs in from a snapshot, by the places of the page, in the order the page lists them; nothing when they are the same
- * for the public. `sameFingerprint` says whether the settings of the two have the same fingerprint: when the places say nothing but the fingerprints
- * differ, the difference is `other`, so that the button is offered and the runs made with the new settings can be shown.
+ * for the public. The places of the settings are told by `settingsAreasOf` of the contracts, which the history of a bot's versions reads too (I-204), so
+ * that a place is named alike wherever it is. `sameFingerprint` says whether the settings of the two have the same fingerprint: when the places say
+ * nothing but the fingerprints differ, the difference is `other`, so that the button is offered and the runs made with the new settings can be shown.
  */
 export function differencesOf(
   live: SnapshotContent,
   snapshot: SnapshotContent,
   sameFingerprint: boolean
 ): LibraryDifference[] {
-  const { settings: now } = live
-  const { settings: then } = snapshot
+  const settings = new Set<LibraryDifference>(settingsAreasOf(live.settings, snapshot.settings))
   const checks: readonly (readonly [LibraryDifference, boolean])[] = [
     [LIBRARY_DIFFERENCE.Name, differs(live.name, snapshot.name)],
     [
@@ -121,25 +114,19 @@ export function differencesOf(
       LIBRARY_DIFFERENCE.Cover,
       live.coverImageKey !== snapshot.coverImageKey || live.coverColor !== snapshot.coverColor
     ],
-    [LIBRARY_DIFFERENCE.Language, now.language !== then.language],
-    [LIBRARY_DIFFERENCE.Gathers, now.description !== then.description],
-    [LIBRARY_DIFFERENCE.Topics, differs(topicsWithoutRequests(now.topics), topicsWithoutRequests(then.topics))],
-    [LIBRARY_DIFFERENCE.Words, differs(now.include, then.include)],
-    [LIBRARY_DIFFERENCE.Exclusions, differs(now.exclude, then.exclude)],
-    [LIBRARY_DIFFERENCE.Notes, differs(now.languageNotes, then.languageNotes)],
-    [LIBRARY_DIFFERENCE.Schedule, differs(now.schedule, then.schedule) || now.timeZone !== then.timeZone],
-    [
-      LIBRARY_DIFFERENCE.Limits,
-      now.itemLimit !== then.itemLimit ||
-        now.lookBackHours !== then.lookBackHours ||
-        differs(now.retention, then.retention) ||
-        differs(topicLimitsOf(now.topics), topicLimitsOf(then.topics))
-    ],
-    [LIBRARY_DIFFERENCE.Templates, differs(now.templates, then.templates)],
-    [LIBRARY_DIFFERENCE.Requests, differs(fixedItemsOf(now.topics), fixedItemsOf(then.topics))],
+    [LIBRARY_DIFFERENCE.Language, settings.has(LIBRARY_DIFFERENCE.Language)],
+    [LIBRARY_DIFFERENCE.Gathers, settings.has(LIBRARY_DIFFERENCE.Gathers)],
+    [LIBRARY_DIFFERENCE.Topics, settings.has(LIBRARY_DIFFERENCE.Topics)],
+    [LIBRARY_DIFFERENCE.Words, settings.has(LIBRARY_DIFFERENCE.Words)],
+    [LIBRARY_DIFFERENCE.Exclusions, settings.has(LIBRARY_DIFFERENCE.Exclusions)],
+    [LIBRARY_DIFFERENCE.Notes, settings.has(LIBRARY_DIFFERENCE.Notes)],
+    [LIBRARY_DIFFERENCE.Schedule, settings.has(LIBRARY_DIFFERENCE.Schedule)],
+    [LIBRARY_DIFFERENCE.Limits, settings.has(LIBRARY_DIFFERENCE.Limits)],
+    [LIBRARY_DIFFERENCE.Templates, settings.has(LIBRARY_DIFFERENCE.Templates)],
+    [LIBRARY_DIFFERENCE.Requests, settings.has(LIBRARY_DIFFERENCE.Requests)],
     [
       LIBRARY_DIFFERENCE.Sources,
-      differs(sourcesKey(live.sources), sourcesKey(snapshot.sources)) || differs(now.sources, then.sources)
+      differs(sourcesKey(live.sources), sourcesKey(snapshot.sources)) || settings.has(LIBRARY_DIFFERENCE.Sources)
     ]
   ]
   const found = checks.flatMap(([area, changed]) => (changed ? [area] : []))

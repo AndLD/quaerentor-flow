@@ -1,0 +1,78 @@
+{
+  "title": "Relier les canaux d’un bot",
+  "summary": "Un canal avec votre propre bot Telegram, un canal que Telegram relie pour vous, ou un résumé dans votre chat privé.",
+  "lead": "Un bot publie dans ses canaux. Aujourd’hui, un canal est un canal Telegram ; un résumé dans votre chat privé n’a besoin d’aucun canal. Ouvrez le bot, appuyez sur « Configuration », puis sur « Canaux de publication ».",
+  "sections": [
+    {
+      "heading": "1. Trois façons de publier",
+      "items": [
+        "Un canal que Telegram relie pour vous : Telegram crée votre bot et l’ajoute à votre canal, sans rien à copier ni adresse à saisir.",
+        "Un canal avec un bot à vous, par son jeton, que vous copiez depuis @BotFather et collez.",
+        "Un résumé dans votre chat privé avec le bot Telegram du service, sans canal ni bot Telegram à vous. Il s’exécute selon sa planification avec votre propre clé Gemini."
+      ]
+    },
+    {
+      "heading": "2. Telegram relie le canal",
+      "paragraphs": [
+        "Sous « Relier un canal dans Telegram », appuyez d’abord sur « Rejoindre mon Telegram », puis sur Démarrer dans le bot du service : le service apprend que le compte Telegram est le vôtre. Ensuite :"
+      ],
+      "steps": [
+        "Votre bot Telegram : appuyez sur « Créer un nouveau bot dans Telegram » et confirmez-le là-bas, et cette page continue toute seule. Ou appuyez sur « Utiliser un bot que j’ai déjà » et collez son jeton. Telegram permet à une personne de posséder environ 20 bots (40 avec Premium) ; quand vous n’en avez plus, utilisez-en un que vous avez.",
+        "Votre canal : répondez à « Avez-vous déjà un canal ? ». Si oui, appuyez sur « Ajouter le bot à mon canal », choisissez le canal et confirmez : le bot est ajouté avec le droit de publier et de supprimer. Sinon, ouvrez le chat avec votre bot, appuyez sur Démarrer, puis sur « Choisir ou créer un canal ».",
+        "La page attend le canal, 15 minutes au plus, et l’ajoute toute seule. « Arrêter d’attendre » l’annule, et « Réessayer » la relance si l’attente est terminée."
+      ],
+      "closing": [
+        "Si un droit manque, la page le nomme, et l’attente continue : donnez au bot « Publier des messages » ou « Supprimer des messages », ou faites-en un administrateur. Un canal dans lequel un autre compte du service publie est refusé. Un canal dans lequel un autre bot à vous publie n’est ajouté qu’après votre confirmation de « Le relier quand même »."
+      ]
+    },
+    {
+      "heading": "3. Un canal avec un bot à vous",
+      "steps": [
+        "Dans Telegram, ouvrez @BotFather, envoyez /newbot et copiez le jeton qu’il vous donne.",
+        "Ouvrez votre canal, puis Administrateurs, et ajoutez votre bot avec les droits « Publier des messages » et « Supprimer des messages ». Dans un groupe, donnez-lui « Supprimer des messages ».",
+        "Sur la page des canaux du bot, appuyez sur « Ajouter un canal ». Écrivez l’adresse du canal : un @nom, ou pour un canal privé son identifiant qui commence par -100. Pour un seul sujet d’un groupe, ajoutez une barre oblique et le numéro du sujet, comme -1001234567890/42.",
+        "Collez le jeton et appuyez sur « Vérifier et ajouter ». Telegram vérifie les deux avant que rien soit enregistré."
+      ],
+      "closing": [
+        "Le jeton est conservé chiffré et n’est plus jamais affiché, hormis ses derniers caractères. Pour le remplacer, utilisez « Nouveau jeton pour » le canal. « Retirer » le canal supprime son jeton : les publications déjà là restent, et le bot ne peut plus les supprimer."
+      ]
+    },
+    {
+      "heading": "4. Un résumé dans votre chat privé",
+      "paragraphs": [
+        "Sous « Résumé dans votre chat privé », appuyez sur « Rejoindre le chat dans Telegram », puis sur Démarrer dans Telegram, et appuyez sur « Activer le résumé ». Le bot Telegram du service, un seul pour tout le monde, envoie le résumé, et chaque publication commence par le nom de son bot, si bien que plusieurs de vos bots peuvent écrire dans un même chat.",
+        "La durée de conservation ne s’applique pas à un résumé : Telegram ne permet à un bot de supprimer un message d’un chat privé que pendant 48 heures, une publication ne peut donc être retirée que dans les 48 heures. Si vous arrêtez le bot dans Telegram, rien n’est envoyé, et un bot sans autre destination est mis en pause jusqu’à ce que vous rejoigniez de nouveau."
+      ]
+    },
+    {
+      "heading": "5. Ce que reçoit un canal",
+      "paragraphs": ["Chaque canal, le résumé aussi, est dans l’un de trois modes :"],
+      "items": [
+        "En service : il reçoit les publications des exécutions planifiées et de « Exécuter maintenant ». Chaque canal en service coûte des requêtes de votre clé Gemini, car sa publication est rédigée à part.",
+        "Test : il ne reçoit une publication que lorsque vous appuyez sur « Publier un essai ici ». Cette exécution ne prend aucune actualité, la prochaine exécution planifiée la publie donc encore dans les canaux en service.",
+        "Désactivé : il ne reçoit rien. Son jeton, son modèle et ses publications restent, et un appui le remet en route."
+      ],
+      "closing": [
+        "Sans canal en service, aucune exécution planifiée ne démarre et « Exécuter maintenant » est refusé ; la page du bot le dit et renvoie vers les canaux. Désactiver le dernier canal en service demande d’abord confirmation."
+      ]
+    },
+    {
+      "heading": "6. Quand cela ne marche pas",
+      "items": [
+        "« Le bot ne peut pas publier de messages là » ou « ne peut pas supprimer de messages là » : donnez ces droits au bot en tant qu’administrateur du canal.",
+        "« Le bot n’est pas administrateur du canal » : ajoutez-le comme administrateur.",
+        "« Un autre compte du service publie dans ce canal » : choisissez un autre canal.",
+        "« Votre formule n’autorise pas d’autres canaux sur ce bot » : la formule limite les canaux ; voyez les limites dans l’espace personnel.",
+        "« Telegram refuse le jeton de ce bot » : le jeton a été régénéré ou le bot a été supprimé ; ajoutez de nouveau le bot.",
+        "« Ce bot Telegram est utilisé par un autre programme » : ce programme prend ses messages ; utilisez un autre bot.",
+        "Un jeton copié en partie est refusé : copiez-le en entier depuis @BotFather."
+      ]
+    },
+    {
+      "heading": "7. Une fois le canal ajouté",
+      "paragraphs": [
+        "Ajoutez le canal, puis changez l’aspect de ses publications dans « Mise en forme des publications » (voir le [modèle](/docs/template)). Envoyez une publication d’essai pour la voir là-bas. Quand elle vous convient, mettez le canal en service et choisissez la planification."
+      ]
+    }
+  ]
+}

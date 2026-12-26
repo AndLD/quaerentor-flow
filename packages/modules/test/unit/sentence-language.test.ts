@@ -20,8 +20,24 @@ describe('the language of a sentence, by its letters', () => {
     expect(sentenceLanguageOf(sentence)).toBe('uk')
   })
 
-  it.each([['wiadomości o energii słonecznej'], ['Neuigkeiten über Elektroautos'], ['actualités sur le vélo']])(
-    'is another language for a Latin text with letters beyond ASCII: %s',
+  it.each([
+    ['wiadomości o energii słonecznej', 'pl'],
+    ['rząd ogłosił nowe przepisy dla rodzin', 'pl'],
+    ['actualités sur le vélo', 'fr'],
+    ['les prix des billets de train dans le pays', 'fr'],
+    ['die Preise für Bahntickets und der Zug nach Berlin', 'de'],
+    ['Nachrichten über die Regierung und den Wald nicht', 'de']
+  ])('is French, German or Polish where its words and letters say it (task 26.6): %s', (sentence, language) => {
+    expect(sentenceLanguageOf(sentence)).toBe(language)
+  })
+
+  it.each([
+    ['noticias sobre energía solar'],
+    ['haberler: elektrikli arabalar şimdi'],
+    ['zprávy o počasí v Praze'],
+    ['información sobre la educación']
+  ])(
+    'is another language for a Latin text with a letter beyond ASCII that French, German and Polish lack: %s',
     (sentence) => {
       expect(sentenceLanguageOf(sentence)).toBe('other')
     }
@@ -33,7 +49,11 @@ describe('the language of a sentence, by its letters', () => {
     ['2026 !!!'],
     ['новини про погоду'],
     ['новости про погоду в Москве'],
-    ['wiadomosci o rowerach']
+    ['wiadomosci o rowerach'],
+    ['Neuigkeiten über Elektroautos'],
+    ['news from Paris'],
+    ['La Liga and Le Mans news'],
+    ['Beyoncé and Céline Dion news']
   ])('is left to the model where the letters do not say: %s', (sentence) => {
     expect(sentenceLanguageOf(sentence)).toBeUndefined()
   })

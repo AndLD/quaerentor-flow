@@ -23,12 +23,19 @@ services:
     image: docker.io/library/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
     logging: *logging
-    ports:
-      - '${HTTP_BIND:-0.0.0.0}:80:80'
-      - '${HTTPS_BIND:-0.0.0.0}:443:443'
-      - '${HTTPS_BIND:-0.0.0.0}:443:443/udp'
+    # The proxy alone is on the host's own network (I-214): rootless Podman 4.9 opens each forwarded connection anew from inside its own
+    # network (rootlessport), so a proxy behind a published port sees 127.0.0.1 for every visitor and no limit per address can tell two
+    # visitors apart. On the host's network Caddy listens on 80, 443 (TCP and UDP, for HTTP/3) and 2019 (its admin port, on the loopback)
+    # itself, and takes the visitor's address from the connection. It reaches the API and the web through the two ports below, which are the
+    # host's loopback alone. A host network has no `ports`, so what Caddy listens on is its own `default_bind` (CADDY_BIND)
+    network_mode: host
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:-}
+      # The addresses that Caddy listens on: empty is every address, IPv4 and IPv6. The first deployment of a release that brought this
+      # file was made by the script of the release before, which wrote HTTPS_BIND (0.0.0.0, or 127.0.0.1) and no CADDY_BIND
+      CADDY_BIND: ${CADDY_BIND:-${HTTPS_BIND:-}}
+      API_UPSTREAM: 127.0.0.1:3001
+      WEB_UPSTREAM: 127.0.0.1:3000
     volumes:
       # Caddyfile.server on the server that has the website's address, Caddyfile.trial for a try of the certificates, Caddyfile otherwise
       - ./${CADDYFILE:?}:/etc/caddy/Caddyfile:ro
@@ -50,6 +57,9 @@ services:
     image: ${WEB_IMAGE:?}
     restart: unless-stopped
     logging: *logging
+    # For the proxy on the host's network, on the loopback alone (I-214): no other machine reaches it
+    ports:
+      - '127.0.0.1:3000:3000'
     env_file:
       - path: ./web.env
     environment:
@@ -72,6 +82,9 @@ services:
     image: ${API_IMAGE:?}
     restart: unless-stopped
     logging: *logging
+    # For the proxy on the host's network, on the loopback alone (I-214): no other machine reaches it
+    ports:
+      - '127.0.0.1:3001:3001'
     env_file:
       - path: ./api.env
     environment:

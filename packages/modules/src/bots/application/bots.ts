@@ -13,7 +13,7 @@ import {
   type VersionAuthor
 } from '@quaerentor/contracts'
 import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
-import type { Limit } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, type BotLanguage, isOfferedLanguage, type Limit } from '@quaerentor/contracts'
 import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
@@ -25,6 +25,9 @@ import { BOT_FAILURE, type BotFailure, type BotOverview, type LimitBreach, type 
 
 /** How many automatic versions of a bot the cabinet tells of. */
 const AUTOMATIC_VERSIONS_SHOWN = 10
+
+const offeredOrEnglish = (language: BotLanguage): BotLanguage =>
+  isOfferedLanguage(language) ? language : BOT_LANGUAGE.English
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -152,8 +155,11 @@ export class Bots {
     own: { readonly id?: string; readonly state?: StoredBot['state'] } = {}
   ): Promise<Result<StoredBot, LimitBreach>> {
     const limits = await this.limits.limitsOf(owner.id)
+    const defaulted = withOwnerDefaults(request.configuration, owner)
     const configuration = {
-      ...withOwnerDefaults(request.configuration, owner),
+      ...defaulted,
+      // An account whose language is no longer offered makes its bot in English, which every bot may be written in
+      language: offeredOrEnglish(defaulted.language),
       schedule: request.configuration.schedule ??
         (await this.newBotSchedule()) ?? { times: [...DEFAULT_SCHEDULE_TIMES] }
     }

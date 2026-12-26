@@ -1,0 +1,77 @@
+{
+  "title": "Szablon posta",
+  "summary": "Język i ikony tematów, wiersze posta i to, czym stają się słowa w nawiasach klamrowych, z podglądem.",
+  "lead": "Szablon układa wiersze posta. Każdy kanał ma własny, więc te same znaleziska mogą w jednym kanale wyglądać tak, a w następnym inaczej. Otwórz bota, naciśnij „Konfiguracja”, a potem „Wygląd posta”.",
+  "sections": [
+    {
+      "heading": "1. Język i tematy",
+      "paragraphs": [
+        "„Język i tematy” są wspólne dla każdego kanału bota. „Język postów” to ukraiński, angielski, rosyjski, francuski, niemiecki lub polski; nowy bot przyjmuje Twój język. Każdy temat ma „Ikona” i „Notatka”, które szablon może wstawić do nagłówka tematu.",
+        "Gdy zmieniasz język, teksty szablonu, które są jeszcze własnymi tekstami usługi, są po pytaniu przenoszone na nowy język: „Zmień je” albo „Zostaw bez zmian”. Teksty napisane przez Ciebie zostają takie, jakie są, i tłumaczysz je samodzielnie."
+      ]
+    },
+    {
+      "heading": "2. Wybierz kanał",
+      "paragraphs": [
+        "Szablon należy do kanału, więc edytujesz „Szablon kanału” i nazwę kanału. Przy kilku kanałach najpierw wybierz jeden. Bot bez kanału nie ma szablonu do edycji: najpierw dodaj kanał (zobacz [kanały](/docs/channels)) albo użyj „Dodaj kanał” na tej stronie."
+      ]
+    },
+    {
+      "heading": "3. Wiersze posta",
+      "paragraphs": [
+        "Szablon to lista wierszy w kolejności posta. Zostaw tekst wiersza pusty, aby nie było takiego wiersza. Każdy wiersz ma własny tekst i styl: zwykły, pogrubiony, pochylony, podkreślony albo ukryty do dotknięcia, oraz opcjonalnie wielkimi literami."
+      ],
+      "items": [
+        "Nagłówek i Wiersz pod nagłówkiem: góra posta, raz.",
+        "Etykieta podsumowania: etykieta krótkiego podsumowania znaleziska.",
+        "Nagłówek tematu, Notatka tematu i Nazwa części tematu: wiersze każdego tematu, powtarzane dla każdego tematu lub części.",
+        "Znalezisko: wiersz każdego znalezionego znaleziska. „Co jest linkiem do znaleziska” określa, czy linkiem jest jego tytuł, jego źródło, czy nic; „Emoji znaleziska” pokazuje się, gdy model językowy żadnego nie poda.",
+        "Wiersze stopki: dodaj tyle, ile potrzebujesz, na końcu posta."
+      ]
+    },
+    {
+      "heading": "4. Słowa w nawiasach klamrowych",
+      "paragraphs": [
+        "To, co jest w nawiasach klamrowych, jest wypełniane w każdym poście. Strona „Czym stają się słowa w nawiasach klamrowych” je wypisuje, a wiersz przyjmuje tylko słowa, które mają w nim sens; słowo, którego nie przyjmuje, zostaje odrzucone komunikatem przy zapisie. Przykłady:"
+      ],
+      "items": [
+        "{date} i {weekday}: dzień posta i dzień tygodnia.",
+        "{since}, {until}, {fromDate} i {fromTime}: gdzie okres posta się zaczyna i kończy.",
+        "{name}, {icon} i {note}: nazwa, ikona i notatka tematu lub jego części.",
+        "{title}, {source}, {summary}, {emoji} i {time}: części znaleziska.",
+        "{partOfDay}: rano, w dzień, wieczorem lub w nocy."
+      ]
+    },
+    {
+      "heading": "5. Wiersz pisany przez model",
+      "paragraphs": [
+        "Wstaw {generated} w jednym wierszu, a model językowy napisze ten wiersz na nowo dla każdego posta. Model może pisać tylko jeden wiersz stopki. Potem wypełnij:"
+      ],
+      "items": [
+        "O co poprosić model językowy: prompt, który może używać słów wypisanych w formularzu.",
+        "Tekst, gdy model nic nie poda: pokazywany zamiast niego, gdy nic nie daje, i w podglądzie.",
+        "Najdłuższy tekst, w znakach: od 1 do 1000; 150, gdy zostawisz puste."
+      ]
+    },
+    {
+      "heading": "6. Znaleziska, zdjęcie i film",
+      "items": [
+        "„Znalezisk w jednym poście, najwyżej” ogranicza znaleziska posta, od 1 do tego, na ile pozwala Twój plan.",
+        "„Zdjęcie lub film przed tekstem” stawia obraz lub film przed tekstem. Podaj jego adres, który musi zaczynać się od https://.",
+        "„Uwagi o języku” to zasady, jedna w wierszu, do kontroli języka postów, dla bota po ukraińsku lub po rosyjsku."
+      ]
+    },
+    {
+      "heading": "7. Podgląd",
+      "paragraphs": [
+        "Podgląd pokazuje post, który dostałby kanał, z przykładowymi znaleziskami; nic nie jest wysyłane. Podąża za Twoimi zmianami na bieżąco. Gdy szablonu nie można pokazać w tej postaci, podgląd zachowuje ostatni, który się dało, i to mówi. Formularz mówi, co jest nie tak, na przykład pusty tekst albo słowo w nawiasach klamrowych, którego wiersz nie przyjmuje. Naciśnij „Zapisz”, gdy wygląda tak, jak chcesz: następne uruchomienie go użyje."
+      ]
+    },
+    {
+      "heading": "8. Zobaczenie go w kanale",
+      "paragraphs": [
+        "Podgląd używa przykładowych znalezisk. Aby zobaczyć prawdziwy post, ustaw kanałowi tryb „Testowy” i naciśnij „Wyślij tu post próbny”, jak mówi [strona o kanałach](/docs/channels). Post próbny nie bierze żadnych wiadomości, więc następne uruchomienie według harmonogramu nadal je publikuje."
+      ]
+    }
+  ]
+}

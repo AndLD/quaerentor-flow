@@ -1,6 +1,7 @@
 import {
   BOT_LANGUAGE,
   type BotLanguage,
+  latinLanguageOf,
   RUSSIAN_ONLY_LETTERS_PATTERN,
   UKRAINIAN_ONLY_LETTERS_PATTERN
 } from '@quaerentor/contracts'
@@ -21,7 +22,10 @@ function isTitleIn(title: string, language: BotLanguage): boolean | undefined {
     return RUSSIAN_ONLY_LETTERS_PATTERN.test(title) ? true : undefined
   }
   if (CYRILLIC.test(title)) return false
-  return LATIN.test(title) ? true : undefined
+  if (language === BOT_LANGUAGE.English) return LATIN.test(title) ? true : undefined
+  // French, German and Polish share their Latin letters with English: their words tell, and a title with too few says nothing (task 26.6)
+  const looks = latinLanguageOf(title)
+  return looks === undefined ? undefined : looks === language
 }
 
 /** Whether titles are written in the language, by their letters: more of them are than are not. */

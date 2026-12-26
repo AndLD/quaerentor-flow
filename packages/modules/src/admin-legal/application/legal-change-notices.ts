@@ -1,4 +1,5 @@
 import type { LegalDocument, LegalSummary } from '@quaerentor/contracts'
+import { writtenIn } from '../../notifications/index.js'
 import { type Logger, NOTIFICATION_KIND, type NoticeParams, type NotificationKind } from '@quaerentor/kernel'
 import type { Notices } from '../../notifications/index.js'
 
@@ -15,8 +16,7 @@ const paramsOf = (document: LegalDocument, entry: PublishedLegalVersion): Notice
   document,
   version: entry.version,
   effectiveAt: entry.effectiveAt.toISOString(),
-  uk: entry.summary.uk,
-  en: entry.summary.en
+  ...writtenIn(entry.summary)
 })
 
 /**

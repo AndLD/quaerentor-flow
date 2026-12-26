@@ -32,7 +32,8 @@ function setAt(node: Record<string, unknown>, path: readonly string[], text: str
 export function withSiteTexts<T extends object>(messages: T, texts: SiteTexts, locale: Locale): T {
   let result: Record<string, unknown> = messages as Record<string, unknown>
   for (const [key, text] of Object.entries(texts)) {
-    const set = text[locale]
+    // An override is of its own language only: the shipped text of a language with none is that language's, never another language's override
+    const set = (text as Readonly<Partial<Record<Locale, string>>>)[locale]
     if (set !== undefined) result = setAt(result, key.split('.'), set)
   }
   return result as T

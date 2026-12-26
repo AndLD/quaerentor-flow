@@ -4,7 +4,12 @@
 import type { Account } from '@quaerentor/contracts'
 import { leaveIfSignedIn, requireAccount } from '../../src/lib/session/guards'
 import { firstLegalView } from '../../src/lib/legal/legal-content'
-import { readLegalAcceptance, readLegalNotice, readLegalPage } from '../../src/lib/legal/read-legal'
+import {
+  readLegalAcceptance,
+  readLegalNotice,
+  readLegalPage,
+  readLegalTextsInForce
+} from '../../src/lib/legal/read-legal'
 import { readSession } from '../../src/lib/session/read-session'
 import { readSignInMethods } from '../../src/lib/session/sign-in-methods'
 import { readSignUpStatus } from '../../src/lib/session/sign-up-status'
@@ -97,7 +102,7 @@ describe('the guards of the pages', () => {
     mockCookies = { session: 'abc' }
     await expect(leaveIfSignedIn('uk', null)).rejects.toThrow('REDIRECT /en/app')
     await expect(leaveIfSignedIn('uk', '/admin')).rejects.toThrow('REDIRECT /en/admin')
-    reply = () => Promise.resolve(answer(200, { ...ann, language: 'de' }))
+    reply = () => Promise.resolve(answer(200, { ...ann, language: 'ja' }))
     await expect(leaveIfSignedIn('uk', null)).rejects.toThrow('REDIRECT /uk/app')
   })
 })
@@ -241,5 +246,33 @@ describe('the version of a legal page in force, asked of the API on the server',
     expect(await readLegalPage('terms', 'uk')).toEqual(first)
     reply = () => Promise.reject(new TypeError('fetch failed'))
     expect(await readLegalPage('terms', 'uk')).toEqual(first)
+  })
+})
+
+describe('the texts in force of a legal page, each language its own (26.5)', () => {
+  const own = (title: string): object => ({ title, lead: 'Lead', sections: [{ heading: '1. One', paragraphs: ['A'] }] })
+
+  it('gives the texts of the version an admin published, and none for a language that it has no text in', async () => {
+    const texts = { uk: own('Нова'), en: own('New'), fr: own('Nouvelle') }
+    reply = () =>
+      Promise.resolve(
+        answer(200, { document: 'terms', version: '2027-01-05', effectiveAt: '2027-01-05T00:00:00.000Z', texts })
+      )
+
+    expect(await readLegalTextsInForce('terms')).toEqual(texts)
+  })
+
+  it("gives the first version's own texts while none is published, and when the API does not answer: no language borrows another", async () => {
+    reply = () =>
+      Promise.resolve(
+        answer(200, { document: 'terms', version: '2026-12-22', effectiveAt: '2026-12-22T00:00:00.000Z', texts: null })
+      )
+    const first = await readLegalTextsInForce('terms')
+    reply = () => Promise.reject(new TypeError('fetch failed'))
+
+    expect(await readLegalTextsInForce('terms')).toEqual(first)
+    expect(Object.keys(first)).toEqual(expect.arrayContaining(['uk', 'en', 'ru']))
+    expect(first.uk.title).toBe(firstLegalView('terms', 'uk').text.title)
+    expect(first.ru?.title).toBe(firstLegalView('terms', 'ru').text.title)
   })
 })

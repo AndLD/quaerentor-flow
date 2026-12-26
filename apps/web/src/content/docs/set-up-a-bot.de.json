@@ -1,0 +1,71 @@
+{
+  "title": "Ihren ersten Bot einrichten",
+  "summary": "Von einem Satz zum ersten echten Beitrag und dann zu einem Bot, der nach Zeitplan arbeitet.",
+  "lead": "Ein Bot verfolgt für Sie ein Thema: Er sucht, wählt aus, was passt, schreibt einen Beitrag und sendet ihn dorthin, wo Sie lesen. Diese Seite führt Sie von nichts zu einem Beitrag, den Sie sehen können, und zeigt dann, wo jeder Teil des Bots eingestellt wird.",
+  "sections": [
+    {
+      "heading": "1. Bevor Sie anfangen",
+      "paragraphs": [
+        "Sie brauchen ein Konto: Klicken Sie auf den Hauptbutton der Startseite, registrieren Sie sich und bestätigen Sie Ihre E-Mail-Adresse. Solange der Dienst nicht für alle geöffnet ist, setzt Sie der Button auf die Warteliste und sagt Ihnen, wann Sie an der Reihe sind.",
+        "Für den ersten Beitrag brauchen Sie nichts weiter: keinen Schlüssel, keinen Kanal und keinen Telegram-Bot. Der Dienst führt einen kostenlosen Test mit seinen eigenen Schlüsseln durch. Ihre eigenen Schlüssel und Ihr Kanal sind für die echte Arbeit da, und sie kommen in Abschnitt 4."
+      ]
+    },
+    {
+      "heading": "2. Sagen Sie, was Sie verfolgen möchten",
+      "steps": [
+        "Öffnen Sie im persönlichen Bereich „Ihren Bot kostenlos testen“ oder klicken Sie auf der Seite Ihrer Bots auf „Neuer Bot“.",
+        "Schreiben Sie einen Satz als Antwort auf „Was möchten Sie verfolgen?“, auf Ukrainisch, Englisch oder in einer anderen Sprache. Zum Beispiel: Rabatte auf Kinderfahrräder in Kyjiw. Klicken Sie auf „Einen Bot vorschlagen“.",
+        "Der Dienst antwortet mit einem vorgeschlagenen Bot: seinem Namen, was er sammelt, seinen Themen mit ihren Suchanfragen und Wörtern, der Sprache der Beiträge und wie weit ein Lauf zurückblickt. Ist Ihr Satz zu weit gefasst, wird ein engerer Bot vorgeschlagen, und ist etwas unklar, stellt er zuerst eine Frage.",
+        "Lesen Sie den Vorschlag und ändern Sie, was Sie möchten. Die nächsten Seiten sagen, was jedes Feld bewirkt: die [Kriterien](/docs/criteria) der Suche und die [Vorlage](/docs/template) des Beitrags.",
+        "Kommt kein Vorschlag, füllen Sie stattdessen das kurze Formular von „Neuer Bot“ aus: einen Namen und was er verfolgen soll. Er beginnt mit einem Thema, einem Lauf am Tag um 09:00 Uhr und Google News als Quelle, und Sie verfeinern ihn danach."
+      ]
+    },
+    {
+      "heading": "3. Einen ersten Beitrag sehen",
+      "steps": [
+        "Klicken Sie auf „Einen kostenlosen Test ausführen“. Das ist ein echter Lauf: die Suche, die Auswahl dessen, was passt, und das Schreiben eines Beitrags, mit den eigenen Schlüsseln des Dienstes. Warten Sie ein wenig; der Beitrag wird auf der Seite angezeigt.",
+        "Sehen Sie ihn sich an. Ist es das, was Sie brauchen, gehen Sie zum nächsten Abschnitt. Wenn nicht, klicken Sie auf „Ändern und erneut versuchen“: Ändern Sie die wenigen Dinge, die am meisten entscheiden (das Thema, wonach gesucht wird, die Wörter, die behalten werden, was ausgelassen wird, die Sprache, wie viele Funde höchstens), und führen Sie den Test erneut aus.",
+        "Zeigt das Thema zu wenig, durchsucht „Einen weiteren Test ausführen“ auch das Web, nicht nur die Nachrichten, und markiert die Funde, die nur die Websuche gefunden hat.",
+        "Sie können den Beitrag an Ihren privaten Chat in Telegram senden: Klicken Sie auf den Button und dann im Telegram-Bot des Dienstes auf Start."
+      ],
+      "closing": [
+        "Kostenlose Tests sind begrenzt, und die Seite sagt, wie viele noch übrig sind und wie viele heute. Wer im Europäischen Wirtschaftsraum, in der Schweiz oder im Vereinigten Königreich lebt, hat keinen kostenlosen Test und fügt stattdessen einen eigenen Schlüssel hinzu. Der Anbieter des Sprachmodells lässt unter Umständen von Menschen lesen, was ein Test sendet, daher geben Sie in Ihren Themen keine personenbezogenen Daten an."
+      ]
+    },
+    {
+      "heading": "4. Den Bot für die echte Arbeit vorbereiten",
+      "paragraphs": [
+        "Klicken Sie auf „Für die echte Arbeit vorbereiten“. Die Anleitung listet die Schritte auf, und jeder ist erledigt, wenn der Dienst ihn geprüft hat, nicht wenn Sie es sagen. Sie können weggehen und wiederkommen: Die Seite des Bots sagt, welche Schritte noch offen sind."
+      ],
+      "steps": [
+        "Ihr Schlüssel von Google Gemini. Er schreibt die Beiträge mit Ihren eigenen Limits. Erstellen Sie ihn in Google AI Studio, öffnen Sie im persönlichen Bereich „API-Schlüssel“, fügen Sie ihn vollständig ein und speichern Sie; der Dienst prüft ihn bei Google. Ohne einen wird kein echter Lauf ausgeführt.",
+        "Wohin die Beiträge gehen. Entweder zu Ihnen, in Ihren privaten Chat mit dem Telegram-Bot des Dienstes (ein Digest: kein Kanal und kein eigener Bot), oder in Ihren eigenen Kanal über Ihren eigenen Telegram-Bot. Die [Seite der Kanäle](/docs/channels) führt Sie durch beides.",
+        "Wie der Beitrag aussieht: die [Vorlage](/docs/template), mit einer Vorschau. Senden Sie dann einen Testbeitrag in den Kanal, um ihn dort zu sehen.",
+        "Der Zeitplan. Wählen Sie, wann der Bot läuft, und schalten Sie den Bot dann ein. Zwischen zwei geplanten Läufen liegen mindestens 2 Stunden, und die Anleitung zeigt die Zeit des ersten."
+      ]
+    },
+    {
+      "heading": "5. Wo jeder Teil eines Bots eingestellt wird",
+      "paragraphs": [
+        "Öffnen Sie einen Bot und klicken Sie auf „Einrichtung“. Es gibt sechs Editoren. Jedes Speichern erzeugt eine neue Version der Einstellungen des Bots, und ein Lauf verwendet die Einstellungen so, wie sie waren, als er begann."
+      ],
+      "items": [
+        "Suchkriterien: die Themen mit ihren Suchanfragen, was ausgelassen wird, und die Quellen. Die [Seite der Kriterien](/docs/criteria) erklärt es.",
+        "Gestaltung des Beitrags: die Sprache, die Symbole der Themen und die Vorlage jedes Kanals, mit Vorschau. Siehe die [Seite der Vorlage](/docs/template).",
+        "Suchzeitplan: die Zeiten und die Zeitzone der Läufe und wann die Beiträge gelöscht werden.",
+        "Veröffentlichungskanäle: die Telegram-Kanäle, in die der Bot veröffentlicht, sein Token und was jeder Kanal bekommt. Siehe die [Seite der Kanäle](/docs/channels).",
+        "Feste Funde: Zeilen, die ein Beitrag immer hat, etwa ein Kurs oder ein Preis, gefüllt durch eine Abfrage oder eine Suche.",
+        "Quellen: Feeds und Seiten aus der gemeinsamen Bibliothek und Ihre eigenen."
+      ]
+    },
+    {
+      "heading": "6. Ausführen, anhalten, kopieren",
+      "items": [
+        "„Jetzt ausführen“ startet sofort einen Lauf. „Beitrag in der Vorschau ansehen“ schreibt den Beitrag und sendet ihn in keinen Kanal; er zählt als Lauf.",
+        "„Anhalten“ stoppt die geplanten Läufe; „Fortsetzen“ bringt sie zurück. Ein Bot ohne Live-Kanal hat keine geplanten Läufe.",
+        "„Kopie erstellen“ erstellt einen neuen Bot mit denselben Einstellungen, aber ohne seine Tokens, Läufe oder Beiträge. Er zählt zu Ihrem Tarif.",
+        "Ihr Tarif legt fest, wie viele Bots, Themen und feste Funde Sie haben und wie viele Läufe am Tag. Der persönliche Bereich zeigt, was genutzt ist."
+      ]
+    }
+  ]
+}

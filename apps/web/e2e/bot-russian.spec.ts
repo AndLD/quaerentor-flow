@@ -1,7 +1,6 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { signedInAccount } from './support/account'
-import { makePublishingBot, noOverflow, sentBy } from './support/bots'
-import { ADMIN_URL } from './support/ports'
+import { makePublishingBot, noOverflow, readyForTheRunner, sentBy } from './support/bots'
 
 // A bot that writes its posts in Russian (I-92), from the sentence to the test post and from the form of the posts to the post sent.
 
@@ -24,21 +23,6 @@ const WORDS = {
 
 const RUSSIAN_SAMPLE = 'Пример ещё одной находки этой темы'
 const RUSSIAN_TITLE = 'Новая электростанция заработала'
-
-/** Moves the bot into the group of the specs' runner and gives it the source that the runner's stub answers. */
-async function readyForTheRunner(page: Page, id: string): Promise<void> {
-  const { version, configuration } = (await (await page.request.get(`/api/bots/${id}`)).json()) as {
-    version: number
-    configuration: { sources: object }
-  }
-  const tavily = { id: 'tavily', kind: 'tavily', enabled: false, maxCandidates: 30, searchesPerRun: 1, domains: [] }
-  const saved = await page.request.put(`/api/bots/${id}`, {
-    data: { version, configuration: { ...configuration, sources: { ...configuration.sources, sources: [tavily] } } }
-  })
-  if (!saved.ok()) throw new Error(`The change of a test bot failed: ${String(saved.status())}`)
-  const moved = await page.request.post(`${ADMIN_URL}/?runBot=${id}`)
-  if (!moved.ok()) throw new Error(`The move of a test bot failed: ${String(moved.status())}`)
-}
 
 // The browser's time zone decides with the account's whether the service's key is spent
 test.use({ timezoneId: 'Europe/Kyiv' })

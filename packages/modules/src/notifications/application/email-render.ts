@@ -1,4 +1,4 @@
-import { EMAIL_TEMPLATE, LEGAL_DOCUMENTS } from '@quaerentor/contracts'
+import { EMAIL_TEMPLATE, LEGAL_DOCUMENTS, textInLanguage } from '@quaerentor/contracts'
 import {
   GROUP_OF,
   NOTIFICATION_GROUP,
@@ -7,12 +7,12 @@ import {
   type NotificationKind
 } from '@quaerentor/kernel'
 import { dataRequestDetail } from './data-request-notice.js'
-import { type EmailLanguage, TITLES } from './email-titles.js'
+import { type EmailLanguage, emailLanguageOf, titleOf } from './email-titles.js'
 
 export const SERVICE_NAME = 'Quaerentor Flow'
 
-/** The words of the emails that are not a notification, and of what every email says around its event. */
-const WORDS = {
+/** The words of the emails that are not a notification, and of what every email says around its event, in the languages written so far. */
+const WRITTEN = {
   uk: {
     approval: 'Вас впустили в сервіс',
     approvalBody: 'Адмін підтвердив ваш обліковий запис. Тепер можна увійти.',
@@ -72,12 +72,90 @@ const WORDS = {
     stillWaits: 'Пост всё ещё ждёт вашей проверки: опубликуйте его или отклоните.',
     stillWaitsTitle: 'Пост всё ещё ждёт вашей проверки'
   }
-} as const
+}
 
-/** The text of an admin's or a legal event in a language: the Russian one is optional, and falls back to the Ukrainian one. */
+/** The words of the German emails (task 26.3), the same as the website's German texts. */
+const GERMAN_WORDS: (typeof WRITTEN)['en'] = {
+  approval: 'Sie wurden eingelassen',
+  approvalBody: 'Ein Admin hat Ihr Konto freigegeben. Sie können sich jetzt anmelden.',
+  open: 'Den Dienst öffnen',
+  openPost: 'Den Beitrag öffnen',
+  openBot: 'Die öffentliche Seite des Bots öffnen',
+  openLanding: 'Die Startseite öffnen',
+  openAdminBot: 'Den Bot in der Bot-Bibliothek des Admin-Bereichs öffnen',
+  settings: 'Benachrichtigungen wählen',
+  from: (time: string): string => `Ab ${time}`,
+  expectedEnd: (time: string): string => `voraussichtliches Ende ${time}`,
+  documents: { terms: 'Nutzungsbedingungen', privacy: 'Datenschutzerklärung', cookies: 'Cookie-Hinweis' },
+  unsubscribe: 'Die E-Mails dieser Gruppe beenden',
+  waits: (hours: string): string =>
+    `Der Beitrag wartet ${hours} Stunden; danach gilt die Regel des Bots für das Ende der Wartezeit.`,
+  waitsNoEnd: 'Der Beitrag wartet, bis Sie ihn veröffentlichen oder verwerfen.',
+  stillWaits: 'Der Beitrag wartet noch auf Ihre Prüfung: Veröffentlichen oder verwerfen Sie ihn.',
+  stillWaitsTitle: 'Der Beitrag wartet noch auf Ihre Prüfung'
+}
+
+/** The words of the emails in French (task 26.2): «vous», and a narrow no-break space before `;`. */
+const FRENCH_WORDS: (typeof WRITTEN)['en'] = {
+  approval: 'Vous êtes admis dans le service',
+  approvalBody: 'Un administrateur a approuvé votre compte. Vous pouvez vous connecter maintenant.',
+  open: 'Ouvrir le service',
+  openPost: 'Ouvrir la publication',
+  openBot: 'Ouvrir la page publique du bot',
+  openLanding: 'Ouvrir la page d’accueil',
+  openAdminBot: 'Ouvrir le bot dans la bibliothèque de bots de l’administration',
+  settings: 'Choisir les notifications',
+  from: (time: string): string => `À partir de ${time}`,
+  expectedEnd: (time: string): string => `fin prévue ${time}`,
+  documents: {
+    terms: 'Conditions d’utilisation',
+    privacy: 'Politique de confidentialité',
+    cookies: 'Information sur les cookies'
+  },
+  unsubscribe: 'Arrêter les e-mails de ce groupe',
+  waits: (hours: string): string =>
+    `La publication attend ${hours} heures\u202f; ensuite la règle du bot pour la fin de l’attente s’applique.`,
+  waitsNoEnd: 'La publication attend que vous la publiiez ou l’écartiez.',
+  stillWaits: 'La publication attend toujours votre relecture\u202f: publiez-la ou écartez-la.',
+  stillWaitsTitle: 'Une publication attend toujours votre relecture'
+}
+
+/** The words of the emails in Polish (task 26.4), as the Polish of the website says them. */
+const POLISH_WORDS: (typeof WRITTEN)['en'] = {
+  approval: 'Wpuszczono Cię do usługi',
+  approvalBody: 'Administrator zatwierdził Twoje konto. Możesz się teraz zalogować.',
+  open: 'Otwórz usługę',
+  openPost: 'Otwórz post',
+  openBot: 'Otwórz publiczną stronę bota',
+  openLanding: 'Otwórz stronę główną',
+  openAdminBot: 'Otwórz bota w bibliotece botów administratora',
+  settings: 'Wybierz powiadomienia',
+  from: (time: string): string => `Od ${time}`,
+  expectedEnd: (time: string): string => `przewidywany koniec ${time}`,
+  documents: { terms: 'Warunki korzystania', privacy: 'Polityka prywatności', cookies: 'Informacja o plikach cookie' },
+  unsubscribe: 'Przestań wysyłać e-maile z tej grupy',
+  waits: (hours: string): string => `Post czeka ${hours} godz.; potem obowiązuje reguła bota dla końca oczekiwania.`,
+  waitsNoEnd: 'Post czeka, aż go opublikujesz lub odrzucisz.',
+  stillWaits: 'Post nadal czeka na Twoje sprawdzenie: opublikuj go albo odrzuć.',
+  stillWaitsTitle: 'Post nadal czeka na Twoje sprawdzenie'
+}
+
+/**
+ * The words of every language of the emails. Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own and put them in a const of their own;
+ * until then a language says them in English.
+ */
+const WORDS: Readonly<Record<EmailLanguage, (typeof WRITTEN)['en']>> = {
+  ...WRITTEN,
+  fr: FRENCH_WORDS,
+  // de
+  de: GERMAN_WORDS,
+  pl: POLISH_WORDS
+}
+
+/** The text of an admin's or a legal event in a language, in the one order of the service for a language with none (the contracts' `textInLanguage`). */
 function textIn(params: NoticeParams, lang: EmailLanguage): string | number | undefined {
   const text: Readonly<Record<string, string | number | undefined>> = params
-  return lang === 'ru' ? (text['ru'] ?? text['uk']) : text[lang]
+  return textInLanguage(text, lang)
 }
 
 /** What a post that waits says of its wait: how long, that it has no end, or that it still waits. */
@@ -147,13 +225,13 @@ function utcText(value: string | number | undefined, lang: EmailLanguage): strin
 
 const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => `&#${String(char.codePointAt(0))};`)
 
-/** The email of an event, in the language of its user (the website's: uk, en or ru): a subject, a short body and the ways on from it. */
+/** The email of an event, in the language of its user (the website's): a subject, a short body and the ways on from it. */
 export function renderEmail({ template, params, language, siteUrl, unsubscribeUrl }: RenderInput): RenderedEmail {
-  const lang: EmailLanguage = language === 'uk' || language === 'ru' ? language : 'en'
+  const lang = emailLanguageOf(language)
   const words = WORDS[lang]
   const approval = template === EMAIL_TEMPLATE.Approval
   const reminder = template === NOTIFICATION_KIND.PostAwaitsReview && params['reminder'] === 'true'
-  const title = approval ? words.approval : reminder ? words.stillWaitsTitle : TITLES[template][lang]
+  const title = approval ? words.approval : reminder ? words.stillWaitsTitle : titleOf(template, lang)
   // The notice of an admin is its text in the person's language; every other event names what it is about
   const detail = [
     ...(template === NOTIFICATION_KIND.AdminNotice
@@ -209,9 +287,13 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
     ...(approval ? [] : [{ label: words.settings, url: `${siteUrl}/${lang}/app/settings/notifications` }]),
     ...(unsubscribeUrl === undefined ? [] : [{ label: words.unsubscribe, url: unsubscribeUrl }])
   ]
+  // French writes a narrow no-break space before a colon
+  const colon = lang === 'fr' ? '\u202f:' : ':'
   return {
-    subject: `${SERVICE_NAME}: ${title}`,
-    text: [...lines.map(({ text }) => text), '', ...links.map(({ label, url }) => `${label}: ${url}`)].join('\n'),
+    subject: `${SERVICE_NAME}${colon} ${title}`,
+    text: [...lines.map(({ text }) => text), '', ...links.map(({ label, url }) => `${label}${colon} ${url}`)].join(
+      '\n'
+    ),
     html: [
       ...lines.map(({ text, strong }) =>
         strong === true ? `<p><strong>${escapeHtml(text)}</strong></p>` : `<p>${escapeHtml(text)}</p>`

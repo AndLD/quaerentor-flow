@@ -20,7 +20,7 @@ describe('the body of a change of the profile', () => {
   it.each([
     {},
     { name: 'x'.repeat(81) },
-    { language: 'de' },
+    { language: 'ja' },
     { timeZone: 'Mars/Olympus' },
     { name: 'Ann', email: 'a@b.c' }
   ])('is refused otherwise', (body) => {

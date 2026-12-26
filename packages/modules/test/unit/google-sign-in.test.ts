@@ -148,7 +148,7 @@ describe('the sign-in with Google', () => {
   it('takes only a path of this site and a language it speaks to come back to', () => {
     const { controller } = googleOf()
     const answer = response()
-    controller.start({ locale: 'fr', next: 'https://elsewhere.test' }, answer)
+    controller.start({ locale: 'ja', next: 'https://elsewhere.test' }, answer)
     const value = answer.cookies[0]?.split(';')[0]?.split('=')[1] ?? ''
 
     expect(JSON.parse(Buffer.from(value, 'base64url').toString())).toMatchObject({ locale: 'uk', retried: false })

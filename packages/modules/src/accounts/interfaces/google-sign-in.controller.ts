@@ -1,5 +1,11 @@
 import { Controller, Get, Inject, Logger, NotFoundException, Query, Redirect, Req, Res } from '@nestjs/common'
-import { BOT_LANGUAGE, GOOGLE_NOTICE, type GoogleNotice, type SignInMethods } from '@quaerentor/contracts'
+import {
+  BOT_LANGUAGE,
+  GOOGLE_NOTICE,
+  type GoogleNotice,
+  offeredLanguageSchema,
+  type SignInMethods
+} from '@quaerentor/contracts'
 import { z } from 'zod'
 import {
   GOOGLE_SIGN_IN,
@@ -34,7 +40,8 @@ const CABINET = '/app'
  */
 const JUST_LINKED = /already found an entry for username/i
 
-const language = z.enum(BOT_LANGUAGE)
+// A language that people are offered: the flow must never begin an account in one that is not (task 26.1)
+const language = offeredLanguageSchema
 /** A path of this site only, so that no one sends a person on to another site through the sign-in. */
 const localPath = z
   .string()

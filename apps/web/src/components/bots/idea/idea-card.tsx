@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  BOT_LANGUAGE,
+  offeredLanguages,
   IDEA_SENTENCE,
   IDEA_STATE,
   SETUP_STEP,
@@ -131,7 +131,7 @@ export function IdeaCard({
         <div role="group" aria-label={t('whichLanguage')} className="grid gap-3">
           <p>{t('whichLanguage')}</p>
           <div className="flex flex-wrap gap-2">
-            {Object.values(BOT_LANGUAGE).map((language) => (
+            {offeredLanguages().map((language) => (
               <Button key={language} type="button" variant="outline" onClick={() => void ask(idea.sentence, language)}>
                 {t(`languages.${language}`)}
               </Button>

@@ -19,7 +19,7 @@ type Channel = 'app' | 'email' | 'telegram'
 const CHANNELS: readonly Channel[] = ['app', 'email', 'telegram']
 
 /** The columns of the page: the words, then one narrow column for each channel. */
-const COLUMNS = 'grid-cols-[1fr_repeat(3,3.75rem)]'
+const COLUMNS = 'grid-cols-[minmax(0,1fr)_repeat(3,3.75rem)]'
 
 const CHANNEL_WORD = { app: 'website', email: 'email', telegram: 'telegram' } as const satisfies Record<Channel, string>
 
@@ -67,7 +67,7 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
       {settings.groups.map((group) => (
         <section key={group.group} aria-labelledby={`group-${group.group}`} className="rounded-lg border">
           <div className={`grid ${COLUMNS} items-center gap-x-2 p-3`}>
-            <h2 id={`group-${group.group}`} className="font-medium">
+            <h2 id={`group-${group.group}`} className="font-medium break-words hyphens-auto">
               {t(`groups.${group.group}`)}
             </h2>
             {CHANNELS.map((channel) => (
@@ -130,7 +130,7 @@ function EventRow({
   const t = useTranslations('NotificationSettings')
   return (
     <li className={`grid ${COLUMNS} items-center gap-x-2 text-sm`}>
-      <span>
+      <span className="break-words hyphens-auto">
         {title} {event.locked && <span className="text-xs text-muted-foreground">{t('always')}</span>}
       </span>
       {CHANNELS.map((channel) => (

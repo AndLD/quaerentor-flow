@@ -1,7 +1,7 @@
 'use client'
 
 import {
-  BOT_LANGUAGE,
+  offeredLanguages,
   type Bot,
   type BotLanguage,
   MAX_ITEM_LIMIT,
@@ -164,7 +164,7 @@ export function QuickChangeForm({ bot, mode }: { bot: Bot; mode: TestMode }): JS
           setDraft((current) => ({ ...current, language }))
         }}
       >
-        {Object.values(BOT_LANGUAGE).map((language) => (
+        {offeredLanguages().map((language) => (
           <option key={language} value={language}>
             {languages(language)}
           </option>

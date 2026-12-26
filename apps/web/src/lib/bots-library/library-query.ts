@@ -1,5 +1,5 @@
 import {
-  BOT_LANGUAGE,
+  offeredLanguages,
   type BotLanguage,
   LIBRARY_ORDER,
   type LibraryOrder,
@@ -44,7 +44,7 @@ export function libraryStateOf(params: SearchParams): LibraryState {
         .filter((tag) => tag !== '' && tag.length <= MAX_TAG_LENGTH)
     )
   ].slice(0, MAX_LIBRARY_TAGS)
-  const language = Object.values(BOT_LANGUAGE).find((known) => known === first(params[LIBRARY_PARAM.Language]))
+  const language = offeredLanguages().find((known) => known === first(params[LIBRARY_PARAM.Language]))
   const order = Object.values(LIBRARY_ORDER).find((known) => known === first(params[LIBRARY_PARAM.Order]))
   const page = Number(first(params[LIBRARY_PARAM.Page]))
   return {
@@ -68,6 +68,10 @@ export const searchOf = ({ text, tags, language, order, page }: LibraryState): L
 /** Whether the visitor chose anything: a search, a tag or a language (the order alone is no filter). */
 export const isFiltered = ({ text, tags, language }: LibraryState): boolean =>
   text !== '' || tags.length > 0 || language !== undefined
+
+/** How many choices the filters hold (I-215): the tags, the language, and the order when it is not the one the library opens with; the search text is no filter here, it has its own field. */
+export const chosenCount = ({ tags, language, order }: LibraryState): number =>
+  tags.length + (language === undefined ? 0 : 1) + (order === DEFAULT_ORDER ? 0 : 1)
 
 /** The query of an address for a choice: only what differs from what the library opens with. */
 export function queryOf(state: LibraryState): string {

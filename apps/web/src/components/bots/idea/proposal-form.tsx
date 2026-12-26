@@ -2,7 +2,7 @@
 
 import {
   API_ERROR_CODE,
-  BOT_LANGUAGE,
+  offeredLanguages,
   type BotLanguage,
   type BotProposal,
   SETUP_STEP,
@@ -208,7 +208,7 @@ export function ProposalForm({
           onLanguage(event.target.value as BotLanguage)
         }}
       >
-        {Object.values(BOT_LANGUAGE).map((language) => (
+        {offeredLanguages().map((language) => (
           <option key={language} value={language}>
             {t(`languages.${language}`)}
           </option>

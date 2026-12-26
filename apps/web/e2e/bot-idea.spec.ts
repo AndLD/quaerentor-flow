@@ -73,7 +73,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     await expect(card.getByText('What should the bot follow?')).toBeVisible({ timeout: 30_000 })
 
     // A sentence in a language that no bot writes in asks for the language of the posts
-    await card.getByLabel(text.sentence).fill('Chcę wiadomości o elektrowniach')
+    await card.getByLabel(text.sentence).fill('Chci zprávy o elektrárnách')
     await card.getByRole('button', { name: text.ask }).click()
     await expect(card.getByText(text.language)).toBeVisible({ timeout: 30_000 })
     await card.getByRole('button', { name: text.ukrainian }).click()

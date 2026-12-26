@@ -132,6 +132,15 @@ describe('telling the users of a legal version (I-154)', () => {
     ])
   })
 
+  it('tell the summary in each language that an admin wrote, and only those (26.5)', async () => {
+    const { controller, told } = setup()
+    const summary = { ...SUMMARY, ru: 'Добавлен раздел', fr: 'Une section a été ajoutée' }
+
+    await controller.publish('privacy', { texts: textsOf('P2'), summary, effectiveAt: effective }, admin)
+
+    expect(told[0]?.params).toEqual({ document: 'privacy', version: '2027-01-08', effectiveAt: effective, ...summary })
+  })
+
   it('tell the cookie notice too, and nobody of a version that was refused', async () => {
     const { controller, told } = setup()
 

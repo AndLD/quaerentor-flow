@@ -24,6 +24,7 @@ import {
 } from '@quaerentor/contracts'
 import type { Clock, Logger } from '@quaerentor/kernel'
 import type { FileStorage } from '../../accounts/index.js'
+import { publicIntroVideosOf } from './intro-videos.js'
 import { SITE_DOCUMENT, type SiteDocumentRecord, type SiteDocuments } from './site-documents.js'
 
 /** The token of `SiteContent` among the providers. */
@@ -107,7 +108,8 @@ export class SiteContent {
       texts: this.textsOf(scope, records),
       questions: isLanding ? this.listOf(records, SITE_DOCUMENT.Questions, siteQuestionsSchema) : null,
       testimonials: isLanding ? this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema) : null,
-      samplesHidden: isLanding ? this.samplesHiddenOf(records) : []
+      samplesHidden: isLanding ? this.samplesHiddenOf(records) : [],
+      introVideos: isLanding ? publicIntroVideosOf(records, this.logger) : []
     }
   }
 
@@ -125,7 +127,8 @@ export class SiteContent {
         texts: this.textsOf(SITE_TEXT_SCOPE.Landing, records),
         questions: this.listOf(records, SITE_DOCUMENT.Questions, siteQuestionsSchema),
         testimonials: this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema),
-        samplesHidden: this.samplesHiddenOf(records)
+        samplesHidden: this.samplesHiddenOf(records),
+        introVideos: publicIntroVideosOf(records, this.logger)
       },
       socialProject: { texts: this.textsOf(SITE_TEXT_SCOPE.SocialProject, records) },
       changes: {

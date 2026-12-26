@@ -95,3 +95,22 @@ describe('a prompt in the language of the bot (I-48)', () => {
     )
   })
 })
+
+describe('the prompt in French, German and Polish (task 26.6)', () => {
+  const prompt = '{weekday}, {date}, {time}: {partOfDay}'
+
+  it.each([
+    ['fr', '2026-12-26T04:00:00Z', 'Samedi, 26 décembre, 06:00: matin'],
+    ['fr', '2026-12-26T12:00:00Z', 'Samedi, 26 décembre, 14:00: journée'],
+    ['fr', '2026-12-26T17:00:00Z', 'Samedi, 26 décembre, 19:00: soir'],
+    ['fr', '2026-12-26T22:00:00Z', 'Dimanche, 27 décembre, 00:00: nuit'],
+    ['de', '2026-12-26T04:00:00Z', 'Samstag, 26. Dezember, 06:00: Morgen'],
+    ['de', '2026-12-26T12:00:00Z', 'Samstag, 26. Dezember, 14:00: Tag'],
+    ['de', '2026-12-26T17:00:00Z', 'Samstag, 26. Dezember, 19:00: Abend'],
+    ['pl', '2026-12-26T04:00:00Z', 'Sobota, 26 grudnia, 06:00: ranek'],
+    ['pl', '2026-12-26T12:00:00Z', 'Sobota, 26 grudnia, 14:00: dzień'],
+    ['pl', '2026-12-26T17:00:00Z', 'Sobota, 26 grudnia, 19:00: wieczór']
+  ] as const)('fills the date, the weekday and the part of the day in %s at %s', (language, at, filled) => {
+    expect(fillPrompt(prompt, new Date(at), { timeZone: 'Europe/Kyiv', language })).toBe(filled)
+  })
+})

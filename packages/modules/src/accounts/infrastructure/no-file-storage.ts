@@ -6,6 +6,9 @@ const refuse = (): Promise<never> => Promise.reject(new FileStorageUnavailable('
 export class NoFileStorage implements FileStorage {
   readonly keeps = false
   readonly put = refuse
+  readonly putStream = refuse
+  readonly read = refuse
+  readonly size = refuse
   readonly get = refuse
   readonly delete = refuse
 }

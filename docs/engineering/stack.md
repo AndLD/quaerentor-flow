@@ -9,7 +9,7 @@ project adds to them. Keep each section short, and link the documents that hold 
 
 The stack adapters of the profile: node-ts (TypeScript on Node: npm workspaces, Jest with Istanbul coverage, ESLint, Prettier, tsc, Cypress).
 
-The service's web app adds Next.js (App Router) with shadcn/ui on Tailwind CSS, next-intl for Ukrainian, English and Russian, a client generated from the API's OpenAPI document, Socket.IO for the live notifications, and Playwright for its end-to-end specs ([record 0007](../development-plan/cross-cutting/decisions/0007-the-web-application.md)).
+The service's web app adds Next.js (App Router) with shadcn/ui on Tailwind CSS, next-intl for Ukrainian, English, Russian, French, German and Polish (a language added later is hidden until its texts are written: `PREVIEW_LANGUAGES`, empty since phase 26), a client generated from the API's OpenAPI document, Socket.IO for the live notifications, and Playwright for its end-to-end specs ([record 0007](../development-plan/cross-cutting/decisions/0007-the-web-application.md)).
 
 The project adds these services, chosen so that the first version costs nothing to run
 ([product versions](../product/README.md#versions-of-the-product)):

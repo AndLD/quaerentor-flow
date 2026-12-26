@@ -37,7 +37,7 @@ export function DataTable<Row>({
     <div className="@container">
       <div className="@4xl:overflow-x-auto @4xl:rounded-xl @4xl:border @4xl:bg-card">
         <table role="table" aria-label={label} className="block w-full text-sm @4xl:table">
-          <thead role="rowgroup" className="sr-only @4xl:not-sr-only">
+          <thead role="rowgroup" className="sr-only @4xl:not-sr-only @max-4xl:[&>tr]:flex @max-4xl:[&>tr]:flex-wrap">
             <tr role="row">
               {columns.map((column) => (
                 <th

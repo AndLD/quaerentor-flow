@@ -7,13 +7,23 @@ The public pages of the service, its look, its languages, its maintenance mode a
 
 ## Languages, look and devices
 
-- The website is in **Ukrainian, English and Russian**, every page of it, the cabinet and the admin area included; more languages are in the
+- The website is in **Ukrainian, English, Russian, French, German and Polish**, every page of it, the cabinet and the admin area included; more languages are in the
   [backlog](./backlog.md). **Ukrainian is the first version:** the website opens in it for a browser set to Russian, with the switch of the language in
   sight, and the other languages are no larger than it. Russian opens by the person's own choice only (the switch, the settings, or an address with
   `/ru`), and is kept then. The legal pages in Russian are a translation of the first version, not a new version: they say that the Ukrainian version
-  counts, and ask nobody to accept anything again. What an admin edits (the texts, the questions, the testimonials, the notices and the texts of a new
-  version of a legal page) may have a Russian text, which is optional where something was saved before: a person in Russian reads the language that has it
-  (the Ukrainian one), never an empty page.
+  counts, and ask nobody to accept anything again. What an admin edits (the texts, the questions, the testimonials, the notices, the intro video's languages and the texts and summary of a new
+  version of a legal page) is written in each language of the website: Ukrainian and English are asked for, and each of the others is optional. A person
+  reads the language that has a text, else one by the order of the service, never an empty page: English, then Ukrainian for French, German and Polish; Ukrainian, then English for Russian;
+  English for Ukrainian, and Ukrainian for English. A text that is stored is never changed by a language being added, and a legal text that is stored is never changed at all.
+- **French, German and Polish** (offered since `0.2.9`, phase 26): the website and the bots have one list
+  of six languages (`BOT_LANGUAGE` of the contracts, `LOCALES` of the web), and every table by language holds all six or the typecheck fails. All six are offered to everyone
+  (the switch, the address, the sitemap, the settings, the sign-up, and a bot's language). `PREVIEW_LANGUAGES` of the contracts is **empty**: a language added later goes into it while its texts are
+  written, and is then offered to nobody, neither on the website nor for a bot, except where `PREVIEW_LANGUAGES` (the API and the runner) and `NEXT_PUBLIC_PREVIEW_LANGUAGES` (the web, at its build)
+  are `true`, as in the development; a table of such a language may then have a named gap that says English. A text that an admin wrote in no language of a person's shows
+  English, then Ukrainian for French, German and Polish (Russian shows Ukrainian first, as it always did). A browser set to French, German or Polish opens the website in it, as one
+  set to English does; Ukrainian still opens for a browser set to Ukrainian or Russian. **No person has read the three translations yet** (the owner reads them at the acceptance, 16.9). Their words are in the [translation glossary](./translation-glossary.md).
+  **Polish is written**: the messages, the five pages of the documentation, the three legal pages (the same version as the Ukrainian ones, saying that the Ukrainian counts), the sample posts, the names of the content catalog and the emoji,
+  the emails, the replies of the two Telegram bots and the emails of the codes; a person who reads it is addressed as «Ty» or with no pronoun, and no person has read it yet: the owner, or a person they trust, reads it at the acceptance.
 - Every page works on a phone, a tablet and a computer.
 - The words of the website are not selected by a press that slips: menus, buttons, headings, labels and statuses cannot be selected. What a person
   may copy can: fields, a user's data (names, emails, addresses, what a bot is set up with), the preview and the items of a run, errors and the
@@ -27,7 +37,7 @@ The public pages of the service, its look, its languages, its maintenance mode a
 
 ## The pages
 
-- **The landing page,** in this order: the promise in one line with the intro video, one for each language of the page (a picture until the videos exist, Q17); how it works in
+- **The landing page,** in this order: the promise in one line with the intro video of the page's language ([below](#the-intro-video)); how it works in
   three steps; the examples: the real bots that an admin marked, as cards of the [bots library](./bots-library.md#on-the-landing-page), and then samples of posts written by hand on several subjects (news, prices, tickets), each of which an admin can hide (the section is not on the page when every sample is hidden and no bot is marked); the features; the plans; the testimonials (hidden while
   there are none); questions and answers; links to the documentation and to the page of the social project; "Support us"; and the footer with
   the legal pages.
@@ -37,12 +47,12 @@ The public pages of the service, its look, its languages, its maintenance mode a
   file that a pull request edits (`apps/web/src/content/testimonials.json`); the section is not on the page while the file is empty.
 - **The page of the social project** "Люди Дії" ("People of Action"), at `/social-project`: what the project is, its cover and videos, and how the service helps it, with services and not with money. It says that
   Quaerentor Flow is an independent project, and asks nothing of the visitor. It is [hidden](#what-is-visible) until an admin makes it visible (Q18).
-  The page, in both languages: what the project is and who runs it (from the transcription of the project's own video, and no more), the cover shown whole, the ten-second intro video (it plays only when the visitor starts it), the two-minute video
+  The page, in every language of the website: what the project is and who runs it (from the transcription of the project's own video, and no more), the cover shown whole, the ten-second intro video (it plays only when the visitor starts it), the two-minute video
   on YouTube with its speaker named and linked (the two videos side by side from a tablet's width, each title above its own player so that both begin at the same height, and one under the other on a phone), how the service helps (a block of its own, one item for now: a daily digest of the main Ukrainian news for the project's Telegram, named with no link, Q18), one line that Quaerentor Flow is independent, and the links to the organisation's website and social media, where the project's posts and videos come out.
   **Nothing of YouTube loads before the visitor presses play**: the poster is a file of ours, the press loads the player from the host without cookies (`youtube-nocookie.com`), and the notice beside the poster says what the press loads; the [privacy policy](#the-legal-pages) says the same.
 - **The documentation:** how to set up a bot, configure it and connect its destinations, at `/docs`: an index and five pages in the order to read them (setting up
   a first bot, its search criteria, the template of its posts, its channels, and [the bots library](./bots-library.md#in-the-rest-of-the-service): copying a bot and publishing one), each with the navigation of the pages and a link to the next. Each page is a content file per language
-  in `apps/web/src/content/docs` that a pull request edits; a unit test holds that the three languages say the same and that the pages name the words the cabinet shows.
+  in `apps/web/src/content/docs` that a pull request edits; a unit test holds that every language says the same and that the pages name the words the cabinet shows.
 - **The pricing page** ([plans](./plans-and-limits.md#the-plans)), at `/plans`, with the checkout at `/checkout`: until the payments of phase 17 they are stub pages. The plans page shows the plans with the limits the service defines for each; the checkout says that payments come later and takes none.
 - **"Support us":** a link to the Ko-fi page of the project, in the header, the footer and a closing section of the landing page, shown once its address is set: the web server reads the setting `SUPPORT_URL` at every request, and with it empty the link is nowhere.
 - **The admins edit the words of the website** with `content.manage`, in the admin area and with no deployment, in each language (and choose which of the landing page's three samples are shown, a box for each, in the same page; each change is in the audit log): every text of the landing page (and the lead under the service's name), the **questions and answers** (a list: added, removed, moved; each folds and opens by its question, and all are folded when the page opens, except a question just added and one whose field the save refuses, which are open; moving and removing work on folded ones), the **testimonials** (a list, each with a name, words and an optional photo) and the texts of the social project's page. The testimonials are gathered by the owner in person, not by the website.
@@ -54,6 +64,12 @@ The public pages of the service, its look, its languages, its maintenance mode a
   them out of the cabinet, the admin area and the pages of the accounts; its domain is verified with Google's Search Console. Both are on only while
   the deployment says so (`SEARCH_INDEXING`): otherwise `robots.txt` disallows everything and the sitemap is empty, which is how the development
   environment is closed to them ([environments](./README.md#environments)).
+
+### The intro video
+
+- **An admin uploads it** ([administration](./administration.md)), for each language of the website, and **one video may serve several languages**; a language shows **one video at most**, and a language with none shows the picture and its caption, as the page did before there was a video. A video is an MP4 (H.264) or a WebM of up to 100 MB and an hour, with a poster, and with subtitles in any language that has them (WebVTT, optional).
+- **On the landing page** the figure stays in its place and at its size. A language with a video shows its **poster and a button to play**; **nothing of the video loads before the press**, and then it plays in the page with the browser's own controls and the subtitles of the page's language. A change shows within a minute (the landing page's other words are kept for as long), and at once after a save.
+- **The files are the service's own** (record 0006): they are kept in its file storage and served from its own domain, a video by ranges (the players ask for them, and Safari plays nothing without them), under a new name at each upload so that a browser keeps them. Only a file of a video of the list is served, to anyone; a deleted video is gone from the website at once and its files from the storage.
 
 ## What is visible
 
@@ -82,8 +98,8 @@ The public pages of the service, its look, its languages, its maintenance mode a
 - **The cookie notice page** (`/cookies`, linked from the footer) says which cookies the service sets (the session, the language and the visitor's choice), that the analytics sets none and loads only after
   the visitor allows it, what a video of YouTube loads after the press, and how the choice is changed.
 - **Versions.** The first version of each page is its content file, whose version is its day. An admin with `legal.manage` publishes the next ones in
-  the admin area ([the legal pages](./administration.md#the-pages-of-the-admin-area)): the text in both languages, a short summary of what changed in
-  both languages (up to 500 characters each), and the time it takes effect (now when none; after the newest version of the page and at most 90 days
+  the admin area ([the legal pages](./administration.md#the-pages-of-the-admin-area)): the text in Ukrainian and English and, where the admin writes them, in Russian, French, German and Polish, a short summary of what changed in
+  each of those languages (up to 500 characters each), and the time it takes effect (now when none; after the newest version of the page and at most 90 days
   ahead). A version is named by the day it takes effect, with a counter after it when a page has two the same day. The page shows the version in force, whose time has come; a version that waits
   can be cancelled, and one that took effect is kept for good and never changed. Each publication and cancellation is in the audit log.
 - **The texts of `2026-12-25`** (the terms and the privacy policy, in Ukrainian, English and Russian) carry the bots library through the policy and the terms. Their version in the contracts moved from `2026-12-22` and `2026-12-23`, so **every user is asked to accept them at the next visit**, as the rule below says: the terms add a permission (to show and copy a bot) and the policy adds public data, and the acceptance is the record of which text a person agreed to. No acceptance is made for anyone by a migration. They are drafts for the owner like the rest, who decides before the cut whether they stand (the version of a text is in its content file and in the contracts, and a test holds the two together).

@@ -15,6 +15,7 @@ import { BotCard } from '@/components/bots-library/bot-card'
 import { Link } from '@/i18n/navigation'
 import { contentPathOf } from '@/lib/site/content-catalog'
 import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
+import type { LandingVideo } from '@/lib/site/intro-video'
 import type { QuestionText } from '@/lib/site/landing-lists'
 import type { Testimonial } from '@/lib/site/testimonials'
 import { Intro } from './intro'
@@ -36,7 +37,7 @@ function Tile({ title, text }: { title: string; text: string }): JSX.Element {
 }
 
 /**
- * The landing page (task 14.1, Q17), in the order of the product's website: the promise with the place of the intro video, how it works,
+ * The landing page (task 14.1), in the order of the product's website: the promise with the place of the intro video, how it works,
  * the examples (real bots that an admin marked, then the samples written by hand that are not hidden: task 25.8; the section is not on the page with neither), the features, the testimonials (14.3; hidden while their file is empty), the plans, the questions and the links to the
  * documentation and the social project. "Support us" (14.8) closes it while its address is set. The links to the legal pages are the footer of every page (14.5).
  */
@@ -48,7 +49,8 @@ export function Landing({
   bots,
   samplesHidden,
   questions,
-  testimonials
+  testimonials,
+  introVideo = null
 }: {
   status: SignUpStatus
   supportUrl: string | null
@@ -64,6 +66,8 @@ export function Landing({
   bots: readonly PublicBotCard[]
   /** The samples written by hand that an admin hid (task 25.8). */
   samplesHidden: readonly LandingSample[]
+  /** The intro video that the page's language shows (I-166); none: the figure shows its picture. */
+  introVideo?: LandingVideo | null
 }): JSX.Element {
   const site = useTranslations('Site')
   const t = useTranslations('Landing')
@@ -80,7 +84,7 @@ export function Landing({
         <h1 className="text-brand text-4xl sm:text-5xl">{site('title')}</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">{site('lead')}</p>
         <JoinButton status={status} />
-        <Intro />
+        <Intro video={introVideo} />
       </section>
 
       <Section id="how" title={t('how.title')}>

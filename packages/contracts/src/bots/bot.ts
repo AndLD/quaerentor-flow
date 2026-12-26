@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import { NETWORK } from './configuration-terms.js'
-import { botConfigurationSchema, destinationSchema, newBotConfigurationSchema } from './bot-configuration.js'
+import {
+  botConfigurationSchema,
+  destinationSchema,
+  isInOfferedLanguage,
+  LANGUAGE_NOT_OFFERED,
+  newBotConfigurationSchema
+} from './bot-configuration.js'
 import { destinationTokenSchema, destinationTokenStatusSchema } from './secrets.js'
 
 /** Whether a bot runs on its schedule. */
@@ -16,13 +22,16 @@ const botName = z.string().trim().min(1, 'must not be empty').max(100, 'must be 
 /** The version of a bot's configuration that a save replaces: a save of an older one is refused (record 0002, rule 4). */
 const version = z.number().int('must be a whole number').positive('must be more than 0')
 
-export const createBotSchema = z.strictObject({ name: botName, configuration: newBotConfigurationSchema })
+export const createBotSchema = z.strictObject({
+  name: botName,
+  configuration: newBotConfigurationSchema.refine(isInOfferedLanguage, LANGUAGE_NOT_OFFERED)
+})
 
 /** A save of a bot's configuration; one that gives no name keeps the bot's, so that an editor never undoes a rename made meanwhile. */
 export const updateBotSchema = z.strictObject({
   name: botName.optional(),
   version,
-  configuration: botConfigurationSchema
+  configuration: botConfigurationSchema.refine(isInOfferedLanguage, LANGUAGE_NOT_OFFERED)
 })
 
 /** A channel added to a bot with the token of its Telegram bot, over the version of the configuration that it was added to. */

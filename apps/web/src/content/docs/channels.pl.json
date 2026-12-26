@@ -1,0 +1,78 @@
+{
+  "title": "Połącz kanały bota",
+  "summary": "Kanał z własnym botem w Telegramie, kanał, który łączy dla Ciebie Telegram, albo podsumowanie na Twoim prywatnym czacie.",
+  "lead": "Bot publikuje w swoich kanałach. Dziś kanał to kanał w Telegramie; podsumowanie na Twoim prywatnym czacie w ogóle nie potrzebuje kanału. Otwórz bota, naciśnij „Konfiguracja”, a potem „Kanały publikacji”.",
+  "sections": [
+    {
+      "heading": "1. Trzy sposoby publikowania",
+      "items": [
+        "Kanał, który łączy dla Ciebie Telegram: Telegram tworzy Twojego bota i dodaje go do Twojego kanału, bez niczego do kopiowania i bez adresu do wpisywania.",
+        "Kanał z Twoim własnym botem, przez jego token, który kopiujesz z @BotFather i wklejasz.",
+        "Podsumowanie na Twoim prywatnym czacie z botem usługi w Telegramie, bez kanału i bez własnego bota w Telegramie. Działa według harmonogramu na Twoim własnym kluczu Gemini."
+      ]
+    },
+    {
+      "heading": "2. Telegram łączy kanał",
+      "paragraphs": [
+        "W sekcji „Połącz kanał w Telegramie” najpierw naciśnij „Dołącz mój Telegram”, a potem Start w bocie usługi: usługa dowiaduje się, że to konto Telegram jest Twoje. Potem:"
+      ],
+      "steps": [
+        "Twój bot w Telegramie: naciśnij „Utwórz nowego bota w Telegramie” i potwierdź to tam, a ta strona pójdzie dalej sama. Albo naciśnij „Użyj bota, którego mam” i wklej jego token. Telegram pozwala jednej osobie mieć około 20 botów (40 z Premium); gdy nie możesz mieć więcej, użyj jednego z tych, które masz.",
+        "Twój kanał: odpowiedz na „Czy masz już kanał?”. Jeśli masz, naciśnij „Dodaj bota do mojego kanału”, wybierz kanał i potwierdź: bot zostaje dodany z uprawnieniem do publikowania i usuwania. Jeśli nie, otwórz czat ze swoim botem, naciśnij Start, a potem „Wybierz lub utwórz kanał”.",
+        "Strona czeka na kanał najwyżej 15 minut i dodaje go sama. „Przestań czekać” to anuluje, a „Spróbuj ponownie” zaczyna od nowa, jeśli czekanie się skończyło."
+      ],
+      "closing": [
+        "Jeśli brakuje uprawnienia, strona je wymienia, a czekanie trwa dalej: nadaj botowi „Publikowanie wiadomości” lub „Usuwanie wiadomości” albo ustaw go jako administratora. Kanał, w którym publikuje inne konto usługi, zostaje odrzucony. Kanał, w którym publikuje inny Twój bot, jest dodawany dopiero po potwierdzeniu „Połącz mimo to”."
+      ]
+    },
+    {
+      "heading": "3. Kanał z własnym botem",
+      "steps": [
+        "W Telegramie otwórz @BotFather, wyślij /newbot i skopiuj token, który Ci poda.",
+        "Otwórz swój kanał, potem Administratorzy, i dodaj swojego bota z uprawnieniami „Publikowanie wiadomości” i „Usuwanie wiadomości”. W grupie nadaj mu „Usuwanie wiadomości”.",
+        "Na stronie kanałów bota naciśnij „Dodaj kanał”. Wpisz adres kanału: @nazwę albo, dla kanału prywatnego, jego identyfikator zaczynający się od -100. Dla jednego tematu grupy dodaj ukośnik i numer tematu, na przykład -1001234567890/42.",
+        "Wklej token i naciśnij „Sprawdź i dodaj”. Telegram sprawdza oba, zanim cokolwiek zostanie zapisane."
+      ],
+      "closing": [
+        "Token jest przechowywany w postaci zaszyfrowanej i nigdy więcej nie jest pokazywany, tylko jego ostatnie znaki. Aby go wymienić, użyj „Nowy token kanału”. „Usuń” kanał usuwa jego token: posty, które już tam są, zostają, a bot nie może ich już usuwać."
+      ]
+    },
+    {
+      "heading": "4. Podsumowanie na prywatnym czacie",
+      "paragraphs": [
+        "W sekcji „Podsumowanie na Twój prywatny czat” naciśnij „Dołącz do czatu w Telegramie”, potem Start w Telegramie i naciśnij „Włącz podsumowanie”. Podsumowanie wysyła bot usługi w Telegramie, jeden dla wszystkich, a każdy post zaczyna się od nazwy jego bota, więc kilka Twoich botów może pisać na jeden czat.",
+        "Okres przechowywania nie dotyczy podsumowania: Telegram pozwala botowi usunąć wiadomość na czacie prywatnym tylko przez 48 godzin, więc post można wycofać w ciągu 48 godzin. Jeśli zatrzymasz bota w Telegramie, nic nie jest wysyłane, a bot bez innego miejsca docelowego jest wstrzymywany, dopóki nie dołączysz ponownie."
+      ]
+    },
+    {
+      "heading": "5. Co dostaje kanał",
+      "paragraphs": ["Każdy kanał, także podsumowanie, jest w jednym z trzech trybów:"],
+      "items": [
+        "Aktywny: dostaje posty z uruchomień według harmonogramu i z „Uruchom teraz”. Każdy aktywny kanał kosztuje zapytania Twojego klucza Gemini, ponieważ jego post jest pisany osobno.",
+        "Testowy: dostaje post tylko wtedy, gdy naciśniesz „Wyślij tu post próbny”. To uruchomienie nie bierze żadnych wiadomości, więc następne uruchomienie według harmonogramu nadal publikuje je w kanałach aktywnych.",
+        "Wyłączony: nic nie dostaje. Jego token, szablon i posty zostają, a jedno naciśnięcie go przywraca."
+      ],
+      "closing": [
+        "Gdy żaden kanał nie jest aktywny, żadne uruchomienie według harmonogramu się nie rozpoczyna, a „Uruchom teraz” jest odrzucane; strona bota mówi o tym i linkuje do kanałów. Wyłączenie ostatniego aktywnego kanału najpierw pyta."
+      ]
+    },
+    {
+      "heading": "6. Gdy to nie działa",
+      "items": [
+        "„Bot nie może tam publikować wiadomości” albo „Bot nie może tam usuwać wiadomości”: nadaj botowi te uprawnienia jako administratorowi kanału.",
+        "„Bot nie jest administratorem kanału”: dodaj go jako administratora.",
+        "„Inne konto usługi publikuje w tym kanale”: wybierz inny kanał.",
+        "„Twój plan nie pozwala na więcej kanałów tego bota”: plan ogranicza kanały; zobacz limity w panelu użytkownika.",
+        "„Telegram odrzuca token tego bota”: token został wygenerowany od nowa albo bota usunięto; dodaj bota ponownie.",
+        "„Tego bota w Telegramie używa inny program”: ten program odbiera jego wiadomości; użyj innego bota.",
+        "Token skopiowany tylko w części jest odrzucany: skopiuj go w całości z @BotFather."
+      ]
+    },
+    {
+      "heading": "7. Po dodaniu kanału",
+      "paragraphs": [
+        "Dodaj kanał, a potem zmień wygląd jego postów w „Wygląd posta” (zobacz [szablon](/docs/template)). Wyślij post próbny, aby zobaczyć go tam. Gdy wygląda dobrze, ustaw kanał jako aktywny i wybierz harmonogram."
+      ]
+    }
+  ]
+}

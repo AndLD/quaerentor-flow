@@ -7,6 +7,7 @@ import {
   MAX_QUERIES_OF_A_TOPIC,
   MAX_SEARCH_QUERY_LENGTH
 } from './configuration-terms.js'
+import { offeredLanguageSchema } from './languages.js'
 
 // A bot set up from one sentence of its user (task 21.9): the model turns the sentence into a proposal that the user sees and changes before
 // the bot is made. The sentence is data: the answer is read by these schemas alone and can set nothing but their fields.
@@ -65,7 +66,7 @@ export type BotProposal = z.infer<typeof botProposalSchema>
 export const createBotIdeaSchema = z.strictObject({
   sentence: z.string().trim().min(IDEA_SENTENCE.min).max(IDEA_SENTENCE.max),
   /** The language of the posts, where the user chose it. */
-  language: z.enum(BOT_LANGUAGE).optional(),
+  language: offeredLanguageSchema.optional(),
   /** The time zone of the browser, checked with the account's where the service's key is spent. */
   timeZone: z.string().min(1).max(64)
 })

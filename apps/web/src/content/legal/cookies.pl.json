@@ -1,0 +1,44 @@
+{
+  "version": "2026-12-23",
+  "title": "Informacja o plikach cookie",
+  "lead": "To jest tłumaczenie. Jeśli wersje się różnią, obowiązuje ukraińska. Ta informacja mówi, jakie pliki cookie ustawia Quaerentor Flow i co jeszcze ładuje, po co i jak wybierasz. To jedna ze stron prawnych usługi, razem z warunkami korzystania i polityką prywatności.",
+  "sections": [
+    {
+      "heading": "1. Niezbędne pliki cookie",
+      "paragraphs": ["Strona nie może działać bez nich, więc są ustawiane bez pytania."],
+      "items": [
+        "Sesja: utrzymuje Cię zalogowanego. Żaden skrypt nie może jej odczytać, a kończy się, gdy się wylogujesz albo upłynie jej czas.",
+        "Wybrany przez Ciebie język.",
+        "Tylko dla administratorów: które grupy menu administratora zwinięto, w pliku cookie o nazwie admin_menu. Jest ustawiany tylko wtedy, gdy zwiniesz lub rozwiniesz grupę, przechowywany przez rok i zawiera tylko nazwy grup.",
+        "Twój wybór poniżej, w pliku cookie o nazwie consent: jest ustawiany tylko wtedy, gdy wybierasz, i przechowywany przez sześć miesięcy."
+      ]
+    },
+    {
+      "heading": "2. Analityka",
+      "paragraphs": [
+        "Korzystanie ze stron publicznych (które strony są otwierane i jak daleko dochodzi rejestracja) liczy Umami. Umami nie ustawia plików cookie i nie przechowuje imienia ani e-maila. Liczy tylko strony publiczne, nigdy panel użytkownika ani panel administratora.",
+        "Nic z tego nie jest ładowane, dopóki nie zezwolisz tutaj na analitykę. Dopóki właściciel nie skonfigurował Umami, nic nie jest mierzone, a informacja nie jest pokazywana."
+      ]
+    },
+    {
+      "heading": "3. Filmy",
+      "paragraphs": [
+        "Film z YouTube na stronie ładuje się dopiero po naciśnięciu odtwarzania. Odtwarzacz przychodzi wtedy z hosta YouTube do osadzania, który nie ustawia plików cookie, dopóki film nie jest odtwarzany (youtube-nocookie.com), i może zapisywać dane w Twojej przeglądarce na warunkach Google."
+      ]
+    },
+    {
+      "heading": "4. Twój wybór",
+      "items": [
+        "Informacja pyta raz, a analityka jest wyłączona, dopóki jej nie dopuścisz.",
+        "Wybór możesz zmienić w każdej chwili linkiem „Ustawienia plików cookie” w stopce, który pokazuje się, gdy analityka jest skonfigurowana.",
+        "Jeśli usuniesz pliki cookie swojej przeglądarki, informacja zapyta ponownie."
+      ]
+    },
+    {
+      "heading": "5. Wersje i zmiany",
+      "paragraphs": [
+        "Każda wersja tej informacji jest przechowywana. Nowa wersja wchodzi w życie w podanym czasie, data na górze jest jej wersją, a Ty dostajesz informację, co się zmieniło. Jeśli zostanie dodane narzędzie, które ustawia pliki cookie, ta informacja zmienia się najpierw, a o zgodę pytamy, zanim narzędzie się załaduje."
+      ]
+    }
+  ]
+}

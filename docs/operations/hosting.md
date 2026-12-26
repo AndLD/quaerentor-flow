@@ -26,6 +26,8 @@ address, for a development environment, a fallback or anything else, until the o
 
 The commands are for `production`; for `development` put that word in its place everywhere.
 
+**The ports of a server** (I-214). The security list opens 22, 80 and 443 (TCP) and 443 (UDP, for HTTP/3), and nothing else. Caddy, the only container on the **host's network**, listens on 80 and 443 by itself, so [`prepare.sh`](../../deploy/service/server/prepare.sh) sets `net.ipv4.ip_unprivileged_port_start=80` for the user without root, and the ports 2019 (Caddy's admin port), 3000 (the web app) and 3001 (the API) must be free on the server's loopback: the API and the web app are published there, for Caddy, and nowhere else. This is how the visitor's address reaches the service: [the deployment guide](./service-deployment.md#1-the-address-and-https) has the reason and the check.
+
 ## 1. What you need once
 
 1. Terraform, the bucket of the state and its profile `news-service-state`, from sections 1 and 2 of [the guide of the sign-in](./identity.md#2-the-bucket-of-the-state). They exist already if you made

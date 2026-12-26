@@ -1,0 +1,78 @@
+{
+  "title": "Die Kanäle eines Bots verbinden",
+  "summary": "Ein Kanal mit Ihrem eigenen Telegram-Bot, ein Kanal, den Telegram für Sie verbindet, oder ein Digest in Ihrem privaten Chat.",
+  "lead": "Ein Bot veröffentlicht in seinen Kanälen. Heute ist ein Kanal ein Telegram-Kanal; ein Digest in Ihrem privaten Chat braucht gar keinen Kanal. Öffnen Sie den Bot, klicken Sie auf „Einrichtung“ und dann auf „Veröffentlichungskanäle“.",
+  "sections": [
+    {
+      "heading": "1. Drei Wege zu veröffentlichen",
+      "items": [
+        "Ein Kanal, den Telegram für Sie verbindet: Telegram erstellt Ihren Bot und fügt ihn Ihrem Kanal hinzu, ohne dass Sie etwas kopieren oder eine Adresse eintippen müssen.",
+        "Ein Kanal mit einem eigenen Bot, über sein Token, das Sie von @BotFather kopieren und einfügen.",
+        "Ein Digest in Ihrem privaten Chat mit dem Telegram-Bot des Dienstes, ohne Kanal und ohne eigenen Telegram-Bot. Er läuft nach seinem Zeitplan mit Ihrem eigenen Gemini-Schlüssel."
+      ]
+    },
+    {
+      "heading": "2. Telegram verbindet den Kanal",
+      "paragraphs": [
+        "Klicken Sie unter „Einen Kanal in Telegram verbinden“ zuerst auf „Mein Telegram verbinden“ und dann im Bot des Dienstes auf Start: Der Dienst erfährt, dass das Telegram-Konto Ihres ist. Dann:"
+      ],
+      "steps": [
+        "Ihr Telegram-Bot: Klicken Sie auf „Einen neuen Bot in Telegram erstellen“ und bestätigen Sie ihn dort, und diese Seite geht von selbst weiter. Oder klicken Sie auf „Einen Bot verwenden, den ich habe“ und fügen Sie sein Token ein. Telegram erlaubt einer Person etwa 20 Bots (40 mit Premium); wenn Sie keine mehr erstellen können, verwenden Sie einen, den Sie haben.",
+        "Ihr Kanal: Beantworten Sie „Haben Sie schon einen Kanal?“. Wenn ja, klicken Sie auf „Den Bot zu meinem Kanal hinzufügen“, wählen Sie den Kanal und bestätigen Sie: Der Bot wird mit dem Recht zum Veröffentlichen und Löschen hinzugefügt. Wenn nicht, öffnen Sie den Chat mit Ihrem Bot, klicken Sie auf Start und dann auf „Kanal wählen oder erstellen“.",
+        "Die Seite wartet höchstens 15 Minuten auf den Kanal und fügt ihn von selbst hinzu. „Nicht mehr warten“ bricht das Warten ab, und „Erneut versuchen“ startet es wieder, wenn es beendet war."
+      ],
+      "closing": [
+        "Fehlt ein Recht, nennt die Seite es, und das Warten geht weiter: Geben Sie dem Bot „Nachrichten veröffentlichen“ oder „Nachrichten löschen“ oder machen Sie ihn zum Administrator. Ein Kanal, in dem ein anderes Konto des Dienstes veröffentlicht, wird abgelehnt. Ein Kanal, in dem ein anderer Bot von Ihnen veröffentlicht, wird erst hinzugefügt, nachdem Sie „Trotzdem verbinden“ bestätigt haben."
+      ]
+    },
+    {
+      "heading": "3. Ein Kanal mit einem eigenen Bot",
+      "steps": [
+        "Öffnen Sie in Telegram @BotFather, senden Sie /newbot und kopieren Sie das Token, das Sie bekommen.",
+        "Öffnen Sie Ihren Kanal, dann „Administratoren“, und fügen Sie Ihren Bot mit den Rechten „Nachrichten veröffentlichen“ und „Nachrichten löschen“ hinzu. In einer Gruppe geben Sie ihm „Nachrichten löschen“.",
+        "Klicken Sie auf der Kanalseite des Bots auf „Kanal hinzufügen“. Schreiben Sie die Adresse des Kanals: einen @Namen oder bei einem privaten Kanal seine ID, die mit -100 beginnt. Für ein Thema einer Gruppe fügen Sie einen Schrägstrich und die Nummer des Themas an, etwa -1001234567890/42.",
+        "Fügen Sie das Token ein und klicken Sie auf „Prüfen und hinzufügen“. Telegram prüft beides, bevor etwas gespeichert wird."
+      ],
+      "closing": [
+        "Das Token wird verschlüsselt aufbewahrt und nie wieder angezeigt, nur seine letzten Zeichen. Um es zu ersetzen, nutzen Sie „Neues Token für“ den Kanal. Das Entfernen des Kanals löscht sein Token: Beiträge, die schon dort stehen, bleiben, und der Bot kann sie nicht mehr löschen."
+      ]
+    },
+    {
+      "heading": "4. Ein Digest in Ihrem privaten Chat",
+      "paragraphs": [
+        "Klicken Sie unter „Digest in Ihren privaten Chat“ auf „Den Chat in Telegram verbinden“, dann in Telegram auf Start und klicken Sie auf „Den Digest einschalten“. Der Telegram-Bot des Dienstes, einer für alle, sendet den Digest, und jeder Beitrag beginnt mit dem Namen seines Bots, daher können mehrere Ihrer Bots in einen Chat schreiben.",
+        "Die Aufbewahrungsdauer gilt nicht für einen Digest: Telegram erlaubt einem Bot, eine Nachricht in einem privaten Chat nur 48 Stunden lang zu löschen, daher kann ein Beitrag innerhalb von 48 Stunden zurückgenommen werden. Wenn Sie den Bot in Telegram beenden, wird nichts gesendet, und ein Bot ohne anderes Ziel wird angehalten, bis Sie wieder beitreten."
+      ]
+    },
+    {
+      "heading": "5. Was ein Kanal bekommt",
+      "paragraphs": ["Jeder Kanal, auch der Digest, ist in einem von drei Modi:"],
+      "items": [
+        "Live: Er bekommt die Beiträge der geplanten Läufe und von „Jetzt ausführen“. Jeder Live-Kanal kostet Anfragen Ihres Gemini-Schlüssels, da sein Beitrag gesondert geschrieben wird.",
+        "Test: Er bekommt einen Beitrag nur, wenn Sie „Hier einen Test veröffentlichen“ drücken. Dieser Lauf nimmt keine Nachrichten weg, daher veröffentlicht der nächste geplante Lauf sie noch in den Live-Kanälen.",
+        "Aus: Er bekommt nichts. Sein Token, seine Vorlage und seine Beiträge bleiben, und ein Klick bringt ihn zurück."
+      ],
+      "closing": [
+        "Ohne Live-Kanal startet kein geplanter Lauf, und „Jetzt ausführen“ wird abgelehnt; die Seite des Bots sagt es und verlinkt zu den Kanälen. Das Ausschalten des letzten Live-Kanals fragt zuerst nach."
+      ]
+    },
+    {
+      "heading": "6. Wenn es nicht funktioniert",
+      "items": [
+        "„Der Bot darf dort keine Nachrichten veröffentlichen“ oder „darf dort keine Nachrichten löschen“: Geben Sie dem Bot diese Rechte als Administrator des Kanals.",
+        "„Der Bot ist kein Administrator des Kanals“: Fügen Sie ihn als einen hinzu.",
+        "„Ein anderes Konto des Dienstes veröffentlicht in diesem Kanal“: Wählen Sie einen anderen Kanal.",
+        "„Ihr Tarif erlaubt keine weiteren Kanäle bei diesem Bot“: Der Tarif begrenzt die Kanäle; sehen Sie die Limits im persönlichen Bereich.",
+        "„Telegram lehnt das Token dieses Bots ab“: Das Token wurde neu erstellt, oder der Bot wurde gelöscht; fügen Sie den Bot erneut hinzu.",
+        "„Dieser Telegram-Bot wird von einem anderen Programm benutzt“: Dieses Programm holt seine Nachrichten ab; verwenden Sie einen anderen Bot.",
+        "Ein nur zum Teil kopiertes Token wird abgelehnt: Kopieren Sie es ganz von @BotFather."
+      ]
+    },
+    {
+      "heading": "7. Nachdem der Kanal hinzugefügt ist",
+      "paragraphs": [
+        "Fügen Sie den Kanal hinzu und ändern Sie dann das Aussehen seiner Beiträge unter „Gestaltung des Beitrags“ (siehe die [Vorlage](/docs/template)). Senden Sie einen Testbeitrag, um ihn dort zu sehen. Sieht er richtig aus, schalten Sie den Kanal auf live und wählen Sie den Zeitplan."
+      ]
+    }
+  ]
+}

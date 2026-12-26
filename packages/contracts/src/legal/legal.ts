@@ -59,13 +59,29 @@ export const legalTextSchema = z.object({
     .max(40)
 })
 
-/** The texts of a version: Ukrainian and English, and Russian where there is a translation, which the page then shows to a person in Russian, else the Ukrainian text (I-91). */
-export const legalTextsSchema = z.object({ uk: legalTextSchema, en: legalTextSchema, ru: legalTextSchema.optional() })
+/**
+ * The texts of a version: Ukrainian and English, and each of the other languages where there is a text in it (I-91, 26.5), which the page then
+ * shows to a person who reads it; a person who reads one with none sees the text of another, in the one order of the service (`textInLanguage`).
+ */
+export const legalTextsSchema = z.object({
+  uk: legalTextSchema,
+  en: legalTextSchema,
+  ru: legalTextSchema.optional(),
+  fr: legalTextSchema.optional(),
+  de: legalTextSchema.optional(),
+  pl: legalTextSchema.optional()
+})
 
-/** What a version changed, in each language: the words the users are told (the notification of 15.1). */
+const legalSummaryLine = z.string().trim().min(1).max(LONGEST_LEGAL_SUMMARY)
+
+/** What a version changed, in each language: the words the users are told (the notification of 15.1); Ukrainian and English always, the others where written. */
 export const legalSummarySchema = z.object({
-  uk: z.string().trim().min(1).max(LONGEST_LEGAL_SUMMARY),
-  en: z.string().trim().min(1).max(LONGEST_LEGAL_SUMMARY)
+  uk: legalSummaryLine,
+  en: legalSummaryLine,
+  ru: legalSummaryLine.optional(),
+  fr: legalSummaryLine.optional(),
+  de: legalSummaryLine.optional(),
+  pl: legalSummaryLine.optional()
 })
 
 /** A page's version in force: its number, when it took effect, and its text; the text is none for the first version, which is the website's content file. */

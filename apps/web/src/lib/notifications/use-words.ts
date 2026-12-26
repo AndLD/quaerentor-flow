@@ -1,7 +1,14 @@
 'use client'
 
-import { DATA_REQUEST_REASON, LEGAL_DOCUMENTS, type Notification } from '@quaerentor/contracts'
+import {
+  type BotLanguage,
+  DATA_REQUEST_REASON,
+  LEGAL_DOCUMENTS,
+  type Notification,
+  textInLanguage
+} from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
+import { localeOf } from '@/i18n/locales'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** The names of the free tiers as the service's look at itself writes them, and the key of each name's text. */
@@ -104,7 +111,10 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
     // A new version of a legal page says what changed in the person's language, as the notice of an admin does
     const notice =
       kind === 'service.notice' || legal
-        ? ((locale === 'ru' ? params['ru'] : undefined) ?? params[locale === 'en' ? 'en' : 'uk'])
+        ? textInLanguage(
+            params as Readonly<Partial<Record<BotLanguage, string | number | boolean | undefined>>>,
+            localeOf(locale)
+          )
         : undefined
     const maintenance = kind.startsWith('service.maintenance_')
     // A blocked data request says why in words, and once the day's cap is hit, how many more domains were held back

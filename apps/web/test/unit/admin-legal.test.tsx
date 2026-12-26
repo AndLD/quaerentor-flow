@@ -25,7 +25,14 @@ jest.mock('../../src/lib/api/server-client', () => ({
 }))
 jest.mock('../../src/lib/legal/read-legal', () => ({
   readLegalAcceptance: () => Promise.resolve(null),
-  readLegalPage: (document: LegalDocument, locale: Locale) => Promise.resolve(firstViewOf(document, locale))
+  readLegalPage: (document: LegalDocument, locale: Locale) => Promise.resolve(firstViewOf(document, locale)),
+  // The first version's content files: Ukrainian, English and Russian have a text of their own, the new languages none yet
+  readLegalTextsInForce: (document: LegalDocument) =>
+    Promise.resolve({
+      uk: firstViewOf(document, 'uk').text,
+      en: firstViewOf(document, 'en').text,
+      ru: firstViewOf(document, 'ru').text
+    })
 }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/admin/legal',
@@ -111,6 +118,10 @@ const show = async (locale: 'en' | 'uk' = 'en'): Promise<void> => {
   renderIn(locale, await LegalPage({ params: page(locale) }))
 }
 const card = (name: string): HTMLElement => screen.getByRole('region', { name })
+/** Opens the tab of a language in the editor, by the language's own name. */
+const openTab = (form: HTMLElement, name: string): void => {
+  fireEvent.click(within(form).getByRole('tab', { name: new RegExp(`^${name}`) }))
+}
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -174,7 +185,7 @@ describe('the page of the legal pages in the admin area (task 14.11)', () => {
     expect(asked).toEqual([{ method: 'DELETE', path: '/api/admin/legal/terms/2027-01-10', body: undefined }])
   })
 
-  it('opens the editor with the text in force in both languages, and publishes a new version after a confirmation', async () => {
+  it('opens the editor with the text in force in each language that has its own, and publishes a new version after a confirmation', async () => {
     const asked = stubApi({
       'POST /api/admin/legal/privacy': () =>
         json({ document: 'privacy', version: '2026-12-24', effectiveAt: '2026-12-24T09:00:00.000Z' })
@@ -185,14 +196,14 @@ describe('the page of the legal pages in the admin area (task 14.11)', () => {
     const form = within(privacy).getByRole('form', { name: 'A new version' })
     const first = firstLegalView('privacy', 'en').text
 
-    expect(within(form).getAllByLabelText('Title')[1]).toHaveValue(first.title)
-    expect((within(form).getAllByLabelText('Sections')[1] as HTMLTextAreaElement).value.startsWith('## ')).toBe(true)
+    openTab(form, 'English')
+    expect(within(form).getByLabelText('Title')).toHaveValue(first.title)
+    expect(within(form).getByLabelText<HTMLTextAreaElement>('Sections').value.startsWith('## ')).toBe(true)
 
-    fireEvent.change(within(form).getAllByLabelText('Title')[1] as HTMLElement, {
-      target: { value: 'Privacy policy, revised' }
-    })
-    fireEvent.change(within(form).getByLabelText('What changed, in Ukrainian'), { target: { value: 'Змінено' } })
+    fireEvent.change(within(form).getByLabelText('Title'), { target: { value: 'Privacy policy, revised' } })
     fireEvent.change(within(form).getByLabelText('What changed, in English'), { target: { value: 'Changed' } })
+    openTab(form, 'Українська')
+    fireEvent.change(within(form).getByLabelText('What changed, in Українська'), { target: { value: 'Змінено' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Publish the version' }))
     expect(asked).toHaveLength(0)
     expect(within(form).getByText(/asks every one of the 10 active users/)).toBeInTheDocument()
@@ -206,6 +217,8 @@ describe('the page of the legal pages in the admin area (task 14.11)', () => {
     }
     expect(body.texts.en.title).toBe('Privacy policy, revised')
     expect(body.texts.en.sections).toHaveLength(first.sections.length)
+    // The Russian text of the first version is kept in the new one, and a language with none is left out, never sent empty
+    expect(Object.keys(body.texts)).toEqual(['uk', 'en', 'ru'])
     expect(body.summary).toEqual({ uk: 'Змінено', en: 'Changed' })
     expect(body.effectiveAt).toBeUndefined()
     expect(mockRouter.refresh).toHaveBeenCalled()
@@ -217,7 +230,8 @@ describe('the page of the legal pages in the admin area (task 14.11)', () => {
     const terms = card('Terms of use')
     fireEvent.click(within(terms).getByRole('button', { name: 'Write a new version' }))
     const form = within(terms).getByRole('form', { name: 'A new version' })
-    fireEvent.change(within(form).getByLabelText('What changed, in Ukrainian'), { target: { value: 'Змінено' } })
+    fireEvent.change(within(form).getByLabelText('What changed, in Українська'), { target: { value: 'Змінено' } })
+    openTab(form, 'English')
     fireEvent.change(within(form).getByLabelText('What changed, in English'), { target: { value: 'Changed' } })
     fireEvent.change(within(form).getByLabelText('Takes effect'), { target: { value: '2027-01-01T10:00' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Publish the version' }))
@@ -248,8 +262,8 @@ describe('the page of the legal pages in the admin area (task 14.11)', () => {
     fireEvent.click(within(terms).getByRole('button', { name: 'Write a new version' }))
     const form = within(terms).getByRole('form', { name: 'A new version' })
 
-    expect(within(form).getAllByLabelText('Title')[0]).toHaveValue('')
-    const lead = within(form).getAllByLabelText('Lead')[0] as HTMLElement
+    expect(within(form).getByLabelText('Title')).toHaveValue('')
+    const lead = within(form).getByLabelText('Lead')
     fireEvent.change(lead, { target: { value: 'A lead' } })
     expect(lead).toHaveValue('A lead')
   })
@@ -268,9 +282,7 @@ describe('the page of the legal pages in the admin area (task 14.11)', () => {
       expect(within(form).getByRole('alert')).toHaveTextContent('Check the texts and the summaries')
     })
 
-    fireEvent.change(within(form).getAllByLabelText('Sections')[0] as HTMLElement, {
-      target: { value: 'no heading here' }
-    })
+    fireEvent.change(within(form).getByLabelText('Sections'), { target: { value: 'no heading here' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Yes, publish it' }))
     expect(await within(form).findByRole('alert')).toHaveTextContent('must begin with a “## ” heading')
     expect(asked).toHaveLength(0)

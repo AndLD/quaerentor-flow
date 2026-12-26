@@ -90,7 +90,7 @@ describe('the email of a notification', () => {
     expect(uk.text).toContain(`${SITE}/uk/app`)
     expect(uk.text).toContain(`${SITE}/uk/app/settings/notifications`)
     expect(uk.text).toContain(`${SITE}/uk/unsubscribe?token=t`)
-    const en = renderEmail({ template: NOTIFICATION_KIND.RunFailed, params: {}, language: 'fr', siteUrl: SITE })
+    const en = renderEmail({ template: NOTIFICATION_KIND.RunFailed, params: {}, language: 'ja', siteUrl: SITE })
     expect(en.subject).toBe('Quaerentor Flow: A run failed')
     expect(en.text).not.toContain('unsubscribe')
   })

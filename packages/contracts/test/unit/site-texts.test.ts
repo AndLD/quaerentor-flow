@@ -37,9 +37,13 @@ describe('the words of the website that an admin edits (task 14.10)', () => {
 
     expect(accepted({ en: 'Made on {date}' })).toBe(true)
     expect(accepted({ uk: 'Привіт', en: 'Hello' })).toBe(true)
+    // Every language of the website (26.5)
+    expect(accepted({ fr: 'Bonjour' })).toBe(true)
+    expect(accepted({ uk: 'a', en: 'b', ru: 'c', fr: 'd', de: 'e', pl: 'f' })).toBe(true)
+    expect(accepted({ pl: '' })).toBe(false)
     for (const refused of [
       {},
-      { de: 'x' },
+      { xx: 'x' },
       { en: '' },
       { en: '{' },
       { en: 'a }' },
@@ -49,6 +53,25 @@ describe('the words of the website that an admin edits (task 14.10)', () => {
     ]) {
       expect(accepted(refused)).toBe(false)
     }
+  })
+
+  it('takes the other languages of a question and a testimonial where they are written, and refuses one that is blank (26.5)', () => {
+    const question = { question: both('Why?'), answer: both('Because.') }
+    const more = (text: string): object => ({ ru: text, fr: text, de: text, pl: text })
+    const written = { question: { ...both('Why?'), ...more('Q') }, answer: { ...both('Because.'), ...more('A') } }
+
+    expect(siteQuestionsSchema.safeParse({ entries: [question, written] }).success).toBe(true)
+    expect(
+      siteQuestionsSchema.safeParse({ entries: [{ ...written, answer: { ...written.answer, fr: '' } }] }).success
+    ).toBe(false)
+    expect(
+      siteQuestionsSchema.safeParse({ entries: [{ ...written, question: { ...written.question, es: 'x' } }] }).success
+    ).toBe(false)
+    expect(
+      siteTestimonialsSchema.safeParse({
+        entries: [{ name: { ...both('Ann'), ...more('A') }, text: { ...both('Fine'), ...more('F') }, photo: null }]
+      }).success
+    ).toBe(true)
   })
 
   it('takes questions and testimonials with both languages, a photo key of the folder only, and at most thirty', () => {

@@ -208,10 +208,15 @@ deploy() {
   site="$(value_of SITE_DOMAIN)"
   services='caddy web api redis runner'
   caddyfile=Caddyfile.server
-  bind=0.0.0.0
+  # The addresses that the proxy listens on, which it does on the host's network (I-214): empty is every address, IPv4 and IPv6
+  bind=''
   # The rehearsal alone keeps the ports 80 and 443 to this machine's own address: a program of a CI runner may listen on 127.0.0.2:443, and
-  # then the proxy cannot take 0.0.0.0:443 (I-104). Like SERVICE_ANY_COMMIT, no variable reaches the forced command of a server
-  [ "${SERVICE_REHEARSAL_LOOPBACK:-}" != 1 ] || bind=127.0.0.1
+  # then the proxy cannot take 0.0.0.0:443 (I-104), and its second visitor has an address of its own, which is IPv6's when the runner has
+  # that (I-214). Like SERVICE_ANY_COMMIT, no variable reaches the forced command of a server
+  if [ "${SERVICE_REHEARSAL_LOOPBACK:-}" = 1 ]; then
+    bind=127.0.0.1
+    [ "${SERVICE_REHEARSAL_IPV6:-}" != 1 ] || bind='127.0.0.1 [::1]'
+  fi
   [ "$(value_of CERTIFICATE_TRIAL)" != on ] || caddyfile=Caddyfile.trial
   if [ "$standby" = --standby ]; then
     services='caddy web api redis'
@@ -224,7 +229,7 @@ deploy() {
   echo "$commit" >"$folder/commit"
   prefix="$(image_prefix)"
   {
-    printf "SITE_DOMAIN='%s'\nCADDYFILE='%s'\nHTTP_BIND='%s'\nHTTPS_BIND='%s'\n" "$site" "$caddyfile" "$bind" "$bind"
+    printf "SITE_DOMAIN='%s'\nCADDYFILE='%s'\nCADDY_BIND='%s'\n" "$site" "$caddyfile" "$bind"
     printf "REDIS_PASSWORD='%s'\n" "$(redis_password)"
     for service in api runner web; do
       name="$(echo "$service" | tr '[:lower:]' '[:upper:]')_IMAGE"

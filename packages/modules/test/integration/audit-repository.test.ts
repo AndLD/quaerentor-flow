@@ -87,6 +87,20 @@ describe('the audit log in the store', () => {
     expect(await actions({ after: { at: newest.at, id: newest.id } }, 1)).toEqual(['user.block'])
   })
 
+  it('reads the entries of some actions between two moments, the oldest first, with their admins (I-205)', async () => {
+    const found = await entries.between([AUDIT_ACTION.UserBlock, AUDIT_ACTION.SignupSwitches], at(2), at(3), 10)
+
+    expect(found.map(({ action }) => action)).toEqual(['user.block', 'signup.switches'])
+    expect(found[0]?.actor).toEqual({ id: owner, email: 'Owner@Example.com' })
+    expect(
+      (await entries.between([AUDIT_ACTION.UserBlock, AUDIT_ACTION.SignupSwitches], at(3), at(3), 10)).length
+    ).toBe(1)
+    expect(await entries.between([AUDIT_ACTION.UserBlock], at(3), at(9), 10)).toEqual([])
+    expect(await entries.between([AUDIT_ACTION.UserBlock, AUDIT_ACTION.SignupSwitches], at(0), at(9), 1)).toHaveLength(
+      1
+    )
+  })
+
   it('keeps the entries of an admin whose account is erased, found by their id', async () => {
     await database.user.delete({ where: { id: owner } })
 

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { readFileSync } from 'node:fs'
 import { useState } from 'react'
 import { EmojiField } from '../../src/components/bots/emoji-field'
+import type { WrittenLanguage } from '@quaerentor/contracts'
 import type { Locale } from '../../src/i18n/locales'
 import { renderIn } from './render'
 
@@ -17,8 +18,15 @@ function Harness({ initial = '' }: { initial?: string }): React.JSX.Element {
 
 const input = (): HTMLInputElement => screen.getByRole('textbox', { name: 'Emoji' })
 
-async function openPicker(locale: Locale, initial = ''): Promise<HTMLElement> {
-  const opener = { en: /Choose an emoji for/, uk: /Обрати емодзі для/, ru: /Выбрать эмодзи для/ }[locale]
+async function openPicker(locale: WrittenLanguage, initial = ''): Promise<HTMLElement> {
+  const opener = {
+    en: /Choose an emoji for/,
+    uk: /Обрати емодзі для/,
+    ru: /Выбрать эмодзи для/,
+    fr: /Choisir un émoji pour/,
+    de: /Ein Emoji für .* wählen/,
+    pl: /Wybierz emoji dla pola/
+  }[locale]
   renderIn(locale, <Harness initial={initial} />)
   fireEvent.click(screen.getByRole('button', { name: opener }))
   const panel = screen.getByRole('dialog')

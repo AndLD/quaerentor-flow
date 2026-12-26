@@ -13,12 +13,19 @@ export interface ChatUser {
   readonly timeZone: string
 }
 
-const DATE_LOCALE: Readonly<Record<ReplyLanguage, string>> = { uk: 'uk-UA', en: 'en-GB', ru: 'ru-RU' }
+const DATE_LOCALE: Readonly<Record<ReplyLanguage, string>> = {
+  uk: 'uk-UA',
+  en: 'en-GB',
+  ru: 'ru-RU',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  pl: 'pl-PL'
+}
 
 /** Telegram answers a chat that blocked the bot with this status. */
 const BLOCKED = /: 403\b/
 
-const WORDS = {
+const WRITTEN = {
   en: {
     awaits: (bot: string, until: string, link: string): string =>
       `A post of “${bot}” waits for your review until ${until}. Open it to read it, change it, publish it or discard it: ${link}`,
@@ -44,6 +51,45 @@ const WORDS = {
       `Допис бота «${bot}» усе ще чекає на вашу перевірку. Відкрийте його, щоб опублікувати чи відхилити: ${link}`
   }
 } as const
+
+/** The notice in German (task 26.3). */
+const GERMAN_WORDS: (typeof WRITTEN)['en'] = {
+  awaits: (bot: string, until: string, link: string): string =>
+    `Ein Beitrag von „${bot}“ wartet bis ${until} auf Ihre Prüfung. Öffnen Sie ihn, um ihn zu lesen, zu ändern, zu veröffentlichen oder zu verwerfen: ${link}`,
+  awaitsNoEnd: (bot: string, link: string): string =>
+    `Ein Beitrag von „${bot}“ wartet auf Ihre Prüfung, so lange es dauert. Öffnen Sie ihn, um ihn zu lesen, zu ändern, zu veröffentlichen oder zu verwerfen: ${link}`,
+  stillWaits: (bot: string, link: string): string =>
+    `Ein Beitrag von „${bot}“ wartet noch auf Ihre Prüfung. Öffnen Sie ihn, um ihn zu veröffentlichen oder zu verwerfen: ${link}`
+}
+
+/** What the service's Telegram bot tells of a post that waits for review, in French (task 26.2). */
+const FRENCH: (typeof WRITTEN)['en'] = {
+  awaits: (bot: string, until: string, link: string): string =>
+    `Une publication de « ${bot} » attend votre relecture jusqu’au ${until}. Ouvrez-la pour la lire, la modifier, la publier ou l’écarter\u202f: ${link}`,
+  awaitsNoEnd: (bot: string, link: string): string =>
+    `Une publication de « ${bot} » attend votre relecture, aussi longtemps qu’il le faut. Ouvrez-la pour la lire, la modifier, la publier ou l’écarter\u202f: ${link}`,
+  stillWaits: (bot: string, link: string): string =>
+    `Une publication de « ${bot} » attend toujours votre relecture. Ouvrez-la pour la publier ou l’écarter\u202f: ${link}`
+}
+
+/** The notices of the chat in Polish (task 26.4). */
+const POLISH: (typeof WRITTEN)['en'] = {
+  awaits: (bot: string, until: string, link: string): string =>
+    `Post bota „${bot}” czeka na Twoje sprawdzenie do ${until}. Otwórz go, aby go przeczytać, zmienić, opublikować albo odrzucić: ${link}`,
+  awaitsNoEnd: (bot: string, link: string): string =>
+    `Post bota „${bot}” czeka na Twoje sprawdzenie, tak długo, jak trzeba. Otwórz go, aby go przeczytać, zmienić, opublikować albo odrzucić: ${link}`,
+  stillWaits: (bot: string, link: string): string =>
+    `Post bota „${bot}” nadal czeka na Twoje sprawdzenie. Otwórz go, aby go opublikować albo odrzucić: ${link}`
+}
+
+// Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line below and put it in its own const; until then a language says it in English
+const WORDS: Readonly<Record<ReplyLanguage, (typeof WRITTEN)['en']>> = {
+  ...WRITTEN,
+  fr: FRENCH,
+  // de
+  de: GERMAN_WORDS,
+  pl: POLISH
+}
 
 /**
  * The moment as a person reads it in their own time zone, which is named after it (the rule of the website's times, I-132); the time zone of

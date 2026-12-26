@@ -20,7 +20,9 @@ import {
   stageQueue,
   updateBotSchema,
   secretNamesOfRequest,
-  secretUsesOf
+  secretUsesOf,
+  setPreviewLanguages,
+  saveDraftSchema
 } from '../../src/index.js'
 import { domain } from '../../src/bots/schema-parts.js'
 import { botSourcesSchema } from '../../src/bots/sources-schema.js'
@@ -645,4 +647,32 @@ describe('the rules of the wait for a post that is reviewed (task 24.4)', () => 
   it('refuse a field that is not one of the rules', () => {
     expect(botConfigurationSchema.safeParse(withRules({ ...rules, extra: 1 })).success).toBe(false)
   })
+})
+
+// Since task 26.7 the three are offered; the hiding of a language that is still being written is tried with them named in preview by hand
+describe('the language of a bot in a language that is in preview (task 26.1)', () => {
+  beforeEach(() => {
+    setPreviewLanguages(false, ['fr', 'de', 'pl'])
+  })
+
+  afterEach(() => {
+    setPreviewLanguages(false)
+  })
+
+  it.each(['fr', 'de', 'pl'])(
+    'is read in a stored configuration, and refused in a request to make or save a bot, in %s',
+    (language) => {
+      const configuration = { ...clone(owner), language }
+
+      expect(botConfigurationSchema.safeParse(configuration).success).toBe(true)
+      expect(createBotSchema.safeParse({ name: 'News', configuration }).success).toBe(false)
+      expect(updateBotSchema.safeParse({ version: 1, configuration }).success).toBe(false)
+      expect(saveDraftSchema.safeParse({ version: 1, configuration }).success).toBe(false)
+
+      setPreviewLanguages(true)
+      expect(createBotSchema.safeParse({ name: 'News', configuration }).success).toBe(true)
+      expect(updateBotSchema.safeParse({ version: 1, configuration }).success).toBe(true)
+      expect(saveDraftSchema.safeParse({ version: 1, configuration }).success).toBe(true)
+    }
+  )
 })

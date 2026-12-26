@@ -1,4 +1,5 @@
 import { BOT_LANGUAGE, type BotLanguage } from './configuration-terms.js'
+import { latinLanguageOf } from './latin-language.js'
 
 // Which language a text of a post looks to be in, by its letters alone (I-93, I-92), as the feeds are told (0.1.0's issue I-20). It is a caution,
 // never a rule: what says nothing for sure gets none.
@@ -7,8 +8,19 @@ import { BOT_LANGUAGE, type BotLanguage } from './configuration-terms.js'
 export const RUSSIAN_ONLY_LETTERS_PATTERN = /[ёыэъ]/i
 export const UKRAINIAN_ONLY_LETTERS_PATTERN = /[іїєґ]/i
 
+/** The languages whose Latin letters English shares, which no letter tells from it: their words do (task 26.6, `latin-language.ts`). */
+const LATIN_LANGUAGES_BY_WORDS: readonly BotLanguage[] = [BOT_LANGUAGE.French, BOT_LANGUAGE.German, BOT_LANGUAGE.Polish]
+
 /** The language a text looks to be in: `cyrillic` is Ukrainian or Russian, which its letters do not tell apart. */
-export const TEXT_LOOKS = { Ukrainian: 'uk', Russian: 'ru', English: 'en', Cyrillic: 'cyrillic' } as const
+export const TEXT_LOOKS = {
+  Ukrainian: 'uk',
+  Russian: 'ru',
+  English: 'en',
+  French: 'fr',
+  German: 'de',
+  Polish: 'pl',
+  Cyrillic: 'cyrillic'
+} as const
 export type TextLooks = (typeof TEXT_LOOKS)[keyof typeof TEXT_LOOKS]
 
 /** What says nothing of a language: a placeholder, a link, a channel's name, a hashtag and a domain. */
@@ -39,6 +51,11 @@ export function foreignLanguageOf(text: string, language: BotLanguage): TextLook
     if (language === BOT_LANGUAGE.Russian) return told === TEXT_LOOKS.Ukrainian ? told : undefined
     const sure = cyrillic.some((word) => word.length >= SURE_WORD) && cyrillic.length >= latin.length
     return sure ? (told ?? TEXT_LOOKS.Cyrillic) : undefined
+  }
+  if (LATIN_LANGUAGES_BY_WORDS.includes(language)) {
+    // A text with too few words or letters of any says nothing; one that another has more of is in another
+    const looks = latinLanguageOf(text)
+    return looks === undefined || looks === language ? undefined : looks
   }
   if (language === BOT_LANGUAGE.English) return undefined
   // A Latin name is at home in a Ukrainian or a Russian post: two words of which one is no name are a sentence of another language

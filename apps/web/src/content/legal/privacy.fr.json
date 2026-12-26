@@ -1,0 +1,105 @@
+{
+  "version": "2026-12-25",
+  "title": "Politique de confidentialité",
+  "lead": "Ceci est une traduction. En cas de divergence entre les versions, la version ukrainienne fait foi. Voici ce que Quaerentor Flow conserve sur vous, pourquoi, avec qui c’est partagé et pour combien de temps. Le propriétaire nommé en haut de cette page, une personne physique, en répond.",
+  "sections": [
+    {
+      "heading": "1. Ce qui est conservé sur vous",
+      "items": [
+        "Votre compte : l’e-mail, la langue, le fuseau horaire, le nom et l’image si vous les avez définis, et la date de votre inscription. Votre mot de passe et les codes du second facteur sont conservés par Amazon Cognito, pas par le service. Si vous vous connectez avec Google, Google communique votre e-mail au service.",
+        "Vos sessions : quels navigateurs sont connectés, quand ils ont servi pour la dernière fois, et les jetons de connexion, chiffrés.",
+        "Vos bots : chaque version de leurs paramètres, leurs destinations et leurs modèles, leurs exécutions, les éléments que les exécutions ont trouvés, les publications rédigées et ce qui a été envoyé à vos canaux.",
+        "Les profils publics de vos bots : si un bot est dans la bibliothèque de bots et depuis quand, s’il vous nomme, sa description, ses images et sa couverture, et ce que les administrateurs en ont fait (un blocage, une relecture, un rang parmi les bots mis en avant), avec les motifs dont vous avez été informé.",
+        "Vos mentions « j’aime » et vos copies dans la bibliothèque de bots : quel bot vous avez aimé ou copié, et quand. Le droit de publier, si un administrateur l’a retiré, avec le motif dont vous avez été informé.",
+        "Vos clés et vos jetons : du modèle, de la recherche et de vos bots Telegram, et les clés que vous donnez à un seul bot, chiffrés. Ils ne sont montrés que par leurs quatre derniers caractères et ne figurent jamais dans l’export.",
+        "Telegram : si vous reliez votre chat privé au bot du service, l’identifiant et le nom du chat.",
+        "Ce que vous avez accepté : quelle version des conditions d’utilisation et de la politique de confidentialité, et quand.",
+        "Vos signalements à l’assistance et les réponses, vos choix de notifications, et les étapes de la première configuration que vous avez atteintes.",
+        "Les actions des administrateurs sur votre compte sont inscrites dans un journal d’audit. Le journal du serveur a une ligne pour chaque requête avec la route, la réponse et l’identifiant de votre compte, sans corps, sans adresse et sans e-mail."
+      ]
+    },
+    {
+      "heading": "2. Pourquoi, et sur quelle base",
+      "paragraphs": [
+        "Pour faire fonctionner le service pour vous : vous connecter, exécuter vos bots, publier dans vos canaux, vous dire ce qu’il en advient, et garder le service sûr. La base est votre consentement, que vous donnez à l’inscription, et l’accord des conditions d’utilisation. Rien n’est vendu, et rien n’est utilisé pour la publicité."
+      ]
+    },
+    {
+      "heading": "3. Qui d’autre le reçoit",
+      "items": [
+        "Amazon Web Services : la connexion (Cognito) et les e-mails du service (SES).",
+        "La base de données et les serveurs : Neon (PostgreSQL à Francfort), et Oracle Cloud pour les serveurs, les fichiers et les sauvegardes chiffrées.",
+        "Google : le texte que lit le modèle de langage d’un bot, c’est-à-dire vos sujets et ce que la recherche a trouvé, et ce qu’il écrit en retour. Avec votre propre clé, cela relève de votre accord avec Google. Si un administrateur laisse vos bots fonctionner avec les clés du service, ce texte va à Google avec la clé du service et non avec la vôtre ; dans le service gratuit de Google, des personnes peuvent lire ce qui est envoyé : ne mettez donc aucune donnée personnelle dans les sujets.",
+        "Un service de recherche, là où vous en utilisez un : les mots de la recherche, avec votre clé, ou avec la clé du service si un administrateur laisse vos bots l’utiliser.",
+        "Telegram : les publications, vers vos canaux, et les messages vers votre chat privé.",
+        "YouTube (Google), seulement si vous appuyez sur lecture sur une vidéo du site : rien de YouTube n’est chargé avant. La vidéo vient alors de l’hôte de YouTube pour les contenus intégrés qui ne dépose aucun cookie tant qu’une vidéo n’est pas lue (youtube-nocookie.com), qui reçoit votre adresse et les données de votre navigateur, et peut y stocker des données, selon les conditions de Google.",
+        "L’usage du site est mesuré par un service qui ne dépose aucun cookie. Un service de paiement sera ajouté quand les formules payantes commenceront, et cette politique le dira d’abord.",
+        "Toute personne qui ouvre la bibliothèque de bots, si vous y publiez un bot : seulement ce que liste la section « La bibliothèque de bots ».",
+        "Personne d’autre ne reçoit vos données, sauf quand la loi l’exige."
+      ]
+    },
+    {
+      "heading": "4. Le mode d’essai",
+      "items": [
+        "Une exécution d’essai utilise les clés propres du service. Les sujets et ce que la recherche a trouvé vont au modèle de Google avec la clé du service ; dans le service gratuit de Google, des personnes peuvent lire ce qui est envoyé : ne mettez donc aucune donnée personnelle dans les sujets. Il en va de même de la phrase à partir de laquelle un bot est configuré.",
+        "La phrase d’une configuration et la proposition qui en est tirée sont supprimées au bout d’un jour.",
+        "La réponse selon laquelle vous ne vivez pas dans l’Espace économique européen, en Suisse ou au Royaume-Uni est conservée avec son jour. Le mode d’essai n’y est pas proposé.",
+        "L’adresse réseau d’une exécution d’essai n’est conservée que sous forme d’un hachage à clé, pour ce jour, afin de limiter les exécutions depuis une même adresse.",
+        "Les utilisateurs de ces pays qui apportent leur propre clé : les conditions de Gemini de Google leur demandent une clé d’un projet payant, même pour leur propre bot."
+      ]
+    },
+    {
+      "heading": "5. La bibliothèque de bots",
+      "paragraphs": [
+        "Seuls les bots que vous publiez sont publics, et seulement ce qui est listé ici. La base est votre consentement, que vous donnez en activant le bot et reprenez en le désactivant."
+      ],
+      "items": [
+        "Ce que tout le monde voit d’un bot publié : son nom, ses étiquettes, sa description et ses images ; chaque réglage tel que vous l’avez saisi : la langue, les sujets avec leurs notes, leurs limites et leurs parties, les mots et les requêtes, les mots qu’il exclut, les notes au modèle, la planification et le fuseau horaire, le recul, les limites et la conservation ; les lignes de ses modèles de publication, avec la consigne et la ligne de remplacement d’un pied de page qu’un modèle rédige, et l’adresse de leurs médias ; ses éléments fixes et leurs requêtes de données (adresse, requête, en-têtes et corps) et les noms, jamais les valeurs, des secrets qu’elles utilisent, avec les hôtes vers lesquels vont les valeurs ; les sources de sa recherche ; les sources de la bibliothèque qu’il lit ; le jour de sa publication et le jour de sa dernière exécution ; combien de personnes l’ont aimé ; la mention « Mis en avant », si un administrateur l’a donnée ; et votre nom et votre image, sauf si vous le publiez de façon anonyme.",
+        "Ce que tout le monde voit est une copie du bot, conservée par le service à partir du jour où vous publiez et remplacée quand vous appuyez sur « Mettre à jour dans la bibliothèque » ; les copies qu’elle a remplacées ne gardent que ce qui dit quelles publications ont été faites avec des paramètres que vous avez publiés. Toutes les copies d’un bot sont supprimées quand vous le retirez, le supprimez ou quand les données de votre compte sont effacées. Une image que vous avez remplacée dans l’espace personnel reste dans le stockage de fichiers tant qu’une copie du bot la montre.",
+        "Ses dernières publications, cinq au plus, chacune avec son jour et combien d’éléments ont été trouvés et combien y figurent, telles que votre canal les a reçues, avec les éléments et les lignes fixes qu’elles contiennent, que le canal soit public ou privé et quel que soit le moment de leur envoi. Ce que vous saisissez dans un bot est montré tel que vous l’avez saisi : rien n’est recherché pour une clé, un e-mail ou une adresse, gardez donc chaque clé dans un secret du bot et ne mettez aucune donnée personnelle dans ses sujets, ses notes, ses requêtes ni ses publications. Seuls les noms et les liens de vos propres canaux sont retirés d’un texte, d’après leurs noms exacts.",
+        "Ce qui n’est jamais montré : votre e-mail, l’identifiant de votre compte, les valeurs des secrets, des clés et des jetons (les clés propres d’un bot aussi), les canaux et les chats et tout lien vers les vôtres, les sources que vous avez marquées privées (pas même comptées), la relecture avant publication et ses règles, et les brouillons.",
+        "Mentions « j’aime » : personne ne voit qui a aimé un bot, seulement combien l’ont fait. Copies : le service conserve quel utilisateur a copié quel bot et quand, et compte les copies et les personnes qui les ont faites ; seuls les administrateurs voient ces nombres.",
+        "Les administrateurs du service peuvent lire un bot avant qu’il soit public (une relecture) et peuvent le bloquer ; leurs actes sont inscrits dans le journal d’audit. Les moteurs de recherche peuvent lire les pages publiques de la bibliothèque quand le service le leur permet ; une copie qu’un moteur de recherche garde est la sienne.",
+        "Quand vous retirez un bot, il quitte aussitôt la bibliothèque, et ses images avec lui : le service répond à une demande de ces images comme à un fichier qui n’existe pas, dans la minute pour un navigateur qui les a gardées (un navigateur qui a ouvert une image avant la version 0.2.8 peut la garder jusqu’à un an). Une personne qui a enregistré une image garde sa copie. Quand vous demandez la suppression de votre compte, tous vos bots la quittent aussitôt ; quand les données sont effacées, leurs images sont supprimées du stockage de fichiers, et les profils, vos mentions « j’aime » et les enregistrements de vos copies sont effacés. Une copie qu’un autre utilisateur a faite de votre bot reste chez lui : elle ne vous nomme pas, et le service ne conserve aucun lien d’elle vers vous."
+      ]
+    },
+    {
+      "heading": "6. Combien de temps c’est conservé",
+      "items": [
+        "Votre compte et ses données : jusqu’à ce que vous supprimiez le compte. Les données sont effacées 30 jours après votre demande ; pendant ces 30 jours, vous pouvez vous connecter et les conserver. Les données d’un compte supprimé restent dans les sauvegardes chiffrées jusqu’à 30 jours de plus.",
+        "Les publications dans vos canaux : retirées après la durée de conservation de votre formule (14, 30 ou 60 jours pour les formules d’aujourd’hui).",
+        "Un bot dans la bibliothèque de bots : jusqu’à ce que vous le retiriez, le supprimiez ou demandiez la suppression de votre compte (il n’est plus montré à partir de là). Ses images restent dans le stockage de fichiers jusqu’à ce que vous les retiriez, supprimiez le bot, ou que les données du compte soient effacées, mais le service ne les donne à tout le monde que tant que le bot est dans la bibliothèque ; sinon, seul vous, connecté (pas pendant la suppression du compte), pouvez les ouvrir, ainsi que les administrateurs qui relisent la bibliothèque, pour un bot qu’un administrateur a bloqué ou qui attend une relecture ou l’a échouée. Vos mentions « j’aime » : jusqu’à ce que vous les retiriez ou que le compte soit effacé. Les enregistrements de vos copies : jusqu’à ce que le compte soit effacé.",
+        "Les publications des aperçus et des exécutions d’essai : vidées 7 jours après l’exécution.",
+        "L’acceptation des pages juridiques faite à une inscription que personne n’a suivie d’une connexion : supprimée au bout de 30 jours.",
+        "Les relevés que le service fait de son propre usage de ressources : 30 jours."
+      ]
+    },
+    {
+      "heading": "7. Vos droits",
+      "items": [
+        "Export : dans les paramètres, vous obtenez un fichier de vos données, tout de suite, avec les profils publics de vos bots, vos mentions « j’aime » et vos copies.",
+        "Suppression : dans les paramètres, vous supprimez le compte, avec ses bots, ses clés, ses exécutions, ses publications et le reste. Les publications déjà dans vos canaux y restent jusqu’à ce que vous les retiriez.",
+        "Rectification : vous modifiez vous-même votre profil et vos bots.",
+        "Pour tout le reste, comme une question sur vos données ou une réclamation, écrivez à l’e-mail en haut de cette page. Vous pouvez aussi saisir le Commissaire du Parlement ukrainien aux droits de l’homme ou, si vous vivez dans l’Espace économique européen, au Royaume-Uni ou en Suisse, l’autorité de votre pays ; les droits que la loi de votre pays vous donne s’appliquent aussi."
+      ]
+    },
+    {
+      "heading": "8. Cookies",
+      "paragraphs": [
+        "Le service dépose les cookies dont il a besoin et pas plus : celui de votre session, qu’aucun script ne peut lire, et celui qui retient la langue que vous avez choisie. La mesure d’audience du site ne dépose aucun cookie. Si un outil qui en dépose est ajouté, on vous le demandera d’abord. Une vidéo YouTube sur le site ne se charge qu’après que vous avez appuyé sur lecture, et l’information à côté de la vidéo le dit ; le lecteur de YouTube peut alors stocker des données dans votre navigateur. Pour les administrateurs seulement, un cookie nommé admin_menu retient les groupes du menu d’administration que vous avez repliés ; il ne contient que les noms des groupes."
+      ]
+    },
+    {
+      "heading": "9. La liste d’attente et l’âge",
+      "paragraphs": [
+        "Une personne sur la liste d’attente a un compte, et l’e-mail est conservé jusqu’à ce qu’un administrateur l’admette ou la retire ; elle accepte ces textes comme tout le monde. Le service est destiné aux adultes."
+      ]
+    },
+    {
+      "heading": "10. Modifications",
+      "paragraphs": [
+        "Une nouvelle version de cette politique reçoit une nouvelle date. Vous êtes informé de son entrée en vigueur, et l’on vous demande de l’accepter avant de continuer."
+      ]
+    }
+  ]
+}

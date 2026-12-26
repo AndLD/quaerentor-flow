@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals'
-import { AUDIT_ACTION, PERMISSION } from '@quaerentor/contracts'
+import { AUDIT_ACTION, PERMISSION, setPreviewLanguages } from '@quaerentor/contracts'
 import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { auditedOf } from '../../src/access/interfaces/audited.js'
 import { requiredOf } from '../../src/access/interfaces/permitted.guard.js'
@@ -76,6 +76,14 @@ describe('the notice to every user', () => {
 
     expect(repository.kept[0]?.params).toEqual({ ...TEXT, ru: 'Завтра технические работы' })
     expect(repository.kept[1]?.params).toEqual(TEXT)
+  })
+
+  it('keeps each language that an admin wrote and none of the others, so that nobody reads an empty text (26.5)', async () => {
+    const { notices, repository } = setUp(1)
+
+    await notices.send(NOTICE, { ...TEXT, fr: 'Maintenance demain', de: '', pl: undefined })
+
+    expect(repository.kept[0]?.params).toEqual({ ...TEXT, fr: 'Maintenance demain' })
   })
 
   it('reaches no one twice when the same notice is sent again, and a new notice reaches all again', async () => {
@@ -158,6 +166,29 @@ describe('the email of a notice', () => {
       'Завтра технические работы'
     ])
     expect(ru(TEXT)).toEqual(['Уведомление от сервиса', TEXT.uk])
+  })
+
+  describe('in a language that is in preview (26.5)', () => {
+    beforeEach(() => {
+      setPreviewLanguages(true)
+    })
+    afterEach(() => {
+      setPreviewLanguages(false)
+    })
+
+    const line = (language: 'fr' | 'de' | 'pl', params: Record<string, string>): string =>
+      renderEmail({
+        template: NOTIFICATION_KIND.AdminNotice,
+        params,
+        language,
+        siteUrl: 'https://flow.example'
+      }).text.split('\n')[1] ?? ''
+
+    it('says the text of a new language when it has one, and the English one, then the Ukrainian, when it has none', () => {
+      expect(line('fr', { ...TEXT, fr: 'Maintenance demain' })).toBe('Maintenance demain')
+      expect(line('de', TEXT)).toBe(TEXT.en)
+      expect(line('pl', { uk: TEXT.uk, en: '', pl: '' })).toBe(TEXT.uk)
+    })
   })
 
   it('keeps the text of an admin from becoming markup', () => {

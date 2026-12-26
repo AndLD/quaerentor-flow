@@ -34,6 +34,10 @@ class MemoryDocuments implements SiteDocuments {
     return Promise.resolve()
   }
 
+  saveIfRevision(): Promise<boolean> {
+    return Promise.resolve(false)
+  }
+
   emailsOf(ids: readonly string[]): Promise<ReadonlyMap<string, string | null>> {
     return this.namesUnreadable
       ? Promise.reject(new Error('down'))
@@ -53,6 +57,18 @@ class MemoryFiles implements FileStorage {
 
   get(key: string): Promise<Uint8Array | null> {
     return Promise.resolve(this.kept.get(key) ?? null)
+  }
+
+  putStream(): Promise<void> {
+    return Promise.reject(new Error('not used'))
+  }
+
+  read(): Promise<null> {
+    return Promise.resolve(null)
+  }
+
+  size(): Promise<number | null> {
+    return Promise.resolve(null)
   }
 
   delete(key: string): Promise<void> {
@@ -88,7 +104,8 @@ describe('the words of the website that admins edit (task 14.10)', () => {
       texts: {},
       questions: null,
       testimonials: null,
-      samplesHidden: []
+      samplesHidden: [],
+      introVideos: []
     })
     documents.unreadable = true
     await expect(content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).rejects.toThrow('down')
@@ -145,7 +162,7 @@ describe('the words of the website that admins edit (task 14.10)', () => {
 
     const words = await content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)
 
-    expect(words).toEqual({ texts: {}, questions: null, testimonials: null, samplesHidden: [] })
+    expect(words).toEqual({ texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] })
     expect(warnings).toHaveLength(2)
   })
 

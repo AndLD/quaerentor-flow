@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
-const LANGUAGES = ['en', 'uk', 'ru']
+const LANGUAGES = ['en', 'uk', 'ru', 'fr', 'de', 'pl']
 /** The group of the skin tones and of the regional letters, which are no emoji to choose. */
 const COMPONENT_GROUP = 2
 const SKIN_TONES = 5

@@ -81,12 +81,12 @@ describe('the pages of the terms of use and of the privacy policy', () => {
   })
 
   it('do not exist in a language the site has not', async () => {
-    await expect(TermsPage({ params: params('de') })).rejects.toThrow('NOT FOUND')
-    await expect(PrivacyPage({ params: params('de') })).rejects.toThrow('NOT FOUND')
-    await expect(CookiesPage({ params: params('de') })).rejects.toThrow('NOT FOUND')
-    expect(await cookiesMetadata({ params: params('de') })).toEqual({})
-    expect(await termsMetadata({ params: params('de') })).toEqual({})
-    expect(await privacyMetadata({ params: params('de') })).toEqual({})
+    await expect(TermsPage({ params: params('ja') })).rejects.toThrow('NOT FOUND')
+    await expect(PrivacyPage({ params: params('ja') })).rejects.toThrow('NOT FOUND')
+    await expect(CookiesPage({ params: params('ja') })).rejects.toThrow('NOT FOUND')
+    expect(await cookiesMetadata({ params: params('ja') })).toEqual({})
+    expect(await termsMetadata({ params: params('ja') })).toEqual({})
+    expect(await privacyMetadata({ params: params('ja') })).toEqual({})
   })
 })
 

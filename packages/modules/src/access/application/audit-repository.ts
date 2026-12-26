@@ -33,4 +33,6 @@ export interface AuditRepository {
   add(entry: NewAuditEntry): Promise<void>
   /** The newest entries first that pass the filter, after the cursor when one is given, at most `size`. */
   page(filter: AuditFilter, size: number): Promise<readonly AuditRecord[]>
+  /** The entries of these actions made from `from` to `to` (both included), the oldest first, at most `size`. */
+  between(actions: readonly string[], from: Date, to: Date, size: number): Promise<readonly AuditRecord[]>
 }

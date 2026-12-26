@@ -156,6 +156,7 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-163](./I-163.md) | The sitemap leaves out the documentation pages | Unclassified | 1 | — |
 | [I-164](./I-164.md) | The test "tries again when the service does not answer in time" of the Gemini model fails when the machine is loaded | Unclassified | 1 | — |
 | [I-165](./I-165.md) | Green text on a light background fails contrast, at 2.54:1 against the 4.5:1 needed | Unclassified | 1 | — |
+| [I-166](./I-166.md) | The intro video of the landing page is uploaded in the admin area, for one or several languages of the website | Unclassified | 5 | — |
 | [I-167](./I-167.md) | The limit of test runs of an address can be passed by changing an IPv6 address | Unclassified | 1 | — |
 | [I-168](./I-168.md) | Two retry tests of Tavily depend on the speed of the machine | Unclassified | 1 | — |
 | [I-169](./I-169.md) | Three tests fail now and then on a busy machine: the items form, the migrations and the edge's `www` redirect | Unclassified | 1 | — |
@@ -191,6 +192,8 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-201](./I-201.md) | Show and copy every source of a bot that is not marked private on that bot, approved by an admin or not, and those its runs found | Unclassified | 3 | — |
 | [I-202](./I-202.md) | Make a new version of a bot for each change of what it does or of what its public page shows, and mark the automatic ones, such as a source that its runs found | Unclassified | 8 | — |
 | [I-203](./I-203.md) | Update a bot in the library by itself when its runs find new sources, by a checkbox that is on by default | Unclassified | 5 | — |
+| [I-204](./I-204.md) | A page in the cabinet with the history of a bot's versions: what changed in each, and whether the change was automatic | Unclassified | 5 | — |
+| [I-205](./I-205.md) | The history of a bot's versions in the admin area | Unclassified | 2 | — |
 | [I-206](./I-206.md) | Suggest a source by the users that chose it and not by their copies or their number of bots, and show others the address of a source that no admin approved, not the name its user typed | Unclassified | 2 | — |
 | [I-207](./I-207.md) | Save a change of a bot's sources and its version together, so that each change is one version with its own author | Unclassified | 5 | — |
 | [I-208](./I-208.md) | Tell the admins when a bot that they promoted or put on the landing page changes what everyone sees | Unclassified | 3 | — |
@@ -199,4 +202,9 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-211](./I-211.md) | One update waits for a review at a time: the button is locked until the admin decides or the user takes the update back, and automatic updates need no review | Unclassified | 5 | — |
 | [I-212](./I-212.md) | Suggest a source once three different users chose it, not three bots | Unclassified | 1 | — |
 | [I-213](./I-213.md) | An admin's decision on a source of the library does not undo the mark "private" that its user sets at the same moment | Unclassified | 2 | — |
+| [I-214](./I-214.md) | On production every visitor has the address `127.0.0.1`, so the limits per network address are one limit for everyone | Unclassified | 3 | — |
+| [I-215](./I-215.md) | The bots library: its name in the header of the cabinet and the admin area, the filters in a sidebar, and a bot's sources folded after the third | Unclassified | 3 | — |
+| [I-216](./I-216.md) | The admin's page of a bot is sent the bot's whole settings, the addresses of private feeds with them | Unclassified | 1 | — |
+| [I-217](./I-217.md) | The public page of a bot: the list "Sources" stands inside the fold "Where it searches" | Unclassified | 1 | — |
+| [I-218](./I-218.md) | The history of a bot's versions shows an admin the address of a feed that was made private and then removed | Unclassified | 1 | — |
 <!-- issue-queue:end -->

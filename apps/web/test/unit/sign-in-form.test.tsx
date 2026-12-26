@@ -132,7 +132,7 @@ describe('the sign-in form', () => {
   })
 
   it('stays in the language of the page when the account has a language the site does not speak', async () => {
-    stubApi({ 'POST /api/session': () => json({ ...account, language: 'de' }) })
+    stubApi({ 'POST /api/session': () => json({ ...account, language: 'ja' }) })
     renderIn('en', <SignInForm next={null} notice={null} />)
     fill('Email', 'ann@example.com')
     fill('Password', 'a password')

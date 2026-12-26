@@ -6,7 +6,7 @@
     {
       "heading": "1. Language and topics",
       "paragraphs": [
-        "“Language and topics” is shared by every channel of the bot. “Language of the posts” is Ukrainian, English or Russian; a new bot takes your language. Each topic has an “Icon” and a “Note”, which the template can put into the topic’s heading.",
+        "“Language and topics” is shared by every channel of the bot. “Language of the posts” is Ukrainian, English, Russian, French, German or Polish; a new bot takes your language. Each topic has an “Icon” and a “Note”, which the template can put into the topic’s heading.",
         "When you change the language, the texts of the template that are still the service’s own are put into the new language after a question: “Change them” or “Keep them as they are”. The texts you wrote yourself stay as they are, and you translate them."
       ]
     },

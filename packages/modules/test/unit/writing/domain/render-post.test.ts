@@ -539,6 +539,35 @@ describe('renderPost in the language of the bot (I-48)', () => {
     expect(headerIn('uk')).toEqual(['<b>News of 2 грудня</b>', 'Середа · from 06:00 1 грудня to 06:30 2 грудня'])
   })
 
+  it.each([
+    ['fr', '<b>News of 2 décembre</b>', 'Mercredi · from 06:00 1 décembre to 06:30 2 décembre'],
+    ['de', '<b>News of 2. Dezember</b>', 'Mittwoch · from 06:00 1. Dezember to 06:30 2. Dezember'],
+    ['pl', '<b>News of 2 grudnia</b>', 'Środa · from 06:00 1 grudnia to 06:30 2 grudnia']
+  ] as const)(
+    'writes them in %s: the month and the weekday in its words, the weekday with a capital (task 26.6)',
+    (language, header, line) => {
+      expect(headerIn(language)).toEqual([header, line])
+    }
+  )
+
+  it.each([
+    ['fr', '2026-12-26T10:30:00Z', 'Samedi', '26 décembre'],
+    ['de', '2026-12-26T10:30:00Z', 'Samstag', '26. Dezember'],
+    ['pl', '2026-12-26T10:30:00Z', 'Sobota', '26 grudnia'],
+    ['fr', '2027-01-03T10:30:00Z', 'Dimanche', '3 janvier'],
+    ['de', '2027-01-03T10:30:00Z', 'Sonntag', '3. Januar'],
+    ['pl', '2027-01-03T10:30:00Z', 'Niedziela', '3 stycznia']
+  ] as const)('names the weekday and the date of the post in %s at %s', (language, at, weekday, date) => {
+    const post = renderPost(digestOf(news), dated, {
+      at: new Date(at),
+      window: { from: new Date('2026-12-25T04:00:00Z'), to: new Date(at) },
+      timeZone: 'Europe/Kyiv',
+      language
+    })
+    expect(post.blocks[0]?.lines[0]).toBe(`<b>News of ${date}</b>`)
+    expect(post.blocks[0]?.lines[1]?.startsWith(`${weekday} · `)).toBe(true)
+  })
+
   it('writes them in Russian for a Russian bot (I-92)', () => {
     expect(headerIn('ru')).toEqual(['<b>News of 2 декабря</b>', 'Среда · from 06:00 1 декабря to 06:30 2 декабря'])
   })

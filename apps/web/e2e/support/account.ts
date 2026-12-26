@@ -11,8 +11,8 @@ export const PASSWORD = 'a long enough password'
 
 export type Language = 'uk' | 'en'
 
-/** The languages an account may have: the specs of the other two keep their own texts, the Russian one is `russian.spec.ts`. */
-export type AccountLanguage = Language | 'ru'
+/** The languages an account may have: the specs of the first two keep their own texts, the others' words are read from the messages (`support/words.ts`). */
+export type AccountLanguage = Language | 'ru' | 'fr' | 'de' | 'pl'
 
 export interface Account<L extends AccountLanguage = Language> {
   readonly email: string

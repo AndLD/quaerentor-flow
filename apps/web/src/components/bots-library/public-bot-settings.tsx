@@ -40,19 +40,8 @@ function Chips({ words }: { words: readonly string[] }): JSX.Element {
 /** What a public bot gathers, when it posts, how its posts look, its data requests and the sources it reads, laid out to be read and not as a form; the long parts are folded. */
 export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Element {
   const t = useTranslations('PublicBot.settings')
-  const {
-    gathers,
-    topics,
-    include,
-    exclude,
-    languageNotes,
-    schedule,
-    templates,
-    sources,
-    lookBackHours,
-    itemLimit,
-    retention
-  } = settings
+  const { gathers, topics, include, exclude, languageNotes, schedule, templates, lookBackHours, itemLimit, retention } =
+    settings
   // Two destinations of one network with one template are one layout
   const layouts = templates.filter(
     (each, index) => templates.findIndex((other) => JSON.stringify(other) === JSON.stringify(each)) === index
@@ -210,23 +199,6 @@ export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Ele
         </div>
       )}
       <PublicSearchSources settings={settings} />
-      <div className="grid gap-2">
-        <h3 className="font-medium">{t('sources')}</h3>
-        {sources.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('sourcesNone')}</p>
-        ) : (
-          <ul className="grid gap-2">
-            {sources.map((source, index) => (
-              <li key={`${source.address}-${String(index)}`} className="grid gap-0.5 rounded-lg border p-3">
-                <p className="font-medium break-words">{source.name}</p>
-                <p className="text-sm break-all text-muted-foreground">
-                  {t(`kind.${source.kind}`)} · {source.address}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
     </section>
   )
 }

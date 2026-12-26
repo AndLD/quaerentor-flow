@@ -1,10 +1,11 @@
 'use client'
 
-import { LEGAL_VERSION_STATUS, type LegalDocument, type LegalVersion } from '@quaerentor/contracts'
+import { LEGAL_VERSION_STATUS, type LegalDocument, type LegalVersion, textInLanguage } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { z } from 'zod'
 import { ConfirmedAction } from '@/components/admin/confirmed-action'
+import { localeOf } from '@/i18n/locales'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -26,7 +27,7 @@ export function LegalVersionList({
 }): JSX.Element {
   const t = useTranslations('AdminLegal')
   const zoned = useZonedTime(timeZone)
-  const locale = useLocale() === 'en' ? 'en' : 'uk'
+  const locale = localeOf(useLocale())
   return (
     <ul aria-label={t('versions', { page: t(`documents.${document}`) })} className="grid gap-3">
       {versions.map((version) => (
@@ -40,7 +41,9 @@ export function LegalVersionList({
               ? t('takesEffect', { time: zoned.time(version.effectiveAt) })
               : t('tookEffect', { time: zoned.time(version.effectiveAt) })}
           </span>
-          <p className="text-sm">{version.summary === null ? t('firstVersion') : version.summary[locale]}</p>
+          <p className="text-sm">
+            {version.summary === null ? t('firstVersion') : textInLanguage(version.summary, locale)}
+          </p>
           {accepted && (
             <span className="text-sm text-muted-foreground">
               {t('acceptedBy', { count: version.acceptedBy, users: activeUsers })}

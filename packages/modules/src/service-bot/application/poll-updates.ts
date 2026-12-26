@@ -1,3 +1,4 @@
+import { offeredLanguages } from '@quaerentor/contracts'
 import type { Logger } from '@quaerentor/kernel'
 import { incomingOf } from '../domain/incoming.js'
 import type { AnswerUpdates } from './answer-updates.js'
@@ -39,7 +40,7 @@ export class PollUpdates {
   /** One request for updates, each answered. */
   async once(signal: AbortSignal): Promise<void> {
     for (const payload of await this.api.updates(this.offset, WAIT_SECONDS, signal)) {
-      const { id, said } = incomingOf(payload)
+      const { id, said } = incomingOf(payload, offeredLanguages())
       try {
         if (said !== undefined) await this.answers.handle(said)
       } catch (error) {

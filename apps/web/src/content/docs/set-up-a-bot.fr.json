@@ -1,0 +1,71 @@
+{
+  "title": "Configurer votre premier bot",
+  "summary": "D’une phrase à une première vraie publication, puis à un bot qui travaille selon un calendrier.",
+  "lead": "Un bot suit un sujet pour vous : il cherche, choisit ce qui convient, rédige une publication et l’envoie là où vous lisez. Cette page vous mène de rien à une publication que vous pouvez voir, puis montre où se règle chaque partie du bot.",
+  "sections": [
+    {
+      "heading": "1. Avant de commencer",
+      "paragraphs": [
+        "Il vous faut un compte : appuyez sur le bouton principal de la page d’accueil, inscrivez-vous et confirmez votre e-mail. Tant que le service n’est pas ouvert à tous, le bouton vous place sur la liste d’attente et vous prévient quand votre tour vient.",
+        "Pour la première publication, il ne vous faut rien d’autre : ni clé, ni canal, ni bot Telegram. Le service fait un essai gratuit avec ses propres clés. Vos propres clés et votre canal servent au vrai travail, et viennent à la section 4."
+      ]
+    },
+    {
+      "heading": "2. Dites ce que vous voulez suivre",
+      "steps": [
+        "Dans l’espace personnel, ouvrez « Testez votre bot gratuitement », ou appuyez sur « Nouveau bot » sur la page de vos bots.",
+        "Écrivez une phrase en réponse à « Que voulez-vous suivre ? », en ukrainien, en anglais ou dans une autre langue. Par exemple : les promotions sur les vélos d’enfant à Kyiv. Appuyez sur « Proposer un bot ».",
+        "Le service répond par un bot tel que proposé : son nom, ce qu’il rassemble, ses sujets avec leurs requêtes et leurs mots, la langue des publications et jusqu’où une exécution remonte. Si votre phrase est trop large, un bot plus étroit est proposé, et si un point n’est pas clair, il pose d’abord une question.",
+        "Lisez la proposition et modifiez ce que vous voulez. Les pages suivantes disent ce que fait chaque champ : les [critères](/docs/criteria) de la recherche, et le [modèle](/docs/template) de la publication.",
+        "Si aucune proposition ne vient, remplissez plutôt le court formulaire de « Nouveau bot » : un nom et ce qu’il doit suivre. Il démarre avec un sujet, une exécution par jour à 09:00 et Google News comme source, et vous l’affinez ensuite."
+      ]
+    },
+    {
+      "heading": "3. Voir une première publication",
+      "steps": [
+        "Appuyez sur « Lancer un essai gratuit ». C’est une vraie exécution : la recherche, le choix de ce qui convient et la rédaction d’une publication, avec les clés du service. Patientez un peu ; la publication s’affiche sur la page.",
+        "Regardez-la. Si c’est ce qu’il vous faut, passez à la section suivante. Sinon, appuyez sur « Modifier et réessayer » : changez les quelques points qui comptent le plus (le sujet, ce qu’il faut chercher, les mots à garder, ce qu’il faut exclure, la langue, le nombre maximal d’éléments) et relancez.",
+        "Si le sujet donne trop peu, « Lancer un essai plus large » cherche aussi sur le web, pas seulement dans les actualités, et marque les éléments que seule la recherche web a trouvés.",
+        "Vous pouvez envoyer la publication dans votre chat privé de Telegram : appuyez sur le bouton, puis sur Démarrer dans le bot Telegram du service."
+      ],
+      "closing": [
+        "Les essais gratuits sont limités, et la page dit combien il en reste et combien aujourd’hui. Une personne qui vit dans l’Espace économique européen, en Suisse ou au Royaume-Uni n’a pas d’essai gratuit et ajoute plutôt une clé à elle. Le fournisseur du modèle de langage peut faire lire ce qu’envoie un essai : ne mettez donc aucune donnée personnelle dans vos sujets."
+      ]
+    },
+    {
+      "heading": "4. Préparer le bot pour le vrai travail",
+      "paragraphs": [
+        "Appuyez sur « Le préparer pour le vrai travail ». Le guide liste les étapes, et chacune est terminée quand le service l’a vérifiée, pas quand vous le dites. Vous pouvez partir et revenir : la page du bot indique quelles étapes restent."
+      ],
+      "steps": [
+        "Votre clé Google Gemini. Elle rédige les publications avec vos propres limites. Créez-la dans Google AI Studio, ouvrez « Clés d’API » dans l’espace personnel, collez-la en entier et enregistrez ; le service la vérifie auprès de Google. Sans elle, aucune vraie exécution n’a lieu.",
+        "Où vont les publications. Soit chez vous, dans votre chat privé avec le bot Telegram du service (un résumé : ni canal ni bot à vous), soit dans votre propre canal par votre propre bot Telegram. La [page des canaux](/docs/channels) vous guide pour les deux.",
+        "L’aspect de la publication : le [modèle](/docs/template), avec un aperçu. Envoyez ensuite une publication d’essai dans le canal pour la voir là-bas.",
+        "La planification. Choisissez quand le bot s’exécute, puis mettez-le en marche. Au moins 2 heures séparent deux exécutions planifiées, et le guide montre l’heure de la première."
+      ]
+    },
+    {
+      "heading": "5. Où se règle chaque partie d’un bot",
+      "paragraphs": [
+        "Ouvrez un bot et appuyez sur « Configuration ». Il y a six éditeurs. Chaque enregistrement crée une nouvelle version des paramètres du bot, et une exécution utilise les paramètres tels qu’ils étaient à son démarrage."
+      ],
+      "items": [
+        "Critères de recherche : les sujets avec leurs requêtes, ce qui est exclu, et les sources. La [page des critères](/docs/criteria) l’explique.",
+        "Mise en forme des publications : la langue, les icônes des sujets et le modèle de chaque canal, avec un aperçu. Voir la [page du modèle](/docs/template).",
+        "Planification de la recherche : les heures et le fuseau horaire des exécutions, et le moment où les publications sont supprimées.",
+        "Canaux de publication : les canaux Telegram où le bot publie, son jeton, et ce que reçoit chaque canal. Voir la [page des canaux](/docs/channels).",
+        "Éléments fixes : des lignes qu’une publication contient toujours, comme un taux ou un prix, remplies par une requête ou par une recherche.",
+        "Sources : des flux et des sites de la bibliothèque partagée, et les vôtres."
+      ]
+    },
+    {
+      "heading": "6. Exécuter, mettre en pause, copier",
+      "items": [
+        "« Exécuter maintenant » lance une exécution tout de suite. « Aperçu d’une publication » rédige la publication sans l’envoyer à aucun canal ; il compte comme une exécution.",
+        "« Mettre en pause » arrête les exécutions planifiées ; « Reprendre » les ramène. Un bot sans canal en service n’a aucune exécution planifiée.",
+        "« Faire une copie » crée un nouveau bot avec les mêmes paramètres, sans aucun de ses jetons, exécutions ni publications. Il compte dans votre formule.",
+        "Votre formule fixe combien de bots, de sujets et d’éléments fixes vous avez, et combien d’exécutions par jour. L’espace personnel montre ce qui est utilisé."
+      ]
+    }
+  ]
+}

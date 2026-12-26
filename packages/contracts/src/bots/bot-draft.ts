@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { botConfigurationSchema, type BotConfiguration } from './bot-configuration.js'
+import {
+  botConfigurationSchema,
+  type BotConfiguration,
+  isInOfferedLanguage,
+  LANGUAGE_NOT_OFFERED
+} from './bot-configuration.js'
 
 // The draft of a bot's settings (task 21.15): what a bot gathers and how it writes, kept beside the live settings, tried by the test runs
 // and published or discarded. The channels with their tokens and modes, the name, the pause and the keys are no part of it.
@@ -22,7 +27,7 @@ export const saveDraftSchema = z
   .strictObject({
     version: positive.optional(),
     revision: positive.optional(),
-    configuration: botConfigurationSchema
+    configuration: botConfigurationSchema.refine(isInOfferedLanguage, LANGUAGE_NOT_OFFERED)
   })
   .refine(({ version, revision }) => version !== undefined || revision !== undefined, {
     path: ['version'],

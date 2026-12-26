@@ -2,6 +2,7 @@ import type { PublicBot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Fold, TypedAddress } from './public-bot-fold'
+import { PublicSourceList } from './public-source-list'
 
 type Settings = PublicBot['settings']
 type Source = Settings['searchSources']['sources'][number]
@@ -50,10 +51,12 @@ function SourceLine({ source }: { source: Source }): JSX.Element {
 
 /**
  * The sources of the bot's search and what tunes them, folded: the bot's own, less the feeds that its author keeps private, which are neither shown nor
- * counted. The sources of the library that the library knows by a name follow, as before.
+ * counted. The sources of the library that the library knows by a name are its last part, under the heading "Sources" (I-217): a fold inside this one.
  */
 export function PublicSearchSources({ settings }: { settings: Settings }): JSX.Element {
   const t = useTranslations('PublicBot.settings.search')
+  const library = useTranslations('PublicBot.settings')
+  const librarySources = settings.sources
   const { sources, blocked, leaveOutRussia, outlets } = settings.searchSources
   return (
     <Fold id="public-search-sources" title={t('title')}>
@@ -71,6 +74,14 @@ export function PublicSearchSources({ settings }: { settings: Settings }): JSX.E
         {t('outlets', { kept: outlets.minKeptRuns, added: outlets.maxAdded })}
         {outlets.neverAdd.length > 0 && ` ${t('neverAdd', { sites: outlets.neverAdd.join(', ') })}`}
       </p>
+      <div className="grid gap-2">
+        <h3 className="font-medium">{library('sources')}</h3>
+        {librarySources.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{library('sourcesNone')}</p>
+        ) : (
+          <PublicSourceList sources={librarySources} />
+        )}
+      </div>
     </Fold>
   )
 }

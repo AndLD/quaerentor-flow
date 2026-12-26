@@ -187,6 +187,8 @@ model LegalVersion {
   texts       Json
   summaryUk   String   @map("summary_uk")
   summaryEn   String   @map("summary_en")
+  /// What it changed in the other languages, a JSON object by language code (`ru`, `fr`, `de`, `pl`), where an admin wrote them; none for a version before 26.5 (task 26.5)
+  summaryOthers Json?  @map("summary_others")
   effectiveAt DateTime @map("effective_at") @db.Timestamptz(3)
   publishedAt DateTime @map("published_at") @db.Timestamptz(3)
   /// The admin who published it; none once their account is gone

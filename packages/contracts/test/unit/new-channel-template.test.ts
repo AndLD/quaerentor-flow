@@ -6,7 +6,10 @@ describe("a new channel's template", () => {
     for (const [language, header] of [
       ['uk', '📰 Головне за {date}'],
       ['en', '📰 Highlights of {date}'],
-      ['ru', '📰 Главное за {date}']
+      ['ru', '📰 Главное за {date}'],
+      ['fr', "📰 L'essentiel du {date}"],
+      ['de', '📰 Das Wichtigste vom {date}'],
+      ['pl', '📰 Najważniejsze z {date}']
     ] as const) {
       const template = newChannelTemplate(language)
 

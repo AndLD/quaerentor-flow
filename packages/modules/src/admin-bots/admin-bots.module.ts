@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
+import { AUDIT_LOG, AccessModule, type AuditLog } from '../access/index.js'
 import { AccountsModule } from '../accounts/index.js'
-import { BOTS, type Bots, BotsModule } from '../bots/index.js'
+import { BOT_HISTORY, type BotHistory, BOTS, type Bots, BotsModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import type { Clock, JobQueue } from '@quaerentor/kernel'
 import { CLOCK, DATABASE, JOB_QUEUE } from '../nest/index.js'
@@ -16,6 +17,7 @@ import {
   type RunReports
 } from '../publishing/index.js'
 import { RUNS, type Runs, RunsModule } from '../runs/index.js'
+import { ADMIN_BOT_HISTORY, AdminBotHistory } from './application/admin-bot-history.js'
 import { BOT_ADMIN, BotAdmin } from './application/bot-admin.js'
 import { ADMIN_POSTS, AdminPosts } from './application/admin-posts.js'
 import { RunClearing } from './application/run-clearing.js'
@@ -29,7 +31,7 @@ import { AdminPostsController } from './interfaces/admin-posts.controller.js'
  * and a post's take-down, resend and statistics.
  */
 @Module({
-  imports: [AccountsModule, BotsModule, PublishingModule, RunsModule],
+  imports: [AccessModule, AccountsModule, BotsModule, PublishingModule, RunsModule],
   controllers: [AdminBotsController, AdminPostsController],
   providers: [
     {
@@ -51,6 +53,11 @@ import { AdminPostsController } from './interfaces/admin-posts.controller.js'
           new RunClearing(runs, bots, reports, eraser, queue, clock)
         ),
       inject: [DATABASE, BOTS, RUNS, RUN_REPORTS, RUN_ERASER, JOB_QUEUE, CLOCK]
+    },
+    {
+      provide: ADMIN_BOT_HISTORY,
+      useFactory: (history: BotHistory, log: AuditLog) => new AdminBotHistory(history, log),
+      inject: [BOT_HISTORY, AUDIT_LOG]
     },
     {
       provide: ADMIN_POSTS,

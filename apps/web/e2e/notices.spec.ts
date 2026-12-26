@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { noOverflow } from './support/bots'
+import { openLanguage } from './support/language-tabs'
 
 // The notice of an admin to every user (task 15.6). A notice reaches every account of the one service the specs share, and the other specs
 // count the notifications of their own users, so this spec runs by itself, after them (the projects `notices-*` of the Playwright config).
@@ -12,8 +13,8 @@ const TEXT = {
   uk: {
     bell: 'Сповіщення',
     title: 'Повідомлення від сервісу',
-    inUk: 'Українською',
-    inEn: 'Англійською',
+    inUk: 'Текст, Українська',
+    inEn: 'Текст, English',
     preview: 'Переглянути',
     check: 'Перевірте повідомлення',
     edit: 'Змінити',
@@ -24,8 +25,8 @@ const TEXT = {
   en: {
     bell: 'Notifications',
     title: 'A notice from the service',
-    inUk: 'In Ukrainian',
-    inEn: 'In English',
+    inUk: 'Text, Українська',
+    inEn: 'Text, English',
     preview: 'Preview',
     check: 'Check the notice',
     edit: 'Edit',
@@ -51,10 +52,12 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await adminOf(page, language, ['notices.send'])
 
       await page.goto(`/${language}/admin/notices`)
+      await openLanguage(page, 'uk')
       await page.getByLabel(text.inUk, { exact: true }).fill(uk)
       await page.getByRole('button', { name: text.preview }).click()
       // Both texts are needed
       await expect(page.getByText(text.error).first()).toBeVisible()
+      await openLanguage(page, 'en')
       await page.getByLabel(text.inEn, { exact: true }).fill(en)
       await page.getByRole('button', { name: text.preview }).click()
 

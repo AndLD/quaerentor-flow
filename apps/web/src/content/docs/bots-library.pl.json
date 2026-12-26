@@ -1,0 +1,52 @@
+{
+  "title": "Biblioteka botów: skopiuj bota albo opublikuj swojego",
+  "summary": "Zacznij od bota, który działa, albo pokaż wszystkim swojego bota.",
+  "lead": "Biblioteka botów to publiczna półka usługi: boty, które ich użytkownicy postanowili pokazać, które każdy może przeczytać, a każdy zalogowany użytkownik skopiować. Jej link, „Biblioteka botów”, jest w nagłówku stron.",
+  "sections": [
+    {
+      "heading": "1. Skopiuj bota",
+      "steps": [
+        "Otwórz „Biblioteka botów” z nagłówka. Szukaj po słowie albo wybierz tagi i język, i otwórz bota.",
+        "Przeczytaj, co zbiera, jego harmonogram i jego ostatnie posty. Naciśnij „Skopiuj do moich botów”; jeśli nie ma zalogowania, przycisk prowadzi do logowania i wraca do bota.",
+        "Kopia jest Twoim własnym botem, wstrzymanym, ze wszystkim, co pokazała strona: jego tematami, słowami, szablonami postów i żądaniami danych. Nie ma kanału, klucza ani wartości sekretu. Daj jej swój klucz Gemini, podaj wartość każdego sekretu, który wymienia (ramka na stronie i strona stałych pozycji mówią, do którego hosta trafia każda wartość), powiedz, dokąd trafiają jej posty (zobacz [kanały](/docs/channels)), a potem ją włącz. Szablon oryginału jest zachowany do czasu, gdy połączysz pierwszy kanał."
+      ],
+      "closing": [
+        "Twój plan liczy kopię jako jednego bota więcej, a strona mówi Ci przed naciśnięciem, jeśli się nie mieści: boty, tematy, stałe pozycje albo okres przechowywania. Zmiana kopii nigdy nie dociera do oryginału, a zmiana oryginału nigdy nie dociera do Twojej kopii. Możesz polubić bota kciukiem; nikomu nie jest pokazywane, kto go polubił."
+      ]
+    },
+    {
+      "heading": "2. Opublikuj bota",
+      "steps": [
+        "Otwórz bota, naciśnij „Konfiguracja”, a potem „Biblioteka botów”.",
+        "Dodaj tagi, aby inni znaleźli bota, i napisz opis. Wybierz kolor okładki albo wybierz obraz dla obrazu i dla okładki.",
+        "Włącz „Opublikuj w bibliotece botów”. Za pierwszym razem strona wypisuje, co wszyscy zobaczą i czego nikt nie zobaczy, i prosi o naciśnięcie „Opublikuj”.",
+        "Aby wycofać bota, wyłącz go: od razu opuszcza bibliotekę, a razem z nim jego obrazy (przeglądarka, która któryś zachowała, może go pokazywać jeszcze minutę, a rok, jeśli otworzyła go przed wersją 0.2.8). Tylko Ty, po zalogowaniu, możesz je otworzyć, dopóki bot jest prywatny.",
+        "Zmiana bota, jego nazwy, tagów, opisu lub obrazów dociera do biblioteki dopiero po naciśnięciu „Zaktualizuj w bibliotece” na tej samej stronie, która wypisuje, co się różni. Tam, gdzie usługa tego wymaga, administrator najpierw czyta aktualizację, a biblioteka nadal pokazuje bota takiego, jaki był, dopóki jej nie zatwierdzi. Naraz czeka tylko jedna aktualizacja: gdy czeka, przycisk jest zablokowany, możesz dalej zmieniać bota (zmiany zostają w bocie, jeszcze nieopublikowane), a „Wycofaj aktualizację” usuwa oczekującą aktualizację i nic więcej."
+      ],
+      "closing": [
+        "Strona pokazuje podgląd bota takiego, jak zobaczą go wszyscy, przed publikacją i po niej. Jeśli usługa wymaga sprawdzenia, strona mówi, że administrator najpierw czyta bota."
+      ]
+    },
+    {
+      "heading": "3. Co widzą wszyscy, a czego nikt",
+      "items": [
+        "Wszyscy widzą każde ustawienie bota takie, jak wpisano: jego nazwę, tagi, opis i obrazy, jego tematy ze słowami i zapytaniami, słowa, które pomija, jego uwagi dla modelu, harmonogram, okno wstecz, limity i okres przechowywania, wiersze szablonów jego postów, jego żądania danych (adres, parametry zapytania, nagłówki i treść), nazwy używanych w nich sekretów wraz z hostami, do których trafiają ich wartości, źródła jego wyszukiwania i każde źródło udostępnionej biblioteki, które czyta, zatwierdzone przez administratora lub nie, ze stronami znalezionymi przez jego uruchomienia.",
+        "Biblioteka pokazuje bota takiego, jaki był w chwili publikacji lub ostatniego naciśnięcia „Zaktualizuj w bibliotece”; jego ostatnie posty są pokazywane tylko wtedy, gdy powstały przy ustawieniach, które opublikowano, a post wcześniejszej wersji jest tak oznaczony. Całą historię uruchomień możesz ukryć na tej samej stronie; działa od razu. Nowe źródła, które znajdą uruchomienia Twojego bota, dochodzą do biblioteki same, bez naciskania, dopóki pole „Aktualizuj bota w bibliotece samoczynnie, gdy jego uruchomienia znajdą nowe źródła” jest włączone, a jest domyślnie, i żadna Twoja zmiana nie czeka; gdy któraś czeka, każda zmiana, także automatyczne, czeka na przycisk. Aktualizacja, którą bot wykonuje sam, nie wymaga sprawdzenia, nawet tam, gdzie administrator czyta aktualizacje, które naciskasz; gdy Twoja aktualizacja czeka na administratora, nic nie jest aktualizowane samo, a gdy ją zatwierdzi, nowe źródła idą za nią od razu. Źródło, które oznaczono jako prywatne, nigdy tam nie trafia. Wyłącz to pole, aby biblioteka zostawała taka, jaka była, dopóki nie naciśniesz przycisku.",
+        "Wszyscy widzą jego ostatnie posty takie, jakie dostał Twój kanał, także z kanału prywatnego, z wiadomościami z Twoich własnych źródeł, które w nich stoją. Nic z tego, co wpisano, nie jest sprawdzane pod kątem klucza, e-maila ani adresu: każdy klucz trzymaj w sekrecie bota i nie wpisuj danych osobowych w tematach, żądaniach ani postach bota, który publikujesz. Oznacz źródło bota jako prywatne na stronie „Źródła”, aby je ukryć; każde inne źródło jest publiczne, niezależnie od tego, czy administrator je zatwierdził: to zatwierdzenie rozstrzyga tylko o tym, czy źródło dołącza do biblioteki źródeł.",
+        "Pokazywane są Twoje imię i awatar z profilu, chyba że wybierzesz „Publikuj anonimowo”. Najpierw ustaw nazwę w profilu: e-mail nigdy nie jest pokazywany w jej miejsce.",
+        "Nikt nie widzi wartości Twoich sekretów, kluczy ani tokenów, Twoich kanałów ani czatów (nazwa lub link Twojego własnego kanału w tekście jest zastępowany przez [channel]), źródeł, które oznaczono jako prywatne, sprawdzenia przed publikacją ani Twojego e-maila."
+      ],
+      "closing": [
+        "Bota, którego publikujesz, może skopiować każdy użytkownik, ze wszystkim powyżej poza wartościami Twoich sekretów, kanałami, źródłami prywatnymi i historią. Kopia, która została już wykonana, zostaje, gdy wycofasz bota albo go usuniesz, i nie wskazuje nikogo. Warunki korzystania mówią, na co zezwalasz, publikując."
+      ]
+    },
+    {
+      "heading": "4. Gdy bot nie jest widoczny",
+      "items": [
+        "Tam, gdzie usługa tego wymaga, administrator czyta bota, zanim trafi do biblioteki. Strona mówi, że czeka; dostajesz informację, gdy zostanie zatwierdzony albo odrzucony, z powodem, a po odrzuceniu możesz zmienić bota i poprosić ponownie.",
+        "Administrator może zablokować bota albo odebrać Ci prawo do publikowania, z powodem, o którym dostajesz informację. Zablokowany bot działa dalej w Twoich kanałach; po prostu nie jest pokazywany innym.",
+        "Aby zgłosić bota, który łamie zasady, użyj linku „Zgłoś tego bota” u dołu jego strony."
+      ]
+    }
+  ]
+}

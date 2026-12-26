@@ -42,7 +42,7 @@ describe('the body of a sign-up', () => {
   it.each([
     { ...signUp, acceptsTerms: false },
     { ...signUp, acceptsTerms: undefined },
-    { ...signUp, language: 'de' },
+    { ...signUp, language: 'ja' },
     { ...signUp, password: 'short' },
     { ...signUp, email: 'ann' },
     { ...signUp, more: 1 }

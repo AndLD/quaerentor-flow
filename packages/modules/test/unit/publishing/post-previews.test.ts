@@ -67,6 +67,35 @@ describe('the preview of a post', () => {
     expect(text).toContain('<code>120 тысяч</code> человек с <u>1 января</u> 15:00 Краткое содержание находки.')
   })
 
+  it.each([
+    [
+      'fr',
+      'News of 16 décembre',
+      'Exemple : le changement concernera <code>120 000 personnes</code> à partir du <u>1er janvier</u> 15:00 Ce que dit l’élément, en bref.'
+    ],
+    [
+      'de',
+      'News of 16. Dezember',
+      'Beispiel: Die Änderung betrifft ab dem <u>1. Januar</u> <code>120 000 Menschen</code> 15:00 Was der Eintrag sagt, in Kürze.'
+    ],
+    [
+      'pl',
+      'News of 16 grudnia',
+      'Przykład: zmiana dotknie <code>120 tysięcy osób</code> od <u>1 stycznia</u> 15:00 Co mówi ta pozycja, w skrócie.'
+    ]
+  ] as const)('writes the sample of a bot in %s with its dates and its words (task 26.6)', (language, header, item) => {
+    const text = textOf({
+      language,
+      timeZone: 'Asia/Tokyo',
+      topics: [{ id: 'a', name: 'Topic', parts: [], fixedItems: [] }],
+      template: { ...plain, item: { text: '{title} {time} {summary}', style: 'plain' } }
+    })
+
+    expect(text).toContain(header)
+    expect(text).toContain(item)
+    expect(text).not.toMatch(/\p{Script=Cyrillic}/u)
+  })
+
   it('sends the media first, and a long post as several messages', () => {
     const media = { kind: 'photo' as const, url: 'https://example.com/a.jpg' }
     const many = Array.from({ length: 60 }, (_, index) => ({

@@ -38,8 +38,10 @@ export interface ManagedBot {
   readonly name: string
 }
 
-/** The language of the bot's replies: Ukrainian or Russian for a person whose Telegram (or account) is in it, else English. */
-export type ReplyLanguage = 'uk' | 'en' | 'ru'
+/** The languages of the bot's replies, those of the service (the contracts' `BotLanguage`, which a domain does not import). */
+export const REPLY_LANGUAGES = ['uk', 'en', 'ru', 'fr', 'de', 'pl'] as const
+/** The language of the bot's replies: that of a person's Telegram (or account) when it is one that is offered, else English. */
+export type ReplyLanguage = (typeof REPLY_LANGUAGES)[number]
 
 interface FromChat {
   readonly chatId: string
@@ -64,14 +66,17 @@ const BLOCKED = 'kicked'
 /** `/start <code>` or `/stop`, with the bot's name after the command where Telegram adds it. */
 const COMMAND = /^\/(start|stop)(?:@\w+)?(?:\s+([A-Za-z0-9_-]{1,64}))?\s*$/
 
-/** The language of a Telegram `language_code` (`uk`, `ru-RU`) or of an account's `language`: Ukrainian, Russian, else English. */
-export const replyLanguageOf = (code: string | undefined): ReplyLanguage => {
-  if (code?.startsWith('uk') === true) return 'uk'
-  return code?.startsWith('ru') === true ? 'ru' : 'en'
-}
+/** The language of a Telegram `language_code` (`uk`, `ru-RU`, `fr`) or of an account's `language`, among the `offered` ones, else English. */
+export const replyLanguageOf = (
+  code: string | undefined,
+  offered: readonly ReplyLanguage[] = REPLY_LANGUAGES
+): ReplyLanguage => offered.find((language) => code?.toLowerCase().startsWith(language) === true) ?? 'en'
 
 /** The update's id, to confirm it, and what it says; nothing for what the bot does not answer, such as a group's message. */
-export function incomingOf(payload: unknown): { readonly id?: number; readonly said?: Incoming } {
+export function incomingOf(
+  payload: unknown,
+  offered: readonly ReplyLanguage[] = REPLY_LANGUAGES
+): { readonly id?: number; readonly said?: Incoming } {
   const parsed = update.safeParse(payload)
   if (!parsed.success) {
     const id = z.object({ update_id: z.number().int() }).safeParse(payload)
@@ -83,7 +88,12 @@ export function incomingOf(payload: unknown): { readonly id?: number; readonly s
     const made = { id: String(bot.id), username: bot.username, name: bot.first_name }
     return {
       id,
-      said: { kind: 'managed', chatId: String(user.id), bot: made, language: replyLanguageOf(user.language_code) }
+      said: {
+        kind: 'managed',
+        chatId: String(user.id),
+        bot: made,
+        language: replyLanguageOf(user.language_code, offered)
+      }
     }
   }
   if (member !== undefined) {
@@ -93,7 +103,7 @@ export function incomingOf(payload: unknown): { readonly id?: number; readonly s
   if (message === undefined || message.chat.type !== PRIVATE) return { id }
   const { from, text } = message
   const chatId = String(message.chat.id)
-  const language = replyLanguageOf(from?.language_code)
+  const language = replyLanguageOf(from?.language_code, offered)
   const [, command, code] = COMMAND.exec(text ?? '') ?? []
   if (command === 'stop') return { id, said: { kind: 'stop', chatId, language } }
   if (command !== 'start') return { id, said: { kind: 'other', chatId, language } }

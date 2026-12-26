@@ -1,10 +1,20 @@
 import { expect, type Page } from '@playwright/test'
-import { type Account, createAccount, type Language, signInThroughApi, STUB_AUTHENTICATOR_CODE } from './account'
+import {
+  type Account,
+  type AccountLanguage,
+  createAccount,
+  type Language,
+  signInThroughApi,
+  STUB_AUTHENTICATOR_CODE
+} from './account'
+import { wordsOf } from './words'
 import { ADMIN_URL } from './ports'
 
-const DISMISS: Readonly<Record<Language, string>> = { uk: 'Прибрати сповіщення', en: 'Dismiss the notification' }
-
-export const grant = async (page: Page, { email }: Account, permissions: readonly string[]): Promise<void> => {
+export const grant = async (
+  page: Page,
+  { email }: Account<AccountLanguage>,
+  permissions: readonly string[]
+): Promise<void> => {
   const answer = await page.request.post(
     `${ADMIN_URL}/?grantRole=${encodeURIComponent(email)}&permissions=${permissions.join(',')}`
   )
@@ -12,13 +22,17 @@ export const grant = async (page: Page, { email }: Account, permissions: readonl
 }
 
 /** An account with a role of these permissions, signed in with the code of its authenticator app, as the admin area accepts it. */
-export async function adminOf(page: Page, language: Language, permissions: readonly string[]): Promise<Account> {
+export async function adminOf<L extends AccountLanguage = Language>(
+  page: Page,
+  language: L,
+  permissions: readonly string[]
+): Promise<Account<L>> {
   const account = await createAccount(page.request, language, { label: 'admin' })
   await signInThroughApi(page, account)
   // The specs run side by side against one service, so an admin of one hears of every account that the others make: a toast that lies over
   // what a spec is about to click is closed, as a person would close it
   await page.addLocatorHandler(
-    page.getByRole('button', { name: DISMISS[language] }).last(),
+    page.getByRole('button', { name: wordsOf(language).dismiss }).last(),
     async (dismiss) => {
       await dismiss.click()
     },

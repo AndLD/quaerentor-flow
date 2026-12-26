@@ -23,7 +23,9 @@ const docker = (...args) => execFileSync('docker', args, { stdio: ['ignore', 'pi
 const UPSTREAMS = `
 const http = require('node:http'), { createHash } = require('node:crypto')
 const serve = (name, port) => {
-  const server = http.createServer((req, res) => res.end(name + ' ' + req.url + ' ' + req.headers['x-forwarded-proto']))
+  const server = http.createServer((req, res) =>
+    res.end(req.url.endsWith('/forwarded') ? JSON.stringify([req.headers['x-forwarded-for'], req.headers.forwarded, req.headers['x-real-ip']]) : name + ' ' + req.url + ' ' + req.headers['x-forwarded-proto'])
+  )
   server.on('upgrade', (req, socket) => {
     const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')
     socket.write('HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Accept: ' + accept + '\\r\\n\\r\\n')
@@ -57,8 +59,8 @@ function answer(request, options) {
   })
 }
 
-const secure = (path, host = 'localhost') =>
-  answer(httpsRequest, { port: ports.https, path, servername: host, headers: { host }, ca: authority })
+const secure = (path, host = 'localhost', headers = {}) =>
+  answer(httpsRequest, { port: ports.https, path, servername: host, headers: { host, ...headers }, ca: authority })
 
 /** Sends an upgrade and one frame, and answers with what came back after the handshake. */
 function webSocket(path, frame) {
@@ -117,6 +119,45 @@ async function ready() {
 }
 
 describe('the edge of a server', () => {
+  it('listens on the addresses of CADDY_BIND and reaches the upstreams that it is told (a proxy on the host network, I-214)', () => {
+    const listening = (file, env) => {
+      const config = docker(
+        ...['run', '--rm', ...env.flatMap((value) => ['-e', value])],
+        ...[
+          '-v',
+          `${here('./' + file)}:/etc/caddy/${file}:ro`,
+          '-v',
+          `${here('./routes.caddy')}:/etc/caddy/routes.caddy:ro`
+        ],
+        ...[
+          '-v',
+          `${here('./sites.caddy')}:/etc/caddy/sites.caddy:ro`,
+          CADDY,
+          'caddy',
+          'adapt',
+          '--config',
+          `/etc/caddy/${file}`
+        ]
+      )
+      return JSON.parse(config).apps.http.servers
+    }
+    const plain = { env: ['SITE_DOMAIN=localhost'] }
+    const listens = (file, env) => Object.values(listening(file, env)).flatMap((server) => server.listen)
+    const dials = (file, env) => JSON.stringify(Object.values(listening(file, env)).map((server) => server.routes))
+
+    assert.deepEqual([...new Set(listens('Caddyfile.server', plain.env))].sort(), [':443'])
+    assert.deepEqual(
+      [...new Set(listens('Caddyfile.server', ['SITE_DOMAIN=localhost', 'CADDY_BIND=127.0.0.1 [::1]']))].sort(),
+      ['127.0.0.1:443', '[::1]:443']
+    )
+    assert.deepEqual(listens('Caddyfile', ['CADDY_BIND=127.0.0.1']), ['127.0.0.1:80'])
+    assert.deepEqual(listens('Caddyfile', []), [':80'])
+    assert.match(dials('Caddyfile', []), /"dial":"api:3001"[\s\S]*"dial":"web:3000"/)
+    const told = dials('Caddyfile', ['API_UPSTREAM=127.0.0.1:3001', 'WEB_UPSTREAM=127.0.0.1:3000'])
+    assert.match(told, /"dial":"127\.0\.0\.1:3001"[\s\S]*"dial":"127\.0\.0\.1:3000"/)
+    assert.doesNotMatch(told, /api:3001|web:3000/)
+  })
+
   it('keeps the forced renewal to the trial, which asks the staging authority only', () => {
     const [server, trial] = ['./Caddyfile.server', './Caddyfile.trial'].map((name) => readFileSync(here(name), 'utf8'))
 
@@ -216,6 +257,21 @@ describe('the edge of a server', () => {
     const { data } = await webSocket('/api/notifications?split', frame)
 
     assert.deepEqual(data, frame)
+  })
+
+  it('tells the upstreams the address the connection came from, and never a forged one (I-214)', async () => {
+    const seen = async (path, headers) => JSON.parse((await secure(path, 'localhost', headers)).body)
+    const forged = {
+      'x-forwarded-for': '203.0.113.9, 198.51.100.1',
+      forwarded: 'for=203.0.113.9',
+      'x-real-ip': '203.0.113.9'
+    }
+
+    const [own] = await seen('/api/forwarded', {})
+    for (const path of ['/api/forwarded', '/forwarded']) {
+      assert.deepEqual(await seen(path, forged), [own, null, null], path)
+    }
+    assert.match(own, /^[0-9a-f.:]+$/)
   })
 
   it('advertises HTTP/3', async () => {

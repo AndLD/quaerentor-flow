@@ -1,4 +1,4 @@
-import { BOT_LANGUAGE, LIBRARY_ORDER, type LibraryPage as LibraryAnswer } from '@quaerentor/contracts'
+import { offeredLanguages, LIBRARY_ORDER, type LibraryPage as LibraryAnswer } from '@quaerentor/contracts'
 import { SearchIcon } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { JSX, ReactNode } from 'react'
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { LOCALE_NAMES } from '@/i18n/locales'
 import { Link } from '@/i18n/navigation'
 import {
+  chosenCount,
   DEFAULT_ORDER,
   type LibraryState,
   LIBRARY_PARAM,
@@ -67,8 +68,16 @@ function SearchForm({ state }: { state: LibraryState }): JSX.Element {
   )
 }
 
-/** The filters and the order: each a row of choices. */
-function Filters({ answer, state }: { answer: LibraryAnswer; state: LibraryState }): JSX.Element {
+/** The filters and the order: each a row of choices. The group is named only where it stands alone (the sidebar): in the folded line the line itself names it. */
+function Filters({
+  answer,
+  state,
+  named
+}: {
+  answer: LibraryAnswer
+  state: LibraryState
+  named: boolean
+}): JSX.Element {
   const t = useTranslations('BotsLibrary')
   // A tag that was chosen stays on the list even when no bot of the search has it
   const tags = [
@@ -76,7 +85,11 @@ function Filters({ answer, state }: { answer: LibraryAnswer; state: LibraryState
     ...state.tags.filter((chosen) => !answer.tags.some(({ tag }) => tag === chosen)).map((tag) => ({ tag, count: 0 }))
   ]
   return (
-    <div className="flex flex-col gap-4" role="group" aria-label={t('filters.label')}>
+    <div
+      className="flex flex-col gap-4"
+      role={named ? 'group' : undefined}
+      aria-label={named ? t('filters.label') : undefined}
+    >
       <div className="flex flex-col gap-2">
         <h2 className="text-sm font-medium">{t('filters.order')}</h2>
         <div className="flex flex-wrap gap-2">
@@ -94,7 +107,7 @@ function Filters({ answer, state }: { answer: LibraryAnswer; state: LibraryState
             <Choice href={libraryHref(state, { language: undefined })} active={state.language === undefined}>
               {t('filters.anyLanguage')}
             </Choice>
-            {Object.values(BOT_LANGUAGE)
+            {offeredLanguages()
               .filter(
                 (language) =>
                   language === state.language || answer.languages.some((known) => known.language === language)
@@ -130,6 +143,40 @@ function Filters({ answer, state }: { answer: LibraryAnswer; state: LibraryState
   )
 }
 
+/**
+ * The filters beside the cards (I-215). From a wide tablet up they stand in a sidebar to the left, which stays in view while the cards scroll and
+ * scrolls by itself when its tags are many. Where there is no room for it they are one line, "Filters" with how many are chosen, over the cards,
+ * which opens the same choices and is folded at first: a native `details`, so that it works with no script, and a choice (a link that does not
+ * scroll) leaves it as the visitor had it. The two are the same choices in two places, one of them hidden by the width.
+ */
+function FilterSidebar({ answer, state }: { answer: LibraryAnswer; state: LibraryState }): JSX.Element {
+  const t = useTranslations('BotsLibrary')
+  const chosen = chosenCount(state)
+  return (
+    <aside aria-label={t('filters.label')} className="lg:sticky lg:top-4 lg:self-start">
+      <details className="rounded-lg border lg:hidden" data-testid="library-filters-folded">
+        <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2 font-medium">
+          {t('filters.label')}
+          {chosen > 0 && (
+            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-normal text-primary-foreground">
+              {t('filters.chosen', { count: chosen })}
+            </span>
+          )}
+        </summary>
+        <div className="max-h-[70dvh] overflow-y-auto border-t p-3">
+          <Filters answer={answer} state={state} named={false} />
+        </div>
+      </details>
+      <div
+        className="hidden lg:block lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:p-1"
+        data-testid="library-filters"
+      >
+        <Filters answer={answer} state={state} named />
+      </div>
+    </aside>
+  )
+}
+
 /** The way through the pages: the previous one and the next one, with where the visitor is. */
 function Pages({ answer, state }: { answer: LibraryAnswer; state: LibraryState }): JSX.Element | null {
   const t = useTranslations('BotsLibrary')
@@ -161,7 +208,8 @@ function Pages({ answer, state }: { answer: LibraryAnswer; state: LibraryState }
 }
 
 /**
- * The public page of the bots library (task 25.3): a search, the filters and the order, and the bots as a grid of cards, the promoted ones first.
+ * The public page of the bots library (task 25.3): a search over the whole width, the filters and the order in a sidebar to the left of the cards (I-215),
+ * and the bots as a grid of cards, the promoted ones first.
  * It is all links and one form that read the address, so that a choice can be shared and the way back keeps it. An empty library and a search with
  * no result say so and lead on.
  */
@@ -184,49 +232,55 @@ export function LibraryPage({
         <p className="max-w-prose text-muted-foreground">{t('lead')}</p>
       </header>
       <SearchForm state={state} />
-      <Filters answer={answer} state={state} />
-      {answer.total === 0 ? (
-        <section
-          className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6"
-          data-testid="library-empty"
-        >
-          <h2 className="text-lg font-semibold">{filtered ? t('none.title') : t('empty.title')}</h2>
-          <p className="text-muted-foreground">{filtered ? t('none.text') : t('empty.text')}</p>
-          <Button asChild variant={filtered ? 'outline' : 'default'}>
-            {filtered ? (
-              <Link href={libraryHref({ ...state, text: '', tags: [], language: undefined })}>{t('none.action')}</Link>
-            ) : (
-              <Link href="/app">{t('empty.action')}</Link>
-            )}
-          </Button>
-        </section>
-      ) : (
-        <>
-          <p className="text-sm text-muted-foreground" data-testid="library-count" role="status">
-            {t('found', { count: answer.total })}
-          </p>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {answer.cards.map((bot) => (
-              <li key={bot.id} className="min-w-0">
-                <BotCard
-                  bot={bot}
-                  likeAction={
-                    <LikeControl
-                      botId={bot.id}
-                      name={bot.name}
-                      likes={bot.likes}
-                      {...thumbOf(viewer, bot.id)}
-                      place={LIKE_PLACE.Card}
-                      next={libraryHref(state, { page: answer.page })}
+      <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+        <FilterSidebar answer={answer} state={state} />
+        <div className="flex min-w-0 flex-col gap-6">
+          {answer.total === 0 ? (
+            <section
+              className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-6"
+              data-testid="library-empty"
+            >
+              <h2 className="text-lg font-semibold">{filtered ? t('none.title') : t('empty.title')}</h2>
+              <p className="text-muted-foreground">{filtered ? t('none.text') : t('empty.text')}</p>
+              <Button asChild variant={filtered ? 'outline' : 'default'}>
+                {filtered ? (
+                  <Link href={libraryHref({ ...state, text: '', tags: [], language: undefined })}>
+                    {t('none.action')}
+                  </Link>
+                ) : (
+                  <Link href="/app">{t('empty.action')}</Link>
+                )}
+              </Button>
+            </section>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground" data-testid="library-count" role="status">
+                {t('found', { count: answer.total })}
+              </p>
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {answer.cards.map((bot) => (
+                  <li key={bot.id} className="min-w-0">
+                    <BotCard
+                      bot={bot}
+                      likeAction={
+                        <LikeControl
+                          botId={bot.id}
+                          name={bot.name}
+                          likes={bot.likes}
+                          {...thumbOf(viewer, bot.id)}
+                          place={LIKE_PLACE.Card}
+                          next={libraryHref(state, { page: answer.page })}
+                        />
+                      }
                     />
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-          <Pages answer={answer} state={state} />
-        </>
-      )}
+                  </li>
+                ))}
+              </ul>
+              <Pages answer={answer} state={state} />
+            </>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

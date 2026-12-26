@@ -6,14 +6,18 @@ export const NOTICE_TEXT_MAX = 500
 const noticeTextSchema = z.string().trim().min(1).max(NOTICE_TEXT_MAX)
 
 /**
- * A notice to every user (task 15.6), in Ukrainian and English, and in Russian when the admin writes it: each person reads the one of their own language, a person in Russian the Ukrainian one when there is no Russian (I-91). `id` is made by the page for the one
+ * A notice to every user (task 15.6), in Ukrainian and English, and in each other language when the admin writes it: each person reads the one of
+ * their own language, else the one that the order of the service gives (`textInLanguage`; I-91, 26.5). `id` is made by the page for the one
  * notice it confirmed, so that the same notice sent again (a double press, a retry) reaches nobody twice.
  */
 export const sendNoticeSchema = z.strictObject({
   id: z.uuid(),
   uk: noticeTextSchema,
   en: noticeTextSchema,
-  ru: noticeTextSchema.optional()
+  ru: noticeTextSchema.optional(),
+  fr: noticeTextSchema.optional(),
+  de: noticeTextSchema.optional(),
+  pl: noticeTextSchema.optional()
 })
 export type SendNotice = z.infer<typeof sendNoticeSchema>
 
