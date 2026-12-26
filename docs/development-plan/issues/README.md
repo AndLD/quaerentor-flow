@@ -38,4 +38,5 @@ the `Reported:` line of the issue that holds it.
 | [I-209](./I-209.md) | The run history of a public bot goes empty after 40 runs with settings that are not published | Unclassified | C2 | 2 | ⬜ | — |
 | [I-210](./I-210.md) | A source marked private leaves the update that waits for a review, so that its approval does not publish it | Unclassified | C2 | 3 | ⬜ | — |
 | [I-211](./I-211.md) | One update waits for a review at a time: the button is locked until the admin decides or the user takes the update back, and automatic updates need no review | Unclassified | C3 | 5 | ⬜ | — |
+| [I-213](./I-213.md) | An admin's decision on a source of the library does not undo the mark "private" that its user sets at the same moment | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
