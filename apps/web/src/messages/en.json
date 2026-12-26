@@ -4502,7 +4502,7 @@
       "withMedia": "With a {kind, select, photo {photo} video {video} other {picture}}",
       "sources": "Sources",
       "sourcesNone": "No source of the library of sources is shown.",
-      "sourcesMore": "show the rest of the sources",
+      "sourcesMore": "+ {count} more {count, plural, one {source} other {sources}}",
       "sourcesFewer": "Show fewer",
       "kind": {
         "feed": "Feed",

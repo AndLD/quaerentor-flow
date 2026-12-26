@@ -8,7 +8,7 @@ import { createApiClient } from '@/lib/api/client'
 
 /**
  * A bot as everyone would read it in the bots library (task 25.10), for the admin who decides whether it is public: the same page, from the same
- * public view as the cabinet's preview, read when the admin opens it. Nothing in it can be pressed.
+ * public view as the cabinet's preview, read when the admin opens it. It has no action of a person (no thumb, no copy, no report), and its folds open as the public page's do, the list of the sources too.
  */
 export function LibraryBotPreview({ botId }: { botId: string }): JSX.Element {
   const t = useTranslations('AdminBotsLibrary.preview')
@@ -52,14 +52,8 @@ export function LibraryBotPreview({ botId }: { botId: string }): JSX.Element {
         </p>
       )}
       {read !== null && read !== 'failed' && (
-        <div inert className="min-w-0 pt-3">
-          <PublicBotView
-            bot={read.bot}
-            runs={read.runs.runs}
-            historyHidden={read.runs.hidden}
-            sourcesOpen
-            titleAs="h4"
-          />
+        <div className="min-w-0 pt-3">
+          <PublicBotView bot={read.bot} runs={read.runs.runs} historyHidden={read.runs.hidden} titleAs="h4" />
         </div>
       )}
     </details>

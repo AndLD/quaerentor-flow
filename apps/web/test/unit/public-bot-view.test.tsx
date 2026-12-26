@@ -536,13 +536,13 @@ describe('the whole configuration of a public bot (I-193)', () => {
       expect(screen.queryAllByText(/^Source \d$/)).toHaveLength(count)
     })
 
-    it('shows the first three and the rest behind an underlined "+ 1" for four sources', () => {
+    it('shows the first three and the rest behind the underlined "+ 1 more source" for four sources', () => {
       renderIn('en', <PublicBotView bot={withSources(4)} runs={[]} />)
 
       const more = screen.getByTestId('public-sources-more')
       expect(more.tagName).toBe('DETAILS')
       expect(more).not.toHaveAttribute('open')
-      const toggle = within(more).getByText(/^\+ 1/)
+      const toggle = within(more).getByText('+ 1 more source')
       expect(toggle.closest('summary')).toHaveClass('underline', 'cursor-pointer')
       // The hidden one is in the page, for a search engine and a browser with no script
       expect(within(more).getByText('Source 4')).toBeInTheDocument()
@@ -550,12 +550,11 @@ describe('the whole configuration of a public bot (I-193)', () => {
       expect(within(more).queryByText('Source 3')).not.toBeInTheDocument()
     })
 
-    it('counts the hidden ones, says what the text does to a screen reader, and offers "Show fewer" in its place once opened', () => {
+    it('counts the hidden ones in words, and offers "Show fewer" in its place once opened', () => {
       renderIn('en', <PublicBotView bot={withSources(12)} runs={[]} />)
 
       const more = screen.getByTestId('public-sources-more')
-      const summary = within(more).getByText(/^\+ 9/).closest('summary')
-      expect(summary).toHaveTextContent('+ 9: show the rest of the sources')
+      const summary = within(more).getByText('+ 9 more sources').closest('summary')
       expect(within(more).getAllByText(/^Source \d+$/)).toHaveLength(9)
       expect(within(summary as HTMLElement).getByText('Show fewer')).toBeInTheDocument()
       // The press is the browser's own: the same text, below the list, closes it
@@ -563,11 +562,18 @@ describe('the whole configuration of a public bot (I-193)', () => {
       expect(more).toHaveAttribute('open')
     })
 
-    it('shows the whole list, with no fold, where an update is reviewed', () => {
-      renderIn('en', <PublicBotView bot={withSources(12)} runs={[]} sourcesOpen />)
+    it.each([
+      ['uk', 4, '+ ще 1 джерело'],
+      ['uk', 6, '+ ще 3 джерела'],
+      ['uk', 12, '+ ще 9 джерел'],
+      ['ru', 4, '+ ещё 1 источник'],
+      ['ru', 6, '+ ещё 3 источника'],
+      ['ru', 12, '+ ещё 9 источников'],
+      ['ru', 24, '+ ещё 21 источник']
+    ] as const)('says it in the plural forms of %s: %i sources, %s', (locale, count, text) => {
+      renderIn(locale, <PublicBotView bot={withSources(count)} runs={[]} />)
 
-      expect(screen.queryByTestId('public-sources-more')).not.toBeInTheDocument()
-      expect(screen.getAllByText(/^Source \d+$/)).toHaveLength(12)
+      expect(within(screen.getByTestId('public-sources-more')).getByText(text)).toBeInTheDocument()
     })
   })
 })
