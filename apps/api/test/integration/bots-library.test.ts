@@ -734,7 +734,7 @@ describe("the API's bots library (task 25.1)", () => {
       for (const body of [
         { page: 0 },
         { order: 'random' },
-        { language: 'de' },
+        { language: 'ja' },
         { text: 'x'.repeat(101) },
         { extra: 1 }
       ]) {
