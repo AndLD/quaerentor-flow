@@ -1,7 +1,8 @@
-import type { BotLanguage, SiteQuestion, SiteTestimonial } from '@quaerentor/contracts'
+import type { AdminIntroVideos, BotLanguage, IntroVideo, SiteQuestion, SiteTestimonial } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { LegalPanel } from '../../src/components/admin/legal/legal-panel'
 import { NoticePanel } from '../../src/components/admin/notice-panel'
+import { IntroVideosEditor } from '../../src/components/admin/website/intro-videos-editor'
 import { QuestionsEditor } from '../../src/components/admin/website/questions-editor'
 import { TestimonialsEditor } from '../../src/components/admin/website/testimonials-editor'
 import { type TextSection, TextsEditor, textsToSend } from '../../src/components/admin/website/texts-editor'
@@ -33,7 +34,7 @@ beforeEach(() => {
 })
 
 const tab = (name: string): HTMLElement => screen.getByRole('tab', { name: new RegExp(`^${name}`) })
-const tabNames = (): string[] => screen.getAllByRole('tab').map((each) => (each.textContent ?? '').trim())
+const tabNames = (): string[] => screen.getAllByRole('tab').map((each) => each.textContent.trim())
 
 describe('the tabs of the languages of an editor (26.5)', () => {
   it('has a tab for each language offered, and says which is empty and which is optional', () => {
@@ -341,5 +342,53 @@ describe('the legal versions in six languages', () => {
     expect(await within(form).findByRole('alert')).toHaveTextContent('must begin with a “## ” heading')
     expect(within(form).getByRole('tab', { name: /^Polski/ })).toHaveAttribute('aria-selected', 'true')
     expect(asked).toHaveLength(0)
+  })
+})
+
+describe('the intro video in six languages (I-166, 26.5)', () => {
+  const kept: IntroVideo = {
+    id: '00000000-0000-4000-8000-000000000001',
+    name: 'Launch',
+    video: 'site-videos/00000000-0000-4000-8000-0000000000aa.mp4',
+    seconds: 42,
+    poster: 'site-videos/00000000-0000-4000-8000-0000000000bb.jpg',
+    subtitles: {},
+    languages: ['uk', 'fr'],
+    type: 'video/mp4',
+    bytes: 1024
+  }
+  const list = (video: IntroVideo): AdminIntroVideos => ({ keeps: true, revision: 1, change: null, videos: [video] })
+
+  it('offers a checkbox for each language, and saves the ones that are ticked in the order of the list', async () => {
+    const asked = stubApi({ [`PUT /api/admin/site-content/videos/${kept.id}`]: () => json(list(kept)) })
+    renderIn('en', <IntroVideosEditor initial={list(kept)} />)
+    const card = screen.getByRole('form', { name: 'Launch' })
+
+    expect(within(card).getAllByRole('checkbox')).toHaveLength(6)
+    expect(within(card).getByRole('checkbox', { name: 'Français' })).toBeChecked()
+    fireEvent.click(within(card).getByRole('checkbox', { name: 'Polski' }))
+    fireEvent.click(within(card).getByRole('checkbox', { name: 'English' }))
+    fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(asked.length).toBeGreaterThan(0)
+    })
+    expect((asked[0]?.body as { languages: string[] }).languages).toEqual(['uk', 'en', 'fr', 'pl'])
+  })
+
+  it('offers three while the others are hidden, and a save keeps a language that was stored in a hidden one', async () => {
+    offered = THREE
+    const asked = stubApi({ [`PUT /api/admin/site-content/videos/${kept.id}`]: () => json(list(kept)) })
+    renderIn('en', <IntroVideosEditor initial={list(kept)} />)
+    const card = screen.getByRole('form', { name: 'Launch' })
+
+    expect(within(card).getAllByRole('checkbox')).toHaveLength(3)
+    fireEvent.click(within(card).getByRole('checkbox', { name: 'English' }))
+    fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(asked.length).toBeGreaterThan(0)
+    })
+    expect((asked[0]?.body as { languages: string[] }).languages).toEqual(['uk', 'en', 'fr'])
   })
 })

@@ -352,7 +352,7 @@ export const API_ROUTES = {
     path: '/admin/site-content/texts/{scope}',
     operationId: 'saveSiteTexts',
     summary:
-      'Replaces the texts of a group (landing or social-project) with the ones sent, by message key, each in one or both languages; a text left out shows the shipped one, at once and with no deployment; content.manage; 404 for a group that is not one, 422 for a key that is not of the group',
+      'Replaces the texts of a group (landing or social-project) with the ones sent, by message key, each in one or more of the six languages (uk, en, ru, fr, de, pl); a text left out shows the shipped one, at once and with no deployment; content.manage; 404 for a group that is not one, 422 for a key that is not of the group',
     body: saveSiteTextsSchema,
     response: siteChangeSchema
   },
@@ -497,7 +497,7 @@ export const API_ROUTES = {
     path: '/legal/{document}',
     operationId: 'getLegalPage',
     summary:
-      'The version in force of a legal page (terms, privacy or cookies), with its text in both languages; no text for the first version, which is the website’s content file; 404 for another page',
+      'The version in force of a legal page (terms, privacy or cookies), with its text in each language that has one (Ukrainian and English always, the others where an admin wrote them); no text for the first version, which is the website’s content file; 404 for another page',
     response: legalPageSchema
   },
   signUp: {
@@ -2166,7 +2166,7 @@ export const API_ROUTES = {
     path: '/admin/legal/{document}',
     operationId: 'publishLegalVersion',
     summary:
-      'Publishes a new version of a legal page, with its texts in both languages, the summary of what changed and the time it takes effect (now when none); users are asked to accept it from then; legal.manage; 404 for another page; 409 when the time is not after the newest version; 422 for a time more than 90 days ahead',
+      'Publishes a new version of a legal page, with its texts in Ukrainian and English and in each other language of the website that the admin wrote, the summary of what changed (the same languages) and the time it takes effect (now when none); users are asked to accept it from then; legal.manage; 404 for another page; 409 when the time is not after the newest version; 422 for a time more than 90 days ahead',
     body: publishLegalSchema,
     response: legalPublishedSchema
   },

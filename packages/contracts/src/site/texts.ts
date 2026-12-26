@@ -63,7 +63,7 @@ export const siteTextSchema = z
     de: messageText.optional(),
     pl: messageText.optional()
   })
-  .refine((text) => Object.values(text).some((set) => set !== undefined), 'must set a language')
+  .refine((text) => Object.keys(text).length > 0, 'must set a language')
 
 /** The texts an admin set, by message key; a key that is not here shows the shipped text. */
 export const siteTextsSchema = z.record(siteTextKeySchema, siteTextSchema)

@@ -198,7 +198,7 @@ describe('the page of the legal pages in the admin area (task 14.11)', () => {
 
     openTab(form, 'English')
     expect(within(form).getByLabelText('Title')).toHaveValue(first.title)
-    expect((within(form).getByLabelText('Sections') as HTMLTextAreaElement).value.startsWith('## ')).toBe(true)
+    expect(within(form).getByLabelText<HTMLTextAreaElement>('Sections').value.startsWith('## ')).toBe(true)
 
     fireEvent.change(within(form).getByLabelText('Title'), { target: { value: 'Privacy policy, revised' } })
     fireEvent.change(within(form).getByLabelText('What changed, in English'), { target: { value: 'Changed' } })

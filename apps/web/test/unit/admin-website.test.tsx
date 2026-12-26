@@ -286,7 +286,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
       ['text-0-uk', 'Добре'],
       ['text-0-en', 'Good']
     ] as const) {
-      fireEvent.change(fieldOf(form, name) as Element, { target: { value } })
+      fireEvent.change(fieldOf(form, name), { target: { value } })
     }
     fireEvent.change(form.querySelector('[name="photo-0"]') as Element, {
       target: { files: [new File(['x'], 'me.png', { type: 'image/png' })] }
@@ -355,7 +355,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     const form = screen.getByRole('form', { name: 'Questions and answers' })
 
     for (const name of ['question-0-uk', 'answer-0-uk', 'answer-0-en']) {
-      fireEvent.change(fieldOf(form, name) as Element, { target: { value: `New ${name}` } })
+      fireEvent.change(fieldOf(form, name), { target: { value: `New ${name}` } })
     }
     fireEvent.click(within(form).getByRole('button', { name: 'Move question 1 down' }))
     fireEvent.click(within(form).getByRole('button', { name: 'Save the questions' }))
@@ -379,8 +379,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     }
     const toggles = (form: HTMLElement, expanded: boolean): HTMLElement[] =>
       within(form).queryAllByRole('button', { expanded })
-    const answerOf = (form: HTMLElement, index: number): HTMLElement =>
-      fieldOf(form, `answer-${String(index)}-en`) as HTMLElement
+    const answerOf = (form: HTMLElement, index: number): HTMLElement => fieldOf(form, `answer-${String(index)}-en`)
 
     it('opens every page with all of them folded, named by the number and the question, and opens and folds each by its own button', async () => {
       const form = await questions(['First?', 'Second?', 'Third?'])
@@ -524,9 +523,9 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     const form = screen.getByRole('form', { name: 'Testimonials' })
 
     fireEvent.click(within(form).getByRole('button', { name: 'Move testimonial 2 up' }))
-    expect(fieldOf(form, 'name-0-en')?.value).toBe('C')
+    expect(fieldOf(form, 'name-0-en').value).toBe('C')
     fireEvent.click(within(form).getByRole('button', { name: 'Move testimonial 1 down' }))
-    expect(fieldOf(form, 'name-0-en')?.value).toBe('A')
+    expect(fieldOf(form, 'name-0-en').value).toBe('A')
 
     const { NotAnImage } = jest.requireMock<{ NotAnImage: new () => Error }>('../../src/lib/avatar/avatar-image')
     mockImage.mockRejectedValueOnce(new NotAnImage())
@@ -560,7 +559,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     const form = screen.getByRole('form', { name: 'Testimonials' })
 
     expect(within(form).getByText('Change the photo of testimonial 1')).toBeInTheDocument()
-    fireEvent.change(fieldOf(form, 'name-0-uk') as Element, { target: { value: 'Інша' } })
+    fireEvent.change(fieldOf(form, 'name-0-uk'), { target: { value: 'Інша' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Save the testimonials' }))
 
     await waitFor(() => {
@@ -594,8 +593,8 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     })
     const form = screen.getByRole('form', { name: 'Texts of the landing page' })
 
-    expect(fieldOf(form, 'Landing.how.title.uk')?.value).toBe('Тільки українською')
-    expect(fieldOf(form, 'Landing.how.title.en')?.value).toBe(messages.en.Landing.how.title)
+    expect(fieldOf(form, 'Landing.how.title.uk').value).toBe('Тільки українською')
+    expect(fieldOf(form, 'Landing.how.title.en').value).toBe(messages.en.Landing.how.title)
   })
 
   it('sends nothing for a text whose field the editor does not hold', () => {
