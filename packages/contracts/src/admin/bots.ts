@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { botSchema } from '../bots/bot.js'
 import { botVersionDetailSchema, botVersionPageSchema, botVersionSummarySchema } from '../bots/bot-history.js'
-import { botConfigurationSchema } from '../bots/bot-configuration.js'
+import { reviewRulesSchema } from '../bots/bot-configuration.js'
 import { DELIVERY_STATE, RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel/terms'
 
 // Every bot in the admin area (task 13.4): the list with a search, a bot's page read-only, and its pause, resume and run now.
@@ -38,12 +38,34 @@ export const adminBotListSchema = z.object({
   next: adminBotCursorSchema.nullable()
 })
 
-/** A bot's page: the bot and its newest configuration, read-only (the tokens are never part of it). */
-export const adminBotDetailSchema = z.object({ bot: adminBotSchema, configuration: botConfigurationSchema })
+/**
+ * What an admin's page of a bot shows of its newest configuration (I-216), field by field and nothing else: no address of a source, no search
+ * query, no note to the model and no data request of the user (the tokens never are). A field that joins the configuration later is not sent
+ * until it is named here; the schema is strict, so that the module cannot hand it the configuration as it is.
+ */
+export const adminBotConfigurationSchema = z.strictObject({
+  /** The names of the topics, and the item limit of each that has one. */
+  topics: z.array(z.strictObject({ name: z.string(), itemLimit: z.int().positive().optional() })),
+  tags: z.array(z.string()),
+  /** The channel of each destination. */
+  channels: z.array(z.string()),
+  /** The most items one post lists. */
+  itemLimit: z.int().positive(),
+  schedule: z.strictObject({ times: z.array(z.string()) }),
+  timeZone: z.string(),
+  reviewBeforePublishing: z.boolean(),
+  reviewRules: reviewRulesSchema,
+  /** How many fixed items the topics hold in all: their requests and queries are not shown. */
+  fixedItems: z.int().nonnegative()
+})
+
+/** A bot's page: the bot and what its newest configuration shows, read-only. */
+export const adminBotDetailSchema = z.strictObject({ bot: adminBotSchema, configuration: adminBotConfigurationSchema })
 
 export type AdminBotSearch = z.infer<typeof adminBotSearchSchema>
 export type AdminBot = z.infer<typeof adminBotSchema>
 export type AdminBotList = z.infer<typeof adminBotListSchema>
+export type AdminBotConfiguration = z.infer<typeof adminBotConfigurationSchema>
 export type AdminBotDetail = z.infer<typeof adminBotDetailSchema>
 
 /** How long an admin has to confirm a run that was shown to them for clearing, in minutes. */
