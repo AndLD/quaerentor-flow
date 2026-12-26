@@ -1,1 +1,1827 @@
-{}
+{
+  "Common": {
+    "appName": "Quaerentor Flow",
+    "languageSwitch": "Langue",
+    "menu": "Menu",
+    "holdsOpenPage": "Contient la page ouverte",
+    "close": "Fermer",
+    "home": "Aller à la page d’accueil",
+    "skipToContent": "Aller au contenu",
+    "signOut": "Se déconnecter",
+    "account": "Compte",
+    "cabinet": "Espace personnel",
+    "adminArea": "Espace d’administration",
+    "settings": "Paramètres",
+    "security": "Sécurité",
+    "leave": {
+      "message": "Abandonner ce que vous avez saisi ?",
+      "discard": "Abandonner",
+      "keep": "Continuer la modification"
+    }
+  },
+  "Site": {
+    "cabinet": "Espace personnel",
+    "title": "Ce que vous suivez vient à vous",
+    "lead": "Quaerentor Flow cherche ce que demandent vos sujets, rédige les publications et les diffuse dans vos canaux.",
+    "footer": "Quaerentor Flow"
+  },
+  "Landing": {
+    "join": {
+      "open": "Créer un compte",
+      "waiting": "Rejoindre la liste d’attente",
+      "waitingNote": "Créez votre compte dès maintenant. Les personnes sont admises à tour de rôle, la plus ancienne attente d’abord, et vous voyez où vous en êtes à chaque connexion."
+    },
+    "intro": {
+      "caption": "La vidéo de présentation arrive bientôt.",
+      "play": "Lire la vidéo"
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "describe": {
+        "title": "Dites ce que vous suivez",
+        "text": "Écrivez les sujets et les questions que vous voulez voir couverts, et où chercher : les flux et les sites en lesquels vous avez confiance."
+      },
+      "search": {
+        "title": "Le bot cherche selon un calendrier",
+        "text": "Aux heures que vous choisissez, il trouve des éléments récents, les lit et ne garde que ce qui correspond."
+      },
+      "publish": {
+        "title": "Une publication part dans votre canal",
+        "text": "Il rédige un résumé regroupé par sujet, selon votre modèle et dans votre langue, et le publie dans votre canal Telegram."
+      }
+    },
+    "examples": {
+      "title": "Un seul service, tous les sujets",
+      "lead": "Un bot rassemble tout ce que décrivent ses sujets.",
+      "news": {
+        "title": "Actualités",
+        "text": "Ce qui s’est passé dans votre domaine ce matin, avec un lien vers chaque source.",
+        "idea": "Actualités technologiques : ce qui s’est passé dans l’IA, les appareils et la sécurité, avec un lien vers chaque source"
+      },
+      "prices": {
+        "title": "Prix",
+        "text": "Un changement dans ce que vous achetez, louez ou regardez, repéré et listé dès qu’il apparaît.",
+        "idea": "Prix du matériel informatique : cartes graphiques, mémoire et ordinateurs portables, au fil de leurs variations"
+      },
+      "tickets": {
+        "title": "Billets",
+        "text": "Les événements et les places qui s’ouvrent pour les lieux et les dates qui vous intéressent.",
+        "idea": "Billets de concert : nouvelles tournées, préventes et dates d’ouverture de la billetterie"
+      },
+      "botsTitle": "Bots créés par des utilisateurs",
+      "samplesTitle": "Exemples",
+      "allBots": "Voir tous les bots de la bibliothèque",
+      "madeAt": "Une publication faite par une exécution d’un bot le {date}, telle que Telegram l’affiche. Les sources sont liées.",
+      "make": "En faire un semblable"
+    },
+    "features": {
+      "title": "Ce que vous obtenez",
+      "topics": {
+        "title": "Sujets et requêtes",
+        "text": "Décrivez chaque sujet et ce qu’il demande ; le bot cherche exactement cela."
+      },
+      "sources": {
+        "title": "Des sources de votre choix",
+        "text": "Ajoutez vos propres flux et sites, ou prenez-les dans la bibliothèque que le service partage."
+      },
+      "schedule": {
+        "title": "Votre planification",
+        "text": "Choisissez les jours et les heures ; une exécution ne prend jamais deux fois le même élément."
+      },
+      "channels": {
+        "title": "Vos canaux",
+        "text": "Les publications vont dans votre propre canal Telegram, selon le modèle que vous écrivez."
+      },
+      "review": {
+        "title": "Un coup d’œil avant la diffusion",
+        "text": "Retenez une publication jusqu’à votre accord avant qu’elle ne soit publiée."
+      },
+      "keys": {
+        "title": "Vos propres clés",
+        "text": "La recherche et le modèle de langage fonctionnent avec les clés que vous apportez et conservez."
+      }
+    },
+    "testimonials": {
+      "title": "Ce que disent les gens",
+      "previous": "Témoignage précédent",
+      "next": "Témoignage suivant",
+      "slider": "Témoignages"
+    },
+    "plans": {
+      "title": "Formules",
+      "lead": "Commencez gratuitement ; plus de bots et de sujets arrivent avec les autres formules, à l’ouverture des paiements.",
+      "free": {
+        "title": "Gratuite",
+        "text": "Un bot à vous, pour voir ce que le service fait pour vous."
+      },
+      "plus": {
+        "title": "Plus",
+        "text": "Plus de bots, plus de sujets et d’éléments conservés, et des publications qui restent plus longtemps."
+      },
+      "pro": {
+        "title": "Pro",
+        "text": "Les plus grandes limites des formules payantes."
+      },
+      "custom": {
+        "title": "Contacter l’équipe commerciale",
+        "text": "Une formule convenue selon vos besoins."
+      },
+      "seeAll": "Voir les formules et leurs limites"
+    },
+    "questions": {
+      "title": "Questions et réponses",
+      "what": {
+        "question": "Qu’est-ce que Quaerentor Flow ?",
+        "answer": "Un service qui cherche ce que demandent vos sujets, en rédige un résumé et le publie dans vos canaux selon un calendrier."
+      },
+      "cost": {
+        "question": "Combien ça coûte ?",
+        "answer": "Vous pouvez commencer avec la formule gratuite. Les formules payantes arrivent à l’ouverture des paiements."
+      },
+      "keys": {
+        "question": "Faut-il mes propres clés ?",
+        "answer": "Oui : la recherche et le modèle de langage fonctionnent avec les clés que vous apportez. Le guide de l’espace personnel explique comment les obtenir."
+      },
+      "channels": {
+        "question": "Où les publications sont-elles diffusées ?",
+        "answer": "Dans vos canaux Telegram, que vous reliez à un bot."
+      },
+      "control": {
+        "question": "Puis-je vérifier une publication avant sa diffusion ?",
+        "answer": "Oui. Un bot peut retenir chaque publication pour votre accord, et vous pouvez d’abord envoyer une publication d’essai."
+      }
+    },
+    "more": {
+      "title": "En savoir plus",
+      "docs": {
+        "title": "Documentation",
+        "text": "Comment configurer un bot, ses critères, son modèle et ses canaux."
+      },
+      "social": {
+        "title": "Le projet social",
+        "text": "Comment le service aide un projet social avec ses services."
+      },
+      "library": {
+        "title": "Bibliothèque de bots",
+        "text": "Des bots que d’autres personnes ont créés et partagés : trouvez-en un qui vous convient et copiez-le."
+      }
+    }
+  },
+  "Cabinet": {
+    "title": "Espace personnel",
+    "overview": "Vue d’ensemble",
+    "bots": "Bots",
+    "keys": {
+      "title": "Vos clés d’API",
+      "lead": "Vos bots cherchent et rédigent avec vos propres clés auprès des fournisseurs.",
+      "leadService": "Vos bots fonctionnent avec les clés du service : vous n’avez besoin d’aucune clé personnelle.",
+      "open": "Gérer vos clés"
+    },
+    "botsCard": {
+      "title": "Vos bots",
+      "none": "Vous n’avez pas encore de bot.",
+      "make": "Créer le premier bot",
+      "all": "Tous les bots ({total})"
+    }
+  },
+  "Limits": {
+    "title": "Votre formule : {plan}",
+    "runsHint": "Les exécutions planifiées, celles que vous lancez et les aperçus de tous vos bots sont comptés sur les dernières 24 heures.",
+    "runsLeft": "Exécutions restantes",
+    "bots": "Bots",
+    "of": "{value} sur {limit}",
+    "plans": {
+      "free": "Gratuite"
+    },
+    "unlimited": "Sans limite",
+    "ofUnlimited": "{value}, sans limite"
+  },
+  "Admin": {
+    "title": "Espace d’administration",
+    "overview": "Vue d’ensemble",
+    "groups": {
+      "users": "Utilisateurs et accès",
+      "bots": "Bots et leurs exécutions",
+      "search": "Recherche et sources",
+      "service": "Le service",
+      "website": "Contenu du site"
+    },
+    "empty": "L’état du service apparaîtra ici.",
+    "roles": "Rôles",
+    "admins": "Administrateurs",
+    "users": "Utilisateurs",
+    "deletions": "Suppressions",
+    "closed": {
+      "title": "L’espace d’administration est fermé",
+      "noAuthenticator": "Votre compte n’a pas d’application d’authentification. Activez-en une dans les paramètres de sécurité, puis reconnectez-vous avec votre mot de passe et son code.",
+      "withoutCode": "Cette session a été ouverte sans le code de votre application d’authentification, donc l’espace d’administration lui est fermé. Déconnectez-vous, puis reconnectez-vous avec votre e-mail, votre mot de passe et le code de l’application.",
+      "signInAgain": "Se déconnecter puis se reconnecter",
+      "noPassword": "Votre compte se connecte uniquement avec Google, ce qui n’ouvre pas cet espace. Créez un premier mot de passe dans les paramètres de sécurité, activez une application d’authentification, puis connectez-vous avec les deux.",
+      "securityLink": "Ouvrir les paramètres de sécurité"
+    },
+    "rolesPage": {
+      "title": "Rôles",
+      "lead": "Un rôle est un ensemble d’autorisations du catalogue. Une personne peut avoir plusieurs rôles et obtient ce que chacun d’eux donne."
+    },
+    "adminsPage": {
+      "title": "Administrateurs",
+      "lead": "Un administrateur est un utilisateur inscrit qui a un rôle. Trouvez un utilisateur par son e-mail pour lui donner ou lui retirer des rôles. Le premier super-administrateur est créé sur le serveur, pas ici."
+    },
+    "usersPage": {
+      "title": "Utilisateurs",
+      "lead": "Toutes les personnes inscrites, les plus récentes d’abord. Cherchez par e-mail, nom ou identifiant, et ouvrez un utilisateur pour voir ses bots et son usage, le bloquer ou relever ses limites."
+    },
+    "signup": "Inscription",
+    "visibility": "Visibilité des pages",
+    "contentPage": {
+      "title": "Visibilité des pages",
+      "lead": "Quelles pages publiques et quelles sections du site sont visibles de tous. Ce qui est masqué n’existe pas pour un visiteur : sa page est introuvable et rien ne la mentionne. Seuls les administrateurs autorisés à prévisualiser la voient, sous un avertissement."
+    },
+    "maintenance": "Maintenance",
+    "maintenancePage": {
+      "title": "Mode maintenance",
+      "lead": "Lancez une maintenance tout de suite, ou annoncez-en une pour une date. Tant qu’elle est active, chaque page du site affiche la page de maintenance et l’API refuse les modifications ; l’espace d’administration et la connexion restent ouverts. Les utilisateurs sont prévenus quand elle est annoncée, commence, se termine ou est annulée."
+    },
+    "signupPage": {
+      "title": "Inscription",
+      "lead": "Qui peut s’inscrire : les trois commutateurs, et les personnes en attente. Une approbation fait entrer une personne au-delà du plafond."
+    },
+    "bots": "Bots",
+    "botsPage": {
+      "title": "Bots",
+      "lead": "Tous les bots de tous les utilisateurs, les plus récents d’abord. Cherchez par nom du bot, e-mail de son propriétaire ou identifiant, et ouvrez un bot pour voir sa configuration, le suspendre ou le reprendre, le lancer maintenant et lire ses exécutions."
+    },
+    "audit": "Journal d’audit",
+    "auditPage": {
+      "title": "Journal d’audit",
+      "lead": "Quel administrateur a fait quoi, sur quel objet, et quand. Les entrées ne sont jamais supprimées."
+    },
+    "posts": "Publications",
+    "postsPage": {
+      "title": "Publications",
+      "lead": "Les publications de tous les bots : combien par période et par canal, les plus récentes, leur retrait et leur renvoi."
+    },
+    "dashboard": "Tableau de bord",
+    "dashboardPage": {
+      "title": "Tableau de bord",
+      "lead": "Si le service va bien : ses services, les exécutions et les échecs du jour, les files avec leurs tâches en échec, et l’usage de ses ressources."
+    },
+    "queues": "Files d’attente",
+    "queuesPage": {
+      "title": "Files d’attente",
+      "lead": "Chaque file du service avec ce qu’elle contient et le nombre d’exécuteurs qui la traitent, et toutes les tâches définitivement en échec, à relancer ou à abandonner. Le tableau de bord n’en montre que les plus récentes."
+    },
+    "runners": "Groupes d’exécuteurs",
+    "runnersPage": {
+      "title": "Groupes d’exécuteurs",
+      "lead": "Quel groupe d’exécuteurs prend quels bots, si un exécuteur traite ses exécutions, et ce que contiennent ses files. Déplacez un bot vers un autre groupe pour que d’autres exécuteurs prennent ses exécutions à partir de ce moment."
+    },
+    "notices": "Avis",
+    "noticesPage": {
+      "title": "Avis",
+      "lead": "Envoyez un avis à chaque utilisateur : un texte dans chaque langue, affiché dans la liste de la cloche et envoyé par e-mail selon le choix de chacun dans ses paramètres. Vous le voyez tel qu’il sera lu avant l’envoi."
+    },
+    "emails": "E-mails",
+    "emailsPage": {
+      "title": "E-mails",
+      "lead": "Les e-mails envoyés par le service, les plus récents d’abord, et ce qu’il en est advenu : remis, rejetés ou signalés comme indésirables. Le journal ne contient ni adresse ni texte."
+    },
+    "analytics": "Statistiques d’audience",
+    "analyticsPage": {
+      "title": "Statistiques d’audience",
+      "lead": "Comment le site est utilisé, d’après Umami : les pages que les visiteurs ouvrent et jusqu’où va l’inscription. L’espace personnel et l’espace d’administration ne sont pas mesurés.",
+      "statistics": "Statistiques",
+      "measured": "Les pages publiques sont mesurées pour les visiteurs qui ont autorisé les statistiques dans l’information sur les cookies. Umami ne dépose aucun cookie.",
+      "open": "Ouvrir les statistiques dans Umami",
+      "notSet": "Umami n’est pas configuré : le site ne mesure rien et n’affiche aucune information sur les cookies. Le propriétaire définit l’identifiant du site (UMAMI_WEBSITE_ID).",
+      "events": "Événements du parcours d’inscription",
+      "event": {
+        "sign-up-submitted": "Un visiteur a envoyé le formulaire d’inscription.",
+        "email-confirmed": "Un visiteur a confirmé son e-mail avec le code.",
+        "signed-in": "Une personne s’est connectée avec son e-mail et son mot de passe."
+      }
+    },
+    "dataRequests": "Demandes de données",
+    "dataRequestsPage": {
+      "title": "Demandes de données",
+      "lead": "Les domaines extérieurs que les demandes de données des utilisateurs appellent, comment se sont passés leurs appels, et la liste de blocage des domaines qu’aucune demande ne peut atteindre."
+    },
+    "search": "Recherche",
+    "searchPage": {
+      "title": "La recherche",
+      "lead": "Les médias de la bibliothèque : les sites que les exécutions de chaque bot trouvent et lisent. Activez ou désactivez-en un, donnez à un média le flux que ses exécutions lisent, retirez-le, ou demandez une recherche à son sujet. Les sources propres à un bot s’activent sur sa page."
+    },
+    "botsLibrary": "Bibliothèque de bots",
+    "botsLibraryPage": {
+      "title": "Bibliothèque de bots",
+      "lead": "L’étagère publique des bots, pas la bibliothèque de sources : les bots publiés par les utilisateurs, avec leurs propriétaires (que le public ne voit jamais), leurs mentions « j’aime » et leurs copies. Bloquez un bot, mettez-le en avant, marquez-le pour la page d’accueil. Le droit d’un utilisateur de publier se règle sur sa page."
+    },
+    "library": "Bibliothèque de sources",
+    "libraryPage": {
+      "title": "Bibliothèque de sources",
+      "lead": "Les sources, les flux et les médias que les bots utilisent, chacun avec ses étiquettes. Approuvez ce qu’un utilisateur a ajouté pour que ce soit proposé à chaque bot, ou rejetez-le ; corrigez un nom, une adresse et les étiquettes ; et voyez les flux qui ont cessé de répondre."
+    },
+    "defaults": "Valeurs par défaut",
+    "defaultsPage": {
+      "title": "Valeurs par défaut du service",
+      "lead": "Ce par quoi démarre un nouveau bot et ce que donne chaque formule, modifiés sans déploiement. Une modification touche les bots créés et les limites comptées à partir de maintenant, et ne change aucun bot existant.",
+      "reviewBefore": "Le fait qu’un bot soit relu avant d’apparaître dans la bibliothèque de bots ne se règle pas ici, mais à côté de la liste qu’il remplit :",
+      "reviewLink": "la relecture de la bibliothèque de bots"
+    },
+    "website": "Textes du site",
+    "websitePage": {
+      "title": "Textes du site",
+      "lead": "Les mots de la page d’accueil, ses questions et réponses et ses témoignages, et les textes de la page du projet, dans les deux langues. Une modification apparaît tout de suite, sans déploiement. Ce qui n’est pas défini affiche les mots livrés avec le service."
+    },
+    "legal": "Pages juridiques"
+  },
+  "AdminBotsLibrary": {
+    "figures": "La bibliothèque en chiffres",
+    "figure": {
+      "public": "Vus de tous",
+      "blocked": "Bloqués",
+      "hidden": "Publiés, non vus",
+      "promoted": "Mis en avant",
+      "landing": "Sur la page d’accueil",
+      "likes": "Mentions « j’aime » des bots publics",
+      "copies": "Copies faites",
+      "copiers": "Personnes qui ont copié",
+      "waiting": "En attente de relecture",
+      "changed": "Modifiés depuis la dernière consultation"
+    },
+    "search": "Recherche",
+    "searching": "Recherche en cours…",
+    "searchLabel": "Chercher par nom de bot, e-mail de son propriétaire ou identifiant",
+    "showLabel": "Afficher",
+    "show": {
+      "listed": "Tous les bots listés",
+      "public": "Vus de tous",
+      "blocked": "Bloqués",
+      "hidden": "Publiés, mais non vus",
+      "promoted": "Mis en avant",
+      "landing": "Marqués pour la page d’accueil",
+      "waiting": "En attente de relecture",
+      "changed": "Modifiés depuis qu’un administrateur les a consultés"
+    },
+    "sortLabel": "Ordre",
+    "sort": {
+      "published": "Dernières publications",
+      "likes": "Les plus aimés",
+      "copies": "Les plus copiés",
+      "copiers": "Le plus de personnes ayant copié",
+      "promoted": "Rang parmi les bots mis en avant",
+      "landing": "Rang sur la page d’accueil"
+    },
+    "tagLabel": "Étiquette",
+    "searchInvalid": "La recherche ne peut pas dépasser 100 caractères.",
+    "tagInvalid": "Une étiquette se compose de lettres, de chiffres, d’espaces, de traits d’union et de tirets bas, 24 caractères au plus.",
+    "found": "{count, plural, one {# bot} other {# bots}}",
+    "none": "Aucun bot ne correspond.",
+    "listLabel": "Bots de la bibliothèque",
+    "pages": "Pages de la liste",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "pageOf": "Page {page} sur {pages}",
+    "owner": "Propriétaire : {owner}",
+    "anonymous": "publié de façon anonyme",
+    "state": {
+      "public": "Vu de tous",
+      "blocked": "Bloqué",
+      "hidden": "Publié, non vu",
+      "unpublished": "Non publié"
+    },
+    "hiddenBy": {
+      "user-may-not-publish": "Le droit de publier de l’utilisateur est retiré",
+      "author-unnamed": "L’utilisateur n’a pas de nom et le bot n’est pas anonyme",
+      "account-not-active": "Le compte est bloqué, en attente ou en cours de suppression",
+      "review": "En attente de relecture, ou rejeté lors d’une relecture"
+    },
+    "publishedAt": "publié le {date}",
+    "blockedAt": "bloqué le {date}",
+    "blockedReason": "Motif : {reason}",
+    "tags": "Étiquettes : {tags}",
+    "likes": "Mentions « j’aime »",
+    "copies": "Copies",
+    "copiers": "Personnes qui ont copié",
+    "notPromoted": "Non mis en avant",
+    "promotedAt": "Mis en avant, rang {place}",
+    "notOnLanding": "Pas sur la page d’accueil",
+    "landingAt": "Marqué pour la page d’accueil, rang {place}",
+    "block": "Bloquer ce bot",
+    "confirmBlock": "Bloquer {name} ? Il quitte aussitôt la bibliothèque, ses exécutions continuent, et son propriétaire est informé du motif.",
+    "reasonLabel": "Motif",
+    "reasonHint": "Le propriétaire le lit.",
+    "blockNow": "Bloquer maintenant",
+    "unblock": "Lever le blocage",
+    "confirmUnblock": "Lever le blocage de {name} ? Il revient dans la bibliothèque si son utilisateur l’avait publié, et son propriétaire en est informé.",
+    "unblockNow": "Lever le blocage maintenant",
+    "promotion": {
+      "label": "Rang parmi les bots mis en avant",
+      "hint": "Les bots mis en avant passent en premier dans la bibliothèque ; le rang le plus bas d’abord. L’auteur est informé quand un bot obtient son premier rang, une fois par jour au plus.",
+      "set": "Mettre en avant",
+      "change": "Changer le rang",
+      "take": "Retirer des bots mis en avant"
+    },
+    "landing": {
+      "label": "Rang sur la page d’accueil",
+      "hint": "La page d’accueil montre les bots marqués qui sont publics ; le rang le plus bas d’abord. L’auteur est informé que le bot a été choisi, une fois par jour au plus ; la page montre six bots au plus.",
+      "set": "Marquer pour la page d’accueil",
+      "change": "Changer le rang",
+      "take": "Retirer la marque"
+    },
+    "placeInvalid": "Un nombre entier de 1 à {highest}.",
+    "saving": "Enregistrement…",
+    "preview": {
+      "summary": "Lire le bot comme le verrait tout le monde",
+      "loading": "Lecture du bot…",
+      "failed": "Le bot n’a pas pu être lu pour l’instant."
+    },
+    "review": {
+      "title": "Relecture avant l’entrée d’un bot dans la bibliothèque",
+      "lead": "Là où la relecture est activée, un bot que son utilisateur publie, et chacune de ses mises à jour, attend un administrateur : la version publique reste publique jusqu’à l’approbation de la nouvelle. Elle est désactivée pour tout le monde jusqu’à ce que vous l’activiez ici.",
+      "off": "Désactivée par défaut : sans rien définir ci-dessous, un bot est public dès que son utilisateur le publie, et chaque mise à jour aussi.",
+      "unpaid": "Utilisateurs sans formule payante",
+      "paid": "Utilisateurs avec une formule payante",
+      "touches": "Une modification ne touche aucun bot public ni aucun bot en attente, et la valeur est prise quand un utilisateur demande à publier ou à mettre à jour.",
+      "automatic": "Les mises à jour qu’un bot fait de lui-même, quand ses exécutions trouvent de nouvelles sources, sont publiques sans relecture, quel que soit le réglage ; une modification que son utilisateur valide n’attend que là où les mises à jour sont relues. Tant qu’une mise à jour attend, le bot ne se met pas à jour de lui-même. Un bot peut toujours être bloqué.",
+      "save": "Enregistrer la relecture",
+      "saving": "Enregistrement…",
+      "saved": "La relecture est enregistrée.",
+      "rules": {
+        "title": "Règles par étiquettes",
+        "lead": "Une règle passe avant les deux valeurs par formule. Elle s’applique aux utilisateurs qui ont toutes ses étiquettes ; quand plusieurs règles conviennent à un utilisateur, la première l’emporte : classez donc les règles dans l’ordre voulu. Une étiquette peut dispenser de la relecture des utilisateurs de confiance, ou l’exiger de quelques-uns.",
+        "noTags": "Aucune étiquette d’utilisateurs n’est encore créée. Créez-en une d’abord sur la page des utilisateurs.",
+        "none": "Aucune règle : les deux valeurs ci-dessus décident pour tout le monde.",
+        "number": "Règle {number}",
+        "tagsOf": "Étiquettes de la règle {number}",
+        "putIn": "Mettre l’étiquette {title} dans la règle",
+        "takeOut": "Retirer l’étiquette {title} de la règle",
+        "needsTags": "Une règle exige au moins une étiquette.",
+        "valueOf": "La règle {number} s’applique aux utilisateurs qui ont toutes ses étiquettes",
+        "up": "Monter la règle {number}",
+        "down": "Descendre la règle {number}",
+        "remove": "Supprimer la règle {number}",
+        "add": "Ajouter une règle"
+      },
+      "decide": "Ce bot vous attend.",
+      "approve": "Approuver",
+      "confirmApprove": "Approuver {name} ? Il est public aussitôt et son propriétaire en est informé.",
+      "approveNow": "Approuver maintenant",
+      "looked": "J’ai revérifié",
+      "confirmLooked": "Marquer {name} comme revérifié ? Son propriétaire n’en est pas informé.",
+      "lookedNow": "Marquer comme revérifié",
+      "reject": "Rejeter",
+      "confirmReject": "Rejeter {name} ? Son propriétaire est informé du motif et peut modifier le bot puis redemander.",
+      "rejectHint": "Le propriétaire le lit.",
+      "rejectNow": "Rejeter maintenant",
+      "state": {
+        "none": "Sans relecture",
+        "waiting": "En attente de relecture",
+        "approved": "Approuvé",
+        "rejected": "Rejeté"
+      },
+      "askedAt": "demandé le {date}",
+      "decidedAt": "décidé le {date}",
+      "basis": {
+        "unpaid": "Demandée par la valeur des utilisateurs sans formule payante.",
+        "paid": "Demandée par la valeur des utilisateurs avec une formule payante.",
+        "tags": "Demandée par une règle par étiquettes :",
+        "ruleGone": "La règle a été retirée entre-temps."
+      },
+      "reason": "Motif : {reason}",
+      "changed": "Son utilisateur l’a modifié après qu’un administrateur l’a approuvé, lui a donné un rang ou l’a consulté : regardez de nouveau, et retirez le rang ou bloquez le bot si la modification est mauvaise.",
+      "first": "Relire la première publication",
+      "updates": "Relire les mises à jour",
+      "waiting": {
+        "update": "L’utilisateur a mis le bot à jour le {date} ; la version publique reste publique jusqu’à ce que vous approuviez celle-ci. Elle diffère de la version publique par :",
+        "publishing": "L’utilisateur a publié le bot le {date} ; personne ne le voit tant que vous ne l’avez pas approuvé."
+      }
+    }
+  },
+  "AdminDeletions": {
+    "title": "Suppressions",
+    "lead": "Les comptes dont les propriétaires ont demandé la suppression, avec l’heure d’effacement de leurs données. Effacez un compte tout de suite, ou annulez sa suppression : le compte fonctionne alors de nouveau, et ses bots restent en pause jusqu’à ce que l’utilisateur les reprenne.",
+    "none": "Aucune suppression en attente.",
+    "asked": "Demandée {time}",
+    "erasedAt": "Effacé {time}",
+    "adminNote": "Ce compte a un rôle de l’espace d’administration, il n’est donc pas effacé tant que ses rôles ne sont pas retirés, sur la page des administrateurs. Sa suppression peut être annulée.",
+    "cancel": "Annuler la suppression",
+    "confirmCancel": "Annuler la suppression de {name} ? Le compte fonctionne de nouveau, et l’utilisateur en est informé.",
+    "cancelNow": "Annuler maintenant",
+    "erase": "Effacer maintenant",
+    "confirmErase": "Effacer maintenant le compte de {name}, avec ses bots, ses exécutions et ses paramètres ? Cette action est irréversible.",
+    "eraseNow": "Effacer définitivement"
+  },
+  "AdminUsers": {
+    "search": "Recherche",
+    "searchLabel": "E-mail, nom ou identifiant",
+    "searching": "Recherche en cours…",
+    "none": "Aucun utilisateur ne correspond à la recherche.",
+    "noEmail": "Pas encore d’e-mail",
+    "more": "Afficher plus",
+    "loading": "Chargement…",
+    "back": "Tous les utilisateurs",
+    "open": "Ouvrir",
+    "openUser": "Ouvrir {name}",
+    "plan": "Formule {plan}",
+    "registered": "Inscrit le {date}",
+    "admin": "A un rôle de l’espace d’administration",
+    "access": {
+      "active": "Actif",
+      "waiting": "Sur la liste d’attente",
+      "blocked": "Bloqué"
+    },
+    "bots": "Bots",
+    "noBots": "Aucun bot.",
+    "botState": {
+      "active": "Actif",
+      "paused": "En pause"
+    },
+    "pausedBy": {
+      "user": "mis en pause par l’utilisateur",
+      "failures": "mis en pause après des échecs répétés de ses exécutions",
+      "blocked": "mis en pause par le blocage",
+      "no_chat": "mis en pause : son chat privé a été quitté"
+    },
+    "publishRight": {
+      "title": "Droit de publier dans la bibliothèque de bots",
+      "lead": "Un utilisateur qui n’a pas le droit de publier voit tous ses bots publics masqués aussitôt et ne peut plus mettre un bot dans la bibliothèque. Ses bots fonctionnent comme avant.",
+      "may": "L’utilisateur peut publier",
+      "mayNot": "Le droit de publier est retiré",
+      "published": "{count, plural, one {# bot est} other {# bots sont}} dans la bibliothèque",
+      "reason": "Motif : {reason}",
+      "take": "Retirer le droit de publier",
+      "confirmTake": "Retirer le droit de publier à {name} ? Ses bots publics quittent aussitôt la bibliothèque, et l’utilisateur en est informé avec le motif.",
+      "reasonLabel": "Motif",
+      "reasonHint": "L’utilisateur le lit.",
+      "takeNow": "Retirer maintenant",
+      "give": "Rendre le droit",
+      "confirmGive": "Rendre le droit de publier à {name} ? Ses bots qui étaient publiés reviennent dans la bibliothèque, et l’utilisateur en est informé.",
+      "giveNow": "Rendre maintenant"
+    },
+    "security": {
+      "title": "Sécurité de la connexion",
+      "lead": "Déconnectez l’utilisateur de tous ses appareils, ou désactivez sa connexion à plusieurs facteurs quand il a perdu son téléphone : le mot de passe suffit alors à le connecter, et il reconfigure l’application d’authentification quand il le souhaite. L’utilisateur est informé dans les deux cas.",
+      "signOut": "Déconnecter partout",
+      "confirmSignOut": "Déconnecter {name} de toutes ses sessions ?",
+      "signOutNow": "Déconnecter maintenant",
+      "signedOut": "L’utilisateur est déconnecté partout.",
+      "reset": "Réinitialiser la connexion à plusieurs facteurs",
+      "confirmReset": "Désactiver la connexion à plusieurs facteurs de {name} ? Son mot de passe suffira à le connecter.",
+      "resetNow": "Réinitialiser maintenant",
+      "resetDone": "La connexion à plusieurs facteurs est désactivée. L’utilisateur peut la configurer de nouveau dans ses paramètres de sécurité.",
+      "adminNote": "Cet utilisateur a un rôle de l’espace d’administration, sa connexion à plusieurs facteurs n’est donc pas réinitialisée ici. Retirez d’abord ses rôles, sur la page des administrateurs."
+    },
+    "legalTitle": "Textes juridiques acceptés",
+    "legalLead": "La version de chaque page que l’utilisateur a acceptée, et quand.",
+    "legalNone": "Rien d’accepté pour l’instant.",
+    "legalDocument": {
+      "terms": "Conditions d’utilisation",
+      "privacy": "Politique de confidentialité"
+    },
+    "legalVersion": "version {version}",
+    "usage": "Usage",
+    "botsUsed": "Bots : {used} sur {limit}",
+    "runsUsed": "Exécutions des dernières 24 heures : {used} sur {limit}",
+    "blockTitle": "Accès",
+    "blockLead": "Un utilisateur bloqué est déconnecté partout, refusé à chaque requête et à la connexion, et ses bots actifs sont mis en pause. Le débloquer le laisse entrer ; ses bots restent en pause jusqu’à ce qu’il les reprenne.",
+    "blockedNote": "Cet utilisateur est bloqué.",
+    "adminNote": "Cet utilisateur a un rôle de l’espace d’administration, il n’est donc pas bloqué. Retirez d’abord ses rôles, sur la page des administrateurs.",
+    "waitingNote": "Cet utilisateur est sur la liste d’attente : il n’y a rien à bloquer.",
+    "block": "Bloquer",
+    "blockNow": "Bloquer {name} maintenant",
+    "confirmBlock": "Bloquer {name} ? Il est déconnecté aussitôt.",
+    "unblock": "Débloquer",
+    "cancel": "Annuler",
+    "working": "En cours…",
+    "limitsTitle": "Limites",
+    "limitsLead": "Relevez une limite au-dessus de celle de la formule pour cet utilisateur. Laissez un champ vide pour la limite de la formule ; un nombre inférieur à celui de la formule ne change rien.",
+    "limit": {
+      "bots": "Nombre de bots",
+      "topicsPerBot": "Sujets dans un bot",
+      "runsPer24Hours": "Exécutions en 24 heures",
+      "fixedItemsPerBot": "Éléments fixes dans un bot",
+      "retentionDays": "Conservation, en jours",
+      "dataRequestTestsPerDay": "Essais de demandes de données en 24 heures"
+    },
+    "limitHint": "La limite actuelle : {value}",
+    "limitError": "Saisissez un nombre entier de 0 à 1 000 000, ou laissez vide.",
+    "saveLimits": "Enregistrer les limites",
+    "saving": "Enregistrement…",
+    "limitsSaved": "Les limites sont enregistrées.",
+    "table": "Utilisateurs",
+    "yes": "Oui",
+    "no": "Non",
+    "columns": {
+      "email": "E-mail",
+      "name": "Nom",
+      "access": "Accès",
+      "plan": "Formule",
+      "registered": "Inscrit",
+      "admin": "Administrateur",
+      "actions": "Actions",
+      "tags": "Étiquettes"
+    },
+    "testMode": {
+      "title": "Mode d’essai",
+      "lead": "Exécutions d’essai gratuites avec les clés du service, et ce que le bot Telegram du service envoie pour l’utilisateur.",
+      "open": "Ouvert à cet utilisateur.",
+      "digest": "Le résumé ne peut pas partir pour l’instant : le bot Telegram du service ne répond pas, ou aucun chat privé n’est relié",
+      "closed": "Fermé à cet utilisateur.",
+      "close": "Fermer le mode d’essai",
+      "reopen": "Ouvrir le mode d’essai",
+      "working": "En cours…"
+    },
+    "serviceKeys": {
+      "title": "Clés des bots de l’utilisateur",
+      "lead": "Avec quelles clés les bots de l’utilisateur fonctionnent. Une modification vaut dès la requête suivante d’une exécution, et un préréglage de limites ne la reprend pas.",
+      "off": "Les bots fonctionnent avec les clés de l’utilisateur (par défaut).",
+      "on": "Les bots fonctionnent avec les clés du service. Les clés de l’utilisateur restent enregistrées sans être utilisées, et le pays n’arrête plus ses exécutions d’essai.",
+      "regionHint": "D’après le fuseau horaire du compte ou la réponse de l’utilisateur, cet utilisateur vit dans l’Espace économique européen, en Suisse ou au Royaume-Uni. Les conditions de Gemini n’y autorisent qu’une clé payante, et les clés gratuites du service ne sont pas faites pour lui. C’est une indication ; le choix vous revient, et le commutateur fonctionne.",
+      "switchOn": "Mettre les bots sur les clés du service",
+      "switchOff": "Mettre les bots sur les clés de l’utilisateur",
+      "working": "En cours…"
+    },
+    "botsUsedUnlimited": "Bots : {used}, illimité",
+    "runsUsedUnlimited": "Exécutions des dernières 24 heures : {used}, illimité",
+    "limitHintUnlimited": "La limite actuelle : illimitée",
+    "unlimited": "Illimité",
+    "unlimitedOf": "{limit} : illimité",
+    "presets": {
+      "title": "Préréglages de limites",
+      "lead": "Des ensembles nommés de limites. En appliquer un copie ce qu’il nomme dans les limites relevées de cet utilisateur ; les limites qu’il omet restent telles quelles. Modifier ou supprimer un préréglage ne change aucun utilisateur.",
+      "none": "Aucun préréglage pour l’instant.",
+      "list": "Les préréglages de limites",
+      "names": "{limit} : {value}",
+      "new": "Nouveau préréglage",
+      "newForm": "Nouveau préréglage de limites",
+      "editForm": "Modifier le préréglage de limites",
+      "name": "Nom du préréglage",
+      "nameError": "Saisissez un nom de 60 caractères au plus.",
+      "limitsError": "Nommez au moins une limite.",
+      "make": "Créer le préréglage",
+      "save": "Enregistrer le préréglage",
+      "apply": "Appliquer à cet utilisateur",
+      "confirmApply": "Confirmer",
+      "applyOf": "Appliquer {name} à cet utilisateur",
+      "confirmApplyOf": "Confirmer l’application de {name}",
+      "edit": "Modifier",
+      "editOf": "Modifier {name}",
+      "delete": "Supprimer",
+      "deleteOf": "Supprimer {name}",
+      "confirmDelete": "Confirmer la suppression",
+      "confirmDeleteOf": "Confirmer la suppression de {name}",
+      "willChange": "{name} change :",
+      "change": "{limit} : {now} actuellement, {next} avec le préréglage",
+      "noLower": "Un nombre inférieur à celui de la formule ne change rien.",
+      "applied": "{name} est appliqué. L’utilisateur en est informé."
+    },
+    "filterTags": "Étiquettes",
+    "filterTagsHint": "Affiche les utilisateurs qui ont toutes les étiquettes choisies.",
+    "tags": {
+      "title": "Étiquettes d’utilisateurs",
+      "lead": "Les étiquettes propres aux administrateurs, une seule liste pour le service : chacune a un titre, qu’aucune autre étiquette ne porte, quelle que soit la casse, et une couleur. Un utilisateur ne voit pas ses étiquettes. Supprimer une étiquette la retire des utilisateurs qui la portent ; ils restent.",
+      "leadRead": "Les étiquettes que les administrateurs posent sur les utilisateurs. Les modifier exige l’autorisation de modifier les utilisateurs.",
+      "none": "Aucune étiquette pour l’instant.",
+      "list": "Les étiquettes d’utilisateurs",
+      "holders": "{count, plural, =0 {Aucun utilisateur ne l’a} one {# utilisateur l’a} other {# utilisateurs l’ont}}",
+      "new": "Nouvelle étiquette",
+      "newForm": "Nouvelle étiquette d’utilisateurs",
+      "editForm": "Modifier l’étiquette",
+      "titleError": "Saisissez un titre de {max} caractères au plus.",
+      "colour": "Couleur",
+      "colourError": "Choisissez une couleur.",
+      "preview": "Elle ressemblera à",
+      "make": "Créer l’étiquette",
+      "save": "Enregistrer l’étiquette",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "edit": "Modifier",
+      "editOf": "Modifier {title}",
+      "delete": "Supprimer",
+      "deleteOf": "Supprimer {title}",
+      "confirmDelete": "Confirmer la suppression",
+      "confirmDeleteOf": "Confirmer la suppression de {title}",
+      "confirmDeleteText": "{count, plural, =0 {Aucun utilisateur n’a {title}. La supprimer retire l’étiquette.} one {# utilisateur a {title}. La supprimer la retire de cet utilisateur ; il reste.} other {# utilisateurs ont {title}. La supprimer la retire de ces utilisateurs ; ils restent.}}",
+      "userTitle": "Étiquettes",
+      "userLead": "Les étiquettes des administrateurs sur cet utilisateur. L’utilisateur ne les voit pas. Appuyez sur une étiquette pour la poser ou la retirer.",
+      "userLeadRead": "Les étiquettes des administrateurs sur cet utilisateur. L’utilisateur ne les voit pas.",
+      "userList": "Étiquettes de cet utilisateur",
+      "noneToPut": "Il n’y a pas encore d’étiquette à poser. Créez-en une sur la page des utilisateurs.",
+      "putOf": "Poser {title} sur cet utilisateur",
+      "takeOf": "Retirer {title} de cet utilisateur",
+      "colours": {
+        "red": "Rouge",
+        "orange": "Orange",
+        "amber": "Ambre",
+        "yellow": "Jaune",
+        "lime": "Citron vert",
+        "green": "Vert",
+        "emerald": "Émeraude",
+        "teal": "Sarcelle",
+        "cyan": "Cyan",
+        "sky": "Ciel",
+        "blue": "Bleu",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "purple": "Pourpre",
+        "fuchsia": "Fuchsia",
+        "pink": "Rose",
+        "rose": "Rose vif",
+        "slate": "Ardoise"
+      },
+      "fieldTitle": "Titre de l’étiquette",
+      "unavailable": "Les étiquettes n’ont pas pu être lues pour l’instant. Rechargez la page pour réessayer.",
+      "inRules": "{count, plural, one {Citée dans # règle de la relecture de la bibliothèque de bots} other {Citée dans # règles de la relecture de la bibliothèque de bots}}",
+      "inRulesLink": "Retirez-la de la règle pour la supprimer"
+    },
+    "libraryReview": {
+      "title": "Relecture avant la bibliothèque de bots",
+      "lead": "Quelle valeur s’applique à cet utilisateur maintenant, d’après sa formule et ses étiquettes. C’est ce qui sera demandé pour le prochain bot qu’il publiera ; un bot qui attend, ou qui est déjà public, garde ce qui lui a été demandé.",
+      "loading": "Lecture des règles…",
+      "unavailable": "Les règles n’ont pas pu être lues pour l’instant.",
+      "on": "La première publication d’un de ses bots attend la relecture d’un administrateur avant d’entrer dans la bibliothèque.",
+      "off": "La première publication d’un de ses bots entre dans la bibliothèque dès qu’il la publie.",
+      "byRule": "Selon la première règle qui lui convient : les étiquettes {tags}.",
+      "byPaid": "Selon la valeur des utilisateurs avec une formule payante ; aucune règle par étiquettes ne lui convient.",
+      "byUnpaid": "Selon la valeur des utilisateurs sans formule payante ; aucune règle par étiquettes ne lui convient.",
+      "paidPlan": "L’utilisateur a une formule payante.",
+      "freePlan": "L’utilisateur a la formule gratuite.",
+      "settings": "Les règles de la relecture",
+      "updatesOn": "Les mises à jour de ses bots attendent la relecture d’un administrateur ; la version publique reste publique.",
+      "updatesOff": "Les mises à jour de ses bots sont publiques dès qu’il appuie sur « Mettre à jour dans la bibliothèque »."
+    }
+  },
+  "AdminBots": {
+    "search": "Recherche",
+    "searchLabel": "Nom du bot, e-mail de son propriétaire ou identifiant",
+    "searching": "Recherche en cours…",
+    "none": "Aucun bot ne correspond à la recherche.",
+    "noEmail": "Le propriétaire n’a pas encore d’e-mail",
+    "more": "Afficher plus",
+    "loading": "Chargement…",
+    "back": "Tous les bots",
+    "open": "Ouvrir",
+    "openBot": "Ouvrir {name}",
+    "state": {
+      "active": "Actif",
+      "paused": "En pause"
+    },
+    "pausedBy": {
+      "user": "mis en pause par l’utilisateur",
+      "failures": "mis en pause après des échecs répétés de ses exécutions",
+      "blocked": "mis en pause par le blocage",
+      "no_chat": "mis en pause : son chat privé a été quitté"
+    },
+    "ownerLine": "Le propriétaire",
+    "runnerGroup": "Groupe d’exécuteurs {group}",
+    "version": "Version {version} de ses paramètres",
+    "configuration": "Paramètres",
+    "configurationLead": "Tels que le propriétaire les a définis, en lecture seule. Les clés et les jetons ne sont jamais affichés.",
+    "topics": "Sujets : {names}",
+    "channels": "Canaux : {channels}",
+    "schedule": "Exécutions planifiées à {times} ({zone})",
+    "runs": "Exécutions",
+    "runsLead": "Les dernières exécutions du bot, les plus récentes d’abord.",
+    "noRuns": "Le bot ne s’est pas encore exécuté.",
+    "controls": "Contrôle",
+    "controlsLead": "Une pause, une reprise et une exécution relèvent du propriétaire : la planification suit, et une exécution compte dans les exécutions des dernières 24 heures du propriétaire.",
+    "pause": "Mettre le bot en pause",
+    "resume": "Reprendre le bot",
+    "runNow": "Exécuter maintenant",
+    "working": "En cours…",
+    "run": "Exécution",
+    "backToBot": "Retour au bot",
+    "inProgress": "L’exécution est en cours. Cette page se met à jour toute seule.",
+    "postsLead": "La publication de chaque canal, en lecture seule ici.",
+    "clear": {
+      "title": "Effacer cette exécution",
+      "lead": "Reprend l’exécution, comme pour un essai sur de vrais canaux : sa publication est supprimée de chaque canal, puis l’exécution et tout ce qu’elle a laissé sont supprimés. Cette action est irréversible.",
+      "show": "Voir ce que cela emporte",
+      "working": "En cours…",
+      "shownAgain": "L’exécution a été montrée de nouveau : elle a changé, ou le délai de confirmation est passé, ou un autre administrateur l’a demandé. Regardez-la, puis confirmez.",
+      "run": "L’exécution",
+      "runValue": "{when}, {state}",
+      "posts": "Sa publication",
+      "noPosts": "Aucune publication.",
+      "post": "{channel} : {state}, {messages, plural, one {# message} other {# messages}} dans le canal",
+      "records": "Enregistrements de l’exécution",
+      "recordsValue": "{candidates, plural, one {# candidat} other {# candidats}} et {items, plural, one {# élément} other {# éléments}} retenus",
+      "outletsGo": "Médias qu’elle a ajoutés et qui partent",
+      "outletsStay": "Médias qu’elle a ajoutés et qui restent",
+      "none": "aucun",
+      "newest": "C’est la dernière exécution du bot : une fois effacée, la prochaine exécution du bot cherchera de nouveau dans la même fenêtre et pourra reprendre les mêmes éléments.",
+      "older": "Une exécution plus récente existe : seules les données propres à cette exécution partent. Les éléments que les exécutions suivantes ont écartés comme doublons de celle-ci ne reviennent pas.",
+      "stays": "Ce qui reste : les requêtes dépensées avec les clés du propriétaire, le journal avec une ligne indiquant qui a effacé quelle exécution, l’état des flux, les paramètres du bot et le journal d’audit.",
+      "confirmLead": "Confirmez dans les {minutes} minutes, avec le même administrateur.",
+      "confirm": "Effacer l’exécution maintenant",
+      "cancel": "Annuler",
+      "asked": "Effacement demandé : les messages sont retirés d’abord, puis l’exécution part. Le résultat est indiqué dans les notifications. Cette page l’attend.",
+      "waited": "L’exécution est toujours là. Les notifications disent si un message de sa publication n’a pas pu être supprimé, ou si une exécution du bot est en cours ; redemandez ensuite.",
+      "askAgain": "Redemander",
+      "gone": "L’exécution est effacée.",
+      "toBot": "Retour au bot"
+    },
+    "table": "Bots",
+    "columns": {
+      "name": "Bot",
+      "owner": "Propriétaire",
+      "state": "État",
+      "created": "Créé",
+      "actions": "Actions"
+    },
+    "itemLimit": "Éléments dans une publication : {limit} au plus",
+    "topicLimits": "; pour un sujet : {limits}",
+    "fixedItems": "Éléments fixes : {count}",
+    "reviewOff": "Relecture avant publication : désactivée",
+    "review": "{noExpiry, select, true {Relecture avant publication : sans expiration, un rappel après {hours} h} other {Relecture avant publication : attend {hours} h, puis {atEnd, select, publish {publiée d’elle-même} other {abandonnée, ses éléments {freeItems, select, true {libérés} other {conservés}}}}}}",
+    "tags": "Étiquettes dans la bibliothèque de bots : {tags}",
+    "versionsLink": "Versions des paramètres",
+    "versionsTitle": "Versions des paramètres",
+    "versionsLead": "Chaque modification du bot, les plus récentes d’abord : ce qui a changé et qui l’a faite, l’utilisateur, un administrateur ou le service. L’utilisateur lit seulement « un administrateur » pour un administrateur.",
+    "versionsBack": "Toutes les versions",
+    "versionTitle": "Version {version}"
+  },
+  "AdminRoles": {
+    "holders": "{count, plural, =0 {Personne ne l’a} one {# titulaire} other {# titulaires}}",
+    "noPermissions": "Aucune autorisation.",
+    "builtIn": "Le rôle intégré : il a toutes les autorisations, et il n’est jamais modifié ni supprimé.",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "confirmDelete": "Supprimer le rôle {name} ? {count, plural, =0 {Personne ne l’a.} one {Une personne perd ce qu’il donne.} other {# personnes perdent ce qu’il donne.}}",
+    "deleteNow": "Supprimer le rôle",
+    "cancel": "Annuler",
+    "make": "Créer un rôle",
+    "makeLead": "Vous ne pouvez donner à un rôle que les autorisations que vous avez vous-même.",
+    "name": "Nom",
+    "nameError": "Donnez au rôle un nom de 60 caractères au plus.",
+    "permissions": "Autorisations",
+    "create": "Créer le rôle",
+    "save": "Enregistrer le rôle",
+    "saving": "Enregistrement…",
+    "section": {
+      "monitoring": "Supervision",
+      "users": "Utilisateurs et inscription",
+      "bots": "Bots, exécutions et publications",
+      "sources": "Sources et demandes de données",
+      "communication": "Contenu, messages et assistance",
+      "growth": "Promotions et parrainage",
+      "service": "Le service lui-même",
+      "access": "Rôles et administrateurs"
+    },
+    "ownTicked": "Cochées parmi celles que vous avez : {ticked} sur {total}",
+    "change": "Modifier le rôle {name}",
+    "close": "Fermer"
+  },
+  "AdminAdmins": {
+    "find": "Trouver un utilisateur",
+    "findLead": "Par l’e-mail avec lequel il s’est inscrit.",
+    "email": "E-mail",
+    "emailError": "Saisissez un e-mail.",
+    "notFound": "Personne ne s’est inscrit avec cet e-mail.",
+    "search": "Trouver",
+    "searching": "Recherche en cours…",
+    "noRoles": "N’a aucun rôle.",
+    "take": "Retirer le rôle {name}",
+    "takeLabel": "Retirer",
+    "takeNow": "Retirer {name} maintenant",
+    "cancel": "Annuler",
+    "give": "Donner un rôle",
+    "giveNow": "Donner le rôle",
+    "giveNote": "Pour ouvrir l’espace d’administration, cette personne a besoin d’un mot de passe et d’une application d’authentification : une connexion avec Google seul ne l’ouvre pas.",
+    "noAuthenticator": "Pas d’application d’authentification : cet administrateur ne peut pas encore ouvrir l’espace d’administration.",
+    "saving": "Enregistrement…",
+    "table": "Administrateurs",
+    "authenticatorOn": "Activée",
+    "columns": {
+      "email": "E-mail",
+      "name": "Nom",
+      "authenticator": "Application d’authentification",
+      "roles": "Rôles"
+    },
+    "manage": "Gérer les rôles",
+    "manageFor": "Gérer les rôles de {name}",
+    "window": "Rôles de {name}",
+    "close": "Fermer",
+    "allGiven": "Cet utilisateur a tous les rôles qui existent.",
+    "seeRoles": "La page des rôles"
+  },
+  "AdminContent": {
+    "kind": "Type",
+    "kinds": {
+      "page": "Une page",
+      "section": "Une section d’une page"
+    },
+    "where": "Où",
+    "state": "État",
+    "visible": "Visible de tous",
+    "hidden": "Masqué aux visiteurs",
+    "changed": "Dernière modification",
+    "neverChanged": "Jamais basculé : masqué par défaut",
+    "changedBy": "{who}, {when}",
+    "noOne": "un administrateur dont le compte n’existe plus",
+    "makeVisible": "Rendre visible",
+    "hide": "Masquer",
+    "hiding": "Masquage…",
+    "look": "Voir",
+    "confirmTitle": "Rendre « {name} » visible ?",
+    "confirmText": "Toute personne qui ouvre le site le verra aussitôt, et les moteurs de recherche pourront le trouver. Vous pouvez le masquer de nouveau à tout moment.",
+    "confirm": "Le rendre visible",
+    "making": "Affichage en cours…",
+    "cancel": "Annuler",
+    "close": "Fermer"
+  },
+  "AdminMaintenance": {
+    "stateTitle": "État",
+    "status": "Statut",
+    "statuses": {
+      "off": "Pas de maintenance",
+      "scheduled": "Annoncée",
+      "active": "En cours"
+    },
+    "startsScheduled": "Début",
+    "startsActive": "Commencée",
+    "expectedEnd": "Fin prévue",
+    "noEnd": "Aucune heure de fin n’est annoncée",
+    "endsByAdmin": "Elle se termine quand un administrateur y met fin, pas à l’heure prévue.",
+    "startTitle": "Lancer une maintenance",
+    "startLead": "Les utilisateurs sont prévenus : aussitôt pour une maintenance qui commence maintenant, et au moment de l’annonce pour une maintenance programmée plus tard.",
+    "modeLegend": "Quand",
+    "atOnce": "Tout de suite",
+    "atTime": "À une date",
+    "startsAtLabel": "Commence le",
+    "endLabel": "Fin prévue (facultatif)",
+    "zone": "Les heures sont dans votre fuseau horaire : {zone}.",
+    "start": "Lancer maintenant",
+    "announce": "Annoncer",
+    "announcing": "Annonce en cours…",
+    "confirmTitle": "Lancer la maintenance maintenant ?",
+    "confirmText": "Chaque page du site affichera la page de maintenance et chaque modification d’un utilisateur sera refusée aussitôt. L’espace d’administration reste ouvert, et les utilisateurs sont prévenus.",
+    "confirm": "Lancer la maintenance",
+    "starting": "Lancement…",
+    "endTitle": "Mettre fin à la maintenance",
+    "end": "Mettre fin à la maintenance",
+    "ending": "Fin en cours…",
+    "endConfirmTitle": "Mettre fin à la maintenance ?",
+    "endConfirmText": "Le site rouvre aussitôt, et les utilisateurs sont prévenus que la maintenance est terminée.",
+    "cancelTitle": "Annuler l’annonce",
+    "cancelAnnouncement": "Annuler l’annonce",
+    "cancelling": "Annulation…",
+    "cancelConfirmTitle": "Annuler la maintenance annoncée ?",
+    "cancelConfirmText": "Elle ne commencera pas, et les utilisateurs sont prévenus qu’elle est annulée.",
+    "back": "Retour",
+    "close": "Fermer",
+    "timeError": "Saisissez une date et une heure."
+  },
+  "HiddenContent": {
+    "title": "Contenu masqué.",
+    "text": "Les visiteurs ne voient pas ceci : pour eux, cela n’existe pas, et les moteurs de recherche reçoivent l’instruction de ne pas l’indexer. Seuls les administrateurs autorisés à prévisualiser le contenu masqué le voient.",
+    "tag": "Masqué aux visiteurs"
+  },
+  "SocialProject": {
+    "title": "Le projet social « Gens d’Action »",
+    "kicker": "Le projet social",
+    "name": "Gens d’Action",
+    "lead": "Une plateforme en ligne qui montrera le travail des personnes qui aident l’Ukraine en agissant pour le développement d’un avenir paisible.",
+    "coverAlt": "La couverture du projet « Gens d’Action » : son nom sur un panneau vert au-dessus d’épis de blé dorés.",
+    "about": {
+      "title": "À propos du projet",
+      "run": "Le projet est mené par le Parti du développement et de la justice sociale. Selon son dirigeant, l’organisation existe et se développe, mais elle a changé d’orientation : aujourd’hui, elle aide l’Ukraine dans la guerre.",
+      "peopleLead": "La plateforme montrera le travail de ceux qui aident :",
+      "people": {
+        "arms": "beaucoup de personnes partageant ces idées ont pris les armes au début de la guerre et sont parties défendre l’Ukraine ;",
+        "economy": "d’autres travaillent sur l’économie pour soutenir financièrement l’Ukraine ;",
+        "volunteers": "beaucoup font du bénévolat, le dirigeant parmi eux ;",
+        "sport": "et certains prouvent par le sport que l’Ukraine y est invincible aussi."
+      },
+      "hope": "Le dirigeant est convaincu qu’en voyant ce travail, les gens seront encore plus motivés et sûrs que l’Ukraine vaincra. Il appelle chacun à s’unir et à faire tout ce qu’il peut pour la victoire."
+    },
+    "videos": {
+      "title": "Vidéos",
+      "introTitle": "La vidéo de présentation du projet",
+      "introLabel": "La vidéo de présentation du projet « Gens d’Action », 10 secondes, muette jusqu’à ce que vous activiez le son."
+    },
+    "video": {
+      "title": "Une vidéo sur le projet",
+      "frameTitle": "Une vidéo sur le projet « Gens d’Action », racontée par le dirigeant de l’organisation",
+      "play": "Lire",
+      "speaker": "Racontée par le dirigeant de l’organisation",
+      "leaderName": "Mykola Mykolaïovytch Koukourika",
+      "summary": "La vidéo est en ukrainien et dure environ deux minutes. En bref, le dirigeant dit que l’organisation existe et se développe, qu’elle aide l’Ukraine dans la guerre, et qu’elle a créé la plateforme « Gens d’Action », qui montrera le travail des personnes qui aident.",
+      "notice": "Rien n’est chargé depuis YouTube avant que vous appuyiez sur Lecture. Après cela, la vidéo se charge depuis YouTube (Google), qui recevra votre adresse et pourra stocker des données dans votre navigateur.",
+      "privacy": "Politique de confidentialité"
+    },
+    "help": {
+      "title": "Comment le service aide",
+      "lead": "Quaerentor Flow aide le projet avec ses services, pas avec de l’argent.",
+      "digests": {
+        "title": "Résumés quotidiens",
+        "text": "Un bot de Quaerentor Flow prépare chaque jour un résumé des principales actualités ukrainiennes pour le Telegram du projet."
+      }
+    },
+    "independence": "Quaerentor Flow est un projet indépendant.",
+    "organisation": {
+      "title": "Où paraissent ses publications et ses vidéos",
+      "logoAlt": "L’organisation « Parti du développement et de la justice sociale »",
+      "text": "Les publications et les vidéos paraissent sur le site de l’organisation et sur les réseaux sociaux."
+    }
+  },
+  "NotFound": {
+    "title": "Page introuvable",
+    "text": "Cette page n’existe pas, ou elle a été déplacée."
+  },
+  "Error": {
+    "title": "Une erreur s’est produite",
+    "text": "La page n’a pas pu être affichée. Réessayez.",
+    "retry": "Réessayer"
+  },
+  "Fields": {
+    "email": {
+      "label": "E-mail",
+      "error": "Saisissez une adresse e-mail valide"
+    },
+    "password": {
+      "label": "Mot de passe",
+      "error": "Saisissez votre mot de passe"
+    },
+    "newPassword": {
+      "label": "Mot de passe",
+      "hint": "10 caractères au moins, sans espace au début ni à la fin",
+      "error": "Utilisez au moins 10 caractères, sans espace au début ni à la fin",
+      "show": "Afficher",
+      "hide": "Masquer"
+    },
+    "code": {
+      "label": "Code reçu par e-mail",
+      "hint": "Six chiffres",
+      "error": "Le code compte six chiffres"
+    },
+    "terms": {
+      "label": "J’accepte les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>",
+      "error": "Acceptez les conditions et la politique pour continuer"
+    },
+    "name": {
+      "label": "Nom",
+      "error": "Utilisez 80 caractères au plus"
+    },
+    "authenticatorCode": {
+      "label": "Code de l’application",
+      "hint": "Les six chiffres que votre application d’authentification affiche en ce moment"
+    }
+  },
+  "Errors": {
+    "validation": "Vérifiez les champs et réessayez.",
+    "general": "Une erreur s’est produite. Réessayez.",
+    "signInRefused": "L’e-mail ou le mot de passe est incorrect.",
+    "emailNotConfirmed": "Confirmez d’abord votre e-mail.",
+    "emailTaken": "Un compte avec cet e-mail existe déjà. Connectez-vous ou réinitialisez le mot de passe.",
+    "passwordRefused": "Ce mot de passe n’est pas accepté. Choisissez-en un autre.",
+    "codeRefused": "Le code est incorrect ou a expiré. Vérifiez-le ou demandez-en un nouveau.",
+    "tooManyAttempts": "Trop de tentatives. Réessayez un peu plus tard.",
+    "identityUnavailable": "La connexion n’est pas disponible pour l’instant. Réessayez un peu plus tard.",
+    "network": "Le service est injoignable. Vérifiez votre connexion et réessayez.",
+    "currentPasswordRefused": "Le mot de passe actuel est incorrect.",
+    "imageRefused": "Cette image ne peut pas être utilisée. Choisissez-en une autre.",
+    "filesUnavailable": "Les photos ne peuvent pas être enregistrées ni affichées pour l’instant. Réessayez un peu plus tard.",
+    "fileRefused": "Ce fichier ne peut pas être utilisé. Choisissez une vidéo MP4 ou WebM, une affiche JPEG, ou un fichier de sous-titres WebVTT.",
+    "fileTooLarge": "Ce fichier est trop volumineux.",
+    "lengthRequired": "Le navigateur n’a pas indiqué la taille du fichier, il n’a donc pas été accepté. Essayez un autre navigateur.",
+    "uploadCut": "Le téléversement s’est arrêté avant la fin du fichier. Réessayez.",
+    "videoNotFound": "Cette vidéo ne figure plus dans la liste. Rechargez la page.",
+    "videoFileMissing": "Un fichier de cette vidéo n’est plus conservé. Téléversez-le de nouveau.",
+    "tooManyVideos": "La liste est pleine : dix vidéos sont conservées. Supprimez-en une d’abord.",
+    "videoInUse": "Ce fichier appartient à une vidéo de la liste.",
+    "runLimit": "Les exécutions des dernières 24 heures sont épuisées. Réessayez quand il y en aura de libres.",
+    "testResidenceNeeded": "Dites d’abord si vous vivez dans l’un de ces pays.",
+    "testRegion": "Aucun essai gratuit n’est fait dans votre pays. Ajoutez votre propre clé Gemini pour voir une publication.",
+    "testBusy": "Les essais gratuits sont épuisés pour l’instant. Réessayez plus tard, ou ajoutez votre propre clé Gemini.",
+    "testRunsUsed": "Vos essais gratuits sont épuisés. Ajoutez votre propre clé Gemini pour continuer.",
+    "telegramNotJoined": "Rejoignez d’abord le bot Telegram du service.",
+    "testRunsToday": "Les essais gratuits d’aujourd’hui sont épuisés. Réessayez demain, ou ajoutez votre propre clé Gemini.",
+    "runInProgress": "Ce bot est déjà en cours d’exécution. Attendez la fin de l’exécution.",
+    "previewInProgress": "Un aperçu de ce bot est encore en cours de rédaction. Attendez qu’il se termine.",
+    "botOwnerBlocked": "L’utilisateur du bot est bloqué, donc aucun de ses bots ne s’exécute.",
+    "botOwnerDeleting": "Le compte du bot est en cours de suppression, donc aucun de ses bots ne s’exécute.",
+    "botLimit": "Votre formule n’autorise pas d’autres bots.",
+    "topicLimit": "Votre formule autorise moins de sujets dans un bot.",
+    "fixedItemLimit": "Votre formule autorise moins d’éléments fixes dans un bot.",
+    "retentionLimit": "Votre formule autorise une durée de conservation plus courte.",
+    "signUpClosed": "L’inscription est fermée pour l’instant, et aucun nouveau compte ne peut être créé.",
+    "awaitingApproval": "Votre compte attend qu’un administrateur l’admette.",
+    "secondFactorNeeded": "Saisissez le code de votre application d’authentification.",
+    "signInExpired": "La connexion a attendu trop longtemps. Saisissez de nouveau votre mot de passe.",
+    "passwordExists": "Ce compte a déjà un mot de passe. Utilisez-le, ou réinitialisez-le sur la page de connexion.",
+    "googleConfirmationNeeded": "La confirmation avec Google est trop ancienne. Confirmez de nouveau.",
+    "lastSignInMethod": "C’est le seul moyen d’accéder à votre compte, il reste donc activé.",
+    "accountDeleting": "Ce compte est en cours de suppression. Conservez-le pour utiliser de nouveau le service.",
+    "accountBlocked": "Ce compte est bloqué. Écrivez aux administrateurs du service si vous pensez qu’il s’agit d’une erreur.",
+    "userIsAdmin": "Cet utilisateur a un rôle de l’espace d’administration. Retirez d’abord ses rôles, puis bloquez-le.",
+    "userNotActive": "Seul un utilisateur actif peut être bloqué.",
+    "versionConflict": "Ce bot a été modifié entre-temps, dans un autre onglet ou sur un autre appareil. Rechargez la page et refaites vos modifications.",
+    "botUnreadable": "Les paramètres de ce bot ne peuvent pas être lus par cette version du service.",
+    "publishRefused": "Ce bot ne peut pas être publié : un administrateur l’a bloqué ou a retiré votre droit de publier.",
+    "authorNameMissing": "Pour publier un bot sous votre nom, définissez un nom dans votre profil, ou publiez-le de façon anonyme.",
+    "secretRefused": "Ce jeton ou cette clé a été refusé. Vérifiez que vous l’avez copié en entier.",
+    "channelNotFound": "Telegram ne montre pas ce canal à votre bot. Vérifiez l’adresse, et ajoutez le bot au canal comme administrateur.",
+    "channelNotAdmin": "Votre bot n’est pas administrateur de ce canal. Faites-en un administrateur, avec les droits de publier et de supprimer des messages.",
+    "channelNoPostRight": "Votre bot ne peut pas publier dans ce canal. Activez « Publier des messages » dans ses droits d’administrateur.",
+    "channelNoDeleteRight": "Votre bot ne peut pas supprimer de messages dans ce canal. Activez « Supprimer des messages » dans ses droits d’administrateur.",
+    "channelNotForum": "L’adresse désigne un sujet, et ce chat n’est pas un groupe avec des sujets. Activez « Sujets » dans le groupe, ou écrivez l’adresse sans la barre oblique.",
+    "channelTopicUnavailable": "Telegram n’accepte rien pour ce sujet : il est fermé ou supprimé, ou le numéro est incorrect. Copiez le lien d’un message du sujet et prenez le numéro qui précède celui du message.",
+    "telegramUnavailable": "Telegram ne répond pas pour l’instant. Réessayez un peu plus tard.",
+    "providerUnavailable": "Le fournisseur ne répond pas pour l’instant. Réessayez un peu plus tard.",
+    "feedNotHttps": "L’adresse d’un flux doit commencer par https://. Un flux en http:// ne peut pas être lu.",
+    "testLimit": "Vous avez utilisé tous les essais de requêtes des dernières 24 heures. Réessayez plus tard.",
+    "sourceAddress": "Cette adresse ne peut pas être utilisée. Écrivez l’adresse complète d’un flux commençant par https://, ou un site tel que example.com.",
+    "feedSiteTaken": "Ce bot lit déjà un flux de ce site. Retirez-le d’abord.",
+    "permissionMissing": "Vos rôles ne vous donnent pas cette autorisation. Demandez à un administrateur qui gère les rôles.",
+    "permissionNotHeld": "Vous ne pouvez donner ou retirer que ce que vous avez vous-même.",
+    "roleBuiltIn": "Le rôle de super-administrateur n’est jamais modifié ni supprimé.",
+    "roleNameTaken": "Un autre rôle porte ce nom. Choisissez-en un autre.",
+    "lastSuperAdmin": "Le dernier super-administrateur garde le rôle. Donnez-le d’abord à quelqu’un d’autre.",
+    "secondFactorRequired": "L’espace d’administration ne s’ouvre qu’avec une connexion par mot de passe et par code d’une application d’authentification.",
+    "maintenanceTimeRefused": "Le début doit être à venir, dans les 60 jours, et la fin prévue après le début.",
+    "maintenanceNone": "Il n’y a aucune maintenance à terminer ou à annuler.",
+    "maintenanceExists": "Une maintenance est déjà annoncée ou en cours. Terminez-la ou annulez-la d’abord.",
+    "maintenance": "Le service est en maintenance, les modifications sont donc suspendues. Réessayez quand elle sera terminée.",
+    "notificationLocked": "Cette notification ne peut pas être désactivée.",
+    "testAddressUsed": "Trop d’essais gratuits ont été lancés depuis votre réseau aujourd’hui. Réessayez demain, ou ajoutez votre propre clé Gemini.",
+    "testClosed": "L’essai gratuit est fermé pour votre compte. Ajoutez votre propre clé Gemini pour voir une publication.",
+    "testTopicRefused": "L’essai gratuit ne prend pas en charge un sujet de ce bot.",
+    "testJudgementsUsed": "Vous avez modifié vos sujets trop de fois aujourd’hui. Réessayez demain, ou ajoutez votre propre clé Gemini.",
+    "ideasUsed": "Trop de bots ont été configurés à partir d’une phrase aujourd’hui. Remplissez le formulaire avec un nom et un sujet, ou réessayez demain.",
+    "telegramBotLimit": "Le service ne garde pas d’autre bot Telegram pour vous. Utilisez l’un de ceux que vous avez ici.",
+    "channelOff": "Ce canal est désactivé. Activez-le, ou passez-le d’abord en test.",
+    "noLiveChannel": "Aucun des canaux de ce bot n’est en service, donc une exécution ne servirait à personne. Passez d’abord un canal en service.",
+    "reviewDecided": "Cette publication a déjà été publiée, écartée ou a expiré, rien n’a donc été modifié.",
+    "reviewNoLiveChannel": "Aucun des canaux pour lesquels cette publication a été faite n’est en service maintenant, elle ne peut donc pas être publiée. Passez d’abord un canal en service, ou écartez la publication.",
+    "reviewEditRefused": "Le texte de cette publication ne peut pas être envoyé tel quel : le réseau le lirait autrement que l’aperçu, ou il est vide. Vérifiez la mise en forme et réessayez.",
+    "limitPresetNameTaken": "Un autre préréglage porte ce nom. Choisissez-en un autre.",
+    "userTagTitleTaken": "Une autre étiquette porte ce titre, quelle que soit la casse. Choisissez-en un autre.",
+    "noDraft": "Ce bot n’a plus de brouillon. Rechargez la page.",
+    "draftStale": "Le brouillon a été enregistré, publié ou écarté entre-temps, dans un autre onglet ou sur un autre appareil. Rechargez la page avant de continuer.",
+    "draftBehind": "Les paramètres en service ont été enregistrés après la création de ce brouillon. Rechargez la page pour voir ce qui a changé.",
+    "legalVersionNotNewer": "Une nouvelle version doit prendre effet après la version la plus récente de la page. Choisissez une heure plus tardive, ou laissez vide pour l’instant.",
+    "legalVersionTooFar": "Une version peut être planifiée 90 jours à l’avance au plus.",
+    "legalVersionTookEffect": "Cette version a pris effet, elle est donc conservée et ne peut pas être annulée.",
+    "ownBotLike": "Vous ne pouvez pas aimer votre propre bot : le « j’aime » de son propriétaire ne compte pas.",
+    "ownBotCopy": "Ce bot est à vous. Copiez-le dans l’espace personnel, sur la page du bot.",
+    "botNotCopyable": "Ce que le public voit de ce bot ne suffit pas pour en faire un bot qui fonctionne, il ne peut donc pas être copié.",
+    "userTagInUse": "Une règle de la relecture avant la bibliothèque de bots cite cette étiquette. Retirez-la d’abord de la règle.",
+    "requestSecretInUse": "Une requête utilise encore ce secret. Retirez-le d’abord des requêtes.",
+    "requestSecretLimit": "Un bot garde 20 secrets au plus. Retirez-en un d’abord.",
+    "reviewRuleTagMissing": "Une étiquette d’une règle a été supprimée entre-temps. Rechargez la page et choisissez de nouveau les étiquettes.",
+    "reviewNotWaiting": "Ce bot n’attend pas de relecture, ou il est déjà approuvé. Rechargez la page.",
+    "reviewStale": "Le bot a été modifié après votre lecture. Cherchez de nouveau et lisez-le tel qu’il est maintenant.",
+    "reviewSettingsStale": "Un autre administrateur a modifié la relecture après la lecture de cette page. Rechargez la page avant de la modifier.",
+    "profileBusy": "Une autre requête a modifié le profil de ce bot au même moment. Réessayez.",
+    "botNotPublished": "Ce bot n’est pas dans la bibliothèque de bots, il n’y a donc rien à y mettre à jour. Publiez-le d’abord.",
+    "updateWaiting": "La mise à jour de ce bot attend un administrateur, elle ne peut donc pas être redemandée tant qu’il n’a pas décidé ou que vous ne l’avez pas retirée.",
+    "noUpdateWaiting": "Aucune mise à jour de ce bot n’attend un administrateur, il n’y a donc rien à retirer."
+  },
+  "SignIn": {
+    "title": "Se connecter",
+    "submit": "Se connecter",
+    "pending": "Connexion…",
+    "confirmed": "Votre e-mail est confirmé. Connectez-vous ; si le mot de passe ne fonctionne pas, réinitialisez-le.",
+    "passwordChanged": "Votre mot de passe est modifié. Connectez-vous avec le nouveau.",
+    "forgot": "Mot de passe oublié ?",
+    "noAccount": "Pas encore de compte ?",
+    "signUp": "En créer un",
+    "googleFailed": "La connexion avec Google n’a pas abouti. Réessayez, ou connectez-vous avec votre mot de passe.",
+    "googleUnlinked": "Google est désactivé pour ce compte. Connectez-vous avec votre mot de passe ; vous pouvez relier de nouveau Google sur la page de sécurité.",
+    "codeTitle": "Saisissez le code",
+    "codeLead": "Ouvrez votre application d’authentification et saisissez le code qu’elle affiche pour Quaerentor Flow.",
+    "codeBack": "Retour au mot de passe",
+    "deletionScheduled": "Votre compte sera supprimé dans {days} jours. Connectez-vous avant pour le conserver."
+  },
+  "SignUp": {
+    "title": "Créer un compte",
+    "submit": "Créer un compte",
+    "pending": "Création…",
+    "hasAccount": "Vous avez déjà un compte ?",
+    "signIn": "Se connecter",
+    "closedTitle": "L’inscription est fermée",
+    "closed": "Aucun nouveau compte n’est créé pour l’instant. Revenez plus tard.",
+    "takenHelp": "Vous vous êtes inscrit avec cet e-mail il y a un instant sans l’avoir encore confirmé ? Alors le mot de passe qui compte est celui que vous avez choisi la première fois, pas celui-ci : confirmez l’e-mail avec le code de notre dernier message. Si vous ne vous souvenez pas de ce mot de passe, réinitialisez-le après la confirmation. Si ce n’est pas vous qui vous êtes inscrit, ne saisissez aucun code : connectez-vous avec Google là où c’est proposé, ou écrivez aux administrateurs du service.",
+    "takenConfirm": "Confirmer l’e-mail",
+    "takenReset": "Réinitialiser le mot de passe"
+  },
+  "ConfirmEmail": {
+    "title": "Confirmez votre e-mail",
+    "lead": "Nous avons envoyé un code à six chiffres à votre e-mail. Saisissez-le ici. Si vous ne vous êtes pas inscrit, ne le saisissez pas.",
+    "submit": "Confirmer",
+    "pending": "Confirmation…",
+    "resend": "Envoyer un nouveau code",
+    "resending": "Envoi…",
+    "resent": "Un nouveau code est en route.",
+    "toSignIn": "Retour à la connexion"
+  },
+  "ResetPassword": {
+    "title": "Réinitialisez votre mot de passe",
+    "askLead": "Saisissez votre e-mail et nous vous enverrons un code.",
+    "askSubmit": "Envoyer le code",
+    "askPending": "Envoi…",
+    "sent": "Si un compte existe avec cet e-mail, un code est en route.",
+    "resetLead": "Saisissez le code reçu par e-mail et un nouveau mot de passe.",
+    "submit": "Changer le mot de passe",
+    "pending": "Modification…",
+    "resend": "Envoyer un nouveau code",
+    "resending": "Envoi…",
+    "toSignIn": "Retour à la connexion"
+  },
+  "Settings": {
+    "title": "Paramètres",
+    "saved": "Enregistré.",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer",
+    "profile": {
+      "title": "Profil",
+      "lead": "Votre nom et votre photo.",
+      "photo": "Votre photo",
+      "choose": "Changer la photo",
+      "remove": "Supprimer la photo",
+      "notAnImage": "Ce fichier n’est pas une image.",
+      "email": "Votre e-mail : {email}",
+      "security": "Changer l’e-mail ou le mot de passe"
+    },
+    "preferences": {
+      "title": "Langue et fuseau horaire",
+      "lead": "La langue du site et des e-mails. Les deux sont aussi les valeurs par défaut d’un nouveau bot.",
+      "language": "Langue",
+      "timeZone": "Fuseau horaire"
+    },
+    "telegram": {
+      "title": "Chat Telegram",
+      "lead": "Rejoignez votre chat avec le bot Telegram de Quaerentor Flow, pour que vos publications d’essai y arrivent aussi.",
+      "join": "Rejoindre mon Telegram",
+      "change": "Rejoindre un autre compte Telegram",
+      "move": "Déplacer le chat ici",
+      "leave": "Quitter",
+      "joined": "Rejoint : {name}",
+      "press": "Ouvrez le bot dans Telegram et appuyez sur Démarrer. Le lien ne fonctionne qu’une fois, pendant 10 minutes.",
+      "open": "Ouvrir Telegram",
+      "qr": "Code QR du lien vers le bot Telegram",
+      "waiting": "En attente de Démarrer…",
+      "taken": "Ce chat Telegram est relié à un autre compte. Ne le déplacez ici que s’il est à vous.",
+      "ended": "Le lien a expiré avant que Démarrer soit pressé. Obtenez-en un nouveau.",
+      "pending": "Un instant…",
+      "failed": "Cela n’a pas fonctionné. Réessayez."
+    },
+    "data": {
+      "title": "Vos données",
+      "lead": "Téléchargez ce que le service conserve sur vous, ou supprimez votre compte.",
+      "export": "Télécharger mes données",
+      "exportHint": "Un fichier JSON avec votre profil, vos bots, vos exécutions et vos publications. Les clés et les jetons n’y figurent jamais.",
+      "delete": "Supprimer mon compte",
+      "confirm": {
+        "title": "Supprimer votre compte ?",
+        "exportFirst": "Pour en garder une copie, téléchargez d’abord vos données.",
+        "bots": "Vos bots s’arrêtent aussitôt.",
+        "posts": "Les publications déjà diffusées restent dans leurs canaux.",
+        "telegram": "Vos bots et vos canaux Telegram restent à vous. Un bot dont vous n’avez plus besoin peut être supprimé dans @BotFather.",
+        "erase": "Vos données sont effacées après {days} jours. D’ici là, vous pouvez vous connecter et conserver le compte.",
+        "passwordLabel": "Votre mot de passe",
+        "passwordHint": "Saisissez votre mot de passe pour confirmer.",
+        "noPassword": "Vous vous connectez avec Google, aucun mot de passe n’est donc nécessaire.",
+        "submit": "Supprimer le compte",
+        "pending": "Suppression…",
+        "cancel": "Conserver le compte"
+      }
+    },
+    "guide": {
+      "title": "Configuration et visite guidée",
+      "lead": "Refaites la configuration d’un bot, ou suivez la visite guidée de l’espace personnel.",
+      "onboarding": "Premier bot et publication d’essai",
+      "tour": "Revoir la visite guidée"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "lead": "Choisissez ce que le service vous dit, sur le site et par e-mail.",
+      "link": "Choisir ce dont être informé"
+    }
+  },
+  "Bots": {
+    "title": "Bots",
+    "yourBots": "Vos bots",
+    "empty": "Vous n’avez pas encore de bot. Créez le premier ci-dessous.",
+    "used": "Bots utilisés : {used} sur {limit}",
+    "back": "Tous les bots",
+    "unreadable": {
+      "title": "Les paramètres du bot sont illisibles",
+      "heading": "Ce bot est en attente",
+      "what": "Le service ne peut pas lire les paramètres enregistrés pour ce bot, comme après un retour à une version plus ancienne. Le bot ne s’exécute pas selon sa planification et ses publications ne sont pas supprimées par la durée de conservation tant que ses paramètres ne peuvent pas être relus.",
+      "nothingLost": "Rien n’est perdu : les paramètres, les exécutions et les publications sont conservés tels quels, et rien ici ne les modifie. Ils pourront être relus une fois le service mis à jour.",
+      "inList": "Ses paramètres ne peuvent pas être lus pour l’instant, il ne s’exécute donc pas. Rien n’est perdu."
+    },
+    "state": {
+      "active": "Actif",
+      "paused": "En pause"
+    },
+    "pausedBy": {
+      "user": "Mis en pause par vous",
+      "failures": "Mis en pause après des échecs répétés de ses exécutions planifiées",
+      "blocked": "Mis en pause parce que votre compte a été bloqué",
+      "no_chat": "Mis en pause parce que vous avez quitté son chat privé"
+    },
+    "stateLabel": "État",
+    "nextRun": "Prochaine exécution",
+    "noNextRun": "Aucune tant qu’il est en pause",
+    "lastRun": "Dernier résultat",
+    "noRuns": "Pas encore d’exécution",
+    "runState": {
+      "queued": "En attente de démarrage",
+      "searching": "Recherche",
+      "writing": "Rédaction de la publication",
+      "publishing": "Publication",
+      "published": "Publiée",
+      "awaiting_review": "Attend votre relecture",
+      "discarded": "Écartée",
+      "expired": "Non relue à temps",
+      "previewed": "Aperçu prêt",
+      "rejected": "Rien ne méritait une publication",
+      "not_delivered": "La publication n’a atteint aucun canal",
+      "failed": "Échec",
+      "cleared": "Effacée",
+      "skipped": "Ignorée"
+    },
+    "limit": "Votre formule autorise {limit, plural, one {# bot} other {# bots}} au plus. Supprimez un bot pour en créer un nouveau.",
+    "new": {
+      "title": "Nouveau bot",
+      "lead": "Il démarre avec une configuration simple : un sujet, une exécution par jour à 09:00 et Google News comme source.",
+      "name": "Nom",
+      "topic": "Que doit-il suivre ?",
+      "topicHint": "Un sujet, une personne ou un lieu, en quelques mots.",
+      "create": "Créer le bot",
+      "creating": "Création…"
+    },
+    "control": {
+      "title": "Exécuter",
+      "pause": "Mettre en pause",
+      "resume": "Reprendre",
+      "run": "Exécuter maintenant",
+      "working": "En cours…",
+      "started": "L’exécution a démarré.",
+      "preview": "Aperçu d’une publication",
+      "pausedHint": "Ce bot est en pause : il n’a aucune exécution planifiée et ne s’exécute que lorsque vous le lancez. Il reste en pause après une exécution.",
+      "previewHint": "Un aperçu rédige la publication sans l’envoyer à aucun canal. Il compte comme une exécution."
+    },
+    "rename": {
+      "edit": "Renommer le bot",
+      "label": "Nom du bot",
+      "save": "Enregistrer le nom",
+      "saving": "Enregistrement du nom…"
+    },
+    "copy": {
+      "title": "Copier",
+      "lead": "Crée un nouveau bot avec la même configuration, sans aucun jeton de canal, exécution ni publication. Il compte dans la limite de votre formule.",
+      "button": "Faire une copie",
+      "working": "Copie…",
+      "name": "{name} (copie)"
+    },
+    "delete": {
+      "title": "Supprimer",
+      "lead": "Supprime le bot et arrête sa planification. Les publications déjà dans les canaux y restent.",
+      "button": "Supprimer le bot",
+      "confirm": "Supprimer « {name} » ? Cette action est irréversible.",
+      "yes": "Oui, supprimer",
+      "no": "Le garder",
+      "working": "Suppression…"
+    },
+    "nameError": "Saisissez un nom de 100 caractères au plus.",
+    "topicError": "Saisissez un sujet de 100 caractères au plus.",
+    "setup": {
+      "title": "Configuration",
+      "back": "Retour à {name}",
+      "editor": {
+        "search": "Critères de recherche",
+        "post": "Mise en forme des publications",
+        "schedule": "Planification de la recherche",
+        "channels": "Canaux de publication",
+        "items": "Éléments fixes",
+        "sources": "Sources",
+        "library": "Bibliothèque de bots",
+        "keys": "Clés d’API"
+      },
+      "about": {
+        "search": "Les sujets avec leurs requêtes, ce qui est exclu, et les sources.",
+        "post": "La langue, les icônes des sujets et le modèle de chaque canal, avec un aperçu.",
+        "schedule": "Les heures et le fuseau horaire de ses exécutions, et le moment où ses publications sont supprimées.",
+        "channels": "Les canaux Telegram où il publie, et le jeton avec lequel il publie.",
+        "items": "Les lignes qu’une publication contient toujours, comme un taux ou un prix, remplies par une requête ou par une recherche.",
+        "sources": "Les sources et les sites de la bibliothèque partagée, et les vôtres.",
+        "library": "Les étiquettes, le commutateur qui montre le bot à tout le monde, et son profil public avec une image et une couverture.",
+        "keys": "Les clés propres au bot pour la recherche et le modèle, en plus de celles du compte."
+      },
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré. La prochaine exécution l’utilisera."
+    },
+    "criteria": {
+      "description": "Description",
+      "descriptionLead": "Indique au modèle de langage ce que ce bot rassemble et ce qui sort de son champ.",
+      "descriptionLabel": "Ce que le bot rassemble",
+      "topics": "Sujets",
+      "topicsLead": "La publication regroupe ce qui est trouvé par sujet. Les requêtes sont envoyées à la recherche ; les mots indiquent ce qui appartient au sujet.",
+      "topic": "Sujet {number}",
+      "topicName": "Nom du sujet",
+      "words": "Mots à inclure",
+      "wordsHint": "Un mot ou une expression par ligne. Ils sont jugés selon le sens et ne sont pas recherchés.",
+      "queries": "Requêtes de recherche",
+      "queriesHint": "Une par ligne, 5 au plus. Quelques mots sur un seul sujet chacune.",
+      "part": "Partie {number}",
+      "partName": "Nom de la partie",
+      "split": "Diviser en parties",
+      "addPart": "Ajouter une partie",
+      "removePart": "Retirer la partie {number}",
+      "addTopic": "Ajouter un sujet",
+      "removeTopic": "Retirer le sujet {number}",
+      "topicsUsed": "Sujets utilisés : {used} sur {limit}",
+      "topicLimit": "Votre formule autorise {limit, plural, one {# sujet} other {# sujets}} au plus dans un bot.",
+      "exclusions": "Ce qu’il faut exclure",
+      "exclusionsLead": "Un élément qui concerne l’un de ces points est exclu, même s’il correspond à un sujet.",
+      "group": "Groupe {number}",
+      "groupName": "Nom du groupe",
+      "groupWords": "Mots à exclure",
+      "groupWordsHint": "Un mot ou une expression par ligne.",
+      "addGroup": "Ajouter un groupe",
+      "removeGroup": "Retirer le groupe {number}",
+      "sources": "Sources",
+      "sourcesLead": "Une exécution interroge chaque source activée. Recherches qu’une exécution fait dans chacune avec ces requêtes : {searches}.",
+      "source": {
+        "tavily": "Recherche sur le web (Tavily)",
+        "google-news-rss": "Google News",
+        "rss": "Flux de médias"
+      },
+      "sourceHint": {
+        "tavily": "Cherche sur tout le web avec votre propre clé Tavily.",
+        "google-news-rss": "Cherche dans Google News par titres. Aucune clé n’est nécessaire.",
+        "rss": "Lit les flux du bot et garde ce qui correspond à ses requêtes."
+      },
+      "noTavilyKey": "Une clé Tavily est nécessaire, et ni ce bot ni votre compte n’en a.",
+      "blocked": "Sites bloqués",
+      "blockedHint": "Un domaine par ligne, comme example.com, ou une terminaison entière, comme .ru. Rien n’en est utilisé, ni de leurs sous-domaines.",
+      "problem": {
+        "description": "Dites ce que le bot rassemble, en 2000 caractères au plus.",
+        "topicName": "Saisissez un nom de sujet.",
+        "partName": "Saisissez un nom de partie.",
+        "words": "Saisissez au moins un mot.",
+        "queries": "Saisissez au moins une requête.",
+        "tooManyQueries": "Saisissez {queries} requêtes au plus.",
+        "longQuery": "La requête {line} dépasse {length} caractères. Raccourcissez-la.",
+        "groupName": "Saisissez un nom de groupe.",
+        "domain": "La ligne {line} n’est ni un domaine comme example.com ni une terminaison comme .ru.",
+        "noSource": "Activez au moins une source."
+      },
+      "library": "Choisir des flux et des sites dans la bibliothèque",
+      "topicsUsedUnlimited": "Sujets utilisés : {used}, sans limite",
+      "blockedOptional": "Sites bloqués (facultatif)"
+    },
+    "post": {
+      "look": "Langue et sujets",
+      "lookLead": "Chaque canal du bot les partage.",
+      "language": "Langue des publications",
+      "icon": "Icône",
+      "note": "Note",
+      "channel": "Canal",
+      "noChannel": "Pas encore de canal",
+      "noChannelLead": "Un modèle appartient à un canal. Ce bot n’en a aucun, il n’y a donc pas de modèle à modifier.",
+      "template": "Modèle de {channel}",
+      "templateLead": "Les lignes d’une publication, dans leur ordre. Ce qui est entre accolades est rempli dans chaque publication.",
+      "help": "Ce que deviennent les mots entre accolades",
+      "placeholder": {
+        "date": "le jour de la publication",
+        "weekday": "le jour de la semaine",
+        "fromTime": "l’heure à partir de laquelle les éléments commencent",
+        "fromDate": "le jour à partir duquel les éléments commencent",
+        "since": "le début des éléments, avec le jour s’il est différent",
+        "until": "la fin des éléments, avec le jour s’il est différent",
+        "generated": "un texte que le modèle de langage rédige pour chaque publication",
+        "time": "l’heure de l’élément ; dans la consigne, de la publication",
+        "partOfDay": "matin, jour, soir ou nuit",
+        "name": "le nom du sujet ou de sa partie",
+        "icon": "l’icône du sujet",
+        "note": "la note du sujet",
+        "emoji": "l’émoji de l’élément",
+        "title": "le titre de l’élément",
+        "source": "la source de l’élément",
+        "summary": "ce que dit l’élément, en bref"
+      },
+      "line": {
+        "header": "En-tête",
+        "subheader": "Ligne sous l’en-tête",
+        "summary": "Libellé du résumé",
+        "topic": "Titre d’un sujet",
+        "topicNote": "Note d’un sujet",
+        "topicPart": "Nom d’une partie d’un sujet",
+        "item": "Élément"
+      },
+      "text": "Texte",
+      "placeholders": "Vous pouvez utiliser {names}.",
+      "optional": "Laissez vide pour ne pas avoir cette ligne.",
+      "style": "Style",
+      "styles": {
+        "plain": "Normal",
+        "bold": "Gras",
+        "italic": "Italique",
+        "underline": "Souligné",
+        "spoiler": "Masqué jusqu’au toucher"
+      },
+      "upperCase": "En majuscules",
+      "linked": "Ce qui renvoie vers l’élément",
+      "links": {
+        "none": "Rien",
+        "title": "Son titre",
+        "source": "Sa source"
+      },
+      "emoji": "Émoji d’un élément",
+      "emojiHint": "Affiché quand le modèle de langage n’en donne aucun.",
+      "footerLine": "Ligne de pied {number}",
+      "addFooterLine": "Ajouter une ligne de pied",
+      "removeFooterLine": "Retirer la ligne de pied {number}",
+      "generatedHint": "Mettez {name} sur une seule ligne pour que le modèle de langage la rédige de nouveau pour chaque publication.",
+      "prompt": "Ce qu’il faut demander au modèle de langage",
+      "promptHint": "Vous pouvez utiliser {names}.",
+      "fallback": "Texte quand le modèle n’en donne aucun",
+      "fallbackHint": "L’aperçu l’affiche aussi.",
+      "maxLength": "Texte le plus long, en caractères",
+      "maxLengthHint": "150 quand c’est vide.",
+      "media": "Photo ou vidéo avant le texte",
+      "mediaKinds": {
+        "none": "Aucune",
+        "photo": "Photo",
+        "video": "Vidéo"
+      },
+      "mediaUrl": "Son adresse",
+      "preview": "Aperçu",
+      "previewLead": "La publication qu’un canal recevrait, avec des éléments d’exemple. Rien n’est envoyé.",
+      "previewWaiting": "Préparation de l’aperçu…",
+      "previewFault": {
+        "invalid": "Ce modèle ne peut pas être affiché tel quel. L’aperçu est celui du dernier qui le pouvait.",
+        "unavailable": "L’aperçu n’est pas disponible pour l’instant."
+      },
+      "previewMedia": {
+        "photo": "Photo : {url}",
+        "video": "Vidéo : {url}"
+      },
+      "problem": {
+        "empty": "Saisissez un texte.",
+        "placeholder": "Le texte contient un mot entre accolades que cette ligne n’accepte pas.",
+        "prompt": "Dites ce que le modèle de langage rédige.",
+        "promptPlaceholder": "La consigne n’accepte que {names}.",
+        "onePrompt": "Une seule ligne du pied de page peut être rédigée par le modèle de langage.",
+        "fallback": "Saisissez un texte pour le cas où le modèle n’en donne aucun.",
+        "maxLength": "Saisissez un nombre entier de 1 à 1000.",
+        "linked": "Le texte de l’élément ne contient pas ce qui doit être lié.",
+        "mediaUrl": "Saisissez une adresse commençant par https://.",
+        "itemLimit": "Saisissez un nombre entier de 1 à {limit}."
+      },
+      "addChannel": "Ajouter un canal",
+      "itemLimit": "Éléments dans une publication, au plus",
+      "itemLimitHint": "De 1 à {limit}.",
+      "topicItemLimit": "Éléments de ce sujet dans une publication, au plus",
+      "topicItemLimitHint": "De 1 à {limit}. Laissez vide pour n’avoir aucune limite propre : seule la limite de la publication compte.",
+      "languageNotes": "Notes sur la langue",
+      "languageNotesHint": "Une règle par ligne, pour le contrôle de la langue des publications.",
+      "serviceTexts": "Certains textes des modèles sont encore ceux que nous avons fournis. Les mettre aussi en {language, select, uk {ukrainien} ru {russe} fr {français} de {allemand} pl {polonais} other {anglais}} ?",
+      "serviceTextsChange": "Les modifier",
+      "serviceTextsKeep": "Les garder tels quels"
+    },
+    "schedule": {
+      "times": "Exécutions",
+      "timesLead": "Le bot s’exécute chaque jour à ces heures, avec au moins {hours} heures d’écart.",
+      "time": "Heure {number}",
+      "addTime": "Ajouter une heure",
+      "removeTime": "Retirer l’heure {number}",
+      "runLimit": "Votre formule autorise {limit, plural, one {# exécution} other {# exécutions}} de tous vos bots en 24 heures. Les exécutions au-delà ne démarreront pas.",
+      "timeZone": "Fuseau horaire",
+      "retention": "Suppression des publications",
+      "retentionLead": "Supprime chaque publication des canaux quelques jours après sa diffusion, les publications précédentes aussi. Elle reste dans votre espace personnel.",
+      "deletes": "Supprimer les anciennes publications",
+      "days": "Jours de conservation d’une publication",
+      "daysHint": "De 1 à {limit} dans votre formule.",
+      "problem": {
+        "time": "Saisissez une heure.",
+        "noTime": "Ajoutez au moins une heure.",
+        "repeated": "Cette heure y est déjà.",
+        "close": "Les exécutions doivent être espacées d’au moins {hours} heures, y compris autour de minuit.",
+        "days": "Saisissez un nombre entier de jours de 1 à 365.",
+        "daysLimit": "Votre formule autorise {limit, plural, one {# jour} other {# jours}} au plus.",
+        "lookBack": "Saisissez un nombre entier d’heures de 1 à {window}.",
+        "reviewHours": "Saisissez un nombre entier d’heures de 1 à {max}.",
+        "reviewRules": "Ces choix sont incompatibles : une publication sans expiration ne peut être ni publiée ni abandonnée à son terme, et les éléments d’une publication diffusée à son terme ne sont pas libérés."
+      },
+      "window": "Fenêtre de temps",
+      "windowLead": "Une exécution prend ce qui est apparu depuis la fin de la précédente, en remontant au plus jusque-là.",
+      "lookBack": "Remonter au plus, en heures",
+      "lookBackHint": "De 1 à {limit} heures.",
+      "daysHintUnlimited": "À partir de 1 jour ; votre formule ne fixe pas de limite supérieure.",
+      "review": "Relecture avant publication",
+      "reviewLead": "Par défaut, le bot publie chaque publication de lui-même. Activez ceci pour voir chaque publication d’abord : elle vous attend, vous pouvez modifier son texte, puis la publier ou l’écarter.",
+      "reviews": "Attendre ma relecture avant de publier",
+      "reviewOn": "Une publication vous attend dès sa rédaction, aussi longtemps que vous le fixez ci-dessous. Une exécution suivante ne l’attend pas. Une modification ici ne change que les publications rédigées après elle.",
+      "reviewHours": "Durée d’attente d’une publication, en heures",
+      "reviewHoursHint": "De 1 heure à {max} heures (7 jours). 24 heures si vous ne changez rien.",
+      "reviewHoursRemind": "Sans expiration, c’est le délai après lequel on vous rappelle une fois que la publication attend toujours.",
+      "reviewNoExpiry": "Sans expiration : une publication attend que je la publie ou l’écarte",
+      "reviewAtEnd": "À la fin de l’attente",
+      "reviewAtEndHint": "Abandonner la publication : elle n’est jamais publiée et reste dans la liste comme expirée. Ou la publier d’elle-même, telle quelle, dans les canaux en service à ce moment-là.",
+      "reviewAtEndNoExpiry": "Une publication sans expiration n’a pas de fin, il n’y a donc rien à abandonner ni à publier.",
+      "reviewFreesItems": "Libérer les éléments d’une publication abandonnée, pour qu’une exécution suivante puisse les reprendre",
+      "reviewItemsHint": "Par défaut, les éléments d’une publication abandonnée restent pris et sont ignorés pour toujours. Les libérer s’applique à une publication qui expire et à une que vous écartez ; une exécution suivante les reprend s’ils tombent encore dans sa fenêtre de temps. Impossible avec la publication à la fin de l’attente ou sans expiration.",
+      "reviewKept": "Les éléments d’une publication diffusée restent toujours pris.",
+      "atEnd": {
+        "drop": "Abandonner la publication",
+        "publish": "La publier d’elle-même"
+      },
+      "reviewOff": "Le bot publie chaque publication dès qu’elle est rédigée."
+    },
+    "channels": {
+      "title": "Canaux",
+      "none": "Pas encore de canal.",
+      "hasToken": "Jeton défini, se terminant par {hint}",
+      "noToken": "Pas encore de jeton : le bot ne peut pas publier ici.",
+      "steps": {
+        "title": "Avant d’ajouter un canal",
+        "create": "Dans Telegram, ouvrez @BotFather, envoyez /newbot, et copiez le jeton qu’il vous donne.",
+        "admin": "Ouvrez votre canal, puis Administrateurs, et ajoutez votre bot avec les droits « Publier des messages » et « Supprimer des messages ». Dans un groupe, donnez-lui « Supprimer des messages ».",
+        "paste": "Écrivez l’adresse du canal et collez le jeton ci-dessous. Telegram vérifie les deux avant que rien soit enregistré.",
+        "secret": "Le jeton est conservé chiffré et n’est plus jamais affiché."
+      },
+      "add": {
+        "title": "Ajouter un canal",
+        "channel": "Adresse du canal",
+        "channelHint": "Un @nom, ou pour un canal privé son identifiant qui commence par -100. Pour un seul sujet d’un groupe, ajoutez une barre oblique et le numéro du sujet : -1001234567890/42.",
+        "channelError": "Écrivez un @nom ou un identifiant qui commence par -100 ; un sujet d’un groupe après une barre oblique.",
+        "taken": "Le bot a déjà ce canal.",
+        "token": "Jeton du bot",
+        "tokenHint": "Donné par @BotFather, par exemple 123456789:AA…",
+        "tokenError": "Ce n’est pas un jeton de bot Telegram. Copiez-le en entier depuis @BotFather.",
+        "submit": "Vérifier et ajouter",
+        "checking": "Vérification auprès de Telegram…",
+        "added": "{channel} est ajouté. Changez son apparence dans « Mise en forme des publications ».",
+        "close": "Fermer",
+        "cancel": "Annuler"
+      },
+      "token": {
+        "label": "Nouveau jeton pour {channel}",
+        "submit": "Enregistrer le jeton de {channel}",
+        "checking": "Vérification auprès de Telegram…",
+        "saved": "Le jeton est enregistré.",
+        "error": "Ce n’est pas un jeton de bot Telegram. Copiez-le en entier depuis @BotFather."
+      },
+      "remove": {
+        "button": "Retirer {channel}",
+        "confirm": "Retirer {channel} ? Son jeton est supprimé. Les publications qui y sont déjà restent, et le bot ne peut plus les supprimer.",
+        "yes": "Oui, le retirer",
+        "no": "Le garder",
+        "working": "Retrait…"
+      },
+      "connect": {
+        "title": "Relier un canal dans Telegram",
+        "lead": "Telegram crée votre bot et l’ajoute à votre canal : rien à copier et aucune adresse à saisir.",
+        "join": "Reliez d’abord votre compte Telegram au bot de Quaerentor Flow, pour que le service sache que c’est vous.",
+        "joinButton": "Rejoindre mon Telegram",
+        "move": "Déplacer le chat ici",
+        "joinFailed": "Le chat n’a pas été relié. Réessayez.",
+        "working": "Un instant…",
+        "bot": {
+          "title": "1. Votre bot Telegram",
+          "one": "@{username} — {name}",
+          "make": "Créer un nouveau bot dans Telegram",
+          "have": "Utiliser un bot que j’ai déjà",
+          "waiting": "Confirmez le nouveau bot dans Telegram. Cette page continue toute seule.",
+          "nothing": "Ça n’a pas marché ? Une ancienne application Telegram ne fait rien du lien : mettez Telegram à jour, ou créez un bot avec @BotFather et utilisez son jeton.",
+          "made": "Votre bot est prêt.",
+          "limit": "Telegram permet à une personne de posséder environ 20 bots (40 avec Premium). Si vous n’en avez plus, utilisez-en un que vous avez.",
+          "token": "Jeton du bot",
+          "tokenHint": "Donné par @BotFather, par exemple 123456789:AA…",
+          "tokenError": "Ce n’est pas un jeton de bot Telegram. Copiez-le en entier depuis @BotFather.",
+          "keep": "Vérifier et utiliser ce bot",
+          "checking": "Vérification auprès de Telegram…"
+        },
+        "channel": {
+          "title": "2. Votre canal",
+          "question": "Avez-vous déjà un canal ?",
+          "yes": "Oui, j’en ai un",
+          "no": "Non, en créer un",
+          "haveSteps": "Appuyez sur le bouton, choisissez votre canal et confirmez : @{username} y est ajouté avec les droits de publier et de supprimer.",
+          "newSteps": "Ouvrez le chat avec @{username}, appuyez sur Démarrer, puis sur « Choisir ou créer un canal » dans ce chat. Si Telegram ne propose aucun nouveau canal, créez-en un vous-même dans Telegram et ajoutez-y le bot.",
+          "add": "Ajouter le bot à mon canal",
+          "openChat": "Ouvrir le chat avec mon bot",
+          "openChatInstead": "Je veux créer un nouveau canal",
+          "qr": "Code QR du lien vers Telegram",
+          "waiting": "En attente du canal… Cette page continue toute seule.",
+          "cancel": "Arrêter d’attendre",
+          "ended": "L’attente du canal est terminée. Recommencez.",
+          "again": "Réessayer",
+          "shared": "« {channel} » reçoit déjà des publications de vos bots : {bots}.",
+          "anyway": "Le relier quand même",
+          "another": "En choisir un autre",
+          "working": "Un instant…",
+          "connected": "« {channel} » est relié. Changez l’apparence de ses publications dans « Mise en forme des publications ».",
+          "problem": {
+            "no-post-right": "Le bot ne peut pas publier de messages là. Donnez-lui le droit « Publier des messages » en tant qu’administrateur du canal.",
+            "no-delete-right": "Le bot ne peut pas supprimer de messages là. Donnez-lui le droit « Supprimer des messages » en tant qu’administrateur du canal.",
+            "not-admin": "Le bot n’est pas administrateur du canal. Ajoutez-le comme administrateur.",
+            "other-user": "Un autre compte du service publie dans ce canal. Choisissez un autre canal.",
+            "limit": "Votre formule n’autorise pas d’autres canaux sur ce bot.",
+            "bot-busy": "Ce bot Telegram est utilisé par un autre programme, qui prend ses messages. Utilisez un autre bot.",
+            "token-refused": "Telegram refuse le jeton de ce bot : il a été régénéré ou le bot a été supprimé. Ajoutez de nouveau le bot.",
+            "unavailable": "Telegram n’a pas répondu. Réessayez."
+          }
+        }
+      },
+      "digest": {
+        "title": "Résumé dans votre chat privé",
+        "lead": "Lisez ce que le bot trouve dans votre chat privé avec le bot Telegram du service, sans canal ni bot Telegram à vous.",
+        "name": "Votre chat privé",
+        "rules": {
+          "from": "Le bot Telegram du service l’envoie, un seul bot pour tout le monde. Chaque publication commence par le nom de son bot, si bien que plusieurs de vos bots peuvent écrire dans le même chat.",
+          "name": "Il s’exécute selon sa planification avec votre propre clé Gemini et dans les limites de votre formule ; les clés du service sont réservées aux essais gratuits.",
+          "hours": "Telegram ne permet à un bot de supprimer un message d’un chat privé que pendant 48 heures : la durée de conservation ne s’applique pas au résumé, et une publication ne peut être retirée que pendant 48 heures.",
+          "stop": "Si vous arrêtez le bot dans Telegram ou quittez le chat ici, rien n’est envoyé, et un bot sans autre destination est mis en pause jusqu’à ce que vous rejoigniez de nouveau.",
+          "key": "Si Telegram n’accepte pas le bot du service, les résumés attendent et rien n’est perdu ; un canal avec un bot à vous n’est pas touché."
+        },
+        "down": "Telegram n’accepte pas le bot du service pour l’instant, les résumés attendent donc. Un canal avec un bot Telegram à vous, créé par @BotFather, fonctionne tout de même.",
+        "notJoined": "Rejoignez d’abord le chat : appuyez sur le bouton, puis sur Démarrer dans Telegram.",
+        "join": "Rejoindre le chat dans Telegram",
+        "working": "En cours…",
+        "on": "Rejoint en tant que {name}. Le résumé est activé : les publications du bot arrivent dans ce chat.",
+        "off": "Rejoint en tant que {name}. Le résumé est désactivé.",
+        "switchOn": "Activer le résumé",
+        "switchOff": "Désactiver le résumé",
+        "ended": "Le lien a expiré avant que Démarrer soit pressé. Réessayez.",
+        "failed": "Le lien n’a pas pu être créé. Réessayez dans un instant."
+      },
+      "mode": {
+        "label": "Ce que reçoit {channel}",
+        "live": "En service",
+        "test": "Test",
+        "off": "Désactivé",
+        "liveHint": "En service : reçoit les publications des exécutions planifiées et de « Exécuter maintenant ». Chaque canal en service coûte des requêtes de votre clé Gemini, car sa publication est rédigée à part.",
+        "testHint": "Test : ne reçoit une publication que lorsque vous appuyez sur « Publier un essai ici ». Cette exécution ne prend aucune actualité, la prochaine exécution planifiée la publie donc encore dans les canaux en service.",
+        "offHint": "Désactivé : ne reçoit rien. Son jeton, son modèle et ses publications restent, et un appui le remet en route.",
+        "post": "Publier un essai ici",
+        "posting": "Envoi…",
+        "posted": "Une publication d’essai est en route vers {channel}.",
+        "seeRun": "Voir l’exécution",
+        "lastLive": "{channel} est le dernier canal en service. Sans canal en service, aucune exécution planifiée ne démarre et « Exécuter maintenant » est refusé. Le basculer quand même ?",
+        "yes": "Oui, le basculer",
+        "no": "Le garder en service",
+        "working": "Basculement…"
+      }
+    },
+    "runs": "Exécutions et publications",
+    "versions": "Versions des paramètres",
+    "items": {
+      "item": "Élément {number}",
+      "remove": "Retirer l’élément {number}",
+      "add": {
+        "api": "Ajouter un élément rempli par une requête",
+        "search": "Ajouter un élément rempli par une recherche"
+      },
+      "limit": "{limit, plural, =0 {Votre formule n’a aucun élément fixe.} one {Votre formule n’autorise pas plus de # élément fixe dans un bot.} other {Votre formule n’autorise pas plus de # éléments fixes dans un bot.}}",
+      "inParts": "Un sujet affiché en parties n’a aucun élément fixe.",
+      "text": "Texte de la ligne",
+      "textHint": "Écrivez le nom d’une valeur entre accolades à l’endroit où elle va, par exemple : Dollar — '{USD}' UAH.",
+      "subject": "De quoi il s’agit, un point par ligne",
+      "subjectHint": "Tout ce qui dit la même chose est exclu de la publication.",
+      "emoji": "Émoji (facultatif)",
+      "position": "Place dans le sujet",
+      "positionHint": "1 est la première.",
+      "weekdays": "Jours",
+      "weekdaysHint": "Sans jour choisi, l’élément est rempli chaque jour.",
+      "link": "Lien de la source",
+      "linkHint": "Une adresse HTTPS ; elle peut contenir '{date:dd.MM.yyyy}'.",
+      "label": "Nom de la source",
+      "labelHint": "Les mots que le lien affiche.",
+      "request": "Requête {number}",
+      "addRequest": "Ajouter une requête",
+      "removeRequest": "Retirer la requête {number}",
+      "method": "Méthode",
+      "url": "Adresse",
+      "urlHint": "HTTPS uniquement. '{date:yyyyMMdd}' est remplacé par la date de la publication, et '{secret:NAME}' par un secret du bot ; un secret ne peut pas figurer dans l’hôte.",
+      "requestQuery": "Requête, un nom=valeur par ligne",
+      "queryHint": "Facultatif. Une valeur peut contenir '{date:yyyyMMdd}' ou '{secret:NAME}'.",
+      "body": "Corps, un nom=valeur par ligne",
+      "bodyHint": "Envoyé en JSON. Une valeur peut contenir '{secret:NAME}'.",
+      "headers": "En-têtes, un Nom: valeur par ligne",
+      "headersHint": "Facultatif. Écrivez une clé sous la forme '{secret:NAME}', jamais telle quelle.",
+      "secretsTitle": "Secrets du bot",
+      "secretsLead": "Les clés des API extérieures. Écrivez '{secret:NAME}' dans une adresse, une requête, un en-tête ou un corps, et donnez ici sa valeur à NAME. Une valeur est conservée chiffrée et n’est plus jamais affichée, et elle n’entre jamais dans les paramètres, une copie du bot ni une page publique.",
+      "secretsEmpty": "Pas encore de secret.",
+      "secretName": "Nom",
+      "secretNameHint": "Lettres, chiffres et tirets bas, comme API_KEY.",
+      "secretValue": "Valeur de {name}",
+      "secretValueHint": "Saisissez-la pour l’enregistrer, la remplacer, ou tester une requête.",
+      "secretSave": "Enregistrer la valeur",
+      "secretSaving": "Enregistrement…",
+      "secretAdd": "Ajouter le secret",
+      "secretRemove": "Retirer {name}",
+      "secretSaved": "Enregistré : {hint}.",
+      "secretUnset": "Pas encore de valeur.",
+      "secretMissing": "Aucune valeur n’est enregistrée pour {names}. Une requête qui l’utilise n’est pas envoyée, et son élément est exclu de la publication."
+    }
+  }
+}
