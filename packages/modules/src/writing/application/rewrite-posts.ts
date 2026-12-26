@@ -1,6 +1,6 @@
 import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
-import { type Clock, type Logger, secretCleaner } from '@quaerentor/kernel'
-import type { UserKeys } from '../../accounts/index.js'
+import { type Clock, type Logger, secretCleaner, ServiceKeysExhausted } from '@quaerentor/kernel'
+import type { RunKeys } from '../../service-keys/index.js'
 import type { Bots } from '../../bots/index.js'
 import { destinationsToRewrite, type StoredRun } from '../../runs/index.js'
 import { composeDigest, type Digest, withoutItems } from '../domain/digest.js'
@@ -45,7 +45,7 @@ export interface PostRewriter {
 export class RewritePosts implements PostRewriter {
   constructor(
     private readonly bots: Bots,
-    private readonly keys: UserKeys,
+    private readonly keys: Pick<RunKeys, 'open'>,
     private readonly models: LanguageModels,
     private readonly items: ItemStore,
     private readonly posts: WrittenPostRepository,
@@ -56,15 +56,19 @@ export class RewritePosts implements PostRewriter {
   ) {}
 
   async rewrite(run: StoredRun, refill: boolean): Promise<Rewritten> {
-    const opened = await this.keys.open(run.userId, API_KEY_PROVIDER.Gemini)
+    const opened = await this.keys.open(run, API_KEY_PROVIDER.Gemini)
     if (opened === null) return { failed: "the bot's user has no key of Gemini", passing: false }
     const clean = secretCleaner([opened.key])
     try {
-      return await this.write(run, this.models.modelOf(opened.key, opened.found), refill)
+      return await this.write(run, this.models.modelOf(opened.key, opened.found, opened.fetch), refill)
     } catch (error) {
-      if (error instanceof LanguageModelUnavailable) return { failed: clean(String(error)), passing: true }
+      if (error instanceof LanguageModelUnavailable)
+        return { failed: clean(opened.named?.(String(error)) ?? String(error)), passing: true }
       if (error instanceof WritingFailed) return { failed: clean(error.reason), passing: false }
-      if (error instanceof LanguageModelFailed) return { failed: clean(String(error)), passing: false }
+      if (error instanceof LanguageModelFailed)
+        return { failed: clean(opened.named?.(String(error)) ?? String(error)), passing: false }
+      // No key of the service has room left for a user on them: the post is not written again, and that is the reason; the user's own keys never go on
+      if (error instanceof ServiceKeysExhausted) return { failed: clean(error.message), passing: false }
       throw error
     }
   }
@@ -141,7 +145,7 @@ export class RewritePosts implements PostRewriter {
     if (refill) await this.fixedRecords.clear(run.id)
     const fixed = await new FillFixedItems(
       this.fixedSources.requests,
-      this.fixedSources.headers,
+      this.fixedSources.secrets,
       model,
       this.fixedRecords,
       this.log

@@ -30,10 +30,10 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | Area | Permission | What it allows |
 | ---- | ---------- | -------------- |
 | Dashboard | `dashboard.view` | the dashboard, the service's own resources included |
-| Users | `users.view` | the users and a user's page |
-| | `users.manage` | block and unblock a user |
+| Users | `users.view` | the users and a user's page, the tags of users included |
+| | `users.manage` | block and unblock a user, and make, change and delete the [tags of users](#the-tags-of-users) and put them on users or take them off |
 | | `users.security` | sign a user out everywhere, reset their multi-factor sign-in |
-| | `users.limits` | a user's limits, the limits of data requests included, the presets of limits, and the closing of the test mode for a user |
+| | `users.limits` | a user's limits, the limits of data requests included, the presets of limits, the closing of the test mode for a user, and the choice of [whose keys a user's bots work on](#the-keys-of-a-users-bots) |
 | | `users.deletion` | the pending deletions: erase now, cancel |
 | Sign-up | `signup.manage` | the switches of sign-up, of the waiting list and of the user cap |
 | | `waitlist.approve` | approve a person of the waiting list |
@@ -41,6 +41,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | | `bots.manage` | pause, resume and run any bot |
 | Runs | `runs.view` | the runs and their breakdowns |
 | | `runs.manage` | clear a run |
+| Bots library | `bots_library.view` | the [bots library](#the-bots-library-in-the-admin-area): its bots with their owners and counts |
+| | `bots_library.manage` | block a bot, promote it, mark it for the landing page, take a user's right to publish |
 | Posts | `posts.view` | the posts and their statistics |
 | | `posts.takedown` | take a post down |
 | | `posts.resend` | send a post again |
@@ -72,15 +74,22 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 ## The pages of the admin area
 
 The menu of the area stands in named groups: the overview and the dashboard above them, then **Users and access** (roles, admins, users, deletions, sign-up),
-**Bots and their runs** (bots, posts, queues, runners), **Search and sources** (data requests, the search, the library) and **The service** (the content, the website,
-the maintenance mode, the defaults, the legal pages, the notice, the emails, the analytics, the audit log). A page shows in the menu, on a phone as well, only to an admin who holds a
-permission that opens it, and a group with no page the admin may open is left out with its heading.
+**Bots and their runs** (bots, the bots library, posts, queues, runners), **Search and sources** (data requests, the search, the sources library) and **The service** (the group **Website content** inside it, with the page visibility, the website's texts
+and the legal pages, then the maintenance mode, the defaults, the notice, the emails, the analytics, the audit log). A page shows in the menu, on a phone as well, only to an admin who holds a
+permission that opens it, and a group with no page the admin may open is left out with its heading: an admin who may open one page of a group sees the group with that page alone.
+The four groups of the root level **fold**: all are open at first, and a group the admin folds stays folded on the next page, after a reload and on the next visit in that browser
+(a cookie of the browser, `admin_menu`, which holds only the names of the folded groups, is set when a group is folded or opened and is named in the cookie notice). A folded group that holds the page
+that is open says so beside its heading. The group inside a group only heads its pages and does not fold. A page added to the menu is one entry of the list of pages, with its group.
 
 - **The dashboard:** the health of the services, each shown by a coloured circle (green, it works; red, it does not) with the word for those who
   cannot see it; today's runs and failures; the queues and their failed jobs, which `queues.manage` retries or deletes there, the newest few shown
   and the rest opened when asked; and [the use of resources over time](#the-use-of-resources-over-time).
+  The table of the queues is **folded** when the page opens and opens by a press of its heading (a button, so the keyboard presses it too). Under its heading
+  a button keeps one line that folding must not hide: how many jobs failed, which queues no runner takes (the page of the queues has each count), that the queue
+  server does not answer, or, when none of these, that nothing needs attention; what needs attention is in red and in words. Each week of
+  the first setup (below) is folded as well, and its button keeps the week and how many signed up.
   It also shows [the service's own resources](#the-services-own-resources).
-- **Users:** search; a user's page with their bots, plan and limits and the versions of the legal pages they accepted, with the time; block and unblock; their sessions and multi-factor sign-in (sign them out
+- **Users:** search, and a filter by [tags](#the-tags-of-users); a user's page with their tags, bots, plan and limits and the versions of the legal pages they accepted, with the time; block and unblock; their sessions and multi-factor sign-in (sign them out
   everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits).
   - Signing a user out everywhere (`users.security`) ends every session of the user, and the user is told. **Reset multi-factor sign-in** turns off the
     code of the authenticator app at the identity provider, so that the password alone signs the person in; it is the only way back for someone
@@ -104,16 +113,18 @@ permission that opens it, and a group with no page the admin may open is left ou
   and is named, and the others are let in. Beside the button stand the groups let in so far, each with its day and size and how many of it saw a
   first post and chose real work (the marks of the first setup, [accounts](./accounts.md)), so that the owner sees when to let in the next.
 - **Bots:** every bot, its configuration read-only; pause, resume, run now.
+- **Bots library** (`bots_library.view` or `bots_library.manage` opens it and reads its list): see [below](#the-bots-library-in-the-admin-area). It is the public shelf of bots, another page than the **Sources library**, which
+  holds the sources that bots read.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.
 - **Posts:** take a post down, send it again; statistics per destination and period.
-- **The library of sources:** the sources, the feeds and their tags; the sources waiting for approval; the outlets ([the library](./source-library.md), [what the admins do with it](#the-library-of-sources)).
+- **The sources library:** the sources, the feeds and their tags; the sources waiting for approval; the outlets ([the library](./source-library.md), [what the admins do with it](#the-library-of-sources)).
 - **Users' data requests:** the outside domains the users' requests call in the last 30 days, each with its calls, failures and refusals by the guards and its last problem, the ones with the most problems first (`requests.view`); and the global block list of domains: an admin with `requests.block` adds a domain, typed as a name or an address, or takes it off, and a blocked domain and every name under it are refused by every data request at once. A domain called is blocked with one button after a question. Only the domain of a call is kept, never its address, its query or its answer; each change of the list is in the audit log ([data requests](./data-requests.md)).
 - **The defaults** (`defaults.manage`): **the schedule a new bot starts with** (its times of day, at least 2 hours apart, midnight included; one run a day at 09:00 until an admin sets another) and **the limits of each plan the service has**, each a whole number from 0 to 100000 (never unlimited): bots, topics of a bot, runs in 24 hours, fixed items of a bot, retention period and the tests of the data requests. A change holds from the next bot made and the next limit counted, with no deployment, and **changes no bot that exists**: a bot keeps the schedule it was made with. A limit raised for one user still never lowers what the plan gives. The prices and the plans themselves are set with the payments (**the plans**, [plans and limits](./plans-and-limits.md)). Each change has a line of the audit log, with the numbers set.
 - **The queues:** every queue with its waiting, active, delayed and failed jobs and the runners that take it, and all its failed jobs (the dashboard shows the newest few): each is retried or deleted alone, and a button retries or deletes all the failed jobs of a queue, after a confirmation, at most 500 at a press, the newest first. Each is a line of the audit log, the count of the jobs in it. `queues.manage` opens it.
 - **The runner groups:** each group with whether a runner is taking the starts of its runs (green or red, with its word), its bots by state, and what its queues hold; the bots of a group, a page at a time, with their owners for who may see the users; and the **move of a bot** to another group, by its name, which may be a new one: the bot's schedule moves with it and its next runs are taken by that group's runners, while a run already started keeps the group it began in. A group with active bots and no runner is told so, since their runs wait. `runners.manage` opens it and moves a bot, and each move is a line of the audit log.
 - **The maintenance mode:** a page shows where it is (none, announced for a time, or on, with when it starts and the expected end), the form that starts one at once (after a confirmation) or announces it for a time, with an optional expected end, in the time zone of the admin's account, and the button that ends it or cancels the announcement, after a confirmation. `maintenance.manage` opens it; each start and end is a line of the audit log ([the website](./website.md#the-maintenance-mode)). **A notice** sent to every user: a text in Ukrainian and in English (up to 500 characters each), shown as it will read with the number of people it reaches, and sent once the admin confirms. It goes to the active accounts, not to the people who wait or are blocked, through the notifications, so each person has it in their bell and by email as they chose ([settings](./notifications.md#settings)). It has a line of the audit log, with its words.
-- **Which public content is visible:** a page lists the content that can be hidden, each entry visible or hidden (hidden until an admin switches it), where it is, who switched it last and when, and a link to look at it. `content.visibility` makes an entry visible, after a confirmation, or hides it, at once; `content.preview` opens the hidden content on the website. Each switch is in the audit log ([the website](./website.md#what-is-visible)).
-- **The texts of the website** (`content.manage`): a page of the landing's texts, its questions and answers, its testimonials with their photos and the texts of the social project's page, each in Ukrainian, English and Russian (Russian is optional where something was saved before) beside the shipped words ([the website](./website.md#the-pages))
+- **Page visibility** (which public content is visible): a page lists the content that can be hidden, each entry visible or hidden (hidden until an admin switches it), where it is, who switched it last and when, and a link to look at it. `content.visibility` makes an entry visible, after a confirmation, or hides it, at once; `content.preview` opens the hidden content on the website. Each switch is in the audit log ([the website](./website.md#what-is-visible)).
+- **The texts of the website** (`content.manage`): a page of the landing's texts, the samples of its examples to show or hide (each of the three, or all; none is hidden by default), its questions and answers, its testimonials with their photos and the texts of the social project's page, each in Ukrainian, English and Russian (Russian is optional where something was saved before) beside the shipped words ([the website](./website.md#the-pages))
 - **The legal pages** (`legal.manage`): the terms of use, the privacy policy and the cookie notice, each with all its versions, newest first: whether it is in force,
   waits to take effect or is replaced, when it takes effect, what it changed, and how many of the active users accepted it (for the terms and the privacy policy). An editor starts from the text in force,
   in both languages, and publishes a new version with its summary of the changes and the time it takes effect, after a confirmation, since it asks every user to accept it; a version
@@ -121,6 +132,32 @@ permission that opens it, and a group with no page the admin may open is left ou
 - **The email log:** the emails sent, the bounces and the complaints.
 - **The analytics,** **the audit log,** **roles and admins,** and the admin's own [notification settings](./notifications.md#settings).
 - **Promo codes** ([billing](./billing.md#promo-codes)), **support** ([support](./support.md)) and **referrals** ([referrals](./referrals.md)).
+
+## The tags of users
+
+The admins keep **tags** on users, to find and filter users by. A tag is the admins' own, one list for the whole service, and it is not the [tag of a bot](./bots-library.md).
+
+- **A tag** has a **title** and a **colour**. The title is up to 40 characters and is there once whatever its case ("VIP" and "vip" are one title); a title taken is refused, on a new tag and on a rename. The colour is one of a fixed list of 18, chosen **by its name** (red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo, violet, purple, fuchsia, pink, rose, slate), not from a palette.
+  Each colour has a fill and an ink for the light and for the dark theme, with a contrast of 4.5:1 or more between them and of 3:1 or more with the page, which a test computes. The **title is always written**, and a tag a user holds is marked also by a tick where it is a switch, so that the colour alone says nothing.
+- **Who:** `users.view` reads the list of tags, each with how many users hold it, and the tags of every user. `users.manage` makes, renames, recolours and deletes a tag, and puts it on a user or takes it off. A user may hold any number of tags, each once.
+- **Where:** on the page of the users, a card lists the tags with how many users hold each and, for `users.manage`, the form of a new tag, the editing and the deleting; a **delete** says first how many users lose the tag, and then takes it from them, while **the users stay**. The list of the users has a column of each user's tags and **filters** by one or several tags: a user is listed when they hold **every** tag chosen, and the search by text narrows the same list. A user's page has the tags the user holds, which `users.manage` presses to put on or take off, one press for one change.
+- **The log:** every change is a line of the audit log (`user_tag.create`, `.update`, `.delete` with the title and the number of users, and `user.tag_put` and `user.tag_take` on the user with the title). A put or a take that changes nothing makes no line.
+- **The user:** does not see their tags, nowhere in the cabinet, and is not told when one is put or taken. A tag is data about a person: it is in the [export of the user's data](./accounts.md#deleting-the-account-and-exporting-the-data) with its colour and the time it was put, and it **goes with the erased account** (the tag stays with the service, as it is the admins' own).
+- **For other modules:** one port gives the tags of a user and the list of all tags, read-only. The review of the bots library before a bot appears ([the library](./bots-library.md#the-review-before-a-bot-is-public)) decides by it whose bots wait for an admin.
+- **A tag in a rule of that review cannot be deleted** (`409 user_tag_in_use`) until it is taken out of the rule. The list says in how many rules each tag stands, with a link to the page of the rules, and the delete button is off; the database also refuses it (a rule's tag is `ON DELETE RESTRICT`), so a deletion and a save of the rule at the same moment leave one of the two refused and never a rule with a tag that is gone.
+
+## The keys of a user's bots
+
+On a user's page an admin with `users.limits` finds a switch: the user's bots work on **their own keys** (the default) or on **the service's keys**
+(the owner, 2026-12-24; [accounts](./accounts.md#the-services-keys-for-a-user), [plans and limits](./plans-and-limits.md#the-test-mode)).
+
+- **A change holds from the next request** (a run under way may send its remaining requests by the new choice) and is in the audit log; it needs `users.limits`. A preset of limits does not carry it, since it names
+  limits and this is a choice of keys.
+- **The countries are a hint and no bar.** Where, by the two signs of a test run (the account's time zone and the user's own answer), the user
+  lives in the European Economic Area, Switzerland or the United Kingdom, the switch tells the admin that Gemini's terms allow only a paid key
+  there and that the free keys of the service are not meant for this user. The admin decides, and the switch works. The audit log keeps, with
+  each change, whether the hint was shown.
+- The page names no key of the service, and the user's own keys are never shown to the admin.
 
 ## The service's own resources
 
@@ -133,6 +170,8 @@ On the dashboard, for the keys and the Telegram bot that the test mode spends ([
 - **What the test mode brings:** the test runs a day with the empty ones, the refused topics and the failed ones; the way of the users through
   the first setup by the week of their sign-up: how many reached each step, how many stopped there and how long it took. The steps of the
   second guide join them with that guide.
+- **What each use took:** for each key, how many of its requests of the period were test runs' and how many the bots' of users on the service's keys
+  ([the keys of a user's bots](#the-keys-of-a-users-bots)).
 - **With `defaults.manage`:** a key is taken out of use and put back, and the limits of the test mode are changed; the change applies at once
   and is in the audit log.
 
@@ -174,7 +213,7 @@ cabinet ([a user's bot](./bots.md#the-runs)).
 - **Clear a run** ([below](#clearing-a-run)).
 - **Pause and resume** a bot, change its schedule, and **run it now**, as its user can.
 - **The sources of a bot's search:** on the bot's page, each source of its search (the web search, Google News, the feeds of outlets) is switched
-  on or off with `library.manage`. It is a new version of the bot's settings, saved as its owner's, so that a run reads it at once and the owner
+  on or off with `library.manage`. It is a new version of the bot's settings, saved as its owner's and marked as an admin's, so that a run reads it at once and the owner
   sees it in their own page.
 - **The outlets** of the library, on the page Search (`library.manage` or `outlets.manage` opens it): a search by a part of the domain, which of
   them by their feed (any, with, without, whose feed does not answer), and for each its state, the bots that use it, the runs that kept its items,
@@ -241,3 +280,29 @@ alarm that ends, the bell of the admins says too ([notifications](./notification
 Each message starts with a circle in the colour of its severity, then an emoji of its subject. **Red:** something does not work or is about to
 stop; **yellow:** something needs the admins' care while the service works; **green:** all is well again, or a thing succeeded; **blue:** news that
 asks for nothing at once.
+
+## The bots library in the admin area
+
+The page **Bots library** (the address `/admin/bots-library`, in the group of the bots) is the admin's side of the [bots library](./bots-library.md). It is a page of its own with its own permissions, and it is not
+the page **Sources library** ([above](#the-pages-of-the-admin-area)), which holds the sources that bots read.
+
+- **The figures** at the top: the bots that everyone sees, the blocked ones, the ones that their users published and that something keeps from being seen (a right taken, an account that cannot publish, a name missing, a review), the promoted ones, those marked for the landing page, and the sums of the likes, the copies and the people who copied of the bots that everyone sees.
+- **The list** holds the bots that were published, blocked, promoted or marked for the landing page and are not deleted, 20 to a page. Each shows its name, its **owner** (the email, also for a bot published anonymously: the admins see what the public never does),
+  its tags, where it stands (seen by everyone, blocked, published but not seen and why, or not published), the days of its publishing and of its block, the reason of the block, the likes, the copies and the people who copied (the counts of the library, which only the admins see in full), and its places.
+  It is searched by a part of the name or of the owner's email or by a whole id of the bot or of the owner, filtered by what it shows (all, seen by everyone, blocked, published but not seen, promoted, marked for the landing page) and by a tag, and ordered by the newest published, the likes, the copies, the people who copied, or a place; bots that tie come the newest published first.
+- **Block** (`bots_library.manage`) takes a reason of up to 300 characters, which the owner reads. The bot leaves the library at once and its runs go on; the owner is told with the reason, and again when the block ends. A bot blocked already stays so, with its first reason, and nobody is told twice. An admin
+  can block a bot that has a public profile, that is, one that its user published or set up at least once.
+- **Promote** puts a bot at a place, a whole number from 1 to 9999: the promoted stand first in the library, the lowest place first, and bots at the same place come the newest first. **Mark for the landing page** puts it at a place for the [landing page](./website.md#what-is-visible)
+  in the same way; the landing page shows a marked bot only while it is public. A mark or a place may be set on a bot that is hidden, which waits for it to be seen. **The author is told** of the two acts, beside each on the page: that the bot is recommended in the library (when it gets its first place among the promoted, with a link to its public page), and that it was chosen for the landing page (with a link there; the words say chosen, since the landing page shows six bots at most). The notice names the bot by the name of its public snapshot and never the admin, and an anonymous bot's author is told as any other. Nothing is sent for a changed place, for a mark taken away, for a bot that is not public at that moment (a block, a review that waits, a right taken, a bot taken out), or when the same mark is set again within a day of the last notice of it.
+- **A user's right to publish** (`bots_library.manage`) is on the user's page, in a card of its own. Taken away with a reason, all the user's public bots are hidden at once (the library reads the right at every look), the switch in their cabinet is refused with the reason, and the user is told;
+  given back, the bots that were published return, and the user is told. A right taken already stays so, with the first reason. The user's own bots go on running whatever the right.
+- **The review before a bot is public** ([the rules of it](./bots-library.md#the-review-before-a-bot-is-public)) has a card at the top of this page, with the same two permissions: `bots_library.view` reads it, `bots_library.manage` changes it.
+  It holds two switches, **for the users without a paid plan** and **for those with a paid plan**, and **the rules by tags** in the order the admin gave them, each with the tags of its set (chosen from the tags of the users) and its value, **review their bots** or **do not review their bots**, with buttons that move a rule up or down and remove it.
+  Everything is off until an admin turns it on, and the card says so. **Beside the switches the card says** (I-211) that the updates a bot makes by itself, when its runs find new sources, are public without a review, whatever is set here, that no bot is updated by itself while an update waits, and that a bot can still be blocked. All of it is saved at once; a tag that was deleted in the same moment refuses the save and the page says so. A change touches no bot that is public and none that waits.
+  A tag that a rule names **cannot be deleted** until it is taken out of the rule: the list of the [tags](#the-tags-of-users) says in how many rules it stands, with a link here, and the database refuses the deletion, so that two admins at once, one deleting the tag and one saving the rule, never leave a rule with a tag that is gone.
+  On a user's page a card says **which value holds for that user now** and by which rule (their plan and their tags as they are), for an admin who may read this page.
+- **Bots that wait.** The figures count the bots that wait for a review and the approved ones that were changed since; the filter of the list shows them. A bot that waits shows when it was asked for, the rule that asked (a value by plan, or the tags of the rule as they stand, or that the rule is gone),
+  and a fold that reads the bot as everyone would, with its last posts. **Approve** makes it public at once and tells its user; **Reject** takes a reason of up to 300 characters that its user reads. A bot that was rejected may be approved. An approved bot that was changed since is marked, and **I looked again** clears the mark and tells no one;
+  the admin may block it. A bot that was never asked to wait cannot be approved or rejected, and an approved one cannot be rejected. **One update waits for each bot at a time** (I-211): its user cannot ask again while it waits, and may take it back; a bot whose update was taken back leaves this list, and an admin who has it open is refused as stale and reads it again, with nobody told. An approval of an update also lets the sites that the bot's runs found meanwhile follow at once, as an automatic update, if no change by hand came since.
+  **A bot with a place** (promoted, or on the landing page) is marked in the same way, approved or not, and whether or not a review is on: an admin chose it for what it showed on that day, so the mark stands on it while it is public and its user has changed what everyone sees since an admin gave the place, approved it or looked again. A bot taken out and published again is such a change, and it keeps its places. **The admins who hold `bots_library.manage` are told** in the bell, and by the email they chose, naming the bot and opening it on this page: once until an admin looks again, however many updates come in between. **I looked again** clears the mark for these bots too, tells the user nothing, and the figures and the filter count them. **An automatic update** (the sites that the runs find) neither marks a bot nor tells the admins, for the approved ones too; while a bot is marked the day of the look stays, and while it is not, it moves along with the automatic update. The bot keeps its place meanwhile: an admin takes it away, or blocks the bot, if the change is a bad one. A user's bot is asked for a review once for each asking: the admins who hold `bots_library.manage` are told when it starts to wait.
+- Every act is in the [audit log](#the-pages-of-the-admin-area): a block, the end of a block, a promotion and its end, a mark for the landing page and its end, a right taken and a right given back, an approval and a rejection (with the reason and the rule it came by), and each change of the rules of the review (what is set after it: the two values and, for each rule in its order, its value and the titles of its tags). An act that changes nothing (a second block, a right taken already) is logged too, marked as unchanged and with no reason, since none was stored.

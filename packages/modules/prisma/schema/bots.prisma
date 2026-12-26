@@ -1,29 +1,44 @@
 // The bots module (record 0002): a user's bots and every version of each one's configuration.
 model Bot {
-  id             String          @id @db.Uuid
-  userId         String          @map("user_id") @db.Uuid
-  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  id             String             @id @db.Uuid
+  userId         String             @map("user_id") @db.Uuid
+  user           User               @relation(fields: [userId], references: [id], onDelete: Restrict)
   name           String
   /// active or paused
   state          String
   /// The runner group whose runners take its runs: the prefix of its queues (record 0002); `default` unless an admin sets another
-  runnerGroup    String          @default("default") @map("runner_group")
+  runnerGroup    String             @default("default") @map("runner_group")
   /// Who paused it: user, or failures (the service, after its scheduled runs kept failing)
-  pauseReason    String?         @map("pause_reason")
+  pauseReason    String?            @map("pause_reason")
   /// The newest version of the configuration; a save names it, and a save of an older one changes nothing (record 0002, rule 4)
   version        Int
-  createdAt      DateTime        @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime        @map("updated_at") @db.Timestamptz(3)
+  createdAt      DateTime           @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime           @map("updated_at") @db.Timestamptz(3)
   /// Set when its user deleted it; its runs and posts keep naming it
-  deletedAt      DateTime?       @map("deleted_at") @db.Timestamptz(3)
+  deletedAt      DateTime?          @map("deleted_at") @db.Timestamptz(3)
   versions       BotVersion[]
   draft          BotDraft?
   secrets        BotSecret[]
+  /// The bot's own keys of the providers, beside the user's (task I-188)
+  apiKeys        BotApiKey[]
   requestSecrets RequestSecret[]
   runs           Run[]
   connection     ChannelConnection?
+  /// The tags of the newest version, each trimmed and in lower case, so that the bots library finds a bot by one (task 25.1); kept by the saves
+  tagKeys        String[]           @default([]) @map("tag_keys")
+  /// The language of the newest version's settings, kept by the saves, so that the bots library lists by it (task 25.3); none for a bot not saved since
+  language       String?
+  /// The bot's public profile, once its user made one (task 25.1)
+  profile        BotProfile?
+  likes          BotLike[]
+  /// The copies that were made of this bot
+  copiesMade     BotCopy[]          @relation("CopySource")
+  /// Where this bot was copied from, when it is a copy
+  copiedFrom     BotCopy?           @relation("CopyOfBot")
 
   @@index([userId])
+  @@index([tagKeys], type: Gin)
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "bots_name_trgm_idx")
   @@map("bots")
 }
 
@@ -50,6 +65,14 @@ model BotVersion {
   version       Int
   configuration Json
   createdAt     DateTime @map("created_at") @db.Timestamptz(3)
+  /// Who made it: user, admin or service (the sources that the runs found), task I-202
+  author        String   @default("user")
+  /// The sources that stand beside the settings (the sites of the bot, chosen or found, and the feeds its user keeps private), by kind and address; the settings hold no new field, since an older version of the service refuses one it does not know
+  sources       Json     @default("[]")
+  /// What it changed over the version before it: settings, name, sources, profile
+  changes       String[] @default([])
+  /// The sources it added, with the run that found each, and those it took away
+  sourcesChange Json?    @map("sources_change")
 
   @@id([botId, version])
   @@map("bot_versions")
@@ -57,21 +80,21 @@ model BotVersion {
 
 /// A destination's Telegram token, encrypted by record 0008: only the runners open it.
 model BotSecret {
-  botId         String   @map("bot_id") @db.Uuid
-  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  botId         String           @map("bot_id") @db.Uuid
+  bot           Bot              @relation(fields: [botId], references: [id], onDelete: Cascade)
   /// The id of the destination in the bot's configuration
-  destinationId String   @map("destination_id")
+  destinationId String           @map("destination_id")
   /// The envelope: format version, algorithm id, key id and the sealed value
   record        String
   /// The last four characters, the only part a page shows
   hint          String
   /// The key pair of the record, to find what a rotation has yet to move
-  keyId         String   @map("key_id")
+  keyId         String           @map("key_id")
   /// The user's Telegram bot whose token this is a copy of, so that a new token reaches it (21.10)
-  telegramBotId String?  @map("telegram_bot_id") @db.Uuid
+  telegramBotId String?          @map("telegram_bot_id") @db.Uuid
   telegramBot   UserTelegramBot? @relation(fields: [telegramBotId], references: [id], onDelete: SetNull)
-  createdAt     DateTime @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime @map("updated_at") @db.Timestamptz(3)
+  createdAt     DateTime         @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime         @map("updated_at") @db.Timestamptz(3)
 
   @@id([botId, destinationId])
   @@index([keyId])
@@ -79,11 +102,11 @@ model BotSecret {
   @@map("bot_secrets")
 }
 
-/// A header of a fixed item's data request that holds one of the user's keys, encrypted by record 0008: only the runners open it.
+/// A secret of a bot's data requests, which a request writes as `{secret:NAME}`, encrypted by record 0008: only the runners open it (task I-196).
 model RequestSecret {
   botId     String   @map("bot_id") @db.Uuid
   bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
-  /// The fixed item, its request and the header: `<item>/<request>/<header>`, the header in lower case
+  /// Its name, letters, digits and underscores. A row of the older form, `<item>/<request>/<header>`, is not read
   name      String
   /// The envelope: format version, algorithm id, key id and the sealed value
   record    String

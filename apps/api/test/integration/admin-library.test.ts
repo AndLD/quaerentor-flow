@@ -198,4 +198,54 @@ describe("the API's review of the library in the admin area", () => {
     await call(OWNER, 'PUT', `/admin/outlets/${id}`, { on: true })
     expect((await told()).filter((kind) => kind === 'source.rejected')).toHaveLength(before + 1)
   })
+
+  it('suggests a source by the users who chose it and not by their bots or copies, and shows others its address until an admin approves it (I-206)', async () => {
+    const typed = 'A name its user typed'
+    const id = await entry('feed', 'https://www.chosen.example/rss', { name: typed })
+    const bot = async (user: SignedInUser, copyOf?: string): Promise<string> => {
+      const botId = crypto.randomUUID()
+      await database.bot.create({
+        data: { id: botId, userId: user.id, name: 'Bot', state: 'active', version: 1, createdAt: at, updatedAt: at }
+      })
+      if (copyOf !== undefined) {
+        await database.botCopy.create({
+          data: { copyBotId: botId, sourceBotId: copyOf, userId: user.id, createdAt: at }
+        })
+      }
+      await database.libraryUse.create({ data: { entryId: id, botId, createdAt: at } })
+      return botId
+    }
+    const nameFor = async (user: SignedInUser): Promise<string | undefined> =>
+      ((await call(user, 'GET', '/library')).body as { sources: { id: string; name: string }[] }).sources.find(
+        (source) => source.id === id
+      )?.name
+    const asked = async (): Promise<unknown> =>
+      adminLibraryListSchema.parse(
+        (await call(REVIEWER, 'POST', '/admin/library/search', { search: 'chosen.example' })).body
+      ).entries
+
+    // One user with three bots, one of them a duplicate of another: one choice, so nobody else is offered the source, and its user sees their name
+    const original = await bot(ANN)
+    await bot(ANN)
+    await bot(ANN, original)
+    expect(await nameFor(BOB)).toBeUndefined()
+    expect(await nameFor(ANN)).toBe(typed)
+    expect(await asked()).toMatchObject([{ id, bots: 3, suggested: false }])
+
+    // A second user, and a third who has only a copy of a public bot: two choices
+    await bot(OWNER)
+    await bot(VIEWER, original)
+    expect(await nameFor(BOB)).toBeUndefined()
+    expect(await asked()).toMatchObject([{ id, bots: 5, suggested: false }])
+
+    // The third user's own bot suggests it, with the address of its site in place of the name that nobody read
+    await bot(VIEWER)
+    expect(await nameFor(BOB)).toBe('www.chosen.example')
+    expect(await nameFor(ANN)).toBe(typed)
+    expect(await asked()).toMatchObject([{ id, bots: 6, suggested: true }])
+
+    // The admin's approval makes the name fit for others
+    expect((await call(REVIEWER, 'PUT', `/admin/library/${id}/review`, { approved: true })).status).toBe(200)
+    expect(await nameFor(BOB)).toBe(typed)
+  })
 })

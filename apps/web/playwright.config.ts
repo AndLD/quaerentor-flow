@@ -1,4 +1,5 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices, type Project } from '@playwright/test'
+import parts from './e2e/parts.json'
 import { PHONE_WIDTH } from './e2e/support/phone'
 import {
   PORTS,
@@ -27,6 +28,8 @@ const SWITCHES = /landing-switches\.spec\.ts/
 const ADMISSION = /admit-next\.spec\.ts/
 // The public content switched on and off is the service's one state, which every spec that opens the landing page reads: its spec runs alone, last (task 14.14)
 const CONTENT = /content-visibility\.spec\.ts/
+// The bots library switched on and off is the same state: its links are in every header and on the landing page, so its spec runs alone, after the content's (task 25.3)
+const LIBRARY = /bots-library\.spec\.ts/
 // The schedule a new bot starts with and the limits of a plan are the service's one state, which every spec that makes a bot or counts a limit reads: its spec runs alone, last (task 13.14)
 const DEFAULTS = /admin-defaults\.spec\.ts/
 // The maintenance mode closes the whole website to every spec that reads it while it is on: its spec runs alone, last but one, before the legal pages (task 14.6)
@@ -38,10 +41,62 @@ const WEBSITE = /admin-website\.spec\.ts/
 // The pass over every page at 375 pixels (task 14.9) is a project of its own, so that the desktop and the 360-pixel phone do not run it again
 const WIDTH_PASS = /phone-width\.spec\.ts/
 const BY_THEMSELVES =
-  /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
+  /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 const PHONE_375 = { ...devices['Pixel 7'], viewport: { width: PHONE_WIDTH, height: 812 } }
+
+// CI runs the specs in parts, a job for each (I-192, e2e/parts.json). E2E_PART names one: an ordinary part runs the specs it lists, the last one
+// every spec that no other part lists, and `alone` the specs that run by themselves, in their chain, with no ordinary project before it. With none,
+// the whole command runs as before: the ordinary projects, then the chain.
+const PART = process.env['E2E_PART'] === '' ? undefined : process.env['E2E_PART']
+const ALONE = 'alone'
+const ORDINARY_PARTS = parts.parts.filter((part) => part !== ALONE)
+if (PART !== undefined && !parts.parts.includes(PART)) {
+  throw new Error(`E2E_PART is "${PART}", which is none of ${parts.parts.join(', ')}`)
+}
+const specsOf = (part: string): readonly string[] => (parts.specs as Record<string, string[] | undefined>)[part] ?? []
+const endsWithOneOf = (names: readonly string[]): string =>
+  `/(${names.map((name) => name.replaceAll('.', '\\.')).join('|')})$`
+// The specs that the part in hand leaves to the others, as a pattern of their paths: none with no part. A listed part leaves every spec but its own,
+// and the last ordinary part leaves the listed ones of the others.
+const LEFT_TO_OTHERS: RegExp[] = (() => {
+  if (PART === undefined || PART === ALONE) return []
+  const listedByOthers = ORDINARY_PARTS.filter((part) => part !== PART).flatMap(specsOf)
+  return PART === ORDINARY_PARTS[ORDINARY_PARTS.length - 1]
+    ? [new RegExp(endsWithOneOf(listedByOthers))]
+    : [new RegExp(`^(?!.*${endsWithOneOf(specsOf(PART))})`)]
+})()
+// The ordinary projects, which the first project of the chain waits for: in a part of its own, the others are the other jobs' and nothing is waited for
+const ORDINARY = ['desktop', 'phone', 'phone-375']
+const BEFORE_THE_CHAIN = PART === undefined ? ORDINARY : []
+
+const ordinaryProjects: Project[] = [
+  { name: 'desktop', testIgnore: [BY_THEMSELVES, WIDTH_PASS, ...LEFT_TO_OTHERS], use: DESKTOP },
+  { name: 'phone', testIgnore: [BY_THEMSELVES, WIDTH_PASS, ...LEFT_TO_OTHERS], use: PHONE },
+  { name: 'phone-375', testMatch: WIDTH_PASS, testIgnore: LEFT_TO_OTHERS, use: PHONE_375 }
+]
+// The specs that change the service's one state, one after another, each at the desktop's width and then the phone's
+const chainProjects: Project[] = [
+  { name: 'notices-desktop', testMatch: NOTICES, dependencies: BEFORE_THE_CHAIN, use: DESKTOP },
+  { name: 'notices-phone', testMatch: NOTICES, dependencies: ['notices-desktop'], use: PHONE },
+  { name: 'switches-desktop', testMatch: SWITCHES, dependencies: ['notices-phone'], use: DESKTOP },
+  { name: 'switches-phone', testMatch: SWITCHES, dependencies: ['switches-desktop'], use: PHONE },
+  { name: 'admission-desktop', testMatch: ADMISSION, dependencies: ['switches-phone'], use: DESKTOP },
+  { name: 'admission-phone', testMatch: ADMISSION, dependencies: ['admission-desktop'], use: PHONE },
+  { name: 'content-desktop', testMatch: CONTENT, dependencies: ['admission-phone'], use: DESKTOP },
+  { name: 'content-phone', testMatch: CONTENT, dependencies: ['content-desktop'], use: PHONE },
+  { name: 'library-desktop', testMatch: LIBRARY, dependencies: ['content-phone'], use: DESKTOP },
+  { name: 'library-phone', testMatch: LIBRARY, dependencies: ['library-desktop'], use: PHONE },
+  { name: 'defaults-desktop', testMatch: DEFAULTS, dependencies: ['library-phone'], use: DESKTOP },
+  { name: 'defaults-phone', testMatch: DEFAULTS, dependencies: ['defaults-desktop'], use: PHONE },
+  { name: 'maintenance-desktop', testMatch: MAINTENANCE, dependencies: ['defaults-phone'], use: DESKTOP },
+  { name: 'maintenance-phone', testMatch: MAINTENANCE, dependencies: ['maintenance-desktop'], use: PHONE },
+  { name: 'legal-desktop', testMatch: LEGAL, dependencies: ['maintenance-phone'], use: DESKTOP },
+  { name: 'legal-phone', testMatch: LEGAL, dependencies: ['legal-desktop'], use: PHONE },
+  { name: 'website-desktop', testMatch: WEBSITE, dependencies: ['legal-phone'], use: DESKTOP },
+  { name: 'website-phone', testMatch: WEBSITE, dependencies: ['website-desktop'], use: PHONE }
+]
 
 const server = (port: number, path: string): { url: string; reuseExistingServer: boolean; timeout: number } => ({
   url: `http://127.0.0.1:${String(port)}${path}`,
@@ -56,28 +111,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 1 : 0,
-  reporter: CI ? 'github' : 'list',
+  // CI keeps what each spec took beside the annotations (the artifact e2e-report-<part>), which the parts of e2e/parts.json are balanced by
+  reporter: CI ? [['github'], ['json', { outputFile: 'test-results/report.json' }]] : 'list',
   use: { baseURL: SITE_URL, trace: 'retain-on-failure', ...channel },
   projects: [
-    { name: 'desktop', testIgnore: [BY_THEMSELVES, WIDTH_PASS], use: DESKTOP },
-    { name: 'phone', testIgnore: [BY_THEMSELVES, WIDTH_PASS], use: PHONE },
-    { name: 'phone-375', testMatch: WIDTH_PASS, use: PHONE_375 },
-    { name: 'notices-desktop', testMatch: NOTICES, dependencies: ['desktop', 'phone', 'phone-375'], use: DESKTOP },
-    { name: 'notices-phone', testMatch: NOTICES, dependencies: ['notices-desktop'], use: PHONE },
-    { name: 'switches-desktop', testMatch: SWITCHES, dependencies: ['notices-phone'], use: DESKTOP },
-    { name: 'switches-phone', testMatch: SWITCHES, dependencies: ['switches-desktop'], use: PHONE },
-    { name: 'admission-desktop', testMatch: ADMISSION, dependencies: ['switches-phone'], use: DESKTOP },
-    { name: 'admission-phone', testMatch: ADMISSION, dependencies: ['admission-desktop'], use: PHONE },
-    { name: 'content-desktop', testMatch: CONTENT, dependencies: ['admission-phone'], use: DESKTOP },
-    { name: 'content-phone', testMatch: CONTENT, dependencies: ['content-desktop'], use: PHONE },
-    { name: 'defaults-desktop', testMatch: DEFAULTS, dependencies: ['content-phone'], use: DESKTOP },
-    { name: 'defaults-phone', testMatch: DEFAULTS, dependencies: ['defaults-desktop'], use: PHONE },
-    { name: 'maintenance-desktop', testMatch: MAINTENANCE, dependencies: ['defaults-phone'], use: DESKTOP },
-    { name: 'maintenance-phone', testMatch: MAINTENANCE, dependencies: ['maintenance-desktop'], use: PHONE },
-    { name: 'legal-desktop', testMatch: LEGAL, dependencies: ['maintenance-phone'], use: DESKTOP },
-    { name: 'legal-phone', testMatch: LEGAL, dependencies: ['legal-desktop'], use: PHONE },
-    { name: 'website-desktop', testMatch: WEBSITE, dependencies: ['legal-phone'], use: DESKTOP },
-    { name: 'website-phone', testMatch: WEBSITE, dependencies: ['website-desktop'], use: PHONE }
+    ...(PART === ALONE ? [] : ordinaryProjects),
+    ...(PART === undefined || PART === ALONE ? chainProjects : [])
   ],
   webServer: [
     {

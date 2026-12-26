@@ -3,7 +3,7 @@ import type { Clock, EmailSender, JobQueue, Logger, ResourceSamples, SecretEncry
 import type { RunSettings } from '@quaerentor/modules/runs'
 import type { ApiKeyCheck, FileStorage, Identity, SignUpLimitSettings } from '@quaerentor/modules/accounts'
 import type { Database } from '@quaerentor/modules/database'
-import type { ProxyTrust } from '@quaerentor/modules/http'
+import type { AddressLimit, ProxyTrust } from '@quaerentor/modules/http'
 import type { AlarmChannel } from '@quaerentor/modules/notifications'
 import type { Readiness } from './readiness.js'
 
@@ -35,6 +35,8 @@ export interface ApiServices {
   readonly signUpLimits: SignUpLimitSettings
   /** The proxies in front of the API, whose `X-Forwarded-For` gives the address of a request (I-161). */
   readonly proxies: ProxyTrust
+  /** How often one address may open the open routes of the bots library (I-198). */
+  readonly addressLimit: AddressLimit
   /** The admins' alarm chat (task 15.7). */
   readonly alarms: AlarmChannel
   /** Amazon SES where it is set, else a sender that only logs (task 15.5). */
@@ -42,4 +44,6 @@ export interface ApiServices {
   /** The site's address and the secret of the subscription that SES's events arrive by; empty where they are not set. */
   readonly siteUrl: string
   readonly emailEventsSecret: string
+  /** The ARN of the SNS topic whose messages the route of the events takes; set with the secret (I-180). */
+  readonly emailEventsTopic: string
 }

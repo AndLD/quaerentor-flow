@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-22",
+  "version": "2026-12-25",
   "title": "Terms of use",
   "lead": "These terms are between you and the owner of Quaerentor Flow, a private person named at the top of this page. By signing up you accept them.",
   "sections": [
@@ -31,20 +31,35 @@
       ]
     },
     {
-      "heading": "4. The sites your bots gather from",
+      "heading": "4. The bots library",
+      "paragraphs": [
+        "Showing a bot in the bots library is your choice. It is off for every bot until you switch it on, and you may switch it off at any time: the bot then leaves the library at once."
+      ],
+      "items": [
+        "By publishing a bot you allow everyone, with or without an account, to see it as the library shows it: its name, tags, description and language, its pictures, and every setting of the bot as you typed it: its topics, words and queries, the words it leaves out, its notes to the model, its schedule, its look-back, limits and retention, the lines of its post templates (the instructions and the spare line of a footer that a model writes too) with the address of their media, its fixed items with their data requests (the address, the query, the headers and the body) and the names of the secrets they use with the hosts that their values go to, the sources of its search, the days it was published and last ran, the sources of the library that it reads, how many people liked it, and its last posts as your channel got them. The posts of a private channel, and the posts sent before you published, are shown too. The library shows no value of a secret, key or token, no channel or chat (a name or a link of one of your own channels in a text is taken out), no source that you marked private, nothing of the review before publishing, and no email. What you typed is shown as you typed it: nothing is searched for a key, an email or an address, so keep every key in a secret of the bot and put no personal data in a text.",
+        "What the library shows is a copy of the bot made when you publish it, and made again only when you press “Update in the library”: a later change of the bot, of its name, its description or its pictures, is not shown until you press it, and an admin may read the update first when the service asks for that. Taking the bot out, choosing to be anonymous or named, and hiding the history of its runs hold at once. Its last posts are shown only when they were made with settings that you have published, and are marked as of an earlier version when they were made with an earlier copy; you may hide the whole history.",
+        "By publishing a bot you allow every user to copy it. A copy has everything that the library shows, as you typed it, and belongs to whoever made it; it has none of the values of your secrets, none of your channels, none of your private sources and none of your history, and the person who copies it is told which host each secret goes to before they give a value. A copy that was already made stays when you take the bot out of the library, delete it or delete your account; it does not name you, and you cannot call it back.",
+        "The library names you, by the name and the picture of your profile, unless you choose to publish the bot anonymously, which you may change at any time. Nobody is shown who liked a bot or who copied it. The admins of the service can see who made a bot and how many copies it has.",
+        "Publish only what you have the right to publish: your own words, and pictures that you may use. Publish nothing illegal, nothing that harms or harasses a person, nothing that breaks another’s rights, no personal data of other people, no key, token or link that carries a secret, and nothing that pretends to be another person or service.",
+        "An admin may read a bot before it appears in the library, when the service asks for that review, and may block a bot or take the right to publish from an account, to stop abuse, to keep the service safe or to follow the law. You are told why. A blocked bot goes on working in your channels; it is only not shown to others.",
+        "To report a bot of the library, use the link on its page, or write to the owner at the email at the top of this page."
+      ]
+    },
+    {
+      "heading": "5. The sites your bots gather from",
       "paragraphs": [
         "Your bot reads the sources you chose. You answer for the terms of those sites. The service does not work around a page that a site refuses to serve, and it keeps no more of a page than a post needs: titles, short extracts and links."
       ]
     },
     {
-      "heading": "5. Your own keys",
+      "heading": "6. Your own keys",
       "items": [
-        "A bot at work runs on your own keys: of the model (Google’s Gemini), of the search where you use one, and of your Telegram bot. You pay those services yourself, and you keep to their terms.",
+        "A bot at work runs on your own keys: of the model (Google’s Gemini), of the search where you use one, and of your Telegram bot. You pay those services yourself, and you keep to their terms. If an admin lets your bots work on the service’s keys, the model and the search then use the service’s keys, and the rules of the test mode on what you write in the topics hold for them.",
         "The service keeps your keys encrypted, shows only their last four characters and opens them only to make your bot’s calls. If you lose a key, make a new one at its provider and enter it again."
       ]
     },
     {
-      "heading": "6. The test mode",
+      "heading": "7. The test mode",
       "paragraphs": [
         "So that you can see a real post before you bring any key, the service lets a new account make a few test runs on the service’s own keys. The post is shown on the page and, if you join it, in your private chat with the service’s Telegram bot."
       ],
@@ -57,13 +72,13 @@
       ]
     },
     {
-      "heading": "7. Plans and payment",
+      "heading": "8. Plans and payment",
       "paragraphs": [
         "The service has plans with limits of bots, topics and runs. Today no payment is taken. When paid plans start, the prices and the terms of payment and of refunds will be published and told to you beforehand, and nothing is charged without your action."
       ]
     },
     {
-      "heading": "8. What the service does not promise",
+      "heading": "9. What the service does not promise",
       "items": [
         "The service is offered as it is. It depends on services of others (Telegram, Google, a search service, a host) that may fail, change or refuse a call; then a run or a post may be late, wrong or missing.",
         "We do not promise that a post is true, complete or fit for your purpose.",
@@ -71,13 +86,13 @@
       ]
     },
     {
-      "heading": "9. Changes of these terms",
+      "heading": "10. Changes of these terms",
       "paragraphs": [
         "A new version of these terms or of the privacy policy gets a new date. You are told when it takes effect, and you are asked to accept it before you go on. We keep which version you accepted, and when."
       ]
     },
     {
-      "heading": "10. Law and contact",
+      "heading": "11. Law and contact",
       "paragraphs": [
         "The law of Ukraine applies to these terms. Write to the owner, at the email at the top of this page, for any question about them."
       ]

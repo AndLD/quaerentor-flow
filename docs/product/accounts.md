@@ -16,6 +16,7 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
     join the waiting list; with the cap off, there is no limit.
 - An admin approves a person of the waiting list, past the cap too. A person on the waiting list signs in (with Google as well) to a page that
   says so, and is told by email when approved.
+- **An email that signs up again before its code** is refused as taken, whatever the new password: the identity provider keeps the account of the first sign-up, and its password is the one that counts after the confirmation. A second sign-up never changes it, since whoever signs up second may be a stranger; the refusal's page says so, in the same words for every email, and leads to the code. The fields of a new password (the sign-up, the reset) can show what was typed.
 - The service limits the sign-up by itself, beside the identity provider's limits: one network address may ask 20 sign-ups an hour and one
   email 5, counted in windows of an hour (the hours of the clock). Past either the sign-up answers 429 `too_many_attempts`, with the page
   text "Too many attempts. Try again a little later." in both languages, before the identity provider is asked, and the next hour lets the
@@ -78,10 +79,67 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 
 - A bot searches and writes with its **user's own keys** of the search service and of the language model, entered in the cabinet as the bot's
   token is; the service pays for neither, and each user has the free tier of their own keys. Only a [test run](#the-test-mode) uses keys of
-  the service.
+  the service, and the bots of a user whom an admin put on [the service's keys](#the-services-keys-for-a-user).
 - A key is checked when it is saved, kept encrypted, and shown afterwards only by a masked hint; it is never shown whole again.
 - When a key fails (it is invalid, or its free quota is spent), the user is told ([notifications](./notifications.md#for-a-user)), and the runs that
   need it fail with that reason.
+
+### The keys of a bot
+
+Beside the keys of the account, which all of its bots share, a bot may have **keys of its own**, one for each provider. The user chooses: keys for
+the whole account, keys of a bot, or both.
+
+- **The rule.** For each provider, what a bot does with a key uses the bot's own key when it has one, else the account's key. A bot with its own key
+  of Gemini and none of Tavily uses the account's Tavily. The choice is made before the request, in **one place of the service**, for every provider
+  the service knows (now and later) and for everything a bot does with a key: its runs, its previews and its channel tests, and every other call to a
+  provider. A [test run](#the-test-mode) spends the service's keys and none of these.
+- **A bot's own key that fails or is spent never falls back** to the account's: the run fails with that key's reason, and the user is told which
+  provider's key it was, and of which bot, in the run's reason and in the notification ([notifications](./notifications.md#for-a-user)). The
+  account's key that fails is told apart, and does not stop a bot that has a key of its own.
+- **In the cabinet,** a bot's page of keys shows, for each provider, which key the bot uses (its own, the account's, or none), and lets the user add,
+  check, replace and remove the bot's own, as the account's page does. The account's page names the bots that have a key of their own, which do not
+  use its key. The first setup keeps asking for one key and does not grow by a step.
+- **The advice,** short, on both pages: a key of its own for each bot is the usual choice with several bots, since each bot then has its own quota,
+  one bot's use does not stop the others, and it is seen which bot spends what; one key for the account is simpler with one bot, or with a few that
+  run rarely. Gemini counts its limits by project and not by key, so two keys of one project share one quota.
+- **Where a key may come from,** said on both pages as a fact and not as a way around a limit: "The keys need not come from one account: each bot can
+  have a key from any account or project of yours. Every provider has its own limits and terms." (the last sentence with links to the providers'
+  terms). Nothing in the service checks or forbids it. The pages say nothing of what is free, of more quota or of several accounts beside it, since
+  a provider's terms forbid getting around the limits of its API ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)).
+- **Kept as the account's keys are** ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md)):
+  checked when saved, encrypted, opened by the runners alone, shown by a masked hint, moved by the rotation of the key pair, and erased with the bot
+  (when it is deleted) and with the account. Only the bot's user sets or reads them; a guest of the bot cannot. A key is no part of the bot's
+  configuration, of its export, of a copy of the bot or of a bot [handed over](./bots.md#handing-a-bot-over), or of its public view in the bots
+  library, and no answer of the API or line of a log holds one.
+
+### The service's keys for a user
+
+An admin may choose, for one user, that their bots work on **the service's keys** and not on their own (the owner, 2026-12-24;
+[administration](./administration.md#the-keys-of-a-users-bots)). It is the one case besides a [test run](#the-test-mode) where the service's keys
+serve a bot.
+
+- **The rule.** The choice is made before the request, in the same one place as the others (`chooseKey`): for a user on the service's keys it is
+  the service's, whatever the user saved, a bot's own key and the account's included. Those stay saved, are not opened and are not used, and are not
+  deleted by the switch; with the switch off they are the user's again, as the rule of [the keys of a bot](#the-keys-of-a-bot) says.
+- **Every request of every run of their bots** (scheduled, by hand, preview, a channel test, a rewrite of a post)
+  takes a key of the service as a test run does: reserved against the key's cap before the request, so that many runs at once never pass it,
+  counted with its tokens and cost, the next key when one is spent or refused. With none left the run fails with that reason ("the service has no
+  key with room left"). **It never falls back to the user's keys**, those of a bot included, and a key of the service that fails never falls back
+  to another source.
+- **A bot set up from a sentence** on the service's key is a request of the test mode's, under its limits (10 a day for the user, 60 for the service), and so
+  may use the part kept for the tests.
+- **The part kept for the tests.** A request of such a bot leaves the share of each cap that the [test mode](./plans-and-limits.md#the-test-mode)
+  keeps for the test runs of new users (30 % by default), so that these bots never use it up; the test runs may take the whole cap. The dashboard
+  shows how much of each key the test runs took and how much these bots.
+- **The countries are a hint, no bar.** For this user the country no longer stops their test runs and asks nothing of them; switched off, the rule
+  of [the test mode](#the-test-mode) holds for them again. How many test runs a user has does not change, and an admin's closing of the test mode
+  still stops them.
+- **In the cabinet** the user is told, on the page of the keys and on a bot's, that their bots work on the service's keys, that none is asked of
+  them and that the keys they saved stay saved and unused; no step, banner or reminder names a key that is missing. A change holds from the next
+  request: a run under way may send its remaining requests by the new choice. The switch is in the user's export, with the day it was put on; and it is a choice of keys, no limit: a [preset of limits](./plans-and-limits.md#presets-and-unlimited-limits)
+  does not carry it.
+- **Never shown.** No key of the service is shown to the user, in a page, an answer of the API, a log, a run's reason or a notification; the
+  provider's answers pass through with the key replaced.
 
 ## The test mode
 
@@ -106,11 +164,11 @@ browser or an account whose time zone is of those countries gets no test run eit
 
 - A user may **export their data** at any time, from the settings: the export is **made at once, as a file** to save, and is kept nowhere. It holds the
   profile, the bots with every version of their configuration (deleted ones too), their runs and the items they took, the posts written and their
-  deliveries, the library entries the user added, their notifications, and the versions of the legal pages they accepted, with the time. Keys and tokens are never in it, only whose they are and when they were set; the ways to sign in
+  deliveries, the library entries the user added, their notifications, the versions of the legal pages they accepted, with the time, the [tags](./administration.md#the-tags-of-users) the admins put on them, with their colours and when they were put, and what the [bots library](./bots-library.md#in-the-rest-of-the-service) holds of them: the public profile of each bot (published or not, anonymous or not, the description, whether it has pictures, a block and a review with the reasons the user was told, whether it is promoted or on the landing page), the bots they liked and the bots they copied (each with its day), and the right to publish when an admin took it away, with its reason. Keys and tokens are never in it (a bot's own keys too), only whose they are and when they were set; the ways to sign in
   are not in it either.
 - Before the account is deleted, the export is offered. To delete it the user confirms, and gives the password if the account has one. Deleting it stops
   the user's bots at once and signs the user out everywhere; the posts already published stay in the channels. The data is erased **30 days** later, and
-  the user is reminded before the erasure.
+  the user is reminded before the erasure. The user's public bots leave the [bots library](./bots-library.md#in-the-rest-of-the-service) at once, when the deletion is asked for, and come back if the account is kept.
 - During the 30 days the user can still sign in, and then has one page: the day the data is erased, the export, and the way to **keep the account**. Keeping
   it makes the account work again; its bots stay paused, and the user resumes them. During the 30 days an admin may erase the data at once or cancel the
   deletion.
@@ -118,7 +176,7 @@ browser or an account whose time zone is of those countries gets no test run eit
   bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners.
 - The user's Telegram bots and channels stay theirs: the service deletes its records and tokens of them, and says before the deletion that a bot
   can be deleted in BotFather.
-- What is erased: the account, its bots with their versions, tokens and keys, the records of the user's Telegram bots, their runs, items, posts and deliveries, the data requests' tests, and the
+- What is erased: the account, its bots with their versions, tokens and keys (a bot's own keys too), the records of the user's Telegram bots, their runs, items, posts and deliveries, the data requests' tests, and the
   library entries the user kept private. A source the user shared with everyone stays in the library, with no name beside it. The sign-in itself is deleted
   too, so the same email can sign up again as a new person.
 

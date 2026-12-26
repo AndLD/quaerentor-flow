@@ -1,4 +1,5 @@
 import 'reflect-metadata'
+import { jest } from '@jest/globals'
 import { ConflictException, NotFoundException, UnprocessableEntityException } from '@nestjs/common'
 import {
   ADMIN_LIBRARY_PAGE_SIZE,
@@ -13,6 +14,7 @@ import {
 } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { auditedOf, requiredOf } from '../../../src/access/index.js'
+import { ENTRY_WRITE, type EntryWrite } from '../../../src/library/application/entry-write.js'
 import { LibraryReview } from '../../../src/library/application/library-review.js'
 import type {
   EntryChange,
@@ -38,6 +40,7 @@ const entry = (address: string, extra: Partial<ReviewedEntry> = {}): ReviewedEnt
   failedChecks: 0,
   checkedAt: null,
   bots: 0,
+  usersChosen: 0,
   reviewedAt: null,
   createdAt: at,
   ...extra
@@ -67,15 +70,27 @@ class MemoryReviewStore implements LibraryReviewStore {
     return Promise.resolve(this.records.get(id) ?? null)
   }
 
-  setVisibility(id: string, visibility: ReviewedEntry['visibility'], when: Date): Promise<void> {
+  /** What happens between the admin's reading of an entry and the write, as another request would do it. */
+  meanwhile: ((id: string) => void) | undefined
+
+  setVisibility(
+    id: string,
+    from: ReviewedEntry['visibility'],
+    visibility: ReviewedEntry['visibility'],
+    when: Date
+  ): Promise<EntryWrite> {
+    this.meanwhile?.(id)
     const known = this.records.get(id)
-    if (known) this.records.set(id, { ...known, visibility, reviewedAt: when })
-    return Promise.resolve()
+    if (known === undefined || known.visibility === LIBRARY_VISIBILITY.Private) return Promise.resolve(ENTRY_WRITE.Gone)
+    if (known.visibility !== from) return Promise.resolve(ENTRY_WRITE.Changed)
+    this.records.set(id, { ...known, visibility, reviewedAt: when })
+    return Promise.resolve(ENTRY_WRITE.Written)
   }
 
-  change(id: string, change: EntryChange): Promise<'changed' | 'taken'> {
+  change(id: string, change: EntryChange): Promise<'changed' | 'taken' | 'gone'> {
+    this.meanwhile?.(id)
     const known = this.records.get(id)
-    if (!known) throw new Error('no entry')
+    if (!known || known.visibility === LIBRARY_VISIBILITY.Private) return Promise.resolve('gone')
     if (change.address?.includes('taken.example')) return Promise.resolve('taken')
     this.records.set(id, {
       ...known,
@@ -121,18 +136,23 @@ describe('the review of the library in the admin area', () => {
   it('shows an entry as a user added it without naming them, with its tags, and whether the library suggests it', async () => {
     const waiting = entry('a.example', {
       bots: 2,
+      usersChosen: 2,
       tags: { topics: ['war'], country: null, language: 'English', content: null }
     })
-    const used = entry('b.example', { bots: 3 })
+    const used = entry('b.example', { bots: 3, usersChosen: 3 })
+    const copied = entry('d.example', { bots: 3, usersChosen: 1 })
     const approved = entry('c.example', { visibility: LIBRARY_VISIBILITY.Approved, addedBy: null })
-    store.add(waiting, used, approved)
+    store.add(waiting, used, approved, copied)
     const { entries, next } = await review.entries({})
     expect(next).toBeNull()
     expect(entries.map(({ address, byUser, suggested }) => [address, byUser, suggested])).toEqual([
       ['a.example', true, false],
       ['b.example', true, true],
-      ['c.example', false, true]
+      ['c.example', false, true],
+      // Every bot is counted for the admin, a copy too, and the suggestion by the users who chose it (I-206)
+      ['d.example', true, false]
     ])
+    expect(entries[3]?.bots).toBe(3)
     expect(entries[0]?.tags).toEqual({ topics: ['war'], country: null, language: 'English', content: null })
     expect(JSON.stringify(entries)).not.toContain(AUTHOR)
   })
@@ -190,6 +210,32 @@ describe('the review of the library in the admin area', () => {
       expect(await review.decide('nope', true)).toEqual({ ok: false, error: 'not-found' })
     })
 
+    it('writes nothing and tells nobody when the entry became private after it was read, and answers as for an entry that is not there', async () => {
+      const waiting = entry('a.example')
+      store.add(waiting)
+      store.meanwhile = (id) => store.records.set(id, { ...waiting, visibility: LIBRARY_VISIBILITY.Private })
+      expect(await review.decide(waiting.id, true)).toEqual({ ok: false, error: 'not-found' })
+      expect(store.records.get(waiting.id)).toMatchObject({ visibility: LIBRARY_VISIBILITY.Private, reviewedAt: null })
+      expect(notifier.told).toEqual([])
+    })
+
+    it('writes nothing and tells nobody when another admin decided first, with a conflict', async () => {
+      const waiting = entry('a.example')
+      store.add(waiting)
+      store.meanwhile = (id) => store.records.set(id, { ...waiting, visibility: LIBRARY_VISIBILITY.Rejected })
+      expect(await review.decide(waiting.id, true)).toEqual({ ok: false, error: 'conflict' })
+      expect(store.records.get(waiting.id)?.visibility).toBe(LIBRARY_VISIBILITY.Rejected)
+      expect(notifier.told).toEqual([])
+    })
+
+    it('decides, and then tells, so that a telling that fails leaves the decision standing', async () => {
+      const waiting = entry('a.example')
+      store.add(waiting)
+      jest.spyOn(notifier, 'tell').mockRejectedValueOnce(new Error('down'))
+      await expect(review.decide(waiting.id, true)).rejects.toThrow('down')
+      expect(store.records.get(waiting.id)?.visibility).toBe(LIBRARY_VISIBILITY.Approved)
+    })
+
     it('leaves an entry that is in the state alone, with no new review date', async () => {
       const approved = entry('a.example', { visibility: LIBRARY_VISIBILITY.Approved })
       store.add(approved)
@@ -199,6 +245,14 @@ describe('the review of the library in the admin area', () => {
   })
 
   describe('the edit', () => {
+    it('writes nothing of an entry that became private after it was read, and answers as for one that is not there', async () => {
+      const source = entry('a.example', { name: 'Old' })
+      store.add(source)
+      store.meanwhile = (id) => store.records.set(id, { ...source, visibility: LIBRARY_VISIBILITY.Private })
+      expect(await review.edit(source.id, { name: 'New' })).toEqual({ ok: false, error: 'not-found' })
+      expect(store.records.get(source.id)).toMatchObject({ name: 'Old', visibility: LIBRARY_VISIBILITY.Private })
+    })
+
     it('changes the name and the tags whole, and keeps the address', async () => {
       const source = entry('a.example')
       store.add(source)

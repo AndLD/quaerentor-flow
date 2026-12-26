@@ -3,6 +3,7 @@ import { Global, Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
 import { BOT_COPIES, BOT_DRAFTS, BOTS, type BotDrafts, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
+import { SNAPSHOT_FOLLOWER, type SnapshotFollower } from '../bot-versions/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { RUNS, type Runs, RunsRunnerModule } from '../runs/index.js'
@@ -17,6 +18,8 @@ import { FindOutlets } from './application/find-outlets.js'
 import { LIBRARY, Library } from './application/library.js'
 import { LibraryCopies } from './application/library-copies.js'
 import { LibraryOutlets } from './application/library-outlets.js'
+import { COPIED_SOURCES, CopiedSources } from './application/copied-sources.js'
+import { PUBLIC_SOURCES, PublicSources } from './application/public-sources.js'
 import { ProposeTags } from './application/propose-tags.js'
 import { CHECK_FEEDS, FIND_FEEDS, FIND_OUTLETS, PROPOSE_TAGS } from './application/tokens.js'
 import { GuardedFeedProbe } from './infrastructure/guarded-feed-probe.js'
@@ -62,6 +65,16 @@ class LibraryCopiesModule {}
   providers: [
     libraryProvider,
     {
+      provide: PUBLIC_SOURCES,
+      useFactory: (database: Database) => new PublicSources(new PrismaLibraryRepository(database)),
+      inject: [DATABASE]
+    },
+    {
+      provide: COPIED_SOURCES,
+      useFactory: (database: Database) => new CopiedSources(new PrismaLibraryRepository(database)),
+      inject: [DATABASE]
+    },
+    {
       provide: LIBRARY_ADMIN,
       useFactory: (bots: Bots, database: Database, queue: JobQueue, clock: Clock, notifier: Notifier) =>
         new LibraryAdmin(
@@ -83,12 +96,12 @@ class LibraryCopiesModule {}
     },
     {
       provide: BOT_LIBRARY,
-      useFactory: (bots: Bots, drafts: BotDrafts, library: Library, database: Database, clock: Clock) =>
-        new BotLibrary(bots, drafts, library, new PrismaLibraryRepository(database), clock),
-      inject: [BOTS, BOT_DRAFTS, LIBRARY, DATABASE, CLOCK]
+      useFactory: (bots: Bots, drafts: BotDrafts, library: Library, database: Database) =>
+        new BotLibrary(bots, drafts, library, new PrismaLibraryRepository(database)),
+      inject: [BOTS, BOT_DRAFTS, LIBRARY, DATABASE]
     }
   ],
-  exports: [LIBRARY]
+  exports: [LIBRARY, PUBLIC_SOURCES, COPIED_SOURCES]
 })
 export class LibraryModule {}
 
@@ -117,6 +130,11 @@ export class LibraryOutletsModule {}
   imports: [UserKeysModule, SearchSourcesModule, LibraryOutletsModule, RunsRunnerModule, BotsRunnerModule],
   providers: [
     libraryProvider,
+    {
+      provide: PUBLIC_SOURCES,
+      useFactory: (database: Database) => new PublicSources(new PrismaLibraryRepository(database)),
+      inject: [DATABASE]
+    },
     {
       provide: CHECK_FEEDS,
       useFactory: (database: Database, requests: DataRequests, clock: Clock, log: Logger, notifier: Notifier) =>
@@ -156,12 +174,13 @@ export class LibraryOutletsModule {}
         library: Library,
         database: Database,
         feeds: FindFeeds,
-        clock: Clock,
-        log: Logger
-      ) => new FindOutlets(runs, bots, library, new PrismaOutletRepository(database), feeds, clock, log),
-      inject: [RUNS, BOTS, LIBRARY, DATABASE, FIND_FEEDS, CLOCK, LOGGER]
+        log: Logger,
+        follower: SnapshotFollower
+      ) => new FindOutlets(runs, bots, library, new PrismaOutletRepository(database), feeds, follower, log),
+      inject: [RUNS, BOTS, LIBRARY, DATABASE, FIND_FEEDS, SNAPSHOT_FOLLOWER, LOGGER]
     },
     LibraryConsumer
-  ]
+  ],
+  exports: [PUBLIC_SOURCES]
 })
 export class LibraryRunnerModule {}

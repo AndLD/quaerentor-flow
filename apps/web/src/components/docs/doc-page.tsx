@@ -8,6 +8,9 @@ import { DocNav } from './doc-nav'
 import { DocText } from './doc-text'
 
 /** A page of the documentation (task 14.4): the pages' navigation, its sections and the links to the pages before and after it. */
+/** A pager button whose words may take two lines, so that the title of a long page never makes the page wider than a phone. */
+const PAGER_BUTTON = 'h-auto min-h-9 max-w-full py-1.5 whitespace-normal'
+
 export function DocPageView({
   page,
   content,
@@ -65,7 +68,7 @@ export function DocPageView({
         {previous === null ? (
           <span />
         ) : (
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className={PAGER_BUTTON}>
             <Link href={`${SITE_PATH.Docs}/${previous}`} rel="prev">
               {t('previous', { title: titles[previous] })}
             </Link>
@@ -76,7 +79,7 @@ export function DocPageView({
             <Link href="/app">{t('toCabinet')}</Link>
           </Button>
         ) : (
-          <Button asChild>
+          <Button asChild className={PAGER_BUTTON}>
             <Link href={`${SITE_PATH.Docs}/${next}`} rel="next">
               {t('next', { title: titles[next] })}
             </Link>

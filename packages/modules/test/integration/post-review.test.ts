@@ -1,3 +1,4 @@
+import { noFollower } from '../support/no-follower.js'
 import { NETWORK, PUBLISHING_ACTION, type BotConfiguration } from '@quaerentor/contracts'
 import {
   DEFAULT_REVIEW_RULES,
@@ -223,7 +224,8 @@ describe('the review of a post before it is published', () => {
       new PrismaRunEraser(database),
       new RecordingNotifier(),
       rewriter,
-      digestOutletOf(database, SERVICE_TOKEN, { digestAllowed: () => Promise.resolve(true) })
+      digestOutletOf(database, SERVICE_TOKEN, { digestAllowed: () => Promise.resolve(true) }),
+      noFollower
     )
   })
 

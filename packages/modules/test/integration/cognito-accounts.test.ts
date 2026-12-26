@@ -83,6 +83,41 @@ describe('the account flows of Cognito', () => {
     })
   })
 
+  it('keeps the password of the first sign-up of an email that waits for its code, whatever a second sign-up brings (I-183)', async () => {
+    const SECOND = 'the second password chosen'
+    await accounts.signUp({ email: 'twice@example.com', password: PASSWORD, language: 'en' })
+
+    await expect(
+      accounts.signUp({ email: 'Twice@Example.com', password: SECOND, language: 'en' })
+    ).rejects.toMatchObject({ reason: 'email_taken' })
+    // Neither password signs in before the code; the second one never does after it
+    await expect(provider.signIn('twice@example.com', PASSWORD)).rejects.toMatchObject({
+      reason: 'email_not_confirmed'
+    })
+    await accounts.resendConfirmation('twice@example.com')
+    await accounts.confirmSignUp('twice@example.com', STUB_CODE)
+
+    await expect(provider.signIn('twice@example.com', SECOND)).rejects.toMatchObject({ reason: 'credentials' })
+    await expect(provider.signIn('twice@example.com', PASSWORD)).resolves.toBeDefined()
+  })
+
+  it('resets the password of an account that is confirmed only, never of one that waits for its code (I-183)', async () => {
+    await accounts.signUp({ email: 'waiting@example.com', password: PASSWORD, language: 'en' })
+
+    await accounts.forgotPassword('waiting@example.com')
+    await expect(
+      accounts.resetPassword('waiting@example.com', STUB_CODE, 'a stranger chose this')
+    ).rejects.toMatchObject({
+      reason: 'code_refused'
+    })
+    await accounts.confirmSignUp('waiting@example.com', STUB_CODE)
+
+    await expect(provider.signIn('waiting@example.com', PASSWORD)).resolves.toBeDefined()
+    await expect(provider.signIn('waiting@example.com', 'a stranger chose this')).rejects.toMatchObject({
+      reason: 'credentials'
+    })
+  })
+
   it('refuses a wrong code, a code of an account that is confirmed already, and one of nobody, alike', async () => {
     cognito.add({ email: 'wait@example.com', confirmed: false })
     cognito.add({ email: 'done@example.com' })
@@ -136,6 +171,14 @@ describe('the account flows of Cognito', () => {
 
     await expect(provider.signIn(ann.email, 'the old password')).rejects.toMatchObject({ reason: 'credentials' })
     await expect(provider.signIn(ann.email, PASSWORD)).resolves.toBeDefined()
+  })
+
+  it('answers the reset of an account whose email is not confirmed as that of anyone with a wrong code (I-183)', async () => {
+    cognito.failing = 'UserNotConfirmedException'
+
+    await expect(accounts.resetPassword('anyone@example.com', STUB_CODE, PASSWORD)).rejects.toMatchObject({
+      reason: 'code_refused'
+    })
   })
 
   it('gives a password with the proof of a Google user, which only the trigger is told', async () => {

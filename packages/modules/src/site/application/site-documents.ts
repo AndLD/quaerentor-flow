@@ -21,5 +21,6 @@ export const SITE_DOCUMENT = {
   LandingTexts: 'texts:landing',
   SocialProjectTexts: 'texts:social-project',
   Questions: 'questions',
-  Testimonials: 'testimonials'
+  Testimonials: 'testimonials',
+  Samples: 'samples'
 } as const

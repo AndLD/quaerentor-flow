@@ -1,8 +1,9 @@
+import { PERMISSION } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { UsersPanel } from '@/components/admin/users-panel'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readUsers } from '@/lib/admin/read-admin'
+import { readUsers, readUserTags } from '@/lib/admin/read-admin'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
@@ -19,13 +20,18 @@ function UsersTitle(): JSX.Element {
 /** The users of the service (task 13.3): a search and the list, the newest first. */
 export default async function UsersPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
-  await requireAdminPage(locale, adminPageAt('/users'))
+  const access = await requireAdminPage(locale, adminPageAt('/users'))
   const timeZone = await adminTimeZone(locale)
-  const first = await readUsers()
+  const [first, tags] = await Promise.all([readUsers(), readUserTags()])
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <UsersTitle />
-      <UsersPanel first={first} timeZone={timeZone} />
+      <UsersPanel
+        first={first}
+        timeZone={timeZone}
+        tags={tags}
+        canManageTags={access.permissions.includes(PERMISSION.UsersManage)}
+      />
     </div>
   )
 }

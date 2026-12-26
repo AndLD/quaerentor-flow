@@ -14,6 +14,21 @@ mock_provider "aws" {
   mock_resource "aws_cognito_user_pool" {
     defaults = { arn = "arn:aws:cognito-idp:eu-central-1:123456789012:userpool/mock" }
   }
+  mock_resource "aws_sesv2_email_identity" {
+    defaults = {
+      arn                     = "arn:aws:ses:eu-central-1:123456789012:identity/example.com"
+      dkim_signing_attributes = { tokens = ["tokena", "tokenb", "tokenc"] }
+    }
+  }
+  mock_resource "aws_sesv2_configuration_set" {
+    defaults = { arn = "arn:aws:ses:eu-central-1:123456789012:configuration-set/quaerentor-production-events" }
+  }
+  mock_resource "aws_sns_topic" {
+    defaults = { arn = "arn:aws:sns:eu-central-1:123456789012:quaerentor-production-email-events" }
+  }
+  mock_data "aws_caller_identity" {
+    defaults = { account_id = "123456789012" }
+  }
 }
 mock_provider "archive" {}
 
@@ -160,4 +175,246 @@ run "needs_the_whole_client_of_google" {
   }
 
   expect_failures = [var.google_client_secret, var.site_url]
+}
+
+# The emails through SES (task 16.7, record 0005)
+
+run "keeps_cognitos_sender_and_makes_no_ses_without_a_domain" {
+  command = plan
+
+  assert {
+    condition     = one(aws_cognito_user_pool.users.email_configuration).email_sending_account == "COGNITO_DEFAULT" && one(aws_cognito_user_pool.users.email_configuration).source_arn == null
+    error_message = "A pool with no domain sends with Cognito's own sender, as before."
+  }
+
+  assert {
+    condition     = length(aws_sesv2_email_identity.domain) == 0 && length(aws_iam_user.email_sender) == 0 && length(aws_sns_topic.email_events) == 0 && length(aws_sesv2_configuration_set.events) == 0
+    error_message = "Without a domain there is nothing of SES, so a plan of today's pool changes nothing."
+  }
+
+  assert {
+    condition     = output.EMAIL_FROM == null && output.SES_REGION == null && output.EMAIL_EVENTS_TOPIC_ARN == null && length(output.EMAIL_DNS_RECORDS) == 0
+    error_message = "The API gets none of the names of SES, and only logs its emails."
+  }
+}
+
+run "verifies_the_domain_and_keeps_the_pool_on_cognitos_sender_until_it_is_moved" {
+  command = apply
+
+  variables {
+    environment  = "production"
+    email_domain = "example.com"
+  }
+
+  assert {
+    condition     = aws_sesv2_email_identity.domain[0].email_identity == "example.com" && one(aws_sesv2_email_identity.domain[0].dkim_signing_attributes).next_signing_key_length == "RSA_2048_BIT"
+    error_message = "The domain is the identity, signed with a 2048-bit DKIM key."
+  }
+
+  assert {
+    condition     = aws_sesv2_email_identity_mail_from_attributes.domain[0].mail_from_domain == "mail.example.com" && aws_sesv2_email_identity_mail_from_attributes.domain[0].behavior_on_mx_failure == "USE_DEFAULT_VALUE"
+    error_message = "The MAIL FROM name is a subdomain of the domain, so that SPF aligns with the From address."
+  }
+
+  assert {
+    condition     = one(aws_cognito_user_pool.users.email_configuration).email_sending_account == "COGNITO_DEFAULT"
+    error_message = "The pool's sender is moved by its own variable, after AWS has given production access, and not by verifying the domain."
+  }
+
+  assert {
+    condition     = output.EMAIL_FROM == "no-reply@example.com" && output.SES_REGION == "eu-central-1" && output.SES_CONFIGURATION_SET == "quaerentor-production-events"
+    error_message = "The API gets the sender, the region and the set by the names it reads."
+  }
+
+  assert {
+    condition     = output.EMAIL_EVENTS_TOPIC_ARN == aws_sns_topic.email_events[0].arn && startswith(output.EMAIL_EVENTS_TOPIC_ARN, "arn:aws:sns:eu-central-1:")
+    error_message = "The API gets the ARN of the topic whose messages it takes (I-180), the topic that is already made."
+  }
+
+  assert {
+    condition = output.EMAIL_DNS_RECORDS == tolist([
+      "CNAME tokena._domainkey.example.com tokena.dkim.amazonses.com",
+      "CNAME tokenb._domainkey.example.com tokenb.dkim.amazonses.com",
+      "CNAME tokenc._domainkey.example.com tokenc.dkim.amazonses.com",
+      "MX mail.example.com 10 feedback-smtp.eu-central-1.amazonses.com",
+      "TXT mail.example.com \"v=spf1 include:amazonses.com ~all\"",
+      "TXT _dmarc.example.com \"v=DMARC1; p=none;\""
+    ])
+    error_message = "The records to add are the three of DKIM, the MX and the SPF of the MAIL FROM name, and a DMARC policy that only watches."
+  }
+
+  assert {
+    condition     = length(aws_sns_topic_subscription.api) == 0
+    error_message = "Without the secret of the events there is no subscription: the API that holds it is deployed first."
+  }
+}
+
+run "publishes_bounces_complaints_and_deliveries_to_a_topic_that_only_the_set_may_publish_to" {
+  command = apply
+
+  variables {
+    environment  = "production"
+    email_domain = "example.com"
+  }
+
+  assert {
+    condition     = toset(one(aws_sesv2_configuration_set_event_destination.events[0].event_destination).matching_event_types) == toset(["BOUNCE", "COMPLAINT", "DELIVERY"]) && one(aws_sesv2_configuration_set_event_destination.events[0].event_destination).enabled
+    error_message = "The log of the emails learns of a bounce, a complaint and a delivery."
+  }
+
+  assert {
+    condition     = toset(one(aws_sesv2_configuration_set.events[0].suppression_options).suppressed_reasons) == toset(["BOUNCE", "COMPLAINT"])
+    error_message = "An address that bounced or complained is not mailed again."
+  }
+
+  assert {
+    condition = (
+      jsondecode(aws_sns_topic_policy.email_events[0].policy).Statement[0].Principal.Service == "ses.amazonaws.com" &&
+      jsondecode(aws_sns_topic_policy.email_events[0].policy).Statement[0].Action == "sns:Publish" &&
+      jsondecode(aws_sns_topic_policy.email_events[0].policy).Statement[0].Condition.StringEquals["aws:SourceAccount"] == "123456789012" &&
+      jsondecode(aws_sns_topic_policy.email_events[0].policy).Statement[0].Condition.ArnEquals["aws:SourceArn"] == aws_sesv2_configuration_set.events[0].arn
+    )
+    error_message = "Only the configuration set of this account publishes to the topic."
+  }
+}
+
+run "gives_the_api_a_key_that_sends_from_one_address_and_does_nothing_else" {
+  command = apply
+
+  variables {
+    environment  = "production"
+    email_domain = "example.com"
+  }
+
+  assert {
+    condition     = length(jsondecode(aws_iam_user_policy.email_sender[0].policy).Statement) == 1 && jsondecode(aws_iam_user_policy.email_sender[0].policy).Statement[0].Action == "ses:SendEmail"
+    error_message = "The key may send emails and nothing else of SES or of the account."
+  }
+
+  assert {
+    condition = (
+      toset(jsondecode(aws_iam_user_policy.email_sender[0].policy).Statement[0].Resource) == toset([aws_sesv2_email_identity.domain[0].arn, aws_sesv2_configuration_set.events[0].arn]) &&
+      jsondecode(aws_iam_user_policy.email_sender[0].policy).Statement[0].Condition.StringEquals["ses:FromAddress"] == "no-reply@example.com"
+    )
+    error_message = "The key sends through the domain's identity and the set, from the one address."
+  }
+
+  assert {
+    condition     = nonsensitive(output.SES_ACCESS_KEY_ID) != null && output.SES_SECRET_ACCESS_KEY != null
+    error_message = "The key's two values are outputs, and the secret is sensitive."
+  }
+}
+
+run "subscribes_the_api_to_the_events_by_its_secret_once_that_is_given" {
+  command = apply
+
+  variables {
+    environment         = "production"
+    email_domain        = "example.com"
+    site_url            = "https://example.com"
+    email_events_secret = "0123456789abcdef0123456789abcdef"
+  }
+
+  assert {
+    condition     = aws_sns_topic_subscription.api[0].protocol == "https" && !aws_sns_topic_subscription.api[0].endpoint_auto_confirms
+    error_message = "SNS posts over https, and the API confirms the subscription itself."
+  }
+
+  assert {
+    condition     = nonsensitive(aws_sns_topic_subscription.api[0].endpoint) == "https://sns:0123456789abcdef0123456789abcdef@example.com/api/notifications/email-events"
+    error_message = "The address of the subscription holds the secret as its basic-auth password, as the route of the API expects."
+  }
+}
+
+run "refuses_a_subscription_to_an_address_that_is_not_https" {
+  command = plan
+
+  variables {
+    environment         = "production"
+    email_domain        = "example.com"
+    site_url            = "http://example.com"
+    email_events_secret = "0123456789abcdef0123456789abcdef"
+  }
+
+  expect_failures = [aws_sns_topic_subscription.api[0]]
+}
+
+run "refuses_a_short_secret_and_one_with_no_domain" {
+  command = plan
+
+  variables {
+    environment         = "production"
+    site_url            = "https://example.com"
+    email_events_secret = "short"
+  }
+
+  expect_failures = [var.email_events_secret]
+}
+
+run "moves_the_pools_sender_to_ses_by_its_variable" {
+  command = apply
+
+  variables {
+    environment       = "production"
+    email_domain      = "example.com"
+    pool_email_sender = "SES"
+  }
+
+  assert {
+    condition     = one(aws_cognito_user_pool.users.email_configuration).email_sending_account == "DEVELOPER" && one(aws_cognito_user_pool.users.email_configuration).from_email_address == "Quaerentor Flow <no-reply@example.com>"
+    error_message = "The pool's emails come from the domain."
+  }
+
+  assert {
+    condition     = one(aws_cognito_user_pool.users.email_configuration).source_arn == aws_sesv2_email_identity.domain[0].arn
+    error_message = "The pool sends through the domain's identity."
+  }
+
+  assert {
+    condition     = aws_cognito_user_pool.users.deletion_protection == "ACTIVE" && aws_cognito_user_pool.users.username_attributes == toset(["email"]) && aws_cognito_user_pool.users.name == "quaerentor-production"
+    error_message = "The switch changes the sender and nothing that would replace the pool and take its accounts."
+  }
+}
+
+run "keeps_the_sandbox_of_development_by_default" {
+  command = plan
+
+  variables {
+    email_domain = "example.com"
+  }
+
+  assert {
+    condition     = one(aws_cognito_user_pool.users.email_configuration).email_sending_account == "COGNITO_DEFAULT"
+    error_message = "Development keeps Cognito's sender until its own variable says SES (Q33)."
+  }
+}
+
+run "moves_to_ses_only_for_a_domain" {
+  command = plan
+
+  variables {
+    pool_email_sender = "SES"
+  }
+
+  expect_failures = [var.pool_email_sender]
+}
+
+run "knows_two_senders" {
+  command = plan
+
+  variables {
+    pool_email_sender = "SENDGRID"
+  }
+
+  expect_failures = [var.pool_email_sender]
+}
+
+run "refuses_a_domain_that_is_not_a_name" {
+  command = plan
+
+  variables {
+    email_domain = "https://example.com/"
+  }
+
+  expect_failures = [var.email_domain]
 }

@@ -18,7 +18,8 @@ const DOCS = {
       ['set-up-a-bot', 'Налаштуйте свого першого бота', '1. Перш ніж почати'],
       ['criteria', 'Критерії пошуку бота', '1. Опис'],
       ['template', 'Шаблон допису', '1. Мова й теми'],
-      ['channels', 'Підключіть канали бота', '1. Три способи публікувати']
+      ['channels', 'Підключіть канали бота', '1. Три способи публікувати'],
+      ['bots-library', 'Бібліотека ботів: скопіюйте бота або опублікуйте свого', '1. Скопіювати бота']
     ]
   },
   en: {
@@ -34,7 +35,8 @@ const DOCS = {
       ['set-up-a-bot', 'Set up your first bot', '1. Before you start'],
       ['criteria', 'The search criteria of a bot', '1. The description'],
       ['template', 'The template of a post', '1. Language and topics'],
-      ['channels', 'Connect the channels of a bot', '1. Three ways to publish']
+      ['channels', 'Connect the channels of a bot', '1. Three ways to publish'],
+      ['bots-library', 'The bots library: copy a bot, or publish yours', '1. Copy a bot']
     ]
   }
 } as const satisfies Record<Language, object>
@@ -88,7 +90,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         page.getByRole('navigation', { name: text.pager }).getByRole('link', { name: text.toCabinet })
       ).toHaveAttribute('href', `/${language}/app`)
       await page.getByRole('navigation', { name: text.pager }).getByRole('link', { name: text.previous }).click()
-      await expect(page).toHaveURL(`/${language}/docs/${text.pages[2][0]}`)
+      await expect(page).toHaveURL(`/${language}/docs/${text.pages[text.pages.length - 2]?.[0] ?? ''}`)
       await noOverflow(page)
     })
 

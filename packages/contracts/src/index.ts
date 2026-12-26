@@ -233,10 +233,36 @@ export {
   noneLive,
   newBotConfigurationSchema,
   scheduleSchema,
+  firstTemplateOf,
+  networkTemplateSchema,
+  SNAPSHOT_SETTING_KEYS,
+  snapshotSettingsOf,
+  withNewDestination,
+  snapshotSettingsSchema,
   type BotConfiguration,
   type Destination,
-  type NewBotConfiguration
+  type NetworkTemplate,
+  type NewBotConfiguration,
+  type SnapshotSettings
 } from './bots/bot-configuration.js'
+export {
+  automaticSourcesSchema,
+  type AutomaticSources,
+  sourcesChangeSchema,
+  VERSION_AUTHOR,
+  VERSION_CHANGE,
+  versionSourceSchema,
+  type SourcesChange,
+  type VersionAuthor,
+  type VersionChange,
+  type VersionSource
+} from './bots/bot-version.js'
+export { tagKeyOf, tagSchema, tagsSchema } from './bots/tags.js'
+export {
+  legacySecretName,
+  readStoredConfiguration,
+  type StoredConfigurationReading
+} from './bots/stored-configuration.js'
 export { TELEGRAM_ADDRESS, telegramTargetOf, type TelegramTarget } from './bots/telegram-address.js'
 export {
   BOT_STATE,
@@ -302,6 +328,26 @@ export {
   type LimitPresetList,
   type SaveLimitPreset
 } from './admin/limit-presets.js'
+export {
+  saveUserTagSchema,
+  USER_TAG_COLOUR,
+  USER_TAG_COLOURS,
+  USER_TAG_TITLE_MAX,
+  USER_TAGS_FILTER_MAX,
+  userTagColourSchema,
+  userTagDeletedSchema,
+  userTagListSchema,
+  userTagSchema,
+  userTagsOfUserSchema,
+  userTagWithUsersSchema,
+  type SaveUserTag,
+  type UserTag,
+  type UserTagColour,
+  type UserTagDeleted,
+  type UserTagList,
+  type UserTagsOfUser,
+  type UserTagWithUsers
+} from './admin/user-tags.js'
 export { UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
 export {
   limitSchema,
@@ -333,6 +379,8 @@ export {
   adminUserBotSchema,
   adminUserDetailSchema,
   adminUserLimitsSchema,
+  userServiceKeysSchema,
+  type UserServiceKeys,
   userTestModeSchema,
   type UserTestMode,
   adminUserListSchema,
@@ -419,6 +467,58 @@ export {
   type LibraryStateFilter,
   type ReviewLibraryEntry
 } from './admin/library.js'
+export {
+  ADMIN_BOTS_LIBRARY_PAGE_SIZE,
+  ADMIN_BOTS_LIBRARY_SHOW,
+  ADMIN_BOTS_LIBRARY_SORT,
+  ADMIN_LIBRARY_STATE,
+  HIGHEST_LIBRARY_PLACE,
+  REVIEW_BASIS,
+  LONGEST_BOTS_LIBRARY_SEARCH,
+  LONGEST_LIBRARY_REASON,
+  adminBotReviewSchema,
+  approveLibraryBotSchema,
+  rejectLibraryBotSchema,
+  readLibraryBotSchema,
+  adminBotsLibraryListSchema,
+  adminBotsLibrarySearchSchema,
+  adminBotsLibraryStatisticsSchema,
+  adminHiddenBySchema,
+  adminLibraryBotSchema,
+  libraryPlaceSchema,
+  libraryReasonSchema,
+  publishRightSchema,
+  reviewBasisSchema,
+  type AdminBotReview,
+  type ApproveLibraryBot,
+  type RejectLibraryBot,
+  type ReadLibraryBot,
+  type ReviewBasis,
+  type AdminBotsLibraryList,
+  type AdminBotsLibrarySearch,
+  type AdminBotsLibraryShow,
+  type AdminBotsLibrarySort,
+  type AdminBotsLibraryStatistics,
+  type AdminLibraryBot,
+  type AdminLibraryState,
+  type LibraryPlace,
+  type LibraryReason,
+  type PublishRight
+} from './admin/bots-library.js'
+export {
+  MOST_REVIEW_RULES,
+  MOST_TAGS_OF_A_REVIEW_RULE,
+  reviewDecisionSchema,
+  reviewRuleInputSchema,
+  reviewRuleSchema,
+  reviewSettingsSchema,
+  saveReviewSettingsSchema,
+  type ReviewDecision,
+  type ReviewRule,
+  type ReviewRuleInput,
+  type ReviewSettings,
+  type SaveReviewSettings
+} from './admin/bots-library-review.js'
 export {
   ADMIN_OUTLETS_PAGE_SIZE,
   adminBotSourceSchema,
@@ -570,12 +670,23 @@ export {
   type RunnerGroupSummary
 } from './admin/operations.js'
 export { fixedItemSchema, type FixedItem } from './bots/fixed-item-schema.js'
+export { PUBLIC_FIELDS, shownOf, type PublicLevel } from './bots/public-fields.js'
+export { MAX_REQUEST_SECRETS, SECRET_NAME, secretNamesOf } from './bots/schema-parts.js'
+export {
+  hostOfRequest,
+  secretHostsOf,
+  secretNamesOfRequest,
+  secretUsesOf,
+  type SecretHosts,
+  type SecretUse
+} from './bots/secrets-of-requests.js'
 export {
   FIXED_ITEM_TEST_PROBLEM,
   fixedItemTestResultSchema,
   fixedItemTestSchema,
   MAX_TESTED_REQUESTS,
   requestSecretListSchema,
+  requestSecretNameSchema,
   requestSecretSchema,
   requestSecretStatusSchema,
   type FixedItemTest,
@@ -636,6 +747,7 @@ export {
   apiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
+  botsWithOwnKeysSchema,
   destinationTokenSchema,
   destinationTokenStatusSchema,
   type ApiKey,
@@ -643,6 +755,7 @@ export {
   type ApiKeyProvider,
   type ApiKeyState,
   type ApiKeyStatus,
+  type BotsWithOwnKeys,
   type DestinationToken,
   type DestinationTokenStatus
 } from './bots/secrets.js'
@@ -709,6 +822,8 @@ export {
   librarySchema,
   type Library,
   librarySourceSchema,
+  markBotSourceSchema,
+  type MarkBotSource,
   type LibrarySource,
   ownSourceSchema,
   type OwnSource,
@@ -789,6 +904,7 @@ export {
   LONGEST_SITE_TEXT,
   SITE_LANGUAGES,
   SITE_PHOTO_CONTENT_TYPE,
+  LANDING_SAMPLES,
   SITE_PHOTO_KEY,
   SITE_PHOTO_NAME,
   SITE_TEXT_SCOPE,
@@ -801,6 +917,7 @@ export {
   sitePhotoUploadSchema,
   siteQuestionSchema,
   siteQuestionsSchema,
+  siteSamplesSchema,
   siteTestimonialSchema,
   siteTestimonialsSchema,
   siteTextKeySchema,
@@ -812,8 +929,10 @@ export {
   type SaveSiteTexts,
   type SiteChange,
   type SiteContent,
+  type LandingSample,
   type SiteLanguage,
   type SiteQuestion,
+  type SiteSamples,
   type SiteTestimonial,
   type SiteText,
   type SiteTextScope,
@@ -845,6 +964,7 @@ export {
   type AuditSearch,
   type AuditTarget
 } from './access/audit.js'
+export { FIRST_SEARCH_BUDGET, googleNewsSourceOf } from './bots/google-news-source.js'
 export { newChannelTemplate, SERVICE_LINES, SERVICE_TEXTS, type ServiceLine } from './bots/new-channel-template.js'
 export {
   startTestRunSchema,
@@ -890,3 +1010,79 @@ export {
   setupMarkSchema,
   type SetupStep
 } from './test-mode/setup-marks.js'
+export {
+  BOT_IMAGE_FOLDER,
+  COPY_LIMIT,
+  copiedBotSchema,
+  copyCheckSchema,
+  copyPublicBotSchema,
+  type CopiedBot,
+  type CopyCheck,
+  type CopyLimit,
+  type CopyPublicBot,
+  BOT_REVIEW_STATE,
+  COVER_COLOR,
+  MAX_LIKE_QUESTION,
+  MAX_PROFILE_DESCRIPTION_LENGTH,
+  MAX_TAG_LENGTH,
+  MAX_TAGS_OF_A_BOT,
+  PUBLISH_BLOCK,
+  BOT_IMAGE_SLOT,
+  botImageSlotSchema,
+  botLikeSchema,
+  botProfileSchema,
+  LIBRARY_DIFFERENCE,
+  libraryDifferenceSchema,
+  snapshotStateSchema,
+  myLikesQuestionSchema,
+  myLikesSchema,
+  publicAuthorSchema,
+  publicBotRunsSchema,
+  publicBotSchema,
+  publicRunSchema,
+  publicSettingsSchema,
+  publicSecretSchema,
+  publicTemplateSchema,
+  tagSuggestionsSchema,
+  updateBotProfileSchema,
+  type BotImageSlot,
+  type BotLike,
+  type BotProfile,
+  type BotReviewState,
+  type CoverColor,
+  type LibraryDifference,
+  type MyLikes,
+  type MyLikesQuestion,
+  type SnapshotState,
+  type PublicAuthor,
+  type PublicBot,
+  type PublicBotRuns,
+  type PublicRun,
+  type PublicSettings,
+  type PublicSecret,
+  type PublicTemplate,
+  type PublishBlock,
+  type TagSuggestions,
+  type UpdateBotProfile
+} from './bots-library/bots-library.js'
+export {
+  CARD_DESCRIPTION_LENGTH,
+  LANDING_BOTS,
+  LIBRARY_ORDER,
+  LIBRARY_PAGE_SIZE,
+  LIBRARY_TAG_CHOICES,
+  MAX_LIBRARY_SEARCH_LENGTH,
+  MAX_LIBRARY_TAGS,
+  beginningOf,
+  libraryLandingSchema,
+  libraryPageSchema,
+  librarySearchSchema,
+  publicBotCardOf,
+  publicBotCardSchema,
+  type LibraryLanding,
+  type LibraryOrder,
+  type LibraryPage,
+  type LibrarySearch,
+  type LibrarySearchInput,
+  type PublicBotCard
+} from './bots-library/library-list.js'

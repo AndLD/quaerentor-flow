@@ -43,7 +43,7 @@
       "heading": "5. Feeds, sites and the library",
       "paragraphs": [
         "“Choose feeds and sites from the library” opens the sources of the bot. The library holds sources that everyone shares, and your own. Search it by name or by tag and press “Add” to put a source on the bot; the list “This bot’s sources” shows what it has, and “Remove” takes one off.",
-        "To add a source that is not there, use “Add your own source”: choose a feed (RSS or Atom, which every run reads) or a site (which the web search looks in first, so it needs that search switched on), write its address and a name, and press “Add source”. It is added to this bot and to the library without your name. Switch on “Keep it private” if only your bots should use it and nobody else should see it."
+        "To add a source that is not there, use “Add your own source”: choose a feed (RSS or Atom, which every run reads) or a site (which the web search looks in first, so it needs that search switched on), write its address and a name, and press “Add source”. It is added to this bot and to the library without your name. Other people are offered it once an admin approves it, or once three different people have chosen it in bots they made themselves (each counts once, however many bots they have, and a copy of someone’s bot does not count), and until an admin approves it they see the site of its address and not the name you typed. Switch on “Keep it private” if only your bots should use it and nobody else should see it."
       ]
     },
     {

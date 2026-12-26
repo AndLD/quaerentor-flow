@@ -2,6 +2,9 @@
 export const AREA_PATH = { Cabinet: '/app', Admin: '/admin' } as const
 
 /** The page of the user's own keys of the search and the model (task 12.13). */
+/** The list of the user's bots, where a bot is made. */
+export const BOTS_PATH = '/app/bots'
+
 export const KEYS_PATH = '/app/keys'
 
 /** The page of the sessions and of the ways to sign in, without its language (task 12.17); the API brings a person back to it from Google. */

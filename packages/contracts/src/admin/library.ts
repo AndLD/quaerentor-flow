@@ -51,7 +51,7 @@ export const adminLibraryEntrySchema = z.object({
   visibility: z.enum(LIBRARY_VISIBILITY),
   /** Whether a user added it, so that the review tells them. */
   byUser: z.boolean(),
-  /** Whether the library suggests it to the bots now: approved, or used by several bots, and not a feed that is dead. */
+  /** Whether the library suggests it to the bots now: approved, or chosen by several different users, each in a bot that is no copy of a public bot, and not a feed that is dead. */
   suggested: z.boolean(),
   tags: libraryTagsSchema.nullable(),
   /** The state of a feed; none for a domain or an outlet. */

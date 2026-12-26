@@ -132,6 +132,21 @@ describe('the move of 0.1.0 into the owner’s bot', () => {
     ])
   })
 
+  it('puts the sites that moved with the bot into its version, as the sites of the bot, so that no run has to find them again (I-202)', async () => {
+    const bot = await database.bot.findFirstOrThrow({ include: { versions: true } })
+    const uses = await database.libraryUse.findMany({
+      where: { botId: bot.id, entry: { kind: { in: ['outlet', 'domain'] } } },
+      include: { entry: true }
+    })
+
+    expect(bot.versions[0]?.author).toBe('user')
+    expect(bot.versions[0]?.sources).toHaveLength(uses.length)
+    expect(uses.length).toBeGreaterThan(0)
+    expect(
+      (bot.versions[0]?.sources as { kind: string; address: string }[]).map(({ address }) => address).sort()
+    ).toEqual(uses.map(({ entry }) => entry.address).sort())
+  })
+
   it("moves the outlets and the feeds' states into the library, used by the bot, a switched off outlet as a blocked one", async () => {
     const bot = await database.bot.findFirstOrThrow({ include: { versions: true } })
     const uses = await database.libraryUse.findMany({

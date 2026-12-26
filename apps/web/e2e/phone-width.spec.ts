@@ -13,7 +13,7 @@ import {
   uniqueEmail
 } from './support/account'
 import { adminOf } from './support/admin'
-import { makeBot, makePublishingBot, newestRun, sentBy, withFailures } from './support/bots'
+import { makeBot, makePublishingBot, newestRun, publishInLibrary, sentBy, withFailures } from './support/bots'
 import { openUserMenu } from './support/menu'
 import { expectUsableOnPhone, findingsOf, expectUsableWhenOpened, PHONE_WIDTH, pagesOfTheApp } from './support/phone'
 import { ADMIN_URL, SUPPORT_SITE_URL, UMAMI_SCRIPT_URL } from './support/ports'
@@ -45,6 +45,15 @@ interface Visit {
   readonly path: (fixture: Fixture) => string
   /** The page in a state that its path alone does not reach: it is read again after this. */
   readonly then?: (page: Page, language: Language) => Promise<void>
+}
+
+/** The tags of the service that the pages of the users show: some with long titles, which must wrap. Their ids; a tag made already is found by its title. */
+async function makeTags(page: Page): Promise<string[]> {
+  for (const title of ['Press', 'Beta testers of the first autumn of the service, with a long title that wraps']) {
+    await page.request.post('/api/admin/user-tags', { data: { title, colour: title === 'Press' ? 'teal' : 'rose' } })
+  }
+  const { tags } = (await (await page.request.get('/api/admin/user-tags')).json()) as { tags: { id: string }[] }
+  return tags.map(({ id }) => id)
 }
 
 const at = (who: Who, path: string, then?: Visit['then']): Visit => ({ who, path: () => path, ...(then && { then }) })
@@ -92,9 +101,14 @@ const UNBROKEN = { uk: 'Надзвичайно', en: 'Extraordinarily' } as cons
 const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'not-found': [at('visitor', '/nothing-is-here'), at('admin', '/nothing-is-here')],
   '(site)': [at('visitor', ''), at('admin', '')],
-  '(site)/[...rest]': CONTENT_CATALOG.filter(({ kind }) => kind === CONTENT_KIND.Page).map(({ path }) =>
-    at('admin', path)
-  ),
+  '(site)/[...rest]': [
+    ...CONTENT_CATALOG.filter(({ kind }) => kind === CONTENT_KIND.Page).map(({ path }) => at('admin', path)),
+    // The bots library with a search that finds nothing, with its filters chosen, and by the pages that follow
+    at('admin', '/bots-library?q=nothing-is-found-for-this-at-all'),
+    at('admin', '/bots-library?order=newest&language=en&tag=long-tag-name'),
+    // The page of a public bot (task 25.4), with a run that published a post
+    by('admin', (f) => `/bots-library/${f.bot}`)
+  ],
   '(site)/checkout': [at('visitor', '/checkout')],
   '(site)/docs': [at('visitor', '/docs')],
   '(site)/docs/[page]': DOC_PAGES.map((page) => at('visitor', `/docs/${page}`)),
@@ -138,6 +152,28 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/emails': [at('admin', '/admin/emails')],
   'admin/maintenance': [at('admin', '/admin/maintenance')],
   'admin/legal': [at('admin', '/admin/legal')],
+  'admin/bots-library': [
+    at('admin', '/admin/bots-library'),
+    // With a bot blocked for a long reason and another marked for the landing page (a place among the promoted would reorder the public library that the other specs read), with the form of a block open
+    at('admin', '/admin/bots-library', async (page) => {
+      const { bots } = (await (await page.request.post('/api/admin/bots-library/search', { data: {} })).json()) as {
+        bots: { botId: string }[]
+      }
+      const [blocked, marked] = bots
+      if (blocked !== undefined) {
+        const reason = `A long reason of the block, with an unbroken word: ${'x'.repeat(120)}`
+        await page.request.put(`/api/admin/bots-library/${blocked.botId}/block`, { data: { reason } })
+      }
+      if (marked !== undefined) {
+        await page.request.put(`/api/admin/bots-library/${marked.botId}/landing`, { data: { order: 2 } })
+      }
+      await page.reload()
+      await page
+        .getByRole('button', { name: /^(Block this bot|Заблокувати цього бота)$/ })
+        .first()
+        .click()
+    })
+  ],
   'admin/library': [at('admin', '/admin/library')],
   'admin/notices': [at('admin', '/admin/notices')],
   'admin/posts': [at('admin', '/admin/posts')],
@@ -146,15 +182,46 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/search': [at('admin', '/admin/search')],
   'admin/runners': [at('admin', '/admin/runners')],
   'admin/signup': [at('admin', '/admin/signup')],
-  'admin/users': [at('admin', '/admin/users')],
-  'admin/website': [at('admin', '/admin/website')],
-  'admin/users/[userId]': [by('admin', (f) => `/admin/users/${f.user}`)],
+  'admin/users': [
+    at('admin', '/admin/users'),
+    // With tags in the filter, and the form of a new tag open, its colours and all
+    at('admin', '/admin/users', async (page) => {
+      await makeTags(page)
+      await page.reload()
+      await page.getByRole('button', { name: /^(New tag|Новий тег)$/ }).click()
+      await expect(page.getByRole('radio').first()).toBeAttached()
+    })
+  ],
+  'admin/website': [
+    at('admin', '/admin/website'),
+    // With the first question and answer opened: they are folded until then (I-185)
+    at('admin', '/admin/website', async (page) => {
+      const questions = page.getByTestId('questions')
+      await questions.getByRole('button', { expanded: false }).first().click()
+      await expect(questions.getByRole('button', { expanded: true })).toHaveCount(1)
+    })
+  ],
+  'admin/users/[userId]': [
+    by('admin', (f) => `/admin/users/${f.user}`),
+    // With the tags of the service on the page, one of them on the user
+    {
+      who: 'admin',
+      path: (f) => `/admin/users/${f.user}`,
+      then: async (page) => {
+        const [first] = await makeTags(page)
+        await page.request.put(`/api/admin/users/${page.url().split('/').pop() ?? ''}/tags/${first ?? ''}`)
+        await page.reload()
+      }
+    }
+  ],
   app: [at('person', '/app'), at('admin', '/app')],
   'app/bots': [at('person', '/app/bots'), at('admin', '/app/bots')],
   'app/bots/[botId]': ofBot(''),
   'app/bots/[botId]/channels': ofBot('/channels'),
   'app/bots/[botId]/draft': ofBot('/draft'),
   'app/bots/[botId]/items': ofBot('/items'),
+  'app/bots/[botId]/keys': ofBot('/keys'),
+  'app/bots/[botId]/library': ofBot('/library'),
   'app/bots/[botId]/post': ofBot('/post'),
   'app/bots/[botId]/runs': ofBot('/runs'),
   'app/bots/[botId]/runs/[runId]': [
@@ -356,12 +423,24 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('button', { name: TEXT[language].run }).click()
       await expect.poll(() => sentBy(page, token), { timeout: 40_000 }).toHaveLength(1)
       const { id: run } = await newestRun(page, bot)
+      // The same bot is in the bots library, with no name of its author, and its page there is read with the run that published its post
+      const published = await page.request.put(`/api/bots/${bot}/profile`, {
+        data: { published: true, anonymous: true, description: 'A bot of the pass at phone width.', coverColor: 'teal' }
+      })
+      expect(published.ok()).toBe(true)
 
       const longBot = await makeBot(
         page,
         language,
         `${UNBROKEN[language].repeat(4)} and a long name of a bot that goes on`
       )
+      // A bot of the same long name and one of ordinary size in the bots library, with long tags and a description with an unbroken word
+      const libraryBot = await makeBot(page, language, `${UNBROKEN[language].repeat(4)} in the library`)
+      await publishInLibrary(page, libraryBot, {
+        tags: ['long-tag-name', `${UNBROKEN[language]}-tag`.toLowerCase()],
+        description: `${UNBROKEN[language].repeat(6)} is a word that goes on and on, and then the text goes on for a while longer`
+      })
+      await publishInLibrary(page, await makeBot(page, language, 'Short'), { tags: ['long-tag-name'], language: 'en' })
       // A draft of the settings of that bot: the page of the draft, and the editors that show it, are read with it (task 21.15)
       const live = (await (await page.request.get(`/api/bots/${longBot}`)).json()) as {
         version: number

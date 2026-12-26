@@ -12,12 +12,28 @@ export class PrismaErasureStore implements ErasureStore {
     return user === null ? null : user.avatarKey
   }
 
+  async botImageKeysOf(userId: string): Promise<readonly string[]> {
+    const profiles = await this.database.botProfile.findMany({
+      where: { bot: { userId } },
+      select: { imageKey: true, coverImageKey: true, snapshots: { select: { imageKey: true, coverImageKey: true } } }
+    })
+    // The pictures that the snapshots of the bots library show are the user's too (I-199)
+    return profiles
+      .flatMap((profile) => [profile, ...profile.snapshots])
+      .flatMap(({ imageKey, coverImageKey }) => [imageKey, coverImageKey])
+      .filter((key) => key !== null)
+  }
+
   erase(userId: string, due: Date): Promise<boolean> {
     return this.database.$transaction(async (transaction) => {
       // The deletion's row first, held until the end: a cancel waits for this transaction, and an erasure that finds the row gone does nothing
       const held = await transaction.$queryRaw<unknown[]>`
         select 1 from account_deletions where user_id = ${userId}::uuid and erase_at <= ${due} for update`
       if (held.length === 0) return false
+      // The user's row, then the rows of their bots (record 0002), so that a change of a bot's sources, which holds the bot's row, either ends before the
+      // bot is erased or finds it gone and writes nothing (I-207)
+      await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
+      await transaction.$queryRaw`select id from bots where user_id = ${userId}::uuid order by id for update`
       // Every bot of the user, the deleted ones too
       const botIds = (await transaction.bot.findMany({ where: { userId }, select: { id: true } })).map(({ id }) => id)
       const ofBots = { botId: { in: botIds } }

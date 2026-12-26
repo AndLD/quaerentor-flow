@@ -3,7 +3,7 @@ import { ACCOUNT_ERASURE, type AccountErasure } from '@quaerentor/modules/accoun
 import { createFileStorage, createIdentity, ownerOf, signUpLimitsOf } from '@quaerentor/modules/accounts'
 import { createDatabase, migrateDatabase } from '@quaerentor/modules/database'
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
-import { createAlarmChannel, createEmailSender } from '@quaerentor/modules/notifications'
+import { createAlarmChannel, createEmailSender, emailEventsOf } from '@quaerentor/modules/notifications'
 import {
   ADMIN_WATCH,
   type AdminWatch,
@@ -14,7 +14,7 @@ import { BullMqJobQueue, KEY_PREFIX, RedisResourceSamples } from '@quaerentor/mo
 import { BOTS, type Bots } from '@quaerentor/modules/bots'
 import { LIBRARY, type Library } from '@quaerentor/modules/library'
 import { PUBLICATIONS, type Publications } from '@quaerentor/modules/publishing'
-import { proxyTrustOf } from '@quaerentor/modules/http'
+import { AddressLimit, addressLimitsOf, proxyTrustOf } from '@quaerentor/modules/http'
 import { runSettingsOf } from '@quaerentor/modules/runs'
 import { HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { createApp } from './create-app.js'
@@ -25,6 +25,12 @@ const environment = readEnvironment(environmentSchema, process.env)
 const logger = createLogger({ service: 'api', level: environment.LOG_LEVEL })
 
 try {
+  // The route of SES's events is refused before anything starts when it would be open to any message the address's password lets in (I-180)
+  const emailEvents = emailEventsOf({
+    secret: environment.EMAIL_EVENTS_SECRET,
+    topicArn: environment.EMAIL_EVENTS_TOPIC_ARN,
+    region: environment.SES_REGION
+  })
   // The schema is brought up to date before anything is served (record 0003); the runner waits for it
   await migrateDatabase(environment.DIRECT_DATABASE_URL)
   const queue = new BullMqJobQueue(environment.REDIS_URL)
@@ -49,6 +55,7 @@ try {
       ),
       signUpLimits: signUpLimitsOf(environment),
       proxies: proxyTrustOf(environment),
+      addressLimit: new AddressLimit(systemClock, addressLimitsOf(environment)),
       keyCheck: keyCheckOf({
         tavilyApiUrl: environment.TAVILY_API_URL,
         geminiApiUrl: environment.GEMINI_API_URL
@@ -68,10 +75,14 @@ try {
       emails: createEmailSender({
         from: environment.EMAIL_FROM,
         region: environment.SES_REGION,
-        configurationSet: environment.SES_CONFIGURATION_SET
+        configurationSet: environment.SES_CONFIGURATION_SET,
+        siteUrl: environment.SITE_URL ?? '',
+        accessKeyId: environment.SES_ACCESS_KEY_ID,
+        secretAccessKey: environment.SES_SECRET_ACCESS_KEY
       }),
       siteUrl: environment.SITE_URL ?? '',
-      emailEventsSecret: environment.EMAIL_EVENTS_SECRET
+      emailEventsSecret: emailEvents.secret,
+      emailEventsTopic: emailEvents.topicArn
     }
   )
   // The queue mirrors the schedules of the store: a lost Redis is a restart (record 0004)

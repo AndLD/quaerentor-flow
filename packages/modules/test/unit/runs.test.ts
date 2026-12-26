@@ -1,4 +1,5 @@
 import { NO_COPIES } from '../support/no-copies.js'
+import { NO_IMAGES } from '../support/no-images.js'
 import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
@@ -29,6 +30,7 @@ import { MemoryTokens } from '../support/memory-tokens.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { RecordingNotifier } from '../support/notifications/memory-notifications.js'
+import { NO_BOT_DRAFTS } from '../support/no-bot-drafts.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -105,7 +107,8 @@ describe('the time window of a run', () => {
         BOT_IDEAS_PER_USER_A_DAY: 10,
         BOT_IDEAS_A_DAY: 60,
         TEST_WIDER_RUNS_PER_USER: 2,
-        TEST_WIDER_RUNS_A_DAY: 5
+        TEST_WIDER_RUNS_A_DAY: 5,
+        TEST_KEYS_KEPT_PERCENT: 30
       })
     ).toEqual({
       pauseAfterFailures: 3,
@@ -120,7 +123,8 @@ describe('the time window of a run', () => {
         ideasPerUserADay: 10,
         ideasADay: 60,
         widerPerUser: 2,
-        widerADay: 5
+        widerADay: 5,
+        keptForTestsPercent: 30
       }
     })
   })
@@ -217,8 +221,9 @@ describe("a bot's schedule in the queue", () => {
     const controller = new BotsController(
       bots,
       new DestinationTokens(bots, new MemoryTokens(), null, { refusalOf: () => Promise.resolve(null) }, clock),
-      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-      NO_COPIES
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
+      NO_COPIES,
+      NO_IMAGES
     )
 
     expect(await controller.pause(ANN, BOT_ID)).toMatchObject({ state: 'paused', pauseReason: 'user' })

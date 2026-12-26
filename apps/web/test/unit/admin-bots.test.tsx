@@ -100,7 +100,9 @@ const configuration = {
   topics: [{ id: 'energy', name: 'Energy', parts: [], fixedItems: [] }],
   destinations: [{ id: 'main', channel: '@energy_channel' }],
   schedule: { times: ['09:00', '18:00'] },
-  timeZone: 'Europe/Kyiv'
+  timeZone: 'Europe/Kyiv',
+  tags: ['news', 'sport'],
+  itemLimit: 30
 }
 const detail = (rest: Partial<AdminBot> = {}, settings: object = {}): AdminBotDetail =>
   ({ bot: bot(rest), configuration: { ...configuration, ...settings } }) as unknown as AdminBotDetail
@@ -256,13 +258,25 @@ describe("a bot's page", () => {
     await expect(BotPage({ params: params() })).rejects.toThrow('NOT_FOUND')
   })
 
+  it('says that the settings of a bot cannot be read, with the way back, and asks for nothing else of the API (I-179)', async () => {
+    mockGet.mockResolvedValue({ response: { status: 409 }, error: { code: 'bot_unreadable', message: 'x' } })
+
+    renderIn('en', await BotPage({ params: params() }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Bot settings cannot be read')
+    expect(screen.getByRole('link', { name: 'All bots' })).toHaveAttribute('href', '/en/admin/bots')
+    expect(mockGet).toHaveBeenCalledTimes(1)
+  })
+
   it('shows the owner, the settings and the runs, with the control of who may manage', async () => {
     renderIn('en', await BotPage({ params: params() }))
     expect(screen.getByRole('link', { name: 'ann@example.com' })).toHaveAttribute('href', `/en/admin/users/${OWNER}`)
     expect(screen.getByText('Topics: Energy')).toBeInTheDocument()
+    expect(screen.getByText('Tags in the bots library: news, sport')).toBeInTheDocument()
     expect(screen.getByText('Channels: @energy_channel')).toBeInTheDocument()
     expect(screen.getByText(/09:00, 18:00/)).toBeInTheDocument()
     expect(screen.getByText('Fixed items: 0')).toBeInTheDocument()
+    expect(screen.getByText('Items in a post: at most 30')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'What are fixed items?' })).toBeInTheDocument()
     expect(screen.getByText('Failed · Run now')).toBeInTheDocument()
     // 10:00 UTC, in Kyiv
@@ -270,6 +284,25 @@ describe("a bot's page", () => {
     expect(
       screen.getAllByRole('link').some((link) => link.getAttribute('href') === `/en/admin/bots/${BOT}/runs/${RUN}`)
     ).toBe(true)
+  })
+
+  it('names the topics that have a limit of items of their own, and no others (I-189)', async () => {
+    const topics = [
+      { id: 'energy', name: 'Energy', parts: [], fixedItems: [], itemLimit: 4 },
+      { id: 'economy', name: 'Economy', parts: [], fixedItems: [] },
+      { id: 'local', name: 'Local', parts: [], fixedItems: [], itemLimit: 2 }
+    ]
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve(
+        path.endsWith('/runs')
+          ? { data: { runs: [] }, response: { status: 200 } }
+          : { data: detail({}, { topics }), response: { status: 200 } }
+      )
+    )
+
+    renderIn('en', await BotPage({ params: params() }))
+
+    expect(screen.getByText('Items in a post: at most 30; of a topic: Energy: 4, Local: 2')).toBeInTheDocument()
   })
 
   it('says what a bot does with a post that waits for review: off, the rules of a wait that ends, and a wait with no end (task 24.4)', async () => {
@@ -303,6 +336,19 @@ describe("a bot's page", () => {
     renderIn('en', await BotPage({ params: params() }))
     expect(screen.queryByRole('button', { name: 'Pause the bot' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Runs' })).not.toBeInTheDocument()
+  })
+
+  it('shows a dash for a bot that has no tags', async () => {
+    mockGet.mockImplementation((path: string) =>
+      Promise.resolve({
+        data: path.endsWith('/runs') ? { runs: [] } : detail({}, { tags: [] }),
+        response: { status: 200 }
+      })
+    )
+
+    renderIn('en', await BotPage({ params: params() }))
+
+    expect(screen.getByText('Tags in the bots library: —')).toBeInTheDocument()
   })
 
   it('shows an owner with no email by their id, and the reason of a pause', async () => {

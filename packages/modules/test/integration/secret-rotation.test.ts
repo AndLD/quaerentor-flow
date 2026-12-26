@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { SecretRefused, type SecretCipher, type SecretPlace } from '@quaerentor/kernel'
-import { apiKeyPlace } from '../../src/accounts/application/api-keys.js'
+import { apiKeyPlace, botKeyPlace } from '../../src/accounts/application/api-keys.js'
 import { PrismaApiKeyRepository } from '../../src/accounts/infrastructure/prisma-api-key-repository.js'
-import { requestSecretName, requestSecretPlace, tokenPlace } from '../../src/bots/application/token-place.js'
+import { PrismaBotKeyRepository } from '../../src/accounts/infrastructure/prisma-bot-key-repository.js'
+import { requestSecretPlace, tokenPlace } from '../../src/bots/application/token-place.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
 import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
 import { PrismaRequestSecretRepository } from '../../src/bots/infrastructure/prisma-request-secret-repository.js'
@@ -79,6 +80,7 @@ describe('the job that moves the stored secrets to a new key pair', () => {
     const tokens = new PrismaDestinationTokenRepository(database)
     const requests = new PrismaRequestSecretRepository(database)
     const keys = new PrismaApiKeyRepository(database)
+    const botKeys = new PrismaBotKeyRepository(database)
     const userBots = new PrismaUserBotRepository(database)
     const serviceKeys = new PrismaServiceKeyRepository(database)
     for (const destinationId of ['d1', 'd2', 'd3']) {
@@ -89,8 +91,8 @@ describe('the job that moves the stored secrets to a new key pair', () => {
         at
       })
     }
-    for (const header of ['x-api-key', 'authorization']) {
-      const name = requestSecretName('fixed', 'r1', header)
+    for (const header of ['X_API_KEY', 'AUTHORIZATION']) {
+      const name = header
       await requests.save({
         botId: BOT,
         name,
@@ -103,6 +105,11 @@ describe('the job that moves the stored secrets to a new key pair', () => {
         const sealed = keep(cipher, `${provider}-key-of-${userId.slice(-1)}`, apiKeyPlace(userId, provider))
         await keys.save({ userId, provider, ...sealed, state: 'valid', at })
       }
+    }
+    // A bot's own keys, of both providers, apart from the account's
+    for (const provider of ['tavily', 'gemini'] as const) {
+      const sealed = keep(cipher, `${provider}-own-key-of-the-bot`, botKeyPlace(BOT, provider))
+      await botKeys.save(ANN, { botId: BOT, provider, ...sealed, state: 'valid', at })
     }
     for (const [number, userId] of [ANN, BOB].entries()) {
       const id = randomUUID()
@@ -139,6 +146,7 @@ describe('the job that moves the stored secrets to a new key pair', () => {
     ...(await database.botSecret.findMany()).map((row) => row.record),
     ...(await database.requestSecret.findMany()).map((row) => row.record),
     ...(await database.userApiKey.findMany()).map((row) => row.record),
+    ...(await database.botApiKey.findMany()).map((row) => row.record),
     ...(await database.userTelegramBot.findMany()).map((row) => row.record),
     ...(await database.serviceKey.findMany()).map((row) => row.record)
   ]
@@ -152,6 +160,7 @@ describe('the job that moves the stored secrets to a new key pair', () => {
       places.set(row.record, requestSecretPlace(row.botId, row.name))
     for (const row of await database.userApiKey.findMany())
       places.set(row.record, apiKeyPlace(row.userId, row.provider))
+    for (const row of await database.botApiKey.findMany()) places.set(row.record, botKeyPlace(row.botId, row.provider))
     for (const row of await database.userTelegramBot.findMany()) places.set(row.record, userBotPlace(row.id))
     for (const row of await database.serviceKey.findMany()) places.set(row.record, serviceKeyPlace(row.id))
     return places
@@ -209,6 +218,7 @@ describe('the job that moves the stored secrets to a new key pair', () => {
     await database.botSecret.deleteMany()
     await database.requestSecret.deleteMany()
     await database.userApiKey.deleteMany()
+    await database.botApiKey.deleteMany()
     await database.userTelegramBot.deleteMany()
     await database.serviceKey.deleteMany()
     expected.clear()
@@ -231,6 +241,7 @@ describe('the job that moves the stored secrets to a new key pair', () => {
       'clear: no record names a key pair other than the current "second"; "first" can be retired'
     )
     expect(lines).toContain('service_keys: 2 on "second"')
+    expect(lines).toContain('bot_api_keys: 2 on "second"')
     expect(await rotationCommand(['check'], rotation, () => undefined)).toBe(0)
     expect(JSON.stringify(lines)).not.toMatch(/v1\.x25519|token-d1|service-gemini-key/)
   })

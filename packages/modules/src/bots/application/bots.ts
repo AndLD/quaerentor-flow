@@ -1,4 +1,5 @@
 import {
+  type AutomaticSources,
   BOT_STATE,
   type BotConfiguration,
   type CreateBot,
@@ -7,17 +8,23 @@ import {
   noneLive,
   PAUSE_REASON,
   type PauseReason,
-  type UpdateBot
+  type UpdateBot,
+  VERSION_AUTHOR,
+  type VersionAuthor
 } from '@quaerentor/contracts'
 import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
 import type { Limit } from '@quaerentor/contracts'
 import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
 import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
+import type { UsesChange } from '../../bot-versions/index.js'
 import type { BotRetention } from './bot-retention.js'
 import type { BotRepository } from './bot-repository.js'
 import type { BotSchedules, ScheduledBot } from './bot-schedules.js'
 import { BOT_FAILURE, type BotFailure, type BotOverview, type LimitBreach, type StoredBot } from './stored-bot.js'
+
+/** How many automatic versions of a bot the cabinet tells of. */
+const AUTOMATIC_VERSIONS_SHOWN = 10
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -64,10 +71,14 @@ export class Bots {
 
   async list(owner: BotOwner): Promise<BotOverview[]> {
     const now = this.clock.now()
-    return (await this.repository.list(owner.id)).map(({ times, timeZone, live, ...summary }) => ({
-      ...summary,
-      nextRunAt: summary.state === BOT_STATE.Active && live ? nextRunOf(times, timeZone, now) : null
-    }))
+    return (await this.repository.list(owner.id)).map((listed) => {
+      if ('unreadable' in listed) return { ...listed, nextRunAt: null }
+      const { times, timeZone, live, ...summary } = listed
+      return {
+        ...summary,
+        nextRunAt: summary.state === BOT_STATE.Active && live ? nextRunOf(times, timeZone, now) : null
+      }
+    })
   }
 
   /** The newest version of a user's bot and its configuration; none for a bot that is gone. */
@@ -122,7 +133,24 @@ export class Bots {
     return this.add(owner, request)
   }
 
-  private async add(owner: BotOwner, request: CreateBot): Promise<Result<StoredBot, LimitBreach>> {
+  /**
+   * A new bot made as the copy of a public bot (task 25.6): paused, with the id the page chose for the press so that a second press of it finds the
+   * bot made by the first, refused as a new bot is.
+   */
+  async createCopy(
+    owner: BotOwner,
+    id: string,
+    request: CreateBot
+  ): Promise<Result<StoredBot, typeof BOT_FAILURE.InsecureFeed | LimitBreach>> {
+    if (insecureFeedsOf(request.configuration.sources).length > 0) return failed(BOT_FAILURE.InsecureFeed)
+    return this.add(owner, request, { id, state: BOT_STATE.Paused })
+  }
+
+  private async add(
+    owner: BotOwner,
+    request: CreateBot,
+    own: { readonly id?: string; readonly state?: StoredBot['state'] } = {}
+  ): Promise<Result<StoredBot, LimitBreach>> {
     const limits = await this.limits.limitsOf(owner.id)
     const configuration = {
       ...withOwnerDefaults(request.configuration, owner),
@@ -133,10 +161,10 @@ export class Bots {
     if (limit !== null) return failed({ limit })
     const at = this.clock.now()
     const bot: StoredBot = {
-      id: this.newId(),
+      id: own.id ?? this.newId(),
       userId: owner.id,
       name: request.name,
-      state: BOT_STATE.Active,
+      state: own.state ?? BOT_STATE.Active,
       // Only an admin sets another group (record 0002); a user's bot starts in the default one
       runnerGroup: DEFAULT_RUNNER_GROUP,
       version: FIRST_VERSION,
@@ -162,7 +190,7 @@ export class Bots {
     return this.add(owner, { name, configuration: source.value.configuration })
   }
 
-  /** Changes the name of a bot of the user; its version and its configuration stay. */
+  /** Changes the name of a bot of the user; a new name is a version of its own, with the settings it had (I-202). */
   async rename(owner: BotOwner, botId: string, name: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
     const bot = UUID.test(botId) ? await this.repository.rename(owner.id, botId, name, this.clock.now()) : null
     return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
@@ -173,12 +201,22 @@ export class Bots {
     return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
+  /**
+   * Saves settings as the bot's next version (and its name, when the request has one). A save of what the bot has makes no version. A save over a version
+   * that only the service's own versions have passed holds (I-202): the sources that the runs found never stand in the user's way.
+   */
   async update(
     owner: Pick<BotOwner, 'id'>,
     botId: string,
     request: UpdateBot,
-    /** The revision of the draft that this save publishes, which goes in the same transaction. */
-    draftRevision?: number
+    options: {
+      /** The revision of the draft that this save publishes, which goes in the same transaction. */
+      readonly draftRevision?: number
+      /** Who saves: the user by default; an admin who acts in the user's name says so. */
+      readonly author?: VersionAuthor
+      /** A change of the bot's uses of the library that is saved with the settings, in one version (a private feed and its use, I-207). */
+      readonly uses?: UsesChange
+    } = {}
   ): Promise<Result<StoredBot, BotFailure | LimitBreach>> {
     if (!UUID.test(botId)) return failed(BOT_FAILURE.NotFound)
     const current = await this.repository.find(owner.id, botId)
@@ -193,7 +231,9 @@ export class Bots {
     const saved = await this.repository.saveVersion(owner.id, botId, {
       ...request,
       at: this.clock.now(),
-      draftRevision
+      author: options.author ?? VERSION_AUTHOR.User,
+      draftRevision: options.draftRevision,
+      uses: options.uses
     })
     if (typeof saved === 'string') return failed(saved)
     await this.schedules.sync(saved.runnerGroup, botId, scheduleOf(saved))
@@ -263,6 +303,63 @@ export class Bots {
   /** Mirrors every active bot's schedule in the queue: the API does it at its start. */
   async reconcileSchedules(): Promise<void> {
     await this.schedules.reconcile(await this.repository.activeSchedules())
+  }
+
+  /**
+   * Takes the sources that the bot's set of the library holds now into its first version (`into: 'first'`: a copy of a public bot, a duplicate), or into its
+   * newest one (`into: 'newest'`): they are the sources it was made with and no change of it, so they make no version of their own (I-202). Every change of
+   * the sources after that is one version made by `changeSources`.
+   */
+  recordSources(
+    botId: string,
+    author: VersionAuthor,
+    options: { readonly into: 'first' | 'newest' }
+  ): Promise<boolean> {
+    return UUID.test(botId)
+      ? this.repository.recordSources(botId, { author, at: this.clock.now(), ...options })
+      : Promise.resolve(false)
+  }
+
+  /**
+   * Changes the uses of the bot's set of the library, and writes the version that this makes, in one transaction under the hold of the bot's row (I-207):
+   * every change of the sources is one version, by the one who made it (the user, or the service for the sites that one run found). False for a bot that
+   * is gone, or when the change changes no source.
+   */
+  changeSources(botId: string, author: VersionAuthor, uses: UsesChange): Promise<boolean> {
+    return UUID.test(botId)
+      ? this.repository.changeSources(botId, { author, at: this.clock.now(), uses })
+      : Promise.resolve(false)
+  }
+
+  /** The newest versions of a user's bot that the service made by itself because its sources changed; none for a bot that is gone (I-202). */
+  async automaticSources(owner: Pick<BotOwner, 'id'>, botId: string): Promise<AutomaticSources | null> {
+    const bot = UUID.test(botId) ? await this.repository.find(owner.id, botId) : null
+    if (bot === null) return null
+    const versions = await this.repository.automaticVersions(botId, AUTOMATIC_VERSIONS_SHOWN)
+    return {
+      changes: versions.map(({ version, at, change }) => ({
+        version,
+        at: at.toISOString(),
+        added: change.added.map(({ kind, address, runId }) => ({ kind, address, runId })),
+        removed: change.removed.map(({ kind, address }) => ({ kind, address }))
+      }))
+    }
+  }
+
+  /** Whether what was read of a bot at `version` still holds: it is the bot's newest, or only versions came after it that the service made or that changed nothing of the settings (I-202). */
+  async holds(bot: Pick<StoredBot, 'id' | 'version'>, version: number): Promise<boolean> {
+    return (
+      version === bot.version ||
+      (version < bot.version && (await this.repository.settingsUnchangedSince(bot.id, version)))
+    )
+  }
+
+  /**
+   * Whether every change of a bot since a version is automatic, that is, every version after it was made by the service by itself; the version itself
+   * counts as no change. A bot that is gone has none (I-203 asks it to tell whether a public snapshot may follow the bot by itself).
+   */
+  onlyAutomaticSince(botId: string, version: number): Promise<boolean> {
+    return UUID.test(botId) ? this.repository.onlyAutomaticSince(botId, version) : Promise.resolve(false)
   }
 
   /** The version of a bot's configuration that a run took at its start (record 0002, rule 4). */

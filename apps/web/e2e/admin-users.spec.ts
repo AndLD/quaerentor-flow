@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { type Browser, expect, type Page, test } from '@playwright/test'
 import { type Account, type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
@@ -10,7 +11,7 @@ import { expectTable } from './support/table'
 const TEXT = {
   uk: {
     table: 'Користувачі',
-    columns: ['Пошта', 'Ім’я', 'Доступ', 'Тариф', 'Реєстрація', 'Адмін', 'Дії'],
+    columns: ['Пошта', 'Ім’я', 'Доступ', 'Тариф', 'Реєстрація', 'Адмін', 'Теги', 'Дії'],
     searchLabel: 'Пошта, ім’я чи ідентифікатор',
     search: 'Шукати',
     none: 'Жоден користувач не підходить під пошук.',
@@ -34,16 +35,33 @@ const TEXT = {
     presetDelete: (name: string) => `Видалити ${name}`,
     presetConfirmDelete: (name: string) => `Підтвердити видалення ${name}`,
     presetNone: 'Наборів ще немає.',
+    tagNew: 'Новий тег',
+    tagTitle: 'Назва тега',
+    tagMake: 'Створити тег',
+    tagFilter: 'Теги',
+    tagCard: 'Теги цього користувача',
+    tagPut: (title: string) => `Поставити ${title} цьому користувачу`,
+    tagTake: (title: string) => `Зняти ${title} з цього користувача`,
+    tagTaken: 'Інший тег має таку назву (без огляду на регістр). Виберіть іншу.',
+    tagDelete: (title: string) => `Видалити ${title}`,
+    tagConfirmDelete: (title: string) => `Підтвердити видалення ${title}`,
+    tagColour: 'Бірюзовий',
+    tagHolders: 'Його має 1 користувач',
     legalTitle: 'Прийняті юридичні тексти',
     terms: /Умови користування, версія \d{4}-\d{2}-\d{2}/,
     privacy: /Політика конфіденційності, версія \d{4}-\d{2}-\d{2}/,
+    serviceOn: 'Боти працюють на ключах сервісу.',
+    serviceOnButton: 'Перевести ботів на ключі сервісу',
+    serviceOffButton: 'Повернути ботів на власні ключі користувача',
+    serviceOwn: /Боти працюють на власних ключах користувача/,
+    cabinetKeysTitle: 'Ваші боти працюють на ключах сервісу',
     cabinetBots: 'Боти',
     cabinetNoLimit: 'без обмеження',
     notFound: 'Сторінку не знайдено'
   },
   en: {
     table: 'Users',
-    columns: ['Email', 'Name', 'Access', 'Plan', 'Signed up', 'Admin', 'Actions'],
+    columns: ['Email', 'Name', 'Access', 'Plan', 'Signed up', 'Admin', 'Tags', 'Actions'],
     searchLabel: 'Email, name or id',
     search: 'Search',
     none: 'No user matches the search.',
@@ -67,9 +85,26 @@ const TEXT = {
     presetDelete: (name: string) => `Delete ${name}`,
     presetConfirmDelete: (name: string) => `Confirm deleting ${name}`,
     presetNone: 'No preset yet.',
+    tagNew: 'New tag',
+    tagTitle: 'Title of the tag',
+    tagMake: 'Make the tag',
+    tagFilter: 'Tags',
+    tagCard: 'Tags of this user',
+    tagPut: (title: string) => `Put ${title} on this user`,
+    tagTake: (title: string) => `Take ${title} from this user`,
+    tagTaken: 'Another tag has this title, in any case. Choose another one.',
+    tagDelete: (title: string) => `Delete ${title}`,
+    tagConfirmDelete: (title: string) => `Confirm deleting ${title}`,
+    tagColour: 'Teal',
+    tagHolders: '1 user holds it',
     legalTitle: 'Accepted legal texts',
     terms: /Terms of use, version \d{4}-\d{2}-\d{2}/,
     privacy: /Privacy policy, version \d{4}-\d{2}-\d{2}/,
+    serviceOn: 'The bots work on the service’s keys.',
+    serviceOnButton: 'Put the bots on the service’s keys',
+    serviceOffButton: 'Put the bots on the user’s own keys',
+    serviceOwn: /The bots work on the user’s own keys/,
+    cabinetKeysTitle: 'Your bots work on the service’s keys',
     cabinetBots: 'Bots',
     cabinetNoLimit: 'no limit',
     notFound: 'Page not found'
@@ -78,6 +113,14 @@ const TEXT = {
 
 const codeOf = async (response: { json: () => Promise<unknown> }): Promise<string> =>
   ((await response.json()) as { code: string }).code
+
+/** The text on the page that is hard to read in the theme the page is in, as axe sees the colours. */
+async function contrastIssues(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
+  return violations.flatMap(({ nodes }) =>
+    nodes.map(({ target, any }) => `${target.join(' ')}: ${any.map((check) => check.message).join(' ')}`)
+  )
+}
 
 /** A person with a bot, in a browser of their own. */
 async function personWithBot(browser: Browser, language: Language): Promise<{ page: Page; person: Account }> {
@@ -197,6 +240,33 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await user.context().close()
     })
 
+    test('puts a user’s bots on the service’s keys and back, and the user is asked for no key meanwhile (13.21)', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['users.view', 'users.limits'])
+      const { page: user, person } = await personWithBot(browser, language)
+      const onServiceKeys = async (): Promise<boolean> =>
+        ((await (await user.request.get('/api/account/keys')).json()) as { serviceKeys: boolean }).serviceKeys
+      expect(await onServiceKeys()).toBe(false)
+
+      await openUser(page, language, person.email)
+      await expect(page.getByText(text.serviceOwn)).toBeVisible()
+      await page.getByRole('button', { name: text.serviceOnButton }).click()
+      await expect(page.getByText(text.serviceOn, { exact: false })).toBeVisible()
+      await noOverflow(page)
+      expect(await onServiceKeys()).toBe(true)
+
+      await user.goto(`/${language}/app/keys`)
+      await expect(user.getByRole('heading', { name: text.cabinetKeysTitle })).toBeVisible()
+      await noOverflow(user)
+
+      await page.getByRole('button', { name: text.serviceOffButton }).click()
+      await expect(page.getByText(text.serviceOwn)).toBeVisible()
+      expect(await onServiceKeys()).toBe(false)
+      await user.context().close()
+    })
+
     test('makes a limit unlimited, which the user finds in their cabinet in words, and takes it back', async ({
       browser,
       page
@@ -260,6 +330,65 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page.getByRole('heading', { name })).toHaveCount(0)
       // A preset deleted changes no user
       expect(await bots()).toBe(5)
+      await user.context().close()
+    })
+
+    test('puts tags on a user, shows them in the list, filters by them, hides them from the user, and has the colours readable in both themes', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, language, ['users.view', 'users.manage'])
+      const { page: user, person } = await personWithBot(browser, language)
+      const title = `Tag ${language} ${String(Date.now())}`
+
+      await page.goto(`/${language}/admin/users`)
+      await page.getByRole('button', { name: text.tagNew }).click()
+      await page.getByLabel(text.tagTitle).fill(title)
+      await page.getByRole('radio', { name: text.tagColour }).check({ force: true })
+      await noOverflow(page)
+      await page.getByRole('button', { name: text.tagMake }).click()
+      await expect(page.getByRole('list').getByText(title, { exact: true })).toBeVisible()
+      // The same title in another case is refused
+      await page.getByRole('button', { name: text.tagNew }).click()
+      await page.getByLabel(text.tagTitle).fill(title.toUpperCase())
+      await page.getByRole('radio', { name: text.tagColour }).check({ force: true })
+      await page.getByRole('button', { name: text.tagMake }).click()
+      await expect(page.getByText(text.tagTaken)).toBeVisible()
+
+      await openUser(page, language, person.email)
+      await page.getByRole('button', { name: text.tagPut(title) }).click()
+      await expect(page.getByRole('button', { name: text.tagTake(title) })).toHaveAttribute('aria-pressed', 'true')
+      await noOverflow(page)
+      for (const colorScheme of ['light', 'dark'] as const) {
+        // A page that is loaded in the theme, since the colours of a page that changes it are in a transition when they are read
+        await page.emulateMedia({ colorScheme })
+        await page.reload()
+        await expect(page.getByRole('main')).toBeVisible()
+        expect(await contrastIssues(page)).toEqual([])
+      }
+
+      // The list shows the tag, and the filter keeps the users who hold it
+      await page.goto(`/${language}/admin/users`)
+      await page.getByRole('group', { name: text.tagFilter }).getByRole('button', { name: title }).click()
+      const row = page.getByRole('rowheader', { name: person.email })
+      await expect(row).toBeVisible()
+      await expect(page.getByRole('rowheader')).toHaveCount(1)
+      await expect(page.getByRole('row', { name: new RegExp(title) })).toBeVisible()
+      await noOverflow(page)
+      for (const colorScheme of ['light', 'dark'] as const) {
+        // A page that is loaded in the theme, since the colours of a page that changes it are in a transition when they are read
+        await page.emulateMedia({ colorScheme })
+        await page.reload()
+        await expect(page.getByRole('main')).toBeVisible()
+        expect(await contrastIssues(page)).toEqual([])
+      }
+
+      // The user does not read it, and the tag deleted leaves the user
+      expect(JSON.stringify(await (await user.request.get('/api/account')).json())).not.toContain(title)
+      await page.getByRole('button', { name: text.tagDelete(title) }).click()
+      await expect(page.getByText(text.tagHolders).first()).toBeVisible()
+      await page.getByRole('button', { name: text.tagConfirmDelete(title) }).click()
+      await expect(page.getByRole('list').getByText(title, { exact: true })).toHaveCount(0)
       await user.context().close()
     })
 

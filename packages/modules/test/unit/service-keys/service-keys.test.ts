@@ -137,7 +137,7 @@ describe("the service's keys", () => {
     expect(asked).not.toContain(SERVICE_KEY_HELD)
     expect(await pool.hasRoom('gemini')).toBe(false)
     const [first] = await keys.list()
-    expect(first?.usage).toEqual({ requests: 5, inputTokens: 500, outputTokens: 125, costMicros: 750 })
+    expect(first?.usage).toEqual({ requests: 5, botRequests: 0, inputTokens: 500, outputTokens: 125, costMicros: 750 })
   })
 
   it('gives the room back when the period begins again', async () => {
@@ -242,7 +242,15 @@ describe("the service's keys", () => {
 
   it('opens for a test run a key of the service alone, and for any other run the user’s alone', async () => {
     const { pool } = await setUp()
-    const users = { open: () => Promise.resolve({ key: 'their-own-key', found: () => Promise.resolve() }) }
+    const users = {
+      open: () =>
+        Promise.resolve({
+          key: 'their-own-key',
+          found: () => Promise.resolve(),
+          owner: { source: 'account' as const },
+          named: (reason: string) => reason
+        })
+    }
     const runKeys = new RunKeys(users, pool, (name) => keyedFetch(pool, name, provider({}).send))
 
     for (const trigger of [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual, RUN_TRIGGER.Preview]) {

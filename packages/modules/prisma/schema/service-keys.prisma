@@ -2,28 +2,28 @@
 
 /// A key of the service, encrypted by record 0008 as a user's is: only the runners open it.
 model ServiceKey {
-  id                String            @id @db.Uuid
+  id                 String            @id @db.Uuid
   /// tavily or gemini
-  provider          String
+  provider           String
   /// What the admin calls it, such as the project it belongs to
-  label             String
-  record            String
-  hint              String
+  label              String
+  record             String
+  hint               String
   /// SHA-256 of the provider and the key: the same key is not added twice
-  fingerprint       String            @unique
-  keyId             String            @map("key_id")
+  fingerprint        String            @unique
+  keyId              String            @map("key_id")
   /// The most requests in the provider's period: a day of Gemini, a month of Tavily
-  cap               Int
+  cap                Int
   /// Prices in millionths of a dollar; all zero for a free key
-  inputPriceMicros  Int               @default(0) @map("input_price_micros")
-  outputPriceMicros Int               @default(0) @map("output_price_micros")
-  requestPriceMicros Int              @default(0) @map("request_price_micros")
+  inputPriceMicros   Int               @default(0) @map("input_price_micros")
+  outputPriceMicros  Int               @default(0) @map("output_price_micros")
+  requestPriceMicros Int               @default(0) @map("request_price_micros")
   /// refused or spent, in the period named beside it and no other
-  outReason         String?           @map("out_reason")
-  outPeriod         String?           @map("out_period")
-  createdAt         DateTime          @map("created_at") @db.Timestamptz(3)
-  usage             ServiceKeyUsage[]
-  days              ServiceKeyDay[]
+  outReason          String?           @map("out_reason")
+  outPeriod          String?           @map("out_period")
+  createdAt          DateTime          @map("created_at") @db.Timestamptz(3)
+  usage              ServiceKeyUsage[]
+  days               ServiceKeyDay[]
 
   @@index([provider])
   @@map("service_keys")
@@ -36,6 +36,8 @@ model ServiceKeyUsage {
   /// `2026-12-21` for a day, `2026-12` for a month
   period       String
   requests     Int        @default(0)
+  /// Of `requests`, those of the bots of users an admin put on the service's keys (task 13.21); the rest are test runs'
+  botRequests  Int        @default(0) @map("bot_requests")
   inputTokens  Int        @default(0) @map("input_tokens")
   outputTokens Int        @default(0) @map("output_tokens")
   costMicros   BigInt     @default(0) @map("cost_micros")
@@ -50,6 +52,7 @@ model ServiceKeyDay {
   key          ServiceKey @relation(fields: [keyId], references: [id], onDelete: Cascade)
   day          DateTime   @db.Date
   requests     Int        @default(0)
+  botRequests  Int        @default(0) @map("bot_requests")
   inputTokens  Int        @default(0) @map("input_tokens")
   outputTokens Int        @default(0) @map("output_tokens")
   costMicros   BigInt     @default(0) @map("cost_micros")
@@ -75,4 +78,13 @@ model TestModeLimits {
   updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
 
   @@map("test_mode_limits")
+}
+
+/// A user whose bots work on the service's keys and not on their own (task 13.21): an admin put them here, and the row is the switch.
+model ServiceKeyUser {
+  userId    String   @id @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabledAt DateTime @map("enabled_at") @db.Timestamptz(3)
+
+  @@map("service_key_users")
 }

@@ -29,6 +29,7 @@ import {
   createBotSchema,
   type CreateBot,
   destinationTokenSchema,
+  requestSecretNameSchema,
   requestSecretSchema,
   type RequestSecret,
   type RequestSecretList,
@@ -36,10 +37,12 @@ import {
   type DestinationToken,
   type DestinationTokenStatus,
   type UpdateBot,
-  updateBotSchema
+  updateBotSchema,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { LIMIT } from '../../plans/index.js'
 import { BOT_COPIES, type BotCopies } from '../application/bot-copies.js'
@@ -53,6 +56,7 @@ import {
   type TokenFailure
 } from '../application/destination-tokens.js'
 import {
+  REQUEST_SECRET_FAILURE,
   REQUEST_SECRETS,
   type RequestSecrets,
   type RequestSecretStatus as SavedSecret
@@ -219,7 +223,8 @@ export class BotsController {
     @Inject(BOTS) private readonly bots: Bots,
     @Inject(DESTINATION_TOKENS) private readonly tokens: DestinationTokens,
     @Inject(REQUEST_SECRETS) private readonly secrets: RequestSecrets,
-    @Inject(BOT_COPIES) private readonly copies: BotCopies
+    @Inject(BOT_COPIES) private readonly copies: BotCopies,
+    @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'discardOf'>
   ) {}
 
   private botOf(result: Result<StoredBot, BotFailure | LimitBreach>): Bot {
@@ -268,15 +273,21 @@ export class BotsController {
     @Body(new ZodValidationPipe(botNameSchema)) body: BotName
   ): Answer<Bot> {
     return this.bots.duplicate(user, botId, body.name).then(async (result) => {
-      if (result.ok) await this.copies.copy(botId, result.value.id)
+      if (result.ok) {
+        await this.copies.copy(botId, result.value.id)
+        // The sites that the duplicate took are in its first version, not a change of its own (I-207)
+        await this.bots.recordSources(result.value.id, VERSION_AUTHOR.User, { into: 'first' })
+      }
       return this.botOf(result)
     })
   }
 
   @Delete(':botId')
   delete(@CurrentUser() user: User, @Param('botId') botId: string): Answer<{ deleted: true }> {
-    return this.bots.delete(user, botId).then((result) => {
+    return this.bots.delete(user, botId).then(async (result) => {
       if (!result.ok) throw new NotFoundException('No such bot')
+      // The pictures of its public profile go with it (task 25.2)
+      await this.images.discardOf(botId)
       return { deleted: true as const }
     })
   }
@@ -314,15 +325,42 @@ export class BotsController {
     })
   }
 
-  @Put(':botId/request-secrets')
+  @Put(':botId/request-secrets/:name')
   setRequestSecret(
     @CurrentUser() user: User,
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(requestSecretSchema)) { value, ...target }: RequestSecret
+    @Param('name', new ZodValidationPipe(requestSecretNameSchema)) name: string,
+    @Body(new ZodValidationPipe(requestSecretSchema)) { value }: RequestSecret
   ): Answer<RequestSecretStatus> {
-    return this.secrets.save(user, botId, target, value).then((result) => {
-      if (!result.ok) throw tokenRefusal(result.error)
+    return this.secrets.save(user, botId, name, value).then((result) => {
+      if (!result.ok) {
+        if (result.error === REQUEST_SECRET_FAILURE.Limit) {
+          throw new ConflictException({
+            code: API_ERROR_CODE.RequestSecretLimit,
+            message: 'The bot keeps as many secrets as it may: take one away first'
+          })
+        }
+        throw tokenRefusal(result.error)
+      }
       return secretAnswerOf(result.value)
+    })
+  }
+
+  @Delete(':botId/request-secrets/:name')
+  deleteRequestSecret(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('name', new ZodValidationPipe(requestSecretNameSchema)) name: string
+  ): Answer<{ deleted: true }> {
+    return this.secrets.remove(user, botId, name).then((result) => {
+      if (result.ok) return { deleted: true as const }
+      if (result.error === TOKEN_FAILURE.NotFound) throw tokenRefusal(result.error)
+      // The names of the places are the ids of the settings; no value is in them
+      const places = result.error.uses.map((use) => `${use.itemId}/${use.requestId}`).join(', ')
+      throw new ConflictException({
+        code: API_ERROR_CODE.RequestSecretInUse,
+        message: `A request uses the secret: ${places}`
+      })
     })
   }
 

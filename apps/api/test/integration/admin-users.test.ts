@@ -7,6 +7,10 @@ import {
   limitPresetListSchema,
   limitPresetSchema,
   adminUserListSchema,
+  dataExportSchema,
+  userTagListSchema,
+  userTagSchema,
+  userTagsOfUserSchema,
   apiErrorSchema,
   botListSchema,
   PERMISSION,
@@ -301,6 +305,107 @@ describe("the API's users of the admin area", () => {
     ).toBeGreaterThanOrEqual(2)
   })
 
+  it('keeps the tags of users: users.view reads, users.manage changes, a title once in any case, the log, the filter, the export and not the cabinet', async () => {
+    const vip = { title: 'VIP', colour: 'amber' }
+    expect(code(await call(VIEWER, 'POST', '/admin/user-tags', vip))).toBe('permission_missing')
+    expect((await call(BOB, 'GET', '/admin/user-tags')).status).toBe(403)
+    expect((await call(OWNER, 'POST', '/admin/user-tags', { ...vip, colour: '#ff0000' })).status).toBe(400)
+    expect((await call(OWNER, 'POST', '/admin/user-tags', { ...vip, title: '  ' })).status).toBe(400)
+    const made = userTagSchema.parse((await call(OWNER, 'POST', '/admin/user-tags', vip)).body)
+    expect(code(await call(OWNER, 'POST', '/admin/user-tags', { title: 'vip', colour: 'red' }))).toBe(
+      'user_tag_title_taken'
+    )
+    const press = userTagSchema.parse(
+      (await call(OWNER, 'POST', '/admin/user-tags', { title: 'Press', colour: 'blue' })).body
+    )
+    expect(code(await call(OWNER, 'PUT', `/admin/user-tags/${press.id}`, { title: 'VIP', colour: 'blue' }))).toBe(
+      'user_tag_title_taken'
+    )
+    expect((await call(OWNER, 'PUT', `/admin/user-tags/${NONE}`, vip)).status).toBe(404)
+    // The viewer reads the list and the tags of users, and changes nothing
+    expect(userTagListSchema.parse((await call(VIEWER, 'GET', '/admin/user-tags')).body).tags).toEqual([
+      { ...press, users: 0, reviewRules: 0 },
+      { ...made, users: 0, reviewRules: 0 }
+    ])
+    expect(code(await call(VIEWER, 'PUT', `/admin/users/${ANN.id}/tags/${made.id}`))).toBe('permission_missing')
+    expect(code(await call(VIEWER, 'DELETE', `/admin/user-tags/${made.id}`))).toBe('permission_missing')
+
+    // Several tags on a user, once each
+    for (const tag of [made, press, made]) {
+      expect((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/tags/${tag.id}`)).status).toBe(200)
+    }
+    expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/tags/${made.id}`)).status).toBe(404)
+    expect((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/tags/${NONE}`)).status).toBe(404)
+    const recoloured = userTagSchema.parse(
+      (await call(OWNER, 'PUT', `/admin/user-tags/${made.id}`, { title: 'Friends', colour: 'teal' })).body
+    )
+    expect(
+      userTagsOfUserSchema.parse((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/tags/${press.id}`)).body).tags
+    ).toEqual([recoloured, press])
+
+    // The list shows them, and the filter keeps the users who hold every tag asked for
+    const everyone = adminUserListSchema.parse((await search(VIEWER, {})).body).users
+    expect(everyone.find(({ id }) => id === ANN.id)?.tags).toEqual([recoloured, press])
+    expect(everyone.find(({ id }) => id === BOB.id)?.tags).toEqual([])
+    expect(
+      adminUserListSchema
+        .parse((await search(VIEWER, { tags: [press.id, recoloured.id] })).body)
+        .users.map(({ id }) => id)
+    ).toEqual([ANN.id])
+    await call(OWNER, 'PUT', `/admin/users/${BOB.id}/tags/${press.id}`)
+    expect(
+      adminUserListSchema
+        .parse((await search(VIEWER, { tags: [press.id] })).body)
+        .users.map(({ id }) => id)
+        .sort()
+    ).toEqual([ANN.id, BOB.id].sort())
+    expect((await search(VIEWER, { tags: ['nope'] })).status).toBe(400)
+    expect(
+      adminUserDetailSchema.parse((await call(VIEWER, 'GET', `/admin/users/${ANN.id}`)).body).user.tags
+    ).toHaveLength(2)
+
+    // The user reads none of it in the cabinet, and the export of their data holds it
+    expect(JSON.stringify((await call(ANN, 'GET', '/account')).body)).not.toContain('Friends')
+    expect(JSON.stringify((await call(ANN, 'GET', '/session')).body)).not.toContain('Press')
+    const exported = dataExportSchema.parse((await call(ANN, 'GET', '/account/export')).body)
+    expect(exported.userTags?.map(({ title }) => title).sort()).toEqual(['Friends', 'Press'])
+
+    // A deleted tag leaves its users, and says how many held it
+    expect(await call(OWNER, 'DELETE', `/admin/user-tags/${press.id}`)).toEqual({
+      status: 200,
+      body: { deleted: true, users: 2 }
+    })
+    expect((await call(OWNER, 'DELETE', `/admin/user-tags/${press.id}`)).status).toBe(404)
+    expect(adminUserDetailSchema.parse((await call(OWNER, 'GET', `/admin/users/${BOB.id}`)).body).user.tags).toEqual([])
+    expect((await call(OWNER, 'DELETE', `/admin/users/${ANN.id}/tags/${recoloured.id}`)).status).toBe(200)
+    expect((await call(OWNER, 'DELETE', `/admin/users/${ANN.id}/tags/${recoloured.id}`)).status).toBe(200)
+
+    const entries = await database.auditEntry.findMany({
+      where: { action: { startsWith: 'user_tag.' } },
+      orderBy: { at: 'asc' }
+    })
+    expect(entries.map(({ action }) => action)).toEqual([
+      'user_tag.create',
+      'user_tag.create',
+      'user_tag.update',
+      'user_tag.delete'
+    ])
+    expect(entries.at(-1)).toMatchObject({
+      targetType: 'user_tag',
+      targetId: press.id,
+      change: { title: 'Press', users: 2 }
+    })
+    // A tag put twice or taken twice is one entry each: the second changed nothing
+    const holding = await database.auditEntry.findMany({
+      where: { action: { in: ['user.tag_put', 'user.tag_take'] }, targetId: ANN.id }
+    })
+    expect(holding.map(({ action }) => action).sort()).toEqual(['user.tag_put', 'user.tag_put', 'user.tag_take'])
+    expect(holding.find(({ action }) => action === 'user.tag_take')).toMatchObject({
+      targetType: 'user',
+      change: { tag: 'taken', tagId: made.id, title: 'Friends' }
+    })
+  })
+
   it('closes the test mode for a user with users.limits, and opens it again', async () => {
     const path = `/admin/users/${ANN.id}/test-mode`
     expect(code(await call(VIEWER, 'PUT', path, { closed: true }))).toBe('permission_missing')
@@ -310,6 +415,30 @@ describe("the API's users of the admin area", () => {
     expect((await call(ANN, 'GET', '/test-mode')).body).toMatchObject({ closed: true })
     expect((await call(OWNER, 'PUT', path, { closed: false })).body).toMatchObject({ testMode: { closed: false } })
     expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/test-mode`, { closed: true })).status).toBe(404)
+  })
+
+  it('puts a user’s bots on the service’s keys with users.limits, and the log keeps the hint of the countries', async () => {
+    const path = `/admin/users/${ANN.id}/service-keys`
+    expect(code(await call(VIEWER, 'PUT', path, { on: true }))).toBe('permission_missing')
+    expect((await call(OWNER, 'PUT', path, { on: 'yes' })).status).toBe(400)
+    await database.user.update({ where: { id: ANN.id }, data: { timeZone: 'Europe/Berlin' } })
+
+    const on = adminUserDetailSchema.parse((await call(OWNER, 'PUT', path, { on: true })).body)
+    expect(on.serviceKeys).toEqual({ on: true, regionHint: true })
+    expect((await call(ANN, 'GET', '/test-mode')).body).toMatchObject({ serviceKeys: true, regionRefused: false })
+    expect((await call(ANN, 'GET', '/account/keys')).body).toMatchObject({ serviceKeys: true })
+    expect((await call(OWNER, 'PUT', path, { on: false })).body).toMatchObject({ serviceKeys: { on: false } })
+    expect((await call(ANN, 'GET', '/test-mode')).body).toMatchObject({ serviceKeys: false, regionRefused: true })
+    expect((await call(OWNER, 'PUT', `/admin/users/${NONE}/service-keys`, { on: true })).status).toBe(404)
+
+    const entries = await database.auditEntry.findMany({
+      where: { action: 'user.service_keys', targetId: ANN.id },
+      orderBy: { at: 'asc' }
+    })
+    expect(entries.map(({ change }) => change)).toEqual([
+      { on: true, regionHint: true },
+      { on: false, regionHint: true }
+    ])
   })
 
   it('refuses to block a user who holds a role, and a user who is not there', async () => {

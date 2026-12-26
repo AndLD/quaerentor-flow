@@ -1,17 +1,19 @@
 import {
   FEED_STATE,
   type FeedState,
+  type LibraryKind,
   LIBRARY_VISIBILITY,
   type LibraryTags,
   type LibraryVisibility
 } from '@quaerentor/contracts'
+import type { UsesChange } from '../../src/bot-versions/index.js'
 import type { BotEntry, LibraryRepository, NewLibraryEntry } from '../../src/library/application/library-repository.js'
 import type { LibraryEntry } from '../../src/library/domain/library-entry.js'
 
 /** The store of the library in memory, with the rules of the repository's port. */
 export class MemoryLibrary implements LibraryRepository {
   readonly entries = new Map<string, LibraryEntry>()
-  readonly uses: { botId: string; entryId: string; found: boolean }[] = []
+  readonly uses: { botId: string; entryId: string; found: boolean; private: boolean }[] = []
 
   add({
     id,
@@ -31,13 +33,27 @@ export class MemoryLibrary implements LibraryRepository {
         entry.address === added.address
     )
     if (held) return Promise.resolve({ entry: this.counted(held), created: false })
-    const entry = { ...added, tags: null, feedState: FEED_STATE.Answering, failedChecks: 0, botsUsing: 0 }
+    const entry = {
+      ...added,
+      tags: null,
+      feedState: FEED_STATE.Answering,
+      failedChecks: 0,
+      botsUsing: 0,
+      usersChosen: 0
+    }
     this.entries.set(entry.id, entry)
     return Promise.resolve({ entry, created: true })
   }
 
   get(id: string): Promise<LibraryEntry | null> {
     const entry = this.entries.get(id)
+    return Promise.resolve(entry ? this.counted(entry) : null)
+  }
+
+  publicAt(kind: LibraryKind, address: string): Promise<LibraryEntry | null> {
+    const entry = [...this.entries.values()].find(
+      (each) => each.kind === kind && each.address === address && each.visibility !== LIBRARY_VISIBILITY.Private
+    )
     return Promise.resolve(entry ? this.counted(entry) : null)
   }
 
@@ -57,7 +73,7 @@ export class MemoryLibrary implements LibraryRepository {
     const kept = this.uses.filter((use) => use.botId !== botId || use.found || entryIds.includes(use.entryId))
     const added = entryIds
       .filter((entryId) => !kept.some((use) => use.botId === botId && use.entryId === entryId))
-      .map((entryId) => ({ botId, entryId, found: false }))
+      .map((entryId) => ({ botId, entryId, found: false, private: false }))
     this.uses.splice(0, this.uses.length, ...kept, ...added)
     return Promise.resolve()
   }
@@ -71,22 +87,37 @@ export class MemoryLibrary implements LibraryRepository {
     return Promise.resolve(
       this.uses.flatMap((use) => {
         const entry = this.entries.get(use.entryId)
-        return use.botId === botId && entry ? [{ entry: this.counted(entry), found: use.found }] : []
+        return use.botId === botId && entry
+          ? [{ entry: this.counted(entry), found: use.found, private: use.private }]
+          : []
       })
     )
   }
 
-  addUse(botId: string, entryId: string): Promise<void> {
+  addUse(botId: string, entryId: string, _at?: Date, found = false): Promise<void> {
     if (!this.uses.some((use) => use.botId === botId && use.entryId === entryId)) {
-      this.uses.push({ botId, entryId, found: false })
+      this.uses.push({ botId, entryId, found, private: false })
     }
     return Promise.resolve()
   }
 
-  stopUsing(botId: string, entryIds: readonly string[]): Promise<void> {
-    const kept = this.uses.filter((use) => use.botId !== botId || !entryIds.includes(use.entryId))
+  /** The change of a bot's uses that goes with its version (I-207), in the order of `applyUses`. */
+  async applyUses(
+    botId: string,
+    { add = [], setPrivate = [], makePrivate = [], remove = [] }: UsesChange
+  ): Promise<void> {
+    for (const { entryId, found } of add) await this.addUse(botId, entryId, undefined, found !== undefined)
+    for (const { entryId, private: isPrivate } of setPrivate) {
+      const use = this.uses.find((each) => each.botId === botId && each.entryId === entryId)
+      if (use) use.private = isPrivate
+    }
+    for (const id of makePrivate) {
+      if (this.entries.get(id)?.visibility === LIBRARY_VISIBILITY.Pending) {
+        await this.change(id, { visibility: LIBRARY_VISIBILITY.Private })
+      }
+    }
+    const kept = this.uses.filter((use) => use.botId !== botId || !remove.includes(use.entryId))
     this.uses.splice(0, this.uses.length, ...kept)
-    return Promise.resolve()
   }
 
   addedBy(userId: string): Promise<LibraryEntry[]> {
@@ -117,8 +148,18 @@ export class MemoryLibrary implements LibraryRepository {
     return [...this.entries.values()].map((entry) => this.counted(entry))
   }
 
+  /** The bots that are copies of a public bot: their uses are not a choice of their own (I-206). A bot with no owner in `owners` is its own user. */
+  readonly copies = new Set<string>()
+
   private counted(entry: LibraryEntry): LibraryEntry {
-    return { ...entry, botsUsing: this.uses.filter((use) => use.entryId === entry.id).length }
+    const uses = this.uses.filter((use) => use.entryId === entry.id)
+    return {
+      ...entry,
+      botsUsing: uses.length,
+      usersChosen: new Set(
+        uses.filter((use) => !this.copies.has(use.botId)).map((use) => this.owners.get(use.botId) ?? use.botId)
+      ).size
+    }
   }
 
   private change(id: string, changed: Partial<LibraryEntry>): Promise<LibraryEntry | null> {

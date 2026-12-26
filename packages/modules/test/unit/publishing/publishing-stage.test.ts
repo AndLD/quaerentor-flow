@@ -222,11 +222,19 @@ interface SetUp {
   publications: Publications
   reports: RunReports
   notifier: RecordingNotifier
+  /** The bots that the bots library was asked to let follow, after a clearing took the sites of a run away (I-203). */
+  followed: string[]
 }
 
 /** A run of Ann's bot whose writing ended with a post with media for its destination, at the publishing stage over memory. */
 async function setUp(
-  options: { token?: boolean; retentionDays?: number; second?: boolean; secondMode?: 'test' | 'off' } = {}
+  options: {
+    token?: boolean
+    retentionDays?: number
+    second?: boolean
+    secondMode?: 'test' | 'off'
+    followRefuses?: boolean
+  } = {}
 ): Promise<SetUp> {
   const queue = new RecordingQueue()
   const bots = new Bots(new MemoryBots(), new BotSchedules(queue), clock, () => BOT_ID, largeLimits())
@@ -280,6 +288,13 @@ async function setUp(
   const deliveries = new MemoryDeliveries()
   const secrets = new BotSecrets(tokens, new MemoryRequestSecrets(), new FakeCipher())
   const eraser = new FakeEraser()
+  const followed: string[] = []
+  const follower = {
+    follow: (botId: string): Promise<void> => {
+      followed.push(botId)
+      return options.followRefuses === true ? Promise.reject(new Error('the library is down')) : Promise.resolve()
+    }
+  }
   const notifier = new RecordingNotifier()
   const rewriter = new FakeRewriter(async () => {
     const bot = await bots.read(ANN, BOT_ID)
@@ -299,7 +314,8 @@ async function setUp(
     eraser,
     notifier,
     rewriter,
-    new FakeDigestOutlet()
+    new FakeDigestOutlet(),
+    follower
   )
   const publications = new Publications(runs, queue, clock)
   const records = new MemoryFixedItemRecords()
@@ -319,7 +335,8 @@ async function setUp(
     queue,
     publications,
     reports,
-    notifier
+    notifier,
+    followed
   }
 }
 
@@ -893,6 +910,33 @@ describe("an admin's clearing of a run", () => {
 
     expect(network.deleted).toEqual([1, 2, 3, 4])
     expect(eraser.erased).toEqual([{ runId, minKeptRuns: ownerConfiguration.sources.outlets.minKeptRuns }])
+  })
+
+  it('asks the bots library to let the bot’s public snapshot follow once the run is erased, and a refusal of it never undoes the clearing (I-203)', async () => {
+    const { stage, runId, eraser, followed } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false, { askedBy: ANN.id })
+
+    expect(eraser.erased).toHaveLength(1)
+    expect(followed).toEqual([BOT_ID])
+    const refusing = await setUp({ followRefuses: true })
+    await refusing.stage.handle(refusing.runId, PUBLISHING_ACTION.Publish, false)
+
+    await refusing.stage.handle(refusing.runId, PUBLISHING_ACTION.Clear, false, { askedBy: ANN.id })
+
+    expect(refusing.eraser.erased).toHaveLength(1)
+    expect(refusing.followed).toEqual([BOT_ID])
+  })
+
+  it('asks nothing of the bots library for a run that was not erased', async () => {
+    const { stage, runId, network, followed } = await setUp()
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    network.refusesDeleting = true
+
+    await stage.handle(runId, PUBLISHING_ACTION.Clear, false)
+
+    expect(followed).toEqual([])
   })
 
   it('counts a message already gone as deleted, and skips a post that was taken down', async () => {

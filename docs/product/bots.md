@@ -30,9 +30,31 @@ Everything the owner's files held in the first version is part of a bot: the top
 the template, the schedule, the retention period, the channels and the sources.
 
 - The counts of topics and of fixed items are per bot, and come from the plan; a topic has at most **5 queries**.
-- Every save of the configuration makes a new version of it. A run uses the configuration as it was when the run started, whatever is saved
-  during it.
-- A bot can be **duplicated**: the copy has the same configuration and no destination's token, runs or posts.
+- **A version** comes when something changes in what the bot does or in what its public page shows (I-202). It says who made it: the user, an
+  admin (who switched a source of the bot), or the service by itself (the sites that the bot's runs found, or those an erased run took away), and
+  it holds the sources beside the settings: the bot's sites, chosen or found, and its feeds that are private. A version is made by a change of the
+  settings, a channel added or removed, a feed added or removed, a site added or removed by hand, the mark "private" of a source, a new name, and
+  a new description, image or cover of the public page; **none** is made by a save with nothing changed, a draft that is not published, a new key
+  or token, a pause or a resume, publishing or taking the bot out, being anonymous, hiding the history, the updates by themselves, likes, a
+  promotion or a block. The sites that one run finds are one version, made by the service, and such a version never stands in the user's way: a draft
+  made over an older version is not "behind", and a save from a page that was open still holds, when only such versions came in between, and
+  versions that changed no setting (a site by hand, a new name, the public profile) are no more in its way.
+  **Each change is one version, written with it** (I-207): a change of the sources is saved together with its version, in one step under the hold of the
+  bot, so that no source is ever in the bot without the version that made it, and no version takes the change of another. One action is one change: a save
+  of the settings (a private feed and its mark go with it), a site added, taken away or marked, or all the sites that one run found. Two changes at the same
+  moment are two versions, each with its own author; only their order is not known. A change that fails leaves neither its sources nor its version.
+  A run uses the configuration as it was when the run started, whatever is saved during it.
+- **Settings that this version of the service cannot read.** The service reads the settings it stored by its own rules. A field that a *newer*
+  version saved and this one does not know (as after the service went back to the older version) is left out in reading and logged: the bot goes
+  on, and its next save drops the field. A *value* that this version does not know (a language, a blocked ending written in a new way) cannot
+  be left out: the bot is **on hold**. It has no schedule and no run, its posts are not deleted by the retention, its row in the list and its page say
+  in the website's languages that the settings cannot be read and that nothing is lost, and nothing overwrites them; the admins are told once
+  for each bot ([notifications](./notifications.md#for-the-admins)). It runs again once the service can read the settings.
+- The cabinet's **Overview** page lists the user's **three newest bots** with each one's state, its next run and the result of its last run, and a link to the list of all of them
+  (the list has no limit); a bot whose settings cannot be read is shown there as in the list, with no run asked of it. A user with no bot is told so there, once, with a link to making
+  the first one; a list that cannot be read is an error and never "no bots".
+- A bot is **renamed in the title of its page**: a pencil stands beside the name (seen when the pointer is over the title, always on a screen with no hover, and whenever the keyboard reaches it), and a press turns the name into a field with the name selected and a button with a check mark. The button or Enter saves it, Escape puts the old name back, and leaving the field saves nothing. The name is trimmed, must not be empty and is up to 100 characters; a refused name and a failed request keep the field open with what was typed. The title stays the page's heading and the page does not move between the two; a long name wraps. The menu, the list and the bot's page of the [bots library](./bots-library.md#the-public-page-of-a-bot) show the new name at their next reading; the address of that page does not change. A bot whose settings cannot be read has no name on its page and is not renamed.
+- A bot can be **duplicated**: the copy has the same configuration and no destination's token, no own [API keys](./accounts.md#the-keys-of-a-bot), runs or posts.
 - A bot may keep a **[draft](#a-draft-of-the-settings)** of its settings beside the live ones.
 - The history of a bot's settings with a restore, and presets of bots, are in the [backlog](./backlog.md).
 
@@ -117,8 +139,8 @@ The owner may **hand a bot over** to another user, who then owns it.
   It is not accepted while a run of the bot works. The retention period is cut to what the new plan allows.
 - **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources, its runs, posts and
   statistics, the posts that wait for review, and its guests (those over the new plan's number rest until it allows them).
-- **What does not:** no token and no key changes hands. The tokens of the channels and the keys in data requests are deleted, the runs use the
-  new owner's own keys, and the personal digest is switched off, since it goes to the former owner's chat. The bot is **paused** until the new owner
+- **What does not:** no token and no key changes hands. The tokens of the channels, the keys in data requests and the bot's own
+  [API keys](./accounts.md#the-keys-of-a-bot) are deleted, the runs use the new owner's own keys of their account, and the personal digest is switched off, since it goes to the former owner's chat. The bot is **paused** until the new owner
   gives what is missing and resumes it. The posts already sent are taken down, and deleted after their period, once the new owner's Telegram bot
   has the right to delete in their channel.
 - Both are told. The runs made before stay counted to the former owner.

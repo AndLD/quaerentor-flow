@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { Readable } from 'node:stream'
-import { NotFoundException, UnauthorizedException } from '@nestjs/common'
+import { ForbiddenException, NotFoundException, UnauthorizedException } from '@nestjs/common'
 import { jest } from '@jest/globals'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { EmailLog } from '../../src/notifications/application/email-log.js'
@@ -77,32 +77,55 @@ describe('the link that stops a group of emails', () => {
 })
 
 describe('the events of SES', () => {
-  const take = jest.fn<(body: string) => Promise<void>>(() => Promise.resolve())
+  const take = jest.fn<(body: string) => Promise<boolean>>(() => Promise.resolve(true))
   const request = (text: string): never => Readable.from([Buffer.from(text)]) as never
   const basic = (secret: string): string => `Basic ${Buffer.from(`sns:${secret}`).toString('base64')}`
 
-  beforeEach(() => take.mockClear())
+  const setHeader = jest.fn<(name: string, value: string) => void>()
+  const response = { setHeader }
+
+  beforeEach(() => {
+    take.mockClear()
+    setHeader.mockClear()
+  })
 
   it('are not there without a secret', async () => {
     const controller = new EmailEventsController({ take } as never, '')
 
-    await expect(controller.take(request('{}'), basic(''))).rejects.toBeInstanceOf(NotFoundException)
+    await expect(controller.take(request('{}'), basic(''), response)).rejects.toBeInstanceOf(NotFoundException)
     expect(take).not.toHaveBeenCalled()
   })
 
   it('are taken from the subscription that holds the secret, as the text SNS posts', async () => {
     const controller = new EmailEventsController({ take } as never, 'the-secret')
 
-    await expect(controller.take(request('{"Type":"Notification"}'), basic('the-secret'))).resolves.toEqual({})
+    await expect(controller.take(request('{"Type":"Notification"}'), basic('the-secret'), response)).resolves.toEqual(
+      {}
+    )
 
     expect(take).toHaveBeenCalledWith('{"Type":"Notification"}')
+  })
+
+  it('are refused to a post that is not a message of SNS that passed the check, though its password is right', async () => {
+    const controller = new EmailEventsController({ take } as never, 'the-secret')
+    take.mockResolvedValueOnce(false)
+
+    await expect(controller.take(request('{}'), basic('the-secret'), response)).rejects.toBeInstanceOf(
+      ForbiddenException
+    )
   })
 
   it('are refused to a post with no password, or another', async () => {
     const controller = new EmailEventsController({ take } as never, 'the-secret')
 
-    for (const authorization of [undefined, '', basic('another'), 'Basic', 'Bearer the-secret'])
-      await expect(controller.take(request('{}'), authorization)).rejects.toBeInstanceOf(UnauthorizedException)
+    for (const authorization of [undefined, '', basic('another'), 'Basic', 'Bearer the-secret']) {
+      setHeader.mockClear()
+      await expect(controller.take(request('{}'), authorization, response)).rejects.toBeInstanceOf(
+        UnauthorizedException
+      )
+      // SNS sends the address's password only after a refusal that names the scheme
+      expect(setHeader).toHaveBeenCalledWith('WWW-Authenticate', 'Basic realm="sns"')
+    }
     expect(take).not.toHaveBeenCalled()
   })
 
@@ -112,7 +135,8 @@ describe('the events of SES', () => {
 
     await controller.take(
       Readable.from([Buffer.from(big.slice(0, 200 * 1024)), Buffer.from(big.slice(200 * 1024))]) as never,
-      basic('s')
+      basic('s'),
+      response
     )
 
     expect(String(take.mock.calls[0]?.[0]).length).toBe(200 * 1024)

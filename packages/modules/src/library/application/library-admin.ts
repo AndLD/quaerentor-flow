@@ -11,13 +11,15 @@ import {
   LIBRARY_VISIBILITY,
   libraryQueue,
   OUTLET_FEED_FILTER,
-  SOURCE_KIND
+  SOURCE_KIND,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
 import { type Clock, failed, type JobQueue, type Notifier, type Result, succeeded } from '@quaerentor/kernel'
 import type { Bots, StoredBot } from '../../bots/index.js'
 import { normalizedAddress } from '../domain/library-entry.js'
 import type { LibraryAdminStore, OutletRecord } from './library-admin-store.js'
 import { tellAuthor } from './author-notice.js'
+import { ENTRY_WRITE, type EntryWrite } from './entry-write.js'
 import type { LibraryRepository } from './library-repository.js'
 
 /** The token of `LibraryAdmin` among the providers. */
@@ -35,6 +37,10 @@ export const LIBRARY_ADMIN_REFUSAL = {
   Conflict: 'conflict'
 } as const
 export type LibraryAdminRefusal = (typeof LIBRARY_ADMIN_REFUSAL)[keyof typeof LIBRARY_ADMIN_REFUSAL]
+
+/** The refusal for a write that was not made (I-213): an entry that became private is not there for the admin area, any other change is a conflict. */
+export const refusalOf = (written: Exclude<EntryWrite, 'written'>): LibraryAdminRefusal =>
+  written === ENTRY_WRITE.Gone ? LIBRARY_ADMIN_REFUSAL.NotFound : LIBRARY_ADMIN_REFUSAL.Conflict
 
 const outletOf = (record: OutletRecord): AdminOutlet => ({
   id: record.id,
@@ -97,13 +103,16 @@ export class LibraryAdmin {
     const outlet = await this.store.find(id)
     if (outlet === null) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     if ((outlet.visibility !== LIBRARY_VISIBILITY.Rejected) !== on) {
-      // The user who added an outlet is told when it is switched off, as when the review rejects it; on again is no verdict, it waits for the review
-      if (!on) await tellAuthor(this.notifier, { addedBy: outlet.addedBy, name: outlet.domain }, false)
-      await this.store.setVisibility(
+      // Written only if the outlet is still as it was read, so a mark "private" set meanwhile is never undone (I-213)
+      const written = await this.store.setVisibility(
         id,
+        outlet.visibility,
         on ? LIBRARY_VISIBILITY.Pending : LIBRARY_VISIBILITY.Rejected,
         this.clock.now()
       )
+      if (written !== ENTRY_WRITE.Written) return failed(refusalOf(written))
+      // The user who added an outlet is told when it is switched off, as when the review rejects it, and only after the write that was made; on again is no verdict, it waits for the review
+      if (!on) await tellAuthor(this.notifier, { addedBy: outlet.addedBy, name: outlet.domain }, false)
     }
     return this.read(id)
   }
@@ -124,14 +133,14 @@ export class LibraryAdmin {
       addedBy: null,
       at
     })
-    await this.store.chooseFeed(id, entry.id, at)
+    if (!(await this.store.chooseFeed(id, entry.id, at))) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     return this.read(id)
   }
 
   /** Takes the feed from an outlet; the entry of the library stays, and so do the bots that read it. */
   async removeFeed(id: string): Promise<Result<AdminOutlet, LibraryAdminRefusal>> {
     if ((await this.store.find(id)) === null) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
-    await this.store.takeFeed(id, this.clock.now())
+    if (!(await this.store.takeFeed(id, this.clock.now()))) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     return this.read(id)
   }
 
@@ -170,7 +179,12 @@ export class LibraryAdmin {
       }
     }
     if (!botConfigurationSchema.safeParse(configuration).success) return failed(LIBRARY_ADMIN_REFUSAL.Conflict)
-    const saved = await this.bots.update({ id: owner }, botId, { version: bot.version, configuration })
+    const saved = await this.bots.update(
+      { id: owner },
+      botId,
+      { version: bot.version, configuration },
+      { author: VERSION_AUTHOR.Admin }
+    )
     return saved.ok ? succeeded(sourcesOf(saved.value)) : failed(LIBRARY_ADMIN_REFUSAL.Conflict)
   }
 

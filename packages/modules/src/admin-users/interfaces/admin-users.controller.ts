@@ -23,6 +23,8 @@ import {
   type LimitOverride,
   PERMISSION,
   userSearchSchema,
+  userServiceKeysSchema,
+  type UserServiceKeys,
   userTestModeSchema,
   type UserTestMode,
   type UserSearch,
@@ -118,6 +120,22 @@ export class AdminUsersController {
   @Audited(AUDIT_ACTION.UserUnblock, userAudited)
   unblock(@Param('userId') userId: string, @ChangeNote() changed?: ChangeNoter): Answer<AdminUserDetail> {
     return this.users.unblock(idOf(userId), changed).then(detailOf)
+  }
+
+  /** Puts a user's bots on the service's keys, or back on their own (task 13.21); the log keeps whether the hint of the countries was shown. */
+  @Put(':userId/service-keys')
+  @Requires(PERMISSION.UsersLimits)
+  @Audited(AUDIT_ACTION.UserServiceKeys, ({ params, body, answer }) => ({
+    type: AUDIT_TARGET.User,
+    id: params['userId'] ?? null,
+    change: { on: (body as UserServiceKeys).on, regionHint: (answer as AdminUserDetail).serviceKeys.regionHint }
+  }))
+  serviceKeys(
+    @Param('userId') userId: string,
+    @Body(new ZodValidationPipe(userServiceKeysSchema)) body: UserServiceKeys,
+    @ChangeNote() changed?: ChangeNoter
+  ): Answer<AdminUserDetail> {
+    return this.users.setServiceKeys(idOf(userId), body.on, changed).then(detailOf)
   }
 
   @Put(':userId/test-mode')

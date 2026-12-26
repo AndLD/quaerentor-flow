@@ -166,6 +166,8 @@ describe('the notifications', () => {
     expect(asked).toEqual([PERMISSION.WaitlistApprove])
     expect(repository.kept.map(({ userId }) => userId)).toEqual([ann.id, bob.id])
     expect(permissionFor(NOTIFICATION_KIND.ServiceDown)).toBe(PERMISSION.DashboardView)
+    // A changed bot of the places is for the admins who manage the bots library (I-208)
+    expect(permissionFor(NOTIFICATION_KIND.PlacedBotChanged)).toBe(PERMISSION.BotsLibraryManage)
   })
 
   it('tells the admins in the bell that an alarm has ended, as those who were told of it, and only when it went on', async () => {
@@ -415,6 +417,29 @@ describe('what a person chose to be told', () => {
     await controller.choose(ann, chooseGroup('app', 'bots_and_runs', false))
     await notifications.tell(ann.id, { ...run, key: 'run.failed:r2' })
     expect((await controller.search(ann, {})).items).toHaveLength(1)
+  })
+
+  it('puts the notices of a bot recommended and of a bot chosen for the landing page in the group of the bots, and lets the person switch each off (I-200)', async () => {
+    const { notifications, controller } = setUp()
+    const promoted = { kind: NOTIFICATION_KIND.BotLibraryPromoted, params: { botName: 'News', botId: 'b1' } }
+    const landing = { kind: NOTIFICATION_KIND.BotLibraryOnLanding, params: { botName: 'News', botId: 'b1' } }
+    const bots = (await controller.settings(ann)).groups.find(({ group }) => group === 'bots_and_runs')
+    expect(bots?.events.map(({ kind }) => kind)).toEqual(
+      expect.arrayContaining(['bot.library_promoted', 'bot.library_on_landing'])
+    )
+    expect(bots?.events.filter(({ kind }) => kind.startsWith('bot.library_')).every(({ locked }) => !locked)).toBe(true)
+
+    await controller.choose(ann, choose('app', 'bot.library_promoted', false))
+    await notifications.tell(ann.id, promoted)
+    await notifications.tell(ann.id, landing)
+    expect((await controller.search(ann, {})).items.map(({ kind }) => kind)).toEqual(['bot.library_on_landing'])
+
+    await controller.choose(ann, chooseGroup('app', 'bots_and_runs', false))
+    await notifications.tell(ann.id, { ...landing, key: 'again' })
+    expect((await controller.search(ann, {})).items).toHaveLength(1)
+    // Another person who chose nothing is told of both
+    await notifications.tell(bob.id, promoted)
+    expect((await controller.search(bob, {})).items.map(({ kind }) => kind)).toEqual(['bot.library_promoted'])
   })
 
   it('chooses the website and the email apart', async () => {

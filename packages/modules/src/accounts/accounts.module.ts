@@ -9,6 +9,8 @@ import { ACCOUNT_SECURITY, AccountSecurity } from './application/account-securit
 import { ACCOUNT_SETTINGS, AccountSettings } from './application/account-settings.js'
 import type { ApiKeyCheck } from './application/api-key-check.js'
 import { API_KEYS, ApiKeys, USER_KEYS, UserKeys } from './application/api-keys.js'
+import { PrismaServiceKeySwitch } from './infrastructure/prisma-service-key-switch.js'
+import { BOT_API_KEYS, BotApiKeys } from './application/bot-api-keys.js'
 import { GOOGLE_SIGN_IN, GoogleSignIn } from './application/federated-sign-in.js'
 import { FILE_STORAGE, type FileStorage } from './application/file-storage.js'
 import { type Identity, SESSIONS, Sessions } from './application/sessions.js'
@@ -31,10 +33,12 @@ import { PrismaLegalVersionStore } from './infrastructure/prisma-legal-version-s
 import { PrismaAccountLookup } from './infrastructure/prisma-account-lookup.js'
 import { PrismaRequestCounts } from './infrastructure/prisma-request-counts.js'
 import { PrismaApiKeyRepository } from './infrastructure/prisma-api-key-repository.js'
+import { PrismaBotKeyRepository } from './infrastructure/prisma-bot-key-repository.js'
 import { PrismaSessionRepository } from './infrastructure/prisma-session-repository.js'
 import { PrismaUserRepository } from './infrastructure/prisma-user-repository.js'
 import { AccountController } from './interfaces/account.controller.js'
 import { ApiKeysController } from './interfaces/api-keys.controller.js'
+import { BotApiKeysController } from './interfaces/bot-api-keys.controller.js'
 import { CredentialsController } from './interfaces/credentials.controller.js'
 import { FilesController } from './interfaces/files.controller.js'
 import { GoogleSignInController } from './interfaces/google-sign-in.controller.js'
@@ -57,7 +61,8 @@ export const IDENTITY = Symbol('Identity')
     AccountController,
     SecurityController,
     FilesController,
-    ApiKeysController
+    ApiKeysController,
+    BotApiKeysController
   ],
   providers: [
     {
@@ -160,7 +165,34 @@ export const IDENTITY = Symbol('Identity')
         check: ApiKeyCheck,
         clock: Clock,
         notifier: Notifier
-      ) => new ApiKeys(new PrismaApiKeyRepository(database), encrypter, check, clock, notifier),
+      ) =>
+        new ApiKeys(
+          new PrismaApiKeyRepository(database),
+          encrypter,
+          check,
+          clock,
+          notifier,
+          new PrismaServiceKeySwitch(database)
+        ),
+      inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK, NOTIFIER]
+    },
+    {
+      provide: BOT_API_KEYS,
+      useFactory: (
+        database: Database,
+        encrypter: SecretEncrypter | null,
+        check: ApiKeyCheck,
+        clock: Clock,
+        notifier: Notifier
+      ) =>
+        new BotApiKeys(
+          new PrismaBotKeyRepository(database),
+          encrypter,
+          check,
+          clock,
+          notifier,
+          new PrismaServiceKeySwitch(database)
+        ),
       inject: [DATABASE, SECRET_ENCRYPTER, API_KEY_CHECK, CLOCK, NOTIFIER]
     },
     {
@@ -194,7 +226,13 @@ export class AccountsModule {}
     {
       provide: USER_KEYS,
       useFactory: (database: Database, cipher: SecretCipher, notifier: Notifier) =>
-        new UserKeys(new PrismaApiKeyRepository(database), cipher, notifier),
+        new UserKeys(
+          new PrismaApiKeyRepository(database),
+          cipher,
+          notifier,
+          new PrismaBotKeyRepository(database),
+          new PrismaServiceKeySwitch(database)
+        ),
       inject: [DATABASE, SECRET_CIPHER, NOTIFIER]
     }
   ],

@@ -2,13 +2,13 @@ import type { SecretCipher } from '@quaerentor/kernel'
 import type { DestinationTokenRepository } from './destination-token-repository.js'
 import { replaceCopies } from './replace-copies.js'
 import type { RequestSecretRepository } from './request-secret-repository.js'
-import { requestSecretName, requestSecretPlace, tokenPlace } from './token-place.js'
+import { requestSecretPlace, tokenPlace } from './token-place.js'
 
 /** The token of `BotSecrets` among the providers. */
 export const BOT_SECRETS = Symbol('BotSecrets')
 
 /**
- * The runner's side of the tokens and of the secret headers of the data requests: opened just before the call that needs one, and moved to
+ * The runner's side of the tokens and of the secrets of the data requests: opened just before the call that needs one, and moved to
  * the current key pair by a rotation.
  */
 export class BotSecrets {
@@ -18,9 +18,8 @@ export class BotSecrets {
     private readonly cipher: SecretCipher
   ) {}
 
-  /** A secret header of a fixed item's request, or nothing when its user set none. */
-  async headerOf(botId: string, itemId: string, requestId: string, header: string): Promise<string | null> {
-    const name = requestSecretName(itemId, requestId, header)
+  /** A secret of a bot's data requests, or nothing when its user gave the name no value (I-196). */
+  async secretOf(botId: string, name: string): Promise<string | null> {
     const record = await this.requestSecrets.recordOf(botId, name)
     return record === null ? null : this.cipher.decrypt(record, requestSecretPlace(botId, name))
   }
@@ -58,7 +57,7 @@ export class BotSecrets {
     return tokens.length
   }
 
-  /** The same for the secret headers of the data requests alone. */
+  /** The same for the secrets of the data requests alone. */
   async rotateRequestSecrets(currentKeyId: string, batch: number): Promise<number> {
     const secrets = await this.requestSecrets.ofOtherKeys(currentKeyId, batch)
     for (const secret of secrets) {

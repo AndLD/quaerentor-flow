@@ -11,10 +11,13 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **admin area** | – | admin pages | the part of the website for the admins, whose pages and actions each need a permission |
 | **admin bot** | `AdminBot` | – | the first version's Telegram bot through which the owner read statistics and took posts down; the admin area replaces it |
 | **alarm chat** | `adminChatId` | admin chat | the admins' private chat in Telegram, to which the service posts its alarms |
-| **API key** | `ApiKey` | user's key | a user's own key of the search service or of the language model, with which their bots run; kept encrypted, shown by a masked hint |
+| **anonymous bot** | `anonymous` | – | a public bot whose author is not named: no public answer tells who made it, nor that two bots have one author |
+| **API key** | `ApiKey` | user's key | a user's own key of the search service or of the language model, with which their bots run; kept encrypted, shown by a masked hint; a bot may have its own beside the account's ([the keys of a bot](./accounts.md#the-keys-of-a-bot)) |
 | **audit log** | `AuditEntry` | – | the record of every action of an admin: who did what to which object, and when |
 | **block** | `blocked` | – | an admin's stop of an account: its user cannot sign in, and its bots do not run, until an admin unblocks it |
 | **bot** | `Bot` | user's bot | what a user creates to gather items by its criteria on its schedule and publish them as posts to its destinations |
+| **bot copy** | `BotCopy` | copy | a bot that a user made from a public bot, with what the public sees of it and nothing else, which starts paused |
+| **bots library** | `BotsLibrary` | library of bots | the public shelf of the service: the bots that their users published, which everyone may find, read, like and copy |
 | **breakdown** | `TopicBreakdown` | – | the counts of what became of a run's candidates, by the topic whose search found them: repeated links, out of scope, excluded, kept by the selection (of them repeated events and taken) |
 | **cabinet** | – | – | the signed-in part of the website where a user runs their bots, settings and plan |
 | **candidate** | `ItemCandidate` | – | one item a search run found, before the run judged it: it becomes a taken item or is dropped |
@@ -36,6 +39,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **invitation** | `BotInvitation` | – | an owner's offer of access to a bot, sent to an email, which the person accepts or declines |
 | **item** | `Item` | – | one thing a search run found and took: a piece of news, a price, a ticket, whatever the bot gathers; the pages call it "item" in English and «знахідка» (what the bot found) in Ukrainian |
 | **language** | `PostLanguage` | – | the language a bot writes its posts in, Ukrainian, English or Russian, with its own prompt, check and formats |
+| **like** | `BotLike` | – | a signed-in user's thumb up for a public bot, once for each user and bot; nobody is shown who liked |
 | **limit preset** | – | preset of limits | a named set of limits that the admins keep, copied to a user's limits when applied |
 | **legal page** | `LegalDocument` | – | the terms of use, the privacy policy, the cookie notice or the refund policy, each with versions a user accepts |
 | **library of sources** | `SourceLibrary` | library | the shared catalog of sources and outlets of the whole service, each with its tags, from which bots take their sources |
@@ -44,7 +48,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **maintenance** | `Maintenance` | maintenance mode | a time when the website shows the maintenance page, scheduled and announced or started at once; admins pass through |
 | **multi-factor sign-in** | `mfa` | – | a second step of signing in; an option of every user and required of every admin |
 | **news** | – | – | the subject of the owner's bot: news about Ukraine, international news that concerns Ukraine included |
-| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default, at most 300 |
+| **item limit** | `itemLimit` | – | the most items one post lists; 30 by default, at most 300; a topic may have one of its own (`itemLimit` of the topic), empty by default |
 | **notification** | `Notification` | – | a message of the service to a user or an admin, in the website at once and in some cases by email, switched off by group or event |
 | **outlet** | `Outlet` | – | a site whose items the runs keep, known by its registrable domain, in the library of sources |
 | **owner** | `BotOwner` | – | the user a bot belongs to, whose plan and keys its runs use; "the owner" of the service is another person, who runs it |
@@ -55,7 +59,12 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **post id** | `postId` | – | the id of a post in the service's own store |
 | **preview** | `preview` | – | a post written and shown in the cabinet without being published; counted as a run |
 | **promo code** | `PromoCode` | code | a discount of the service's own (a percent, an amount or free months) for some payments of a subscription |
+| **promoted bot** | `promotedOrder` | promoted | a bot to which an admin gave a place among the promoted: it stands first in the bots library, the lowest place first |
+| **public bot** | `PublicBot` | published bot | a bot that the one rule of the bots library calls public: published by its user, not blocked, not waiting for a review, by a user who may publish |
+| **public profile** | `BotProfile` | bot's profile | what a bot shows beside its settings in the bots library: its description, image and cover, and whether its author is named |
 | **queries** | `queries` | query | a few words about one subject that the search sends as they are, one or more per topic |
+| **review before the library** | `BotReviewState` | review | an admin's reading of a bot before it is public, off by default; where it holds for the user (by a value for the unpaid, a value for the paid, or a rule by their tags, the first rule that fits holding) the bot waits, and is approved or rejected with a reason |
+| **right to publish** | `mayPublish` | – | whether a user may show their bots in the bots library; an admin takes it with a reason, which hides all their public bots at once, and gives it back |
 | **retention period** | `retentionPeriod` | – | the age after which a published post is deleted from every network; set per bot within its plan |
 | **review before publishing** | – | waiting for review | a bot's switch, off by default, with which a run's post waits until its user publishes it, edited or not, or discards it; the bot also chooses how long it waits (1 hour to 7 days, or no expiry), whether it is dropped or published at the end, and whether the items of a dropped post are freed |
 | **role** | `Role` | – | a named set of permissions, which the admins create and change at run time |
@@ -68,6 +77,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **service's Telegram bot** | – | – | the service's own Telegram bot, which writes to users' private chats; not the alarm's, and not a user's |
 | **source** | `Source` | – | a service or feed that finds items for a query: the search, a feed, or a user's data request |
 | **super-admin** | `SUPER_ADMIN` | – | the role that holds every permission and cannot be deleted or emptied; the owner holds it first |
+| **tag** | `tags` | bot tag | a short word in a bot's settings by which the bots library finds the bot; the same tag in another case is one tag. Not a user tag |
 | **template** | `PostTemplate` | – | the description of a post's header, topics, item lines, formatting and media, one per destination |
 | **generated line** | `GeneratedLine`, `generatedText` | – | the one line of the template's footer whose text the language model writes anew for every post by the user's prompt, with a fixed fallback |
 | **topic** | `Topic` | – | one group of a bot's topic list; each item belongs to one, and the post lists the items by topic |
@@ -79,4 +89,5 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **trial** | `Trial` | – | seven days of Pro for a new account, without a card, run by the service; one per account |
 | **user** | `User` | account | a person with an account of the service, signed in with an email and a password, Google, or both linked |
 | **user cap** | `userCap` | cap | the number of accounts that open by themselves; the next people join the waiting list |
+| **user tag** | `UserTag` | tag of a user | a labelled colour the admins put on a user, with a title (once, in any case) and one of a fixed list of colours, to find and filter users by; the user does not see it. Not the tag of a bot |
 | **waiting list** | `Waitlist` | – | the people who signed up and wait for an admin's approval |

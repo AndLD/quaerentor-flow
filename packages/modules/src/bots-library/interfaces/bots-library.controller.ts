@@ -1,0 +1,364 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  ConflictException,
+  ForbiddenException,
+  Get,
+  Header,
+  HttpCode,
+  HttpException,
+  HttpStatus,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  Put,
+  UnprocessableEntityException,
+  UseGuards
+} from '@nestjs/common'
+import {
+  API_ERROR_CODE,
+  type Avatar,
+  avatarSchema,
+  type BotImageSlot,
+  botImageSlotSchema,
+  type BotLike,
+  type BotProfile,
+  type CopiedBot,
+  type CopyCheck,
+  type CopyPublicBot,
+  copyPublicBotSchema,
+  type LibraryLanding,
+  type LibraryPage,
+  type LibrarySearch,
+  librarySearchSchema,
+  type MyLikes,
+  type MyLikesQuestion,
+  myLikesQuestionSchema,
+  type PublicBot,
+  type PublicBotRuns,
+  PUBLISH_BLOCK,
+  type TagSuggestions,
+  type UpdateBotProfile,
+  updateBotProfileSchema
+} from '@quaerentor/contracts'
+import type { Result } from '@quaerentor/kernel'
+import { CurrentUser, rethrowAccountError, SignedIn, type User } from '../../accounts/index.js'
+import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
+import { botRefusal } from '../../bots/index.js'
+import { LIMIT_KIND, LimitedByAddress } from '../../http/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { LIBRARY_LIKES, LIKE_FAILURE, type LibraryLikes, type LikeFailure } from '../application/library-likes.js'
+import { LIBRARY_LIST, type LibraryList } from '../application/library-list.js'
+import { BOT_COPIER, type BotCopier, COPY_FAILURE } from '../application/bot-copier.js'
+import { BOTS_LIBRARY, type BotsLibrary, PROFILE_FAILURE, type ProfileFailure } from '../application/bots-library.js'
+
+const REFUSAL_MESSAGE = {
+  [PUBLISH_BLOCK.BotBlocked]: 'An admin blocked this bot, so it cannot be published',
+  [PUBLISH_BLOCK.UserMayNotPublish]: 'An admin took the right to publish bots from this account',
+  [PUBLISH_BLOCK.AccountNotActive]: 'This account cannot publish bots now',
+  [PUBLISH_BLOCK.AuthorUnnamed]: 'Set a name in the profile, or publish the bot anonymously'
+} as const
+
+/** The HTTP error of a change of the profile that did not happen. */
+function profileRefusal(failure: ProfileFailure): Error {
+  if (failure === PROFILE_FAILURE.NotFound) return new NotFoundException('No such bot')
+  if (failure === PROFILE_FAILURE.Busy) {
+    return new ConflictException({
+      code: API_ERROR_CODE.ProfileBusy,
+      message: 'The profile was changed by another request meanwhile: try again'
+    })
+  }
+  if (failure === PROFILE_FAILURE.NotPublished) {
+    return new ConflictException({
+      code: API_ERROR_CODE.BotNotPublished,
+      message: 'This bot is not in the bots library: publish it first'
+    })
+  }
+  if (failure === PROFILE_FAILURE.UpdateWaits) {
+    return new ConflictException({
+      code: API_ERROR_CODE.UpdateWaiting,
+      message:
+        'An admin reads the update of this bot: it is asked for again after they decide, or when you take it back'
+    })
+  }
+  if (failure === PROFILE_FAILURE.NoUpdateWaits) {
+    return new ConflictException({
+      code: API_ERROR_CODE.NoUpdateWaiting,
+      message: 'No update of this bot waits for an admin'
+    })
+  }
+  if (failure === PROFILE_FAILURE.Unreadable) {
+    return new UnprocessableEntityException({
+      code: API_ERROR_CODE.BotUnreadable,
+      message: 'The settings of this bot are saved in a form that this version cannot read, so it is not published'
+    })
+  }
+  if (failure === PROFILE_FAILURE.AuthorUnnamed) {
+    return new UnprocessableEntityException({
+      code: API_ERROR_CODE.AuthorNameMissing,
+      message: REFUSAL_MESSAGE[PUBLISH_BLOCK.AuthorUnnamed]
+    })
+  }
+  const why = failure.reason === null ? '' : `: ${failure.reason}`
+  return new ForbiddenException({
+    code: API_ERROR_CODE.PublishRefused,
+    message: `${REFUSAL_MESSAGE[failure.refused]}${why}`
+  })
+}
+
+const profileOf = (result: Result<BotProfile, ProfileFailure>): BotProfile => {
+  if (result.ok) return result.value
+  throw profileRefusal(result.error)
+}
+
+/** The slot of a path, or a 404 for a word that names none. */
+function slotOf(slot: string): BotImageSlot {
+  const found = botImageSlotSchema.safeParse(slot)
+  if (!found.success) throw new NotFoundException('No such picture')
+  return found.data
+}
+
+/**
+ * The public profile of the signed-in user's bots, its pictures and its preview (the routes `getBotProfile`, `updateBotProfile`, `previewBot`, `previewBotRuns`,
+ * `setBotImage` and `removeBotImage` of the contracts). A body of a picture holds a photo, so none is ever logged.
+ */
+@Controller('bots')
+@UseGuards(SignedIn)
+export class BotProfileController {
+  constructor(
+    @Inject(BOTS_LIBRARY) private readonly library: BotsLibrary,
+    @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'set' | 'remove'>
+  ) {}
+
+  @Get(':botId/profile/preview')
+  @Header('Cache-Control', 'no-store')
+  preview(@CurrentUser() user: User, @Param('botId') botId: string): Answer<PublicBot> {
+    return this.library.previewOf(user.id, botId).then((bot) => {
+      if (bot === null) throw new NotFoundException('No such bot')
+      return bot
+    })
+  }
+
+  @Get(':botId/profile/preview/runs')
+  @Header('Cache-Control', 'no-store')
+  previewRuns(@CurrentUser() user: User, @Param('botId') botId: string): Answer<PublicBotRuns> {
+    return this.library.previewRuns(user.id, botId).then((runs) => {
+      if (runs === null) throw new NotFoundException('No such bot')
+      return runs
+    })
+  }
+
+  @Put(':botId/profile/images/:slot')
+  setImage(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('slot') slot: string,
+    @Body(new ZodValidationPipe(avatarSchema)) { image }: Avatar
+  ): Answer<BotProfile> {
+    const wanted = slotOf(slot)
+    return this.images.set(user.id, botId, wanted, image).then((found) => {
+      if (!found) throw new NotFoundException('No such bot')
+      return this.library.profileOf(user.id, botId).then(profileOf)
+    }, rethrowAccountError)
+  }
+
+  @Delete(':botId/profile/images/:slot')
+  removeImage(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Param('slot') slot: string
+  ): Answer<BotProfile> {
+    const wanted = slotOf(slot)
+    return this.images.remove(user.id, botId, wanted).then((found) => {
+      if (!found) throw new NotFoundException('No such bot')
+      return this.library.profileOf(user.id, botId).then(profileOf)
+    }, rethrowAccountError)
+  }
+
+  @Post(':botId/profile/snapshot')
+  @HttpCode(200)
+  updateSnapshot(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
+    return this.library.updateSnapshot(user.id, botId).then(profileOf)
+  }
+
+  @Delete(':botId/profile/snapshot')
+  takeBackUpdate(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
+    return this.library.takeBackUpdate(user.id, botId).then(profileOf)
+  }
+
+  @Get(':botId/profile')
+  read(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
+    return this.library.profileOf(user.id, botId).then(profileOf)
+  }
+
+  @Put(':botId/profile')
+  update(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(updateBotProfileSchema)) body: UpdateBotProfile
+  ): Answer<BotProfile> {
+    return this.library.update(user.id, botId, body).then(profileOf)
+  }
+}
+
+/** The bots library as everyone reads it, open to everyone and never cached, so that a block of an admin works at once (the routes `getPublicBot` and `getPublicBotRuns`). How often one address asks is limited (I-198): a bot's page is an opening of a page, its runs are a request. */
+@Controller('bots-library/bots')
+export class PublicBotsController {
+  constructor(@Inject(BOTS_LIBRARY) private readonly library: BotsLibrary) {}
+
+  @Get(':botId')
+  @LimitedByAddress(LIMIT_KIND.Page)
+  @Header('Cache-Control', 'no-store')
+  read(@Param('botId') botId: string): Answer<PublicBot> {
+    return this.library.publicBot(botId).then((bot) => {
+      if (bot === null) throw new NotFoundException('No such bot')
+      return bot
+    })
+  }
+
+  @Get(':botId/runs')
+  @LimitedByAddress(LIMIT_KIND.Request)
+  @Header('Cache-Control', 'no-store')
+  runs(@Param('botId') botId: string): Answer<PublicBotRuns> {
+    return this.library.publicRuns(botId).then((runs) => {
+      if (runs === null) throw new NotFoundException('No such bot')
+      return runs
+    })
+  }
+}
+
+/** The list of the bots library as everyone reads it, open to everyone and never cached (the routes `searchPublicBots` and `getLandingBots`). */
+@Controller('bots-library')
+export class PublicLibraryController {
+  constructor(@Inject(LIBRARY_LIST) private readonly list: LibraryList) {}
+
+  @Post('search')
+  @LimitedByAddress(LIMIT_KIND.Page)
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  search(@Body(new ZodValidationPipe(librarySearchSchema)) search: LibrarySearch): Answer<LibraryPage> {
+    return this.list.search(search)
+  }
+
+  /** The bots marked for the landing page, public now, as cards (the route `getLandingBots`, task 25.8). */
+  @Get('landing')
+  @Header('Cache-Control', 'no-store')
+  landing(): Answer<LibraryLanding> {
+    return this.list.landing()
+  }
+}
+
+/** The tags that other users' public bots use, for the tags in a bot's settings (the route `getTagSuggestions`). */
+@Controller('bots-library/tag-suggestions')
+@UseGuards(SignedIn)
+export class TagSuggestionsController {
+  constructor(@Inject(BOTS_LIBRARY) private readonly library: BotsLibrary) {}
+
+  @Get()
+  @LimitedByAddress(LIMIT_KIND.Request)
+  @Header('Cache-Control', 'no-store')
+  read(@CurrentUser() user: User): Answer<TagSuggestions> {
+    return this.library.tagSuggestions(user.id)
+  }
+}
+
+/** The HTTP error of a like that was not made or taken back. */
+function likeRefusal(failure: LikeFailure): Error {
+  switch (failure) {
+    case LIKE_FAILURE.NotFound:
+      return new NotFoundException('No such bot')
+    case LIKE_FAILURE.OwnBot:
+      return new ConflictException({
+        code: API_ERROR_CODE.OwnBotLike,
+        message: 'The like of the owner of a bot counts for nothing, so none is made'
+      })
+    case LIKE_FAILURE.TooMany:
+      return new HttpException(
+        { code: API_ERROR_CODE.TooManyAttempts, message: 'Too many requests: try again a little later' },
+        HttpStatus.TOO_MANY_REQUESTS
+      )
+  }
+}
+
+function likeOf<T>(result: Result<T, LikeFailure>): T {
+  if (result.ok) return result.value
+  throw likeRefusal(result.error)
+}
+
+/**
+ * The likes of a signed-in user for the bots of the library (the routes `likeBot`, `unlikeBot` and `getMyLikes`), never cached. Nobody is shown who
+ * liked a bot; a user asks for their own state only. A bot that is not public is not found, whoever asks.
+ */
+@Controller('bots-library')
+@UseGuards(SignedIn)
+export class BotLikesController {
+  constructor(@Inject(LIBRARY_LIKES) private readonly likes: LibraryLikes) {}
+
+  @Put('bots/:botId/like')
+  @Header('Cache-Control', 'no-store')
+  like(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotLike> {
+    return this.likes.like(user.id, botId).then(likeOf)
+  }
+
+  @Delete('bots/:botId/like')
+  @Header('Cache-Control', 'no-store')
+  unlike(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotLike> {
+    return this.likes.unlike(user.id, botId).then(likeOf)
+  }
+
+  @Post('likes/mine')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  mine(
+    @CurrentUser() user: User,
+    @Body(new ZodValidationPipe(myLikesQuestionSchema)) { botIds }: MyLikesQuestion
+  ): Answer<MyLikes> {
+    return this.likes.mine(user.id, botIds).then(likeOf)
+  }
+}
+
+/**
+ * The copy of a public bot to the signed-in user (the routes `checkPublicBotCopy` and `copyPublicBot`): what the plan says of it before it is made, and the
+ * copy itself. A bot that is not public is not found, whoever asks.
+ */
+@Controller('bots-library/bots')
+@UseGuards(SignedIn)
+export class CopyBotController {
+  constructor(@Inject(BOT_COPIER) private readonly copier: BotCopier) {}
+
+  @Get(':botId/copy')
+  @Header('Cache-Control', 'no-store')
+  check(@CurrentUser() user: User, @Param('botId') botId: string): Answer<CopyCheck> {
+    return this.copier.check(user.id, botId).then((check) => {
+      if (check === null) throw new NotFoundException('No such bot')
+      return check
+    })
+  }
+
+  @Post(':botId/copy')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  copy(
+    @CurrentUser() user: User,
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(copyPublicBotSchema)) body: CopyPublicBot
+  ): Answer<CopiedBot> {
+    return this.copier.copy(user, botId, body.id).then((result) => {
+      if (result.ok) return result.value
+      if (typeof result.error === 'object') throw botRefusal(result.error)
+      if (result.error === COPY_FAILURE.NotFound) throw new NotFoundException('No such bot')
+      if (result.error === COPY_FAILURE.Own) {
+        throw new ConflictException({
+          code: API_ERROR_CODE.OwnBotCopy,
+          message: 'This bot is yours: copy it in the cabinet'
+        })
+      }
+      throw new UnprocessableEntityException({
+        code: API_ERROR_CODE.BotNotCopyable,
+        message: 'What the public sees of this bot does not make a bot that works'
+      })
+    })
+  }
+}

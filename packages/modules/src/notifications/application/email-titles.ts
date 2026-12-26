@@ -62,6 +62,36 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Тепер можна протестувати бота',
     ru: 'Теперь можно протестировать бота'
   },
+  [K.BotLibraryBlocked]: {
+    en: 'A bot of yours is removed from the bots library',
+    uk: 'Вашого бота прибрано з бібліотеки ботів',
+    ru: 'Вашего бота убрали из библиотеки ботов'
+  },
+  [K.BotLibraryUnblocked]: {
+    en: 'A bot of yours may be in the bots library again',
+    uk: 'Ваш бот знову може бути в бібліотеці ботів',
+    ru: 'Ваш бот снова может быть в библиотеке ботов'
+  },
+  [K.BotLibraryApproved]: {
+    en: 'A bot of yours is approved and is in the bots library',
+    uk: 'Вашого бота схвалено, він у бібліотеці ботів',
+    ru: 'Вашего бота одобрили, он в библиотеке ботов'
+  },
+  [K.BotLibraryRejected]: {
+    en: 'A bot of yours was not approved for the bots library',
+    uk: 'Вашого бота не схвалено для бібліотеки ботів',
+    ru: 'Вашего бота не одобрили для библиотеки ботов'
+  },
+  [K.BotLibraryPromoted]: {
+    en: 'A bot of yours is recommended in the bots library',
+    uk: 'Вашого бота рекомендовано в бібліотеці ботів',
+    ru: 'Ваш бот рекомендован в библиотеке ботов'
+  },
+  [K.BotLibraryOnLanding]: {
+    en: 'A bot of yours was chosen for the landing page',
+    uk: 'Вашого бота обрано для головної сторінки',
+    ru: 'Ваш бот выбран для главной страницы'
+  },
   [K.BotTokenLost]: {
     en: 'A bot’s token or its rights in a channel are lost',
     uk: 'Втрачено токен бота або його права в каналі',
@@ -112,6 +142,16 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     en: 'Your account will be erased soon',
     uk: 'Ваш обліковий запис скоро буде стерто',
     ru: 'Ваш аккаунт скоро будет стёрт'
+  },
+  [K.PublishRightTaken]: {
+    en: 'You can no longer publish bots to the bots library',
+    uk: 'Ви більше не можете публікувати ботів у бібліотеці ботів',
+    ru: 'Вы больше не можете публиковать ботов в библиотеке ботов'
+  },
+  [K.PublishRightGiven]: {
+    en: 'You can publish bots to the bots library again',
+    uk: 'Ви знову можете публікувати ботів у бібліотеці ботів',
+    ru: 'Вы снова можете публиковать ботов в библиотеке ботов'
   },
   [K.DeletionCancelled]: {
     en: 'The deletion of your account is cancelled',
@@ -207,6 +247,16 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     ru: 'Технические работы отменены'
   },
   [K.AdminNotice]: { en: 'A notice from the service', uk: 'Повідомлення від сервісу', ru: 'Уведомление от сервиса' },
+  [K.BotAwaitsLibraryReview]: {
+    en: 'A bot waits for your review before the bots library',
+    uk: 'Бот чекає на вашу перевірку перед бібліотекою ботів',
+    ru: 'Бот ждёт вашей проверки перед библиотекой ботов'
+  },
+  [K.PlacedBotChanged]: {
+    en: 'A bot that you promoted or put on the landing page was changed',
+    uk: 'Бота, якого ви рекомендували або обрали для головної сторінки, змінено',
+    ru: 'Бот, которого вы рекомендовали или выбрали для главной страницы, изменён'
+  },
   [K.UserJoined]: {
     en: 'A new user joined',
     uk: 'Приєднався новий користувач',
@@ -285,6 +335,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     en: 'A runner group has no runner',
     uk: 'У групі виконавців немає жодного виконавця',
     ru: 'В группе исполнителей нет ни одного исполнителя'
+  },
+  [K.BotUnreadable]: {
+    en: 'The settings of a bot cannot be read',
+    uk: 'Налаштування бота не вдається прочитати',
+    ru: 'Настройки бота не удаётся прочитать'
   },
   [K.ServiceDown]: { en: 'A service is down', uk: 'Сервіс не працює', ru: 'Сервис не работает' },
   [K.ServiceCheckFailed]: {

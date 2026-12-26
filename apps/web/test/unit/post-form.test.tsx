@@ -236,6 +236,26 @@ describe('the form of a post', () => {
     expect(screen.queryByLabelText('Notes on the language')).not.toBeInTheDocument()
   })
 
+  it('saves the limit of a topic, empty by default, and says what the contract refuses (I-189)', async () => {
+    const asked = stubApi({ [SAVE]: () => json(richBot), [PREVIEW]: textMessage('x') })
+    renderIn('en', <PostForm bot={richBot} timeZone="Europe/Berlin" />)
+    const limit = group('Energy').getByLabelText('Items of this topic in one post, at most')
+
+    expect(limit).toHaveValue('')
+    type(limit, '301')
+    press('Save')
+    expect(limit).toHaveAccessibleDescription('Enter a whole number from 1 to 300.')
+    expect(asked.filter(({ method }) => method === 'PUT')).toEqual([])
+
+    type(limit, '3')
+    press('Save')
+    await act(() => jest.advanceTimersByTimeAsync(0))
+    const [saved] = asked.filter(({ method }) => method === 'PUT')
+    const topics = (saved?.body as { configuration: { topics: Record<string, unknown>[] } }).configuration.topics
+    expect(topics.map((topic) => topic['itemLimit'])).toEqual([3, undefined, undefined])
+    expect(topics.slice(1).map((topic) => 'itemLimit' in topic)).toEqual([false, false])
+  })
+
   it('says that a bot with no channel has no template, and shows no preview', () => {
     const bot = { ...richBot, configuration: { ...richBot.configuration, destinations: [] } }
     renderIn('en', <PostForm bot={bot} timeZone="Europe/Berlin" />)

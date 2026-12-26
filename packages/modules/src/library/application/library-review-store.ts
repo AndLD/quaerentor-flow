@@ -1,4 +1,5 @@
 import type { FeedState, LibraryKind, LibraryStateFilter, LibraryTags, LibraryVisibility } from '@quaerentor/contracts'
+import type { EntryWrite } from './entry-write.js'
 
 /** An entry of the library as the review reads it: with the bots that use it and, for a feed, what the daily check knows. */
 export interface ReviewedEntry {
@@ -13,7 +14,10 @@ export interface ReviewedEntry {
   readonly feedState: FeedState | null
   readonly failedChecks: number
   readonly checkedAt: Date | null
+  /** Every bot that uses it. */
   readonly bots: number
+  /** The different users who chose it in a bot of theirs that is no copy of a public bot: the number the suggestion goes by (I-206). */
+  readonly usersChosen: number
   readonly reviewedAt: Date | null
   readonly createdAt: Date
 }
@@ -37,7 +41,8 @@ export interface LibraryReviewStore {
     size: number
   ): Promise<readonly ReviewedEntry[]>
   find(id: string): Promise<ReviewedEntry | null>
-  setVisibility(id: string, visibility: LibraryVisibility, at: Date): Promise<void>
-  /** Applies the change; `taken` when another public entry of the kind has the address. */
-  change(id: string, change: EntryChange, at: Date): Promise<'changed' | 'taken'>
+  /** Writes the state `to` only when the entry is still in the state `from` that the admin read (I-213); what it came to is told, and nothing is written otherwise. */
+  setVisibility(id: string, from: LibraryVisibility, to: LibraryVisibility, at: Date): Promise<EntryWrite>
+  /** Applies the change when the entry is not private; `taken` when another public entry of the kind has the address, `gone` when it is private now or not there. */
+  change(id: string, change: EntryChange, at: Date): Promise<'changed' | 'taken' | 'gone'>
 }

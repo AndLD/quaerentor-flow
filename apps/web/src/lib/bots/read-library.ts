@@ -1,4 +1,4 @@
-import type { BotSource, LibrarySource } from '@quaerentor/contracts'
+import type { AutomaticSources, BotSource, LibrarySource } from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
@@ -17,4 +17,12 @@ export async function readBotSources(botId: string, inDraft = false): Promise<Bo
 export async function readLibrary(): Promise<LibrarySource[]> {
   const api = await createServerApi()
   return (await answerOf(await api.GET('/library'), 'the library')).sources
+}
+
+/** The sites that the service added to a bot by itself, or lost with an erased run (I-202); none for a bot the visitor does not have. */
+export async function readAutomaticSources(botId: string): Promise<AutomaticSources | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/bots/{botId}/sources/automatic', { params: { path: { botId } } })
+  if (answer.response.status === 404) return null
+  return answerOf(answer, "a bot's automatic sources")
 }

@@ -24,7 +24,7 @@ export default async function SearchCriteriaPage({
   const [edited, usage, hasTavilyKey] = await Promise.all([
     readEditedBot(botId, live !== undefined),
     readLimits(),
-    hasKeyOf(API_KEY_PROVIDER.Tavily)
+    hasKeyOf(API_KEY_PROVIDER.Tavily, botId)
   ])
   if (edited === null) notFound()
   const { bot, scope } = edited

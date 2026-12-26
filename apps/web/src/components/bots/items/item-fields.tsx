@@ -10,6 +10,7 @@ import type { JSX } from 'react'
 import { CheckField } from '@/components/account/check-field'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
+import { EmojiField } from '@/components/bots/emoji-field'
 import { Button } from '@/components/ui/button'
 import { addressOf, lineOfField, lineOfRequest } from '@/lib/bots/item-lines'
 import { type ItemDraft, newField, newRequest, type SecretValues } from '@/lib/bots/items-draft'
@@ -32,6 +33,7 @@ interface ItemProps {
   readonly sources: readonly Source[]
   readonly secrets: readonly RequestSecretStatus[]
   readonly typed: SecretValues
+  readonly onSecretSaved: (status: RequestSecretStatus) => void
   readonly errorsOf: (place: string) => PartError
   readonly onType: (name: string, value: string) => void
   readonly onChange: (item: ItemDraft) => void
@@ -49,6 +51,7 @@ function ApiFields({
   typed,
   errorsOf,
   onType,
+  onSecretSaved,
   onChange,
   opened,
   invalid,
@@ -104,10 +107,11 @@ function ApiFields({
             }}
           >
             <RequestFields
-              itemKey={item.key}
+              botId={botId}
               request={request}
               saved={secrets}
               typed={typed}
+              onSaved={onSecretSaved}
               errorOf={errorsOf(`${item.key}.requests.${String(index)}`)}
               onType={onType}
               onChange={(changed) => {
@@ -205,12 +209,12 @@ export function ItemFields(props: ItemProps): JSX.Element {
           onChange({ ...item, subject: event.target.value })
         }}
       />
-      <TextField
+      <EmojiField
         name="emoji"
         label={t('emoji')}
         value={item.emoji}
-        onChange={(event) => {
-          onChange({ ...item, emoji: event.target.value })
+        onChange={(emoji) => {
+          onChange({ ...item, emoji })
         }}
       />
       <TextField

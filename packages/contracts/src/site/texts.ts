@@ -108,11 +108,26 @@ export const siteTestimonialsSchema = z.strictObject({
   entries: z.array(siteTestimonialSchema).max(LONGEST_SITE_LIST).nullable()
 })
 
-/** What the website reads of a group: the texts, and for the landing page the two lists (null: the shipped one). */
+/** The samples of the landing page, written by hand (task 14.3), which an admin can hide one by one (task 25.8). */
+export const LANDING_SAMPLES = ['news', 'prices', 'tickets'] as const
+export type LandingSample = (typeof LANDING_SAMPLES)[number]
+
+const landingSampleSchema = z.enum(LANDING_SAMPLES)
+
+/** The samples an admin hid, each once; none hidden is the page as it was shipped. */
+export const siteSamplesSchema = z.strictObject({
+  hidden: z
+    .array(landingSampleSchema)
+    .max(LANDING_SAMPLES.length)
+    .refine((hidden) => new Set(hidden).size === hidden.length, 'must name each sample once')
+})
+
+/** What the website reads of a group: the texts, and for the landing page the two lists (null: the shipped one) and the samples hidden (none for another group). */
 export const siteWordsSchema = z.strictObject({
   texts: siteTextsSchema,
   questions: z.array(siteQuestionSchema).nullable(),
-  testimonials: z.array(siteTestimonialSchema).nullable()
+  testimonials: z.array(siteTestimonialSchema).nullable(),
+  samplesHidden: siteSamplesSchema.shape.hidden
 })
 
 /** When and by whom a part of the content was last changed; nothing for a part that no admin has set. */
@@ -129,7 +144,8 @@ export const siteContentSchema = z.strictObject({
     landing: siteChangeSchema.nullable(),
     socialProject: siteChangeSchema.nullable(),
     questions: siteChangeSchema.nullable(),
-    testimonials: siteChangeSchema.nullable()
+    testimonials: siteChangeSchema.nullable(),
+    samples: siteChangeSchema.nullable()
   })
 })
 
@@ -145,6 +161,7 @@ export type SiteTexts = z.infer<typeof siteTextsSchema>
 export type SiteText = z.infer<typeof siteTextSchema>
 export type SiteQuestion = z.infer<typeof siteQuestionSchema>
 export type SiteTestimonial = z.infer<typeof siteTestimonialSchema>
+export type SiteSamples = z.infer<typeof siteSamplesSchema>
 export type SiteWords = z.infer<typeof siteWordsSchema>
 export type SiteChange = z.infer<typeof siteChangeSchema>
 export type SiteContent = z.infer<typeof siteContentSchema>

@@ -42,6 +42,7 @@ class MemoryDocuments implements SiteDocuments {
 }
 
 class MemoryFiles implements FileStorage {
+  readonly keeps = true
   kept = new Map<string, Uint8Array>()
   undeletable = false
 
@@ -86,7 +87,8 @@ describe('the words of the website that admins edit (task 14.10)', () => {
     expect(await content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).toEqual({
       texts: {},
       questions: null,
-      testimonials: null
+      testimonials: null,
+      samplesHidden: []
     })
     documents.unreadable = true
     await expect(content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).rejects.toThrow('down')
@@ -143,7 +145,7 @@ describe('the words of the website that admins edit (task 14.10)', () => {
 
     const words = await content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)
 
-    expect(words).toEqual({ texts: {}, questions: null, testimonials: null })
+    expect(words).toEqual({ texts: {}, questions: null, testimonials: null, samplesHidden: [] })
     expect(warnings).toHaveLength(2)
   })
 

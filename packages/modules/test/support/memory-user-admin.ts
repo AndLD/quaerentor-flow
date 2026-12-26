@@ -6,7 +6,12 @@ export class MemoryUserAdmin implements UserAdminStore {
   readonly users = new Map<string, AdminUserRecord>()
   readonly bots = new Map<string, AdminBotRecord[]>()
 
-  page(search: string, after: UserPosition | null, size: number): Promise<readonly AdminUserRecord[]> {
+  page(
+    search: string,
+    after: UserPosition | null,
+    size: number,
+    tags: readonly string[] = []
+  ): Promise<readonly AdminUserRecord[]> {
     const wanted = search.toLowerCase()
     const found = [...this.users.values()]
       .filter(
@@ -15,6 +20,7 @@ export class MemoryUserAdmin implements UserAdminStore {
             (text) => wanted !== '' && text.toLowerCase().includes(wanted)
           ) || wanted === ''
       )
+      .filter((user) => tags.every((tagId) => user.tags.some(({ id }) => id === tagId)))
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1))
       .filter(
         (user) =>
@@ -30,6 +36,9 @@ export class MemoryUserAdmin implements UserAdminStore {
   /** The users whose authenticator app was recorded as off. */
   readonly authenticatorOff = new Set<string>()
   readonly testClosed = new Set<string>()
+  readonly serviceKeys = new Set<string>()
+  readonly timeZones = new Map<string, string>()
+  readonly livesOutside = new Map<string, boolean>()
   readonly acceptances = new Map<string, AcceptedLegal[]>()
 
   find(userId: string): ReturnType<UserAdminStore['find']> {
@@ -37,7 +46,16 @@ export class MemoryUserAdmin implements UserAdminStore {
     const testClosed = this.testClosed.has(userId)
     return Promise.resolve(
       user
-        ? { user, bots: this.bots.get(userId) ?? [], testClosed, legalAcceptances: this.acceptances.get(userId) ?? [] }
+        ? {
+            user,
+            bots: this.bots.get(userId) ?? [],
+            testClosed,
+            serviceKeys: this.serviceKeys.has(userId),
+            timeZone: this.timeZones.get(userId) ?? 'UTC',
+            livesOutside: this.livesOutside.get(userId) ?? null,
+            legalAcceptances: this.acceptances.get(userId) ?? [],
+            publishRight: { mayPublish: true, reason: null, publishedBots: 0 }
+          }
         : null
     )
   }
@@ -58,6 +76,13 @@ export class MemoryUserAdmin implements UserAdminStore {
     if (this.testClosed.has(userId) === closed) return Promise.resolve(false)
     if (closed) this.testClosed.add(userId)
     else this.testClosed.delete(userId)
+    return Promise.resolve(true)
+  }
+
+  setServiceKeys(userId: string, on: boolean): Promise<boolean> {
+    if (this.serviceKeys.has(userId) === on) return Promise.resolve(false)
+    if (on) this.serviceKeys.add(userId)
+    else this.serviceKeys.delete(userId)
     return Promise.resolve(true)
   }
 

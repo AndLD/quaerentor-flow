@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import type { SecretCipher } from '@quaerentor/kernel'
+import { ServiceKeyPool } from '../../src/service-keys/application/service-key-pool.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import type { StoredServiceKey } from '../../src/service-keys/application/service-key-repository.js'
 import { PrismaServiceKeyRepository } from '../../src/service-keys/infrastructure/prisma-service-key-repository.js'
@@ -71,6 +73,37 @@ describe("the store of the service's keys", () => {
     expect(await store.reserve(key.id, '2026-12-23', 0, '2026-12-23')).toBe(false)
   })
 
+  it("never passes a cap when the test runs and the bots of users on the service's keys ask at once, and keeps the part for the tests", async () => {
+    const key = { ...keyOf('gemini', 40), cap: 20 }
+    await store.add(key)
+    const log = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
+    // The keys of the other tests are left out of this one
+    const others = new Set((await store.list('gemini')).filter(({ id }) => id !== key.id).map(({ id }) => id))
+    const pool = new ServiceKeyPool(
+      store,
+      { decrypt: () => 'the-key' } as unknown as SecretCipher,
+      { now: () => at },
+      log,
+      () => Promise.resolve(25)
+    )
+
+    // 30 bots' requests and 30 tests' at once, on a key of 20: a quarter (5) is the tests'
+    const asked = await Promise.all([
+      ...Array.from({ length: 30 }, () => pool.reserve('gemini', others, 'bots')),
+      ...Array.from({ length: 30 }, () => pool.reserve('gemini', others, 'test'))
+    ])
+
+    const usage = await store.usageOf(key.id, '2026-12-21')
+    expect(asked.filter((lease) => lease !== null)).toHaveLength(20)
+    expect(usage.requests).toBe(20)
+    expect(usage.botRequests).toBeLessThanOrEqual(15)
+    // The days' count is the periods' count
+    expect(await store.daysOf(key.id, '2026-12-21')).toEqual([{ day: '2026-12-21', requests: 20 }])
+    // The key is spent: nothing is left for either use
+    expect(await pool.reserve('gemini', others, 'bots')).toBeNull()
+    expect(await pool.reserve('gemini', others, 'test')).toBeNull()
+  })
+
   it('adds what the answers used to the period, and forgets it with the key', async () => {
     const key = keyOf('gemini', 4)
     await store.add(key)
@@ -83,6 +116,7 @@ describe("the store of the service's keys", () => {
 
     expect(await store.usageOf(key.id, '2026-12-21')).toEqual({
       requests: 1,
+      botRequests: 0,
       inputTokens: 15,
       outputTokens: 3,
       costMicros: 7

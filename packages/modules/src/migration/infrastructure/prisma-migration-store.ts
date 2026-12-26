@@ -1,6 +1,7 @@
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import type { BotConfiguration } from '@quaerentor/contracts'
+import { type BotConfiguration, VERSION_AUTHOR } from '@quaerentor/contracts'
+import { reconcileSources } from '../../bot-versions/index.js'
 import { LIBRARY_VISIBILITY, type LibraryKind } from '@quaerentor/kernel'
 import {
   keyOfAddress,
@@ -194,6 +195,12 @@ export class PrismaMigrationStore implements MigrationStore, CopyStore {
           data: (rows as MigrationRows['libraryUses']).map((row) => ({ ...row, topics: [...row.topics] })),
           skipDuplicates
         })
+        // The sites of an imported bot are part of its newest version, as the migration of the schema makes them (I-202)
+        for (const botId of new Set((rows as MigrationRows['libraryUses']).map((row) => row.botId))) {
+          await database.$transaction((transaction) =>
+            reconcileSources(transaction, botId, { author: VERSION_AUTHOR.User, at: new Date(), into: 'newest' })
+          )
+        }
         return
     }
   }

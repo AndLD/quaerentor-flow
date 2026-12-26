@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react'
 import ChannelsPage from '../../src/app/[locale]/app/bots/[botId]/channels/page'
 import BotPage from '../../src/app/[locale]/app/bots/[botId]/page'
 import PostTemplatePage from '../../src/app/[locale]/app/bots/[botId]/post/page'
+import LibraryPage from '../../src/app/[locale]/app/bots/[botId]/library/page'
 import SchedulePage from '../../src/app/[locale]/app/bots/[botId]/schedule/page'
 import FixedItemsPage from '../../src/app/[locale]/app/bots/[botId]/items/page'
 import SearchCriteriaPage from '../../src/app/[locale]/app/bots/[botId]/search/page'
@@ -10,6 +11,7 @@ import SourcesPage from '../../src/app/[locale]/app/bots/[botId]/sources/page'
 import DraftPage from '../../src/app/[locale]/app/bots/[botId]/draft/page'
 import BotsPage from '../../src/app/[locale]/app/bots/page'
 import { richBot } from './bot-fixture'
+import { publicBot, publicRuns } from './public-bot-fixture'
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
@@ -18,6 +20,7 @@ const mockBot = jest.fn()
 const mockSetup = jest.fn()
 const mockLimits = jest.fn<Promise<Usage>, []>()
 const mockSources = jest.fn()
+const mockAutomatic = jest.fn()
 
 const mockFacts = jest.fn<Promise<unknown>, []>()
 jest.mock('../../src/lib/guide/read-facts', () => ({ readGuideFacts: () => mockFacts() }))
@@ -25,6 +28,7 @@ jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mock
 jest.mock('../../src/lib/bots/read-bots', () => ({
   readBots: () => mockBots() as unknown,
   readBot: () => mockBot() as unknown,
+  readBotOrUnreadable: () => mockBot() as unknown,
   readBotSetup: () => mockSetup() as unknown,
   readRequestSecrets: () => Promise.resolve([]),
   hasKeyOf: () => Promise.resolve(false)
@@ -33,7 +37,15 @@ const mockDraft = jest.fn()
 jest.mock('../../src/lib/bots/read-draft', () => ({ readBotDraft: () => mockDraft() as unknown }))
 jest.mock('../../src/lib/bots/read-library', () => ({
   readBotSources: () => mockSources() as unknown,
+  readAutomaticSources: () => mockAutomatic() as unknown,
   readLibrary: () => Promise.resolve([])
+}))
+const mockProfile = jest.fn()
+const mockPreview = jest.fn()
+jest.mock('../../src/lib/bots/library/read-profile', () => ({
+  readBotProfile: () => mockProfile() as unknown,
+  readBotPreview: () => mockPreview() as unknown,
+  readTagSuggestions: () => Promise.resolve(['news', 'sport'])
 }))
 jest.mock('../../src/lib/limits/read-limits', () => ({ readLimits: () => mockLimits() }))
 jest.mock('../../src/lib/bots/read-test', () => ({
@@ -54,6 +66,27 @@ jest.mock('next/navigation', () => ({
 }))
 
 const NO_SEARCH = Promise.resolve({})
+const PREVIEW = { bot: publicBot(), runs: publicRuns }
+const PROFILE = {
+  botId: '00000000-0000-4000-8000-0000000000b1',
+  published: false,
+  publishedAt: null,
+  anonymous: false,
+  description: '',
+  image: null,
+  coverImage: null,
+  coverColor: null,
+  review: 'none',
+  reviewReason: null,
+  blockedReason: null,
+  blocked: false,
+  mayPublish: true,
+  mayPublishReason: null,
+  public: false,
+  blockedBy: null,
+  authorName: 'Ann',
+  imagesAvailable: true
+}
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const ann = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -109,6 +142,7 @@ beforeEach(() => {
   mockLimits.mockResolvedValue(usage)
   mockBots.mockResolvedValue([active])
   mockSources.mockResolvedValue([])
+  mockAutomatic.mockResolvedValue({ changes: [] })
   mockDraft.mockResolvedValue(null)
   mockBot.mockResolvedValue({
     bot: { ...active, configuration: richBot.configuration, tokens: [], createdAt: active.updatedAt },
@@ -159,6 +193,38 @@ describe('the bots page', () => {
   })
 })
 
+describe('a bot whose stored settings the service cannot read (I-179)', () => {
+  const unreadable = { ...active, id: '00000000-0000-4000-8000-0000000000b9', name: 'Old bot', unreadable: true }
+
+  it.each([
+    ['en', 'Its settings cannot be read now, so it does not run. Nothing is lost.'],
+    ['uk', 'Його налаштування зараз не вдається прочитати, тому він не працює. Нічого не втрачено.']
+  ] as const)('is listed with its link and a word instead of its state, in %s', async (locale, words) => {
+    mockBots.mockResolvedValue([active, unreadable])
+    renderIn(locale, await BotsPage({ params: Promise.resolve({ locale }) }))
+
+    expect(screen.getByRole('link', { name: 'Old bot' })).toHaveAttribute(
+      'href',
+      `/${locale}/app/bots/${unreadable.id}`
+    )
+    expect(screen.getByText(words)).toBeInTheDocument()
+    expect(screen.getAllByText(locale === 'en' ? 'Active' : 'Працює')).toHaveLength(1)
+  })
+
+  it.each([
+    ['en', 'Bot settings cannot be read', 'All bots'],
+    ['uk', 'Налаштування бота не вдається прочитати', 'Усі боти']
+  ] as const)('has a page that says so, and that nothing is lost, in %s', async (locale, title, back) => {
+    mockBot.mockResolvedValue('unreadable')
+    renderIn(locale, await BotPage({ params: params(locale) }))
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
+    expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots`)
+    expect(screen.getByRole('status')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+})
+
 describe("a bot's page", () => {
   it.each([
     ['en', 'Published', 'All bots'],
@@ -169,7 +235,7 @@ describe("a bot's page", () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('News')
     expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots`)
     expect(screen.getByText(result)).toBeInTheDocument()
-    expect(screen.getAllByRole('region')).toHaveLength(6)
+    expect(screen.getAllByRole('region')).toHaveLength(5)
   })
 
   it('says that no channel is live, and that no run is next, with the way to the channels (task 21.14)', async () => {
@@ -327,7 +393,10 @@ describe("the editors of a bot's configuration", () => {
     ['en', PostTemplatePage, 'post', 'Post design', 'Back to News'],
     ['uk', PostTemplatePage, 'post', 'Дизайн дописів', 'Назад до «News»'],
     ['en', SchedulePage, 'schedule', 'Search schedule', 'Back to News'],
-    ['uk', SchedulePage, 'schedule', 'Розклад пошуку', 'Назад до «News»']
+    ['uk', SchedulePage, 'schedule', 'Розклад пошуку', 'Назад до «News»'],
+    ['en', LibraryPage, 'library', 'Bots library', 'Back to News'],
+    ['uk', LibraryPage, 'library', 'Бібліотека ботів', 'Назад до «News»'],
+    ['ru', LibraryPage, 'library', 'Библиотека ботов', 'Назад к «News»']
   ] as const)(
     "are reached from the bot's page, and lead back to it, in %s",
     async (locale, Page, path, title, back) => {
@@ -336,6 +405,8 @@ describe("the editors of a bot's configuration", () => {
       unmount()
 
       mockSetup.mockResolvedValue(richBot)
+      mockProfile.mockResolvedValue({ ...PROFILE })
+      mockPreview.mockResolvedValue(PREVIEW)
       renderIn(locale, await Page({ params: params(locale), searchParams: NO_SEARCH }))
 
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
@@ -343,14 +414,57 @@ describe("the editors of a bot's configuration", () => {
     }
   )
 
-  it.each([ChannelsPage, FixedItemsPage, SearchCriteriaPage, SourcesPage, PostTemplatePage, SchedulePage])(
+  it.each([ChannelsPage, FixedItemsPage, SearchCriteriaPage, SourcesPage, PostTemplatePage, SchedulePage, LibraryPage])(
     'are not found for a bot the visitor has not',
     async (Page) => {
       mockSetup.mockResolvedValue(null)
+      mockProfile.mockResolvedValue(null)
+      mockPreview.mockResolvedValue(null)
 
       await expect(Page({ params: params('en'), searchParams: NO_SEARCH })).rejects.toThrow('NOT FOUND')
     }
   )
+
+  it('has the library page not found for a bot whose profile is not the visitor’s, and shows the tags and the profile for one that is', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockProfile.mockResolvedValue(null)
+    mockPreview.mockResolvedValue(null)
+    await expect(LibraryPage({ params: params('en'), searchParams: NO_SEARCH })).rejects.toThrow('NOT FOUND')
+
+    mockProfile.mockResolvedValue({ ...PROFILE })
+    mockPreview.mockResolvedValue(PREVIEW)
+    renderIn('en', await LibraryPage({ params: params('en'), searchParams: NO_SEARCH }))
+
+    expect(screen.getByRole('heading', { name: 'Tags' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '+ news' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Publish to the bots library')).not.toBeChecked()
+    expect(screen.getByRole('heading', { name: 'Public profile' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Preview' })).toBeInTheDocument()
+    expect(screen.getByTestId('preview-card')).toHaveTextContent('Kyiv news')
+  })
+
+  it('tell on the page of the sources which sites the service added by itself, and say nothing of it where it added none (I-202)', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockProfile.mockResolvedValue(null)
+    const { unmount } = renderIn('en', await SourcesPage({ params: params('en'), searchParams: NO_SEARCH }))
+    expect(screen.queryByTestId('automatic-sources')).toBeNull()
+    unmount()
+
+    mockAutomatic.mockResolvedValue({
+      changes: [
+        {
+          version: 2,
+          at: '2026-12-25T10:00:00.000Z',
+          added: [{ kind: 'outlet', address: 'found.example', runId: null }],
+          removed: []
+        }
+      ]
+    })
+    renderIn('en', await SourcesPage({ params: params('en'), searchParams: NO_SEARCH }))
+
+    expect(screen.getByRole('heading', { name: 'Sources added automatically' })).toBeInTheDocument()
+    expect(screen.getByTestId('automatic-sources')).toHaveTextContent('Site added: found.example')
+  })
 
   it('are not found when the sources of the bot are not', async () => {
     mockSetup.mockResolvedValue(richBot)

@@ -5,6 +5,7 @@ import { DATA_REQUEST_REASON, EMAIL_STATUS, EMAIL_TEMPLATE } from '@quaerentor/c
 import { type Logger, NOTIFICATION_KIND, SecretRefused } from '@quaerentor/kernel'
 import { QueuedApprovalNotice } from '../../src/accounts/infrastructure/queued-approval-notice.js'
 import { EmailEvents } from '../../src/notifications/application/email-events.js'
+import type { SnsMessage, SnsVerifier } from '../../src/notifications/application/sns-messages.js'
 import { EmailLog } from '../../src/notifications/application/email-log.js'
 import { renderEmail } from '../../src/notifications/application/email-render.js'
 import { TITLES } from '../../src/notifications/application/email-titles.js'
@@ -198,6 +199,49 @@ describe('the email of a notification', () => {
     expect(noEnd.text).not.toContain('expected end')
   })
 
+  it('names the bot and opens its public page for a bot recommended, and the landing page for one chosen for it, in each language (I-200)', () => {
+    const params = { botName: 'News', botId: 'bot-1' }
+    const email = (
+      template: typeof NOTIFICATION_KIND.BotLibraryPromoted | typeof NOTIFICATION_KIND.BotLibraryOnLanding,
+      language: string
+    ): ReturnType<typeof renderEmail> => renderEmail({ template, params, language, siteUrl: SITE })
+
+    const promoted = email(NOTIFICATION_KIND.BotLibraryPromoted, 'en')
+    expect(promoted.subject).toBe('Quaerentor Flow: A bot of yours is recommended in the bots library')
+    expect(promoted.text).toContain('News')
+    expect(promoted.text).toContain(`Open the bot’s public page: ${SITE}/en/bots-library/bot-1`)
+    expect(promoted.text).toContain(`${SITE}/en/app/settings/notifications`)
+    expect(email(NOTIFICATION_KIND.BotLibraryPromoted, 'uk').text).toContain(
+      `Відкрити публічну сторінку бота: ${SITE}/uk/bots-library/bot-1`
+    )
+    expect(email(NOTIFICATION_KIND.BotLibraryPromoted, 'ru').text).toContain(
+      `Открыть публичную страницу бота: ${SITE}/ru/bots-library/bot-1`
+    )
+
+    const landing = email(NOTIFICATION_KIND.BotLibraryOnLanding, 'en')
+    expect(landing.subject).toBe('Quaerentor Flow: A bot of yours was chosen for the landing page')
+    expect(landing.text).toContain('News')
+    expect(landing.text).toContain(`Open the landing page: ${SITE}/en\n`)
+    expect(email(NOTIFICATION_KIND.BotLibraryOnLanding, 'uk').subject).toContain('обрано для головної сторінки')
+    expect(email(NOTIFICATION_KIND.BotLibraryOnLanding, 'ru').text).toContain(`Открыть главную страницу: ${SITE}/ru\n`)
+  })
+
+  it("names the bot and opens it in the admin's bots library, found by its id, in each language (I-208)", () => {
+    const params = { botName: 'News', botId: 'bot-1' }
+    const email = (language: string): ReturnType<typeof renderEmail> =>
+      renderEmail({ template: NOTIFICATION_KIND.PlacedBotChanged, params, language, siteUrl: SITE })
+
+    expect(email('en').subject).toBe('Quaerentor Flow: A bot that you promoted or put on the landing page was changed')
+    expect(email('en').text).toContain('News')
+    expect(email('en').text).toContain(
+      `Open the bot in the admin’s bots library: ${SITE}/en/admin/bots-library?search=bot-1`
+    )
+    expect(email('uk').text).toContain(
+      `Відкрити бота в бібліотеці ботів адмінки: ${SITE}/uk/admin/bots-library?search=bot-1`
+    )
+    expect(email('ru').subject).toContain('изменён')
+  })
+
   it('says which legal page changed, from when and what changed in the language of the person, and what a cancellation cancels (I-154)', () => {
     const params = {
       document: 'privacy',
@@ -368,18 +412,49 @@ describe('the links that stop a group of emails', () => {
 })
 
 describe('the senders', () => {
+  const none = { from: '', region: '', configurationSet: '', siteUrl: '' }
+  const set = { from: 'news@example.com', region: 'eu-west-1', configurationSet: '', siteUrl: 'https://site.test' }
+
   it('only logs where Amazon SES is not set, and takes SES where it is', () => {
-    expect(createEmailSender({ from: '', region: '', configurationSet: '' })).toBeInstanceOf(LoggedEmailSender)
-    expect(createEmailSender({ from: 'news@example.com', region: '', configurationSet: '' })).toBeInstanceOf(
-      LoggedEmailSender
-    )
-    expect(createEmailSender({ from: 'news@example.com', region: 'eu-west-1', configurationSet: '' })).toBeInstanceOf(
-      SesEmailSender
-    )
+    expect(createEmailSender(none)).toBeInstanceOf(LoggedEmailSender)
+    expect(createEmailSender({ ...none, siteUrl: 'https://site.test' })).toBeInstanceOf(LoggedEmailSender)
+    expect(createEmailSender(set)).toBeInstanceOf(SesEmailSender)
+    expect(createEmailSender({ ...set, configurationSet: 'events' })).toBeInstanceOf(SesEmailSender)
+    expect(
+      createEmailSender({ ...set, accessKeyId: 'AKIAEXAMPLE', secretAccessKey: 'not-a-real-secret' })
+    ).toBeInstanceOf(SesEmailSender)
     expect(new LoggedEmailSender().delivers).toBe(false)
     return expect(new LoggedEmailSender().send()).resolves.toEqual({
       messageId: null
     })
+  })
+
+  it('refuses a part of the settings, naming the value and never showing one', () => {
+    expect(() => createEmailSender({ ...set, region: '' })).toThrow('SES_REGION: needed with EMAIL_FROM')
+    expect(() => createEmailSender({ ...set, from: '' })).toThrow('EMAIL_FROM: needed with SES_REGION')
+    expect(() => createEmailSender({ ...set, siteUrl: '' })).toThrow('SITE_URL: needed with EMAIL_FROM')
+    expect(() => createEmailSender({ ...none, configurationSet: 'events' })).toThrow(
+      'SES_CONFIGURATION_SET: needed with EMAIL_FROM and SES_REGION'
+    )
+    expect(() => createEmailSender({ ...set, accessKeyId: 'AKIAEXAMPLE' })).toThrow(
+      'SES_SECRET_ACCESS_KEY: needed with SES_ACCESS_KEY_ID'
+    )
+    expect(() => createEmailSender({ ...set, secretAccessKey: 'not-a-real-secret' })).toThrow(
+      'SES_ACCESS_KEY_ID: needed with SES_SECRET_ACCESS_KEY'
+    )
+    expect(() => createEmailSender({ ...none, accessKeyId: 'AKIAEXAMPLE', secretAccessKey: 'x' })).toThrow(
+      'SES_ACCESS_KEY_ID: needed with EMAIL_FROM and SES_REGION'
+    )
+    const refusal = (): string => {
+      try {
+        createEmailSender({ ...none, from: 'news@example.com', accessKeyId: 'AKIAEXAMPLE' })
+      } catch (error) {
+        return (error as Error).message
+      }
+      return ''
+    }
+    expect(refusal()).not.toBe('')
+    expect(refusal()).not.toMatch(/AKIAEXAMPLE|news@example\.com/)
   })
 
   it('gives SES the email with the headers of a one-click unsubscribe, and answers with its id', async () => {
@@ -448,6 +523,18 @@ describe('what SES tells of the emails', () => {
   const sns = (message: unknown, type = 'Notification'): string =>
     JSON.stringify({ Type: type, Message: JSON.stringify(message) })
 
+  /** The check of the message is the verifier's (sns-messages.test.ts): here it takes a type and a subscription address from the post. */
+  const verifier: SnsVerifier = {
+    verify: (raw) => {
+      const message = raw as { Type?: string; Message?: unknown }
+      return Promise.resolve(
+        message.Type === 'Forged'
+          ? { ok: false, reason: 'signature' }
+          : { ok: true, message: { ...message, Message: message.Message ?? '' } as SnsMessage }
+      )
+    }
+  }
+
   async function sentEmail(): Promise<
     ReturnType<typeof setUp> & { events: EmailEvents; confirmed: string[]; out: Spy }
   > {
@@ -455,7 +542,12 @@ describe('what SES tells of the emails', () => {
     await setUpped.emails.send({ userId: bob, template: NOTIFICATION_KIND.RunFailed, params: {} })
     const confirmed: string[] = []
     const out = spyLogger()
-    const events = new EmailEvents(setUpped.log, (url) => (confirmed.push(url), Promise.resolve()), out.logger)
+    const events = new EmailEvents(
+      setUpped.log,
+      verifier,
+      (url) => (confirmed.push(url), Promise.resolve()),
+      out.logger
+    )
     return { ...setUpped, events, confirmed, out }
   }
 
@@ -480,23 +572,40 @@ describe('what SES tells of the emails', () => {
     expect(store.kept[0]?.status).toBe('complained')
   })
 
-  it('ignores what is not an event of a known email, and warns of one it does not know', async () => {
+  it('takes and ignores what is no event of a known email, and warns of one it does not know', async () => {
     const { events, store, out } = await sentEmail()
 
     for (const body of [
-      'not json',
-      JSON.stringify({ nothing: 1 }),
       sns('plain text'),
       sns({ eventType: 'Open', mail: { messageId: 'm1' } }),
       sns({ eventType: 'Bounce' }),
-      JSON.stringify({ Type: 'Notification' }),
-      JSON.stringify({ Type: 'Other' })
+      JSON.stringify({ Type: 'UnsubscribeConfirmation' })
     ])
-      await events.take(body)
-    await events.take(sns({ eventType: 'Bounce', mail: { messageId: 'unknown' } }))
+      await expect(events.take(body)).resolves.toBe(true)
+    await expect(events.take(sns({ eventType: 'Bounce', mail: { messageId: 'unknown' } }))).resolves.toBe(true)
 
     expect(store.kept[0]?.status).toBe('sent')
     expect(out.warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses what is not a message that passed the check, and logs the reason alone', async () => {
+    const { events, store, confirmed, out } = await sentEmail()
+    const delivery = { eventType: 'Delivery', mail: { messageId: 'm1' } }
+
+    for (const body of [
+      'not json',
+      JSON.stringify({ Type: 'Forged', Message: JSON.stringify(delivery), Secret: 'content' }),
+      JSON.stringify({ Type: 'SubscriptionConfirmation' })
+    ])
+      await expect(events.take(body)).resolves.toBe(false)
+
+    expect(store.kept[0]?.status).toBe('sent')
+    expect(confirmed).toEqual([])
+    expect(out.warn.mock.calls.map(([fields]) => fields)).toEqual([
+      { reason: 'not-json' },
+      { reason: 'signature' },
+      { reason: 'subscribe-url' }
+    ])
   })
 
   it('confirms a subscription at the address of SNS alone', async () => {
@@ -561,7 +670,9 @@ describe('the parts of the emails over a store', () => {
         out
       )
     ).toBeInstanceOf(NotificationEmails)
-    expect(createEmailEvents(log, out)).toBeInstanceOf(EmailEvents)
+    expect(createEmailEvents(log, out, 'arn:aws:sns:eu-central-1:123456789012:events', clock)).toBeInstanceOf(
+      EmailEvents
+    )
   })
 
   it('make the choices know whether the service sends emails', async () => {

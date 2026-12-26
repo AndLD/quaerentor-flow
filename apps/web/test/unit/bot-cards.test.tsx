@@ -3,7 +3,6 @@ import { BotControls } from '../../src/components/bots/bot-controls'
 import { CopyCard } from '../../src/components/bots/copy-card'
 import { DeleteCard } from '../../src/components/bots/delete-card'
 import { NewBotForm } from '../../src/components/bots/new-bot-form'
-import { RenameCard } from '../../src/components/bots/rename-card'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
 
@@ -192,32 +191,6 @@ describe('the controls of a bot', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Запуск розпочато.')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-  })
-})
-
-describe('the name of a bot', () => {
-  it('is saved by the API and the page reads it again', async () => {
-    const asked = stubApi({ [`PATCH /api/bots/${BOT_ID}`]: () => json({ id: BOT_ID }) })
-    renderIn('en', <RenameCard botId={BOT_ID} name="News" />)
-    expect(screen.getByLabelText('Name')).toHaveValue('News')
-
-    fill('Name', ' Daily ')
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-
-    expect(await screen.findByRole('status')).toHaveTextContent('Saved.')
-    expect(asked).toEqual([{ method: 'PATCH', path: `/api/bots/${BOT_ID}`, body: { name: 'Daily' } }])
-    expect(mockRouter.refresh).toHaveBeenCalledTimes(1)
-  })
-
-  it('must not be empty', () => {
-    const asked = stubApi({})
-    renderIn('uk', <RenameCard botId={BOT_ID} name="News" />)
-
-    fill('Назва', ' ')
-    fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }))
-
-    expect(screen.getByLabelText('Назва')).toHaveAccessibleDescription('Введіть назву до 100 символів.')
-    expect(asked).toEqual([])
   })
 })
 

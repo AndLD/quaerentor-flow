@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
 import type { Clock, Logger } from '@quaerentor/kernel'
-import { USER_KEYS, type UserKeys, UserKeysModule } from '../accounts/index.js'
+import { UserKeysModule } from '../accounts/index.js'
 import { BOT_SECRETS, type BotSecrets, BOTS, type Bots, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, LOGGER } from '../nest/index.js'
@@ -46,7 +46,7 @@ export class WritingPostsModule {}
         clock: Clock,
         log: Logger,
         requests: DataRequests,
-        headers: BotSecrets,
+        secrets: BotSecrets,
         sources: BotSources,
         topics: TopicGate
       ) =>
@@ -57,7 +57,7 @@ export class WritingPostsModule {}
           new GeminiModels(settings, log, clock),
           new PrismaItemStore(database, clock),
           new PrismaWrittenPostRepository(database),
-          { requests, headers, searchOf: sources.searchOf.bind(sources) },
+          { requests, secrets, searchOf: sources.searchOf.bind(sources) },
           new PrismaFixedItemRecords(database, clock),
           clock,
           randomUUID,
@@ -82,13 +82,13 @@ export class WritingPostsModule {}
       provide: POST_REWRITER,
       useFactory: (
         bots: Bots,
-        keys: UserKeys,
+        keys: RunKeys,
         database: Database,
         settings: GeminiSettings,
         clock: Clock,
         log: Logger,
         requests: DataRequests,
-        headers: BotSecrets,
+        secrets: BotSecrets,
         sources: BotSources
       ) =>
         new RewritePosts(
@@ -97,12 +97,12 @@ export class WritingPostsModule {}
           new GeminiModels(settings, log, clock),
           new PrismaItemStore(database, clock),
           new PrismaWrittenPostRepository(database),
-          { requests, headers, searchOf: sources.searchOf.bind(sources) },
+          { requests, secrets, searchOf: sources.searchOf.bind(sources) },
           new PrismaFixedItemRecords(database, clock),
           clock,
           log
         ),
-      inject: [BOTS, USER_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
+      inject: [BOTS, RUN_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
     },
     WritingStageConsumer
   ],

@@ -7,6 +7,7 @@ import {
   isDateFormat,
   pathStepsOf,
   valueAtPath,
+  withRequestVariables,
   withVariables
 } from '../../../../src/writing/domain/fixed-item-values.js'
 import { HighlightKind } from '../../../../src/writing/domain/post-writing.js'
@@ -149,5 +150,18 @@ describe('the variables of a fixed item in the time zone of the bot', () => {
     expect(withVariables('{date:dd.MM}', new Date('2026-11-01T04:00:00Z'), NEW_YORK)).toBe('01.11')
     expect(withVariables('{date:dd.MM}', new Date('2026-11-02T04:59:00Z'), NEW_YORK)).toBe('01.11')
     expect(withVariables('{date:dd.MM}', new Date('2026-11-02T05:00:00Z'), NEW_YORK)).toBe('02.11')
+  })
+})
+
+describe('the variables of a data request (I-196)', () => {
+  it('replace dates and secrets in one pass, encode both as asked, and leave a name with no value as written', () => {
+    const text = 'a/{secret:KEY}/{date:yyyyMMdd}/{secret:NONE}/{date:dd}'
+    const secrets = { KEY: 'k y&{secret:OTHER}', OTHER: 'x' }
+    expect(withRequestVariables(text, LATE_EVENING, 'Europe/Kyiv', secrets)).toBe(
+      'a/k y&{secret:OTHER}/20261205/{secret:NONE}/05'
+    )
+    expect(withRequestVariables(text, LATE_EVENING, 'Europe/Kyiv', secrets, encodeURIComponent)).toBe(
+      'a/k%20y%26%7Bsecret%3AOTHER%7D/20261205/{secret:NONE}/05'
+    )
   })
 })

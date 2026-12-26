@@ -21,6 +21,9 @@ export const OPTIONAL = Object.freeze([
   'COGNITO_ADMIN_ACCESS_KEY_ID',
   'COGNITO_ADMIN_SECRET_ACCESS_KEY',
   'COGNITO_DOMAIN',
+  'EMAIL_EVENTS_SECRET',
+  'EMAIL_EVENTS_TOPIC_ARN',
+  'EMAIL_FROM',
   'GEMINI_MODEL',
   'GEMINI_FALLBACK_MODEL',
   'LEGAL_CONTACT_EMAIL',
@@ -31,6 +34,10 @@ export const OPTIONAL = Object.freeze([
   'SEARCH_INDEXING',
   'SERVICE_CANDIDATES_CLEANUP_DAYS',
   'SERVICE_CANDIDATES_CLEANUP_ENABLED',
+  'SES_ACCESS_KEY_ID',
+  'SES_CONFIGURATION_SET',
+  'SES_REGION',
+  'SES_SECRET_ACCESS_KEY',
   'SERVICE_TELEGRAM_BOT_NAME',
   'SERVICE_TELEGRAM_BOT_TOKEN',
   'SUPPORT_URL',
@@ -50,7 +57,13 @@ const PASTED = Object.freeze([
   'SERVICE_TELEGRAM_BOT_NAME',
   'SERVICE_TELEGRAM_BOT_TOKEN',
   'COGNITO_ADMIN_ACCESS_KEY_ID',
-  'COGNITO_ADMIN_SECRET_ACCESS_KEY'
+  'COGNITO_ADMIN_SECRET_ACCESS_KEY',
+  'EMAIL_EVENTS_SECRET',
+  'EMAIL_EVENTS_TOPIC_ARN',
+  'EMAIL_FROM',
+  'SES_REGION',
+  'SES_ACCESS_KEY_ID',
+  'SES_SECRET_ACCESS_KEY'
 ])
 
 /**
@@ -84,6 +97,39 @@ export function serviceValues(exampleText, env) {
     throw new Error(
       'COGNITO_ADMIN_ACCESS_KEY_ID is missing: it is set with COGNITO_ADMIN_SECRET_ACCESS_KEY, or neither is'
     )
+  // The emails through SES (16.7): the API refuses to start with a part of them, so the deployment refuses it first, naming the missing one
+  const sends = Boolean(env.EMAIL_FROM && env.SES_REGION)
+  if (env.EMAIL_FROM && !env.SES_REGION)
+    throw new Error('SES_REGION is missing: it is set with EMAIL_FROM, or neither is')
+  if (env.SES_REGION && !env.EMAIL_FROM)
+    throw new Error('EMAIL_FROM is missing: it is set with SES_REGION, or neither is')
+  if (env.EMAIL_FROM && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(env.EMAIL_FROM))
+    throw new Error('EMAIL_FROM is an address, such as no-reply@example.com')
+  if (env.SES_REGION && !/^[a-z]{2}(-[a-z]+)+-\d$/.test(env.SES_REGION))
+    throw new Error('SES_REGION is an AWS region, such as eu-central-1')
+  // The password of an address that SNS posts to: it stands in a URL, so letters, digits, hyphens and underscores, as long as Terraform wants it
+  if (env.EMAIL_EVENTS_SECRET && !/^[A-Za-z0-9_-]{32,}$/.test(env.EMAIL_EVENTS_SECRET))
+    throw new Error('EMAIL_EVENTS_SECRET is at least 32 letters, digits, hyphens or underscores')
+  // The route of SES's events takes only the messages of the service's own topic (I-180): the secret opens it, so it never stands without that topic
+  if (env.EMAIL_EVENTS_SECRET && !env.EMAIL_EVENTS_TOPIC_ARN)
+    throw new Error('EMAIL_EVENTS_TOPIC_ARN is missing: it is set with EMAIL_EVENTS_SECRET, or neither is')
+  if (env.EMAIL_EVENTS_TOPIC_ARN && !env.EMAIL_EVENTS_SECRET)
+    throw new Error('EMAIL_EVENTS_SECRET is missing: it is set with EMAIL_EVENTS_TOPIC_ARN, or neither is')
+  if (env.EMAIL_EVENTS_TOPIC_ARN) {
+    const region = /^arn:aws(?:-cn)?:sns:([a-z]{2}(?:-[a-z]+)+-\d):\d{12}:[A-Za-z0-9_-]{1,256}$/.exec(
+      env.EMAIL_EVENTS_TOPIC_ARN
+    )?.[1]
+    if (region === undefined)
+      throw new Error('EMAIL_EVENTS_TOPIC_ARN is an SNS topic ARN, such as arn:aws:sns:eu-central-1:123456789012:name')
+    if (env.SES_REGION && region !== env.SES_REGION)
+      throw new Error('EMAIL_EVENTS_TOPIC_ARN is in the region of SES_REGION')
+  }
+  if (env.SES_ACCESS_KEY_ID && !env.SES_SECRET_ACCESS_KEY)
+    throw new Error('SES_SECRET_ACCESS_KEY is missing: it is set with SES_ACCESS_KEY_ID, or neither is')
+  if (env.SES_SECRET_ACCESS_KEY && !env.SES_ACCESS_KEY_ID)
+    throw new Error('SES_ACCESS_KEY_ID is missing: it is set with SES_SECRET_ACCESS_KEY, or neither is')
+  if ((env.SES_CONFIGURATION_SET || env.SES_ACCESS_KEY_ID) && !sends)
+    throw new Error('SES_CONFIGURATION_SET and the key of SES are set with EMAIL_FROM and SES_REGION, or not at all')
   if (env.CERTIFICATE_TRIAL && env.CERTIFICATE_TRIAL !== 'on') throw new Error('CERTIFICATE_TRIAL is on or not set')
   // The web server refuses to start with an address that is not https, so the deployment refuses it first
   if (env.SUPPORT_URL && !/^https:\/\/[^\s/]+\S*$/.test(env.SUPPORT_URL))
@@ -108,9 +154,9 @@ export function serviceValues(exampleText, env) {
   if (env.SERVICE_CANDIDATES_CLEANUP_DAYS && !/^[1-9][0-9]{0,5}$/.test(env.SERVICE_CANDIDATES_CLEANUP_DAYS))
     throw new Error('SERVICE_CANDIDATES_CLEANUP_DAYS is a whole number of days, such as 30')
   const values = names.filter((name) => env[name]).map((name) => `${CLEANUP[name] ?? name}=${env[name]}\n`)
-  // With the pool's address the API turns the sign-in with Google on, and needs the site's own address, which the pool sends it back to:
-  // derived from the domain, so that no second value can disagree with it
-  if (env.COGNITO_DOMAIN) values.push(`SITE_URL=https://${env.SITE_DOMAIN}\n`)
+  // With the pool's address the API turns the sign-in with Google on, and needs the site's own address, which the pool sends it back to; the links of
+  // the emails begin with it too (16.7): derived from the domain, so that no second value can disagree with it
+  if (env.COGNITO_DOMAIN || sends) values.push(`SITE_URL=https://${env.SITE_DOMAIN}\n`)
   // The website's address for the search engines, derived from the domain like SITE_URL: only a deployment that is on for them has it
   if (env.SEARCH_INDEXING === 'on') values.push(`SITE_ORIGIN=https://${env.SITE_DOMAIN}\n`)
   return values.join('')

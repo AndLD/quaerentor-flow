@@ -18,10 +18,16 @@ export const AUDIT_ACTION = {
   DeletionCancel: 'deletion.cancel',
   UserLimits: 'user.limits',
   UserTestMode: 'user.test_mode',
+  UserServiceKeys: 'user.service_keys',
   UserApplyLimitPreset: 'user.apply_limit_preset',
   LimitPresetCreate: 'limit_preset.create',
   LimitPresetUpdate: 'limit_preset.update',
   LimitPresetDelete: 'limit_preset.delete',
+  UserTagCreate: 'user_tag.create',
+  UserTagUpdate: 'user_tag.update',
+  UserTagDelete: 'user_tag.delete',
+  UserTagPut: 'user.tag_put',
+  UserTagTake: 'user.tag_take',
   SignupSwitches: 'signup.switches',
   WaitlistApprove: 'waitlist.approve',
   WaitlistRemove: 'waitlist.remove',
@@ -44,6 +50,7 @@ export const AUDIT_ACTION = {
   SiteTexts: 'site_content.texts',
   SiteQuestions: 'site_content.questions',
   SiteTestimonials: 'site_content.testimonials',
+  SiteSamples: 'site_content.samples',
   SitePhoto: 'site_content.photo',
   MaintenanceStart: 'maintenance.start',
   MaintenanceEnd: 'maintenance.end',
@@ -59,7 +66,19 @@ export const AUDIT_ACTION = {
   OutletFeedRemove: 'outlet.feed_remove',
   OutletFeedSearch: 'outlet.feed_search',
   LibraryReview: 'library.review',
-  LibraryEntryEdit: 'library.entry_edit'
+  LibraryEntryEdit: 'library.entry_edit',
+  BotsLibraryBlock: 'bots_library.block',
+  BotsLibraryUnblock: 'bots_library.unblock',
+  BotsLibraryPromote: 'bots_library.promote',
+  BotsLibraryUnpromote: 'bots_library.unpromote',
+  BotsLibraryLanding: 'bots_library.landing',
+  BotsLibraryUnlanding: 'bots_library.unlanding',
+  BotsLibraryApprove: 'bots_library.approve',
+  BotsLibraryReject: 'bots_library.reject',
+  /** An admin changed the rules of the review before the bots library (task 25.10). */
+  BotsLibraryReviewRules: 'bots_library.review_rules',
+  PublishRightTake: 'user.publish_right_take',
+  PublishRightGive: 'user.publish_right_give'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -79,10 +98,13 @@ export const AUDIT_TARGET = {
   ServiceKey: 'service_key',
   TestMode: 'test_mode',
   LimitPreset: 'limit_preset',
+  UserTag: 'user_tag',
   Content: 'content',
   Maintenance: 'maintenance',
   Domain: 'domain',
   Defaults: 'defaults',
+  /** The settings of the review before the bots library (task 25.10), which no one id names. */
+  BotsLibrary: 'bots_library',
   Legal: 'legal',
   Outlet: 'outlet',
   LibraryEntry: 'library_entry'

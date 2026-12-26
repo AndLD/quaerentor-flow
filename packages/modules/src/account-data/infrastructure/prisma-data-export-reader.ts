@@ -1,6 +1,8 @@
+import { storedSourcesOf } from '../../bot-versions/index.js'
 import { DATA_EXPORT_FORMAT, type DataExport, UNLIMITED } from '@quaerentor/contracts'
 import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
+import type { BotProfile } from '../../generated/prisma/client.js'
 import type { DataExportReader } from '../application/data-export-reader.js'
 import { LONG_TRANSACTION } from './long-transaction.js'
 
@@ -23,6 +25,26 @@ const ownParams = (kind: string, params: Record<string, string | number>): Recor
   kind.startsWith('admin.')
     ? Object.fromEntries(Object.entries(params).filter(([name]) => !OTHERS_IDS.includes(name)))
     : params
+
+/** A bot's public profile as the export gives it: what the user set and what they were told of; the pictures only as a yes or no, and no rule of the review. */
+const exportedProfile = (botId: string, profile: BotProfile): NonNullable<DataExport['botProfiles']>[number] => ({
+  botId,
+  published: profile.published,
+  publishedAt: isoOrNull(profile.publishedAt),
+  anonymous: profile.anonymous,
+  description: profile.description,
+  hasImage: profile.imageKey !== null,
+  hasCoverImage: profile.coverImageKey !== null,
+  coverColor: profile.coverColor,
+  blockedAt: isoOrNull(profile.blockedAt),
+  blockedReason: profile.blockedReason,
+  promoted: profile.promotedOrder !== null,
+  onLandingPage: profile.landingOrder !== null,
+  review: profile.review,
+  reviewReason: profile.reviewReason,
+  reviewAskedAt: isoOrNull(profile.reviewAskedAt),
+  reviewedAt: isoOrNull(profile.reviewedAt)
+})
 
 /**
  * Reads what a user's export holds, from the tables of every module, in one repeatable-read transaction so that the file is one moment of
@@ -51,12 +73,21 @@ export class PrismaDataExportReader implements DataExportReader {
               select: { createdAt: true, refused: true, kind: true, topic: true, reportedAt: true }
             },
             testClosure: { select: { closedAt: true } },
+            serviceKeyUser: { select: { enabledAt: true } },
             legalAcceptances: {
               orderBy: [{ acceptedAt: 'asc' }, { document: 'asc' }, { id: 'asc' }],
               select: ACCEPTED_LEGAL_COLUMNS
             },
+            userTags: { select: { createdAt: true, tag: { select: { title: true, colour: true } } } },
             setupMarks: { orderBy: [{ at: 'asc' }, { step: 'asc' }], select: { step: true, at: true } },
             setupReminders: { orderBy: [{ at: 'asc' }, { kind: 'asc' }], select: { kind: true, at: true } },
+            botLikes: { orderBy: [{ createdAt: 'asc' }, { botId: 'asc' }], select: { botId: true, createdAt: true } },
+            botCopies: {
+              orderBy: [{ createdAt: 'asc' }, { copyBotId: 'asc' }],
+              select: { copyBotId: true, sourceBotId: true, createdAt: true }
+            },
+            mayPublish: true,
+            publishDeniedReason: true,
             email: true,
             name: true,
             avatarKey: true,
@@ -77,8 +108,10 @@ export class PrismaDataExportReader implements DataExportReader {
           include: {
             versions: { orderBy: { version: 'asc' } },
             draft: true,
+            profile: true,
             secrets: { select: { destinationId: true, ...SECRET_TRACE }, orderBy: { destinationId: 'asc' } },
             requestSecrets: { select: { name: true, ...SECRET_TRACE }, orderBy: { name: 'asc' } },
+            apiKeys: { select: { provider: true, ...SECRET_TRACE }, orderBy: { provider: 'asc' } },
             runs: {
               orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
               include: { runCandidates: { orderBy: { position: 'asc' } } }
@@ -143,6 +176,28 @@ export class PrismaDataExportReader implements DataExportReader {
           }),
           ...(user.legalAcceptances.length > 0 && { legalAcceptances: acceptedLegalOf(user.legalAcceptances) }),
           ...(user.testClosure && { testModeClosedAt: iso(user.testClosure.closedAt) }),
+          ...(user.serviceKeyUser && { serviceKeysSince: iso(user.serviceKeyUser.enabledAt) }),
+          // What the admins noted of the person: it is data about them, though they never read it in the cabinet
+          ...(user.userTags.length > 0 && {
+            userTags: user.userTags
+              .map(({ createdAt, tag }) => ({ title: tag.title, colour: tag.colour, putAt: iso(createdAt) }))
+              .sort((a, b) => a.title.localeCompare(b.title))
+          }),
+          // What the bots library keeps (task 25.9): the profiles, the likes, the copies and the right to publish; no picture, no name of another's bot
+          ...(bots.some(({ profile }) => profile !== null) && {
+            botProfiles: bots.flatMap(({ id, profile }) => (profile === null ? [] : [exportedProfile(id, profile)]))
+          }),
+          ...(user.botLikes.length > 0 && {
+            botLikes: user.botLikes.map(({ botId, createdAt }) => ({ botId, likedAt: iso(createdAt) }))
+          }),
+          ...(user.botCopies.length > 0 && {
+            botCopies: user.botCopies.map(({ copyBotId, sourceBotId, createdAt }) => ({
+              botId: copyBotId,
+              sourceBotId,
+              copiedAt: iso(createdAt)
+            }))
+          }),
+          ...(!user.mayPublish && { publishRightTaken: { reason: user.publishDeniedReason } }),
           ...(user.setupMarks.length > 0 && {
             setupSteps: user.setupMarks.map(({ step, at }) => ({ step, reachedAt: iso(at) }))
           }),
@@ -187,10 +242,13 @@ export class PrismaDataExportReader implements DataExportReader {
             createdAt: iso(bot.createdAt),
             updatedAt: iso(bot.updatedAt),
             deletedAt: isoOrNull(bot.deletedAt),
-            versions: bot.versions.map(({ version, createdAt, configuration }) => ({
+            versions: bot.versions.map(({ version, createdAt, configuration, author, sources, changes }) => ({
               version,
               createdAt: iso(createdAt),
-              configuration: configuration
+              configuration: configuration,
+              author,
+              sources: storedSourcesOf(sources),
+              changes
             })),
             ...(bot.draft && {
               draft: {
@@ -208,6 +266,11 @@ export class PrismaDataExportReader implements DataExportReader {
             })),
             requestSecrets: bot.requestSecrets.map(({ createdAt, updatedAt, ...secret }) => ({
               ...secret,
+              createdAt: iso(createdAt),
+              updatedAt: iso(updatedAt)
+            })),
+            apiKeys: bot.apiKeys.map(({ createdAt, updatedAt, ...key }) => ({
+              ...key,
               createdAt: iso(createdAt),
               updatedAt: iso(updatedAt)
             })),

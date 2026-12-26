@@ -1,6 +1,12 @@
 'use client'
 
-import { type AdminUserDetail, limitOverrideSchema, UNLIMITED, userTestModeSchema } from '@quaerentor/contracts'
+import {
+  type AdminUserDetail,
+  limitOverrideSchema,
+  UNLIMITED,
+  userServiceKeysSchema,
+  userTestModeSchema
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -9,7 +15,10 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { bodyOf, fieldsOf, LimitFields } from '@/components/admin/limit-fields'
 import { LimitPresetsCard } from '@/components/admin/limit-presets-card'
+import { PublishRightCard } from '@/components/admin/publish-right-card'
+import { UserLibraryReviewCard } from '@/components/admin/user-library-review-card'
 import { UserSecurityCard } from '@/components/admin/user-security-card'
+import { UserTagsCard } from '@/components/admin/user-tags-card'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { z } from 'zod'
@@ -21,6 +30,10 @@ export interface UserRights {
   readonly manage: boolean
   readonly limits: boolean
   readonly security: boolean
+  /** May take a user's right to publish to the bots library, and give it back (task 25.7). */
+  readonly library: boolean
+  /** May read the review of the bots library, and so which value of it holds for this user (task 25.10). */
+  readonly libraryView: boolean
 }
 
 /** A user's page: who they are, their bots and usage, the block, and the limits an admin raised for them. */
@@ -53,6 +66,13 @@ export function UserPanel({
           {user.admin && <span>{t('admin')}</span>}
         </p>
       </SettingsCard>
+      <UserTagsCard
+        detail={detail}
+        canManage={rights.manage}
+        onChanged={(tags) => {
+          setDetail((current) => ({ ...current, user: { ...current.user, tags } }))
+        }}
+      />
       <SettingsCard title={t('bots')}>
         {bots.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('noBots')}</p>
@@ -109,7 +129,16 @@ export function UserPanel({
       </SettingsCard>
       <AccessCard detail={detail} canManage={rights.manage} onChanged={setDetail} />
       {rights.security && <UserSecurityCard user={user} />}
+      <PublishRightCard
+        detail={detail}
+        canManage={rights.library}
+        onChanged={(publishRight) => {
+          setDetail((current) => ({ ...current, publishRight }))
+        }}
+      />
+      {rights.libraryView && <UserLibraryReviewCard userId={user.id} />}
       <TestModeCard detail={detail} canChange={rights.limits} onChanged={setDetail} />
+      <ServiceKeysCard detail={detail} canChange={rights.limits} onChanged={setDetail} />
       {rights.limits && (
         <LimitsCard
           // What a preset sets shows in the fields: they start again from the limits that were raised
@@ -266,6 +295,53 @@ function TestModeCard({
           onClick={() => void change.run({ closed: !closed })}
         >
           <PendingLabel pending={change.pending} label={t(closed ? 'reopen' : 'close')} pendingLabel={t('working')} />
+        </Button>
+      )}
+      <FormFailure failure={change.failure} />
+    </SettingsCard>
+  )
+}
+
+/**
+ * Whether the user's bots work on the service's keys and not on their own (task 13.21), with the hint of the countries: a hint to the admin
+ * and no bar, so the switch works whatever it says.
+ */
+function ServiceKeysCard({
+  detail,
+  canChange,
+  onChanged
+}: {
+  detail: AdminUserDetail
+  canChange: boolean
+  onChanged: (detail: AdminUserDetail) => void
+}): JSX.Element {
+  const t = useTranslations('AdminUsers.serviceKeys')
+  const [api] = useState(() => createApiClient())
+  const { on, regionHint } = detail.serviceKeys
+  const change = useApiForm({
+    schema: userServiceKeysSchema,
+    send: (body) =>
+      api.PUT('/admin/users/{userId}/service-keys', { params: { path: { userId: detail.user.id } }, body }),
+    onSuccess: (_body, changed) => {
+      onChanged(changed)
+    }
+  })
+  return (
+    <SettingsCard title={t('title')} lead={t('lead')}>
+      <p className="text-sm">{t(on ? 'on' : 'off')}</p>
+      {regionHint && (
+        <p role="note" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
+          {t('regionHint')}
+        </p>
+      )}
+      {canChange && (
+        <Button
+          variant="outline"
+          className="h-auto w-fit max-w-full whitespace-normal py-2 text-left"
+          disabled={change.pending}
+          onClick={() => void change.run({ on: !on })}
+        >
+          <PendingLabel pending={change.pending} label={t(on ? 'switchOff' : 'switchOn')} pendingLabel={t('working')} />
         </Button>
       )}
       <FormFailure failure={change.failure} />

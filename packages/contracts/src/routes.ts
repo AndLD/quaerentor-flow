@@ -11,6 +11,7 @@ import {
   roleSchema
 } from './access/access.js'
 import { auditListSchema, auditSearchSchema } from './access/audit.js'
+import { automaticSourcesSchema } from './bots/bot-version.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
 import { signInMethodsSchema } from './accounts/federation.js'
 import {
@@ -61,6 +62,7 @@ import {
   siteChangeSchema,
   siteContentSchema,
   siteQuestionsSchema,
+  siteSamplesSchema,
   siteTestimonialsSchema,
   siteWordsSchema
 } from './site/texts.js'
@@ -79,6 +81,7 @@ import {
   apiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
+  botsWithOwnKeysSchema,
   destinationTokenSchema,
   destinationTokenStatusSchema
 } from './bots/secrets.js'
@@ -111,6 +114,7 @@ import { plansSchema, usageSchema } from './plans/limits.js'
 import {
   adminUserDetailSchema,
   adminUserLimitsSchema,
+  userServiceKeysSchema,
   userTestModeSchema,
   adminUserListSchema,
   limitOverrideSchema,
@@ -148,6 +152,17 @@ import {
   editLibraryEntrySchema,
   reviewLibraryEntrySchema
 } from './admin/library.js'
+import {
+  adminBotsLibraryListSchema,
+  approveLibraryBotSchema,
+  rejectLibraryBotSchema,
+  adminBotsLibrarySearchSchema,
+  adminLibraryBotSchema,
+  libraryPlaceSchema,
+  libraryReasonSchema,
+  publishRightSchema
+} from './admin/bots-library.js'
+import { reviewDecisionSchema, reviewSettingsSchema, saveReviewSettingsSchema } from './admin/bots-library-review.js'
 import {
   adminBotSourcesSchema,
   adminOutletListSchema,
@@ -187,10 +202,23 @@ import {
   limitPresetSchema,
   saveLimitPresetSchema
 } from './admin/limit-presets.js'
+import {
+  saveUserTagSchema,
+  userTagDeletedSchema,
+  userTagListSchema,
+  userTagSchema,
+  userTagsOfUserSchema
+} from './admin/user-tags.js'
 import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
 import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
-import { addBotSourceSchema, botSourceListSchema, librarySchema, removeBotSourceSchema } from './library/bot-sources.js'
+import {
+  addBotSourceSchema,
+  botSourceListSchema,
+  librarySchema,
+  markBotSourceSchema,
+  removeBotSourceSchema
+} from './library/bot-sources.js'
 import {
   publishReviewSchema,
   queuedSchema,
@@ -212,6 +240,20 @@ import {
 } from './notifications/emails.js'
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
+import {
+  botLikeSchema,
+  botProfileSchema,
+  myLikesQuestionSchema,
+  myLikesSchema,
+  publicBotRunsSchema,
+  copiedBotSchema,
+  copyCheckSchema,
+  copyPublicBotSchema,
+  publicBotSchema,
+  tagSuggestionsSchema,
+  updateBotProfileSchema
+} from './bots-library/bots-library.js'
+import { libraryLandingSchema, libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -321,6 +363,15 @@ export const API_ROUTES = {
     summary:
       'Replaces the testimonials of the landing page; null brings back the file the web app ships with, and a photo that no testimonial keeps any more is deleted; content.manage',
     body: siteTestimonialsSchema,
+    response: siteChangeSchema
+  },
+  saveSiteSamples: {
+    method: 'put',
+    path: '/admin/site-content/samples',
+    operationId: 'saveSiteSamples',
+    summary:
+      "Sets which of the landing page's samples written by hand (news, prices, tickets) are hidden, all of them if wanted; an empty list shows them all; content.manage",
+    body: siteSamplesSchema,
     response: siteChangeSchema
   },
   uploadSitePhoto: {
@@ -984,6 +1035,14 @@ export const API_ROUTES = {
       "What a bot takes from the library: the feeds of its configuration and the sites of its set; 404 for another user's bot",
     response: botSourceListSchema
   },
+  listAutomaticSources: {
+    method: 'get',
+    path: '/bots/{botId}/sources/automatic',
+    operationId: 'listAutomaticSources',
+    summary:
+      "The newest versions of a bot that the service made by itself because its runs found sites, or lost them with an erased run, each with the sites and the run that found them; 404 for another user's bot (I-202)",
+    response: automaticSourcesSchema
+  },
   listDraftSources: {
     method: 'get',
     path: '/bots/{botId}/draft/sources',
@@ -1008,6 +1067,24 @@ export const API_ROUTES = {
     summary:
       "Takes a source from the draft of a bot, which is made when the bot has none; a feed leaves in the draft, a site from the bot's set at once",
     body: removeBotSourceSchema,
+    response: botSourceListSchema
+  },
+  markDraftSource: {
+    method: 'post',
+    path: '/bots/{botId}/draft/sources/marks',
+    operationId: 'markDraftSource',
+    summary:
+      'Switches the mark "Private" of a source of the draft of a bot on or off (I-197); the mark is the bot\'s own, not a part of the draft; errors as markBotSource',
+    body: markBotSourceSchema,
+    response: botSourceListSchema
+  },
+  markBotSource: {
+    method: 'post',
+    path: '/bots/{botId}/sources/marks',
+    operationId: 'markBotSource',
+    summary:
+      'Switches the mark "Private" of a source of a bot on or off, on a public bot too (I-197): a private source is not on the public page, not copied and not counted, and the bot reads it as before; one that the user added joins the library again when it is switched off, anonymously and for a review; 404 for another user\'s bot or a source it does not take',
+    body: markBotSourceSchema,
     response: botSourceListSchema
   },
   addBotSource: {
@@ -1103,17 +1180,25 @@ export const API_ROUTES = {
     method: 'get',
     path: '/bots/{botId}/request-secrets',
     operationId: 'listRequestSecrets',
-    summary: "Lists the secret headers saved for a bot's data requests, their masked hints only",
+    summary: "Lists the secrets saved for a bot's data requests by name, their masked hints only",
     response: requestSecretListSchema
   },
   setRequestSecret: {
     method: 'put',
-    path: '/bots/{botId}/request-secrets',
+    path: '/bots/{botId}/request-secrets/{name}',
     operationId: 'setRequestSecret',
     summary:
-      "Keeps a secret header of a bot's data request encrypted and answers its hint only; the saved bot names the header; 503 when secrets cannot be kept",
+      "Keeps the value of a secret of a bot's data requests encrypted under its name, which a request writes as {secret:NAME}, and answers its hint only; 409 request_secret_limit, 503 when secrets cannot be kept (I-196)",
     body: requestSecretSchema,
     response: requestSecretStatusSchema
+  },
+  deleteRequestSecret: {
+    method: 'delete',
+    path: '/bots/{botId}/request-secrets/{name}',
+    operationId: 'deleteRequestSecret',
+    summary:
+      "Takes away the value of a secret of a bot's data requests; 409 request_secret_in_use, naming the requests, while one of them uses the name (I-196)",
+    response: deletedSchema
   },
   testFixedItem: {
     method: 'post',
@@ -1231,6 +1316,37 @@ export const API_ROUTES = {
     path: '/account/keys/{provider}',
     operationId: 'deleteApiKey',
     summary: "Deletes the signed-in user's key of a provider",
+    response: deletedSchema
+  },
+  listBotsWithOwnKeys: {
+    method: 'get',
+    path: '/account/keys/bots',
+    operationId: 'listBotsWithOwnKeys',
+    summary: "The signed-in user's bots that have a key of their own, and for which providers (I-188)",
+    response: botsWithOwnKeysSchema
+  },
+  listBotApiKeys: {
+    method: 'get',
+    path: '/bots/{botId}/keys',
+    operationId: 'listBotApiKeys',
+    summary:
+      "A bot's own keys of the search and the model, by their hints; 404 for a bot that is not the user's (I-188)",
+    response: apiKeyListSchema
+  },
+  setBotApiKey: {
+    method: 'put',
+    path: '/bots/{botId}/keys/{provider}',
+    operationId: 'setBotApiKey',
+    summary:
+      "Checks a bot's own key of a provider with it and keeps it encrypted; answers its hint and state only; 422 secret_refused, 503 provider_unavailable (I-188)",
+    body: apiKeySchema,
+    response: apiKeyStatusSchema
+  },
+  deleteBotApiKey: {
+    method: 'delete',
+    path: '/bots/{botId}/keys/{provider}',
+    operationId: 'deleteBotApiKey',
+    summary: "Deletes a bot's own key of a provider, so that its runs use the account's (I-188)",
     response: deletedSchema
   },
   getOwnAccess: {
@@ -1361,6 +1477,15 @@ export const API_ROUTES = {
     operationId: 'setUserTestMode',
     summary: 'Closes the test mode for a user, or opens it again; users.limits; 404',
     body: userTestModeSchema,
+    response: adminUserDetailSchema
+  },
+  setUserServiceKeys: {
+    method: 'put',
+    path: '/admin/users/{userId}/service-keys',
+    operationId: 'setUserServiceKeys',
+    summary:
+      "Puts a user's bots on the service's keys, or back on the user's own (the keys they saved stay and are not used, and the country no longer stops their test runs); users.limits; the audit log keeps whether the countries' hint was shown; 404",
+    body: userServiceKeysSchema,
     response: adminUserDetailSchema
   },
   signOutUserEverywhere: {
@@ -1555,6 +1680,140 @@ export const API_ROUTES = {
     body: editLibraryEntrySchema,
     response: adminLibraryEntrySchema
   },
+  searchAdminBotsLibrary: {
+    method: 'post',
+    path: '/admin/bots-library/search',
+    operationId: 'searchAdminBotsLibrary',
+    summary:
+      'The bots of the bots library for the admins, not the library of sources: the bots that were published, blocked, promoted or marked for the landing page, with their owners (also of the anonymous ones), tags, likes, copies and people who copied, searched, filtered, sorted and in pages of 20, and the figures of the library; bots_library.view or bots_library.manage',
+    body: adminBotsLibrarySearchSchema,
+    response: adminBotsLibraryListSchema
+  },
+  getLibraryReviewSettings: {
+    method: 'get',
+    path: '/admin/bots-library/review-settings',
+    operationId: 'getLibraryReviewSettings',
+    summary:
+      'The settings of the review before a bot is in the bots library: the value for the users without a paid plan, the one for those with a paid plan and the rules by tags in their order, with the tags to choose from; all off by default; bots_library.view or bots_library.manage',
+    response: reviewSettingsSchema
+  },
+  saveLibraryReviewSettings: {
+    method: 'put',
+    path: '/admin/bots-library/review-settings',
+    operationId: 'saveLibraryReviewSettings',
+    summary:
+      'Saves all the settings of the review at once, the rules in the order given (the first that fits a user holds, above the two values by plan); a change touches no bot that is public and none that waits; bots_library.manage; 409 review_settings_stale when another admin saved since the page read them (basedOn), 409 review_rule_tag_missing for a tag that is not there, 422 for a rule with no tag',
+    body: saveReviewSettingsSchema,
+    response: reviewSettingsSchema
+  },
+  getUserLibraryReview: {
+    method: 'get',
+    path: '/admin/users/{userId}/bots-library-review',
+    operationId: 'getUserLibraryReview',
+    summary:
+      'Which value of the review before the bots library holds for a user now, and by which rule, from their plan and their tags; bots_library.view or bots_library.manage; 404',
+    response: reviewDecisionSchema
+  },
+  previewLibraryBot: {
+    method: 'get',
+    path: '/admin/bots-library/{botId}/preview',
+    operationId: 'previewLibraryBot',
+    summary:
+      'A bot that its user published as everyone would read it in the bots library, built by the same code as the public view from the snapshot that waits for a review (else the public one), also when the first publishing was rejected, so that an admin reads what they approve; bots_library.view or bots_library.manage; 404',
+    response: publicBotSchema
+  },
+  previewLibraryBotRuns: {
+    method: 'get',
+    path: '/admin/bots-library/{botId}/preview/runs',
+    operationId: 'previewLibraryBotRuns',
+    summary:
+      'The last runs of a bot that its user published, as everyone would read them on its page, cleaned the same way, for the admin who reviews it; bots_library.view or bots_library.manage; 404',
+    response: publicBotRunsSchema
+  },
+  approveLibraryBot: {
+    method: 'post',
+    path: '/admin/bots-library/{botId}/approve',
+    operationId: 'approveLibraryBot',
+    summary:
+      'Approves a bot that waits (or was rejected), or an update that waits: it is public at once and its user is told; on an approved bot whose snapshot was updated since with no review it only marks it looked at; the body says what the admin read (snapshotId of the bot and decidedAt of its review), and a decision on another snapshot, or after another decision, is refused; bots_library.manage; 404; 409 review_not_waiting for a bot that was not asked to wait, 409 review_stale for a bot changed since it was read',
+    body: approveLibraryBotSchema,
+    response: adminLibraryBotSchema
+  },
+  rejectLibraryBot: {
+    method: 'post',
+    path: '/admin/bots-library/{botId}/reject',
+    operationId: 'rejectLibraryBot',
+    summary:
+      'Rejects what waits (a first publishing, or an update, which leaves the public snapshot public), with a reason that its user is told and may answer by changing the bot and asking again; the body says what the admin read as approveLibraryBot does; a bot rejected already stays so; bots_library.manage; 404; 409 review_not_waiting for a bot that does not wait, 409 review_stale for a snapshot or a decision other than the one read',
+    body: rejectLibraryBotSchema,
+    response: adminLibraryBotSchema
+  },
+  blockLibraryBot: {
+    method: 'put',
+    path: '/admin/bots-library/{botId}/block',
+    operationId: 'blockLibraryBot',
+    summary:
+      'Blocks a bot that has a public profile, with a reason: it leaves the bots library at once, its runs go on, and its owner is told why; a bot blocked already stays so and nobody is told again; bots_library.manage; 404',
+    body: libraryReasonSchema,
+    response: adminLibraryBotSchema
+  },
+  unblockLibraryBot: {
+    method: 'delete',
+    path: '/admin/bots-library/{botId}/block',
+    operationId: 'unblockLibraryBot',
+    summary:
+      'Ends the block of a bot: it returns to the library if its user published it and nothing else keeps it away, and its owner is told; bots_library.manage; 404',
+    response: adminLibraryBotSchema
+  },
+  promoteLibraryBot: {
+    method: 'put',
+    path: '/admin/bots-library/{botId}/promotion',
+    operationId: 'promoteLibraryBot',
+    summary:
+      'Promotes a bot to a place among the promoted, which stand first in the library, the lowest place first; a place may be given twice; bots_library.manage; 404',
+    body: libraryPlaceSchema,
+    response: adminLibraryBotSchema
+  },
+  unpromoteLibraryBot: {
+    method: 'delete',
+    path: '/admin/bots-library/{botId}/promotion',
+    operationId: 'unpromoteLibraryBot',
+    summary: 'Takes a bot out of the promoted; bots_library.manage; 404',
+    response: adminLibraryBotSchema
+  },
+  markLibraryBotForLanding: {
+    method: 'put',
+    path: '/admin/bots-library/{botId}/landing',
+    operationId: 'markLibraryBotForLanding',
+    summary:
+      'Marks a bot for the landing page at a place, the lowest place first; the landing page shows it only while it is public; bots_library.manage; 404',
+    body: libraryPlaceSchema,
+    response: adminLibraryBotSchema
+  },
+  unmarkLibraryBotForLanding: {
+    method: 'delete',
+    path: '/admin/bots-library/{botId}/landing',
+    operationId: 'unmarkLibraryBotForLanding',
+    summary: 'Takes the mark for the landing page from a bot; bots_library.manage; 404',
+    response: adminLibraryBotSchema
+  },
+  takePublishRight: {
+    method: 'put',
+    path: '/admin/users/{userId}/publish-right',
+    operationId: 'takePublishRight',
+    summary:
+      "Takes a user's right to publish bots to the bots library, with a reason: all their public bots are hidden at once and the switch of their cabinet is refused; the user is told why; a right taken already stays so and nobody is told again; bots_library.manage; 404",
+    body: libraryReasonSchema,
+    response: publishRightSchema
+  },
+  givePublishRight: {
+    method: 'delete',
+    path: '/admin/users/{userId}/publish-right',
+    operationId: 'givePublishRight',
+    summary:
+      "Gives a user's right to publish back: their bots that were published return to the library, and the user is told; bots_library.manage; 404",
+    response: publishRightSchema
+  },
   searchAdminOutlets: {
     method: 'post',
     path: '/admin/outlets/search',
@@ -1717,6 +1976,52 @@ export const API_ROUTES = {
     body: applyLimitPresetSchema,
     response: adminUserLimitsSchema
   },
+  listUserTags: {
+    method: 'get',
+    path: '/admin/user-tags',
+    operationId: 'listUserTags',
+    summary: 'The tags the admins put on users, by title, each with how many users hold it; users.view',
+    response: userTagListSchema
+  },
+  createUserTag: {
+    method: 'post',
+    path: '/admin/user-tags',
+    operationId: 'createUserTag',
+    summary:
+      'Makes a tag of users: a title, which no other tag has in any case, and a colour of the fixed list; users.manage; 409 user_tag_title_taken',
+    body: saveUserTagSchema,
+    response: userTagSchema
+  },
+  updateUserTag: {
+    method: 'put',
+    path: '/admin/user-tags/{tagId}',
+    operationId: 'updateUserTag',
+    summary:
+      'Renames or recolours a tag of users, which stays on its users; users.manage; 404; 409 user_tag_title_taken',
+    body: saveUserTagSchema,
+    response: userTagSchema
+  },
+  deleteUserTag: {
+    method: 'delete',
+    path: '/admin/user-tags/{tagId}',
+    operationId: 'deleteUserTag',
+    summary: 'Deletes a tag of users and takes it from every user who held it, who stay; users.manage; 404',
+    response: userTagDeletedSchema
+  },
+  putUserTag: {
+    method: 'put',
+    path: '/admin/users/{userId}/tags/{tagId}',
+    operationId: 'putUserTag',
+    summary: 'Puts a tag on a user, once; the user is not told and does not see it; users.manage; 404',
+    response: userTagsOfUserSchema
+  },
+  takeUserTag: {
+    method: 'delete',
+    path: '/admin/users/{userId}/tags/{tagId}',
+    operationId: 'takeUserTag',
+    summary: 'Takes a tag from a user; users.manage; 404',
+    response: userTagsOfUserSchema
+  },
   readDashboard: {
     method: 'get',
     path: '/admin/dashboard',
@@ -1877,5 +2182,161 @@ export const API_ROUTES = {
       'Moves a bot of any user to a runner group, which takes its runs from then on; runs in flight keep theirs; runners.manage; 404',
     body: runnerGroupChangeSchema,
     response: runnerGroupChangedSchema
+  },
+  getBotProfile: {
+    method: 'get',
+    path: '/bots/{botId}/profile',
+    operationId: 'getBotProfile',
+    summary:
+      'The public profile of a bot of the signed-in user for the bots library: published or not, anonymous or not, the description, what the admins set and whether everyone sees the bot now; 404 for a bot of another user',
+    response: botProfileSchema
+  },
+  updateBotProfile: {
+    method: 'put',
+    path: '/bots/{botId}/profile',
+    operationId: 'updateBotProfile',
+    summary:
+      'Changes the public profile of a bot of the signed-in user, and publishes it to the bots library or takes it out; 403 publish_refused when an admin blocked the bot or took the right to publish, 422 author_name_missing when the user has no name and the bot is not anonymous; 404',
+    body: updateBotProfileSchema,
+    response: botProfileSchema
+  },
+  updateBotInLibrary: {
+    method: 'post',
+    path: '/bots/{botId}/profile/snapshot',
+    operationId: 'updateBotInLibrary',
+    summary:
+      'Updates the bot in the bots library (I-199): the snapshot that everyone reads is replaced by the bot as it is saved now, or, where an admin reads updates first, a new one waits and the public one stays public until it is approved; only one waits at a time, so 409 update_waiting while an update or a first publishing waits for an admin (I-211); 404; 409 bot_not_published for a bot that is not in the library, 403 publish_refused as updateBotProfile',
+    response: botProfileSchema
+  },
+  takeBackBotUpdate: {
+    method: 'delete',
+    path: '/bots/{botId}/profile/snapshot',
+    operationId: 'takeBackBotUpdate',
+    summary:
+      "Takes back the update of a public bot that waits for an admin (I-211): only that snapshot is deleted, and the public one, the likes, the history, the places and the changes in the bot stay; the button of the update is free again, the bot leaves the admins' list, and an admin who has the update open is refused with review_stale; 409 no_update_waiting when none waits (a first publishing is taken back by switching the bot out of the library); 404",
+    response: botProfileSchema
+  },
+  getPublicBot: {
+    method: 'get',
+    path: '/bots-library/bots/{botId}',
+    operationId: 'getPublicBot',
+    summary:
+      'A bot of the bots library as everyone reads it, open to everyone and never cached: only what may be shown of its settings, its author unless it is anonymous; 404 for a bot that is not public, whoever asks; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
+    response: publicBotSchema
+  },
+  getPublicBotRuns: {
+    method: 'get',
+    path: '/bots-library/bots/{botId}/runs',
+    operationId: 'getPublicBotRuns',
+    summary:
+      'The last few runs of a bot of the bots library that published a post, the newest first, open to everyone and never cached: the day, the counts and the post cleaned of anything private, never a preview, a test or a post that waits, was discarded or taken down; 404 for a bot that is not public, whoever asks; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
+    response: publicBotRunsSchema
+  },
+  checkPublicBotCopy: {
+    method: 'get',
+    path: '/bots-library/bots/{botId}/copy',
+    operationId: 'checkPublicBotCopy',
+    summary:
+      'What the signed-in user is told before they copy a public bot: whether the copy fits the limits of their plan and which limit it would pass, and whether the bot is their own; 404 for a bot that is not public',
+    response: copyCheckSchema
+  },
+  copyPublicBot: {
+    method: 'post',
+    path: '/bots-library/bots/{botId}/copy',
+    operationId: 'copyPublicBot',
+    summary:
+      "Copies a public bot to the signed-in user: a new bot made of what the public sees of it and nothing else, paused, with no channel and no key, which the plan counts; two presses with the same id make one copy; 403 bot_limit or topic_limit when the plan refuses it, 404 for a bot that is not public, 409 own_bot_copy for the user's own bot",
+    body: copyPublicBotSchema,
+    response: copiedBotSchema
+  },
+  searchPublicBots: {
+    method: 'post',
+    path: '/bots-library/search',
+    operationId: 'searchPublicBots',
+    summary:
+      'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
+    body: librarySearchSchema,
+    response: libraryPageSchema
+  },
+  getLandingBots: {
+    method: 'get',
+    path: '/bots-library/landing',
+    operationId: 'getLandingBots',
+    summary:
+      'The bots that an admin marked for the landing page and that are public now, as cards of the library, by the places the admin gave them (at most six), open to everyone; none for no mark; never cached',
+    response: libraryLandingSchema
+  },
+  previewBot: {
+    method: 'get',
+    path: '/bots/{botId}/profile/preview',
+    operationId: 'previewBot',
+    summary:
+      'A bot of the signed-in user as everyone would read it in the bots library, built by the same code as the public view and shown to its owner alone, also before it is published or while it is hidden; 404 for a bot of another user',
+    response: publicBotSchema
+  },
+  previewBotRuns: {
+    method: 'get',
+    path: '/bots/{botId}/profile/preview/runs',
+    operationId: 'previewBotRuns',
+    summary:
+      'The last few runs that published a post of a bot of the signed-in user, as everyone would read them on its page in the bots library, cleaned the same way and shown to its owner alone, also before the bot is published; 404 for a bot of another user',
+    response: publicBotRunsSchema
+  },
+  setBotImage: {
+    method: 'put',
+    path: '/bots/{botId}/profile/images/{slot}',
+    operationId: 'setBotImage',
+    summary:
+      "Keeps a JPEG of at most 64 kB, in base64, as the image or the cover (the slot) of a bot's public profile, and deletes the file it replaces; a cover image takes the place of a cover colour; 422 image_refused, 503 files_unavailable; 404 for a bot of another user or a slot that is none",
+    body: avatarSchema,
+    response: botProfileSchema
+  },
+  removeBotImage: {
+    method: 'delete',
+    path: '/bots/{botId}/profile/images/{slot}',
+    operationId: 'removeBotImage',
+    summary: "Takes the image or the cover (the slot) away from a bot's public profile and deletes its file; 404",
+    response: botProfileSchema
+  },
+  getBotImageFile: {
+    method: 'get',
+    path: '/files/bot-images/{name}',
+    operationId: 'getBotImageFile',
+    summary:
+      "The image or the cover of a bot's public profile, with no sign-in while a public snapshot of its bot shows it (I-194; kept for a minute, `Vary: Cookie`), and otherwise only to its signed-in owner and to an admin who sees the bots library's page (`private, no-store`); 404 for a name that is not `<id>.jpg`, a file that is not there, or a picture that the person may not read (as for a file that does not exist), 503 files_unavailable; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)",
+    response: { file: AVATAR_CONTENT_TYPE }
+  },
+  getTagSuggestions: {
+    method: 'get',
+    path: '/bots-library/tag-suggestions',
+    operationId: 'getTagSuggestions',
+    summary:
+      'The tags that the public bots of other users use, the most used first, for the tags in the settings of a bot; only bots that the one rule of the library shows are counted; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
+    response: tagSuggestionsSchema
+  },
+  likeBot: {
+    method: 'put',
+    path: '/bots-library/bots/{botId}/like',
+    operationId: 'likeBot',
+    summary:
+      "The signed-in user likes a bot of the bots library; once for a user and a bot, so a second press, or two at once, leave one like. Nobody is shown who liked. 404 for a bot that is not public, whoever asks; 409 own_bot_like for the user's own bot, whose like counts for nothing; 429 too_many_attempts when the user asks too often (60 a minute)",
+    response: botLikeSchema
+  },
+  unlikeBot: {
+    method: 'delete',
+    path: '/bots-library/bots/{botId}/like',
+    operationId: 'unlikeBot',
+    summary:
+      'The signed-in user takes their like of a bot of the bots library back, and it is no error to have none; 404 for a bot that is not public, whoever asks; 429 too_many_attempts when the user asks too often (60 a minute)',
+    response: botLikeSchema
+  },
+  getMyLikes: {
+    method: 'post',
+    path: '/bots-library/likes/mine',
+    operationId: 'getMyLikes',
+    summary:
+      'Which of up to 24 bots of the bots library the signed-in user liked, and which are their own; a bot that is not public is in neither list; never cached; 429 too_many_attempts when the user asks too often (240 a minute)',
+    body: myLikesQuestionSchema,
+    response: myLikesSchema
   }
 } as const satisfies Record<string, ApiRoute>

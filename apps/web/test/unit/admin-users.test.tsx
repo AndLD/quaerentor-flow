@@ -62,6 +62,7 @@ const user = (id: string, email: string, rest: Partial<AdminUser> = {}): AdminUs
   access: 'active',
   plan: 'free',
   admin: false,
+  tags: [],
   createdAt: '2026-12-17T10:00:00.000Z',
   ...rest
 })
@@ -92,7 +93,9 @@ const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail
   bots: [{ id: ID, name: 'Energy news', state: 'active', updatedAt: '2026-12-17T10:00:00.000Z' }],
   limits: { usage, override },
   testMode: { closed: false },
-  legalAcceptances: []
+  serviceKeys: { on: false, regionHint: false },
+  legalAcceptances: [],
+  publishRight: { mayPublish: true, reason: null, publishedBots: 0 }
 })
 const params = (userId = OTHER): Promise<{ locale: string; userId: string }> =>
   Promise.resolve({ locale: 'en', userId })
@@ -103,7 +106,10 @@ beforeEach(() => {
     data: { users: [user(ID, 'ann@example.com', { name: 'Ann' })], next: null },
     response: { status: 200 }
   })
-  mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
+  // The page of the users also reads the tags of users, which the page of a user's tags does by the browser
+  mockGet.mockImplementation((path) =>
+    Promise.resolve({ data: path === '/admin/user-tags' ? { tags: [] } : detail(), response: { status: 200 } })
+  )
 })
 
 /** What a page wrote, not what it read: a page with the limits reads the presets of limits at once. */
@@ -140,6 +146,7 @@ describe('the users page', () => {
       'Plan',
       'Signed up',
       'Admin',
+      'Tags',
       'Actions'
     ])
     expect(screen.getByText('Ann')).toBeInTheDocument()
@@ -274,18 +281,18 @@ describe("a user's page", () => {
 
     press('Block')
     press('Cancel')
-    expect(asked).toEqual([])
+    expect(writes(asked)).toEqual([])
     press('Block')
     press('Block bob@example.com now')
     await screen.findByText('This user is blocked.')
     expect(screen.getByText(/paused by the block/)).toBeInTheDocument()
-    expect(asked).toEqual([{ method: 'PUT', path: `/api/admin/users/${OTHER}/block`, body: undefined }])
+    expect(writes(asked)).toEqual([{ method: 'PUT', path: `/api/admin/users/${OTHER}/block`, body: undefined }])
 
     press('Unblock')
     await waitFor(() => {
       expect(screen.queryByText('This user is blocked.')).not.toBeInTheDocument()
     })
-    expect(asked[1]).toMatchObject({ method: 'DELETE' })
+    expect(writes(asked)[1]).toMatchObject({ method: 'DELETE' })
   })
 
   it('has no block for an admin or a user on the waiting list, and tells why', async () => {
@@ -422,6 +429,41 @@ describe("a user's test mode", () => {
 
     expect(screen.getByText('Open to this user.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Close the test mode' })).not.toBeInTheDocument()
+  })
+})
+
+describe("a user's keys (task 13.21)", () => {
+  it('are put on the service’s and back by an admin with users.limits, with the hint of the countries shown and no bar', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    mockGet.mockResolvedValue({
+      data: { ...detail(), serviceKeys: { on: false, regionHint: true } },
+      response: { status: 200 }
+    })
+    let on = false
+    const asked = stubApi({
+      [`PUT /api/admin/users/${OTHER}/service-keys`]: () => {
+        on = !on
+        return json({ ...detail(), serviceKeys: { on, regionHint: true } })
+      }
+    })
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByText(/Gemini’s terms allow only a paid key there/)).toBeInTheDocument()
+    press('Put the bots on the service’s keys')
+    expect(await screen.findByText(/The bots work on the service’s keys\./)).toBeInTheDocument()
+    press('Put the bots on the user’s own keys')
+    expect(await screen.findByText(/The bots work on the user’s own keys/)).toBeInTheDocument()
+    expect(writes(asked).map(({ body }) => body)).toEqual([{ on: true }, { on: false }])
+  })
+
+  it('are only shown to an admin without users.limits, and no hint is shown where the countries do not point', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByText(/The bots work on the user’s own keys/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Put the bots on the service’s keys' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Gemini’s terms allow only a paid key there/)).not.toBeInTheDocument()
   })
 })
 

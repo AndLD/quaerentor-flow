@@ -1841,32 +1841,1007 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** (a), written before the recommendations were read · **Decided by:** orchestrator (seamless)
 - **Why:** the Ukrainian version is the one that counts and nobody gets an empty page; the texts that stand now are in three languages.
 
-### 2026-12-24 09:00 — step 9 ended: partial
+### 2026-12-24 08:56 — step 9 ended: partial
 - **Unit:** I-94
 - **Status:** done, #643 merged (d78f7d80), archived by #646; the option "Leave out media from Russia", off by default. Real Google News with it on: 21 of 100 candidates left out
 - **Deviation:** the option stands on the page of sources in a card of its own; its first spec used up the service's daily budget of test runs in the tests, and was changed
 - **Usage after:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z), read once for the row
 
-### 2026-12-24 09:00 — step 9 ended: done
+### 2026-12-24 08:56 — step 9 ended: done
 - **Unit:** I-91
 - **Status:** done, #644 merged (c4dff462); the website, its emails and its sign-in in Russian, chosen by the person only
 - **Deviation:** the replies of the service's Telegram bots are in Russian too. The worker tried a force-push once; auto mode refused it, and nothing was pushed
 - **Usage after:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z), read once for the row. Step 9 took 7% of the weekly window against 4.5% estimated
 
-### 2026-12-24 09:00 — decision D0: the merges of row 22 checked
+### 2026-12-24 08:56 — decision D0: the merges of row 22 checked
 - The trees of #643 and #644 equal the heads of their branches. The recommendations were read after the picks and change none: a field for Russian in the editor of the legal versions stays a possible follow-up.
 - **Worktrees:** two removed, none kept; 38.5 GB free before, 41.1 GB after.
 
-### 2026-12-24 09:00 — decision D2: I-166 moves to `0.2.8`
+### 2026-12-24 08:56 — decision D2: I-166 moves to `0.2.8`
 - **Why:** its file says it: without the owner's two videos at the cut, the next release. The landing page keeps its picture. It stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md) now.
 
-### 2026-12-24 09:00 — decision D0: wave 22 done; wave 23 started: 10
+### 2026-12-24 08:56 — decision D0: wave 22 done; wave 23 started: 10
 - **Units:** 10
 - **Gate:** 36% and 39% used; GO
 
-### 2026-12-24 09:00 — step 10 started
+### 2026-12-24 08:56 — step 10 started
 - **Unit:** 10
 - **Executor:** cli, the fallback of session: this turn began with the end of a background command, and the app starts sessions only on the owner's message · **Worker:** `flow-6-row-23-cut-0-2-7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Usage before:** 5-hour 36% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z)
 - **The orchestrator's own list of the version, written before the note:** no migration, so the schema is that of `0.2.6`; two optional names, `SERVICE_CANDIDATES_CLEANUP_ENABLED` and `SERVICE_CANDIDATES_CLEANUP_DAYS`, both unset; the web image gives its server the folder of the cache; the API client's types are made while the images are built; Russian for a bot, the website, the emails and the Telegram replies; the option to leave out media from Russia, off for every bot that exists; an ending such as `.ru` among the blocked sites; the reason and the daily cap of the notices of data requests; the admin menu in groups; the function of the user pool changed in the repository only (16.7 applies it); `packages/bot` unchanged. Going back to `0.2.6`: an account or a bot in Russian, a blocked ending and the option are what it may not know.
 - **Wave:** row 23
+
+### 2026-12-24 09:30 — decision D2: I-179 is new and goes to `0.2.8`
+- **Question:** `0.2.7` stores a new field with every bot that is saved, and `0.2.6` refuses it; since the readers of many bots parse all rows in one call, one such bot stops the schedules, the list and the retention of all after going back.
+- **Options:** (a) release, with going forward as the only way once a bot was saved, and mend the readers in `0.2.8`; (b) hold the release and store the field only when it is on, which leaves the same hazard with the first bot in Russian.
+- **Choice:** (a) · **Decided by:** orchestrator (seamless)
+- **Why:** nothing that is stored now is refused by `0.2.7`, the night's backup is of `0.2.6`, and three people use the service. The claim was checked in the code of both versions. I-179 stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md).
+
+### 2026-12-24 09:48 — decision D3: `0.2.7` merged into `main` between two runs of `0.1.1`
+- **Why:** the VM was idle since its run of 07:00, and the next bot of the service runs at 16:00; no run was at work. The VM's log was kept as `~/news-bot-0.2.6.log`. The note [0.2.7](../../migrations/0.2.7.md) was read whole against the orchestrator's own list: one statement wrong (the sample posts are in Russian too) and one missing (the replies of the Telegram bots), both sent back and corrected. The 20 checks of #648 were green on its last commit, 2ca29dce.
+- **Choice:** #648 merged by merge commit (fda9bb49), the tag `v0.2.7` at it, its hook passed at the first try · **Decided by:** orchestrator (seamless)
+- **Checked after:** the deployment passed on its first try (51539272930). The VM runs `0.2.7` with both start lines and no error. The service's clone is at fda9bb49, its five containers are healthy with no error, no migration ran, no maintenance is on. `/api/ready`, the landing page, the terms, the privacy policy, the cookie notice, the documentation, the plans and the sign-in answer in Russian too; a browser in Russian gets the Ukrainian page; the Russian terms say that the Ukrainian version counts; `/social-project` is not found; `robots.txt` disallows everything. The web container keeps its cache and logs no EACCES (I-177); the clean-up of candidates is sent to no one.
+- **Not checked yet:** the service's runs of 16:00 to 21:09 and the run of `0.1.1` at 19:00; the admin menu, the option on a bot and that nobody is asked to accept anything, which need a sign-in (16.9).
+
+### 2026-12-24 09:59 — step 10 ended: done
+- **Unit:** 10
+- **Status:** done, `0.2.7` is on both servers; `main` comes back into `develop` by #649
+- **Deviation:** none; the worker was continued once, for the two places of the note
+- **Usage after:** 5-hour 42% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z). The cut took 6% and less than 1% against 3.4% and 0.7% estimated, the orchestrator's own turns included
+
+### 2026-12-24 09:59 — decision D1: step 11 is prepared before the owner's sitting
+- **Question:** the step stops for the owner's sitting in AWS; may a worker start before it?
+- **Choice:** yes, on everything that needs no sign-in to AWS, as the file of 16.7 asks; it runs no command against AWS, sets nothing, and ends in progress with the sitting written as one list · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 09:59 — decision D0: wave 23 done; wave 24 started: 11
+- **Units:** 11
+- **Gate:** 42% and 39% used; GO
+- **Orchestrator:** its context is at 42%; it hands over at 50%
+
+### 2026-12-24 09:59 — step 11 started
+- **Unit:** 11
+- **Executor:** cli, the fallback of session: this turn began with the end of a background command, and the app starts sessions only on the owner's message · **Worker:** `flow-6-row-24-16.7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 42% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z)
+- **Wave:** row 24
+
+### 2026-12-24 10:39 — decision D2: a release `0.2.8` of its own for the emails and I-179; the Telegram channels move to `0.2.9`
+- **Question:** the pool's codes need no release, but the service's own emails, their events and their settings reach the server only with the release after `0.2.7`, and the acceptance (16.9) looks at those emails.
+- **Options:** (a) the next planned release, `0.2.8`, which holds the Telegram channels and comes after the acceptance; (b) a hotfix of `0.2.7`; (c) a small `0.2.8` from `develop` now, with the code of 16.7 (#650) and I-179, before the owner's sitting is finished, and the channels in `0.2.9`.
+- **Choice:** (c), written before the worker's recommendations were read; its report had already named (a) as its pick · **Decided by:** orchestrator (seamless)
+- **Why:** with (a) the owner would accept emails that are only logged. Every name of the emails is optional, so `0.2.8` changes nothing until the values are set; after AWS's answer the owner sets them and the service's job alone is run again. I-179 comes with it, since it makes going back safe from the next version on. (b) would carry the same code by hand.
+
+### 2026-12-24 10:39 — step 11 ended: partial
+- **Unit:** 11
+- **Status:** #650 merged (efcd4756), its tree equal to its branch: the code of 16.7, its Terraform and the owner's sitting as [one list](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167). It waits for the owner: steps 1 to 6 of the list at any time, 7 to 11 after AWS's answer. Nothing was run against AWS.
+- **Deviation:** none; an Opus reviewer found three blocking points, all mended before the merge
+- **Usage after:** 5-hour 49% (resets 2026-12-24T09:10Z) · weekly 40% (resets 2026-12-29T07:00Z)
+- **The list was read whole by the orchestrator** and corrected in two places: the key of the multi-factor reset is known to the deployment since `0.2.6`, and the values need only the service's own job run again once `0.2.8` is out.
+
+### 2026-12-24 10:39 — decision D2: I-180 is new and goes to `0.2.8`
+- **Why:** the worker recommended to check SNS's signature on the route of the emails' events. The route begins to work with the owner's sitting, so the check comes before it and not after.
+
+### 2026-12-24 10:39 — decision D0: wave 24 started: I-179, I-180
+- **Units:** I-179, I-180
+- **Gate:** 49% and 40% used, the 5-hour window resets at 11:10; the two units are 3 SP, about 9%; GO
+- **Map:** steps 10b and 10c are new, before step 11, which is held for the owner and holds up only step 12
+- **Executor:** cli: this turn began with the end of a background command, and the app starts sessions only on the owner's message
+- **Orchestrator:** its context is at 46%; it hands over at 50%
+
+### 2026-12-24 10:39 — step 10b started
+- **Unit:** I-179
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-24-I-179` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 24
+
+### 2026-12-24 10:39 — step 10b started
+- **Unit:** I-180
+- **Executor:** cli, the fallback of session: see the wave's start · **Worker:** `flow-6-row-24-I-180` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 24
+
+### 2026-12-24 11:53 — step 10b ended: partial
+- **Unit:** I-180
+- **Status:** done at 11:25, #654 merged (286ce95e), its tree equal to its branch, 20 checks green
+- **Deviation:** none
+
+### 2026-12-24 11:53 — step 10b ended: done
+- **Unit:** I-179
+- **Status:** done, #653 merged (77048e5d), its tree equal to its branch, 20 checks green. The unreadable state of a bot was not looked at in a browser: the end-to-end suite cannot store settings that the API refuses.
+- **Deviation:** none. The lint failure of `prisma-run-repository.ts` that the worker names is no defect of `develop`: from the repository's root, as the gates run it, the file passes.
+- **Usage after:** 5-hour 2% (resets 2026-12-24T14:10Z) · weekly 42% (resets 2026-12-29T07:00Z). The weekly window moved by 2% against 0.8% estimated, the orchestrator's own turns and its compaction included; whole percents are coarse here, so it is noted and stops nothing.
+
+### 2026-12-24 11:54 — decision D1: the topic of the emails' events is set by its full ARN, and a secret without it is refused
+- **Question:** I-180: the topic's bare name or its ARN; and may the route run with the secret alone?
+- **Choice:** the ARN, `EMAIL_EVENTS_TOPIC_ARN`; the secret and the topic only together · **Decided by:** the worker, kept by the orchestrator (seamless). The recommendations stood under a line without a heading mark, so they were seen before this pick.
+- **Why:** a topic of the same name in another account of AWS would pass by its name. Production sets neither yet, so nothing breaks. The owner's list names the setting (identity, section 12, steps 7 and 12).
+
+### 2026-12-24 11:54 — decision D1: what a bot that cannot be read does
+- **Question:** I-179: which stored settings are read all the same, and does the alarm tell when the bot can be read again?
+- **Choice:** a field that the version does not know is left out and logged; an unknown value, a missing field or a refused rule leaves the bot out, marked, and told once to the admins. No "ended" message · **Decided by:** the worker, kept by the orchestrator (seamless); its recommendations were seen before this pick, as above
+- **Why:** a default can stand for a field, but nothing can stand for a value. The rule for the next notes is in the [guide of the releases](../../operations/releasing.md).
+
+### 2026-12-24 11:55 — decision D0: wave 24 done; wave 25 started: 10c
+- **Units:** 10c
+- **Gate:** 2% and 42% used; 3.4% and 0.7% estimated; GO
+- **Executor:** cli: the app refused the session, since this turn began with an automated event
+- **Orchestrator:** its context is at 21% after a compaction
+
+### 2026-12-24 11:55 — step 10c started
+- **Unit:** 10c
+- **Executor:** cli, the fallback of session: the app starts sessions only on the owner's own words · **Worker:** `flow-6-row-25-cut` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Usage before:** 5-hour 2% (resets 2026-12-24T14:10Z) · weekly 42% (resets 2026-12-29T07:00Z)
+- **Wave:** row 25
+
+### 2026-12-24 11:58 — decision D3: the cut of `0.2.8` is held
+- **Question:** the owner said that `0.2.8` is not to be cut yet: they will add several findings and feature requests to it.
+- **Choice:** the cut waits until the owner says that the version is complete · **Decided by:** the owner
+- **Done:** the worker of step 10c was stopped three minutes after its start. It had pushed nothing: no release branch, no pull request and no tag on the host. Production stays on `0.2.7`.
+- **Consequence:** steps 7 to 12 of the owner's sitting for the emails (16.7) need `0.2.8` on the server, so they wait with it; steps 1 to 6 do not.
+
+### 2026-12-24 11:58 — step 10c ended: blocked
+- **Unit:** 10c
+- **Status:** ⏸, started again by a new worker once the additions are merged
+
+### 2026-12-24 11:58 — stop: the owner's findings and requests for `0.2.8`
+- **Done:** step 10b (I-179, I-180); nothing runs
+- **Next:** write each finding as an issue and each request as a task or an issue by the procedure `change-plan`, put them into `0.2.8` in the releases file, give them steps and rows before step 10c, start them by waves; cut only at the owner's word
+- **Usage:** 5-hour 2% (resets 2026-12-24T14:10Z) · weekly 42% (resets 2026-12-29T07:00Z), read at 11:54
+
+### 2026-12-24 13:36 — decision D3: the owner's twelve findings and requests go to `0.2.8`
+- **Question:** the owner sent twelve points for the plan and for `0.2.8`; how are they planned, and does the bots library fit a release that was small?
+- **Choice:** all of them are in `0.2.8`, as the owner asked: seven small issues (I-181 to I-187), keys of a bot, a limit of a topic, tags of users and a user on the service's keys (I-188, I-189, 13.20, 13.21), and the public library of bots as phase 25. 63 SP in four rows. They join step 10b, which is open again, so that the cut keeps its id and stands after them; the cut needs them and the owner's word · **Decided by:** the owner; the split by the orchestrator (seamless)
+- **Told to the owner:** the library is 36 of the 63 SP, and the emails and the acceptance wait for the release; it could be `0.2.9` instead.
+
+### 2026-12-24 13:36 — decision D2: what the twelve points left open
+- **Keys of a bot (I-188):** by provider, the bot's own first and else the account's; an own key that fails does not fall back. The page does not tell users to make several accounts for free keys, since Google's terms forbid getting around an API's limits: the owner decides whether it should.
+- **The service's keys for a user (13.21):** a part of the caps stays for the test runs, and the rule of the countries of record 0013 holds.
+- **The bots library:** the choices are in the [log of phase 25](../phases/phase-25-bots-library/log.md).
+- **"Roll down … by default" (I-187)** is read as folded, since the queues and the weeks are always open today.
+- **Decided by:** orchestrator (seamless); the owner may change any of them
+
+### 2026-12-24 13:36 — decision D0: the map has four new rows, 25 to 28
+- **Rows:** 25: I-181, I-182, I-183, I-184, I-186, 25.1 · 26: I-188, I-189, 13.20, 25.2, 25.3, 25.4 · 27: I-185, I-187, 13.21, 25.5, 25.6, 25.7 · 28: 25.8, 25.9; the cut (10c) moved to row 29
+
+### 2026-12-24 13:37 — stop: the owner's word before wave 25
+- **Done:** the owner's twelve points are planned in `0.2.8` (#657); no worker was started and none runs
+- **Next, at the owner's word:** read the usage, gate and start row 25 (I-181, I-182, I-183, I-184, I-186, 25.1), each unit with a worker of its own from `origin/develop`; the cut (10c) stays held until the owner says that `0.2.8` is complete
+- **Asked of the owner:** whether the bots library stays in `0.2.8`; whether the keys' advice may speak of several accounts (I-188); at which step the sign-up failed (I-183)
+- **Usage:** 5-hour 9% (resets 2026-12-24T14:10Z) · weekly 43% (resets 2026-12-29T07:00Z)
+- **Orchestrator:** its context is at 52%, over the limit of 50%: a new orchestrator, or this one after a compaction, goes on from this entry
+
+### 2026-12-24 14:03 — decision D3: the owner's answers on the twelve points
+- **The release:** everything stays in `0.2.8`. With waves the owner prefers a few big releases to many small ones, since a cut costs more than it gives.
+- **Keys of a bot (I-188):** an own key that fails does not fall back, as planned. The page hints that keys may come from several accounts: it says so as a fact, beside the provider's terms, and promises no free quota; the wording is in the issue.
+- **The service's keys for a user (13.21):** the country is a hint to the admin and not a bar, and with the switch on it no longer stops that user's test runs. It changes record 0013, where the owner had refused both.
+- **The bots library:** the author is named by default, anonymous by choice; the links; the review before publishing, off by default (25.10, 3 SP, row 28). In the [log of phase 25](../phases/phase-25-bots-library/log.md).
+- **The dashboard (I-187):** folded, as read.
+- **Decided by:** the owner. Step 10b has 66 SP left in four rows; wave 25 still waits for the owner's word
+
+### 2026-12-24 14:10 — decision D3: the review of public bots goes by plan and by tags
+- **Choice:** a value for unpaid users, one for paid users, and rules by tags above both; 25.10 grows to 5 SP and needs 13.20, which its row follows already. Step 10b has 68 SP left; wave 25 still waits for the owner's word · **Decided by:** the owner; which rule holds when several fit, by the orchestrator (the [log of phase 25](../phases/phase-25-bots-library/log.md))
+
+### 2026-12-24 14:14 — decision D2: two hidden prerequisites of phase 25 are out of their rows
+- **Question:** the owner asked whether the map is right. The check passed, but it reads the `Needs` alone, and two tasks leaned on work of their own row in their text.
+- **Choice:** 25.7 shows the likes and the copies that 25.5 and 25.6 of its row make: 25.1 now makes their tables and the reader of the counts. 25.9 looks over the whole phase, so it needs 25.8 and 25.10 too and has row 29 alone; the cut is row 30 · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 14:16 — handoff: the orchestrator's context is over its limit and the owner compacts it
+- **State:** production runs `0.2.7`; `0.2.8` is planned (#657, #659, #660, #661) and nothing of its rows 25 to 29 is started; no worker runs, no pull request of the flow is open but this one
+- **Decisions:** those of this day above: the cut of `0.2.8` held, its twelve points, the owner's answers, the review by plan and by tags, the two rows changed
+- **Next step:** at the owner's word, read the usage, run `npm run --silent flow-waves -- 6` with its gate, and start row 25 (I-181, I-182, I-183, I-184, I-186, 25.1), as sessions of the app when the turn began with the owner's own message, else by the command line
+- **Waiting for:** the owner's word to start row 25, and a later one that `0.2.8` is complete
+- **Read first:** the part on `0.2.8` in the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+
+### 2026-12-24 14:25 — step 2b ended: done
+- **Unit:** 2b
+- **Status:** done, closed by the owner: I-119 since `0.2.3`; the copy of the bot (16.10) posted to its test chat on 2026-12-23 by a test post, and its item limit is 300 since today
+- **Deviation:** the owner skipped the look at the real channel three days after the copy, and a test post stands for "Run now"; the [log of 16.10](../phases/phase-16-service-hosting/16.10.log.md) says what that leaves unproven. The orchestrator had missed the test post of 2026-12-23 until the owner asked.
+
+### 2026-12-24 14:35 — decision D3: two more points of the owner in `0.2.8`
+- **Choice:** a picker of emoji for the icons of a bot's template (I-190, 3 SP) and the bot renamed in its title instead of a form (I-191, 2 SP), in `0.2.8` as the owner asked · **Decided by:** the owner
+- **Map:** both need nothing and join row 28, beside 25.8 and 25.10, since rows 25 to 27 hold six units already. Step 10b has 73 SP left; row 25 still waits for the owner's word
+- **By the orchestrator:** the picker is on the emoji of a fixed item too; on a touch screen the pencil is always seen, since nothing hovers there
+
+### 2026-12-24 14:46 — running
+- **Session:** local_1f8387fa-68de-4985-be73-fa9eb858de39, the same orchestrator after a compaction, its context at 22%
+- **Mode:** seamless · **Steps:** by waves, from row 25
+- **The owner's word:** "Continue flow 6", after "Okay, start wave 25": rows 25 to 29 run; the cut of `0.2.8` (10c) still waits for a word of its own
+- **Usage before:** 5-hour 15% (resets 2026-12-24T14:10:00Z) · weekly 44% (resets 2026-12-29T07:00:00Z)
+
+### 2026-12-24 14:46 — decision D0: wave 25 started: I-181, I-182, I-183, I-184, I-186, 25.1
+- **Units:** I-181, I-182, I-183, I-184, I-186, 25.1 (14 SP)
+- **Gate:** 25% of the 5-hour window and 4% of the weekly in all; GO, all six fit
+- **Asked of the workers beyond their files:** an Opus review for I-183 and 25.1; the one migration of the row is 25.1's
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-181
+- **Executor:** session · **Worker:** `local_0cf66e68-9688-424d-9a28-9bde4d21cf4b` (f6-r25-i-181) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-182
+- **Executor:** session · **Worker:** `local_de7edc64-9da1-4129-90a0-b396d2488a8b` (f6-r25-i-182) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-183
+- **Executor:** session · **Worker:** `local_0a56ed09-4a30-4d30-bb31-6a93ab6327da` (f6-r25-i-183) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-184
+- **Executor:** session · **Worker:** `local_d9b71939-338d-406c-b77f-7013c798ae8e` (f6-r25-i-184) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** I-186
+- **Executor:** session · **Worker:** `local_c88f449e-40f1-485f-abe2-32a898701ac1` (f6-r25-i-186) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 14:46 — step 10b started
+- **Unit:** 25.1
+- **Executor:** session · **Worker:** `local_455d567c-e729-45b5-989f-fd5a3c46f7ab` (f6-r25-25-1) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25
+
+### 2026-12-24 16:42 — decision D3: faster checks of the pull requests in `0.2.8`, before the next waves
+- **Choice:** the checks of a pull request take about 20 minutes, set by the end-to-end specs of the website; I-192 (5 SP) splits them and the rehearsal of the deployment, with no test dropped · **Decided by:** the owner ("Add to 0.2.8 and place it before future waves")
+- **Map:** it joins row 25, which has units done and so takes a seventh, and row 26 waits for it; nothing else in the row changes the CI. Step 10b is 81 SP
+
+### 2026-12-24 16:42 — step 10b started
+- **Unit:** I-192
+- **Executor:** session · **Worker:** `local_6b779c3c-2ffb-4f1d-a280-50e2ae714a93` (f6-r25-i-192) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 25 · **Usage before:** 5-hour 3% (resets 2026-12-24T19:10:00Z) · weekly 49% (resets 2026-12-29T07:00:00Z)
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** I-184
+- **Status:** done, #669 (1d5583b2) merged, its tree equal to its branch, the required checks green
+- **Deviation:** the worker did not look at the page by eye
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** I-181
+- **Status:** done, #670 (d0043875) merged, its tree equal to its branch, the required checks green
+- **Deviation:** none; Umami's real script was not called, so the first page views are looked at after the cut
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** 25.1
+- **Status:** done, #671 (bf4e8d01) merged, its tree equal to its branch, the required checks green
+- **Deviation:** no limit of requests on the new open route, since no open route of the API or the proxy has one; its Opus review had 9 findings, all handled
+
+### 2026-12-24 16:42 — step 10b ended: partial
+- **Unit:** I-182
+- **Status:** done, #666 (8f629b49) merged, its tree equal to its branch, the required checks green
+- **Deviation:** none; an override of the two texts by an admin would hide the new words in its language
+
+### 2026-12-24 16:42 — decision D2: what the public view of a bot shows, and the way back to `0.2.7`
+- **Read before the pick:** the worker's recommendations, which came in one note with its decisions
+- **Sources:** only those an admin approved, and a feed only while the live settings read it: taken, since the public list errs to the side of showing less (D1)
+- **A site added to a draft shows before the draft is published,** since a site of the set has no draft mark: taken, as only approved sources are shown and none is private (D1)
+- **Going back:** every bot saved by `0.2.8` holds `tags`, even empty, and `0.2.7` refuses each, which stops all schedules and the retention. The note of `0.2.8` gives the way back (the field taken out of the versions and the drafts); in the handoff file, for the cut (D2)
+- **Not taken now:** one limit of requests for all open routes, at the proxy · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 17:37 — step 10b ended: partial
+- **Unit:** I-183
+- **Status:** done, #667 (a0739559) merged at 17:05, its tree equal to its branch. The likely cause: a second sign-up of an email that still waits for its code is refused as taken and the first password holds, which the page did not say; now it does. Not provable on the real pool
+- **Deviation:** a button that shows the new password, by the worker's own idea; an Opus review with one medium finding, mended
+- **Open:** a sign-up that was never confirmed stays in the pool for ever, so a stranger can still sign up first with another person's email, as before; to be decided with the owner
+
+### 2026-12-24 17:37 — step 10b ended: partial
+- **Unit:** I-186
+- **Status:** done, #665 (9a5f0863) merged at 17:25, its tree equal to its branch
+- **Deviation:** auto mode refused the worker the auto-merge; the owner approved the merge by name, and the orchestrator turned it on
+
+### 2026-12-24 17:53 — decision D3: "Support us" goes to Ko-fi, and the payments of `0.3.0` stay as planned
+- **Choice:** `SUPPORT_URL` is `https://ko-fi.com/quaerentor`, which answers Q23; the owner put it into their file of production's values, and the orchestrator set the variable of the environment `production` at 17:52. The link shows from the next deployment, the cut of `0.2.8`
+- **Payments:** the owner registers no business for now and builds and uses the payments of phase 17 as planned; the tax side was told to them and is theirs · **Decided by:** the owner
+
+### 2026-12-24 18:15 — decision D3: "Support us" stays hidden
+- **Choice:** the owner changed their mind after the entry above: the variable `SUPPORT_URL` is taken out of the environment `production`; no deployment ran while it was set, so the link was never shown. The Ko-fi page is kept for later · **Decided by:** the owner
+
+### 2026-12-24 18:51 — step 10b ended: partial
+- **Unit:** I-192
+- **Status:** done, #673 (8ca57d10) merged at 18:38, its tree equal to its branch, the required checks green. A full run of a pull request takes 9 min 5 s, before about 17; the push to `develop` after a merge runs no second one
+- **Found:** the API and the runner ignored the stop signal, so each deployment waited 10 s for each and killed it; now they end in about a second. In the handoff file, for the note of `0.2.8`
+- **Decision D1:** the check `verify` stays skipped on a push to `develop` and is not made to pass at once: the ruleset reads the run of the pull request · **Decided by:** orchestrator; the worker's advice, seen before the pick, is the same
+- **Left:** in one rehearsal of five the runner still took longer than its time to stop, not explained; looked at if it shows on production
+
+### 2026-12-24 18:51 — decision D0: wave 25 done; wave 26 next
+- **Usage after:** 5-hour 21% (resets 2026-12-24T19:10:00Z) · weekly 51% (resets 2026-12-29T07:00:00Z); the wave used 7% of the week
+- **Worktrees:** 7 removed, none kept, 31.8 GB free before and 40.7 after; the branch of I-186 is kept here, since git does not see it as merged
+
+### 2026-12-24 18:51 — decision D0: wave 26 started: 13.20, 25.2, 25.3, 25.4
+- **Units:** I-188, I-189, 13.20, 25.2, 25.3, 25.4; the first two are not started yet
+- **Gate:** GO, 6 of 6 fit: 46.8% of the 5-hour window and 6.8% of the week in all
+- **Executor:** the app refused all six sessions, since the turn did not begin with a message of the owner; the command line is the fallback by the owner's rule of 2026-12-19. Auto mode then refused two of the six starts on the command line (I-188 and I-189, as undermining oversight) and let four run; the two are not tried another way and wait for the owner's message
+- **Shared by 25.2, 25.3 and 25.4:** the library is at `/bots-library` and a bot at `/bots-library/<botId>`; 25.3 makes `BotCard`, 25.4 makes `PublicBotView`, and the preview of 25.2 uses both
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 13.20
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-13-20` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 25.2
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-2` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 25.3
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-3` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:51 — step 10b started
+- **Unit:** 25.4
+- **Executor:** cli, the fallback of session: the app refused the start on this turn · **Worker:** `f6-r26-25-4` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:55 — step 10b started
+- **Unit:** I-188
+- **Executor:** session, started on the owner's message ("Yes, start I-188 and I-189 as app sessions") · **Worker:** `local_fbb69066-11f2-4243-95cb-f8042e9c2429` (f6-r26-i-188) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 18:55 — step 10b started
+- **Unit:** I-189
+- **Executor:** session, started on the owner's message ("Yes, start I-188 and I-189 as app sessions") · **Worker:** `local_13a0f954-aaf4-4ed1-9f36-2edab44ccae7` (f6-r26-i-189) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 26
+
+### 2026-12-24 20:20 — step 10b ended: partial
+- **Unit:** 25.2
+- **Status:** done but for the preview, #678 (5f85797d) merged, its tree equal to its branch, the required checks green
+- **Deviation:** the preview of the card and of the page is left out as the brief said, since neither component was on `develop`; its route `GET /bots/{id}/profile/preview` is built and tested. No page was looked at in a browser. The worker once pointed git's hooks at nothing to commit, was refused, and made the commit again with the hooks
+- **Usage:** 5-hour 85% (resets 2026-12-24T19:10:00Z) · weekly 59%
+
+### 2026-12-24 20:20 — decision D1: the preview of 25.2 goes to the worker of 25.5
+- **Choice:** 25.5 is the smallest unit of row 27 and works on the same card and page; it adds the preview and the link "See it in the library" to the bot's profile in the cabinet · **Decided by:** orchestrator; the worker's advice had no name for it
+- **For the note of `0.2.8`:** the pictures of the bots need `FILES_*` set on production; without it the page offers the colours only
+
+### 2026-12-24 20:32 — step 10b ended: partial
+- **Unit:** 13.20
+- **Status:** done, #675 (d18a696d) merged, its tree equal to its branch, the required checks green
+- **Deviation:** no Opus review, since it adds no permission and changes no guard; accepted, the routes use `users.view` and `users.manage` (D1). The filter by several tags lists the users who hold all of them, the worker's reading (D1, taken)
+- **For 25.10:** the port `USER_TAG_READER` (`tagsOf`, `all`) in `packages/modules/src/user-tags`
+- **Seen:** the machine's load reached 60 to 80 with six workers, and the push hook's integration tests ran out of their 30 s of setting up
+
+### 2026-12-24 21:03 — step 10b ended: partial
+- **Unit:** I-189
+- **Status:** done, #680 (b3cbfc52) merged, its tree equal to its branch, the required checks green
+- **Deviation:** the pull request was opened after the first working push and not as a draft claim
+- **For the note of `0.2.8`:** a topic's limit is stored only when set, so `0.2.7` refuses only the bots that have one; the SQL of the way back is in the issue's log and was never run on a copy
+
+### 2026-12-24 21:15 — step 10b ended: partial
+- **Unit:** I-188
+- **Status:** done, #679 (4b9200b8) merged, its tree equal to its branch, the required checks green; its Opus review found no leak and no fallback, and its four findings of weight are mended
+- **Deviation:** the pages were not looked at by eye; the handing over of a bot is only specified, with its keys deleted, and is not built
+- **For the note of `0.2.8`:** after going back to `0.2.7` a bot with keys of its own runs silently on the account's keys; its keys stay for the return, but `0.2.7` does not rotate them, so the old private key is kept until `0.2.8` has rotated `bot_api_keys`
+- **For 13.21:** the source is added in `chooseKey` and `KEY_SOURCE`
+
+### 2026-12-24 21:32 — step 10b ended: partial
+- **Unit:** 25.3
+- **Status:** done, #681 (4e31342f) merged, its tree equal to its branch, the required checks green; the claim #677 is closed as replaced by it, its branch kept
+- **Decisions D1,** all read with the worker's report: the last run is a finished one by the schedule or by hand and not a skipped one, the same two lists of the kernel for 25.4; the library opens by likes, then the newest; a search finds a tag by the whole of it or by one of its words · **Decided by:** orchestrator, as the worker did
+- **Known limits, accepted:** a search sorts in memory, enough for a few thousand public bots; a bot from `0.1.0` has no language until it is saved, and is not public before that
+- **For the cut:** the migration `20270101000000_bots_library_search` makes the extension `pg_trgm`, so it is checked first that production's database lets its user make it
+
+### 2026-12-24 21:56 — step 10b ended: partial
+- **Unit:** 25.4
+- **Status:** done, #676 (590307e7) merged at 21:54, its tree equal to its branch, the required checks green with the other five units in; its Opus review had 11 points, handled or said in its log
+- **Deviation:** the page was read in a browser at 375 px in English only
+
+### 2026-12-24 21:56 — decision D2: what the last runs of a public bot show
+- **Read before the pick:** the worker's report, which gives its decisions
+- **Taken:** a run is shown by its day and not by its time, against the words of the task, since a time could tie the bots of an anonymous author together; the posts are shown as a channel got them, those of a private channel and those sent before the publishing too, since the owner of the bot chooses to publish it · **Condition:** the page that publishes a bot says so before the first publishing; 25.5, which adds the preview there, makes sure of the words
+- **Seen again by the owner** in the digest at the cut · **Decided by:** orchestrator (seamless)
+
+### 2026-12-24 21:56 — decision D0: wave 26 done; wave 27 next
+- **Usage after:** 5-hour 4% (resets 2026-12-25T00:10:00Z) · weekly 61% (resets 2026-12-29T07:00:00Z); the wave used 10% of the week and about 65% to 75% of a 5-hour window
+- **Worktrees:** 6 removed, none kept, 36.3 GB free; the test servers that the worker of 25.4 left were stopped by their ids first
+- **Gate of row 27:** GO, 6 of 6 fit (30.6% of the 5-hour window, 4.5% of the week in all)
+- **Machine:** six workers at once brought its load to 60 to 80, and pushes ran out of time and were made again
+
+### 2026-12-24 22:49 — decision D0: wave 27 started: I-185, I-187, 13.21, 25.5, 25.6, 25.7
+- **Units:** I-185, I-187, 13.21, 25.5, 25.6, 25.7, all as sessions, on the owner's message ("Start wave 27")
+- **Gate:** GO, 6 of 6 fit: 30.6% of the 5-hour window and 4.5% of the week in all · **Usage before:** 5-hour 5% (resets 2026-12-25T00:10:00Z) · weekly 61% (resets 2026-12-29T07:00:00Z)
+- **New in the briefs:** a worker reads the machine's load before a push and waits while it is above 25, for up to 10 minutes; it stops the test servers it started
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** I-185
+- **Executor:** session · **Worker:** `local_434f61c8-9d7b-4a31-afd6-187ac6306743` (f6-r27-i-185) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** I-187
+- **Executor:** session · **Worker:** `local_935869b1-872a-447c-9124-688f0e89bf62` (f6-r27-i-187) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 13.21
+- **Executor:** session · **Worker:** `local_64c0da37-703a-4aee-9763-f20d34644b64` (f6-r27-13-21) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 25.5
+- **Executor:** session · **Worker:** `local_7f2105dc-037d-4805-8e74-d43a30d2931b` (f6-r27-25-5) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 25.6
+- **Executor:** session · **Worker:** `local_b4153b93-53ca-4f66-b945-3f5d62577ca0` (f6-r27-25-6) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 22:49 — step 10b started
+- **Unit:** 25.7
+- **Executor:** session · **Worker:** `local_79e69b9e-1ee1-43b3-ab5b-c1242ece1641` (f6-r27-25-7) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 27
+
+### 2026-12-24 23:49 — step 10b ended: partial
+- **Unit:** I-185
+- **Status:** done, #683 (130370e9) merged, its tree equal to its branch, the required checks green; the page was looked at at 360 px and on the desktop
+- **Deviation:** none; a shared part `Fold` is made, since the ones there cannot be opened by the page
+
+### 2026-12-24 23:49 — decision D0: the sessions of rows 28 and 29 are prepared, on hold
+- **Why:** the owner said "After current wave completed. Do not ask for my approve, run next waves on your own", and the app starts sessions only on a turn that a message of the owner began. So the five were started on that turn, and each does nothing until the orchestrator's message that starts with "Go:"
+- **Held:** I-190 `local_22c85fe8-8270-4199-b3e1-507ebbeab577` · I-191 `local_0bd33bf0-362b-43c9-9c78-2e7e4e7d7837` · 25.8 `local_1158df81-1f3d-42f0-b353-0affa893755e` · 25.10 `local_4d3b22a9-f2c1-47b8-9b43-5e97a1c1cfbe` (row 28) · 25.9 `local_51eec17f-20bb-4ee2-91cd-a6858331acb0` (row 29)
+- **Then:** each row starts by the message, after its gate, when every unit of the row before is done; the flow stops before row 30, since the cut of `0.2.8` still waits for the owner's word that the release is complete
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** I-187
+- **Status:** done, #687 (bcb88840) merged at 00:06, its tree equal to its branch, the required checks green; looked at at 360 px and on the desktop in English and Ukrainian
+- **Deviation:** the column of runners was left out of the table of queues, since it made the page wider than a phone; the folded line names the queues that nothing takes
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** 25.7
+- **Status:** done, #685 (a4ae04d8) merged at 00:30, its tree equal to its branch, the required checks green; an Opus review had 7 points, 6 fixed, the seventh (a NUL character in a text field may give a 500) is of the whole repository
+- **Taken (D1, the worker's):** the right to publish on a user's page needs `bots_library.manage` and not `users.manage`; an owner is told of a block, its end and the right taken or given back, and not of a promotion or a mark
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** 25.6
+- **Status:** done, #686 (9b7f8efe) merged at 00:50, its tree equal to its branch, the required checks green; looked at at 360 px and on the desktop in the three languages
+
+### 2026-12-25 06:05 — decision D2: what a copy of a public bot leaves out, and a bot that does not fit the plan
+- **Read before the pick:** the worker's report and its recommendations came in one notice, so the pick was not made blind
+- **Taken:** a copy has no template of the post, since a template lives in a destination and the task gives the copy no destination; a bot that does not fit the plan is refused with the reason before the press, as the task says ("what does not fit is said before the copy is made"), and is not cut
+- **The worker's argument:** a user of the free plan (1 bot, 2 topics) can copy few bots. Dropping topics helps only one who has no bot yet, and the copy would be another bot than the page showed; so it is not added now
+- **Seen again by the owner** in the digest at the cut · **Decided by:** orchestrator (seamless)
+
+### 2026-12-25 06:05 — step 10b ended: partial
+- **Unit:** 13.21
+- **Status:** done, #684 (4f3bbfef) merged at 01:23, its tree equal to its branch, the required checks green; an Opus review found no leak and no fallback to a user's key, its four important points fixed
+- **Taken (D1, the worker's):** 30% of each service key's cap is kept for the test runs, and an admin may change it
+- **Deviation:** its migration's stamp is older than that of 25.7, which merged first; the names were given so, and a deployment applies both
+
+### 2026-12-25 06:05 — decision D0: the Mac slept from about 01:30 to 06:00
+- **Why:** its battery was empty; the owner plugged it in and said "Continue flow 6 where left of"
+- **State:** no work was lost. 25.5 goes on in its session: one part of the end-to-end tests is red on #688, and its worker has the fix under way
+
+### 2026-12-25 06:22 — step 10b ended: partial
+- **Unit:** 25.5
+- **Status:** done, #688 (84aedd18) merged at 06:21, its tree equal to its branch, the required checks green; the card, the page and the preview were looked at at 360 px and on the desktop in the three languages
+- **Taken (D1, the worker's):** a like of one's own bot is refused; 60 presses and 240 questions a minute for a user, counted in the memory of the API's process, so a restart forgets them
+- **Not verified:** the way back to the thumb through a real sign-in form
+
+### 2026-12-25 06:22 — decision D0: wave 27 done; wave 28 next
+- **Usage after:** 5-hour 5% (resets 2026-12-25T09:00:00Z) · weekly 72% (resets 2026-12-29T07:00:00Z); the wave used 11% of the week
+- **Worktrees:** 5 removed, none kept, 34.7 GB free; that of 25.5 is cleared after this record
+
+### 2026-12-25 06:23 — decision D0: wave 28 started: I-190, I-191, 25.8, 25.10
+- **Units:** I-190, I-191, 25.8, 25.10, the sessions held since 2026-12-24, released by a message, on the owner's word ("Do not ask for my approve, run next waves on your own")
+- **Gate:** GO, 4 of 4 fit: 28.1% of the 5-hour window and 4.1% of the week in all, with the safety factor · **Usage before:** 5-hour 5% (resets 2026-12-25T09:00:00Z) · weekly 72% (resets 2026-12-29T07:00:00Z)
+- **Worktrees:** that of 25.5 removed, 33.9 GB free
+
+### 2026-12-25 06:23 — step 10b started
+- **Unit:** I-190
+- **Executor:** session · **Worker:** `local_22c85fe8-8270-4199-b3e1-507ebbeab577` (f6-r28-i-190) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 28
+
+### 2026-12-25 06:23 — step 10b started
+- **Unit:** I-191
+- **Executor:** session · **Worker:** `local_0bd33bf0-362b-43c9-9c78-2e7e4e7d7837` (f6-r28-i-191) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 28
+
+### 2026-12-25 06:23 — step 10b started
+- **Unit:** 25.8
+- **Executor:** session · **Worker:** `local_1158df81-1f3d-42f0-b353-0affa893755e` (f6-r28-25-8) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 28
+
+### 2026-12-25 06:23 — step 10b started
+- **Unit:** 25.10
+- **Executor:** session · **Worker:** `local_4d3b22a9-f2c1-47b8-9b43-5e97a1c1cfbe` (f6-r28-25-10) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 28
+
+### 2026-12-25 08:26 — step 10b ended: partial
+- **Unit:** I-191
+- **Status:** done, #690 (6bb58e2b) merged at 07:01, its tree equal to its branch, the required checks green; looked at at 360 px and on the desktop in the three languages
+- **Deviation:** one push at a load of about 36, above the limit of the brief; the hook passed
+
+### 2026-12-25 08:26 — step 10b ended: partial
+- **Unit:** I-190
+- **Status:** done, #691 (78d9b8f0) merged at 07:26, its tree equal to its branch, the required checks green; the list of emoji is made from `emojibase-data` (MIT), served from the service's own address and read only when the picker opens
+- **Not verified:** how Telegram draws a flag and a skin tone, left for 16.9
+
+### 2026-12-25 08:26 — step 10b ended: partial
+- **Unit:** 25.8
+- **Status:** done, #693 (80d5ba2d) merged at 07:53, its tree equal to its branch, the required checks green; no sample is hidden, as the owner wanted, and no migration was needed
+- **Not verified:** the landing page with real bots at 375 px in the pass of all the pages (looked at at 360 px and on the desktop)
+
+### 2026-12-25 08:26 — step 10b ended: partial
+- **Unit:** 25.10
+- **Status:** done, #692 (2b6a40be) merged at 08:24, its tree equal to its branch, the required checks green; off by default, which tests hold; an Opus review had 9 points, 7 fixed, among them a race that could make a bot public with no review
+- **Taken (D1, the worker's):** the admins who hold `bots_library.manage` are told once for each asking; an approved bot is not rejected but blocked; the settings are saved whole and refused when another admin changed them meanwhile
+- **Deviation:** the column `changed_since_approval` of 25.1 is dropped, since nothing wrote it and no release held it; the change is read from the dates and the name
+
+### 2026-12-25 08:26 — decision D0: wave 28 done; wave 29 next
+- **Usage after:** 5-hour 49% (resets 2026-12-25T09:00:00Z) · weekly 77% (resets 2026-12-29T07:00:00Z); the wave used 44% of a 5-hour window and 5% of the week
+- **Not taken into 25.9:** one notice for each bot in a time window, and a limit on the route of a bot's profile (25.10): the review is off by default, so it stands with the limits of requests that are open for after `0.2.8`
+
+### 2026-12-25 08:27 — decision D0: wave 29 started: 25.9
+- **Units:** 25.9, the session held since 2026-12-24, released by a message
+- **Gate:** GO: 6.5% of the 5-hour window and 1% of the week, with the safety factor · **Usage before:** 5-hour 49% (resets 2026-12-25T09:00:00Z) · weekly 77% (resets 2026-12-29T07:00:00Z)
+- **Worktrees:** 4 of row 28 removed, none kept, 34.1 GB free
+
+### 2026-12-25 08:27 — step 10b started
+- **Unit:** 25.9
+- **Executor:** session · **Worker:** `local_51eec17f-20bb-4ee2-91cd-a6858331acb0` (f6-r29-25-9) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
+- **Wave:** row 29
+
+### 2026-12-25 09:28 — step 10b ended: done
+- **Unit:** 25.9
+- **Status:** done, #695 (4f933208) merged at 09:27, its tree equal to its branch, the 18 checks green; phase 25 is closed; an Opus review had 6 points, four handled, two are for the cut and are read below
+- **Not verified:** the publish form of the cabinet by an end-to-end spec (the specs publish by the API); a run of a copied bot; the texts by a lawyer or the owner
+- **Read on production by selects:** no legal version is stored, so the texts of the release will be in force; the five names `FILES_*` are set, so a bot can have images
+
+### 2026-12-25 09:28 — decision D2: everyone accepts the terms and the privacy policy again with `0.2.8`
+- **Read before the pick:** the worker's report, which gives its decision
+- **Taken:** yes, both texts have the version `2026-12-25`: the terms add a permission to show and to copy a public bot, the policy adds public data, and an acceptance that nobody gave cannot be written by a migration
+- **Seen by the owner** in the digest below, before the cut; the versions and the texts go back together if they refuse · **Decided by:** orchestrator (seamless)
+
+### 2026-12-25 09:28 — decision D0: wave 29 done; the flow waits before wave 30
+- **Usage after:** 5-hour 64% (resets 2026-12-25T09:00:00Z) · weekly 79% (resets 2026-12-29T07:00:00Z); the wave used 15% of a 5-hour window and 2% of the week
+
+### 2026-12-25 09:28 — stop: the owner's word that `0.2.8` is complete
+- **Done:** step 10b whole, 26 ids by rows 25 to 29; every task of `0.2.8` is merged into `develop`
+- **Decided alone, for the owner to see (D2):** a public run shows its day and not its time, and its posts as the channel got them, those of a private channel and those from before the publishing too (25.4); a copy of a bot has no template of the post, and a bot that does not fit the plan is refused, not cut (25.6); everyone accepts the legal texts again (25.9)
+- **Usage:** 5-hour 64%, weekly 79%
+- **Next step:** 10c, the cut of `0.2.8`, when the owner says that it is complete; its brief takes the points of the handoff file
+
+### 2026-12-25 10:47 — decision D2: `0.2.8` is extended by I-193, I-194 and I-195, and nothing starts before the owner's word
+- **Why:** the owner read the digest and answered on 2026-12-25: a copy of a bot has its whole configuration, the template of the post too, without its keys, channels and runs (I-193); a bot that leaves the library is private again, its pictures too, and access by a link comes only with the shared bots of `0.3.0` (I-194); the form that publishes a bot gets end-to-end tests (I-195). Sign-ups that were never confirmed are left as they are
+- **Replaces:** the decision of 2026-12-25 on 25.6, by which a copy had no template. That a bot which does not fit the plan is refused was not objected to, and stays
+- **Chosen by the orchestrator, for the owner to change:** what may be a key inside a data request or an address is left out of a copy, and the copy says what is missing; the author's private sources are copied, and the author reads this before the publishing; the owner of a bot and the admins of the library still see its pictures while it is private
+- **Map:** a new row before the cut: I-193, I-194, I-195, 9 SP
+- **Held:** the owner said "Do not start fixes on you own" and "Continue planning", so the row waits for their word, and the cut after it. This takes the place of "run next waves on your own" of 2026-12-24
+- **Asked, not decided:** whether a limit of requests on the open routes goes into `0.2.8`
+
+### 2026-12-25 11:15 — decision D2: a public bot shows its whole configuration; I-196, I-197 and I-198 are added to `0.2.8`
+- **By the owner, on 2026-12-25:** the public page shows what the copy takes: the data requests, the exclusions, the notes to the model, the limits of items, the retention and the sources; only the review before publishing is the author's own. Requests are not searched for keys: a bot gets secrets with names, used as variables in any part of a request, whose values a copy does not have (I-196). A source can be marked private and back (I-197). The openings of the library's pages are limited (I-198)
+- **Replaces:** what the entry above chose, that whatever may be a key is left out of a copy; and the rule of 25.1, that the page shows a short list. I-193 is written anew, 8 SP
+- **Chosen by the orchestrator, for the owner to change:** the rest of a bot's texts is shown as typed too, with no search for keys or emails, so that the page and the copy are one; the bot's own channels are taken out by their exact names; the secrets take the place of the secret headers, of which production has none; the checkbox of a source is one with the private entry of the library of sources; about 120 openings of pages in a minute for an address
+- **Map:** two rows before the cut: I-194, I-196, I-197, I-198; then I-193 with I-195, since they need the first. 25 SP in all
+- **Held:** nothing starts before the owner's word
+
+### 2026-12-25 11:24 — decision D2: a bot in the library is a snapshot, updated by a button (I-199)
+- **By the owner, on 2026-12-25:** a change of a public bot is not shown until its user presses a button that updates the published version. They confirmed too that the secrets of I-196 take the place of the secret headers
+- **Replaces:** the rule of 25.10, that a change of an approved bot shows at once and is marked for the admins
+- **Proposed by the orchestrator, to be confirmed by the owner:** the public page shows only the runs made with settings that were published, those of an earlier snapshot marked so; under a review the approved snapshot stays public while an update waits; the snapshot holds the name, the tags, the description and the pictures too
+- **Map:** I-196, I-197, I-198, I-199; then I-193, I-194, I-195, since the page, the copy and the pictures read the snapshot. 33 SP in all
+- **Held:** nothing starts before the owner's word
+
+### 2026-12-25 11:56 — decision D2: the review has two checkboxes, for the first publishing and for the updates (I-199)
+- **By the owner, on 2026-12-25:** they agree with what was proposed for I-199, the runs of published settings alone among it, with one change: whether an update needs a review is a value of its own beside that of the first publishing, for unpaid users, for paid users and in each rule by tags
+- **Chosen by the orchestrator, for the owner to change:** the first publishing is counted for each bot and not for each user; a bot published again after it was taken out counts as an update; where updates are not reviewed, the admins still see the mark that a bot was updated since the approval
+- **Held:** nothing starts before the owner's word
+
+### 2026-12-25 12:20 — decision D2: the public run history is not filtered, and its author can hide it whole (I-197, I-199)
+- **By the owner, on 2026-12-25:** a private source is hidden in the configuration alone, with a note that its news still stand in the public run history; to filter the posts is too complicated for this version. A setting of the publishing, off by default, hides the whole history, with the advice to leave it open
+- **Not taken:** the orchestrator's proposal to leave the items of private sources out of the posts shown
+- **Chosen by the orchestrator, for the owner to change:** the setting holds at once and needs no review; the day of the last run stays public when the history is hidden
+- **Held:** nothing starts before the owner's word
+
+### 2026-12-25 12:27 — handoff: the owner continues the flow from the second account, in a new session
+- **State:** production runs `0.2.7`. Rows 25 to 29 of `0.2.8` are merged; I-193 to I-199 are planned (#697 to #701) and none is started. No worker runs, no session is held, and no pull request of the flow is open but this one. This session claims the flow no longer; its context is over the limit
+- **Decisions:** those of 2026-12-25 from the stop at 09:28 on. The owner agreed on this day with every suggestion of the last entry too: the setting that hides the run history holds at once and needs no review, and the day of the last run stays public
+- **Next step:** at the owner's word, claim the flow by a running entry, read the usage of the new account, run `npm run --silent flow-waves -- 6` with its gate, and start row 30 (I-196, I-197, I-198, I-199), with the sessions of row 31 (I-193, I-194, I-195) on hold in the same turn when the owner lets both rows run; step 10b is ⏸ until then
+- **Waiting for:** the owner's word to start the rows, and a later one that `0.2.8` is complete, before its cut (10c)
+- **Read first:** the [handoff file](./flow-6-service-opened-to-everyone.handoff.md), then the seven issues. Nothing that is needed is left in this session's own folder
+
+### 2026-12-25 12:40 — decision D2: the author is told of a promotion and of the landing page (I-200)
+- **By the owner, on 2026-12-25,** after the handoff above, in the session that handed the flow over: a notice to the author, which 25.7 had left out
+- **Chosen by the orchestrator, for the owner to change:** nothing is sent when a mark is taken away or a place changes
+- **Map:** 2 SP in row 31, beside I-193, I-194 and I-195, since it links the public page and row 30 rebuilds what that page reads. The handoff holds as it is, with eight issues in place of seven
+- **Held:** nothing starts before the owner's word
+
+### 2026-12-25 12:49 — running
+- **Session:** local_92bc1258-bfd8-46ab-aacf-712aa2744a22 (Opus 5.6, account 2), a new orchestrator after the handoff
+- **Mode:** seamless · **Steps:** by waves, from row 30
+- **The owner's word:** "Continue flow 6 […] Run both remaining waves of 0.2.8 without asking me, then stop before the cut": rows 30 and 31 run, the cut (10c) waits for a word of its own
+- **Usage before:** 5-hour 1% (resets 2026-12-25T15:40:00Z) · weekly 7% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-25 12:49 — decision D0: wave 30 started: I-196, I-197, I-198, I-199
+- **Units:** I-196, I-197, I-198, I-199 (21 SP), all as sessions; those of row 31 (I-193, I-194, I-195, I-200) are started in the same turn and held until a message "Go:"
+- **Gate:** GO, 4 of 4 fit: 37.8% of the 5-hour window and 5.3% of the week in all
+- **Asked of the workers beyond their files:** an Opus review for I-196 and I-199; the join of a private source with the snapshot is made by whichever of I-197 and I-199 merges second; migration stamps given to each unit, `20270101060000` to `20270101110000`
+
+### 2026-12-25 12:49 — step 10b started
+- **Unit:** I-196
+- **Executor:** session · **Worker:** `local_e79e7b28-7bff-41c1-8657-6bf216ae2d73` (f6-r30-i-196) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 30
+
+### 2026-12-25 12:49 — step 10b started
+- **Unit:** I-197
+- **Executor:** session · **Worker:** `local_b387c2b2-9aad-495f-ae25-f838ed71dd6d` (f6-r30-i-197) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 30
+
+### 2026-12-25 12:49 — step 10b started
+- **Unit:** I-198
+- **Executor:** session · **Worker:** `local_0042955f-35c7-488a-9ab5-67492afa466c` (f6-r30-i-198) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 30
+
+### 2026-12-25 12:49 — step 10b started
+- **Unit:** I-199
+- **Executor:** session · **Worker:** `local_208503a0-f7c8-41b1-841d-79be0676479f` (f6-r30-i-199) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 30
+
+### 2026-12-25 15:03 — step 10b ended: partial
+- **Unit:** I-197
+- **Status:** done, #704 (202942bd) merged at 13:26, its tree equal to its branch, the required checks green; the mark stands on the bot's use of a source (`library_uses.private`), not in its settings
+- **Not verified:** the Russian page by eye; the migration on a copy of production's data
+
+### 2026-12-25 15:03 — step 10b ended: partial
+- **Unit:** I-198
+- **Status:** done, #707 (375f7fbf) merged at 13:53, its tree equal to its branch, the required checks green; 120 openings of pages and 600 requests a minute for an address, both optional settings with defaults, so production needs no new value
+- **Not verified:** behind the real Caddy of production, that the visitor's address reaches the limit; to be looked at after the cut
+
+### 2026-12-25 15:03 — step 10b ended: partial
+- **Unit:** I-196
+- **Status:** done, #705 (dca9b51e) merged at 14:37, its tree equal to its branch, the required checks green; an Opus review had 9 findings, 7 taken
+- **Not verified:** the SQL of the way back on a copy; a request to a real outside API with a secret in it
+
+### 2026-12-25 15:03 — step 10b ended: partial
+- **Unit:** I-199
+- **Status:** done, #706 (58f855cc) merged at 15:01, its tree equal to its branch, the required checks green, the end-to-end specs run by the CI alone; it merged second, so the join with I-197 is its own; an Opus review had 8 points, 6 mended
+- **Deviation:** a post made with a site that the user added since the last update is shown, since no run records the set of sites; the issue wants no post of an unpublished source. It names no source, only the links of its articles
+
+### 2026-12-25 15:03 — decision D1: the value of a secret has at least 8 characters (I-196)
+- **Read before the pick:** the worker's report, which gives its decision
+- **Taken:** yes: a shorter one is shown whole by its hint and spoils the masking of other texts · **Decided by:** orchestrator (seamless)
+
+### 2026-12-25 15:03 — decision D2: a copied bot says to which host the value of each secret goes, before it asks for it, and no value is filled in beforehand (I-193)
+- **Read before the pick:** the worker's report of I-196, which proposes it
+- **Taken:** yes: the requests of a copy are written by another user, who could point one at a host of their own; it goes into the brief of I-193 · **Decided by:** orchestrator (seamless)
+
+### 2026-12-25 15:03 — decision D0: the post made with an unpublished site is left for the owner, and no unit is added
+- **Why:** to record the sites of each run changes the runs module, which is a new issue; the owner said "Do not start fixes on you own", and the word of this run names the two rows alone. It is asked at the stop before the cut
+
+### 2026-12-25 15:03 — decision D0: wave 30 done; wave 31 next
+- **Usage after:** 5-hour 74% (resets 2026-12-25T15:40:00Z) · weekly 17% (resets 2026-12-27T21:00:00Z); the wave used 73% of a 5-hour window and 10% of the week, 1.9 times its estimate, the orchestrator's own use in it
+- **Worktrees:** 4 of row 30 removed, none kept, 36.8 GB free
+
+### 2026-12-25 15:03 — stop: usage
+- **Why:** `flow-waves --gate` says WAIT for row 31: 74% and 30.2% to come pass 85%; none of its units is started
+- **State:** row 30 done; no worker runs; the four sessions of row 31 are held
+- **Next step:** row 31 (I-193, I-194, I-195, I-200) after the reset, at 17:40, by this same orchestrator; then the stop before the cut (10c)
+
+### 2026-12-25 15:52 — decision D2: the posts of the public run history stay as they are, those made with an unpublished site too (I-199)
+- **By the owner, on 2026-12-25,** asked by the entry "the post made with an unpublished site is left for the owner": it is on purpose. A post is not filtered by its sources, private or not published yet; the author who wants them not read hides the whole run history, and the note beside the checkbox of a source says so (I-197)
+- **Replaces:** that entry, and the deviation named in the end of I-199. Nothing is to be asked at the stop before the cut, and no issue is made
+
+### 2026-12-25 15:52 — handoff: row 31 goes on in a new session of another account
+- **By the owner, on 2026-12-25:** they do not wait for the reset of this account
+- **State:** production runs `0.2.7`. Row 30 is merged, and its record (#708); no unit of row 31 is started, and no pull request of the flow is open but this one. The four sessions held for row 31 are given up: they did no work, no message "Go:" is to be sent to them, and their worktrees are removed. This session claims the flow no longer
+- **Usage:** account 2 at 76% of the 5-hour window (resets 2026-12-25T15:40:00Z) and 17% of the week (resets 2026-12-27T21:00:00Z)
+- **Decisions:** those of this day from the entry "wave 30 started" on: a secret has at least 8 characters (D1), a copy names the host of each secret (D2), the public run history is not filtered (the owner)
+- **Next step:** claim the flow by a running entry, read the usage of the new account, run `npm run --silent flow-waves -- 6` with its gate, and start row 31 (I-193, I-194, I-195, I-200) with fresh workers; what each brief says is in the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+- **The owner's word that holds:** row 31 runs without asking, then the flow stops before the cut of `0.2.8` (10c), which waits for a word of its own
+- **Waiting for:** nothing before row 31; after it, the owner's word that `0.2.8` is complete
+
+### 2026-12-25 15:57 — running
+- **Session:** local_27a3d5bb-0f64-404a-b5fc-a0b71c26a7f0 (Opus 5.6, account 1), a new orchestrator after the handoff
+- **Mode:** seamless · **Steps:** by waves, from row 31
+- **The owner's word:** "Continue flow 6 […] Run row 31, the last wave of 0.2.8, without asking me, then stop before the cut": the cut (10c) waits for a word of its own
+- **Usage before:** 5-hour 9% (resets 2026-12-25T14:10:00Z) · weekly 81% (resets 2026-12-29T07:00:00Z), of account 1, plan Pro
+
+### 2026-12-25 15:57 — decision D0: wave 31 started: I-193, I-194, I-195, I-200
+- **Units:** I-193, I-194, I-195, I-200 (14 SP), all as sessions, none held
+- **Gate:** GO, 4 of 4 fit: 25.2% of the 5-hour window and 3.5% of the week in all
+
+### 2026-12-25 15:57 — step 10b started
+- **Unit:** I-193
+- **Executor:** session · **Worker:** `local_beb7c235-a862-4744-8629-0a2b0855be2a` (f6-r31-i-193) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 31
+
+### 2026-12-25 15:57 — step 10b started
+- **Unit:** I-194
+- **Executor:** session · **Worker:** `local_36eb801b-121e-4fbe-ae31-d0913b221524` (f6-r31-i-194) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 31
+
+### 2026-12-25 15:57 — step 10b started
+- **Unit:** I-195
+- **Executor:** session · **Worker:** `local_b7e037fe-ffd3-4aaf-86ba-3f64386bd04d` (f6-r31-i-195) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 31
+
+### 2026-12-25 15:57 — step 10b started
+- **Unit:** I-200
+- **Executor:** session · **Worker:** `local_445a2c37-ab42-46ee-a2a2-05f5f55b548c` (f6-r31-i-200) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 31
+
+### 2026-12-25 18:06 — step 10b ended: partial
+- **Unit:** I-200
+- **Status:** done, #712 (543c50e4) merged at 16:21, its tree equal to its branch, the required checks green; the author is told once a day for each mark, and only while the bot is public
+- **Not verified:** the bell at 360 px by eye; the emails in a real mailbox
+
+### 2026-12-25 18:06 — step 10b ended: partial
+- **Unit:** I-194
+- **Status:** done, #710 (d5b56885) merged at 16:44, its tree equal to its branch, the required checks green; an Opus review found no hole in the rule, and its points on the texts were taken
+- **Deviation:** the route of the pictures moved to the module of the bots library, since the module of the pictures may not read its rule
+- **Left open:** the landing page's kept list may show the card of a bot that its user took out once more, on the first visit after a quiet while; its pictures are closed. It is asked at the stop before the cut
+
+### 2026-12-25 18:06 — step 10b ended: partial
+- **Unit:** I-195
+- **Status:** done, #713 (7e8977d1) merged at 17:11, its tree equal to its branch, the required checks green; the specs passed three times in a row alone
+- **Deviation:** the request for a review is in `admin-library-review.spec.ts`, and "the history shown again" in `library-snapshot.spec.ts`; two small mends of the page (no "anonymously" for a user with no name yet, test ids)
+
+### 2026-12-25 18:06 — decision D0: the worker of I-193 was killed and is continued in its own session
+- **Why:** its process ended with code 137 while it adapted the spec of I-195 to its page; #711 is open with auto-merge on, two commits were not pushed and one line was not committed, and nothing is lost. The owner asked to continue it
+- **Usage:** 5-hour 24% (resets 2026-12-25T19:10:00Z) · weekly 86% (resets 2026-12-29T07:00:00Z)
+
+### 2026-12-25 18:07 — decision D0: the worker of I-193 killed its own session twice, and is continued with the cause named
+- **Why:** its clean-up of test servers ran `kill -9` on every listening process whose folder is its worktree, and the session's own Claude Code process is one of them (exit code 137 both times). It is told to stop only the `node` process that holds a named port; the rule joins the notes of every brief in the handoff file
+
+### 2026-12-25 18:37 — step 10b ended: done
+- **Unit:** I-193, the last of the step
+- **Status:** done, #711 (bf8582e8) merged at 18:34, its tree equal to its branch, the required checks green; the branch held the other three units, so its checks are those of the row together. No migration
+- **Not verified:** the pages by eye; the SQL of the way back on a copy; the Russian and Ukrainian wording by a native reader
+- **Left open (a leak):** a feed that the cabinet shows as private is published when the bot has no use of it and only a private entry of its user names it: the cabinet reads every entry the user sees (`BotLibrary.feedsOf`), the snapshot the bot's uses alone (`PublicSources.privateFeedsOf`). Read in the code by the orchestrator, not tried. The review's point 2 names it, with an admin's edit of a marked entry's address beside it
+
+### 2026-12-25 18:37 — decision D0: wave 31 done, and with it step 10b
+- **Usage after:** 5-hour 27% (resets 2026-12-25T19:10:00Z) · weekly 87% (resets 2026-12-29T07:00:00Z); the wave used 6% of the week, 1.7 times its estimate, across a reset of the 5-hour window
+- **Worktrees:** 4 of row 31 removed, none kept, 35.9 GB free
+
+### 2026-12-25 18:37 — stop: the owner's word before the cut of `0.2.8`
+- **Done:** row 31 (I-193 #711, I-194 #710, I-195 #713, I-200 #712), all on `develop`; step 10b is done. Production runs `0.2.7`, and nothing was cut, tagged or deployed
+- **Decided alone:** only D0 entries in this row
+- **For the owner:** the feed shown as private that is published (above), and the card of a bot taken out that the landing page may show once more (I-194): each mended before the cut, or left for after it. Neither is an issue yet
+- **Usage:** weekly 87% of account 1, which stops at 90% until 2026-12-29T07:00:00Z: the cut is estimated at 0.7%, before the orchestrator's own use; account 2 has more room
+- **Next step:** at the owner's word that `0.2.8` is complete, its cut (10c), by the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+
+### 2026-12-25 20:32 — decision D2: I-201, I-202 and I-203 join `0.2.8` (step 10b, rows 32 and 33)
+- **By the owner, on 2026-12-25,** at the stop before the cut: every source of a bot that is not marked private on it is shown and copied, approved by an admin or not, those found by its runs too (I-201, which takes the place of the leak that I-193 left open); a source found by the runs is an automatic change with a new version (I-202: checked in the code, it is not so today); a checkbox, on by default, updates the public snapshot by itself while no change by hand waits (I-203)
+- **Replaces:** the "Left open (a leak)" of the end of I-193, now I-201. The landing page's kept card (I-194) stays open
+- **To be confirmed by the owner:** the two points that I-203 names as the orchestrator's
+- **Next step:** none is started; rows 32 (I-201, I-202) and 33 (I-203) run at the owner's word, then the stop before the cut (10c)
+
+### 2026-12-25 20:53 — decision D2: a new release `0.2.9` in this flow, steps 10d and 10e; the Telegram channels move to `0.2.10`
+- **By the owner, on 2026-12-25:** `0.2.9` holds, for now, the history of a bot's versions in the cabinet and the admin area (I-204, I-205) and French, German and Polish in the whole service (phase 26). They agreed to I-201, I-202 and I-203 with the two points that I-203 named, and nothing starts before their clear word
+- **Decided by the orchestrator:** the acceptance (16.9, step 12) comes after `0.2.9` and is of it too, as with each release that joined this flow; flow 7, with the Telegram channels, delivers `0.2.10`
+- **Open:** which changes of a bot make a version (I-202), under discussion with the owner
+- **Next step:** at the owner's clear word, rows 32 (I-201, I-202) and 33 (I-203), then the stop before the cut of `0.2.8` (10c); `0.2.9` (rows 35 to 38) follows that cut
+
+### 2026-12-25 21:26 — decision D2: which changes of a bot make a version (I-202)
+- **By the owner, on 2026-12-25:** the list proposed by the orchestrator, every row of it. It stands in [I-202](../issues/archived/I-202.md), which grows from 5 to 8 SP, since a rename, the public profile, the mark "private" and a save with no change join it
+- **Next step:** as before, nothing starts before the owner's clear word; then rows 32 and 33
+
+### 2026-12-25 21:33 — decision D0: "Continue flow 6" starts rows 32 and 33
+- **By the owner, on 2026-12-25:** the wait for their "clear word" is taken away, and with it that line of the entries above. The next session that is told "Continue flow 6", on either account, claims the flow and starts row 32 (I-201, I-202), then row 33 (I-203), without asking
+- **Stays:** the stop before the cut of `0.2.8` (10c), which waits for the owner's word that it is complete
+- **State:** no worker runs, and this session claims the flow no longer
+- **I-202 is not started, though `flow-waves` says "running" until its worker claims it:** the branch `docs/I-202-version-list` was of the plan alone (#717), and the command takes any branch with an id in its name for a claim. Start I-202 beside I-201.
+
+### 2026-12-25 21:39 — running
+- **Session:** local_f252eecc-2b8b-485c-b507-fbcd02eb1b6a (Opus 5.6, account 2), a new orchestrator
+- **Mode:** seamless · **Steps:** by waves, from row 32
+- **The owner's word:** "Continue flow 6": rows 32 and 33, then the stop before the cut of `0.2.8` (10c)
+- **Usage before:** 5-hour 1% (resets 2026-12-26T00:30:00Z) · weekly 18% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-25 21:39 — decision D0: wave 32 started: I-201, I-202
+- **Units:** I-201, I-202 (11 SP), both as sessions; the session of I-203 (row 33) is started too and held until a message "Go:"
+- **Gate:** GO; the command summed I-201 alone (5.4% of the 5-hour window, 0.8% of the week), since it takes the merged docs branch of I-202 for a claim; with I-202 by the same measure about 20% and 3%
+
+### 2026-12-25 21:39 — step 10b started
+- **Unit:** I-201
+- **Executor:** session · **Worker:** `local_a2ddffe3-17fc-4e4e-8cdc-6165002abd18` (f6-r32-i-201) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 32
+
+### 2026-12-25 21:39 — step 10b started
+- **Unit:** I-202
+- **Executor:** session · **Worker:** `local_0922f74f-b499-46fe-8779-6b29fbb3acd0` (f6-r32-i-202) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 32
+
+### 2026-12-25 23:09 — step 10b ended: partial
+- **Unit:** I-201
+- **Status:** done, #719 (374f7cb5) merged at 22:21, its tree equal to its branch, the required checks green. No migration; an Opus review's points on what may leak were taken
+- **Decided by the worker (D1):** a source that nobody approved shows its address and never its typed name; a dead feed is shown too
+- **Not verified:** the pages by eye; the end-to-end spec ran in the CI only
+- **Left open:** three copies of a bot make an unapproved source of it "suggested" to every user, with its typed name, since the rule of three bots counts copies. It is asked at the stop before the cut
+
+### 2026-12-25 23:09 — step 10b ended: partial
+- **Unit:** I-202
+- **Status:** done, #720 (d2d14576) merged at 23:08, its tree equal to its branch, the required checks green; its branch held I-201, so its checks are those of the row together. The migration `20270102020000_bot_version_sources`
+- **Not verified:** the pages at 360 px by eye; the migration on a copy of production's data
+- **Not taken:** an issue for the older versions of a bot, which hold no sites (the worker's advice): no bot is public on production, and only a bot's first publishing would show fewer old runs; it goes into the note of the release
+
+### 2026-12-25 23:09 — decision D0: wave 32 done; wave 33 next
+- **Usage after:** 5-hour 35% (resets 2026-12-26T00:30:00Z) · weekly 22% (resets 2026-12-27T21:00:00Z); the wave used 34% and 4%, for 11 SP
+- **Worktrees:** the two of row 32 are given to the clearing; its report is in the end of row 33
+
+### 2026-12-25 23:09 — decision D0: wave 33 started: I-203
+- **Units:** I-203 (5 SP), its held session released by "Go:"
+- **Gate:** GO: at the measure of row 32 about 16% of the 5-hour window and 2% of the week, over 35% and 22%
+
+### 2026-12-25 23:09 — step 10b started
+- **Unit:** I-203
+- **Executor:** session · **Worker:** `local_f9094b8d-4e00-47c4-b322-f047ab30bf06` (f6-r33-i-203) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 33
+
+### 2026-12-25 23:55 — step 10b ended: done
+- **Unit:** I-203, the last of the step
+- **Status:** done, #721 (aed74d7a) merged at 23:54, its tree equal to its branch, the required checks green; the end-to-end spec of the checkbox ran in the CI. The migration `20270102030000_bot_profile_auto_update`
+- **Deviation:** `Bots.onlyAutomaticSince` of I-202 is not used, since it cannot tell a change that the public does not see; the store decides under the lock of the bot
+- **Not verified:** the pages at 360 px by eye; the migration on a copy of production's data; a real run finding a site under load
+- **Left open:** a site that its user adds or unmarks by hand writes its use and its version in two transactions; a run that records in between may count the change as the service's, and it is then published with no press. A source still marked private is not concerned
+
+### 2026-12-25 23:55 — decision D0: wave 33 done, and with it step 10b
+- **Usage after:** 5-hour 50% (resets 2026-12-26T00:30:00Z) · weekly 24% (resets 2026-12-27T21:00:00Z); the wave used 15% and 2%, for 5 SP
+- **Worktrees:** 2 of row 32 removed, none kept, 34.9 GB free; that of row 33 is given to the clearing
+
+### 2026-12-25 23:55 — stop: the owner's word before the cut of `0.2.8`
+- **Done:** rows 32 and 33 (I-201 #719, I-202 #720, I-203 #721), all on `develop`; step 10b is done. Production runs `0.2.7`, and nothing was cut, tagged or deployed
+- **Decided alone:** only D0 entries of the flow; the worker of I-201 decided (D1) that a source that nobody approved shows its address alone
+- **For the owner:** (1) an unapproved source is suggested to every user, with its typed name, once three bots use it, and a copy counts as a bot, so the original and two copies are enough (I-201 corrected: not three copies); advice: copies do not count, mended before the cut. (2) the window of two transactions of I-203; advice: mended with it. (3) the card of a bot taken out that the landing page may show once more (I-194). None is an issue yet
+- **Usage:** 5-hour 50%, weekly 24% of account 2
+- **Next step:** at the owner's word that `0.2.8` is complete, its cut (10c), by the [handoff file](./flow-6-service-opened-to-everyone.handoff.md); before it, what they choose of the three points
+
+### 2026-12-26 00:30 — decision D2: I-206 and I-207 join `0.2.8` (step 10b, row 34)
+- **By the owner, on 2026-12-26,** on the first two points of the stop above: copies of a bot do not count in the rule of three, and a name typed by a user is shown to others only once an admin approves the source (I-206); a change of a bot's sources and its version are saved together, so that changes at the same moment are never one version, and the sites that one run finds are one version (I-207)
+- **Replaces:** the advice of that stop on the second point: two checks before a publishing. The owner's rule takes the cause away, and the checks are not needed
+- **Stays open:** the card of a bot taken out that the landing page may show once more (I-194), left for after the release
+- **Next step:** row 34 (I-206, I-207) at the owner's word, then the stop before the cut (10c)
+
+### 2026-12-26 00:33 — running
+- **Session:** local_f252eecc-2b8b-485c-b507-fbcd02eb1b6a (Opus 5.6, account 2), the same orchestrator after the stop
+- **Mode:** seamless · **Steps:** by waves, row 34
+- **The owner's word:** "Start both", on 2026-12-26: I-206 and I-207, then the stop before the cut of `0.2.8` (10c)
+- **Usage before:** 5-hour 54% (resets 2026-12-26T00:30:00Z) · weekly 25% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-26 00:33 — decision D0: wave 34 started: I-206, I-207
+- **Units:** I-206, I-207 (7 SP), both as sessions
+- **Gate:** GO, 2 of 2 fit: 12.6% of the 5-hour window and 1.8% of the week in all; at the measure of row 32 about 22% and 3%, which fit too
+
+### 2026-12-26 00:33 — decision D0: this orchestrator finishes row 34 over its context limit
+- **Why:** its context is at 51% of the window, over the 50% of `orchestratorLimits`; what is left of the row is two reports and one record, and the workers report to this session. The cut (10c) goes to a new session
+
+### 2026-12-26 00:33 — step 10b started
+- **Unit:** I-206
+- **Executor:** session · **Worker:** `local_30a4e729-1a7b-4c14-9991-ed63a7ff6176` (f6-r34-i-206) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 34
+
+### 2026-12-26 00:33 — step 10b started
+- **Unit:** I-207
+- **Executor:** session · **Worker:** `local_3b2a64d6-9fd5-436b-83c6-367447adcc39` (f6-r34-i-207) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 34
+
+### 2026-12-26 01:14 — decision D2: I-208 to I-212 join `0.2.8` (step 10b, rows 34 to 36)
+- **By the owner, on 2026-12-26,** after a reading of the bots library that they asked for (the specification against the code, nothing run): the admins are told when a promoted bot or one of the landing page changes (I-208); the run history filters first and then takes the newest (I-209); a source marked private leaves the update that waits (I-210); one update waits at a time, with "Take back the update", and automatic updates need no review (I-211)
+- **I-212, in row 34:** the rule of three counts different users and not bots, since a user's own duplicates reached three alone. It was meant for I-206, whose worker was told while it built; the message was not read before #725 was merged, so it is an issue of its own, given to the same worker
+- **Replaces:** the first of the two points confirmed in I-203 (an automatic update waits for the review), by I-211
+- **Not planned:** six more points of that reading, which stand in the handoff file for after the release
+- **Next step:** row 34 goes on; rows 35 (I-208, I-209, I-210) and 36 (I-211) at the owner's word, then the stop before the cut (10c)
+
+### 2026-12-26 01:15 — step 10b started
+- **Unit:** I-212
+- **Executor:** session · **Worker:** `local_30a4e729-1a7b-4c14-9991-ed63a7ff6176` (f6-r34-i-206) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · continued after I-206, whose code it changes by a few lines (D0, beside the flow's `reuse: never`)
+- **Wave:** row 34
+
+### 2026-12-26 02:13 — step 10b ended: partial
+- **Unit:** I-206
+- **Status:** done, #725 (4cef1bbb) merged at 01:07 on 2026-12-26, its tree equal to its branch, the required checks green
+- **Not verified:** the pages by eye
+
+### 2026-12-26 02:13 — step 10b ended: partial
+- **Unit:** I-212
+- **Status:** done: its code is #727 (6b2a3b9e), merged at 02:11 under the id I-206, since its worker had read the first message before the issue was written; #729 (1a7e5814) records it. Both trees equal their branches, the required checks green
+- **Deviation:** one id more than one code pull request; nothing was built twice
+- **Not verified:** the speed of the count of users on a large library
+
+### 2026-12-26 02:13 — step 10b ended: partial
+- **Unit:** I-207
+- **Status:** done, #726 (16c86a2b) merged at 01:36, its tree equal to its branch, the required checks green. No migration. A source and its version are written in one transaction, and the guess of the author is gone; an Opus review found no deadlock
+- **Beyond the scope, taken from the review:** an admin's change of a feed's address makes a version by the admin for each bot that uses it; a duplicate of a bot takes its sites into its first version
+- **Left open:** four small points, in the handoff file; one may leak: an admin's approval of a source of the library at the moment its user marks it private may undo the mark
+- **Not verified:** the end-to-end specs ran in the CI only
+
+### 2026-12-26 02:13 — decision D0: wave 34 done; wave 35 next, in a new session
+- **Usage after:** 5-hour 83% (resets 2026-12-26T00:30:00Z) · weekly 28% (resets 2026-12-27T21:00:00Z); the wave used 29% and 3% for 8 SP, with the orchestrator's own reading of the bots library in it
+
+### 2026-12-26 02:13 — stop: usage, and the context of the orchestrator
+- **Done:** row 34 (I-206 #725, I-207 #726, I-212 #727 and #729), all on `develop`. Production runs `0.2.7`, and nothing was cut, tagged or deployed
+- **Why:** the 5-hour window stands at 83% of the 85% until 02:30, and the context of this session at 76%, over its limit of 50%
+- **State:** no worker runs, no pull request of the flow is open but this one, and this session claims the flow no longer
+- **Next step:** "Continue flow 6" in a new session: row 35 (I-208, I-209, I-210), then row 36 (I-211), then the stop before the cut of `0.2.8` (10c), which waits for the owner's word that it is complete
+
+### 2026-12-26 03:26 — decision D2: I-213 joins `0.2.8` (step 10b, row 35)
+- **By the owner, on 2026-12-26,** after the fix was explained to them: an admin's decision on a source of the library is written only when the source is still in the state that was read, so that it does not undo the mark "private" that its user sets at the same moment (I-213, 2 SP). It is the leak left open by the review of I-207
+- **The map:** in row 35 beside I-208, I-209 and I-210, with an area of its own; no row is added. The step holds 155 SP
+- **State:** nothing of it is started; the flow stays stopped as the entry before says
+- **Next step:** "Continue flow 6" in a new session: row 35 (I-208, I-209, I-210, I-213), then row 36 (I-211), then the stop before the cut of `0.2.8` (10c), which waits for the owner's word that it is complete
+
+### 2026-12-26 03:34 — running
+- **Session:** local_f252eecc-2b8b-485c-b507-fbcd02eb1b6a (Opus 5.6, account 2), the orchestrator of rows 32 to 34, whose context was compacted
+- **Mode:** seamless · **Steps:** by waves, from row 35
+- **The owner's word, on 2026-12-26:** "Continue flow 6 by waves without asking me until 0.2.9 cut off". Read so: rows 35 and 36, the cut of `0.2.8` (10c), which this word completes and lets the orchestrator make, then the rows of `0.2.9` (10d), and a stop before the cut of `0.2.9` (10e), which waits for the owner's word
+- **Usage before:** 5-hour 7% (resets 2026-12-26T05:30:00Z) · weekly 29% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-26 03:34 — decision D0: wave 35 started: I-208, I-209, I-210, I-213
+- **Units:** I-208, I-209, I-210, I-213 (10 SP), all as sessions
+- **Gate:** GO by hand, since the four were claimed before the command was run: at the 3.6% of a 5-hour window that a point took in row 34, about 36% and 4% of the week
+- **Held until "Go:",** started now because the app refuses a start on a turn that an event began: `local_d1994941-ca18-4190-a674-aeff3fca7676` (I-211) · `local_9e49b977-c823-470e-891e-bd85585998d4` (10c) · `local_103ffbe9-6709-4800-be5a-fff719614d6e` (I-204) · `local_cf2de42a-e458-4d0b-8989-610c33b35a35` (26.1) · `local_6b33e3b2-c53f-40e3-845f-321c0d29fced` (I-205) · `local_70086636-9ea8-43bf-8972-ff604f3c7c41` (26.2) · `local_6bb5134b-a75c-4cca-896f-09410a7ce6a8` (26.3) · `local_4f34e845-42fd-4cb8-86d9-19674df052aa` (26.4) · `local_cd8076e0-9e84-4989-b021-edfa658ca87b` (26.5) · `local_f722f2e4-57fe-4209-b52c-fba247585ed7` (26.6) · `local_3c883b16-1f16-494b-b3b4-2ae05dfbd3ed` (26.7)
+
+### 2026-12-26 03:34 — step 10b started
+- **Unit:** I-208
+- **Executor:** session · **Worker:** `local_5f2ac638-66f9-4511-93db-662ec50f8437` (f6-r35-i-208) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 35
+
+### 2026-12-26 03:34 — step 10b started
+- **Unit:** I-209
+- **Executor:** session · **Worker:** `local_336fd8d9-5b80-46c0-916e-ef47dc6c1dce` (f6-r35-i-209) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 35
+
+### 2026-12-26 03:34 — step 10b started
+- **Unit:** I-210
+- **Executor:** session · **Worker:** `local_29286f92-6a90-4ab3-916d-41fc60f0fd2d` (f6-r35-i-210) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 35
+
+### 2026-12-26 03:34 — step 10b started
+- **Unit:** I-213
+- **Executor:** session · **Worker:** `local_d42066bc-1bad-444d-873b-a556a066b557` (f6-r35-i-213) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 35
+
+### 2026-12-26 06:22 — step 10b ended: partial
+- **Unit:** I-213
+- **Status:** done, #732 (a7d8da38) merged at 04:37, its tree equal to its branch, the required checks green. No migration. Each decision, switch and edit of an admin is one conditional write, and the user is told after it
+- **Beyond the scope, taken from the review:** `chooseFeed` and `takeFeed` of an outlet check the mark too
+- **Not verified:** the pages by eye; the end-to-end specs ran in the CI only
+
+### 2026-12-26 06:22 — step 10b ended: partial
+- **Unit:** I-210
+- **Status:** done, #734 (fdf5b20f) merged at 05:14, its tree equal to its branch, the required checks green. No migration. The mark takes the source out of the snapshot that waits, in one transaction, and gives the snapshot a new id
+- **Left open:** an admin's change of a domain entry's address leaves the old address in a snapshot that waits (rare)
+
+### 2026-12-26 06:22 — step 10b ended: partial
+- **Unit:** I-209
+- **Status:** done, #733 (971acab5) merged at 05:44, its tree equal to its branch, the required checks green. No migration and no index: one query filters and takes the five newest
+- **Left open:** the public page fingerprints every version of a bot, slow only for a bot with very many versions; for after `0.2.8`
+
+### 2026-12-26 06:22 — step 10b ended: partial
+- **Unit:** I-208
+- **Status:** done, #735 (9b2d0541) merged at 06:21, its tree equal to its branch, the required checks green. The migration `20270102060000_bot_profile_looked_at` adds two columns
+- **Left open:** two narrow cases of its review, in its log
+- **Not verified:** the migration on a copy of production's data; the emails in a real mailbox
+
+### 2026-12-26 06:22 — decision D0: wave 35 done; wave 36 next
+- **Usage after:** 5-hour 59% (resets 2026-12-26T05:30:00Z) · weekly 36% (resets 2026-12-27T21:00:00Z); the wave used 52% and 7% for 10 SP, about 5.2% and 0.7% a point, more than row 34
+- **Seen by three of the four workers:** the push hook's tests ran out of time while the others pushed, and passed at a quieter moment; no hook was skipped
+
+### 2026-12-26 06:22 — decision D0: wave 36 started: I-211
+- **Units:** I-211 (5 SP), the session held since row 35
+- **Gate:** GO, 1 of 1 fits. By the real cost of row 35 it takes about 26% of a 5-hour window, which resets at 07:30, before the unit ends
+
+### 2026-12-26 06:22 — step 10b started
+- **Unit:** I-211
+- **Executor:** session · **Worker:** `local_d1994941-ca18-4190-a674-aeff3fca7676` (f6-r36-i-211) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 36
+
+### 2026-12-26 06:23 — decision D0: the worktrees of wave 35 cleared
+- **Removed:** 4 of 4, their merged local branches with them; the remote branches stay. Free space 33 GB before, 37 GB after
+
+### 2026-12-26 07:49 — step 10b ended: done
+- **Unit:** I-211
+- **Status:** done, #737 (8b3fb10f) merged at 07:49, its tree equal to its branch, the required checks green. No migration. One update waits at a time, "Take back the update" deletes only the one that waits, and automatic updates are public with no review
+- **Taken from the review:** a private feed that the settings name by an address other than its domain was missing from a version's sources, and an automatic update could publish it unread
+- **Left open:** the bell keeps the notice of an update that was taken back; the reason of a rejection is cleared by the next press
+- **Not verified:** the pages by eye; the end-to-end case ran in the CI only, and passed after one fix
+- **The step:** all of its ids are done, 155 SP
+
+### 2026-12-26 07:49 — decision D0: wave 36 done; wave 37 (the cut of `0.2.8`) next
+- **Usage after:** 5-hour 2% (resets 2026-12-26T10:30:00Z, a new window) · weekly 38% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 07:49 — decision D3: the cut of `0.2.8` goes on
+- **By the owner's word of 2026-12-26** ("Continue flow 6 by waves without asking me until 0.2.9 cut off"), read as in the entry "running" of 03:34: `0.2.8` is complete, and the orchestrator makes its cut. They were told so twice and did not object
+
+### 2026-12-26 07:49 — step 10c started
+- **Executor:** session · **Worker:** `local_9e49b977-c823-470e-891e-bd85585998d4` (f6-r37-cut-0-2-8) · **Account:** account 2 · **Model:** Sonnet 5.5 · **Permissions:** auto · its own worktree
+- **Wave:** row 37

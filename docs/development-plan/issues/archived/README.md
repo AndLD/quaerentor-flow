@@ -166,4 +166,37 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-175](./I-175.md) | The workflow that updates pull requests leaves the generated API client behind | Unclassified | 2 | — |
 | [I-176](./I-176.md) | The clean-up of a run's candidates cannot be turned on on the service's server | Unclassified | 1 | — |
 | [I-177](./I-177.md) | The website cannot keep its cache on disk and logs an error for each try | Unclassified | 1 | — |
+| [I-179](./I-179.md) | One bot whose stored settings cannot be read stops the schedules and the retention of every bot | Unclassified | 2 | — |
+| [I-180](./I-180.md) | The route that takes SES's events trusts the password in its address alone | Unclassified | 1 | — |
+| [I-181](./I-181.md) | Allowing analytics in the cookie notice crashes the page: `window.umami?.track is not a function` | Unclassified | 1 | — |
+| [I-182](./I-182.md) | The page of the social project: a subtitle without the word "war", a shorter line about where the posts appear, and the two videos aligned | Unclassified | 1 | — |
+| [I-183](./I-183.md) | A password chosen at the sign-up does not work, and only the one set by the reset does | Unclassified | 3 | — |
+| [I-184](./I-184.md) | The Overview page says "Your bots will appear here" although the user has bots | Unclassified | 2 | — |
+| [I-185](./I-185.md) | Website texts: fold each question and answer of the editor, folded by default | Unclassified | 1 | — |
+| [I-186](./I-186.md) | The admin menu: "Sources library", one group for the website's pages, and groups that fold and stay as the admin left them | Unclassified | 2 | — |
+| [I-187](./I-187.md) | The admin dashboard: the table of the queues and the weeks of the first setup are folded by default | Unclassified | 1 | — |
+| [I-188](./I-188.md) | Let a bot have API keys of its own, beside the keys of the account that all bots share | Unclassified | 5 | — |
+| [I-189](./I-189.md) | Let a topic of a bot have a limit of its items in a post, with none by default | Unclassified | 3 | — |
+| [I-190](./I-190.md) | Pick the icons of a bot's template from a list of emoji, instead of typing them | Unclassified | 3 | — |
+| [I-191](./I-191.md) | Rename a bot in its title, by a pencil beside it, instead of the form "Rename" | Unclassified | 2 | — |
+| [I-192](./I-192.md) | The checks of a pull request take about 20 minutes: run them in about 10, with no test dropped | Unclassified | 5 | — |
+| [I-193](./I-193.md) | Show the whole configuration of a public bot on its page, and copy the same: all but its secrets' values, channels, private sources and history | Unclassified | 8 | — |
+| [I-194](./I-194.md) | Close the pictures of a bot to the public the moment it is not in the bots library | Unclassified | 2 | — |
+| [I-195](./I-195.md) | Drive the page that publishes a bot by end-to-end tests, as a user does it | Unclassified | 2 | — |
+| [I-196](./I-196.md) | Keep the secrets of a bot's data requests by name, and use them as variables anywhere in a request | Unclassified | 8 | — |
+| [I-197](./I-197.md) | A checkbox that makes a source of a bot private, and back | Unclassified | 3 | — |
+| [I-198](./I-198.md) | Limit how often one address may open the pages of the bots library | Unclassified | 2 | — |
+| [I-199](./I-199.md) | Publish a bot to the library as a snapshot, which changes only when its user presses "Update in the library" | Unclassified | 8 | — |
+| [I-200](./I-200.md) | Tell the author when an admin promotes their bot or chooses it for the landing page | Unclassified | 2 | — |
+| [I-201](./I-201.md) | Show and copy every source of a bot that is not marked private on that bot, approved by an admin or not, and those its runs found | Unclassified | 3 | — |
+| [I-202](./I-202.md) | Make a new version of a bot for each change of what it does or of what its public page shows, and mark the automatic ones, such as a source that its runs found | Unclassified | 8 | — |
+| [I-203](./I-203.md) | Update a bot in the library by itself when its runs find new sources, by a checkbox that is on by default | Unclassified | 5 | — |
+| [I-206](./I-206.md) | Suggest a source by the users that chose it and not by their copies or their number of bots, and show others the address of a source that no admin approved, not the name its user typed | Unclassified | 2 | — |
+| [I-207](./I-207.md) | Save a change of a bot's sources and its version together, so that each change is one version with its own author | Unclassified | 5 | — |
+| [I-208](./I-208.md) | Tell the admins when a bot that they promoted or put on the landing page changes what everyone sees | Unclassified | 3 | — |
+| [I-209](./I-209.md) | The run history of a public bot goes empty after 40 runs with settings that are not published | Unclassified | 2 | — |
+| [I-210](./I-210.md) | A source marked private leaves the update that waits for a review, so that its approval does not publish it | Unclassified | 3 | — |
+| [I-211](./I-211.md) | One update waits for a review at a time: the button is locked until the admin decides or the user takes the update back, and automatic updates need no review | Unclassified | 5 | — |
+| [I-212](./I-212.md) | Suggest a source once three different users chose it, not three bots | Unclassified | 1 | — |
+| [I-213](./I-213.md) | An admin's decision on a source of the library does not undo the mark "private" that its user sets at the same moment | Unclassified | 2 | — |
 <!-- issue-queue:end -->

@@ -14,6 +14,9 @@ const BOTS = {
     title: 'Боти',
     yourBots: 'Ваші боти',
     empty: 'Ботів поки немає. Створіть першого нижче.',
+    overviewNone: 'Ботів поки немає.',
+    overviewMake: 'Створити першого бота',
+    overviewAll: 'Усі боти (1)',
     used: (used: number, limit: number): string => `Використано ботів: ${String(used)} із ${String(limit)}`,
     newBot: 'Новий бот',
     name: 'Назва',
@@ -33,9 +36,9 @@ const BOTS = {
     resume: 'Відновити',
     run: 'Запустити зараз',
     started: 'Запуск розпочато.',
-    rename: 'Перейменування',
-    save: 'Зберегти',
-    saved: 'Збережено.',
+    rename: 'Перейменувати бота',
+    nameOfBot: 'Назва бота',
+    save: 'Зберегти назву',
     copy: 'Копія',
     makeCopy: 'Зробити копію',
     copyOf: (name: string): string => `${name} (копія)`,
@@ -51,6 +54,9 @@ const BOTS = {
     title: 'Bots',
     yourBots: 'Your bots',
     empty: 'You have no bots yet. Make the first one below.',
+    overviewNone: 'You have no bots yet.',
+    overviewMake: 'Make the first bot',
+    overviewAll: 'All bots (1)',
     used: (used: number, limit: number): string => `Bots used: ${String(used)} of ${String(limit)}`,
     newBot: 'New bot',
     name: 'Name',
@@ -70,9 +76,9 @@ const BOTS = {
     resume: 'Resume',
     run: 'Run now',
     started: 'The run has started.',
-    rename: 'Rename',
-    save: 'Save',
-    saved: 'Saved.',
+    rename: 'Rename the bot',
+    nameOfBot: 'Name of the bot',
+    save: 'Save the name',
     copy: 'Copy',
     makeCopy: 'Make a copy',
     copyOf: (name: string): string => `${name} (copy)`,
@@ -102,6 +108,13 @@ for (const language of ['uk', 'en'] as const) {
 
     test('are an item of the sidebar or the menu, empty at first with the form of a new bot', async ({ page }) => {
       await page.goto(`/${language}/app`)
+      // The overview says that there is no bot, once, and leads to making one (I-184)
+      const overview = page.getByRole('region', { name: text.yourBots })
+      await expect(overview.getByText(text.overviewNone)).toBeVisible()
+      await expect(overview.getByRole('link', { name: text.overviewMake })).toHaveAttribute(
+        'href',
+        `/${language}/app/bots`
+      )
       if ((page.viewportSize()?.width ?? 0) < SIDEBAR_WIDTH) await page.getByRole('button', { name: text.menu }).click()
 
       await page.getByRole('link', { name: text.link }).last().click()
@@ -144,6 +157,27 @@ for (const language of ['uk', 'en'] as const) {
       await noOverflow(page)
     })
 
+    test('are listed on the overview with their state and last result, and a link to all of them (I-184)', async ({
+      page
+    }) => {
+      const id = await makeBot(page, language)
+
+      await page.goto(`/${language}/app`)
+
+      const overview = page.getByRole('region', { name: text.yourBots })
+      await expect(overview.getByRole('link', { name: 'Energy news' })).toHaveAttribute(
+        'href',
+        `/${language}/app/bots/${id}`
+      )
+      await expect(overview.getByText(text.active, { exact: true })).toBeVisible()
+      await expect(overview.getByText(text.noRuns)).toBeVisible()
+      await expect(overview.getByRole('link', { name: text.overviewAll })).toHaveAttribute(
+        'href',
+        `/${language}/app/bots`
+      )
+      await noOverflow(page)
+    })
+
     test('are refused past the limit of the plan, which the refusal names', async ({ page }) => {
       await makeBot(page, language)
       await page.goto(`/${language}/app/bots`)
@@ -158,24 +192,55 @@ for (const language of ['uk', 'en'] as const) {
       await expect(page.getByRole('region', { name: text.yourBots }).getByRole('link')).toHaveCount(1)
     })
 
-    test('are named by what is typed, which must not be empty', async ({ page }) => {
+    test('are renamed in the title, by the pencil, and are not when the name is empty or Escape is pressed', async ({
+      page
+    }) => {
       const id = await makeBot(page, language)
       await page.goto(`/${language}/app/bots/${id}`)
-      const card = page.getByRole('region', { name: text.rename })
+      const title = page.getByRole('heading', { level: 1 })
+      const field = page.getByRole('textbox', { name: text.nameOfBot })
 
-      await card.getByLabel(text.name).fill('  Daily energy  ')
-      await card.getByRole('button', { name: text.save }).click()
+      await page.getByRole('button', { name: text.rename }).click()
+      await expect(field).toBeFocused()
+      await field.fill('  Daily energy  ')
+      await page.getByRole('button', { name: text.save }).click()
 
-      await expect(card.getByRole('status')).toHaveText(text.saved)
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Daily energy')
+      await expect(title).toHaveText('Daily energy')
+      await expect(field).toHaveCount(0)
+      await expect(page.getByRole('button', { name: text.rename })).toBeFocused()
       await page.reload()
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Daily energy')
-      await expect(card.getByLabel(text.name)).toHaveValue('Daily energy')
+      await expect(title).toHaveText('Daily energy')
 
-      await card.getByLabel(text.name).fill(' ')
-      await card.getByRole('button', { name: text.save }).click()
-      await expect(card.getByLabel(text.name)).toHaveAttribute('aria-invalid', 'true')
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Daily energy')
+      await page.getByRole('button', { name: text.rename }).click()
+      await expect(field).toHaveValue('Daily energy')
+      await field.fill(' ')
+      await field.press('Enter')
+      await expect(field).toHaveAttribute('aria-invalid', 'true')
+      await expect(title).toHaveText('Daily energy')
+
+      await field.fill('Another')
+      await field.press('Escape')
+      await expect(field).toHaveCount(0)
+      await expect(title).toHaveText('Daily energy')
+
+      await page.getByRole('button', { name: text.rename }).click()
+      await field.fill('Weekly energy')
+      await field.press('Enter')
+      await expect(title).toHaveText('Weekly energy')
+      await page.getByRole('link', { name: text.back }).click()
+      await expect(
+        page.getByRole('region', { name: text.yourBots }).getByRole('link', { name: 'Weekly energy' })
+      ).toBeVisible()
+    })
+
+    test('keep a long name with no spaces inside the width, in the title and in its field', async ({ page }) => {
+      const id = await makeBot(page, language, 'W'.repeat(100))
+      await page.goto(`/${language}/app/bots/${id}`)
+      await noOverflow(page)
+
+      await page.getByRole('button', { name: text.rename }).click()
+      await expect(page.getByRole('textbox', { name: text.nameOfBot })).toBeFocused()
+      await noOverflow(page)
     })
 
     test('are copied under a name of the language, when the plan allows more bots', async ({ page }) => {

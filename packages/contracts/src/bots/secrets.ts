@@ -50,10 +50,20 @@ export const apiKeyStatusSchema = z.object({
   updatedAt: z.iso.datetime()
 })
 
-export const apiKeyListSchema = z.object({ keys: z.array(apiKeyStatusSchema) })
+export const apiKeyListSchema = z.object({
+  keys: z.array(apiKeyStatusSchema),
+  /** An admin put the user's bots on the service's keys (task 13.21): the keys listed stay saved and are not used, and none is asked for. */
+  serviceKeys: z.boolean()
+})
+
+/** The bots of the user that have a key of their own, and for which providers: the account's page says which bots do not use its key (I-188). */
+export const botsWithOwnKeysSchema = z.object({
+  bots: z.array(z.object({ botId: z.string(), name: z.string(), providers: z.array(z.enum(API_KEY_PROVIDER)) }))
+})
 
 export type DestinationToken = z.infer<typeof destinationTokenSchema>
 export type DestinationTokenStatus = z.infer<typeof destinationTokenStatusSchema>
 export type ApiKey = z.infer<typeof apiKeySchema>
 export type ApiKeyStatus = z.infer<typeof apiKeyStatusSchema>
 export type ApiKeyList = z.infer<typeof apiKeyListSchema>
+export type BotsWithOwnKeys = z.infer<typeof botsWithOwnKeysSchema>

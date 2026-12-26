@@ -29,6 +29,7 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
   let drop: () => Promise<void>
   const kept = new Map<string, Uint8Array>()
   const files: FileStorage = {
+    keeps: true,
     put: (key, bytes) => Promise.resolve(void kept.set(key, bytes)),
     get: (key) => Promise.resolve(kept.get(key) ?? null),
     delete: (key) => Promise.resolve(void kept.delete(key))
@@ -67,6 +68,21 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
     expect(await database.siteDocument.count()).toBe(1)
   })
 
+  it('keeps the samples that are hidden for the landing page, and none for the other group or a document that no longer parses (task 25.8)', async () => {
+    const site = content()
+    expect((await site.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).samplesHidden).toEqual([])
+
+    await site.saveSamples({ hidden: ['prices', 'news'] }, ADMIN)
+
+    expect((await site.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).samplesHidden).toEqual(['prices', 'news'])
+    expect((await site.content()).landing.samplesHidden).toEqual(['prices', 'news'])
+    expect((await site.content()).changes.samples).toMatchObject({ changedAt: AT.toISOString() })
+
+    await database.siteDocument.update({ where: { key: 'samples' }, data: { document: { hidden: ['sports'] } } })
+
+    expect((await site.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).samplesHidden).toEqual([])
+  })
+
   it('names the emails of the admins who still have an account, and none for no one', async () => {
     const documents = new PrismaSiteDocuments(database)
     await database.user.create({
@@ -92,7 +108,7 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
   it('names the permission and the audit action of each route of the admin area, and what each is done to', () => {
     const controller = AdminSiteContentController
     const route = (name: string): object => Reflect.get(controller.prototype, name) as object
-    for (const name of ['read', 'saveTexts', 'saveQuestions', 'saveTestimonials', 'uploadPhoto']) {
+    for (const name of ['read', 'saveTexts', 'saveQuestions', 'saveTestimonials', 'saveSamples', 'uploadPhoto']) {
       expect(requiredOf(controller, route(name))).toEqual([PERMISSION.ContentManage])
     }
     expect(auditedOf(route('read'))).toBeUndefined()
@@ -114,6 +130,12 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
     expect(auditedOf(route('saveTestimonials'))?.of(call({}, { entries: null }))).toMatchObject({
       id: 'testimonials',
       change: { entries: null }
+    })
+    expect(auditedOf(route('saveSamples'))?.action).toBe(AUDIT_ACTION.SiteSamples)
+    expect(auditedOf(route('saveSamples'))?.of(call({}, { hidden: ['news'] }))).toEqual({
+      type: AUDIT_TARGET.Content,
+      id: 'samples',
+      change: { hidden: ['news'] }
     })
     expect(auditedOf(route('uploadPhoto'))?.action).toBe(AUDIT_ACTION.SitePhoto)
     expect(auditedOf(route('uploadPhoto'))?.of(call({}, {}))).toMatchObject({ id: 'photo' })
@@ -143,7 +165,12 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
   it('answers the words to everyone, the social project’s only to those who may open it, and a photo with its headers', async () => {
     const words = new SiteWordsController(content())
 
-    expect(await words.read('landing', { headers: {} })).toEqual({ texts: {}, questions: null, testimonials: null })
+    expect(await words.read('landing', { headers: {} })).toEqual({
+      texts: {},
+      questions: null,
+      testimonials: null,
+      samplesHidden: []
+    })
     expect(() => words.read('other', { headers: {} })).toThrow(NotFoundException)
     await expect(words.read(SITE_TEXT_SCOPE.SocialProject, { headers: {} })).rejects.toThrow(NotFoundException)
 

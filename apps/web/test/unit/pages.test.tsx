@@ -85,7 +85,9 @@ describe('the pages of the shell', () => {
   })
 
   it('answers not found for a path no page serves', async () => {
-    await expect(UnknownPage({ params: Promise.resolve({ rest: ['no-such-page'] }) })).rejects.toThrow('NEXT_NOT_FOUND')
+    await expect(
+      UnknownPage({ params: Promise.resolve({ rest: ['no-such-page'] }), searchParams: Promise.resolve({}) })
+    ).rejects.toThrow('NEXT_NOT_FOUND')
   })
 })
 

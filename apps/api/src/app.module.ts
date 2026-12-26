@@ -8,7 +8,7 @@ import {
   SIGN_UP_LIMIT_SETTINGS
 } from '@quaerentor/modules/accounts'
 import { AccessModule } from '@quaerentor/modules/access'
-import { PROXY_TRUST } from '@quaerentor/modules/http'
+import { ADDRESS_LIMIT, PROXY_TRUST } from '@quaerentor/modules/http'
 import { AdminDataRequestsModule } from '@quaerentor/modules/admin-data-requests'
 import { AdminSignUpModule } from '@quaerentor/modules/admin-signup'
 import { AdminBotsModule } from '@quaerentor/modules/admin-bots'
@@ -17,7 +17,9 @@ import { AdminDefaultsModule } from '@quaerentor/modules/admin-defaults'
 import { AdminLegalModule } from '@quaerentor/modules/admin-legal'
 import { AdminOperationsModule } from '@quaerentor/modules/admin-operations'
 import { AdminUsersModule } from '@quaerentor/modules/admin-users'
+import { UserTagsModule } from '@quaerentor/modules/user-tags'
 import { BotsModule } from '@quaerentor/modules/bots'
+import { BotsLibraryModule } from '@quaerentor/modules/bots-library'
 import { FixedItemEditorModule } from '@quaerentor/modules/writing'
 import { RunsModule } from '@quaerentor/modules/runs'
 import { PublishingModule } from '@quaerentor/modules/publishing'
@@ -26,6 +28,7 @@ import { PlansModule } from '@quaerentor/modules/plans'
 import {
   ALARM_CHANNEL,
   EMAIL_EVENTS_SECRET,
+  EMAIL_EVENTS_TOPIC,
   EMAIL_SENDER,
   EMAIL_SITE_URL,
   NotificationsModule
@@ -62,12 +65,14 @@ import type { ApiServices } from './services.js'
     AdminDataRequestsModule,
     AdminSignUpModule,
     AdminUsersModule,
+    UserTagsModule,
     AdminBotsModule,
     AdminDashboardModule,
     AdminDefaultsModule,
     AdminLegalModule,
     AdminOperationsModule,
     BotsModule,
+    BotsLibraryModule,
     FixedItemEditorModule,
     RunsModule,
     PublishingModule,
@@ -99,6 +104,7 @@ export class AppModule {
       legalOwner,
       signUpLimits,
       proxies,
+      addressLimit,
       keyCheck,
       queue,
       samples,
@@ -106,7 +112,8 @@ export class AppModule {
       alarms,
       emails,
       siteUrl,
-      emailEventsSecret
+      emailEventsSecret,
+      emailEventsTopic
     } = services
     const providers = [
       { provide: READINESS, useValue: isReady },
@@ -121,6 +128,7 @@ export class AppModule {
       { provide: LEGAL_OPERATOR, useValue: legalOwner },
       { provide: SIGN_UP_LIMIT_SETTINGS, useValue: signUpLimits },
       { provide: PROXY_TRUST, useValue: proxies },
+      { provide: ADDRESS_LIMIT, useValue: addressLimit },
       { provide: API_KEY_CHECK, useValue: keyCheck },
       { provide: JOB_QUEUE, useValue: queue },
       { provide: RESOURCE_SAMPLES, useValue: samples },
@@ -128,7 +136,8 @@ export class AppModule {
       { provide: ALARM_CHANNEL, useValue: alarms },
       { provide: EMAIL_SENDER, useValue: emails },
       { provide: EMAIL_SITE_URL, useValue: siteUrl },
-      { provide: EMAIL_EVENTS_SECRET, useValue: emailEventsSecret }
+      { provide: EMAIL_EVENTS_SECRET, useValue: emailEventsSecret },
+      { provide: EMAIL_EVENTS_TOPIC, useValue: emailEventsTopic }
     ]
     return { module: AppModule, global: true, providers, exports: providers.map((provider) => provider.provide) }
   }

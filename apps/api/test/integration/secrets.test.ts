@@ -9,6 +9,7 @@ import { createLogger, NestLogger } from '@quaerentor/modules/logging'
 import { SECRET_ENCRYPTER } from '@quaerentor/modules/nest'
 import { generateSecretKeyPair, HybridSecretCipher, HybridSecretEncrypter } from '@quaerentor/modules/secrets'
 import { tokenPlace } from '@quaerentor/modules/bots'
+import { botKeyPlace } from '@quaerentor/modules/accounts'
 import { createApp } from '../../src/create-app.js'
 import { keyCheckOf } from '@quaerentor/modules/search'
 import { CognitoStub } from '../../../../packages/modules/test/support/accounts/cognito-stub.js'
@@ -28,6 +29,8 @@ const owner = JSON.parse(
 const TOKEN = '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw'
 const REFUSED = '987654321:BBHdqTcvCH1vGWJxfSeofSAs0K5PALDzzz'
 const KEY = 'AIzaSyD-a-users-own-key-of-the-model-xyz'
+/** A key made for one bot alone: no other value holds a part of it but its last four characters. */
+const BOT_KEY = 'AIzaSy-MARKED-own-key-of-a-bot-only-qrst'
 const keys = generateSecretKeyPair('2026-12')
 
 describe("the API's secrets", () => {
@@ -62,9 +65,10 @@ describe("the API's secrets", () => {
         const key = request.headers['x-goog-api-key'] ?? request.headers.authorization?.replace('Bearer ', '')
         if (request.url === '/usage' || String(request.url).startsWith('/v1beta/')) {
           const unknown = { error: { details: [{ reason: 'API_KEY_INVALID' }] } }
+          const known = key === KEY || key === BOT_KEY
           response
-            .writeHead(key === KEY ? 200 : 400, { 'content-type': 'application/json' })
-            .end(JSON.stringify(key === KEY ? {} : unknown))
+            .writeHead(known ? 200 : 400, { 'content-type': 'application/json' })
+            .end(JSON.stringify(known ? {} : unknown))
           return
         }
         const good = String(request.url).startsWith(`/bot${TOKEN}/`)
@@ -113,7 +117,7 @@ describe("the API's secrets", () => {
     await drop()
   })
 
-  it("keeps a data request's secret header, shows its hint only, and tests a request under the guards", async () => {
+  it("keeps a data request's secret by its name, shows its hint only, and tests a request under the guards", async () => {
     const configuration = {
       ...owner,
       topics: (owner as unknown as { topics: { fixedItems?: { kind: string; requests?: object[] }[] }[] }).topics.map(
@@ -121,31 +125,57 @@ describe("the API's secrets", () => {
           ...topic,
           fixedItems: (topic.fixedItems ?? []).map((item) =>
             item.kind === 'api'
-              ? { ...item, requests: (item.requests ?? []).map((one) => ({ ...one, secretHeaders: ['X-Key'] })) }
+              ? {
+                  ...item,
+                  requests: (item.requests ?? []).map((one) => ({ ...one, headers: { 'X-Key': '{secret:API_KEY}' } }))
+                }
               : item
           )
         })
       )
     }
     const bot = botSchema.parse((await call('POST', '/bots', { name: 'Keyed', configuration })).body)
-    const target = { itemId: 'nbu-rates', requestId: 'usd', header: 'X-Key' }
+    const path = `/bots/${bot.id}/request-secrets`
 
-    const saved = await call('PUT', `/bots/${bot.id}/request-secrets`, { ...target, value: KEY })
-    const listed = await call('GET', `/bots/${bot.id}/request-secrets`)
-    const unnamed = await call('PUT', `/bots/${bot.id}/request-secrets`, { ...target, header: 'X-Other', value: KEY })
+    const saved = await call('PUT', `${path}/API_KEY`, { value: KEY })
+    const spare = await call('PUT', `${path}/SPARE`, { value: KEY })
+    const listed = await call('GET', path)
+    const badName = await call('PUT', `${path}/nbu-rates%2Fusd`, { value: KEY })
+    const inUse = await call('DELETE', `${path}/API_KEY`)
+    const unused = await call('DELETE', `${path}/SPARE`)
+    const elsewhere = await call('PUT', '/bots/00000000-0000-4000-8000-000000000000/request-secrets/API_KEY', {
+      value: KEY
+    })
     const tested = await call('POST', `/bots/${bot.id}/fixed-item-tests`, {
-      requests: [{ url: 'https://127.0.0.1/rates' }]
+      requests: [{ url: 'https://127.0.0.1/rates?k={secret:API_KEY}', headers: { 'X-Key': '{secret:API_KEY}' } }],
+      secrets: [{ name: 'API_KEY', value: KEY }]
+    })
+    const missing = await call('POST', `/bots/${bot.id}/fixed-item-tests`, {
+      requests: [{ url: 'https://example.com/{secret:API_KEY}' }]
     })
     const unknown = await call('POST', '/bots/00000000-0000-4000-8000-000000000000/fixed-item-tests', {
       requests: [{ url: 'https://example.com/' }]
     })
 
-    expect(saved.body).toMatchObject({ name: 'nbu-rates/usd/x-key', hint: '…-xyz' })
-    expect(listed.body).toMatchObject({ secrets: [{ name: 'nbu-rates/usd/x-key', hint: '…-xyz' }] })
-    expect([unnamed.status, unknown.status]).toEqual([404, 404])
+    expect(saved.body).toMatchObject({ name: 'API_KEY', hint: '…-xyz' })
+    expect(spare.status).toBe(200)
+    expect(listed.body).toMatchObject({ secrets: [{ name: 'API_KEY', hint: '…-xyz' }, { name: 'SPARE' }] })
+    expect(badName.status).toBe(400)
+    expect([inUse.status, apiErrorSchema.parse(inUse.body).code]).toEqual([409, 'request_secret_in_use'])
+    expect(apiErrorSchema.parse(inUse.body).message).toContain('nbu-rates/usd')
+    expect(unused.body).toEqual({ deleted: true })
+    expect(((await call('GET', path)).body as { secrets: unknown[] }).secrets).toHaveLength(1)
+    expect([elsewhere.status, unknown.status]).toEqual([404, 404])
     expect(tested.body).toMatchObject({
       answers: [{ requestId: 'main', problem: { code: 'refused', detail: 'forbidden-address' } }]
     })
+    expect(missing.body).toMatchObject({
+      answers: [{ requestId: 'main', problem: { code: 'key_missing', detail: 'API_KEY' } }]
+    })
+    const row = await database.requestSecret.findUniqueOrThrow({
+      where: { botId_name: { botId: bot.id, name: 'API_KEY' } }
+    })
+    expect(row.record).not.toContain(KEY)
     expect(`${answers.join()}${lines.join()}`).not.toContain(KEY)
   })
 
@@ -217,6 +247,77 @@ describe("the API's secrets", () => {
       expect(text).not.toContain(KEY)
       expect(text).not.toContain(unknown)
     }
+  })
+
+  it("keeps a bot's own key as the account's is, and no answer, log line, export, copy or public view holds it", async () => {
+    await database.user.update({ where: { id: ANN.id }, data: { name: 'Ann Smith' } })
+    const bot = botSchema.parse(
+      (await call('POST', '/bots', { name: 'Own keys', configuration: { ...owner, tags: ['News'] } })).body
+    )
+    const wrongPlace = botSchema.parse((await call('POST', '/bots', { name: 'Other', configuration: owner })).body)
+    const unknown = `AIzaSy-${'w'.repeat(30)}`
+
+    const refused = await call('PUT', `/bots/${bot.id}/keys/gemini`, { key: unknown })
+    const saved = await call('PUT', `/bots/${bot.id}/keys/gemini`, { key: BOT_KEY })
+    const listed = await call('GET', `/bots/${bot.id}/keys`)
+    const others = await call('GET', `/bots/${wrongPlace.id}/keys`)
+    const ofUser = await call('GET', '/account/keys/bots')
+    const strange = await call('GET', '/bots/not-an-id/keys')
+    const nobody = await call('PUT', '/bots/00000000-0000-4000-8000-000000000000/keys/gemini', { key: BOT_KEY })
+    const noProvider = await call('PUT', `/bots/${bot.id}/keys/bing`, { key: BOT_KEY })
+
+    expect([refused.status, apiErrorSchema.parse(refused.body).code]).toEqual([422, 'secret_refused'])
+    expect(saved.body).toMatchObject({ provider: 'gemini', hint: '…qrst', state: 'valid' })
+    expect(listed.body).toMatchObject({ keys: [{ provider: 'gemini', hint: '…qrst', state: 'valid' }] })
+    expect(others.body).toEqual({ keys: [], serviceKeys: false })
+    expect(ofUser.body).toEqual({ bots: [{ botId: bot.id, name: 'Own keys', providers: ['gemini'] }] })
+    expect([strange.status, nobody.status, noProvider.status]).toEqual([404, 404, 404])
+    // The account's own key is a record of its own, and the bot's another that opens at its place only
+    const { record } = await database.botApiKey.findUniqueOrThrow({
+      where: { botId_provider: { botId: bot.id, provider: 'gemini' } }
+    })
+    const cipher = new HybridSecretCipher(keys.publicKey, keys.privateKey)
+    expect(record).not.toContain(BOT_KEY)
+    expect(cipher.decrypt(record, botKeyPlace(bot.id, 'gemini'))).toBe(BOT_KEY)
+    expect(() => cipher.decrypt(record, botKeyPlace(wrongPlace.id, 'gemini'))).toThrow()
+
+    // Every other way the bot leaves the service: its read, its list, its copy, the export and the public view
+    await call('GET', `/bots/${bot.id}`)
+    await call('GET', '/bots')
+    const copy = botSchema.parse((await call('POST', `/bots/${bot.id}/duplicate`, { name: 'Copied' })).body)
+    expect((await call('PUT', `/bots/${bot.id}/profile`, { published: true })).status).toBe(200)
+    const publicView = await fetch(`${url}/api/bots-library/bots/${bot.id}`)
+    const publicText = await publicView.text()
+    const exported = await call('GET', '/account/export')
+    expect(exported.status).toBe(200)
+    expect(publicView.status).toBe(200)
+    expect(JSON.stringify(exported.body)).toContain('"provider":"gemini"')
+    expect(await database.botApiKey.count({ where: { botId: copy.id } })).toBe(0)
+    expect(publicText).not.toContain('qrst')
+    for (const text of [...answers, ...lines, publicText]) {
+      expect(text).not.toContain(BOT_KEY)
+      expect(text).not.toContain(unknown)
+    }
+
+    // Another user's bot is not reachable, and a deleted bot's keys are erased with it, the account's staying
+    const BOB = await signedIn(url, cognito, 'bob@example.com')
+    const asBob = (method: string, path: string): Promise<Response> =>
+      fetch(`${url}/api${path}`, {
+        method,
+        headers: { 'content-type': 'application/json', cookie: BOB.cookie },
+        ...(method === 'PUT' && { body: JSON.stringify({ key: BOT_KEY }) })
+      })
+    const path = `/bots/${bot.id}/keys/gemini`
+    expect([
+      (await asBob('PUT', path)).status,
+      (await asBob('GET', `/bots/${bot.id}/keys`)).status,
+      (await asBob('DELETE', path)).status
+    ]).toEqual([404, 404, 404])
+    expect(await database.botApiKey.count({ where: { botId: bot.id } })).toBe(1)
+    await call('PUT', '/account/keys/gemini', { key: KEY })
+    expect((await call('DELETE', `/bots/${bot.id}`)).status).toBe(200)
+    expect(await database.botApiKey.count({ where: { botId: bot.id } })).toBe(0)
+    expect(await database.userApiKey.count({ where: { userId: ANN.id, provider: 'gemini' } })).toBe(1)
   })
 
   it('holds an encrypter that cannot open what it stored', () => {

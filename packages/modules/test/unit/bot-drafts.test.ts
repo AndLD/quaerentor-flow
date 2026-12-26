@@ -38,8 +38,9 @@ describe('the draft of a bot’s settings', () => {
     drafts = new BotDrafts(store, new MemoryBotDrafts(store), bots, clock)
     controller = new BotDraftsController(drafts, bots)
     repository = new MemoryLibrary()
+    store.library = repository
     library = new LibraryController(
-      new BotLibrary(bots, drafts, new Library(repository, queue, clock, randomUUID), repository, clock)
+      new BotLibrary(bots, drafts, new Library(repository, queue, clock, randomUUID), repository)
     )
     const bot = await bots.create(ANN, { name: 'News', configuration: base })
     if (!bot.ok) throw new Error('no bot was made')
@@ -101,6 +102,53 @@ describe('the draft of a bot’s settings', () => {
       response: { code: 'draft_behind' }
     })
     expect(await controller.publish(ANN, botId, { revision: 1, overwrite: true })).toMatchObject({ version: 3 })
+  })
+
+  /** The bot gets a version of the service's own, as the runs make one when they find a site (I-202). */
+  const automaticVersion = (): void => {
+    const bot = store.bots.get(botId)
+    if (bot === undefined) throw new Error('the bot exists')
+    store.bots.set(botId, { ...bot, version: bot.version + 1 })
+    store.automatic.add(`${botId}/${String(bot.version + 1)}`)
+  }
+
+  it('is not behind when only versions of the service came after it: it is published without saying so', async () => {
+    await controller.save(ANN, botId, { version: 1, configuration: edited })
+    automaticVersion()
+
+    expect((await controller.read(ANN, botId)).draft).toMatchObject({ baseVersion: 2 })
+    expect(await controller.publish(ANN, botId, { revision: 1 })).toMatchObject({ version: 3 })
+  })
+
+  it('is behind when a version of the user’s came after it, even with automatic ones beside it', async () => {
+    await controller.save(ANN, botId, { version: 1, configuration: edited })
+    await bots.update(ANN, botId, { version: 1, configuration: { ...base, itemLimit: 7 } })
+    automaticVersion()
+
+    expect((await controller.read(ANN, botId)).draft).toMatchObject({ baseVersion: 1 })
+    await expect(controller.publish(ANN, botId, { revision: 1 })).rejects.toMatchObject({
+      response: { code: 'draft_behind' }
+    })
+  })
+
+  it('is made over the live version that a page read before the service made a version of its own', async () => {
+    automaticVersion()
+
+    expect((await controller.save(ANN, botId, { version: 1, configuration: edited })).draft).toMatchObject({
+      revision: 1
+    })
+  })
+
+  it('lets a page that read the bot before an automatic version save it, and refuses one that read it before a user’s', async () => {
+    automaticVersion()
+    expect(await bots.update(ANN, botId, { version: 1, configuration: { ...base, itemLimit: 7 } })).toMatchObject({
+      ok: true,
+      value: { version: 3 }
+    })
+    expect(await bots.update(ANN, botId, { version: 2, configuration: { ...base, itemLimit: 8 } })).toEqual({
+      ok: false,
+      error: 'stale-version'
+    })
   })
 
   it('is refused by the plan when it is published, and stays', async () => {

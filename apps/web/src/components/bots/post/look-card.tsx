@@ -4,12 +4,13 @@ import { type JSX, useState } from 'react'
 import { SelectField } from '@/components/account/select-field'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
+import { EmojiField } from '@/components/bots/emoji-field'
 import { LanguageHint, useLanguageCaution } from '@/components/bots/language-caution'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { LOCALE_NAMES } from '@/i18n/locales'
 import type { PostDraft, TopicLookDraft } from '@/lib/bots/post-draft'
-import { ITEM_LIMIT_FIELD } from '@/lib/bots/post-problems'
+import { ITEM_LIMIT_FIELD, topicLimitField } from '@/lib/bots/post-problems'
 import { hasServiceTextsOfAnother, withServiceTextsIn } from '@/lib/bots/service-texts'
 import type { PostErrorOf } from './use-post-text'
 
@@ -107,12 +108,12 @@ export function LookCard({
           <legend data-selectable className="px-1 font-medium break-words">
             {topic.name}
           </legend>
-          <TextField
+          <EmojiField
             name="icon"
             label={t('icon')}
             value={topic.icon}
-            onChange={(event) => {
-              changeTopic({ ...topic, icon: event.target.value })
+            onChange={(icon) => {
+              changeTopic({ ...topic, icon })
             }}
           />
           <TextField
@@ -124,6 +125,19 @@ export function LookCard({
               changeTopic({ ...topic, note: event.target.value })
             }}
           />
+          <div className="sm:col-span-2">
+            <TextField
+              name="topicItemLimit"
+              label={t('topicItemLimit')}
+              hint={t('topicItemLimitHint', { limit: MAX_ITEM_LIMIT })}
+              inputMode="numeric"
+              value={topic.itemLimit}
+              error={errorOf(topicLimitField(topic.id))}
+              onChange={(event) => {
+                changeTopic({ ...topic, itemLimit: event.target.value })
+              }}
+            />
+          </div>
         </fieldset>
       ))}
     </SettingsCard>

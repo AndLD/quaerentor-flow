@@ -33,6 +33,17 @@ const ENTRIES: Readonly<Record<ContentKey, ContentEntry>> = {
       en: 'The page of the social project that the service helps, and the card of the landing page that leads to it.',
       ru: 'Страница о социальном проекте, которому помогает сервис, и карточка на главной странице, которая ведёт к ней.'
     }
+  },
+  [CONTENT_KEY.BotsLibrary]: {
+    key: CONTENT_KEY.BotsLibrary,
+    kind: CONTENT_KIND.Page,
+    path: '/bots-library',
+    name: { uk: 'Бібліотека ботів', en: 'The bots library', ru: 'Библиотека ботов' },
+    description: {
+      uk: 'Публічна сторінка з ботами, яких показали користувачі, сторінка кожного бота та посилання на бібліотеку в шапках, меню й на головній сторінці.',
+      en: 'The public page of the bots that users share, the page of each bot, and the links to the library in the headers, the menu and the landing page.',
+      ru: 'Публичная страница с ботами, которых показали пользователи, страница каждого бота и ссылки на библиотеку в шапках, меню и на главной странице.'
+    }
   }
 }
 

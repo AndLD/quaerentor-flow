@@ -177,4 +177,50 @@ describe('the users of the admin area in the store', () => {
     expect(await store.setTestClosed(ann, false, at)).toBe(true)
     expect(await store.setTestClosed(ann, false, at)).toBe(false)
   })
+
+  it('puts the bots of a user on the service’s keys and back, telling whether anything changed, and gives the signs of the countries', async () => {
+    const before = await store.find(ann)
+    expect(before).toMatchObject({ serviceKeys: false, timeZone: 'Europe/Kyiv', livesOutside: null })
+
+    expect(await store.setServiceKeys(ann, true, at)).toBe(true)
+    expect(await store.setServiceKeys(ann, true, at)).toBe(false)
+    expect((await store.find(ann))?.serviceKeys).toBe(true)
+    await database.testResidenceAnswer.create({ data: { userId: ann, outside: false, answeredAt: at } })
+    expect((await store.find(ann))?.livesOutside).toBe(false)
+    expect(await store.setServiceKeys(ann, false, at)).toBe(true)
+    expect(await store.setServiceKeys(ann, false, at)).toBe(false)
+    // A user who is not there is put nowhere
+    expect(await store.setServiceKeys(randomUUID(), true, at)).toBe(false)
+    expect(await database.serviceKeyUser.count()).toBe(0)
+  })
+
+  it('reads the right to publish with how many bots are switched in, and the reason only while the right is taken (task 25.7)', async () => {
+    const live = randomUUID()
+    const gone = randomUUID()
+    for (const [id, deletedAt] of [
+      [live, null],
+      [gone, at]
+    ] as const) {
+      await database.bot.create({
+        data: {
+          id,
+          userId: ann,
+          name: 'Published',
+          state: 'active',
+          version: 1,
+          createdAt: at,
+          updatedAt: at,
+          deletedAt
+        }
+      })
+      await database.botProfile.create({ data: { botId: id, published: true, createdAt: at, updatedAt: at } })
+    }
+
+    expect((await store.find(ann))?.publishRight).toEqual({ mayPublish: true, reason: null, publishedBots: 1 })
+    await database.user.update({ where: { id: ann }, data: { mayPublish: false, publishDeniedReason: 'Abuse' } })
+    expect((await store.find(ann))?.publishRight).toEqual({ mayPublish: false, reason: 'Abuse', publishedBots: 1 })
+    // A reason that stayed in the row after the right was given back is not told
+    await database.user.update({ where: { id: ann }, data: { mayPublish: true } })
+    expect((await store.find(ann))?.publishRight).toEqual({ mayPublish: true, reason: null, publishedBots: 1 })
+  })
 })

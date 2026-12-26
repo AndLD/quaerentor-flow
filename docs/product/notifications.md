@@ -12,13 +12,13 @@ Grouped as the settings group them:
 
 - **Bots and runs:** a post waits for [review](./publishing.md#review-before-publishing); a post published; a run failed, with its reason; a post rejected by the language check; a post that reached no
   destination; a post that [reached a channel only in part](./publishing.md#a-post-that-reached-a-destination-only-in-part), with the channel,
-  how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures;
+  how many of how many messages it got, why, and a link to the run that sends the rest; a bot paused by the service after repeated failures; a bot of the user blocked in the [bots library](./bots-library.md#when-a-bot-is-public) by an admin, with the reason, and the end of the block; a bot approved for the library, or rejected with the reason ([the review](./bots-library.md#the-review-before-a-bot-is-public)); a bot of the user that an admin promoted in the library, or chose for the landing page (once for each, and not again within a day), each with a link to the page;
   the runs of the rolling 24 hours used up; a [test run](./accounts.md#the-test-mode) possible again, for a user who asked to be told; and what came of a
   resend, a take-down or a clearing of a run that the person asked for ([publishing](./publishing.md#what-a-resend-a-take-down-and-a-clearing-say)), for an admin too, who acts on
   another user's bot.
-- **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent);
+- **Keys and sources:** the bot's token, or its rights in a channel, lost; the user's own API key failing (invalid, or its free quota spent), a bot's own key told apart from the account's and naming the bot;
   a source of the bot that stopped working; a source the user added approved or rejected for the [library](./source-library.md) (an outlet an admin switches off is told as rejected).
-- **Account:** the limits changed by an admin; the account blocked or unblocked; a deletion scheduled, cancelled by an admin, and a reminder before the erasure; a
+- **Account:** the limits changed by an admin; the right to publish to the bots library taken, with the reason, or given back; the account blocked or unblocked; a deletion scheduled, cancelled by an admin, and a reminder before the erasure; a
   data export ready; a new version of the terms of use, the privacy policy or the cookie notice, or a version that was told cancelled before it took effect ([the versions](./website.md#the-legal-pages)); a reply or a new status of a problem the user reported; and, in Telegram
   only, a [reminder](./accounts.md#the-cabinet) to go on with a first setup or a guide that stopped half way.
 - **Security:** a sign-in from a new device; the password or the email changed; multi-factor sign-in turned on or off; Google linked or
@@ -30,7 +30,7 @@ Grouped as the settings group them:
 
 ## For the admins
 
-- a new user; a person on the waiting list; the user cap reached;
+- a new user; a person on the waiting list; the user cap reached; a bot that waits for the admin's review before the bots library (for those who may manage it, once for each asking);
 - scheduled runs failing in a row; a source failing; failed jobs piling up; an [incident](./support.md#an-incident);
 - a free tier near its limit; a resource near its limit (the database's space, the machine's memory or disk);
 - a data request blocked by the guards ([data requests](./data-requests.md)): the domain and the reason in words; at most 10 such notices a day, then one that says how many more domains there were;
@@ -41,13 +41,14 @@ Grouped as the settings group them:
 - a runner down, or a runner group with none;
 - a key or the Telegram bot of the service that fails its check (not for one request that nobody answered: see below); a key of the service near its cap, or with its cap used;
 - the end of each alarm that ends: the user cap with room again, a free tier with room again, the failed jobs few again, a runner group with a runner again, a check that passes again, a key below its cap's warning or with room again. It reaches the same admins as the alarm did, and keeps the red notice company in the bell;
+- the stored settings of a bot that the service cannot read ([bots](./bots.md#the-configuration)): told once for each bot, with its id and no word of its user, and the bot is left out of the schedules and of the retention;
 - a service down.
 
 The service's alarms also go to the **alarm chat**, the admins' private chat in Telegram ([administration](./administration.md#the-alarm-chat)).
 Users have the cabinet and their email, and in Telegram only the post of a digest, the test post and that one reminder, in the private chat they joined. The events that cannot wait, with the severity of each:
 
 - **red:** a runner group with no runner; a key or the Telegram bot of the service fails its check; a key of the service has used its cap;
-- **yellow:** the scheduled runs of a bot fail in a row; ten or more failed jobs wait in the queues; a free tier at 80% of its limit or more
+- **yellow:** the stored settings of a bot cannot be read; the scheduled runs of a bot fail in a row; ten or more failed jobs wait in the queues; a free tier at 80% of its limit or more
   (the database's space, the queue's memory); a key of the service at 80% of its cap or more; a role given or taken;
 - **blue:** a person on the waiting list; the user cap reached.
 
@@ -71,7 +72,7 @@ the disk) is not sent twice. A message names no person.
 
 ## Emails
 
-- An email says the same as the website's list does, in the language of the person (Ukrainian or English), with the ways on from it: the
+- An email says the same as the website's list does, in the language of the person (Ukrainian, English or Russian), with the ways on from it: the
   service, the settings of the notifications and, for an event that can be switched off, a link that stops the emails of its group. The link opens a page
   that asks before it stops them; a mail program's one-click unsubscribe does the same. A link is made for one person and one group, and can do
   nothing else. An email of what cannot be switched off has no such link.
@@ -80,4 +81,8 @@ the disk) is not sent twice. A message names no person.
   and the settings page says that emails are not sent yet.
 - The **email log** of the admin area (`emails.view`) lists the emails sent, the newest first, and what SES says of each: delivered, bounced or complained of.
   It has no address and no text. When more than 5% of a day's emails bounce, or complaints reach 0.1%, the admins are told once until it ends.
+- What SES says reaches the service through Amazon SNS, and the service believes only a message that Amazon signed and that is of its own topic: the
+  signature is checked against Amazon's certificate (fetched from Amazon's host alone, over https), whatever the address's password was. A message
+  that fails is refused and logged by its reason alone, with none of its content, and changes no email's status. The service is told the topic by
+  `EMAIL_EVENTS_TOPIC_ARN` and starts with no route of the events when it has no secret for it; a secret without the topic stops it.
 

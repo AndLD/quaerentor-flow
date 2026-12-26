@@ -18,10 +18,10 @@ Each creation in a cloud console waits for the owner's confirmation, as in phase
 | [16.4](./16.4.md) | Back up the database every day and watch the service: a restore tried once, the logs kept, and an alarm to the owner when a service is down | C2 | 3 | ✅ |
 | [16.5](./16.5.md) | Move production from 0.1.0 to the service: the migration of 11.8 run on production, the process of `packages/bot` stopped, and the owner's channel published by the service | C3 | 3 | ⬜ |
 | [16.6](./16.6.md) | The owner accepts 0.2.0 on production in part: the sign-in and the core of the admin area, with the full acceptance left on purpose to 16.9 | C1 | 3 | ✅ |
-| [16.7](./16.7.md) | Send the emails of the accounts through Amazon SES: the domain verified in SES by its DNS records, AWS's production access asked for, and the production user pool's sender moved from Cognito's own to SES | C2 | 3 | ⬜ |
+| [16.7](./16.7.md) | Send the emails of the accounts through Amazon SES: the domain verified in SES by its DNS records, AWS's production access asked for, and the production user pool's sender moved from Cognito's own to SES | C2 | 3 | 🟡 |
 | [16.8](./16.8.md) | Move the website from `quaerentor.duckdns.org` to `quaerentor.dpdns.org` until `eu.org` is granted, and take DuckDNS out | C2 | 2 | ✅ |
-| [16.9](./16.9.md) | The owner accepts every version from `0.2.0` to `0.2.7` on production, all at once: sign-up, a bot, its runs and posts, the admin area and the website, on a phone and a desktop | C1 | 3 | ⬜ |
-| [16.10](./16.10.md) | Copy the owner's bot of `0.1.1` into the service with a test channel, so that both run side by side and the real channel is touched by `0.1.1` alone | C3 | 2 | 🟡 |
+| [16.9](./16.9.md) | The owner accepts every version from `0.2.0` to `0.2.9` on production, all at once: sign-up, a bot, its runs and posts, the admin area and the website, on a phone and a desktop | C1 | 3 | ⬜ |
+| [16.10](./16.10.md) | Copy the owner's bot of `0.1.1` into the service with a test channel, so that both run side by side and the real channel is touched by `0.1.1` alone | C3 | 2 | ✅ |
 | [16.11](./16.11.md) | Compare the service with everything that `0.1.1` promises and does, and file each gap | C2 | 2 | ✅ |
 <!-- phase-tasks:end -->
 

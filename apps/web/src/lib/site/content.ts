@@ -47,13 +47,17 @@ export async function readVisibleContentPaths(): Promise<string[]> {
   }
 }
 
-/** How the visitor may open an entry: as everyone does, as an admin previews it, or not at all. */
-export async function readContentAccessOf(key: ContentKey): Promise<ContentAccessKind | null> {
-  return (await readContentAccess()).get(key) ?? null
+/** How the visitor may open an entry: as everyone does, as an admin previews it, or not at all. An address no entry has (no key) may be opened by no one. */
+export async function readContentAccessOf(key: ContentKey | null): Promise<ContentAccessKind | null> {
+  const access = await readContentAccess()
+  return key === null ? null : (access.get(key) ?? null)
 }
 
-/** The page of hidden content shows the not-found page, the same as a path that no page serves; returns how the visitor may see it otherwise. */
-export async function requireContent(key: ContentKey): Promise<ContentAccessKind> {
+/**
+ * The page of hidden content shows the not-found page, the same as a path that no page serves (no key); returns how the visitor may see it otherwise.
+ * Both take the same steps, so that nothing of the answer, not even the order of its parts, tells a hidden page from an unknown address.
+ */
+export async function requireContent(key: ContentKey | null): Promise<ContentAccessKind> {
   const access = await readContentAccessOf(key)
   if (access === null) notFound()
   return access

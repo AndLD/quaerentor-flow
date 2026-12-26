@@ -9,15 +9,21 @@ describe('what a browser is sent of the messages (task 14.14)', () => {
       const sent = clientMessages(all)
 
       expect(sent).not.toHaveProperty('SocialProject')
+      expect(sent).not.toHaveProperty('BotsLibrary')
       expect(sent.Landing.more).not.toHaveProperty('social')
+      expect(sent.Landing.more).not.toHaveProperty('library')
       expect(JSON.stringify(sent)).not.toContain(all.Landing.more.social.title)
+      expect(JSON.stringify(sent)).not.toContain(all.Landing.more.library.text)
+      expect(JSON.stringify(sent)).not.toContain(all.BotsLibrary.lead)
+      // The words of a card are of no page's name, so that the preview of the cabinet and the landing page may use the card
+      expect(sent).toHaveProperty('BotCard')
       expect(sent.Landing.more).toHaveProperty('docs')
       expect(Object.keys(sent).sort()).toEqual(
         Object.keys(all)
-          .filter((name) => name !== 'SocialProject')
+          .filter((name) => name !== 'SocialProject' && name !== 'BotsLibrary')
           .sort()
       )
-      expect(Object.keys(sent.Landing.more).length).toBe(Object.keys(all.Landing.more).length - 1)
+      expect(Object.keys(sent.Landing.more).length).toBe(Object.keys(all.Landing.more).length - 2)
     }
   )
 })

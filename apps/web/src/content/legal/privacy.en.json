@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-23",
+  "version": "2026-12-25",
   "title": "Privacy policy",
   "lead": "This is what Quaerentor Flow keeps about you, why, with whom it is shared and for how long. The owner named at the top of this page, a private person, is the one who answers for it.",
   "sections": [
@@ -9,7 +9,9 @@
         "Your account: the email, the language, the time zone, the name and the picture if you set them, and when you signed up. Your password and the codes of the second factor are kept by Amazon Cognito, not by the service. If you sign in with Google, Google tells the service your email.",
         "Your sessions: which browsers are signed in, when they were last used, and the tokens of the sign-in, encrypted.",
         "Your bots: every version of their settings, their destinations and templates, their runs, the items the runs found, the posts written and what was sent to your channels.",
-        "Your keys and tokens: of the model, of the search and of your Telegram bots, encrypted. They are shown only by their last four characters and are never in the export.",
+        "Your bots’ public profiles: whether a bot is in the bots library and since when, whether it names you, its description, its pictures and its cover, and what the admins did with it (a block, a review, a place among the promoted bots), with the reasons you were told.",
+        "Your likes and your copies in the bots library: which bot you liked or copied, and when. The right to publish, if an admin took it away, with the reason you were told.",
+        "Your keys and tokens: of the model, of the search and of your Telegram bots, and the keys that you give to one bot alone, encrypted. They are shown only by their last four characters and are never in the export.",
         "Telegram: if you join your private chat to the service’s bot, the id and the name of the chat.",
         "What you accepted: which version of the terms of use and of the privacy policy, and when.",
         "Your reports to support and the answers to them, your choices of notifications, and which steps of the first setup you reached.",
@@ -27,11 +29,12 @@
       "items": [
         "Amazon Web Services: the sign-in (Cognito) and the emails of the service (SES).",
         "The database and the servers: Neon (PostgreSQL in Frankfurt), and Oracle Cloud for the servers, the files and the encrypted backups.",
-        "Google: the text that a bot’s language model reads, which is your topics and what the search found, and what it writes back. With your own key this is under your agreement with Google.",
-        "A search service, where you use one: the search words, with your key.",
+        "Google: the text that a bot’s language model reads, which is your topics and what the search found, and what it writes back. With your own key this is under your agreement with Google. If an admin lets your bots work on the service’s keys, that text goes to Google on the service’s key and not on yours; in the unpaid service of Google people may read what is sent, so put no personal data in the topics.",
+        "A search service, where you use one: the search words, with your key, or with the service’s key if an admin lets your bots work on it.",
         "Telegram: the posts, to your channels, and the messages to your private chat.",
         "YouTube (Google), only if you press play on a video of the website: nothing of YouTube is loaded before. The video then comes from YouTube’s host for embeds that sets no cookie until a video is played (youtube-nocookie.com), which receives your address and the data of your browser, and may store data in it, under Google’s terms.",
         "The website’s use is measured by a service that sets no cookies. A payment service will be added when paid plans start, and this policy will say so first.",
+        "Everyone who opens the bots library, if you publish a bot there: only what the section “The bots library” lists.",
         "Nobody else gets your data, except when the law requires it."
       ]
     },
@@ -46,38 +49,54 @@
       ]
     },
     {
-      "heading": "5. How long it is kept",
+      "heading": "5. The bots library",
+      "paragraphs": [
+        "Only the bots that you publish are public, and only what is listed here. The ground is your consent, which you give by switching the bot on and take back by switching it off."
+      ],
+      "items": [
+        "What everyone sees of a published bot: its name, tags, description and pictures; every setting as you typed it: language, topics with their notes, limits and parts, words and queries, the words it leaves out, notes to the model, schedule and time zone, look-back, limits and retention; the lines of its post templates, with the instruction and the spare line of a footer that a model writes, and the address of their media; its fixed items and their data requests (address, query, headers and body) and the names, never the values, of the secrets they use, with the hosts that the values go to; the sources of its search; the sources of the library that it reads; the day it was published and the day of its last run; how many people liked it; the mark “Promoted”, if an admin gave it; and your name and picture, unless you publish it anonymously.",
+        "What everyone sees is a copy of the bot, kept by the service from the day you publish it and replaced when you press “Update in the library”; the copies that it replaced keep nothing but what says which posts were made with settings that you published. All the copies of a bot are deleted when you take it out, delete it or when the data of your account is erased. A picture that you replaced in the cabinet stays in the file storage while a copy of the bot shows it.",
+        "Its last posts, up to five, each with its day and how many items were found and how many are in it, as your channel got them, with the items and the fixed lines in them, whether the channel is public or private and whenever they were sent. What you type in a bot is shown as you typed it: nothing is searched for a key, an email or an address, so keep every key in a secret of the bot and put no personal data in its topics, notes, requests or posts. Only the names and the links of your own channels are taken out of a text, by their exact names.",
+        "What is never shown: your email, your account’s id, the values of secrets, keys and tokens (a bot’s own keys too), channels and chats and any link to your own, the sources that you marked private (not even counted), the review before publishing and its rules, and drafts.",
+        "Likes: nobody is shown who liked a bot, only how many did. Copies: the service keeps which user copied which bot and when, and counts the copies and the people who made them; only the admins see these counts.",
+        "The admins of the service may read a bot before it is public (a review) and may block it; their acts are written to the audit log. Search engines may read the public pages of the library when the service lets them; a copy that a search engine keeps is its own.",
+        "When you take a bot out, it leaves the library at once, and so do its pictures: the service answers a request for them as for a file that does not exist, within a minute for a browser that kept them (a browser that opened a picture before version 0.2.8 may keep it for up to a year). A person who saved a picture keeps their copy. When you ask to delete your account, all your bots leave it at once; when the data is erased, their pictures are deleted from the file storage, and the profiles, your likes and the records of your copies are erased. A copy that another user made of your bot stays with them: it does not name you, and the service keeps no link from it to you."
+      ]
+    },
+    {
+      "heading": "6. How long it is kept",
       "items": [
         "Your account and its data: until you delete the account. The data is erased 30 days after you ask; in these 30 days you may sign in and keep it. A deleted account’s data stays in the encrypted backups for up to 30 days more.",
         "The posts in your channels: removed after your plan’s retention period (14, 30 or 60 days for the plans of today).",
+        "A bot in the bots library: until you take it out, delete it or ask to delete your account (it is not shown from then on). Its pictures stay in the file storage until you remove them, delete the bot, or the data of the account is erased, but the service gives them to everyone only while the bot is in the library; otherwise only you, signed in (not while the account is being deleted), can open them, and the admins who review the library, for a bot that an admin blocked or that waits for a review or failed one. Your likes: until you take them back or the account is erased. The records of your copies: until the account is erased.",
         "The posts of previews and of test runs: emptied 7 days after the run.",
         "The acceptance of the legal pages made at a sign-up that no one signed in to: deleted after 30 days.",
         "The service’s samples of its own resource use: 30 days."
       ]
     },
     {
-      "heading": "6. Your rights",
+      "heading": "7. Your rights",
       "items": [
-        "Export: in the settings you get a file of your data, at once.",
+        "Export: in the settings you get a file of your data, at once, with the public profiles of your bots, your likes and your copies.",
         "Deletion: in the settings you delete the account, with its bots, keys, runs, posts and the rest. The posts already in your channels stay there until you remove them.",
         "Correction: you edit your profile and your bots yourself.",
         "For anything else, such as a question about your data or a complaint, write to the email at the top of this page. You may also complain to the Ukrainian Parliament Commissioner for Human Rights or, if you live in the European Economic Area, the United Kingdom or Switzerland, to the authority of your country; the rights that your country’s law gives you apply too."
       ]
     },
     {
-      "heading": "7. Cookies",
+      "heading": "8. Cookies",
       "paragraphs": [
-        "The service sets the cookies it needs and no more: the one of your session, which no script can read, and the one that remembers the language you chose. The measuring of the website sets no cookies. If a tool that does set cookies is added, you will be asked first. A video of YouTube on the website loads only after you press play on it, and the notice beside the video says so; YouTube’s player may then store data in your browser."
+        "The service sets the cookies it needs and no more: the one of your session, which no script can read, and the one that remembers the language you chose. The measuring of the website sets no cookies. If a tool that does set cookies is added, you will be asked first. A video of YouTube on the website loads only after you press play on it, and the notice beside the video says so; YouTube’s player may then store data in your browser. For admins only, a cookie called admin_menu remembers which groups of the admin menu you folded; it holds nothing but the names of the groups."
       ]
     },
     {
-      "heading": "8. The waiting list and the age",
+      "heading": "9. The waiting list and the age",
       "paragraphs": [
         "A person on the waiting list has an account, and the email is kept until an admin lets them in or removes them; they accept these texts like everyone. The service is meant for adults."
       ]
     },
     {
-      "heading": "9. Changes",
+      "heading": "10. Changes",
       "paragraphs": [
         "A new version of this policy gets a new date. You are told when it takes effect, and you are asked to accept it before you go on."
       ]

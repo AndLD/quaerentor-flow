@@ -2,7 +2,15 @@
  * @jest-environment node
  */
 import type { Bot, Run } from '@quaerentor/contracts'
-import { hasKeyOf, readBot, readBots, readBotSetup, readRequestSecrets } from '../../src/lib/bots/read-bots'
+import {
+  hasKeyOf,
+  readBot,
+  readBotOrUnreadable,
+  readBots,
+  readBotSetup,
+  readRequestSecrets
+} from '../../src/lib/bots/read-bots'
+import { UNREADABLE_BOT } from '../../src/lib/bots/unreadable'
 
 jest.mock('next/headers', () => ({
   cookies: () => Promise.resolve({ get: () => ({ value: 'abc' }) })
@@ -57,6 +65,20 @@ describe("the visitor's bots, asked of the API on the server", () => {
 
     routes[`GET /api/bots/${BOT_ID}/runs`] = () => answer(200, { runs: [] })
     expect(await readBot(BOT_ID)).toEqual({ bot, lastRun: null, runs: [] })
+  })
+
+  it('tells a bot whose stored settings the service cannot read from one that is not there, and sends an editor to its page (I-179)', async () => {
+    const unreadable = { code: 'bot_unreadable', message: 'The stored settings of this bot cannot be read' }
+    routes[`GET /api/bots/${BOT_ID}`] = () => answer(409, unreadable)
+    routes[`GET /api/bots/${BOT_ID}/runs`] = () => answer(200, { runs: [] })
+
+    expect(await readBotOrUnreadable(BOT_ID)).toBe(UNREADABLE_BOT)
+    await expect(readBot(BOT_ID)).rejects.toThrow(`REDIRECT /uk/app/bots/${BOT_ID}`)
+    await expect(readBotSetup(BOT_ID)).rejects.toThrow(`REDIRECT /uk/app/bots/${BOT_ID}`)
+
+    // Any other conflict is not this: it is an error of the page
+    routes[`GET /api/bots/${BOT_ID}`] = () => answer(409, { code: 'version_conflict', message: 'x' })
+    await expect(readBotOrUnreadable(BOT_ID)).rejects.toThrow('409')
   })
 
   it('gives nothing for a bot the visitor has not, and throws when the API fails', async () => {

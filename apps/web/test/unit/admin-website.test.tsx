@@ -1,4 +1,4 @@
-import type { Account, OwnAccess, Permission, SiteContent } from '@quaerentor/contracts'
+import type { Account, OwnAccess, Permission, SiteContent, SiteQuestion } from '@quaerentor/contracts'
 import { PERMISSION } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { textsToSend } from '../../src/components/admin/website/texts-editor'
@@ -49,9 +49,9 @@ const access = (permissions: readonly Permission[]): OwnAccess => ({
   secondFactor: true
 })
 const EMPTY: SiteContent = {
-  landing: { texts: {}, questions: null, testimonials: null },
+  landing: { texts: {}, questions: null, testimonials: null, samplesHidden: [] },
   socialProject: { texts: {} },
-  changes: { landing: null, socialProject: null, questions: null, testimonials: null }
+  changes: { landing: null, socialProject: null, questions: null, testimonials: null, samples: null }
 }
 const KEY = 'site/00000000-0000-4000-8000-000000000000.jpg'
 const CHANGE = { changedAt: '2026-12-23T10:00:00.000Z', changedBy: null }
@@ -209,6 +209,34 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     expect(mockRefresh).toHaveBeenCalled()
   })
 
+  it('shows each sample of the landing page ticked, hides the ones unticked, all of them if wanted, and shows them again (task 25.8)', async () => {
+    const asked = stubApi({ 'PUT /api/admin/site-content/samples': () => json(CHANGE) })
+    await show({ ...EMPTY, landing: { ...EMPTY.landing, samplesHidden: ['prices'] } })
+    const form = screen.getByRole('form', { name: 'Samples of the landing page' })
+    const box = (name: string): HTMLElement => within(form).getByRole('checkbox', { name })
+
+    expect(box('Show the sample “News”')).toBeChecked()
+    expect(box('Show the sample “Prices”')).not.toBeChecked()
+    expect(box('Show the sample “Tickets”')).toBeChecked()
+    expect(within(form).queryByText(/Every sample is hidden/)).not.toBeInTheDocument()
+
+    fireEvent.click(box('Show the sample “News”'))
+    fireEvent.click(box('Show the sample “Tickets”'))
+    expect(within(form).getByText(/Every sample is hidden/)).toBeInTheDocument()
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the samples' }))
+
+    expect(await within(form).findByRole('status')).toHaveTextContent('Saved.')
+    expect(asked[0]?.body).toEqual({ hidden: ['news', 'prices', 'tickets'] })
+    expect(mockRefresh).toHaveBeenCalled()
+
+    fireEvent.click(box('Show the sample “Prices”'))
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the samples' }))
+    await waitFor(() => {
+      expect(asked).toHaveLength(2)
+    })
+    expect(asked[1]?.body).toEqual({ hidden: ['news', 'tickets'] })
+  })
+
   it('shows the saved questions in place of the shipped ones, and brings the shipped ones back with null', async () => {
     const asked = stubApi({ 'PUT /api/admin/site-content/questions': () => json(CHANGE) })
     await show({
@@ -323,6 +351,147 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     expect(body.entries[1]).toMatchObject({
       question: { uk: 'New question-0-uk' },
       answer: { uk: 'New answer-0-uk', en: 'New answer-0-en' }
+    })
+  })
+
+  describe('the questions fold by their question (I-185)', () => {
+    const filled = (text: string): SiteQuestion => ({
+      question: { uk: text, en: text, ru: text },
+      answer: { uk: `A ${text}`, en: `A ${text}`, ru: `A ${text}` }
+    })
+    const questions = async (texts: readonly string[]): Promise<HTMLElement> => {
+      await show({ ...EMPTY, landing: { ...EMPTY.landing, questions: texts.map(filled) } })
+      return screen.getByRole('form', { name: 'Questions and answers' })
+    }
+    const toggles = (form: HTMLElement, expanded: boolean): HTMLElement[] =>
+      within(form).queryAllByRole('button', { expanded })
+    const answerOf = (form: HTMLElement, index: number): HTMLElement =>
+      form.querySelector(`[name="answer-${String(index)}-en"]`) as HTMLElement
+
+    it('opens every page with all of them folded, named by the number and the question, and opens and folds each by its own button', async () => {
+      const form = await questions(['First?', 'Second?', 'Third?'])
+      expect(toggles(form, true)).toHaveLength(0)
+      expect(toggles(form, false).map((button) => button.textContent)).toEqual([
+        'Question 1: First?',
+        'Question 2: Second?',
+        'Question 3: Third?'
+      ])
+      expect(answerOf(form, 1)).not.toBeVisible()
+
+      const second = within(form).getByRole('button', { name: 'Question 2: Second?' })
+      second.focus()
+      expect(second).toHaveFocus()
+      expect(second).toHaveAttribute('aria-controls')
+      fireEvent.click(second)
+
+      expect(second).toHaveAttribute('aria-expanded', 'true')
+      expect(answerOf(form, 1)).toBeVisible()
+      expect(answerOf(form, 0)).not.toBeVisible()
+      fireEvent.click(second)
+      expect(second).toHaveAttribute('aria-expanded', 'false')
+      expect(answerOf(form, 1)).not.toBeVisible()
+    })
+
+    it('folds the shipped questions too, and keeps a typed text when its entry is folded and opened again', async () => {
+      await show()
+      const form = screen.getByRole('form', { name: 'Questions and answers' })
+      expect(toggles(form, false)).toHaveLength(5)
+      expect(toggles(form, true)).toHaveLength(0)
+
+      fireEvent.click(toggles(form, false)[0] as HTMLElement)
+      fireEvent.change(answerOf(form, 0), { target: { value: 'Typed' } })
+      fireEvent.click(toggles(form, true)[0] as HTMLElement)
+      fireEvent.click(toggles(form, false)[0] as HTMLElement)
+      expect(answerOf(form, 0)).toHaveValue('Typed')
+    })
+
+    it('opens a question that was just added, and nothing else', async () => {
+      const form = await questions(['First?'])
+
+      fireEvent.click(within(form).getByRole('button', { name: 'Add a question' }))
+
+      const buttons = within(form).getAllByRole('button', { name: /^Question \d/ })
+      expect(buttons.map((button) => button.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
+      expect(buttons[1]).toHaveTextContent('Question 2')
+      expect(answerOf(form, 1)).toBeVisible()
+    })
+
+    it('opens the questions whose fields the save refuses, with the error, and leaves the others folded', async () => {
+      const asked = stubApi({ 'PUT /api/admin/site-content/questions': () => json(CHANGE) })
+      const form = await questions(['First?', 'Second?', 'Third?'])
+      fireEvent.change(answerOf(form, 2), { target: { value: '' } })
+
+      fireEvent.click(within(form).getByRole('button', { name: 'Save the questions' }))
+
+      expect(within(form).getByRole('alert')).toHaveTextContent('must be filled in')
+      expect(asked).toHaveLength(0)
+      expect(toggles(form, true).map((button) => button.textContent)).toEqual(['Question 3: Third?'])
+      expect(answerOf(form, 2)).toBeVisible()
+      expect(answerOf(form, 0)).not.toBeVisible()
+    })
+
+    it('saves the fields of folded questions, since folding does not drop them', async () => {
+      const asked = stubApi({ 'PUT /api/admin/site-content/questions': () => json(CHANGE) })
+      const form = await questions(['First?', 'Second?'])
+
+      fireEvent.click(within(form).getByRole('button', { name: 'Save the questions' }))
+
+      expect(await within(form).findByRole('status')).toHaveTextContent('Saved.')
+      expect(asked[0]).toMatchObject({
+        body: { entries: [{ answer: { en: 'A First?' } }, { answer: { en: 'A Second?' } }] }
+      })
+    })
+
+    it('moves and removes folded questions, the open one staying with its question', async () => {
+      const form = await questions(['First?', 'Second?', 'Third?'])
+      fireEvent.click(within(form).getByRole('button', { name: 'Question 1: First?' }))
+
+      fireEvent.click(within(form).getByRole('button', { name: 'Move question 1 down' }))
+      expect(
+        within(form)
+          .getAllByRole('button', { name: /^Question \d: / })
+          .map((button) => button.textContent)
+      ).toEqual(['Question 1: Second?', 'Question 2: First?', 'Question 3: Third?'])
+      expect(toggles(form, true).map((button) => button.textContent)).toEqual(['Question 2: First?'])
+
+      fireEvent.click(within(form).getByRole('button', { name: 'Move question 3 up' }))
+      expect(toggles(form, true).map((button) => button.textContent)).toEqual(['Question 3: First?'])
+
+      fireEvent.click(within(form).getByRole('button', { name: 'Remove question 1' }))
+      expect(toggles(form, true).map((button) => button.textContent)).toEqual(['Question 2: First?'])
+      expect(toggles(form, false).map((button) => button.textContent)).toEqual(['Question 1: Third?'])
+    })
+
+    it('shows the question of an entry in the language of the admin, and the first it has when that one is blank', async () => {
+      await show(
+        {
+          ...EMPTY,
+          landing: {
+            ...EMPTY.landing,
+            questions: [
+              { question: { uk: 'Що?', en: 'What?' }, answer: { uk: 'Це.', en: 'This.' } },
+              { question: { uk: 'Хто?', en: '' }, answer: { uk: 'Я.', en: 'I.' } }
+            ]
+          }
+        },
+        'uk'
+      )
+      const form = screen.getByRole('form', { name: 'Запитання й відповіді' })
+      expect(toggles(form, false).map((button) => button.textContent)).toEqual([
+        'Запитання 1: Що?',
+        'Запитання 2: Хто?'
+      ])
+    })
+
+    it('folds them all again when the shipped questions come back', async () => {
+      stubApi({ 'PUT /api/admin/site-content/questions': () => json(CHANGE) })
+      const form = await questions(['First?'])
+      fireEvent.click(within(form).getByRole('button', { name: 'Question 1: First?' }))
+      fireEvent.click(within(form).getByRole('button', { name: 'Back to the shipped questions' }))
+
+      await within(form).findByRole('status')
+      expect(toggles(form, false)).toHaveLength(5)
+      expect(toggles(form, true)).toHaveLength(0)
     })
   })
 

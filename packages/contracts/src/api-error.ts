@@ -58,6 +58,14 @@ export const API_ERROR_CODE = {
   FilesUnavailable: 'files_unavailable',
   /** A save over a version that is no longer the latest: another tab or device saved meanwhile. */
   VersionConflict: 'version_conflict',
+  /** The bot may not be published: an admin blocked it or took its user's right to publish (task 25.1). */
+  PublishRefused: 'publish_refused',
+  /** A user's like of their own bot, which counts for nothing: none is made (task 25.5). */
+  OwnBotLike: 'own_bot_like',
+  /** The user has no name, and a bot that names its author needs one: an email never takes its place (task 25.1). */
+  AuthorNameMissing: 'author_name_missing',
+  /** The stored settings of a bot hold what this version of the service cannot read, as after going back to an older version (I-179). */
+  BotUnreadable: 'bot_unreadable',
   /** A token or a key that its service refused when it was checked. */
   SecretRefused: 'secret_refused',
   /** A feed address that is not HTTPS, added to a bot's sources: no run could read it. */
@@ -86,6 +94,10 @@ export const API_ERROR_CODE = {
   TelegramBotLimit: 'telegram_bot_limit',
   /** The runs of the rolling 24 hours are used up. */
   RunLimit: 'run_limit',
+  /** The bot is the user's own: its copy is made in the cabinet, and the public page offers none (task 25.6). */
+  OwnBotCopy: 'own_bot_copy',
+  /** What the public sees of a bot does not make a bot that is valid, so it cannot be copied (task 25.6). */
+  BotNotCopyable: 'bot_not_copyable',
   /** The user's plan allows no more bots. */
   BotLimit: 'bot_limit',
   /** A bot with more topics than the user's plan allows a bot. */
@@ -151,6 +163,30 @@ export const API_ERROR_CODE = {
   PermissionNotHeld: 'permission_not_held',
   /** Another preset of limits has the name already (task 13.19). */
   LimitPresetNameTaken: 'limit_preset_name_taken',
+  /** Another tag of the users has the title, in any case (task 13.20). */
+  UserTagTitleTaken: 'user_tag_title_taken',
+  /** A rule of the review before the bots library names the tag, so it is not deleted until it is taken out of the rule (task 25.10). */
+  UserTagInUse: 'user_tag_in_use',
+  /** A request of a bot uses the secret, so it is not taken away until the request stops using it (I-196). */
+  RequestSecretInUse: 'request_secret_in_use',
+  /** The bot keeps as many secrets as it may, so a new name is not taken until one is taken away (I-196). */
+  RequestSecretLimit: 'request_secret_limit',
+  /** A rule of the review names a tag that is not there (deleted meanwhile), or names none (task 25.10). */
+  ReviewRuleTagMissing: 'review_rule_tag_missing',
+  /** Other requests kept changing a bot's public profile, so that a save could not be made: it is asked again (task 25.10). */
+  ProfileBusy: 'profile_busy',
+  /** A bot that is not in the bots library cannot be updated there: it is published first (I-199). */
+  BotNotPublished: 'bot_not_published',
+  /** An update or a first publishing of the bot waits for an admin, so it cannot be asked for again until they decide or the user takes it back (I-211). */
+  UpdateWaiting: 'update_waiting',
+  /** No update of the bot waits for an admin, so there is nothing to take back (I-211). */
+  NoUpdateWaiting: 'no_update_waiting',
+  /** The bot was changed after the admin read it, so it is not approved on what they read: it is read again (task 25.10). */
+  ReviewStale: 'review_stale',
+  /** The settings of the review were changed by another admin after this page read them: the page is read again (task 25.10). */
+  ReviewSettingsStale: 'review_settings_stale',
+  /** A bot that does not wait for a review cannot be approved or rejected (task 25.10). */
+  ReviewNotWaiting: 'review_not_waiting',
   /** The super-admin role, which is never changed or deleted. */
   RoleBuiltIn: 'role_built_in',
   /** Another role has the name already. */

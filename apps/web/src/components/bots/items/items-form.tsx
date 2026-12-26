@@ -1,34 +1,33 @@
 'use client'
 
-import { type Bot, FIXED_ITEM_KIND, type RequestSecret, type RequestSecretStatus } from '@quaerentor/contracts'
+import { type Bot, FIXED_ITEM_KIND, type RequestSecretStatus } from '@quaerentor/contracts'
 import type { Limit } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
-import { FormFailure } from '@/components/account/form-failure'
 import { SaveBar } from '@/components/bots/save-bar'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
-import { createApiClient } from '@/lib/api/client'
 import {
   type ItemDraft,
   itemDraftsOf,
   type ItemProblems,
   itemProblemsOf,
   newItem,
-  secretsOf,
+  type SecretUseOnPage,
+  secretUsesOfItems,
   type SecretValues,
   withItems
 } from '@/lib/bots/items-draft'
 import { lineIdsOf, linesWithProblems } from '@/lib/bots/item-lines'
 import { useBotSave, useProblemFocus } from '@/lib/bots/use-bot-save'
-import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { ItemFields } from './item-fields'
+import { type SecretPlaces, SecretsCard } from './secrets-card'
 import { useItemErrors } from './use-item-errors'
 import { reached } from '@/lib/limits'
 
 /**
- * The fixed items of a bot, saved together with its configuration; the keys typed for their secret headers are saved after it, since the
- * saved bot must name a header before its key is kept.
+ * The fixed items of a bot, saved together with its configuration, and the secrets of its requests (I-196), whose values are saved apart and at
+ * once, since a value is never part of the settings.
  */
 export function ItemsForm({
   bot,
@@ -40,60 +39,45 @@ export function ItemsForm({
   savedSecrets: readonly RequestSecretStatus[]
 }): JSX.Element {
   const t = useTranslations('Bots.items')
-  const [api] = useState(() => createApiClient())
   const [items, setItems] = useState<readonly ItemDraft[]>(() => itemDraftsOf(bot.configuration))
   const [problems, setProblems] = useState<ItemProblems>({})
   // The line of each item whose form is open: one at a time in an item
   const [opened, setOpened] = useState<Readonly<Record<string, string | undefined>>>({})
   const [secrets, setSecrets] = useState(savedSecrets)
   const [typed, setTyped] = useState<SecretValues>({})
-  const [secretFailure, setSecretFailure] = useState<Failure | null>(null)
   const errorsOf = useItemErrors(problems)
   const formRef = useProblemFocus(problems)
 
-  async function saveSecrets(toSave: readonly RequestSecret[]): Promise<void> {
-    try {
-      for (const body of toSave) {
-        const { data, error } = await api.PUT('/bots/{botId}/request-secrets', {
-          params: { path: { botId: bot.id } },
-          body
-        })
-        if (data === undefined) {
-          setSecretFailure(failureOf(error))
-          return
-        }
-        setSecrets((current) => [...current.filter((secret) => secret.name !== data.name), data])
-      }
-      setTyped({})
-    } catch {
-      setSecretFailure(NETWORK_FAILURE)
-    }
-  }
-
   const save = useBotSave(bot, {
     onSaved: (configuration) => {
-      const toSave = items.flatMap((item) => secretsOf(item, typed))
       setItems(itemDraftsOf(configuration))
-      void saveSecrets(toSave)
     }
   })
 
   const change = (changed: readonly ItemDraft[]): void => {
     save.touch()
-    setSecretFailure(null)
     setItems(changed)
   }
+  const type = (name: string, value: string): void => {
+    setTyped((current) => ({ ...current, [name]: value }))
+  }
+  const saved = (status: RequestSecretStatus): void => {
+    setSecrets((current) => [...current.filter((secret) => secret.name !== status.name), status])
+  }
+  const places = secretPlacesOf(secretUsesOfItems(save.configuration.topics, items), (use) =>
+    t('secretPlace', { topic: use.topic, item: use.item, request: use.request, host: use.host })
+  )
   const full = reached(items.length, itemLimit)
 
   return (
     <form
       ref={formRef}
       noValidate
+      method="post"
       className="grid gap-6"
       onSubmit={(event) => {
         event.preventDefault()
         save.touch()
-        setSecretFailure(null)
         const found = itemProblemsOf(items)
         setProblems(found)
         // The form of the first line that a save refused is opened in each item, so that no error is hidden in a closed form
@@ -106,6 +90,17 @@ export function ItemsForm({
         if (Object.keys(found).length === 0) save.save(withItems(save.configuration, items))
       }}
     >
+      <SecretsCard
+        botId={bot.id}
+        saved={secrets}
+        places={places}
+        typed={typed}
+        onType={type}
+        onSaved={saved}
+        onRemoved={(name) => {
+          setSecrets((current) => current.filter((secret) => secret.name !== name))
+        }}
+      />
       {full && <p className="text-sm text-muted-foreground">{t('limit', { limit: itemLimit })}</p>}
       {save.configuration.topics.map((topic) => (
         <SettingsCard selectable key={topic.id} title={topic.name}>
@@ -130,10 +125,8 @@ export function ItemsForm({
                       onOpen={(line) => {
                         setOpened((current) => ({ ...current, [item.key]: line }))
                       }}
-                      onType={(name, value) => {
-                        save.touch()
-                        setTyped((current) => ({ ...current, [name]: value }))
-                      }}
+                      onType={type}
+                      onSecretSaved={saved}
                       onChange={(changed) => {
                         change(items.map((one) => (one.key === changed.key ? changed : one)))
                       }}
@@ -175,7 +168,13 @@ export function ItemsForm({
         </SettingsCard>
       ))}
       <SaveBar save={save} refused={Object.keys(problems).length > 0} />
-      <FormFailure failure={secretFailure} />
     </form>
   )
+}
+
+/** The places each secret is used at, by its name, written by `place`. */
+function secretPlacesOf(uses: readonly SecretUseOnPage[], place: (use: SecretUseOnPage) => string): SecretPlaces {
+  const places: Record<string, string[]> = {}
+  for (const use of uses) (places[use.name] ??= []).push(place(use))
+  return places
 }

@@ -3,8 +3,7 @@ import { type Limit, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { SettingsCard } from '@/components/settings/settings-card'
-import { Link } from '@/i18n/navigation'
-import { BotFacts } from './bot-facts'
+import { BotListItem } from './bot-list-item'
 
 /** The user's bots, each with its state and its next run, and a link to its page. */
 export function BotList({
@@ -29,12 +28,7 @@ export function BotList({
       ) : (
         <ul className="grid gap-4">
           {bots.map((bot) => (
-            <li key={bot.id} className="grid min-w-0 gap-3 rounded-md border p-4 wrap-anywhere">
-              <Link href={`/app/bots/${bot.id}`} data-selectable className="text-lg font-medium">
-                {bot.name}
-              </Link>
-              <BotFacts bot={bot} timeZone={timeZone} />
-            </li>
+            <BotListItem key={bot.id} bot={bot} timeZone={timeZone} />
           ))}
         </ul>
       )}

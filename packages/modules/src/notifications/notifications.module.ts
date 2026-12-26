@@ -8,7 +8,7 @@ import { AccountsModule, IDENTITY } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { notificationAnswerOf } from './application/notification-answer.js'
-import { EMAIL_SENDER, EMAIL_SITE_URL } from './application/email-settings.js'
+import { EMAIL_EVENTS_TOPIC, EMAIL_SENDER, EMAIL_SITE_URL } from './application/email-settings.js'
 import { EMAIL_EVENTS } from './application/email-events.js'
 import { EMAIL_LOG } from './application/email-log.js'
 import { NOTIFICATION_CHOICES, NotificationChoices } from './application/notification-choices.js'
@@ -97,7 +97,7 @@ const emailProviders = [
     useFactory: createNotificationEmails,
     inject: [DATABASE, EMAIL_SENDER, EMAIL_LOG, UNSUBSCRIBE_LINKS, NOTIFICATION_CHOICES, EMAIL_SITE_URL, LOGGER]
   },
-  { provide: EMAIL_EVENTS, useFactory: createEmailEvents, inject: [EMAIL_LOG, LOGGER] }
+  { provide: EMAIL_EVENTS, useFactory: createEmailEvents, inject: [EMAIL_LOG, LOGGER, EMAIL_EVENTS_TOPIC, CLOCK] }
 ]
 
 /** The notice to every user (task 15.6): the active accounts are told through the notifications, which keep each person's choices. */

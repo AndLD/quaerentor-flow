@@ -27,10 +27,24 @@ How the items of a bot's search run become one post on the social networks, and 
   7. 🎭 Культура, спорт
   8. 📍 Локальні, with the note «великі міста, лише масштабні зміни» (Kyiv, Kharkiv, Dnipro, Lviv, Odesa, Kryvyi Rih and the other large
      cities, large changes only), in two parts: Міста та влада; Системні зміни
+- The **icon of a topic**, the **emoji of an item** in the template and the **emoji of a fixed item** are fields that take any short text, and each has a button
+  that opens a **picker of emoji**: a search in the language of the page (uk, en, ru), the groups, the five skin tones, the emoji used last in this browser
+  and "Clear the field". A press puts the emoji in the field and closes the picker; the preview of the post shows it at once. A value that is no emoji
+  stays as it is, and what the API takes does not change. The list of emoji is a file of the website's own address, loaded when the picker opens.
 - Each item belongs to exactly one topic. In the post, the topics follow the order of the list, and a topic with no item in this
   run is left out.
 - One post lists at most the **item limit**, configurable from 1 to 300 and 30 by default. When a run takes more items than that, the most important
   ones are listed, and the others are not and stay in the store as skipped.
+- A topic may have a **limit of its own**, the most items of that topic one post lists: a whole number from 1 to 300, **empty by default**, and
+  then nothing changes. It is set in the settings of the bot, on the page of the post beside the topic's icon and note, and the page of the bot in the
+  admin area, a draft and the comparison of a draft show it. **The topic's limit counts first, then the post's**: from a topic with more items
+  than its limit the most important ones are listed (on a tie, the earlier item of the run), the others are treated as those beyond the limit of the post
+  (they stay in the store as skipped), and only then the limit of the post is applied to what is left, so the places that a topic leaves go to the
+  other topics. A [fixed item](#fixed-items) does not count against the topic's limit, as it does not against the post's, and the limit of a topic
+  shown in parts is the limit of the whole topic, not of each part. A limit that is more than the post's own has no effect.
+- The topic's limit is stored with the topic **only when it is set**: a topic with none has no such field in the stored settings, so a version of
+  the service that does not know the field goes on reading every bot that has none (the field is not part of the
+  [public view](./bots-library.md#what-the-public-sees-of-a-bot-and-what-never) of a bot either).
 
 ### Fixed items
 

@@ -23,6 +23,7 @@ export const TEXTS = {
     signInRefused: 'Неправильна пошта або пароль.',
     codeRefused: 'Код неправильний або застарів.',
     emailTaken: 'Обліковий запис із цією поштою вже є.',
+    takenConfirm: 'Підтвердити пошту',
     settings: {
       link: 'Налаштування',
       title: 'Налаштування',
@@ -125,6 +126,7 @@ export const TEXTS = {
     signInRefused: 'Неверная почта или пароль.',
     codeRefused: 'Код неверный или устарел.',
     emailTaken: 'Аккаунт с этой почтой уже существует.',
+    takenConfirm: 'Подтвердить почту',
     settings: {
       link: 'Настройки',
       title: 'Настройки',
@@ -227,6 +229,7 @@ export const TEXTS = {
     signInRefused: 'The email or the password is wrong.',
     codeRefused: 'The code is wrong or has expired.',
     emailTaken: 'An account with this email exists already.',
+    takenConfirm: 'Confirm the email',
     settings: {
       link: 'Settings',
       title: 'Settings',

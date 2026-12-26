@@ -58,7 +58,10 @@ export const botSchema = z.object({
   tokens: z.array(destinationTokenStatusSchema)
 })
 
-export const botListSchema = z.object({ bots: z.array(z.object(botSummaryShape)) })
+/** A bot of the list; `unreadable` is set for one whose stored settings this version cannot read (I-179): it has no next run, and its page cannot be opened. */
+const listedBotSchema = z.object({ ...botSummaryShape, unreadable: z.literal(true).optional() })
+
+export const botListSchema = z.object({ bots: z.array(listedBotSchema) })
 
 /** The answer of a deletion. */
 export const deletedSchema = z.object({ deleted: z.literal(true) })

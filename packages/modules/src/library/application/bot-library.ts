@@ -1,5 +1,6 @@
 import {
   type AddBotSource,
+  type AutomaticSources,
   type BotConfiguration,
   botConfigurationSchema,
   type BotSource,
@@ -7,13 +8,16 @@ import {
   FEED_STATE,
   LIBRARY_KIND,
   LIBRARY_VISIBILITY,
+  type MarkBotSource,
   type OwnSource,
   type RemoveBotSource,
   type Source,
   SOURCE_KIND,
-  TRY_SETTINGS
+  TRY_SETTINGS,
+  VERSION_AUTHOR
 } from '@quaerentor/contracts'
-import { type Clock, failed, isOfRussia, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
+import { failed, isOfRussia, outletDomainOf, type Result, succeeded } from '@quaerentor/kernel'
+import type { UsesChange } from '../../bot-versions/index.js'
 import {
   BOT_FAILURE,
   type BotDrafts,
@@ -25,6 +29,7 @@ import {
 } from '../../bots/index.js'
 import { isUsableBy, isVisibleTo, type LibraryEntry, normalizedAddress } from '../domain/library-entry.js'
 import type { Library, LibraryFailure } from './library.js'
+import { isHidden, keptOf, shownNameOf } from './public-sources.js'
 import type { BotEntry, LibraryRepository } from './library-repository.js'
 
 /** The token of `BotLibrary` among the providers. */
@@ -66,11 +71,10 @@ const rssSourcesOf = (bot: StoredBot): RssSource[] => bot.configuration.sources.
  */
 export class BotLibrary {
   constructor(
-    private readonly bots: Pick<Bots, 'read' | 'update'>,
+    private readonly bots: Pick<Bots, 'read' | 'update' | 'changeSources' | 'automaticSources'>,
     private readonly drafts: Pick<BotDrafts, 'settingsOfRun' | 'saveCurrent'>,
     private readonly library: Pick<Library, 'add' | 'visibleTo'>,
-    private readonly repository: LibraryRepository,
-    private readonly clock: Clock
+    private readonly repository: LibraryRepository
   ) {}
 
   /** The entries a user sees. */
@@ -86,6 +90,11 @@ export class BotLibrary {
     return succeeded([...(await this.feedsOf(owner.id, bot.value, uses)), ...sitesOf(owner.id, uses)])
   }
 
+  /** The sites that the service added or took away by itself, by the runs of the bot, version by version (I-202). */
+  async automaticSourcesOf(owner: BotOwner, botId: string): Promise<AutomaticSources | null> {
+    return this.bots.automaticSources(owner, botId)
+  }
+
   /** Adds a source of the library, or one of the user's own, to a bot. */
   async add(
     owner: BotOwner,
@@ -98,12 +107,43 @@ export class BotLibrary {
     const entry =
       'sourceId' in added ? await this.usable(owner.id, added.sourceId) : await this.own(owner.id, bot.value, added)
     if (!entry.ok) return entry
-    if (entry.value.kind === LIBRARY_KIND.Feed) {
-      const saved = await this.addFeed(owner, bot.value, entry.value.address, inDraft)
-      if (!saved.ok) return saved
-    }
     // One row of its own, never the whole set over: two additions at once both stay
-    await this.repository.addUse(botId, entry.value.id, this.clock.now())
+    const uses: FullUses = { ...NO_USES, add: [{ entryId: entry.value.id }] }
+    let together = false
+    if (entry.value.kind === LIBRARY_KIND.Feed) {
+      const saved = await this.addFeed(owner, bot.value, entry.value.address, inDraft, uses)
+      if (!saved.ok) return saved
+      together = saved.value
+    }
+    // A site added by hand is a change of the user, one version of the bot with its use (I-202, I-207); a feed's use is saved with its settings
+    if (!together) await this.bots.changeSources(botId, VERSION_AUTHOR.User, uses)
+    return this.sourcesOf(owner, botId, inDraft)
+  }
+
+  /**
+   * Switches the mark "private" of a source of the bot (I-197): the bot reads the source as before, and the public does not see that it uses it.
+   * A source that the user added is one with its entry: private, the entry is private; shared, it joins the library anonymously and waits for the review, as a
+   * new one. One taken from the library, or one that others use already, stays there, and only the bot's use of it is hidden.
+   */
+  async mark(
+    owner: BotOwner,
+    botId: string,
+    { kind, address, private: isPrivate }: MarkBotSource,
+    inDraft = false
+  ): Promise<Result<BotSource[], BotLibraryFailure>> {
+    const bot = await this.readBot(owner, botId, inDraft)
+    if (!bot.ok) return bot
+    const found = await this.useOf(owner.id, bot.value, kind, address, isPrivate)
+    if (!found.ok) return found
+    // A feed of the configuration that no entry holds is not private, and made so below
+    if (found.value === undefined) return this.sourcesOf(owner, botId, inDraft)
+    const { use, adds } = found.value
+    const marked = isPrivate ? this.keep(owner.id, use.entry, adds) : await this.release(owner.id, use.entry)
+    // The mark of a source set or taken away is a change of the user, one version of the bot with the mark (I-202, I-207)
+    await this.bots.changeSources(botId, VERSION_AUTHOR.User, {
+      ...marked,
+      add: [...(adds ? [{ entryId: use.entry.id }] : []), ...marked.add]
+    })
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -116,14 +156,23 @@ export class BotLibrary {
   ): Promise<Result<BotSource[], BotLibraryFailure>> {
     const bot = await this.readBot(owner, botId, inDraft)
     if (!bot.ok) return bot
+    // A feed taken out of a draft is still the bot's while its saved settings hold it, and so is its use, with its mark private (I-193)
+    const live = inDraft && kind === LIBRARY_KIND.Feed ? await this.readBot(owner, botId, false) : null
+    const stillHeld = live?.ok === true && holderOf(live.value, feedAddressOf(address)) !== undefined
+    const taken = stillHeld
+      ? []
+      : (await this.repository.usesOf(botId))
+          .filter(({ entry }) => entry.kind === kind && entry.address === address)
+          .map(({ entry }) => entry.id)
+    const uses: FullUses = { ...NO_USES, remove: taken }
+    let together = false
     if (kind === LIBRARY_KIND.Feed) {
-      const saved = await this.removeFeed(owner, bot.value, feedAddressOf(address), inDraft)
+      const saved = await this.removeFeed(owner, bot.value, feedAddressOf(address), inDraft, uses)
       if (!saved.ok) return saved
+      together = saved.value
     }
-    const taken = (await this.repository.usesOf(botId))
-      .filter(({ entry }) => entry.kind === kind && entry.address === address)
-      .map(({ entry }) => entry.id)
-    await this.repository.stopUsing(botId, taken)
+    // A site taken away by hand is a change of the user, one version of the bot with its use (I-202, I-207); a feed's use goes with its settings
+    if (!together && taken.length > 0) await this.bots.changeSources(botId, VERSION_AUTHOR.User, uses)
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -134,6 +183,7 @@ export class BotLibrary {
     const entries = [...uses.map(({ entry }) => entry), ...(await this.library.visibleTo(userId))]
     return feeds.map(({ domain, url, off }) => {
       const address = feedAddressOf(url)
+      // The bot's own use of the feed comes first, so that an entry of the same address that the user keeps private elsewhere is never taken for it
       const entry = entries.find(
         (candidate) =>
           candidate.kind === LIBRARY_KIND.Feed && candidate.address === address && isUsableBy(candidate, userId)
@@ -141,14 +191,73 @@ export class BotLibrary {
       return {
         kind: LIBRARY_KIND.Feed,
         address,
-        name: entry?.name ?? domain,
+        name: entry === undefined ? domain : shownNameOf(entry, userId),
         ...(entry && { sourceId: entry.id }),
         dead: entry?.feedState === FEED_STATE.Dead,
         off,
         found: false,
-        ofRussia: isOfRussia(domain)
+        ofRussia: isOfRussia(domain),
+        ...markOf(entry, uses, address)
       }
     })
+  }
+
+  /**
+   * The bot's use of a source, found by its kind and address as the list shows them, and whether it is still to be added. A feed of the configuration that
+   * has no use yet (one the library never knew, or one it holds without the bot's use) gets it when it is being made private, in the change that makes it so,
+   * and has nothing to change otherwise; a site has none to get.
+   */
+  private async useOf(
+    userId: string,
+    bot: StoredBot,
+    kind: LibraryEntry['kind'],
+    address: string,
+    isPrivate: boolean
+  ): Promise<Result<{ readonly use: BotEntry; readonly adds: boolean } | undefined, BotLibraryFailure>> {
+    const isFeed = kind === LIBRARY_KIND.Feed
+    const wanted = isFeed ? feedAddressOf(address) : address
+    const held = (await this.repository.usesOf(bot.id)).find(
+      ({ entry }) => entry.kind === kind && entry.address === wanted
+    )
+    if (held !== undefined) return succeeded({ use: held, adds: false })
+    if (!isFeed || holderOf(bot, wanted) === undefined) return failed(BOT_LIBRARY_FAILURE.NoSource)
+    if (!isPrivate) return succeeded(undefined)
+    const known = (await this.library.visibleTo(userId)).find(
+      (entry) => entry.kind === kind && entry.address === wanted && isUsableBy(entry, userId)
+    )
+    const chosen =
+      known === undefined
+        ? await this.library.add(userId, { kind, address: wanted, name: siteOf(wanted), private: true })
+        : succeeded(known)
+    if (!chosen.ok) return chosen
+    return succeeded({ use: { entry: chosen.value, found: false, private: false }, adds: true })
+  }
+
+  /** Marks the use private; the entry that only this bot uses, and that its user added and nobody reviewed, is private itself. */
+  private keep(userId: string, entry: LibraryEntry, adds: boolean): FullUses {
+    if (entry.visibility === LIBRARY_VISIBILITY.Private) return NO_USES
+    // The bot's use is counted among those that use the entry, unless it is only being added now: another bot that uses it is never made private with it
+    const aloneWithUser =
+      entry.addedBy === userId && entry.visibility === LIBRARY_VISIBILITY.Pending && entry.botsUsing <= (adds ? 0 : 1)
+    return {
+      ...NO_USES,
+      setPrivate: [{ entryId: entry.id, private: true }],
+      makePrivate: aloneWithUser ? [entry.id] : []
+    }
+  }
+
+  /** Takes the mark off the use; a private entry of the user's own is replaced by the shared one of its address, which a new entry waits for review. */
+  private async release(userId: string, entry: LibraryEntry): Promise<FullUses> {
+    const unmarked: FullUses = { ...NO_USES, setPrivate: [{ entryId: entry.id, private: false }] }
+    if (entry.visibility !== LIBRARY_VISIBILITY.Private || entry.addedBy !== userId) return unmarked
+    const shared = await this.library.add(userId, {
+      kind: entry.kind,
+      address: entry.address,
+      name: entry.name,
+      private: false
+    })
+    if (!shared.ok) return unmarked
+    return { ...unmarked, add: [{ entryId: shared.value.id }], remove: [entry.id] }
   }
 
   private async usable(userId: string, id: string): Promise<Result<LibraryEntry, BotLibraryFailure>> {
@@ -188,11 +297,12 @@ export class BotLibrary {
     owner: BotOwner,
     bot: StoredBot,
     address: string,
-    inDraft: boolean
-  ): Promise<Result<true, BotLibraryFailure>> {
+    inDraft: boolean,
+    uses: UsesChange
+  ): Promise<Result<boolean, BotLibraryFailure>> {
     const { sources } = bot.configuration.sources
     const holder = holderOf(bot, address)
-    if (holder?.enabled === true) return succeeded(true)
+    if (holder?.enabled === true) return succeeded(false)
     if (isSiteTaken(bot, address)) return failed(BOT_LIBRARY_FAILURE.SiteTaken)
     const target: RssSource = holder ??
       rssSourcesOf(bot).find((source) => source.enabled) ?? {
@@ -213,7 +323,8 @@ export class BotLibrary {
       sources.includes(target)
         ? sources.map((source) => (source === target ? changed : source))
         : [...sources, changed],
-      inDraft
+      inDraft,
+      uses
     )
   }
 
@@ -221,10 +332,11 @@ export class BotLibrary {
     owner: BotOwner,
     bot: StoredBot,
     address: string,
-    inDraft: boolean
-  ): Promise<Result<true, BotLibraryFailure>> {
+    inDraft: boolean,
+    uses: UsesChange
+  ): Promise<Result<boolean, BotLibraryFailure>> {
     if (!rssSourcesOf(bot).some((source) => source.feeds.some((feed) => feedAddressOf(feed.url) === address))) {
-      return succeeded(true)
+      return succeeded(false)
     }
     return this.save(
       owner,
@@ -234,7 +346,8 @@ export class BotLibrary {
           ? { ...source, feeds: source.feeds.filter((feed) => feedAddressOf(feed.url) !== address) }
           : source
       ),
-      inDraft
+      inDraft,
+      uses
     )
   }
 
@@ -250,26 +363,34 @@ export class BotLibrary {
   }
 
   /**
-   * Saves the sources: as a new version over the one read, or in the bot's draft, which a first change makes. An address that a
-   * configuration cannot name is refused.
+   * Saves the sources: as a new version over the one read, with the change of the bot's uses that goes with it, in one transaction (I-207), or in the bot's
+   * draft, which a first change makes and which has no version. Whether the uses were written is what it gives. An address that a configuration cannot name
+   * is refused.
    */
   private async save(
     owner: BotOwner,
     bot: StoredBot,
     sources: Source[],
-    inDraft: boolean
-  ): Promise<Result<true, BotLibraryFailure>> {
+    inDraft: boolean,
+    uses: UsesChange
+  ): Promise<Result<boolean, BotLibraryFailure>> {
     const configuration: BotConfiguration = {
       ...bot.configuration,
       sources: { ...bot.configuration.sources, sources }
     }
     if (!botConfigurationSchema.safeParse(configuration).success) return failed(BOT_LIBRARY_FAILURE.BadAddress)
-    const saved = inDraft
-      ? await this.drafts.saveCurrent(owner, bot.id, configuration)
-      : await this.bots.update(owner, bot.id, { version: bot.version, configuration })
+    if (inDraft) {
+      const saved = await this.drafts.saveCurrent(owner, bot.id, configuration)
+      return saved.ok ? succeeded(false) : saved
+    }
+    const saved = await this.bots.update(owner, bot.id, { version: bot.version, configuration }, { uses })
     return saved.ok ? succeeded(true) : saved
   }
 }
+
+/** A change of the bot's uses that changes nothing. */
+type FullUses = Required<UsesChange>
+const NO_USES: FullUses = { add: [], setPrivate: [], makePrivate: [], remove: [] }
 
 /** The bot's source of feeds that has a feed. */
 const holderOf = (bot: StoredBot, address: string): RssSource | undefined =>
@@ -288,6 +409,23 @@ function freeId(bot: StoredBot): string {
   return id
 }
 
+/**
+ * Whether the bot's user keeps the source from the public, and whether the library shows its entry to others all the same (I-197). It is private by this bot's own
+ * uses and by nothing else (I-201), read as the publishing reads them (`isHidden`): the use is marked, or the entry it holds is private, or another use of the
+ * same address is. An entry of the same address that the user keeps elsewhere, or a source of the configuration that this bot has no use of, makes it no private one.
+ */
+function markOf(
+  entry: LibraryEntry | undefined,
+  uses: readonly BotEntry[],
+  feedAddress?: string
+): Pick<BotSource, 'private' | 'shared'> {
+  if (entry === undefined) return { private: false, shared: false }
+  const kept = keptOf(uses)
+  const use = uses.find((each) => each.entry.id === entry.id)
+  const hidden = use !== undefined ? isHidden(use, kept) : feedAddress !== undefined && kept.feeds.has(feedAddress)
+  return { private: hidden, shared: entry.visibility !== LIBRARY_VISIBILITY.Private }
+}
+
 /** The sites of a bot's set, those its runs found marked. */
 function sitesOf(userId: string, uses: readonly BotEntry[]): BotSource[] {
   return uses.flatMap(({ entry, found }) =>
@@ -297,12 +435,13 @@ function sitesOf(userId: string, uses: readonly BotEntry[]): BotSource[] {
           {
             kind: entry.kind,
             address: entry.address,
-            name: entry.name,
+            name: shownNameOf(entry, userId),
             ...(isVisibleTo(entry, userId) && { sourceId: entry.id }),
             dead: false,
             off: false,
             found,
-            ofRussia: isOfRussia(entry.address)
+            ofRussia: isOfRussia(entry.address),
+            ...markOf(entry, uses)
           }
         ]
   )

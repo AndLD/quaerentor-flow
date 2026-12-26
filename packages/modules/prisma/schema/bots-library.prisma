@@ -1,0 +1,177 @@
+// The bots library (record 0002, task 25.1): a bot's public profile, the likes and the copies. The module that owns it holds the one rule
+// of when a bot is public; no other table says it.
+
+/// The public profile of a bot, kept beside its configuration and not in it. A bot with no row is not published.
+model BotProfile {
+  botId         String         @id @map("bot_id") @db.Uuid
+  bot           Bot            @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// Whether its user switched the bot into the library
+  published     Boolean        @default(false)
+  /// When it was last published; none while it never was
+  publishedAt   DateTime?      @map("published_at") @db.Timestamptz(3)
+  /// Published without the author's name and avatar
+  anonymous     Boolean        @default(false)
+  /// The description for the public
+  description   String         @default("")
+  /// The keys in the file storage of the image and of a cover that is an image, `bot-images/<uuid>.jpg`, never an address
+  imageKey      String?        @map("image_key")
+  coverImageKey String?        @map("cover_image_key")
+  /// A cover that is a colour of a fixed list
+  coverColor    String?        @map("cover_color")
+  /// What the admins set: when and why they blocked it, its place among the promoted and on the landing page (none is not there)
+  blockedAt     DateTime?      @map("blocked_at") @db.Timestamptz(3)
+  blockedReason String?        @map("blocked_reason")
+  promotedOrder Int?           @map("promoted_order")
+  landingOrder  Int?           @map("landing_order")
+  /// When the author was last told that an admin promoted the bot, and that one chose it for the landing page (I-200): a mark set again within a day of it tells no one
+  promotedToldAt DateTime?     @map("promoted_told_at") @db.Timestamptz(3)
+  landingToldAt  DateTime?     @map("landing_told_at") @db.Timestamptz(3)
+  /// When an admin last looked at what the public sees of the bot: approved it, gave it a place among the promoted or on the landing page, or looked again (I-208).
+  /// A public snapshot that its user made after this day marks the bot; an automatic update moves the day along when nothing is marked. None while no admin has
+  lookedAt       DateTime?     @map("looked_at") @db.Timestamptz(3)
+  /// When the admins were told that a bot that has a place was changed by its user: once until an admin looks again (I-208)
+  changeToldAt   DateTime?     @map("change_told_at") @db.Timestamptz(3)
+  /// none, waiting, approved or rejected (task 25.10); a bot that waits or was rejected is not public
+  review        String         @default("none")
+  reviewReason  String?        @map("review_reason")
+  /// When an admin decided (approved, rejected, or looked again at an approved bot whose snapshot was updated since)
+  reviewedAt    DateTime?      @map("reviewed_at") @db.Timestamptz(3)
+  /// When the user asked to publish or to update, and the review held; and which value asked for it: `unpaid`, `paid` or `tags` (then the rule, none once it is taken out)
+  reviewAskedAt DateTime?      @map("review_asked_at") @db.Timestamptz(3)
+  reviewBasis   String?        @map("review_basis")
+  reviewRuleId  String?        @map("review_rule_id") @db.Uuid
+  reviewRule    BotReviewRule? @relation(fields: [reviewRuleId], references: [id], onDelete: SetNull)
+  /// The public page shows no history of runs (I-199); it holds at once
+  hideRuns      Boolean        @default(false) @map("hide_runs")
+  /// The public snapshot follows the sources that the bot's runs find, when no change by hand waits (I-203); on by default
+  autoUpdate    Boolean        @default(true) @map("auto_update")
+  /// The bot has been public at least once, so a publishing after that is an update for the review (I-199)
+  everPublic    Boolean        @default(false) @map("ever_public")
+  /// Why an admin rejected the last update, which left the public snapshot public; none otherwise (I-199)
+  updateReason  String?        @map("update_reason")
+  createdAt     DateTime       @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @map("updated_at") @db.Timestamptz(3)
+  snapshots     BotSnapshot[]
+
+  @@index([published, publishedAt])
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_profiles_description_trgm_idx")
+  @@index([promotedOrder])
+  @@index([landingOrder])
+  @@index([review])
+  @@index([reviewRuleId])
+  @@map("bot_profiles")
+}
+
+/// The review before a bot is in the library, for the users without a paid plan and for those with one (task 25.10): one row, made by the first save.
+/// With no row both are off, and a bot is public as soon as its user publishes it.
+model BotReviewSettings {
+  id            Int      @id @default(1)
+  /// Whether the first publishing of a bot of a user without a paid plan waits, and whether its updates do (I-199); the same two for a paid plan
+  unpaid        Boolean  @default(false)
+  unpaidUpdates Boolean  @default(false) @map("unpaid_updates")
+  paid          Boolean  @default(false)
+  paidUpdates   Boolean  @default(false) @map("paid_updates")
+  updatedAt     DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("bot_review_settings")
+}
+
+/// A rule of the review by tags (task 25.10): the users who hold all its tags get its value. The first rule by `position` that fits holds.
+model BotReviewRule {
+  id            String             @id @db.Uuid
+  position      Int
+  /// Whether the first publishing of a bot of the users it fits waits for a review, and whether its updates do (I-199)
+  review        Boolean
+  reviewUpdates Boolean            @default(false) @map("review_updates")
+  createdAt     DateTime           @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime           @map("updated_at") @db.Timestamptz(3)
+  tags          BotReviewRuleTag[]
+  /// The bots that came to wait by it; they keep waiting when the rule goes
+  profiles      BotProfile[]
+
+  @@index([position])
+  @@map("bot_review_rules")
+}
+
+/// A tag of a rule. The tag cannot be deleted while a row here names it (`Restrict`), so that two admins at once, one deleting the tag and one saving
+/// the rule, never leave a rule with a tag that is gone: the database refuses the second.
+model BotReviewRuleTag {
+  ruleId String        @map("rule_id") @db.Uuid
+  rule   BotReviewRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  tagId  String        @map("tag_id") @db.Uuid
+  tag    UserTag       @relation(fields: [tagId], references: [id], onDelete: Restrict)
+
+  @@id([ruleId, tagId])
+  @@index([tagId])
+  @@map("bot_review_rule_tags")
+}
+
+/// A like of a signed-in user for a bot, once for each pair (task 25.5). It goes with the user's account and with the bot.
+model BotLike {
+  botId     String   @map("bot_id") @db.Uuid
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@id([botId, userId])
+  @@index([userId])
+  @@map("bot_likes")
+}
+
+/// A bot that a user made as the copy of a public bot (task 25.6). The copy stays when its source goes: the source is then none, and no count
+/// reads the row.
+model BotCopy {
+  /// The new bot, which belongs to the copier
+  copyBotId   String   @id @map("copy_bot_id") @db.Uuid
+  copy        Bot      @relation("CopyOfBot", fields: [copyBotId], references: [id], onDelete: Cascade)
+  sourceBotId String?  @map("source_bot_id") @db.Uuid
+  source      Bot?     @relation("CopySource", fields: [sourceBotId], references: [id], onDelete: SetNull)
+  /// Who copied it; the people counted are these
+  userId      String   @map("user_id") @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@index([sourceBotId, userId])
+  @@index([userId])
+  @@map("bot_copies")
+}
+
+/// What the bots library shows of a bot (I-199): a snapshot of the bot made when its user published it or pressed "Update in the library". The public
+/// page, the card, the search, the landing page and the copy read the public one and never the bot itself. At most one is `public` and one `waiting`
+/// (partial unique indexes); a public one that was replaced stays as `earlier`, with nothing but its fingerprint, which says which runs were made
+/// with published settings. They are all deleted when the bot is taken out of the library.
+model BotSnapshot {
+  id            String     @id @db.Uuid
+  botId         String     @map("bot_id") @db.Uuid
+  profile       BotProfile @relation(fields: [botId], references: [botId], onDelete: Cascade)
+  /// public, waiting (for an admin's review) or earlier
+  status        String
+  /// Each snapshot of a bot has the next number
+  number        Int
+  madeAt        DateTime   @map("made_at") @db.Timestamptz(3)
+  /// The version of the bot's settings it was made from
+  botVersion    Int        @map("bot_version")
+  /// What the public sees of the settings of that version, hashed: a version with the same one is the same settings (the runs, I-199)
+  fingerprint   String
+  name          String     @default("")
+  /// The tags as written, and as keys (in lower case) for the search
+  tags          String[]   @default([])
+  tagKeys       String[]   @default([]) @map("tag_keys")
+  language      String?
+  description   String     @default("")
+  /// The keys of the pictures in the file storage; a file is kept while a public or a waiting snapshot shows it
+  imageKey      String?    @map("image_key")
+  coverImageKey String?    @map("cover_image_key")
+  coverColor    String?    @map("cover_color")
+  /// What the public may see of the settings, field by field (the module's `SnapshotSettings`), and the sources of the library the bot uses
+  settings      Json       @default("{}")
+  sources       Json       @default("[]")
+
+  @@unique([botId, number])
+  @@index([botId, status])
+  @@index([tagKeys], type: Gin)
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_snapshots_name_trgm_idx")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_snapshots_description_trgm_idx")
+  @@map("bot_snapshots")
+}

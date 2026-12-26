@@ -1,4 +1,5 @@
 import { NO_COPIES } from '../support/no-copies.js'
+import { NO_IMAGES } from '../support/no-images.js'
 import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
@@ -58,6 +59,9 @@ import { OPEN_TOPIC_GATE } from '../support/open-topic-gate.js'
 import { createLogger } from '../../src/logging/index.js'
 import { SearchModule } from '../../src/search/index.js'
 import { TopicGateModule } from '../../src/test-mode/index.js'
+import { SNAPSHOT_FOLLOWER } from '../../src/bot-versions/index.js'
+import { AutomaticUpdate } from '../../src/bots-library/application/automatic-update.js'
+import { BotsLibraryRunnerModule } from '../../src/bots-library/index.js'
 import { LIBRARY, Library, LibraryModule, LibraryRunnerModule } from '../../src/library/index.js'
 import { PUBLICATIONS, Publications, PublishingModule, PublishingRunnerModule } from '../../src/publishing/index.js'
 import { WRITINGS, Writings, WritingModule } from '../../src/writing/index.js'
@@ -71,6 +75,7 @@ import { NotificationsRunnerModule } from '../../src/notifications/index.js'
 import { RUNS, Runs, RunsModule, RunsRunnerModule } from '../../src/runs/index.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
 import { LARGE_LIMITS, largeLimits } from '../support/plans/no-limits.js'
+import { NO_BOT_DRAFTS } from '../support/no-bot-drafts.js'
 
 const ANN = {
   id: '00000000-0000-4000-8000-00000000000a',
@@ -164,7 +169,9 @@ describe('the bots', () => {
     expect(await bots.delete(ANN, 'not-a-uuid')).toEqual({ ok: false, error: 'not-found' })
     expect(await bots.update(ANN, BOT_ID, save)).toMatchObject({ ok: true, value: { version: 2, name: 'Renamed' } })
     expect(await bots.update(ANN, BOT_ID, save)).toEqual({ ok: false, error: 'stale-version' })
-    expect(await bots.update(ANN, BOT_ID, { version: 2, configuration: ownerConfiguration })).toMatchObject({
+    expect(
+      await bots.update(ANN, BOT_ID, { version: 2, configuration: { ...ownerConfiguration, itemLimit: 11 } })
+    ).toMatchObject({
       ok: true,
       value: { version: 3, name: 'Renamed' }
     })
@@ -233,15 +240,16 @@ describe('a feed address over HTTP', () => {
       new BotsController(
         bots,
         new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
-        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-        NO_COPIES
+        new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
+        NO_COPIES,
+        NO_IMAGES
       ).create(ANN, { name: 'News', configuration: withFeeds(OLD) })
     ).rejects.toMatchObject({ status: 422, response: { code: 'feed_not_https' } })
   })
 })
 
 describe('the bots renamed, copied and listed with their next run', () => {
-  it('rename a bot of the user only, and leave its version and configuration as they are', async () => {
+  it('rename a bot of the user only, as a version of its own with the configuration it had', async () => {
     const bots = botsOf()
     await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
 
@@ -249,7 +257,7 @@ describe('the bots renamed, copied and listed with their next run', () => {
     expect(await bots.rename(ANN, 'not-a-uuid', 'Mine')).toEqual({ ok: false, error: 'not-found' })
     expect(await bots.rename(ANN, BOT_ID, 'Daily')).toMatchObject({
       ok: true,
-      value: { name: 'Daily', version: 1, configuration: ownerConfiguration }
+      value: { name: 'Daily', version: 2, configuration: ownerConfiguration }
     })
   })
 
@@ -295,6 +303,21 @@ describe('the bots renamed, copied and listed with their next run', () => {
     expect(bots.nextRunOf(created.value)).toBeNull()
     expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'active', nextRunAt: null }])
   })
+
+  it('list a bot whose settings this version cannot read with no next run, marked, beside the others (I-179)', async () => {
+    const repository = new MemoryBots()
+    const summary = { name: 'Old', state: 'active' as const, version: 1, updatedAt: at }
+    repository.list = () =>
+      Promise.resolve([
+        { ...summary, id: 'b-unreadable', unreadable: true },
+        { ...summary, id: BOT_ID, times: ['07:00', '16:00'], timeZone: 'Europe/Kyiv', live: true }
+      ])
+
+    expect(await botsOf(repository).list(ANN)).toEqual([
+      { ...summary, id: 'b-unreadable', unreadable: true, nextRunAt: null },
+      { ...summary, id: BOT_ID, nextRunAt: NEXT_RUN }
+    ])
+  })
 })
 
 describe('the bots moved to another runner group (task 13.12)', () => {
@@ -333,11 +356,13 @@ describe('the bots moved to another runner group (task 13.12)', () => {
 describe('the controller of the bots', () => {
   it('answers by the contract, and turns a failure into its HTTP error', async () => {
     const bots = botsOf()
+    const discarded: string[] = []
     const controller = new BotsController(
       bots,
       new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
-      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }),
-      NO_COPIES
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
+      NO_COPIES,
+      { discardOf: (botId) => Promise.resolve(void discarded.push(botId)) }
     )
     const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
     const save = { name: 'Renamed', version: 1, configuration: ownerConfiguration }
@@ -365,7 +390,7 @@ describe('the controller of the bots', () => {
     expect(await controller.read(ANN, BOT_ID)).toEqual(created)
     expect(await controller.update(ANN, BOT_ID, save)).toMatchObject({ version: 2 })
     await expect(controller.update(ANN, BOT_ID, save)).rejects.toMatchObject({ status: 409 })
-    expect(await controller.rename(ANN, BOT_ID, { name: 'Daily' })).toMatchObject({ name: 'Daily', version: 2 })
+    expect(await controller.rename(ANN, BOT_ID, { name: 'Daily' })).toMatchObject({ name: 'Daily', version: 3 })
     await expect(controller.rename(ANN, 'x', { name: 'Daily' })).rejects.toMatchObject({ status: 404 })
     expect(await controller.duplicate(ANN, BOT_ID, { name: 'Copy' })).toMatchObject({ name: 'Copy', version: 1 })
     await expect(controller.duplicate(ANN, 'x', { name: 'Copy' })).rejects.toMatchObject({ status: 404 })
@@ -373,6 +398,8 @@ describe('the controller of the bots', () => {
     await expect(controller.read(ANN, 'x')).rejects.toMatchObject({ status: 404 })
     expect(await controller.delete(ANN, BOT_ID)).toEqual({ deleted: true })
     await expect(controller.delete(ANN, BOT_ID)).rejects.toMatchObject({ status: 404 })
+    // The pictures of its public profile are deleted with it, and only with the one deletion that happened
+    expect(discarded).toEqual([BOT_ID])
   })
 })
 
@@ -443,7 +470,8 @@ describe('the Nest modules of the bots and the accounts', () => {
         PublishingModule,
         PublishingRunnerModule,
         LibraryModule,
-        LibraryRunnerModule
+        LibraryRunnerModule,
+        BotsLibraryRunnerModule
       ]
     })
     class Root {}
@@ -464,6 +492,7 @@ describe('the Nest modules of the bots and the accounts', () => {
     expect(context.get(WRITINGS, { strict: false })).toBeInstanceOf(Writings)
     expect(context.get(PUBLICATIONS, { strict: false })).toBeInstanceOf(Publications)
     expect(context.get(LIBRARY, { strict: false })).toBeInstanceOf(Library)
+    expect(context.get(SNAPSHOT_FOLLOWER, { strict: false })).toBeInstanceOf(AutomaticUpdate)
     await context.close()
   })
 })

@@ -1,6 +1,7 @@
 import {
   API_KEY_PROVIDER,
   type BotConfiguration,
+  firstTemplateOf,
   newChannelTemplate,
   TEST_POST_DESTINATION
 } from '@quaerentor/contracts'
@@ -59,7 +60,7 @@ import { WritingFailed } from './writing-failed.js'
 import type { WrittenPostRepository } from './written-post.js'
 
 /**
- * The destinations a run writes for: those that are live (task 21.14), or a channel test's own. A test run writes one post: for the bot's first channel, or, where it has none, by the template that a
+ * The destinations a run writes for: those that are live (task 21.14), or a channel test's own. A test run writes one post: for the bot's first channel, or, where it has none, by the first template that a copy of a public bot keeps (I-193) or, where there is none, the one that a
  * new channel of its language gets (record 0013).
  */
 function destinationsOf(
@@ -70,7 +71,7 @@ function destinationsOf(
   const { destinations, language } = configuration
   return destinations.length > 0
     ? destinations.slice(0, 1)
-    : [{ id: TEST_POST_DESTINATION, template: newChannelTemplate(language) }]
+    : [{ id: TEST_POST_DESTINATION, template: firstTemplateOf(configuration) ?? newChannelTemplate(language) }]
 }
 
 /**
@@ -122,6 +123,7 @@ export class WritingStage {
     const run = await this.runs.begin(runId, STAGE.Writing)
     if (run === null) return
     let key: string | null = null
+    let named: (reason: string) => string = (reason) => reason
     let configuration: BotConfiguration | null = null
     try {
       configuration = await this.bots.configurationOf(run.botId, run.botVersion)
@@ -133,6 +135,7 @@ export class WritingStage {
         throw new WritingFailed("the bot's user has no key of Gemini")
       }
       key = opened.key
+      named = opened.named ?? named
       const model = this.models.modelOf(opened.key, opened.found, opened.fetch)
       // A preview and a test run keep their posts to be shown, and take no item
       const preview = !sendsPost(run.trigger)
@@ -190,10 +193,10 @@ export class WritingStage {
           if (run.trigger === RUN_TRIGGER.Test && error instanceof LanguageModelUnavailable) {
             await this.runs.mark(run, STAGE.Writing, { busy: true })
           }
-          throw new PassingFailure(clean(describeError(error)), waitMs)
+          throw new PassingFailure(clean(keyNamed(error, named, describeError(error))), waitMs)
         }
       }
-      const reason = clean(error instanceof WritingFailed ? error.reason : describeError(error))
+      const reason = clean(error instanceof WritingFailed ? error.reason : keyNamed(error, named, describeError(error)))
       const later = made > 0 ? `, later tries made: ${String(made)}` : ''
       await this.runs.fail(runId, STAGE.Writing, `${reason}${later}`)
     }
@@ -229,7 +232,7 @@ export class WritingStage {
     const searches = items.filter((item) => item.kind === FixedItemKind.Search).length
     const fixed = await new FillFixedItems(
       this.fixedSources.requests,
-      this.fixedSources.headers,
+      this.fixedSources.secrets,
       model,
       this.fixedRecords,
       this.log
@@ -333,4 +336,9 @@ export class WritingStage {
     })
     return footerFallback
   }
+}
+
+/** A failure of the model's provider says whose key it was, when it was a bot's own (I-188); any other error says what it says. */
+function keyNamed(error: unknown, named: (reason: string) => string, reason: string): string {
+  return error instanceof LanguageModelFailed ? named(reason) : reason
 }

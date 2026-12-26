@@ -1,6 +1,6 @@
 import { logLevelSchema, portSchema } from '@quaerentor/kernel'
 import { fileStorageEnvironment, identityEnvironment, signUpLimitEnvironment } from '@quaerentor/modules/accounts'
-import { proxyTrustEnvironment } from '@quaerentor/modules/http'
+import { addressLimitEnvironment, proxyTrustEnvironment } from '@quaerentor/modules/http'
 import { runSettingsEnvironment } from '@quaerentor/modules/runs'
 import { z } from 'zod'
 
@@ -35,6 +35,8 @@ export const environmentSchema = z.object({
   ...signUpLimitEnvironment,
   /** The proxies in front of the API, whose word about a request's address is taken (I-161); the defaults fit one edge proxy. */
   ...proxyTrustEnvironment,
+  /** How often one address may open the open routes of the bots library (I-198), a minute's window; the defaults fit what a person does. */
+  ...addressLimitEnvironment,
   /** The providers of the search and of the model, which check a user's key when it is saved. */
   TAVILY_API_URL: z.url().default('https://api.tavily.com'),
   GEMINI_API_URL: z.url().default('https://generativelanguage.googleapis.com'),
@@ -42,12 +44,18 @@ export const environmentSchema = z.object({
   // The admins' alarm chat in Telegram (task 15.7): without both, no message is sent
   ALARM_TELEGRAM_TOKEN: z.string().default(''),
   ALARM_TELEGRAM_CHAT: z.string().default(''),
-  // The emails of the notifications (task 15.5): without the sender's address and SES's region they are only logged, until Amazon SES is set (16.7)
+  // The emails of the notifications (task 15.5): without the sender's address and SES's region they are only logged, until Amazon SES is set (16.7);
+  // the address and the region are set together, and so are the two values of the key
   EMAIL_FROM: z.string().default(''),
   SES_REGION: z.string().default(''),
   /** The configuration set of SES that publishes bounces, complaints and deliveries. */
   SES_CONFIGURATION_SET: z.string().default(''),
+  /** The key of the IAM user that may only send from that address (16.7); both or none. A server outside AWS has no role to send with. */
+  SES_ACCESS_KEY_ID: z.string().default(''),
+  SES_SECRET_ACCESS_KEY: z.string().default(''),
   /** The password of the subscription that SES's events reach the API by; empty, the route of the events is not there. */
   EMAIL_EVENTS_SECRET: z.string().default(''),
+  /** The ARN of the SNS topic that those events are published to (an output of deploy/terraform/identity); set with the secret, and only its messages are taken. */
+  EMAIL_EVENTS_TOPIC_ARN: z.string().default(''),
   LOG_LEVEL: logLevelSchema
 })

@@ -48,17 +48,15 @@ export const ApiMethod = {
 } as const
 export type ApiMethod = (typeof ApiMethod)[keyof typeof ApiMethod]
 
-/** One request of an API: its address and its query parameters may hold the variables (`{date:yyyyMMdd}`), and so may the body of a POST. */
+/** One request of an API: its address, its query parameters and its headers may hold the variables (`{date:yyyyMMdd}`, `{secret:NAME}`), and so may the body of a POST. */
 export interface ApiRequestSettings {
   readonly id: string
   readonly method: ApiMethod
   readonly url: string
   readonly query: Readonly<Record<string, string>>
   readonly body?: Readonly<Record<string, string>>
-  /** The headers sent as they are. */
+  /** The headers; a value may hold `{secret:NAME}`, a key of the bot kept encrypted beside it (I-196). */
   readonly headers: Readonly<Record<string, string>>
-  /** The headers whose values are the user's keys, kept encrypted beside the bot (11.10). */
-  readonly secretHeaders: readonly string[]
 }
 
 /**

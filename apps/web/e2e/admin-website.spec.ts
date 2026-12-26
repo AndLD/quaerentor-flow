@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test'
+import { messages } from '../src/i18n/messages'
 import { type Language } from './support/account'
 import { adminOf } from './support/admin'
 import { fitsDevice } from './support/device-width'
@@ -76,7 +77,8 @@ async function putBack(page: Page): Promise<void> {
     ['PUT', '/api/admin/site-content/texts/landing', { texts: {} }],
     ['PUT', '/api/admin/site-content/texts/social-project', { texts: {} }],
     ['PUT', '/api/admin/site-content/questions', { entries: null }],
-    ['PUT', '/api/admin/site-content/testimonials', { entries: null }]
+    ['PUT', '/api/admin/site-content/testimonials', { entries: null }],
+    ['PUT', '/api/admin/site-content/samples', { hidden: [] }]
   ] as const) {
     await page.request.fetch(path, { method, data }).catch(() => undefined)
   }
@@ -157,7 +159,12 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/admin/website`)
       const form = page.getByRole('form', { name: text.questions })
       await expect(form.getByRole('group')).toHaveCount(SHIPPED_QUESTIONS)
+      // Each is folded by its question until it is opened (I-185); the one just added is open
+      await expect(form.getByRole('button', { expanded: false })).toHaveCount(SHIPPED_QUESTIONS)
+      await expect(form.getByRole('button', { expanded: true })).toHaveCount(0)
+      await expect(form.locator('[name="question-0-uk"]')).toBeHidden()
       await form.getByRole('button', { name: text.addQuestion }).click()
+      await expect(form.getByRole('button', { expanded: true })).toHaveCount(1)
       for (const lang of ['uk', 'en'] as const) {
         await form
           .locator(`[name="question-${String(SHIPPED_QUESTIONS)}-${lang}"]`)
@@ -252,6 +259,56 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect(await words.text()).not.toContain(MARK[language])
       const landing = await anonymous.request.get('/api/site/texts/landing')
       expect(await landing.text()).not.toContain(MARK[language])
+    })
+
+    test('hides the samples of the landing page one by one and then all, which takes the section off with no bot marked, and shows them again (task 25.8)', async ({
+      page,
+      browser
+    }) => {
+      const words = messages[language].AdminWebsite.samples
+      const titles = messages[language].Landing.examples
+      await adminOf(page, language, ['content.manage'])
+      await page.goto(`/${language}/admin/website`)
+      const form = page.getByRole('form', { name: words.title })
+      const anonymous = await visitor(browser)
+      const save = async (): Promise<void> => {
+        await form.getByRole('button', { name: words.save }).click()
+        await expect(form.getByRole('status')).toHaveText(words.saved)
+      }
+      const shown = async (subject: 'news' | 'prices' | 'tickets', visible: boolean): Promise<void> => {
+        await anonymous.goto(`/${language}`)
+        await expect(anonymous.getByTestId(`example-post-${subject}`)).toHaveCount(visible ? 1 : 0)
+      }
+
+      await form.getByRole('checkbox', { name: words.show.replace('{sample}', titles.prices.title) }).click()
+      await save()
+      await shown('prices', false)
+      await shown('news', true)
+      await shown('tickets', true)
+      await expect(anonymous.getByRole('heading', { level: 3, name: titles.prices.title })).toHaveCount(0)
+
+      for (const subject of ['news', 'tickets'] as const) {
+        await form.getByRole('checkbox', { name: words.show.replace('{sample}', titles[subject].title) }).click()
+      }
+      await expect(form.getByText(words.allHidden)).toBeVisible()
+      expect(await fitsDevice(page)).toBe(true)
+      await save()
+      await anonymous.goto(`/${language}`)
+      await expect(anonymous.getByRole('heading', { level: 1 })).toBeVisible()
+      for (const subject of ['news', 'prices', 'tickets'] as const) {
+        await expect(anonymous.getByTestId(`example-post-${subject}`)).toHaveCount(0)
+      }
+      // With no bot marked either, the section is not on the page
+      await expect(anonymous.getByRole('heading', { level: 2, name: titles.title })).toHaveCount(0)
+      expect(await fitsDevice(anonymous)).toBe(true)
+
+      for (const subject of ['news', 'prices', 'tickets'] as const) {
+        await form.getByRole('checkbox', { name: words.show.replace('{sample}', titles[subject].title) }).click()
+      }
+      await save()
+      await anonymous.goto(`/${language}`)
+      await expect(anonymous.getByRole('heading', { level: 2, name: titles.title })).toBeVisible()
+      for (const subject of ['news', 'prices', 'tickets'] as const) await shown(subject, true)
     })
 
     test('fits the screen of the device', async ({ page }) => {

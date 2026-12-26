@@ -51,6 +51,8 @@ export {
   type CandidateFate,
   type DeliveryState,
   FINISHED_RUN_STATES,
+  LAST_RUN_STATES,
+  LAST_RUN_TRIGGERS,
   REVIEW_STATE,
   REVIEW_WAIT_HOURS,
   REVIEW_AT_END,
@@ -84,7 +86,10 @@ export { uniqueByLink, type LinkedItem } from './items/unique-by-link.js'
 export { PostBlockKind, type PostBlock } from './items/post-block.js'
 export type { Email, EmailSender } from './email-sender.js'
 export * from './library-terms.js'
+export * from './bots-library-terms.js'
 export * from './notification-terms.js'
 export { isBlockedDomain, outletDomainOf } from './domain-names.js'
+export { normalizedAddress } from './library-addresses.js'
+export { isHidden, keptOf, type KeptSources, type SourceUse } from './private-sources.js'
 export { isOfRussia, OUTLETS_OF_RUSSIA, RUSSIA_ENDINGS, type OutletOfRussia } from './media-of-russia.js'
 export { type Notice, type NoticeParams, type Notifier, ongoingOfUser } from './notifier.js'

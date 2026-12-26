@@ -1,6 +1,7 @@
 import type {
   AdminBotDetail,
   AdminBotList,
+  AdminBotsLibraryList,
   AdminBotSources,
   AdminDashboard,
   AdminLibraryList,
@@ -19,6 +20,7 @@ import type {
   EmailLogList,
   NoticeAudience,
   PendingDeletionList,
+  ReviewSettings,
   RoleList,
   LegalAdmin,
   RunDetail,
@@ -28,9 +30,11 @@ import type {
   SignUpSettings,
   SiteContent,
   UsageSeries,
+  UserTagList,
   WaitingList,
   WaitlistGroup
 } from '@quaerentor/contracts'
+import { isUnreadableBot, UNREADABLE_BOT } from '@/lib/bots/unreadable'
 import { answerOf } from '@/lib/api/answer-of'
 import { createServerApi } from '@/lib/api/server-client'
 
@@ -70,6 +74,12 @@ export async function readAdmins(): Promise<AdminList['admins']> {
 export async function readUsers(): Promise<AdminUserList> {
   const api = await createServerApi()
   return answerOf(await api.POST('/admin/users/search', { body: {} }), 'the users')
+}
+
+/** The tags the admins put on users, each with how many users hold it, asked of the API on the server. */
+export async function readUserTags(): Promise<UserTagList['tags']> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/admin/user-tags'), 'the tags of users')).tags
 }
 
 /** A user with their bots and limits, asked of the API on the server; nothing when there is no such user. */
@@ -132,10 +142,11 @@ export async function readBotSources(botId: string): Promise<AdminBotSources | n
 }
 
 /** A bot of any user with its owner and its configuration, asked of the API on the server; nothing when there is no such bot. */
-export async function readBot(botId: string): Promise<AdminBotDetail | null> {
+export async function readBot(botId: string): Promise<AdminBotDetail | typeof UNREADABLE_BOT | null> {
   const api = await createServerApi()
   const answer = await api.GET('/admin/bots/{botId}', { params: { path: { botId } } })
   if (answer.response.status === NOT_FOUND) return null
+  if (isUnreadableBot(answer)) return UNREADABLE_BOT
   return answerOf(answer, 'the bot')
 }
 
@@ -233,4 +244,19 @@ export async function readRunners(): Promise<AdminRunners> {
 export async function readLegalAdmin(): Promise<LegalAdmin> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/legal'), 'the legal pages')
+}
+
+/** The first page of the bots library of the admin area (not the library of sources), asked of the API on the server. */
+export async function readBotsLibrary(search?: string): Promise<AdminBotsLibraryList> {
+  const api = await createServerApi()
+  return answerOf(
+    await api.POST('/admin/bots-library/search', { body: search === undefined ? {} : { search } }),
+    'the bots library'
+  )
+}
+
+/** The settings of the review before a bot is in the bots library, asked of the API on the server (task 25.10). */
+export async function readReviewSettings(): Promise<ReviewSettings> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/bots-library/review-settings'), 'the review of the bots library')
 }

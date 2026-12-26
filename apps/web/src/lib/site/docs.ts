@@ -1,5 +1,8 @@
 import { z } from 'zod'
 import type { Locale } from '@/i18n/locales'
+import botsLibraryEn from '@/content/docs/bots-library.en.json'
+import botsLibraryRu from '@/content/docs/bots-library.ru.json'
+import botsLibraryUk from '@/content/docs/bots-library.uk.json'
 import channelsEn from '@/content/docs/channels.en.json'
 import channelsRu from '@/content/docs/channels.ru.json'
 import channelsUk from '@/content/docs/channels.uk.json'
@@ -47,7 +50,8 @@ const FILES: Readonly<Record<DocPage, Readonly<Record<Locale, unknown>>>> = {
   'set-up-a-bot': { uk: setUpUk, en: setUpEn, ru: setUpRu },
   criteria: { uk: criteriaUk, en: criteriaEn, ru: criteriaRu },
   template: { uk: templateUk, en: templateEn, ru: templateRu },
-  channels: { uk: channelsUk, en: channelsEn, ru: channelsRu }
+  channels: { uk: channelsUk, en: channelsEn, ru: channelsRu },
+  'bots-library': { uk: botsLibraryUk, en: botsLibraryEn, ru: botsLibraryRu }
 }
 
 /** Checks a content file's data; a malformed text fails the unit test and the build, never the page. */

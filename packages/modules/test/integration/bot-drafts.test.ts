@@ -263,7 +263,7 @@ describe('the draft of a bot’s settings', () => {
     const id = await newBot()
     const live = await bots.read(ANN, id)
     if (!live.ok) throw new Error('the bot exists')
-    await bots.update(ANN, id, { version: 1, configuration: live.value.configuration })
+    await bots.update(ANN, id, { version: 1, configuration: { ...live.value.configuration, itemLimit: 3 } })
 
     expect(await drafts.save(ANN, id, { version: 1, configuration: changed })).toEqual({
       ok: false,
@@ -386,7 +386,7 @@ describe('the draft of a bot’s settings', () => {
     const live = await bots.read(ANN, id)
     if (!live.ok) throw new Error('the bot exists')
 
-    const refused = await bots.update(ANN, id, { version: 1, configuration: changed }, 99)
+    const refused = await bots.update(ANN, id, { version: 1, configuration: changed }, { draftRevision: 99 })
 
     expect(refused).toEqual({ ok: false, error: BOT_FAILURE.DraftStale })
     expect(await database.botVersion.count({ where: { botId: id } })).toBe(1)

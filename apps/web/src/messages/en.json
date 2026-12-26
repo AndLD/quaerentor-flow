@@ -3,6 +3,7 @@
     "appName": "Quaerentor Flow",
     "languageSwitch": "Language",
     "menu": "Menu",
+    "holdsOpenPage": "Holds the open page",
     "close": "Close",
     "home": "Go to the home page",
     "skipToContent": "Skip to content",
@@ -66,6 +67,9 @@
         "text": "Events and seats that open for the places and dates you care about.",
         "idea": "Concert tickets: new tours, presales and dates when tickets go on sale"
       },
+      "botsTitle": "Bots made by users",
+      "samplesTitle": "Samples",
+      "allBots": "See all bots in the library",
       "madeAt": "A post made by a run of a bot on {date}, as Telegram shows it. The sources are linked.",
       "make": "Make one like this"
     },
@@ -155,18 +159,28 @@
       "social": {
         "title": "The social project",
         "text": "How the service helps a social project with its services."
+      },
+      "library": {
+        "title": "Bots library",
+        "text": "Bots that other people made and shared: find one that fits and copy it."
       }
     }
   },
   "Cabinet": {
     "title": "Cabinet",
     "overview": "Overview",
-    "empty": "Your bots will appear here.",
     "bots": "Bots",
     "keys": {
       "title": "Your API keys",
       "lead": "Your bots search and write with your own keys of the providers.",
+      "leadService": "Your bots work on the service’s keys: you need none of your own.",
       "open": "Manage your keys"
+    },
+    "botsCard": {
+      "title": "Your bots",
+      "none": "You have no bots yet.",
+      "make": "Make the first bot",
+      "all": "All bots ({total})"
     }
   },
   "Limits": {
@@ -188,7 +202,8 @@
       "users": "Users and access",
       "bots": "Bots and their runs",
       "search": "Search and sources",
-      "service": "The service"
+      "service": "The service",
+      "website": "Website content"
     },
     "empty": "The state of the service will appear here.",
     "roles": "Roles",
@@ -216,9 +231,9 @@
       "lead": "Everyone who signed up, the newest first. Search by email, name or id, and open a user to see their bots and usage, block them or raise their limits."
     },
     "signup": "Sign-up",
-    "content": "Website content",
+    "visibility": "Page visibility",
     "contentPage": {
-      "title": "Website content",
+      "title": "Page visibility",
       "lead": "Which public pages and sections of the website are visible to everyone. What is hidden does not exist for a visitor: its page is not found and nothing names it. Only admins who may preview see it, under a notice."
     },
     "maintenance": "Maintenance",
@@ -295,15 +310,22 @@
       "title": "The search",
       "lead": "The outlets of the library: the sites that the runs of every bot find and read. Switch one off or on, give an outlet the feed that its runs read, take it away, or ask for a search of it. A bot’s own sources are switched on its page."
     },
-    "library": "Library",
+    "botsLibrary": "Bots library",
+    "botsLibraryPage": {
+      "title": "Bots library",
+      "lead": "The public shelf of bots, not the library of sources: the bots that users published, with their owners (which the public never sees), likes and copies. Block a bot, promote it, mark it for the landing page. A user’s right to publish is on the user’s page."
+    },
+    "library": "Sources library",
     "libraryPage": {
-      "title": "The library of sources",
+      "title": "Sources library",
       "lead": "The sources, the feeds and the outlets that the bots use, each with its tags. Approve what a user added so that it is suggested to every bot, or reject it; correct a name, an address and the tags; and see the feeds that stopped answering."
     },
     "defaults": "Defaults",
     "defaultsPage": {
       "title": "Defaults of the service",
-      "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists."
+      "lead": "What a new bot starts with and what each plan gives, changed without a deployment. A change reaches the bots made and the limits counted from now on, and changes no bot that exists.",
+      "reviewBefore": "Whether a bot is reviewed before it appears in the bots library is not set here, but beside the list that it fills:",
+      "reviewLink": "the review of the bots library"
     },
     "website": "Website texts",
     "websitePage": {
@@ -311,6 +333,169 @@
       "lead": "The words of the landing page, its questions and answers and its testimonials, and the texts of the project’s page, in both languages. A change shows at once, with no deployment. What is not set shows the words the service ships with."
     },
     "legal": "Legal pages"
+  },
+  "AdminBotsLibrary": {
+    "figures": "The library in figures",
+    "figure": {
+      "public": "Seen by everyone",
+      "blocked": "Blocked",
+      "hidden": "Published, not seen",
+      "promoted": "Promoted",
+      "landing": "On the landing page",
+      "likes": "Likes of public bots",
+      "copies": "Copies made",
+      "copiers": "People who copied",
+      "waiting": "Waiting for a review",
+      "changed": "Changed since looked at"
+    },
+    "search": "Search",
+    "searching": "Searching…",
+    "searchLabel": "Search by a bot’s name, its owner’s email or an id",
+    "showLabel": "Show",
+    "show": {
+      "listed": "All listed bots",
+      "public": "Seen by everyone",
+      "blocked": "Blocked",
+      "hidden": "Published, but not seen",
+      "promoted": "Promoted",
+      "landing": "Marked for the landing page",
+      "waiting": "Waiting for a review",
+      "changed": "Changed since an admin looked at it"
+    },
+    "sortLabel": "Order",
+    "sort": {
+      "published": "Newest published",
+      "likes": "Most liked",
+      "copies": "Most copies",
+      "copiers": "Most people who copied",
+      "promoted": "Place among the promoted",
+      "landing": "Place on the landing page"
+    },
+    "tagLabel": "Tag",
+    "searchInvalid": "The search can be at most 100 characters.",
+    "tagInvalid": "A tag is letters, digits, spaces, hyphens and underscores, at most 24 characters.",
+    "found": "{count, plural, one {# bot} other {# bots}}",
+    "none": "No bot matches.",
+    "listLabel": "Bots of the library",
+    "pages": "Pages of the list",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {pages}",
+    "owner": "Owner: {owner}",
+    "anonymous": "published anonymously",
+    "state": {
+      "public": "Seen by everyone",
+      "blocked": "Blocked",
+      "hidden": "Published, not seen",
+      "unpublished": "Not published"
+    },
+    "hiddenBy": {
+      "user-may-not-publish": "The user’s right to publish is taken",
+      "author-unnamed": "The user has no name and the bot is not anonymous",
+      "account-not-active": "The account is blocked, waiting or being deleted",
+      "review": "Waits for a review, or was rejected in one"
+    },
+    "publishedAt": "published {date}",
+    "blockedAt": "blocked {date}",
+    "blockedReason": "Reason: {reason}",
+    "tags": "Tags: {tags}",
+    "likes": "Likes",
+    "copies": "Copies",
+    "copiers": "People who copied",
+    "notPromoted": "Not promoted",
+    "promotedAt": "Promoted, place {place}",
+    "notOnLanding": "Not on the landing page",
+    "landingAt": "Marked for the landing page, place {place}",
+    "block": "Block this bot",
+    "confirmBlock": "Block {name}? It leaves the library at once, its runs go on, and its owner is told why.",
+    "reasonLabel": "Reason",
+    "reasonHint": "The owner reads it.",
+    "blockNow": "Block it now",
+    "unblock": "End the block",
+    "confirmUnblock": "End the block of {name}? It returns to the library if its user published it, and its owner is told.",
+    "unblockNow": "End the block now",
+    "promotion": {
+      "label": "Place among the promoted",
+      "hint": "The promoted stand first in the library; the lowest place first. The author is told when a bot gets its first place, once a day at most.",
+      "set": "Promote",
+      "change": "Change the place",
+      "take": "Take out of the promoted"
+    },
+    "landing": {
+      "label": "Place on the landing page",
+      "hint": "The landing page shows the marked bots that are public; the lowest place first. The author is told that the bot was chosen, once a day at most; the page shows six bots at most.",
+      "set": "Mark for the landing page",
+      "change": "Change the place",
+      "take": "Take the mark away"
+    },
+    "placeInvalid": "A whole number from 1 to {highest}.",
+    "saving": "Saving…",
+    "preview": {
+      "summary": "Read the bot as everyone would",
+      "loading": "Reading the bot…",
+      "failed": "The bot could not be read now."
+    },
+    "review": {
+      "title": "Review before a bot is in the library",
+      "lead": "Where the review is on, a bot that its user publishes, and each update of it, waits for an admin: the snapshot that is public stays public until the new one is approved. It is off for everyone until you turn it on here.",
+      "off": "Off by default: with nothing set below, a bot is public as soon as its user publishes it, and so is each update.",
+      "unpaid": "Users without a paid plan",
+      "paid": "Users with a paid plan",
+      "touches": "A change touches no bot that is public and none that waits, and the value is taken when a user asks to publish or to update.",
+      "automatic": "The updates that a bot makes by itself, when its runs find new sources, are public without a review, whatever is set here; a change that its user presses waits only where the updates are reviewed. While an update waits, a bot is not updated by itself. A bot can still be blocked.",
+      "save": "Save the review",
+      "saving": "Saving…",
+      "saved": "The review is saved.",
+      "rules": {
+        "title": "Rules by tags",
+        "lead": "A rule stands above the two values by plan. It fits the users who have all its tags; when several rules fit a user, the first of them holds, so put the rules in the order you want. A tag can free trusted users from the review, or ask it of a few.",
+        "noTags": "No tag of users is made yet. Make one on the page of the users first.",
+        "none": "No rule: the two values above decide for everyone.",
+        "number": "Rule {number}",
+        "tagsOf": "Tags of rule {number}",
+        "putIn": "Put the tag {title} in the rule",
+        "takeOut": "Take the tag {title} out of the rule",
+        "needsTags": "A rule needs at least one tag.",
+        "valueOf": "Rule {number} holds for the users who have all its tags",
+        "up": "Move rule {number} up",
+        "down": "Move rule {number} down",
+        "remove": "Remove rule {number}",
+        "add": "Add a rule"
+      },
+      "decide": "This bot waits for you.",
+      "approve": "Approve",
+      "confirmApprove": "Approve {name}? It is public at once and its owner is told.",
+      "approveNow": "Approve it now",
+      "looked": "I looked again",
+      "confirmLooked": "Mark {name} as looked at again? Its owner is told nothing.",
+      "lookedNow": "Mark it looked at",
+      "reject": "Reject",
+      "confirmReject": "Reject {name}? Its owner is told why and may change the bot and ask again.",
+      "rejectHint": "The owner reads it.",
+      "rejectNow": "Reject it now",
+      "state": {
+        "none": "No review",
+        "waiting": "Waits for a review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "askedAt": "asked {date}",
+      "decidedAt": "decided {date}",
+      "basis": {
+        "unpaid": "Asked for by the value for the users without a paid plan.",
+        "paid": "Asked for by the value for the users with a paid plan.",
+        "tags": "Asked for by a rule by tags:",
+        "ruleGone": "The rule was taken out meanwhile."
+      },
+      "reason": "Reason: {reason}",
+      "changed": "Its user changed it after an admin approved it, gave it a place or looked at it: look again, and take the place away or block it if the change is a bad one.",
+      "first": "Review the first publishing",
+      "updates": "Review the updates",
+      "waiting": {
+        "update": "The user updated the bot on {date}; the snapshot that is public stays public until you approve this one. It differs from the public one in:",
+        "publishing": "The user published the bot on {date}; no one sees it until you approve it."
+      }
+    }
   },
   "AdminDeletions": {
     "title": "Deletions",
@@ -356,6 +541,22 @@
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
       "no_chat": "paused: its private chat was left"
+    },
+    "publishRight": {
+      "title": "Right to publish to the bots library",
+      "lead": "A user who may not publish has all their public bots hidden at once and cannot switch a bot into the library. Their bots work as before.",
+      "may": "The user may publish",
+      "mayNot": "The right to publish is taken",
+      "published": "{count, plural, one {# bot is} other {# bots are}} switched into the library",
+      "reason": "Reason: {reason}",
+      "take": "Take the right to publish",
+      "confirmTake": "Take the right to publish from {name}? Their public bots leave the library at once, and they are told why.",
+      "reasonLabel": "Reason",
+      "reasonHint": "The user reads it.",
+      "takeNow": "Take it now",
+      "give": "Give the right back",
+      "confirmGive": "Give the right to publish back to {name}? Their bots that were published return to the library, and they are told.",
+      "giveNow": "Give it back now"
     },
     "security": {
       "title": "Sign-in security",
@@ -417,7 +618,8 @@
       "plan": "Plan",
       "registered": "Signed up",
       "admin": "Admin",
-      "actions": "Actions"
+      "actions": "Actions",
+      "tags": "Tags"
     },
     "testMode": {
       "title": "Test mode",
@@ -427,6 +629,16 @@
       "closed": "Closed to this user.",
       "close": "Close the test mode",
       "reopen": "Open the test mode",
+      "working": "Working…"
+    },
+    "serviceKeys": {
+      "title": "Keys of the user’s bots",
+      "lead": "Whose keys the user’s bots work on. A change holds from the next request of a run, and a preset of limits does not carry it.",
+      "off": "The bots work on the user’s own keys (the default).",
+      "on": "The bots work on the service’s keys. The user’s own keys stay saved and are not used, and the country no longer stops their test runs.",
+      "regionHint": "By the time zone of the account or the user’s own answer, this user lives in the European Economic Area, Switzerland or the United Kingdom. Gemini’s terms allow only a paid key there, and the free keys of the service are not meant for this user. This is a hint; the choice is yours, and the switch works.",
+      "switchOn": "Put the bots on the service’s keys",
+      "switchOff": "Put the bots on the user’s own keys",
       "working": "Working…"
     },
     "botsUsedUnlimited": "Bots: {used}, unlimited",
@@ -462,6 +674,81 @@
       "change": "{limit}: {now} now, {next} with the preset",
       "noLower": "A number below the plan's changes nothing.",
       "applied": "{name} is applied. The user is told."
+    },
+    "filterTags": "Tags",
+    "filterTagsHint": "Shows the users who hold every tag chosen.",
+    "tags": {
+      "title": "Tags of users",
+      "lead": "The admins’ own tags, one list for the service: each has a title, which no other tag has in any case, and a colour. A user does not see their tags. Deleting a tag takes it from the users who hold it; they stay.",
+      "leadRead": "The tags the admins put on users. Changing them needs the permission to edit users.",
+      "none": "No tag yet.",
+      "list": "The tags of users",
+      "holders": "{count, plural, =0 {No user holds it} one {# user holds it} other {# users hold it}}",
+      "new": "New tag",
+      "newForm": "New tag of users",
+      "editForm": "Edit the tag",
+      "titleError": "Enter a title of up to {max} characters.",
+      "colour": "Colour",
+      "colourError": "Choose a colour.",
+      "preview": "It will look like",
+      "make": "Make the tag",
+      "save": "Save the tag",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editOf": "Edit {title}",
+      "delete": "Delete",
+      "deleteOf": "Delete {title}",
+      "confirmDelete": "Confirm deletion",
+      "confirmDeleteOf": "Confirm deleting {title}",
+      "confirmDeleteText": "{count, plural, =0 {No user holds {title}. Deleting it removes the tag.} one {# user holds {title}. Deleting it takes the tag from them; they stay.} other {# users hold {title}. Deleting it takes the tag from them; they stay.}}",
+      "userTitle": "Tags",
+      "userLead": "The admins’ tags on this user. The user does not see them. Press a tag to put it on or take it off.",
+      "userLeadRead": "The admins’ tags on this user. The user does not see them.",
+      "userList": "Tags of this user",
+      "noneToPut": "There is no tag to put yet. Make one on the page of the users.",
+      "putOf": "Put {title} on this user",
+      "takeOf": "Take {title} from this user",
+      "colours": {
+        "red": "Red",
+        "orange": "Orange",
+        "amber": "Amber",
+        "yellow": "Yellow",
+        "lime": "Lime",
+        "green": "Green",
+        "emerald": "Emerald",
+        "teal": "Teal",
+        "cyan": "Cyan",
+        "sky": "Sky",
+        "blue": "Blue",
+        "indigo": "Indigo",
+        "violet": "Violet",
+        "purple": "Purple",
+        "fuchsia": "Fuchsia",
+        "pink": "Pink",
+        "rose": "Rose",
+        "slate": "Slate"
+      },
+      "fieldTitle": "Title of the tag",
+      "unavailable": "The tags could not be read now. Reload the page to try again.",
+      "inRules": "{count, plural, one {Named in # rule of the bots library review} other {Named in # rules of the bots library review}}",
+      "inRulesLink": "Take it out of the rule to delete it"
+    },
+    "libraryReview": {
+      "title": "Review before the bots library",
+      "lead": "Which value holds for this user now, from their plan and their tags. It is what a bot they publish next is asked; a bot that waits, or is public already, keeps what it was asked.",
+      "loading": "Reading the rules…",
+      "unavailable": "The rules could not be read now.",
+      "on": "The first publishing of a bot of theirs waits for an admin’s review before it is in the library.",
+      "off": "The first publishing of a bot of theirs is in the library as soon as they publish it.",
+      "byRule": "By the first rule that fits them: the tags {tags}.",
+      "byPaid": "By the value for the users with a paid plan; no rule by tags fits them.",
+      "byUnpaid": "By the value for the users without a paid plan; no rule by tags fits them.",
+      "paidPlan": "The user has a paid plan.",
+      "freePlan": "The user has the free plan.",
+      "settings": "The rules of the review",
+      "updatesOn": "The updates of their bots wait for an admin’s review; the snapshot that is public stays public.",
+      "updatesOff": "The updates of their bots are public as soon as they press “Update in the library”."
     }
   },
   "AdminBots": {
@@ -542,9 +829,12 @@
       "created": "Made",
       "actions": "Actions"
     },
+    "itemLimit": "Items in a post: at most {limit}",
+    "topicLimits": "; of a topic: {limits}",
     "fixedItems": "Fixed items: {count}",
     "reviewOff": "Review before publishing: off",
-    "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}"
+    "review": "{noExpiry, select, true {Review before publishing: no expiry, a reminder after {hours} h} other {Review before publishing: waits {hours} h, then {atEnd, select, publish {published by itself} other {dropped, its items {freeItems, select, true {freed} other {kept}}}}}}",
+    "tags": "Tags in the bots library: {tags}"
   },
   "AdminRoles": {
     "holders": "{count, plural, =0 {Nobody holds it} one {# holder} other {# holders}}",
@@ -686,7 +976,7 @@
     "title": "The social project “People of Action”",
     "kicker": "The social project",
     "name": "People of Action",
-    "lead": "An online platform that will show the work of the people who are helping Ukraine in the war.",
+    "lead": "An online platform that will show the work of the people who help Ukraine by acting towards the development of a peaceful future.",
     "coverAlt": "The cover of the project “People of Action”: its name on a green sign over golden ears of wheat.",
     "about": {
       "title": "About the project",
@@ -727,7 +1017,7 @@
     "organisation": {
       "title": "Where its posts and videos come out",
       "logoAlt": "The organisation “Development and Social Justice Party”",
-      "text": "The project has no website or social media of its own: its posts and videos come out on the organisation’s website and social media."
+      "text": "Posts and videos come out on the organisation’s website and social media."
     }
   },
   "NotFound": {
@@ -751,7 +1041,9 @@
     "newPassword": {
       "label": "Password",
       "hint": "At least 10 characters, with no space at the start or the end",
-      "error": "Use at least 10 characters, with no space at the start or the end"
+      "error": "Use at least 10 characters, with no space at the start or the end",
+      "show": "Show",
+      "hide": "Hide"
     },
     "code": {
       "label": "Code from the email",
@@ -812,6 +1104,9 @@
     "userIsAdmin": "This user holds a role of the admin area. Take their roles first, then block them.",
     "userNotActive": "Only an active user is blocked.",
     "versionConflict": "This bot was changed meanwhile, in another tab or on another device. Reload the page and make your changes again.",
+    "botUnreadable": "The settings of this bot cannot be read by this version of the service.",
+    "publishRefused": "This bot cannot be published: an admin blocked it or took away your right to publish.",
+    "authorNameMissing": "To publish a bot under your name, set a name in your profile, or publish it anonymously.",
     "secretRefused": "This token or key was refused. Check that you copied it whole.",
     "channelNotFound": "Telegram does not show this channel to your bot. Check the address, and add the bot to the channel as an administrator.",
     "channelNotAdmin": "Your bot is not an administrator of this channel. Make it one, with the rights to post and to delete messages.",
@@ -848,18 +1143,33 @@
     "reviewNoLiveChannel": "None of the channels this post was made for is live now, so it cannot be published. Switch a channel to live first, or discard the post.",
     "reviewEditRefused": "The text of this post cannot be sent as it is: the network would read it differently from the preview, or it is empty. Check the formatting and try again.",
     "limitPresetNameTaken": "Another preset has this name. Choose another one.",
+    "userTagTitleTaken": "Another tag has this title, in any case. Choose another one.",
     "noDraft": "This bot has no draft any more. Reload the page.",
     "draftStale": "The draft was saved, published or discarded meanwhile, in another tab or on another device. Reload the page before you go on.",
     "draftBehind": "The live settings were saved after this draft was made. Reload the page to see what changed.",
     "legalVersionNotNewer": "A new version must take effect after the newest version of the page. Choose a later time, or leave it empty for now.",
     "legalVersionTooFar": "A version may be scheduled 90 days ahead at most.",
-    "legalVersionTookEffect": "This version has taken effect, so it is kept and cannot be cancelled."
+    "legalVersionTookEffect": "This version has taken effect, so it is kept and cannot be cancelled.",
+    "ownBotLike": "You cannot like your own bot: the like of its owner counts for nothing.",
+    "ownBotCopy": "This bot is yours. Copy it in the cabinet, on the page of the bot.",
+    "botNotCopyable": "What the public sees of this bot is not enough to make a bot that works, so it cannot be copied.",
+    "userTagInUse": "A rule of the review before the bots library names this tag. Take it out of the rule first.",
+    "requestSecretInUse": "A request still uses this secret. Take it out of the requests first.",
+    "requestSecretLimit": "A bot keeps 20 secrets at most. Remove one first.",
+    "reviewRuleTagMissing": "A tag of a rule was deleted meanwhile. Reload the page and choose the tags again.",
+    "reviewNotWaiting": "This bot does not wait for a review, or it is approved already. Reload the page.",
+    "reviewStale": "The bot was changed after you read it. Search again and read it as it stands now.",
+    "reviewSettingsStale": "Another admin changed the review after this page read it. Reload the page before you change it.",
+    "profileBusy": "Another request changed this bot’s profile at the same moment. Try again.",
+    "botNotPublished": "This bot is not in the bots library, so there is nothing to update there. Publish it first.",
+    "updateWaiting": "The update of this bot waits for an admin, so it cannot be asked for again until they decide or you take it back.",
+    "noUpdateWaiting": "No update of this bot waits for an admin, so there is nothing to take back."
   },
   "SignIn": {
     "title": "Sign in",
     "submit": "Sign in",
     "pending": "Signing in…",
-    "confirmed": "Your email is confirmed. Sign in to continue.",
+    "confirmed": "Your email is confirmed. Sign in; if the password does not work, reset it.",
     "passwordChanged": "Your password is changed. Sign in with the new one.",
     "forgot": "Forgot your password?",
     "noAccount": "No account yet?",
@@ -878,11 +1188,14 @@
     "hasAccount": "Already have an account?",
     "signIn": "Sign in",
     "closedTitle": "The sign-up is closed",
-    "closed": "New accounts are not being made now. Come back later."
+    "closed": "New accounts are not being made now. Come back later.",
+    "takenHelp": "Did you sign up with this email a moment ago and not confirm it yet? Then the password that counts is the one you chose the first time, not this one: confirm the email with the code from our latest email. If you do not remember that password, reset it after the confirmation. If it was not you who signed up, do not enter any code: sign in with Google where it is offered, or write to the service's admins.",
+    "takenConfirm": "Confirm the email",
+    "takenReset": "Reset the password"
   },
   "ConfirmEmail": {
     "title": "Confirm your email",
-    "lead": "We sent a six-digit code to your email. Enter it here.",
+    "lead": "We sent a six-digit code to your email. Enter it here. If you did not sign up, do not enter it.",
     "submit": "Confirm",
     "pending": "Confirming…",
     "resend": "Send a new code",
@@ -980,6 +1293,13 @@
     "empty": "You have no bots yet. Make the first one below.",
     "used": "Bots used: {used} of {limit}",
     "back": "All bots",
+    "unreadable": {
+      "title": "Bot settings cannot be read",
+      "heading": "This bot is on hold",
+      "what": "The service cannot read the settings that were saved for this bot, as after it went back to an older version. The bot does not run on its schedule and its posts are not deleted by the retention until its settings can be read again.",
+      "nothingLost": "Nothing is lost: the settings, the runs and the posts are kept as they were, and nothing here changes them. They can be read again once the service is updated.",
+      "inList": "Its settings cannot be read now, so it does not run. Nothing is lost."
+    },
     "state": {
       "active": "Active",
       "paused": "Paused"
@@ -1033,11 +1353,10 @@
       "previewHint": "A preview writes the post and sends it to no channel. It counts as a run."
     },
     "rename": {
-      "title": "Rename",
-      "label": "Name",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Saved."
+      "edit": "Rename the bot",
+      "label": "Name of the bot",
+      "save": "Save the name",
+      "saving": "Saving the name…"
     },
     "copy": {
       "title": "Copy",
@@ -1066,7 +1385,9 @@
         "schedule": "Search schedule",
         "channels": "Publishing channels",
         "items": "Fixed items",
-        "sources": "Sources"
+        "sources": "Sources",
+        "library": "Bots library",
+        "keys": "API keys"
       },
       "about": {
         "search": "The topics with their queries, what is left out, and the sources.",
@@ -1074,7 +1395,9 @@
         "schedule": "The times and the time zone of its runs, and when its posts are deleted.",
         "channels": "The Telegram channels it posts to, and the token it posts with.",
         "items": "The lines a post always has, such as a rate or a price, filled by a request or by a search.",
-        "sources": "Sources and sites from the shared library, and your own."
+        "sources": "Sources and sites from the shared library, and your own.",
+        "library": "The tags, the switch that shows the bot to everyone, and its public profile with an image and a cover.",
+        "keys": "The bot’s own keys of the search and the model, beside the account’s."
       },
       "save": "Save",
       "saving": "Saving…",
@@ -1121,7 +1444,7 @@
         "google-news-rss": "Searches Google News by titles. Needs no key.",
         "rss": "Reads the bot’s feeds and keeps what fits its queries."
       },
-      "noTavilyKey": "Needs your own Tavily key, and your account has none.",
+      "noTavilyKey": "Needs a Tavily key, and neither this bot nor your account has one.",
       "blocked": "Blocked sites",
       "blockedHint": "One domain per line, such as example.com, or a whole ending, such as .ru. Nothing from them or their subdomains is used.",
       "problem": {
@@ -1242,6 +1565,8 @@
       "addChannel": "Add a channel",
       "itemLimit": "Items in one post, at most",
       "itemLimitHint": "From 1 to {limit}.",
+      "topicItemLimit": "Items of this topic in one post, at most",
+      "topicItemLimitHint": "From 1 to {limit}. Leave it empty for no limit of its own: only the limit of the post counts.",
       "languageNotes": "Notes on the language",
       "languageNotesHint": "One rule a line, for the check of the language of the posts.",
       "serviceTexts": "Some texts of the templates are still the ones we gave. Put them into {language, select, uk {Ukrainian} ru {Russian} other {English}} too?",
@@ -1461,18 +1786,32 @@
       "removeRequest": "Remove request {number}",
       "method": "Method",
       "url": "Address",
-      "urlHint": "HTTPS only. '{date:yyyyMMdd}' is replaced by the date of the post.",
+      "urlHint": "HTTPS only. '{date:yyyyMMdd}' is replaced by the date of the post, and '{secret:NAME}' by a secret of the bot; a secret cannot stand in the host.",
       "requestQuery": "Query, one name=value per line",
-      "queryHint": "Optional. A value may hold '{date:yyyyMMdd}'.",
+      "queryHint": "Optional. A value may hold '{date:yyyyMMdd}' or '{secret:NAME}'.",
       "body": "Body, one name=value per line",
-      "bodyHint": "Sent as JSON.",
+      "bodyHint": "Sent as JSON. A value may hold '{secret:NAME}'.",
       "headers": "Headers, one Name: value per line",
-      "headersHint": "Optional. Do not write a key here.",
-      "secretHeaders": "Headers that hold a key, one name per line",
-      "secretHeadersHint": "Such as X-API-Key. The key is kept encrypted.",
-      "secret": "Key for {header}",
-      "secretSaved": "Saved: {hint}. Type it again to replace it or to test the request.",
-      "secretUnset": "No key is saved yet.",
+      "headersHint": "Optional. Write a key as '{secret:NAME}', never as it is.",
+      "secretsTitle": "Secrets of the bot",
+      "secretsLead": "The keys of the outside APIs. Write '{secret:NAME}' in an address, a query, a header or a body, and give NAME its value here. A value is kept encrypted and never shown again, and it never goes into the settings, a copy of the bot or a public page.",
+      "secretsEmpty": "No secrets yet.",
+      "secretName": "Name",
+      "secretNameHint": "Letters, digits and underscores, such as API_KEY.",
+      "secretValue": "Value of {name}",
+      "secretValueHint": "Type it to save it, to replace it, or to test a request.",
+      "secretSave": "Save the value",
+      "secretSaving": "Saving…",
+      "secretAdd": "Add the secret",
+      "secretRemove": "Remove {name}",
+      "secretSaved": "Saved: {hint}.",
+      "secretUnset": "No value yet.",
+      "secretMissing": "No value is saved for {names}. A request that uses it is not sent, and its item is left out of the post.",
+      "secretUsedBy": "Used by {places}.",
+      "secretUnused": "No request uses it.",
+      "secretKept": "Take it out of the requests to remove it.",
+      "secretPlace": "{topic}: item {item}, request {request}, sent to {host}",
+      "secretNeeded": "This request needs a value for {names}.",
       "field": "Value {number}",
       "addField": "Add a value",
       "removeField": "Remove value {number}",
@@ -1507,12 +1846,12 @@
       "sourcesHint": "With none chosen, all the enabled sources are used.",
       "test": "Test the request",
       "testing": "Testing…",
-      "testHint": "Sends the request now. The tests of a day are limited.",
+      "testHint": "Sends the request now. The tests of a day are limited. A saved secret is not read back, so type its value to test.",
       "testInvalid": "Fill in the requests and the values before testing.",
       "answer": "Answer {number}",
       "answerCut": "Only the start of the answer is shown.",
       "testProblem": {
-        "key_missing": "Type the key to test this request",
+        "key_missing": "Type the value of the secret to test this request",
         "refused": "The request was blocked",
         "failed": "No usable answer",
         "not_json": "The answer is not JSON",
@@ -1530,7 +1869,6 @@
         "lookBackHours": "Enter hours from 1 to 168.",
         "url": "Enter an HTTPS address.",
         "headers": "Check the headers: one Name: value per line, no repeats.",
-        "secretHeaders": "Check the header names.",
         "body": "Check the body.",
         "requests": "Check the requests.",
         "fields": "Add at least one value.",
@@ -1576,7 +1914,11 @@
         "lead": "Every run reads these feeds. The web search looks in these sites first.",
         "none": "No feeds or sites yet. Add them from the library or add your own.",
         "remove": "Remove",
-        "removeName": "Remove {name}"
+        "removeName": "Remove {name}",
+        "private": "Private",
+        "privateName": "Keep {name} private",
+        "privateNote": "A private source is not on the bot’s public page, is not copied and is not said to exist there; the bot reads it as before. It is hidden in the settings alone: its news still stand, with their links, in the posts of the public run history. To hide the whole history, use the setting on the page <library>Bots library</library>. Only your mark makes a source private: an admin’s approval decides only whether it is in the library of sources. What the library shows follows the next update of the bot there; the one exception is an update that waits for an admin’s review: a source that you mark private leaves it at once, so that its approval never makes the source public.",
+        "privateStays": "The source stays in the library, since others can use it. Only that this bot uses it is hidden."
       },
       "library": {
         "title": "Library",
@@ -1637,6 +1979,28 @@
       "left": "When the filling fails, the item is left out and the post still goes out. The run says what failed.",
       "cost": "A bot may have as many fixed items as its plan allows. A request of your own costs the service nothing, but each test of it counts against your daily limit of tests. A search adds one search of each source and one request to the model to every run."
     },
+    "emojiPicker": {
+      "open": "Choose an emoji for “{field}”",
+      "title": "Emoji for “{field}”",
+      "search": "Search emoji",
+      "loading": "Loading the emoji…",
+      "failed": "The list of emoji did not load.",
+      "retry": "Try again",
+      "none": "No emoji found.",
+      "found": "Found",
+      "recent": "Used last",
+      "groups": "Groups of emoji",
+      "clear": "Clear the field",
+      "tone": {
+        "label": "Skin tone",
+        "0": "Default skin tone",
+        "1": "Light skin tone",
+        "2": "Medium-light skin tone",
+        "3": "Medium skin tone",
+        "4": "Medium-dark skin tone",
+        "5": "Dark skin tone"
+      }
+    },
     "usedUnlimited": "Bots used: {used}, no limit",
     "draft": {
       "saveDraft": "Save as a draft",
@@ -1679,6 +2043,7 @@
       "ranWith": "Settings",
       "ranWithDraft": "The draft, as it was when the run started",
       "off": "off",
+      "noLimit": "no limit",
       "on": "on",
       "days": "{count, plural, one {# day} other {# days}}",
       "digest": "the digest",
@@ -1701,6 +2066,7 @@
         "topic_removed": "− topic {subject}",
         "topic_changed": "The topic {subject} changed",
         "topic_renamed": "The topic {from} is now called {to}",
+        "topic_item_limit": "The limit of items of the topic {subject}: {from} → {to}",
         "words_changed": "The words of {subject} changed",
         "exclusion_added": "+ left out: {subject}",
         "exclusion_removed": "− left out: {subject}",
@@ -1722,6 +2088,14 @@
         "russia_kept": "“Leave out media from Russia” was turned off"
       }
     },
+    "automaticSources": {
+      "title": "Sources added automatically",
+      "lead": "The runs of this bot found these sites and added them to its sources, which made a new version of the bot each time. A site that an erased run had found is taken away the same way.",
+      "version": "Version {version}, {date}",
+      "added": "{count, plural, one {Site added} other {Sites added}}: {sites}",
+      "removed": "{count, plural, one {Site taken away} other {Sites taken away}}: {sites}",
+      "run": "The run that found them"
+    },
     "russia": {
       "label": "Leave out media from Russia",
       "reason": "Google News in Russian also shows media from Russia. Because of the war, Ukraine blocks access to many of them. Turn this on to keep all media from Russia out of your posts.",
@@ -1730,6 +2104,162 @@
       "foundLeftOut": "A site the runs found: left out while “Leave out media from Russia” is on.",
       "hint": "This bot writes in Russian, and Google News in Russian shows media from Russia too. You can leave them all out on the page of sources.",
       "hintLink": "Open the page of sources"
+    },
+    "library": {
+      "saved": "Saved.",
+      "tags": {
+        "title": "Tags",
+        "lead": "Short words that the bots library finds this bot by: up to {max}. They are part of the bot’s settings, and are saved with the button below.",
+        "current": "The tags of this bot",
+        "none": "The bot has no tags yet.",
+        "label": "New tag",
+        "hint": "Letters, digits, spaces, hyphens and underscores, up to {length} characters.",
+        "add": "Add",
+        "remove": "Remove the tag “{tag}”",
+        "suggested": "Tags that other public bots use:",
+        "problem": {
+          "invalid": "A tag is letters, digits, spaces, hyphens and underscores, from 1 to {length} characters.",
+          "repeated": "The bot has this tag already.",
+          "tooMany": "A bot has at most {max} tags."
+        }
+      },
+      "publish": {
+        "title": "Bots library",
+        "lead": "Show this bot to everyone, so that a new user can find it and copy it. Everyone reads a copy of the bot made when you publish it; a later change reaches it only when you press “Update in the library”. You can take the bot out at any time, and it goes at once.",
+        "status": {
+          "public": "The bot is in the library: everyone can see it.",
+          "hidden": "The bot is switched on, but is not seen now.",
+          "off": "The bot is not in the library.",
+          "waiting": "The bot waits for a review."
+        },
+        "reason": {
+          "none": "no reason given",
+          "blocked": "An admin blocked this bot: {reason}",
+          "denied": "An admin took away your right to publish bots: {reason}",
+          "account": "Your account cannot publish bots now.",
+          "waiting": "The bot waits for an admin’s review and is not seen until it is approved.",
+          "rejected": "An admin rejected the bot: {reason}. Change it and switch it on again."
+        },
+        "switch": "Publish to the bots library",
+        "first": {
+          "title": "Before the first publishing, read what everyone will see.",
+          "shown": "Everyone, with no account, will see:",
+          "shownList": {
+            "name": "the name of the bot and its tags",
+            "description": "the description of its public profile",
+            "pictures": "its image and its cover",
+            "settings": "everything that tunes it, as you typed it: its topics with the words and queries, the words it leaves out, its notes to the model, its schedule, its look-back, its limits and its retention, the lines of its post templates and the address of their media, and the sources of its search",
+            "posts": "its last posts, as its channel got them, also those of a private channel and those sent before the publishing, with the fixed lines and the news of your own sources that stand in them",
+            "sources": "every source that it uses and that you have not marked private (see “Sources”): those of the shared library, approved by an admin or not, the feeds of its own and the sites that its runs found",
+            "author": "the author, as chosen below",
+            "likes": "the day it was published and the number of likes",
+            "requests": "its fixed items and their data requests, as you typed them: the address, the query, the headers and the body, and the names of the secrets they use with the hosts the values go to, never a value"
+          },
+          "hidden": "No one will see:",
+          "hiddenList": {
+            "keys": "the values of your secrets, your keys and your tokens",
+            "channels": "the channels and chats it posts to; a name or a link of one of them in a text is replaced by [channel]",
+            "private": "the sources you marked private, not even counted; the review before publishing and its rules; its drafts; the news a private source gave can stand in a post",
+            "email": "your email and anything else of your account"
+          },
+          "named": "The author shown is “{name}” with your avatar, as set in your profile. Switch on “Publish anonymously” below to show no author.",
+          "anonymous": "No author is shown: the bot is published anonymously.",
+          "publish": "Publish",
+          "cancel": "Cancel",
+          "review": "An admin reads your bot first. It is in the library only after they approve it, and you are told of their decision.",
+          "ask": "Ask for a review",
+          "typed": "Everything is shown as you typed it: nothing is searched for a key, an email or an address. A key typed outside a secret would be public, so keep every key in a secret of the bot.",
+          "preview": "The preview below shows all of it, as everyone will read it.",
+          "sourcesPublic": "Every source of the bot that you have not marked private is public, with its address as it is saved, its query included. An admin’s approval decides only whether a source joins the library of sources, not whether it is public here: only your mark makes a source private. Mark the private ones on the page “Sources” before you publish.",
+          "copy": "Whoever copies the bot gets all of it but your secrets' values, channels, private sources and history."
+        },
+        "anonymous": "Publish anonymously, with no name and no avatar",
+        "authorAnonymous": "Nothing tells who made the bot, nor that two bots have one author.",
+        "authorUnnamed": "Your profile has no name, and an email is never shown in its place. Set a name, or publish anonymously.",
+        "toSettings": "Set a name",
+        "authorNamed": "The author is shown as “{name}”, with your avatar.",
+        "review": {
+          "waitingHint": "An admin reads the bot before it is in the library. You can take the request back at any time.",
+          "takeBack": "Take the request back",
+          "rejectedHint": "Change the bot, and ask again when it is ready.",
+          "askAgain": "Ask again",
+          "required": "An admin reads a bot before it is in the library. After you switch it on, it waits there until it is approved."
+        },
+        "hideRuns": "Do not show the history of runs on the public page",
+        "hideRunsHint": "We recommend to leave the history open: it shows people what the bot does. Hide it for a bot whose posts should not be read here, for example because of its private sources. It holds at once, and the day of the last run stays.",
+        "autoUpdate": "Update the bot in the library by itself when its runs find new sources",
+        "autoUpdateHint": "On by default. When the only changes since the last update are sources that the bot’s runs found, the library takes them at once, with no press, and the history of runs goes on without a gap. When a change of yours waits, nothing is updated by itself: all the changes, the automatic ones too, reach the library when you press “Update in the library”. A source marked private never does. Switched off, the library keeps the bot as it was until you press the button."
+      },
+      "profile": {
+        "title": "Public profile",
+        "lead": "What the library shows beside the bot’s settings: a description, an image and a cover. You can set it before or after publishing.",
+        "description": "Description",
+        "descriptionHint": "What the bot is for, in a few lines; up to {max} characters.",
+        "save": "Save the description",
+        "cover": "Cover colour",
+        "color": {
+          "slate": "Slate",
+          "red": "Red",
+          "orange": "Orange",
+          "amber": "Amber",
+          "green": "Green",
+          "teal": "Teal",
+          "blue": "Blue",
+          "indigo": "Indigo",
+          "violet": "Violet",
+          "pink": "Pink"
+        },
+        "noColor": "No colour",
+        "coverIsImage": "A picture is the cover now. Choosing a colour takes the picture away.",
+        "image": "Image",
+        "imageHint": "A square, cut from the middle of the picture you choose, beside the bot’s name.",
+        "coverImage": "Cover image",
+        "coverImageHint": "A wide strip, cut from the middle of the picture you choose, at the top of the card and of the page. It takes the place of the colour.",
+        "noImages": "This service keeps no pictures yet, since no file storage is set up for it. Choose a colour for the cover; the pictures can be added when the storage is set up."
+      },
+      "images": {
+        "choose": "Choose a picture",
+        "replace": "Choose another",
+        "remove": "Remove",
+        "notAnImage": "This file is not a picture."
+      },
+      "preview": {
+        "title": "Preview",
+        "lead": "How everyone will see this bot after you update it in the library, made from its saved settings and this profile: its card in the list and its own page. Nothing in it can be pressed.",
+        "card": "The card in the list",
+        "page": "The page of the bot",
+        "link": "See it in the library",
+        "notSeen": "The bot is not seen by others now; this is how it will look when it is."
+      },
+      "snapshot": {
+        "title": "What the library shows",
+        "lead": "Everyone reads the bot as it was when you published it or last pressed “Update in the library”. What you save later stays yours until you update it there: the update carries the settings, the requests, the templates and the sources you changed, and copies made afterwards follow it. Taking the bot out, being anonymous and hiding the history hold at once.",
+        "made": "The library shows the bot as it was on {day}.",
+        "waiting": "An admin reads your update of {day} first. What everyone sees stays as it is until they approve it; you are told of their decision.",
+        "waitingFirst": "An admin reads your bot of {day} first. It is in the library only after they approve it.",
+        "rejected": "An admin rejected your last update: {reason}. What everyone sees did not change.",
+        "differs": "The bot as it is saved now differs from what the library shows in:",
+        "upToDate": "The library shows the bot as it is saved now.",
+        "hiddenRuns": "{count, plural, one {# post} other {# posts}} of the bot since it was published {count, plural, one {is} other {are}} not shown, because they were made with settings that are not in the library. They are shown after you update the bot.",
+        "automaticOff": "This change is an automatic one: new sources that the runs of the bot found. Updating by itself is off, so the library shows the bot as it was, and the posts made after that change are not shown there until you update the bot.",
+        "automaticOn": "This change is an automatic one: new sources that the runs of the bot found. The library takes it by itself, with no review: an update that the bot makes by itself is public at once, though an admin reads the updates that you press.",
+        "handWaits": "Updating by itself is on, but a change of yours waits for the button, and new sources that the bot found wait with it: they all reach the library when you update the bot.",
+        "reviewRequired": "An admin reads the update first.",
+        "update": "Update in the library",
+        "locked": "“Update in the library” is locked while an admin reads an update: only one waits at a time. You can go on changing the bot; what you change stays in the bot, not published yet, and reaches the library with the next update.",
+        "takeBack": "Take back the update",
+        "takeBackNote": "It deletes the update that waits and nothing else: what everyone sees, the likes, the history and the places stay, and so do your changes in the bot. The button is free again.",
+        "sourcesNote": "The library still shows the sources of this bot as they were. A source that you added, took away or marked private reaches it only when you update the bot there."
+      }
+    },
+    "copied": {
+      "title": "The copy is made",
+      "lead": "It is your own bot, paused, and nothing has been sent from it. What it lacks is below.",
+      "key": "A key of Gemini, which writes its posts",
+      "where": "Where its posts go: your private chat of Telegram, or a channel of yours",
+      "on": "To be switched on, when the two are given",
+      "sources": "Its search is Google News and the sources that the library showed with it, each one that its author did not mark private, approved by an admin or not; the address of any other source was not shown, so it was not copied.",
+      "go": "Say where its posts go"
     }
   },
   "Waiting": {
@@ -1844,6 +2374,11 @@
     "paused": "If you keep it, your bots stay paused until you resume them."
   },
   "Keys": {
+    "serviceKeys": {
+      "title": "Your bots work on the service’s keys",
+      "lead": "You need no key of your own: your bots use the keys of the service. Nothing is asked of you here.",
+      "saved": "A key you saved stays saved and is not used while your bots work on the service’s keys. Any such key is listed below, and you may delete it."
+    },
     "title": "API keys",
     "back": "Back to the cabinet",
     "lead": "Your bots search and write with your own keys. A key is checked with its provider, kept encrypted and never shown again.",
@@ -1872,6 +2407,44 @@
       "yes": "Yes, delete",
       "no": "Keep it",
       "working": "Deleting…"
+    },
+    "ownedBy": "These bots use a key of their own and not this one:",
+    "notes": {
+      "title": "Which keys to use",
+      "several": "With several bots, a key of its own for each bot is the usual choice: each bot then has its own quota, one bot’s use does not stop the others, and you see which bot spends what.",
+      "few": "One key for the account is simpler with one bot, or with a few that run rarely.",
+      "project": "Gemini counts its limits by project, not by key, so two keys of one project share one quota.",
+      "origin": "The keys need not come from one account: each bot can have a key from any account or project of yours.",
+      "terms": "Every provider has its own limits and terms.",
+      "read": "Read:",
+      "termsOf": "{name} terms"
+    },
+    "bot": {
+      "uses": {
+        "lead": "A bot uses its own key of a provider when it has one, and the account’s key otherwise.",
+        "own": "This bot uses its own key.",
+        "account": "No key of its own: this bot uses the account’s key, ending {hint}.",
+        "none": {
+          "gemini": "No key of its own, and none for the account. The bot cannot run until you add one here or on the account’s page.",
+          "tavily": "No key of its own, and none for the account. The bot’s sources of Tavily fail until you add one here or on the account’s page."
+        }
+      },
+      "kept": "Own key set, ending {hint}",
+      "state": {
+        "unchecked": "Not checked yet.",
+        "valid": "It worked the last time it was used.",
+        "invalid": "The provider refuses this key. This bot’s runs fail until you replace it; the account’s key is not used instead.",
+        "quota_used_up": "Its quota is used up. This bot’s runs fail until the provider renews it or you replace the key; the account’s key is not used instead."
+      },
+      "toAccount": "The account’s keys",
+      "make": "Make a key at {name}",
+      "delete": {
+        "button": "Delete the own {name} key",
+        "confirm": "Delete this bot’s own {name} key? Its runs will use the account’s {name} key, if there is one.",
+        "yes": "Yes, delete",
+        "no": "Keep it",
+        "working": "Deleting…"
+      }
     }
   },
   "Runs": {
@@ -2180,7 +2753,7 @@
         },
         "home": {
           "title": "Overview",
-          "text": "Your limits and your keys at a glance."
+          "text": "Your newest bots, your limits and your keys at a glance."
         },
         "bots": {
           "title": "Bots",
@@ -2428,6 +3001,7 @@
       "service_key_restore": "Key of the service put back into use",
       "test_mode_limits": "Limits of the test mode changed",
       "user_test_mode": "Test mode closed or opened for a user",
+      "user_service_keys": "The bots of a user put on the service’s keys, or back on their own",
       "user_apply_limit_preset": "Preset of limits applied to a user",
       "user_sign_out": "User signed out everywhere",
       "user_reset_authenticator": "User's multi-factor sign-in reset",
@@ -2438,6 +3012,7 @@
       "limit_preset_delete": "Preset of limits deleted",
       "content_visibility": "Public content shown or hidden",
       "site_content_texts": "Texts of the website changed",
+      "site_content_samples": "Samples of the landing page changed",
       "site_content_questions": "Questions and answers of the landing page changed",
       "site_content_testimonials": "Testimonials of the landing page changed",
       "site_content_photo": "Photo of a testimonial added",
@@ -2451,7 +3026,23 @@
       "library_review": "Entry of the library approved or rejected",
       "library_entry_edit": "Entry of the library edited",
       "defaults_schedule": "Default schedule of a new bot set",
-      "defaults_plan_limits": "Limits of a plan set"
+      "defaults_plan_limits": "Limits of a plan set",
+      "user_tag_create": "Tag of users made",
+      "user_tag_update": "Tag of users changed",
+      "user_tag_delete": "Tag of users deleted",
+      "user_tag_put": "Tag put on a user",
+      "user_tag_take": "Tag taken from a user",
+      "bots_library_block": "Bot blocked in the bots library",
+      "bots_library_unblock": "Bot unblocked in the bots library",
+      "bots_library_promote": "Bot promoted in the bots library",
+      "bots_library_unpromote": "Bot taken out of the promoted",
+      "bots_library_landing": "Bot marked for the landing page",
+      "bots_library_unlanding": "Bot’s mark for the landing page taken away",
+      "user_publish_right_take": "User’s right to publish taken",
+      "user_publish_right_give": "User’s right to publish given back",
+      "bots_library_approve": "Bot approved for the bots library",
+      "bots_library_reject": "Bot rejected for the bots library",
+      "bots_library_review_rules": "Rules of the review before the bots library changed"
     }
   },
   "AdminPosts": {
@@ -2546,7 +3137,10 @@
       "active": "Active",
       "delayed": "Delayed",
       "failed": "Failed",
-      "unreachable": "The queue server does not answer."
+      "unreachable": "The queue server does not answer.",
+      "summaryWell": "{count, plural, one {# queue} other {# queues}}, nothing needs attention",
+      "summaryFailed": "{count, plural, one {# failed job} other {# failed jobs}}",
+      "summaryUntaken": "no runner takes: {names}"
     },
     "usage": {
       "title": "Use of resources",
@@ -2635,6 +3229,7 @@
         },
         "used": "{requests} of {cap} requests used, {left} left",
         "tokens": "Tokens: {input} in, {output} out",
+        "uses": "By use: test runs {tests}, bots on the service’s keys {bots}",
         "cost": "Cost this period: {cost}",
         "endsOn": "At the pace of the last week, the cap ends on {day}",
         "chart": "{name}: {total} requests in the last 30 days",
@@ -2661,6 +3256,8 @@
         "title": "The first setup, by week of sign-up",
         "none": "No sign-up in the last 8 weeks.",
         "week": "Week of {week}: {signedUp} signed up",
+        "weekOf": "Week of {week}",
+        "signedUp": "{signedUp} signed up",
         "step": "Step",
         "reached": "Reached",
         "stopped": "Stopped there",
@@ -2702,7 +3299,8 @@
           "ideasPerUserADay": "Bots from a sentence of a user a day",
           "ideasADay": "Bots from a sentence a day on the service’s keys",
           "widerPerUser": "Web-search runs of a user in all",
-          "widerADay": "Web-search runs a day"
+          "widerADay": "Web-search runs a day",
+          "keptForTestsPercent": "Share of every key kept for test runs, in percent (bots on the service’s keys never use it)"
         }
       }
     }
@@ -2818,7 +3416,13 @@
       "bot": {
         "paused": "A bot is paused after repeated failures",
         "paused_no_chat": "A bot is paused: its private chat was left",
-        "token_lost": "A bot’s token or its rights in a channel are lost"
+        "library_blocked": "A bot of yours is removed from the bots library",
+        "library_unblocked": "A bot of yours may be in the bots library again",
+        "token_lost": "A bot’s token or its rights in a channel are lost",
+        "library_approved": "A bot of yours is approved and is in the bots library",
+        "library_rejected": "A bot of yours was not approved for the bots library",
+        "library_promoted": "A bot of yours is recommended in the bots library",
+        "library_on_landing": "A bot of yours was chosen for the landing page"
       },
       "runs": {
         "used_up": "The runs of the last 24 hours are used up",
@@ -2839,6 +3443,8 @@
         "deletion_scheduled": "The deletion of your account is scheduled",
         "deletion_reminder": "Your account will be erased soon",
         "deletion_cancelled": "Deletion of your account is cancelled",
+        "publish_right_taken": "You can no longer publish bots to the bots library",
+        "publish_right_given": "You can publish bots to the bots library again",
         "export_ready": "Your data export is ready",
         "terms_changed": "The terms, the privacy policy or the cookie notice changed",
         "terms_change_cancelled": "A change of the terms, the privacy policy or the cookie notice is cancelled",
@@ -2888,11 +3494,14 @@
         "deployment_failed": "A deployment failed",
         "server_wants_restart": "The server wants a restart",
         "runner_down": "A runner group has no runner",
+        "bot_unreadable": "The settings of a bot cannot be read",
         "service_down": "A service is down",
         "service_check_failed": "A key or the bot of the service failed its check",
         "service_key_near_cap": "A key of the service is near its cap",
         "service_key_spent": "A key of the service has used its cap",
-        "alarm_ended": "An alarm of the service has ended"
+        "alarm_ended": "An alarm of the service has ended",
+        "bot_awaits_library_review": "A bot waits for your review before the bots library",
+        "placed_bot_changed": "A bot that you promoted or put on the landing page was changed"
       }
     },
     "ended": {
@@ -2908,6 +3517,9 @@
     },
     "settingsLink": "Notification settings",
     "openChannels": "Open the bot’s channels",
+    "openBotPage": "Open the bot’s public page",
+    "openAdminBot": "Open the bot in the admin’s bots library",
+    "openLanding": "Open the landing page",
     "waitsUntil": "Waits until {until}",
     "stillWaits": "Still waits for your review",
     "waitsNoEnd": "Waits for you to publish or discard it",
@@ -3229,7 +3841,7 @@
     "lead": "The service sets the cookies it needs. With your permission it also measures how the website is used. Choose what to allow; you can change it later in the footer.",
     "essential": {
       "label": "Essential",
-      "text": "Your session, the language you chose and this choice. The website does not work without them."
+      "text": "Your session, the language you chose, the folded groups of the admin menu (admins only) and this choice. The website does not work without them."
     },
     "analytics": {
       "label": "Analytics",
@@ -3395,7 +4007,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "working": "Working…",
-    "suggestedNote": "An approved entry is suggested to every bot; one that waits is suggested once three bots use it. A feed that does not answer is suggested to none. The user who added an entry is told of its approval or rejection."
+    "suggestedNote": "An approved entry is suggested to every bot; one that waits is suggested once three different users have chosen it (each counts once, however many bots they have, and a copy of a public bot is no choice); until an admin approves it, other users see the site of its address and not the name its user typed. A feed that does not answer is suggested to none. The user who added an entry is told of its approval or rejection."
   },
   "AdminSearch": {
     "search": "Search",
@@ -3522,6 +4134,7 @@
       "lead": "The questions of the landing page, as you saved them. Each is in both languages.",
       "leadShipped": "The landing page shows the questions the service ships with, listed here. Save to make them your own list, then change, add, remove and move them.",
       "number": "Question {number}",
+      "summary": "Question {number}: {text}",
       "question": "Question, {language}",
       "answer": "Answer, {language}",
       "up": "Move question {number} up",
@@ -3533,6 +4146,15 @@
       "saved": "Saved. The landing page shows these questions now.",
       "restore": "Back to the shipped questions",
       "invalid": "Each question and answer must be filled in, in both languages, at most 300 characters for a question and 2000 for an answer, with up to 30 questions."
+    },
+    "samples": {
+      "title": "Samples of the landing page",
+      "lead": "The sample posts written by hand under “Examples”. Untick one to hide it; tick it again to show it. The real bots that you mark in the bots library stand before them.",
+      "show": "Show the sample “{sample}”",
+      "allHidden": "Every sample is hidden. With no bot marked for the landing page either, the examples section is not on the page.",
+      "save": "Save the samples",
+      "working": "Saving…",
+      "saved": "Saved. The landing page shows these samples now."
     },
     "testimonials": {
       "title": "Testimonials",
@@ -3605,5 +4227,218 @@
       "publishNow": "Yes, publish it",
       "published": "Version {version} is published."
     }
+  },
+  "BotsLibrary": {
+    "title": "Bots library",
+    "lead": "Bots that other people made and shared. Find one that fits, look at how it works and copy it to your account.",
+    "link": "Bots library",
+    "busy": {
+      "title": "Too many pages opened from your address",
+      "lead": "Please wait a moment: this address has opened the pages of the bots library very often, so they are paused for a short while.",
+      "wait": "Try again in about {seconds, plural, one {# second} other {# seconds}}.",
+      "retry": "Try again"
+    },
+    "search": {
+      "label": "Search the bots library",
+      "placeholder": "Name, description or tag",
+      "button": "Search"
+    },
+    "filters": {
+      "label": "Filters",
+      "language": "Language",
+      "anyLanguage": "Any language",
+      "tags": "Tags",
+      "order": "Order",
+      "clear": "Clear the search and the filters"
+    },
+    "order": {
+      "likes": "Most liked",
+      "last-run": "Recently run",
+      "newest": "Newest"
+    },
+    "found": "{count, plural, one {# bot found} other {# bots found}}",
+    "empty": {
+      "title": "No bots here yet",
+      "text": "Nobody has shared a bot yet. Make yours and be the first.",
+      "action": "Make a bot"
+    },
+    "none": {
+      "title": "No bots found",
+      "text": "Try other words, or take a filter away.",
+      "action": "Clear the search and the filters"
+    },
+    "pagination": {
+      "label": "Pages of the library",
+      "previous": "Previous",
+      "next": "Next",
+      "status": "Page {page} of {pages}"
+    }
+  },
+  "BotCard": {
+    "promoted": "Promoted",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "lastRun": "Last run: {date}",
+    "neverRun": "Not run yet"
+  },
+  "BotLike": {
+    "like": "Like",
+    "count": "{count, plural, one {# like} other {# likes}}",
+    "signIn": "Sign in to like",
+    "signInTo": "Sign in to like the bot {name}",
+    "likeBot": "Like the bot {name}",
+    "own": "This is your bot: your own like counts for nothing."
+  },
+  "PublicBot": {
+    "by": "By {name}",
+    "promoted": "Promoted",
+    "likes": "{count, plural, one {# like} other {# likes}}",
+    "lastRun": "Last run: {day}",
+    "neverRan": "Has not run yet",
+    "publishedOn": "In the library since {day}",
+    "language": "Posts in {language}",
+    "imageAlt": "The picture of the bot {name}",
+    "authorAlt": "The picture of {name}",
+    "tagsLabel": "Tags",
+    "about": {
+      "title": "About this bot",
+      "none": "Its author wrote no description."
+    },
+    "settings": {
+      "title": "Its settings",
+      "lead": "Everything the bot is set to, as its author typed it. The values of its secrets, its channels and its private sources are never shown.",
+      "gathers": "What it gathers",
+      "topics": "Topics and searches",
+      "parts": "Parts",
+      "words": "Words",
+      "queries": "Searches",
+      "schedule": "Schedule",
+      "scheduleText": "Every day at {times} ({timeZone})",
+      "layout": "How a post looks",
+      "layoutNote": "The lines of the post, in the order they appear.",
+      "line": {
+        "header": "Header",
+        "subheader": "Subheader",
+        "summary": "Summary",
+        "topic": "Topic",
+        "topicNote": "Topic note",
+        "topicPart": "Part of a topic",
+        "item": "Each item",
+        "footer": "Footer"
+      },
+      "withMedia": "With a {kind, select, photo {photo} video {video} other {picture}}",
+      "sources": "Sources",
+      "sourcesNone": "No source of the library of sources is shown.",
+      "kind": {
+        "feed": "Feed",
+        "domain": "Site",
+        "outlet": "Outlet"
+      },
+      "topicLimit": "At most {count, plural, one {# item} other {# items}} of this topic in a post",
+      "exclusions": "Words it leaves out ({count})",
+      "notes": "Notes to the model ({count})",
+      "limits": {
+        "title": "Limits",
+        "lookBack": "Looks back {hours, plural, one {# hour} other {# hours}}",
+        "items": "At most {count, plural, one {# item} other {# items}} in a post",
+        "retention": "Posts are deleted after {days, plural, one {# day} other {# days}}",
+        "noRetention": "Posts are not deleted by the bot"
+      },
+      "fixed": {
+        "title": "Fixed items and data requests ({count})",
+        "lead": "Lines that the bot fills from an API or from a search of its own, on the days it sets. A variable such as '{secret:NAME}' stands for a secret of the bot, whose value is never shown.",
+        "fields": "Fields",
+        "weekdays": "On {days}",
+        "position": "Position {position} in the topic",
+        "link": "Link of the line",
+        "query": "Query",
+        "headers": "Headers",
+        "body": "Body",
+        "sources": "Searches in: {sources}"
+      },
+      "secrets": {
+        "title": "Secrets it uses ({count})",
+        "lead": "The names of the secrets that its requests use, and the host that each value is sent to. A copy has no value: whoever copies the bot gives their own, after reading this."
+      },
+      "search": {
+        "title": "Where it searches",
+        "lead": "The sources of its search, as set. A feed that its author keeps private is neither shown nor counted.",
+        "kind": {
+          "tavily": "Web search (Tavily)",
+          "google-news-rss": "Google News",
+          "rss": "Feeds"
+        },
+        "on": "on",
+        "off": "off",
+        "candidates": "Up to {count, plural, one {# candidate} other {# candidates}} a run",
+        "domains": "Only sites: {domains}",
+        "language": "Language: {code}",
+        "languageStrict": "Only the language {code}",
+        "edition": "Edition: {edition}",
+        "blocked": "Blocked sites: {sites}",
+        "leaveOutRussia": "Leaves out the media of Russia",
+        "outlets": "Outlets found by its runs: kept after {kept, plural, one {# run} other {# runs}}, up to {added} added.",
+        "neverAdd": "Never added: {sites}."
+      },
+      "network": {
+        "telegram": "A Telegram channel or group",
+        "telegram-digest": "The digest in a private chat"
+      },
+      "footerPrompt": "The model is asked: {prompt} Spare line: {fallback}"
+    },
+    "runs": {
+      "title": "Last runs",
+      "lead": "Only the runs that published a post.",
+      "none": "No run has published a post yet.",
+      "summary": "{day}: found {found, plural, one {# item} other {# items}}, {taken} in the post",
+      "post": "The post",
+      "hidden": "The author does not show the history of runs.",
+      "earlier": "Earlier version"
+    },
+    "report": {
+      "lead": "Does this bot break the rules?",
+      "link": "Report this bot",
+      "subject": "Report of a bot of the bots library: {id}"
+    }
+  },
+  "PublicBotCopy": {
+    "button": "Copy to my bots",
+    "working": "Copying…",
+    "signIn": "Sign in to copy this bot",
+    "note": "The copy is your own bot, paused, with all of its settings, its requests and its post templates, and no channel, no key and no value of a secret. Nothing private of the author is in it.",
+    "unavailable": "Your plan cannot be checked now. Try again in a moment.",
+    "own": "This is your bot.",
+    "ownLink": "Open it in your cabinet",
+    "gone": "This bot is no longer in the library.",
+    "goneLink": "Back to the library",
+    "limit": {
+      "bots": "Your plan allows at most {allowed, plural, one {# bot} other {# bots}}, and you have made them all. Delete one to copy this bot.",
+      "topics": "This bot has {needed, plural, one {# topic} other {# topics}}, and your plan allows at most {allowed, plural, one {# topic} other {# topics}} in a bot, so it cannot be copied.",
+      "fixedItems": "This bot has {needed, plural, one {# fixed item} other {# fixed items}}, and your plan allows at most {allowed, plural, one {# fixed item} other {# fixed items}} in a bot, so it cannot be copied.",
+      "retention": "This bot keeps its posts for {needed, plural, one {# day} other {# days}}, and your plan allows at most {allowed, plural, one {# day} other {# days}}, so it cannot be copied."
+    },
+    "secrets": {
+      "title": "Secrets the copy needs",
+      "lead": "The copy has the names and no value. You give each value yourself, after you have read where it is sent: a value goes only to the host named here.",
+      "item": "{name} → {hosts}"
+    }
+  },
+  "LibraryDifference": {
+    "name": "the name",
+    "tags": "the tags",
+    "description": "the description of the profile",
+    "image": "the image",
+    "cover": "the cover",
+    "language": "the language",
+    "gathers": "what the bot gathers",
+    "topics": "the topics and their parts",
+    "words": "the words and queries",
+    "exclusions": "the exclusions",
+    "notes": "the notes to the model",
+    "schedule": "the schedule and the time zone",
+    "limits": "the limits of items, the look-back and the retention",
+    "templates": "the post templates",
+    "requests": "the data requests",
+    "sources": "the sources",
+    "other": "other settings that the public sees"
   }
 }

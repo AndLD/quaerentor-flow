@@ -15,7 +15,10 @@ const PERMISSION_OF: Partial<Record<NotificationKind, Permission>> = {
   [NOTIFICATION_KIND.RolesChanged]: PERMISSION.RolesManage,
   [NOTIFICATION_KIND.FailedSignIns]: PERMISSION.UsersSecurity,
   [NOTIFICATION_KIND.EmailBouncesRising]: PERMISSION.EmailsView,
-  [NOTIFICATION_KIND.RunnerDown]: PERMISSION.RunnersManage
+  [NOTIFICATION_KIND.RunnerDown]: PERMISSION.RunnersManage,
+  [NOTIFICATION_KIND.BotUnreadable]: PERMISSION.BotsView,
+  [NOTIFICATION_KIND.BotAwaitsLibraryReview]: PERMISSION.BotsLibraryManage,
+  [NOTIFICATION_KIND.PlacedBotChanged]: PERMISSION.BotsLibraryManage
 }
 
 export const permissionFor = (kind: NotificationKind): Permission => PERMISSION_OF[kind] ?? DEFAULT_PERMISSION

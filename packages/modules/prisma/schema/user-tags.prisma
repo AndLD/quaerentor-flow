@@ -1,0 +1,31 @@
+// The tags that the admins put on users (task 13.20). They are not the tags of a bot (`bots.tag_keys`, task 25.1).
+
+/// A tag of the admins' own list: a title and a colour of the fixed list of the contract
+model UserTag {
+  id          String              @id @db.Uuid
+  title       String
+  /// The title as it is compared: trimmed and in lower case, so that a title is there once whatever its case
+  titleKey    String              @unique @map("title_key")
+  /// The name of a colour of the contract's list
+  colour      String
+  createdAt   DateTime            @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime            @map("updated_at") @db.Timestamptz(3)
+  users       UserTagAssignment[]
+  /// The rules of the review before the bots library that name it (task 25.10); a tag in one is not deleted
+  reviewRules BotReviewRuleTag[]
+
+  @@map("user_tags")
+}
+
+/// A tag put on a user; both go on their own, and the tag's deletion and the user's erasure take its rows with them
+model UserTagAssignment {
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tagId     String   @map("tag_id") @db.Uuid
+  tag       UserTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@id([userId, tagId])
+  @@index([tagId])
+  @@map("user_tag_assignments")
+}

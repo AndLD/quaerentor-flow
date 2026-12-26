@@ -19,6 +19,9 @@ jest.mock('../../src/lib/session/sign-in-methods', () => ({ readSignInMethods: (
 const mockOpen = jest.fn<Promise<{ open: boolean; waitingList: boolean }>, []>()
 
 jest.mock('../../src/lib/session/sign-up-status', () => ({ readSignUpStatus: () => mockOpen() }))
+let mockLibrary: 'visible' | 'preview' | null = null
+jest.mock('../../src/lib/site/content', () => ({ readContentAccessOf: () => Promise.resolve(mockLibrary) }))
+jest.mock('next/headers', () => ({ cookies: () => Promise.resolve({ get: () => undefined }) }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/sign-in',
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
@@ -44,19 +47,28 @@ const ann: Account = {
 const params = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
 
 beforeEach(() => {
+  mockLibrary = null
   mockSession.mockResolvedValue(null)
   mockMethods.mockResolvedValue({ google: false })
   mockOpen.mockResolvedValue({ open: true, waitingList: false })
 })
 
 describe('the account pages', () => {
-  it('sit in a narrow card with the brand, the language and a way to skip to it', () => {
-    renderIn('en', <AccountLayout>inside</AccountLayout>)
+  it('sit in a narrow card with the brand, the language and a way to skip to it', async () => {
+    renderIn('en', await AccountLayout({ children: 'inside' }))
 
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#content')
     expect(screen.getByRole('link', { name: 'Quaerentor Flow' })).toHaveAttribute('href', '/en')
     expect(screen.getByRole('combobox', { name: 'Language' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent('inside')
+    expect(screen.queryByTestId('library-link')).not.toBeInTheDocument()
+  })
+
+  it('link to the bots library in their header while the page is visible (task 25.3)', async () => {
+    mockLibrary = 'visible'
+    renderIn('en', await AccountLayout({ children: 'inside' }))
+
+    expect(screen.getByRole('link', { name: 'Bots library' })).toHaveAttribute('href', '/en/bots-library')
   })
 
   it('show the confirmation of the email', () => {

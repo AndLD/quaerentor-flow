@@ -32,7 +32,12 @@ export const testModeSchema = z.object({
   /** The user asked to be told by email when a test is possible. */
   waiting: z.boolean(),
   /** An admin closed the test mode for the user: no test run. */
-  closed: z.boolean()
+  closed: z.boolean(),
+  /**
+   * An admin put the user's bots on the service's keys (task 13.21): the country no longer stops their test runs, and the cabinet asks them
+   * for no key.
+   */
+  serviceKeys: z.boolean()
 })
 export type TestMode = z.infer<typeof testModeSchema>
 

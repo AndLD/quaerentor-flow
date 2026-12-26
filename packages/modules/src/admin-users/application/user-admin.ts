@@ -14,6 +14,7 @@ import type { Sessions } from '../../accounts/index.js'
 import type { Bots } from '../../bots/index.js'
 import type { Limit } from '@quaerentor/contracts'
 import { LIMIT, type LimitName, type LimitOverride as Raised, type UserLimits } from '../../plans/index.js'
+import { inRefusedRegion } from '../../test-mode/index.js'
 import type { AdminUserRecord, UserAdminStore } from './user-admin-store.js'
 
 /** The token of `UserAdmin` among the providers. */
@@ -23,13 +24,14 @@ export const USER_ADMIN = Symbol('UserAdmin')
 export const USER_ADMIN_REFUSAL = { NotFound: 'not-found', IsAdmin: 'is-admin', NotActive: 'not-active' } as const
 export type UserAdminRefusal = (typeof USER_ADMIN_REFUSAL)[keyof typeof USER_ADMIN_REFUSAL]
 
-const userOf = ({ id, email, name, access, plan, admin, createdAt }: AdminUserRecord): AdminUser => ({
+const userOf = ({ id, email, name, access, plan, admin, tags, createdAt }: AdminUserRecord): AdminUser => ({
   id,
   email,
   name,
   access,
   plan,
   admin,
+  tags: [...tags],
   createdAt: createdAt.toISOString()
 })
 
@@ -69,11 +71,12 @@ export class UserAdmin {
   ) {}
 
   /** A page of the users, the newest first, with the cursor of the next page when there is one. */
-  async search({ search = '', after }: UserSearch): Promise<AdminUserList> {
+  async search({ search = '', tags = [], after }: UserSearch): Promise<AdminUserList> {
     const found = await this.store.page(
       search,
       after === undefined ? null : { createdAt: new Date(after.createdAt), id: after.id },
-      ADMIN_USERS_PAGE_SIZE + 1
+      ADMIN_USERS_PAGE_SIZE + 1,
+      tags
     )
     const users = found.slice(0, ADMIN_USERS_PAGE_SIZE)
     const last = users.at(-1)
@@ -97,7 +100,13 @@ export class UserAdmin {
       })),
       limits: await this.limitsOf(userId),
       testMode: { closed: found.testClosed },
-      legalAcceptances: [...found.legalAcceptances]
+      // By the two signs of a test run, the time zone and the user's own answer: either points to the refused countries
+      serviceKeys: {
+        on: found.serviceKeys,
+        regionHint: inRefusedRegion(found.timeZone) || found.livesOutside === false
+      },
+      legalAcceptances: [...found.legalAcceptances],
+      publishRight: found.publishRight
     }
   }
 
@@ -165,6 +174,20 @@ export class UserAdmin {
   ): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
     if ((await this.store.find(userId)) === null) return failed(USER_ADMIN_REFUSAL.NotFound)
     if (await this.store.setTestClosed(userId, closed, this.clock.now())) changed()
+    return this.detailOf(userId)
+  }
+
+  /**
+   * Puts the user's bots on the service's keys, or back on their own (task 13.21). From the next request on (a run under way may send its remaining requests by the new choice). The
+   * answer carries the hint of the countries, which the audit log keeps with the change.
+   */
+  async setServiceKeys(
+    userId: string,
+    on: boolean,
+    changed: () => void = () => undefined
+  ): Promise<Result<AdminUserDetail, UserAdminRefusal>> {
+    if ((await this.store.find(userId)) === null) return failed(USER_ADMIN_REFUSAL.NotFound)
+    if (await this.store.setServiceKeys(userId, on, this.clock.now())) changed()
     return this.detailOf(userId)
   }
 

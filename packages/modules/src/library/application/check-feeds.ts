@@ -2,6 +2,7 @@ import { FEED_STATE, LIBRARY_VISIBILITY } from '@quaerentor/contracts'
 import { type Clock, type Logger, type Notice, NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
 import { afterCheck } from '../domain/library-entry.js'
 import type { FeedProbe } from './feed-probe.js'
+import { shownNameOf } from './public-sources.js'
 import type { LibraryEntry } from '../domain/library-entry.js'
 import type { LibraryRepository } from './library-repository.js'
 
@@ -41,12 +42,13 @@ export class CheckFeeds {
   // Once a death of the feed: its state changes once until it answers again, so nothing goes on to be ended. A check run again the same
   // day adds nothing
   private async tellStopped(feed: LibraryEntry): Promise<void> {
-    const { id, name, visibility } = feed
+    const { id, visibility } = feed
     const day = this.clock.now().toISOString().slice(0, 10)
     for (const { userId, botId } of await this.repository.readersOf(id)) {
       await this.notifier.tell(userId, {
         kind: NOTIFICATION_KIND.SourceStopped,
-        params: { botId, source: name },
+        // Another user is told the site of the address while an admin has not approved the name its user typed (I-206)
+        params: { botId, source: shownNameOf(feed, userId) },
         key: `${NOTIFICATION_KIND.SourceStopped}:${botId}:${id}:${day}`
       })
     }

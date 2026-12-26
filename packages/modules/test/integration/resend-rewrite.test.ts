@@ -1,3 +1,5 @@
+import { noFollower } from '../support/no-follower.js'
+import { MemoryBotKeys } from '../support/memory-bot-keys.js'
 import { MemoryFixedItemRecords } from '../support/writing/fakes/memory-fixed-item-records.js'
 import { botConfigurationSchema, PUBLISHING_ACTION } from '@quaerentor/contracts'
 import { STAGE } from '@quaerentor/kernel'
@@ -118,7 +120,7 @@ describe('a resend of a post that reached no destination (I-110)', () => {
     )
     const keys = new PrismaApiKeyRepository(database)
     await new ApiKeys(keys, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
-    const userKeys = new UserKeys(keys, new FakeCipher(), new RecordingNotifier())
+    const userKeys = new UserKeys(keys, new FakeCipher(), new RecordingNotifier(), new MemoryBotKeys())
     const log = createLogger({ service: 'runner', level: 'silent' })
     const models = new GeminiModels({ apiUrl: gemini.url, model: 'gemini-test', fallbackModel: undefined }, log, clock)
     const items = new PrismaItemStore(database, clock)
@@ -126,7 +128,7 @@ describe('a resend of a post that reached no destination (I-110)', () => {
     const records = new PrismaFixedItemRecords(database, clock)
     const sources = {
       requests: { fetch: () => Promise.resolve({ body: `[{"rate": ${rate}}]` }), textAt: () => undefined },
-      headers: { headerOf: () => Promise.resolve(null) },
+      secrets: { secretOf: () => Promise.resolve(null) },
       searchOf: () => Promise.reject(new Error('no search of a fixed item is expected'))
     }
     writing = new WritingStage(
@@ -155,8 +157,9 @@ describe('a resend of a post that reached no destination (I-110)', () => {
       log,
       new PrismaRunEraser(database),
       new RecordingNotifier(),
-      new RewritePosts(bots, userKeys, models, items, posts, sources, records, clock, log),
-      new FakeDigestOutlet()
+      new RewritePosts(bots, runKeysOf(userKeys), models, items, posts, sources, records, clock, log),
+      new FakeDigestOutlet(),
+      noFollower
     )
   })
 

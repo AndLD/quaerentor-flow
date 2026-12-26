@@ -10,15 +10,18 @@ import { TEXTS } from './support/texts'
 // real one would, to an endpoint that the spec reads. The API's sign-up is answered here as well, since this server has no edge to it.
 
 const ENDPOINT = 'https://analytics.example.test/api/send'
-// Like the real script with its own page views off, it keeps the address of the page it was loaded on and sends that, unless the caller
-// replaces it: a page the visitor reaches without a new load is named by the caller or not at all
+// Like the real script, which sets its tracker only while `window.umami` is empty (a script element with the id "umami" is that property too,
+// and kept it from ever being set on production, I-181), and with its own page views off it keeps the address of the page it was loaded on and
+// sends that, unless the caller replaces it: a page the visitor reaches without a new load is named by the caller or not at all
 const STUB_SCRIPT = `
 const tag = document.currentScript
 const loadedAt = location.pathname
-window.umami = {
-  track(change) {
-    const payload = change({ website: tag.getAttribute('data-website-id'), url: loadedAt, referrer: '' })
-    fetch('${ENDPOINT}', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'event', payload }) })
+if (!window.umami) {
+  window.umami = {
+    track(change) {
+      const payload = change({ website: tag.getAttribute('data-website-id'), url: loadedAt, referrer: '' })
+      fetch('${ENDPOINT}', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'event', payload }) })
+    }
   }
 }`
 
@@ -49,6 +52,13 @@ interface Sent {
   readonly website: string
   readonly url: string
   readonly name?: string
+}
+
+/** The errors that the page throws and does not catch: measuring must never be one of them. */
+function uncaught(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  return errors
 }
 
 /** Answers Umami's address and the API's sign-up, and collects what the page sends to Umami and how often it asked for the script. */
@@ -101,11 +111,19 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       page
     }) => {
       const seen = await watch(page)
+      const errors = uncaught(page)
       await page.goto(`${SUPPORT_SITE_URL}/${language}`)
       await page.getByRole('region', { name: text.region }).getByRole('button', { name: text.acceptAll }).click()
 
       await expect.poll(() => seen.sent.map((one) => one.url)).toContain(`/${language}`)
       expect(seen.sent[0]).toMatchObject({ website: UMAMI_WEBSITE_ID, url: `/${language}` })
+      // One page view after the yes, and the tracker is the script's, not the script's element (I-181)
+      expect(seen.sent.filter((one) => one.url === `/${language}`)).toHaveLength(1)
+      expect(await page.evaluate(() => typeof (window as { umami?: { track?: unknown } }).umami?.track)).toBe(
+        'function'
+      )
+      await expect(page.locator('script[data-website-id]')).not.toHaveAttribute('id', 'umami')
+      expect(errors).toEqual([])
       await expect(page.locator('script[data-website-id]')).toHaveAttribute('data-auto-track', 'false')
 
       // A page the visitor reaches with no new load is named by its own address, not by the one the script was loaded on
@@ -132,6 +150,22 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const urls = seen.sent.map((one) => one.url)
       expect(urls).toEqual(expect.arrayContaining([`/${language}/sign-up`, `/${language}/confirm-email`]))
       expect(urls.some((url) => url.includes('?'))).toBe(false)
+      expect(errors).toEqual([])
+    })
+
+    test('leaves the page working when the script fails to load', async ({ page }) => {
+      const seen = await watch(page)
+      const errors = uncaught(page)
+      await page.unroute(UMAMI_SCRIPT_URL)
+      await page.route(UMAMI_SCRIPT_URL, (route) => route.abort())
+      await page.goto(`${SUPPORT_SITE_URL}/${language}`)
+      await page.getByRole('region', { name: text.region }).getByRole('button', { name: text.acceptAll }).click()
+      await expect(page.getByRole('region', { name: text.region })).toBeHidden()
+
+      await page.getByRole('contentinfo').getByRole('link', { name: common.termsLink }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      expect(seen.sent).toEqual([])
+      expect(errors).toEqual([])
     })
 
     test('stops measuring when the visitor takes the choice back in the footer', async ({ page }) => {

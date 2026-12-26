@@ -14,9 +14,10 @@ import {
   type SkipReason
 } from '@quaerentor/kernel'
 import { isDeepStrictEqual } from 'node:util'
-import { BOT_STATE, botConfigurationSchema, DESTINATION_MODE, draftOverLive } from '@quaerentor/contracts'
+import { BOT_STATE, DESTINATION_MODE, draftOverLive, readStoredConfiguration } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
+import { UnreadableBotError } from '../../bots/index.js'
 import { reached, rollingWindowStart } from '../../plans/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type {
@@ -58,6 +59,14 @@ const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINIS
 
 /** The triggers of the runs that publish to the live destinations of a bot. */
 const RUNS_FOR_LIVE_CHANNELS: readonly RunTrigger[] = [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual]
+
+/** The settings a test of the draft takes, the draft over the live ones, each read as the store reads them (I-179); what cannot be read stops the test with the bot's error. */
+function draftOverLiveOf(botId: string, live: unknown, draft: unknown): unknown {
+  const [liveReading, draftReading] = [readStoredConfiguration(live), readStoredConfiguration(draft)]
+  if (!liveReading.readable) throw new UnreadableBotError(botId, liveReading.problems)
+  if (!draftReading.readable) throw new UnreadableBotError(botId, draftReading.problems)
+  return draftOverLive(liveReading.configuration, draftReading.configuration)
+}
 
 /** The destinations of a stored configuration; one stored with no mode is live. */
 function destinationsOf(configuration: unknown): readonly { id: string; mode: string }[] {
@@ -346,12 +355,7 @@ export class PrismaRunRepository implements RunRepository {
       const stored = request.draft === true ? await transaction.botDraft.findUnique({ where: { botId } }) : null
       const version = {
         configuration:
-          stored === null
-            ? live.configuration
-            : draftOverLive(
-                botConfigurationSchema.parse(live.configuration),
-                botConfigurationSchema.parse(stored.configuration)
-              )
+          stored === null ? live.configuration : draftOverLiveOf(botId, live.configuration, stored.configuration)
       }
       // A run that publishes for good has a live destination to publish to, or it would spend the key and take items for nobody
       if (RUNS_FOR_LIVE_CHANNELS.includes(trigger) && hasNoneLive(version.configuration))

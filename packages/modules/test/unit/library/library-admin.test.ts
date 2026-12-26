@@ -19,6 +19,7 @@ import { auditedOf, requiredOf } from '../../../src/access/index.js'
 import type { User } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
+import { ENTRY_WRITE, type EntryWrite } from '../../../src/library/application/entry-write.js'
 import { LibraryAdmin } from '../../../src/library/application/library-admin.js'
 import type { LibraryAdminStore, OutletRecord } from '../../../src/library/application/library-admin-store.js'
 import { LibraryAdminController } from '../../../src/library/interfaces/library-admin.controller.js'
@@ -75,20 +76,35 @@ class MemoryOutlets implements LibraryAdminStore {
     return record
   }
 
-  setVisibility(id: string, visibility: OutletRecord['visibility']): Promise<void> {
-    this.records.set(id, { ...this.recordOf(id), visibility })
-    return Promise.resolve()
+  /** What happens between the admin's reading of an outlet and the write, as another request would do it. */
+  meanwhile: ((id: string) => void) | undefined
+
+  setVisibility(
+    id: string,
+    from: OutletRecord['visibility'],
+    visibility: OutletRecord['visibility']
+  ): Promise<EntryWrite> {
+    this.meanwhile?.(id)
+    const known = this.recordOf(id)
+    if (known.visibility === LIBRARY_VISIBILITY.Private) return Promise.resolve(ENTRY_WRITE.Gone)
+    if (known.visibility !== from) return Promise.resolve(ENTRY_WRITE.Changed)
+    this.records.set(id, { ...known, visibility })
+    return Promise.resolve(ENTRY_WRITE.Written)
   }
 
-  chooseFeed(id: string, feedId: string): Promise<void> {
+  chooseFeed(id: string, feedId: string): Promise<boolean> {
+    this.meanwhile?.(id)
+    if (this.recordOf(id).visibility === LIBRARY_VISIBILITY.Private) return Promise.resolve(false)
     const feed = { id: feedId, address: 'chosen', state: FEED_STATE.Answering, checkedAt: null, byHand: true }
     this.records.set(id, { ...this.recordOf(id), feed, missing: null })
-    return Promise.resolve()
+    return Promise.resolve(true)
   }
 
-  takeFeed(id: string): Promise<void> {
+  takeFeed(id: string): Promise<boolean> {
+    this.meanwhile?.(id)
+    if (this.recordOf(id).visibility === LIBRARY_VISIBILITY.Private) return Promise.resolve(false)
     this.records.set(id, { ...this.recordOf(id), feed: null, missing: FEED_MISSING.Removed })
-    return Promise.resolve()
+    return Promise.resolve(true)
   }
 
   ownerOf(): Promise<string | null> {
@@ -112,6 +128,7 @@ describe('the search in the admin area', () => {
   let library: MemoryLibrary
   let queue: InMemoryJobQueue
   let bots: Bots
+  let memory: MemoryBots
   let notifier: RecordingNotifier
   let admin: LibraryAdmin
   let controller: LibraryAdminController
@@ -120,7 +137,8 @@ describe('the search in the admin area', () => {
     store = new MemoryOutlets()
     library = new MemoryLibrary()
     queue = new InMemoryJobQueue()
-    bots = new Bots(new MemoryBots(), new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
+    memory = new MemoryBots()
+    bots = new Bots(memory, new BotSchedules(queue), { now: () => at }, randomUUID, largeLimits())
     notifier = new RecordingNotifier()
     let n = 0
     admin = new LibraryAdmin(
@@ -194,6 +212,29 @@ describe('the search in the admin area', () => {
       expect(notifier.told).toEqual([
         { userId: OWNER.id, kind: NOTIFICATION_KIND.SourceRejected, params: { source: 'a.example' } }
       ])
+    })
+
+    it('writes nothing and tells nobody of an outlet that became private after it was read, or that another admin switched first', async () => {
+      const added = outlet('a.example', { addedBy: OWNER.id })
+      store.add(added)
+      store.meanwhile = (id) => store.records.set(id, { ...added, visibility: LIBRARY_VISIBILITY.Private })
+      expect(await admin.switchOutlet(added.id, false)).toEqual({ ok: false, error: 'not-found' })
+      expect(store.records.get(added.id)?.visibility).toBe(LIBRARY_VISIBILITY.Private)
+      store.meanwhile = (id) => store.records.set(id, { ...added, visibility: LIBRARY_VISIBILITY.Rejected })
+      store.records.set(added.id, added)
+      expect(await admin.switchOutlet(added.id, false)).toEqual({ ok: false, error: 'conflict' })
+      expect(notifier.told).toEqual([])
+    })
+
+    it('writes no feed of an outlet that became private after it was read', async () => {
+      const site = outlet('a.example', {
+        feed: { id: 'f', address: 'old', state: FEED_STATE.Answering, checkedAt: null, byHand: false }
+      })
+      store.add(site)
+      store.meanwhile = (id) => store.records.set(id, { ...site, visibility: LIBRARY_VISIBILITY.Private })
+      expect(await admin.chooseFeed(site.id, 'https://a.example/rss')).toEqual({ ok: false, error: 'not-found' })
+      expect(await admin.removeFeed(site.id)).toEqual({ ok: false, error: 'not-found' })
+      expect(store.records.get(site.id)?.feed?.address).toBe('old')
     })
 
     it('refuses an outlet that is not there', async () => {
@@ -287,6 +328,8 @@ describe('the search in the admin area', () => {
       })
       const saved = await bots.read(OWNER, botId)
       expect(saved.ok && saved.value.version).toBe(2)
+      // The version is marked as an admin's, who made it in the owner's name (I-202)
+      expect(memory.authors.get(`${botId}/2`)).toBe('admin')
       const on = await admin.switchSource(botId, 'tavily', true)
       expect(on).toMatchObject({ ok: true, value: { sources: [{ enabled: true }, { enabled: true }] } })
     })

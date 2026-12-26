@@ -2,9 +2,9 @@
 
 # Flow 7 — Telegram channels as sources
 
-**Releases:** `0.2.8` · **Needs:** flow 6 · **Log:** [`flow-7-telegram-channels-as-sources.log.md`](./flow-7-telegram-channels-as-sources.log.md)
+**Releases:** `0.2.10` · **Needs:** flow 6 · **Log:** [`flow-7-telegram-channels-as-sources.log.md`](./flow-7-telegram-channels-as-sources.log.md)
 
-Delivers release `0.2.8` of the [releases file](../releases.md), after the owner's acceptance and before `0.3.0`: a bot reads Telegram channels. Its design record (23.1) stops for the owner, who decides by it whether the ways 2 and 3 are built at all; steps 3 and 4 are left out when it says no, and the release is made with way 1. Planned on 2026-12-19 at the owner's word.
+Delivers release `0.2.10` (it was `0.2.8` until 2026-12-24 and `0.2.9` until 2026-12-25) of the [releases file](../releases.md), after the owner's acceptance and before `0.3.0`: a bot reads Telegram channels. Its design record (23.1) stops for the owner, who decides by it whether the ways 2 and 3 are built at all; steps 3 and 4 are left out when it says no, and the release is made with way 1. Planned on 2026-12-19 at the owner's word.
 
 ## Settings
 
@@ -40,7 +40,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 3 | tasks | `23.4` | 2 | — | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | tasks | `23.5`, `23.6` | 2 | — | 8 | 4.8% | Opus 5.5 at high effort | ⬜ |
 | 5 | tasks | `23.7`, `I-166` | 3, 4 | — | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
-| 6 | cut | `0.2.8` | 5 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 6 | cut | `0.2.10` | 5 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 

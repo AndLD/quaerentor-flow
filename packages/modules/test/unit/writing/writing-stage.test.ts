@@ -1,3 +1,5 @@
+import type { ApiKeyState } from '@quaerentor/contracts'
+import { MemoryBotKeys } from '../../support/memory-bot-keys.js'
 import { LanguageModelContentBlocked } from '../../../src/writing/application/language-model-content-blocked.js'
 import type { TopicGate } from '../../../src/runs/index.js'
 import { type BotConfiguration, botConfigurationSchema } from '@quaerentor/contracts'
@@ -13,7 +15,7 @@ import {
   ServiceKeysExhausted,
   STAGE
 } from '@quaerentor/kernel'
-import { ApiKeys, UserKeys } from '../../../src/accounts/index.js'
+import { ApiKeys, BotApiKeys, UserKeys } from '../../../src/accounts/index.js'
 import { BotSchedules } from '../../../src/bots/application/bot-schedules.js'
 import { Bots } from '../../../src/bots/index.js'
 import { createLogger } from '../../../src/logging/index.js'
@@ -54,6 +56,7 @@ const ANN = {
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000b1'
 const KEY = `AIza${'k'.repeat(35)}`
+const OWN_KEY = `AIza${'o'.repeat(35)}`
 let at = new Date('2026-12-12T10:00:00Z')
 const clock = { now: () => at }
 const log = createLogger({ service: 'runner', level: 'silent' })
@@ -162,9 +165,15 @@ async function setUp(
     economyFixed?: readonly object[]
     trigger?: RunTrigger
     serviceHasRoom?: boolean
+    /** An admin put the user's bots on the service's keys (task 13.21) */
+    onServiceKeys?: boolean
     withoutDestinations?: boolean
+    /** The template that a copy of a public bot keeps until a channel is connected (I-193) */
+    keptTemplate?: object
     topics?: TopicGate
     review?: boolean
+    /** The bot's own key of Gemini, beside the account's, and what the provider tells of it at the first request */
+    ownKey?: { key: string; told?: ApiKeyState }
   } = {}
 ): Promise<{
   stage: WritingStage
@@ -196,6 +205,14 @@ async function setUp(
       ...ownerConfiguration,
       language: options.language ?? 'uk',
       destinations: options.withoutDestinations === true ? [] : destinations,
+      ...(options.keptTemplate !== undefined && {
+        keptTemplates: [
+          {
+            network: 'telegram',
+            template: { ...ownerConfiguration.destinations[0]?.template, ...options.keptTemplate }
+          }
+        ]
+      }),
       reviewBeforePublishing: options.review === true,
       topics
     })
@@ -236,7 +253,22 @@ async function setUp(
     await new ApiKeys(store, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(ANN.id, 'gemini', KEY)
   const model = new FakeLanguageModel().reply(...replies)
   const posts = new MemoryPosts()
-  const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier())
+  const botKeys = new MemoryBotKeys(new Map([[BOT_ID, { userId: ANN.id, name: 'News' }]]))
+  if (options.ownKey !== undefined)
+    await new BotApiKeys(botKeys, new FakeCipher(), keysAre(), clock, new RecordingNotifier()).save(
+      ANN.id,
+      BOT_ID,
+      'gemini',
+      options.ownKey.key
+    )
+  const userKeys = new UserKeys(store, new FakeCipher(), new RecordingNotifier(), botKeys, {
+    isOn: () => Promise.resolve(options.onServiceKeys ?? false)
+  })
+  const runKeys = new RunKeys(
+    userKeys,
+    { hasRoom: () => Promise.resolve(options.serviceHasRoom ?? true) },
+    () => serviceRequests
+  )
   const items = new MemoryItems()
   const records = new MemoryFixedItemRecords()
   const sources = options.fixedSources ?? NO_FIXED_ITEM_SOURCES
@@ -244,10 +276,12 @@ async function setUp(
   const stage = new WritingStage(
     facade,
     bots,
-    new RunKeys(userKeys, { hasRoom: () => Promise.resolve(options.serviceHasRoom ?? true) }, () => serviceRequests),
+    runKeys,
     {
       modelOf: (...args) => {
         asked.push(args)
+        // What the provider tells of the key at its first request
+        if (options.ownKey?.told !== undefined) void args[1]?.(options.ownKey.told)
         return model
       }
     },
@@ -260,17 +294,7 @@ async function setUp(
     log,
     options.topics ?? OPEN_TOPIC_GATE
   )
-  const rewriter = new RewritePosts(
-    bots,
-    userKeys,
-    { modelOf: () => model },
-    items,
-    posts,
-    sources,
-    records,
-    clock,
-    log
-  )
+  const rewriter = new RewritePosts(bots, runKeys, { modelOf: () => model }, items, posts, sources, records, clock, log)
   return { stage, rewriter, facade, bots, runs, runId, posts, model, queue, asked, items }
 }
 
@@ -291,6 +315,48 @@ describe('the writing stage', () => {
     expect(test.items.items).toHaveLength(0)
     expect(test.queue.sent.map((job) => job.queue)).not.toContain('library')
   })
+
+  it("asks the model with the service's key alone for a user on them, whatever keys they saved (13.21)", async () => {
+    const service = await setUp(KEPT, { onServiceKeys: true, ownKey: { key: OWN_KEY } })
+
+    await service.stage.handle(service.runId, 1)
+
+    expect(service.asked).toEqual([[SERVICE_KEY_HELD, expect.any(Function), serviceRequests]])
+    expect(service.runs.runs.get(service.runId)?.state).not.toBe(RUN_STATE.Failed)
+    expect(JSON.stringify(service.asked)).not.toContain(KEY)
+    expect(JSON.stringify(service.asked)).not.toContain(OWN_KEY)
+  })
+
+  it("asks the model with the bot's own key when it has one, and the account's otherwise", async () => {
+    const own = await setUp(KEPT, { ownKey: { key: OWN_KEY } })
+    await own.stage.handle(own.runId, 1)
+
+    expect(own.asked.map(([key]) => key)).toEqual([OWN_KEY])
+    expect(own.runs.runs.get(own.runId)?.state).not.toBe(RUN_STATE.Failed)
+  })
+
+  it.each([
+    ['quota_used_up', 'its quota is used up'],
+    ['invalid', 'it is invalid']
+  ] as const)(
+    "fails a run whose own key is %s with that key's reason, naming the provider and the bot, and never takes the account's",
+    async (told, why) => {
+      const failing = [{ failure: new LanguageModelFailed('Gemini answered with status 429') }] as FakeReply[]
+      const { stage, runs, runId, asked } = await setUp(failing, { ownKey: { key: OWN_KEY, told } })
+
+      await stage.handle(runId, 1)
+
+      const failure = runs.runs.get(runId)
+      expect(failure?.state).toBe(RUN_STATE.Failed)
+      const error = (failure?.stages as { writing?: { error?: string } } | undefined)?.writing?.error ?? ''
+      expect(error).toContain('Gemini refused the own key of the bot "News"')
+      expect(error).toContain(why)
+      expect(error).toContain('the key of the account is not used in its place')
+      expect(error).not.toContain(OWN_KEY)
+      // The account's key was never asked for
+      expect(asked.map(([key]) => key)).toEqual([OWN_KEY])
+    }
+  )
 
   it.each([
     ['has no key with room', { serviceHasRoom: false }, []],
@@ -665,6 +731,23 @@ describe('the writing stage', () => {
     expect(queue.sent.map((job) => job.queue)).toContain('default.test-posts')
   })
 
+  it("writes a test run of a copy of a public bot by the author's template that the copy keeps (I-193)", async () => {
+    const { stage, posts, runId } = await setUp(
+      [...KEPT.slice(0, 3), { answer: { texts: [{ ref: 't1', problems: [], corrected: null, inLanguage: true }] } }],
+      {
+        trigger: 'test',
+        withoutDestinations: true,
+        keptTemplate: { header: { text: 'Дайджест автора за {date}', style: 'bold' }, footer: [] }
+      }
+    )
+
+    await stage.handle(runId, 1)
+
+    expect(posts.posts.map(({ destinationId }) => destinationId)).toEqual(['test-post'])
+    expect(JSON.stringify(posts.posts[0]?.blocks)).toContain('Дайджест автора за')
+    expect(JSON.stringify(posts.posts[0]?.blocks)).not.toContain('Головне за')
+  })
+
   it('writes one post for a test run of a bot with several channels', async () => {
     const { stage, posts, runId } = await setUp(KEPT, { trigger: 'test' })
 
@@ -796,6 +879,39 @@ describe('writing a post again for a resend (I-110)', () => {
 
     expect(await test.rewriter.rewrite(run, true)).toMatchObject({ rejected: ['main'] })
     expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toEqual([])
+  })
+
+  it('says why a run of a key that names none could not be written again', async () => {
+    const test = await setUp([...KEPT, KEPT[2] as FakeReply])
+    const run = await stored(test)
+    const unavailable = {
+      modelOf: () => ({ generateStructured: () => Promise.reject(new LanguageModelUnavailable('busy')) })
+    }
+    const rewriter = new RewritePosts(
+      test.bots,
+      { open: () => Promise.resolve({ key: SERVICE_KEY_HELD, fetch: serviceRequests }) },
+      unavailable,
+      test.items,
+      test.posts,
+      NO_FIXED_ITEM_SOURCES,
+      new MemoryFixedItemRecords(),
+      clock,
+      log
+    )
+
+    expect(await rewriter.rewrite(run, true)).toMatchObject({ passing: true })
+  })
+
+  it('says that no key of the service has room for a user on them, and does not pass (13.21)', async () => {
+    const exhausted = { failure: new ServiceKeysExhausted('gemini') }
+    const test = await setUp([...KEPT, KEPT[2] as FakeReply, exhausted])
+    const run = await stored(test)
+
+    expect(await test.rewriter.rewrite(run, true)).toEqual({
+      failed: 'the service has no key of gemini with room left',
+      passing: false
+    })
+    expect(await new Writings(test.posts, new MemoryFixedItemRecords()).postsOf(run.id)).toHaveLength(1)
   })
 
   it('says why it could not, and whether that may pass, keeping the post as it was', async () => {
