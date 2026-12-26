@@ -159,7 +159,7 @@ The owner may **hand a bot over** to another user, who then owns it.
   reads the edition of Google News for Ukraine in Russian (`hl=ru`, `gl=UA`, `ceid=UA:ru`), and its first template says "Главное за {date}" and "Коротко:".
   Its language check is that of Ukrainian turned about: the letters only Ukrainian has (і, ї, є, ґ) are the sign, as ё, ы, э, ъ are for a bot in
   Ukrainian, whose check does not change. The notes on the language are for the check of a bot in Ukrainian or in Russian.
-- **French, German and Polish (task 26.6)** each have a pack like that of Russian: the instructions to the model, the summary, the dates and the weekdays in the language
+- **French, German and Polish** each have a pack like that of Russian: the instructions to the model, the summary, the dates and the weekdays in the language
   (`26 décembre` and `samedi`, `26. Dezember` and `Samstag`, `26 grudnia` and `sobota`), the names of the parts of the day, the first template ("L'essentiel du {date}",
   "Das Wichtigste vom {date}", "Najważniejsze z {date}") and the sample post of the editor. A bot reads the edition of Google News of the country the language is of (France, Germany,
   Poland: `hl=fr, gl=FR`, `hl=de, gl=DE`, `hl=pl, gl=PL`) and its model writes the queries of a topic in the language; the section of a site that a feed is looked for in is `/fr`, `/de` or `/pl`.
