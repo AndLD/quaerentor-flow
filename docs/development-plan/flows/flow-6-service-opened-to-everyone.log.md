@@ -2897,3 +2897,23 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-26:** "Admin area: Add ability to upload video for landing page per website language with ability to share one video across several languages", for `0.2.9`. I-166 was the same place of the page with files of the repository, so it is widened (1 to 5 SP) and no second issue is made; it waits for no video of the owner any more
 - **The map:** row 40 with I-214; 26.7, which looks over every page in the new languages, goes to a row of its own after it. The step holds 49 SP, flow 7 loses 1
 - **Its worker** `local_39dee505-fd57-4888-8a41-f457c098bbfa` (f6-r40-i-166) is started and held until "Go:"; the owner was asked about the way it is built, and it starts at their word, or with row 40
+
+### 2026-12-26 11:32 — decision D0: I-166 starts with row 40
+- **By the owner, on 2026-12-26:** "Wait for row 40", after its way was explained to them. Its session stays held until then
+
+### 2026-12-26 11:34 — decision D0: rows 38 and 40 are united; I-166 starts now
+- **By the owner, on 2026-12-26,** who asked whether I-166 and I-214 may go to the current row; it takes the place of their "Wait for row 40" of the entry before. Neither needs anything of row 39, and no area is shared. The words of I-166 are then there before the translations of row 39 start
+- **The cost:** row 39 waits for the slowest of the four. The map has 43 rows; 26.7 follows row 39
+- **Gate:** GO, 1 of 1 fits. **Usage before:** 5-hour 50% (resets 2026-12-26T10:30:00Z) · weekly 44% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 11:34 — step 10d started
+- **Unit:** I-166
+- **Executor:** session · **Worker:** `local_39dee505-fd57-4888-8a41-f457c098bbfa` (f6-r40-i-166) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+
+### 2026-12-26 11:35 — decision D0: the worktree of wave 37 cleared
+- **Removed:** 1 of 1, with its local branch `release/0.2.8`, which is merged in `main` and stays on the host. Free space 24.5 GB before, 25.8 GB after
+
+### 2026-12-26 11:46 — decision D2: I-215 joins `0.2.9` (step 10d, row 38)
+- **By the owner, on 2026-12-26:** the text "Bots library" beside the icon in the header of the cabinet and the admin area; the order, the language and the tags of the library in a sidebar; three sources on a bot's page and the rest behind "+ N"
+- **Choice of the orchestrator:** one issue of 3 SP for the three, which are small and of one part of the web; in the current row, so that its words are there before the translations of row 39; in the admin's preview the whole list is open, since an update is approved by it. The step holds 52 SP
