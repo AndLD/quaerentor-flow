@@ -23,9 +23,9 @@ interface StoredMessage {
   readonly id?: unknown
 }
 
-/** The text messages that a channel got: a message that has an id; the media's address is never read. */
+/** The text messages that a channel got: a message that has an id; the media's address is never read. The query holds the same rule, and gives only runs with a delivery whose messages are a list. */
 const sentTexts = (messages: unknown): string[] =>
-  (Array.isArray(messages) ? (messages as StoredMessage[]) : []).flatMap(({ kind, body, id }) =>
+  (messages as StoredMessage[]).flatMap(({ kind, body, id }) =>
     kind === 'text' && typeof body === 'string' && typeof id === 'number' ? [body] : []
   )
 
@@ -77,16 +77,15 @@ export class PrismaLibraryRuns implements LibraryRuns {
       orderBy: { createdAt: 'asc' },
       select: { runId: true, chat: true, state: true, messages: true }
     })
-    const chosen = runs.flatMap(({ id, createdAt }) => {
+    const chosen = runs.map(({ id, createdAt }) => {
       const own = deliveries.filter(({ runId }) => runId === id)
-      // The first destination's post stands for the run; the others hold the same news
+      // The first destination's post stands for the run; the others hold the same news. The query gave only a run that has one
       const messages = own
         .filter(({ state, chat }) => IN_CHANNEL.includes(state) && chat !== DIGEST_CHANNEL)
         .map(({ messages: stored }) => sentTexts(stored))
-        .find((texts) => texts.length > 0)
-      return messages === undefined ? [] : [{ id, createdAt, messages, channels: own.map(({ chat }) => chat) }]
+        .find((texts) => texts.length > 0) as string[]
+      return { id, createdAt, messages, channels: own.map(({ chat }) => chat) }
     })
-    if (chosen.length === 0) return []
     const fates = await this.database.runCandidate.groupBy({
       by: ['runId', 'fate'],
       where: { runId: { in: chosen.map(({ id }) => id) } },
@@ -133,7 +132,6 @@ export class PrismaLibraryRuns implements LibraryRuns {
   }
 
   private async fingerprintsOf(botId: string, versions: readonly number[]): Promise<ReadonlyMap<number, string>> {
-    if (versions.length === 0) return new Map()
     const rows = await this.database.$queryRaw<{ version: number; fingerprint: string }[]>(Prisma.sql`
       select v.version, ${Prisma.raw(fingerprintSql('v.configuration', 'v.sources'))} as fingerprint
       from bot_versions v where v.bot_id = ${botId}::uuid and v.version = any(${[...versions]})`)
