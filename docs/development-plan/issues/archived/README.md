@@ -205,4 +205,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-214](./I-214.md) | On production every visitor has the address `127.0.0.1`, so the limits per network address are one limit for everyone | Unclassified | 3 | — |
 | [I-215](./I-215.md) | The bots library: its name in the header of the cabinet and the admin area, the filters in a sidebar, and a bot's sources folded after the third | Unclassified | 3 | — |
 | [I-216](./I-216.md) | The admin's page of a bot is sent the bot's whole settings, the addresses of private feeds with them | Unclassified | 1 | — |
+| [I-218](./I-218.md) | The history of a bot's versions shows an admin the address of a feed that was made private and then removed | Unclassified | 1 | — |
 <!-- issue-queue:end -->
