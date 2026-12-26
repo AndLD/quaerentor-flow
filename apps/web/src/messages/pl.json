@@ -1637,6 +1637,265 @@
       }
     }
   },
+  "Runs": {
+    "title": "Uruchomienia i posty",
+    "run": "Uruchomienie",
+    "toRuns": "Wszystkie uruchomienia",
+    "back": "Wróć do: {name}",
+    "list": {
+      "title": "Jego uruchomienia",
+      "lead": "Najnowsze 50 uruchomień, każde z tym, co stało się ze znalezionym, oraz jego posty."
+    },
+    "trigger": {
+      "scheduled": "Według harmonogramu",
+      "manual": "Uruchom teraz",
+      "preview": "Podgląd",
+      "test": "Uruchomienie próbne",
+      "admin": "Uruchomienie administratora",
+      "channel_test": "Post próbny do kanału"
+    },
+    "skipped": {
+      "limit": "Uruchomienia z 24 godzin zostały wykorzystane",
+      "running": "Inne uruchomienie bota nie zostało zakończone",
+      "paused": "Bot był wstrzymany",
+      "topic": "Uruchomienie próbne nie obsługuje tematu bota",
+      "judgements": "Nie udało się sprawdzić tematów: dzisiejsze sprawdzenia zostały wykorzystane",
+      "provider": "Dostawca modelu odmówił, zgodnie z własnymi zasadami, przyjęcia tego, co wysłało to uruchomienie",
+      "closed": "Tryb próbny został zamknięty dla Twojego konta"
+    },
+    "facts": {
+      "title": "Jak poszło",
+      "result": "Wynik",
+      "started": "Rozpoczęto",
+      "skipped": "Dlaczego się nie rozpoczęło",
+      "window": "Opublikowane między",
+      "between": "{from} a {to}",
+      "failed": "{stage}: {error}",
+      "inProgress": "Uruchomienie nadal trwa. Ta strona odświeża się sama.",
+      "review": {
+        "title": "Sprawdzenie",
+        "text": "Jego tekst",
+        "waiting": "Czeka na sprawdzenie do {until}",
+        "waitsUntil": "Czeka na Twoje sprawdzenie do {until}",
+        "published": "{who, select, you {Opublikowano przez Ciebie} other {Opublikowano przez użytkownika bota}}, {when}",
+        "discarded": "{who, select, you {Odrzucono przez Ciebie} other {Odrzucono przez użytkownika bota}}, {when}",
+        "expired": "Nie sprawdzono na czas: został odrzucony i nigdy nie opublikowany",
+        "edited": "Zmieniony przed publikacją",
+        "unchanged": "Opublikowany tak, jak został napisany",
+        "publishedAtEnd": "Opublikowany samoczynnie po upływie czasu oczekiwania, nie przez osobę",
+        "waitsNoEnd": "Czeka na Twoje sprawdzenie, bez terminu ważności"
+      }
+    },
+    "stage": {
+      "search": "Wyszukiwanie",
+      "writing": "Pisanie",
+      "publishing": "Publikowanie"
+    },
+    "stageState": {
+      "waiting": "Nie rozpoczęto",
+      "running": "Trwa",
+      "done": "Gotowe",
+      "failed": "Nie udało się"
+    },
+    "posts": {
+      "title": "Posty",
+      "lead": "Post każdego kanału, taki, jaki dostał go kanał.",
+      "none": "To uruchomienie nie napisało posta.",
+      "state": {
+        "pending": "Jeszcze niewysłany",
+        "delivered": "Wysłany",
+        "partly": "Wysłany częściowo",
+        "failed": "Nie dotarł do kanału",
+        "deleted": "Wycofany"
+      },
+      "sentAt": "Wysłano {when}",
+      "deletedAt": "Wycofano {when}",
+      "unsent": "Ta wiadomość nie została wysłana.",
+      "unknown": "Telegram nie odpowiedział na czas: ta wiadomość mogła wyjść, więc nie jest nigdy wysyłana ponownie.",
+      "resend": "Wyślij ponownie",
+      "reached": "Wiadomości, które dotarły do kanału: {sent} z {total}.",
+      "restSoon": "Usługa sama wyśle resztę za kilka minut.",
+      "restHeld": "Usługa nie wysyła reszty sama, ponieważ jedna wiadomość nie dostała odpowiedzi: sprawdź kanał, a potem wyślij resztę.",
+      "resendRest": "Wyślij resztę",
+      "takeDown": "Wycofaj post",
+      "confirm": "Usunąć post z każdego kanału? Tego nie można cofnąć.",
+      "yes": "Tak, wycofaj",
+      "no": "Zachowaj",
+      "working": "Trwa…",
+      "asked": {
+        "resend": "Poproszono o ponowne wysłanie. Co z tego wyszło, powiedzą powiadomienia. Ta strona przez jakiś czas odświeża się sama.",
+        "takeDown": "Poproszono o wycofanie. Co z tego wyszło, powiedzą powiadomienia. Ta strona przez jakiś czas odświeża się sama."
+      },
+      "previewLead": "Post, który dostałby każdy kanał. Podgląd niczego nie wysyła.",
+      "previewed": "Niewysłany: podgląd",
+      "testLead": "Post Twojego uruchomienia próbnego. Nie jest wysyłany do żadnego kanału.",
+      "previewedTest": "Niewysłany do żadnego kanału: uruchomienie próbne",
+      "testPost": "Post próbny",
+      "digest": "Twój prywatny czat",
+      "digestHours": "Ten post można wycofać przez 48 godzin od wysłania: Telegram nie pozwala botowi usunąć wiadomości na czacie prywatnym na dłużej.",
+      "inNoChannel": {
+        "discarded": "Odrzucony: nie ma go w żadnym kanale",
+        "expired": "Wygasł: nie ma go w żadnym kanale"
+      }
+    },
+    "breakdown": {
+      "title": "Co stało się ze znaleziskami",
+      "lead": "Według tematu, którego wyszukiwanie znalazło każde znalezisko.",
+      "total": "Wszystkie tematy",
+      "showTopics": "Pokaż liczby każdego tematu ({count})",
+      "hideTopics": "Ukryj liczby każdego tematu",
+      "none": "Nic nie zapisano dla tego uruchomienia.",
+      "help": "Co znaczą liczby",
+      "count": {
+        "found": "Znaleziono",
+        "sameLinks": "Ten sam link",
+        "outOfScope": "Nie dotyczy tematów",
+        "excluded": "Pominięto",
+        "unjudged": "Nie oceniono",
+        "kept": "Przeszło",
+        "sameEvents": "To samo wydarzenie",
+        "taken": "Wzięto"
+      },
+      "about": {
+        "found": "Wszystko, co źródła dały na zapytania.",
+        "sameLinks": "Jego link jest już w tym uruchomieniu lub we wcześniejszym znalezisku, więc nie jest oceniany ponownie.",
+        "outOfScope": "Model uznał, że nie dotyczy żadnego z tematów bota.",
+        "excluded": "Dotyczy tematu, który bot pomija, albo takiego, który pokazuje już stała pozycja posta.",
+        "unjudged": "Model nie dał użytecznej oceny, więc uruchomienie go nie wzięło.",
+        "kept": "Dotyczy tematów i nie jest pomijane. Powtarzające się wydarzenia są z nich jeszcze usuwane.",
+        "sameEvents": "Inne znalezisko, z tego uruchomienia lub wcześniejszego, mówi o tym samym wydarzeniu.",
+        "taken": "Znaleziska, które uruchomienie zachowało; z nich powstaje post."
+      },
+      "byGroup": "Pominięto przez: {groups}",
+      "bySource": "Znalezione przez: {sources}",
+      "fixedItems": "pokazane przez stałe pozycje"
+    },
+    "kept": {
+      "title": "Znaleziska, które przeszły",
+      "lead": "Najważniejsze najpierw; 5 to najwyższa ważność.",
+      "size": "{count, plural, one {# znalezisko} few {# znaleziska} many {# znalezisk} other {# znaleziska}}",
+      "none": "Żadne znalezisko nie przeszło selekcji.",
+      "importance": "ważność {importance}",
+      "fate": {
+        "found": "nie oceniono",
+        "same_link": "ten sam link",
+        "excluded": "pominięto",
+        "out_of_scope": "nie dotyczy tematów",
+        "unjudged": "nie oceniono",
+        "kept": "przeszło",
+        "same_event": "to samo wydarzenie",
+        "taken": "wzięto"
+      },
+      "widerOnly": "znalezione tylko przez szersze wyszukiwanie"
+    },
+    "emptyPreview": {
+      "window": "Podgląd patrzy na to, na co patrzyłoby uruchomienie rozpoczęte teraz: na to, co pojawiło się od {from} do {to}.",
+      "nothingFound": "Żadne źródło nic w tym czasie nie znalazło.",
+      "nothingKept": "Źródła znalazły {found, plural, one {# znalezisko} few {# znaleziska} many {# znalezisk} other {# znaleziska}}, ale żadne nie stworzyło posta: były już znane albo nie przeszły Twoich kryteriów.",
+      "retry": "Zaraz po publikacji nowości jest mało: spróbuj ponownie później. Albo poszerz to, na co patrzy bot:",
+      "change": {
+        "search": "Zmień tematy i słowa",
+        "sources": "Zmień źródła",
+        "schedule": "Patrz dalej wstecz"
+      },
+      "noChannel": "Bot nie ma kanału, więc nie ma posta do pokazania.",
+      "addChannel": "Dodaj kanał",
+      "notWritten": "Nie udało się napisać posta: tekst modelu nie był w języku bota. Spróbuj ponownie."
+    },
+    "problems": {
+      "web": "To uruchomienie próbne pominęło wyszukiwanie w internecie (Tavily): w tej chwili żadne nie było dla niego dostępne.",
+      "title": "Bez czego obeszło się uruchomienie",
+      "source": "Źródło „{source}” zawiodło: {reason}",
+      "item": "Stała pozycja „{item}” została pominięta: {reason}",
+      "footer": "Wiersz stopki dla kanału {channel} pokazuje jego tekst zapasowy: {reason}",
+      "left": {
+        "test": "Kanał {channel} jest kanałem testowym i nie dostał posta z tego uruchomienia.",
+        "off": "Kanał {channel} był wyłączony i nie dostał posta z tego uruchomienia."
+      },
+      "russia": "{count, plural, one {Pominięto # link, ponieważ media pochodzą z Rosji} few {Pominięto # linki, ponieważ media pochodzą z Rosji} many {Pominięto # linków, ponieważ media pochodzą z Rosji} other {Pominięto # linku, ponieważ media pochodzą z Rosji}} („Pomijaj media z Rosji” jest włączone)."
+    },
+    "waiting": {
+      "title": "{count, plural, one {Post czeka na Twoje sprawdzenie} few {# posty czekają na Twoje sprawdzenie} many {# postów czeka na Twoje sprawdzenie} other {# posta czeka na Twoje sprawdzenie}}",
+      "lead": "Otwórz post, aby go przeczytać, zmienić jego tekst i opublikować go albo odrzucić.",
+      "post": "Post z {when}",
+      "until": "Czeka do {until}, a potem zostaje odrzucony",
+      "untilPublish": "Czeka do {until}, a potem zostaje opublikowany samoczynnie",
+      "noExpiry": "Bez terminu ważności: czeka już {age}"
+    },
+    "review": {
+      "title": "Post czeka na Twoje sprawdzenie",
+      "lead": "Post każdego kanału jest pokazany tak, jak pokaże go kanał. Zmień jego tekst, jeśli chcesz, a potem opublikuj go albo odrzuć. Czeka do {until}; potem zostaje odrzucony i nigdy nie jest publikowany.",
+      "count": "{count, plural, one {# wiadomość} few {# wiadomości} many {# wiadomości} other {# wiadomości}}",
+      "edit": "Zmień tekst kanału {channel}",
+      "editHint": "Każdy wiersz to tekst Telegrama z jego formatowaniem. Zaznacz część wiersza i naciśnij przycisk, aby ją sformatować. Zapisuj & jako &amp;, < jako &lt; i > jako &gt;. Podgląd powyżej pokazuje, co dostanie kanał.",
+      "block": "Część {number}",
+      "topic": "Temat {number}",
+      "heading": "Nagłówek tematu {number}",
+      "line": "Część {number}, wiersz {line}",
+      "tools": "Formatowanie części {number}, wiersza {line}",
+      "tool": {
+        "bold": "Pogrubienie",
+        "italic": "Pochylenie",
+        "underline": "Podkreślenie",
+        "spoiler": "Spoiler",
+        "code": "Kod",
+        "link": "Link"
+      },
+      "linkAsk": "Adres linku",
+      "addLine": "Dodaj wiersz",
+      "removeLine": "Usuń wiersz {line}",
+      "publish": {
+        "confirm": "Opublikować ten post teraz w aktywnych kanałach? Zostanie wysłany raz.",
+        "yes": "Tak, opublikuj",
+        "done": "Poproszono o publikację. Ta strona przez jakiś czas odświeża się sama."
+      },
+      "discard": {
+        "confirm": "Odrzucić ten post? Nie zostanie wysłany do żadnego kanału, a jego znaleziska nie będą brane ponownie.",
+        "yes": "Tak, odrzuć",
+        "done": "Post został odrzucony."
+      },
+      "back": "Jeszcze nie",
+      "working": "Trwa…",
+      "leave": "Tekst został zmieniony i nie został opublikowany. Opuścić tę stronę i stracić zmianę?",
+      "publishButton": "Opublikuj",
+      "discardButton": "Odrzuć",
+      "leadPublish": "Post każdego kanału jest pokazany tak, jak pokaże go kanał. Zmień jego tekst, jeśli chcesz, a potem opublikuj go albo odrzuć. Czeka do {until}; potem zostaje opublikowany samoczynnie, w takiej postaci, jaką wtedy będzie miał, w kanałach, które są w tej chwili aktywne.",
+      "leadNoExpiry": "Post każdego kanału jest pokazany tak, jak pokaże go kanał. Zmień jego tekst, jeśli chcesz, a potem opublikuj go albo odrzuć. Nie ma terminu ważności: czeka, aż zdecydujesz."
+    },
+    "rules": {
+      "wait": "{hours, plural, one {Czeka # godzinę} few {Czeka # godziny} many {Czeka # godzin} other {Czeka # godziny}} od chwili napisania.",
+      "waitNoExpiry": "Bez terminu ważności: czeka, aż zdecydujesz. Przypomnimy Ci raz po upływie {hours, plural, one {# godziny} few {# godzin} many {# godzin} other {# godziny}}, że post nadal czeka.",
+      "endDrop": "Po upływie czasu oczekiwania zostaje odrzucony i nigdy nie jest publikowany.",
+      "endPublish": "Po upływie czasu oczekiwania zostaje opublikowany samoczynnie, w obecnej postaci, w kanałach, które są wtedy aktywne.",
+      "itemsKept": "Znaleziska odrzuconego posta pozostają zajęte.",
+      "itemsFreed": "Znaleziska odrzuconego posta są zwolnione: późniejsze uruchomienie może je wziąć ponownie.",
+      "wereFreed": "Jego znaleziska zostały zwolnione, więc późniejsze uruchomienie może je wziąć ponownie.",
+      "reminded": "Przypomniano Ci: {when}.",
+      "ageHours": "{count, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}}",
+      "ageDays": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}"
+    },
+    "statistics": {
+      "title": "Statystyki",
+      "lead": "Co stało się z postami tego bota, od początku każdego dnia w strefie czasowej usługi. Podglądy i testy nie są liczone.",
+      "table": "Według okresu",
+      "channels": "Według kanału",
+      "channel": "Kanał",
+      "count": "Co",
+      "sent": "opublikowano {published}, usunięto {deleted}",
+      "periods": {
+        "today": "Dziś",
+        "last7Days": "7 dni",
+        "last30Days": "30 dni"
+      },
+      "counts": {
+        "found": "Znalezione wiadomości",
+        "taken": "Wzięte wiadomości",
+        "published": "Opublikowane posty",
+        "rejected": "Uruchomienia bez posta",
+        "deleted": "Usunięte posty"
+      }
+    }
+  },
   "Notifications": {
     "title": "Powiadomienia",
     "bell": "{count, plural, =0 {Powiadomienia (brak nowych)} one {Powiadomienia (# nieprzeczytane)} few {Powiadomienia (# nieprzeczytane)} many {Powiadomienia (# nieprzeczytanych)} other {Powiadomienia (# nieprzeczytanego)}}",
@@ -1864,6 +2123,128 @@
     "done": "Nie dostaniesz już więcej e-maili z grupy „{group}”.",
     "refused": "Ten link nie działa. Otwórz ustawienia powiadomień i wybierz tam.",
     "settings": "Ustawienia powiadomień"
+  },
+  "Test": {
+    "title": "Przetestuj swojego bota za darmo",
+    "lead": "Prawdziwe uruchomienie na kluczach usługi: nie potrzeba klucza, kanału ani bota w Telegramie. Post jest pokazany tutaj i nigdzie indziej nie jest wysyłany, chyba że dołączysz do bota usługi w Telegramie.",
+    "run": "Uruchom darmowy test",
+    "working": "Trwa…",
+    "left": "Pozostałe darmowe testy: {left, number}, w tym dziś: {today, number}.",
+    "lastPost": "Zobacz swój ostatni post próbny",
+    "addKey": "Dodaj własny klucz Gemini, aby kontynuować",
+    "notify": "Powiadom mnie e-mailem, gdy test będzie możliwy",
+    "waiting": "Wyślemy Ci e-mail, gdy test będzie możliwy.",
+    "residence": {
+      "question": "Czy mieszkasz w Europejskim Obszarze Gospodarczym, w Szwajcarii lub w Wielkiej Brytanii?",
+      "notice": "Dostawca modelu językowego może pozwalać ludziom czytać to, co wysyła uruchomienie próbne, więc nie wpisuj w tematach danych osobowych.",
+      "elsewhere": "Nie, mieszkam gdzie indziej",
+      "there": "Tak, tam mieszkam"
+    },
+    "blocked": {
+      "region": "Darmowy test nie jest wykonywany dla osób mieszkających w Europejskim Obszarze Gospodarczym, w Szwajcarii lub w Wielkiej Brytanii. Dodaj zamiast tego własny klucz płatnego projektu Gemini.",
+      "used": "Twoje darmowe testy zostały wykorzystane.",
+      "today": "Dzisiejsze darmowe testy zostały wykorzystane.",
+      "todayUntil": "Dzisiejsze darmowe testy zostały wykorzystane. Następny otworzy się {when}.",
+      "busy": "Darmowe testy usługi są na razie wykorzystane.",
+      "closed": "Darmowy test jest zamknięty dla Twojego konta. Dodaj własny klucz Gemini, aby zobaczyć post."
+    },
+    "chat": {
+      "title": "W Twoim Telegramie",
+      "join": "Naciśnij przycisk, a potem Start w bocie usługi w Telegramie: ten post trafi na Twój prywatny czat, bez nowego uruchomienia.",
+      "send": "Wyślij na mój Telegram",
+      "sending": "Wysyłanie…",
+      "sent": "Wysłano na Twój Telegram.",
+      "failed": "Post nie dotarł na Twój czat. Możesz spróbować ponownie.",
+      "working": "Trwa…",
+      "joinFailed": "To się nie udało. Spróbuj ponownie.",
+      "taken": "Ten czat w Telegramie jest dołączony do innego konta. Naciśnij ponownie tylko wtedy, gdy jest Twój.",
+      "ended": "Link wygasł, zanim naciśnięto Start. Naciśnij przycisk ponownie."
+    },
+    "busy": "Model jest zajęty: uruchomienie czeka i próbuje ponownie w ciągu kilku minut.",
+    "sample": {
+      "note": "Przykład, nie prawdziwe wiadomości: tak wygląda post Twojego bota.",
+      "technology": {
+        "header": "📰 Najważniejsze dziś: technologia",
+        "first": "Nowy otwarty model czyta długie dokumenty na laptopie",
+        "second": "Grupa badawcza publikuje test tego, jak asystenci AI sprawdzają fakty",
+        "third": "Przeglądarka dodaje wbudowane streszczenie długich stron"
+      },
+      "space": {
+        "header": "📰 Najważniejsze dziś: kosmos",
+        "first": "Lot próbny rakiety wielokrotnego użytku przesunięto na przyszły tydzień",
+        "second": "Teleskop przesyła pierwszy obraz odległej gromady galaktyk",
+        "third": "Mały satelita zaczyna z orbity mapować lód"
+      },
+      "energy": {
+        "header": "📰 Najważniejsze dziś: energetyka",
+        "first": "Miasto zakłada panele słoneczne na dachach szkół",
+        "second": "Nowy magazyn energii zaczyna działać przy farmie wiatrowej",
+        "third": "Badanie porównuje koszt pomp ciepła w ciągu dziesięciu lat"
+      },
+      "cars": {
+        "header": "📰 Najważniejsze dziś: samochody elektryczne",
+        "first": "Producent samochodów pokazuje tańszy model elektryczny",
+        "second": "Sieć szybkich ładowarek otwiera się wzdłuż autostrady",
+        "third": "Test mierzy zasięg przy zimnej pogodzie"
+      }
+    },
+    "failed": "To uruchomienie próbne nie udało się po naszej stronie, więc nie jest liczone. Spróbuj ponownie albo poproś o powiadomienie, gdy test będzie możliwy.",
+    "refused": {
+      "title": "Darmowy test nie obsługuje tych tematów",
+      "topic": "Temat: „{topic}”",
+      "kind": {
+        "sexual": "Treści seksualne nie są obsługiwane.",
+        "sales": "Sprzedaż narkotyków lub broni nie jest obsługiwana.",
+        "hatred": "Nienawiść do ludzi za to, kim są, nie jest obsługiwana.",
+        "violence": "Wezwania do przemocy nie są obsługiwane.",
+        "surveillance": "Śledzenie osoby prywatnej nie jest obsługiwane.",
+        "fraud": "Oszustwa nie są obsługiwane.",
+        "provider": "Dostawca modelu odmówił, zgodnie z własnymi zasadami."
+      },
+      "news": "Wiadomości na taki temat są obsługiwane: „wiadomości o wojnie” to temat, „gdzie kupić broń” nim nie jest.",
+      "change": "Zmień swoje tematy",
+      "report": "To pomyłka: zgłoś ją",
+      "reporting": "Zgłaszanie…",
+      "reported": "Zgłoszono tę odmowę. Administratorzy ją widzą."
+    },
+    "wider": {
+      "title": "Spróbuj z szerszym wyszukiwaniem",
+      "lead": "Ten sam bot jeszcze raz, szukający także w internecie, nie tylko w wiadomościach. Znaleziska, które znalazło tylko wyszukiwanie w internecie, są oznaczone.",
+      "run": "Uruchom szerszy test",
+      "working": "Trwa…"
+    },
+    "next": {
+      "title": "Czy to jest to, czego potrzebujesz?",
+      "lead": "Zmień kilka rzeczy, które decydują najbardziej, i spróbuj ponownie, albo przygotuj bota do prawdziwej pracy.",
+      "emptyTitle": "Na razie nie ma czego pokazać",
+      "emptyLead": "Zmień to, czego bot szuka i co zachowuje, a potem spróbuj ponownie.",
+      "changeIt": "Zmień i spróbuj ponownie",
+      "real": "Przygotuj go do prawdziwej pracy",
+      "realGives": "Prawdziwa praca to harmonogram, Twój własny kanał i Twoje własne limity.",
+      "working": "Trwa…",
+      "change": {
+        "title": "Zmień i spróbuj ponownie",
+        "topic": "Temat",
+        "topicName": "Nazwa tematu",
+        "queries": "Czego szukać",
+        "words": "Słowa do zachowania",
+        "onePerLine": "Jedno w wierszu.",
+        "leftOut": "Pomiń: {group}",
+        "leftOutName": "Niechciane",
+        "language": "Język posta",
+        "itemLimit": "Ile znalezisk najwyżej",
+        "itemLimitHint": "Od 1 do {limit}.",
+        "allSettings": "Wszystkie ustawienia bota",
+        "left": "Pozostałe uruchomienia próbne: {left}, dziś: {today}.",
+        "retry": "Zapisz i spróbuj ponownie",
+        "working": "Trwa…",
+        "noRuns": "Nie można teraz wykonać uruchomienia próbnego. Twoje ustawienia są zachowane; dodaj własny klucz, aby kontynuować.",
+        "notStarted": "Zapisano, ale uruchomienie próbne się nie rozpoczęło. Powód podaje strona bota.",
+        "fieldError": "Sprawdź to pole."
+      },
+      "digest": "Niech trafia dalej na mój prywatny czat",
+      "digestGives": "Albo czytaj go na stałe na swoim prywatnym czacie, bez kanału i bez własnego bota w Telegramie: podsumowanie według harmonogramu, na Twoim własnym kluczu."
+    }
   },
   "Idea": {
     "title": "Napisz, co chcesz śledzić",
