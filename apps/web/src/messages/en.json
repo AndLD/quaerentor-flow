@@ -3713,11 +3713,9 @@
   "AdminNotices": {
     "writeTitle": "Write the notice",
     "writeLead": "Each person reads the text of their own language.",
-    "uk": "In Ukrainian",
-    "en": "In English",
-    "ru": "In Russian",
+    "field": "Text, {language}",
     "hint": "Up to {largest} characters.",
-    "ruHint": "Optional. Without it, people who read Russian see the Ukrainian text. Up to {largest} characters.",
+    "optionalHint": "Optional. Without it, people who read this language see the text of another one. Up to {largest} characters.",
     "error": "Write the text, up to {largest} characters.",
     "preview": "Preview",
     "previewTitle": "Check the notice",
@@ -4351,6 +4349,11 @@
       "invalid": "Each testimonial needs a name and words in both languages, with up to 30 testimonials."
     }
   },
+  "AdminLanguages": {
+    "label": "Language of the texts",
+    "empty": "no text yet",
+    "optional": "optional"
+  },
   "AdminLegal": {
     "title": "Legal pages",
     "lead": "The versions of the terms of use, the privacy policy and the cookie notice. A new version takes effect at the time it names, and every version is kept for good. The first version of each page is its text in the website’s files.",
@@ -4380,10 +4383,7 @@
       "close": "Close the editor",
       "title": "A new version",
       "lead": "It starts from the text in force. Write a section as a line “## Heading”, a paragraph as lines up to a blank line, and a list as lines that begin with “- ”.",
-      "language": {
-        "uk": "Ukrainian",
-        "en": "English"
-      },
+      "optionalLanguage": "Optional. Without it, a person who reads this language sees the text of another one, and is told of the version in another language.",
       "textTitle": "Title",
       "textLead": "Lead",
       "textBody": "Sections",

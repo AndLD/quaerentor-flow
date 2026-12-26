@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { LOCALE_NAMES } from '@/i18n/locales'
+import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -191,6 +191,7 @@ export function IntroVideoCard({
     seconds: file.seconds,
     poster,
     subtitles: Object.fromEntries(Object.entries(subtitles)),
+    // The languages that are stored stay in the video whether or not the editor offers them: a save never takes one away that it did not show
     languages: SITE_LANGUAGES.filter((language) => languages.includes(language)),
     revision
   }
@@ -239,7 +240,7 @@ export function IntroVideoCard({
 
         <fieldset className="grid min-w-0 gap-2">
           <legend className="text-sm font-medium">{t('shownIn')}</legend>
-          {SITE_LANGUAGES.map((language) => {
+          {LOCALES.map((language) => {
             const now = shownNow(language)
             return (
               <div key={language} className="flex flex-wrap items-center gap-2">
@@ -272,7 +273,7 @@ export function IntroVideoCard({
         </fieldset>
 
         <fieldset className="grid min-w-0 gap-2">
-          {SITE_LANGUAGES.map((language) => (
+          {LOCALES.map((language) => (
             <div key={language} className="flex flex-wrap items-end gap-3">
               <label className="grid min-w-0 max-w-full gap-1 text-sm">
                 <span>{t('subtitles', { language: LOCALE_NAMES[language] })}</span>

@@ -4,9 +4,20 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { textsToSend } from '../../src/components/admin/website/texts-editor'
 import WebsitePage from '../../src/app/[locale]/admin/website/page'
 import { ADMIN_PAGES, adminPageAt, isOpenTo } from '../../src/lib/admin/pages'
+import { LOCALE_NAMES } from '../../src/i18n/locales'
 import { messages } from '../../src/i18n/messages'
 import { json, stubApi } from './api-stub'
 import { renderIn } from './render'
+
+/**
+ * The field of a language in an editor: the editor shows one language at a time, so the tab of the language named at the end of the field's name
+ * (`Landing.how.title.en`, `question-0-en`) is opened first.
+ */
+function fieldOf(form: HTMLElement, name: string): HTMLInputElement & HTMLTextAreaElement {
+  const language = /[.-](uk|en|ru|fr|de|pl)$/.exec(name)?.[1] as keyof typeof LOCALE_NAMES
+  fireEvent.click(within(form).getByRole('tab', { name: new RegExp(`^${LOCALE_NAMES[language]}`) }))
+  return form.querySelector(`[name="${name}"]`) as HTMLInputElement & HTMLTextAreaElement
+}
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
 const mockAccess = jest.fn<Promise<OwnAccess>, []>()
@@ -97,12 +108,8 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Texts of the website')
     const landing = screen.getByRole('form', { name: 'Texts of the landing page' })
-    expect(within(landing).getByLabelText('English', { selector: '[name="Landing.how.title.en"]' })).toHaveValue(
-      'How it really works'
-    )
-    expect(within(landing).getByLabelText('Українська', { selector: '[name="Landing.how.title.uk"]' })).toHaveValue(
-      messages.uk.Landing.how.title
-    )
+    expect(fieldOf(landing, 'Landing.how.title.en')).toHaveValue('How it really works')
+    expect(fieldOf(landing, 'Landing.how.title.uk')).toHaveValue(messages.uk.Landing.how.title)
     expect(screen.getByRole('form', { name: 'Texts of the project’s page' })).toBeInTheDocument()
     expect(screen.getByRole('form', { name: 'Questions and answers' })).toBeInTheDocument()
     expect(screen.getByRole('form', { name: 'Testimonials' })).toBeInTheDocument()
@@ -120,14 +127,14 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     await show()
     const form = screen.getByRole('form', { name: 'Texts of the landing page' })
 
-    fireEvent.change(within(form).getByLabelText('English', { selector: '[name="Landing.how.title.en"]' }), {
+    fireEvent.change(fieldOf(form, 'Landing.how.title.en'), {
       target: { value: '  Changed  ' }
     })
-    fireEvent.change(within(form).getByLabelText('Українська', { selector: '[name="Landing.how.search.title.uk"]' }), {
+    fireEvent.change(fieldOf(form, 'Landing.how.search.title.uk'), {
       target: { value: 'Змінено' }
     })
     // A blank field is the shipped text
-    fireEvent.change(within(form).getByLabelText('English', { selector: '[name="Landing.how.search.title.en"]' }), {
+    fireEvent.change(fieldOf(form, 'Landing.how.search.title.en'), {
       target: { value: '   ' }
     })
     fireEvent.click(within(form).getByRole('button', { name: 'Save the texts' }))
@@ -146,7 +153,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     await show({ ...EMPTY, landing: { ...EMPTY.landing, texts: { 'Landing.how.title': { en: 'Mine', uk: 'Моє' } } } })
     const form = screen.getByRole('form', { name: 'Texts of the landing page' })
 
-    const field = within(form).getByLabelText('English', { selector: '[name="Landing.how.title.en"]' })
+    const field = fieldOf(form, 'Landing.how.title.en')
     const restore = within(field.closest('fieldset') as HTMLElement).getByRole('button', {
       name: 'Back to the shipped text'
     })
@@ -164,7 +171,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     })
     await show()
     const landing = screen.getByRole('form', { name: 'Texts of the landing page' })
-    fireEvent.change(within(landing).getByLabelText('English', { selector: '[name="Landing.how.title.en"]' }), {
+    fireEvent.change(fieldOf(landing, 'Landing.how.title.en'), {
       target: { value: 'x'.repeat(2001) }
     })
     fireEvent.click(within(landing).getByRole('button', { name: 'Save the texts' }))
@@ -172,7 +179,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     expect(asked).toHaveLength(0)
 
     const social = screen.getByRole('form', { name: 'Texts of the project’s page' })
-    fireEvent.change(within(social).getByLabelText('English', { selector: '[name="SocialProject.kicker.en"]' }), {
+    fireEvent.change(fieldOf(social, 'SocialProject.kicker.en'), {
       target: { value: 'A new kicker' }
     })
     fireEvent.click(within(social).getByRole('button', { name: 'Save the texts' }))
@@ -190,7 +197,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     expect(within(form).getAllByRole('group')).toHaveLength(5)
     expect(within(form).queryByRole('button', { name: 'Back to the shipped questions' })).not.toBeInTheDocument()
 
-    fireEvent.change(within(form).getByLabelText('Question, English', { selector: '[name="question-0-en"]' }), {
+    fireEvent.change(fieldOf(form, 'question-0-en'), {
       target: { value: 'What is it really?' }
     })
     fireEvent.click(within(form).getByRole('button', { name: 'Remove question 5' }))
@@ -279,7 +286,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
       ['text-0-uk', 'Добре'],
       ['text-0-en', 'Good']
     ] as const) {
-      fireEvent.change(form.querySelector(`[name="${name}"]`) as Element, { target: { value } })
+      fireEvent.change(fieldOf(form, name) as Element, { target: { value } })
     }
     fireEvent.change(form.querySelector('[name="photo-0"]') as Element, {
       target: { files: [new File(['x'], 'me.png', { type: 'image/png' })] }
@@ -348,7 +355,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     const form = screen.getByRole('form', { name: 'Questions and answers' })
 
     for (const name of ['question-0-uk', 'answer-0-uk', 'answer-0-en']) {
-      fireEvent.change(form.querySelector(`[name="${name}"]`) as Element, { target: { value: `New ${name}` } })
+      fireEvent.change(fieldOf(form, name) as Element, { target: { value: `New ${name}` } })
     }
     fireEvent.click(within(form).getByRole('button', { name: 'Move question 1 down' }))
     fireEvent.click(within(form).getByRole('button', { name: 'Save the questions' }))
@@ -373,7 +380,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     const toggles = (form: HTMLElement, expanded: boolean): HTMLElement[] =>
       within(form).queryAllByRole('button', { expanded })
     const answerOf = (form: HTMLElement, index: number): HTMLElement =>
-      form.querySelector(`[name="answer-${String(index)}-en"]`) as HTMLElement
+      fieldOf(form, `answer-${String(index)}-en`) as HTMLElement
 
     it('opens every page with all of them folded, named by the number and the question, and opens and folds each by its own button', async () => {
       const form = await questions(['First?', 'Second?', 'Third?'])
@@ -517,9 +524,9 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     const form = screen.getByRole('form', { name: 'Testimonials' })
 
     fireEvent.click(within(form).getByRole('button', { name: 'Move testimonial 2 up' }))
-    expect(form.querySelector<HTMLInputElement>('[name="name-0-en"]')?.value).toBe('C')
+    expect(fieldOf(form, 'name-0-en')?.value).toBe('C')
     fireEvent.click(within(form).getByRole('button', { name: 'Move testimonial 1 down' }))
-    expect(form.querySelector<HTMLInputElement>('[name="name-0-en"]')?.value).toBe('A')
+    expect(fieldOf(form, 'name-0-en')?.value).toBe('A')
 
     const { NotAnImage } = jest.requireMock<{ NotAnImage: new () => Error }>('../../src/lib/avatar/avatar-image')
     mockImage.mockRejectedValueOnce(new NotAnImage())
@@ -553,7 +560,7 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     const form = screen.getByRole('form', { name: 'Testimonials' })
 
     expect(within(form).getByText('Change the photo of testimonial 1')).toBeInTheDocument()
-    fireEvent.change(form.querySelector('[name="name-0-uk"]') as Element, { target: { value: 'Інша' } })
+    fireEvent.change(fieldOf(form, 'name-0-uk') as Element, { target: { value: 'Інша' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Save the testimonials' }))
 
     await waitFor(() => {
@@ -587,15 +594,18 @@ describe('the page of the words of the website in the admin area (task 14.10)', 
     })
     const form = screen.getByRole('form', { name: 'Texts of the landing page' })
 
-    expect(form.querySelector<HTMLTextAreaElement>('[name="Landing.how.title.uk"]')?.value).toBe('Тільки українською')
-    expect(form.querySelector<HTMLTextAreaElement>('[name="Landing.how.title.en"]')?.value).toBe(
-      messages.en.Landing.how.title
-    )
+    expect(fieldOf(form, 'Landing.how.title.uk')?.value).toBe('Тільки українською')
+    expect(fieldOf(form, 'Landing.how.title.en')?.value).toBe(messages.en.Landing.how.title)
   })
 
   it('sends nothing for a text whose field the editor does not hold', () => {
     const sections = [
-      { name: 'Landing.how', entries: [{ key: 'Landing.how.title', shipped: { uk: 'Як', en: 'How', ru: 'Как' } }] }
+      {
+        name: 'Landing.how',
+        entries: [
+          { key: 'Landing.how.title', shipped: { uk: 'Як', en: 'How', ru: 'Как', fr: 'How', de: 'How', pl: 'How' } }
+        ]
+      }
     ]
 
     expect(textsToSend(sections, {})).toEqual({})

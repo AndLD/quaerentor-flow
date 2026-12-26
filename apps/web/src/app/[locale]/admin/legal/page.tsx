@@ -4,7 +4,7 @@ import type { JSX } from 'react'
 import { LegalPanel } from '@/components/admin/legal/legal-panel'
 import { adminPageAt } from '@/lib/admin/pages'
 import { readLegalAdmin } from '@/lib/admin/read-admin'
-import { readLegalPage } from '@/lib/legal/read-legal'
+import { readLegalTextsInForce } from '@/lib/legal/read-legal'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
@@ -25,10 +25,7 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
   const timeZone = await adminTimeZone(locale)
   const legal = await readLegalAdmin()
   const inForce = await Promise.all(
-    LEGAL_DOCUMENTS.map(async (document) => {
-      const [uk, en] = await Promise.all([readLegalPage(document, 'uk'), readLegalPage(document, 'en')])
-      return { document, texts: { uk: uk.text, en: en.text } }
-    })
+    LEGAL_DOCUMENTS.map(async (document) => ({ document, texts: await readLegalTextsInForce(document) }))
   )
   return (
     <div className="mx-auto grid max-w-3xl gap-6">

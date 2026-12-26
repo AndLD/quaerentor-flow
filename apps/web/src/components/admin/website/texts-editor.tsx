@@ -1,6 +1,8 @@
 'use client'
 
 import {
+  ASKED_SITE_LANGUAGES,
+  type BotLanguage,
   saveSiteTextsSchema,
   SITE_LANGUAGES,
   type SiteLanguage,
@@ -13,7 +15,8 @@ import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { LOCALE_NAMES } from '@/i18n/locales'
+import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
+import { LanguageTabs, languageTabId } from '../language-tabs'
 import { useSiteSave } from './use-site-save'
 
 /** The name of a group among the editor's messages: no word of the content that an admin can hide, since every page carries these messages. */
@@ -34,7 +37,7 @@ export interface TextSection {
   readonly entries: readonly ShippedText[]
 }
 
-type Values = Readonly<Record<string, Readonly<Record<SiteLanguage, string>>>>
+type Values = Readonly<Record<string, Readonly<Partial<Record<SiteLanguage, string>>>>>
 
 /** What the fields hold: the text that was set, else the shipped one. */
 const valuesOf = (sections: readonly TextSection[], set: SiteTexts): Values =>
@@ -42,7 +45,9 @@ const valuesOf = (sections: readonly TextSection[], set: SiteTexts): Values =>
     sections.flatMap(({ entries }) =>
       entries.map(({ key, shipped }) => [
         key,
-        { uk: set[key]?.uk ?? shipped.uk, en: set[key]?.en ?? shipped.en, ru: set[key]?.ru ?? shipped.ru }
+        Object.fromEntries(
+          SITE_LANGUAGES.map((language) => [language, set[key]?.[language] ?? shipped[language]])
+        ) as Record<SiteLanguage, string>
       ])
     )
   )
@@ -82,10 +87,15 @@ export function TextsEditor({
   const { form, saved, edited } = useSiteSave(saveSiteTextsSchema, (api, body) =>
     api.PUT('/admin/site-content/texts/{scope}', { params: { path: { scope } }, body })
   )
+  const [active, setActive] = useState<BotLanguage>(LOCALES[0] ?? 'uk')
   const change = (key: string, locale: SiteLanguage, text: string): void => {
     edited()
-    setValues((before) => ({ ...before, [key]: { uk: '', en: '', ru: '', ...before[key], [locale]: text } }))
+    setValues((before) => ({ ...before, [key]: { ...before[key], [locale]: text } }))
   }
+  /** A language is empty when a text of it is blank: the shipped text then shows, never an empty place. */
+  const isEmpty = (language: BotLanguage): boolean =>
+    sections.some(({ entries }) => entries.some(({ key }) => (values[key]?.[language] ?? '').trim() === ''))
+  const panel = `texts-${scope}-panel`
   return (
     <form
       noValidate
@@ -100,41 +110,49 @@ export function TextsEditor({
       <h2 className="text-lg font-semibold">{t(`${GROUP[scope]}.title`)}</h2>
       <p className="text-muted-foreground">{t(`${GROUP[scope]}.lead`)}</p>
       <p className="text-sm text-muted-foreground">{t('hint')}</p>
-      {sections.map(({ name, entries }) => (
-        <details key={name} className="rounded-lg border px-4 py-3">
-          <summary className="min-h-6 cursor-pointer font-medium">{name}</summary>
-          <div className="grid gap-5 pt-4">
-            {entries.map(({ key, shipped }) => (
-              <fieldset key={key} className="grid gap-2">
-                <legend className="font-mono text-xs text-muted-foreground">{key}</legend>
-                {SITE_LANGUAGES.map((locale) => (
-                  <label key={locale} className="grid gap-1 text-sm">
-                    <span>{LOCALE_NAMES[locale]}</span>
+      <LanguageTabs
+        editor={panel}
+        languages={LOCALES}
+        active={active}
+        asked={ASKED_SITE_LANGUAGES}
+        isEmpty={isEmpty}
+        onSelect={setActive}
+      />
+      <div id={panel} role="tabpanel" aria-labelledby={languageTabId(panel, active)} className="grid gap-4">
+        {sections.map(({ name, entries }) => (
+          <details key={name} className="rounded-lg border px-4 py-3">
+            <summary className="min-h-6 cursor-pointer font-medium">{name}</summary>
+            <div className="grid gap-5 pt-4">
+              {entries.map(({ key, shipped }) => (
+                <fieldset key={key} className="grid gap-2">
+                  <legend className="font-mono text-xs text-muted-foreground">{key}</legend>
+                  <label className="grid gap-1 text-sm">
+                    <span>{LOCALE_NAMES[active]}</span>
                     <Textarea
-                      name={`${key}.${locale}`}
-                      value={values[key]?.[locale] ?? ''}
+                      name={`${key}.${active}`}
+                      value={values[key]?.[active] ?? ''}
                       onChange={(event) => {
-                        change(key, locale, event.target.value)
+                        change(key, active, event.target.value)
                       }}
                     />
                   </label>
-                ))}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="w-fit"
-                  onClick={() => {
-                    edited()
-                    setValues((before) => ({ ...before, [key]: shipped }))
-                  }}
-                >
-                  {t('restore')}
-                </Button>
-              </fieldset>
-            ))}
-          </div>
-        </details>
-      ))}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-fit"
+                    onClick={() => {
+                      edited()
+                      setValues((before) => ({ ...before, [key]: shipped }))
+                    }}
+                  >
+                    {t('restore')}
+                  </Button>
+                </fieldset>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
       {form.invalid.length > 0 && (
         <p role="alert" className="text-sm text-destructive">
           {t('invalid')}

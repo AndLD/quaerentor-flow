@@ -156,7 +156,17 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/deletions': [at('admin', '/admin/deletions')],
   'admin/emails': [at('admin', '/admin/emails')],
   'admin/maintenance': [at('admin', '/admin/maintenance')],
-  'admin/legal': [at('admin', '/admin/legal')],
+  'admin/legal': [
+    at('admin', '/admin/legal'),
+    // With the editor of a new version open on the last language tab (26.5): the tabs wrap and the fields of the language fit
+    at('admin', '/admin/legal', async (page) => {
+      await page
+        .getByRole('button', { name: /^(Write a new version|Написати нову версію)$/ })
+        .first()
+        .click()
+      await page.getByRole('tab').last().click()
+    })
+  ],
   'admin/bots-library': [
     at('admin', '/admin/bots-library'),
     // With a bot blocked for a long reason and another marked for the landing page (a place among the promoted would reorder the public library that the other specs read), with the form of a block open
@@ -180,7 +190,13 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     })
   ],
   'admin/library': [at('admin', '/admin/library')],
-  'admin/notices': [at('admin', '/admin/notices')],
+  'admin/notices': [
+    at('admin', '/admin/notices'),
+    // On the last language tab, which holds the optional text (26.5)
+    at('admin', '/admin/notices', async (page) => {
+      await page.getByRole('tab').last().click()
+    })
+  ],
   'admin/posts': [at('admin', '/admin/posts')],
   'admin/queues': [at('admin', '/admin/queues')],
   'admin/roles': [at('admin', '/admin/roles')],
@@ -204,6 +220,12 @@ const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
       const questions = page.getByTestId('questions')
       await questions.getByRole('button', { expanded: false }).first().click()
       await expect(questions.getByRole('button', { expanded: true })).toHaveCount(1)
+    }),
+    // With the last language tab of the questions open (26.5): the tabs wrap and the fields of that language fit
+    at('admin', '/admin/website', async (page) => {
+      const questions = page.getByTestId('questions')
+      await questions.getByRole('tab').last().click()
+      await questions.getByRole('button', { expanded: false }).first().click()
     })
   ],
   'admin/users/[userId]': [
