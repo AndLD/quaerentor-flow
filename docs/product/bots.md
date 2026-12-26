@@ -43,6 +43,14 @@ the template, the schedule, the retention period, the channels and the sources.
   bot, so that no source is ever in the bot without the version that made it, and no version takes the change of another. One action is one change: a save
   of the settings (a private feed and its mark go with it), a site added, taken away or marked, or all the sites that one run found. Two changes at the same
   moment are two versions, each with its own author; only their order is not known. A change that fails leaves neither its sources nor its version.
+  **The history of the versions** (I-204): a bot's page links to a table of its versions, the newest first and twenty to a page, each with its number, its day
+  and time, who made it (its user, an admin in the user's name, or the service by itself) and what it changed, told by the place of the settings. A version opens to
+  what each place was and is, and a version of the service names the sites it added or took away and the run that found each. The comparison is one function of the
+  contracts (`configurationChangesOf`), which the admin area's page and the bots library's list of differences read too. No value of a secret, a token or a key is
+  shown: a data request shows the names of its query, headers and body and never their values, and only the host of its address; the address of a feed or a site
+  shows its path but no credentials, query or fragment (a key typed into the path of a feed is the user's own and stays, as it does in the library); and a source its
+  user keeps private is marked so. A version from before the maker was kept (a version with no list of changes) says nothing of who made it or of its sites; the
+  name and the public page are told only as changed, since a version does not keep them; the settings that a test run took from a draft are no version.
   A run uses the configuration as it was when the run started, whatever is saved during it.
 - **Settings that this version of the service cannot read.** The service reads the settings it stored by its own rules. A field that a *newer*
   version saved and this one does not know (as after the service went back to the older version) is left out in reading and logged: the bot goes
@@ -147,7 +155,7 @@ The owner may **hand a bot over** to another user, who then owns it.
 
 ## Language
 
-- A bot writes its post in **Ukrainian, English or Russian**. A new bot takes its user's language, and the user may switch it. A bot in Russian
+- A bot writes its post in **Ukrainian, English or Russian**; French, German and Polish are being written and are offered to nobody until all their texts are there, the same list as the website's, so that a language the website offers is never one a bot refuses. A new bot takes its user's language, and the user may switch it. A bot in Russian
   reads the edition of Google News for Ukraine in Russian (`hl=ru`, `gl=UA`, `ceid=UA:ru`), and its first template says "Главное за {date}" and "Коротко:".
   Its language check is that of Ukrainian turned about: the letters only Ukrainian has (і, ї, є, ґ) are the sign, as ё, ы, э, ъ are for a bot in
   Ukrainian, whose check does not change. The notes on the language are for the check of a bot in Ukrainian or in Russian.

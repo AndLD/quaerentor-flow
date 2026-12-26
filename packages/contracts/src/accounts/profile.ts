@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BOT_LANGUAGE } from '../bots/configuration-terms.js'
+import { offeredLanguageSchema } from '../bots/languages.js'
 import { isTimeZone } from '../bots/bot-configuration.js'
 import { confirmationCodeSchema, emailSchema } from './fields.js'
 import { LONGEST_PASSWORD, newPasswordSchema } from './password.js'
@@ -25,7 +25,7 @@ export const updateAccountSchema = z
   .strictObject({
     /** An empty name clears it. */
     name: z.string().trim().max(LONGEST_NAME).optional(),
-    language: z.enum(BOT_LANGUAGE).optional(),
+    language: offeredLanguageSchema.optional(),
     timeZone: z.string().refine(isTimeZone, 'must be a time zone such as Europe/Kyiv').optional(),
     /** Finished or skipped, or `false` to start it again (task 12.10). */
     onboardingDone: z.boolean().optional(),

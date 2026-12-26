@@ -1,4 +1,4 @@
-import { BOT_LANGUAGE } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, offeredLanguages } from '@quaerentor/contracts'
 import { incomingOf, replyLanguageOf } from '../../src/service-bot/domain/incoming.js'
 import { type Reply, replyText } from '../../src/service-bot/domain/replies.js'
 import { type BotReply, botReplyText, chooseChannelKeyboard } from '../../src/telegram-bots/domain/replies.js'
@@ -30,8 +30,9 @@ describe('the language of the replies of the bots (I-91)', () => {
     expect(replyLanguageOf(code)).toBe(language)
   })
 
-  it('has the languages of the contracts, and no other', () => {
-    expect(Object.values(BOT_LANGUAGE).sort()).toEqual(['en', 'ru', 'uk'])
+  it('has the languages of the contracts, and no other, and offers three of the six to everyone (task 26.1)', () => {
+    expect(Object.values(BOT_LANGUAGE).sort()).toEqual(['de', 'en', 'fr', 'pl', 'ru', 'uk'])
+    expect(offeredLanguages()).toEqual(['uk', 'en', 'ru'])
   })
 
   it.each([

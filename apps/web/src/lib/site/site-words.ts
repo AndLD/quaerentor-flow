@@ -13,7 +13,13 @@ const KEPT_SECONDS = 60
 const ANSWER_MS = 2000
 
 /** No words set: every text, the questions and the testimonials are the shipped ones. */
-export const NO_WORDS: SiteWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [] }
+export const NO_WORDS: SiteWords = {
+  texts: {},
+  questions: null,
+  testimonials: null,
+  samplesHidden: [],
+  introVideos: []
+}
 
 /**
  * The words of the landing page that an admin set (task 14.10), kept by the server for a minute and ended at once by a save in the admin area.

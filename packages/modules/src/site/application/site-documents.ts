@@ -12,6 +12,11 @@ export interface SiteDocuments {
   all(): Promise<SiteDocumentRecord[]>
   /** Keeps a document over what was kept under its key. */
   save(record: SiteDocumentRecord): Promise<void>
+  /**
+   * Keeps a document over the one that holds `revision` in its own `revision` field, or as the document's first when `revision` is null; false
+   * when another save came first, so that two admins who save at once do not lose each other's change.
+   */
+  saveIfRevision(record: SiteDocumentRecord, revision: number | null): Promise<boolean>
   /** The emails of the admins by their ids, for those whose account is still there. */
   emailsOf(ids: readonly string[]): Promise<ReadonlyMap<string, string | null>>
 }
@@ -22,5 +27,6 @@ export const SITE_DOCUMENT = {
   SocialProjectTexts: 'texts:social-project',
   Questions: 'questions',
   Testimonials: 'testimonials',
-  Samples: 'samples'
+  Samples: 'samples',
+  IntroVideos: 'intro-videos'
 } as const

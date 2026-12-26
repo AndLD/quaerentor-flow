@@ -8,12 +8,19 @@ import { type Locale, localeOf } from '@/i18n/locales'
 import { Link } from '@/i18n/navigation'
 import { keepExample } from '@/lib/site/kept-example'
 import { SITE_PATH } from '@/lib/site/pages'
-import { SAMPLE_POSTS, type ExampleSubject } from '@/lib/site/sample-posts'
+import { samplePostOf, type ExampleSubject } from '@/lib/site/sample-posts'
 
 const neverChanges = (): (() => void) => () => undefined
 
 /** The day of a sample, written in the visitor's language; the day is a calendar date, so no time zone moves it. */
-const DATE_LOCALE: Readonly<Record<Locale, string>> = { uk: 'uk-UA', en: 'en-GB', ru: 'ru-RU' }
+const DATE_LOCALE: Readonly<Record<Locale, string>> = {
+  uk: 'uk-UA',
+  en: 'en-GB',
+  ru: 'ru-RU',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  pl: 'pl-PL'
+}
 
 const dayOf = (madeAt: string, locale: Locale): string =>
   new Intl.DateTimeFormat(DATE_LOCALE[locale], { dateStyle: 'long', timeZone: 'UTC' }).format(
@@ -33,7 +40,7 @@ export function ExamplePost({ subject, signUpOpen }: { subject: ExampleSubject; 
     () => true,
     () => false
   )
-  const sample = SAMPLE_POSTS[subject][locale]
+  const sample = samplePostOf(subject, locale)
   return (
     <figure className="grid gap-3" data-testid={`example-post-${subject}`}>
       <div className="grid min-w-0 gap-2 rounded-lg border bg-background p-3">

@@ -53,6 +53,8 @@ test.describe('a site with its address for the search engines', () => {
       )
     )
     expect(xml).toContain(`hreflang="en" href="${SEARCH_ORIGIN}/en/privacy"`)
+    // French, German and Polish are offered to nobody before task 26.7 (the build of the run is the build of production)
+    expect(xml).not.toMatch(/\/(fr|de|pl)(\/|"|<)/)
     for (const address of addresses) {
       expect(address.startsWith(`${SEARCH_ORIGIN}/`)).toBe(true)
       const page = await request.get(`${SUPPORT_SITE_URL}${address.slice(SEARCH_ORIGIN.length)}`)

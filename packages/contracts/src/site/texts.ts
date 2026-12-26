@@ -1,13 +1,11 @@
 import { z } from 'zod'
 import { API_PREFIX } from '../prefix.js'
+import { publicIntroVideoSchema } from './intro-videos.js'
 
 // The words of the website that an admin edits (task 14.10): the texts of the landing page and of the social project's page, the questions and
 // answers, and the testimonials, in both languages. What an admin has not set shows the texts the web app ships with; nothing here names them.
 
-/** The languages of the website, as the web app has them (record 0007). */
-export const SITE_LANGUAGES = ['uk', 'en', 'ru'] as const
-
-export type SiteLanguage = (typeof SITE_LANGUAGES)[number]
+export { SITE_LANGUAGES, type SiteLanguage } from './languages.js'
 
 /** The groups of texts: each is read and saved as a whole, and the social project's is told only to those who may open that page (task 14.14). */
 export const SITE_TEXT_SCOPE = { Landing: 'landing', SocialProject: 'social-project' } as const
@@ -127,7 +125,9 @@ export const siteWordsSchema = z.strictObject({
   texts: siteTextsSchema,
   questions: z.array(siteQuestionSchema).nullable(),
   testimonials: z.array(siteTestimonialSchema).nullable(),
-  samplesHidden: siteSamplesSchema.shape.hidden
+  samplesHidden: siteSamplesSchema.shape.hidden,
+  /** The intro videos of the landing page, each with the languages that show it (I-166); none for another group, and none from an API that has no videos yet. */
+  introVideos: z.array(publicIntroVideoSchema).default([])
 })
 
 /** When and by whom a part of the content was last changed; nothing for a part that no admin has set. */
