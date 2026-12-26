@@ -1,12 +1,13 @@
 import {
   FEED_STATE,
   type FeedState,
-  LIBRARY_KIND,
   LIBRARY_VISIBILITY,
   type LibraryKind,
   type LibraryTags,
   type LibraryVisibility
 } from '@quaerentor/kernel'
+
+export { normalizedAddress } from '@quaerentor/kernel'
 
 /** An entry of the shared library, with the number of bots that use it and of the users who chose it. */
 export interface LibraryEntry {
@@ -67,22 +68,4 @@ export function afterCheck(
   if (answered) return { feedState: FEED_STATE.Answering, failedChecks: 0 }
   const failedChecks = entry.failedChecks + 1
   return { feedState: failedChecks >= DEAD_AFTER_FAILED_CHECKS ? FEED_STATE.Dead : FEED_STATE.Answering, failedChecks }
-}
-
-/**
- * The form of an address that two entries of one source share: a feed's URL without its fragment, its host in lower case and without `www.`;
- * a feed must be HTTPS; a domain or an outlet's domain in lower case without `www.`, a scheme or a path. Nothing when it cannot be read.
- */
-export function normalizedAddress(kind: LibraryKind, address: string): string | undefined {
-  const text = address.trim()
-  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`
-  const url = URL.parse(withScheme)
-  if (url === null || !['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.')) return undefined
-  const host = url.hostname.toLowerCase().replace(/^www\./, '')
-  if (kind !== LIBRARY_KIND.Feed) return host
-  // A feed is read by the guarded requests of the runner, which go to HTTPS only (11.10)
-  if (url.protocol !== 'https:') return undefined
-  url.hash = ''
-  url.hostname = host
-  return url.href
 }
