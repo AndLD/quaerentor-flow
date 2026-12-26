@@ -10,6 +10,7 @@ import {
 import type { EmailLog } from './email-log.js'
 import type { EmailRecipients } from './email-recipients.js'
 import { renderEmail } from './email-render.js'
+import { emailLanguageOf } from './email-titles.js'
 import type { WhoWants } from './notification-choices.js'
 import type { UnsubscribeLinks } from './unsubscribe-links.js'
 
@@ -61,7 +62,7 @@ export class NotificationEmails {
     const token = this.links.tokenOf(userId, GROUP_OF[kind])
     // The page asks in the person's language; the one-click address needs none
     return {
-      page: this.links.pageUrl(token, language === 'uk' || language === 'ru' ? language : 'en'),
+      page: this.links.pageUrl(token, emailLanguageOf(language)),
       oneClick: this.links.oneClickUrl(token)
     }
   }

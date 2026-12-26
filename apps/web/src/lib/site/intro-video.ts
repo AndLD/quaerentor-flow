@@ -1,4 +1,4 @@
-import { siteVideoPathOf, type SiteWords } from '@quaerentor/contracts'
+import { SITE_LANGUAGES, siteVideoPathOf, type SiteWords } from '@quaerentor/contracts'
 import { LOCALE_NAMES, type Locale } from '@/i18n/locales'
 
 /** What the landing page's figure needs of the video that a language shows. */
@@ -13,9 +13,11 @@ export interface LandingVideo {
 
 /** The video that the page's language shows, or none: the figure shows its picture then. A language shows one video at most. */
 export function introVideoOf(videos: SiteWords['introVideos'], locale: Locale): LandingVideo | null {
-  const found = videos.find(({ languages }) => languages.includes(locale))
-  if (found === undefined) return null
-  const subtitles = found.subtitles[locale]
+  // A language whose texts are not written yet has no video: the languages that an admin may tick are the ones that the content has
+  const language = SITE_LANGUAGES.find((known) => known === locale)
+  const found = language === undefined ? undefined : videos.find(({ languages }) => languages.includes(language))
+  if (found === undefined || language === undefined) return null
+  const subtitles = found.subtitles[language]
   return {
     id: found.id,
     src: siteVideoPathOf(found.video),

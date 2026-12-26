@@ -8,7 +8,11 @@ export type ServiceLine = (typeof SERVICE_LINES)[number]
 export const SERVICE_TEXTS: Readonly<Record<BotLanguage, Readonly<Record<ServiceLine, string>>>> = {
   [BOT_LANGUAGE.Ukrainian]: { header: '📰 Головне за {date}', summary: '⚠️ Коротко:' },
   [BOT_LANGUAGE.English]: { header: '📰 Highlights of {date}', summary: '⚠️ In short:' },
-  [BOT_LANGUAGE.Russian]: { header: '📰 Главное за {date}', summary: '⚠️ Коротко:' }
+  [BOT_LANGUAGE.Russian]: { header: '📰 Главное за {date}', summary: '⚠️ Коротко:' },
+  // Task 26.6 reads the three below again with its pack of each language
+  [BOT_LANGUAGE.French]: { header: "📰 L'essentiel du {date}", summary: '⚠️ En bref :' },
+  [BOT_LANGUAGE.German]: { header: '📰 Das Wichtigste vom {date}', summary: '⚠️ Kurz gesagt:' },
+  [BOT_LANGUAGE.Polish]: { header: '📰 Najważniejsze z {date}', summary: '⚠️ W skrócie:' }
 }
 
 /**

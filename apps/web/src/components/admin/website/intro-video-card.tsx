@@ -2,7 +2,9 @@
 
 import {
   saveIntroVideoSchema,
+  SITE_LANGUAGES,
   siteVideoPathOf,
+  type SiteLanguage,
   type AdminIntroVideos,
   type IntroVideo,
   type SiteVideoFileKind
@@ -15,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { LOCALE_NAMES, LOCALES, type Locale } from '@/i18n/locales'
+import { LOCALE_NAMES } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -24,7 +26,7 @@ import { refreshSiteWords } from '@/lib/site/refresh-site-words'
 import { useObjectUrl } from './intro-video-add'
 import { useVideoUpload } from './use-video-upload'
 
-type Subtitles = Partial<Record<Locale, string>>
+type Subtitles = Partial<Record<SiteLanguage, string>>
 
 /** Whether a file of subtitles begins as WebVTT does, after a byte order mark if it has one. */
 function isWebVtt(file: File): Promise<boolean> {
@@ -66,9 +68,7 @@ export function IntroVideoCard({
   const [api] = useState(() => createApiClient())
   const upload = useVideoUpload()
   const [name, setName] = useState(video.name)
-  const [languages, setLanguages] = useState<readonly Locale[]>(
-    video.languages.filter((language): language is Locale => LOCALES.some((each) => each === language))
-  )
+  const [languages, setLanguages] = useState<readonly SiteLanguage[]>(video.languages)
   const [subtitles, setSubtitles] = useState<Subtitles>(video.subtitles)
   const [poster, setPoster] = useState(video.poster)
   const [posterBlob, setPosterBlob] = useState<Blob | null>(null)
@@ -80,7 +80,7 @@ export function IntroVideoCard({
   const [busy, setBusy] = useState(false)
   const preview = useObjectUrl(posterBlob)
 
-  const shownNow = (language: Locale): IntroVideo | null =>
+  const shownNow = (language: SiteLanguage): IntroVideo | null =>
     [video, ...others].find(({ languages: shown }) => shown.includes(language)) ?? null
   const takes = languages.flatMap((language) => {
     const holder = others.find(({ languages: shown }) => shown.includes(language))
@@ -117,7 +117,7 @@ export function IntroVideoCard({
     }
   }
 
-  async function chooseSubtitles(language: Locale, chosen: File | undefined): Promise<void> {
+  async function chooseSubtitles(language: SiteLanguage, chosen: File | undefined): Promise<void> {
     setProblem(null)
     if (chosen === undefined) return
     if (!(await isWebVtt(chosen))) {
@@ -191,7 +191,7 @@ export function IntroVideoCard({
     seconds: file.seconds,
     poster,
     subtitles: Object.fromEntries(Object.entries(subtitles)),
-    languages: LOCALES.filter((language) => languages.includes(language)),
+    languages: SITE_LANGUAGES.filter((language) => languages.includes(language)),
     revision
   }
   return (
@@ -239,7 +239,7 @@ export function IntroVideoCard({
 
         <fieldset className="grid min-w-0 gap-2">
           <legend className="text-sm font-medium">{t('shownIn')}</legend>
-          {LOCALES.map((language) => {
+          {SITE_LANGUAGES.map((language) => {
             const now = shownNow(language)
             return (
               <div key={language} className="flex flex-wrap items-center gap-2">
@@ -272,7 +272,7 @@ export function IntroVideoCard({
         </fieldset>
 
         <fieldset className="grid min-w-0 gap-2">
-          {LOCALES.map((language) => (
+          {SITE_LANGUAGES.map((language) => (
             <div key={language} className="flex flex-wrap items-end gap-3">
               <label className="grid min-w-0 max-w-full gap-1 text-sm">
                 <span>{t('subtitles', { language: LOCALE_NAMES[language] })}</span>

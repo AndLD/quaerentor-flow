@@ -3,7 +3,7 @@ import type { NoticeParams } from '@quaerentor/kernel'
 import type { EmailLanguage } from './email-titles.js'
 
 /** Why a guard of the service stopped a data request, in words, in each language of the emails (I-172): the website's bell has the same words. */
-const REASON_WORDS: Readonly<Record<EmailLanguage, Readonly<Record<DataRequestReason, string>>>> = {
+const WRITTEN_REASON_WORDS: Readonly<Record<'uk' | 'ru' | 'en', Readonly<Record<DataRequestReason, string>>>> = {
   uk: {
     [DATA_REQUEST_REASON.NotHttps]: 'адреса не HTTPS',
     [DATA_REQUEST_REASON.ForbiddenAddress]: 'адреса приватна або зарезервована',
@@ -36,12 +36,23 @@ const REASON_WORDS: Readonly<Record<EmailLanguage, Readonly<Record<DataRequestRe
   }
 }
 
+/** Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own reasons and put them in a const of their own; until then a language says them in English. */
+const REASON_WORDS: Readonly<Record<EmailLanguage, Readonly<Record<DataRequestReason, string>>>> = {
+  ...WRITTEN_REASON_WORDS,
+  fr: WRITTEN_REASON_WORDS.en,
+  // de
+  de: WRITTEN_REASON_WORDS.en,
+  // pl
+  pl: WRITTEN_REASON_WORDS.en
+}
+
 const isReason = (value: unknown): value is DataRequestReason =>
   Object.values(DATA_REQUEST_REASON).some((reason) => reason === value)
 
 /** The line that tells how many notices of a day the cap held back. */
 function moreWords(lang: EmailLanguage, count: number, day: string): string {
-  if (lang === 'en') {
+  if (lang !== 'uk' && lang !== 'ru') {
+    // English, and the languages that say it in English until their own words are written (tasks 26.2 to 26.4)
     return `${String(count)} more ${count === 1 ? 'domain was' : 'domains were'} blocked on ${day}`
   }
   if (lang === 'ru') {

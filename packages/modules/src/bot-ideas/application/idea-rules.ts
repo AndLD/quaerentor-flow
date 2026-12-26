@@ -7,6 +7,9 @@ export const ANSWER_KIND = { Bot: 'bot', Question: 'question', Refused: 'refused
 /** The language of a sentence in which no bot writes. */
 export const OTHER_LANGUAGE = 'other'
 
+/** The languages the model tells a sentence by: the three of today. Task 26.6 adds the others and says so in the rules below. */
+const SENTENCE_LANGUAGES = [BOT_LANGUAGE.Ukrainian, BOT_LANGUAGE.English, BOT_LANGUAGE.Russian] as const
+
 const REFUSED_KINDS = [
   TOPIC_REFUSAL_KIND.Sexual,
   TOPIC_REFUSAL_KIND.Sales,
@@ -19,7 +22,7 @@ const REFUSED_KINDS = [
 /** The model's answer to a sentence. Only these fields are read, so a sentence can set nothing else. */
 export const ideaAnswerSchema = z.object({
   kind: z.enum(ANSWER_KIND),
-  sentenceLanguage: z.enum([...Object.values(BOT_LANGUAGE), OTHER_LANGUAGE]),
+  sentenceLanguage: z.enum([...SENTENCE_LANGUAGES, OTHER_LANGUAGE]),
   /** For a refusal: its kind and the refused words. */
   refusal: z.object({ kind: z.enum(REFUSED_KINDS), topic: z.string() }).nullable(),
   /** For a question back: the question and examples of what to write. */
@@ -42,7 +45,10 @@ export type IdeaAnswer = z.infer<typeof ideaAnswerSchema>
 const LANGUAGE_NAMES: Readonly<Record<BotLanguage, string>> = {
   [BOT_LANGUAGE.Ukrainian]: 'Ukrainian',
   [BOT_LANGUAGE.English]: 'English',
-  [BOT_LANGUAGE.Russian]: 'Russian'
+  [BOT_LANGUAGE.Russian]: 'Russian',
+  [BOT_LANGUAGE.French]: 'French',
+  [BOT_LANGUAGE.German]: 'German',
+  [BOT_LANGUAGE.Polish]: 'Polish'
 }
 
 /** The rules of the proposal, for a bot of at most `maxTopics` topics whose posts are in `language`, the sentence's own where none is given. */

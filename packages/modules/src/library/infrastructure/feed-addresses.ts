@@ -27,7 +27,10 @@ const RUSSIAN_NAMES: Readonly<Record<string, readonly string[]>> = { ukr: ['rus'
 const SECTION: Readonly<Record<BotLanguage, { readonly path: string; readonly known: RegExp }>> = {
   [BOT_LANGUAGE.Ukrainian]: { path: '/uk', known: /^\/(?:uk|ua|ukr)(?:\/|$)/i },
   [BOT_LANGUAGE.English]: { path: '/en', known: /^\/(?:en|eng)(?:\/|$)/i },
-  [BOT_LANGUAGE.Russian]: { path: '/ru', known: /^\/(?:ru|rus)(?:\/|$)/i }
+  [BOT_LANGUAGE.Russian]: { path: '/ru', known: /^\/(?:ru|rus)(?:\/|$)/i },
+  [BOT_LANGUAGE.French]: { path: '/fr', known: /^\/(?:fr|fra)(?:\/|$)/i },
+  [BOT_LANGUAGE.German]: { path: '/de', known: /^\/(?:de|deu|ger)(?:\/|$)/i },
+  [BOT_LANGUAGE.Polish]: { path: '/pl', known: /^\/(?:pl|pol)(?:\/|$)/i }
 }
 
 /** The addresses a search asks: those the homepage names, then those only guessed. */

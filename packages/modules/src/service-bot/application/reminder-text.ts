@@ -2,7 +2,7 @@ import { LEFT, type Stop } from './setup-stop.js'
 import type { ReplyLanguage } from '../domain/incoming.js'
 
 /** What is left, in the words of the reminder: the guide's steps are named as the guide names them. */
-const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>>> = {
+const WRITTEN_LEFT: Readonly<Record<'uk' | 'en' | 'ru', Readonly<Record<string, string>>>> = {
   en: {
     [LEFT.Write]:
       'Your first bot is not made yet: write a sentence about what it should post, and it is made in a minute.',
@@ -52,22 +52,60 @@ const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>
 }
 
 /** What a step says that this list does not know: a step added to the guide, before its line is written. */
-const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
+const WRITTEN_ANY_STEP: Readonly<Record<'uk' | 'en' | 'ru', string>> = {
   en: 'Your bot is almost ready for real work: a step of the setup is waiting for you.',
   uk: 'Бот майже готовий до справжньої роботи: на вас чекає крок налаштування.',
   ru: 'Бот почти готов к настоящей работе: вас ждёт шаг настройки.'
 }
 
-const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
+const WRITTEN_GO_ON: Readonly<Record<'uk' | 'en' | 'ru', string>> = {
   en: 'Go on here:',
   uk: 'Продовжити тут:',
   ru: 'Продолжить здесь:'
 }
 
-const STOP: Readonly<Record<ReplyLanguage, string>> = {
+const WRITTEN_STOP: Readonly<Record<'uk' | 'en' | 'ru', string>> = {
   en: 'To stop: send /stop here to leave this chat, or switch this reminder off in your notification settings:',
   uk: 'Щоб зупинити: надішліть /stop, щоб вийти з цього чату, або вимкніть це нагадування в налаштуваннях сповіщень:',
   ru: 'Чтобы остановить: отправьте /stop, чтобы выйти из этого чата, или отключите это напоминание в настройках уведомлений:'
+}
+
+// Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line of the four tables below and put it in its own const; until then a language
+// says it in English
+const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>>> = {
+  ...WRITTEN_LEFT,
+  fr: WRITTEN_LEFT.en,
+  // de
+  de: WRITTEN_LEFT.en,
+  // pl
+  pl: WRITTEN_LEFT.en
+}
+
+const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
+  ...WRITTEN_ANY_STEP,
+  fr: WRITTEN_ANY_STEP.en,
+  // de
+  de: WRITTEN_ANY_STEP.en,
+  // pl
+  pl: WRITTEN_ANY_STEP.en
+}
+
+const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
+  ...WRITTEN_GO_ON,
+  fr: WRITTEN_GO_ON.en,
+  // de
+  de: WRITTEN_GO_ON.en,
+  // pl
+  pl: WRITTEN_GO_ON.en
+}
+
+const STOP: Readonly<Record<ReplyLanguage, string>> = {
+  ...WRITTEN_STOP,
+  fr: WRITTEN_STOP.en,
+  // de
+  de: WRITTEN_STOP.en,
+  // pl
+  pl: WRITTEN_STOP.en
 }
 
 export const NOTIFICATION_SETTINGS_PATH = '/app/settings/notifications'

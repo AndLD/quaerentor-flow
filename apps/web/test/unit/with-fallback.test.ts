@@ -1,0 +1,58 @@
+import { withFallback } from '../../src/i18n/with-fallback'
+import { docContent } from '../../src/lib/site/docs'
+import { legalContent } from '../../src/lib/legal/legal-content'
+import { inLanguage } from '../../src/lib/site/in-language'
+import { samplePostOf } from '../../src/lib/site/sample-posts'
+import { contentDescriptionOf, contentEntryOf, contentNameOf } from '../../src/lib/site/content-catalog'
+import { contentOf } from '../../src/lib/site/language-content'
+
+describe('the texts of a language that is still being translated (task 26.1)', () => {
+  const english = { Common: { yes: 'Yes', no: 'No' }, Other: { title: 'Title' } }
+
+  it('are its own where it wrote them and the fallback’s everywhere else, at any depth', () => {
+    expect(withFallback(english, { Common: { yes: 'Oui' } })).toEqual({
+      Common: { yes: 'Oui', no: 'No' },
+      Other: { title: 'Title' }
+    })
+  })
+
+  it('are the fallback’s when the language wrote none, and change nothing they were given', () => {
+    const own = { Common: { no: 'Non' } }
+
+    expect(withFallback(english, {})).toEqual(english)
+    expect(withFallback(english, own)).toEqual({ Common: { yes: 'Yes', no: 'Non' }, Other: { title: 'Title' } })
+    expect(english.Common.no).toBe('No')
+  })
+
+  it('are a whole text where the language wrote one the fallback has as a tree, or the other way', () => {
+    expect(withFallback({ a: { b: 'x' } }, { a: 'plain' } as never)).toEqual({ a: 'plain' })
+  })
+})
+
+describe('the content of a page in French, German or Polish before its task writes it (task 26.1)', () => {
+  it.each(['fr', 'de', 'pl'] as const)(
+    'is English in %s: the docs, the legal pages, the sample posts and the catalog',
+    (locale) => {
+      expect(contentOf(locale)).toEqual({ docs: {}, legal: {}, samples: {}, catalog: {} })
+      expect(docContent('criteria', locale)).toEqual(docContent('criteria', 'en'))
+      expect(legalContent('terms', locale)).toEqual(legalContent('terms', 'en'))
+      expect(samplePostOf('news', locale)).toEqual(samplePostOf('news', 'en'))
+      const entry = contentEntryOf('social-project')
+      expect(contentNameOf(entry, locale)).toBe(contentNameOf(entry, 'en'))
+      expect(contentDescriptionOf(entry, locale)).toBe(contentDescriptionOf(entry, 'en'))
+    }
+  )
+
+  it('is each written language’s own where it has files, and nothing is held for them here', () => {
+    expect(contentOf('uk')).toBeUndefined()
+    expect(contentNameOf(contentEntryOf('social-project'), 'uk')).not.toBe(
+      contentNameOf(contentEntryOf('social-project'), 'en')
+    )
+  })
+
+  it('shows a text that an admin wrote in no language of the reader’s as English, then Ukrainian', () => {
+    expect(inLanguage({ uk: 'Привіт', en: 'Hello' }, 'fr')).toBe('Hello')
+    expect(inLanguage({ uk: 'Привіт', en: '' }, 'pl')).toBe('Привіт')
+    expect(inLanguage({ uk: '', en: '' }, 'de')).toBe('')
+  })
+})

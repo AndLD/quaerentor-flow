@@ -1,4 +1,4 @@
-import { EMAIL_TEMPLATE, LEGAL_DOCUMENTS } from '@quaerentor/contracts'
+import { EMAIL_TEMPLATE, LEGAL_DOCUMENTS, textInLanguage } from '@quaerentor/contracts'
 import {
   GROUP_OF,
   NOTIFICATION_GROUP,
@@ -7,12 +7,12 @@ import {
   type NotificationKind
 } from '@quaerentor/kernel'
 import { dataRequestDetail } from './data-request-notice.js'
-import { type EmailLanguage, TITLES } from './email-titles.js'
+import { type EmailLanguage, emailLanguageOf, titleOf } from './email-titles.js'
 
 export const SERVICE_NAME = 'Quaerentor Flow'
 
-/** The words of the emails that are not a notification, and of what every email says around its event. */
-const WORDS = {
+/** The words of the emails that are not a notification, and of what every email says around its event, in the languages written so far. */
+const WRITTEN = {
   uk: {
     approval: 'Вас впустили в сервіс',
     approvalBody: 'Адмін підтвердив ваш обліковий запис. Тепер можна увійти.',
@@ -72,12 +72,25 @@ const WORDS = {
     stillWaits: 'Пост всё ещё ждёт вашей проверки: опубликуйте его или отклоните.',
     stillWaitsTitle: 'Пост всё ещё ждёт вашей проверки'
   }
-} as const
+}
 
-/** The text of an admin's or a legal event in a language: the Russian one is optional, and falls back to the Ukrainian one. */
+/**
+ * The words of every language of the emails. Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own and put them in a const of their own;
+ * until then a language says them in English.
+ */
+const WORDS: Readonly<Record<EmailLanguage, (typeof WRITTEN)['en']>> = {
+  ...WRITTEN,
+  fr: WRITTEN.en,
+  // de
+  de: WRITTEN.en,
+  // pl
+  pl: WRITTEN.en
+}
+
+/** The text of an admin's or a legal event in a language, in the one order of the service for a language with none (the contracts' `textInLanguage`). */
 function textIn(params: NoticeParams, lang: EmailLanguage): string | number | undefined {
   const text: Readonly<Record<string, string | number | undefined>> = params
-  return lang === 'ru' ? (text['ru'] ?? text['uk']) : text[lang]
+  return textInLanguage(text, lang)
 }
 
 /** What a post that waits says of its wait: how long, that it has no end, or that it still waits. */
@@ -147,13 +160,13 @@ function utcText(value: string | number | undefined, lang: EmailLanguage): strin
 
 const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => `&#${String(char.codePointAt(0))};`)
 
-/** The email of an event, in the language of its user (the website's: uk, en or ru): a subject, a short body and the ways on from it. */
+/** The email of an event, in the language of its user (the website's): a subject, a short body and the ways on from it. */
 export function renderEmail({ template, params, language, siteUrl, unsubscribeUrl }: RenderInput): RenderedEmail {
-  const lang: EmailLanguage = language === 'uk' || language === 'ru' ? language : 'en'
+  const lang = emailLanguageOf(language)
   const words = WORDS[lang]
   const approval = template === EMAIL_TEMPLATE.Approval
   const reminder = template === NOTIFICATION_KIND.PostAwaitsReview && params['reminder'] === 'true'
-  const title = approval ? words.approval : reminder ? words.stillWaitsTitle : TITLES[template][lang]
+  const title = approval ? words.approval : reminder ? words.stillWaitsTitle : titleOf(template, lang)
   // The notice of an admin is its text in the person's language; every other event names what it is about
   const detail = [
     ...(template === NOTIFICATION_KIND.AdminNotice
