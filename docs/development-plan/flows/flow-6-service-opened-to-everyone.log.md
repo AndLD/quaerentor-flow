@@ -2900,3 +2900,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-26 11:32 — decision D0: I-166 starts with row 40
 - **By the owner, on 2026-12-26:** "Wait for row 40", after its way was explained to them. Its session stays held until then
+
+### 2026-12-26 11:34 — decision D0: rows 38 and 40 are united; I-166 starts now
+- **By the owner, on 2026-12-26,** who asked whether I-166 and I-214 may go to the current row; it takes the place of their "Wait for row 40" of the entry before. Neither needs anything of row 39, and no area is shared. The words of I-166 are then there before the translations of row 39 start
+- **The cost:** row 39 waits for the slowest of the four. The map has 43 rows; 26.7 follows row 39
+- **Gate:** GO, 1 of 1 fits. **Usage before:** 5-hour 50% (resets 2026-12-26T10:30:00Z) · weekly 44% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 11:34 — step 10d started
+- **Unit:** I-166
+- **Executor:** session · **Worker:** `local_39dee505-fd57-4888-8a41-f457c098bbfa` (f6-r40-i-166) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
