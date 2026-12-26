@@ -3084,3 +3084,25 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 18:02 — decision D2: I-218 joins `0.2.9` (step 10d, row 39)
 - **By the owner, on 2026-12-26:** "Add it to 0.2.9", after the finding of I-216's review was told to them: an old version shows an admin the address of a feed that was made private later and then removed
 - **Choice of the orchestrator:** a source is private in the whole history when any version kept it private, one made public again too; 1 SP; in row 39, not started, for the next orchestrator as I-217 is. The step holds 55 SP
+
+### 2026-12-26 19:38 — step 10d ended: partial
+- **Unit:** 26.4
+- **Status:** done, #756 (31b085f9), its tree equal to its branch, 18 checks green. The language stays hidden
+- **Left open:** the 360 px pass of `phone-width.spec.ts` has no Polish yet, and the line `LANGUAGES_IN_PREVIEW` of the lambda still names `pl` (harmless); both for 26.7
+- **Not verified:** no person has read the translation; no email or reply was sent for real; the emails of the codes reach AWS with 16.7
+
+### 2026-12-26 19:38 — step 10d ended: partial
+- **Unit:** 26.2
+- **Status:** done, #759 (8e283acf), its tree equal to its branch, 18 checks green. The language stays hidden
+- **Left open:** the parity test takes a one-word Latin branch of a `select` for a placeholder, so French words it around; the fix of the test is for 26.7
+- **Not verified:** no person has read the translation; no email or reply was sent for real; the emails of the codes reach AWS with 16.7
+
+### 2026-12-26 19:38 — step 10d ended: partial
+- **Unit:** 26.3
+- **Status:** done, #757 (0d31db40), its tree equal to its branch, 18 checks green. The language stays hidden
+- **Left open:** German on the desktop width was not looked at, and its 360 px pass was run by a copy of the spec that is not committed; for 26.7
+- **Not verified:** no person has read the translation; no email or reply was sent for real; the emails of the codes reach AWS with 16.7
+
+### 2026-12-26 19:38 — decision D0: the three translations are recorded; no worker of account 1 runs
+- **State:** of row 39 only I-217 and I-218 are left, not started, for the next orchestrator; then 26.7 and 10e. This session starts nothing more and ends here, as the stop of 17:34 says
+- **Usage:** 5-hour 73% (resets 2026-12-26T19:50:00Z) · weekly 97% (resets 2026-12-29T07:00:00Z), of account 1; row 39 (16 SP) took 72% and 9% with the orchestrator's own use
