@@ -36,12 +36,24 @@ const WRITTEN_REASON_WORDS: Readonly<Record<'uk' | 'ru' | 'en', Readonly<Record<
   }
 }
 
+/** Why a data request was stopped, in German (task 26.3): the website's bell has the same words. */
+const GERMAN_REASON_WORDS: Readonly<Record<DataRequestReason, string>> = {
+  [DATA_REQUEST_REASON.NotHttps]: 'die Adresse ist nicht HTTPS',
+  [DATA_REQUEST_REASON.ForbiddenAddress]: 'die Adresse ist privat oder reserviert',
+  [DATA_REQUEST_REASON.BlockedDomain]: 'die Domain ist gesperrt',
+  [DATA_REQUEST_REASON.Timeout]: 'dauerte länger als 10 Sekunden',
+  [DATA_REQUEST_REASON.TooLarge]: 'die Antwort ist zu groß',
+  [DATA_REQUEST_REASON.TooManyRedirects]: 'zu viele Weiterleitungen',
+  [DATA_REQUEST_REASON.Status]: 'mit einem Fehler geantwortet',
+  [DATA_REQUEST_REASON.NoAnswer]: 'keine brauchbare Antwort'
+}
+
 /** Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own reasons and put them in a const of their own; until then a language says them in English. */
 const REASON_WORDS: Readonly<Record<EmailLanguage, Readonly<Record<DataRequestReason, string>>>> = {
   ...WRITTEN_REASON_WORDS,
   fr: WRITTEN_REASON_WORDS.en,
   // de
-  de: WRITTEN_REASON_WORDS.en,
+  de: GERMAN_REASON_WORDS,
   // pl
   pl: WRITTEN_REASON_WORDS.en
 }
@@ -51,6 +63,8 @@ const isReason = (value: unknown): value is DataRequestReason =>
 
 /** The line that tells how many notices of a day the cap held back. */
 function moreWords(lang: EmailLanguage, count: number, day: string): string {
+  if (lang === 'de')
+    return `${String(count)} weitere ${count === 1 ? 'Domain wurde' : 'Domains wurden'} am ${day} gesperrt`
   if (lang !== 'uk' && lang !== 'ru') {
     // English, and the languages that say it in English until their own words are written (tasks 26.2 to 26.4)
     return `${String(count)} more ${count === 1 ? 'domain was' : 'domains were'} blocked on ${day}`

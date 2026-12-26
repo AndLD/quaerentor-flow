@@ -52,12 +52,22 @@ const WRITTEN = {
   }
 } as const
 
+/** The notice in German (task 26.3). */
+const GERMAN_WORDS: (typeof WRITTEN)['en'] = {
+  awaits: (bot: string, until: string, link: string): string =>
+    `Ein Beitrag von „${bot}“ wartet bis ${until} auf Ihre Prüfung. Öffnen Sie ihn, um ihn zu lesen, zu ändern, zu veröffentlichen oder zu verwerfen: ${link}`,
+  awaitsNoEnd: (bot: string, link: string): string =>
+    `Ein Beitrag von „${bot}“ wartet auf Ihre Prüfung, so lange es dauert. Öffnen Sie ihn, um ihn zu lesen, zu ändern, zu veröffentlichen oder zu verwerfen: ${link}`,
+  stillWaits: (bot: string, link: string): string =>
+    `Ein Beitrag von „${bot}“ wartet noch auf Ihre Prüfung. Öffnen Sie ihn, um ihn zu veröffentlichen oder zu verwerfen: ${link}`
+}
+
 // Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line below and put it in its own const; until then a language says it in English
 const WORDS: Readonly<Record<ReplyLanguage, (typeof WRITTEN)['en']>> = {
   ...WRITTEN,
   fr: WRITTEN.en,
   // de
-  de: WRITTEN.en,
+  de: GERMAN_WORDS,
   // pl
   pl: WRITTEN.en
 }

@@ -11,6 +11,15 @@ const ENGLISH: Readonly<Record<BotReply, string>> = {
   problem: 'The channel could not be connected. Go back to the website: it says why.'
 }
 
+/** What a user's Telegram bot says in German (task 26.3). */
+const GERMAN: Readonly<Record<BotReply, string>> = {
+  choose: 'Drücken Sie den Button unten und wählen Sie Ihren Kanal oder erstellen Sie dort einen neuen.',
+  connected: 'Fertig: Der Kanal ist verbunden. Gehen Sie zurück zur Website.',
+  shared:
+    'In diesen Kanal veröffentlicht schon ein anderer Ihrer Bots. Gehen Sie zurück zur Website, um das zu bestätigen oder einen anderen zu wählen.',
+  problem: 'Der Kanal konnte nicht verbunden werden. Gehen Sie zurück zur Website: Dort steht, warum.'
+}
+
 const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<BotReply, string>>>> = {
   en: ENGLISH,
   ru: {
@@ -28,7 +37,7 @@ const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<BotReply, string>>
   // The three below are English until task 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their line
   fr: ENGLISH,
   // de
-  de: ENGLISH,
+  de: GERMAN,
   // pl
   pl: ENGLISH
 }
@@ -40,7 +49,7 @@ const BUTTON: Readonly<Record<ReplyLanguage, string>> = {
   // English until 26.2 (fr), 26.3 (de) and 26.4 (pl)
   fr: 'Choose or create a channel',
   // de
-  de: 'Choose or create a channel',
+  de: 'Kanal wählen oder erstellen',
   // pl
   pl: 'Choose or create a channel'
 }

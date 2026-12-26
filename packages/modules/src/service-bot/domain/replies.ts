@@ -44,12 +44,28 @@ const WRITTEN = {
   }
 } as const
 
+/** What the service's Telegram bot says in German (task 26.3). */
+const GERMAN_REPLIES: Readonly<Record<Reply, string>> = {
+  joined:
+    'Fertig: Dieser Chat ist mit Ihrem Konto bei Quaerentor Flow verbunden. Senden Sie /stop, um ihn zu verlassen.',
+  moved:
+    'Fertig: Dieser Chat hat das andere Konto verlassen und ist mit dem Konto dieses Links verbunden. Wenn Sie das nicht veranlasst haben, senden Sie /stop.',
+  taken:
+    'Dieser Chat ist mit einem anderen Konto verbunden. Um ihn in das Konto zu verschieben, das Sie gerade verwenden, bestätigen Sie es auf der Website. Wenn Ihnen jemand anderes diesen Link gegeben hat, tun Sie nichts.',
+  ended: 'Dieser Link ist abgelaufen oder wurde schon verwendet. Holen Sie sich auf der Website einen neuen.',
+  stopped: 'Dieser Chat ist verlassen: Hierher wird nichts mehr gesendet.',
+  notJoined: 'Dieser Chat ist mit keinem Konto verbunden.',
+  other: 'Ich sende hier nur Ihre Beiträge. Alles andere finden Sie auf der Website.',
+  botMade:
+    'Fertig: @{bot} ist bereit, und sein Token ist sicher gespeichert. Gehen Sie zurück zur Website, um ihn mit Ihrem Kanal zu verbinden.'
+}
+
 // Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line below and put it in its own const; until then a language says it in English
 const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<Reply, string>>>> = {
   ...WRITTEN,
   fr: WRITTEN.en,
   // de
-  de: WRITTEN.en,
+  de: GERMAN_REPLIES,
   // pl
   pl: WRITTEN.en
 }

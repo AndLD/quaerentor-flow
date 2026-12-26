@@ -70,13 +70,38 @@ const WRITTEN_STOP: Readonly<Record<'uk' | 'en' | 'ru', string>> = {
   ru: 'Чтобы остановить: отправьте /stop, чтобы выйти из этого чата, или отключите это напоминание в настройках уведомлений:'
 }
 
+/** The reminder in German (task 26.3): what is left, a step the list does not know, where to go on, and how to stop. */
+const GERMAN_LEFT: Readonly<Record<string, string>> = {
+  [LEFT.Write]:
+    'Ihr erster Bot ist noch nicht erstellt: Schreiben Sie einen Satz darüber, was er veröffentlichen soll, und in einer Minute ist er erstellt.',
+  [LEFT.StartTest]:
+    'Ihr Bot ist erstellt, und sein Testlauf wartet: Er dauert eine Minute, und Sie sehen einen echten Beitrag.',
+  [LEFT.SeePost]:
+    'Ihr Testlauf wurde gestartet, und der Beitrag, den er geschrieben hat, wartet darauf, dass Sie ihn sehen.',
+  [LEFT.Choose]:
+    'Sie haben Ihren ersten Beitrag gesehen. Ändern Sie den Bot und versuchen Sie es erneut oder bereiten Sie ihn für die echte Arbeit vor.',
+  [LEFT.Where]:
+    'Sie haben die echte Arbeit gewählt: Sagen Sie, wohin die Beiträge gehen sollen, hierher in diesen Chat oder in einen eigenen Kanal.',
+  key: 'Ihr Bot ist fast bereit für die echte Arbeit: Er braucht Ihren Gemini-Schlüssel.',
+  digest: 'Ihr Bot ist fast bereit für die echte Arbeit: Schalten Sie seinen Digest in diesen Chat ein.',
+  'telegram-bot':
+    'Ihr Bot ist fast bereit für die echte Arbeit: Für Ihren Kanal braucht er einen eigenen Telegram-Bot.',
+  channel: 'Ihr Bot ist fast bereit für die echte Arbeit: Verbinden Sie ihn mit Ihrem Kanal.',
+  post: 'Ihr Bot ist fast bereit für die echte Arbeit: Senden Sie seinen ersten Beitrag in Ihren Kanal.',
+  schedule: 'Ihr Bot ist fast bereit für die echte Arbeit: Wählen Sie seinen Zeitplan und schalten Sie ihn ein.'
+}
+const GERMAN_ANY_STEP = 'Ihr Bot ist fast bereit für die echte Arbeit: Ein Schritt der Einrichtung wartet auf Sie.'
+const GERMAN_GO_ON = 'Hier weitermachen:'
+const GERMAN_STOP =
+  'Zum Beenden: Senden Sie /stop, um diesen Chat zu verlassen, oder schalten Sie diese Erinnerung in Ihren Benachrichtigungseinstellungen aus:'
+
 // Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line of the four tables below and put it in its own const; until then a language
 // says it in English
 const LEFT_TEXT: Readonly<Record<ReplyLanguage, Readonly<Record<string, string>>>> = {
   ...WRITTEN_LEFT,
   fr: WRITTEN_LEFT.en,
   // de
-  de: WRITTEN_LEFT.en,
+  de: GERMAN_LEFT,
   // pl
   pl: WRITTEN_LEFT.en
 }
@@ -85,7 +110,7 @@ const ANY_STEP: Readonly<Record<ReplyLanguage, string>> = {
   ...WRITTEN_ANY_STEP,
   fr: WRITTEN_ANY_STEP.en,
   // de
-  de: WRITTEN_ANY_STEP.en,
+  de: GERMAN_ANY_STEP,
   // pl
   pl: WRITTEN_ANY_STEP.en
 }
@@ -94,7 +119,7 @@ const GO_ON: Readonly<Record<ReplyLanguage, string>> = {
   ...WRITTEN_GO_ON,
   fr: WRITTEN_GO_ON.en,
   // de
-  de: WRITTEN_GO_ON.en,
+  de: GERMAN_GO_ON,
   // pl
   pl: WRITTEN_GO_ON.en
 }
@@ -103,7 +128,7 @@ const STOP: Readonly<Record<ReplyLanguage, string>> = {
   ...WRITTEN_STOP,
   fr: WRITTEN_STOP.en,
   // de
-  de: WRITTEN_STOP.en,
+  de: GERMAN_STOP,
   // pl
   pl: WRITTEN_STOP.en
 }

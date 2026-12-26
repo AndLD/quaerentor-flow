@@ -57,8 +57,18 @@ export function loadEmojiGroups(locale: Locale): Promise<readonly EmojiGroup[]> 
   return request
 }
 
-/** Lower case, with the Russian "ё" as "е", so that a search finds a word however it is typed. */
-const plain = (text: string): string => text.toLocaleLowerCase().replaceAll('ё', 'е')
+/**
+ * Lower case, with the Russian "ё" as "е", the German "ß" as "ss" and the accents and umlauts of the Latin languages (é, ä, ö, ü, ...) taken off, so that a
+ * search finds a word however it is typed: "frohlich" finds "fröhlich", and "gruss" finds "Gruß". The marks of a Cyrillic letter ("й", "ї") stay.
+ */
+const plain = (text: string): string =>
+  text
+    .toLocaleLowerCase()
+    .replaceAll('ё', 'е')
+    .replaceAll('ß', 'ss')
+    .normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{Mn}+/gu, '$1')
+    .normalize('NFC')
 
 /** The emoji whose name or search words hold every word of the query, or that is the query itself (a pasted emoji). The first `MAX_FOUND`. */
 export function searchEmoji(groups: readonly EmojiGroup[], query: string): readonly EmojiEntry[] {
