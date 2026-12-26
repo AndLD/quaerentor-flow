@@ -97,7 +97,8 @@ function libraryOf(
     reviewBot: () => Promise.resolve(null),
     publicTagKeys: () => Promise.resolve([]),
     ownerOf: () => Promise.resolve(null),
-    changedByHandSince: () => Promise.resolve(false)
+    changedByHandSince: () => Promise.resolve(false),
+    claimChangeNotice: () => Promise.resolve(false)
   }
   const counts = { of: () => Promise.resolve(new Map()) }
   return {
@@ -238,7 +239,8 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
       reviewBot: () => Promise.resolve(null),
       publicTagKeys: () => Promise.resolve([]),
       ownerOf: () => Promise.resolve(null),
-      changedByHandSince: () => Promise.resolve(false)
+      changedByHandSince: () => Promise.resolve(false),
+      claimChangeNotice: () => Promise.resolve(false)
     } satisfies BotsLibraryStore
     const library = new BotsLibrary(
       store,
@@ -448,7 +450,8 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       reviewBot: () => Promise.resolve(null),
       publicTagKeys: () => Promise.resolve(keys),
       ownerOf: () => Promise.resolve(null),
-      changedByHandSince: () => Promise.resolve(false)
+      changedByHandSince: () => Promise.resolve(false),
+      claimChangeNotice: () => Promise.resolve(false)
     }
     const suggesting = new BotsLibrary(
       store,
@@ -496,7 +499,8 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
       reviewBot: () => Promise.resolve(null),
       publicTagKeys: () => Promise.resolve([]),
       ownerOf: () => Promise.resolve(null),
-      changedByHandSince: () => Promise.resolve(false)
+      changedByHandSince: () => Promise.resolve(false),
+      claimChangeNotice: () => Promise.resolve(false)
     }
     const library = new BotsLibrary(
       store,

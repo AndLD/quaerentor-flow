@@ -346,7 +346,7 @@
       "copies": "Copies made",
       "copiers": "People who copied",
       "waiting": "Waiting for a review",
-      "changed": "Approved, changed since"
+      "changed": "Changed since looked at"
     },
     "search": "Search",
     "searching": "Searching…",
@@ -360,7 +360,7 @@
       "promoted": "Promoted",
       "landing": "Marked for the landing page",
       "waiting": "Waiting for a review",
-      "changed": "Approved and changed since"
+      "changed": "Changed since an admin looked at it"
     },
     "sortLabel": "Order",
     "sort": {
@@ -487,7 +487,7 @@
         "ruleGone": "The rule was taken out meanwhile."
       },
       "reason": "Reason: {reason}",
-      "changed": "Changed since it was approved: look again, and block it if it should not be public.",
+      "changed": "Its user changed it after an admin approved it, gave it a place or looked at it: look again, and take the place away or block it if the change is a bad one.",
       "first": "Review the first publishing",
       "updates": "Review the updates",
       "waiting": {
@@ -3495,7 +3495,8 @@
         "service_key_near_cap": "A key of the service is near its cap",
         "service_key_spent": "A key of the service has used its cap",
         "alarm_ended": "An alarm of the service has ended",
-        "bot_awaits_library_review": "A bot waits for your review before the bots library"
+        "bot_awaits_library_review": "A bot waits for your review before the bots library",
+        "placed_bot_changed": "A bot that you promoted or put on the landing page was changed"
       }
     },
     "ended": {
@@ -3512,6 +3513,7 @@
     "settingsLink": "Notification settings",
     "openChannels": "Open the bot’s channels",
     "openBotPage": "Open the bot’s public page",
+    "openAdminBot": "Open the bot in the admin’s bots library",
     "openLanding": "Open the landing page",
     "waitsUntil": "Waits until {until}",
     "stillWaits": "Still waits for your review",

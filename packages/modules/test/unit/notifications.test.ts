@@ -166,6 +166,8 @@ describe('the notifications', () => {
     expect(asked).toEqual([PERMISSION.WaitlistApprove])
     expect(repository.kept.map(({ userId }) => userId)).toEqual([ann.id, bob.id])
     expect(permissionFor(NOTIFICATION_KIND.ServiceDown)).toBe(PERMISSION.DashboardView)
+    // A changed bot of the places is for the admins who manage the bots library (I-208)
+    expect(permissionFor(NOTIFICATION_KIND.PlacedBotChanged)).toBe(PERMISSION.BotsLibraryManage)
   })
 
   it('tells the admins in the bell that an alarm has ended, as those who were told of it, and only when it went on', async () => {

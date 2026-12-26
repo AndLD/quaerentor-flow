@@ -280,6 +280,14 @@ export class BotsLibrary {
         key: `${NOTIFICATION_KIND.BotAwaitsLibraryReview}:${botId}:${at.toISOString()}`
       })
     }
+    // A bot that an admin gave a place, and whose public snapshot its user has just replaced, is told to the admins once, until one of them looks again (I-208)
+    if (asking?.place === SNAPSHOT_STATUS.Public && (await this.store.claimChangeNotice(botId, at))) {
+      await this.notifier.tellAdmins({
+        kind: NOTIFICATION_KIND.PlacedBotChanged,
+        params: { botId, botName: bot.name },
+        key: `${NOTIFICATION_KIND.PlacedBotChanged}:${botId}:${at.toISOString()}`
+      })
+    }
     // Switching the checkbox on while only automatic changes wait updates the snapshot at once (I-203); with a change by hand waiting it changes nothing
     if (change.autoUpdate === true) await this.automatic.follow(botId)
     return this.profileOf(userId, botId)

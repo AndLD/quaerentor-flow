@@ -56,6 +56,15 @@ const listedWhere: Prisma.BotProfileWhereInput = {
   ]
 }
 
+/** Whether a bot is among the promoted or on the landing page. */
+const hasPlace = ({
+  promotedOrder,
+  landingOrder
+}: {
+  promotedOrder: number | null
+  landingOrder: number | null
+}): boolean => promotedOrder !== null || landingOrder !== null
+
 /** A state that this version does not know keeps the bot out of sight, as a review that has not approved it (as the library's store reads it). */
 const reviewOf = (review: string): BotReviewState =>
   Object.values(BOT_REVIEW_STATE).find((known) => known === review) ?? BOT_REVIEW_STATE.Waiting
@@ -64,24 +73,35 @@ const basisOf = (basis: string | null): ReviewBasis | null =>
   Object.values(REVIEW_BASIS).find((known) => known === basis) ?? null
 
 /**
- * The approved bots whose snapshot was updated since an admin approved or looked at them again, with no review, so that no update waits (I-199). The
- * bot's own saves move nothing: only an update does.
+ * The bots whose public snapshot was made by an update after an admin last looked at the bot, with no review, so that no update waits (I-199, I-208): the
+ * approved ones, and those that have a place among the promoted or on the landing page, whatever their review. The bot's own saves move nothing: only an
+ * update does, and an automatic one moves the day of the look along when nothing is marked. A bot with a place that is not approved is marked only while it is
+ * public, by the one rule of the library.
  */
-const changedIds = (database: Database): Promise<string[]> =>
-  database
-    .$queryRaw<{ id: string }[]>(
-      Prisma.sql`
-        select p.bot_id::text as id
-        from bot_profiles p
-        join bots b on b.id = p.bot_id
-        where p.review = ${BOT_REVIEW_STATE.Approved}
-          and p.published
-          and p.reviewed_at is not null
-          and b.deleted_at is null
-          and exists (select 1 from bot_snapshots s where s.bot_id = p.bot_id and s.status = ${SNAPSHOT_STATUS.Public} and s.made_at > p.reviewed_at)
-          and not exists (select 1 from bot_snapshots w where w.bot_id = p.bot_id and w.status = ${SNAPSHOT_STATUS.Waiting})`
-    )
-    .then((rows) => rows.map(({ id }) => id))
+const changedIds = async (database: Database): Promise<string[]> => {
+  const rows = await database.$queryRaw<{ id: string; approved: boolean }[]>(
+    Prisma.sql`
+      select p.bot_id::text as id, p.review = ${BOT_REVIEW_STATE.Approved} as approved
+      from bot_profiles p
+      join bots b on b.id = p.bot_id
+      where p.published
+        and p.looked_at is not null
+        and b.deleted_at is null
+        and (p.review = ${BOT_REVIEW_STATE.Approved} or p.promoted_order is not null or p.landing_order is not null)
+        and exists (select 1 from bot_snapshots s where s.bot_id = p.bot_id and s.status = ${SNAPSHOT_STATUS.Public} and s.made_at > p.looked_at)
+        and not exists (select 1 from bot_snapshots w where w.bot_id = p.bot_id and w.status = ${SNAPSHOT_STATUS.Waiting})`
+  )
+  const placed = rows.filter(({ approved }) => !approved).map(({ id }) => id)
+  const seen =
+    placed.length === 0
+      ? []
+      : await database.botProfile.findMany({
+          where: { AND: [publicBotWhere, { botId: { in: placed } }] },
+          select: { botId: true }
+        })
+  const seenIds = new Set(seen.map(({ botId }) => botId))
+  return rows.filter(({ id, approved }) => approved || seenIds.has(id)).map(({ id }) => id)
+}
 
 /** What the filter of the page asks, as a condition of the profiles; the one rule of the library is `publicBotWhere`, never written again. */
 function whereOf(
@@ -156,6 +176,7 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
         reviewBasis: true,
         reviewAskedAt: true,
         reviewedAt: true,
+        lookedAt: true,
         snapshots: {
           where: { status: { in: [SNAPSHOT_STATUS.Public, SNAPSHOT_STATUS.Waiting] } },
           select: SNAPSHOT_SELECT
@@ -219,11 +240,11 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
         reviewAskedAt: profile.reviewAskedAt,
         reviewedAt: profile.reviewedAt,
         changedSinceApproval:
-          reviewOf(review) === BOT_REVIEW_STATE.Approved &&
-          profile.reviewedAt !== null &&
+          (reviewOf(review) === BOT_REVIEW_STATE.Approved || hasPlace(profile)) &&
+          profile.lookedAt !== null &&
           snapshots.waiting === null &&
           snapshots.public !== null &&
-          snapshots.public.madeAt > profile.reviewedAt,
+          snapshots.public.madeAt > profile.lookedAt,
         snapshots
       }
     })
@@ -283,20 +304,32 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
             reviewReason: null,
             updateReason: null,
             reviewedAt: at,
+            // An admin who approves has looked at what the public will see
+            lookedAt: at,
+            changeToldAt: null,
             everPublic: true,
             updatedAt: at
           }
         })
         return { write: REVIEW_WRITE.Approved, released }
       }
-      // An approved bot whose snapshot was updated with no review: looked at again, so that only an update after this one is marked
-      if (profile.review !== BOT_REVIEW_STATE.Approved || current === null) {
+      // An approved bot, or one that has a place, whose snapshot was updated with no review: looked at again, so that only an update after this one is marked
+      if ((profile.review !== BOT_REVIEW_STATE.Approved && !profile.placed) || current === null) {
         return { write: REVIEW_WRITE.NotWaiting, released: [] }
       }
-      if (profile.reviewedAt === null || current.madeAt <= profile.reviewedAt) {
+      if (profile.lookedAt === null || current.madeAt <= profile.lookedAt) {
         return { write: REVIEW_WRITE.Unchanged, released: [] }
       }
-      await transaction.botProfile.update({ where: { botId }, data: { reviewedAt: at, updatedAt: at } })
+      await transaction.botProfile.update({
+        where: { botId },
+        data: {
+          lookedAt: at,
+          // The admins are told again of the next change
+          changeToldAt: null,
+          ...(profile.review === BOT_REVIEW_STATE.Approved && { reviewedAt: at }),
+          updatedAt: at
+        }
+      })
       return { write: REVIEW_WRITE.Looked, released: [] }
     })
   }
@@ -334,14 +367,16 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
     botId: string,
     act: (
       transaction: Prisma.TransactionClient,
-      profile: { review: BotReviewState; reviewedAt: Date | null },
+      profile: { review: BotReviewState; reviewedAt: Date | null; lookedAt: Date | null; placed: boolean },
       snapshots: ReturnType<typeof snapshotsOf>,
       keysOfSnapshot: (id: string) => string[]
     ) => Promise<ReviewDecided>
   ): Promise<ReviewDecided> {
     return this.database.$transaction(async (transaction) => {
-      const [held] = await transaction.$queryRaw<{ review: string; reviewed_at: Date | null }[]>`
-        select p.review, p.reviewed_at
+      const [held] = await transaction.$queryRaw<
+        { review: string; reviewed_at: Date | null; looked_at: Date | null; placed: boolean }[]
+      >`
+        select p.review, p.reviewed_at, p.looked_at, (p.promoted_order is not null or p.landing_order is not null) as placed
         from bot_profiles p join bots b on b.id = p.bot_id
         where p.bot_id = ${botId}::uuid and p.published and b.deleted_at is null
         for update of p`
@@ -352,7 +387,7 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
       })
       const decided = await act(
         transaction,
-        { review: reviewOf(held.review), reviewedAt: held.reviewed_at },
+        { review: reviewOf(held.review), reviewedAt: held.reviewed_at, lookedAt: held.looked_at, placed: held.placed },
         snapshotsOf(rows),
         (id) => keysOf(rows.find((row) => row.id === id) ?? { imageKey: null, coverImageKey: null })
       )
@@ -415,7 +450,10 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
         where: { ...live, [column]: null },
         data: { [column]: order, updatedAt: at }
       })
-      if (placed.count > 0) return LIBRARY_WRITE.Placed
+      if (placed.count > 0) {
+        await this.look(botId, at)
+        return LIBRARY_WRITE.Placed
+      }
     }
     const changed = await this.database.botProfile.updateMany({
       // Only a profile that holds another place changes (the place is none, or another number)
@@ -425,7 +463,20 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
       },
       data: { [column]: order, updatedAt: at }
     })
+    if (changed.count > 0 && order !== null) await this.look(botId, at)
     return changed.count > 0 ? LIBRARY_WRITE.Changed : this.unchangedOrMissing(botId)
+  }
+
+  /**
+   * An admin who gives a place has looked at the bot as it is, so it is marked by what its user changes after this (I-208). A mark that stands is kept,
+   * since the admin did not read the change by giving a place; a bot that was never looked at (a place given by an older version) starts now.
+   */
+  private async look(botId: string, at: Date): Promise<void> {
+    await this.database.$executeRaw`
+      update bot_profiles p set looked_at = ${at}, change_told_at = null
+      where p.bot_id = ${botId}::uuid
+        and (p.looked_at is null
+          or not exists (select 1 from bot_snapshots s where s.bot_id = p.bot_id and s.status = ${SNAPSHOT_STATUS.Public} and s.made_at > p.looked_at))`
   }
 
   async claimMarkNotice(botId: string, mark: MarkNotice, at: Date): Promise<boolean> {

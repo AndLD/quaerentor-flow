@@ -252,6 +252,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<EmailLang
     uk: 'Бот чекає на вашу перевірку перед бібліотекою ботів',
     ru: 'Бот ждёт вашей проверки перед библиотекой ботов'
   },
+  [K.PlacedBotChanged]: {
+    en: 'A bot that you promoted or put on the landing page was changed',
+    uk: 'Бота, якого ви рекомендували або обрали для головної сторінки, змінено',
+    ru: 'Бот, которого вы рекомендовали или выбрали для главной страницы, изменён'
+  },
   [K.UserJoined]: {
     en: 'A new user joined',
     uk: 'Приєднався новий користувач',

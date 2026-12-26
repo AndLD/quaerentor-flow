@@ -1,5 +1,6 @@
 import { PERMISSION } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
+import { z } from 'zod'
 import type { JSX } from 'react'
 import { BotsLibraryPanel } from '@/components/admin/bots-library-panel'
 import { ReviewSettingsCard } from '@/components/admin/bots-library-review-settings'
@@ -20,20 +21,31 @@ function BotsLibraryTitle(): JSX.Element {
 
 /** The bots library (task 25.7), the public shelf of bots, not the library of sources: its figures, its bots, and the acts on them. */
 export default async function BotsLibraryPage({
-  params
+  params,
+  searchParams
 }: {
   params: Promise<{ locale: string }>
+  searchParams: Promise<{ search?: string | string[] }>
 }): Promise<JSX.Element> {
   const { locale } = await params
+  // A notice of a bot that was changed opens the list at that bot: its id is the search
+  const { search } = await searchParams
+  const found = typeof search === 'string' && z.uuid().safeParse(search).success ? search : undefined
   const access = await requireAdminPage(locale, adminPageAt('/bots-library'))
   const timeZone = await adminTimeZone(locale)
-  const [first, review] = await Promise.all([readBotsLibrary(), readReviewSettings()])
+  const [first, review] = await Promise.all([readBotsLibrary(found), readReviewSettings()])
   const manage = access.permissions.includes(PERMISSION.BotsLibraryManage)
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <BotsLibraryTitle />
       <ReviewSettingsCard settings={review} canManage={manage} />
-      <BotsLibraryPanel first={first} timeZone={timeZone} rights={{ manage }} />
+      <BotsLibraryPanel
+        key={found ?? ''}
+        first={first}
+        timeZone={timeZone}
+        rights={{ manage }}
+        firstSearch={found ?? ''}
+      />
     </div>
   )
 }

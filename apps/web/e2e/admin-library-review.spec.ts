@@ -56,6 +56,12 @@ async function expectFits(page: Page, where: string): Promise<void> {
   if ((page.viewportSize()?.width ?? 0) <= PHONE_WIDTH + 25) await expectUsableOnPhone(page, where)
 }
 
+/** A tag of the admin's own, which the maker holds. */
+async function tagOf(admin: Page, title: string): Promise<string> {
+  const created = await admin.request.post('/api/admin/user-tags', { data: { title, colour: 'teal' } })
+  return ((await created.json()) as { id: string }).id
+}
+
 const publicStatus = async (page: Page, bot: string): Promise<number> =>
   (await page.request.get(`/api/bots-library/bots/${bot}`)).status()
 
@@ -309,6 +315,44 @@ for (const language of LANGUAGES) {
         await expectFits(mine, 'the cabinet of a bot asked for again')
       } finally {
         await cleanUp(page, tag)
+      }
+    })
+
+    test('marks a promoted bot that no review asked for when its user updates it, opens it from the link of the notice, and clears the mark when the admin looks (I-208)', async ({
+      browser,
+      page
+    }) => {
+      await adminOf(page, account, PERMISSIONS)
+      const name = `Placed ${RUN}-${language}`
+      const tag = await tagOf(page, `Plc ${RUN} ${language}`)
+      const person = await maker(browser, page, language, name, tag)
+      const place = `/api/admin/bots-library/${person.bot}/promotion`
+      try {
+        await person.publish()
+        expect((await page.request.put(place, { data: { order: 900 } })).ok()).toBe(true)
+        // The user changes what the public sees, and updates the bot in the library
+        expect(
+          (
+            await person.page.request.put(`/api/bots/${person.bot}/profile`, { data: { description: 'A new text' } })
+          ).ok()
+        ).toBe(true)
+        expect((await person.page.request.post(`/api/bots/${person.bot}/profile/snapshot`)).ok()).toBe(true)
+
+        // The link of the notice opens the page at the bot, and the card says that it changed
+        await page.goto(`/${language}/admin/bots-library?search=${person.bot}`)
+        const bot = page.getByRole('listitem').filter({ hasText: name })
+        await expect(bot).toHaveCount(1)
+        await expect(bot.getByTestId('review-line')).toContainText(review.changed)
+        await page.setViewportSize(PHONE)
+        await expectFits(page, 'a promoted bot that was changed')
+        await page.setViewportSize(DESKTOP)
+
+        await bot.getByRole('button', { name: review.looked, exact: true }).click()
+        await bot.getByRole('button', { name: review.lookedNow }).click()
+        await expect(bot.getByTestId('review-line')).toHaveCount(0)
+      } finally {
+        await page.request.delete(place)
+        await page.request.delete(`/api/admin/user-tags/${tag}`)
       }
     })
   })
