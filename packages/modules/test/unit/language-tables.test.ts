@@ -94,10 +94,9 @@ describe('the languages of the replies of the bots, which a Telegram account nam
   })
 })
 
-describe('the titles of the emails of French, German and Polish (task 26.1)', () => {
-  it('are English for every kind until tasks 26.2 and 26.3 write them (Polish has its own, task 26.4), and never another language’s', () => {
+describe('the titles of the emails of German (task 26.1)', () => {
+  it('are English for every kind until task 26.3 writes them (French and Polish have their own, tasks 26.2 and 26.4), and never another language’s', () => {
     for (const kind of Object.values(NOTIFICATION_KIND)) {
-      expect(titleOf(kind, 'fr')).toBe(TITLES[kind].en)
       expect(titleOf(kind, 'de')).toBe(TITLES[kind].en)
       expect(titleOf(kind, 'ru')).toBe(TITLES[kind].ru)
     }

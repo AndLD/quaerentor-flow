@@ -1,0 +1,65 @@
+{
+  "title": "Les critères de recherche d’un bot",
+  "summary": "La description, les sujets avec leurs requêtes et leurs mots, ce qu’il faut exclure, et les sources.",
+  "lead": "Les critères disent ce qu’un bot cherche et ce qu’il garde. Ouvrez le bot, appuyez sur « Configuration », puis sur « Critères de recherche ». Appuyez sur « Enregistrer » quand vous avez fini : la prochaine exécution utilise ce que vous avez enregistré.",
+  "sections": [
+    {
+      "heading": "1. La description",
+      "paragraphs": [
+        "« Ce que le bot rassemble » dit au modèle de langage à quoi sert le bot et ce qui sort de son champ. Écrivez-la comme vous le diriez à une personne qui fait le travail pour vous, en 2000 caractères au plus. Rien n’y suppose des actualités : ce peut être des prix, des billets, des événements ou tout autre sujet, dans n’importe quelle région."
+      ]
+    },
+    {
+      "heading": "2. Les sujets",
+      "paragraphs": [
+        "Une publication regroupe ce qui est trouvé par sujet. Chaque sujet a un nom, des requêtes et des mots. Votre formule fixe combien de sujets un bot peut avoir, et la page montre combien sont utilisés."
+      ],
+      "items": [
+        "Nom du sujet : il titre le sujet dans la publication.",
+        "Requêtes de recherche : une par ligne, 5 au plus, chacune de quelques mots sur un seul sujet. Elles sont envoyées à la recherche. Plusieurs requêtes courtes, une pour chaque angle, servent mieux qu’une longue.",
+        "Mots à inclure : un mot ou une expression par ligne. Ils ne sont pas recherchés. Ils sont jugés selon le sens, pour dire si un élément trouvé par une requête appartient au sujet.",
+        "« Diviser en parties » découpe un sujet en parties portant chacune un nom, pour un long sujet qui se lit mieux par morceaux. Un sujet affiché en parties n’a pas d’éléments fixes.",
+        "« Ajouter un sujet » et « Retirer le sujet » changent le nombre de sujets."
+      ]
+    },
+    {
+      "heading": "3. Ce qu’il faut exclure",
+      "paragraphs": [
+        "« Ce qu’il faut exclure » contient des groupes de mots. Un élément qui concerne l’un d’eux est écarté, même s’il correspond à un sujet. Donnez un nom à un groupe et écrivez un mot ou une expression par ligne. Servez-vous-en pour ce qui revient sans cesse et que vous ne voulez pas : un sujet, une personne, un type de site."
+      ]
+    },
+    {
+      "heading": "4. Les sources",
+      "paragraphs": [
+        "Une exécution interroge chaque source activée, et au moins une doit l’être. La page montre combien de recherches une exécution fait dans chacune avec vos requêtes."
+      ],
+      "items": [
+        "Google News cherche dans les actualités par titres et n’a besoin d’aucune clé.",
+        "La recherche sur le web (Tavily) cherche sur tout le web et exige votre propre clé Tavily dans « Clés d’API ». Sans elle, la page dit que la clé est nécessaire.",
+        "Les flux de médias lisent les flux du bot et gardent ce qui correspond à ses requêtes."
+      ]
+    },
+    {
+      "heading": "5. Les flux, les sites et la bibliothèque",
+      "paragraphs": [
+        "« Choisir des flux et des sites dans la bibliothèque » ouvre les sources du bot. La bibliothèque contient les sources que tout le monde partage, et les vôtres. Cherchez-y par nom ou par étiquette et appuyez sur « Ajouter » pour mettre une source sur le bot ; la liste « Les sources de ce bot » montre ce qu’il a, et « Retirer » en enlève une.",
+        "Pour ajouter une source qui n’y est pas, utilisez « Ajouter votre propre source » : choisissez un flux (RSS ou Atom, que chaque exécution lit) ou un site (que la recherche web consulte d’abord, il faut donc que cette recherche soit activée), écrivez son adresse et un nom, et appuyez sur « Ajouter la source ». Elle est ajoutée à ce bot et à la bibliothèque sans votre nom. Elle est proposée aux autres une fois qu’un administrateur l’a approuvée, ou une fois que trois personnes différentes l’ont choisie dans des bots qu’elles ont créés elles-mêmes (chacune compte une fois, quel que soit son nombre de bots, et la copie du bot de quelqu’un ne compte pas), et tant qu’un administrateur ne l’a pas approuvée, elles voient le site de son adresse et non le nom que vous avez saisi. Activez « La garder privée » si seuls vos bots doivent l’utiliser et que personne d’autre ne doit la voir."
+      ]
+    },
+    {
+      "heading": "6. Les sites bloqués",
+      "paragraphs": [
+        "« Sites bloqués » liste des domaines, un par ligne, comme example.com. Rien n’en est utilisé, ni de leurs sous-domaines, quelle que soit la source qui l’a trouvé."
+      ]
+    },
+    {
+      "heading": "7. Essayer une modification",
+      "items": [
+        "Écrivez ce que disent les textes dans la langue des publications du bot : les noms et les notes que vous écrivez ne sont pas traduits, et le formulaire vous avertit quand un champ semble être d’une autre langue.",
+        "Après une modification, appuyez sur « Aperçu d’une publication » sur la page du bot. Il rédige la publication sans l’envoyer à aucun canal. Un aperçu compte comme une exécution, tenez donc compte de la limite de votre formule.",
+        "Chaque enregistrement est une version : une exécution en cours n’est pas changée par un enregistrement, et la prochaine exécution utilise la nouvelle.",
+        "Si une publication contient trop de choses hors sujet, ajoutez des mots à « Ce qu’il faut exclure » ; si elle en contient trop peu, élargissez les requêtes, ajoutez une source ou ajoutez un flux."
+      ]
+    }
+  ]
+}

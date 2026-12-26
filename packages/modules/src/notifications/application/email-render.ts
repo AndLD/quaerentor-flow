@@ -74,6 +74,31 @@ const WRITTEN = {
   }
 }
 
+/** The words of the emails in French (task 26.2): «vous», and a narrow no-break space before `;`. */
+const FRENCH_WORDS: (typeof WRITTEN)['en'] = {
+  approval: 'Vous êtes admis dans le service',
+  approvalBody: 'Un administrateur a approuvé votre compte. Vous pouvez vous connecter maintenant.',
+  open: 'Ouvrir le service',
+  openPost: 'Ouvrir la publication',
+  openBot: 'Ouvrir la page publique du bot',
+  openLanding: 'Ouvrir la page d’accueil',
+  openAdminBot: 'Ouvrir le bot dans la bibliothèque de bots de l’administration',
+  settings: 'Choisir les notifications',
+  from: (time: string): string => `À partir de ${time}`,
+  expectedEnd: (time: string): string => `fin prévue ${time}`,
+  documents: {
+    terms: 'Conditions d’utilisation',
+    privacy: 'Politique de confidentialité',
+    cookies: 'Information sur les cookies'
+  },
+  unsubscribe: 'Arrêter les e-mails de ce groupe',
+  waits: (hours: string): string =>
+    `La publication attend ${hours} heures\u202f; ensuite la règle du bot pour la fin de l’attente s’applique.`,
+  waitsNoEnd: 'La publication attend que vous la publiiez ou l’écartiez.',
+  stillWaits: 'La publication attend toujours votre relecture\u202f: publiez-la ou écartez-la.',
+  stillWaitsTitle: 'Une publication attend toujours votre relecture'
+}
+
 /** The words of the emails in Polish (task 26.4), as the Polish of the website says them. */
 const POLISH_WORDS: (typeof WRITTEN)['en'] = {
   approval: 'Wpuszczono Cię do usługi',
@@ -100,7 +125,7 @@ const POLISH_WORDS: (typeof WRITTEN)['en'] = {
  */
 const WORDS: Readonly<Record<EmailLanguage, (typeof WRITTEN)['en']>> = {
   ...WRITTEN,
-  fr: WRITTEN.en,
+  fr: FRENCH_WORDS,
   // de
   de: WRITTEN.en,
   pl: POLISH_WORDS
@@ -241,9 +266,13 @@ export function renderEmail({ template, params, language, siteUrl, unsubscribeUr
     ...(approval ? [] : [{ label: words.settings, url: `${siteUrl}/${lang}/app/settings/notifications` }]),
     ...(unsubscribeUrl === undefined ? [] : [{ label: words.unsubscribe, url: unsubscribeUrl }])
   ]
+  // French writes a narrow no-break space before a colon
+  const colon = lang === 'fr' ? '\u202f:' : ':'
   return {
-    subject: `${SERVICE_NAME}: ${title}`,
-    text: [...lines.map(({ text }) => text), '', ...links.map(({ label, url }) => `${label}: ${url}`)].join('\n'),
+    subject: `${SERVICE_NAME}${colon} ${title}`,
+    text: [...lines.map(({ text }) => text), '', ...links.map(({ label, url }) => `${label}${colon} ${url}`)].join(
+      '\n'
+    ),
     html: [
       ...lines.map(({ text, strong }) =>
         strong === true ? `<p><strong>${escapeHtml(text)}</strong></p>` : `<p>${escapeHtml(text)}</p>`

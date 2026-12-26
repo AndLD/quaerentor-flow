@@ -72,12 +72,14 @@ describe('the texts that an admin set over the messages (task 14.10)', () => {
       question: {
         uk: messages.uk.Landing.questions.what.question,
         en: messages.en.Landing.questions.what.question,
-        ru: messages.ru.Landing.questions.what.question
+        ru: messages.ru.Landing.questions.what.question,
+        fr: messages.fr.Landing.questions.what.question
       },
       answer: {
         uk: messages.uk.Landing.questions.what.answer,
         en: messages.en.Landing.questions.what.answer,
-        ru: messages.ru.Landing.questions.what.answer
+        ru: messages.ru.Landing.questions.what.answer,
+        fr: messages.fr.Landing.questions.what.answer
       }
     })
   })

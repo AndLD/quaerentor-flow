@@ -70,12 +70,18 @@ const POLISH_PLAIN: Readonly<Record<string, string>> = {
   ż: 'z'
 }
 
-/** Lower case, with the Russian "ё" as "е" and the letters of Polish as the plain ones, so that a search finds a word however it is typed. */
+/**
+ * Lower case, with the Russian "ё" as "е", the letters of Polish as the plain ones and the accents of other Latin letters taken off (French "é" as
+ * "e"), so that a search finds a word however it is typed. A Cyrillic letter keeps its mark: "й" is not "и".
+ */
 const plain = (text: string): string =>
   text
     .toLocaleLowerCase()
     .replaceAll('ё', 'е')
     .replace(/[ąćęłńóśźż]/g, (letter) => POLISH_PLAIN[letter] ?? letter)
+    .normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .normalize('NFC')
 
 /** The emoji whose name or search words hold every word of the query, or that is the query itself (a pasted emoji). The first `MAX_FOUND`. */
 export function searchEmoji(groups: readonly EmojiGroup[], query: string): readonly EmojiEntry[] {

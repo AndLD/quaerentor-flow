@@ -1,0 +1,77 @@
+{
+  "title": "Le modèle d’une publication",
+  "summary": "La langue et les icônes des sujets, les lignes d’une publication et ce que deviennent les mots entre accolades, avec un aperçu.",
+  "lead": "Un modèle dispose les lignes d’une publication. Chaque canal a le sien, si bien que les mêmes éléments peuvent prendre un aspect dans un canal et un autre dans le suivant. Ouvrez le bot, appuyez sur « Configuration », puis sur « Mise en forme des publications ».",
+  "sections": [
+    {
+      "heading": "1. Langue et sujets",
+      "paragraphs": [
+        "« Langue et sujets » est partagé par tous les canaux du bot. « Langue des publications » est l’ukrainien, l’anglais ou le russe ; un nouveau bot prend votre langue. Chaque sujet a une « Icône » et une « Note », que le modèle peut mettre dans le titre du sujet.",
+        "Quand vous changez la langue, les textes du modèle qui sont encore ceux du service sont mis dans la nouvelle langue après une question : « Les modifier » ou « Les garder tels quels ». Les textes que vous avez écrits vous-même restent tels quels, et c’est vous qui les traduisez."
+      ]
+    },
+    {
+      "heading": "2. Choisir un canal",
+      "paragraphs": [
+        "Un modèle appartient à un canal ; ce que vous modifiez est donc « Modèle de » suivi du canal. Avec plusieurs canaux, choisissez-en d’abord un. Un bot sans canal n’a pas de modèle à modifier : ajoutez d’abord un canal (voir les [canaux](/docs/channels)), ou utilisez « Ajouter un canal » sur cette page."
+      ]
+    },
+    {
+      "heading": "3. Les lignes d’une publication",
+      "paragraphs": [
+        "Le modèle est une liste de lignes dans l’ordre de la publication. Laissez le texte d’une ligne vide pour ne pas avoir cette ligne. Chaque ligne a son propre texte et son style : normal, gras, italique, souligné, ou masqué jusqu’au toucher, et éventuellement en majuscules."
+      ],
+      "items": [
+        "En-tête et Ligne sous l’en-tête : le haut de la publication, une seule fois.",
+        "Libellé du résumé : le libellé du court résumé d’un élément.",
+        "Titre d’un sujet, Note d’un sujet et Nom d’une partie d’un sujet : les lignes de chaque sujet, répétées pour chaque sujet ou partie.",
+        "Élément : la ligne de chaque élément trouvé. « Ce qui renvoie vers l’élément » fixe si son titre, sa source ou rien n’est un lien ; « Émoji d’un élément » s’affiche quand le modèle de langage n’en donne aucun.",
+        "Lignes de pied : ajoutez-en autant qu’il vous faut à la fin de la publication."
+      ]
+    },
+    {
+      "heading": "4. Les mots entre accolades",
+      "paragraphs": [
+        "Ce qui est entre accolades est rempli dans chaque publication. La page « Ce que deviennent les mots entre accolades » les liste, et une ligne n’accepte que les mots qui ont un sens à cet endroit ; un mot qu’elle n’accepte pas est refusé avec un message à l’enregistrement. Exemples :"
+      ],
+      "items": [
+        "{date} et {weekday} : le jour de la publication et le jour de la semaine.",
+        "{since}, {until}, {fromDate} et {fromTime} : où la période de la publication commence et finit.",
+        "{name}, {icon} et {note} : le nom, l’icône et la note du sujet ou de sa partie.",
+        "{title}, {source}, {summary}, {emoji} et {time} : les parties d’un élément.",
+        "{partOfDay} : matin, jour, soir ou nuit."
+      ]
+    },
+    {
+      "heading": "5. Une ligne que le modèle rédige",
+      "paragraphs": [
+        "Mettez {generated} dans une ligne, et le modèle de langage rédige cette ligne de nouveau pour chaque publication. Une seule ligne du pied de page peut être rédigée par le modèle. Remplissez alors :"
+      ],
+      "items": [
+        "Ce qu’il faut demander au modèle de langage : la consigne, qui peut utiliser les mots que le formulaire liste.",
+        "Texte quand le modèle n’en donne aucun : affiché à la place quand il ne donne rien, et dans l’aperçu.",
+        "Texte le plus long, en caractères : de 1 à 1000 ; c’est 150 si vous le laissez vide."
+      ]
+    },
+    {
+      "heading": "6. Éléments, photo et vidéo",
+      "items": [
+        "« Éléments dans une publication, au plus » limite les éléments d’une publication, de 1 jusqu’à ce que votre formule autorise.",
+        "« Photo ou vidéo avant le texte » met une image ou une vidéo avant le texte. Donnez son adresse, qui doit commencer par https://.",
+        "« Notes sur la langue » sont des règles, une par ligne, pour le contrôle de la langue des publications, pour un bot en ukrainien ou en russe."
+      ]
+    },
+    {
+      "heading": "7. L’aperçu",
+      "paragraphs": [
+        "L’aperçu montre la publication qu’un canal recevrait, avec des éléments d’exemple ; rien n’est envoyé. Il suit vos modifications au fur et à mesure. Quand un modèle ne peut pas être affiché tel quel, l’aperçu garde le dernier qui le pouvait et le dit. Le formulaire indique ce qui ne va pas, comme un texte vide ou un mot entre accolades que la ligne n’accepte pas. Appuyez sur « Enregistrer » quand cela vous convient : la prochaine exécution l’utilise."
+      ]
+    },
+    {
+      "heading": "8. Le voir dans le canal",
+      "paragraphs": [
+        "L’aperçu utilise des éléments d’exemple. Pour voir une vraie publication, donnez au canal le mode « Test » et appuyez sur « Publier un essai ici », comme le dit la [page des canaux](/docs/channels). La publication d’essai ne prend aucune actualité, la prochaine exécution planifiée les publie donc encore."
+      ]
+    }
+  ]
+}
