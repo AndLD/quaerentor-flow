@@ -61,7 +61,9 @@ function answerOf<Value>(result: Result<Value, LibraryAdminRefusal>): Value {
     case LIBRARY_ADMIN_REFUSAL.FeedAnswers:
       throw new ConflictException('The feed of this outlet answers; there is nothing to search')
     case LIBRARY_ADMIN_REFUSAL.Conflict:
-      throw new ConflictException('The bot was saved meanwhile, or its plan does not allow this; read it again')
+      throw new ConflictException(
+        'The outlet or the bot was changed meanwhile, or its plan does not allow this; read it again'
+      )
     case LIBRARY_ADMIN_REFUSAL.NotFound:
       throw new NotFoundException('No such outlet, bot or source')
   }

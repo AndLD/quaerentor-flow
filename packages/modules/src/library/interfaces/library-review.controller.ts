@@ -49,7 +49,9 @@ function answerOf<Value>(result: Result<Value, LibraryAdminRefusal>): Value {
       message: 'A feed address must be an HTTPS URL, and a site a domain name'
     })
   }
-  throw new ConflictException('Another entry has this address, or the entry is an outlet, whose address is its domain')
+  throw new ConflictException(
+    'Another entry has this address, the entry is an outlet, whose address is its domain, or another admin changed it meanwhile'
+  )
 }
 
 /** The host of an address: what the log keeps of it, as the rest of an address may carry a key. */

@@ -10,8 +10,9 @@ import {
 } from '@quaerentor/contracts'
 import { type Clock, failed, type Notifier, type Result, succeeded } from '@quaerentor/kernel'
 import { isSuggested, normalizedAddress } from '../domain/library-entry.js'
-import { LIBRARY_ADMIN_REFUSAL, type LibraryAdminRefusal } from './library-admin.js'
+import { LIBRARY_ADMIN_REFUSAL, type LibraryAdminRefusal, refusalOf } from './library-admin.js'
 import { tellAuthor } from './author-notice.js'
+import { ENTRY_WRITE } from './entry-write.js'
 import type { LibraryReviewStore, ReviewedEntry } from './library-review-store.js'
 
 /** The token of `LibraryReview` among the providers. */
@@ -82,9 +83,10 @@ export class LibraryReview {
     if (entry === null) return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     const verdict = approved ? LIBRARY_VISIBILITY.Approved : LIBRARY_VISIBILITY.Rejected
     if (entry.visibility !== verdict) {
-      // Told before the state is saved: a telling that fails leaves the entry as it was, to be decided again
+      // Written only if the entry is still as it was read, so a mark "private" set meanwhile is never undone; told only after a write that was made
+      const written = await this.store.setVisibility(id, entry.visibility, verdict, this.clock.now())
+      if (written !== ENTRY_WRITE.Written) return failed(refusalOf(written))
       await tellAuthor(this.notifier, entry, approved)
-      await this.store.setVisibility(id, verdict, this.clock.now())
     }
     return this.read(id)
   }
@@ -105,6 +107,7 @@ export class LibraryReview {
       this.clock.now()
     )
     if (changed === 'taken') return failed(LIBRARY_ADMIN_REFUSAL.Conflict)
+    if (changed === 'gone') return failed(LIBRARY_ADMIN_REFUSAL.NotFound)
     return this.read(id)
   }
 
