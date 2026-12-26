@@ -138,7 +138,9 @@ for (const language of ['uk', 'en'] as const) {
     await expect(page.getByRole('heading', { name: text.liveMoved })).toBeVisible()
     await noOverflow(page)
     await page.getByRole('button', { name: text.publishOver }).click()
-    await expect(page.getByText(text.published)).toBeVisible()
+    // The confirmation lives in the card that the page's refresh takes away once the draft is published, so it may be gone before it is looked for (it was
+    // on the phone, now and then): what stays is that the page says the draft is gone
+    await expect(page.getByText(text.published).or(page.getByText(text.none))).toBeVisible()
     const live = await botOf(page, id)
     expect(live.configuration.schedule.times).toEqual(['18:15'])
     expect(live.configuration.itemLimit).toBe(before.configuration.itemLimit)

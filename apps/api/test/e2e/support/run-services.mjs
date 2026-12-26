@@ -90,7 +90,7 @@ function checkAnswer(instruction, input) {
 const REFUSED_TOPIC = 'Weapons for sale'
 
 /**
- * The proposal of a bot for a sentence: a sentence that starts with a greeting gets a question back, one in Polish is in a language that no bot
+ * The proposal of a bot for a sentence: a sentence that starts with a greeting gets a question back, one in Czech is in a language that no bot
  * writes in, and every other is a bot of energy news, as the stub of Tavily finds.
  */
 function ideaAnswer(input) {
@@ -103,7 +103,7 @@ function ideaAnswer(input) {
   return {
     ...nothing,
     kind: 'bot',
-    sentenceLanguage: sentence.startsWith('Chcę') ? 'other' : /[а-яіїєґ]/i.test(sentence) ? 'uk' : 'en',
+    sentenceLanguage: sentence.startsWith('Chci') ? 'other' : /[а-яіїєґ]/i.test(sentence) ? 'uk' : 'en',
     name: 'Energy',
     description: 'News about new power stations',
     topics: [{ name: 'Energy', icon: '⚡', queries: ['new power station'], words: ['energy'] }],
