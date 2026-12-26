@@ -32,6 +32,5 @@ the `Reported:` line of the issue that holds it.
 | [I-166](./I-166.md) | The intro video of the landing page is uploaded in the admin area, for one or several languages of the website | Unclassified | C3 | 5 | ⬜ | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
-| [I-204](./I-204.md) | A page in the cabinet with the history of a bot's versions: what changed in each, and whether the change was automatic | Unclassified | C2 | 5 | ⬜ | — |
 | [I-205](./I-205.md) | The history of a bot's versions in the admin area | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
