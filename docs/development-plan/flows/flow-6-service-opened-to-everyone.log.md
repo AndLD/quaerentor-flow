@@ -2758,3 +2758,34 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The map:** in row 35 beside I-208, I-209 and I-210, with an area of its own; no row is added. The step holds 155 SP
 - **State:** nothing of it is started; the flow stays stopped as the entry before says
 - **Next step:** "Continue flow 6" in a new session: row 35 (I-208, I-209, I-210, I-213), then row 36 (I-211), then the stop before the cut of `0.2.8` (10c), which waits for the owner's word that it is complete
+
+### 2026-12-26 03:34 — running
+- **Session:** local_f252eecc-2b8b-485c-b507-fbcd02eb1b6a (Opus 5.6, account 2), the orchestrator of rows 32 to 34, whose context was compacted
+- **Mode:** seamless · **Steps:** by waves, from row 35
+- **The owner's word, on 2026-12-26:** "Continue flow 6 by waves without asking me until 0.2.9 cut off". Read so: rows 35 and 36, the cut of `0.2.8` (10c), which this word completes and lets the orchestrator make, then the rows of `0.2.9` (10d), and a stop before the cut of `0.2.9` (10e), which waits for the owner's word
+- **Usage before:** 5-hour 7% (resets 2026-12-26T05:30:00Z) · weekly 29% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-26 03:34 — decision D0: wave 35 started: I-208, I-209, I-210, I-213
+- **Units:** I-208, I-209, I-210, I-213 (10 SP), all as sessions
+- **Gate:** GO by hand, since the four were claimed before the command was run: at the 3.6% of a 5-hour window that a point took in row 34, about 36% and 4% of the week
+- **Held until "Go:",** started now because the app refuses a start on a turn that an event began: `local_d1994941-ca18-4190-a674-aeff3fca7676` (I-211) · `local_9e49b977-c823-470e-891e-bd85585998d4` (10c) · `local_103ffbe9-6709-4800-be5a-fff719614d6e` (I-204) · `local_cf2de42a-e458-4d0b-8989-610c33b35a35` (26.1) · `local_6b33e3b2-c53f-40e3-845f-321c0d29fced` (I-205) · `local_70086636-9ea8-43bf-8972-ff604f3c7c41` (26.2) · `local_6bb5134b-a75c-4cca-896f-09410a7ce6a8` (26.3) · `local_4f34e845-42fd-4cb8-86d9-19674df052aa` (26.4) · `local_cd8076e0-9e84-4989-b021-edfa658ca87b` (26.5) · `local_f722f2e4-57fe-4209-b52c-fba247585ed7` (26.6) · `local_3c883b16-1f16-494b-b3b4-2ae05dfbd3ed` (26.7)
+
+### 2026-12-26 03:34 — step 10b started
+- **Unit:** I-208
+- **Executor:** session · **Worker:** `local_5f2ac638-66f9-4511-93db-662ec50f8437` (f6-r35-i-208) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 35
+
+### 2026-12-26 03:34 — step 10b started
+- **Unit:** I-209
+- **Executor:** session · **Worker:** `local_336fd8d9-5b80-46c0-916e-ef47dc6c1dce` (f6-r35-i-209) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 35
+
+### 2026-12-26 03:34 — step 10b started
+- **Unit:** I-210
+- **Executor:** session · **Worker:** `local_29286f92-6a90-4ab3-916d-41fc60f0fd2d` (f6-r35-i-210) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 35
+
+### 2026-12-26 03:34 — step 10b started
+- **Unit:** I-213
+- **Executor:** session · **Worker:** `local_d42066bc-1bad-444d-873b-a556a066b557` (f6-r35-i-213) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree
+- **Wave:** row 35
