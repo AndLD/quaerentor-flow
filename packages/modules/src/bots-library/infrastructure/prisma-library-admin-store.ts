@@ -448,10 +448,12 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
     if (order !== null) {
       const placed = await this.database.botProfile.updateMany({
         where: { ...live, [column]: null },
-        // An admin who gives a place has looked at the bot as it is: it is marked by what its user changes after this
-        data: { [column]: order, lookedAt: at, changeToldAt: null, updatedAt: at }
+        data: { [column]: order, updatedAt: at }
       })
-      if (placed.count > 0) return LIBRARY_WRITE.Placed
+      if (placed.count > 0) {
+        await this.look(botId, at)
+        return LIBRARY_WRITE.Placed
+      }
     }
     const changed = await this.database.botProfile.updateMany({
       // Only a profile that holds another place changes (the place is none, or another number)
@@ -461,7 +463,20 @@ export class PrismaLibraryAdminStore implements LibraryAdminStore {
       },
       data: { [column]: order, updatedAt: at }
     })
+    if (changed.count > 0 && order !== null) await this.look(botId, at)
     return changed.count > 0 ? LIBRARY_WRITE.Changed : this.unchangedOrMissing(botId)
+  }
+
+  /**
+   * An admin who gives a place has looked at the bot as it is, so it is marked by what its user changes after this (I-208). A mark that stands is kept,
+   * since the admin did not read the change by giving a place; a bot that was never looked at (a place given by an older version) starts now.
+   */
+  private async look(botId: string, at: Date): Promise<void> {
+    await this.database.$executeRaw`
+      update bot_profiles p set looked_at = ${at}, change_told_at = null
+      where p.bot_id = ${botId}::uuid
+        and (p.looked_at is null
+          or not exists (select 1 from bot_snapshots s where s.bot_id = p.bot_id and s.status = ${SNAPSHOT_STATUS.Public} and s.made_at > p.looked_at))`
   }
 
   async claimMarkNotice(botId: string, mark: MarkNotice, at: Date): Promise<boolean> {

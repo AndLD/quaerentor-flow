@@ -39,7 +39,13 @@ export default async function BotsLibraryPage({
     <div className="mx-auto grid max-w-5xl gap-6">
       <BotsLibraryTitle />
       <ReviewSettingsCard settings={review} canManage={manage} />
-      <BotsLibraryPanel first={first} timeZone={timeZone} rights={{ manage }} firstSearch={found ?? ''} />
+      <BotsLibraryPanel
+        key={found ?? ''}
+        first={first}
+        timeZone={timeZone}
+        rights={{ manage }}
+        firstSearch={found ?? ''}
+      />
     </div>
   )
 }

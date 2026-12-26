@@ -372,21 +372,15 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
   }
 
   async claimChangeNotice(botId: string, at: Date): Promise<boolean> {
-    const claimed = await this.database.botProfile.updateMany({
-      where: {
-        AND: [
-          publicBotWhere,
-          {
-            botId,
-            changeToldAt: null,
-            lookedAt: { not: null },
-            OR: [{ promotedOrder: { not: null } }, { landingOrder: { not: null } }]
-          }
-        ]
-      },
-      data: { changeToldAt: at }
-    })
-    return claimed.count > 0
+    const seen = await this.database.botProfile.count({ where: { AND: [publicBotWhere, { botId }] } })
+    if (seen === 0) return false
+    // Only while a mark stands: an admin who looked or gave a place meanwhile has seen the change, and the next one is told
+    const claimed = await this.database.$executeRaw`
+      update bot_profiles p set change_told_at = ${at}
+      where p.bot_id = ${botId}::uuid and p.change_told_at is null and p.looked_at is not null
+        and (p.promoted_order is not null or p.landing_order is not null)
+        and exists (select 1 from bot_snapshots s where s.bot_id = p.bot_id and s.status = ${SNAPSHOT_STATUS.Public} and s.made_at > p.looked_at)`
+    return claimed > 0
   }
 
   changedByHandSince(botId: string, version: number): Promise<boolean> {

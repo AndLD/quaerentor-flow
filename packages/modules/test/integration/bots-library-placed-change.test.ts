@@ -216,6 +216,17 @@ describe('a bot with a place that its user changes', () => {
       expect(changes()).toBe(2)
     })
 
+    it('stays marked when an admin gives it another place without reading the change', async () => {
+      await give()
+      await change('A change')
+      tick()
+      await admin.promote(BOT, 2)
+      await admin.markForLanding(BOT, 2)
+
+      expect(await marked()).toBe(true)
+      expect(changes()).toBe(1)
+    })
+
     it('is not marked by a change that was published before it had its place', async () => {
       await change('Before the place')
       await give()
