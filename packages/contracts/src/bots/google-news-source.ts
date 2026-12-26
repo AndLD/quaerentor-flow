@@ -6,7 +6,12 @@ const EDITION: Readonly<Record<BotLanguage, { hl: string; gl: string; ceid: stri
   [BOT_LANGUAGE.Ukrainian]: { hl: 'uk', gl: 'UA', ceid: 'UA:uk' },
   [BOT_LANGUAGE.English]: { hl: 'en', gl: 'US', ceid: 'US:en' },
   // The edition of Ukraine in Russian (I-92); the outlets of Russia it lists are left to I-94
-  [BOT_LANGUAGE.Russian]: { hl: 'ru', gl: 'UA', ceid: 'UA:ru' }
+  [BOT_LANGUAGE.Russian]: { hl: 'ru', gl: 'UA', ceid: 'UA:ru' },
+  // Each of the three below reads the edition of the country the language is of (task 26.6): France, Germany and Poland, where the most people
+  // and the outlets of it are; the editions of Belgium, Switzerland, Austria and Canada are not read
+  [BOT_LANGUAGE.French]: { hl: 'fr', gl: 'FR', ceid: 'FR:fr' },
+  [BOT_LANGUAGE.German]: { hl: 'de', gl: 'DE', ceid: 'DE:de' },
+  [BOT_LANGUAGE.Polish]: { hl: 'pl', gl: 'PL', ceid: 'PL:pl' }
 }
 
 /** What one search of a new source may bring to the selection, and how many searches a run makes of it: the first query's. */

@@ -1,4 +1,4 @@
-import { BOT_LANGUAGE, type BotLanguage } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, type BotLanguage, hasMarkerLetter, latinLanguageOf } from '@quaerentor/contracts'
 import { OTHER_LANGUAGE } from './idea-rules.js'
 
 /** The language of a sentence that its letters decide: a language of a bot, or the other one where no bot writes in it. */
@@ -56,8 +56,9 @@ function cyrillicLanguage(words: readonly string[]): SentenceLanguage | undefine
 
 /**
  * The language of a sentence where its letters say it: Cyrillic letters that only Ukrainian has make it Ukrainian, those that only Russian
- * has make it Russian (I-92), a mix of both makes it another; a Latin letter beyond ASCII (Polish, German, French) makes it another. Undefined where the letters
- * do not say (a Cyrillic sentence of letters both share, English or any other of ASCII), and the model's own reading of the sentence stands.
+ * has make it Russian (I-92), a mix of both makes it another. A Latin sentence is French, German or Polish where its words and letters say it
+ * (task 26.6, `latinLanguageOf`), and another where it holds a letter beyond ASCII that none of the three has (Spanish, Czech). Undefined where
+ * they do not say (a Cyrillic sentence of letters both share, English, or a short Latin one), and the model's own reading of the sentence stands.
  */
 export function sentenceLanguageOf(sentence: string): SentenceLanguage | undefined {
   const cyrillic = count(sentence, 'Cyrillic')
@@ -67,5 +68,7 @@ export function sentenceLanguageOf(sentence: string): SentenceLanguage | undefin
     const words = sentence.toLowerCase().match(/[\p{L}'’ʼ]+/gu) ?? []
     return cyrillicLanguage(words.filter((word) => /\p{Script=Cyrillic}/u.test(word)))
   }
-  return LATIN_BEYOND_ASCII.test(sentence) ? OTHER_LANGUAGE : undefined
+  const looks = latinLanguageOf(sentence)
+  if (looks !== undefined && looks !== BOT_LANGUAGE.English) return looks
+  return LATIN_BEYOND_ASCII.test(sentence) && !hasMarkerLetter(sentence) ? OTHER_LANGUAGE : undefined
 }

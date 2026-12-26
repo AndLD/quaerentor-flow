@@ -1,0 +1,65 @@
+{
+  "title": "Die Suchkriterien eines Bots",
+  "summary": "Die Beschreibung, die Themen mit ihren Suchanfragen und Wörtern, was ausgelassen wird, und die Quellen.",
+  "lead": "Die Kriterien sagen, wonach ein Bot sucht und was er behält. Öffnen Sie den Bot, klicken Sie auf „Einrichtung“ und dann auf „Suchkriterien“. Klicken Sie auf „Speichern“, wenn Sie fertig sind: Der nächste Lauf verwendet, was Sie gespeichert haben.",
+  "sections": [
+    {
+      "heading": "1. Die Beschreibung",
+      "paragraphs": [
+        "„Was der Bot sammelt“ sagt dem Sprachmodell, wofür der Bot da ist und was nicht dazugehört. Schreiben Sie sie so, wie Sie es einer Person sagen würden, die die Arbeit für Sie erledigt, mit bis zu 2000 Zeichen. Nichts darin setzt Nachrichten voraus: Es können Preise, Tickets, Veranstaltungen oder jedes andere Thema sein, in jeder Region."
+      ]
+    },
+    {
+      "heading": "2. Themen",
+      "paragraphs": [
+        "Ein Beitrag gruppiert, was gefunden wird, nach Themen. Jedes Thema hat einen Namen, Suchanfragen und Wörter. Ihr Tarif legt fest, wie viele Themen ein Bot haben darf, und die Seite zeigt, wie viele genutzt sind."
+      ],
+      "items": [
+        "Name des Themas: Er steht als Überschrift des Themas im Beitrag.",
+        "Suchanfragen: eine pro Zeile, bis zu 5, jede ein paar Wörter zu einem Gegenstand. Sie werden an die Suche gesendet. Mehrere kurze Suchanfragen, eine für jeden Blickwinkel, leisten mehr als eine lange.",
+        "Einschließende Wörter: ein Wort oder eine Wendung pro Zeile. Nach ihnen wird nicht gesucht. Sie werden nach der Bedeutung beurteilt, um zu entscheiden, ob ein Fund, den eine Suchanfrage geliefert hat, zum Thema gehört.",
+        "„In Teile gliedern“ teilt ein Thema in Teile mit eigenen Namen, für ein langes Thema, das in Stücken besser zu lesen ist. Ein in Teilen gezeigtes Thema hat keine festen Funde.",
+        "„Thema hinzufügen“ und „Thema entfernen“ ändern, wie viele es gibt."
+      ]
+    },
+    {
+      "heading": "3. Was ausgelassen wird",
+      "paragraphs": [
+        "„Was ausgelassen wird“ enthält Gruppen von Wörtern. Ein Fund zu einem davon wird verworfen, auch wenn er zu einem Thema passt. Geben Sie einer Gruppe einen Namen und schreiben Sie ein Wort oder eine Wendung pro Zeile. Nutzen Sie es für das, was immer wiederkommt und nicht das ist, was Sie wollen: ein Gegenstand, eine Person, eine Art von Seite."
+      ]
+    },
+    {
+      "heading": "4. Quellen",
+      "paragraphs": [
+        "Ein Lauf fragt jede eingeschaltete Quelle ab, und mindestens eine muss an sein. Die Seite zeigt, wie viele Suchen ein Lauf mit Ihren Suchanfragen bei jeder durchführt."
+      ],
+      "items": [
+        "Google News durchsucht die Nachrichten nach Titeln und braucht keinen Schlüssel.",
+        "Die Websuche (Tavily) durchsucht das ganze Web und braucht Ihren eigenen Tavily-Schlüssel unter „API-Schlüssel“. Ohne einen sagt die Seite, dass der Schlüssel nötig ist.",
+        "Feeds von Medien liest die Feeds des Bots und behält, was zu seinen Suchanfragen passt."
+      ]
+    },
+    {
+      "heading": "5. Feeds, Seiten und die Bibliothek",
+      "paragraphs": [
+        "„Feeds und Seiten aus der Bibliothek wählen“ öffnet die Quellen des Bots. Die Bibliothek enthält Quellen, die alle teilen, und Ihre eigenen. Durchsuchen Sie sie nach Namen oder Tag und klicken Sie auf „Hinzufügen“, um eine Quelle zum Bot zu nehmen; die Liste „Die Quellen dieses Bots“ zeigt, was er hat, und „Entfernen“ nimmt eine heraus.",
+        "Um eine Quelle hinzuzufügen, die nicht dort ist, nutzen Sie „Eigene Quelle hinzufügen“: Wählen Sie einen Feed (RSS oder Atom, den jeder Lauf liest) oder eine Seite (in der die Websuche zuerst sucht, daher muss diese Suche eingeschaltet sein), schreiben Sie ihre Adresse und einen Namen und klicken Sie auf „Quelle hinzufügen“. Sie wird diesem Bot und der Bibliothek ohne Ihren Namen hinzugefügt. Anderen wird sie angeboten, sobald ein Admin sie freigibt oder drei verschiedene Personen sie in Bots gewählt haben, die sie selbst erstellt haben (jede zählt einmal, egal wie viele Bots sie haben, und die Kopie eines fremden Bots zählt nicht), und bis ein Admin sie freigibt, sehen sie die Seite ihrer Adresse und nicht den Namen, den Sie eingegeben haben. Schalten Sie „Privat halten“ ein, wenn nur Ihre Bots sie nutzen sollen und niemand sonst sie sehen soll."
+      ]
+    },
+    {
+      "heading": "6. Gesperrte Seiten",
+      "paragraphs": [
+        "„Gesperrte Seiten“ listet Domains auf, eine pro Zeile, etwa example.com. Nichts von ihnen oder ihren Subdomains wird verwendet, gleich welche Quelle es gefunden hat."
+      ]
+    },
+    {
+      "heading": "7. Eine Änderung ausprobieren",
+      "items": [
+        "Schreiben Sie, was die Texte sagen, in der Sprache der Beiträge des Bots: Die Namen und Notizen, die Sie schreiben, werden nicht übersetzt, und das Formular warnt Sie, wenn ein Feld aus einer anderen Sprache zu sein scheint.",
+        "Klicken Sie nach einer Änderung auf der Seite des Bots auf „Beitrag in der Vorschau ansehen“. Er schreibt den Beitrag und sendet ihn in keinen Kanal. Eine Vorschau zählt als Lauf, achten Sie also auf das Limit Ihres Tarifs.",
+        "Jedes Speichern ist eine Version: Ein laufender Lauf wird durch ein Speichern nicht verändert, und der nächste Lauf verwendet die neue.",
+        "Hat ein Beitrag zu viel, was nicht dazugehört, fügen Sie Wörter zu „Was ausgelassen wird“ hinzu; hat er zu wenig, erweitern Sie die Suchanfragen, fügen Sie eine Quelle oder einen Feed hinzu."
+      ]
+    }
+  ]
+}

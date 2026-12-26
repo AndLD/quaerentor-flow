@@ -1,11 +1,14 @@
 'use client'
 
 import {
+  ASKED_SITE_LANGUAGES,
+  type BotLanguage,
   LEGAL_SCHEDULE_DAYS,
   type LegalDocument,
   type LegalTexts,
   LONGEST_LEGAL_SUMMARY,
-  publishLegalSchema
+  publishLegalSchema,
+  SITE_LANGUAGES
 } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
@@ -13,12 +16,12 @@ import { ConfirmedAction } from '@/components/admin/confirmed-action'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
 import { Button } from '@/components/ui/button'
+import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { bodyToMarkup, markupToBody } from '@/lib/legal/legal-markup'
-
-const LANGUAGES = ['uk', 'en'] as const
+import { languageTabId, LanguageTabs } from '../language-tabs'
 
 interface Draft {
   title: string
@@ -31,6 +34,14 @@ const draftOf = (text: LegalTexts['uk'] | undefined): Draft => ({
   lead: text?.lead ?? '',
   body: text === undefined ? '' : bodyToMarkup(text.sections)
 })
+
+/** Whether a draft holds nothing: a language that is not asked for and holds nothing is left out of the version. */
+const isBlank = ({ title, lead, body }: Draft): boolean => [title, lead, body].every((part) => part.trim() === '')
+
+type Drafts = Readonly<Record<BotLanguage, Draft>>
+type Summaries = Readonly<Record<BotLanguage, string>>
+
+const isAsked = (language: BotLanguage): boolean => ASKED_SITE_LANGUAGES.some((asked) => asked === language)
 
 /** The moment a `datetime-local` field holds, as the API takes it; none when the field is empty. */
 const instantOf = (local: string): string | undefined => (local === '' ? undefined : new Date(local).toISOString())
@@ -54,11 +65,15 @@ export function PublishLegalForm({
   const router = useRouter()
   const [api] = useState(() => createApiClient())
   const [open, setOpen] = useState(false)
-  const [drafts, setDrafts] = useState<Record<(typeof LANGUAGES)[number], Draft>>({
-    uk: draftOf(start?.uk),
-    en: draftOf(start?.en)
-  })
-  const [summary, setSummary] = useState({ uk: '', en: '' })
+  const [drafts, setDrafts] = useState<Drafts>(
+    () => Object.fromEntries(SITE_LANGUAGES.map((language) => [language, draftOf(start?.[language])])) as Drafts
+  )
+  const [summary, setSummary] = useState<Summaries>(
+    () => Object.fromEntries(SITE_LANGUAGES.map((language) => [language, ''])) as Summaries
+  )
+  const [active, setActive] = useState<BotLanguage>(DEFAULT_LOCALE)
+  /** One for each page: the three editors may be open together. */
+  const panel = `legal-editor-${document}`
   const [at, setAt] = useState('')
   const [published, setPublished] = useState<string | null>(null)
   const [unreadable, setUnreadable] = useState(false)
@@ -71,23 +86,43 @@ export function PublishLegalForm({
       router.refresh()
     }
   })
-  const change = (language: (typeof LANGUAGES)[number], field: keyof Draft, value: string): void => {
+  const change = (language: BotLanguage, field: keyof Draft, value: string): void => {
     setPublished(null)
     setDrafts({ ...drafts, [language]: { ...drafts[language], [field]: value } })
   }
   const publish = (): void => {
-    const sections = { uk: markupToBody(drafts.uk.body), en: markupToBody(drafts.en.body) }
-    setUnreadable(sections.uk === null || sections.en === null)
-    if (sections.uk === null || sections.en === null) return
+    // A language that is not asked for and holds nothing is left out; one that holds something is sent as it is, and read here
+    const kept = SITE_LANGUAGES.filter((language) => isAsked(language) || !isBlank(drafts[language]))
+    const read = kept.map((language) => [language, markupToBody(drafts[language].body)] as const)
+    const unreadableAt = read.find(([, sections]) => sections === null)?.[0]
+    setUnreadable(unreadableAt !== undefined)
+    if (unreadableAt !== undefined) {
+      setActive(unreadableAt)
+      return
+    }
+    const texts = Object.fromEntries(
+      read.map(([language, sections]) => [
+        language,
+        { title: drafts[language].title, lead: drafts[language].lead, sections }
+      ])
+    )
+    const summaries = Object.fromEntries(
+      SITE_LANGUAGES.filter((language) => isAsked(language) || summary[language].trim() !== '').map((language) => [
+        language,
+        summary[language]
+      ])
+    )
     const effectiveAt = instantOf(at)
-    void form.run({
-      texts: {
-        uk: { title: drafts.uk.title, lead: drafts.uk.lead, sections: sections.uk },
-        en: { title: drafts.en.title, lead: drafts.en.lead, sections: sections.en }
-      },
-      summary,
-      ...(effectiveAt !== undefined && { effectiveAt })
-    })
+    const body = { texts, summary: summaries, ...(effectiveAt !== undefined && { effectiveAt }) }
+    // The tab of the first language whose text or summary the schema refuses, so that the field is on the screen
+    const refused = publishLegalSchema.safeParse(body)
+    const refusedAt = refused.success
+      ? undefined
+      : refused.error.issues
+          .map(({ path }) => path[1])
+          .find((name): name is BotLanguage => SITE_LANGUAGES.some((known) => known === name))
+    if (refusedAt !== undefined) setActive(refusedAt)
+    void form.run(body)
   }
   if (!open) {
     return (
@@ -116,49 +151,58 @@ export function PublishLegalForm({
     >
       <h3 className="text-base font-semibold">{t('title')}</h3>
       <p className="text-sm text-muted-foreground">{t('lead')}</p>
-      {LANGUAGES.map((language) => (
-        <fieldset key={language} className="grid gap-3">
-          <legend className="text-sm font-semibold">{t(`language.${language}`)}</legend>
+      <LanguageTabs
+        editor={panel}
+        languages={LOCALES}
+        active={active}
+        asked={ASKED_SITE_LANGUAGES}
+        isEmpty={(language) => isBlank(drafts[language]) && summary[language].trim() === ''}
+        onSelect={setActive}
+      />
+      <div id={panel} role="tabpanel" aria-labelledby={languageTabId(panel, active)}>
+        <fieldset key={active} className="grid gap-3">
+          <legend className="text-sm font-semibold">{LOCALE_NAMES[active]}</legend>
+          {!isAsked(active) && <p className="text-sm text-muted-foreground">{t('optionalLanguage')}</p>}
           <TextField
-            name={`${language}-title`}
+            name={`${active}-title`}
             label={t('textTitle')}
-            value={drafts[language].title}
+            value={drafts[active].title}
             onChange={(event) => {
-              change(language, 'title', event.target.value)
+              change(active, 'title', event.target.value)
             }}
           />
           <TextAreaField
-            name={`${language}-lead`}
+            name={`${active}-lead`}
             label={t('textLead')}
             rows={3}
-            value={drafts[language].lead}
+            value={drafts[active].lead}
             onChange={(event) => {
-              change(language, 'lead', event.target.value)
+              change(active, 'lead', event.target.value)
             }}
           />
           <TextAreaField
-            name={`${language}-body`}
+            name={`${active}-body`}
             label={t('textBody')}
             hint={t('textBodyHint')}
             rows={14}
             className="font-mono text-sm"
-            value={drafts[language].body}
+            value={drafts[active].body}
             onChange={(event) => {
-              change(language, 'body', event.target.value)
+              change(active, 'body', event.target.value)
             }}
           />
           <TextField
-            name={`${language}-summary`}
-            label={t('summary', { language: t(`language.${language}`) })}
+            name={`${active}-summary`}
+            label={t('summary', { language: LOCALE_NAMES[active] })}
             hint={t('summaryHint', { most: LONGEST_LEGAL_SUMMARY })}
             maxLength={LONGEST_LEGAL_SUMMARY}
-            value={summary[language]}
+            value={summary[active]}
             onChange={(event) => {
-              setSummary({ ...summary, [language]: event.target.value })
+              setSummary({ ...summary, [active]: event.target.value })
             }}
           />
         </fieldset>
-      ))}
+      </div>
       <TextField
         name="effective-at"
         type="datetime-local"

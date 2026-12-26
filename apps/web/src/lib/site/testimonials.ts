@@ -2,8 +2,15 @@ import { z } from 'zod'
 import file from '@/content/testimonials.json'
 
 const text = z.string().trim().min(1)
-/** Ukrainian and English are always written, Russian where it was: the lists that admins saved before the third language have none (I-91). */
-const perLanguage = z.object({ uk: text, en: text, ru: text.optional() })
+/** Ukrainian and English are always written, each other language where it was: the lists that admins saved before it have none (I-91, 26.5). */
+const perLanguage = z.object({
+  uk: text,
+  en: text,
+  ru: text.optional(),
+  fr: text.optional(),
+  de: text.optional(),
+  pl: text.optional()
+})
 
 /** A testimonial: who said it and what, in each language, and the person's photo as a path under `public/`, by habit `/testimonials/<file>` (none: the initial shows). */
 const testimonialSchema = z.object({

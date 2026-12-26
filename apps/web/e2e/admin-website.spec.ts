@@ -3,6 +3,7 @@ import { messages } from '../src/i18n/messages'
 import { type Language } from './support/account'
 import { adminOf } from './support/admin'
 import { fitsDevice } from './support/device-width'
+import { openLanguage } from './support/language-tabs'
 
 // The words of the website in the admin area (task 14.10): the landing page's texts, its questions and answers and its testimonials, and the
 // texts of the social project's page. What an admin saves is the service's one state, which every spec that opens the landing page reads, so this
@@ -84,9 +85,57 @@ async function putBack(page: Page): Promise<void> {
   }
 }
 
+/** Deletes every intro video, as the admin of the page: what the spec uploaded, and what another run left. */
+async function noVideos(page: Page): Promise<void> {
+  const list = await page.request.get('/api/admin/site-content/videos').catch(() => null)
+  if (list === null || !list.ok()) return
+  const { videos } = (await list.json()) as { videos: { id: string }[] }
+  for (const { id } of videos) await page.request.delete(`/api/admin/site-content/videos/${id}`).catch(() => undefined)
+}
+
 test.afterEach(async ({ page }) => {
   await putBack(page)
+  await noVideos(page)
 })
+
+/** A WebM of two seconds that the browser records from a canvas: a real video that every build of Chromium plays, which no file of the repository has to be. */
+async function recordedWebm(page: Page): Promise<Buffer> {
+  const base64 = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 320
+    canvas.height = 180
+    const context = canvas.getContext('2d') as CanvasRenderingContext2D
+    const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm' })
+    const parts: Blob[] = []
+    recorder.ondataavailable = (event) => {
+      parts.push(event.data)
+    }
+    const stopped = new Promise((resolve) => {
+      recorder.onstop = resolve
+    })
+    recorder.start()
+    const began = performance.now()
+    await new Promise<void>((resolve) => {
+      const draw = (): void => {
+        const passed = performance.now() - began
+        context.fillStyle = `hsl(${String(Math.round(passed / 8) % 360)} 70% 45%)`
+        context.fillRect(0, 0, 320, 180)
+        if (passed < 2200) requestAnimationFrame(draw)
+        else resolve()
+      }
+      draw()
+    })
+    recorder.stop()
+    await stopped
+    const bytes = new Uint8Array(await new Blob(parts).arrayBuffer())
+    let binary = ''
+    for (const byte of bytes) binary += String.fromCharCode(byte)
+    return btoa(binary)
+  })
+  return Buffer.from(base64, 'base64')
+}
+
+const SUBTITLES = Buffer.from('WEBVTT\n\n00:00.000 --> 00:01.500\nHello\n')
 
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   const text = TEXT[language]
@@ -114,6 +163,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.title)
       const form = page.getByRole('form', { name: text.landing })
       await form.getByText('Landing.how', { exact: true }).click()
+      await openLanguage(form, language)
       await form.locator(`[name="Landing.how.title.${language}"]`).fill(MARK[language])
       await form.getByRole('button', { name: text.saveTexts }).click()
       await expect(form.getByRole('status')).toHaveText(text.savedTexts)
@@ -144,6 +194,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       })
       const form = page.getByRole('form', { name: text.landing })
       await form.getByText('Landing.how', { exact: true }).click()
+      await openLanguage(form, language)
       await form.locator(`[name="Landing.how.title.${language}"]`).fill('<img src=x onerror=alert(1)>')
       await form.getByRole('button', { name: text.saveTexts }).click()
 
@@ -166,6 +217,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await form.getByRole('button', { name: text.addQuestion }).click()
       await expect(form.getByRole('button', { expanded: true })).toHaveCount(1)
       for (const lang of ['uk', 'en'] as const) {
+        await openLanguage(form, lang)
         await form
           .locator(`[name="question-${String(SHIPPED_QUESTIONS)}-${lang}"]`)
           .fill(`Is <b>this</b> safe? ${lang}`)
@@ -206,6 +258,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         ['text-0-uk', 'Дуже корисно'],
         ['text-0-en', 'Very useful']
       ] as const) {
+        await openLanguage(form, name.endsWith('-uk') ? 'uk' : 'en')
         await form.locator(`[name="${name}"]`).fill(value)
       }
       await form.locator('[name="photo-0"]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG })
@@ -243,6 +296,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}/admin/website`)
       const form = page.getByRole('form', { name: text.social })
       await form.locator('summary', { hasText: /^SocialProject\.kicker$/ }).click()
+      await openLanguage(form, language)
       await form.locator(`[name="SocialProject.kicker.${language}"]`).fill(MARK[language])
       await form.getByRole('button', { name: text.saveTexts }).click()
       await expect(form.getByRole('status')).toHaveText(text.savedTexts)
@@ -309,6 +363,90 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await anonymous.goto(`/${language}`)
       await expect(anonymous.getByRole('heading', { level: 2, name: titles.title })).toBeVisible()
       for (const subject of ['news', 'prices', 'tickets'] as const) await shown(subject, true)
+    })
+
+    test('uploads an intro video for two languages, shows it to visitors by its poster until it is pressed, moves a language to the picture, and deletes it (I-166)', async ({
+      page,
+      browser
+    }) => {
+      const words = messages[language].AdminWebsite.videos
+      const intro = messages[language].Landing.intro
+      const otherName = { uk: 'English', en: 'Українська' }[language]
+      const ownName = { uk: 'Українська', en: 'English' }[language]
+      await adminOf(page, language, ['content.manage'])
+      await page.goto(`/${language}/admin/website`)
+      const section = page.getByTestId('intro-videos')
+      await expect(section.getByRole('heading', { level: 2, name: words.title })).toBeVisible()
+      await expect(section.getByText(words.empty)).toBeVisible()
+
+      // The browser opens the file before it is sent, and the poster is a frame of it
+      const webm = await recordedWebm(page)
+      const add = section.getByRole('form', { name: words.addTitle })
+      await add.locator('[name="video"]').setInputFiles({ name: 'intro.webm', mimeType: 'video/webm', buffer: webm })
+      await expect(add.getByText(/intro\.webm: [12] /)).toBeVisible()
+      await expect(add.locator('img')).toBeVisible()
+      await add.getByRole('button', { name: words.upload }).click()
+      await expect(add.getByText(words.added)).toBeVisible()
+
+      // It has no language yet: nothing on the website changes until one is ticked and saved
+      const anonymous = await visitor(browser)
+      await anonymous.goto(`/${language}`)
+      await expect(anonymous.getByText(intro.caption)).toBeVisible()
+      const card = section.getByRole('form', { name: 'intro' })
+      await card
+        .locator(`[name="subtitles-${language}"]`)
+        .setInputFiles({ name: 'sub.vtt', mimeType: 'text/vtt', buffer: SUBTITLES })
+      await expect(card.getByText(words.subtitlesSet.replace('{language}', ownName))).toBeVisible()
+      await card.getByRole('checkbox', { name: ownName }).click()
+      await card.getByRole('checkbox', { name: otherName }).click()
+      await card.getByRole('button', { name: words.save }).click()
+      await expect(section.getByRole('form', { name: 'intro' }).getByRole('status')).toHaveText(words.saved)
+      expect(await fitsDevice(page)).toBe(true)
+
+      // The poster and a button: nothing of the video is asked for before the press
+      const asked: string[] = []
+      anonymous.on('request', (request) => asked.push(request.url()))
+      await anonymous.goto(`/${language}`)
+      const figure = anonymous.getByTestId('intro-video')
+      await expect(figure.locator('img')).toBeVisible()
+      await expect(anonymous.getByRole('button', { name: intro.play })).toBeVisible()
+      await anonymous.waitForTimeout(800)
+      expect(asked.filter((url) => url.includes('site-videos') && url.endsWith('.webm'))).toEqual([])
+      expect(asked.some((url) => url.includes('site-videos') && url.endsWith('.jpg'))).toBe(true)
+      expect(await figure.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+      expect(await fitsDevice(anonymous)).toBe(true)
+
+      // After the press it plays in the page, by ranges
+      await anonymous.getByRole('button', { name: intro.play }).click()
+      const player = figure.locator('video')
+      await expect(player).toBeVisible()
+      await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThanOrEqual(2)
+      expect(asked.some((url) => url.includes('site-videos') && url.endsWith('.webm'))).toBe(true)
+      expect(await player.locator('source').getAttribute('src')).toMatch(/\/api\/files\/site-videos\/.+\.webm$/)
+      expect(await fitsDevice(anonymous)).toBe(true)
+
+      // The other language shows the same video; a language that is taken off shows the picture again
+      const second = await visitor(browser)
+      await second.goto(`/${other}`)
+      await second.getByRole('button', { name: messages[other].Landing.intro.play }).click()
+      expect(await second.getByTestId('intro-video').locator('source').getAttribute('src')).toBe(
+        await player.locator('source').getAttribute('src')
+      )
+      await card.getByRole('checkbox', { name: otherName }).click()
+      await card.getByRole('button', { name: words.save }).click()
+      await expect(section.getByRole('form', { name: 'intro' }).getByRole('status')).toHaveText(words.saved)
+      await second.goto(`/${other}`)
+      await expect(second.getByText(messages[other].Landing.intro.caption)).toBeVisible()
+
+      // A video that is shown asks first, and its deletion takes it off the website at once, with its files
+      const source = await player.locator('source').getAttribute('src')
+      await section.getByRole('form', { name: 'intro' }).getByRole('button', { name: words.delete }).click()
+      await expect(section.getByRole('alertdialog')).toBeVisible()
+      await section.getByRole('button', { name: words.confirmYes }).click()
+      await expect(section.getByText(words.empty)).toBeVisible()
+      await anonymous.goto(`/${language}`)
+      await expect(anonymous.getByText(intro.caption)).toBeVisible()
+      expect((await anonymous.request.get(source as string)).status()).toBe(404)
     })
 
     test('fits the screen of the device', async ({ page }) => {

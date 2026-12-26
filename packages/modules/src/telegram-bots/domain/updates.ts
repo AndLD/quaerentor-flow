@@ -30,8 +30,14 @@ const update = z.object({
     .optional()
 })
 
-/** The language of the bot's replies: Ukrainian or Russian for a person whose Telegram is in it, else English. */
-export type ReplyLanguage = 'uk' | 'en' | 'ru'
+/** The languages of the bot's replies, those of the service (the contracts' `BotLanguage`, which a domain does not import). */
+export const REPLY_LANGUAGES = ['uk', 'en', 'ru', 'fr', 'de', 'pl'] as const
+/** The language of the bot's replies: that of a person's Telegram when it is one that is offered, else English. */
+export type ReplyLanguage = (typeof REPLY_LANGUAGES)[number]
+
+/** The language of a Telegram `language_code` (`uk`, `ru-RU`, `fr`) among the `offered` ones, else English. */
+export const replyLanguageOfCode = (code: string | undefined, offered: readonly ReplyLanguage[]): ReplyLanguage =>
+  offered.find((language) => code?.toLowerCase().startsWith(language) === true) ?? 'en'
 
 export type BotUpdate =
   | {
@@ -52,14 +58,13 @@ export type BotUpdate =
       readonly at: Date
     }
 
-const languageOf = (code: string | undefined): ReplyLanguage => {
-  if (code?.startsWith('uk') === true) return 'uk'
-  return code?.startsWith('ru') === true ? 'ru' : 'en'
-}
 const timeOf = (seconds: number): Date => new Date(seconds * 1000)
 
 /** The update's id, to confirm it, and what it says; nothing for what the connecting does not read. */
-export function botUpdateOf(payload: unknown): { readonly id?: number; readonly said?: BotUpdate } {
+export function botUpdateOf(
+  payload: unknown,
+  offered: readonly ReplyLanguage[] = REPLY_LANGUAGES
+): { readonly id?: number; readonly said?: BotUpdate } {
   const parsed = update.safeParse(payload)
   if (!parsed.success) {
     const id = z.object({ update_id: z.number().int() }).safeParse(payload)
@@ -89,7 +94,7 @@ export function botUpdateOf(payload: unknown): { readonly id?: number; readonly 
     said: {
       kind: 'message',
       fromId: String(message.from.id),
-      language: languageOf(message.from.language_code),
+      language: replyLanguageOfCode(message.from.language_code, offered),
       ...(shared && {
         shared: { requestId: shared.request_id, chatId: String(shared.chat_id), at: timeOf(message.date) }
       })

@@ -105,7 +105,7 @@ A bot gathers from the search, the feeds and its user's data requests; scrapers 
 
 ## More languages
 
-More languages of the website and of the posts beyond Ukrainian, English and Russian, and beyond French, German and Polish, which are planned ([phase 26](../development-plan/phases/phase-26-more-languages/README.md)), each a new pack of its language ([a user's bot](./bots.md#language))
+More languages of the website and of the posts beyond Ukrainian, English, Russian, French, German and Polish, which the service has ([phase 26](../development-plan/phases/phase-26-more-languages/README.md)), each a new pack of its language ([a user's bot](./bots.md#language))
 (the owner, 2026-12-10; Russian left this list on 2026-12-19, French, German and Polish on 2026-12-25).
 
 ## A public status page

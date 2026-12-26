@@ -1,5 +1,8 @@
 import type {
+  AdminIntroVideos,
   AdminBotDetail,
+  AdminBotVersionDetail,
+  AdminBotVersionPage,
   AdminBotList,
   AdminBotsLibraryList,
   AdminBotSources,
@@ -150,6 +153,27 @@ export async function readBot(botId: string): Promise<AdminBotDetail | typeof UN
   return answerOf(answer, 'the bot')
 }
 
+/** A page of the versions of a bot of any user, the newest first, after the version that the page before it ended at; nothing when there is no such bot (I-205). */
+export async function readBotVersions(botId: string, after?: number): Promise<AdminBotVersionPage | null> {
+  const api = await createServerApi()
+  const answer = await api.POST('/admin/bots/{botId}/versions/search', {
+    params: { path: { botId } },
+    body: after === undefined ? {} : { after }
+  })
+  if (answer.response.status === NOT_FOUND) return null
+  return answerOf(answer, 'the versions of a bot')
+}
+
+/** One version of a bot of any user with what it changed and the admin who made it; nothing when there is no such bot or version. */
+export async function readBotVersion(botId: string, version: number): Promise<AdminBotVersionDetail | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/bots/{botId}/versions/{version}', {
+    params: { path: { botId, version: String(version) } }
+  })
+  if (answer.response.status === NOT_FOUND) return null
+  return answerOf(answer, 'a version of a bot')
+}
+
 /** The newest runs of a bot of any user; nothing when there is no such bot. */
 export async function readBotRuns(botId: string): Promise<RunList['runs'] | null> {
   const api = await createServerApi()
@@ -215,6 +239,12 @@ export async function readServiceDefaults(): Promise<ServiceDefaults> {
 export async function readSiteContent(): Promise<SiteContent> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/site-content'), 'the words of the website')
+}
+
+/** The intro videos of the landing page as an admin set them, asked of the API on the server (I-166). */
+export async function readIntroVideos(): Promise<AdminIntroVideos> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/site-content/videos'), 'the intro videos')
 }
 
 /** The dashboard of the service, asked of the API on the server. */

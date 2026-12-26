@@ -13,7 +13,7 @@ let mockTestimonials: readonly Testimonial[] = []
 let mockSupportUrl: string | null = null
 let mockSocialProject: 'visible' | 'preview' | null = null
 let mockBotsLibrary: 'visible' | 'preview' | null = null
-let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [] }
+let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] }
 let mockLocale: 'en' | 'uk' = 'en'
 
 // The page is held at the content file's empty state; the filled state is a test of its own
@@ -43,7 +43,7 @@ beforeEach(() => {
   mockSupportUrl = null
   mockSocialProject = null
   mockBotsLibrary = null
-  mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [] }
+  mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] }
   mockLocale = 'en'
   mockStatus.mockResolvedValue({ open: true, waitingList: false })
 })
@@ -91,7 +91,8 @@ describe('the landing page', () => {
       texts: {},
       questions: [{ question: { uk: 'Що нового?', en: 'What is new?' }, answer: { uk: 'Усе.', en: 'Everything.' } }],
       testimonials: null,
-      samplesHidden: []
+      samplesHidden: [],
+      introVideos: []
     }
     renderIn('uk', await LandingPage())
 
@@ -116,7 +117,8 @@ describe('the landing page', () => {
           photo: 'site/00000000-0000-4000-8000-000000000000.jpg'
         }
       ],
-      samplesHidden: []
+      samplesHidden: [],
+      introVideos: []
     }
     const { unmount } = renderIn('en', await LandingPage())
 
@@ -128,7 +130,7 @@ describe('the landing page', () => {
     )
     unmount()
 
-    mockWords = { texts: {}, questions: null, testimonials: [], samplesHidden: [] }
+    mockWords = { texts: {}, questions: null, testimonials: [], samplesHidden: [], introVideos: [] }
     renderIn('en', await LandingPage())
     expect(screen.queryByText('From the file')).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'What people say' })).not.toBeInTheDocument()

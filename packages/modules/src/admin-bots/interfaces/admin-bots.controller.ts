@@ -24,6 +24,10 @@ import {
   type AdminBotDetail,
   type AdminBotList,
   type AdminBotSearch,
+  type AdminBotVersionDetail,
+  type AdminBotVersionPage,
+  type BotVersionSearch,
+  botVersionSearchSchema,
   PERMISSION,
   type Run,
   type RunDetail,
@@ -42,10 +46,13 @@ import { CurrentUser, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { runAnswerOf } from '../../runs/index.js'
 import { REFUSALS_KEPT_AS_SKIPPED, RUN_FAILURE, type RunFailure } from '../../runs/index.js'
+import { ADMIN_BOT_HISTORY, type AdminBotHistory } from '../application/admin-bot-history.js'
 import { BOT_ADMIN, type BotAdmin } from '../application/bot-admin.js'
 import { CLEARING_REFUSAL } from '../application/run-clearing.js'
 
 const uuid = z.uuid()
+
+const WHOLE_NUMBER = /^[1-9]\d{0,9}$/
 
 /** An id of the path, or 404 for one that cannot be an id. */
 function idOf(value: string, what: string): string {
@@ -102,7 +109,10 @@ const botAudited = ({ params, answer }: AuditedCall): AuditedTarget => ({
 /** Every bot, its runs and the actions on them in the admin area (task 13.4): each route names the permission it needs. */
 @Controller('admin/bots')
 export class AdminBotsController {
-  constructor(@Inject(BOT_ADMIN) private readonly bots: BotAdmin) {}
+  constructor(
+    @Inject(BOT_ADMIN) private readonly bots: BotAdmin,
+    @Inject(ADMIN_BOT_HISTORY) private readonly history: AdminBotHistory
+  ) {}
 
   /** By a body, so that a search by an email is in no address and no log of one. */
   @Post('search')
@@ -117,6 +127,30 @@ export class AdminBotsController {
   read(@Param('botId') botId: string): Answer<AdminBotDetail> {
     return this.bots.detail(idOf(botId, 'bot')).then((detail) => {
       if (detail === null) throw new NotFoundException('No such bot')
+      return detail
+    })
+  }
+
+  /** The versions of a bot's settings, as its user has them and with the admin who made each that an admin made (I-205); the permission that shows the bot. */
+  @Post(':botId/versions/search')
+  @HttpCode(200)
+  @Requires(PERMISSION.BotsView)
+  versions(
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(botVersionSearchSchema)) { after }: BotVersionSearch
+  ): Answer<AdminBotVersionPage> {
+    return this.history.page(idOf(botId, 'bot'), after).then((page) => {
+      if (page === null) throw new NotFoundException('No such bot')
+      return page
+    })
+  }
+
+  @Get(':botId/versions/:version')
+  @Requires(PERMISSION.BotsView)
+  version(@Param('botId') botId: string, @Param('version') version: string): Answer<AdminBotVersionDetail> {
+    const number = WHOLE_NUMBER.test(version) ? Number(version) : 0
+    return this.history.detail(idOf(botId, 'bot'), number).then((detail) => {
+      if (detail === null) throw new NotFoundException('No such version')
       return detail
     })
   }

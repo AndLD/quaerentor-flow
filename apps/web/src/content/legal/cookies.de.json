@@ -1,0 +1,44 @@
+{
+  "version": "2026-12-23",
+  "title": "Cookie-Hinweis",
+  "lead": "Dies ist eine Übersetzung. Weichen die Fassungen voneinander ab, gilt die ukrainische. Dieser Hinweis sagt, welche Cookies Quaerentor Flow setzt und was es sonst lädt, warum, und wie Sie wählen. Er ist eine der Rechtsseiten des Dienstes, neben den Nutzungsbedingungen und der Datenschutzerklärung.",
+  "sections": [
+    {
+      "heading": "1. Notwendige Cookies",
+      "paragraphs": ["Ohne diese kann die Website nicht funktionieren, daher werden sie ohne Nachfrage gesetzt."],
+      "items": [
+        "Die Sitzung: Sie hält Sie angemeldet. Kein Skript kann sie lesen, und sie endet, wenn Sie sich abmelden oder ihre Zeit abgelaufen ist.",
+        "Die Sprache, die Sie gewählt haben.",
+        "Nur für Admins: welche Gruppen des Admin-Menüs Sie eingeklappt haben, in einem Cookie namens admin_menu. Es wird nur gesetzt, wenn Sie eine Gruppe ein- oder ausklappen, ein Jahr lang aufbewahrt und enthält nichts als die Namen der Gruppen.",
+        "Ihre Auswahl unten, in einem Cookie namens consent: Es wird nur gesetzt, wenn Sie wählen, und sechs Monate lang aufbewahrt."
+      ]
+    },
+    {
+      "heading": "2. Analytik",
+      "paragraphs": [
+        "Die Nutzung der öffentlichen Seiten (welche Seiten geöffnet werden und wie weit die Registrierung kommt) wird von Umami gezählt. Umami setzt keine Cookies und speichert weder Namen noch E-Mail-Adresse. Es zählt nur die öffentlichen Seiten, nie den persönlichen Bereich oder den Admin-Bereich.",
+        "Nichts davon wird geladen, bis Sie hier die Analytik erlauben. Solange der Eigentümer Umami nicht eingerichtet hat, wird nichts gemessen, und der Hinweis wird nicht angezeigt."
+      ]
+    },
+    {
+      "heading": "3. Videos",
+      "paragraphs": [
+        "Ein Video von YouTube auf der Website wird erst geladen, nachdem Sie auf „Abspielen“ geklickt haben. Der Player kommt dann vom Host von YouTube für eingebettete Videos, der kein Cookie setzt, bis ein Video abgespielt wird (youtube-nocookie.com), und kann nach den Bedingungen von Google Daten in Ihrem Browser speichern."
+      ]
+    },
+    {
+      "heading": "4. Ihre Auswahl",
+      "items": [
+        "Der Hinweis fragt einmal, mit ausgeschalteter Analytik, bis Sie sie erlauben.",
+        "Sie ändern die Auswahl jederzeit mit dem Link „Cookie-Einstellungen“ in der Fußzeile, der angezeigt wird, solange die Analytik eingerichtet ist.",
+        "Wenn Sie die Cookies Ihres Browsers löschen, fragt der Hinweis erneut."
+      ]
+    },
+    {
+      "heading": "5. Fassungen und Änderungen",
+      "paragraphs": [
+        "Jede Fassung dieses Hinweises wird aufbewahrt. Eine neue Fassung tritt zu dem Zeitpunkt in Kraft, den sie nennt, das Datum oben ist ihre Fassung, und Sie werden informiert, was sich geändert hat. Wird ein Werkzeug hinzugefügt, das Cookies setzt, ändert sich zuerst dieser Hinweis, und Sie werden gefragt, bevor das Werkzeug geladen wird."
+      ]
+    }
+  ]
+}

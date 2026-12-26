@@ -7,12 +7,24 @@ export const NOTICES = Symbol('Notices')
 export const NOTICE_PAGE_SIZE = 200
 export const NOTICE_PARALLEL = 20
 
-/** The text of a notice in each language of the website. */
+/**
+ * The text of a notice in each language of the website: Ukrainian and English always, and each of the others when an admin wrote it. A person who
+ * reads a language with no text reads the one that the order of the service gives (the contracts' `textInLanguage`; task 26.5).
+ */
 export interface NoticeText {
   readonly uk: string
   readonly en: string
-  /** Written when an admin wrote it: a person in Russian reads the Ukrainian text without it. */
   readonly ru?: string | undefined
+  readonly fr?: string | undefined
+  readonly de?: string | undefined
+  readonly pl?: string | undefined
+}
+
+/** The parameters that tell a text in each language it was written in: a language with none is left out, so that the reader falls back and never reads an empty text. */
+export function writtenIn(texts: Readonly<Record<string, string | undefined>>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(texts).flatMap(([language, text]) => (text === undefined || text === '' ? [] : [[language, text]]))
+  )
 }
 
 /** What a notice of one id is told as: the same for a person each time it is sent, so that it reaches them once. */
@@ -31,8 +43,8 @@ export class Notices {
   }
 
   /** Tells every active account; how many were handed the notice. A notice of the same id told again adds nothing for those who have it. */
-  send(id: string, { uk, en, ru }: NoticeText): Promise<number> {
-    return this.tellAll(NOTIFICATION_KIND.AdminNotice, { uk, en, ...(ru !== undefined && { ru }) }, noticeKeyOf(id))
+  send(id: string, texts: NoticeText): Promise<number> {
+    return this.tellAll(NOTIFICATION_KIND.AdminNotice, writtenIn({ ...texts }), noticeKeyOf(id))
   }
 
   /**

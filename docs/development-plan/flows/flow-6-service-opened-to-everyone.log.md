@@ -2845,3 +2845,316 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-26 07:49 — step 10c started
 - **Executor:** session · **Worker:** `local_9e49b977-c823-470e-891e-bd85585998d4` (f6-r37-cut-0-2-8) · **Account:** account 2 · **Model:** Sonnet 5.5 · **Permissions:** auto · its own worktree
 - **Wave:** row 37
+
+### 2026-12-26 07:51 — decision D0: production read before the cut of `0.2.8`, and no sync of values
+- **Read, by selects alone:** no legal version of its own, so the terms and the privacy policy of `2026-12-25` ask its 3 users to accept again; 6 bots (4 active), 77 versions, 1 draft; the newest migration `20261231200000_legal_versions`, none failed; `pg_trgm` 1.6 can be made by the service's user; the five `FILES_*` are set; 19 MB of data, 39 GB of disk free; the five containers healthy
+- **No sync:** `0.2.8` needs no new value; its new names are optional, and those of the emails wait for the owner's sitting (16.7). `SUPPORT_URL` and `SEARCH_INDEXING` are unset. The file of values was not opened
+- **My own list** of what the version changes is written before the note is read
+- **The worktree of wave 36** is cleared: 1 of 1, 37.8 GB free
+
+### 2026-12-26 10:49 — decision D3: `0.2.8` merged into `main` between two scheduled runs
+- **Why:** the owner's word of 2026-12-26 covers the cut. At 08:27 no run was at work, `0.1.1` had run at 07:00 and the next bot of the service runs at 16:00. The note [0.2.8](../../migrations/0.2.8.md) was read whole against the orchestrator's own list, written before it: nothing missing, I-192 with no fragment of its own included. The 18 checks of #739 were green on its last commit, 8f35b4c2
+- **Choice:** #739 merged by merge commit (015af88c), its tree equal to the release branch; the tag `v0.2.8` at it · **Decided by:** orchestrator (seamless)
+- **The tag** was pushed at the second try, at 10:48: at the first the Mac slept in the tests of the hook, and one suite's store was never set up. No hook was skipped
+- **Checked after:** the deployment passed on its first try (51909176121). The VM of `0.1.1` runs the image `0.2.8` with both start lines and no error. The service's clone is at 015af88c, its five containers are healthy, no error in their logs and no answer 5xx in two hours. The 14 migrations are applied and none failed; 6 bots, none unreadable. `/api/ready`, the website, the terms and the privacy policy (`2026-12-25`) and the cookie notice (`2026-12-23`) answer; two of three users have accepted already
+- **Missed:** the log of the VM's process under `0.2.7` was not kept before the merge, as it was for the versions before; it is gone, and nothing else with it
+- **Seen:** an admin switched on the page of the bots library at 08:59 and that of the social project at 09:27, and one bot is public, so the library is open to everyone, with the points open that the handoff file lists
+- **Found:** the limit of I-198 counts all visitors as one (I-214)
+- **Not checked yet:** the runs of 16:00 to 21:09 and that of `0.1.1` at 19:00; Umami; the page of a real bot and its copy at 360 px
+
+### 2026-12-26 10:49 — decision D2: I-214 joins `0.2.9` (step 10d, row 40)
+- **Question:** rootless Podman hides the address of every visitor on production, so the limits per address (the library's pages, 20 sign-ups an hour, 5 test runs without a key a day) are one limit for everyone. A hotfix, `0.2.9`, or later?
+- **Choice:** `0.2.9`, 3 SP, beside 26.7: no data is open by it, three people use the service, and a change of the edge wants its rehearsal more than speed · **Decided by:** orchestrator (seamless); the owner is told and may ask for a hotfix
+- **The step** holds 44 SP
+- **Its worker:** the app refused to start a session, since an event had begun the turn, and asked for a proposal: it stands as a card that the owner may start; else the orchestrator starts it on a turn that the owner's message begins. In row 40 it holds up no other row
+
+### 2026-12-26 10:49 — decision D0: wave 38 started: I-204, 26.1
+- **Units:** I-204 (5 SP), 26.1 (5 SP), both held since row 35
+- **Gate:** GO, 2 of 2 fit; by the real cost of row 35 about 52% of a window and 7% of the week. **Usage before:** 5-hour 12% (resets 2026-12-26T10:30:00Z) · weekly 39% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 10:49 — step 10d started
+- **Unit:** I-204
+- **Executor:** session · **Worker:** `local_103ffbe9-6709-4800-be5a-fff719614d6e` (f6-r38-i-204) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+
+### 2026-12-26 10:49 — step 10d started
+- **Unit:** 26.1
+- **Executor:** session · **Worker:** `local_cf2de42a-e458-4d0b-8989-610c33b35a35` (f6-r38-26-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+
+### 2026-12-26 11:00 — step 10c ended: done
+- **Unit:** 10c
+- **Status:** done, `0.2.8` is on both servers; `main` is back in `develop` by #740, by a merge commit
+- **Deviation:** none of the worker's; the two of the orchestrator are in the entry of the merge (the tag's second try, the log of the VM)
+- **Usage after:** 5-hour 12% (resets 2026-12-26T10:30:00Z) · weekly 39% (resets 2026-12-27T21:00:00Z); the cut took 10% and 1%
+
+### 2026-12-26 11:04 — step 10d started
+- **Unit:** I-214
+- **Executor:** session · **Worker:** `local_94bceeeb-6b67-4c38-9788-395f2a6536e6`, started by the owner from its card · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 40, ahead of its row, since it needs nothing of the rows before
+
+### 2026-12-26 11:04 — decision D2: I-166 is widened and moves from `0.2.10` to `0.2.9` (step 10d, row 40)
+- **By the owner, on 2026-12-26:** "Admin area: Add ability to upload video for landing page per website language with ability to share one video across several languages", for `0.2.9`. I-166 was the same place of the page with files of the repository, so it is widened (1 to 5 SP) and no second issue is made; it waits for no video of the owner any more
+- **The map:** row 40 with I-214; 26.7, which looks over every page in the new languages, goes to a row of its own after it. The step holds 49 SP, flow 7 loses 1
+- **Its worker** `local_39dee505-fd57-4888-8a41-f457c098bbfa` (f6-r40-i-166) is started and held until "Go:"; the owner was asked about the way it is built, and it starts at their word, or with row 40
+
+### 2026-12-26 11:32 — decision D0: I-166 starts with row 40
+- **By the owner, on 2026-12-26:** "Wait for row 40", after its way was explained to them. Its session stays held until then
+
+### 2026-12-26 11:34 — decision D0: rows 38 and 40 are united; I-166 starts now
+- **By the owner, on 2026-12-26,** who asked whether I-166 and I-214 may go to the current row; it takes the place of their "Wait for row 40" of the entry before. Neither needs anything of row 39, and no area is shared. The words of I-166 are then there before the translations of row 39 start
+- **The cost:** row 39 waits for the slowest of the four. The map has 43 rows; 26.7 follows row 39
+- **Gate:** GO, 1 of 1 fits. **Usage before:** 5-hour 50% (resets 2026-12-26T10:30:00Z) · weekly 44% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 11:34 — step 10d started
+- **Unit:** I-166
+- **Executor:** session · **Worker:** `local_39dee505-fd57-4888-8a41-f457c098bbfa` (f6-r40-i-166) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+
+### 2026-12-26 11:35 — decision D0: the worktree of wave 37 cleared
+- **Removed:** 1 of 1, with its local branch `release/0.2.8`, which is merged in `main` and stays on the host. Free space 24.5 GB before, 25.8 GB after
+
+### 2026-12-26 11:46 — decision D2: I-215 joins `0.2.9` (step 10d, row 38)
+- **By the owner, on 2026-12-26:** the text "Bots library" beside the icon in the header of the cabinet and the admin area; the order, the language and the tags of the library in a sidebar; three sources on a bot's page and the rest behind "+ N"
+- **Choice of the orchestrator:** one issue of 3 SP for the three, which are small and of one part of the web; in the current row, so that its words are there before the translations of row 39; in the admin's preview the whole list is open, since an update is approved by it. The step holds 52 SP
+
+### 2026-12-26 11:48 — step 10d started
+- **Unit:** I-215
+- **Executor:** session · **Worker:** `local_d080c080-0ea6-4011-8b76-704219279793` (f6-r38-i-215) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 38
+- **Gate:** GO, 1 of 1 fits. **Usage before:** 5-hour 58% (resets 2026-12-26T10:30:00Z) · weekly 46% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** I-214
+- **Status:** done, #745 (2bd76a42), its tree equal to its branch, 18 checks green. Caddy alone is on the host network; the API and the web are published on the server's loopback for it
+- **Not verified:** anything on production: the check from two machines after the cut of `0.2.9`; HTTP/3 from a client
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** I-204
+- **Status:** done, #742 (0e715c33), its tree equal to its branch, 18 checks green. No migration
+- **Left open:** a change of the name or the public page is told only as "changed", since a version keeps neither
+- **Not verified:** the pages by eye
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** 26.1
+- **Status:** done, #741 (875dd7cf), its tree equal to its branch, 18 checks green. French, German and Polish are in the code and hidden until 26.7. No migration
+- **Decisions of the worker, D1:** an admin's text missing in fr, de or pl is shown in English, then Ukrainian; Polish speaks to the reader as "Ty" or impersonally, which the owner reads at the acceptance
+- **Not verified:** the half of its e2e spec that needs a preview build; no page looked at in the new languages
+
+### 2026-12-26 14:14 — step 10d ended: partial
+- **Unit:** I-166
+- **Status:** done, #748 (a9b1274f), its tree equal to its branch, 18 checks green. No migration
+- **Deviation:** the server's `requestTimeout` goes from 5 to 15 minutes for every route
+- **Not verified:** a real H.264 file in a browser
+
+### 2026-12-26 14:14 — decision D0: I-215, the sources are folded in the admin's review too
+- **By the owner, on 2026-12-26:** "I want it to be folded by default for admin review as well. It's admin decision whether to review sources carefully or not". It takes the place of the exception that the orchestrator had added
+- **Sent** to the worker of I-215, whose #747 is still open; it changes the issue, the specification and the tests with the code
+- **Usage:** 5-hour 14% (resets 2026-12-26T15:30:00Z) · weekly 50% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:17 — decision D0: I-215, the folded line says "+ N more sources"
+- **By the owner, on 2026-12-26:** "+ N" is not enough, "add couple words to this line to make it like "+ N sources" or a more clear one". The wording is the orchestrator's choice, with the plural forms of each language
+- **Sent** to the worker of I-215, into #747 with the change of the entry before
+
+### 2026-12-26 14:46 — step 10d ended: partial
+- **Unit:** I-215
+- **Status:** done, #747 (cd9025cd) and #749 (e32e9738), each tree equal to its branch, 18 checks green. No migration. The two later words of the owner came after #747 had merged, so they are #749
+- **Deviation:** the admin's preview is not `inert` any more, since its fold could not be pressed; the preview in the cabinet stays `inert`, so its fold shows and does not open
+
+### 2026-12-26 14:46 — decision D0: wave 38 done; wave 39 next
+- **Worktrees:** the clearing of its five is handed to an agent; its report comes with the next entry
+
+### 2026-12-26 14:46 — decision D0: wave 39 started: I-205, 26.5, 26.6
+- **Units:** I-205, 26.5 and 26.6 (13 SP) now; 26.2, 26.3 and 26.4 (15 SP) after the reset of the 5-hour window at 17:30
+- **Gate:** GO, 6 of 6 fit by the estimate (5-hour 50.4%, weekly 7.2%). The orchestrator starts three: rows 35 to 38 cost about 5% of a window a point, so six would take about 140% and stop in the middle. The three translations come second, since the other three write the last texts that they translate
+
+### 2026-12-26 14:46 — step 10d started
+- **Unit:** I-205
+- **Executor:** session · **Worker:** `local_6b33e3b2-c53f-40e3-845f-321c0d29fced` (f6-r39-i-205) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+- **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:46 — step 10d started
+- **Unit:** 26.5
+- **Executor:** session · **Worker:** `local_cd8076e0-9e84-4989-b021-edfa658ca87b` (f6-r39-26-5) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+- **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:46 — step 10d started
+- **Unit:** 26.6
+- **Executor:** session · **Worker:** `local_f722f2e4-57fe-4209-b52c-fba247585ed7` (f6-r39-26-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+- **Usage before:** 5-hour 22% (resets 2026-12-26T15:30:00Z) · weekly 51% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-26 14:46 — decision D0: the worktrees of wave 38 cleared
+- **Removed:** 4 of 5, with their merged local branches; the branches on the host stay. Free space 28.0 GB before, 33.1 GB after
+- **Kept:** `wizardly-hopper-b15b03` (I-215), which a shell still holds as its folder; it is named again with the worktrees of wave 39
+
+### 2026-12-26 16:33 — step 10d ended: partial
+- **Unit:** 26.6
+- **Status:** done, #750 (bfc9dadd), its tree equal to its branch, 18 checks green. No migration. The languages stay hidden
+- **Left open:** a quoted English title in a German or French feed can count as English
+- **Not verified:** the posts of the real model in the three languages; the command for the owner is in its log
+
+### 2026-12-26 16:33 — step 10d ended: partial
+- **Unit:** I-205
+- **Status:** done, #752 (c987d26f), its tree equal to its branch, 18 checks green. No migration: the admin of a version is read from the audit log, and named only when it is certain
+- **Found, not of its scope:** the route of a bot's page in the admin area answers with the whole configuration, the addresses of private feeds with it, though the page shows only their number. The orchestrator read the contract (`adminBotDetailSchema`): so it is
+- **Not verified:** the pages by eye
+
+### 2026-12-26 16:33 — step 10d ended: partial
+- **Unit:** 26.5
+- **Status:** done, #751 (dfd976e8), its tree equal to its branch, 18 checks green after one test of `bots-library.spec.ts`, which it did not touch, was run again
+- **Migration:** `20270102093000_legal_summary_languages` adds one nullable column, `legal_versions.summary_others`
+- **Not verified:** the editors by eye at 360 px
+
+### 2026-12-26 16:33 — decision D0: 26.2, 26.3 and 26.4 wait for the reset of 17:30
+- **Usage:** 5-hour 75% (resets 2026-12-26T15:30:00Z) · weekly 58% (resets 2026-12-27T21:00:00Z). I-205, 26.5 and 26.6 used 53% and 7% for 13 SP, about 4.1% and 0.5% a point, so one translation begun now would pass the 85% before the reset
+
+### 2026-12-26 16:35 — decision D2: I-216 joins `0.2.9` (step 10d, row 39)
+- **By the owner, on 2026-12-26:** "Add the fix", after the finding of I-205's worker was told to them: the route of a bot's page in the admin area sends the addresses of private feeds
+- **Choice of the orchestrator:** the answer names the fields that the page shows, in place of a filter; 1 SP; in the current row, since it needs nothing of the translations and adds no words. The step holds 53 SP
+
+### 2026-12-26 16:38 — stop: the owner goes on from a new session
+- **By the owner, on 2026-12-26:** "Stop waitings. I want to continue work on second claude account new session"
+- **State:** no worker runs, no pull request is open but the one of this record. Of row 39, I-205, 26.5 and 26.6 are done; I-216, 26.2, 26.3 and 26.4 were not started. The two timers of this session (the start of the four at 17:36, the look at production at 21:24) are cancelled
+- **Held sessions of the orchestrator before,** never released, with no branch of work: I-216 `local_0e74f73d-78fe-41dc-81c0-0de3b5d5e90a`, 26.2 `local_70086636-9ea8-43bf-8972-ff604f3c7c41`, 26.3 `local_6bb5134b-a75c-4cca-896f-09410a7ce6a8`, 26.4 `local_4f34e845-42fd-4cb8-86d9-19674df052aa`, 26.7 `local_3c883b16-1f16-494b-b3b4-2ae05dfbd3ed`. The next orchestrator starts its own
+- **Usage:** account 2, 5-hour 78% (resets 2026-12-26T15:30:00Z) · weekly 59% (resets 2026-12-27T21:00:00Z)
+- **Next step:** I-216, 26.2, 26.3 and 26.4 at once, by the section "To go on from here" of the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+
+### 2026-12-26 16:59 — running
+- **Session:** `local_f193e09c-5f6b-42fe-8dea-e5fdc02dc735`, on account 1 · **Mode:** seamless · **Steps:** by waves, from row 39 to row 41, then stop
+- **Usage before:** 5-hour 1% (resets 2026-12-26T19:50:00Z) · weekly 88% (resets 2026-12-29T07:00:00Z), of account 1, plan Pro
+
+### 2026-12-26 16:59 — decision D3: `0.2.9` is cut and released without another word of the owner
+- **By the owner, on 2026-12-26:** "Continue flow 6 by waves, without asking me, through the cut and release of 0.2.9". `0.2.9` is complete once 26.7 is merged; it takes the place of the stop before the cut (10e) that the handoff file names
+- **Approved by them:** the merge of the release pull request of `0.2.9` into `main` by a merge commit once its required checks are green, the tag `v0.2.9`, the deployment to production with its migrations, and `main` back into `develop`. Nothing starts after `0.2.9`
+- **They are told, and the flow stops,** only when a required check stays red, production is broken or data is at risk, or something needs what only they have
+
+### 2026-12-26 16:59 — decision D2: the flow goes on past the weekly stop of 90%
+- **Gate:** STOP: the week of account 1 is at 88%, and what is left of `0.2.9` (20 SP) takes about 10 to 14% of a week by the real cost of rows 35 to 39
+- **By the owner, on 2026-12-26,** after they were told so and offered account 2: "Run workers here as nested sessions, it's not a problem to pass by 90% week limit". It is read as holding for what is left of `0.2.9`; the setting of the flow is not changed
+- **If the week runs out** before the end, the work goes on after 2026-12-29T07:00:00Z: each worker pushes part by part
+
+### 2026-12-26 16:59 — decision D0: wave 39 goes on: I-216, 26.2, 26.3, 26.4
+- **Units:** I-216 (1 SP), 26.2, 26.3 and 26.4 (5 SP each)
+- **Gate:** passed by the owner's word above; the 5-hour window holds them (28.8% by the estimate, 65 to 80% by the real cost)
+
+### 2026-12-26 16:59 — step 10d started
+- **Unit:** I-216
+- **Executor:** session · **Worker:** `local_bae6005a-1182-484f-ab3b-0ef03ca983fd` (f6-r39-i-216) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 16:59 — step 10d started
+- **Unit:** 26.2
+- **Executor:** session · **Worker:** `local_6264d91a-758b-451f-92f6-c19466b88c81` (f6-r39-26-2) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 16:59 — step 10d started
+- **Unit:** 26.3
+- **Executor:** session · **Worker:** `local_e771b413-8171-45f6-ae02-0add5b9785e0` (f6-r39-26-3) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 16:59 — step 10d started
+- **Unit:** 26.4
+- **Executor:** session · **Worker:** `local_13898392-3ba7-4467-bf55-d128b05f6f2d` (f6-r39-26-4) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 16:59 — decision D0: the sessions of 26.7 and 10e are opened and held
+- The app refuses a start on a turn that an event began, so both were started now and wait for "Go:": 26.7 `local_cb39ec81-2381-46ec-a325-d42b58a4ca9e` (f6-r40-26-7), 10e `local_d83f4ea6-c0bf-4c47-8fb7-f52825dd7319` (f6-r41-cut-0-2-9)
+
+### 2026-12-26 17:34 — step 10d ended: partial
+- **Unit:** I-216
+- **Status:** done, #758 (3044adcf), by its report every required check green. No migration, no text. The web and the API are deployed together
+- **Found by its Opus review, not fixed, no issue yet:** seven places, in [its log](../issues/archived/I-216.log.md); the main one is of I-205, so not on production yet: a feed that was public in version 2, private in 3 and removed in 5 shows an admin its address (no query) when version 2 is opened. The owner is asked
+- **Not verified:** the end-to-end specs on the worker's machine
+
+### 2026-12-26 17:34 — decision D2: I-217 joins `0.2.9` (step 10d, row 39)
+- **By the owner, on 2026-12-26:** "Public bot page: move Sources section to be nested to Where it searches toggle"; "Do not start it's worker, I will continue it on another session another account as well"
+- **Choice of the orchestrator:** 1 SP; in row 39, since it needs nothing of the translations and adds no words, so that 26.7 looks over the page as it will be. The step holds 54 SP
+
+### 2026-12-26 17:34 — stop: the owner goes on from a new session on the other account
+- **By the owner, on 2026-12-26:** "Withdraw/stop 26.7 and 10e workers for now. I will continue them on new session on another claude account". Both held sessions are archived; they had answered "Ready" and had no branch of work
+- **State:** I-216 done. 26.2 (#759), 26.3 (#757) and 26.4 (#756) still run as sessions of account 1, and merge by themselves if its week lets them. I-217, 26.7 and 10e are not started
+- **Given to the next orchestrator too:** the look at production of tonight; the timer of this session is cancelled, since the week of account 1 may be over by then
+- **Usage:** 5-hour 54% (resets 2026-12-26T19:50:00Z) · weekly 95% (resets 2026-12-29T07:00:00Z), of account 1; row 39 took 7% of the week in its first 35 minutes
+- **The owner's words of 2026-12-26 stay:** `0.2.9` is cut and released without another word (the entry of 16:59)
+- **Next step:** I-217, and what is left of 26.2, 26.3 and 26.4, by the section "To go on from here" of the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+
+### 2026-12-26 18:02 — decision D2: I-218 joins `0.2.9` (step 10d, row 39)
+- **By the owner, on 2026-12-26:** "Add it to 0.2.9", after the finding of I-216's review was told to them: an old version shows an admin the address of a feed that was made private later and then removed
+- **Choice of the orchestrator:** a source is private in the whole history when any version kept it private, one made public again too; 1 SP; in row 39, not started, for the next orchestrator as I-217 is. The step holds 55 SP
+
+### 2026-12-26 19:38 — step 10d ended: partial
+- **Unit:** 26.4
+- **Status:** done, #756 (31b085f9), its tree equal to its branch, 18 checks green. The language stays hidden
+- **Left open:** the 360 px pass of `phone-width.spec.ts` has no Polish yet, and the line `LANGUAGES_IN_PREVIEW` of the lambda still names `pl` (harmless); both for 26.7
+- **Not verified:** no person has read the translation; no email or reply was sent for real; the emails of the codes reach AWS with 16.7
+
+### 2026-12-26 19:38 — step 10d ended: partial
+- **Unit:** 26.2
+- **Status:** done, #759 (8e283acf), its tree equal to its branch, 18 checks green. The language stays hidden
+- **Left open:** the parity test takes a one-word Latin branch of a `select` for a placeholder, so French words it around; the fix of the test is for 26.7
+- **Not verified:** no person has read the translation; no email or reply was sent for real; the emails of the codes reach AWS with 16.7
+
+### 2026-12-26 19:38 — step 10d ended: partial
+- **Unit:** 26.3
+- **Status:** done, #757 (0d31db40), its tree equal to its branch, 18 checks green. The language stays hidden
+- **Left open:** German on the desktop width was not looked at, and its 360 px pass was run by a copy of the spec that is not committed; for 26.7
+- **Not verified:** no person has read the translation; no email or reply was sent for real; the emails of the codes reach AWS with 16.7
+
+### 2026-12-26 19:38 — decision D0: the three translations are recorded; no worker of account 1 runs
+- **State:** of row 39 only I-217 and I-218 are left, not started, for the next orchestrator; then 26.7 and 10e. This session starts nothing more and ends here, as the stop of 17:34 says
+- **Usage:** 5-hour 73% (resets 2026-12-26T19:50:00Z) · weekly 97% (resets 2026-12-29T07:00:00Z), of account 1; row 39 (16 SP) took 72% and 9% with the orchestrator's own use
+
+### 2026-12-26 19:44 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 39 to row 41, then stop
+- **By the owner, on 2026-12-26:** "Continue flow 6 by waves"; their word on the cut and the release of `0.2.9` (the entry of 16:59) stands
+- **Usage before:** 5-hour 8% (resets 2026-12-26T20:30:00Z) · weekly 60% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-26 19:44 — decision D0: wave 39 goes on: I-217, I-218
+- **Units:** I-217 and I-218 (1 SP each), the last two of the row
+- **Gate:** GO, 2 of 2 fit (5-hour 3.6%, weekly 0.6% by the estimate; about 10% and 1.4% by the real cost)
+- **Worktrees:** four of the five that the handoff file names are removed, with three merged local branches; `awesome-dijkstra-81394e` (I-205) is kept, a shell still holds it. Free space 22.7 GB before, 27.0 GB after
+
+### 2026-12-26 19:44 — step 10d started
+- **Unit:** I-217
+- **Executor:** session · **Worker:** `local_898482cc-1066-4c75-82e9-22febc5c8e7f` (f6-r39-i-217) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 19:44 — step 10d started
+- **Unit:** I-218
+- **Executor:** session · **Worker:** `local_d232a397-40bb-4e82-b1c5-df79804d0e14` (f6-r39-i-218) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 19:44 — decision D0: the sessions of 26.7 and 10e are opened and held
+- They wait for "Go:": 26.7 `local_aada840b-4cd9-40ee-9d21-df017eda109c` (f6-r40-26-7), 10e `local_57b6a3d0-a740-45ad-b49c-4ada019c42ff` (f6-r41-cut-0-2-9)
+
+### 2026-12-26 20:52 — step 10d ended: partial
+- **Unit:** I-218
+- **Status:** done, #763 (b7dfa345), its tree equal to its branch, 18 checks green. No migration, no text
+- **Found by its Opus review, not fixed, no issue yet:** four places where the admin's history still tells of a private source, in [its log](../issues/archived/I-218.log.md): the host of a site that the service found through a private feed; the lines `blocked`, `neverAdd` and the domains of Tavily; a private feed whose address was changed; a public feed on the host of a private outlet. The owner is told
+- **Not verified:** the end-to-end specs, since no page changed
+
+### 2026-12-26 21:19 — decision D0: the look at production of the evening, the first runs on `0.2.8`
+- **The service:** the scheduled runs of 16:00, 20:07 and 21:09 are published, every stage done (134, 137 and 16 candidates). Every line of the logs of the API and the runner since 15:30 is at the level info. No notice of the kind `admin.bot_unreadable` has ever been sent; the only notices since the release are the three of the posts. The five containers are up for 13 hours, those with a health check healthy
+- **`0.1.1`:** its run of 19:00 published its post (325 found, 92 taken, no failed channel). Tavily still answers it with status 432, as since 2026-12-22
+- **Alarms that stay open, older than the release:** a user's key of Tavily (since 2026-12-22) and three sources that fail (since 2026-12-23)
+- By selects in a read-only transaction and by logs; nothing was changed
+
+### 2026-12-26 21:27 — step 10d ended: partial
+- **Unit:** I-217
+- **Status:** done, #764 (4c45ecb0), its tree equal to its branch, 18 checks green. No migration, no new words
+- **Not verified:** no accessibility tool was run, only the order of the headings; on the worker's machine the test of 25.8 in `bots-library.spec.ts` ran out of time on the admin's search click, twice, and passed in the CI
+
+### 2026-12-26 21:27 — decision D0: wave 39 done; wave 40 next
+- **Usage:** 5-hour 21% (resets 2026-12-26T20:30:00Z) · weekly 62% (resets 2026-12-27T21:00:00Z). I-217 and I-218 took 13% and 2% with the orchestrator's own use
+
+### 2026-12-26 21:27 — decision D0: wave 40 started: 26.7
+- **Units:** 26.7 (3 SP), alone in its row
+- **Gate:** GO, 1 of 1 fits
+
+### 2026-12-26 21:27 — step 10d started
+- **Unit:** 26.7
+- **Executor:** session · **Worker:** `local_aada840b-4cd9-40ee-9d21-df017eda109c` (f6-r40-26-7), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 40

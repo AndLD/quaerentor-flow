@@ -1,6 +1,6 @@
 {
-  "about": "The parts of the end-to-end specs that CI runs as jobs of their own, one job for each (I-192); with no E2E_PART, `npm run e2e` runs them all in one go. The specs listed under a part are its own; the last ordinary part takes every other spec, so a new spec runs without anyone listing it. A name listed here must be a spec that exists. `alone` is the part of the specs that run by themselves, which the config names.",
-  "parts": ["ordinary-1", "ordinary-2", "ordinary-3", "alone"],
+  "about": "The parts of the end-to-end specs that CI runs as jobs of their own, one job for each (I-192); with no E2E_PART, `npm run e2e` runs them all in one go. The specs listed under a part are its own; the last ordinary part takes every other spec, so a new spec runs without anyone listing it. A name listed here must be a spec that exists. `alone` is the part of the specs that run by themselves, which the config names. The `phone-` parts hold the pass at 375 pixels of each two of the six languages of the website (26.7), and `new-languages` the pass of the website in each new language on the desktop and the phone: each of them in a part of its own, since each reads the pages of the admin area with the data that the others of its part made, and a Russian bot name or tag in them is no text of another language.",
+  "parts": ["ordinary-1", "ordinary-2", "phone-ru-fr", "phone-de-pl", "new-languages", "ordinary-3", "alone"],
   "specs": {
     "ordinary-1": [
       "admin-library.spec.ts",
@@ -45,6 +45,9 @@
       "shell.spec.ts",
       "telegram.spec.ts",
       "test-mode.spec.ts"
-    ]
+    ],
+    "phone-ru-fr": ["phone-width-ru-fr.spec.ts"],
+    "phone-de-pl": ["phone-width-de-pl.spec.ts"],
+    "new-languages": ["french.spec.ts", "german.spec.ts", "polish.spec.ts"]
   }
 }

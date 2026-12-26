@@ -38,8 +38,8 @@ const MAINTENANCE = /maintenance\.spec\.ts/
 const LEGAL = /admin-legal\.spec\.ts/
 // The words of the website that an admin saves are the service's one state, which every spec that opens the landing page reads: its spec runs alone, last (task 14.10)
 const WEBSITE = /admin-website\.spec\.ts/
-// The pass over every page at 375 pixels (task 14.9) is a project of its own, so that the desktop and the 360-pixel phone do not run it again
-const WIDTH_PASS = /phone-width\.spec\.ts/
+// The pass over every page at 375 pixels (task 14.9), a spec for each two languages of the website (26.7), is a project of its own, so that the desktop and the 360-pixel phone do not run it again
+const WIDTH_PASS = /phone-width(-[a-z-]+)?\.spec\.ts/
 const BY_THEMSELVES =
   /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }

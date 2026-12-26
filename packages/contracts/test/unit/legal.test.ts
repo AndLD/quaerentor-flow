@@ -53,3 +53,26 @@ describe('the versions of the legal pages', () => {
     expect(legalTextSchema.safeParse({ ...text, lead: '  ' }).success).toBe(false)
   })
 })
+
+describe('the legal texts and summaries in every language of the website (26.5)', () => {
+  const text = { title: 'T', lead: 'L', sections: [{ heading: '1. One', paragraphs: ['A'] }] }
+
+  it('asks for Ukrainian and English, and takes each other language where it is written', () => {
+    const summary = { uk: 'Змінено', en: 'Changed' }
+
+    expect(publishLegalSchema.safeParse({ texts: { uk: text, en: text }, summary }).success).toBe(true)
+    expect(
+      publishLegalSchema.safeParse({
+        texts: { uk: text, en: text, ru: text, fr: text, de: text, pl: text },
+        summary: { ...summary, ru: 'Изменено', fr: 'Modifié', de: 'Geändert', pl: 'Zmieniono' }
+      }).success
+    ).toBe(true)
+    expect(publishLegalSchema.safeParse({ texts: { uk: text, fr: text }, summary }).success).toBe(false)
+    expect(
+      publishLegalSchema.safeParse({ texts: { uk: text, en: text }, summary: { ...summary, fr: '' } }).success
+    ).toBe(false)
+    expect(
+      publishLegalSchema.safeParse({ texts: { uk: text, en: text, pl: { ...text, title: '' } }, summary }).success
+    ).toBe(false)
+  })
+})

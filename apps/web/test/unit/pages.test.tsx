@@ -162,7 +162,7 @@ describe('the root layout', () => {
   })
 
   it('answers not found for a language the site does not have', async () => {
-    await expect(LocaleLayout({ children: 'page', params: Promise.resolve({ locale: 'de' }) })).rejects.toThrow(
+    await expect(LocaleLayout({ children: 'page', params: Promise.resolve({ locale: 'ja' }) })).rejects.toThrow(
       'NEXT_NOT_FOUND'
     )
   })

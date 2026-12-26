@@ -1,0 +1,101 @@
+{
+  "version": "2026-12-25",
+  "title": "Warunki korzystania",
+  "lead": "To jest tłumaczenie. Jeśli wersje się różnią, obowiązuje ukraińska. Te warunki obowiązują między Tobą a właścicielem Quaerentor Flow, osobą prywatną wskazaną na górze tej strony. Rejestrując się, je akceptujesz.",
+  "sections": [
+    {
+      "heading": "1. Czym jest usługa",
+      "paragraphs": [
+        "Quaerentor Flow szuka w internecie tego, czego dotyczą tematy Twojego bota, wybiera to, co jest warte posta, każe modelowi językowemu napisać post i publikuje go w Twoich własnych kanałach w Telegramie przez Twoje własne boty w Telegramie. To wczesna usługa: zmienia się, może zostać zatrzymana na czas prac serwisowych i obecnie nic nie jest pobierane."
+      ]
+    },
+    {
+      "heading": "2. Twoje konto",
+      "items": [
+        "Rejestrujesz się e-mailem i hasłem albo przez Google. Dane logowania zachowaj dla siebie; odpowiadasz za to, co robi się przez Twoje konto.",
+        "Usługa jest przeznaczona dla dorosłych. Klucz modelu Google, który przynosisz, musi utworzyć osoba dorosła, tak jak wymagają warunki Google.",
+        "Konto możesz zakończyć w każdej chwili w jego ustawieniach; jego dane są wymazywane po 30 dniach (zobacz politykę prywatności).",
+        "Możemy zablokować konto, wstrzymać jego boty albo wycofać post, gdy jest to potrzebne, aby powstrzymać nadużycia, zachować bezpieczeństwo usługi lub przestrzegać prawa."
+      ]
+    },
+    {
+      "heading": "3. Co publikujesz",
+      "paragraphs": [
+        "Bot publikuje w Twoich kanałach, w Twoim imieniu, według Twoich ustawień. Jesteś wydawcą każdego posta i odpowiadasz za niego."
+      ],
+      "items": [
+        "Nie publikuj niczego niezgodnego z prawem, niczego, co szkodzi osobie lub ją nęka, ani niczego, co narusza cudze prawa, w tym prawa autorskie.",
+        "Przestrzegaj warunków Telegrama i innych usług, które łączysz.",
+        "Posty pisze model językowy na podstawie tego, co znalazło wyszukiwanie: mogą być błędne, niepełne lub źle sformułowane. Czytaj je albo włącz sprawdzenie przed publikacją, tak często, jak wymaga tego temat.",
+        "Post, który został już opublikowany, zostaje w Twoim kanale, dopóki go nie usuniesz albo dopóki nie usunie go okres przechowywania bota."
+      ]
+    },
+    {
+      "heading": "4. Biblioteka botów",
+      "paragraphs": [
+        "Pokazanie bota w bibliotece botów jest Twoim wyborem. Dla każdego bota jest wyłączone, dopóki go nie włączysz, i możesz je wyłączyć w każdej chwili: bot natychmiast opuszcza wtedy bibliotekę."
+      ],
+      "items": [
+        "Publikując bota, pozwalasz każdemu, z kontem lub bez, zobaczyć go tak, jak pokazuje go biblioteka: jego nazwę, tagi, opis i język, jego obrazy oraz każde ustawienie bota takie, jak wpisano: jego tematy, słowa i zapytania, słowa, które pomija, jego uwagi dla modelu, harmonogram, okno wstecz, limity i okres przechowywania, wiersze szablonów jego postów (instrukcje i wiersz zapasowy stopki, który też pisze model) z adresem ich multimediów, jego stałe pozycje z ich żądaniami danych (adres, parametry zapytania, nagłówki i treść) oraz nazwy używanych w nich sekretów wraz z hostami, do których trafiają ich wartości, źródła jego wyszukiwania, dni, w których został opublikowany i ostatnio się uruchomił, źródła biblioteki, które czyta, ile osób go polubiło oraz jego ostatnie posty takie, jakie dostał Twój kanał. Pokazywane są także posty kanału prywatnego i posty wysłane przed publikacją. Biblioteka nie pokazuje żadnej wartości sekretu, klucza ani tokenu, żadnego kanału ani czatu (nazwa lub link Twojego własnego kanału w tekście jest usuwany), żadnego źródła, które oznaczono jako prywatne, niczego ze sprawdzenia przed publikacją ani e-maila. To, co wpisano, jest pokazywane tak, jak wpisano: nic nie jest sprawdzane pod kątem klucza, e-maila ani adresu, więc każdy klucz trzymaj w sekrecie bota i nie wpisuj w tekście danych osobowych.",
+        "To, co pokazuje biblioteka, jest kopią bota wykonaną w chwili publikacji i wykonywaną ponownie tylko wtedy, gdy naciśniesz „Zaktualizuj w bibliotece”: późniejsza zmiana bota, jego nazwy, opisu lub obrazów nie jest pokazywana, dopóki tego nie naciśniesz, a administrator może najpierw przeczytać aktualizację, gdy usługa tego wymaga. Wycofanie bota, wybór anonimowości lub podpisania i ukrycie historii jego uruchomień działają od razu. Jego ostatnie posty są pokazywane tylko wtedy, gdy powstały przy ustawieniach, które zostały opublikowane, i są oznaczone jako z wcześniejszej wersji, gdy powstały przy wcześniejszej kopii; całą historię możesz ukryć.",
+        "Publikując bota, pozwalasz każdemu użytkownikowi go skopiować. Kopia ma wszystko, co pokazuje biblioteka, tak jak wpisano, i należy do tego, kto ją wykonał; nie ma żadnej wartości Twoich sekretów, żadnego Twojego kanału, żadnego Twojego źródła prywatnego ani żadnej Twojej historii, a osoba, która ją kopiuje, dowiaduje się, do którego hosta trafia każdy sekret, zanim poda wartość. Kopia, która została już wykonana, zostaje, gdy wycofasz bota z biblioteki, usuniesz go albo usuniesz swoje konto; nie wskazuje Ciebie i nie możesz jej cofnąć.",
+        "Biblioteka wskazuje Cię nazwą i zdjęciem z Twojego profilu, chyba że wybierzesz publikowanie bota anonimowo, co możesz zmienić w każdej chwili. Nikomu nie jest pokazywane, kto polubił bota ani kto go skopiował. Administratorzy usługi widzą, kto stworzył bota i ile ma kopii.",
+        "Publikuj tylko to, do czego masz prawo: własne słowa i obrazy, których możesz używać. Nie publikuj niczego niezgodnego z prawem, niczego, co szkodzi osobie lub ją nęka, niczego, co narusza cudze prawa, danych osobowych innych osób, klucza, tokenu ani linku, który niesie sekret, ani niczego, co udaje inną osobę lub usługę.",
+        "Administrator może przeczytać bota, zanim pojawi się w bibliotece, gdy usługa wymaga takiego sprawdzenia, i może zablokować bota albo odebrać koncie prawo do publikowania, aby powstrzymać nadużycia, zachować bezpieczeństwo usługi lub przestrzegać prawa. Dostajesz informację dlaczego. Zablokowany bot działa dalej w Twoich kanałach; po prostu nie jest pokazywany innym.",
+        "Aby zgłosić bota z biblioteki, użyj linku na jego stronie albo napisz do właściciela na e-mail z góry tej strony."
+      ]
+    },
+    {
+      "heading": "5. Strony, z których zbierają Twoje boty",
+      "paragraphs": [
+        "Twój bot czyta źródła wybrane przez Ciebie. Za warunki tych stron odpowiadasz Ty. Usługa nie obchodzi strony, której serwis odmawia udostępnić, i zachowuje ze strony nie więcej, niż potrzebuje post: tytuły, krótkie fragmenty i linki."
+      ]
+    },
+    {
+      "heading": "6. Twoje własne klucze",
+      "items": [
+        "Bot w pracy działa na Twoich własnych kluczach: modelu (Gemini od Google), wyszukiwania, tam gdzie jest używane, i Twojego bota w Telegramie. Za te usługi płacisz Ty i przestrzegasz ich warunków. Jeśli administrator pozwoli Twoim botom działać na kluczach usługi, model i wyszukiwanie używają wtedy kluczy usługi i obowiązują dla nich zasady trybu próbnego dotyczące tego, co wpisujesz w tematach.",
+        "Usługa przechowuje Twoje klucze w postaci zaszyfrowanej, pokazuje tylko ich cztery ostatnie znaki i otwiera je wyłącznie po to, aby wykonywać wywołania Twojego bota. Jeśli zgubisz klucz, utwórz nowy u jego dostawcy i wprowadź go ponownie."
+      ]
+    },
+    {
+      "heading": "7. Tryb próbny",
+      "paragraphs": [
+        "Aby można było zobaczyć prawdziwy post, zanim przyniesiesz jakikolwiek klucz, usługa pozwala nowemu kontu wykonać kilka uruchomień próbnych na własnych kluczach usługi. Post jest pokazany na stronie i, jeśli do niego dołączysz, na Twoim prywatnym czacie z botem usługi w Telegramie."
+      ],
+      "items": [
+        "Uruchomienia próbne są ograniczone, według konta, według dnia i dla całej usługi; strona mówi, który limit osiągnięto. Uruchomienie próbne nie jest uruchomieniem Twojego planu.",
+        "To, co wpiszesz w tematach uruchomienia próbnego, trafia do modelu Google na kluczu usługi. W bezpłatnej usłudze Google ludzie mogą czytać to, co jest wysyłane, więc nie wpisuj w tematach danych osobowych.",
+        "Tryb próbny nie jest oferowany w Europejskim Obszarze Gospodarczym, w Szwajcarii i w Wielkiej Brytanii. Przed pierwszym uruchomieniem próbnym mówisz raz, że tam nie mieszkasz.",
+        "Warunki Gemini od Google wymagają od użytkowników w Europejskim Obszarze Gospodarczym, w Szwajcarii i w Wielkiej Brytanii klucza płatnego projektu, nawet dla własnego bota. Jeśli tam mieszkasz i przynosisz własny klucz, użyj klucza płatnego projektu. Usługa nie odróżnia klucza darmowego od płatnego i żadnego nie blokuje, więc przestrzeganie warunków Google należy do Ciebie.",
+        "Usługa może zamknąć tryb próbny w każdej chwili, dla wszystkich albo dla jednego konta."
+      ]
+    },
+    {
+      "heading": "8. Plany i płatność",
+      "paragraphs": [
+        "Usługa ma plany z limitami botów, tematów i uruchomień. Dziś nie jest pobierana żadna płatność. Gdy ruszą plany płatne, ceny oraz warunki płatności i zwrotów zostaną opublikowane i podane Ci wcześniej, a nic nie jest pobierane bez Twojego działania."
+      ]
+    },
+    {
+      "heading": "9. Czego usługa nie obiecuje",
+      "items": [
+        "Usługa jest oferowana w takiej postaci, w jakiej jest. Zależy od usług innych podmiotów (Telegram, Google, usługa wyszukiwania, hosting), które mogą zawieść, zmienić się lub odmówić wywołania; wtedy uruchomienie lub post może się spóźnić, być błędny albo go zabraknie.",
+        "Nie obiecujemy, że post jest prawdziwy, kompletny ani nadaje się do Twojego celu.",
+        "W granicach dozwolonych przez prawo właściciel nie odpowiada za straty wynikłe z korzystania z usługi ani z jej zatrzymania, z wyjątkiem tego, czego prawo nie pozwala wyłączyć. Te warunki nie odbierają żadnego z praw, które daje Ci jako konsumentowi bezwzględnie obowiązujące prawo Twojego kraju."
+      ]
+    },
+    {
+      "heading": "10. Zmiany tych warunków",
+      "paragraphs": [
+        "Nowa wersja tych warunków lub polityki prywatności dostaje nową datę. Dostajesz informację, kiedy wchodzi w życie, i prosimy o jej akceptację, zanim pójdziesz dalej. Zachowujemy, którą wersję zaakceptowano i kiedy."
+      ]
+    },
+    {
+      "heading": "11. Prawo i kontakt",
+      "paragraphs": [
+        "Do tych warunków stosuje się prawo Ukrainy. W każdej sprawie dotyczącej tych warunków pisz do właściciela, na e-mail z góry tej strony."
+      ]
+    }
+  ]
+}

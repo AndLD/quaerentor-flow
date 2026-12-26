@@ -62,7 +62,7 @@ How a person becomes a **user** of the service, signs in, keeps the account safe
 ## The profile and the settings
 
 - The profile holds the user's name, avatar and email; a new email is confirmed before it is used.
-- The **language** of the website and of the emails, Ukrainian, English or Russian, is the user's choice (the sign-up, the settings, and Google's `locale` where the service speaks it), and is the default language of the bots they
+- The **language** of the website and of the emails, Ukrainian, English or Russian (and French, German or Polish once they are [offered](./website.md#languages-look-and-devices)), is the user's choice (the sign-up, the settings, and Google's `locale` where the service speaks it), and is the default language of the bots they
   create ([a bot's language](./bots.md#language)).
 - The security page holds the email and password changes, the sign-in methods, multi-factor sign-in and the sessions above. The settings hold
   the profile, which shows the email and leads to the security page, the language and time zone, the [notification settings](./notifications.md#settings),

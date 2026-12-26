@@ -1,4 +1,4 @@
-import { API_KEY_PROVIDER, IDEA_STATE, TOPIC_REFUSAL_KIND } from '@quaerentor/contracts'
+import { API_KEY_PROVIDER, IDEA_STATE, isOfferedLanguage, TOPIC_REFUSAL_KIND } from '@quaerentor/contracts'
 import { describeError, type Logger, RUN_TRIGGER } from '@quaerentor/kernel'
 import type { RunKeys } from '../../service-keys/index.js'
 import { LanguageModelContentBlocked, type LanguageModels } from '../../writing/index.js'
@@ -35,7 +35,9 @@ export function outcomeOf(
   }
   // The letters of the sentence decide where they can: the model takes Russian for Ukrainian (I-144)
   const sentenceLanguage = sentenceLanguageOf(idea.sentence) ?? answer.sentenceLanguage
-  const spoken = sentenceLanguage === OTHER_LANGUAGE ? undefined : sentenceLanguage
+  // A language that is not offered (yet) is none the bot may write in: the user says which it is
+  const spoken =
+    sentenceLanguage === OTHER_LANGUAGE || !isOfferedLanguage(sentenceLanguage) ? undefined : sentenceLanguage
   const language = idea.language ?? spoken
   // No bot writes in the sentence's language: the user says which of the bot's languages the posts are in
   if (language === undefined) return { state: IDEA_STATE.Language }

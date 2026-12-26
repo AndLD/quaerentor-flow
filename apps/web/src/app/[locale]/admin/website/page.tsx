@@ -1,12 +1,13 @@
 import { SITE_TEXT_SCOPE } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { IntroVideosEditor } from '@/components/admin/website/intro-videos-editor'
 import { SamplesEditor } from '@/components/admin/website/samples-editor'
 import { QuestionsEditor } from '@/components/admin/website/questions-editor'
 import { TestimonialsEditor } from '@/components/admin/website/testimonials-editor'
 import { TextsEditor } from '@/components/admin/website/texts-editor'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readSiteContent } from '@/lib/admin/read-admin'
+import { readIntroVideos, readSiteContent } from '@/lib/admin/read-admin'
 import { editableSections, shippedQuestions } from '@/lib/site/editable-texts'
 import { requireAdminPage } from '@/lib/session/guards'
 
@@ -28,7 +29,7 @@ function WebsiteTitle(): JSX.Element {
 export default async function WebsitePage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
   const { locale } = await params
   await requireAdminPage(locale, adminPageAt('/website'))
-  const content = await readSiteContent()
+  const [content, videos] = await Promise.all([readSiteContent(), readIntroVideos()])
   return (
     <div className="mx-auto grid max-w-3xl gap-8">
       <WebsiteTitle />
@@ -37,6 +38,7 @@ export default async function WebsitePage({ params }: { params: Promise<{ locale
         sections={editableSections(SITE_TEXT_SCOPE.Landing)}
         set={content.landing.texts}
       />
+      <IntroVideosEditor initial={videos} />
       <QuestionsEditor saved={content.landing.questions} shipped={shippedQuestions()} />
       <TestimonialsEditor saved={content.landing.testimonials} />
       <SamplesEditor hidden={content.landing.samplesHidden} />

@@ -297,17 +297,65 @@ describe('the compose file of a server', () => {
 
   after(() => rmSync(folder, { recursive: true, force: true }))
 
-  it('publishes the proxy only: HTTP, HTTPS and HTTP/3', () => {
+  const serviceOf = (name) => Object.fromEntries(services)[name]
+
+  it('puts the proxy alone on the host network, which publishes nothing, so that it sees the visitor’s address (I-214)', () => {
+    assert.deepEqual(
+      services.filter(([, service]) => service.network_mode === 'host').map(([name]) => name),
+      ['caddy']
+    )
+    assert.equal(serviceOf('caddy').ports, undefined)
+  })
+
+  it('publishes the API and the web app on the loopback alone, and nothing else', () => {
     const published = services.filter(([, service]) => service.ports?.length)
 
     assert.deepEqual(
       published.map(([name]) => name),
-      ['caddy']
+      ['api', 'web']
     )
-    assert.deepEqual(
-      published[0][1].ports.map(({ published: port, protocol }) => `${port}/${protocol}`),
-      ['80/tcp', '443/tcp', '443/udp']
-    )
+    assert.deepEqual(serviceOf('api').ports, [
+      { mode: 'ingress', host_ip: '127.0.0.1', target: 3001, published: '3001', protocol: 'tcp' }
+    ])
+    assert.deepEqual(serviceOf('web').ports, [
+      { mode: 'ingress', host_ip: '127.0.0.1', target: 3000, published: '3000', protocol: 'tcp' }
+    ])
+  })
+
+  it('has the proxy reach the API and the web app by those loopback ports', () => {
+    assert.equal(serviceOf('caddy').environment.API_UPSTREAM, '127.0.0.1:3001')
+    assert.equal(serviceOf('caddy').environment.WEB_UPSTREAM, '127.0.0.1:3000')
+  })
+
+  it('has the proxy listen on every address unless a release says one, and reads the two names of the release before (I-214)', () => {
+    const bindOf = (lines) => {
+      const stack = join(folder, 'stack.env')
+      writeFileSync(stack, lines.join('\n'))
+      const config = execFileSync(
+        'docker',
+        [
+          'compose',
+          '-f',
+          path('../compose.server.yaml'),
+          '--project-directory',
+          folder,
+          '--env-file',
+          stack,
+          'config',
+          '--format',
+          'json'
+        ],
+        { env: { ...process.env, ...env, HTTPS_BIND: undefined, CADDY_BIND: undefined } }
+      )
+      return JSON.parse(config.toString()).services.caddy.environment.CADDY_BIND
+    }
+
+    assert.equal(bindOf([]), '')
+    assert.equal(bindOf(["CADDY_BIND=''"]), '')
+    assert.equal(bindOf(["CADDY_BIND='127.0.0.1 [::1]'"]), '127.0.0.1 [::1]')
+    // The first deployment of a release is made by the script of the release before, which wrote these two
+    assert.equal(bindOf(["HTTP_BIND='0.0.0.0'", "HTTPS_BIND='0.0.0.0'"]), '0.0.0.0')
+    assert.equal(bindOf(["HTTP_BIND='127.0.0.1'", "HTTPS_BIND='127.0.0.1'"]), '127.0.0.1')
   })
 
   it('gives every service a health check, a memory limit and a restart', () => {

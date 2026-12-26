@@ -33,7 +33,10 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
   const files: FileStorage = {
     keeps: true,
     put: (key, bytes) => Promise.resolve(void kept.set(key, bytes)),
+    putStream: () => Promise.reject(new Error('not used')),
     get: (key) => Promise.resolve(kept.get(key) ?? null),
+    read: () => Promise.resolve(null),
+    size: () => Promise.resolve(null),
     delete: (key) => Promise.resolve(void kept.delete(key))
   }
   let OWNER: SignedInUser
@@ -106,7 +109,8 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
       texts: {},
       questions: null,
       testimonials: null,
-      samplesHidden: []
+      samplesHidden: [],
+      introVideos: []
     })
     const content = siteContentSchema.parse((await call(EDITOR, 'GET', '/admin/site-content')).body)
     expect(content.changes).toEqual({
@@ -151,7 +155,7 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
       expect((await put({ 'Landing.how.title': { en: refused } })).status).toBe(400)
     }
     expect((await put({ 'Landing.how.title': {} })).status).toBe(400)
-    expect((await put({ 'Landing.how.title': { de: 'Nein' } })).status).toBe(400)
+    expect((await put({ 'Landing.how.title': { xx: 'Nein' } })).status).toBe(400)
     expect((await put({ 'not a key': { en: 'x' } })).status).toBe(400)
     expect((await put({})).status).toBe(200)
   })
@@ -183,7 +187,13 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
       200
     )
     const open = await words(null, 'social-project')
-    expect(siteWordsSchema.parse(open.body)).toEqual({ texts, questions: null, testimonials: null, samplesHidden: [] })
+    expect(siteWordsSchema.parse(open.body)).toEqual({
+      texts,
+      questions: null,
+      testimonials: null,
+      samplesHidden: [],
+      introVideos: []
+    })
     expect(open.headers.get('vary')).toBe('Cookie')
     expect(siteWordsSchema.parse((await words(null, 'landing')).body).texts).toEqual({})
 

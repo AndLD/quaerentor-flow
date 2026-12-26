@@ -1,0 +1,105 @@
+{
+  "version": "2026-12-25",
+  "title": "Datenschutzerklärung",
+  "lead": "Dies ist eine Übersetzung. Weichen die Fassungen voneinander ab, gilt die ukrainische. Hier steht, was Quaerentor Flow über Sie speichert, warum, an wen es weitergegeben wird und wie lange. Der Eigentümer, der oben auf dieser Seite genannt ist, eine Privatperson, ist dafür verantwortlich.",
+  "sections": [
+    {
+      "heading": "1. Was über Sie gespeichert wird",
+      "items": [
+        "Ihr Konto: die E-Mail-Adresse, die Sprache, die Zeitzone, der Name und das Bild, wenn Sie sie festlegen, und wann Sie sich registriert haben. Ihr Passwort und die Codes des zweiten Faktors werden von Amazon Cognito aufbewahrt, nicht vom Dienst. Wenn Sie sich mit Google anmelden, teilt Google dem Dienst Ihre E-Mail-Adresse mit.",
+        "Ihre Sitzungen: welche Browser angemeldet sind, wann sie zuletzt verwendet wurden, und die Tokens der Anmeldung, verschlüsselt.",
+        "Ihre Bots: jede Version ihrer Einstellungen, ihre Ziele und Vorlagen, ihre Läufe, die Funde, die die Läufe gefunden haben, die geschriebenen Beiträge und das, was an Ihre Kanäle gesendet wurde.",
+        "Die öffentlichen Profile Ihrer Bots: ob ein Bot in der Bot-Bibliothek ist und seit wann, ob er Sie nennt, seine Beschreibung, seine Bilder und sein Titelbild, und was die Admins damit getan haben (eine Sperre, eine Prüfung, ein Platz unter den hervorgehobenen Bots), mit den Gründen, die Sie erfahren haben.",
+        "Ihre Likes und Ihre Kopien in der Bot-Bibliothek: welchen Bot Sie geliked oder kopiert haben und wann. Das Recht zu veröffentlichen, falls ein Admin es entzogen hat, mit dem Grund, den Sie erfahren haben.",
+        "Ihre Schlüssel und Tokens: die des Modells, der Suche und Ihrer Telegram-Bots sowie die Schlüssel, die Sie nur einem Bot geben, verschlüsselt. Sie werden nur mit ihren letzten vier Zeichen angezeigt und sind nie im Export.",
+        "Telegram: Wenn Sie Ihren privaten Chat mit dem Bot des Dienstes verbinden, die ID und der Name des Chats.",
+        "Was Sie akzeptiert haben: welche Fassung der Nutzungsbedingungen und der Datenschutzerklärung, und wann.",
+        "Ihre Meldungen an den Support und die Antworten darauf, Ihre Auswahl bei den Benachrichtigungen und welche Schritte der ersten Einrichtung Sie erreicht haben.",
+        "Aktionen von Admins an Ihrem Konto werden in ein Auditprotokoll geschrieben. Das Protokoll des Servers hat für jede Anfrage eine Zeile mit der Route, der Antwort und der ID Ihres Kontos, ohne Body, ohne Adresse und ohne E-Mail-Adresse."
+      ]
+    },
+    {
+      "heading": "2. Warum und auf welcher Grundlage",
+      "paragraphs": [
+        "Damit der Dienst für Sie funktioniert: um Sie anzumelden, Ihre Bots auszuführen, in Ihren Kanälen zu veröffentlichen, Ihnen zu sagen, was mit ihnen geschieht, und den Dienst sicher zu halten. Die Grundlage ist Ihre Einwilligung, die Sie bei der Registrierung geben, und die Vereinbarung der Nutzungsbedingungen. Nichts wird verkauft, und nichts wird für Werbung verwendet."
+      ]
+    },
+    {
+      "heading": "3. Wer es sonst erhält",
+      "items": [
+        "Amazon Web Services: die Anmeldung (Cognito) und die E-Mails des Dienstes (SES).",
+        "Die Datenbank und die Server: Neon (PostgreSQL in Frankfurt) und Oracle Cloud für die Server, die Dateien und die verschlüsselten Sicherungen.",
+        "Google: der Text, den das Sprachmodell eines Bots liest, also Ihre Themen und das, was die Suche gefunden hat, und das, was es zurückschreibt. Mit Ihrem eigenen Schlüssel fällt das unter Ihre Vereinbarung mit Google. Lässt ein Admin Ihre Bots mit den Schlüsseln des Dienstes arbeiten, geht dieser Text mit dem Schlüssel des Dienstes und nicht mit Ihrem an Google; im unbezahlten Dienst von Google können Menschen lesen, was gesendet wird, daher geben Sie in den Themen keine personenbezogenen Daten an.",
+        "Ein Suchdienst, wo Sie einen nutzen: die Suchwörter, mit Ihrem Schlüssel oder mit dem Schlüssel des Dienstes, wenn ein Admin Ihre Bots damit arbeiten lässt.",
+        "Telegram: die Beiträge, an Ihre Kanäle, und die Nachrichten an Ihren privaten Chat.",
+        "YouTube (Google), nur wenn Sie bei einem Video der Website auf „Abspielen“ klicken: Vorher wird nichts von YouTube geladen. Das Video kommt dann vom Host von YouTube für eingebettete Videos, der kein Cookie setzt, bis ein Video abgespielt wird (youtube-nocookie.com), der Ihre Adresse und die Daten Ihres Browsers erhält und nach den Bedingungen von Google Daten darin speichern kann.",
+        "Die Nutzung der Website wird von einem Dienst gemessen, der keine Cookies setzt. Ein Zahlungsdienst wird hinzugefügt, wenn kostenpflichtige Tarife beginnen, und diese Erklärung sagt es zuerst.",
+        "Alle, die die Bot-Bibliothek öffnen, wenn Sie dort einen Bot veröffentlichen: nur das, was der Abschnitt „Die Bot-Bibliothek“ auflistet.",
+        "Sonst erhält niemand Ihre Daten, außer wenn das Gesetz es verlangt."
+      ]
+    },
+    {
+      "heading": "4. Der Testmodus",
+      "items": [
+        "Ein Testlauf verwendet die eigenen Schlüssel des Dienstes. Die Themen und das, was die Suche gefunden hat, gehen mit dem Schlüssel des Dienstes an das Modell von Google; im unbezahlten Dienst von Google können Menschen lesen, was gesendet wird, daher geben Sie in den Themen keine personenbezogenen Daten an. Dasselbe gilt für den Satz, aus dem ein Bot eingerichtet wird.",
+        "Der Satz einer Einrichtung und der daraus erstellte Vorschlag werden nach einem Tag gelöscht.",
+        "Die Antwort, dass Sie nicht im Europäischen Wirtschaftsraum, in der Schweiz oder im Vereinigten Königreich leben, wird mit ihrem Tag aufbewahrt. Der Testmodus wird dort nicht angeboten.",
+        "Die Netzwerkadresse eines Testlaufs wird nur als Hash mit Schlüssel aufbewahrt, für diesen Tag, um die Läufe von einer Adresse zu begrenzen.",
+        "Nutzer dieser Länder, die ihren eigenen Schlüssel mitbringen: Die Gemini-Bedingungen von Google verlangen von ihnen den Schlüssel eines bezahlten Projekts, auch für ihren eigenen Bot."
+      ]
+    },
+    {
+      "heading": "5. Die Bot-Bibliothek",
+      "paragraphs": [
+        "Öffentlich sind nur die Bots, die Sie veröffentlichen, und nur das, was hier aufgelistet ist. Die Grundlage ist Ihre Einwilligung, die Sie durch das Einschalten des Bots geben und durch das Ausschalten zurücknehmen."
+      ],
+      "items": [
+        "Was alle von einem veröffentlichten Bot sehen: seinen Namen, seine Tags, seine Beschreibung und seine Bilder; jede Einstellung, so wie Sie sie eingegeben haben: Sprache, Themen mit ihren Notizen, Limits und Teilen, Wörter und Suchanfragen, die Wörter, die er auslässt, Hinweise an das Modell, Zeitplan und Zeitzone, Rückblick, Limits und Aufbewahrung; die Zeilen seiner Beitragsvorlagen, mit der Anweisung und der Ersatzzeile einer Fußzeile, die ein Modell schreibt, und der Adresse ihrer Medien; seine festen Funde und ihre Datenabfragen (Adresse, Parameter, Header und Body) und die Namen, nie die Werte, der Geheimnisse, die sie nutzen, mit den Hosts, an die die Werte gehen; die Quellen seiner Suche; die Quellen der Bibliothek, die er liest; den Tag seiner Veröffentlichung und den Tag seines letzten Laufs; wie vielen Personen er gefallen hat; die Markierung „Hervorgehoben“, wenn ein Admin sie vergeben hat; und Ihren Namen und Ihr Bild, es sei denn, Sie veröffentlichen ihn anonym.",
+        "Was alle sehen, ist eine Kopie des Bots, die der Dienst ab dem Tag Ihrer Veröffentlichung aufbewahrt und die ersetzt wird, wenn Sie „In der Bibliothek aktualisieren“ drücken; die Kopien, die sie ersetzt hat, behalten nichts außer dem, was sagt, welche Beiträge mit Einstellungen erstellt wurden, die Sie veröffentlicht haben. Alle Kopien eines Bots werden gelöscht, wenn Sie ihn herausnehmen, löschen oder wenn die Daten Ihres Kontos gelöscht werden. Ein Bild, das Sie im persönlichen Bereich ersetzt haben, bleibt im Dateispeicher, solange eine Kopie des Bots es zeigt.",
+        "Seine letzten Beiträge, bis zu fünf, jeweils mit ihrem Tag und wie viele Funde gefunden wurden und wie viele darin sind, so wie Ihr Kanal sie bekommen hat, mit den Funden und den festen Zeilen darin, ob der Kanal öffentlich oder privat ist und wann immer sie gesendet wurden. Was Sie in einem Bot eingeben, wird so angezeigt, wie Sie es eingegeben haben: Es wird nicht nach einem Schlüssel, einer E-Mail-Adresse oder einer Adresse gesucht, halten Sie also jeden Schlüssel in einem Geheimnis des Bots und geben Sie keine personenbezogenen Daten in seinen Themen, Notizen, Abfragen oder Beiträgen an. Nur die Namen und die Links Ihrer eigenen Kanäle werden aus einem Text entfernt, nach ihren genauen Namen.",
+        "Was nie angezeigt wird: Ihre E-Mail-Adresse, die ID Ihres Kontos, die Werte von Geheimnissen, Schlüsseln und Tokens (auch die eigenen Schlüssel eines Bots), Kanäle und Chats und jeder Link zu Ihren eigenen, die Quellen, die Sie als privat markiert haben (nicht einmal gezählt), die Prüfung vor der Veröffentlichung und ihre Regeln sowie Entwürfe.",
+        "Likes: Niemandem wird angezeigt, wem ein Bot gefallen hat, nur wie vielen. Kopien: Der Dienst bewahrt auf, welcher Nutzer welchen Bot wann kopiert hat, und zählt die Kopien und die Personen, die sie erstellt haben; nur die Admins sehen diese Zahlen.",
+        "Die Admins des Dienstes können einen Bot lesen, bevor er öffentlich ist (eine Prüfung), und ihn sperren; ihre Handlungen werden in das Auditprotokoll geschrieben. Suchmaschinen können die öffentlichen Seiten der Bibliothek lesen, wenn der Dienst es erlaubt; eine Kopie, die eine Suchmaschine aufbewahrt, ist ihre eigene.",
+        "Wenn Sie einen Bot herausnehmen, verlässt er die Bibliothek sofort, und seine Bilder mit ihm: Der Dienst beantwortet eine Anfrage danach wie bei einer Datei, die nicht existiert, innerhalb einer Minute bei einem Browser, der sie behalten hat (ein Browser, der ein Bild vor Version 0.2.8 geöffnet hat, kann es bis zu einem Jahr behalten). Eine Person, die ein Bild gespeichert hat, behält ihre Kopie. Wenn Sie die Löschung Ihres Kontos verlangen, verlassen alle Ihre Bots die Bibliothek sofort; wenn die Daten gelöscht werden, werden ihre Bilder aus dem Dateispeicher gelöscht, und die Profile, Ihre Likes und die Aufzeichnungen Ihrer Kopien werden gelöscht. Eine Kopie, die ein anderer Nutzer von Ihrem Bot gemacht hat, bleibt bei ihm: Sie nennt Sie nicht, und der Dienst bewahrt keine Verbindung von ihr zu Ihnen auf."
+      ]
+    },
+    {
+      "heading": "6. Wie lange es aufbewahrt wird",
+      "items": [
+        "Ihr Konto und seine Daten: bis Sie das Konto löschen. Die Daten werden 30 Tage nach Ihrer Anfrage gelöscht; in diesen 30 Tagen können Sie sich anmelden und es behalten. Die Daten eines gelöschten Kontos bleiben bis zu 30 Tage länger in den verschlüsselten Sicherungen.",
+        "Die Beiträge in Ihren Kanälen: entfernt nach der Aufbewahrungsdauer Ihres Tarifs (14, 30 oder 60 Tage bei den heutigen Tarifen).",
+        "Ein Bot in der Bot-Bibliothek: bis Sie ihn herausnehmen, löschen oder die Löschung Ihres Kontos verlangen (er wird ab dann nicht mehr angezeigt). Seine Bilder bleiben im Dateispeicher, bis Sie sie entfernen, den Bot löschen oder die Daten des Kontos gelöscht werden, aber der Dienst gibt sie nur an alle heraus, solange der Bot in der Bibliothek ist; sonst können sie nur Sie, angemeldet (nicht während das Konto gelöscht wird), und die Admins, die die Bibliothek prüfen, öffnen, bei einem Bot, den ein Admin gesperrt hat oder der auf eine Prüfung wartet oder eine nicht bestanden hat. Ihre Likes: bis Sie sie zurücknehmen oder das Konto gelöscht wird. Die Aufzeichnungen Ihrer Kopien: bis das Konto gelöscht wird.",
+        "Die Beiträge von Vorschauen und von Testläufen: 7 Tage nach dem Lauf geleert.",
+        "Die Annahme der Rechtstexte bei einer Registrierung, in die sich niemand angemeldet hat: nach 30 Tagen gelöscht.",
+        "Die Messwerte des Dienstes über seine eigene Ressourcennutzung: 30 Tage."
+      ]
+    },
+    {
+      "heading": "7. Ihre Rechte",
+      "items": [
+        "Export: In den Einstellungen erhalten Sie sofort eine Datei Ihrer Daten, mit den öffentlichen Profilen Ihrer Bots, Ihren Likes und Ihren Kopien.",
+        "Löschung: In den Einstellungen löschen Sie das Konto, mit seinen Bots, Schlüsseln, Läufen, Beiträgen und dem Rest. Die Beiträge, die schon in Ihren Kanälen stehen, bleiben dort, bis Sie sie entfernen.",
+        "Berichtigung: Sie bearbeiten Ihr Profil und Ihre Bots selbst.",
+        "Für alles andere, etwa eine Frage zu Ihren Daten oder eine Beschwerde, schreiben Sie an die E-Mail-Adresse oben auf dieser Seite. Sie können sich auch beim Bevollmächtigten des ukrainischen Parlaments für Menschenrechte beschweren oder, wenn Sie im Europäischen Wirtschaftsraum, im Vereinigten Königreich oder in der Schweiz leben, bei der Behörde Ihres Landes; die Rechte, die Ihnen das Recht Ihres Landes gibt, gelten ebenfalls."
+      ]
+    },
+    {
+      "heading": "8. Cookies",
+      "paragraphs": [
+        "Der Dienst setzt die Cookies, die er braucht, und nicht mehr: das Ihrer Sitzung, das kein Skript lesen kann, und das, das sich die Sprache merkt, die Sie gewählt haben. Die Messung der Website setzt keine Cookies. Wird ein Werkzeug hinzugefügt, das Cookies setzt, werden Sie zuerst gefragt. Ein Video von YouTube auf der Website wird erst geladen, nachdem Sie darauf „Abspielen“ geklickt haben, und der Hinweis neben dem Video sagt es; der Player von YouTube kann dann Daten in Ihrem Browser speichern. Nur für Admins merkt sich ein Cookie namens admin_menu, welche Gruppen des Admin-Menüs Sie eingeklappt haben; es enthält nichts als die Namen der Gruppen."
+      ]
+    },
+    {
+      "heading": "9. Die Warteliste und das Alter",
+      "paragraphs": [
+        "Eine Person auf der Warteliste hat ein Konto, und die E-Mail-Adresse wird aufbewahrt, bis ein Admin sie einlässt oder entfernt; sie akzeptiert diese Texte wie alle. Der Dienst ist für Erwachsene gedacht."
+      ]
+    },
+    {
+      "heading": "10. Änderungen",
+      "paragraphs": [
+        "Eine neue Fassung dieser Erklärung erhält ein neues Datum. Sie werden informiert, wann sie in Kraft tritt, und gebeten, sie zu akzeptieren, bevor Sie fortfahren."
+      ]
+    }
+  ]
+}

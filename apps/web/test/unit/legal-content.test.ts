@@ -1,18 +1,21 @@
 import { LEGAL_DOCUMENT, LEGAL_DOCUMENTS, LEGAL_VERSIONS } from '@quaerentor/contracts'
-import { LOCALES } from '../../src/i18n/locales'
-import { firstLegalView, legalContent, parseLegalContent } from '../../src/lib/legal/legal-content'
+import { WRITTEN_LOCALES } from '../../src/i18n/locales'
+import { firstLegalView, legalContent, ownLegalContent, parseLegalContent } from '../../src/lib/legal/legal-content'
 
-const textOf = (document: (typeof LEGAL_DOCUMENTS)[number], locale: (typeof LOCALES)[number]): string =>
+const textOf = (document: (typeof LEGAL_DOCUMENTS)[number], locale: (typeof WRITTEN_LOCALES)[number]): string =>
   JSON.stringify(legalContent(document, locale))
 
 const WORDS = {
   uk: { switzerland: /Швейцарії/, paidProject: /платного проєкту/ },
   en: { switzerland: /Switzerland/, paidProject: /paid project/ },
-  ru: { switzerland: /Швейцарии/, paidProject: /платного проекта/ }
+  ru: { switzerland: /Швейцарии/, paidProject: /платного проекта/ },
+  fr: { switzerland: /Suisse/, paidProject: /projet payant/ },
+  de: { switzerland: /Schweiz/, paidProject: /bezahlten Projekts/ },
+  pl: { switzerland: /Szwajcarii/, paidProject: /płatnego projektu/ }
 } as const
 
 describe('the texts of the legal pages', () => {
-  it.each(LEGAL_DOCUMENTS.flatMap((document) => LOCALES.map((locale) => [document, locale] as const)))(
+  it.each(LEGAL_DOCUMENTS.flatMap((document) => WRITTEN_LOCALES.map((locale) => [document, locale] as const)))(
     'the %s in %s has the version that the contracts name, so that a new text asks for a new acceptance',
     (document, locale) => {
       expect(legalContent(document, locale).version).toBe(LEGAL_VERSIONS[document])
@@ -22,7 +25,7 @@ describe('the texts of the legal pages', () => {
   it.each(LEGAL_DOCUMENTS)(
     'the %s says the same in both languages: as many sections, paragraphs and items',
     (document) => {
-      const shape = (locale: (typeof LOCALES)[number]): number[][] =>
+      const shape = (locale: (typeof WRITTEN_LOCALES)[number]): number[][] =>
         legalContent(document, locale).sections.map(({ paragraphs = [], items = [] }) => [
           paragraphs.length,
           items.length
@@ -33,7 +36,7 @@ describe('the texts of the legal pages', () => {
 
   it('holds the first version of each page as the contracts name it, with its moment of taking effect', () => {
     for (const document of LEGAL_DOCUMENTS) {
-      for (const locale of LOCALES) {
+      for (const locale of WRITTEN_LOCALES) {
         expect(firstLegalView(document, locale)).toMatchObject({
           version: LEGAL_VERSIONS[document],
           effectiveAt: `${LEGAL_VERSIONS[document]}T00:00:00.000Z`
@@ -47,7 +50,7 @@ describe('the texts of the legal pages', () => {
     expect(() => parseLegalContent({ version: ' ', title: 't', lead: 'l', sections: [{ heading: 'h' }] })).toThrow()
   })
 
-  it.each(LOCALES)(
+  it.each(WRITTEN_LOCALES)(
     'say, in %s, what the specification and the records hold: the 7 days, the test mode and the paid key',
     (locale) => {
       const terms = textOf(LEGAL_DOCUMENT.Terms, locale)
@@ -61,15 +64,35 @@ describe('the texts of the legal pages', () => {
     }
   )
 
-  it.each(LOCALES)('never call themselves checked by a lawyer, in %s', (locale) => {
+  it.each(WRITTEN_LOCALES)('never call themselves checked by a lawyer, in %s', (locale) => {
     for (const document of LEGAL_DOCUMENTS) {
       expect(textOf(document, locale)).not.toMatch(/reviewed by a lawyer|checked by a lawyer|перевірен\S* юрист/i)
     }
   })
 
-  it.each(LOCALES)('hold no email, address or name of a person, in %s: those are the deployment’s', (locale) => {
-    for (const document of LEGAL_DOCUMENTS) {
-      expect(textOf(document, locale)).not.toMatch(/@\w|\bstreet\b|вул\./i)
+  it.each(WRITTEN_LOCALES)(
+    'hold no email, address or name of a person, in %s: those are the deployment’s',
+    (locale) => {
+      for (const document of LEGAL_DOCUMENTS) {
+        expect(textOf(document, locale)).not.toMatch(/@\w|\bstreet\b|вул\./i)
+      }
     }
-  })
+  )
+})
+
+describe('the text that a language has of its own (26.5)', () => {
+  it.each(LEGAL_DOCUMENTS)(
+    'is the %s of Ukrainian, English and Russian, and of a new language only when it has written it',
+    (document) => {
+      for (const locale of ['uk', 'en', 'ru'] as const) {
+        expect(ownLegalContent(document, locale)).toEqual(legalContent(document, locale))
+      }
+      for (const locale of ['fr', 'de', 'pl'] as const) {
+        const own = ownLegalContent(document, locale)
+        // A language that has not written the page shows the English text, which the editor does not take for its own
+        if (own === undefined) expect(legalContent(document, locale)).toEqual(legalContent(document, 'en'))
+        else expect(own).toEqual(legalContent(document, locale))
+      }
+    }
+  )
 })

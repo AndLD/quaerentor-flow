@@ -1,0 +1,44 @@
+{
+  "version": "2026-12-23",
+  "title": "Information sur les cookies",
+  "lead": "Ceci est une traduction. En cas de divergence entre les versions, la version ukrainienne fait foi. Cette information dit quels cookies Quaerentor Flow dépose et ce qu’il charge d’autre, pourquoi, et comment vous choisissez. Elle est l’une des pages juridiques du service, avec les conditions d’utilisation et la politique de confidentialité.",
+  "sections": [
+    {
+      "heading": "1. Cookies essentiels",
+      "paragraphs": ["Le site ne peut pas fonctionner sans eux, ils sont donc déposés sans demander."],
+      "items": [
+        "La session : elle vous garde connecté. Aucun script ne peut la lire, et elle prend fin quand vous vous déconnectez ou que sa durée est écoulée.",
+        "La langue que vous avez choisie.",
+        "Pour les administrateurs seulement : les groupes du menu d’administration que vous avez repliés, dans un cookie nommé admin_menu. Il n’est déposé que lorsque vous repliez ou dépliez un groupe, conservé un an, et ne contient que les noms des groupes.",
+        "Votre choix ci-dessous, dans un cookie nommé consent : il n’est déposé que lorsque vous choisissez, et conservé six mois."
+      ]
+    },
+    {
+      "heading": "2. Statistiques d’audience",
+      "paragraphs": [
+        "L’usage des pages publiques (quelles pages sont ouvertes et jusqu’où va l’inscription) est compté par Umami. Umami ne dépose aucun cookie et ne conserve ni nom ni e-mail. Il ne compte que les pages publiques, jamais l’espace personnel ni l’espace d’administration.",
+        "Rien n’en est chargé tant que vous n’autorisez pas les statistiques ici. Tant que le propriétaire n’a pas configuré Umami, rien n’est mesuré et l’information n’est pas affichée."
+      ]
+    },
+    {
+      "heading": "3. Vidéos",
+      "paragraphs": [
+        "Une vidéo YouTube sur le site ne se charge qu’après que vous avez appuyé sur lecture. Le lecteur vient alors de l’hôte de YouTube pour les contenus intégrés qui ne dépose aucun cookie tant qu’une vidéo n’est pas lue (youtube-nocookie.com), et peut stocker des données dans votre navigateur selon les conditions de Google."
+      ]
+    },
+    {
+      "heading": "4. Votre choix",
+      "items": [
+        "L’information demande une seule fois, les statistiques étant désactivées tant que vous ne les autorisez pas.",
+        "Vous changez le choix à tout moment avec le lien « Paramètres des cookies » du pied de page, qui s’affiche tant que les statistiques sont configurées.",
+        "Si vous supprimez les cookies de votre navigateur, l’information demande de nouveau."
+      ]
+    },
+    {
+      "heading": "5. Versions et modifications",
+      "paragraphs": [
+        "Chaque version de cette information est conservée. Une nouvelle version prend effet à l’heure qu’elle indique, la date en haut est sa version, et vous êtes informé de ce qui a changé. Si un outil qui dépose des cookies est ajouté, cette information change d’abord et l’on vous demande avant que l’outil se charge."
+      ]
+    }
+  ]
+}

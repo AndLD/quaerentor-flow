@@ -1,0 +1,52 @@
+{
+  "title": "La bibliothèque de bots : copier un bot, ou publier le vôtre",
+  "summary": "Partez d’un bot qui fonctionne, ou montrez un de vos bots à tout le monde.",
+  "lead": "La bibliothèque de bots est l’étagère publique du service : les bots que leurs utilisateurs ont choisi de montrer, que chacun peut lire et que tout utilisateur connecté peut copier. Son lien, « Bibliothèque de bots », est dans l’en-tête des pages.",
+  "sections": [
+    {
+      "heading": "1. Copier un bot",
+      "steps": [
+        "Ouvrez « Bibliothèque de bots » depuis l’en-tête. Cherchez par un mot, ou choisissez des étiquettes et une langue, puis ouvrez un bot.",
+        "Lisez ce qu’il rassemble, sa planification et ses dernières publications. Appuyez sur « Copier dans mes bots » ; si vous n’êtes pas connecté, le bouton vous mène à la connexion et vous ramène au bot.",
+        "La copie est votre propre bot, en pause, avec tout ce que la page montrait : ses sujets, ses mots, ses modèles de publication et ses requêtes de données. Elle n’a ni canal, ni clé, ni valeur de secret. Donnez-lui votre clé Gemini, donnez la valeur de chaque secret qu’elle nomme (le cadre de la page, et la page des éléments fixes, disent vers quel hôte va chaque valeur), dites où vont ses publications (voir [les canaux](/docs/channels)), puis mettez-la en marche. Le modèle de l’original est conservé jusqu’à ce que vous reliiez votre premier canal."
+      ],
+      "closing": [
+        "Votre formule compte la copie comme un bot de plus, et la page vous le dit avant que vous appuyiez si elle ne rentre pas : les bots, les sujets, les éléments fixes ou la conservation. Une modification de la copie n’atteint jamais l’original, et une modification de l’original n’atteint jamais votre copie. Vous pouvez aimer un bot avec le pouce ; personne ne voit qui l’a aimé."
+      ]
+    },
+    {
+      "heading": "2. Publier un bot",
+      "steps": [
+        "Ouvrez le bot, appuyez sur « Configuration », puis sur « Bibliothèque de bots ».",
+        "Ajoutez des étiquettes, pour que d’autres trouvent le bot, et écrivez une description. Choisissez une couleur pour la couverture, ou choisissez une image pour l’image et pour la couverture.",
+        "Activez « Publier dans la bibliothèque de bots ». La première fois, la page liste ce que tout le monde verra et ce que personne ne verra, et vous demande d’appuyer sur « Publier ».",
+        "Pour retirer le bot, désactivez-le : il quitte aussitôt la bibliothèque, et ses images avec lui (un navigateur qui en a gardé une peut la montrer encore une minute, ou un an s’il l’a ouverte avant la version 0.2.8). Vous seul, connecté, pouvez les ouvrir tant que le bot est privé.",
+        "Une modification du bot, de son nom, de ses étiquettes, de sa description ou de ses images, n’atteint la bibliothèque que lorsque vous appuyez sur « Mettre à jour dans la bibliothèque » sur la même page, qui liste ce qui diffère. Là où le service l’exige, un administrateur lit d’abord la mise à jour, et la bibliothèque continue de montrer le bot tel qu’il était jusqu’à son approbation. Une seule mise à jour attend à la fois : pendant qu’elle attend, le bouton est verrouillé, vous pouvez continuer à modifier le bot (les modifications restent dans le bot, pas encore publiées), et « Retirer la mise à jour » supprime la mise à jour en attente et rien d’autre."
+      ],
+      "closing": [
+        "La page montre un aperçu du bot tel que tout le monde le verra, avant et après votre publication. Si le service exige une relecture, la page dit qu’un administrateur lit d’abord le bot."
+      ]
+    },
+    {
+      "heading": "3. Ce que tout le monde voit, et ce que personne ne voit",
+      "items": [
+        "Tout le monde voit chaque réglage du bot tel que vous l’avez saisi : son nom, ses étiquettes, sa description et ses images, ses sujets avec leurs mots et leurs requêtes, les mots qu’il exclut, ses notes au modèle, sa planification, son recul, ses limites et sa conservation, les lignes de ses modèles de publication, ses requêtes de données (l’adresse, la requête, les en-têtes et le corps), les noms des secrets qu’elles utilisent avec les hôtes vers lesquels vont leurs valeurs, les sources de sa recherche et chaque source de la bibliothèque partagée qu’il lit, approuvée par un administrateur ou non, avec les sites que ses exécutions ont trouvés.",
+        "La bibliothèque montre le bot tel qu’il était quand vous l’avez publié ou quand vous avez appuyé pour la dernière fois sur « Mettre à jour dans la bibliothèque » ; ses dernières publications ne sont montrées que si elles ont été faites avec des paramètres que vous avez publiés, et une publication d’une version antérieure est marquée comme telle. Vous pouvez masquer tout l’historique des exécutions sur la même page ; cela vaut aussitôt. Les nouvelles sources que les exécutions de votre bot trouvent atteignent la bibliothèque d’elles-mêmes, sans que vous appuyiez, tant que la case « Mettre le bot à jour dans la bibliothèque de lui-même quand ses exécutions trouvent de nouvelles sources » est cochée, ce qui est le cas par défaut, et qu’aucune modification de votre part n’attend ; quand il y en a une, toutes les modifications, les automatiques aussi, attendent le bouton. Une mise à jour que le bot fait de lui-même n’exige aucune relecture, même là où un administrateur lit celles sur lesquelles vous appuyez ; tant qu’une mise à jour de votre part attend un administrateur, rien n’est mis à jour de soi-même, et quand il l’approuve, les nouvelles sources la suivent aussitôt. Une source que vous avez marquée privée n’y arrive jamais. Décochez la case pour garder la bibliothèque telle qu’elle était jusqu’à ce que vous appuyiez sur le bouton.",
+        "Tout le monde voit ses dernières publications telles que votre canal les a reçues, celles d’un canal privé aussi, avec les actualités de vos propres sources qui s’y trouvent. Rien de ce que vous avez saisi n’est recherché pour une clé, un e-mail ou une adresse : gardez chaque clé dans un secret du bot, et ne mettez aucune donnée personnelle dans les sujets, les requêtes ou les publications d’un bot que vous publiez. Marquez une source du bot privée sur la page « Sources » pour la tenir à l’écart ; toute autre source est publique, qu’un administrateur l’ait approuvée ou non : cette approbation décide seulement si une source rejoint la bibliothèque de sources.",
+        "Votre nom et votre avatar de votre profil sont affichés, sauf si vous choisissez « Publier de façon anonyme ». Définissez d’abord un nom dans votre profil : un e-mail n’est jamais affiché à sa place.",
+        "Personne ne voit les valeurs de vos secrets, vos clés ou vos jetons, vos canaux ou vos chats (le nom ou le lien de votre propre canal dans un texte est remplacé par [channel]), les sources que vous avez marquées privées, la relecture avant publication, ni votre e-mail."
+      ],
+      "closing": [
+        "Un bot que vous publiez peut être copié par tout utilisateur, avec tout ce qui précède sauf les valeurs de vos secrets, vos canaux, vos sources privées et votre historique. Une copie déjà faite reste quand vous retirez le bot ou le supprimez, et elle ne nomme personne. Les conditions d’utilisation disent ce que vous autorisez en publiant."
+      ]
+    },
+    {
+      "heading": "4. Quand un bot n’est pas visible",
+      "items": [
+        "Là où le service l’exige, un administrateur lit un bot avant son entrée dans la bibliothèque. La page vous dit qu’il attend ; vous êtes informé de son approbation ou de son rejet, avec le motif, et après un rejet vous pouvez modifier le bot et redemander.",
+        "Un administrateur peut bloquer un bot, ou retirer votre droit de publier, avec un motif dont vous êtes informé. Un bot bloqué continue de fonctionner dans vos canaux ; il n’est simplement pas montré aux autres.",
+        "Pour signaler un bot qui enfreint les règles, utilisez le lien « Signaler ce bot » au bas de sa page."
+      ]
+    }
+  ]
+}

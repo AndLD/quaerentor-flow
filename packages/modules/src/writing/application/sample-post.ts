@@ -59,6 +59,40 @@ const SAMPLES: Readonly<Record<BotLanguage, Sample>> = {
     ],
     itemSummary: 'Краткое содержание находки.',
     summary: 'здесь языковая модель одним-двумя предложениями расскажет о самом важном.'
+  },
+  // The samples of the three below were read again with the pack of each language (task 26.6)
+  [BOT_LANGUAGE.French]: {
+    items: [
+      {
+        text: 'Exemple : le changement concernera 120 000 personnes à partir du 1er janvier',
+        highlights: [number('120 000 personnes'), date('1er janvier')]
+      },
+      { text: 'Exemple d’un autre élément de ce sujet', highlights: [] }
+    ],
+    itemSummary: 'Ce que dit l’élément, en bref.',
+    summary: 'ici, le modèle de langage résume l’essentiel en une ou deux phrases.'
+  },
+  [BOT_LANGUAGE.German]: {
+    items: [
+      {
+        text: 'Beispiel: Die Änderung betrifft ab dem 1. Januar 120 000 Menschen',
+        highlights: [number('120 000 Menschen'), date('1. Januar')]
+      },
+      { text: 'Beispiel für einen weiteren Eintrag zu diesem Thema', highlights: [] }
+    ],
+    itemSummary: 'Was der Eintrag sagt, in Kürze.',
+    summary: 'hier fasst das Sprachmodell in ein bis zwei Sätzen das Wichtigste zusammen.'
+  },
+  [BOT_LANGUAGE.Polish]: {
+    items: [
+      {
+        text: 'Przykład: zmiana dotknie 120 tysięcy osób od 1 stycznia',
+        highlights: [number('120 tysięcy osób'), date('1 stycznia')]
+      },
+      { text: 'Przykład kolejnej pozycji z tego tematu', highlights: [] }
+    ],
+    itemSummary: 'Co mówi ta pozycja, w skrócie.',
+    summary: 'tutaj model językowy w jednym lub dwóch zdaniach opowie o tym, co najważniejsze.'
   }
 }
 

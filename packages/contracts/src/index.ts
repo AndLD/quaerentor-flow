@@ -257,6 +257,43 @@ export {
   type VersionChange,
   type VersionSource
 } from './bots/bot-version.js'
+export {
+  areaChangeSchema,
+  BOT_VERSIONS_PAGE_SIZE,
+  MAX_VERSION_NUMBER,
+  botVersionDetailSchema,
+  botVersionPageSchema,
+  botVersionSearchSchema,
+  botVersionSummarySchema,
+  changeItemSchema,
+  VERSION_MAKER,
+  versionAreaSchema,
+  versionSiteSchema,
+  type BotVersionDetail,
+  type BotVersionPage,
+  type BotVersionSearch,
+  type BotVersionSummary,
+  type VersionMaker,
+  type VersionSite
+} from './bots/bot-history.js'
+export {
+  AREA_OF_SETTING,
+  CHANGE_ITEM_KEY,
+  CODED_ITEM_KEYS,
+  configurationChangesOf,
+  safeAddress,
+  safeRequestAddress,
+  SETTINGS_AREA,
+  settingsAreasOf,
+  VERSION_AREA,
+  VERSION_AREAS,
+  type AreaChange,
+  type ChangeItem,
+  type ChangeItemKey,
+  type ChangeMarks,
+  type SettingsArea,
+  type VersionArea
+} from './bots/version-changes.js'
 export { tagKeyOf, tagSchema, tagsSchema } from './bots/tags.js'
 export {
   legacySecretName,
@@ -302,6 +339,8 @@ export {
   type SaveDraft
 } from './bots/bot-draft.js'
 export * from './bots/configuration-terms.js'
+export * from './bots/languages.js'
+export { hasMarkerLetter, type LatinLanguage, latinLanguageOf } from './bots/latin-language.js'
 export {
   foreignLanguageOf,
   RUSSIAN_ONLY_LETTERS_PATTERN,
@@ -549,22 +588,32 @@ export {
 export {
   ADMIN_BOTS_PAGE_SIZE,
   adminBotCursorSchema,
+  adminBotConfigurationSchema,
   adminBotDetailSchema,
   adminBotListSchema,
   adminBotSchema,
   adminBotSearchSchema,
+  adminBotVersionDetailSchema,
+  adminBotVersionPageSchema,
+  adminBotVersionSummarySchema,
   CLEARING_CONFIRMATION_MINUTES,
   clearRunAnswerSchema,
   clearRunRequestSchema,
   LONGEST_BOT_SEARCH,
   runToClearSchema,
+  versionAdminSchema,
   type AdminBot,
+  type AdminBotConfiguration,
   type AdminBotDetail,
   type AdminBotList,
   type AdminBotSearch,
+  type AdminBotVersionDetail,
+  type AdminBotVersionPage,
+  type AdminBotVersionSummary,
   type ClearRunAnswer,
   type ClearRunRequest,
-  type RunToClear
+  type RunToClear,
+  type VersionAdmin
 } from './admin/bots.js'
 export {
   adminDeliverySchema,
@@ -900,8 +949,46 @@ export {
   type SetContentVisibility
 } from './site/content.js'
 export {
+  INTRO_VIDEO_TYPE,
+  LONGEST_INTRO_VIDEO_BYTES,
+  LONGEST_INTRO_VIDEO_SECONDS,
+  LONGEST_INTRO_VIDEOS,
+  POSTER_CONTENT_TYPE,
+  SITE_POSTER_KEY,
+  SITE_SUBTITLES_KEY,
+  SITE_VIDEO_FILE_KIND,
+  SITE_VIDEO_FILE_NAME,
+  SITE_VIDEO_FILE_SPEC,
+  SITE_VIDEO_KEY,
+  SUBTITLES_CONTENT_TYPE,
+  adminIntroVideosSchema,
+  introVideoDraftSchema,
+  introVideoSchema,
+  introVideoUpdateSchema,
+  introVideosDocumentSchema,
+  saveIntroVideoSchema,
+  publicIntroVideoSchema,
+  siteVideoContentTypeOf,
+  siteVideoFileKindSchema,
+  siteVideoFileNameParamSchema,
+  siteVideoFileSchema,
+  siteVideoKeyOf,
+  siteVideoPathOf,
+  type AdminIntroVideos,
+  type IntroVideo,
+  type IntroVideoDraft,
+  type IntroVideoType,
+  type IntroVideoUpdate,
+  type PublicIntroVideo,
+  type SaveIntroVideo,
+  type SiteVideoFile,
+  type SiteVideoFileKind
+} from './site/intro-videos.js'
+export {
   LONGEST_SITE_LIST,
   LONGEST_SITE_TEXT,
+  ASKED_SITE_LANGUAGES,
+  OPTIONAL_SITE_LANGUAGES,
   SITE_LANGUAGES,
   SITE_PHOTO_CONTENT_TYPE,
   LANDING_SAMPLES,

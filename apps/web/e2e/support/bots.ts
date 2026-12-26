@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { newBotOf } from '../../src/lib/bots/new-bot'
-import type { AccountLanguage, Language } from './account'
+import type { AccountLanguage } from './account'
 import { ADMIN_URL } from './ports'
 
 /** A bot made through the API, as the form makes it; its id. */
@@ -24,7 +24,7 @@ const put = async (page: Page, path: string, data: object): Promise<void> => {
 /** A bot with a channel (and a second topic when `secondTopic` names one), searching the stub of Tavily with its user's keys, that the specs' runner takes; and its token. */
 export async function makePublishingBot(
   page: Page,
-  language: Language | 'ru',
+  language: AccountLanguage,
   topic = 'Energy',
   photo?: string,
   secondTopic?: string
@@ -81,6 +81,21 @@ export async function makePublishingBot(
   const moved = await page.request.post(`${ADMIN_URL}/?runBot=${id}`)
   if (!moved.ok()) throw new Error(`The move of a test bot failed: ${String(moved.status())}`)
   return { id, token }
+}
+
+/** Moves a bot into the group of the specs' runner and gives it the source that the runner's stub answers (the bot of a test run from a sentence). */
+export async function readyForTheRunner(page: Page, id: string): Promise<void> {
+  const { version, configuration } = (await (await page.request.get(`/api/bots/${id}`)).json()) as {
+    version: number
+    configuration: { sources: object }
+  }
+  const tavily = { id: 'tavily', kind: 'tavily', enabled: false, maxCandidates: 30, searchesPerRun: 1, domains: [] }
+  const saved = await page.request.put(`/api/bots/${id}`, {
+    data: { version, configuration: { ...configuration, sources: { ...configuration.sources, sources: [tavily] } } }
+  })
+  if (!saved.ok()) throw new Error(`The change of a test bot failed: ${String(saved.status())}`)
+  const moved = await page.request.post(`${ADMIN_URL}/?runBot=${id}`)
+  if (!moved.ok()) throw new Error(`The move of a test bot failed: ${String(moved.status())}`)
 }
 
 /** Gives a bot a second source that always fails, and a fixed item whose data request fails. */

@@ -17,7 +17,10 @@ export const SOCIAL_PROJECT_MEDIA = {
 export const ABOUT_VIDEO_ID: Readonly<Record<Locale, string>> = {
   uk: '4dXGBVL6YLY',
   en: '4dXGBVL6YLY',
-  ru: '4dXGBVL6YLY'
+  ru: '4dXGBVL6YLY',
+  fr: '4dXGBVL6YLY',
+  de: '4dXGBVL6YLY',
+  pl: '4dXGBVL6YLY'
 }
 
 /** The page of the organisation's leader, who speaks in the video. */
