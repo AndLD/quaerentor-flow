@@ -1,6 +1,14 @@
 # The routes of the edge (record 0006), imported by both Caddyfiles: the API under /api (a WebSocket passes through as it is), everything else
-# to the web app. Nothing here is Caddy's alone, so another proxy could take its place.
+# to the web app. Nothing here is Caddy's alone, so another proxy could take its place. The upstreams are those of the compose network by
+# default; the proxy of a server, on the host's network (I-214), is told the loopback ports that the API and the web are published on.
+# Caddy replaces X-Forwarded-For by itself; the two other headers that name an address are dropped, so nothing of the visitor's own passes (I-214)
 (routes) {
-	reverse_proxy /api/* api:3001
-	reverse_proxy web:3000
+	reverse_proxy /api/* {$API_UPSTREAM:api:3001} {
+		header_up -Forwarded
+		header_up -X-Real-IP
+	}
+	reverse_proxy {$WEB_UPSTREAM:web:3000} {
+		header_up -Forwarded
+		header_up -X-Real-IP
+	}
 }
