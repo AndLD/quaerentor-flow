@@ -30,6 +30,10 @@ describe('the intro video of the landing page (I-166)', () => {
       expect(introVideoOf([shared], 'en')).toMatchObject({ id: shared.id, subtitles: null })
     })
 
+    it('is none for a language whose texts are not written yet, whatever a video says', () => {
+      expect(introVideoOf([video({ languages: ['uk'] })], 'fr')).toBeNull()
+    })
+
     it('is none for a language that no video has, and the picture shows then', () => {
       expect(introVideoOf([], 'uk')).toBeNull()
       expect(introVideoOf([video({ languages: ['en'] })], 'uk')).toBeNull()

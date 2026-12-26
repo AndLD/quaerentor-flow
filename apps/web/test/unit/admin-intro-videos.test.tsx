@@ -516,6 +516,27 @@ describe('the intro video in the admin area (I-166)', () => {
       expect(await screen.findByText(/cannot be reached/)).toBeInTheDocument()
     })
 
+    it('unticks a language that the video had, and refuses subtitles that cannot be read at all', () => {
+      renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk', 'en'] }))} />)
+      const card = screen.getByRole('form', { name: 'Launch' })
+
+      fireEvent.click(within(card).getByRole('checkbox', { name: 'English' }))
+      expect(within(card).getByRole('checkbox', { name: 'English' })).not.toBeChecked()
+      expect(within(card).getByRole('checkbox', { name: 'Українська' })).toBeChecked()
+
+      jest.spyOn(FileReader.prototype, 'readAsText').mockImplementation(function (this: FileReader) {
+        this.onerror?.(new ProgressEvent('error') as ProgressEvent<FileReader>)
+      })
+      fireEvent.change(card.querySelector('[name="subtitles-en"]') as Element, {
+        target: { files: [new File(['WEBVTT\n'], 'en.vtt', { type: 'text/vtt' })] }
+      })
+      return within(card)
+        .findByRole('alert')
+        .then((alert) => {
+          expect(alert).toHaveTextContent('must begin with WEBVTT')
+        })
+    })
+
     it('names a revision of zero for a list that has none yet', () => {
       renderIn('en', <IntroVideosEditor initial={{ ...list(video()), revision: null }} />)
 
