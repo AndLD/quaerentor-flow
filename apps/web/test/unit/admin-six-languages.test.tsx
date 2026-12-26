@@ -217,6 +217,29 @@ describe('the testimonials in six languages', () => {
   })
 })
 
+describe('the testimonials that the schema refuses', () => {
+  it('open the tab of the language whose field it is, and send nothing', async () => {
+    const asked = stubApi({})
+    const person: SiteTestimonial = {
+      name: { uk: 'Ганна', en: 'Hanna' },
+      text: { uk: 'Корисно', en: 'Useful' },
+      photo: null
+    }
+    renderIn('en', <TestimonialsEditor saved={[person]} />)
+    const form = screen.getByRole('form', { name: 'Testimonials' })
+    fireEvent.click(within(form).getByRole('tab', { name: /^English/ }))
+    fireEvent.change(form.querySelector('[name="name-0-en"]') as Element, { target: { value: '' } })
+    fireEvent.click(within(form).getByRole('tab', { name: /^Українська/ }))
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Save the testimonials' }))
+
+    await waitFor(() => {
+      expect(within(form).getByRole('tab', { name: /^English/ })).toHaveAttribute('aria-selected', 'true')
+    })
+    expect(asked).toHaveLength(0)
+  })
+})
+
 describe('the texts of the website in six languages', () => {
   const sections: readonly TextSection[] = [
     {

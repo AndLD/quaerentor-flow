@@ -16,7 +16,7 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
+import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { languageTabId, LanguageTabs } from '../language-tabs'
 import { createApiClient } from '@/lib/api/client'
 import { avatarImageOf, NotAnImage } from '@/lib/avatar/avatar-image'
@@ -45,7 +45,7 @@ export function TestimonialsEditor({ saved: stored }: { saved: readonly SiteTest
       if (entries === null) setList([])
     }
   )
-  const [active, setActive] = useState<BotLanguage>(LOCALES[0] ?? 'uk')
+  const [active, setActive] = useState<BotLanguage>(DEFAULT_LOCALE)
   /** A language is empty when a name or a text of it is blank in some entry: an optional one then shows another language's. */
   const isEmpty = (language: BotLanguage): boolean =>
     list.some(({ name, text }) => (name[language] ?? '').trim() === '' || (text[language] ?? '').trim() === '')

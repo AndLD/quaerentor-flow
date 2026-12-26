@@ -1,6 +1,6 @@
 import { LEGAL_DOCUMENT, LEGAL_DOCUMENTS, LEGAL_VERSIONS } from '@quaerentor/contracts'
 import { WRITTEN_LOCALES } from '../../src/i18n/locales'
-import { firstLegalView, legalContent, parseLegalContent } from '../../src/lib/legal/legal-content'
+import { firstLegalView, legalContent, ownLegalContent, parseLegalContent } from '../../src/lib/legal/legal-content'
 
 const textOf = (document: (typeof LEGAL_DOCUMENTS)[number], locale: (typeof WRITTEN_LOCALES)[number]): string =>
   JSON.stringify(legalContent(document, locale))
@@ -73,6 +73,20 @@ describe('the texts of the legal pages', () => {
       for (const document of LEGAL_DOCUMENTS) {
         expect(textOf(document, locale)).not.toMatch(/@\w|\bstreet\b|вул\./i)
       }
+    }
+  )
+})
+
+describe('the text that a language has of its own (26.5)', () => {
+  it.each(LEGAL_DOCUMENTS)(
+    'is the %s of Ukrainian, English and Russian, and none for a language that has not written it',
+    (document) => {
+      for (const locale of ['uk', 'en', 'ru'] as const) {
+        expect(ownLegalContent(document, locale)).toEqual(legalContent(document, locale))
+      }
+      expect(ownLegalContent(document, 'pl')).toBeUndefined()
+      // The page of such a language shows the English text, which the editor does not take for its own
+      expect(legalContent(document, 'pl')).toEqual(legalContent(document, 'en'))
     }
   )
 })

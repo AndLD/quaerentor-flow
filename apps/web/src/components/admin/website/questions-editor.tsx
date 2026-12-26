@@ -16,7 +16,7 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
 import { Fold } from '@/components/ui/fold'
 import { Textarea } from '@/components/ui/textarea'
-import { LOCALE_NAMES, localeOf, LOCALES } from '@/i18n/locales'
+import { DEFAULT_LOCALE, LOCALE_NAMES, localeOf, LOCALES } from '@/i18n/locales'
 import { languageTabId, LanguageTabs } from '../language-tabs'
 import { withoutBlankOptional } from '@/lib/site/in-language'
 import { moved } from './move'
@@ -80,7 +80,7 @@ export function QuestionsEditor({
     const text = headline(entry, language)
     return text === '' ? t('number', { number: index + 1 }) : t('summary', { number: index + 1, text })
   }
-  const [active, setActive] = useState<BotLanguage>(LOCALES[0] ?? 'uk')
+  const [active, setActive] = useState<BotLanguage>(DEFAULT_LOCALE)
   /** A language is empty when a question or an answer of it is blank in some entry: an optional one then shows another language's text. */
   const isEmpty = (language: BotLanguage): boolean =>
     list.some(

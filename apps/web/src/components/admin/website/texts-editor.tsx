@@ -15,7 +15,7 @@ import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
+import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { LanguageTabs, languageTabId } from '../language-tabs'
 import { useSiteSave } from './use-site-save'
 
@@ -38,6 +38,9 @@ export interface TextSection {
 }
 
 type Values = Readonly<Record<string, Readonly<Partial<Record<SiteLanguage, string>>>>>
+
+/** What a field holds: nothing for a key or a language that the values do not have. */
+const fieldOf = (values: Values, key: string, language: SiteLanguage): string => values[key]?.[language] ?? ''
 
 /** What the fields hold: the text that was set, else the shipped one. */
 const valuesOf = (sections: readonly TextSection[], set: SiteTexts): Values =>
@@ -62,7 +65,7 @@ export function textsToSend(sections: readonly TextSection[], values: Values): S
     for (const { key, shipped } of entries) {
       const chosen = Object.fromEntries(
         SITE_LANGUAGES.flatMap((locale) => {
-          const text = (values[key]?.[locale] ?? '').trim()
+          const text = fieldOf(values, key, locale).trim()
           return text === '' || text === shipped[locale] ? [] : [[locale, text] as const]
         })
       )
@@ -87,14 +90,14 @@ export function TextsEditor({
   const { form, saved, edited } = useSiteSave(saveSiteTextsSchema, (api, body) =>
     api.PUT('/admin/site-content/texts/{scope}', { params: { path: { scope } }, body })
   )
-  const [active, setActive] = useState<BotLanguage>(LOCALES[0] ?? 'uk')
+  const [active, setActive] = useState<BotLanguage>(DEFAULT_LOCALE)
   const change = (key: string, locale: SiteLanguage, text: string): void => {
     edited()
     setValues((before) => ({ ...before, [key]: { ...before[key], [locale]: text } }))
   }
   /** A language is empty when a text of it is blank: the shipped text then shows, never an empty place. */
   const isEmpty = (language: BotLanguage): boolean =>
-    sections.some(({ entries }) => entries.some(({ key }) => (values[key]?.[language] ?? '').trim() === ''))
+    sections.some(({ entries }) => entries.some(({ key }) => fieldOf(values, key, language).trim() === ''))
   const panel = `texts-${scope}-panel`
   return (
     <form
@@ -130,7 +133,7 @@ export function TextsEditor({
                     <span>{LOCALE_NAMES[active]}</span>
                     <Textarea
                       name={`${key}.${active}`}
-                      value={values[key]?.[active] ?? ''}
+                      value={fieldOf(values, key, active)}
                       onChange={(event) => {
                         change(key, active, event.target.value)
                       }}

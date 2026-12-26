@@ -24,6 +24,11 @@ describe('the texts that have a language only where it was written (I-91, 26.5)'
     }
   )
 
+  it('reads Ukrainian, as it stands, where nothing is written for the page’s language and English is blank too', () => {
+    expect(inLanguage({ uk: 'Привіт', en: '' }, 'en')).toBe('Привіт')
+    expect(inLanguage({ uk: '', en: '' }, 'fr')).toBe('')
+  })
+
   it('drops an optional language that is blank, and keeps one that is written', () => {
     expect(withoutBlankOptional({ uk: 'a', en: 'b', ru: '  ' })).toEqual({ uk: 'a', en: 'b' })
     expect(withoutBlankOptional({ uk: 'a', en: 'b', fr: '', de: ' ', pl: '' })).toEqual({ uk: 'a', en: 'b' })

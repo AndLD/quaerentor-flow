@@ -16,7 +16,7 @@ import { ConfirmedAction } from '@/components/admin/confirmed-action'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
 import { Button } from '@/components/ui/button'
-import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
+import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -71,7 +71,7 @@ export function PublishLegalForm({
   const [summary, setSummary] = useState<Summaries>(
     () => Object.fromEntries(SITE_LANGUAGES.map((language) => [language, ''])) as Summaries
   )
-  const [active, setActive] = useState<BotLanguage>(LOCALES[0] ?? 'uk')
+  const [active, setActive] = useState<BotLanguage>(DEFAULT_LOCALE)
   /** One for each page: the three editors may be open together. */
   const panel = `legal-editor-${document}`
   const [at, setAt] = useState('')

@@ -15,7 +15,7 @@ import { PendingLabel } from '@/components/account/pending-label'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
-import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
+import { DEFAULT_LOCALE, LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import { languageTabId, LanguageTabs } from './language-tabs'
@@ -49,7 +49,7 @@ export function NoticePanel({ audience }: { audience: NoticeAudience }): JSX.Ele
   const t = useTranslations('AdminNotices')
   const [api] = useState(() => createApiClient())
   const [texts, setTexts] = useState<Texts>(NO_TEXTS)
-  const [active, setActive] = useState<BotLanguage>(LOCALES[0] ?? 'uk')
+  const [active, setActive] = useState<BotLanguage>(DEFAULT_LOCALE)
   const [step, setStep] = useState<Step>({ name: 'write' })
   const [invalid, setInvalid] = useState<readonly string[]>([])
   const send = useApiForm({
