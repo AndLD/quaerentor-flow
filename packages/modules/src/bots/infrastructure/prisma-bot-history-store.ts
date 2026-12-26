@@ -38,6 +38,14 @@ export class PrismaBotHistoryStore implements BotHistoryStore {
       : this.database.botVersion.findUnique({ where: { botId_version: { botId, version } }, select: SELECT })
   }
 
+  async versionSourcesWithPrivate(botId: string): Promise<unknown[]> {
+    const rows = await this.database.botVersion.findMany({
+      where: { botId, version: { gt: 0 }, sources: { array_contains: [{ private: true }] } },
+      select: { sources: true }
+    })
+    return rows.map(({ sources }) => sources)
+  }
+
   async runsThere(botId: string, runIds: readonly string[]): Promise<ReadonlySet<string>> {
     if (runIds.length === 0) return new Set()
     const rows = await this.database.run.findMany({ where: { botId, id: { in: [...runIds] } }, select: { id: true } })
