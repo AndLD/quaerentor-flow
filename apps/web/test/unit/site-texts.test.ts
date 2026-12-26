@@ -67,7 +67,8 @@ describe('the texts that an admin set over the messages (task 14.10)', () => {
   it('offers the questions the web app ships with, in each language', () => {
     const questions = shippedQuestions()
     expect(questions).toHaveLength(Object.keys(messages.en.Landing.questions).length - 1)
-    expect(questions[0]).toEqual({
+    // French, German and Polish add their own words once they are written, so that the three first ones are what is asked of every language
+    expect(questions[0]).toMatchObject({
       question: {
         uk: messages.uk.Landing.questions.what.question,
         en: messages.en.Landing.questions.what.question,
