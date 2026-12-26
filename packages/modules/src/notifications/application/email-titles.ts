@@ -1,3 +1,4 @@
+import { isOfferedLanguage } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND as K, type NotificationKind } from '@quaerentor/kernel'
 import { FRENCH_TITLES } from './email-titles-fr.js'
 import { GERMAN_TITLES } from './email-titles-de.js'
@@ -7,9 +8,9 @@ import { POLISH_TITLES } from './email-titles-pl.js'
 export const EMAIL_LANGUAGES = ['uk', 'en', 'ru', 'fr', 'de', 'pl'] as const
 export type EmailLanguage = (typeof EMAIL_LANGUAGES)[number]
 
-/** The language of an email for a person whose account says `language`: that one when the emails know it, else English. */
+/** The language of an email for a person whose account says `language`: that one when the emails know it and it is offered, else English. */
 export const emailLanguageOf = (language: string): EmailLanguage =>
-  EMAIL_LANGUAGES.find((known) => known === language) ?? 'en'
+  EMAIL_LANGUAGES.find((known) => known === language && isOfferedLanguage(known)) ?? 'en'
 
 /** The languages whose titles are all written here, kind by kind. */
 type WrittenLanguage = 'uk' | 'en' | 'ru'

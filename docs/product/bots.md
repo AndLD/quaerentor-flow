@@ -147,7 +147,7 @@ The owner may **hand a bot over** to another user, who then owns it.
 
 ## Language
 
-- A bot writes its post in **Ukrainian, English or Russian**; French, German and Polish are written by [phase 26](../development-plan/phases/phase-26-more-languages/README.md) and are offered to nobody until it ends, the same list as the website's, so that a language the website offers is never one a bot refuses. A new bot takes its user's language, and the user may switch it. A bot in Russian
+- A bot writes its post in **Ukrainian, English or Russian**; French, German and Polish are being written and are offered to nobody until all their texts are there, the same list as the website's, so that a language the website offers is never one a bot refuses. A new bot takes its user's language, and the user may switch it. A bot in Russian
   reads the edition of Google News for Ukraine in Russian (`hl=ru`, `gl=UA`, `ceid=UA:ru`), and its first template says "Главное за {date}" and "Коротко:".
   Its language check is that of Ukrainian turned about: the letters only Ukrainian has (і, ї, є, ґ) are the sign, as ё, ы, э, ъ are for a bot in
   Ukrainian, whose check does not change. The notes on the language are for the check of a bot in Ukrainian or in Russian.

@@ -1,4 +1,4 @@
-import { BOT_LANGUAGE, type BotLanguage, offeredLanguages } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, type BotLanguage, offeredLanguages, setPreviewLanguages } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { dataRequestDetail } from '../../src/notifications/application/data-request-notice.js'
 import { renderEmail } from '../../src/notifications/application/email-render.js'
@@ -105,7 +105,10 @@ describe('the titles of the emails of French, German and Polish (task 26.1)', ()
   })
 
   it('are chosen for an account’s language when the emails know it, else English', () => {
+    expect(EMAIL_LANGUAGES.map((known) => emailLanguageOf(known))).toEqual(['uk', 'en', 'ru', 'en', 'en', 'en'])
+    setPreviewLanguages(true)
     expect(EMAIL_LANGUAGES.map((known) => emailLanguageOf(known))).toEqual([...EMAIL_LANGUAGES])
+    setPreviewLanguages(false)
     expect(emailLanguageOf('ja')).toBe('en')
     expect(emailLanguageOf('')).toBe('en')
   })

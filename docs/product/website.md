@@ -14,9 +14,9 @@ The public pages of the service, its look, its languages, its maintenance mode a
   counts, and ask nobody to accept anything again. What an admin edits (the texts, the questions, the testimonials, the notices and the texts of a new
   version of a legal page) may have a Russian text, which is optional where something was saved before: a person in Russian reads the language that has it
   (the Ukrainian one), never an empty page.
-- **French, German and Polish are being written** ([phase 26](../development-plan/phases/phase-26-more-languages/README.md)): the website and the bots have one list
+- **French, German and Polish are being written**: the website and the bots have one list
   of six languages (`BOT_LANGUAGE` of the contracts, `LOCALES` of the web), and every table by language holds all six or has a gap that the typecheck names. They are **offered to
-  nobody** (neither on the website nor for a bot) until task 26.7: where `PREVIEW_LANGUAGES` (the API and the runner) and `NEXT_PUBLIC_PREVIEW_LANGUAGES` (the web, at its build)
+  nobody** (neither on the website nor for a bot) until all their texts are written: where `PREVIEW_LANGUAGES` (the API and the runner) and `NEXT_PUBLIC_PREVIEW_LANGUAGES` (the web, at its build)
   are `true`, as in the development and the tests, they are in the switch, in the address, in the sitemap and for a bot; on production neither is set, and an address such as
   `/fr` is no page. A language whose texts are not all written shows English for those that are not, and a text that an admin wrote in no language of a person's shows
   English, then Ukrainian (Russian shows Ukrainian first, as it always did). A browser set to French, German or Polish opens the website in it once it is offered, as one

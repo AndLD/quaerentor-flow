@@ -1,14 +1,22 @@
-import { BOT_LANGUAGE, createBotSchema } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, createBotSchema, setPreviewLanguages } from '@quaerentor/contracts'
 import { copyNameOf } from '../../src/lib/bots/copy-name'
 import { newBotOf } from '../../src/lib/bots/new-bot'
 
 describe('the setup of a new bot', () => {
+  afterEach(() => {
+    setPreviewLanguages(false)
+  })
+
   it.each([
     ['uk', 'UA:uk'],
     ['en', 'US:en'],
     ['ru', 'UA:ru'],
-    ['de', 'US:en']
+    ['fr', 'FR:fr'],
+    ['de', 'DE:de'],
+    ['pl', 'PL:pl']
   ] as const)('is one the contract takes and the Free plan allows, with the edition of %s', (language, ceid) => {
+    // French, German and Polish are offered to nobody before task 26.7: the contract takes them where the languages in preview are on
+    setPreviewLanguages(true)
     const body = newBotOf({ name: 'News', topic: 'Energy' }, language)
 
     const parsed = createBotSchema.parse(body)

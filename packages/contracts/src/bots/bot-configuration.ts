@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { DEFAULT_REVIEW_RULES, REVIEW_AT_END, REVIEW_WAIT_HOURS, reviewRuleProblem } from '@quaerentor/kernel/terms'
 import {
+  BOT_LANGUAGE,
+  type BotLanguage,
   FIXED_ITEM_KIND,
   MAX_QUERIES_OF_A_TOPIC,
   MAX_SEARCH_QUERY_LENGTH,
@@ -12,7 +14,7 @@ import {
   DESTINATION_MODE,
   SOURCE_KIND
 } from './configuration-terms.js'
-import { offeredLanguageSchema } from './languages.js'
+import { isOfferedLanguage } from './languages.js'
 import { TELEGRAM_ADDRESS } from './telegram-address.js'
 import { fixedItemSchema } from './fixed-item-schema.js'
 import { PUBLIC_FIELDS } from './public-fields.js'
@@ -150,7 +152,8 @@ const configurationShape = {
   description: text.max(2000, 'must be at most 2000 characters'),
   /** The words that the bots library finds the bot by (task 25.1); none by default, so that every stored bot is still read. */
   tags: tagsSchema,
-  language: offeredLanguageSchema,
+  // Every known language is read, offered or not, so that a stored bot is never unreadable for its language; the requests check that it is offered
+  language: z.enum(BOT_LANGUAGE),
   timeZone: timeZoneSchema,
   topics: z.array(topicSchema).min(1, 'must hold at least one topic'),
   include: z.array(includedSchema).min(1, 'must hold at least one topic'),
@@ -257,6 +260,15 @@ export const newBotConfigurationSchema = z
     schedule: scheduleSchema.optional()
   })
   .superRefine(refuseMismatches)
+
+/** Whether a configuration that a request brings is in a language that people are offered: a stored one is read in any language the code knows. */
+export const isInOfferedLanguage = ({ language }: { readonly language?: BotLanguage | undefined }): boolean =>
+  language === undefined || isOfferedLanguage(language)
+
+export const LANGUAGE_NOT_OFFERED: { path: PropertyKey[]; error: string } = {
+  path: ['language'],
+  error: 'This language is not offered'
+}
 
 export type BotConfiguration = z.infer<typeof botConfigurationSchema>
 export type NewBotConfiguration = z.infer<typeof newBotConfigurationSchema>

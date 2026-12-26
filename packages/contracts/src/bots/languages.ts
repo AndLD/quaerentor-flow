@@ -29,17 +29,27 @@ export const WRITTEN_LANGUAGES: readonly WrittenLanguage[] = Object.values(BOT_L
 export const OFFERED_LANGUAGES: readonly BotLanguage[] = WRITTEN_LANGUAGES
 
 /**
- * Whether the languages in preview are offered. Each process reads it from its environment when it starts: `PREVIEW_LANGUAGES=true` for the API, the
- * runner and the web server, `NEXT_PUBLIC_PREVIEW_LANGUAGES=true` for the web's code that runs in the browser (Next.js puts its value in at the build,
- * where the name is written out in full). Nothing sets either on production, so a process that forgot to is safe.
+ * Whether the languages in preview are offered. Each process reads it from its environment when it starts: `PREVIEW_LANGUAGES=true` for the API and the
+ * runner, `NEXT_PUBLIC_PREVIEW_LANGUAGES=true` for the web (its server and its code in the browser, which Next.js puts the value in at the build, where
+ * the name is written out in full; the web's `PREVIEW_LANGUAGES` alone would offer six languages to the server and three to the browser). Nothing sets either on production, so a process that forgot to is safe.
  */
 function previewIsSetInEnvironment(): boolean {
-  try {
-    return process.env.PREVIEW_LANGUAGES === 'true' || process.env.NEXT_PUBLIC_PREVIEW_LANGUAGES === 'true'
-  } catch {
-    // A browser with no `process`
-    return false
-  }
+  // Each is read where it is written out in full, which is where Next.js puts a value in; a browser with no `process` has neither
+  const fromServer = ((): boolean => {
+    try {
+      return process.env.PREVIEW_LANGUAGES === 'true'
+    } catch {
+      return false
+    }
+  })()
+  const fromBuild = ((): boolean => {
+    try {
+      return process.env.NEXT_PUBLIC_PREVIEW_LANGUAGES === 'true'
+    } catch {
+      return false
+    }
+  })()
+  return fromServer || fromBuild
 }
 
 let previewIsOn = previewIsSetInEnvironment()
@@ -57,7 +67,7 @@ export function offeredLanguages(): readonly BotLanguage[] {
 export const isOfferedLanguage = (language: string): language is BotLanguage =>
   offeredLanguages().some((known) => known === language)
 
-/** A language that a request may name: one of the known, and offered. A stored one that is no longer offered is still read by the schemas of the answers. */
+/** A language that a request may name: one of the known, and offered. The schemas of a stored configuration and of an answer read every language the code knows. */
 export const offeredLanguageSchema = z
   .enum(BOT_LANGUAGE)
   .refine(isOfferedLanguage, { error: 'This language is not offered' })

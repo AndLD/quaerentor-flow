@@ -2,8 +2,7 @@
 
 # Translation glossary
 
-The service's words in its six languages, which every translation follows: French by task 26.2, German by 26.3 and Polish by 26.4 of the
-[phase of more languages](../development-plan/phases/phase-26-more-languages/README.md), and every text written after them. The [glossary](./glossary.md) says what
+The service's words in its six languages, which every translation follows: French, German and Polish, and every text written after them. The [glossary](./glossary.md) says what
 each concept is; this one says what each is called. A word of the table is used the same way everywhere (the messages, the documentation, the emails, the
 notices, the replies of the Telegram bot and the posts' own service lines); where a language has a better word for a place, it is changed here first, in all
 the places of the language, and said in the pull request. A text is **written for the service**, not word by word: the Ukrainian and English texts
@@ -13,14 +12,14 @@ say it first, and a translation says it the way a person of the language would.
 
 | Language | Speaks to the reader | Quotation marks | Written with |
 | -------- | -------------------- | --------------- | ------------ |
-| Ukrainian (`uk`) | formally: «ви», «ваш» | «…» | the Ukrainian is the first version, as the law asks ([I-91](../development-plan/issues/archived/I-91.md)); no other version is shorter |
+| Ukrainian (`uk`) | formally: «ви», «ваш» | «…» | the Ukrainian is the first version, as the law asks (the law on the state language); no other version is shorter |
 | English (`en`) | one "you" | “…” | – |
 | Russian (`ru`) | formally: «вы», «ваш» | «…» | no Ukrainian letter; not word by word from Ukrainian |
 | French (`fr`) | formally: «vous», «votre» | « … » with a no-break space inside | a narrow no-break space (U+202F) before `;` `:` `?` `!` and a no-break space before `»`; `’` in words such as *l’exécution* |
 | German (`de`) | formally: «Sie», «Ihr» | „…“ | every noun with a capital; compounds kept whole, so that the longest words are tried at 360 px |
-| Polish (`pl`) | the second person singular, «Ty», «Twój», or no pronoun at all, in the imperative and in nouns | „…” | the forms of a number: one, few (2 to 4), many (5 and more) and the rest, in every text that counts; «Pan» and «Pani» are not used, since the service does not know the reader's gender; the owner or a person they trust reads the choice at the acceptance ([16.9](../development-plan/phases/phase-16-service-hosting/README.md)) |
+| Polish (`pl`) | the second person singular, «Ty», «Twój», or no pronoun at all, in the imperative and in nouns | „…” | the forms of a number: one, few (2 to 4), many (5 and more) and the rest, in every text that counts; «Pan» and «Pani» are not used, since the service does not know the reader's gender; the owner or a person they trust reads the choice at the acceptance |
 
-French and German address the reader as the Ukrainian and Russian do; Polish does not, for the reason in its row, and the log of 26.4 says whether it was changed.
+French and German address the reader as the Ukrainian and Russian do; Polish does not, for the reason in its row, and the change log of the language says whether it was changed.
 
 ## The words
 
