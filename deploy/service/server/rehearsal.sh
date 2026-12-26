@@ -46,7 +46,7 @@ cleanup() {
     ps -eo pid,etimes,args 2>/dev/null | grep -E 'rootlessport|slirp4netns|pasta' | cut -c1-200 || true
     "$runtime" logs --tail 30 quaerentor-server-caddy-1 2>&1 | cut -c1-300 || true
     echo "rehearsal: the current release is $(cat "$SERVICE_ROOT/state/current" 2>/dev/null)"
-    grep -H -e CADDYFILE -e HTTPS_BIND "$SERVICE_ROOT"/releases/*/stack.env || true
+    grep -H -e CADDYFILE -e CADDY_BIND "$SERVICE_ROOT"/releases/*/stack.env || true
     "$runtime" inspect --format '{{.State.StartedAt}} {{range .Mounts}}{{.Source}} {{end}} {{json .NetworkSettings.Ports}}' quaerentor-server-caddy-1 || true
     cat "$SERVICE_ROOT/state/failed-deployment.log" 2>/dev/null | tail -60 || true
     "$runtime" ps -a || true
@@ -178,7 +178,7 @@ step 'what the proxy on the host network opens stays on the loopback: the contai
 # Caddy's admin port (2019) and the published ports of the API and the web (3001, 3000) are on the host's loopback. A container, the runner
 # that fetches addresses that users typed among them, must not get to them by the name or the address of the host
 for container in runner api; do
-  for target in "$host:2019" "$host:3001" "$host:3000" 10.0.2.2:2019 10.0.2.2:3001; do
+  for target in "$host:2019" "$host:3001" "$host:3000" 10.0.2.2:2019 10.0.2.2:3001 10.0.2.2:3000; do
     "$runtime" exec "quaerentor-server-$container-1" node -e \
       "fetch('http://$target/', { signal: AbortSignal.timeout(4000) }).then(() => process.exit(1), () => process.exit(0))" || {
       echo "rehearsal: the $container container reached $target, which is on the host's loopback" >&2

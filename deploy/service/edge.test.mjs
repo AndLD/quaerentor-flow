@@ -24,7 +24,7 @@ const UPSTREAMS = `
 const http = require('node:http'), { createHash } = require('node:crypto')
 const serve = (name, port) => {
   const server = http.createServer((req, res) =>
-    res.end(req.url.endsWith('/forwarded') ? String(req.headers['x-forwarded-for']) : name + ' ' + req.url + ' ' + req.headers['x-forwarded-proto'])
+    res.end(req.url.endsWith('/forwarded') ? JSON.stringify([req.headers['x-forwarded-for'], req.headers.forwarded, req.headers['x-real-ip']]) : name + ' ' + req.url + ' ' + req.headers['x-forwarded-proto'])
   )
   server.on('upgrade', (req, socket) => {
     const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')
@@ -260,16 +260,18 @@ describe('the edge of a server', () => {
   })
 
   it('tells the upstreams the address the connection came from, and never a forged one (I-214)', async () => {
-    const own = (await secure('/api/forwarded')).body
-    const forged = await secure('/api/forwarded', 'localhost', { 'x-forwarded-for': '203.0.113.9, 198.51.100.1' })
-    const forgedWeb = await secure('/forwarded', 'localhost', {
-      'x-forwarded-for': '203.0.113.9',
-      forwarded: 'for=203.0.113.9'
-    })
+    const seen = async (path, headers) => JSON.parse((await secure(path, 'localhost', headers)).body)
+    const forged = {
+      'x-forwarded-for': '203.0.113.9, 198.51.100.1',
+      forwarded: 'for=203.0.113.9',
+      'x-real-ip': '203.0.113.9'
+    }
 
+    const [own] = await seen('/api/forwarded', {})
+    for (const path of ['/api/forwarded', '/forwarded']) {
+      assert.deepEqual(await seen(path, forged), [own, null, null], path)
+    }
     assert.match(own, /^[0-9a-f.:]+$/)
-    assert.equal(forged.body, own)
-    assert.equal(forgedWeb.body, own)
   })
 
   it('advertises HTTP/3', async () => {
