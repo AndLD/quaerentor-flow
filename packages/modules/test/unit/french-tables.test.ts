@@ -1,3 +1,4 @@
+import 'reflect-metadata'
 import { setPreviewLanguages } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { dataRequestDetail } from '../../src/notifications/application/data-request-notice.js'
@@ -7,6 +8,7 @@ import { TITLES, titleOf } from '../../src/notifications/application/email-title
 import { reminderText } from '../../src/service-bot/application/reminder-text.js'
 import { LEFT } from '../../src/service-bot/application/setup-stop.js'
 import { replyText } from '../../src/service-bot/domain/replies.js'
+import { TellInChat } from '../../src/service-bot/application/tell-in-chat.js'
 import { botReplyText } from '../../src/telegram-bots/domain/replies.js'
 
 // Task 26.2: the tables of the service that a language writes by itself hold French, in the words of the website, and no English left in them.
@@ -49,6 +51,78 @@ describe('the French of the emails (task 26.2)', () => {
     expect(JSON.stringify(email)).not.toMatch(CYRILLIC)
   })
 
+  it('says how long a post waits for review, that it has no end, and that it still waits, in French', () => {
+    const render = (params: Record<string, string | number>): string =>
+      renderEmail({
+        template: NOTIFICATION_KIND.PostAwaitsReview,
+        params: { botId: 'b', runId: 'r', ...params },
+        language: 'fr',
+        siteUrl: SITE
+      }).text
+    expect(render({ until: '2026-12-23T10:00:00.000Z', waitHours: 24 })).toContain(
+      'La publication attend 24 heures\u202f; ensuite la règle du bot pour la fin de l’attente s’applique.'
+    )
+    expect(render({})).toContain('La publication attend que vous la publiiez ou l’écartiez.')
+    expect(render({ reminder: 'true' })).toContain('Une publication attend toujours votre relecture')
+    expect(render({ reminder: 'true' })).toContain('attend toujours votre relecture\u202f: publiez-la ou écartez-la.')
+  })
+
+  it('says when a maintenance starts and ends, which legal page changed and from when, and the approval of an account, in French', () => {
+    const maintenance = renderEmail({
+      template: NOTIFICATION_KIND.MaintenanceAnnounced,
+      params: { startsAt: '2026-12-23T10:00:00.000Z', expectedEnd: '2026-12-23T12:00:00.000Z' },
+      language: 'fr',
+      siteUrl: SITE
+    }).text
+    expect(maintenance).toMatch(/À partir de .*UTC · fin prévue .*UTC/)
+    const terms = renderEmail({
+      template: NOTIFICATION_KIND.TermsChanged,
+      params: { document: 'terms', effectiveAt: '2026-12-30T00:00:00.000Z', fr: 'Une nouvelle version.' },
+      language: 'fr',
+      siteUrl: SITE
+    }).text
+    expect(terms).toContain('Conditions d’utilisation · À partir de')
+    expect(terms).toContain('Une nouvelle version.')
+    const approval = renderEmail({ template: 'approval', params: {}, language: 'fr', siteUrl: SITE })
+    expect(approval.text).toContain('Un administrateur a approuvé votre compte. Vous pouvez vous connecter maintenant.')
+    const bot = renderEmail({
+      template: NOTIFICATION_KIND.PlacedBotChanged,
+      params: { botId: 'b' },
+      language: 'fr',
+      siteUrl: SITE
+    }).text
+    expect(bot).toContain('Ouvrir le bot dans la bibliothèque de bots de l’administration')
+    const landing = renderEmail({
+      template: NOTIFICATION_KIND.BotLibraryOnLanding,
+      params: { botId: 'b' },
+      language: 'fr',
+      siteUrl: SITE
+    }).text
+    expect(landing).toContain('Ouvrir la page d’accueil')
+    const promoted = renderEmail({
+      template: NOTIFICATION_KIND.BotLibraryPromoted,
+      params: { botId: 'b' },
+      language: 'fr',
+      siteUrl: SITE
+    }).text
+    expect(promoted).toContain('Ouvrir la page publique du bot')
+    const cookies = renderEmail({
+      template: NOTIFICATION_KIND.TermsChanged,
+      params: { document: 'privacy' },
+      language: 'fr',
+      siteUrl: SITE
+    }).text
+    expect(cookies).toContain('Politique de confidentialité')
+    expect(
+      renderEmail({
+        template: NOTIFICATION_KIND.TermsChanged,
+        params: { document: 'cookies' },
+        language: 'fr',
+        siteUrl: SITE
+      }).text
+    ).toContain('Information sur les cookies')
+  })
+
   it('says the reasons of a blocked data request, and the count that the cap held back, in French', () => {
     expect(dataRequestDetail({ name: 'example.test', reason: 'timeout' }, 'fr')).toEqual([
       'example.test',
@@ -74,6 +148,45 @@ describe('the French of the Telegram bots (task 26.2)', () => {
 
   it('answers the replies of the user’s bot in French', () => {
     for (const reply of BOT_REPLIES) expect(botReplyText(reply, 'fr')).not.toBe(botReplyText(reply, 'en'))
+  })
+
+  it('tells a post that waits for review in the private chat, in French, in the time zone of the user', async () => {
+    const sent: string[] = []
+    const tell = new TellInChat(
+      {
+        chatOfUser: () => Promise.resolve({ userId: 'u', chatId: '77', name: 'Ann', joinedAt: new Date(0) }),
+        leaveOfTelegram: () => Promise.resolve(true)
+      },
+      {
+        updates: () => Promise.resolve([]),
+        send: (_chatId, text) => {
+          sent.push(text)
+          return Promise.resolve()
+        }
+      },
+      (ids) => Promise.resolve(ids),
+      () => Promise.resolve({ language: 'fr', timeZone: 'Europe/Kyiv' }),
+      SITE,
+      { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
+    )
+    const params = { botId: 'b1', runId: 'r1', botName: 'Énergie' }
+    await tell.handle({
+      userId: 'u',
+      kind: NOTIFICATION_KIND.PostAwaitsReview,
+      params: { ...params, until: '2026-12-23T10:00:00.000Z' }
+    })
+    await tell.handle({ userId: 'u', kind: NOTIFICATION_KIND.PostAwaitsReview, params })
+    await tell.handle({
+      userId: 'u',
+      kind: NOTIFICATION_KIND.PostAwaitsReview,
+      params: { ...params, reminder: 'true' }
+    })
+    expect(sent[0]).toMatch(
+      /^Une publication de « Énergie » attend votre relecture jusqu’au 23 déc\. 2026.*Ouvrez-la pour la lire/
+    )
+    expect(sent[0]).toContain(`${SITE}/fr/app/bots/b1/runs/r1`)
+    expect(sent[1]).toContain('attend votre relecture, aussi longtemps qu’il le faut')
+    expect(sent[2]).toContain('attend toujours votre relecture')
   })
 
   it('writes the reminder of every step in French, with the address in the language', () => {
