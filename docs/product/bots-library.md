@@ -99,6 +99,7 @@ What the public sees is **a list of what may be shown, and nothing else**; it is
   itself as the channel got it. A run is there only when its post went to a channel and is still there: a run of the schedule or of the hand, whose post at least one
   message of a channel got and was not taken down (by its user, by an admin or by the retention, which then ends its stay on the page). Never a preview, a test, a post that waits for review, was
   discarded or expired, a run that failed or found nothing, a post that went to its user's private chat only, nor the media of a post (only its text).
+  The five are the newest of the runs that may be shown: a run that is hidden (made with settings that are not published, or whose post was taken down) never uses up a place, however many of them are newer (I-209).
 - **What the post tells.** The text a channel got, in Telegram's HTML, is rebuilt from the formatting a page shows (bold, italic, underline, strike, code, a spoiler, a quote) and links to
   web pages, and nothing else. A text is cleaned as the rest of the page is: a key, an email, a handle and the name or the id of any channel the run's post went to or the bot posts to now
   are replaced, and an address in the words is cut to its host. A link to Telegram, or to anything that is not a web page, loses its link and keeps its words; the address of an
