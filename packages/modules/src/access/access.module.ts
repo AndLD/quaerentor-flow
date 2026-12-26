@@ -42,6 +42,6 @@ export const createAccessControl = (database: Database, clock: Clock): AccessCon
     { provide: APP_GUARD, useClass: Permitted },
     { provide: APP_INTERCEPTOR, useClass: Auditing }
   ],
-  exports: [ACCESS_CONTROL]
+  exports: [ACCESS_CONTROL, AUDIT_LOG]
 })
 export class AccessModule {}

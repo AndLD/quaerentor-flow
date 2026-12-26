@@ -591,18 +591,26 @@ export {
   adminBotListSchema,
   adminBotSchema,
   adminBotSearchSchema,
+  adminBotVersionDetailSchema,
+  adminBotVersionPageSchema,
+  adminBotVersionSummarySchema,
   CLEARING_CONFIRMATION_MINUTES,
   clearRunAnswerSchema,
   clearRunRequestSchema,
   LONGEST_BOT_SEARCH,
   runToClearSchema,
+  versionAdminSchema,
   type AdminBot,
   type AdminBotDetail,
   type AdminBotList,
   type AdminBotSearch,
+  type AdminBotVersionDetail,
+  type AdminBotVersionPage,
+  type AdminBotVersionSummary,
   type ClearRunAnswer,
   type ClearRunRequest,
-  type RunToClear
+  type RunToClear,
+  type VersionAdmin
 } from './admin/bots.js'
 export {
   adminDeliverySchema,

@@ -5,6 +5,7 @@ import { failed, succeeded } from '@quaerentor/kernel'
 import { BOT_ADMIN, BotAdmin } from '../../src/admin-bots/application/bot-admin.js'
 import type { AdminBotRecord, BotAdminStore } from '../../src/admin-bots/application/bot-admin-store.js'
 import { AdminBotsController } from '../../src/admin-bots/interfaces/admin-bots.controller.js'
+import type { AdminBotHistory } from '../../src/admin-bots/application/admin-bot-history.js'
 import type { Bots } from '../../src/bots/index.js'
 import type { RunClearing } from '../../src/admin-bots/application/run-clearing.js'
 import type { RunReports } from '../../src/publishing/index.js'
@@ -102,7 +103,7 @@ function setUp(count = 3): { admin: BotAdmin; seen: string[]; controller: AdminB
     }
   } as unknown as RunClearing
   const admin = new BotAdmin(store, bots, runs, reports, clearing)
-  return { admin, seen, controller: new AdminBotsController(admin) }
+  return { admin, seen, controller: new AdminBotsController(admin, {} as unknown as AdminBotHistory) }
 }
 
 describe('the bots of the admin area', () => {

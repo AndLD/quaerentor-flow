@@ -24,7 +24,8 @@ function setUp(stored: AuditRecord[] = []): { log: AuditLog; added: NewAuditEntr
         added.push(entry)
         return Promise.resolve()
       },
-      page: (_filter, size) => Promise.resolve(stored.slice(0, size))
+      page: (_filter, size) => Promise.resolve(stored.slice(0, size)),
+      between: () => Promise.resolve([])
     },
     { now: () => now },
     () => 'new-id'

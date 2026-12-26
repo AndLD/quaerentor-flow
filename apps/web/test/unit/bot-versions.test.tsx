@@ -303,7 +303,18 @@ describe('the words of the history (I-204)', () => {
     const missing = [
       ...VERSION_AREAS.map((area) => `BotVersions.area.${area}`),
       ...Object.values(CHANGE_ITEM_KEY).map((key) => `BotVersions.item.${key}`),
-      ...['makerUser', 'makerAdmin', 'makerService', 'makerUnknown'].map((key) => `BotVersions.${key}`),
+      ...[
+        'makerUser',
+        'makerAdmin',
+        'makerService',
+        'makerUnknown',
+        'makerAdminNamed',
+        'makerAdminUnnamed',
+        'privateHidden'
+      ].map((key) => `BotVersions.${key}`),
+      ...['versionsLink', 'versionsTitle', 'versionsLead', 'versionsBack', 'versionTitle'].map(
+        (key) => `AdminBots.${key}`
+      ),
       'BotVersions.code.atEnd.drop',
       'BotVersions.code.atEnd.publish',
       'Bots.versions'
@@ -318,5 +329,104 @@ describe('the words of the history (I-204)', () => {
 
     expect(areas).toEqual([...VERSION_AREAS].sort())
     expect(items).toEqual(Object.values(CHANGE_ITEM_KEY).sort())
+  })
+})
+
+describe('the history in the admin area (I-205)', () => {
+  const ADMIN = '00000000-0000-4000-8000-0000000000ad'
+  const named = { id: ADMIN, email: 'ann-admin@example.com' }
+  const adminPage = {
+    next: null,
+    versions: [
+      {
+        version: 3,
+        at,
+        maker: VERSION_MAKER.Admin,
+        first: false,
+        areas: ['sources' as const],
+        unreadable: false,
+        admin: named
+      },
+      {
+        version: 2,
+        at,
+        maker: VERSION_MAKER.Admin,
+        first: false,
+        areas: ['sources' as const],
+        unreadable: false,
+        admin: null
+      },
+      { version: 1, at, maker: VERSION_MAKER.User, first: false, areas: [], unreadable: false, admin: null }
+    ]
+  }
+  const adminHrefs = {
+    versionHref: (version: number) => `/admin/bots/${BOT_ID}/versions/${String(version)}`,
+    olderHref: (after: number) => `/admin/bots/${BOT_ID}/versions?after=${String(after)}`
+  }
+
+  it.each(['en', 'uk', 'ru'] as const)(
+    'names the admin of an admin’s version, and says when the log does not, in %s',
+    (locale) => {
+      renderIn(locale, <VersionList inAdminArea page={adminPage} timeZone="Europe/Kyiv" {...adminHrefs} />)
+
+      const rows = within(screen.getByTestId('version-list')).getAllByRole('listitem')
+      const link = within(rows[0] as HTMLElement).getByRole('link', { name: 'ann-admin@example.com' })
+      expect(link).toHaveAttribute('href', expect.stringContaining(`/admin/users/${ADMIN}`))
+      expect(rows[0]).toHaveTextContent(messages[locale].BotVersions.makerAdminNamed)
+      expect(rows[1]).toHaveTextContent(messages[locale].BotVersions.makerAdminUnnamed)
+      expect(rows[2]).toHaveTextContent(messages[locale].BotVersions.makerUser)
+    }
+  )
+
+  it('tells the user "an admin" and no more, even when the version carries the admin', () => {
+    renderIn('en', <VersionList page={adminPage} timeZone="Europe/Kyiv" {...adminHrefs} />)
+
+    const rows = within(screen.getByTestId('version-list')).getAllByRole('listitem')
+    expect(rows[0]).toHaveTextContent('Made by an admin')
+    expect(rows[0]).not.toHaveTextContent('ann-admin@example.com')
+    expect(screen.queryByRole('link', { name: 'ann-admin@example.com' })).toBeNull()
+  })
+
+  it('says of a private source that there is one, and not where, and links no run to an admin who may not see runs', () => {
+    renderIn(
+      'en',
+      <VersionDetail
+        inAdminArea
+        version={{
+          ...detail,
+          maker: VERSION_MAKER.Admin,
+          admin: named,
+          changes: [
+            {
+              area: 'sources',
+              removed: [],
+              added: [
+                { key: 'feed', value: '', private: true },
+                { key: 'feed', value: 'https://open.example/rss' }
+              ]
+            }
+          ],
+          sites: {
+            known: true,
+            added: [
+              { kind: 'outlet', address: 'found.example', private: false, runId: RUN },
+              { kind: 'feed', address: '', private: true, runId: RUN }
+            ],
+            removed: []
+          }
+        }}
+        timeZone="Europe/Kyiv"
+        versionHref={adminHrefs.versionHref}
+        runHref={null}
+      />
+    )
+
+    const changes = screen.getByTestId('version-changes')
+    expect(within(changes).getAllByText(/its user keeps private: its address is not shown/)).toHaveLength(1)
+    expect(changes).toHaveTextContent('Feed: https://open.example/rss')
+    expect(changes).not.toHaveTextContent('(private source)')
+    expect(screen.getAllByText(/its user keeps private: its address is not shown/)).toHaveLength(2)
+    expect(screen.queryByRole('link', { name: 'The run that found it' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'ann-admin@example.com' })).toBeInTheDocument()
   })
 })
