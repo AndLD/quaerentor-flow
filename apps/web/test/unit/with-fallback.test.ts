@@ -1,5 +1,5 @@
 import { withFallback } from '../../src/i18n/with-fallback'
-import { docContent } from '../../src/lib/site/docs'
+import { DOC_PAGES, docContent } from '../../src/lib/site/docs'
 import { legalContent } from '../../src/lib/legal/legal-content'
 import { inLanguage } from '../../src/lib/site/in-language'
 import { samplePostOf } from '../../src/lib/site/sample-posts'
@@ -30,7 +30,7 @@ describe('the texts of a language that is still being translated (task 26.1)', (
 })
 
 describe('the content of a page in French, German or Polish before its task writes it (task 26.1)', () => {
-  it.each(['fr', 'de', 'pl'] as const)(
+  it.each(['fr', 'pl'] as const)(
     'is English in %s: the docs, the legal pages, the sample posts and the catalog',
     (locale) => {
       expect(contentOf(locale)).toEqual({ docs: {}, legal: {}, samples: {}, catalog: {} })
@@ -42,6 +42,19 @@ describe('the content of a page in French, German or Polish before its task writ
       expect(contentDescriptionOf(entry, locale)).toBe(contentDescriptionOf(entry, 'en'))
     }
   )
+
+  it('is German’s own, written by task 26.3: the docs, the legal pages, the sample posts and the catalog', () => {
+    expect(Object.keys(contentOf('de')?.docs ?? {}).sort()).toEqual([...DOC_PAGES].sort())
+    expect(Object.keys(contentOf('de')?.legal ?? {}).sort()).toEqual(['cookies', 'privacy', 'terms'])
+    expect(Object.keys(contentOf('de')?.samples ?? {}).sort()).toEqual(['news', 'prices', 'tickets'])
+    expect(docContent('criteria', 'de').title).not.toBe(docContent('criteria', 'en').title)
+    expect(legalContent('terms', 'de').version).toBe(legalContent('terms', 'uk').version)
+    expect(legalContent('terms', 'de').lead).toContain('gilt die ukrainische')
+    expect(samplePostOf('news', 'de').body).not.toBe(samplePostOf('news', 'en').body)
+    const entry = contentEntryOf('social-project')
+    expect(contentNameOf(entry, 'de')).not.toBe(contentNameOf(entry, 'en'))
+    expect(contentDescriptionOf(entry, 'de')).not.toBe(contentDescriptionOf(entry, 'en'))
+  })
 
   it('is each written language’s own where it has files, and nothing is held for them here', () => {
     expect(contentOf('uk')).toBeUndefined()

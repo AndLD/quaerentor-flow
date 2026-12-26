@@ -71,12 +71,15 @@ describe('the texts that an admin set over the messages (task 14.10)', () => {
       question: {
         uk: messages.uk.Landing.questions.what.question,
         en: messages.en.Landing.questions.what.question,
-        ru: messages.ru.Landing.questions.what.question
+        ru: messages.ru.Landing.questions.what.question,
+        // French and Polish are in it once their files hold the text; German's does (task 26.3)
+        de: messages.de.Landing.questions.what.question
       },
       answer: {
         uk: messages.uk.Landing.questions.what.answer,
         en: messages.en.Landing.questions.what.answer,
-        ru: messages.ru.Landing.questions.what.answer
+        ru: messages.ru.Landing.questions.what.answer,
+        de: messages.de.Landing.questions.what.answer
       }
     })
   })
