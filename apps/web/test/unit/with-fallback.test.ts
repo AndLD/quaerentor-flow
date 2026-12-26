@@ -29,8 +29,8 @@ describe('the texts of a language that is still being translated (task 26.1)', (
   })
 })
 
-describe('the content of a page in French, German or Polish before its task writes it (task 26.1)', () => {
-  it.each(['fr', 'de', 'pl'] as const)(
+describe('the content of a page in French or German before its task writes it (task 26.1; Polish has written its own, task 26.4)', () => {
+  it.each(['fr', 'de'] as const)(
     'is English in %s: the docs, the legal pages, the sample posts and the catalog',
     (locale) => {
       expect(contentOf(locale)).toEqual({ docs: {}, legal: {}, samples: {}, catalog: {} })

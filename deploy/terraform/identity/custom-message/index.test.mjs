@@ -42,10 +42,23 @@ test('a person with no language, or one the service does not speak, gets Ukraini
   }
 })
 
-test('a person of French, German or Polish gets English until tasks 26.2 to 26.4 write theirs (task 26.1)', async () => {
+test('every email of a code in Polish has its own words, the place of the code and no other language’s letters (task 26.4)', async () => {
+  for (const trigger of ['SignUp', 'ResendCode', 'ForgotPassword', 'UpdateUserAttribute', 'VerifyUserAttribute']) {
+    const polish = (await handler(eventOf(`CustomMessage_${trigger}`, { locale: 'pl' }))).response
+    const english = (await handler(eventOf(`CustomMessage_${trigger}`, { locale: 'en' }))).response
+
+    assert.match(polish.emailMessage, /Twój kod.*<b>\{####\}<\/b>/)
+    assert.match(polish.emailSubject, /^Quaerentor Flow: /)
+    assert.doesNotMatch(`${polish.emailSubject} ${polish.emailMessage}`, /\p{Script=Cyrillic}/u)
+    assert.notEqual(polish.emailSubject, english.emailSubject)
+    assert.notEqual(polish.emailMessage, english.emailMessage)
+  }
+})
+
+test('a person of French or German gets English until tasks 26.2 and 26.3 write theirs (task 26.1)', async () => {
   for (const trigger of ['SignUp', 'ResendCode', 'ForgotPassword', 'UpdateUserAttribute', 'VerifyUserAttribute']) {
     const english = (await handler(eventOf(`CustomMessage_${trigger}`, { locale: 'en' }))).response
-    for (const locale of ['fr', 'de', 'pl']) {
+    for (const locale of ['fr', 'de']) {
       const answer = (await handler(eventOf(`CustomMessage_${trigger}`, { locale }))).response
       assert.deepEqual(answer, english)
     }

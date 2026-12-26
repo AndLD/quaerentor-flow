@@ -1,0 +1,105 @@
+{
+  "version": "2026-12-25",
+  "title": "Polityka prywatności",
+  "lead": "To jest tłumaczenie. Jeśli wersje się różnią, obowiązuje ukraińska. Tu opisano, co Quaerentor Flow przechowuje o Tobie, po co, komu jest to przekazywane i jak długo. Odpowiada za to właściciel wskazany na górze tej strony, osoba prywatna.",
+  "sections": [
+    {
+      "heading": "1. Co jest o Tobie przechowywane",
+      "items": [
+        "Twoje konto: e-mail, język, strefa czasowa, nazwa i zdjęcie, jeśli je ustawisz, oraz data rejestracji. Twoje hasło i kody drugiego składnika przechowuje Amazon Cognito, a nie usługa. Jeśli logujesz się przez Google, Google przekazuje usłudze Twój e-mail.",
+        "Twoje sesje: które przeglądarki są zalogowane, kiedy były ostatnio używane oraz tokeny logowania, w postaci zaszyfrowanej.",
+        "Twoje boty: każda wersja ich ustawień, ich miejsca docelowe i szablony, ich uruchomienia, znaleziska, które uruchomienia znalazły, napisane posty i to, co wysłano do Twoich kanałów.",
+        "Publiczne profile Twoich botów: czy bot jest w bibliotece botów i od kiedy, czy wskazuje Ciebie, jego opis, obrazy i okładka oraz to, co z nim zrobili administratorzy (blokada, sprawdzenie, miejsce wśród wyróżnionych botów), z powodami, o których Cię poinformowano.",
+        "Twoje polubienia i kopie w bibliotece botów: który bot został przez Ciebie polubiony lub skopiowany i kiedy. Prawo do publikowania, jeśli administrator je odebrał, z powodem, o którym Cię poinformowano.",
+        "Twoje klucze i tokeny: modelu, wyszukiwania i Twoich botów w Telegramie oraz klucze, które dajesz jednemu botowi, w postaci zaszyfrowanej. Pokazywane są tylko cztery ostatnie znaki i nigdy nie ma ich w eksporcie.",
+        "Telegram: jeśli dołączysz swój prywatny czat do bota usługi, identyfikator i nazwa czatu.",
+        "To, co zaakceptowano: która wersja warunków korzystania i polityki prywatności i kiedy.",
+        "Twoje zgłoszenia do wsparcia i odpowiedzi na nie, Twoje wybory powiadomień oraz to, do których kroków pierwszej konfiguracji doszło.",
+        "Działania administratorów na Twoim koncie są zapisywane w dzienniku audytu. Dziennik serwera ma wiersz dla każdego żądania z trasą, odpowiedzią i identyfikatorem Twojego konta, bez treści, bez adresu i bez e-maila."
+      ]
+    },
+    {
+      "heading": "2. Po co i na jakiej podstawie",
+      "paragraphs": [
+        "Aby usługa dla Ciebie działała: aby Cię logować, uruchamiać Twoje boty, publikować w Twoich kanałach, informować Cię o tym, co się z nimi dzieje, i dbać o bezpieczeństwo usługi. Podstawą jest Twoja zgoda, którą wyrażasz przy rejestracji, i umowa z warunków korzystania. Nic nie jest sprzedawane i nic nie jest używane do reklamy."
+      ]
+    },
+    {
+      "heading": "3. Kto jeszcze to dostaje",
+      "items": [
+        "Amazon Web Services: logowanie (Cognito) i e-maile usługi (SES).",
+        "Baza danych i serwery: Neon (PostgreSQL we Frankfurcie) oraz Oracle Cloud dla serwerów, plików i zaszyfrowanych kopii zapasowych.",
+        "Google: tekst, który czyta model językowy bota, czyli Twoje tematy i to, co znalazło wyszukiwanie, oraz to, co model pisze w odpowiedzi. Na Twoim własnym kluczu podlega to Twojej umowie z Google. Jeśli administrator pozwoli Twoim botom działać na kluczach usługi, ten tekst trafia do Google na kluczu usługi, a nie na Twoim; w bezpłatnej usłudze Google ludzie mogą czytać to, co jest wysyłane, więc nie wpisuj w tematach danych osobowych.",
+        "Usługa wyszukiwania, tam gdzie jest używana: słowa wyszukiwania, z Twoim kluczem albo z kluczem usługi, jeśli administrator pozwoli Twoim botom na nim działać.",
+        "Telegram: posty, do Twoich kanałów, oraz wiadomości na Twój prywatny czat.",
+        "YouTube (Google), tylko jeśli naciśniesz odtwarzanie filmu na stronie: wcześniej nic z YouTube nie jest ładowane. Film przychodzi wtedy z hosta YouTube do osadzania, który nie ustawia plików cookie, dopóki film nie jest odtwarzany (youtube-nocookie.com), a ten host otrzymuje Twój adres i dane Twojej przeglądarki i może w niej zapisywać dane, na warunkach Google.",
+        "Korzystanie ze strony jest mierzone przez usługę, która nie ustawia plików cookie. Usługa płatności zostanie dodana, gdy ruszą plany płatne, a ta polityka powie o tym wcześniej.",
+        "Każdy, kto otwiera bibliotekę botów, jeśli publikujesz tam bota: tylko to, co wypisuje sekcja „Biblioteka botów”.",
+        "Nikt inny nie dostaje Twoich danych, z wyjątkiem sytuacji, gdy wymaga tego prawo."
+      ]
+    },
+    {
+      "heading": "4. Tryb próbny",
+      "items": [
+        "Uruchomienie próbne używa własnych kluczy usługi. Tematy i to, co znalazło wyszukiwanie, trafiają do modelu Google na kluczu usługi; w bezpłatnej usłudze Google ludzie mogą czytać to, co jest wysyłane, więc nie wpisuj w tematach danych osobowych. To samo dotyczy zdania, z którego konfiguruje się bota.",
+        "Zdanie konfiguracji i propozycja z niego zrobiona są usuwane po jednym dniu.",
+        "Odpowiedź, że nie mieszkasz w Europejskim Obszarze Gospodarczym, w Szwajcarii ani w Wielkiej Brytanii, jest przechowywana z jej dniem. Tryb próbny nie jest tam oferowany.",
+        "Adres sieciowy uruchomienia próbnego jest przechowywany tylko jako skrót z kluczem, na ten dzień, aby ograniczać uruchomienia z jednego adresu.",
+        "Użytkownicy z tych krajów, którzy przynoszą własny klucz: warunki Gemini od Google wymagają od nich klucza płatnego projektu, nawet dla własnego bota."
+      ]
+    },
+    {
+      "heading": "5. Biblioteka botów",
+      "paragraphs": [
+        "Publiczne są tylko boty, które publikujesz, i tylko to, co tu wypisano. Podstawą jest Twoja zgoda, którą wyrażasz, włączając bota, a cofasz, wyłączając go."
+      ],
+      "items": [
+        "Co wszyscy widzą w opublikowanym bocie: jego nazwę, tagi, opis i obrazy; każde ustawienie takie, jak wpisano: język, tematy z ich notatkami, limity i części, słowa i zapytania, słowa, które pomija, uwagi dla modelu, harmonogram i strefę czasową, okno wstecz, limity i okres przechowywania; wiersze szablonów jego postów, z instrukcją i wierszem zapasowym stopki, który też pisze model, oraz adres ich multimediów; jego stałe pozycje i ich żądania danych (adres, parametry zapytania, nagłówki i treść) oraz nazwy, nigdy wartości, używanych w nich sekretów, z hostami, do których trafiają wartości; źródła jego wyszukiwania; źródła biblioteki, które czyta; dzień publikacji i dzień ostatniego uruchomienia; ile osób go polubiło; oznaczenie „Polecany”, jeśli nadał je administrator; oraz Twoje imię i zdjęcie, chyba że publikujesz go anonimowo.",
+        "To, co wszyscy widzą, jest kopią bota, przechowywaną przez usługę od dnia publikacji i zastępowaną, gdy naciśniesz „Zaktualizuj w bibliotece”; kopie, które zastąpiono, zachowują tylko to, co mówi, które posty powstały przy opublikowanych ustawieniach. Wszystkie kopie bota są usuwane, gdy go wycofasz, usuniesz albo gdy dane Twojego konta zostaną wymazane. Obraz, który zastąpiono w panelu użytkownika, zostaje w magazynie plików, dopóki pokazuje go kopia bota.",
+        "Jego ostatnie posty, do pięciu, każdy z dniem oraz liczbą znalezisk znalezionych i liczbą w nim zawartych, takie, jakie dostał Twój kanał, ze znaleziskami i stałymi wierszami w nich, niezależnie od tego, czy kanał jest publiczny, czy prywatny, i kiedykolwiek zostały wysłane. To, co wpisujesz w bocie, jest pokazywane tak, jak wpisano: nic nie jest sprawdzane pod kątem klucza, e-maila ani adresu, więc każdy klucz trzymaj w sekrecie bota i nie wpisuj danych osobowych w jego tematach, uwagach, żądaniach ani postach. Z tekstu usuwane są tylko nazwy i linki Twoich własnych kanałów, według ich dokładnych nazw.",
+        "Co nigdy nie jest pokazywane: Twój e-mail, identyfikator Twojego konta, wartości sekretów, kluczy i tokenów (także własnych kluczy bota), kanały i czaty oraz każdy link do Twojego własnego, źródła, które oznaczono jako prywatne (nawet nie policzone), sprawdzenie przed publikacją i jego zasady oraz wersje robocze.",
+        "Polubienia: nikomu nie jest pokazywane, kto polubił bota, tylko ile osób. Kopie: usługa przechowuje, który użytkownik skopiował którego bota i kiedy, i liczy kopie oraz osoby, które je wykonały; te liczby widzą tylko administratorzy.",
+        "Administratorzy usługi mogą przeczytać bota, zanim będzie publiczny (sprawdzenie), i mogą go zablokować; ich działania są zapisywane w dzienniku audytu. Wyszukiwarki mogą czytać publiczne strony biblioteki, gdy usługa im na to pozwala; kopia, którą przechowuje wyszukiwarka, jest jej własną.",
+        "Gdy wycofasz bota, natychmiast opuszcza bibliotekę, a razem z nim jego obrazy: usługa odpowiada na żądanie o nie tak jak na plik, który nie istnieje, w ciągu minuty dla przeglądarki, która je zachowała (przeglądarka, która otworzyła obraz przed wersją 0.2.8, może go zachować do roku). Osoba, która zapisała obraz, zachowuje swoją kopię. Gdy poprosisz o usunięcie konta, wszystkie Twoje boty od razu je opuszczają; gdy dane zostaną wymazane, ich obrazy są usuwane z magazynu plików, a profile, Twoje polubienia i zapisy Twoich kopii są wymazywane. Kopia, którą inny użytkownik wykonał Twojego bota, zostaje u niego: nie wskazuje Ciebie, a usługa nie przechowuje od niej żadnego powiązania z Tobą."
+      ]
+    },
+    {
+      "heading": "6. Jak długo jest przechowywane",
+      "items": [
+        "Twoje konto i jego dane: dopóki nie usuniesz konta. Dane są wymazywane 30 dni po tym, jak o to poprosisz; w tych 30 dniach możesz się zalogować i je zachować. Dane usuniętego konta zostają w zaszyfrowanych kopiach zapasowych jeszcze do 30 dni.",
+        "Posty w Twoich kanałach: usuwane po okresie przechowywania Twojego planu (14, 30 lub 60 dni dla dzisiejszych planów).",
+        "Bot w bibliotece botów: dopóki go nie wycofasz, nie usuniesz albo nie poprosisz o usunięcie konta (od tej chwili nie jest pokazywany). Jego obrazy zostają w magazynie plików, dopóki ich nie usuniesz, nie usuniesz bota albo dopóki dane konta nie zostaną wymazane, ale usługa daje je wszystkim tylko wtedy, gdy bot jest w bibliotece; w przeciwnym razie mogą je otworzyć tylko Ty, po zalogowaniu (nie wtedy, gdy konto jest usuwane), oraz administratorzy, którzy sprawdzają bibliotekę, dla bota, którego administrator zablokował albo który czeka na sprawdzenie lub go nie przeszedł. Twoje polubienia: dopóki ich nie cofniesz albo dopóki konto nie zostanie wymazane. Zapisy Twoich kopii: dopóki konto nie zostanie wymazane.",
+        "Posty podglądów i uruchomień próbnych: opróżniane 7 dni po uruchomieniu.",
+        "Akceptacja stron prawnych dokonana przy rejestracji, w której nikt się nie zalogował: usuwana po 30 dniach.",
+        "Próbki zużycia własnych zasobów usługi: 30 dni."
+      ]
+    },
+    {
+      "heading": "7. Twoje prawa",
+      "items": [
+        "Eksport: w ustawieniach dostajesz od razu plik ze swoimi danymi, z publicznymi profilami Twoich botów, Twoimi polubieniami i Twoimi kopiami.",
+        "Usunięcie: w ustawieniach usuwasz konto, z jego botami, kluczami, uruchomieniami, postami i resztą. Posty, które już są w Twoich kanałach, zostają tam, dopóki ich nie usuniesz.",
+        "Sprostowanie: swój profil i swoje boty edytujesz samodzielnie.",
+        "W każdej innej sprawie, takiej jak pytanie o Twoje dane albo skarga, pisz na e-mail z góry tej strony. Możesz też złożyć skargę do Komisarza Rady Najwyższej Ukrainy ds. Praw Człowieka albo, jeśli mieszkasz w Europejskim Obszarze Gospodarczym, w Wielkiej Brytanii lub w Szwajcarii, do organu swojego kraju; stosują się także prawa, które daje Ci prawo Twojego kraju."
+      ]
+    },
+    {
+      "heading": "8. Pliki cookie",
+      "paragraphs": [
+        "Usługa ustawia potrzebne jej pliki cookie i nie więcej: plik Twojej sesji, którego nie może odczytać żaden skrypt, oraz plik, który zapamiętuje wybrany przez Ciebie język. Mierzenie strony nie ustawia plików cookie. Jeśli zostanie dodane narzędzie, które je ustawia, najpierw o to zapytamy. Film z YouTube na stronie ładuje się dopiero po naciśnięciu odtwarzania, a informacja obok filmu to mówi; odtwarzacz YouTube może wtedy zapisać dane w Twojej przeglądarce. Tylko dla administratorów plik cookie o nazwie admin_menu zapamiętuje, które grupy menu administratora zwinięto; zawiera tylko nazwy grup."
+      ]
+    },
+    {
+      "heading": "9. Lista oczekujących i wiek",
+      "paragraphs": [
+        "Osoba z listy oczekujących ma konto, a jej e-mail jest przechowywany, dopóki administrator jej nie wpuści albo nie usunie; akceptuje te teksty jak wszyscy. Usługa jest przeznaczona dla dorosłych."
+      ]
+    },
+    {
+      "heading": "10. Zmiany",
+      "paragraphs": [
+        "Nowa wersja tej polityki dostaje nową datę. Dostajesz informację, kiedy wchodzi w życie, i prosimy o jej akceptację, zanim pójdziesz dalej."
+      ]
+    }
+  ]
+}

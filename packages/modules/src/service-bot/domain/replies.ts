@@ -44,14 +44,28 @@ const WRITTEN = {
   }
 } as const
 
+/** What the service's Telegram bot says in Polish (task 26.4): the second person singular, with no pronoun where the verb says it. */
+const POLISH: Readonly<Record<Reply, string>> = {
+  joined: 'Gotowe: ten czat jest dołączony do Twojego konta Quaerentor Flow. Aby wyjść, wyślij /stop.',
+  moved:
+    'Gotowe: ten czat opuścił inne konto i jest dołączony do konta z tego linku. Jeśli to nie Ty o to prosiłeś, wyślij /stop.',
+  taken:
+    'Ten czat jest dołączony do innego konta. Aby przenieść go na konto, którego teraz używasz, potwierdź to na stronie. Jeśli link dał Ci ktoś inny, nie rób nic.',
+  ended: 'Ten link wygasł albo został użyty. Pobierz nowy na stronie.',
+  stopped: 'Ten czat został opuszczony: nic więcej tu nie zostanie wysłane.',
+  notJoined: 'Ten czat nie jest dołączony do żadnego konta.',
+  other: 'Wysyłam tu tylko Twoje posty. Wszystko inne jest na stronie.',
+  botMade:
+    'Gotowe: @{bot} jest gotowy, a jego token jest bezpiecznie zachowany. Wróć na stronę, aby połączyć go z kanałem.'
+}
+
 // Tasks 26.2 (fr), 26.3 (de) and 26.4 (pl) each write their own line below and put it in its own const; until then a language says it in English
 const REPLIES: Readonly<Record<ReplyLanguage, Readonly<Record<Reply, string>>>> = {
   ...WRITTEN,
   fr: WRITTEN.en,
   // de
   de: WRITTEN.en,
-  // pl
-  pl: WRITTEN.en
+  pl: POLISH
 }
 
 export const replyText = (reply: Reply, language: ReplyLanguage, siteUrl: string, bot = ''): string => {
