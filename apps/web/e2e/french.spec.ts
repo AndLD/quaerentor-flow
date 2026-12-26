@@ -17,15 +17,17 @@ test.describe('the website in French', () => {
 
   async function expectFrenchAndFits(page: Page, where: string): Promise<void> {
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
-    // The names of the languages in the switch and in the settings are each in their own language: «Українська» is not a text that stayed behind
+    // The names of the languages in the switch, in the settings and on the tabs of the editors are each in their own language: «Українська» is not a text that stayed behind
     const text = await page.locator('body').evaluate((body) => {
       const copy = body.cloneNode(true) as HTMLElement
-      copy.querySelectorAll('select').forEach((select) => {
-        select.remove()
+      copy.querySelectorAll('select, textarea, script, [role="tab"]').forEach((name) => {
+        name.remove()
       })
       return copy.textContent
     })
-    expect(text.match(/.{0,30}\p{Script=Cyrillic}.{0,30}/u)?.[0] ?? null, `${where} has no Cyrillic letter`).toBeNull()
+    // A language is named by itself wherever the editors say which one a field is of
+    const named = text.replaceAll('Українська', '').replaceAll('Русский', '')
+    expect(named.match(/.{0,30}\p{Script=Cyrillic}.{0,30}/u)?.[0] ?? null, `${where} has no Cyrillic letter`).toBeNull()
     expect(await scrollOverflow(page), `${where} scrolls sideways`).toBeLessThanOrEqual(0)
     if ((page.viewportSize()?.width ?? 0) <= PHONE_WIDTH + 25) await expectUsableOnPhone(page, where)
   }

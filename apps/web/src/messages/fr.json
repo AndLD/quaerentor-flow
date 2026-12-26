@@ -618,9 +618,9 @@
       "access": "Accès",
       "plan": "Formule",
       "registered": "Inscrit",
-      "admin": "Administrateur",
+      "admin": "Admin",
       "actions": "Actions",
-      "tags": "Étiquettes"
+      "tags": "Tags"
     },
     "testMode": {
       "title": "Mode d’essai",
