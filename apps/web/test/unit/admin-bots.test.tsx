@@ -97,12 +97,15 @@ const run = (rest: Partial<Run> = {}): Run => ({
   ...rest
 })
 const configuration = {
-  topics: [{ id: 'energy', name: 'Energy', parts: [], fixedItems: [] }],
-  destinations: [{ id: 'main', channel: '@energy_channel' }],
+  topics: [{ name: 'Energy' }],
+  channels: ['@energy_channel'],
   schedule: { times: ['09:00', '18:00'] },
   timeZone: 'Europe/Kyiv',
   tags: ['news', 'sport'],
-  itemLimit: 30
+  itemLimit: 30,
+  reviewBeforePublishing: false,
+  reviewRules: { waitHours: 24, noExpiry: false, atEnd: 'drop', freeItems: false },
+  fixedItems: 0
 }
 const detail = (rest: Partial<AdminBot> = {}, settings: object = {}): AdminBotDetail =>
   ({ bot: bot(rest), configuration: { ...configuration, ...settings } }) as unknown as AdminBotDetail
@@ -287,11 +290,7 @@ describe("a bot's page", () => {
   })
 
   it('names the topics that have a limit of items of their own, and no others (I-189)', async () => {
-    const topics = [
-      { id: 'energy', name: 'Energy', parts: [], fixedItems: [], itemLimit: 4 },
-      { id: 'economy', name: 'Economy', parts: [], fixedItems: [] },
-      { id: 'local', name: 'Local', parts: [], fixedItems: [], itemLimit: 2 }
-    ]
+    const topics = [{ name: 'Energy', itemLimit: 4 }, { name: 'Economy' }, { name: 'Local', itemLimit: 2 }]
     mockGet.mockImplementation((path: string) =>
       Promise.resolve(
         path.endsWith('/runs')

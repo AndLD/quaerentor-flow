@@ -1,9 +1,11 @@
 import {
   ADMIN_BOTS_PAGE_SIZE,
   type AdminBot,
+  type AdminBotConfiguration,
   type AdminBotDetail,
   type AdminBotList,
-  type AdminBotSearch
+  type AdminBotSearch,
+  type BotConfiguration
 } from '@quaerentor/contracts'
 import { failed, type Result } from '@quaerentor/kernel'
 import { type BotOwner, type Bots } from '../../bots/index.js'
@@ -29,6 +31,22 @@ const botOf = (record: AdminBotRecord): AdminBot => ({
   owner: { id: record.ownerId, email: record.ownerEmail },
   createdAt: record.createdAt.toISOString(),
   updatedAt: record.updatedAt.toISOString()
+})
+
+/**
+ * What the admin's page of a bot shows of its configuration, named one field at a time (I-216): nothing is left out of a copy, so a field that
+ * joins the configuration later is not sent until it is added here, and no address of a source, query, note or request of the user reaches an admin.
+ */
+const shownOf = (configuration: BotConfiguration): AdminBotConfiguration => ({
+  topics: configuration.topics.map(({ name, itemLimit }) => ({ name, ...(itemLimit !== undefined && { itemLimit }) })),
+  tags: [...configuration.tags],
+  channels: configuration.destinations.map(({ channel }) => channel),
+  itemLimit: configuration.itemLimit,
+  schedule: { times: [...configuration.schedule.times] },
+  timeZone: configuration.timeZone,
+  reviewBeforePublishing: configuration.reviewBeforePublishing,
+  reviewRules: { ...configuration.reviewRules },
+  fixedItems: configuration.topics.reduce((sum, topic) => sum + topic.fixedItems.length, 0)
 })
 
 /**
@@ -60,11 +78,11 @@ export class BotAdmin {
     }
   }
 
-  /** A bot with its newest configuration; nothing when there is no such bot. */
+  /** A bot with what its newest configuration shows on the admin's page; nothing when there is no such bot. */
   async detail(botId: string): Promise<AdminBotDetail | null> {
     const record = await this.store.find(botId)
     const configuration = record && (await this.bots.configurationOf(record.id, record.version))
-    return record && configuration ? { bot: botOf(record), configuration } : null
+    return record && configuration ? { bot: botOf(record), configuration: shownOf(configuration) } : null
   }
 
   pause(botId: string): Promise<AdminBot | null> {
