@@ -201,6 +201,54 @@
     "text": "Odwiedzający tego nie widzą: dla nich to nie istnieje, a wyszukiwarki dostają polecenie, by tego nie indeksować. Widzą to tylko administratorzy, którzy mogą oglądać ukrytą treść.",
     "tag": "Ukryte przed odwiedzającymi"
   },
+  "SocialProject": {
+    "title": "Projekt społeczny „Ludzie Czynu”",
+    "kicker": "Projekt społeczny",
+    "name": "Ludzie Czynu",
+    "lead": "Platforma internetowa, która pokaże pracę ludzi pomagających Ukrainie przez działania na rzecz rozwoju pokojowej przyszłości.",
+    "coverAlt": "Okładka projektu „Ludzie Czynu”: jego nazwa na zielonej tablicy nad złotymi kłosami pszenicy.",
+    "about": {
+      "title": "O projekcie",
+      "run": "Projekt prowadzi Partia Rozwoju i Sprawiedliwości Społecznej. Według jej lidera organizacja istnieje i się rozwija, ale zmieniła kierunek: dziś pomaga Ukrainie w wojnie.",
+      "peopleLead": "Platforma pokaże pracę tych, którzy pomagają:",
+      "people": {
+        "arms": "wielu ludzi o podobnych poglądach chwyciło za broń na początku wojny i poszło bronić Ukrainy;",
+        "economy": "inni pracują nad gospodarką, aby wspierać Ukrainę finansowo;",
+        "volunteers": "wielu pracuje jako wolontariusze, a wśród nich lider;",
+        "sport": "a niektórzy dowodzą w sporcie, że Ukraina jest niepokonana także tam."
+      },
+      "hope": "Lider jest pewien, że widząc tę pracę, ludzie będą jeszcze bardziej zmotywowani i pewni, że Ukraina zwycięży. Wzywa wszystkich do zjednoczenia się i zrobienia wszystkiego, co w ich mocy, dla zwycięstwa."
+    },
+    "videos": {
+      "title": "Filmy",
+      "introTitle": "Film wprowadzający projektu",
+      "introLabel": "Film wprowadzający projektu „Ludzie Czynu”, 10 sekund, bez dźwięku, dopóki go nie włączysz."
+    },
+    "video": {
+      "title": "Film o projekcie",
+      "frameTitle": "Film o projekcie „Ludzie Czynu”, opowiedziany przez lidera organizacji",
+      "play": "Odtwórz",
+      "speaker": "Opowiada lider organizacji",
+      "leaderName": "Mykoła Mykołajowycz Kukuryka",
+      "summary": "Film jest po ukraińsku i trwa około dwóch minut. W skrócie lider mówi, że organizacja istnieje i się rozwija, że pomaga Ukrainie w wojnie i że stworzyła platformę „Ludzie Czynu”, która pokaże pracę ludzi pomagających.",
+      "notice": "Nic nie jest ładowane z YouTube, dopóki nie naciśniesz Odtwórz. Po naciśnięciu film ładuje się z YouTube (Google), który otrzyma Twój adres i może zapisać dane w Twojej przeglądarce.",
+      "privacy": "Polityka prywatności"
+    },
+    "help": {
+      "title": "Jak pomaga usługa",
+      "lead": "Quaerentor Flow pomaga projektowi swoimi usługami, a nie pieniędzmi.",
+      "digests": {
+        "title": "Codzienne podsumowania",
+        "text": "Bot w Quaerentor Flow codziennie przygotowuje podsumowanie najważniejszych ukraińskich wiadomości dla Telegrama projektu."
+      }
+    },
+    "independence": "Quaerentor Flow to niezależny projekt.",
+    "organisation": {
+      "title": "Gdzie ukazują się jego posty i filmy",
+      "logoAlt": "Organizacja „Partia Rozwoju i Sprawiedliwości Społecznej”",
+      "text": "Posty i filmy ukazują się na stronie organizacji i w mediach społecznościowych."
+    }
+  },
   "NotFound": {
     "title": "Nie znaleziono strony",
     "text": "Nie ma takiej strony albo została przeniesiona."
@@ -1637,6 +1685,120 @@
       }
     }
   },
+  "BotVersions": {
+    "title": "Wersje ustawień",
+    "lead": "Każda zmiana bota, od najnowszej: co się w nim zmieniło i czy zmiana była automatyczna.",
+    "back": "Wróć do: {name}",
+    "version": "Wersja {version}",
+    "first": "Pierwsza wersja bota.",
+    "changed": "Zmieniono: {areas}",
+    "nothingTold": "W ustawieniach nic się nie zmieniło, o czym ta strona mogłaby powiedzieć.",
+    "unreadable": "Ta wersja albo wersja przed nią nie może zostać odczytana przez tę wersję usługi, więc nie mówimy, co się w niej zmieniło.",
+    "older": "Starsze wersje",
+    "open": "Co się zmieniło",
+    "makerUser": "Wprowadzona przez Ciebie",
+    "makerAdmin": "Wprowadzona przez administratora",
+    "makerService": "Wprowadzona automatycznie",
+    "makerUnknown": "Nie wiadomo, kto ją wprowadził: pochodzi sprzed prowadzenia historii",
+    "detailLead": "{when}",
+    "detailFirst": "To pierwsza wersja bota: nie ma przed nią niczego do porównania.",
+    "before": "Przed",
+    "after": "Po",
+    "none": "nic",
+    "reordered": "Te same wiersze w innej kolejności.",
+    "noLines": "To miejsce się zmieniło, a jego szczegółów nie przechowujemy.",
+    "more": "Zmieniło się więcej, niż mówi wiersz: wartości zapytań nigdy nie są pokazywane.",
+    "private": "źródło prywatne",
+    "toList": "Wszystkie wersje",
+    "previous": "Wersja przed nią: {version}",
+    "sitesTitle": "Strony",
+    "sitesAdded": "Dodane strony",
+    "sitesRemoved": "Usunięte strony",
+    "sitesRun": "Uruchomienie, które je znalazło",
+    "sitesUnknown": "Ta wersja powstała, zanim strony zaczęto zapisywać w wersjach, więc nie mówimy, jakie strony dodała lub usunęła.",
+    "automaticLead": "Usługa sama utworzyła tę wersję, ponieważ jej uruchomienia znalazły strony.",
+    "list": {
+      "title": "Wersje"
+    },
+    "area": {
+      "name": "nazwa",
+      "profile": "strona publiczna",
+      "tags": "tagi",
+      "gathers": "to, co bot zbiera",
+      "language": "język",
+      "topics": "tematy",
+      "words": "słowa i zapytania",
+      "exclusions": "wykluczenia",
+      "notes": "uwagi dla modelu",
+      "schedule": "harmonogram",
+      "limits": "limity",
+      "requests": "zapytania o dane",
+      "sources": "źródła",
+      "channels": "kanały",
+      "templates": "szablony postów",
+      "review": "sprawdzenie przed publikacją",
+      "other": "inne ustawienia"
+    },
+    "item": {
+      "description": "{value}",
+      "language": "Język: {value}",
+      "tag": "Tag: {value}",
+      "topic": "Temat: {value}",
+      "topicLimit": "Limit tematu: {value}",
+      "words": "Słowa, {value}",
+      "queries": "Zapytania, {value}",
+      "exclude": "Pominięte, {value}",
+      "note": "Notatka: {value}",
+      "time": "Uruchamia się o {value}",
+      "timeZone": "Strefa czasowa: {value}",
+      "itemLimit": "Znalezisk w poście: najwyżej {value}",
+      "lookBackHours": "Patrzy wstecz (godz.): {value}",
+      "retentionOn": "Posty są usuwane po upływie dni: {value}",
+      "retentionOff": "Posty są przechowywane",
+      "fixedSearch": "Stała pozycja z wyszukiwania, {value}",
+      "fixedApi": "Stała pozycja z zapytania, {value}",
+      "request": "Zapytanie, {value}",
+      "requestQuery": "Parametry zapytania (pokazane są tylko ich nazwy), {value}",
+      "requestHeaders": "Nagłówki (pokazane są tylko ich nazwy), {value}",
+      "requestBody": "Pola treści (pokazane są tylko ich nazwy), {value}",
+      "requestSecret": "Używa sekretu, {value}",
+      "sourceOn": "Źródło włączone: {value}",
+      "sourceOff": "Źródło wyłączone: {value}",
+      "feed": "Kanał RSS: {value}",
+      "blocked": "Zablokowana strona: {value}",
+      "leaveOutRussiaOn": "Pomija media z Rosji",
+      "leaveOutRussiaOff": "Nie pomija mediów z Rosji",
+      "outletsMinKeptRuns": "Wydawca jest dodawany po uruchomieniach, które zachowały jego znaleziska: {value}",
+      "outletsMaxAdded": "Najwyżej dodawanych wydawców: {value}",
+      "outletsFindFeedsOn": "Szuka kanałów RSS wydawców",
+      "outletsFindFeedsOff": "Nie szuka kanałów RSS wydawców",
+      "neverAdd": "Nigdy nie jest dodawany jako wydawca: {value}",
+      "channelLive": "Kanał {value}, aktywny",
+      "channelTest": "Kanał {value}, testowy",
+      "channelOff": "Kanał {value}, wyłączony",
+      "digestLive": "Podsumowanie na czacie prywatnym, aktywne",
+      "digestTest": "Podsumowanie na czacie prywatnym, testowe",
+      "digestOff": "Podsumowanie na czacie prywatnym, wyłączone",
+      "template": "Szablon posta, {value}",
+      "keptTemplate": "Szablon zachowany dla nowego kanału, {value}",
+      "reviewOn": "Post czeka, aż jego użytkownik go opublikuje",
+      "reviewOff": "Post jest publikowany od razu",
+      "reviewWait": "Czas oczekiwania posta (godz.): {value}",
+      "reviewWaitNoExpiry": "Post czeka bez końca; przypomnienie po upływie godzin: {value}",
+      "reviewAtEnd": "Po upływie czasu oczekiwania: {value}",
+      "reviewFreeItemsOn": "Post, który nie zostanie opublikowany, zwalnia swoje znaleziska",
+      "reviewFreeItemsOff": "Post, który nie zostanie opublikowany, zachowuje swoje znaleziska"
+    },
+    "code": {
+      "atEnd": {
+        "drop": "post jest odrzucany",
+        "publish": "post jest publikowany"
+      }
+    },
+    "makerAdminNamed": "Wprowadzona przez administratora:",
+    "makerAdminUnnamed": "Wprowadzona przez administratora (dziennik audytu nie mówi którego)",
+    "privateHidden": "Źródło, które jego użytkownik trzyma jako prywatne: jego adres nie jest pokazany"
+  },
   "Runs": {
     "title": "Uruchomienia i posty",
     "run": "Uruchomienie",
@@ -1893,6 +2055,188 @@
         "published": "Opublikowane posty",
         "rejected": "Uruchomienia bez posta",
         "deleted": "Usunięte posty"
+      }
+    }
+  },
+  "Guide": {
+    "nav": {
+      "back": "Wstecz",
+      "next": "Dalej",
+      "skip": "Pomiń konfigurację",
+      "finish": "Zakończ i otwórz bota"
+    },
+    "examples": {
+      "title": "Zacznij od przykładu",
+      "technology": {
+        "label": "Technologia",
+        "name": "Wiadomości technologiczne",
+        "topic": "Sztuczna inteligencja"
+      },
+      "space": {
+        "label": "Kosmos",
+        "name": "Wiadomości kosmiczne",
+        "topic": "Eksploracja kosmosu"
+      },
+      "energy": {
+        "label": "Energetyka",
+        "name": "Wiadomości energetyczne",
+        "topic": "Energia odnawialna"
+      },
+      "cars": {
+        "label": "Samochody",
+        "name": "Samochody elektryczne",
+        "topic": "Samochody elektryczne"
+      }
+    },
+    "noBot": {
+      "title": "Nie ma jeszcze bota",
+      "make": "Stwórz bota"
+    },
+    "tour": {
+      "progress": "Wycieczka: {n} z {total}",
+      "back": "Wstecz",
+      "next": "Dalej",
+      "end": "Zakończ wycieczkę",
+      "finish": "Zakończ wycieczkę",
+      "stops": {
+        "start": {
+          "title": "Krótka wycieczka po panelu",
+          "text": "Zobacz, gdzie co jest. Zajmie to minutę."
+        },
+        "home": {
+          "title": "Przegląd",
+          "text": "Twoje najnowsze boty, limity i klucze w jednym miejscu."
+        },
+        "bots": {
+          "title": "Boty",
+          "text": "Każdy bot ma własne wyszukiwanie, źródła, kanały, szablon posta i harmonogram. Otwórz bota, aby zobaczyć podgląd posta albo uruchomić go teraz."
+        },
+        "keys": {
+          "title": "Klucze",
+          "text": "Twoje własne klucze Google Gemini i Tavily. Są przechowywane w postaci zaszyfrowanej, a pokazywane są tylko ich ostatnie znaki."
+        },
+        "settings": {
+          "title": "Ustawienia",
+          "text": "Twój profil, język i strefa czasowa oraz Twoje dane. Tutaj możesz też ponownie uruchomić konfigurację i tę wycieczkę. Aby je otworzyć, naciśnij swoje zdjęcie w prawym górnym rogu."
+        }
+      }
+    },
+    "real": {
+      "title": "Przygotuj go do prawdziwej pracy",
+      "lead": "Każdy krok jest zrobiony, gdy usługa go sprawdzi, a nie gdy tak powiesz. Możesz wyjść i wrócić: strona bota mówi, które kroki zostały.",
+      "stepsLabel": "Kroki do prawdziwej pracy",
+      "done": "zrobione",
+      "left": "jeszcze nie zrobione",
+      "whyFails": "Dlaczego sprawdzenie zwykle się nie udaje",
+      "where": {
+        "title": "Dokąd mają trafiać posty?",
+        "lead": "Możesz to później zmienić.",
+        "digest": {
+          "title": "Do mnie w Telegramie",
+          "text": "Posty trafiają na Twój prywatny czat z botem usługi w Telegramie: bez kanału i bez własnego bota. Liczba kroków: {steps}.",
+          "choose": "Wysyłaj je do mnie"
+        },
+        "channel": {
+          "title": "Na mój kanał",
+          "text": "Posty trafiają na Twój kanał w Telegramie, przez Twojego bota. Liczba kroków: {steps}.",
+          "choose": "Wysyłaj je na mój kanał"
+        }
+      },
+      "key": {
+        "name": "Klucz Gemini",
+        "title": "Twój klucz Google Gemini",
+        "what": "Klucz pisze posty, w ramach Twoich własnych limitów. Usługa sprawdza go, gdy go zapiszesz.",
+        "picture": "Klucz",
+        "linkLabel": "Utwórz klucz w Google AI Studio",
+        "reasons": {
+          "copied": "Klucz został skopiowany ze spacją albo tylko w części: skopiuj go w całości.",
+          "quota": "Klucz pochodzi z projektu bez limitu: utwórz go w nowym projekcie.",
+          "restricted": "Klucz jest ograniczony do innych adresów lub usług w ustawieniach Google: zdejmij ograniczenia."
+        },
+        "noKey": {
+          "title": "Nie ma drogi do klucza?",
+          "lead": "Powiedz, które z tych zdań jest Twoje.",
+          "verify": "Google prosi o <verify>weryfikację konta</verify> telefonem: zrób to, a potem utwórz klucz.",
+          "region": "Twojego kraju nie ma wśród <regions>dostępnych regionów</regions>: klucza tam nie można utworzyć.",
+          "age": "Masz mniej niż 18 lat, a warunki Google tego nie dopuszczają: klucz musi utworzyć osoba dorosła.",
+          "quota": "W projekcie nie został żaden limit: utwórz nowy projekt i nowy klucz w nim.",
+          "none": "Gdy nie ma drogi, nic nie przepada: Twój bot i jego ustawienia są zachowane, a wrócić możesz, gdy droga się otworzy."
+        }
+      },
+      "digest": {
+        "name": "Czat prywatny",
+        "title": "Twój prywatny czat",
+        "what": "Dołącz swoje konto Telegram do bota usługi i włącz podsumowanie. Usługa sprawdza, czy podsumowanie jest włączone.",
+        "picture": "Dymek rozmowy",
+        "reasons": {
+          "notJoined": "Czat nie jest dołączony: naciśnij przycisk, a potem Start w Telegramie.",
+          "stopped": "Bot został zatrzymany w Telegramie: dołącz ponownie."
+        }
+      },
+      "telegram-bot": {
+        "name": "Bot w Telegramie",
+        "title": "Twój bot w Telegramie",
+        "what": "Twój bot publikuje na Twoim kanale. Telegram tworzy go dla Ciebie albo podajesz token bota, którego masz.",
+        "picture": "Robot",
+        "linkLabel": "Otwórz @BotFather",
+        "reasons": {
+          "limit": "Telegram pozwala jednej osobie mieć około 20 botów: użyj jednego z tych, które masz.",
+          "oldApp": "Stara aplikacja Telegram nic nie robi z tym linkiem: zaktualizuj ją.",
+          "token": "Token został skopiowany tylko w części: skopiuj go w całości z @BotFather."
+        }
+      },
+      "channel": {
+        "name": "Kanał",
+        "title": "Twój kanał",
+        "what": "Bot musi być administratorem kanału z uprawnieniami do publikowania i usuwania wiadomości. Usługa sprawdza oba w Telegramie.",
+        "picture": "Megafon",
+        "linkLabel": "Otwórz Telegram",
+        "reasons": {
+          "rights": "Bot nie może tam publikować ani usuwać: nadaj mu „Publikowanie wiadomości” i „Usuwanie wiadomości”.",
+          "admin": "Bot nie jest administratorem kanału: dodaj go jako administratora.",
+          "taken": "Inne konto usługi publikuje w tym kanale: wybierz inny."
+        }
+      },
+      "post": {
+        "name": "Post",
+        "title": "Jak wygląda post",
+        "what": "Zmień wygląd posta, a potem wyślij jeden na swój kanał, aby go tam zobaczyć. Usługa widzi, że wyszedł.",
+        "picture": "Post",
+        "reasons": {
+          "key": "Klucz Gemini nie jest zapisany: post nie może zostać napisany.",
+          "busy": "Bot się uruchamia: poczekaj, aż uruchomienie się zakończy.",
+          "refused": "Telegram odrzucił post: przeczytaj powód na stronie uruchomienia."
+        },
+        "send": "Wyślij post na swój kanał",
+        "sendLead": "Post próbny do kanału {channel}. Nie bierze żadnych wiadomości, więc następne uruchomienie według harmonogramu nadal je publikuje.",
+        "noChannel": "Najpierw dodaj kanał.",
+        "button": "Wyślij tu post próbny",
+        "sending": "Wysyłanie…",
+        "sent": "Post próbny jest w drodze.",
+        "seeRun": "Zobacz uruchomienie"
+      },
+      "schedule": {
+        "name": "Harmonogram",
+        "title": "Harmonogram wyszukiwania",
+        "what": "Wybierz, kiedy bot się uruchamia. Gdy wszystko wcześniejsze jest zrobione, bot jest włączony, a jego pierwsze uruchomienie ma termin.",
+        "picture": "Zegar",
+        "reasons": {
+          "paused": "Bot jest wstrzymany: włącz go.",
+          "noneLive": "Żaden kanał nie jest aktywny: ustaw jeden jako aktywny na stronie kanałów."
+        },
+        "on": "Bot jest włączony",
+        "nextRun": "Jego pierwsze uruchomienie według harmonogramu: {time}.",
+        "paused": "Bot jest wstrzymany, więc nie ma następnego uruchomienia według harmonogramu.",
+        "switchOn": "Włącz bota",
+        "working": "Przełączanie…",
+        "noneLive": "Żaden z jego kanałów nie jest aktywny, więc nie ma następnego uruchomienia według harmonogramu.",
+        "toChannels": "Zmień to na stronie kanałów"
+      },
+      "leftOnBot": {
+        "title": "Pozostałe kroki do prawdziwej pracy",
+        "lead": "Usługa jeszcze tego nie sprawdziła:",
+        "go": "Przejdź dalej z przewodnikiem",
+        "all": "Każdy krok jest zrobiony."
       }
     }
   },
@@ -2375,5 +2719,221 @@
     "free": "Plan darmowy nie wymaga płatności: możesz zacząć od niego już teraz.",
     "seePlans": "Zobacz plany",
     "startFree": "Zacznij za darmo"
+  },
+  "BotsLibrary": {
+    "title": "Biblioteka botów",
+    "lead": "Boty, które stworzyli i udostępnili inni. Znajdź pasujący, zobacz, jak działa, i skopiuj go na swoje konto.",
+    "link": "Biblioteka botów",
+    "busy": {
+      "title": "Z Twojego adresu otwarto zbyt wiele stron",
+      "lead": "Poczekaj chwilę: z tego adresu bardzo często otwierano strony biblioteki botów, więc są na krótko wstrzymane.",
+      "wait": "Spróbuj ponownie za około {seconds, plural, one {# sekundę} few {# sekundy} many {# sekund} other {# sekundy}}.",
+      "retry": "Spróbuj ponownie"
+    },
+    "search": {
+      "label": "Przeszukaj bibliotekę botów",
+      "placeholder": "Nazwa, opis lub tag",
+      "button": "Szukaj"
+    },
+    "filters": {
+      "label": "Filtry",
+      "chosen": "Wybrano: {count}",
+      "language": "Język",
+      "anyLanguage": "Dowolny język",
+      "tags": "Tagi",
+      "order": "Kolejność",
+      "clear": "Wyczyść wyszukiwanie i filtry"
+    },
+    "order": {
+      "likes": "Najczęściej polubione",
+      "last-run": "Ostatnio uruchamiane",
+      "newest": "Najnowsze"
+    },
+    "found": "{count, plural, one {Znaleziono # bota} few {Znaleziono # boty} many {Znaleziono # botów} other {Znaleziono # bota}}",
+    "empty": {
+      "title": "Nie ma tu jeszcze botów",
+      "text": "Nikt jeszcze nie udostępnił bota. Stwórz swojego i bądź pierwszy.",
+      "action": "Stwórz bota"
+    },
+    "none": {
+      "title": "Nie znaleziono botów",
+      "text": "Spróbuj innych słów albo zdejmij filtr.",
+      "action": "Wyczyść wyszukiwanie i filtry"
+    },
+    "pagination": {
+      "label": "Strony biblioteki",
+      "previous": "Poprzednia",
+      "next": "Następna",
+      "status": "Strona {page} z {pages}"
+    }
+  },
+  "BotCard": {
+    "promoted": "Polecany",
+    "likes": "{count, plural, one {# polubienie} few {# polubienia} many {# polubień} other {# polubienia}}",
+    "lastRun": "Ostatnie uruchomienie: {date}",
+    "neverRun": "Jeszcze się nie uruchomił"
+  },
+  "BotLike": {
+    "like": "Polub",
+    "count": "{count, plural, one {# polubienie} few {# polubienia} many {# polubień} other {# polubienia}}",
+    "signIn": "Zaloguj się, aby polubić",
+    "signInTo": "Zaloguj się, aby polubić bota {name}",
+    "likeBot": "Polub bota {name}",
+    "own": "To Twój bot: Twoje własne polubienie nic nie znaczy."
+  },
+  "PublicBot": {
+    "by": "Autor: {name}",
+    "promoted": "Polecany",
+    "likes": "{count, plural, one {# polubienie} few {# polubienia} many {# polubień} other {# polubienia}}",
+    "lastRun": "Ostatnie uruchomienie: {day}",
+    "neverRan": "Jeszcze się nie uruchomił",
+    "publishedOn": "W bibliotece od {day}",
+    "language": "Język postów: {language}",
+    "imageAlt": "Obraz bota {name}",
+    "authorAlt": "Zdjęcie: {name}",
+    "tagsLabel": "Tagi",
+    "about": {
+      "title": "O tym bocie",
+      "none": "Jego autor nie napisał opisu."
+    },
+    "settings": {
+      "title": "Jego ustawienia",
+      "lead": "Wszystko, co jest ustawione w bocie, tak jak wpisał to jego autor. Wartości jego sekretów, jego kanały i jego źródła prywatne nigdy nie są pokazywane.",
+      "gathers": "Co zbiera",
+      "topics": "Tematy i wyszukiwania",
+      "parts": "Części",
+      "words": "Słowa",
+      "queries": "Wyszukiwania",
+      "schedule": "Harmonogram",
+      "scheduleText": "Codziennie o {times} ({timeZone})",
+      "layout": "Jak wygląda post",
+      "layoutNote": "Wiersze posta, w kolejności, w jakiej się pojawiają.",
+      "line": {
+        "header": "Nagłówek",
+        "subheader": "Podnagłówek",
+        "summary": "Podsumowanie",
+        "topic": "Temat",
+        "topicNote": "Notatka tematu",
+        "topicPart": "Część tematu",
+        "item": "Każde znalezisko",
+        "footer": "Stopka"
+      },
+      "withMedia": "Z {kind, select, photo {zdjęciem} video {filmem} other {obrazem}}",
+      "sources": "Źródła",
+      "sourcesNone": "Nie pokazano żadnego źródła z biblioteki źródeł.",
+      "sourcesMore": "+ jeszcze {count} {count, plural, one {źródło} few {źródła} many {źródeł} other {źródła}}",
+      "sourcesFewer": "Pokaż mniej",
+      "kind": {
+        "feed": "Kanał RSS",
+        "domain": "Strona",
+        "outlet": "Wydawca"
+      },
+      "topicLimit": "Najwyżej {count, plural, one {# znalezisko} few {# znaleziska} many {# znalezisk} other {# znaleziska}} tego tematu w poście",
+      "exclusions": "Słowa, które pomija ({count})",
+      "notes": "Uwagi dla modelu ({count})",
+      "limits": {
+        "title": "Limity",
+        "lookBack": "Patrzy wstecz: {hours, plural, one {# godzinę} few {# godziny} many {# godzin} other {# godziny}}",
+        "items": "Najwyżej {count, plural, one {# znalezisko} few {# znaleziska} many {# znalezisk} other {# znaleziska}} w poście",
+        "retention": "Posty są usuwane po {days, plural, one {# dniu} few {# dniach} many {# dniach} other {# dnia}}",
+        "noRetention": "Bot nie usuwa postów"
+      },
+      "fixed": {
+        "title": "Stałe pozycje i zapytania o dane ({count})",
+        "lead": "Wiersze, które bot wypełnia z API albo z własnego wyszukiwania, w dni, które ustawia. Zmienna taka jak '{secret:NAME}' oznacza sekret bota, którego wartość nigdy nie jest pokazywana.",
+        "fields": "Pola",
+        "weekdays": "W dni: {days}",
+        "position": "Pozycja {position} w temacie",
+        "link": "Link wiersza",
+        "query": "Parametry zapytania",
+        "headers": "Nagłówki",
+        "body": "Treść",
+        "sources": "Wyszukiwania w: {sources}"
+      },
+      "secrets": {
+        "title": "Używane sekrety ({count})",
+        "lead": "Nazwy sekretów, których używają jego zapytania, oraz host, do którego wysyłana jest każda wartość. Kopia nie ma wartości: kto kopiuje bota, podaje własne, po przeczytaniu tego."
+      },
+      "search": {
+        "title": "Gdzie szuka",
+        "lead": "Źródła jego wyszukiwania, tak jak ustawiono. Kanał RSS, który jego autor trzyma jako prywatny, nie jest ani pokazywany, ani liczony.",
+        "kind": {
+          "tavily": "Wyszukiwanie w internecie (Tavily)",
+          "google-news-rss": "Google News",
+          "rss": "Kanały RSS"
+        },
+        "on": "włączone",
+        "off": "wyłączone",
+        "candidates": "Do {count, plural, one {# kandydata} few {# kandydatów} many {# kandydatów} other {# kandydata}} na uruchomienie",
+        "domains": "Tylko strony: {domains}",
+        "language": "Język: {code}",
+        "languageStrict": "Tylko język {code}",
+        "edition": "Wydanie: {edition}",
+        "blocked": "Zablokowane strony: {sites}",
+        "leaveOutRussia": "Pomija media z Rosji",
+        "outlets": "Wydawcy znalezieni przez jego uruchomienia: zachowywani po {kept, plural, one {# uruchomieniu} few {# uruchomieniach} many {# uruchomieniach} other {# uruchomienia}}, dodawanych do {added}.",
+        "neverAdd": "Nigdy nie są dodawani: {sites}."
+      },
+      "network": {
+        "telegram": "Kanał lub grupa w Telegramie",
+        "telegram-digest": "Podsumowanie na czacie prywatnym"
+      },
+      "footerPrompt": "Model dostaje polecenie: {prompt} Wiersz zapasowy: {fallback}"
+    },
+    "runs": {
+      "title": "Ostatnie uruchomienia",
+      "lead": "Tylko uruchomienia, które opublikowały post.",
+      "none": "Żadne uruchomienie nie opublikowało jeszcze posta.",
+      "summary": "{day}: znaleziono {found, plural, one {# znalezisko} few {# znaleziska} many {# znalezisk} other {# znaleziska}}, w poście: {taken}",
+      "post": "Post",
+      "hidden": "Autor nie pokazuje historii uruchomień.",
+      "earlier": "Wcześniejsza wersja"
+    },
+    "report": {
+      "lead": "Czy ten bot łamie zasady?",
+      "link": "Zgłoś tego bota",
+      "subject": "Zgłoszenie bota z biblioteki botów: {id}"
+    }
+  },
+  "PublicBotCopy": {
+    "button": "Skopiuj do moich botów",
+    "working": "Kopiowanie…",
+    "signIn": "Zaloguj się, aby skopiować tego bota",
+    "note": "Kopia jest Twoim własnym botem, wstrzymanym, ze wszystkimi jego ustawieniami, zapytaniami i szablonami postów, bez kanału, bez klucza i bez wartości sekretu. Nie ma w niej niczego prywatnego od autora.",
+    "unavailable": "Nie można teraz sprawdzić Twojego planu. Spróbuj ponownie za chwilę.",
+    "own": "To Twój bot.",
+    "ownLink": "Otwórz go w panelu",
+    "gone": "Tego bota nie ma już w bibliotece.",
+    "goneLink": "Wróć do biblioteki",
+    "limit": {
+      "bots": "Twój plan pozwala na co najwyżej {allowed, plural, one {# bota} few {# boty} many {# botów} other {# bota}}, a wszystkie już masz. Usuń jednego, aby skopiować tego bota.",
+      "topics": "Ten bot ma {needed, plural, one {# temat} few {# tematy} many {# tematów} other {# tematu}}, a Twój plan pozwala na co najwyżej {allowed, plural, one {# temat} few {# tematy} many {# tematów} other {# tematu}} w bocie, więc nie można go skopiować.",
+      "fixedItems": "Ten bot ma {needed, plural, one {# stałą pozycję} few {# stałe pozycje} many {# stałych pozycji} other {# stałej pozycji}}, a Twój plan pozwala na co najwyżej {allowed, plural, one {# stałą pozycję} few {# stałe pozycje} many {# stałych pozycji} other {# stałej pozycji}} w bocie, więc nie można go skopiować.",
+      "retention": "Ten bot przechowuje swoje posty przez {needed, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}, a Twój plan pozwala na co najwyżej {allowed, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}, więc nie można go skopiować."
+    },
+    "secrets": {
+      "title": "Sekrety, których potrzebuje kopia",
+      "lead": "Kopia ma nazwy, ale nie ma wartości. Każdą wartość podajesz sam, po przeczytaniu, dokąd jest wysyłana: wartość trafia tylko do hosta wymienionego tutaj.",
+      "item": "{name} → {hosts}"
+    }
+  },
+  "LibraryDifference": {
+    "name": "nazwa",
+    "tags": "tagi",
+    "description": "opis profilu",
+    "image": "obraz",
+    "cover": "okładka",
+    "language": "język",
+    "gathers": "to, co bot zbiera",
+    "topics": "tematy i ich części",
+    "words": "słowa i zapytania",
+    "exclusions": "wykluczenia",
+    "notes": "uwagi dla modelu",
+    "schedule": "harmonogram i strefa czasowa",
+    "limits": "limity znalezisk, okno wstecz i okres przechowywania",
+    "templates": "szablony postów",
+    "requests": "zapytania o dane",
+    "sources": "źródła",
+    "other": "inne ustawienia, które widzi publiczność"
   }
 }
