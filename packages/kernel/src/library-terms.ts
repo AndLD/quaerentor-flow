@@ -6,7 +6,7 @@ export type LibraryKind = (typeof LIBRARY_KIND)[keyof typeof LIBRARY_KIND]
 
 /**
  * Who sees an entry: a private one serves its user's bots alone; a pending one is its user's at once and suggested to others only once
- * several bots chose it (a copy of a public bot does not count); an approved one is suggested to every bot; a rejected one stays its user's and is suggested to no one.
+ * several users chose it (a copy of a public bot does not count, nor do several bots of one user); an approved one is suggested to every bot; a rejected one stays its user's and is suggested to no one.
  */
 export const LIBRARY_VISIBILITY = {
   Private: 'private',

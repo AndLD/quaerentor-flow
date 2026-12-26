@@ -39,7 +39,7 @@ export class MemoryLibrary implements LibraryRepository {
       feedState: FEED_STATE.Answering,
       failedChecks: 0,
       botsUsing: 0,
-      botsChosen: 0
+      usersChosen: 0
     }
     this.entries.set(entry.id, entry)
     return Promise.resolve({ entry, created: true })
@@ -148,12 +148,18 @@ export class MemoryLibrary implements LibraryRepository {
     return [...this.entries.values()].map((entry) => this.counted(entry))
   }
 
-  /** The bots that are copies of a public bot: their uses are not a choice of their own (I-206). */
+  /** The bots that are copies of a public bot: their uses are not a choice of their own (I-206). A bot with no owner in `owners` is its own user. */
   readonly copies = new Set<string>()
 
   private counted(entry: LibraryEntry): LibraryEntry {
     const uses = this.uses.filter((use) => use.entryId === entry.id)
-    return { ...entry, botsUsing: uses.length, botsChosen: uses.filter((use) => !this.copies.has(use.botId)).length }
+    return {
+      ...entry,
+      botsUsing: uses.length,
+      usersChosen: new Set(
+        uses.filter((use) => !this.copies.has(use.botId)).map((use) => this.owners.get(use.botId) ?? use.botId)
+      ).size
+    }
   }
 
   private change(id: string, changed: Partial<LibraryEntry>): Promise<LibraryEntry | null> {

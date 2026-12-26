@@ -6,7 +6,7 @@ import {
   isVisibleTo,
   type LibraryEntry,
   normalizedAddress,
-  SUGGESTED_AFTER_BOTS,
+  SUGGESTED_AFTER_USERS,
   visibilityOfAdded
 } from '../domain/library-entry.js'
 import type { LibraryRepository } from './library-repository.js'
@@ -40,7 +40,7 @@ const FIND_FEEDS_SCHEDULE = { cron: '30 * * * *', timeZone: 'UTC' }
 /**
  * The shared library of sources (product: the library of sources; Q12): a source a user adds is theirs at once and joins the library without
  * its author unless it is private; the model proposes its tags in a runner, with the key of that user; it is suggested to other bots once an
- * admin approves it or several bots chose it (the copies of public bots are not counted, I-206). The editor of a bot's sources (12.x) and the admins' review (13.13) call it.
+ * admin approves it or several users chose it (a bot that is a copy of a public bot is no choice, and a user who has several bots is one, I-206). The editor of a bot's sources (12.x) and the admins' review (13.13) call it.
  */
 export class Library {
   constructor(
@@ -100,7 +100,7 @@ export class Library {
 
   /** The entries suggested to every bot. */
   async suggested(): Promise<LibraryEntry[]> {
-    return (await this.repository.suggestible(SUGGESTED_AFTER_BOTS)).filter(isSuggested)
+    return (await this.repository.suggestible(SUGGESTED_AFTER_USERS)).filter(isSuggested)
   }
 
   /** The repeated check of the feeds and search of those that are missing, which the API keeps in the queue at its start (record 0004). */

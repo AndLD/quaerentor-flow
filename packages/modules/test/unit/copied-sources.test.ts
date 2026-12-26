@@ -15,7 +15,7 @@ const entryOf = (id: string, address: string, visibility: LibraryEntry['visibili
   feedState: FEED_STATE.Answering,
   failedChecks: 0,
   botsUsing: 0,
-  botsChosen: 0
+  usersChosen: 0
 })
 
 describe('what a copy takes of the library (I-201)', () => {

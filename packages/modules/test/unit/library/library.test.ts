@@ -51,7 +51,7 @@ const entry = (overrides: Partial<LibraryEntry> = {}): LibraryEntry => ({
   feedState: FEED_STATE.Answering,
   failedChecks: 0,
   botsUsing: 0,
-  botsChosen: 0,
+  usersChosen: 0,
   ...overrides
 })
 
@@ -64,20 +64,20 @@ describe('the visibility of an entry of the library', () => {
 
   it('makes a pending entry its user at once, and suggests it to others after several bots use it', () => {
     expect([isVisibleTo(entry(), ANN), isVisibleTo(entry(), BEN), isSuggested(entry())]).toEqual([true, false, false])
-    expect(isSuggested(entry({ botsUsing: 2, botsChosen: 2 }))).toBe(false)
-    expect(isVisibleTo(entry({ botsUsing: 3, botsChosen: 3 }), BEN)).toBe(true)
+    expect(isSuggested(entry({ botsUsing: 2, usersChosen: 2 }))).toBe(false)
+    expect(isVisibleTo(entry({ botsUsing: 3, usersChosen: 3 }), BEN)).toBe(true)
   })
 
-  it('counts the bots that chose a pending entry and not their copies: a bot and two copies of it do not suggest it (I-206)', () => {
-    expect(isSuggested(entry({ botsUsing: 3, botsChosen: 1 }))).toBe(false)
-    expect(isVisibleTo(entry({ botsUsing: 3, botsChosen: 1 }), BEN)).toBe(false)
-    expect(isSuggested(entry({ botsUsing: 4, botsChosen: 3 }))).toBe(true)
-    expect(isSuggested(entry({ botsUsing: 9, botsChosen: 2 }))).toBe(false)
+  it('counts the users who chose a pending entry, and not copies nor several bots of one user: three bots of fewer users do not suggest it (I-206)', () => {
+    expect(isSuggested(entry({ botsUsing: 3, usersChosen: 1 }))).toBe(false)
+    expect(isVisibleTo(entry({ botsUsing: 3, usersChosen: 1 }), BEN)).toBe(false)
+    expect(isSuggested(entry({ botsUsing: 4, usersChosen: 3 }))).toBe(true)
+    expect(isSuggested(entry({ botsUsing: 9, usersChosen: 2 }))).toBe(false)
   })
 
   it('suggests an approved entry to every bot, but not a rejected one or a dead feed', () => {
     expect(isVisibleTo(entry({ visibility: 'approved' }), BEN)).toBe(true)
-    expect(isSuggested(entry({ visibility: 'rejected', botsUsing: 9, botsChosen: 9 }))).toBe(false)
+    expect(isSuggested(entry({ visibility: 'rejected', botsUsing: 9, usersChosen: 9 }))).toBe(false)
     expect(isVisibleTo(entry({ visibility: 'rejected' }), ANN)).toBe(true)
     expect(isSuggested(entry({ visibility: 'approved', feedState: FEED_STATE.Dead }))).toBe(false)
   })

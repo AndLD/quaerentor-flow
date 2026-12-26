@@ -14,7 +14,7 @@ const entry = (name: string, visibility: LibraryVisibility, change: Partial<Libr
   feedState: FEED_STATE.Answering,
   failedChecks: 0,
   botsUsing: 1,
-  botsChosen: 1,
+  usersChosen: 1,
   ...change
 })
 

@@ -38,7 +38,7 @@ const entry = (address: string, extra: Partial<ReviewedEntry> = {}): ReviewedEnt
   failedChecks: 0,
   checkedAt: null,
   bots: 0,
-  botsChosen: 0,
+  usersChosen: 0,
   reviewedAt: null,
   createdAt: at,
   ...extra
@@ -122,11 +122,11 @@ describe('the review of the library in the admin area', () => {
   it('shows an entry as a user added it without naming them, with its tags, and whether the library suggests it', async () => {
     const waiting = entry('a.example', {
       bots: 2,
-      botsChosen: 2,
+      usersChosen: 2,
       tags: { topics: ['war'], country: null, language: 'English', content: null }
     })
-    const used = entry('b.example', { bots: 3, botsChosen: 3 })
-    const copied = entry('d.example', { bots: 3, botsChosen: 1 })
+    const used = entry('b.example', { bots: 3, usersChosen: 3 })
+    const copied = entry('d.example', { bots: 3, usersChosen: 1 })
     const approved = entry('c.example', { visibility: LIBRARY_VISIBILITY.Approved, addedBy: null })
     store.add(waiting, used, approved, copied)
     const { entries, next } = await review.entries({})
@@ -135,7 +135,7 @@ describe('the review of the library in the admin area', () => {
       ['a.example', true, false],
       ['b.example', true, true],
       ['c.example', false, true],
-      // Every bot is counted for the admin, a copy too, and the suggestion by the bots that chose it (I-206)
+      // Every bot is counted for the admin, a copy too, and the suggestion by the users who chose it (I-206)
       ['d.example', true, false]
     ])
     expect(entries[3]?.bots).toBe(3)
