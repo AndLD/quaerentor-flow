@@ -2881,3 +2881,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 26.1
 - **Executor:** session · **Worker:** `local_cf2de42a-e458-4d0b-8989-610c33b35a35` (f6-r38-26-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 38
+
+### 2026-12-26 11:00 — step 10c ended: done
+- **Unit:** 10c
+- **Status:** done, `0.2.8` is on both servers; `main` is back in `develop` by #740, by a merge commit
+- **Deviation:** none of the worker's; the two of the orchestrator are in the entry of the merge (the tag's second try, the log of the VM)
+- **Usage after:** 5-hour 12% (resets 2026-12-26T10:30:00Z) · weekly 39% (resets 2026-12-27T21:00:00Z); the cut took 10% and 1%
