@@ -1,4 +1,4 @@
-import { BOT_LANGUAGE } from '@quaerentor/contracts'
+import { offeredLanguages } from '@quaerentor/contracts'
 import { CognitoJwtVerifier } from 'aws-jwt-verify'
 import {
   FetchError,
@@ -96,7 +96,7 @@ export class CognitoTokenVerifier implements AccessTokenVerifier {
       person: {
         subject: claims.sub,
         email,
-        language: Object.values(BOT_LANGUAGE).find((known) => known === claims.locale) ?? null,
+        language: offeredLanguages().find((known) => known === claims.locale) ?? null,
         emailConfirmed,
         googleOnly
       },

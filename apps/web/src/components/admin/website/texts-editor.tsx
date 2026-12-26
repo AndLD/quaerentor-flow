@@ -1,13 +1,19 @@
 'use client'
 
-import { saveSiteTextsSchema, type SiteTexts, type SiteTextScope } from '@quaerentor/contracts'
+import {
+  saveSiteTextsSchema,
+  SITE_LANGUAGES,
+  type SiteLanguage,
+  type SiteTexts,
+  type SiteTextScope
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { LOCALE_NAMES, LOCALES, type Locale } from '@/i18n/locales'
+import { LOCALE_NAMES } from '@/i18n/locales'
 import { useSiteSave } from './use-site-save'
 
 /** The name of a group among the editor's messages: no word of the content that an admin can hide, since every page carries these messages. */
@@ -19,7 +25,7 @@ const GROUP: Readonly<Record<SiteTextScope, 'landing' | 'project'>> = {
 /** A text of a group, with the words the web app ships with, in each language. */
 export interface ShippedText {
   readonly key: string
-  readonly shipped: Readonly<Record<Locale, string>>
+  readonly shipped: Readonly<Record<SiteLanguage, string>>
 }
 
 /** The texts of a part of a page: the entries whose keys share their first words. */
@@ -28,7 +34,7 @@ export interface TextSection {
   readonly entries: readonly ShippedText[]
 }
 
-type Values = Readonly<Record<string, Readonly<Record<Locale, string>>>>
+type Values = Readonly<Record<string, Readonly<Record<SiteLanguage, string>>>>
 
 /** What the fields hold: the text that was set, else the shipped one. */
 const valuesOf = (sections: readonly TextSection[], set: SiteTexts): Values =>
@@ -50,7 +56,7 @@ export function textsToSend(sections: readonly TextSection[], values: Values): S
   for (const { entries } of sections) {
     for (const { key, shipped } of entries) {
       const chosen = Object.fromEntries(
-        LOCALES.flatMap((locale) => {
+        SITE_LANGUAGES.flatMap((locale) => {
           const text = (values[key]?.[locale] ?? '').trim()
           return text === '' || text === shipped[locale] ? [] : [[locale, text] as const]
         })
@@ -76,7 +82,7 @@ export function TextsEditor({
   const { form, saved, edited } = useSiteSave(saveSiteTextsSchema, (api, body) =>
     api.PUT('/admin/site-content/texts/{scope}', { params: { path: { scope } }, body })
   )
-  const change = (key: string, locale: Locale, text: string): void => {
+  const change = (key: string, locale: SiteLanguage, text: string): void => {
     edited()
     setValues((before) => ({ ...before, [key]: { uk: '', en: '', ru: '', ...before[key], [locale]: text } }))
   }
@@ -101,7 +107,7 @@ export function TextsEditor({
             {entries.map(({ key, shipped }) => (
               <fieldset key={key} className="grid gap-2">
                 <legend className="font-mono text-xs text-muted-foreground">{key}</legend>
-                {LOCALES.map((locale) => (
+                {SITE_LANGUAGES.map((locale) => (
                   <label key={locale} className="grid gap-1 text-sm">
                     <span>{LOCALE_NAMES[locale]}</span>
                     <Textarea

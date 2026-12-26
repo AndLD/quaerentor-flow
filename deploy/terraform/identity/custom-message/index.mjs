@@ -1,5 +1,5 @@
 // The custom-message trigger of the user pool (record 0005): writes the email of a code in the language the person signed up in (Ukrainian, English or Russian), Ukrainian
-// when it is another or none. Cognito puts the code in the place of `codeParameter`.
+// when it is another or none, but English for French, German and Polish until tasks 26.2, 26.3 and 26.4 each write theirs in `TEXTS`. Cognito puts the code in the place of `codeParameter`.
 
 const SERVICE = 'Quaerentor Flow'
 
@@ -54,6 +54,9 @@ const TEXTS = {
   }
 }
 
+/** The languages of the website whose texts of the codes are not written yet: a person of one reads English, not Ukrainian. */
+const LANGUAGES_IN_PREVIEW = ['fr', 'de', 'pl']
+
 const TEXT_OF_TRIGGER = {
   CustomMessage_SignUp: 'confirm',
   CustomMessage_ResendCode: 'confirm',
@@ -65,8 +68,9 @@ const TEXT_OF_TRIGGER = {
 /** Answers Cognito's event with the email of it; an event of another kind keeps Cognito's own words. */
 export async function handler(event) {
   const text = TEXT_OF_TRIGGER[event.triggerSource]
+  const locale = event.request.userAttributes.locale
   if (text !== undefined) {
-    const { subject, message } = (TEXTS[event.request.userAttributes.locale] ?? TEXTS.uk)[text]
+    const { subject, message } = (TEXTS[locale] ?? (LANGUAGES_IN_PREVIEW.includes(locale) ? TEXTS.en : TEXTS.uk))[text]
     event.response.emailSubject = subject
     event.response.emailMessage = message(event.request.codeParameter)
   }

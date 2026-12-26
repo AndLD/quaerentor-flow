@@ -1,4 +1,4 @@
-import { CONNECTION_PROBLEM, CONNECTION_STATE } from '@quaerentor/contracts'
+import { CONNECTION_PROBLEM, CONNECTION_STATE, offeredLanguages } from '@quaerentor/contracts'
 import type { Clock, Logger, SecretCipher } from '@quaerentor/kernel'
 import type { ChatRepository } from '../../service-bot/index.js'
 import { isLive } from './channel.js'
@@ -125,7 +125,7 @@ export class WatchConnections {
     let next = offset
     let current = connection
     for (const payload of updates) {
-      const { id, said } = botUpdateOf(payload)
+      const { id, said } = botUpdateOf(payload, offeredLanguages())
       if (id !== undefined) next = id + 1
       // A wait that is over, or one that asks the user, hears no more
       if (said === undefined || current.state !== CONNECTION_STATE.Waiting) continue

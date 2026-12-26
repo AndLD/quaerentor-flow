@@ -38,7 +38,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **incident** | `Incident` | – | a problem the service detects by itself (a server error, a failed run, stage or job, a bot that finds nothing), with a severity by rules |
 | **invitation** | `BotInvitation` | – | an owner's offer of access to a bot, sent to an email, which the person accepts or declines |
 | **item** | `Item` | – | one thing a search run found and took: a piece of news, a price, a ticket, whatever the bot gathers; the pages call it "item" in English and «знахідка» (what the bot found) in Ukrainian |
-| **language** | `PostLanguage` | – | the language a bot writes its posts in, Ukrainian, English or Russian, with its own prompt, check and formats |
+| **language** | `PostLanguage` | – | the language a bot writes its posts in, Ukrainian, English or Russian (French, German and Polish follow), with its own prompt, check and formats; the words of every language are in the [translation glossary](./translation-glossary.md) |
 | **like** | `BotLike` | – | a signed-in user's thumb up for a public bot, once for each user and bot; nobody is shown who liked |
 | **limit preset** | – | preset of limits | a named set of limits that the admins keep, copied to a user's limits when applied |
 | **legal page** | `LegalDocument` | – | the terms of use, the privacy policy, the cookie notice or the refund policy, each with versions a user accepts |

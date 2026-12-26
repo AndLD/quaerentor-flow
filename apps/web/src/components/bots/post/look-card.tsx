@@ -1,4 +1,4 @@
-import { BOT_LANGUAGE, type BotLanguage, MAX_ITEM_LIMIT } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, offeredLanguages, type BotLanguage, MAX_ITEM_LIMIT } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { SelectField } from '@/components/account/select-field'
@@ -44,7 +44,7 @@ export function LookCard({
           onChange({ language: chosen })
         }}
       >
-        {Object.values(BOT_LANGUAGE).map((known) => (
+        {offeredLanguages().map((known) => (
           <option key={known} value={known} lang={known}>
             {LOCALE_NAMES[known]}
           </option>

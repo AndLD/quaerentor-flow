@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BOT_LANGUAGE } from '../bots/configuration-terms.js'
+import { offeredLanguageSchema } from '../bots/languages.js'
 import { confirmationCodeSchema, emailSchema } from './fields.js'
 import { newPasswordSchema } from './password.js'
 
@@ -10,7 +10,7 @@ export const signUpSchema = z.strictObject({
   email: emailSchema,
   password: newPasswordSchema,
   /** The language of the person's pages and of the emails they get. */
-  language: z.enum(BOT_LANGUAGE),
+  language: offeredLanguageSchema,
   acceptsTerms: z.literal(true)
 })
 
