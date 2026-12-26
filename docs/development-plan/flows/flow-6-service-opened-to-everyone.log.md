@@ -3021,3 +3021,44 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Held sessions of the orchestrator before,** never released, with no branch of work: I-216 `local_0e74f73d-78fe-41dc-81c0-0de3b5d5e90a`, 26.2 `local_70086636-9ea8-43bf-8972-ff604f3c7c41`, 26.3 `local_6bb5134b-a75c-4cca-896f-09410a7ce6a8`, 26.4 `local_4f34e845-42fd-4cb8-86d9-19674df052aa`, 26.7 `local_3c883b16-1f16-494b-b3b4-2ae05dfbd3ed`. The next orchestrator starts its own
 - **Usage:** account 2, 5-hour 78% (resets 2026-12-26T15:30:00Z) · weekly 59% (resets 2026-12-27T21:00:00Z)
 - **Next step:** I-216, 26.2, 26.3 and 26.4 at once, by the section "To go on from here" of the [handoff file](./flow-6-service-opened-to-everyone.handoff.md)
+
+### 2026-12-26 16:59 — running
+- **Session:** `local_f193e09c-5f6b-42fe-8dea-e5fdc02dc735`, on account 1 · **Mode:** seamless · **Steps:** by waves, from row 39 to row 41, then stop
+- **Usage before:** 5-hour 1% (resets 2026-12-26T19:50:00Z) · weekly 88% (resets 2026-12-29T07:00:00Z), of account 1, plan Pro
+
+### 2026-12-26 16:59 — decision D3: `0.2.9` is cut and released without another word of the owner
+- **By the owner, on 2026-12-26:** "Continue flow 6 by waves, without asking me, through the cut and release of 0.2.9". `0.2.9` is complete once 26.7 is merged; it takes the place of the stop before the cut (10e) that the handoff file names
+- **Approved by them:** the merge of the release pull request of `0.2.9` into `main` by a merge commit once its required checks are green, the tag `v0.2.9`, the deployment to production with its migrations, and `main` back into `develop`. Nothing starts after `0.2.9`
+- **They are told, and the flow stops,** only when a required check stays red, production is broken or data is at risk, or something needs what only they have
+
+### 2026-12-26 16:59 — decision D2: the flow goes on past the weekly stop of 90%
+- **Gate:** STOP: the week of account 1 is at 88%, and what is left of `0.2.9` (20 SP) takes about 10 to 14% of a week by the real cost of rows 35 to 39
+- **By the owner, on 2026-12-26,** after they were told so and offered account 2: "Run workers here as nested sessions, it's not a problem to pass by 90% week limit". It is read as holding for what is left of `0.2.9`; the setting of the flow is not changed
+- **If the week runs out** before the end, the work goes on after 2026-12-29T07:00:00Z: each worker pushes part by part
+
+### 2026-12-26 16:59 — decision D0: wave 39 goes on: I-216, 26.2, 26.3, 26.4
+- **Units:** I-216 (1 SP), 26.2, 26.3 and 26.4 (5 SP each)
+- **Gate:** passed by the owner's word above; the 5-hour window holds them (28.8% by the estimate, 65 to 80% by the real cost)
+
+### 2026-12-26 16:59 — step 10d started
+- **Unit:** I-216
+- **Executor:** session · **Worker:** `local_bae6005a-1182-484f-ab3b-0ef03ca983fd` (f6-r39-i-216) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 16:59 — step 10d started
+- **Unit:** 26.2
+- **Executor:** session · **Worker:** `local_6264d91a-758b-451f-92f6-c19466b88c81` (f6-r39-26-2) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 16:59 — step 10d started
+- **Unit:** 26.3
+- **Executor:** session · **Worker:** `local_e771b413-8171-45f6-ae02-0add5b9785e0` (f6-r39-26-3) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 16:59 — step 10d started
+- **Unit:** 26.4
+- **Executor:** session · **Worker:** `local_13898392-3ba7-4467-bf55-d128b05f6f2d` (f6-r39-26-4) · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 39
+
+### 2026-12-26 16:59 — decision D0: the sessions of 26.7 and 10e are opened and held
+- The app refuses a start on a turn that an event began, so both were started now and wait for "Go:": 26.7 `local_cb39ec81-2381-46ec-a325-d42b58a4ca9e` (f6-r40-26-7), 10e `local_d83f4ea6-c0bf-4c47-8fb7-f52825dd7319` (f6-r41-cut-0-2-9)
