@@ -3141,3 +3141,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **`0.1.1`:** its run of 19:00 published its post (325 found, 92 taken, no failed channel). Tavily still answers it with status 432, as since 2026-12-22
 - **Alarms that stay open, older than the release:** a user's key of Tavily (since 2026-12-22) and three sources that fail (since 2026-12-23)
 - By selects in a read-only transaction and by logs; nothing was changed
+
+### 2026-12-26 21:27 — step 10d ended: partial
+- **Unit:** I-217
+- **Status:** done, #764 (4c45ecb0), its tree equal to its branch, 18 checks green. No migration, no new words
+- **Not verified:** no accessibility tool was run, only the order of the headings; on the worker's machine the test of 25.8 in `bots-library.spec.ts` ran out of time on the admin's search click, twice, and passed in the CI
+
+### 2026-12-26 21:27 — decision D0: wave 39 done; wave 40 next
+- **Usage:** 5-hour 21% (resets 2026-12-26T20:30:00Z) · weekly 62% (resets 2026-12-27T21:00:00Z). I-217 and I-218 took 13% and 2% with the orchestrator's own use
+
+### 2026-12-26 21:27 — decision D0: wave 40 started: 26.7
+- **Units:** 26.7 (3 SP), alone in its row
+- **Gate:** GO, 1 of 1 fits
+
+### 2026-12-26 21:27 — step 10d started
+- **Unit:** 26.7
+- **Executor:** session · **Worker:** `local_aada840b-4cd9-40ee-9d21-df017eda109c` (f6-r40-26-7), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 40
