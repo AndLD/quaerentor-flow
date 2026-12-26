@@ -199,4 +199,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-211](./I-211.md) | One update waits for a review at a time: the button is locked until the admin decides or the user takes the update back, and automatic updates need no review | Unclassified | 5 | — |
 | [I-212](./I-212.md) | Suggest a source once three different users chose it, not three bots | Unclassified | 1 | — |
 | [I-213](./I-213.md) | An admin's decision on a source of the library does not undo the mark "private" that its user sets at the same moment | Unclassified | 2 | — |
+| [I-215](./I-215.md) | The bots library: its name in the header of the cabinet and the admin area, the filters in a sidebar, and a bot's sources folded after the third | Unclassified | 3 | — |
 <!-- issue-queue:end -->
