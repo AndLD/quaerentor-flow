@@ -22,7 +22,7 @@ export function AccountShell({
           <Brand />
         </Link>
         <div className="flex items-center gap-2">
-          {botsLibrary && <LibraryLink labelled />}
+          {botsLibrary && <LibraryLink />}
           <LanguageSwitch />
         </div>
       </header>

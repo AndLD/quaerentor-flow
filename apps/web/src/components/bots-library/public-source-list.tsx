@@ -31,10 +31,10 @@ function SourceItem({ source }: { source: Source }): JSX.Element {
  */
 export function PublicSourceList({
   sources,
-  everything = false
+  everything
 }: {
   sources: readonly Source[]
-  everything?: boolean
+  everything: boolean
 }): JSX.Element {
   const t = useTranslations('PublicBot.settings')
   const shown = everything ? sources : sources.slice(0, SOURCES_SHOWN)
