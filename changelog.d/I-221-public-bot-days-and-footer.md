@@ -1,1 +1,0 @@
-Fixed: on a bot's public page, the days of an item are named in the language of the page, in the order of the week ("On Monday and Friday", «У дні: понеділок і пʼятниця»), and not as the codes `mon, fri`; the type of a field is a word too. The footer of a post has one heading "Footer" for all its lines, each line under it in its order.
