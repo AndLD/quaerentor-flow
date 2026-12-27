@@ -90,7 +90,7 @@ that is open says so beside its heading. The group inside a group only heads its
   the first setup (below) is folded as well, and its button keeps the week and how many signed up.
   It also shows [the service's own resources](#the-services-own-resources).
 - **Users:** search, and a filter by [tags](#the-tags-of-users); a user's page with their tags, bots, plan and limits and the versions of the legal pages they accepted, with the time; block and unblock; their sessions and multi-factor sign-in (sign them out
-  everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits).
+  everywhere, reset it); their limits, set by hand or by a [preset](./plans-and-limits.md#presets-and-unlimited-limits); the bots other users [share](./bots.md#sharing-a-bot) with them, with the owner and the access, and an end to each access (`bots.manage`).
   - Signing a user out everywhere (`users.security`) ends every session of the user, and the user is told. **Reset multi-factor sign-in** turns off the
     code of the authenticator app at the identity provider, so that the password alone signs the person in; it is the only way back for someone
     who lost their phone, since the provider has no recovery codes. A user who holds a role is not reset (their roles are taken first), as they are not blocked. The person is told, their sessions stay, and they set the app up again when
@@ -112,7 +112,7 @@ that is open says so beside its heading. The group inside a group only heads its
   button for one (past the cap, told by email, with an entry of their own in the audit log); a person whose approval fails stays on the list
   and is named, and the others are let in. Beside the button stand the groups let in so far, each with its day and size and how many of it saw a
   first post and chose real work (the marks of the first setup, [accounts](./accounts.md)), so that the owner sees when to let in the next.
-- **Bots:** every bot, what its page shows of its configuration, read-only; pause, resume, run now. The answer of the route names those fields one by one (the names and the item limits of the topics, the tags, the channels, the bot's item limit, the schedule and its time zone, the rules of the review, the number of fixed items) and nothing else: **no address of a source, no search query, no note to the model and no data request of the bot is sent to the admin's browser, not only left unshown** (I-216).
+- **Bots:** every bot, what its page shows of its configuration, read-only; its guests, with the access of each and whether it rests, and an end to an access, audited (`bots.manage`); pause, resume, run now. The answer of the route names those fields one by one (the names and the item limits of the topics, the tags, the channels, the bot's item limit, the schedule and its time zone, the rules of the review, the number of fixed items) and nothing else: **no address of a source, no search query, no note to the model and no data request of the bot is sent to the admin's browser, not only left unshown** (I-216).
 - **Bots library** (`bots_library.view` or `bots_library.manage` opens it and reads its list): see [below](#the-bots-library-in-the-admin-area). It is the public shelf of bots, another page than the **Sources library**, which
   holds the sources that bots read.
 - **Runs:** each run with its [breakdown](#what-the-admins-do-with-runs-and-posts); clear a run.

@@ -172,8 +172,9 @@ browser or an account whose time zone is of those countries gets no test run eit
 - During the 30 days the user can still sign in, and then has one page: the day the data is erased, the export, and the way to **keep the account**. Keeping
   it makes the account work again; its bots stay paused, and the user resumes them. During the 30 days an admin may erase the data at once or cancel the
   deletion.
-- The guests of a deleted account's bots lose their access at once, and have it again if the account is kept. A guest who deletes their account leaves the
-  bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners.
+- The guests of a deleted account's bots, or of a blocked account's, lose their access at once, see the bot as not available with no reason given, and have it again if the account is kept or unblocked. A guest who deletes their account leaves the
+  bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners; what they saved there stays, with no author (the history says "a former guest"). The invitations that wait for the address of an erased account end with it, and the address is erased with them.
+- **The export names the sharing, and holds nothing of another's bot:** the guests of the user's own bots (a name, or an address masked, the access, since when, whether it rests), the bots other users share with them (the bot's id and name, the access), and how many versions and runs they made on bots of others. The settings, runs and posts of a bot that is not theirs are not in it, and neither are the invitations, which hold the address of someone who may have no account.
 - The user's Telegram bots and channels stay theirs: the service deletes its records and tokens of them, and says before the deletion that a bot
   can be deleted in BotFather.
 - What is erased: the account, its bots with their versions, tokens and keys (a bot's own keys too), the records of the user's Telegram bots, their runs, items, posts and deliveries, the data requests' tests, and the
