@@ -16,7 +16,7 @@ Left for later, not planned: teams, and a public link to see a bot.
 | [22.1](./22.1.md) | Let a bot have guests beside its owner: viewers and editors, one rule of access checked at every endpoint of a bot, and the author of each version of its settings | C3 | 5 | ✅ |
 | [22.2](./22.2.md) | Bind a key in a data request to the address it was given for, so that nobody who edits a bot can send the key elsewhere | C2 | 2 | ✅ |
 | [22.3](./22.3.md) | Invite a person to a bot by their email, as a viewer or an editor, with an invitation they accept or decline, and that the owner can take back | C2 | 3 | ✅ |
-| [22.4](./22.4.md) | Show sharing in the cabinet: the window where the owner shares a bot, the bots shared with a user, and each page of a bot by what its reader may do | C2 | 5 | ⬜ |
+| [22.4](./22.4.md) | Show sharing in the cabinet: the window where the owner shares a bot, the bots shared with a user, and each page of a bot by what its reader may do | C2 | 5 | ✅ |
 | [22.5](./22.5.md) | Carry sharing through the rest of the service: the people of a bot by plan, the notifications, the export and the deletion of an account, and the admin area | C2 | 3 | ✅ |
 | [22.6](./22.6.md) | Let the owner of a bot hand it over to another user, who accepts it, with its runs and posts and without any secret | C3 | 5 | ⬜ |
 <!-- phase-tasks:end -->

@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation'
 import type { JSX } from 'react'
 import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { EditorTitle } from '@/components/bots/editor-title'
+import { GuestFrame } from '@/components/bots/sharing/guest-frame'
+import { isOwner, mayEdit } from '@/lib/bots/read-standing'
 import { SourcesLibraryNote } from '@/components/bots/library/sources-library-note'
 import { AutomaticSourcesCard } from '@/components/bots/sources/automatic-sources-card'
 import { RussiaCard } from '@/components/bots/sources/russia-card'
@@ -25,18 +27,19 @@ export default async function SourcesPage({
   await requireAccount(locale, AREA_PATH.Cabinet)
   const edited = await readEditedBot(botId, live !== undefined)
   if (edited === null) notFound()
-  const { bot, scope } = edited
+  const { bot, scope, standing } = edited
   const [sources, library, profile, automatic] = await Promise.all([
     readBotSources(botId, scope.view === 'draft'),
     readLibrary(),
-    readBotProfile(botId),
+    isOwner(standing) ? readBotProfile(botId) : null,
     readAutomaticSources(botId)
   ])
   if (sources === null) notFound()
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <EditorTitle bot={bot} editor="sources" />
-      <DraftEditor botId={bot.id} scope={scope} sitesNote>
+      <GuestFrame botId={bot.id} standing={standing} />
+      <DraftEditor botId={bot.id} scope={scope} readOnly={!mayEdit(standing)} sitesNote>
         <RussiaCard bot={bot} />
         <SourcesEditor
           botId={botId}

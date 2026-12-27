@@ -9,6 +9,9 @@ import channelsUk from '@/content/docs/channels.uk.json'
 import criteriaEn from '@/content/docs/criteria.en.json'
 import criteriaRu from '@/content/docs/criteria.ru.json'
 import criteriaUk from '@/content/docs/criteria.uk.json'
+import sharingEn from '@/content/docs/sharing.en.json'
+import sharingRu from '@/content/docs/sharing.ru.json'
+import sharingUk from '@/content/docs/sharing.uk.json'
 import setUpEn from '@/content/docs/set-up-a-bot.en.json'
 import setUpRu from '@/content/docs/set-up-a-bot.ru.json'
 import setUpUk from '@/content/docs/set-up-a-bot.uk.json'
@@ -53,6 +56,7 @@ const FILES: Readonly<Record<DocPage, Readonly<Partial<Record<Locale, unknown>>>
   criteria: { uk: criteriaUk, en: criteriaEn, ru: criteriaRu },
   template: { uk: templateUk, en: templateEn, ru: templateRu },
   channels: { uk: channelsUk, en: channelsEn, ru: channelsRu },
+  sharing: { uk: sharingUk, en: sharingEn, ru: sharingRu },
   'bots-library': { uk: botsLibraryUk, en: botsLibraryEn, ru: botsLibraryRu }
 }
 

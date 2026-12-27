@@ -17,6 +17,12 @@ const mockRedirect = jest.fn<never, [string]>((to) => {
   throw new Error(`redirect ${to}`)
 })
 
+jest.mock('../../src/lib/bots/read-standing', () => ({
+  ...jest.requireActual<object>('../../src/lib/bots/read-standing'),
+  readStanding: () => Promise.resolve({ access: 'owner', ownerName: 'Owner', guests: 0, lastSaved: null }),
+  readSharing: () => Promise.resolve({ shared: [], guestCounts: {} }),
+  readMyInvitations: () => Promise.resolve([])
+}))
 jest.mock('../../src/lib/bots/read-bots', () => ({ readBots: () => mockBots() }))
 jest.mock('../../src/lib/bots/read-runs', () => ({ readRuns: (botId: string) => mockRuns(botId) }))
 jest.mock('../../src/lib/keys/read-keys', () => ({ readOnServiceKeys: () => Promise.resolve(onServiceKeys.value) }))

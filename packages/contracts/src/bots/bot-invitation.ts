@@ -82,6 +82,52 @@ export type MyInvitation = z.infer<typeof myInvitationSchema>
 export const myInvitationListSchema = z.object({ invitations: z.array(myInvitationSchema) })
 export type MyInvitationList = z.infer<typeof myInvitationListSchema>
 
+/** What a signed-in person is to a bot: its owner, or a guest with an access (the cabinet's pages show only what the access allows). */
+export const BOT_STANDING = { Owner: 'owner', Editor: 'editor', Viewer: 'viewer' } as const
+export const botStandingAccessSchema = z.enum(BOT_STANDING)
+export type BotStandingAccess = z.infer<typeof botStandingAccessSchema>
+
+/** Who saved the newest version of a bot's settings, and when: a person by their name or masked address (never the address), or the service or an admin. */
+export const savedBySchema = z.object({
+  by: z.enum(['user', 'admin', 'service', 'unknown']),
+  /** The name of the person, else their address masked; none when no person saved it, or their account is gone. */
+  label: z.string().nullable(),
+  /** The signed-in person saved it themselves. */
+  mine: z.boolean(),
+  version: z.number().int(),
+  at: z.iso.datetime()
+})
+export type SavedBy = z.infer<typeof savedBySchema>
+
+/** What the signed-in person is to a bot, whose owner it is, how many guests it has (for its owner) and who saved its settings last. */
+export const botStandingSchema = z.object({
+  access: botStandingAccessSchema,
+  ownerName: z.string(),
+  guests: z.number().int().nonnegative(),
+  lastSaved: savedBySchema.nullable()
+})
+export type BotStanding = z.infer<typeof botStandingSchema>
+
+/** A bot that another user shared with the signed-in one, as the list of the cabinet shows it. */
+export const sharedBotSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  state: z.enum(['active', 'paused']),
+  pauseReason: z.enum(['user', 'failures', 'blocked', 'no_chat']).optional(),
+  version: z.number().int(),
+  updatedAt: z.iso.datetime(),
+  access: guestAccessLevelSchema,
+  ownerName: z.string()
+})
+export type SharedBot = z.infer<typeof sharedBotSchema>
+
+/** The bots shared with the signed-in user, and how many guests each of their own bots has (a bot with none is left out). */
+export const botSharingSchema = z.object({
+  shared: z.array(sharedBotSchema),
+  guestCounts: z.record(z.uuid(), z.number().int().positive())
+})
+export type BotSharing = z.infer<typeof botSharingSchema>
+
 /** The token of an invitation's link, which the page of the link gives back to learn what it opens. */
 export const openInvitationSchema = z.object({ token: z.string().min(1).max(2000) })
 export type OpenInvitation = z.infer<typeof openInvitationSchema>

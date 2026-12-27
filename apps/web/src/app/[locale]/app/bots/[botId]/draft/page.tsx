@@ -8,7 +8,9 @@ import { TrySettingsCard } from '@/components/bots/draft/try-settings-card'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
 import { readBotSetup } from '@/lib/bots/read-bots'
+import { GuestFrame } from '@/components/bots/sharing/guest-frame'
 import { readBotDraft } from '@/lib/bots/read-draft'
+import { mayEdit, readStanding } from '@/lib/bots/read-standing'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
 
@@ -20,13 +22,17 @@ export default async function DraftPage({
 }): Promise<JSX.Element> {
   const { locale, botId } = await params
   await requireAccount(locale, AREA_PATH.Cabinet)
-  const [bot, found] = await Promise.all([readBotSetup(botId), readBotDraft(botId)])
-  if (bot === null || found === null) notFound()
+  const [bot, standing] = await Promise.all([readBotSetup(botId), readStanding(botId)])
+  // The draft is read by those who may edit; a viewer has none to see (task 22.4)
+  if (bot === null || standing === null || !mayEdit(standing)) notFound()
+  const found = await readBotDraft(botId)
+  if (found === null) notFound()
   const { draft, live, base } = found
   const behind = draft !== null && draft.baseVersion !== live.version
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <DraftTitle botId={bot.id} name={bot.name} />
+      <GuestFrame botId={bot.id} standing={standing} />
       {draft === null || base === null ? (
         <NoDraft />
       ) : (

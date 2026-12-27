@@ -6,12 +6,13 @@ import { Link } from '@/i18n/navigation'
 import { BOT_EDITORS, editorPath } from '@/lib/bots/bot-editors'
 
 /** The ways to the editors of a bot's configuration. */
-export function SetupCard({ botId }: { botId: string }): JSX.Element {
+/** The keys are the owner's: a guest is led to the editors that show them something. */
+export function SetupCard({ botId, guest = false }: { botId: string; guest?: boolean }): JSX.Element {
   const t = useTranslations('Bots.setup')
   return (
     <SettingsCard title={t('title')}>
       <ul className="grid gap-4">
-        {BOT_EDITORS.map((editor) => (
+        {BOT_EDITORS.filter((editor) => !guest || editor !== 'keys').map((editor) => (
           <li key={editor} className="grid gap-1">
             <div className="flex items-center gap-1">
               <Link href={editorPath(botId, editor)} className="font-medium">

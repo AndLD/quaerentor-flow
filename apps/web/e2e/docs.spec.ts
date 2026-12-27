@@ -19,6 +19,7 @@ const DOCS = {
       ['criteria', 'Критерії пошуку бота', '1. Опис'],
       ['template', 'Шаблон допису', '1. Мова й теми'],
       ['channels', 'Підключіть канали бота', '1. Три способи публікувати'],
+      ['sharing', 'Поділитися ботом з іншими людьми', '1. Що може гість'],
       ['bots-library', 'Бібліотека ботів: скопіюйте бота або опублікуйте свого', '1. Скопіювати бота']
     ]
   },
@@ -36,6 +37,7 @@ const DOCS = {
       ['criteria', 'The search criteria of a bot', '1. The description'],
       ['template', 'The template of a post', '1. Language and topics'],
       ['channels', 'Connect the channels of a bot', '1. Three ways to publish'],
+      ['sharing', 'Share a bot with other people', '1. What a guest may do'],
       ['bots-library', 'The bots library: copy a bot, or publish yours', '1. Copy a bot']
     ]
   }

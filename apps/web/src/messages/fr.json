@@ -1934,7 +1934,12 @@
       "removeRequestAsk": "Retirer la requête {number} ?",
       "removeYes": "Oui, la retirer",
       "removeNo": "La garder",
-      "lineProblem": "À corriger"
+      "lineProblem": "À corriger",
+      "secretsOwnerOnly": "Seul le propriétaire du bot donne ou retire une clé.",
+      "secretGivenFor": "Donnée pour : {origins}",
+      "secretGivenForNone": "Pas encore donnée pour une adresse.",
+      "secretOriginsMissingGuest": "La clé {name} n’est pas donnée pour {origins} : une requête vers ces adresses ne la reçoit pas tant que le propriétaire ne la redonne pas.",
+      "secretConfirmOrigins": "Envoyer aussi cette clé à {origins}. Une requête des réglages y va maintenant, peut-être orientée par un éditeur."
     },
     "sources": {
       "kind": {
@@ -2301,7 +2306,8 @@
       "on": "Pour l’activer, une fois les deux fournis",
       "sources": "Sa recherche est Google News et les sources que la bibliothèque montrait avec lui, chacune que son auteur n’a pas marquée privée, approuvée par un administrateur ou non ; l’adresse de toute autre source n’était pas montrée, elle n’a donc pas été copiée.",
       "go": "Dire où vont ses publications"
-    }
+    },
+    "sharedWith": "{count, plural, one {Partagé avec # personne} many {Partagé avec # de personnes} other {Partagé avec # personnes}}"
   },
   "Waiting": {
     "title": "Vous êtes sur la liste d’attente",
@@ -4729,5 +4735,143 @@
     "end": "Mettre fin à l’accès",
     "endFor": "Mettre fin à l’accès de {who}",
     "working": "En cours…"
+  },
+  "Sharing": {
+    "standing": {
+      "of": "Un bot de {owner}",
+      "viewer": "Vous voyez ses réglages, ses exécutions et ses publications, et vous pouvez le copier dans votre compte. Vous ne pouvez pas le modifier.",
+      "editor": "Vous pouvez modifier ce qu’il publie et l’exécuter. Ses canaux, ses clés et ses coûts restent à {owner}, et chaque exécution compte dans son forfait."
+    },
+    "savedBy": {
+      "you": "Réglages enregistrés en dernier par vous, {when}",
+      "user": "Réglages enregistrés en dernier par {who}, {when}",
+      "admin": "Réglages modifiés en dernier par un administrateur, {when}",
+      "service": "Réglages modifiés en dernier par le service, {when}",
+      "unknown": "Réglages enregistrés en dernier {when}"
+    },
+    "leave": {
+      "title": "Quitter ce bot",
+      "lead": "Vous ne le verrez plus, et {owner} est prévenu que vous êtes parti. Il peut vous inviter de nouveau.",
+      "button": "Quitter le bot",
+      "confirm": "Quitter le bot « {name} » ? Vous perdez votre accès.",
+      "yes": "Oui, quitter",
+      "no": "Non, rester",
+      "working": "Départ en cours…"
+    },
+    "ended": {
+      "ended": "Votre accès à un bot a pris fin : son propriétaire l’a retiré, a cédé le bot ou l’a supprimé.",
+      "left": "Vous avez quitté le bot. Son propriétaire en est informé."
+    },
+    "card": {
+      "title": "Partage",
+      "lead": "Donnez à d’autres personnes l’accès à ce bot, comme lecteurs ou comme éditeurs. Le bot, ses clés et ses coûts restent à vous.",
+      "guests": "{count, plural, =0 {Partagé avec personne.} one {Partagé avec # personne.} many {Partagé avec # de personnes.} other {Partagé avec # personnes.}}",
+      "button": "Partager"
+    },
+    "window": {
+      "title": "Partager le bot « {name} »",
+      "close": "Fermer",
+      "loading": "Chargement…",
+      "access": {
+        "title": "Ce que permet chaque accès",
+        "viewer": "Lecteur :",
+        "viewerWhat": "voit les réglages en entier, les exécutions, les publications et leurs statistiques, et peut copier le bot dans son compte sans ses jetons ni ses clés. N’appuie sur rien qui modifie le bot.",
+        "editor": "Éditeur :",
+        "editorWhat": "voit tout cela, modifie la description, les critères, les sources, les modèles, le calendrier et la langue, exécute le bot, demande des aperçus, le met en pause et le reprend, retire des publications et décide de celles qui attendent une relecture.",
+        "ownerKeeps": "Vous seul ajoutez ou retirez des canaux, définissez les jetons et les clés, partagez, cédez et supprimez le bot. Chaque exécution, quelle que soit la personne qui la lance, utilise vos clés et compte dans votre forfait.",
+        "settingsWhole": "Un invité lit les réglages en entier, y compris une clé que vous avez saisie dans l’adresse ou dans un en-tête d’une requête de données. Ne donnez une clé que par son champ secret, où elle n’est plus jamais affichée, et ne partagez le bot qu’avec des personnes de confiance."
+      },
+      "invite": {
+        "title": "Inviter une personne",
+        "emailGoesOut": "Un e-mail avec le lien part à l’adresse indiquée. Vous pouvez aussi copier le lien et l’envoyer vous-même.",
+        "noEmail": "Aucun e-mail n’est encore envoyé. Après l’invitation, copiez le lien de l’invitation et envoyez-le vous-même à la personne. Seul le compte portant cet e-mail peut l’accepter.",
+        "email": "E-mail de la personne",
+        "emailError": "Saisissez une adresse e-mail.",
+        "access": "Accès",
+        "viewer": "Lecteur",
+        "editor": "Éditeur",
+        "send": "Inviter",
+        "sending": "Invitation en cours…",
+        "madeWithEmail": "L’invitation pour {email} est créée. Un e-mail avec le lien part à cette adresse ; vous pouvez aussi copier le lien ci-dessous.",
+        "madeNoEmail": "L’invitation pour {email} est créée. Aucun e-mail n’a été envoyé : copiez le lien ci-dessous et envoyez-le vous-même à la personne."
+      },
+      "copyLink": "Copier le lien de l’invitation",
+      "copied": "Copié",
+      "linkOf": "Le lien de l’invitation",
+      "people": {
+        "title": "Personnes ayant accès",
+        "none": "Le bot n’est partagé avec personne.",
+        "accessOf": "Accès de {who}",
+        "viewer": "Lecteur",
+        "editor": "Éditeur",
+        "end": "Mettre fin à l’accès de {who}",
+        "endYes": "Oui, mettre fin à l’accès de {who}",
+        "endNo": "Le garder",
+        "resting": "En pause : votre offre permet moins de personnes, cet accès ne fonctionne donc pas pour le moment"
+      },
+      "waiting": {
+        "title": "Invitations en attente",
+        "none": "Aucune invitation n’attend de réponse.",
+        "sendYourself": "Aucun e-mail n’est envoyé : envoyez chaque lien vous-même à la personne.",
+        "line": "{email}, comme {access}",
+        "viewer": "lecteur",
+        "editor": "éditeur",
+        "copyLink": "Copier le lien de l’invitation",
+        "takeBack": "Retirer l’invitation pour {email}"
+      },
+      "keys": {
+        "title": "Clés des requêtes de données",
+        "lead": "Une clé n’est envoyée qu’aux adresses pour lesquelles elle a été donnée. Un éditeur peut orienter une requête vers une autre adresse ; la clé ne suit pas tant que vous ne la redonnez pas et ne confirmez pas la nouvelle adresse.",
+        "forNone": "Pas encore donnée pour une adresse.",
+        "givenFor": "Donnée pour : {origins}",
+        "unbound": "Des requêtes vont aussi vers {origins}, pour lesquelles la clé n’est pas donnée : elle n’y est pas envoyée."
+      }
+    },
+    "withMe": {
+      "title": "Partagé avec vous",
+      "lead": "Les bots auxquels d’autres personnes vous ont donné accès, et les invitations qui attendent votre réponse.",
+      "invitations": "Invitations à traiter",
+      "invitation": "{owner} vous invite sur le bot « {bot} » comme {access}.",
+      "answer": "Ouvrir l’invitation",
+      "of": "De la part de {owner} ; vous êtes {access}.",
+      "viewer": "lecteur",
+      "editor": "éditeur"
+    },
+    "guest": {
+      "libraryTitle": "Page publique",
+      "libraryOwnerOnly": "La page publique d’un bot et l’interrupteur qui la montre dans la bibliothèque des bots appartiennent à son propriétaire. Les étiquettes ci-dessus font partie des réglages.",
+      "channelsTitle": "Canaux",
+      "channelsOwnerOnly": "L’endroit où le bot publie, et le jeton avec lequel il publie, sont modifiés par son propriétaire seul.",
+      "channelsNone": "Le bot n’a pas encore de canal.",
+      "digest": "Résumé personnel",
+      "modeLive": "publie pour de bon",
+      "modeTest": "canal de test",
+      "modeOff": "désactivé",
+      "tokenSet": "jeton défini",
+      "tokenNone": "pas de jeton",
+      "keysTitle": "Clés d’API",
+      "keysOwnerOnly": "Les clés de ce bot appartiennent à son propriétaire. Les exécutions que vous lancez les utilisent et comptent dans le forfait du propriétaire."
+    },
+    "newer": {
+      "refused": "Non enregistré : quelqu’un a enregistré des réglages plus récents entre-temps.",
+      "kept": "Ce que vous avez écrit est toujours dans le formulaire. Regardez les réglages plus récents, puis relisez la page et refaites vos modifications par-dessus.",
+      "look": "Voir les réglages plus récents",
+      "reload": "Relire la page",
+      "settings": {
+        "description": "Ce qu’il rassemble",
+        "topics": "Sujets et requêtes",
+        "exclude": "Exclu",
+        "tags": "Étiquettes",
+        "schedule": "Calendrier",
+        "scheduleValue": "{times} ({zone}) ; regarde {lookBack} h en arrière ; jusqu’à {limit} éléments",
+        "retention": "Durée de conservation des publications",
+        "retentionDays": "{days} jours",
+        "retentionOff": "indéfiniment",
+        "review": "Relecture avant publication",
+        "reviewOn": "activée",
+        "reviewOff": "désactivée",
+        "post": "Publication"
+      }
+    }
   }
 }

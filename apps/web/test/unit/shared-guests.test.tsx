@@ -6,6 +6,7 @@ import {
   VERSION_MAKER
 } from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { GuestRows } from '../../src/components/bots/sharing/guest-rows'
 import { BotGuestsCard, SharedBotsCard } from '../../src/components/admin/guests-cards'
 import { SharedBotNotices } from '../../src/components/notifications/shared-bot-notices'
 import { VersionMaker } from '../../src/components/bots/versions/version-maker'
@@ -161,5 +162,23 @@ describe('who made a version', () => {
     renderIn('en', <VersionMaker maker={maker} byGuest={byGuest} />)
 
     expect(screen.getByText(text)).toBeInTheDocument()
+  })
+})
+
+describe('the guests in the window of the owner', () => {
+  it('says of a guest whose access rests that it does not work now, and of the others nothing', () => {
+    renderIn(
+      'en',
+      <GuestRows
+        botId={BOT}
+        guests={[
+          { userId: USER, label: 'Bea', access: 'viewer', since: '2026-12-27T10:00:00.000Z', resting: true },
+          { userId: BOT, label: 'Cal', access: 'editor', since: '2026-12-27T10:00:00.000Z', resting: false }
+        ]}
+        onChanged={jest.fn()}
+      />
+    )
+
+    expect(screen.getAllByText(/^Resting: your plan allows fewer people/)).toHaveLength(1)
   })
 })

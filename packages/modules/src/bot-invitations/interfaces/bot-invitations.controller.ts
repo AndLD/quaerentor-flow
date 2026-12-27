@@ -20,12 +20,13 @@ import {
   type BotGuestList,
   type BotInvitation,
   type BotInvitationList,
+  type BotStanding,
   changeGuestAccessSchema,
   type InvitationLink,
   type Invited,
   inviteGuestSchema
 } from '@quaerentor/contracts'
-import { BOT_NEED, BotHolder, BotNeeds } from '../../bot-access/index.js'
+import { BOT_ACCESS, BOT_NEED, type BotHolding, BotHolder, BotNeeds } from '../../bot-access/index.js'
 import { CurrentUser, SignedIn } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { emailLanguageOf } from '../../notifications/index.js'
@@ -46,6 +47,7 @@ interface Service {
   readonly changeAccess: BotInvitations['changeAccess']
   readonly remove: BotInvitations['remove']
   readonly leave: BotInvitations['leave']
+  readonly standingOf: BotInvitations['standingOf']
 }
 
 /** An id of the path, or 404 for one that cannot be an id. */
@@ -181,5 +183,24 @@ export class BotLeaveController {
   leave(@CurrentUser() user: { readonly id: string }, @Param('botId') botId: string): Answer<Deleted> {
     // The owner has nobody to leave, and a stranger never gets here: the bot is not theirs to see (404 for both)
     return this.invitations.leave(botId, user.id).then(deletedOrNot('No such bot'))
+  }
+
+  /** What the signed-in person is to the bot, for the cabinet's pages: the one read that every access has, whatever else it may do. */
+  @Get('bots/:botId/standing')
+  @BotNeeds(BOT_NEED.View)
+  standing(@BotHolder() holder: BotHolding, @Param('botId') botId: string): Answer<BotStanding> {
+    const access = holder.botAccess ?? BOT_ACCESS.Owner
+    return this.invitations.standingOf(holder.by ?? holder.id, botId, access).then((standing) => {
+      if (standing === null) throw new NotFoundException('No such bot')
+      return {
+        access: standing.access,
+        ownerName: standing.ownerName,
+        guests: standing.guests,
+        lastSaved: standing.lastSaved && {
+          ...standing.lastSaved,
+          at: standing.lastSaved.at.toISOString()
+        }
+      }
+    })
   }
 }

@@ -21,6 +21,12 @@ const mockKeys = jest.fn<Promise<{ provider: string }[]>, []>()
 const mockBotKeys = jest.fn<Promise<{ provider: string }[]>, []>()
 const mockRun = jest.fn<Promise<RunDetail>, []>()
 
+jest.mock('../../src/lib/bots/read-standing', () => ({
+  ...jest.requireActual<object>('../../src/lib/bots/read-standing'),
+  readStanding: () => Promise.resolve({ access: 'owner', ownerName: 'Owner', guests: 0, lastSaved: null }),
+  readSharing: () => Promise.resolve({ shared: [], guestCounts: {} }),
+  readMyInvitations: () => Promise.resolve([])
+}))
 jest.mock('next/navigation', () => ({
   usePathname: () => mockPath(),
   useRouter: () => mockRouter,

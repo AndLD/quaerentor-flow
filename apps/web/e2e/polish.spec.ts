@@ -63,6 +63,7 @@ test.describe('the website in Polish', () => {
       'docs/criteria',
       'docs/template',
       'docs/channels',
+      'docs/sharing',
       'docs/bots-library',
       'terms',
       'privacy',

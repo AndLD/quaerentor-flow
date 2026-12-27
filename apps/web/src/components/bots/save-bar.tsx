@@ -6,6 +6,7 @@ import { FormStatus } from '@/components/account/form-status'
 import { PendingLabel } from '@/components/account/pending-label'
 import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
+import { NewerSettingsNote } from '@/components/bots/sharing/newer-settings'
 import { type BotSave, SAVE_TARGET } from '@/lib/bots/use-bot-save'
 
 /**
@@ -22,7 +23,7 @@ export function SaveBar({
 }): JSX.Element {
   const t = useTranslations('Bots.setup')
   const draft = useTranslations('Bots.draft')
-  const { pending, saved, savedTo, failure, editsDraft, canStartDraft } = save
+  const { pending, saved, savedTo, failure, editsDraft, canStartDraft, newer } = save
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap gap-2">
@@ -47,6 +48,7 @@ export function SaveBar({
       </div>
       <FormStatus text={saved ? (savedTo === SAVE_TARGET.Draft ? draft('savedDraft') : t('saved')) : null} />
       <FormFailure failure={refused ? API_ERROR_CODE.ValidationFailed : failure} />
+      {newer !== null && <NewerSettingsNote newer={newer} timeZone={save.configuration.timeZone} />}
     </div>
   )
 }

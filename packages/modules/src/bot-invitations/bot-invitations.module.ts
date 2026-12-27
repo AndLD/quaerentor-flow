@@ -15,7 +15,7 @@ import { INVITATION_UPKEEP, InvitationUpkeep } from './application/invitation-up
 import { PrismaInvitationStore } from './infrastructure/prisma-invitation-store.js'
 import { BotInvitationsController, BotLeaveController } from './interfaces/bot-invitations.controller.js'
 import { InvitationMailsConsumer } from './interfaces/invitation-mails.consumer.js'
-import { InvitationsController } from './interfaces/invitations.controller.js'
+import { InvitationsController, SharedBotsController } from './interfaces/invitations.controller.js'
 
 const linksProvider = {
   provide: INVITATION_LINKS,
@@ -27,7 +27,7 @@ const linksProvider = {
 /** The invitations of people to a bot (task 22.3): the owner's side, the invited person's side, and the job that tells and emails them. */
 @Module({
   imports: [AccountsModule, BotsModule, PlansModule],
-  controllers: [BotInvitationsController, BotLeaveController, InvitationsController],
+  controllers: [BotInvitationsController, BotLeaveController, InvitationsController, SharedBotsController],
   providers: [
     linksProvider,
     {

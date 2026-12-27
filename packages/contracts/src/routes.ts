@@ -18,6 +18,8 @@ import {
   changeGuestAccessSchema,
   declineInvitationSchema,
   invitationLinkSchema,
+  botSharingSchema,
+  botStandingSchema,
   invitedSchema,
   inviteGuestSchema,
   myInvitationListSchema,
@@ -1385,6 +1387,22 @@ export const API_ROUTES = {
     summary:
       'A guest leaves a bot that was shared with them; the owner is told. 404 for the owner of the bot and for a stranger (task 22.3)',
     response: deletedSchema
+  },
+  getBotStanding: {
+    method: 'get',
+    path: '/bots/{botId}/standing',
+    operationId: 'getBotStanding',
+    summary:
+      'What the signed-in user is to the bot (its owner, an editor or a viewer), the owner by name, how many guests it has, and who saved its settings last; any access that sees the bot (task 22.4)',
+    response: botStandingSchema
+  },
+  listSharedBots: {
+    method: 'get',
+    path: '/shared-bots',
+    operationId: 'listSharedBots',
+    summary:
+      'The bots that other users shared with the signed-in user, each with its owner and the access, and how many guests each of their own bots has (task 22.4)',
+    response: botSharingSchema
   },
   listMyInvitations: {
     method: 'get',

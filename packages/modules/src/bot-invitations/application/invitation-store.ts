@@ -71,6 +71,35 @@ export interface OwnedGuest {
   readonly restsSince: Date | null
 }
 
+/** What the cabinet's pages need to tell a person what they are to a bot: its owner, its guests, and who saved its settings last. */
+export interface BotSharingRow {
+  readonly ownerName: string | null
+  readonly ownerEmail: string | null
+  readonly guests: number
+  readonly lastSaved: {
+    readonly version: number
+    readonly author: string
+    /** Whether the version was written by a person: it names the user. */
+    readonly userId: string | null
+    readonly name: string | null
+    readonly email: string | null
+    readonly at: Date
+  } | null
+}
+
+/** A bot shared with a user, with its owner. */
+export interface SharedBotRow {
+  readonly id: string
+  readonly name: string
+  readonly state: string
+  readonly pauseReason: string | null
+  readonly version: number
+  readonly updatedAt: Date
+  readonly access: GuestAccess
+  readonly ownerName: string | null
+  readonly ownerEmail: string | null
+}
+
 /** The store of the invitations. */
 export interface InvitationStore {
   /**
@@ -107,6 +136,12 @@ export interface InvitationStore {
   accountOfEmail(email: string): Promise<InvitedAccount | null>
   guests(botId: string): Promise<readonly GuestRow[]>
   guest(botId: string, userId: string): Promise<GuestRow | null>
+  /** The owner, the guest count and the newest version's author of a bot that is not deleted; none for a bot that is gone. */
+  sharingOf(botId: string): Promise<BotSharingRow | null>
+  /** The bots of other users that are open to this user as a guest, the newest first. */
+  sharedWith(userId: string): Promise<readonly SharedBotRow[]>
+  /** How many guests each of the owner's bots has; a bot with none is left out. */
+  guestCounts(ownerId: string): Promise<ReadonlyMap<string, number>>
   /** Changes the access of a guest that there is, and takes back an editor's wish to be told of trouble when the access is the viewer's; false when the user is no guest of the bot. */
   setGuestAccess(botId: string, userId: string, access: GuestAccess, at: Date): Promise<boolean>
   /** The owner's name, the bot's name, for the answers told to the owner and the guest. */

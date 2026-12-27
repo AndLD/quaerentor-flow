@@ -5,9 +5,11 @@ import type { JSX } from 'react'
 import { BotsCard } from '@/components/cabinet/bots-card'
 import { KeysCard } from '@/components/cabinet/keys-card'
 import { LimitsCard } from '@/components/cabinet/limits-card'
+import { SharedWithMe } from '@/components/bots/sharing/shared-with-me'
 import { EndSetup } from '@/components/guide/end-setup'
 import { readBots } from '@/lib/bots/read-bots'
 import { readRuns } from '@/lib/bots/read-runs'
+import { readMyInvitations, readSharing } from '@/lib/bots/read-standing'
 import { readOnServiceKeys } from '@/lib/keys/read-keys'
 import { readLimits } from '@/lib/limits/read-limits'
 import { AREA_PATH, WELCOME_PATH } from '@/lib/session/areas'
@@ -49,7 +51,12 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
   // A first visit is guided: until the user skips the first setup, goes on from it or has a bot that ran, the home page leads to it
   const ran = firstSetup && hasRun(runs)
   if (firstSetup && !ran) redirect(`/${locale}${WELCOME_PATH}`)
-  const [usage, onServiceKeys] = await Promise.all([readLimits(), readOnServiceKeys()])
+  const [usage, onServiceKeys, sharing, invitations] = await Promise.all([
+    readLimits(),
+    readOnServiceKeys(),
+    readSharing(),
+    readMyInvitations()
+  ])
   const lastRuns = new Map(
     newest.filter(({ unreadable }) => unreadable !== true).map(({ id }) => [id, runs.get(id)?.[0] ?? null] as const)
   )
@@ -57,6 +64,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
     <div className="mx-auto grid max-w-2xl gap-6">
       {ran && <EndSetup />}
       <CabinetTitle />
+      <SharedWithMe invitations={invitations} bots={sharing.shared} timeZone={timeZoneName(account.timeZone)} />
       <BotsCard bots={newest} total={bots.length} lastRuns={lastRuns} timeZone={timeZoneName(account.timeZone)} />
       <LimitsCard usage={usage} />
       <KeysCard onServiceKeys={onServiceKeys} />
