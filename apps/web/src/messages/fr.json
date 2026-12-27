@@ -4329,7 +4329,7 @@
       "detailsShaped": "{name} : {seconds} s, {megabytes} Mo, {width}×{height} px",
       "players": {
         "title": "Lecteur",
-        "lead": "La forme du lecteur sur la page d’accueil. La vidéo y est toujours entière : une vidéo d’une autre forme a des côtés ou des bandes noirs, jamais une coupe.",
+        "lead": "La forme du lecteur sur la page d’accueil. La vidéo y est toujours entière : une vidéo d’une autre forme a des côtés ou des bandes noirs, jamais une coupe.",
         "computer": "Sur ordinateur et tablette",
         "phone": "Sur téléphone",
         "shape": {
