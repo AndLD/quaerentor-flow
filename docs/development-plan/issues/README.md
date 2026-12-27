@@ -32,4 +32,5 @@ the `Reported:` line of the issue that holds it.
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-227](./I-227.md) | The longest sentence that a bot is set up from is a limit of the plan, which an admin may raise for one user, and no longer 500 characters for everyone | Unclassified | C2 | 3 | ⬜ | — |
+| [I-228](./I-228.md) | An email that Amazon SES could not take for a passing reason is tried again, and no longer lost | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

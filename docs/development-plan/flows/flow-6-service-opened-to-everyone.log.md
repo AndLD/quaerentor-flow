@@ -3385,3 +3385,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-27:** the longest sentence that a bot is set up from, 500 characters today, becomes a limit by plan and by user, 500 for every plan for now, and at most 4000 in the forms too
 - **Choice:** one issue of 3 SP, in row 45 beside 22.1 and 22.2; the limit of the guests (22.5, row 47) follows its way through the code. Step 10h has 26 SP
 - **Chosen for the owner to correct:** this limit has no "unlimited", since 4000 is the most; for one user it only raises what the plan gives, as every other limit does · **Decided by:** owner (the limit, its numbers and its release), orchestrator (the rest)
+
+### 2026-12-27 15:18 — decision D2: I-228 joins `0.2.11` (step 10h)
+- **Found by the orchestrator,** while it corrected the guide of a move of the domain: an email that SES refuses is never tried again, though the comments of the code say so
+- **Choice:** one issue of 2 SP, in row 45, before the invitations of 22.3, which go out the same way. Step 10h has 28 SP · **Decided by:** owner (the issue and its release), orchestrator (the row and the size)
