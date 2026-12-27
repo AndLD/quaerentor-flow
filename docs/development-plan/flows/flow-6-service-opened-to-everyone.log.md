@@ -3345,3 +3345,28 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Going back to `0.2.9`:** safe by the data, since nothing is stored in a new form; it opens the versions to users again, and the three cases of I-219 and the filled secrets come back
 - **Not made:** the look of I-224 in the owner's Chrome; a reading of the header's French, German and Polish texts by a person
 - **To be answered by the note:** what the second deployment since the proxy's change (I-214) does to Caddy's listening on IPv6
+
+### 2026-12-27 13:40 — decision D3: `0.2.10` merged into `main` between two scheduled runs
+- **Why:** the owner's word of 2026-12-27, 03:51 ("Complete 0.2.10 and cut of without asking me"). The note was read whole against the orchestrator's own list (12:46): nothing missing. At 13:39 no run was at work; the next is the service's at 16:00
+- **Choice:** #781 (head 2e651581, 21 checks green) merged by merge commit (d617b7f4), its tree equal to the release branch; the tag `v0.2.10` at it, pushed with the hook run in full · **Decided by:** orchestrator (seamless)
+- **Before it:** no value synced; `SEARCH_INDEXING` and `SUPPORT_URL` are not in the environment `production`; the log of the VM is kept as `~/news-bot-0.2.9.log`. The run of `0.1.1` of 07:00 was published. One channel test, started by hand, failed at 09:58 and passed at 10:03
+- **Checked after, on production:** the deployment passed on its first try (52103025587). The VM runs the image `0.2.10` with both start lines; the service's clone is at d617b7f4, its five containers are healthy, and the API, the runner and the web logged no warning; Caddy's two say only that plain HTTP has no HTTP/2 and 3. No migration is unfinished; 10 bots; four alarms, as before
+- **Looked at in a browser:** the header in the six languages with "Sign in" and "Sign up"; the menu "Services" at 1280 px; the one menu button at 360 px with no sideways scrolling; "Use cases" from the documentation lands on its section; the vertical poster whole at both widths; a public bot's page with the days in words and one heading "Footer"; the new Ukrainian words on the plans page
+- **The limits:** of 130 requests of one machine 119 were let by and 11 refused, and another machine was let by in the same minute
+- **Two points of the note that production corrects, both harmless:** Caddy did not listen on IPv4 alone at `0.2.9`: its setting was `0.0.0.0`, but the socket was open on every address, so this deployment changed only the setting's text; and an intro video with a vertical poster is on production already
+- **Not checked yet:** the first scheduled runs on `0.2.10` (16:00, 19:00, 20:07, 21:09); what needs a signed-in person (the language after a sign-in, the 404 of the versions for a user, the admin's history); the look of I-224 in the owner's Chrome
+
+### 2026-12-27 13:59 — step 10g ended: done
+- **Unit:** 10g
+- **Status:** done, `0.2.10` is on both servers; `main` is back in `develop` by #782 (01778032), by a merge commit, 21 checks green, the trees equal
+- **Open, no issue yet:** `bot-drafts.test.ts` ("keeps the settings a run took") failed once by a version number one off, and passed on a rerun
+
+### 2026-12-27 13:59 — decision D0: wave 44 done; the worktrees of I-220 and of the cut cleared; no wave starts
+- The next rows hold steps 11 and 12, which are the owner's
+
+### 2026-12-27 13:59 — stop: `0.2.10` is released, as the owner asked
+- **Done in this run (rows 42 to 44):** I-219 (#775), I-220 (#777), I-221 (#778), I-222 (#779), I-223 (#780), I-224 (#773), I-225 (#774), I-226 (#776), and `0.2.10` cut and released (#781, `v0.2.10`, #782)
+- **Decided alone:** D3, the merge of the release, by the owner's word
+- **Waits for the owner:** the look of I-224 in their own Chrome; step 11 (16.7, a sitting in AWS); then step 12 (the acceptance: 21.17, 16.9); point 4 of the review of I-218
+- **Usage:** this run began at 5-hour 8% and weekly 67% of account 2 (plan Pro); it ended at 2% of a later window and 75%
+- **Next step:** the look at the first scheduled runs on `0.2.10` after 21:09 on 2026-12-27. Then "Continue flow 6" for step 11, or "Run flow 7" for `0.2.11`
