@@ -71,9 +71,7 @@ function FixedItem({ item }: { item: FixedItem }): JSX.Element {
       </p>
       <p className="text-sm break-words text-muted-foreground">{item.text}</p>
       {item.weekdays !== undefined && (
-        <p className="text-sm">
-          {t('weekdays', { count: item.weekdays.length, days: weekdayList(locale, item.weekdays) })}
-        </p>
+        <p className="text-sm">{t('weekdays', { days: weekdayList(locale, item.weekdays) })}</p>
       )}
       <p className="text-sm text-muted-foreground">{t('position', { position: item.position })}</p>
       {item.kind === 'api' ? (

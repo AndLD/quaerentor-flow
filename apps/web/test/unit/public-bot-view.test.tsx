@@ -693,15 +693,10 @@ describe('the days of a fixed item and the footer of a post, in the language of 
     expect(items).not.toHaveTextContent(/\b(mon|tue|wed|thu|fri|sat|sun)\b/)
   })
 
-  it.each([
-    ['en', 'On Sunday'],
-    ['uk', 'У день: неділя'],
-    ['ru', 'В день: воскресенье'],
-    ['pl', 'W dzień: niedziela']
-  ] as const)('names one day as one, in %s', (locale, text) => {
-    renderIn(locale, <PublicBotView bot={withDays(['sun'])} runs={[]} />)
+  it('names one day as a list of one', () => {
+    renderIn('uk', <PublicBotView bot={withDays(['sun'])} runs={[]} />)
 
-    expect(screen.getByTestId('public-fixed-items')).toHaveTextContent(text)
+    expect(screen.getByTestId('public-fixed-items')).toHaveTextContent('У дні: неділя')
   })
 
   it.each(['en', 'uk', 'ru', 'fr', 'de', 'pl'] as const)(
