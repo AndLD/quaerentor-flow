@@ -32,4 +32,5 @@ the `Reported:` line of the issue that holds it.
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-231](./I-231.md) | An account is found by the exact email, never by a pattern that another address also fits | Unclassified | C2 | 1 | ⬜ | — |
+| [I-232](./I-232.md) | The privacy policy names the invitations to a bot, its guests and its handover, as a new version that every user accepts | Unclassified | C2 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
