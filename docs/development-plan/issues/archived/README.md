@@ -219,4 +219,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-228](./I-228.md) | An email that Amazon SES could not take for a passing reason is tried again, and no longer lost | Unclassified | 2 | — |
 | [I-229](./I-229.md) | On a phone the intro video plays in a player of its own shape, vertical or square, and no longer small in the middle of a wide one | Unclassified | 2 | — |
 | [I-230](./I-230.md) | An admin chooses the shape of the intro video's player for each video, for a computer and for a phone apart, with the right one chosen beforehand | Unclassified | 2 | — |
+| [I-231](./I-231.md) | An account is found by the exact email, never by a pattern that another address also fits | Unclassified | 1 | — |
 <!-- issue-queue:end -->
