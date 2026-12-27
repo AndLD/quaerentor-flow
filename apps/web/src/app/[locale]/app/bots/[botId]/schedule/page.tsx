@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import type { JSX } from 'react'
 import { EditorTitle } from '@/components/bots/editor-title'
+import { GuestFrame } from '@/components/bots/sharing/guest-frame'
+import { mayEdit } from '@/lib/bots/read-standing'
 import { ScheduleForm } from '@/components/bots/schedule/schedule-form'
 import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { readEditedBot } from '@/lib/bots/edited-bot'
@@ -22,11 +24,12 @@ export default async function SchedulePage({
   await requireAccount(locale, AREA_PATH.Cabinet)
   const [edited, { limits }] = await Promise.all([readEditedBot(botId, live !== undefined), readLimits()])
   if (edited === null) notFound()
-  const { bot, scope } = edited
+  const { bot, scope, standing } = edited
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <EditorTitle bot={bot} editor="schedule" />
-      <DraftEditor botId={bot.id} scope={scope}>
+      <GuestFrame botId={bot.id} standing={standing} />
+      <DraftEditor botId={bot.id} scope={scope} readOnly={!mayEdit(standing)}>
         <ScheduleForm
           bot={bot}
           timeZones={timeZoneChoices(Intl.supportedValuesOf('timeZone'), bot.configuration.timeZone)}

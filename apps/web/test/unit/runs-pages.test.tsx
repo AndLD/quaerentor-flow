@@ -12,6 +12,12 @@ const mockRun = jest.fn()
 const mockSetup = jest.fn()
 const mockStatistics = jest.fn()
 
+jest.mock('../../src/lib/bots/read-standing', () => ({
+  ...jest.requireActual<object>('../../src/lib/bots/read-standing'),
+  readStanding: () => Promise.resolve({ access: 'owner', ownerName: 'Owner', guests: 0, lastSaved: null }),
+  readSharing: () => Promise.resolve({ shared: [], guestCounts: {} }),
+  readMyInvitations: () => Promise.resolve([])
+}))
 jest.mock('../../src/lib/session/read-session', () => ({
   readSession: () => Promise.resolve({ access: 'active', eraseAt: null, timeZone: 'UTC' })
 }))

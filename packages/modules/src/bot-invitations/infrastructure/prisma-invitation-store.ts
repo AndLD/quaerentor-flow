@@ -2,10 +2,12 @@ import { USER_ACCESS } from '../../accounts/index.js'
 import { type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
 import { type Database, userIdsOfEmail } from '../../database/index.js'
 import type {
+  BotSharingRow,
   GuestRow,
   InvitationStore,
   InvitationView,
   InvitedAccount,
+  SharedBotRow,
   StoredInvitation
 } from '../application/invitation-store.js'
 
@@ -219,6 +221,81 @@ export class PrismaInvitationStore implements InvitationStore {
       include: { user: { select: { name: true, email: true } } }
     })
     return row === null ? null : guestOf(row)
+  }
+
+  async sharingOf(botId: string): Promise<BotSharingRow | null> {
+    const bot = await this.database.bot.findFirst({
+      where: { id: botId, deletedAt: null },
+      select: {
+        version: true,
+        user: { select: { name: true, email: true } },
+        _count: { select: { guests: true } }
+      }
+    })
+    if (bot === null) return null
+    const newest = await this.database.botVersion.findUnique({
+      where: { botId_version: { botId, version: bot.version } },
+      select: { createdAt: true, author: true, authorUserId: true, authorUser: { select: { name: true, email: true } } }
+    })
+    return {
+      ownerName: bot.user.name,
+      ownerEmail: bot.user.email,
+      guests: bot._count.guests,
+      lastSaved:
+        newest === null || bot.version < 1
+          ? null
+          : {
+              version: bot.version,
+              author: newest.author,
+              userId: newest.authorUserId,
+              name: newest.authorUser?.name ?? null,
+              email: newest.authorUser?.email ?? null,
+              at: newest.createdAt
+            }
+    }
+  }
+
+  async sharedWith(userId: string): Promise<readonly SharedBotRow[]> {
+    const rows = await this.database.botGuest.findMany({
+      where: {
+        userId,
+        bot: { deletedAt: null, user: { access: USER_ACCESS.Active, deletion: null } }
+      },
+      include: {
+        bot: {
+          select: {
+            id: true,
+            name: true,
+            state: true,
+            pauseReason: true,
+            version: true,
+            updatedAt: true,
+            user: { select: { name: true, email: true } }
+          }
+        }
+      },
+      orderBy: [{ bot: { updatedAt: 'desc' } }, { botId: 'asc' }]
+    })
+    return rows.map(({ bot, access }) => ({
+      id: bot.id,
+      name: bot.name,
+      state: bot.state,
+      pauseReason: bot.pauseReason,
+      version: bot.version,
+      updatedAt: bot.updatedAt,
+      access: guestAccessOf(access),
+      ownerName: bot.user.name,
+      ownerEmail: bot.user.email
+    }))
+  }
+
+  async guestCounts(ownerId: string): Promise<ReadonlyMap<string, number>> {
+    const grouped = await this.database.botGuest.groupBy({
+      by: ['botId'],
+      where: { bot: { userId: ownerId, deletedAt: null } },
+      _count: { _all: true }
+    })
+    return new Map(grouped.map(({ botId, _count }) => [botId, _count._all]))
   }
 
   async setGuestAccess(botId: string, userId: string, access: GuestAccess, at: Date): Promise<boolean> {

@@ -2,6 +2,9 @@ import { notFound } from 'next/navigation'
 import type { JSX } from 'react'
 import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { EditorTitle } from '@/components/bots/editor-title'
+import { GuestFrame } from '@/components/bots/sharing/guest-frame'
+import { GuestLibraryNote } from '@/components/bots/sharing/guest-library-note'
+import { isOwner, mayEdit } from '@/lib/bots/read-standing'
 import { LibraryPreview } from '@/components/bots/library/library-preview'
 import { LibraryProfile } from '@/components/bots/library/library-profile'
 import { TagsForm } from '@/components/bots/library/tags-form'
@@ -21,22 +24,37 @@ export default async function LibraryPage({
   const { locale, botId } = await params
   const { live } = await searchParams
   await requireAccount(locale, AREA_PATH.Cabinet)
-  const [edited, profile, suggested, preview] = await Promise.all([
-    readEditedBot(botId, live !== undefined),
-    readBotProfile(botId),
+  const edited = await readEditedBot(botId, live !== undefined)
+  if (edited === null) notFound()
+  const { bot, scope, standing } = edited
+  // The public page of a bot, its profile and its switch are its owner's; a guest has the tags, which are among the settings
+  const owns = isOwner(standing)
+  const [profile, suggested, preview] = await Promise.all([
+    owns ? readBotProfile(botId) : null,
     readTagSuggestions(),
-    readBotPreview(botId)
+    owns ? readBotPreview(botId) : null
   ])
-  if (edited === null || profile === null || preview === null) notFound()
-  const { bot, scope } = edited
+  if (owns && (profile === null || preview === null)) notFound()
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <EditorTitle bot={bot} editor="library" />
-      <DraftEditor botId={bot.id} scope={scope}>
+      <GuestFrame botId={bot.id} standing={standing} />
+      <DraftEditor botId={bot.id} scope={scope} readOnly={!mayEdit(standing)}>
         <TagsForm bot={bot} suggested={suggested} />
       </DraftEditor>
-      <LibraryProfile botId={bot.id} initial={profile} />
-      <LibraryPreview bot={preview.bot} runs={preview.runs} historyHidden={preview.historyHidden} profile={profile} />
+      {profile !== null && preview !== null ? (
+        <>
+          <LibraryProfile botId={bot.id} initial={profile} />
+          <LibraryPreview
+            bot={preview.bot}
+            runs={preview.runs}
+            historyHidden={preview.historyHidden}
+            profile={profile}
+          />
+        </>
+      ) : (
+        <GuestLibraryNote />
+      )}
     </div>
   )
 }

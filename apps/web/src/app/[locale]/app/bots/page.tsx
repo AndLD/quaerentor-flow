@@ -1,9 +1,12 @@
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { BotList } from '@/components/bots/bot-list'
+import { EndedNotice } from '@/components/bots/sharing/ended-notice'
+import { SharedWithMe } from '@/components/bots/sharing/shared-with-me'
 import { IdeaCard } from '@/components/bots/idea/idea-card'
 import { NewBotForm } from '@/components/bots/new-bot-form'
 import { readBots } from '@/lib/bots/read-bots'
+import { readMyInvitations, readSharing } from '@/lib/bots/read-standing'
 import { hasOwnGeminiKey, readTestMode } from '@/lib/bots/read-test'
 import { readLimits } from '@/lib/limits/read-limits'
 import { AREA_PATH } from '@/lib/session/areas'
@@ -16,14 +19,39 @@ function BotsTitle(): JSX.Element {
   return <h1 className="text-2xl font-semibold">{t('title')}</h1>
 }
 
-export default async function BotsPage({ params }: { params: Promise<{ locale: string }> }): Promise<JSX.Element> {
+export default async function BotsPage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ locale: string }>
+  /** `ended` and `left` bring a guest here from a bot they no longer have (task 22.4). */
+  searchParams?: Promise<{ ended?: string; left?: string }>
+}): Promise<JSX.Element> {
   const { locale } = await params
+  const brought = await searchParams
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
-  const [bots, usage, mode, ownKey] = await Promise.all([readBots(), readLimits(), readTestMode(), hasOwnGeminiKey()])
+  const [bots, usage, mode, ownKey, sharing, invitations] = await Promise.all([
+    readBots(),
+    readLimits(),
+    readTestMode(),
+    hasOwnGeminiKey(),
+    readSharing(),
+    readMyInvitations()
+  ])
+  const timeZone = timeZoneName(account.timeZone)
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <BotsTitle />
-      <BotList bots={bots} used={usage.botsUsed} limit={usage.limits.bots} timeZone={timeZoneName(account.timeZone)} />
+      {brought?.ended !== undefined && <EndedNotice reason="ended" />}
+      {brought?.left !== undefined && <EndedNotice reason="left" />}
+      <SharedWithMe invitations={invitations} bots={sharing.shared} timeZone={timeZone} />
+      <BotList
+        bots={bots}
+        used={usage.botsUsed}
+        limit={usage.limits.bots}
+        timeZone={timeZone}
+        guestCounts={sharing.guestCounts}
+      />
       {ownKey && (
         <IdeaCard
           mode={mode}

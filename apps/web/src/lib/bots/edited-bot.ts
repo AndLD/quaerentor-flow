@@ -1,6 +1,7 @@
-import type { Bot, BotDraft } from '@quaerentor/contracts'
+import type { Bot, BotDraft, BotStanding } from '@quaerentor/contracts'
 import { readBotSetup } from './read-bots'
 import { readBotDraft } from './read-draft'
+import { mayEdit, readStanding } from './read-standing'
 
 /** Which of a bot's settings an editor shows: the live ones, or the draft's where the bot has one and the visitor did not ask for the live ones. */
 export interface DraftScope {
@@ -28,8 +29,18 @@ export function editedBotOf(bot: Bot, found: BotDraft | null, live: boolean): Ed
   }
 }
 
-/** A bot of the visitor for one of its editors, as the editor shows it; nothing when the visitor has no such bot. */
-export async function readEditedBot(botId: string, live: boolean): Promise<EditedBot | null> {
-  const [bot, draft] = await Promise.all([readBotSetup(botId), readBotDraft(botId)])
-  return bot === null ? null : editedBotOf(bot, draft, live)
+/** A bot for one of its editors, as the visitor sees it, with what the visitor is to it. */
+export interface EditedBotOfVisitor extends EditedBot {
+  readonly standing: BotStanding
+}
+
+/**
+ * A bot of the visitor, or one shared with them, for one of its editors, as the editor shows it; nothing when the visitor has no such bot. The draft is read
+ * only for those who may edit: a viewer is shown the live settings (task 22.4).
+ */
+export async function readEditedBot(botId: string, live: boolean): Promise<EditedBotOfVisitor | null> {
+  const [bot, standing] = await Promise.all([readBotSetup(botId), readStanding(botId)])
+  if (bot === null || standing === null) return null
+  const draft = mayEdit(standing) ? await readBotDraft(botId) : null
+  return { ...editedBotOf(bot, draft, live), standing }
 }

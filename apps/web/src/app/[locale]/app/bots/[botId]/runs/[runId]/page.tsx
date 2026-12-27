@@ -10,7 +10,7 @@ import {
 } from '@quaerentor/contracts'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import type { JSX } from 'react'
+import type { JSX, ReactNode } from 'react'
 import { BreakdownCard } from '@/components/bots/runs/breakdown-card'
 import { EmptyPreview } from '@/components/bots/runs/empty-preview'
 import { KeptCard } from '@/components/bots/runs/kept-card'
@@ -20,6 +20,8 @@ import { RunPosts } from '@/components/bots/runs/run-posts'
 import { RunProblemsCard } from '@/components/bots/runs/run-problems'
 import { RunUpdates } from '@/components/bots/runs/run-updates'
 import { RunsTitle } from '@/components/bots/runs/runs-title'
+import { GuestFrame } from '@/components/bots/sharing/guest-frame'
+import { ReadOnlyArea } from '@/components/bots/sharing/read-only-area'
 import { NextStepCard } from '@/components/bots/test/next-step-card'
 import { RefusedTopic } from '@/components/bots/test/refused-topic'
 import { SamplePost } from '@/components/bots/test/sample-post'
@@ -29,6 +31,7 @@ import { WaitButton } from '@/components/bots/test/wait-button'
 import { SetupMarks } from '@/components/guide/setup-mark'
 import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBot, readBotSetup } from '@/lib/bots/read-bots'
+import { isOwner, mayEdit, readStanding } from '@/lib/bots/read-standing'
 import { readTestMode, readTestPost, readTestRefusal } from '@/lib/bots/read-test'
 import { readRun } from '@/lib/bots/read-runs'
 import { AREA_PATH } from '@/lib/session/areas'
@@ -43,12 +46,16 @@ export default async function RunPage({
 }): Promise<JSX.Element> {
   const { locale, botId, runId } = await params
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
-  const [detail, t, tTest] = await Promise.all([
+  const [detail, t, tTest, standing] = await Promise.all([
     readRun(botId, runId),
     getTranslations('Runs'),
-    getTranslations('Test')
+    getTranslations('Test'),
+    readStanding(botId)
   ])
-  if (detail === null) notFound()
+  if (detail === null || standing === null) notFound()
+  // The test mode is the owner's own, by their account and keys; a viewer sees the run and presses nothing (task 22.4)
+  const owns = isOwner(standing)
+  const edits = mayEdit(standing)
   const { run, topics, kept, posts, problems } = detail
   const timeZone = timeZoneName(account.timeZone)
   const unfinished = !FINISHED_RUN_STATES.includes(run.state)
@@ -57,28 +64,31 @@ export default async function RunPage({
   const emptyPreview =
     preview && posts.length === 0 && (run.state === RUN_STATE.Previewed || run.state === RUN_STATE.Rejected)
   const test = run.trigger === RUN_TRIGGER.Test
+  const ownTest = test && owns
   // A test run writes its post by the template of a new channel, so it needs none of its own
   const hasChannel =
     emptyPreview &&
     run.state === RUN_STATE.Previewed &&
     (test || ((await readBotSetup(botId))?.configuration.destinations.length ?? 0) > 0)
-  const chat = test && run.state === RUN_STATE.Previewed && posts.length > 0 ? await readTestPost(botId, run.id) : null
+  const chat =
+    ownTest && run.state === RUN_STATE.Previewed && posts.length > 0 ? await readTestPost(botId, run.id) : null
   // A test run that the service failed leads to a sample post and an email once a test is possible; it counts as none of the user's
   const failed =
-    test && run.state === RUN_STATE.Failed
+    ownTest && run.state === RUN_STATE.Failed
       ? await Promise.all([readBotSetup(botId), readTestMode()]).then(([setup, mode]) => ({ setup, mode }))
       : null
   // A test run that ended with a post, or with none, asks what is next
-  const ended = test && (run.state === RUN_STATE.Previewed || run.state === RUN_STATE.Rejected)
+  const ended = ownTest && (run.state === RUN_STATE.Previewed || run.state === RUN_STATE.Rejected)
   const next = ended ? await Promise.all([readBot(botId), readTestMode()]) : null
   // After a post from the bot's own sources, the wider search is offered where a run of it can be made now
-  const offersWider = test && run.state === RUN_STATE.Previewed && !run.wider && (next?.[1].wider ?? false)
+  const offersWider = ownTest && run.state === RUN_STATE.Previewed && !run.wider && (next?.[1].wider ?? false)
   // A test run whose topics were refused says which and why, while the bot's topics are still those
   const byTopic = run.skipReason === SKIP_REASON.TopicRefused || run.skipReason === SKIP_REASON.ProviderBlocked
-  const refusal = test && byTopic ? await readTestRefusal(botId) : undefined
+  const refusal = ownTest && byTopic ? await readTestRefusal(botId) : undefined
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <RunsTitle href={`/app/bots/${botId}/runs`} back={t('toRuns')} title={t('run')} />
+      <GuestFrame botId={botId} standing={standing} />
       <RunFacts run={run} timeZone={timeZone} />
       <RunProblemsCard problems={problems} />
       {refusal !== undefined && <RefusedTopic botId={botId} refusal={refusal} />}
@@ -96,29 +106,31 @@ export default async function RunPage({
           <RunUpdates />
         </>
       )}
-      {run.review?.state === REVIEW_STATE.Waiting ? (
-        <ReviewCard botId={botId} runId={run.id} posts={posts} review={run.review} timeZone={timeZone} />
-      ) : (
-        <RunPosts
-          botId={botId}
-          runId={run.id}
-          state={run.state}
-          preview={preview}
-          test={test}
-          posts={posts}
-          timeZone={timeZone}
-          empty={
-            emptyPreview ? (
-              <EmptyPreview botId={botId} run={run} topics={topics} hasChannel={hasChannel} timeZone={timeZone} />
-            ) : undefined
-          }
-        />
-      )}
+      <Actions edits={edits}>
+        {run.review?.state === REVIEW_STATE.Waiting ? (
+          <ReviewCard botId={botId} runId={run.id} posts={posts} review={run.review} timeZone={timeZone} />
+        ) : (
+          <RunPosts
+            botId={botId}
+            runId={run.id}
+            state={run.state}
+            preview={preview}
+            test={test}
+            posts={posts}
+            timeZone={timeZone}
+            empty={
+              emptyPreview ? (
+                <EmptyPreview botId={botId} run={run} topics={topics} hasChannel={hasChannel} timeZone={timeZone} />
+              ) : undefined
+            }
+          />
+        )}
+      </Actions>
       {chat !== null && <TestPostCard botId={botId} runId={run.id} status={chat} fresh={endedLately(run)} />}
       {next !== null && next[0] !== null && (
         <NextStepCard bot={next[0].bot} mode={next[1]} empty={posts.length === 0} />
       )}
-      {test && (
+      {ownTest && (
         <SetupMarks
           steps={[
             SETUP_STEP.TestStarted,
@@ -131,6 +143,11 @@ export default async function RunPage({
       <KeptCard kept={kept} />
     </div>
   )
+}
+
+/** The posts of a run with the buttons that act on them, which a viewer sees as the text they are (task 22.4). */
+function Actions({ edits, children }: { edits: boolean; children: ReactNode }): JSX.Element {
+  return edits ? <>{children}</> : <ReadOnlyArea>{children}</ReadOnlyArea>
 }
 
 /** Whether the model of a test run has not answered at the first try: the run waits and tries again within minutes. */

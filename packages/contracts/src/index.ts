@@ -147,8 +147,14 @@ export {
   botInvitationSchema,
   changeGuestAccessSchema,
   declineInvitationSchema,
+  BOT_STANDING,
+  botSharingSchema,
+  botStandingAccessSchema,
+  botStandingSchema,
   GUEST_ACCESS_LEVEL,
   guestAccessLevelSchema,
+  savedBySchema,
+  sharedBotSchema,
   INVITATION_DAYS,
   INVITATIONS_PER_DAY,
   invitationLinkSchema,
@@ -163,6 +169,9 @@ export {
   type BotInvitation,
   type BotInvitationJob,
   type BotInvitationList,
+  type BotSharing,
+  type BotStanding,
+  type BotStandingAccess,
   type ChangeGuestAccess,
   type DeclineInvitation,
   type GuestAccessLevel,
@@ -171,7 +180,9 @@ export {
   type InviteGuest,
   type MyInvitation,
   type MyInvitationList,
-  type OpenInvitation
+  type OpenInvitation,
+  type SavedBy,
+  type SharedBot
 } from './bots/bot-invitation.js'
 export {
   EMAIL_RETRY,

@@ -1,0 +1,48 @@
+{
+  "title": "Udostępnij bota innym osobom",
+  "summary": "Daj osobie dostęp do bota jako widzowi lub redaktorowi przez zaproszenie; bot, jego klucze i koszty zostają Twoje.",
+  "lead": "Właściciel bota może dać innym osobom dostęp do niego. Otwórz bota i naciśnij „Udostępnij”. Osoba z dostępem jest gościem bota; bot przez to nie zmienia właściciela.",
+  "sections": [
+    {
+      "heading": "1. Co może gość",
+      "items": [
+        "Widz widzi ustawienia w całości, uruchomienia, wpisy i ich statystyki i może skopiować bota na własne konto bez tokenów i kluczy. Widz nie naciska niczego, co zmienia bota.",
+        "Redaktor może to wszystko, a ponadto zmienia opis, kryteria, źródła, szablony, harmonogram i język, uruchamia bota, prosi o podgląd, wstrzymuje go i wznawia, wycofuje wpisy i decyduje o wpisach czekających na przegląd.",
+        "Tylko właściciel dodaje i usuwa kanały, ustawia tokeny i klucze, udostępnia bota, przekazuje go i usuwa. Uruchomienia redaktora używają kluczy właściciela i liczą się do jego planu."
+      ]
+    },
+    {
+      "heading": "2. Zaproś osobę",
+      "steps": [
+        "Otwórz bota, naciśnij „Udostępnij” i przeczytaj, co pozwala każdy dostęp: okno mówi o tym, zanim kogokolwiek zaprosisz.",
+        "Wpisz e-mail osoby, wybierz „Widz” lub „Redaktor” i naciśnij „Zaproś”.",
+        "Wyślij osobie link zaproszenia. Jeśli serwis nie wysyła e-maili (okno o tym mówi), naciśnij „Skopiuj link zaproszenia” i wyślij go sam, własną wiadomością.",
+        "Osoba otwiera link, loguje się lub rejestruje z tym adresem i przyjmuje zaproszenie. Przyjąć może tylko konto z tym adresem; sam link nikogo nie wpuszcza."
+      ],
+      "closing": [
+        "Zaproszenie kończy się po 14 dniach, gdy ktoś na nie odpowie albo gdy je wycofasz. Dziennie możesz wysłać 20 zaproszeń."
+      ]
+    },
+    {
+      "heading": "3. Zadbaj o to, co czyta gość",
+      "paragraphs": [
+        "Gość czyta ustawienia w całości, więc klucz, który wpisałeś w adres lub nagłówek zapytania o dane, przeczyta także on. Podawaj klucz tylko w jego tajnym polu: jest przechowywany zaszyfrowany i nigdy więcej nie jest pokazywany. Klucz jest wysyłany tylko na adresy, dla których go dano; gdy redaktor skieruje zapytanie na inny adres, klucz za nim nie pójdzie, dopóki nie podasz go ponownie i nie potwierdzisz nowego adresu.",
+        "Udostępniaj bota tylko tym, którym ufasz."
+      ]
+    },
+    {
+      "heading": "4. Edytujcie razem",
+      "paragraphs": [
+        "Każdy zapis pamięta, kto go zrobił, a strona ustawień mówi, kto zapisał ostatni i kiedy. Gdy dwie osoby zapisują naraz, drugi zapis zostaje odrzucony i nic nie ginie: jego autor dowiaduje się, kto zapisał wcześniej, zachowuje to, co napisał, i może obejrzeć nowsze ustawienia obok, zanim wczyta stronę ponownie."
+      ]
+    },
+    {
+      "heading": "5. Zobaczyć, zmienić, zakończyć i opuścić",
+      "items": [
+        "Boty udostępnione Tobie są wypisane pod „Udostępnione Tobie” na stronie głównej i na stronie botów, z właścicielem i Twoim dostępem; są tam też zaproszenia czekające na Twoją odpowiedź.",
+        "Właściciel zmienia lub kończy dostęp w oknie „Udostępnij” i wycofuje zaproszenie, które czeka.",
+        "Gość może opuścić bota po pytaniu; właściciel się o tym dowie. Dostęp, który kończy się, gdy strona jest otwarta, prowadzi do listy botów z powodem."
+      ]
+    }
+  ]
+}

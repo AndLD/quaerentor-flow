@@ -731,4 +731,83 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       ])
     })
   })
+
+  describe('what the cabinet reads of a bot that is shared (task 22.4)', () => {
+    it('tells the owner their guests, a guest the owner by name, and each who saved the newest version, never by an address', async () => {
+      await addUser(WIL, 'wil@example.com', {})
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Editor, ANN)
+      await guests.grant(BOT, WIL, GUEST_ACCESS.Viewer, ANN)
+      await database.botVersion.updateMany({ where: { botId: BOT, version: 1 }, data: { authorUserId: ANN } })
+
+      expect(await service.standingOf(ANN, BOT, BOT_ACCESS.Owner)).toMatchObject({
+        access: 'owner',
+        ownerName: 'Ann',
+        guests: 2,
+        lastSaved: { by: 'user', label: 'Ann', mine: true, version: 1 }
+      })
+      // A guest is told nothing of the guests, and who saved is no longer "mine"
+      expect(await service.standingOf(BEA, BOT, BOT_ACCESS.Editor)).toMatchObject({
+        access: 'editor',
+        ownerName: 'Ann',
+        guests: 0,
+        lastSaved: { by: 'user', label: 'Ann', mine: false }
+      })
+
+      // A version of an editor without a name is told by the address masked
+      await database.user.update({ where: { id: BEA }, data: { name: null } })
+      await database.bot.update({ where: { id: BOT }, data: { version: 2 } })
+      await database.botVersion.create({
+        data: {
+          botId: BOT,
+          version: 2,
+          configuration: ownerConfiguration as never,
+          createdAt: START,
+          author: 'user',
+          authorUserId: BEA,
+          changes: ['settings']
+        }
+      })
+      const seen = await service.standingOf(ANN, BOT, BOT_ACCESS.Owner)
+      expect(seen?.lastSaved).toMatchObject({ by: 'user', label: 'b***@e***.com', mine: false, version: 2 })
+      expect(JSON.stringify(seen)).not.toContain('bea@example.com')
+    })
+
+    it('tells a version of the service or an admin, or of an account that is gone, with no name, and none for a bot that is gone', async () => {
+      await database.botVersion.updateMany({ where: { botId: BOT }, data: { author: 'service', authorUserId: null } })
+      expect((await service.standingOf(ANN, BOT, BOT_ACCESS.Owner))?.lastSaved).toMatchObject({
+        by: 'service',
+        label: null
+      })
+      await database.botVersion.updateMany({ where: { botId: BOT }, data: { author: 'admin' } })
+      expect((await service.standingOf(ANN, BOT, BOT_ACCESS.Owner))?.lastSaved).toMatchObject({ by: 'admin' })
+      await database.botVersion.updateMany({ where: { botId: BOT }, data: { author: 'user' } })
+      expect((await service.standingOf(ANN, BOT, BOT_ACCESS.Owner))?.lastSaved).toMatchObject({
+        by: 'unknown',
+        label: null,
+        mine: false
+      })
+
+      await database.bot.update({ where: { id: BOT }, data: { deletedAt: START } })
+      expect(await service.standingOf(ANN, BOT, BOT_ACCESS.Owner)).toBeNull()
+    })
+
+    it('lists the bots shared with a user, with their owner and the access, and the guests of their own', async () => {
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Editor, ANN)
+      await guests.grant(BOT, CAL, GUEST_ACCESS.Viewer, ANN)
+
+      const bea = await service.sharingOfUser(BEA)
+      expect(bea.shared).toMatchObject([{ id: BOT, name: 'Evening news', access: 'editor', ownerLabel: 'Ann' }])
+      expect([...bea.counts]).toEqual([])
+      expect([...(await service.sharingOfUser(ANN)).counts]).toEqual([[BOT, 2]])
+      expect((await service.sharingOfUser(ANN)).shared).toEqual([])
+
+      // The bot of an owner who is blocked, or of one that is gone, is shut to them, and so is its place in the list
+      await database.user.update({ where: { id: ANN }, data: { access: 'blocked' } })
+      expect((await service.sharingOfUser(BEA)).shared).toEqual([])
+      await database.user.update({ where: { id: ANN }, data: { access: 'active' } })
+      await database.bot.update({ where: { id: BOT }, data: { deletedAt: START } })
+      expect((await service.sharingOfUser(BEA)).shared).toEqual([])
+      expect([...(await service.sharingOfUser(ANN)).counts]).toEqual([])
+    })
+  })
 })
