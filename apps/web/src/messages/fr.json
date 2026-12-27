@@ -4314,6 +4314,7 @@
         "tooLong": "La vidéo dure plus d’une heure."
       },
       "details": "{name} : {seconds} s, {megabytes} Mo",
+      "detailsShaped": "{name} : {seconds} s, {megabytes} Mo, {width}×{height} px",
       "posterTitle": "Affiche",
       "frame": "Image à {seconds} s",
       "posterOf": "L’affiche de « {name} »",

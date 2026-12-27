@@ -1,6 +1,6 @@
 'use client'
 
-import type { AdminIntroVideos } from '@quaerentor/contracts'
+import type { AdminIntroVideos, VideoShape } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -48,6 +48,7 @@ export function IntroVideoAdd({
   const frames = useRef(0)
   const [file, setFile] = useState<File | null>(null)
   const [seconds, setSeconds] = useState(0)
+  const [shape, setShape] = useState<VideoShape | null>(null)
   const [second, setSecond] = useState(0)
   const [poster, setPoster] = useState<Blob | null>(null)
   const [name, setName] = useState('')
@@ -99,6 +100,7 @@ export function IntroVideoAdd({
       opened.current = video
       setFile(chosen)
       setSeconds(video.seconds)
+      setShape(video.shape)
       setName(nameOf(chosen))
       const start = Math.min(1, video.seconds / 2)
       setSecond(start)
@@ -152,7 +154,7 @@ export function IntroVideoAdd({
       }
       kept.push(picture.file.key)
       const { data, error } = await api.POST('/admin/site-content/videos', {
-        body: { name: name.trim(), video: sent.file.key, seconds, poster: picture.file.key, subtitles: {} }
+        body: { name: name.trim(), video: sent.file.key, seconds, shape, poster: picture.file.key, subtitles: {} }
       })
       if (data === undefined) {
         setFailure(failureOf(error))
@@ -210,10 +212,12 @@ export function IntroVideoAdd({
       {file !== null && (
         <>
           <p className="text-sm text-muted-foreground">
-            {t('details', {
+            {t(shape === null ? 'details' : 'detailsShaped', {
               name: file.name,
               seconds,
-              megabytes: (Math.round((file.size / 1024 / 1024) * 10) / 10).toLocaleString('en')
+              megabytes: (Math.round((file.size / 1024 / 1024) * 10) / 10).toLocaleString('en'),
+              width: shape?.width ?? 0,
+              height: shape?.height ?? 0
             })}
           </p>
           <fieldset className="grid min-w-0 gap-2">

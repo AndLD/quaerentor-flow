@@ -21,6 +21,7 @@ import { CognitoStub } from '../../../../packages/modules/test/support/accounts/
 import { MemoryFiles } from '../../../../packages/modules/test/support/accounts/memory-files.js'
 import { testServices } from '../support/services.js'
 import { signedIn, signedInWithSecondFactor, stubIdentity, type SignedInUser } from '../support/signed-in.js'
+import { jpegOf } from '../../../../packages/modules/test/support/site/jpeg.js'
 import { createTestDatabase } from './support/test-database.js'
 
 const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(5000, 1)])
@@ -129,16 +130,17 @@ describe('the intro videos of the landing page (I-166)', () => {
     name,
     video: await keyOf('video', MP4, 'video/mp4'),
     seconds: 12,
+    shape: { width: 1080, height: 1920 },
     poster: await keyOf('poster', JPEG, 'image/jpeg'),
     subtitles
   })
 
   /** What a save sends of a video that the list holds: its own fields, and the languages. */
   const updateOf = (
-    { name, video, seconds, poster, subtitles }: IntroVideo,
+    { name, video, seconds, shape, poster, subtitles }: IntroVideo,
     languages: string[],
     revision: number | null
-  ): Record<string, unknown> => ({ name, video, seconds, poster, subtitles, languages, revision })
+  ): Record<string, unknown> => ({ name, video, seconds, shape, poster, subtitles, languages, revision })
 
   const revisionNow = async (): Promise<number | null> => (await listed()).revision
 
@@ -308,7 +310,13 @@ describe('the intro videos of the landing page (I-166)', () => {
     expect(created.status).toBe(200)
     const list = adminIntroVideosSchema.parse(created.body)
     expect(list.videos).toHaveLength(1)
-    expect(list.videos[0]).toMatchObject({ name: 'Intro', languages: [], type: 'video/mp4', bytes: MP4.length })
+    expect(list.videos[0]).toMatchObject({
+      name: 'Intro',
+      languages: [],
+      type: 'video/mp4',
+      bytes: MP4.length,
+      shape: { width: 1080, height: 1920 }
+    })
     expect(list.change?.changedBy?.email).toBe('editor@example.com')
     expect(await shown()).toEqual({})
     expect(await database.auditEntry.count({ where: { action: AUDIT_ACTION.SiteVideo } })).toBe(1)
@@ -479,6 +487,58 @@ describe('the intro videos of the landing page (I-166)', () => {
       expect((await fetch(`${url}/api/files/${key}`)).status).toBe(404)
     }
     expect((await call(EDITOR, 'DELETE', `/admin/site-content/videos/${first.id}`)).status).toBe(404)
+  })
+
+  it('refuses a shape that is no whole number in the bounds, or that is half given, and takes a video with none (I-229)', async () => {
+    const draft = await draftOf('Shapes')
+    const refused = async (shape: unknown): Promise<number> =>
+      (await call(EDITOR, 'POST', '/admin/site-content/videos', { ...draft, shape })).status
+
+    expect(await refused({ width: 1080.5, height: 1920 })).toBe(400)
+    expect(await refused({ width: 8, height: 1920 })).toBe(400)
+    expect(await refused({ width: 1080, height: 9000 })).toBe(400)
+    expect(await refused({ width: 1080 })).toBe(400)
+    expect(await refused({ width: 1080, height: 1920, depth: 1 })).toBe(400)
+    const without = await call(EDITOR, 'POST', '/admin/site-content/videos', { ...draft, shape: undefined })
+    expect(without.status).toBe(200)
+    expect(adminIntroVideosSchema.parse(without.body).videos.at(-1)?.shape).toBeNull()
+  })
+
+  it('tells the shape of a video that was stored before from its poster, with the document as it was (I-229)', async () => {
+    const poster = 'site-videos/00000000-0000-4000-8000-0000000000e2.jpg'
+    const video = 'site-videos/00000000-0000-4000-8000-0000000000e1.mp4'
+    files.files.set(poster, { bytes: jpegOf(1080, 1080), contentType: 'image/jpeg' })
+    files.files.set(video, { bytes: MP4, contentType: 'video/mp4' })
+    const document = {
+      revision: 40,
+      videos: [
+        {
+          id: '00000000-0000-4000-8000-0000000000e0',
+          name: 'Before the shape',
+          video,
+          seconds: 20,
+          poster,
+          subtitles: {},
+          languages: ['pl'],
+          type: 'video/mp4',
+          bytes: MP4.length
+        }
+      ]
+    }
+    await database.siteDocument.upsert({
+      where: { key: 'intro-videos' },
+      create: { key: 'intro-videos', document, updatedAt: new Date() },
+      update: { document, updatedAt: new Date() }
+    })
+
+    const words = siteWordsSchema.parse((await call(null, 'GET', '/site/texts/landing')).body)
+    expect(words.introVideos).toEqual([
+      expect.objectContaining({ languages: ['pl'], shape: { width: 1080, height: 1080 } })
+    ])
+    expect((await listed()).videos[0]?.shape).toEqual({ width: 1080, height: 1080 })
+    expect((await database.siteDocument.findUniqueOrThrow({ where: { key: 'intro-videos' } })).document).toEqual(
+      document
+    )
   })
 
   it('fails the upload with files_unavailable when the storage gives no answer', async () => {

@@ -4314,6 +4314,7 @@
         "tooLong": "Film trwa dłużej niż godzinę."
       },
       "details": "{name}: {seconds} s, {megabytes} MB",
+      "detailsShaped": "{name}: {seconds} s, {megabytes} MB, {width}×{height} px",
       "posterTitle": "Plakat",
       "frame": "Klatka z {seconds} s",
       "posterOf": "Plakat filmu „{name}”",
