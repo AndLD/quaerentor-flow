@@ -110,6 +110,20 @@ describe('the intro video in the admin area (I-166)', () => {
       expect(screen.getByRole('form', { name: 'launch' })).toBeInTheDocument()
     })
 
+    it('previews the poster whole on a black ground of the figure’s proportions (I-225)', async () => {
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = screen.getByRole('form', { name: 'Add a video' })
+
+      await choose(form)
+      await waitFor(() => {
+        expect(form.querySelector('img')).not.toBeNull()
+      })
+
+      const preview = form.querySelector('img') as HTMLImageElement
+      expect(preview).toHaveClass('object-contain', 'bg-black', 'aspect-video')
+      expect(preview).not.toHaveClass('object-cover')
+    })
+
     it.each([
       [VIDEO_PROBLEM.NotPlayable, /cannot play the file/],
       [VIDEO_PROBLEM.TooLarge, /larger than 100 MB/],
@@ -419,6 +433,22 @@ describe('the intro video in the admin area (I-166)', () => {
         expect(asked).toHaveLength(1)
       })
       expect(asked[0]?.body).toMatchObject({ video: key('f', 'webm'), poster: key('d', 'jpg'), seconds: 42 })
+    })
+
+    it('shows the kept poster of a video whole, and the one just replaced as well (I-225)', async () => {
+      renderIn('en', <IntroVideosEditor initial={list(video())} />)
+      const card = screen.getByRole('form', { name: 'Launch' })
+
+      const kept = card.querySelector('img') as HTMLImageElement
+      expect(kept).toHaveClass('object-contain', 'bg-black', 'aspect-video')
+      expect(kept).not.toHaveClass('object-cover')
+      fireEvent.change(card.querySelector('[name="poster"]') as Element, {
+        target: { files: [file('p.png', 'image/png')] }
+      })
+      await waitFor(() => {
+        expect(card.querySelector('img')?.getAttribute('src')).toBe('blob:preview')
+      })
+      expect(card.querySelector('img')).toHaveClass('object-contain')
     })
 
     it('says why a poster, a video or subtitles are refused, and keeps what it had', async () => {

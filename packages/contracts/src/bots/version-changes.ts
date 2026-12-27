@@ -160,9 +160,12 @@ export interface AreaChange {
   readonly reordered?: true
 }
 
-/** What decides which of the lines of a configuration are private: the feeds that its user keeps from the public (I-197). */
+/** What decides which of the lines of a configuration are private: the feeds that its user keeps from the public (I-197), and the sites that a list of domains names (I-219). */
 export interface ChangeMarks {
-  readonly isPrivateFeed?: (url: string) => boolean
+  /** Whether a feed of the settings is private, by its address and by the domain that the settings give it (the schema ties the two together no more than a person does). */
+  readonly isPrivateFeed?: (url: string, domain?: string) => boolean
+  /** Whether a domain that a list names (the blocked sites, the outlets never to add, the domains of a search) is a site that its user keeps private. */
+  readonly isPrivateSite?: (domain: string) => boolean
 }
 
 // --- the comparison of values -----------------------------------------------------------------------------------------------------------------------------
@@ -404,29 +407,36 @@ const SOURCE_LABEL: Record<Source['kind'], string> = {
 
 function sourceLines(configuration: BotConfiguration, marks: ChangeMarks): Lines['sources'] {
   const { sources, blocked, leaveOutRussia, outlets } = configuration.sources
+  const isPrivateSite = (domain: string): boolean => marks.isPrivateSite?.(domain) === true
+  const privateMark = (isPrivate: boolean): Partial<ChangeItem> => (isPrivate ? { private: true } : {})
   return [
     ...sources.flatMap((source) => {
       const label = SOURCE_LABEL[source.kind]
       const domains =
         source.kind === SOURCE_KIND.Tavily && source.domains.length > 0 ? `: ${source.domains.join(', ')}` : ''
       const rest = source.kind === SOURCE_KIND.Rss ? { ...source, feeds: undefined } : source
+      // The line says its domains in one text, so one private domain makes the whole line private
+      const hidesDomain = source.kind === SOURCE_KIND.Tavily && source.domains.some(isPrivateSite)
       return [
         line(
           `source:${source.id}`,
           source.enabled ? CHANGE_ITEM_KEY.SourceOn : CHANGE_ITEM_KEY.SourceOff,
           `${label}${domains}`,
-          rest
+          rest,
+          privateMark(hidesDomain)
         ),
         ...(source.kind === SOURCE_KIND.Rss
           ? source.feeds.map((feed) =>
               line(`feed:${source.id}:${feed.url}`, CHANGE_ITEM_KEY.Feed, safeAddress(feed.url), feed, {
-                ...(marks.isPrivateFeed?.(feed.url) === true && { private: true as const })
+                ...(marks.isPrivateFeed?.(feed.url, feed.domain) === true && { private: true as const })
               })
             )
           : [])
       ]
     }),
-    ...blocked.map((site) => line(`blocked:${site}`, CHANGE_ITEM_KEY.Blocked, site)),
+    ...blocked.map((site) =>
+      line(`blocked:${site}`, CHANGE_ITEM_KEY.Blocked, site, site, privateMark(isPrivateSite(site)))
+    ),
     line(
       'leaveOutRussia',
       leaveOutRussia ? CHANGE_ITEM_KEY.LeaveOutRussiaOn : CHANGE_ITEM_KEY.LeaveOutRussiaOff,
@@ -441,7 +451,9 @@ function sourceLines(configuration: BotConfiguration, marks: ChangeMarks): Lines
       '',
       outlets.findFeeds
     ),
-    ...outlets.neverAdd.map((site) => line(`neverAdd:${site}`, CHANGE_ITEM_KEY.NeverAdd, site))
+    ...outlets.neverAdd.map((site) =>
+      line(`neverAdd:${site}`, CHANGE_ITEM_KEY.NeverAdd, site, site, privateMark(isPrivateSite(site)))
+    )
   ]
 }
 

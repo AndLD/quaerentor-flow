@@ -76,6 +76,17 @@ describe('the intro video of the landing page (I-166)', () => {
       expect(figure.className).toContain('aspect-video')
     })
 
+    it('shows the poster whole, in its own proportions, on the black of the figure, and the figure keeps its size (I-225)', () => {
+      renderIn('en', <Intro video={introVideoOf([video()], 'en')} />)
+
+      const figure = screen.getByTestId('intro-video')
+      const poster = figure.querySelector('img') as HTMLImageElement
+      // A vertical, a square or a 4:3 poster is never cropped; the empty sides are the black that the player has
+      expect(poster).toHaveClass('object-contain', 'size-full')
+      expect(poster).not.toHaveClass('object-cover')
+      expect(figure).toHaveClass('bg-black', 'aspect-video', 'max-w-2xl')
+    })
+
     it('plays in the page with the browser’s own controls and the subtitles of the language, after the press', () => {
       const { container } = renderIn('uk', <Intro video={introVideoOf([video()], 'uk')} />)
 
