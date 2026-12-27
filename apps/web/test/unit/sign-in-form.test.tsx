@@ -4,6 +4,7 @@ import { consentCookie } from '../../src/lib/analytics/consent'
 import { setMeasuring } from '../../src/lib/analytics/events'
 import { json, refusal, stubApi } from './api-stub'
 import { renderIn } from './render'
+import { messages } from '../../src/i18n/messages'
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 
@@ -112,23 +113,46 @@ describe('the sign-in form', () => {
   })
 
   it.each([
-    ['en', null, '/app', 'en'],
-    ['en', '/admin', '/admin', 'en'],
-    ['uk', null, '/app', 'en']
-  ] as const)('goes on in the language of the account (page in %s, next %s)', async (page, next, path, language) => {
-    const asked = stubApi({ 'POST /api/session': () => json(account) })
-    renderIn(page, <SignInForm next={next} notice={null} />)
-    fill(page === 'en' ? 'Email' : 'Електронна пошта', 'ann@example.com')
-    fill(page === 'en' ? 'Password' : 'Пароль', 'a password')
+    ['en', null, '/app'],
+    ['en', '/admin', '/admin'],
+    ['uk', null, '/app'],
+    ['uk', '/app/bots', '/app/bots'],
+    ['de', null, '/app']
+  ] as const)(
+    'goes on in the language of the page, whatever the language of the account (page in %s, next %s)',
+    async (page, next, path) => {
+      const asked = stubApi({ 'POST /api/session': () => json(account) })
+      renderIn(page, <SignInForm next={next} notice={null} />)
+      fill(messages[page].Fields.email.label, 'ann@example.com')
+      fill(messages[page].Fields.password.label, 'a password')
 
+      fireEvent.click(screen.getByRole('button'))
+
+      await waitFor(() => {
+        expect(mockRouter.replace).toHaveBeenCalledWith(`/${page}${path}`)
+      })
+      expect(asked).toEqual([
+        { method: 'POST', path: '/api/session', body: { email: 'ann@example.com', password: 'a password' } }
+      ])
+    }
+  )
+
+  it('goes on in the language of the page after the code of the authenticator app too, whatever the language of the account', async () => {
+    stubApi({
+      'POST /api/session': () => refusal('second_factor_needed', 403),
+      'POST /api/session/second-factor': () => json(account)
+    })
+    renderIn('uk', <SignInForm next="/app/bots" notice={null} />)
+    fill(messages.uk.Fields.email.label, 'ann@example.com')
+    fill(messages.uk.Fields.password.label, 'a password')
     fireEvent.click(screen.getByRole('button'))
+    await screen.findByLabelText(messages.uk.Fields.authenticatorCode.label)
+    fill(messages.uk.Fields.authenticatorCode.label, '123456')
+    fireEvent.click(screen.getByRole('button', { name: messages.uk.SignIn.submit }))
 
     await waitFor(() => {
-      expect(mockRouter.replace).toHaveBeenCalledWith(`/${language}${path}`)
+      expect(mockRouter.replace).toHaveBeenCalledWith('/uk/app/bots')
     })
-    expect(asked).toEqual([
-      { method: 'POST', path: '/api/session', body: { email: 'ann@example.com', password: 'a password' } }
-    ])
   })
 
   it('stays in the language of the page when the account has a language the site does not speak', async () => {

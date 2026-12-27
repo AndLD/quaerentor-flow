@@ -194,8 +194,8 @@ export class GoogleSignInController {
       const { secret, expiresAt, user } = opened
       const device = await deviceCookieOf(this.devices, request, user)
       response.setHeader('set-cookie', [sessionCookieOf(secret, expiresAt), endedFlowCookie, device])
-      // The person goes where they were going, in the language of their own account, as after a password
-      return { url: `/${language.catch(flow.locale).parse(user.language)}${flow.next ?? CABINET}` }
+      // The person goes where they were going, in the language of the page the sign-in began on, as after a password (I-220)
+      return { url: `/${flow.locale}${flow.next ?? CABINET}` }
     } catch (error) {
       if (error instanceof IdentityRefused && error.reason === IDENTITY_REFUSAL.GoogleUnlinked) {
         return ended(pageOf(flow, GOOGLE_NOTICE.Unlinked))

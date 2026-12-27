@@ -39,6 +39,23 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect(await accountIdOf(page)).toBe(id)
     })
 
+    test('lands in the language of the page the sign-in began on, whatever the language of the account', async ({
+      page,
+      request
+    }) => {
+      const other: Language = language === 'uk' ? 'en' : 'uk'
+      const account = await createAccount(request, other, { label: 'google-page-language' })
+      await request.post('/api/session', { data: { email: account.email, password: account.password } })
+
+      await page.goto(`/${language}/sign-in`)
+      await page.getByRole('link', { name: GOOGLE[language] }).click()
+      await chooseAtGoogle(page, account.email)
+      await chooseAtGoogle(page, account.email)
+
+      await expect(page).toHaveURL(`/${language}/app/welcome`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.titles.welcome)
+    })
+
     test('makes a new user of a Google account from the sign-up page', async ({ page }) => {
       await page.goto(`/${language}/sign-up`)
       await page.getByRole('link', { name: GOOGLE[language] }).click()
