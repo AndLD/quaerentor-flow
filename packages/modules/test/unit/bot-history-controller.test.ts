@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common'
-import { VERSION_MAKER } from '@quaerentor/contracts'
+import { BOT_HISTORY_FOR_USERS, VERSION_MAKER } from '@quaerentor/contracts'
 import type { User } from '../../src/accounts/index.js'
 import { BotHistory, type BotHistoryStore, type VersionRow } from '../../src/bots/application/bot-history.js'
 import { BotHistoryController } from '../../src/bots/interfaces/bot-history.controller.js'
@@ -34,7 +34,8 @@ const store: BotHistoryStore = {
   runsThere: () => Promise.resolve(new Set())
 }
 
-const controller = new BotHistoryController(new BotHistory(store))
+const controller = new BotHistoryController(new BotHistory(store), true)
+const closed = new BotHistoryController(new BotHistory(store), false)
 const ann = { id: ANN } as User
 const ben = { id: BEN } as User
 
@@ -62,5 +63,19 @@ describe('the routes of the history of a bot’s versions', () => {
     await expect(controller.search(ben, BOT, {})).rejects.toBeInstanceOf(NotFoundException)
     await expect(controller.get(ben, BOT, '2')).rejects.toBeInstanceOf(NotFoundException)
     await expect(controller.search(ann, 'not-an-id', {})).rejects.toBeInstanceOf(NotFoundException)
+  })
+
+  it('answers a user nothing, of the bot that is their own too, while the history is closed to users (I-222)', () => {
+    expect(() => closed.search(ann, BOT, {})).toThrow(NotFoundException)
+    expect(() => closed.search(ann, BOT, { after: 2 })).toThrow(NotFoundException)
+    expect(() => closed.get(ann, BOT, '2')).toThrow(NotFoundException)
+  })
+
+  it('keeps the switch of the contracts closed for now, and reads the history of the admin area as before', async () => {
+    expect(BOT_HISTORY_FOR_USERS).toBe(false)
+    const history = new BotHistory(store)
+
+    expect((await history.page(null, BOT, undefined))?.versions).toHaveLength(3)
+    expect((await history.detail(null, BOT, 2))?.version).toBe(2)
   })
 })

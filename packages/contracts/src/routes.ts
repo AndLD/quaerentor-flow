@@ -1110,7 +1110,7 @@ export const API_ROUTES = {
     path: '/bots/{botId}/versions/search',
     operationId: 'searchBotVersions',
     summary:
-      "A page of the versions of a bot's settings, the newest first, each with who made it, whether the change was automatic and the places it changed (I-204); the settings that a test run took from a draft are none of them; 404 for another user's bot",
+      "A page of the versions of a bot's settings, the newest first, each with who made it, whether the change was automatic and the places it changed (I-204); the settings that a test run took from a draft are none of them; 404 for another user's bot, and for every user's while the history is closed to users (`BOT_HISTORY_FOR_USERS`, I-222)",
     body: botVersionSearchSchema,
     response: botVersionPageSchema
   },
@@ -1119,7 +1119,7 @@ export const API_ROUTES = {
     path: '/bots/{botId}/versions/{version}',
     operationId: 'getBotVersion',
     summary:
-      "One version of a bot's settings opened to what each place that it changed was before it and is after it, and the sites that it added and took away with the run that found each; no value of a secret, a token or a key is in it (I-204); 404 for another user's bot or a version it has not",
+      "One version of a bot's settings opened to what each place that it changed was before it and is after it, and the sites that it added and took away with the run that found each; no value of a secret, a token or a key is in it (I-204); 404 for another user's bot or a version it has not, and for every user's while the history is closed to users (`BOT_HISTORY_FOR_USERS`, I-222)",
     response: botVersionDetailSchema
   },
   listAutomaticSources: {

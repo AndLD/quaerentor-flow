@@ -5,6 +5,13 @@ import { CHANGE_ITEM_KEY, VERSION_AREA } from './version-changes.js'
 // What a version holds beside the settings (its maker, its sources, its list of changes) is I-202's; the comparison with the version before it is
 // `configurationChangesOf`, one place for the cabinet's page, the admin's (I-205) and the library's list of differences.
 
+/**
+ * Whether a user may see the history of their own bot's versions (I-222). It is closed for now and stays for the admins, in the admin area: while it is `false` the
+ * link on the bot's page is gone, the two pages answer as pages that do not exist, and the user's routes answer as for a bot that is not there. One change opens
+ * all of it again. The versions are written as before, and the admin's history does not read this.
+ */
+export const BOT_HISTORY_FOR_USERS: boolean = false
+
 /** The highest version number that the store holds (a 32-bit integer): a number above it is no version. */
 export const MAX_VERSION_NUMBER = 2_147_483_647
 
