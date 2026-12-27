@@ -768,7 +768,7 @@
       "updatesOff": "Les mises à jour de ses bots sont publiques dès qu’il appuie sur « Mettre à jour dans la bibliothèque »."
     },
     "limitErrorBounded": "Saisissez un nombre entier de {min} à {max}, ou laissez le champ vide.",
-    "guestsUsed": "Personnes avec qui un bot peut être partagé : {limit}"
+    "guestsUsed": "Personnes avec qui un bot peut être partagé : {limit}"
   },
   "AdminBots": {
     "search": "Recherche",
@@ -3734,7 +3734,7 @@
       "editor": "Vous êtes maintenant éditeur",
       "ended": "Votre accès a pris fin",
       "left": "{who} a quitté le bot",
-      "resting": "Votre accès est en pause : l’offre du propriétaire permet moins de personnes. Il revient quand il y a de la place",
+      "resting": "Votre accès est en pause : l’offre du propriétaire permet moins de personnes. Il revient quand il y a de la place",
       "restored": "Votre accès est revenu"
     },
     "openInvitation": "Ouvrir l’invitation"
@@ -4720,7 +4720,7 @@
     "sharedTitle": "Bots partagés avec l’utilisateur",
     "sharedLead": "Bots d’autres utilisateurs que cet utilisateur peut ouvrir.",
     "noShared": "Aucun bot n’est partagé avec cet utilisateur.",
-    "ownedBy": "Propriétaire : {owner}",
+    "ownedBy": "Propriétaire : {owner}",
     "access": {
       "viewer": "Lecteur",
       "editor": "Éditeur"

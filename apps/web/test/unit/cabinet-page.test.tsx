@@ -76,7 +76,8 @@ describe('the home page of the cabinet', () => {
       [
         ['Runs left', '1 of 2'],
         ['Bots', '1 of 1'],
-        ['Longest sentence for a bot', '500 characters']
+        ['Longest sentence for a bot', '500 characters'],
+        ['People a bot may be shared with', '1']
       ]
     ],
     [
@@ -86,7 +87,8 @@ describe('the home page of the cabinet', () => {
       [
         ['Залишилось запусків', '1 із 2'],
         ['Боти', '1 із 1'],
-        ['Найдовше речення для бота', '500 символів']
+        ['Найдовше речення для бота', '500 символів'],
+        ['Скільком людям можна відкрити бота', '1']
       ]
     ]
   ] as const)('shows the plan, the runs left and the bots used in %s', async (locale, title, plan, figures) => {

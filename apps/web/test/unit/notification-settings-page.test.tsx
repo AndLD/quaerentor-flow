@@ -50,7 +50,13 @@ const params = (locale: string): Promise<{ locale: string }> => Promise.resolve(
 
 beforeEach(() => {
   mockSession.mockResolvedValue(ann)
-  mockGet.mockResolvedValue({ data: settings, response: new Response() })
+  mockGet.mockImplementation((path: string) =>
+    Promise.resolve({
+      // The bots shared with the user as an editor (task 22.5): the page reads them beside the settings
+      data: path === '/notifications/shared-bots' ? { bots: [] } : settings,
+      response: new Response()
+    })
+  )
 })
 
 describe('the page of the notification settings', () => {
@@ -64,6 +70,7 @@ describe('the page of the notification settings', () => {
     expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/settings`)
     expect(screen.getByRole('heading', { level: 2, name: group })).toBeInTheDocument()
     expect(mockGet).toHaveBeenCalledWith('/notifications/settings')
+    expect(mockGet).toHaveBeenCalledWith('/notifications/shared-bots')
   })
 
   it('sends a visitor with no session to the sign-in page, which brings them back', async () => {
