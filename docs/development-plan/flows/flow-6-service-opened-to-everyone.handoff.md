@@ -5,15 +5,17 @@
 Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-26, when the owner went on from a new session. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
 read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from `npm run --silent flow-waves -- 6`. Take a line out when it is settled; delete the file when the flow ends.
 
-## To go on from here (2026-12-27, 01:25)
+## To go on from here (2026-12-27, 13:59)
 
-- **`0.2.9` is on production** since 2026-12-27, 01:13 (#768, the tag `v0.2.9`; the log has what was checked). **The flow waits for the owner.** What it has left is `0.2.10` (step 10f, I-219 to I-226, and its cut 10g), planned on 2026-12-27 and **not to be started before the owner says so** (10f is ⏸; on their word it turns 🟡 and row 42 starts); step 11 (16.7, one sitting of the owner in AWS); and step 12 (the acceptance, 21.17 and 16.9), after both. The Telegram channels are `0.2.11`, flow 7.
-- **Still to look at:** the first scheduled runs on `0.2.9`, on 2026-12-27: `0.1.1` at 07:00 and 19:00, the service at 16:00, 20:07 and 21:09 (the orchestrator's session has a timer for 21:17, which lives only while the app is open).
+- **`0.2.10` is on production** since 2026-12-27, 13:44 (#781, the tag `v0.2.10`; the log has what was checked). **The flow waits for the owner:** step 11 (16.7, their sitting in AWS), then step 12 (the acceptance, 21.17 and 16.9). The Telegram channels are `0.2.11`, flow 7, not started.
+- **Still to look at:** the first scheduled runs on `0.2.10`, on 2026-12-27: the service at 16:00, 20:07 and 21:09, `0.1.1` at 19:00 (the orchestrator's session has a timer for 21:17, which lives only while the app is open).
+- **By hand, the owner's:** the look of I-224 in their own Chrome, with a sign-in saved for the website; the four steps are in [its log](../issues/archived/I-224.log.md), with the fallback if a form still fills.
+- **Open, no issue yet, from `0.2.10`:** three tests that fail now and then (`content-visibility.spec.ts`, the "too many pages" test of `bots-library.spec.ts`, `bot-drafts.test.ts`), and the push hook's 30 s, which several workers at once run out of; the open state of `BOT_HISTORY_FOR_USERS` is not tested over HTTP.
 - **Start new sessions,** Sonnet 5.5 at high effort, permissions auto, a worktree each, `source_branch: "develop"`. A session for a later row is opened on a turn that the owner's message begins, and held until "Go:".
 - **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The owner let account 1 pass the weekly stop of 90%; for account 2 they said nothing.
 - **The brief of each worker:** the unit alone, of step 10f; a fetch and a branch from `origin/develop`; then `AGENTS.md`, the output of `harness flow prompt 6 10f` narrowed to the unit, the section "Notes that every worker's brief carries" below, its own task or issue file, `start-task` (the claim first); done means merged with green checks and recorded; it waits for the checks in the foreground and reports once.
 - **The look at production of the evening of 2026-12-26 is made** (the log, 21:19): the first three runs on `0.2.8` and that of `0.1.1` are published, no errors.
-- **Worktrees to clear:** `awesome-dijkstra-81394e` (I-205) and `wizardly-heisenberg-d72fea` (26.7), which shells still held at 23:48.
+- **Worktrees to clear:** `awesome-dijkstra-81394e` (I-205), which shells still held on 2026-12-27, 07:35.
 - **From I-216's review, no issue yet:** the address that an old version shows is I-218, by the owner's word; points 1 to 3 of its log are the host of a private feed alone, and 4, 6 and 7 are the owner's.
 - **From I-218's review** ([log](../issues/archived/I-218.log.md)): points 1 to 3 are [I-219](../issues/archived/I-219.md), for `0.2.10` (step 10f), by the owner's word of 2026-12-27. Point 4, a public feed on the host of a private outlet, is the owner's to decide.
 
@@ -64,7 +66,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **Then the orchestrator:** writes its own list first and checks the note against it, reads production (the legal versions, runs at work), syncs values only when the version needs one (`deploy/sync-github-env.mjs --exclude SUPPORT_URL`, dry first, names only), **keeps the VM's log** (`podman logs news-bot > ~/news-bot-<old version>.log 2>&1` on the VM, by `~/.ssh/news-bot-vm`; missed at `0.2.8`), merges by a merge commit between two scheduled runs (`0.1.1` at 07:00 and 19:00, the service's bots at 16:00, 20:07 and 21:09, the time of Kyiv), tags, watches the deployment, brings `main` back into `develop` by a merge commit, and looks at the first runs.
 - **The tag** is pushed from the orchestrator's own worktree (`npm ci`, `generate` and a build first), in one push with the branch that brings `main` back, whose tree is the same: one run of the hook for both, under `caffeinate -i`.
 
-## Open since `0.2.8` and `0.2.9`
+## Open since `0.2.8`, `0.2.9` and `0.2.10`
 
 - **The bots library is open to everyone since 2026-12-26, 08:59** (an admin switched its page on, one bot is public), so the first two points of the reading of 2026-12-26 below matter now; the owner was told.
 - **For the acceptance (16.9), from phase 26:** no person has read the French, German and Polish texts; the real model's posts in the three languages, by the command in the log of 26.6, are read by a person who knows the language; the emails of the sign-up codes come in English in them until 16.7. **For the owner to confirm:** an admin who edits a legal page in Ukrainian and English alone keeps the shipped text of the other languages, which may be stale (26.5).

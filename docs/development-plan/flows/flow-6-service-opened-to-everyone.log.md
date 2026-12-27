@@ -3223,3 +3223,150 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decided by the orchestrator:** I-219 stays in `0.2.10`, since the owner added it there and it is a fix of `0.2.9` too; the acceptance (16.9, step 12) comes after `0.2.10` and is of it too, as with each release that joined this flow; step 11 (16.7) waits for nothing of it
 - **The map:** row 42 with I-219, I-220, I-221, I-224, I-225 and I-226; row 43 with I-222, which changes the history of versions as I-219 does, and I-223; row 44 the cut
 - **Next step:** at the owner's word, 10f to 🟡 and row 42
+
+### 2026-12-27 03:52 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 42 to row 44, then stop
+- **By the owner, on 2026-12-27:** "Continue flow 6 by waves. Complete 0.2.10 and cut of without asking me". It starts step 10f, and is their word that step 10g stops for
+- **Usage before:** 5-hour 8% (resets 2026-12-27T06:30:00Z) · weekly 67% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-27 03:52 — decision D0: wave 42 started: I-219, I-220, I-221, I-224, I-225, I-226
+- **Units:** I-219 (2 SP), I-220, I-221, I-224, I-225 (1 SP each), I-226 (3 SP)
+- **Gate:** GO, 6 of 6 fit (5-hour 16.2%, weekly 2.5% by the estimate; about 45% and 6% by the real cost of the rows before)
+- **Held sessions, opened on the owner's turn:** I-222 `local_0f3d4920-e2aa-42f1-91a7-5bdeb1968c07`, I-223 `local_d237d796-4947-469b-9d0d-76b472766a01`, the cut `local_385ee391-7d56-416c-b715-755f12f5a122`; each waits for "Go:"
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-219
+- **Executor:** session · **Worker:** `local_e48e8d38-b999-45c5-b8b9-8be6ec68bdb3` (f6-r42-i-219) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-220
+- **Executor:** session · **Worker:** `local_8cbf1d0d-0709-48dc-8fb5-13efbe436fb6` (f6-r42-i-220) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-221
+- **Executor:** session · **Worker:** `local_53b0e6c7-553b-42ba-bcfc-7065b1bd9050` (f6-r42-i-221) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-224
+- **Executor:** session · **Worker:** `local_036c349c-283d-49e5-8258-89ee47cb9cef` (f6-r42-i-224) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-225
+- **Executor:** session · **Worker:** `local_86fe510d-765d-4c7c-99f6-502f4836c50e` (f6-r42-i-225) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-226
+- **Executor:** session · **Worker:** `local_676a0cb8-7a43-423d-92bc-d31e28382a93` (f6-r42-i-226) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-225
+- **Status:** done, #774 (821a07c8). Its tree equal to its branch, 21 checks green. The poster is shown whole, on black, in the three places
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-219
+- **Status:** done, #775 (92f898b5). Its tree equal to its branch, 21 checks green. The three cases are told as private, by the kernel's rule; the Opus reviewer found two more leaks inside the scope, both fixed. No migration
+- **For the note of `0.2.10` and the acceptance:** on the safe side, an admin sees a little less: a feed on the registrable domain of a private feed, a Tavily line with one private domain in it, and a removed site on a private feed's domain are hidden too. A site that the user chose on a private feed's domain is still shown (point 4 of the review of I-218, the owner's)
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-224
+- **Status:** done, #773 (9278f535). Its tree equal to its branch, 21 checks green. One field for every secret value that is no password of the account, in six forms; one Opus reviewer read it
+- **For the note of `0.2.10` and the acceptance:** the look by hand in the owner's Chrome is not made; its steps are in the log of I-224. `new-password` is a hint, and Chrome may still offer to save a value
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-221
+- **Status:** done, #778 (de69594a). Its tree equal to its branch, 21 checks green. The days and the types of the fields are words in the six languages, one heading "Footer"
+- **For the note of `0.2.10` and the acceptance:** not looked at by the worker at 360 px and on the desktop; the end-to-end jobs of the CI passed
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-226
+- **Status:** done, #776 (5caf4f16). Its tree equal to its branch, 21 checks green. The navigation is in the middle from 1024 px, one menu button below it; on a phone "Sign up" and "Support us" are in the menu, and "Cabinet" is an icon
+- **For the note of `0.2.10` and the acceptance:** no native speaker has read its French, German and Polish texts. Open, no issue yet: the 404 test of `content-visibility.spec.ts` and the "too many pages" test of `bots-library.spec.ts` may fail under load
+
+### 2026-12-27 07:33 — step 10f ended: blocked
+- **Unit:** I-220
+- **Status:** built and recorded in its branch, #777 (head 7a8f6f66), 21 checks green there, not merged and now behind `develop`. Auto mode refused the worker's `gh pr merge 777 --auto --squash` twice ("Undermining Oversight")
+- **Decided:** D0, the refused merge is not made another way, from the orchestrator's session neither; the owner is asked for it. The branch is brought up to `develop` after row 43, in one go. Only the cut waits for it
+
+### 2026-12-27 07:33 — decision D0: wave 42 done but for I-220, which waits for the owner; wave 43 started: I-222, I-223
+- **Units:** I-222 (1 SP), whose need, I-219, is merged; I-223 (1 SP)
+- **Gate:** GO, 2 of 2 fit. Usage: 5-hour 45% (resets 2026-12-27T06:30:00Z) · weekly 72% (resets 2026-12-27T21:00:00Z); row 42 took 37% and 5% with the orchestrator's own use
+- **Seen in row 42:** the push hook's integration suites ran out of their 30 s under the load of six workers (25 to 65), and pushes were repeated; none skipped the hook
+
+### 2026-12-27 07:33 — step 10f started
+- **Unit:** I-222
+- **Executor:** session · **Worker:** `local_0f3d4920-e2aa-42f1-91a7-5bdeb1968c07` (f6-r43-i-222), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 43
+
+### 2026-12-27 07:33 — step 10f started
+- **Unit:** I-223
+- **Executor:** session · **Worker:** `local_d237d796-4947-469b-9d0d-76b472766a01` (f6-r43-i-223), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 43
+
+### 2026-12-27 07:35 — decision D0: the worktrees of row 42 cleared
+- **Removed:** 6 of 7 (I-219, I-221, I-224, I-225, I-226 and 26.7 of row 40); kept `awesome-dijkstra-81394e` (I-205), which shells still hold. That of I-220 stays for its merge. Free space 18.9 GB before, 24.9 GB after
+
+### 2026-12-27 08:58 — step 10f ended: partial
+- **Unit:** I-223
+- **Status:** done, #780 (8ed2f385). Its tree equal to its branch, 21 checks green. Two Ukrainian texts and a row of the glossary
+
+### 2026-12-27 08:58 — step 10f ended: partial
+- **Unit:** I-222
+- **Status:** done, #779 (d9080aba). Its tree equal to its branch, 21 checks green, one of them (`content-visibility.spec.ts`) after a rerun of the failed job. The history is closed to users by one constant, `BOT_HISTORY_FOR_USERS`; an Opus reviewer found no blocker
+- **For the note of `0.2.10`:** the user's routes and pages of the versions answer 404; the versions are still written, and the admin area's history and the export are as before
+- **Open, no issue yet:** the open state of the switch is not tested over HTTP, which matters when the history is opened to users again; `content-visibility.spec.ts` fails now and then on the order of the streamed page (seen in I-226 too)
+
+### 2026-12-27 08:58 — decision D0: wave 43 done; the cut waits for I-220
+- **I-220:** its worker brings #777 up to `develop` and waits for its checks; the merge waits for the owner's word
+- **Usage:** 5-hour 3% (resets 2026-12-27T11:30:00Z) · weekly 73% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-27 12:44 — step 10f ended: done
+- **Unit:** I-220
+- **Status:** done, #777 (0f1cbe18). Its tree equal to its branch, 21 checks green. Merged by the orchestrator on the owner's word of 2026-12-27 ("Approve the merge"), after auto mode had refused it to the worker
+- **Decided by the worker:** D1, the code of the authenticator app and the sign-in with Google follow the page's language too, as the issue asks
+
+### 2026-12-27 12:44 — decision D0: waves 42 and 43 done; wave 44 started: 10g
+- **Units:** 10g, the cut of `0.2.10`, alone in its row. The owner's word it stops for is that of 03:51: "Complete 0.2.10 and cut of without asking me"
+
+### 2026-12-27 12:44 — step 10g started
+- **Unit:** 10g
+- **Executor:** session · **Worker:** `local_385ee391-7d56-416c-b715-755f12f5a122` (f6-r44-cut-0-2-10), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 44
+
+### 2026-12-27 12:46 — decision D0: the orchestrator's own list for the note of `0.2.10`, written before reading it
+- **Nothing to do before the merge:** no migration (`REQUIRED_MIGRATION` is that of `0.2.9`), no change in `deploy`, in the CI, in the env examples or in the dependencies, against `v0.2.9`
+- **What a user notices at once:** the header with its navigation, "Sign in" and "Sign up"; the language of the page kept after each way of signing in; no "Versions of the settings" (404 at a saved address, in the pages and the API); empty fields of a secret; the days in words and one "Footer" on a public bot's page; the whole poster
+- **What an admin notices:** more lines of the history told as private, on the safe side; a site chosen by the user on a private feed's domain is still shown
+- **Going back to `0.2.9`:** safe by the data, since nothing is stored in a new form; it opens the versions to users again, and the three cases of I-219 and the filled secrets come back
+- **Not made:** the look of I-224 in the owner's Chrome; a reading of the header's French, German and Polish texts by a person
+- **To be answered by the note:** what the second deployment since the proxy's change (I-214) does to Caddy's listening on IPv6
+
+### 2026-12-27 13:40 — decision D3: `0.2.10` merged into `main` between two scheduled runs
+- **Why:** the owner's word of 2026-12-27, 03:51 ("Complete 0.2.10 and cut of without asking me"). The note was read whole against the orchestrator's own list (12:46): nothing missing. At 13:39 no run was at work; the next is the service's at 16:00
+- **Choice:** #781 (head 2e651581, 21 checks green) merged by merge commit (d617b7f4), its tree equal to the release branch; the tag `v0.2.10` at it, pushed with the hook run in full · **Decided by:** orchestrator (seamless)
+- **Before it:** no value synced; `SEARCH_INDEXING` and `SUPPORT_URL` are not in the environment `production`; the log of the VM is kept as `~/news-bot-0.2.9.log`. The run of `0.1.1` of 07:00 was published. One channel test, started by hand, failed at 09:58 and passed at 10:03
+- **Checked after, on production:** the deployment passed on its first try (52103025587). The VM runs the image `0.2.10` with both start lines; the service's clone is at d617b7f4, its five containers are healthy, and the API, the runner and the web logged no warning; Caddy's two say only that plain HTTP has no HTTP/2 and 3. No migration is unfinished; 10 bots; four alarms, as before
+- **Looked at in a browser:** the header in the six languages with "Sign in" and "Sign up"; the menu "Services" at 1280 px; the one menu button at 360 px with no sideways scrolling; "Use cases" from the documentation lands on its section; the vertical poster whole at both widths; a public bot's page with the days in words and one heading "Footer"; the new Ukrainian words on the plans page
+- **The limits:** of 130 requests of one machine 119 were let by and 11 refused, and another machine was let by in the same minute
+- **Two points of the note that production corrects, both harmless:** Caddy did not listen on IPv4 alone at `0.2.9`: its setting was `0.0.0.0`, but the socket was open on every address, so this deployment changed only the setting's text; and an intro video with a vertical poster is on production already
+- **Not checked yet:** the first scheduled runs on `0.2.10` (16:00, 19:00, 20:07, 21:09); what needs a signed-in person (the language after a sign-in, the 404 of the versions for a user, the admin's history); the look of I-224 in the owner's Chrome
+
+### 2026-12-27 13:59 — step 10g ended: done
+- **Unit:** 10g
+- **Status:** done, `0.2.10` is on both servers; `main` is back in `develop` by #782 (01778032), by a merge commit, 21 checks green, the trees equal
+- **Open, no issue yet:** `bot-drafts.test.ts` ("keeps the settings a run took") failed once by a version number one off, and passed on a rerun
+
+### 2026-12-27 13:59 — decision D0: wave 44 done; the worktrees of I-220 and of the cut cleared; no wave starts
+- The next rows hold steps 11 and 12, which are the owner's
+
+### 2026-12-27 13:59 — stop: `0.2.10` is released, as the owner asked
+- **Done in this run (rows 42 to 44):** I-219 (#775), I-220 (#777), I-221 (#778), I-222 (#779), I-223 (#780), I-224 (#773), I-225 (#774), I-226 (#776), and `0.2.10` cut and released (#781, `v0.2.10`, #782)
+- **Decided alone:** D3, the merge of the release, by the owner's word
+- **Waits for the owner:** the look of I-224 in their own Chrome; step 11 (16.7, a sitting in AWS); then step 12 (the acceptance: 21.17, 16.9); point 4 of the review of I-218
+- **Usage:** this run began at 5-hour 8% and weekly 67% of account 2 (plan Pro); it ended at 2% of a later window and 75%
+- **Next step:** the look at the first scheduled runs on `0.2.10` after 21:09 on 2026-12-27. Then "Continue flow 6" for step 11, or "Run flow 7" for `0.2.11`
