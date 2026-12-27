@@ -79,6 +79,12 @@ the disk) is not sent twice. A message names no person.
 - A person let in from the waiting list gets an email that says so; it is not a notification, and is always sent.
 - Emails go through Amazon SES. Until the service has its email sender it only logs that an email would be sent, with no address and no text,
   and the settings page says that emails are not sent yet.
+- A failure of SES that passes (no answer, too many requests, an error of its side) is tried again: six tries over about an hour, the wait doubling from two
+  minutes, the same for every email, the approval and the invitations included. A lasting one (a refused address or message, a key without the right, an
+  unverified domain) is not tried again. After the last try, or a lasting failure, the job is among the failed ones of the emails queue, where the admins see it;
+  the reason holds the name of the failure and its status, never an address or SES's own words. Each try asks again whether the person still wants the email
+  and still has an account, and one who switched emails off meanwhile gets none. Once SES has taken an email a failure of the log does not send it again; when
+  SES's answer is lost on the way, a second email is possible, and accepted.
 - The **email log** of the admin area (`emails.view`) lists the emails sent, the newest first, and what SES says of each: delivered, bounced or complained of.
   It has no address and no text. When more than 5% of a day's emails bounce, or complaints reach 0.1%, the admins are told once until it ends.
 - What SES says reaches the service through Amazon SNS, and the service believes only a message that Amazon signed and that is of its own topic: the
