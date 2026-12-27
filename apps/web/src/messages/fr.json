@@ -1840,6 +1840,7 @@
       "secretSaved": "Enregistré : {hint}.",
       "secretUnset": "Pas encore de valeur.",
       "secretMissing": "Aucune valeur n’est enregistrée pour {names}. Une requête qui l’utilise n’est pas envoyée, et son élément est exclu de la publication.",
+      "secretOriginsMissing": "La valeur enregistrée de {name} a été donnée pour d’autres adresses que {origins}. Une requête vers {origins} ne la reçoit pas, et son élément est exclu de la publication. Donnez à nouveau la valeur pour l’y envoyer.",
       "secretUsedBy": "Utilisé par {places}.",
       "secretUnused": "Aucune requête ne l’utilise.",
       "secretKept": "Retirez-le des requêtes pour le supprimer.",

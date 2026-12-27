@@ -38,8 +38,12 @@ class ScriptedRequests implements FixedItemRequests {
   }
 }
 
-const headers = (values: Record<string, string>): FixedItemSecrets => ({
-  secretOf: (_botId, name) => Promise.resolve(values[name] ?? null)
+/** The secrets of the bot: each with its value, given for `origins`, the origin of the requests of the tests unless a test says another. */
+const headers = (
+  values: Record<string, string>,
+  origins: readonly string[] | null = ['https://api.test']
+): FixedItemSecrets => ({
+  secretOf: (_botId, name) => Promise.resolve(values[name] === undefined ? null : { value: values[name], origins })
 })
 
 const noSearch = (): Promise<FixedItemSearch> => Promise.reject(new Error('no search expected'))
@@ -455,6 +459,95 @@ describe('the filling of the fixed items in the writing stage', () => {
       const result = await told.outcome
       expect(JSON.stringify([result, warnings])).not.toContain(KEY)
       expect(result.failed[0]?.reason).toContain('••••')
+    })
+
+    describe('the origin a secret is given for (22.2)', () => {
+      /** The item of the run with the one request, at `url`, that uses the secret KEY in a header. */
+      const at = (
+        url: string,
+        origins: readonly string[] | null
+      ): Promise<{ requests: ScriptedRequests; result: FixedItemsOfRun }> => {
+        const requests = new ScriptedRequests({ 'https://': '[{"rate": "41.45"}]', 'http://': '[{"rate": "41.45"}]' })
+        const item = anApiFixedItem('https://api.test', {
+          requests: [{ id: 'usd', method: 'GET', url, query: {}, headers: { authorization: 'Bearer {secret:KEY}' } }],
+          fields: [{ name: 'USD', request: 'usd', path: '$[0].rate', type: FieldType.Text }],
+          text: '{USD}'
+        })
+        return new FillFixedItems(
+          requests,
+          headers({ KEY }, origins),
+          new FakeLanguageModel(),
+          new MemoryFixedItemRecords(),
+          logger
+        )
+          .fill([item], bot())
+          .then((result) => ({ requests, result }))
+      }
+      const refusal = {
+        itemId: 'nbu-rates',
+        reason: 'the secret KEY is not given for the address of "usd": its owner gives it again'
+      }
+
+      it('sends the key to the origin it was given for, and a changed path or query keeps it', async () => {
+        for (const url of ['https://api.test/rates', 'https://api.test/v2/other?x=1', 'https://API.test:443/rates']) {
+          const { requests, result } = await at(url, ['https://api.test'])
+          expect([url, result.failed]).toEqual([url, []])
+          expect(requests.sent).toHaveLength(1)
+        }
+      })
+
+      it('sends it nowhere else: not to another host, a subdomain, another port or another scheme', async () => {
+        for (const url of [
+          'https://evil.test/rates',
+          'https://api.test.evil.test/rates',
+          'https://sub.api.test/rates',
+          'https://api.test:8443/rates',
+          'http://api.test/rates',
+          'https://api.test@evil.test/rates'
+        ]) {
+          const { requests, result } = await at(url, ['https://api.test'])
+          expect([url, requests.sent, result.failed]).toEqual([url, [], [refusal]])
+        }
+      })
+
+      it('sends nothing for a secret that is bound to no origin yet, or to none of the request', async () => {
+        for (const origins of [null, [], ['https://elsewhere.test']]) {
+          const { requests, result } = await at('https://api.test/rates', origins)
+          expect([origins, requests.sent, result.failed]).toEqual([origins, [], [refusal]])
+        }
+      })
+
+      it('goes by what the secret was given for, whatever the settings of the run say', async () => {
+        // The settings of an older version of the bot, or of a draft, name the address that the owner gave the key for
+        const older = await at('https://api.test/rates', ['https://api.test'])
+        // and those of a later version, edited by someone else, name another
+        const later = await at('https://evil.test/rates', ['https://api.test'])
+        expect([older.result.failed, later.result.failed]).toEqual([[], [refusal]])
+        expect(later.requests.sent).toEqual([])
+      })
+
+      it('does not write the key in the reason', async () => {
+        const { result } = await at('https://evil.test/rates', ['https://api.test'])
+        expect(JSON.stringify(result)).not.toContain(KEY)
+      })
+
+      it('lets a request with no secret go to any origin', async () => {
+        const requests = new ScriptedRequests({ 'https://': '[{"rate": "41.45"}]' })
+        const item = anApiFixedItem('https://api.test', {
+          requests: [{ id: 'usd', method: 'GET', url: 'https://free.test/rates', query: {}, headers: {} }],
+          fields: [{ name: 'USD', request: 'usd', path: '$[0].rate', type: FieldType.Text }],
+          text: '{USD}'
+        })
+        const result = await new FillFixedItems(
+          requests,
+          headers({}, []),
+          new FakeLanguageModel(),
+          new MemoryFixedItemRecords(),
+          logger
+        ).fill([item], bot())
+        expect(result.failed).toEqual([])
+        expect(requests.sent).toHaveLength(1)
+      })
     })
   })
 })

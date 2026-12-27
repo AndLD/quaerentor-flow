@@ -99,7 +99,9 @@ describe('the forms that ask for a secret', () => {
       <ItemsForm
         bot={richBot}
         itemLimit={5}
-        savedSecrets={[{ name: 'API_KEY', hint: '…1234', updatedAt: '2026-12-16T10:00:00.000Z' }]}
+        savedSecrets={[
+          { name: 'API_KEY', hint: '…1234', updatedAt: '2026-12-16T10:00:00.000Z', origins: [], unbound: [] }
+        ]}
       />
     )
 

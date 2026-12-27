@@ -72,10 +72,12 @@ import {
   type TokenStatus
 } from '../application/stored-bot.js'
 
-const secretAnswerOf = ({ name, hint, updatedAt }: SavedSecret): RequestSecretStatus => ({
+const secretAnswerOf = ({ name, hint, updatedAt, origins, unbound }: SavedSecret): RequestSecretStatus => ({
   name,
   hint,
-  updatedAt: updatedAt.toISOString()
+  updatedAt: updatedAt.toISOString(),
+  origins: [...origins],
+  unbound: [...unbound]
 })
 
 const tokenAnswerOf = ({ destinationId, hint, updatedAt }: TokenStatus): DestinationTokenStatus => ({
@@ -360,8 +362,9 @@ export class BotsController {
     })
   }
 
+  /** Names, the origins each is given for and those it lacks, to a guest as well, so that an editor sees that the owner has to give a key; a hint only to the owner (22.2). */
   @Get(':botId/request-secrets')
-  @BotNeeds(BOT_NEED.Owner)
+  @BotNeeds(BOT_NEED.View)
   listRequestSecrets(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<RequestSecretList> {
     return this.secrets.list(owner, botId).then((result) => {
       if (!result.ok) throw tokenRefusal(result.error)
@@ -375,9 +378,9 @@ export class BotsController {
     @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Param('name', new ZodValidationPipe(requestSecretNameSchema)) name: string,
-    @Body(new ZodValidationPipe(requestSecretSchema)) { value }: RequestSecret
+    @Body(new ZodValidationPipe(requestSecretSchema)) { value, origins }: RequestSecret
   ): Answer<RequestSecretStatus> {
-    return this.secrets.save(owner, botId, name, value).then((result) => {
+    return this.secrets.save(owner, botId, name, value, origins).then((result) => {
       if (!result.ok) {
         if (result.error === REQUEST_SECRET_FAILURE.Limit) {
           throw new ConflictException({

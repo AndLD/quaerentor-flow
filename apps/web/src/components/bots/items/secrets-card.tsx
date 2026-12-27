@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { API_ERROR_CODE } from '@quaerentor/contracts'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
-import type { SecretValues } from '@/lib/bots/items-draft'
+import type { SecretOrigins, SecretValues } from '@/lib/bots/items-draft'
 import { SecretValueField } from './secret-value-field'
 
 /** What a page says of where a secret is used: the places, each as the item's legend and the request's number name them. */
@@ -20,6 +20,7 @@ function SecretRow({
   name,
   saved,
   places,
+  origins,
   typed,
   onType,
   onSaved,
@@ -29,6 +30,7 @@ function SecretRow({
   name: string
   saved: RequestSecretStatus | undefined
   places: readonly string[]
+  origins: readonly string[]
   typed: string
   onType: (value: string) => void
   onSaved: (status: RequestSecretStatus) => void
@@ -65,7 +67,15 @@ function SecretRow({
           {t('secretMissing', { names: name })}
         </p>
       )}
-      <SecretValueField botId={botId} name={name} saved={saved} typed={typed} onType={onType} onSaved={onSaved} />
+      <SecretValueField
+        botId={botId}
+        name={name}
+        saved={saved}
+        origins={origins}
+        typed={typed}
+        onType={onType}
+        onSaved={onSaved}
+      />
       {saved !== undefined && (
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -90,10 +100,13 @@ function SecretRow({
 /** The form that gives a new name its value. */
 function NewSecret({
   botId,
+  origins,
   onSaved,
   onType
 }: {
   botId: string
+  /** The origins of the requests that use each name: a new name that no request uses yet is given for none, and asked again once one does (22.2). */
+  origins: SecretOrigins
   onSaved: (status: RequestSecretStatus) => void
   onType: (name: string, value: string) => void
 }): JSX.Element {
@@ -112,7 +125,7 @@ function NewSecret({
     try {
       const { data, error } = await api.PUT('/bots/{botId}/request-secrets/{name}', {
         params: { path: { botId, name } },
-        body: { value: value.trim() }
+        body: { value: value.trim(), origins: [...(origins[name] ?? [])] }
       })
       if (data === undefined) {
         setFailure(failureOf(error))
@@ -179,6 +192,7 @@ export function SecretsCard({
   botId,
   saved,
   places,
+  origins,
   typed,
   onType,
   onSaved,
@@ -187,6 +201,7 @@ export function SecretsCard({
   botId: string
   saved: readonly RequestSecretStatus[]
   places: SecretPlaces
+  origins: SecretOrigins
   typed: SecretValues
   onType: (name: string, value: string) => void
   onSaved: (status: RequestSecretStatus) => void
@@ -207,6 +222,7 @@ export function SecretsCard({
               name={name}
               saved={saved.find((secret) => secret.name === name)}
               places={places[name] ?? []}
+              origins={origins[name] ?? []}
               typed={typed[name] ?? ''}
               onType={(value) => {
                 onType(name, value)
@@ -217,7 +233,7 @@ export function SecretsCard({
           ))}
         </ul>
       )}
-      <NewSecret botId={botId} onSaved={onSaved} onType={onType} />
+      <NewSecret botId={botId} origins={origins} onSaved={onSaved} onType={onType} />
     </SettingsCard>
   )
 }

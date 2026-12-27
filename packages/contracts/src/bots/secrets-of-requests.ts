@@ -79,3 +79,46 @@ export function secretHostsOf(configuration: Parameters<typeof secretUsesOf>[0])
   }
   return [...hosts].map(([name, set]) => ({ name, hosts: [...set] }))
 }
+
+/** The most origins one secret may be given for. */
+export const MAX_SECRET_ORIGINS = 10
+
+/**
+ * The origin that a request's address names (its scheme, host and port, in the form a browser writes it), with its date variables filled; none when the address
+ * cannot be read or is not HTTPS, which no data request may be (22.2).
+ */
+export function originOfRequest(url: string): string | null {
+  const parsed = URL.parse(withDatesOfExample(url))
+  return parsed?.protocol === 'https:' ? parsed.origin : null
+}
+
+/** Whether a text is an origin as `originOfRequest` writes it: HTTPS, a host, a port that is not the default, and nothing more. */
+export const isOrigin = (text: string): boolean => URL.parse(text)?.origin === text && text.startsWith('https://')
+
+/** A secret of a bot with the origins that the requests using it name: each once, in order of first use (22.2). */
+export interface SecretOrigins {
+  readonly name: string
+  readonly origins: readonly string[]
+}
+
+/**
+ * The secrets that a configuration's requests use, each with the origins of those requests. A request whose address has no origin (the schema refuses
+ * such an address) adds none, so that its secret is bound to nothing.
+ */
+export function secretOriginsOf(configuration: Parameters<typeof secretUsesOf>[0]): SecretOrigins[] {
+  const origins = new Map<string, Set<string>>()
+  for (const topic of configuration.topics) {
+    for (const item of topic.fixedItems) {
+      if (item.kind !== FIXED_ITEM_KIND.Api) continue
+      for (const request of item.requests) {
+        const origin = originOfRequest(request.url)
+        for (const name of secretNamesOfRequest(request)) {
+          const known = origins.get(name) ?? new Set<string>()
+          if (origin !== null) known.add(origin)
+          origins.set(name, known)
+        }
+      }
+    }
+  }
+  return [...origins].map(([name, set]) => ({ name, origins: [...set] }))
+}

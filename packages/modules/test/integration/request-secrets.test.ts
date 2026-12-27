@@ -21,6 +21,8 @@ const ANN = {
 }
 const BOT_ID = '00000000-0000-4000-8000-0000000000c1'
 const KEY = 'key-of-the-api-5678'
+/** The origin of the requests of the bot's fixed item. */
+const ORIGINS = ['https://bank.gov.ua']
 const at = new Date('2026-12-12T10:00:00Z')
 
 describe('the secrets of the data requests in the store', () => {
@@ -68,17 +70,17 @@ describe('the secrets of the data requests in the store', () => {
     const drafts = new PrismaBotDraftRepository(database)
     const secretsOf = (cipher: FakeCipher): RequestSecrets => new RequestSecrets(bots, store, cipher, clock, drafts)
 
-    expect((await secretsOf(new FakeCipher('old')).save(ANN, BOT_ID, 'X_KEY', KEY)).ok).toBe(true)
+    expect((await secretsOf(new FakeCipher('old')).save(ANN, BOT_ID, 'X_KEY', KEY, ORIGINS)).ok).toBe(true)
     const secrets = secretsOf(new FakeCipher('old'))
     expect(await secrets.list(ANN, BOT_ID)).toEqual({
       ok: true,
-      value: [{ name: 'X_KEY', hint: '…5678', updatedAt: at }]
+      value: [{ name: 'X_KEY', hint: '…5678', updatedAt: at, origins: ORIGINS, unbound: [] }]
     })
     expect(await secrets.list({ ...ANN, id: '00000000-0000-4000-8000-000000000000' }, BOT_ID)).toMatchObject({
       ok: false
     })
     const runner = new BotSecrets(new PrismaDestinationTokenRepository(database), store, new FakeCipher('new'))
-    expect(await runner.secretOf(BOT_ID, 'X_KEY')).toBe(KEY)
+    expect(await runner.secretOf(BOT_ID, 'X_KEY')).toEqual({ value: KEY, origins: ORIGINS })
     expect(await runner.secretOf(BOT_ID, 'OTHER')).toBeNull()
     expect(await runner.rotate('new', 5)).toBe(1)
     expect(await runner.rotate('new', 5)).toBe(0)
@@ -87,20 +89,28 @@ describe('the secrets of the data requests in the store', () => {
     })
     expect(row).toMatchObject({ keyId: 'new', hint: '…5678', updatedAt: at })
     await store.replaceRecord(
-      { botId: BOT_ID, name: row.name, record: 'stale', hint: '', keyId: 'x', at },
+      { botId: BOT_ID, name: row.name, record: 'stale', hint: '', keyId: 'x', origins: null, at },
       'not the record'
     )
     expect(await store.recordOf(BOT_ID, row.name)).toBe(row.record)
-    await secretsOf(new FakeCipher('new')).save(ANN, BOT_ID, 'X_KEY', 'another-key-0000')
-    expect(await runner.secretOf(BOT_ID, 'X_KEY')).toBe('another-key-0000')
+    await secretsOf(new FakeCipher('new')).save(ANN, BOT_ID, 'X_KEY', 'another-key-0000', ORIGINS)
+    expect(await runner.secretOf(BOT_ID, 'X_KEY')).toEqual({ value: 'another-key-0000', origins: ORIGINS })
 
     // A request uses the name, so it stays; one that no request uses goes
     expect(await secrets.remove(ANN, BOT_ID, 'X_KEY')).toMatchObject({ ok: false, error: { failure: 'in-use' } })
-    await secretsOf(new FakeCipher('new')).save(ANN, BOT_ID, 'UNUSED', KEY)
+    await secretsOf(new FakeCipher('new')).save(ANN, BOT_ID, 'UNUSED', KEY, ORIGINS)
     expect(await secrets.remove(ANN, BOT_ID, 'UNUSED')).toEqual({ ok: true, value: undefined })
     expect(await runner.secretOf(BOT_ID, 'UNUSED')).toBeNull()
     // A row of the older form is not listed
-    await store.save({ botId: BOT_ID, name: 'nbu-rates/usd/x-key', record: 'r', hint: 'h', keyId: 'old', at })
+    await store.save({
+      botId: BOT_ID,
+      name: 'nbu-rates/usd/x-key',
+      record: 'r',
+      hint: 'h',
+      keyId: 'old',
+      origins: null,
+      at
+    })
     const listed = await secrets.list(ANN, BOT_ID)
     expect(listed.ok ? listed.value.map((one) => one.name) : []).toEqual(['X_KEY'])
   })

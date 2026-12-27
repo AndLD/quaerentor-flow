@@ -1,5 +1,6 @@
 import {
   hostOfRequest,
+  originOfRequest,
   API_METHOD,
   type ApiMethod,
   type BotConfiguration,
@@ -340,6 +341,29 @@ export interface SecretUseOnPage {
   readonly request: number
   /** The host that the request's address names, where the value of the secret is sent (I-193); none while the address cannot be read. */
   readonly host: string
+  /** The origin that the request's address names, which a value is given for (22.2); none while the address cannot be read or is not HTTPS. */
+  readonly origin: string | null
+}
+
+/** The origins that each secret is used at, by its name: the origins that a value saved now is given for (22.2). */
+export type SecretOrigins = Readonly<Record<string, readonly string[]>>
+
+/** The origins of the requests that use each secret, each once. */
+export function secretOriginsOfUses(uses: readonly SecretUseOnPage[]): SecretOrigins {
+  const origins: Record<string, string[]> = {}
+  for (const { name, origin } of uses) {
+    const known = (origins[name] ??= [])
+    if (origin !== null && !known.includes(origin)) known.push(origin)
+  }
+  return origins
+}
+
+/** The origins that a request of the form sends a saved secret to and the value was not given for: it is given again for them. */
+export function unboundOrigins(
+  saved: { readonly origins: readonly string[] } | undefined,
+  used: readonly string[]
+): string[] {
+  return saved === undefined ? [] : used.filter((origin) => !saved.origins.includes(origin))
 }
 
 /** The uses of the secrets in the items of the form, as the form numbers them: the items of each topic from 1, and the requests of each item. */
@@ -358,7 +382,8 @@ export function secretUsesOfItems(
                 topic: topic.name,
                 item: itemIndex + 1,
                 request: requestIndex + 1,
-                host: hostOfRequest(request.url) ?? '?'
+                host: hostOfRequest(request.url) ?? '?',
+                origin: originOfRequest(request.url)
               }))
             )
           : []

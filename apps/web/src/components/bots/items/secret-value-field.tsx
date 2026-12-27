@@ -6,6 +6,7 @@ import { PendingLabel } from '@/components/account/pending-label'
 import { SecretField } from '@/components/account/secret-field'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
+import { unboundOrigins } from '@/lib/bots/items-draft'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 
 /**
@@ -16,6 +17,7 @@ export function SecretValueField({
   botId,
   name,
   saved,
+  origins,
   typed,
   onType,
   onSaved
@@ -23,6 +25,8 @@ export function SecretValueField({
   botId: string
   name: string
   saved: RequestSecretStatus | undefined
+  /** The origins of the requests that use the secret: the value is given for them, and sent to no other (22.2). */
+  origins: readonly string[]
   typed: string
   onType: (value: string) => void
   onSaved: (status: RequestSecretStatus) => void
@@ -32,6 +36,7 @@ export function SecretValueField({
   const [pending, setPending] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
   const ready = typed.trim() !== ''
+  const unbound = unboundOrigins(saved, origins)
 
   async function save(): Promise<void> {
     if (!ready || pending) return
@@ -40,7 +45,7 @@ export function SecretValueField({
     try {
       const { data, error } = await api.PUT('/bots/{botId}/request-secrets/{name}', {
         params: { path: { botId, name } },
-        body: { value: typed.trim() }
+        body: { value: typed.trim(), origins: [...origins] }
       })
       if (data === undefined) setFailure(failureOf(error))
       else onSaved(data)
@@ -53,6 +58,11 @@ export function SecretValueField({
 
   return (
     <div className="grid min-w-0 gap-2">
+      {unbound.length > 0 && (
+        <p role="status" className="text-sm text-destructive" data-selectable>
+          {t('secretOriginsMissing', { name, origins: unbound.join(', ') })}
+        </p>
+      )}
       <SecretField
         name={`secret-${name}`}
         label={t('secretValue', { name })}

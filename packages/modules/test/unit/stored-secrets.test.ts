@@ -268,7 +268,7 @@ describe("a destination's token", () => {
         NO_COPIES,
         NO_IMAGES
       )
-    const value = { value: 'a-key' }
+    const value = { value: 'a-key', origins: [] }
     const nobody = { ...ANN, id: 'nobody' }
 
     expect(await controller(new FakeCipher()).listRequestSecrets(ANN, BOT_ID)).toEqual({ secrets: [] })
@@ -587,6 +587,8 @@ describe("Telegram's check of a token and its channel", () => {
 describe("a secret of a bot's data requests (I-196)", () => {
   const KEYED_BOT = '00000000-0000-4000-8000-0000000000b2'
   const KEY = 'user-key-of-the-api-1234'
+  /** The origin of the requests of the keyed bot's item. */
+  const ORIGINS = ['https://bank.gov.ua']
   const keyed = new MemoryBots()
   /** The first request of the first API item uses the secret `API_KEY` in its address, its query, a header and its body. */
   const withSecret = (headers: Record<string, string>): typeof ownerConfiguration => ({
@@ -619,14 +621,14 @@ describe("a secret of a bot's data requests (I-196)", () => {
     const store = new MemoryRequestSecrets()
     const secrets = new RequestSecrets(bots, store, new FakeCipher('2026-12'), clock, NO_BOT_DRAFTS)
 
-    expect(await secrets.save(ANN, KEYED_BOT, 'API_KEY', KEY)).toEqual({
+    expect(await secrets.save(ANN, KEYED_BOT, 'API_KEY', KEY, ORIGINS)).toEqual({
       ok: true,
-      value: { name: 'API_KEY', hint: '…1234', updatedAt: at }
+      value: { name: 'API_KEY', hint: '…1234', updatedAt: at, origins: ORIGINS, unbound: [] }
     })
     expect(store.secrets.get(`${KEYED_BOT}/API_KEY`)?.record).not.toContain(KEY)
     expect(JSON.stringify(await secrets.list(ANN, KEYED_BOT))).not.toContain(KEY)
     const runner = new BotSecrets(new MemoryTokens(), store, new FakeCipher('2026-12'))
-    expect(await runner.secretOf(KEYED_BOT, 'API_KEY')).toBe(KEY)
+    expect(await runner.secretOf(KEYED_BOT, 'API_KEY')).toEqual({ value: KEY, origins: ORIGINS })
     expect(await runner.secretOf(KEYED_BOT, 'OTHER')).toBeNull()
     const copied = store.secrets.get(`${KEYED_BOT}/API_KEY`)
     if (copied !== undefined) await store.save({ ...copied, name: 'OTHER' })
@@ -635,14 +637,18 @@ describe("a secret of a bot's data requests (I-196)", () => {
 
   it('is refused for another bot, a name that is not one, or an API with no key pair', async () => {
     const secrets = new RequestSecrets(bots, new MemoryRequestSecrets(), new FakeCipher(), clock, NO_BOT_DRAFTS)
-    expect(await secrets.save(ANN, BOT_ID, 'API_KEY', KEY)).toEqual({ ok: false, error: 'not-found' })
-    expect(await secrets.save(ANN, KEYED_BOT, 'nbu-rates/usd/x-key', KEY)).toEqual({ ok: false, error: 'not-found' })
+    expect(await secrets.save(ANN, BOT_ID, 'API_KEY', KEY, ORIGINS)).toEqual({ ok: false, error: 'not-found' })
+    expect(await secrets.save(ANN, KEYED_BOT, 'nbu-rates/usd/x-key', KEY, ORIGINS)).toEqual({
+      ok: false,
+      error: 'not-found'
+    })
     expect(
       await new RequestSecrets(bots, new MemoryRequestSecrets(), null, clock, NO_BOT_DRAFTS).save(
         ANN,
         KEYED_BOT,
         'API_KEY',
-        KEY
+        KEY,
+        ORIGINS
       )
     ).toEqual({ ok: false, error: 'not-configured' })
   })
@@ -650,17 +656,17 @@ describe("a secret of a bot's data requests (I-196)", () => {
   it('is kept up to a limit, and a name that is kept is replaced past it', async () => {
     const secrets = new RequestSecrets(bots, new MemoryRequestSecrets(), new FakeCipher(), clock, NO_BOT_DRAFTS)
     for (let index = 0; index < MAX_REQUEST_SECRETS; index += 1) {
-      expect((await secrets.save(ANN, KEYED_BOT, `KEY_${String(index)}`, KEY)).ok).toBe(true)
+      expect((await secrets.save(ANN, KEYED_BOT, `KEY_${String(index)}`, KEY, ORIGINS)).ok).toBe(true)
     }
-    expect(await secrets.save(ANN, KEYED_BOT, 'ONE_MORE', KEY)).toEqual({ ok: false, error: 'limit' })
-    expect((await secrets.save(ANN, KEYED_BOT, 'KEY_0', 'another-key-0000')).ok).toBe(true)
+    expect(await secrets.save(ANN, KEYED_BOT, 'ONE_MORE', KEY, ORIGINS)).toEqual({ ok: false, error: 'limit' })
+    expect((await secrets.save(ANN, KEYED_BOT, 'KEY_0', 'another-key-0000', ORIGINS)).ok).toBe(true)
   })
 
   it('is taken away, unless a request of the settings or of the draft uses its name, which is then told with its place', async () => {
     const store = new MemoryRequestSecrets()
     const secrets = new RequestSecrets(bots, store, new FakeCipher(), clock, NO_BOT_DRAFTS)
-    await secrets.save(ANN, KEYED_BOT, 'API_KEY', KEY)
-    await secrets.save(ANN, KEYED_BOT, 'UNUSED', KEY)
+    await secrets.save(ANN, KEYED_BOT, 'API_KEY', KEY, ORIGINS)
+    await secrets.save(ANN, KEYED_BOT, 'UNUSED', KEY, ORIGINS)
 
     const refused = await secrets.remove(ANN, KEYED_BOT, 'API_KEY')
     expect(refused).toMatchObject({ ok: false, error: { failure: 'in-use' } })
@@ -678,7 +684,7 @@ describe("a secret of a bot's data requests (I-196)", () => {
     const inDraft = new RequestSecrets(bots, store, new FakeCipher(), clock, {
       find: () => Promise.resolve(drafted as never)
     })
-    await inDraft.save(ANN, KEYED_BOT, 'DRAFTED', KEY)
+    await inDraft.save(ANN, KEYED_BOT, 'DRAFTED', KEY, ORIGINS)
     expect(await inDraft.remove(ANN, KEYED_BOT, 'DRAFTED')).toMatchObject({ ok: false, error: { failure: 'in-use' } })
   })
 
@@ -695,14 +701,15 @@ describe("a secret of a bot's data requests (I-196)", () => {
       ANN,
       KEYED_BOT,
       'API_KEY',
-      KEY
+      KEY,
+      ORIGINS
     )
     const runner = new BotSecrets(tokens, store, new FakeCipher('new'))
 
     expect(await runner.rotate('new', 10)).toBe(1)
     expect(await runner.rotate('new', 10)).toBe(1)
     expect(store.secrets.get(`${KEYED_BOT}/API_KEY`)?.keyId).toBe('new')
-    expect(await runner.secretOf(KEYED_BOT, 'API_KEY')).toBe(KEY)
+    expect(await runner.secretOf(KEYED_BOT, 'API_KEY')).toEqual({ value: KEY, origins: ORIGINS })
     expect(await runner.rotate('new', 10)).toBe(0)
   })
 })

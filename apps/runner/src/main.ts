@@ -3,6 +3,7 @@ import { assertSchemaIsCurrent, createDatabase } from '@quaerentor/modules/datab
 import { createLogger, NestLogger } from '@quaerentor/modules/logging'
 import { BullMqJobQueue } from '@quaerentor/modules/queue'
 import { HybridSecretCipher, MissingSecretKeys } from '@quaerentor/modules/secrets'
+import { moveStoredSecrets } from './bind-secrets.js'
 import { createRunner } from './create-runner.js'
 import { environmentSchema, runSettingsOfRunner, serviceBotOf, stageConcurrencyOf } from './environment.js'
 import { startHealthServer } from './health-server.js'
@@ -17,6 +18,15 @@ try {
 
   const queue = new BullMqJobQueue(environment.REDIS_URL)
   const keys = environment.SECRETS_PRIVATE_KEYS
+  if (keys !== '') {
+    // Before any run: a key kept before 22.2 is bound to the origins of its requests, and until then a run leaves out the item that uses it. A failure here
+    // leaves those items out and stops nothing else, and the next start tries again
+    try {
+      await moveStoredSecrets(database, new HybridSecretCipher(environment.SECRETS_PUBLIC_KEY, keys), logger)
+    } catch (error) {
+      logger.error({ err: error }, 'The keys of the data requests could not be bound to their origins')
+    }
+  }
   await createRunner(
     { logger: new NestLogger(logger) },
     {
