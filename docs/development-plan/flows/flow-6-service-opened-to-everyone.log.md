@@ -3396,3 +3396,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The acceptance** (step 12) does not wait for step 11 either: the emails are accepted in the sitting of 16.7. Step 11 may come at any time, for example once the owner has decided on the domain; it is wanted before the sign-up opens to everyone (`0.3.0`)
 - **The map:** row 49 is 11b, row 50 is 11
 - **Decided by:** owner (the release without the emails, and the link), orchestrator (the rest)
+
+### 2026-12-27 15:29 — decision D3: step 11 (16.7) leaves this flow; it is step 5b of flow 3, in `0.3.0`
+- **By the owner, on 2026-12-27:** "Move 16.7 to the end of flow 3, release 0.3.0"
+- **What is done of it** stays in this log: the code and the guide (2026-12-24); nothing of the sitting in AWS
+- **Choice:** step 11 stays as a done `custom` step, the code alone, since the entries of 2026-12-24 name it; the map keeps its row. This flow ends with the acceptance · **Decided by:** owner

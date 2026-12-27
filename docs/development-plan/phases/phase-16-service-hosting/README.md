@@ -5,9 +5,9 @@
 **Status:** 🟡 In progress · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 The service goes to production by record 0006, and the owner's bot is copied to it; the real channel moves from `packages/bot` later, at the owner's word, without a gap or a doubled post.
-Each creation in a cloud console waits for the owner's confirmation, as in phase 7. Releases: `0.2.0`; 16.11 is in `0.2.2`, 16.10 comes after it, 16.7 and 16.9 after `0.2.7`, and 16.5 when the owner says that `0.1.1` is out of support ([releases](../../releases.md)).
+Each creation in a cloud console waits for the owner's confirmation, as in phase 7. Releases: `0.2.0`; 16.11 is in `0.2.2`, 16.10 comes after it, 16.9 after `0.2.11`, 16.7 in `0.3.0` (moved on 2026-12-27), and 16.5 when the owner says that `0.1.1` is out of support ([releases](../../releases.md)).
 
-**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.8, 16.6, 16.11, 16.10, 16.7, 16.9, 16.5: the core is hosted, on its own address, and accepted in part (`0.2.0`), then the service is compared with `0.1.1` and the owner's bot is copied to a test chat, the email sender comes after `0.2.7`, the whole service is accepted, and the real channel moves last, at the owner's word.
+**Execution order:** 16.1, 16.2, 16.3, 16.4, 16.8, 16.6, 16.11, 16.10, 16.9, 16.7, 16.5: the core is hosted, on its own address, and accepted in part (`0.2.0`), then the service is compared with `0.1.1` and the owner's bot is copied to a test chat, the email sender comes after `0.2.7`, the whole service is accepted, and the real channel moves last, at the owner's word.
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |

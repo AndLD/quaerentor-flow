@@ -56,3 +56,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-27:** "Move shared bots from release 0.4.2 to 0.2.11 flow 6." They stood in `0.3.0-dev.2` here, not in `0.4.2`
 - **Choice:** steps 4b to 4d (phase 22) are steps 10h and 11b of [flow 6](./flow-6-service-opened-to-everyone.md), and step 5 needs step 4. This flow has 51 SP: the payments, then support
 - **What stays for the payments:** the choice of who keeps the access to a bot when a plan shrinks is made in 17.9, with the other choices of a smaller plan · **Decided by:** owner (the release), orchestrator (the rest)
+
+### 2026-12-27 15:29 — decision D3: the emails through Amazon SES (16.7) come into this flow, as step 5b
+- **By the owner, on 2026-12-27:** "Move 16.7 to the end of flow 3, release 0.3.0"
+- **Choice:** step 5b, after the support (step 5) and before the cut of `0.3.0` (step 6), which needs it: the owner opens the sign-up to everyone after that deployment, and Cognito's sender carries 50 codes a day. Step 5 names the tasks of phase 18, since the scope `0.3.0` would hold 16.7 too. This flow has 54 SP
+- **What follows from it, decided by the orchestrator:** until then the emails of the payments and of the support are only logged, and their notices are in the cabinet alone; the codes of the sign-up have no text in Russian, French, German or Polish. AWS's answer takes about a day or more, so the request is sent before step 5 ends. If AWS refuses or is late, whether `0.3.0` is cut without it is the owner's word · **Decided by:** owner (the flow and the release), orchestrator (the rest)
