@@ -1,1 +1,0 @@
-Fixed: the poster of an intro video is shown whole, in its own proportions (a vertical one included), on the landing page and in the admin area's two previews, with its empty sides in the black of the player; the figure keeps its place and size (I-225).
