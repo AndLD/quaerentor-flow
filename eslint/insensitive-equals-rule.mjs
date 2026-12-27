@@ -7,8 +7,9 @@ const nameOf = ({ key, computed }) => {
   return key?.type === 'Identifier' && !computed ? key.name : undefined
 }
 
-/** @param {import('estree').Node | undefined} node what a constant assertion (`as const`) wraps */
-const bare = (node) => (node?.type === 'TSAsExpression' ? bare(node.expression) : node)
+/** Any mode but the plain `'default'`: a constant or a variable may hold `insensitive`, so it is refused too. */
+const mayBeInsensitive = (property) =>
+  nameOf(property) === 'mode' && !(property.value.type === 'Literal' && property.value.value === 'default')
 
 /** @type {import('eslint').Rule.RuleModule} */
 export const insensitiveEqualsRule = {
@@ -23,9 +24,7 @@ export const insensitiveEqualsRule = {
   create: (context) => ({
     ObjectExpression(node) {
       const properties = node.properties.filter(({ type }) => type === 'Property')
-      const insensitive = properties.some(
-        (property) => nameOf(property) === 'mode' && bare(property.value)?.value === 'insensitive'
-      )
+      const insensitive = properties.some(mayBeInsensitive)
       const operator = properties.map(nameOf).find((name) => WHOLE_VALUE.has(name))
       if (insensitive && operator !== undefined) context.report({ node, messageId: 'pattern', data: { operator } })
     }

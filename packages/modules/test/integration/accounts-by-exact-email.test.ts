@@ -3,6 +3,7 @@ import { PrismaRoleRepository } from '../../src/access/infrastructure/prisma-rol
 import { PrismaAccountLookup } from '../../src/accounts/infrastructure/prisma-account-lookup.js'
 import { PrismaSessionRepository } from '../../src/accounts/infrastructure/prisma-session-repository.js'
 import { PrismaUserRepository } from '../../src/accounts/infrastructure/prisma-user-repository.js'
+import { PrismaInvitationStore } from '../../src/bot-invitations/infrastructure/prisma-invitation-store.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { createTestDatabase } from './support/test-database.js'
 
@@ -64,7 +65,9 @@ describe('an account is found by its exact email', () => {
     it('when a person signs up with a password: they get an account of their own', async () => {
       const user = await signUp(email)
 
+      expect(user).toMatchObject({ email })
       expect(user?.id).not.toBe(john)
+      expect(await database.user.findUnique({ where: { subject: 'password' } })).toMatchObject({ id: user?.id })
       expect(await database.user.findUnique({ where: { id: john } })).toMatchObject({
         email: HELD,
         subject: 'google-john',
@@ -108,10 +111,30 @@ describe('an account is found by its exact email', () => {
 
   it('and takes the oldest of two accounts with one email', async () => {
     const older = randomUUID()
-    await add(older, HELD, 'older')
+    await add(older, HELD, 'older', true)
     await database.user.update({ where: { id: older }, data: { createdAt: new Date('2026-12-01T10:00:00Z') } })
 
     expect(await new PrismaAccountLookup(database).idOfEmail(HELD)).toBe(older)
+    // The one of them that only Google signed in first is the one a password goes to
+    expect(await signUp(HELD)).toMatchObject({ id: older })
+  })
+
+  it('and tells an admin of no more than two accounts with one email', async () => {
+    await add(randomUUID(), HELD, 'second')
+    await add(randomUUID(), HELD, 'third')
+
     expect(await new PrismaRoleRepository(database).usersOf(HELD)).toHaveLength(2)
+  })
+
+  it('and gives an invitation to the account whose email is confirmed before an older one', async () => {
+    const confirmed = randomUUID()
+    await add(confirmed, HELD, 'confirmed')
+    await database.user.update({
+      where: { id: confirmed },
+      data: { emailConfirmed: true, createdAt: new Date('2026-12-28T10:00:00Z') }
+    })
+    await database.user.update({ where: { id: john }, data: { emailConfirmed: false } })
+
+    expect(await new PrismaInvitationStore(database).accountOfEmail(HELD)).toMatchObject({ id: confirmed })
   })
 })

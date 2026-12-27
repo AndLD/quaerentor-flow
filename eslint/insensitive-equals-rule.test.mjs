@@ -21,7 +21,9 @@ describe('a whole value compared whatever its case', () => {
     "const where = { email: { mode: 'insensitive', equals: email } }",
     "const where = { email: { equals: email, mode: 'insensitive' as const } }",
     "const where = { email: { 'equals': email, 'mode': 'insensitive' } }",
-    "const where = { email: { in: emails, mode: 'insensitive' } }"
+    "const where = { email: { in: emails, mode: 'insensitive' } }",
+    'const where = { email: { equals: email, mode: Prisma.QueryMode.insensitive } }',
+    'const where = { email: { equals: email, mode } }'
   ]) {
     it(`is refused: ${code}`, () => {
       assert.deepEqual(problems(code), ['pattern'])
