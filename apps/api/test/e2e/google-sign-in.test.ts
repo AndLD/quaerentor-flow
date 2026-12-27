@@ -132,7 +132,7 @@ describe('signing in with Google through the API', () => {
     expect(browser.has('google_sign_in')).toBe(true)
   })
 
-  it('makes a new Google user in the language they began in, lands them where they were going, the same user every time', async () => {
+  it('makes a new Google user in the language they began in, lands them where they were going in the language of the page, the same user every time', async () => {
     const browser = new Browser()
 
     expect(await browser.signInWithGoogle('gail@example.com', '/api/session/google?locale=en&next=/app/settings')).toBe(
@@ -145,7 +145,7 @@ describe('signing in with Google through the API', () => {
     const again = new Browser()
     expect(
       await again.signInWithGoogle('gail@example.com', '/api/session/google?locale=uk&next=//elsewhere.test')
-    ).toBe('/en/app')
+    ).toBe('/uk/app')
     expect((await again.account()).id).toBe(first.id)
   })
 
@@ -163,7 +163,8 @@ describe('signing in with Google through the API', () => {
     }
     const browser = new Browser()
 
-    expect(await browser.signInWithGoogle('pat@example.com')).toBe('/uk/app')
+    // The account of the person is in Ukrainian, and the page that the sign-in began on is in English (I-220)
+    expect(await browser.signInWithGoogle('pat@example.com')).toBe('/en/app')
     expect(await browser.account()).toMatchObject({ status: 200, id })
     expect(own.linkedGoogleIds).toEqual([googleIdOf('pat@example.com')])
     expect(await database.user.count({ where: { email: 'pat@example.com' } })).toBe(1)

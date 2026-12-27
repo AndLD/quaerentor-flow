@@ -1,6 +1,5 @@
 import { ACCOUNT_ACCESS, type Account, type OwnAccess } from '@quaerentor/contracts'
 import { notFound, redirect } from 'next/navigation'
-import { LOCALES } from '@/i18n/locales'
 import { SITE_PATH } from '@/lib/site/pages'
 import { AREA_PATH, type AreaPath, DELETION_PATH, WAITING_PATH } from './areas'
 import { type AdminPage, isOpenTo } from '@/lib/admin/pages'
@@ -27,12 +26,14 @@ export async function requireAccount(locale: string, area: AreaPath): Promise<Ac
   return account
 }
 
-/** The sign-in and sign-up pages for a visitor: a person who is signed in already goes on to where they were going, in their own language. */
+/**
+ * The sign-in and sign-up pages for a visitor: a person who is signed in already goes on to where they were going, in the language of the page they
+ * were on and not of their account (I-220); the language of the account stays as it is saved, for the emails and the notices.
+ */
 export async function leaveIfSignedIn(locale: string, next: string | null): Promise<void> {
   const account = await readSession()
   if (account === null) return
-  const language = LOCALES.find((known) => known === account.language) ?? locale
-  redirect(`/${language}${next ?? AREA_PATH.Cabinet}`)
+  redirect(`/${locale}${next ?? AREA_PATH.Cabinet}`)
 }
 
 /** The admin area opens for a visitor who holds a permission, which only a role gives. */

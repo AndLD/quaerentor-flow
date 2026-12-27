@@ -1,4 +1,4 @@
-import { type Account, API_ERROR_CODE, authenticatorCodeSchema } from '@quaerentor/contracts'
+import { API_ERROR_CODE, authenticatorCodeSchema } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { createApiClient } from '@/lib/api/client'
@@ -13,7 +13,7 @@ export function SecondFactorForm({
   onSignedIn,
   onExpired
 }: {
-  onSignedIn: (account: Pick<Account, 'language'>) => void
+  onSignedIn: () => void
   onExpired: () => void
 }): JSX.Element {
   const t = useTranslations('SignIn')
@@ -22,8 +22,8 @@ export function SecondFactorForm({
   const form = useApiForm({
     schema: authenticatorCodeSchema,
     send: (body) => api.POST('/session/second-factor', { body }),
-    onSuccess: (_body, account) => {
-      onSignedIn(account)
+    onSuccess: () => {
+      onSignedIn()
     },
     onRefused: (failure) => {
       if (failure !== API_ERROR_CODE.SignInExpired) return false

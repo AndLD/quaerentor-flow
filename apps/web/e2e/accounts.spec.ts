@@ -218,19 +218,21 @@ for (const language of LANGUAGES) {
       }
     })
 
-    test('send a signed-in person from the sign-in and the sign-up to the cabinet, in their own language', async ({
+    test('send a signed-in person from the sign-in and the sign-up to the cabinet, in the language of the page and not of their account', async ({
       page
     }) => {
       const other: Language = language === 'uk' ? 'en' : 'uk'
       await signedInAccount(page, other)
 
-      await page.goto(`/${language}/sign-in`)
-      await expect(page).toHaveURL(`/${other}/app`)
-      await page.goto(`/${language}/sign-up`)
-      await expect(page).toHaveURL(`/${other}/app`)
+      for (const pageLanguage of [language, 'ru']) {
+        await page.goto(`/${pageLanguage}/sign-in`)
+        await expect(page).toHaveURL(`/${pageLanguage}/app`)
+        await page.goto(`/${pageLanguage}/sign-up`)
+        await expect(page).toHaveURL(`/${pageLanguage}/app`)
+      }
     })
 
-    test('go to the cabinet in the language of the account, whichever page the person signed in on', async ({
+    test('go to the cabinet in the language of the page the person signed in on, whatever the language of the account', async ({
       page,
       request
     }) => {
@@ -240,8 +242,8 @@ for (const language of LANGUAGES) {
 
       await fillSignIn(page, language, person.email, person.password)
 
-      // The account's first sign-in: the home page leads it to the onboarding (task 12.10)
-      await expect(page).toHaveURL(`/${other}/app/welcome`)
+      // The account's first sign-in: the home page leads it to the onboarding (task 12.10); its language stays as it was saved (I-220)
+      await expect(page).toHaveURL(`/${language}/app/welcome`)
     })
 
     test('send a cookie that the API no longer knows to the sign-in page, and show the page, not a loop', async ({
