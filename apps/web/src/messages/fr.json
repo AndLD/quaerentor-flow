@@ -4338,7 +4338,7 @@
           "square": "Carré (1:1)"
         },
         "beforehand": "(choisi d’avance)",
-        "preview": "L’affiche dans un lecteur : {shape}",
+        "preview": "L’affiche dans un lecteur : {shape}",
         "back": "Revenir à la forme choisie d’avance"
       },
       "posterTitle": "Affiche",
