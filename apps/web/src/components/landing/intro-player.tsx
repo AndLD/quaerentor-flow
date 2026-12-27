@@ -6,12 +6,13 @@ import { type CSSProperties, type JSX, useState } from 'react'
 import type { LandingVideo } from '@/lib/site/intro-video'
 
 /**
- * What the figure has on a phone, below the breakpoint `sm` (I-229): the shape of the video, from the first HTML on, so that the page does not move when
- * the poster comes or the video starts; and at most what the screen shows beneath the page's header, so that the player is whole with its controls, and
- * narrower than the page where it is tall. From `sm` on it is the wide figure that it always was.
+ * What the figure has (I-229, I-230): the shape of the player for a phone below the breakpoint `sm` and for a computer from it, both in the first HTML as
+ * custom properties, so that the page does not move when the poster comes, when the video starts, or at the width where one takes the place of the other.
+ * The player is at most as wide as the page (and 42rem on a computer), and at most as tall as the screen shows beneath the page's header, so that it is
+ * whole with its controls; it is in the middle, and the video is whole in it, on black.
  */
 const FIGURE_CLASSES =
-  'relative mx-auto w-full overflow-hidden rounded-lg border bg-black max-sm:[aspect-ratio:var(--player-ratio)] max-sm:w-[min(100%,calc((100svh-8rem)*var(--player-ratio)))] sm:aspect-video sm:max-w-2xl'
+  'relative mx-auto overflow-hidden rounded-lg border bg-black [aspect-ratio:var(--player-phone)] w-[min(100%,calc((100svh-8rem)*var(--player-phone)))] sm:[aspect-ratio:var(--player-computer)] sm:w-[min(100%,42rem,calc((100svh-8rem)*var(--player-computer)))]'
 
 /**
  * The figure with the intro video (I-166): its poster and a button to play, and nothing of the video is asked for before the press. After it the
@@ -24,7 +25,7 @@ export function IntroPlayer({ video }: { video: LandingVideo }): JSX.Element {
     <figure
       data-testid="intro-video"
       className={FIGURE_CLASSES}
-      style={{ '--player-ratio': video.ratio } as CSSProperties}
+      style={{ '--player-phone': video.ratios.phone, '--player-computer': video.ratios.computer } as CSSProperties}
     >
       {playing ? (
         <video

@@ -4327,6 +4327,20 @@
       },
       "details": "{name}: {seconds} s, {megabytes} MB",
       "detailsShaped": "{name}: {seconds} s, {megabytes} MB, {width}×{height} px",
+      "players": {
+        "title": "Player",
+        "lead": "The shape of the player on the landing page. The video is always whole in it: a video of another shape has black sides or bands, never a cut.",
+        "computer": "On a computer and a tablet",
+        "phone": "On a phone",
+        "shape": {
+          "wide": "Horizontal (16:9)",
+          "tall": "Vertical (9:16)",
+          "square": "Square (1:1)"
+        },
+        "beforehand": "(chosen beforehand)",
+        "preview": "The poster in a player that is {shape}",
+        "back": "Go back to the one chosen beforehand"
+      },
       "posterTitle": "Poster",
       "frame": "Frame at {seconds} s",
       "posterOf": "The poster of “{name}”",

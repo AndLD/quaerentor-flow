@@ -45,13 +45,23 @@ const fileAudited = ({ params }: AuditedCall): AuditedTarget => ({
 const createAudited = ({ body }: AuditedCall): AuditedTarget => ({
   type: AUDIT_TARGET.Content,
   id: 'video',
-  change: { created: (body as IntroVideoDraft).name }
+  change: {
+    created: (body as IntroVideoDraft).name,
+    computerPlayer: (body as IntroVideoDraft).computerPlayer,
+    phonePlayer: (body as IntroVideoDraft).phonePlayer
+  }
 })
 
 const saveAudited = ({ params, body }: AuditedCall): AuditedTarget => ({
   type: AUDIT_TARGET.Content,
   id: `video:${params['id'] ?? ''}`,
-  change: { name: (body as SaveIntroVideo).name, languages: (body as SaveIntroVideo).languages }
+  change: {
+    name: (body as SaveIntroVideo).name,
+    languages: (body as SaveIntroVideo).languages,
+    // None is the player chosen beforehand, which is worked out and not kept
+    computerPlayer: (body as SaveIntroVideo).computerPlayer,
+    phonePlayer: (body as SaveIntroVideo).phonePlayer
+  }
 })
 
 const deleteAudited = ({ params }: AuditedCall): AuditedTarget => ({

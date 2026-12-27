@@ -116,6 +116,8 @@ describe('the intro videos of the landing page (I-166)', () => {
     video: await upload(SITE_VIDEO_FILE_KIND.Video, MP4, 'video/mp4'),
     seconds: 30,
     shape: { width: 720, height: 1280 },
+    computerPlayer: null,
+    phonePlayer: null,
     poster: await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg'),
     subtitles: Object.fromEntries(
       await Promise.all(
@@ -373,6 +375,102 @@ describe('the intro videos of the landing page (I-166)', () => {
 
         files.failing.delete('get')
         expect((await videos.list()).videos[0]?.shape).toEqual({ width: 720, height: 720 })
+      })
+    })
+
+    describe('the players that an admin chose (I-230)', () => {
+      const saveWith = async (
+        draft: IntroVideoDraft,
+        choice: Pick<IntroVideoDraft, 'computerPlayer' | 'phonePlayer'>,
+        languages: ('uk' | 'en')[] = ['uk']
+      ): Promise<void> => {
+        const list = await videos.create(draft, ADMIN)
+        const own = list.videos[0] as IntroVideoDraft & { id: string }
+        await videos.save(own.id, { ...own, ...choice, languages }, ADMIN, list.revision as number)
+      }
+
+      it('are kept as chosen, for each kind of screen, in the list and in the public words', async () => {
+        await saveWith(await draftOf('Chosen'), { computerPlayer: 'tall', phonePlayer: 'square' })
+
+        expect((await videos.list()).videos[0]).toMatchObject({ computerPlayer: 'tall', phonePlayer: 'square' })
+        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
+          computerPlayer: 'tall',
+          phonePlayer: 'square'
+        })
+      })
+
+      it('are none for a video that nobody chose for, and the document keeps none', async () => {
+        await saveWith(await draftOf('Not chosen'), { computerPlayer: null, phonePlayer: null })
+
+        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
+          computerPlayer: null,
+          phonePlayer: null
+        })
+        expect(JSON.stringify(documents.records)).toContain('"computerPlayer":null')
+      })
+
+      it('are taken back by a save that sends none, and the other kind of screen keeps its own', async () => {
+        const draft = await draftOf('Taken back')
+        const list = await videos.create({ ...draft, computerPlayer: 'tall', phonePlayer: 'square' }, ADMIN)
+        const own = list.videos[0] as IntroVideoDraft & { id: string }
+
+        await videos.save(own.id, { ...own, phonePlayer: null, languages: ['uk'] }, ADMIN, list.revision as number)
+
+        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
+          computerPlayer: 'tall',
+          phonePlayer: null
+        })
+      })
+
+      it('stay with the video when its file is replaced by one of another shape, so that the one worked out follows the file', async () => {
+        const draft = await draftOf('Replaced')
+        const list = await videos.create({ ...draft, shape: { width: 1080, height: 1920 }, phonePlayer: 'wide' }, ADMIN)
+        const own = list.videos[0] as IntroVideoDraft & { id: string }
+        const next = await draftOf('Replaced')
+
+        await videos.save(
+          own.id,
+          { ...own, video: next.video, poster: next.poster, shape: { width: 1000, height: 1000 }, languages: ['uk'] },
+          ADMIN,
+          list.revision as number
+        )
+
+        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
+          shape: { width: 1000, height: 1000 },
+          phonePlayer: 'wide',
+          computerPlayer: null
+        })
+      })
+
+      it('are none for a document that was stored before them, with the document left as it was', async () => {
+        const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')
+        const before = {
+          id: '00000000-0000-4000-8000-0000000000c2',
+          name: 'Kept before',
+          video: siteVideoKeyOf('00000000-0000-4000-8000-0000000000c2.mp4'),
+          seconds: 20,
+          shape: { width: 1080, height: 1080 },
+          poster,
+          subtitles: {},
+          languages: ['uk'],
+          type: 'video/mp4',
+          bytes: MP4.length
+        }
+        await documents.save({
+          key: SITE_DOCUMENT.IntroVideos,
+          document: { revision: 0, videos: [before] },
+          changedAt: AT,
+          changedBy: ADMIN
+        })
+        const stored = JSON.stringify(documents.records)
+
+        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
+          shape: { width: 1080, height: 1080 },
+          computerPlayer: null,
+          phonePlayer: null
+        })
+        expect((await videos.list()).videos[0]).toMatchObject({ computerPlayer: null, phonePlayer: null })
+        expect(JSON.stringify(documents.records)).toBe(stored)
       })
     })
 
