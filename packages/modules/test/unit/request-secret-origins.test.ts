@@ -263,6 +263,22 @@ describe('the move of the keys kept before 22.2 (22.2)', () => {
     await expect(runner.secretOf(BOT, 'API_KEY')).rejects.toBeInstanceOf(SecretRefused)
   })
 
+  it('counts a record that opens to neither a value nor its origins, and passes on any other failure of the store', async () => {
+    const { store, runner } = setup()
+    await store.save({ ...kept('API_KEY', KEY), record: cipher.encrypt('\u0001{"value":1}', place) })
+    expect(await runner.bindStored(10)).toEqual({ moved: 0, failed: 1 })
+
+    const broken = new BotSecrets(
+      new MemoryTokens(),
+      Object.assign(new MemoryRequestSecrets(), {
+        ofUnbound: () => Promise.resolve([kept('API_KEY', KEY)]),
+        bind: () => Promise.reject(new Error('the store is down'))
+      }),
+      cipher
+    )
+    await expect(broken.bindStored(10)).rejects.toThrow('the store is down')
+  })
+
   it('gives the form of the version before back, and binds again when that version has run and this one starts', async () => {
     const { store, runner } = setup()
     await store.save(kept('API_KEY', KEY))

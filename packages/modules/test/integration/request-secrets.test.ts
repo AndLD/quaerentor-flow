@@ -164,4 +164,25 @@ describe('the secrets of the data requests in the store', () => {
     expect(await runner.bindStored(10)).toEqual({ moved: 2, failed: 0 })
     expect(await runner.secretOf(BOT_ID, 'X_KEY')).toEqual({ value: KEY, origins: ORIGINS })
   })
+
+  it('keeps a secret with no origins as one, and reads the newest settings of a bot that is not there as nothing', async () => {
+    await database.requestSecret.deleteMany()
+    const store = new PrismaRequestSecretRepository(database)
+    const sealed = { botId: BOT_ID, name: 'LEGACY', record: 'r', hint: '…1', keyId: 'old', at }
+    await store.save({ ...sealed, origins: null })
+    await store.save({ ...sealed, name: 'BOUND', origins: [] })
+    // A row whose copy of the origins is not a list is read as none
+    await database.$executeRaw`update request_secrets set origins = '"nonsense"'::jsonb where name = 'BOUND'`
+
+    expect((await store.ofBot(BOT_ID)).map(({ name, origins }) => [name, origins])).toEqual([
+      ['BOUND', null],
+      ['LEGACY', null]
+    ])
+    expect((await store.ofOtherKeys('current', 10)).map(({ origins }) => origins)).toEqual([null, null])
+    expect((await store.ofUnbound(10)).map(({ name }) => name)).toEqual(['LEGACY'])
+    expect(await store.newestSettingsOf('00000000-0000-4000-8000-0000000000ff')).toBeNull()
+    expect(await store.newestSettingsOf(BOT_ID)).not.toBeNull()
+    expect(await store.unbind({ ...sealed, origins: null }, 'r')).toBe(true)
+    expect(await store.bind({ ...sealed, origins: null }, 'r')).toBe(true)
+  })
 })
