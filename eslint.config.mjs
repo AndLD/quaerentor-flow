@@ -5,6 +5,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import nextPlugin from '@next/eslint-plugin-next'
 import reactHooks from 'eslint-plugin-react-hooks'
+import { insensitiveEqualsRule } from './eslint/insensitive-equals-rule.mjs'
 import { outsideSdkRule } from './eslint/outside-sdk-rule.mjs'
 
 export default tseslint.config(
@@ -54,8 +55,16 @@ export default tseslint.config(
   {
     // Every outside SDK stays in its port's adapter (record 0002); packages/bot is the frozen first version
     files: ['apps/*/src/**/*.{ts,tsx}', 'packages/{kernel,contracts,modules}/src/**/*.ts'],
-    plugins: { local: { rules: { 'outside-sdk-only-in-its-adapter': outsideSdkRule } } },
-    rules: { 'local/outside-sdk-only-in-its-adapter': 'error' }
+    // and no whole value is compared as a pattern (I-231)
+    plugins: {
+      local: {
+        rules: {
+          'outside-sdk-only-in-its-adapter': outsideSdkRule,
+          'no-insensitive-equals': insensitiveEqualsRule
+        }
+      }
+    },
+    rules: { 'local/outside-sdk-only-in-its-adapter': 'error', 'local/no-insensitive-equals': 'error' }
   },
   { rules: { 'no-console': 'error' } },
   prettier

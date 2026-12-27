@@ -82,6 +82,8 @@ flowchart LR
   `FileStorage`, `SecretCipher`, `ErrorReporter`, `PaymentGateway` (the table of record 0002 names the module and the adapter of each).
   The catalog with each port's SDKs and the folders of its adapter is `eslint/ports.mjs`; the lint rule
   `local/outside-sdk-only-in-its-adapter` refuses an import of one anywhere else, and an SDK of a provider that no port names everywhere.
+  `local/no-insensitive-equals` refuses Prisma's `equals` with `mode: 'insensitive'`, a pattern to PostgreSQL: an account is found by its exact email
+  (`userIdsOfEmail` of `packages/modules/src/database`).
 
 The boundaries are checked by the project's `check:boundaries` command: each module's layers, a module reached only through its entry
 (`@quaerentor/modules/<module>`), and nothing of the service importing `packages/bot` (`dependency-cruiser.service.cjs`). The service's

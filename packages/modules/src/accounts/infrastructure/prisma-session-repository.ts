@@ -1,4 +1,4 @@
-import type { Database } from '../../database/index.js'
+import { type Database, userIdsOfEmail } from '../../database/index.js'
 import type {
   SessionChange,
   SessionOfUser,
@@ -54,11 +54,8 @@ export class PrismaSessionRepository implements SessionRepository {
   }
 
   async endOfEmail(email: string): Promise<StoredSession[]> {
-    const users = await this.database.user.findMany({
-      where: { email: { equals: email, mode: 'insensitive' } },
-      select: { id: true }
-    })
-    const ended = await Promise.all(users.map(({ id }) => this.endOf(id)))
+    const users = await userIdsOfEmail(this.database, email)
+    const ended = await Promise.all(users.map((id) => this.endOf(id)))
     return ended.flat()
   }
 }
