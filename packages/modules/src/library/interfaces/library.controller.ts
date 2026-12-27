@@ -94,6 +94,20 @@ function listOf(result: Result<BotSource[], BotLibraryFailure>): BotSourceList {
 }
 
 /** The library as the cabinet reads it, and the choice of a bot's sources (the routes `listLibrary` to `removeBotSource`). */
+/**
+ * A source made shared again is the owner's to decide: its address was kept from the public and may hold a key, and an editor may keep one private but never
+ * publish one (task 22.1).
+ */
+function unmarkedByOwner(owner: BotHolding, body: MarkBotSource): MarkBotSource {
+  if (owner.botAccess !== undefined && !body.private) {
+    throw new ForbiddenException({
+      code: API_ERROR_CODE.BotAccessMissing,
+      message: 'Only the owner of the bot makes a private source shared'
+    })
+  }
+  return body
+}
+
 @Controller()
 @UseGuards(SignedIn)
 export class LibraryController {
@@ -150,7 +164,7 @@ export class LibraryController {
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(markBotSourceSchema)) body: MarkBotSource
   ): Answer<BotSourceList> {
-    return this.library.mark(owner, botId, body).then(listOf)
+    return this.library.mark(owner, botId, unmarkedByOwner(owner, body), false).then(listOf)
   }
 
   @Post('bots/:botId/draft/sources/marks')
@@ -161,7 +175,7 @@ export class LibraryController {
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(markBotSourceSchema)) body: MarkBotSource
   ): Answer<BotSourceList> {
-    return this.library.mark(owner, botId, body, true).then(listOf)
+    return this.library.mark(owner, botId, unmarkedByOwner(owner, body), true).then(listOf)
   }
 
   @Get('bots/:botId/draft/sources')

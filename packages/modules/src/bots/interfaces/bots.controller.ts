@@ -302,14 +302,23 @@ export class BotsController {
     @CurrentUser() user: User = holder as User
   ): Answer<Bot> {
     // The copy is the user's own bot, by their plan, whether the bot is theirs or one they are a guest of (task 22.1)
-    return this.bots.duplicate(holder, botId, body.name, user).then(async (result) => {
-      if (result.ok) {
-        await this.copies.copy(botId, result.value.id)
-        // The sites that the duplicate took are in its first version, not a change of its own (I-207)
-        await this.bots.recordSources(result.value.id, VERSION_AUTHOR.User, { into: 'first', authorUserId: user.id })
-      }
-      return this.botOf(result)
-    })
+    return this.bots
+      .duplicate(
+        holder,
+        botId,
+        body.name,
+        user,
+        // A guest's copy leaves out what the owner keeps private: the address of such a feed may hold a key
+        holder.botAccess === undefined ? undefined : (configuration) => this.copies.withoutPrivate(botId, configuration)
+      )
+      .then(async (result) => {
+        if (result.ok) {
+          await this.copies.copy(botId, result.value.id)
+          // The sites that the duplicate took are in its first version, not a change of its own (I-207)
+          await this.bots.recordSources(result.value.id, VERSION_AUTHOR.User, { into: 'first', authorUserId: user.id })
+        }
+        return this.botOf(result)
+      })
   }
 
   @Delete(':botId')

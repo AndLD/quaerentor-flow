@@ -316,7 +316,12 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
           (change.coverColor !== undefined && change.coverColor !== (before?.coverColor ?? null)) ||
           coverGone !== null
         if (profileChanged) {
-          await appendVersion(transaction, botId, alive, { author: VERSION_AUTHOR.User, at, profileChanged })
+          await appendVersion(transaction, botId, alive, {
+            author: VERSION_AUTHOR.User,
+            authorUserId: alive.userId,
+            at,
+            profileChanged
+          })
         }
         const released: string[] = coverGone === null ? [] : [coverGone]
         if (change.takeOut === true) {

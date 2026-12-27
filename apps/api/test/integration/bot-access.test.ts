@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { jest } from '@jest/globals'
 import type { INestApplication } from '@nestjs/common'
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js'
 import { ModulesContainer } from '@nestjs/core'
@@ -70,8 +71,8 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
     return parsed.success ? parsed.data.code : undefined
   }
 
-  const createBot = async (): Promise<Bot> =>
-    botSchema.parse((await call(ANN, 'POST', '/bots', { name: 'News', configuration })).body)
+  const createBot = async (settings: unknown = configuration): Promise<Bot> =>
+    botSchema.parse((await call(ANN, 'POST', '/bots', { name: 'News', configuration: settings })).body)
 
   const share = async (bot: Bot): Promise<void> => {
     expect(await guests.grant(bot.id, EDDIE.id, GUEST_ACCESS.Editor, ANN.id)).toBe(true)
@@ -146,18 +147,21 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
   })
 
   it('judges every route of a bot by the access to it: the owner, an editor, a viewer and a stranger', async () => {
-    const decisions: string[] = []
-    const original = BotAccessGuard.prototype.canActivate
-    BotAccessGuard.prototype.canActivate = async function (this: InstanceType<typeof BotAccessGuard>, context) {
-      try {
-        const allowed = await original.call(this, context)
-        decisions.push('allowed')
-        return allowed
-      } catch (error) {
-        const status = (error as { status?: number }).status
-        decisions.push(status === 403 ? 'not-enough' : status === 404 ? 'no-such-bot' : 'other')
-        throw error
-      }
+    // The guard's own verdict on each request, read from the calls it answered
+    const spy = jest.spyOn(BotAccessGuard.prototype, 'canActivate')
+    const verdict = async (from: number): Promise<string> => {
+      const settled = await Promise.all(
+        spy.mock.results.slice(from).map(async (result) =>
+          Promise.resolve(result.value as Promise<boolean>).then(
+            () => 'allowed',
+            (error: unknown) => {
+              const { status } = error as { status?: number }
+              return status === 403 ? 'not-enough' : status === 404 ? 'no-such-bot' : 'other'
+            }
+          )
+        )
+      )
+      return settled.join(',')
     }
     try {
       const table: string[] = []
@@ -171,9 +175,9 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
           user: SignedInUser,
           id = bot.id
         ): Promise<{ status: number; body: unknown; seen: string }> => {
-          const before = decisions.length
+          const before = spy.mock.results.length
           const answer = await call(user, route.method, concrete(id), body)
-          return { ...answer, seen: decisions.slice(before).join(',') }
+          return { ...answer, seen: await verdict(before) }
         }
         const need = route.need as Exclude<BotNeed, 'library'>
         const missing = await as(SAM, randomUUID())
@@ -186,7 +190,7 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
           need === BOT_NEED.View ? [viewer, editor, owner] : need === BOT_NEED.Edit ? [editor, owner] : [owner]
 
         // A stranger is told what is told of a bot that is not there
-        table.push(`${route.name} stranger ${stranger.status} ${stranger.seen}`)
+        table.push(`${route.name} stranger ${String(stranger.status)} ${stranger.seen}`)
         expect([route.name, stranger.status, stranger.body, stranger.seen]).toEqual([
           route.name,
           404,
@@ -208,7 +212,7 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
       }
       expect(table.length).toBe(routes.filter(({ need }) => need !== BOT_NEED.Library).length)
     } finally {
-      BotAccessGuard.prototype.canActivate = original
+      spy.mockRestore()
     }
   }, 600_000)
 
@@ -334,13 +338,28 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
   })
 
   it("makes a bot of their own of a guest's copy, by their plan, with no token, no key, no run and no private feed", async () => {
-    const bot = await createBot()
+    const secretFeed = 'https://feeds.example.com/mine?key=secret'
+    const sources = configuration['sources'] as {
+      sources: { kind: string; feeds?: { domain: string; url: string }[] }[]
+    }
+    const withFeed = {
+      ...configuration,
+      sources: {
+        ...sources,
+        sources: sources.sources.map((source) =>
+          source.kind === 'rss'
+            ? { ...source, feeds: [...(source.feeds ?? []), { domain: 'feeds.example.com', url: secretFeed }] }
+            : source
+        )
+      }
+    }
+    const bot = await createBot(withFeed)
     await share(bot)
     const feed = await database.libraryEntry.create({
       data: {
         id: randomUUID(),
         kind: 'feed',
-        address: 'https://feeds.example.com/mine?key=secret',
+        address: secretFeed,
         name: 'Mine',
         visibility: 'private',
         addedBy: ANN.id,
@@ -358,7 +377,10 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
 
     expect(await database.bot.findUniqueOrThrow({ where: { id: made.id } })).toMatchObject({ userId: VERA.id })
     expect(made.tokens).toEqual([])
-    expect(made.configuration).toEqual(bot.configuration)
+    // The copy reads what the owner's bot reads, but for the feed that the owner keeps private, whose address holds a key
+    expect(JSON.stringify(made.configuration)).not.toContain('key=secret')
+    expect(JSON.stringify(bot.configuration)).toContain('key=secret')
+    expect(JSON.stringify(made.configuration)).toContain('pravda.com.ua')
     expect(await database.run.count({ where: { botId: made.id } })).toBe(0)
     expect(await database.botSecret.count({ where: { botId: made.id } })).toBe(0)
     expect(await database.requestSecret.count({ where: { botId: made.id } })).toBe(0)
@@ -368,6 +390,33 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
     expect((await database.botVersion.findFirstOrThrow({ where: { botId: made.id } })).authorUserId).toBe(VERA.id)
     // A stranger cannot copy it
     expect((await call(SAM, 'POST', `/bots/${bot.id}/duplicate`, { name: 'Sam copy' })).status).toBe(404)
+  })
+
+  it('leaves it to the owner to make a source shared that they kept private, and to the editor only to keep one private', async () => {
+    const bot = await createBot()
+    await share(bot)
+    const mark = (user: SignedInUser, isPrivate: boolean, draft = false): Promise<{ status: number; body: unknown }> =>
+      call(user, 'POST', `/bots/${bot.id}${draft ? '/draft' : ''}/sources/marks`, {
+        kind: 'feed',
+        address: 'https://www.pravda.com.ua/rss/view_news/',
+        private: isPrivate
+      })
+
+    expect((await mark(EDDIE, false)).status).toBe(403)
+    expect(codeOf(await mark(EDDIE, false, true))).toBe(API_ERROR_CODE.BotAccessMissing)
+    expect((await mark(EDDIE, true)).status).toBe(200)
+    expect((await mark(ANN, false)).status).toBe(200)
+  })
+
+  it('shuts the bots of a blocked user, and of one who is being deleted, to their guests', async () => {
+    const bot = await createBot()
+    await share(bot)
+    await database.user.update({ where: { id: ANN.id }, data: { access: 'blocked' } })
+    const blocked = await call(EDDIE, 'GET', `/bots/${bot.id}`)
+    await database.user.update({ where: { id: ANN.id }, data: { access: 'active' } })
+    const active = await call(EDDIE, 'GET', `/bots/${bot.id}`)
+
+    expect([blocked.status, active.status]).toEqual([404, 200])
   })
 
   it('shows a guest which channels have a token, and no character of it', async () => {

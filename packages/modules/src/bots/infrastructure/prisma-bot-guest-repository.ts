@@ -1,3 +1,4 @@
+import { USER_ACCESS } from '../../accounts/index.js'
 import type { Database } from '../../database/index.js'
 import type { BotGuestRepository, BotStanding } from '../application/bot-guests.js'
 import { BOT_ACCESS, type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
@@ -10,7 +11,7 @@ export class PrismaBotGuestRepository implements BotGuestRepository {
       where: { id: botId, deletedAt: null },
       select: {
         userId: true,
-        user: { select: { language: true, timeZone: true } },
+        user: { select: { language: true, timeZone: true, access: true, deletion: { select: { userId: true } } } },
         guests: { where: { userId }, select: { access: true } }
       }
     })
@@ -22,6 +23,8 @@ export class PrismaBotGuestRepository implements BotGuestRepository {
       ownerTimeZone: bot.user.timeZone
     }
     if (bot.userId === userId) return { ...owner, access: BOT_ACCESS.Owner }
+    // A guest has no more than the owner has: the bot of a user who is blocked, or whose account is being deleted, is shut to them
+    if (bot.user.access !== USER_ACCESS.Active || bot.user.deletion !== null) return null
     const [guest] = bot.guests
     return guest === undefined ? null : { ...owner, access: guestAccessOf(guest.access) }
   }

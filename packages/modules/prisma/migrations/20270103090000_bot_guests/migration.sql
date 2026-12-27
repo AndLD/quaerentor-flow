@@ -48,5 +48,5 @@ ALTER TABLE "bot_versions" ADD CONSTRAINT "bot_versions_author_user_id_fkey" FOR
 ALTER TABLE "runs" ADD CONSTRAINT "runs_started_by_fkey" FOREIGN KEY ("started_by") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- Until now a bot had its owner alone: the owner made every version of a user, and started every run by hand (an admin's run and the schedule's name no user).
-UPDATE "bot_versions" SET "author_user_id" = "bots"."user_id" FROM "bots" WHERE "bots"."id" = "bot_versions"."bot_id" AND "bot_versions"."author" = 'user';
+UPDATE "bot_versions" SET "author_user_id" = "bots"."user_id" FROM "bots" WHERE "bots"."id" = "bot_versions"."bot_id" AND "bot_versions"."author" = 'user' AND "bot_versions"."version" > 0;
 UPDATE "runs" SET "started_by" = "user_id" WHERE "trigger" IN ('manual', 'preview', 'test', 'channel_test') AND NOT "by_admin";

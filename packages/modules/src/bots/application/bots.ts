@@ -196,12 +196,14 @@ export class Bots {
     owner: BotOwner,
     botId: string,
     name: string,
-    copier: BotOwner = owner
+    copier: BotOwner = owner,
+    shape: (configuration: BotConfiguration) => Promise<BotConfiguration> = (configuration) =>
+      Promise.resolve(configuration)
   ): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound | LimitBreach>> {
     const source = await this.read(owner, botId)
     if (!source.ok) return source
     // The copy has what its source has, an address over HTTP saved before the rule too
-    return this.add(copier, { name, configuration: source.value.configuration })
+    return this.add(copier, { name, configuration: await shape(source.value.configuration) })
   }
 
   /** Changes the name of a bot of the user; a new name is a version of its own, with the settings it had (I-202). */
