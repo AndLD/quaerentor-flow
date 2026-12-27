@@ -3448,3 +3448,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 22.1
 - **Executor:** session · **Worker:** `local_9b8d533c-c859-405d-b50b-a26e5b379cdf` (f6-r45-22-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 45
+
+### 2026-12-27 17:47 — decision D2: the weekly stop of the usage is 98%
+- **By the owner, on 2026-12-27:** "do not be afraid to pass by 85% weekly limit. You can go up to 98%"
+- **Choice:** `usage.stopAt.weekly` goes from 90 to 98; the 5-hour stop stays 85%, of which they said nothing · **Decided by:** owner

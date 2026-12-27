@@ -12,7 +12,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **By hand, the owner's:** the look of I-224 in their own Chrome, with a sign-in saved for the website; the four steps are in [its log](../issues/archived/I-224.log.md), with the fallback if a form still fills.
 - **Open, no issue yet, from `0.2.10`:** three tests that fail now and then (`content-visibility.spec.ts`, the "too many pages" test of `bots-library.spec.ts`, `bot-drafts.test.ts`), and the push hook's 30 s, which several workers at once run out of; the open state of `BOT_HISTORY_FOR_USERS` is not tested over HTTP.
 - **Start new sessions,** Sonnet 5.5 at high effort, permissions auto, a worktree each, `source_branch: "develop"`. A session for a later row is opened on a turn that the owner's message begins, and held until "Go:".
-- **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The owner let account 1 pass the weekly stop of 90%; for account 2 they said nothing.
+- **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The owner let account 1 pass the weekly stop of 90%; for account 2 the weekly stop is 98% since 2026-12-27, by their word (`usage.stopAt.weekly` of the flow); the 5-hour stop stays 85%.
 - **The brief of each worker:** the unit alone, of step 10h; a fetch and a branch from `origin/develop`; then `AGENTS.md`, the output of `harness flow prompt 6 10h` narrowed to the unit, the section "Notes that every worker's brief carries" below, its own task or issue file, `start-task` (the claim first); done means merged with green checks and recorded; it waits for the checks in the foreground and reports once.
 - **The look at production of the evening of 2026-12-26 is made** (the log, 21:19): the first three runs on `0.2.8` and that of `0.1.1` are published, no errors.
 - **Worktrees to clear:** `awesome-dijkstra-81394e` (I-205), which shells still held on 2026-12-27, 07:35.
@@ -31,7 +31,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
   setting first compares its name with the [owner's list](../../operations/owner-preparation.md): 14.5 and 14.12 invented names and cost I-155 and I-162.
 - **One record pull request per row,** not pushed again while it waits, since each push starts its checks over.
 - **The repository stays public** (2026-12-23), the social project's material in it included, though the organisation is asked later.
-- **The weekly stop of 90%** was lifted by the owner for rows 11 and 12 only, on the account of that time. Another account starts with the flow's own stops.
+- **The weekly stop of 90%** was lifted by the owner for rows 11 and 12 only, on the account of that time. Another account starts with the flow's own stops, whose weekly one is 98% since 2026-12-27.
 
 ## Notes that every worker's brief carries, beside `harness flow prompt`
 
