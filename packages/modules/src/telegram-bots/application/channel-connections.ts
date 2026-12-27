@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto'
-import { type ChannelConnectionAnswer, CONNECTION_STATE } from '@quaerentor/contracts'
+import { type ChannelConnectionAnswer, CONNECTION_STATE, type UserTelegramBot } from '@quaerentor/contracts'
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
+import { actorOf } from '../../bot-access/index.js'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import type { ChatRepository } from '../../service-bot/index.js'
 import { addressOf, CONNECTION_LIFETIME_MS, isLive } from './channel.js'
@@ -47,13 +48,15 @@ export class ChannelConnections {
     private readonly connections: ConnectionRepository,
     private readonly chats: Pick<ChatRepository, 'chatOfUser'>,
     private readonly clock: Clock,
+    /** The ids of the user's Telegram bots whose token the bot has a copy of: what a manager of the bot may connect a channel with besides their own (task I-233). */
+    private readonly usedBy: (botId: string) => Promise<readonly string[]> = () => Promise.resolve([]),
     /** Tells the button of one wait from another's: Telegram answers it with this number */
     private readonly newRequestId: () => number = () => randomInt(1, 2 ** 31)
   ) {}
 
   async of(owner: BotOwner, botId: string): Promise<Result<ChannelConnectionAnswer, ConnectFailure>> {
     if (!(await this.bots.read(owner, botId)).ok) return failed(CONNECT_FAILURE.NotFound)
-    return succeeded(await this.current(owner.id, botId))
+    return succeeded(await this.current(owner, botId))
   }
 
   async start(
@@ -62,14 +65,18 @@ export class ChannelConnections {
     userBotId: string
   ): Promise<Result<ChannelConnectionAnswer, ConnectFailure>> {
     if (!(await this.bots.read(owner, botId)).ok) return failed(CONNECT_FAILURE.NotFound)
-    const bot = await this.userBots.find(owner.id, userBotId)
+    // The person who connects is who asks: their Telegram bot, and their joined Telegram account, which is the one listened to. A manager may also use a Telegram
+    // bot of the owner's that this bot already uses, and no other (task I-233)
+    const by = actorOf(owner)
+    const bot = await this.botOf(owner, by, botId, userBotId)
     if (bot === null) return failed(CONNECT_FAILURE.NotFound)
-    const chat = await this.chats.chatOfUser(owner.id)
+    const chat = await this.chats.chatOfUser(by)
     if (chat === null) return failed(CONNECT_FAILURE.NotJoined)
     const now = this.clock.now()
     const connection: ConnectionRecord = {
       botId,
       userId: owner.id,
+      ...(by !== owner.id && { byUserId: by }),
       userBotId,
       telegramUserId: chat.chatId,
       state: CONNECTION_STATE.Waiting,
@@ -96,16 +103,41 @@ export class ChannelConnections {
       expiresAt: new Date(now.getTime() + CONNECTION_LIFETIME_MS)
     }
     if (!(await this.connections.update(confirmed))) return failed(CONNECT_FAILURE.NotFound)
-    return succeeded(await this.current(owner.id, botId))
+    return succeeded(await this.current(owner, botId))
+  }
+
+  /** The owner's Telegram bots that the bot uses, for a manager to choose among beside their own: no hint of a token. */
+  async usedOf(owner: BotOwner, botId: string): Promise<Result<UserTelegramBot[], typeof CONNECT_FAILURE.NotFound>> {
+    if (!(await this.bots.read(owner, botId)).ok) return failed(CONNECT_FAILURE.NotFound)
+    const records = await Promise.all((await this.usedBy(botId)).map((id) => this.userBots.find(owner.id, id)))
+    return succeeded(
+      records.flatMap((record) =>
+        record === null ? [] : [{ id: record.id, username: record.username, name: record.name, kind: record.kind, hint: '' }]
+      )
+    )
   }
 
   async cancel(owner: BotOwner, botId: string): Promise<boolean> {
     return (await this.bots.read(owner, botId)).ok && (await this.connections.delete(botId))
   }
 
-  private async current(userId: string, botId: string): Promise<ChannelConnectionAnswer> {
+  /** The Telegram bot of the person, else, for a manager, one of the owner's that the bot uses. */
+  private async botOf(owner: BotOwner, by: string, botId: string, userBotId: string): Promise<UserBotRecord | null> {
+    const own = await this.userBots.find(by, userBotId)
+    if (own !== null || by === owner.id) return own
+    return (await this.usedBy(botId)).includes(userBotId) ? this.userBots.find(owner.id, userBotId) : null
+  }
+
+  private async current(owner: BotOwner, botId: string): Promise<ChannelConnectionAnswer> {
     const connection = await this.connections.ofBot(botId)
-    const bot = connection === null ? null : await this.userBots.find(userId, connection.userBotId)
-    return connection === null || bot === null ? {} : answerOf(connection, bot, this.clock.now())
+    const bot =
+      connection === null
+        ? null
+        : ((await this.userBots.find(connection.byUserId ?? owner.id, connection.userBotId)) ??
+          (await this.userBots.find(owner.id, connection.userBotId)))
+    if (connection === null || bot === null) return {}
+    // The names of the owner's other bots that publish to the same channel are the owner's to read
+    const shown = owner.by === undefined ? connection : { ...connection, sharedWith: [] }
+    return answerOf(shown, bot, this.clock.now())
   }
 }

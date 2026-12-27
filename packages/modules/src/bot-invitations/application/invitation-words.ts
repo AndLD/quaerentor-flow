@@ -1,24 +1,26 @@
 import { INVITATION_DAYS } from '@quaerentor/contracts'
+import { GUEST_ACCESS, type GuestAccess } from '../../bot-access/index.js'
 import type { EmailLanguage } from '../../notifications/index.js'
 
 /** What the email of an invitation says, in each language of the emails: no free text of anyone's but the names of the owner and of the bot. */
 interface Words {
   /** The title and the subject's end: an invitation to a shared bot. */
-  readonly invites: (owner: string, bot: string, access: 'viewer' | 'editor') => string
+  readonly invites: (owner: string, bot: string, access: GuestAccess) => string
   readonly days: string
   readonly account: string
   readonly open: string
   readonly ignore: string
 }
 
-const access = (viewer: string, editor: string) => (kind: 'viewer' | 'editor') => (kind === 'editor' ? editor : viewer)
+const access = (viewer: string, editor: string, manager: string) => (kind: GuestAccess) =>
+  kind === GUEST_ACCESS.Manager ? manager : kind === GUEST_ACCESS.Editor ? editor : viewer
 
-const EN = access('to see it', 'to edit it')
-const UK = access('щоб бачити його', 'щоб змінювати його')
-const RU = access('чтобы видеть его', 'чтобы менять его')
-const FR = access('pour le consulter', 'pour le modifier')
-const DE = access('um ihn zu sehen', 'um ihn zu bearbeiten')
-const PL = access('aby go widzieć', 'aby go edytować')
+const EN = access('to see it', 'to edit it', 'to manage it')
+const UK = access('щоб бачити його', 'щоб змінювати його', 'щоб керувати ним')
+const RU = access('чтобы видеть его', 'чтобы менять его', 'чтобы управлять им')
+const FR = access('pour le consulter', 'pour le modifier', 'pour le gérer')
+const DE = access('um ihn zu sehen', 'um ihn zu bearbeiten', 'um ihn zu verwalten')
+const PL = access('aby go widzieć', 'aby go edytować', 'aby nim zarządzać')
 
 /** The words of every language. The French, German and Polish are those of the website's sharing texts. */
 export const INVITATION_WORDS: Readonly<Record<EmailLanguage, Words>> = {

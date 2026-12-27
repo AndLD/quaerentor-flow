@@ -1,4 +1,17 @@
-import { BOT_NEED, BotHolder, BotNeeds, type BotHolding } from '../../bot-access/index.js'
+import {
+  BOT_GIFTS,
+  BOT_NEED,
+  BotHolder,
+  type BotGifting,
+  type BotHolding,
+  BotNeeds,
+  GIFT_KIND,
+  MANAGER_ACT,
+  MANAGER_NOTICES,
+  type ManagerNoticing,
+  noteGift,
+  tellOwner
+} from '../../bot-access/index.js'
 import {
   Body,
   Controller,
@@ -17,13 +30,13 @@ import {
   API_KEY_PROVIDER,
   apiKeySchema,
   type ApiKey,
-  type ApiKeyList,
   type ApiKeyProvider,
   type ApiKeyStatus as ApiKeyAnswer,
+  type BotApiKeyList,
   type BotsWithOwnKeys
 } from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
-import { API_KEY_FAILURE, type ApiKeyStatus } from '../application/api-keys.js'
+import { API_KEY_FAILURE, API_KEYS, type ApiKeys, type ApiKeyStatus } from '../application/api-keys.js'
 import {
   BOT_API_KEY_FAILURE,
   BOT_API_KEYS,
@@ -64,44 +77,60 @@ function providerOf(name: string): ApiKeyProvider {
 @Controller()
 @UseGuards(SignedIn)
 export class BotApiKeysController {
-  constructor(@Inject(BOT_API_KEYS) private readonly keys: BotApiKeys) {}
+  constructor(
+    @Inject(BOT_API_KEYS) private readonly keys: BotApiKeys,
+    @Inject(API_KEYS) private readonly accountKeys: Pick<ApiKeys, 'list'>,
+    @Inject(MANAGER_NOTICES) private readonly notices: ManagerNoticing,
+    @Inject(BOT_GIFTS) private readonly gifts: BotGifting
+  ) {}
 
   @Get('account/keys/bots')
   ofUser(@CurrentUser() user: User): Answer<BotsWithOwnKeys> {
     return this.keys.ofUser(user.id).then((bots) => ({ bots }))
   }
 
+  /** The bot's own keys by their hints, and which providers' key the owner's account has: a manager is told that the bot uses one, never a hint of it. */
   @Get('bots/:botId/keys')
-  @BotNeeds(BOT_NEED.Owner)
-  async list(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Promise<ApiKeyList> {
+  @BotNeeds(BOT_NEED.Manage)
+  async list(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Promise<BotApiKeyList> {
     const keys = await this.keys.list(owner.id, botId)
     if (keys === null) throw new NotFoundException('No such bot')
-    return { keys: keys.map(answerOf), serviceKeys: await this.keys.onServiceKeys(owner.id) }
+    return {
+      keys: keys.map(answerOf),
+      serviceKeys: await this.keys.onServiceKeys(owner.id),
+      accountProviders: (await this.accountKeys.list(owner.id)).map(({ provider }) => provider)
+    }
   }
 
   @Put('bots/:botId/keys/:provider')
-  @BotNeeds(BOT_NEED.Owner)
+  @BotNeeds(BOT_NEED.Manage)
   save(
     @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('provider') name: string,
     @Body(new ZodValidationPipe(apiKeySchema)) body: ApiKey
   ): Answer<ApiKeyAnswer> {
-    return this.keys.save(owner.id, botId, providerOf(name), body.key).then((result) => {
+    const provider = providerOf(name)
+    return this.keys.save(owner.id, botId, provider, body.key).then(async (result) => {
       if (!result.ok) throw keyRefusal(result.error)
+      await noteGift(this.gifts, owner, botId, GIFT_KIND.ApiKey, provider)
+      await tellOwner(this.notices, owner, botId, MANAGER_ACT.KeyGiven)
       return answerOf(result.value)
     })
   }
 
   @Delete('bots/:botId/keys/:provider')
-  @BotNeeds(BOT_NEED.Owner)
+  @BotNeeds(BOT_NEED.Manage)
   delete(
     @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('provider') name: string
   ): Answer<{ deleted: true }> {
-    return this.keys.delete(owner.id, botId, providerOf(name)).then((deleted) => {
+    const provider = providerOf(name)
+    return this.keys.delete(owner.id, botId, provider).then(async (deleted) => {
       if (!deleted) throw new NotFoundException('No key of this provider')
+      await this.gifts.taken(botId, GIFT_KIND.ApiKey, provider)
+      await tellOwner(this.notices, owner, botId, MANAGER_ACT.KeyRemoved)
       return { deleted: true as const }
     })
   }

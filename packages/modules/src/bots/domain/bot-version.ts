@@ -1,3 +1,5 @@
+import { NETWORK } from '@quaerentor/contracts'
+
 /** The version of a new bot's configuration; every save makes the next one (record 0002, rule 4). */
 export const FIRST_VERSION = 1
 
@@ -32,17 +34,23 @@ interface Placed {
 /** What of a destination is where a bot posts, and not what: the template is left out. */
 const placeOf = ({ network, channel, mode }: Placed): string => JSON.stringify([network, channel, mode])
 
+/** Which destinations a comparison looks at: all of them, or the digest alone, which goes to the owner's own private chat and is the owner's whatever the access. */
+export const CHANNEL_SCOPE = { All: 'all', Digest: 'digest' } as const
+export type ChannelScope = (typeof CHANNEL_SCOPE)[keyof typeof CHANNEL_SCOPE]
+
 /**
  * Whether a configuration puts the posts somewhere else than the stored one: a channel (or the digest) added or taken away, a channel with another address
- * or network, or switched to another mode. The templates are not the place, so an editor may change them (task 22.1).
+ * or network, or switched to another mode. The templates are not the place, so an editor may change them (task 22.1). A manager may move the channels but not
+ * the digest (task I-233), so for them the scope is the digest alone.
  */
 export function channelsChanged(
   stored: { readonly destinations: readonly Placed[] },
-  next: { readonly destinations: readonly Placed[] }
+  next: { readonly destinations: readonly Placed[] },
+  scope: ChannelScope = CHANNEL_SCOPE.All
 ): boolean {
-  const was = new Map(stored.destinations.map((destination) => [destination.id, placeOf(destination)]))
-  return (
-    next.destinations.length !== was.size ||
-    next.destinations.some((destination) => was.get(destination.id) !== placeOf(destination))
-  )
+  const within = (destinations: readonly Placed[]): readonly Placed[] =>
+    scope === CHANNEL_SCOPE.All ? destinations : destinations.filter(({ network }) => network === NETWORK.Digest)
+  const was = new Map(within(stored.destinations).map((destination) => [destination.id, placeOf(destination)]))
+  const now = within(next.destinations)
+  return now.length !== was.size || now.some((destination) => was.get(destination.id) !== placeOf(destination))
 }

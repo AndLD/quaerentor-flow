@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals'
 import { ForbiddenException, NotFoundException } from '@nestjs/common'
+import { NO_MANAGER_NOTICES } from '../../support/manager-fakes.js'
 import { API_ERROR_CODE, BOT_REVIEW_STATE, LIBRARY_KIND, PUBLISH_BLOCK } from '@quaerentor/contracts'
 import { normalizedAddress } from '../../../src/library/index.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
@@ -275,15 +276,15 @@ describe('the routes of the bots library (task 25.1)', () => {
 
   it('answers the owner their profile, and refuses with the status and the code of each failure', async () => {
     const profile = libraryOf(stored()).library
-    const controller = new BotProfileController(profile, NO_PROFILE_IMAGES)
+    const controller = new BotProfileController(profile, NO_PROFILE_IMAGES, NO_MANAGER_NOTICES)
 
     expect(await controller.read({ id: USER } as never, BOT)).toMatchObject({ botId: BOT, published: false })
     expect(await controller.update({ id: USER } as never, BOT, { description: 'x' })).toMatchObject({ botId: BOT })
     await expect(
-      new BotProfileController(failing(PROFILE_FAILURE.NotFound), NO_PROFILE_IMAGES).read({ id: USER } as never, BOT)
+      new BotProfileController(failing(PROFILE_FAILURE.NotFound), NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).read({ id: USER } as never, BOT)
     ).rejects.toThrow(NotFoundException)
     await expect(
-      new BotProfileController(failing(PROFILE_FAILURE.AuthorUnnamed), NO_PROFILE_IMAGES).update(
+      new BotProfileController(failing(PROFILE_FAILURE.AuthorUnnamed), NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).update(
         { id: USER } as never,
         BOT,
         {
@@ -293,7 +294,8 @@ describe('the routes of the bots library (task 25.1)', () => {
     ).rejects.toMatchObject({ response: { code: API_ERROR_CODE.AuthorNameMissing } })
     const refusal = new BotProfileController(
       failing({ refused: PUBLISH_BLOCK.BotBlocked, reason: 'Spam' }),
-      NO_PROFILE_IMAGES
+      NO_PROFILE_IMAGES,
+      NO_MANAGER_NOTICES
     ).update({ id: USER } as never, BOT, {
       published: true
     })
@@ -307,7 +309,8 @@ describe('the routes of the bots library (task 25.1)', () => {
     await expect(
       new BotProfileController(
         failing({ refused: PUBLISH_BLOCK.AccountNotActive, reason: null }),
-        NO_PROFILE_IMAGES
+        NO_PROFILE_IMAGES,
+        NO_MANAGER_NOTICES
       ).update({ id: USER } as never, BOT, { published: true })
     ).rejects.toMatchObject({ response: { message: 'This account cannot publish bots now' } })
   })
@@ -322,7 +325,7 @@ describe('the routes of the bots library (task 25.1)', () => {
         }
       }) as unknown as BotsLibrary
     const update = (library: BotsLibrary): Promise<unknown> =>
-      Promise.resolve(new BotProfileController(library, NO_PROFILE_IMAGES).updateSnapshot({ id: USER } as never, BOT))
+      Promise.resolve(new BotProfileController(library, NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).updateSnapshot({ id: USER } as never, BOT))
 
     expect(await update(answering())).toEqual({ botId: BOT })
     expect(asked).toEqual([BOT])
@@ -545,7 +548,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
         return Promise.resolve(botId === BOT)
       }
     }
-    const controller = new BotProfileController(library, images)
+    const controller = new BotProfileController(library, images, NO_MANAGER_NOTICES)
     const user = { id: USER } as never
 
     expect(await controller.setImage(user, BOT, 'image', { image: 'AAAA' })).toBe(profile)

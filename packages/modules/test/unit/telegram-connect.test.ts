@@ -1,5 +1,6 @@
 import { CONNECTION_PROBLEM, CONNECTION_STATE, type BotConfiguration } from '@quaerentor/contracts'
 import { ConnectChannel } from '../../src/telegram-bots/application/connect-channel.js'
+import { NO_GIFTS, NO_MANAGER_NOTICES } from '../support/manager-fakes.js'
 import { pause } from '../../src/telegram-bots/application/pause.js'
 import type { ConnectionRecord, UserBotRecord } from '../../src/telegram-bots/application/records.js'
 import { TELEGRAM_FAILURE, TelegramCallFailed } from '../../src/telegram-bots/application/telegram-api.js'
@@ -69,7 +70,10 @@ function connectorOf(
       chat: answers.chat ?? (() => Promise.resolve({ title: 'Channel' })),
       photo: () => Promise.resolve(null)
     },
-    log
+    log,
+    { find: () => Promise.resolve(null) },
+    NO_MANAGER_NOTICES,
+    NO_GIFTS
   )
   return { connect, saved }
 }
@@ -163,7 +167,7 @@ describe('the serving of a wait', () => {
       },
       { find: () => Promise.resolve(options.bot === undefined ? bot : options.bot) },
       { chatOfUser: () => Promise.resolve({ userId: 'ann', chatId: '111', name: '@ann', joinedAt: at }) },
-      { handle: options.handle ?? (() => Promise.resolve(waiting)), finish: () => Promise.resolve(waiting) },
+      { handle: options.handle ?? (() => Promise.resolve(waiting)), finish: () => Promise.resolve(waiting), mayConnect: () => Promise.resolve(true) },
       { updates: options.updates ?? (() => Promise.resolve([])) },
       cipher,
       clock,

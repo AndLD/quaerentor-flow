@@ -4,7 +4,7 @@ import type { Database } from '../../database/index.js'
 import type { TroubleListeners } from '../application/notifications.js'
 
 /**
- * The editors of a bot who switched on to be told what goes wrong with it (task 22.5): editors still, whose access does not rest, of a bot that is there and
+ * The editors and the managers of a bot who switched on to be told what goes wrong with it (task 22.5): editors or managers still, whose access does not rest, of a bot that is there and
  * whose owner's account is active and not being deleted, since the bot is shut to its guests otherwise.
  */
 export const prismaTroubleListeners =
@@ -13,7 +13,7 @@ export const prismaTroubleListeners =
     const rows = await database.botGuest.findMany({
       where: {
         botId,
-        access: GUEST_ACCESS.Editor,
+        access: { in: [GUEST_ACCESS.Editor, GUEST_ACCESS.Manager] as string[] },
         notifyTrouble: true,
         restsSince: null,
         user: { access: USER_ACCESS.Active },

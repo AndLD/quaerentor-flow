@@ -1121,7 +1121,7 @@
     "botOwnerBlocked": "Der Nutzer des Bots ist gesperrt, daher läuft keiner seiner Bots.",
     "botOwnerDeleting": "Das Konto des Bots wird gelöscht, daher läuft keiner seiner Bots.",
     "botAccessMissing": "Ihr Zugriff auf diesen Bot erlaubt das nicht. Fragen Sie seinen Eigentümer.",
-    "botChannelsOwnerOnly": "Nur der Eigentümer des Bots darf ändern, wohin er veröffentlicht: seine Kanäle, deren Adressen und Modi.",
+    "botChannelsOwnerOnly": "Nur der Eigentümer des Bots darf ändern, wohin er veröffentlicht. Ein Bearbeiter ändert keinen Kanal, und ein Manager ändert die Kanäle, aber nicht den Digest, der in den privaten Chat des Eigentümers geht.",
     "botLimit": "Ihr Tarif erlaubt keine weiteren Bots.",
     "topicLimit": "Ihr Tarif erlaubt weniger Themen in einem Bot.",
     "fixedItemLimit": "Ihr Tarif erlaubt weniger feste Funde in einem Bot.",
@@ -1723,7 +1723,8 @@
           "tokenHint": "Von @BotFather, etwa 123456789:AA…",
           "tokenError": "Das ist kein Telegram-Bot-Token. Kopieren Sie es vollständig von @BotFather.",
           "keep": "Diesen Bot prüfen und verwenden",
-          "checking": "Prüfung bei Telegram …"
+          "checking": "Prüfung bei Telegram …",
+          "used": "Telegram-Bots des Eigentümers, die dieser Bot verwendet:"
         },
         "channel": {
           "title": "2. Ihr Kanal",
@@ -2474,7 +2475,8 @@
         "none": {
           "gemini": "Kein eigener Schlüssel und keiner für das Konto. Der Bot kann nicht laufen, bis Sie hier oder auf der Seite des Kontos einen hinzufügen.",
           "tavily": "Kein eigener Schlüssel und keiner für das Konto. Die Tavily-Quellen des Bots schlagen fehl, bis Sie hier oder auf der Seite des Kontos einen hinzufügen."
-        }
+        },
+        "accountHidden": "Kein eigener Schlüssel: Dieser Bot verwendet den Schlüssel des Kontos seines Eigentümers."
       },
       "kept": "Eigener Schlüssel gesetzt, endet auf {hint}",
       "state": {
@@ -3629,7 +3631,8 @@
       "shared": {
         "invitation": "Eine Einladung zu einem gemeinsamen Bot",
         "invitation_answered": "Ihre Einladung wurde beantwortet",
-        "access_changed": "Ihr Zugriff auf einen gemeinsamen Bot hat sich geändert"
+        "access_changed": "Ihr Zugriff auf einen gemeinsamen Bot hat sich geändert",
+        "manager_acted": "Ein Manager hat einen Ihrer Bots geändert"
       },
       "service": {
         "digests_waiting": "Ihre Digests warten: Telegram nimmt den Bot des Dienstes gerade nicht an. Ein Kanal mit einem eigenen Bot funktioniert weiterhin",
@@ -3728,7 +3731,8 @@
     },
     "sharedAs": {
       "viewer": "{owner} lädt Sie als Betrachter ein",
-      "editor": "{owner} lädt Sie als Bearbeiter ein"
+      "editor": "{owner} lädt Sie als Bearbeiter ein",
+      "manager": "{owner} lädt Sie als Manager ein"
     },
     "sharedAnswer": {
       "accepted": "{who} hat angenommen",
@@ -3741,9 +3745,25 @@
       "ended": "Ihr Zugriff wurde beendet",
       "left": "{who} hat den Bot verlassen",
       "resting": "Ihr Zugriff ruht: Der Tarif des Besitzers erlaubt weniger Personen. Er kommt zurück, wenn wieder Platz ist",
-      "restored": "Ihr Zugriff ist wieder da"
+      "restored": "Ihr Zugriff ist wieder da",
+      "manager": "Sie sind jetzt Manager"
     },
-    "openInvitation": "Die Einladung öffnen"
+    "openInvitation": "Die Einladung öffnen",
+    "sharedAct": {
+      "published": "{who} hat den Bot in der Bot-Bibliothek veröffentlicht",
+      "library_updated": "{who} hat den Bot in der Bot-Bibliothek aktualisiert",
+      "taken_out": "{who} hat den Bot aus der Bot-Bibliothek genommen",
+      "author_shown": "{who} hat Ihren Namen als Autor des Bots angezeigt",
+      "author_hidden": "{who} hat Ihren Namen als Autor des Bots verborgen",
+      "channel_added": "{who} hat einen Kanal hinzugefügt",
+      "channel_removed": "{who} hat einen Kanal entfernt",
+      "token_given": "{who} hat den Token eines Kanals gesetzt",
+      "token_removed": "{who} hat den Token eines Kanals entfernt",
+      "key_given": "{who} hat einen eigenen Schlüssel des Bots gesetzt",
+      "key_removed": "{who} hat einen eigenen Schlüssel des Bots entfernt",
+      "secret_given": "{who} hat einen Schlüssel einer Datenabfrage gesetzt",
+      "secret_removed": "{who} hat einen Schlüssel einer Datenabfrage entfernt"
+    }
   },
   "NotificationSettings": {
     "title": "Einstellungen für Benachrichtigungen",
@@ -3771,7 +3791,7 @@
     "emailsNotSent": "E-Mails werden noch nicht gesendet: Der Dienst protokolliert sie nur, bis sein E-Mail-Versand eingerichtet ist. Was Sie hier wählen, gilt ab dann.",
     "sharedBots": {
       "title": "Mit Ihnen geteilte Bots",
-      "lead": "Was bei einem Bot schiefgeht, erfährt sein Besitzer. Als Bearbeiter können Sie dasselbe für einen mit Ihnen geteilten Bot erfahren, über die oben gewählten Kanäle. Zuerst ist es aus.",
+      "lead": "Was bei einem Bot schiefgeht, erfährt sein Besitzer. Als Bearbeiter oder Manager können Sie dasselbe für einen mit Ihnen geteilten Bot erfahren, über die oben gewählten Kanäle. Zuerst ist es aus.",
       "troubleOn": "Mir sagen, was bei {bot} schiefgeht"
     }
   },
@@ -4717,7 +4737,8 @@
     "other": "Sie wurde an {address} geschickt. Melden Sie sich ab und mit dem Konto dieser Adresse an, oder registrieren Sie sich damit.",
     "goneTitle": "Diese Einladung gilt nicht mehr",
     "gone": "Sie wurde zurückgenommen, beantwortet oder ist abgelaufen. Bitten Sie den Eigentümer um eine neue.",
-    "toBots": "Zu Ihren Bots"
+    "toBots": "Zu Ihren Bots",
+    "managerLead": "Als Manager tun Sie alles, was der Eigentümer tut, außer ihn zu teilen, zu übergeben und zu löschen: Sie ändern, was er veröffentlicht, verbinden seine Kanäle, setzen seine Schlüssel und veröffentlichen ihn unter dem Namen des Eigentümers. Was Sie setzen, bleibt beim Bot, und der Eigentümer erfährt es sofort."
   },
   "AdminGuests": {
     "guestsTitle": "Gäste des Bots",
@@ -4729,7 +4750,8 @@
     "ownedBy": "Besitzer: {owner}",
     "access": {
       "viewer": "Betrachter",
-      "editor": "Bearbeiter"
+      "editor": "Bearbeiter",
+      "manager": "Manager"
     },
     "resting": "ruht",
     "end": "Zugriff beenden",
@@ -4740,7 +4762,8 @@
     "standing": {
       "of": "Ein Bot von {owner}",
       "viewer": "Sie sehen seine Einstellungen, Läufe und Beiträge und können ihn in Ihr Konto kopieren. Ändern können Sie ihn nicht.",
-      "editor": "Sie können ändern, was er veröffentlicht, und ihn starten. Kanäle, Schlüssel und Kosten bleiben bei {owner}, und jeder Lauf zählt auf deren Tarif."
+      "editor": "Sie können ändern, was er veröffentlicht, und ihn starten. Kanäle, Schlüssel und Kosten bleiben bei {owner}, und jeder Lauf zählt auf deren Tarif.",
+      "manager": "Sie verwalten ihn wie {owner}: Sie ändern, was er veröffentlicht, verbinden seine Kanäle, setzen seine Schlüssel und veröffentlichen ihn. Teilen, übergeben oder löschen können Sie ihn nicht. Was Sie setzen, bleibt beim Bot, Sie veröffentlichen unter dem Namen von {owner}, und {owner} erfährt sofort, was Sie tun."
     },
     "savedBy": {
       "you": "Einstellungen zuletzt von Ihnen gespeichert, {when}",
@@ -4764,7 +4787,7 @@
     },
     "card": {
       "title": "Freigabe",
-      "lead": "Geben Sie anderen Personen Zugriff auf diesen Bot, als Betrachter oder als Bearbeiter. Der Bot, seine Schlüssel und seine Kosten bleiben bei Ihnen.",
+      "lead": "Geben Sie anderen Personen Zugriff auf diesen Bot, als Betrachter, Bearbeiter oder Manager. Der Bot, seine Schlüssel und seine Kosten bleiben bei Ihnen.",
       "guests": "{count, plural, =0 {Mit niemandem geteilt.} one {Mit # Person geteilt.} other {Mit # Personen geteilt.}}",
       "button": "Teilen"
     },
@@ -4778,8 +4801,12 @@
         "viewerWhat": "sieht die Einstellungen vollständig, die Läufe, die Beiträge und ihre Statistik und kann den Bot ohne seine Tokens und Schlüssel in das eigene Konto kopieren. Drückt nichts, was den Bot verändert.",
         "editor": "Bearbeiter:",
         "editorWhat": "sieht all das und ändert die Beschreibung, die Kriterien, die Quellen, die Vorlagen, den Zeitplan und die Sprache, startet den Bot, lässt Vorschauen erstellen, hält ihn an und setzt ihn fort, nimmt Beiträge zurück und entscheidet über Beiträge, die auf Prüfung warten.",
-        "ownerKeeps": "Nur Sie fügen Kanäle hinzu oder entfernen sie, legen Tokens und Schlüssel fest, teilen, übergeben und löschen den Bot. Jeder Lauf, wer ihn auch startet, nutzt Ihre Schlüssel und zählt auf Ihren Tarif.",
-        "settingsWhole": "Ein Gast liest die Einstellungen vollständig, auch einen Schlüssel, den Sie in eine Adresse oder einen Header einer Datenanfrage getippt haben. Geben Sie einen Schlüssel nur über sein geheimes Feld ein, in dem er nie wieder angezeigt wird, und teilen Sie den Bot nur mit Menschen, denen Sie vertrauen."
+        "ownerKeeps": "Nur Sie teilen den Bot, ändern oder beenden einen Zugriff, übergeben den Bot und löschen ihn. Jeder Lauf, wer ihn auch startet, nutzt Ihre Schlüssel und zählt auf Ihren Tarif.",
+        "settingsWhole": "Ein Gast liest die Einstellungen vollständig, auch einen Schlüssel, den Sie in eine Adresse oder einen Header einer Datenanfrage getippt haben. Geben Sie einen Schlüssel nur über sein geheimes Feld ein, in dem er nie wieder angezeigt wird, und teilen Sie den Bot nur mit Menschen, denen Sie vertrauen.",
+        "manager": "Manager:",
+        "managerWhat": "tut alles, was ein Bearbeiter tut, und fügt außerdem Kanäle und ihre Tokens hinzu, ändert und entfernt sie, setzt und ersetzt die Schlüssel der Datenabfragen und die eigenen Schlüssel des Bots, veröffentlicht den Bot in der Bot-Bibliothek, aktualisiert ihn dort, nimmt ihn heraus und zeigt oder verbirgt Ihren Namen als Autor. Ein gespeicherter Schlüssel wird niemandem gezeigt.",
+        "managerPublishes": "Ein Manager veröffentlicht unter Ihrem Namen und nach den Rechten Ihres Kontos: Die Prüfung, eine Sperre und das Recht zu veröffentlichen sind Ihre, und für einen öffentlichen Bot haften Sie nach den Nutzungsbedingungen. Ein öffentlicher Bot zeigt allen seine Einstellungen, wie sie gespeichert sind, auch eine Änderung eines Bearbeiters.",
+        "managerGives": "Was ein Manager setzt (einen Kanal, einen Token, einen Schlüssel), bleibt beim Bot, wenn sein Zugriff endet, und Sie sehen, wer was gesetzt hat. Sie erfahren sofort, wenn ein Manager den Bot veröffentlicht, aktualisiert oder herausnimmt, Ihren Namen zeigt oder verbirgt oder einen Kanal, einen Token oder einen Schlüssel hinzufügt oder entfernt, mit dem Namen der Person und nie mit einem Wert. Sie können den Zugriff eines Managers jederzeit beenden."
       },
       "invite": {
         "title": "Eine Person einladen",
@@ -4793,7 +4820,8 @@
         "send": "Einladen",
         "sending": "Wird eingeladen…",
         "madeWithEmail": "Die Einladung für {email} ist erstellt. Eine E-Mail mit dem Link geht an diese Adresse; den Link können Sie auch unten kopieren.",
-        "madeNoEmail": "Die Einladung für {email} ist erstellt. Es wurde keine E-Mail gesendet: Kopieren Sie den Link unten und senden Sie ihn der Person selbst."
+        "madeNoEmail": "Die Einladung für {email} ist erstellt. Es wurde keine E-Mail gesendet: Kopieren Sie den Link unten und senden Sie ihn der Person selbst.",
+        "manager": "Manager"
       },
       "copyLink": "Einladungslink kopieren",
       "copied": "Kopiert",
@@ -4807,7 +4835,8 @@
         "end": "Zugriff von {who} beenden",
         "endYes": "Ja, Zugriff von {who} beenden",
         "endNo": "Behalten",
-        "resting": "Ruht: Ihr Tarif erlaubt weniger Personen, daher gilt dieser Zugriff gerade nicht"
+        "resting": "Ruht: Ihr Tarif erlaubt weniger Personen, daher gilt dieser Zugriff gerade nicht",
+        "manager": "Manager"
       },
       "waiting": {
         "title": "Wartende Einladungen",
@@ -4817,7 +4846,8 @@
         "viewer": "Betrachter",
         "editor": "Bearbeiter",
         "copyLink": "Einladungslink kopieren",
-        "takeBack": "Einladung für {email} zurücknehmen"
+        "takeBack": "Einladung für {email} zurücknehmen",
+        "manager": "Manager"
       },
       "keys": {
         "title": "Schlüssel der Datenanfragen",
@@ -4835,13 +4865,14 @@
       "answer": "Einladung öffnen",
       "of": "Von {owner}; Sie sind {access}.",
       "viewer": "Betrachter",
-      "editor": "Bearbeiter"
+      "editor": "Bearbeiter",
+      "manager": "Manager"
     },
     "guest": {
       "libraryTitle": "Öffentliche Seite",
-      "libraryOwnerOnly": "Die öffentliche Seite eines Bots und der Schalter, der sie in der Bot-Bibliothek zeigt, gehören seinem Eigentümer. Die Tags oben gehören zu den Einstellungen.",
+      "libraryOwnerOnly": "Die öffentliche Seite eines Bots und der Schalter, der sie in der Bot-Bibliothek zeigt, gehören seinem Eigentümer und seinen Managern. Die Tags oben gehören zu den Einstellungen.",
       "channelsTitle": "Kanäle",
-      "channelsOwnerOnly": "Wohin der Bot veröffentlicht und mit welchem Token, ändert allein sein Eigentümer.",
+      "channelsOwnerOnly": "Wohin der Bot veröffentlicht und mit welchem Token, ändern allein sein Eigentümer und seine Manager.",
       "channelsNone": "Der Bot hat noch keinen Kanal.",
       "digest": "Persönliche Zusammenfassung",
       "modeLive": "veröffentlicht echt",
@@ -4850,7 +4881,7 @@
       "tokenSet": "Token gesetzt",
       "tokenNone": "kein Token",
       "keysTitle": "API-Schlüssel",
-      "keysOwnerOnly": "Die Schlüssel dieses Bots gehören seinem Eigentümer. Die Läufe, die Sie starten, nutzen sie und zählen auf den Tarif des Eigentümers."
+      "keysOwnerOnly": "Die Schlüssel dieses Bots gehören seinem Eigentümer und seinen Managern. Die Läufe, die Sie starten, nutzen sie und zählen auf den Tarif des Eigentümers."
     },
     "newer": {
       "refused": "Nicht gespeichert: Jemand hat inzwischen neuere Einstellungen gespeichert.",
@@ -4872,6 +4903,23 @@
         "reviewOff": "aus",
         "post": "Beitrag"
       }
+    },
+    "manager": {
+      "givesTitle": "Was Sie setzen, bleibt beim Bot",
+      "gives": "Ein Kanal, ein Token oder ein Schlüssel, den Sie setzen, bleibt beim Bot, wenn Ihr Zugriff endet. Der Eigentümer sieht, wer was gesetzt hat, und erfährt es sofort, mit Ihrem Namen und nie mit einem Wert. Ein gespeicherter Schlüssel wird niemandem gezeigt, auch Ihnen nicht: Sie sehen seine letzten Zeichen und können einen anderen an seine Stelle setzen.",
+      "publishTitle": "Unter dem Namen des Eigentümers veröffentlicht",
+      "publish": "Der Bot wird unter dem Namen des Eigentümers und nach den Rechten seines Kontos veröffentlicht: Die Prüfung, eine Sperre und das Recht zu veröffentlichen sind seine, und für einen öffentlichen Bot haftet er nach den Nutzungsbedingungen. Ein öffentlicher Bot zeigt allen seine Einstellungen, wie sie gespeichert sind, auch eine Änderung eines Bearbeiters. Der Eigentümer erfährt sofort, was Sie hier tun."
+    },
+    "gifts": {
+      "title": "Was Gäste dem Bot gegeben haben",
+      "lead": "Das bleibt beim Bot, wenn der Zugriff eines Gasts endet. Kein Wert wird gezeigt.",
+      "kind": {
+        "channel_token": "Token des Kanals {name}",
+        "api_key": "Eigener Schlüssel des Anbieters „{name}“",
+        "request_secret": "Schlüssel der Datenabfragen „{name}“"
+      },
+      "by": "Gesetzt von {who}, {date}",
+      "former": "ein früherer Gast"
     }
   }
 }

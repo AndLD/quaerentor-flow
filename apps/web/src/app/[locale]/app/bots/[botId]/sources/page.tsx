@@ -3,7 +3,7 @@ import type { JSX } from 'react'
 import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { EditorTitle } from '@/components/bots/editor-title'
 import { GuestFrame } from '@/components/bots/sharing/guest-frame'
-import { isOwner, mayEdit } from '@/lib/bots/read-standing'
+import { mayEdit, mayManage } from '@/lib/bots/read-standing'
 import { SourcesLibraryNote } from '@/components/bots/library/sources-library-note'
 import { AutomaticSourcesCard } from '@/components/bots/sources/automatic-sources-card'
 import { RussiaCard } from '@/components/bots/sources/russia-card'
@@ -31,7 +31,7 @@ export default async function SourcesPage({
   const [sources, library, profile, automatic] = await Promise.all([
     readBotSources(botId, scope.view === 'draft'),
     readLibrary(),
-    isOwner(standing) ? readBotProfile(botId) : null,
+    mayManage(standing) ? readBotProfile(botId) : null,
     readAutomaticSources(botId)
   ])
   if (sources === null) notFound()

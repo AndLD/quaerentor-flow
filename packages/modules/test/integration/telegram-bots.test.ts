@@ -32,6 +32,7 @@ import { HttpTelegramBotsApi } from '../../src/telegram-bots/infrastructure/http
 import { PrismaConnectionRepository } from '../../src/telegram-bots/infrastructure/prisma-connection-repository.js'
 import { PrismaUserBotRepository } from '../../src/telegram-bots/infrastructure/prisma-user-bot-repository.js'
 import { createUser } from '../support/accounts/create-user.js'
+import { NO_GIFTS, NO_MANAGER_NOTICES } from '../support/manager-fakes.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { largeLimits } from '../support/plans/no-limits.js'
@@ -129,6 +130,9 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
       new PrismaChannelHolders(database),
       api,
       log,
+      userBots,
+      NO_MANAGER_NOTICES,
+      NO_GIFTS,
       () => `channel-${String(++ids)}`
     )
     watch = new WatchConnections(connections, userBots, chats, connect, api, cipher, clock, log, () =>

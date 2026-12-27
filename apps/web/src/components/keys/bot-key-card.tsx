@@ -16,8 +16,8 @@ interface BotKeyCardProps {
   readonly keysUrl: string
   /** The bot's own key of this provider, if it has one. */
   readonly own: ApiKeyStatus | null
-  /** The key of the account, which the bot uses while it has none of its own. */
-  readonly account: ApiKeyStatus | null
+  /** The key of the account, which the bot uses while it has none of its own; a manager is told that there is one and never its hint (task I-233). */
+  readonly account: { readonly hint: string | null } | null
 }
 
 /** One provider's key for one bot: which key it uses, and the bot's own key to add, replace or remove (I-188). */
@@ -36,7 +36,7 @@ export function BotKeyCard({ botId, provider, name, keysUrl, own: read, account 
             </p>
           </>
         ) : account !== null ? (
-          <p>{t('uses.account', { hint: account.hint })}</p>
+          <p>{account.hint === null ? t('uses.accountHidden') : t('uses.account', { hint: account.hint })}</p>
         ) : (
           <p role="status">{t(`uses.none.${provider}`)}</p>
         )}

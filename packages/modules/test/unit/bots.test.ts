@@ -1,5 +1,6 @@
 import { NO_COPIES } from '../support/no-copies.js'
 import { NO_IMAGES } from '../support/no-images.js'
+import { NO_GIFTS, NO_MANAGER_NOTICES } from '../support/manager-fakes.js'
 import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
@@ -242,7 +243,9 @@ describe('a feed address over HTTP', () => {
         new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
         new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
         NO_COPIES,
-        NO_IMAGES
+        NO_IMAGES,
+        NO_MANAGER_NOTICES,
+        NO_GIFTS
       ).create(ANN, { name: 'News', configuration: withFeeds(OLD) })
     ).rejects.toMatchObject({ status: 422, response: { code: 'feed_not_https' } })
   })
@@ -362,7 +365,9 @@ describe('the controller of the bots', () => {
       new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
       new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
       NO_COPIES,
-      { discardOf: (botId) => Promise.resolve(void discarded.push(botId)) }
+      { discardOf: (botId) => Promise.resolve(void discarded.push(botId)) },
+      NO_MANAGER_NOTICES,
+      NO_GIFTS
     )
     const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
     const save = { name: 'Renamed', version: 1, configuration: ownerConfiguration }
@@ -429,7 +434,9 @@ describe('the controller of the bots, for a guest of a bot (task 22.1)', () => {
           return Promise.resolve(configuration)
         }
       },
-      { discardOf: () => Promise.resolve() }
+      { discardOf: () => Promise.resolve() },
+      NO_MANAGER_NOTICES,
+      NO_GIFTS
     )
     return { controller, bots }
   }

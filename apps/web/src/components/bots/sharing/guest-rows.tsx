@@ -72,6 +72,7 @@ export function GuestRows({
                 >
                   <option value="viewer">{t('viewer')}</option>
                   <option value="editor">{t('editor')}</option>
+                  <option value="manager">{t('manager')}</option>
                 </Select>
                 {ending === guest.userId ? (
                   <>

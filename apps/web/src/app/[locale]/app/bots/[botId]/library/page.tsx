@@ -4,7 +4,8 @@ import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { EditorTitle } from '@/components/bots/editor-title'
 import { GuestFrame } from '@/components/bots/sharing/guest-frame'
 import { GuestLibraryNote } from '@/components/bots/sharing/guest-library-note'
-import { isOwner, mayEdit } from '@/lib/bots/read-standing'
+import { ManagerPublishNote } from '@/components/bots/sharing/manager-gives-note'
+import { isOwner, mayEdit, mayManage } from '@/lib/bots/read-standing'
 import { LibraryPreview } from '@/components/bots/library/library-preview'
 import { LibraryProfile } from '@/components/bots/library/library-profile'
 import { TagsForm } from '@/components/bots/library/tags-form'
@@ -27,8 +28,8 @@ export default async function LibraryPage({
   const edited = await readEditedBot(botId, live !== undefined)
   if (edited === null) notFound()
   const { bot, scope, standing } = edited
-  // The public page of a bot, its profile and its switch are its owner's; a guest has the tags, which are among the settings
-  const owns = isOwner(standing)
+  // The public page of a bot, its profile and its switch are its owner's and its manager's, who acts under the owner's name; another guest has the tags, which are among the settings
+  const owns = mayManage(standing)
   const [profile, suggested, preview] = await Promise.all([
     owns ? readBotProfile(botId) : null,
     readTagSuggestions(),
@@ -44,6 +45,7 @@ export default async function LibraryPage({
       </DraftEditor>
       {profile !== null && preview !== null ? (
         <>
+          {!isOwner(standing) && <ManagerPublishNote />}
           <LibraryProfile botId={bot.id} initial={profile} />
           <LibraryPreview
             bot={preview.bot}

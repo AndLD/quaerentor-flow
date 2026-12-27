@@ -53,6 +53,7 @@ export const POLISH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.BotInvitation]: 'Zaproszenie do udostępnionego bota',
   [K.BotInvitationAnswered]: 'Odpowiedziano na Twoje zaproszenie',
   [K.BotAccessChanged]: 'Zmienił się Twój dostęp do udostępnionego bota',
+  [K.BotManagerActed]: 'Menedżer zmienił jednego z Twoich botów',
   [K.MaintenanceAnnounced]: 'Ogłoszono prace serwisowe',
   [K.MaintenanceStarted]: 'Rozpoczęły się prace serwisowe',
   [K.MaintenanceEnded]: 'Prace serwisowe się zakończyły',
