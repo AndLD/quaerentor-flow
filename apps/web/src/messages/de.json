@@ -21,6 +21,16 @@
   },
   "Site": {
     "cabinet": "Persönlicher Bereich",
+    "nav": {
+      "label": "Seitennavigation",
+      "menu": "Menü",
+      "services": "Leistungen",
+      "useCases": "Anwendungsfälle",
+      "pricing": "Preise",
+      "docs": "Dokumentation",
+      "signIn": "Anmelden",
+      "signUp": "Registrieren"
+    },
     "title": "Was Sie interessiert, findet Sie",
     "lead": "Quaerentor Flow sucht, was Ihre Themen verlangen, schreibt die Beiträge und veröffentlicht sie in Ihren Kanälen.",
     "footer": "Quaerentor Flow"

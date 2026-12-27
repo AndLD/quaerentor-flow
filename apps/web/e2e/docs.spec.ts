@@ -47,7 +47,11 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   test.describe(`the documentation in ${language}`, () => {
     test('is reached from the landing page and lists its pages in order', async ({ page }) => {
       await page.goto(`/${language}`)
-      await page.getByRole('link', { name: new RegExp(text.landing) }).click()
+      // The card of the landing page; the header's own link to the documentation (I-226) is tried in site-header.spec.ts
+      await page
+        .getByRole('main')
+        .getByRole('link', { name: new RegExp(text.landing) })
+        .click()
 
       await expect(page).toHaveURL(`/${language}/docs`)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(text.title)
