@@ -415,6 +415,8 @@ describe('the intro video in six languages (I-166, 26.5)', () => {
     video: 'site-videos/00000000-0000-4000-8000-0000000000aa.mp4',
     seconds: 42,
     shape: null,
+    computerPlayer: null,
+    phonePlayer: null,
     poster: 'site-videos/00000000-0000-4000-8000-0000000000bb.jpg',
     subtitles: {},
     languages: ['uk', 'fr'],

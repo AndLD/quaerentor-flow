@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { API_PREFIX } from '../prefix.js'
+import { playerShapeSchema } from './intro-video-player.js'
 import { SITE_LANGUAGES } from './languages.js'
 
 // The intro videos of the landing page (I-166): an admin uploads a video for each language of the website, and one video may serve several
@@ -108,6 +109,9 @@ export const videoShapeSchema = z.strictObject({ width: sideSchema, height: side
 
 const shapeSchema = videoShapeSchema.nullable().default(null)
 
+/** The player that an admin chose for a computer and a tablet, or for a phone (I-230); none where they chose none: the one chosen beforehand is worked out each time. */
+const chosenPlayerSchema = playerShapeSchema.nullable().default(null)
+
 const languagesSchema = z
   .array(languageSchema)
   .max(SITE_LANGUAGES.length)
@@ -119,6 +123,8 @@ export const introVideoDraftSchema = z.strictObject({
   video: z.string().regex(SITE_VIDEO_KEY),
   seconds: secondsSchema,
   shape: shapeSchema,
+  computerPlayer: chosenPlayerSchema,
+  phonePlayer: chosenPlayerSchema,
   poster: z.string().regex(SITE_POSTER_KEY),
   subtitles: subtitlesSchema
 })
@@ -158,6 +164,9 @@ export const publicIntroVideoSchema = z.strictObject({
   video: z.string().regex(SITE_VIDEO_KEY),
   /** The shape of the video, or none where it cannot be told; a website that is older than this field has none, which is why it is not required. */
   shape: shapeSchema,
+  /** What an admin chose for the player on a computer and on a phone, none where they chose none (see `playersOf`); a website older than these fields has none. */
+  computerPlayer: chosenPlayerSchema,
+  phonePlayer: chosenPlayerSchema,
   poster: z.string().regex(SITE_POSTER_KEY),
   subtitles: subtitlesSchema
 })

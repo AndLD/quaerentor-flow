@@ -959,6 +959,17 @@ export {
   type SetContentVisibility
 } from './site/content.js'
 export {
+  COMPUTER_PLAYER_BEFOREHAND,
+  PLAYER_RATIO,
+  PLAYER_SHAPE,
+  phonePlayerBeforehand,
+  playerShapeSchema,
+  playersOf,
+  type PlayerChoices,
+  type PlayerShape,
+  type PlayerVideoShape
+} from './site/intro-video-player.js'
+export {
   INTRO_VIDEO_TYPE,
   LONGEST_INTRO_VIDEO_BYTES,
   LONGEST_INTRO_VIDEO_SECONDS,

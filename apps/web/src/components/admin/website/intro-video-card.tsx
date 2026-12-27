@@ -24,6 +24,7 @@ import { useApiForm } from '@/lib/forms/use-api-form'
 import { openVideo, posterOf, VIDEO_PROBLEM, VideoRefused, type VideoProblem } from '@/lib/site/intro-video-file'
 import { refreshSiteWords } from '@/lib/site/refresh-site-words'
 import { useObjectUrl } from './intro-video-add'
+import { IntroVideoPlayers, type PlayerChoice } from './intro-video-players'
 import { useVideoUpload } from './use-video-upload'
 
 type Subtitles = Partial<Record<SiteLanguage, string>>
@@ -72,6 +73,7 @@ export function IntroVideoCard({
   const [subtitles, setSubtitles] = useState<Subtitles>(video.subtitles)
   const [poster, setPoster] = useState(video.poster)
   const [posterBlob, setPosterBlob] = useState<Blob | null>(null)
+  const [players, setPlayers] = useState<PlayerChoice>({ computer: video.computerPlayer, phone: video.phonePlayer })
   const [file, setFile] = useState({ key: video.video, seconds: video.seconds, shape: video.shape })
   const [problem, setProblem] = useState<string | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
@@ -190,6 +192,8 @@ export function IntroVideoCard({
     video: file.key,
     seconds: file.seconds,
     shape: file.shape,
+    computerPlayer: players.computer,
+    phonePlayer: players.phone,
     poster,
     subtitles: Object.fromEntries(Object.entries(subtitles)),
     // The languages that are stored stay in the video whether or not the editor offers them: a save never takes one away that it did not show
@@ -240,6 +244,18 @@ export function IntroVideoCard({
             </p>
           </div>
         </div>
+
+        <IntroVideoPlayers
+          idPrefix={`video-${video.id}`}
+          shape={file.shape}
+          poster={preview ?? siteVideoPathOf(poster)}
+          choice={players}
+          disabled={busy}
+          onChange={(next) => {
+            edited()
+            setPlayers(next)
+          }}
+        />
 
         <fieldset className="grid min-w-0 gap-2">
           <legend className="text-sm font-medium">{t('shownIn')}</legend>
