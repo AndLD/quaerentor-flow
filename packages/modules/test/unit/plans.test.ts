@@ -27,7 +27,7 @@ import {
   PLANS,
   rollingWindowStart
 } from '../../src/plans/index.js'
-import { effectiveLimits, isPaidPlan, planOf } from '../../src/plans/domain/plan.js'
+import { effectiveLimits, isPaidPlan, type Limits, planOf } from '../../src/plans/domain/plan.js'
 import { usageOf } from '../../src/plans/domain/usage.js'
 import { MemoryBots } from '../support/memory-bots.js'
 import { MemoryTokens } from '../support/memory-tokens.js'
@@ -74,7 +74,8 @@ describe("a plan's limits", () => {
       runsPer24Hours: 2,
       fixedItemsPerBot: 0,
       retentionDays: 14,
-      dataRequestTestsPerDay: 20
+      dataRequestTestsPerDay: 20,
+      sentenceLength: 500
     })
     expect(DEFAULT_PLAN).toBe('free')
     expect(planOf('free')).toBe('free')
@@ -404,5 +405,51 @@ describe('the tests of the editor of the data requests', () => {
     expect(await perDay(ANN.id)).toBe('unlimited')
     store.records.set(ANN.id, { plan: 'free', override: { dataRequestTestsPerDay: 50 } })
     expect(await perDay(ANN.id)).toBe(50)
+  })
+})
+
+describe('the longest sentence that a bot is set up from (I-227)', () => {
+  const sentenceOf = async (record: PlanRecord | null, stored?: Limits): Promise<number> => {
+    const store = new MemoryLimits()
+    if (record !== null) store.records.set(ANN.id, record)
+    const limits = new UserLimits(store, { now: () => at }, () => Promise.resolve(stored))
+    return (await limits.limitsOf(ANN.id)).sentenceLength
+  }
+
+  it('is 500 for the plan, whatever was stored before it existed', async () => {
+    expect(FREE.sentenceLength).toBe(500)
+    expect(await sentenceOf(null)).toBe(500)
+    expect(await sentenceOf({ plan: 'free', override: { bots: 3 } })).toBe(500)
+  })
+
+  it("is the plan's own where an admin set another, and raised for one user, never lowered", async () => {
+    expect(await sentenceOf(null, { ...FREE, sentenceLength: 800 })).toBe(800)
+    expect(await sentenceOf({ plan: 'free', override: { sentenceLength: 2000 } })).toBe(2000)
+    expect(await sentenceOf({ plan: 'free', override: { sentenceLength: 100 } })).toBe(500)
+    expect(
+      await sentenceOf({ plan: 'free', override: { sentenceLength: 1000 } }, { ...FREE, sentenceLength: 800 })
+    ).toBe(1000)
+  })
+
+  it('is never above 4000, whatever a store holds, and has no unlimited', () => {
+    expect(effectiveLimits('free', { sentenceLength: 4000 }).sentenceLength).toBe(4000)
+    expect(effectiveLimits('free', { sentenceLength: 9000 }).sentenceLength).toBe(4000)
+    expect(
+      effectiveLimits('free', { sentenceLength: 'unlimited' } as unknown as { sentenceLength: number }).sentenceLength
+    ).toBe(4000)
+  })
+
+  it('is a number from 3 to 4000 when an admin raises it for a user', async () => {
+    const limits = new UserLimits(new MemoryLimits(), { now: () => at })
+
+    expect(await limits.setOverride(ANN.id, { sentenceLength: 4000 })).toEqual(
+      succeeded({ ...FREE, sentenceLength: 4000 })
+    )
+    expect(await limits.setOverride(ANN.id, { sentenceLength: 3 })).toEqual(succeeded(FREE))
+    for (const value of [4001, 2, 0, -1, 1.5, 'unlimited', 'many']) {
+      expect(await limits.setOverride(ANN.id, { sentenceLength: value as number })).toEqual(
+        failed(OVERRIDE_FAILURE.Invalid)
+      )
+    }
   })
 })

@@ -2,7 +2,7 @@ import { RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import type { LimitStore, PlanRecord } from '../application/limit-store.js'
 import { type Limit, UNLIMITED } from '../domain/limit.js'
-import { LIMIT, type LimitName, type LimitOverride } from '../domain/plan.js'
+import { isLimitValue, LIMIT, type LimitName, type LimitOverride } from '../domain/plan.js'
 
 /** The limits whose number a column holds, each by the name of its column's field. */
 const NUMBER_COLUMNS = Object.values(LIMIT)
@@ -10,12 +10,12 @@ const NUMBER_COLUMNS = Object.values(LIMIT)
 /** What an override's row holds: a number in each column, null where the plan's limit stands, and the names of the unlimited ones. */
 type OverrideColumns = Record<LimitName, number | null> & { readonly unlimited: string[] }
 
+// A value that is no possible limit of its name (an unlimited sentence, say) is read as if it was left out
 const overrideOf = (row: OverrideColumns | null): LimitOverride =>
   Object.fromEntries(
     NUMBER_COLUMNS.flatMap((name): [LimitName, Limit][] => {
-      if (row?.unlimited.includes(name)) return [[name, UNLIMITED]]
-      const number = row?.[name]
-      return number == null ? [] : [[name, number]]
+      const value = row?.unlimited.includes(name) ? UNLIMITED : row?.[name]
+      return value == null || !isLimitValue(name, value) ? [] : [[name, value]]
     })
   )
 

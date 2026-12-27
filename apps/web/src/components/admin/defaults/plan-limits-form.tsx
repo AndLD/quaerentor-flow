@@ -1,6 +1,13 @@
 'use client'
 
-import { type Limits, MOST_PLAN_LIMIT, type PlanLimits, planLimitsSchema, UNLIMITED } from '@quaerentor/contracts'
+import {
+  type Limits,
+  MOST_PLAN_LIMIT,
+  type PlanLimits,
+  planLimitsSchema,
+  SENTENCE_LENGTH,
+  UNLIMITED
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -56,7 +63,13 @@ export function PlanLimitsForm({ id, name, limits }: { id: string; name: string;
             label={t(`fields.${field}`)}
             inputMode="numeric"
             value={draft[field]}
-            error={form.invalid.includes(field) ? t('fieldError', { max: MOST_PLAN_LIMIT }) : undefined}
+            error={
+              form.invalid.includes(field)
+                ? field === 'sentenceLength'
+                  ? t('sentenceError', { min: SENTENCE_LENGTH.min, max: SENTENCE_LENGTH.max })
+                  : t('fieldError', { max: MOST_PLAN_LIMIT })
+                : undefined
+            }
             onChange={(event) => {
               const value = event.target.value
               setSaved(false)
