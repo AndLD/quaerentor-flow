@@ -129,7 +129,7 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 | Add, remove and switch channels; set tokens and keys | – | – | yes |
 | Share the bot, hand it over, and delete it | – | – | yes |
 
-- The owner invites a person by email. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
+- The owner invites a person by email, and may copy the link of the invitation to send it themselves; only the account with that email can accept it. While the service has no email sender, the window says that no email goes out. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
   never told whether an email has an account. The owner may change or end an access at any time, and a guest may leave.
 - An editor changes what is posted, not where. Every run counts against the owner's plan and uses the owner's keys, whoever starts it.
 - A key in a [data request](./data-requests.md#defining-a-request) is sent only to the address it was given for. When that address changes, the
