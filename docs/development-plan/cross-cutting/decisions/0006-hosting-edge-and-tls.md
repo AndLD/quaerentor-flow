@@ -107,6 +107,7 @@ Oracle's Always Free compute exists only in the account's **home region**, `eu-m
 
 ### The domain
 
+- **Open since 2026-12-27:** the owner may move production straight to a bought `quaerentor.com` and skip `quaerentor.eu.org`; not decided, so what is below holds.
 - **Since 2026-12-18: production is on `quaerentor.dpdns.org`** (the owner's decision, [16.8](../../phases/phase-16-service-hosting/16.8.md)), a free name of DigitalPlat with its DNS in a free Cloudflare
   zone, `A` records of the domain and of `www` with the proxy off, until `quaerentor.eu.org` is granted. `quaerentor.duckdns.org` is left: the word "duck" costs the service trust (in Ukrainian and Russian
   it also means a false news story). `pp.ua`, chosen first that day, was dropped: it shows its owner's data to everyone, and its suffix is known as a free one; a bought `.com` was offered and not taken.

@@ -44,7 +44,7 @@ The first machine is answered `404` 120 times and `429` after; the second machin
 ## 2. A move to another name
 
 Production's name is `quaerentor.dpdns.org` until `quaerentor.eu.org`, asked for and waiting for an approval by hand (its DNS will be at deSEC), is granted
-(record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#the-domain)). This checklist holds for a move between any two names.
+(record [0006](../development-plan/cross-cutting/decisions/0006-hosting-edge-and-tls.md#the-domain)). The owner may skip it and go straight to a bought `quaerentor.com` (2026-12-27, not decided). This checklist holds for a move between any two names.
 
 1. At the DNS host of the new name: `A` of the domain and of `www` to the server's reserved address, **with no proxy in front** (at Cloudflare, "DNS only"): the server has certificates of its own, and the API would
    see the proxy's addresses in place of the visitors'. Change nothing else until `dig +short <domain>` and `dig +short www.<domain>` answer that address.
@@ -52,12 +52,23 @@ Production's name is `quaerentor.dpdns.org` until `quaerentor.eu.org`, asked for
    adds to `Caddyfile.server` a block `<old domain> { redir https://<new domain>{uri} permanent }`, with the variable `SITE_DOMAIN_OLD` it needs, and the old name's records stay.
 3. `SITE_DOMAIN` to the new name in the GitHub environment `production`, then a deployment ([section 5](#5-deploy-check-roll-back)): Caddy asks for both new certificates by itself.
 4. **Right after it, the pool's callback address,** with the sign-in with Google on: until then a sign-in with Google fails, one with a password works. Only the client's `callback_urls` changes.
-   - The normal way is Terraform ([the sign-in guide](./identity.md#10-the-pool-of-production)): a plan of the production pool with `-var site_url=https://<new domain>` and both Google variables (without them it takes Google out).
+   - The normal way is Terraform ([the sign-in guide](./identity.md#10-the-pool-of-production)): in a window prepared as in [its section 12](./identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167), which gives the plan both Google values (without them it takes Google out), a plan of the production pool with `site_url` in `production.tfvars` set to `https://<new domain>`.
      Read it: the client changes in place, nothing is destroyed or replaced.
    - Without Google's client secret at hand, through AWS's API: `aws cognito-idp describe-user-pool-client`, then `update-user-pool-client` with **every field the first returned** that the second takes, `--callback-urls` changed:
      a field left out falls back to its default. Describe the client again and compare: no other field has changed, and a later Terraform plan has nothing to do for the client. The answer holds the client's secret: keep it out of the repository.
 5. Google's own console needs no change: it knows only the pool's `/oauth2/idpresponse` address.
-6. With SES by then (16.7): the domain's identity, its DKIM, SPF and MAIL FROM records, and the pool's sender ([the sitting's list](./identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167): a new domain is a new `email_domain`, new records, a new `EMAIL_FROM` and a new request for production access, since the identity is the domain's).
+6. **With SES on by then (16.7),** the domain that the emails come from. **AWS is not asked again:** its production access belongs to the account in a region, and a new domain in the same region is only verified
+   ([AWS](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) says the first and describes nothing more for a new domain). The key, the configuration set, the topic and the accounts of the pool stay.
+   Terraform holds one `email_domain`: a changed one **removes the old identity before the new one is verified**, so the order below matters. Between b and d no email of the service goes out, and **one that fails is lost, not tried again**
+   (the notice in the cabinet stays; an email with no notice, such as the approval of the waiting list, does not): choose a quiet hour. Once strangers depend on the emails, first change `email.tf` to hold both domains, and there is no gap.
+   Each plan is made in a window prepared as in [section 12 of the sign-in guide](./identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167), with the export of its step 9, and is applied only when it says what is written here.
+   - a. **The codes back to Cognito's sender** (50 a day): take `pool_email_sender` out of `production.tfvars`. The plan: 1 to change (the pool's `email_configuration`), 0 to destroy.
+   - b. **The new domain:** `email_domain` in `production.tfvars`. The plan: 2 to add and 2 to destroy (the domain's identity and its MAIL FROM, replaced), 1 to change (the policy of the key, which may send from the new address alone). A pool or a client that `must be replaced`: stop.
+   - c. **The six records** of `terraform output EMAIL_DNS_RECORDS` at the DNS host of the new name (section 12, step 3), until SES says **Verified** (minutes, up to 72 hours).
+   - d. **The sender of the service:** the new `EMAIL_FROM` in `.env.ses`, sent as in section 12, step 7, and a deployment.
+   - e. **The delivery reports,** once the API answers at the new name: a plan with `-replace='aws_sns_topic_subscription.api[0]'`, since Terraform does not see the changed address by itself. The plan: 1 to add, 1 to destroy. SNS then says **Confirmed**.
+   - f. **The codes back to SES,** only when the new domain is Verified: `pool_email_sender = "SES"` again. The plan: 1 to change, 0 to destroy. The check is that of section 12, step 11.
+   - g. The old domain's records go last. A new domain has no reputation yet: the first emails may land in spam.
 7. The links of the website, the emails and the sitemap, and Search Console's record.
 8. The checks: those of [section 1](#1-the-address-and-https) from outside, for the domain and `www`; a sign-in with the password and one with Google; `/admin`; and the alarm's watch is quiet and asks the new address
    ([section 7](#7-backups-and-the-watch)). Sessions do not move with the name: everyone signs in again. Then the old name can be deleted at its DNS host, unless it redirects.
