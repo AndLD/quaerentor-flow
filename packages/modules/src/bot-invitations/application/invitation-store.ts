@@ -1,0 +1,80 @@
+import type { GuestAccess } from '../../bot-access/index.js'
+
+/** An invitation as it is kept: the address in lower case, and the clock, which stops while the invited account waits for an admin. */
+export interface StoredInvitation {
+  readonly id: string
+  readonly botId: string
+  readonly invitedBy: string
+  readonly email: string
+  readonly access: GuestAccess
+  readonly createdAt: Date
+  readonly expiresAt: Date
+  readonly pausedAt: Date | null
+}
+
+/** An invitation with the bot and the owner it is of. */
+export interface InvitationView extends StoredInvitation {
+  readonly botName: string
+  /** The bot is deleted, or its owner is blocked or being deleted: nobody can accept an invitation to it. */
+  readonly botClosed: boolean
+  readonly ownerName: string | null
+  readonly ownerEmail: string | null
+  readonly ownerLanguage: string
+}
+
+/** What the service knows of an account when it matches an email to it. */
+export interface InvitedAccount {
+  readonly id: string
+  readonly email: string | null
+  readonly emailConfirmed: boolean
+  readonly name: string | null
+  readonly language: string
+  /** Active, waiting or blocked. */
+  readonly access: string
+}
+
+/** A guest of a bot, as the owner's list needs them. */
+export interface GuestRow {
+  readonly userId: string
+  readonly name: string | null
+  readonly email: string | null
+  readonly access: GuestAccess
+  readonly since: Date
+}
+
+/** The store of the invitations. */
+export interface InvitationStore {
+  /** How many invitations the user sent since then. */
+  sendsSince(userId: string, since: Date): Promise<number>
+  /** Keeps the invitation in the place of the bot's invitation to that address, if any, and counts it among the user's sends. */
+  replace(invitation: StoredInvitation, sendId: string): Promise<void>
+  find(id: string): Promise<InvitationView | null>
+  /** The invitations of a bot that have not ended. */
+  ofBot(botId: string, now: Date): Promise<readonly StoredInvitation[]>
+  /** The invitations to an address that have not ended, for bots that are open, of owners the user has not refused. */
+  forEmail(email: string, userId: string, now: Date): Promise<readonly InvitationView[]>
+  /** Ends an invitation, erasing its address; false when there is none. */
+  remove(id: string, botId?: string): Promise<boolean>
+  /** Lets the clock of an invitation run again, ending later by what it was held. */
+  resume(id: string, expiresAt: Date): Promise<void>
+  /** Ends the invitation and gives the user the access in one step; false when the invitation was ended meanwhile. */
+  accept(invitation: StoredInvitation, userId: string, at: Date): Promise<boolean>
+  refuseOwner(userId: string, ownerId: string, at: Date): Promise<void>
+  refusesOwner(userId: string, ownerId: string): Promise<boolean>
+  account(userId: string): Promise<InvitedAccount | null>
+  /** The account with this address, the confirmed one first. */
+  accountOfEmail(email: string): Promise<InvitedAccount | null>
+  guests(botId: string): Promise<readonly GuestRow[]>
+  guest(botId: string, userId: string): Promise<GuestRow | null>
+  /** The owner's name, the bot's name, for the answers told to the owner and the guest. */
+  botNames(botId: string): Promise<{ readonly botName: string; readonly ownerId: string } | null>
+  // The upkeep of the hourly maintenance
+  /** Holds the clock of the invitations whose account waits; how many. */
+  holdWaiting(now: Date): Promise<number>
+  /** Lets run the clocks of those whose account does not wait any more; how many. */
+  releaseAdmitted(now: Date): Promise<number>
+  /** Ends the invitations that ran out, and those held longer than `heldBefore`; how many. */
+  endOld(now: Date, heldBefore: Date): Promise<number>
+  /** Forgets the sends counted before the time. */
+  pruneSends(before: Date): Promise<number>
+}

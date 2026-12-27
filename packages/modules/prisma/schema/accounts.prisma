@@ -35,6 +35,10 @@ model User {
   bots                Bot[]
   botGuests           BotGuest[]           @relation("BotGuestUser")
   botGuestsGiven      BotGuest[]           @relation("BotGuestGranter")
+  invitationsSent     BotInvitation[]      @relation("BotInvitationInviter")
+  invitationsRefused  BotInvitationRefusal[] @relation("InvitationRefuser")
+  refusedByOthers     BotInvitationRefusal[] @relation("InvitationRefused")
+  invitationSends     BotInvitationSend[]  @relation("InvitationSender")
   botVersionsAuthored BotVersion[]         @relation("BotVersionAuthor")
   runsStarted         Run[]                @relation("RunStartedBy")
   apiKeys             UserApiKey[]

@@ -11,6 +11,19 @@ import {
   roleSchema
 } from './access/access.js'
 import { auditListSchema, auditSearchSchema } from './access/audit.js'
+import {
+  acceptedInvitationSchema,
+  botGuestListSchema,
+  botInvitationListSchema,
+  changeGuestAccessSchema,
+  declineInvitationSchema,
+  invitationLinkSchema,
+  invitedSchema,
+  inviteGuestSchema,
+  myInvitationListSchema,
+  openInvitationSchema,
+  myInvitationSchema
+} from './bots/bot-invitation.js'
 import { automaticSourcesSchema } from './bots/bot-version.js'
 import { botVersionDetailSchema, botVersionPageSchema, botVersionSearchSchema } from './bots/bot-history.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
@@ -1262,6 +1275,101 @@ export const API_ROUTES = {
       "Adds a channel to a bot as a new version of its configuration, with its Telegram token, once Telegram says the token's bot may post and delete there; 409 version_conflict, 422 secret_refused or channel_*, 503 telegram_unavailable",
     body: addDestinationSchema,
     response: botSchema
+  },
+  listBotInvitations: {
+    method: 'get',
+    path: '/bots/{botId}/invitations',
+    operationId: 'listBotInvitations',
+    summary:
+      'The invitations of the bot that wait, with whether the service sends emails at all; the owner only (task 22.3). The list holds what the owner typed and no word of whether an address has an account',
+    response: botInvitationListSchema
+  },
+  inviteToBot: {
+    method: 'post',
+    path: '/bots/{botId}/invitations',
+    operationId: 'inviteToBot',
+    summary:
+      'Invites a person by their email, as a viewer or an editor; the owner only. The answer is the same for an address with an account and one without (the invitation, its link, and whether the service sends emails at all); a second invitation to the address takes the place of the first. 409 invitation_own_address, 429 invitation_limit (task 22.3)',
+    body: inviteGuestSchema,
+    response: invitedSchema
+  },
+  getBotInvitationLink: {
+    method: 'get',
+    path: '/bots/{botId}/invitations/{invitationId}/link',
+    operationId: 'getBotInvitationLink',
+    summary:
+      'The link of an invitation that waits, made again for the owner to send it themselves; the link of the email is not ended by it, and the link lets nobody in by itself (task 22.3)',
+    response: invitationLinkSchema
+  },
+  withdrawBotInvitation: {
+    method: 'delete',
+    path: '/bots/{botId}/invitations/{invitationId}',
+    operationId: 'withdrawBotInvitation',
+    summary: 'Takes an invitation back: its link stops working and the address is erased (task 22.3)',
+    response: deletedSchema
+  },
+  listBotGuests: {
+    method: 'get',
+    path: '/bots/{botId}/guests',
+    operationId: 'listBotGuests',
+    summary: 'The guests of the bot, by a name or a masked address; the owner only (task 22.3)',
+    response: botGuestListSchema
+  },
+  changeBotGuestAccess: {
+    method: 'put',
+    path: '/bots/{botId}/guests/{userId}',
+    operationId: 'changeBotGuestAccess',
+    summary: 'Changes the access of a guest of the bot; the owner only, and the guest is told (task 22.3)',
+    body: changeGuestAccessSchema,
+    response: deletedSchema
+  },
+  removeBotGuest: {
+    method: 'delete',
+    path: '/bots/{botId}/guests/{userId}',
+    operationId: 'removeBotGuest',
+    summary: 'Ends the access of a guest of the bot; the owner only, and the guest is told (task 22.3)',
+    response: deletedSchema
+  },
+  leaveBot: {
+    method: 'post',
+    path: '/bots/{botId}/leave',
+    operationId: 'leaveBot',
+    summary: 'A guest leaves a bot that was shared with them; the owner is told. 404 for the owner of the bot and for a stranger (task 22.3)',
+    response: deletedSchema
+  },
+  listMyInvitations: {
+    method: 'get',
+    path: '/invitations',
+    operationId: 'listMyInvitations',
+    summary:
+      'The invitations that wait for the signed-in user: those for the confirmed email of their account, which an owner has not refused them (task 22.3)',
+    response: myInvitationListSchema
+  },
+  openInvitation: {
+    method: 'post',
+    path: '/invitations/open',
+    operationId: 'openInvitation',
+    summary:
+      'What the link of an invitation opens, for the signed-in user. 404 for a link that does not open or has ended; 403 invitation_other_account, with the address that the invitation is for, masked, when the account is another one (task 22.3)',
+    body: openInvitationSchema,
+    response: myInvitationSchema
+  },
+  acceptInvitation: {
+    method: 'post',
+    path: '/invitations/{invitationId}/accept',
+    operationId: 'acceptInvitation',
+    summary:
+      'Accepts an invitation for the confirmed email of the signed-in account, and gives them the access; 404 for anyone else and for an invitation that has ended (task 22.3)',
+    response: acceptedInvitationSchema
+  },
+  declineInvitation: {
+    method: 'post',
+    path: '/invitations/{invitationId}/decline',
+    operationId: 'declineInvitation',
+    summary:
+      'Declines an invitation, and may refuse every invitation of the same owner from then on; 404 for anyone else and for an invitation that has ended (task 22.3)',
+    body: declineInvitationSchema,
+    response: deletedSchema
   },
   listRequestSecrets: {
     method: 'get',

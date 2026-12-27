@@ -261,6 +261,14 @@ export const isToldInChat = (kind: NotificationKind): boolean => CHAT_NOTICE_KIN
 
 export const isCarriedByTelegram = (kind: NotificationKind): boolean => TELEGRAM_KINDS.has(kind)
 
+/**
+ * The kinds whose email is not the notification's: it goes by a path of its own, to an address and with a link that no notification may hold
+ * (the invitation to a bot, task 22.3), so the notification reaches the website alone.
+ */
+const EMAILED_APART: ReadonlySet<NotificationKind> = new Set<NotificationKind>([K.BotInvitation])
+
+export const isEmailedApart = (kind: NotificationKind): boolean => EMAILED_APART.has(kind)
+
 /** The answers to what a person asked the runner to do: the website tells them, and the email only when the person chooses it (I-115). */
 const ANSWER_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
   K.PostResent,

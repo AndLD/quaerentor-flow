@@ -6,6 +6,7 @@ import {
   type Notice,
   type Notifier,
   NOTIFICATION_KIND,
+  isEmailedApart,
   isToldInChat,
   ongoingOfUser
 } from '@quaerentor/kernel'
@@ -223,13 +224,15 @@ export class Notifications implements Notifier {
     )
     // The email is chosen apart: it goes where the website's choice kept the notification out, and is checked again when it is sent; the queue
     // takes the same event of a person once
-    await Promise.all(
-      everyone.map((userId) =>
-        this.mail(userId, { kind, ...(params && { params }), key: key ?? this.newId() }).catch((error: unknown) => {
-          this.log.warn({ error, kind }, 'an email was not handed on')
-        })
+    if (!isEmailedApart(kind)) {
+      await Promise.all(
+        everyone.map((userId) =>
+          this.mail(userId, { kind, ...(params && { params }), key: key ?? this.newId() }).catch((error: unknown) => {
+            this.log.warn({ error, kind }, 'an email was not handed on')
+          })
+        )
       )
-    )
+    }
     // The private chat is told by the runner that holds the service bot's token, which checks the person's choice and whether they joined it
     if (isToldInChat(kind)) {
       await Promise.all(
