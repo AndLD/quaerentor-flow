@@ -72,6 +72,7 @@ export function parseOperatorCommand(args: readonly string[]): OperatorCommand {
     return { name, email }
   }
   if (name !== OPERATOR_COMMAND.Admit || !email?.includes('@') || options.length % 2 !== 0) throw new UsageError()
+  // Whether each value is a possible limit of its name is decided where the limits are raised
   const limits: Partial<Record<LimitName, Limit>> = {}
   for (let index = 0; index < options.length; index += 2) {
     const limit = LIMIT_OPTIONS[options[index] ?? '']
@@ -80,7 +81,7 @@ export function parseOperatorCommand(args: readonly string[]): OperatorCommand {
     if (value === UNLIMITED && BOUNDED_LIMITS[limit] !== undefined) throw new UsageError()
     limits[limit] = value === UNLIMITED ? UNLIMITED : Number(value)
   }
-  return { name, email, limits }
+  return { name, email, limits: limits as LimitOverride }
 }
 
 export interface Operator extends ServiceKeyOperator {
