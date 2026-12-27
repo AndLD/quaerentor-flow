@@ -1,6 +1,6 @@
 import { USER_ACCESS } from '../../accounts/index.js'
 import { type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
-import type { Database } from '../../database/index.js'
+import { type Database, userIdsOfEmail } from '../../database/index.js'
 import type {
   BotSharingRow,
   GuestRow,
@@ -198,12 +198,12 @@ export class PrismaInvitationStore implements InvitationStore {
   }
 
   async accountOfEmail(email: string): Promise<InvitedAccount | null> {
-    // The address is compared whole, in lower case: a pattern match would take `_` for any letter and give an invitation to another person
-    const found = await this.database.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "users" WHERE lower("email") = ${email.toLowerCase()}
-      ORDER BY "email_confirmed" DESC, "created_at" ASC LIMIT 1`
-    const [first] = found
-    return first === undefined ? null : this.account(first.id)
+    const row = await this.database.user.findFirst({
+      where: { id: { in: await userIdsOfEmail(this.database, email) } },
+      select: ACCOUNT,
+      orderBy: [{ emailConfirmed: 'desc' }, { createdAt: 'asc' }]
+    })
+    return row === null ? null : accountOf(row)
   }
 
   async guests(botId: string): Promise<readonly GuestRow[]> {
