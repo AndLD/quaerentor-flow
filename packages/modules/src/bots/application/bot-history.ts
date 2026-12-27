@@ -1,5 +1,6 @@
 import {
   type AreaChange,
+  type ChangeMarks,
   BOT_VERSIONS_PAGE_SIZE,
   type BotVersionDetail,
   type BotVersionPage,
@@ -19,7 +20,17 @@ import {
   type VersionSite,
   type VersionSource
 } from '@quaerentor/contracts'
-import { LIBRARY_KIND, normalizedAddress } from '@quaerentor/kernel'
+import {
+  isHidden,
+  isKeptListedSite,
+  isOnKeptFeedSite,
+  type KeptSources,
+  keptOf,
+  LIBRARY_KIND,
+  LIBRARY_VISIBILITY,
+  normalizedAddress,
+  type SourceUse
+} from '@quaerentor/kernel'
 import { storedSourcesOf } from '../../bot-versions/index.js'
 
 // The history of a bot's versions (I-204): the table of them and one of them opened, each compared with the version before it. The comparison is the
@@ -76,27 +87,61 @@ export function makerOf(row: Pick<VersionRow, 'author' | 'changes'>): VersionMak
 interface PrivateNow {
   readonly feeds: ReadonlySet<string>
   readonly sites: ReadonlySet<string>
+  /**
+   * For the admin area alone (I-219): what the kernel's one rule keeps from the public, over the sources that any version kept private. It also tells a site
+   * of a private feed, a domain that a list names, and a feed whose address changed on the site of a private feed. The user's own history reads none of it.
+   */
+  readonly kept: KeptSources | null
 }
 
 const siteKey = (kind: string, address: string): string => `${kind}\n${address}`
 
-function privateIn(stored: readonly unknown[]): PrivateNow {
-  const kept = stored.flatMap((sources) => storedSourcesOf(sources)).filter((source) => source.private)
+/** A source of a version as the kernel's rule reads it: the stored mark already holds the entry's own privacy, so the entry itself is told approved. */
+const useOf = ({ kind, address, private: isPrivate }: VersionSource, found: boolean): SourceUse => ({
+  entry: { kind: kindOf(kind), address, visibility: LIBRARY_VISIBILITY.Approved },
+  found,
+  private: isPrivate
+})
+
+const kindOf = (kind: string): SourceUse['entry']['kind'] =>
+  kind === LIBRARY_KIND.Feed
+    ? LIBRARY_KIND.Feed
+    : kind === LIBRARY_KIND.Outlet
+      ? LIBRARY_KIND.Outlet
+      : LIBRARY_KIND.Domain
+
+function privateIn(stored: readonly unknown[], admin: boolean): PrivateNow {
+  const sources = stored.flatMap((each) => storedSourcesOf(each))
+  const kept = sources.filter((source) => source.private)
   return {
     feeds: new Set(kept.filter((source) => source.kind === LIBRARY_KIND.Feed).map(({ address }) => address)),
-    sites: new Set(kept.map(({ kind, address }) => siteKey(kind, address)))
+    sites: new Set(kept.map(({ kind, address }) => siteKey(kind, address))),
+    kept: admin ? keptOf(sources.map((source) => useOf(source, false))) : null
   }
 }
 
+/** A domain that a list names, as the library keeps addresses: a name that is no address is read as it stands. */
+const listedSite = (site: string): string => normalizedAddress(LIBRARY_KIND.Domain, site) ?? site.trim().toLowerCase()
+
+/** Whether the admin area is told a site as private, by the rule of the kernel: one that was found is read on the safe side where it is not known (a site that was taken away). */
+const isKeptSite = (kind: string, address: string, isPrivate: boolean, found: boolean, kept: KeptSources): boolean =>
+  isHidden(useOf({ kind, address, private: isPrivate }, found), kept)
+
 /** Whether the private feeds of a version, or those that the bot keeps private now, make a feed of its settings private. */
-function marksOf(row: VersionRow, now: PrivateNow): { isPrivateFeed: (url: string) => boolean } {
+function marksOf(row: VersionRow, now: PrivateNow): ChangeMarks {
   const privateFeeds = new Set([
     ...now.feeds,
     ...storedSourcesOf(row.sources).flatMap((source) =>
       source.kind === LIBRARY_KIND.Feed && source.private ? [source.address] : []
     )
   ])
-  return { isPrivateFeed: (url) => privateFeeds.has(normalizedAddress(LIBRARY_KIND.Feed, url) ?? url) }
+  const { kept } = now
+  return {
+    isPrivateFeed: (url, domain) =>
+      privateFeeds.has(normalizedAddress(LIBRARY_KIND.Feed, url) ?? url) ||
+      (kept !== null && (isOnKeptFeedSite(url, kept) || (domain !== undefined && isOnKeptFeedSite(domain, kept)))),
+    ...(kept !== null && { isPrivateSite: (site) => isKeptListedSite(listedSite(site), kept) })
+  }
 }
 
 /** The places that the version's own list of changes names and the settings cannot tell: the name and the public page. */
@@ -158,18 +203,22 @@ function sitesOf(
   const known = row.changes.length > 0
   const read = known ? sourcesChangeSchema.safeParse(row.sourcesChange) : null
   if (read === null || !read.success) return { known, added: [], removed: [] }
-  const shown = ({ kind, address, private: isPrivate }: VersionSource): Omit<VersionSite, 'runId'> => ({
-    kind,
-    address: safeAddress(address),
-    private: isPrivate || now.sites.has(siteKey(kind, address))
+  // A site that a run found is on the site of a private feed kept with it; one that was taken away does not say who chose it, so it is read as found
+  const shown = (source: VersionSource, found: boolean): Omit<VersionSite, 'runId'> => ({
+    kind: source.kind,
+    address: safeAddress(source.address),
+    private:
+      source.private ||
+      now.sites.has(siteKey(source.kind, source.address)) ||
+      (now.kept !== null && isKeptSite(source.kind, source.address, source.private, found, now.kept))
   })
   return {
     known,
     added: read.data.added.map((source) => ({
-      ...shown(source),
+      ...shown(source, source.runId !== null),
       runId: source.runId !== null && there.has(source.runId) ? source.runId : null
     })),
-    removed: read.data.removed.map((source) => ({ ...shown(source), runId: null }))
+    removed: read.data.removed.map((source) => ({ ...shown(source, true), runId: null }))
   }
 }
 
@@ -221,8 +270,8 @@ export class BotHistory {
 
   /** What is told as private in every version that names it: what the newest version keeps private for a user, what any version kept private for the admin area. */
   private async privateNow(userId: string | null, botId: string): Promise<PrivateNow> {
-    if (userId === null) return privateIn(await this.store.versionSourcesWithPrivate(botId))
+    if (userId === null) return privateIn(await this.store.versionSourcesWithPrivate(botId), true)
     const [newest] = await this.store.versionsBelow(botId, undefined, 1)
-    return privateIn([newest?.sources])
+    return privateIn([newest?.sources], false)
   }
 }

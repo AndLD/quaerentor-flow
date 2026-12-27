@@ -2,7 +2,7 @@ import { type RequestSecretStatus, SECRET_NAME } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
-import { TextField } from '@/components/account/text-field'
+import { SecretField, SecretNameField } from '@/components/account/secret-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
@@ -129,11 +129,10 @@ function NewSecret({
 
   return (
     <div className="grid min-w-0 gap-3">
-      <TextField
+      <SecretNameField
         name="secret-name"
         label={t('secretName')}
         hint={t('secretNameHint')}
-        autoComplete="off"
         value={name}
         onChange={(event) => {
           setName(event.target.value)
@@ -142,10 +141,8 @@ function NewSecret({
           if (event.key === 'Enter') event.preventDefault()
         }}
       />
-      <TextField
+      <SecretField
         name="secret-new-value"
-        type="password"
-        autoComplete="off"
         label={t('secretValue', { name: name === '' ? '…' : name })}
         value={value}
         onChange={(event) => {

@@ -25,6 +25,7 @@ const polish = flat(written.pl)
 const SAME_AS_ENGLISH = new Set([
   'Common.appName',
   'Common.menu',
+  'Site.nav.menu',
   'Landing.plans.plus.title',
   'AdminUsers.columns.plan',
   'AdminUsers.columns.admin',

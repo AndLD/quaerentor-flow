@@ -213,7 +213,7 @@ export function IntroVideoCard({
           <img
             src={preview ?? siteVideoPathOf(poster)}
             alt={t('posterOf', { name: video.name })}
-            className="aspect-video w-40 rounded-md border object-cover"
+            className="aspect-video w-40 rounded-md border bg-black object-contain"
           />
           <div className="grid min-w-0 flex-1 gap-1">
             <label className="grid min-w-0 max-w-full gap-1 text-sm">

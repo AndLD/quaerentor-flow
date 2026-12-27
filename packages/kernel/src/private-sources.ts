@@ -40,10 +40,31 @@ export function keptOf(uses: readonly SourceUse[]): KeptSources {
   }
 }
 
+/**
+ * Whether an address stands on the site of a private feed: a site's own domain, or a feed's address (its host is read). The domain is the registrable one, so a
+ * feed whose address changed on the same site, and a site that the runs found there, are both on it.
+ */
+export function isOnKeptFeedSite(address: string, kept: KeptSources): boolean {
+  const host = /^[a-z][a-z0-9+.-]*:\/\//i.test(address) ? URL.parse(address)?.hostname : undefined
+  return kept.feedSites.has(outletDomainOf(host === undefined || host === '' ? address : host))
+}
+
+/**
+ * Whether a site that a list names (a blocked site, an outlet never to add, a domain of a search) is kept: it is the site of a kept use or of a private feed, by
+ * the registrable domain, since a list may name a subdomain of a private site, or the domain above it (I-219).
+ */
+export function isKeptListedSite(address: string, kept: KeptSources): boolean {
+  const domain = outletDomainOf(address)
+  return (
+    isOnKeptFeedSite(address, kept) ||
+    [...kept.sites].some((site) => site === address || outletDomainOf(site) === domain)
+  )
+}
+
 /** Whether a use is kept from the public, by its own mark or by a use of the same address that is kept (I-201), the page, the snapshot, the copy and the cabinet reading the same. */
 export function isHidden(use: SourceUse, kept: KeptSources): boolean {
   const { entry, found } = use
   if (isKept(use)) return true
   if (entry.kind === LIBRARY_KIND.Feed) return kept.feeds.has(entry.address)
-  return kept.sites.has(entry.address) || (found && kept.feedSites.has(outletDomainOf(entry.address)))
+  return kept.sites.has(entry.address) || (found && isOnKeptFeedSite(entry.address, kept))
 }

@@ -63,7 +63,10 @@ describe('the pages of the shell', () => {
   it('wrap the public site in its layout', async () => {
     renderIn('en', await SiteLayout({ children: 'inside' }))
 
-    expect(screen.getByRole('link', { name: 'Cabinet' })).toBeInTheDocument()
+    // A visitor: the ways in, and the navigation (I-226)
+    expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Documentation' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Cabinet' })).not.toBeInTheDocument()
     expect(screen.getByRole('main')).toHaveTextContent('inside')
     expect(screen.queryByRole('link', { name: 'Support us' })).not.toBeInTheDocument()
   })

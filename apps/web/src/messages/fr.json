@@ -21,6 +21,16 @@
   },
   "Site": {
     "cabinet": "Espace personnel",
+    "nav": {
+      "label": "Navigation du site",
+      "menu": "Menu",
+      "services": "Services",
+      "useCases": "Cas d’usage",
+      "pricing": "Tarifs",
+      "docs": "Documentation",
+      "signIn": "Se connecter",
+      "signUp": "Créer un compte"
+    },
     "title": "Ce que vous suivez vient à vous",
     "lead": "Quaerentor Flow cherche ce que demandent vos sujets, rédige les publications et les diffuse dans vos canaux.",
     "footer": "Quaerentor Flow"

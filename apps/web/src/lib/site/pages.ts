@@ -1,7 +1,9 @@
+import type { LandingSample } from '@quaerentor/contracts'
 import { DOC_PAGES } from './doc-pages'
 
 /** The public pages of the site that other pages link to; the pages themselves are built by the tasks of phase 14. */
 export const SITE_PATH = {
+  SignIn: '/sign-in',
   SignUp: '/sign-up',
   /** The documentation (task 14.4); its pages are `/docs/<page>`. */
   Docs: '/docs',
@@ -17,11 +19,21 @@ export const SITE_PATH = {
   AcceptTerms: '/accept-terms'
 } as const
 
+/** The sections of the landing page that the header's menu leads to, as the addresses that open the page at them (I-226). */
+export const LANDING_ANCHOR = { How: '/#how', Examples: '/#examples' } as const
+
 /** The three steps of how the service works, in order; each has a title and a text in the messages. */
 export const HOW_STEPS = ['describe', 'search', 'publish'] as const
 
 /** The subjects the examples name: news and not only news. */
 export const EXAMPLE_SUBJECTS = ['news', 'prices', 'tickets'] as const
+
+/**
+ * Whether the landing page has its examples section: real bots that an admin marked, or at least one sample that is not hidden (task 25.8).
+ * The page shows the section by it, and the header's menu leads to it only while it does (I-226).
+ */
+export const hasExamples = (marked: number, samplesHidden: readonly LandingSample[]): boolean =>
+  marked > 0 || EXAMPLE_SUBJECTS.some((subject) => !samplesHidden.includes(subject))
 
 export const FEATURES = ['topics', 'sources', 'schedule', 'channels', 'review', 'keys'] as const
 
