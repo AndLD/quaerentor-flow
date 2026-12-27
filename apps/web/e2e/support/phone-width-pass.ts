@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { PERMISSIONS } from '@quaerentor/contracts'
+import { BOT_HISTORY_FOR_USERS, PERMISSIONS } from '@quaerentor/contracts'
 import { expect, type Page, test } from '@playwright/test'
 import { CONTENT_CATALOG, CONTENT_KIND } from '../../src/lib/site/content-catalog'
 import { DOC_PAGES } from '../../src/lib/site/doc-pages'
@@ -289,12 +289,15 @@ const SHARED_TAGS_PAGE = /\/app\/bots\/[^/]+\/library$/
 
 const EDITOR_PAGES = /\/admin\/(website|legal|notices|content)\b/
 
+/** The pages of a user's history of a bot's versions, which answer as pages that do not exist while it is closed to users (I-222). */
+const CLOSED_HISTORY = /\/app\/bots\/[^/]+\/versions(\/|$)/
+
 /** Opens a page and reads it; its problems are listed together, softly, so that one pass tells everything that is wrong. */
 async function look(page: Page, language: AccountLanguage, visit: Visit, fixture: Fixture): Promise<void> {
   const path = `/${language}${visit.path(fixture)}`
   await test.step(path, async () => {
     const answer = await page.goto(path)
-    const missing = path.includes('nothing-is-here')
+    const missing = path.includes('nothing-is-here') || (!BOT_HISTORY_FOR_USERS && CLOSED_HISTORY.test(path))
     expect.soft(answer?.status(), `${path} answers`).toBe(missing ? 404 : 200)
     await expect.soft(page.getByRole('heading').first(), `${path} has a heading`).toBeVisible()
     await settle(page)

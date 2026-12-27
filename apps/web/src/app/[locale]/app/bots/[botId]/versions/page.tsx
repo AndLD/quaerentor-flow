@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import type { JSX } from 'react'
 import { RunsTitle } from '@/components/bots/runs/runs-title'
 import { VersionList } from '@/components/bots/versions/version-list'
+import { historyOpenToUsers } from '@/lib/bots/history-access'
 import { readBotSetup } from '@/lib/bots/read-bots'
 import { readBotVersions } from '@/lib/bots/read-versions'
 import { AREA_PATH } from '@/lib/session/areas'
@@ -19,6 +20,7 @@ export default async function VersionsPage({
   searchParams: Promise<{ after?: string }>
 }): Promise<JSX.Element> {
   const { locale, botId } = await params
+  if (!historyOpenToUsers()) notFound()
   const { after } = await searchParams
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
   const cursor =

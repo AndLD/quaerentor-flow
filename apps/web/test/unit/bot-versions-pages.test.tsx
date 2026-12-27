@@ -13,7 +13,9 @@ const mockSession = jest.fn<Promise<Account | null>, []>()
 const mockSetup = jest.fn()
 const mockPost = jest.fn<Promise<unknown>, [string, unknown]>()
 const mockGet = jest.fn<Promise<unknown>, [string, unknown]>()
+const mockHistoryOpen = jest.fn<boolean, []>()
 
+jest.mock('../../src/lib/bots/history-access', () => ({ historyOpenToUsers: () => mockHistoryOpen() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({ readBotSetup: () => mockSetup() as unknown }))
 jest.mock('../../src/lib/api/server-client', () => ({
@@ -72,6 +74,7 @@ const params = (version = '2'): Promise<{ locale: string; botId: string; version
   Promise.resolve({ locale: 'en', botId: BOT, version })
 
 beforeEach(() => {
+  mockHistoryOpen.mockReturnValue(true)
   mockSession.mockResolvedValue(ann)
   mockSetup.mockResolvedValue({ id: BOT, name: 'News' })
   mockPost.mockResolvedValue({ data: page, response: { status: 200 } })
@@ -167,6 +170,35 @@ describe('the page of one version of a bot', () => {
     mockGet.mockResolvedValue({ data: detail, response: { status: 200 } })
     mockSetup.mockResolvedValue(null)
     await expect(VersionPage({ params: params() })).rejects.toThrow('NOT FOUND')
+  })
+})
+
+describe('the pages of the versions while the history is closed to users (I-222)', () => {
+  beforeEach(() => {
+    mockHistoryOpen.mockReturnValue(false)
+  })
+
+  it('are not there, the list and a version, and read nothing of the bot', async () => {
+    await expect(VersionsPage({ params: params(), searchParams: Promise.resolve({}) })).rejects.toThrow('NOT FOUND')
+    await expect(VersionPage({ params: params() })).rejects.toThrow('NOT FOUND')
+
+    expect(mockPost).not.toHaveBeenCalled()
+    expect(mockGet).not.toHaveBeenCalled()
+  })
+
+  it('answer as before once it is open again', async () => {
+    mockHistoryOpen.mockReturnValue(true)
+
+    renderIn('en', await VersionsPage({ params: params(), searchParams: Promise.resolve({}) }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Versions of the settings' })).toBeInTheDocument()
+  })
+
+  it('are shut by the switch of the contracts as it stands', () => {
+    const { historyOpenToUsers } = jest.requireActual<typeof import('../../src/lib/bots/history-access')>(
+      '../../src/lib/bots/history-access'
+    )
+
+    expect(historyOpenToUsers()).toBe(false)
   })
 })
 

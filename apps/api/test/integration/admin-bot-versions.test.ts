@@ -12,6 +12,7 @@ import {
   VERSION_MAKER
 } from '@quaerentor/contracts'
 import { ACCESS_CONTROL, type AccessControl } from '@quaerentor/modules/access'
+import { BOT_HISTORY, type BotHistory } from '@quaerentor/modules/bots'
 import type { Database } from '@quaerentor/modules/database'
 import { InMemoryJobQueue } from '@quaerentor/modules/queue'
 import { createApp } from '../../src/create-app.js'
@@ -21,6 +22,8 @@ import { signedIn, signedInWithSecondFactor, stubIdentity, type SignedInUser } f
 import { createTestDatabase } from './support/test-database.js'
 
 // The history of a bot's versions in the admin area (I-205): who may read it, who made each version, and what is never shown to an admin or to the user.
+// The user's routes are closed for now (I-222), so what the user would be shown is read from the history that those routes answer from: the privacy that it
+// keeps holds the day they are opened.
 
 const owner = JSON.parse(
   readFileSync(
@@ -65,6 +68,14 @@ describe("the API's history of a bot's versions in the admin area", () => {
     })
     const text = await response.text()
     return { status: response.status, body: text === '' ? null : (JSON.parse(text) as unknown), text }
+  }
+
+  /** What the user's routes would answer with the history open (`BOT_HISTORY_FOR_USERS`): the page, or the version when one is named. */
+  async function userReads(version?: number): Promise<{ body: unknown; text: string }> {
+    const history = app.get<BotHistory>(BOT_HISTORY)
+    const body =
+      version === undefined ? await history.page(ANN.id, botId) : await history.detail(ANN.id, botId, version)
+    return { body, text: JSON.stringify(body) }
   }
 
   const code = (answer: { body: unknown }): string => apiErrorSchema.parse(answer.body).code
@@ -159,9 +170,9 @@ describe("the API's history of a bot's versions in the admin area", () => {
     expect(detail.admin).toEqual({ id: OWNER.id, email: 'owner@example.com' })
 
     // The user reads "an admin" and no more: the same table without the field, and nothing that names the admin
-    const own = await call(ANN, 'POST', `/bots/${botId}/versions/search`, {})
+    const own = await userReads()
     expect(botVersionPageSchema.parse(own.body).versions[0]?.maker).toBe(VERSION_MAKER.Admin)
-    const ownDetail = await call(ANN, 'GET', `/bots/${botId}/versions/2`)
+    const ownDetail = await userReads(2)
     expect(botVersionDetailSchema.parse(ownDetail.body).maker).toBe(VERSION_MAKER.Admin)
     for (const answer of [own, ownDetail]) {
       expect(answer.text).not.toContain('owner@example.com')
@@ -224,7 +235,7 @@ describe("the API's history of a bot's versions in the admin area", () => {
     expect(seen.text).not.toContain('private-feed.example')
     expect(seen.text).not.toContain('secret-section')
 
-    const ownDetail = await call(ANN, 'GET', `/bots/${botId}/versions/${String(added?.version)}`)
+    const ownDetail = await userReads(added?.version)
     expect(ownDetail.text).toContain('private-feed.example')
   })
 
@@ -259,9 +270,7 @@ describe("the API's history of a bot's versions in the admin area", () => {
       const seen = await call(VIEWER, 'GET', `/admin/bots/${botId}/versions/${String(version)}`)
       expect(seen.text).not.toContain('made-private-later.example')
     }
-    expect((await call(ANN, 'GET', `/bots/${botId}/versions/${String(addedIn)}`)).text).toContain(
-      'made-private-later.example'
-    )
+    expect((await userReads(addedIn)).text).toContain('made-private-later.example')
   })
   it('hides the address of a feed that was private in some version and is removed in a later one, in every version that names it', async () => {
     const was = 'https://was-private-then-removed.example/inner/rss.xml'
@@ -294,7 +303,7 @@ describe("the API's history of a bot's versions in the admin area", () => {
     expect(seen.some((text) => text.includes('never-private-feed.example'))).toBe(true)
     const ownTexts: string[] = []
     for (const version of numbers) {
-      ownTexts.push((await call(ANN, 'GET', `/bots/${botId}/versions/${String(version)}`)).text)
+      ownTexts.push((await userReads(version)).text)
     }
     expect(ownTexts.some((text) => text.includes('was-private-then-removed.example'))).toBe(true)
   })
