@@ -6,7 +6,7 @@ import { type JSX, type RefObject, useRef, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { FormStatus } from '@/components/account/form-status'
 import { SubmitButton } from '@/components/account/submit-button'
-import { TextField } from '@/components/account/text-field'
+import { SecretField, SecretNameField } from '@/components/account/secret-field'
 import { Button } from '@/components/ui/button'
 import { Modal, ModalCancel } from '@/components/ui/modal'
 import { useLeaveTexts } from '@/components/ui/use-leave-texts'
@@ -111,13 +111,10 @@ function AddChannelForm({
           void form.run({ version: bot.version, token, destination })
         }}
       >
-        <TextField
+        <SecretNameField
           name="channel"
           label={t('channel')}
           hint={t('channelHint')}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
           value={channel}
           error={errorOfChannel()}
           onChange={(event) => {
@@ -125,12 +122,10 @@ function AddChannelForm({
             setTaken(false)
           }}
         />
-        <TextField
+        <SecretField
           name="token"
-          type="password"
           label={t('token')}
           hint={t('tokenHint')}
-          autoComplete="off"
           value={token}
           error={form.invalid.includes('token') ? t('tokenError') : undefined}
           onChange={(event) => {

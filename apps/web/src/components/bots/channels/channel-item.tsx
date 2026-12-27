@@ -6,7 +6,7 @@ import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { FormStatus } from '@/components/account/form-status'
 import { SubmitButton } from '@/components/account/submit-button'
-import { TextField } from '@/components/account/text-field'
+import { SecretField } from '@/components/account/secret-field'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -68,11 +68,9 @@ function TokenForm({ bot, destination, onChanged }: ChannelItemProps): JSX.Eleme
         void form.run({ token })
       }}
     >
-      <TextField
+      <SecretField
         name="token"
-        type="password"
         label={t('label', { channel })}
-        autoComplete="off"
         value={token}
         error={form.invalid.includes('token') ? t('error') : undefined}
         onChange={(event) => {
