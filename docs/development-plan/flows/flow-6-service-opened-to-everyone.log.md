@@ -3389,3 +3389,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-27 15:18 — decision D2: I-228 joins `0.2.11` (step 10h)
 - **Found by the orchestrator,** while it corrected the guide of a move of the domain: an email that SES refuses is never tried again, though the comments of the code say so
 - **Choice:** one issue of 2 SP, in row 45, before the invitations of 22.3, which go out the same way. Step 10h has 28 SP · **Decided by:** owner (the issue and its release), orchestrator (the row and the size)
+
+### 2026-12-27 15:24 — decision D3: `0.2.11` does not wait for the emails (step 11)
+- **Asked by the owner:** whether the shared bots can work before Amazon SES is set up. They can: an invitation is in the cabinet of a person with an account, and one without finds it after signing up; only the email that tells them is missing
+- **Choice:** the owner of a bot gets the link of an invitation to copy, and the window says when no email goes out (22.3, 22.4, 22.6, within their sizes). The cut (11b) needs 10h alone. It takes the place of the entry of 14:56, by which the cut waited for step 11
+- **The acceptance** (step 12) does not wait for step 11 either: the emails are accepted in the sitting of 16.7. Step 11 may come at any time, for example once the owner has decided on the domain; it is wanted before the sign-up opens to everyone (`0.3.0`)
+- **The map:** row 49 is 11b, row 50 is 11
+- **Decided by:** owner (the release without the emails, and the link), orchestrator (the rest)
