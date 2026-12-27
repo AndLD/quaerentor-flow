@@ -55,3 +55,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-19 17:30 — decision D2: the reader (23.8) is built so that several servers can read later
 - **Why:** the owner expects to spread the reading over several servers · **Choice:** one reader is built, each source belongs to a named reader, and a test runs two; the task grows from 3 to 5 SP, step 2 to 11 SP and the phase to 26 SP · **Decided by:** owner (the need), orchestrator (the form)
+
+### 2026-12-27 01:36 — decision D2: I-219 joins `0.2.10` (step 1a)
+- **By the owner, on 2026-12-27:** "Add the issue", after they were told that the history of a bot's versions, on production since `0.2.9`, still tells an admin of a private source in the cases that the review of I-218 left
+- **Choice:** one issue of 2 SP for the points 1 to 3 of that review; point 4, a public feed on the host of a private outlet, stays out until the owner decides it. A step of its own before the channels, since it needs nothing of them and step 1 waits for the owner; the cut needs it. The flow has 29 SP · **Decided by:** owner (the issue and its version), orchestrator (its scope, size and place)
+
+### 2026-12-27 03:11 — decision D2: seven issues of the owner's look at `0.2.9` join `0.2.10` (step 1b)
+- **By the owner, on 2026-12-27:** "Add fixes to 0.2.10", with ten points about the website, the cabinet and the admin area
+- **Choice:** seven issues by the place that they change, 9 SP: I-220 (point 1), I-221 (2 and 3), I-222 (4 and 5), I-223 (6), I-224 (7), I-225 (9), I-226 (8 and 10, one header). A step of its own that needs nothing; the cut needs it. The flow has 38 SP
+- **Chosen for the owner to correct:** a signed-in person still sees "Cabinet" in the header (I-226); the social project is the last entry of "Services" and "general info" is the section "How it works" (I-226); the user's routes of the history are closed with its pages (I-222)
+- **Decided by:** owner (the ten points and their version), orchestrator (the grouping, the sizes and the three choices)

@@ -36,12 +36,14 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | # | Kind | Scope | Needs | Stops for | SP | Est. usage | Model | State |
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
 | 1 | tasks | `23.1` | — | the owner's acceptance of record 0014, with the answer of Telegram or of a lawyer about ways 2 and 3 | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 1a | tasks | `I-219` | — | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
+| 1b | tasks | `I-220`, `I-221`, `I-222`, `I-223`, `I-224`, `I-225`, `I-226` | — | — | 9 | 2.3% | Sonnet 5.5 at high effort | ⬜ |
 | 2 | tasks | `23.2`, `23.8`, `23.3` | 1 | the owner's confirmation of the reader server in Oracle's cloud (23.8) | 11 | 2.8% | Sonnet 5.5 at high effort | ⬜ |
 | 3 | tasks | `23.4` | 2 | — | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 4 | tasks | `23.5`, `23.6` | 2 | — | 8 | 4.8% | Opus 5.5 at high effort | ⬜ |
 | 5 | tasks | `23.7` | 3, 4 | — | 2 | 0.5% | Sonnet 5.5 at high effort | ⬜ |
-| 6 | cut | `0.2.10` | 5 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 6 | cut | `0.2.10` | 1a, 1b, 5 | D3: the final cut | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
 
-The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d), with a review by Opus of 23.8, 23.3, 23.5 and 23.6.
+The steps run as [flow 2 says](./flow-2-service-for-many-users.md#how-the-steps-run-since-step-8d), with a review by Opus of 23.8, 23.3, 23.5, 23.6 and I-219. Steps 1a and 1b need nothing of the channels, so they may run while step 1 waits for the owner; 1b holds what the owner found in `0.2.9` on 2026-12-27, each issue a pull request of its own.
