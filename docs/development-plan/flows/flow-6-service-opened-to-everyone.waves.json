@@ -50,7 +50,7 @@
     ["I-227", "I-228", "I-229", "22.1"],
     ["22.2", "I-230"],
     ["22.3"],
-    ["22.4", "22.5"],
+    ["22.4", "22.5", "I-231"],
     ["22.6"],
     ["10i"],
     ["12"]
@@ -213,6 +213,7 @@
     "I-227": ["modules: plan limits", "web: limits of a user", "web: bot from a sentence"],
     "I-228": ["modules: sending of emails"],
     "I-229": ["web: landing intro video", "modules: intro videos"],
-    "I-230": ["web: landing intro video", "web: admin intro videos", "modules: intro videos"]
+    "I-230": ["web: landing intro video", "web: admin intro videos", "modules: intro videos"],
+    "I-231": ["modules: accounts by email"]
   }
 }
