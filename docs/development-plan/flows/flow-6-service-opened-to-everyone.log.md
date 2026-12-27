@@ -3307,3 +3307,6 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-223
 - **Executor:** session · **Worker:** `local_d237d796-4947-469b-9d0d-76b472766a01` (f6-r43-i-223), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 43
+
+### 2026-12-27 07:35 — decision D0: the worktrees of row 42 cleared
+- **Removed:** 6 of 7 (I-219, I-221, I-224, I-225, I-226 and 26.7 of row 40); kept `awesome-dijkstra-81394e` (I-205), which shells still hold. That of I-220 stays for its merge. Free space 18.9 GB before, 24.9 GB after
