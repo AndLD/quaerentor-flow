@@ -14,6 +14,15 @@ const WORDS = {
   pl: { switzerland: /Szwajcarii/, paidProject: /płatnego projektu/ }
 } as const
 
+const SHARING = {
+  uk: [/запрошен/i, /гост/i, /передан/i, /менеджер/i],
+  en: [/nvitation/i, /guest/i, /handed over/i, /manager/i],
+  ru: [/приглашен/i, /гост/i, /передан/i, /менеджер/i],
+  fr: [/invitation/i, /invité/i, /cédé/i, /gestionnaire/i],
+  de: [/Einladung/i, /Gast|Gäste/i, /übergeben/i, /Manager/i],
+  pl: [/zaproszeni/i, /gość|gości|gościa|goście/i, /przekazan/i, /menedżer/i]
+} as const
+
 describe('the texts of the legal pages', () => {
   it.each(LEGAL_DOCUMENTS.flatMap((document) => WRITTEN_LOCALES.map((locale) => [document, locale] as const)))(
     'the %s in %s has the version that the contracts name, so that a new text asks for a new acceptance',
@@ -31,6 +40,29 @@ describe('the texts of the legal pages', () => {
           items.length
         ])
       expect(shape('uk')).toEqual(shape('en'))
+    }
+  )
+
+  it.each(WRITTEN_LOCALES)(
+    'the privacy policy in %s has as many sections, paragraphs and items as the English one, so that no language is left a line short',
+    (locale) => {
+      const shape = (of: (typeof WRITTEN_LOCALES)[number]): number[][] =>
+        legalContent(LEGAL_DOCUMENT.Privacy, of).sections.map(({ paragraphs = [], items = [] }) => [
+          paragraphs.length,
+          items.length
+        ])
+      expect(shape(locale)).toEqual(shape('en'))
+    }
+  )
+
+  it.each(WRITTEN_LOCALES)(
+    'the privacy policy in %s names the invitations, the guests, the handover and the manager, with their 14 days and their 90',
+    (locale) => {
+      const privacy = textOf(LEGAL_DOCUMENT.Privacy, locale)
+      for (const word of SHARING[locale]) expect(privacy).toMatch(word)
+      expect(privacy).toContain('14')
+      expect(privacy).toContain('90')
+      expect(textOf(LEGAL_DOCUMENT.Terms, locale)).not.toMatch(SHARING[locale][0])
     }
   )
 
