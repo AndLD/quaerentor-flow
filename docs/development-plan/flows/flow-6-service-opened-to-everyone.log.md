@@ -3536,3 +3536,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-27 22:51 — decision D2: I-231 joins `0.2.11` (step 10h), in the wave that runs
 - **Why:** the review of 22.3 found that older code finds an account by an email as a pattern; read in the code, it holds, and one of the places moves an account to the person who signs up. Nobody was touched by it: production has 3 users, no two addresses alike in that way, and none that was moved holds such a character (counts, no address read)
 - **Choice:** one issue of 1 SP, in row 48: it shares nothing with 22.4 and 22.5. It goes out with this release, since the release brings more people to the service. Step 10h has 33 SP, `0.2.11` 34 SP · **Decided by:** orchestrator (seamless)
+
+### 2026-12-27 23:19 — decision D3: the new privacy policy goes out with `0.2.11` (I-232)
+- **By the owner, on 2026-12-27:** "Yes, include the updated privacy policy in 0.2.11", told that every user (3 today) accepts it again
+- **Choice:** one issue of 1 SP, I-232, in row 49 beside 22.6: it needs the lines of 22.5, and shares no file with 22.6. Step 10h has 34 SP, `0.2.11` 35 SP · **Decided by:** owner (the policy), orchestrator (its place)
+- **Beside it:** the specification says now that the public page of a bot is its owner's alone, which 22.1 built and the owner asked about
+
+### 2026-12-27 23:19 — decision D0: I-231 is built by the orchestrator, in its own session
+- **Why:** the app refused a session on a turn that the owner did not begin; the issue is small, and 22.4 and 22.5 run for hours. Read by an Opus subagent; #807, merged once its checks pass
