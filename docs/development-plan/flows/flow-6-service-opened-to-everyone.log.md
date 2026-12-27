@@ -3491,3 +3491,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-230
 - **Executor:** session · **Worker:** `local_45a9802a-4b9a-413f-9c46-cc247b9bd119` (f6-r46-i-230) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 46, beside 22.2
+
+### 2026-12-27 21:05 — step 10h ended: partial
+- **Unit:** I-230
+- **Status:** done, #800 (4459f013), merged at 20:39, 21 checks green, the trees equal: a choice of player per video for a computer and for a phone, only an admin's own choice is kept; no migration
+
+### 2026-12-27 21:05 — step 10h ended: partial
+- **Unit:** 22.2
+- **Status:** done, #798 (6a65e1fb), merged at 21:04, 21 checks green on the last run (one end-to-end job failed once on the library's specs and passed on its rerun), the trees equal: a key is sealed with the origins it was given for, `20270103100000`; read by Opus, no high finding
+
+### 2026-12-27 21:05 — decision D0: wave 46 done; wave 47 started: 22.3
+- **Usage:** 5-hour 25% (resets 2026-12-27T21:30:00Z) · weekly 87% (resets 2026-12-27T21:00:00Z)
+- **For 22.4, from 22.2:** the window of sharing lists the origins each key is given for, and the owner confirms a new one, since the page now gives a key for every origin of its form, one an editor added included
+
+### 2026-12-27 21:05 — step 10h started
+- **Unit:** 22.3
+- **Executor:** session · **Worker:** `local_935839e0-c257-4705-bfd6-faae304590ab` (f6-r47-22-3) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 47
