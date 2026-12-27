@@ -3310,3 +3310,17 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-27 07:35 — decision D0: the worktrees of row 42 cleared
 - **Removed:** 6 of 7 (I-219, I-221, I-224, I-225, I-226 and 26.7 of row 40); kept `awesome-dijkstra-81394e` (I-205), which shells still hold. That of I-220 stays for its merge. Free space 18.9 GB before, 24.9 GB after
+
+### 2026-12-27 08:58 — step 10f ended: partial
+- **Unit:** I-223
+- **Status:** done, #780 (8ed2f385). Its tree equal to its branch, 21 checks green. Two Ukrainian texts and a row of the glossary
+
+### 2026-12-27 08:58 — step 10f ended: partial
+- **Unit:** I-222
+- **Status:** done, #779 (d9080aba). Its tree equal to its branch, 21 checks green, one of them (`content-visibility.spec.ts`) after a rerun of the failed job. The history is closed to users by one constant, `BOT_HISTORY_FOR_USERS`; an Opus reviewer found no blocker
+- **For the note of `0.2.10`:** the user's routes and pages of the versions answer 404; the versions are still written, and the admin area's history and the export are as before
+- **Open, no issue yet:** the open state of the switch is not tested over HTTP, which matters when the history is opened to users again; `content-visibility.spec.ts` fails now and then on the order of the streamed page (seen in I-226 too)
+
+### 2026-12-27 08:58 — decision D0: wave 43 done; the cut waits for I-220
+- **I-220:** its worker brings #777 up to `develop` and waits for its checks; the merge waits for the owner's word
+- **Usage:** 5-hour 3% (resets 2026-12-27T11:30:00Z) · weekly 73% (resets 2026-12-27T21:00:00Z)
