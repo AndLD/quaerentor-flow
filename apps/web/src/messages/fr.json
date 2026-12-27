@@ -1113,7 +1113,7 @@
     "botOwnerBlocked": "L’utilisateur du bot est bloqué, donc aucun de ses bots ne s’exécute.",
     "botOwnerDeleting": "Le compte du bot est en cours de suppression, donc aucun de ses bots ne s’exécute.",
     "botAccessMissing": "Votre accès à ce bot ne le permet pas. Demandez à son propriétaire.",
-    "botChannelsOwnerOnly": "Seul le propriétaire du bot peut changer où il publie : ses canaux, leurs adresses et leurs modes.",
+    "botChannelsOwnerOnly": "Seul le propriétaire du bot peut changer où il publie : ses canaux, leurs adresses et leurs modes.",
     "botLimit": "Votre formule n’autorise pas d’autres bots.",
     "topicLimit": "Votre formule autorise moins de sujets dans un bot.",
     "fixedItemLimit": "Votre formule autorise moins d’éléments fixes dans un bot.",
