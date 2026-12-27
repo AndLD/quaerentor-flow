@@ -15,7 +15,7 @@ export function IntroPlayer({ video }: { video: LandingVideo }): JSX.Element {
   return (
     <figure
       data-testid="intro-video"
-      className="relative mx-auto aspect-video w-full max-w-2xl overflow-hidden rounded-lg border bg-muted"
+      className="relative mx-auto aspect-video w-full max-w-2xl overflow-hidden rounded-lg border bg-black"
     >
       {playing ? (
         <video
@@ -40,9 +40,9 @@ export function IntroPlayer({ video }: { video: LandingVideo }): JSX.Element {
         </video>
       ) : (
         <>
-          {/* The poster is a frame of the video, which the button describes; the API serves it, not the optimizer, which would keep a copy */}
+          {/* The poster is a frame of the video, whole in its own proportions on the figure's black as the player is (I-225); the button describes it; the API serves it, not the optimizer, which would keep a copy */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={video.poster} alt="" className="size-full object-cover" />
+          <img src={video.poster} alt="" className="size-full object-contain" />
           <button
             type="button"
             data-testid="intro-play"

@@ -38,4 +38,5 @@ the `Reported:` line of the issue that holds it.
 | [I-223](./I-223.md) | «Зв’язатися з продажами» is not good Ukrainian: it is «Зв’язатися з відділом продажів» | Unclassified | C1 | 1 | ⬜ | — |
 | [I-224](./I-224.md) | Chrome fills a person's email and password into the name and the value of a bot's secret | Unclassified | C1 | 1 | ⬜ | — |
 | [I-225](./I-225.md) | The poster of a vertical intro video is cut at the top and the bottom | Unclassified | C1 | 1 | ⬜ | — |
+| [I-226](./I-226.md) | The header of the website: a navigation in its middle (Services, Pricing, Bots library, Documentation), and "Sign in" and "Sign up" in place of "Cabinet" | Unclassified | C2 | 3 | ⬜ | — |
 <!-- issue-queue:end -->
