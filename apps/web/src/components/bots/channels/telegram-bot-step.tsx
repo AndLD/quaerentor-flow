@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { type JSX, useId, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
-import { TextField } from '@/components/account/text-field'
+import { SecretField } from '@/components/account/secret-field'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
@@ -136,12 +136,10 @@ function PasteToken({ onKept }: { onKept: (id: string) => void }): JSX.Element {
         void form.run({ token })
       }}
     >
-      <TextField
+      <SecretField
         name="token"
-        type="password"
         label={t('token')}
         hint={t('tokenHint')}
-        autoComplete="off"
         value={token}
         error={form.invalid.includes('token') ? t('tokenError') : undefined}
         onChange={(event) => {
