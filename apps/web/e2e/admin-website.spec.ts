@@ -1,4 +1,4 @@
-import { type Browser, expect, type Page, test } from '@playwright/test'
+import { type Browser, expect, type Locator, type Page, test } from '@playwright/test'
 import { messages } from '../src/i18n/messages'
 import { type Language } from './support/account'
 import { adminOf } from './support/admin'
@@ -98,12 +98,18 @@ test.afterEach(async ({ page }) => {
   await noVideos(page)
 })
 
-/** A WebM of two seconds that the browser records from a canvas: a real video that every build of Chromium plays, which no file of the repository has to be. */
-async function recordedWebm(page: Page): Promise<Buffer> {
-  const base64 = await page.evaluate(async () => {
+/**
+ * A WebM of two seconds that the browser records from a canvas: a real video that every build of Chromium plays, which no file of the repository has to be.
+ * Its frames have a white frame at the four edges, so that a poster that is cropped loses it. 320 by 180 as the figure, or any other proportions.
+ */
+async function recordedWebm(
+  page: Page,
+  size: { width: number; height: number } = { width: 320, height: 180 }
+): Promise<Buffer> {
+  const base64 = await page.evaluate(async ({ width, height }) => {
     const canvas = document.createElement('canvas')
-    canvas.width = 320
-    canvas.height = 180
+    canvas.width = width
+    canvas.height = height
     const context = canvas.getContext('2d') as CanvasRenderingContext2D
     const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm' })
     const parts: Blob[] = []
@@ -119,7 +125,10 @@ async function recordedWebm(page: Page): Promise<Buffer> {
       const draw = (): void => {
         const passed = performance.now() - began
         context.fillStyle = `hsl(${String(Math.round(passed / 8) % 360)} 70% 45%)`
-        context.fillRect(0, 0, 320, 180)
+        context.fillRect(0, 0, width, height)
+        context.strokeStyle = 'white'
+        context.lineWidth = 8
+        context.strokeRect(4, 4, width - 8, height - 8)
         if (passed < 2200) requestAnimationFrame(draw)
         else resolve()
       }
@@ -131,8 +140,23 @@ async function recordedWebm(page: Page): Promise<Buffer> {
     let binary = ''
     for (const byte of bytes) binary += String.fromCharCode(byte)
     return btoa(binary)
-  })
+  }, size)
   return Buffer.from(base64, 'base64')
+}
+
+/** What of a picture is seen in the box of its `img`, as `object-fit` draws it: whether the whole picture is inside the box, and in its own proportions. */
+async function seenWhole(image: Locator): Promise<{ whole: boolean; proportions: boolean; ratio: number }> {
+  return image.evaluate((element: HTMLImageElement) => {
+    const box = element.getBoundingClientRect()
+    const cover = getComputedStyle(element).objectFit === 'cover'
+    const scale = (cover ? Math.max : Math.min)(box.width / element.naturalWidth, box.height / element.naturalHeight)
+    const drawn = { width: element.naturalWidth * scale, height: element.naturalHeight * scale }
+    return {
+      whole: drawn.width <= box.width + 0.5 && drawn.height <= box.height + 0.5,
+      proportions: getComputedStyle(element).objectFit === 'contain',
+      ratio: box.width / box.height
+    }
+  })
 }
 
 const SUBTITLES = Buffer.from('WEBVTT\n\n00:00.000 --> 00:01.500\nHello\n')
@@ -447,6 +471,64 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await anonymous.goto(`/${language}`)
       await expect(anonymous.getByText(intro.caption)).toBeVisible()
       expect((await anonymous.request.get(source as string)).status()).toBe(404)
+    })
+
+    test('shows the whole poster of a vertical and of a horizontal video, in the three places, in both themes (I-225)', async ({
+      page,
+      browser
+    }) => {
+      const words = messages[language].AdminWebsite.videos
+      const intro = messages[language].Landing.intro
+      const ownName = { uk: 'Українська', en: 'English' }[language]
+      await adminOf(page, language, ['content.manage'])
+      const anonymous = await visitor(browser)
+      for (const size of [
+        { width: 180, height: 320 },
+        { width: 320, height: 180 }
+      ]) {
+        await page.goto(`/${language}/admin/website`)
+        const section = page.getByTestId('intro-videos')
+        await expect(section.getByText(words.empty)).toBeVisible()
+        const add = section.getByRole('form', { name: words.addTitle })
+        await add.locator('[name="video"]').setInputFiles({
+          name: 'shape.webm',
+          mimeType: 'video/webm',
+          buffer: await recordedWebm(page, size)
+        })
+        await expect(add.locator('img')).toBeVisible()
+        // The preview of the frame, before the upload
+        await expect
+          .poll(() => add.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
+          .toBeGreaterThan(0)
+        expect(await seenWhole(add.locator('img'))).toMatchObject({ whole: true, proportions: true })
+        await add.getByRole('button', { name: words.upload }).click()
+        await expect(add.getByText(words.added)).toBeVisible()
+
+        // The card of the list, with the poster as it is kept
+        const card = section.getByRole('form', { name: 'shape' })
+        await card.getByRole('checkbox', { name: ownName }).click()
+        await card.getByRole('button', { name: words.save }).click()
+        await expect(section.getByRole('form', { name: 'shape' }).getByRole('status')).toHaveText(words.saved)
+        await expect
+          .poll(() => card.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
+          .toBeGreaterThan(0)
+        expect(await seenWhole(card.locator('img'))).toMatchObject({ whole: true, proportions: true })
+
+        // The landing page, in each theme, at the figure's own place and size
+        for (const colorScheme of ['light', 'dark'] as const) {
+          await anonymous.emulateMedia({ colorScheme })
+          await anonymous.goto(`/${language}`)
+          const figure = anonymous.getByTestId('intro-video')
+          await expect(anonymous.getByRole('button', { name: intro.play })).toBeVisible()
+          const poster = figure.locator('img')
+          await expect.poll(() => poster.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+          expect(await seenWhole(poster)).toMatchObject({ whole: true, proportions: true })
+          const box = (await figure.boundingBox()) as { width: number; height: number }
+          expect(box.width / box.height).toBeCloseTo(16 / 9, 1)
+          expect(await fitsDevice(anonymous)).toBe(true)
+        }
+        await noVideos(page)
+      }
     })
 
     test('fits the screen of the device', async ({ page }) => {
