@@ -36,7 +36,7 @@ import {
   DestinationTokens
 } from '../../src/bots/index.js'
 import { withOwnerDefaults } from '../../src/bots/domain/bot-version.js'
-import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
+import { BotsController, seenBy } from '../../src/bots/interfaces/bots.controller.js'
 import { createDatabase } from '../../src/database/index.js'
 import {
   API_KEY_CHECK,
@@ -400,6 +400,94 @@ describe('the controller of the bots', () => {
     await expect(controller.delete(ANN, BOT_ID)).rejects.toMatchObject({ status: 404 })
     // The pictures of its public profile are deleted with it, and only with the one deletion that happened
     expect(discarded).toEqual([BOT_ID])
+  })
+})
+
+describe('the controller of the bots, for a guest of a bot (task 22.1)', () => {
+  const EDDIE = {
+    id: ANN.id,
+    language: ANN.language,
+    timeZone: ANN.timeZone,
+    by: 'eddie',
+    botAccess: 'editor'
+  } as const
+  const VERA = { ...EDDIE, by: 'vera', botAccess: 'viewer' } as const
+  const [destination] = ownerConfiguration.destinations
+
+  const controllerOf = (
+    withoutPrivate: string[] = []
+  ): { controller: BotsController; bots: ReturnType<typeof botsOf> } => {
+    const bots = botsOf()
+    const controller = new BotsController(
+      bots,
+      new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), acceptAll, { now: () => at }),
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
+      {
+        copy: () => Promise.resolve(),
+        withoutPrivate: (botId, configuration) => {
+          withoutPrivate.push(botId)
+          return Promise.resolve(configuration)
+        }
+      },
+      { discardOf: () => Promise.resolve() }
+    )
+    return { controller, bots }
+  }
+
+  it('lets an editor change a template and no channel, and tells them so where they asked for more', async () => {
+    const { controller } = controllerOf()
+    await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    if (destination === undefined) throw new Error('The owner configuration has a channel')
+    const header = { ...destination.template.header, text: 'By Eddie' }
+    const retemplated = { ...destination, template: { ...destination.template, header } }
+
+    const saved = await controller.update(EDDIE, BOT_ID, {
+      version: 1,
+      configuration: { ...ownerConfiguration, destinations: [retemplated] }
+    })
+    await expect(
+      controller.update(EDDIE, BOT_ID, {
+        version: 2,
+        configuration: { ...ownerConfiguration, destinations: [{ ...retemplated, channel: '@elsewhere' }] }
+      })
+    ).rejects.toMatchObject({ status: 403, response: { code: 'bot_channels_owner_only' } })
+    await expect(
+      controller.addDestination(EDDIE, BOT_ID, {
+        version: 2,
+        token: '123456:abcdefghijklmnopqrstuvwxyz',
+        destination: { ...retemplated, id: 'second', channel: '@second' }
+      })
+    ).rejects.toMatchObject({ status: 403, response: { code: 'bot_channels_owner_only' } })
+
+    expect(saved.version).toBe(2)
+    expect(saved.configuration.destinations[0]?.template.header.text).toBe('By Eddie')
+  })
+
+  it('shows a guest the tokens that are set and not a character of them', async () => {
+    const { controller } = controllerOf()
+    const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    const withToken = { ...created, tokens: [{ destinationId: 'main', hint: 'wxyz', updatedAt: at.toISOString() }] }
+
+    expect(seenBy(withToken, {}).tokens).toEqual(withToken.tokens)
+    expect(seenBy(withToken, VERA).tokens).toEqual([{ ...withToken.tokens[0], hint: '' }])
+    expect(seenBy(withToken).tokens).toEqual(withToken.tokens)
+    expect((await controller.read(VERA, BOT_ID)).tokens).toEqual([])
+    expect((await controller.pause(VERA, BOT_ID)).state).toBe('paused')
+  })
+
+  it("copies a bot to the guest's own account, without what the owner keeps private, and an owner's own copy with it", async () => {
+    const withoutPrivate: string[] = []
+    const { controller, bots } = controllerOf(withoutPrivate)
+    await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    const guest = { ...ANN, id: 'vera-account' }
+
+    const own = await controller.duplicate(ANN, BOT_ID, { name: 'Own' })
+    const copy = await controller.duplicate(VERA, BOT_ID, { name: 'Guest copy' }, guest)
+
+    expect(withoutPrivate).toEqual([BOT_ID])
+    expect(own.name).toBe('Own')
+    expect(copy.name).toBe('Guest copy')
+    expect(await bots.read({ id: 'vera-account' }, copy.id)).toMatchObject({ ok: true })
   })
 })
 

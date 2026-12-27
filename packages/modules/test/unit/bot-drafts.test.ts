@@ -47,6 +47,25 @@ describe('the draft of a bot’s settings', () => {
     botId = bot.value.id
   })
 
+  it('lets an editor keep a source private and publish a draft of the templates, and leaves the owner to make a source shared again (22.1)', async () => {
+    const editor = {
+      id: ANN.id,
+      language: ANN.language,
+      timeZone: ANN.timeZone,
+      by: 'eddie',
+      botAccess: 'editor'
+    } as const
+    const [feed] = base.sources.sources.flatMap((source) => (source.kind === 'rss' ? source.feeds : []))
+    const mark = (holder: typeof editor | typeof ANN, isPrivate: boolean) =>
+      library.mark(holder, botId, { kind: 'feed', address: feed?.url ?? '', private: isPrivate })
+
+    expect(() => mark(editor, false)).toThrow(expect.objectContaining({ status: 403 }))
+    await controller.save(editor, botId, { version: 1, configuration: edited })
+    const published = await controller.publish(editor, botId, { revision: 1 })
+
+    expect(published.version).toBeGreaterThan(1)
+  })
+
   it('is none for a bot that has none, and is made by a first save over the live version', async () => {
     expect(await controller.read(ANN, botId)).toMatchObject({ draft: null, live: { version: 1 }, base: null })
 
