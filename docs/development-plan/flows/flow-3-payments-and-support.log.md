@@ -1,6 +1,6 @@
-[← Flow 3 — Payments, shared bots and support](./flow-3-payments-and-support.md)
+[← Flow 3 — Payments and support](./flow-3-payments-and-support.md)
 
-# Flow 3 — Payments, shared bots and support — log
+# Flow 3 — Payments and support — log
 
 Append-only log of this flow, written by its orchestrator (the procedure `run-flow`); newest entry at the bottom. It is the record of the flow: a
 session that continues the flow reads the flow file, the tail of this log and the current step report, nothing older.
@@ -51,3 +51,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-27:** "move search telegram release and dev env to 0.4.x versions and flow 4", in the order Telegram `0.4.0`, the referral program `0.4.1`, the development environment `0.4.2`
 - **Choice:** steps 1 and 2 (phase 19) are steps 9 and 10 of [flow 4](./flow-4-telegram-referrals-environments.md). The payments are `0.3.0-dev.1` and the shared bots `0.3.0-dev.2`; neither number was cut before. This flow comes right after flow 6 and has 75 SP
 - **What follows from it, decided by the orchestrator:** payments cannot be tried on a hosted development environment any more. 17.3 tries them in the gateway's test mode on the owner's machine, with the webhooks through ngrok as record 0006 says, and the owner's one real payment on production stays the acceptance. The first hosted run of the payments is then production's · **Decided by:** owner (the order), orchestrator (the rest)
+
+### 2026-12-27 14:56 — decision D3: the shared bots leave this flow; they are `0.2.11`, in flow 6
+- **By the owner, on 2026-12-27:** "Move shared bots from release 0.4.2 to 0.2.11 flow 6." They stood in `0.3.0-dev.2` here, not in `0.4.2`
+- **Choice:** steps 4b to 4d (phase 22) are steps 10h and 11b of [flow 6](./flow-6-service-opened-to-everyone.md), and step 5 needs step 4. This flow has 51 SP: the payments, then support
+- **What stays for the payments:** the choice of who keeps the access to a bot when a plan shrinks is made in 17.9, with the other choices of a smaller plan · **Decided by:** owner (the release), orchestrator (the rest)

@@ -5,8 +5,8 @@
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Asked by the owner on 2026-12-19. A bot belongs to one user today, and nobody else can open it. This phase lets its owner invite others as viewers or
-editors ([sharing a bot](../../../product/bots.md#sharing-a-bot)), and hand it over to another owner ([handing a bot over](../../../product/bots.md#handing-a-bot-over), asked on 2026-12-21). It comes after the service's own emails (16.7, 15.5), which carry the invitations, and after
-the plans (17.2), which hold how many people a bot is shared with. Release: `0.3.0-dev.2` ([releases](../../releases.md)), which the owner tries before `0.3.0`.
+editors ([sharing a bot](../../../product/bots.md#sharing-a-bot)), and hand it over to another owner ([handing a bot over](../../../product/bots.md#handing-a-bot-over), asked on 2026-12-21). Its release comes after the service's own emails (16.7, 15.5), which carry the invitations. How many people a bot is shared with is one more
+limit of the plans that the service has (13.14), so it does not wait for the payments (phase 17). Release: `0.2.11` ([releases](../../releases.md)), moved from `0.3.0` by the owner on 2026-12-27.
 
 Left for later, not planned: teams, and a public link to see a bot.
 
