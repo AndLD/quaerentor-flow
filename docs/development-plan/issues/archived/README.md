@@ -211,4 +211,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-221](./I-221.md) | The page of a public bot shows the days of the week as codes in every language, and names the footer of a post twice | Unclassified | 1 | — |
 | [I-224](./I-224.md) | Chrome fills a person's email and password into the name and the value of a bot's secret | Unclassified | 1 | — |
 | [I-225](./I-225.md) | The poster of a vertical intro video is cut at the top and the bottom | Unclassified | 1 | — |
+| [I-226](./I-226.md) | The header of the website: a navigation in its middle (Services, Pricing, Bots library, Documentation), and "Sign in" and "Sign up" in place of "Cabinet" | Unclassified | 3 | — |
 <!-- issue-queue:end -->
