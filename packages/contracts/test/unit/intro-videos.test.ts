@@ -61,6 +61,58 @@ describe('the intro videos (I-166)', () => {
     expect(introVideoDraftSchema.safeParse({ ...draft, subtitles: { uk: draft.poster } }).success).toBe(false)
   })
 
+  describe('the shape of a video (I-229)', () => {
+    const draft = {
+      name: 'Intro',
+      video: siteVideoKeyOf(`${id('a')}.mp4`),
+      seconds: 12,
+      poster: siteVideoKeyOf(`${id('b')}.jpg`),
+      subtitles: {}
+    }
+    const shaped = (shape: unknown): boolean => introVideoDraftSchema.safeParse({ ...draft, shape }).success
+
+    it('is a width and a height of whole numbers in the bounds, both or none', () => {
+      expect(shaped({ width: 1080, height: 1920 })).toBe(true)
+      expect(shaped({ width: 16, height: 8192 })).toBe(true)
+      expect(shaped({ width: 15, height: 1920 })).toBe(false)
+      expect(shaped({ width: 1080, height: 8193 })).toBe(false)
+      expect(shaped({ width: 1080.5, height: 1920 })).toBe(false)
+      expect(shaped({ width: '1080', height: 1920 })).toBe(false)
+      expect(shaped({ width: 1080 })).toBe(false)
+      expect(shaped({ width: 1080, height: 1920, depth: 3 })).toBe(false)
+    })
+
+    it('is none when it is missing or null: a video kept before has none', () => {
+      expect(introVideoDraftSchema.parse(draft).shape).toBeNull()
+      expect(introVideoDraftSchema.parse({ ...draft, shape: null }).shape).toBeNull()
+      expect(introVideosDocumentSchema.parse({ revision: 0, videos: [video('a', ['uk'])] }).videos[0]?.shape).toBeNull()
+    })
+
+    it('is in the public words, which are strict, and an API without it gives words without it', () => {
+      const words = (introVideos: object[]): unknown => ({
+        texts: {},
+        questions: null,
+        testimonials: null,
+        samplesHidden: [],
+        introVideos
+      })
+      const publicVideo = {
+        id: id('a'),
+        languages: ['uk'],
+        type: 'video/mp4',
+        video: siteVideoKeyOf(`${id('a')}.mp4`),
+        poster: siteVideoKeyOf(`${id('a')}.jpg`),
+        subtitles: {}
+      }
+
+      expect(
+        siteWordsSchema.parse(words([{ ...publicVideo, shape: { width: 720, height: 1280 } }])).introVideos[0]?.shape
+      ).toEqual({ width: 720, height: 1280 })
+      expect(siteWordsSchema.parse(words([publicVideo])).introVideos[0]?.shape).toBeNull()
+      expect(siteWordsSchema.safeParse(words([{ ...publicVideo, shape: { width: 720 } }])).success).toBe(false)
+    })
+  })
+
   it('reads the words of an API that has no videos yet as words with none', () => {
     expect(
       siteWordsSchema.parse({ texts: {}, questions: null, testimonials: null, samplesHidden: [] }).introVideos

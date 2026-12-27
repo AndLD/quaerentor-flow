@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream'
 import { SITE_VIDEO_FILE_KIND, siteVideoKeyOf, type IntroVideoDraft } from '@quaerentor/contracts'
+import { jpegOf } from '../../support/site/jpeg.js'
 import type { Logger } from '@quaerentor/kernel'
 import { FileStorageUnavailable } from '../../../src/accounts/index.js'
 import {
@@ -15,7 +16,12 @@ import {
   VideoNotFound,
   VideosChangedMeanwhile
 } from '../../../src/site/application/intro-videos.js'
-import type { SiteDocumentRecord, SiteDocuments } from '../../../src/site/application/site-documents.js'
+import {
+  SITE_DOCUMENT,
+  type SiteDocumentRecord,
+  type SiteDocuments
+} from '../../../src/site/application/site-documents.js'
+import { VideoShapes } from '../../../src/site/application/video-shapes.js'
 import { MemoryFiles } from '../../support/accounts/memory-files.js'
 
 const AT = new Date('2026-12-26T12:00:00Z')
@@ -109,6 +115,7 @@ describe('the intro videos of the landing page (I-166)', () => {
     name,
     video: await upload(SITE_VIDEO_FILE_KIND.Video, MP4, 'video/mp4'),
     seconds: 30,
+    shape: { width: 720, height: 1280 },
     poster: await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg'),
     subtitles: Object.fromEntries(
       await Promise.all(
@@ -296,6 +303,77 @@ describe('the intro videos of the landing page (I-166)', () => {
       ])
       expect(list.change).toEqual({ changedAt: AT.toISOString(), changedBy: { id: ADMIN, email: 'admin@example.com' } })
       expect(publicIntroVideosOf(documents.records, logger())).toEqual([])
+    })
+
+    describe('the shape of a video (I-229)', () => {
+      const STORED_AT = '00000000-0000-4000-8000-0000000000c1'
+      const stored = (poster: string, changes: object = {}): object => ({
+        id: STORED_AT,
+        name: 'Kept before',
+        video: siteVideoKeyOf(`${STORED_AT}.mp4`),
+        seconds: 20,
+        poster,
+        subtitles: {},
+        languages: ['uk'],
+        type: 'video/mp4',
+        bytes: MP4.length,
+        ...changes
+      })
+      const keep = async (...videosOfList: object[]): Promise<void> =>
+        documents.save({
+          key: SITE_DOCUMENT.IntroVideos,
+          document: { revision: 0, videos: videosOfList },
+          changedAt: AT,
+          changedBy: ADMIN
+        })
+
+      it('is kept as the admin area read it, told in the list and in the public words', async () => {
+        const draft = await draftOf('Vertical')
+
+        const list = await videos.create({ ...draft, shape: { width: 1080, height: 1920 } }, ADMIN)
+        await videos.save(
+          list.videos[0]?.id as string,
+          { ...(list.videos[0] as IntroVideoDraft), languages: ['uk'] },
+          ADMIN,
+          list.revision as number
+        )
+
+        expect((await videos.list()).videos[0]?.shape).toEqual({ width: 1080, height: 1920 })
+        expect(publicIntroVideosOf(documents.records, logger())[0]?.shape).toEqual({ width: 1080, height: 1920 })
+      })
+
+      it('is told from the poster for a video that was kept without one, and the stored document is left as it was', async () => {
+        const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, jpegOf(1080, 1920), 'image/jpeg')
+        await keep(stored(poster))
+        const before = JSON.stringify(documents.records)
+
+        expect((await videos.list()).videos[0]?.shape).toEqual({ width: 1080, height: 1920 })
+        const shapes = new VideoShapes(files, logger())
+        expect((await shapes.fill(publicIntroVideosOf(documents.records, logger())))[0]?.shape).toEqual({
+          width: 1080,
+          height: 1920
+        })
+        expect(JSON.stringify(documents.records)).toBe(before)
+      })
+
+      it('is none where the poster tells nothing, and the figure is wide then', async () => {
+        await keep(stored(await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')))
+
+        expect((await videos.list()).videos[0]?.shape).toBeNull()
+        expect(publicIntroVideosOf(documents.records, logger())[0]?.shape).toBeNull()
+      })
+
+      it('is none, with a warning, when the storage cannot be asked, and is asked again next time', async () => {
+        const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, jpegOf(720, 720), 'image/jpeg')
+        await keep(stored(poster))
+        files.failing.add('get')
+
+        expect((await videos.list()).videos[0]?.shape).toBeNull()
+        expect(warnings).toContain('The shape of an intro video could not be read from its poster')
+
+        files.failing.delete('get')
+        expect((await videos.list()).videos[0]?.shape).toEqual({ width: 720, height: 720 })
+      })
     })
 
     it('refuses a video whose file is not in the storage, and one that takes the file of another', async () => {

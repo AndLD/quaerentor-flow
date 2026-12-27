@@ -473,7 +473,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect((await anonymous.request.get(source as string)).status()).toBe(404)
     })
 
-    test('shows the whole poster of a vertical and of a horizontal video, in the three places, in both themes (I-225)', async ({
+    test('shows the whole poster of a vertical and of a horizontal video, in the three places, in both themes (I-225, I-229)', async ({
       page,
       browser
     }) => {
@@ -524,8 +524,100 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
           await expect.poll(() => poster.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
           expect(await seenWhole(poster)).toMatchObject({ whole: true, proportions: true })
           const box = (await figure.boundingBox()) as { width: number; height: number }
-          expect(box.width / box.height).toBeCloseTo(16 / 9, 1)
+          // The figure is wide from the breakpoint `sm` on; on a phone it has the shape of the video (I-229)
+          const onPhone = (anonymous.viewportSize()?.width ?? 1280) < 640
+          expect(box.width / box.height).toBeCloseTo(onPhone ? size.width / size.height : 16 / 9, 1)
           expect(await fitsDevice(anonymous)).toBe(true)
+        }
+        await noVideos(page)
+      }
+    })
+
+    test('gives the player the shape of the video on a phone, whole on the screen, and the figure stays wide from sm on (I-229)', async ({
+      page,
+      browser
+    }, testInfo) => {
+      // The visitors have contexts of their own at the widths below, so that the second project of the spec has nothing more to look at
+      test.skip(testInfo.project.name.endsWith('phone'), 'the visitors of this test choose their own widths')
+      test.setTimeout(240_000)
+      const words = messages[language].AdminWebsite.videos
+      const intro = messages[language].Landing.intro
+      const ownName = { uk: 'Українська', en: 'English' }[language]
+      await adminOf(page, language, ['content.manage'])
+      const SCREENS = [
+        { name: 'a phone', width: 360, height: 740 },
+        { name: 'a short phone', width: 360, height: 520 },
+        { name: 'a computer', width: 1280, height: 720 }
+      ] as const
+      const SHAPES = [
+        { name: 'vertical', width: 180, height: 320, ratio: 9 / 16 },
+        { name: 'square', width: 240, height: 240, ratio: 1 },
+        { name: 'wide', width: 320, height: 180, ratio: 16 / 9 }
+      ] as const
+      for (const shape of SHAPES) {
+        await page.goto(`/${language}/admin/website`)
+        const section = page.getByTestId('intro-videos')
+        await expect(section.getByText(words.empty)).toBeVisible()
+        const add = section.getByRole('form', { name: words.addTitle })
+        await add.locator('[name="video"]').setInputFiles({
+          name: `${shape.name}.webm`,
+          mimeType: 'video/webm',
+          buffer: await recordedWebm(page, shape)
+        })
+        // The admin area says the shape beside the length and the size, and keeps it
+        await expect(add.getByText(new RegExp(`${String(shape.width)}×${String(shape.height)} px`))).toBeVisible()
+        await add.getByRole('button', { name: words.upload }).click()
+        await expect(add.getByText(words.added)).toBeVisible()
+        const card = section.getByRole('form', { name: shape.name })
+        await expect(card.getByText(new RegExp(`${String(shape.width)}×${String(shape.height)} px`))).toBeVisible()
+        await card.getByRole('checkbox', { name: ownName }).click()
+        await card.getByRole('button', { name: words.save }).click()
+        await expect(section.getByRole('form', { name: shape.name }).getByRole('status')).toHaveText(words.saved)
+
+        for (const screen of SCREENS) {
+          for (const colorScheme of ['light', 'dark'] as const) {
+            const context = await browser.newContext({ viewport: screen, colorScheme })
+            const visitorPage = await context.newPage()
+            await visitorPage.goto(`/${language}`)
+            const figure = visitorPage.getByTestId('intro-video')
+            const poster = figure.locator('img')
+            await expect(poster).toBeVisible()
+            await expect.poll(() => poster.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+            await figure.evaluate((element) => {
+              element.scrollIntoView({ block: 'center' })
+            })
+            const wide = screen.width >= 640
+            const expected = wide ? 16 / 9 : shape.ratio
+            const before = await figure.boundingBox()
+            const height = await visitorPage.evaluate(() => document.documentElement.scrollHeight)
+            expect(before, `${shape.name} on ${screen.name}`).not.toBeNull()
+            const box = before as { x: number; y: number; width: number; height: number }
+            expect(box.width / box.height).toBeCloseTo(expected, 1)
+            // Whole on the screen with its controls (they are inside it): never taller than the screen, and in the middle of the page
+            expect(box.height).toBeLessThanOrEqual(screen.height)
+            expect(box.y).toBeGreaterThanOrEqual(0)
+            expect(box.y + box.height).toBeLessThanOrEqual(screen.height + 1)
+            expect(Math.abs(box.x + box.width / 2 - screen.width / 2)).toBeLessThan(1)
+            if (!wide && shape.ratio < 1) expect(box.width).toBeLessThanOrEqual(screen.width - 32)
+            // No black sides: the poster is the figure
+            expect(await seenWhole(poster)).toMatchObject({ whole: true, proportions: true })
+            expect(await fitsDevice(visitorPage)).toBe(true)
+
+            // The press changes nothing around the figure
+            await visitorPage.getByRole('button', { name: intro.play }).click()
+            const player = figure.locator('video')
+            await expect(player).toBeVisible()
+            await expect
+              .poll(() => player.evaluate((video: HTMLVideoElement) => video.readyState))
+              .toBeGreaterThanOrEqual(2)
+            expect(await figure.boundingBox()).toEqual(box)
+            expect(await visitorPage.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
+            const played = (await player.boundingBox()) as { width: number; height: number }
+            // The player fills the figure inside its one-pixel border
+            expect(box.width - played.width).toBeCloseTo(2, 0)
+            expect(box.height - played.height).toBeCloseTo(2, 0)
+            await context.close()
+          }
         }
         await noVideos(page)
       }

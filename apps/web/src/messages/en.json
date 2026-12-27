@@ -4324,6 +4324,7 @@
         "tooLong": "The video is longer than an hour."
       },
       "details": "{name}: {seconds} s, {megabytes} MB",
+      "detailsShaped": "{name}: {seconds} s, {megabytes} MB, {width}×{height} px",
       "posterTitle": "Poster",
       "frame": "Frame at {seconds} s",
       "posterOf": "The poster of “{name}”",
