@@ -914,17 +914,51 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
   })
 
   describe('the erasure of an invited person (task 22.5)', () => {
-    it('ends the invitations to the address and erases it, unless another account has the address still', async () => {
-      await invite('bea@example.com')
+    it('erases the address of the invitations to it but lets them live to their end, unless another account has the address', async () => {
+      const id = await invite('bea@example.com')
       await invite('cal@example.com')
 
       expect(await endInvitationsToAddressOf(database, BEA)).toBe(1)
 
-      expect(await database.botInvitation.findMany({ select: { email: true } })).toEqual([{ email: 'cal@example.com' }])
-      // A second account with the same address keeps the invitation for it
+      expect(
+        (await database.botInvitation.findMany({ select: { email: true }, orderBy: { email: 'asc' } })).map(
+          ({ email }) => email
+        )
+      ).toEqual(['cal@example.com', `erased-${id}@invalid`])
+      // The owner still sees both for their days, and nobody can accept the erased one
+      expect(await service.ofBot(BOT)).toHaveLength(2)
+      expect(await service.accept(BEA, id)).toBeNull()
+      // A second account with the same address keeps the invitation for it, and an underscore is no wildcard
       await addUser(WIL, 'CAL@example.com', {})
       expect(await endInvitationsToAddressOf(database, CAL)).toBe(0)
-      expect(await database.botInvitation.count()).toBe(1)
+      expect(await database.botInvitation.count({ where: { email: 'cal@example.com' } })).toBe(1)
+    })
+
+    it('does not tell the owner that a person declined after the owner’s days, and tells the expiry and a later accept both', async () => {
+      await addUser(WIL, 'wil@example.com', { access: 'waiting' })
+      const wil = await invite('wil@example.com')
+      await upkeep.run()
+      told = []
+      now = new Date(START.getTime() + INVITATION_DAYS * DAY + 1000)
+      await upkeep.run()
+      await database.user.update({ where: { id: WIL }, data: { access: 'active' } })
+
+      expect(await service.accept(WIL, wil)).toEqual({ botId: BOT, access: 'viewer' })
+
+      expect(told.map(({ notice }) => notice.params?.['answer'])).toEqual(['expired', 'accepted'])
+      expect(new Set(told.map(({ notice }) => notice.key)).size).toBe(2)
+    })
+
+    it('gives the access of a guest who accepts anew back, and takes the wish for notices off when it becomes a viewer’s', async () => {
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Editor, ANN)
+      await database.botGuest.updateMany({ data: { restsSince: START, notifyTrouble: true } })
+      const id = await invite('bea@example.com', 'viewer')
+
+      expect(await service.accept(BEA, id)).toEqual({ botId: BOT, access: 'viewer' })
+
+      expect(await database.botGuest.findMany({ select: { restsSince: true, notifyTrouble: true } })).toEqual([
+        { restsSince: null, notifyTrouble: false }
+      ])
     })
   })
 })

@@ -91,6 +91,8 @@ export class PrismaSignUpAdminStore implements SignUpAdminStore {
     // the limits go with the user by their foreign keys
     return this.database.$transaction(async (transaction) => {
       // The invitations that wait for the address end with the account (task 22.5); a person who is not removed keeps them
+      // The person's row is held, so that an approval between the check and the delete cannot leave them without their invitations
+      await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
       const removable = (await transaction.user.count({ where: { id: userId, ...REMOVABLE } })) > 0
       if (!removable) return false
       await endInvitationsToAddressOf(transaction, userId)

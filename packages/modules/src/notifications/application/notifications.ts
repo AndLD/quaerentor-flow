@@ -218,13 +218,17 @@ export class Notifications implements Notifier {
     await this.store([ownerId], notice)
     const botId = notice.params?.botId
     if (!isBotTrouble(notice.kind) || typeof botId !== 'string') return
-    const editors = (await this.troubleListeners(botId)).filter((id) => id !== ownerId)
-    if (editors.length === 0) return
-    const params = Object.fromEntries(
-      Object.entries(notice.params ?? {}).filter(([name]) => !GUEST_NOTICE_PARAMS_OMITTED.includes(name))
-    )
-    for (const editor of editors) {
-      await this.store([editor], { kind: notice.kind, params, key: `${notice.key ?? this.newId()}:guest:${editor}` })
+    // What fails for an editor is logged and does not reach the owner's side: the owner's notice is kept, and an ongoing one is not told again for it
+    try {
+      const editors = (await this.troubleListeners(botId)).filter((id) => id !== ownerId)
+      const params = Object.fromEntries(
+        Object.entries(notice.params ?? {}).filter(([name]) => !GUEST_NOTICE_PARAMS_OMITTED.includes(name))
+      )
+      for (const editor of editors) {
+        await this.store([editor], { kind: notice.kind, params, key: `${notice.key ?? this.newId()}:guest:${editor}` })
+      }
+    } catch (error) {
+      this.log.error({ error, kind: notice.kind }, 'a notice was not told to the editors of a bot')
     }
   }
 

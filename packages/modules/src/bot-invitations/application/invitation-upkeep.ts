@@ -54,7 +54,7 @@ export class InvitationUpkeep implements InvitationLeavings {
             who: maskEmail(invitation.email),
             access: invitation.access
           },
-          key: `invitation-answer-${invitation.id}`
+          key: `invitation-expired-${invitation.id}`
         })
       } catch (error) {
         this.log.error({ error }, 'the end of an invitation was not told to its owner')

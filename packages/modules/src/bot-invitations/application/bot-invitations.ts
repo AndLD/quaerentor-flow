@@ -254,7 +254,8 @@ export class BotInvitations {
     if (answering === null || !(await this.store.remove(answering.invitation.id))) return false
     const { invitation, account } = answering
     if (refuseOwner) await this.store.refuseOwner(userId, invitation.invitedBy, this.clock.now())
-    await this.tellOwner(invitation, account, 'declined')
+    // After the owner's days the invitation is gone for them, so a late word that it was declined would show that the address has an account
+    if (this.ownerSees(invitation, this.clock.now())) await this.tellOwner(invitation, account, 'declined')
     return true
   }
 

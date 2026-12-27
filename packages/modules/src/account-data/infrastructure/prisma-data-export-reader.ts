@@ -170,7 +170,7 @@ export class PrismaDataExportReader implements DataExportReader {
         const onOthers = { bot: { userId: { not: userId } } }
         const versionsOnOthers = await transaction.botVersion.groupBy({
           by: ['botId'],
-          where: { authorUserId: userId, ...onOthers },
+          where: { authorUserId: userId, version: { gt: 0 }, ...onOthers },
           _count: { _all: true }
         })
         const runsOnOthers = await transaction.run.groupBy({

@@ -132,8 +132,6 @@ export interface InvitationStore {
    * owner learns nothing of whether the address has an account, since the day is the same for each.
    */
   claimExpired(now: Date, days: number): Promise<readonly ExpiredInvitation[]>
-  /** Ends the invitations to the address, erasing it (the person's account is erased); how many. */
-  endForAddress(email: string): Promise<number>
   /** Forgets the sends counted before the time. */
   pruneSends(before: Date): Promise<number>
 }

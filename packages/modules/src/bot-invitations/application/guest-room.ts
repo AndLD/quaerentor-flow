@@ -4,6 +4,9 @@ import type { InvitationStore } from './invitation-store.js'
 
 export const GUEST_ROOM = Symbol('GuestRoom')
 
+/** How many times a limit that kept changing is applied again at most. */
+const MOST_PASSES = 3
+
 /** What a guest is told of the room of a bot: their access rests, or it is back. */
 export const ROOM_CHANGE = { Resting: 'resting', Restored: 'restored' } as const
 
@@ -38,7 +41,17 @@ export class GuestRoom {
 
   /** Applies the owner's limit of guests to each of their bots; how many guests changed. */
   async applyTo(ownerId: string): Promise<number> {
-    const { guestsPerBot } = await this.limits.limitsOf(ownerId)
+    let changed = 0
+    // A limit that changed while the guests were placed is applied again, so that the last word is the latest limit
+    for (let pass = 0; pass < MOST_PASSES; pass++) {
+      const { guestsPerBot } = await this.limits.limitsOf(ownerId)
+      changed += await this.place(ownerId, guestsPerBot)
+      if ((await this.limits.limitsOf(ownerId)).guestsPerBot === guestsPerBot) break
+    }
+    return changed
+  }
+
+  private async place(ownerId: string, guestsPerBot: number): Promise<number> {
     const placed = new Map<string, number>()
     let changed = 0
     for (const guest of await this.store.guestsOfOwner(ownerId)) {

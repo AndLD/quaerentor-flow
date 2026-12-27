@@ -694,6 +694,10 @@ describe('the data of an account', () => {
       await database.botVersion.create({
         data: { botId: BOB_BOT, version: 3, configuration: {}, createdAt: at, authorUserId: ANN }
       })
+      // A draft that a test took has a number below 0 and is no version that the user saved
+      await database.botVersion.create({
+        data: { botId: BOB_BOT, version: -1, configuration: {}, createdAt: at, authorUserId: ANN }
+      })
       await database.run.updateMany({ where: { botId: BOB_BOT }, data: { startedBy: ANN } })
       await database.botGuest.deleteMany({ where: { userId: ANN } })
 
@@ -726,9 +730,12 @@ describe('the data of an account', () => {
       expect(await new PrismaErasureStore(database).erase(ANN, new Date('2027-01-20T10:00:00Z'))).toBe(true)
 
       expect(await database.botGuest.findMany({ where: { userId: ANN } })).toEqual([])
-      expect(await database.botInvitation.findMany({ select: { email: true } })).toEqual([
-        { email: 'someone-else@example.org' }
-      ])
+      // The address goes, the invitation lives on to its end, and the other address is untouched
+      expect(
+        (await database.botInvitation.findMany({ select: { email: true }, orderBy: { id: 'asc' } })).map(
+          ({ email }) => email
+        )
+      ).toEqual([`erased-${id('b', 11, 2)}@invalid`, 'someone-else@example.org'])
       expect(
         (await database.botVersion.findUniqueOrThrow({ where: { botId_version: { botId: BOB_BOT, version: 3 } } }))
           .authorUserId

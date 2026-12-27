@@ -35,7 +35,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **fixed item** | `FixedItemSettings`, `FilledFixedItem` | – | a line of a topic filled only by its own kind of data (a data request, or a search of its own), never by a taken item; it belongs to its bot |
 | **handover** | – | handing a bot over | the change of a bot's owner, offered by the owner and accepted by the other user; no token or key goes with it |
 | **guest** | `BotGuest` | – | a user to whom the owner of a bot gave access to it, as a viewer, who sees it, or as an editor, who changes what it posts |
-| **resting access** | `restsSince` | – | a guest's access that does not hold for now because the owner has more guests than their plan allows: the oldest keep theirs, and it comes back with room |
+| **resting access** | `restsSince` | – | a guest's access that does not hold while the owner has more guests than their plan allows: the oldest keep theirs, and it comes back with room |
 | **incident** | `Incident` | – | a problem the service detects by itself (a server error, a failed run, stage or job, a bot that finds nothing), with a severity by rules |
 | **invitation** | `BotInvitation` | – | an owner's offer of access to a bot, sent to an email, which the person accepts or declines |
 | **item** | `Item` | – | one thing a search run found and took: a piece of news, a price, a ticket, whatever the bot gathers; the pages call it "item" in English and «знахідка» (what the bot found) in Ukrainian |

@@ -188,11 +188,17 @@ export class PrismaInvitationStore implements InvitationStore {
   accept(invitation: StoredInvitation, userId: string, at: Date, guests: number): Promise<Accepted> {
     return this.database.$transaction(async (transaction) => {
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-room:${invitation.botId}`}))`
-      // A guest who is one already takes no more room
-      const others = await transaction.botGuest.count({
-        where: { botId: invitation.botId, userId: { not: userId } }
+      // A guest whose access holds takes no more room; one whose access rests, or a new one, needs it
+      const existing = await transaction.botGuest.findUnique({
+        where: { botId_userId: { botId: invitation.botId, userId } },
+        select: { restsSince: true }
       })
-      if (others >= guests) return ACCEPTED.NoRoom
+      if (existing === null || existing.restsSince !== null) {
+        const others = await transaction.botGuest.count({
+          where: { botId: invitation.botId, userId: { not: userId } }
+        })
+        if (others >= guests) return ACCEPTED.NoRoom
+      }
       const { count } = await transaction.botInvitation.deleteMany({ where: { id: invitation.id } })
       if (count !== 1) return ACCEPTED.Ended
       await transaction.botGuest.upsert({
@@ -205,7 +211,12 @@ export class PrismaInvitationStore implements InvitationStore {
           createdAt: at,
           updatedAt: at
         },
-        update: { access: invitation.access, updatedAt: at }
+        update: {
+          access: invitation.access,
+          updatedAt: at,
+          restsSince: null,
+          ...(invitation.access === GUEST_ACCESS.Viewer && { notifyTrouble: false })
+        }
       })
       return ACCEPTED.Accepted
     })
@@ -304,7 +315,7 @@ export class PrismaInvitationStore implements InvitationStore {
 
   async ownersWithGuests(): Promise<readonly string[]> {
     const rows = await this.database.bot.findMany({
-      where: { deletedAt: null, guests: { some: {} } },
+      where: { deletedAt: null, guests: { some: {} }, user: { access: USER_ACCESS.Active, deletion: null } },
       distinct: ['userId'],
       select: { userId: true }
     })
@@ -313,7 +324,7 @@ export class PrismaInvitationStore implements InvitationStore {
 
   async guestsOfOwner(ownerId: string): Promise<readonly OwnedGuest[]> {
     const rows = await this.database.botGuest.findMany({
-      where: { bot: { userId: ownerId, deletedAt: null } },
+      where: { bot: { userId: ownerId, deletedAt: null, user: { access: USER_ACCESS.Active, deletion: null } } },
       select: { botId: true, userId: true, access: true, restsSince: true, bot: { select: { name: true } } },
       orderBy: [{ botId: 'asc' }, { createdAt: 'asc' }, { userId: 'asc' }]
     })
@@ -360,11 +371,6 @@ export class PrismaInvitationStore implements InvitationStore {
       email: row.email,
       access: guestAccessOf(row.access)
     }))
-  }
-
-  async endForAddress(email: string): Promise<number> {
-    const { count } = await this.database.botInvitation.deleteMany({ where: { email: email.toLowerCase() } })
-    return count
   }
 
   async pruneSends(before: Date): Promise<number> {
