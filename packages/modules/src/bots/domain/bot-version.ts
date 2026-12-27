@@ -1,5 +1,3 @@
-import type { Destination } from '@quaerentor/contracts'
-
 /** The version of a new bot's configuration; every save makes the next one (record 0002, rule 4). */
 export const FIRST_VERSION = 1
 
@@ -23,16 +21,24 @@ export function withOwnerDefaults<Configuration extends { readonly language?: st
   }
 }
 
+/** A destination of a bot, as far as where it posts: the network, the address and the mode. */
+interface Placed {
+  readonly id: string
+  readonly network: string
+  readonly channel: string
+  readonly mode: string
+}
+
 /** What of a destination is where a bot posts, and not what: the template is left out. */
-const placeOf = ({ network, channel, mode }: Destination): string => JSON.stringify([network, channel, mode])
+const placeOf = ({ network, channel, mode }: Placed): string => JSON.stringify([network, channel, mode])
 
 /**
  * Whether a configuration puts the posts somewhere else than the stored one: a channel (or the digest) added or taken away, a channel with another address
  * or network, or switched to another mode. The templates are not the place, so an editor may change them (task 22.1).
  */
 export function channelsChanged(
-  stored: { readonly destinations: readonly Destination[] },
-  next: { readonly destinations: readonly Destination[] }
+  stored: { readonly destinations: readonly Placed[] },
+  next: { readonly destinations: readonly Placed[] }
 ): boolean {
   const was = new Map(stored.destinations.map((destination) => [destination.id, placeOf(destination)]))
   return (
