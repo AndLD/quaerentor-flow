@@ -6,6 +6,7 @@ import { type JSX, type RefObject, useRef, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { FormStatus } from '@/components/account/form-status'
 import { SubmitButton } from '@/components/account/submit-button'
+import { SecretField } from '@/components/account/secret-field'
 import { TextField } from '@/components/account/text-field'
 import { Button } from '@/components/ui/button'
 import { Modal, ModalCancel } from '@/components/ui/modal'
@@ -125,12 +126,10 @@ function AddChannelForm({
             setTaken(false)
           }}
         />
-        <TextField
+        <SecretField
           name="token"
-          type="password"
           label={t('token')}
           hint={t('tokenHint')}
-          autoComplete="off"
           value={token}
           error={form.invalid.includes('token') ? t('tokenError') : undefined}
           onChange={(event) => {
