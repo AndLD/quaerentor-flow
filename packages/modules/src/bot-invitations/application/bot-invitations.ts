@@ -13,6 +13,7 @@ import {
   type Notice,
   type Notifier
 } from '@quaerentor/kernel'
+import { USER_ACCESS } from '../../accounts/index.js'
 import type { BotHolding, GuestAccess } from '../../bot-access/index.js'
 import type { BotGuests } from '../../bots/application/bot-guests.js'
 import type { InvitationLinks } from './invitation-links.js'
@@ -163,7 +164,7 @@ export class BotInvitations {
   /** The invitations that wait for the user: for the confirmed address of their account, and not of an owner they refused. */
   async mine(userId: string): Promise<readonly InvitationView[]> {
     const account = await this.store.account(userId)
-    if (account?.email == null || !account.emailConfirmed) return []
+    if (account?.email == null || !account.emailConfirmed || account.access !== USER_ACCESS.Active) return []
     const now = this.clock.now()
     const found = await this.store.forEmail(account.email.toLowerCase(), userId, now)
     return Promise.all(found.map((invitation) => this.running(invitation, now)))
@@ -215,7 +216,7 @@ export class BotInvitations {
     account: { readonly email: string | null; readonly emailConfirmed: boolean; readonly access: string }
   ): boolean {
     return (
-      account.access === 'active' &&
+      account.access === USER_ACCESS.Active &&
       account.emailConfirmed &&
       account.email?.toLowerCase() === invitation.email
     )
