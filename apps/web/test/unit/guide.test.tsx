@@ -326,7 +326,14 @@ describe('the guide to real work', () => {
     const asked = stubApi({ 'POST /api/bots': () => json({ ...richBot, id: BOT_ID }, 201) })
     renderIn(
       'uk',
-      <FirstBotStep language="uk" timeZone="Europe/Berlin" botLimit={1} mode={closedMode} ownKey={false} />
+      <FirstBotStep
+        language="uk"
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        mode={closedMode}
+        ownKey={false}
+      />
     )
 
     press('Космос')
@@ -352,6 +359,7 @@ describe('the guide to real work', () => {
         language="en"
         timeZone="Europe/Berlin"
         botLimit={1}
+        sentenceLimit={500}
         mode={{ ...closedMode, closed: false }}
         ownKey={false}
       />
@@ -377,6 +385,7 @@ describe('the guide to real work', () => {
         language="en"
         timeZone="Europe/Berlin"
         botLimit={1}
+        sentenceLimit={500}
         mode={{ ...closedMode, closed: false }}
         ownKey={false}
       />

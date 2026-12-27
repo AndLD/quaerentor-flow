@@ -199,6 +199,8 @@
     "runsHint": "Les exécutions planifiées, celles que vous lancez et les aperçus de tous vos bots sont comptés sur les dernières 24 heures.",
     "runsLeft": "Exécutions restantes",
     "bots": "Bots",
+    "sentenceLength": "Phrase la plus longue pour un bot",
+    "characters": "{count, plural, one {# caractère} other {# caractères}}",
     "of": "{value} sur {limit}",
     "plans": {
       "free": "Gratuite"
@@ -593,6 +595,7 @@
     "usage": "Usage",
     "botsUsed": "Bots : {used} sur {limit}",
     "runsUsed": "Exécutions des dernières 24 heures : {used} sur {limit}",
+    "sentenceUsed": "Phrase la plus longue pour un bot, en caractères : {limit}",
     "blockTitle": "Accès",
     "blockLead": "Un utilisateur bloqué est déconnecté partout, refusé à chaque requête et à la connexion, et ses bots actifs sont mis en pause. Le débloquer le laisse entrer ; ses bots restent en pause jusqu’à ce qu’il les reprenne.",
     "blockedNote": "Cet utilisateur est bloqué.",
@@ -612,10 +615,12 @@
       "runsPer24Hours": "Exécutions en 24 heures",
       "fixedItemsPerBot": "Éléments fixes dans un bot",
       "retentionDays": "Conservation, en jours",
-      "dataRequestTestsPerDay": "Essais de demandes de données en 24 heures"
+      "dataRequestTestsPerDay": "Essais de demandes de données en 24 heures",
+      "sentenceLength": "Phrase la plus longue d’un bot, en caractères"
     },
     "limitHint": "La limite actuelle : {value}",
     "limitError": "Saisissez un nombre entier de 0 à 1 000 000, ou laissez vide.",
+    "limitErrorSentence": "Saisissez un nombre entier de {min} à {max}, ou laissez le champ vide.",
     "saveLimits": "Enregistrer les limites",
     "saving": "Enregistrement…",
     "limitsSaved": "Les limites sont enregistrées.",
@@ -1116,6 +1121,7 @@
     "topicLimit": "Votre formule autorise moins de sujets dans un bot.",
     "fixedItemLimit": "Votre formule autorise moins d’éléments fixes dans un bot.",
     "retentionLimit": "Votre formule autorise une durée de conservation plus courte.",
+    "sentenceLimit": "Votre offre autorise une phrase plus courte. Raccourcissez-la et réessayez.",
     "signUpClosed": "L’inscription est fermée pour l’instant, et aucun nouveau compte ne peut être créé.",
     "awaitingApproval": "Votre compte attend qu’un administrateur l’admette.",
     "secondFactorNeeded": "Saisissez le code de votre application d’authentification.",
@@ -3907,6 +3913,8 @@
     "lead": "Écrivez une phrase. Le nom du bot, ses sujets et ses recherches vous sont proposés pour que vous les regardiez et les modifiiez.",
     "sentence": "Que voulez-vous suivre ?",
     "sentenceHint": "Par exemple : les promotions sur les vélos d’enfant à Kyiv. En ukrainien, en anglais ou dans une autre langue.",
+    "sentenceCount": "Caractères : {used} sur {limit}",
+    "sentenceOver": "Le texte dépasse de {over, plural, one {# caractère} other {# caractères}} les {limit} que permet votre offre. Raccourcissez-le pour continuer.",
     "ask": "Proposer un bot",
     "asking": "Réflexion…",
     "question": "Une question sur votre phrase",
@@ -4244,13 +4252,15 @@
       "working": "Enregistrement…",
       "saved": "Enregistré. Les limites de {name} valent à partir de maintenant.",
       "fieldError": "Un nombre entier de 0 à {max}.",
+      "sentenceError": "Un nombre entier de {min} à {max}.",
       "fields": {
         "bots": "Bots",
         "topicsPerBot": "Sujets d’un bot",
         "runsPer24Hours": "Exécutions en 24 heures",
         "fixedItemsPerBot": "Éléments fixes d’un bot",
         "retentionDays": "Jours de conservation d’une publication",
-        "dataRequestTestsPerDay": "Essais de demandes de données en 24 heures"
+        "dataRequestTestsPerDay": "Essais de demandes de données en 24 heures",
+        "sentenceLength": "Phrase la plus longue d’un bot, en caractères"
       }
     }
   },

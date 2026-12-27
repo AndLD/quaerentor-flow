@@ -44,18 +44,16 @@ const overrideOf = (raised: Raised): LimitOverride => ({
   runsPer24Hours: raised.runsPer24Hours ?? null,
   fixedItemsPerBot: raised.fixedItemsPerBot ?? null,
   retentionDays: raised.retentionDays ?? null,
-  dataRequestTestsPerDay: raised.dataRequestTestsPerDay ?? null
+  dataRequestTestsPerDay: raised.dataRequestTestsPerDay ?? null,
+  sentenceLength: typeof raised.sentenceLength === 'number' ? raised.sentenceLength : null
 })
 
+/** The limits that a set of the contract names, each by its name; the ones that are none are left out. */
+const namedOf = (limits: LimitOverride): Partial<Record<LimitName, Limit>> =>
+  Object.fromEntries(LIMITS.flatMap((name) => (limits[name] === null ? [] : [[name, limits[name]]])))
+
 /** The raised limits of the contract as the plans module takes them: the ones left out are the plan's again. */
-const raisedOf = (override: LimitOverride): Raised => {
-  const raised: Partial<Record<LimitName, Limit>> = {}
-  for (const name of LIMITS) {
-    const value = override[name]
-    if (value !== null) raised[name] = value
-  }
-  return raised
-}
+const raisedOf = (override: LimitOverride): Raised => namedOf(override) as Raised
 
 /**
  * What the admin area does with the users (task 13.3): the list with its search, a user's page, the block that ends their sessions and pauses
@@ -158,12 +156,8 @@ export class UserAdmin {
    * replaces what was raised. As any raised limit, a number below the plan's changes nothing.
    */
   async applyPreset(userId: string, preset: LimitOverride): Promise<Result<AdminUserLimits, UserAdminRefusal>> {
-    const merged = { ...overrideOf(await this.limits.overrideOf(userId)) }
-    for (const name of LIMITS) {
-      const named = preset[name]
-      if (named !== null) merged[name] = named
-    }
-    return this.setLimits(userId, merged)
+    const merged = { ...overrideOf(await this.limits.overrideOf(userId)), ...namedOf(preset) }
+    return this.setLimits(userId, merged as LimitOverride)
   }
 
   /** Closes the test mode, and what the service's Telegram bot sends for them, for a user; or opens it again. */

@@ -55,7 +55,8 @@ describe('the emails of the notifications', () => {
       runsPer24Hours: null,
       fixedItemsPerBot: null,
       retentionDays: null,
-      dataRequestTestsPerDay: null
+      dataRequestTestsPerDay: null,
+      sentenceLength: null
     })
   const sentTo = (email: string): number => sender.sent.filter(({ to }) => to === email).length
   const logOf = async (status?: string): Promise<EmailLogList> =>
