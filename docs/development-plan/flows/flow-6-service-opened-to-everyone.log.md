@@ -3554,3 +3554,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-27 23:31 — decision D0: two sessions of row 49 are opened early and wait for "Go:"
 - I-232 `local_3b19f17e-3786-4757-922b-12b44a494cad` (f6-r49-i-232) and I-233 `local_0e5fdbcf-5245-4ac2-912e-48050db49cd8` (f6-r49-i-233), since the app starts a session only on the owner's turn. 22.6, I-232 and I-233 start when 22.4 and 22.5 are merged
+
+### 2026-12-27 23:44 — step 10h ended: partial
+- **Unit:** I-231
+- **Status:** done, #807 (8675ad6e), merged at 23:43, 21 checks green (the end-to-end job of the test above failed once and passed on its rerun), the trees equal: one function finds an account by its exact email, and a lint rule holds it; no migration
