@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { PendingLabel } from '@/components/account/pending-label'
-import { TextField } from '@/components/account/text-field'
+import { SecretField } from '@/components/account/secret-field'
 import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
@@ -53,10 +53,8 @@ export function SecretValueField({
 
   return (
     <div className="grid min-w-0 gap-2">
-      <TextField
+      <SecretField
         name={`secret-${name}`}
-        type="password"
-        autoComplete="off"
         label={t('secretValue', { name })}
         hint={`${saved === undefined ? t('secretUnset') : t('secretSaved', { hint: saved.hint })} ${t('secretValueHint')}`}
         value={typed}
