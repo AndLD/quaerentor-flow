@@ -31,7 +31,6 @@ the `Reported:` line of the issue that holds it.
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
-| [I-231](./I-231.md) | An account is found by the exact email, never by a pattern that another address also fits | Unclassified | C2 | 1 | ⬜ | — |
 | [I-232](./I-232.md) | The privacy policy names the invitations to a bot, its guests and its handover, as a new version that every user accepts | Unclassified | C2 | 1 | ⬜ | — |
 | [I-233](./I-233.md) | A guest of a bot may be its manager, who does all that its owner does but share it, hand it over and delete it | Unclassified | C3 | 5 | ⬜ | — |
 <!-- issue-queue:end -->

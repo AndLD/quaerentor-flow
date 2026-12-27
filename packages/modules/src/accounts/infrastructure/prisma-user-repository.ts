@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { Database } from '../../database/index.js'
+import { type Database, userIdsOfEmail } from '../../database/index.js'
 import type { IdentifiedPerson } from '../application/identity-provider.js'
 import type { UserChange, UserRepository } from '../application/user-repository.js'
 import { admissionOf } from '../domain/sign-up.js'
@@ -116,12 +116,12 @@ export class PrismaUserRepository implements UserRepository {
    * taken by its email: one whose user has a password is theirs, even when its email here is behind the provider's.
    */
   private async moveToPassword(
-    transaction: Pick<Database, 'user'>,
+    transaction: Pick<Database, 'user' | '$queryRaw'>,
     { subject, email, emailConfirmed, googleOnly }: IdentifiedPerson
   ): Promise<User | null> {
     if (googleOnly || !emailConfirmed) return null
     const held = await transaction.user.findFirst({
-      where: { email: { equals: email, mode: 'insensitive' }, googleOnly: true },
+      where: { id: { in: await userIdsOfEmail(transaction, email) }, googleOnly: true },
       orderBy: { createdAt: 'asc' }
     })
     if (held === null) return null
@@ -163,7 +163,7 @@ export class PrismaUserRepository implements UserRepository {
 
   async findByEmail(email: string): Promise<User[]> {
     const rows = await this.database.user.findMany({
-      where: { email: { equals: email, mode: 'insensitive' } },
+      where: { id: { in: await userIdsOfEmail(this.database, email) } },
       include: WITH_ERASURE
     })
     return rows.map(userOfRow)
