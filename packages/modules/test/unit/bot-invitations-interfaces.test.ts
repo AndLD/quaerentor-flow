@@ -17,7 +17,10 @@ import {
   BotLeaveController
 } from '../../src/bot-invitations/interfaces/bot-invitations.controller.js'
 import { InvitationMailsConsumer } from '../../src/bot-invitations/interfaces/invitation-mails.consumer.js'
-import { InvitationsController } from '../../src/bot-invitations/interfaces/invitations.controller.js'
+import {
+  InvitationsController,
+  SharedBotsController
+} from '../../src/bot-invitations/interfaces/invitations.controller.js'
 import type { User } from '../../src/accounts/index.js'
 import { InMemoryJobQueue } from '../../src/queue/index.js'
 import { FakeCipher } from '../support/fake-cipher.js'
@@ -75,6 +78,57 @@ const service = () => ({
   remove: jest.fn(() => Promise.resolve(true)),
   leave: jest.fn(() => Promise.resolve(true)),
   mine: jest.fn(() => Promise.resolve([view])),
+  standingOf: jest.fn((): Promise<unknown> =>
+    Promise.resolve({
+      access: 'editor',
+      ownerName: 'Ann',
+      guests: 0,
+      lastSaved: { by: 'user', label: 'Bea', mine: true, version: 2, at }
+    })
+  ),
+  sharingOfUser: jest.fn((): Promise<unknown> =>
+    Promise.resolve({
+      shared: [
+        {
+          id: BOT,
+          name: 'News',
+          state: 'paused',
+          pauseReason: 'failures',
+          version: 2,
+          updatedAt: at,
+          access: 'viewer',
+          ownerName: 'Ann',
+          ownerEmail: null,
+          ownerLabel: 'Ann'
+        },
+        {
+          id: INVITATION,
+          name: 'Other',
+          state: 'active',
+          pauseReason: null,
+          version: 1,
+          updatedAt: at,
+          access: 'editor',
+          ownerName: null,
+          ownerEmail: null,
+          ownerLabel: '?'
+        },
+        {
+          id: ANN,
+          name: 'Odd',
+          state: 'paused',
+          pauseReason: 'something-new',
+          version: 1,
+          updatedAt: at,
+          access: 'editor',
+          ownerName: null,
+          ownerEmail: null,
+          ownerLabel: '?'
+        }
+      ],
+      counts: new Map([[BOT, 2]])
+    })
+  ),
   open: jest.fn((): Promise<unknown> => Promise.resolve({ kind: 'opened', invitation: view })),
   accept: jest.fn((): Promise<unknown> => Promise.resolve({ botId: BOT, access: 'viewer' })),
   decline: jest.fn(() => Promise.resolve(true))
@@ -148,6 +202,33 @@ describe('the owner’s routes of the invitations to a bot (task 22.3)', () => {
     expect(await controller.remove(BOT, BEA)).toEqual({ deleted: true })
   })
 
+  it('tell a reader what they are to the bot, with the time of the last save as text, and find none for a bot that is gone', async () => {
+    const fake = service()
+    const controller = new BotLeaveController(asService(fake))
+
+    expect(
+      await controller.standing({ id: ANN, language: 'en', timeZone: 'UTC', by: BEA, botAccess: 'editor' }, BOT)
+    ).toEqual({
+      access: 'editor',
+      ownerName: 'Ann',
+      guests: 0,
+      lastSaved: { by: 'user', label: 'Bea', mine: true, version: 2, at: at.toISOString() }
+    })
+    expect(fake.standingOf).toHaveBeenLastCalledWith(BEA, BOT, 'editor')
+    // The owner has no `by`, and no save that is known leaves the last save out
+    fake.standingOf.mockResolvedValueOnce({ access: 'owner', ownerName: 'Ann', guests: 3, lastSaved: null })
+    expect(await controller.standing({ id: ANN, language: 'en', timeZone: 'UTC' }, BOT)).toMatchObject({
+      access: 'owner',
+      guests: 3,
+      lastSaved: null
+    })
+    expect(fake.standingOf).toHaveBeenLastCalledWith(ANN, BOT, 'owner')
+    fake.standingOf.mockResolvedValueOnce(null)
+    await expect(
+      failed(() => controller.standing({ id: ANN, language: 'en', timeZone: 'UTC' }, BOT))
+    ).resolves.toBeInstanceOf(NotFoundException)
+  })
+
   it('let a guest leave, and find no way out for the owner', async () => {
     const fake = service()
     const controller = new BotLeaveController(asService(fake))
@@ -192,6 +273,47 @@ describe('the routes of the invited person (task 22.3)', () => {
     await expect(failed(() => controller.accept(user, INVITATION))).resolves.toBeInstanceOf(NotFoundException)
     await expect(failed(() => controller.accept(user, 'nonsense'))).resolves.toBeInstanceOf(NotFoundException)
     await expect(failed(() => controller.decline(user, INVITATION, {}))).resolves.toBeInstanceOf(NotFoundException)
+  })
+})
+
+describe('the bots shared with a user (task 22.4)', () => {
+  it('lists them with their owners and the access, a reason of a pause that the list does not know as the user’s, and the guests of the user’s own', async () => {
+    const controller = new SharedBotsController(asService(service()))
+
+    expect(await controller.mine(user)).toEqual({
+      shared: [
+        {
+          id: BOT,
+          name: 'News',
+          state: 'paused',
+          pauseReason: 'failures',
+          version: 2,
+          updatedAt: at.toISOString(),
+          access: 'viewer',
+          ownerName: 'Ann'
+        },
+        {
+          id: INVITATION,
+          name: 'Other',
+          state: 'active',
+          version: 1,
+          updatedAt: at.toISOString(),
+          access: 'editor',
+          ownerName: '?'
+        },
+        {
+          id: ANN,
+          name: 'Odd',
+          state: 'paused',
+          pauseReason: 'user',
+          version: 1,
+          updatedAt: at.toISOString(),
+          access: 'editor',
+          ownerName: '?'
+        }
+      ],
+      guestCounts: { [BOT]: 2 }
+    })
   })
 })
 
