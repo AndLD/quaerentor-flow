@@ -1,1 +1,0 @@
-Changed: the history of a bot's versions is closed to users for now and stays for the admins, in the admin area. The link "Versions of the settings" is gone from the page of a bot, and its two pages are not found, also by an address that was saved. The versions are written as before. On the page of a bot, the link "Runs and posts" is underlined at all times.
