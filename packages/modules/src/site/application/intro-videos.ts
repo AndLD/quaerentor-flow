@@ -148,12 +148,14 @@ export function publicIntroVideosOf(records: readonly SiteDocumentRecord[], logg
   }
   return found.data.videos
     .filter(({ languages }) => languages.length > 0)
-    .map(({ id, languages, type, video, shape, poster, subtitles }) => ({
+    .map(({ id, languages, type, video, shape, computerPlayer, phonePlayer, poster, subtitles }) => ({
       id,
       languages,
       type,
       video,
       shape,
+      computerPlayer,
+      phonePlayer,
       poster,
       subtitles
     }))

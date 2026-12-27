@@ -113,6 +113,66 @@ describe('the intro videos (I-166)', () => {
     })
   })
 
+  describe('the players that an admin chose (I-230)', () => {
+    const draft = {
+      name: 'Intro',
+      video: siteVideoKeyOf(`${id('a')}.mp4`),
+      seconds: 12,
+      poster: siteVideoKeyOf(`${id('b')}.jpg`),
+      subtitles: {}
+    }
+    const chosen = (fields: object): ReturnType<typeof introVideoDraftSchema.safeParse> =>
+      introVideoDraftSchema.safeParse({ ...draft, ...fields })
+
+    it('are one of three shapes, each for its own kind of screen', () => {
+      const parsed = introVideoDraftSchema.parse({ ...draft, computerPlayer: 'tall', phonePlayer: 'square' })
+
+      expect(parsed).toMatchObject({ computerPlayer: 'tall', phonePlayer: 'square' })
+      expect(chosen({ computerPlayer: 'wide', phonePlayer: 'wide' }).success).toBe(true)
+    })
+
+    it('are none when missing or null: the one chosen beforehand is worked out each time, and a video kept before has none', () => {
+      expect(introVideoDraftSchema.parse(draft)).toMatchObject({ computerPlayer: null, phonePlayer: null })
+      expect(chosen({ computerPlayer: null, phonePlayer: null }).success).toBe(true)
+      const stored = introVideosDocumentSchema.parse({ revision: 0, videos: [video('a', ['uk'])] }).videos[0]
+      expect(stored).toMatchObject({ computerPlayer: null, phonePlayer: null })
+    })
+
+    it('are refused when they name no shape of the three', () => {
+      expect(chosen({ computerPlayer: 'round' }).success).toBe(false)
+      expect(chosen({ phonePlayer: '16:9' }).success).toBe(false)
+      expect(chosen({ phonePlayer: 1 }).success).toBe(false)
+      expect(chosen({ computerPlayer: '' }).success).toBe(false)
+    })
+
+    it('are in the public words, which are strict, and an API without them gives words without them', () => {
+      const words = (introVideos: object[]): unknown => ({
+        texts: {},
+        questions: null,
+        testimonials: null,
+        samplesHidden: [],
+        introVideos
+      })
+      const publicVideo = {
+        id: id('a'),
+        languages: ['uk'],
+        type: 'video/mp4',
+        video: siteVideoKeyOf(`${id('a')}.mp4`),
+        poster: siteVideoKeyOf(`${id('a')}.jpg`),
+        subtitles: {}
+      }
+
+      expect(
+        siteWordsSchema.parse(words([{ ...publicVideo, computerPlayer: 'tall', phonePlayer: 'square' }])).introVideos[0]
+      ).toMatchObject({ computerPlayer: 'tall', phonePlayer: 'square' })
+      expect(siteWordsSchema.parse(words([publicVideo])).introVideos[0]).toMatchObject({
+        computerPlayer: null,
+        phonePlayer: null
+      })
+      expect(siteWordsSchema.safeParse(words([{ ...publicVideo, phonePlayer: 'round' }])).success).toBe(false)
+    })
+  })
+
   it('reads the words of an API that has no videos yet as words with none', () => {
     expect(
       siteWordsSchema.parse({ texts: {}, questions: null, testimonials: null, samplesHidden: [] }).introVideos

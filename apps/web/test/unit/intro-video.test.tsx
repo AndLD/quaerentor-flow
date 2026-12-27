@@ -2,7 +2,7 @@ import type { PublicIntroVideo } from '@quaerentor/contracts'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { Intro } from '../../src/components/landing/intro'
 import type { Locale } from '../../src/i18n/locales'
-import { introVideoOf, playerRatioOf } from '../../src/lib/site/intro-video'
+import { introVideoOf } from '../../src/lib/site/intro-video'
 import { renderIn } from './render'
 
 const video = (changes: Partial<PublicIntroVideo> = {}): PublicIntroVideo => ({
@@ -11,6 +11,8 @@ const video = (changes: Partial<PublicIntroVideo> = {}): PublicIntroVideo => ({
   type: 'video/mp4',
   video: 'site-videos/00000000-0000-4000-8000-0000000000a1.mp4',
   shape: { width: 1920, height: 1080 },
+  computerPlayer: null,
+  phonePlayer: null,
   poster: 'site-videos/00000000-0000-4000-8000-0000000000a2.jpg',
   subtitles: { uk: 'site-videos/00000000-0000-4000-8000-0000000000a3.vtt' },
   ...changes
@@ -26,7 +28,7 @@ describe('the intro video of the landing page (I-166)', () => {
         src: `/api/files/${shared.video}`,
         type: 'video/mp4',
         poster: `/api/files/${shared.poster}`,
-        ratio: 16 / 9,
+        ratios: { computer: 16 / 9, phone: 16 / 9 },
         subtitles: { src: `/api/files/${shared.subtitles.uk ?? ''}`, language: 'uk', label: 'Українська' }
       })
       // One video for two languages: the English page has the same video, and the Ukrainian subtitles are not its
@@ -75,7 +77,7 @@ describe('the intro video of the landing page (I-166)', () => {
       expect(screen.getByRole('button', { name: 'Play the video' })).toBeInTheDocument()
       // No video element, no source, no track: nothing of the video is asked for, not even its first bytes
       expect(container.querySelector('video, source, track')).toBeNull()
-      expect(figure).toHaveClass('sm:aspect-video')
+      expect(figure).toHaveClass('sm:[aspect-ratio:var(--player-computer)]')
     })
 
     it('shows the poster whole, in its own proportions, on the black of the figure, and the figure keeps its size (I-225)', () => {
@@ -86,7 +88,7 @@ describe('the intro video of the landing page (I-166)', () => {
       // A vertical, a square or a 4:3 poster is never cropped; the empty sides are the black that the player has
       expect(poster).toHaveClass('object-contain', 'size-full')
       expect(poster).not.toHaveClass('object-cover')
-      expect(figure).toHaveClass('bg-black', 'sm:aspect-video', 'sm:max-w-2xl')
+      expect(figure).toHaveClass('bg-black', 'sm:[aspect-ratio:var(--player-computer)]')
     })
 
     it('plays in the page with the browser’s own controls and the subtitles of the language, after the press', () => {
@@ -103,52 +105,65 @@ describe('the intro video of the landing page (I-166)', () => {
       const track = player.querySelector('track') as HTMLTrackElement
       expect(track.getAttribute('src')).toMatch(/a3\.vtt$/)
       expect(track.getAttribute('srclang')).toBe('uk')
-      expect(screen.getByTestId('intro-video')).toHaveClass('sm:aspect-video')
+      expect(screen.getByTestId('intro-video')).toHaveClass('sm:[aspect-ratio:var(--player-computer)]')
       expect(screen.queryByRole('button', { name: 'Відтворити відео' })).toBeNull()
     })
 
-    describe('the shape of the player on a phone (I-229)', () => {
-      const figureOf = (shape: PublicIntroVideo['shape']): HTMLElement => {
+    describe('the shape of the player (I-229, I-230)', () => {
+      const figureOf = (changes: Partial<PublicIntroVideo>): HTMLElement => {
         cleanup()
-        renderIn('en', <Intro video={introVideoOf([video({ shape })], 'en')} />)
+        renderIn('en', <Intro video={introVideoOf([video(changes)], 'en')} />)
         return screen.getByTestId('intro-video')
       }
+      const ratiosOf = (figure: HTMLElement): { computer: string; phone: string } => ({
+        computer: figure.style.getPropertyValue('--player-computer'),
+        phone: figure.style.getPropertyValue('--player-phone')
+      })
 
       it.each([
-        ['a vertical video', { width: 1080, height: 1920 }, '0.5625'],
+        ['a vertical video', { width: 1080, height: 1920 }, String(9 / 16)],
         ['a square one', { width: 1080, height: 1080 }, '1'],
         ['a wide one', { width: 1920, height: 1080 }, String(16 / 9)],
-        ['one of 4:5', { width: 1080, height: 1350 }, '0.8'],
-        ['one of 4:3', { width: 640, height: 480 }, String(4 / 3)]
-      ])('has the shape of %s, from the first HTML on', (_name, shape, ratio) => {
-        const figure = figureOf(shape)
+        ['one of 4:5', { width: 1080, height: 1350 }, '1'],
+        ['one of 4:3', { width: 640, height: 480 }, String(16 / 9)],
+        ['one of 3:4', { width: 480, height: 640 }, String(9 / 16)]
+      ])(
+        'has, on a phone, the player nearest to %s, and a wide one on a computer, from the first HTML on',
+        (_name, shape, phone) => {
+          const figure = figureOf({ shape })
 
-        expect(figure.style.getPropertyValue('--player-ratio')).toBe(ratio)
-        expect(figure).toHaveClass('max-sm:[aspect-ratio:var(--player-ratio)]')
+          expect(ratiosOf(figure)).toEqual({ computer: String(16 / 9), phone })
+          expect(figure).toHaveClass('[aspect-ratio:var(--player-phone)]', 'sm:[aspect-ratio:var(--player-computer)]')
+        }
+      )
+
+      it('has what an admin chose, for a computer and a phone apart, whatever the video is', () => {
+        const figure = figureOf({ shape: { width: 1920, height: 1080 }, computerPlayer: 'tall', phonePlayer: 'square' })
+
+        expect(ratiosOf(figure)).toEqual({ computer: String(9 / 16), phone: '1' })
       })
 
-      it('is whole on the screen: never taller than it shows beneath the header, so narrower than the page where it is tall', () => {
-        expect(figureOf({ width: 1080, height: 1920 }).className).toContain(
-          'max-sm:w-[min(100%,calc((100svh-8rem)*var(--player-ratio)))]'
-        )
+      it('has one choice of an admin and the other worked out', () => {
+        expect(ratiosOf(figureOf({ shape: { width: 1080, height: 1920 }, computerPlayer: 'square' }))).toEqual({
+          computer: '1',
+          phone: String(9 / 16)
+        })
       })
 
-      it('is the nearest of 9:16 and 16:9 for a video narrower or wider than them', () => {
-        expect(playerRatioOf({ width: 500, height: 1920 })).toBe(9 / 16)
-        expect(playerRatioOf({ width: 3000, height: 1000 })).toBe(16 / 9)
-        expect(playerRatioOf({ width: 1000, height: 1000 })).toBe(1)
+      it('is wide on a phone where the shape is not known, as it always was', () => {
+        expect(ratiosOf(figureOf({ shape: null }))).toEqual({ computer: String(16 / 9), phone: String(16 / 9) })
       })
 
-      it('is wide where the shape is not known, as it always was, and from sm on it is wide whatever the video is', () => {
-        const figure = figureOf(null)
+      it('is whole on the screen on both: never taller than it shows beneath the header, and never wider than the page, nor than 42rem on a computer', () => {
+        const { className } = figureOf({ shape: { width: 1080, height: 1920 } })
 
-        expect(figure.style.getPropertyValue('--player-ratio')).toBe(String(16 / 9))
-        expect(playerRatioOf(null)).toBe(16 / 9)
-        expect(figureOf({ width: 1080, height: 1920 })).toHaveClass('sm:aspect-video', 'sm:max-w-2xl')
+        expect(className).toContain('w-[min(100%,calc((100svh-8rem)*var(--player-phone)))]')
+        expect(className).toContain('sm:w-[min(100%,42rem,calc((100svh-8rem)*var(--player-computer)))]')
+        expect(className).toContain('mx-auto')
       })
 
       it('keeps its shape while the video plays, so that the page does not move at the press', () => {
-        const figure = figureOf({ width: 1080, height: 1920 })
+        const figure = figureOf({ shape: { width: 1080, height: 1920 }, computerPlayer: 'tall' })
         const { className, style } = { className: figure.className, style: figure.getAttribute('style') }
 
         fireEvent.click(screen.getByRole('button', { name: 'Play the video' }))
