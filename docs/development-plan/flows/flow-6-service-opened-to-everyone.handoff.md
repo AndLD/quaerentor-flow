@@ -70,7 +70,9 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - **I-227:** `0.2.11` always writes `sentenceLength`, so before going back to `0.2.10` each preset saved under `0.2.11` is made again and each plan's limits are saved again ([its log](../issues/archived/I-227.log.md)).
 - **I-229:** `0.2.10` reads no document in which a video has a `shape`; the API of `0.2.11` with the web of `0.2.10` shows the shipped texts of the landing page for up to a minute while a language shows a video ([its log](../issues/archived/I-229.log.md)). To settle: in which order the deployment starts the two, and whether production has a video.
-- **I-230:** its two fields are in the same strict document; its log says what is different from I-229.
+- **I-230:** `computerPlayer` and `phonePlayer` are in the same strict document, so all three keys go before going back, and the admins' choices are lost; the web of `0.2.11` with the API of `0.2.10` gets a 400 on an admin's add or save; a save from a page left open from `0.2.10` erases the choices ([its log](../issues/archived/I-230.log.md)).
+- **22.2:** each runner binds the stored keys when it starts, nothing for the owner to do. Before going back, `node apps/runner/dist/bind-request-secrets.js back` in a runner of `0.2.11`, and no bot may have guests; **an automatic return of an unhealthy release runs no `back`**, so `0.2.10` then fails the items that use a key: to settle before the release, whether production has such keys (a count, no value) and what is done then ([its log](../phases/phase-22-shared-bots/22.2.log.md)).
+- **Open, from 22.2, no issue yet:** a date variable in the host of a data request's address should be refused by the schema: such a request never matches its key's origin.
 - **I-228:** the guides say that an admin puts a failed job of an email back: the admin area can retry one (`queues/retry-job`), to check for the queue of the emails.
 - **22.1:** the migration writes the owner as the author of every version there is; to settle: its time and its locks on production's data.
 
