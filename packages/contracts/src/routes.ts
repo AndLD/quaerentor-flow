@@ -21,6 +21,7 @@ import {
   botSharingSchema,
   botStandingSchema,
   invitedSchema,
+  handBotOverSchema,
   inviteGuestSchema,
   myInvitationListSchema,
   openInvitationSchema,
@@ -1342,6 +1343,15 @@ export const API_ROUTES = {
     body: inviteGuestSchema,
     response: invitedSchema
   },
+  handBotOver: {
+    method: 'post',
+    path: '/bots/{botId}/handover',
+    operationId: 'handBotOver',
+    summary:
+      'Offers the bot to another user by their email, as an invitation whose access is owner, with what the owner stays as (editor, viewer or none); the owner only (task 22.6). The answer is the same for an address with an account and one without; a new offer takes the place of the one that waits; the link is shown to copy where no email goes out. 409 invitation_own_address, 429 invitation_limit',
+    body: handBotOverSchema,
+    response: invitedSchema
+  },
   getBotInvitationLink: {
     method: 'get',
     path: '/bots/{botId}/invitations/{invitationId}/link',
@@ -1426,7 +1436,7 @@ export const API_ROUTES = {
     path: '/invitations/{invitationId}/accept',
     operationId: 'acceptInvitation',
     summary:
-      'Accepts an invitation for the confirmed email of the signed-in account, and gives them the access; 404 for anyone else and for an invitation that has ended; 422 guests_limit when the bot has as many guests as the plan of its owner allows now, and the invitation waits (task 22.3, 22.5)',
+      'Accepts an invitation for the confirmed email of the signed-in account, and gives them the access; 404 for anyone else and for an invitation that has ended; 422 guests_limit when the bot has as many guests as the plan of its owner allows now, and the invitation waits (task 22.3, 22.5). For the offer of the bot itself (access owner): 409 handover_busy while a run, a resend or a clearing of the bot works, 422 handover_does_not_fit with the limits of the new owner\'s plan that the bot passes in `limits` (task 22.6)',
     response: acceptedInvitationSchema
   },
   declineInvitation: {

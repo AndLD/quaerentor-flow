@@ -178,6 +178,11 @@ export class PrismaDataExportReader implements DataExportReader {
           where: { startedBy: userId, ...onOthers },
           _count: { _all: true }
         })
+        const handovers = await transaction.botHandover.findMany({
+          where: { OR: [{ fromUserId: userId }, { toUserId: userId }] },
+          select: { botId: true, at: true, keeps: true, fromUserId: true },
+          orderBy: [{ at: 'asc' }, { id: 'asc' }]
+        })
         const madeOnOthers = [...new Set([...versionsOnOthers, ...runsOnOthers].map(({ botId }) => botId))].sort()
         const { limitOverride } = user
 
@@ -260,6 +265,14 @@ export class PrismaDataExportReader implements DataExportReader {
               botId,
               versionsSaved: versionsOnOthers.find((each) => each.botId === botId)?._count._all ?? 0,
               runsStarted: runsOnOthers.find((each) => each.botId === botId)?._count._all ?? 0
+            }))
+          }),
+          ...(handovers.length > 0 && {
+            botHandovers: handovers.map(({ botId, at, keeps, fromUserId }) => ({
+              botId,
+              at: iso(at),
+              role: fromUserId === userId ? ('former_owner' as const) : ('new_owner' as const),
+              formerOwnerStayedAs: keeps === 'editor' || keeps === 'viewer' ? keeps : 'none'
             }))
           }),
           ...(user.setupMarks.length > 0 && {

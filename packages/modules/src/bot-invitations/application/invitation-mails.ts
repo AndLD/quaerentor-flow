@@ -1,6 +1,7 @@
 import { type BotInvitationJob } from '@quaerentor/contracts'
 import { describeError, type EmailSender, type Logger, NOTIFICATION_KIND, type Notifier } from '@quaerentor/kernel'
 import { type EmailLog, emailLanguageOf, SERVICE_NAME, titleOf } from '../../notifications/index.js'
+import { BOT_ACCESS } from '../../bot-access/index.js'
 import { INVITATION_WORDS } from './invitation-words.js'
 import { ownerLabelOf } from './bot-invitations.js'
 import type { InvitationLinks } from './invitation-links.js'
@@ -65,12 +66,18 @@ export class InvitationMails {
     }
     const language = emailLanguageOf(account?.language ?? invitation.ownerLanguage)
     const words = INVITATION_WORDS[language]
-    const title = titleOf(NOTIFICATION_KIND.BotInvitation, language)
+    const handover = invitation.access === BOT_ACCESS.Owner
+    const title = handover ? words.handsTitle : titleOf(NOTIFICATION_KIND.BotInvitation, language)
     const url = this.links.urlOf(this.links.tokenOf(invitationId), language)
     const colon = language === 'fr' ? '\u202f:' : ':'
     const lines = [
       { text: title, strong: true },
-      { text: words.invites(owner, plainName(invitation.botName), invitation.access) },
+      {
+        text: handover
+          ? words.hands(owner, plainName(invitation.botName))
+          : words.invites(owner, plainName(invitation.botName), invitation.access)
+      },
+      ...(handover ? [{ text: words.handsKeeps }] : []),
       { text: words.days },
       { text: words.account },
       { text: words.ignore }

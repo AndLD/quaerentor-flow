@@ -31,6 +31,10 @@ export interface StoredReview extends ReviewRules {
 export interface StoredRun {
   readonly id: string
   readonly botId: string
+  /**
+   * The bot's user now: whom a run's notices go to, and whose bot the run's lookups name. A bot that was handed over keeps its old runs counted to the
+   * user who made them (the store's column), while this is the new owner (task 22.6).
+   */
   readonly userId: string
   readonly botVersion: number
   /** The runner group the run started in: its stages' jobs go to that group's queues. */

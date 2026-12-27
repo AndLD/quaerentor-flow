@@ -1,5 +1,5 @@
 import { USER_ACCESS } from '../../accounts/index.js'
-import { GUEST_ACCESS, type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
+import { BOT_ACCESS, GUEST_ACCESS, type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
 import { type Database, userIdsOfEmail } from '../../database/index.js'
 import {
   ACCEPTED,
@@ -11,6 +11,8 @@ import {
   type InvitationView,
   type InvitedAccount,
   type OwnedGuest,
+  invitationAccessOf,
+  keepsOf,
   REPLACED,
   type Replaced,
   type SharedBotRow,
@@ -28,6 +30,7 @@ const storedOf = (row: {
   invitedBy: string
   email: string
   access: string
+  keeps: string | null
   createdAt: Date
   expiresAt: Date
   pausedAt: Date | null
@@ -36,7 +39,8 @@ const storedOf = (row: {
   botId: row.botId,
   invitedBy: row.invitedBy,
   email: row.email,
-  access: guestAccessOf(row.access),
+  access: invitationAccessOf(row.access),
+  keeps: keepsOf(row.keeps),
   createdAt: row.createdAt,
   expiresAt: row.expiresAt,
   pausedAt: row.pausedAt
@@ -132,15 +136,22 @@ export class PrismaInvitationStore implements InvitationStore {
           where: {
             botId: invitation.botId,
             email: { not: invitation.email },
+            // An offer to hand the bot over is no guest: it takes no room
+            access: { not: BOT_ACCESS.Owner },
             createdAt: { gt: room.seenAfter }
           }
         })
       ])
-      if (guests + waiting >= room.people) return REPLACED.NoRoom
+      const handover = invitation.access === BOT_ACCESS.Owner
+      if (!handover && guests + waiting >= room.people) return REPLACED.NoRoom
       const sent = await transaction.botInvitationSend.count({
         where: { userId: invitation.invitedBy, at: { gte: since } }
       })
       if (sent >= limit) return REPLACED.DayUsed
+      // One offer to hand the bot over waits at a time: a new one takes the place of the one before, to whatever address
+      if (handover) {
+        await transaction.botInvitation.deleteMany({ where: { botId: invitation.botId, access: BOT_ACCESS.Owner } })
+      }
       await transaction.botInvitation.deleteMany({ where: { botId: invitation.botId, email: invitation.email } })
       await transaction.botInvitation.create({ data: invitation })
       await transaction.botInvitationSend.create({
@@ -187,7 +198,12 @@ export class PrismaInvitationStore implements InvitationStore {
     await this.database.botInvitation.updateMany({ where: { id }, data: { expiresAt, pausedAt: null } })
   }
 
-  accept(invitation: StoredInvitation, userId: string, at: Date, guests: number): Promise<Accepted> {
+  accept(
+    invitation: StoredInvitation & { readonly access: GuestAccess },
+    userId: string,
+    at: Date,
+    guests: number
+  ): Promise<Accepted> {
     return this.database.$transaction(async (transaction) => {
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-room:${invitation.botId}`}))`
       // A guest whose access holds takes no more room; one whose access rests, or a new one, needs it
@@ -208,7 +224,7 @@ export class PrismaInvitationStore implements InvitationStore {
         create: {
           botId: invitation.botId,
           userId,
-          access: invitation.access satisfies GuestAccess,
+          access: invitation.access,
           grantedBy: invitation.invitedBy,
           createdAt: at,
           updatedAt: at
@@ -273,7 +289,8 @@ export class PrismaInvitationStore implements InvitationStore {
       select: {
         version: true,
         user: { select: { name: true, email: true } },
-        _count: { select: { guests: true } }
+        // The people the bot is shared with now: a guest whose access rests sees nothing of it
+        _count: { select: { guests: { where: { restsSince: null } } } }
       }
     })
     if (bot === null) return null
@@ -303,6 +320,8 @@ export class PrismaInvitationStore implements InvitationStore {
     const rows = await this.database.botGuest.findMany({
       where: {
         userId,
+        // A guest whose access rests has none: the bot is not listed, as its page says there is no such bot
+        restsSince: null,
         bot: { deletedAt: null, user: { access: USER_ACCESS.Active, deletion: null } }
       },
       include: {
@@ -336,7 +355,7 @@ export class PrismaInvitationStore implements InvitationStore {
   async guestCounts(ownerId: string): Promise<ReadonlyMap<string, number>> {
     const grouped = await this.database.botGuest.groupBy({
       by: ['botId'],
-      where: { bot: { userId: ownerId, deletedAt: null } },
+      where: { restsSince: null, bot: { userId: ownerId, deletedAt: null } },
       _count: { _all: true }
     })
     return new Map(grouped.map(({ botId, _count }) => [botId, _count._all]))
@@ -446,7 +465,7 @@ export class PrismaInvitationStore implements InvitationStore {
       botName: row.name,
       invitedBy: row.invited_by,
       email: row.email,
-      access: guestAccessOf(row.access)
+      access: invitationAccessOf(row.access)
     }))
   }
 

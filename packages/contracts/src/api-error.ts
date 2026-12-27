@@ -235,6 +235,10 @@ export const API_ERROR_CODE = {
   InvitationOwnAddress: 'invitation_own_address',
   /** The invitation is for another account: the address that it is for, masked, is in `address` (task 22.3). */
   InvitationOtherAccount: 'invitation_other_account',
+  /** The bot cannot be handed over now: a run of it, a resend or a clearing of its posts works (task 22.6). */
+  HandoverBusy: 'handover_busy',
+  /** The bot does not fit the new owner's plan: the limits it passes are in `limits` (task 22.6). */
+  HandoverDoesNotFit: 'handover_does_not_fit',
   Internal: 'internal'
 } as const
 
@@ -246,7 +250,9 @@ export const apiErrorSchema = z.object({
   message: z.string(),
   issues: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
   /** An address, masked, that the error names (an invitation for another account). */
-  address: z.string().optional()
+  address: z.string().optional(),
+  /** The limits of the new owner's plan that a bot passes (a handover that does not fit), by their names. */
+  limits: z.array(z.string()).optional()
 })
 
 export type ApiError = z.infer<typeof apiErrorSchema>

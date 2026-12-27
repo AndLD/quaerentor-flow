@@ -30,6 +30,9 @@ const WIL = '00000000-0000-4000-8000-0000000000d0'
 const BOT = '00000000-0000-4000-8000-0000000000b1'
 const SITE = 'https://flow.test'
 
+/** The accepting of the offer of a bot is tested in `bot-handover.test.ts`: these tests offer no bot. */
+const NO_HANDOVER = { accept: () => Promise.reject(new Error('no bot is handed over here')) }
+
 const silent: Logger = { debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }
 
 const bot: StoredBot = {
@@ -138,7 +141,8 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       clock,
       () => sender.delivers,
       randomUUID,
-      silent
+      silent,
+      NO_HANDOVER
     )
     mails = new InvitationMails(store, links, notifier, sender, createEmailLog(database, clock), silent)
     room = new GuestRoom(store, limits, notifier, clock, silent)
@@ -200,7 +204,8 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
         clock,
         () => emailsGoOut,
         randomUUID,
-        silent
+        silent,
+        NO_HANDOVER
       )
 
       const withAccount = await watching.invite(owner, BOT, { email: 'bea@example.com', access: 'editor' })
@@ -656,7 +661,8 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
         clock,
         () => emailsGoOut,
         randomUUID,
-        silent
+        silent,
+        NO_HANDOVER
       )
 
     it('opens nothing for an account that is not there, or for an owner whom the person refused', async () => {
@@ -679,7 +685,9 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       expect(await racing({ remove: () => Promise.resolve(false) }).decline(BEA, id, true)).toBe(false)
       expect(await database.botInvitationRefusal.count()).toBe(0)
       const [waiting] = await store.ofBot(BOT, START)
-      expect(await store.accept({ ...(waiting as StoredInvitation), id: randomUUID() }, BEA, START, 10)).toBe('ended')
+      expect(
+        await store.accept({ ...(waiting as StoredInvitation), access: 'viewer', id: randomUUID() }, BEA, START, 10)
+      ).toBe('ended')
       await guests.grant(BOT, CAL, GUEST_ACCESS.Viewer, ANN)
       expect(await racing({ setGuestAccess: () => Promise.resolve(false) }).changeAccess(BOT, CAL, 'editor')).toBe(
         false

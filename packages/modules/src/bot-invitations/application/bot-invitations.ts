@@ -1,4 +1,5 @@
 import {
+  type HandoverKeeps,
   VERSION_AUTHOR,
   botInvitationEmailQueue,
   botInvitationJobId,
@@ -17,11 +18,13 @@ import {
 import { USER_ACCESS } from '../../accounts/index.js'
 import { BOT_ACCESS, type BotAccess, type BotHolding, type GuestAccess } from '../../bot-access/index.js'
 import type { BotGuests } from '../../bots/index.js'
+import { type BotHandover, HANDOVER_REFUSAL } from './bot-handover.js'
 import type { UserLimits } from '../../plans/index.js'
 import type { InvitationLinks } from './invitation-links.js'
 import {
   ACCEPTED,
   type GuestRow,
+  type InvitationAccess,
   type InvitationStore,
   type InvitationView,
   type InvitedAccount,
@@ -55,6 +58,11 @@ export type InviteRefusal = (typeof INVITE_REFUSAL)[keyof typeof INVITE_REFUSAL]
 
 /** Why an invitation is not accepted: the bot has no room for another guest (it stays, and nothing is told to the owner, who must not learn that the address has an account). */
 export const ACCEPT_REFUSAL = { NoRoom: 'no-room' } as const
+
+/** Why the offer of a bot is not accepted (task 22.6): a run, a resend or a clearing of it works, or it does not fit the new owner's plan, with what does not. */
+export type HandoverRefusal =
+  | { readonly refused: typeof HANDOVER_REFUSAL.Busy }
+  | { readonly refused: typeof HANDOVER_REFUSAL.DoesNotFit; readonly limits: readonly string[] }
 
 /** Why an invitation is not opened for a user: it does not exist for them (the same answer for each reason), or it is for another account. */
 export const OPENING = { NotFound: 'not-found', OtherAccount: 'other-account' } as const
@@ -91,7 +99,9 @@ export class BotInvitations {
     /** Whether the service sends emails at all (it sends none before 16.7). */
     private readonly emailsGoOut: () => boolean,
     private readonly newId: () => string,
-    private readonly log: Logger
+    private readonly log: Logger,
+    /** What the accepting of the offer of a bot does (task 22.6). */
+    private readonly handover: Pick<BotHandover, 'accept'>
   ) {}
 
   /** Whether the service sends emails at all: the same for every address. */
@@ -100,10 +110,33 @@ export class BotInvitations {
   }
 
   /** Invites an address to a bot: a second invitation to the address takes the place of the first, and its link stops working. */
-  async invite(
+  invite(
     owner: Pick<BotHolding, 'id'>,
     botId: string,
     { email, access }: { readonly email: string; readonly access: GuestAccess }
+  ): Promise<InviteRefusal | StoredInvitation> {
+    return this.offer(owner, botId, email, access, null)
+  }
+
+  /**
+   * Offers the bot itself to an address (task 22.6): an invitation whose access is `owner`, with what the owner stays as. It is made, answered and ended as an
+   * invitation is: the same answer for an address with an account and one without, fourteen days, taken back at any time. It takes no room of the guests, and
+   * a new offer takes the place of the one that waits, whatever its address.
+   */
+  handOver(
+    owner: Pick<BotHolding, 'id'>,
+    botId: string,
+    { email, keeps }: { readonly email: string; readonly keeps: HandoverKeeps }
+  ): Promise<InviteRefusal | StoredInvitation> {
+    return this.offer(owner, botId, email, BOT_ACCESS.Owner, keeps)
+  }
+
+  private async offer(
+    owner: Pick<BotHolding, 'id'>,
+    botId: string,
+    email: string,
+    access: InvitationAccess,
+    keeps: HandoverKeeps | null
   ): Promise<InviteRefusal | StoredInvitation> {
     const address = email.trim().toLowerCase()
     const now = this.clock.now()
@@ -114,6 +147,7 @@ export class BotInvitations {
       invitedBy: owner.id,
       email: address,
       access,
+      keeps,
       createdAt: now,
       expiresAt: new Date(now.getTime() + INVITATION_DAYS * DAY_MS),
       pausedAt: null
@@ -297,16 +331,35 @@ export class BotInvitations {
   async accept(
     userId: string,
     invitationId: string
-  ): Promise<{ botId: string; access: GuestAccess } | typeof ACCEPT_REFUSAL.NoRoom | null> {
+  ): Promise<{ botId: string; access: InvitationAccess } | typeof ACCEPT_REFUSAL.NoRoom | HandoverRefusal | null> {
     const answering = await this.forAnswer(userId, invitationId)
     if (answering === null) return null
     const { invitation, account } = answering
+    if (invitation.access === BOT_ACCESS.Owner) return this.acceptBot(invitation, account)
     const { guestsPerBot } = await this.limits.limitsOf(invitation.invitedBy)
-    const accepted = await this.store.accept(invitation, userId, this.clock.now(), guestsPerBot)
+    const accepted = await this.store.accept(
+      { ...invitation, access: invitation.access },
+      userId,
+      this.clock.now(),
+      guestsPerBot
+    )
     if (accepted === ACCEPTED.NoRoom) return ACCEPT_REFUSAL.NoRoom
     if (accepted !== ACCEPTED.Accepted) return null
     await this.tellOwner(invitation, account, 'accepted')
     return { botId: invitation.botId, access: invitation.access }
+  }
+
+  // The offer of the bot itself: it is the account's now, or the person is told why it is not, and the offer waits (the owner is told nothing of a refusal)
+  private async acceptBot(
+    invitation: InvitationView,
+    account: InvitedAccount
+  ): Promise<{ botId: string; access: InvitationAccess } | HandoverRefusal | null> {
+    const handed = await this.handover.accept(invitation, account.id, { newOwner: labelOf(account) })
+    if (handed.kind === 'ended') return null
+    if (handed.kind === 'done') return { botId: handed.botId, access: BOT_ACCESS.Owner }
+    return handed.kind === HANDOVER_REFUSAL.Busy
+      ? { refused: HANDOVER_REFUSAL.Busy }
+      : { refused: HANDOVER_REFUSAL.DoesNotFit, limits: handed.limits }
   }
 
   /** Declines an invitation, and may refuse the owner's invitations from now on; the owner is told that it was declined, and nothing more. */

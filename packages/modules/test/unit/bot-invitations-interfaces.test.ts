@@ -39,6 +39,7 @@ const stored: StoredInvitation = {
   invitedBy: ANN,
   email: 'bea@example.com',
   access: 'viewer',
+  keeps: null,
   createdAt: at,
   expiresAt: new Date(at.getTime() + 14 * 86_400_000),
   pausedAt: null
@@ -99,6 +100,7 @@ const service = () => ({
           version: 2,
           updatedAt: at,
           access: 'viewer',
+          keeps: null,
           ownerName: 'Ann',
           ownerEmail: null,
           ownerLabel: 'Ann'

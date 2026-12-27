@@ -13,6 +13,26 @@ export const GUEST_ACCESS_LEVEL = { Viewer: 'viewer', Editor: 'editor' } as cons
 export const guestAccessLevelSchema = z.enum(GUEST_ACCESS_LEVEL)
 export type GuestAccessLevel = z.infer<typeof guestAccessLevelSchema>
 
+/**
+ * What an invitation gives: the access of a guest, or the bot itself (task 22.6: the offer to hand a bot over is an invitation whose access is `owner`, which
+ * the owner makes with the address and what they themselves stay as).
+ */
+export const INVITATION_ACCESS = { ...GUEST_ACCESS_LEVEL, Owner: 'owner' } as const
+export const invitationAccessSchema = z.enum(INVITATION_ACCESS)
+export type InvitationAccess = z.infer<typeof invitationAccessSchema>
+
+/** What the owner stays as after a handover: an editor, a viewer, or not at all (task 22.6). */
+export const HANDOVER_KEEPS = { Editor: 'editor', Viewer: 'viewer', None: 'none' } as const
+export const handoverKeepsSchema = z.enum(HANDOVER_KEEPS)
+export type HandoverKeeps = z.infer<typeof handoverKeepsSchema>
+
+/** What an owner gives to hand a bot over: the address, and what they stay as. No text is taken. */
+export const handBotOverSchema = z.object({
+  email: z.string().trim().max(254).pipe(z.email()),
+  keeps: handoverKeepsSchema
+})
+export type HandBotOver = z.infer<typeof handBotOverSchema>
+
 /** What an owner gives: an email and an access. No text is taken, so none goes into the email. */
 export const inviteGuestSchema = z.object({
   email: z.string().trim().max(254).pipe(z.email()),
@@ -24,7 +44,9 @@ export type InviteGuest = z.infer<typeof inviteGuestSchema>
 export const botInvitationSchema = z.object({
   id: z.uuid(),
   email: z.string(),
-  access: guestAccessLevelSchema,
+  access: invitationAccessSchema,
+  /** For an offer to hand the bot over: what the owner stays as. */
+  keeps: handoverKeepsSchema.optional(),
   createdAt: z.iso.datetime(),
   expiresAt: z.iso.datetime()
 })
@@ -73,7 +95,9 @@ export const myInvitationSchema = z.object({
   id: z.uuid(),
   botName: z.string(),
   ownerName: z.string(),
-  access: guestAccessLevelSchema,
+  access: invitationAccessSchema,
+  /** For an offer of the bot itself: what its owner stays as. */
+  keeps: handoverKeepsSchema.optional(),
   createdAt: z.iso.datetime(),
   expiresAt: z.iso.datetime()
 })
@@ -113,7 +137,7 @@ export const sharedBotSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   state: z.enum(['active', 'paused']),
-  pauseReason: z.enum(['user', 'failures', 'blocked', 'no_chat']).optional(),
+  pauseReason: z.enum(['user', 'failures', 'blocked', 'no_chat', 'handover']).optional(),
   version: z.number().int(),
   updatedAt: z.iso.datetime(),
   access: guestAccessLevelSchema,
@@ -137,7 +161,7 @@ export const declineInvitationSchema = z.object({ refuseOwner: z.boolean().optio
 export type DeclineInvitation = z.infer<typeof declineInvitationSchema>
 
 /** What an accepted invitation opened: the bot, and the access. */
-export const acceptedInvitationSchema = z.object({ botId: z.uuid(), access: guestAccessLevelSchema })
+export const acceptedInvitationSchema = z.object({ botId: z.uuid(), access: invitationAccessSchema })
 export type AcceptedInvitation = z.infer<typeof acceptedInvitationSchema>
 
 /**

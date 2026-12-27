@@ -302,6 +302,20 @@ export const dataExportSchema = earlierExportSchema.extend({
   /** What the user made on the bots of others: how many versions they saved and how many runs they started, by bot; the bots they have no access to now too. */
   madeOnOthersBots: z
     .array(z.object({ botId: z.uuid(), versionsSaved: z.number().int(), runsStarted: z.number().int() }))
+    .optional(),
+  /**
+   * The bots the user handed over or was handed (task 22.6): the bot's id, when, which of the two the user was, and what the former owner stayed as. No name or
+   * address of the other person, and no name of a bot that is no longer the user's.
+   */
+  botHandovers: z
+    .array(
+      z.object({
+        botId: z.uuid(),
+        at: z.iso.datetime(),
+        role: z.enum(['former_owner', 'new_owner']),
+        formerOwnerStayedAs: z.enum(['editor', 'viewer', 'none'])
+      })
+    )
     .optional()
 })
 

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ConflictException,
   ForbiddenException,
   Get,
   HttpCode,
@@ -29,6 +30,7 @@ import {
   OPENING,
   ownerLabelOf
 } from '../application/bot-invitations.js'
+import { HANDOVER_REFUSAL } from '../application/bot-handover.js'
 import type { InvitationView } from '../application/invitation-store.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -48,7 +50,7 @@ function idOf(value: string): string {
   return value
 }
 
-const PAUSE_REASONS = ['user', 'failures', 'blocked', 'no_chat'] as const
+const PAUSE_REASONS = ['user', 'failures', 'blocked', 'no_chat', 'handover'] as const
 
 /** A stored reason that the cabinet's list knows. */
 const pauseReasonOf = (reason: string): (typeof PAUSE_REASONS)[number] =>
@@ -59,6 +61,7 @@ const answerOf = (invitation: InvitationView): MyInvitation => ({
   botName: invitation.botName,
   ownerName: ownerLabelOf(invitation),
   access: invitation.access,
+  ...(invitation.keeps !== null && { keeps: invitation.keeps }),
   createdAt: invitation.createdAt.toISOString(),
   expiresAt: invitation.expiresAt.toISOString()
 })
@@ -125,6 +128,20 @@ export class InvitationsController {
   ): Answer<AcceptedInvitation> {
     return this.invitations.accept(user.id, idOf(invitationId)).then((accepted) => {
       if (accepted === null) throw new NotFoundException('No such invitation')
+      // The offer of a bot waits when the bot cannot be handed over now; the person is told why, and the owner is not
+      if (typeof accepted === 'object' && 'refused' in accepted) {
+        if (accepted.refused === HANDOVER_REFUSAL.Busy) {
+          throw new ConflictException({
+            code: API_ERROR_CODE.HandoverBusy,
+            message: 'A run, a resend or a clearing of the bot works: try again when it is done'
+          })
+        }
+        throw new UnprocessableEntityException({
+          code: API_ERROR_CODE.HandoverDoesNotFit,
+          message: 'The bot does not fit your plan',
+          limits: accepted.limits
+        })
+      }
       // The person is told that the bot has no room for another guest; the owner is not, which would show that the address has an account
       if (accepted === ACCEPT_REFUSAL.NoRoom) {
         throw new UnprocessableEntityException({

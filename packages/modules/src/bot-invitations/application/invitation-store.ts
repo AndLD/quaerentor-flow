@@ -1,4 +1,16 @@
-import type { GuestAccess } from '../../bot-access/index.js'
+import type { HandoverKeeps } from '@quaerentor/contracts'
+import { BOT_ACCESS, type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
+
+/** What an invitation gives: the access of a guest, or the bot itself (the offer to hand a bot over, task 22.6). */
+export type InvitationAccess = GuestAccess | typeof BOT_ACCESS.Owner
+
+/** The access of a stored invitation: the bot itself, or the guest's. */
+export const invitationAccessOf = (stored: string): InvitationAccess =>
+  stored === BOT_ACCESS.Owner ? BOT_ACCESS.Owner : guestAccessOf(stored)
+
+/** What the owner stays as after a handover, as it is stored; none for anything that is not one of the three (the lesser). */
+export const keepsOf = (stored: string | null): HandoverKeeps | null =>
+  stored === 'editor' || stored === 'viewer' || stored === 'none' ? stored : stored === null ? null : 'none'
 
 /** An invitation as it is kept: the address in lower case, and the clock, which stops while the invited account waits for an admin. */
 export interface StoredInvitation {
@@ -6,7 +18,9 @@ export interface StoredInvitation {
   readonly botId: string
   readonly invitedBy: string
   readonly email: string
-  readonly access: GuestAccess
+  readonly access: InvitationAccess
+  /** For the offer to hand the bot over: what the owner stays as; none for an invitation to a guest. */
+  readonly keeps: HandoverKeeps | null
   readonly createdAt: Date
   readonly expiresAt: Date
   readonly pausedAt: Date | null
@@ -51,7 +65,7 @@ export interface ExpiredInvitation {
   readonly botName: string
   readonly invitedBy: string
   readonly email: string
-  readonly access: GuestAccess
+  readonly access: InvitationAccess
 }
 
 /** How the making of an invitation ended: made, or why not. */

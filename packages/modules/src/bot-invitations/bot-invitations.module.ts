@@ -2,16 +2,18 @@ import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
 import type { Clock, EmailSender, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, IDENTITY, type Identity } from '../accounts/index.js'
-import { BOT_GUESTS, type BotGuests, BotsModule } from '../bots/index.js'
+import { BOT_GUESTS, BOTS, type BotGuests, type Bots, BotsModule } from '../bots/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { createEmailLog, EMAIL_SENDER, EMAIL_SITE_URL } from '../notifications/index.js'
+import { BOT_HANDOVER, BotHandover } from './application/bot-handover.js'
 import { BOT_INVITATIONS, BotInvitations } from './application/bot-invitations.js'
 import { GUEST_ROOM, GuestRoom } from './application/guest-room.js'
 import { INVITATION_LINKS, InvitationLinks } from './application/invitation-links.js'
 import { INVITATION_MAILS, InvitationMails } from './application/invitation-mails.js'
 import { INVITATION_UPKEEP, InvitationUpkeep } from './application/invitation-upkeep.js'
+import { PrismaHandoverStore } from './infrastructure/prisma-handover-store.js'
 import { PrismaInvitationStore } from './infrastructure/prisma-invitation-store.js'
 import { BotInvitationsController, BotLeaveController } from './interfaces/bot-invitations.controller.js'
 import { InvitationMailsConsumer } from './interfaces/invitation-mails.consumer.js'
@@ -41,7 +43,8 @@ const linksProvider = {
         queue: JobQueue,
         clock: Clock,
         sender: EmailSender,
-        log: Logger
+        log: Logger,
+        handover: BotHandover
       ): BotInvitations =>
         new BotInvitations(
           new PrismaInvitationStore(database),
@@ -53,9 +56,35 @@ const linksProvider = {
           clock,
           () => sender.delivers,
           randomUUID,
-          log
+          log,
+          handover
         ),
-      inject: [DATABASE, BOT_GUESTS, USER_LIMITS, INVITATION_LINKS, NOTIFIER, JOB_QUEUE, CLOCK, EMAIL_SENDER, LOGGER]
+      inject: [
+        DATABASE,
+        BOT_GUESTS,
+        USER_LIMITS,
+        INVITATION_LINKS,
+        NOTIFIER,
+        JOB_QUEUE,
+        CLOCK,
+        EMAIL_SENDER,
+        LOGGER,
+        BOT_HANDOVER
+      ]
+    },
+    {
+      provide: BOT_HANDOVER,
+      useFactory: (
+        database: Database,
+        limits: UserLimits,
+        rooms: GuestRoom,
+        bots: Bots,
+        notifier: Notifier,
+        clock: Clock,
+        log: Logger
+      ): BotHandover =>
+        new BotHandover(new PrismaHandoverStore(database), limits, rooms, bots, notifier, clock, randomUUID, log),
+      inject: [DATABASE, USER_LIMITS, GUEST_ROOM, BOTS, NOTIFIER, CLOCK, LOGGER]
     },
     {
       provide: INVITATION_MAILS,

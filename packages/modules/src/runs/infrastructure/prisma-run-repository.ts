@@ -97,6 +97,8 @@ interface RunRow {
   readonly windowTo: Date | null
   readonly stages: unknown
   readonly review?: ReviewRow | null
+  /** The bot's user now, who may be another than the one the run was counted to: the bot was handed over since (task 22.6). */
+  readonly bot?: { readonly userId: string }
   readonly createdAt: Date
   readonly updatedAt: Date
 }
@@ -116,8 +118,8 @@ interface ReviewRow {
   readonly decidedAt: Date | null
 }
 
-/** The relation every read of a run takes with it. */
-const WITH_REVIEW = { review: true } as const
+/** The relations every read of a run takes with it: its review, and the bot's user now (task 22.6). */
+const WITH_REVIEW = { review: true, bot: { select: { userId: true } } } as const
 
 function reviewOf(row: ReviewRow): StoredReview {
   return {
@@ -170,7 +172,8 @@ function storedRunOf(row: RunRow): StoredRun {
   return {
     id: row.id,
     botId: row.botId,
-    userId: row.userId,
+    // Whose the run is to those it tells and those who look for the bot by it: the bot's user now, not the one the run was counted to, which the column keeps (task 22.6)
+    userId: row.bot?.userId ?? row.userId,
     botVersion: row.botVersion,
     runnerGroup: row.runnerGroup,
     // Only this repository writes the column, from the typed constants

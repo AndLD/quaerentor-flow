@@ -42,8 +42,12 @@ export class PrismaErasureStore implements ErasureStore {
       await transaction.writtenPost.deleteMany({ where: ofBots })
       await transaction.runFixedItem.deleteMany({ where: ofBots })
       await transaction.item.deleteMany({ where: ofBots })
-      // The candidates of a run go with it
-      await transaction.run.deleteMany({ where: { userId } })
+      // The runs of the user's bots go with them, whoever the runs were counted to: a bot that was handed to them has runs counted to its former owners (task 22.6)
+      await transaction.run.deleteMany({ where: ofBots })
+      // The runs the user made on bots that are not theirs now (bots they handed over) stay with those bots, counted to the bot's owner, since the user's row goes
+      await transaction.$executeRaw`
+        update runs set user_id = bots.user_id from bots
+        where bots.id = runs.bot_id and runs.user_id = ${userId}::uuid and bots.user_id <> ${userId}::uuid`
       await transaction.libraryUse.deleteMany({ where: ofBots })
       await transaction.libraryEntry.deleteMany({ where: { addedBy: userId, visibility: LIBRARY_VISIBILITY.Private } })
       // What the user shared stays with the library, with no one's name
