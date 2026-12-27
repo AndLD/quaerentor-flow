@@ -110,7 +110,10 @@ describe('the migrations', () => {
       "export default { schema: 'prisma/schema', migrations: { path: 'prisma/migrations' }, datasource: { url: process.env['DIRECT_DATABASE_URL'] } }\n"
     )
     const name = '20270102020000_bot_version_sources'
+    // The migration of the guests (22.1) names the author of a version, which the one under test adds: it waits for it
+    const later = '20270103090000_bot_guests'
     rmSync(join(copy, 'prisma/migrations', name), { recursive: true })
+    rmSync(join(copy, 'prisma/migrations', later), { recursive: true })
     await migrateDatabase(test.url, copy)
     const database = createDatabase(test.url)
     const user = '00000000-0000-4000-8000-00000000000a'
@@ -163,9 +166,11 @@ describe('the migrations', () => {
       data: { id: randomUUID(), botId: bot, status: 'public', number: 1, madeAt: at, botVersion: 2, fingerprint: 'old' }
     })
 
-    cpSync(join(packageDirectory, 'prisma/migrations', name), join(copy, 'prisma/migrations', name), {
-      recursive: true
-    })
+    for (const folder of [name, later]) {
+      cpSync(join(packageDirectory, 'prisma/migrations', folder), join(copy, 'prisma/migrations', folder), {
+        recursive: true
+      })
+    }
     await migrateDatabase(test.url, copy)
 
     const versions = await database.botVersion.findMany({ where: { botId: bot }, orderBy: { version: 'asc' } })
@@ -192,6 +197,73 @@ describe('the migrations', () => {
       expected?.fingerprint
     )
     expect(expected?.fingerprint).toMatch(/^[0-9a-f]{32}$/)
+    await database.$disconnect()
+    await test.drop()
+    rmSync(copy, { recursive: true, force: true })
+  })
+
+  it('names the owner as the author of each version of a user and of each run started by hand, which no guest could make before (22.1)', async () => {
+    const test = await createTestDatabase('bot_guests_backfill')
+    const copy = mkdtempSync(join(tmpdir(), 'migrations-'))
+    cpSync(join(packageDirectory, 'prisma'), join(copy, 'prisma'), { recursive: true })
+    writeFileSync(
+      join(copy, 'prisma.config.ts'),
+      "export default { schema: 'prisma/schema', migrations: { path: 'prisma/migrations' }, datasource: { url: process.env['DIRECT_DATABASE_URL'] } }\n"
+    )
+    const name = '20270103090000_bot_guests'
+    rmSync(join(copy, 'prisma/migrations', name), { recursive: true })
+    await migrateDatabase(test.url, copy)
+    const database = createDatabase(test.url)
+    const owner = '00000000-0000-4000-8000-00000000000a'
+    const bot = '00000000-0000-4000-8000-0000000000b1'
+    const at = new Date('2026-12-25T10:00:00Z')
+    await database.user.create({ data: { id: owner, language: 'uk', timeZone: 'Europe/Kyiv', createdAt: at } })
+    await database.bot.create({
+      data: { id: bot, userId: owner, name: 'News', state: 'active', version: 3, createdAt: at, updatedAt: at }
+    })
+    for (const [version, author] of [
+      [1, 'user'],
+      [2, 'service'],
+      [3, 'admin']
+    ] as const) {
+      await database.$executeRaw`insert into bot_versions (bot_id, version, configuration, created_at, author)
+        values (${bot}::uuid, ${version}, '{}'::jsonb, ${at}, ${author})`
+    }
+    const runs = [
+      ['manual', false],
+      ['preview', false],
+      ['test', false],
+      ['channel_test', false],
+      ['scheduled', false],
+      ['manual', true]
+    ] as const
+    for (const [index, [trigger, byAdmin]] of runs.entries()) {
+      await database.$executeRaw`insert into runs (id, bot_id, user_id, bot_version, trigger, by_admin, state, stages, created_at, updated_at)
+        values (${randomUUID()}::uuid, ${bot}::uuid, ${owner}::uuid, 1, ${trigger}, ${byAdmin}, 'published', '{}'::jsonb, ${new Date(at.getTime() + index)}, ${at})`
+    }
+
+    cpSync(join(packageDirectory, 'prisma/migrations', name), join(copy, 'prisma/migrations', name), {
+      recursive: true
+    })
+    await migrateDatabase(test.url, copy)
+
+    const versions = await database.$queryRaw<{ version: number; author_user_id: string | null }[]>`
+      select version, author_user_id from bot_versions where bot_id = ${bot}::uuid order by version`
+    const started = await database.$queryRaw<{ trigger: string; by_admin: boolean; started_by: string | null }[]>`
+      select trigger, by_admin, started_by from runs where bot_id = ${bot}::uuid order by created_at`
+    expect(versions).toEqual([
+      { version: 1, author_user_id: owner },
+      { version: 2, author_user_id: null },
+      { version: 3, author_user_id: null }
+    ])
+    expect(started).toEqual([
+      { trigger: 'manual', by_admin: false, started_by: owner },
+      { trigger: 'preview', by_admin: false, started_by: owner },
+      { trigger: 'test', by_admin: false, started_by: owner },
+      { trigger: 'channel_test', by_admin: false, started_by: owner },
+      { trigger: 'scheduled', by_admin: false, started_by: null },
+      { trigger: 'manual', by_admin: true, started_by: null }
+    ])
     await database.$disconnect()
     await test.drop()
     rmSync(copy, { recursive: true, force: true })

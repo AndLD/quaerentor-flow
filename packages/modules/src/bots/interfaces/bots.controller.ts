@@ -100,6 +100,13 @@ export const answerOf = (
   updatedAt: updatedAt.toISOString()
 })
 
+/**
+ * The bot as the one who asks may read it: a guest is told which channels have a token, and not the last characters of it, which are the owner's to see
+ * (task 22.1).
+ */
+export const seenBy = (bot: Bot, holder?: Pick<BotOwner, 'botAccess'>): Bot =>
+  holder?.botAccess === undefined ? bot : { ...bot, tokens: bot.tokens.map((token) => ({ ...token, hint: '' })) }
+
 /** What a channel's check refuses a token for, and how it is said to the user. */
 const CHANNEL_REFUSALS: Readonly<
   Record<Exclude<TokenFailure, 'not-found' | 'not-configured' | 'unavailable'>, { code: ApiErrorCode; message: string }>
@@ -241,8 +248,11 @@ export class BotsController {
     @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'discardOf'>
   ) {}
 
-  private botOf(result: Result<StoredBot, BotFailure | LimitBreach>): Bot {
-    return botOf(result, (bot) => this.bots.nextRunOf(bot))
+  private botOf(result: Result<StoredBot, BotFailure | LimitBreach>, holder?: BotOwner): Bot {
+    return seenBy(
+      botOf(result, (bot) => this.bots.nextRunOf(bot)),
+      holder
+    )
   }
 
   @Get()
@@ -259,7 +269,7 @@ export class BotsController {
   @Get(':botId')
   @BotNeeds(BOT_NEED.View)
   read(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.read(owner, botId).then((result) => this.botOf(result))
+    return this.bots.read(owner, botId).then((result) => this.botOf(result, owner))
   }
 
   @Put(':botId')
@@ -269,7 +279,7 @@ export class BotsController {
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(updateBotSchema)) body: UpdateBot
   ): Answer<Bot> {
-    return this.bots.update(owner, botId, body).then((result) => this.botOf(result))
+    return this.bots.update(owner, botId, body).then((result) => this.botOf(result, owner))
   }
 
   @Patch(':botId')
@@ -279,7 +289,7 @@ export class BotsController {
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(botNameSchema)) body: BotName
   ): Answer<Bot> {
-    return this.bots.rename(owner, botId, body.name).then((result) => this.botOf(result))
+    return this.bots.rename(owner, botId, body.name).then((result) => this.botOf(result, owner))
   }
 
   @Post(':botId/duplicate')
@@ -317,14 +327,14 @@ export class BotsController {
   @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   pause(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.pause(owner, botId).then((result) => this.botOf(result))
+    return this.bots.pause(owner, botId).then((result) => this.botOf(result, owner))
   }
 
   @Post(':botId/resume')
   @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   resume(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.resume(owner, botId).then((result) => this.botOf(result))
+    return this.bots.resume(owner, botId).then((result) => this.botOf(result, owner))
   }
 
   @Post(':botId/destinations')

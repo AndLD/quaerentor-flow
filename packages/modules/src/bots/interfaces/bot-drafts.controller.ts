@@ -25,7 +25,7 @@ import { SignedIn } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { BOT_DRAFTS, type BotDrafts, type DraftState } from '../application/bot-drafts.js'
 import { BOTS, type Bots } from '../application/bots.js'
-import { answerOf, botRefusal } from './bots.controller.js'
+import { answerOf, botRefusal, seenBy } from './bots.controller.js'
 
 const draftAnswerOf = ({ live, draft, base }: DraftState): BotDraft => ({
   draft: draft && {
@@ -80,7 +80,7 @@ export class BotDraftsController {
   ): Answer<Bot> {
     return this.drafts.publish(owner, botId, body).then((result) => {
       if (!result.ok) throw botRefusal(result.error)
-      return answerOf(result.value, this.bots.nextRunOf(result.value))
+      return seenBy(answerOf(result.value, this.bots.nextRunOf(result.value)), owner)
     })
   }
 

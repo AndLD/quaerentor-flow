@@ -48,5 +48,5 @@ export {
   type DigestSweep
 } from './application/digest-chats.js'
 export { PrismaDigestBots } from './infrastructure/prisma-digest-bots.js'
-export { isRouteOfBot } from './interfaces/bot-access.guard.js'
+export { BotAccessGuard, isRouteOfBot } from './interfaces/bot-access.guard.js'
 export { BOT_GUESTS, BotGuests } from './application/bot-guests.js'
