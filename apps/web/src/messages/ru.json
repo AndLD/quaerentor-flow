@@ -4326,6 +4326,7 @@
         "tooLong": "Видео длиннее часа."
       },
       "details": "{name}: {seconds} с, {megabytes} МБ",
+      "detailsShaped": "{name}: {seconds} с, {megabytes} МБ, {width}×{height} px",
       "posterTitle": "Постер",
       "frame": "Кадр на {seconds} с",
       "posterOf": "Постер «{name}»",

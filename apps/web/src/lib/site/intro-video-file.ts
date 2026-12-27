@@ -3,8 +3,10 @@ import {
   LONGEST_INTRO_VIDEO_SECONDS,
   SITE_VIDEO_FILE_SPEC,
   siteVideoFileSchema,
+  videoShapeSchema,
   type SiteVideoFile,
-  type SiteVideoFileKind
+  type SiteVideoFileKind,
+  type VideoShape
 } from '@quaerentor/contracts'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 
@@ -44,9 +46,11 @@ export class UploadStopped extends Error {
   }
 }
 
-/** A video the browser has opened: its length, and a way to draw the frame at a second of it. */
+/** A video the browser has opened: its length, its shape, and a way to draw the frame at a second of it. */
 export interface OpenedVideo {
   readonly seconds: number
+  /** Its width and height in pixels, as the player reads them; none for a video whose sides are outside what a shape may be (the figure is wide then). */
+  readonly shape: VideoShape | null
   frameAt(second: number): Promise<Blob>
   close(): void
 }
@@ -168,8 +172,10 @@ export async function openVideo(file: File): Promise<OpenedVideo> {
   }
   const width = Math.min(video.videoWidth, POSTER_WIDTH)
   const height = Math.max(Math.round((video.videoHeight * width) / video.videoWidth), 1)
+  const shape = videoShapeSchema.safeParse({ width: video.videoWidth, height: video.videoHeight })
   return {
     seconds,
+    shape: shape.success ? shape.data : null,
     close,
     async frameAt(second) {
       const seeked = once(video, 'seeked', 'error')

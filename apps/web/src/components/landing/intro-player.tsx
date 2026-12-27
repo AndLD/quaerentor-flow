@@ -2,8 +2,16 @@
 
 import { PlayIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { type JSX, useState } from 'react'
+import { type CSSProperties, type JSX, useState } from 'react'
 import type { LandingVideo } from '@/lib/site/intro-video'
+
+/**
+ * What the figure has on a phone, below the breakpoint `sm` (I-229): the shape of the video, from the first HTML on, so that the page does not move when
+ * the poster comes or the video starts; and at most what the screen shows beneath the page's header, so that the player is whole with its controls, and
+ * narrower than the page where it is tall. From `sm` on it is the wide figure that it always was.
+ */
+const FIGURE_CLASSES =
+  'relative mx-auto w-full overflow-hidden rounded-lg border bg-black max-sm:[aspect-ratio:var(--player-ratio)] max-sm:w-[min(100%,calc((100svh-8rem)*var(--player-ratio)))] sm:aspect-video sm:max-w-2xl'
 
 /**
  * The figure with the intro video (I-166): its poster and a button to play, and nothing of the video is asked for before the press. After it the
@@ -15,7 +23,8 @@ export function IntroPlayer({ video }: { video: LandingVideo }): JSX.Element {
   return (
     <figure
       data-testid="intro-video"
-      className="relative mx-auto aspect-video w-full max-w-2xl overflow-hidden rounded-lg border bg-black"
+      className={FIGURE_CLASSES}
+      style={{ '--player-ratio': video.ratio } as CSSProperties}
     >
       {playing ? (
         <video

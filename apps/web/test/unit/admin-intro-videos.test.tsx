@@ -32,6 +32,7 @@ const video = (changes: Partial<IntroVideo> = {}): IntroVideo => ({
   name: 'Launch',
   video: key('a', 'mp4'),
   seconds: 42,
+  shape: { width: 1080, height: 1920 },
   poster: key('b', 'jpg'),
   subtitles: {},
   languages: ['uk'],
@@ -44,6 +45,7 @@ const list = (...videos: IntroVideo[]): AdminIntroVideos => ({ keeps: true, revi
 
 const opened = {
   seconds: 42,
+  shape: { width: 1080, height: 1920 },
   frameAt: jest.fn(() => Promise.resolve(new Blob(['frame'], { type: 'image/jpeg' }))),
   close: jest.fn()
 }
@@ -78,7 +80,7 @@ describe('the intro video in the admin area (I-166)', () => {
   describe('adding a video', () => {
     const choose = async (form: HTMLElement, video = file('launch.mp4', 'video/mp4')): Promise<void> => {
       fireEvent.change(form.querySelector('[name="video"]') as Element, { target: { files: [video] } })
-      await within(form).findByText(/launch\.mp4: 42 s/)
+      await within(form).findByText(/launch\.mp4: 42 s, .* MB, 1080×1920 px/)
     }
 
     it('opens the file in the browser, uploads the video and the poster, and adds a video with no language', async () => {
@@ -103,11 +105,42 @@ describe('the intro video in the admin area (I-166)', () => {
         {
           method: 'POST',
           path: '/api/admin/site-content/videos',
-          body: { name: 'launch', video: key('c', 'mp4'), seconds: 42, poster: key('d', 'jpg'), subtitles: {} }
+          body: {
+            name: 'launch',
+            video: key('c', 'mp4'),
+            seconds: 42,
+            shape: { width: 1080, height: 1920 },
+            poster: key('d', 'jpg'),
+            subtitles: {}
+          }
         }
       ])
       // It is in the list now, shown in no language
       expect(screen.getByRole('form', { name: 'launch' })).toBeInTheDocument()
+    })
+
+    it('sends no shape for a video whose sides the browser reads outside what a shape may be, and says none (I-229)', async () => {
+      mockOpen.mockResolvedValue({ ...opened, shape: null })
+      mockUpload.mockImplementation((kind: unknown) =>
+        Promise.resolve({ file: { key: kind === 'video' ? key('c', 'mp4') : key('d', 'jpg'), bytes: 1 } })
+      )
+      const asked = stubApi({ 'POST /api/admin/site-content/videos': () => json(list()) })
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = screen.getByRole('form', { name: 'Add a video' })
+
+      fireEvent.change(form.querySelector('[name="video"]') as Element, {
+        target: { files: [file('launch.mp4', 'video/mp4')] }
+      })
+      expect(await within(form).findByText('launch.mp4: 42 s, 0 MB')).toBeInTheDocument()
+      await waitFor(() => {
+        expect(form.querySelector('img')).not.toBeNull()
+      })
+      fireEvent.click(within(form).getByRole('button', { name: 'Upload the video' }))
+
+      await waitFor(() => {
+        expect(asked).toHaveLength(1)
+      })
+      expect(asked[0]?.body).toMatchObject({ shape: null })
     })
 
     it('previews the poster whole on a black ground of the figure’s proportions (I-225)', async () => {
@@ -225,6 +258,7 @@ describe('the intro video in the admin area (I-166)', () => {
         name: 'Launch 2',
         video: first.video,
         seconds: 42,
+        shape: { width: 1080, height: 1920 },
         poster: first.poster,
         subtitles: { ru: key('e', 'vtt') },
         languages: ['uk', 'ru'],
@@ -432,7 +466,29 @@ describe('the intro video in the admin area (I-166)', () => {
       await waitFor(() => {
         expect(asked).toHaveLength(1)
       })
-      expect(asked[0]?.body).toMatchObject({ video: key('f', 'webm'), poster: key('d', 'jpg'), seconds: 42 })
+      expect(asked[0]?.body).toMatchObject({
+        video: key('f', 'webm'),
+        poster: key('d', 'jpg'),
+        seconds: 42,
+        shape: { width: 1080, height: 1920 }
+      })
+    })
+
+    it('says the shape of each video beside its length and size, and none where it is not known (I-229)', () => {
+      renderIn(
+        'en',
+        <IntroVideosEditor
+          initial={list(
+            video({ name: 'Vertical' }),
+            video({ id: '00000000-0000-4000-8000-000000000002', name: 'Unknown', shape: null })
+          )}
+        />
+      )
+
+      expect(
+        within(screen.getByRole('form', { name: 'Vertical' })).getByText(/MP4: 42 s, 5 MB, 1080×1920 px/)
+      ).toBeInTheDocument()
+      expect(within(screen.getByRole('form', { name: 'Unknown' })).getByText('MP4: 42 s, 5 MB')).toBeInTheDocument()
     })
 
     it('shows the kept poster of a video whole, and the one just replaced as well (I-225)', async () => {

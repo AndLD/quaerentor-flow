@@ -20,6 +20,7 @@ import {
 import type { Clock, Logger } from '@quaerentor/kernel'
 import { type ByteRange, type FileStorage, FileStorageUnavailable } from '../../accounts/index.js'
 import { SITE_DOCUMENT, type SiteDocumentRecord, type SiteDocuments } from './site-documents.js'
+import { VideoShapes } from './video-shapes.js'
 
 /** The token of `IntroVideos` among the providers. */
 export const INTRO_VIDEOS = Symbol('IntroVideos')
@@ -133,7 +134,10 @@ function startsAs(type: string, head: Buffer): boolean {
 
 const heldKeys = (video: IntroVideo): string[] => [video.video, video.poster, ...Object.values(video.subtitles)]
 
-/** The videos that some language shows, as the landing page needs them; a document that no longer parses shows none. */
+/**
+ * The videos that some language shows, as the landing page needs them; a document that no longer parses shows none. A video kept before its shape was has
+ * none here: `VideoShapes` tells it from the poster.
+ */
 export function publicIntroVideosOf(records: readonly SiteDocumentRecord[], logger: Logger): PublicIntroVideo[] {
   const record = records.find(({ key }) => key === SITE_DOCUMENT.IntroVideos)
   if (record === undefined) return []
@@ -144,7 +148,15 @@ export function publicIntroVideosOf(records: readonly SiteDocumentRecord[], logg
   }
   return found.data.videos
     .filter(({ languages }) => languages.length > 0)
-    .map(({ id, languages, type, video, poster, subtitles }) => ({ id, languages, type, video, poster, subtitles }))
+    .map(({ id, languages, type, video, shape, poster, subtitles }) => ({
+      id,
+      languages,
+      type,
+      video,
+      shape,
+      poster,
+      subtitles
+    }))
 }
 
 interface State {
@@ -161,13 +173,17 @@ interface State {
  * admins who save at once do not lose each other's video. The bytes of the files pass through as streams and are never held whole.
  */
 export class IntroVideos {
+  private readonly shapes: VideoShapes
+
   constructor(
     private readonly documents: SiteDocuments,
     private readonly files: FileStorage,
     private readonly clock: Clock,
     private readonly logger: Logger,
     private readonly newId: () => string = randomUUID
-  ) {}
+  ) {
+    this.shapes = new VideoShapes(files, logger)
+  }
 
   /** Everything as the editor starts from. */
   async list(): Promise<AdminIntroVideos> {
@@ -382,7 +398,12 @@ export class IntroVideos {
     record,
     revision
   }: Pick<State, 'videos' | 'record' | 'revision'>): Promise<AdminIntroVideos> {
-    return { keeps: this.files.keeps, revision, change: await this.changeOf(record), videos }
+    return {
+      keeps: this.files.keeps,
+      revision,
+      change: await this.changeOf(record),
+      videos: await this.shapes.fill(videos)
+    }
   }
 
   private async changeOf(record: SiteDocumentRecord | undefined): Promise<SiteChange | null> {
