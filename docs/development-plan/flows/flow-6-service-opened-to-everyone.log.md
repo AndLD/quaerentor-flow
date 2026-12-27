@@ -3417,3 +3417,72 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-27:** on a phone a vertical intro video has a vertical player, and square videos are supported too
 - **Choice:** one issue of 2 SP, in row 45: nothing of the row touches the landing page's video. Step 10h has 30 SP
 - **Chosen for the owner to correct:** a tablet and a computer keep the wide figure, for a square video too; a vertical player is never taller than the screen · **Decided by:** owner (the fix and its release), orchestrator (the rest)
+
+### 2026-12-27 15:55 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 45 to row 50, then stop for the acceptance (row 51)
+- **By the owner, on 2026-12-27:** "Continue flow 6: implement and cut of 0.2.11 without asking me". It starts step 10h, and is their word that step 10i stops for
+- **Usage before:** 5-hour 21% (resets 2026-12-27T16:30:00Z) · weekly 77% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-27 15:55 — decision D0: wave 45 started: I-227, I-228, I-229, 22.1
+- **Units:** I-227 (3 SP), I-228 and I-229 (2 SP each), 22.1 (5 SP)
+- **Gate:** GO, 4 of 4 fit (5-hour 21.6%, weekly 3.1% by the estimate; about 50% and 7% by the real cost of the rows before)
+- **Held sessions, opened on the owner's turn, each waits for "Go:":** 22.2 `local_f91eba22-7d7e-458f-be64-0f60d5c333a5`, 22.3 `local_935839e0-c257-4705-bfd6-faae304590ab`, 22.4 `local_3403f023-8bb1-4faa-a5d1-c0395ae1e340`, 22.5 `local_e5a08066-3fb3-4a27-bdb8-9e40ea8727a1`, 22.6 `local_42cad033-7e1a-4dda-b6fa-db294f5085e8`, the cut `local_ebc5e547-4394-45c2-abd0-9695fe51cde0`
+- **The orchestrator's context** is at 49% of its window, by a limit of 50%. It goes on in this session, since the app sends the workers' notes to the session that started them, and starts none on a turn that an event began; what a next orchestrator needs is in this log and the handoff file
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** I-227
+- **Executor:** session · **Worker:** `local_997eab64-42b4-4af5-bc9a-6322b6faf2b3` (f6-r45-i-227) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** I-228
+- **Executor:** session · **Worker:** `local_5836606b-1ee2-4bd2-8458-c39d18cbf134` (f6-r45-i-228) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** I-229
+- **Executor:** session · **Worker:** `local_80a1626d-0054-4260-95c3-2aebc48cf3ce` (f6-r45-i-229) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** 22.1
+- **Executor:** session · **Worker:** `local_9b8d533c-c859-405d-b50b-a26e5b379cdf` (f6-r45-22-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 17:47 — decision D2: the weekly stop of the usage is 98%
+- **By the owner, on 2026-12-27:** "do not be afraid to pass by 85% weekly limit. You can go up to 98%"
+- **Choice:** `usage.stopAt.weekly` goes from 90 to 98; the 5-hour stop stays 85%, of which they said nothing · **Decided by:** owner
+
+### 2026-12-27 17:48 — decision D2: the 5-hour stop of the usage is 95%
+- **By the owner, on 2026-12-27:** "5-hour limit also is changed by 95%", read as up to 95%
+- **Choice:** `usage.stopAt.fiveHour` goes from 85 to 95, beside the weekly 98 · **Decided by:** owner
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** I-228
+- **Status:** done, #795 (39e85859), merged at 17:39, 21 checks green, the trees equal: `EMAIL_RETRY`: 6 tries over about an hour, named once in the contracts (`emailSendOptions`)
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** I-227
+- **Status:** done, #796 (9b23da25), merged at 18:06, 21 checks green, the trees equal: the limit `sentenceLength`, 500 on every plan, 3 to 4000; one nullable column, `20270103080000`
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** I-229
+- **Status:** done, #794 (9e40a391), merged at 18:51, 21 checks green, the trees equal: the shape is kept with the video, and read from the poster for one kept before; no migration
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** 22.1
+- **Status:** done, #797 (77ac90a2), merged at 19:31, 21 checks green, the trees equal: the module `bot-access`, a global guard, `bot_guests` and the authors, `20270103090000`; read by Opus, what it found inside the scope is fixed
+
+### 2026-12-27 19:33 — decision D0: wave 45 done; wave 46 started: 22.2
+- **Usage:** 5-hour 5% (resets 2026-12-27T21:30:00Z) · weekly 84% (resets 2026-12-27T21:00:00Z): row 45, 12 SP, took 7% of the week
+- **For 22.4, from 22.1:** a guest reads the settings whole, a key that was typed into an address or a header included, so the window of sharing says it before the owner invites. **For 22.5:** the export of an account leaves out the bots that a guest may open
+
+### 2026-12-27 19:33 — step 10h started
+- **Unit:** 22.2
+- **Executor:** session · **Worker:** `local_f91eba22-7d7e-458f-be64-0f60d5c333a5` (f6-r46-22-2) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 46
+
+### 2026-12-27 19:41 — decision D2: I-230 joins `0.2.11` (step 10h), in the wave that runs
+- **By the owner, on 2026-12-27:** an admin chooses the player of each intro video, for the web and for a phone apart, of three shapes, with the right one chosen beforehand
+- **Choice:** one issue of 2 SP, in row 46 beside 22.2, since the two share nothing. Step 10h has 32 SP. Its plan is merged at once: it is of the step that the owner told to build without asking
+- **Chosen for the owner to correct:** a computer has the horizontal player until an admin changes it, for a vertical video too; a tablet goes with the computer; a shape between two takes the nearest of the three · **Decided by:** owner (the choice and its release), orchestrator (the rest)
