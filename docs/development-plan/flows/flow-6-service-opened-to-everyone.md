@@ -24,7 +24,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
   },
   "usage": {
     "subscription": "local",
-    "stopAt": { "fiveHour": 85, "weekly": 98 },
+    "stopAt": { "fiveHour": 95, "weekly": 98 },
     "safetyFactor": 1.2,
     "maxWaitMinutes": 300
   }

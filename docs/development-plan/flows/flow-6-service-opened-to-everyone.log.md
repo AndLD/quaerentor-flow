@@ -3452,3 +3452,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-27 17:47 — decision D2: the weekly stop of the usage is 98%
 - **By the owner, on 2026-12-27:** "do not be afraid to pass by 85% weekly limit. You can go up to 98%"
 - **Choice:** `usage.stopAt.weekly` goes from 90 to 98; the 5-hour stop stays 85%, of which they said nothing · **Decided by:** owner
+
+### 2026-12-27 17:48 — decision D2: the 5-hour stop of the usage is 95%
+- **By the owner, on 2026-12-27:** "5-hour limit also is changed by 95%", read as up to 95%
+- **Choice:** `usage.stopAt.fiveHour` goes from 85 to 95, beside the weekly 98 · **Decided by:** owner
