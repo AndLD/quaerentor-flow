@@ -15,3 +15,8 @@ Append-only log of what concerns the whole phase (decisions before the start, pa
 - **Branch:** `docs/shared-bots-0.2.11`
 - **Decisions / deviations from the plan:** by the owner, from `0.3.0` to `0.2.11` of flow 6, before the payments. The number of guests is a limit of the plans of 13.14, and the choice of who keeps the access on a smaller plan goes to 17.9. The release waits for the emails of 16.7; the building does not.
 - **Next step:** 22.1 and 22.2 in flow 6, step 10h, at the owner's word.
+
+### 2026-12-27 — 22.2 comes after 22.1
+- **Branch:** `docs/flow-6-row-of-22.2`
+- **Decisions / deviations from the plan:** 22.2 needs the editor and the rule of access of 22.1, so it no longer runs beside it; 22.3 needs I-228 and 22.5 needs I-227, as their issues say.
+- **Next step:** 22.1 in flow 6, step 10h, at the owner's word.
