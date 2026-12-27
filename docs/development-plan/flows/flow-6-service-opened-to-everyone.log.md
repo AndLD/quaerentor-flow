@@ -3337,3 +3337,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 10g
 - **Executor:** session · **Worker:** `local_385ee391-7d56-416c-b715-755f12f5a122` (f6-r44-cut-0-2-10), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 44
+
+### 2026-12-27 12:46 — decision D0: the orchestrator's own list for the note of `0.2.10`, written before reading it
+- **Nothing to do before the merge:** no migration (`REQUIRED_MIGRATION` is that of `0.2.9`), no change in `deploy`, in the CI, in the env examples or in the dependencies, against `v0.2.9`
+- **What a user notices at once:** the header with its navigation, "Sign in" and "Sign up"; the language of the page kept after each way of signing in; no "Versions of the settings" (404 at a saved address, in the pages and the API); empty fields of a secret; the days in words and one "Footer" on a public bot's page; the whole poster
+- **What an admin notices:** more lines of the history told as private, on the safe side; a site chosen by the user on a private feed's domain is still shown
+- **Going back to `0.2.9`:** safe by the data, since nothing is stored in a new form; it opens the versions to users again, and the three cases of I-219 and the filled secrets come back
+- **Not made:** the look of I-224 in the owner's Chrome; a reading of the header's French, German and Polish texts by a person
+- **To be answered by the note:** what the second deployment since the proxy's change (I-214) does to Caddy's listening on IPv6
