@@ -7,12 +7,12 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 ## To go on from here (2026-12-27, 13:59)
 
-- **`0.2.10` is on production** since 2026-12-27, 13:44 (#781, the tag `v0.2.10`; the log has what was checked). **The flow waits for the owner:** their word to start `0.2.11`, the shared bots, I-227, I-228 and I-229 (step 10h, phase 22, planned on 2026-12-27, ⏸; on their word it turns 🟡 and row 45 starts: I-227, I-228, I-229 and 22.1; then 22.2 alone, row 46); then step 12 (the acceptance, 21.17 and 16.9). After it comes flow 3 (`0.3.0`: payments and support, with the emails through Amazon SES, 16.7, as its last step, 5b, moved there on 2026-12-27); the Telegram channels are `0.4.0`, in flow 4, since 2026-12-27.
+- **`0.2.10` is on production** since 2026-12-27, 13:44 (#781, the tag `v0.2.10`; the log has what was checked). **`0.2.11` is being built** since 2026-12-27, by the owner's word to implement and cut it without asking them: step 10h, rows 45 to 49, then the cut (10i, row 50), whose merge, tag and deployment are the orchestrator's; the log has the workers and the held sessions; then step 12 (the acceptance, 21.17 and 16.9). After it comes flow 3 (`0.3.0`: payments and support, with the emails through Amazon SES, 16.7, as its last step, 5b, moved there on 2026-12-27); the Telegram channels are `0.4.0`, in flow 4, since 2026-12-27.
 - **Still to look at:** the first scheduled runs on `0.2.10`, on 2026-12-27: the service at 16:00, 20:07 and 21:09, `0.1.1` at 19:00 (the orchestrator's session has a timer for 21:17, which lives only while the app is open).
 - **By hand, the owner's:** the look of I-224 in their own Chrome, with a sign-in saved for the website; the four steps are in [its log](../issues/archived/I-224.log.md), with the fallback if a form still fills.
 - **Open, no issue yet, from `0.2.10`:** three tests that fail now and then (`content-visibility.spec.ts`, the "too many pages" test of `bots-library.spec.ts`, `bot-drafts.test.ts`), and the push hook's 30 s, which several workers at once run out of; the open state of `BOT_HISTORY_FOR_USERS` is not tested over HTTP.
 - **Start new sessions,** Sonnet 5.5 at high effort, permissions auto, a worktree each, `source_branch: "develop"`. A session for a later row is opened on a turn that the owner's message begins, and held until "Go:".
-- **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The owner let account 1 pass the weekly stop of 90%; for account 2 they said nothing.
+- **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The owner let account 1 pass the weekly stop of 90%; for account 2 the weekly stop is 98% since 2026-12-27, by their word (`usage.stopAt.weekly` of the flow); the 5-hour stop is 95% since the same day.
 - **The brief of each worker:** the unit alone, of step 10h; a fetch and a branch from `origin/develop`; then `AGENTS.md`, the output of `harness flow prompt 6 10h` narrowed to the unit, the section "Notes that every worker's brief carries" below, its own task or issue file, `start-task` (the claim first); done means merged with green checks and recorded; it waits for the checks in the foreground and reports once.
 - **The look at production of the evening of 2026-12-26 is made** (the log, 21:19): the first three runs on `0.2.8` and that of `0.1.1` are published, no errors.
 - **Worktrees to clear:** `awesome-dijkstra-81394e` (I-205), which shells still held on 2026-12-27, 07:35.
@@ -31,7 +31,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
   setting first compares its name with the [owner's list](../../operations/owner-preparation.md): 14.5 and 14.12 invented names and cost I-155 and I-162.
 - **One record pull request per row,** not pushed again while it waits, since each push starts its checks over.
 - **The repository stays public** (2026-12-23), the social project's material in it included, though the organisation is asked later.
-- **The weekly stop of 90%** was lifted by the owner for rows 11 and 12 only, on the account of that time. Another account starts with the flow's own stops.
+- **The weekly stop of 90%** was lifted by the owner for rows 11 and 12 only, on the account of that time. Another account starts with the flow's own stops, whose weekly one is 98% since 2026-12-27.
 
 ## Notes that every worker's brief carries, beside `harness flow prompt`
 
@@ -65,6 +65,14 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - `SEARCH_INDEXING` and `SUPPORT_URL` stay unset. The worker runs nothing on production or in AWS and opens no env file but `.env.example`. It opens the release pull request into `main`, ready, waits for its checks in the foreground and reports once; it never merges, never turns on auto-merge there, never tags.
 - **Then the orchestrator:** writes its own list first and checks the note against it, reads production (the legal versions, runs at work), syncs values only when the version needs one (`deploy/sync-github-env.mjs --exclude SUPPORT_URL`, dry first, names only), **keeps the VM's log** (`podman logs news-bot > ~/news-bot-<old version>.log 2>&1` on the VM, by `~/.ssh/news-bot-vm`; missed at `0.2.8`), merges by a merge commit between two scheduled runs (`0.1.1` at 07:00 and 19:00, the service's bots at 16:00, 20:07 and 21:09, the time of Kyiv), tags, watches the deployment, brings `main` back into `develop` by a merge commit, and looks at the first runs.
 - **The tag** is pushed from the orchestrator's own worktree (`npm ci`, `generate` and a build first), in one push with the branch that brings `main` back, whose tree is the same: one run of the hook for both, under `caffeinate -i`.
+
+## For the note of `0.2.11`
+
+- **I-227:** `0.2.11` always writes `sentenceLength`, so before going back to `0.2.10` each preset saved under `0.2.11` is made again and each plan's limits are saved again ([its log](../issues/archived/I-227.log.md)).
+- **I-229:** `0.2.10` reads no document in which a video has a `shape`; the API of `0.2.11` with the web of `0.2.10` shows the shipped texts of the landing page for up to a minute while a language shows a video ([its log](../issues/archived/I-229.log.md)). To settle: in which order the deployment starts the two, and whether production has a video.
+- **I-230:** its two fields are in the same strict document; its log says what is different from I-229.
+- **I-228:** the guides say that an admin puts a failed job of an email back: the admin area can retry one (`queues/retry-job`), to check for the queue of the emails.
+- **22.1:** the migration writes the owner as the author of every version there is; to settle: its time and its locks on production's data.
 
 ## Open since `0.2.8`, `0.2.9` and `0.2.10`
 
