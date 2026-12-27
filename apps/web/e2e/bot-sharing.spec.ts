@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { signedInAccount } from './support/account'
+import { ADMIN_URL } from './support/ports'
 import { makeBot, noOverflow } from './support/bots'
 import { logLinesSince, logMark } from './support/server-log'
 import { messages } from '../src/i18n/messages'
@@ -12,6 +13,12 @@ import { messages } from '../src/i18n/messages'
 const PAGES = ['', 'channels', 'search', 'sources', 'items', 'post', 'schedule', 'library', 'keys', 'runs'] as const
 
 const masked = (email: string): string => `${email.slice(0, 1)}***@e***.com`
+
+/** The Free plan shares a bot with one person (task 22.5): an owner who shares with two is given room for more, as an admin would. */
+async function roomForGuests(page: Page, email: string): Promise<void> {
+  const raised = await page.request.post(`${ADMIN_URL}/?raiseGuestsOf=${encodeURIComponent(email)}`)
+  expect(raised.status()).toBe(204)
+}
 
 /** Watches the answers of the API that the page itself asks for: none may be a refusal. */
 function refusalsOf(page: Page): string[] {
@@ -46,6 +53,7 @@ for (const language of ['uk', 'en'] as const) {
       page
     }) => {
       const owner = await signedInAccount(page, language)
+      await roomForGuests(page, owner.email)
       const botId = await makeBot(page, language, 'Shared news')
       const editor = await (await browser.newContext()).newPage()
       const editorAccount = await signedInAccount(editor, language)
@@ -195,7 +203,8 @@ for (const language of ['uk', 'en'] as const) {
       browser,
       page
     }) => {
-      await signedInAccount(page, language)
+      const owner = await signedInAccount(page, language)
+      await roomForGuests(page, owner.email)
       const botId = await makeBot(page, language, 'Shared news')
       const guest = await (await browser.newContext()).newPage()
       const guestAccount = await signedInAccount(guest, language)
