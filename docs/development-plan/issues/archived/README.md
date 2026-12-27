@@ -215,6 +215,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-224](./I-224.md) | Chrome fills a person's email and password into the name and the value of a bot's secret | Unclassified | 1 | — |
 | [I-225](./I-225.md) | The poster of a vertical intro video is cut at the top and the bottom | Unclassified | 1 | — |
 | [I-226](./I-226.md) | The header of the website: a navigation in its middle (Services, Pricing, Bots library, Documentation), and "Sign in" and "Sign up" in place of "Cabinet" | Unclassified | 3 | — |
-| [I-229](./I-229.md) | On a phone the intro video plays in a player of its own shape, vertical or square, and no longer small in the middle of a wide one | Unclassified | 2 | — |
 | [I-228](./I-228.md) | An email that Amazon SES could not take for a passing reason is tried again, and no longer lost | Unclassified | 2 | — |
+| [I-229](./I-229.md) | On a phone the intro video plays in a player of its own shape, vertical or square, and no longer small in the middle of a wide one | Unclassified | 2 | — |
 <!-- issue-queue:end -->
