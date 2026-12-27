@@ -3417,3 +3417,34 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-27:** on a phone a vertical intro video has a vertical player, and square videos are supported too
 - **Choice:** one issue of 2 SP, in row 45: nothing of the row touches the landing page's video. Step 10h has 30 SP
 - **Chosen for the owner to correct:** a tablet and a computer keep the wide figure, for a square video too; a vertical player is never taller than the screen · **Decided by:** owner (the fix and its release), orchestrator (the rest)
+
+### 2026-12-27 15:55 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 45 to row 50, then stop for the acceptance (row 51)
+- **By the owner, on 2026-12-27:** "Continue flow 6: implement and cut of 0.2.11 without asking me". It starts step 10h, and is their word that step 10i stops for
+- **Usage before:** 5-hour 21% (resets 2026-12-27T16:30:00Z) · weekly 77% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-27 15:55 — decision D0: wave 45 started: I-227, I-228, I-229, 22.1
+- **Units:** I-227 (3 SP), I-228 and I-229 (2 SP each), 22.1 (5 SP)
+- **Gate:** GO, 4 of 4 fit (5-hour 21.6%, weekly 3.1% by the estimate; about 50% and 7% by the real cost of the rows before)
+- **Held sessions, opened on the owner's turn, each waits for "Go:":** 22.2 `local_f91eba22-7d7e-458f-be64-0f60d5c333a5`, 22.3 `local_935839e0-c257-4705-bfd6-faae304590ab`, 22.4 `local_3403f023-8bb1-4faa-a5d1-c0395ae1e340`, 22.5 `local_e5a08066-3fb3-4a27-bdb8-9e40ea8727a1`, 22.6 `local_42cad033-7e1a-4dda-b6fa-db294f5085e8`, the cut `local_ebc5e547-4394-45c2-abd0-9695fe51cde0`
+- **The orchestrator's context** is at 49% of its window, by a limit of 50%. It goes on in this session, since the app sends the workers' notes to the session that started them, and starts none on a turn that an event began; what a next orchestrator needs is in this log and the handoff file
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** I-227
+- **Executor:** session · **Worker:** `local_997eab64-42b4-4af5-bc9a-6322b6faf2b3` (f6-r45-i-227) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** I-228
+- **Executor:** session · **Worker:** `local_5836606b-1ee2-4bd2-8458-c39d18cbf134` (f6-r45-i-228) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** I-229
+- **Executor:** session · **Worker:** `local_80a1626d-0054-4260-95c3-2aebc48cf3ce` (f6-r45-i-229) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** 22.1
+- **Executor:** session · **Worker:** `local_9b8d533c-c859-405d-b50b-a26e5b379cdf` (f6-r45-22-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
