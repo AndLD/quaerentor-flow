@@ -41,8 +41,11 @@ export class InvitationLinks {
     }
   }
 
-  /** The page of the cabinet that the link opens, in a language of the website. */
+  /**
+   * The page of the cabinet that the link opens, in a language of the website. The dots of the token are written `~` in the address: the website's proxy
+   * leaves alone an address with a dot, as a file, and then would not send a visitor who is not signed in back to it after the sign-in.
+   */
   urlOf(token: string, language: string): string {
-    return `${this.siteUrl}/${language}/app/invitations/${encodeURIComponent(token)}`
+    return `${this.siteUrl}/${language}/app/invitations/${encodeURIComponent(token).replaceAll('.', '~')}`
   }
 }

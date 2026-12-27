@@ -410,10 +410,10 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
 
     it('keeps the link of the email alive when the owner copies another, and both end with the invitation', async () => {
       const id = await invite('bea@example.com')
-      const emailed = /app\/invitations\/(\S+)/.exec(sent[0]?.text ?? '')?.[1] ?? ''
+      const emailed = /app\/invitations\/(\S+)/.exec(sent[0]?.text ?? '')?.[1]?.replaceAll('~', '.') ?? ''
 
       const copy = await service.linkOf(BOT, id, 'en')
-      const copied = decodeURIComponent(/app\/invitations\/(\S+)$/.exec(copy ?? '')?.[1] ?? '')
+      const copied = decodeURIComponent(/app\/invitations\/(\S+)$/.exec(copy ?? '')?.[1] ?? '').replaceAll('~', '.')
 
       expect(copy).toContain(`${SITE}/en/app/invitations/`)
       expect(await service.open(BEA, decodeURIComponent(emailed))).toMatchObject({ kind: 'opened' })
@@ -531,7 +531,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       await upkeep.run()
       await invite('someone@example.org')
 
-      now = new Date(START.getTime() + 91 * DAY)
+      now = new Date(START.getTime() + (INVITATION_DAYS + 91) * DAY)
       await upkeep.run()
       expect(await database.botInvitation.count()).toBe(0)
 
@@ -551,6 +551,89 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
     })
   })
 
+  describe('what the owner may see of the clock', () => {
+    it('is the days from the day the invitation was made, whether the address waits on the waiting list or not', async () => {
+      await addUser(WIL, 'wil@example.com', { access: 'waiting' })
+      const waiting = await invite('wil@example.com')
+      const nobody = await invite('nobody@example.org')
+      await upkeep.run()
+      now = new Date(START.getTime() + (INVITATION_DAYS + 1) * DAY)
+
+      // The same for both: gone from the list, the link and the withdrawal, though the waiting one is still kept for its person
+      expect(await service.ofBot(BOT)).toEqual([])
+      expect(await service.linkOf(BOT, waiting, 'en')).toBeNull()
+      expect(await service.linkOf(BOT, nobody, 'en')).toBeNull()
+      expect(await service.withdraw(BOT, waiting)).toBe(false)
+      expect(await service.withdraw(BOT, nobody)).toBe(false)
+      expect(await database.botInvitation.count()).toBe(2)
+      await upkeep.run()
+      expect(await database.botInvitation.count()).toBe(1)
+    })
+
+    it('is not held for a person who joins the waiting list after the days ran out, nor while an active account has the address', async () => {
+      const late = await invite('wil@example.com')
+      now = new Date(START.getTime() + (INVITATION_DAYS + 1) * DAY)
+      await addUser(WIL, 'wil@example.com', { access: 'waiting' })
+      await upkeep.run()
+      expect(await database.botInvitation.count({ where: { id: late } })).toBe(0)
+
+      now = START
+      await database.user.update({ where: { id: WIL }, data: { email: 'both@example.com' } })
+      await addUser(randomUUID(), 'both@example.com', {})
+      await database.user.update({ where: { id: WIL }, data: { access: 'waiting' } })
+      await invite('both@example.com')
+      await upkeep.run()
+      expect((await database.botInvitation.findFirstOrThrow()).pausedAt).toBeNull()
+    })
+  })
+
+  describe('the address that an invitation is for', () => {
+    it('is matched whole: an underscore is no wildcard, and the case does not matter', async () => {
+      await addUser(WIL, 'john.doe@example.com', {})
+      await addUser(randomUUID(), 'John_Doe@Example.com', { language: 'pl' })
+      const id = await invite('john_doe@example.com')
+
+      expect(told.map(({ userId }) => userId)).not.toContain(WIL)
+      expect(sent[0]?.text).toContain('/pl/app/invitations/')
+      expect(await service.mine(WIL)).toEqual([])
+      expect(await service.accept(WIL, id)).toBeNull()
+    })
+  })
+
+  describe('the parallel requests of one owner', () => {
+    it('cannot pass the day’s limit together, and a double click on one address leaves one invitation', async () => {
+      const made = await Promise.all(
+        Array.from({ length: INVITATIONS_PER_DAY + 10 }, (_, number) =>
+          service.invite(owner, BOT, { email: `p${String(number)}@example.org`, access: 'viewer' })
+        )
+      )
+
+      expect(made.filter((one) => typeof one === 'object')).toHaveLength(INVITATIONS_PER_DAY)
+      expect(made.filter((one) => one === INVITE_REFUSAL.Limit)).toHaveLength(10)
+      await database.botInvitation.deleteMany()
+      await database.botInvitationSend.deleteMany()
+      await Promise.all(
+        [1, 2, 3].map(() => service.invite(owner, BOT, { email: 'twice@example.org', access: 'viewer' }))
+      )
+      expect(await database.botInvitation.count()).toBe(1)
+    })
+  })
+
+  describe('the email', () => {
+    it('carries no address of a page, whatever the names of the owner and the bot hold', async () => {
+      await database.bot.update({
+        where: { id: BOT },
+        data: { name: 'Prize https://evil.example/win now\nwww.evil.example' }
+      })
+      await database.user.update({ where: { id: ANN }, data: { name: 'Mail evil.example/x' } })
+
+      await invite('nobody@example.org')
+
+      expect(sent[0]?.text).not.toContain('evil')
+      expect(sent[0]?.html).not.toContain('evil')
+    })
+  })
+
   describe('the guests of a bot', () => {
     it('are named by their name or a masked address, changed and ended by the owner, and each is told', async () => {
       await addUser(WIL, 'wil@example.com', {})
@@ -561,7 +644,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
         ['Bea', 'viewer'],
         ['w***@e***.com', 'editor']
       ])
-      expect(await service.changeAccess(owner, BOT, BEA, 'editor')).toBe(true)
+      expect(await service.changeAccess(BOT, BEA, 'editor')).toBe(true)
       expect((await guests.standingOf(BEA, BOT))?.access).toBe(BOT_ACCESS.Editor)
       expect(await service.remove(BOT, BEA)).toBe(true)
       expect(await guests.standingOf(BEA, BOT)).toBeNull()
@@ -571,7 +654,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
         [BEA, NOTIFICATION_KIND.BotAccessChanged, 'ended']
       ])
       // Whoever is no guest is found by nobody
-      expect(await service.changeAccess(owner, BOT, CAL, 'editor')).toBe(false)
+      expect(await service.changeAccess(BOT, CAL, 'editor')).toBe(false)
       expect(await service.remove(BOT, CAL)).toBe(false)
     })
 

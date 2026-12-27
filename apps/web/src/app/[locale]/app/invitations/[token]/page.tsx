@@ -15,5 +15,5 @@ export default async function InvitationPage({
 }): Promise<JSX.Element> {
   const { locale, token } = await params
   await requireAccount(locale, `${INVITATIONS_PATH}/${token}`)
-  return <InvitationCard opened={await readInvitation(decodeURIComponent(token))} />
+  return <InvitationCard opened={await readInvitation(decodeURIComponent(token).replaceAll('~', '.'))} />
 }

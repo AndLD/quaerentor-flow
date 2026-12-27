@@ -31,10 +31,17 @@ for (const language of ['uk', 'en'] as const) {
       expect(emailGoesOut).toBe(false)
       const path = new URL(link).pathname
 
+      // Someone who is not signed in is sent to sign in, and comes back to the invitation after it
+      const visitor = await (await browser.newContext()).newPage()
+      await visitor.goto(path)
+      await expect(visitor).toHaveURL(new RegExp(`/${language}/sign-in\\?next=.*app%2Finvitations%2F`))
+
       // Another account is told that the invitation is for someone else, with the address masked, and cannot answer it
       await stranger.goto(path)
       await expect(stranger.getByRole('heading', { name: text.otherTitle })).toBeVisible()
-      await expect(stranger.getByText(`${guestAccount.email.slice(0, 1)}***@`)).toBeVisible()
+      await expect(
+        stranger.getByText(text.other.replace('{address}', `${guestAccount.email.slice(0, 1)}***@e***.com`))
+      ).toBeVisible()
       await expect(stranger.getByText(guestAccount.email)).toHaveCount(0)
       await expect(stranger.getByRole('button', { name: text.accept })).toHaveCount(0)
       await noOverflow(stranger)
@@ -51,7 +58,9 @@ for (const language of ['uk', 'en'] as const) {
       await guest.getByRole('button', { name: text.accept, exact: true }).click()
 
       await expect(guest).toHaveURL(new RegExp(`/${language}/app/bots/${botId}$`))
-      await expect(guest.getByRole('heading', { name: 'Shared news' }).first()).toBeVisible()
+      // The pages of a bot by what its reader may do are 22.4's: here the API shows that the bot is theirs to open, as an editor
+      expect((await guest.request.get(`/api/bots/${botId}`)).status()).toBe(200)
+      expect((await stranger.request.get(`/api/bots/${botId}`)).status()).toBe(404)
       // The link works once
       await guest.goto(path)
       await expect(guest.getByRole('heading', { name: text.goneTitle })).toBeVisible()

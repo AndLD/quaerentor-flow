@@ -11,6 +11,17 @@ export const INVITATION_MAILS = Symbol('InvitationMails')
 /** The name an email of an invitation is logged under. */
 export const INVITATION_EMAIL_TEMPLATE = 'bot-invitation'
 
+/**
+ * A name that a person typed, as the email may carry it: on one line, and with no address of a page in it, which a mail program would turn into a link from the
+ * service's own domain, to a stranger.
+ */
+const plainName = (name: string): string =>
+  name
+    .replace(/\s+/g, ' ')
+    .replace(/(?:[a-z][a-z0-9+.-]*:\/\/|www\.)\S*/gi, '…')
+    .replace(/\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?/gi, '…')
+    .trim()
+
 const escapeHtml = (text: string): string => text.replace(/[&<>"']/g, (char) => `&#${String(char.codePointAt(0))};`)
 
 /**
@@ -36,7 +47,7 @@ export class InvitationMails {
     if (invitation === null || invitation.botClosed) return
     const account = await this.store.accountOfEmail(invitation.email)
     if (account !== null && (await this.store.refusesOwner(account.id, invitation.invitedBy))) return
-    const owner = ownerLabelOf(invitation)
+    const owner = plainName(ownerLabelOf(invitation))
     // Only a confirmed address is the account's: the notification is for the person who proved it
     if (account !== null && account.emailConfirmed) {
       await this.notifier.tell(account.id, {
@@ -46,7 +57,10 @@ export class InvitationMails {
       })
     }
     if (!email || !this.sender.delivers) {
-      this.logger.info({ template: INVITATION_EMAIL_TEMPLATE }, 'an invitation was not emailed: the service sends no emails')
+      this.logger.info(
+        { template: INVITATION_EMAIL_TEMPLATE },
+        'an invitation was not emailed: the service sends no emails'
+      )
       return
     }
     const language = emailLanguageOf(account?.language ?? invitation.ownerLanguage)
@@ -56,7 +70,7 @@ export class InvitationMails {
     const colon = language === 'fr' ? '\u202f:' : ':'
     const lines = [
       { text: title, strong: true },
-      { text: words.invites(owner, invitation.botName, invitation.access) },
+      { text: words.invites(owner, plainName(invitation.botName), invitation.access) },
       { text: words.days },
       { text: words.account },
       { text: words.ignore }

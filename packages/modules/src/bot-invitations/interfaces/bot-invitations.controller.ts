@@ -126,12 +126,11 @@ export class BotInvitationsController {
 
   @Put('bots/:botId/guests/:userId')
   async change(
-    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('userId') userId: string,
     @Body(new ZodValidationPipe(changeGuestAccessSchema)) body: ChangeGuestAccess
   ): Promise<{ deleted: true }> {
-    if (!UUID.test(userId) || !(await this.invitations.changeAccess(owner, botId, userId, body.access))) {
+    if (!UUID.test(userId) || !(await this.invitations.changeAccess(botId, userId, body.access))) {
       throw new NotFoundException('No such guest')
     }
     return { deleted: true }
@@ -155,10 +154,7 @@ export class BotLeaveController {
   @Post('bots/:botId/leave')
   @HttpCode(200)
   @BotNeeds(BOT_NEED.View)
-  async leave(
-    @CurrentUser() user: User,
-    @Param('botId') botId: string
-  ): Promise<{ deleted: true }> {
+  async leave(@CurrentUser() user: User, @Param('botId') botId: string): Promise<{ deleted: true }> {
     // The owner has nobody to leave, and a stranger never gets here: the bot is not theirs to see (404 for both)
     if (!(await this.invitations.leave(botId, user.id))) throw new NotFoundException('No such bot')
     return { deleted: true }

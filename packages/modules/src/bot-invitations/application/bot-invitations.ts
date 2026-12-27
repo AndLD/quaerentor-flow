@@ -24,6 +24,17 @@ export const BOT_INVITATIONS = Symbol('BotInvitations')
 
 const DAY_MS = 86_400_000
 
+/** When an invitation ends for the owner: its days from the day it was made, whatever happens to the clock of the person's. */
+const ownerEnd = ({ createdAt }: Pick<StoredInvitation, 'createdAt'>): Date =>
+  new Date(createdAt.getTime() + INVITATION_DAYS * DAY_MS)
+
+/** The invitation as the owner sees it: it ends when its days are up. */
+const ownerView = (invitation: StoredInvitation): StoredInvitation => ({
+  ...invitation,
+  expiresAt: ownerEnd(invitation),
+  pausedAt: null
+})
+
 /** How long an invitation whose person waits on the waiting list is kept at most: then it ends all the same, and the address is erased. */
 export const INVITATION_HELD_DAYS = 90
 
@@ -56,7 +67,7 @@ export const ownerLabelOf = (view: Pick<InvitationView, 'ownerName' | 'ownerEmai
 export class BotInvitations {
   constructor(
     private readonly store: InvitationStore,
-    private readonly guests: Pick<BotGuests, 'grant' | 'end'>,
+    private readonly guests: Pick<BotGuests, 'end'>,
     private readonly links: InvitationLinks,
     private readonly notifier: Notifier,
     private readonly queue: JobQueue,
@@ -81,9 +92,6 @@ export class BotInvitations {
     const address = email.trim().toLowerCase()
     const now = this.clock.now()
     if ((await this.store.account(owner.id))?.email?.toLowerCase() === address) return INVITE_REFUSAL.OwnAddress
-    if ((await this.store.sendsSince(owner.id, new Date(now.getTime() - DAY_MS))) >= INVITATIONS_PER_DAY) {
-      return INVITE_REFUSAL.Limit
-    }
     const invitation: StoredInvitation = {
       id: this.newId(),
       botId,
@@ -94,7 +102,9 @@ export class BotInvitations {
       expiresAt: new Date(now.getTime() + INVITATION_DAYS * DAY_MS),
       pausedAt: null
     }
-    await this.store.replace(invitation, this.newId())
+    if (!(await this.store.replace(invitation, this.newId(), new Date(now.getTime() - DAY_MS), INVITATIONS_PER_DAY))) {
+      return INVITE_REFUSAL.Limit
+    }
     // One job for every address: what depends on whether it has an account (the notification, the email's language) is done there, so that nothing of it shows
     await this.queue.send(
       botInvitationEmailQueue,
@@ -104,14 +114,23 @@ export class BotInvitations {
     return invitation
   }
 
+  /**
+   * The invitations of a bot, as its owner sees them: they end when their days from the day they were made have passed, whatever the person's wait on the
+   * waiting list does to the clock, so that the owner learns nothing of whether an address has an account.
+   */
   async ofBot(botId: string): Promise<readonly StoredInvitation[]> {
-    return this.store.ofBot(botId, this.clock.now())
+    const now = this.clock.now()
+    return (await this.store.ofBot(botId, now)).filter((invitation) => this.ownerSees(invitation, now)).map(ownerView)
+  }
+
+  private ownerSees(invitation: StoredInvitation, now: Date): boolean {
+    return ownerEnd(invitation).getTime() > now.getTime()
   }
 
   /** The link of an invitation of the bot that waits, made again, in the owner's language; null when there is none. */
   async linkOf(botId: string, invitationId: string, language: string): Promise<string | null> {
     const invitation = await this.store.find(invitationId)
-    return invitation === null || invitation.botId !== botId || !this.waits(invitation)
+    return invitation === null || invitation.botId !== botId || !this.ownerSees(invitation, this.clock.now())
       ? null
       : this.links.urlOf(this.links.tokenOf(invitation.id), language)
   }
@@ -122,7 +141,9 @@ export class BotInvitations {
   }
 
   /** Takes an invitation of the bot back; false when there is none. */
-  withdraw(botId: string, invitationId: string): Promise<boolean> {
+  async withdraw(botId: string, invitationId: string): Promise<boolean> {
+    const invitation = await this.store.find(invitationId)
+    if (invitation === null || invitation.botId !== botId || !this.ownerSees(invitation, this.clock.now())) return false
     return this.store.remove(invitationId, botId)
   }
 
@@ -131,11 +152,12 @@ export class BotInvitations {
   }
 
   /** Changes the access of a guest, and tells them; false when the user is no guest of the bot. */
-  async changeAccess(owner: BotHolding, botId: string, userId: string, access: GuestAccess): Promise<boolean> {
+  async changeAccess(botId: string, userId: string, access: GuestAccess): Promise<boolean> {
     const guest = await this.store.guest(botId, userId)
     if (guest === null) return false
-    if (guest.access !== access && !(await this.guests.grant(botId, userId, access, owner.id))) return false
-    if (guest.access !== access) await this.tellGuest(botId, userId, access)
+    if (guest.access === access) return true
+    if (!(await this.store.setGuestAccess(botId, userId, access, this.clock.now()))) return false
+    await this.tellGuest(botId, userId, access)
     return true
   }
 

@@ -26,8 +26,10 @@ export function InvitationCard({ opened }: { opened: Opened }): JSX.Element {
   )
   if (opened.kind === 'other') {
     return (
-      <AccountCard title={t('otherTitle')} lead={t('other', { address: opened.address })} footer={back}>
-        <p className="text-sm text-muted-foreground">{opened.address}</p>
+      <AccountCard title={t('otherTitle')} footer={back}>
+        <p role="status" data-selectable>
+          {t('other', { address: opened.address })}
+        </p>
       </AccountCard>
     )
   }

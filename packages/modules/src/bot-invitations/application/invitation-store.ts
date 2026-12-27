@@ -44,10 +44,11 @@ export interface GuestRow {
 
 /** The store of the invitations. */
 export interface InvitationStore {
-  /** How many invitations the user sent since then. */
-  sendsSince(userId: string, since: Date): Promise<number>
-  /** Keeps the invitation in the place of the bot's invitation to that address, if any, and counts it among the user's sends. */
-  replace(invitation: StoredInvitation, sendId: string): Promise<void>
+  /**
+   * Keeps the invitation in the place of the bot's invitation to that address, if any, and counts it among the user's sends, unless the user has sent
+   * `limit` since `since` (false then, nothing kept). The check and the keeping are one step under a lock of the user, so that parallel requests cannot pass it together.
+   */
+  replace(invitation: StoredInvitation, sendId: string, since: Date, limit: number): Promise<boolean>
   find(id: string): Promise<InvitationView | null>
   /** The invitations of a bot that have not ended. */
   ofBot(botId: string, now: Date): Promise<readonly StoredInvitation[]>
@@ -66,6 +67,8 @@ export interface InvitationStore {
   accountOfEmail(email: string): Promise<InvitedAccount | null>
   guests(botId: string): Promise<readonly GuestRow[]>
   guest(botId: string, userId: string): Promise<GuestRow | null>
+  /** Changes the access of a guest that there is; false when the user is no guest of the bot. */
+  setGuestAccess(botId: string, userId: string, access: GuestAccess, at: Date): Promise<boolean>
   /** The owner's name, the bot's name, for the answers told to the owner and the guest. */
   botNames(botId: string): Promise<{ readonly botName: string; readonly ownerId: string } | null>
   // The upkeep of the hourly maintenance
@@ -73,8 +76,8 @@ export interface InvitationStore {
   holdWaiting(now: Date): Promise<number>
   /** Lets run the clocks of those whose account does not wait any more; how many. */
   releaseAdmitted(now: Date): Promise<number>
-  /** Ends the invitations that ran out, and those held longer than `heldBefore`; how many. */
-  endOld(now: Date, heldBefore: Date): Promise<number>
+  /** Ends the invitations that ran out, those made before `madeBefore` whatever the clock says, and those of a deleted bot; how many. */
+  endOld(now: Date, madeBefore: Date): Promise<number>
   /** Forgets the sends counted before the time. */
   pruneSends(before: Date): Promise<number>
 }

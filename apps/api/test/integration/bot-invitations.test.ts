@@ -85,7 +85,8 @@ describe('the invitations to a bot, through the API (task 22.3)', () => {
     return invitedSchema.parse(answer.body)
   }
 
-  const tokenOf = (link: string): string => decodeURIComponent(new URL(link).pathname.split('/').pop() ?? '')
+  const tokenOf = (link: string): string =>
+    decodeURIComponent(new URL(link).pathname.split('/').pop() ?? '').replaceAll('~', '.')
 
   beforeAll(async () => {
     const test = await createTestDatabase('api_bot_invitations')
@@ -180,7 +181,7 @@ describe('the invitations to a bot, through the API (task 22.3)', () => {
     })
     expect((await call(BEA, 'GET', `/bots/${bot.id}`)).status).toBe(200)
     expect((await call(ANN, 'POST', '/notifications/search', {})).body).toMatchObject({
-      items: [{ kind: 'shared.invitation_answered', params: { answer: 'accepted', who: expect.any(String) } }]
+      items: [{ kind: 'shared.invitation_answered', params: { answer: 'accepted' } }]
     })
 
     // The other has no account yet: it signs up with that address and finds the invitation
@@ -218,7 +219,7 @@ describe('the invitations to a bot, through the API (task 22.3)', () => {
     const { invitation, emailGoesOut } = await invite(bot, 'bea@example.com')
     expect(emailGoesOut).toBe(true)
     expect(mails).toHaveLength(1)
-    const emailed = /app\/invitations\/(\S+)/.exec(mails[0]?.text ?? '')?.[1]
+    const emailed = /app\/invitations\/(\S+)/.exec(mails[0]?.text ?? '')?.[1]?.replaceAll('~', '.')
 
     const copy = await call(ANN, 'GET', `/bots/${bot.id}/invitations/${invitation.id}/link`)
     const copied = tokenOf((copy.body as { link: string }).link)

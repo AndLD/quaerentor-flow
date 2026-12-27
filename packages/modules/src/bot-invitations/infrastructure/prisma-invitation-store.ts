@@ -104,18 +104,21 @@ const guestOf = (row: {
 export class PrismaInvitationStore implements InvitationStore {
   constructor(private readonly database: Database) {}
 
-  sendsSince(userId: string, since: Date): Promise<number> {
-    return this.database.botInvitationSend.count({ where: { userId, at: { gte: since } } })
-  }
-
-  async replace(invitation: StoredInvitation, sendId: string): Promise<void> {
-    await this.database.$transaction([
-      this.database.botInvitation.deleteMany({ where: { botId: invitation.botId, email: invitation.email } }),
-      this.database.botInvitation.create({ data: invitation }),
-      this.database.botInvitationSend.create({
+  replace(invitation: StoredInvitation, sendId: string, since: Date, limit: number): Promise<boolean> {
+    return this.database.$transaction(async (transaction) => {
+      // One owner's invitations are made one at a time: the count of the day, and a bot's invitation to an address that is taken place of, are not raced
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-invitations:${invitation.invitedBy}`}))`
+      const sent = await transaction.botInvitationSend.count({
+        where: { userId: invitation.invitedBy, at: { gte: since } }
+      })
+      if (sent >= limit) return false
+      await transaction.botInvitation.deleteMany({ where: { botId: invitation.botId, email: invitation.email } })
+      await transaction.botInvitation.create({ data: invitation })
+      await transaction.botInvitationSend.create({
         data: { id: sendId, userId: invitation.invitedBy, at: invitation.createdAt }
       })
-    ])
+      return true
+    })
   }
 
   async find(id: string): Promise<InvitationView | null> {
@@ -193,12 +196,12 @@ export class PrismaInvitationStore implements InvitationStore {
   }
 
   async accountOfEmail(email: string): Promise<InvitedAccount | null> {
-    const row = await this.database.user.findFirst({
-      where: { email: { equals: email, mode: 'insensitive' } },
-      select: ACCOUNT,
-      orderBy: [{ emailConfirmed: 'desc' }, { createdAt: 'asc' }]
-    })
-    return row === null ? null : accountOf(row)
+    // The address is compared whole, in lower case: a pattern match would take `_` for any letter and give an invitation to another person
+    const found = await this.database.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "users" WHERE lower("email") = ${email.toLowerCase()}
+      ORDER BY "email_confirmed" DESC, "created_at" ASC LIMIT 1`
+    const [first] = found
+    return first === undefined ? null : this.account(first.id)
   }
 
   async guests(botId: string): Promise<readonly GuestRow[]> {
@@ -218,6 +221,14 @@ export class PrismaInvitationStore implements InvitationStore {
     return row === null ? null : guestOf(row)
   }
 
+  async setGuestAccess(botId: string, userId: string, access: GuestAccess, at: Date): Promise<boolean> {
+    const { count } = await this.database.botGuest.updateMany({
+      where: { botId, userId },
+      data: { access, updatedAt: at }
+    })
+    return count === 1
+  }
+
   async botNames(botId: string): Promise<{ readonly botName: string; readonly ownerId: string } | null> {
     const bot = await this.database.bot.findFirst({
       where: { id: botId, deletedAt: null },
@@ -229,8 +240,11 @@ export class PrismaInvitationStore implements InvitationStore {
   holdWaiting(now: Date): Promise<number> {
     return this.database.$executeRaw`
       UPDATE "bot_invitations" SET "paused_at" = ${now}
-      WHERE "paused_at" IS NULL AND EXISTS (
-        SELECT 1 FROM "users" WHERE lower("users"."email") = "bot_invitations"."email" AND "users"."access" = ${USER_ACCESS.Waiting})`
+      WHERE "paused_at" IS NULL AND "expires_at" > ${now}
+        AND EXISTS (
+          SELECT 1 FROM "users" WHERE lower("users"."email") = "bot_invitations"."email" AND "users"."access" = ${USER_ACCESS.Waiting})
+        AND NOT EXISTS (
+          SELECT 1 FROM "users" WHERE lower("users"."email") = "bot_invitations"."email" AND "users"."access" = ${USER_ACCESS.Active} AND "users"."email_confirmed")`
   }
 
   releaseAdmitted(now: Date): Promise<number> {
@@ -240,12 +254,12 @@ export class PrismaInvitationStore implements InvitationStore {
         SELECT 1 FROM "users" WHERE lower("users"."email") = "bot_invitations"."email" AND "users"."access" = ${USER_ACCESS.Waiting})`
   }
 
-  async endOld(now: Date, heldBefore: Date): Promise<number> {
+  async endOld(now: Date, madeBefore: Date): Promise<number> {
     const { count } = await this.database.botInvitation.deleteMany({
       where: {
         OR: [
           { pausedAt: null, expiresAt: { lte: now } },
-          { pausedAt: { lt: heldBefore } },
+          { createdAt: { lt: madeBefore } },
           // A bot that was deleted keeps its row: its invitations end with it, and their addresses are erased
           { bot: { deletedAt: { not: null } } }
         ]

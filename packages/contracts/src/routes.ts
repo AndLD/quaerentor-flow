@@ -1334,7 +1334,8 @@ export const API_ROUTES = {
     method: 'post',
     path: '/bots/{botId}/leave',
     operationId: 'leaveBot',
-    summary: 'A guest leaves a bot that was shared with them; the owner is told. 404 for the owner of the bot and for a stranger (task 22.3)',
+    summary:
+      'A guest leaves a bot that was shared with them; the owner is told. 404 for the owner of the bot and for a stranger (task 22.3)',
     response: deletedSchema
   },
   listMyInvitations: {

@@ -11,9 +11,11 @@ describe('the links of the invitations to a bot (task 22.3)', () => {
 
     expect(links.read(links.tokenOf(id))).toBe(id)
     expect(links.read(links.tokenOf(id))).toBe(id)
-    expect(links.urlOf(links.tokenOf(id), 'uk')).toBe(
-      `https://flow.test/uk/app/invitations/${encodeURIComponent(links.tokenOf(id))}`
-    )
+    // The address has no dot, so that the website's proxy sees a page and not a file, and the page writes the dots back
+    const url = links.urlOf(links.tokenOf(id), 'uk')
+    expect(url.startsWith('https://flow.test/uk/app/invitations/')).toBe(true)
+    expect(url.split('/').pop()).not.toContain('.')
+    expect(links.read(decodeURIComponent(url.split('/').pop() ?? '').replaceAll('~', '.'))).toBe(id)
   })
 
   it('stand for nothing when they were not made here, were changed, or are another invitation’s', () => {
