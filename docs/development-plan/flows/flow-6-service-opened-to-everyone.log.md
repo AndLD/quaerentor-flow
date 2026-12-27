@@ -3223,3 +3223,43 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decided by the orchestrator:** I-219 stays in `0.2.10`, since the owner added it there and it is a fix of `0.2.9` too; the acceptance (16.9, step 12) comes after `0.2.10` and is of it too, as with each release that joined this flow; step 11 (16.7) waits for nothing of it
 - **The map:** row 42 with I-219, I-220, I-221, I-224, I-225 and I-226; row 43 with I-222, which changes the history of versions as I-219 does, and I-223; row 44 the cut
 - **Next step:** at the owner's word, 10f to 🟡 and row 42
+
+### 2026-12-27 03:52 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 42 to row 44, then stop
+- **By the owner, on 2026-12-27:** "Continue flow 6 by waves. Complete 0.2.10 and cut of without asking me". It starts step 10f, and is their word that step 10g stops for
+- **Usage before:** 5-hour 8% (resets 2026-12-27T06:30:00Z) · weekly 67% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-27 03:52 — decision D0: wave 42 started: I-219, I-220, I-221, I-224, I-225, I-226
+- **Units:** I-219 (2 SP), I-220, I-221, I-224, I-225 (1 SP each), I-226 (3 SP)
+- **Gate:** GO, 6 of 6 fit (5-hour 16.2%, weekly 2.5% by the estimate; about 45% and 6% by the real cost of the rows before)
+- **Held sessions, opened on the owner's turn:** I-222 `local_0f3d4920-e2aa-42f1-91a7-5bdeb1968c07`, I-223 `local_d237d796-4947-469b-9d0d-76b472766a01`, the cut `local_385ee391-7d56-416c-b715-755f12f5a122`; each waits for "Go:"
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-219
+- **Executor:** session · **Worker:** `local_e48e8d38-b999-45c5-b8b9-8be6ec68bdb3` (f6-r42-i-219) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-220
+- **Executor:** session · **Worker:** `local_8cbf1d0d-0709-48dc-8fb5-13efbe436fb6` (f6-r42-i-220) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-221
+- **Executor:** session · **Worker:** `local_53b0e6c7-553b-42ba-bcfc-7065b1bd9050` (f6-r42-i-221) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-224
+- **Executor:** session · **Worker:** `local_036c349c-283d-49e5-8258-89ee47cb9cef` (f6-r42-i-224) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-225
+- **Executor:** session · **Worker:** `local_86fe510d-765d-4c7c-99f6-502f4836c50e` (f6-r42-i-225) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-226
+- **Executor:** session · **Worker:** `local_676a0cb8-7a43-423d-92bc-d31e28382a93` (f6-r42-i-226) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
