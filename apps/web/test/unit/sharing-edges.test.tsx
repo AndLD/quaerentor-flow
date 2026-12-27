@@ -511,7 +511,13 @@ describe('a read-only area that gets more fields, and the save that reads the ne
         <ReadOnlyArea>
           <input aria-label="first" />
           {more && <input aria-label="second" />}
-          <button type="button" aria-expanded="false" onClick={() => { setMore(true); }}>
+          <button
+            type="button"
+            aria-expanded="false"
+            onClick={() => {
+              setMore(true)
+            }}
+          >
             Open
           </button>
         </ReadOnlyArea>
