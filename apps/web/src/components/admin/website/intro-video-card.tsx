@@ -72,7 +72,7 @@ export function IntroVideoCard({
   const [subtitles, setSubtitles] = useState<Subtitles>(video.subtitles)
   const [poster, setPoster] = useState(video.poster)
   const [posterBlob, setPosterBlob] = useState<Blob | null>(null)
-  const [file, setFile] = useState({ key: video.video, seconds: video.seconds })
+  const [file, setFile] = useState({ key: video.video, seconds: video.seconds, shape: video.shape })
   const [problem, setProblem] = useState<string | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
   const [saved, setSaved] = useState(justSaved)
@@ -156,7 +156,7 @@ export function IntroVideoCard({
       const key = await send('video', chosen)
       if (key !== null) {
         edited()
-        setFile({ key, seconds: opened.seconds })
+        setFile({ key, seconds: opened.seconds, shape: opened.shape })
       }
     } catch (error) {
       const reason: VideoProblem = error instanceof VideoRefused ? error.problem : VIDEO_PROBLEM.NotPlayable
@@ -189,6 +189,7 @@ export function IntroVideoCard({
     name: name.trim(),
     video: file.key,
     seconds: file.seconds,
+    shape: file.shape,
     poster,
     subtitles: Object.fromEntries(Object.entries(subtitles)),
     // The languages that are stored stay in the video whether or not the editor offers them: a save never takes one away that it did not show
@@ -229,10 +230,12 @@ export function IntroVideoCard({
               />
             </label>
             <p className="text-sm text-muted-foreground">
-              {t('details', {
+              {t(file.shape === null ? 'details' : 'detailsShaped', {
                 name: video.type === 'video/webm' ? 'WebM' : 'MP4',
                 seconds: file.seconds,
-                megabytes: (Math.round((video.bytes / 1024 / 1024) * 10) / 10).toLocaleString('en')
+                megabytes: (Math.round((video.bytes / 1024 / 1024) * 10) / 10).toLocaleString('en'),
+                width: file.shape?.width ?? 0,
+                height: file.shape?.height ?? 0
               })}
             </p>
           </div>

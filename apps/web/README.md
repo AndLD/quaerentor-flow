@@ -9,7 +9,7 @@ The website of the service, built with Next.js: the public site, the account pag
 
 From the repository root, after `npm ci && npm run build`. The whole service at once is in
 [the development guide](../../docs/engineering/development.md); the website alone, with an API that already runs (`API_URL`, see
-[`.env.example`](./.env.example)):
+[`.env.example`](.env.example)):
 
 ```bash
 npm run dev -w apps/web

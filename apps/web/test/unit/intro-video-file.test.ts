@@ -165,6 +165,17 @@ describe('opening a video in the page (I-166)', () => {
     expect(FakeVideo.next?.removed).toBe(true)
   })
 
+  it('reads the width and the height of the video as its shape, whole as the player has them, and none where they are outside what a shape may be (I-229)', async () => {
+    video({ videoWidth: 1080, videoHeight: 1920 })
+    expect((await openVideo(mp4())).shape).toEqual({ width: 1080, height: 1920 })
+
+    video({ videoWidth: 1080, videoHeight: 1080 })
+    expect((await openVideo(mp4())).shape).toEqual({ width: 1080, height: 1080 })
+
+    video({ videoWidth: 12000, videoHeight: 100 })
+    expect((await openVideo(mp4())).shape).toBeNull()
+  })
+
   it('finds out the length of a recording that has none in its header, by seeking to its end', async () => {
     video({
       duration: Infinity,

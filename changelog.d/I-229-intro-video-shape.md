@@ -1,0 +1,1 @@
+Changed: on a phone the intro video of the landing page plays in a player of the video's own shape, vertical (9:16), square (1:1) or wide, whole on the screen with its controls and with no black sides, and the page does not move when the video starts; from a tablet on, the figure stays 16:9. The admin area says the shape of each video beside its length and size.
