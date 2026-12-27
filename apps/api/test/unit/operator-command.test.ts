@@ -10,7 +10,8 @@ const limitsNow = {
   runsPer24Hours: 24,
   fixedItemsPerBot: 5,
   retentionDays: 14,
-  dataRequestTestsPerDay: 20
+  dataRequestTestsPerDay: 20,
+  sentenceLength: 500
 }
 
 type Admitted = Awaited<ReturnType<Operator['admission']['admit']>>
@@ -51,6 +52,19 @@ describe('the operator command', () => {
       name: 'admit',
       email: 'a@example.com',
       limits: { runsPer24Hours: 24, fixedItemsPerBot: 5 }
+    })
+  })
+
+  it('raises the longest sentence by a number, and has no unlimited for it', () => {
+    expect(parseOperatorCommand(['admit', 'a@example.com', '--sentence-length', '2000'])).toEqual({
+      name: 'admit',
+      email: 'a@example.com',
+      limits: { sentenceLength: 2000 }
+    })
+    expect(() => parseOperatorCommand(['admit', 'a@example.com', '--sentence-length', 'unlimited'])).toThrow(USAGE)
+    // Another limit may be unlimited
+    expect(parseOperatorCommand(['admit', 'a@example.com', '--bots', 'unlimited'])).toMatchObject({
+      limits: { bots: 'unlimited' }
     })
   })
 

@@ -394,6 +394,8 @@ export {
   limitsSchema,
   planSchema,
   plansSchema,
+  SENTENCE_LENGTH,
+  sentenceLengthSchema,
   usageSchema,
   type Limits,
   type Plan,

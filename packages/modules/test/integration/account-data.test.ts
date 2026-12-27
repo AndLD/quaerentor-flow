@@ -62,7 +62,7 @@ describe('the data of an account', () => {
     await database.userApiKey.create({
       data: { userId, provider: 'tavily', record: SECRET, hint: '…abcd', keyId: 'key-1', createdAt: at, updatedAt: at }
     })
-    await database.userLimitOverride.create({ data: { userId, bots: 7, updatedAt: at } })
+    await database.userLimitOverride.create({ data: { userId, bots: 7, sentenceLength: 1500, updatedAt: at } })
     await database.session.create({
       data: {
         id: id(owner, 1),
@@ -392,7 +392,7 @@ describe('the data of an account', () => {
         id: ANN,
         email: 'a@example.com',
         hasAvatar: true,
-        limitOverrides: { bots: 7 }
+        limitOverrides: { bots: 7, sentenceLength: 1500, dataRequestTestsPerDay: null }
       })
       expect(data.bots.map(({ id: botId, deletedAt }) => [botId, deletedAt !== null])).toEqual([
         [id('a', 3, 1), false],

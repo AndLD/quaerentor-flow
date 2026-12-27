@@ -65,7 +65,8 @@ describe("the API's defaults of the service in the admin area", () => {
     runsPer24Hours: 2,
     fixedItemsPerBot: 0,
     retentionDays: 14,
-    dataRequestTestsPerDay: 20
+    dataRequestTestsPerDay: 20,
+    sentenceLength: 500
   }
 
   const code = (answer: { body: unknown }): string => apiErrorSchema.parse(answer.body).code
@@ -118,7 +119,8 @@ describe("the API's defaults of the service in the admin area", () => {
           runsPer24Hours: 2,
           fixedItemsPerBot: 0,
           retentionDays: 14,
-          dataRequestTestsPerDay: 20
+          dataRequestTestsPerDay: 20,
+          sentenceLength: 500
         }
       }
     ])

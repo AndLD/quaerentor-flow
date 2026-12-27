@@ -7,7 +7,7 @@ import {
   type CreateBotIdea,
   IDEA_STATE
 } from '@quaerentor/contracts'
-import { type Limit, UNLIMITED } from '@quaerentor/contracts'
+import { type Limit, SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/contracts'
 import { type Clock, failed, type JobQueue, type Result, succeeded } from '@quaerentor/kernel'
 import type { TestFailure, TestMode } from '../../test-mode/index.js'
 import { type BotIdeaRepository, IDEA_FULL, type IdeaLimits } from './bot-idea-repository.js'
@@ -19,7 +19,15 @@ export const IDEA_FAILURE = {
   /** The service's requests of the day on its own keys are used up. */
   Busy: 'ideas-busy'
 } as const
-export type IdeaFailure = (typeof IDEA_FAILURE)[keyof typeof IDEA_FAILURE] | TestFailure
+
+/** A sentence longer than the user's limit of their plan (I-227): no request is made, and the limit is named. */
+export interface SentenceTooLong {
+  readonly tooLong: true
+  /** The most characters that the user's limit allows. */
+  readonly limit: number
+}
+
+export type IdeaFailure = (typeof IDEA_FAILURE)[keyof typeof IDEA_FAILURE] | TestFailure | SentenceTooLong
 
 /** The token of `BotIdeas` among the providers. */
 export const BOT_IDEAS = Symbol('BotIdeas')
@@ -33,7 +41,9 @@ export class BotIdeas {
     private readonly repository: BotIdeaRepository,
     private readonly keys: { list(userId: string): Promise<readonly { readonly provider: ApiKeyProvider }[]> },
     private readonly testMode: Pick<TestMode, 'refusalOfServiceKey'>,
-    private readonly plans: { limitsOf(userId: string): Promise<{ readonly topicsPerBot: Limit }> },
+    private readonly plans: {
+      limitsOf(userId: string): Promise<{ readonly topicsPerBot: Limit; readonly sentenceLength: Limit }>
+    },
     private readonly queue: Pick<JobQueue, 'send'>,
     private readonly limits: () => Promise<IdeaLimits>,
     private readonly clock: Clock,
@@ -48,6 +58,10 @@ export class BotIdeas {
     user: { readonly id: string; readonly timeZone: string },
     { sentence, language, timeZone }: CreateBotIdea
   ): Promise<Result<BotIdea, IdeaFailure>> {
+    // The user's own limit decides, before anything is spent; the contract holds the most that anyone may send
+    const { topicsPerBot, sentenceLength } = await this.plans.limitsOf(user.id)
+    const longest = sentenceLength === UNLIMITED ? SENTENCE_LENGTH.max : Math.min(sentenceLength, SENTENCE_LENGTH.max)
+    if (sentence.length > longest) return failed({ tooLong: true, limit: longest })
     const ownKey =
       !(await this.serviceKeys.isOn(user.id)) &&
       (await this.keys.list(user.id)).some(({ provider }) => provider === API_KEY_PROVIDER.Gemini)
@@ -56,7 +70,6 @@ export class BotIdeas {
       if (refused !== null) return failed(refused)
     }
     const id = randomUUID()
-    const { topicsPerBot } = await this.plans.limitsOf(user.id)
     const idea = {
       id,
       userId: user.id,

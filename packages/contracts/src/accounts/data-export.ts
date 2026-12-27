@@ -161,7 +161,9 @@ const limitOverridesSchema = z.object({
   fixedItemsPerBot: raisedSchema,
   retentionDays: raisedSchema,
   /** Absent in the files made before task 13.18, which made it a limit of the user. */
-  dataRequestTestsPerDay: raisedSchema.optional()
+  dataRequestTestsPerDay: raisedSchema.optional(),
+  /** Absent in the files made before I-227, which made it a limit of the plan. */
+  sentenceLength: raisedSchema.optional()
 })
 
 /** A notification the user has, as it is kept: its kind, what its event named, and when. */

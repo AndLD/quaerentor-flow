@@ -39,7 +39,8 @@ const free: Usage = {
     runsPer24Hours: 2,
     fixedItemsPerBot: 0,
     retentionDays: 14,
-    dataRequestTestsPerDay: 20
+    dataRequestTestsPerDay: 20,
+    sentenceLength: 500
   },
   botsUsed: 1,
   runsUsed: 1,
@@ -73,7 +74,8 @@ describe('the home page of the cabinet', () => {
       'Your plan: Free',
       [
         ['Runs left', '1 of 2'],
-        ['Bots', '1 of 1']
+        ['Bots', '1 of 1'],
+        ['Longest sentence for a bot', '500 characters']
       ]
     ],
     [
@@ -82,7 +84,8 @@ describe('the home page of the cabinet', () => {
       'Ваш тариф: Безкоштовний',
       [
         ['Залишилось запусків', '1 із 2'],
-        ['Боти', '1 із 1']
+        ['Боти', '1 із 1'],
+        ['Найдовше речення для бота', '500 символів']
       ]
     ]
   ] as const)('shows the plan, the runs left and the bots used in %s', async (locale, title, plan, figures) => {

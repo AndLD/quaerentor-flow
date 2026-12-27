@@ -1,4 +1,4 @@
-import { limitOverrideSchema } from '@quaerentor/contracts'
+import { limitOverrideSchema, sentenceLengthSchema } from '@quaerentor/contracts'
 import { Prisma } from '../../generated/prisma/client.js'
 import type { Database } from '../../database/index.js'
 import {
@@ -14,10 +14,13 @@ const NOT_FOUND = 'P2025'
 const codeOf = (error: unknown): string | undefined =>
   error instanceof Prisma.PrismaClientKnownRequestError ? error.code : undefined
 
+/** A preset as stored: one saved before I-227 names no sentence length, which is read as none. */
+const storedLimitsSchema = limitOverrideSchema.extend({ sentenceLength: sentenceLengthSchema.nullable().catch(null) })
+
 const presetOf = (row: { id: string; name: string; limits: unknown; updatedAt: Date }): StoredPreset => ({
   id: row.id,
   name: row.name,
-  limits: limitOverrideSchema.parse(row.limits),
+  limits: storedLimitsSchema.parse(row.limits),
   updatedAt: row.updatedAt
 })
 

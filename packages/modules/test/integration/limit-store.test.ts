@@ -101,6 +101,23 @@ describe("the store of the users' limits", () => {
     expect((await store.recordOf(BOB))?.override).toEqual({})
   })
 
+  it('keeps the longest sentence by its column, and reads a value that cannot be one as left out', async () => {
+    expect(await store.saveOverride(BOB, { sentenceLength: 2500, bots: 2 }, at)).toBe(true)
+    expect((await store.recordOf(BOB))?.override).toEqual({ sentenceLength: 2500, bots: 2 })
+
+    await database.userLimitOverride.update({
+      where: { userId: BOB },
+      data: { sentenceLength: 9000, unlimited: ['bots'] }
+    })
+    expect((await store.recordOf(BOB))?.override).toEqual({ bots: 'unlimited' })
+    await database.userLimitOverride.update({
+      where: { userId: BOB },
+      data: { sentenceLength: null, unlimited: ['sentenceLength'] }
+    })
+    expect((await store.recordOf(BOB))?.override).toEqual({ bots: 2 })
+    expect(await store.saveOverride(BOB, {}, at)).toBe(true)
+  })
+
   it('lets a user whose bots are unlimited have more than any number, and a limited one has no more than their number', async () => {
     const CAL = '00000000-0000-4000-8000-00000000000c'
     await createUser(database, CAL, at)

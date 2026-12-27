@@ -24,7 +24,15 @@ export default async function BotsPage({ params }: { params: Promise<{ locale: s
     <div className="mx-auto grid max-w-2xl gap-6">
       <BotsTitle />
       <BotList bots={bots} used={usage.botsUsed} limit={usage.limits.bots} timeZone={timeZoneName(account.timeZone)} />
-      {ownKey && <IdeaCard mode={mode} ownKey botLimit={usage.limits.bots} timeZone={account.timeZone} />}
+      {ownKey && (
+        <IdeaCard
+          mode={mode}
+          ownKey
+          botLimit={usage.limits.bots}
+          sentenceLimit={usage.limits.sentenceLength}
+          timeZone={account.timeZone}
+        />
+      )}
       <NewBotForm language={account.language} timeZone={account.timeZone} botLimit={usage.limits.bots} />
     </div>
   )

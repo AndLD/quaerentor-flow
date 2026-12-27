@@ -225,7 +225,8 @@ export class PrismaDataExportReader implements DataExportReader {
                     runsPer24Hours: raised(limitOverride, 'runsPer24Hours'),
                     fixedItemsPerBot: raised(limitOverride, 'fixedItemsPerBot'),
                     retentionDays: raised(limitOverride, 'retentionDays'),
-                    dataRequestTestsPerDay: raised(limitOverride, 'dataRequestTestsPerDay')
+                    dataRequestTestsPerDay: raised(limitOverride, 'dataRequestTestsPerDay'),
+                    sentenceLength: raised(limitOverride, 'sentenceLength')
                   }
           },
           apiKeys: user.apiKeys.map(({ createdAt, updatedAt, ...key }) => ({

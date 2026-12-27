@@ -2,7 +2,7 @@ import { type Limit, UNLIMITED } from '@quaerentor/contracts'
 import { type AccessControl, FIRST_SUPER_ADMIN_REFUSAL } from '@quaerentor/modules/access'
 import { ADMISSION_REFUSAL, type ServerAdmission } from '@quaerentor/modules/accounts'
 import { RunSampleRefused, type RunSamples } from '@quaerentor/modules/publishing'
-import { LIMIT, type LimitName, type LimitOverride, type UserLimits } from '@quaerentor/modules/plans'
+import { BOUNDED_LIMITS, LIMIT, type LimitName, type LimitOverride, type UserLimits } from '@quaerentor/modules/plans'
 import {
   parseServiceKeyCommand,
   runServiceKeyCommand,
@@ -29,7 +29,9 @@ export const LIMIT_OPTIONS: Readonly<Record<string, LimitName>> = {
   '--runs-per-day': LIMIT.RunsPer24Hours,
   '--fixed-items': LIMIT.FixedItemsPerBot,
   '--retention-days': LIMIT.RetentionDays,
-  '--data-request-tests': LIMIT.DataRequestTestsPerDay
+  '--data-request-tests': LIMIT.DataRequestTestsPerDay,
+  // A number alone: the limit has no unlimited, and a number out of its bounds is refused when the limits are raised (I-227)
+  '--sentence-length': LIMIT.SentenceLength
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -75,6 +77,7 @@ export function parseOperatorCommand(args: readonly string[]): OperatorCommand {
     const limit = LIMIT_OPTIONS[options[index] ?? '']
     const value = options[index + 1] ?? ''
     if (limit === undefined || !(value === UNLIMITED || /^\d{1,9}$/.test(value))) throw new UsageError()
+    if (value === UNLIMITED && BOUNDED_LIMITS[limit] !== undefined) throw new UsageError()
     limits[limit] = value === UNLIMITED ? UNLIMITED : Number(value)
   }
   return { name, email, limits }
