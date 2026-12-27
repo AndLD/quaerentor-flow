@@ -33,5 +33,4 @@ the `Reported:` line of the issue that holds it.
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-220](./I-220.md) | A signed-in person who opens the sign-in or the sign-up is taken to the cabinet in the language of their account, not of the page they were on | Unclassified | C1 | 1 | ⬜ | — |
 | [I-222](./I-222.md) | The page of a bot in the cabinet: the versions of the settings are for the admins only for now, and the link "Runs and posts" is always underlined | Unclassified | C1 | 1 | ⬜ | — |
-| [I-223](./I-223.md) | «Зв’язатися з продажами» is not good Ukrainian: it is «Зв’язатися з відділом продажів» | Unclassified | C1 | 1 | ⬜ | — |
 <!-- issue-queue:end -->
