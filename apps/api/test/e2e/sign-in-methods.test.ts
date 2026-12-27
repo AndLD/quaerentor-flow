@@ -197,7 +197,7 @@ describe('the ways an account signs in, through the API', () => {
     expect(cognito.calls).toContain('RevokeToken')
     // The link stays at the pool, so linking again is one sign-in with Google
     expect(await bob.google('bob@example.com', 'locale=en&link=true')).toBe(`/en${SECURITY_PAGE}?notice=google-linked`)
-    expect(await elsewhere.google('bob@example.com')).toBe('/uk/app')
+    expect(await elsewhere.google('bob@example.com')).toBe('/en/app')
     expect(await elsewhere.accountId()).toBe(id)
   })
 
@@ -215,7 +215,7 @@ describe('the ways an account signs in, through the API', () => {
     ]
 
     const linked = new Browser()
-    expect(await linked.google('old-eve@example.com')).toBe('/uk/app')
+    expect(await linked.google('old-eve@example.com')).toBe('/en/app')
     expect(await linked.accountId()).toBe(id)
     expect(await emails()).toEqual(['new-eve@example.com', 'new-eve@example.com'])
 
