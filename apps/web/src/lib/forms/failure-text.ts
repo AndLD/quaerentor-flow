@@ -122,6 +122,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.MaintenanceNone]: 'maintenanceNone',
   [API_ERROR_CODE.MaintenanceTimeRefused]: 'maintenanceTimeRefused',
   [API_ERROR_CODE.InvitationLimit]: 'invitationLimit',
+  [API_ERROR_CODE.GuestsLimit]: 'guestsLimit',
   [API_ERROR_CODE.InvitationOwnAddress]: 'invitationOwnAddress',
   [API_ERROR_CODE.InvitationOtherAccount]: 'invitationOtherAccount',
   [API_ERROR_CODE.Internal]: 'general',

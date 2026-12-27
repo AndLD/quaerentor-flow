@@ -73,7 +73,8 @@ const NONE: LimitOverride = {
   fixedItemsPerBot: null,
   retentionDays: null,
   dataRequestTestsPerDay: null,
-  sentenceLength: null
+  sentenceLength: null,
+  guestsPerBot: null
 }
 const usage = {
   plan: 'free',
@@ -87,7 +88,8 @@ const usage = {
     fixedItemsPerBot: 0,
     retentionDays: 14,
     dataRequestTestsPerDay: 20,
-    sentenceLength: 500
+    sentenceLength: 500,
+    guestsPerBot: 1
   }
 }
 const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail => ({

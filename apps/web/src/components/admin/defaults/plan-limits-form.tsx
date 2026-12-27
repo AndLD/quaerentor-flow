@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  GUESTS_PER_BOT,
   type Limits,
   MOST_PLAN_LIMIT,
   type PlanLimits,
@@ -16,6 +17,12 @@ import { TextField } from '@/components/account/text-field'
 import { useRouter } from '@/i18n/navigation'
 import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
+
+/** The limits that are a number between bounds, with no unlimited (I-227, task 22.5). */
+const BOUNDS: Readonly<Partial<Record<keyof PlanLimits, { readonly min: number; readonly max: number }>>> = {
+  sentenceLength: SENTENCE_LENGTH,
+  guestsPerBot: GUESTS_PER_BOT
+}
 
 const FIELDS = Object.keys(planLimitsSchema.shape) as (keyof PlanLimits)[]
 
@@ -65,8 +72,8 @@ export function PlanLimitsForm({ id, name, limits }: { id: string; name: string;
             value={draft[field]}
             error={
               form.invalid.includes(field)
-                ? field === 'sentenceLength'
-                  ? t('sentenceError', { min: SENTENCE_LENGTH.min, max: SENTENCE_LENGTH.max })
+                ? BOUNDS[field] !== undefined
+                  ? t('boundedError', BOUNDS[field])
                   : t('fieldError', { max: MOST_PLAN_LIMIT })
                 : undefined
             }

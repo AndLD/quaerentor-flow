@@ -46,8 +46,8 @@ const isLegalDocument = (value: unknown): value is (typeof LEGAL_DOCUMENTS)[numb
 
 /** What the words of a notification of sharing a bot name (task 22.3): the access an invitation gives, its answer, and what became of an access. */
 const SHARED_ACCESS = ['viewer', 'editor'] as const
-const SHARED_ANSWERS = ['accepted', 'declined'] as const
-const SHARED_CHANGES = ['viewer', 'editor', 'ended', 'left'] as const
+const SHARED_ANSWERS = ['accepted', 'declined', 'expired'] as const
+const SHARED_CHANGES = ['viewer', 'editor', 'ended', 'left', 'resting', 'restored'] as const
 
 const oneOf = <Value extends string>(values: readonly Value[], found: unknown): Value | undefined =>
   values.find((value) => value === found)

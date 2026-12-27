@@ -206,7 +206,8 @@
       "free": "Free"
     },
     "unlimited": "No limit",
-    "ofUnlimited": "{value}, no limit"
+    "ofUnlimited": "{value}, no limit",
+    "guestsPerBot": "People a bot may be shared with"
   },
   "Admin": {
     "title": "Admin area",
@@ -616,11 +617,11 @@
       "fixedItemsPerBot": "Fixed items in a bot",
       "retentionDays": "Retention, days",
       "dataRequestTestsPerDay": "Tests of data requests in 24 hours",
-      "sentenceLength": "Longest sentence of a bot, characters"
+      "sentenceLength": "Longest sentence of a bot, characters",
+      "guestsPerBot": "People a bot is shared with"
     },
     "limitHint": "The limit now: {value}",
     "limitError": "Enter a whole number from 0 to 1,000,000, or leave it empty.",
-    "limitErrorSentence": "Enter a whole number from {min} to {max}, or leave it empty.",
     "saveLimits": "Save the limits",
     "saving": "Saving…",
     "limitsSaved": "The limits are saved.",
@@ -765,7 +766,9 @@
       "settings": "The rules of the review",
       "updatesOn": "The updates of their bots wait for an admin’s review; the snapshot that is public stays public.",
       "updatesOff": "The updates of their bots are public as soon as they press “Update in the library”."
-    }
+    },
+    "limitErrorBounded": "Enter a whole number from {min} to {max}, or leave it empty.",
+    "guestsUsed": "People a bot may be shared with: {limit}"
   },
   "AdminBots": {
     "search": "Search",
@@ -1198,7 +1201,8 @@
     "noUpdateWaiting": "No update of this bot waits for an admin, so there is nothing to take back.",
     "invitationLimit": "You have sent as many invitations today as are allowed. Try again tomorrow.",
     "invitationOwnAddress": "That is your own address: the bot is already yours.",
-    "invitationOtherAccount": "This invitation is for another account."
+    "invitationOtherAccount": "This invitation is for another account.",
+    "guestsLimit": "The bot is shared with as many people as the plan of its owner allows. Try again when there is room."
   },
   "SignIn": {
     "title": "Sign in",
@@ -2596,7 +2600,9 @@
     },
     "makerAdminNamed": "Made by an admin:",
     "makerAdminUnnamed": "Made by an admin (the audit log does not say which)",
-    "privateHidden": "A source that its user keeps private: its address is not shown"
+    "privateHidden": "A source that its user keeps private: its address is not shown",
+    "makerGuest": "Made by a guest of the bot",
+    "makerFormerGuest": "Made by a former guest of the bot"
   },
   "Runs": {
     "title": "Runs and posts",
@@ -3720,13 +3726,16 @@
     },
     "sharedAnswer": {
       "accepted": "{who} accepted",
-      "declined": "{who} declined"
+      "declined": "{who} declined",
+      "expired": "The invitation for {who} ran out"
     },
     "sharedChange": {
       "viewer": "You are now a viewer",
       "editor": "You are now an editor",
       "ended": "Your access ended",
-      "left": "{who} left the bot"
+      "left": "{who} left the bot",
+      "resting": "Your access rests: the owner’s plan allows fewer people. It comes back when there is room",
+      "restored": "Your access is back"
     },
     "openInvitation": "Open the invitation"
   },
@@ -3753,7 +3762,12 @@
       "admin": "For the admins"
     },
     "eventsOf": "{count, plural, one {# event} other {# events}}",
-    "emailsNotSent": "Emails are not sent yet: the service only logs them until its email sender is set up. What you choose here holds from then on."
+    "emailsNotSent": "Emails are not sent yet: the service only logs them until its email sender is set up. What you choose here holds from then on.",
+    "sharedBots": {
+      "title": "Bots shared with you",
+      "lead": "What goes wrong with a bot is told to its owner. As an editor you may be told the same for a bot shared with you, by the channels you chose above. It is off at first.",
+      "troubleOn": "Tell me what goes wrong with {bot}"
+    }
   },
   "AdminNotices": {
     "writeTitle": "Write the notice",
@@ -4273,7 +4287,6 @@
       "working": "Saving…",
       "saved": "Saved. The limits of {name} hold from now.",
       "fieldError": "A whole number from 0 to {max}.",
-      "sentenceError": "A whole number from {min} to {max}.",
       "fields": {
         "bots": "Bots",
         "topicsPerBot": "Topics of a bot",
@@ -4281,8 +4294,10 @@
         "fixedItemsPerBot": "Fixed items of a bot",
         "retentionDays": "Days a post is kept",
         "dataRequestTestsPerDay": "Tests of data requests in 24 hours",
-        "sentenceLength": "Longest sentence of a bot, characters"
-      }
+        "sentenceLength": "Longest sentence of a bot, characters",
+        "guestsPerBot": "People a bot is shared with"
+      },
+      "boundedError": "A whole number from {min} to {max}."
     }
   },
   "AdminWebsite": {
@@ -4697,5 +4712,22 @@
     "goneTitle": "This invitation does not work",
     "gone": "It was taken back, answered or has run out. Ask the owner for a new one.",
     "toBots": "To your bots"
+  },
+  "AdminGuests": {
+    "guestsTitle": "Guests of the bot",
+    "guestsLead": "People the owner shared the bot with. An access that rests is above the limit of the owner’s plan.",
+    "noGuests": "The bot is shared with nobody.",
+    "sharedTitle": "Bots shared with the user",
+    "sharedLead": "Bots of other users that this user may open.",
+    "noShared": "No bot is shared with this user.",
+    "ownedBy": "Owner: {owner}",
+    "access": {
+      "viewer": "Viewer",
+      "editor": "Editor"
+    },
+    "resting": "resting",
+    "end": "End the access",
+    "endFor": "End the access of {who}",
+    "working": "Working…"
   }
 }

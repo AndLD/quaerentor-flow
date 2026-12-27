@@ -47,7 +47,8 @@ const FREE = {
   fixedItemsPerBot: 0,
   retentionDays: 14,
   dataRequestTestsPerDay: 20,
-  sentenceLength: 500
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 const defaults: ServiceDefaults = { schedule: { times: ['09:00'] }, plans: [{ id: 'free', limits: FREE }] }
 const page = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })

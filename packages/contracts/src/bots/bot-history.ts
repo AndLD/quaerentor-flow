@@ -54,7 +54,7 @@ export const botVersionSummarySchema = z.strictObject({
   at: z.iso.datetime(),
   maker: z.enum(VERSION_MAKER),
   /** Set where a guest of the bot made the version; a former guest where their access is gone. None for the owner's own. */
-  byGuest: z.enum(VERSION_GUEST).nullable(),
+  byGuest: z.enum(VERSION_GUEST).nullable().optional(),
   /** The first version of the bot, which changes nothing over a version before it. */
   first: z.boolean(),
   /** What it changed, by place; none for the first, and none that is known for a version that cannot be read. */

@@ -11,7 +11,8 @@ const limitsNow = {
   fixedItemsPerBot: 5,
   retentionDays: 14,
   dataRequestTestsPerDay: 20,
-  sentenceLength: 500
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 
 type Admitted = Awaited<ReturnType<Operator['admission']['admit']>>

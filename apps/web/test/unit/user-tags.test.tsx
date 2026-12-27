@@ -321,8 +321,16 @@ describe('the tags on a user’s page', () => {
       'uk',
       <UserPanel
         detail={detail([])}
+        sharedBots={[]}
         timeZone="Europe/Kyiv"
-        rights={{ manage: true, limits: false, security: false, library: false, libraryView: false }}
+        rights={{
+          manage: true,
+          limits: false,
+          security: false,
+          library: false,
+          botsManage: false,
+          libraryView: false
+        }}
       />
     )
 

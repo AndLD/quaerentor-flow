@@ -4,6 +4,7 @@ import type { Email, EmailSender, JobQueue, Logger, Notice, Notifier } from '@qu
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { BOT_ACCESS, GUEST_ACCESS } from '../../src/bot-access/index.js'
 import { BotInvitations, INVITE_REFUSAL } from '../../src/bot-invitations/application/bot-invitations.js'
+import { endInvitationsToAddressOf } from '../../src/bot-invitations/infrastructure/end-invitations.js'
 import { GuestRoom } from '../../src/bot-invitations/application/guest-room.js'
 import { InvitationLinks } from '../../src/bot-invitations/application/invitation-links.js'
 import { INVITATION_EMAIL_TEMPLATE, InvitationMails } from '../../src/bot-invitations/application/invitation-mails.js'
@@ -146,7 +147,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
 
   beforeEach(async () => {
     now = START
-    guestLimit = 10
+    guestLimit = 100
     emailsGoOut = true
     told = []
     sent = []
@@ -738,6 +739,192 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       expect(told).toMatchObject([
         { userId: ANN, notice: { kind: NOTIFICATION_KIND.BotAccessChanged, params: { change: 'left', who: 'Bea' } } }
       ])
+    })
+  })
+
+  describe('the people of a bot by plan (task 22.5)', () => {
+    it('counts the guests and the invitations that wait together, an address once, and one that ran out not at all', async () => {
+      guestLimit = 2
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Viewer, ANN)
+      await invite('wait@example.org')
+      expect(await service.invite(owner, BOT, { email: 'more@example.org', access: 'viewer' })).toBe(
+        INVITE_REFUSAL.NoRoom
+      )
+      expect(await database.botInvitation.count()).toBe(1)
+      // The same address again takes the place of its invitation, and is no second person
+      expect(typeof (await service.invite(owner, BOT, { email: 'wait@example.org', access: 'editor' }))).toBe('object')
+      expect(await database.botInvitation.count()).toBe(1)
+      // An invitation taken back makes room, and so do the days that ran out
+      const [waiting] = await service.ofBot(BOT)
+      expect(await service.withdraw(BOT, waiting?.id ?? '')).toBe(true)
+      expect(typeof (await service.invite(owner, BOT, { email: 'one@example.org', access: 'viewer' }))).toBe('object')
+      now = new Date(START.getTime() + (INVITATION_DAYS + 1) * DAY)
+      expect(typeof (await service.invite(owner, BOT, { email: 'two@example.org', access: 'viewer' }))).toBe('object')
+    })
+
+    it('refuses the same way for an address with an account and one without, and counts no refusal among the day’s sends', async () => {
+      guestLimit = 0
+      const before = await database.botInvitationSend.count()
+
+      expect(await service.invite(owner, BOT, { email: 'bea@example.com', access: 'viewer' })).toBe(
+        INVITE_REFUSAL.NoRoom
+      )
+      expect(await service.invite(owner, BOT, { email: 'nobody@example.org', access: 'viewer' })).toBe(
+        INVITE_REFUSAL.NoRoom
+      )
+
+      expect(await database.botInvitationSend.count()).toBe(before)
+      expect(queued).toEqual([])
+    })
+
+    it('holds at the accept too: the person is refused, the owner is told nothing, and the invitation waits', async () => {
+      guestLimit = 2
+      const bea = await invite('bea@example.com')
+      const cal = await invite('cal@example.com')
+      guestLimit = 1
+      told = []
+
+      expect(await service.accept(BEA, bea)).toEqual({ botId: BOT, access: 'viewer' })
+      expect(await service.accept(CAL, cal)).toBe('no-room')
+
+      // Nothing of the second answer reaches the owner, which would show that the address has an account
+      expect(told.map(({ userId, notice }) => [userId, notice.kind])).toEqual([
+        [ANN, NOTIFICATION_KIND.BotInvitationAnswered]
+      ])
+      expect(await database.botInvitation.count()).toBe(1)
+      expect(await database.botGuest.count()).toBe(1)
+      // When the first leaves there is room again
+      expect(await service.leave(BOT, BEA)).toBe(true)
+      expect(await service.accept(CAL, cal)).toEqual({ botId: BOT, access: 'viewer' })
+    })
+
+    it('lets two people accept at once only as far as the limit goes', async () => {
+      guestLimit = 3
+      const ids = [await invite('bea@example.com'), await invite('cal@example.com')]
+      await addUser(WIL, 'wil@example.com', {})
+      ids.push(await invite('wil@example.com'))
+      guestLimit = 1
+
+      const answers = await Promise.all([service.accept(BEA, ids[0] ?? ''), service.accept(CAL, ids[1] ?? '')])
+
+      expect(answers.filter((answer) => typeof answer === 'object')).toHaveLength(1)
+      expect(await database.botGuest.count()).toBe(1)
+    })
+  })
+
+  describe('a smaller plan, and back (task 22.5)', () => {
+    it('lets the guests above the limit rest, oldest first kept, tells them, and gives the access back with the plan', async () => {
+      guestLimit = 2
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Viewer, ANN)
+      now = new Date(START.getTime() + DAY)
+      await guests.grant(BOT, CAL, GUEST_ACCESS.Editor, ANN)
+      told = []
+
+      guestLimit = 1
+      expect(await room.applyTo(ANN)).toBe(1)
+
+      expect((await guests.standingOf(BEA, BOT))?.access).toBe('viewer')
+      expect(await guests.standingOf(CAL, BOT)).toBeNull()
+      expect((await service.guestsOf(BOT)).map(({ userId, restsSince }) => [userId, restsSince !== null])).toEqual([
+        [BEA, false],
+        [CAL, true]
+      ])
+      expect(told).toMatchObject([
+        { userId: CAL, notice: { kind: NOTIFICATION_KIND.BotAccessChanged, params: { change: 'resting', botId: BOT } } }
+      ])
+      // The same limit again changes and tells nothing
+      expect(await room.applyTo(ANN)).toBe(0)
+      expect(told).toHaveLength(1)
+
+      guestLimit = 2
+      expect(await room.applyTo(ANN)).toBe(1)
+      expect((await guests.standingOf(CAL, BOT))?.access).toBe('editor')
+      expect(told.at(-1)).toMatchObject({
+        userId: CAL,
+        notice: { kind: NOTIFICATION_KIND.BotAccessChanged, params: { change: 'restored' } }
+      })
+    })
+
+    it('is done for every owner by the hourly upkeep, and a guest who left makes room for the one who rests', async () => {
+      guestLimit = 2
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Viewer, ANN)
+      now = new Date(START.getTime() + DAY)
+      await guests.grant(BOT, CAL, GUEST_ACCESS.Viewer, ANN)
+      guestLimit = 1
+
+      await upkeep.run()
+      expect(await guests.standingOf(CAL, BOT)).toBeNull()
+
+      expect(await service.leave(BOT, BEA)).toBe(true)
+      await upkeep.run()
+      expect((await guests.standingOf(CAL, BOT))?.access).toBe('viewer')
+    })
+
+    it('puts no bot of another owner, and no deleted bot, under the limit of this one', async () => {
+      guestLimit = 1
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Viewer, ANN)
+      await database.botGuest.create({
+        data: { botId: BOT, userId: CAL, access: 'viewer', createdAt: START, updatedAt: START, restsSince: START }
+      })
+
+      expect(await room.applyTo(BEA)).toBe(0)
+      expect(await room.applyTo(ANN)).toBe(0)
+      expect(
+        (await database.botGuest.findUniqueOrThrow({ where: { botId_userId: { botId: BOT, userId: CAL } } })).restsSince
+      ).not.toBeNull()
+    })
+  })
+
+  describe('the end of an invitation by its days (task 22.5)', () => {
+    it('is told to the owner once, the same day for every address, and the address is only masked in it', async () => {
+      await addUser(WIL, 'wil@example.com', { access: 'waiting' })
+      await invite('wil@example.com')
+      await invite('nobody@example.org')
+      await upkeep.run()
+      told = []
+
+      now = new Date(START.getTime() + INVITATION_DAYS * DAY + 1000)
+      await upkeep.run()
+      await upkeep.run()
+
+      expect(told.map(({ userId, notice }) => [userId, notice.kind, notice.params?.['answer']])).toEqual([
+        [ANN, NOTIFICATION_KIND.BotInvitationAnswered, 'expired'],
+        [ANN, NOTIFICATION_KIND.BotInvitationAnswered, 'expired']
+      ])
+      const who = told.map(({ notice }) => notice.params?.['who']).sort()
+      expect(who).toEqual(['n***@e***.org', 'w***@e***.com'])
+      // The invitation of the person who waits is still held, and the owner has been told all the same
+      expect(await database.botInvitation.count()).toBe(1)
+    })
+
+    it('tells nothing of an invitation that was answered, taken back, or of a bot that is gone', async () => {
+      const answered = await invite('bea@example.com')
+      const taken = await invite('cal@example.com')
+      await service.accept(BEA, answered)
+      await service.withdraw(BOT, taken)
+      await invite('gone@example.org')
+      await new PrismaBotRepository(database).delete(ANN, BOT, now)
+      told = []
+
+      now = new Date(START.getTime() + INVITATION_DAYS * DAY + 1000)
+      await upkeep.run()
+
+      expect(told).toEqual([])
+    })
+  })
+
+  describe('the erasure of an invited person (task 22.5)', () => {
+    it('ends the invitations to the address and erases it, unless another account has the address still', async () => {
+      await invite('bea@example.com')
+      await invite('cal@example.com')
+
+      expect(await endInvitationsToAddressOf(database, BEA)).toBe(1)
+
+      expect(await database.botInvitation.findMany({ select: { email: true } })).toEqual([{ email: 'cal@example.com' }])
+      // A second account with the same address keeps the invitation for it
+      await addUser(WIL, 'CAL@example.com', {})
+      expect(await endInvitationsToAddressOf(database, CAL)).toBe(0)
+      expect(await database.botInvitation.count()).toBe(1)
     })
   })
 })
