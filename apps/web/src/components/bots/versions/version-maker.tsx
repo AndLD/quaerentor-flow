@@ -1,4 +1,10 @@
-import { VERSION_MAKER, type VersionAdmin, type VersionMaker as Maker } from '@quaerentor/contracts'
+import {
+  VERSION_GUEST,
+  VERSION_MAKER,
+  type VersionAdmin,
+  type VersionGuest,
+  type VersionMaker as Maker
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Link } from '@/i18n/navigation'
@@ -10,16 +16,21 @@ const LABEL = {
   [VERSION_MAKER.Unknown]: 'makerUnknown'
 } as const
 
+const GUEST_LABEL = { [VERSION_GUEST.Guest]: 'makerGuest', [VERSION_GUEST.Former]: 'makerFormerGuest' } as const
+
 /**
  * Who made a version, and an automatic one marked so; the one of a version from before the maker was kept is not guessed. In the admin area (`inAdminArea`)
  * an admin's version names the admin whom the audit log gives (I-205), which the bot's user is never told: "an admin" is all they read.
  */
 export function VersionMaker({
   maker,
+  byGuest = null,
   admin,
   inAdminArea = false
 }: {
   maker: Maker
+  /** A guest of the bot made it (task 22.5): said as a guest, or as a former guest where their access is gone. */
+  byGuest?: VersionGuest | null | undefined
   admin?: VersionAdmin | null | undefined
   inAdminArea?: boolean
 }): JSX.Element {
@@ -43,6 +54,8 @@ export function VersionMaker({
         </>
       ) : named ? (
         t('makerAdminUnnamed')
+      ) : byGuest !== null && maker === VERSION_MAKER.User ? (
+        t(GUEST_LABEL[byGuest])
       ) : (
         t(LABEL[maker])
       )}

@@ -45,7 +45,8 @@ const overrideOf = (raised: Raised): LimitOverride => ({
   fixedItemsPerBot: raised.fixedItemsPerBot ?? null,
   retentionDays: raised.retentionDays ?? null,
   dataRequestTestsPerDay: raised.dataRequestTestsPerDay ?? null,
-  sentenceLength: typeof raised.sentenceLength === 'number' ? raised.sentenceLength : null
+  sentenceLength: typeof raised.sentenceLength === 'number' ? raised.sentenceLength : null,
+  guestsPerBot: typeof raised.guestsPerBot === 'number' ? raised.guestsPerBot : null
 })
 
 /** The limits that a set of the contract names, each by its name; the ones that are none are left out. */
@@ -65,7 +66,9 @@ export class UserAdmin {
     private readonly limits: UserLimits,
     private readonly sessions: Pick<Sessions, 'endAll'>,
     private readonly bots: Pick<Bots, 'syncSchedule'>,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    /** Brings the guests of the user's bots within their new limit of guests (task 22.5); the hourly pass does it too. */
+    private readonly room: { applyTo(ownerId: string): Promise<number> } = { applyTo: () => Promise.resolve(0) }
   ) {}
 
   /** A page of the users, the newest first, with the cursor of the next page when there is one. */
@@ -148,6 +151,8 @@ export class UserAdmin {
     const saved = await this.limits.setOverride(userId, raisedOf(override))
     // The contract's schema has accepted every value, so only a user who is not there is refused
     if (!saved.ok) return failed(USER_ADMIN_REFUSAL.NotFound)
+    // The guests of the user's bots rest or come back by the new limit now; a failure here is made good by the hourly pass
+    await this.room.applyTo(userId).catch(() => 0)
     return succeeded(await this.limitsOf(userId))
   }
 

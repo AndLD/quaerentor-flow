@@ -206,7 +206,8 @@
       "free": "Darmowy"
     },
     "unlimited": "Bez limitu",
-    "ofUnlimited": "{value}, bez limitu"
+    "ofUnlimited": "{value}, bez limitu",
+    "guestsPerBot": "Osoby, którym można udostępnić bota"
   },
   "Admin": {
     "title": "Panel administratora",
@@ -616,11 +617,11 @@
       "fixedItemsPerBot": "Stałe pozycje w bocie",
       "retentionDays": "Okres przechowywania, dni",
       "dataRequestTestsPerDay": "Testy żądań danych w ciągu 24 godzin",
-      "sentenceLength": "Najdłuższe zdanie bota, znaków"
+      "sentenceLength": "Najdłuższe zdanie bota, znaków",
+      "guestsPerBot": "Osoby, którym udostępniono bota"
     },
     "limitHint": "Limit obecnie: {value}",
     "limitError": "Wpisz liczbę całkowitą od 0 do 1 000 000 albo zostaw pole puste.",
-    "limitErrorSentence": "Wpisz liczbę całkowitą od {min} do {max} albo zostaw pole puste.",
     "saveLimits": "Zapisz limity",
     "saving": "Zapisywanie…",
     "limitsSaved": "Limity zostały zapisane.",
@@ -765,7 +766,9 @@
       "settings": "Reguły sprawdzania",
       "updatesOn": "Aktualizacje jego botów czekają na sprawdzenie przez administratora; publiczna migawka pozostaje publiczna.",
       "updatesOff": "Aktualizacje jego botów są publiczne, gdy tylko naciśnie „Zaktualizuj w bibliotece”."
-    }
+    },
+    "limitErrorBounded": "Wpisz liczbę całkowitą od {min} do {max} albo zostaw pole puste.",
+    "guestsUsed": "Osoby, którym można udostępnić bota: {limit}"
   },
   "AdminBots": {
     "search": "Szukaj",
@@ -1198,7 +1201,8 @@
     "noUpdateWaiting": "Żadna aktualizacja tego bota nie czeka na administratora, więc nie ma czego wycofywać.",
     "invitationLimit": "Wysłano dziś tyle zaproszeń, ile wolno. Spróbuj jutro.",
     "invitationOwnAddress": "To Twój własny adres: bot już jest Twój.",
-    "invitationOtherAccount": "To zaproszenie jest dla innego konta."
+    "invitationOtherAccount": "To zaproszenie jest dla innego konta.",
+    "guestsLimit": "Bot jest udostępniony tylu osobom, ile pozwala plan jego właściciela. Spróbuj, gdy będzie miejsce."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -2602,7 +2606,9 @@
     },
     "makerAdminNamed": "Wprowadzona przez administratora:",
     "makerAdminUnnamed": "Wprowadzona przez administratora (dziennik audytu nie mówi którego)",
-    "privateHidden": "Źródło, które jego użytkownik trzyma jako prywatne: jego adres nie jest pokazany"
+    "privateHidden": "Źródło, które jego użytkownik trzyma jako prywatne: jego adres nie jest pokazany",
+    "makerGuest": "Zrobił gość bota",
+    "makerFormerGuest": "Zrobił były gość bota"
   },
   "Runs": {
     "title": "Uruchomienia i posty",
@@ -3726,13 +3732,16 @@
     },
     "sharedAnswer": {
       "accepted": "{who} przyjął(-ęła) zaproszenie",
-      "declined": "{who} odrzucił(-iła) zaproszenie"
+      "declined": "{who} odrzucił(-iła) zaproszenie",
+      "expired": "Zaproszenie dla {who} wygasło"
     },
     "sharedChange": {
       "viewer": "Jesteś teraz przeglądającym",
       "editor": "Jesteś teraz edytującym",
       "ended": "Twój dostęp się skończył",
-      "left": "{who} opuścił(-iła) bota"
+      "left": "{who} opuścił(-iła) bota",
+      "resting": "Twój dostęp jest wstrzymany: plan właściciela pozwala na mniej osób. Wróci, gdy będzie miejsce",
+      "restored": "Twój dostęp wrócił"
     },
     "openInvitation": "Otwórz zaproszenie"
   },
@@ -3759,7 +3768,12 @@
       "admin": "Dla adminów"
     },
     "eventsOf": "{count, plural, one {# zdarzenie} few {# zdarzenia} many {# zdarzeń} other {# zdarzenia}}",
-    "emailsNotSent": "E-maile nie są jeszcze wysyłane: usługa tylko je zapisuje w dzienniku, dopóki nie zostanie skonfigurowany jej nadawca e-maili. To, co tu wybierzesz, będzie obowiązywać od tej chwili."
+    "emailsNotSent": "E-maile nie są jeszcze wysyłane: usługa tylko je zapisuje w dzienniku, dopóki nie zostanie skonfigurowany jej nadawca e-maili. To, co tu wybierzesz, będzie obowiązywać od tej chwili.",
+    "sharedBots": {
+      "title": "Boty udostępnione Tobie",
+      "lead": "O tym, co idzie źle z botem, dowiaduje się jego właściciel. Jako edytujący możesz dowiadywać się tego samego o bocie udostępnionym Tobie, kanałami wybranymi wyżej. Na początku jest to wyłączone.",
+      "troubleOn": "Powiadamiaj mnie, co idzie źle z botem {bot}"
+    }
   },
   "AdminNotices": {
     "writeTitle": "Napisz komunikat",
@@ -4279,7 +4293,6 @@
       "working": "Zapisywanie…",
       "saved": "Zapisano. Limity planu {name} obowiązują od teraz.",
       "fieldError": "Liczba całkowita od 0 do {max}.",
-      "sentenceError": "Liczba całkowita od {min} do {max}.",
       "fields": {
         "bots": "Boty",
         "topicsPerBot": "Tematy bota",
@@ -4287,8 +4300,10 @@
         "fixedItemsPerBot": "Stałe pozycje bota",
         "retentionDays": "Dni przechowywania posta",
         "dataRequestTestsPerDay": "Testy żądań danych w ciągu 24 godzin",
-        "sentenceLength": "Najdłuższe zdanie bota, znaków"
-      }
+        "sentenceLength": "Najdłuższe zdanie bota, znaków",
+        "guestsPerBot": "Osoby, którym udostępniono bota"
+      },
+      "boundedError": "Liczba całkowita od {min} do {max}."
     }
   },
   "AdminWebsite": {
@@ -4704,6 +4719,23 @@
     "gone": "Zostało cofnięte, ktoś na nie odpowiedział albo wygasło. Poproś właściciela o nowe.",
     "toBots": "Do Twoich botów"
   },
+  "AdminGuests": {
+    "guestsTitle": "Goście bota",
+    "guestsLead": "Osoby, którym właściciel udostępnił bota. Wstrzymany dostęp przekracza limit planu właściciela.",
+    "noGuests": "Bot nie jest nikomu udostępniony.",
+    "sharedTitle": "Boty udostępnione użytkownikowi",
+    "sharedLead": "Boty innych użytkowników, które ten użytkownik może otwierać.",
+    "noShared": "Temu użytkownikowi nie udostępniono żadnego bota.",
+    "ownedBy": "Właściciel: {owner}",
+    "access": {
+      "viewer": "Przeglądający",
+      "editor": "Edytujący"
+    },
+    "resting": "wstrzymany",
+    "end": "Zakończ dostęp",
+    "endFor": "Zakończ dostęp: {who}",
+    "working": "Trwa…"
+  },
   "Sharing": {
     "standing": {
       "of": "Bot użytkownika {owner}",
@@ -4774,7 +4806,8 @@
         "editor": "Redaktor",
         "end": "Zakończ dostęp: {who}",
         "endYes": "Tak, zakończ dostęp: {who}",
-        "endNo": "Zostaw"
+        "endNo": "Zostaw",
+        "resting": "Wstrzymany: Twój plan pozwala na mniej osób, więc ten dostęp teraz nie działa"
       },
       "waiting": {
         "title": "Zaproszenia, które czekają",

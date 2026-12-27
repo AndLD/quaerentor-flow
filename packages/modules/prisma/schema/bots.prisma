@@ -98,6 +98,10 @@ model BotGuest {
   granter   User?    @relation("BotGuestGranter", fields: [grantedBy], references: [id], onDelete: SetNull)
   createdAt DateTime @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  /// Set while the guest is above the owner's limit of guests: the row stays, the access rests, and it comes back when there is room (task 22.5)
+  restsSince DateTime? @map("rests_since") @db.Timestamptz(3)
+  /// An editor's choice to be told what goes wrong with the bot, off at first (task 22.5)
+  notifyTrouble Boolean @default(false) @map("notify_trouble")
 
   @@id([botId, userId])
   @@index([userId])
@@ -123,6 +127,8 @@ model BotInvitation {
   expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
   /// Since when the clock is held, while the account with this email waits for an admin; none when it runs
   pausedAt  DateTime? @map("paused_at") @db.Timestamptz(3)
+  /// When the owner was told that the invitation ran out of its days (the days from the day it was made, which the owner sees whatever the person's wait does); none until then
+  expiryToldAt DateTime? @map("expiry_told_at") @db.Timestamptz(3)
 
   @@unique([botId, email])
   @@index([email])

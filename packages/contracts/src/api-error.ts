@@ -128,6 +128,8 @@ export const API_ERROR_CODE = {
   RetentionLimit: 'retention_limit',
   /** A sentence to set a bot up from that is longer than the user's plan allows (I-227). */
   SentenceLimit: 'sentence_limit',
+  /** A bot that is shared with as many people as the owner's plan allows, the invitations that wait counted (task 22.5). */
+  GuestsLimit: 'guests_limit',
   /** The test mode: the user has not said where they live. */
   TestResidenceNeeded: 'test_residence_needed',
   /** No test run in the European Economic Area, Switzerland or the United Kingdom (record 0013). */

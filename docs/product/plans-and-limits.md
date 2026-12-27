@@ -18,7 +18,7 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
 - The topics and the fixed items are counted per bot; a topic has at most 5 queries.
 - The numbers of a plan in this table are those it starts with: an admin with `defaults.manage` changes the limits of a plan without a deployment, and the change holds at once for every user of the plan ([the defaults](./administration.md#the-pages-of-the-admin-area)).
 - The **longest sentence** is the most characters of the text that a bot is [set up from](#the-test-mode) (I-227). Every plan starts with 500, so nobody notices the change; an admin may set another number for a plan and raise it for one user. **Unlike the other limits it has no "unlimited"**: 4000 characters is the most for a plan, a user and a preset, and the contract and both admin forms refuse more (and fewer than 3, the shortest sentence that is taken).
-- The guests are the people a bot is [shared with](./bots.md#sharing-a-bot), the invitations that wait included.
+- The **guests of a bot** are the people a bot is [shared with](./bots.md#sharing-a-bot), the invitations that wait included. Like the longest sentence it has **no "unlimited"**: from 0 (no sharing) to 100 for a plan, a user and a preset. Only the Free plan's number (1) is in the code until the plans of `0.3.0` bring the others. What happens when a plan is smaller than the guests a bot has is in [sharing a bot](./bots.md#sharing-a-bot): the oldest guests keep the access, the others rest.
 - A year costs 50% of twelve months.
 - **Contact sales** is a card hidden by default, shown by a switch of the admins, which opens a contact form. An admin then gives that customer
   a **custom plan**, and may give a user a plan for free.

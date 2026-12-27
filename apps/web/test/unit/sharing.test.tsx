@@ -360,7 +360,9 @@ describe('the window where the owner shares a bot (task 22.4)', () => {
   ): Record<string, () => Response> => ({
     [`GET /api/bots/${BOT_ID}/guests`]: () =>
       json({
-        guests: [{ userId: GUEST, label: 'b***@e***.com', access: 'viewer', since: '2026-12-27T10:00:00.000Z' }]
+        guests: [
+          { userId: GUEST, label: 'b***@e***.com', access: 'viewer', since: '2026-12-27T10:00:00.000Z', resting: false }
+        ]
       }),
     [`GET /api/bots/${BOT_ID}/invitations`]: () =>
       json({

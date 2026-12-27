@@ -206,7 +206,8 @@
       "free": "Gratuite"
     },
     "unlimited": "Sans limite",
-    "ofUnlimited": "{value}, sans limite"
+    "ofUnlimited": "{value}, sans limite",
+    "guestsPerBot": "Personnes avec qui un bot peut être partagé"
   },
   "Admin": {
     "title": "Espace d’administration",
@@ -616,11 +617,11 @@
       "fixedItemsPerBot": "Éléments fixes dans un bot",
       "retentionDays": "Conservation, en jours",
       "dataRequestTestsPerDay": "Essais de demandes de données en 24 heures",
-      "sentenceLength": "Phrase la plus longue d’un bot, en caractères"
+      "sentenceLength": "Phrase la plus longue d’un bot, en caractères",
+      "guestsPerBot": "Personnes avec qui un bot est partagé"
     },
     "limitHint": "La limite actuelle : {value}",
     "limitError": "Saisissez un nombre entier de 0 à 1 000 000, ou laissez vide.",
-    "limitErrorSentence": "Saisissez un nombre entier de {min} à {max}, ou laissez le champ vide.",
     "saveLimits": "Enregistrer les limites",
     "saving": "Enregistrement…",
     "limitsSaved": "Les limites sont enregistrées.",
@@ -765,7 +766,9 @@
       "settings": "Les règles de la relecture",
       "updatesOn": "Les mises à jour de ses bots attendent la relecture d’un administrateur ; la version publique reste publique.",
       "updatesOff": "Les mises à jour de ses bots sont publiques dès qu’il appuie sur « Mettre à jour dans la bibliothèque »."
-    }
+    },
+    "limitErrorBounded": "Saisissez un nombre entier de {min} à {max}, ou laissez le champ vide.",
+    "guestsUsed": "Personnes avec qui un bot peut être partagé : {limit}"
   },
   "AdminBots": {
     "search": "Recherche",
@@ -1198,7 +1201,8 @@
     "noUpdateWaiting": "Aucune mise à jour de ce bot n’attend un administrateur, il n’y a donc rien à retirer.",
     "invitationLimit": "Vous avez envoyé aujourd’hui autant d’invitations qu’il est permis. Réessayez demain.",
     "invitationOwnAddress": "C’est votre propre adresse : le bot est déjà à vous.",
-    "invitationOtherAccount": "Cette invitation est pour un autre compte."
+    "invitationOtherAccount": "Cette invitation est pour un autre compte.",
+    "guestsLimit": "Le bot est partagé avec autant de personnes que l’offre de son propriétaire le permet. Réessayez quand il y aura de la place."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -2602,7 +2606,9 @@
     },
     "makerAdminNamed": "Faite par un administrateur :",
     "makerAdminUnnamed": "Faite par un administrateur (le journal d’audit ne dit pas lequel)",
-    "privateHidden": "Une source que son utilisateur garde privée : son adresse n’est pas affichée"
+    "privateHidden": "Une source que son utilisateur garde privée : son adresse n’est pas affichée",
+    "makerGuest": "Faite par un invité du bot",
+    "makerFormerGuest": "Faite par un ancien invité du bot"
   },
   "Runs": {
     "title": "Exécutions et publications",
@@ -3726,13 +3732,16 @@
     },
     "sharedAnswer": {
       "accepted": "{who} a accepté",
-      "declined": "{who} a refusé"
+      "declined": "{who} a refusé",
+      "expired": "L’invitation pour {who} a expiré"
     },
     "sharedChange": {
       "viewer": "Vous êtes maintenant lecteur",
       "editor": "Vous êtes maintenant éditeur",
       "ended": "Votre accès a pris fin",
-      "left": "{who} a quitté le bot"
+      "left": "{who} a quitté le bot",
+      "resting": "Votre accès est en pause : l’offre du propriétaire permet moins de personnes. Il revient quand il y a de la place",
+      "restored": "Votre accès est revenu"
     },
     "openInvitation": "Ouvrir l’invitation"
   },
@@ -3759,7 +3768,12 @@
       "admin": "Pour les administrateurs"
     },
     "eventsOf": "{count, plural, one {# événement} other {# événements}}",
-    "emailsNotSent": "Les e-mails ne sont pas encore envoyés : le service ne fait que les consigner tant que son expéditeur d’e-mails n’est pas configuré. Ce que vous choisissez ici vaut à partir de ce moment."
+    "emailsNotSent": "Les e-mails ne sont pas encore envoyés : le service ne fait que les consigner tant que son expéditeur d’e-mails n’est pas configuré. Ce que vous choisissez ici vaut à partir de ce moment.",
+    "sharedBots": {
+      "title": "Bots partagés avec vous",
+      "lead": "Ce qui tourne mal avec un bot est dit à son propriétaire. En tant qu’éditeur, vous pouvez l’apprendre aussi pour un bot partagé avec vous, par les canaux choisis plus haut. C’est désactivé au départ.",
+      "troubleOn": "Me dire ce qui tourne mal avec {bot}"
+    }
   },
   "AdminNotices": {
     "writeTitle": "Rédiger l’avis",
@@ -4279,7 +4293,6 @@
       "working": "Enregistrement…",
       "saved": "Enregistré. Les limites de {name} valent à partir de maintenant.",
       "fieldError": "Un nombre entier de 0 à {max}.",
-      "sentenceError": "Un nombre entier de {min} à {max}.",
       "fields": {
         "bots": "Bots",
         "topicsPerBot": "Sujets d’un bot",
@@ -4287,8 +4300,10 @@
         "fixedItemsPerBot": "Éléments fixes d’un bot",
         "retentionDays": "Jours de conservation d’une publication",
         "dataRequestTestsPerDay": "Essais de demandes de données en 24 heures",
-        "sentenceLength": "Phrase la plus longue d’un bot, en caractères"
-      }
+        "sentenceLength": "Phrase la plus longue d’un bot, en caractères",
+        "guestsPerBot": "Personnes avec qui un bot est partagé"
+      },
+      "boundedError": "Un nombre entier de {min} à {max}."
     }
   },
   "AdminWebsite": {
@@ -4704,6 +4719,23 @@
     "gone": "Elle a été retirée, a reçu une réponse ou a expiré. Demandez-en une nouvelle au propriétaire.",
     "toBots": "Vers vos bots"
   },
+  "AdminGuests": {
+    "guestsTitle": "Invités du bot",
+    "guestsLead": "Personnes avec qui le propriétaire a partagé le bot. Un accès en pause dépasse la limite de l’offre du propriétaire.",
+    "noGuests": "Le bot n’est partagé avec personne.",
+    "sharedTitle": "Bots partagés avec l’utilisateur",
+    "sharedLead": "Bots d’autres utilisateurs que cet utilisateur peut ouvrir.",
+    "noShared": "Aucun bot n’est partagé avec cet utilisateur.",
+    "ownedBy": "Propriétaire : {owner}",
+    "access": {
+      "viewer": "Lecteur",
+      "editor": "Éditeur"
+    },
+    "resting": "en pause",
+    "end": "Mettre fin à l’accès",
+    "endFor": "Mettre fin à l’accès de {who}",
+    "working": "En cours…"
+  },
   "Sharing": {
     "standing": {
       "of": "Un bot de {owner}",
@@ -4774,7 +4806,8 @@
         "editor": "Éditeur",
         "end": "Mettre fin à l’accès de {who}",
         "endYes": "Oui, mettre fin à l’accès de {who}",
-        "endNo": "Le garder"
+        "endNo": "Le garder",
+        "resting": "En pause : votre offre permet moins de personnes, cet accès ne fonctionne donc pas pour le moment"
       },
       "waiting": {
         "title": "Invitations en attente",

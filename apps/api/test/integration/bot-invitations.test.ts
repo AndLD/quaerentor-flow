@@ -253,6 +253,8 @@ describe('the invitations to a bot, through the API (task 22.3)', () => {
 
   it('refuses the owner’s own address and the invitation after the day’s, and counts a taken-back one', async () => {
     const bot = await createBot()
+    // The day's limit is what is tried here, not the people of a bot (task 22.5)
+    await raiseLimits(database, ANN.id, { guestsPerBot: 100 })
     expect(
       codeOf(await call(ANN, 'POST', `/bots/${bot.id}/invitations`, { email: 'Ann@Example.com', access: 'viewer' }))
     ).toBe(API_ERROR_CODE.InvitationOwnAddress)

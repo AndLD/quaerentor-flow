@@ -442,7 +442,7 @@ describe('the people and the invitations that the API refuses to change (task 22
       'en',
       <GuestRows
         botId={BOT_ID}
-        guests={[{ userId: GUEST, label: 'Bea', access: 'viewer', since: '2026-12-27T10:00:00.000Z' }]}
+        guests={[{ userId: GUEST, label: 'Bea', access: 'viewer', since: '2026-12-27T10:00:00.000Z', resting: false }]}
         onChanged={noop}
       />
     )

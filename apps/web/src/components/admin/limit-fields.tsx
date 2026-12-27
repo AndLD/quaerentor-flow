@@ -1,6 +1,6 @@
 'use client'
 
-import { type Limit, SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/contracts'
+import { GUESTS_PER_BOT, type Limit, SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { TextField } from '@/components/account/text-field'
@@ -15,12 +15,16 @@ export const LIMIT_NAMES = [
   'fixedItemsPerBot',
   'retentionDays',
   'dataRequestTestsPerDay',
-  'sentenceLength'
+  'sentenceLength',
+  'guestsPerBot'
 ] as const
 export type LimitFieldName = (typeof LIMIT_NAMES)[number]
 
-/** The limits that have no unlimited: a number between the bounds (I-227). */
-const BOUNDED: readonly string[] = ['sentenceLength']
+/** The limits that have no unlimited: a number between their bounds (I-227, task 22.5). */
+const BOUNDS: Readonly<Record<string, { readonly min: number; readonly max: number }>> = {
+  sentenceLength: SENTENCE_LENGTH,
+  guestsPerBot: GUESTS_PER_BOT
+}
 
 /** What the fields of the limits hold: a text for the number of each, and whether its box of unlimited is ticked. */
 export interface LimitFieldsValue {
@@ -81,8 +85,8 @@ export function LimitFields({
             disabled={value.unlimited[name] === true}
             error={
               invalid.includes(name)
-                ? BOUNDED.includes(name)
-                  ? t('limitErrorSentence', { min: SENTENCE_LENGTH.min, max: SENTENCE_LENGTH.max })
+                ? BOUNDS[name] !== undefined
+                  ? t('limitErrorBounded', BOUNDS[name])
                   : t('limitError')
                 : undefined
             }
@@ -90,7 +94,7 @@ export function LimitFields({
               onChange({ ...value, text: { ...value.text, [name]: event.target.value } })
             }}
           />
-          {!BOUNDED.includes(name) && (
+          {BOUNDS[name] === undefined && (
             <div className="flex items-center gap-2">
               <Checkbox
                 id={`${idPrefix}unlimited-${name}`}

@@ -40,6 +40,35 @@ export interface GuestRow {
   readonly email: string | null
   readonly access: GuestAccess
   readonly since: Date
+  /** Since when the access rests because the owner has more guests than their plan allows; none while it holds. */
+  readonly restsSince: Date | null
+}
+
+/** An invitation that ran out of its days for its owner, and has not been told to them. */
+export interface ExpiredInvitation {
+  readonly id: string
+  readonly botId: string
+  readonly botName: string
+  readonly invitedBy: string
+  readonly email: string
+  readonly access: GuestAccess
+}
+
+/** How the making of an invitation ended: made, or why not. */
+export const REPLACED = { Made: 'made', DayUsed: 'day-used', NoRoom: 'no-room' } as const
+export type Replaced = (typeof REPLACED)[keyof typeof REPLACED]
+
+/** How the accepting of an invitation ended: the access is the person's, the invitation had ended meanwhile, or the bot has no room for another guest. */
+export const ACCEPTED = { Accepted: 'accepted', Ended: 'ended', NoRoom: 'no-room' } as const
+export type Accepted = (typeof ACCEPTED)[keyof typeof ACCEPTED]
+
+/** A guest of a bot of an owner, as the owner's limit of guests is applied to them: the oldest keep the access. */
+export interface OwnedGuest {
+  readonly botId: string
+  readonly botName: string
+  readonly userId: string
+  readonly access: GuestAccess
+  readonly restsSince: Date | null
 }
 
 /** What the cabinet's pages need to tell a person what they are to a bot: its owner, its guests, and who saved its settings last. */
@@ -75,9 +104,17 @@ export interface SharedBotRow {
 export interface InvitationStore {
   /**
    * Keeps the invitation in the place of the bot's invitation to that address, if any, and counts it among the user's sends, unless the user has sent
-   * `limit` since `since` (false then, nothing kept). The check and the keeping are one step under a lock of the user, so that parallel requests cannot pass it together.
+   * `limit` since `since`, or the bot already has `room` people (its guests, and the invitations that wait for the owner, those made after `seenAfter`, that
+   * to this address apart): nothing is kept then. The checks and the keeping are one step under a lock of the user and one of the bot, so that parallel
+   * requests cannot pass them together.
    */
-  replace(invitation: StoredInvitation, sendId: string, since: Date, limit: number): Promise<boolean>
+  replace(
+    invitation: StoredInvitation,
+    sendId: string,
+    since: Date,
+    limit: number,
+    room: { readonly people: number; readonly seenAfter: Date }
+  ): Promise<Replaced>
   find(id: string): Promise<InvitationView | null>
   /** The invitations of a bot that have not ended. */
   ofBot(botId: string, now: Date): Promise<readonly StoredInvitation[]>
@@ -87,8 +124,11 @@ export interface InvitationStore {
   remove(id: string, botId?: string): Promise<boolean>
   /** Lets the clock of an invitation run again, ending later by what it was held. */
   resume(id: string, expiresAt: Date): Promise<void>
-  /** Ends the invitation and gives the user the access in one step; false when the invitation was ended meanwhile. */
-  accept(invitation: StoredInvitation, userId: string, at: Date): Promise<boolean>
+  /**
+   * Ends the invitation and gives the user the access in one step, unless the invitation was ended meanwhile, or the bot has `guests` already (the invitation
+   * waits then, and nothing is told to the owner).
+   */
+  accept(invitation: StoredInvitation, userId: string, at: Date, guests: number): Promise<Accepted>
   refuseOwner(userId: string, ownerId: string, at: Date): Promise<void>
   refusesOwner(userId: string, ownerId: string): Promise<boolean>
   account(userId: string): Promise<InvitedAccount | null>
@@ -102,10 +142,19 @@ export interface InvitationStore {
   sharedWith(userId: string): Promise<readonly SharedBotRow[]>
   /** How many guests each of the owner's bots has; a bot with none is left out. */
   guestCounts(ownerId: string): Promise<ReadonlyMap<string, number>>
-  /** Changes the access of a guest that there is; false when the user is no guest of the bot. */
+  /** Changes the access of a guest that there is, and takes back an editor's wish to be told of trouble when the access is the viewer's; false when the user is no guest of the bot. */
   setGuestAccess(botId: string, userId: string, access: GuestAccess, at: Date): Promise<boolean>
   /** The owner's name, the bot's name, for the answers told to the owner and the guest. */
   botNames(botId: string): Promise<{ readonly botName: string; readonly ownerId: string } | null>
+  // The guests above an owner's limit rest
+  /** The owners who have a guest on a bot that is not deleted. */
+  ownersWithGuests(): Promise<readonly string[]>
+  /** The guests of the owner's bots that are not deleted, each bot's oldest first. */
+  guestsOfOwner(ownerId: string): Promise<readonly OwnedGuest[]>
+  /** Lets the access of the guest rest; false when it rested already. */
+  markResting(botId: string, userId: string, at: Date): Promise<boolean>
+  /** Gives the access of the guest back; false when it did not rest. */
+  markRoom(botId: string, userId: string): Promise<boolean>
   // The upkeep of the hourly maintenance
   /** Holds the clock of the invitations whose account waits; how many. */
   holdWaiting(now: Date): Promise<number>
@@ -113,6 +162,11 @@ export interface InvitationStore {
   releaseAdmitted(now: Date): Promise<number>
   /** Ends the invitations that ran out, those made before `madeBefore` whatever the clock says, and those of a deleted bot; how many. */
   endOld(now: Date, madeBefore: Date): Promise<number>
+  /**
+   * The invitations whose days ran out for their owner (from the day they were made) that the owner was not told of yet, marked as told in the same step; the
+   * owner learns nothing of whether the address has an account, since the day is the same for each.
+   */
+  claimExpired(now: Date, days: number): Promise<readonly ExpiredInvitation[]>
   /** Forgets the sends counted before the time. */
   pruneSends(before: Date): Promise<number>
 }

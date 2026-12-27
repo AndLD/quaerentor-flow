@@ -1,5 +1,7 @@
 import type {
+  AdminGuest,
   AdminIntroVideos,
+  AdminSharedBot,
   AdminBotDetail,
   AdminBotVersionDetail,
   AdminBotVersionPage,
@@ -142,6 +144,22 @@ export async function readBotSources(botId: string): Promise<AdminBotSources | n
   const answer = await api.GET('/admin/bots/{botId}/sources', { params: { path: { botId } } })
   if (answer.response.status === NOT_FOUND) return null
   return answerOf(answer, 'the sources of a bot')
+}
+
+/** The guests of a bot, asked of the API on the server; nothing when there is no such bot (task 22.5). */
+export async function readBotGuests(botId: string): Promise<AdminGuest[] | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/bots/{botId}/guests', { params: { path: { botId } } })
+  if (answer.response.status === NOT_FOUND) return null
+  return (await answerOf(answer, 'the guests of a bot')).guests
+}
+
+/** The bots shared with a user, asked of the API on the server; nothing when there is no such user (task 22.5). */
+export async function readSharedBots(userId: string): Promise<AdminSharedBot[] | null> {
+  const api = await createServerApi()
+  const answer = await api.GET('/admin/users/{userId}/shared-bots', { params: { path: { userId } } })
+  if (answer.response.status === NOT_FOUND) return null
+  return (await answerOf(answer, 'the bots shared with a user')).bots
 }
 
 /** A bot of any user with its owner and its configuration, asked of the API on the server; nothing when there is no such bot. */

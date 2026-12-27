@@ -263,7 +263,13 @@ import {
   unsubscribeSchema
 } from './notifications/emails.js'
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
+import { adminGuestEndedSchema, adminGuestListSchema, adminSharedBotListSchema } from './admin/guests.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
+import {
+  chooseSharedBotNoticeSchema,
+  sharedBotNoticeSchema,
+  sharedBotNoticesSchema
+} from './notifications/shared-bots.js'
 import {
   botLikeSchema,
   botProfileSchema,
@@ -960,6 +966,47 @@ export const API_ROUTES = {
     body: chooseNotificationSchema,
     response: notificationSettingsSchema
   },
+  listAdminBotGuests: {
+    method: 'get',
+    path: '/admin/bots/{botId}/guests',
+    operationId: 'listAdminBotGuests',
+    summary:
+      'The guests of a bot, by name and address, with the access of each and whether it rests; bots.view (task 22.5)',
+    response: adminGuestListSchema
+  },
+  endAdminBotGuest: {
+    method: 'delete',
+    path: '/admin/bots/{botId}/guests/{userId}',
+    operationId: 'endAdminBotGuest',
+    summary:
+      'Ends the access of a guest of a bot, and tells the guest, as the owner would; bots.manage, audited; 404 for a user who is no guest of the bot (task 22.5)',
+    response: adminGuestEndedSchema
+  },
+  listAdminSharedBots: {
+    method: 'get',
+    path: '/admin/users/{userId}/shared-bots',
+    operationId: 'listAdminSharedBots',
+    summary:
+      'The bots that other users shared with the user, with the access and whether it rests; users.view (task 22.5)',
+    response: adminSharedBotListSchema
+  },
+  getSharedBotNotices: {
+    method: 'get',
+    path: '/notifications/shared-bots',
+    operationId: 'getSharedBotNotices',
+    summary:
+      'The bots that are shared with the signed-in user as an editor, and whether they are told what goes wrong with each; it is off at first (task 22.5)',
+    response: sharedBotNoticesSchema
+  },
+  chooseSharedBotNotice: {
+    method: 'put',
+    path: '/notifications/shared-bots/{sharedBotId}',
+    operationId: 'chooseSharedBotNotice',
+    summary:
+      'Switches on or off, for one bot shared with the signed-in user as an editor, that they are told what goes wrong with it, by their own choices of channels; 404 for a bot they are no editor of (task 22.5)',
+    body: chooseSharedBotNoticeSchema,
+    response: sharedBotNoticeSchema
+  },
   unsubscribeFromNotifications: {
     method: 'post',
     path: '/notifications/unsubscribe',
@@ -1291,7 +1338,7 @@ export const API_ROUTES = {
     path: '/bots/{botId}/invitations',
     operationId: 'inviteToBot',
     summary:
-      'Invites a person by their email, as a viewer or an editor; the owner only. The answer is the same for an address with an account and one without (the invitation, its link, and whether the service sends emails at all); a second invitation to the address takes the place of the first. 409 invitation_own_address, 429 invitation_limit (task 22.3)',
+      'Invites a person by their email, as a viewer or an editor; the owner only. The answer is the same for an address with an account and one without (the invitation, its link, and whether the service sends emails at all); a second invitation to the address takes the place of the first. 409 invitation_own_address, 422 guests_limit when the guests of the bot and the invitations that wait are as many as the plan of the owner allows, 429 invitation_limit (task 22.3, 22.5)',
     body: inviteGuestSchema,
     response: invitedSchema
   },
@@ -1314,7 +1361,8 @@ export const API_ROUTES = {
     method: 'get',
     path: '/bots/{botId}/guests',
     operationId: 'listBotGuests',
-    summary: 'The guests of the bot, by a name or a masked address; the owner only (task 22.3)',
+    summary:
+      'The guests of the bot, by a name or a masked address, and whether the access of each rests because the owner has more guests than the plan allows; the owner only (task 22.3, 22.5)',
     response: botGuestListSchema
   },
   changeBotGuestAccess: {
@@ -1378,7 +1426,7 @@ export const API_ROUTES = {
     path: '/invitations/{invitationId}/accept',
     operationId: 'acceptInvitation',
     summary:
-      'Accepts an invitation for the confirmed email of the signed-in account, and gives them the access; 404 for anyone else and for an invitation that has ended (task 22.3)',
+      'Accepts an invitation for the confirmed email of the signed-in account, and gives them the access; 404 for anyone else and for an invitation that has ended; 422 guests_limit when the bot has as many guests as the plan of its owner allows now, and the invitation waits (task 22.3, 22.5)',
     response: acceptedInvitationSchema
   },
   declineInvitation: {

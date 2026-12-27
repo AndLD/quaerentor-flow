@@ -14,7 +14,8 @@ const LIMITS: PlanLimits = {
   fixedItemsPerBot: 1,
   retentionDays: 30,
   dataRequestTestsPerDay: 50,
-  sentenceLength: 500
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 
 describe('the routes of the defaults of the service', () => {

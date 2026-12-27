@@ -8,5 +8,11 @@ export const UNLIMITED = 'unlimited'
  */
 export const SENTENCE_LENGTH = { min: 3, default: 500, max: 4000 } as const
 
+/**
+ * The people a bot is shared with at once, counting the invitations that wait (task 22.5): `default` is what the Free plan has, `max` is the most that any
+ * plan, user or preset may have. Like the sentence length it has no `unlimited`; 0 shuts sharing.
+ */
+export const GUESTS_PER_BOT = { min: 0, default: 1, max: 100 } as const
+
 /** A limit: how many, or none that is counted. */
 export type Limit = number | typeof UNLIMITED

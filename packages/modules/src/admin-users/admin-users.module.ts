@@ -8,6 +8,7 @@ import {
   type AccountErasure
 } from '../account-data/index.js'
 import { AccountsModule, IDENTITY, SESSIONS, type Identity, type Sessions } from '../accounts/index.js'
+import { BotInvitationsModule, GUEST_ROOM, type GuestRoom } from '../bot-invitations/index.js'
 import { BOTS, type Bots, BotsModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE } from '../nest/index.js'
@@ -30,14 +31,20 @@ import { UserSecurityController } from './interfaces/user-security.controller.js
  * and the deletions that wait.
  */
 @Module({
-  imports: [AccountsModule, AccountDataModule, BotsModule, PlansModule],
+  imports: [AccountsModule, AccountDataModule, BotsModule, BotInvitationsModule, PlansModule],
   controllers: [AdminUsersController, LimitPresetsController, UserSecurityController, PendingDeletionsController],
   providers: [
     {
       provide: USER_ADMIN,
-      useFactory: (database: Database, limits: UserLimits, sessions: Sessions, bots: Bots, clock: Clock) =>
-        new UserAdmin(new PrismaUserAdminStore(database), limits, sessions, bots, clock),
-      inject: [DATABASE, USER_LIMITS, SESSIONS, BOTS, CLOCK]
+      useFactory: (
+        database: Database,
+        limits: UserLimits,
+        sessions: Sessions,
+        bots: Bots,
+        clock: Clock,
+        room: GuestRoom
+      ) => new UserAdmin(new PrismaUserAdminStore(database), limits, sessions, bots, clock, room),
+      inject: [DATABASE, USER_LIMITS, SESSIONS, BOTS, CLOCK, GUEST_ROOM]
     },
     {
       provide: USER_SECURITY,

@@ -56,7 +56,9 @@ export const botGuestSchema = z.object({
   userId: z.uuid(),
   label: z.string(),
   access: guestAccessLevelSchema,
-  since: z.iso.datetime()
+  since: z.iso.datetime(),
+  /** The guest's access rests for now: the owner has more guests than their plan allows, and the oldest keep it (task 22.5). */
+  resting: z.boolean()
 })
 export type BotGuest = z.infer<typeof botGuestSchema>
 

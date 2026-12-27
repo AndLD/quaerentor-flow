@@ -21,6 +21,7 @@ const summary = (version: number, maker: VersionMaker, when = at): BotVersionSum
   version,
   at: when,
   maker,
+  byGuest: null,
   first: version === 1,
   areas: [],
   unreadable: false

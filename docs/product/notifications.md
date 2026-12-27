@@ -25,7 +25,7 @@ Grouped as the settings group them:
   unlinked; signed out everywhere.
 - **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended; a bot
   [offered to be handed over](./bots.md#handing-a-bot-over), and the answer. What goes wrong with a bot is
-  told to its owner; an editor may switch it on for a bot shared with them.
+  told to its owner; an editor may switch it on for a bot shared with them, bot by bot, in the settings of notifications (off at first, by the editor's own choices of channels, with no reason in it). An access that rests because the plan allows fewer guests, and one that is back, are told to the guest; an invitation whose days ran out is told to the owner, on the same day for every address. An invitation's email goes out always, whatever the settings; its notification reaches the website alone.
 - **Service:** a maintenance announced, started, ended or cancelled; and a [notice](./administration.md#the-pages-of-the-admin-area) that an admin sent to every user, in the language of the person (this one a person may switch off).
 
 ## For the admins

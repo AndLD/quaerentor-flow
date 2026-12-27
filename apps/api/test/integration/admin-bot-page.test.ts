@@ -104,7 +104,8 @@ describe("the API's page of a bot in the admin area", () => {
       fixedItemsPerBot: 5,
       retentionDays: null,
       dataRequestTestsPerDay: null,
-      sentenceLength: null
+      sentenceLength: null,
+      guestsPerBot: null
     }
     expect((await call(OWNER, 'PUT', `/admin/users/${ANN.id}/limits`, limits)).status).toBe(200)
     const created = await call(ANN, 'POST', '/bots', { name: 'News', configuration })

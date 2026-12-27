@@ -269,6 +269,24 @@ const EMAILED_APART: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
 
 export const isEmailedApart = (kind: NotificationKind): boolean => EMAILED_APART.has(kind)
 
+/**
+ * What goes wrong with a bot, and is told to its owner as before (task 22.5): an editor of a bot shared with them may switch the same on for that bot, and it is off at first.
+ * No kind of the owner's keys, tokens or chats is among them: a guest is told nothing of those. The notice that an editor gets has no reason in it.
+ */
+const BOT_TROUBLE: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
+  K.RunFailed,
+  K.PostRejected,
+  K.PostNotDelivered,
+  K.PostPartlyDelivered,
+  K.BotPaused,
+  K.SourceStopped
+])
+
+export const isBotTrouble = (kind: NotificationKind): boolean => BOT_TROUBLE.has(kind)
+
+/** The params of a notice of bot trouble that an editor may see: no word of why, which may name the owner's key or channel. */
+export const GUEST_NOTICE_PARAMS_OMITTED: readonly string[] = ['reason', 'channel']
+
 /** The answers to what a person asked the runner to do: the website tells them, and the email only when the person chooses it (I-115). */
 const ANSWER_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
   K.PostResent,

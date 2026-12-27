@@ -75,7 +75,8 @@ describe("a plan's limits", () => {
       fixedItemsPerBot: 0,
       retentionDays: 14,
       dataRequestTestsPerDay: 20,
-      sentenceLength: 500
+      sentenceLength: 500,
+      guestsPerBot: 1
     })
     expect(DEFAULT_PLAN).toBe('free')
     expect(planOf('free')).toBe('free')

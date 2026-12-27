@@ -163,7 +163,9 @@ const limitOverridesSchema = z.object({
   /** Absent in the files made before task 13.18, which made it a limit of the user. */
   dataRequestTestsPerDay: raisedSchema.optional(),
   /** Absent in the files made before I-227, which made it a limit of the plan. */
-  sentenceLength: raisedSchema.optional()
+  sentenceLength: raisedSchema.optional(),
+  /** Absent in the files made before task 22.5, which made it a limit of the plan. */
+  guestsPerBot: raisedSchema.optional()
 })
 
 /** A notification the user has, as it is kept: its kind, what its event named, and when. */
@@ -266,7 +268,41 @@ export const dataExportSchema = earlierExportSchema.extend({
     .array(z.object({ botId: z.uuid(), sourceBotId: z.uuid().nullable(), copiedAt: z.iso.datetime() }))
     .optional(),
   /** Set while an admin has taken the user's right to publish bots to the bots library (task 25.7), with the reason the user was told. */
-  publishRightTaken: z.object({ reason: z.string().nullable() }).optional()
+  publishRightTaken: z.object({ reason: z.string().nullable() }).optional(),
+  /**
+   * The guests of the user's own bots (task 22.5): which bot, whom by the name they gave or their address masked (never the address), the access, since when, and
+   * whether it rests. The invitations that wait are not here: what they hold is the address of a person who may have no account with the service.
+   */
+  botGuests: z
+    .array(
+      z.object({
+        botId: z.uuid(),
+        label: z.string(),
+        access: z.string(),
+        since: z.iso.datetime(),
+        resting: z.boolean()
+      })
+    )
+    .optional(),
+  /**
+   * The bots of other users that are shared with the user (task 22.5): the bot's id and name, the access and since when, never the settings of the bot, its runs or
+   * its posts, which are the owner's.
+   */
+  sharedWithUser: z
+    .array(
+      z.object({
+        botId: z.uuid(),
+        botName: z.string(),
+        access: z.string(),
+        since: z.iso.datetime(),
+        resting: z.boolean()
+      })
+    )
+    .optional(),
+  /** What the user made on the bots of others: how many versions they saved and how many runs they started, by bot; the bots they have no access to now too. */
+  madeOnOthersBots: z
+    .array(z.object({ botId: z.uuid(), versionsSaved: z.number().int(), runsStarted: z.number().int() }))
+    .optional()
 })
 
 /** Reads a file of this version or of the earlier one, which had no notifications. */

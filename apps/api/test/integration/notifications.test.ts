@@ -102,7 +102,8 @@ describe('the notifications of the API', () => {
       fixedItemsPerBot: null,
       retentionDays: null,
       dataRequestTestsPerDay: null,
-      sentenceLength: null
+      sentenceLength: null,
+      guestsPerBot: null
     })
 
   beforeAll(async () => {
@@ -146,7 +147,8 @@ describe('the notifications of the API', () => {
       fixedItemsPerBot: null,
       retentionDays: null,
       dataRequestTestsPerDay: null,
-      sentenceLength: null
+      sentenceLength: null,
+      guestsPerBot: null
     })
     const [told] = (await listOf(BOB)).items
 
@@ -189,7 +191,8 @@ describe('the notifications of the API', () => {
       fixedItemsPerBot: null,
       retentionDays: null,
       dataRequestTestsPerDay: null,
-      sentenceLength: null
+      sentenceLength: null,
+      guestsPerBot: null
     })
     expect((await listOf(ANN)).items).toEqual([])
     expect(

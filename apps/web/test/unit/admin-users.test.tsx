@@ -73,7 +73,8 @@ const NONE: LimitOverride = {
   fixedItemsPerBot: null,
   retentionDays: null,
   dataRequestTestsPerDay: null,
-  sentenceLength: null
+  sentenceLength: null,
+  guestsPerBot: null
 }
 const usage = {
   plan: 'free',
@@ -87,7 +88,8 @@ const usage = {
     fixedItemsPerBot: 0,
     retentionDays: 14,
     dataRequestTestsPerDay: 20,
-    sentenceLength: 500
+    sentenceLength: 500,
+    guestsPerBot: 1
   }
 }
 const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail => ({
@@ -231,6 +233,49 @@ describe("a user's page", () => {
       expect(screen.queryByText(none)).not.toBeInTheDocument()
     }
   )
+
+  it('lists the bots that others shared with the user, and gives bots.manage the button that ends an access (task 22.5)', async () => {
+    const sharedBot = {
+      botId: '00000000-0000-4000-8000-0000000000b1',
+      botName: 'Shared news',
+      ownerId: '00000000-0000-4000-8000-0000000000c1',
+      ownerName: 'Cora',
+      ownerEmail: null,
+      access: 'viewer',
+      since: '2026-12-27T10:00:00.000Z',
+      resting: false
+    }
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data: path === '/admin/users/{userId}/shared-bots' ? { bots: [sharedBot] } : detail(),
+        response: { status: 200 }
+      })
+    )
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    const viewer = renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByRole('link', { name: 'Shared news' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'End the access of Shared news' })).not.toBeInTheDocument()
+    viewer.unmount()
+
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.BotsManage]))
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByRole('button', { name: 'End the access of Shared news' })).toBeInTheDocument()
+  })
+
+  it('shows the page of a user whose shared bots cannot be read as one with none (task 22.5)', async () => {
+    mockGet.mockImplementation((path) =>
+      Promise.resolve(
+        path === '/admin/users/{userId}/shared-bots'
+          ? { response: { status: 404 } }
+          : { data: detail(), response: { status: 200 } }
+      )
+    )
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByText('No bot is shared with this user.')).toBeInTheDocument()
+  })
 
   it('tells that a user accepted nothing yet (I-152)', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))

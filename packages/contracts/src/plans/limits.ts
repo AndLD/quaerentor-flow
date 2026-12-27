@@ -1,4 +1,4 @@
-import { SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/kernel/terms'
+import { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 
 // What a user's plan lets them do, and how much of it they have used (task 12.4, product specification "Plans and limits").
@@ -11,6 +11,9 @@ export const limitSchema = z.union([count, z.literal(UNLIMITED)])
 /** A length of the sentence: a whole number from the shortest sentence that is taken to the most that the contract holds. */
 export const sentenceLengthSchema = z.number().int().min(SENTENCE_LENGTH.min).max(SENTENCE_LENGTH.max)
 
+/** The people a bot is shared with at once: a whole number from none to the most that the contract holds. */
+export const guestsPerBotSchema = z.number().int().min(GUESTS_PER_BOT.min).max(GUESTS_PER_BOT.max)
+
 /** The limits that hold for a user: their plan's, each raised where an admin raised it for them. */
 export const limitsSchema = z.strictObject({
   bots: limitSchema,
@@ -21,7 +24,9 @@ export const limitsSchema = z.strictObject({
   /** The tests of the editor of the data requests in 24 hours. */
   dataRequestTestsPerDay: limitSchema,
   /** The longest sentence that a bot is set up from, in characters; never unlimited. */
-  sentenceLength: sentenceLengthSchema
+  sentenceLength: sentenceLengthSchema,
+  /** The people that a bot of the user may be shared with at once, the invitations that wait counted (task 22.5); never unlimited. */
+  guestsPerBot: guestsPerBotSchema
 })
 
 export type Limits = z.infer<typeof limitsSchema>

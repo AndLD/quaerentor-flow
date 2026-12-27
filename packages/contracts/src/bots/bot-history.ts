@@ -25,6 +25,13 @@ export const BOT_VERSIONS_PAGE_SIZE = 20
 export const VERSION_MAKER = { User: 'user', Admin: 'admin', Service: 'service', Unknown: 'unknown' } as const
 export type VersionMaker = (typeof VERSION_MAKER)[keyof typeof VERSION_MAKER]
 
+/**
+ * Whom of a bot's guests a user's version is by (task 22.5): a guest who has access still, or one who has not (they left, were taken off, or their account was
+ * erased), which the page says as "a former guest" and nothing more of them. A version of the owner's own says none.
+ */
+export const VERSION_GUEST = { Guest: 'guest', Former: 'former_guest' } as const
+export type VersionGuest = (typeof VERSION_GUEST)[keyof typeof VERSION_GUEST]
+
 export const versionAreaSchema = z.enum(VERSION_AREA)
 
 export const changeItemSchema = z.strictObject({
@@ -46,6 +53,8 @@ export const botVersionSummarySchema = z.strictObject({
   version: z.number().int().positive(),
   at: z.iso.datetime(),
   maker: z.enum(VERSION_MAKER),
+  /** Set where a guest of the bot made the version; a former guest where their access is gone. None for the owner's own. */
+  byGuest: z.enum(VERSION_GUEST).nullable().optional(),
   /** The first version of the bot, which changes nothing over a version before it. */
   first: z.boolean(),
   /** What it changed, by place; none for the first, and none that is known for a version that cannot be read. */

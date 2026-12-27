@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { SharedBotNotices } from '@/components/notifications/shared-bot-notices'
 import { NotificationSettingsForm } from '@/components/notifications/notification-settings'
 import { Link } from '@/i18n/navigation'
 import { answerOf } from '@/lib/api/answer-of'
@@ -30,10 +31,12 @@ export default async function NotificationSettingsPage({
   await requireAccount(locale, AREA_PATH.Cabinet)
   const api = await createServerApi()
   const settings = await answerOf(await api.GET('/notifications/settings'), 'the notification settings')
+  const shared = await answerOf(await api.GET('/notifications/shared-bots'), 'the bots shared with the user')
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <NotificationSettingsHead />
       <NotificationSettingsForm initial={settings} />
+      <SharedBotNotices bots={shared.bots} />
     </div>
   )
 }

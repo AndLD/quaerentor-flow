@@ -3,10 +3,12 @@ import { Module } from '@nestjs/common'
 import type { Clock, EmailSender, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, IDENTITY, type Identity } from '../accounts/index.js'
 import { BOT_GUESTS, type BotGuests, BotsModule } from '../bots/index.js'
+import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { createEmailLog, EMAIL_SENDER, EMAIL_SITE_URL } from '../notifications/index.js'
 import { BOT_INVITATIONS, BotInvitations } from './application/bot-invitations.js'
+import { GUEST_ROOM, GuestRoom } from './application/guest-room.js'
 import { INVITATION_LINKS, InvitationLinks } from './application/invitation-links.js'
 import { INVITATION_MAILS, InvitationMails } from './application/invitation-mails.js'
 import { INVITATION_UPKEEP, InvitationUpkeep } from './application/invitation-upkeep.js'
@@ -24,7 +26,7 @@ const linksProvider = {
 
 /** The invitations of people to a bot (task 22.3): the owner's side, the invited person's side, and the job that tells and emails them. */
 @Module({
-  imports: [AccountsModule, BotsModule],
+  imports: [AccountsModule, BotsModule, PlansModule],
   controllers: [BotInvitationsController, BotLeaveController, InvitationsController, SharedBotsController],
   providers: [
     linksProvider,
@@ -33,6 +35,7 @@ const linksProvider = {
       useFactory: (
         database: Database,
         guests: BotGuests,
+        limits: UserLimits,
         links: InvitationLinks,
         notifier: Notifier,
         queue: JobQueue,
@@ -43,6 +46,7 @@ const linksProvider = {
         new BotInvitations(
           new PrismaInvitationStore(database),
           guests,
+          limits,
           links,
           notifier,
           queue,
@@ -51,7 +55,7 @@ const linksProvider = {
           randomUUID,
           log
         ),
-      inject: [DATABASE, BOT_GUESTS, INVITATION_LINKS, NOTIFIER, JOB_QUEUE, CLOCK, EMAIL_SENDER, LOGGER]
+      inject: [DATABASE, BOT_GUESTS, USER_LIMITS, INVITATION_LINKS, NOTIFIER, JOB_QUEUE, CLOCK, EMAIL_SENDER, LOGGER]
     },
     {
       provide: INVITATION_MAILS,
@@ -73,19 +77,35 @@ const linksProvider = {
         ),
       inject: [DATABASE, INVITATION_LINKS, NOTIFIER, EMAIL_SENDER, CLOCK, LOGGER]
     },
+    {
+      provide: GUEST_ROOM,
+      useFactory: (database: Database, limits: UserLimits, notifier: Notifier, clock: Clock, log: Logger): GuestRoom =>
+        new GuestRoom(new PrismaInvitationStore(database), limits, notifier, clock, log),
+      inject: [DATABASE, USER_LIMITS, NOTIFIER, CLOCK, LOGGER]
+    },
     InvitationMailsConsumer
-  ]
+  ],
+  exports: [GUEST_ROOM, BOT_INVITATIONS]
 })
 export class BotInvitationsModule {}
 
 /** The runner's part: the hourly upkeep of the invitations, which its maintenance runs. */
 @Module({
+  imports: [PlansRunnerModule],
   providers: [
     {
       provide: INVITATION_UPKEEP,
-      useFactory: (database: Database, clock: Clock): InvitationUpkeep =>
-        new InvitationUpkeep(new PrismaInvitationStore(database), clock),
-      inject: [DATABASE, CLOCK]
+      useFactory: (
+        database: Database,
+        clock: Clock,
+        limits: UserLimits,
+        notifier: Notifier,
+        log: Logger
+      ): InvitationUpkeep => {
+        const store = new PrismaInvitationStore(database)
+        return new InvitationUpkeep(store, clock, notifier, new GuestRoom(store, limits, notifier, clock, log), log)
+      },
+      inject: [DATABASE, CLOCK, USER_LIMITS, NOTIFIER, LOGGER]
     }
   ],
   exports: [INVITATION_UPKEEP]

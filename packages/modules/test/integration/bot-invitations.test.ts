@@ -4,6 +4,8 @@ import type { Email, EmailSender, JobQueue, Logger, Notice, Notifier } from '@qu
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { BOT_ACCESS, GUEST_ACCESS } from '../../src/bot-access/index.js'
 import { BotInvitations, INVITE_REFUSAL } from '../../src/bot-invitations/application/bot-invitations.js'
+import { endInvitationsToAddressOf } from '../../src/bot-invitations/infrastructure/end-invitations.js'
+import { GuestRoom } from '../../src/bot-invitations/application/guest-room.js'
 import { InvitationLinks } from '../../src/bot-invitations/application/invitation-links.js'
 import { INVITATION_EMAIL_TEMPLATE, InvitationMails } from '../../src/bot-invitations/application/invitation-mails.js'
 import type { StoredInvitation } from '../../src/bot-invitations/application/invitation-store.js'
@@ -50,6 +52,9 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
   let emailsGoOut = true
   let store: PrismaInvitationStore
   let guests: BotGuests
+  let guestLimit = 10
+  let room: GuestRoom
+  const limits = { limitsOf: () => Promise.resolve({ guestsPerBot: guestLimit } as never) }
   let service: BotInvitations
   let mails: InvitationMails
   let upkeep: InvitationUpkeep
@@ -126,6 +131,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
     service = new BotInvitations(
       store,
       guests,
+      limits,
       links,
       notifier,
       queue,
@@ -135,11 +141,13 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       silent
     )
     mails = new InvitationMails(store, links, notifier, sender, createEmailLog(database, clock), silent)
-    upkeep = new InvitationUpkeep(store, clock)
+    room = new GuestRoom(store, limits, notifier, clock, silent)
+    upkeep = new InvitationUpkeep(store, clock, notifier, room, silent)
   })
 
   beforeEach(async () => {
     now = START
+    guestLimit = 100
     emailsGoOut = true
     told = []
     sent = []
@@ -185,6 +193,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       const watching = new BotInvitations(
         watched,
         guests,
+        limits,
         links,
         notifier,
         queue,
@@ -640,6 +649,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       new BotInvitations(
         new Proxy(store, { get: (target, name: string) => override[name] ?? (target as never)[name] }),
         guests,
+        limits,
         links,
         notifier,
         queue,
@@ -665,11 +675,11 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
     it('loses nothing when an answer is raced by another: the one who is late is told that it is not found', async () => {
       const id = await invite('bea@example.com')
 
-      expect(await racing({ accept: () => Promise.resolve(false) }).accept(BEA, id)).toBeNull()
+      expect(await racing({ accept: () => Promise.resolve('ended') }).accept(BEA, id)).toBeNull()
       expect(await racing({ remove: () => Promise.resolve(false) }).decline(BEA, id, true)).toBe(false)
       expect(await database.botInvitationRefusal.count()).toBe(0)
       const [waiting] = await store.ofBot(BOT, START)
-      expect(await store.accept({ ...(waiting as StoredInvitation), id: randomUUID() }, BEA, START)).toBe(false)
+      expect(await store.accept({ ...(waiting as StoredInvitation), id: randomUUID() }, BEA, START, 10)).toBe('ended')
       await guests.grant(BOT, CAL, GUEST_ACCESS.Viewer, ANN)
       expect(await racing({ setGuestAccess: () => Promise.resolve(false) }).changeAccess(BOT, CAL, 'editor')).toBe(
         false
@@ -728,6 +738,226 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       expect(await guests.standingOf(BEA, BOT)).toBeNull()
       expect(told).toMatchObject([
         { userId: ANN, notice: { kind: NOTIFICATION_KIND.BotAccessChanged, params: { change: 'left', who: 'Bea' } } }
+      ])
+    })
+  })
+
+  describe('the people of a bot by plan (task 22.5)', () => {
+    it('counts the guests and the invitations that wait together, an address once, and one that ran out not at all', async () => {
+      guestLimit = 2
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Viewer, ANN)
+      await invite('wait@example.org')
+      expect(await service.invite(owner, BOT, { email: 'more@example.org', access: 'viewer' })).toBe(
+        INVITE_REFUSAL.NoRoom
+      )
+      expect(await database.botInvitation.count()).toBe(1)
+      // The same address again takes the place of its invitation, and is no second person
+      expect(typeof (await service.invite(owner, BOT, { email: 'wait@example.org', access: 'editor' }))).toBe('object')
+      expect(await database.botInvitation.count()).toBe(1)
+      // An invitation taken back makes room, and so do the days that ran out
+      const [waiting] = await service.ofBot(BOT)
+      expect(await service.withdraw(BOT, waiting?.id ?? '')).toBe(true)
+      expect(typeof (await service.invite(owner, BOT, { email: 'one@example.org', access: 'viewer' }))).toBe('object')
+      now = new Date(START.getTime() + (INVITATION_DAYS + 1) * DAY)
+      expect(typeof (await service.invite(owner, BOT, { email: 'two@example.org', access: 'viewer' }))).toBe('object')
+    })
+
+    it('refuses the same way for an address with an account and one without, and counts no refusal among the day’s sends', async () => {
+      guestLimit = 0
+      const before = await database.botInvitationSend.count()
+
+      expect(await service.invite(owner, BOT, { email: 'bea@example.com', access: 'viewer' })).toBe(
+        INVITE_REFUSAL.NoRoom
+      )
+      expect(await service.invite(owner, BOT, { email: 'nobody@example.org', access: 'viewer' })).toBe(
+        INVITE_REFUSAL.NoRoom
+      )
+
+      expect(await database.botInvitationSend.count()).toBe(before)
+      expect(queued).toEqual([])
+    })
+
+    it('holds at the accept too: the person is refused, the owner is told nothing, and the invitation waits', async () => {
+      guestLimit = 2
+      const bea = await invite('bea@example.com')
+      const cal = await invite('cal@example.com')
+      guestLimit = 1
+      told = []
+
+      expect(await service.accept(BEA, bea)).toEqual({ botId: BOT, access: 'viewer' })
+      expect(await service.accept(CAL, cal)).toBe('no-room')
+
+      // Nothing of the second answer reaches the owner, which would show that the address has an account
+      expect(told.map(({ userId, notice }) => [userId, notice.kind])).toEqual([
+        [ANN, NOTIFICATION_KIND.BotInvitationAnswered]
+      ])
+      expect(await database.botInvitation.count()).toBe(1)
+      expect(await database.botGuest.count()).toBe(1)
+      // When the first leaves there is room again
+      expect(await service.leave(BOT, BEA)).toBe(true)
+      expect(await service.accept(CAL, cal)).toEqual({ botId: BOT, access: 'viewer' })
+    })
+
+    it('lets two people accept at once only as far as the limit goes', async () => {
+      guestLimit = 3
+      const ids = [await invite('bea@example.com'), await invite('cal@example.com')]
+      await addUser(WIL, 'wil@example.com', {})
+      ids.push(await invite('wil@example.com'))
+      guestLimit = 1
+
+      const answers = await Promise.all([service.accept(BEA, ids[0] ?? ''), service.accept(CAL, ids[1] ?? '')])
+
+      expect(answers.filter((answer) => typeof answer === 'object')).toHaveLength(1)
+      expect(await database.botGuest.count()).toBe(1)
+    })
+  })
+
+  describe('a smaller plan, and back (task 22.5)', () => {
+    it('lets the guests above the limit rest, oldest first kept, tells them, and gives the access back with the plan', async () => {
+      guestLimit = 2
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Viewer, ANN)
+      now = new Date(START.getTime() + DAY)
+      await guests.grant(BOT, CAL, GUEST_ACCESS.Editor, ANN)
+      told = []
+
+      guestLimit = 1
+      expect(await room.applyTo(ANN)).toBe(1)
+
+      expect((await guests.standingOf(BEA, BOT))?.access).toBe('viewer')
+      expect(await guests.standingOf(CAL, BOT)).toBeNull()
+      expect((await service.guestsOf(BOT)).map(({ userId, restsSince }) => [userId, restsSince !== null])).toEqual([
+        [BEA, false],
+        [CAL, true]
+      ])
+      expect(told).toMatchObject([
+        { userId: CAL, notice: { kind: NOTIFICATION_KIND.BotAccessChanged, params: { change: 'resting', botId: BOT } } }
+      ])
+      // The same limit again changes and tells nothing
+      expect(await room.applyTo(ANN)).toBe(0)
+      expect(told).toHaveLength(1)
+
+      guestLimit = 2
+      expect(await room.applyTo(ANN)).toBe(1)
+      expect((await guests.standingOf(CAL, BOT))?.access).toBe('editor')
+      expect(told.at(-1)).toMatchObject({
+        userId: CAL,
+        notice: { kind: NOTIFICATION_KIND.BotAccessChanged, params: { change: 'restored' } }
+      })
+    })
+
+    it('is done for every owner by the hourly upkeep, and a guest who left makes room for the one who rests', async () => {
+      guestLimit = 2
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Viewer, ANN)
+      now = new Date(START.getTime() + DAY)
+      await guests.grant(BOT, CAL, GUEST_ACCESS.Viewer, ANN)
+      guestLimit = 1
+
+      await upkeep.run()
+      expect(await guests.standingOf(CAL, BOT)).toBeNull()
+
+      expect(await service.leave(BOT, BEA)).toBe(true)
+      await upkeep.run()
+      expect((await guests.standingOf(CAL, BOT))?.access).toBe('viewer')
+    })
+
+    it('puts no bot of another owner, and no deleted bot, under the limit of this one', async () => {
+      guestLimit = 1
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Viewer, ANN)
+      await database.botGuest.create({
+        data: { botId: BOT, userId: CAL, access: 'viewer', createdAt: START, updatedAt: START, restsSince: START }
+      })
+
+      expect(await room.applyTo(BEA)).toBe(0)
+      expect(await room.applyTo(ANN)).toBe(0)
+      expect(
+        (await database.botGuest.findUniqueOrThrow({ where: { botId_userId: { botId: BOT, userId: CAL } } })).restsSince
+      ).not.toBeNull()
+    })
+  })
+
+  describe('the end of an invitation by its days (task 22.5)', () => {
+    it('is told to the owner once, the same day for every address, and the address is only masked in it', async () => {
+      await addUser(WIL, 'wil@example.com', { access: 'waiting' })
+      await invite('wil@example.com')
+      await invite('nobody@example.org')
+      await upkeep.run()
+      told = []
+
+      now = new Date(START.getTime() + INVITATION_DAYS * DAY + 1000)
+      await upkeep.run()
+      await upkeep.run()
+
+      expect(told.map(({ userId, notice }) => [userId, notice.kind, notice.params?.['answer']])).toEqual([
+        [ANN, NOTIFICATION_KIND.BotInvitationAnswered, 'expired'],
+        [ANN, NOTIFICATION_KIND.BotInvitationAnswered, 'expired']
+      ])
+      const who = told.map(({ notice }) => notice.params?.['who']).sort()
+      expect(who).toEqual(['n***@e***.org', 'w***@e***.com'])
+      // The invitation of the person who waits is still held, and the owner has been told all the same
+      expect(await database.botInvitation.count()).toBe(1)
+    })
+
+    it('tells nothing of an invitation that was answered, taken back, or of a bot that is gone', async () => {
+      const answered = await invite('bea@example.com')
+      const taken = await invite('cal@example.com')
+      await service.accept(BEA, answered)
+      await service.withdraw(BOT, taken)
+      await invite('gone@example.org')
+      await new PrismaBotRepository(database).delete(ANN, BOT, now)
+      told = []
+
+      now = new Date(START.getTime() + INVITATION_DAYS * DAY + 1000)
+      await upkeep.run()
+
+      expect(told).toEqual([])
+    })
+  })
+
+  describe('the erasure of an invited person (task 22.5)', () => {
+    it('erases the address of the invitations to it but lets them live to their end, unless another account has the address', async () => {
+      const id = await invite('bea@example.com')
+      await invite('cal@example.com')
+
+      expect(await endInvitationsToAddressOf(database, BEA)).toBe(1)
+
+      expect(
+        (await database.botInvitation.findMany({ select: { email: true }, orderBy: { email: 'asc' } })).map(
+          ({ email }) => email
+        )
+      ).toEqual(['cal@example.com', `erased-${id}@invalid`])
+      // The owner still sees both for their days, and nobody can accept the erased one
+      expect(await service.ofBot(BOT)).toHaveLength(2)
+      expect(await service.accept(BEA, id)).toBeNull()
+      // A second account with the same address keeps the invitation for it, and an underscore is no wildcard
+      await addUser(WIL, 'CAL@example.com', {})
+      expect(await endInvitationsToAddressOf(database, CAL)).toBe(0)
+      expect(await database.botInvitation.count({ where: { email: 'cal@example.com' } })).toBe(1)
+    })
+
+    it('does not tell the owner that a person declined after the owner’s days, and tells the expiry and a later accept both', async () => {
+      await addUser(WIL, 'wil@example.com', { access: 'waiting' })
+      const wil = await invite('wil@example.com')
+      await upkeep.run()
+      told = []
+      now = new Date(START.getTime() + INVITATION_DAYS * DAY + 1000)
+      await upkeep.run()
+      await database.user.update({ where: { id: WIL }, data: { access: 'active' } })
+
+      expect(await service.accept(WIL, wil)).toEqual({ botId: BOT, access: 'viewer' })
+
+      expect(told.map(({ notice }) => notice.params?.['answer'])).toEqual(['expired', 'accepted'])
+      expect(new Set(told.map(({ notice }) => notice.key)).size).toBe(2)
+    })
+
+    it('gives the access of a guest who accepts anew back, and takes the wish for notices off when it becomes a viewer’s', async () => {
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Editor, ANN)
+      await database.botGuest.updateMany({ data: { restsSince: START, notifyTrouble: true } })
+      const id = await invite('bea@example.com', 'viewer')
+
+      expect(await service.accept(BEA, id)).toEqual({ botId: BOT, access: 'viewer' })
+
+      expect(await database.botGuest.findMany({ select: { restsSince: true, notifyTrouble: true } })).toEqual([
+        { restsSince: null, notifyTrouble: false }
       ])
     })
   })

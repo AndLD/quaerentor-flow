@@ -147,7 +147,8 @@ describe('the audit log of the admin area', () => {
       fixedItemsPerBot: null,
       retentionDays: null,
       dataRequestTestsPerDay: null,
-      sentenceLength: null
+      sentenceLength: null,
+      guestsPerBot: null
     })
     await wrote({ action: AUDIT_ACTION.UserLimits, target: { id: ANN.id }, change: { bots: 3 } })
     await call(OWNER, 'PUT', `/admin/users/${ANN.id}/block`)
@@ -205,7 +206,8 @@ describe('the audit log of the admin area', () => {
       fixedItemsPerBot: null,
       retentionDays: null,
       dataRequestTestsPerDay: null,
-      sentenceLength: null
+      sentenceLength: null,
+      guestsPerBot: null
     })
     await call(OWNER, 'POST', `/admin/bots/${bot.id}/runs`, undefined, 429)
     await wrote({

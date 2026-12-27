@@ -49,9 +49,12 @@ export function GuestRows({
               key={guest.userId}
               className="grid min-w-0 gap-2 rounded-md border p-3 sm:grid-cols-[1fr_auto] sm:items-center"
             >
-              <p className="text-sm break-all" data-selectable>
-                {guest.label}
-              </p>
+              <div className="grid gap-1">
+                <p className="text-sm break-all" data-selectable>
+                  {guest.label}
+                </p>
+                {guest.resting && <p className="text-xs text-muted-foreground">{t('resting')}</p>}
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Select
                   aria-label={t('accessOf', { who: guest.label })}

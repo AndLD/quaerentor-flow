@@ -18,7 +18,8 @@ const limits = {
   fixedItemsPerBot: 0,
   retentionDays: 14,
   dataRequestTestsPerDay: 20,
-  sentenceLength: 500
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 
 describe("a user's limits and usage", () => {
@@ -55,7 +56,8 @@ describe('a preset of limits to keep', () => {
     fixedItemsPerBot: null,
     retentionDays: null,
     dataRequestTestsPerDay: null,
-    sentenceLength: null
+    sentenceLength: null,
+    guestsPerBot: null
   }
 
   it('has a name and names at least one limit, a number or unlimited', () => {
@@ -81,7 +83,8 @@ describe('the longest sentence that a bot is set up from', () => {
     fixedItemsPerBot: null,
     retentionDays: null,
     dataRequestTestsPerDay: null,
-    sentenceLength: null
+    sentenceLength: null,
+    guestsPerBot: null
   }
   const plan = {
     bots: 1,
@@ -90,7 +93,8 @@ describe('the longest sentence that a bot is set up from', () => {
     fixedItemsPerBot: 0,
     retentionDays: 14,
     dataRequestTestsPerDay: 20,
-    sentenceLength: 500
+    sentenceLength: 500,
+    guestsPerBot: 1
   }
 
   it('starts at 500 and is at most 4000, the least being the shortest sentence that is taken', () => {
@@ -127,5 +131,35 @@ describe('the longest sentence that a bot is set up from', () => {
     expect(createBotIdeaSchema.safeParse({ sentence: 'x'.repeat(4000), timeZone: 'Europe/Kyiv' }).success).toBe(true)
     expect(createBotIdeaSchema.safeParse({ sentence: 'x'.repeat(4001), timeZone: 'Europe/Kyiv' }).success).toBe(false)
     expect(API_ERROR_CODE.SentenceLimit).toBe('sentence_limit')
+  })
+})
+
+describe('the people a bot is shared with (task 22.5)', () => {
+  const plan = { ...limits }
+  const none = {
+    bots: null,
+    topicsPerBot: null,
+    runsPer24Hours: null,
+    fixedItemsPerBot: null,
+    retentionDays: null,
+    dataRequestTestsPerDay: null,
+    sentenceLength: null,
+    guestsPerBot: null
+  }
+
+  it('is a number from none to 100 in every place a limit is held, and never unlimited', () => {
+    for (const parse of [
+      (value: unknown) => limitsSchema.safeParse({ ...limits, guestsPerBot: value }),
+      (value: unknown) => planLimitsSchema.safeParse({ ...plan, guestsPerBot: value }),
+      (value: unknown) => limitOverrideSchema.safeParse({ ...none, guestsPerBot: value }),
+      (value: unknown) => saveLimitPresetSchema.safeParse({ name: 'Wide', limits: { ...none, guestsPerBot: value } })
+    ]) {
+      for (const value of [0, 1, 10, 100]) expect(parse(value).success).toBe(true)
+      for (const value of [101, -1, 1.5, 'unlimited', '3', undefined]) expect(parse(value).success).toBe(false)
+    }
+  })
+
+  it('has a code of its own for a bot that is shared with as many as the plan allows', () => {
+    expect(API_ERROR_CODE.GuestsLimit).toBe('guests_limit')
   })
 })

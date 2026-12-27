@@ -63,7 +63,7 @@ export function VersionDetail({
   return (
     <>
       <SettingsCard title={t('version', { version: version.version })} lead={when(version.at)}>
-        <VersionMaker maker={version.maker} admin={version.admin} inAdminArea={inAdminArea} />
+        <VersionMaker maker={version.maker} byGuest={version.byGuest} admin={version.admin} inAdminArea={inAdminArea} />
         {version.maker === VERSION_MAKER.Service && <p className="text-sm">{t('automaticLead')}</p>}
         {version.first && <p className="text-sm">{t('detailFirst')}</p>}
         {version.unreadable && <p className="text-sm text-muted-foreground">{t('unreadable')}</p>}

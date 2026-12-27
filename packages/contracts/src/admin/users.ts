@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { botSchema } from '../bots/bot.js'
 import { acceptedLegalSchema } from '../legal/legal.js'
 import { UNLIMITED } from '@quaerentor/kernel/terms'
-import { sentenceLengthSchema, usageSchema } from '../plans/limits.js'
+import { guestsPerBotSchema, sentenceLengthSchema, usageSchema } from '../plans/limits.js'
 import { publishRightSchema } from './bots-library.js'
 import { USER_TAGS_FILTER_MAX, userTagSchema } from './user-tags.js'
 
@@ -63,7 +63,9 @@ export const limitOverrideSchema = z.strictObject({
   retentionDays: raise,
   dataRequestTestsPerDay: raise,
   /** A number up to the most that the contract holds, never unlimited (I-227). */
-  sentenceLength: sentenceLengthSchema.nullable()
+  sentenceLength: sentenceLengthSchema.nullable(),
+  /** A number up to the most that the contract holds, never unlimited (task 22.5). */
+  guestsPerBot: guestsPerBotSchema.nullable()
 })
 
 /** What holds for a user: their usage with the limits that apply, and what an admin raised for them. */

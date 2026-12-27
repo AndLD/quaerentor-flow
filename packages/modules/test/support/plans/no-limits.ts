@@ -12,7 +12,8 @@ export const LARGE_LIMITS: NumberedLimits = {
   fixedItemsPerBot: 100,
   retentionDays: 365,
   dataRequestTestsPerDay: 100,
-  sentenceLength: 500
+  sentenceLength: 500,
+  guestsPerBot: 10
 }
 
 /** The limits of a user as the bots and the runs read them, the same for every user. */

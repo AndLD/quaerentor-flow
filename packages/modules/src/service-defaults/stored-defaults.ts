@@ -1,6 +1,8 @@
 import {
   type BotConfiguration,
   type PlanLimits,
+  GUESTS_PER_BOT,
+  guestsPerBotSchema,
   planLimitsSchema,
   SENTENCE_LENGTH,
   scheduleSchema,
@@ -25,7 +27,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /** The limits of a plan as stored: those saved before I-227 have no sentence length, which is read as the default 500. */
 const storedPlanLimitsSchema = planLimitsSchema.extend({
-  sentenceLength: sentenceLengthSchema.catch(SENTENCE_LENGTH.default)
+  sentenceLength: sentenceLengthSchema.catch(SENTENCE_LENGTH.default),
+  guestsPerBot: guestsPerBotSchema.catch(GUESTS_PER_BOT.default)
 })
 
 const planLimitsOf = (value: unknown): Record<string, PlanLimits> =>
