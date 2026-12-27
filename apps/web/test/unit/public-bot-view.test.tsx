@@ -465,7 +465,7 @@ describe('the whole configuration of a public bot (I-193)', () => {
     expect(screen.getAllByTestId('public-fixed-item')).toHaveLength(3)
     const items = screen.getByTestId('public-fixed-items')
     expect(items).toHaveTextContent('Plain')
-    expect(items).toHaveTextContent('mon, fri')
+    expect(items).toHaveTextContent('On Monday and Friday')
     expect(items).toHaveTextContent('.rate')
     expect(items).toHaveTextContent('Searches in: rss, tavily')
     expect(items).toHaveTextContent('🔎')
@@ -627,5 +627,148 @@ describe('the whole configuration of a public bot (I-193)', () => {
 
       expect(within(screen.getByTestId('public-sources-more')).getByText(text)).toBeInTheDocument()
     })
+  })
+})
+
+describe('the days of a fixed item and the footer of a post, in the language of the page (I-221)', () => {
+  const item = (
+    weekdays: readonly ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun')[]
+  ): PublicBot['settings']['topics'][number]['fixedItems'][number] => ({
+    kind: 'search',
+    id: 'found',
+    weekdays: [...weekdays],
+    position: 1,
+    text: '{Q}',
+    subject: ['q'],
+    query: 'a search',
+    description: 'What it looks for',
+    sources: [],
+    lookBackHours: 24,
+    fields: [{ name: 'Q', type: 'date', format: 'dd.MM.yyyy', description: 'the day' }]
+  })
+  const withDays = (weekdays: Parameters<typeof item>[0]): PublicBot => {
+    const bot = publicBot()
+    return {
+      ...bot,
+      settings: {
+        ...bot.settings,
+        topics: [{ id: 'topic', name: 'Topic', parts: [], fixedItems: [item(weekdays)] }]
+      }
+    }
+  }
+  const footerOf = (footer: PublicBot['settings']['templates'][number]['template']['footer']): PublicBot => {
+    const bot = publicBot()
+    return {
+      ...bot,
+      settings: {
+        ...bot.settings,
+        templates: [
+          {
+            network: 'telegram',
+            template: {
+              header: { text: 'H', style: 'plain' },
+              topic: { text: 'T', style: 'plain' },
+              topicPart: { text: 'P', style: 'plain' },
+              item: { text: 'I', style: 'plain' },
+              footer
+            }
+          }
+        ]
+      }
+    }
+  }
+
+  it.each([
+    ['en', 'On Monday, Wednesday, and Friday'],
+    ['uk', 'У дні: понеділок, середа і пʼятниця'],
+    ['ru', 'В дни: понедельник, среда и пятница'],
+    ['fr', 'Le lundi, mercredi et vendredi'],
+    ['de', 'Am Montag, Mittwoch und Freitag'],
+    ['pl', 'W dni: poniedziałek, środa i piątek']
+  ] as const)('names the days of an item in the order of the week, in %s', (locale, text) => {
+    renderIn(locale, <PublicBotView bot={withDays(['fri', 'mon', 'wed'])} runs={[]} />)
+
+    const items = screen.getByTestId('public-fixed-items')
+    expect(items).toHaveTextContent(text)
+    expect(items).not.toHaveTextContent(/\b(mon|tue|wed|thu|fri|sat|sun)\b/)
+  })
+
+  it.each([
+    ['en', 'On Sunday'],
+    ['uk', 'У день: неділя'],
+    ['ru', 'В день: воскресенье'],
+    ['pl', 'W dzień: niedziela']
+  ] as const)('names one day as one, in %s', (locale, text) => {
+    renderIn(locale, <PublicBotView bot={withDays(['sun'])} runs={[]} />)
+
+    expect(screen.getByTestId('public-fixed-items')).toHaveTextContent(text)
+  })
+
+  it.each(['en', 'uk', 'ru', 'fr', 'de', 'pl'] as const)(
+    'names the type of a field in the words of %s, not as stored',
+    (locale) => {
+      renderIn(locale, <PublicBotView bot={withDays(['mon'])} runs={[]} />)
+
+      expect(screen.getByTestId('public-fixed-items')).not.toHaveTextContent(/ · date\b/)
+    }
+  )
+
+  it('names the type of a field in the page language', () => {
+    renderIn('uk', <PublicBotView bot={withDays(['mon'])} runs={[]} />)
+
+    expect(screen.getByTestId('public-fixed-items')).toHaveTextContent('Q · Дата')
+  })
+
+  it.each([
+    ['one line', [{ text: 'Bye', style: 'plain' as const }]],
+    [
+      'two lines',
+      [
+        { text: 'Bye', style: 'plain' as const },
+        { text: '#digest', style: 'bold' as const }
+      ]
+    ],
+    [
+      'a generated line beside a plain one',
+      [
+        { text: '{generated}', style: 'plain' as const, prompt: 'Write a joke', fallback: 'Have a day' },
+        { text: '#digest', style: 'plain' as const }
+      ]
+    ]
+  ])('has one heading "Footer" for %s', (_, footer) => {
+    renderIn('en', <PublicBotView bot={footerOf(footer)} runs={[]} />)
+
+    const block = screen.getByTestId('public-footer')
+    expect(screen.getAllByText('Footer')).toHaveLength(1)
+    expect(block.querySelectorAll('dt')).toHaveLength(1)
+    expect(block.querySelectorAll('dd')).toHaveLength(footer.length)
+  })
+
+  it('keeps the lines of a footer in their order, each with its style, and the request under the line it belongs to', () => {
+    renderIn(
+      'en',
+      <PublicBotView
+        bot={footerOf([
+          { text: '{generated}', style: 'italic', prompt: 'Write a joke', fallback: 'Have a day' },
+          { text: '#digest', style: 'bold' }
+        ])}
+        runs={[]}
+      />
+    )
+
+    const [first, second] = Array.from(screen.getByTestId('public-footer').querySelectorAll('dd'))
+    expect(first).toHaveTextContent('{generated}')
+    expect(first).toHaveTextContent('Write a joke')
+    expect(first).toHaveTextContent('Have a day')
+    expect(first?.querySelector('.italic')).not.toBeNull()
+    expect(second).toHaveTextContent('#digest')
+    expect(second).not.toHaveTextContent('Write a joke')
+    expect(second?.querySelector('.font-bold')).not.toBeNull()
+  })
+
+  it('shows no heading for a footer with no line', () => {
+    renderIn('en', <PublicBotView bot={footerOf([{ text: '', style: 'plain' }])} runs={[]} />)
+
+    expect(screen.queryByTestId('public-footer')).toBeNull()
   })
 })

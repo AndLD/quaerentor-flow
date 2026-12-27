@@ -4531,7 +4531,7 @@
         "title": "Stałe pozycje i zapytania o dane ({count})",
         "lead": "Wiersze, które bot wypełnia z API albo z własnego wyszukiwania, w dni, które ustawia. Zmienna taka jak '{secret:NAME}' oznacza sekret bota, którego wartość nigdy nie jest pokazywana.",
         "fields": "Pola",
-        "weekdays": "W dni: {days}",
+        "weekdays": "{count, plural, one {W dzień: {days}} other {W dni: {days}}}",
         "position": "Pozycja {position} w temacie",
         "link": "Link wiersza",
         "query": "Parametry zapytania",

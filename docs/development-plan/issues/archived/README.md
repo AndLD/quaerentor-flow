@@ -207,4 +207,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-216](./I-216.md) | The admin's page of a bot is sent the bot's whole settings, the addresses of private feeds with them | Unclassified | 1 | — |
 | [I-217](./I-217.md) | The public page of a bot: the list "Sources" stands inside the fold "Where it searches" | Unclassified | 1 | — |
 | [I-218](./I-218.md) | The history of a bot's versions shows an admin the address of a feed that was made private and then removed | Unclassified | 1 | — |
+| [I-221](./I-221.md) | The page of a public bot shows the days of the week as codes in every language, and names the footer of a post twice | Unclassified | 1 | — |
 <!-- issue-queue:end -->
