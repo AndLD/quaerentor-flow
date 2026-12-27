@@ -1,6 +1,7 @@
 import type { PublicBot } from '@quaerentor/contracts'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { JSX } from 'react'
+import { weekdayList } from '@/lib/bots/weekdays'
 import { Fold, Pair, TypedAddress } from './public-bot-fold'
 
 type Settings = PublicBot['settings']
@@ -30,13 +31,14 @@ function Records({
 /** The fields of an item and where each is read from. */
 function Fields({ item }: { item: FixedItem }): JSX.Element {
   const t = useTranslations('PublicBot.settings.fixed')
+  const kinds = useTranslations('Bots.items.fieldType')
   return (
     <div className="grid gap-1">
       <p className="text-sm font-medium">{t('fields')}</p>
       <ul className="grid gap-1 text-sm">
         {item.fields.map((field) => (
           <li key={field.name} className="break-words">
-            <code className="font-mono">{field.name}</code> · {field.type}
+            <code className="font-mono">{field.name}</code> · {kinds(field.type)}
             {'path' in field && field.path !== undefined && (
               <>
                 {' '}
@@ -60,6 +62,7 @@ function Fields({ item }: { item: FixedItem }): JSX.Element {
 /** One fixed item of a topic, with its data requests as their author typed them, never a value of a secret. */
 function FixedItem({ item }: { item: FixedItem }): JSX.Element {
   const t = useTranslations('PublicBot.settings.fixed')
+  const locale = useLocale()
   return (
     <div className="grid gap-3 rounded-lg border p-3" data-testid="public-fixed-item">
       <p className="font-medium break-words">
@@ -67,7 +70,9 @@ function FixedItem({ item }: { item: FixedItem }): JSX.Element {
         {item.kind === 'api' ? item.label : item.query}
       </p>
       <p className="text-sm break-words text-muted-foreground">{item.text}</p>
-      {item.weekdays !== undefined && <p className="text-sm">{t('weekdays', { days: item.weekdays.join(', ') })}</p>}
+      {item.weekdays !== undefined && (
+        <p className="text-sm">{t('weekdays', { days: weekdayList(locale, item.weekdays) })}</p>
+      )}
       <p className="text-sm text-muted-foreground">{t('position', { position: item.position })}</p>
       {item.kind === 'api' ? (
         <>
