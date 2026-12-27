@@ -408,7 +408,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const add = section.getByRole('form', { name: words.addTitle })
       await add.locator('[name="video"]').setInputFiles({ name: 'intro.webm', mimeType: 'video/webm', buffer: webm })
       await expect(add.getByText(/intro\.webm: [12] /)).toBeVisible()
-      await expect(add.locator('img')).toBeVisible()
+      await expect(add.locator('img').first()).toBeVisible()
       await add.getByRole('button', { name: words.upload }).click()
       await expect(add.getByText(words.added)).toBeVisible()
 
@@ -495,12 +495,17 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
           mimeType: 'video/webm',
           buffer: await recordedWebm(page, size)
         })
-        await expect(add.locator('img')).toBeVisible()
+        await expect(add.locator('img').first()).toBeVisible()
         // The preview of the frame, before the upload
         await expect
-          .poll(() => add.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
+          .poll(() =>
+            add
+              .locator('img')
+              .first()
+              .evaluate((image: HTMLImageElement) => image.naturalWidth)
+          )
           .toBeGreaterThan(0)
-        expect(await seenWhole(add.locator('img'))).toMatchObject({ whole: true, proportions: true })
+        expect(await seenWhole(add.locator('img').first())).toMatchObject({ whole: true, proportions: true })
         await add.getByRole('button', { name: words.upload }).click()
         await expect(add.getByText(words.added)).toBeVisible()
 
@@ -510,9 +515,14 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         await card.getByRole('button', { name: words.save }).click()
         await expect(section.getByRole('form', { name: 'shape' }).getByRole('status')).toHaveText(words.saved)
         await expect
-          .poll(() => card.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
+          .poll(() =>
+            card
+              .locator('img')
+              .first()
+              .evaluate((image: HTMLImageElement) => image.naturalWidth)
+          )
           .toBeGreaterThan(0)
-        expect(await seenWhole(card.locator('img'))).toMatchObject({ whole: true, proportions: true })
+        expect(await seenWhole(card.locator('img').first())).toMatchObject({ whole: true, proportions: true })
 
         // The landing page, in each theme, at the figure's own place and size
         for (const colorScheme of ['light', 'dark'] as const) {
@@ -621,6 +631,122 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         }
         await noVideos(page)
       }
+    })
+
+    test('lets an admin choose the shape of the player for a computer and for a phone, and go back to the one chosen beforehand, whole on every screen (I-230)', async ({
+      page,
+      browser
+    }, testInfo) => {
+      // The visitors have contexts of their own at the widths below, so that the second project of the spec has nothing more to look at
+      test.skip(testInfo.project.name.endsWith('phone'), 'the visitors of this test choose their own widths')
+      test.setTimeout(300_000)
+      const words = messages[language].AdminWebsite.videos
+      const players = words.players
+      const intro = messages[language].Landing.intro
+      const ownName = { uk: 'Українська', en: 'English' }[language]
+      await adminOf(page, language, ['content.manage'])
+      const SCREENS = [
+        { name: 'a phone', width: 360, height: 740, computer: false },
+        { name: 'a short phone', width: 360, height: 520, computer: false },
+        { name: 'a tablet', width: 768, height: 1024, computer: true },
+        { name: 'a computer', width: 1280, height: 720, computer: true }
+      ] as const
+      const SHAPE = { tall: 9 / 16, square: 1, wide: 16 / 9 } as const
+
+      // A wide video: horizontal on both screens beforehand
+      await page.goto(`/${language}/admin/website`)
+      const section = page.getByTestId('intro-videos')
+      await expect(section.getByText(words.empty)).toBeVisible()
+      const add = section.getByRole('form', { name: words.addTitle })
+      await add.locator('[name="video"]').setInputFiles({
+        name: 'players.webm',
+        mimeType: 'video/webm',
+        buffer: await recordedWebm(page, { width: 320, height: 180 })
+      })
+      // The form shows the poster in the player that is chosen, the one beforehand marked, before anything is sent
+      const addComputer = add.getByTestId('player-computer')
+      const addPhone = add.getByTestId('player-phone')
+      await expect(addComputer.getByTestId('player-preview-wide')).toBeVisible()
+      await expect(addPhone.getByText(players.beforehand)).toBeVisible()
+      await addPhone.getByRole('radio', { name: players.shape.tall }).click()
+      await expect(addPhone.getByTestId('player-preview-tall')).toBeVisible()
+      await addPhone.getByRole('button', { name: players.back }).click()
+      await expect(addPhone.getByTestId('player-preview-wide')).toBeVisible()
+      await add.getByRole('button', { name: words.upload }).click()
+      await expect(add.getByText(words.added)).toBeVisible()
+
+      const card = section.getByRole('form', { name: 'players' })
+      await card.getByRole('checkbox', { name: ownName }).click()
+      await card.getByTestId('player-computer').getByRole('radio', { name: players.shape.tall }).click()
+      await card.getByTestId('player-phone').getByRole('radio', { name: players.shape.square }).click()
+      await expect(card.getByTestId('player-computer').getByTestId('player-preview-tall')).toBeVisible()
+      await expect(card.getByTestId('player-phone').getByTestId('player-preview-square')).toBeVisible()
+      expect(await fitsDevice(page)).toBe(true)
+      await card.getByRole('button', { name: words.save }).click()
+      await expect(section.getByRole('form', { name: 'players' }).getByRole('status')).toHaveText(words.saved)
+      // The card at the width of a phone: the two choices and their previews are within the page's width
+      await page.setViewportSize({ width: 360, height: 800 })
+      await expect(section.getByRole('form', { name: 'players' }).getByTestId('player-phone')).toBeVisible()
+      expect(await fitsDevice(page)).toBe(true)
+      await page.setViewportSize({ width: 1440, height: 900 })
+
+      const checkScreens = async (computer: keyof typeof SHAPE, phone: keyof typeof SHAPE): Promise<void> => {
+        for (const screen of SCREENS) {
+          for (const colorScheme of ['light', 'dark'] as const) {
+            const context = await browser.newContext({ viewport: screen, colorScheme })
+            const visitorPage = await context.newPage()
+            await visitorPage.goto(`/${language}`)
+            const figure = visitorPage.getByTestId('intro-video')
+            const poster = figure.locator('img')
+            await expect(poster).toBeVisible()
+            await expect.poll(() => poster.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+            await figure.evaluate((element) => {
+              element.scrollIntoView({ block: 'center' })
+            })
+            const chosen = screen.computer ? computer : phone
+            const before = await figure.boundingBox()
+            const height = await visitorPage.evaluate(() => document.documentElement.scrollHeight)
+            const box = before as { x: number; y: number; width: number; height: number }
+            expect(box.width / box.height, `${chosen} on ${screen.name}`).toBeCloseTo(SHAPE[chosen], 1)
+            // Whole on the screen, in the middle, and the video whole in it: black sides or bands, never a cut
+            expect(box.height).toBeLessThanOrEqual(screen.height)
+            expect(box.y).toBeGreaterThanOrEqual(0)
+            expect(box.y + box.height).toBeLessThanOrEqual(screen.height + 1)
+            expect(Math.abs(box.x + box.width / 2 - screen.width / 2)).toBeLessThan(1)
+            expect(await seenWhole(poster)).toMatchObject({ whole: true, proportions: true })
+            expect(await poster.evaluate((image) => getComputedStyle(image).objectFit)).toBe('contain')
+            expect(await fitsDevice(visitorPage)).toBe(true)
+
+            // Nothing moves at the press
+            await visitorPage.getByRole('button', { name: intro.play }).click()
+            const player = figure.locator('video')
+            await expect(player).toBeVisible()
+            await expect
+              .poll(() => player.evaluate((video: HTMLVideoElement) => video.readyState))
+              .toBeGreaterThanOrEqual(2)
+            expect(await player.evaluate((video) => getComputedStyle(video).objectFit)).toBe('contain')
+            expect(await figure.boundingBox()).toEqual(box)
+            expect(await visitorPage.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
+            await context.close()
+          }
+        }
+      }
+      // The two choices, each on its own kind of screen: vertical from sm on, square below it
+      await checkScreens('tall', 'square')
+
+      // The admin's page keeps both choices, and going back to the one chosen beforehand is kept too
+      await page.goto(`/${language}/admin/website`)
+      const kept = section.getByRole('form', { name: 'players' })
+      await expect(kept.getByTestId('player-computer').getByRole('radio', { name: players.shape.tall })).toBeChecked()
+      await expect(kept.getByTestId('player-phone').getByRole('radio', { name: players.shape.square })).toBeChecked()
+      await kept.getByTestId('player-computer').getByRole('button', { name: players.back }).click()
+      await kept.getByTestId('player-phone').getByRole('button', { name: players.back }).click()
+      await expect(kept.getByTestId('player-computer').getByRole('radio', { name: players.shape.wide })).toBeChecked()
+      await expect(kept.getByTestId('player-phone').getByRole('radio', { name: players.shape.wide })).toBeChecked()
+      await kept.getByRole('button', { name: words.save }).click()
+      await expect(section.getByRole('form', { name: 'players' }).getByRole('status')).toHaveText(words.saved)
+      await checkScreens('wide', 'wide')
+      await noVideos(page)
     })
 
     test('fits the screen of the device', async ({ page }) => {

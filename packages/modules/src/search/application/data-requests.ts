@@ -27,8 +27,26 @@ export interface DataRequestSpec {
   readonly body?: Readonly<Record<string, string>>
   /** The address is a feed's, which may be longer than a data request's answer (I-49). Only the service's own reads of feeds say so. */
   readonly feed?: boolean
+  /**
+   * The values of the keys that the request carries: a redirect to another origin that holds one in its address is refused, so that an address of an allowed
+   * origin that forwards its query cannot take a key elsewhere (22.2).
+   */
+  readonly keys?: readonly string[]
   /** The request is the service's own read of a page of the library, not a user's: the ledger does not count it. */
   readonly own?: boolean
+}
+
+/** Whether an address holds a key, as it is, percent-encoded or decoded. */
+function holdsKey(address: string, keys: readonly string[]): boolean {
+  let decoded = address
+  try {
+    decoded = decodeURIComponent(address)
+  } catch {
+    // An address that does not decode is checked as it is
+  }
+  return keys.some((key) =>
+    [address, decoded].some((text) => text.includes(key) || text.includes(encodeURIComponent(key)))
+  )
 }
 
 /** The token of `DataRequests` among the providers. */
@@ -113,6 +131,9 @@ export class DataRequests {
       }
       const next = parsed(answer.location, url)
       if (next.origin !== url.origin) {
+        if (spec.keys !== undefined && holdsKey(next.href, spec.keys)) {
+          throw new DataRequestRefused(DATA_REQUEST_REFUSAL.ForbiddenAddress, hostOf(url))
+        }
         // Neither the headers nor the body goes where the user did not send them: either may hold a key (I-196)
         headers = {}
         body = undefined

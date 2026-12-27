@@ -1840,6 +1840,7 @@
       "secretSaved": "Enregistré : {hint}.",
       "secretUnset": "Pas encore de valeur.",
       "secretMissing": "Aucune valeur n’est enregistrée pour {names}. Une requête qui l’utilise n’est pas envoyée, et son élément est exclu de la publication.",
+      "secretOriginsMissing": "La valeur enregistrée de {name} a été donnée pour d’autres adresses que {origins}. Une requête vers {origins} ne la reçoit pas, et son élément est exclu de la publication. Donnez à nouveau la valeur pour l’y envoyer.",
       "secretUsedBy": "Utilisé par {places}.",
       "secretUnused": "Aucune requête ne l’utilise.",
       "secretKept": "Retirez-le des requêtes pour le supprimer.",
@@ -4327,6 +4328,20 @@
       },
       "details": "{name} : {seconds} s, {megabytes} Mo",
       "detailsShaped": "{name} : {seconds} s, {megabytes} Mo, {width}×{height} px",
+      "players": {
+        "title": "Lecteur",
+        "lead": "La forme du lecteur sur la page d’accueil. La vidéo y est toujours entière : une vidéo d’une autre forme a des côtés ou des bandes noirs, jamais une coupe.",
+        "computer": "Sur ordinateur et tablette",
+        "phone": "Sur téléphone",
+        "shape": {
+          "wide": "Horizontal (16:9)",
+          "tall": "Vertical (9:16)",
+          "square": "Carré (1:1)"
+        },
+        "beforehand": "(choisi d’avance)",
+        "preview": "L’affiche dans un lecteur : {shape}",
+        "back": "Revenir à la forme choisie d’avance"
+      },
       "posterTitle": "Affiche",
       "frame": "Image à {seconds} s",
       "posterOf": "L’affiche de « {name} »",

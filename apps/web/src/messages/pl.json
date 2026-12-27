@@ -1838,6 +1838,7 @@
       "secretSaved": "Zapisano: {hint}.",
       "secretUnset": "Nie ma jeszcze wartości.",
       "secretMissing": "Nie zapisano wartości dla: {names}. Zapytanie, które jej używa, nie jest wysyłane, a jego pozycja jest pomijana w poście.",
+      "secretOriginsMissing": "Zapisana wartość {name} została podana dla innych adresów niż {origins}. Zapytanie do {origins} jej nie dostaje, a jego pozycja jest pomijana w poście. Podaj wartość jeszcze raz, aby wysyłać ją tam.",
       "secretUsedBy": "Używają go: {places}.",
       "secretUnused": "Żadne zapytanie go nie używa.",
       "secretKept": "Usuń go z zapytań, aby go usunąć.",
@@ -4327,6 +4328,20 @@
       },
       "details": "{name}: {seconds} s, {megabytes} MB",
       "detailsShaped": "{name}: {seconds} s, {megabytes} MB, {width}×{height} px",
+      "players": {
+        "title": "Odtwarzacz",
+        "lead": "Kształt odtwarzacza na stronie głównej. Film jest w nim zawsze cały: film o innym kształcie ma czarne boki lub pasy, ale nigdy nie jest przycinany.",
+        "computer": "Na komputerze i tablecie",
+        "phone": "Na telefonie",
+        "shape": {
+          "wide": "Poziomy (16:9)",
+          "tall": "Pionowy (9:16)",
+          "square": "Kwadratowy (1:1)"
+        },
+        "beforehand": "(wybrany z góry)",
+        "preview": "Plakat w odtwarzaczu: {shape}",
+        "back": "Wróć do wybranego z góry"
+      },
       "posterTitle": "Plakat",
       "frame": "Klatka z {seconds} s",
       "posterOf": "Plakat filmu „{name}”",

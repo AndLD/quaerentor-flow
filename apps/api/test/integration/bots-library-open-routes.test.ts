@@ -244,9 +244,9 @@ describe('the open routes of the bots library, over a bot whose every value is m
     const bot = botSchema.parse(created.body)
     sourceId = bot.id
     // The value of a secret that the bot's requests use is kept apart: it comes out of no route
-    expect((await call(ANN, 'PUT', `/bots/${bot.id}/request-secrets/RATES_KEY`, { value: SECRET_VALUE })).status).toBe(
-      200
-    )
+    expect(
+      (await call(ANN, 'PUT', `/bots/${bot.id}/request-secrets/RATES_KEY`, { value: SECRET_VALUE, origins: [] })).status
+    ).toBe(200)
     const published = await call(ANN, 'PUT', `/bots/${bot.id}/profile`, {
       published: true,
       description: mark('profile.description'),

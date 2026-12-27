@@ -28,7 +28,13 @@ const form = (itemLimit: number | 'unlimited' = 5): JSX.Element => (
   <ItemsForm bot={richBot} itemLimit={itemLimit} savedSecrets={[]} />
 )
 
-const secret = { name: 'API_KEY', hint: '…1234', updatedAt: '2026-12-16T10:00:00.000Z' }
+const secret = {
+  name: 'API_KEY',
+  hint: '…1234',
+  updatedAt: '2026-12-16T10:00:00.000Z',
+  origins: ['https://api.example.com'],
+  unbound: []
+}
 
 /** Adds an item filled by a request to the first topic and fills it, with a header that holds a secret. */
 function fillItem(): void {
@@ -106,7 +112,7 @@ describe('the form of the fixed items', () => {
       expect(asked).toHaveLength(1)
     })
     expect(asked[0]).toMatchObject({ method: 'PUT', path: `/api/bots/${BOT_ID}/request-secrets/API_KEY` })
-    expect(asked[0]?.body).toEqual({ value: 'a-key-1234' })
+    expect(asked[0]?.body).toEqual({ value: 'a-key-1234', origins: ['https://api.example.com'] })
     expect((await screen.findAllByText(/Saved: …1234/)).length).toBeGreaterThan(0)
 
     press('Save')
@@ -210,8 +216,20 @@ describe('the form of the fixed items', () => {
     await waitFor(() => {
       expect(asked).toHaveLength(1)
     })
-    expect(asked[0]?.body).toEqual({ value: 'a-key-1234' })
+    expect(asked[0]?.body).toEqual({ value: 'a-key-1234', origins: [] })
     expect(await screen.findByText('{secret:NEW_KEY}')).toBeInTheDocument()
+  })
+
+  it('says that a saved value does not hold for an address that a request now names, and holds for the one it was given for', () => {
+    const elsewhere = { ...secret, origins: ['https://elsewhere.example'] }
+    const { unmount } = renderIn('en', <ItemsForm bot={botWithQuote()} itemLimit={5} savedSecrets={[elsewhere]} />)
+    expect(screen.getAllByText(/was given for other addresses than https:\/\/api.example.com/).length).toBeGreaterThan(
+      0
+    )
+    unmount()
+
+    renderIn('en', <ItemsForm bot={botWithQuote()} itemLimit={5} savedSecrets={[secret]} />)
+    expect(screen.queryByText(/was given for other addresses/)).not.toBeInTheDocument()
   })
 
   it('takes away a secret that no request uses, and keeps the one that a request uses', async () => {
@@ -338,7 +356,7 @@ describe('the form of the fixed items', () => {
 
   it('shows a saved key by its hint, and edits a saved item of requests with its sources', async () => {
     const asked = stubApi({ [SAVE]: () => json(richBot), [SECRET]: () => json(secret) })
-    const hint = { name: 'API_KEY', hint: '…9999', updatedAt: secret.updatedAt }
+    const hint = { ...secret, hint: '…9999' }
     const bot = botWithQuote()
     renderIn('en', <ItemsForm bot={bot} itemLimit={5} savedSecrets={[hint]} />)
 

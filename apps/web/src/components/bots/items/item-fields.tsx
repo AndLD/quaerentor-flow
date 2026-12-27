@@ -14,7 +14,7 @@ import { EmojiField } from '@/components/bots/emoji-field'
 import { Button } from '@/components/ui/button'
 import { addressOf, lineOfField, lineOfRequest } from '@/lib/bots/item-lines'
 import { weekdayName } from '@/lib/bots/weekdays'
-import { type ItemDraft, newField, newRequest, type SecretValues } from '@/lib/bots/items-draft'
+import { type ItemDraft, newField, newRequest, type SecretOrigins, type SecretValues } from '@/lib/bots/items-draft'
 import { FieldFields } from './field-fields'
 import { ItemLine } from './item-line'
 import { RequestFields } from './request-fields'
@@ -29,6 +29,8 @@ interface ItemProps {
   readonly item: ItemDraft
   readonly sources: readonly Source[]
   readonly secrets: readonly RequestSecretStatus[]
+  /** The origins of the requests that use each secret, which a value saved now is given for (22.2). */
+  readonly origins: SecretOrigins
   readonly typed: SecretValues
   readonly onSecretSaved: (status: RequestSecretStatus) => void
   readonly errorsOf: (place: string) => PartError
@@ -45,6 +47,7 @@ function ApiFields({
   botId,
   item,
   secrets,
+  origins,
   typed,
   errorsOf,
   onType,
@@ -107,6 +110,7 @@ function ApiFields({
               botId={botId}
               request={request}
               saved={secrets}
+              origins={origins}
               typed={typed}
               onSaved={onSecretSaved}
               errorOf={errorsOf(`${item.key}.requests.${String(index)}`)}

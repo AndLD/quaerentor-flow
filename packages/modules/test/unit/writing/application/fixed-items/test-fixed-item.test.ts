@@ -70,7 +70,12 @@ describe('the test of a fixed item', () => {
     )
 
     expect(sent).toEqual([
-      { method: 'GET', url: 'https://api.example.com/rate?date=20261205', headers: { 'X-Key': 'secret-value' } }
+      {
+        method: 'GET',
+        url: 'https://api.example.com/rate?date=20261205',
+        headers: { 'X-Key': 'secret-value' },
+        keys: ['secret-value']
+      }
     ])
     expect(result).toEqual(
       succeeded({
@@ -108,6 +113,7 @@ describe('the test of a fixed item', () => {
       method: 'POST',
       url: `https://api.example.com/${encodeURIComponent(value)}?k=${encodeURIComponent(value)}`,
       headers: { 'X-Key': value },
+      keys: [value],
       body: { key: value }
     })
     expect(JSON.stringify(result)).not.toContain(value)
