@@ -3456,3 +3456,28 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-27 17:48 — decision D2: the 5-hour stop of the usage is 95%
 - **By the owner, on 2026-12-27:** "5-hour limit also is changed by 95%", read as up to 95%
 - **Choice:** `usage.stopAt.fiveHour` goes from 85 to 95, beside the weekly 98 · **Decided by:** owner
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** I-228
+- **Status:** done, #795 (39e85859), merged at 17:39, 21 checks green, the trees equal: `EMAIL_RETRY`: 6 tries over about an hour, named once in the contracts (`emailSendOptions`)
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** I-227
+- **Status:** done, #796 (9b23da25), merged at 18:06, 21 checks green, the trees equal: the limit `sentenceLength`, 500 on every plan, 3 to 4000; one nullable column, `20270103080000`
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** I-229
+- **Status:** done, #794 (9e40a391), merged at 18:51, 21 checks green, the trees equal: the shape is kept with the video, and read from the poster for one kept before; no migration
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** 22.1
+- **Status:** done, #797 (77ac90a2), merged at 19:31, 21 checks green, the trees equal: the module `bot-access`, a global guard, `bot_guests` and the authors, `20270103090000`; read by Opus, what it found inside the scope is fixed
+
+### 2026-12-27 19:33 — decision D0: wave 45 done; wave 46 started: 22.2
+- **Usage:** 5-hour 5% (resets 2026-12-27T21:30:00Z) · weekly 84% (resets 2026-12-27T21:00:00Z): row 45, 12 SP, took 7% of the week
+- **For 22.4, from 22.1:** a guest reads the settings whole, a key that was typed into an address or a header included, so the window of sharing says it before the owner invites. **For 22.5:** the export of an account leaves out the bots that a guest may open
+
+### 2026-12-27 19:33 — step 10h started
+- **Unit:** 22.2
+- **Executor:** session · **Worker:** `local_f91eba22-7d7e-458f-be64-0f60d5c333a5` (f6-r46-22-2) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 46

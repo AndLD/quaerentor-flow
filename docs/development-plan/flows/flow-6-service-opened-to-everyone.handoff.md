@@ -66,6 +66,13 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **Then the orchestrator:** writes its own list first and checks the note against it, reads production (the legal versions, runs at work), syncs values only when the version needs one (`deploy/sync-github-env.mjs --exclude SUPPORT_URL`, dry first, names only), **keeps the VM's log** (`podman logs news-bot > ~/news-bot-<old version>.log 2>&1` on the VM, by `~/.ssh/news-bot-vm`; missed at `0.2.8`), merges by a merge commit between two scheduled runs (`0.1.1` at 07:00 and 19:00, the service's bots at 16:00, 20:07 and 21:09, the time of Kyiv), tags, watches the deployment, brings `main` back into `develop` by a merge commit, and looks at the first runs.
 - **The tag** is pushed from the orchestrator's own worktree (`npm ci`, `generate` and a build first), in one push with the branch that brings `main` back, whose tree is the same: one run of the hook for both, under `caffeinate -i`.
 
+## For the note of `0.2.11`
+
+- **I-227:** `0.2.11` always writes `sentenceLength`, so before going back to `0.2.10` each preset saved under `0.2.11` is made again and each plan's limits are saved again ([its log](../issues/archived/I-227.log.md)).
+- **I-229:** `0.2.10` reads no document in which a video has a `shape`; the API of `0.2.11` with the web of `0.2.10` shows the shipped texts of the landing page for up to a minute while a language shows a video ([its log](../issues/archived/I-229.log.md)). To settle: in which order the deployment starts the two, and whether production has a video.
+- **I-228:** the guides say that an admin puts a failed job of an email back; to check that the admin area can do it for the queue of the emails.
+- **22.1:** the migration writes the owner as the author of every version there is; to settle: its time and its locks on production's data.
+
 ## Open since `0.2.8`, `0.2.9` and `0.2.10`
 
 - **The bots library is open to everyone since 2026-12-26, 08:59** (an admin switched its page on, one bot is public), so the first two points of the reading of 2026-12-26 below matter now; the owner was told.
