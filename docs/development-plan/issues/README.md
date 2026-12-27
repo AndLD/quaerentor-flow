@@ -35,6 +35,5 @@ the `Reported:` line of the issue that holds it.
 | [I-221](./I-221.md) | The page of a public bot shows the days of the week as codes in every language, and names the footer of a post twice | Unclassified | C1 | 1 | ⬜ | — |
 | [I-222](./I-222.md) | The page of a bot in the cabinet: the versions of the settings are for the admins only for now, and the link "Runs and posts" is always underlined | Unclassified | C1 | 1 | ⬜ | — |
 | [I-223](./I-223.md) | «Зв’язатися з продажами» is not good Ukrainian: it is «Зв’язатися з відділом продажів» | Unclassified | C1 | 1 | ⬜ | — |
-| [I-224](./I-224.md) | Chrome fills a person's email and password into the name and the value of a bot's secret | Unclassified | C1 | 1 | ⬜ | — |
 | [I-226](./I-226.md) | The header of the website: a navigation in its middle (Services, Pricing, Bots library, Documentation), and "Sign in" and "Sign up" in place of "Cabinet" | Unclassified | C2 | 3 | ⬜ | — |
 <!-- issue-queue:end -->
