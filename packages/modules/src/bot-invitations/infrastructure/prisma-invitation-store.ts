@@ -1,7 +1,6 @@
 import { USER_ACCESS } from '../../accounts/index.js'
-<<<<<<< HEAD
 import { GUEST_ACCESS, type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
-import type { Database } from '../../database/index.js'
+import { type Database, userIdsOfEmail } from '../../database/index.js'
 import {
   ACCEPTED,
   type Accepted,
@@ -14,16 +13,6 @@ import {
   REPLACED,
   type Replaced,
   type StoredInvitation
-=======
-import { type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
-import { type Database, userIdsOfEmail } from '../../database/index.js'
-import type {
-  GuestRow,
-  InvitationStore,
-  InvitationView,
-  InvitedAccount,
-  StoredInvitation
->>>>>>> origin/develop
 } from '../application/invitation-store.js'
 
 /** An invitation that has not ended: its clock is held, or its time has not come. */
