@@ -1,4 +1,4 @@
-import type { QueueDefinition } from '@quaerentor/kernel/terms'
+import { type QueueDefinition, SENTENCE_LENGTH } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 import { TOPIC_REFUSAL_KIND } from '../test-mode/test-mode.js'
 import {
@@ -7,7 +7,6 @@ import {
   MAX_QUERIES_OF_A_TOPIC,
   MAX_SEARCH_QUERY_LENGTH
 } from './configuration-terms.js'
-import { SENTENCE_LENGTH } from '../plans/limits.js'
 import { offeredLanguageSchema } from './languages.js'
 
 // A bot set up from one sentence of its user (task 21.9): the model turns the sentence into a proposal that the user sees and changes before

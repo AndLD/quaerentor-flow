@@ -388,13 +388,12 @@ export {
   type UserTagsOfUser,
   type UserTagWithUsers
 } from './admin/user-tags.js'
-export { UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
+export { SENTENCE_LENGTH, UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
 export {
   limitSchema,
   limitsSchema,
   planSchema,
   plansSchema,
-  SENTENCE_LENGTH,
   sentenceLengthSchema,
   usageSchema,
   type Limits,

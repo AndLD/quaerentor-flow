@@ -1,4 +1,4 @@
-import { UNLIMITED } from '@quaerentor/kernel/terms'
+import { SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 
 // What a user's plan lets them do, and how much of it they have used (task 12.4, product specification "Plans and limits").
@@ -7,12 +7,6 @@ const count = z.number().int().nonnegative()
 
 /** A limit: how many, or `unlimited` (task 13.18), which the domain and the contracts say the one way. */
 export const limitSchema = z.union([count, z.literal(UNLIMITED)])
-
-/**
- * The length of the sentence that a bot is set up from, in characters (I-227): `default` is what every plan starts with, `max` is the most
- * that any plan, user or preset may have and the most that the API takes of anyone. Unlike the other limits it has no `unlimited`.
- */
-export const SENTENCE_LENGTH = { min: 3, default: 500, max: 4000 } as const
 
 /** A length of the sentence: a whole number from the shortest sentence that is taken to the most that the contract holds. */
 export const sentenceLengthSchema = z.number().int().min(SENTENCE_LENGTH.min).max(SENTENCE_LENGTH.max)

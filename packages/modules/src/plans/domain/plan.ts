@@ -1,4 +1,4 @@
-import { SENTENCE_LENGTH } from '@quaerentor/contracts'
+import { SENTENCE_LENGTH } from '@quaerentor/kernel'
 import { atMost, larger, type Limit, UNLIMITED } from './limit.js'
 
 /** The limits of a plan, each by the name the errors and the pages use (the product's plans and limits). */
