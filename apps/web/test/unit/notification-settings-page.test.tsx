@@ -4,7 +4,7 @@ import NotificationSettingsPage from '../../src/app/[locale]/app/settings/notifi
 import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
-const mockGet = jest.fn<Promise<{ data?: NotificationSettings; response: Response }>, [string]>()
+const mockGet = jest.fn<Promise<{ data?: NotificationSettings | { bots: [] }; response: Response }>, [string]>()
 
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/api/server-client', () => ({
