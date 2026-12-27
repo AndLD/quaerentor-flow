@@ -3412,3 +3412,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** 22.2 needs 22.1, 22.3 needs I-228 too, and 22.5 needs I-227 too, each now in the `Needs` of its file; with them the check refused the old row 45. The last two were in the right order already
 - **The map:** row 45 is I-227, I-228 and 22.1; 46 is 22.2; 47 is 22.3; 48 is 22.4 and 22.5; 49 is 22.6; 50 is 10i; 51 is 12
 - **The handoff file:** the brief of a worker names step 10h and the six languages · **Decided by:** owner (the fix), orchestrator (the finding)
+
+### 2026-12-27 15:50 — decision D2: I-229 joins `0.2.11` (step 10h)
+- **By the owner, on 2026-12-27:** on a phone a vertical intro video has a vertical player, and square videos are supported too
+- **Choice:** one issue of 2 SP, in row 45: nothing of the row touches the landing page's video. Step 10h has 30 SP
+- **Chosen for the owner to correct:** a tablet and a computer keep the wide figure, for a square video too; a vertical player is never taller than the screen · **Decided by:** owner (the fix and its release), orchestrator (the rest)

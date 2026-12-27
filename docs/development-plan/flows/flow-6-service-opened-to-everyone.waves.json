@@ -47,7 +47,7 @@
     ["I-219", "I-220", "I-221", "I-224", "I-225", "I-226"],
     ["I-222", "I-223"],
     ["10g"],
-    ["I-227", "I-228", "22.1"],
+    ["I-227", "I-228", "I-229", "22.1"],
     ["22.2"],
     ["22.3"],
     ["22.4", "22.5"],
@@ -211,6 +211,7 @@
     "22.4": ["web: sharing a bot"],
     "22.5": ["modules: limits of guests", "modules: notices of sharing", "web: admin guests"],
     "I-227": ["modules: plan limits", "web: limits of a user", "web: bot from a sentence"],
-    "I-228": ["modules: sending of emails"]
+    "I-228": ["modules: sending of emails"],
+    "I-229": ["web: landing intro video", "modules: intro videos"]
   }
 }
