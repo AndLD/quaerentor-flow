@@ -1858,7 +1858,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Worktrees:** two removed, none kept; 38.5 GB free before, 41.1 GB after.
 
 ### 2026-12-24 08:56 — decision D2: I-166 moves to `0.2.8`
-- **Why:** its file says it: without the owner's two videos at the cut, the next release. The landing page keeps its picture. It stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md) now.
+- **Why:** its file says it: without the owner's two videos at the cut, the next release. The landing page keeps its picture. It stands in step 5 of [flow 7](./flow-4-telegram-referrals-environments.md) now.
 
 ### 2026-12-24 08:56 — decision D0: wave 22 done; wave 23 started: 10
 - **Units:** 10
@@ -1875,7 +1875,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Question:** `0.2.7` stores a new field with every bot that is saved, and `0.2.6` refuses it; since the readers of many bots parse all rows in one call, one such bot stops the schedules, the list and the retention of all after going back.
 - **Options:** (a) release, with going forward as the only way once a bot was saved, and mend the readers in `0.2.8`; (b) hold the release and store the field only when it is on, which leaves the same hazard with the first bot in Russian.
 - **Choice:** (a) · **Decided by:** orchestrator (seamless)
-- **Why:** nothing that is stored now is refused by `0.2.7`, the night's backup is of `0.2.6`, and three people use the service. The claim was checked in the code of both versions. I-179 stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md).
+- **Why:** nothing that is stored now is refused by `0.2.7`, the night's backup is of `0.2.6`, and three people use the service. The claim was checked in the code of both versions. I-179 stands in step 5 of [flow 7](./flow-4-telegram-referrals-environments.md).
 
 ### 2026-12-24 09:48 — decision D3: `0.2.7` merged into `main` between two runs of `0.1.1`
 - **Why:** the VM was idle since its run of 07:00, and the next bot of the service runs at 16:00; no run was at work. The VM's log was kept as `~/news-bot-0.2.6.log`. The note [0.2.7](../../migrations/0.2.7.md) was read whole against the orchestrator's own list: one statement wrong (the sample posts are in Russian too) and one missing (the replies of the Telegram bots), both sent back and corrected. The 20 checks of #648 were green on its last commit, 2ca29dce.

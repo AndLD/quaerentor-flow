@@ -4,9 +4,9 @@
 
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
-Until `0.3.0` the only hosted environment is production. A development environment identical to it, with its own domain, user pool,
-database, keys and bots, receives `develop`, so that payments and every later change are tried there first. The owner wants free domains
-while the project is not launched (Q34); a domain for production is already needed by `0.2.0` (TLS and Cognito, record 0006). Release: `0.3.0-dev.1` ([releases](../../releases.md)).
+Until `0.4.2` the only hosted environment is production. A development environment identical to it, with its own domain, user pool,
+database, keys and bots, receives `develop`, so that every later change is tried there first. The owner wants free domains
+while the project is not launched (Q34); a domain for production is already needed by `0.2.0` (TLS and Cognito, record 0006). Release: `0.4.2` ([releases](../../releases.md)).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |

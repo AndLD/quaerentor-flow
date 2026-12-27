@@ -1,6 +1,6 @@
-[← Flow 7 — Telegram channels as sources](./flow-7-telegram-channels-as-sources.md)
+[← Flow 4 — Telegram channels as sources, the referral program and the development environment](./flow-4-telegram-referrals-environments.md)
 
-# Flow 7 — Telegram channels as sources — log
+# Flow 4 — Telegram channels as sources, the referral program and the development environment — log
 
 Append-only log of this flow, written by its orchestrator (the procedure `run-flow`); newest entry at the bottom. It is the record of the flow: a
 session that continues the flow reads the flow file, the tail of this log and the current step report, nothing older.
@@ -36,6 +36,21 @@ session that continues the flow reads the flow file, the tail of this log and th
 ```
 
 ## Entries
+
+### 2026-12-12 11:00 — decision D2: the mode is seamless
+- **Options:** brainstorm (the orchestrator asks the owner from `askAt` up); seamless (it decides every level and keeps a "review later" digest of its D2 to D4 decisions)
+- **Own analysis:** the owner's choice; the stops of the Steps table hold whatever the mode, and so do the hard limits of the procedure `run-flow`
+- **Choice:** seamless · **Decided by:** owner (2026-12-12)
+
+### 2026-12-27 14:45 — decision D3: this flow delivers `0.4.0` (Telegram channels), `0.4.1` (the referral program) and `0.4.2` (the development environment)
+- **By the owner, on 2026-12-27:** "move search telegram release and dev env to 0.4.x versions and flow 4, and make it this order: 4.0. Search Telegram. 4.1. Referral program. 4.2. Dev env."
+- **Choice:** the steps of flow 7 are steps 1 to 6 here, the referral program is steps 7 and 8, and the development environment, from flow 3, is steps 9 and 10; 54 SP in all. Flow 7 is taken out, since it never started and holds nothing more; its number is not used again
+- **The fixes after the acceptance (16.9),** which were to join the Telegram release, have no release now: the owner says for each whether it is fixed before `0.3.0`, and a release `0.2.11` is made when there are such fixes
+- **Decided by:** owner (the releases and their order), orchestrator (the place of flow 7, the steps, the fixes)
+
+## Decisions taken in flow 7 before 2026-12-27
+
+Kept as they were written in the log of flow 7, "Telegram channels as sources". "This flow" is flow 7 in them, and the steps 1a and 1b are the step 10f of flow 6.
 
 ### 2026-12-19 17:00 — decision D3: Telegram channels as sources are a release of their own, `0.2.7`
 - **Why:** the owner asked for a special release with three ways to read a channel
