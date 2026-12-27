@@ -531,6 +531,16 @@ describe('what a person chose to be told', () => {
     expect(mail.sent[3]?.key).toMatch(/^0000/)
   })
 
+  it('keeps the invitation to a bot on the website alone: its email goes by its own path, with a link that no notification may hold (task 22.3)', async () => {
+    const { notifications, repository, mail } = setUp()
+
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.BotInvitation, params: { botName: 'News' } })
+    await notifications.tell(ann.id, { kind: NOTIFICATION_KIND.BotInvitationAnswered, params: { botName: 'News' } })
+
+    expect(repository.kept.map(({ kind }) => kind)).toEqual(['shared.invitation', 'shared.invitation_answered'])
+    expect(mail.sent.map(({ kind }) => kind)).toEqual(['shared.invitation_answered'])
+  })
+
   it('does not fail the work that raised an event when the email cannot be handed on', async () => {
     const { notifications, repository, log } = setUp()
     const failing = new Notifications(

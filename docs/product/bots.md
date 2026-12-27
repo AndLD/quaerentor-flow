@@ -131,6 +131,13 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 
 - The owner invites a person by email, and may copy the link of the invitation to send it themselves; only the account with that email can accept it. While the service has no email sender, the window says that no email goes out. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
   never told whether an email has an account. The owner may change or end an access at any time, and a guest may leave.
+- **The invitation** is made by the owner alone, with an email and an access and no text of their own. It gets an email in the language of the person's account, or in the owner's when the address has none, with the names of the owner and of the
+  bot and a link, and, for an account with that address, a notification in the cabinet. The answer to the owner is the same for an address with an account and one without, in its words, its status and its time: it holds the invitation, its link and
+  whether the service sends emails at all (it sends none until the emails of 16.7), never whether this address was found. An invitation made while no email goes out is never emailed later. The **link** is made again whenever the owner asks, and the one that was
+  emailed stays; it works once, and ends with the invitation, which nobody but the service can make a link for. A link lets nobody in by itself: **only the active account with that confirmed email accepts**, whoever has the link. Another account is told which
+  address to use, with it masked; a person without an account signs up first, and finds the invitation after, and one on the waiting list waits with it, the waiting not counted in its days.
+- **An invitation ends** when it is accepted, declined or taken back, or after 14 days, and the email of a person who has no account is erased with it (a person held on the waiting list for 90 days loses it too). A second invitation to the same address takes the place of the first,
+  whose link stops working. A person may decline and refuse every invitation of that owner from then on: the owner is not told, and sees their invitations wait like any. A user may send 20 invitations in a day, answered or taken back or not.
 - An editor changes what is posted, not where. Every run counts against the owner's plan and uses the owner's keys, whoever starts it.
 - A key in a [data request](./data-requests.md#defining-a-request) is sent only to the address it was given for. When that address changes, the
   owner gives the key again.

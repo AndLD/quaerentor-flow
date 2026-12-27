@@ -1195,7 +1195,10 @@
     "profileBusy": "Eine andere Anfrage hat das Profil dieses Bots im selben Moment geändert. Versuchen Sie es erneut.",
     "botNotPublished": "Dieser Bot ist nicht in der Bot-Bibliothek, daher gibt es dort nichts zu aktualisieren. Veröffentlichen Sie ihn zuerst.",
     "updateWaiting": "Die Aktualisierung dieses Bots wartet auf einen Admin, daher kann sie nicht erneut angefragt werden, bis er entscheidet oder Sie sie zurücknehmen.",
-    "noUpdateWaiting": "Keine Aktualisierung dieses Bots wartet auf einen Admin, daher gibt es nichts zurückzunehmen."
+    "noUpdateWaiting": "Keine Aktualisierung dieses Bots wartet auf einen Admin, daher gibt es nichts zurückzunehmen.",
+    "invitationLimit": "Sie haben heute so viele Einladungen verschickt, wie erlaubt sind. Versuchen Sie es morgen wieder.",
+    "invitationOwnAddress": "Das ist Ihre eigene Adresse: Der Bot gehört schon Ihnen.",
+    "invitationOtherAccount": "Diese Einladung gilt für ein anderes Konto."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -3710,7 +3713,22 @@
           "failed": "Das Zurücknehmen ist bei jedem Versuch fehlgeschlagen. Die Aufgabe wartet unter den fehlgeschlagenen Aufgaben ihrer Warteschlange."
         }
       }
-    }
+    },
+    "sharedAs": {
+      "viewer": "{owner} lädt Sie als Betrachter ein",
+      "editor": "{owner} lädt Sie als Bearbeiter ein"
+    },
+    "sharedAnswer": {
+      "accepted": "{who} hat angenommen",
+      "declined": "{who} hat abgelehnt"
+    },
+    "sharedChange": {
+      "viewer": "Sie sind jetzt Betrachter",
+      "editor": "Sie sind jetzt Bearbeiter",
+      "ended": "Ihr Zugriff wurde beendet",
+      "left": "{who} hat den Bot verlassen"
+    },
+    "openInvitation": "Die Einladung öffnen"
   },
   "NotificationSettings": {
     "title": "Einstellungen für Benachrichtigungen",
@@ -4662,5 +4680,22 @@
     "requests": "die Datenabfragen",
     "sources": "die Quellen",
     "other": "weitere Einstellungen, die die Öffentlichkeit sieht"
+  },
+  "Invitations": {
+    "title": "{owner} lädt Sie zum Bot „{bot}“ ein",
+    "viewerLead": "Als Betrachter sehen Sie seine Einstellungen, Läufe und Beiträge und können ihn kopieren. Kanäle, Schlüssel und Kosten bleiben beim Eigentümer.",
+    "editorLead": "Als Bearbeiter ändern Sie, was er veröffentlicht, und starten ihn. Kanäle und Schlüssel bleiben beim Eigentümer, und jeder Lauf zählt zu dessen Tarif.",
+    "accept": "Annehmen",
+    "accepting": "Wird angenommen…",
+    "decline": "Ablehnen",
+    "declining": "Wird abgelehnt…",
+    "refuseOwner": "Jede Einladung von {owner} ablehnen",
+    "declinedTitle": "Die Einladung ist abgelehnt",
+    "declined": "Der Eigentümer erfährt, dass Sie abgelehnt haben.",
+    "otherTitle": "Diese Einladung gilt für ein anderes Konto",
+    "other": "Sie wurde an {address} geschickt. Melden Sie sich ab und mit dem Konto dieser Adresse an, oder registrieren Sie sich damit.",
+    "goneTitle": "Diese Einladung gilt nicht mehr",
+    "gone": "Sie wurde zurückgenommen, beantwortet oder ist abgelaufen. Bitten Sie den Eigentümer um eine neue.",
+    "toBots": "Zu Ihren Bots"
   }
 }

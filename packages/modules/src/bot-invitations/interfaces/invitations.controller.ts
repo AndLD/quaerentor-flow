@@ -1,0 +1,105 @@
+import {
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  HttpCode,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  UseGuards
+} from '@nestjs/common'
+import {
+  type AcceptedInvitation,
+  API_ERROR_CODE,
+  declineInvitationSchema,
+  type MyInvitation,
+  type MyInvitationList,
+  openInvitationSchema
+} from '@quaerentor/contracts'
+import { CurrentUser, SignedIn } from '../../accounts/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { BOT_INVITATIONS, type BotInvitations, OPENING, ownerLabelOf } from '../application/bot-invitations.js'
+import type { InvitationView } from '../application/invitation-store.js'
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** The service of the invitations: named so that the metadata of the decorators holds no class to look for. */
+interface Service {
+  readonly mine: BotInvitations['mine']
+  readonly open: BotInvitations['open']
+  readonly accept: BotInvitations['accept']
+  readonly decline: BotInvitations['decline']
+}
+
+/** An id of the path, or 404 for one that cannot be an id. */
+function idOf(value: string): string {
+  if (!UUID.test(value)) throw new NotFoundException('No such invitation')
+  return value
+}
+
+const answerOf = (invitation: InvitationView): MyInvitation => ({
+  id: invitation.id,
+  botName: invitation.botName,
+  ownerName: ownerLabelOf(invitation),
+  access: invitation.access,
+  createdAt: invitation.createdAt.toISOString(),
+  expiresAt: invitation.expiresAt.toISOString()
+})
+
+/** The invitations of the signed-in person, which they answer (task 22.3): no answer tells anyone but the invited account what an invitation is. */
+@Controller('invitations')
+@UseGuards(SignedIn)
+export class InvitationsController {
+  constructor(@Inject(BOT_INVITATIONS) private readonly invitations: Service) {}
+
+  @Get()
+  mine(@CurrentUser() user: { readonly id: string }): Answer<MyInvitationList> {
+    return this.invitations.mine(user.id).then((waiting) => ({ invitations: waiting.map(answerOf) }))
+  }
+
+  @Post('open')
+  @HttpCode(200)
+  open(
+    @CurrentUser() user: { readonly id: string },
+    @Body(new ZodValidationPipe(openInvitationSchema)) body: { readonly token: string }
+  ): Answer<MyInvitation> {
+    return this.invitations.open(user.id, body.token).then((opening) => {
+      if (opening.kind === OPENING.NotFound) throw new NotFoundException('No such invitation')
+      if (opening.kind === OPENING.OtherAccount) {
+        throw new ForbiddenException({
+          code: API_ERROR_CODE.InvitationOtherAccount,
+          message: 'The invitation is for another account',
+          address: opening.address
+        })
+      }
+      return answerOf(opening.invitation)
+    })
+  }
+
+  @Post(':invitationId/accept')
+  @HttpCode(200)
+  accept(
+    @CurrentUser() user: { readonly id: string },
+    @Param('invitationId') invitationId: string
+  ): Answer<AcceptedInvitation> {
+    return this.invitations.accept(user.id, idOf(invitationId)).then((accepted) => {
+      if (accepted === null) throw new NotFoundException('No such invitation')
+      return accepted
+    })
+  }
+
+  @Post(':invitationId/decline')
+  @HttpCode(200)
+  decline(
+    @CurrentUser() user: { readonly id: string },
+    @Param('invitationId') invitationId: string,
+    @Body(new ZodValidationPipe(declineInvitationSchema)) body: { readonly refuseOwner?: boolean }
+  ): Answer<{ deleted: true }> {
+    return this.invitations.decline(user.id, idOf(invitationId), body.refuseOwner === true).then((done) => {
+      if (!done) throw new NotFoundException('No such invitation')
+      return { deleted: true }
+    })
+  }
+}

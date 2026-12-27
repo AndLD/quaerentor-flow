@@ -1,0 +1,177 @@
+import {
+  Body,
+  ConflictException,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpException,
+  HttpStatus,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  Put,
+  UseGuards
+} from '@nestjs/common'
+import {
+  API_ERROR_CODE,
+  type BotGuestList,
+  type BotInvitation,
+  type BotInvitationList,
+  changeGuestAccessSchema,
+  type InvitationLink,
+  type Invited,
+  inviteGuestSchema
+} from '@quaerentor/contracts'
+import { BOT_NEED, BotHolder, BotNeeds } from '../../bot-access/index.js'
+import { CurrentUser, SignedIn } from '../../accounts/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { emailLanguageOf } from '../../notifications/index.js'
+import { BOT_INVITATIONS, type BotInvitations, INVITE_REFUSAL } from '../application/bot-invitations.js'
+import type { StoredInvitation } from '../application/invitation-store.js'
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** The service of the invitations: named so that the metadata of the decorators holds no class to look for. */
+interface Service {
+  readonly ofBot: BotInvitations['ofBot']
+  readonly emailGoesOut: BotInvitations['emailGoesOut']
+  readonly invite: BotInvitations['invite']
+  readonly linkOfNew: BotInvitations['linkOfNew']
+  readonly linkOf: BotInvitations['linkOf']
+  readonly withdraw: BotInvitations['withdraw']
+  readonly guestsOf: BotInvitations['guestsOf']
+  readonly changeAccess: BotInvitations['changeAccess']
+  readonly remove: BotInvitations['remove']
+  readonly leave: BotInvitations['leave']
+}
+
+/** An id of the path, or 404 for one that cannot be an id. */
+function idOf(value: string): string {
+  if (!UUID.test(value)) throw new NotFoundException('No such invitation')
+  return value
+}
+
+interface Deleted {
+  readonly deleted: true
+}
+
+/** The answer of an ending: done, or 404 for what was not there. */
+const deletedOrNot =
+  (what: string) =>
+  (done: boolean): Deleted => {
+    if (!done) throw new NotFoundException(what)
+    return { deleted: true }
+  }
+
+const answerOf = ({ id, email, access, createdAt, expiresAt }: StoredInvitation): BotInvitation => ({
+  id,
+  email,
+  access,
+  createdAt: createdAt.toISOString(),
+  expiresAt: expiresAt.toISOString()
+})
+
+/** The owner's side of sharing a bot: the invitations that wait, and the guests (task 22.3). Every route is the owner's alone. */
+@Controller()
+@UseGuards(SignedIn)
+@BotNeeds(BOT_NEED.Owner)
+export class BotInvitationsController {
+  constructor(@Inject(BOT_INVITATIONS) private readonly invitations: Service) {}
+
+  @Get('bots/:botId/invitations')
+  list(@Param('botId') botId: string): Answer<BotInvitationList> {
+    return this.invitations.ofBot(botId).then((waiting) => ({
+      invitations: waiting.map(answerOf),
+      emailGoesOut: this.invitations.emailGoesOut()
+    }))
+  }
+
+  @Post('bots/:botId/invitations')
+  @HttpCode(201)
+  invite(
+    @BotHolder() owner: { readonly id: string; readonly language: string },
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(inviteGuestSchema))
+    body: { readonly email: string; readonly access: 'viewer' | 'editor' }
+  ): Answer<Invited> {
+    return this.invitations.invite(owner, botId, body).then((made) => {
+      if (made === INVITE_REFUSAL.OwnAddress) {
+        throw new ConflictException({
+          code: API_ERROR_CODE.InvitationOwnAddress,
+          message: 'The address is the owner’s own'
+        })
+      }
+      if (made === INVITE_REFUSAL.Limit) {
+        throw new HttpException(
+          { code: API_ERROR_CODE.InvitationLimit, message: 'The invitations of the day are used up' },
+          HttpStatus.TOO_MANY_REQUESTS
+        )
+      }
+      return {
+        invitation: answerOf(made),
+        link: this.invitations.linkOfNew(made, emailLanguageOf(owner.language)),
+        emailGoesOut: this.invitations.emailGoesOut()
+      }
+    })
+  }
+
+  @Get('bots/:botId/invitations/:invitationId/link')
+  link(
+    @BotHolder() owner: { readonly id: string; readonly language: string },
+    @Param('botId') botId: string,
+    @Param('invitationId') invitationId: string
+  ): Answer<InvitationLink> {
+    return this.invitations.linkOf(botId, idOf(invitationId), emailLanguageOf(owner.language)).then((link) => {
+      if (link === null) throw new NotFoundException('No such invitation')
+      return { link }
+    })
+  }
+
+  @Delete('bots/:botId/invitations/:invitationId')
+  withdraw(@Param('botId') botId: string, @Param('invitationId') invitationId: string): Answer<Deleted> {
+    return this.invitations.withdraw(botId, idOf(invitationId)).then(deletedOrNot('No such invitation'))
+  }
+
+  @Get('bots/:botId/guests')
+  guests(@Param('botId') botId: string): Answer<BotGuestList> {
+    return this.invitations.guestsOf(botId).then((guests) => ({
+      guests: guests.map(({ userId, label, access, since }) => ({
+        userId,
+        label,
+        access,
+        since: since.toISOString()
+      }))
+    }))
+  }
+
+  @Put('bots/:botId/guests/:userId')
+  change(
+    @Param('botId') botId: string,
+    @Param('userId') userId: string,
+    @Body(new ZodValidationPipe(changeGuestAccessSchema)) body: { readonly access: 'viewer' | 'editor' }
+  ): Answer<Deleted> {
+    return this.invitations.changeAccess(botId, idOf(userId), body.access).then(deletedOrNot('No such guest'))
+  }
+
+  @Delete('bots/:botId/guests/:userId')
+  remove(@Param('botId') botId: string, @Param('userId') userId: string): Answer<Deleted> {
+    return this.invitations.remove(botId, idOf(userId)).then(deletedOrNot('No such guest'))
+  }
+}
+
+/** A guest's way out of a bot that was shared with them: the one route of sharing that a guest calls on the bot. */
+@Controller()
+@UseGuards(SignedIn)
+export class BotLeaveController {
+  constructor(@Inject(BOT_INVITATIONS) private readonly invitations: Service) {}
+
+  @Post('bots/:botId/leave')
+  @HttpCode(200)
+  @BotNeeds(BOT_NEED.View)
+  leave(@CurrentUser() user: { readonly id: string }, @Param('botId') botId: string): Answer<Deleted> {
+    // The owner has nobody to leave, and a stranger never gets here: the bot is not theirs to see (404 for both)
+    return this.invitations.leave(botId, user.id).then(deletedOrNot('No such bot'))
+  }
+}

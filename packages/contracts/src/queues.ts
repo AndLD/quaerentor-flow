@@ -5,7 +5,7 @@ import { botIdeaQueue } from './bots/bot-idea.js'
 import { libraryQueue } from './library/library.js'
 import { adminWatchQueue, alarmQueue } from './notifications/alarms.js'
 import { chatNoticeQueue } from './notifications/chat-notices.js'
-import { emailQueue } from './notifications/emails.js'
+import { botInvitationEmailQueue, emailQueue } from './notifications/emails.js'
 import { notifyQueue } from './notifications/live.js'
 import { maintenanceQueue, runsQueue, stageQueue } from './runs/run.js'
 import { setupReminderQueue, testPostQueue, testWaitQueue } from './test-mode/test-mode.js'
@@ -36,5 +36,6 @@ export const queuesOfService = (groups: readonly string[]): QueueDefinition<unkn
   botIdeaQueue,
   notifyQueue,
   emailQueue,
+  botInvitationEmailQueue,
   chatNoticeQueue
 ]

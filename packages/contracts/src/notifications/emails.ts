@@ -1,6 +1,7 @@
 import { NOTIFICATION_KIND } from '@quaerentor/kernel/terms'
 import type { QueueDefinition } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
+import { type BotInvitationJob, botInvitationJobSchema } from '../bots/bot-invitation.js'
 
 /** The emails that are not a notification: the approval of a person of the waiting list. */
 export const EMAIL_TEMPLATE = { Approval: 'approval' } as const
@@ -30,6 +31,12 @@ export const emailSendOptions = (id: string): { id: string; retry: typeof EMAIL_
   id: id.replaceAll(':', '-'),
   retry: EMAIL_RETRY
 })
+
+/** The invitation of a person to a bot, which is emailed to its address and not to a user (task 22.3): the invitation's id alone is in the job. */
+export const botInvitationEmailQueue: QueueDefinition<BotInvitationJob> = {
+  name: 'bot-invitation-emails',
+  parse: (value) => botInvitationJobSchema.parse(value)
+}
 
 /** What became of an email in the log of the admins. */
 export const EMAIL_STATUS = {

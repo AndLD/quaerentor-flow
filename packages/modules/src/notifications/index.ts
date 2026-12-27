@@ -16,3 +16,7 @@ export { createAlarmChannel, type AlarmChatSettings } from './infrastructure/tel
 export { EMAIL_EVENTS_SECRET, EMAIL_EVENTS_TOPIC, EMAIL_SENDER, EMAIL_SITE_URL } from './application/email-settings.js'
 export { createEmailSender, type EmailSenderSettings } from './infrastructure/create-email-sender.js'
 export { emailEventsOf, type EmailEventsSettings } from './infrastructure/email-events-settings.js'
+export { emailLanguageOf, titleOf, type EmailLanguage } from './application/email-titles.js'
+export { SERVICE_NAME } from './application/email-render.js'
+export { EmailLog } from './application/email-log.js'
+export { createEmailLog } from './email-services.js'

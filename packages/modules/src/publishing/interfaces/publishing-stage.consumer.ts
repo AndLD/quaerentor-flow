@@ -2,6 +2,7 @@ import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common'
 import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import { type JobQueue, STAGE, type StageConcurrency } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP, STAGE_CONCURRENCY } from '../../nest/index.js'
+import { INVITATION_UPKEEP, type InvitationLeavings } from '../../bot-invitations/index.js'
 import { SIGN_UP_PRUNING, type SignUpLeavings } from '../../accounts/index.js'
 import { MAINTENANCE_MODE, type MaintenanceMode } from '../../site/index.js'
 import { NOTIFICATIONS, type Notifications } from '../../notifications/index.js'
@@ -18,6 +19,7 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     @Inject(STAGE_CONCURRENCY) private readonly concurrency: StageConcurrency,
     @Inject(NOTIFICATIONS) private readonly notifications: Notifications,
     @Inject(SIGN_UP_PRUNING) private readonly signUps: SignUpLeavings,
+    @Inject(INVITATION_UPKEEP) private readonly invitations: InvitationLeavings,
     @Inject(MAINTENANCE_MODE) private readonly maintenance: MaintenanceMode
   ) {}
 
@@ -52,6 +54,8 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
       // What the sign-up leaves that no one takes: old acceptances and the counts of its limit (I-153)
       if (payload.task === MAINTENANCE_TASK.PruneSignUps) {
         await this.signUps.run()
+        // The invitations to a bot: the clocks of those whose person waits for a let-in, and the ones that ended (task 22.3)
+        await this.invitations.run()
         return
       }
       await this.notifications.deleteOld()

@@ -227,6 +227,12 @@ export const API_ERROR_CODE = {
   MaintenanceNone: 'maintenance_none',
   /** The time of a maintenance is in the past, too far ahead, or its end is not after its start (task 14.6). */
   MaintenanceTimeRefused: 'maintenance_time_refused',
+  /** A user sent as many invitations today as one may (task 22.3). */
+  InvitationLimit: 'invitation_limit',
+  /** The owner invited their own address (task 22.3). */
+  InvitationOwnAddress: 'invitation_own_address',
+  /** The invitation is for another account: the address that it is for, masked, is in `address` (task 22.3). */
+  InvitationOtherAccount: 'invitation_other_account',
   Internal: 'internal'
 } as const
 
@@ -236,7 +242,9 @@ export type ApiErrorCode = (typeof API_ERROR_CODE)[keyof typeof API_ERROR_CODE]
 export const apiErrorSchema = z.object({
   code: z.enum(API_ERROR_CODE),
   message: z.string(),
-  issues: z.array(z.object({ path: z.string(), message: z.string() })).optional()
+  issues: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+  /** An address, masked, that the error names (an invitation for another account). */
+  address: z.string().optional()
 })
 
 export type ApiError = z.infer<typeof apiErrorSchema>
