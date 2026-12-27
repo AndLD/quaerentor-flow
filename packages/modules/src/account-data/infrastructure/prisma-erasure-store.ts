@@ -1,4 +1,5 @@
 import { LIBRARY_VISIBILITY, ongoingOfUser } from '@quaerentor/kernel'
+import { endInvitationsToAddressOf } from '../../bot-invitations/index.js'
 import type { Database } from '../../database/index.js'
 import type { ErasureStore } from '../application/deletion-repository.js'
 import { LONG_TRANSACTION } from './long-transaction.js'
@@ -51,6 +52,8 @@ export class PrismaErasureStore implements ErasureStore {
       // The versions and the secrets of a bot go with it, the sessions, the keys, the limits and the deletion with the user
       await transaction.bot.deleteMany({ where: { userId } })
       await transaction.ongoingAlarm.deleteMany({ where: { name: { startsWith: ongoingOfUser(userId) } } })
+      // The invitations that wait for this address end with the account, and the address is erased with them (task 22.5), unless another account has it still
+      await endInvitationsToAddressOf(transaction, userId)
       await transaction.user.delete({ where: { id: userId } })
       return true
     }, LONG_TRANSACTION)

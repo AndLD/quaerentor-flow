@@ -11,7 +11,8 @@ const SAVED: PlanLimits = {
   fixedItemsPerBot: 1,
   retentionDays: 30,
   dataRequestTestsPerDay: 50,
-  sentenceLength: 500
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 
 class MemoryDefaults implements DefaultsStore {

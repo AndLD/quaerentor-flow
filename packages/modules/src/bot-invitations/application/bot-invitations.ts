@@ -16,8 +16,17 @@ import {
 import { USER_ACCESS } from '../../accounts/index.js'
 import type { BotHolding, GuestAccess } from '../../bot-access/index.js'
 import type { BotGuests } from '../../bots/index.js'
+import type { UserLimits } from '../../plans/index.js'
 import type { InvitationLinks } from './invitation-links.js'
-import type { GuestRow, InvitationStore, InvitationView, InvitedAccount, StoredInvitation } from './invitation-store.js'
+import {
+  ACCEPTED,
+  type GuestRow,
+  type InvitationStore,
+  type InvitationView,
+  type InvitedAccount,
+  REPLACED,
+  type StoredInvitation
+} from './invitation-store.js'
 import { maskEmail } from './mask-email.js'
 
 export const BOT_INVITATIONS = Symbol('BotInvitations')
@@ -39,8 +48,11 @@ const ownerView = (invitation: StoredInvitation): StoredInvitation => ({
 export const INVITATION_HELD_DAYS = 90
 
 /** Why an invitation was not made. */
-export const INVITE_REFUSAL = { OwnAddress: 'own-address', Limit: 'limit' } as const
+export const INVITE_REFUSAL = { OwnAddress: 'own-address', Limit: 'limit', NoRoom: 'no-room' } as const
 export type InviteRefusal = (typeof INVITE_REFUSAL)[keyof typeof INVITE_REFUSAL]
+
+/** Why an invitation is not accepted: the bot has no room for another guest (it stays, and nothing is told to the owner, who must not learn that the address has an account). */
+export const ACCEPT_REFUSAL = { NoRoom: 'no-room' } as const
 
 /** Why an invitation is not opened for a user: it does not exist for them (the same answer for each reason), or it is for another account. */
 export const OPENING = { NotFound: 'not-found', OtherAccount: 'other-account' } as const
@@ -68,6 +80,8 @@ export class BotInvitations {
   constructor(
     private readonly store: InvitationStore,
     private readonly guests: Pick<BotGuests, 'end'>,
+    /** The owner's plan says how many people a bot may be shared with. */
+    private readonly limits: Pick<UserLimits, 'limitsOf'>,
     private readonly links: InvitationLinks,
     private readonly notifier: Notifier,
     private readonly queue: JobQueue,
@@ -102,9 +116,20 @@ export class BotInvitations {
       expiresAt: new Date(now.getTime() + INVITATION_DAYS * DAY_MS),
       pausedAt: null
     }
-    if (!(await this.store.replace(invitation, this.newId(), new Date(now.getTime() - DAY_MS), INVITATIONS_PER_DAY))) {
-      return INVITE_REFUSAL.Limit
-    }
+    // The guests and the invitations that wait count together, whatever the address: the answer says nothing of whether it has an account
+    const { guestsPerBot } = await this.limits.limitsOf(owner.id)
+    const made = await this.store.replace(
+      invitation,
+      this.newId(),
+      new Date(now.getTime() - DAY_MS),
+      INVITATIONS_PER_DAY,
+      {
+        people: guestsPerBot,
+        seenAfter: new Date(now.getTime() - INVITATION_DAYS * DAY_MS)
+      }
+    )
+    if (made === REPLACED.NoRoom) return INVITE_REFUSAL.NoRoom
+    if (made === REPLACED.DayUsed) return INVITE_REFUSAL.Limit
     // One job for every address: what depends on whether it has an account (the notification, the email's language) is done there, so that nothing of it shows
     await this.queue.send(
       botInvitationEmailQueue,
@@ -204,12 +229,21 @@ export class BotInvitations {
     return { kind: 'opened', invitation: await this.running(invitation, this.clock.now()) }
   }
 
-  /** Accepts an invitation: the access is the user's, and the owner is told. Null for anyone but the confirmed account with the address. */
-  async accept(userId: string, invitationId: string): Promise<{ botId: string; access: GuestAccess } | null> {
+  /**
+   * Accepts an invitation: the access is the user's, and the owner is told. Null for anyone but the confirmed account with the address; the refusal for a bot
+   * that has as many guests as its owner's plan allows now (it is told to the person, and not to the owner).
+   */
+  async accept(
+    userId: string,
+    invitationId: string
+  ): Promise<{ botId: string; access: GuestAccess } | typeof ACCEPT_REFUSAL.NoRoom | null> {
     const answering = await this.forAnswer(userId, invitationId)
     if (answering === null) return null
     const { invitation, account } = answering
-    if (!(await this.store.accept(invitation, userId, this.clock.now()))) return null
+    const { guestsPerBot } = await this.limits.limitsOf(invitation.invitedBy)
+    const accepted = await this.store.accept(invitation, userId, this.clock.now(), guestsPerBot)
+    if (accepted === ACCEPTED.NoRoom) return ACCEPT_REFUSAL.NoRoom
+    if (accepted !== ACCEPTED.Accepted) return null
     await this.tellOwner(invitation, account, 'accepted')
     return { botId: invitation.botId, access: invitation.access }
   }

@@ -138,7 +138,8 @@ describe('the users of the admin area', () => {
           fixedItemsPerBot: null,
           retentionDays: null,
           dataRequestTestsPerDay: null,
-          sentenceLength: null
+          sentenceLength: null,
+          guestsPerBot: null
         }
       }
     })
@@ -267,7 +268,8 @@ describe('the users of the admin area', () => {
       fixedItemsPerBot: null,
       retentionDays: null,
       dataRequestTestsPerDay: null,
-      sentenceLength: null
+      sentenceLength: null,
+      guestsPerBot: null
     }
 
     const raised = await admin.setLimits(idOf(1), { ...none, bots: 5, runsPer24Hours: 50 })
@@ -287,7 +289,8 @@ describe('the users of the admin area', () => {
       fixedItemsPerBot: null,
       retentionDays: null,
       dataRequestTestsPerDay: null,
-      sentenceLength: null
+      sentenceLength: null,
+      guestsPerBot: null
     }
 
     expect(limitOverrideSchema.safeParse({ ...none, bots: 1_000_000 }).success).toBe(true)
@@ -310,7 +313,8 @@ describe('the controller of the users of the admin area', () => {
       fixedItemsPerBot: null,
       retentionDays: null,
       dataRequestTestsPerDay: null,
-      sentenceLength: null
+      sentenceLength: null,
+      guestsPerBot: null
     }
 
     expect((await controller.search({})).users).toHaveLength(3)
@@ -374,6 +378,7 @@ describe('the presets of limits', () => {
       retentionDays: null,
       dataRequestTestsPerDay: null,
       sentenceLength: null,
+      guestsPerBot: null,
       ...limits
     }
   })

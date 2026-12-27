@@ -31,7 +31,9 @@ export const LIMIT_OPTIONS: Readonly<Record<string, LimitName>> = {
   '--retention-days': LIMIT.RetentionDays,
   '--data-request-tests': LIMIT.DataRequestTestsPerDay,
   // A number alone: the limit has no unlimited, and a number out of its bounds is refused when the limits are raised (I-227)
-  '--sentence-length': LIMIT.SentenceLength
+  '--sentence-length': LIMIT.SentenceLength,
+  // The same: a number alone, within its bounds (task 22.5)
+  '--guests-per-bot': LIMIT.GuestsPerBot
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

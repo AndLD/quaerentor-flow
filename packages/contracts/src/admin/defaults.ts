@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { scheduleSchema } from '../bots/bot-configuration.js'
-import { limitsSchema, sentenceLengthSchema } from '../plans/limits.js'
+import { guestsPerBotSchema, limitsSchema, sentenceLengthSchema } from '../plans/limits.js'
 
 // The defaults of the service in the admin area (task 13.14): the schedule a new bot starts with, and the limits of the plans. A change applies
 // to the next bot made and the next limit read; no bot that exists is changed.
@@ -19,7 +19,9 @@ export const planLimitsSchema = z.strictObject({
   retentionDays: planLimit,
   dataRequestTestsPerDay: planLimit,
   /** From the shortest sentence that is taken to the most that the contract holds; it has no unlimited (I-227). */
-  sentenceLength: sentenceLengthSchema
+  sentenceLength: sentenceLengthSchema,
+  /** From none to the most that the contract holds; it has no unlimited (task 22.5). */
+  guestsPerBot: guestsPerBotSchema
 })
 
 /** The defaults as they hold now: the schedule of a new bot, and the plans that the store has with their limits. */

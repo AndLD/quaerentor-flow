@@ -11,7 +11,8 @@ const NONE = {
   fixedItemsPerBot: null,
   retentionDays: null,
   dataRequestTestsPerDay: null,
-  sentenceLength: null
+  sentenceLength: null,
+  guestsPerBot: null
 }
 const preset = (n: number, name: string, limits: Partial<StoredPreset['limits']> = { bots: 3 }): StoredPreset => ({
   id: `00000000-0000-4000-8000-00000000010${String(n)}`,

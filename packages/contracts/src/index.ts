@@ -305,6 +305,7 @@ export {
   botVersionSearchSchema,
   botVersionSummarySchema,
   changeItemSchema,
+  VERSION_GUEST,
   VERSION_MAKER,
   BOT_HISTORY_FOR_USERS,
   versionAreaSchema,
@@ -313,6 +314,7 @@ export {
   type BotVersionPage,
   type BotVersionSearch,
   type BotVersionSummary,
+  type VersionGuest,
   type VersionMaker,
   type VersionSite
 } from './bots/bot-history.js'
@@ -427,12 +429,13 @@ export {
   type UserTagsOfUser,
   type UserTagWithUsers
 } from './admin/user-tags.js'
-export { SENTENCE_LENGTH, UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
+export { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
 export {
   limitSchema,
   limitsSchema,
   planSchema,
   plansSchema,
+  guestsPerBotSchema,
   sentenceLengthSchema,
   usageSchema,
   type Limits,
@@ -1235,3 +1238,12 @@ export {
   type LibrarySearchInput,
   type PublicBotCard
 } from './bots-library/library-list.js'
+
+export {
+  chooseSharedBotNoticeSchema,
+  sharedBotNoticeSchema,
+  sharedBotNoticesSchema,
+  type ChooseSharedBotNotice,
+  type SharedBotNotice,
+  type SharedBotNotices
+} from './notifications/shared-bots.js'

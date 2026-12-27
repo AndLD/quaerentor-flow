@@ -8,6 +8,7 @@ import {
   NotFoundException,
   Param,
   Post,
+  UnprocessableEntityException,
   UseGuards
 } from '@nestjs/common'
 import {
@@ -20,7 +21,13 @@ import {
 } from '@quaerentor/contracts'
 import { CurrentUser, SignedIn } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
-import { BOT_INVITATIONS, type BotInvitations, OPENING, ownerLabelOf } from '../application/bot-invitations.js'
+import {
+  ACCEPT_REFUSAL,
+  BOT_INVITATIONS,
+  type BotInvitations,
+  OPENING,
+  ownerLabelOf
+} from '../application/bot-invitations.js'
 import type { InvitationView } from '../application/invitation-store.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -86,6 +93,13 @@ export class InvitationsController {
   ): Answer<AcceptedInvitation> {
     return this.invitations.accept(user.id, idOf(invitationId)).then((accepted) => {
       if (accepted === null) throw new NotFoundException('No such invitation')
+      // The person is told that the bot has no room for another guest; the owner is not, which would show that the address has an account
+      if (accepted === ACCEPT_REFUSAL.NoRoom) {
+        throw new UnprocessableEntityException({
+          code: API_ERROR_CODE.GuestsLimit,
+          message: 'The bot cannot have another guest now'
+        })
+      }
       return accepted
     })
   }

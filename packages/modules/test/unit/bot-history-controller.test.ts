@@ -31,6 +31,7 @@ const store: BotHistoryStore = {
   findVersion: (_botId, version) =>
     Promise.resolve([row(3, 9), row(2, 8), row(1, 7)].find((each) => each.version === version) ?? null),
   versionSourcesWithPrivate: () => Promise.resolve([]),
+  guestIds: () => Promise.resolve(new Set()),
   runsThere: () => Promise.resolve(new Set())
 }
 

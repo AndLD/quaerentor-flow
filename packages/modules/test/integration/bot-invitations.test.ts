@@ -4,6 +4,7 @@ import type { Email, EmailSender, JobQueue, Logger, Notice, Notifier } from '@qu
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { BOT_ACCESS, GUEST_ACCESS } from '../../src/bot-access/index.js'
 import { BotInvitations, INVITE_REFUSAL } from '../../src/bot-invitations/application/bot-invitations.js'
+import { GuestRoom } from '../../src/bot-invitations/application/guest-room.js'
 import { InvitationLinks } from '../../src/bot-invitations/application/invitation-links.js'
 import { INVITATION_EMAIL_TEMPLATE, InvitationMails } from '../../src/bot-invitations/application/invitation-mails.js'
 import type { StoredInvitation } from '../../src/bot-invitations/application/invitation-store.js'
@@ -50,6 +51,9 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
   let emailsGoOut = true
   let store: PrismaInvitationStore
   let guests: BotGuests
+  let guestLimit = 10
+  let room: GuestRoom
+  const limits = { limitsOf: () => Promise.resolve({ guestsPerBot: guestLimit } as never) }
   let service: BotInvitations
   let mails: InvitationMails
   let upkeep: InvitationUpkeep
@@ -126,6 +130,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
     service = new BotInvitations(
       store,
       guests,
+      limits,
       links,
       notifier,
       queue,
@@ -135,11 +140,13 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       silent
     )
     mails = new InvitationMails(store, links, notifier, sender, createEmailLog(database, clock), silent)
-    upkeep = new InvitationUpkeep(store, clock)
+    room = new GuestRoom(store, limits, notifier, clock, silent)
+    upkeep = new InvitationUpkeep(store, clock, notifier, room, silent)
   })
 
   beforeEach(async () => {
     now = START
+    guestLimit = 10
     emailsGoOut = true
     told = []
     sent = []
@@ -185,6 +192,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       const watching = new BotInvitations(
         watched,
         guests,
+        limits,
         links,
         notifier,
         queue,
@@ -640,6 +648,7 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
       new BotInvitations(
         new Proxy(store, { get: (target, name: string) => override[name] ?? (target as never)[name] }),
         guests,
+        limits,
         links,
         notifier,
         queue,
@@ -665,11 +674,11 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
     it('loses nothing when an answer is raced by another: the one who is late is told that it is not found', async () => {
       const id = await invite('bea@example.com')
 
-      expect(await racing({ accept: () => Promise.resolve(false) }).accept(BEA, id)).toBeNull()
+      expect(await racing({ accept: () => Promise.resolve('ended') }).accept(BEA, id)).toBeNull()
       expect(await racing({ remove: () => Promise.resolve(false) }).decline(BEA, id, true)).toBe(false)
       expect(await database.botInvitationRefusal.count()).toBe(0)
       const [waiting] = await store.ofBot(BOT, START)
-      expect(await store.accept({ ...(waiting as StoredInvitation), id: randomUUID() }, BEA, START)).toBe(false)
+      expect(await store.accept({ ...(waiting as StoredInvitation), id: randomUUID() }, BEA, START, 10)).toBe('ended')
       await guests.grant(BOT, CAL, GUEST_ACCESS.Viewer, ANN)
       expect(await racing({ setGuestAccess: () => Promise.resolve(false) }).changeAccess(BOT, CAL, 'editor')).toBe(
         false

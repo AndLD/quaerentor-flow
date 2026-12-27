@@ -16,7 +16,8 @@ const FREE = {
   fixedItemsPerBot: 0,
   retentionDays: 14,
   dataRequestTestsPerDay: 20,
-  sentenceLength: 500
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 
 describe('the defaults of the service in the store', () => {
@@ -54,7 +55,9 @@ describe('the defaults of the service in the store', () => {
   })
 
   it('reads the limits of a plan saved before the sentence length as 500, and keeps one that was saved with it', async () => {
-    const before = Object.fromEntries(Object.entries(FREE).filter(([name]) => name !== 'sentenceLength'))
+    const before = Object.fromEntries(
+      Object.entries(FREE).filter(([name]) => name !== 'sentenceLength' && name !== 'guestsPerBot')
+    )
     await database.serviceDefaults.update({
       where: { id: 1 },
       data: {

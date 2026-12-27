@@ -1,5 +1,6 @@
 import { SETUP_STEP } from '@quaerentor/contracts'
 import { USER_ACCESS } from '../../accounts/index.js'
+import { endInvitationsToAddressOf } from '../../bot-invitations/index.js'
 import type { Database } from '../../database/index.js'
 import type { SignUpAdminStore, WaitingRecord, WaitlistGroupRecord } from '../application/sign-up-admin-store.js'
 
@@ -88,9 +89,13 @@ export class PrismaSignUpAdminStore implements SignUpAdminStore {
   async removeWaiting(userId: string): Promise<boolean> {
     // The conditions are in the delete itself, so that a person approved between the check and the delete is not deleted; the sessions and
     // the limits go with the user by their foreign keys
-    const { count } = await this.database.user.deleteMany({
-      where: { id: userId, ...REMOVABLE }
+    return this.database.$transaction(async (transaction) => {
+      // The invitations that wait for the address end with the account (task 22.5); a person who is not removed keeps them
+      const removable = (await transaction.user.count({ where: { id: userId, ...REMOVABLE } })) > 0
+      if (!removable) return false
+      await endInvitationsToAddressOf(transaction, userId)
+      const { count } = await transaction.user.deleteMany({ where: { id: userId, ...REMOVABLE } })
+      return count > 0
     })
-    return count > 0
   }
 }

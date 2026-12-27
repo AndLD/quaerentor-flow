@@ -301,7 +301,8 @@ async function snapshotOf(
   transaction: Prisma.TransactionClient,
   botId: string,
   configuration: unknown,
-  at: Date
+  at: Date,
+  authorUserId?: string
 ): Promise<number> {
   const newest = await transaction.botVersion.findFirst({
     where: { botId, version: { lt: 0 } },
@@ -310,7 +311,10 @@ async function snapshotOf(
   const plain: unknown = JSON.parse(JSON.stringify(configuration))
   if (newest !== null && isDeepStrictEqual(newest.configuration, plain)) return newest.version
   const version = (newest?.version ?? 0) - 1
-  await transaction.botVersion.create({ data: { botId, version, configuration: json(plain), createdAt: at } })
+  // The one who took the settings from the draft first is its author, as a save names its author (task 22.5)
+  await transaction.botVersion.create({
+    data: { botId, version, configuration: json(plain), createdAt: at, authorUserId: authorUserId ?? null }
+  })
   return version
 }
 
@@ -420,7 +424,9 @@ export class PrismaRunRepository implements RunRepository {
       )
       // What the run takes of the draft is kept as a version of its own, which the draft's later changes leave as it was
       const botVersion =
-        stored === null ? base.botVersion : await snapshotOf(transaction, botId, version.configuration, at)
+        stored === null
+          ? base.botVersion
+          : await snapshotOf(transaction, botId, version.configuration, at, request.startedBy)
       const row = await transaction.run.create({
         data: { ...base, botVersion, wider, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
       })

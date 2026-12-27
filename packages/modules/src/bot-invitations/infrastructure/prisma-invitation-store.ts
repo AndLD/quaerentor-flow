@@ -1,12 +1,18 @@
 import { USER_ACCESS } from '../../accounts/index.js'
-import { type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
+import { GUEST_ACCESS, type GuestAccess, guestAccessOf } from '../../bot-access/index.js'
 import type { Database } from '../../database/index.js'
-import type {
-  GuestRow,
-  InvitationStore,
-  InvitationView,
-  InvitedAccount,
-  StoredInvitation
+import {
+  ACCEPTED,
+  type Accepted,
+  type ExpiredInvitation,
+  type GuestRow,
+  type InvitationStore,
+  type InvitationView,
+  type InvitedAccount,
+  type OwnedGuest,
+  REPLACED,
+  type Replaced,
+  type StoredInvitation
 } from '../application/invitation-store.js'
 
 /** An invitation that has not ended: its clock is held, or its time has not come. */
@@ -91,33 +97,54 @@ const guestOf = (row: {
   userId: string
   access: string
   createdAt: Date
+  restsSince: Date | null
   user: { name: string | null; email: string | null }
 }): GuestRow => ({
   userId: row.userId,
   name: row.user.name,
   email: row.user.email,
   access: guestAccessOf(row.access),
-  since: row.createdAt
+  since: row.createdAt,
+  restsSince: row.restsSince
 })
 
 /** The invitations over a store (task 22.3). */
 export class PrismaInvitationStore implements InvitationStore {
   constructor(private readonly database: Database) {}
 
-  replace(invitation: StoredInvitation, sendId: string, since: Date, limit: number): Promise<boolean> {
+  replace(
+    invitation: StoredInvitation,
+    sendId: string,
+    since: Date,
+    limit: number,
+    room: { readonly people: number; readonly seenAfter: Date }
+  ): Promise<Replaced> {
     return this.database.$transaction(async (transaction) => {
       // One owner's invitations are made one at a time: the count of the day, and a bot's invitation to an address that is taken place of, are not raced
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-invitations:${invitation.invitedBy}`}))`
+      // The people of a bot are counted under a lock of the bot, which the accepting of an invitation takes too: an invitation that becomes a guest is counted once
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-room:${invitation.botId}`}))`
+      const [guests, waiting] = await Promise.all([
+        transaction.botGuest.count({ where: { botId: invitation.botId } }),
+        transaction.botInvitation.count({
+          where: {
+            botId: invitation.botId,
+            email: { not: invitation.email },
+            createdAt: { gt: room.seenAfter }
+          }
+        })
+      ])
+      if (guests + waiting >= room.people) return REPLACED.NoRoom
       const sent = await transaction.botInvitationSend.count({
         where: { userId: invitation.invitedBy, at: { gte: since } }
       })
-      if (sent >= limit) return false
+      if (sent >= limit) return REPLACED.DayUsed
       await transaction.botInvitation.deleteMany({ where: { botId: invitation.botId, email: invitation.email } })
       await transaction.botInvitation.create({ data: invitation })
       await transaction.botInvitationSend.create({
         data: { id: sendId, userId: invitation.invitedBy, at: invitation.createdAt }
       })
-      return true
+      return REPLACED.Made
     })
   }
 
@@ -158,10 +185,16 @@ export class PrismaInvitationStore implements InvitationStore {
     await this.database.botInvitation.updateMany({ where: { id }, data: { expiresAt, pausedAt: null } })
   }
 
-  accept(invitation: StoredInvitation, userId: string, at: Date): Promise<boolean> {
+  accept(invitation: StoredInvitation, userId: string, at: Date, guests: number): Promise<Accepted> {
     return this.database.$transaction(async (transaction) => {
+      await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-room:${invitation.botId}`}))`
+      // A guest who is one already takes no more room
+      const others = await transaction.botGuest.count({
+        where: { botId: invitation.botId, userId: { not: userId } }
+      })
+      if (others >= guests) return ACCEPTED.NoRoom
       const { count } = await transaction.botInvitation.deleteMany({ where: { id: invitation.id } })
-      if (count !== 1) return false
+      if (count !== 1) return ACCEPTED.Ended
       await transaction.botGuest.upsert({
         where: { botId_userId: { botId: invitation.botId, userId } },
         create: {
@@ -174,7 +207,7 @@ export class PrismaInvitationStore implements InvitationStore {
         },
         update: { access: invitation.access, updatedAt: at }
       })
-      return true
+      return ACCEPTED.Accepted
     })
   }
 
@@ -224,7 +257,8 @@ export class PrismaInvitationStore implements InvitationStore {
   async setGuestAccess(botId: string, userId: string, access: GuestAccess, at: Date): Promise<boolean> {
     const { count } = await this.database.botGuest.updateMany({
       where: { botId, userId },
-      data: { access, updatedAt: at }
+      // A viewer is told nothing of trouble: the wish is the editor's, and is off again when the access is given anew
+      data: { access, updatedAt: at, ...(access === GUEST_ACCESS.Viewer && { notifyTrouble: false }) }
     })
     return count === 1
   }
@@ -265,6 +299,71 @@ export class PrismaInvitationStore implements InvitationStore {
         ]
       }
     })
+    return count
+  }
+
+  async ownersWithGuests(): Promise<readonly string[]> {
+    const rows = await this.database.bot.findMany({
+      where: { deletedAt: null, guests: { some: {} } },
+      distinct: ['userId'],
+      select: { userId: true }
+    })
+    return rows.map(({ userId }) => userId)
+  }
+
+  async guestsOfOwner(ownerId: string): Promise<readonly OwnedGuest[]> {
+    const rows = await this.database.botGuest.findMany({
+      where: { bot: { userId: ownerId, deletedAt: null } },
+      select: { botId: true, userId: true, access: true, restsSince: true, bot: { select: { name: true } } },
+      orderBy: [{ botId: 'asc' }, { createdAt: 'asc' }, { userId: 'asc' }]
+    })
+    return rows.map((row) => ({
+      botId: row.botId,
+      botName: row.bot.name,
+      userId: row.userId,
+      access: guestAccessOf(row.access),
+      restsSince: row.restsSince
+    }))
+  }
+
+  async markResting(botId: string, userId: string, at: Date): Promise<boolean> {
+    const { count } = await this.database.botGuest.updateMany({
+      where: { botId, userId, restsSince: null },
+      data: { restsSince: at }
+    })
+    return count === 1
+  }
+
+  async markRoom(botId: string, userId: string): Promise<boolean> {
+    const { count } = await this.database.botGuest.updateMany({
+      where: { botId, userId, restsSince: { not: null } },
+      data: { restsSince: null }
+    })
+    return count === 1
+  }
+
+  async claimExpired(now: Date, days: number): Promise<readonly ExpiredInvitation[]> {
+    const claimed = await this.database.$queryRaw<
+      { id: string; bot_id: string; invited_by: string; email: string; access: string; name: string }[]
+    >`
+      UPDATE "bot_invitations" AS "invitation" SET "expiry_told_at" = ${now}
+      FROM "bots" AS "bot"
+      WHERE "bot"."id" = "invitation"."bot_id" AND "bot"."deleted_at" IS NULL
+        AND "invitation"."expiry_told_at" IS NULL
+        AND "invitation"."created_at" + (${days} * interval '1 day') <= ${now}
+      RETURNING "invitation"."id", "invitation"."bot_id", "invitation"."invited_by", "invitation"."email", "invitation"."access", "bot"."name"`
+    return claimed.map((row) => ({
+      id: row.id,
+      botId: row.bot_id,
+      botName: row.name,
+      invitedBy: row.invited_by,
+      email: row.email,
+      access: guestAccessOf(row.access)
+    }))
+  }
+
+  async endForAddress(email: string): Promise<number> {
+    const { count } = await this.database.botInvitation.deleteMany({ where: { email: email.toLowerCase() } })
     return count
   }
 

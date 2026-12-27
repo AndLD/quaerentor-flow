@@ -12,6 +12,7 @@ import {
   Param,
   Post,
   Put,
+  UnprocessableEntityException,
   UseGuards
 } from '@nestjs/common'
 import {
@@ -109,6 +110,12 @@ export class BotInvitationsController {
           HttpStatus.TOO_MANY_REQUESTS
         )
       }
+      if (made === INVITE_REFUSAL.NoRoom) {
+        throw new UnprocessableEntityException({
+          code: API_ERROR_CODE.GuestsLimit,
+          message: 'The bot is shared with as many people as the plan allows'
+        })
+      }
       return {
         invitation: answerOf(made),
         link: this.invitations.linkOfNew(made, emailLanguageOf(owner.language)),
@@ -137,11 +144,12 @@ export class BotInvitationsController {
   @Get('bots/:botId/guests')
   guests(@Param('botId') botId: string): Answer<BotGuestList> {
     return this.invitations.guestsOf(botId).then((guests) => ({
-      guests: guests.map(({ userId, label, access, since }) => ({
+      guests: guests.map(({ userId, label, access, since, restsSince }) => ({
         userId,
         label,
         access,
-        since: since.toISOString()
+        since: since.toISOString(),
+        resting: restsSince !== null
       }))
     }))
   }

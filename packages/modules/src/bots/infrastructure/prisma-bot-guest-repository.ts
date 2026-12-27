@@ -12,7 +12,8 @@ export class PrismaBotGuestRepository implements BotGuestRepository {
       select: {
         userId: true,
         user: { select: { language: true, timeZone: true, access: true, deletion: { select: { userId: true } } } },
-        guests: { where: { userId }, select: { access: true } }
+        // A guest above the owner's limit of guests has no access for now (task 22.5): the bot is not there for them, with no reason given
+        guests: { where: { userId, restsSince: null }, select: { access: true } }
       }
     })
     if (bot === null) return null

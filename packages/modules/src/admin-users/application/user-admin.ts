@@ -45,7 +45,8 @@ const overrideOf = (raised: Raised): LimitOverride => ({
   fixedItemsPerBot: raised.fixedItemsPerBot ?? null,
   retentionDays: raised.retentionDays ?? null,
   dataRequestTestsPerDay: raised.dataRequestTestsPerDay ?? null,
-  sentenceLength: typeof raised.sentenceLength === 'number' ? raised.sentenceLength : null
+  sentenceLength: typeof raised.sentenceLength === 'number' ? raised.sentenceLength : null,
+  guestsPerBot: typeof raised.guestsPerBot === 'number' ? raised.guestsPerBot : null
 })
 
 /** The limits that a set of the contract names, each by its name; the ones that are none are left out. */

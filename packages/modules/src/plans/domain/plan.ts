@@ -1,4 +1,4 @@
-import { SENTENCE_LENGTH } from '@quaerentor/kernel'
+import { GUESTS_PER_BOT, SENTENCE_LENGTH } from '@quaerentor/kernel'
 import { atMost, larger, type Limit, UNLIMITED } from './limit.js'
 
 /** The limits of a plan, each by the name the errors and the pages use (the product's plans and limits). */
@@ -11,7 +11,9 @@ export const LIMIT = {
   /** The tests of the editor of the data requests in 24 hours (task 11.10). */
   DataRequestTestsPerDay: 'dataRequestTestsPerDay',
   /** The longest sentence that a bot is set up from, in characters (I-227). */
-  SentenceLength: 'sentenceLength'
+  SentenceLength: 'sentenceLength',
+  /** The people a bot may be shared with at once, the invitations that wait counted (task 22.5). */
+  GuestsPerBot: 'guestsPerBot'
 } as const
 
 export type LimitName = (typeof LIMIT)[keyof typeof LIMIT]
@@ -28,7 +30,8 @@ export type BotShapeLimit = Extract<
  * the guests of a bot (22.5), is added here and nowhere else.
  */
 export const BOUNDED_LIMITS: Readonly<Partial<Record<LimitName, { readonly min: number; readonly max: number }>>> = {
-  [LIMIT.SentenceLength]: SENTENCE_LENGTH
+  [LIMIT.SentenceLength]: SENTENCE_LENGTH,
+  [LIMIT.GuestsPerBot]: GUESTS_PER_BOT
 }
 
 /** Whether a value is a possible limit of this name: a number from 0, unlimited where the limit may be, else within its bounds. */
@@ -39,7 +42,7 @@ export function isLimitValue(name: LimitName, value: unknown): value is Limit {
 }
 
 /** The limits of `BOUNDED_LIMITS`: a number each, never unlimited. */
-export type BoundedLimitName = typeof LIMIT.SentenceLength
+export type BoundedLimitName = typeof LIMIT.SentenceLength | typeof LIMIT.GuestsPerBot
 
 /** What a user may do: a number, or unlimited, for each limit; a number alone for the bounded ones. */
 export type Limits = Readonly<Record<Exclude<LimitName, BoundedLimitName>, Limit> & Record<BoundedLimitName, number>>
@@ -72,7 +75,8 @@ export const PLANS: Readonly<Record<PlanId, Limits>> = {
     fixedItemsPerBot: 0,
     retentionDays: 14,
     dataRequestTestsPerDay: 20,
-    sentenceLength: SENTENCE_LENGTH.default
+    sentenceLength: SENTENCE_LENGTH.default,
+    guestsPerBot: GUESTS_PER_BOT.default
   }
 }
 
@@ -93,6 +97,7 @@ export function effectiveLimits(plan: PlanId, override: LimitOverride, base: Lim
     retentionDays: raised(LIMIT.RetentionDays),
     dataRequestTestsPerDay: raised(LIMIT.DataRequestTestsPerDay),
     // Never above what the contract holds, whatever the store has: this limit has no unlimited
-    sentenceLength: atMost(SENTENCE_LENGTH.max, larger(base.sentenceLength, override.sentenceLength ?? 0))
+    sentenceLength: atMost(SENTENCE_LENGTH.max, larger(base.sentenceLength, override.sentenceLength ?? 0)),
+    guestsPerBot: atMost(GUESTS_PER_BOT.max, larger(base.guestsPerBot, override.guestsPerBot ?? 0))
   }
 }
