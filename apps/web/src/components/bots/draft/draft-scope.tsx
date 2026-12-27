@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { createContext, type JSX, type ReactNode, useContext } from 'react'
+import { ReadOnlyArea } from '@/components/bots/sharing/read-only-area'
 import { Link, usePathname } from '@/i18n/navigation'
 import type { DraftScope } from '@/lib/bots/edited-bot'
 
@@ -20,12 +21,15 @@ export function DraftEditor({
   botId,
   scope,
   sitesNote = false,
+  readOnly = false,
   children
 }: {
   botId: string
   scope: DraftScope
   /** The editor changes the sites of the library at once, which the draft does not hold: said where the draft is shown. */
   sitesNote?: boolean
+  /** The reader is a viewer: every setting is shown as text and nothing can be pressed (task 22.4). */
+  readOnly?: boolean
   children: ReactNode
 }): JSX.Element {
   const t = useTranslations('Bots.draft')
@@ -53,7 +57,7 @@ export function DraftEditor({
           {editing && sitesNote && <p className="text-muted-foreground">{t('sitesNote')}</p>}
         </div>
       )}
-      {children}
+      {readOnly ? <ReadOnlyArea>{children}</ReadOnlyArea> : children}
     </ScopeContext.Provider>
   )
 }

@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common'
 import {
   type AcceptedInvitation,
+  type BotSharing,
   API_ERROR_CODE,
   declineInvitationSchema,
   type MyInvitation,
@@ -31,6 +32,7 @@ interface Service {
   readonly open: BotInvitations['open']
   readonly accept: BotInvitations['accept']
   readonly decline: BotInvitations['decline']
+  readonly sharingOfUser: BotInvitations['sharingOfUser']
 }
 
 /** An id of the path, or 404 for one that cannot be an id. */
@@ -38,6 +40,12 @@ function idOf(value: string): string {
   if (!UUID.test(value)) throw new NotFoundException('No such invitation')
   return value
 }
+
+const PAUSE_REASONS = ['user', 'failures', 'blocked', 'no_chat'] as const
+
+/** A stored reason that the cabinet's list knows. */
+const pauseReasonOf = (reason: string): (typeof PAUSE_REASONS)[number] =>
+  PAUSE_REASONS.find((known) => known === reason) ?? 'user'
 
 const answerOf = (invitation: InvitationView): MyInvitation => ({
   id: invitation.id,
@@ -47,6 +55,30 @@ const answerOf = (invitation: InvitationView): MyInvitation => ({
   createdAt: invitation.createdAt.toISOString(),
   expiresAt: invitation.expiresAt.toISOString()
 })
+
+/** The bots that others shared with the signed-in user, and the guests of their own (task 22.4). */
+@Controller('shared-bots')
+@UseGuards(SignedIn)
+export class SharedBotsController {
+  constructor(@Inject(BOT_INVITATIONS) private readonly invitations: Service) {}
+
+  @Get()
+  mine(@CurrentUser() user: { readonly id: string }): Answer<BotSharing> {
+    return this.invitations.sharingOfUser(user.id).then(({ shared, counts }) => ({
+      shared: shared.map((bot) => ({
+        id: bot.id,
+        name: bot.name,
+        state: bot.state === 'paused' ? 'paused' : 'active',
+        ...(bot.pauseReason !== null && { pauseReason: pauseReasonOf(bot.pauseReason) }),
+        version: bot.version,
+        updatedAt: bot.updatedAt.toISOString(),
+        access: bot.access,
+        ownerName: bot.ownerLabel
+      })),
+      guestCounts: Object.fromEntries(counts)
+    }))
+  }
+}
 
 /** The invitations of the signed-in person, which they answer (task 22.3): no answer tells anyone but the invited account what an invitation is. */
 @Controller('invitations')

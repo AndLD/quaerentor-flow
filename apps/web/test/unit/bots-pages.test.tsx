@@ -23,6 +23,12 @@ const mockSources = jest.fn()
 const mockAutomatic = jest.fn()
 
 const mockFacts = jest.fn<Promise<unknown>, []>()
+jest.mock('../../src/lib/bots/read-standing', () => ({
+  ...jest.requireActual<object>('../../src/lib/bots/read-standing'),
+  readStanding: () => Promise.resolve({ access: 'owner', ownerName: 'Owner', guests: 0, lastSaved: null }),
+  readSharing: () => Promise.resolve({ shared: [], guestCounts: {} }),
+  readMyInvitations: () => Promise.resolve([])
+}))
 jest.mock('../../src/lib/guide/read-facts', () => ({ readGuideFacts: () => mockFacts() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
@@ -240,7 +246,7 @@ describe("a bot's page", () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('News')
     expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots`)
     expect(screen.getByText(result)).toBeInTheDocument()
-    expect(screen.getAllByRole('region')).toHaveLength(5)
+    expect(screen.getAllByRole('region')).toHaveLength(6)
   })
 
   it('has no link to the versions of its settings while the history is closed to users, and underlines the link to its runs at rest (I-222)', async () => {

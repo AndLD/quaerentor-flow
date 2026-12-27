@@ -47,7 +47,7 @@ test.describe('the website in French', () => {
     const paths = ['sign-up', 'sign-in', 'plans', 'docs', 'terms', 'privacy', 'cookies']
     for (const path of [
       ...paths,
-      ...['set-up-a-bot', 'criteria', 'template', 'channels', 'bots-library'].map((page) => `docs/${page}`)
+      ...['set-up-a-bot', 'criteria', 'template', 'channels', 'sharing', 'bots-library'].map((page) => `docs/${page}`)
     ]) {
       await page.goto(`/fr/${path}`)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

@@ -1,6 +1,7 @@
 import channels from '@/content/docs/channels.pl.json'
 import botsLibrary from '@/content/docs/bots-library.pl.json'
 import criteria from '@/content/docs/criteria.pl.json'
+import sharing from '@/content/docs/sharing.pl.json'
 import setUp from '@/content/docs/set-up-a-bot.pl.json'
 import template from '@/content/docs/template.pl.json'
 import cookies from '@/content/legal/cookies.pl.json'
@@ -27,7 +28,7 @@ const SAMPLES: LanguageContent['samples'] = {
 
 /** What Polish holds besides its messages: the pages of the documentation, the legal pages (the Ukrainian version counts), the sample posts and the names of the content catalog. */
 export const POLISH_CONTENT: LanguageContent = {
-  docs: { 'set-up-a-bot': setUp, criteria, template, channels, 'bots-library': botsLibrary },
+  docs: { 'set-up-a-bot': setUp, criteria, template, channels, sharing, 'bots-library': botsLibrary },
   legal: { [LEGAL_DOCUMENT.Terms]: terms, [LEGAL_DOCUMENT.Privacy]: privacy, [LEGAL_DOCUMENT.Cookies]: cookies },
   samples: SAMPLES,
   catalog: {

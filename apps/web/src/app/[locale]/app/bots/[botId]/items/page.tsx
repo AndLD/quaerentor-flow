@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import type { JSX } from 'react'
 import { EditorTitle } from '@/components/bots/editor-title'
+import { GuestFrame } from '@/components/bots/sharing/guest-frame'
+import { isOwner, mayEdit } from '@/lib/bots/read-standing'
 import { ItemsForm } from '@/components/bots/items/items-form'
 import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { readRequestSecrets } from '@/lib/bots/read-bots'
@@ -22,13 +24,19 @@ export default async function FixedItemsPage({
   await requireAccount(locale, AREA_PATH.Cabinet)
   const [edited, usage] = await Promise.all([readEditedBot(botId, live !== undefined), readLimits()])
   if (edited === null) notFound()
-  const { bot, scope } = edited
+  const { bot, scope, standing } = edited
   const secrets = await readRequestSecrets(botId)
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <EditorTitle bot={bot} editor="items" />
-      <DraftEditor botId={bot.id} scope={scope}>
-        <ItemsForm bot={bot} itemLimit={usage.limits.fixedItemsPerBot} savedSecrets={secrets} />
+      <GuestFrame botId={bot.id} standing={standing} />
+      <DraftEditor botId={bot.id} scope={scope} readOnly={!mayEdit(standing)}>
+        <ItemsForm
+          bot={bot}
+          itemLimit={usage.limits.fixedItemsPerBot}
+          savedSecrets={secrets}
+          ownsKeys={isOwner(standing)}
+        />
       </DraftEditor>
     </div>
   )

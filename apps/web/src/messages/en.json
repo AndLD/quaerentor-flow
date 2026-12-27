@@ -1930,7 +1930,12 @@
       "removeRequestAsk": "Remove request {number}?",
       "removeYes": "Yes, remove",
       "removeNo": "Keep it",
-      "lineProblem": "Needs fixing"
+      "lineProblem": "Needs fixing",
+      "secretsOwnerOnly": "Only the owner of the bot gives or takes away a key.",
+      "secretGivenFor": "Given for: {origins}",
+      "secretGivenForNone": "Given for no address yet.",
+      "secretOriginsMissingGuest": "The key {name} is not given for {origins}: a request to there does not get it until the owner gives it again.",
+      "secretConfirmOrigins": "Also send this key to {origins}. A request of the settings goes there now, perhaps put there by an editor."
     },
     "sources": {
       "kind": {
@@ -2297,7 +2302,8 @@
       "on": "To be switched on, when the two are given",
       "sources": "Its search is Google News and the sources that the library showed with it, each one that its author did not mark private, approved by an admin or not; the address of any other source was not shown, so it was not copied.",
       "go": "Say where its posts go"
-    }
+    },
+    "sharedWith": "{count, plural, one {Shared with # person} other {Shared with # people}}"
   },
   "Waiting": {
     "title": "You are on the waiting list",
@@ -4697,5 +4703,142 @@
     "goneTitle": "This invitation does not work",
     "gone": "It was taken back, answered or has run out. Ask the owner for a new one.",
     "toBots": "To your bots"
+  },
+  "Sharing": {
+    "standing": {
+      "of": "A bot of {owner}",
+      "viewer": "You can see its settings, runs and posts, and copy it to your account. You cannot change it.",
+      "editor": "You can change what it posts and run it. Its channels, keys and costs stay with {owner}, and every run counts against their plan."
+    },
+    "savedBy": {
+      "you": "Settings last saved by you, {when}",
+      "user": "Settings last saved by {who}, {when}",
+      "admin": "Settings last changed by an administrator, {when}",
+      "service": "Settings last changed by the service, {when}",
+      "unknown": "Settings last saved {when}"
+    },
+    "leave": {
+      "title": "Leave this bot",
+      "lead": "You will no longer see it, and {owner} is told that you left. They can invite you again.",
+      "button": "Leave the bot",
+      "confirm": "Leave “{name}”? You lose your access to it.",
+      "yes": "Yes, leave",
+      "no": "No, stay",
+      "working": "Leaving…"
+    },
+    "ended": {
+      "ended": "Your access to a bot has ended: its owner ended it, handed the bot over or deleted it.",
+      "left": "You left the bot. Its owner is told."
+    },
+    "card": {
+      "title": "Sharing",
+      "lead": "Give other people access to this bot, as viewers or as editors. The bot, its keys and its costs stay yours.",
+      "guests": "{count, plural, =0 {Shared with nobody.} one {Shared with # person.} other {Shared with # people.}}",
+      "button": "Share"
+    },
+    "window": {
+      "title": "Share “{name}”",
+      "close": "Close",
+      "loading": "Loading…",
+      "access": {
+        "title": "What each access allows",
+        "viewer": "Viewer:",
+        "viewerWhat": "sees the settings whole, the runs, the posts and their statistics, and may copy the bot to their own account without its tokens and keys. Presses nothing that changes the bot.",
+        "editor": "Editor:",
+        "editorWhat": "sees all that, and changes the description, the criteria, the sources, the templates, the schedule and the language, runs the bot, asks for previews, pauses and resumes it, takes posts down and decides the posts that wait for review.",
+        "ownerKeeps": "Only you add or remove channels, set tokens and keys, share, hand over and delete the bot. Every run, whoever starts it, uses your keys and counts against your plan.",
+        "settingsWhole": "A guest reads the settings whole, a key that you typed into an address or a header of a data request included. Give a key only through its secret field, where it is never shown again, and share the bot only with people you trust."
+      },
+      "invite": {
+        "title": "Invite a person",
+        "emailGoesOut": "An email with the link goes to the address you give. You can also copy the link and send it yourself.",
+        "noEmail": "No email goes out yet. After you invite, copy the link of the invitation and send it to the person yourself. Only the account with that email can accept it.",
+        "email": "Email of the person",
+        "emailError": "Enter an email address.",
+        "access": "Access",
+        "viewer": "Viewer",
+        "editor": "Editor",
+        "send": "Invite",
+        "sending": "Inviting…",
+        "madeWithEmail": "The invitation for {email} is made. An email with the link goes to that address; you can also copy the link below.",
+        "madeNoEmail": "The invitation for {email} is made. No email was sent: copy the link below and send it to the person yourself."
+      },
+      "copyLink": "Copy invitation link",
+      "copied": "Copied",
+      "linkOf": "The link of the invitation",
+      "people": {
+        "title": "People with access",
+        "none": "The bot is shared with nobody.",
+        "accessOf": "Access of {who}",
+        "viewer": "Viewer",
+        "editor": "Editor",
+        "end": "End the access of {who}",
+        "endYes": "Yes, end the access of {who}",
+        "endNo": "Keep it"
+      },
+      "waiting": {
+        "title": "Invitations that wait",
+        "none": "No invitation waits for an answer.",
+        "sendYourself": "No email goes out: send each link to the person yourself.",
+        "line": "{email}, as {access}",
+        "viewer": "a viewer",
+        "editor": "an editor",
+        "copyLink": "Copy invitation link",
+        "takeBack": "Take back the invitation for {email}"
+      },
+      "keys": {
+        "title": "Keys of data requests",
+        "lead": "A key is sent only to the addresses it was given for. An editor can point a request to another address, and the key does not follow until you give it again and confirm the new address.",
+        "forNone": "Not given for any address yet.",
+        "givenFor": "Given for: {origins}",
+        "unbound": "Requests also go to {origins}, which the key is not given for: it is not sent there."
+      }
+    },
+    "withMe": {
+      "title": "Shared with you",
+      "lead": "Bots that other people gave you access to, and the invitations that wait for your answer.",
+      "invitations": "Invitations to answer",
+      "invitation": "{owner} invites you to “{bot}” as {access}.",
+      "answer": "Open the invitation",
+      "of": "From {owner}; you are {access}.",
+      "viewer": "a viewer",
+      "editor": "an editor"
+    },
+    "guest": {
+      "libraryTitle": "Public page",
+      "libraryOwnerOnly": "The public page of a bot, and the switch that shows it in the bots library, are its owner’s. The tags above are among the settings.",
+      "channelsTitle": "Channels",
+      "channelsOwnerOnly": "Where the bot posts, and the token it posts with, are changed by its owner alone.",
+      "channelsNone": "The bot has no channel yet.",
+      "digest": "Personal digest",
+      "modeLive": "posts for real",
+      "modeTest": "test channel",
+      "modeOff": "switched off",
+      "tokenSet": "token set",
+      "tokenNone": "no token",
+      "keysTitle": "API keys",
+      "keysOwnerOnly": "The keys of this bot are its owner’s. The runs you start use them and count against the owner’s plan."
+    },
+    "newer": {
+      "refused": "Not saved: somebody saved newer settings meanwhile.",
+      "kept": "What you wrote is still in the form. Look at the newer settings, then read the page again and make your changes over them.",
+      "look": "Look at the newer settings",
+      "reload": "Read the page again",
+      "settings": {
+        "description": "What it gathers",
+        "topics": "Topics and queries",
+        "exclude": "Left out",
+        "tags": "Tags",
+        "schedule": "Schedule",
+        "scheduleValue": "{times} ({zone}); looks back {lookBack} h; up to {limit} items",
+        "retention": "Posts kept",
+        "retentionDays": "{days} days",
+        "retentionOff": "for ever",
+        "review": "Review before publishing",
+        "reviewOn": "on",
+        "reviewOff": "off",
+        "post": "Post"
+      }
+    }
   }
 }

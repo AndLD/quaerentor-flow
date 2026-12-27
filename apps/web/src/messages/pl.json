@@ -1928,7 +1928,12 @@
       "removeRequestAsk": "Usunąć zapytanie {number}?",
       "removeYes": "Tak, usuń",
       "removeNo": "Zachowaj",
-      "lineProblem": "Wymaga poprawy"
+      "lineProblem": "Wymaga poprawy",
+      "secretsOwnerOnly": "Klucz daje i odbiera tylko właściciel bota.",
+      "secretGivenFor": "Dany dla: {origins}",
+      "secretGivenForNone": "Jeszcze nie dany dla żadnego adresu.",
+      "secretOriginsMissingGuest": "Klucz {name} nie jest dany dla {origins}: zapytanie tam go nie dostaje, dopóki właściciel nie poda go ponownie.",
+      "secretConfirmOrigins": "Wysyłaj ten klucz także na {origins}. Zapytanie z ustawień idzie tam teraz, może skierował je tam redaktor."
     },
     "sources": {
       "kind": {
@@ -2297,7 +2302,8 @@
         "takeBackNote": "Usuwa oczekującą aktualizację i nic więcej: to, co widzą wszyscy, polubienia, historia i miejsca zostają, a także Twoje zmiany w bocie. Przycisk jest znów wolny.",
         "sourcesNote": "Biblioteka nadal pokazuje źródła tego bota takie, jakie były. Źródło dodane, usunięte albo oznaczone jako prywatne dociera do niej dopiero po zaktualizowaniu tam bota."
       }
-    }
+    },
+    "sharedWith": "{count, plural, one {Udostępniono # osobie} few {Udostępniono # osobom} many {Udostępniono # osobom} other {Udostępniono # osoby}}"
   },
   "Waiting": {
     "title": "Jesteś na liście oczekujących",
@@ -4697,5 +4703,142 @@
     "goneTitle": "To zaproszenie nie działa",
     "gone": "Zostało cofnięte, ktoś na nie odpowiedział albo wygasło. Poproś właściciela o nowe.",
     "toBots": "Do Twoich botów"
+  },
+  "Sharing": {
+    "standing": {
+      "of": "Bot użytkownika {owner}",
+      "viewer": "Widzisz jego ustawienia, uruchomienia i wpisy i możesz skopiować go na swoje konto. Nie możesz go zmieniać.",
+      "editor": "Możesz zmieniać to, co publikuje, i go uruchamiać. Kanały, klucze i koszty zostają u {owner}, a każde uruchomienie liczy się do jego planu."
+    },
+    "savedBy": {
+      "you": "Ustawienia ostatnio zapisane przez Ciebie, {when}",
+      "user": "Ustawienia ostatnio zapisane: {who}, {when}",
+      "admin": "Ustawienia ostatnio zmienił administrator, {when}",
+      "service": "Ustawienia ostatnio zmienił serwis, {when}",
+      "unknown": "Ustawienia ostatnio zapisane {when}"
+    },
+    "leave": {
+      "title": "Opuść tego bota",
+      "lead": "Przestaniesz go widzieć, a {owner} dowie się, że odszedłeś. Właściciel może zaprosić Cię ponownie.",
+      "button": "Opuść bota",
+      "confirm": "Opuścić bota „{name}”? Stracisz do niego dostęp.",
+      "yes": "Tak, opuść",
+      "no": "Nie, zostań",
+      "working": "Opuszczanie…"
+    },
+    "ended": {
+      "ended": "Twój dostęp do bota się skończył: właściciel go zakończył, przekazał bota albo go usunął.",
+      "left": "Opuściłeś bota. Właściciel się o tym dowie."
+    },
+    "card": {
+      "title": "Udostępnianie",
+      "lead": "Daj innym osobom dostęp do tego bota jako widzom lub redaktorom. Bot, jego klucze i koszty zostają Twoje.",
+      "guests": "{count, plural, =0 {Nie udostępniono nikomu.} one {Udostępniono # osobie.} few {Udostępniono # osobom.} many {Udostępniono # osobom.} other {Udostępniono # osoby.}}",
+      "button": "Udostępnij"
+    },
+    "window": {
+      "title": "Udostępnij bota „{name}”",
+      "close": "Zamknij",
+      "loading": "Ładowanie…",
+      "access": {
+        "title": "Co pozwala każdy dostęp",
+        "viewer": "Widz:",
+        "viewerWhat": "widzi ustawienia w całości, uruchomienia, wpisy i ich statystyki i może skopiować bota na własne konto bez tokenów i kluczy. Nie naciska niczego, co zmienia bota.",
+        "editor": "Redaktor:",
+        "editorWhat": "widzi to wszystko, zmienia opis, kryteria, źródła, szablony, harmonogram i język, uruchamia bota, prosi o podgląd, wstrzymuje go i wznawia, wycofuje wpisy i decyduje o wpisach czekających na przegląd.",
+        "ownerKeeps": "Tylko Ty dodajesz i usuwasz kanały, ustawiasz tokeny i klucze, udostępniasz, przekazujesz i usuwasz bota. Każde uruchomienie, kto je zaczyna, używa Twoich kluczy i liczy się do Twojego planu.",
+        "settingsWhole": "Gość czyta ustawienia w całości, także klucz, który wpisałeś w adres lub nagłówek zapytania o dane. Podawaj klucz tylko w jego tajnym polu, gdzie nie jest już nigdy pokazywany, i udostępniaj bota tylko tym, którym ufasz."
+      },
+      "invite": {
+        "title": "Zaproś osobę",
+        "emailGoesOut": "E-mail z linkiem trafi na podany adres. Możesz też skopiować link i wysłać go samemu.",
+        "noEmail": "E-maile na razie nie są wysyłane. Po zaproszeniu skopiuj link zaproszenia i wyślij go osobie samemu. Przyjąć je może tylko konto z tym adresem.",
+        "email": "E-mail osoby",
+        "emailError": "Wpisz adres e-mail.",
+        "access": "Dostęp",
+        "viewer": "Widz",
+        "editor": "Redaktor",
+        "send": "Zaproś",
+        "sending": "Zapraszanie…",
+        "madeWithEmail": "Zaproszenie dla {email} utworzone. E-mail z linkiem trafi na ten adres; link możesz też skopiować poniżej.",
+        "madeNoEmail": "Zaproszenie dla {email} utworzone. E-mail nie został wysłany: skopiuj link poniżej i wyślij go osobie samemu."
+      },
+      "copyLink": "Skopiuj link zaproszenia",
+      "copied": "Skopiowano",
+      "linkOf": "Link zaproszenia",
+      "people": {
+        "title": "Osoby z dostępem",
+        "none": "Bot nie jest nikomu udostępniony.",
+        "accessOf": "Dostęp: {who}",
+        "viewer": "Widz",
+        "editor": "Redaktor",
+        "end": "Zakończ dostęp: {who}",
+        "endYes": "Tak, zakończ dostęp: {who}",
+        "endNo": "Zostaw"
+      },
+      "waiting": {
+        "title": "Zaproszenia, które czekają",
+        "none": "Żadne zaproszenie nie czeka na odpowiedź.",
+        "sendYourself": "E-maile nie są wysyłane: wyślij każdy link osobie samemu.",
+        "line": "{email}, jako {access}",
+        "viewer": "widz",
+        "editor": "redaktor",
+        "copyLink": "Skopiuj link zaproszenia",
+        "takeBack": "Wycofaj zaproszenie dla {email}"
+      },
+      "keys": {
+        "title": "Klucze zapytań o dane",
+        "lead": "Klucz jest wysyłany tylko na adresy, dla których go dano. Redaktor może skierować zapytanie na inny adres, a klucz za nim nie pójdzie, dopóki nie podasz go ponownie i nie potwierdzisz nowego adresu.",
+        "forNone": "Jeszcze nie dany dla żadnego adresu.",
+        "givenFor": "Dany dla: {origins}",
+        "unbound": "Zapytania idą też na {origins}, dla których klucz nie jest dany: tam nie jest wysyłany."
+      }
+    },
+    "withMe": {
+      "title": "Udostępnione Tobie",
+      "lead": "Boty, do których inni dali Ci dostęp, i zaproszenia czekające na Twoją odpowiedź.",
+      "invitations": "Zaproszenia do odpowiedzi",
+      "invitation": "{owner} zaprasza Cię do bota „{bot}” jako: {access}.",
+      "answer": "Otwórz zaproszenie",
+      "of": "Od {owner}; Twój dostęp: {access}.",
+      "viewer": "widz",
+      "editor": "redaktor"
+    },
+    "guest": {
+      "libraryTitle": "Strona publiczna",
+      "libraryOwnerOnly": "Strona publiczna bota i przełącznik pokazujący ją w bibliotece botów należą do właściciela. Tagi powyżej należą do ustawień.",
+      "channelsTitle": "Kanały",
+      "channelsOwnerOnly": "Gdzie bot publikuje i jakim tokenem, zmienia tylko jego właściciel.",
+      "channelsNone": "Bot nie ma jeszcze kanału.",
+      "digest": "Osobisty skrót",
+      "modeLive": "publikuje naprawdę",
+      "modeTest": "kanał testowy",
+      "modeOff": "wyłączony",
+      "tokenSet": "token ustawiony",
+      "tokenNone": "brak tokenu",
+      "keysTitle": "Klucze API",
+      "keysOwnerOnly": "Klucze tego bota należą do jego właściciela. Uruchomienia, które zaczynasz, ich używają i liczą się do planu właściciela."
+    },
+    "newer": {
+      "refused": "Nie zapisano: ktoś w międzyczasie zapisał nowsze ustawienia.",
+      "kept": "To, co napisałeś, zostało w formularzu. Obejrzyj nowsze ustawienia, potem wczytaj stronę ponownie i nanieś swoje zmiany na nie.",
+      "look": "Zobacz nowsze ustawienia",
+      "reload": "Wczytaj stronę ponownie",
+      "settings": {
+        "description": "Co zbiera",
+        "topics": "Tematy i zapytania",
+        "exclude": "Pominięte",
+        "tags": "Tagi",
+        "schedule": "Harmonogram",
+        "scheduleValue": "{times} ({zone}); sięga {lookBack} godz. wstecz; do {limit} pozycji",
+        "retention": "Przechowywanie wpisów",
+        "retentionDays": "{days} dni",
+        "retentionOff": "bez końca",
+        "review": "Przegląd przed publikacją",
+        "reviewOn": "włączony",
+        "reviewOff": "wyłączony",
+        "post": "Wpis"
+      }
+    }
   }
 }

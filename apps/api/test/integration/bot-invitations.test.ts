@@ -4,6 +4,8 @@ import {
   API_ERROR_CODE,
   apiErrorSchema,
   botSchema,
+  botSharingSchema,
+  botStandingSchema,
   INVITATIONS_PER_DAY,
   invitedSchema,
   myInvitationListSchema,
@@ -313,5 +315,56 @@ describe('the invitations to a bot, through the API (task 22.3)', () => {
     expect((await call(ANN, 'GET', `/bots/${bot.id}/invitations`)).body).toMatchObject({
       invitations: [{ email: 'bea@example.com' }]
     })
+  })
+
+  it('tells each reader what they are to a bot, whose it is and who saved last, and lists the bots shared with them (task 22.4)', async () => {
+    const bot = await createBot()
+    const { invitation } = await invite(bot, 'bea@example.com', 'editor')
+    await invite(bot, 'cal@example.com', 'viewer')
+    expect((await call(BEA, 'POST', `/invitations/${invitation.id}/accept`)).status).toBe(200)
+    const standing = async (user: SignedInUser): Promise<ReturnType<typeof botStandingSchema.parse>> =>
+      botStandingSchema.parse((await call(user, 'GET', `/bots/${bot.id}/standing`)).body)
+
+    // The owner: the count of guests, and the first version as theirs
+    const owner = await standing(ANN)
+    expect(owner).toMatchObject({ access: 'owner', guests: 1, lastSaved: { by: 'user', mine: true, version: 1 } })
+    expect(JSON.stringify(owner)).not.toContain('ann@example.com')
+
+    // An editor saves: the guest is the author of the newest version, and the owner is told who, by a name or a masked address
+    const saved = await call(BEA, 'PUT', `/bots/${bot.id}`, {
+      version: bot.version,
+      configuration: { ...configuration, description: 'Changed by an editor' }
+    })
+    expect(saved.status).toBe(200)
+    const seen = await standing(ANN)
+    expect(seen.lastSaved).toMatchObject({ by: 'user', mine: false, label: 'b***@e***.com' })
+    expect(await standing(BEA)).toMatchObject({
+      access: 'editor',
+      ownerName: 'a***@e***.com',
+      guests: 0,
+      lastSaved: { mine: true }
+    })
+
+    // A viewer is a guest from their acceptance on, and a stranger has nothing to ask
+    expect((await call(CAL, 'GET', `/bots/${bot.id}/standing`)).status).toBe(404)
+    const cal = await call(CAL, 'GET', '/invitations')
+    const calInvitation = myInvitationListSchema.parse(cal.body).invitations[0]
+    expect((await call(CAL, 'POST', `/invitations/${calInvitation?.id ?? ''}/accept`)).status).toBe(200)
+    expect(await standing(CAL)).toMatchObject({ access: 'viewer', guests: 0 })
+
+    // The list of the bots shared with a user, and the guests of their own
+    const shared = botSharingSchema.parse((await call(BEA, 'GET', '/shared-bots')).body)
+    expect(shared.shared).toMatchObject([{ id: bot.id, name: 'News', access: 'editor', ownerName: 'a***@e***.com' }])
+    expect(shared.guestCounts).toEqual({})
+    expect(botSharingSchema.parse((await call(ANN, 'GET', '/shared-bots')).body)).toEqual({
+      shared: [],
+      guestCounts: { [bot.id]: 2 }
+    })
+    expect((await call(null, 'GET', '/shared-bots')).status).toBe(401)
+
+    // Access that ends leaves the list at once
+    expect((await call(ANN, 'DELETE', `/bots/${bot.id}/guests/${BEA.id}`)).status).toBe(200)
+    expect(botSharingSchema.parse((await call(BEA, 'GET', '/shared-bots')).body).shared).toEqual([])
+    expect((await call(BEA, 'GET', `/bots/${bot.id}/standing`)).status).toBe(404)
   })
 })

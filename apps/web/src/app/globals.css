@@ -325,3 +325,20 @@
     block-size: auto;
   }
 }
+
+/* The settings of a bot as a viewer sees them (task 22.4): fields as plain text, and only the buttons that open or close a part */
+[data-readonly-area] input,
+[data-readonly-area] textarea,
+[data-readonly-area] select {
+  pointer-events: none;
+  border-color: transparent;
+  background: transparent;
+  opacity: 1;
+  box-shadow: none;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+[data-readonly-area] button:not([aria-expanded], [role='checkbox'], [role='switch'], [role='radio']),
+[data-readonly-area] [type='submit'] {
+  display: none;
+}

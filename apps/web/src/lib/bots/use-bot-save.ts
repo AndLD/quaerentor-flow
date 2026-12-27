@@ -3,6 +3,7 @@ import {
   type Bot,
   type BotConfiguration,
   type BotDraft,
+  type SavedBy,
   saveDraftSchema,
   updateBotSchema
 } from '@quaerentor/contracts'
@@ -18,7 +19,16 @@ import { forgetTrySettings } from './use-try-settings'
 export const SAVE_TARGET = { Live: 'live', Draft: 'draft' } as const
 export type SaveTarget = (typeof SAVE_TARGET)[keyof typeof SAVE_TARGET]
 
+/** What another person saved meanwhile, which a refused save shows beside what its author wrote (task 22.4). */
+export interface NewerSettings {
+  /** Who saved the newer settings, and when. */
+  readonly saved: SavedBy | null
+  readonly configuration: BotConfiguration
+}
+
 export interface BotSave {
+  /** The newer settings that made the last save be refused, once they are read; none while the save was not refused for that. */
+  readonly newer: NewerSettings | null
   /** The configuration as it was last read or saved, which the next save goes over. */
   readonly configuration: BotConfiguration
   readonly pending: boolean
@@ -57,20 +67,41 @@ export function useBotSave(
   const [revision, setRevision] = useState<number | undefined>(scope.revision)
   const [saved, setSaved] = useState(false)
   const [savedTo, setSavedTo] = useState<SaveTarget>(SAVE_TARGET.Live)
+  const [newer, setNewer] = useState<NewerSettings | null>(null)
   const editsDraft = scope.view === 'draft'
   const target = useRef<SaveTarget>(editsDraft ? SAVE_TARGET.Draft : SAVE_TARGET.Live)
+
+  // Somebody saved meanwhile: what the page wrote stays in its fields, and the newer settings and who saved them are read to be looked at (task 22.4)
+  const readNewer = async (): Promise<void> => {
+    try {
+      const path = { params: { path: { botId: bot.id } } }
+      const [read, standing] = await Promise.all([
+        api.GET('/bots/{botId}', path),
+        api.GET('/bots/{botId}/standing', path)
+      ])
+      if (read.data !== undefined)
+        setNewer({ saved: standing.data?.lastSaved ?? null, configuration: read.data.configuration })
+    } catch {
+      setNewer(null)
+    }
+  }
+  const refused = (failure: Failure): boolean => {
+    if (failure === API_ERROR_CODE.VersionConflict && target.current === SAVE_TARGET.Live) void readNewer()
+    return onRefused?.(failure) ?? false
+  }
 
   const live = useApiForm({
     schema: updateBotSchema,
     send: (body) => api.PUT('/bots/{botId}', { params: { path: { botId: bot.id } }, body }),
     onSuccess: (_body, answer) => {
       setBase(answer)
+      setNewer(null)
       onSaved(answer.configuration)
       setSaved(true)
       setSavedTo(SAVE_TARGET.Live)
       router.refresh()
     },
-    onRefused: (failure) => onRefused?.(failure) ?? false
+    onRefused: refused
   })
   const draft = useApiForm({
     schema: saveDraftSchema,
@@ -86,11 +117,12 @@ export function useBotSave(
       forgetTrySettings(bot.id)
       router.refresh()
     },
-    onRefused: (failure) => onRefused?.(failure) ?? false
+    onRefused: refused
   })
   const invalid = [...live.invalid, ...draft.invalid]
 
   return {
+    newer,
     configuration,
     pending: live.pending || draft.pending,
     saved,
@@ -109,6 +141,7 @@ export function useBotSave(
       target.current = editsDraft ? SAVE_TARGET.Draft : SAVE_TARGET.Live
     },
     save: (changed) => {
+      setNewer(null)
       if (target.current === SAVE_TARGET.Live) {
         void live.run({ version, configuration: changed })
         return

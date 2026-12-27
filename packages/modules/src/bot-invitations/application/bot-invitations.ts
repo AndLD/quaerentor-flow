@@ -1,4 +1,5 @@
 import {
+  VERSION_AUTHOR,
   botInvitationEmailQueue,
   botInvitationJobId,
   emailSendOptions,
@@ -14,10 +15,17 @@ import {
   type Notifier
 } from '@quaerentor/kernel'
 import { USER_ACCESS } from '../../accounts/index.js'
-import type { BotHolding, GuestAccess } from '../../bot-access/index.js'
+import { BOT_ACCESS, type BotAccess, type BotHolding, type GuestAccess } from '../../bot-access/index.js'
 import type { BotGuests } from '../../bots/index.js'
 import type { InvitationLinks } from './invitation-links.js'
-import type { GuestRow, InvitationStore, InvitationView, InvitedAccount, StoredInvitation } from './invitation-store.js'
+import type {
+  GuestRow,
+  InvitationStore,
+  InvitationView,
+  InvitedAccount,
+  SharedBotRow,
+  StoredInvitation
+} from './invitation-store.js'
 import { maskEmail } from './mask-email.js'
 
 export const BOT_INVITATIONS = Symbol('BotInvitations')
@@ -145,6 +153,65 @@ export class BotInvitations {
     const invitation = await this.store.find(invitationId)
     if (invitation === null || invitation.botId !== botId || !this.ownerSees(invitation, this.clock.now())) return false
     return this.store.remove(invitationId, botId)
+  }
+
+  /**
+   * What a person is to a bot, for the cabinet: the owner's name, the guests (the owner alone is told how many), and who saved the newest version, by a
+   * name or a masked address and never the address. None for a bot that is gone.
+   */
+  async standingOf(
+    userId: string,
+    botId: string,
+    access: BotAccess
+  ): Promise<{
+    readonly access: BotAccess
+    readonly ownerName: string
+    readonly guests: number
+    readonly lastSaved: {
+      readonly by: 'user' | 'admin' | 'service' | 'unknown'
+      readonly label: string | null
+      readonly mine: boolean
+      readonly version: number
+      readonly at: Date
+    } | null
+  } | null> {
+    const row = await this.store.sharingOf(botId)
+    if (row === null) return null
+    const saved = row.lastSaved
+    return {
+      access,
+      ownerName: labelOf({ name: row.ownerName, email: row.ownerEmail }),
+      guests: access === BOT_ACCESS.Owner ? row.guests : 0,
+      lastSaved:
+        saved === null
+          ? null
+          : {
+              by:
+                saved.author === VERSION_AUTHOR.Admin
+                  ? 'admin'
+                  : saved.author === VERSION_AUTHOR.Service
+                    ? 'service'
+                    : saved.userId === null
+                      ? 'unknown'
+                      : 'user',
+              label: saved.userId === null ? null : labelOf(saved),
+              mine: saved.userId === userId,
+              version: saved.version,
+              at: saved.at
+            }
+    }
+  }
+
+  /** The bots shared with a user, with their owners, and how many guests each of the user's own bots has. */
+  async sharingOfUser(userId: string): Promise<{
+    readonly shared: readonly (SharedBotRow & { readonly ownerLabel: string })[]
+    readonly counts: ReadonlyMap<string, number>
+  }> {
+    const [shared, counts] = await Promise.all([this.store.sharedWith(userId), this.store.guestCounts(userId)])
+    return {
+      shared: shared.map((bot) => ({ ...bot, ownerLabel: labelOf({ name: bot.ownerName, email: bot.ownerEmail }) })),
+      counts
+    }
   }
 
   async guestsOf(botId: string): Promise<readonly (GuestRow & { readonly label: string })[]> {

@@ -10,6 +10,7 @@ import {
   type SecretOrigins,
   type SecretValues
 } from '@/lib/bots/items-draft'
+import { useOwnsKeys } from './owns-keys'
 import { SecretValueField } from './secret-value-field'
 import type { PartError } from './use-item-errors'
 
@@ -32,6 +33,7 @@ function SecretInputs({
   onSaved: (status: RequestSecretStatus) => void
 }): JSX.Element {
   const t = useTranslations('Bots.items')
+  const ownsKeys = useOwnsKeys()
   const names = secretNamesOfRequestDraft(request)
   const missing = names.filter((name) => !saved.some((secret) => secret.name === name))
   return (
@@ -41,20 +43,21 @@ function SecretInputs({
           {t('secretNeeded', { names: missing.join(', ') })} {t('secretMissing', { names: missing.join(', ') })}
         </p>
       )}
-      {names.map((name) => (
-        <SecretValueField
-          key={name}
-          botId={botId}
-          name={name}
-          saved={saved.find((secret) => secret.name === name)}
-          origins={origins[name] ?? []}
-          typed={typed[name] ?? ''}
-          onType={(value) => {
-            onType(name, value)
-          }}
-          onSaved={onSaved}
-        />
-      ))}
+      {ownsKeys &&
+        names.map((name) => (
+          <SecretValueField
+            key={name}
+            botId={botId}
+            name={name}
+            saved={saved.find((secret) => secret.name === name)}
+            origins={origins[name] ?? []}
+            typed={typed[name] ?? ''}
+            onType={(value) => {
+              onType(name, value)
+            }}
+            onSaved={onSaved}
+          />
+        ))}
     </>
   )
 }

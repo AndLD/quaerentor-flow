@@ -10,12 +10,15 @@ export function BotList({
   bots,
   used,
   limit,
-  timeZone
+  timeZone,
+  guestCounts = {}
 }: {
   bots: Bots['bots']
   used: number
   limit: Limit
   timeZone: string
+  /** How many guests each bot has, by its id (task 22.4). */
+  guestCounts?: Readonly<Record<string, number>>
 }): JSX.Element {
   const t = useTranslations('Bots')
   return (
@@ -28,7 +31,7 @@ export function BotList({
       ) : (
         <ul className="grid gap-4">
           {bots.map((bot) => (
-            <BotListItem key={bot.id} bot={bot} timeZone={timeZone} />
+            <BotListItem key={bot.id} bot={bot} timeZone={timeZone} guests={guestCounts[bot.id] ?? 0} />
           ))}
         </ul>
       )}
