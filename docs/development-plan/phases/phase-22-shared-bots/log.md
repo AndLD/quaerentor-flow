@@ -10,3 +10,8 @@ Append-only log of what concerns the whole phase (decisions before the start, pa
 - **Branch:** `docs/phase-22-shared-bots`
 - **Decisions / deviations from the plan:** asked by the owner for `0.3.0`: a bot shared to see it or to edit it. Accepted by them with the proposal: channels, tokens and keys stay with the owner; every plan can share, with 1 person on Free, 3 on Plus and 10 on Pro for a bot; a failure is told to the owner, and to an editor who asks for it; another owner, teams and public links are left for later. Read in the code the same day: every read of a bot asks for its user, so the access is one rule in one place; a save of an older version is refused already; and the key in a header of a data request is found by the request's name and not by its address, which is safe with one user and not with an editor (22.2).
 - **Next step:** 22.1 in flow 3, step 4b.
+
+### 2026-12-27 — the phase moves to `0.2.11`
+- **Branch:** `docs/shared-bots-0.2.11`
+- **Decisions / deviations from the plan:** by the owner, from `0.3.0` to `0.2.11` of flow 6, before the payments. The number of guests is a limit of the plans of 13.14, and the choice of who keeps the access on a smaller plan goes to 17.9. The release waits for the emails of 16.7; the building does not.
+- **Next step:** 22.1 and 22.2 in flow 6, step 10h, at the owner's word.

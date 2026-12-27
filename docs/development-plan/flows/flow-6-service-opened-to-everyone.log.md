@@ -3370,3 +3370,18 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Waits for the owner:** the look of I-224 in their own Chrome; step 11 (16.7, a sitting in AWS); then step 12 (the acceptance: 21.17, 16.9); point 4 of the review of I-218
 - **Usage:** this run began at 5-hour 8% and weekly 67% of account 2 (plan Pro); it ended at 2% of a later window and 75%
 - **Next step:** the look at the first scheduled runs on `0.2.10` after 21:09 on 2026-12-27. Then "Continue flow 6" for step 11, or "Run flow 7" for `0.2.11`
+
+### 2026-12-27 14:56 — decision D3: the shared bots are `0.2.11` in this flow, steps 10h and 11b
+- **By the owner, on 2026-12-27:** "Move shared bots from release 0.4.2 to 0.2.11 flow 6." They stood in `0.3.0-dev.2` of flow 3, not in `0.4.2`, which is the development environment and stays
+- **What it holds:** step 10h, phase 22 (22.1 to 22.6, 23 SP), ⏸ until the owner says to start; step 11b, the cut
+- **It does not need the payments:** the number of guests becomes one more limit of the plans that the service has today, which an admin edits (13.14) and may raise for a user. The owner's choice of who keeps the access when a plan shrinks is made with the other such choices in 17.9 (`0.3.0`); until then those who got it first keep it
+- **The cut needs step 11 (16.7):** an invitation goes out by email, and on production the service only logs its emails until the owner's sitting in AWS. The owner of a bot is never told whether an email has an account, so an invitation that does not arrive could not be seen. The building needs nothing of it. If AWS refuses or is late, whether `0.2.11` goes out without the emails is the owner's word
+- **The acceptance** (16.9, step 12) comes after `0.2.11` and is of it too, as with each release that joined this flow
+- **The fixes after the acceptance** that the owner wants before `0.3.0` are then `0.2.12`, not `0.2.11` as the log of flow 4 says of the same day
+- **The map:** rows 45 to 51: 22.1 and 22.2; 22.3; 22.4 and 22.5; 22.6; 11; 11b; 12
+- **Decided by:** owner (the release and its flow), orchestrator (the rest)
+
+### 2026-12-27 15:00 — decision D2: I-227 joins `0.2.11` (step 10h)
+- **By the owner, on 2026-12-27:** the longest sentence that a bot is set up from, 500 characters today, becomes a limit by plan and by user, 500 for every plan for now, and at most 4000 in the forms too
+- **Choice:** one issue of 3 SP, in row 45 beside 22.1 and 22.2; the limit of the guests (22.5, row 47) follows its way through the code. Step 10h has 26 SP
+- **Chosen for the owner to correct:** this limit has no "unlimited", since 4000 is the most; for one user it only raises what the plan gives, as every other limit does · **Decided by:** owner (the limit, its numbers and its release), orchestrator (the rest)
