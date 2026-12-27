@@ -17,7 +17,7 @@ import { USER_ACCESS } from '../../accounts/index.js'
 import type { BotHolding, GuestAccess } from '../../bot-access/index.js'
 import type { BotGuests } from '../../bots/application/bot-guests.js'
 import type { InvitationLinks } from './invitation-links.js'
-import type { GuestRow, InvitationStore, InvitationView, StoredInvitation } from './invitation-store.js'
+import type { GuestRow, InvitationStore, InvitationView, InvitedAccount, StoredInvitation } from './invitation-store.js'
 import { maskEmail } from './mask-email.js'
 
 export const BOT_INVITATIONS = Symbol('BotInvitations')
@@ -85,7 +85,7 @@ export class BotInvitations {
 
   /** Invites an address to a bot: a second invitation to the address takes the place of the first, and its link stops working. */
   async invite(
-    owner: BotHolding,
+    owner: Pick<BotHolding, 'id'>,
     botId: string,
     { email, access }: { readonly email: string; readonly access: GuestAccess }
   ): Promise<InviteRefusal | StoredInvitation> {
@@ -206,30 +206,35 @@ export class BotInvitations {
 
   /** Accepts an invitation: the access is the user's, and the owner is told. Null for anyone but the confirmed account with the address. */
   async accept(userId: string, invitationId: string): Promise<{ botId: string; access: GuestAccess } | null> {
-    const invitation = await this.forAnswer(userId, invitationId)
-    if (invitation === null) return null
+    const answering = await this.forAnswer(userId, invitationId)
+    if (answering === null) return null
+    const { invitation, account } = answering
     if (!(await this.store.accept(invitation, userId, this.clock.now()))) return null
-    await this.tellOwner(invitation, userId, 'accepted')
+    await this.tellOwner(invitation, account, 'accepted')
     return { botId: invitation.botId, access: invitation.access }
   }
 
   /** Declines an invitation, and may refuse the owner's invitations from now on; the owner is told that it was declined, and nothing more. */
   async decline(userId: string, invitationId: string, refuseOwner: boolean): Promise<boolean> {
-    const invitation = await this.forAnswer(userId, invitationId)
-    if (invitation === null || !(await this.store.remove(invitation.id))) return false
+    const answering = await this.forAnswer(userId, invitationId)
+    if (answering === null || !(await this.store.remove(answering.invitation.id))) return false
+    const { invitation, account } = answering
     if (refuseOwner) await this.store.refuseOwner(userId, invitation.invitedBy, this.clock.now())
-    await this.tellOwner(invitation, userId, 'declined')
+    await this.tellOwner(invitation, account, 'declined')
     return true
   }
 
   // The invitation that the user may answer: theirs by the confirmed address, still waiting, of an open bot, and not of an owner they refused
-  private async forAnswer(userId: string, invitationId: string): Promise<InvitationView | null> {
+  private async forAnswer(
+    userId: string,
+    invitationId: string
+  ): Promise<{ invitation: InvitationView; account: InvitedAccount } | null> {
     const invitation = await this.store.find(invitationId)
     if (invitation === null || invitation.botClosed || !this.waits(invitation)) return null
     const account = await this.store.account(userId)
     if (account === null || !this.isFor(invitation, account) || invitation.invitedBy === userId) return null
     if (await this.store.refusesOwner(userId, invitation.invitedBy)) return null
-    return this.running(invitation, this.clock.now())
+    return { invitation: await this.running(invitation, this.clock.now()), account }
   }
 
   // Whether the account is the one the invitation is for: active, with the confirmed address that the owner typed
@@ -267,15 +272,18 @@ export class BotInvitations {
     })
   }
 
-  private async tellOwner(invitation: InvitationView, userId: string, answer: 'accepted' | 'declined'): Promise<void> {
-    const account = await this.store.account(userId)
+  private async tellOwner(
+    invitation: InvitationView,
+    account: InvitedAccount,
+    answer: 'accepted' | 'declined'
+  ): Promise<void> {
     await this.told(invitation.invitedBy, {
       kind: NOTIFICATION_KIND.BotInvitationAnswered,
       params: {
         botId: invitation.botId,
         botName: invitation.botName,
         answer,
-        who: account === null ? '?' : labelOf(account),
+        who: labelOf(account),
         access: invitation.access
       },
       key: `invitation-answer-${invitation.id}`

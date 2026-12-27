@@ -1,6 +1,7 @@
 import {
   GROUP_OF,
   isCarriedByTelegram,
+  isEmailedApart,
   isToldInChat,
   isLockedNotification,
   isNotificationOn,
@@ -124,5 +125,11 @@ describe('Telegram', () => {
     expect(isNotificationOn(reminder, Telegram, { groups: { [NOTIFICATION_GROUP.Account]: false }, events: {} })).toBe(
       false
     )
+  })
+})
+
+describe('the invitation to a bot (task 22.3)', () => {
+  it('is the one kind whose email is its own, never the notification’s, since a notification may hold no link', () => {
+    expect(Object.values(NOTIFICATION_KIND).filter(isEmailedApart)).toEqual([NOTIFICATION_KIND.BotInvitation])
   })
 })

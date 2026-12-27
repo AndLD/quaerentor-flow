@@ -6,6 +6,7 @@ import { BOT_ACCESS, GUEST_ACCESS } from '../../src/bot-access/index.js'
 import { BotInvitations, INVITE_REFUSAL } from '../../src/bot-invitations/application/bot-invitations.js'
 import { InvitationLinks } from '../../src/bot-invitations/application/invitation-links.js'
 import { INVITATION_EMAIL_TEMPLATE, InvitationMails } from '../../src/bot-invitations/application/invitation-mails.js'
+import type { StoredInvitation } from '../../src/bot-invitations/application/invitation-store.js'
 import { InvitationUpkeep } from '../../src/bot-invitations/application/invitation-upkeep.js'
 import { PrismaInvitationStore } from '../../src/bot-invitations/infrastructure/prisma-invitation-store.js'
 import { BotGuests } from '../../src/bots/application/bot-guests.js'
@@ -631,6 +632,65 @@ describe('the invitations to a bot, in the database (task 22.3)', () => {
 
       expect(sent[0]?.text).not.toContain('evil')
       expect(sent[0]?.html).not.toContain('evil')
+    })
+  })
+
+  describe('the edges of the answers', () => {
+    const racing = (override: Record<string, unknown>): BotInvitations =>
+      new BotInvitations(
+        new Proxy(store, { get: (target, name: string) => override[name] ?? (target as never)[name] }),
+        guests,
+        links,
+        notifier,
+        queue,
+        clock,
+        () => emailsGoOut,
+        randomUUID,
+        silent
+      )
+
+    it('opens nothing for an account that is not there, or for an owner whom the person refused', async () => {
+      const id = await invite('bea@example.com')
+      expect(await service.open(randomUUID(), tokenOf(id))).toEqual({ kind: 'not-found' })
+      expect(await service.decline(BEA, id, false)).toBe(true)
+      expect(await database.botInvitationRefusal.count()).toBe(0)
+
+      const again = await invite('bea@example.com')
+      await store.refuseOwner(BEA, ANN, START)
+
+      expect(await service.open(BEA, tokenOf(again))).toEqual({ kind: 'not-found' })
+      expect(await service.accept(BEA, again)).toBeNull()
+    })
+
+    it('loses nothing when an answer is raced by another: the one who is late is told that it is not found', async () => {
+      const id = await invite('bea@example.com')
+
+      expect(await racing({ accept: () => Promise.resolve(false) }).accept(BEA, id)).toBeNull()
+      expect(await racing({ remove: () => Promise.resolve(false) }).decline(BEA, id, true)).toBe(false)
+      expect(await database.botInvitationRefusal.count()).toBe(0)
+      const [waiting] = await store.ofBot(BOT, START)
+      expect(await store.accept({ ...(waiting as StoredInvitation), id: randomUUID() }, BEA, START)).toBe(false)
+      await guests.grant(BOT, CAL, GUEST_ACCESS.Viewer, ANN)
+      expect(await racing({ setGuestAccess: () => Promise.resolve(false) }).changeAccess(BOT, CAL, 'editor')).toBe(
+        false
+      )
+      expect(await service.changeAccess(BOT, CAL, 'viewer')).toBe(true)
+      expect(told).toHaveLength(1)
+    })
+
+    it('names a guest who has neither a name nor an address by a question mark, and tells nobody of a bot that is gone', async () => {
+      const nameless = randomUUID()
+      await addUser(nameless, null, {})
+      await guests.grant(BOT, nameless, GUEST_ACCESS.Viewer, ANN)
+      expect((await service.guestsOf(BOT)).map(({ label }) => label)).toEqual(['?'])
+      await guests.grant(BOT, BEA, GUEST_ACCESS.Viewer, ANN)
+      await database.bot.update({ where: { id: BOT }, data: { deletedAt: START } })
+      told = []
+
+      expect(await service.remove(BOT, nameless)).toBe(true)
+      expect(await service.leave(BOT, BEA)).toBe(true)
+
+      expect(told).toEqual([])
     })
   })
 

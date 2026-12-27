@@ -36,6 +36,22 @@ describe('the links of the invitations to a bot (task 22.3)', () => {
   })
 })
 
+describe('the links, when the key itself fails', () => {
+  it('lets a failure that is not a refusal of the link through, and takes it for nothing only when the link is not the key’s', () => {
+    const broken = new InvitationLinks(
+      {
+        encrypt: () => '',
+        decrypt: () => {
+          throw new Error('the key is gone')
+        }
+      },
+      'https://flow.test'
+    )
+
+    expect(() => broken.read(`${randomUUID()}.sealed`)).toThrow('the key is gone')
+  })
+})
+
 describe('the masked address of an invitation', () => {
   it('hides all of the address but its first letters and the end of its host', () => {
     expect(maskEmail('bea@example.com')).toBe('b***@e***.com')

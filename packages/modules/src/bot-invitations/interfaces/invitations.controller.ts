@@ -14,18 +14,24 @@ import {
   type AcceptedInvitation,
   API_ERROR_CODE,
   declineInvitationSchema,
-  type DeclineInvitation,
   type MyInvitation,
   type MyInvitationList,
-  openInvitationSchema,
-  type OpenInvitation
+  openInvitationSchema
 } from '@quaerentor/contracts'
-import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
-import { ZodValidationPipe } from '../../nest/index.js'
-import { BOT_INVITATIONS, BotInvitations, OPENING, ownerLabelOf } from '../application/bot-invitations.js'
+import { CurrentUser, SignedIn } from '../../accounts/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { BOT_INVITATIONS, type BotInvitations, OPENING, ownerLabelOf } from '../application/bot-invitations.js'
 import type { InvitationView } from '../application/invitation-store.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** The service of the invitations: named so that the metadata of the decorators holds no class to look for. */
+interface Service {
+  readonly mine: BotInvitations['mine']
+  readonly open: BotInvitations['open']
+  readonly accept: BotInvitations['accept']
+  readonly decline: BotInvitations['decline']
+}
 
 /** An id of the path, or 404 for one that cannot be an id. */
 function idOf(value: string): string {
@@ -46,49 +52,54 @@ const answerOf = (invitation: InvitationView): MyInvitation => ({
 @Controller('invitations')
 @UseGuards(SignedIn)
 export class InvitationsController {
-  constructor(@Inject(BOT_INVITATIONS) private readonly invitations: BotInvitations) {}
+  constructor(@Inject(BOT_INVITATIONS) private readonly invitations: Service) {}
 
   @Get()
-  async mine(@CurrentUser() user: User): Promise<MyInvitationList> {
-    return { invitations: (await this.invitations.mine(user.id)).map(answerOf) }
+  mine(@CurrentUser() user: { readonly id: string }): Answer<MyInvitationList> {
+    return this.invitations.mine(user.id).then((waiting) => ({ invitations: waiting.map(answerOf) }))
   }
 
   @Post('open')
   @HttpCode(200)
-  async open(
-    @CurrentUser() user: User,
-    @Body(new ZodValidationPipe(openInvitationSchema)) body: OpenInvitation
-  ): Promise<MyInvitation> {
-    const opening = await this.invitations.open(user.id, body.token)
-    if (opening.kind === OPENING.NotFound) throw new NotFoundException('No such invitation')
-    if (opening.kind === OPENING.OtherAccount) {
-      throw new ForbiddenException({
-        code: API_ERROR_CODE.InvitationOtherAccount,
-        message: 'The invitation is for another account',
-        address: opening.address
-      })
-    }
-    return answerOf(opening.invitation)
+  open(
+    @CurrentUser() user: { readonly id: string },
+    @Body(new ZodValidationPipe(openInvitationSchema)) body: { readonly token: string }
+  ): Answer<MyInvitation> {
+    return this.invitations.open(user.id, body.token).then((opening) => {
+      if (opening.kind === OPENING.NotFound) throw new NotFoundException('No such invitation')
+      if (opening.kind === OPENING.OtherAccount) {
+        throw new ForbiddenException({
+          code: API_ERROR_CODE.InvitationOtherAccount,
+          message: 'The invitation is for another account',
+          address: opening.address
+        })
+      }
+      return answerOf(opening.invitation)
+    })
   }
 
   @Post(':invitationId/accept')
   @HttpCode(200)
-  async accept(@CurrentUser() user: User, @Param('invitationId') invitationId: string): Promise<AcceptedInvitation> {
-    const accepted = await this.invitations.accept(user.id, idOf(invitationId))
-    if (accepted === null) throw new NotFoundException('No such invitation')
-    return accepted
+  accept(
+    @CurrentUser() user: { readonly id: string },
+    @Param('invitationId') invitationId: string
+  ): Answer<AcceptedInvitation> {
+    return this.invitations.accept(user.id, idOf(invitationId)).then((accepted) => {
+      if (accepted === null) throw new NotFoundException('No such invitation')
+      return accepted
+    })
   }
 
   @Post(':invitationId/decline')
   @HttpCode(200)
-  async decline(
-    @CurrentUser() user: User,
+  decline(
+    @CurrentUser() user: { readonly id: string },
     @Param('invitationId') invitationId: string,
-    @Body(new ZodValidationPipe(declineInvitationSchema)) body: DeclineInvitation
-  ): Promise<{ deleted: true }> {
-    if (!(await this.invitations.decline(user.id, idOf(invitationId), body.refuseOwner === true))) {
-      throw new NotFoundException('No such invitation')
-    }
-    return { deleted: true }
+    @Body(new ZodValidationPipe(declineInvitationSchema)) body: { readonly refuseOwner?: boolean }
+  ): Answer<{ deleted: true }> {
+    return this.invitations.decline(user.id, idOf(invitationId), body.refuseOwner === true).then((done) => {
+      if (!done) throw new NotFoundException('No such invitation')
+      return { deleted: true }
+    })
   }
 }
