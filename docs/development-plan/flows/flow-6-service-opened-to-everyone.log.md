@@ -3406,3 +3406,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-27:** the step that was left of 16.7, its code, is of 16.7 and has no place in this flow. All of 16.7 is step 5b of flow 3
 - **Choice:** the row of step 11 is gone, and the cut, 11b, is 10i, right after 10h. The headings of the two entries of 2026-12-24 that named step 11 now say what they are of, since the flow check takes no entry of a step that the flow does not have; their text is as it was. Older entries that say "step 11" or "11b" mean the emails and this cut
 - **Decided by:** owner (the step), orchestrator (the id and the headings)
+
+### 2026-12-27 15:46 — decision D0: 22.2 gets a row of its own, after 22.1
+- **Found** when the owner asked whether the map matches the flow and the plan: 22.2 lets only the owner of a bot give a key and is tested with an editor, and both come with 22.1, which stood in the same row. The check of the map did not see it, since the task's file did not name it
+- **Choice:** 22.2 needs 22.1, 22.3 needs I-228 too, and 22.5 needs I-227 too, each now in the `Needs` of its file; with them the check refused the old row 45. The last two were in the right order already
+- **The map:** row 45 is I-227, I-228 and 22.1; 46 is 22.2; 47 is 22.3; 48 is 22.4 and 22.5; 49 is 22.6; 50 is 10i; 51 is 12
+- **The handoff file:** the brief of a worker names step 10h and the six languages · **Decided by:** owner (the fix), orchestrator (the finding)
