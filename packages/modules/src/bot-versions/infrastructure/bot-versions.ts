@@ -124,6 +124,8 @@ function sourcesChangeOf(before: readonly VersionSource[], now: CurrentSources):
 /** What a change of a bot is, for the version that records it. */
 export interface VersionInput {
   readonly author: VersionAuthor
+  /** The user who made it, kept for a version of `author` user: the owner or an editor of the bot (task 22.1). */
+  readonly authorUserId?: string | undefined
   readonly at: Date
   /** The settings to store, when they were saved; otherwise a copy of the newest ones. */
   readonly configuration?: Prisma.InputJsonValue
@@ -173,6 +175,7 @@ export async function appendVersion(
       configuration: input.configuration ?? (newest.configuration as Prisma.InputJsonValue),
       createdAt: input.at,
       author: input.author,
+      authorUserId: input.author === VERSION_AUTHOR.User ? (input.authorUserId ?? null) : null,
       sources: now.sources,
       changes,
       ...(sourcesChange !== null && { sourcesChange })
@@ -257,13 +260,22 @@ export async function applyUses(
 export async function changeSources(
   database: Pick<Database, '$transaction'>,
   botId: string,
-  input: { readonly author: VersionAuthor; readonly at: Date; readonly uses: UsesChange }
+  input: {
+    readonly author: VersionAuthor
+    readonly authorUserId?: string | undefined
+    readonly at: Date
+    readonly uses: UsesChange
+  }
 ): Promise<WrittenVersion | null> {
   return database.$transaction(async (transaction) => {
     const held = await holdBot(transaction, botId)
     if (held === null || held.deleted) return null
     await applyUses(transaction, botId, input.uses, input.at)
-    return appendVersion(transaction, botId, held, { author: input.author, at: input.at })
+    return appendVersion(transaction, botId, held, {
+      author: input.author,
+      authorUserId: input.authorUserId,
+      at: input.at
+    })
   })
 }
 
@@ -276,7 +288,12 @@ export async function changeSources(
 export async function reconcileSources(
   transaction: Transaction,
   botId: string,
-  input: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
+  input: {
+    readonly author: VersionAuthor
+    readonly authorUserId?: string | undefined
+    readonly at: Date
+    readonly into?: 'first' | 'newest'
+  }
 ): Promise<WrittenVersion | null> {
   const held = await holdBot(transaction, botId)
   if (held === null || held.deleted) return null
@@ -295,7 +312,11 @@ export async function reconcileSources(
     })
     return { version: held.version, changes: [VERSION_CHANGE.Sources] }
   }
-  return appendVersion(transaction, botId, held, { author: input.author, at: input.at })
+  return appendVersion(transaction, botId, held, {
+    author: input.author,
+    authorUserId: input.authorUserId,
+    at: input.at
+  })
 }
 
 /** Whether every version of a bot after `version`, up to its newest, was made by the service by itself: a save over `version` still holds. */

@@ -1,5 +1,6 @@
 import { NETWORK, type PublishReview, type ReviewPreview } from '@quaerentor/contracts'
 import { type Clock, failed, type PostBlock, type Result, REVIEW_STATE, STAGE, succeeded } from '@quaerentor/kernel'
+import { actorOf } from '../../bot-access/index.js'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import type { ReviewEdit, Runs, StoredRun } from '../../runs/index.js'
 import type { PostMedia, WrittenPost, Writings } from '../../writing/index.js'
@@ -60,7 +61,7 @@ export class PostReviews {
     const decided = await this.runs.decideReview(runId, {
       outcome: 'publish',
       at: this.clock.now(),
-      by: owner.id,
+      by: actorOf(owner),
       edited: left.length > 0,
       edits: left
     })
@@ -105,7 +106,11 @@ export class PostReviews {
   async discard(owner: BotOwner, botId: string, runId: string): Promise<Result<StoredRun, ReviewFailure>> {
     const run = await this.waiting(owner, botId, runId)
     if (!run.ok) return run
-    const decided = await this.runs.decideReview(runId, { outcome: 'discard', at: this.clock.now(), by: owner.id })
+    const decided = await this.runs.decideReview(runId, {
+      outcome: 'discard',
+      at: this.clock.now(),
+      by: actorOf(owner)
+    })
     return decided === null ? failed({ kind: REVIEW_FAILURE.Decided }) : succeeded(decided)
   }
 

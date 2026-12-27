@@ -42,11 +42,13 @@ import {
 } from '@quaerentor/contracts'
 import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { BOT_NEED } from '../../bot-access/index.js'
 import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { BotHolder, BotNeeds } from '../../bot-access/index.js'
 import { LIMIT } from '../../plans/index.js'
 import { BOT_COPIES, type BotCopies } from '../application/bot-copies.js'
-import { BOTS, type Bots } from '../application/bots.js'
+import { BOTS, type BotOwner, type Bots } from '../application/bots.js'
 import { CHANNEL_REFUSAL } from '../application/channel-check.js'
 import {
   type ConnectFailure,
@@ -177,7 +179,13 @@ function connectRefusal(failure: ConnectFailure): Error {
     })
   }
   if (typeof failure === 'object') return new ForbiddenException(LIMIT_REFUSAL[failure.limit])
-  if (failure === BOT_FAILURE.InsecureFeed || failure === BOT_FAILURE.StaleVersion) return botRefusal(failure)
+  if (
+    failure === BOT_FAILURE.InsecureFeed ||
+    failure === BOT_FAILURE.StaleVersion ||
+    failure === BOT_FAILURE.ChannelsOwnerOnly
+  ) {
+    return botRefusal(failure)
+  }
   if (failure === BOT_FAILURE.NoDraft || failure === BOT_FAILURE.DraftStale || failure === BOT_FAILURE.DraftBehind) {
     return botRefusal(failure)
   }
@@ -195,6 +203,12 @@ export function botRefusal(error: BotFailure | LimitBreach): Error {
     return new ConflictException({
       code: API_ERROR_CODE.DraftStale,
       message: 'The draft was saved, published or discarded meanwhile; read it again'
+    })
+  }
+  if (error === BOT_FAILURE.ChannelsOwnerOnly) {
+    return new ForbiddenException({
+      code: API_ERROR_CODE.BotChannelsOwnerOnly,
+      message: 'Only the owner of the bot changes where it posts'
     })
   }
   if (error === BOT_FAILURE.DraftBehind) {
@@ -243,48 +257,55 @@ export class BotsController {
   }
 
   @Get(':botId')
-  read(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.read(user, botId).then((result) => this.botOf(result))
+  @BotNeeds(BOT_NEED.View)
+  read(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<Bot> {
+    return this.bots.read(owner, botId).then((result) => this.botOf(result))
   }
 
   @Put(':botId')
+  @BotNeeds(BOT_NEED.Edit)
   update(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(updateBotSchema)) body: UpdateBot
   ): Answer<Bot> {
-    return this.bots.update(user, botId, body).then((result) => this.botOf(result))
+    return this.bots.update(owner, botId, body).then((result) => this.botOf(result))
   }
 
   @Patch(':botId')
+  @BotNeeds(BOT_NEED.Edit)
   rename(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(botNameSchema)) body: BotName
   ): Answer<Bot> {
-    return this.bots.rename(user, botId, body.name).then((result) => this.botOf(result))
+    return this.bots.rename(owner, botId, body.name).then((result) => this.botOf(result))
   }
 
   @Post(':botId/duplicate')
+  @BotNeeds(BOT_NEED.View)
   @HttpCode(200)
   duplicate(
-    @CurrentUser() user: User,
+    @BotHolder() holder: BotOwner,
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(botNameSchema)) body: BotName
+    @Body(new ZodValidationPipe(botNameSchema)) body: BotName,
+    @CurrentUser() user: User = holder as User
   ): Answer<Bot> {
-    return this.bots.duplicate(user, botId, body.name).then(async (result) => {
+    // The copy is the user's own bot, by their plan, whether the bot is theirs or one they are a guest of (task 22.1)
+    return this.bots.duplicate(holder, botId, body.name, user).then(async (result) => {
       if (result.ok) {
         await this.copies.copy(botId, result.value.id)
         // The sites that the duplicate took are in its first version, not a change of its own (I-207)
-        await this.bots.recordSources(result.value.id, VERSION_AUTHOR.User, { into: 'first' })
+        await this.bots.recordSources(result.value.id, VERSION_AUTHOR.User, { into: 'first', authorUserId: user.id })
       }
       return this.botOf(result)
     })
   }
 
   @Delete(':botId')
-  delete(@CurrentUser() user: User, @Param('botId') botId: string): Answer<{ deleted: true }> {
-    return this.bots.delete(user, botId).then(async (result) => {
+  @BotNeeds(BOT_NEED.Owner)
+  delete(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<{ deleted: true }> {
+    return this.bots.delete(owner, botId).then(async (result) => {
       if (!result.ok) throw new NotFoundException('No such bot')
       // The pictures of its public profile go with it (task 25.2)
       await this.images.discardOf(botId)
@@ -293,46 +314,51 @@ export class BotsController {
   }
 
   @Post(':botId/pause')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
-  pause(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.pause(user, botId).then((result) => this.botOf(result))
+  pause(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<Bot> {
+    return this.bots.pause(owner, botId).then((result) => this.botOf(result))
   }
 
   @Post(':botId/resume')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
-  resume(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.resume(user, botId).then((result) => this.botOf(result))
+  resume(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<Bot> {
+    return this.bots.resume(owner, botId).then((result) => this.botOf(result))
   }
 
   @Post(':botId/destinations')
+  @BotNeeds(BOT_NEED.Owner)
   @HttpCode(200)
   addDestination(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(addDestinationSchema)) body: AddDestination
   ): Answer<Bot> {
-    return this.tokens.connect(user, botId, body).then((result) => {
+    return this.tokens.connect(owner, botId, body).then((result) => {
       if (!result.ok) throw connectRefusal(result.error)
       return answerOf(result.value, this.bots.nextRunOf(result.value))
     })
   }
 
   @Get(':botId/request-secrets')
-  listRequestSecrets(@CurrentUser() user: User, @Param('botId') botId: string): Answer<RequestSecretList> {
-    return this.secrets.list(user, botId).then((result) => {
+  @BotNeeds(BOT_NEED.Owner)
+  listRequestSecrets(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<RequestSecretList> {
+    return this.secrets.list(owner, botId).then((result) => {
       if (!result.ok) throw tokenRefusal(result.error)
       return { secrets: result.value.map(secretAnswerOf) }
     })
   }
 
   @Put(':botId/request-secrets/:name')
+  @BotNeeds(BOT_NEED.Owner)
   setRequestSecret(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Param('name', new ZodValidationPipe(requestSecretNameSchema)) name: string,
     @Body(new ZodValidationPipe(requestSecretSchema)) { value }: RequestSecret
   ): Answer<RequestSecretStatus> {
-    return this.secrets.save(user, botId, name, value).then((result) => {
+    return this.secrets.save(owner, botId, name, value).then((result) => {
       if (!result.ok) {
         if (result.error === REQUEST_SECRET_FAILURE.Limit) {
           throw new ConflictException({
@@ -347,12 +373,13 @@ export class BotsController {
   }
 
   @Delete(':botId/request-secrets/:name')
+  @BotNeeds(BOT_NEED.Owner)
   deleteRequestSecret(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Param('name', new ZodValidationPipe(requestSecretNameSchema)) name: string
   ): Answer<{ deleted: true }> {
-    return this.secrets.remove(user, botId, name).then((result) => {
+    return this.secrets.remove(owner, botId, name).then((result) => {
       if (result.ok) return { deleted: true as const }
       if (result.error === TOKEN_FAILURE.NotFound) throw tokenRefusal(result.error)
       // The names of the places are the ids of the settings; no value is in them
@@ -365,25 +392,27 @@ export class BotsController {
   }
 
   @Put(':botId/destinations/:destinationId/token')
+  @BotNeeds(BOT_NEED.Owner)
   setToken(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Param('destinationId') destinationId: string,
     @Body(new ZodValidationPipe(destinationTokenSchema)) body: DestinationToken
   ): Answer<DestinationTokenStatus> {
-    return this.tokens.save(user, botId, destinationId, body.token).then((result) => {
+    return this.tokens.save(owner, botId, destinationId, body.token).then((result) => {
       if (!result.ok) throw tokenRefusal(result.error)
       return tokenAnswerOf(result.value)
     })
   }
 
   @Delete(':botId/destinations/:destinationId/token')
+  @BotNeeds(BOT_NEED.Owner)
   deleteToken(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Param('destinationId') destinationId: string
   ): Answer<{ deleted: true }> {
-    return this.tokens.delete(user, botId, destinationId).then((result) => {
+    return this.tokens.delete(owner, botId, destinationId).then((result) => {
       if (!result.ok) throw tokenRefusal(result.error)
       return { deleted: true as const }
     })

@@ -1,3 +1,4 @@
+import { BOT_NEED, BotHolder, BotNeeds, type BotHolding } from '../../bot-access/index.js'
 import {
   Body,
   ConflictException,
@@ -111,42 +112,46 @@ export class TestModeController {
   ) {}
 
   @Get('bots/:botId/runs/:runId/test-post')
+  @BotNeeds(BOT_NEED.Edit)
   postStatus(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('runId') runId: string
   ): Answer<TestPostStatus> {
-    return this.posts.status(user, botId, runId).then((result) => {
+    return this.posts.status(owner, botId, runId).then((result) => {
       if (!result.ok) throw postRefusal(result.error)
       return result.value
     })
   }
 
   @Post('bots/:botId/runs/:runId/test-post')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   send(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('runId') runId: string
   ): Answer<{ queued: true }> {
-    return this.posts.send(user, botId, runId).then((result) => {
+    return this.posts.send(owner, botId, runId).then((result) => {
       if (!result.ok) throw postRefusal(result.error)
       return { queued: true as const }
     })
   }
 
   @Get('bots/:botId/test-refusal')
-  refusalOfBot(@CurrentUser() user: User, @Param('botId') botId: string): Answer<TestRefusalAnswer> {
-    return this.mode.refusalOfBot(user, botId).then((result) => {
+  @BotNeeds(BOT_NEED.Edit)
+  refusalOfBot(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<TestRefusalAnswer> {
+    return this.mode.refusalOfBot(owner, botId).then((result) => {
       if (!result.ok) throw new NotFoundException('No such bot')
       return result.value
     })
   }
 
   @Post('bots/:botId/test-refusal/report')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
-  report(@CurrentUser() user: User, @Param('botId') botId: string): Answer<TestRefusalAnswer> {
-    return this.mode.report(user, botId).then((result) => {
+  report(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<TestRefusalAnswer> {
+    return this.mode.report(owner, botId).then((result) => {
       if (!result.ok) throw new NotFoundException('No such bot')
       return result.value
     })
@@ -181,15 +186,16 @@ export class TestModeController {
   }
 
   @Post('bots/:botId/runs/test')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   start(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(startTestRunSchema)) body: StartTestRun,
     @Req() request: AddressedRequest
   ): Answer<Run> {
     return this.mode
-      .start(user, botId, body.timeZone, addressOf(request, this.proxies), body.wider, body.settings)
+      .start(owner, botId, body.timeZone, addressOf(request, this.proxies), body.wider, body.settings)
       .then((result) => {
         if (!result.ok) throw refusal(result.error)
         return runAnswerOf(result.value)

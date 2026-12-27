@@ -16,7 +16,8 @@ import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from
 import { BOT_LANGUAGE, type BotLanguage, isOfferedLanguage, type Limit } from '@quaerentor/contracts'
 import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
-import { FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
+import { actorOf, BOT_ACCESS, type BotActing } from '../../bot-access/index.js'
+import { channelsChanged, FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
 import type { UsesChange } from '../../bot-versions/index.js'
 import type { BotRetention } from './bot-retention.js'
 import type { BotRepository } from './bot-repository.js'
@@ -31,8 +32,11 @@ const offeredOrEnglish = (language: BotLanguage): BotLanguage =>
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-/** The owner of a request: the signed-in user. */
-export interface BotOwner extends OwnerDefaults {
+/**
+ * The owner of a request: the signed-in user, or, when a guest of the bot asks, the owner of the bot with the guest in `by` (task 22.1): what they start is
+ * the owner's, by the owner's plan and keys, and the version or the run they make names the guest.
+ */
+export interface BotOwner extends OwnerDefaults, BotActing {
   readonly id: string
 }
 
@@ -184,21 +188,27 @@ export class Bots {
     return succeeded(bot)
   }
 
-  /** A copy of a bot of the user under a new name: the same configuration, and none of its tokens, runs or posts; refused as a new bot is. */
+  /**
+   * A copy of a user's bot under a new name, for `copier`: the owner themselves, or a guest who may see the bot (task 22.1). The same configuration, and none
+   * of the tokens, keys, runs or posts; a bot of the copier's own, refused as a new bot is, by the copier's plan.
+   */
   async duplicate(
     owner: BotOwner,
     botId: string,
-    name: string
+    name: string,
+    copier: BotOwner = owner
   ): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound | LimitBreach>> {
     const source = await this.read(owner, botId)
     if (!source.ok) return source
     // The copy has what its source has, an address over HTTP saved before the rule too
-    return this.add(owner, { name, configuration: source.value.configuration })
+    return this.add(copier, { name, configuration: source.value.configuration })
   }
 
   /** Changes the name of a bot of the user; a new name is a version of its own, with the settings it had (I-202). */
   async rename(owner: BotOwner, botId: string, name: string): Promise<Result<StoredBot, typeof BOT_FAILURE.NotFound>> {
-    const bot = UUID.test(botId) ? await this.repository.rename(owner.id, botId, name, this.clock.now()) : null
+    const bot = UUID.test(botId)
+      ? await this.repository.rename(owner.id, botId, name, this.clock.now(), actorOf(owner))
+      : null
     return bot === null ? failed(BOT_FAILURE.NotFound) : succeeded(bot)
   }
 
@@ -212,7 +222,7 @@ export class Bots {
    * that only the service's own versions have passed holds (I-202): the sources that the runs found never stand in the user's way.
    */
   async update(
-    owner: Pick<BotOwner, 'id'>,
+    owner: Pick<BotOwner, 'id' | 'by' | 'botAccess'>,
     botId: string,
     request: UpdateBot,
     options: {
@@ -232,12 +242,20 @@ export class Bots {
     if (insecureFeedsOf(request.configuration.sources).some((address) => !kept.has(address))) {
       return failed(BOT_FAILURE.InsecureFeed)
     }
+    // An editor changes what is posted, not where (task 22.1)
+    if (
+      (owner.botAccess ?? BOT_ACCESS.Owner) !== BOT_ACCESS.Owner &&
+      channelsChanged(current.configuration, request.configuration)
+    ) {
+      return failed(BOT_FAILURE.ChannelsOwnerOnly)
+    }
     const limit = breachedLimit(request.configuration, await this.limits.limitsOf(owner.id), current.configuration)
     if (limit !== null) return failed({ limit })
     const saved = await this.repository.saveVersion(owner.id, botId, {
       ...request,
       at: this.clock.now(),
       author: options.author ?? VERSION_AUTHOR.User,
+      authorUserId: actorOf(owner),
       draftRevision: options.draftRevision,
       uses: options.uses
     })
@@ -319,7 +337,7 @@ export class Bots {
   recordSources(
     botId: string,
     author: VersionAuthor,
-    options: { readonly into: 'first' | 'newest' }
+    options: { readonly into: 'first' | 'newest'; readonly authorUserId?: string }
   ): Promise<boolean> {
     return UUID.test(botId)
       ? this.repository.recordSources(botId, { author, at: this.clock.now(), ...options })
@@ -331,9 +349,9 @@ export class Bots {
    * every change of the sources is one version, by the one who made it (the user, or the service for the sites that one run found). False for a bot that
    * is gone, or when the change changes no source.
    */
-  changeSources(botId: string, author: VersionAuthor, uses: UsesChange): Promise<boolean> {
+  changeSources(botId: string, author: VersionAuthor, uses: UsesChange, authorUserId?: string): Promise<boolean> {
     return UUID.test(botId)
-      ? this.repository.changeSources(botId, { author, at: this.clock.now(), uses })
+      ? this.repository.changeSources(botId, { author, authorUserId, at: this.clock.now(), uses })
       : Promise.resolve(false)
   }
 

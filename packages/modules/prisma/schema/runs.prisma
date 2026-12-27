@@ -5,11 +5,14 @@ model Run {
   bot           Bot             @relation(fields: [botId], references: [id], onDelete: Restrict)
   /// The bot's user, whose runs of the rolling 24 hours the limit counts
   userId        String          @map("user_id") @db.Uuid
-  user          User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  user          User            @relation("RunUser", fields: [userId], references: [id], onDelete: Restrict)
   /// The version of the bot's configuration the run took at its start (record 0002, rule 4)
   botVersion    Int             @map("bot_version")
   /// scheduled, manual, preview, test or channel_test
   trigger       String
+  /// The user who started a manual run, a preview, a test run or a channel test: the owner or an editor of the bot (task 22.1); none for a scheduled run, one of an admin, or when the account is gone
+  startedBy     String?         @map("started_by") @db.Uuid
+  startedByUser User?           @relation("RunStartedBy", fields: [startedBy], references: [id], onDelete: SetNull)
   /// Whether an admin asked for the run in the admin area (I-131)
   byAdmin       Boolean         @default(false) @map("by_admin")
   /// A test run that searches the web too, on the service's key of Tavily
@@ -36,6 +39,7 @@ model Run {
 
   @@index([userId, createdAt])
   @@index([botId, createdAt])
+  @@index([startedBy])
   @@map("runs")
 }
 

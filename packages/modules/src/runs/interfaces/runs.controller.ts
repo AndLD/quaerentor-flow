@@ -1,3 +1,4 @@
+import { BOT_NEED, BotHolder, BotNeeds, type BotHolding } from '../../bot-access/index.js'
 import {
   Body,
   ConflictException,
@@ -20,7 +21,7 @@ import {
   type TrySettingsChoice
 } from '@quaerentor/contracts'
 import { REVIEW_STATE } from '@quaerentor/kernel'
-import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { SignedIn } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { RUNS, type Runs } from '../application/runs.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
@@ -125,14 +126,15 @@ export class ChannelTestController {
   constructor(@Inject(RUNS) private readonly runs: Runs) {}
 
   @Post()
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   send(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('destinationId') destinationId: string,
     @Body(new ZodValidationPipe(trySettingsChoiceSchema)) { settings }: TrySettingsChoice
   ): Answer<Run> {
-    return this.runs.testChannel(user, botId, destinationId, settings).then((result) => {
+    return this.runs.testChannel(owner, botId, destinationId, settings).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })
@@ -146,30 +148,33 @@ export class RunsController {
   constructor(@Inject(RUNS) private readonly runs: Runs) {}
 
   @Post()
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
-  start(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Run> {
-    return this.runs.runNow(user, botId).then((result) => {
+  start(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<Run> {
+    return this.runs.runNow(owner, botId).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })
   }
 
   @Post('preview')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   preview(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(trySettingsChoiceSchema)) { settings }: TrySettingsChoice
   ): Answer<Run> {
-    return this.runs.preview(user, botId, settings).then((result) => {
+    return this.runs.preview(owner, botId, settings).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })
   }
 
   @Get()
-  list(@CurrentUser() user: User, @Param('botId') botId: string): Answer<RunList> {
-    return this.runs.list(user, botId).then((result) => {
+  @BotNeeds(BOT_NEED.View)
+  list(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<RunList> {
+    return this.runs.list(owner, botId).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return { runs: result.value.map(runAnswerOf) }
     })

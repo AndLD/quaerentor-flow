@@ -46,6 +46,7 @@ import {
 import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, rethrowAccountError, SignedIn, type User } from '../../accounts/index.js'
 import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
+import { BOT_NEED, BotNeeds } from '../../bot-access/index.js'
 import { botRefusal } from '../../bots/index.js'
 import { LIMIT_KIND, LimitedByAddress } from '../../http/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
@@ -126,6 +127,7 @@ function slotOf(slot: string): BotImageSlot {
  */
 @Controller('bots')
 @UseGuards(SignedIn)
+@BotNeeds(BOT_NEED.Owner)
 export class BotProfileController {
   constructor(
     @Inject(BOTS_LIBRARY) private readonly library: BotsLibrary,
@@ -205,6 +207,7 @@ export class BotProfileController {
 
 /** The bots library as everyone reads it, open to everyone and never cached, so that a block of an admin works at once (the routes `getPublicBot` and `getPublicBotRuns`). How often one address asks is limited (I-198): a bot's page is an opening of a page, its runs are a request. */
 @Controller('bots-library/bots')
+@BotNeeds(BOT_NEED.Library)
 export class PublicBotsController {
   constructor(@Inject(BOTS_LIBRARY) private readonly library: BotsLibrary) {}
 
@@ -293,6 +296,7 @@ function likeOf<T>(result: Result<T, LikeFailure>): T {
  */
 @Controller('bots-library')
 @UseGuards(SignedIn)
+@BotNeeds(BOT_NEED.Library)
 export class BotLikesController {
   constructor(@Inject(LIBRARY_LIKES) private readonly likes: LibraryLikes) {}
 
@@ -325,6 +329,7 @@ export class BotLikesController {
  */
 @Controller('bots-library/bots')
 @UseGuards(SignedIn)
+@BotNeeds(BOT_NEED.Library)
 export class CopyBotController {
   constructor(@Inject(BOT_COPIER) private readonly copier: BotCopier) {}
 

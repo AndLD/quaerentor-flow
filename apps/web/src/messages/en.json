@@ -1112,6 +1112,8 @@
     "previewInProgress": "A preview of this bot is still being written. Wait for it to end.",
     "botOwnerBlocked": "The bot’s user is blocked, so none of their bots runs.",
     "botOwnerDeleting": "The bot’s account is being deleted, so none of its bots runs.",
+    "botAccessMissing": "Your access to this bot does not allow this. Ask its owner.",
+    "botChannelsOwnerOnly": "Only the owner of the bot may change where it posts: its channels, their addresses and their modes.",
     "botLimit": "Your plan allows no more bots.",
     "topicLimit": "Your plan allows fewer topics in a bot.",
     "fixedItemLimit": "Your plan allows fewer fixed items in a bot.",

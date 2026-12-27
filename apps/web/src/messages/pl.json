@@ -1112,6 +1112,8 @@
     "previewInProgress": "Podgląd tego bota jest jeszcze pisany. Poczekaj, aż się zakończy.",
     "botOwnerBlocked": "Użytkownik tego bota jest zablokowany, więc żaden z jego botów się nie uruchamia.",
     "botOwnerDeleting": "Konto tego bota jest usuwane, więc żaden z jego botów się nie uruchamia.",
+    "botAccessMissing": "Twój dostęp do tego bota na to nie pozwala. Poproś jego właściciela.",
+    "botChannelsOwnerOnly": "Tylko właściciel bota może zmieniać, gdzie publikuje: jego kanały, ich adresy i tryby.",
     "botLimit": "Twój plan nie pozwala na więcej botów.",
     "topicLimit": "Twój plan pozwala na mniej tematów w bocie.",
     "fixedItemLimit": "Twój plan pozwala na mniej stałych pozycji w bocie.",
