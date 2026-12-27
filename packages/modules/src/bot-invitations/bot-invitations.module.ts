@@ -85,7 +85,7 @@ const linksProvider = {
     },
     InvitationMailsConsumer
   ],
-  exports: [GUEST_ROOM]
+  exports: [GUEST_ROOM, BOT_INVITATIONS]
 })
 export class BotInvitationsModule {}
 

@@ -34,6 +34,7 @@ export const AUDIT_ACTION = {
   BotPause: 'bot.pause',
   BotResume: 'bot.resume',
   BotRun: 'bot.run',
+  BotGuestEnd: 'bot.guest_end',
   RunClear: 'run.clear',
   PostTakeDown: 'post.take_down',
   PostResend: 'post.resend',

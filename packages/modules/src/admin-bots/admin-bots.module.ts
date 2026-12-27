@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import { AUDIT_LOG, AccessModule, type AuditLog } from '../access/index.js'
 import { AccountsModule } from '../accounts/index.js'
+import { BOT_INVITATIONS, type BotInvitations, BotInvitationsModule } from '../bot-invitations/index.js'
 import { BOT_HISTORY, type BotHistory, BOTS, type Bots, BotsModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import type { Clock, JobQueue } from '@quaerentor/kernel'
@@ -23,6 +24,9 @@ import { ADMIN_POSTS, AdminPosts } from './application/admin-posts.js'
 import { RunClearing } from './application/run-clearing.js'
 import { PrismaAdminPostStore } from './infrastructure/prisma-admin-post-store.js'
 import { PrismaBotAdminStore } from './infrastructure/prisma-bot-admin-store.js'
+import { ADMIN_GUESTS, AdminGuests } from './application/admin-guests.js'
+import { PrismaAdminGuestStore } from './infrastructure/prisma-admin-guest-store.js'
+import { AdminGuestsController } from './interfaces/admin-guests.controller.js'
 import { AdminBotsController } from './interfaces/admin-bots.controller.js'
 import { AdminPostsController } from './interfaces/admin-posts.controller.js'
 
@@ -31,8 +35,8 @@ import { AdminPostsController } from './interfaces/admin-posts.controller.js'
  * and a post's take-down, resend and statistics.
  */
 @Module({
-  imports: [AccessModule, AccountsModule, BotsModule, PublishingModule, RunsModule],
-  controllers: [AdminBotsController, AdminPostsController],
+  imports: [AccessModule, AccountsModule, BotsModule, BotInvitationsModule, PublishingModule, RunsModule],
+  controllers: [AdminBotsController, AdminPostsController, AdminGuestsController],
   providers: [
     {
       provide: BOT_ADMIN,
@@ -58,6 +62,12 @@ import { AdminPostsController } from './interfaces/admin-posts.controller.js'
       provide: ADMIN_BOT_HISTORY,
       useFactory: (history: BotHistory, log: AuditLog) => new AdminBotHistory(history, log),
       inject: [BOT_HISTORY, AUDIT_LOG]
+    },
+    {
+      provide: ADMIN_GUESTS,
+      useFactory: (database: Database, invitations: BotInvitations) =>
+        new AdminGuests(new PrismaAdminGuestStore(database), (botId, userId) => invitations.remove(botId, userId)),
+      inject: [DATABASE, BOT_INVITATIONS]
     },
     {
       provide: ADMIN_POSTS,

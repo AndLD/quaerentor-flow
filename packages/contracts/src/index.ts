@@ -1240,6 +1240,18 @@ export {
 } from './bots-library/library-list.js'
 
 export {
+  adminGuestEndedSchema,
+  adminGuestListSchema,
+  adminGuestSchema,
+  adminSharedBotListSchema,
+  adminSharedBotSchema,
+  type AdminGuest,
+  type AdminGuestEnded,
+  type AdminGuestList,
+  type AdminSharedBot,
+  type AdminSharedBotList
+} from './admin/guests.js'
+export {
   chooseSharedBotNoticeSchema,
   sharedBotNoticeSchema,
   sharedBotNoticesSchema,

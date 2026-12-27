@@ -261,6 +261,7 @@ import {
   unsubscribeSchema
 } from './notifications/emails.js'
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
+import { adminGuestEndedSchema, adminGuestListSchema, adminSharedBotListSchema } from './admin/guests.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
 import {
   chooseSharedBotNoticeSchema,
@@ -962,6 +963,30 @@ export const API_ROUTES = {
       'Switches a group, or one event of it, on or off for the website or for the email, and answers with the settings; a group clears the choices of its events; 422 notification_locked for an event that cannot be switched off, or a group of them alone',
     body: chooseNotificationSchema,
     response: notificationSettingsSchema
+  },
+  listAdminBotGuests: {
+    method: 'get',
+    path: '/admin/bots/{botId}/guests',
+    operationId: 'listAdminBotGuests',
+    summary:
+      'The guests of a bot, by name and address, with the access of each and whether it rests; bots.view (task 22.5)',
+    response: adminGuestListSchema
+  },
+  endAdminBotGuest: {
+    method: 'delete',
+    path: '/admin/bots/{botId}/guests/{userId}',
+    operationId: 'endAdminBotGuest',
+    summary:
+      'Ends the access of a guest of a bot, and tells the guest, as the owner would; bots.manage, audited; 404 for a user who is no guest of the bot (task 22.5)',
+    response: adminGuestEndedSchema
+  },
+  listAdminSharedBots: {
+    method: 'get',
+    path: '/admin/users/{userId}/shared-bots',
+    operationId: 'listAdminSharedBots',
+    summary:
+      'The bots that other users shared with the user, with the access and whether it rests; users.view (task 22.5)',
+    response: adminSharedBotListSchema
   },
   getSharedBotNotices: {
     method: 'get',
