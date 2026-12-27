@@ -112,7 +112,8 @@ const usage: Usage = {
     runsPer24Hours: 2,
     fixedItemsPerBot: 0,
     retentionDays: 14,
-    dataRequestTestsPerDay: 20
+    dataRequestTestsPerDay: 20,
+    sentenceLength: 500
   },
   botsUsed: 1,
   runsUsed: 0,

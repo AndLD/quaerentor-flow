@@ -77,7 +77,8 @@ describe("the API's users of the admin area", () => {
     runsPer24Hours: null,
     fixedItemsPerBot: null,
     retentionDays: null,
-    dataRequestTestsPerDay: null
+    dataRequestTestsPerDay: null,
+    sentenceLength: null
   }
   const search = async (as: SignedInUser, body: unknown): ReturnType<typeof call> =>
     call(as, 'POST', '/admin/users/search', body)

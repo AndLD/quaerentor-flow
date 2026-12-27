@@ -126,6 +126,8 @@ export const API_ERROR_CODE = {
   DataRequestTestLimit: 'data_request_test_limit',
   /** A bot whose retention period is longer than the user's plan allows. */
   RetentionLimit: 'retention_limit',
+  /** A sentence to set a bot up from that is longer than the user's plan allows (I-227). */
+  SentenceLimit: 'sentence_limit',
   /** The test mode: the user has not said where they live. */
   TestResidenceNeeded: 'test_residence_needed',
   /** No test run in the European Economic Area, Switzerland or the United Kingdom (record 0013). */

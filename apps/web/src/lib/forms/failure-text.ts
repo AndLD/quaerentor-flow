@@ -80,6 +80,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.TopicLimit]: 'topicLimit',
   [API_ERROR_CODE.FixedItemLimit]: 'fixedItemLimit',
   [API_ERROR_CODE.RetentionLimit]: 'retentionLimit',
+  [API_ERROR_CODE.SentenceLimit]: 'sentenceLimit',
   [API_ERROR_CODE.RunInProgress]: 'runInProgress',
   [API_ERROR_CODE.PreviewInProgress]: 'previewInProgress',
   [API_ERROR_CODE.ChannelOff]: 'channelOff',

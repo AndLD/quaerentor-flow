@@ -199,6 +199,8 @@
     "runsHint": "Uruchomienia według harmonogramu, uruchomienia, które rozpoczynasz, i podglądy wszystkich Twoich botów liczą się z ostatnich 24 godzin.",
     "runsLeft": "Pozostałe uruchomienia",
     "bots": "Boty",
+    "sentenceLength": "Najdłuższe zdanie dla bota",
+    "characters": "{count, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}",
     "of": "{value} z {limit}",
     "plans": {
       "free": "Darmowy"
@@ -593,6 +595,7 @@
     "usage": "Zużycie",
     "botsUsed": "Boty: {used} z {limit}",
     "runsUsed": "Uruchomienia w ciągu ostatnich 24 godzin: {used} z {limit}",
+    "sentenceUsed": "Najdłuższe zdanie dla bota, w znakach: {limit}",
     "blockTitle": "Dostęp",
     "blockLead": "Zablokowany użytkownik jest wylogowany wszędzie, odrzucany przy każdym żądaniu i przy logowaniu, a jego aktywne boty są wstrzymywane. Odblokowanie wpuszcza go; jego boty pozostają wstrzymane, aby je wznowił.",
     "blockedNote": "Ten użytkownik jest zablokowany.",
@@ -612,10 +615,12 @@
       "runsPer24Hours": "Uruchomienia w ciągu 24 godzin",
       "fixedItemsPerBot": "Stałe pozycje w bocie",
       "retentionDays": "Okres przechowywania, dni",
-      "dataRequestTestsPerDay": "Testy żądań danych w ciągu 24 godzin"
+      "dataRequestTestsPerDay": "Testy żądań danych w ciągu 24 godzin",
+      "sentenceLength": "Najdłuższe zdanie bota, znaków"
     },
     "limitHint": "Limit obecnie: {value}",
     "limitError": "Wpisz liczbę całkowitą od 0 do 1 000 000 albo zostaw pole puste.",
+    "limitErrorSentence": "Wpisz liczbę całkowitą od {min} do {max} albo zostaw pole puste.",
     "saveLimits": "Zapisz limity",
     "saving": "Zapisywanie…",
     "limitsSaved": "Limity zostały zapisane.",
@@ -1118,6 +1123,7 @@
     "topicLimit": "Twój plan pozwala na mniej tematów w bocie.",
     "fixedItemLimit": "Twój plan pozwala na mniej stałych pozycji w bocie.",
     "retentionLimit": "Twój plan pozwala na krótszy okres przechowywania.",
+    "sentenceLimit": "Twój plan pozwala na krótsze zdanie. Skróć je i spróbuj ponownie.",
     "signUpClosed": "Rejestracja jest teraz zamknięta i nie można założyć nowego konta.",
     "awaitingApproval": "Twoje konto czeka, aż administrator je wpuści.",
     "secondFactorNeeded": "Wpisz kod z aplikacji uwierzytelniającej.",
@@ -3909,6 +3915,8 @@
     "lead": "Napisz jedno zdanie. Nazwa bota, tematy i wyszukiwania zostaną zaproponowane do obejrzenia i zmiany.",
     "sentence": "Co chcesz śledzić?",
     "sentenceHint": "Na przykład: zniżki na rowery dziecięce w Kijowie. Po ukraińsku, angielsku lub w innym języku.",
+    "sentenceCount": "Znaków: {used} z {limit}",
+    "sentenceOver": "Tekst jest dłuższy o {over, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}} niż {limit} dozwolone przez Twój plan. Skróć go, aby kontynuować.",
     "ask": "Zaproponuj bota",
     "asking": "Myślenie…",
     "question": "Pytanie o Twoje zdanie",
@@ -4246,13 +4254,15 @@
       "working": "Zapisywanie…",
       "saved": "Zapisano. Limity planu {name} obowiązują od teraz.",
       "fieldError": "Liczba całkowita od 0 do {max}.",
+      "sentenceError": "Liczba całkowita od {min} do {max}.",
       "fields": {
         "bots": "Boty",
         "topicsPerBot": "Tematy bota",
         "runsPer24Hours": "Uruchomienia w ciągu 24 godzin",
         "fixedItemsPerBot": "Stałe pozycje bota",
         "retentionDays": "Dni przechowywania posta",
-        "dataRequestTestsPerDay": "Testy żądań danych w ciągu 24 godzin"
+        "dataRequestTestsPerDay": "Testy żądań danych w ciągu 24 godzin",
+        "sentenceLength": "Najdłuższe zdanie bota, znaków"
       }
     }
   },

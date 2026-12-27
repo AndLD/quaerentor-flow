@@ -93,7 +93,8 @@ describe("the API's limits of a plan", () => {
         runsPer24Hours: 2,
         fixedItemsPerBot: 0,
         retentionDays: 14,
-        dataRequestTestsPerDay: 20
+        dataRequestTestsPerDay: 20,
+        sentenceLength: 500
       },
       botsUsed: 0,
       runsUsed: 0,

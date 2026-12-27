@@ -215,4 +215,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-224](./I-224.md) | Chrome fills a person's email and password into the name and the value of a bot's secret | Unclassified | 1 | — |
 | [I-225](./I-225.md) | The poster of a vertical intro video is cut at the top and the bottom | Unclassified | 1 | — |
 | [I-226](./I-226.md) | The header of the website: a navigation in its middle (Services, Pricing, Bots library, Documentation), and "Sign in" and "Sign up" in place of "Cabinet" | Unclassified | 3 | — |
+| [I-227](./I-227.md) | The longest sentence that a bot is set up from is a limit of the plan, which an admin may raise for one user, and no longer 500 characters for everyone | Unclassified | 3 | — |
+| [I-228](./I-228.md) | An email that Amazon SES could not take for a passing reason is tried again, and no longer lost | Unclassified | 2 | — |
 <!-- issue-queue:end -->

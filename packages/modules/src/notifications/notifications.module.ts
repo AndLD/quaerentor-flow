@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import { APP_INTERCEPTOR } from '@nestjs/core'
 import type { Clock, EmailSender, JobQueue, Logger } from '@quaerentor/kernel'
-import { alarmQueue, chatNoticeQueue, emailQueue, notifyQueue } from '@quaerentor/contracts'
+import { alarmQueue, chatNoticeQueue, emailQueue, emailSendOptions, notifyQueue } from '@quaerentor/contracts'
 import { createAccessControl } from '../access/index.js'
 import { AccountsModule, IDENTITY } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
@@ -69,7 +69,7 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
       queue.send(
         emailQueue,
         { userId, template: kind, params: { ...params } },
-        { id: `email-${userId}-${key}`.replaceAll(':', '-') }
+        emailSendOptions(`email-${userId}-${key}`)
       ),
     (userId, { kind, params, key }) =>
       queue.send(

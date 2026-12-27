@@ -125,6 +125,7 @@ export function UserPanel({
               ? t('runsUsedUnlimited', { used: usage.runsUsed })
               : t('runsUsed', { used: usage.runsUsed, limit: usage.limits.runsPer24Hours })}
           </li>
+          <li>{t('sentenceUsed', { limit: usage.limits.sentenceLength })}</li>
         </ul>
       </SettingsCard>
       <AccessCard detail={detail} canManage={rights.manage} onChanged={setDetail} />

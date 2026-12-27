@@ -199,6 +199,8 @@
     "runsHint": "Die geplanten Läufe, die Läufe, die Sie starten, und die Vorschauen all Ihrer Bots zählen über die letzten 24 Stunden.",
     "runsLeft": "Verbleibende Läufe",
     "bots": "Bots",
+    "sentenceLength": "Längster Satz für einen Bot",
+    "characters": "{count, plural, one {# Zeichen} other {# Zeichen}}",
     "of": "{value} von {limit}",
     "plans": {
       "free": "Kostenlos"
@@ -593,6 +595,7 @@
     "usage": "Nutzung",
     "botsUsed": "Bots: {used} von {limit}",
     "runsUsed": "Läufe in den letzten 24 Stunden: {used} von {limit}",
+    "sentenceUsed": "Längster Satz für einen Bot, in Zeichen: {limit}",
     "blockTitle": "Zugriff",
     "blockLead": "Ein gesperrter Nutzer wird überall abgemeldet, bei jeder Anfrage und bei der Anmeldung abgewiesen, und seine aktiven Bots werden angehalten. Wird die Sperre aufgehoben, kommt er wieder hinein; seine Bots bleiben angehalten, bis er sie fortsetzt.",
     "blockedNote": "Dieser Nutzer ist gesperrt.",
@@ -612,10 +615,12 @@
       "runsPer24Hours": "Läufe in 24 Stunden",
       "fixedItemsPerBot": "Feste Funde in einem Bot",
       "retentionDays": "Aufbewahrung, Tage",
-      "dataRequestTestsPerDay": "Tests von Datenabfragen in 24 Stunden"
+      "dataRequestTestsPerDay": "Tests von Datenabfragen in 24 Stunden",
+      "sentenceLength": "Längster Satz eines Bots, Zeichen"
     },
     "limitHint": "Das Limit jetzt: {value}",
     "limitError": "Geben Sie eine ganze Zahl von 0 bis 1.000.000 ein oder lassen Sie das Feld leer.",
+    "limitErrorSentence": "Geben Sie eine ganze Zahl von {min} bis {max} ein oder lassen Sie das Feld leer.",
     "saveLimits": "Limits speichern",
     "saving": "Wird gespeichert …",
     "limitsSaved": "Die Limits sind gespeichert.",
@@ -1118,6 +1123,7 @@
     "topicLimit": "Ihr Tarif erlaubt weniger Themen in einem Bot.",
     "fixedItemLimit": "Ihr Tarif erlaubt weniger feste Funde in einem Bot.",
     "retentionLimit": "Ihr Tarif erlaubt eine kürzere Aufbewahrungsdauer.",
+    "sentenceLimit": "Ihr Tarif erlaubt einen kürzeren Satz. Kürzen Sie ihn und versuchen Sie es erneut.",
     "signUpClosed": "Die Registrierung ist gerade geschlossen, und es kann kein neues Konto angelegt werden.",
     "awaitingApproval": "Ihr Konto wartet darauf, dass ein Admin es einlässt.",
     "secondFactorNeeded": "Geben Sie den Code aus Ihrer Authenticator-App ein.",
@@ -3909,6 +3915,8 @@
     "lead": "Schreiben Sie einen Satz. Name, Themen und Suchanfragen des Bots werden Ihnen vorgeschlagen, damit Sie sie ansehen und ändern können.",
     "sentence": "Was möchten Sie verfolgen?",
     "sentenceHint": "Zum Beispiel: Rabatte auf Kinderfahrräder in Kyjiw. Auf Ukrainisch, Englisch oder in einer anderen Sprache.",
+    "sentenceCount": "Zeichen: {used} von {limit}",
+    "sentenceOver": "Der Text ist {over, plural, one {# Zeichen} other {# Zeichen}} länger als die {limit}, die Ihr Tarif erlaubt. Kürzen Sie ihn, um fortzufahren.",
     "ask": "Einen Bot vorschlagen",
     "asking": "Es wird nachgedacht …",
     "question": "Eine Frage zu Ihrem Satz",
@@ -4246,13 +4254,15 @@
       "working": "Wird gespeichert …",
       "saved": "Gespeichert. Die Limits von {name} gelten ab jetzt.",
       "fieldError": "Eine ganze Zahl von 0 bis {max}.",
+      "sentenceError": "Eine ganze Zahl von {min} bis {max}.",
       "fields": {
         "bots": "Bots",
         "topicsPerBot": "Themen eines Bots",
         "runsPer24Hours": "Läufe in 24 Stunden",
         "fixedItemsPerBot": "Feste Funde eines Bots",
         "retentionDays": "Tage, die ein Beitrag aufbewahrt wird",
-        "dataRequestTestsPerDay": "Tests von Datenabfragen in 24 Stunden"
+        "dataRequestTestsPerDay": "Tests von Datenabfragen in 24 Stunden",
+        "sentenceLength": "Längster Satz eines Bots, Zeichen"
       }
     }
   },

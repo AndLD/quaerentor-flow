@@ -1041,7 +1041,7 @@ export const API_ROUTES = {
     path: '/bot-ideas',
     operationId: 'createBotIdea',
     summary:
-      "Asks the model for a bot from one sentence, on the user's own key or on the service's for a test; 429 ideas_used, and where the service's key is spent 403 test_residence_needed, test_region or test_closed, 503 test_busy",
+      "Asks the model for a bot from one sentence, on the user's own key or on the service's for a test; 422 sentence_limit for a sentence longer than the user's limit, 429 ideas_used, and where the service's key is spent 403 test_residence_needed, test_region or test_closed, 503 test_busy",
     body: createBotIdeaSchema,
     response: botIdeaSchema
   },
