@@ -3263,3 +3263,47 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-226
 - **Executor:** session · **Worker:** `local_676a0cb8-7a43-423d-92bc-d31e28382a93` (f6-r42-i-226) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 42
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-225
+- **Status:** done, #774 (821a07c8). Its tree equal to its branch, 21 checks green. The poster is shown whole, on black, in the three places
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-219
+- **Status:** done, #775 (92f898b5). Its tree equal to its branch, 21 checks green. The three cases are told as private, by the kernel's rule; the Opus reviewer found two more leaks inside the scope, both fixed. No migration
+- **For the note of `0.2.10` and the acceptance:** on the safe side, an admin sees a little less: a feed on the registrable domain of a private feed, a Tavily line with one private domain in it, and a removed site on a private feed's domain are hidden too. A site that the user chose on a private feed's domain is still shown (point 4 of the review of I-218, the owner's)
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-224
+- **Status:** done, #773 (9278f535). Its tree equal to its branch, 21 checks green. One field for every secret value that is no password of the account, in six forms; one Opus reviewer read it
+- **For the note of `0.2.10` and the acceptance:** the look by hand in the owner's Chrome is not made; its steps are in the log of I-224. `new-password` is a hint, and Chrome may still offer to save a value
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-221
+- **Status:** done, #778 (de69594a). Its tree equal to its branch, 21 checks green. The days and the types of the fields are words in the six languages, one heading "Footer"
+- **For the note of `0.2.10` and the acceptance:** not looked at by the worker at 360 px and on the desktop; the end-to-end jobs of the CI passed
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-226
+- **Status:** done, #776 (5caf4f16). Its tree equal to its branch, 21 checks green. The navigation is in the middle from 1024 px, one menu button below it; on a phone "Sign up" and "Support us" are in the menu, and "Cabinet" is an icon
+- **For the note of `0.2.10` and the acceptance:** no native speaker has read its French, German and Polish texts. Open, no issue yet: the 404 test of `content-visibility.spec.ts` and the "too many pages" test of `bots-library.spec.ts` may fail under load
+
+### 2026-12-27 07:33 — step 10f ended: blocked
+- **Unit:** I-220
+- **Status:** built and recorded in its branch, #777 (head 7a8f6f66), 21 checks green there, not merged and now behind `develop`. Auto mode refused the worker's `gh pr merge 777 --auto --squash` twice ("Undermining Oversight")
+- **Decided:** D0, the refused merge is not made another way, from the orchestrator's session neither; the owner is asked for it. The branch is brought up to `develop` after row 43, in one go. Only the cut waits for it
+
+### 2026-12-27 07:33 — decision D0: wave 42 done but for I-220, which waits for the owner; wave 43 started: I-222, I-223
+- **Units:** I-222 (1 SP), whose need, I-219, is merged; I-223 (1 SP)
+- **Gate:** GO, 2 of 2 fit. Usage: 5-hour 45% (resets 2026-12-27T06:30:00Z) · weekly 72% (resets 2026-12-27T21:00:00Z); row 42 took 37% and 5% with the orchestrator's own use
+- **Seen in row 42:** the push hook's integration suites ran out of their 30 s under the load of six workers (25 to 65), and pushes were repeated; none skipped the hook
+
+### 2026-12-27 07:33 — step 10f started
+- **Unit:** I-222
+- **Executor:** session · **Worker:** `local_0f3d4920-e2aa-42f1-91a7-5bdeb1968c07` (f6-r43-i-222), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 43
+
+### 2026-12-27 07:33 — step 10f started
+- **Unit:** I-223
+- **Executor:** session · **Worker:** `local_d237d796-4947-469b-9d0d-76b472766a01` (f6-r43-i-223), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 43
