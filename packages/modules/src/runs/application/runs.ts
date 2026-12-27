@@ -30,6 +30,7 @@ import {
   type Notifier,
   publishes
 } from '@quaerentor/kernel'
+import { actorOf } from '../../bot-access/index.js'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import {
   failedInARow,
@@ -146,7 +147,7 @@ export class Runs {
   ): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return failureOf(await this.start(botId, RUN_TRIGGER.Preview, undefined, undefined, settings))
+    return failureOf(await this.start(botId, RUN_TRIGGER.Preview, undefined, undefined, settings, actorOf(owner)))
   }
 
   /**
@@ -161,7 +162,9 @@ export class Runs {
   ): Promise<Result<StoredRun, RunFailure>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed(RUN_FAILURE.NotFound)
-    return failureOf(await this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId, settings))
+    return failureOf(
+      await this.start(botId, RUN_TRIGGER.ChannelTest, undefined, destinationId, settings, actorOf(owner))
+    )
   }
 
   /**
@@ -177,7 +180,12 @@ export class Runs {
   ): Promise<Result<StoredRun, TestRefusal>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
-    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, { addressHash, wider, settings })
+    const outcome = await this.startOf(botId, RUN_TRIGGER.Test, {
+      addressHash,
+      wider,
+      settings,
+      startedBy: actorOf(owner)
+    })
     if ('refused' in outcome) {
       return failed({ failure: outcome.refused, ...(outcome.opensAt && { opensAt: outcome.opensAt }) })
     }
@@ -486,13 +494,15 @@ export class Runs {
       byAdmin,
       wider,
       destinationId,
-      settings
+      settings,
+      startedBy
     }: {
       addressHash?: string | undefined
       byAdmin?: true | undefined
       wider?: true | undefined
       destinationId?: string | undefined
       settings?: TrySettings | undefined
+      startedBy?: string | undefined
     } = {}
   ): Promise<StartOutcome> {
     const at = this.clock.now()
@@ -506,6 +516,7 @@ export class Runs {
       testLimits,
       ...(addressHash !== undefined && { addressHash }),
       ...(byAdmin && { byAdmin }),
+      ...(startedBy !== undefined && { startedBy }),
       ...(wider && { wider }),
       ...(destinationId !== undefined && { destinationId }),
       // Only a test, a preview and a channel test ask for the draft: a scheduled run and "run now" read the live settings
@@ -518,7 +529,8 @@ export class Runs {
   private async manualStart(owner: BotOwner, botId: string, byAdmin?: true): Promise<Result<StoredRun, RunRefusal>> {
     const bot = await this.bots.read(owner, botId)
     if (!bot.ok) return failed({ failure: RUN_FAILURE.NotFound })
-    return this.start(botId, RUN_TRIGGER.Manual, byAdmin)
+    // An admin's run names no user: the admin is the audit log's, and the run says only that an admin asked
+    return this.start(botId, RUN_TRIGGER.Manual, byAdmin, undefined, undefined, byAdmin ? undefined : actorOf(owner))
   }
 
   private async start(
@@ -526,9 +538,10 @@ export class Runs {
     trigger: RunTrigger,
     byAdmin?: true,
     destinationId?: string,
-    settings?: TrySettings
+    settings?: TrySettings,
+    startedBy?: string
   ): Promise<Result<StoredRun, RunRefusal>> {
-    const outcome = await this.startOf(botId, trigger, { byAdmin, destinationId, settings })
+    const outcome = await this.startOf(botId, trigger, { byAdmin, destinationId, settings, startedBy })
     if ('refused' in outcome) {
       if (outcome.refused === RUN_FAILURE.Limit && outcome.run !== undefined) {
         await this.notifier.tellOngoing(outcome.run.userId, RUNS_USED_UP, { kind: NOTIFICATION_KIND.RunsUsedUp })

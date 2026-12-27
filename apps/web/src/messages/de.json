@@ -1117,6 +1117,8 @@
     "previewInProgress": "Eine Vorschau dieses Bots wird noch geschrieben. Warten Sie, bis sie fertig ist.",
     "botOwnerBlocked": "Der Nutzer des Bots ist gesperrt, daher läuft keiner seiner Bots.",
     "botOwnerDeleting": "Das Konto des Bots wird gelöscht, daher läuft keiner seiner Bots.",
+    "botAccessMissing": "Ihr Zugriff auf diesen Bot erlaubt das nicht. Fragen Sie seinen Eigentümer.",
+    "botChannelsOwnerOnly": "Nur der Eigentümer des Bots darf ändern, wohin er veröffentlicht: seine Kanäle, deren Adressen und Modi.",
     "botLimit": "Ihr Tarif erlaubt keine weiteren Bots.",
     "topicLimit": "Ihr Tarif erlaubt weniger Themen in einem Bot.",
     "fixedItemLimit": "Ihr Tarif erlaubt weniger feste Funde in einem Bot.",

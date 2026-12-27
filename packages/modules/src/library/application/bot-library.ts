@@ -1,3 +1,4 @@
+import { actorOf } from '../../bot-access/index.js'
 import {
   type AddBotSource,
   type AutomaticSources,
@@ -116,7 +117,7 @@ export class BotLibrary {
       together = saved.value
     }
     // A site added by hand is a change of the user, one version of the bot with its use (I-202, I-207); a feed's use is saved with its settings
-    if (!together) await this.bots.changeSources(botId, VERSION_AUTHOR.User, uses)
+    if (!together) await this.bots.changeSources(botId, VERSION_AUTHOR.User, uses, actorOf(owner))
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -140,10 +141,12 @@ export class BotLibrary {
     const { use, adds } = found.value
     const marked = isPrivate ? this.keep(owner.id, use.entry, adds) : await this.release(owner.id, use.entry)
     // The mark of a source set or taken away is a change of the user, one version of the bot with the mark (I-202, I-207)
-    await this.bots.changeSources(botId, VERSION_AUTHOR.User, {
-      ...marked,
-      add: [...(adds ? [{ entryId: use.entry.id }] : []), ...marked.add]
-    })
+    await this.bots.changeSources(
+      botId,
+      VERSION_AUTHOR.User,
+      { ...marked, add: [...(adds ? [{ entryId: use.entry.id }] : []), ...marked.add] },
+      actorOf(owner)
+    )
     return this.sourcesOf(owner, botId, inDraft)
   }
 
@@ -172,7 +175,7 @@ export class BotLibrary {
       together = saved.value
     }
     // A site taken away by hand is a change of the user, one version of the bot with its use (I-202, I-207); a feed's use goes with its settings
-    if (!together && taken.length > 0) await this.bots.changeSources(botId, VERSION_AUTHOR.User, uses)
+    if (!together && taken.length > 0) await this.bots.changeSources(botId, VERSION_AUTHOR.User, uses, actorOf(owner))
     return this.sourcesOf(owner, botId, inDraft)
   }
 

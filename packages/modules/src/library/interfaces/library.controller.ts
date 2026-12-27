@@ -1,3 +1,4 @@
+import { BOT_NEED, BotHolder, BotNeeds, type BotHolding } from '../../bot-access/index.js'
 import {
   BadRequestException,
   Body,
@@ -93,6 +94,20 @@ function listOf(result: Result<BotSource[], BotLibraryFailure>): BotSourceList {
 }
 
 /** The library as the cabinet reads it, and the choice of a bot's sources (the routes `listLibrary` to `removeBotSource`). */
+/**
+ * A source made shared again is the owner's to decide: its address was kept from the public and may hold a key, and an editor may keep one private but never
+ * publish one (task 22.1).
+ */
+function unmarkedByOwner(owner: BotHolding, body: MarkBotSource): MarkBotSource {
+  if (owner.botAccess !== undefined && !body.private) {
+    throw new ForbiddenException({
+      code: API_ERROR_CODE.BotAccessMissing,
+      message: 'Only the owner of the bot makes a private source shared'
+    })
+  }
+  return body
+}
+
 @Controller()
 @UseGuards(SignedIn)
 export class LibraryController {
@@ -106,79 +121,88 @@ export class LibraryController {
   }
 
   @Get('bots/:botId/sources/automatic')
-  async automatic(@CurrentUser() user: User, @Param('botId') botId: string): Promise<AutomaticSources> {
-    const changes = await this.library.automaticSourcesOf(user, botId)
+  @BotNeeds(BOT_NEED.View)
+  async automatic(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Promise<AutomaticSources> {
+    const changes = await this.library.automaticSourcesOf(owner, botId)
     if (changes === null) throw new NotFoundException('No such bot')
     return changes
   }
 
   @Get('bots/:botId/sources')
-  list(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotSourceList> {
-    return this.library.sourcesOf(user, botId).then(listOf)
+  @BotNeeds(BOT_NEED.View)
+  list(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<BotSourceList> {
+    return this.library.sourcesOf(owner, botId).then(listOf)
   }
 
   @Post('bots/:botId/sources')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   add(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(addBotSourceSchema)) body: AddBotSource
   ): Answer<BotSourceList> {
-    return this.library.add(user, botId, body).then(listOf)
+    return this.library.add(owner, botId, body).then(listOf)
   }
 
   @Post('bots/:botId/sources/removals')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   remove(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(removeBotSourceSchema)) body: RemoveBotSource
   ): Answer<BotSourceList> {
-    return this.library.remove(user, botId, body).then(listOf)
+    return this.library.remove(owner, botId, body).then(listOf)
   }
 
   @Post('bots/:botId/sources/marks')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   mark(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(markBotSourceSchema)) body: MarkBotSource
   ): Answer<BotSourceList> {
-    return this.library.mark(user, botId, body).then(listOf)
+    return this.library.mark(owner, botId, unmarkedByOwner(owner, body), false).then(listOf)
   }
 
   @Post('bots/:botId/draft/sources/marks')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   markInDraft(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(markBotSourceSchema)) body: MarkBotSource
   ): Answer<BotSourceList> {
-    return this.library.mark(user, botId, body, true).then(listOf)
+    return this.library.mark(owner, botId, unmarkedByOwner(owner, body), true).then(listOf)
   }
 
   @Get('bots/:botId/draft/sources')
-  listInDraft(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotSourceList> {
-    return this.library.sourcesOf(user, botId, true).then(listOf)
+  @BotNeeds(BOT_NEED.Edit)
+  listInDraft(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<BotSourceList> {
+    return this.library.sourcesOf(owner, botId, true).then(listOf)
   }
 
   @Post('bots/:botId/draft/sources')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   addToDraft(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(addBotSourceSchema)) body: AddBotSource
   ): Answer<BotSourceList> {
-    return this.library.add(user, botId, body, true).then(listOf)
+    return this.library.add(owner, botId, body, true).then(listOf)
   }
 
   @Post('bots/:botId/draft/sources/removals')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   removeFromDraft(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(removeBotSourceSchema)) body: RemoveBotSource
   ): Answer<BotSourceList> {
-    return this.library.remove(user, botId, body, true).then(listOf)
+    return this.library.remove(owner, botId, body, true).then(listOf)
   }
 }

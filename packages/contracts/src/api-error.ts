@@ -174,6 +174,10 @@ export const API_ERROR_CODE = {
   BotOwnerBlocked: 'bot_owner_blocked',
   /** No run starts for a bot of an account that waits for its erasure. */
   BotOwnerDeleting: 'bot_owner_deleting',
+  /** The bot is seen by the signed-in user as a guest, and the action needs more than the access the owner gave (task 22.1). */
+  BotAccessMissing: 'bot_access_missing',
+  /** An editor's save moves the posts elsewhere: a channel, its address or its mode changes, which only the bot's owner may do (task 22.1). */
+  BotChannelsOwnerOnly: 'bot_channels_owner_only',
   RequestRefused: 'request_refused',
   /** A notification that cannot be switched off (task 15.4). */
   NotificationLocked: 'notification_locked',

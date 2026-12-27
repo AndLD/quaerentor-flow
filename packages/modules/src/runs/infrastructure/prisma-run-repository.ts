@@ -88,6 +88,7 @@ interface RunRow {
   readonly runnerGroup: string
   readonly trigger: string
   readonly byAdmin: boolean
+  readonly startedBy: string | null
   readonly wider: boolean
   readonly destinationId: string | null
   readonly state: string
@@ -175,6 +176,7 @@ function storedRunOf(row: RunRow): StoredRun {
     // Only this repository writes the column, from the typed constants
     trigger: row.trigger as RunTrigger,
     ...(row.byAdmin && { byAdmin: true }),
+    ...(row.startedBy !== null && { startedBy: row.startedBy }),
     ...(row.wider && { wider: true }),
     ...(row.destinationId !== null && { destinationId: row.destinationId }),
     state: row.state as RunState,
@@ -341,6 +343,7 @@ export class PrismaRunRepository implements RunRepository {
         runnerGroup: bot.runnerGroup,
         trigger,
         byAdmin: request.byAdmin === true,
+        startedBy: request.startedBy ?? null,
         ...(trigger === RUN_TRIGGER.ChannelTest &&
           request.destinationId !== undefined && { destinationId: request.destinationId }),
         stages: json(WAITING_STAGES),

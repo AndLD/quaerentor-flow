@@ -139,9 +139,26 @@ export class PrismaLibraryRepository implements LibraryRepository {
   }
 
   async copyUses(fromBotId: string, toBotId: string, at: Date): Promise<void> {
-    const rows = await this.database.libraryUse.findMany({ where: { botId: fromBotId } })
+    const [rows, copy] = await Promise.all([
+      this.database.libraryUse.findMany({ where: { botId: fromBotId }, include: { entry: true } }),
+      this.database.bot.findUnique({ where: { id: toBotId }, select: { userId: true } })
+    ])
+    // A private feed is its author's: a copy that another user makes (a guest of the bot) takes none, since its address may hold a key (task 22.1)
+    const taken = rows.filter(
+      ({ entry }) => entry.visibility !== LIBRARY_VISIBILITY.Private || entry.addedBy === copy?.userId
+    )
     await this.database.libraryUse.createMany({
-      data: rows.map((row) => ({ ...row, botId: toBotId, createdAt: at })),
+      data: taken.map(({ entryId, found, keptRuns, topics, foundByRun, feedLanguage, private: hidden }) => ({
+        entryId,
+        botId: toBotId,
+        found,
+        keptRuns,
+        topics,
+        foundByRun,
+        feedLanguage,
+        private: hidden,
+        createdAt: at
+      })),
       skipDuplicates: true
     })
   }

@@ -1,3 +1,4 @@
+import { BOT_NEED, BotHolder, BotNeeds, type BotHolding } from '../../bot-access/index.js'
 import {
   Body,
   Controller,
@@ -71,32 +72,35 @@ export class BotApiKeysController {
   }
 
   @Get('bots/:botId/keys')
-  async list(@CurrentUser() user: User, @Param('botId') botId: string): Promise<ApiKeyList> {
-    const keys = await this.keys.list(user.id, botId)
+  @BotNeeds(BOT_NEED.Owner)
+  async list(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Promise<ApiKeyList> {
+    const keys = await this.keys.list(owner.id, botId)
     if (keys === null) throw new NotFoundException('No such bot')
-    return { keys: keys.map(answerOf), serviceKeys: await this.keys.onServiceKeys(user.id) }
+    return { keys: keys.map(answerOf), serviceKeys: await this.keys.onServiceKeys(owner.id) }
   }
 
   @Put('bots/:botId/keys/:provider')
+  @BotNeeds(BOT_NEED.Owner)
   save(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('provider') name: string,
     @Body(new ZodValidationPipe(apiKeySchema)) body: ApiKey
   ): Answer<ApiKeyAnswer> {
-    return this.keys.save(user.id, botId, providerOf(name), body.key).then((result) => {
+    return this.keys.save(owner.id, botId, providerOf(name), body.key).then((result) => {
       if (!result.ok) throw keyRefusal(result.error)
       return answerOf(result.value)
     })
   }
 
   @Delete('bots/:botId/keys/:provider')
+  @BotNeeds(BOT_NEED.Owner)
   delete(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('provider') name: string
   ): Answer<{ deleted: true }> {
-    return this.keys.delete(user.id, botId, providerOf(name)).then((deleted) => {
+    return this.keys.delete(owner.id, botId, providerOf(name)).then((deleted) => {
       if (!deleted) throw new NotFoundException('No key of this provider')
       return { deleted: true as const }
     })

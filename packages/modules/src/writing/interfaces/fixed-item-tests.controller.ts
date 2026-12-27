@@ -1,3 +1,4 @@
+import { BOT_NEED, BotHolder, BotNeeds, type BotHolding } from '../../bot-access/index.js'
 import {
   type FixedItemTest,
   type FixedItemTestResult,
@@ -16,7 +17,7 @@ import {
   Post,
   UseGuards
 } from '@nestjs/common'
-import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { SignedIn } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import {
   FIXED_ITEM_TEST_FAILURE,
@@ -31,13 +32,14 @@ export class FixedItemTestsController {
   constructor(@Inject(FIXED_ITEM_TESTS) private readonly tests: FixedItemTests) {}
 
   @Post(':botId/fixed-item-tests')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   test(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(fixedItemTestSchema)) body: FixedItemTest
   ): Answer<FixedItemTestResult> {
-    return this.tests.test(user, botId, body).then((result) => {
+    return this.tests.test(owner, botId, body).then((result) => {
       if (result.ok) return result.value
       if (result.error === FIXED_ITEM_TEST_FAILURE.NotFound) throw new NotFoundException('No such bot')
       throw new HttpException(
