@@ -223,7 +223,7 @@ export function IntroVideoAdd({
               <img
                 src={preview}
                 alt={t('posterOf', { name })}
-                className="aspect-video w-full max-w-sm rounded-md border object-cover"
+                className="aspect-video w-full max-w-sm rounded-md border bg-black object-contain"
               />
             )}
             <label className="grid min-w-0 max-w-full gap-1 text-sm">

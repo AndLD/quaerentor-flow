@@ -208,4 +208,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-217](./I-217.md) | The public page of a bot: the list "Sources" stands inside the fold "Where it searches" | Unclassified | 1 | — |
 | [I-218](./I-218.md) | The history of a bot's versions shows an admin the address of a feed that was made private and then removed | Unclassified | 1 | — |
 | [I-224](./I-224.md) | Chrome fills a person's email and password into the name and the value of a bot's secret | Unclassified | 1 | — |
+| [I-219](./I-219.md) | The history of a bot's versions still tells an admin of a private source in three cases | Unclassified | 2 | — |
+| [I-225](./I-225.md) | The poster of a vertical intro video is cut at the top and the bottom | Unclassified | 1 | — |
 <!-- issue-queue:end -->
