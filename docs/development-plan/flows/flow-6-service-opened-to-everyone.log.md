@@ -3481,3 +3481,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 22.2
 - **Executor:** session · **Worker:** `local_f91eba22-7d7e-458f-be64-0f60d5c333a5` (f6-r46-22-2) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 46
+
+### 2026-12-27 19:41 — decision D2: I-230 joins `0.2.11` (step 10h), in the wave that runs
+- **By the owner, on 2026-12-27:** an admin chooses the player of each intro video, for the web and for a phone apart, of three shapes, with the right one chosen beforehand
+- **Choice:** one issue of 2 SP, in row 46 beside 22.2, since the two share nothing. Step 10h has 32 SP. Its plan is merged at once: it is of the step that the owner told to build without asking
+- **Chosen for the owner to correct:** a computer has the horizontal player until an admin changes it, for a vertical video too; a tablet goes with the computer; a shape between two takes the nearest of the three · **Decided by:** owner (the choice and its release), orchestrator (the rest)

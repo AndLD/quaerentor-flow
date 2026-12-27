@@ -16,5 +16,5 @@ The table is written from the flow files by `harness plan summary`; edit a flow 
 | [3 — Payments and support](./flow-3-payments-and-support.md) | `0.3.0-dev.1`, `0.3.0` | seamless | 54 SP | 14.5% | ⬜ |
 | [4 — Telegram channels as sources, the referral program and the development environment](./flow-4-telegram-referrals-environments.md) | `0.4.0`, `0.4.1`, `0.4.2` | seamless | 54 SP | 17.8% | ⬜ |
 | [5 — Fixes of the first version](./flow-5-fixes-of-the-first-version.md) | `0.1.1` | seamless | 14 SP | 4% | ✅ |
-| [6 — The service opened to everyone](./flow-6-service-opened-to-everyone.md) | `0.2.1`, `0.2.2`, `0.2.3`, `0.2.4`, `0.2.5`, `0.2.6`, `0.2.7`, `0.2.8`, `0.2.9`, `0.2.10`, `0.2.11` | seamless | 558 SP | 136% | 🟡 |
+| [6 — The service opened to everyone](./flow-6-service-opened-to-everyone.md) | `0.2.1`, `0.2.2`, `0.2.3`, `0.2.4`, `0.2.5`, `0.2.6`, `0.2.7`, `0.2.8`, `0.2.9`, `0.2.10`, `0.2.11` | seamless | 560 SP | 136.5% | 🟡 |
 <!-- flows-index:end -->
