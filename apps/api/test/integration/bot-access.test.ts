@@ -553,9 +553,8 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
     })
 
     expect(given.status).toBe(200)
-    expect(ownerList.body).toMatchObject({
-      secrets: [{ name: 'API_KEY', hint: expect.stringContaining('…'), unbound: [] }]
-    })
+    expect(ownerList.body).toMatchObject({ secrets: [{ name: 'API_KEY', unbound: [] }] })
+    expect((ownerList.body as { secrets: { hint: string }[] }).secrets[0]?.hint).toMatch(/^….{4}$/)
     for (const guest of [editorList, viewerList]) {
       expect(guest.body).toMatchObject({
         secrets: [{ name: 'API_KEY', hint: '', origins: ['https://bank.gov.ua'], unbound: [] }]

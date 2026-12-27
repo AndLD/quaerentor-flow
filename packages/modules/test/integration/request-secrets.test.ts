@@ -1,3 +1,5 @@
+import type { SecretPlace } from '@quaerentor/kernel'
+import { requestSecretPlace } from '../../src/bots/application/token-place.js'
 import { largeLimits } from '../support/plans/no-limits.js'
 import { createUser } from '../support/accounts/create-user.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
@@ -113,5 +115,53 @@ describe('the secrets of the data requests in the store', () => {
     })
     const listed = await secrets.list(ANN, BOT_ID)
     expect(listed.ok ? listed.value.map((one) => one.name) : []).toEqual(['X_KEY'])
+  })
+
+  it('are bound once to the origins of the newest settings of their bot, and the move done twice changes nothing more', async () => {
+    await database.requestSecret.deleteMany()
+    const store = new PrismaRequestSecretRepository(database)
+    const cipher = new FakeCipher('old')
+    const runner = new BotSecrets(new PrismaDestinationTokenRepository(database), store, cipher)
+    const place = (name: string): SecretPlace => requestSecretPlace(BOT_ID, name)
+    // Kept before 22.2: the value alone, no origins; the bot's settings use X_KEY, and nothing uses OLD_ONE
+    for (const name of ['X_KEY', 'OLD_ONE']) {
+      await store.save({
+        botId: BOT_ID,
+        name,
+        record: cipher.encrypt(KEY, place(name)),
+        hint: '…5678',
+        keyId: 'old',
+        origins: null,
+        at
+      })
+    }
+    expect(await store.ofUnbound(10)).toHaveLength(2)
+
+    expect(await runner.bindStored(10)).toEqual({ moved: 2, failed: 0 })
+    expect(await runner.secretOf(BOT_ID, 'X_KEY')).toEqual({ value: KEY, origins: ORIGINS })
+    expect(await runner.secretOf(BOT_ID, 'OLD_ONE')).toEqual({ value: KEY, origins: [] })
+    const bound = await database.requestSecret.findUniqueOrThrow({
+      where: { botId_name: { botId: BOT_ID, name: 'X_KEY' } }
+    })
+    expect(bound.origins).toEqual(ORIGINS)
+    expect(bound.record).not.toContain(KEY)
+
+    // The second run finds nothing, and leaves the records as they are
+    expect(await runner.bindStored(10)).toEqual({ moved: 0, failed: 0 })
+    expect(await store.recordOf(BOT_ID, 'X_KEY')).toBe(bound.record)
+
+    // A save that comes between the read and the write of the move is kept
+    const [stale] = await store.ofBound(10)
+    if (stale === undefined) throw new Error('A bound secret is expected')
+    expect(await store.bind({ ...stale, origins: ['https://elsewhere.test'] }, stale.record)).toBe(false)
+    expect(await store.bind({ ...stale, origins: ['https://elsewhere.test'] }, 'not the record')).toBe(false)
+
+    // The way back gives the form of 0.2.10, and the move forward binds again
+    expect(await runner.unbindStored(10)).toEqual({ moved: 2, failed: 0 })
+    expect(cipher.decrypt((await store.recordOf(BOT_ID, 'X_KEY')) ?? '', place('X_KEY'))).toBe(KEY)
+    expect(await runner.unbindStored(10)).toEqual({ moved: 0, failed: 0 })
+    expect(await store.ofUnbound(10)).toHaveLength(2)
+    expect(await runner.bindStored(10)).toEqual({ moved: 2, failed: 0 })
+    expect(await runner.secretOf(BOT_ID, 'X_KEY')).toEqual({ value: KEY, origins: ORIGINS })
   })
 })

@@ -27,7 +27,7 @@ export function readSealedText(text: string): SealedSecret | null {
     const { value, origins } = parsed as { value?: unknown; origins?: unknown }
     if (typeof value !== 'string' || !Array.isArray(origins) || !origins.every((origin) => typeof origin === 'string'))
       return null
-    return { value, origins: origins as string[] }
+    return { value, origins }
   } catch {
     return null
   }

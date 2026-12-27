@@ -141,6 +141,21 @@ describe('the origins that a page is told of a secret (22.2)', () => {
     expect(JSON.stringify(editor)).not.toContain(KEY)
   })
 
+  it("does not tell a viewer of the draft, which is an editor's to read", async () => {
+    const bots = await botWith(withKey())
+    const secrets = new RequestSecrets(bots, new MemoryRequestSecrets(), new FakeCipher(), clock, {
+      find: () => Promise.resolve({ configuration: withKey('https://evil.test/collect') } as never)
+    })
+    await secrets.save(ANN, BOT, 'API_KEY', KEY, [BANK])
+
+    expect(await secrets.list({ ...ANN, by: 'vera', botAccess: 'viewer' }, BOT)).toMatchObject({
+      value: [{ unbound: [] }]
+    })
+    expect(await secrets.list({ ...ANN, by: 'eddie', botAccess: 'editor' }, BOT)).toMatchObject({
+      value: [{ unbound: ['https://evil.test'] }]
+    })
+  })
+
   it('tells a secret that is not bound yet that every origin of its requests is missing', async () => {
     const store = new MemoryRequestSecrets()
     const cipher = new FakeCipher()
@@ -208,6 +223,17 @@ describe('the move of the keys kept before 22.2 (22.2)', () => {
     expect(await runner.secretOf('another-bot', 'API_KEY')).toEqual({ value: KEY, origins: [] })
   })
 
+  it('does not open a row of the older form of the name, which is never read, and takes it off the list of what is not bound', async () => {
+    const { store, runner } = setup()
+    await store.save({ ...kept('nbu-rates/usd/x-key', KEY), record: 'not a record' })
+
+    expect(await runner.bindStored(10)).toEqual({ moved: 1, failed: 0 })
+    expect(store.secrets.get(`${BOT}/nbu-rates/usd/x-key`)?.origins).toEqual([])
+    expect(await runner.bindStored(10)).toEqual({ moved: 0, failed: 0 })
+    expect(await runner.unbindStored(10)).toEqual({ moved: 1, failed: 0 })
+    expect(store.secrets.get(`${BOT}/nbu-rates/usd/x-key`)?.record).toBe('not a record')
+  })
+
   it('leaves a key that was saved meanwhile with its own origins, and one that already has them', async () => {
     const { store, runner } = setup()
     const old = kept('API_KEY', KEY)
@@ -219,7 +245,9 @@ describe('the move of the keys kept before 22.2 (22.2)', () => {
       record: cipher.encrypt(sealedTextOf('a-newer-key-0000', ['https://owners.test']), place)
     }
     await store.save(saved)
-    expect(await store.bind({ ...unbound[0]!, origins: [BANK] }, old.record)).toBe(false)
+    const [stale] = unbound
+    if (stale === undefined) throw new Error('An unbound secret is expected')
+    expect(await store.bind({ ...stale, origins: [BANK] }, old.record)).toBe(false)
     expect(store.secrets.get(`${BOT}/API_KEY`)).toEqual(saved)
 
     expect(await runner.bindStored(10)).toEqual({ moved: 0, failed: 0 })

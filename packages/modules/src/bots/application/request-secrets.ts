@@ -1,5 +1,6 @@
 import { MAX_REQUEST_SECRETS, SECRET_NAME, type SecretUse, secretOriginsOf, secretUsesOf } from '@quaerentor/contracts'
 import { type Clock, failed, hintOf, type Result, type SecretEncrypter, succeeded } from '@quaerentor/kernel'
+import { BOT_ACCESS } from '../../bot-access/index.js'
 import type { BotDraftRepository } from './bot-draft-repository.js'
 import type { BotOwner, Bots } from './bots.js'
 import type { RequestSecretRepository, StoredRequestSecret } from './request-secret-repository.js'
@@ -75,34 +76,23 @@ export class RequestSecrets {
     const at = this.clock.now()
     const hint = hintOf(value)
     await this.repository.save({ botId, name, record, hint, keyId: this.encrypter.keyIdOf(record), origins: given, at })
-    return succeeded(await this.statusOf({ botId, name, record, hint, keyId: '', origins: given, at }, owner))
+    const asked = await this.originsAsked(botId, owner)
+    return succeeded(statusOf({ botId, name, record, hint, keyId: '', origins: given, at }, owner, asked))
   }
 
   /** The secrets saved for a bot of the one who asks, with what each is given for: a hint for the owner, none for a guest. */
   async list(owner: BotOwner, botId: string): Promise<Result<RequestSecretStatus[], typeof TOKEN_FAILURE.NotFound>> {
     if (!(await this.bots.read(owner, botId)).ok) return failed(TOKEN_FAILURE.NotFound)
     const saved = await this.namedOf(botId)
-    return succeeded(await Promise.all(saved.map((secret) => this.statusOf(secret, owner))))
-  }
-
-  /** What a page shows of a saved secret: the origins of the requests that use it, in the saved settings and the draft, that it is not given for. */
-  private async statusOf(secret: StoredRequestSecret, asker: BotOwner): Promise<RequestSecretStatus> {
-    const given = secret.origins ?? []
-    const asked = await this.originsAsked(secret.botId, asker)
-    const unbound = (asked.get(secret.name) ?? []).filter((origin) => !given.includes(origin))
-    return {
-      name: secret.name,
-      hint: asker.botAccess === undefined ? secret.hint : '',
-      updatedAt: secret.at,
-      origins: given,
-      unbound
-    }
+    const asked = await this.originsAsked(botId, owner)
+    return succeeded(saved.map((secret) => statusOf(secret, owner, asked)))
   }
 
   /** The origins of the requests that use each name, in the bot's newest settings and in its draft. */
   private async originsAsked(botId: string, asker: BotOwner): Promise<Map<string, string[]>> {
     const bot = await this.bots.read(asker, botId)
-    const draft = await this.drafts.find(asker.id, botId)
+    // A viewer does not read the draft, which is an editor's
+    const draft = asker.botAccess === BOT_ACCESS.Viewer ? null : await this.drafts.find(asker.id, botId)
     const configurations = [
       ...(bot.ok ? [bot.value.configuration] : []),
       ...(draft === null ? [] : [draft.configuration])
@@ -137,5 +127,21 @@ export class RequestSecrets {
   /** The bot's saved secrets that carry a name of this kind: the rows of the older form (`<item>/<request>/<header>`) are not among them. */
   private async namedOf(botId: string): ReturnType<RequestSecretRepository['ofBot']> {
     return (await this.repository.ofBot(botId)).filter((secret) => SECRET_NAME.test(secret.name))
+  }
+}
+
+/** What a page shows of a saved secret: the origins it was given for, and those of the requests that use it, in the saved settings and the draft, that it was not. */
+function statusOf(
+  secret: StoredRequestSecret,
+  asker: BotOwner,
+  asked: ReadonlyMap<string, readonly string[]>
+): RequestSecretStatus {
+  const given = secret.origins ?? []
+  return {
+    name: secret.name,
+    hint: asker.botAccess === undefined ? secret.hint : '',
+    updatedAt: secret.at,
+    origins: given,
+    unbound: (asked.get(secret.name) ?? []).filter((origin) => !given.includes(origin))
   }
 }

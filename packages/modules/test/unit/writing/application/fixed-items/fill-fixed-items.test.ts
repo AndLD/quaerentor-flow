@@ -100,7 +100,12 @@ describe('the filling of the fixed items in the writing stage', () => {
       'НБУ: долар — 41,46 грн, євро — 41,46 грн'
     )
     expect([...requests.sent].sort((a, b) => b.url.localeCompare(a.url))).toEqual([
-      { method: 'GET', url: 'https://api.test/rates/20261211?on=11.12.2026', headers: { accept: 'x', 'X-Key': 'k-1' } },
+      {
+        method: 'GET',
+        url: 'https://api.test/rates/20261211?on=11.12.2026',
+        headers: { accept: 'x', 'X-Key': 'k-1' },
+        keys: ['k-1']
+      },
       { method: 'POST', url: 'https://api.test/eur', headers: {}, body: { on: '2026-12-11' } }
     ])
   })
@@ -389,7 +394,8 @@ describe('the filling of the fixed items in the writing stage', () => {
         method: 'POST',
         url: `https://api.test/${encoded}/rates?token=${new URLSearchParams({ t: KEY }).toString().slice(2)}&on=20261212`,
         headers: { authorization: `Bearer ${KEY}` },
-        body: { key: KEY, note: 'other-value' }
+        body: { key: KEY, note: 'other-value' },
+        keys: [KEY, 'other-value']
       })
     })
 

@@ -1,4 +1,4 @@
-import { botConfigurationSchema, secretOriginsOf } from '@quaerentor/contracts'
+import { botConfigurationSchema, SECRET_NAME, secretOriginsOf } from '@quaerentor/contracts'
 import { SecretRefused, type SecretCipher } from '@quaerentor/kernel'
 import type { DestinationTokenRepository } from './destination-token-repository.js'
 import { replaceCopies } from './replace-copies.js'
@@ -42,6 +42,8 @@ export class BotSecrets {
    */
   bindStored(batch: number): Promise<Moved> {
     return this.moveEach(this.requestSecrets.ofUnbound(batch), async (secret) => {
+      // A row of the older form of the name (`<item>/<request>/<header>`) is never read: it only leaves the list of what is not bound
+      if (!SECRET_NAME.test(secret.name)) return this.requestSecrets.bind({ ...secret, origins: [] }, secret.record)
       const origins = await this.originsOfNewestSettings(secret)
       const opened = this.openSecret(secret.record, secret.botId, secret.name)
       const record = this.cipher.encrypt(
@@ -58,6 +60,7 @@ export class BotSecrets {
    */
   unbindStored(batch: number): Promise<Moved> {
     return this.moveEach(this.requestSecrets.ofBound(batch), async (secret) => {
+      if (!SECRET_NAME.test(secret.name)) return this.requestSecrets.unbind({ ...secret, origins: null }, secret.record)
       const opened = this.openSecret(secret.record, secret.botId, secret.name)
       const record = this.cipher.encrypt(opened.value, requestSecretPlace(secret.botId, secret.name))
       return this.requestSecrets.unbind(

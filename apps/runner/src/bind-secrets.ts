@@ -24,13 +24,13 @@ export async function moveStoredSecrets(
 ): Promise<BindResult> {
   const secrets = createBotSecrets(database, cipher)
   let moved = 0
-  let failed = 0
-  for (;;) {
-    const pass = await (back ? secrets.unbindStored(BATCH) : secrets.bindStored(BATCH))
+  let pass: { moved: number; failed: number }
+  do {
+    pass = await (back ? secrets.unbindStored(BATCH) : secrets.bindStored(BATCH))
     moved += pass.moved
-    failed = pass.failed
-    if (pass.moved === 0) break
-  }
+  } while (pass.moved > 0)
+  // What the last pass could not open stays, and is counted once
+  const { failed } = pass
   if (moved > 0 || failed > 0) log.info({ moved, failed, back }, 'the secrets of the data requests were moved')
   return { moved, failed }
 }
