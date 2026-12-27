@@ -7,15 +7,15 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 ## To go on from here (2026-12-27, 01:25)
 
-- **`0.2.9` is on production** since 2026-12-27, 01:13 (#768, the tag `v0.2.9`; the log has what was checked). By the owner's word nothing starts after it: **the flow waits for the owner.** What it has left is step 11 (16.7, one sitting of the owner in AWS) and step 12 (the acceptance, 21.17 and 16.9). The Telegram channels are `0.2.10`, flow 7.
+- **`0.2.9` is on production** since 2026-12-27, 01:13 (#768, the tag `v0.2.9`; the log has what was checked). **The flow waits for the owner.** What it has left is `0.2.10` (step 10f, I-219 to I-226, and its cut 10g), planned on 2026-12-27 and **not to be started before the owner says so** (10f is ⏸; on their word it turns 🟡 and row 42 starts); step 11 (16.7, one sitting of the owner in AWS); and step 12 (the acceptance, 21.17 and 16.9), after both. The Telegram channels are `0.2.11`, flow 7.
 - **Still to look at:** the first scheduled runs on `0.2.9`, on 2026-12-27: `0.1.1` at 07:00 and 19:00, the service at 16:00, 20:07 and 21:09 (the orchestrator's session has a timer for 21:17, which lives only while the app is open).
 - **Start new sessions,** Sonnet 5.5 at high effort, permissions auto, a worktree each, `source_branch: "develop"`. A session for a later row is opened on a turn that the owner's message begins, and held until "Go:".
 - **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The owner let account 1 pass the weekly stop of 90%; for account 2 they said nothing.
-- **The brief of each worker:** the unit alone, of step 10d; a fetch and a branch from `origin/develop`; then `AGENTS.md`, the output of `harness flow prompt 6 10d` narrowed to the unit, the section "Notes that every worker's brief carries" below, its own task or issue file, `start-task` (the claim first); done means merged with green checks and recorded; it waits for the checks in the foreground and reports once.
+- **The brief of each worker:** the unit alone, of step 10f; a fetch and a branch from `origin/develop`; then `AGENTS.md`, the output of `harness flow prompt 6 10f` narrowed to the unit, the section "Notes that every worker's brief carries" below, its own task or issue file, `start-task` (the claim first); done means merged with green checks and recorded; it waits for the checks in the foreground and reports once.
 - **The look at production of the evening of 2026-12-26 is made** (the log, 21:19): the first three runs on `0.2.8` and that of `0.1.1` are published, no errors.
 - **Worktrees to clear:** `awesome-dijkstra-81394e` (I-205) and `wizardly-heisenberg-d72fea` (26.7), which shells still held at 23:48.
 - **From I-216's review, no issue yet:** the address that an old version shows is I-218, by the owner's word; points 1 to 3 of its log are the host of a private feed alone, and 4, 6 and 7 are the owner's.
-- **From I-218's review** ([log](../issues/archived/I-218.log.md)): points 1 to 3 are [I-219](../issues/I-219.md), for `0.2.10` (flow 7, step 1a), by the owner's word of 2026-12-27. Point 4, a public feed on the host of a private outlet, is the owner's to decide.
+- **From I-218's review** ([log](../issues/archived/I-218.log.md)): points 1 to 3 are [I-219](../issues/I-219.md), for `0.2.10` (step 10f), by the owner's word of 2026-12-27. Point 4, a public feed on the host of a private outlet, is the owner's to decide.
 
 ## How the owner wants the flow run
 
