@@ -1,0 +1,1 @@
+Fixed: the plan "Contact sales" is named «Зв’язатися з відділом продажів» in Ukrainian, on the landing page and the plans page, and the line that the contact comes with the payments says «Зв’язок із відділом продажів».

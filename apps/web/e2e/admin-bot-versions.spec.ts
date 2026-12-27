@@ -10,7 +10,6 @@ const TEXT = {
   uk: {
     link: 'Версії налаштувань',
     named: 'Зробив адміністратор:',
-    userSees: 'Зробив адміністратор',
     version: (number: number): string => `Версія ${String(number)}`,
     all: 'Усі версії',
     private: 'Джерело, яке користувач тримає приватним: його адресу не показано',
@@ -19,7 +18,6 @@ const TEXT = {
   en: {
     link: 'Versions of the settings',
     named: 'Made by an admin:',
-    userSees: 'Made by an admin',
     version: (number: number): string => `Version ${String(number)}`,
     all: 'All the versions',
     private: 'A source that its user keeps private: its address is not shown',
@@ -33,7 +31,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
   const text = TEXT[language]
 
   test.describe(`the versions of a bot in the admin area, in ${language}`, () => {
-    test('names the admin who made a version, opens it, and tells the user only "an admin"', async ({
+    test('names the admin who made a version, opens it, and leaves the user’s own page of the history closed', async ({
       browser,
       page
     }) => {
@@ -63,10 +61,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.getByRole('link', { name: text.all }).click()
       await expect(page).toHaveURL(`/${language}/admin/bots/${botId}/versions`)
 
-      await user.goto(`/${language}/app/bots/${botId}/versions`)
-      const own = user.getByTestId('version-list').getByRole('listitem').nth(0)
-      await expect(own).toContainText(text.userSees)
-      await expect(own).not.toContainText(email)
+      // The user's own page of the history is closed for now (I-222); what it would say of the admin is held by the API's integration test
+      expect((await user.goto(`/${language}/app/bots/${botId}/versions`))?.status()).toBe(404)
       await user.context().close()
     })
 
@@ -93,8 +89,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         await expect(page.locator('body')).not.toContainText('private-feed.example')
         await noOverflow(page)
       }
-      await user.goto(`/${language}/app/bots/${botId}/versions/2`)
-      await expect(user.locator('body')).toContainText('private-feed.example')
+      expect((await user.goto(`/${language}/app/bots/${botId}/versions/2`))?.status()).toBe(404)
       await user.context().close()
     })
 

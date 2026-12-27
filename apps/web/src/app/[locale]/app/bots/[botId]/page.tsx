@@ -17,6 +17,7 @@ import { TestCard } from '@/components/bots/test/test-card'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Link } from '@/i18n/navigation'
 import { hasNoLiveDestination } from '@/lib/bots/channel-mode'
+import { historyOpenToUsers } from '@/lib/bots/history-access'
 import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBotOrUnreadable } from '@/lib/bots/read-bots'
 import { UNREADABLE_BOT } from '@/lib/bots/unreadable'
@@ -110,15 +111,14 @@ function StateCard({ bot, lastRun, timeZone }: { bot: Bot; lastRun: Run | null; 
           </Link>
         </p>
       )}
-      <Link href={`/app/bots/${bot.id}/runs`} className="tap-line w-fit font-medium underline-offset-4 hover:underline">
+      <Link href={`/app/bots/${bot.id}/runs`} className="tap-line w-fit font-medium underline underline-offset-4">
         {t('runs')}
       </Link>
-      <Link
-        href={`/app/bots/${bot.id}/versions`}
-        className="tap-line w-fit font-medium underline-offset-4 hover:underline"
-      >
-        {t('versions')}
-      </Link>
+      {historyOpenToUsers() && (
+        <Link href={`/app/bots/${bot.id}/versions`} className="tap-line w-fit font-medium underline underline-offset-4">
+          {t('versions')}
+        </Link>
+      )}
     </SettingsCard>
   )
 }

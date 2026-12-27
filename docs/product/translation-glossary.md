@@ -53,6 +53,7 @@ A cell with `–` has no word of its own in that language (it is left out or sai
 | sign in | увійти | sign in | войти | se connecter | anmelden | zaloguj się |
 | sign up | зареєструватися | sign up | зарегистрироваться | créer un compte | registrieren | zarejestruj się |
 | plan | тариф | plan | тариф | formule | Tarif | plan |
+| sales team (the plan «Contact sales») | відділ продажів: «Зв’язатися з відділом продажів» | sales: “Contact sales” | отдел продаж: «Связаться с отделом продаж» | l’équipe commerciale: « Contacter l’équipe commerciale » | Vertrieb: „Vertrieb kontaktieren“ | «Skontaktuj się z nami» (“contact us”, as a Polish website says it) |
 | limit | ліміт | limit | лимит | limite | Limit | limit |
 | key (of the search or the model) | ключ | key | ключ | clé | Schlüssel | klucz |
 | notification | сповіщення | notification | уведомление | notification | Benachrichtigung | powiadomienie |

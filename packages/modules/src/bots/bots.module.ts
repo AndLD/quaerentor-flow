@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
+import { BOT_HISTORY_FOR_USERS } from '@quaerentor/contracts'
 import type { Clock, JobQueue, Logger, Notifier, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BotImagesModule } from '../bot-images/index.js'
@@ -31,7 +32,7 @@ import { PrismaDestinationTokenRepository } from './infrastructure/prisma-destin
 import { PrismaRequestSecretRepository } from './infrastructure/prisma-request-secret-repository.js'
 import { TelegramChannelCheck } from './infrastructure/telegram-channel-check.js'
 import { BotDraftsController } from './interfaces/bot-drafts.controller.js'
-import { BotHistoryController } from './interfaces/bot-history.controller.js'
+import { BOT_HISTORY_FOR_USERS_OPEN, BotHistoryController } from './interfaces/bot-history.controller.js'
 import { BotsController } from './interfaces/bots.controller.js'
 
 /** What reading the stored settings of the bots finds is logged and told to the admins (I-179): the one reader of both processes. */
@@ -71,6 +72,7 @@ const botsProvider = {
   providers: [
     settingsReadingsProvider,
     botsProvider,
+    { provide: BOT_HISTORY_FOR_USERS_OPEN, useValue: BOT_HISTORY_FOR_USERS },
     {
       provide: BOT_HISTORY,
       useFactory: (database: Database): BotHistory => new BotHistory(new PrismaBotHistoryStore(database)),
