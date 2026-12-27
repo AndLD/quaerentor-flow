@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { BOT_ACCESS, GUEST_ACCESS } from '../../src/bot-access/index.js'
+import { BotHistory } from '../../src/bots/application/bot-history.js'
+import { PrismaBotHistoryStore } from '../../src/bots/infrastructure/prisma-bot-history-store.js'
 import { BotGuests } from '../../src/bots/application/bot-guests.js'
 import { PrismaBotGuestRepository } from '../../src/bots/infrastructure/prisma-bot-guest-repository.js'
 import { PrismaBotRepository } from '../../src/bots/infrastructure/prisma-bot-repository.js'
@@ -112,5 +114,62 @@ describe('the guests of a bot, in the database (task 22.1)', () => {
       (await database.botVersion.findUniqueOrThrow({ where: { botId_version: { botId: BOT, version: 2 } } }))
         .authorUserId
     ).toBeNull()
+  })
+
+  it('shuts the bot to its guests while its owner is blocked or asks to be deleted, and opens it again when the owner is back', async () => {
+    await guests.grant(BOT, EDDIE, GUEST_ACCESS.Editor, ANN)
+    const open = async (): Promise<boolean> => (await guests.standingOf(EDDIE, BOT)) !== null
+
+    await database.user.update({ where: { id: ANN }, data: { access: 'blocked' } })
+    expect(await open()).toBe(false)
+    expect(await guests.standingOf(ANN, BOT)).not.toBeNull()
+    await database.user.update({ where: { id: ANN }, data: { access: 'active' } })
+    expect(await open()).toBe(true)
+
+    await database.accountDeletion.create({ data: { userId: ANN, requestedAt: at, eraseAt: at } })
+    expect(await open()).toBe(false)
+    await database.accountDeletion.deleteMany({ where: { userId: ANN } })
+    expect(await open()).toBe(true)
+    // The access was kept all the while
+    expect(await database.botGuest.count()).toBe(1)
+  })
+
+  it('shuts the bot to a guest whose access rests, and opens it when it is back', async () => {
+    await guests.grant(BOT, EDDIE, GUEST_ACCESS.Viewer, ANN)
+
+    await database.botGuest.updateMany({ data: { restsSince: at } })
+    expect(await guests.standingOf(EDDIE, BOT)).toBeNull()
+    expect((await guests.standingOf(ANN, BOT))?.access).toBe(BOT_ACCESS.Owner)
+
+    await database.botGuest.updateMany({ data: { restsSince: null } })
+    expect((await guests.standingOf(EDDIE, BOT))?.access).toBe(BOT_ACCESS.Viewer)
+  })
+
+  it('says in the history who of the guests saved a version: a guest, and a former one when the access went or the account was erased', async () => {
+    await guests.grant(BOT, EDDIE, GUEST_ACCESS.Editor, ANN)
+    await guests.grant(BOT, VERA, GUEST_ACCESS.Editor, ANN)
+    const bots = new PrismaBotRepository(database)
+    for (const [version, authorUserId] of [
+      [1, EDDIE],
+      [2, VERA],
+      [3, ANN]
+    ] as const) {
+      await bots.saveVersion(ANN, BOT, {
+        version,
+        configuration: { ...ownerConfiguration, description: `Version ${String(version + 1)}` },
+        at,
+        authorUserId
+      })
+    }
+    const history = new BotHistory(new PrismaBotHistoryStore(database))
+    const by = async (): Promise<(string | null | undefined)[]> =>
+      ((await history.page(ANN, BOT))?.versions ?? []).map(({ byGuest }) => byGuest)
+
+    // Newest first: the owner's own, Vera, Eddie, and the first version, which the owner makes
+    expect(await by()).toEqual([null, 'guest', 'guest', null])
+
+    await guests.end(BOT, EDDIE)
+    await database.user.delete({ where: { id: VERA } })
+    expect(await by()).toEqual([null, 'former_guest', 'former_guest', null])
   })
 })
