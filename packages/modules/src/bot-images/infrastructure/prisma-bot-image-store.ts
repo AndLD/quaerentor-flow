@@ -40,7 +40,12 @@ export class PrismaBotImageStore implements BotImageStore {
       const changed =
         slot === BOT_IMAGE_SLOT.Image ? (before?.imageKey ?? null) !== key : (before?.coverImageKey ?? null) !== key
       if (!held.deleted && changed) {
-        await appendVersion(transaction, botId, held, { author: VERSION_AUTHOR.User, at, profileChanged: true })
+        await appendVersion(transaction, botId, held, {
+          author: VERSION_AUTHOR.User,
+          authorUserId: held.userId,
+          at,
+          profileChanged: true
+        })
       }
     })
   }

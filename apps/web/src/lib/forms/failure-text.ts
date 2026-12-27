@@ -80,6 +80,7 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.TopicLimit]: 'topicLimit',
   [API_ERROR_CODE.FixedItemLimit]: 'fixedItemLimit',
   [API_ERROR_CODE.RetentionLimit]: 'retentionLimit',
+  [API_ERROR_CODE.SentenceLimit]: 'sentenceLimit',
   [API_ERROR_CODE.RunInProgress]: 'runInProgress',
   [API_ERROR_CODE.PreviewInProgress]: 'previewInProgress',
   [API_ERROR_CODE.ChannelOff]: 'channelOff',
@@ -92,6 +93,8 @@ export const FAILURE_TEXT: Readonly<Record<Failure, FailureTextKey>> = {
   [API_ERROR_CODE.ReviewEditRefused]: 'reviewEditRefused',
   [API_ERROR_CODE.BotOwnerBlocked]: 'botOwnerBlocked',
   [API_ERROR_CODE.BotOwnerDeleting]: 'botOwnerDeleting',
+  [API_ERROR_CODE.BotAccessMissing]: 'botAccessMissing',
+  [API_ERROR_CODE.BotChannelsOwnerOnly]: 'botChannelsOwnerOnly',
   [API_ERROR_CODE.RequestRefused]: 'general',
   // The admin area's refusals, whose own texts come with its pages (task 13.2)
   [API_ERROR_CODE.PermissionMissing]: 'permissionMissing',

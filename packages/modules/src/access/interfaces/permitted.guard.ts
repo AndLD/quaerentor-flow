@@ -44,6 +44,12 @@ const pathsOf = (target: object): readonly string[] => {
   return paths.length > 0 ? paths : ['']
 }
 
+/** The paths that a route is served at, each as its segments: the controller's joined with the handler's. */
+export const routeSegmentsOf = (controller: object, handler: object): readonly (readonly string[])[] =>
+  pathsOf(controller).flatMap((base) =>
+    pathsOf(handler).map((path) => `${base}/${path}`.split('/').filter((segment) => segment.length > 0))
+  )
+
 /**
  * Whether a route is under the admin area: any of the paths its controller and its handler join into starts with it. Routes are not
  * mounted by `RouterModule` in this API; a module mounted under `admin` that way would not be seen here.

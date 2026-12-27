@@ -1,6 +1,6 @@
 'use client'
 
-import { type Limit, UNLIMITED } from '@quaerentor/contracts'
+import { type Limit, SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { TextField } from '@/components/account/text-field'
@@ -14,9 +14,13 @@ export const LIMIT_NAMES = [
   'runsPer24Hours',
   'fixedItemsPerBot',
   'retentionDays',
-  'dataRequestTestsPerDay'
+  'dataRequestTestsPerDay',
+  'sentenceLength'
 ] as const
 export type LimitFieldName = (typeof LIMIT_NAMES)[number]
+
+/** The limits that have no unlimited: a number between the bounds (I-227). */
+const BOUNDED: readonly string[] = ['sentenceLength']
 
 /** What the fields of the limits hold: a text for the number of each, and whether its box of unlimited is ticked. */
 export interface LimitFieldsValue {
@@ -75,22 +79,30 @@ export function LimitFields({
             })}
             value={value.text[name] ?? ''}
             disabled={value.unlimited[name] === true}
-            error={invalid.includes(name) ? t('limitError') : undefined}
+            error={
+              invalid.includes(name)
+                ? BOUNDED.includes(name)
+                  ? t('limitErrorSentence', { min: SENTENCE_LENGTH.min, max: SENTENCE_LENGTH.max })
+                  : t('limitError')
+                : undefined
+            }
             onChange={(event) => {
               onChange({ ...value, text: { ...value.text, [name]: event.target.value } })
             }}
           />
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id={`${idPrefix}unlimited-${name}`}
-              checked={value.unlimited[name] === true}
-              aria-label={t('unlimitedOf', { limit: t(`limit.${name}`) })}
-              onCheckedChange={(checked) => {
-                onChange({ ...value, unlimited: { ...value.unlimited, [name]: checked === true } })
-              }}
-            />
-            <Label htmlFor={`${idPrefix}unlimited-${name}`}>{t('unlimited')}</Label>
-          </div>
+          {!BOUNDED.includes(name) && (
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id={`${idPrefix}unlimited-${name}`}
+                checked={value.unlimited[name] === true}
+                aria-label={t('unlimitedOf', { limit: t(`limit.${name}`) })}
+                onCheckedChange={(checked) => {
+                  onChange({ ...value, unlimited: { ...value.unlimited, [name]: checked === true } })
+                }}
+              />
+              <Label htmlFor={`${idPrefix}unlimited-${name}`}>{t('unlimited')}</Label>
+            </div>
+          )}
         </div>
       ))}
     </>

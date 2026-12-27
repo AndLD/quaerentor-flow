@@ -1,5 +1,6 @@
 import { SendEmailCommand, type SendEmailCommandInput, type SendEmailCommandOutput } from '@aws-sdk/client-sesv2'
-import type { Email, EmailSender } from '@quaerentor/kernel'
+import { type Email, type EmailSender, PassingFailure } from '@quaerentor/kernel'
+import { networkFailureOf } from '../../http/index.js'
 
 /** What the sender needs of the SES client: it takes a command. */
 export interface SesClient {
@@ -46,11 +47,31 @@ export class SesEmailSender implements EmailSender {
       const { MessageId } = await this.client.send(new SendEmailCommand(input))
       return { messageId: MessageId ?? null }
     } catch (error) {
-      // SES's own words may name the address (a rejected recipient): the queue keeps the reason of a failed job, so only the kind of failure goes on
-      const { name, $metadata } = error as { name?: string; $metadata?: { httpStatusCode?: number } }
-      // No `cause`: it would carry the words that were left out
-      // eslint-disable-next-line preserve-caught-error
-      throw new Error(`SES refused an email: ${name ?? 'an error'} ${String($metadata?.httpStatusCode ?? '')}`.trim())
+      throw failureOf(error)
     }
   }
+}
+
+/** The names of the failures that pass, which SES may give with a status of its own kind (a limit of requests). */
+const PASSING_NAMES = new Set(['TooManyRequestsException', 'ThrottlingException', 'RequestTimeout', 'TimeoutError'])
+
+/** Whether SES's refusal passes: too many requests, or an error of its side. The others (a refused address or message, a key without the right, an unverified domain, a sending paused) last. */
+const passes = (name: string | undefined, status: number): boolean =>
+  status === 429 || status >= 500 || (name !== undefined && PASSING_NAMES.has(name))
+
+/**
+ * What the queue is told of a failure: a `PassingFailure` when SES gave no answer or its refusal passes, a plain `Error` (the job ends at once)
+ * when it lasts. SES's own words may name the address (a rejected recipient) and the queue keeps the reason of a failed job, so the reason holds
+ * only the name of the failure and its status, or what `networkFailureOf` tells of a failure with no answer. No `cause` goes with it either.
+ */
+function failureOf(error: unknown): Error {
+  const { name, $metadata } = (typeof error === 'object' && error !== null ? error : {}) as {
+    name?: unknown
+    $metadata?: { httpStatusCode?: number }
+  }
+  const status = $metadata?.httpStatusCode
+  if (status === undefined) return new PassingFailure(`SES gave no answer: ${networkFailureOf(error)}`)
+  const named = typeof name === 'string' && /^[A-Za-z]+$/.test(name) ? name : undefined
+  const reason = `SES refused an email: ${named ?? 'an error'} ${String(status)}`
+  return passes(named, status) ? new PassingFailure(reason) : new Error(reason)
 }

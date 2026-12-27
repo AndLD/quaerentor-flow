@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
+import { APP_GUARD } from '@nestjs/core'
 import { BOT_HISTORY_FOR_USERS } from '@quaerentor/contracts'
 import type { Clock, JobQueue, Logger, Notifier, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
@@ -20,17 +21,20 @@ import { storedSchedule } from '../service-defaults/index.js'
 import { BotSchedules } from './application/bot-schedules.js'
 import { BOT_SECRETS, BotSecrets } from './application/bot-secrets.js'
 import { BOT_DRAFTS, BotDrafts } from './application/bot-drafts.js'
+import { BOT_GUESTS, BotGuests } from './application/bot-guests.js'
 import { BOT_HISTORY, BotHistory } from './application/bot-history.js'
 import { BOTS, Bots } from './application/bots.js'
 import { type SettingsReadings, WatchedSettings } from './application/settings-readings.js'
 import { DESTINATION_TOKENS, DestinationTokens } from './application/destination-tokens.js'
 import { REQUEST_SECRETS, RequestSecrets } from './application/request-secrets.js'
+import { PrismaBotGuestRepository } from './infrastructure/prisma-bot-guest-repository.js'
 import { PrismaBotDraftRepository } from './infrastructure/prisma-bot-draft-repository.js'
 import { PrismaBotHistoryStore } from './infrastructure/prisma-bot-history-store.js'
 import { PrismaBotRepository } from './infrastructure/prisma-bot-repository.js'
 import { PrismaDestinationTokenRepository } from './infrastructure/prisma-destination-token-repository.js'
 import { PrismaRequestSecretRepository } from './infrastructure/prisma-request-secret-repository.js'
 import { TelegramChannelCheck } from './infrastructure/telegram-channel-check.js'
+import { BotAccessGuard } from './interfaces/bot-access.guard.js'
 import { BotDraftsController } from './interfaces/bot-drafts.controller.js'
 import { BOT_HISTORY_FOR_USERS_OPEN, BotHistoryController } from './interfaces/bot-history.controller.js'
 import { BotsController } from './interfaces/bots.controller.js'
@@ -72,6 +76,14 @@ const botsProvider = {
   providers: [
     settingsReadingsProvider,
     botsProvider,
+    {
+      provide: BOT_GUESTS,
+      useFactory: (database: Database, clock: Clock): BotGuests =>
+        new BotGuests(new PrismaBotGuestRepository(database), () => clock.now()),
+      inject: [DATABASE, CLOCK]
+    },
+    // Every route of a bot names what it needs of the one who calls it, and this guard reads their access at each request (task 22.1)
+    { provide: APP_GUARD, useClass: BotAccessGuard },
     { provide: BOT_HISTORY_FOR_USERS_OPEN, useValue: BOT_HISTORY_FOR_USERS },
     {
       provide: BOT_HISTORY,
@@ -120,7 +132,7 @@ const botsProvider = {
       inject: [BOTS, DATABASE, SECRET_ENCRYPTER, CLOCK, SETTINGS_READINGS]
     }
   ],
-  exports: [BOTS, BOT_DRAFTS, BOT_HISTORY, REQUEST_SECRETS]
+  exports: [BOTS, BOT_DRAFTS, BOT_GUESTS, BOT_HISTORY, REQUEST_SECRETS]
 })
 export class BotsModule {}
 

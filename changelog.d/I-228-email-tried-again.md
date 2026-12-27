@@ -1,0 +1,1 @@
+Fixed: An email that Amazon SES could not take for a passing reason (no answer, too many requests, an error on its side) is tried again over about an hour, and no longer lost; one that SES refuses for good, such as an unverified domain or a wrong key, still ends among the failed jobs, where the admins see it.

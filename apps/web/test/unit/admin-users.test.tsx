@@ -72,7 +72,8 @@ const NONE: LimitOverride = {
   runsPer24Hours: null,
   fixedItemsPerBot: null,
   retentionDays: null,
-  dataRequestTestsPerDay: null
+  dataRequestTestsPerDay: null,
+  sentenceLength: null
 }
 const usage = {
   plan: 'free',
@@ -85,7 +86,8 @@ const usage = {
     runsPer24Hours: 2,
     fixedItemsPerBot: 0,
     retentionDays: 14,
-    dataRequestTestsPerDay: 20
+    dataRequestTestsPerDay: 20,
+    sentenceLength: 500
   }
 }
 const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail => ({
@@ -399,6 +401,38 @@ describe('the unlimited limits of a user', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Number of bots: unlimited' }))
     expect(screen.getByLabelText('Number of bots')).toBeEnabled()
+  })
+})
+
+describe('the longest sentence of a user (I-227)', () => {
+  it('is raised by a number from 3 to 4000, and has no box of unlimited', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
+    const raised = {
+      usage: { ...usage, limits: { ...usage.limits, sentenceLength: 3000 } },
+      override: { ...NONE, sentenceLength: 3000 }
+    }
+    const asked = stubApi({ [`PUT /api/admin/users/${OTHER}/limits`]: () => json(raised) })
+    renderIn('en', await UserPage({ params: params() }))
+    const field = screen.getByLabelText('Longest sentence of a bot, characters')
+
+    expect(screen.getByText('The limit now: 500')).toBeInTheDocument()
+    expect(screen.getByText('Longest sentence for a bot, in characters: 500')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /Longest sentence of a bot, characters: unlimited/ })).toBeNull()
+    expect(screen.getAllByRole('checkbox')).toHaveLength(6)
+
+    for (const bad of ['2', '4001', '12.5', 'many']) {
+      fireEvent.change(field, { target: { value: bad } })
+      press('Save the limits')
+      expect(await screen.findByText('Enter a whole number from 3 to 4000, or leave it empty.')).toBeInTheDocument()
+    }
+    expect(writes(asked)).toEqual([])
+
+    fireEvent.change(field, { target: { value: '3000' } })
+    press('Save the limits')
+    await screen.findByText('The limits are saved.')
+    expect(writes(asked)[0]).toMatchObject({ method: 'PUT', body: { ...NONE, sentenceLength: 3000 } })
+    expect(screen.getByText('The limit now: 3000')).toBeInTheDocument()
   })
 })
 

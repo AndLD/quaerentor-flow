@@ -1,5 +1,6 @@
 import { MAINTENANCE_TASK, maintenanceQueue, PUBLISHING_ACTION, stageQueue } from '@quaerentor/contracts'
 import { type Clock, type JobQueue, STAGE } from '@quaerentor/kernel'
+import { actorOf } from '../../bot-access/index.js'
 import type { BotOwner } from '../../bots/index.js'
 import { type Runs, STAGE_RETRY } from '../../runs/index.js'
 
@@ -33,12 +34,12 @@ export class Publications {
    * Sends again what a run's posts did not deliver; false when the run is not of the user's bot. The runner tells `askedBy` what came of it
    * (the owner, unless an admin asks as the owner).
    */
-  resend(owner: BotOwner, botId: string, runId: string, askedBy: string = owner.id): Promise<boolean> {
+  resend(owner: BotOwner, botId: string, runId: string, askedBy: string = actorOf(owner)): Promise<boolean> {
     return this.queueAction(owner, botId, runId, PUBLISHING_ACTION.Resend, askedBy)
   }
 
   /** Takes a run's posts down from their channels; false when the run is not of the user's bot. The runner tells `askedBy` what came of it. */
-  takeDown(owner: BotOwner, botId: string, runId: string, askedBy: string = owner.id): Promise<boolean> {
+  takeDown(owner: BotOwner, botId: string, runId: string, askedBy: string = actorOf(owner)): Promise<boolean> {
     return this.queueAction(owner, botId, runId, PUBLISHING_ACTION.TakeDown, askedBy)
   }
 

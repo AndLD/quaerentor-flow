@@ -22,6 +22,8 @@ model Bot {
   /// The bot's own keys of the providers, beside the user's (task I-188)
   apiKeys        BotApiKey[]
   requestSecrets RequestSecret[]
+  /// The people the owner gave access to, beside the owner (task 22.1)
+  guests         BotGuest[]
   runs           Run[]
   connection     ChannelConnection?
   /// The tags of the newest version, each trimmed and in lower case, so that the bots library finds a bot by one (task 25.1); kept by the saves
@@ -67,6 +69,9 @@ model BotVersion {
   createdAt     DateTime @map("created_at") @db.Timestamptz(3)
   /// Who made it: user, admin or service (the sources that the runs found), task I-202
   author        String   @default("user")
+  /// The user who saved it when `author` is user: the owner or an editor of the bot (task 22.1); none for a version of an admin or the service, or of a user whose account is gone
+  authorUserId  String?  @map("author_user_id") @db.Uuid
+  authorUser    User?    @relation("BotVersionAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
   /// The sources that stand beside the settings (the sites of the bot, chosen or found, and the feeds its user keeps private), by kind and address; the settings hold no new field, since an older version of the service refuses one it does not know
   sources       Json     @default("[]")
   /// What it changed over the version before it: settings, name, sources, profile
@@ -75,7 +80,28 @@ model BotVersion {
   sourcesChange Json?    @map("sources_change")
 
   @@id([botId, version])
+  @@index([authorUserId])
   @@map("bot_versions")
+}
+
+/// A guest of a bot, beside its owner (task 22.1): the access is read at each request, so that taking it away holds at once.
+model BotGuest {
+  botId     String   @map("bot_id") @db.Uuid
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation("BotGuestUser", fields: [userId], references: [id], onDelete: Cascade)
+  /// viewer or editor
+  access    String
+  /// The owner who gave it (the user's record, which may be gone)
+  grantedBy String?  @map("granted_by") @db.Uuid
+  granter   User?    @relation("BotGuestGranter", fields: [grantedBy], references: [id], onDelete: SetNull)
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@id([botId, userId])
+  @@index([userId])
+  @@index([grantedBy])
+  @@map("bot_guests")
 }
 
 /// A destination's Telegram token, encrypted by record 0008: only the runners open it.

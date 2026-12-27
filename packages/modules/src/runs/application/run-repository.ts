@@ -20,6 +20,8 @@ export interface StartRequest {
   /** The keyed hash of the network address a test run was asked from, kept for a day to count its runs (record 0013). */
   readonly addressHash?: string
   readonly byAdmin?: true
+  /** The user who started it by hand: the bot's owner, or an editor of it (task 22.1). */
+  readonly startedBy?: string
   /** A test run that asks to search the web too: it does where a wider run is left, and searches the news alone where none is. */
   readonly wider?: true
   /** The destination a channel test sends its post to; the start is refused where the bot has none of that id, or it is off. */

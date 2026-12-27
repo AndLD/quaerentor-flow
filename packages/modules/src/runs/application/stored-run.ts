@@ -38,6 +38,8 @@ export interface StoredRun {
   readonly trigger: RunTrigger
   /** An admin asked for the run in the admin area, not the bot's user (I-131). */
   readonly byAdmin?: true
+  /** The user who started it by hand: the bot's owner, or an editor of it; none for a scheduled run, an admin's, or one whose user's account is gone (task 22.1). */
+  readonly startedBy?: string
   /** A test run that searches the web too, on the service's key of Tavily (task 21.8). */
   readonly wider?: true
   /** The destination a channel test sends its post to (task 21.14). */

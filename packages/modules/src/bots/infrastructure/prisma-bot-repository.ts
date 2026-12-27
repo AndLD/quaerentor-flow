@@ -117,7 +117,9 @@ export class PrismaBotRepository implements BotRepository {
           language: configuration.language
         }
       })
-      await transaction.botVersion.create({ data: { botId: id, version, configuration, createdAt } })
+      await transaction.botVersion.create({
+        data: { botId: id, version, configuration, createdAt, authorUserId: userId }
+      })
       return true
     })
   }
@@ -169,6 +171,7 @@ export class PrismaBotRepository implements BotRepository {
       readonly configuration: BotConfiguration
       readonly at: Date
       readonly author?: VersionAuthor
+      readonly authorUserId?: string | undefined
       readonly draftRevision?: number | undefined
       readonly uses?: UsesChange | undefined
     }
@@ -199,6 +202,7 @@ export class PrismaBotRepository implements BotRepository {
       // What a save of the same settings under the same name changes is nothing: it makes no version
       await appendVersion(transaction, botId, bot, {
         author: change.author ?? VERSION_AUTHOR.User,
+        authorUserId: change.authorUserId,
         at: change.at,
         configuration: change.configuration,
         settingsChanged: !isDeepStrictEqual(plain(before), plain(change.configuration)),
@@ -221,12 +225,18 @@ export class PrismaBotRepository implements BotRepository {
     })
   }
 
-  async rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null> {
+  async rename(
+    userId: string,
+    botId: string,
+    name: string,
+    at: Date,
+    authorUserId: string = userId
+  ): Promise<StoredBot | null> {
     const renamed = await this.database.$transaction(async (transaction) => {
       const bot = await holdBot(transaction, botId)
       if (bot === null || bot.userId !== userId || bot.deleted) return false
       // The name is the bot's own, whatever its version; a new name is a version of its own (I-202)
-      await appendVersion(transaction, botId, bot, { author: VERSION_AUTHOR.User, at, name })
+      await appendVersion(transaction, botId, bot, { author: VERSION_AUTHOR.User, authorUserId, at, name })
       return true
     })
     return renamed ? this.find(userId, botId) : null
@@ -324,7 +334,12 @@ export class PrismaBotRepository implements BotRepository {
 
   recordSources(
     botId: string,
-    change: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
+    change: {
+      readonly author: VersionAuthor
+      readonly authorUserId?: string | undefined
+      readonly at: Date
+      readonly into?: 'first' | 'newest'
+    }
   ): Promise<boolean> {
     return this.database.$transaction(
       async (transaction) => (await reconcileSources(transaction, botId, change)) !== null
@@ -333,7 +348,12 @@ export class PrismaBotRepository implements BotRepository {
 
   async changeSources(
     botId: string,
-    change: { readonly author: VersionAuthor; readonly at: Date; readonly uses: UsesChange }
+    change: {
+      readonly author: VersionAuthor
+      readonly authorUserId?: string | undefined
+      readonly at: Date
+      readonly uses: UsesChange
+    }
   ): Promise<boolean> {
     return (await changeSources(this.database, botId, change)) !== null
   }

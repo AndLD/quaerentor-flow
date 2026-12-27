@@ -46,6 +46,7 @@ export function LimitsCard({ usage }: { usage: Usage }): JSX.Element {
                   : t('of', { value: usage.botsUsed, limit: usage.limits.bots })
               }
             />
+            <Figure label={t('sentenceLength')} value={t('characters', { count: usage.limits.sentenceLength })} />
           </dl>
         </CardContent>
       </Card>

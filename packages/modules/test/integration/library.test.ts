@@ -290,10 +290,33 @@ describe('the shared library of sources in the store', () => {
     const store = new PrismaLibraryRepository(database)
     await store.addUse(bot(4), own.value.id, at)
 
+    // The copy is its user's own bot, as the cabinet makes it, and a guest's copy is another user's (task 22.1)
+    const stranger = 'a0000000-0000-4000-8000-0000000000b0'
+    for (const id of [ANN, stranger]) {
+      await database.user.upsert({
+        where: { id },
+        create: { id, language: 'en', timeZone: 'Europe/Kyiv', createdAt: at },
+        update: {}
+      })
+    }
+    for (const [n, userId] of [
+      [5, ANN],
+      [8, stranger]
+    ] as const) {
+      await database.bot.upsert({
+        where: { id: bot(n) },
+        create: { id: bot(n), userId, name: 'Bot', state: 'active', version: 1, createdAt: at, updatedAt: at },
+        update: { userId, deletedAt: null }
+      })
+    }
+
     await new LibraryCopies(store, { now: () => at }).copy(bot(4), bot(5))
+    await new LibraryCopies(store, { now: () => at }).copy(bot(4), bot(8))
     await store.copyUses(bot(6), bot(7), at)
 
     expect((await store.usesOf(bot(5))).map(({ entry }) => entry.id)).toEqual([own.value.id])
+    // What its author keeps private is not given to another user's copy: the address of a feed may hold a key
+    expect(await store.usesOf(bot(8))).toEqual([])
     expect(await store.usesOf(bot(4))).toHaveLength(1)
     expect(await store.usesOf(bot(7))).toEqual([])
   })

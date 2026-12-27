@@ -72,7 +72,9 @@ export const BOT_FAILURE = {
   /** The draft was saved, published or discarded since the page read it: another window did (task 21.15). */
   DraftStale: 'draft-stale',
   /** The live settings were saved since the draft was made, and the user has not said to write over them (task 21.15). */
-  DraftBehind: 'draft-behind'
+  DraftBehind: 'draft-behind',
+  /** The save is an editor's, and it changes the channels of the bot, their addresses or their modes, which only the owner does (task 22.1). */
+  ChannelsOwnerOnly: 'channels-owner-only'
 } as const
 export type BotFailure = (typeof BOT_FAILURE)[keyof typeof BOT_FAILURE]
 

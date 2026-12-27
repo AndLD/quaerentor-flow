@@ -1,4 +1,4 @@
-import { UNLIMITED } from '@quaerentor/kernel/terms'
+import { SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 
 // What a user's plan lets them do, and how much of it they have used (task 12.4, product specification "Plans and limits").
@@ -8,6 +8,9 @@ const count = z.number().int().nonnegative()
 /** A limit: how many, or `unlimited` (task 13.18), which the domain and the contracts say the one way. */
 export const limitSchema = z.union([count, z.literal(UNLIMITED)])
 
+/** A length of the sentence: a whole number from the shortest sentence that is taken to the most that the contract holds. */
+export const sentenceLengthSchema = z.number().int().min(SENTENCE_LENGTH.min).max(SENTENCE_LENGTH.max)
+
 /** The limits that hold for a user: their plan's, each raised where an admin raised it for them. */
 export const limitsSchema = z.strictObject({
   bots: limitSchema,
@@ -16,7 +19,9 @@ export const limitsSchema = z.strictObject({
   fixedItemsPerBot: limitSchema,
   retentionDays: limitSchema,
   /** The tests of the editor of the data requests in 24 hours. */
-  dataRequestTestsPerDay: limitSchema
+  dataRequestTestsPerDay: limitSchema,
+  /** The longest sentence that a bot is set up from, in characters; never unlimited. */
+  sentenceLength: sentenceLengthSchema
 })
 
 export type Limits = z.infer<typeof limitsSchema>

@@ -12,7 +12,7 @@ It never changes the database's schema: it refuses to start until [the API](../a
 
 It needs PostgreSQL and Redis; the whole service at once is in [the development guide](../../docs/engineering/development.md). Alone, after
 `npm ci && npm run build` at the root and after the API has started
-once, from a copy of [`.env.example`](./.env.example) with your values, which Git ignores:
+once, from a copy of [`.env.example`](.env.example) with your values, which Git ignores:
 
 ```bash
 cp -n apps/runner/.env.example apps/runner/.env

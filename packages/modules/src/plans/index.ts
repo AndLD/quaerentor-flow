@@ -8,8 +8,10 @@ export {
 } from './application/user-limits.js'
 export { breachedLimit, type LimitedConfiguration } from './domain/bot-limits.js'
 export {
+  BOUNDED_LIMITS,
   type BotShapeLimit,
   DEFAULT_PLAN,
+  isLimitValue,
   LIMIT,
   type LimitName,
   type LimitOverride,

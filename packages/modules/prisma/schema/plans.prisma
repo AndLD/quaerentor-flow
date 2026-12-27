@@ -11,6 +11,8 @@ model UserLimitOverride {
   retentionDays          Int?     @map("retention_days")
   /// The tests of the editor of the data requests in 24 hours
   dataRequestTestsPerDay Int?     @map("data_request_tests_per_day")
+  /// The longest sentence that a bot is set up from, in characters (I-227); never in `unlimited`
+  sentenceLength         Int?     @map("sentence_length")
   /// The names of the limits set to unlimited: such a limit has no number in its column
   unlimited              String[] @default([])
   updatedAt              DateTime @map("updated_at") @db.Timestamptz(3)

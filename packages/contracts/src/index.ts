@@ -138,6 +138,7 @@ export {
 } from './notifications/notifications.js'
 export { chatNoticeJobSchema, chatNoticeQueue, type ChatNoticeJob } from './notifications/chat-notices.js'
 export {
+  EMAIL_RETRY,
   EMAIL_STATUS,
   EMAIL_TEMPLATE,
   emailJobSchema,
@@ -145,6 +146,7 @@ export {
   emailLogListSchema,
   emailLogSearchSchema,
   emailQueue,
+  emailSendOptions,
   emailStatusSchema,
   unsubscribedSchema,
   unsubscribeSchema,
@@ -388,12 +390,13 @@ export {
   type UserTagsOfUser,
   type UserTagWithUsers
 } from './admin/user-tags.js'
-export { UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
+export { SENTENCE_LENGTH, UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
 export {
   limitSchema,
   limitsSchema,
   planSchema,
   plansSchema,
+  sentenceLengthSchema,
   usageSchema,
   type Limits,
   type Plan,
@@ -961,6 +964,8 @@ export {
   SITE_VIDEO_FILE_NAME,
   SITE_VIDEO_FILE_SPEC,
   SITE_VIDEO_KEY,
+  SHORTEST_VIDEO_SIDE,
+  LONGEST_VIDEO_SIDE,
   SUBTITLES_CONTENT_TYPE,
   adminIntroVideosSchema,
   introVideoDraftSchema,
@@ -975,6 +980,8 @@ export {
   siteVideoFileSchema,
   siteVideoKeyOf,
   siteVideoPathOf,
+  videoShapeSchema,
+  type VideoShape,
   type AdminIntroVideos,
   type IntroVideo,
   type IntroVideoDraft,

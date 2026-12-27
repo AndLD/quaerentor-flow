@@ -1,5 +1,6 @@
+import { BOT_NEED, BotHolder, BotNeeds, type BotHolding } from '../../bot-access/index.js'
 import { Controller, HttpCode, Inject, NotFoundException, Param, Post, UseGuards } from '@nestjs/common'
-import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { SignedIn } from '../../accounts/index.js'
 import type { Answer } from '../../nest/index.js'
 import { PUBLICATIONS, type Publications } from '../application/publications.js'
 
@@ -15,22 +16,24 @@ export class PublicationsController {
   constructor(@Inject(PUBLICATIONS) private readonly publications: Publications) {}
 
   @Post('resend')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   resend(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('runId') runId: string
   ): Answer<{ queued: true }> {
-    return this.publications.resend(user, botId, runId).then(queued)
+    return this.publications.resend(owner, botId, runId).then(queued)
   }
 
   @Post('take-down')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   takeDown(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('runId') runId: string
   ): Answer<{ queued: true }> {
-    return this.publications.takeDown(user, botId, runId).then(queued)
+    return this.publications.takeDown(owner, botId, runId).then(queued)
   }
 }

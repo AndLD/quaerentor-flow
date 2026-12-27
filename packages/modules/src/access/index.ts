@@ -13,6 +13,7 @@ export {
   ADMIN_PATH,
   HeldPermissions,
   isAdminRoute,
+  routeSegmentsOf,
   Permitted,
   Requires,
   requiredOf

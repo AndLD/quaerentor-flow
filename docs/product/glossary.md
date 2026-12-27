@@ -44,6 +44,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **legal page** | `LegalDocument` | – | the terms of use, the privacy policy, the cookie notice or the refund policy, each with versions a user accepts |
 | **library of sources** | `SourceLibrary` | library | the shared catalog of sources and outlets of the whole service, each with its tags, from which bots take their sources |
 | **limit** | `Limit` | – | a count a plan allows a user (bots, topics, runs, fixed items, retention), which an admin may raise for one user |
+| **longest sentence** | `sentenceLength` | – | the most characters of the text that a bot is set up from, a limit of the plan that an admin may raise for one user; 500 on every plan to begin with, at most 4000, and the one limit that is never unlimited |
 | **look-back limit** | `lookBackLimit` | – | the longest time window a search run may have; 24 hours by default |
 | **maintenance** | `Maintenance` | maintenance mode | a time when the website shows the maintenance page, scheduled and announced or started at once; admins pass through |
 | **multi-factor sign-in** | `mfa` | – | a second step of signing in; an option of every user and required of every admin |

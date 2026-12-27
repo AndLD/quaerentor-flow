@@ -126,6 +126,8 @@ export const API_ERROR_CODE = {
   DataRequestTestLimit: 'data_request_test_limit',
   /** A bot whose retention period is longer than the user's plan allows. */
   RetentionLimit: 'retention_limit',
+  /** A sentence to set a bot up from that is longer than the user's plan allows (I-227). */
+  SentenceLimit: 'sentence_limit',
   /** The test mode: the user has not said where they live. */
   TestResidenceNeeded: 'test_residence_needed',
   /** No test run in the European Economic Area, Switzerland or the United Kingdom (record 0013). */
@@ -172,6 +174,10 @@ export const API_ERROR_CODE = {
   BotOwnerBlocked: 'bot_owner_blocked',
   /** No run starts for a bot of an account that waits for its erasure. */
   BotOwnerDeleting: 'bot_owner_deleting',
+  /** The bot is seen by the signed-in user as a guest, and the action needs more than the access the owner gave (task 22.1). */
+  BotAccessMissing: 'bot_access_missing',
+  /** An editor's save moves the posts elsewhere: a channel, its address or its mode changes, which only the bot's owner may do (task 22.1). */
+  BotChannelsOwnerOnly: 'bot_channels_owner_only',
   RequestRefused: 'request_refused',
   /** A notification that cannot be switched off (task 15.4). */
   NotificationLocked: 'notification_locked',

@@ -27,6 +27,8 @@ export interface BotRepository {
       readonly at: Date
       /** Who saves: the user (by default), or an admin in the user's name. */
       readonly author?: VersionAuthor
+      /** The user whose save it is, for a version of `author` user: the owner or an editor (task 22.1). */
+      readonly authorUserId?: string | undefined
       /** The draft this save publishes, by its revision: it is deleted in the same transaction, and the save is refused (`draft-stale`) when it has changed since. */
       readonly draftRevision?: number | undefined
       /** A change of the bot's uses of the library that goes with the save, written in its transaction, so that the version holds both (I-207). */
@@ -34,7 +36,7 @@ export interface BotRepository {
     }
   ): Promise<StoredBot | BotFailure>
   /** Changes a bot's name, as a version of its own when the name is another; nothing when the user has no such bot. */
-  rename(userId: string, botId: string, name: string, at: Date): Promise<StoredBot | null>
+  rename(userId: string, botId: string, name: string, at: Date, authorUserId?: string): Promise<StoredBot | null>
   /** Marks a bot deleted; false when the user has no such bot. */
   delete(userId: string, botId: string, at: Date): Promise<boolean>
   /** Pauses or resumes a bot of the user, or of any user when `userId` is null (the service); nothing when there is no such bot. */
@@ -59,7 +61,12 @@ export interface BotRepository {
    */
   recordSources(
     botId: string,
-    change: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
+    change: {
+      readonly author: VersionAuthor
+      readonly authorUserId?: string | undefined
+      readonly at: Date
+      readonly into?: 'first' | 'newest'
+    }
   ): Promise<boolean>
   /**
    * Changes the uses of the bot's set of the library and writes the version that this makes, in one transaction under the hold of the bot's row (I-207): by
@@ -67,7 +74,12 @@ export interface BotRepository {
    */
   changeSources(
     botId: string,
-    change: { readonly author: VersionAuthor; readonly at: Date; readonly uses: UsesChange }
+    change: {
+      readonly author: VersionAuthor
+      readonly authorUserId?: string | undefined
+      readonly at: Date
+      readonly uses: UsesChange
+    }
   ): Promise<boolean>
   /** The newest versions that the service made by itself because the sources of the bot changed, with what each added and took away (I-202). */
   automaticVersions(botId: string, limit: number): Promise<AutomaticVersion[]>
