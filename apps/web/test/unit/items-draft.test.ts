@@ -9,7 +9,9 @@ import {
   newRequest,
   requestOf,
   secretNamesOfItem,
+  secretOriginsOfUses,
   secretUsesOfItems,
+  unboundOrigins,
   testOf,
   withItems
 } from '../../src/lib/bots/items-draft'
@@ -99,10 +101,56 @@ describe('the drafts of the fixed items', () => {
     ])
     expect(secretNamesOfItem(searchItem)).toEqual([])
     expect(secretUsesOfItems([{ id: topicId, name: 'Rates' }], [searchItem, apiItem])).toEqual([
-      { name: 'PATH_KEY', topic: 'Rates', item: 2, request: 1, host: 'api.example.com' },
-      { name: 'API_KEY', topic: 'Rates', item: 2, request: 1, host: 'api.example.com' },
-      { name: 'BODY_KEY', topic: 'Rates', item: 2, request: 1, host: 'api.example.com' }
+      {
+        name: 'PATH_KEY',
+        topic: 'Rates',
+        item: 2,
+        request: 1,
+        host: 'api.example.com',
+        origin: 'https://api.example.com'
+      },
+      {
+        name: 'API_KEY',
+        topic: 'Rates',
+        item: 2,
+        request: 1,
+        host: 'api.example.com',
+        origin: 'https://api.example.com'
+      },
+      {
+        name: 'BODY_KEY',
+        topic: 'Rates',
+        item: 2,
+        request: 1,
+        host: 'api.example.com',
+        origin: 'https://api.example.com'
+      }
     ])
+  })
+
+  it('list the origins that each secret is used at, once, and those that a saved value was not given for', () => {
+    const use = (name: string, origin: string | null): ReturnType<typeof secretUsesOfItems>[number] => ({
+      name,
+      topic: 'Rates',
+      item: 1,
+      request: 1,
+      host: origin ?? '?',
+      origin
+    })
+    const uses = [
+      use('KEY', 'https://a.example'),
+      use('KEY', 'https://b.example:8443'),
+      use('KEY', 'https://a.example'),
+      use('LOST', null)
+    ]
+
+    expect(secretOriginsOfUses(uses)).toEqual({ KEY: ['https://a.example', 'https://b.example:8443'], LOST: [] })
+    expect(unboundOrigins({ origins: ['https://a.example'] }, ['https://a.example', 'https://b.example:8443'])).toEqual(
+      ['https://b.example:8443']
+    )
+    expect(unboundOrigins({ origins: ['https://a.example'] }, ['https://a.example'])).toEqual([])
+    // A name with no value saved is told as missing, not as given for other addresses
+    expect(unboundOrigins(undefined, ['https://a.example'])).toEqual([])
   })
 
   it('send the values typed for the secrets that a request uses, trimmed, and none that it does not use', () => {

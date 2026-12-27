@@ -14,6 +14,7 @@ import {
   itemProblemsOf,
   newItem,
   type SecretUseOnPage,
+  secretOriginsOfUses,
   secretUsesOfItems,
   type SecretValues,
   withItems
@@ -64,9 +65,12 @@ export function ItemsForm({
   const saved = (status: RequestSecretStatus): void => {
     setSecrets((current) => [...current.filter((secret) => secret.name !== status.name), status])
   }
-  const places = secretPlacesOf(secretUsesOfItems(save.configuration.topics, items), (use) =>
+  const uses = secretUsesOfItems(save.configuration.topics, items)
+  const places = secretPlacesOf(uses, (use) =>
     t('secretPlace', { topic: use.topic, item: use.item, request: use.request, host: use.host })
   )
+  // A value is given for the origins of the requests that use it now, and sent to no other (22.2)
+  const origins = secretOriginsOfUses(uses)
   const full = reached(items.length, itemLimit)
 
   return (
@@ -94,6 +98,7 @@ export function ItemsForm({
         botId={bot.id}
         saved={secrets}
         places={places}
+        origins={origins}
         typed={typed}
         onType={type}
         onSaved={saved}
@@ -118,6 +123,7 @@ export function ItemsForm({
                       item={item}
                       sources={save.configuration.sources.sources}
                       secrets={secrets}
+                      origins={origins}
                       typed={typed}
                       errorsOf={errorsOf}
                       opened={opened[item.key]}

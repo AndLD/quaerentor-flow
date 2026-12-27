@@ -727,7 +727,12 @@ export { PUBLIC_FIELDS, shownOf, type PublicLevel } from './bots/public-fields.j
 export { MAX_REQUEST_SECRETS, SECRET_NAME, secretNamesOf } from './bots/schema-parts.js'
 export {
   hostOfRequest,
+  isOrigin,
+  MAX_SECRET_ORIGINS,
+  originOfRequest,
   secretHostsOf,
+  secretOriginsOf,
+  type SecretOrigins,
   secretNamesOfRequest,
   secretUsesOf,
   type SecretHosts,
@@ -741,6 +746,7 @@ export {
   requestSecretListSchema,
   requestSecretNameSchema,
   requestSecretSchema,
+  secretOriginSchema,
   requestSecretStatusSchema,
   type FixedItemTest,
   type FixedItemTestProblem,

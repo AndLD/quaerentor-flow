@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { apiFieldSchema, requestSchema } from './fixed-item-schema.js'
 import { MAX_REQUEST_SECRETS, SECRET_NAME } from './schema-parts.js'
+import { isOrigin, MAX_SECRET_ORIGINS } from './secrets-of-requests.js'
 
 // What the editor of the requests (12.14) sends and gets: the secrets of a bot that it saves apart from the configuration (I-196), and the
 // test of a fixed item's requests.
@@ -21,11 +22,32 @@ export const requestSecretNameSchema = z
   .string()
   .regex(SECRET_NAME, 'must be letters, digits and underscores, starting with a letter, at most 40')
 
-/** What the user gives a secret: its value, which is kept encrypted and never read back. */
-export const requestSecretSchema = z.strictObject({ value: secretValue })
+/** An origin that a secret may be sent to: HTTPS, the host and a port that is not the default, as a browser writes it (22.2). */
+export const secretOriginSchema = z
+  .string()
+  .max(300)
+  .refine(isOrigin, 'must be an HTTPS origin such as https://api.example')
 
-/** A saved secret: its name and its masked hint. */
-export const requestSecretStatusSchema = z.object({ name: z.string(), hint: z.string(), updatedAt: z.iso.datetime() })
+/**
+ * What the user gives a secret: its value, which is kept encrypted and never read back, and the origins of the requests it is given for, which the runner
+ * sends it to and no other (22.2).
+ */
+export const requestSecretSchema = z.strictObject({
+  value: secretValue,
+  origins: z.array(secretOriginSchema).max(MAX_SECRET_ORIGINS)
+})
+
+/**
+ * A saved secret: its name and its masked hint (none for a guest of the bot), the origins it was given for, and those that a request of the saved settings
+ * or of the draft that uses it names and it was not given for: while there are any, the owner has to give it again (22.2).
+ */
+export const requestSecretStatusSchema = z.object({
+  name: z.string(),
+  hint: z.string(),
+  updatedAt: z.iso.datetime(),
+  origins: z.array(z.string()),
+  unbound: z.array(z.string())
+})
 
 export const requestSecretListSchema = z.object({ secrets: z.array(requestSecretStatusSchema) })
 

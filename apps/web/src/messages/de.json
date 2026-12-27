@@ -1840,6 +1840,7 @@
       "secretSaved": "Gespeichert: {hint}.",
       "secretUnset": "Noch kein Wert.",
       "secretMissing": "Für {names} ist kein Wert gespeichert. Eine Abfrage, die ihn verwendet, wird nicht gesendet, und ihr Fund wird aus dem Beitrag ausgelassen.",
+      "secretOriginsMissing": "Der gespeicherte Wert von {name} wurde für andere Adressen als {origins} gegeben. Eine Abfrage an {origins} erhält ihn nicht, und ihr Fund wird aus dem Beitrag ausgelassen. Gib den Wert erneut an, damit er dorthin gesendet wird.",
       "secretUsedBy": "Verwendet von {places}.",
       "secretUnused": "Keine Abfrage verwendet es.",
       "secretKept": "Nehmen Sie es aus den Abfragen, um es zu entfernen.",

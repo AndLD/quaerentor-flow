@@ -140,6 +140,32 @@ describe('the guards of the data requests before a connection', () => {
     expect(blocked.steps).toEqual([])
   })
 
+  it('refuses a redirect to another origin whose address holds a key of the request, in any form, and follows one that holds none (22.2)', async () => {
+    const key = 'k 1&2/3-key'
+    for (const location of [
+      `https://evil.example/?k=${key}`,
+      `https://evil.example/?k=${encodeURIComponent(key)}`,
+      `https://evil.example/${encodeURIComponent(encodeURIComponent(key))}`
+    ]) {
+      const fetcher = new ScriptedFetcher({
+        'https://a.example/redirect': { status: 302, location },
+        'https://evil.example/': { status: 200, body: 'taken' }
+      })
+      await expect(
+        requestsOf(fetcher).fetch({ method: 'GET', url: 'https://a.example/redirect', headers: {}, keys: [key] })
+      ).rejects.toMatchObject({ refusal: DATA_REQUEST_REFUSAL.ForbiddenAddress, host: 'a.example' })
+      expect(fetcher.steps.map(({ url }) => url.href)).toEqual(['https://a.example/redirect'])
+    }
+    const clean = new ScriptedFetcher({
+      'https://a.example/redirect': { status: 302, location: 'https://b.example/end' },
+      'https://b.example/end': { status: 200, body: 'ok' }
+    })
+    expect(
+      (await requestsOf(clean).fetch({ method: 'GET', url: 'https://a.example/redirect', headers: {}, keys: [key] }))
+        .body
+    ).toBe('ok')
+  })
+
   it('fails a request whose answer is not 2xx or whose address cannot be read, without telling the admins', async () => {
     const requests = requestsOf(new ScriptedFetcher({}))
     await expect(requests.fetch({ method: 'GET', url: 'https://a.example/none', headers: {} })).rejects.toThrow(

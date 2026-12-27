@@ -9,7 +9,8 @@ describe('the data request of a fixed item with secrets (I-196)', () => {
       {
         method: 'GET',
         url: 'https://api.test/the-key-value',
-        headers: { 'X-Key': 'the-key-value' }
+        headers: { 'X-Key': 'the-key-value' },
+        keys: ['the-key-value']
       }
     )
   })

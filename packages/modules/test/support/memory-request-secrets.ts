@@ -34,4 +34,34 @@ export class MemoryRequestSecrets implements RequestSecretRepository {
     if (this.secrets.get(key)?.record === previous) this.secrets.set(key, secret)
     return Promise.resolve()
   }
+
+  /** The settings that `newestSettingsOf` answers, by bot, for a test. */
+  readonly settings = new Map<string, unknown>()
+
+  ofUnbound(limit: number): Promise<StoredRequestSecret[]> {
+    return Promise.resolve([...this.secrets.values()].filter((secret) => secret.origins === null).slice(0, limit))
+  }
+
+  ofBound(limit: number): Promise<StoredRequestSecret[]> {
+    return Promise.resolve([...this.secrets.values()].filter((secret) => secret.origins !== null).slice(0, limit))
+  }
+
+  bind(secret: StoredRequestSecret, previous: string): Promise<boolean> {
+    const key = `${secret.botId}/${secret.name}`
+    const held = this.secrets.get(key)
+    if (held?.record !== previous || held.origins !== null) return Promise.resolve(false)
+    this.secrets.set(key, secret)
+    return Promise.resolve(true)
+  }
+
+  unbind(secret: StoredRequestSecret, previous: string): Promise<boolean> {
+    const key = `${secret.botId}/${secret.name}`
+    if (this.secrets.get(key)?.record !== previous) return Promise.resolve(false)
+    this.secrets.set(key, secret)
+    return Promise.resolve(true)
+  }
+
+  newestSettingsOf(botId: string): Promise<unknown> {
+    return Promise.resolve(this.settings.get(botId) ?? null)
+  }
 }

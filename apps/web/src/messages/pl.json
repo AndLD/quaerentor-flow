@@ -1838,6 +1838,7 @@
       "secretSaved": "Zapisano: {hint}.",
       "secretUnset": "Nie ma jeszcze wartości.",
       "secretMissing": "Nie zapisano wartości dla: {names}. Zapytanie, które jej używa, nie jest wysyłane, a jego pozycja jest pomijana w poście.",
+      "secretOriginsMissing": "Zapisana wartość {name} została podana dla innych adresów niż {origins}. Zapytanie do {origins} jej nie dostaje, a jego pozycja jest pomijana w poście. Podaj wartość jeszcze raz, aby wysyłać ją tam.",
       "secretUsedBy": "Używają go: {places}.",
       "secretUnused": "Żadne zapytanie go nie używa.",
       "secretKept": "Usuń go z zapytań, aby go usunąć.",
