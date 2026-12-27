@@ -5,8 +5,8 @@
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Release `0.3.0` takes payments. The owner wants a gateway that a private person can use without registering a business (Q28); plans and
-prices are configuration (Q29), the trial lasts a week by default (Q30), promo codes prepare the referral program of `0.4.0` (Q31), and an admin
-gives a free subscription to a special user. Tried first on the development environment of phase 19. Release: `0.3.0-dev.2` ([releases](../../releases.md)).
+prices are configuration (Q29), the trial lasts a week by default (Q30), promo codes prepare the referral program of `0.4.1` (Q31), and an admin
+gives a free subscription to a special user. Tried first in the gateway's test mode on the owner's machine, since the development environment (phase 19) comes later, with `0.4.2`. Release: `0.3.0-dev.1` ([releases](../../releases.md)).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
@@ -25,7 +25,7 @@ gives a free subscription to a special user. Tried first on the development envi
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
 
-**Exit criteria:** On the development environment a user subscribes monthly and yearly in the gateway's test mode, the limits follow the plan, a renewal and a
+**Exit criteria:** On the owner's machine a user subscribes monthly and yearly in the gateway's test mode, the limits follow the plan, a renewal and a
 cancellation are taken from the gateway's webhooks; a new user's trial ends after its configured days; a promo code lowers the price; an admin
 gives a user a free subscription; the stub pages of 14.7 are gone; the owner accepts it with a real payment on production.
 

@@ -78,7 +78,7 @@ State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked
 
 **Four stops are left of seventeen** (the owner's answers of 2026-12-19 and, for step 5c, of 2026-12-23, in the log). What the owner can prepare is prepared once, before the flow starts, by [this list](../../operations/owner-preparation.md), and waits on their computer. The orchestrator makes the ten final releases itself, each between two scheduled runs of `0.1.1`, whose first run after it is watched, and tells the owner afterwards. A step that waits for the owner holds up only the steps that need it. Step 2b goes on right after the cut of step 4: its test chat is a topic of a group (I-100), and the orchestrator runs the copy itself.
 
-**Nobody new is let in during this flow:** only the owner and one or two colleagues use the service. The waiting list opens by groups (13.16) after the acceptance, and is switched off with `0.3.0` ([flow 3](./flow-3-payments-support-environments.md)). The move of the owner's real channel (16.5) is in no flow: it comes at the owner's word that `0.1.1` is out of support.
+**Nobody new is let in during this flow:** only the owner and one or two colleagues use the service. The waiting list opens by groups (13.16) after the acceptance, and is switched off with `0.3.0` ([flow 3](./flow-3-payments-and-support.md)). The move of the owner's real channel (16.5) is in no flow: it comes at the owner's word that `0.1.1` is out of support.
 
 **Texts are read by the owner at the acceptance** and not on the way: record 0013, the landing page, the guides, the list of outlets (I-94), the Russian translation.
 

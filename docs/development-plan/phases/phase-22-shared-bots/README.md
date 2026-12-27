@@ -6,7 +6,7 @@
 
 Asked by the owner on 2026-12-19. A bot belongs to one user today, and nobody else can open it. This phase lets its owner invite others as viewers or
 editors ([sharing a bot](../../../product/bots.md#sharing-a-bot)), and hand it over to another owner ([handing a bot over](../../../product/bots.md#handing-a-bot-over), asked on 2026-12-21). It comes after the service's own emails (16.7, 15.5), which carry the invitations, and after
-the plans (17.2), which hold how many people a bot is shared with. Release: `0.3.0-dev.3` ([releases](../../releases.md)), which the owner tries before `0.3.0`.
+the plans (17.2), which hold how many people a bot is shared with. Release: `0.3.0-dev.2` ([releases](../../releases.md)), which the owner tries before `0.3.0`.
 
 Left for later, not planned: teams, and a public link to see a bot.
 
