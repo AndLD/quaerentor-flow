@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals'
-import { EMAIL_TEMPLATE, emailQueue } from '@quaerentor/contracts'
+import { EMAIL_RETRY, EMAIL_TEMPLATE, emailQueue } from '@quaerentor/contracts'
 import type { JobQueue } from '@quaerentor/kernel'
 import { createServerAdmission } from '../../src/accounts/infrastructure/create-server-admission.js'
 import { createUserLimits } from '../../src/plans/infrastructure/create-user-limits.js'
@@ -130,7 +130,7 @@ describe('the gate of the sign-up in the store', () => {
     expect(send).toHaveBeenCalledWith(
       emailQueue,
       { userId: waiting?.id, template: EMAIL_TEMPLATE.Approval, params: {} },
-      { id: `email-approval-${String(waiting?.id)}` }
+      { id: `email-approval-${String(waiting?.id)}`, retry: EMAIL_RETRY }
     )
     const limits = createUserLimits(database, { now: () => at })
     expect(await limits.setOverride(waiting?.id ?? '', { runsPer24Hours: 24 })).toMatchObject({
