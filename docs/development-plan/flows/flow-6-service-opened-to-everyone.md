@@ -70,17 +70,10 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10f | tasks | `I-219`, `I-220`, `I-221`, `I-222`, `I-223`, `I-224`, `I-225`, `I-226` | 10e | — | 11 | 2.8% | Sonnet 5.5 at high effort | ✅ |
 | 10g | cut | `0.2.10` | 10f | the owner's word that `0.2.10` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10h | tasks | `I-227`, `I-228`, `22.1`, `22.2`, `22.3`, `22.4`, `22.5`, `22.6` | 10g | — | 28 | 7% | Sonnet 5.5 at high effort, reviews by Opus 5.5 | ⏸ |
-| 11 | custom | the code of the emails through Amazon SES | 10 | — | 0 | 0% | Sonnet 5.5 at high effort | ✅ |
-| 11b | cut | `0.2.11` | 10h | the owner's word that `0.2.11` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 12 | tasks | `21.17`, `16.9` | 11b | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
+| 10i | cut | `0.2.11` | 10h | the owner's word that `0.2.11` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 12 | tasks | `21.17`, `16.9` | 10i | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.
-
-## Step 11
-
-Done on 2026-12-24: the code of 16.7, its Terraform and the guide of the sitting (#650). What is left of 16.7, the owner's sitting in AWS, is step 5b of [flow 3](./flow-3-payments-and-support.md), in `0.3.0`, since 2026-12-27 (the owner); the points of the task are counted there.
-
-## How this flow runs
 
 **The texts are in Ukrainian and English** until step 9, which adds Russian to all of them at once (I-91). From 26.1 on (step 10d) a new text is written in six languages.
 

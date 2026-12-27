@@ -1898,7 +1898,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Gate:** 42% and 39% used; GO
 - **Orchestrator:** its context is at 42%; it hands over at 50%
 
-### 2026-12-24 09:59 — step 11 started
+### 2026-12-24 09:59 — decision D1: the code of 16.7 started (then step 11)
 - **Unit:** 11
 - **Executor:** cli, the fallback of session: this turn began with the end of a background command, and the app starts sessions only on the owner's message · **Worker:** `flow-6-row-24-16.7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Usage before:** 5-hour 42% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z)
@@ -1910,7 +1910,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** (c), written before the worker's recommendations were read; its report had already named (a) as its pick · **Decided by:** orchestrator (seamless)
 - **Why:** with (a) the owner would accept emails that are only logged. Every name of the emails is optional, so `0.2.8` changes nothing until the values are set; after AWS's answer the owner sets them and the service's job alone is run again. I-179 comes with it, since it makes going back safe from the next version on. (b) would carry the same code by hand.
 
-### 2026-12-24 10:39 — step 11 ended: partial
+### 2026-12-24 10:39 — decision D1: the code of 16.7 is merged, its sitting is left (then step 11)
 - **Unit:** 11
 - **Status:** #650 merged (efcd4756), its tree equal to its branch: the code of 16.7, its Terraform and the owner's sitting as [one list](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167). It waits for the owner: steps 1 to 6 of the list at any time, 7 to 11 after AWS's answer. Nothing was run against AWS.
 - **Deviation:** none; an Opus reviewer found three blocking points, all mended before the merge
@@ -3401,3 +3401,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-27:** "Move 16.7 to the end of flow 3, release 0.3.0"
 - **What is done of it** stays in this log: the code and the guide (2026-12-24); nothing of the sitting in AWS
 - **Choice:** step 11 stays as a done `custom` step, the code alone, since the entries of 2026-12-24 name it; the map keeps its row. This flow ends with the acceptance · **Decided by:** owner
+
+### 2026-12-27 15:34 — decision D2: step 11 is taken out of the flow, and the cut of `0.2.11` is step 10i
+- **By the owner, on 2026-12-27:** the step that was left of 16.7, its code, is of 16.7 and has no place in this flow. All of 16.7 is step 5b of flow 3
+- **Choice:** the row of step 11 is gone, and the cut, 11b, is 10i, right after 10h. The headings of the two entries of 2026-12-24 that named step 11 now say what they are of, since the flow check takes no entry of a step that the flow does not have; their text is as it was. Older entries that say "step 11" or "11b" mean the emails and this cut
+- **Decided by:** owner (the step), orchestrator (the id and the headings)
