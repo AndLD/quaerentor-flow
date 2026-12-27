@@ -67,8 +67,8 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10c | cut | `0.2.8` | 10b | the owner's word that `0.2.8` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10d | tasks | `I-204`, `I-205`, `I-214`, `I-166`, `I-215`, `I-216`, `I-217`, `I-218`, `26.1`, `26.2`, `26.3`, `26.4`, `26.5`, `26.6`, `26.7` | 10c | — | 55 | 13.8% | Sonnet 5.5 at high effort | ✅ |
 | 10e | cut | `0.2.9` | 10d | the owner's word that `0.2.9` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 10f | tasks | `I-219`, `I-220`, `I-221`, `I-222`, `I-223`, `I-224`, `I-225`, `I-226` | 10e | — | 11 | 2.8% | Sonnet 5.5 at high effort | 🟡 |
-| 10g | cut | `0.2.10` | 10f | the owner's word that `0.2.10` is complete | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 10f | tasks | `I-219`, `I-220`, `I-221`, `I-222`, `I-223`, `I-224`, `I-225`, `I-226` | 10e | — | 11 | 2.8% | Sonnet 5.5 at high effort | ✅ |
+| 10g | cut | `0.2.10` | 10f | the owner's word that `0.2.10` is complete | 1 | 0.7% | Sonnet 5.5 | 🟡 |
 | 11 | tasks | `16.7` | 10 | one sitting of the owner in AWS | 3 | 0.8% | Sonnet 5.5 at high effort | ⏸ |
 | 12 | tasks | `21.17`, `16.9` | 10g, 11 | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 

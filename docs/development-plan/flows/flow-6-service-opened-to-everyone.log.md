@@ -3324,3 +3324,16 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-27 08:58 — decision D0: wave 43 done; the cut waits for I-220
 - **I-220:** its worker brings #777 up to `develop` and waits for its checks; the merge waits for the owner's word
 - **Usage:** 5-hour 3% (resets 2026-12-27T11:30:00Z) · weekly 73% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-27 12:44 — step 10f ended: done
+- **Unit:** I-220
+- **Status:** done, #777 (0f1cbe18). Its tree equal to its branch, 21 checks green. Merged by the orchestrator on the owner's word of 2026-12-27 ("Approve the merge"), after auto mode had refused it to the worker
+- **Decided by the worker:** D1, the code of the authenticator app and the sign-in with Google follow the page's language too, as the issue asks
+
+### 2026-12-27 12:44 — decision D0: waves 42 and 43 done; wave 44 started: 10g
+- **Units:** 10g, the cut of `0.2.10`, alone in its row. The owner's word it stops for is that of 03:51: "Complete 0.2.10 and cut of without asking me"
+
+### 2026-12-27 12:44 — step 10g started
+- **Unit:** 10g
+- **Executor:** session · **Worker:** `local_385ee391-7d56-416c-b715-755f12f5a122` (f6-r44-cut-0-2-10), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 44
