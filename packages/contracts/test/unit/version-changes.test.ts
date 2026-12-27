@@ -225,6 +225,56 @@ describe('the places of a version’s changes (I-204)', () => {
     expect(change?.removed).toContainEqual({ key: CHANGE_ITEM_KEY.Feed, value: url, private: true })
   })
 
+  it('marks the lines of the lists of domains that name a private site, the whole line of a search that holds one (I-219)', () => {
+    const after = changed((c) => ({
+      ...c,
+      sources: {
+        ...c.sources,
+        sources: [
+          ...c.sources.sources,
+          {
+            id: 'search',
+            kind: 'tavily' as const,
+            enabled: true,
+            maxCandidates: 5,
+            searchesPerRun: 1,
+            domains: ['hidden.example', 'open.example']
+          },
+          {
+            id: 'open-search',
+            kind: 'tavily' as const,
+            enabled: true,
+            maxCandidates: 5,
+            searchesPerRun: 1,
+            domains: ['open.example']
+          }
+        ],
+        blocked: ['hidden.example', 'open.example'],
+        outlets: { ...c.sources.outlets, neverAdd: ['hidden.example', 'open.example'] }
+      }
+    }))
+    const [change] = configurationChangesOf(owner, after, {
+      after: { isPrivateSite: (site) => site === 'hidden.example' }
+    })
+    const lines = (key: string): unknown[] =>
+      (change?.added ?? [])
+        .filter((item) => item.key === key)
+        .map(({ value, private: isPrivate }) => [value, isPrivate])
+
+    expect(lines(CHANGE_ITEM_KEY.Blocked)).toEqual([
+      ['hidden.example', true],
+      ['open.example', undefined]
+    ])
+    expect(lines(CHANGE_ITEM_KEY.NeverAdd)).toEqual([
+      ['hidden.example', true],
+      ['open.example', undefined]
+    ])
+    expect(lines(CHANGE_ITEM_KEY.SourceOn)).toEqual([
+      ['Tavily: hidden.example, open.example', true],
+      ['Tavily: open.example', undefined]
+    ])
+  })
+
   it('says that more changed than the line tells when a value of a request changed, and shows no value of it', () => {
     const secret = 'sk-live-0123456789'
     const before = withRequest(owner, (request) => ({
