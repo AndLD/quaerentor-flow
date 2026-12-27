@@ -3558,3 +3558,32 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-27 23:44 — step 10h ended: partial
 - **Unit:** I-231
 - **Status:** done, #807 (8675ad6e), merged at 23:43, 21 checks green (the end-to-end job of the test above failed once and passed on its rerun), the trees equal: one function finds an account by its exact email, and a lint rule holds it; no migration
+
+### 2026-12-28 01:32 — step 10h ended: partial
+- **Unit:** 22.4
+- **Status:** done, #804 (85754c5e), merged on 2026-12-28 at 00:35, 21 checks green, the trees equal: the sharing window, the bots shared with a user, each page by its reader's access; two reads of the API (`standing`, `shared-bots`), no migration; an Opus review found no leak
+
+### 2026-12-28 01:32 — step 10h ended: partial
+- **Unit:** 22.5
+- **Status:** done, #805 (d562d054), merged at 01:30, 21 checks green, the trees equal: the limit of guests by plan (Free 1), an access that rests under a smaller limit, the notices, the export, the erasure, the admin's cards; migration `20270103120000`
+- **Found by the orchestrator between the two:** `GET /shared-bots` still lists a bot whose access rests; 22.6 puts it right, by its "Go:"
+
+### 2026-12-28 01:32 — decision D0: wave 48 done; wave 49 started: 22.6, I-232, I-233
+- **Also:** #810 is merged (fe3d17ed, 00:04), so `content-visibility.spec.ts` fails by chance no more
+- **Units:** 22.6 (5 SP), I-232 (1 SP), I-233 (5 SP), side by side; the policy's lines of the handover and the manager are checked against the merged code by the orchestrator before the cut
+- **Gate:** 5-hour 22% (reset 04:30), week 7%; the wave needs about 24% and 3.5%: all three fit
+
+### 2026-12-28 01:32 — step 10h started
+- **Unit:** 22.6
+- **Executor:** session · **Worker:** `local_42cad033-7e1a-4dda-b6fa-db294f5085e8` (f6-r49-22-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 49
+
+### 2026-12-28 01:32 — step 10h started
+- **Unit:** I-232
+- **Executor:** session · **Worker:** `local_3b19f17e-3786-4757-922b-12b44a494cad` (f6-r49-i-232) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 49
+
+### 2026-12-28 01:32 — step 10h started
+- **Unit:** I-233
+- **Executor:** session · **Worker:** `local_0e5fdbcf-5245-4ac2-912e-48050db49cd8` (f6-r49-i-233) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 49
