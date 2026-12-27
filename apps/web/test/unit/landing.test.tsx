@@ -146,6 +146,21 @@ describe('the landing page', () => {
     ).toHaveAttribute('href', '/en/plans')
   })
 
+  it('gives the sections that the header’s menu leads to an address of their own (I-226)', async () => {
+    const { container } = renderIn('en', await LandingPage())
+
+    expect(container.querySelector('section#how')).toHaveAccessibleName('How it works')
+    expect(container.querySelector('section#examples')).toHaveAccessibleName('One service, any subject')
+  })
+
+  it('has no examples section, and so no address for it, with every sample hidden and no bot marked (I-226)', async () => {
+    mockWords = { ...mockWords, samplesHidden: ['news', 'prices', 'tickets'] }
+    const { container } = renderIn('en', await LandingPage())
+
+    expect(container.querySelector('#examples')).toBeNull()
+    expect(container.querySelector('section#how')).not.toBeNull()
+  })
+
   it('gives search engines the promise’s lead as its description', async () => {
     expect(await generateMetadata()).toEqual({ description: messages.en.Site.lead })
   })

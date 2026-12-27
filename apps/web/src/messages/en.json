@@ -21,6 +21,16 @@
   },
   "Site": {
     "cabinet": "Cabinet",
+    "nav": {
+      "label": "Site navigation",
+      "menu": "Menu",
+      "services": "Services",
+      "useCases": "Use cases",
+      "pricing": "Pricing",
+      "docs": "Documentation",
+      "signIn": "Sign in",
+      "signUp": "Sign up"
+    },
     "title": "What you follow finds you",
     "lead": "Quaerentor Flow searches for what your topics ask for, writes the posts and publishes them in your channels.",
     "footer": "Quaerentor Flow"

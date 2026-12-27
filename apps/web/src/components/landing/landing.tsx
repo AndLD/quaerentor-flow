@@ -14,7 +14,15 @@ import { Card, CardDescription, CardHeader } from '@/components/ui/card'
 import { BotCard } from '@/components/bots-library/bot-card'
 import { Link } from '@/i18n/navigation'
 import { contentPathOf } from '@/lib/site/content-catalog'
-import { EXAMPLE_SUBJECTS, FEATURES, HOW_STEPS, LANDING_PLANS, QUESTIONS, SITE_PATH } from '@/lib/site/pages'
+import {
+  EXAMPLE_SUBJECTS,
+  FEATURES,
+  HOW_STEPS,
+  hasExamples,
+  LANDING_PLANS,
+  QUESTIONS,
+  SITE_PATH
+} from '@/lib/site/pages'
 import type { LandingVideo } from '@/lib/site/intro-video'
 import type { QuestionText } from '@/lib/site/landing-lists'
 import type { Testimonial } from '@/lib/site/testimonials'
@@ -97,7 +105,7 @@ export function Landing({
         </ol>
       </Section>
 
-      {(bots.length > 0 || samples.length > 0) && (
+      {hasExamples(bots.length, samplesHidden) && (
         <Section id="examples" title={t('examples.title')} lead={t('examples.lead')}>
           {bots.length > 0 && (
             <div className="flex flex-col gap-4" data-testid="landing-bots">

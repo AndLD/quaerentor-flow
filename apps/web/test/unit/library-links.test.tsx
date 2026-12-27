@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { AccountShell } from '../../src/components/shell/account-shell'
 import { AreaShell } from '../../src/components/shell/area-shell'
-import { SiteShell } from '../../src/components/shell/site-shell'
+import { SiteShell, type SiteAccess } from '../../src/components/shell/site-shell'
 import { AREA_PATH } from '../../src/lib/session/areas'
 import { renderIn } from './render'
 
@@ -12,6 +12,8 @@ jest.mock('next/navigation', () => ({
 jest.mock('../../src/lib/admin/read-access', () => ({ readOwnAccess: () => Promise.reject(new Error('none')) }))
 
 const account = { email: 'ann@example.com', name: 'Ann Lee', avatarUrl: null, timeZone: 'UTC' }
+
+const SITE: SiteAccess = { botsLibrary: false, socialProject: false, examples: true, signedIn: true, signUpOpen: true }
 
 const NAMES = { uk: 'Бібліотека ботів', en: 'Bots library', ru: 'Библиотека ботов' } as const
 
@@ -56,7 +58,7 @@ describe('the links to the bots library in the headers (task 25.3)', () => {
   it('is in the header of the website and in that of the account pages with its name', () => {
     const site = renderIn(
       'en',
-      <SiteShell supportUrl={null} botsLibrary>
+      <SiteShell supportUrl={null} access={{ ...SITE, botsLibrary: true }}>
         page
       </SiteShell>
     )
@@ -75,7 +77,7 @@ describe('the links to the bots library in the headers (task 25.3)', () => {
 
   it('is in no header while the page is hidden, and its name is in none of them', () => {
     for (const shell of [
-      <SiteShell key="site" supportUrl={null}>
+      <SiteShell key="site" supportUrl={null} access={SITE}>
         page
       </SiteShell>,
       <AccountShell key="account">page</AccountShell>,

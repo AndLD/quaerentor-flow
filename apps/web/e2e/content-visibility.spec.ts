@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test'
+import { messages } from '../src/i18n/messages'
 import { type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { fitsDevice } from './support/device-width'
@@ -124,6 +125,20 @@ async function pressPlay(page: Page, language: Language): Promise<void> {
 const linksToIt = (page: Page, language: Language): ReturnType<Page['locator']> =>
   page.locator(`a[href="/${language}/social-project"]`)
 
+/** The addresses that the header's menu leads to (I-226): the menu "Services" from 1024 pixels up, the phone's one menu below it, opened and closed again. */
+async function menuAddresses(page: Page, language: Language): Promise<string[]> {
+  const words = messages[language].Site.nav
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024
+  const opener = page.getByRole('banner').getByRole('button', { name: wide ? words.services : words.menu })
+  await opener.click()
+  const addresses = await page
+    .getByRole('menuitem')
+    .evaluateAll((items) => items.map((item) => item.getAttribute('href') ?? ''))
+  await page.keyboard.press('Escape')
+  await expect(opener).toHaveAttribute('aria-expanded', 'false')
+  return addresses
+}
+
 test.describe.configure({ mode: 'serial' })
 
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
@@ -143,6 +158,8 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}`)
       await expect(linksToIt(page, language)).toHaveCount(0)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      // The header's menu has no entry for it (I-226); the words and the address of the page are in the raw page and payload nowhere, as checked below
+      expect(await menuAddresses(page, language)).not.toContain(`/${language}/social-project`)
 
       // A hidden page answers as an address nothing serves does, and neither names the project, in the page, its payload or its headers
       const hidden = await answerAt(page, language, HIDDEN_ADDRESS)
@@ -234,6 +251,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await guest.goto(`/${language}`)
       await expect(linksToIt(guest, language)).toBeVisible()
       await expect(guest.getByTestId('hidden-content-tag')).toHaveCount(0)
+      expect(await menuAddresses(guest, language)).toContain(`/${language}/social-project`)
       expect((await guest.request.get(MEDIA)).status()).toBe(200)
 
       await card(page).getByRole('button', { name: text.hide }).click()
@@ -242,6 +260,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect((await guest.goto(`/${language}/social-project`))?.status()).toBe(404)
       await guest.goto(`/${language}`)
       await expect(linksToIt(guest, language)).toHaveCount(0)
+      expect(await menuAddresses(guest, language)).not.toContain(`/${language}/social-project`)
       expect((await guest.request.get(MEDIA)).status()).toBe(404)
 
       const log = await page.request.post('/api/admin/audit/search', { data: { action: 'content.visibility' } })

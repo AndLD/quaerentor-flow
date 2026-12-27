@@ -21,6 +21,16 @@
   },
   "Site": {
     "cabinet": "Panel",
+    "nav": {
+      "label": "Nawigacja po serwisie",
+      "menu": "Menu",
+      "services": "Usługi",
+      "useCases": "Zastosowania",
+      "pricing": "Cennik",
+      "docs": "Dokumentacja",
+      "signIn": "Zaloguj się",
+      "signUp": "Zarejestruj się"
+    },
     "title": "To, co śledzisz, samo Cię znajduje",
     "lead": "Quaerentor Flow wyszukuje to, czego dotyczą Twoje tematy, pisze posty i publikuje je w Twoich kanałach.",
     "footer": "Quaerentor Flow"

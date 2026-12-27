@@ -54,6 +54,9 @@ jest.mock('../../src/lib/bots/read-test', () => ({
   // The user has a key of their own, and the bot a channel: the page offers no test run
   hasOwnGeminiKey: () => Promise.resolve(true)
 }))
+const mockHistoryOpen = jest.fn<boolean, []>()
+
+jest.mock('../../src/lib/bots/history-access', () => ({ historyOpenToUsers: () => mockHistoryOpen() }))
 jest.mock('next/navigation', () => ({
   usePathname: () => '/en/app/bots',
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }),
@@ -130,6 +133,7 @@ const params = (locale: string, botId = BOT_ID): Promise<{ locale: string; botId
   Promise.resolve({ locale, botId })
 
 beforeEach(() => {
+  mockHistoryOpen.mockReturnValue(false)
   mockFacts.mockResolvedValue({
     geminiKey: false,
     telegramBot: false,
@@ -236,6 +240,24 @@ describe("a bot's page", () => {
     expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots`)
     expect(screen.getByText(result)).toBeInTheDocument()
     expect(screen.getAllByRole('region')).toHaveLength(5)
+  })
+
+  it('has no link to the versions of its settings while the history is closed to users, and underlines the link to its runs at rest (I-222)', async () => {
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    expect(screen.queryByRole('link', { name: 'Versions of the settings' })).not.toBeInTheDocument()
+    const runs = screen.getByRole('link', { name: 'Runs and posts' })
+    expect(runs).toHaveAttribute('href', `/en/app/bots/${BOT_ID}/runs`)
+    expect(runs).toHaveClass('underline')
+  })
+
+  it('links the versions of its settings, underlined, when the history is open to users (I-222)', async () => {
+    mockHistoryOpen.mockReturnValue(true)
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    const versions = screen.getByRole('link', { name: 'Versions of the settings' })
+    expect(versions).toHaveAttribute('href', `/en/app/bots/${BOT_ID}/versions`)
+    expect(versions).toHaveClass('underline')
   })
 
   it('says that no channel is live, and that no run is next, with the way to the channels (task 21.14)', async () => {

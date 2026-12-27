@@ -32,8 +32,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     const set = async (switches: object): Promise<void> => {
       expect((await page.request.put('/api/admin/signup', { data: switches })).ok()).toBe(true)
     }
-    const signUp = page.getByRole('link', { name: text.signUp })
-    const waiting = page.getByRole('link', { name: text.waiting })
+    // The main button of the page, not the header's "Sign up" (I-226)
+    const signUp = page.getByRole('main').getByRole('link', { name: text.signUp })
+    const waiting = page.getByRole('main').getByRole('link', { name: text.waiting })
     try {
       await set(OPEN)
       await page.goto(`/${language}`)

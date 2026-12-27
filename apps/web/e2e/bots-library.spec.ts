@@ -64,6 +64,8 @@ const linkOf = (page: Page): ReturnType<Page['getByTestId']> => page.getByTestId
 /** The width from which a header has room for words beside its icons (Tailwind's `sm`), and from which the library's filters are a sidebar (`lg`). */
 const SM = 640
 const LG = 1024
+/** The width from which the website's header has its navigation in the middle (Tailwind's `lg`); below it, one menu. */
+const NAV = 1024
 const widthOf = (page: Page): number => page.viewportSize()?.width ?? 0
 
 /** The link to the library says its name beside its icon from `sm` up, and is the icon alone on a phone, where its name is for a screen reader and a tip. */
@@ -72,6 +74,21 @@ async function expectLinkName(page: Page, name: string): Promise<void> {
   await expect(link).toHaveAttribute('aria-label', name)
   await expect(link).toHaveAttribute('title', name)
   await expect(link).toHaveText(widthOf(page) < SM ? '' : name, { useInnerText: true })
+}
+
+/** The entry of the library in the website's navigation: a link in the header from `lg` up, an item of the menu that the phone's button opens below it. */
+async function expectNavigationLink(page: Page, language: (typeof LANGUAGES)[number], address: string): Promise<void> {
+  const words = messages[language]
+  if (widthOf(page) >= NAV) {
+    const nav = page.getByRole('banner').getByRole('navigation', { name: words.Site.nav.label })
+    await expect(nav.getByRole('link', { name: words.BotsLibrary.link })).toHaveAttribute('href', address)
+    return
+  }
+  const menu = page.getByRole('banner').getByRole('button', { name: words.Site.nav.menu })
+  await menu.click()
+  await expect(page.getByRole('menuitem', { name: words.BotsLibrary.link })).toHaveAttribute('href', address)
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
 }
 
 /**
@@ -141,12 +158,18 @@ for (const language of LANGUAGES) {
       await expect(guest.locator('meta[name="robots"]')).toHaveCount(0)
       await expectFits(guest, address)
 
-      // The link of each header, to the left of the language picker, named for a screen reader and as a tip
-      for (const path of [`/${language}`, `/${language}/sign-in`, `/${language}/plans`]) {
+      // The link of each header: the icon to the left of the language picker on the account pages, named for a screen reader and as a tip
+      for (const path of [`/${language}/sign-in`]) {
         await guest.goto(path)
         const link = linkOf(guest)
         await expect(link).toHaveAttribute('href', address)
         await expectLinkName(guest, text.link)
+        await expectFits(guest, path)
+      }
+      // and an entry of the navigation of the website's header (I-226): in its middle from a tablet's width, in the phone's menu below it
+      for (const path of [`/${language}`, `/${language}/plans`]) {
+        await guest.goto(path)
+        await expectNavigationLink(guest, language, address)
         await expectFits(guest, path)
       }
       await guest.goto(`/${language}`)

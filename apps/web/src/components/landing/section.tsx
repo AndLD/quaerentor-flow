@@ -13,7 +13,8 @@ export function Section({
   children: ReactNode
 }): JSX.Element {
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-6">
+    // The id is the address that a link opens the page at (I-226); the heading keeps its own for the section's name
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h2 id={`${id}-title`} className="text-2xl sm:text-3xl">
           {title}
