@@ -12,15 +12,7 @@ import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants.js'
 import { API_ERROR_CODE } from '@quaerentor/contracts'
 import { routeSegmentsOf } from '../../../src/access/index.js'
 import type { SignedIn } from '../../../src/accounts/index.js'
-import {
-  BOT_ACCESS,
-  BOT_NEED,
-  BotHolder,
-  type BotNeed,
-  BotNeeds,
-  type BotStanding,
-  neededOf
-} from '../../../src/bot-access/index.js'
+import { BOT_ACCESS, BOT_NEED, BotHolder, BotNeeds, type BotStanding, neededOf } from '../../../src/bot-access/index.js'
 import { BotGuests, type BotGuestRepository } from '../../../src/bots/application/bot-guests.js'
 import { BotAccessGuard, isRouteOfBot } from '../../../src/bots/interfaces/bot-access.guard.js'
 import { nextVersion } from '../../../src/bots/domain/bot-version.js'
@@ -116,9 +108,11 @@ describe('the guard of the routes of a bot (task 22.1)', () => {
     expect(isRouteOfBot(OfAdmin, handlerOf(OfAdmin, 'read'))).toBe(false)
     expect(isRouteOfBot(Elsewhere, handlerOf(Elsewhere, 'keys'))).toBe(false)
     expect(routeSegmentsOf(OfBot, handlerOf(OfBot, 'run'))).toEqual([['bots', ':botId', 'run']])
-    expect(
-      ['read', 'run', 'forgotten'].map((name) => neededOf(OfBot, handlerOf(OfBot, name)) as BotNeed | undefined)
-    ).toEqual([BOT_NEED.View, BOT_NEED.Edit, undefined])
+    expect(['read', 'run', 'forgotten'].map((name) => neededOf(OfBot, handlerOf(OfBot, name)))).toEqual([
+      BOT_NEED.View,
+      BOT_NEED.Edit,
+      undefined
+    ])
     expect(neededOf(OfLibrary, handlerOf(OfLibrary, 'read'))).toBe(BOT_NEED.Library)
   })
 
@@ -182,7 +176,9 @@ describe('the guard of the routes of a bot (task 22.1)', () => {
 
 describe('the owner that a route of a bot gets (task 22.1)', () => {
   class Probe {
-    take(@BotHolder() _holder: unknown): void {}
+    take(@BotHolder() holder: unknown): unknown {
+      return holder
+    }
   }
   const factory = (): ((data: unknown, context: ExecutionContext) => unknown) => {
     const args = Reflect.getMetadata(ROUTE_ARGS_METADATA, Probe, 'take') as Record<

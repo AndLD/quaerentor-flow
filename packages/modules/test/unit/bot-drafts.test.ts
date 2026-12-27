@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common'
 import 'reflect-metadata'
 import { randomUUID } from 'node:crypto'
 import { type BotConfiguration, SOURCE_KIND, TRY_SETTINGS } from '@quaerentor/contracts'
@@ -56,10 +57,10 @@ describe('the draft of a bot’s settings', () => {
       botAccess: 'editor'
     } as const
     const [feed] = base.sources.sources.flatMap((source) => (source.kind === 'rss' ? source.feeds : []))
-    const mark = (holder: typeof editor | typeof ANN, isPrivate: boolean) =>
+    const mark = (holder: typeof editor | typeof ANN, isPrivate: boolean): ReturnType<LibraryController['mark']> =>
       library.mark(holder, botId, { kind: 'feed', address: feed?.url ?? '', private: isPrivate })
 
-    expect(() => mark(editor, false)).toThrow(expect.objectContaining({ status: 403 }))
+    expect(() => mark(editor, false)).toThrow(ForbiddenException)
     await controller.save(editor, botId, { version: 1, configuration: edited })
     const published = await controller.publish(editor, botId, { revision: 1 })
 
