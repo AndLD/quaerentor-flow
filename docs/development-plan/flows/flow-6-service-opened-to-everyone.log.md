@@ -3514,3 +3514,33 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Alarms:** five: the four of before, and the one of that 429 (since 21:16), with its notice `source.stopped`; to see at the release whether the next run clears it
 - **`0.1.1`:** its run of 19:00 was published at 19:01; Tavily still answers it with status 432, as before; the two other warnings are corrected answers of the model
 - **For the release of `0.2.11`:** production holds no key of a data request (0 rows in `request_secrets`), so an automatic return to `0.2.10` would break none today; count again right before the release. A run at 21:16 joins the hours to keep clear of: read the schedules of every bot first
+
+### 2026-12-27 22:51 — step 10h ended: partial
+- **Unit:** 22.3
+- **Status:** done, #801 (cdbd6476), merged at 22:49, 21 checks green (one end-to-end job failed once on `content-visibility.spec.ts` and passed on its rerun), the trees equal: the module `bot-invitations`, three tables, `20270103110000`; read by Opus, what it found inside the scope is fixed
+- **Open, the owner's:** the privacy policy should name the invitations and the guests before the release; a new version of it is accepted by every user again. The lines are in the log of 22.3, those of 22.5 follow
+
+### 2026-12-27 22:51 — decision D0: wave 47 done; wave 48 started: 22.4, 22.5
+- **Usage:** 5-hour 49% (resets 2026-12-27T21:30:00Z) · weekly 90% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-27 22:51 — step 10h started
+- **Unit:** 22.4
+- **Executor:** session · **Worker:** `local_3403f023-8bb1-4faa-a5d1-c0395ae1e340` (f6-r48-22-4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 48
+
+### 2026-12-27 22:51 — step 10h started
+- **Unit:** 22.5
+- **Executor:** session · **Worker:** `local_e5a08066-3fb3-4a27-bdb8-9e40ea8727a1` (f6-r48-22-5) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 48
+
+### 2026-12-27 22:51 — decision D2: I-231 joins `0.2.11` (step 10h), in the wave that runs
+- **Why:** the review of 22.3 found that older code finds an account by an email as a pattern; read in the code, it holds, and one of the places moves an account to the person who signs up. Nobody was touched by it: production has 3 users, no two addresses alike in that way, and none that was moved holds such a character (counts, no address read)
+- **Choice:** one issue of 1 SP, in row 48: it shares nothing with 22.4 and 22.5. It goes out with this release, since the release brings more people to the service. Step 10h has 33 SP, `0.2.11` 34 SP · **Decided by:** orchestrator (seamless)
+
+### 2026-12-27 23:19 — decision D3: the new privacy policy goes out with `0.2.11` (I-232)
+- **By the owner, on 2026-12-27:** "Yes, include the updated privacy policy in 0.2.11", told that every user (3 today) accepts it again
+- **Choice:** one issue of 1 SP, I-232, in row 49 beside 22.6: it needs the lines of 22.5, and shares no file with 22.6. Step 10h has 34 SP, `0.2.11` 35 SP · **Decided by:** owner (the policy), orchestrator (its place)
+- **Beside it:** the specification says now that the public page of a bot is its owner's alone, which 22.1 built and the owner asked about
+
+### 2026-12-27 23:19 — decision D0: I-231 is built by the orchestrator, in its own session
+- **Why:** the app refused a session on a turn that the owner did not begin; the issue is small, and 22.4 and 22.5 run for hours. Read by an Opus subagent; #807, merged once its checks pass

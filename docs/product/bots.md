@@ -127,6 +127,7 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 | Take a post down, or send it again | – | yes | yes |
 | Edit and publish, or discard, a post that waits for review | – | yes | yes |
 | Add, remove and switch channels; set tokens and keys | – | – | yes |
+| Publish the bot in the bots library, and manage its public page (its description there, its pictures, its updates) | – | – | yes |
 | Share the bot, hand it over, and delete it | – | – | yes |
 
 - The owner invites a person by email, and may copy the link of the invitation to send it themselves; only the account with that email can accept it. While the service has no email sender, the window says that no email goes out. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
