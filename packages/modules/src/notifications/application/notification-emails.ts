@@ -1,5 +1,6 @@
 import { EMAIL_TEMPLATE, type EmailJob } from '@quaerentor/contracts'
 import {
+  describeError,
   type EmailSender,
   GROUP_OF,
   isLockedNotification,
@@ -28,7 +29,12 @@ export class NotificationEmails {
     private readonly logger: Logger
   ) {}
 
-  /** Sends the email of a job: nothing when the person switched it off, or the account is gone. A failure of the sender is for the queue to try again. */
+  /**
+   * Sends the email of a job: nothing when the person switched it off, or the account is gone, asked again at each try. A passing failure of the
+   * sender (`PassingFailure`) is for the queue to try again; a lasting one ends the job. Once the sender has taken the email nothing throws: the
+   * job is done, and a failure of the log does not send a second email. When the sender's answer is lost on the way, a second email is possible
+   * and accepted.
+   */
   async send({ userId, template, params }: EmailJob): Promise<void> {
     const isNotification = template !== EMAIL_TEMPLATE.Approval
     if (isNotification && (await this.whoWants([userId], template, NOTIFICATION_CHANNEL.Email)).length === 0) return
@@ -55,7 +61,15 @@ export class NotificationEmails {
       this.logger.info({ template }, 'an email was not sent: the service has no sender yet')
       return
     }
-    await this.log.record(userId, template, messageId)
+    try {
+      await this.log.record(userId, template, messageId)
+    } catch (error) {
+      // The email is out: a throw would send it again (a passing failure) or end the job among the failed ones, as though it had not gone
+      this.logger.error(
+        { template, error: describeError(error) },
+        'an email was sent, and the log of the emails did not take it'
+      )
+    }
   }
 
   private unsubscribeOf(userId: string, kind: NotificationKind, language: string): { page: string; oneClick: string } {
