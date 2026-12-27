@@ -44,6 +44,24 @@ describe('what a copy of a bot takes of the library (22.1)', () => {
     expect(kept.destinations).toEqual(ownerConfiguration.destinations)
   })
 
+  it('leaves out a private feed whose address is not one that the library can read, by the address as it stands', async () => {
+    const odd = {
+      ...ownerConfiguration,
+      sources: {
+        sources: [
+          { kind: 'rss', id: 'rss', enabled: true, maxCandidates: 10, feeds: [{ domain: 'x', url: 'not an address' }] }
+        ]
+      }
+    }
+
+    const kept = await copiesOf([use('not an address', true)]).withoutPrivate(
+      'from',
+      odd as unknown as typeof ownerConfiguration
+    )
+
+    expect(feedsOf(kept)).toEqual([])
+  })
+
   it('returns the settings as they are when no feed is private', async () => {
     expect(await copiesOf([use('x', false)]).withoutPrivate('from', ownerConfiguration)).toBe(ownerConfiguration)
   })

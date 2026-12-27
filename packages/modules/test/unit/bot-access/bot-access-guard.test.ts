@@ -165,6 +165,27 @@ describe('the guard of the routes of a bot (task 22.1)', () => {
     expect(asked).toEqual([`${EDDIE}:${BOT}`, `${EDDIE}:${BOT}`])
   })
 
+  it('finds no bot for a request that carries no user or no bot id', async () => {
+    const { guard } = guardOf({ [ANN]: standing('owner') })
+    const bare = {
+      getType: () => 'http',
+      getClass: () => OfBot,
+      getHandler: () => handlerOf(OfBot, 'read'),
+      switchToHttp: () => ({ getRequest: () => ({ headers: {} }) })
+    } as unknown as ExecutionContext
+    const unsigned = new BotAccessGuard(new BotGuests({} as BotGuestRepository), {
+      canActivate: () => Promise.resolve(true)
+    } as unknown as SignedIn)
+
+    await expect(unsigned.canActivate(bare)).rejects.toBeInstanceOf(NotFoundException)
+    await expect(
+      guard.canActivate({
+        ...bare,
+        switchToHttp: () => ({ getRequest: () => ({ headers: { as: ANN } }) })
+      } as unknown as ExecutionContext)
+    ).rejects.toBeInstanceOf(NotFoundException)
+  })
+
   it('does not let an unsigned request through', async () => {
     const { guard } = guardOf({}, false)
 
