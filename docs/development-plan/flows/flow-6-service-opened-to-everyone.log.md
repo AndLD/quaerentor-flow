@@ -3508,3 +3508,9 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 22.3
 - **Executor:** session · **Worker:** `local_935839e0-c257-4705-bfd6-faae304590ab` (f6-r47-22-3) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 47
+
+### 2026-12-27 21:17 — decision D0: the first scheduled runs on `0.2.10` are looked at
+- **The service:** the scheduled runs of 16:00, 20:07 and 21:09 are published, every stage done at its first try, and so is a fourth, of a newer bot, at 21:16. The API logged no warning since 15:30, the runner one: Google News answered 429 to the search of the 21:16 run, which went on without it. The five containers are up for 8 hours and healthy
+- **Alarms:** five: the four of before, and the one of that 429 (since 21:16), with its notice `source.stopped`; to see at the release whether the next run clears it
+- **`0.1.1`:** its run of 19:00 was published at 19:01; Tavily still answers it with status 432, as before; the two other warnings are corrected answers of the model
+- **For the release of `0.2.11`:** production holds no key of a data request (0 rows in `request_secrets`), so an automatic return to `0.2.10` would break none today; count again right before the release. A run at 21:16 joins the hours to keep clear of: read the schedules of every bot first
