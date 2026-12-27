@@ -3216,3 +3216,10 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Waits for the owner:** the three gaps of the admin's history left by I-218, whether they join the next version; step 11 (16.7, a sitting in AWS), then step 12 (the acceptance: 21.17, 16.9), with the reading of the French, German and Polish texts
 - **Usage:** this run began at 5-hour 8% and weekly 60% of account 2 (plan Pro); at the cut's end they stood at 16% and 65%
 - **Next step:** the look at the first scheduled runs on `0.2.9` after 21:09 on 2026-12-27; no other unit starts until the owner says so. Then "Continue flow 6" for step 11, or "Run flow 7" for `0.2.10`
+
+### 2026-12-27 03:24 — decision D3: a new release `0.2.10` in this flow, steps 10f and 10g; the Telegram channels move to `0.2.11`
+- **By the owner, on 2026-12-27:** "make 0.2.10 as separate release for the issues I described and move Telegram release as 0.2.11. And 0.2.10 should be in flow 6, not flow 7". They said before it that the issues are not started yet
+- **What it holds:** step 10f, I-219 to I-226 (11 SP), which were steps 1a and 1b of flow 7, and step 10g, the cut. 10f is ⏸ until the owner says to start
+- **Decided by the orchestrator:** I-219 stays in `0.2.10`, since the owner added it there and it is a fix of `0.2.9` too; the acceptance (16.9, step 12) comes after `0.2.10` and is of it too, as with each release that joined this flow; step 11 (16.7) waits for nothing of it
+- **The map:** row 42 with I-219, I-220, I-221, I-224, I-225 and I-226; row 43 with I-222, which changes the history of versions as I-219 does, and I-223; row 44 the cut
+- **Next step:** at the owner's word, 10f to 🟡 and row 42

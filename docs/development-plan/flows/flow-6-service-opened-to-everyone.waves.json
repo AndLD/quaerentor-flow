@@ -44,6 +44,9 @@
     ["I-205", "26.2", "26.3", "26.4", "26.5", "26.6", "I-216", "I-217", "I-218"],
     ["26.7"],
     ["10e"],
+    ["I-219", "I-220", "I-221", "I-224", "I-225", "I-226"],
+    ["I-222", "I-223"],
+    ["10g"],
     ["11"],
     ["12"]
   ],
@@ -189,6 +192,14 @@
     "26.4": ["web: texts in Polish"],
     "26.5": ["web: admin texts"],
     "26.6": ["modules: post language"],
-    "26.7": ["tests: languages"]
+    "26.7": ["tests: languages"],
+    "I-219": ["modules: bot versions"],
+    "I-220": ["web: sign-in"],
+    "I-221": ["web: public bot page"],
+    "I-222": ["web: cabinet bot page", "modules: bot versions"],
+    "I-223": ["web: plans texts"],
+    "I-224": ["web: secret fields"],
+    "I-225": ["web: intro video"],
+    "I-226": ["web: site header"]
   }
 }

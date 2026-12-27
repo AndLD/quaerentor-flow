@@ -65,3 +65,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** seven issues by the place that they change, 9 SP: I-220 (point 1), I-221 (2 and 3), I-222 (4 and 5), I-223 (6), I-224 (7), I-225 (9), I-226 (8 and 10, one header). A step of its own that needs nothing; the cut needs it. The flow has 38 SP
 - **Chosen for the owner to correct:** a signed-in person still sees "Cabinet" in the header (I-226); the social project is the last entry of "Services" and "general info" is the section "How it works" (I-226); the user's routes of the history are closed with its pages (I-222)
 - **Decided by:** owner (the ten points and their version), orchestrator (the grouping, the sizes and the three choices)
+
+### 2026-12-27 03:24 — decision D3: the Telegram channels are `0.2.11`; the issues of steps 1a and 1b go to flow 6
+- **By the owner, on 2026-12-27:** "make 0.2.10 as separate release for the issues I described and move Telegram release as 0.2.11. And 0.2.10 should be in flow 6, not flow 7"
+- **Choice:** the steps 1a (I-219) and 1b (I-220 to I-226) leave this flow, before any of them started, and are step 10f of [flow 6](./flow-6-service-opened-to-everyone.md); this flow delivers `0.2.11`, with phase 23 alone, 27 SP · **Decided by:** owner
