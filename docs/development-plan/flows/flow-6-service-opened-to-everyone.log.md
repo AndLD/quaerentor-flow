@@ -3544,3 +3544,17 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-27 23:19 — decision D0: I-231 is built by the orchestrator, in its own session
 - **Why:** the app refused a session on a turn that the owner did not begin; the issue is small, and 22.4 and 22.5 run for hours. Read by an Opus subagent; #807, merged once its checks pass
+
+### 2026-12-27 23:31 — decision D2: the manager of a bot joins `0.2.11` (I-233)
+- **By the owner, on 2026-12-27:** a level above the editor's, first for the public profile, then "manage channels, tokens, keys", publishing, taking out and the author's name too; sharing, handing over and deleting stay the owner's, who may take back any access; "Add to 0.2.11"
+- **Choice:** one issue of 5 SP, in row 49 beside 22.6 and I-232. Step 10h has 39 SP, `0.2.11` 40 SP. The owner was told that the release then comes about two hours later: 2026-12-28, 07:00 to 12:00 · **Decided by:** owner (the level, its rules, the release), orchestrator (its name, the rules beside, its place)
+
+### 2026-12-27 23:31 — decision D0: a test that failed now and then is put right
+- **What:** `content-visibility.spec.ts` failed in the CI of 22.3 and of I-231: it compared two pages with the numbers that Next.js gives the rows of a payload as they are ready. It compares their contents now; a chore of its own, by the orchestrator, since it held up the merges of this step
+
+### 2026-12-27 23:31 — decision D0: two sessions of row 49 are opened early and wait for "Go:"
+- I-232 `local_3b19f17e-3786-4757-922b-12b44a494cad` (f6-r49-i-232) and I-233 `local_0e5fdbcf-5245-4ac2-912e-48050db49cd8` (f6-r49-i-233), since the app starts a session only on the owner's turn. 22.6, I-232 and I-233 start when 22.4 and 22.5 are merged
+
+### 2026-12-27 23:44 — step 10h ended: partial
+- **Unit:** I-231
+- **Status:** done, #807 (8675ad6e), merged at 23:43, 21 checks green (the end-to-end job of the test above failed once and passed on its rerun), the trees equal: one function finds an account by its exact email, and a lint rule holds it; no migration
