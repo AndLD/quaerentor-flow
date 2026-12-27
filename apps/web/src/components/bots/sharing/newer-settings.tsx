@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
 import { Button } from '@/components/ui/button'
+import { reloadPage } from '@/lib/bots/reload-page'
 import type { NewerSettings } from '@/lib/bots/use-bot-save'
 import { SavedBy } from './saved-by'
 import { SettingsSummary } from './settings-summary'
@@ -32,14 +33,7 @@ export function NewerSettingsNote({ newer, timeZone }: { newer: NewerSettings; t
         <SettingsSummary configuration={newer.configuration} />
       </details>
       <div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            window.location.reload()
-          }}
-        >
+        <Button type="button" variant="outline" size="sm" onClick={reloadPage}>
           {t('reload')}
         </Button>
       </div>

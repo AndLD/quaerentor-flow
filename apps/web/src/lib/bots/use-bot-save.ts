@@ -86,7 +86,7 @@ export function useBotSave(
     }
   }
   const refused = (failure: Failure): boolean => {
-    if (failure === API_ERROR_CODE.VersionConflict && target.current === SAVE_TARGET.Live) void readNewer()
+    if (failure === API_ERROR_CODE.VersionConflict) void readNewer()
     return onRefused?.(failure) ?? false
   }
 
