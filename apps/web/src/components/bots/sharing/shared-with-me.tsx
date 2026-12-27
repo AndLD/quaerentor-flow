@@ -30,11 +30,13 @@ export function SharedWithMe({
             {invitations.map((invitation) => (
               <li key={invitation.id} className="grid min-w-0 gap-1 rounded-md border p-3 wrap-anywhere">
                 <p data-selectable>
-                  {t('invitation', {
-                    owner: invitation.ownerName,
-                    bot: invitation.botName,
-                    access: t(invitation.access)
-                  })}
+                  {invitation.access === 'owner'
+                    ? t('invitationOwner', { owner: invitation.ownerName, bot: invitation.botName })
+                    : t('invitation', {
+                        owner: invitation.ownerName,
+                        bot: invitation.botName,
+                        access: t(invitation.access)
+                      })}
                 </p>
                 <Link
                   href={`${INVITATIONS_PATH}/${invitation.id}`}

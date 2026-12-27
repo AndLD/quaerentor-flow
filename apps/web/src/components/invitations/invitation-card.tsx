@@ -1,6 +1,6 @@
 'use client'
 
-import { declineInvitationSchema, type MyInvitation } from '@quaerentor/contracts'
+import { apiErrorSchema, declineInvitationSchema, type MyInvitation } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useId, useState } from 'react'
 import { z } from 'zod'
@@ -15,6 +15,13 @@ import { createApiClient } from '@/lib/api/client'
 import { useApiForm } from '@/lib/forms/use-api-form'
 import type { Opened } from '@/lib/invitations/read-invitation'
 import { BOTS_PATH } from '@/lib/session/areas'
+
+/** The words of what the owner stays as after the handover that an invitation offers (task 22.6). */
+const KEPT = { editor: 'ownerKeepsEditor', viewer: 'ownerKeepsViewer', none: 'ownerKeepsNone' } as const
+
+/** The limits of a plan that the page of an offer names when a bot does not fit. */
+const LIMITS = ['bots', 'topicsPerBot', 'fixedItemsPerBot'] as const
+const isLimit = (name: string): name is (typeof LIMITS)[number] => LIMITS.some((limit) => limit === name)
 
 /** The invitation to a bot, with the answer to it: the person accepts and finds the bot, or declines and may refuse the owner's invitations from then on. */
 export function InvitationCard({ opened }: { opened: Opened }): JSX.Element {
@@ -50,10 +57,18 @@ function Answer({ invitation, back }: { invitation: MyInvitation; back: JSX.Elem
   const [api] = useState(() => createApiClient())
   const [declined, setDeclined] = useState(false)
   const [refuseOwner, setRefuseOwner] = useState(false)
+  // The limits of the plan that the bot passes, when it was refused for not fitting (the offer of the bot itself, task 22.6)
+  const [passed, setPassed] = useState<readonly string[]>([])
+  const owns = invitation.access === 'owner'
   const path = { invitationId: invitation.id }
   const accept = useApiForm({
     schema: z.object({}),
-    send: () => api.POST('/invitations/{invitationId}/accept', { params: { path } }),
+    send: async () => {
+      const outcome = await api.POST('/invitations/{invitationId}/accept', { params: { path } })
+      const refused = apiErrorSchema.safeParse(outcome.error)
+      setPassed(refused.success ? (refused.data.limits ?? []) : [])
+      return outcome
+    },
     onSuccess: (_body, answer) => {
       router.push(`${BOTS_PATH}/${answer.botId}`)
     }
@@ -75,11 +90,20 @@ function Answer({ invitation, back }: { invitation: MyInvitation; back: JSX.Elem
   const pending = accept.pending || decline.pending
   return (
     <AccountCard
-      title={t('title', { owner: invitation.ownerName, bot: invitation.botName })}
-      lead={t(invitation.access === 'editor' ? 'editorLead' : 'viewerLead')}
+      title={
+        owns
+          ? t('ownerTitle', { owner: invitation.ownerName, bot: invitation.botName })
+          : t('title', { owner: invitation.ownerName, bot: invitation.botName })
+      }
+      lead={owns ? t('ownerLead') : t(invitation.access === 'editor' ? 'editorLead' : 'viewerLead')}
       footer={back}
     >
       <div className="grid gap-4">
+        {owns && (
+          <p data-selectable data-testid="handover-keeps">
+            {t(KEPT[invitation.keeps ?? 'none'], { owner: invitation.ownerName })}
+          </p>
+        )}
         <div className="flex items-center gap-2">
           <Checkbox
             id={refuseId}
@@ -91,6 +115,13 @@ function Answer({ invitation, back }: { invitation: MyInvitation; back: JSX.Elem
           <Label htmlFor={refuseId}>{t('refuseOwner', { owner: invitation.ownerName })}</Label>
         </div>
         <FormFailure failure={accept.failure ?? decline.failure} />
+        {accept.failure === 'handover_does_not_fit' && passed.length > 0 && (
+          <p role="note" data-selectable data-testid="handover-passes">
+            {t('doesNotFit', {
+              limits: passed.flatMap((name) => (isLimit(name) ? [t(`limits.${name}`)] : [])).join(', ')
+            })}
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button
             disabled={pending}
@@ -98,7 +129,11 @@ function Answer({ invitation, back }: { invitation: MyInvitation; back: JSX.Elem
               void accept.run({})
             }}
           >
-            <PendingLabel pending={accept.pending} label={t('accept')} pendingLabel={t('accepting')} />
+            <PendingLabel
+              pending={accept.pending}
+              label={t(owns ? 'acceptOwner' : 'accept')}
+              pendingLabel={t('accepting')}
+            />
           </Button>
           <Button
             variant="outline"
