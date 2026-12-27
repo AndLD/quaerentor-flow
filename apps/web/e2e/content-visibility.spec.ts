@@ -3,6 +3,7 @@ import { messages } from '../src/i18n/messages'
 import { type Language, signedInAccount } from './support/account'
 import { adminOf } from './support/admin'
 import { fitsDevice } from './support/device-width'
+import { contentOf } from './support/page-content'
 
 // The public content that admins make visible (task 14.14), with the social project's page as its first entry. The visibility is the service's
 // one state, so this spec runs by itself, after the others (playwright.config.ts), and leaves the content hidden as it found it.
@@ -58,14 +59,14 @@ const TEXT = {
 
 const fitsTheScreen = (page: Page): Promise<boolean> => fitsDevice(page)
 
-/** The answer for an address as a visitor reads it, with the address itself taken out (it is the visitor's own words) and its lines in order. */
+/** The answer for an address as a visitor reads it, with the address itself taken out (it is the visitor's own words) and its contents in order. */
 async function answerAt(
   page: Page,
   language: Language,
   address: string
 ): Promise<{ status: number; body: string; headers: string }> {
   const answer = await page.request.get(`/${language}/${address}`)
-  const body = (await answer.text()).replaceAll(address, '@').replaceAll('\\n', '\n').split('\n').sort().join('\n')
+  const body = contentOf((await answer.text()).replaceAll(address, '@'))
   const headers = Object.entries(answer.headers())
     .filter(([name]) => !['date', 'etag', 'content-length', 'link', 'set-cookie', 'x-nextjs-cache'].includes(name))
     .map(([name, value]) => `${name}: ${value.replaceAll(address, '@')}`)
