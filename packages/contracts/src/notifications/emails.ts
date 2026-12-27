@@ -18,6 +18,19 @@ export const emailQueue: QueueDefinition<EmailJob> = {
   parse: (value) => emailJobSchema.parse(value)
 }
 
+/**
+ * The tries of every email (I-228), named once: a failure of the sender that passes (no answer from SES, too many requests, an error of its side)
+ * is tried again over about an hour, the first wait of two minutes doubling (2, 4, 8, 16 and 32 minutes). No place that sends an email names
+ * its own: it takes `emailSendOptions`, so that none can leave the tries out.
+ */
+export const EMAIL_RETRY = { attempts: 6, backoffMs: 120_000 } as const
+
+/** The options of a job of the email queue: its id, which has no colon, and the tries of every email. */
+export const emailSendOptions = (id: string): { id: string; retry: typeof EMAIL_RETRY } => ({
+  id: id.replaceAll(':', '-'),
+  retry: EMAIL_RETRY
+})
+
 /** What became of an email in the log of the admins. */
 export const EMAIL_STATUS = {
   Sent: 'sent',
