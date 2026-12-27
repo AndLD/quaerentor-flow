@@ -29,6 +29,10 @@ export class PrismaSharedBotNoticeStore implements SharedBotNoticeStore {
       data: { notifyTrouble: trouble }
     })
     if (count !== 1) return null
-    return (await this.editorOf(userId)).find((bot) => bot.botId === botId) ?? null
+    const row = await this.database.botGuest.findUniqueOrThrow({
+      where: { botId_userId: { botId, userId } },
+      select: { notifyTrouble: true, bot: { select: { name: true } } }
+    })
+    return { botId, botName: row.bot.name, trouble: row.notifyTrouble }
   }
 }
