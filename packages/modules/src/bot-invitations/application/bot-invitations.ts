@@ -15,7 +15,7 @@ import {
 } from '@quaerentor/kernel'
 import { USER_ACCESS } from '../../accounts/index.js'
 import type { BotHolding, GuestAccess } from '../../bot-access/index.js'
-import type { BotGuests } from '../../bots/application/bot-guests.js'
+import type { BotGuests } from '../../bots/index.js'
 import type { InvitationLinks } from './invitation-links.js'
 import type { GuestRow, InvitationStore, InvitationView, InvitedAccount, StoredInvitation } from './invitation-store.js'
 import { maskEmail } from './mask-email.js'
