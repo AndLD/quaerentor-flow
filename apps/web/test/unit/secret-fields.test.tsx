@@ -52,6 +52,15 @@ describe('the fields of a secret that is no password of the account', () => {
 
     expectNoSignIn(screen.getByLabelText('A value'), 'password')
   })
+
+  it('keep the marks of the password managers when a form passes its own', () => {
+    const loose = { 'data-1p-ignore': false, 'data-lpignore': 'false' } as unknown as Parameters<
+      typeof SecretNameField
+    >[0]
+    renderIn('en', <SecretNameField {...loose} name="a" label="A name" />)
+
+    expectNoSignIn(screen.getByLabelText('A name'), 'text')
+  })
 })
 
 describe('the forms that ask for a secret', () => {
@@ -81,6 +90,7 @@ describe('the forms that ask for a secret', () => {
     expectNoSignIn(screen.getByLabelText('New token for @news_channel'), 'password')
     fireEvent.click(screen.getByRole('button', { name: 'Add a channel' }))
     expectNoSignIn(screen.getByLabelText('Bot token'), 'password')
+    expectNoSignIn(screen.getByLabelText('Channel address'), 'text')
   })
 
   it('mark the name and the value of a new secret of a bot, and the value of a saved one', () => {
