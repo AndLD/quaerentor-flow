@@ -42,7 +42,7 @@ export class BotIdeas {
     private readonly keys: { list(userId: string): Promise<readonly { readonly provider: ApiKeyProvider }[]> },
     private readonly testMode: Pick<TestMode, 'refusalOfServiceKey'>,
     private readonly plans: {
-      limitsOf(userId: string): Promise<{ readonly topicsPerBot: Limit; readonly sentenceLength: Limit }>
+      limitsOf(userId: string): Promise<{ readonly topicsPerBot: Limit; readonly sentenceLength: number }>
     },
     private readonly queue: Pick<JobQueue, 'send'>,
     private readonly limits: () => Promise<IdeaLimits>,
@@ -60,7 +60,7 @@ export class BotIdeas {
   ): Promise<Result<BotIdea, IdeaFailure>> {
     // The user's own limit decides, before anything is spent; the contract holds the most that anyone may send
     const { topicsPerBot, sentenceLength } = await this.plans.limitsOf(user.id)
-    const longest = sentenceLength === UNLIMITED ? SENTENCE_LENGTH.max : Math.min(sentenceLength, SENTENCE_LENGTH.max)
+    const longest = Math.min(sentenceLength, SENTENCE_LENGTH.max)
     if (sentence.length > longest) return failed({ tooLong: true, limit: longest })
     const ownKey =
       !(await this.serviceKeys.isOn(user.id)) &&
