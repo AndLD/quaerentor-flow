@@ -1195,7 +1195,10 @@
     "profileBusy": "Another request changed this bot’s profile at the same moment. Try again.",
     "botNotPublished": "This bot is not in the bots library, so there is nothing to update there. Publish it first.",
     "updateWaiting": "The update of this bot waits for an admin, so it cannot be asked for again until they decide or you take it back.",
-    "noUpdateWaiting": "No update of this bot waits for an admin, so there is nothing to take back."
+    "noUpdateWaiting": "No update of this bot waits for an admin, so there is nothing to take back.",
+    "invitationLimit": "You have sent as many invitations today as are allowed. Try again tomorrow.",
+    "invitationOwnAddress": "That is your own address: the bot is already yours.",
+    "invitationOtherAccount": "This invitation is for another account."
   },
   "SignIn": {
     "title": "Sign in",
@@ -3710,7 +3713,22 @@
           "failed": "The take-down failed on every try. The job waits among the failed jobs of its queue."
         }
       }
-    }
+    },
+    "sharedAs": {
+      "viewer": "{owner} invites you as a viewer",
+      "editor": "{owner} invites you as an editor"
+    },
+    "sharedAnswer": {
+      "accepted": "{who} accepted",
+      "declined": "{who} declined"
+    },
+    "sharedChange": {
+      "viewer": "You are now a viewer",
+      "editor": "You are now an editor",
+      "ended": "Your access ended",
+      "left": "{who} left the bot"
+    },
+    "openInvitation": "Open the invitation"
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -4662,5 +4680,22 @@
     "requests": "the data requests",
     "sources": "the sources",
     "other": "other settings that the public sees"
+  },
+  "Invitations": {
+    "title": "{owner} invites you to the bot “{bot}”",
+    "viewerLead": "As a viewer you will see its settings, runs and posts, and can copy it. Its channels, keys and costs stay with the owner.",
+    "editorLead": "As an editor you will change what it posts and run it. Its channels and keys stay with the owner, and every run counts against the owner’s plan.",
+    "accept": "Accept",
+    "accepting": "Accepting…",
+    "decline": "Decline",
+    "declining": "Declining…",
+    "refuseOwner": "Refuse every invitation from {owner}",
+    "declinedTitle": "The invitation is declined",
+    "declined": "The owner is told that you declined.",
+    "otherTitle": "This invitation is for another account",
+    "other": "It was sent to {address}. Sign out and sign in with the account of that address, or sign up with it.",
+    "goneTitle": "This invitation does not work",
+    "gone": "It was taken back, answered or has run out. Ask the owner for a new one.",
+    "toBots": "To your bots"
   }
 }

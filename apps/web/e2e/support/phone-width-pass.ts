@@ -236,6 +236,7 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     by('admin', (f) => `/app/bots/${f.versioned}/versions/1`),
     by('admin', (f) => `/app/bots/${f.versioned}/versions/2`)
   ],
+  'app/invitations/[token]': [at('person', '/app/invitations/nothing.at-all')],
   'app/keys': [at('person', '/app/keys'), at('admin', '/app/keys')],
   'app/settings': [at('person', '/app/settings'), at('admin', '/app/settings')],
   'app/settings/notifications': [at('person', '/app/settings/notifications')],

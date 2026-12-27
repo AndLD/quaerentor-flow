@@ -44,6 +44,14 @@ const LEGAL_KINDS = ['account.terms_changed', 'account.terms_change_cancelled'] 
 const isLegalDocument = (value: unknown): value is (typeof LEGAL_DOCUMENTS)[number] =>
   LEGAL_DOCUMENTS.some((document) => document === value)
 
+/** What the words of a notification of sharing a bot name (task 22.3): the access an invitation gives, its answer, and what became of an access. */
+const SHARED_ACCESS = ['viewer', 'editor'] as const
+const SHARED_ANSWERS = ['accepted', 'declined'] as const
+const SHARED_CHANGES = ['viewer', 'editor', 'ended', 'left'] as const
+
+const oneOf = <Value extends string>(values: readonly Value[], found: unknown): Value | undefined =>
+  values.find((value) => value === found)
+
 /** Why a guard stopped a data request, as a key of the words (I-172): the codes have dashes, the keys of the messages underscores. */
 const dataRequestReasonKey = (value: unknown): string | undefined => {
   const reason = Object.values(DATA_REQUEST_REASON).find((candidate) => candidate === value)
@@ -103,8 +111,17 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       document,
       effectiveAt,
       more,
-      day
+      day,
+      owner,
+      access,
+      answer,
+      change,
+      who,
+      invitationId
     } = params
+    const invited = oneOf(SHARED_ACCESS, access)
+    const answered = oneOf(SHARED_ANSWERS, answer)
+    const changed = oneOf(SHARED_CHANGES, change)
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     // The notice of an admin is its text in the person's language; every other event names what it is about
     const legal = LEGAL_KINDS.some((legalKind) => legalKind === kind)
@@ -129,6 +146,13 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       blocked && more !== undefined && t('dataRequestMore', { count: Number(more), day: String(day ?? '') }),
       name,
       botName,
+      kind === 'shared.invitation' && invited !== undefined && t(`sharedAs.${invited}`, { owner: String(owner ?? '') }),
+      kind === 'shared.invitation_answered' &&
+        answered !== undefined &&
+        t(`sharedAnswer.${answered}`, { who: String(who ?? '') }),
+      kind === 'shared.access_changed' &&
+        changed !== undefined &&
+        t(`sharedChange.${changed}`, { who: String(who ?? '') }),
       channel,
       sent !== undefined && total !== undefined && t('sentParts', { sent: Number(sent), total: Number(total) }),
       source,
@@ -155,6 +179,7 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
     const toBotPage = kind === 'bot.library_promoted' && typeof botId === 'string'
     const toLanding = kind === 'bot.library_on_landing'
     const toAdminBot = kind === 'admin.placed_bot_changed' && typeof botId === 'string'
+    const toInvitation = kind === 'shared.invitation' && typeof invitationId === 'string'
     const toChannels = kind === 'bot.paused_no_chat' && typeof botId === 'string'
     const resendable = kind === 'post.partly_delivered' && typeof botId === 'string' && typeof runId === 'string'
     const toReview = kind === 'post.awaits_review' && typeof botId === 'string' && typeof runId === 'string'
@@ -169,6 +194,7 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       ...(toAdminBot && {
         link: { href: `/admin/bots-library?search=${encodeURIComponent(botId)}`, label: t('openAdminBot') }
       }),
+      ...(toInvitation && { link: { href: `/app/invitations/${invitationId}`, label: t('openInvitation') } }),
       ...(toChannels && { link: { href: `/app/bots/${botId}/channels`, label: t('openChannels') } })
     }
   }

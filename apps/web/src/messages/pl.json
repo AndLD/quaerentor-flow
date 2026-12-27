@@ -1195,7 +1195,10 @@
     "profileBusy": "Inne żądanie zmieniło profil tego bota w tej samej chwili. Spróbuj ponownie.",
     "botNotPublished": "Tego bota nie ma w bibliotece botów, więc nie ma tam czego aktualizować. Najpierw go opublikuj.",
     "updateWaiting": "Aktualizacja tego bota czeka na administratora, więc nie można o nią poprosić ponownie, dopóki nie zdecyduje albo jej nie wycofasz.",
-    "noUpdateWaiting": "Żadna aktualizacja tego bota nie czeka na administratora, więc nie ma czego wycofywać."
+    "noUpdateWaiting": "Żadna aktualizacja tego bota nie czeka na administratora, więc nie ma czego wycofywać.",
+    "invitationLimit": "Wysłano dziś tyle zaproszeń, ile wolno. Spróbuj jutro.",
+    "invitationOwnAddress": "To Twój własny adres: bot już jest Twój.",
+    "invitationOtherAccount": "To zaproszenie jest dla innego konta."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -3710,7 +3713,22 @@
           "failed": "Wycofanie nie udało się przy żadnej próbie. Zadanie czeka wśród nieudanych zadań swojej kolejki."
         }
       }
-    }
+    },
+    "sharedAs": {
+      "viewer": "{owner} zaprasza Cię jako przeglądającego",
+      "editor": "{owner} zaprasza Cię jako edytującego"
+    },
+    "sharedAnswer": {
+      "accepted": "{who} przyjął(-ęła) zaproszenie",
+      "declined": "{who} odrzucił(-iła) zaproszenie"
+    },
+    "sharedChange": {
+      "viewer": "Jesteś teraz przeglądającym",
+      "editor": "Jesteś teraz edytującym",
+      "ended": "Twój dostęp się skończył",
+      "left": "{who} opuścił(-iła) bota"
+    },
+    "openInvitation": "Otwórz zaproszenie"
   },
   "NotificationSettings": {
     "title": "Ustawienia powiadomień",
@@ -4662,5 +4680,22 @@
     "requests": "zapytania o dane",
     "sources": "źródła",
     "other": "inne ustawienia, które widzi publiczność"
+  },
+  "Invitations": {
+    "title": "{owner} zaprasza Cię do bota „{bot}”",
+    "viewerLead": "Jako przeglądający zobaczysz jego ustawienia, uruchomienia i posty i będziesz mógł go skopiować. Kanały, klucze i koszty zostają u właściciela.",
+    "editorLead": "Jako edytujący zmienisz to, co bot publikuje, i uruchomisz go. Kanały i klucze zostają u właściciela, a każde uruchomienie liczy się do jego planu.",
+    "accept": "Przyjmij",
+    "accepting": "Przyjmowanie…",
+    "decline": "Odrzuć",
+    "declining": "Odrzucanie…",
+    "refuseOwner": "Odrzucaj wszystkie zaproszenia od {owner}",
+    "declinedTitle": "Zaproszenie odrzucone",
+    "declined": "Właściciel dowie się, że odrzuciłeś zaproszenie.",
+    "otherTitle": "To zaproszenie jest dla innego konta",
+    "other": "Wysłano je na {address}. Wyloguj się i zaloguj na konto z tym adresem albo zarejestruj się z nim.",
+    "goneTitle": "To zaproszenie nie działa",
+    "gone": "Zostało cofnięte, ktoś na nie odpowiedział albo wygasło. Poproś właściciela o nowe.",
+    "toBots": "Do Twoich botów"
   }
 }

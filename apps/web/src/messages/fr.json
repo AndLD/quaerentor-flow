@@ -1195,7 +1195,10 @@
     "profileBusy": "Une autre requête a modifié le profil de ce bot au même moment. Réessayez.",
     "botNotPublished": "Ce bot n’est pas dans la bibliothèque de bots, il n’y a donc rien à y mettre à jour. Publiez-le d’abord.",
     "updateWaiting": "La mise à jour de ce bot attend un administrateur, elle ne peut donc pas être redemandée tant qu’il n’a pas décidé ou que vous ne l’avez pas retirée.",
-    "noUpdateWaiting": "Aucune mise à jour de ce bot n’attend un administrateur, il n’y a donc rien à retirer."
+    "noUpdateWaiting": "Aucune mise à jour de ce bot n’attend un administrateur, il n’y a donc rien à retirer.",
+    "invitationLimit": "Vous avez envoyé aujourd’hui autant d’invitations qu’il est permis. Réessayez demain.",
+    "invitationOwnAddress": "C’est votre propre adresse : le bot est déjà à vous.",
+    "invitationOtherAccount": "Cette invitation est pour un autre compte."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -3710,7 +3713,22 @@
           "failed": "Le retrait a échoué à chaque essai. La tâche attend parmi les tâches en échec de sa file."
         }
       }
-    }
+    },
+    "sharedAs": {
+      "viewer": "{owner} vous invite comme lecteur",
+      "editor": "{owner} vous invite comme éditeur"
+    },
+    "sharedAnswer": {
+      "accepted": "{who} a accepté",
+      "declined": "{who} a refusé"
+    },
+    "sharedChange": {
+      "viewer": "Vous êtes maintenant lecteur",
+      "editor": "Vous êtes maintenant éditeur",
+      "ended": "Votre accès a pris fin",
+      "left": "{who} a quitté le bot"
+    },
+    "openInvitation": "Ouvrir l’invitation"
   },
   "NotificationSettings": {
     "title": "Paramètres des notifications",
@@ -4662,5 +4680,22 @@
     "requests": "les requêtes de données",
     "sources": "les sources",
     "other": "d’autres paramètres que le public voit"
+  },
+  "Invitations": {
+    "title": "{owner} vous invite sur le bot « {bot} »",
+    "viewerLead": "En tant que lecteur, vous verrez ses réglages, ses exécutions et ses publications, et pourrez le copier. Ses canaux, ses clés et ses coûts restent au propriétaire.",
+    "editorLead": "En tant qu’éditeur, vous changerez ce qu’il publie et le lancerez. Ses canaux et ses clés restent au propriétaire, et chaque exécution compte dans son forfait.",
+    "accept": "Accepter",
+    "accepting": "Acceptation…",
+    "decline": "Refuser",
+    "declining": "Refus…",
+    "refuseOwner": "Refuser toute invitation de {owner}",
+    "declinedTitle": "L’invitation est refusée",
+    "declined": "Le propriétaire est informé que vous avez refusé.",
+    "otherTitle": "Cette invitation est pour un autre compte",
+    "other": "Elle a été envoyée à {address}. Déconnectez-vous et connectez-vous avec le compte de cette adresse, ou inscrivez-vous avec elle.",
+    "goneTitle": "Cette invitation ne fonctionne plus",
+    "gone": "Elle a été retirée, a reçu une réponse ou a expiré. Demandez-en une nouvelle au propriétaire.",
+    "toBots": "Vers vos bots"
   }
 }

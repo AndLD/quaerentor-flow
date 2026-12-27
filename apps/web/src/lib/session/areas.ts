@@ -19,6 +19,11 @@ export const WAITING_PATH = '/waiting'
 
 export type AreaPath = (typeof AREA_PATH)[keyof typeof AREA_PATH]
 
+/** A page inside an area, which a visitor who is not signed in comes back to after signing in: the invitation to a bot that a link leads to (task 22.3). */
+export const INVITATIONS_PATH = '/app/invitations'
+
+export type AreaTarget = AreaPath | `${typeof INVITATIONS_PATH}/${string}`
+
 /** The page of a person whose account is being deleted, without its language (task 12.18): the only page they have until the data is erased or they keep the account. */
 export const DELETION_PATH = '/deletion'
 

@@ -1,7 +1,7 @@
 import { ACCOUNT_ACCESS, type Account, type OwnAccess } from '@quaerentor/contracts'
 import { notFound, redirect } from 'next/navigation'
 import { SITE_PATH } from '@/lib/site/pages'
-import { AREA_PATH, type AreaPath, DELETION_PATH, WAITING_PATH } from './areas'
+import { AREA_PATH, type AreaTarget, DELETION_PATH, WAITING_PATH } from './areas'
 import { type AdminPage, isOpenTo } from '@/lib/admin/pages'
 import { readOwnAccess } from '@/lib/admin/read-access'
 import { readLegalAcceptance } from '@/lib/legal/read-legal'
@@ -13,7 +13,7 @@ import { readSession } from './read-session'
  * of the waiting list to its waiting page, and one that is being deleted to the page of its deletion (task 12.18). One that has not accepted
  * the versions in force of the terms of use and of the privacy policy goes to the page where it does (task 14.5).
  */
-export async function requireAccount(locale: string, area: AreaPath): Promise<Account> {
+export async function requireAccount(locale: string, area: AreaTarget): Promise<Account> {
   const account = await readSession()
   if (account === null) redirect(`/${locale}/sign-in?next=${encodeURIComponent(area)}`)
   if (account.access === ACCOUNT_ACCESS.Waiting) redirect(`/${locale}${WAITING_PATH}`)
