@@ -119,6 +119,30 @@ describe('the intro video in the admin area (I-166)', () => {
       expect(screen.getByRole('form', { name: 'launch' })).toBeInTheDocument()
     })
 
+    it('sends no shape for a video whose sides the browser reads outside what a shape may be, and says none (I-229)', async () => {
+      mockOpen.mockResolvedValue({ ...opened, shape: null })
+      mockUpload.mockImplementation((kind: unknown) =>
+        Promise.resolve({ file: { key: kind === 'video' ? key('c', 'mp4') : key('d', 'jpg'), bytes: 1 } })
+      )
+      const asked = stubApi({ 'POST /api/admin/site-content/videos': () => json(list()) })
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = screen.getByRole('form', { name: 'Add a video' })
+
+      fireEvent.change(form.querySelector('[name="video"]') as Element, {
+        target: { files: [file('launch.mp4', 'video/mp4')] }
+      })
+      expect(await within(form).findByText('launch.mp4: 42 s, 0 MB')).toBeInTheDocument()
+      await waitFor(() => {
+        expect(form.querySelector('img')).not.toBeNull()
+      })
+      fireEvent.click(within(form).getByRole('button', { name: 'Upload the video' }))
+
+      await waitFor(() => {
+        expect(asked).toHaveLength(1)
+      })
+      expect(asked[0]?.body).toMatchObject({ shape: null })
+    })
+
     it('previews the poster whole on a black ground of the figure’s proportions (I-225)', async () => {
       renderIn('en', <IntroVideosEditor initial={list()} />)
       const form = screen.getByRole('form', { name: 'Add a video' })

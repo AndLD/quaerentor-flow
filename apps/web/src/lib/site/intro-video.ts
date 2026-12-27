@@ -2,16 +2,15 @@ import { SITE_LANGUAGES, siteVideoPathOf, type SiteWords, type VideoShape } from
 import { LOCALE_NAMES, type Locale } from '@/i18n/locales'
 
 /** The proportions of the figure on a wide screen, and the widest and the narrowest a figure of a phone is: a video outside them is whole in the nearest. */
-export const WIDE_RATIO = 16 / 9
-export const TALLEST_RATIO = 9 / 16
+export const PLAYER_RATIO = { wide: 16 / 9, tallest: 9 / 16 } as const
 
 /**
  * The width over the height of the player on a phone (I-229): the video's own, between the vertical 9:16 and the wide 16:9; one narrower or wider is
  * whole in the nearest of the two, on black. A video whose shape is not known is wide, as the figure always was.
  */
 export function playerRatioOf(shape: VideoShape | null): number {
-  if (shape === null) return WIDE_RATIO
-  return Math.min(Math.max(shape.width / shape.height, TALLEST_RATIO), WIDE_RATIO)
+  if (shape === null) return PLAYER_RATIO.wide
+  return Math.min(Math.max(shape.width / shape.height, PLAYER_RATIO.tallest), PLAYER_RATIO.wide)
 }
 
 /** What the landing page's figure needs of the video that a language shows. */
