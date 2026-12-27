@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals'
 import { type Logger, NOTIFICATION_KIND } from '@quaerentor/kernel'
+import type { StoredNotification } from '../../src/notifications/application/notification-repository.js'
 import { Notifications } from '../../src/notifications/application/notifications.js'
 import { everyoneWants, MemoryMail, MemoryNotifications } from '../support/notifications/memory-notifications.js'
 
@@ -46,7 +47,8 @@ describe('what goes wrong with a bot, told to an editor who asked for it', () =>
       key: 'run.failed:r1'
     })
 
-    const of = (userId: string) => repository.kept.filter((notification) => notification.userId === userId)
+    const of = (userId: string): StoredNotification[] =>
+      repository.kept.filter((notification) => notification.userId === userId)
     expect(of(OWNER)).toMatchObject([{ kind: 'run.failed', params: { reason: 'the key sk-123 was refused' } }])
     expect(of(EDITOR)).toHaveLength(1)
     expect(of(EDITOR)[0]?.params).toEqual({ botId: BOT, botName: 'News' })
@@ -89,7 +91,8 @@ describe('what goes wrong with a bot, told to an editor who asked for it', () =>
 
   it('keeps the owner’s notice when the list of editors cannot be read', async () => {
     const repository = new MemoryNotifications()
-    const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn() }
+    const logged = jest.fn()
+    const log: Logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: logged }
     const notifications = new Notifications(
       repository,
       () => Promise.resolve([]),
@@ -108,6 +111,6 @@ describe('what goes wrong with a bot, told to an editor who asked for it', () =>
     await notifications.tell(OWNER, { kind: NOTIFICATION_KIND.RunFailed, params: { botId: BOT }, key: 'run.failed:r2' })
 
     expect(repository.kept.map(({ userId }) => userId)).toEqual([OWNER])
-    expect(log.error).toHaveBeenCalled()
+    expect(logged).toHaveBeenCalled()
   })
 })
