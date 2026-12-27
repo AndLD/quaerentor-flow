@@ -207,4 +207,12 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-216](./I-216.md) | The admin's page of a bot is sent the bot's whole settings, the addresses of private feeds with them | Unclassified | 1 | — |
 | [I-217](./I-217.md) | The public page of a bot: the list "Sources" stands inside the fold "Where it searches" | Unclassified | 1 | — |
 | [I-218](./I-218.md) | The history of a bot's versions shows an admin the address of a feed that was made private and then removed | Unclassified | 1 | — |
+| [I-219](./I-219.md) | The history of a bot's versions still tells an admin of a private source in three cases | Unclassified | 2 | — |
+| [I-220](./I-220.md) | A signed-in person who opens the sign-in or the sign-up is taken to the cabinet in the language of their account, not of the page they were on | Unclassified | 1 | — |
+| [I-221](./I-221.md) | The page of a public bot shows the days of the week as codes in every language, and names the footer of a post twice | Unclassified | 1 | — |
+| [I-222](./I-222.md) | The page of a bot in the cabinet: the versions of the settings are for the admins only for now, and the link "Runs and posts" is always underlined | Unclassified | 1 | — |
+| [I-223](./I-223.md) | «Зв’язатися з продажами» is not good Ukrainian: it is «Зв’язатися з відділом продажів» | Unclassified | 1 | — |
+| [I-224](./I-224.md) | Chrome fills a person's email and password into the name and the value of a bot's secret | Unclassified | 1 | — |
+| [I-225](./I-225.md) | The poster of a vertical intro video is cut at the top and the bottom | Unclassified | 1 | — |
+| [I-226](./I-226.md) | The header of the website: a navigation in its middle (Services, Pricing, Bots library, Documentation), and "Sign in" and "Sign up" in place of "Cabinet" | Unclassified | 3 | — |
 <!-- issue-queue:end -->

@@ -181,11 +181,12 @@ describe('the coming back from the pool', () => {
   })
   const justLinked = { state: 's', error_description: 'Already found an entry for username Google_1' }
 
-  it('opens the session and goes where the person was going, in the language of their account', async () => {
+  it('opens the session and goes where the person was going, in the language of the page it began on and not of their account (I-220)', async () => {
     const { controller } = googleOf()
     const answer = response()
 
-    expect(await controller.finish({ state: 's', code: 'c' }, cookie(flow), answer)).toEqual({ url: '/uk/app/bots' })
+    // The account of the person is in Ukrainian
+    expect(await controller.finish({ state: 's', code: 'c' }, cookie(flow), answer)).toEqual({ url: '/en/app/bots' })
     expect(answer.cookies[0]).toMatch(/^session=the-secret; Expires=/)
     expect(answer.cookies[1]).toMatch(/^google_sign_in=; Max-Age=0/)
 
@@ -193,8 +194,13 @@ describe('the coming back from the pool', () => {
     expect(
       await controller.finish({ state: 's', code: 'c' }, { headers: { cookie: flowCookie(toTheCabinet) } }, response())
     ).toEqual({
-      url: '/uk/app'
+      url: '/en/app'
     })
+    for (const locale of ['uk', 'de']) {
+      expect(await controller.finish({ state: 's', code: 'c' }, cookie({ ...flow, locale }), response())).toEqual({
+        url: `/${locale}/app/bots`
+      })
+    }
   })
 
   it('keeps the path a sign-in was begun for, and begins with no query at all', () => {

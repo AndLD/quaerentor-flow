@@ -6,6 +6,24 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.10] - 2026-12-27
+
+Migration note: [docs/migrations/0.2.10.md](docs/migrations/0.2.10.md)
+
+### Changed
+
+- the history of a bot's versions is closed to users for now and stays for the admins, in the admin area. The link "Versions of the settings" is gone from the page of a bot, and its two pages are not found, also by an address that was saved, and the two routes of the API answer 404 for every user (`BOT_HISTORY_FOR_USERS` in the contracts is `false`; one change opens it again). The versions are written as before. On the page of a bot, the link "Runs and posts" is underlined at all times.
+- the header of the website has a navigation in its middle: the menu "Services" (How it works, Use cases, and, below a line, the social project), "Pricing" (the plans), "Bots library" and "Documentation"; the first two entries open the landing page at their sections from any page. The bots library and the social project are in it only for those who may open them. "Sign in" and "Sign up" take the place of "Cabinet" for a visitor (a person who is signed in still sees "Cabinet", a house icon on a phone; there is no "Sign up" while the sign-up is closed). On a phone and a tablet the navigation is one menu button; the brand is its logo alone below 640 pixels, and "Sign up" and "Support us" are entries of the menu there. The icon of the bots library leaves the header's right side.
+
+### Fixed
+
+- the history of a bot's versions in the admin area no longer shows three more addresses of sources that their user keeps private: the site of a private feed that the runs found and the service added, a private site that the blocked sites, the outlets never to add or the domains of a search name (the line of a search that names one is hidden whole), and a private feed whose address changed on its site. Each is told as a private source in the pages and in an opened version, on both sides of a change. To be safe, an admin now sees a little less than before: a feed on the registrable domain of a private feed, a whole Tavily line with one private domain in it, and a removed site on a private feed's domain are told as private, though they may never have been; a site that the user chose on a private feed's domain is still shown. The user's own history is as it was, and nothing changes for going back to `0.2.9`: there is no migration.
+- A signed-in person who opens the sign-in or the sign-up, a person who has just signed in with a password and the code of their app, and one who signs in with Google now land in the cabinet in the language of the page they were on, and not of their account (I-220). The language of the account stays as it was saved, for the emails, the notices and a new bot; the way back stays too.
+- on a bot's public page, the days of an item are named in the language of the page, in the order of the week ("On Monday and Friday", «У дні: понеділок і пʼятниця»), and not as the codes `mon, fri`; the type of a field is a word too. The footer of a post has one heading "Footer" for all its lines, each line under it in its order.
+- the plan "Contact sales" is named «Зв’язатися з відділом продажів» in Ukrainian, on the landing page and the plans page, and the line that the contact comes with the payments says «Зв’язок із відділом продажів».
+- the browser no longer fills the email and the password saved for the website into the name and the value of a bot's secret (which "Add" could have saved as a secret), nor into the token of a channel, the token of the digest's Telegram bot or an API key. The fields open empty, the value is still hidden while it is typed, and the password fields of the account keep the help of the password manager. Chrome may still offer to save a value, since the attribute is a hint; no one has looked at it by hand in the real Chrome yet.
+- the poster of an intro video is shown whole, in its own proportions (a vertical one included), on the landing page and in the admin area's two previews, with its empty sides in the black of the player; the figure keeps its place and size (I-225).
+
 ## [0.2.9] - 2026-12-26
 
 Migration note: [docs/migrations/0.2.9.md](docs/migrations/0.2.9.md)
@@ -474,7 +492,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.9...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.10...HEAD
+[0.2.10]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.9...v0.2.10
 [0.2.9]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.8...v0.2.9
 [0.2.8]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.6...v0.2.7

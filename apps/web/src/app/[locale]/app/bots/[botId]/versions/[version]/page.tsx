@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import type { JSX } from 'react'
 import { RunsTitle } from '@/components/bots/runs/runs-title'
 import { VersionDetail } from '@/components/bots/versions/version-detail'
+import { historyOpenToUsers } from '@/lib/bots/history-access'
 import { readBotSetup } from '@/lib/bots/read-bots'
 import { readBotVersion } from '@/lib/bots/read-versions'
 import { AREA_PATH } from '@/lib/session/areas'
@@ -17,6 +18,7 @@ export default async function VersionPage({
   params: Promise<{ locale: string; botId: string; version: string }>
 }): Promise<JSX.Element> {
   const { locale, botId, version } = await params
+  if (!historyOpenToUsers()) notFound()
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
   if (!/^[1-9]\d{0,9}$/.test(version) || Number(version) > MAX_VERSION_NUMBER) notFound()
   const [bot, opened, t] = await Promise.all([

@@ -2,7 +2,7 @@ import { type BoundFunctions, fireEvent, type queries, screen, within } from '@t
 import { BotIcon, LayoutDashboardIcon } from 'lucide-react'
 import { LanguageSwitch } from '../../src/components/shell/language-switch'
 import { SidebarShell } from '../../src/components/shell/sidebar-shell'
-import { SiteShell } from '../../src/components/shell/site-shell'
+import { SiteShell, type SiteAccess } from '../../src/components/shell/site-shell'
 import { Button } from '../../src/components/ui/button'
 import { renderIn } from './render'
 
@@ -35,12 +35,26 @@ describe('the language switch', () => {
   })
 })
 
+/** A person who is signed in, with nothing hidden from them. */
+const SIGNED_IN: SiteAccess = {
+  botsLibrary: false,
+  socialProject: false,
+  examples: true,
+  signedIn: true,
+  signUpOpen: true
+}
+
 describe('the public site shell', () => {
   it.each([
     ['uk', 'Кабінет', 'Перейти до вмісту'],
     ['en', 'Cabinet', 'Skip to content']
   ] as const)('shows its header in %s', (locale, cabinet, skip) => {
-    renderIn(locale, <SiteShell supportUrl={null}>page</SiteShell>)
+    renderIn(
+      locale,
+      <SiteShell supportUrl={null} access={SIGNED_IN}>
+        page
+      </SiteShell>
+    )
 
     expect(screen.getByRole('link', { name: cabinet })).toHaveAttribute('href', `/${locale}/app`)
     expect(screen.getByRole('link', { name: skip })).toHaveAttribute('href', '#content')
@@ -53,7 +67,12 @@ describe('the "Support us" link of the header (task 14.8)', () => {
     ['uk', 'Підтримати нас'],
     ['en', 'Support us']
   ] as const)('goes to the donation service in a new tab, in %s', (locale, name) => {
-    renderIn(locale, <SiteShell supportUrl="https://donate.example.test/flow">page</SiteShell>)
+    renderIn(
+      locale,
+      <SiteShell supportUrl="https://donate.example.test/flow" access={SIGNED_IN}>
+        page
+      </SiteShell>
+    )
 
     const link = within(screen.getByRole('banner')).getByRole('link', { name })
     expect(link).toHaveAttribute('href', 'https://donate.example.test/flow')
@@ -62,7 +81,12 @@ describe('the "Support us" link of the header (task 14.8)', () => {
   })
 
   it('is not there while the address is not set', () => {
-    renderIn('en', <SiteShell supportUrl={null}>page</SiteShell>)
+    renderIn(
+      'en',
+      <SiteShell supportUrl={null} access={SIGNED_IN}>
+        page
+      </SiteShell>
+    )
 
     expect(screen.queryByRole('link', { name: 'Support us' })).not.toBeInTheDocument()
   })

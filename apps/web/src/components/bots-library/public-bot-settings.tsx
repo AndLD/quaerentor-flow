@@ -150,52 +150,55 @@ export function PublicBotSettings({ settings }: { settings: Settings }): JSX.Ele
             <h3 className="font-medium">{t('layout')}</h3>
             <p className="text-sm text-muted-foreground">{t('layoutNote')}</p>
           </div>
-          {layouts.map(({ network, template }, index) => (
-            <Fold key={index} id="public-template" title={t(`network.${network}`)}>
-              <dl className="grid gap-2">
-                {LINES.flatMap((name) => {
-                  const line = template[name]
-                  return line === undefined || line.text === ''
-                    ? []
-                    : [
-                        <div key={name} className="grid gap-0.5">
-                          <dt className="text-sm text-muted-foreground">{t(`line.${name}`)}</dt>
-                          <dd>
-                            <StyledLine line={line} />
-                          </dd>
-                        </div>
-                      ]
-                })}
-                <div className="grid gap-0.5">
-                  <dt className="text-sm text-muted-foreground">{t('line.item')}</dt>
-                  <dd>
-                    {template.item.emoji !== undefined && <span aria-hidden="true">{template.item.emoji} </span>}
-                    <StyledLine line={template.item} />
-                  </dd>
-                </div>
-                {template.footer
-                  .filter((line) => line.text !== '')
-                  .map((line, position) => (
-                    <div key={position} className="grid gap-0.5">
+          {layouts.map(({ network, template }, index) => {
+            const footer = template.footer.filter((line) => line.text !== '')
+            return (
+              <Fold key={index} id="public-template" title={t(`network.${network}`)}>
+                <dl className="grid gap-2">
+                  {LINES.flatMap((name) => {
+                    const line = template[name]
+                    return line === undefined || line.text === ''
+                      ? []
+                      : [
+                          <div key={name} className="grid gap-0.5">
+                            <dt className="text-sm text-muted-foreground">{t(`line.${name}`)}</dt>
+                            <dd>
+                              <StyledLine line={line} />
+                            </dd>
+                          </div>
+                        ]
+                  })}
+                  <div className="grid gap-0.5">
+                    <dt className="text-sm text-muted-foreground">{t('line.item')}</dt>
+                    <dd>
+                      {template.item.emoji !== undefined && <span aria-hidden="true">{template.item.emoji} </span>}
+                      <StyledLine line={template.item} />
+                    </dd>
+                  </div>
+                  {footer.length > 0 && (
+                    <div className="grid gap-0.5" data-testid="public-footer">
                       <dt className="text-sm text-muted-foreground">{t('line.footer')}</dt>
-                      <dd>
-                        <StyledLine line={line} />
-                        {line.prompt !== undefined && (
-                          <span className="mt-1 block text-sm break-words whitespace-pre-line text-muted-foreground">
-                            {t('footerPrompt', { prompt: line.prompt, fallback: line.fallback ?? '' })}
-                          </span>
-                        )}
-                      </dd>
+                      {footer.map((line, position) => (
+                        <dd key={position}>
+                          <StyledLine line={line} />
+                          {line.prompt !== undefined && (
+                            <span className="mt-1 block text-sm break-words whitespace-pre-line text-muted-foreground">
+                              {t('footerPrompt', { prompt: line.prompt, fallback: line.fallback ?? '' })}
+                            </span>
+                          )}
+                        </dd>
+                      ))}
                     </div>
-                  ))}
-                {template.media !== undefined && (
-                  <p className="text-sm text-muted-foreground">
-                    {t('withMedia', { kind: template.media.kind })} <TypedAddress address={template.media.url} />
-                  </p>
-                )}
-              </dl>
-            </Fold>
-          ))}
+                  )}
+                  {template.media !== undefined && (
+                    <p className="text-sm text-muted-foreground">
+                      {t('withMedia', { kind: template.media.kind })} <TypedAddress address={template.media.url} />
+                    </p>
+                  )}
+                </dl>
+              </Fold>
+            )
+          })}
         </div>
       )}
       <PublicSearchSources settings={settings} />

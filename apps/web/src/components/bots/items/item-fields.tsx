@@ -13,16 +13,13 @@ import { TextField } from '@/components/account/text-field'
 import { EmojiField } from '@/components/bots/emoji-field'
 import { Button } from '@/components/ui/button'
 import { addressOf, lineOfField, lineOfRequest } from '@/lib/bots/item-lines'
+import { weekdayName } from '@/lib/bots/weekdays'
 import { type ItemDraft, newField, newRequest, type SecretValues } from '@/lib/bots/items-draft'
 import { FieldFields } from './field-fields'
 import { ItemLine } from './item-line'
 import { RequestFields } from './request-fields'
 import { RequestTest } from './request-test'
 import type { PartError } from './use-item-errors'
-
-/** The first Monday of 2024, from which the weekdays' names are read. */
-const MONDAY = Date.UTC(2024, 0, 1)
-const DAY_MS = 24 * 60 * 60 * 1000
 
 const toggled = <Value,>(values: readonly Value[], value: Value, on: boolean): Value[] =>
   on ? [...values, value] : values.filter((one) => one !== value)
@@ -185,7 +182,6 @@ export function ItemFields(props: ItemProps): JSX.Element {
   const { item, errorsOf, onChange, opened, invalid, onOpen } = props
   const t = useTranslations('Bots.items')
   const locale = useLocale()
-  const dayName = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
   const errorOf = errorsOf(item.key)
   return (
     <>
@@ -232,10 +228,10 @@ export function ItemFields(props: ItemProps): JSX.Element {
         <legend className="mb-1 text-sm font-medium">{t('weekdays')}</legend>
         <p className="text-sm text-muted-foreground">{t('weekdaysHint')}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          {Object.values(WEEKDAY).map((day, index) => (
+          {Object.values(WEEKDAY).map((day) => (
             <CheckField
               key={day}
-              label={dayName.format(MONDAY + index * DAY_MS)}
+              label={weekdayName(locale, day)}
               checked={item.weekdays.includes(day)}
               onChange={(on) => {
                 onChange({ ...item, weekdays: toggled(item.weekdays, day, on) })

@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { FormFailure } from '@/components/account/form-failure'
 import { FormStatus } from '@/components/account/form-status'
 import { SubmitButton } from '@/components/account/submit-button'
-import { TextField } from '@/components/account/text-field'
+import { SecretField } from '@/components/account/secret-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -126,11 +126,9 @@ export function KeyForm({
         void form.run({ key })
       }}
     >
-      <TextField
+      <SecretField
         name="key"
-        type="password"
         label={t(replaces ? 'newKey' : 'key', { name })}
-        autoComplete="off"
         value={key}
         error={form.invalid.includes('key') ? t('keyError') : undefined}
         onChange={(event) => {

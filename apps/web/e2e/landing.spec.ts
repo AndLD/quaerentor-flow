@@ -77,7 +77,10 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     }) => {
       await page.goto(`/${language}`)
 
-      await expect(page.getByRole('link', { name: new RegExp(text.docs) })).toHaveAttribute('href', `/${language}/docs`)
+      await expect(page.getByRole('main').getByRole('link', { name: new RegExp(text.docs) })).toHaveAttribute(
+        'href',
+        `/${language}/docs`
+      )
       // The social project's page is content that an admin makes visible (task 14.14); its own spec switches it on
       await expect(page.getByRole('link', { name: new RegExp(text.social) })).toHaveCount(0)
       await page.getByText(text.question).click()
@@ -131,7 +134,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await page.goto(`/${language}`)
 
       await expect(page.getByRole('link', { name: text.waiting })).toHaveCount(0)
-      await page.getByRole('link', { name: text.signUp }).click()
+      await page.getByRole('main').getByRole('link', { name: text.signUp }).click()
       await expect(page).toHaveURL(`/${language}/sign-up`)
     })
   })

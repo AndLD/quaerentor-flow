@@ -267,6 +267,7 @@ export {
   botVersionSummarySchema,
   changeItemSchema,
   VERSION_MAKER,
+  BOT_HISTORY_FOR_USERS,
   versionAreaSchema,
   versionSiteSchema,
   type BotVersionDetail,

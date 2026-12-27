@@ -3,6 +3,8 @@ import {
   LIBRARY_VISIBILITY,
   normalizedAddress,
   isHidden,
+  isKeptListedSite,
+  isOnKeptFeedSite,
   keptOf,
   type SourceUse
 } from '../../src/index.js'
@@ -43,6 +45,45 @@ describe('what a bot’s user keeps from the public', () => {
     const kept = keptOf([use(LIBRARY_KIND.Feed, feed, { private: true }), onFeedSite, chosen, elsewhere])
 
     expect([onFeedSite, chosen, elsewhere].map((each) => isHidden(each, kept))).toEqual([true, false, false])
+  })
+
+  it('tells an address on the site of a private feed, whether it is a site or another feed of that site (I-219)', () => {
+    const kept = keptOf([use(LIBRARY_KIND.Feed, feed, { private: true })])
+
+    expect(
+      ['news.example', 'www.news.example', 'https://news.example/moved/rss', 'https://sub.news.example/rss'].map(
+        (address) => isOnKeptFeedSite(address, kept)
+      )
+    ).toEqual([true, true, true, true])
+    expect(
+      ['other.example', 'https://other.example/rss', 'notnews.example'].map((address) =>
+        isOnKeptFeedSite(address, kept)
+      )
+    ).toEqual([false, false, false])
+  })
+
+  it('tells a listed site that is a private site, one under it, one above it, or on a private feed’s site (I-219)', () => {
+    const kept = keptOf([
+      use(LIBRARY_KIND.Outlet, 'private.example', { private: true }),
+      use(LIBRARY_KIND.Feed, feed, { private: true })
+    ])
+
+    expect(
+      [
+        'private.example',
+        'news.private.example',
+        'www.private.example',
+        'news.example',
+        'other.example',
+        'private.other'
+      ].map((site) => isKeptListedSite(site, kept))
+    ).toEqual([true, true, true, true, false, false])
+    expect(
+      isKeptListedSite(
+        'x.private.example',
+        keptOf([use(LIBRARY_KIND.Domain, 'news.private.example', { private: true })])
+      )
+    ).toBe(true)
   })
 
   it('reads no site from a feed that cannot be read', () => {

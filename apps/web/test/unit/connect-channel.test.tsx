@@ -98,6 +98,8 @@ describe('the card that connects a channel by Telegram', () => {
     await render({ 'POST /api/account/telegram-bots': () => answer() })
     await click('button', 'Use a bot I have')
     const token = within(card()).getByLabelText('Bot token')
+    expect(token).toHaveAttribute('autocomplete', 'new-password')
+    expect(token).toHaveAttribute('data-1p-ignore')
 
     fireEvent.change(token, { target: { value: 'not-a-token' } })
     await click('button', 'Check and use this bot')

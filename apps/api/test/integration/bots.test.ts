@@ -1,14 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
-import {
-  apiErrorSchema,
-  botListSchema,
-  botSchema,
-  botVersionDetailSchema,
-  botVersionPageSchema,
-  postPreviewSchema,
-  type Bot
-} from '@quaerentor/contracts'
+import { apiErrorSchema, botListSchema, botSchema, postPreviewSchema, type Bot } from '@quaerentor/contracts'
 import type { Clock } from '@quaerentor/kernel'
 import type { Database } from '@quaerentor/modules/database'
 import { createApp } from '../../src/create-app.js'
@@ -308,37 +300,22 @@ describe("the API's bots", () => {
     expect(botSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}`)).body).version).toBe(bot.version)
   })
 
-  it('tells the versions of a bot, and one opened, to its user only (I-204)', async () => {
+  it('tells no user the versions of a bot while the history is closed to users, and writes them as before (I-222)', async () => {
     const bot = await create(ANN)
     await call(ANN, 'PUT', `/bots/${bot.id}`, {
       version: 1,
       configuration: { ...bot.configuration, itemLimit: 12 }
     })
 
-    const page = await call(ANN, 'POST', `/bots/${bot.id}/versions/search`, {})
-    const opened = await call(ANN, 'GET', `/bots/${bot.id}/versions/2`)
-
-    expect(botVersionPageSchema.parse(page.body)).toMatchObject({
-      next: null,
-      versions: [
-        { version: 2, maker: 'user', first: false, areas: ['limits'], unreadable: false },
-        { version: 1, maker: 'unknown', first: true, areas: [] }
-      ]
-    })
-    expect(botVersionDetailSchema.parse(opened.body).changes).toMatchObject([
-      { area: 'limits', added: [{ key: 'itemLimit', value: '12' }] }
-    ])
-    // Another user, no one, a version that is not there and a request that is not one
-    expect((await call(BOB, 'POST', `/bots/${bot.id}/versions/search`, {})).status).toBe(404)
-    expect((await call(BOB, 'GET', `/bots/${bot.id}/versions/2`)).status).toBe(404)
+    // The owner of the bot, another user and a version that is not there are told the same; no one signed in is refused as before
+    for (const who of [ANN, BOB]) {
+      expect((await call(who, 'POST', `/bots/${bot.id}/versions/search`, {})).status).toBe(404)
+      expect((await call(who, 'GET', `/bots/${bot.id}/versions/2`)).status).toBe(404)
+      expect((await call(who, 'GET', `/bots/${bot.id}/versions/9`)).status).toBe(404)
+    }
     expect((await call(null, 'POST', `/bots/${bot.id}/versions/search`, {})).status).toBe(401)
     expect((await call(null, 'GET', `/bots/${bot.id}/versions/2`)).status).toBe(401)
-    for (const version of ['3', '0', '-1', 'abc', '2.5', '2147483648', '9999999999']) {
-      expect((await call(ANN, 'GET', `/bots/${bot.id}/versions/${version}`)).status).toBe(404)
-    }
-    expect((await call(ANN, 'POST', `/bots/${bot.id}/versions/search`, { after: 0 })).status).toBe(400)
-    expect((await call(ANN, 'POST', `/bots/${bot.id}/versions/search`, { after: 3_000_000_000 })).status).toBe(400)
-    expect((await call(ANN, 'POST', `/bots/${bot.id}/versions/search`, { other: 1 })).status).toBe(400)
+    expect(botSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}`)).body).version).toBe(2)
   })
 
   it('deletes a bot, which then is found no more', async () => {

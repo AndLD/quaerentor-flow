@@ -96,12 +96,15 @@ describe('the guards of the pages', () => {
     expect(await requireAccount('uk', '/app')).toEqual(ann)
   })
 
-  it('send a signed-in person away from the sign-in, to where they were going, in their language', async () => {
+  it('send a signed-in person away from the sign-in, to where they were going, in the language of the page and not of their account', async () => {
     await expect(leaveIfSignedIn('uk', null)).resolves.toBeUndefined()
 
     mockCookies = { session: 'abc' }
-    await expect(leaveIfSignedIn('uk', null)).rejects.toThrow('REDIRECT /en/app')
-    await expect(leaveIfSignedIn('uk', '/admin')).rejects.toThrow('REDIRECT /en/admin')
+    // The account is in English
+    await expect(leaveIfSignedIn('uk', null)).rejects.toThrow('REDIRECT /uk/app')
+    await expect(leaveIfSignedIn('uk', '/admin')).rejects.toThrow('REDIRECT /uk/admin')
+    await expect(leaveIfSignedIn('de', null)).rejects.toThrow('REDIRECT /de/app')
+    await expect(leaveIfSignedIn('en', null)).rejects.toThrow('REDIRECT /en/app')
     reply = () => Promise.resolve(answer(200, { ...ann, language: 'ja' }))
     await expect(leaveIfSignedIn('uk', null)).rejects.toThrow('REDIRECT /uk/app')
   })

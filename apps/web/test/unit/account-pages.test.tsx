@@ -104,19 +104,20 @@ describe('the account pages', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
-  it('send a signed-in person from the sign-in and the sign-up to the cabinet, or to the path they came for', async () => {
+  it('send a signed-in person from the sign-in and the sign-up to the cabinet, or to the path they came for, in the language of the page and not of their account (I-220)', async () => {
     mockSession.mockResolvedValue(ann)
 
     await expect(SignInPage({ params: params('en'), searchParams: Promise.resolve({}) })).rejects.toThrow(
-      'REDIRECT /uk/app'
+      'REDIRECT /en/app'
     )
     await expect(
       SignInPage({ params: params('en'), searchParams: Promise.resolve({ next: '/en/admin' }) })
-    ).rejects.toThrow('REDIRECT /uk/admin')
+    ).rejects.toThrow('REDIRECT /en/admin')
     await expect(
       SignInPage({ params: params('en'), searchParams: Promise.resolve({ next: 'https://example.com' }) })
-    ).rejects.toThrow('REDIRECT /uk/app')
-    await expect(SignUpPage({ params: params('en') })).rejects.toThrow('REDIRECT /uk/app')
+    ).rejects.toThrow('REDIRECT /en/app')
+    await expect(SignUpPage({ params: params('en') })).rejects.toThrow('REDIRECT /en/app')
+    await expect(SignUpPage({ params: params('de') })).rejects.toThrow('REDIRECT /de/app')
   })
 
   it('say that the sign-up is closed, with no form, while the admins have closed it', async () => {
