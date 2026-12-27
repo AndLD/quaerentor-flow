@@ -71,6 +71,8 @@ describe('the history of the versions of a bot', () => {
       version,
       configuration: { ...ownerConfiguration, ...changes },
       at: later,
+      // A save names who made it, as the routes of the bots do (task 22.1): the owner here
+      authorUserId: ANN,
       ...(author && { author })
     })
 
@@ -119,11 +121,20 @@ describe('the history of the versions of a bot', () => {
         at: later.toISOString(),
         // The first version has no list of changes, and the second has one: the first says nothing of who made it
         maker: VERSION_MAKER.User,
+        byGuest: null,
         first: false,
         areas: [VERSION_AREA.Limits],
         unreadable: false
       },
-      { version: 1, at: at.toISOString(), maker: VERSION_MAKER.Unknown, first: true, areas: [], unreadable: false }
+      {
+        version: 1,
+        at: at.toISOString(),
+        maker: VERSION_MAKER.Unknown,
+        byGuest: null,
+        first: true,
+        areas: [],
+        unreadable: false
+      }
     ])
   })
 

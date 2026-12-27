@@ -69,7 +69,9 @@ const service = () => ({
   linkOf: jest.fn((): Promise<string | null> => Promise.resolve('https://flow.test/en/app/invitations/y')),
   withdraw: jest.fn(() => Promise.resolve(true)),
   guestsOf: jest.fn(() =>
-    Promise.resolve([{ userId: BEA, label: 'Bea', access: 'viewer', since: at, name: 'Bea', email: null }])
+    Promise.resolve([
+      { userId: BEA, label: 'Bea', access: 'viewer', since: at, restsSince: null, name: 'Bea', email: null }
+    ])
   ),
   changeAccess: jest.fn(() => Promise.resolve(true)),
   remove: jest.fn(() => Promise.resolve(true)),
@@ -142,7 +144,7 @@ describe('the owner’s routes of the invitations to a bot (task 22.3)', () => {
     const controller = new BotInvitationsController(asService(service()))
 
     expect(await controller.guests(BOT)).toEqual({
-      guests: [{ userId: BEA, label: 'Bea', access: 'viewer', since: at.toISOString() }]
+      guests: [{ userId: BEA, label: 'Bea', access: 'viewer', since: at.toISOString(), resting: false }]
     })
     expect(await controller.change(BOT, BEA, { access: 'editor' })).toEqual({ deleted: true })
     expect(await controller.remove(BOT, BEA)).toEqual({ deleted: true })
@@ -230,7 +232,7 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
 
     const links = factory(INVITATION_LINKS)({ cipher: new FakeCipher() }, 'https://flow.test')
     expect(links).toBeInstanceOf(InvitationLinks)
-    const invitations = factory(BOT_INVITATIONS)({}, {}, links, notifier, queue, clock, sender, silent)
+    const invitations = factory(BOT_INVITATIONS)({}, {}, {}, links, notifier, queue, clock, sender, silent)
     expect(invitations).toBeInstanceOf(BotInvitations)
     // The service asks the sender at each call whether it sends emails
     expect((invitations as BotInvitations).emailGoesOut()).toBe(true)
@@ -238,6 +240,6 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
     const runner = (Reflect.getMetadata('providers', BotInvitationsRunnerModule) as Provider[]).find(
       ({ provide }) => provide === INVITATION_UPKEEP
     )
-    expect(runner?.useFactory?.({}, clock)).toBeInstanceOf(InvitationUpkeep)
+    expect(runner?.useFactory?.({}, clock, {}, notifier, silent)).toBeInstanceOf(InvitationUpkeep)
   })
 })

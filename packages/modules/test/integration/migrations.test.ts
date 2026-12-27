@@ -114,6 +114,8 @@ describe('the migrations', () => {
     const later = '20270103090000_bot_guests'
     rmSync(join(copy, 'prisma/migrations', name), { recursive: true })
     rmSync(join(copy, 'prisma/migrations', later), { recursive: true })
+    // The migration of sharing across the service (22.5) alters the table of the guests, which waits for it
+    rmSync(join(copy, 'prisma/migrations', '20270103120000_guests_across_service'), { recursive: true })
     await migrateDatabase(test.url, copy)
     const database = createDatabase(test.url)
     const user = '00000000-0000-4000-8000-00000000000a'
@@ -212,6 +214,8 @@ describe('the migrations', () => {
     )
     const name = '20270103090000_bot_guests'
     rmSync(join(copy, 'prisma/migrations', name), { recursive: true })
+    // The migration of sharing across the service (22.5) alters the table of the guests, which waits for it
+    rmSync(join(copy, 'prisma/migrations', '20270103120000_guests_across_service'), { recursive: true })
     await migrateDatabase(test.url, copy)
     const database = createDatabase(test.url)
     const owner = '00000000-0000-4000-8000-00000000000a'
