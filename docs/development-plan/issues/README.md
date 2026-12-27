@@ -32,7 +32,6 @@ the `Reported:` line of the issue that holds it.
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-220](./I-220.md) | A signed-in person who opens the sign-in or the sign-up is taken to the cabinet in the language of their account, not of the page they were on | Unclassified | C1 | 1 | ⬜ | — |
-| [I-221](./I-221.md) | The page of a public bot shows the days of the week as codes in every language, and names the footer of a post twice | Unclassified | C1 | 1 | ⬜ | — |
 | [I-222](./I-222.md) | The page of a bot in the cabinet: the versions of the settings are for the admins only for now, and the link "Runs and posts" is always underlined | Unclassified | C1 | 1 | ⬜ | — |
 | [I-223](./I-223.md) | «Зв’язатися з продажами» is not good Ukrainian: it is «Зв’язатися з відділом продажів» | Unclassified | C1 | 1 | ⬜ | — |
 | [I-226](./I-226.md) | The header of the website: a navigation in its middle (Services, Pricing, Bots library, Documentation), and "Sign in" and "Sign up" in place of "Cabinet" | Unclassified | C2 | 3 | ⬜ | — |
