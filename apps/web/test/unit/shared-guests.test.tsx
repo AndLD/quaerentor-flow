@@ -60,9 +60,13 @@ describe('the guests of a bot in the admin area', () => {
     expect(screen.getByText('Viewer · resting')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'End the access of Eddie · eddie@example.com' }))
 
-    await waitFor(() => expect(asked).toHaveLength(1))
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
     expect(asked[0]).toMatchObject({ method: 'DELETE', path: `/api/admin/bots/${BOT}/guests/${USER}` })
-    await waitFor(() => expect(mockRefresh).toHaveBeenCalled())
+    await waitFor(() => {
+      expect(mockRefresh).toHaveBeenCalled()
+    })
   })
 
   it('has no button for an admin who may only look, and says so when there is nobody', () => {
@@ -93,7 +97,9 @@ describe('the bots shared with a user in the admin area', () => {
     expect(screen.getByText('Viewer · resting')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'End the access of News' }))
 
-    await waitFor(() => expect(asked).toHaveLength(1))
+    await waitFor(() => {
+      expect(asked).toHaveLength(1)
+    })
   })
 
   it('says that nothing is shared, and shows no button to one who may not end', () => {
@@ -128,7 +134,9 @@ describe('the switch of the notices of a shared bot', () => {
 
     fireEvent.click(box)
 
-    await waitFor(() => expect(box).toBeChecked())
+    await waitFor(() => {
+      expect(box).toBeChecked()
+    })
     expect(asked[0]).toMatchObject({ method: 'PUT', body: { trouble: true } })
   })
 

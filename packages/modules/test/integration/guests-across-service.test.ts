@@ -151,7 +151,7 @@ describe('sharing through the stores of the admin area, the editors and the noti
     })
 
     it('records the end of an access as an entry of the audit log that names the bot and the guest, and none when they are not named', () => {
-      const audit = auditedOf(AdminGuestsController.prototype.end)
+      const audit = auditedOf(Object.getOwnPropertyDescriptor(AdminGuestsController.prototype, 'end')?.value as object)
 
       expect(audit?.action).toBe(AUDIT_ACTION.BotGuestEnd)
       const call = { body: undefined, answer: { ended: true }, note: {} }
