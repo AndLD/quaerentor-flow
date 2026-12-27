@@ -1,10 +1,9 @@
 'use client'
 
-import { type Account, API_ERROR_CODE, ERASURE_DELAY_DAYS, signInSchema } from '@quaerentor/contracts'
+import { API_ERROR_CODE, ERASURE_DELAY_DAYS, signInSchema } from '@quaerentor/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { LOCALES } from '@/i18n/locales'
 import { Link, useRouter } from '@/i18n/navigation'
 import { ANALYTICS_EVENT, trackEvent } from '@/lib/analytics/events'
 import { createApiClient } from '@/lib/api/client'
@@ -45,19 +44,17 @@ export function SignInForm({
   const [email, setEmail] = useRememberedEmail()
   const [step, setStep] = useState<Step>('password')
 
-  // The person goes where they were going, in the language of their own account
-  const enter = (account: Pick<Account, 'language'>): void => {
+  // The person goes where they were going, in the language of the page they signed in on and not of their account (I-220)
+  const enter = (): void => {
     trackEvent(ANALYTICS_EVENT.SignedIn)
-    router.replace(next ?? AREA_PATH.Cabinet, {
-      locale: LOCALES.find((known) => known === account.language) ?? locale
-    })
+    router.replace(next ?? AREA_PATH.Cabinet, { locale })
   }
 
   const form = useApiForm({
     schema: signInSchema,
     send: (body) => api.POST('/session', { body }),
-    onSuccess: (_body, account) => {
-      enter(account)
+    onSuccess: () => {
+      enter()
     },
     onRefused: async (failure, body) => {
       if (failure === API_ERROR_CODE.SecondFactorNeeded) {
