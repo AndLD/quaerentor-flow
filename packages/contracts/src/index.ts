@@ -138,6 +138,7 @@ export {
 } from './notifications/notifications.js'
 export { chatNoticeJobSchema, chatNoticeQueue, type ChatNoticeJob } from './notifications/chat-notices.js'
 export {
+  EMAIL_RETRY,
   EMAIL_STATUS,
   EMAIL_TEMPLATE,
   emailJobSchema,
@@ -145,6 +146,7 @@ export {
   emailLogListSchema,
   emailLogSearchSchema,
   emailQueue,
+  emailSendOptions,
   emailStatusSchema,
   unsubscribedSchema,
   unsubscribeSchema,
