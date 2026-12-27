@@ -50,7 +50,16 @@ export class ApiExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const status = exception.getStatus()
       const code = codeOf(exception.getResponse()) ?? CODE_OF_STATUS[status] ?? API_ERROR_CODE.RequestRefused
-      return { status, body: { code, message: exception.message } }
+      const response = exception.getResponse()
+      // The one error that names an address: the invitation that is for another account, with the address masked (task 22.3)
+      const address =
+        code === API_ERROR_CODE.InvitationOtherAccount &&
+        typeof response === 'object' &&
+        'address' in response &&
+        typeof response.address === 'string'
+          ? response.address
+          : undefined
+      return { status, body: { code, message: exception.message, ...(address !== undefined && { address }) } }
     }
     this.logger.error(exception instanceof Error ? exception.stack : String(exception))
     return {
