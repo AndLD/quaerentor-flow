@@ -26,7 +26,7 @@ export function InvitationCard({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-8 px-5 py-10 text-center">
       <Image src="/logo.png" alt={common('appName')} width={96} height={96} unoptimized preload />
-      <p className={LINE}>{botName === undefined ? t('service') : t('bot', { name: botName })}</p>
+      <h1 className={LINE}>{botName === undefined ? t('service') : t('bot', { name: botName })}</h1>
       <a
         href={telegramUrl}
         rel="noopener noreferrer"
@@ -62,7 +62,7 @@ export function EndedInvitationCard({ busy }: { busy: boolean }): JSX.Element {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-8 px-5 py-10 text-center">
       <Image src="/logo.png" alt={common('appName')} width={96} height={96} unoptimized preload />
-      <p className={LINE}>{busy ? t('busy') : t('gone')}</p>
+      <h1 className={LINE}>{busy ? t('busy') : t('gone')}</h1>
     </main>
   )
 }
