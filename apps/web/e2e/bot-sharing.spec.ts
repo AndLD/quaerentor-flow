@@ -75,8 +75,8 @@ for (const language of ['uk', 'en'] as const) {
         [editorAccount, 'editor'],
         [viewerAccount, 'viewer']
       ] as const) {
-        await window.locator('input[name="email"]').fill(account.email)
-        await window.locator('select[name="access"]').selectOption(access)
+        await window.locator('input[name="email"]').first().fill(account.email)
+        await window.locator('select[name="access"]').first().selectOption(access)
         await window.getByRole('button', { name: invite.send, exact: true }).click()
         // It never says that an email was sent: it asks the owner to send the link, which the window shows to be copied
         const made = window.getByTestId('invited')
