@@ -663,7 +663,7 @@ describe('handing a bot over, in the database (task 22.6)', () => {
   })
 
   describe('the private sources of the former owner', () => {
-    const entry = (extra: Record<string, unknown>) => ({
+    const entry = (extra: Record<string, unknown>): Record<string, unknown> & { id: string } => ({
       id: randomUUID(),
       kind: 'feed',
       name: 'A feed',
@@ -724,12 +724,12 @@ describe('handing a bot over, in the database (task 22.6)', () => {
   describe('the edges of the store', () => {
     it('ends an offer that is not there, or is not one of the bot itself, and reads settings that cannot be read as having none', async () => {
       const store = new PrismaHandoverStore(database)
-      const request = (invitationId: string) => ({
+      const request = (invitationId: string): Parameters<PrismaHandoverStore['handOver']>[0] => ({
         invitationId,
         newOwnerId: BEA,
         at: START,
         recordId: randomUUID(),
-        limits: limit as never
+        limits: limit
       })
       const guest = await service.invite(owner, BOT, { email: 'cal@example.com', access: 'viewer' })
       expect((await store.handOver(request(randomUUID()))).kind).toBe('ended')
