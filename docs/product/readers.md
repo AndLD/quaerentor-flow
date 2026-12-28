@@ -22,12 +22,14 @@ little as can be**: one press on a page, Start in Telegram, one short message, a
   where the admin chooses the bots later. A reader of either kind may be added to other bots.
 - The link **never ends and takes any number of people**. An admin may **cancel** it: nobody new comes in by it, and those who came stay. The
   list of links shows the bot, the language, who made it and when, and how many came.
-- It is copied and sent by the admin in any way they like; no email is asked for and the service sends none. Two addresses may be copied: that
-  of the page, and one straight to Telegram, which saves a step.
-- **The page** has the logo, one line that says what will come, one large button to Telegram, and a small link to the privacy policy; no menu, no
+- It is copied and sent by the admin in any way they like; no email is asked for and the service sends none. The admin chooses which of **two addresses** to copy, both of the one link:
+  **straight to Telegram**, which stands first, or **through the page** of the website, which opens Telegram by itself.
+- **The page** opens the bot in Telegram as soon as it is shown. Where a browser does not allow that, or asks first, the page stays: it has the logo, one line that says what will come, one large button to Telegram, and a small link to the privacy policy; no menu, no
   sign-in and no notice of cookies that it does not need. Search engines do not list it. Opening it uses nothing up. A cancelled link says so in one line.
 - **The person has to press Start** themselves: Telegram lets no bot write first. The bot answers with one message, that it is done and that posts will
-  come here; by the address straight to Telegram, the message has the link to the privacy policy too. Start by a second link adds its bot.
+  come here. Start by a second link adds its bot.
+- **By the address straight to Telegram** the person sees no page, so the bot's own description, which Telegram shows in the empty chat before Start, says in a
+  few words what the bot sends and links the privacy policy; it is one text for everyone, in the language of their Telegram. The first message has the link to the policy too.
 
 ## The language
 
