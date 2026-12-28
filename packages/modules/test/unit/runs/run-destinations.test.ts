@@ -1,6 +1,10 @@
 import { type BotConfiguration, DIGEST_CHANNEL, NETWORK } from '@quaerentor/contracts'
 import { RUN_TRIGGER } from '@quaerentor/kernel'
-import { destinationsOfRun, destinationsToRewrite, readersOfRun } from '../../../src/runs/application/run-destinations.js'
+import {
+  destinationsOfRun,
+  destinationsToRewrite,
+  readersOfRun
+} from '../../../src/runs/application/run-destinations.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 
 const [main] = ownerConfiguration.destinations
@@ -56,7 +60,10 @@ describe('the destinations of a run by their modes (task 21.14)', () => {
 
   describe('with the readers of a bot (task 27.2)', () => {
     const digest = (mode: 'live' | 'test' | 'off'): Pick<BotConfiguration, 'destinations'> => ({
-      destinations: [{ ...main, id: 'digest', network: NETWORK.Digest, channel: DIGEST_CHANNEL, mode }, ...modes('test').destinations]
+      destinations: [
+        { ...main, id: 'digest', network: NETWORK.Digest, channel: DIGEST_CHANNEL, mode },
+        ...modes('test').destinations
+      ]
     })
 
     it('writes the digest whose owner’s own chat is off, for a run that publishes for good, and for no other', () => {
@@ -78,9 +85,9 @@ describe('the destinations of a run by their modes (task 21.14)', () => {
     })
 
     it('writes the digest again for the readers, though it was off when the run started', () => {
-      expect(
-        ids(destinationsToRewrite({ trigger: RUN_TRIGGER.Manual }, digest('off'), digest('off'), true))
-      ).toEqual(['digest'])
+      expect(ids(destinationsToRewrite({ trigger: RUN_TRIGGER.Manual }, digest('off'), digest('off'), true))).toEqual([
+        'digest'
+      ])
       expect(destinationsToRewrite({ trigger: RUN_TRIGGER.Manual }, digest('off'), digest('off'))).toEqual([])
     })
 

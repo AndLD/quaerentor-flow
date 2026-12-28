@@ -227,7 +227,8 @@ export class PublishingStage {
     for (const run of await this.runs.dueReviews(SETTLED_PER_PASS)) {
       try {
         const publish =
-          run.review?.atEnd === REVIEW_AT_END.Publish && (await anyLiveChannel(this.bots, this.writings, run, this.feed))
+          run.review?.atEnd === REVIEW_AT_END.Publish &&
+          (await anyLiveChannel(this.bots, this.writings, run, this.feed))
         const decided = await this.runs.decideReview(run.id, { outcome: publish ? 'publish-at-end' : 'expire', at })
         if (decided === null) continue
         ended += 1

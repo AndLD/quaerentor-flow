@@ -1,11 +1,7 @@
 import { DIGEST_CHANNEL } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
-import type {
-  Delivery,
-  ReaderDeliveryRepository,
-  ReaderSendingState
-} from '../application/delivery-repository.js'
+import type { Delivery, ReaderDeliveryRepository, ReaderSendingState } from '../application/delivery-repository.js'
 import { DELIVERY_STATE, type DeliveryMessage, type DeliveryState } from '../domain/delivery.js'
 
 interface ReaderDeliveryRow {

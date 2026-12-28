@@ -77,13 +77,7 @@ export {
   type SkipReason,
   type StageState
 } from './run-terms.js'
-export {
-  NO_READERS,
-  READERS_HELD,
-  type ReaderAudience,
-  type ReaderFeed,
-  type ReadersHeld
-} from './reader-feed.js'
+export { NO_READERS, READERS_HELD, type ReaderAudience, type ReaderFeed, type ReadersHeld } from './reader-feed.js'
 export { ServiceKeysExhausted } from './service-keys-exhausted.js'
 export { DomainRuleViolation } from './items/domain-rule-violation.js'
 export type { FoundItems, ItemCandidate } from './items/item-candidate.js'

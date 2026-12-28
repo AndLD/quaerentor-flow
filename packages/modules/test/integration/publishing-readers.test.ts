@@ -57,7 +57,10 @@ const [main] = ownerConfiguration.destinations
 if (main === undefined) throw new Error('the configuration has a destination')
 const digest = { ...main, id: 'digest', network: NETWORK.Digest, channel: DIGEST_CHANNEL }
 const OK = { status: 200, body: { ok: true, result: { message_id: 7 } } }
-const BLOCKED = { status: 403, body: { ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' } }
+const BLOCKED = {
+  status: 403,
+  body: { ok: false, error_code: 403, description: 'Forbidden: bot was blocked by the user' }
+}
 const LIMITED = {
   status: 429,
   body: { ok: false, error_code: 429, description: 'Too Many Requests', parameters: { retry_after: 120 } }
@@ -87,7 +90,11 @@ describe('the publishing to the readers of a bot', () => {
     const id = botIds[nextBot++] ?? ''
     await bots.create(owner, {
       name: 'Morning <news>',
-      configuration: { ...ownerConfiguration, destinations: [{ ...digest, mode }], retention: { enabled: true, days: 1 } }
+      configuration: {
+        ...ownerConfiguration,
+        destinations: [{ ...digest, mode }],
+        retention: { enabled: true, days: 1 }
+      }
     })
     return id
   }
@@ -118,7 +125,14 @@ describe('the publishing to the readers of a bot', () => {
   const ownerAsReader = async (botId: string): Promise<void> => {
     await database.telegramReader.upsert({
       where: { telegramId: BigInt(OWN_CHAT) },
-      create: { telegramId: BigInt(OWN_CHAT), name: 'ann', language: 'uk', state: 'active', stateAt: now, joinedAt: now },
+      create: {
+        telegramId: BigInt(OWN_CHAT),
+        name: 'ann',
+        language: 'uk',
+        state: 'active',
+        stateAt: now,
+        joinedAt: now
+      },
       update: { state: 'active' }
     })
     await database.readerBot.create({ data: { telegramId: BigInt(OWN_CHAT), botId, addedAt: now } })
@@ -154,7 +168,10 @@ describe('the publishing to the readers of a bot', () => {
     (await database.run.findUniqueOrThrow({ where: { id: runId } })).state
   const readerState = async (id: string): Promise<string> =>
     (await database.telegramReader.findUniqueOrThrow({ where: { telegramId: BigInt(id) } })).state
-  const rowOf = (runId: string, id: string): Promise<Awaited<ReturnType<Database['readerDelivery']['findUniqueOrThrow']>>> =>
+  const rowOf = (
+    runId: string,
+    id: string
+  ): Promise<Awaited<ReturnType<Database['readerDelivery']['findUniqueOrThrow']>>> =>
     database.readerDelivery.findUniqueOrThrow({ where: { runId_telegramId: { runId, telegramId: BigInt(id) } } })
 
   beforeAll(async () => {
@@ -247,7 +264,9 @@ describe('the publishing to the readers of a bot', () => {
 
     expect(chats().sort()).toEqual([OWN_CHAT, ...readers].sort())
     expect(new Set(telegram.calls.map(({ token }) => token))).toEqual(new Set([SERVICE_TOKEN]))
-    expect(new Set(telegram.calls.map(({ body }) => body['text']))).toEqual(new Set(['<b>Morning &lt;news&gt;</b>\n\nПерша']))
+    expect(new Set(telegram.calls.map(({ body }) => body['text']))).toEqual(
+      new Set(['<b>Morning &lt;news&gt;</b>\n\nПерша'])
+    )
     expect(await stateOf(runId)).toBe('published')
     expect(await database.readerDelivery.count({ where: { runId, state: 'delivered' } })).toBe(50)
     // The run's page counts them and names none
@@ -423,7 +442,11 @@ describe('the publishing to the readers of a bot', () => {
     const held = await writtenRun(botId)
     await stage.handle(held, PUBLISHING_ACTION.Publish, false)
     expect(sentTo()).toEqual([OWN_CHAT])
-    expect((await reports.of(ANN, botId, held))?.problems.readers).toEqual({ total: 0, reached: 0, held: 'no-permission' })
+    expect((await reports.of(ANN, botId, held))?.problems.readers).toEqual({
+      total: 0,
+      reached: 0,
+      held: 'no-permission'
+    })
     expect(await stateOf(held)).toBe('published')
 
     await database.userRole.create({ data: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: now } })
@@ -443,7 +466,11 @@ describe('the publishing to the readers of a bot', () => {
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
 
     expect(sentTo()).toEqual([OWN_CHAT])
-    expect((await reports.of(ANN, botId, runId))?.problems.readers).toEqual({ total: 0, reached: 0, held: 'service-keys' })
+    expect((await reports.of(ANN, botId, runId))?.problems.readers).toEqual({
+      total: 0,
+      reached: 0,
+      held: 'service-keys'
+    })
     await database.serviceKeyUser.delete({ where: { userId: ANN.id } })
   })
 

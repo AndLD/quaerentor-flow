@@ -7,7 +7,11 @@ import type {
   ReaderSendingState
 } from '../../../src/publishing/application/delivery-repository.js'
 import { DIGEST_STOPPED } from '../../../src/publishing/application/digest-delivery.js'
-import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from '../../../src/publishing/application/network-publisher.js'
+import {
+  MessageNotSent,
+  type NetworkPublisher,
+  SEND_FAILURE
+} from '../../../src/publishing/application/network-publisher.js'
 import { BOT_GAP_MS, MESSAGE_GAP_MS, PacedPublisher } from '../../../src/publishing/application/paced-publisher.js'
 import { ReaderDelivery } from '../../../src/publishing/application/reader-delivery.js'
 import { DELIVERY_STATE, type DeliveryMessage, MESSAGE_KIND } from '../../../src/publishing/domain/delivery.js'
@@ -243,27 +247,18 @@ describe('the sending of a post to the readers of a bot', () => {
     const { network } = setUp({ readers: [] })
     let at = 0
     const waits: number[] = []
-    const paced = new PacedPublisher(
-      network,
-      { now: () => new Date(at) },
-      (ms) => {
-        waits.push(ms)
-        at += ms
-        return Promise.resolve()
-      }
-    )
+    const paced = new PacedPublisher(network, { now: () => new Date(at) }, (ms) => {
+      waits.push(ms)
+      at += ms
+      return Promise.resolve()
+    })
     const rows = new MemoryReaderRows()
     const outlet = new FakeDigestOutlet()
     outlet.token = TOKEN
     const readers = Array.from({ length: 30 }, (_, n) => String(100 + n))
-    const sender = new ReaderDelivery(
-      { audienceOf: () => Promise.resolve({ readers }) },
-      outlet,
-      paced,
-      log,
-      rows,
-      { now: () => new Date('2026-12-28T10:00:00Z') }
-    )
+    const sender = new ReaderDelivery({ audienceOf: () => Promise.resolve({ readers }) }, outlet, paced, log, rows, {
+      now: () => new Date('2026-12-28T10:00:00Z')
+    })
 
     await sender.send(run, ownerConfiguration, POST, null, false)
 

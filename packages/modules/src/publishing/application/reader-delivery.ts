@@ -96,7 +96,9 @@ export class ReaderDelivery {
   /** Sends the unsent messages round by round, the first message to every reader, then the second; whether one of them waits. */
   private async sendAll(run: RunOfReaders, work: readonly Delivery[], token: string): Promise<boolean> {
     const clean = secretCleaner([token])
-    const held = new Map(work.map((delivery) => [delivery.reader ?? '', { delivery, messages: [...delivery.messages] }]))
+    const held = new Map(
+      work.map((delivery) => [delivery.reader ?? '', { delivery, messages: [...delivery.messages] }])
+    )
     const failed = new Set<string>()
     let waiting = false
     let refused = false
@@ -106,7 +108,12 @@ export class ReaderDelivery {
         const message = entry.messages[index]
         if (failed.has(reader) || message === undefined || !isUnsent(message)) continue
         const saveAs = (reason?: string): Promise<void> =>
-          this.save({ ...entry.delivery, messages: entry.messages, state: deliveryStateOf(entry.messages), error: reason })
+          this.save({
+            ...entry.delivery,
+            messages: entry.messages,
+            state: deliveryStateOf(entry.messages),
+            error: reason
+          })
         try {
           entry.messages[index] = { ...message, id: await this.network.send(token, reader, message) }
           await saveAs()

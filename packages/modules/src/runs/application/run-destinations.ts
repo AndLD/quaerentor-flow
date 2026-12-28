@@ -61,7 +61,9 @@ export function destinationsToRewrite(
 ): Destination[] {
   const notLiveThen = new Set(
     original.destinations
-      .filter((destination) => destination.mode !== DESTINATION_MODE.Live && !feedsReaders(destination, run.trigger, readers))
+      .filter(
+        (destination) => destination.mode !== DESTINATION_MODE.Live && !feedsReaders(destination, run.trigger, readers)
+      )
       .map(({ id }) => id)
   )
   return destinationsOfRun(newest, run, readers).filter(
