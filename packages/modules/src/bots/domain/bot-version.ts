@@ -34,15 +34,15 @@ const placeOf = ({ network, channel, mode }: Placed): string => JSON.stringify([
 
 /**
  * Whether a configuration puts the posts somewhere else than the stored one: a channel (or the digest) added or taken away, a channel with another address
- * or network, or switched to another mode. The templates are not the place, so an editor may change them (task 22.1).
+ * or network, or switched to another mode. The templates are not the place, so an editor may change them (task 22.1). `within` narrows the look to some of the
+ * destinations: a manager moves the channels but not the digest, which goes to the owner's own chat, so for them it is the digest alone (task I-233).
  */
 export function channelsChanged(
   stored: { readonly destinations: readonly Placed[] },
-  next: { readonly destinations: readonly Placed[] }
+  next: { readonly destinations: readonly Placed[] },
+  within: (destination: Placed) => boolean = () => true
 ): boolean {
-  const was = new Map(stored.destinations.map((destination) => [destination.id, placeOf(destination)]))
-  return (
-    next.destinations.length !== was.size ||
-    next.destinations.some((destination) => was.get(destination.id) !== placeOf(destination))
-  )
+  const was = new Map(stored.destinations.filter(within).map((destination) => [destination.id, placeOf(destination)]))
+  const now = next.destinations.filter(within)
+  return now.length !== was.size || now.some((destination) => was.get(destination.id) !== placeOf(destination))
 }

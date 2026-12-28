@@ -76,7 +76,7 @@ function Answer({ invitation, back }: { invitation: MyInvitation; back: JSX.Elem
   return (
     <AccountCard
       title={t('title', { owner: invitation.ownerName, bot: invitation.botName })}
-      lead={t(invitation.access === 'editor' ? 'editorLead' : 'viewerLead')}
+      lead={t(`${invitation.access}Lead`)}
       footer={back}
     >
       <div className="grid gap-4">

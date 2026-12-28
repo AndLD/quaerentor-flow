@@ -26,6 +26,7 @@ model Bot {
   guests         BotGuest[]
   runs           Run[]
   connection     ChannelConnection?
+  gifts          BotGift[]
   /// The tags of the newest version, each trimmed and in lower case, so that the bots library finds a bot by one (task 25.1); kept by the saves
   tagKeys        String[]           @default([]) @map("tag_keys")
   /// The language of the newest version's settings, kept by the saves, so that the bots library lists by it (task 25.3); none for a bot not saved since
@@ -160,6 +161,25 @@ model BotInvitationSend {
   @@index([userId, at])
   @@index([at])
   @@map("bot_invitation_sends")
+}
+
+/// What a guest gave to a bot that stays with it when the guest's access ends (task I-233): a channel's token, a key of the bot's own, or a secret of its data
+/// requests. A row is kept only for what a guest gave, so that the owner sees who gave each; what the owner gives or takes away clears it, and it goes with the bot.
+model BotGift {
+  botId   String   @map("bot_id") @db.Uuid
+  bot     Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// channel_token, api_key or request_secret
+  kind    String
+  /// The destination's id, the provider, or the secret's name
+  ref     String
+  /// The guest who gave it; none once their account is erased (the owner sees a former guest)
+  givenBy String?  @map("given_by") @db.Uuid
+  giver   User?    @relation(fields: [givenBy], references: [id], onDelete: SetNull)
+  givenAt DateTime @map("given_at") @db.Timestamptz(3)
+
+  @@id([botId, kind, ref])
+  @@index([givenBy])
+  @@map("bot_gifts")
 }
 
 /// A destination's Telegram token, encrypted by record 0008: only the runners open it.

@@ -31,6 +31,10 @@ jest.mock('../../src/lib/bots/read-standing', () => ({
   readSharing: () => mockSharing() as unknown,
   readMyInvitations: () => Promise.resolve([])
 }))
+jest.mock('../../src/lib/bots/read-gifts', () => ({
+  readBotGifts: () => Promise.resolve([]),
+  readBotTelegramBots: () => Promise.resolve([])
+}))
 jest.mock('../../src/lib/guide/read-facts', () => ({ readGuideFacts: () => mockFacts() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
@@ -579,10 +583,49 @@ describe('the pages of a bot that another user shared (task 22.4)', () => {
     renderIn('en', await ChannelsPage({ params: params('en') }))
 
     expect(
-      screen.getByText('Where the bot posts, and the token it posts with, are changed by its owner alone.')
+      screen.getByText(
+        'Where the bot posts, and the token it posts with, are changed by its owner and its managers alone.'
+      )
     ).toBeInTheDocument()
     expect(screen.getByTestId('standing-note')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Add a channel/u })).toBeNull()
+  })
+
+  it('gives a manager the bot as its owner has it but for sharing and deleting it, with the keys among the places to set up', async () => {
+    mockStanding.mockResolvedValue({ ...standingOf('manager'), guests: 3 })
+
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    expect(screen.getByTestId('standing-note')).toHaveTextContent('You manage it as Ann does')
+    expect(screen.queryByTestId('share-open')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Delete the bot' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Leave the bot' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Run now' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'API keys' })).toBeInTheDocument()
+  })
+
+  it('gives a manager the forms of the channels, with what they give staying with the bot, and no digest', async () => {
+    mockStanding.mockResolvedValue(standingOf('manager'))
+    mockSetup.mockResolvedValue(richBot)
+
+    renderIn('en', await ChannelsPage({ params: params('en') }))
+
+    expect(screen.getByTestId('manager-gives')).toBeInTheDocument()
+    expect(screen.getByTestId('standing-note')).toHaveTextContent('You manage it as Ann does')
+    expect(screen.getByRole('button', { name: /Add a channel/u })).toBeInTheDocument()
+    expect(screen.queryByText('Personal digest')).toBeNull()
+  })
+
+  it('gives a manager the public page of the bot, under the owner’s name, with the owner’s profile', async () => {
+    mockStanding.mockResolvedValue(standingOf('manager'))
+    mockSetup.mockResolvedValue(richBot)
+    mockProfile.mockResolvedValue({ ...PROFILE })
+    mockPreview.mockResolvedValue(PREVIEW)
+
+    renderIn('en', await LibraryPage({ params: params('en'), searchParams: NO_SEARCH }))
+
+    expect(screen.getByTestId('manager-publish')).toBeInTheDocument()
+    expect(screen.queryByTestId('library-owner-only')).toBeNull()
   })
 
   it('has the draft page for those who edit, and none for a viewer', async () => {

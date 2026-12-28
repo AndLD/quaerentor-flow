@@ -34,7 +34,9 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **excluding group** | `ExcludedGroup` | – | a named group of words of the search criteria; the selection drops a candidate about them even when it matches a topic, and so does the subject of a filled fixed item |
 | **fixed item** | `FixedItemSettings`, `FilledFixedItem` | – | a line of a topic filled only by its own kind of data (a data request, or a search of its own), never by a taken item; it belongs to its bot |
 | **handover** | – | handing a bot over | the change of a bot's owner, offered by the owner and accepted by the other user; no token or key goes with it |
-| **guest** | `BotGuest` | – | a user to whom the owner of a bot gave access to it, as a viewer, who sees it, or as an editor, who changes what it posts |
+| **guest** | `BotGuest` | – | a user to whom the owner of a bot gave access to it, as a viewer, who sees it, as an editor, who changes what it posts, or as a manager, who does all that the owner does but share the bot, hand it over and delete it |
+| **manager** | `BOT_ACCESS.Manager` | – | a guest of a bot whose level is above an editor's: they connect its channels, give its tokens and keys and publish it under the owner's name, and what they give stays with the bot; the owner is told of each |
+| **gift** | `BotGift` | – | what a guest gave to a bot that stays with it when the guest's access ends (a channel's token, a key of the bot's own, a secret of a data request), kept with who gave it, which the owner sees |
 | **resting access** | `restsSince` | – | a guest's access that does not hold while the owner has more guests than their plan allows: the oldest keep theirs, and it comes back with room |
 | **incident** | `Incident` | – | a problem the service detects by itself (a server error, a failed run, stage or job, a bot that finds nothing), with a severity by rules |
 | **invitation** | `BotInvitation` | – | an owner's offer of access to a bot, sent to an email, which the person accepts or declines |

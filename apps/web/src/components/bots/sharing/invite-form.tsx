@@ -61,6 +61,7 @@ export function InviteForm({
         <SelectField name="access" label={t('access')} defaultValue="viewer">
           <option value="viewer">{t('viewer')}</option>
           <option value="editor">{t('editor')}</option>
+          <option value="manager">{t('manager')}</option>
         </SelectField>
         <div>
           <SubmitButton pending={form.pending} label={t('send')} pendingLabel={t('sending')} />

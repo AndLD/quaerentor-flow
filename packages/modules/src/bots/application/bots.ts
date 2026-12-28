@@ -13,7 +13,7 @@ import {
   type VersionAuthor
 } from '@quaerentor/contracts'
 import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
-import { BOT_LANGUAGE, type BotLanguage, isOfferedLanguage, type Limit } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, type BotLanguage, isOfferedLanguage, type Limit, NETWORK } from '@quaerentor/contracts'
 import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
 import { actorOf, BOT_ACCESS, type BotActing } from '../../bot-access/index.js'
@@ -244,10 +244,15 @@ export class Bots {
     if (insecureFeedsOf(request.configuration.sources).some((address) => !kept.has(address))) {
       return failed(BOT_FAILURE.InsecureFeed)
     }
-    // An editor changes what is posted, not where (task 22.1)
+    // An editor changes what is posted, not where (task 22.1); a manager moves the channels, but the digest, which goes to the owner's own chat, stays the owner's (I-233)
+    const access = owner.botAccess ?? BOT_ACCESS.Owner
     if (
-      (owner.botAccess ?? BOT_ACCESS.Owner) !== BOT_ACCESS.Owner &&
-      channelsChanged(current.configuration, request.configuration)
+      access !== BOT_ACCESS.Owner &&
+      channelsChanged(
+        current.configuration,
+        request.configuration,
+        access === BOT_ACCESS.Manager ? ({ network }) => network === NETWORK.Digest : undefined
+      )
     ) {
       return failed(BOT_FAILURE.ChannelsOwnerOnly)
     }

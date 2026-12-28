@@ -11,7 +11,7 @@ export function StandingNote({ standing }: { standing: BotStanding }): JSX.Eleme
       <p className="font-medium" data-selectable>
         {t('of', { owner: standing.ownerName })}
       </p>
-      <p>{t(standing.access === BOT_STANDING.Editor ? 'editor' : 'viewer', { owner: standing.ownerName })}</p>
+      <p>{t(standing.access, { owner: standing.ownerName })}</p>
     </div>
   )
 }

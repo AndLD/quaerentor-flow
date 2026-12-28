@@ -1,5 +1,7 @@
 import type { ApiKeyProvider } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
+import type { BotGifting, ManagerNoticing } from '../../src/bot-access/index.js'
+import { NO_GIFTS, NO_MANAGER_NOTICES } from '../support/manager-fakes.js'
 import { RUN_TRIGGER } from '@quaerentor/kernel'
 import { RunKeys } from '../../src/service-keys/index.js'
 import {
@@ -285,7 +287,12 @@ describe("the routes of a bot's own keys", () => {
   const user = (id: string): User => ({ id }) as User
   const controllerOf = (
     verdict: 'valid' | 'refused' | 'unavailable' = 'valid',
-    configured = true
+    configured = true,
+    managing: {
+      readonly notices?: ManagerNoticing
+      readonly gifts?: BotGifting
+      readonly accountKeys?: readonly string[]
+    } = {}
   ): {
     controller: BotApiKeysController
     store: MemoryBotKeys
@@ -294,7 +301,10 @@ describe("the routes of a bot's own keys", () => {
     return {
       store: bots,
       controller: new BotApiKeysController(
-        new BotApiKeys(bots, configured ? new FakeCipher() : null, keysAre(verdict), clock, new RecordingNotifier())
+        new BotApiKeys(bots, configured ? new FakeCipher() : null, keysAre(verdict), clock, new RecordingNotifier()),
+        { list: () => Promise.resolve((managing.accountKeys ?? []).map((provider) => ({ provider }) as never)) },
+        managing.notices ?? NO_MANAGER_NOTICES,
+        managing.gifts ?? NO_GIFTS
       )
     }
   }
@@ -304,11 +314,36 @@ describe("the routes of a bot's own keys", () => {
 
     const status = { provider: 'gemini', hint: '…1111', state: 'valid', updatedAt: at.toISOString() }
     expect(await controller.save(user(ANN), NEWS, 'gemini', { key: OWN_KEY })).toEqual(status)
-    expect(await controller.list(user(ANN), NEWS)).toEqual({ keys: [status], serviceKeys: false })
+    expect(await controller.list(user(ANN), NEWS)).toEqual({ keys: [status], serviceKeys: false, accountProviders: [] })
     expect(await controller.ofUser(user(ANN))).toEqual({ bots: [{ botId: NEWS, name: 'News', providers: ['gemini'] }] })
     expect(JSON.stringify(await controller.list(user(ANN), NEWS))).not.toContain(OWN_KEY)
     expect(await controller.delete(user(ANN), NEWS, 'gemini')).toEqual({ deleted: true })
     await expect(controller.delete(user(ANN), NEWS, 'gemini')).rejects.toMatchObject({ status: 404 })
+  })
+
+  it('lets a manager give and take away the bot’s own key, tells the owner, and tells them which account keys the owner has, with no hint', async () => {
+    const told: string[] = []
+    const gifts: string[] = []
+    const { controller } = controllerOf('valid', true, {
+      accountKeys: ['tavily'],
+      notices: {
+        told: (by, _botId, acts) => Promise.resolve(void told.push(`${by}:${acts.join('+')}`)),
+        holds: () => Promise.resolve(true)
+      },
+      gifts: {
+        given: (_botId, kind, ref, by) => Promise.resolve(void gifts.push(`${kind}/${ref}/${by ?? 'owner'}`)),
+        taken: (_botId, kind, ref) => Promise.resolve(void gifts.push(`taken ${kind}/${ref}`))
+      }
+    })
+    const manager = { id: ANN, language: 'uk', timeZone: 'Europe/Kyiv', by: 'max', botAccess: 'manager' } as const
+
+    await controller.save(manager, NEWS, 'gemini', { key: OWN_KEY })
+    expect(await controller.list(manager, NEWS)).toMatchObject({ accountProviders: ['tavily'] })
+    await controller.delete(manager, NEWS, 'gemini')
+    await controller.save(user(ANN), NEWS, 'gemini', { key: OWN_KEY })
+
+    expect(told).toEqual(['max:key_given', 'max:key_removed'])
+    expect(gifts).toEqual(['api_key/gemini/max', 'taken api_key/gemini', 'api_key/gemini/owner'])
   })
 
   it('are 404 for a bot of another user, an unknown bot and a provider the service does not know', async () => {

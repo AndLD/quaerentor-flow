@@ -1121,7 +1121,7 @@
     "botOwnerBlocked": "The bot’s user is blocked, so none of their bots runs.",
     "botOwnerDeleting": "The bot’s account is being deleted, so none of its bots runs.",
     "botAccessMissing": "Your access to this bot does not allow this. Ask its owner.",
-    "botChannelsOwnerOnly": "Only the owner of the bot may change where it posts: its channels, their addresses and their modes.",
+    "botChannelsOwnerOnly": "Only the owner of the bot may change where it posts. An editor changes no channel, and a manager changes the channels but not the digest, which goes to the owner’s own chat.",
     "botLimit": "Your plan allows no more bots.",
     "topicLimit": "Your plan allows fewer topics in a bot.",
     "fixedItemLimit": "Your plan allows fewer fixed items in a bot.",
@@ -1723,7 +1723,8 @@
           "tokenHint": "From @BotFather, such as 123456789:AA…",
           "tokenError": "This is not a Telegram bot token. Copy it whole from @BotFather.",
           "keep": "Check and use this bot",
-          "checking": "Checking with Telegram…"
+          "checking": "Checking with Telegram…",
+          "used": "Telegram bots of the owner that this bot uses:"
         },
         "channel": {
           "title": "2. Your channel",
@@ -2474,7 +2475,8 @@
         "none": {
           "gemini": "No key of its own, and none for the account. The bot cannot run until you add one here or on the account’s page.",
           "tavily": "No key of its own, and none for the account. The bot’s sources of Tavily fail until you add one here or on the account’s page."
-        }
+        },
+        "accountHidden": "No key of its own: this bot uses the key of its owner’s account."
       },
       "kept": "Own key set, ending {hint}",
       "state": {
@@ -3629,7 +3631,8 @@
       "shared": {
         "invitation": "An invitation to a shared bot",
         "invitation_answered": "Your invitation is answered",
-        "access_changed": "Your access to a shared bot changed"
+        "access_changed": "Your access to a shared bot changed",
+        "manager_acted": "A manager changed one of your bots"
       },
       "service": {
         "digests_waiting": "Your digests wait: Telegram does not take the service’s bot now. A channel with a bot of your own still works",
@@ -3728,7 +3731,8 @@
     },
     "sharedAs": {
       "viewer": "{owner} invites you as a viewer",
-      "editor": "{owner} invites you as an editor"
+      "editor": "{owner} invites you as an editor",
+      "manager": "{owner} invites you as a manager"
     },
     "sharedAnswer": {
       "accepted": "{who} accepted",
@@ -3741,9 +3745,25 @@
       "ended": "Your access ended",
       "left": "{who} left the bot",
       "resting": "Your access rests: the owner’s plan allows fewer people. It comes back when there is room",
-      "restored": "Your access is back"
+      "restored": "Your access is back",
+      "manager": "You are now a manager"
     },
-    "openInvitation": "Open the invitation"
+    "openInvitation": "Open the invitation",
+    "sharedAct": {
+      "published": "{who} published the bot in the bots library",
+      "library_updated": "{who} updated the bot in the bots library",
+      "taken_out": "{who} took the bot out of the bots library",
+      "author_shown": "{who} showed your name as the author of the bot",
+      "author_hidden": "{who} hid your name as the author of the bot",
+      "channel_added": "{who} added a channel",
+      "channel_removed": "{who} removed a channel",
+      "token_given": "{who} gave the token of a channel",
+      "token_removed": "{who} took the token of a channel away",
+      "key_given": "{who} gave a key of the bot’s own",
+      "key_removed": "{who} took a key of the bot’s own away",
+      "secret_given": "{who} gave a key of a data request",
+      "secret_removed": "{who} took a key of a data request away"
+    }
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -3771,7 +3791,7 @@
     "emailsNotSent": "Emails are not sent yet: the service only logs them until its email sender is set up. What you choose here holds from then on.",
     "sharedBots": {
       "title": "Bots shared with you",
-      "lead": "What goes wrong with a bot is told to its owner. As an editor you may be told the same for a bot shared with you, by the channels you chose above. It is off at first.",
+      "lead": "What goes wrong with a bot is told to its owner. As an editor or a manager you may be told the same for a bot shared with you, by the channels you chose above. It is off at first.",
       "troubleOn": "Tell me what goes wrong with {bot}"
     }
   },
@@ -4717,7 +4737,8 @@
     "other": "It was sent to {address}. Sign out and sign in with the account of that address, or sign up with it.",
     "goneTitle": "This invitation does not work",
     "gone": "It was taken back, answered or has run out. Ask the owner for a new one.",
-    "toBots": "To your bots"
+    "toBots": "To your bots",
+    "managerLead": "As a manager you will do all that its owner does but share it, hand it over and delete it: change what it posts, connect its channels, give its keys and publish it under the owner’s name. What you give stays with the bot, and the owner is told at once."
   },
   "AdminGuests": {
     "guestsTitle": "Guests of the bot",
@@ -4729,7 +4750,8 @@
     "ownedBy": "Owner: {owner}",
     "access": {
       "viewer": "Viewer",
-      "editor": "Editor"
+      "editor": "Editor",
+      "manager": "Manager"
     },
     "resting": "resting",
     "end": "End the access",
@@ -4740,7 +4762,8 @@
     "standing": {
       "of": "A bot of {owner}",
       "viewer": "You can see its settings, runs and posts, and copy it to your account. You cannot change it.",
-      "editor": "You can change what it posts and run it. Its channels, keys and costs stay with {owner}, and every run counts against their plan."
+      "editor": "You can change what it posts and run it. Its channels, keys and costs stay with {owner}, and every run counts against their plan.",
+      "manager": "You manage it as {owner} does: you change what it posts, connect its channels, give its keys and publish it. You cannot share it, hand it over or delete it. What you give stays with the bot, you publish under {owner}’s name, and {owner} is told at once of what you do."
     },
     "savedBy": {
       "you": "Settings last saved by you, {when}",
@@ -4764,7 +4787,7 @@
     },
     "card": {
       "title": "Sharing",
-      "lead": "Give other people access to this bot, as viewers or as editors. The bot, its keys and its costs stay yours.",
+      "lead": "Give other people access to this bot, as viewers, editors or managers. The bot, its keys and its costs stay yours.",
       "guests": "{count, plural, =0 {Shared with nobody.} one {Shared with # person.} other {Shared with # people.}}",
       "button": "Share"
     },
@@ -4778,8 +4801,12 @@
         "viewerWhat": "sees the settings whole, the runs, the posts and their statistics, and may copy the bot to their own account without its tokens and keys. Presses nothing that changes the bot.",
         "editor": "Editor:",
         "editorWhat": "sees all that, and changes the description, the criteria, the sources, the templates, the schedule and the language, runs the bot, asks for previews, pauses and resumes it, takes posts down and decides the posts that wait for review.",
-        "ownerKeeps": "Only you add or remove channels, set tokens and keys, share, hand over and delete the bot. Every run, whoever starts it, uses your keys and counts against your plan.",
-        "settingsWhole": "A guest reads the settings whole, a key that you typed into an address or a header of a data request included. Give a key only through its secret field, where it is never shown again, and share the bot only with people you trust."
+        "ownerKeeps": "Only you share the bot, change or end an access, hand the bot over and delete it. Every run, whoever starts it, uses your keys and counts against your plan.",
+        "settingsWhole": "A guest reads the settings whole, a key that you typed into an address or a header of a data request included. Give a key only through its secret field, where it is never shown again, and share the bot only with people you trust.",
+        "manager": "Manager:",
+        "managerWhat": "does all that an editor does, and also adds, changes and removes channels and their tokens, gives and replaces the keys of the data requests and the bot’s own keys, publishes the bot in the bots library, updates it there, takes it out, and shows or hides your name as its author. A key that was saved is shown to nobody.",
+        "managerPublishes": "A manager publishes under your name and by the rights of your account: the review, a block and the right to publish are yours, and you answer for a public bot by the terms of use. A public bot shows everyone its settings as they are saved, a change of an editor’s included.",
+        "managerGives": "What a manager gives (a channel, a token, a key) stays with the bot when their access ends, and you see who gave each. You are told at once when a manager publishes the bot, updates it or takes it out, shows or hides your name, or adds or removes a channel, a token or a key, with who did it and never a value. You may end a manager’s access at any time."
       },
       "invite": {
         "title": "Invite a person",
@@ -4793,7 +4820,8 @@
         "send": "Invite",
         "sending": "Inviting…",
         "madeWithEmail": "The invitation for {email} is made. An email with the link goes to that address; you can also copy the link below.",
-        "madeNoEmail": "The invitation for {email} is made. No email was sent: copy the link below and send it to the person yourself."
+        "madeNoEmail": "The invitation for {email} is made. No email was sent: copy the link below and send it to the person yourself.",
+        "manager": "Manager"
       },
       "copyLink": "Copy invitation link",
       "copied": "Copied",
@@ -4807,7 +4835,8 @@
         "end": "End the access of {who}",
         "endYes": "Yes, end the access of {who}",
         "endNo": "Keep it",
-        "resting": "Resting: your plan allows fewer people, so this access does not work now"
+        "resting": "Resting: your plan allows fewer people, so this access does not work now",
+        "manager": "Manager"
       },
       "waiting": {
         "title": "Invitations that wait",
@@ -4817,7 +4846,8 @@
         "viewer": "a viewer",
         "editor": "an editor",
         "copyLink": "Copy invitation link",
-        "takeBack": "Take back the invitation for {email}"
+        "takeBack": "Take back the invitation for {email}",
+        "manager": "a manager"
       },
       "keys": {
         "title": "Keys of data requests",
@@ -4835,13 +4865,14 @@
       "answer": "Open the invitation",
       "of": "From {owner}; you are {access}.",
       "viewer": "a viewer",
-      "editor": "an editor"
+      "editor": "an editor",
+      "manager": "a manager"
     },
     "guest": {
       "libraryTitle": "Public page",
-      "libraryOwnerOnly": "The public page of a bot, and the switch that shows it in the bots library, are its owner’s. The tags above are among the settings.",
+      "libraryOwnerOnly": "The public page of a bot, and the switch that shows it in the bots library, are its owner’s and its managers’. The tags above are among the settings.",
       "channelsTitle": "Channels",
-      "channelsOwnerOnly": "Where the bot posts, and the token it posts with, are changed by its owner alone.",
+      "channelsOwnerOnly": "Where the bot posts, and the token it posts with, are changed by its owner and its managers alone.",
       "channelsNone": "The bot has no channel yet.",
       "digest": "Personal digest",
       "modeLive": "posts for real",
@@ -4850,7 +4881,7 @@
       "tokenSet": "token set",
       "tokenNone": "no token",
       "keysTitle": "API keys",
-      "keysOwnerOnly": "The keys of this bot are its owner’s. The runs you start use them and count against the owner’s plan."
+      "keysOwnerOnly": "The keys of this bot are its owner’s and its managers’. The runs you start use them and count against the owner’s plan."
     },
     "newer": {
       "refused": "Not saved: somebody saved newer settings meanwhile.",
@@ -4872,6 +4903,23 @@
         "reviewOff": "off",
         "post": "Post"
       }
+    },
+    "manager": {
+      "givesTitle": "What you give stays with the bot",
+      "gives": "A channel, a token or a key that you give stays with the bot when your access ends. The owner sees who gave each and is told at once, with your name and never a value. A key that was saved is shown to nobody, you included: you see its last characters and may put another in its place.",
+      "publishTitle": "Published under the owner’s name",
+      "publish": "The bot is published under the owner’s name and by the rights of the owner’s account: the review, a block and the right to publish are theirs, and they answer for a public bot by the terms of use. A public bot shows everyone its settings as they are saved, a change of an editor’s included. The owner is told at once what you do here."
+    },
+    "gifts": {
+      "title": "What guests gave to the bot",
+      "lead": "These stay with the bot when a guest’s access ends. No value is shown.",
+      "kind": {
+        "channel_token": "Token of the channel {name}",
+        "api_key": "Own key of the provider “{name}”",
+        "request_secret": "Key of data requests “{name}”"
+      },
+      "by": "Given by {who}, {date}",
+      "former": "a former guest"
     }
   }
 }

@@ -45,6 +45,8 @@ model User {
   telegramChat        TelegramChat?
   userTelegramBots    UserTelegramBot[]
   channelConnections  ChannelConnection[]
+  channelConnectionsBy ChannelConnection[] @relation("ChannelConnectionBy")
+  botGifts            BotGift[]
   testResidence       TestResidenceAnswer?
   testWait            TestWait?
   topicJudgements     TestTopicJudgement[]

@@ -28,7 +28,7 @@ import { readBotOrUnreadable } from '@/lib/bots/read-bots'
 import { UNREADABLE_BOT } from '@/lib/bots/unreadable'
 import { readBotDraft } from '@/lib/bots/read-draft'
 import { readRuns } from '@/lib/bots/read-runs'
-import { isOwner, mayEdit, readStanding } from '@/lib/bots/read-standing'
+import { isOwner, mayEdit, mayManage, readStanding } from '@/lib/bots/read-standing'
 import { hasOwnGeminiKey, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
 import { readGuideFacts } from '@/lib/guide/read-facts'
 import { goalOfFacts } from '@/lib/guide/steps'
@@ -80,6 +80,7 @@ export default async function BotPage({
   const { bot, lastRun, runs } = found
   const owns = isOwner(standing)
   const edits = mayEdit(standing)
+  const manages = mayManage(standing)
   const timeZone = timeZoneName(account.timeZone)
   // A draft is read by those who edit; the test mode and the steps left are the owner's, whose keys and channels they are
   const draft = edits ? await readBotDraft(botId) : null
@@ -111,7 +112,7 @@ export default async function BotPage({
       )}
       {edits && <BotControls botId={bot.id} state={bot.state} />}
       {owns && <ShareCard botId={bot.id} name={bot.name} guests={standing.guests} />}
-      <SetupCard botId={bot.id} guest={!owns} />
+      <SetupCard botId={bot.id} guest={!manages} />
       <CopyCard botId={bot.id} name={bot.name} botLimit={usage.limits.bots} />
       {owns ? (
         <DeleteCard botId={bot.id} name={bot.name} />

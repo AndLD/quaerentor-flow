@@ -8,7 +8,10 @@ import { HttpTelegramBotsApi } from '../../src/telegram-bots/infrastructure/http
 import { createManagedBots } from '../../src/telegram-bots/infrastructure/create-managed-bots.js'
 import { ManagedBots } from '../../src/telegram-bots/application/managed-bots.js'
 import { WatchConnections } from '../../src/telegram-bots/application/watch-connections.js'
-import { ChannelConnectionsController } from '../../src/telegram-bots/interfaces/channel-connections.controller.js'
+import {
+  BotTelegramBotsController,
+  ChannelConnectionsController
+} from '../../src/telegram-bots/interfaces/channel-connections.controller.js'
 import { CONNECTION_WATCH, ConnectionsWatcher } from '../../src/telegram-bots/interfaces/connections.watcher.js'
 import { TelegramBotsController } from '../../src/telegram-bots/interfaces/telegram-bots.controller.js'
 import { TelegramBotsModule, TelegramBotsRunnerModule } from '../../src/telegram-bots/telegram-bots.module.js'
@@ -136,7 +139,8 @@ describe('the wiring of the Telegram bots', () => {
   it('gives the API its routes with no token of the service, and the runner its listener and its watch', () => {
     expect(Reflect.getMetadata('controllers', TelegramBotsModule)).toEqual([
       TelegramBotsController,
-      ChannelConnectionsController
+      ChannelConnectionsController,
+      BotTelegramBotsController
     ])
     expect(factoryOf(TelegramBotsModule, USER_TELEGRAM_BOTS)(database, null, settings.apiUrl, '', clock)).toBeDefined()
     const encrypting = factoryOf(TelegramBotsModule, USER_TELEGRAM_BOTS)

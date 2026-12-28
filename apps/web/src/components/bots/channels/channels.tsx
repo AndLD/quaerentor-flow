@@ -1,6 +1,6 @@
 'use client'
 
-import type { Bot } from '@quaerentor/contracts'
+import type { Bot, UserTelegramBot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useCallback, useState } from 'react'
 import { AddChannel } from '@/components/bots/channels/add-channel'
@@ -12,7 +12,17 @@ import { SettingsCard } from '@/components/settings/settings-card'
 import { useRouter } from '@/i18n/navigation'
 
 /** The bot's channels, each with its token, and the button that opens the form that adds one. */
-export function Channels({ bot: read }: { bot: Bot }): JSX.Element {
+export function Channels({
+  bot: read,
+  manager = false,
+  used = []
+}: {
+  bot: Bot
+  /** A manager of the bot, who acts under the owner's name: the digest, which goes to the owner's own chat, is not theirs to show (task I-233). */
+  manager?: boolean
+  /** The owner's Telegram bots that the bot uses, which a manager may connect a channel with besides their own. */
+  used?: readonly UserTelegramBot[]
+}): JSX.Element {
   const t = useTranslations('Bots.channels')
   const router = useRouter()
   const [bot, setBot] = useState(read)
@@ -40,8 +50,8 @@ export function Channels({ bot: read }: { bot: Bot }): JSX.Element {
         )}
         <AddChannel bot={bot} onAdded={changed} />
       </SettingsCard>
-      <DigestCard bot={bot} onChanged={changed} />
-      <ConnectChannelCard bot={bot} onChanged={changed} />
+      {!manager && <DigestCard bot={bot} onChanged={changed} />}
+      <ConnectChannelCard bot={bot} onChanged={changed} used={used} />
     </>
   )
 }

@@ -118,17 +118,19 @@ it did, and "Save as a draft" stands beside it.
 
 A bot belongs to one user, its **owner**, who may give other users access to it. Such a user is a **guest** of the bot.
 
-| What | Viewer | Editor | Owner |
-| ---- | ------ | ------ | ----- |
-| See the settings, the runs, the posts and their statistics | yes | yes | yes |
-| Copy the bot to their own account, without its tokens and keys | yes | yes | yes |
-| Change the description, the criteria, the sources, the templates, the schedule and the language | – | yes | yes |
-| Run it now, ask for a preview, pause and resume it | – | yes | yes |
-| Take a post down, or send it again | – | yes | yes |
-| Edit and publish, or discard, a post that waits for review | – | yes | yes |
-| Add, remove and switch channels; set tokens and keys | – | – | yes |
-| Publish the bot in the bots library, and manage its public page (its description there, its pictures, its updates) | – | – | yes |
-| Share the bot, hand it over, and delete it | – | – | yes |
+| What | Viewer | Editor | Manager | Owner |
+| ---- | ------ | ------ | ------- | ----- |
+| See the settings, the runs, the posts and their statistics | yes | yes | yes | yes |
+| Copy the bot to their own account, without its tokens and keys | yes | yes | yes | yes |
+| Change the description, the criteria, the sources, the templates, the schedule and the language | – | yes | yes | yes |
+| Run it now, ask for a preview, pause and resume it | – | yes | yes | yes |
+| Take a post down, or send it again | – | yes | yes | yes |
+| Edit and publish, or discard, a post that waits for review | – | yes | yes | yes |
+| Add, change and remove channels, and their tokens | – | – | yes | yes |
+| Give, replace and remove the keys of the data requests and the bot's own keys of a provider | – | – | yes | yes |
+| Publish the bot in the bots library, take it out, show or hide the author's name, and manage all of its public page (its description there, its pictures, its updates) | – | – | yes | yes |
+| Switch the personal digest on and off, and use the keys of the owner's account | – | – | – | yes |
+| Share the bot, change or end an access, hand it over, and delete it | – | – | – | yes |
 
 - The owner invites a person by email, and may copy the link of the invitation to send it themselves; only the account with that email can accept it. While the service has no email sender, the window says that no email goes out. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
   never told whether an email has an account. The owner may change or end an access at any time, and a guest may leave.
@@ -140,11 +142,17 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 - **An invitation ends** when it is accepted, declined or taken back, or after 14 days, and the email of a person who has no account is erased with it (a person held on the waiting list for 90 days loses it too). A second invitation to the same address takes the place of the first,
   whose link stops working. A person may decline and refuse every invitation of that owner from then on: the owner is not told, and sees their invitations wait like any. A user may send 20 invitations in a day, answered or taken back or not.
 - In the cabinet, the owner's page of a bot has a **Share** window: it says in plain words, before anything is sent, what each access allows (a guest reads the settings whole, a key typed into an address or a header of a request included; the runs of an editor use the
-  owner's keys and count against the owner's plan) and, while the service sends no email, that none goes out and that the owner sends the link; it lists the people with their access, the invitations that wait (each with **Copy invitation link**) and the addresses each key of a
+  owner's keys and count against the owner's plan; what a manager may do, that they publish under the owner's name and that what they give stays with the bot) and, while the service sends no email, that none goes out and that the owner sends the link; it lists the people with their access, the invitations that wait (each with **Copy invitation link**) and the addresses each key of a
   data request is given for, and the owner confirms a key's new address before it is sent there. A user's bots shared with them, and the invitations that wait for their answer, are listed under **Shared with you** on the home page and on the page of the bots, and a bot of their
   own that is shared says with how many. The pages of a bot are the same for a guest, by what they may do: a viewer reads every setting as text and presses nothing that changes the bot; an editor changes the settings and sees the channels and the keys without their forms, with
-  the reason; the page of the settings says who saved last and when, and a save refused for another's meanwhile tells who, keeps what was written and shows the newer settings beside it. A guest may **leave** after a question; an access that ends while a page is open leads to the list of the bots, with the reason.
+  the reason; a manager has the forms of the channels, the keys and the public page of the bot (not the digest), with a note that what they give stays with the bot, and sees what guests gave; the page of the settings says who saved last and when, and a save refused for another's meanwhile tells who, keeps what was written and shows the newer settings beside it. A guest may **leave** after a question; an access that ends while a page is open leads to the list of the bots, with the reason.
 - An editor changes what is posted, not where. Every run counts against the owner's plan and uses the owner's keys, whoever starts it.
+- **A manager** does all that the owner does but share the bot, change or end an access, hand it over and delete it: they connect and move its channels, give its tokens and keys, and publish it. They can invite nobody and raise nobody, themselves included, and may leave. The owner may end a manager's access at any time, or change it to a lesser one, and it holds from the manager's next request. Four rules keep what is the owner's:
+  - **A value that was saved is read by nobody,** a manager included: they see the last characters of a token or a key, as the owner does, and may put another value in its place. A key of a data request still goes only to the origins it was given for ([data requests](./data-requests.md)): to give it to a new address the manager types a value of their own, so a key that the owner gave cannot be sent elsewhere.
+  - **What is of the owner's account stays the owner's:** the keys of the account (a manager is told that the bot uses one, and sees no hint of it), the list of the owner's Telegram bots beyond those that this bot uses, the owner's joined Telegram account, and the personal digest, which goes to the owner's own chat. A channel is connected with the manager's **own** joined Telegram account, with a Telegram bot of their own (made by the service's bot, or pasted) or one of the owner's that this bot already uses, or with a token that they type; a channel that another bot of the owner publishes to is refused as one of another account, and names no bot.
+  - **What a manager gave stays with the bot** when their access ends: a channel, a token, a key. They are told so before they give the first one, and the owner sees who gave each (the name or the masked address; **a former guest** once the account is gone).
+  - **Publishing is under the owner's name and by the owner's rights:** the review, a block and the right to publish are those of the owner's account, and the owner answers for a public bot by the [terms of use](./website.md#the-legal-pages). The Share window says so before the owner makes a guest a manager, and says that a public bot shows everyone the settings as they are saved, a change of an editor's included.
+- **The owner is told at once**, by a notification (and by email as their choices say), when a manager publishes the bot, updates it in the library or takes it out, shows or hides the author's name, or adds or removes a channel, a token or a key: with who did it, and never a value. A manager is counted as any guest in the number of people a bot is shared with, and may switch on the notices of what goes wrong with the bot as an editor may.
 - A key in a [data request](./data-requests.md#defining-a-request) is sent only to the address it was given for. When that address changes, the
   owner gives the key again.
 - Each save keeps who made it. When two people edit at once, the second save is refused and nothing is lost: its author sees who saved, and what.

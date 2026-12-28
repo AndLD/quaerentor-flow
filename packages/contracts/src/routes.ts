@@ -13,6 +13,7 @@ import {
 import { auditListSchema, auditSearchSchema } from './access/audit.js'
 import {
   acceptedInvitationSchema,
+  botGiftListSchema,
   botGuestListSchema,
   botInvitationListSchema,
   changeGuestAccessSchema,
@@ -101,6 +102,7 @@ import {
 } from './bots/bot.js'
 import {
   apiKeyListSchema,
+  botApiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
   botsWithOwnKeysSchema,
@@ -113,6 +115,7 @@ import {
   channelConnectionAnswerSchema,
   newChannelConnectionSchema,
   userTelegramBotSchema,
+  botTelegramBotsSchema,
   userTelegramBotsSchema
 } from './telegram/bots.js'
 import {
@@ -1357,6 +1360,14 @@ export const API_ROUTES = {
     summary: 'Takes an invitation back: its link stops working and the address is erased (task 22.3)',
     response: deletedSchema
   },
+  listBotGifts: {
+    method: 'get',
+    path: '/bots/{botId}/gifts',
+    operationId: 'listBotGifts',
+    summary:
+      "What guests gave to the bot that stays with it when their access ends (a channel's token, a key, a secret of a data request), each with who gave it; never a value; the owner and a manager (task I-233)",
+    response: botGiftListSchema
+  },
   listBotGuests: {
     method: 'get',
     path: '/bots/{botId}/guests',
@@ -1557,6 +1568,14 @@ export const API_ROUTES = {
     summary: 'Ends the wait for a channel',
     response: deletedSchema
   },
+  listBotTelegramBots: {
+    method: 'get',
+    path: '/bots/{botId}/telegram-bots',
+    operationId: 'listBotTelegramBots',
+    summary:
+      "The owner's Telegram bots that the bot already uses, with no hint of a token: what a manager may connect a channel with besides their own; the owner and a manager (task I-233)",
+    response: botTelegramBotsSchema
+  },
   listApiKeys: {
     method: 'get',
     path: '/account/keys',
@@ -1592,8 +1611,8 @@ export const API_ROUTES = {
     path: '/bots/{botId}/keys',
     operationId: 'listBotApiKeys',
     summary:
-      "A bot's own keys of the search and the model, by their hints; 404 for a bot that is not the user's (I-188)",
-    response: apiKeyListSchema
+      "A bot's own keys of the search and the model, by their hints, and the providers whose key the bot's owner has in their account, with no hint of it; the owner and a manager; 404 for any other (I-188, I-233)",
+    response: botApiKeyListSchema
   },
   setBotApiKey: {
     method: 'put',

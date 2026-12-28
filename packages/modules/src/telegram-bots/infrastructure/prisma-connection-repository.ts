@@ -6,6 +6,7 @@ import type { ConnectionRecord } from '../application/records.js'
 interface Row {
   botId: string
   userId: string
+  byUserId: string | null
   userTelegramBotId: string
   telegramUserId: bigint
   state: string
@@ -25,6 +26,7 @@ const recordOf = (row: Row): ConnectionRecord => {
   return {
     botId,
     userId,
+    ...(row.byUserId !== null && { byUserId: row.byUserId }),
     userBotId: row.userTelegramBotId,
     telegramUserId: String(row.telegramUserId),
     state: row.state as ConnectionState,
@@ -44,8 +46,17 @@ const recordOf = (row: Row): ConnectionRecord => {
   }
 }
 
-const dataOf = ({ channel, userBotId, telegramUserId, problem, sharedWith, ...connection }: ConnectionRecord): Row => ({
+const dataOf = ({
+  channel,
+  userBotId,
+  telegramUserId,
+  problem,
+  sharedWith,
+  byUserId,
+  ...connection
+}: ConnectionRecord): Row => ({
   ...connection,
+  byUserId: byUserId ?? null,
   userTelegramBotId: userBotId,
   telegramUserId: BigInt(telegramUserId),
   problem: problem ?? null,

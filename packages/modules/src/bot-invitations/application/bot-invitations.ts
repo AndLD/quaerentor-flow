@@ -30,6 +30,7 @@ import {
   type StoredInvitation
 } from './invitation-store.js'
 import { maskEmail } from './mask-email.js'
+import { labelOf } from './person-label.js'
 
 export const BOT_INVITATIONS = Symbol('BotInvitations')
 
@@ -63,10 +64,6 @@ export type Opening =
   | { readonly kind: typeof OPENING.NotFound }
   | { readonly kind: typeof OPENING.OtherAccount; readonly address: string }
   | { readonly kind: 'opened'; readonly invitation: InvitationView }
-
-/** What a guest of a bot is called to its owner: the name, else the address masked. */
-const labelOf = ({ name, email }: { readonly name: string | null; readonly email: string | null }): string =>
-  name !== null && name.trim() !== '' ? name : email === null ? '?' : maskEmail(email)
 
 /** What an owner is called in an invitation: the name, else the address masked. */
 export const ownerLabelOf = (view: Pick<InvitationView, 'ownerName' | 'ownerEmail'>): string =>

@@ -1,18 +1,22 @@
 import { randomUUID } from 'node:crypto'
-import { Module } from '@nestjs/common'
+import { Global, Module } from '@nestjs/common'
 import type { Clock, EmailSender, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, IDENTITY, type Identity } from '../accounts/index.js'
+import { BOT_GIFTS, MANAGER_NOTICES } from '../bot-access/index.js'
 import { BOT_GUESTS, type BotGuests, BotsModule } from '../bots/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { createEmailLog, EMAIL_SENDER, EMAIL_SITE_URL } from '../notifications/index.js'
 import { BOT_INVITATIONS, BotInvitations } from './application/bot-invitations.js'
+import { BotGifts, ManagerNotices } from './application/manager-notices.js'
 import { GUEST_ROOM, GuestRoom } from './application/guest-room.js'
 import { INVITATION_LINKS, InvitationLinks } from './application/invitation-links.js'
 import { INVITATION_MAILS, InvitationMails } from './application/invitation-mails.js'
 import { INVITATION_UPKEEP, InvitationUpkeep } from './application/invitation-upkeep.js'
+import { PrismaManagerStore } from './infrastructure/prisma-manager-store.js'
 import { PrismaInvitationStore } from './infrastructure/prisma-invitation-store.js'
+import { BotGiftsController } from './interfaces/bot-gifts.controller.js'
 import { BotInvitationsController, BotLeaveController } from './interfaces/bot-invitations.controller.js'
 import { InvitationMailsConsumer } from './interfaces/invitation-mails.consumer.js'
 import { InvitationsController, SharedBotsController } from './interfaces/invitations.controller.js'
@@ -24,12 +28,38 @@ const linksProvider = {
   inject: [IDENTITY, EMAIL_SITE_URL]
 }
 
-/** The invitations of people to a bot (task 22.3): the owner's side, the invited person's side, and the job that tells and emails them. */
+const managerNoticesProvider = {
+  provide: MANAGER_NOTICES,
+  useFactory: (database: Database, notifier: Notifier, clock: Clock, log: Logger): ManagerNotices =>
+    new ManagerNotices(new PrismaManagerStore(database), notifier, clock, log),
+  inject: [DATABASE, NOTIFIER, CLOCK, LOGGER]
+}
+
+const giftsProvider = {
+  provide: BOT_GIFTS,
+  useFactory: (database: Database, clock: Clock, log: Logger): BotGifts =>
+    new BotGifts(new PrismaManagerStore(database), clock, log),
+  inject: [DATABASE, CLOCK, LOGGER]
+}
+
+/**
+ * The invitations of people to a bot (task 22.3): the owner's side, the invited person's side, and the job that tells and emails them. It is global for the
+ * two parts that every route of a bot's manager uses (task I-233): the notice to the owner of what a manager did, and the note of who gave a secret.
+ */
+@Global()
 @Module({
   imports: [AccountsModule, BotsModule, PlansModule],
-  controllers: [BotInvitationsController, BotLeaveController, InvitationsController, SharedBotsController],
+  controllers: [
+    BotInvitationsController,
+    BotGiftsController,
+    BotLeaveController,
+    InvitationsController,
+    SharedBotsController
+  ],
   providers: [
     linksProvider,
+    managerNoticesProvider,
+    giftsProvider,
     {
       provide: BOT_INVITATIONS,
       useFactory: (
@@ -85,14 +115,17 @@ const linksProvider = {
     },
     InvitationMailsConsumer
   ],
-  exports: [GUEST_ROOM, BOT_INVITATIONS]
+  exports: [GUEST_ROOM, BOT_INVITATIONS, MANAGER_NOTICES, BOT_GIFTS]
 })
 export class BotInvitationsModule {}
 
-/** The runner's part: the hourly upkeep of the invitations, which its maintenance runs. */
+/** The runner's part: the hourly upkeep of the invitations, which its maintenance runs, and the notice to an owner of what a manager did (a channel they connected). */
+@Global()
 @Module({
   imports: [PlansRunnerModule],
   providers: [
+    managerNoticesProvider,
+    giftsProvider,
     {
       provide: INVITATION_UPKEEP,
       useFactory: (
@@ -108,6 +141,6 @@ export class BotInvitationsModule {}
       inject: [DATABASE, CLOCK, USER_LIMITS, NOTIFIER, LOGGER]
     }
   ],
-  exports: [INVITATION_UPKEEP]
+  exports: [INVITATION_UPKEEP, MANAGER_NOTICES, BOT_GIFTS]
 })
 export class BotInvitationsRunnerModule {}

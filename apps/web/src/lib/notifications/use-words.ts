@@ -45,9 +45,26 @@ const isLegalDocument = (value: unknown): value is (typeof LEGAL_DOCUMENTS)[numb
   LEGAL_DOCUMENTS.some((document) => document === value)
 
 /** What the words of a notification of sharing a bot name (task 22.3): the access an invitation gives, its answer, and what became of an access. */
-const SHARED_ACCESS = ['viewer', 'editor'] as const
+const SHARED_ACCESS = ['viewer', 'editor', 'manager'] as const
 const SHARED_ANSWERS = ['accepted', 'declined', 'expired'] as const
-const SHARED_CHANGES = ['viewer', 'editor', 'ended', 'left', 'resting', 'restored'] as const
+const SHARED_CHANGES = ['viewer', 'editor', 'manager', 'ended', 'left', 'resting', 'restored'] as const
+
+/** What a manager did that the owner is told of (task I-233). */
+const MANAGER_ACTS = [
+  'published',
+  'library_updated',
+  'taken_out',
+  'author_shown',
+  'author_hidden',
+  'channel_added',
+  'channel_removed',
+  'token_given',
+  'token_removed',
+  'key_given',
+  'key_removed',
+  'secret_given',
+  'secret_removed'
+] as const
 
 const oneOf = <Value extends string>(values: readonly Value[], found: unknown): Value | undefined =>
   values.find((value) => value === found)
@@ -117,11 +134,13 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       answer,
       change,
       who,
+      act,
       invitationId
     } = params
     const invited = oneOf(SHARED_ACCESS, access)
     const answered = oneOf(SHARED_ANSWERS, answer)
     const changed = oneOf(SHARED_CHANGES, change)
+    const managerDid = oneOf(MANAGER_ACTS, act)
     const resourceText = typeof resource === 'string' ? RESOURCE_TEXT[resource] : undefined
     // The notice of an admin is its text in the person's language; every other event names what it is about
     const legal = LEGAL_KINDS.some((legalKind) => legalKind === kind)
@@ -153,6 +172,9 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       kind === 'shared.access_changed' &&
         changed !== undefined &&
         t(`sharedChange.${changed}`, { who: String(who ?? '') }),
+      kind === 'shared.manager_acted' &&
+        managerDid !== undefined &&
+        t(`sharedAct.${managerDid}`, { who: String(who ?? '') }),
       channel,
       sent !== undefined && total !== undefined && t('sentParts', { sent: Number(sent), total: Number(total) }),
       source,
