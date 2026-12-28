@@ -14,7 +14,7 @@ const CODE = 'A'.repeat(43)
 const TELEGRAM = `https://t.me/flow_bot?start=${CODE}`
 
 let mockPath = '/uk/invite/x'
-const mockAssign = jest.fn<void, [string]>()
+const mockAssign = jest.fn<undefined, [string]>()
 const mockRedirect = jest.fn<never, [string]>((to) => {
   throw new Error(`redirected to ${to}`)
 })
@@ -146,7 +146,7 @@ describe('what the page does with a code', () => {
     const { default: Page } = await import('../../src/app/[locale]/invite/[code]/page')
     const page = await Page({ params: Promise.resolve({ locale, code: CODE }) })
     if (!isValidElement(page)) throw new Error('no page')
-    return page as ReactElement
+    return page
   }
 
   it('shows the link’s page when the address has its language, and asks with the code in the body', async () => {

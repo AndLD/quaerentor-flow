@@ -25,7 +25,7 @@ export function InvitationCard({
   const legal = useTranslations('Legal.links')
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-8 px-5 py-10 text-center">
-      <Image src="/logo.png" alt={common('appName')} width={96} height={96} unoptimized priority />
+      <Image src="/logo.png" alt={common('appName')} width={96} height={96} unoptimized preload />
       <p className={LINE}>{botName === undefined ? t('service') : t('bot', { name: botName })}</p>
       <a
         href={telegramUrl}
@@ -61,7 +61,7 @@ export function EndedInvitationCard({ busy }: { busy: boolean }): JSX.Element {
   const common = useTranslations('Common')
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-8 px-5 py-10 text-center">
-      <Image src="/logo.png" alt={common('appName')} width={96} height={96} unoptimized priority />
+      <Image src="/logo.png" alt={common('appName')} width={96} height={96} unoptimized preload />
       <p className={LINE}>{busy ? t('busy') : t('gone')}</p>
     </main>
   )
