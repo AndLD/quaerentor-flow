@@ -1,5 +1,15 @@
 import { NETWORK, type PublishReview, type ReviewPreview } from '@quaerentor/contracts'
-import { type Clock, failed, type PostBlock, type Result, REVIEW_STATE, STAGE, succeeded } from '@quaerentor/kernel'
+import {
+  type Clock,
+  failed,
+  NO_READERS,
+  type PostBlock,
+  type ReaderFeed,
+  type Result,
+  REVIEW_STATE,
+  STAGE,
+  succeeded
+} from '@quaerentor/kernel'
 import { actorOf } from '../../bot-access/index.js'
 import type { BotOwner, Bots } from '../../bots/index.js'
 import type { ReviewEdit, Runs, StoredRun } from '../../runs/index.js'
@@ -40,7 +50,8 @@ export class PostReviews {
     private readonly runs: Runs,
     private readonly bots: Bots,
     private readonly writings: Writings,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly readers: ReaderFeed = NO_READERS
   ) {}
 
   /** Publishes the post that waits, with the user's text, to the channels that are live now. */
@@ -53,7 +64,7 @@ export class PostReviews {
     const run = await this.waiting(owner, botId, runId)
     if (!run.ok) return run
     const posts = await this.writings.postsOf(runId)
-    if (!(await anyLiveChannel(this.bots, this.writings, run.value)))
+    if (!(await anyLiveChannel(this.bots, this.writings, run.value, this.readers)))
       return failed({ kind: REVIEW_FAILURE.NoLiveChannel })
     const checked = editsOf(posts, edits)
     if (!checked.ok) return checked

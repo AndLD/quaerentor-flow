@@ -4,6 +4,7 @@ import {
   DELIVERY_STATE,
   DIGEST_CHANNEL,
   type RunDetail,
+  type RunReaders,
   RUN_STATE,
   type RunState,
   TEST_POST_DESTINATION
@@ -40,6 +41,8 @@ interface RunPostsProps {
   timeZone: string
   /** What to say in place of the posts, when there is more to say than that there is none. */
   empty?: ReactNode
+  /** What came of the post for the bot's readers: their post is taken down with the rest, though the owner's own chat is off. */
+  readers?: RunReaders | undefined
 }
 
 /** A run's post in each channel, with where it stands, and the ways to send it again or to take it down. */
@@ -51,7 +54,8 @@ export function RunPosts({
   test = false,
   posts,
   timeZone,
-  empty
+  empty,
+  readers
 }: RunPostsProps): JSX.Element {
   const t = useTranslations('Runs.posts')
   const router = useRouter()
@@ -88,7 +92,9 @@ export function RunPosts({
       setAsked('takeDown')
     }
   })
-  const out = posts.some((post) => post.state === DELIVERY_STATE.Delivered || post.state === DELIVERY_STATE.Partly)
+  const out =
+    posts.some((post) => post.state === DELIVERY_STATE.Delivered || post.state === DELIVERY_STATE.Partly) ||
+    (readers?.reached ?? 0) > 0
   // A published run's post may still miss messages in a channel; while it is publishing, the service sends them itself
   const restMissing = state === RUN_STATE.Published && posts.some(missesRest)
   const canResend = state === RUN_STATE.NotDelivered || restMissing
