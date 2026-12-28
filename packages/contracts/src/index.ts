@@ -487,6 +487,7 @@ export {
   type ReaderBotOptionList,
   type ReaderCleanup,
   type ReaderCursor,
+  type ReaderLanguageCode,
   type ReaderLink,
   type ReaderLinkList,
   type ReaderSearch,

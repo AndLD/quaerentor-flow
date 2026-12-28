@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { INestApplication } from '@nestjs/common'
 import {
+  type AdminReader,
   adminReaderListSchema,
   adminReaderSchema,
   auditListSchema,
@@ -85,7 +86,7 @@ describe("the API's page of the readers in the admin area", () => {
       }
     })
 
-  const read = async (n: number) =>
+  const read = async (n: number): Promise<AdminReader | undefined> =>
     adminReaderListSchema
       .parse((await call(OWNER, 'POST', '/admin/readers/search', { search: ID(n) })).body)
       .readers.find((each) => each.telegramId === ID(n))

@@ -6,6 +6,7 @@ import { BOT_LANGUAGE } from '../bots/configuration-terms.js'
 
 /** The languages of what the service's bot says to a reader: the service's own, as a bot's are. */
 export const readerLanguageSchema = z.enum(BOT_LANGUAGE)
+export type ReaderLanguageCode = z.infer<typeof readerLanguageSchema>
 
 /** How many readers a page of the list holds. */
 export const ADMIN_READERS_PAGE_SIZE = 20

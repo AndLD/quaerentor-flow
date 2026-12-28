@@ -27,7 +27,7 @@ import {
   type ReaderLanguage
 } from '../../src/readers/index.js'
 import { ARRIVAL, type ReaderRepository, type StoredLink } from '../../src/readers/application/reader-repository.js'
-import { digestOfInvitation, newInvitationCode } from '../../src/readers/domain/invitation-code.js'
+import { digestOfInvitation, newInvitationCode, siteAddressOf } from '../../src/readers/domain/invitation-code.js'
 import { readerReplyText, type ReaderReply } from '../../src/readers/domain/replies.js'
 import { SymmetricSecretCipher } from '../../src/secrets/index.js'
 
@@ -217,6 +217,18 @@ describe('the invitation links', () => {
     expect(await links.show(shown.id)).toBeNull()
     expect(await links.read(shown.code)).toBeNull()
     expect(await links.show('unknown')).toBeNull()
+  })
+
+  it("has two addresses for one code: straight to Telegram, and through the website's page in the link's language", async () => {
+    const links = linksOf('flow_bot')
+    const result = await links.make({ language: 'pl', by: 'admin' })
+    if (!result.ok) throw new Error('not made')
+    const { code, telegramUrl, siteUrl } = result.value
+    expect(telegramUrl).toBe(`https://t.me/flow_bot?start=${code}`)
+    // The site's address is joined once whether it ends in a slash or not
+    expect(siteUrl).toBe(`https://flow.example/pl/invite/${code}`)
+    expect(siteAddressOf('https://flow.example//', 'uk', 'abc')).toBe('https://flow.example/uk/invite/abc')
+    expect((await links.show(result.value.id))?.siteUrl).toBe(siteUrl)
   })
 
   it('shows no code that does not open (another key)', async () => {
