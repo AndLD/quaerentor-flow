@@ -20,10 +20,17 @@ export class PollUpdates {
     private readonly api: Pick<BotApi, 'updates'>,
     private readonly answers: Pick<AnswerUpdates, 'handle'>,
     private readonly log: Logger,
-    private readonly pause: (ms: number, signal: AbortSignal) => Promise<void>
+    private readonly pause: (ms: number, signal: AbortSignal) => Promise<void>,
+    /** What the bot sets once before it listens: its description (task 27.1). A failure of it is logged and no reason not to listen. */
+    private readonly start: () => Promise<void> = () => Promise.resolve()
   ) {}
 
   async run(signal: AbortSignal): Promise<void> {
+    try {
+      await this.start()
+    } catch (error) {
+      this.log.warn({ err: error }, "the service's Telegram bot could not set what it says before Start")
+    }
     // Asked anew each time: the signal changes while a request waits
     const stopped = (): boolean => signal.aborted
     while (!stopped()) {

@@ -4,3 +4,9 @@ export interface BotApi {
   updates(offset: number, seconds: number, signal: AbortSignal): Promise<readonly unknown[]>
   send(chatId: string, text: string): Promise<void>
 }
+
+/** What the service's bot sets of its own face at Telegram. */
+export interface BotDescriber {
+  /** The description Telegram shows in the empty chat before Start, in a language (a Telegram `language_code`), or for every other language. */
+  describe(description: string, languageCode?: string): Promise<void>
+}

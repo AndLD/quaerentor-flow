@@ -50,6 +50,8 @@ export const environmentSchema = z.object({
   SERVICE_TELEGRAM_POLL: z.enum(['', 'on', 'off']).default(''),
   /** The site's address, which the bot's replies lead to. */
   SITE_URL: z.union([z.url(), z.literal('')]).default(''),
+  /** The service's contact, which the bot gives a reader who writes to it (phase 27). */
+  LEGAL_CONTACT_EMAIL: z.string().trim().default(''),
   LOG_LEVEL: logLevelSchema
 })
 
@@ -60,7 +62,8 @@ export const serviceBotOf = (environment: z.infer<typeof environmentSchema>): Se
   polls:
     environment.SERVICE_TELEGRAM_POLL === 'on' ||
     (environment.SERVICE_TELEGRAM_POLL === '' && environment.RUNNER_GROUP === DEFAULT_RUNNER_GROUP),
-  siteUrl: environment.SITE_URL
+  siteUrl: environment.SITE_URL,
+  contact: environment.LEGAL_CONTACT_EMAIL
 })
 
 /** The settings of the runs of this runner: the environment of the runs, and the age of the clean-up of the candidates while it is on. */
