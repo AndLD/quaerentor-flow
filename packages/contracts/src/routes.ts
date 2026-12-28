@@ -2349,7 +2349,7 @@ export const API_ROUTES = {
     path: '/admin/readers/search',
     operationId: 'searchReaders',
     summary:
-      "The Telegram accounts joined to the service's bot, newest first, filtered by a search, an account, a bot and a state, a page at a time; a person who joined their own chat and pressed Start by no invitation is in it with the state none; the email of an account only for an admin who holds users.view; readers.view",
+      "The Telegram accounts joined to the service's bot, newest first, filtered by a search, an account, a bot and a state, a page at a time; a person who joined their own chat and pressed Start by no invitation is in it with the state none; the email of an account only for an admin who holds users.view; readers.view or readers.manage",
     body: readerSearchSchema,
     response: adminReaderListSchema
   },
@@ -2365,7 +2365,8 @@ export const API_ROUTES = {
     method: 'get',
     path: '/admin/readers/links',
     operationId: 'listReaderLinks',
-    summary: 'The invitation links, the newest first, each with how many came by it and never its code; readers.view',
+    summary:
+      'The invitation links, the newest first, each with how many came by it and never its code, and who made it by name, by email only for an admin who holds users.view; readers.view or readers.manage',
     response: readerLinkListSchema
   },
   makeReaderLink: {
@@ -2397,7 +2398,7 @@ export const API_ROUTES = {
     path: '/admin/readers/settings',
     operationId: 'readReaderSettings',
     summary:
-      'The clean-up of the records of the stopped and the removed: off until turned on, and its days; readers.view',
+      'The clean-up of the records of the stopped and the removed: off until turned on, and its days; readers.view or readers.manage',
     response: readerSettingsSchema
   },
   saveReaderSettings: {
@@ -2421,7 +2422,8 @@ export const API_ROUTES = {
     method: 'delete',
     path: '/admin/readers/{telegramId}/bots/{botId}',
     operationId: 'takeReaderBot',
-    summary: 'Takes a reader out of a bot, which stops its posts only; readers.manage, audited; 404',
+    summary:
+      "Takes a reader out of one of the admin's own bots, which stops that bot's posts only; readers.manage, audited; 404 for a bot that is not the admin's own",
     response: adminReaderSchema
   },
   removeReader: {

@@ -24,8 +24,14 @@ export const READER_CLEANUP_DAYS = { Default: 30, Fewest: 1, Most: 3650 } as con
 export const ADMIN_READER_STATE = { Active: 'active', Stopped: 'stopped', Removed: 'removed', None: 'none' } as const
 export type AdminReaderState = (typeof ADMIN_READER_STATE)[keyof typeof ADMIN_READER_STATE]
 
+/** What the store's bigint holds. */
+const LARGEST_TELEGRAM_ID = 9_223_372_036_854_775_807n
+
 /** Telegram's numeric id of a person, as the path and the list carry it (a number of up to 19 digits: it never is a nickname). */
-export const readerIdSchema = z.string().regex(/^[1-9][0-9]{0,18}$/)
+export const readerIdSchema = z
+  .string()
+  .regex(/^[1-9][0-9]{0,18}$/)
+  .refine((id) => BigInt(id) <= LARGEST_TELEGRAM_ID)
 
 /** The place in the list after which the next page begins: the newest first, and Telegram's id breaks a tie of two. */
 export const readerCursorSchema = z.strictObject({ at: z.iso.datetime(), id: readerIdSchema })

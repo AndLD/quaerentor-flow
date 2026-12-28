@@ -82,7 +82,8 @@ export interface ReaderDirectory {
   languageOf(userId: string): Promise<ReaderLanguage | null>
   /** Adds an active reader to a bot of the owner's, once. */
   addBot(telegramId: string, botId: string, ownerId: string, at: Date): Promise<DirectoryOutcome>
-  takeBot(telegramId: string, botId: string): Promise<DirectoryOutcome>
+  /** Takes a reader out of a bot of the owner's, and of no other. */
+  takeBot(telegramId: string, botId: string, ownerId: string): Promise<DirectoryOutcome>
   /** Removes an active or stopped reader; one who is removed already stays so. */
   remove(telegramId: string, at: Date): Promise<DirectoryOutcome>
   /** Brings a removed reader back: active, or stopped where they stopped while removed. */

@@ -15,8 +15,10 @@ export interface StoredLink {
   readonly botLanguage?: ReaderLanguage
   readonly language: ReaderLanguage
   readonly createdBy?: string
-  /** Who made it, as the admins know them: the name, else the email */
+  /** Who made it: their name */
   readonly madeBy?: string
+  /** Their email, which only an admin who may read users is shown */
+  readonly madeByEmail?: string
   readonly createdAt: Date
   readonly cancelledAt?: Date
   /** How many people came by it */

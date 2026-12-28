@@ -98,9 +98,12 @@ function AddToBot({
 /** Takes a reader out of one bot, which stops that bot's posts only. */
 function TakeOut({
   reader,
+  bots,
   onChanged
 }: {
   reader: AdminReader
+  /** The admin's own bots: a reader is taken out of those alone */
+  bots: readonly ReaderBot[]
   onChanged: (reader: AdminReader) => void
 }): JSX.Element | null {
   const t = useTranslations('AdminReaders')
@@ -115,10 +118,11 @@ function TakeOut({
       onChanged(answer)
     }
   })
-  if (reader.bots.length === 0) return null
+  const own = reader.bots.filter((held) => bots.some((bot) => bot.id === held.id))
+  if (own.length === 0) return null
   return (
     <div className="flex flex-wrap gap-2">
-      {reader.bots.map((bot) => (
+      {own.map((bot) => (
         <Button
           key={bot.id}
           type="button"
@@ -293,7 +297,7 @@ export function ReaderActions({
       {reader.state === ADMIN_READER_STATE.Active && (
         <>
           <AddToBot reader={reader} bots={bots} onChanged={onChange.changed} />
-          <TakeOut reader={reader} onChanged={onChange.changed} />
+          <TakeOut reader={reader} bots={bots} onChanged={onChange.changed} />
         </>
       )}
       {reader.state !== ADMIN_READER_STATE.None && <ChangeLanguage reader={reader} onChanged={onChange.changed} />}

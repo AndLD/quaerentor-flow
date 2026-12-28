@@ -79,22 +79,22 @@ const readerOf = (person: DirectoryPerson): AdminReader => ({
   account: person.account === undefined ? null : { id: person.account.id, email: person.account.email ?? null }
 })
 
-const linkOf = (link: InvitationLink): ReaderLink => ({
+const linkOf = (link: InvitationLink, emails: boolean): ReaderLink => ({
   id: link.id,
   botId: link.botId ?? null,
   botName: link.botName ?? null,
   botDeleted: link.botDeleted,
   language: link.language,
   botLanguage: link.botLanguage ?? null,
-  madeBy: link.madeBy ?? null,
+  madeBy: link.madeBy ?? (emails ? (link.madeByEmail ?? null) : null),
   createdAt: iso(link.createdAt),
   cancelledAt: link.cancelledAt === undefined ? null : iso(link.cancelledAt),
   came: link.came
 })
 
 /** A link with its two addresses; its code stands in them alone. */
-const shownOf = ({ telegramUrl, siteUrl, ...link }: ShownLink): ShownReaderLink => ({
-  ...linkOf(link),
+const shownOf = ({ telegramUrl, siteUrl, ...link }: ShownLink, emails: boolean): ShownReaderLink => ({
+  ...linkOf(link, emails),
   telegramUrl,
   siteUrl
 })
@@ -136,7 +136,7 @@ const holdsEmails = (held: readonly Permission[]): boolean => held.includes(PERM
  * are copied.
  */
 @Controller('admin/readers')
-@Requires(PERMISSION.ReadersView)
+@Requires(PERMISSION.ReadersView, PERMISSION.ReadersManage)
 export class ReadersAdminController {
   constructor(
     @Inject(READER_ADMIN) private readonly admin: ReaderAdmin,
@@ -179,8 +179,8 @@ export class ReadersAdminController {
   }
 
   @Get('links')
-  async listLinks(): Promise<{ links: ReaderLink[] }> {
-    return { links: (await this.links.list()).map(linkOf) }
+  async listLinks(@HeldPermissions() held: readonly Permission[]): Promise<{ links: ReaderLink[] }> {
+    return { links: (await this.links.list()).map((link) => linkOf(link, holdsEmails(held))) }
   }
 
   @Post('links')
@@ -191,7 +191,8 @@ export class ReadersAdminController {
   })
   async makeLink(
     @Body(new ZodValidationPipe(makeReaderLinkSchema)) body: MakeReaderLink,
-    @CurrentUser() admin: User
+    @CurrentUser() admin: User,
+    @HeldPermissions() held: readonly Permission[]
   ): Promise<ShownReaderLink> {
     const made = await this.links.make({
       ...(body.botId !== undefined && { botId: body.botId }),
@@ -207,15 +208,18 @@ export class ReadersAdminController {
       }
       throw new NotFoundException('No such bot of yours')
     }
-    return shownOf(made.value)
+    return shownOf(made.value, holdsEmails(held))
   }
 
   @Get('links/:linkId')
   @Requires(PERMISSION.ReadersManage)
-  async showLink(@Param('linkId') linkId: string): Promise<ShownReaderLink> {
+  async showLink(
+    @Param('linkId') linkId: string,
+    @HeldPermissions() held: readonly Permission[]
+  ): Promise<ShownReaderLink> {
     const shown = await this.links.show(uuidOf(linkId, 'link'))
     if (shown === null) throw new NotFoundException('No such link')
-    return shownOf(shown)
+    return shownOf(shown, holdsEmails(held))
   }
 
   @Delete('links/:linkId')
@@ -265,10 +269,11 @@ export class ReadersAdminController {
   async takeBot(
     @Param('telegramId') telegramId: string,
     @Param('botId') botId: string,
+    @CurrentUser() admin: User,
     @HeldPermissions() held: readonly Permission[]
   ): Promise<AdminReader> {
     const id = telegramIdOf(telegramId)
-    return this.answer(id, await this.admin.takeBot(id, uuidOf(botId, 'bot')), 'reader', held)
+    return this.answer(id, await this.admin.takeBot(id, uuidOf(botId, 'bot'), admin.id), 'bot of yours', held)
   }
 
   @Post(':telegramId/remove')

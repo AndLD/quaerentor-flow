@@ -32,8 +32,10 @@ export interface InvitationLink {
   readonly botLanguage?: ReaderLanguage
   readonly language: ReaderLanguage
   readonly createdBy?: string
-  /** Who made it, as the admins know them */
+  /** Who made it: their name */
   readonly madeBy?: string
+  /** Their email, for an admin who may read users alone */
+  readonly madeByEmail?: string
   readonly createdAt: Date
   readonly cancelledAt?: Date
   readonly came: number
@@ -81,6 +83,7 @@ const viewOf = (link: StoredLink): InvitationLink => ({
   language: link.language,
   ...(link.createdBy !== undefined && { createdBy: link.createdBy }),
   ...(link.madeBy !== undefined && { madeBy: link.madeBy }),
+  ...(link.madeByEmail !== undefined && { madeByEmail: link.madeByEmail }),
   createdAt: link.createdAt,
   ...(link.cancelledAt !== undefined && { cancelledAt: link.cancelledAt }),
   came: link.came

@@ -16,6 +16,9 @@ import { isReaderLanguage, type ReaderLanguage, readerLanguageOf } from '../doma
 
 const { Done, NotFound, NotActive, NotRemoved, HasAccount } = DIRECTORY_OUTCOME
 
+/** What the store's bigint holds: a longer number is no Telegram id. */
+const LARGEST_ID = 9_223_372_036_854_775_807n
+
 /** The days the clean-up waits until an admin sets them. */
 const DEFAULT_DAYS = 30
 
@@ -85,7 +88,8 @@ export class PrismaReaderDirectory implements ReaderDirectory {
       const like = likeOf(search)
       const matches = [Prisma.sql`p.name ilike ${like}`, Prisma.sql`p.nickname ilike ${like}`]
       if (query.byEmail) matches.push(Prisma.sql`p.account_email ilike ${like}`)
-      if (/^[1-9][0-9]{0,18}$/.test(search)) matches.push(Prisma.sql`p.telegram_id = ${BigInt(search)}`)
+      if (/^[1-9][0-9]{0,18}$/.test(search) && BigInt(search) <= LARGEST_ID)
+        matches.push(Prisma.sql`p.telegram_id = ${BigInt(search)}`)
       conditions.push(Prisma.sql`(${Prisma.join(matches, ' or ')})`)
     }
     if (account === 'with') conditions.push(Prisma.sql`p.account_id is not null`)
@@ -163,10 +167,12 @@ export class PrismaReaderDirectory implements ReaderDirectory {
     })
   }
 
-  async takeBot(telegramId: string, botId: string): Promise<DirectoryOutcome> {
+  async takeBot(telegramId: string, botId: string, ownerId: string): Promise<DirectoryOutcome> {
     const id = BigInt(telegramId)
     return this.database.$transaction(async (transaction) => {
       if ((await this.hold(transaction, id)) === null) return NotFound
+      if ((await transaction.bot.count({ where: { id: botId, userId: ownerId, deletedAt: null } })) === 0)
+        return NotFound
       await transaction.readerBot.deleteMany({ where: { telegramId: id, botId } })
       return Done
     })

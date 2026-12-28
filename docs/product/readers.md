@@ -65,6 +65,9 @@ gives to whoever writes to it.
 | an admin removes the reader | nothing is sent; an old link does not let them in: the bot names the contact, and the admin sees that they want to return | "Add back"; the person does nothing |
 | the person sends `/stop`, leaves by the cabinet, or blocks the bot | nothing is sent, the person's own digest included | any working link and Start; an admin cannot do it for them |
 
+- **A removed person who also stops** (`/stop`, or a block of the bot) while they are removed stays removed, and the stop is kept with the record: "Add back"
+  then makes them a stopped reader, not an active one, so that nothing is sent against their stop, and the page offers the link to copy. If they press Start
+  again after that, the stop no longer holds and "Add back" makes them active.
 - **The records stay** after a stop and a removal, with no end by default. A switch of the admins, **off until they turn it on**, deletes them after a number of
   days (30 at first). An admin may delete one at once, as when the person asks. The page says before both that an old link then lets the person in again.
 - The [erasure of an account](./accounts.md#deleting-the-account-and-exporting-the-data) deletes its reader too, whatever the switch says, and the export holds it.
@@ -74,7 +77,8 @@ gives to whoever writes to it.
 A page of the admin area, **Readers**, lists the Telegram accounts joined to the service's bot: the nickname and the name, the language, since when,
 the bots, whether they stopped or were removed, and the account, if any, with the way to its page. It filters by with and without an account, by bot and by state. A user who
 joined their own chat and pressed Start by no invitation is in the list too, and cannot be added to a bot before they do: the page offers the
-link to copy. Blocking, plans and limits belong to accounts and are not here. Every change is in the audit log.
+link to copy. An admin adds a reader to a bot of their own only and takes them out of one of their own only (the owner adds and removes), and may remove, add back, give another
+language (not to one with an account, whose language is the account's) and delete the record. Blocking, plans and limits belong to accounts and are not here. Every change is in the audit log.
 
 ## Later
 

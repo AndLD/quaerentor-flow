@@ -104,13 +104,15 @@ export class PrismaChatRepository implements ChatRepository {
    * to them against it (task 27.3).
    */
   private async stopReader(transaction: Prisma.TransactionClient, telegramId: bigint): Promise<void> {
+    // The row is held, so that an admin's "Add back" does not slip between the two writes and lose the stop
+    await transaction.$queryRaw`select 1 from telegram_readers where telegram_id = ${telegramId} for update`
     await transaction.telegramReader.updateMany({
       where: { telegramId, state: READER_STATE.Active },
       data: { state: READER_STATE.Stopped, stateAt: this.clock.now() }
     })
     await transaction.telegramReader.updateMany({
       where: { telegramId, state: READER_STATE.Removed },
-      data: { stoppedWhileRemoved: true }
+      data: { stoppedWhileRemoved: true, wantsBack: false }
     })
   }
 }

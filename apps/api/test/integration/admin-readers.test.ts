@@ -37,6 +37,7 @@ describe("the API's page of the readers in the admin area", () => {
   let OWNER: SignedInUser
   let VIEWER: SignedInUser
   let MANAGER: SignedInUser
+  let MANAGE_ONLY: SignedInUser
   let EMAILS: SignedInUser
   let ANN: SignedInUser
   let OWNER_BOT: string
@@ -111,6 +112,7 @@ describe("the API's page of the readers in the admin area", () => {
     expect((await app.get<AccessControl>(ACCESS_CONTROL).firstSuperAdmin('owner@example.com')).ok).toBe(true)
     VIEWER = await grant('viewer@example.com', 'reader viewers', [PERMISSION.ReadersView])
     MANAGER = await grant('manager@example.com', 'reader managers', [PERMISSION.ReadersView, PERMISSION.ReadersManage])
+    MANAGE_ONLY = await grant('manage-only@example.com', 'reader changers', [PERMISSION.ReadersManage])
     EMAILS = await grant('emails@example.com', 'reader and user viewers', [
       PERMISSION.ReadersView,
       PERMISSION.UsersView
@@ -157,6 +159,8 @@ describe("the API's page of the readers in the admin area", () => {
       const viewer = (await call(VIEWER, method, path, body)).status
       expect([label, viewer === 403]).toEqual([label, needs === 'manage'])
       expect([label, (await call(MANAGER, method, path, body)).status === 403]).toEqual([label, false])
+      // Whoever may change may read too: a bot's page needs both
+      expect([label, (await call(MANAGE_ONLY, method, path, body)).status === 403]).toEqual([label, false])
     }
     // The state of what was changed above stays sane: the link made by the table is cancelled by the owner below
     expect((await call(OWNER, 'DELETE', `/admin/readers/links/${link.id}`)).status).toBe(200)
@@ -226,6 +230,16 @@ describe("the API's page of the readers in the admin area", () => {
     await database.telegramReader.deleteMany({ where: { telegramId: { gte: BigInt(ID(40)) } } })
   })
 
+  it('refuses an id that is no Telegram id before it reaches the store', async () => {
+    const huge = '9999999999999999999'
+    expect((await call(VIEWER, 'POST', '/admin/readers/search', { search: huge })).status).toBe(200)
+    expect(
+      (await call(VIEWER, 'POST', '/admin/readers/search', { after: { at: AT.toISOString(), id: huge } })).status
+    ).toBe(400)
+    expect((await call(OWNER, 'POST', `/admin/readers/${huge}/remove`)).status).toBe(404)
+    expect((await call(OWNER, 'DELETE', `/admin/readers/${huge}`)).status).toBe(404)
+  })
+
   it("lists only the admin's own bots to give readers to, and the language of their pages", async () => {
     const own = readerBotOptionListSchema.parse((await call(OWNER, 'GET', '/admin/readers/bots')).body)
     expect(own.bots).toEqual([{ id: OWNER_BOT, name: 'The owner bot', language: 'uk' }])
@@ -250,6 +264,9 @@ describe("the API's page of the readers in the admin area", () => {
     const listed = (await call(VIEWER, 'GET', '/admin/readers/links')).body
     expect(JSON.stringify(listed)).not.toContain(code)
     expect(readerLinkListSchema.parse(listed).links.map((each) => each.id)).toContain(made.id)
+    // Who made a link is told by name, and by email only to an admin who may read users
+    expect(JSON.stringify(listed)).not.toContain('owner@example.com')
+    expect(JSON.stringify((await call(EMAILS, 'GET', '/admin/readers/links')).body)).toContain('owner@example.com')
     const shown = shownReaderLinkSchema.parse((await call(MANAGER, 'GET', `/admin/readers/links/${made.id}`)).body)
     expect(shown.telegramUrl).toBe(made.telegramUrl)
     // A bot that is another admin's, or is not there, gets no link
@@ -299,6 +316,12 @@ describe("the API's page of the readers in the admin area", () => {
     }
     expect((await call(OWNER, 'PUT', `/admin/readers/${ID(99)}/bots/${OWNER_BOT}`)).status).toBe(404)
     expect((await read(4))?.bots).toEqual([])
+    // A bot of another admin: the owner alone takes a reader out of it
+    await database.readerBot.create({ data: { telegramId: BigInt(ID(1)), botId: OTHER_BOT, addedAt: AT } })
+    expect((await call(OWNER, 'DELETE', `/admin/readers/${ID(1)}/bots/${OTHER_BOT}`)).status).toBe(404)
+    expect(await database.readerBot.count({ where: { telegramId: BigInt(ID(1)), botId: OTHER_BOT } })).toBe(1)
+    await database.readerBot.deleteMany({ where: { botId: OTHER_BOT } })
+    expect((await call(OWNER, 'DELETE', `/admin/readers/${ID(1)}/bots/${randomUUID()}`)).status).toBe(404)
     const taken = adminReaderSchema.parse(
       (await call(OWNER, 'DELETE', `/admin/readers/${ID(1)}/bots/${OWNER_BOT}`)).body
     )

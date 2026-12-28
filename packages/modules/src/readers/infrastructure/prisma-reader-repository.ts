@@ -60,8 +60,8 @@ const linkOf = (row: LinkRow): StoredLink => ({
   ...(row.bot?.language != null && isReaderLanguage(row.bot.language) && { botLanguage: row.bot.language }),
   language: languageOf(row.language),
   ...(row.createdBy !== null && { createdBy: row.createdBy }),
-  ...(row.creator !== null &&
-    (row.creator.name ?? row.creator.email) !== null && { madeBy: (row.creator.name ?? row.creator.email) as string }),
+  ...(row.creator?.name != null && { madeBy: row.creator.name }),
+  ...(row.creator?.email != null && { madeByEmail: row.creator.email }),
   createdAt: row.createdAt,
   ...(row.cancelledAt !== null && { cancelledAt: row.cancelledAt }),
   came: row._count.readers
@@ -151,7 +151,7 @@ export class PrismaReaderRepository implements ReaderRepository {
       if (wantsBack) {
         await transaction.telegramReader.updateMany({
           where: { telegramId, state: READER_STATE.Removed },
-          data: { wantsBack: true, stoppedWhileRemoved: false }
+          data: { wantsBack: true }
         })
       }
       const row = await transaction.telegramReader.findUnique({ where: { telegramId } })

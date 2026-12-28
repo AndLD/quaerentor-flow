@@ -67,8 +67,8 @@ export class ReaderAdmin {
     return this.directory.addBot(telegramId, botId, ownerId, this.clock.now())
   }
 
-  takeBot(telegramId: string, botId: string): Promise<DirectoryOutcome> {
-    return this.directory.takeBot(telegramId, botId)
+  takeBot(telegramId: string, botId: string, ownerId: string): Promise<DirectoryOutcome> {
+    return this.directory.takeBot(telegramId, botId, ownerId)
   }
 
   remove(telegramId: string): Promise<DirectoryOutcome> {

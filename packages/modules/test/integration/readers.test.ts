@@ -517,6 +517,18 @@ describe('the readers of a bot', () => {
     telegram.says(2001, '/stop')
     await read()
     expect(await admin.one('2001', false)).toMatchObject({ state: 'removed', stoppedWhileRemoved: true })
+    // A bare Start with no link does not undo it: only a person who comes by a link has come back
+    telegram.says(2001, '/start')
+    await read()
+    expect(await admin.one('2001', false)).toMatchObject({
+      state: 'removed',
+      stoppedWhileRemoved: true,
+      wantsBack: true
+    })
+    telegram.says(2001, '/stop')
+    await read()
+    // A stop is no wish to return
+    expect(await admin.one('2001', false)).toMatchObject({ stoppedWhileRemoved: true, wantsBack: false })
     expect(await admin.addBack('2001')).toBe('done')
     expect(await admin.one('2001', false)).toMatchObject({
       state: 'stopped',
