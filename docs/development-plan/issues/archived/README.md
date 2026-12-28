@@ -220,6 +220,6 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-229](./I-229.md) | On a phone the intro video plays in a player of its own shape, vertical or square, and no longer small in the middle of a wide one | Unclassified | 2 | — |
 | [I-230](./I-230.md) | An admin chooses the shape of the intro video's player for each video, for a computer and for a phone apart, with the right one chosen beforehand | Unclassified | 2 | — |
 | [I-231](./I-231.md) | An account is found by the exact email, never by a pattern that another address also fits | Unclassified | 1 | — |
-| [I-233](./I-233.md) | A guest of a bot may be its manager, who does all that its owner does but share it, hand it over and delete it | Unclassified | 5 | — |
 | [I-232](./I-232.md) | The privacy policy names the invitations to a bot, its guests and its handover, as a new version that every user accepts | Unclassified | 1 | — |
+| [I-233](./I-233.md) | A guest of a bot may be its manager, who does all that its owner does but share it, hand it over and delete it | Unclassified | 5 | — |
 <!-- issue-queue:end -->
