@@ -138,7 +138,9 @@ test.describe('Telegram opened by itself', () => {
     await expect(page).toHaveURL(telegramAddressOf(code))
     expect(asked).toEqual([telegramAddressOf(code)])
 
-    await page.goBack()
+    // Back to the page by the link again, as a person does who came back from Telegram to where they found it (the browser may or may not
+    // keep the page in its history, since a page that leaves before it has loaded is replaced by where it went), and then by a reload
+    await visit(page, `/en/invite/${code}`)
     await expect(page.getByRole('link', { name: messages.en.Invite.open })).toBeVisible()
     await page.reload()
     await expect(page.getByRole('link', { name: messages.en.Invite.open })).toBeVisible()
@@ -207,12 +209,14 @@ test.describe('a link that does not work', () => {
 
   test('stops working when an admin cancels the link, though it worked before', async ({ page }) => {
     const code = await makeReaderLink(page, 'en')
-    await answerTelegram(page, 'refuses')
+    const asked = await answerTelegram(page, 'refuses')
     await visit(page, `/en/invite/${code}`)
     await expect(page.getByRole('link', { name: messages.en.Invite.open })).toBeVisible()
+    // The page's own opening of Telegram is answered before anything else is done with it: a reload that meets it half way is aborted
+    await expect.poll(() => asked.length).toBe(1)
 
     await cancelReaderLink(page, code)
-    await page.reload()
+    await visit(page, `/en/invite/${code}`)
 
     await expect(page.getByText(messages.en.Invite.gone)).toBeVisible()
     await expect(page.getByRole('link')).toHaveCount(0)
