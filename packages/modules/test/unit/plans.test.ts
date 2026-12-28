@@ -18,6 +18,7 @@ import { PlansController, PublicPlansController } from '../../src/plans/interfac
 import {
   atMost,
   breachedLimit,
+  breachedLimits,
   DEFAULT_PLAN,
   exceeds,
   larger,
@@ -28,6 +29,7 @@ import {
   PLANS,
   rollingWindowStart
 } from '../../src/plans/index.js'
+import { UNLIMITED } from '../../src/plans/domain/limit.js'
 import { effectiveLimits, isPaidPlan, type Limits, planOf } from '../../src/plans/domain/plan.js'
 import { usageOf } from '../../src/plans/domain/usage.js'
 import { MemoryBots } from '../support/memory-bots.js'
@@ -148,6 +150,17 @@ describe('the limits of the shape of a bot', () => {
     expect(breachedLimit(big, FREE, big)).toBeNull()
     expect(breachedLimit(shaped(4, 0), FREE, big)).toBeNull()
     expect(breachedLimit(shaped(6, 0), FREE, big)).toBe(LIMIT.TopicsPerBot)
+  })
+})
+
+describe('every limit of the shape that a bot passes (task 22.6)', () => {
+  it('names all of them and not only the first, and leaves the retention out, which a plan cuts and never refuses', () => {
+    expect(breachedLimits(shaped(2, 0), FREE)).toEqual([])
+    expect(breachedLimits(shaped(3, 1), FREE)).toEqual([LIMIT.TopicsPerBot, LIMIT.FixedItemsPerBot])
+    expect(breachedLimits(shaped(1, 0, { enabled: true, days: 365 }), FREE)).toEqual([])
+    expect(breachedLimits(shaped(50, 50), { ...FREE, topicsPerBot: UNLIMITED, fixedItemsPerBot: UNLIMITED })).toEqual(
+      []
+    )
   })
 })
 

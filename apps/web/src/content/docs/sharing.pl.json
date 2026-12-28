@@ -43,6 +43,22 @@
         "Właściciel zmienia lub kończy dostęp w oknie „Udostępnij” i wycofuje zaproszenie, które czeka.",
         "Gość może opuścić bota po pytaniu; właściciel się o tym dowie. Dostęp, który kończy się, gdy strona jest otwarta, prowadzi do listy botów z powodem."
       ]
+    },
+    {
+      "heading": "6. Przekaż bota",
+      "steps": [
+        "Otwórz bota, naciśnij „Udostępnij” i znajdź w oknie „Przekaż bota”: przed wysłaniem mówi ono, co przechodzi z botem, a co nie.",
+        "Wpisz e-mail nowego właściciela, wybierz, kim pozostajesz po przekazaniu (menedżerem, redaktorem, widzem albo bez dostępu) i naciśnij „Zaproponuj bota”.",
+        "Wyślij osobie link do oferty tak jak zaproszenie i wycofaj ofertę, jeśli zmienisz zdanie. Osoba przyjmuje ją w panelu; oferta wygasa po 14 dniach."
+      ],
+      "items": [
+        "Przechodzi z botem: jego ustawienia z wersjami, harmonogram, kanały z szablonami, źródła, uruchomienia, wpisy i statystyki, wpisy czekające na przegląd oraz jego goście.",
+        "Nie przechodzi: żaden token ani klucz. Tokeny kanałów, klucze zapytań o dane i własne klucze bota są usuwane, a Twój osobisty skrót jest wyłączony. Klucz wpisany w adres lub nagłówek przechodzi z ustawieniami, więc podawaj klucze tylko przez pola na sekrety.",
+        "Nowy właściciel znajduje bota wstrzymanego, podaje własne tokeny i klucze i go wznawia. Uruchomienia, które wykonałeś, nadal liczą się Tobie."
+      ],
+      "closing": [
+        "Bot musi się mieścić w planie nowego właściciela i nie jest przekazywany, dopóki trwa uruchomienie lub ponowne wysyłanie jego wpisów; osoba dowiaduje się, co się nie mieści, a oferta czeka."
+      ]
     }
   ]
 }

@@ -554,7 +554,8 @@
       "user": "wstrzymany przez użytkownika",
       "failures": "wstrzymany po tym, jak jego uruchomienia wciąż się nie udawały",
       "blocked": "wstrzymany przez blokadę",
-      "no_chat": "wstrzymany: opuszczono jego prywatny czat"
+      "no_chat": "wstrzymany: opuszczono jego prywatny czat",
+      "handover": "wstrzymany: został przekazany nowemu właścicielowi, który musi podać własne tokeny i klucze"
     },
     "publishRight": {
       "title": "Prawo do publikowania w bibliotece botów",
@@ -789,7 +790,8 @@
       "user": "wstrzymany przez użytkownika",
       "failures": "wstrzymany po tym, jak jego uruchomienia wciąż się nie udawały",
       "blocked": "wstrzymany przez blokadę",
-      "no_chat": "wstrzymany: opuszczono jego prywatny czat"
+      "no_chat": "wstrzymany: opuszczono jego prywatny czat",
+      "handover": "wstrzymany: został przekazany nowemu właścicielowi, który musi podać własne tokeny i klucze"
     },
     "ownerLine": "Właściciel",
     "runnerGroup": "Grupa runnerów {group}",
@@ -1202,7 +1204,9 @@
     "invitationLimit": "Wysłano dziś tyle zaproszeń, ile wolno. Spróbuj jutro.",
     "invitationOwnAddress": "To Twój własny adres: bot już jest Twój.",
     "invitationOtherAccount": "To zaproszenie jest dla innego konta.",
-    "guestsLimit": "Bot jest udostępniony tylu osobom, ile pozwala plan jego właściciela. Spróbuj, gdy będzie miejsce."
+    "guestsLimit": "Bot jest udostępniony tylu osobom, ile pozwala plan jego właściciela. Spróbuj, gdy będzie miejsce.",
+    "handoverBusy": "Trwa uruchomienie tego bota lub ponowne wysyłanie jego wpisów, więc nie można go teraz przekazać. Spróbuj ponownie, gdy to się zakończy.",
+    "handoverDoesNotFit": "Bot nie mieści się w Twoim planie, więc nie został Ci przekazany."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -1347,7 +1351,8 @@
       "user": "Wstrzymany przez Ciebie",
       "failures": "Wstrzymany, ponieważ jego uruchomienia według harmonogramu wciąż się nie udawały",
       "blocked": "Wstrzymany, ponieważ Twoje konto zostało zablokowane",
-      "no_chat": "Wstrzymany, ponieważ opuszczono jego prywatny czat"
+      "no_chat": "Wstrzymany, ponieważ opuszczono jego prywatny czat",
+      "handover": "Wstrzymany, bo został Ci przekazany: podaj własne tokeny i klucze, a potem go wznów"
     },
     "stateLabel": "Stan",
     "nextRun": "Następne uruchomienie",
@@ -3732,6 +3737,7 @@
     "sharedAs": {
       "viewer": "{owner} zaprasza Cię jako przeglądającego",
       "editor": "{owner} zaprasza Cię jako edytującego",
+      "owner": "{owner} proponuje przekazać Ci bota",
       "manager": "{owner} zaprasza Cię jako menedżera"
     },
     "sharedAnswer": {
@@ -3746,9 +3752,16 @@
       "left": "{who} opuścił(-iła) bota",
       "resting": "Twój dostęp jest wstrzymany: plan właściciela pozwala na mniej osób. Wróci, gdy będzie miejsce",
       "restored": "Twój dostęp wrócił",
+      "owner": "Bot jest teraz Twój. Jest wstrzymany: podaj własne tokeny i klucze, a potem go wznów",
+      "new_owner": "{who} jest teraz właścicielem bota",
       "manager": "Jesteś teraz menedżerem"
     },
     "openInvitation": "Otwórz zaproszenie",
+    "sharedHandover": {
+      "accepted": "{who} przejął(-ęła) bota",
+      "declined": "{who} odrzucił(-a) bota",
+      "expired": "Oferta bota dla {who} wygasła"
+    },
     "sharedAct": {
       "published": "{who} opublikował(a) bota w bibliotece botów",
       "library_updated": "{who} zaktualizował(a) bota w bibliotece botów",
@@ -4738,7 +4751,22 @@
     "goneTitle": "To zaproszenie nie działa",
     "gone": "Zostało cofnięte, ktoś na nie odpowiedział albo wygasło. Poproś właściciela o nowe.",
     "toBots": "Do Twoich botów",
-    "managerLead": "Jako menedżer zrobisz wszystko, co właściciel, oprócz udostępniania bota, przekazywania go i usuwania: zmienisz to, co bot publikuje, podłączysz jego kanały, ustawisz jego klucze i opublikujesz go pod imieniem właściciela. To, co ustawisz, zostaje przy bocie, a właściciel od razu się o tym dowie."
+    "ownerTitle": "{owner} przekazuje Ci bota „{bot}”",
+    "ownerLead": "Jeśli przyjmiesz, bot będzie Twój: przechodzą z nim jego ustawienia z wersjami, harmonogram, źródła, uruchomienia, wpisy, statystyki i goście, a jego uruchomienia używają Twoich kluczy i liczą się do Twojego planu. Nie przechodzi żaden token ani klucz: tokeny jego kanałów, klucze jego zapytań o dane i jego własne klucze są usuwane, a osobisty skrót jest wyłączony. Bot jest wstrzymany, dopóki nie podasz własnych i go nie wznowisz. Musi się mieścić w Twoim planie i nie jest przekazywany, dopóki trwa jego uruchomienie.",
+    "ownerKeepsEditor": "{owner} pozostaje redaktorem bota.",
+    "ownerKeepsViewer": "{owner} pozostaje widzem bota.",
+    "ownerKeepsNone": "Potem {owner} nie będzie mieć dostępu do bota.",
+    "acceptOwner": "Przejmij bota",
+    "doesNotFitTitle": "Bot nie mieści się w Twoim planie",
+    "doesNotFit": "Przekracza on te limity: {limits}. Poproś właściciela, by pomniejszył bota, albo weź większy plan i przyjmij ponownie.",
+    "limits": {
+      "bots": "liczba botów",
+      "topicsPerBot": "tematy jednego bota",
+      "fixedItemsPerBot": "stałe elementy jednego bota"
+    },
+    "busyTitle": "Nie teraz",
+    "managerLead": "Jako menedżer zrobisz wszystko, co właściciel, oprócz udostępniania bota, przekazywania go i usuwania: zmienisz to, co bot publikuje, podłączysz jego kanały, ustawisz jego klucze i opublikujesz go pod imieniem właściciela. To, co ustawisz, zostaje przy bocie, a właściciel od razu się o tym dowie.",
+    "ownerKeepsManager": "{owner} pozostaje menedżerem bota."
   },
   "AdminGuests": {
     "guestsTitle": "Goście bota",
@@ -4847,7 +4875,12 @@
         "editor": "redaktor",
         "copyLink": "Skopiuj link zaproszenia",
         "takeBack": "Wycofaj zaproszenie dla {email}",
-        "manager": "menedżer"
+        "lineOwner": "{email}, aby przejąć bota. Potem: {keeps}.",
+        "keepsNone": "nie masz dostępu",
+        "keepsViewer": "pozostajesz widzem",
+        "keepsEditor": "pozostajesz redaktorem",
+        "manager": "menedżer",
+        "keepsManager": "pozostajesz menedżerem"
       },
       "keys": {
         "title": "Klucze zapytań o dane",
@@ -4855,6 +4888,26 @@
         "forNone": "Jeszcze nie dany dla żadnego adresu.",
         "givenFor": "Dany dla: {origins}",
         "unbound": "Zapytania idą też na {origins}, dla których klucz nie jest dany: tam nie jest wysyłany."
+      },
+      "handover": {
+        "title": "Przekaż bota",
+        "lead": "Przekaż bota innej osobie, która zostanie jego właścicielem. Przyjmuje go w panelu; oferta wygasa po 14 dniach albo gdy ją wycofasz, a Ty nigdy nie dowiesz się, czy adres ma konto.",
+        "goes": "Przechodzi z botem: jego ustawienia z wersjami, harmonogram, kanały z szablonami, źródła, uruchomienia, wpisy i statystyki, wpisy czekające na przegląd oraz jego goście (ci ponad planem nowego właściciela odpoczywają). Uruchomienia, które wykonałeś, nadal liczą się Tobie.",
+        "stays": "Nie przechodzi: żaden token ani klucz nie zmienia rąk. Tokeny kanałów, klucze zapytań o dane i własne klucze bota są usuwane, a Twój osobisty skrót jest wyłączony, bo trafia do Twojego czatu. Bot jest wstrzymany, dopóki nowy właściciel nie poda własnych i go nie wznowi. Klucz wpisany w adres lub nagłówek przechodzi z ustawieniami: podawaj klucze tylko przez pola na sekrety.",
+        "rules": "Bot musi się mieścić w planie nowego właściciela i nie jest przekazywany, dopóki trwa uruchomienie lub ponowne wysyłanie. Jego oczekujące zaproszenia kończą się wraz z przekazaniem, a bot z biblioteki botów opuszcza ją, dopóki nowy właściciel nie opublikuje go ponownie.",
+        "noEmail": "E-maile nie są jeszcze wysyłane. Po złożeniu oferty skopiuj jej link i wyślij go osobie samodzielnie. Przyjąć ją może tylko konto z tym adresem.",
+        "emailGoesOut": "E-mail z linkiem trafia na podany adres. Możesz też skopiować link i wysłać go samodzielnie.",
+        "email": "E-mail nowego właściciela",
+        "emailError": "Wpisz adres e-mail.",
+        "keeps": "Po przekazaniu pozostajesz",
+        "keepsNone": "Nikim: bez dostępu",
+        "keepsViewer": "Widzem",
+        "keepsEditor": "Redaktorem",
+        "send": "Zaproponuj bota",
+        "sending": "Proponowanie…",
+        "madeWithEmail": "Oferta dla {email} została utworzona. E-mail z linkiem trafia pod ten adres; możesz też skopiować link poniżej.",
+        "madeNoEmail": "Oferta dla {email} została utworzona. E-mail nie został wysłany: skopiuj link poniżej i wyślij go osobie samodzielnie.",
+        "keepsManager": "Menedżerem"
       }
     },
     "withMe": {
@@ -4866,6 +4919,7 @@
       "of": "Od {owner}; Twój dostęp: {access}.",
       "viewer": "widz",
       "editor": "redaktor",
+      "invitationOwner": "{owner} proponuje przekazać Ci bota „{bot}”.",
       "manager": "menedżer"
     },
     "guest": {

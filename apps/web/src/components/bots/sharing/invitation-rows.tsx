@@ -9,6 +9,16 @@ import { createApiClient } from '@/lib/api/client'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { CopyLink } from './copy-link'
 
+/** The key of the words for what the owner stays as after the handover that an invitation offers (task 22.6). */
+const keepsKey = (keeps: BotInvitation['keeps']): 'keepsNone' | 'keepsViewer' | 'keepsEditor' | 'keepsManager' =>
+  keeps === 'manager'
+    ? 'keepsManager'
+    : keeps === 'editor'
+      ? 'keepsEditor'
+      : keeps === 'viewer'
+        ? 'keepsViewer'
+        : 'keepsNone'
+
 /** The invitations of the bot that wait, each with the link to copy and the way to take it back; while no email goes out the owner sends the link (task 22.4). */
 export function InvitationRows({
   botId,
@@ -63,39 +73,44 @@ export function InvitationRows({
         <>
           {!emailGoesOut && <p className="text-sm">{t('sendYourself')}</p>}
           <ul className="grid gap-2" data-testid="invitations">
-            {invitations.map((invitation) => (
-              <li key={invitation.id} className="grid min-w-0 gap-2 rounded-md border p-3">
-                <p className="text-sm break-all" data-selectable>
-                  {t('line', { email: invitation.email, access: t(invitation.access) })}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {links[invitation.id] === undefined ? (
+            {invitations.map((invitation) => {
+              const link = links[invitation.id]
+              return (
+                <li key={invitation.id} className="grid min-w-0 gap-2 rounded-md border p-3">
+                  <p className="text-sm break-all" data-selectable>
+                    {invitation.access === 'owner'
+                      ? t('lineOwner', { email: invitation.email, keeps: t(keepsKey(invitation.keeps)) })
+                      : t('line', { email: invitation.email, access: t(invitation.access) })}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {link === undefined ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        data-testid="show-link"
+                        onClick={() => {
+                          void showLink(invitation.id)
+                        }}
+                      >
+                        {t('copyLink')}
+                      </Button>
+                    ) : null}
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      data-testid="show-link"
                       onClick={() => {
-                        void showLink(invitation.id)
+                        void takeBack(invitation.id)
                       }}
                     >
-                      {t('copyLink')}
+                      {t('takeBack', { email: invitation.email })}
                     </Button>
-                  ) : null}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      void takeBack(invitation.id)
-                    }}
-                  >
-                    {t('takeBack', { email: invitation.email })}
-                  </Button>
-                </div>
-                {links[invitation.id] !== undefined && <CopyLink link={links[invitation.id] ?? ''} />}
-              </li>
-            ))}
+                  </div>
+                  {link !== undefined && <CopyLink link={link} />}
+                </li>
+              )
+            })}
           </ul>
         </>
       )}

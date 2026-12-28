@@ -144,6 +144,117 @@ describe('the page of an invitation to a bot (task 22.3)', () => {
   })
 })
 
+describe('the page of the offer of a bot itself (task 22.6)', () => {
+  const offer: MyInvitation = { ...invitation, access: 'owner', keeps: 'viewer' }
+
+  it('says what the person takes over and what the owner stays as, and takes the bot over', async () => {
+    stubApi({
+      'POST /api/invitations/open': () => json(offer),
+      [`POST /api/invitations/${ID}/accept`]: () => json({ botId: BOT, access: 'owner' })
+    })
+    await open('id~sealed')
+
+    expect(screen.getByRole('heading', { name: 'Ann hands the bot “Energy news” over to you' })).toBeInTheDocument()
+    expect(screen.getByText(text.ownerLead)).toBeInTheDocument()
+    expect(screen.getByTestId('handover-keeps')).toHaveTextContent('Ann stays as a viewer of the bot.')
+    fireEvent.click(screen.getByRole('button', { name: text.acceptOwner }))
+
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith(`/en/app/bots/${BOT}`)
+    })
+  })
+
+  it('tells what the owner stays as for each choice', async () => {
+    for (const [keeps, line] of [
+      ['manager', 'Ann stays as a manager of the bot.'],
+      ['editor', 'Ann stays as an editor of the bot.'],
+      ['none', 'Ann will have no access to the bot afterwards.']
+    ] as const) {
+      stubApi({ 'POST /api/invitations/open': () => json({ ...offer, keeps }) })
+      await open('id~sealed')
+      expect(screen.getAllByTestId('handover-keeps').at(-1)).toHaveTextContent(line)
+    }
+    // An offer that came with no word of it is read as no access
+    stubApi({ 'POST /api/invitations/open': () => json({ ...offer, keeps: undefined }) })
+    await open('id~sealed')
+    expect(screen.getAllByTestId('handover-keeps').at(-1)).toHaveTextContent('no access')
+  })
+
+  it('names the limits of the plan that the bot passes when it does not fit, and the offer stays', async () => {
+    stubApi({
+      'POST /api/invitations/open': () => json(offer),
+      [`POST /api/invitations/${ID}/accept`]: () =>
+        json({ code: 'handover_does_not_fit', message: 'No', limits: ['bots', 'topicsPerBot', 'something-else'] }, 422)
+    })
+    await open('id~sealed')
+
+    fireEvent.click(screen.getByRole('button', { name: text.acceptOwner }))
+
+    expect(await screen.findByTestId('handover-passes')).toHaveTextContent(
+      'It passes these limits: the number of bots, the topics of a bot.'
+    )
+    expect(mockPush).not.toHaveBeenCalled()
+  })
+
+  it('says that a run at work holds it back', async () => {
+    stubApi({
+      'POST /api/invitations/open': () => json(offer),
+      [`POST /api/invitations/${ID}/accept`]: () => json({ code: 'handover_busy', message: 'No' }, 409)
+    })
+    await open('id~sealed')
+
+    fireEvent.click(screen.getByRole('button', { name: text.acceptOwner }))
+
+    expect(await screen.findByText(messages.en.Errors.handoverBusy)).toBeInTheDocument()
+    expect(screen.queryByTestId('handover-passes')).not.toBeInTheDocument()
+  })
+
+  it('has its words in the notifications of the person, of the owner and of the guests', async () => {
+    const made = (kind: Notification['kind'], params: Notification['params'], id: string): Notification => ({
+      id: `018f0000-0000-7000-8000-${id}`,
+      kind,
+      params,
+      at: '2026-12-27T10:00:00.000Z',
+      readAt: null
+    })
+    stubApi({
+      'POST /api/notifications/search': () =>
+        json({
+          items: [
+            made(
+              'shared.invitation',
+              { botName: 'News', owner: 'Ann', access: 'owner', invitationId: ID },
+              '000000000011'
+            ),
+            made(
+              'shared.invitation_answered',
+              { botName: 'News', answer: 'accepted', who: 'Bea', access: 'owner' },
+              '000000000012'
+            ),
+            made(
+              'shared.invitation_answered',
+              { botName: 'News', answer: 'expired', who: 'b***@e***.com', access: 'owner' },
+              '000000000013'
+            ),
+            made('shared.access_changed', { botName: 'News', change: 'owner' }, '000000000014'),
+            made('shared.access_changed', { botName: 'News', change: 'new_owner', who: 'Bea' }, '000000000015')
+          ],
+          unread: 5,
+          next: null
+        })
+    })
+    renderIn('en', <NotificationBell timeZone="UTC" />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Notifications/ }))
+
+    const items = within(screen.getByRole('dialog')).getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('Ann offers to hand a bot over to you')
+    expect(items[1]).toHaveTextContent('Bea took the bot over')
+    expect(items[2]).toHaveTextContent('The offer of the bot for b***@e***.com ran out')
+    expect(items[3]).toHaveTextContent('The bot is yours now')
+    expect(items[4]).toHaveTextContent('Bea is the owner of the bot now')
+  })
+})
+
 describe('the words of the notifications of sharing a bot (task 22.3)', () => {
   const made = (kind: Notification['kind'], params: Notification['params'], id: string): Notification => ({
     id: `018f0000-0000-7000-8000-${id}`,

@@ -9,6 +9,7 @@ import { createApiClient } from '@/lib/api/client'
 import { type Failure, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { AccessExplained } from './access-explained'
 import { GuestRows } from './guest-rows'
+import { HandoverForm } from './handover-form'
 import { InvitationRows } from './invitation-rows'
 import { InviteForm } from './invite-form'
 import { KeyOrigins } from './key-origins'
@@ -99,6 +100,7 @@ export function ShareWindow({
             onChanged={load}
           />
           <KeyOrigins secrets={read.secrets} />
+          <HandoverForm botId={botId} emailGoesOut={read.emailGoesOut} onOffered={load} />
         </>
       )}
       <div className="flex justify-end">

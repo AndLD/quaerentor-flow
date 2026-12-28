@@ -45,9 +45,19 @@ const isLegalDocument = (value: unknown): value is (typeof LEGAL_DOCUMENTS)[numb
   LEGAL_DOCUMENTS.some((document) => document === value)
 
 /** What the words of a notification of sharing a bot name (task 22.3): the access an invitation gives, its answer, and what became of an access. */
-const SHARED_ACCESS = ['viewer', 'editor', 'manager'] as const
+const SHARED_ACCESS = ['viewer', 'editor', 'manager', 'owner'] as const
 const SHARED_ANSWERS = ['accepted', 'declined', 'expired'] as const
-const SHARED_CHANGES = ['viewer', 'editor', 'manager', 'ended', 'left', 'resting', 'restored'] as const
+const SHARED_CHANGES = [
+  'viewer',
+  'editor',
+  'manager',
+  'ended',
+  'left',
+  'resting',
+  'restored',
+  'owner',
+  'new_owner'
+] as const
 
 /** What a manager did that the owner is told of (task I-233). */
 const MANAGER_ACTS = [
@@ -168,7 +178,8 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       kind === 'shared.invitation' && invited !== undefined && t(`sharedAs.${invited}`, { owner: String(owner ?? '') }),
       kind === 'shared.invitation_answered' &&
         answered !== undefined &&
-        t(`sharedAnswer.${answered}`, { who: String(who ?? '') }),
+        // The answer to the offer of the bot itself has words of its own (task 22.6)
+        t(invited === 'owner' ? `sharedHandover.${answered}` : `sharedAnswer.${answered}`, { who: String(who ?? '') }),
       kind === 'shared.access_changed' &&
         changed !== undefined &&
         t(`sharedChange.${changed}`, { who: String(who ?? '') }),

@@ -22,6 +22,8 @@ import {
   type BotInvitationList,
   type BotStanding,
   changeGuestAccessSchema,
+  type HandBotOver,
+  handBotOverSchema,
   type InvitationLink,
   type Invited,
   inviteGuestSchema
@@ -40,6 +42,7 @@ interface Service {
   readonly ofBot: BotInvitations['ofBot']
   readonly emailGoesOut: BotInvitations['emailGoesOut']
   readonly invite: BotInvitations['invite']
+  readonly handOver: BotInvitations['handOver']
   readonly linkOfNew: BotInvitations['linkOfNew']
   readonly linkOf: BotInvitations['linkOf']
   readonly withdraw: BotInvitations['withdraw']
@@ -68,10 +71,11 @@ const deletedOrNot =
     return { deleted: true }
   }
 
-const answerOf = ({ id, email, access, createdAt, expiresAt }: StoredInvitation): BotInvitation => ({
+const answerOf = ({ id, email, access, keeps, createdAt, expiresAt }: StoredInvitation): BotInvitation => ({
   id,
   email,
   access,
+  ...(keeps !== null && { keeps }),
   createdAt: createdAt.toISOString(),
   expiresAt: expiresAt.toISOString()
 })
@@ -99,31 +103,45 @@ export class BotInvitationsController {
     @Body(new ZodValidationPipe(inviteGuestSchema))
     body: { readonly email: string; readonly access: GuestAccess }
   ): Answer<Invited> {
-    return this.invitations.invite(owner, botId, body).then((made) => {
-      if (made === INVITE_REFUSAL.OwnAddress) {
-        throw new ConflictException({
-          code: API_ERROR_CODE.InvitationOwnAddress,
-          message: 'The address is the owner’s own'
-        })
-      }
-      if (made === INVITE_REFUSAL.Limit) {
-        throw new HttpException(
-          { code: API_ERROR_CODE.InvitationLimit, message: 'The invitations of the day are used up' },
-          HttpStatus.TOO_MANY_REQUESTS
-        )
-      }
-      if (made === INVITE_REFUSAL.NoRoom) {
-        throw new UnprocessableEntityException({
-          code: API_ERROR_CODE.GuestsLimit,
-          message: 'The bot is shared with as many people as the plan allows'
-        })
-      }
-      return {
-        invitation: answerOf(made),
-        link: this.invitations.linkOfNew(made, emailLanguageOf(owner.language)),
-        emailGoesOut: this.invitations.emailGoesOut()
-      }
-    })
+    return this.invitations.invite(owner, botId, body).then((made) => this.answered(made, owner.language))
+  }
+
+  /** Offers the bot itself to a person, with what the owner stays as (task 22.6): made, answered and ended as an invitation is. */
+  @Post('bots/:botId/handover')
+  @HttpCode(201)
+  handOver(
+    @BotHolder() owner: { readonly id: string; readonly language: string },
+    @Param('botId') botId: string,
+    @Body(new ZodValidationPipe(handBotOverSchema)) body: HandBotOver
+  ): Answer<Invited> {
+    return this.invitations.handOver(owner, botId, body).then((made) => this.answered(made, owner.language))
+  }
+
+  private answered(made: Awaited<ReturnType<Service['invite']>>, language: string): Invited {
+    if (made === INVITE_REFUSAL.OwnAddress) {
+      throw new ConflictException({
+        code: API_ERROR_CODE.InvitationOwnAddress,
+        message: 'The address is the owner’s own'
+      })
+    }
+    if (made === INVITE_REFUSAL.NotOwner) throw new NotFoundException('No such bot')
+    if (made === INVITE_REFUSAL.Limit) {
+      throw new HttpException(
+        { code: API_ERROR_CODE.InvitationLimit, message: 'The invitations of the day are used up' },
+        HttpStatus.TOO_MANY_REQUESTS
+      )
+    }
+    if (made === INVITE_REFUSAL.NoRoom) {
+      throw new UnprocessableEntityException({
+        code: API_ERROR_CODE.GuestsLimit,
+        message: 'The bot is shared with as many people as the plan allows'
+      })
+    }
+    return {
+      invitation: answerOf(made),
+      link: this.invitations.linkOfNew(made, emailLanguageOf(language)),
+      emailGoesOut: this.invitations.emailGoesOut()
+    }
   }
 
   @Get('bots/:botId/invitations/:invitationId/link')

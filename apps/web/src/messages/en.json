@@ -554,7 +554,8 @@
       "user": "paused by the user",
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
-      "no_chat": "paused: its private chat was left"
+      "no_chat": "paused: its private chat was left",
+      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys"
     },
     "publishRight": {
       "title": "Right to publish to the bots library",
@@ -789,7 +790,8 @@
       "user": "paused by the user",
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
-      "no_chat": "paused: its private chat was left"
+      "no_chat": "paused: its private chat was left",
+      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys"
     },
     "ownerLine": "The owner",
     "runnerGroup": "Runner group {group}",
@@ -1202,7 +1204,9 @@
     "invitationLimit": "You have sent as many invitations today as are allowed. Try again tomorrow.",
     "invitationOwnAddress": "That is your own address: the bot is already yours.",
     "invitationOtherAccount": "This invitation is for another account.",
-    "guestsLimit": "The bot is shared with as many people as the plan of its owner allows. Try again when there is room."
+    "guestsLimit": "The bot is shared with as many people as the plan of its owner allows. Try again when there is room.",
+    "handoverBusy": "A run of this bot, or a resend of its posts, is at work, so it cannot be handed over now. Try again when it is done.",
+    "handoverDoesNotFit": "The bot does not fit your plan, so it was not handed over to you."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1347,7 +1351,8 @@
       "user": "Paused by you",
       "failures": "Paused after its scheduled runs kept failing",
       "blocked": "Paused because your account was blocked",
-      "no_chat": "Paused because you left its private chat"
+      "no_chat": "Paused because you left its private chat",
+      "handover": "Paused because it was handed over to you: give your own tokens and keys, then resume it"
     },
     "stateLabel": "State",
     "nextRun": "Next run",
@@ -3732,6 +3737,7 @@
     "sharedAs": {
       "viewer": "{owner} invites you as a viewer",
       "editor": "{owner} invites you as an editor",
+      "owner": "{owner} offers to hand a bot over to you",
       "manager": "{owner} invites you as a manager"
     },
     "sharedAnswer": {
@@ -3746,9 +3752,16 @@
       "left": "{who} left the bot",
       "resting": "Your access rests: the owner’s plan allows fewer people. It comes back when there is room",
       "restored": "Your access is back",
+      "owner": "The bot is yours now. It is paused: give your own tokens and keys, then resume it",
+      "new_owner": "{who} is the owner of the bot now",
       "manager": "You are now a manager"
     },
     "openInvitation": "Open the invitation",
+    "sharedHandover": {
+      "accepted": "{who} took the bot over",
+      "declined": "{who} declined the bot",
+      "expired": "The offer of the bot for {who} ran out"
+    },
     "sharedAct": {
       "published": "{who} published the bot in the bots library",
       "library_updated": "{who} updated the bot in the bots library",
@@ -4738,7 +4751,22 @@
     "goneTitle": "This invitation does not work",
     "gone": "It was taken back, answered or has run out. Ask the owner for a new one.",
     "toBots": "To your bots",
-    "managerLead": "As a manager you will do all that its owner does but share it, hand it over and delete it: change what it posts, connect its channels, give its keys and publish it under the owner’s name. What you give stays with the bot, and the owner is told at once."
+    "ownerTitle": "{owner} hands the bot “{bot}” over to you",
+    "ownerLead": "If you accept, the bot is yours: its settings with their versions, its schedule, sources, runs, posts and statistics, and its guests come with it, and its runs use your keys and count against your plan. No token and no key comes with it: the tokens of its channels, the keys of its data requests and its own keys are deleted, and its personal digest is switched off. The bot is paused until you give your own and resume it. It must fit your plan, and it is not handed over while a run of it works.",
+    "ownerKeepsEditor": "{owner} stays as an editor of the bot.",
+    "ownerKeepsViewer": "{owner} stays as a viewer of the bot.",
+    "ownerKeepsNone": "{owner} will have no access to the bot afterwards.",
+    "acceptOwner": "Take over the bot",
+    "doesNotFitTitle": "The bot does not fit your plan",
+    "doesNotFit": "It passes these limits: {limits}. Ask the owner to make the bot smaller, or get a bigger plan, and accept again.",
+    "limits": {
+      "bots": "the number of bots",
+      "topicsPerBot": "the topics of a bot",
+      "fixedItemsPerBot": "the fixed items of a bot"
+    },
+    "busyTitle": "Not now",
+    "managerLead": "As a manager you will do all that its owner does but share it, hand it over and delete it: change what it posts, connect its channels, give its keys and publish it under the owner’s name. What you give stays with the bot, and the owner is told at once.",
+    "ownerKeepsManager": "{owner} stays as a manager of the bot."
   },
   "AdminGuests": {
     "guestsTitle": "Guests of the bot",
@@ -4847,7 +4875,12 @@
         "editor": "an editor",
         "copyLink": "Copy invitation link",
         "takeBack": "Take back the invitation for {email}",
-        "manager": "a manager"
+        "lineOwner": "{email}, to take the bot over. Afterwards: {keeps}.",
+        "keepsNone": "you have no access",
+        "keepsViewer": "you stay as a viewer",
+        "keepsEditor": "you stay as an editor",
+        "manager": "a manager",
+        "keepsManager": "you stay as a manager"
       },
       "keys": {
         "title": "Keys of data requests",
@@ -4855,6 +4888,26 @@
         "forNone": "Not given for any address yet.",
         "givenFor": "Given for: {origins}",
         "unbound": "Requests also go to {origins}, which the key is not given for: it is not sent there."
+      },
+      "handover": {
+        "title": "Hand the bot over",
+        "lead": "Hand the bot over to another person, who then owns it. They accept it in the cabinet; the offer ends after 14 days or when you take it back, and you are never told whether an address has an account.",
+        "goes": "Goes with the bot: its settings with their versions, its schedule, channels with their templates, sources, runs, posts and statistics, the posts that wait for review and its guests (those above the new owner’s plan rest). The runs you made stay counted to you.",
+        "stays": "Does not go: no token and no key changes hands. The tokens of the channels, the keys of the data requests and the bot’s own keys are deleted, and your personal digest is switched off, since it goes to your chat. The bot is paused until the new owner gives their own and resumes it. A key that you typed into an address or a header does go, with the settings: give keys only through their secret fields.",
+        "rules": "The bot must fit the new owner’s plan, and it is not handed over while a run or a resend of it works. Its invitations that wait end with the handover, and a bot that is in the bots library leaves it until the new owner publishes it again.",
+        "noEmail": "No email goes out yet. After you offer the bot, copy the link of the offer and send it to the person yourself. Only the account with that email can accept it.",
+        "emailGoesOut": "An email with the link goes to the address you give. You can also copy the link and send it yourself.",
+        "email": "Email of the new owner",
+        "emailError": "Enter an email address.",
+        "keeps": "After the handover you stay as",
+        "keepsNone": "Nothing: no access",
+        "keepsViewer": "A viewer",
+        "keepsEditor": "An editor",
+        "send": "Offer the bot",
+        "sending": "Offering…",
+        "madeWithEmail": "The offer for {email} is made. An email with the link goes to that address; you can also copy the link below.",
+        "madeNoEmail": "The offer for {email} is made. No email was sent: copy the link below and send it to the person yourself.",
+        "keepsManager": "A manager"
       }
     },
     "withMe": {
@@ -4866,6 +4919,7 @@
       "of": "From {owner}; you are {access}.",
       "viewer": "a viewer",
       "editor": "an editor",
+      "invitationOwner": "{owner} offers to hand the bot “{bot}” over to you.",
       "manager": "a manager"
     },
     "guest": {

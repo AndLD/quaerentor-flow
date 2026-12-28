@@ -43,6 +43,22 @@
         "Der Eigentümer ändert oder beendet einen Zugriff im Fenster „Teilen“ und nimmt eine wartende Einladung zurück.",
         "Ein Gast kann einen Bot nach einer Rückfrage verlassen; der Eigentümer erfährt es. Ein Zugriff, der endet, während eine Seite offen ist, führt zur Liste der Bots, mit dem Grund."
       ]
+    },
+    {
+      "heading": "6. Den Bot übergeben",
+      "steps": [
+        "Öffnen Sie den Bot, drücken Sie „Teilen“ und suchen Sie im Fenster „Den Bot übergeben“: Es sagt vor dem Senden, was mit dem Bot geht und was nicht.",
+        "Geben Sie die E-Mail des neuen Eigentümers ein, wählen Sie, was Sie danach bleiben (Manager, Bearbeiter, Betrachter oder ohne Zugriff), und drücken Sie „Bot anbieten“.",
+        "Schicken Sie der Person den Link des Angebots wie den einer Einladung und ziehen Sie das Angebot zurück, wenn Sie es sich anders überlegen. Die Person nimmt es im Cabinet an; das Angebot endet nach 14 Tagen."
+      ],
+      "items": [
+        "Geht mit dem Bot: seine Einstellungen mit ihren Versionen, sein Zeitplan, die Kanäle mit ihren Vorlagen, die Quellen, Läufe, Beiträge und Statistiken, die Beiträge, die auf Prüfung warten, und seine Gäste.",
+        "Geht nicht mit: kein Token und kein Schlüssel. Die Tokens der Kanäle, die Schlüssel der Datenabfragen und die eigenen Schlüssel des Bots werden gelöscht, und Ihr persönlicher Digest wird ausgeschaltet. Ein Schlüssel, den Sie in eine Adresse oder einen Header getippt haben, geht mit den Einstellungen mit; geben Sie Schlüssel also nur über ihre geheimen Felder an.",
+        "Der neue Eigentümer findet den Bot pausiert, gibt seine eigenen Tokens und Schlüssel an und setzt ihn fort. Die Läufe, die Sie gemacht haben, bleiben Ihnen zugerechnet."
+      ],
+      "closing": [
+        "Der Bot muss zum Tarif des neuen Eigentümers passen und wird nicht übergeben, solange ein Lauf oder ein erneutes Senden seiner Beiträge läuft; die Person erfährt, was nicht passt, und das Angebot wartet."
+      ]
     }
   ]
 }

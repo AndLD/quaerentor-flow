@@ -4,12 +4,29 @@ import type { DestinationTokenRepository, StoredToken } from '../application/des
 export class PrismaDestinationTokenRepository implements DestinationTokenRepository {
   constructor(private readonly database: Database) {}
 
-  async save({ botId, destinationId, record, hint, keyId, at, telegramBotId }: StoredToken): Promise<void> {
+  async save({ botId, destinationId, record, hint, keyId, at, telegramBotId, ownerId }: StoredToken): Promise<boolean> {
     const source = telegramBotId ?? null
-    await this.database.botSecret.upsert({
-      where: { botId_destinationId: { botId, destinationId } },
-      create: { botId, destinationId, record, hint, keyId, telegramBotId: source, createdAt: at, updatedAt: at },
-      update: { record, hint, keyId, telegramBotId: source, updatedAt: at }
+    // The renewal of the copies of a Telegram bot's token changes the copies that still are there: one that a handover deleted meanwhile does not come back
+    if (ownerId === undefined && telegramBotId !== undefined) {
+      const { count } = await this.database.botSecret.updateMany({
+        where: { botId, destinationId, telegramBotId },
+        data: { record, hint, keyId, updatedAt: at }
+      })
+      return count > 0
+    }
+    return this.database.$transaction(async (transaction) => {
+      // The check of the channel took time: the bot may have been handed over or deleted since, and a token of the former owner is never written into it
+      if (ownerId !== undefined) {
+        const live = await transaction.$queryRaw<{ id: string }[]>`
+          select id from bots where id = ${botId}::uuid and user_id = ${ownerId}::uuid and deleted_at is null for update`
+        if (live.length === 0) return false
+      }
+      await transaction.botSecret.upsert({
+        where: { botId_destinationId: { botId, destinationId } },
+        create: { botId, destinationId, record, hint, keyId, telegramBotId: source, createdAt: at, updatedAt: at },
+        update: { record, hint, keyId, telegramBotId: source, updatedAt: at }
+      })
+      return true
     })
   }
 

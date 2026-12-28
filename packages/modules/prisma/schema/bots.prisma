@@ -39,6 +39,8 @@ model Bot {
   /// Where this bot was copied from, when it is a copy
   copiedFrom     BotCopy?           @relation("CopyOfBot")
   botInvitations BotInvitation[]
+  /// The times the bot was handed over (task 22.6)
+  handovers      BotHandover[]
 
   @@index([userId])
   @@index([tagKeys], type: Gin)
@@ -121,8 +123,10 @@ model BotInvitation {
   inviter   User      @relation("BotInvitationInviter", fields: [invitedBy], references: [id], onDelete: Cascade)
   /// The address the owner typed, in lower case: a person's personal data, held only while the invitation waits
   email     String
-  /// viewer or editor
+  /// viewer or editor; owner for the offer to hand the bot over (task 22.6)
   access    String
+  /// For the offer to hand the bot over: what the owner stays as, editor, viewer or none; null for an invitation to a guest
+  keeps     String?
   createdAt DateTime  @map("created_at") @db.Timestamptz(3)
   /// When the invitation ends; the time its person waits on the waiting list is not counted (it is pushed on by what has passed)
   expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
@@ -136,6 +140,25 @@ model BotInvitation {
   @@index([expiresAt])
   @@index([invitedBy])
   @@map("bot_invitations")
+}
+
+/// A bot handed over from a user to another (task 22.6), kept with the bot: the two ids, the time and what the former owner stayed as. No address or name: an erased account leaves a null.
+model BotHandover {
+  id     String   @id @db.Uuid
+  botId  String   @map("bot_id") @db.Uuid
+  bot    Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  fromUserId String?  @map("from_user_id") @db.Uuid
+  from   User?    @relation("HandoverFrom", fields: [fromUserId], references: [id], onDelete: SetNull)
+  toUserId   String?  @map("to_user_id") @db.Uuid
+  to     User?    @relation("HandoverTo", fields: [toUserId], references: [id], onDelete: SetNull)
+  /// editor, viewer or none: what the former owner stayed as
+  keeps  String
+  at     DateTime @db.Timestamptz(3)
+
+  @@index([botId, at])
+  @@index([fromUserId])
+  @@index([toUserId])
+  @@map("bot_handovers")
 }
 
 /// A user who refused every invitation of an owner (task 22.3): the owner is not told, and their invitations are never shown to the user.

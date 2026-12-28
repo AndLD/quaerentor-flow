@@ -554,7 +554,8 @@
       "user": "vom Nutzer angehalten",
       "failures": "angehalten, nachdem seine Läufe immer wieder fehlschlugen",
       "blocked": "durch die Sperre angehalten",
-      "no_chat": "angehalten: sein privater Chat wurde verlassen"
+      "no_chat": "angehalten: sein privater Chat wurde verlassen",
+      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss"
     },
     "publishRight": {
       "title": "Recht, in der Bot-Bibliothek zu veröffentlichen",
@@ -789,7 +790,8 @@
       "user": "vom Nutzer angehalten",
       "failures": "angehalten, nachdem seine Läufe immer wieder fehlschlugen",
       "blocked": "durch die Sperre angehalten",
-      "no_chat": "angehalten: sein privater Chat wurde verlassen"
+      "no_chat": "angehalten: sein privater Chat wurde verlassen",
+      "handover": "pausiert: Er wurde an einen neuen Eigentümer übergeben, der seine eigenen Tokens und Schlüssel angeben muss"
     },
     "ownerLine": "Der Eigentümer",
     "runnerGroup": "Runner-Gruppe {group}",
@@ -1202,7 +1204,9 @@
     "invitationLimit": "Sie haben heute so viele Einladungen verschickt, wie erlaubt sind. Versuchen Sie es morgen wieder.",
     "invitationOwnAddress": "Das ist Ihre eigene Adresse: Der Bot gehört schon Ihnen.",
     "invitationOtherAccount": "Diese Einladung gilt für ein anderes Konto.",
-    "guestsLimit": "Der Bot ist mit so vielen Personen geteilt, wie der Tarif seines Besitzers erlaubt. Versuchen Sie es, wenn wieder Platz ist."
+    "guestsLimit": "Der Bot ist mit so vielen Personen geteilt, wie der Tarif seines Besitzers erlaubt. Versuchen Sie es, wenn wieder Platz ist.",
+    "handoverBusy": "Ein Lauf dieses Bots oder ein erneutes Senden seiner Beiträge läuft gerade, daher kann er jetzt nicht übergeben werden. Versuchen Sie es erneut, wenn es fertig ist.",
+    "handoverDoesNotFit": "Der Bot passt nicht zu Ihrem Tarif und wurde deshalb nicht an Sie übergeben."
   },
   "SignIn": {
     "title": "Anmelden",
@@ -1347,7 +1351,8 @@
       "user": "Von Ihnen angehalten",
       "failures": "Angehalten, nachdem seine geplanten Läufe immer wieder fehlschlugen",
       "blocked": "Angehalten, weil Ihr Konto gesperrt wurde",
-      "no_chat": "Angehalten, weil Sie seinen privaten Chat verlassen haben"
+      "no_chat": "Angehalten, weil Sie seinen privaten Chat verlassen haben",
+      "handover": "Pausiert, weil er an Sie übergeben wurde: Geben Sie Ihre eigenen Tokens und Schlüssel an und setzen Sie ihn dann fort"
     },
     "stateLabel": "Zustand",
     "nextRun": "Nächster Lauf",
@@ -3732,6 +3737,7 @@
     "sharedAs": {
       "viewer": "{owner} lädt Sie als Betrachter ein",
       "editor": "{owner} lädt Sie als Bearbeiter ein",
+      "owner": "{owner} bietet Ihnen an, einen Bot an Sie zu übergeben",
       "manager": "{owner} lädt Sie als Manager ein"
     },
     "sharedAnswer": {
@@ -3746,9 +3752,16 @@
       "left": "{who} hat den Bot verlassen",
       "resting": "Ihr Zugriff ruht: Der Tarif des Besitzers erlaubt weniger Personen. Er kommt zurück, wenn wieder Platz ist",
       "restored": "Ihr Zugriff ist wieder da",
+      "owner": "Der Bot gehört jetzt Ihnen. Er ist pausiert: Geben Sie Ihre eigenen Tokens und Schlüssel an und setzen Sie ihn dann fort",
+      "new_owner": "{who} ist jetzt Eigentümer des Bots",
       "manager": "Sie sind jetzt Manager"
     },
     "openInvitation": "Die Einladung öffnen",
+    "sharedHandover": {
+      "accepted": "{who} hat den Bot übernommen",
+      "declined": "{who} hat den Bot abgelehnt",
+      "expired": "Das Angebot des Bots für {who} ist abgelaufen"
+    },
     "sharedAct": {
       "published": "{who} hat den Bot in der Bot-Bibliothek veröffentlicht",
       "library_updated": "{who} hat den Bot in der Bot-Bibliothek aktualisiert",
@@ -4738,7 +4751,22 @@
     "goneTitle": "Diese Einladung gilt nicht mehr",
     "gone": "Sie wurde zurückgenommen, beantwortet oder ist abgelaufen. Bitten Sie den Eigentümer um eine neue.",
     "toBots": "Zu Ihren Bots",
-    "managerLead": "Als Manager tun Sie alles, was der Eigentümer tut, außer ihn zu teilen, zu übergeben und zu löschen: Sie ändern, was er veröffentlicht, verbinden seine Kanäle, setzen seine Schlüssel und veröffentlichen ihn unter dem Namen des Eigentümers. Was Sie setzen, bleibt beim Bot, und der Eigentümer erfährt es sofort."
+    "ownerTitle": "{owner} übergibt Ihnen den Bot „{bot}“",
+    "ownerLead": "Wenn Sie annehmen, gehört der Bot Ihnen: Seine Einstellungen mit ihren Versionen, sein Zeitplan, seine Quellen, Läufe, Beiträge, Statistiken und seine Gäste gehen mit, und seine Läufe nutzen Ihre Schlüssel und zählen zu Ihrem Tarif. Kein Token und kein Schlüssel geht mit: Die Tokens seiner Kanäle, die Schlüssel seiner Datenabfragen und seine eigenen Schlüssel werden gelöscht, und sein persönlicher Digest wird ausgeschaltet. Der Bot ist pausiert, bis Sie Ihre eigenen angeben und ihn fortsetzen. Er muss zu Ihrem Tarif passen und wird nicht übergeben, solange ein Lauf von ihm läuft.",
+    "ownerKeepsEditor": "{owner} bleibt Bearbeiter des Bots.",
+    "ownerKeepsViewer": "{owner} bleibt Betrachter des Bots.",
+    "ownerKeepsNone": "Danach hat {owner} keinen Zugriff mehr auf den Bot.",
+    "acceptOwner": "Bot übernehmen",
+    "doesNotFitTitle": "Der Bot passt nicht zu Ihrem Tarif",
+    "doesNotFit": "Er überschreitet diese Grenzen: {limits}. Bitten Sie den Eigentümer, den Bot zu verkleinern, oder wählen Sie einen größeren Tarif, und nehmen Sie erneut an.",
+    "limits": {
+      "bots": "die Zahl der Bots",
+      "topicsPerBot": "die Themen eines Bots",
+      "fixedItemsPerBot": "die festen Einträge eines Bots"
+    },
+    "busyTitle": "Jetzt nicht",
+    "managerLead": "Als Manager tun Sie alles, was der Eigentümer tut, außer ihn zu teilen, zu übergeben und zu löschen: Sie ändern, was er veröffentlicht, verbinden seine Kanäle, setzen seine Schlüssel und veröffentlichen ihn unter dem Namen des Eigentümers. Was Sie setzen, bleibt beim Bot, und der Eigentümer erfährt es sofort.",
+    "ownerKeepsManager": "{owner} bleibt Manager des Bots."
   },
   "AdminGuests": {
     "guestsTitle": "Gäste des Bots",
@@ -4847,7 +4875,12 @@
         "editor": "Bearbeiter",
         "copyLink": "Einladungslink kopieren",
         "takeBack": "Einladung für {email} zurücknehmen",
-        "manager": "Manager"
+        "lineOwner": "{email}, um den Bot zu übernehmen. Danach: {keeps}.",
+        "keepsNone": "Sie haben keinen Zugriff",
+        "keepsViewer": "Sie bleiben Betrachter",
+        "keepsEditor": "Sie bleiben Bearbeiter",
+        "manager": "Manager",
+        "keepsManager": "Sie bleiben Manager"
       },
       "keys": {
         "title": "Schlüssel der Datenanfragen",
@@ -4855,6 +4888,26 @@
         "forNone": "Noch für keine Adresse gegeben.",
         "givenFor": "Gegeben für: {origins}",
         "unbound": "Anfragen gehen auch an {origins}, wofür der Schlüssel nicht gegeben ist: Dorthin wird er nicht gesendet."
+      },
+      "handover": {
+        "title": "Den Bot übergeben",
+        "lead": "Übergeben Sie den Bot an eine andere Person, die ihn dann besitzt. Sie nimmt ihn im Cabinet an; das Angebot endet nach 14 Tagen oder wenn Sie es zurückziehen, und Ihnen wird nie gesagt, ob eine Adresse ein Konto hat.",
+        "goes": "Geht mit dem Bot: seine Einstellungen mit ihren Versionen, sein Zeitplan, die Kanäle mit ihren Vorlagen, die Quellen, Läufe, Beiträge und Statistiken, die Beiträge, die auf Prüfung warten, und seine Gäste (die über dem Tarif des neuen Eigentümers ruhen). Die Läufe, die Sie gemacht haben, bleiben Ihnen zugerechnet.",
+        "stays": "Geht nicht mit: Kein Token und kein Schlüssel wechselt die Hände. Die Tokens der Kanäle, die Schlüssel der Datenabfragen und die eigenen Schlüssel des Bots werden gelöscht, und Ihr persönlicher Digest wird ausgeschaltet, da er an Ihren Chat geht. Der Bot ist pausiert, bis der neue Eigentümer seine eigenen angibt und ihn fortsetzt. Ein Schlüssel, den Sie in eine Adresse oder einen Header getippt haben, geht mit den Einstellungen mit: Geben Sie Schlüssel nur über ihre geheimen Felder an.",
+        "rules": "Der Bot muss zum Tarif des neuen Eigentümers passen und wird nicht übergeben, solange ein Lauf oder ein erneutes Senden läuft. Seine wartenden Einladungen enden mit der Übergabe, und ein Bot aus der Bot-Bibliothek verlässt sie, bis der neue Eigentümer ihn erneut veröffentlicht.",
+        "noEmail": "Es werden noch keine E-Mails verschickt. Kopieren Sie nach dem Angebot den Link und schicken Sie ihn der Person selbst. Nur das Konto mit dieser E-Mail kann es annehmen.",
+        "emailGoesOut": "Eine E-Mail mit dem Link geht an die angegebene Adresse. Sie können den Link auch kopieren und selbst senden.",
+        "email": "E-Mail des neuen Eigentümers",
+        "emailError": "Geben Sie eine E-Mail-Adresse ein.",
+        "keeps": "Nach der Übergabe bleiben Sie",
+        "keepsNone": "Nichts: kein Zugriff",
+        "keepsViewer": "Betrachter",
+        "keepsEditor": "Bearbeiter",
+        "send": "Bot anbieten",
+        "sending": "Wird angeboten…",
+        "madeWithEmail": "Das Angebot für {email} ist erstellt. Eine E-Mail mit dem Link geht an diese Adresse; Sie können den Link auch unten kopieren.",
+        "madeNoEmail": "Das Angebot für {email} ist erstellt. Es wurde keine E-Mail gesendet: Kopieren Sie den Link unten und schicken Sie ihn der Person selbst.",
+        "keepsManager": "Manager"
       }
     },
     "withMe": {
@@ -4866,6 +4919,7 @@
       "of": "Von {owner}; Sie sind {access}.",
       "viewer": "Betrachter",
       "editor": "Bearbeiter",
+      "invitationOwner": "{owner} bietet Ihnen an, den Bot „{bot}“ an Sie zu übergeben.",
       "manager": "Manager"
     },
     "guest": {

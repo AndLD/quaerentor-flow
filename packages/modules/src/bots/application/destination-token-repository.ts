@@ -8,10 +8,13 @@ export interface StoredToken {
   readonly at: Date
   /** The user's Telegram bot whose token this is a copy of (21.10); none for a token typed for this destination */
   readonly telegramBotId?: string
+  /** The user who saves it, who must still own the bot when the row is written (it may have been handed over meanwhile, task 22.6) */
+  readonly ownerId?: string
 }
 
 export interface DestinationTokenRepository {
-  save(token: StoredToken): Promise<void>
+  /** False when the bot is not the owner's any more (or is deleted): nothing is written. */
+  save(token: StoredToken): Promise<boolean>
   /** False when there was none. */
   delete(botId: string, destinationId: string): Promise<boolean>
   /** The destinations whose token is a copy of this Telegram bot's. */

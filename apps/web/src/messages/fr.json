@@ -554,7 +554,8 @@
       "user": "mis en pause par l’utilisateur",
       "failures": "mis en pause après des échecs répétés de ses exécutions",
       "blocked": "mis en pause par le blocage",
-      "no_chat": "mis en pause : son chat privé a été quitté"
+      "no_chat": "mis en pause : son chat privé a été quitté",
+      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés"
     },
     "publishRight": {
       "title": "Droit de publier dans la bibliothèque de bots",
@@ -789,7 +790,8 @@
       "user": "mis en pause par l’utilisateur",
       "failures": "mis en pause après des échecs répétés de ses exécutions",
       "blocked": "mis en pause par le blocage",
-      "no_chat": "mis en pause : son chat privé a été quitté"
+      "no_chat": "mis en pause : son chat privé a été quitté",
+      "handover": "mis en pause : il a été cédé à un nouveau propriétaire, qui doit ajouter ses jetons et ses clés"
     },
     "ownerLine": "Le propriétaire",
     "runnerGroup": "Groupe d’exécuteurs {group}",
@@ -1202,7 +1204,9 @@
     "invitationLimit": "Vous avez envoyé aujourd’hui autant d’invitations qu’il est permis. Réessayez demain.",
     "invitationOwnAddress": "C’est votre propre adresse : le bot est déjà à vous.",
     "invitationOtherAccount": "Cette invitation est pour un autre compte.",
-    "guestsLimit": "Le bot est partagé avec autant de personnes que l’offre de son propriétaire le permet. Réessayez quand il y aura de la place."
+    "guestsLimit": "Le bot est partagé avec autant de personnes que l’offre de son propriétaire le permet. Réessayez quand il y aura de la place.",
+    "handoverBusy": "Une exécution de ce bot ou un renvoi de ses publications est en cours, donc il ne peut pas être cédé maintenant. Réessayez quand c’est terminé.",
+    "handoverDoesNotFit": "Le bot ne tient pas dans votre forfait, il ne vous a donc pas été cédé."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -1347,7 +1351,8 @@
       "user": "Mis en pause par vous",
       "failures": "Mis en pause après des échecs répétés de ses exécutions planifiées",
       "blocked": "Mis en pause parce que votre compte a été bloqué",
-      "no_chat": "Mis en pause parce que vous avez quitté son chat privé"
+      "no_chat": "Mis en pause parce que vous avez quitté son chat privé",
+      "handover": "Mis en pause parce qu’il vous a été cédé : ajoutez vos jetons et vos clés, puis reprenez-le"
     },
     "stateLabel": "État",
     "nextRun": "Prochaine exécution",
@@ -3732,6 +3737,7 @@
     "sharedAs": {
       "viewer": "{owner} vous invite comme lecteur",
       "editor": "{owner} vous invite comme éditeur",
+      "owner": "{owner} vous propose de vous céder un bot",
       "manager": "{owner} vous invite comme gestionnaire"
     },
     "sharedAnswer": {
@@ -3746,9 +3752,16 @@
       "left": "{who} a quitté le bot",
       "resting": "Votre accès est en pause : l’offre du propriétaire permet moins de personnes. Il revient quand il y a de la place",
       "restored": "Votre accès est revenu",
+      "owner": "Le bot est à vous maintenant. Il est en pause : ajoutez vos jetons et vos clés, puis reprenez-le",
+      "new_owner": "{who} est maintenant propriétaire du bot",
       "manager": "Vous êtes maintenant gestionnaire"
     },
     "openInvitation": "Ouvrir l’invitation",
+    "sharedHandover": {
+      "accepted": "{who} a repris le bot",
+      "declined": "{who} a refusé le bot",
+      "expired": "L’offre du bot pour {who} a expiré"
+    },
     "sharedAct": {
       "published": "{who} a publié le bot dans la bibliothèque des bots",
       "library_updated": "{who} a mis à jour le bot dans la bibliothèque des bots",
@@ -4738,7 +4751,22 @@
     "goneTitle": "Cette invitation ne fonctionne plus",
     "gone": "Elle a été retirée, a reçu une réponse ou a expiré. Demandez-en une nouvelle au propriétaire.",
     "toBots": "Vers vos bots",
-    "managerLead": "En tant que gestionnaire, vous ferez tout ce que fait son propriétaire, sauf le partager, le céder et le supprimer : changer ce qu’il publie, connecter ses canaux, donner ses clés et le publier sous le nom du propriétaire. Ce que vous donnez reste dans le bot, et le propriétaire en est averti aussitôt."
+    "ownerTitle": "{owner} vous cède le bot « {bot} »",
+    "ownerLead": "Si vous acceptez, le bot est à vous : ses réglages avec leurs versions, son calendrier, ses sources, ses exécutions, ses publications, ses statistiques et ses invités vous suivent, et ses exécutions utilisent vos clés et comptent dans votre forfait. Aucun jeton ni aucune clé ne suit : les jetons de ses canaux, les clés de ses requêtes de données et ses propres clés sont supprimés, et son résumé personnel est désactivé. Le bot est mis en pause jusqu’à ce que vous ajoutiez les vôtres et le repreniez. Il doit tenir dans votre forfait, et il n’est pas cédé pendant qu’une de ses exécutions est en cours.",
+    "ownerKeepsEditor": "{owner} reste éditeur du bot.",
+    "ownerKeepsViewer": "{owner} reste lecteur du bot.",
+    "ownerKeepsNone": "Ensuite, {owner} n’aura plus accès au bot.",
+    "acceptOwner": "Reprendre le bot",
+    "doesNotFitTitle": "Le bot ne tient pas dans votre forfait",
+    "doesNotFit": "Il dépasse ces limites : {limits}. Demandez au propriétaire de réduire le bot, ou prenez un forfait plus grand, puis acceptez de nouveau.",
+    "limits": {
+      "bots": "le nombre de bots",
+      "topicsPerBot": "les sujets d’un bot",
+      "fixedItemsPerBot": "les éléments fixes d’un bot"
+    },
+    "busyTitle": "Pas maintenant",
+    "managerLead": "En tant que gestionnaire, vous ferez tout ce que fait son propriétaire, sauf le partager, le céder et le supprimer : changer ce qu’il publie, connecter ses canaux, donner ses clés et le publier sous le nom du propriétaire. Ce que vous donnez reste dans le bot, et le propriétaire en est averti aussitôt.",
+    "ownerKeepsManager": "{owner} reste gestionnaire du bot."
   },
   "AdminGuests": {
     "guestsTitle": "Invités du bot",
@@ -4847,7 +4875,12 @@
         "editor": "éditeur",
         "copyLink": "Copier le lien de l’invitation",
         "takeBack": "Retirer l’invitation pour {email}",
-        "manager": "gestionnaire"
+        "lineOwner": "{email}, pour reprendre le bot. Ensuite : {keeps}.",
+        "keepsNone": "vous n’avez plus d’accès",
+        "keepsViewer": "vous restez lecteur",
+        "keepsEditor": "vous restez éditeur",
+        "manager": "gestionnaire",
+        "keepsManager": "vous restez gestionnaire"
       },
       "keys": {
         "title": "Clés des requêtes de données",
@@ -4855,6 +4888,26 @@
         "forNone": "Pas encore donnée pour une adresse.",
         "givenFor": "Donnée pour : {origins}",
         "unbound": "Des requêtes vont aussi vers {origins}, pour lesquelles la clé n’est pas donnée : elle n’y est pas envoyée."
+      },
+      "handover": {
+        "title": "Céder le bot",
+        "lead": "Cédez le bot à une autre personne, qui en devient alors propriétaire. Elle l’accepte dans l’espace personnel ; l’offre prend fin après 14 jours ou quand vous la retirez, et on ne vous dit jamais si une adresse a un compte.",
+        "goes": "Suit le bot : ses réglages avec leurs versions, son calendrier, ses canaux avec leurs modèles, ses sources, ses exécutions, ses publications et ses statistiques, les publications qui attendent une relecture et ses invités (ceux au-delà du forfait du nouveau propriétaire sont en repos). Les exécutions que vous avez faites restent comptées pour vous.",
+        "stays": "Ne suit pas : aucun jeton ni aucune clé ne change de mains. Les jetons des canaux, les clés des requêtes de données et les clés propres du bot sont supprimés, et votre résumé personnel est désactivé, puisqu’il va dans votre chat. Le bot est mis en pause jusqu’à ce que le nouveau propriétaire ajoute les siens et le reprenne. Une clé que vous avez saisie dans une adresse ou un en-tête suit, avec les réglages : ne donnez les clés que par leurs champs secrets.",
+        "rules": "Le bot doit tenir dans le forfait du nouveau propriétaire, et il n’est pas cédé pendant qu’une exécution ou un renvoi est en cours. Ses invitations en attente prennent fin avec la cession, et un bot de la bibliothèque des bots la quitte jusqu’à ce que le nouveau propriétaire le publie de nouveau.",
+        "noEmail": "Aucun e-mail n’est encore envoyé. Après l’offre, copiez le lien de l’offre et envoyez-le vous-même à la personne. Seul le compte portant cet e-mail peut l’accepter.",
+        "emailGoesOut": "Un e-mail avec le lien part à l’adresse indiquée. Vous pouvez aussi copier le lien et l’envoyer vous-même.",
+        "email": "E-mail du nouveau propriétaire",
+        "emailError": "Saisissez une adresse e-mail.",
+        "keeps": "Après la cession, vous restez",
+        "keepsNone": "Rien : aucun accès",
+        "keepsViewer": "Lecteur",
+        "keepsEditor": "Éditeur",
+        "send": "Proposer le bot",
+        "sending": "Proposition en cours…",
+        "madeWithEmail": "L’offre pour {email} est créée. Un e-mail avec le lien part à cette adresse ; vous pouvez aussi copier le lien ci-dessous.",
+        "madeNoEmail": "L’offre pour {email} est créée. Aucun e-mail n’a été envoyé : copiez le lien ci-dessous et envoyez-le vous-même à la personne.",
+        "keepsManager": "Gestionnaire"
       }
     },
     "withMe": {
@@ -4866,6 +4919,7 @@
       "of": "De la part de {owner} ; vous êtes {access}.",
       "viewer": "lecteur",
       "editor": "éditeur",
+      "invitationOwner": "{owner} vous propose de vous céder le bot « {bot} ».",
       "manager": "gestionnaire"
     },
     "guest": {

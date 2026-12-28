@@ -6,6 +6,9 @@ import type { Clock, EmailSender, JobQueue, Logger, Notifier } from '@quaerentor
 import { BotInvitations, INVITE_REFUSAL, OPENING } from '../../src/bot-invitations/application/bot-invitations.js'
 import { InvitationMails } from '../../src/bot-invitations/application/invitation-mails.js'
 import { InvitationUpkeep } from '../../src/bot-invitations/application/invitation-upkeep.js'
+import { BOT_HANDOVER, BotHandover } from '../../src/bot-invitations/application/bot-handover.js'
+import { INVITATION_WORDS } from '../../src/bot-invitations/application/invitation-words.js'
+import { handoverKeepsOf, invitationAccessOf, keepsOf } from '../../src/bot-invitations/application/invitation-store.js'
 import { BotInvitationsModule, BotInvitationsRunnerModule } from '../../src/bot-invitations/bot-invitations.module.js'
 import { INVITATION_UPKEEP } from '../../src/bot-invitations/application/invitation-upkeep.js'
 import { BOT_INVITATIONS } from '../../src/bot-invitations/application/bot-invitations.js'
@@ -39,6 +42,7 @@ const stored: StoredInvitation = {
   invitedBy: ANN,
   email: 'bea@example.com',
   access: 'viewer',
+  keeps: null,
   createdAt: at,
   expiresAt: new Date(at.getTime() + 14 * 86_400_000),
   pausedAt: null
@@ -68,6 +72,7 @@ const service = () => ({
   emailGoesOut: jest.fn(() => false),
   ofBot: jest.fn(() => Promise.resolve([stored])),
   invite: jest.fn((): Promise<unknown> => Promise.resolve(stored)),
+  handOver: jest.fn((): Promise<unknown> => Promise.resolve({ ...stored, access: 'owner', keeps: 'editor' })),
   linkOfNew: jest.fn(() => 'https://flow.test/en/app/invitations/x'),
   linkOf: jest.fn((): Promise<string | null> => Promise.resolve('https://flow.test/en/app/invitations/y')),
   withdraw: jest.fn(() => Promise.resolve(true)),
@@ -241,6 +246,51 @@ describe('the owner’s routes of the invitations to a bot (task 22.3)', () => {
   })
 })
 
+describe('the offer of the bot itself (task 22.6)', () => {
+  it('is made by the owner like an invitation, with what they stay as in its answer, and refused like one', async () => {
+    const fake = service()
+    const controller = new BotInvitationsController(asService(fake))
+
+    expect(await controller.handOver(owner, BOT, { email: 'bea@example.com', keeps: 'editor' })).toMatchObject({
+      invitation: { id: INVITATION, access: 'owner', keeps: 'editor' },
+      link: 'https://flow.test/en/app/invitations/x',
+      emailGoesOut: false
+    })
+    expect(fake.handOver).toHaveBeenCalledWith(owner, BOT, { email: 'bea@example.com', keeps: 'editor' })
+    fake.handOver.mockResolvedValueOnce(INVITE_REFUSAL.OwnAddress)
+    await expect(
+      failed(() => controller.handOver(owner, BOT, { email: 'ann@example.com', keeps: 'none' }))
+    ).resolves.toBeInstanceOf(ConflictException)
+  })
+
+  it('is refused for the person with the limits of the plan that the bot passes, or because a run works, and the offer waits', async () => {
+    const fake = service()
+    const controller = new InvitationsController(asService(fake))
+    fake.accept.mockResolvedValueOnce({ refused: 'busy' })
+    const busy = await failed(() => controller.accept(user, INVITATION))
+    fake.accept.mockResolvedValueOnce({ refused: 'does-not-fit', limits: ['bots', 'topicsPerBot'] })
+    const fit = await failed(() => controller.accept(user, INVITATION))
+
+    expect(busy).toBeInstanceOf(ConflictException)
+    expect((busy as ConflictException).getResponse()).toMatchObject({ code: API_ERROR_CODE.HandoverBusy })
+    expect((fit as HttpException).getStatus()).toBe(422)
+    expect((fit as HttpException).getResponse()).toMatchObject({
+      code: API_ERROR_CODE.HandoverDoesNotFit,
+      limits: ['bots', 'topicsPerBot']
+    })
+  })
+
+  it('shows the person the offer with what the owner stays as, and a bot that is paused for it in the list', async () => {
+    const fake = service()
+    fake.mine.mockResolvedValueOnce([{ ...view, access: 'owner', keeps: 'viewer' }])
+    const controller = new InvitationsController(asService(fake))
+
+    expect(await controller.mine(user)).toEqual({
+      invitations: [expect.objectContaining({ access: 'owner', keeps: 'viewer' })]
+    })
+  })
+})
+
 describe('the routes of the invited person (task 22.3)', () => {
   it('list, open a link, accept and decline', async () => {
     const fake = service()
@@ -354,7 +404,9 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
 
     const links = factory(INVITATION_LINKS)({ cipher: new FakeCipher() }, 'https://flow.test')
     expect(links).toBeInstanceOf(InvitationLinks)
-    const invitations = factory(BOT_INVITATIONS)({}, {}, {}, links, notifier, queue, clock, sender, silent)
+    const handover = factory(BOT_HANDOVER)({}, {}, {}, {}, notifier, clock, silent)
+    expect(handover).toBeInstanceOf(BotHandover)
+    const invitations = factory(BOT_INVITATIONS)({}, {}, {}, links, notifier, queue, clock, sender, silent, handover)
     expect(invitations).toBeInstanceOf(BotInvitations)
     // The service asks the sender at each call whether it sends emails
     expect((invitations as BotInvitations).emailGoesOut()).toBe(true)
@@ -363,5 +415,34 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
       ({ provide }) => provide === INVITATION_UPKEEP
     )
     expect(runner?.useFactory?.({}, clock, {}, notifier, silent)).toBeInstanceOf(InvitationUpkeep)
+  })
+})
+
+describe('what an offer of a bot says, in every language (task 22.6)', () => {
+  it('names the owner, the bot and that no token goes with it, in each language of the emails', () => {
+    for (const language of Object.keys(INVITATION_WORDS) as (keyof typeof INVITATION_WORDS)[]) {
+      const words = INVITATION_WORDS[language]
+
+      expect(words.hands('Ann', 'News')).toContain('Ann')
+      expect(words.hands('Ann', 'News')).toContain('News')
+      expect(words.handsTitle).not.toBe('')
+      expect(words.handsKeeps).not.toBe('')
+      expect(words.invites('Ann', 'News', 'viewer')).not.toBe(words.invites('Ann', 'News', 'editor'))
+    }
+  })
+
+  it('reads what an offer stores of what the owner stays as: a word that is none of the three is no access', () => {
+    expect(['manager', 'editor', 'viewer', 'none', 'else', null].map((stored) => keepsOf(stored))).toEqual([
+      'manager',
+      'editor',
+      'viewer',
+      'none',
+      'none',
+      null
+    ])
+    expect(handoverKeepsOf(null)).toBe('none')
+    expect(invitationAccessOf('owner')).toBe('owner')
+    expect(invitationAccessOf('editor')).toBe('editor')
+    expect(invitationAccessOf('anything')).toBe('viewer')
   })
 })

@@ -369,4 +369,85 @@ describe('the invitations to a bot, through the API (task 22.3)', () => {
     expect(botSharingSchema.parse((await call(BEA, 'GET', '/shared-bots')).body).shared).toEqual([])
     expect((await call(BEA, 'GET', `/bots/${bot.id}/standing`)).status).toBe(404)
   })
+
+  it('hands a bot over (22.6): the offer is an invitation, a plan that does not fit and a run at work refuse it, and the accept leaves a paused bot with no secret', async () => {
+    const WIL = await signedIn(url, cognito, 'wil@example.com')
+    const bot = await createBot()
+    await database.botSecret.create({
+      data: {
+        botId: bot.id,
+        destinationId: 'd1',
+        record: 'sealed',
+        hint: '…wxyz',
+        keyId: 'k',
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }
+    })
+    const offer = async (
+      user: SignedInUser,
+      email: string,
+      keeps: string
+    ): Promise<{ status: number; body: unknown }> => call(user, 'POST', `/bots/${bot.id}/handover`, { email, keeps })
+    const idOf = async (user: SignedInUser): Promise<string> =>
+      myInvitationListSchema.parse((await call(user, 'GET', '/invitations')).body).invitations[0]?.id ?? ''
+
+    // Only the owner offers, and the answer is the same for an address with an account and one without
+    expect((await offer(BEA, 'cal@example.com', 'none')).status).toBe(404)
+    const stranger = await offer(ANN, 'zed@example.org', 'none')
+    const known = await offer(ANN, 'wil@example.com', 'viewer')
+    expect(stranger.status).toBe(201)
+    expect(known.status).toBe(201)
+    expect(invitedSchema.parse(known.body).invitation).toMatchObject({ access: 'owner', keeps: 'viewer' })
+    expect((await call(ANN, 'GET', `/bots/${bot.id}/invitations`)).body).toMatchObject({
+      invitations: [{ access: 'owner', keeps: 'viewer' }]
+    })
+
+    // The plan of Wil is the Free one, which the bot's topics pass
+    const wil = await call(WIL, 'POST', `/invitations/${await idOf(WIL)}/accept`)
+    expect(wil.status).toBe(422)
+    expect(codeOf(wil)).toBe(API_ERROR_CODE.HandoverDoesNotFit)
+    expect((wil.body as { limits: string[] }).limits).toContain('topicsPerBot')
+    expect((await call(ANN, 'GET', `/bots/${bot.id}`)).status).toBe(200)
+
+    // A run at work refuses it, and the offer waits
+    expect((await offer(ANN, 'bea@example.com', 'editor')).status).toBe(201)
+    const beaOffer = await idOf(BEA)
+    await database.run.create({
+      data: {
+        id: '00000000-0000-4000-8000-0000000000f1',
+        botId: bot.id,
+        userId: ANN.id,
+        botVersion: 1,
+        trigger: 'manual',
+        state: 'writing',
+        stages: {},
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }
+    })
+    const busy = await call(BEA, 'POST', `/invitations/${beaOffer}/accept`)
+    expect(busy.status).toBe(409)
+    expect(codeOf(busy)).toBe(API_ERROR_CODE.HandoverBusy)
+    await database.run.deleteMany({ where: { botId: bot.id } })
+
+    // The accept: the bot is Bea's, paused, with no token; Ann stays as an editor
+    const accepted = await call(BEA, 'POST', `/invitations/${beaOffer}/accept`)
+    expect(accepted.status).toBe(200)
+    expect(accepted.body).toEqual({ botId: bot.id, access: 'owner' })
+    expect(await database.botSecret.count({ where: { botId: bot.id } })).toBe(0)
+    expect(botSchema.parse((await call(BEA, 'GET', `/bots/${bot.id}`)).body)).toMatchObject({
+      state: 'paused',
+      pauseReason: 'handover'
+    })
+    expect(botStandingSchema.parse((await call(BEA, 'GET', `/bots/${bot.id}/standing`)).body).access).toBe('owner')
+    expect(botStandingSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}/standing`)).body).access).toBe('editor')
+    expect((await call(ANN, 'DELETE', `/bots/${bot.id}`)).status).toBe(403)
+    expect((await call(ANN, 'POST', `/bots/${bot.id}/handover`, { email: 'x@y.org', keeps: 'none' })).status).toBe(403)
+    expect(botSharingSchema.parse((await call(ANN, 'GET', '/shared-bots')).body).shared).toMatchObject([
+      { id: bot.id, access: 'editor', pauseReason: 'handover' }
+    ])
+    // The new owner resumes it
+    expect((await call(BEA, 'POST', `/bots/${bot.id}/resume`)).status).toBe(200)
+  })
 })

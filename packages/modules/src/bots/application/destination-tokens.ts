@@ -54,7 +54,8 @@ export class DestinationTokens {
     if (destination === undefined || destination.network === NETWORK.Digest) return failed(TOKEN_FAILURE.NotFound)
     const refusal = await this.check.refusalOf(token, destination.channel)
     if (refusal !== null) return failed(refusal)
-    return succeeded(await this.keep(this.encrypter, botId, destinationId, token, telegramBotId))
+    const kept = await this.keep(this.encrypter, owner.id, botId, destinationId, token, telegramBotId)
+    return kept === null ? failed(TOKEN_FAILURE.NotFound) : succeeded(kept)
   }
 
   /** Adds a destination to the bot as a new version of its configuration, with its token, once the token serves its channel. */
@@ -80,7 +81,8 @@ export class DestinationTokens {
     if (refusal !== null) return failed(refusal)
     const saved = await this.bots.update(owner, botId, { version, configuration: changed.data })
     if (!saved.ok) return saved
-    const status = await this.keep(this.encrypter, botId, destination.id, token, telegramBotId)
+    const status = await this.keep(this.encrypter, owner.id, botId, destination.id, token, telegramBotId)
+    if (status === null) return failed(TOKEN_FAILURE.NotFound)
     return succeeded({ ...saved.value, tokens: [...saved.value.tokens, status] })
   }
 
@@ -95,17 +97,20 @@ export class DestinationTokens {
     return deleted ? succeeded(true) : failed(TOKEN_FAILURE.NotFound)
   }
 
+  // The status of the token that was kept; none when the bot is not the owner's any more
   private async keep(
     encrypter: SecretEncrypter,
+    ownerId: string,
     botId: string,
     destinationId: string,
     token: string,
     telegramBotId: string | undefined
-  ): Promise<TokenStatus> {
+  ): Promise<TokenStatus | null> {
     const record = encrypter.encrypt(token, tokenPlace(botId, destinationId))
     const status = { destinationId, hint: hintOf(token), updatedAt: this.clock.now() }
-    await this.repository.save({
+    const written = await this.repository.save({
       botId,
+      ownerId,
       destinationId,
       record,
       hint: status.hint,
@@ -113,7 +118,7 @@ export class DestinationTokens {
       at: status.updatedAt,
       ...(telegramBotId !== undefined && { telegramBotId })
     })
-    return status
+    return written ? status : null
   }
 
   private async destinationOf(

@@ -59,7 +59,23 @@ export class ApiExceptionFilter implements ExceptionFilter {
         typeof response.address === 'string'
           ? response.address
           : undefined
-      return { status, body: { code, message: exception.message, ...(address !== undefined && { address }) } }
+      // And the one that names the limits of a plan that a bot passes: a bot that does not fit its new owner's plan (task 22.6)
+      const limits =
+        code === API_ERROR_CODE.HandoverDoesNotFit &&
+        typeof response === 'object' &&
+        'limits' in response &&
+        Array.isArray(response.limits)
+          ? response.limits.filter((limit): limit is string => typeof limit === 'string')
+          : undefined
+      return {
+        status,
+        body: {
+          code,
+          message: exception.message,
+          ...(address !== undefined && { address }),
+          ...(limits !== undefined && { limits })
+        }
+      }
     }
     this.logger.error(exception instanceof Error ? exception.stack : String(exception))
     return {
