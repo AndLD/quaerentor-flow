@@ -223,6 +223,37 @@ try {
         await db.userRole.create({ data: { userId: grantee.id, roleId: role.id, grantedAt: now } })
         return
       }
+      // A reader of a bot, as the service's bot would have made them by Start (27.3), and an account that joined its own chat and pressed Start by no invitation
+      const reader = query.get('seedReader')
+      if (reader !== null) {
+        const now = new Date()
+        await db.telegramReader.create({
+          data: {
+            telegramId: BigInt(reader),
+            nickname: query.get('nickname'),
+            name: query.get('name') ?? 'Reader',
+            language: query.get('language') ?? 'uk',
+            state: query.get('state') ?? 'active',
+            stateAt: now,
+            joinedAt: now,
+            wantsBack: query.get('wantsBack') === 'true'
+          }
+        })
+        return
+      }
+      const chatOf = query.get('joinChat')
+      if (chatOf !== null) {
+        const owner = await db.user.findFirstOrThrow({ where: { email: chatOf } })
+        await db.telegramChat.create({
+          data: {
+            userId: owner.id,
+            chatId: BigInt(query.get('chatId') ?? '0'),
+            name: query.get('name') ?? 'Chat',
+            joinedAt: new Date()
+          }
+        })
+        return
+      }
       const itemsOf = query.get('allowItemOf')
       const guestsOf = query.get('raiseGuestsOf')
       const user = await db.user.findFirstOrThrow({ where: { email: itemsOf ?? guestsOf ?? query.get('raiseBotsOf') } })

@@ -1,0 +1,305 @@
+import type { AdminReader, AdminReaderList, ReaderBot, ReaderLink } from '@quaerentor/contracts'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { ReadersPanel } from '../../src/components/admin/readers/readers-panel'
+import { json, refusal, stubApi } from './api-stub'
+import { renderIn } from './render'
+
+jest.mock('next/navigation', () => ({
+  usePathname: () => '/en/admin/readers',
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() })
+}))
+
+const BOT = '00000000-0000-4000-8000-0000000000b1'
+const LINK = '00000000-0000-4000-8000-0000000000c1'
+const bots: ReaderBot[] = [
+  { id: BOT, name: 'News of the day', language: 'uk' },
+  { id: '00000000-0000-4000-8000-0000000000b2', name: 'Sport', language: 'en' }
+]
+const reader = (id: string, state: AdminReader['state'], more: Partial<AdminReader> = {}): AdminReader => ({
+  telegramId: id,
+  nickname: `nick${id}`,
+  name: `Name ${id}`,
+  language: 'uk',
+  languageOfAccount: false,
+  state,
+  wantsBack: false,
+  stoppedWhileRemoved: false,
+  since: '2026-12-20T10:00:00.000Z',
+  stateAt: state === 'active' || state === 'none' ? null : '2026-12-25T10:00:00.000Z',
+  bots: [],
+  account: null,
+  ...more
+})
+const link = (more: Partial<ReaderLink> = {}): ReaderLink => ({
+  id: LINK,
+  botId: BOT,
+  botName: 'News of the day',
+  botDeleted: false,
+  language: 'uk',
+  botLanguage: 'uk',
+  madeBy: 'Admin',
+  createdAt: '2026-12-20T10:00:00.000Z',
+  cancelledAt: null,
+  came: 3,
+  ...more
+})
+const list = (readers: AdminReader[]): AdminReaderList => ({ readers, next: null })
+const shown = {
+  ...link(),
+  telegramUrl: 'https://t.me/flow_bot?start=CODE',
+  siteUrl: 'https://flow.example/uk/invite/CODE'
+}
+
+function panel(
+  props: {
+    readers?: AdminReader[]
+    links?: ReaderLink[]
+    manage?: boolean
+    cleanup?: { enabled: boolean; days: number }
+  } = {}
+): void {
+  renderIn(
+    'en',
+    <ReadersPanel
+      first={list(props.readers ?? [])}
+      links={props.links ?? []}
+      bots={props.manage === false ? [] : bots}
+      adminLanguage="en"
+      cleanup={props.cleanup ?? { enabled: false, days: 30 }}
+      rights={{ manage: props.manage ?? true, users: false }}
+      timeZone="Europe/Kyiv"
+    />
+  )
+}
+
+describe('the page of the readers', () => {
+  const written: string[] = []
+  beforeEach(() => {
+    written.length = 0
+    Object.assign(navigator, {
+      clipboard: {
+        writeText: (text: string): Promise<void> => {
+          written.push(text)
+          return Promise.resolve()
+        }
+      }
+    })
+  })
+
+  it("takes the bot's language as soon as a bot is chosen, warns when it differs and does not stop, and shows two buttons, the Telegram one first", async () => {
+    const asked = stubApi({
+      'POST /api/admin/readers/links': () => json(shown, 201),
+      'GET /api/admin/readers/links': () => json({ links: [link()] })
+    })
+    panel()
+    const language = screen.getByLabelText('Language of the reader') as HTMLSelectElement
+    expect(language.value).toBe('en')
+
+    fireEvent.change(screen.getByLabelText('For'), { target: { value: BOT } })
+    expect(language.value).toBe('uk')
+    expect(screen.getByTestId('language-note')).toHaveTextContent('The posts of this bot are in Ukrainian.')
+
+    fireEvent.change(language, { target: { value: 'de' } })
+    expect(screen.getByText(/Nothing is translated: the posts stay in Ukrainian/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Make the link' }))
+    await screen.findByText('The link is ready')
+    expect(asked.find((each) => each.method === 'POST')?.body).toEqual({ botId: BOT, language: 'de' })
+
+    const buttons = within(screen.getAllByTestId('reader-link-copy')[0] as HTMLElement).getAllByRole('button')
+    expect(buttons.map((each) => each.textContent)).toEqual([
+      'Copy the Telegram link',
+      'Copy the link through the website'
+    ])
+    expect(screen.getAllByText(/presses Start/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/opens Telegram by itself/).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getAllByTestId('copy-telegram')[0] as HTMLElement)
+    await waitFor(() => {
+      expect(written).toEqual(['https://t.me/flow_bot?start=CODE'])
+    })
+    fireEvent.click(screen.getAllByTestId('copy-site')[0] as HTMLElement)
+    await waitFor(() => {
+      expect(written.at(-1)).toBe('https://flow.example/uk/invite/CODE')
+    })
+  })
+
+  it('begins a link for the service in the admin’s own language and asks no email', () => {
+    stubApi({})
+    panel()
+    expect(screen.queryByLabelText(/email/i)).toBeNull()
+    expect((screen.getByLabelText('Language of the reader') as HTMLSelectElement).value).toBe('en')
+    expect(screen.queryByTestId('language-note')).toBeNull()
+  })
+
+  it('asks for the addresses of a listed link when a button is pressed, and cancels it only after a question', async () => {
+    const asked = stubApi({
+      [`GET /api/admin/readers/links/${LINK}`]: () => json(shown),
+      [`DELETE /api/admin/readers/links/${LINK}`]: () => json({ cancelled: true })
+    })
+    panel({ links: [link()] })
+    // The list never carried a code: nothing was asked for yet
+    expect(asked).toEqual([])
+    fireEvent.click(screen.getAllByTestId('copy-telegram')[0] as HTMLElement)
+    await waitFor(() => {
+      expect(written).toEqual(['https://t.me/flow_bot?start=CODE'])
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel the link' }))
+    expect(screen.getByText(/Nobody new comes in by it, and those who came stay/)).toBeInTheDocument()
+    expect(asked.some((each) => each.method === 'DELETE')).toBe(false)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel the link' }).at(-1) as HTMLElement)
+    await waitFor(() => {
+      expect(asked.some((each) => each.method === 'DELETE')).toBe(true)
+    })
+    await screen.findByText('Cancelled')
+  })
+
+  it('shows no button of a link that is cancelled or whose bot was deleted', () => {
+    stubApi({})
+    panel({ links: [link({ cancelledAt: '2026-12-21T10:00:00.000Z' }), link({ id: 'x', botDeleted: true })] })
+    expect(screen.queryAllByTestId('copy-telegram')).toHaveLength(0)
+    expect(screen.getByText('Cancelled')).toBeInTheDocument()
+    expect(screen.getByText('Its bot was deleted')).toBeInTheDocument()
+  })
+
+  it('says before the clean-up is turned on, and again at the press, that an old link then lets a person in', async () => {
+    const asked = stubApi({
+      'PUT /api/admin/readers/settings': () => json({ cleanup: { enabled: true, days: 14 } })
+    })
+    panel()
+    expect(screen.getByText(/an old link lets the person in again/)).toBeInTheDocument()
+    expect(screen.getByTestId('cleanup-state')).toHaveTextContent('The clean-up is off')
+    fireEvent.click(screen.getByLabelText('Delete the records of the stopped and the removed'))
+    fireEvent.change(screen.getByLabelText('After how many days'), { target: { value: '14' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/an old link then lets such a person in again/)
+    expect(asked).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Turn it on' }))
+    await screen.findByText('Saved.')
+    expect(asked[0]?.body).toEqual({ enabled: true, days: 14 })
+    expect(screen.getByTestId('cleanup-state')).toHaveTextContent('The clean-up is on: 14 days.')
+  })
+
+  it('refuses days out of range before it sends anything', () => {
+    const asked = stubApi({})
+    panel({ cleanup: { enabled: true, days: 30 } })
+    fireEvent.change(screen.getByLabelText('After how many days'), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(asked).toEqual([])
+  })
+
+  it('offers each person what an admin can do: bots to an active reader, "Add back" to a removed one, and a link to the others', async () => {
+    stubApi({})
+    panel({
+      readers: [
+        reader('1', 'active', { bots: [{ id: BOT, name: 'News of the day', language: 'uk' }] }),
+        reader('2', 'stopped'),
+        reader('3', 'removed', { wantsBack: true }),
+        reader('4', 'removed', { stoppedWhileRemoved: true }),
+        reader('5', 'none', { nickname: null, name: 'Ann Chat' })
+      ]
+    })
+    const rows = screen.getAllByRole('row').slice(1)
+    const open = (index: number): HTMLElement => {
+      const row = rows[index] as HTMLElement
+      fireEvent.click(within(row).getByRole('button', { name: /^Manage/ }))
+      return row
+    }
+    // Active: added to one of the bots they lack, taken out of the one they have, removed and deleted
+    const active = open(0)
+    expect(within(active).getByRole('button', { name: 'Take out of News of the day' })).toBeInTheDocument()
+    expect(within(active).getByRole('button', { name: 'Add' })).toBeInTheDocument()
+    expect(within(active).getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+    // The bot that writes in English warns of the Ukrainian reader, and does not stop
+    expect(within(active).getByText(/Nothing is translated: the posts stay in English/)).toBeInTheDocument()
+    // Stopped: no way back by an admin, a link to copy
+    const stopped = open(1)
+    expect(within(stopped).getByText(/an admin cannot bring them back/)).toBeInTheDocument()
+    expect(within(stopped).queryByRole('button', { name: 'Add back' })).toBeNull()
+    expect(within(stopped).getByRole('button', { name: 'Make the link' })).toBeInTheDocument()
+    // Removed: marked as wanting to return, added back at once; the stop that was kept is said
+    expect(within(rows[2] as HTMLElement).getByText('Wants to return')).toBeInTheDocument()
+    const removed = open(2)
+    expect(within(removed).getByRole('button', { name: 'Add back' })).toBeInTheDocument()
+    const alsoStopped = open(3)
+    expect(
+      within(alsoStopped).getByText(/come back as stopped|comes back as stopped|returns?s? as stopped|back as stopped/)
+    ).toBeInTheDocument()
+    // No reader yet: only a link, never a removal or a deletion of a record that is not there
+    const none = open(4)
+    expect(within(none).getByText(/cannot be added to a bot yet/)).toBeInTheDocument()
+    expect(within(none).queryByRole('button', { name: 'Remove' })).toBeNull()
+    expect(within(none).queryByRole('button', { name: 'Delete the record' })).toBeNull()
+  })
+
+  it('removes after a question, and deletes a record after a question that says what an old link then does', async () => {
+    const asked = stubApi({
+      'POST /api/admin/readers/1/remove': () => json(reader('1', 'removed')),
+      'DELETE /api/admin/readers/1': () => json({ deleted: true })
+    })
+    panel({ readers: [reader('1', 'active')] })
+    fireEvent.click(screen.getByRole('button', { name: /^Manage/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(screen.getByText(/an old link does not let them in/)).toBeInTheDocument()
+    expect(asked).toEqual([])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove' }).at(-1) as HTMLElement)
+    expect((await screen.findAllByText('Removed by an admin')).length).toBeGreaterThan(0)
+    expect(asked.map((each) => `${each.method} ${each.path}`)).toEqual(['POST /api/admin/readers/1/remove'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete the record' }))
+    expect(screen.getByText(/an old link lets them in again/)).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete the record' }).at(-1) as HTMLElement)
+    await waitFor(() => {
+      expect(screen.getByText('No one matches.')).toBeInTheDocument()
+    })
+  })
+
+  it('says why an admin cannot change the language of a reader who has an account, and keeps the account', () => {
+    stubApi({})
+    panel({
+      readers: [
+        reader('1', 'active', {
+          languageOfAccount: true,
+          account: { id: '00000000-0000-4000-8000-0000000000a1', email: null }
+        })
+      ]
+    })
+    fireEvent.click(screen.getByRole('button', { name: /^Manage/ }))
+    expect(screen.getByText(/has an account, so their language is the account's/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Change the language' })).toBeNull()
+  })
+
+  it('tells a refused change by its code and leaves the row as it was', async () => {
+    stubApi({ 'POST /api/admin/readers/1/remove': () => refusal('not_found', 404) })
+    panel({ readers: [reader('1', 'active')] })
+    fireEvent.click(screen.getByRole('button', { name: /^Manage/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove' }).at(-1) as HTMLElement)
+    await screen.findByRole('alert')
+    expect(screen.getAllByText('Gets the posts').length).toBeGreaterThan(0)
+  })
+
+  it('gives a viewer the lists and none of the buttons that change anything', () => {
+    stubApi({})
+    panel({ manage: false, links: [link()], readers: [reader('1', 'active')] })
+    expect(screen.getByText('Readers', { selector: 'h2' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Manage/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Make the link' })).toBeNull()
+    expect(screen.queryByTestId('copy-telegram')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
+  })
+
+  it('filters by account, bot and state, and asks for the next page of the same filter', async () => {
+    const asked = stubApi({
+      'POST /api/admin/readers/search': () => json({ readers: [reader('9', 'stopped')], next: null })
+    })
+    panel({ readers: [reader('1', 'active')] })
+    fireEvent.change(screen.getByLabelText('Account'), { target: { value: 'without' } })
+    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'stopped' } })
+    fireEvent.change(screen.getByLabelText('Bot'), { target: { value: BOT } })
+    fireEvent.change(screen.getByLabelText('Search by nickname, name or Telegram id'), { target: { value: 'nick' } })
+    fireEvent.submit(screen.getByRole('search'))
+    await screen.findByText('Name 9')
+    expect(asked[0]?.body).toEqual({ search: 'nick', account: 'without', botId: BOT, state: 'stopped' })
+  })
+})
