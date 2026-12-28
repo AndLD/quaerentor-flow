@@ -26,7 +26,8 @@ export interface NewLink {
   readonly sealedCode: string
   readonly botId?: string
   readonly language: ReaderLanguage
-  readonly createdBy?: string
+  /** The admin who makes it: the owner of the bot, where it is for one */
+  readonly createdBy: string
   readonly createdAt: Date
 }
 
@@ -73,7 +74,7 @@ export interface ReaderRepository {
   linkById(id: string): Promise<StoredLink | null>
   /** The links, the newest first. */
   links(): Promise<readonly StoredLink[]>
-  /** Writes a link; false when its bot is not there (deleted, or never was). */
+  /** Writes a link; false when its bot is not there, was deleted, or is not the bot of `link.createdBy` (only an owner has readers). */
   addLink(link: NewLink): Promise<boolean>
   /** The sealed code of a link that is not cancelled. */
   sealedCodeOf(id: string): Promise<string | null>

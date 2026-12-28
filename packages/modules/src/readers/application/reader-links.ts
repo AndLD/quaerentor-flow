@@ -50,7 +50,7 @@ export interface ReadLink {
 export const LINK_REFUSAL = {
   /** The service has no Telegram bot to lead to */
   NoServiceBot: 'no-service-bot',
-  /** The bot the link is for is not there, or was deleted */
+  /** The bot the link is for is not there, was deleted, or is not the maker's own: only the owner of a bot has readers */
   NoSuchBot: 'no-such-bot'
 } as const
 export type LinkRefusal = (typeof LINK_REFUSAL)[keyof typeof LINK_REFUSAL]
@@ -76,7 +76,7 @@ const viewOf = (link: StoredLink): InvitationLink => ({
 
 /**
  * The invitation links (phase 27): made, listed, shown again to copy, cancelled, and read by their code. A link never ends and takes any
- * number of people, until it is cancelled. Its code is 256 random bits, kept sealed with the API's key to be shown again and as a digest to be
+ * number of people, until it is cancelled. A link for a bot is made by the bot's owner alone, whatever the permission of another admin. Its code is 256 random bits, kept sealed with the API's key to be shown again and as a digest to be
  * found; it opens nothing but becoming a reader. Who may make, show and cancel a link is the route's: `readers.manage`.
  */
 export class ReaderLinks {

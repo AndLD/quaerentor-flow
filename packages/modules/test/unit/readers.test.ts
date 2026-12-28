@@ -278,6 +278,15 @@ describe('the answer of the bot to a person by an invitation', () => {
     expect(answers[0]).toBe(readerReplyText('ended', 'fr', { contact: '', siteUrl: '' }))
   })
 
+  it('answers as an ended link when the link is erased between the reading and the writing', async () => {
+    const repository = {
+      linkByDigest: () => Promise.resolve(link()),
+      admit: () => Promise.reject(new Error('foreign key'))
+    } as unknown as ReaderRepository
+    const chat = new ReaderChat(repository, { contact: '', siteUrl: '' }, clock, log)
+    expect(await chat.invited(person, code)).toBe(readerReplyText('ended', 'fr', { contact: '', siteUrl: '' }))
+  })
+
   it('keeps a removed person out and says so in their language', async () => {
     const { chat } = chatOf(link(), ARRIVAL.Removed, 'de')
     expect(await chat.invited(person, code)).toContain('c@x.test')
@@ -424,6 +433,7 @@ describe("what the service's bot sets before it listens", () => {
       () => Promise.reject(new Error('refused'))
     )
     await polling.run(AbortSignal.abort())
+    await new Promise((resolve) => setImmediate(resolve))
     expect(warn).toHaveBeenCalledTimes(1)
   })
 })

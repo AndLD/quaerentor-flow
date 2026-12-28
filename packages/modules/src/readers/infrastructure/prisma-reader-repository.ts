@@ -189,7 +189,7 @@ export class PrismaReaderRepository implements ReaderRepository {
 
   async addLink({ botId, ...link }: NewLink): Promise<boolean> {
     if (botId !== undefined) {
-      const bot = await this.database.bot.count({ where: { id: botId, deletedAt: null } })
+      const bot = await this.database.bot.count({ where: { id: botId, userId: link.createdBy, deletedAt: null } })
       if (bot === 0) return false
     }
     try {

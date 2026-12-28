@@ -36,13 +36,21 @@ export class ReaderChat {
     if (link === null || link.cancelledAt !== undefined || link.botDeleted) {
       return this.text('ended', readerLanguageOf(person.phoneLanguage))
     }
-    const { outcome, reader } = await this.repository.admit({
-      person,
-      linkId: link.id,
-      ...(link.botId !== undefined && { botId: link.botId }),
-      language: link.language,
-      now: this.clock.now()
-    })
+    const admitted = await this.repository
+      .admit({
+        person,
+        linkId: link.id,
+        ...(link.botId !== undefined && { botId: link.botId }),
+        language: link.language,
+        now: this.clock.now()
+      })
+      .catch((error: unknown) => {
+        // The link or its bot was erased between the reading and the writing: the person is told what an erased link says
+        this.log.warn({ err: error }, 'a reader could not be admitted')
+        return null
+      })
+    if (admitted === null) return this.text('ended', readerLanguageOf(person.phoneLanguage))
+    const { outcome, reader } = admitted
     if (outcome === ARRIVAL.Removed) return this.text('removed', reader.language)
     this.log.info({ outcome }, 'a reader pressed Start by an invitation')
     return this.text('joined', reader.language)

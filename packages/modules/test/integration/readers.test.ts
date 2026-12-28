@@ -187,7 +187,7 @@ describe('the readers of a bot', () => {
   const made = async (input: { botId?: string; language?: ReaderLanguage } = {}): Promise<ShownLink> => {
     const result = await links.make({
       language: input.language ?? 'uk',
-      by: ADMIN,
+      by: input.botId === undefined ? ADMIN : OWNER,
       ...(input.botId && { botId: input.botId })
     })
     if (!result.ok) throw new Error(result.error)
@@ -288,7 +288,9 @@ describe('the readers of a bot', () => {
         deletedAt: now
       }
     })
-    expect((await links.make({ language: 'uk', by: ADMIN, botId: gone.id })).ok).toBe(false)
+    expect((await links.make({ language: 'uk', by: OWNER, botId: gone.id })).ok).toBe(false)
+    // Another admin makes no link for a bot that is not theirs
+    expect((await links.make({ language: 'uk', by: ADMIN, botId: BOT })).ok).toBe(false)
   })
 
   it('makes one reader of two presses at once', async () => {
@@ -464,6 +466,10 @@ describe('the readers of a bot', () => {
       () => Promise.resolve(),
       () => description.run()
     ).run(AbortSignal.abort())
+    // The description is set beside the listening, not before it
+    for (let waited = 0; telegram.described.length <= READER_LANGUAGES.length && waited < 100; waited += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    }
     expect(telegram.described.map((entry) => entry.language)).toEqual([...READER_LANGUAGES, undefined])
     expect(telegram.described.every((entry) => entry.text.length <= 512 && entry.text.includes('/privacy'))).toBe(true)
   })
