@@ -179,9 +179,9 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
     // With every reader's actions open, and a link made for a bot: the two buttons and their lines (27.3)
     at('admin', '/admin/readers', async (page, language) => {
       const readers = messages[language].AdminReaders
-      for (const manage of await page.getByRole('button', { name: new RegExp(`^${readers.manage}`) }).all()) {
-        await manage.click()
-      }
+      // A button that opens its row's actions is named by what it does, so the next one is the first that still has the name
+      const manage = page.getByRole('button', { name: new RegExp(`^${readers.manage}`) })
+      while ((await manage.count()) > 0) await manage.first().click()
       await page.getByRole('button', { name: readers.make }).first().click()
       await expect(page.getByTestId('reader-link-copy').first()).toBeVisible()
     })

@@ -25,11 +25,12 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     test('makes a link for a bot, copies its two addresses, and cancels it after a question', async ({ page }) => {
       await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
       await adminOf(page, language, ['readers.view', 'readers.manage'])
-      const bot = await makeBot(page, language, 'Reader news')
+      const name = `Reader news ${Math.random().toString(36).slice(2, 8)}`
+      const bot = await makeBot(page, language, name)
       await page.goto(`/${language}/admin/readers`)
       expect(await fitsDevice(page)).toBe(true)
 
-      await page.getByLabel(t.forLabel, { exact: true }).selectOption({ label: 'Reader news' })
+      await page.getByLabel(t.forLabel, { exact: true }).selectOption({ label: name })
       await expect(page.getByLabel(t.languageLabel)).toHaveValue(language)
       await page.getByRole('button', { name: t.make }).click()
       const made = page.getByRole('region', { name: t.madeTitle })
@@ -48,6 +49,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const code = telegram.searchParams.get('start') ?? ''
       expect(code).toMatch(HASH)
       await made.getByTestId('copy-site').click()
+      await expect(made.getByText(t.copied)).toBeVisible()
       const site = new URL(await copied(page))
       expect(site.pathname).toBe(`/${language}/invite/${code}`)
 
@@ -58,8 +60,9 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const list = JSON.stringify(listed)
       expect(list).not.toContain(code)
       expect(listed.links.some((link) => link.botId === bot)).toBe(true)
-      const row = page.getByRole('row').filter({ hasText: 'Reader news' }).first()
+      const row = page.getByRole('row').filter({ hasText: name })
       await row.getByTestId('copy-telegram').click()
+      await expect(row.getByText(t.copied)).toBeVisible()
       expect(await copied(page)).toBe(telegram.toString())
 
       // Cancel asks first; "Cancel" of the question changes nothing
@@ -110,7 +113,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       await page.getByRole('searchbox').fill(tag)
       await page.getByRole('button', { name: t.filter }).click()
-      await expect(page.getByRole('row')).toHaveCount(5)
+      await expect(page.getByRole('table', { name: t.table }).getByRole('row')).toHaveCount(5)
       await expectTable(page, t.table, [
         t.columns.reader,
         t.columns.language,
