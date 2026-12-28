@@ -151,11 +151,30 @@ describe('the sending of a post to the readers of a bot', () => {
     expect(held.rows.sending?.taken).toBe(false)
   })
 
-  it.each([
-    ['the service has no bot', (outlet: FakeDigestOutlet) => (outlet.token = ''), DIGEST_STOPPED.NoServiceBot],
-    ['an admin closed it', (outlet: FakeDigestOutlet) => (outlet.closed = true), DIGEST_STOPPED.Closed],
-    ['its topics are refused', (outlet: FakeDigestOutlet) => (outlet.topics = false), DIGEST_STOPPED.TopicRefused]
-  ])('sends nothing to a reader where the digest itself would not go: %s', async (_name, stop, reason) => {
+  const stops: [string, (outlet: FakeDigestOutlet) => void, string][] = [
+    [
+      'the service has no bot',
+      (outlet) => {
+        outlet.token = ''
+      },
+      DIGEST_STOPPED.NoServiceBot
+    ],
+    [
+      'an admin closed it',
+      (outlet) => {
+        outlet.closed = true
+      },
+      DIGEST_STOPPED.Closed
+    ],
+    [
+      'its topics are refused',
+      (outlet) => {
+        outlet.topics = false
+      },
+      DIGEST_STOPPED.TopicRefused
+    ]
+  ]
+  it.each(stops)('sends nothing to a reader where the digest itself would not go: %s', async (_name, stop, reason) => {
     const { sender, sent, outlet, rows } = setUp({ readers: ['11'] })
     stop(outlet)
 

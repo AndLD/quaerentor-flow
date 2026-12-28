@@ -71,9 +71,8 @@ describe('the destinations of a run by their modes (task 21.14)', () => {
       expect(ids(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Manual }, true))).toEqual(['digest'])
       expect(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Scheduled })).toEqual([])
       expect(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Test }, true)).toEqual([])
-      expect(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Preview }, true)).toEqual([
-        expect.objectContaining({ id: expect.any(String) })
-      ])
+      // A preview is shown, not sent: the digest that is off gets none, the test channel beside it does
+      expect(ids(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Preview }, true))).toEqual(['d0'])
       expect(
         destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.ChannelTest, destinationId: 'digest' }, true)
       ).toEqual([])
