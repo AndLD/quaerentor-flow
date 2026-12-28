@@ -6,6 +6,7 @@ import { type Reply, replyText } from '../domain/replies.js'
 import type { BotApi } from './bot-api.js'
 import type { ChatRepository } from './chat-repository.js'
 import type { ManagedBotListener } from './managed-bot-listener.js'
+import type { ReaderChats, WritingPerson } from './reader-chats.js'
 
 /** The runner's side of the joining (record 0013): what the service's bot does with a message of a private chat. */
 export class AnswerUpdates {
@@ -15,7 +16,8 @@ export class AnswerUpdates {
     private readonly clock: Clock,
     private readonly siteUrl: string,
     private readonly log: Logger,
-    private readonly managed: ManagedBotListener | null = null
+    private readonly managed: ManagedBotListener | null = null,
+    private readonly readers: ReaderChats | null = null
   ) {}
 
   async handle(said: Incoming): Promise<void> {
@@ -27,7 +29,40 @@ export class AnswerUpdates {
       await this.kept(said.chatId, said.bot, said.language)
       return
     }
-    await this.reply(said.chatId, await this.answer(said), said.language)
+    if (said.kind === 'stop') {
+      await this.stopped(said)
+      return
+    }
+    const text = this.readers === null ? null : await this.readerAnswer(this.readers, said)
+    if (text !== null) await this.send(said.chatId, text, { kind: said.kind })
+    else await this.reply(said.chatId, await this.answer(said), said.language)
+  }
+
+  /** `/stop`: the chat of an account is left, and so is a reader (both by the same leaving); the person is told of the one that was. */
+  private async stopped(said: Extract<Incoming, { kind: 'stop' }>): Promise<void> {
+    if (await this.repository.leaveOfTelegram(said.chatId)) {
+      await this.reply(said.chatId, 'stopped', said.language)
+      return
+    }
+    const text = (await this.readers?.wrote(personOf(said), 'stop')) ?? null
+    if (text !== null) await this.send(said.chatId, text, { kind: said.kind })
+    else await this.reply(said.chatId, 'notJoined', said.language)
+  }
+
+  /**
+   * What a reader is told, or null where the message is for the account's side: a Start with the code of an invitation is the reader's, and
+   * anything else is answered to a reader only where the chat is joined to no account (an account's chat keeps its own answers).
+   */
+  private async readerAnswer(
+    readers: ReaderChats,
+    said: Exclude<Incoming, { kind: 'blocked' | 'managed' | 'stop' }>
+  ): Promise<string | null> {
+    const person = personOf(said)
+    if (said.kind === 'start' && said.code !== undefined) {
+      return readers.isInvitation(said.code) ? readers.invited(person, said.code) : null
+    }
+    if ((await this.repository.chatOfTelegram(said.chatId)) !== null) return null
+    return readers.wrote(person, said.kind)
   }
 
   /** Keeps the bot's token where its owner is a user of the service; anyone else who made one by the service's link is not answered. */
@@ -37,11 +72,8 @@ export class AnswerUpdates {
     }
   }
 
-  private async answer(said: Exclude<Incoming, { kind: 'blocked' | 'managed' }>): Promise<Reply> {
+  private async answer(said: Exclude<Incoming, { kind: 'blocked' | 'managed' | 'stop' }>): Promise<Reply> {
     if (said.kind === 'other') return 'other'
-    if (said.kind === 'stop') {
-      return (await this.repository.leaveOfTelegram(said.chatId)) ? 'stopped' : 'notJoined'
-    }
     if (said.code === undefined) return 'other'
     const code = await this.repository.claimCode(digestOfCode(said.code), this.clock.now())
     if (code === null) return 'ended'
@@ -70,10 +102,24 @@ export class AnswerUpdates {
 
   /** A reply that cannot be sent changes nothing of what was done. */
   private async reply(chatId: string, reply: Reply, language: ReplyLanguage, bot?: string): Promise<void> {
+    await this.send(chatId, replyText(reply, language, this.siteUrl, bot), { reply })
+  }
+
+  private async send(chatId: string, text: string, what: object): Promise<void> {
     try {
-      await this.api.send(chatId, replyText(reply, language, this.siteUrl, bot))
+      await this.api.send(chatId, text)
     } catch (error) {
-      this.log.warn({ err: error, reply }, "the service's Telegram bot could not reply")
+      this.log.warn({ err: error, ...what }, "the service's Telegram bot could not reply")
     }
+  }
+}
+
+/** The person who wrote: their id, and the labels as Telegram tells them. */
+function personOf(said: Exclude<Incoming, { kind: 'blocked' | 'managed' }>): WritingPerson {
+  return {
+    telegramId: said.chatId,
+    ...(said.username !== undefined && { nickname: said.username }),
+    name: said.fullName ?? ('name' in said ? said.name : ''),
+    ...(said.phoneLanguage !== undefined && { phoneLanguage: said.phoneLanguage })
   }
 }

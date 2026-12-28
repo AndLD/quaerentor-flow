@@ -15,7 +15,7 @@ Left for later, not planned: invitations made by users for their own bots, and t
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
-| [27.1](./27.1.md) | Keep the readers and their invitation links, and let a person become a reader by Start in the service's Telegram bot, with an account or without | C3 | 5 | ⬜ |
+| [27.1](./27.1.md) | Keep the readers and their invitation links, and let a person become a reader by Start in the service's Telegram bot, with an account or without | C3 | 5 | ✅ |
 | [27.2](./27.2.md) | Send a bot's post to several private chats: written once, each reader's sending by itself, and only on the owner's own key | C3 | 5 | ⬜ |
 | [27.3](./27.3.md) | Give the admin area its page of readers: the list with its filters, the links to make, copy and cancel, and what an admin does with a reader | C2 | 5 | ⬜ |
 | [27.4](./27.4.md) | Show a bot's readers on its page of channels: the owner's own chat as one entry, readers added and removed, and a link for this bot | C2 | 3 | ⬜ |

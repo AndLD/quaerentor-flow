@@ -27,6 +27,9 @@ model Bot {
   runs           Run[]
   connection     ChannelConnection?
   gifts          BotGift[]
+  /// The readers of the bot and the invitations made for it (phase 27)
+  readers        ReaderBot[]
+  readerLinks    ReaderLink[]
   /// The tags of the newest version, each trimmed and in lower case, so that the bots library finds a bot by one (task 25.1); kept by the saves
   tagKeys        String[]           @default([]) @map("tag_keys")
   /// The language of the newest version's settings, kept by the saves, so that the bots library lists by it (task 25.3); none for a bot not saved since

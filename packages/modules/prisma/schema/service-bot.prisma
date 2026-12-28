@@ -25,3 +25,68 @@ model TelegramLinkCode {
 
   @@map("telegram_link_codes")
 }
+
+// The readers of a bot (phase 27, the amendment of record 0013): people with no account who get a bot's posts in their private chat with the service's bot.
+
+/// A Telegram account that pressed Start by an invitation. Telegram's numeric id is the key and the only way to find one: the nickname and the
+/// name are labels, read again whenever the person writes. It is the id of a private chat too, so a chat joined to an account (`telegram_chats`) and a
+/// reader meet by it, in either order, and no row of either copies the other.
+model TelegramReader {
+  telegramId    BigInt      @id @map("telegram_id")
+  nickname      String?
+  name          String
+  /// The language of what the service's bot says to the reader: one of the service's; an account's own language wins where the chat is joined to one
+  language      String
+  /// `language_code` of the person's Telegram: kept, and nothing goes by it
+  phoneLanguage String?     @map("phone_language")
+  /// active, stopped (by the person: a block, or the chat left) or removed (by an admin)
+  state         String
+  stateAt       DateTime    @map("state_at") @db.Timestamptz(3)
+  /// A removed person who pressed Start again, which the admins see
+  wantsBack     Boolean     @default(false) @map("wants_back")
+  joinedAt      DateTime    @map("joined_at") @db.Timestamptz(3)
+  /// The link they came by; none once it was deleted with its bot
+  linkId        String?     @map("link_id") @db.Uuid
+  link          ReaderLink? @relation(fields: [linkId], references: [id], onDelete: SetNull)
+  bots          ReaderBot[]
+
+  @@index([linkId])
+  @@map("telegram_readers")
+}
+
+/// A bot whose posts a reader gets.
+model ReaderBot {
+  telegramId BigInt         @map("telegram_id")
+  reader     TelegramReader @relation(fields: [telegramId], references: [telegramId], onDelete: Cascade)
+  botId      String         @map("bot_id") @db.Uuid
+  bot        Bot            @relation(fields: [botId], references: [id], onDelete: Cascade)
+  addedAt    DateTime       @map("added_at") @db.Timestamptz(3)
+
+  @@id([telegramId, botId])
+  @@index([botId])
+  @@map("reader_bots")
+}
+
+/// An invitation link: it never ends and takes any number of people, until an admin cancels it. Its code opens nothing but becoming a reader.
+model ReaderLink {
+  id          String           @id @db.Uuid
+  /// The digest of the code, which is how Start finds the link
+  digest      String           @unique
+  /// The code, sealed with the API's key and bound to this row, so that an admin can copy the link again
+  sealedCode  String           @map("sealed_code")
+  /// The bot whose posts come at once after Start; none for a link of the service
+  botId       String?          @map("bot_id") @db.Uuid
+  bot         Bot?             @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// The language of the reader's messages
+  language    String
+  /// The admin who made it; none once their account is erased
+  createdBy   String?          @map("created_by") @db.Uuid
+  creator     User?            @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  createdAt   DateTime         @map("created_at") @db.Timestamptz(3)
+  cancelledAt DateTime?        @map("cancelled_at") @db.Timestamptz(3)
+  readers     TelegramReader[]
+
+  @@index([botId])
+  @@index([createdBy])
+  @@map("reader_links")
+}

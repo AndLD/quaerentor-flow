@@ -112,11 +112,13 @@ describe("the long polling of the service's bot", () => {
     await expect(idle.onApplicationShutdown()).resolves.toBeUndefined()
   })
 
-  it('is wired where the runner has the token and polls, and the API with the public name alone', () => {
+  it('is wired where the runner has the token and polls, and the API with the public name alone', async () => {
     const polls = factoryOf(ServiceBotRunnerModule, UPDATES)
-    const settings = { apiUrl: 'http://localhost:9', token: 't', polls: true, siteUrl: '' }
+    const settings = { apiUrl: 'http://localhost:9', token: 't', polls: true, siteUrl: '', contact: '' }
 
     expect(polls({}, settings, clock, log)).toBeInstanceOf(PollUpdates)
+    // The description is set as the polling starts (its failure here, with no Telegram, is only logged)
+    await (polls({}, settings, clock, log) as PollUpdates).run(AbortSignal.abort())
     expect(polls({}, { ...settings, polls: false }, clock, log)).toBeNull()
     expect(polls({}, { ...settings, token: '' }, clock, log)).toBeNull()
     expect(factoryOf(ServiceBotModule, TELEGRAM_CHATS)({}, 'bot_name', clock)).toBeInstanceOf(TelegramChats)

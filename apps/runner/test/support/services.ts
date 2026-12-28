@@ -18,6 +18,6 @@ export const testServices = (overrides: Partial<RunnerServices> = {}): RunnerSer
   tavilyApiUrl: 'http://localhost:9',
   gemini: { apiUrl: 'http://localhost:9', model: 'test-model', fallbackModel: undefined },
   telegramApiUrl: 'http://localhost:9',
-  serviceBot: { apiUrl: 'http://localhost:9', token: '', polls: false, siteUrl: '' },
+  serviceBot: { apiUrl: 'http://localhost:9', token: '', polls: false, siteUrl: '', contact: '' },
   ...overrides
 })
