@@ -9,6 +9,7 @@ import type { Email, EmailSender } from '@quaerentor/kernel'
 import { settingsUnchangedSince } from '../../src/bot-versions/index.js'
 import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
 import { PrismaRequestSecretRepository } from '../../src/bots/infrastructure/prisma-request-secret-repository.js'
+import { PrismaDataExportReader } from '../../src/account-data/infrastructure/prisma-data-export-reader.js'
 import { PrismaErasureStore } from '../../src/account-data/infrastructure/prisma-erasure-store.js'
 import { GUEST_ACCESS } from '../../src/bot-access/index.js'
 import { BotHandover, HANDOVER_REFUSAL } from '../../src/bot-invitations/application/bot-handover.js'
@@ -658,6 +659,143 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       expect(answers.filter((answer) => answer !== null)).toHaveLength(1)
       expect(await database.botHandover.count()).toBe(1)
       expect(await database.botVersion.count({ where: { botId: BOT } })).toBe(2)
+    })
+  })
+
+  describe('the private sources of the former owner', () => {
+    const entry = (extra: Record<string, unknown>) => ({
+      id: randomUUID(),
+      kind: 'feed',
+      name: 'A feed',
+      visibility: 'private',
+      addedBy: ANN,
+      createdAt: START,
+      updatedAt: START,
+      ...extra
+    })
+
+    it('are copied with an outlet’s own private feed, once for a source that two bots of the owner use, and the new owner’s own copy is used when there is one', async () => {
+      const feed = entry({ address: 'https://private.example.com/feed', tags: { country: 'UA' } })
+      const outlet = entry({ kind: 'outlet', address: 'private.example.com', feedId: feed.id })
+      const same = entry({ address: 'https://same.example.com/feed', addedBy: ANN })
+      const theirs = entry({ address: 'https://same.example.com/feed', addedBy: BEA })
+      const publicFeed = { ...entry({ address: 'https://public.example.com/feed', visibility: 'approved' }) }
+      const withPublicFeed = entry({ kind: 'outlet', address: 'public.example.com', feedId: publicFeed.id })
+      for (const data of [feed, outlet, same, theirs, publicFeed, withPublicFeed]) {
+        await database.libraryEntry.create({ data: data as never })
+      }
+      for (const entryId of [feed.id, outlet.id, same.id, withPublicFeed.id]) {
+        await database.libraryUse.create({ data: { entryId, botId: BOT, private: true, createdAt: START } })
+      }
+
+      await service.accept(BEA, await offer('bea@example.com'))
+
+      const uses = await database.libraryUse.findMany({ where: { botId: BOT }, include: { entry: true } })
+      expect(uses).toHaveLength(4)
+      expect(uses.every(({ entry: used }) => used.addedBy === BEA || used.id === publicFeed.id)).toBe(true)
+      expect(uses.find(({ entryId }) => entryId === theirs.id)).toBeDefined()
+      const copiedOutlet = uses.find(
+        ({ entry: used }) => used.kind === 'outlet' && used.address === 'private.example.com'
+      )
+      const copiedFeed = await database.libraryEntry.findUniqueOrThrow({
+        where: { id: copiedOutlet?.entry.feedId ?? '' }
+      })
+      expect(copiedFeed).toMatchObject({ addedBy: BEA, address: 'https://private.example.com/feed' })
+      // The public feed of an outlet is not the former owner's to move
+      expect(uses.find(({ entry: used }) => used.address === 'public.example.com')?.entry.feedId).toBe(publicFeed.id)
+      // The former owner's own entries stay theirs
+      expect(await database.libraryEntry.count({ where: { id: { in: [feed.id, outlet.id] }, addedBy: ANN } })).toBe(2)
+    })
+
+    it('are copied once for a source that two uses name', async () => {
+      const shared = entry({ address: 'https://shared.example.com/feed' })
+      const outletOfShared = entry({ kind: 'outlet', address: 'shared.example.com', feedId: shared.id })
+      for (const data of [shared, outletOfShared]) await database.libraryEntry.create({ data: data as never })
+      for (const entryId of [shared.id, outletOfShared.id]) {
+        await database.libraryUse.create({ data: { entryId, botId: BOT, private: true, createdAt: START } })
+      }
+
+      await service.accept(BEA, await offer('bea@example.com'))
+
+      expect(await database.libraryEntry.count({ where: { addedBy: BEA } })).toBe(2)
+    })
+  })
+
+  describe('the edges of the store', () => {
+    it('ends an offer that is not there, or is not one of the bot itself, and reads settings that cannot be read as having none', async () => {
+      const store = new PrismaHandoverStore(database)
+      const request = (invitationId: string) => ({
+        invitationId,
+        newOwnerId: BEA,
+        at: START,
+        recordId: randomUUID(),
+        limits: limit as never
+      })
+      const guest = await service.invite(owner, BOT, { email: 'cal@example.com', access: 'viewer' })
+      expect((await store.handOver(request(randomUUID()))).kind).toBe('ended')
+      expect((await store.handOver(request(typeof guest === 'string' ? '' : guest.id))).kind).toBe('ended')
+
+      // An offer with nothing said of what the owner stays as, and settings that are an empty document: no digest, no topic, no access kept
+      await database.botVersion.update({
+        where: { botId_version: { botId: BOT, version: 1 } },
+        data: { configuration: {} }
+      })
+      const id = randomUUID()
+      await database.botInvitation.create({
+        data: {
+          id,
+          botId: BOT,
+          invitedBy: ANN,
+          email: 'bea@example.com',
+          access: 'owner',
+          createdAt: START,
+          expiresAt: new Date(START.getTime() + 86_400_000)
+        }
+      })
+
+      expect((await store.handOver(request(id))).kind).toBe('done')
+      expect(await database.botHandover.findMany()).toMatchObject([{ keeps: 'none' }])
+      expect((await database.bot.findUniqueOrThrow({ where: { id: BOT } })).version).toBe(1)
+
+      // A bot that has no version row at all has none of its settings to fit
+      await database.botVersion.deleteMany({ where: { botId: BOT } })
+      await database.bot.update({ where: { id: BOT }, data: { userId: ANN } })
+      const again = randomUUID()
+      await database.botInvitation.create({
+        data: {
+          id: again,
+          botId: BOT,
+          invitedBy: ANN,
+          email: 'bea@example.com',
+          access: 'owner',
+          keeps: 'viewer',
+          createdAt: START,
+          expiresAt: new Date(START.getTime() + 86_400_000)
+        }
+      })
+      expect((await store.handOver(request(again))).kind).toBe('done')
+    })
+  })
+
+  describe('the export of the handover', () => {
+    it('names the bot, the time, the role of the person and what the former owner stayed as, and no address', async () => {
+      await service.accept(BEA, await offer('bea@example.com', 'viewer'))
+      const reader = new PrismaDataExportReader(database)
+
+      const former = await reader.read(ANN, START)
+      const taker = await reader.read(BEA, START)
+
+      expect(former.botHandovers).toEqual([
+        { botId: BOT, at: START.toISOString(), role: 'former_owner', formerOwnerStayedAs: 'viewer' }
+      ])
+      expect(taker.botHandovers).toEqual([
+        { botId: BOT, at: START.toISOString(), role: 'new_owner', formerOwnerStayedAs: 'viewer' }
+      ])
+      expect(JSON.stringify(former.botHandovers)).not.toContain('@')
+      await database.botHandover.updateMany({ data: { keeps: 'something' } })
+      expect((await reader.read(ANN, START)).botHandovers?.[0]?.formerOwnerStayedAs).toBe('none')
+      await database.botHandover.deleteMany()
+      expect((await reader.read(ANN, START)).botHandovers).toBeUndefined()
     })
   })
 

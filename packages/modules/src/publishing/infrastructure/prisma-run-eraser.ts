@@ -130,13 +130,14 @@ export class PrismaRunEraser implements RunEraser {
   }
 
   private async eraseIn(transaction: Transaction, runId: string, minKeptRuns: number): Promise<EraseOutcome> {
-    const run = await transaction.run.findUnique({ where: { id: runId }, select: { botId: true } })
-    if (run === null) return { refused: 'not-found' }
-    const { botId } = run
     // The bot's user now, who may not be the one the run was counted to: the bot was handed over since (task 22.6)
-    const owner = await transaction.bot.findUnique({ where: { id: botId }, select: { userId: true } })
-    if (owner === null) return { refused: 'not-found' }
-    const { userId } = owner
+    const run = await transaction.run.findUnique({
+      where: { id: runId },
+      select: { botId: true, bot: { select: { userId: true } } }
+    })
+    if (run === null) return { refused: 'not-found' }
+    const { botId, bot } = run
+    const { userId } = bot
     // Record 0002, rule 1: the user's row, then the bot's, as a start of a run takes them, so that none starts in between
     await transaction.$queryRaw`select id from users where id = ${userId}::uuid for update`
     await transaction.$queryRaw`select id from bots where id = ${botId}::uuid for update`

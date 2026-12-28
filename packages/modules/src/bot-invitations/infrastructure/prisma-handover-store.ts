@@ -19,7 +19,7 @@ import {
   type HandoverRequest,
   type HandoverStore
 } from '../application/handover-store.js'
-import { keepsOf } from '../application/invitation-store.js'
+import { handoverKeepsOf } from '../application/invitation-store.js'
 
 const UNFINISHED: RunState[] = Object.values(RUN_STATE).filter((state) => !FINISHED_RUN_STATES.includes(state))
 
@@ -55,12 +55,14 @@ export class PrismaHandoverStore implements HandoverStore {
 
   private async handOverIn(transaction: Transaction, request: HandoverRequest): Promise<HandoverOutcome> {
     const { invitationId, newOwnerId, at } = request
-    const offer = await transaction.botInvitation.findUnique({
-      where: { id: invitationId },
-      select: { botId: true, invitedBy: true, access: true, keeps: true }
-    })
+    // The offer's row is held, so that nothing ends it between the read and the end below
+    const [offer] = await transaction.$queryRaw<
+      { bot_id: string; invited_by: string; access: string; keeps: string | null }[]
+    >`
+      select bot_id, invited_by, access, keeps from bot_invitations where id = ${invitationId}::uuid for update`
     if (offer?.access !== BOT_ACCESS.Owner) return { kind: HANDOVER.Ended }
-    const { botId, invitedBy: formerOwnerId } = offer
+    const botId = offer.bot_id
+    const formerOwnerId = offer.invited_by
     // The people of a bot are counted under this lock, which the accepting of a guest's invitation takes too
     await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-room:${botId}`}))`
     // The users' rows in the order of their ids, then the bot's
@@ -84,9 +86,7 @@ export class PrismaHandoverStore implements HandoverStore {
     const owned = await transaction.bot.count({ where: { userId: newOwnerId, deletedAt: null } })
     if (exceeds(owned + 1, request.limits.bots)) passed.unshift(LIMIT.Bots)
     if (passed.length > 0) return { kind: HANDOVER.DoesNotFit, limits: passed }
-    if ((await transaction.botInvitation.deleteMany({ where: { id: invitationId } })).count !== 1) {
-      return { kind: HANDOVER.Ended }
-    }
+    await transaction.botInvitation.delete({ where: { id: invitationId } })
 
     // No secret changes hands: the tokens of the channels, the keys of the data requests with the origins they were given for, and the bot's own keys
     await transaction.botSecret.deleteMany({ where: { botId } })
@@ -148,7 +148,7 @@ export class PrismaHandoverStore implements HandoverStore {
     await transaction.botInvitation.deleteMany({ where: { botId } })
     // The new owner is no guest of their own bot; the former owner may stay as one, the newest of the guests and so the first to rest
     await transaction.botGuest.deleteMany({ where: { botId, userId: newOwnerId } })
-    const keeps = keepsOf(offer.keeps) ?? 'none'
+    const keeps = handoverKeepsOf(offer.keeps)
     if (keeps !== 'none') {
       await transaction.botGuest.create({
         data: { botId, userId: formerOwnerId, access: keeps, grantedBy: newOwnerId, createdAt: at, updatedAt: at }

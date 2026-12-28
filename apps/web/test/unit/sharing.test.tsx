@@ -517,6 +517,100 @@ describe('the window where the owner shares a bot (task 22.4)', () => {
     })
   })
 
+  it('says why an invitation’s link or its taking back was refused, and shows nothing more', async () => {
+    stubApi({
+      ...read(false),
+      [`GET /api/bots/${BOT_ID}/invitations/${INVITATION}/link`]: () => refusal('not_found', 404),
+      [`DELETE /api/bots/${BOT_ID}/invitations/${INVITATION}`]: () => refusal('not_found', 404)
+    })
+    await open()
+
+    fireEvent.click(screen.getByTestId('show-link'))
+    expect(await screen.findAllByRole('alert')).not.toHaveLength(0)
+    expect(screen.queryByTestId('invitation-link')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Take back the invitation/u }))
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
+    })
+    expect(screen.getByTestId('invitations')).toBeInTheDocument()
+  })
+
+  it('says that the network failed when the link or the taking back of an invitation got no answer', async () => {
+    const down = (): Response => {
+      throw new Error('The network is down')
+    }
+    stubApi({
+      ...read(false),
+      [`GET /api/bots/${BOT_ID}/invitations/${INVITATION}/link`]: down,
+      [`DELETE /api/bots/${BOT_ID}/invitations/${INVITATION}`]: down
+    })
+    await open()
+
+    fireEvent.click(screen.getByTestId('show-link'))
+    expect(await screen.findByText(messages.en.Errors.network)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Take back the invitation/u }))
+
+    expect(await screen.findByText(messages.en.Errors.network)).toBeInTheDocument()
+  })
+
+  it('says that no invitation waits for an answer when none does', async () => {
+    stubApi({
+      ...read(false),
+      [`GET /api/bots/${BOT_ID}/invitations`]: () => json({ emailGoesOut: false, invitations: [] })
+    })
+    await open()
+
+    expect(screen.getByText(text.window.waiting.none)).toBeInTheDocument()
+  })
+
+  it('asks for an address before it offers the bot, and sends nothing without one', async () => {
+    const asked = stubApi(read(false))
+    await open()
+
+    fireEvent.click(screen.getByRole('button', { name: text.window.handover.send }))
+
+    expect(await screen.findByText(text.window.handover.emailError)).toBeInTheDocument()
+    expect(asked.some(({ method }) => method === 'POST')).toBe(false)
+  })
+
+  it('says that an email goes to the address of an offer where emails go out, and shows the refusal of the API by its reason', async () => {
+    let refuse = true
+    stubApi({
+      ...read(true),
+      [`POST /api/bots/${BOT_ID}/handover`]: () =>
+        refuse
+          ? refusal('invitation_limit', 429)
+          : json(
+              {
+                invitation: {
+                  id: INVITATION,
+                  email: 'new@example.org',
+                  access: 'owner',
+                  keeps: 'none',
+                  createdAt: '2026-12-27T10:00:00.000Z',
+                  expiresAt: '2027-01-10T10:00:00.000Z'
+                },
+                link: LINK,
+                emailGoesOut: true
+              },
+              201
+            )
+    })
+    await open()
+    const handover = text.window.handover
+    fireEvent.change(screen.getAllByLabelText(handover.email)[0] as HTMLElement, {
+      target: { value: 'new@example.org' }
+    })
+    fireEvent.click(screen.getByRole('button', { name: handover.send }))
+    expect(await screen.findByText(messages.en.Errors.invitationLimit)).toBeInTheDocument()
+
+    refuse = false
+    fireEvent.click(screen.getByRole('button', { name: handover.send }))
+
+    expect(await screen.findByTestId('handover-made')).toHaveTextContent('An email with the link goes to that address')
+  })
+
   it('says that an email goes out where one does, and shows an offer that waits with what the owner stays as', async () => {
     stubApi({
       [`GET /api/bots/${BOT_ID}/guests`]: () => json({ guests: [] }),
@@ -539,6 +633,14 @@ describe('the window where the owner shares a bot (task 22.4)', () => {
               access: 'owner',
               createdAt: '2026-12-27T10:00:00.000Z',
               expiresAt: '2027-01-10T10:00:00.000Z'
+            },
+            {
+              id: '00000000-0000-4000-8000-0000000000e1',
+              email: 'eve@example.com',
+              access: 'owner',
+              keeps: 'editor',
+              createdAt: '2026-12-27T10:00:00.000Z',
+              expiresAt: '2027-01-10T10:00:00.000Z'
             }
           ]
         })
@@ -553,6 +655,7 @@ describe('the window where the owner shares a bot (task 22.4)', () => {
     const lines = within(screen.getByTestId('invitations')).getAllByRole('listitem')
     expect(lines[0]).toHaveTextContent('cal@example.com, to take the bot over. Afterwards: you stay as a viewer.')
     expect(lines[1]).toHaveTextContent('dan@example.com, to take the bot over. Afterwards: you have no access.')
+    expect(lines[2]).toHaveTextContent('eve@example.com, to take the bot over. Afterwards: you stay as an editor.')
   })
 
   it('changes and ends an access, and copies and takes back an invitation', async () => {

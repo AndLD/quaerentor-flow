@@ -6,6 +6,9 @@ import type { Clock, EmailSender, JobQueue, Logger, Notifier } from '@quaerentor
 import { BotInvitations, INVITE_REFUSAL, OPENING } from '../../src/bot-invitations/application/bot-invitations.js'
 import { InvitationMails } from '../../src/bot-invitations/application/invitation-mails.js'
 import { InvitationUpkeep } from '../../src/bot-invitations/application/invitation-upkeep.js'
+import { BOT_HANDOVER, BotHandover } from '../../src/bot-invitations/application/bot-handover.js'
+import { INVITATION_WORDS } from '../../src/bot-invitations/application/invitation-words.js'
+import { handoverKeepsOf, invitationAccessOf, keepsOf } from '../../src/bot-invitations/application/invitation-store.js'
 import { BotInvitationsModule, BotInvitationsRunnerModule } from '../../src/bot-invitations/bot-invitations.module.js'
 import { INVITATION_UPKEEP } from '../../src/bot-invitations/application/invitation-upkeep.js'
 import { BOT_INVITATIONS } from '../../src/bot-invitations/application/bot-invitations.js'
@@ -401,7 +404,9 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
 
     const links = factory(INVITATION_LINKS)({ cipher: new FakeCipher() }, 'https://flow.test')
     expect(links).toBeInstanceOf(InvitationLinks)
-    const invitations = factory(BOT_INVITATIONS)({}, {}, {}, links, notifier, queue, clock, sender, silent)
+    const handover = factory(BOT_HANDOVER)({}, {}, {}, {}, notifier, clock, silent)
+    expect(handover).toBeInstanceOf(BotHandover)
+    const invitations = factory(BOT_INVITATIONS)({}, {}, {}, links, notifier, queue, clock, sender, silent, handover)
     expect(invitations).toBeInstanceOf(BotInvitations)
     // The service asks the sender at each call whether it sends emails
     expect((invitations as BotInvitations).emailGoesOut()).toBe(true)
@@ -410,5 +415,33 @@ describe('the jobs and the module of the invitations (task 22.3)', () => {
       ({ provide }) => provide === INVITATION_UPKEEP
     )
     expect(runner?.useFactory?.({}, clock, {}, notifier, silent)).toBeInstanceOf(InvitationUpkeep)
+  })
+})
+
+describe('what an offer of a bot says, in every language (task 22.6)', () => {
+  it('names the owner, the bot and that no token goes with it, in each language of the emails', () => {
+    for (const language of Object.keys(INVITATION_WORDS) as (keyof typeof INVITATION_WORDS)[]) {
+      const words = INVITATION_WORDS[language]
+
+      expect(words.hands('Ann', 'News')).toContain('Ann')
+      expect(words.hands('Ann', 'News')).toContain('News')
+      expect(words.handsTitle).not.toBe('')
+      expect(words.handsKeeps).not.toBe('')
+      expect(words.invites('Ann', 'News', 'viewer')).not.toBe(words.invites('Ann', 'News', 'editor'))
+    }
+  })
+
+  it('reads what an offer stores of what the owner stays as: a word that is none of the three is no access', () => {
+    expect(['editor', 'viewer', 'none', 'else', null].map((stored) => keepsOf(stored))).toEqual([
+      'editor',
+      'viewer',
+      'none',
+      'none',
+      null
+    ])
+    expect(handoverKeepsOf(null)).toBe('none')
+    expect(invitationAccessOf('owner')).toBe('owner')
+    expect(invitationAccessOf('editor')).toBe('editor')
+    expect(invitationAccessOf('anything')).toBe('viewer')
   })
 })

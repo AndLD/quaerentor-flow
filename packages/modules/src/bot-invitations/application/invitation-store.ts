@@ -8,9 +8,13 @@ export type InvitationAccess = GuestAccess | typeof BOT_ACCESS.Owner
 export const invitationAccessOf = (stored: string): InvitationAccess =>
   stored === BOT_ACCESS.Owner ? BOT_ACCESS.Owner : guestAccessOf(stored)
 
-/** What the owner stays as after a handover, as it is stored; none for anything that is not one of the three (the lesser). */
+/** What the owner stays as after a handover, as it is stored: anything that is none of the three is the least, no access. */
+export const handoverKeepsOf = (stored: string | null): HandoverKeeps =>
+  stored === 'editor' || stored === 'viewer' ? stored : 'none'
+
+/** What an invitation says the owner stays as: none for an invitation to a guest, which says nothing of it. */
 export const keepsOf = (stored: string | null): HandoverKeeps | null =>
-  stored === 'editor' || stored === 'viewer' || stored === 'none' ? stored : stored === null ? null : 'none'
+  stored === null ? null : handoverKeepsOf(stored)
 
 /** An invitation as it is kept: the address in lower case, and the clock, which stops while the invited account waits for an admin. */
 export interface StoredInvitation {
