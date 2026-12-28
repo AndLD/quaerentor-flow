@@ -3697,3 +3697,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **The release:** `0.2.12` was recommended; the owner chose `0.2.13` "for now", and may take it back into `0.2.12`
 - **The flow:** step 10l (I-234, 3 SP) and the cut 10m, each at the owner's word, before the acceptance, which now covers `0.2.0` to `0.2.13`; the map gets two rows (55 and 56), and step 12 is row 57 · **Decided by:** owner (the feature and its release), orchestrator (its place in the flow)
 - **Not started:** the build of `0.2.12` goes on, and stops after its release
+
+### 2026-12-29 00:01 — decision D2: I-235, I-236 and I-237 join `0.2.13` (step 10l)
+- **Asked by the owner:** another intro video for a phone than for a computer, in each language; the test runs of a user with a key on that key, with the test mode kept in sight; the bots from a sentence that are left, shown before they run out
+- **Choice:** three issues (3, 5 and 2 SP); step 10l has 13 SP, all four in row 55. Its stop leaves the table, since a step with one stands alone in its row: that it starts only at the owner's word is in the releases file and the handoff, as it was for `0.2.12`. For I-236 the owner asked whether the test mode bears it: it does, as what a test run is and whose key it spends are two questions, and only the second changes
+- **Chosen for the owner to correct:** a phone with no video of its own shows the computer's, and the other way round; tests on an own key count among the runs of the plan, as previews do; the line of I-237 stands only while more bots than proposals are left · **Decided by:** owner (the features and their release), orchestrator (the rest)
