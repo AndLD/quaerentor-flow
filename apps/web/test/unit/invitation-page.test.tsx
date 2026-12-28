@@ -34,7 +34,7 @@ describe('the address of the page of an invitation (task 27.5)', () => {
     expect(invitePathOf('uk', CODE)).toBe(`/uk${INVITE_PATH}/${CODE}`)
   })
 
-  it.each(['/uk', '/uk/invitations/x', '/invite/x', '/xx/invite/x', '/uk/app/invite/x', '/en/plans'])(
+  it.each(['', '/uk', '/uk/invitations/x', '/invite/x', '/xx/invite/x', '/uk/app/invite/x', '/en/plans'])(
     'is not %s',
     (path) => {
       expect(isInvitePath(path)).toBe(false)
@@ -119,6 +119,14 @@ describe('the opening of Telegram by itself', () => {
     expect(mockAssign).toHaveBeenCalledTimes(1)
   })
 
+  it('leaves by the browser’s own way unless told another: it asks for the address of Telegram', () => {
+    const complaint = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    renderIn('en', <InvitationOpener telegramUrl={TELEGRAM} />)
+    // The page of a test cannot leave: its navigation is "not implemented", which says that it was asked for
+    expect(String(complaint.mock.calls[0]?.[0])).toContain('navigation')
+    complaint.mockRestore()
+  })
+
   it('opens another link, in the same tab, once more', () => {
     renderIn('en', <InvitationOpener telegramUrl={TELEGRAM} go={mockAssign} />)
     renderIn('en', <InvitationOpener telegramUrl={`${TELEGRAM}b`} go={mockAssign} />)
@@ -157,6 +165,10 @@ describe('what the page does with a code', () => {
     expect((page.props as { botName: string }).botName).toBe('Energy')
     expect(asked[0]?.body).toEqual({ code: CODE })
     expect(asked[0]?.path).not.toContain(CODE)
+  })
+
+  it('is not found at an address of a language that the website does not have', async () => {
+    await expect(open(200, link, 'xx')).rejects.toThrow('not found')
   })
 
   it('goes to the link’s language where the address has another, so that the page is in it', async () => {
