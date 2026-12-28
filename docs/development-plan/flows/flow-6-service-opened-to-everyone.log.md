@@ -3655,3 +3655,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 27.1
 - **Executor:** session · **Worker:** `local_05c7bac4-6154-46a1-beaf-f9cea94893a3` (f6-r51-27-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 51
+
+### 2026-12-28 21:28 — decision D0: the first scheduled runs on `0.2.11` are looked at
+- **How:** by selects and the logs of both servers alone; nothing was changed
+- **The service:** 20:07, 21:09 and 21:16 are published, each delivery `delivered` with no error. **16:00 did not run:** its bot (`21c50a65`) has been paused with the reason `no_chat` since 07:51, as its only destination is a private chat that is no longer joined; its owner got the notice. The pause is the rule of the digest and no fault of the release; what ended the joining was not looked for
+- **`0.1.1`:** 19:00 finished and published, no channel failed; two warnings (Tavily's 432, as since 2026-12-21, and a corrected answer)
+- **The logs since the release:** the API and the web have no warning, no error and no 5xx; the runner has one warning, Google News answered 429 to one source at 20:07. All containers are healthy, up since the release
+- **The alarms:** the five of before go on, and two are new. One is the source of that 429. The other is `jobs-piling-up` of 20:15: the failed jobs of the queues, kept for 30 days, reached the threshold of 10. **Which jobs failed is not known:** neither the database nor a log names them, and the queues were not read, since this look goes by selects and logs only. The page of the queues in the admin area shows each with its reason
+- **Seen on the way:** a job that fails on every try leaves no line in the runner's log, so an alarm of the failed jobs cannot be explained from the logs
