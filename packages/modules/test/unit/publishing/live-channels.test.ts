@@ -5,14 +5,14 @@ import { ownerConfiguration } from '../../support/owner-configuration.js'
 const [main] = ownerConfiguration.destinations
 if (main === undefined) throw new Error('the configuration has a destination')
 const run = { id: 'run', userId: 'owner', botId: 'bot' }
-const digest = (mode: 'live' | 'test' | 'off') => ({
+const digest = (mode: 'live' | 'test' | 'off'): typeof main => ({
   ...main,
   id: 'digest',
   network: NETWORK.Digest,
   channel: DIGEST_CHANNEL,
   mode
 })
-const asked = (destinations: ReturnType<typeof digest>[], readers: string[]): Promise<boolean> =>
+const asked = (destinations: (typeof main)[], readers: string[]): Promise<boolean> =>
   anyLiveChannel(
     { newestOf: () => Promise.resolve({ version: 1, configuration: { ...ownerConfiguration, destinations } }) },
     { postsOf: () => Promise.resolve([{ destinationId: 'digest' }] as never) },
