@@ -3634,3 +3634,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Waits for the owner:** step 12 (the acceptance: 21.17, 16.9); the look of I-224 in their own Chrome; point 4 of the review of I-218
 - **Usage:** this run began at 5-hour 21% and weekly 77% of account 2 (plan Pro), passed the reset of the week, and ended at 18% and 20%
 - **Next step:** the look at the first scheduled runs on `0.2.11` after 21:16 on 2026-12-28; then the owner's acceptance, and after it "Run flow 3"
+
+### 2026-12-28 18:59 — decision D2: `0.2.12` is added, the readers of a bot
+- **Asked by the owner:** a release `0.2.12` in this flow for people from outside who get the posts of an admin's bots from the service's Telegram bot, by a link and Start; settled with them in three rounds ([the phase's log](../phases/phase-27-readers-of-a-bot/log.md))
+- **The flow:** step 10j (27.1 to 27.6, 22 SP) and the cut 10k, before the acceptance, which now covers `0.2.0` to `0.2.12`; the map gets four rows. The owner will add smaller features and fixes, and says when it starts
+- **Beside it:** 18.8, one address of support, in `0.3.0` (flow 3, step 5)

@@ -111,3 +111,8 @@ More languages of the website and of the posts beyond Ukrainian, English, Russia
 ## A public status page
 
 A public page of the service's health and incidents, for the users; the incidents stay on the admin page until then (the owner, 2026-12-11).
+
+## Readers invited by users
+
+A user invites [readers](./readers.md) to their own bots, within a limit of their plan and on their own keys. A reader then knows no admin, so the first message of
+the service's Telegram bot has one button to stop, and leads to the [address of support](./support.md#the-address-of-support) (the owner, 2026-12-28; admins alone invite in the first version).

@@ -53,6 +53,10 @@
     ["22.4", "22.5", "I-231"],
     ["22.6", "I-232", "I-233"],
     ["10i"],
+    ["27.1"],
+    ["27.2", "27.3", "27.5"],
+    ["27.4", "27.6"],
+    ["10k"],
     ["12"]
   ],
   "areas": {
@@ -217,6 +221,11 @@
     "I-231": ["modules: accounts by email"],
     "I-232": ["web: privacy policy"],
     "I-233": ["modules: access of a manager", "web: access of a manager"],
-    "22.6": ["modules: handover of a bot", "web: handover of a bot"]
+    "22.6": ["modules: handover of a bot", "web: handover of a bot"],
+    "27.2": ["modules: sending of digests"],
+    "27.3": ["modules: admin readers", "web: admin readers"],
+    "27.4": ["web: channels of a bot", "modules: readers of a bot"],
+    "27.5": ["web: page of an invitation"],
+    "27.6": ["web: privacy policy", "modules: export of the data"]
   }
 }

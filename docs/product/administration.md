@@ -35,6 +35,8 @@ replaces; the admins' private chat in Telegram stays for the service's alarms ([
 | | `users.security` | sign a user out everywhere, reset their multi-factor sign-in |
 | | `users.limits` | a user's limits, the limits of data requests included, the presets of limits, the closing of the test mode for a user, and the choice of [whose keys a user's bots work on](#the-keys-of-a-users-bots) |
 | | `users.deletion` | the pending deletions: erase now, cancel |
+| Readers | `readers.view` | the [readers](./readers.md) of the bots and the invitation links |
+| | `readers.manage` | make and cancel the links, add readers to one's own bots and take them out, remove and delete a reader, and the clean-up of their records |
 | Sign-up | `signup.manage` | the switches of sign-up, of the waiting list and of the user cap |
 | | `waitlist.approve` | approve a person of the waiting list |
 | Bots | `bots.view` | every bot, its settings read-only |
@@ -112,6 +114,7 @@ that is open says so beside its heading. The group inside a group only heads its
   button for one (past the cap, told by email, with an entry of their own in the audit log); a person whose approval fails stays on the list
   and is named, and the others are let in. Beside the button stand the groups let in so far, each with its day and size and how many of it saw a
   first post and chose real work (the marks of the first setup, [accounts](./accounts.md)), so that the owner sees when to let in the next.
+- **Readers** (`readers.view`): the people who get bots' posts in Telegram by an invitation, with an account or none, and the links ([the readers of a bot](./readers.md#what-an-admin-sees)).
 - **Bots:** every bot, what its page shows of its configuration, read-only; its guests, with the access of each and whether it rests, and an end to an access, audited (`bots.manage`); pause, resume, run now. The answer of the route names those fields one by one (the names and the item limits of the topics, the tags, the channels, the bot's item limit, the schedule and its time zone, the rules of the review, the number of fixed items) and nothing else: **no address of a source, no search query, no note to the model and no data request of the bot is sent to the admin's browser, not only left unshown** (I-216).
 - **Bots library** (`bots_library.view` or `bots_library.manage` opens it and reads its list): see [below](#the-bots-library-in-the-admin-area). It is the public shelf of bots, another page than the **Sources library**, which
   holds the sources that bots read.

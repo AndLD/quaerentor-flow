@@ -37,6 +37,8 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **guest** | `BotGuest` | – | a user to whom the owner of a bot gave access to it, as a viewer, who sees it, as an editor, who changes what it posts, or as a manager, who does all that the owner does but share the bot, hand it over and delete it |
 | **manager** | `BOT_ACCESS.Manager` | – | a guest of a bot whose level is above an editor's: they connect its channels, give its tokens and keys and publish it under the owner's name, and what they give stays with the bot; the owner is told of each |
 | **gift** | `BotGift` | – | what a guest gave to a bot that stays with it when the guest's access ends (a channel's token, a key of the bot's own, a secret of a data request), kept with who gave it, which the owner sees |
+| **reader** | `Reader` | – | a Telegram account that gets the posts of one or several bots in its private chat with the service's Telegram bot, by an admin's invitation, with an account of the service or none; not a guest, and not a subscriber, who pays |
+| **invitation link** | `ReaderLink` | – | the link by which a person becomes a [reader](./readers.md), for one bot or for the service, with a language; not an invitation to share a bot |
 | **resting access** | `restsSince` | – | a guest's access that does not hold while the owner has more guests than their plan allows: the oldest keep theirs, and it comes back with room |
 | **incident** | `Incident` | – | a problem the service detects by itself (a server error, a failed run, stage or job, a bot that finds nothing), with a severity by rules |
 | **invitation** | `BotInvitation` | – | an owner's offer of access to a bot, sent to an email, which the person accepts or declines |

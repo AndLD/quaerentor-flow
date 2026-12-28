@@ -1,0 +1,80 @@
+[← Product specification](./README.md)
+
+# The readers of a bot
+
+People who get a bot's posts in their own private chat with the service's Telegram bot, by an admin's invitation, with no sign-up, no bot and no
+settings of their own (the owner, 2026-12-28). The first readers are a few people who find a phone hard to use, so **what a reader sees is as
+little as can be**: one press on a page, Start in Telegram, one short message, and then the posts.
+
+## Who a reader is
+
+- A **reader** is a Telegram account that pressed Start by an invitation. They may have an account of the service or none. The word is not
+  **subscriber**, who pays for a plan ([billing](./billing.md)), and not **guest**, with whom a bot is [shared](./bots.md#sharing-a-bot).
+- **Telegram's own id** of the account says who the reader is and where the posts go. The nickname and the name are labels: they may be missing,
+  change, or pass to another person, so nothing is found, sent or joined by them. They are read again whenever the person writes to the bot.
+- **An account and a reader are one person** when the account joins the same private chat ([accounts](./accounts.md#the-test-mode)), before the
+  invitation or after it, and never by an equal nickname. The reader's bots stay through the joining.
+- **The language of the phone's Telegram** is kept with the reader. Nothing goes by it.
+
+## The invitation
+
+- An admin with the permission for readers makes an **invitation link**: for one bot, whose posts then come at once after Start, or for the service,
+  where the admin chooses the bots later. A reader of either kind may be added to other bots.
+- The link **never ends and takes any number of people**. An admin may **cancel** it: nobody new comes in by it, and those who came stay. The
+  list of links shows the bot, the language, who made it and when, and how many came.
+- It is copied and sent by the admin in any way they like; no email is asked for and the service sends none. Two addresses may be copied: that
+  of the page, and one straight to Telegram, which saves a step.
+- **The page** has the logo, one line that says what will come, one large button to Telegram, and a small link to the privacy policy; no menu, no
+  sign-in and no notice of cookies that it does not need. Search engines do not list it. Opening it uses nothing up. A cancelled link says so in one line.
+- **The person has to press Start** themselves: Telegram lets no bot write first. The bot answers with one message, that it is done and that posts will
+  come here; by the address straight to Telegram, the message has the link to the privacy policy too. Start by a second link adds its bot.
+
+## The language
+
+- **The posts are in the bot's language; all else is in the reader's**: the page, and what the service's Telegram bot says.
+- The reader's language is **chosen with the link**. The form begins with the bot's language once the bot is chosen, and shows it before the link is
+  made; a link for the service begins with the admin's. An admin may change a reader's language later. A reader with an account has the account's language.
+- When the two languages differ, the admin is **warned and not stopped**: where a link is made, where a reader is added to a bot, and where
+  the language of a bot with readers is changed. No post is translated.
+
+## Which bots, and on whose keys
+
+- A bot has readers only while **its owner is an admin with the permission for readers**; only they, and no guest of the bot, add and remove them. When the
+  owner loses the permission, its readers get nothing until it is back. A bot handed over leaves its readers behind.
+- What readers get is always made on the **owner's own key** of the language model, the account's or the bot's. While an admin has put the owner on the
+  service's keys, the posts go to the owner's own chat alone, and the page says why. A [test run](./accounts.md#the-test-mode) and a test post never reach a reader.
+
+## The posts
+
+- The readers stand on the bot's page of channels, beside **the owner's own chat**, which is one entry of the same list: it may be off while the readers get the posts.
+- **A post is written once** for all of them, by one template, so more readers cost no more of the key. It begins with the name of the bot.
+- Each reader's sending stands alone: a chat that fails is tried again by itself, and neither fails the run nor holds the others back. The pace is
+  that of the [personal digest](./publishing.md#destinations-and-networks), and so are the 48 hours in which a post can be taken down; a take-down and a resend reach every reader.
+- A bot whose only destination is the private chats works while at least one of them can be reached.
+
+## How it stops, and how it starts again
+
+A reader is shown **no button and no command** to stop ([the backlog](./backlog.md#readers-invited-by-users) has one). To change anything they write to the service's contact, whose address the bot
+gives to whoever writes to it.
+
+| What happens | What follows | The way back |
+| ------------ | ------------ | ------------ |
+| an admin takes the reader out of a bot | that bot's posts stop; the others go on | "Add back"; the person does nothing |
+| an admin removes the reader | nothing is sent; an old link does not let them in: the bot names the contact, and the admin sees that they want to return | "Add back"; the person does nothing |
+| the person sends `/stop`, leaves by the cabinet, or blocks the bot | nothing is sent, the person's own digest included | any working link and Start; an admin cannot do it for them |
+
+- **The records stay** after a stop and a removal, with no end by default. A switch of the admins, **off until they turn it on**, deletes them after a number of
+  days (30 at first). An admin may delete one at once, as when the person asks. The page says before both that an old link then lets the person in again.
+- The [erasure of an account](./accounts.md#deleting-the-account-and-exporting-the-data) deletes its reader too, whatever the switch says, and the export holds it.
+
+## What an admin sees
+
+A page of the admin area, **Readers**, lists the Telegram accounts joined to the service's bot: the nickname and the name, the language, since when,
+the bots, whether they stopped or were removed, and the account, if any, with the way to its page. It filters by with and without an account, by bot and by state. A user who
+joined their own chat and pressed Start by no invitation is in the list too, and cannot be added to a bot before they do: the page offers the
+link to copy. Blocking, plans and limits belong to accounts and are not here. Every change is in the audit log.
+
+## Later
+
+Users who invite readers to their own bots, within a limit of their plan, and with them **one button to stop**, under the first message
+([backlog](./backlog.md#readers-invited-by-users)).
