@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import type { INestApplication } from '@nestjs/common'
 import {
   apiErrorSchema,
@@ -138,6 +139,27 @@ describe("the API's legal pages in the admin area (task 14.11)", () => {
     const counted = legalAdminSchema.parse((await call(OWNER, 'GET', '/admin/legal')).body)
     expect(counted.documents[0]?.versions.map((entry) => entry.acceptedBy)).toEqual([1, 1])
     expect(counted.activeUsers).toBeGreaterThanOrEqual(2)
+  })
+
+  it('takes a new version of the privacy policy in all six languages, as long as the website’s own texts are (I-232)', async () => {
+    const written = Object.fromEntries(
+      ['uk', 'en', 'ru', 'fr', 'de', 'pl'].map((language) => {
+        const { title, lead, sections } = JSON.parse(
+          readFileSync(new URL(`../../../web/src/content/legal/privacy.${language}.json`, import.meta.url), 'utf8')
+        ) as { title: string; lead: string; sections: unknown[] }
+        return [language, { title, lead, sections }]
+      })
+    )
+    expect(JSON.stringify(written).length).toBeGreaterThan(100_000)
+
+    const published = await call(OWNER, 'POST', '/admin/legal/privacy', {
+      texts: written,
+      summary,
+      effectiveAt: inDays(5)
+    })
+    expect(published.status).toBe(201)
+    const version = legalPublishedSchema.parse(published.body).version
+    expect((await call(OWNER, 'DELETE', `/admin/legal/privacy/${version}`)).status).toBe(200)
   })
 
   it('holds a scheduled version back, cancels it, and keeps one that took effect', async () => {
