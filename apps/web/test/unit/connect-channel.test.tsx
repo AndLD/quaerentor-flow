@@ -392,6 +392,33 @@ describe('the states the card goes through', () => {
     expect(card()).toHaveTextContent('Do you already have a channel?')
   })
 
+  it('offers a manager the Telegram bots of the owner that the bot uses beside their own, and starts a wait with one of them', async () => {
+    const owners = {
+      id: '0b9f6f6e-0000-4000-8000-0000000000b2',
+      username: 'owner_bot',
+      name: 'Owner bot',
+      kind: 'own' as const,
+      hint: ''
+    }
+    const bots = { manager: 'flow_test_bot', joined: true, bots: [mine] }
+    const asked = stubApi({
+      'GET /api/account/telegram': () => json({ available: true }),
+      'GET /api/account/telegram-bots': () => json(bots),
+      [`GET /api/bots/${richBot.id}/channel-connection`]: () => json({}),
+      [`POST /api/bots/${richBot.id}/channel-connection`]: () => json(connection({}))
+    })
+    renderIn('en', <ConnectChannelCard bot={richBot} onChanged={() => undefined} used={[owners]} />)
+    await tick(0)
+
+    const used = within(card()).getByTestId('used-telegram-bots')
+    expect(used).toHaveTextContent('Telegram bots of the owner that this bot uses:')
+    fireEvent.click(within(used).getByRole('radio'))
+    await tick(0)
+    await click('button', 'Yes, I have one')
+
+    expect(asked.find(({ method }) => method === 'POST')?.body).toEqual({ telegramBotId: owners.id })
+  })
+
   it('shows nothing where the list of bots is refused', async () => {
     stubApi({ 'GET /api/account/telegram-bots': () => json({ code: 'internal', message: 'x' }, 500) })
     renderIn('en', <ConnectChannelCard bot={richBot} onChanged={() => undefined} />)
