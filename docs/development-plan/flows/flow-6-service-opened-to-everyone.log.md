@@ -3639,3 +3639,27 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Asked by the owner:** a release `0.2.12` in this flow for people from outside who get the posts of an admin's bots from the service's Telegram bot, by a link and Start; settled with them in three rounds ([the phase's log](../phases/phase-27-readers-of-a-bot/log.md))
 - **The flow:** step 10j (27.1 to 27.6, 22 SP) and the cut 10k, before the acceptance, which now covers `0.2.0` to `0.2.12`; the map gets four rows. The owner will add smaller features and fixes, and says when it starts
 - **Beside it:** 18.8, one address of support, in `0.3.0` (flow 3, step 5)
+
+### 2026-12-28 20:41 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 51 to row 54, then stop for the acceptance (row 55)
+- **By the owner, on 2026-12-28:** "Continue flow 6, start and cut of 0.2.12 without asking me". It starts step 10j, and is their word that `0.2.12` is complete, which step 10k stops for
+- **Usage before:** 5-hour 13% (resets 2026-12-28T20:20:00Z) · weekly 22% (resets 2027-01-03T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-28 20:41 — decision D0: wave 51 started: 27.1
+- **Units:** 27.1 (5 SP), alone: the five others build on its store
+- **Gate:** GO, it fits (5-hour 9%, weekly 1.3% by the estimate; about 22% and 3% by the real cost of the rows before)
+- **Held sessions, opened on the owner's turn, each waits for "Go:":** 27.2 `local_5a47ce4e-d741-4ee7-b375-5ca44891b6d5`, 27.3 `local_e113a872-5ddc-4c0b-9268-7904db5b2b9d`, 27.5 `local_07fd7032-3d12-49eb-90e5-64581a2b20e9`, 27.4 `local_4d6e1b74-a925-4821-9c6f-246acb48c7d7`, 27.6 `local_1cb7ba28-c0a1-48b9-a2b5-b766efee8dd7`, the cut `local_27d135f4-1027-4cf9-928d-ed563d429563`
+- **For the owner to see before the release, without holding it:** the pictures of the invitation page (27.5) and the new lines of the privacy policy (27.6)
+
+### 2026-12-28 20:41 — step 10j started
+- **Unit:** 27.1
+- **Executor:** session · **Worker:** `local_05c7bac4-6154-46a1-beaf-f9cea94893a3` (f6-r51-27-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 51
+
+### 2026-12-28 21:28 — decision D0: the first scheduled runs on `0.2.11` are looked at
+- **How:** by selects and the logs of both servers alone; nothing was changed
+- **The service:** 20:07, 21:09 and 21:16 are published, each delivery `delivered` with no error. **16:00 did not run:** its bot (`21c50a65`) has been paused with the reason `no_chat` since 07:51, as its only destination is a private chat that is no longer joined; its owner got the notice. The pause is the rule of the digest and no fault of the release; what ended the joining was not looked for
+- **`0.1.1`:** 19:00 finished and published, no channel failed; two warnings (Tavily's 432, as since 2026-12-21, and a corrected answer)
+- **The logs since the release:** the API and the web have no warning, no error and no 5xx; the runner has one warning, Google News answered 429 to one source at 20:07. All containers are healthy, up since the release
+- **The alarms:** the five of before go on, and two are new. One is the source of that 429. The other is `jobs-piling-up` of 20:15: the failed jobs of the queues, kept for 30 days, reached the threshold of 10. **Which jobs failed is not known:** neither the database nor a log names them, and the queues were not read, since this look goes by selects and logs only. The page of the queues in the admin area shows each with its reason
+- **Seen on the way:** a job that fails on every try leaves no line in the runner's log, so an alarm of the failed jobs cannot be explained from the logs
