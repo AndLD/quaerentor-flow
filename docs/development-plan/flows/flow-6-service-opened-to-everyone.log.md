@@ -3587,3 +3587,50 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-233
 - **Executor:** session · **Worker:** `local_0e5fdbcf-5245-4ac2-912e-48050db49cd8` (f6-r49-i-233) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 49
+
+### 2026-12-28 05:10 — step 10h ended: partial
+- **Unit:** I-232
+- **Status:** done, #813 (c43b8ad5), merged at 03:12, 21 checks green, the trees equal: the policy of 2026-12-28 in six languages; an acceptance records only the page that changed; the API reads bodies up to 1 MB, since the six texts passed 100 KB
+
+### 2026-12-28 05:10 — step 10h ended: partial
+- **Unit:** I-233
+- **Status:** done, #814 (5b6fad82), merged at 04:19, 21 checks green (one end-to-end job on its rerun), the trees equal: the manager of a bot; migration `20270103140000`; an Opus review, its findings in scope fixed
+
+### 2026-12-28 05:10 — step 10h ended: done
+- **Unit:** 22.6
+- **Status:** done, #811 (8e8ee708), merged at 05:09, 21 checks green, the trees equal: a bot handed over, with no saved secret; migration `20270103130000`; a bot whose access rests is no longer listed as shared; phase 22 is closed
+
+### 2026-12-28 05:10 — decision D0: wave 49 done; wave 50 next: 10i
+- **Found by the orchestrator, comparing the policy with the merged code:** it does not tell of the note of who gave a channel, a token or a key to a bot (`bot_gifts`), nor all that a handover deletes. I-232's session completes the six texts in a follow-up; the version stays 2026-12-28, which no user has seen
+- **Gate:** 5-hour 3% (reset 09:30), week 18%: the cut fits. The row 49 took about 11% of the week
+
+### 2026-12-28 05:10 — step 10i started
+- **Unit:** 10i
+- **Executor:** session · **Worker:** `local_ebc5e547-4394-45c2-abd0-9695fe51cde0` (f6-r50-cut-0-2-11) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 50; it opens the release pull request once the follow-up of I-232 is on `develop`
+
+### 2026-12-28 07:08 — decision D3: `0.2.11` is merged and released, by the owner's word
+- **By the owner, on 2026-12-27:** "Continue flow 6: implement and cut of 0.2.11 without asking me"
+- **Before the merge:** the note read against the orchestrator's own list; #815 (74b383b5, 21 checks green, the trees equal) completed the policy with what a manager gave and with the handover; its new Ukrainian and English lines went to the owner at 06:05, with the time until 07:00 to hold the release, and no word came. Production: 3 users, 9 bots, 143 runs, 157 versions; no key of a data request, no legal version published by an admin, no preset; no run at work; the run of `0.1.1` of 07:00 published. The VM's log is kept (`news-bot-0.2.10.log`)
+- **The release:** #816, merged at 07:02 by a merge commit (532363f7), 21 checks green, the trees equal; the deployment (run 52228441500) green in all its jobs at 07:06; the tag `v0.2.11`
+
+### 2026-12-28 07:08 — decision D0: production is looked over on `0.2.11`, and it stays
+- **The service:** five containers healthy, the clone at the merge commit; the seven migrations took about a second in all; no bot, run or version lost; the versions have their authors (154 of 157, the rest the service's or an admin's) and the runs started by hand their starters; no warning in the logs of the API, the web and the runner
+- **`0.1.1`:** labelled `0.2.11`, started, its admin bot polls
+- **The website:** the policy of 2026-12-28 in the six languages, with the lines on the manager and the handover; the guide's page on sharing; the pages of the site in uk and en answer; the new routes refuse a visitor (401), and a body of 200 KB meets no limit of the proxy (401, not 413)
+- **The intro video:** the owner's vertical video, uploaded before, plays in a 9:16 player at 375 px (343 by 610, no overflow) and in the horizontal one at 1280 px
+- **Not checked:** what needs a signed-in person (the policy asked again, the Share window, a manager, a handover, the players chosen in the admin area); a square video; the first scheduled runs of the service; the texts read by a person in French, German, Polish and Russian
+
+### 2026-12-28 07:08 — step 10i ended: done
+- **Unit:** 10i
+- **Status:** done, `0.2.11` is on both servers; `main` goes back into `develop` by #817, by a merge commit
+
+### 2026-12-28 07:08 — decision D0: wave 50 done; no wave starts
+- The next row holds step 12, the owner's acceptance
+
+### 2026-12-28 07:08 — stop: `0.2.11` is released, as the owner asked
+- **Done in this run (rows 45 to 50):** 22.1 (#797), 22.2 (#798), 22.3 (#801), 22.4 (#804), 22.5 (#805), 22.6 (#811), I-227 (#796), I-228 (#795), I-229 (#794), I-230 (#800), I-231 (#807), I-232 (#813, #815), I-233 (#814), the test of #810, and `0.2.11` cut and released (#816, `v0.2.11`, #817)
+- **Decided alone:** D2, I-231 in this release; D3, the merge of the release, by the owner's word
+- **Waits for the owner:** step 12 (the acceptance: 21.17, 16.9); the look of I-224 in their own Chrome; point 4 of the review of I-218
+- **Usage:** this run began at 5-hour 21% and weekly 77% of account 2 (plan Pro), passed the reset of the week, and ended at 18% and 20%
+- **Next step:** the look at the first scheduled runs on `0.2.11` after 21:16 on 2026-12-28; then the owner's acceptance, and after it "Run flow 3"
