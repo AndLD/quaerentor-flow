@@ -3710,3 +3710,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-29 00:41 — decision D2: I-236 is taken out of `0.2.13`
 - **By the owner, on 2026-12-29:** it was asked for in the belief that the "Test" of the digest to the private chat spends the service's keys. It spends the user's own already ("Post a test here"), so nothing has to change: "Test your bot for free" stays on the service's keys and is shown as today
 - **The plan:** the issue was never started and its file is deleted; its number is not used again. Step 10l has 8 SP: I-234, I-235, I-237 · **Decided by:** owner
+
+### 2026-12-29 01:03 — decision D2: the readers of a bot get its posts on the service's keys too (step 10j)
+- **By the owner:** read in the report on `0.2.12`; it replaces the rule that such posts go to the owner's own chat alone
+- **Who builds it:** 27.2, told before its pull request #824 merges, takes the verdict out of the code, the contracts, the messages, the specification and record 0013; 27.3 is told to use no such verdict; 27.4.md is corrected here, and its "Go:" names the change · **Decided by:** owner
