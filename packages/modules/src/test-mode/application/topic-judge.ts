@@ -1,5 +1,13 @@
 import { API_KEY_PROVIDER, type BotConfiguration, NETWORK, TOPIC_REFUSAL_KIND } from '@quaerentor/contracts'
-import { type Clock, sendsPost, RUN_TRIGGER, ServiceKeysExhausted, SKIP_REASON } from '@quaerentor/kernel'
+import {
+  type Clock,
+  NO_READERS,
+  type ReaderFeed,
+  sendsPost,
+  RUN_TRIGGER,
+  ServiceKeysExhausted,
+  SKIP_REASON
+} from '@quaerentor/kernel'
 import { destinationsOfRun, type StoredRun, type TopicGate, type TopicStop } from '../../runs/index.js'
 import type { RunKeys } from '../../service-keys/index.js'
 import { type LanguageModel, LanguageModelContentBlocked, type LanguageModels } from '../../writing/index.js'
@@ -8,7 +16,7 @@ import { judgedSettingsOf, settingsHashOf } from './judged-settings.js'
 import { LONGEST_REFUSED_TOPIC, NO_REFUSAL, TOPIC_RULES, topicJudgementSchema } from './topic-rules.js'
 import type { TopicJudgements, TopicVerdict } from './topic-judgements.js'
 
-type RunJudged = Pick<StoredRun, 'userId' | 'trigger' | 'destinationId'>
+type RunJudged = Pick<StoredRun, 'userId' | 'trigger' | 'destinationId'> & { readonly botId?: string }
 
 const PROVIDER_REFUSED: TopicVerdict = { refused: true, kind: TOPIC_REFUSAL_KIND.Provider, topic: '' }
 
@@ -24,7 +32,9 @@ export class TopicJudge implements TopicGate {
     private readonly perUserADay: () => Promise<number>,
     private readonly clock: Clock,
     private readonly closures: { isClosed(userId: string): Promise<boolean> },
-    private readonly digests: DigestAvailability
+    private readonly digests: DigestAvailability,
+    /** The readers of a bot, who get the digest though its owner has no chat of their own (task 27.2). */
+    private readonly readers: ReaderFeed = NO_READERS
   ) {}
 
   async judge(run: RunJudged, configuration: BotConfiguration): Promise<TopicStop | null> {
@@ -47,7 +57,9 @@ export class TopicJudge implements TopicGate {
     const destinations = destinationsOfRun(configuration, run)
     const digestAlone = destinations.length > 0 && destinations.every(({ network }) => network === NETWORK.Digest)
     if (!digestAlone || !sendsPost(run.trigger)) return null
-    return (await this.digests.unavailable(run.userId)) ? SKIP_REASON.DigestUnavailable : null
+    // The owner's own chat is not needed while the bot has readers who get the post
+    const readers = run.botId !== undefined && (await this.readers.audienceOf(run.botId, run.userId)).readers.length > 0
+    return (await this.digests.unavailable(run.userId, !readers)) ? SKIP_REASON.DigestUnavailable : null
   }
 
   async digestAllowed(run: RunJudged, configuration: BotConfiguration): Promise<boolean> {

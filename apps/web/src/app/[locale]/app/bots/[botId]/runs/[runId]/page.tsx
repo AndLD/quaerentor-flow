@@ -118,6 +118,7 @@ export default async function RunPage({
             test={test}
             posts={posts}
             timeZone={timeZone}
+            readers={problems.readers}
             empty={
               emptyPreview ? (
                 <EmptyPreview botId={botId} run={run} topics={topics} hasChannel={hasChannel} timeZone={timeZone} />

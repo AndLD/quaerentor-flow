@@ -72,6 +72,20 @@ export const sentMessages = (messages: readonly DeliveryMessage[]): number =>
 export const messagesOut = (deliveries: readonly Delivery[]): number =>
   deliveries.reduce((count, { messages }) => count + sentMessages(messages), 0)
 
+/** The label of a channel in a line of an answer: a reader's chat is never named, so the readers stand in one entry. */
+export const READERS_LABEL = 'readers'
+
+/** "channel (n)" for each entry, the readers' in one that names nobody. */
+export function channelsLine(entries: readonly { readonly delivery: Delivery; readonly count: number }[]): string {
+  const readers = entries.filter(({ delivery }) => delivery.reader !== undefined)
+  const line = entries
+    .filter(({ delivery }) => delivery.reader === undefined)
+    .map(({ delivery, count }) => `${delivery.chat} (${String(count)})`)
+  if (readers.length > 0)
+    line.push(`${READERS_LABEL} (${String(readers.reduce((total, { count }) => total + count, 0))})`)
+  return line.join(', ')
+}
+
 /** The channels that miss messages the service may still send, as "channel (n)" in a line, the first reason, and how many are missing. */
 export function missingIn(deliveries: readonly Delivery[]): { channels: string; missing: number; reason?: string } {
   const gaps = deliveries
@@ -80,7 +94,7 @@ export function missingIn(deliveries: readonly Delivery[]): { channels: string; 
     .filter(({ count }) => count > 0)
   const reason = gaps.find(({ delivery }) => delivery.error !== undefined)?.delivery.error
   return {
-    channels: gaps.map(({ delivery, count }) => `${delivery.chat} (${String(count)})`).join(', '),
+    channels: channelsLine(gaps),
     missing: gaps.reduce((total, { count }) => total + count, 0),
     ...(reason !== undefined && { reason })
   }

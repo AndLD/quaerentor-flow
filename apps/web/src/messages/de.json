@@ -2793,6 +2793,14 @@
       "notWritten": "Es konnte kein Beitrag geschrieben werden: Der Text des Modells war nicht in der Sprache des Bots. Versuchen Sie es erneut."
     },
     "problems": {
+      "readers": {
+        "reached": "{reached} von {total, plural, one {# Leser} other {# Lesern}} haben den Beitrag erhalten.",
+        "held": {
+          "no-permission": "Der Beitrag geht an keinen Leser: Die Besitzerin oder der Besitzer dieses Bots darf derzeit keine Leser haben.",
+          "service-keys": "Der Beitrag geht an keinen Leser: Der Besitzer nutzt die Schlüssel des Dienstes, und Leser erhalten nur Beiträge, die mit dem eigenen Schlüssel des Besitzers erstellt wurden.",
+          "other": "Der Beitrag ist noch nicht bei den Lesern angekommen: Der Telegram-Bot des Dienstes konnte ihn nicht senden."
+        }
+      },
       "web": "Dieser Testlauf hat die Websuche (Tavily) ausgelassen: Zu diesem Zeitpunkt stand keine für einen Testlauf zur Verfügung.",
       "title": "Worauf der Lauf verzichten musste",
       "source": "Die Quelle „{source}“ ist fehlgeschlagen: {reason}",

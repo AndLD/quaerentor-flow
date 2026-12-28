@@ -1,8 +1,15 @@
 import { API_KEY_PROVIDER, type BotConfiguration } from '@quaerentor/contracts'
-import { type Clock, type Logger, secretCleaner, ServiceKeysExhausted } from '@quaerentor/kernel'
+import {
+  type Clock,
+  type Logger,
+  NO_READERS,
+  type ReaderFeed,
+  secretCleaner,
+  ServiceKeysExhausted
+} from '@quaerentor/kernel'
 import type { RunKeys } from '../../service-keys/index.js'
 import type { Bots } from '../../bots/index.js'
-import { destinationsToRewrite, type StoredRun } from '../../runs/index.js'
+import { destinationsToRewrite, readersOfRun, type StoredRun } from '../../runs/index.js'
 import { composeDigest, type Digest, withoutItems } from '../domain/digest.js'
 import { LANGUAGE_PACKS } from '../domain/language-pack.js'
 import type { Item } from '../domain/item.js'
@@ -52,7 +59,9 @@ export class RewritePosts implements PostRewriter {
     private readonly fixedSources: FixedItemSources,
     private readonly fixedRecords: FixedItemRecords,
     private readonly clock: Clock,
-    private readonly log: Logger
+    private readonly log: Logger,
+    /** The readers of a bot: the post of a digest whose owner's own chat is off is written again for them too (task 27.2). */
+    private readonly readerFeed: ReaderFeed = NO_READERS
   ) {}
 
   async rewrite(run: StoredRun, refill: boolean): Promise<Rewritten> {
@@ -84,13 +93,16 @@ export class RewritePosts implements PostRewriter {
       throw new WritingFailed('the run has no configuration or window')
     // Nothing to write for would lose the posts that are kept
     if (configuration.destinations.length === 0) throw new WritingFailed('the bot has no destination')
-    if (destinationsToRewrite(run, original, configuration).length === 0)
+    // The digest that was off when the run was written for its readers is still theirs, whatever it is now
+    const readers =
+      (await readersOfRun(this.readerFeed, configuration, run)) || (await readersOfRun(this.readerFeed, original, run))
+    if (destinationsToRewrite(run, original, configuration, readers).length === 0)
       throw new WritingFailed('the bot has no channel to send to')
     const digest = await this.digestOf(run, model, original, configuration, refill)
     const written = new Map((await this.posts.ofRun(run.id)).map((post) => [post.destinationId, post]))
     const posts: WrittenPost[] = []
     const rejected: string[] = []
-    for (const destination of destinationsToRewrite(run, original, configuration)) {
+    for (const destination of destinationsToRewrite(run, original, configuration, readers)) {
       const at = { runId: run.id, botId: run.botId, destinationId: destination.id }
       const now = this.clock.now()
       // A destination added since the run shows the line another of its destinations had

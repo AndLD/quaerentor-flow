@@ -17,11 +17,16 @@ export { READER_STATE, type Person, type Reader, type ReaderOfBot, type ReaderSt
 export { READER_LANGUAGES, type ReaderLanguage, readerLanguageOf } from './domain/reader-language.js'
 export { descriptionText } from './domain/replies.js'
 export { PrismaReaderRepository } from './infrastructure/prisma-reader-repository.js'
+export { ReaderAudiences } from './application/reader-audience.js'
 export {
   createReaderAdmin,
+  createReaderFeed,
   createReaderRule,
   createReaders,
+  READER_FEED,
   READER_RULE,
+  readerFeedProvider,
+  readersAllowedOf,
   ReadersModule,
   ReadersRunnerModule
 } from './readers.module.js'

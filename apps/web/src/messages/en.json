@@ -2793,6 +2793,14 @@
       "notWritten": "No post could be written: the text of the model was not in the bot’s language. Try again."
     },
     "problems": {
+      "readers": {
+        "reached": "{reached} of {total, plural, one {# reader} other {# readers}} got the post.",
+        "held": {
+          "no-permission": "The post goes to no reader: the owner of this bot may not have readers now.",
+          "service-keys": "The post goes to no reader: the owner is on the service’s keys, and readers get posts made on the owner’s own key only.",
+          "other": "The post has not gone to the readers yet: the service’s Telegram bot could not send it."
+        }
+      },
       "web": "This test run left out the web search (Tavily): none was available to a test run at that moment.",
       "title": "What the run went without",
       "source": "The source “{source}” failed: {reason}",

@@ -15,6 +15,7 @@ import {
   createReaderAdmin,
   createReaderRule,
   descriptionText,
+  readersAllowedOf,
   PrismaReaderRepository,
   READER_LANGUAGES,
   READER_STATE,
@@ -481,8 +482,10 @@ describe('the readers of a bot', () => {
     const rule = createReaderRule(database, clock)
     expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.NoPermission)
     expect(await rule.allows(OWNER)).toBe(false)
+    expect(await readersAllowedOf(database, clock)(OWNER)).toBe(false)
     await database.userRole.create({ data: { userId: OWNER, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: now } })
     expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.Allowed)
+    expect(await readersAllowedOf(database, clock)(OWNER)).toBe(true)
     await database.serviceKeyUser.create({ data: { userId: OWNER, enabledAt: now } })
     expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.ServiceKeys)
     await database.serviceKeyUser.delete({ where: { userId: OWNER } })
