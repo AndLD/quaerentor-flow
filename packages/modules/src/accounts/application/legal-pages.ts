@@ -122,10 +122,17 @@ export class LegalPages {
     }
   }
 
-  /** The user accepts the versions in force, as the page showed them; throws a `LegalNotPublished`. */
+  /**
+   * The user accepts the versions in force, as the page showed them; throws a `LegalNotPublished`. Only a page whose version in force is not the one
+   * the user accepted gets a record, so that a new privacy policy is accepted alone and the terms the user accepted are not recorded again (I-232).
+   */
   async accept(user: Acceptor): Promise<LegalAcceptance> {
     if (!this.published) throw new LegalNotPublished()
-    await this.acceptances.add(rowsOf(user.email ?? '', user.id, this.clock.now(), await this.versions.inForce()))
+    const [accepted, versions] = await Promise.all([this.acceptances.versionsOf(user.id), this.versions.inForce()])
+    const due = rowsOf(user.email ?? '', user.id, this.clock.now(), versions).filter(
+      ({ document, version }) => accepted.get(document) !== version
+    )
+    if (due.length > 0) await this.acceptances.add(due)
     return this.acceptanceOf(user)
   }
 }
