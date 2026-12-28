@@ -1,1 +1,0 @@
-Fixed: An account is found by its exact email, whatever the case of its letters: at a sign-up with a password, a sign-in, the end of its sessions and the giving of a role, as it already was for an invitation to a bot.
