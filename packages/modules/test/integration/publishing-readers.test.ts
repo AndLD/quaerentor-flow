@@ -429,6 +429,45 @@ describe('the publishing to the readers of a bot', () => {
     expect(sentTo()).toEqual([other])
   })
 
+  it('does not send the owner’s chat, which got the post by the digest, a second time as a reader once the digest is off', async () => {
+    await join()
+    const botId = await botOf()
+    await ownerAsReader(botId)
+    const [other] = await addReaders(botId, 1)
+    await database.userRole.delete({ where: { userId_roleId: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID } } })
+    const runId = await writtenRun(botId)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    expect(sentTo()).toEqual([OWN_CHAT])
+
+    // The owner may have readers again and has switched the digest off: the readers are taken now
+    await database.userRole.create({ data: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: now } })
+    const stored = await database.botVersion.findFirstOrThrow({ where: { botId } })
+    await database.botVersion.update({
+      where: { botId_version: { botId, version: stored.version } },
+      data: { configuration: { ...ownerConfiguration, destinations: [{ ...digest, mode: 'off' }] } }
+    })
+    telegram.calls.length = 0
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: `${runId}-resend` })
+
+    expect(sentTo()).toEqual([other])
+  })
+
+  it('sends a reader who was not taken nothing of a post that was taken down', async () => {
+    await join()
+    const botId = await botOf()
+    await addReaders(botId, 2)
+    await database.userRole.delete({ where: { userId_roleId: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID } } })
+    const runId = await writtenRun(botId)
+    await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+    await stage.handle(runId, PUBLISHING_ACTION.TakeDown, false)
+    await database.userRole.create({ data: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: now } })
+    telegram.calls.length = 0
+
+    await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: `${runId}-resend` })
+
+    expect(sentTo()).toEqual([])
+  })
+
   it('reads the gate again at each send: the permission taken between two runs, and given back', async () => {
     await join()
     const botId = await botOf()

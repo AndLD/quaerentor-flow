@@ -347,18 +347,21 @@ export class PrismaRunRepository implements RunRepository {
   async start(request: StartRequest): Promise<StartOutcome> {
     // A bot handed over between the read of its user and the hold of its row has another user than the one whose row was held: the start is made again (task 22.6)
     for (let attempt = 0; attempt < MOST_STARTS; attempt++) {
-      const outcome = await this.startOnce(request)
+      // Read before the transaction opens, which holds the rows of the user and the bot: no second connection is asked for inside it
+      const outcome = await this.startOnce(request, await this.hasReaders(request))
       if (outcome !== OWNER_MOVED) return outcome
     }
     throw new Error('The bot kept changing hands while a run was started')
   }
 
-  /** Whether a bot with no live destination has a digest whose owner's own chat is off and readers who get its posts: the run then has someone to write for. */
-  private async readersAreFed(configuration: unknown, botId: string, userId: string): Promise<boolean> {
-    return hasOffDigest(configuration) && (await this.readers.audienceOf(botId, userId)).readers.length > 0
+  /** Whether the readers of the bot, whom its owner may have now, get what a run that publishes for good writes (task 27.2). */
+  private async hasReaders({ botId, trigger }: StartRequest): Promise<boolean> {
+    if (!RUNS_FOR_LIVE_CHANNELS.includes(trigger)) return false
+    const bot = await this.database.bot.findUnique({ where: { id: botId }, select: { userId: true } })
+    return bot !== null && (await this.readers.audienceOf(botId, bot.userId)).readers.length > 0
   }
 
-  private startOnce(request: StartRequest): Promise<StartOutcome | typeof OWNER_MOVED> {
+  private startOnce(request: StartRequest, readers: boolean): Promise<StartOutcome | typeof OWNER_MOVED> {
     const { runId, botId, trigger, at, limitOf, windowOf } = request
     return this.database.$transaction(async (transaction) => {
       const owner = await transaction.bot.findUnique({ where: { id: botId }, select: { userId: true } })
@@ -406,7 +409,7 @@ export class PrismaRunRepository implements RunRepository {
       if (
         RUNS_FOR_LIVE_CHANNELS.includes(trigger) &&
         hasNoneLive(version.configuration) &&
-        !(await this.readersAreFed(version.configuration, botId, bot.userId))
+        !(readers && hasOffDigest(version.configuration))
       )
         return { refused: RUN_FAILURE.NoLiveChannel }
       if (trigger === RUN_TRIGGER.ChannelTest) {

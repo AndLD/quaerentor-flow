@@ -72,6 +72,18 @@ export class PrismaReaderDeliveryRepository implements ReaderDeliveryRepository 
     return this.ofRun(runId)
   }
 
+  async fix(run: { readonly runId: string; readonly botId: string }, at: Date): Promise<void> {
+    const { runId, botId } = run
+    await this.database.$transaction(async (transaction) => {
+      await transaction.readerSending.upsert({
+        where: { runId },
+        create: { runId, botId, takenAt: at, updatedAt: at },
+        update: { updatedAt: at }
+      })
+      await transaction.readerSending.updateMany({ where: { runId, takenAt: null }, data: { takenAt: at, held: null } })
+    })
+  }
+
   async ofRun(runId: string): Promise<Delivery[]> {
     const rows = await this.database.readerDelivery.findMany({ where: { runId }, orderBy: { telegramId: 'asc' } })
     return rows.map(deliveryOf)

@@ -158,7 +158,9 @@ export class PublishingStage {
 
   private async act(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob): Promise<void> {
     if (action === PUBLISHING_ACTION.TakeDown)
-      return this.answering(runId, job.askedBy, lastTry, ANSWER_KIND.TakeDown, () => this.takeDown(runId, lastTry))
+      return this.answering(runId, job.askedBy, lastTry, ANSWER_KIND.TakeDown, (run) =>
+        this.takeDown(runId, run, lastTry)
+      )
     if (action === PUBLISHING_ACTION.Clear)
       return this.answering(runId, job.askedBy, lastTry, ANSWER_KIND.Clear, (run) =>
         this.clear(runId, run, job.askedBy, lastTry)
@@ -454,7 +456,8 @@ export class PublishingStage {
         continue
       }
       const ownerChat = ownerOn ? await this.outlet.chatOf(run.userId) : null
-      if (ownerOn && !(await this.wentToReader(run.id, ownerChat))) {
+      const covered = ownerOn && (await this.wentToReader(run.id, ownerChat))
+      if (ownerOn && !covered) {
         const delivery = await this.open(run, destination, post)
         // The posts of several bots of a user go out one after another; a chat of another user does not wait
         const sent = await this.chatsAtWork.run(`${DIGEST_CHANNEL}:${run.userId}`, () =>
@@ -465,8 +468,10 @@ export class PublishingStage {
       }
       if (toReaders !== undefined && sendsTo.readers(destination.id)) {
         const messages = await this.messagesOf(run, destination, post)
+        // The chat that the digest wrote to is not written to again as a reader's, though the digest is off now; one the reader got it in is the reader's
+        const written = covered ? null : (ownerChat ?? (await this.digestWentTo(run.id, destination.id)))
         const sent = await this.chatsAtWork.run(`${DIGEST_CHANNEL}:readers:${run.userId}`, () =>
-          toReaders.send(run, configuration, { destinationId: destination.id, messages }, ownerChat, sending.byUser)
+          toReaders.send(run, configuration, { destinationId: destination.id, messages }, written, sending.byUser)
         )
         readers = sent.deliveries
         if (sent.waiting) waits = channels ? MIXED_WAITS_MS : DIGEST_WAITS_MS
@@ -481,6 +486,14 @@ export class PublishingStage {
     return (await this.readerRows.ofRun(runId)).some(
       ({ reader, messages }) => reader === chat && messages.some((message) => !isUnsent(message))
     )
+  }
+
+  /** The private chat that the owner's digest of a run wrote a message to, whether the digest is on now or not; none if it wrote to none. */
+  private async digestWentTo(runId: string, destinationId: string): Promise<string | null> {
+    const sent = (await this.deliveries.ofRun(runId)).find(
+      (delivery) => delivery.destinationId === destinationId && delivery.messages.some((message) => !isUnsent(message))
+    )
+    return sent?.privateChat ?? null
   }
 
   /** The owner's deliveries of a run and the readers'. */
@@ -749,7 +762,9 @@ export class PublishingStage {
    * hours only, which the reason says). One that cannot be deleted keeps its reason on its delivery, and the others go on; a failure that
    * passes is tried again by the queue. The answer says what came down and what did not.
    */
-  private async takeDown(runId: string, lastTry: boolean): Promise<ActionAnswer> {
+  private async takeDown(runId: string, run: StoredRun | null, lastTry: boolean): Promise<ActionAnswer> {
+    // A post taken down is no post for readers who were not taken yet: a resend after it must not send it to them
+    if (run !== null) await this.readerRows?.fix({ runId, botId: run.botId }, this.clock.now())
     let messages = 0
     const kept: Delivery[] = []
     for (const delivery of await this.everyDeliveryOf(runId)) {

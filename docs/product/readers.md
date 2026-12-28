@@ -52,6 +52,7 @@ little as can be**: one press on a page, Start in Telegram, one short message, a
 - **A post is written once** for all of them, by one template, so more readers cost no more of the key. It begins with the name of the bot.
 - Each reader's sending stands alone: a chat that fails is tried again by itself, and neither fails the run nor holds the others back. The pace is
   that of the [personal digest](./publishing.md#destinations-and-networks), and so are the 48 hours in which a post can be taken down; a take-down and a resend reach every reader.
+- "Off" is the digest's own mode: the owner's chat gets nothing while the readers still get the post, and a bot with only that works. A digest that is a test feeds no reader, and an owner who is also a reader gets each post once.
 - A bot whose only destination is the private chats works while at least one of them can be reached.
 
 ## How it stops, and how it starts again

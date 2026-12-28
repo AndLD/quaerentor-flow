@@ -53,6 +53,8 @@ export interface ReaderDeliveryRepository {
   ofRun(runId: string): Promise<Delivery[]>
   /** Saves a reader's messages and state, as soon as a message went out. */
   save(delivery: Delivery, at: Date): Promise<void>
+  /** Fixes the readers of a run as they are, none if none was taken yet: its post is taken down, and no reader who was not taken is sent it later. */
+  fix(run: { readonly runId: string; readonly botId: string }, at: Date): Promise<void>
   /** Notes why nothing goes to the readers now, or that something does (`held` undefined). */
   hold(run: { readonly runId: string; readonly botId: string }, held: string | undefined, at: Date): Promise<void>
   /** What the sending of a run to its readers said of itself; none where it was never asked. */

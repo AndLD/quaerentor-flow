@@ -1,5 +1,12 @@
 import type { BotConfiguration } from '@quaerentor/contracts'
-import { type Clock, type Logger, type ReaderFeed, secretCleaner } from '@quaerentor/kernel'
+import {
+  type Clock,
+  describeError,
+  type Logger,
+  PassingFailure,
+  type ReaderFeed,
+  secretCleaner
+} from '@quaerentor/kernel'
 import {
   DELIVERY_STATE,
   deliveryStateOf,
@@ -118,9 +125,20 @@ export class ReaderDelivery {
           entry.messages[index] = { ...message, id: await this.network.send(token, reader, message) }
           await saveAs()
         } catch (error) {
-          if (!(error instanceof MessageNotSent)) throw error
-          const reason = clean(error.message)
+          // A job that is to be tried again, as the runner stopping is, goes on; any other failure is of this chat alone
+          if (error instanceof PassingFailure) throw error
           failed.add(reader)
+          if (!(error instanceof MessageNotSent)) {
+            // An answer that could not be read: the message may have gone out, so it is never sent again
+            entry.messages[index] = { ...message, unknown: true }
+            this.log.warn(
+              { runId: run.id, destinationId: entry.delivery.destinationId, error: describeError(error) },
+              'the answer of Telegram to a reader’s message was not understood'
+            )
+            await saveAs('Telegram’s answer could not be read')
+            continue
+          }
+          const reason = clean(error.message)
           // A person who blocked the service's bot is out of every chat of it: the reader is stopped, by the way the leaving takes
           if (error.blocked) await this.outlet.left(reader)
           if (error.failure === SEND_FAILURE.Unanswered) entry.messages[index] = { ...message, unknown: true }

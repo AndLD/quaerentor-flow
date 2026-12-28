@@ -60,6 +60,11 @@ class MemoryReaderRows implements ReaderDeliveryRepository {
     return Promise.resolve()
   }
 
+  fix(): Promise<void> {
+    this.sending = { taken: true }
+    return Promise.resolve()
+  }
+
   hold(_run: unknown, held: string | undefined): Promise<void> {
     this.sending = { taken: this.sending?.taken ?? false, ...(held !== undefined && { held }) }
     return Promise.resolve()
@@ -234,6 +239,19 @@ describe('the sending of a post to the readers of a bot', () => {
 
     expect(sent).toEqual([])
     expect(result.waiting).toBe(true)
+  })
+
+  it('keeps an answer that could not be read to its reader: the message is never sent again, and the others get theirs', async () => {
+    const { sender, sent, rows } = setUp(
+      { readers: ['11', '12'] },
+      { 1: new SyntaxError('Unexpected token < in JSON') }
+    )
+
+    const result = await sender.send(run, ownerConfiguration, POST, null, false)
+
+    expect(sent.map(([chat]) => chat)).toEqual(['12', '12'])
+    expect(rows.rows.get('11')?.messages).toEqual([{ ...text('one'), unknown: true }, text('two')])
+    expect(result.waiting).toBe(false)
   })
 
   it('marks a message that got no answer, never sends it again, and sends it on only when a user asks', async () => {
