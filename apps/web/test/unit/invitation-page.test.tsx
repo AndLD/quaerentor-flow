@@ -66,7 +66,10 @@ describe('the page of a link that works', () => {
     renderIn(locale, <InvitationCard locale={locale} telegramUrl={TELEGRAM} botName="Energy news" />)
     const t = messages[locale]
     expect(screen.getByRole('img', { name: t.Common.appName })).toBeVisible()
-    expect(screen.getByText(t.Invite.bot.replace('{name}', 'Energy news'))).toBeVisible()
+    // The French text has no-break spaces inside its quotes, which the default matcher would read as plain ones in the page and not in the text
+    expect(
+      screen.getByText(t.Invite.bot.replace('{name}', 'Energy news'), { normalizer: (text) => text })
+    ).toBeVisible()
     const button = screen.getByRole('link', { name: t.Invite.open })
     expect(button).toHaveAttribute('href', TELEGRAM)
     expect(button).toHaveAttribute('referrerpolicy', 'no-referrer')
