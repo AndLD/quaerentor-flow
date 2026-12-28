@@ -103,6 +103,37 @@ describe('the legal pages through the API', () => {
     expect((await call(url, 'GET', '/account/legal')).status).toBe(401)
   })
 
+  it('ask a user who accepted the pages of 2026-12-25 for the privacy policy alone, and keep what they accepted (I-232)', async () => {
+    const user = await signedIn(url, cognito, 'accepted.before@example.com')
+    // What this user accepted when the terms and the policy were both of 2026-12-25
+    await database.legalAcceptance.deleteMany({ where: { userId: user.id } })
+    await database.legalAcceptance.createMany({
+      data: ['terms', 'privacy'].map((document) => ({
+        id: crypto.randomUUID(),
+        email: 'accepted.before@example.com',
+        userId: user.id,
+        document,
+        version: '2026-12-25',
+        acceptedAt: new Date('2026-12-26T10:00:00Z')
+      }))
+    })
+    expect(LEGAL_VERSIONS).toMatchObject({ terms: '2026-12-25', privacy: '2026-12-28' })
+
+    const asked = legalAcceptanceSchema.parse(
+      await (await call(url, 'GET', '/account/legal', undefined, user.cookie)).json()
+    )
+    expect(asked).toEqual({ accepted: false, published: true, versions: LEGAL_VERSIONS })
+
+    const accepted = await call(url, 'POST', '/account/legal', undefined, user.cookie)
+    expect(legalAcceptanceSchema.parse(await accepted.json()).accepted).toBe(true)
+    const rows = await database.legalAcceptance.findMany({ where: { userId: user.id } })
+    expect(rows.map((row) => `${row.document}:${row.version}`).sort()).toEqual([
+      'privacy:2026-12-25',
+      'privacy:2026-12-28',
+      'terms:2026-12-25'
+    ])
+  })
+
   it('close the sign-up and the first sign-in of a new person while no owner is named, and ask no one to accept', async () => {
     expect(await (await call(urlUnnamed, 'GET', '/sign-up/status')).json()).toEqual({ open: false, waitingList: false })
     const refused = await call(urlUnnamed, 'POST', '/sign-up', {
