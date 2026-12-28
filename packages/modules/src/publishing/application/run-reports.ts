@@ -3,10 +3,12 @@ import {
   DESTINATION_MODE,
   type KeptCandidate,
   NETWORK,
+  READERS_NOT_SENT,
   SOURCE_KIND,
   type RunPost,
   type ReviewBlock,
   type RunProblems,
+  type RunReaders,
   type TopicBreakdown,
   WIDER_SOURCE_ID
 } from '@quaerentor/contracts'
@@ -33,7 +35,7 @@ import {
 import { isFixedItemGroup, type WrittenPost, type Writings } from '../../writing/index.js'
 import { DELIVERY_STATE, type DeliveryMessage } from '../domain/delivery.js'
 import { reviewMessages } from './post-reviews.js'
-import type { Delivery, DeliveryRepository } from './delivery-repository.js'
+import type { Delivery, DeliveryRepository, ReaderDeliveryRepository } from './delivery-repository.js'
 
 /** The token of `RunReports` among the providers. */
 export const RUN_REPORTS = Symbol('RunReports')
@@ -53,7 +55,8 @@ export class RunReports {
     private readonly runs: Runs,
     private readonly bots: Bots,
     private readonly writings: Writings,
-    private readonly deliveries: DeliveryRepository
+    private readonly deliveries: DeliveryRepository,
+    private readonly readerRows?: ReaderDeliveryRepository
   ) {}
 
   /**
@@ -83,7 +86,23 @@ export class RunReports {
         forUser && run.review?.state === REVIEW_STATE.Waiting,
         await this.digestName(run, configuration)
       ),
-      problems: problemsOf(run, configuration, leftOut)
+      problems: { ...problemsOf(run, configuration, leftOut), ...(await this.readersOf(run.id)) }
+    }
+  }
+
+  /** What came of the run's post for the bot's readers, as counts alone, or nothing for a run that had none and was held by no rule. */
+  private async readersOf(runId: string): Promise<{ readers: RunReaders } | Record<string, never>> {
+    if (this.readerRows === undefined) return {}
+    const [rows, sending] = await Promise.all([this.readerRows.ofRun(runId), this.readerRows.stateOf(runId)])
+    if (rows.length === 0 && sending?.held === undefined) return {}
+    const reached = rows.filter(({ state }) => state === DELIVERY_STATE.Delivered || state === DELIVERY_STATE.Deleted)
+    const held = sending?.held
+    return {
+      readers: {
+        total: rows.length,
+        reached: reached.length,
+        ...(held !== undefined && { held: held in HELD ? HELD[held] : READERS_NOT_SENT.Other })
+      }
     }
   }
 
@@ -93,6 +112,12 @@ export class RunReports {
     // A name that cannot be read leaves the post without it
     return this.bots.nameOf(run.userId, run.botId).catch(() => undefined)
   }
+}
+
+/** The reasons that the rule gives, by the words the store keeps them in; any other reason of the digest is `other`. */
+const HELD: Record<string, RunReaders['held']> = {
+  'no-permission': READERS_NOT_SENT.NoPermission,
+  'service-keys': READERS_NOT_SENT.ServiceKeys
 }
 
 /** What the run went without, from what its stages recorded; every reason cleaned once more of what has the form of a secret. */

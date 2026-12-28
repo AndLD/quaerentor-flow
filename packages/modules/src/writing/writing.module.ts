@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
-import type { Clock, Logger } from '@quaerentor/kernel'
+import type { Clock, Logger, ReaderFeed } from '@quaerentor/kernel'
 import { UserKeysModule } from '../accounts/index.js'
 import { BOT_SECRETS, type BotSecrets, BOTS, type Bots, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, GEMINI_SETTINGS, LOGGER } from '../nest/index.js'
+import { READER_FEED, readerFeedProvider } from '../readers/index.js'
 import { RUNS, type Runs, RunsRunnerModule, TOPIC_GATE, type TopicGate } from '../runs/index.js'
 import { RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
 import { BOT_SOURCES, type BotSources, DATA_REQUESTS, type DataRequests, SearchSourcesModule } from '../search/index.js'
@@ -48,7 +49,8 @@ export class WritingPostsModule {}
         requests: DataRequests,
         secrets: BotSecrets,
         sources: BotSources,
-        topics: TopicGate
+        topics: TopicGate,
+        readers: ReaderFeed
       ) =>
         new WritingStage(
           runs,
@@ -62,7 +64,8 @@ export class WritingPostsModule {}
           clock,
           randomUUID,
           log,
-          topics
+          topics,
+          readers
         ),
       inject: [
         RUNS,
@@ -75,7 +78,8 @@ export class WritingPostsModule {}
         DATA_REQUESTS,
         BOT_SECRETS,
         BOT_SOURCES,
-        TOPIC_GATE
+        TOPIC_GATE,
+        READER_FEED
       ]
     },
     {
@@ -89,7 +93,8 @@ export class WritingPostsModule {}
         log: Logger,
         requests: DataRequests,
         secrets: BotSecrets,
-        sources: BotSources
+        sources: BotSources,
+        readers: ReaderFeed
       ) =>
         new RewritePosts(
           bots,
@@ -100,10 +105,23 @@ export class WritingPostsModule {}
           { requests, secrets, searchOf: sources.searchOf.bind(sources) },
           new PrismaFixedItemRecords(database, clock),
           clock,
-          log
+          log,
+          readers
         ),
-      inject: [BOTS, RUN_KEYS, DATABASE, GEMINI_SETTINGS, CLOCK, LOGGER, DATA_REQUESTS, BOT_SECRETS, BOT_SOURCES]
+      inject: [
+        BOTS,
+        RUN_KEYS,
+        DATABASE,
+        GEMINI_SETTINGS,
+        CLOCK,
+        LOGGER,
+        DATA_REQUESTS,
+        BOT_SECRETS,
+        BOT_SOURCES,
+        READER_FEED
+      ]
     },
+    readerFeedProvider,
     WritingStageConsumer
   ],
   exports: [WritingPostsModule, POST_REWRITER]

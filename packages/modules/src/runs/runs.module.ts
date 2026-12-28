@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, Notifier } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Notifier, ReaderFeed } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BOTS, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER, RUN_SETTINGS } from '../nest/index.js'
+import { READER_FEED, readerFeedProvider } from '../readers/index.js'
 import { RUNS, Runs, type RunSettings } from './application/runs.js'
 import { PrismaRunRepository } from './infrastructure/prisma-run-repository.js'
 import { withStoredTestLimits } from './infrastructure/stored-test-limits.js'
@@ -22,10 +23,11 @@ const runsProvider = {
     clock: Clock,
     settings: RunSettings,
     limits: UserLimits,
-    notifier: Notifier
+    notifier: Notifier,
+    readers: ReaderFeed
   ): Runs =>
     new Runs(
-      new PrismaRunRepository(database),
+      new PrismaRunRepository(database, readers),
       bots,
       queue,
       clock,
@@ -34,14 +36,14 @@ const runsProvider = {
       limits,
       notifier
     ),
-  inject: [DATABASE, BOTS, JOB_QUEUE, CLOCK, RUN_SETTINGS, USER_LIMITS, NOTIFIER]
+  inject: [DATABASE, BOTS, JOB_QUEUE, CLOCK, RUN_SETTINGS, USER_LIMITS, NOTIFIER, READER_FEED]
 }
 
 /** The API's part of the runs: "run now" and a bot's list of runs. */
 @Module({
   imports: [AccountsModule, BotsModule, PlansModule],
   controllers: [RunsController, ChannelTestController],
-  providers: [runsProvider],
+  providers: [runsProvider, readerFeedProvider],
   exports: [RUNS]
 })
 export class RunsModule {}
@@ -49,7 +51,7 @@ export class RunsModule {}
 /** The runner's part of the runs: the starts of the scheduled runs, and the facade its stages move a run by. */
 @Module({
   imports: [BotsRunnerModule, PlansRunnerModule],
-  providers: [runsProvider, RunStartConsumer],
+  providers: [runsProvider, readerFeedProvider, RunStartConsumer],
   exports: [RUNS]
 })
 export class RunsRunnerModule {}

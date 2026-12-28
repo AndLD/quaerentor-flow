@@ -21,7 +21,8 @@ const bot = (over: Partial<DigestBot> = {}): DigestBot => ({
 
 function setUp(
   found: DigestBot[],
-  users: string[] = ['ann', 'bob']
+  users: string[] = ['ann', 'bob'],
+  readersAllowed?: (ownerId: string) => Promise<boolean>
 ): { chats: DigestChats; notifier: RecordingNotifier; done: string[] } {
   const done: string[] = []
   const store: DigestBots = { digestBots: () => Promise.resolve(found), usersWithDigest: () => Promise.resolve(users) }
@@ -30,7 +31,7 @@ function setUp(
     pauseWithoutChat: (id: string) => Promise.resolve(void done.push(`pause ${id}`)),
     resumeWithChat: (id: string) => Promise.resolve(void done.push(`resume ${id}`))
   }
-  return { chats: new DigestChats(store, bots, notifier, { now: () => NOW }), notifier, done }
+  return { chats: new DigestChats(store, bots, notifier, { now: () => NOW }, readersAllowed), notifier, done }
 }
 
 describe('the bots of the digests when their chat is left or joined', () => {
@@ -65,6 +66,33 @@ describe('the bots of the digests when their chat is left or joined', () => {
 
     expect(await chats.sweep()).toEqual({ paused: 0, resumed: 2 })
     expect(done).toEqual(['resume bot', 'resume two'])
+  })
+
+  describe('with the readers of a bot (task 27.2)', () => {
+    it('leaves a bot working while one reader can be reached, though its user has no chat', async () => {
+      const { chats, done } = setUp([bot({ joined: false, readers: 2 })], undefined, () => Promise.resolve(true))
+
+      expect(await chats.sweep()).toEqual({ paused: 0, resumed: 0 })
+      expect(done).toEqual([])
+    })
+
+    it('pauses it once its readers cannot be reached: none left, or the owner may not have them', async () => {
+      const none = setUp([bot({ joined: false, readers: 0 })], undefined, () => Promise.resolve(true))
+      const held = setUp([bot({ joined: false, readers: 2 })], undefined, () => Promise.resolve(false))
+      const unasked = setUp([bot({ joined: false, readers: 2 })])
+
+      expect(await none.chats.sweep()).toEqual({ paused: 1, resumed: 0 })
+      expect(await held.chats.sweep()).toEqual({ paused: 1, resumed: 0 })
+      expect(await unasked.chats.sweep()).toEqual({ paused: 1, resumed: 0 })
+    })
+
+    it('brings back a bot it paused once a reader can be reached', async () => {
+      const paused = { state: 'paused', pauseReason: 'no_chat', joined: false }
+      const { chats, done } = setUp([bot({ ...paused, readers: 1 })], undefined, () => Promise.resolve(true))
+
+      expect(await chats.sweep()).toEqual({ paused: 0, resumed: 1 })
+      expect(done).toEqual(['resume bot'])
+    })
   })
 
   it('tells the users of a digest once while the service’s bot is refused, and settles it when it answers', async () => {

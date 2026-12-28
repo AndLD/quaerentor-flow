@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 import type { Clock, JobQueue, Logger, Notifier, SecretCipher } from '@quaerentor/kernel'
 import { BOTS, type Bots, BotsRunnerModule, DigestChats, PrismaDigestBots } from '../bots/index.js'
+import { readersAllowedOf } from '../readers/index.js'
 import type { Database } from '../database/index.js'
 import {
   CLOCK,
@@ -50,7 +51,7 @@ import { ServiceWatchConsumer } from './interfaces/service-watch.consumer.js'
           queue,
           clock,
           log,
-          new DigestChats(new PrismaDigestBots(database), bots, notifier, clock)
+          new DigestChats(new PrismaDigestBots(database), bots, notifier, clock, readersAllowedOf(database, clock))
         ),
       inject: [
         DATABASE,

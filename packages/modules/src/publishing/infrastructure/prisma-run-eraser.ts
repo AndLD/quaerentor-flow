@@ -85,9 +85,21 @@ async function placesOf(database: Database | Transaction, runId: string): Promis
     database.writtenPost.count({ where: { runId } }),
     database.runFixedItem.count({ where: { runId } }),
     database.delivery.count({ where: { runId } }),
+    database.readerDelivery.count({ where: { runId } }),
+    database.readerSending.count({ where: { runId } }),
     database.libraryUse.count({ where: { foundByRun: runId } })
   ])
-  const names = ['runs', 'run_candidates', 'items', 'written_posts', 'run_fixed_items', 'deliveries', 'library_uses']
+  const names = [
+    'runs',
+    'run_candidates',
+    'items',
+    'written_posts',
+    'run_fixed_items',
+    'deliveries',
+    'reader_deliveries',
+    'reader_sendings',
+    'library_uses'
+  ]
   return names.filter((_name, index) => (counts[index] ?? 0) > 0)
 }
 
@@ -154,6 +166,9 @@ export class PrismaRunEraser implements RunEraser {
     await transaction.libraryUse.updateMany({ where: { botId, foundByRun: runId }, data: { foundByRun: null } })
     const posts = await transaction.writtenPost.deleteMany({ where: { runId } })
     const deliveries = await transaction.delivery.deleteMany({ where: { runId } })
+    // What the readers got of the run goes with it; the count of deliveries is the channels' and the readers' together
+    const readerDeliveries = await transaction.readerDelivery.deleteMany({ where: { runId } })
+    await transaction.readerSending.deleteMany({ where: { runId } })
     const fixedItems = await transaction.runFixedItem.deleteMany({ where: { runId } })
     const items = await transaction.item.deleteMany({ where: { runId } })
     const candidates = await transaction.runCandidate.deleteMany({ where: { runId } })
@@ -162,7 +177,7 @@ export class PrismaRunEraser implements RunEraser {
     return {
       erased: {
         posts: posts.count,
-        deliveries: deliveries.count,
+        deliveries: deliveries.count + readerDeliveries.count,
         fixedItems: fixedItems.count,
         items: items.count,
         candidates: candidates.count,
