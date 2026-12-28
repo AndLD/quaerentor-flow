@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { chooseAtGoogle, type Language, PASSWORD, signedInAccount, STUB_CODE, uniqueEmail } from './support/account'
 import { noOverflow } from './support/bots'
+import { findingsOf, PHONE_WIDTH } from './support/phone'
 import { TEXTS } from './support/texts'
 
 // The legal pages (task 14.5): the terms of use and the privacy policy with the owner the backend names (made up, in
@@ -132,3 +133,29 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
     })
   })
 }
+
+// The privacy policy of 2026-12-28 (I-232), read at a phone's width in each language: its version, the lines on sharing a bot, and nothing that
+// scrolls sideways, lies outside the screen, is too small to press or is covered.
+const SHARING_LINE = {
+  uk: 'Люди, яким ви відкрили бота',
+  en: 'People you share a bot with',
+  ru: 'Люди, которым вы открыли бота',
+  fr: 'Les personnes avec qui vous partagez un bot',
+  de: 'Menschen, mit denen Sie einen Bot teilen',
+  pl: 'Osoby, którym udostępniasz bota'
+} as const
+
+test.describe('the privacy policy on a phone', () => {
+  test.use({ viewport: { width: PHONE_WIDTH, height: 800 } })
+
+  for (const [language, line] of Object.entries(SHARING_LINE)) {
+    test(`names what sharing a bot keeps, in ${language}, and fits`, async ({ page }) => {
+      await page.goto(`/${language}/privacy`)
+
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      await expect(page.getByText('2026-12-28')).toBeVisible()
+      await expect(page.getByText(line, { exact: false })).toBeVisible()
+      expect(await findingsOf(page)).toEqual([])
+    })
+  }
+})
