@@ -8,7 +8,7 @@
 //
 // Needs the builds of the API and of the runner (`dist/main.js` of each) and Docker. The stubs are the ones of the API's own tests, run as they are by Node's type stripping.
 import { spawn } from 'node:child_process'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { MAINTENANCE_TASK, maintenanceQueue, stageQueue } from '@quaerentor/contracts'
@@ -150,6 +150,41 @@ try {
     const deleter = query.get('deletedBy')
     if (deleter !== null) {
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.deletedBy(deleter)))
+      return
+    }
+    // An invitation link of the readers of a bot (27.5), made as the admin's page will (27.3): in a language, for a bot or for the service; the answer is
+    // its code, which the page of the invitation takes. `cancelReaderLink` ends the link of a code
+    const linkLanguage = query.get('readerLink')
+    if (linkLanguage !== null) {
+      const code = randomBytes(32).toString('base64url')
+      db.readerLink
+        .create({
+          data: {
+            id: randomUUID(),
+            digest: createHash('sha256').update(code).digest('hex'),
+            sealedCode: 'not-a-seal-of-the-specs',
+            botId: query.get('bot'),
+            language: linkLanguage,
+            createdAt: new Date()
+          }
+        })
+        .then(
+          () => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ code })),
+          (error) => response.writeHead(500).end(String(error))
+        )
+      return
+    }
+    const cancelled = query.get('cancelReaderLink')
+    if (cancelled !== null) {
+      db.readerLink
+        .updateMany({
+          where: { digest: createHash('sha256').update(cancelled).digest('hex') },
+          data: { cancelledAt: new Date() }
+        })
+        .then(
+          () => response.writeHead(204).end(),
+          (error) => response.writeHead(500).end(String(error))
+        )
       return
     }
     const raise = async () => {

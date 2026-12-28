@@ -4975,5 +4975,13 @@
       "by": "Gesetzt von {who}, {date}",
       "former": "ein früherer Gast"
     }
+  },
+  "Invite": {
+    "bot": "„{name}“ schickt Ihnen seine Beiträge in Telegram.",
+    "service": "Die Beiträge kommen zu Ihnen in Telegram.",
+    "open": "Telegram öffnen",
+    "gone": "Dieser Link funktioniert nicht.",
+    "busy": "Zu viele Versuche. Warten Sie eine Minute und öffnen Sie den Link erneut.",
+    "qr": "QR-Code: Richten Sie die Kamera Ihres Telefons darauf, um Telegram zu öffnen"
   }
 }
