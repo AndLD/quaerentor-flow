@@ -2787,7 +2787,6 @@
         "reached": "{reached} of {total, plural, one {# reader} other {# readers}} got the post.",
         "held": {
           "no-permission": "The post goes to no reader: the owner of this bot may not have readers now.",
-          "service-keys": "The post goes to no reader: the owner is on the service’s keys, and readers get posts made on the owner’s own key only.",
           "other": "The post has not gone to the readers yet: the service’s Telegram bot could not send it."
         }
       },

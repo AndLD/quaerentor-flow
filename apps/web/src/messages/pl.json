@@ -2787,7 +2787,6 @@
         "reached": "{reached} z {total, plural, one {# czytelnika} few {# czytelników} many {# czytelników} other {# czytelnika}} otrzymało wpis.",
         "held": {
           "no-permission": "Wpis nie trafia do żadnego czytelnika: właściciel tego bota nie może teraz mieć czytelników.",
-          "service-keys": "Wpis nie trafia do żadnego czytelnika: właściciel korzysta z kluczy usługi, a czytelnicy dostają tylko wpisy przygotowane na własnym kluczu właściciela.",
           "other": "Wpis jeszcze nie dotarł do czytelników: bot Telegrama usługi nie mógł go wysłać."
         }
       },

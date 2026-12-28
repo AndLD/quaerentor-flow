@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common'
 import { PERMISSION } from '@quaerentor/contracts'
 import type { Clock, ReaderFeed } from '@quaerentor/kernel'
 import { createAccessControl } from '../access/index.js'
-import { IDENTITY, PrismaServiceKeySwitch, type Identity } from '../accounts/index.js'
+import { IDENTITY, type Identity } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, SERVICE_BOT_NAME } from '../nest/index.js'
 import { ReaderAudiences } from './application/reader-audience.js'
@@ -15,11 +15,7 @@ import { PrismaReaderRepository } from './infrastructure/prisma-reader-repositor
 /** The rule of who may have readers over a store: the API and the runner both make it here. */
 export const createReaderRule = (database: Database, clock: Clock): ReaderRule => {
   const access = createAccessControl(database, clock)
-  const serviceKeys = new PrismaServiceKeySwitch(database)
-  return new ReaderRule(
-    async (ownerId) => (await access.permissionsOf(ownerId)).includes(PERMISSION.ReadersManage),
-    (ownerId) => serviceKeys.isOn(ownerId)
-  )
+  return new ReaderRule(async (ownerId) => (await access.permissionsOf(ownerId)).includes(PERMISSION.ReadersManage))
 }
 
 /** Whether an owner may have readers now, over a store: what the sweep of the digests asks. */

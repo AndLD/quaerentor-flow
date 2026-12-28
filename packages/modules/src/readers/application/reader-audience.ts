@@ -16,11 +16,8 @@ export class ReaderAudiences implements ReaderFeed {
     const readers = await this.readers.ofBot(botId)
     // No reader, nothing to hold back: the rule is asked only of a bot that has some
     if (readers.length === 0) return { readers: [] }
-    const verdict = await this.rule.verdictOf(ownerId)
-    if (verdict === READER_VERDICT.Allowed) return { readers: readers.map(({ telegramId }) => telegramId) }
-    return {
-      readers: [],
-      held: verdict === READER_VERDICT.NoPermission ? READERS_HELD.NoPermission : READERS_HELD.ServiceKeys
-    }
+    if ((await this.rule.verdictOf(ownerId)) === READER_VERDICT.Allowed)
+      return { readers: readers.map(({ telegramId }) => telegramId) }
+    return { readers: [], held: READERS_HELD.NoPermission }
   }
 }

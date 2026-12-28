@@ -136,17 +136,14 @@ describe('the sending of a post to the readers of a bot', () => {
     expect(sent.map(([chat]) => chat)).toEqual(['11', '11'])
   })
 
-  it.each([
-    ['no permission', { readers: [], held: 'no-permission' as const }, 'no-permission'],
-    ['the service’s keys', { readers: [], held: 'service-keys' as const }, 'service-keys']
-  ])('sends nothing and says why when the rule holds it back: %s', async (_name, audience, why) => {
-    const { sender, sent, rows } = setUp(audience)
+  it('sends nothing and says why when the rule holds it back: no permission', async () => {
+    const { sender, sent, rows } = setUp({ readers: [], held: 'no-permission' })
 
     const result = await sender.send(run, ownerConfiguration, POST, null, false)
 
     expect(sent).toEqual([])
     expect(result).toEqual({ deliveries: [], waiting: false })
-    expect(rows.sending).toEqual({ taken: false, held: why })
+    expect(rows.sending).toEqual({ taken: false, held: 'no-permission' })
   })
 
   it('does not take the readers of a run while the rule holds it, and takes them once it lets it', async () => {

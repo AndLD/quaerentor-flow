@@ -1,9 +1,7 @@
 /** Why the posts of a bot go to none of its readers, though it has some: what the readers' rule says (phase 27). */
 export const READERS_HELD = {
   /** The bot's owner is not an admin with the permission for readers. */
-  NoPermission: 'no-permission',
-  /** An admin put the bot's owner on the service's keys: the posts go to the owner's own chat alone. */
-  ServiceKeys: 'service-keys'
+  NoPermission: 'no-permission'
 } as const
 export type ReadersHeld = (typeof READERS_HELD)[keyof typeof READERS_HELD]
 

@@ -495,21 +495,17 @@ describe('the publishing to the readers of a bot', () => {
     expect(sentTo().sort()).toEqual([OWN_CHAT, ...readers].sort())
   })
 
-  it('sends only the owner’s own chat of a user an admin put on the service’s keys', async () => {
+  it('sends the readers the post, once, of a user an admin put on the service’s keys (the owner’s rule of 2026-12-29)', async () => {
     await join()
     const botId = await botOf()
-    await addReaders(botId, 2)
+    const readers = await addReaders(botId, 2)
     await database.serviceKeyUser.create({ data: { userId: ANN.id, enabledAt: now } })
     const runId = await writtenRun(botId)
 
     await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
 
-    expect(sentTo()).toEqual([OWN_CHAT])
-    expect((await reports.of(ANN, botId, runId))?.problems.readers).toEqual({
-      total: 0,
-      reached: 0,
-      held: 'service-keys'
-    })
+    expect(sentTo().sort()).toEqual([OWN_CHAT, ...readers].sort())
+    expect((await reports.of(ANN, botId, runId))?.problems.readers).toEqual({ total: 2, reached: 2 })
     await database.serviceKeyUser.delete({ where: { userId: ANN.id } })
   })
 
