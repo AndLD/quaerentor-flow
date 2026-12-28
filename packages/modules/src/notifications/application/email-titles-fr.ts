@@ -55,6 +55,7 @@ export const FRENCH_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.BotInvitation]: 'Une invitation à un bot partagé',
   [K.BotInvitationAnswered]: 'Votre invitation a reçu une réponse',
   [K.BotAccessChanged]: 'Votre accès à un bot partagé a changé',
+  [K.BotManagerActed]: 'Un gestionnaire a modifié l’un de vos bots',
   [K.MaintenanceAnnounced]: 'Une maintenance est annoncée',
   [K.MaintenanceStarted]: 'La maintenance a commencé',
   [K.MaintenanceEnded]: 'La maintenance est terminée',

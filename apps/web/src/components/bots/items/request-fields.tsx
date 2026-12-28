@@ -4,7 +4,13 @@ import type { JSX } from 'react'
 import { SelectField } from '@/components/account/select-field'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { TextField } from '@/components/account/text-field'
-import { type RequestDraft, secretNamesOfRequestDraft, type SecretValues } from '@/lib/bots/items-draft'
+import {
+  type RequestDraft,
+  secretNamesOfRequestDraft,
+  type SecretOrigins,
+  type SecretValues
+} from '@/lib/bots/items-draft'
+import { useOwnsKeys } from './owns-keys'
 import { SecretValueField } from './secret-value-field'
 import type { PartError } from './use-item-errors'
 
@@ -13,6 +19,7 @@ function SecretInputs({
   botId,
   request,
   saved,
+  origins,
   typed,
   onType,
   onSaved
@@ -20,11 +27,13 @@ function SecretInputs({
   botId: string
   request: RequestDraft
   saved: readonly RequestSecretStatus[]
+  origins: SecretOrigins
   typed: SecretValues
   onType: (name: string, value: string) => void
   onSaved: (status: RequestSecretStatus) => void
 }): JSX.Element {
   const t = useTranslations('Bots.items')
+  const ownsKeys = useOwnsKeys()
   const names = secretNamesOfRequestDraft(request)
   const missing = names.filter((name) => !saved.some((secret) => secret.name === name))
   return (
@@ -34,19 +43,21 @@ function SecretInputs({
           {t('secretNeeded', { names: missing.join(', ') })} {t('secretMissing', { names: missing.join(', ') })}
         </p>
       )}
-      {names.map((name) => (
-        <SecretValueField
-          key={name}
-          botId={botId}
-          name={name}
-          saved={saved.find((secret) => secret.name === name)}
-          typed={typed[name] ?? ''}
-          onType={(value) => {
-            onType(name, value)
-          }}
-          onSaved={onSaved}
-        />
-      ))}
+      {ownsKeys &&
+        names.map((name) => (
+          <SecretValueField
+            key={name}
+            botId={botId}
+            name={name}
+            saved={saved.find((secret) => secret.name === name)}
+            origins={origins[name] ?? []}
+            typed={typed[name] ?? ''}
+            onType={(value) => {
+              onType(name, value)
+            }}
+            onSaved={onSaved}
+          />
+        ))}
     </>
   )
 }
@@ -56,6 +67,7 @@ export function RequestFields({
   botId,
   request,
   saved,
+  origins,
   typed,
   errorOf,
   onType,
@@ -65,6 +77,7 @@ export function RequestFields({
   botId: string
   request: RequestDraft
   saved: readonly RequestSecretStatus[]
+  origins: SecretOrigins
   typed: SecretValues
   errorOf: PartError
   onType: (name: string, value: string) => void
@@ -114,7 +127,15 @@ export function RequestFields({
       {area('query')}
       {request.method === API_METHOD.Post && area('body')}
       {area('headers')}
-      <SecretInputs botId={botId} request={request} saved={saved} typed={typed} onType={onType} onSaved={onSaved} />
+      <SecretInputs
+        botId={botId}
+        request={request}
+        saved={saved}
+        origins={origins}
+        typed={typed}
+        onType={onType}
+        onSaved={onSaved}
+      />
     </div>
   )
 }

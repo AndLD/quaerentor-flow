@@ -1,4 +1,13 @@
-import { type BotConfiguration, type PlanLimits, planLimitsSchema, scheduleSchema } from '@quaerentor/contracts'
+import {
+  type BotConfiguration,
+  type PlanLimits,
+  GUESTS_PER_BOT,
+  guestsPerBotSchema,
+  planLimitsSchema,
+  SENTENCE_LENGTH,
+  scheduleSchema,
+  sentenceLengthSchema
+} from '@quaerentor/contracts'
 import type { Database } from '../database/index.js'
 
 /** The one row of the defaults an admin set (task 13.14). */
@@ -16,10 +25,16 @@ export interface StoredDefaults {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
+/** The limits of a plan as stored: those saved before I-227 have no sentence length, which is read as the default 500. */
+const storedPlanLimitsSchema = planLimitsSchema.extend({
+  sentenceLength: sentenceLengthSchema.catch(SENTENCE_LENGTH.default),
+  guestsPerBot: guestsPerBotSchema.catch(GUESTS_PER_BOT.default)
+})
+
 const planLimitsOf = (value: unknown): Record<string, PlanLimits> =>
   Object.fromEntries(
     Object.entries(isRecord(value) ? value : {}).flatMap(([plan, limits]): [string, PlanLimits][] => {
-      const parsed = planLimitsSchema.safeParse(limits)
+      const parsed = storedPlanLimitsSchema.safeParse(limits)
       return parsed.success ? [[plan, parsed.data]] : []
     })
   )

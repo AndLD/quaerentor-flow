@@ -1,6 +1,7 @@
 import { NOTIFICATION_KIND } from '@quaerentor/kernel/terms'
 import type { QueueDefinition } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
+import { type BotInvitationJob, botInvitationJobSchema } from '../bots/bot-invitation.js'
 
 /** The emails that are not a notification: the approval of a person of the waiting list. */
 export const EMAIL_TEMPLATE = { Approval: 'approval' } as const
@@ -16,6 +17,25 @@ export type EmailJob = z.infer<typeof emailJobSchema>
 export const emailQueue: QueueDefinition<EmailJob> = {
   name: 'emails',
   parse: (value) => emailJobSchema.parse(value)
+}
+
+/**
+ * The tries of every email (I-228), named once: a failure of the sender that passes (no answer from SES, too many requests, an error of its side)
+ * is tried again over about an hour, the first wait of two minutes doubling (2, 4, 8, 16 and 32 minutes). No place that sends an email names
+ * its own: it takes `emailSendOptions`, so that none can leave the tries out.
+ */
+export const EMAIL_RETRY = { attempts: 6, backoffMs: 120_000 } as const
+
+/** The options of a job of the email queue: its id, which has no colon, and the tries of every email. */
+export const emailSendOptions = (id: string): { id: string; retry: typeof EMAIL_RETRY } => ({
+  id: id.replaceAll(':', '-'),
+  retry: EMAIL_RETRY
+})
+
+/** The invitation of a person to a bot, which is emailed to its address and not to a user (task 22.3): the invitation's id alone is in the job. */
+export const botInvitationEmailQueue: QueueDefinition<BotInvitationJob> = {
+  name: 'bot-invitation-emails',
+  parse: (value) => botInvitationJobSchema.parse(value)
 }
 
 /** What became of an email in the log of the admins. */

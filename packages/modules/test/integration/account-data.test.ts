@@ -62,7 +62,7 @@ describe('the data of an account', () => {
     await database.userApiKey.create({
       data: { userId, provider: 'tavily', record: SECRET, hint: '…abcd', keyId: 'key-1', createdAt: at, updatedAt: at }
     })
-    await database.userLimitOverride.create({ data: { userId, bots: 7, updatedAt: at } })
+    await database.userLimitOverride.create({ data: { userId, bots: 7, sentenceLength: 1500, updatedAt: at } })
     await database.session.create({
       data: {
         id: id(owner, 1),
@@ -392,7 +392,7 @@ describe('the data of an account', () => {
         id: ANN,
         email: 'a@example.com',
         hasAvatar: true,
-        limitOverrides: { bots: 7 }
+        limitOverrides: { bots: 7, sentenceLength: 1500, dataRequestTestsPerDay: null }
       })
       expect(data.bots.map(({ id: botId, deletedAt }) => [botId, deletedAt !== null])).toEqual([
         [id('a', 3, 1), false],
@@ -629,6 +629,119 @@ describe('the data of an account', () => {
         notifications: [],
         profile: { hasAvatar: false, limitOverrides: null }
       })
+    })
+  })
+
+  describe('sharing (task 22.5)', () => {
+    const ANN_BOT = id('a', 3, 1)
+    const BOB_BOT = id('b', 3, 1)
+    const CAROL = id('b', 8)
+    const invitation = (botId: string, invitedBy: string, email: string, n: number): Promise<unknown> =>
+      database.botInvitation.create({
+        data: {
+          id: id('b', 11, n),
+          botId,
+          invitedBy,
+          email,
+          access: 'viewer',
+          createdAt: at,
+          expiresAt: new Date(at.getTime() + 14 * 86_400_000)
+        }
+      })
+
+    const share = async (): Promise<void> => {
+      await database.user.create({
+        data: { id: CAROL, email: 'carol@example.org', language: 'en', timeZone: 'Europe/Kyiv', createdAt: at }
+      })
+      await database.botGuest.createMany({
+        data: [
+          { botId: ANN_BOT, userId: BOB, access: 'editor', createdAt: at, updatedAt: at },
+          { botId: ANN_BOT, userId: CAROL, access: 'viewer', createdAt: at, updatedAt: at, restsSince: at },
+          { botId: BOB_BOT, userId: ANN, access: 'viewer', createdAt: at, updatedAt: at }
+        ]
+      })
+      await invitation(ANN_BOT, ANN, 'waiting-person@example.org', 1)
+    }
+
+    afterEach(async () => {
+      await database.botInvitation.deleteMany()
+      await database.botGuest.deleteMany()
+      await database.user.deleteMany({ where: { id: CAROL } })
+    })
+
+    it('names the guests of the own bots and the bots shared with the user, and none of the settings, the invitations or the address of a guest', async () => {
+      await share()
+
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(data.botGuests).toEqual([
+        { botId: ANN_BOT, label: 'name of b', access: 'editor', since: at.toISOString(), resting: false },
+        { botId: ANN_BOT, label: 'c***@e***.org', access: 'viewer', since: at.toISOString(), resting: true }
+      ])
+      expect(data.sharedWithUser).toEqual([
+        { botId: BOB_BOT, botName: 'bot 1 of b', access: 'viewer', since: at.toISOString(), resting: false }
+      ])
+      // The bots of the file are the user's own: the shared bot's settings, runs and posts are not in it
+      expect(data.bots.map(({ id: botId }) => botId)).not.toContain(BOB_BOT)
+      const text = JSON.stringify(data)
+      for (const forbidden of ['carol@example.org', 'waiting-person', 'configuration of b', 'b@example.com']) {
+        expect(text).not.toContain(forbidden)
+      }
+    })
+
+    it('counts what the user made on the bots of others, the bots they have no access to now too', async () => {
+      await share()
+      await database.botVersion.create({
+        data: { botId: BOB_BOT, version: 3, configuration: {}, createdAt: at, authorUserId: ANN }
+      })
+      // A draft that a test took has a number below 0 and is no version that the user saved
+      await database.botVersion.create({
+        data: { botId: BOB_BOT, version: -1, configuration: {}, createdAt: at, authorUserId: ANN }
+      })
+      await database.run.updateMany({ where: { botId: BOB_BOT }, data: { startedBy: ANN } })
+      await database.botGuest.deleteMany({ where: { userId: ANN } })
+
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(data.sharedWithUser).toBeUndefined()
+      expect(data.madeOnOthersBots).toEqual([{ botId: BOB_BOT, versionsSaved: 1, runsStarted: 1 }])
+    })
+
+    it('adds nothing to the file of a user who shares nothing', async () => {
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect([data.botGuests, data.sharedWithUser, data.madeOnOthersBots]).toEqual([undefined, undefined, undefined])
+    })
+
+    it('ends with the erasure of the person: their access, the invitations to their address, and the author of what they saved', async () => {
+      await share()
+      await invitation(BOB_BOT, BOB, 'a@example.com', 2)
+      await invitation(BOB_BOT, BOB, 'someone-else@example.org', 3)
+      await database.botVersion.create({
+        data: { botId: BOB_BOT, version: 3, configuration: {}, createdAt: at, authorUserId: ANN }
+      })
+      await deletions().request({
+        userId: ANN,
+        requestedAt: at,
+        eraseAt: new Date('2027-01-09T10:00:00Z'),
+        refreshToken: null
+      })
+
+      expect(await new PrismaErasureStore(database).erase(ANN, new Date('2027-01-20T10:00:00Z'))).toBe(true)
+
+      expect(await database.botGuest.findMany({ where: { userId: ANN } })).toEqual([])
+      // The address goes, the invitation lives on to its end, and the other address is untouched
+      expect(
+        (await database.botInvitation.findMany({ select: { email: true }, orderBy: { id: 'asc' } })).map(
+          ({ email }) => email
+        )
+      ).toEqual([`erased-${id('b', 11, 2)}@invalid`, 'someone-else@example.org'])
+      expect(
+        (await database.botVersion.findUniqueOrThrow({ where: { botId_version: { botId: BOB_BOT, version: 3 } } }))
+          .authorUserId
+      ).toBeNull()
+      // Her own bot went with its guests
+      expect(await database.botGuest.count({ where: { botId: ANN_BOT } })).toBe(0)
     })
   })
 

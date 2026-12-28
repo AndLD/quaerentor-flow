@@ -11,6 +11,23 @@ import {
   roleSchema
 } from './access/access.js'
 import { auditListSchema, auditSearchSchema } from './access/audit.js'
+import {
+  acceptedInvitationSchema,
+  botGiftListSchema,
+  botGuestListSchema,
+  botInvitationListSchema,
+  changeGuestAccessSchema,
+  declineInvitationSchema,
+  invitationLinkSchema,
+  botSharingSchema,
+  botStandingSchema,
+  invitedSchema,
+  handBotOverSchema,
+  inviteGuestSchema,
+  myInvitationListSchema,
+  openInvitationSchema,
+  myInvitationSchema
+} from './bots/bot-invitation.js'
 import { automaticSourcesSchema } from './bots/bot-version.js'
 import { botVersionDetailSchema, botVersionPageSchema, botVersionSearchSchema } from './bots/bot-history.js'
 import { accountDeletionSchema, requestDeletionSchema } from './accounts/deletion.js'
@@ -86,6 +103,7 @@ import {
 } from './bots/bot.js'
 import {
   apiKeyListSchema,
+  botApiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
   botsWithOwnKeysSchema,
@@ -98,6 +116,7 @@ import {
   channelConnectionAnswerSchema,
   newChannelConnectionSchema,
   userTelegramBotSchema,
+  botTelegramBotsSchema,
   userTelegramBotsSchema
 } from './telegram/bots.js'
 import {
@@ -248,7 +267,13 @@ import {
   unsubscribeSchema
 } from './notifications/emails.js'
 import { noticeAudienceSchema, noticeSentSchema, sendNoticeSchema } from './notifications/notices.js'
+import { adminGuestEndedSchema, adminGuestListSchema, adminSharedBotListSchema } from './admin/guests.js'
 import { chooseNotificationSchema, notificationSettingsSchema } from './notifications/settings.js'
+import {
+  chooseSharedBotNoticeSchema,
+  sharedBotNoticeSchema,
+  sharedBotNoticesSchema
+} from './notifications/shared-bots.js'
 import {
   botLikeSchema,
   botProfileSchema,
@@ -945,6 +970,47 @@ export const API_ROUTES = {
     body: chooseNotificationSchema,
     response: notificationSettingsSchema
   },
+  listAdminBotGuests: {
+    method: 'get',
+    path: '/admin/bots/{botId}/guests',
+    operationId: 'listAdminBotGuests',
+    summary:
+      'The guests of a bot, by name and address, with the access of each and whether it rests; bots.view (task 22.5)',
+    response: adminGuestListSchema
+  },
+  endAdminBotGuest: {
+    method: 'delete',
+    path: '/admin/bots/{botId}/guests/{userId}',
+    operationId: 'endAdminBotGuest',
+    summary:
+      'Ends the access of a guest of a bot, and tells the guest, as the owner would; bots.manage, audited; 404 for a user who is no guest of the bot (task 22.5)',
+    response: adminGuestEndedSchema
+  },
+  listAdminSharedBots: {
+    method: 'get',
+    path: '/admin/users/{userId}/shared-bots',
+    operationId: 'listAdminSharedBots',
+    summary:
+      'The bots that other users shared with the user, with the access and whether it rests; users.view (task 22.5)',
+    response: adminSharedBotListSchema
+  },
+  getSharedBotNotices: {
+    method: 'get',
+    path: '/notifications/shared-bots',
+    operationId: 'getSharedBotNotices',
+    summary:
+      'The bots that are shared with the signed-in user as an editor, and whether they are told what goes wrong with each; it is off at first (task 22.5)',
+    response: sharedBotNoticesSchema
+  },
+  chooseSharedBotNotice: {
+    method: 'put',
+    path: '/notifications/shared-bots/{sharedBotId}',
+    operationId: 'chooseSharedBotNotice',
+    summary:
+      'Switches on or off, for one bot shared with the signed-in user as an editor, that they are told what goes wrong with it, by their own choices of channels; 404 for a bot they are no editor of (task 22.5)',
+    body: chooseSharedBotNoticeSchema,
+    response: sharedBotNoticeSchema
+  },
   unsubscribeFromNotifications: {
     method: 'post',
     path: '/notifications/unsubscribe',
@@ -1041,7 +1107,7 @@ export const API_ROUTES = {
     path: '/bot-ideas',
     operationId: 'createBotIdea',
     summary:
-      "Asks the model for a bot from one sentence, on the user's own key or on the service's for a test; 429 ideas_used, and where the service's key is spent 403 test_residence_needed, test_region or test_closed, 503 test_busy",
+      "Asks the model for a bot from one sentence, on the user's own key or on the service's for a test; 422 sentence_limit for a sentence longer than the user's limit, 429 ideas_used, and where the service's key is spent 403 test_residence_needed, test_region or test_closed, 503 test_busy",
     body: createBotIdeaSchema,
     response: botIdeaSchema
   },
@@ -1263,6 +1329,136 @@ export const API_ROUTES = {
     body: addDestinationSchema,
     response: botSchema
   },
+  listBotInvitations: {
+    method: 'get',
+    path: '/bots/{botId}/invitations',
+    operationId: 'listBotInvitations',
+    summary:
+      'The invitations of the bot that wait, with whether the service sends emails at all; the owner only (task 22.3). The list holds what the owner typed and no word of whether an address has an account',
+    response: botInvitationListSchema
+  },
+  inviteToBot: {
+    method: 'post',
+    path: '/bots/{botId}/invitations',
+    operationId: 'inviteToBot',
+    summary:
+      'Invites a person by their email, as a viewer or an editor; the owner only. The answer is the same for an address with an account and one without (the invitation, its link, and whether the service sends emails at all); a second invitation to the address takes the place of the first. 409 invitation_own_address, 422 guests_limit when the guests of the bot and the invitations that wait are as many as the plan of the owner allows, 429 invitation_limit (task 22.3, 22.5)',
+    body: inviteGuestSchema,
+    response: invitedSchema
+  },
+  handBotOver: {
+    method: 'post',
+    path: '/bots/{botId}/handover',
+    operationId: 'handBotOver',
+    summary:
+      'Offers the bot to another user by their email, as an invitation whose access is owner, with what the owner stays as (manager, editor, viewer or none); the owner only (task 22.6). The answer is the same for an address with an account and one without; a new offer takes the place of the one that waits; the link is shown to copy where no email goes out. 409 invitation_own_address, 429 invitation_limit',
+    body: handBotOverSchema,
+    response: invitedSchema
+  },
+  getBotInvitationLink: {
+    method: 'get',
+    path: '/bots/{botId}/invitations/{invitationId}/link',
+    operationId: 'getBotInvitationLink',
+    summary:
+      'The link of an invitation that waits, made again for the owner to send it themselves; the link of the email is not ended by it, and the link lets nobody in by itself (task 22.3)',
+    response: invitationLinkSchema
+  },
+  withdrawBotInvitation: {
+    method: 'delete',
+    path: '/bots/{botId}/invitations/{invitationId}',
+    operationId: 'withdrawBotInvitation',
+    summary: 'Takes an invitation back: its link stops working and the address is erased (task 22.3)',
+    response: deletedSchema
+  },
+  listBotGifts: {
+    method: 'get',
+    path: '/bots/{botId}/gifts',
+    operationId: 'listBotGifts',
+    summary:
+      "What guests gave to the bot that stays with it when their access ends (a channel's token, a key, a secret of a data request), each with who gave it; never a value; the owner and a manager (task I-233)",
+    response: botGiftListSchema
+  },
+  listBotGuests: {
+    method: 'get',
+    path: '/bots/{botId}/guests',
+    operationId: 'listBotGuests',
+    summary:
+      'The guests of the bot, by a name or a masked address, and whether the access of each rests because the owner has more guests than the plan allows; the owner only (task 22.3, 22.5)',
+    response: botGuestListSchema
+  },
+  changeBotGuestAccess: {
+    method: 'put',
+    path: '/bots/{botId}/guests/{userId}',
+    operationId: 'changeBotGuestAccess',
+    summary: 'Changes the access of a guest of the bot; the owner only, and the guest is told (task 22.3)',
+    body: changeGuestAccessSchema,
+    response: deletedSchema
+  },
+  removeBotGuest: {
+    method: 'delete',
+    path: '/bots/{botId}/guests/{userId}',
+    operationId: 'removeBotGuest',
+    summary: 'Ends the access of a guest of the bot; the owner only, and the guest is told (task 22.3)',
+    response: deletedSchema
+  },
+  leaveBot: {
+    method: 'post',
+    path: '/bots/{botId}/leave',
+    operationId: 'leaveBot',
+    summary:
+      'A guest leaves a bot that was shared with them; the owner is told. 404 for the owner of the bot and for a stranger (task 22.3)',
+    response: deletedSchema
+  },
+  getBotStanding: {
+    method: 'get',
+    path: '/bots/{botId}/standing',
+    operationId: 'getBotStanding',
+    summary:
+      'What the signed-in user is to the bot (its owner, an editor or a viewer), the owner by name, how many guests it has, and who saved its settings last; any access that sees the bot (task 22.4)',
+    response: botStandingSchema
+  },
+  listSharedBots: {
+    method: 'get',
+    path: '/shared-bots',
+    operationId: 'listSharedBots',
+    summary:
+      'The bots that other users shared with the signed-in user, each with its owner and the access, and how many guests each of their own bots has (task 22.4)',
+    response: botSharingSchema
+  },
+  listMyInvitations: {
+    method: 'get',
+    path: '/invitations',
+    operationId: 'listMyInvitations',
+    summary:
+      'The invitations that wait for the signed-in user: those for the confirmed email of their account, which an owner has not refused them (task 22.3)',
+    response: myInvitationListSchema
+  },
+  openInvitation: {
+    method: 'post',
+    path: '/invitations/open',
+    operationId: 'openInvitation',
+    summary:
+      'What the link of an invitation opens, for the signed-in user. 404 for a link that does not open or has ended; 403 invitation_other_account, with the address that the invitation is for, masked, when the account is another one (task 22.3)',
+    body: openInvitationSchema,
+    response: myInvitationSchema
+  },
+  acceptInvitation: {
+    method: 'post',
+    path: '/invitations/{invitationId}/accept',
+    operationId: 'acceptInvitation',
+    summary:
+      "Accepts an invitation for the confirmed email of the signed-in account, and gives them the access; 404 for anyone else and for an invitation that has ended; 422 guests_limit when the bot has as many guests as the plan of its owner allows now, and the invitation waits (task 22.3, 22.5). For the offer of the bot itself (access owner): 409 handover_busy while a run of the bot, or a resend of its posts, works, 422 handover_does_not_fit with the limits of the new owner's plan that the bot passes in `limits` (task 22.6)",
+    response: acceptedInvitationSchema
+  },
+  declineInvitation: {
+    method: 'post',
+    path: '/invitations/{invitationId}/decline',
+    operationId: 'declineInvitation',
+    summary:
+      'Declines an invitation, and may refuse every invitation of the same owner from then on; 404 for anyone else and for an invitation that has ended (task 22.3)',
+    body: declineInvitationSchema,
+    response: deletedSchema
+  },
   listRequestSecrets: {
     method: 'get',
     path: '/bots/{botId}/request-secrets',
@@ -1382,6 +1578,14 @@ export const API_ROUTES = {
     summary: 'Ends the wait for a channel',
     response: deletedSchema
   },
+  listBotTelegramBots: {
+    method: 'get',
+    path: '/bots/{botId}/telegram-bots',
+    operationId: 'listBotTelegramBots',
+    summary:
+      "The owner's Telegram bots that the bot already uses, with no hint of a token: what a manager may connect a channel with besides their own; the owner and a manager (task I-233)",
+    response: botTelegramBotsSchema
+  },
   listApiKeys: {
     method: 'get',
     path: '/account/keys',
@@ -1417,8 +1621,8 @@ export const API_ROUTES = {
     path: '/bots/{botId}/keys',
     operationId: 'listBotApiKeys',
     summary:
-      "A bot's own keys of the search and the model, by their hints; 404 for a bot that is not the user's (I-188)",
-    response: apiKeyListSchema
+      "A bot's own keys of the search and the model, by their hints, and the providers whose key the bot's owner has in their account, with no hint of it; the owner and a manager; 404 for any other (I-188, I-233)",
+    response: botApiKeyListSchema
   },
   setBotApiKey: {
     method: 'put',

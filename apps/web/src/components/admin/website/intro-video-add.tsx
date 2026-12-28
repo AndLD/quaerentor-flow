@@ -1,6 +1,6 @@
 'use client'
 
-import type { AdminIntroVideos } from '@quaerentor/contracts'
+import type { AdminIntroVideos, VideoShape } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useEffect, useMemo, useRef, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { createApiClient } from '@/lib/api/client'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { type OpenedVideo, openVideo, posterOf, VideoRefused, type VideoProblem } from '@/lib/site/intro-video-file'
+import { IntroVideoPlayers, type PlayerChoice } from './intro-video-players'
 import { useVideoUpload } from './use-video-upload'
 
 /** The name that a file gives a video: its own, without the ending. */
@@ -48,6 +49,8 @@ export function IntroVideoAdd({
   const frames = useRef(0)
   const [file, setFile] = useState<File | null>(null)
   const [seconds, setSeconds] = useState(0)
+  const [shape, setShape] = useState<VideoShape | null>(null)
+  const [players, setPlayers] = useState<PlayerChoice>({ computer: null, phone: null })
   const [second, setSecond] = useState(0)
   const [poster, setPoster] = useState<Blob | null>(null)
   const [name, setName] = useState('')
@@ -74,6 +77,7 @@ export function IntroVideoAdd({
     setSeconds(0)
     setSecond(0)
     setName('')
+    setPlayers({ computer: null, phone: null })
   }
 
   async function frameAt(at: number): Promise<void> {
@@ -99,6 +103,7 @@ export function IntroVideoAdd({
       opened.current = video
       setFile(chosen)
       setSeconds(video.seconds)
+      setShape(video.shape)
       setName(nameOf(chosen))
       const start = Math.min(1, video.seconds / 2)
       setSecond(start)
@@ -152,7 +157,16 @@ export function IntroVideoAdd({
       }
       kept.push(picture.file.key)
       const { data, error } = await api.POST('/admin/site-content/videos', {
-        body: { name: name.trim(), video: sent.file.key, seconds, poster: picture.file.key, subtitles: {} }
+        body: {
+          name: name.trim(),
+          video: sent.file.key,
+          seconds,
+          shape,
+          computerPlayer: players.computer,
+          phonePlayer: players.phone,
+          poster: picture.file.key,
+          subtitles: {}
+        }
       })
       if (data === undefined) {
         setFailure(failureOf(error))
@@ -210,10 +224,12 @@ export function IntroVideoAdd({
       {file !== null && (
         <>
           <p className="text-sm text-muted-foreground">
-            {t('details', {
+            {t(shape === null ? 'details' : 'detailsShaped', {
               name: file.name,
               seconds,
-              megabytes: (Math.round((file.size / 1024 / 1024) * 10) / 10).toLocaleString('en')
+              megabytes: (Math.round((file.size / 1024 / 1024) * 10) / 10).toLocaleString('en'),
+              width: shape?.width ?? 0,
+              height: shape?.height ?? 0
             })}
           </p>
           <fieldset className="grid min-w-0 gap-2">
@@ -256,6 +272,16 @@ export function IntroVideoAdd({
               />
             </label>
           </fieldset>
+          {preview !== null && (
+            <IntroVideoPlayers
+              idPrefix="new-video"
+              shape={shape}
+              poster={preview}
+              choice={players}
+              disabled={uploading}
+              onChange={setPlayers}
+            />
+          )}
           <label className="grid min-w-0 max-w-full gap-1 text-sm">
             <span>{t('name')}</span>
             <Input

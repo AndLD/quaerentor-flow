@@ -4,7 +4,7 @@ import type { JobQueue } from '@quaerentor/kernel'
 import { JOB_QUEUE } from '../../nest/index.js'
 import { NOTIFICATION_EMAILS, type NotificationEmails } from '../application/notification-emails.js'
 
-/** The API's consumer of the emails to send: only it holds the sender, and the queue tries again what the sender refused. */
+/** The API's consumer of the emails to send: only it holds the sender. The queue tries a job again only when the sender says its failure passes (a `PassingFailure`), with the tries of `EMAIL_RETRY`; any other failure ends the job among the failed ones. */
 @Injectable()
 export class EmailConsumer implements OnApplicationBootstrap {
   constructor(

@@ -28,6 +28,8 @@ interface IdeaCardProps {
   /** The user saved a key of Gemini of their own, which the request spends. */
   ownKey: boolean
   botLimit: Limit
+  /** The most characters of the sentence, by the user's plan (I-227). */
+  sentenceLimit: number
   /** The time zone of the user's account, which with the browser's tells whether the user is from Ukraine. */
   timeZone: string
   /** The press that makes the bot runs a test of it too, where one can be run: the first setup. */
@@ -54,6 +56,7 @@ export function IdeaCard({
   mode,
   ownKey,
   botLimit,
+  sentenceLimit,
   timeZone,
   offersTest = false,
   onCreated
@@ -75,7 +78,10 @@ export function IdeaCard({
       </SettingsCard>
     )
   }
-  const short = sentence.trim().length < IDEA_SENTENCE.min
+  const length = sentence.trim().length
+  const short = length < IDEA_SENTENCE.min
+  // A text over the limit is told and never cut: the field takes all that is typed or pasted
+  const over = Math.max(0, length - sentenceLimit)
 
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
@@ -84,7 +90,7 @@ export function IdeaCard({
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          if (short) return
+          if (short || over > 0) return
           markSetup(SETUP_STEP.SentenceWritten)
           setSentence(sentence)
           forgetExample()
@@ -94,14 +100,16 @@ export function IdeaCard({
         <TextAreaField
           name="sentence"
           label={t('sentence')}
-          hint={t('sentenceHint')}
-          maxLength={IDEA_SENTENCE.max}
+          hint={`${t('sentenceHint')} ${t('sentenceCount', { used: length, limit: sentenceLimit })}`}
+          error={over > 0 ? t('sentenceOver', { over, limit: sentenceLimit }) : undefined}
+          rows={5}
+          className="max-h-[60vh] min-h-32 overflow-y-auto"
           value={sentence}
           onChange={(event) => {
             setSentence(event.target.value)
           }}
         />
-        <Button type="submit" className="w-fit" disabled={pending || short}>
+        <Button type="submit" className="w-fit" disabled={pending || short || over > 0}>
           <PendingLabel pending={pending} label={t('ask')} pendingLabel={t('asking')} />
         </Button>
       </form>

@@ -138,13 +138,78 @@ export {
 } from './notifications/notifications.js'
 export { chatNoticeJobSchema, chatNoticeQueue, type ChatNoticeJob } from './notifications/chat-notices.js'
 export {
+  acceptedInvitationSchema,
+  BOT_GIFT_KIND,
+  botGiftKindSchema,
+  botGiftListSchema,
+  botGiftSchema,
+  botGuestListSchema,
+  botGuestSchema,
+  botInvitationJobId,
+  botInvitationJobSchema,
+  botInvitationListSchema,
+  botInvitationSchema,
+  changeGuestAccessSchema,
+  declineInvitationSchema,
+  BOT_STANDING,
+  botSharingSchema,
+  botStandingAccessSchema,
+  botStandingSchema,
+  GUEST_ACCESS_LEVEL,
+  guestAccessLevelSchema,
+  savedBySchema,
+  sharedBotSchema,
+  INVITATION_DAYS,
+  INVITATIONS_PER_DAY,
+  invitationLinkSchema,
+  handBotOverSchema,
+  handoverKeepsSchema,
+  HANDOVER_KEEPS,
+  INVITATION_ACCESS,
+  invitationAccessSchema,
+  invitedSchema,
+  inviteGuestSchema,
+  myInvitationListSchema,
+  myInvitationSchema,
+  openInvitationSchema,
+  type AcceptedInvitation,
+  type BotGuest,
+  type BotGift,
+  type BotGiftKind,
+  type BotGiftList,
+  type BotGuestList,
+  type BotInvitation,
+  type BotInvitationJob,
+  type BotInvitationList,
+  type BotSharing,
+  type BotStanding,
+  type BotStandingAccess,
+  type ChangeGuestAccess,
+  type DeclineInvitation,
+  type GuestAccessLevel,
+  type HandBotOver,
+  type HandoverKeeps,
+  type InvitationAccess,
+  type InvitationLink,
+  type Invited,
+  type InviteGuest,
+  type MyInvitation,
+  type MyInvitationList,
+  type OpenInvitation,
+  type SavedBy,
+  type SharedBot
+} from './bots/bot-invitation.js'
+export {
+  EMAIL_RETRY,
   EMAIL_STATUS,
   EMAIL_TEMPLATE,
   emailJobSchema,
   emailLogEntrySchema,
   emailLogListSchema,
   emailLogSearchSchema,
+  botInvitationEmailQueue,
   emailQueue,
+  emailSendOptions,
   emailStatusSchema,
   unsubscribedSchema,
   unsubscribeSchema,
@@ -266,6 +331,7 @@ export {
   botVersionSearchSchema,
   botVersionSummarySchema,
   changeItemSchema,
+  VERSION_GUEST,
   VERSION_MAKER,
   BOT_HISTORY_FOR_USERS,
   versionAreaSchema,
@@ -274,6 +340,7 @@ export {
   type BotVersionPage,
   type BotVersionSearch,
   type BotVersionSummary,
+  type VersionGuest,
   type VersionMaker,
   type VersionSite
 } from './bots/bot-history.js'
@@ -388,12 +455,14 @@ export {
   type UserTagsOfUser,
   type UserTagWithUsers
 } from './admin/user-tags.js'
-export { UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
+export { GUESTS_PER_BOT, SENTENCE_LENGTH, UNLIMITED, type Limit } from '@quaerentor/kernel/terms'
 export {
   limitSchema,
   limitsSchema,
   planSchema,
   plansSchema,
+  guestsPerBotSchema,
+  sentenceLengthSchema,
   usageSchema,
   type Limits,
   type Plan,
@@ -724,7 +793,12 @@ export { PUBLIC_FIELDS, shownOf, type PublicLevel } from './bots/public-fields.j
 export { MAX_REQUEST_SECRETS, SECRET_NAME, secretNamesOf } from './bots/schema-parts.js'
 export {
   hostOfRequest,
+  isOrigin,
+  MAX_SECRET_ORIGINS,
+  originOfRequest,
   secretHostsOf,
+  secretOriginsOf,
+  type SecretOrigins,
   secretNamesOfRequest,
   secretUsesOf,
   type SecretHosts,
@@ -738,6 +812,7 @@ export {
   requestSecretListSchema,
   requestSecretNameSchema,
   requestSecretSchema,
+  secretOriginSchema,
   requestSecretStatusSchema,
   type FixedItemTest,
   type FixedItemTestProblem,
@@ -780,6 +855,7 @@ export {
   newChannelConnectionSchema,
   TELEGRAM_BOT_KIND,
   userTelegramBotSchema,
+  botTelegramBotsSchema,
   userTelegramBotsSchema,
   type AddTelegramBot,
   type ChannelConnection,
@@ -789,12 +865,14 @@ export {
   type NewChannelConnection,
   type TelegramBotKind,
   type UserTelegramBot,
-  type UserTelegramBots
+  type UserTelegramBots,
+  type BotTelegramBots
 } from './telegram/bots.js'
 export {
   API_KEY_PROVIDER,
   API_KEY_STATE,
   apiKeyListSchema,
+  botApiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
   botsWithOwnKeysSchema,
@@ -802,6 +880,7 @@ export {
   destinationTokenStatusSchema,
   type ApiKey,
   type ApiKeyList,
+  type BotApiKeyList,
   type ApiKeyProvider,
   type ApiKeyState,
   type ApiKeyStatus,
@@ -950,6 +1029,17 @@ export {
   type SetContentVisibility
 } from './site/content.js'
 export {
+  COMPUTER_PLAYER_BEFOREHAND,
+  PLAYER_RATIO,
+  PLAYER_SHAPE,
+  phonePlayerBeforehand,
+  playerShapeSchema,
+  playersOf,
+  type PlayerChoices,
+  type PlayerShape,
+  type PlayerVideoShape
+} from './site/intro-video-player.js'
+export {
   INTRO_VIDEO_TYPE,
   LONGEST_INTRO_VIDEO_BYTES,
   LONGEST_INTRO_VIDEO_SECONDS,
@@ -961,6 +1051,8 @@ export {
   SITE_VIDEO_FILE_NAME,
   SITE_VIDEO_FILE_SPEC,
   SITE_VIDEO_KEY,
+  SHORTEST_VIDEO_SIDE,
+  LONGEST_VIDEO_SIDE,
   SUBTITLES_CONTENT_TYPE,
   adminIntroVideosSchema,
   introVideoDraftSchema,
@@ -975,6 +1067,8 @@ export {
   siteVideoFileSchema,
   siteVideoKeyOf,
   siteVideoPathOf,
+  videoShapeSchema,
+  type VideoShape,
   type AdminIntroVideos,
   type IntroVideo,
   type IntroVideoDraft,
@@ -1174,3 +1268,24 @@ export {
   type LibrarySearchInput,
   type PublicBotCard
 } from './bots-library/library-list.js'
+
+export {
+  adminGuestEndedSchema,
+  adminGuestListSchema,
+  adminGuestSchema,
+  adminSharedBotListSchema,
+  adminSharedBotSchema,
+  type AdminGuest,
+  type AdminGuestEnded,
+  type AdminGuestList,
+  type AdminSharedBot,
+  type AdminSharedBotList
+} from './admin/guests.js'
+export {
+  chooseSharedBotNoticeSchema,
+  sharedBotNoticeSchema,
+  sharedBotNoticesSchema,
+  type ChooseSharedBotNotice,
+  type SharedBotNotice,
+  type SharedBotNotices
+} from './notifications/shared-bots.js'

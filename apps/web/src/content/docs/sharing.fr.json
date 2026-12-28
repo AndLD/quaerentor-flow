@@ -1,0 +1,64 @@
+{
+  "title": "Partager un bot avec d’autres personnes",
+  "summary": "Donnez à une personne l’accès à un bot comme lecteur ou comme éditeur, par une invitation ; le bot, ses clés et ses coûts restent à vous.",
+  "lead": "Le propriétaire d’un bot peut donner l’accès à d’autres personnes. Ouvrez le bot et appuyez sur « Partager ». Une personne qui a l’accès est un invité du bot ; le bot ne change jamais de mains pour autant.",
+  "sections": [
+    {
+      "heading": "1. Ce que peut faire un invité",
+      "items": [
+        "Un lecteur voit les réglages en entier, les exécutions, les publications et leurs statistiques, et peut copier le bot dans son compte sans ses jetons ni ses clés. Un lecteur n’appuie sur rien qui modifie le bot.",
+        "Un éditeur fait tout cela, et modifie aussi la description, les critères, les sources, les modèles, le calendrier et la langue, exécute le bot, demande un aperçu, le met en pause et le reprend, retire des publications et décide de celles qui attendent une relecture.",
+        "Seul le propriétaire ajoute ou retire des canaux, définit les jetons et les clés, partage le bot, le cède et le supprime. Les exécutions d’un éditeur utilisent les clés du propriétaire et comptent dans son forfait."
+      ]
+    },
+    {
+      "heading": "2. Inviter une personne",
+      "steps": [
+        "Ouvrez le bot, appuyez sur « Partager » et lisez ce que permet chaque accès : la fenêtre le dit avant que vous invitiez quiconque.",
+        "Saisissez l’e-mail de la personne, choisissez « Lecteur » ou « Éditeur » et appuyez sur « Inviter ».",
+        "Envoyez à la personne le lien de l’invitation. Si le service n’envoie pas d’e-mail (la fenêtre le dit), appuyez sur « Copier le lien de l’invitation » et envoyez-le vous-même, dans un message de votre choix.",
+        "La personne ouvre le lien, se connecte ou s’inscrit avec cet e-mail et accepte. Seul le compte portant cet e-mail peut accepter ; le lien ne fait entrer personne à lui seul."
+      ],
+      "closing": [
+        "Une invitation prend fin après 14 jours, quand on y répond ou quand vous la retirez. Vous pouvez envoyer 20 invitations par jour."
+      ]
+    },
+    {
+      "heading": "3. Prenez soin de ce que lit un invité",
+      "paragraphs": [
+        "Un invité lit les réglages en entier : une clé que vous avez saisie dans l’adresse ou dans un en-tête d’une requête de données, il la lit aussi. Ne donnez une clé que par son champ secret : elle est conservée chiffrée et n’est plus jamais affichée. Une clé n’est envoyée qu’aux adresses pour lesquelles elle a été donnée ; quand un éditeur oriente une requête vers une autre adresse, la clé ne suit pas tant que vous ne la redonnez pas et ne confirmez pas la nouvelle adresse.",
+        "Ne partagez un bot qu’avec des personnes de confiance."
+      ]
+    },
+    {
+      "heading": "4. Modifier ensemble",
+      "paragraphs": [
+        "Chaque enregistrement garde le nom de son auteur, et la page des réglages dit qui a enregistré en dernier et quand. Quand deux personnes enregistrent en même temps, le second enregistrement est refusé et rien n’est perdu : son auteur apprend qui a enregistré avant, garde ce qu’il a écrit et peut regarder les réglages plus récents à côté avant de relire la page."
+      ]
+    },
+    {
+      "heading": "5. Voir, modifier, mettre fin et quitter",
+      "items": [
+        "Les bots partagés avec vous sont listés sous « Partagé avec vous » sur la page d’accueil et sur la page des bots, avec le propriétaire et votre accès ; les invitations qui attendent votre réponse y sont aussi.",
+        "Le propriétaire modifie ou termine un accès dans la fenêtre « Partager » et retire une invitation en attente.",
+        "Un invité peut quitter un bot après une question ; le propriétaire en est informé. Un accès qui prend fin pendant qu’une page est ouverte mène à la liste des bots, avec la raison."
+      ]
+    },
+    {
+      "heading": "6. Céder le bot",
+      "steps": [
+        "Ouvrez le bot, appuyez sur « Partager » et trouvez « Céder le bot » dans la fenêtre, qui dit avant tout envoi ce qui suit le bot et ce qui ne le suit pas.",
+        "Saisissez l’e-mail du nouveau propriétaire, choisissez ce que vous restez ensuite (gestionnaire, éditeur, lecteur ou sans accès) et appuyez sur « Proposer le bot ».",
+        "Envoyez à la personne le lien de l’offre comme celui d’une invitation, et retirez l’offre si vous changez d’avis. La personne l’accepte dans l’espace personnel ; l’offre prend fin après 14 jours."
+      ],
+      "items": [
+        "Suit le bot : ses réglages avec leurs versions, son calendrier, ses canaux avec leurs modèles, ses sources, ses exécutions, ses publications et ses statistiques, les publications qui attendent une relecture et ses invités.",
+        "Ne suit pas : aucun jeton ni aucune clé. Les jetons des canaux, les clés des requêtes de données et les clés propres du bot sont supprimés, et votre résumé personnel est désactivé. Une clé saisie dans une adresse ou un en-tête suit avec les réglages ; ne donnez donc les clés que par leurs champs secrets.",
+        "Le nouveau propriétaire trouve le bot en pause, ajoute ses jetons et ses clés, et le reprend. Les exécutions que vous avez faites restent comptées pour vous."
+      ],
+      "closing": [
+        "Le bot doit tenir dans le forfait du nouveau propriétaire, et il n’est pas cédé pendant qu’une exécution ou un renvoi de ses publications est en cours ; la personne est informée de ce qui ne tient pas, et l’offre attend."
+      ]
+    }
+  ]
+}

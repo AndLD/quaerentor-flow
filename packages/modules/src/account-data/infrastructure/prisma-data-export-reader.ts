@@ -1,6 +1,7 @@
 import { storedSourcesOf } from '../../bot-versions/index.js'
 import { DATA_EXPORT_FORMAT, type DataExport, UNLIMITED } from '@quaerentor/contracts'
 import { ACCEPTED_LEGAL_COLUMNS, acceptedLegalOf } from '../../accounts/index.js'
+import { maskEmail } from '../../bot-invitations/index.js'
 import type { Database } from '../../database/index.js'
 import type { BotProfile } from '../../generated/prisma/client.js'
 import type { DataExportReader } from '../application/data-export-reader.js'
@@ -12,6 +13,9 @@ const raised = <Name extends string>(
   row: { readonly unlimited: readonly string[] } & Record<Name, number | null>,
   name: Name
 ): number | typeof UNLIMITED | null => (row.unlimited.includes(name) ? UNLIMITED : row[name])
+/** What a guest is called to the owner of the bot: the name they gave, else their address masked. */
+const labelOf = (user: { name: string | null; email: string | null }): string =>
+  user.name !== null && user.name.trim() !== '' ? user.name : user.email === null ? '?' : maskEmail(user.email)
 const isoOrNull = (at: Date | null): string | null => (at === null ? null : iso(at))
 
 /** What a secret's row tells of it: the hint and the dates, never its record or the key that sealed it. */
@@ -140,6 +144,46 @@ export class PrismaDataExportReader implements DataExportReader {
           orderBy: [{ at: 'asc' }, { id: 'asc' }],
           select: { kind: true, params: true, at: true, readAt: true }
         })
+        // Sharing (task 22.5): who the user's bots are shared with, the bots shared with them, and what they made on those; no invitation, which holds an address of someone who may have no account
+        const guestsOfBots = await transaction.botGuest.findMany({
+          where: ofBots,
+          select: {
+            botId: true,
+            access: true,
+            createdAt: true,
+            restsSince: true,
+            user: { select: { name: true, email: true } }
+          },
+          orderBy: [{ botId: 'asc' }, { createdAt: 'asc' }, { userId: 'asc' }]
+        })
+        const sharedWithUser = await transaction.botGuest.findMany({
+          where: { userId, bot: { deletedAt: null } },
+          select: {
+            botId: true,
+            access: true,
+            createdAt: true,
+            restsSince: true,
+            bot: { select: { name: true } }
+          },
+          orderBy: [{ createdAt: 'asc' }, { botId: 'asc' }]
+        })
+        const onOthers = { bot: { userId: { not: userId } } }
+        const versionsOnOthers = await transaction.botVersion.groupBy({
+          by: ['botId'],
+          where: { authorUserId: userId, version: { gt: 0 }, ...onOthers },
+          _count: { _all: true }
+        })
+        const runsOnOthers = await transaction.run.groupBy({
+          by: ['botId'],
+          where: { startedBy: userId, ...onOthers },
+          _count: { _all: true }
+        })
+        const handovers = await transaction.botHandover.findMany({
+          where: { OR: [{ fromUserId: userId }, { toUserId: userId }] },
+          select: { botId: true, at: true, keeps: true, fromUserId: true },
+          orderBy: [{ at: 'asc' }, { id: 'asc' }]
+        })
+        const madeOnOthers = [...new Set([...versionsOnOthers, ...runsOnOthers].map(({ botId }) => botId))].sort()
         const { limitOverride } = user
 
         return {
@@ -198,6 +242,39 @@ export class PrismaDataExportReader implements DataExportReader {
             }))
           }),
           ...(!user.mayPublish && { publishRightTaken: { reason: user.publishDeniedReason } }),
+          ...(guestsOfBots.length > 0 && {
+            botGuests: guestsOfBots.map((guest) => ({
+              botId: guest.botId,
+              label: labelOf(guest.user),
+              access: guest.access,
+              since: iso(guest.createdAt),
+              resting: guest.restsSince !== null
+            }))
+          }),
+          ...(sharedWithUser.length > 0 && {
+            sharedWithUser: sharedWithUser.map((guest) => ({
+              botId: guest.botId,
+              botName: guest.bot.name,
+              access: guest.access,
+              since: iso(guest.createdAt),
+              resting: guest.restsSince !== null
+            }))
+          }),
+          ...(madeOnOthers.length > 0 && {
+            madeOnOthersBots: madeOnOthers.map((botId) => ({
+              botId,
+              versionsSaved: versionsOnOthers.find((each) => each.botId === botId)?._count._all ?? 0,
+              runsStarted: runsOnOthers.find((each) => each.botId === botId)?._count._all ?? 0
+            }))
+          }),
+          ...(handovers.length > 0 && {
+            botHandovers: handovers.map(({ botId, at, keeps, fromUserId }) => ({
+              botId,
+              at: iso(at),
+              role: fromUserId === userId ? ('former_owner' as const) : ('new_owner' as const),
+              formerOwnerStayedAs: keeps === 'manager' || keeps === 'editor' || keeps === 'viewer' ? keeps : 'none'
+            }))
+          }),
           ...(user.setupMarks.length > 0 && {
             setupSteps: user.setupMarks.map(({ step, at }) => ({ step, reachedAt: iso(at) }))
           }),
@@ -225,7 +302,9 @@ export class PrismaDataExportReader implements DataExportReader {
                     runsPer24Hours: raised(limitOverride, 'runsPer24Hours'),
                     fixedItemsPerBot: raised(limitOverride, 'fixedItemsPerBot'),
                     retentionDays: raised(limitOverride, 'retentionDays'),
-                    dataRequestTestsPerDay: raised(limitOverride, 'dataRequestTestsPerDay')
+                    dataRequestTestsPerDay: raised(limitOverride, 'dataRequestTestsPerDay'),
+                    sentenceLength: raised(limitOverride, 'sentenceLength'),
+                    guestsPerBot: raised(limitOverride, 'guestsPerBot')
                   }
           },
           apiKeys: user.apiKeys.map(({ createdAt, updatedAt, ...key }) => ({

@@ -31,9 +31,12 @@ export interface FoundChannel {
 /** The connecting of a channel to a bot of the service. */
 export interface ConnectionRecord {
   readonly botId: string
+  /** The owner of the bot. */
   readonly userId: string
+  /** The manager who connects the channel to the bot of the owner, with their own joined Telegram account (task I-233); none when the owner does. */
+  readonly byUserId?: string
   readonly userBotId: string
-  /** The user's joined Telegram account, whose doings alone count */
+  /** The joined Telegram account, of the manager or else the owner, whose doings alone count */
   readonly telegramUserId: string
   readonly state: ConnectionState
   readonly problem?: ConnectionProblem

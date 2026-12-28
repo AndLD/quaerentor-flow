@@ -1,10 +1,12 @@
 import { type Clock, failed, type Result, succeeded } from '@quaerentor/kernel'
-import { type Limit, UNLIMITED } from '../domain/limit.js'
+import type { Limit } from '../domain/limit.js'
 import {
   DEFAULT_PLAN,
   effectiveLimits,
   type LimitOverride,
+  isLimitValue,
   isPaidPlan,
+  type LimitName,
   type Limits,
   PLANS,
   type PlanId,
@@ -92,7 +94,7 @@ export class UserLimits {
    * area's pages (phase 13), which guard the call by permission.
    */
   async setOverride(userId: string, override: LimitOverride): Promise<Result<Limits, OverrideFailure>> {
-    if (Object.values(override).some((value) => value !== UNLIMITED && !(Number.isSafeInteger(value) && value >= 0))) {
+    if (Object.entries(override).some(([name, value]) => !isLimitValue(name as LimitName, value))) {
       return failed(OVERRIDE_FAILURE.Invalid)
     }
     if (!(await this.store.saveOverride(userId, override, this.clock.now()))) return failed(OVERRIDE_FAILURE.NotFound)

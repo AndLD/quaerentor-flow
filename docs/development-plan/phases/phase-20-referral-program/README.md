@@ -4,8 +4,8 @@
 
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
-Release `0.4.0` lets partners bring users: a partner's link carries a promo code (phase 17), and the service tracks what each link brings and
-what the partner earns. Who a partner is, what they earn and how long a link counts is Q35 (record 0012). Release: `0.4.0` ([releases](../../releases.md)).
+Release `0.4.1` lets partners bring users: a partner's link carries a promo code (phase 17), and the service tracks what each link brings and
+what the partner earns. Who a partner is, what they earn and how long a link counts is Q35 (record 0012). Release: `0.4.1` ([releases](../../releases.md)).
 
 <!-- phase-tasks:start -->
 | # | Task | Agent | SP | Status |

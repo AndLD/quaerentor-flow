@@ -124,6 +124,8 @@ function sourcesChangeOf(before: readonly VersionSource[], now: CurrentSources):
 /** What a change of a bot is, for the version that records it. */
 export interface VersionInput {
   readonly author: VersionAuthor
+  /** The user who made it, kept for a version of `author` user: the owner or an editor of the bot (task 22.1). */
+  readonly authorUserId?: string | undefined
   readonly at: Date
   /** The settings to store, when they were saved; otherwise a copy of the newest ones. */
   readonly configuration?: Prisma.InputJsonValue
@@ -173,6 +175,7 @@ export async function appendVersion(
       configuration: input.configuration ?? (newest.configuration as Prisma.InputJsonValue),
       createdAt: input.at,
       author: input.author,
+      authorUserId: input.author === VERSION_AUTHOR.User ? (input.authorUserId ?? null) : null,
       sources: now.sources,
       changes,
       ...(sourcesChange !== null && { sourcesChange })
@@ -257,13 +260,22 @@ export async function applyUses(
 export async function changeSources(
   database: Pick<Database, '$transaction'>,
   botId: string,
-  input: { readonly author: VersionAuthor; readonly at: Date; readonly uses: UsesChange }
+  input: {
+    readonly author: VersionAuthor
+    readonly authorUserId?: string | undefined
+    readonly at: Date
+    readonly uses: UsesChange
+  }
 ): Promise<WrittenVersion | null> {
   return database.$transaction(async (transaction) => {
     const held = await holdBot(transaction, botId)
     if (held === null || held.deleted) return null
     await applyUses(transaction, botId, input.uses, input.at)
-    return appendVersion(transaction, botId, held, { author: input.author, at: input.at })
+    return appendVersion(transaction, botId, held, {
+      author: input.author,
+      authorUserId: input.authorUserId,
+      at: input.at
+    })
   })
 }
 
@@ -276,7 +288,12 @@ export async function changeSources(
 export async function reconcileSources(
   transaction: Transaction,
   botId: string,
-  input: { readonly author: VersionAuthor; readonly at: Date; readonly into?: 'first' | 'newest' }
+  input: {
+    readonly author: VersionAuthor
+    readonly authorUserId?: string | undefined
+    readonly at: Date
+    readonly into?: 'first' | 'newest'
+  }
 ): Promise<WrittenVersion | null> {
   const held = await holdBot(transaction, botId)
   if (held === null || held.deleted) return null
@@ -295,7 +312,11 @@ export async function reconcileSources(
     })
     return { version: held.version, changes: [VERSION_CHANGE.Sources] }
   }
-  return appendVersion(transaction, botId, held, { author: input.author, at: input.at })
+  return appendVersion(transaction, botId, held, {
+    author: input.author,
+    authorUserId: input.authorUserId,
+    at: input.at
+  })
 }
 
 /** Whether every version of a bot after `version`, up to its newest, was made by the service by itself: a save over `version` still holds. */
@@ -307,14 +328,20 @@ export async function onlyAutomaticSince(
 ): Promise<boolean> {
   if (version >= newest) return version === newest
   const others = await database.botVersion.count({
-    where: { botId, version: { gt: version, lte: newest }, author: { not: VERSION_AUTHOR.Service } }
+    where: {
+      botId,
+      version: { gt: version, lte: newest },
+      // A version of the service that changed the settings (a handover that took out the digest) is no automatic one
+      OR: [{ author: { not: VERSION_AUTHOR.Service } }, { changes: { has: VERSION_CHANGE.Settings } }]
+    }
   })
   return others === 0
 }
 
 /**
  * Whether what a page read of a bot at `version` still holds: every version after it, up to the newest, was made by the service by itself, or changed
- * something other than the settings (a site by hand, a name, the public profile). Only a change of the settings is in the way of a save (I-202).
+ * something other than the settings (a site by hand, a name, the public profile). Only a change of the settings is in the way of a save (I-202), and a
+ * version of the service that says it changed them is one (a handover takes the digest out, task 22.6).
  * Versions before this rule have no list of changes, and count as changes of the settings.
  */
 export async function settingsUnchangedSince(
@@ -328,8 +355,10 @@ export async function settingsUnchangedSince(
     where: { botId, version: { gt: version, lte: newest } },
     select: { author: true, changes: true }
   })
-  return later.every(
-    ({ author, changes }) =>
-      author === VERSION_AUTHOR.Service || (changes.length > 0 && !changes.includes(VERSION_CHANGE.Settings))
+  // A version of the service counts as a change of the settings when it says so (a handover that took out the digest); the sources that the runs find do not
+  return later.every(({ author, changes }) =>
+    author === VERSION_AUTHOR.Service
+      ? !changes.includes(VERSION_CHANGE.Settings)
+      : changes.length > 0 && !changes.includes(VERSION_CHANGE.Settings)
   )
 }

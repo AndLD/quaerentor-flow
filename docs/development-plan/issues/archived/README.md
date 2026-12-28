@@ -215,4 +215,11 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-224](./I-224.md) | Chrome fills a person's email and password into the name and the value of a bot's secret | Unclassified | 1 | — |
 | [I-225](./I-225.md) | The poster of a vertical intro video is cut at the top and the bottom | Unclassified | 1 | — |
 | [I-226](./I-226.md) | The header of the website: a navigation in its middle (Services, Pricing, Bots library, Documentation), and "Sign in" and "Sign up" in place of "Cabinet" | Unclassified | 3 | — |
+| [I-227](./I-227.md) | The longest sentence that a bot is set up from is a limit of the plan, which an admin may raise for one user, and no longer 500 characters for everyone | Unclassified | 3 | — |
+| [I-228](./I-228.md) | An email that Amazon SES could not take for a passing reason is tried again, and no longer lost | Unclassified | 2 | — |
+| [I-229](./I-229.md) | On a phone the intro video plays in a player of its own shape, vertical or square, and no longer small in the middle of a wide one | Unclassified | 2 | — |
+| [I-230](./I-230.md) | An admin chooses the shape of the intro video's player for each video, for a computer and for a phone apart, with the right one chosen beforehand | Unclassified | 2 | — |
+| [I-231](./I-231.md) | An account is found by the exact email, never by a pattern that another address also fits | Unclassified | 1 | — |
+| [I-232](./I-232.md) | The privacy policy names the invitations to a bot, its guests and its handover, as a new version that every user accepts | Unclassified | 1 | — |
+| [I-233](./I-233.md) | A guest of a bot may be its manager, who does all that its owner does but share it, hand it over and delete it | Unclassified | 5 | — |
 <!-- issue-queue:end -->

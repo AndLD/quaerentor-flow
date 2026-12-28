@@ -50,7 +50,32 @@ export class ApiExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const status = exception.getStatus()
       const code = codeOf(exception.getResponse()) ?? CODE_OF_STATUS[status] ?? API_ERROR_CODE.RequestRefused
-      return { status, body: { code, message: exception.message } }
+      const response = exception.getResponse()
+      // The one error that names an address: the invitation that is for another account, with the address masked (task 22.3)
+      const address =
+        code === API_ERROR_CODE.InvitationOtherAccount &&
+        typeof response === 'object' &&
+        'address' in response &&
+        typeof response.address === 'string'
+          ? response.address
+          : undefined
+      // And the one that names the limits of a plan that a bot passes: a bot that does not fit its new owner's plan (task 22.6)
+      const limits =
+        code === API_ERROR_CODE.HandoverDoesNotFit &&
+        typeof response === 'object' &&
+        'limits' in response &&
+        Array.isArray(response.limits)
+          ? response.limits.filter((limit): limit is string => typeof limit === 'string')
+          : undefined
+      return {
+        status,
+        body: {
+          code,
+          message: exception.message,
+          ...(address !== undefined && { address }),
+          ...(limits !== undefined && { limits })
+        }
+      }
     }
     this.logger.error(exception instanceof Error ? exception.stack : String(exception))
     return {

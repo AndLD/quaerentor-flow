@@ -12,6 +12,7 @@ import {
   ParseUUIDPipe,
   Post,
   ServiceUnavailableException,
+  UnprocessableEntityException,
   UseGuards
 } from '@nestjs/common'
 import { API_ERROR_CODE, type BotIdea, type CreateBotIdea, createBotIdeaSchema } from '@quaerentor/contracts'
@@ -22,6 +23,12 @@ import { BOT_IDEAS, type BotIdeas, IDEA_FAILURE, type IdeaFailure } from '../app
 
 /** The HTTP error of a sentence that the model is not asked about, with the code the pages tell the user by. */
 function refusal(failure: IdeaFailure): HttpException {
+  if (typeof failure === 'object') {
+    return new UnprocessableEntityException({
+      code: API_ERROR_CODE.SentenceLimit,
+      message: `The plan allows a sentence of at most ${String(failure.limit)} characters`
+    })
+  }
   switch (failure) {
     case IDEA_FAILURE.Used:
       return new HttpException(

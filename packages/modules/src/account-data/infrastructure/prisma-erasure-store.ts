@@ -1,4 +1,5 @@
 import { LIBRARY_VISIBILITY, ongoingOfUser } from '@quaerentor/kernel'
+import { endInvitationsToAddressOf } from '../../bot-invitations/index.js'
 import type { Database } from '../../database/index.js'
 import type { ErasureStore } from '../application/deletion-repository.js'
 import { LONG_TRANSACTION } from './long-transaction.js'
@@ -41,8 +42,18 @@ export class PrismaErasureStore implements ErasureStore {
       await transaction.writtenPost.deleteMany({ where: ofBots })
       await transaction.runFixedItem.deleteMany({ where: ofBots })
       await transaction.item.deleteMany({ where: ofBots })
-      // The candidates of a run go with it
-      await transaction.run.deleteMany({ where: { userId } })
+      // The runs of the user's bots go with them, whoever the runs were counted to: a bot that was handed to them has runs counted to its former owners (task 22.6)
+      await transaction.run.deleteMany({ where: ofBots })
+      // The runs the user made on bots that are not theirs now (bots they handed over) stay with those bots, counted to the bot's owner, since the user's row goes
+      await transaction.$executeRaw`
+        update runs set user_id = bots.user_id from bots
+        where bots.id = runs.bot_id and runs.user_id = ${userId}::uuid and bots.user_id <> ${userId}::uuid`
+      // The reviews of those posts name the user too (who decides them, and who did), with no foreign key to hold them: they go to the bot's owner, and a
+      // decision of the erased user keeps no name
+      await transaction.$executeRaw`
+        update run_reviews set user_id = bots.user_id from runs join bots on bots.id = runs.bot_id
+        where run_reviews.run_id = runs.id and run_reviews.user_id = ${userId}::uuid and bots.user_id <> ${userId}::uuid`
+      await transaction.$executeRaw`update run_reviews set decided_by = null where decided_by = ${userId}::uuid`
       await transaction.libraryUse.deleteMany({ where: ofBots })
       await transaction.libraryEntry.deleteMany({ where: { addedBy: userId, visibility: LIBRARY_VISIBILITY.Private } })
       // What the user shared stays with the library, with no one's name
@@ -51,6 +62,8 @@ export class PrismaErasureStore implements ErasureStore {
       // The versions and the secrets of a bot go with it, the sessions, the keys, the limits and the deletion with the user
       await transaction.bot.deleteMany({ where: { userId } })
       await transaction.ongoingAlarm.deleteMany({ where: { name: { startsWith: ongoingOfUser(userId) } } })
+      // The invitations that wait for this address end with the account, and the address is erased with them (task 22.5), unless another account has it still
+      await endInvitationsToAddressOf(transaction, userId)
       await transaction.user.delete({ where: { id: userId } })
       return true
     }, LONG_TRANSACTION)

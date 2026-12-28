@@ -62,6 +62,8 @@ export const NOTIFICATION_KIND = {
   BotInvitation: 'shared.invitation',
   BotInvitationAnswered: 'shared.invitation_answered',
   BotAccessChanged: 'shared.access_changed',
+  /** A manager of a bot did what the owner answers for: published it, took it out, gave or took away a channel, a token or a key (task I-233). */
+  BotManagerActed: 'shared.manager_acted',
   /** The digests wait because Telegram blocks or limits the service's bot (task 21.13). */
   DigestsWaiting: 'service.digests_waiting',
   MaintenanceAnnounced: 'service.maintenance_announced',
@@ -175,6 +177,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.BotInvitation]: G.SharedBots,
   [K.BotInvitationAnswered]: G.SharedBots,
   [K.BotAccessChanged]: G.SharedBots,
+  [K.BotManagerActed]: G.SharedBots,
   [K.DigestsWaiting]: G.Service,
   [K.MaintenanceAnnounced]: G.Service,
   [K.MaintenanceStarted]: G.Service,
@@ -260,6 +263,32 @@ const CHAT_NOTICE_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKin
 export const isToldInChat = (kind: NotificationKind): boolean => CHAT_NOTICE_KINDS.has(kind)
 
 export const isCarriedByTelegram = (kind: NotificationKind): boolean => TELEGRAM_KINDS.has(kind)
+
+/**
+ * The kinds whose email is not the notification's: it goes by a path of its own, to an address and with a link that no notification may hold
+ * (the invitation to a bot, task 22.3), so the notification reaches the website alone.
+ */
+const EMAILED_APART: ReadonlySet<NotificationKind> = new Set<NotificationKind>([K.BotInvitation])
+
+export const isEmailedApart = (kind: NotificationKind): boolean => EMAILED_APART.has(kind)
+
+/**
+ * What goes wrong with a bot, and is told to its owner as before (task 22.5): an editor of a bot shared with them may switch the same on for that bot, and it is off at first.
+ * No kind of the owner's keys, tokens or chats is among them: a guest is told nothing of those. The notice that an editor gets has no reason in it.
+ */
+const BOT_TROUBLE: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
+  K.RunFailed,
+  K.PostRejected,
+  K.PostNotDelivered,
+  K.PostPartlyDelivered,
+  K.BotPaused,
+  K.SourceStopped
+])
+
+export const isBotTrouble = (kind: NotificationKind): boolean => BOT_TROUBLE.has(kind)
+
+/** The params of a notice of bot trouble that an editor may see: no word of why, which may name the owner's key or channel. */
+export const GUEST_NOTICE_PARAMS_OMITTED: readonly string[] = ['reason', 'channel']
 
 /** The answers to what a person asked the runner to do: the website tells them, and the email only when the person chooses it (I-115). */
 const ANSWER_KINDS: ReadonlySet<NotificationKind> = new Set<NotificationKind>([

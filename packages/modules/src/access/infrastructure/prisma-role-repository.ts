@@ -1,5 +1,5 @@
 import { PERMISSIONS, type Permission } from '@quaerentor/contracts'
-import type { Database } from '../../database/index.js'
+import { type Database, userIdsOfEmail } from '../../database/index.js'
 import {
   type RoleDraft,
   type RoleRepository,
@@ -164,7 +164,7 @@ export class PrismaRoleRepository implements RoleRepository {
 
   async usersOf(email: string): Promise<readonly Admin[]> {
     const rows = await this.database.user.findMany({
-      where: { email: { equals: email, mode: 'insensitive' } },
+      where: { id: { in: await userIdsOfEmail(this.database, email) } },
       select: ADMIN_FIELDS,
       take: 2
     })

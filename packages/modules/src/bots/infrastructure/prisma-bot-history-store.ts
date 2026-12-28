@@ -1,6 +1,8 @@
 import type { Database } from '../../database/index.js'
 import type { BotHistoryStore, VersionRow } from '../application/bot-history.js'
 
+type VersionRowOf = Omit<VersionRow, 'ownerId'> & { readonly bot: { readonly userId: string } }
+
 const SELECT = {
   version: true,
   createdAt: true,
@@ -8,8 +10,12 @@ const SELECT = {
   changes: true,
   configuration: true,
   sources: true,
-  sourcesChange: true
+  sourcesChange: true,
+  authorUserId: true,
+  bot: { select: { userId: true } }
 } as const
+
+const rowOf = ({ bot, ...row }: VersionRowOf): VersionRow => ({ ...row, ownerId: bot.userId })
 
 /** Reads the versions of a bot for its history: the numbers above 0 only, since a version below 0 is the draft that a test run took. */
 export class PrismaBotHistoryStore implements BotHistoryStore {
@@ -23,19 +29,28 @@ export class PrismaBotHistoryStore implements BotHistoryStore {
     return bot !== null
   }
 
-  versionsBelow(botId: string, below: number | undefined, count: number): Promise<VersionRow[]> {
-    return this.database.botVersion.findMany({
+  async versionsBelow(botId: string, below: number | undefined, count: number): Promise<VersionRow[]> {
+    const rows = await this.database.botVersion.findMany({
       where: { botId, version: { gt: 0, ...(below !== undefined && { lt: below }) } },
       orderBy: { version: 'desc' },
       take: count,
       select: SELECT
     })
+    return rows.map(rowOf)
   }
 
-  findVersion(botId: string, version: number): Promise<VersionRow | null> {
-    return version < 1
-      ? Promise.resolve(null)
-      : this.database.botVersion.findUnique({ where: { botId_version: { botId, version } }, select: SELECT })
+  async findVersion(botId: string, version: number): Promise<VersionRow | null> {
+    if (version < 1) return null
+    const row = await this.database.botVersion.findUnique({
+      where: { botId_version: { botId, version } },
+      select: SELECT
+    })
+    return row === null ? null : rowOf(row)
+  }
+
+  async guestIds(botId: string): Promise<ReadonlySet<string>> {
+    const rows = await this.database.botGuest.findMany({ where: { botId }, select: { userId: true } })
+    return new Set(rows.map(({ userId }) => userId))
   }
 
   async versionSourcesWithPrivate(botId: string): Promise<unknown[]> {

@@ -8,12 +8,15 @@ import { BotFacts } from './bot-facts'
 export function BotListItem({
   bot,
   timeZone,
-  lastRun
+  lastRun,
+  guests = 0
 }: {
   bot: BotList['bots'][number]
   timeZone: string
   /** The newest run of the bot, for a list that tells its result: none yet (null), or not asked for (left out). */
   lastRun?: Run | null
+  /** With how many people the bot is shared; none leaves the line out (task 22.4). */
+  guests?: number
 }): JSX.Element {
   const t = useTranslations('Bots')
   return (
@@ -21,6 +24,11 @@ export function BotListItem({
       <Link href={`/app/bots/${bot.id}`} data-selectable className="text-lg font-medium">
         {bot.name}
       </Link>
+      {guests > 0 && (
+        <p className="text-sm" data-testid="shared-with-count">
+          {t('sharedWith', { count: guests })}
+        </p>
+      )}
       {bot.unreadable === true ? (
         <p role="status" className="text-sm">
           {t('unreadable.inList')}

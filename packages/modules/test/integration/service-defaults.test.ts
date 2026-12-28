@@ -15,7 +15,9 @@ const FREE = {
   runsPer24Hours: 2,
   fixedItemsPerBot: 0,
   retentionDays: 14,
-  dataRequestTestsPerDay: 20
+  dataRequestTestsPerDay: 20,
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 
 describe('the defaults of the service in the store', () => {
@@ -50,6 +52,27 @@ describe('the defaults of the service in the store', () => {
     expect(await storedSchedule(database)()).toEqual({ times: ['07:00', '19:00'] })
     expect(await storedPlanLimits(database)('free')).toEqual({ ...FREE, bots: 4 })
     expect(await storedPlanLimits(database)('plus')).toEqual({ ...FREE, bots: 9 })
+  })
+
+  it('reads the limits of a plan saved before the sentence length as 500, and keeps one that was saved with it', async () => {
+    const before = Object.fromEntries(
+      Object.entries(FREE).filter(([name]) => name !== 'sentenceLength' && name !== 'guestsPerBot')
+    )
+    await database.serviceDefaults.update({
+      where: { id: 1 },
+      data: {
+        planLimits: {
+          free: { ...before, bots: 4 },
+          plus: { ...FREE, sentenceLength: 4000 },
+          pro: { ...FREE, sentenceLength: 9000 }
+        }
+      }
+    })
+
+    expect(await storedPlanLimits(database)('free')).toEqual({ ...FREE, bots: 4 })
+    expect(await storedPlanLimits(database)('plus')).toEqual({ ...FREE, sentenceLength: 4000 })
+    // A length that no plan may have is read as the default
+    expect(await storedPlanLimits(database)('pro')).toEqual(FREE)
   })
 
   it('counts a part that no longer fits its form as none, and a plan that does as the others', async () => {

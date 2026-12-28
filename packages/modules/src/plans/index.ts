@@ -6,10 +6,12 @@ export {
   UserLimits,
   type UserUsage
 } from './application/user-limits.js'
-export { breachedLimit, type LimitedConfiguration } from './domain/bot-limits.js'
+export { breachedLimit, breachedLimits, type LimitedConfiguration } from './domain/bot-limits.js'
 export {
+  BOUNDED_LIMITS,
   type BotShapeLimit,
   DEFAULT_PLAN,
+  isLimitValue,
   LIMIT,
   type LimitName,
   type LimitOverride,

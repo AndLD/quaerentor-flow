@@ -6,7 +6,7 @@ import { BotPanel } from '@/components/admin/bot-panel'
 import { UnreadableBot } from '@/components/bots/unreadable-bot'
 import { Link } from '@/i18n/navigation'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readBot, readBotRuns, readBotSources } from '@/lib/admin/read-admin'
+import { readBot, readBotGuests, readBotRuns, readBotSources } from '@/lib/admin/read-admin'
 import { UNREADABLE_BOT } from '@/lib/bots/unreadable'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount, requireAdminPage } from '@/lib/session/guards'
@@ -35,9 +35,10 @@ export default async function BotPage({
   const detail = await readBot(botId)
   if (detail === null) notFound()
   if (detail === UNREADABLE_BOT) return <UnreadableBot back={<BackToBots />} />
-  const [runs, sources] = await Promise.all([
+  const [runs, sources, guests] = await Promise.all([
     canSeeRuns ? readBotRuns(botId) : Promise.resolve(null),
-    readBotSources(botId)
+    readBotSources(botId),
+    readBotGuests(botId)
   ])
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
@@ -46,6 +47,7 @@ export default async function BotPage({
         detail={detail}
         runs={runs}
         sources={sources}
+        guests={guests ?? []}
         canManage={access.permissions.includes(PERMISSION.BotsManage)}
         canSwitchSources={access.permissions.includes(PERMISSION.LibraryManage)}
         timeZone={timeZoneName(account.timeZone)}

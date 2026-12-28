@@ -1,4 +1,4 @@
-import { SITE_LANGUAGES, siteVideoPathOf, type SiteWords } from '@quaerentor/contracts'
+import { PLAYER_RATIO, playersOf, SITE_LANGUAGES, siteVideoPathOf, type SiteWords } from '@quaerentor/contracts'
 import { LOCALE_NAMES, type Locale } from '@/i18n/locales'
 
 /** What the landing page's figure needs of the video that a language shows. */
@@ -7,6 +7,8 @@ export interface LandingVideo {
   readonly src: string
   readonly type: string
   readonly poster: string
+  /** The width over the height of the player on a computer and a tablet, and on a phone: the admin's choice or the one chosen beforehand (see `playersOf`). */
+  readonly ratios: { readonly computer: number; readonly phone: number }
   /** The subtitles of the page's language, when the admin set them for it. */
   readonly subtitles: { readonly src: string; readonly language: Locale; readonly label: string } | null
 }
@@ -18,11 +20,13 @@ export function introVideoOf(videos: SiteWords['introVideos'], locale: Locale): 
   const found = language === undefined ? undefined : videos.find(({ languages }) => languages.includes(language))
   if (found === undefined || language === undefined) return null
   const subtitles = found.subtitles[language]
+  const players = playersOf(found)
   return {
     id: found.id,
     src: siteVideoPathOf(found.video),
     type: found.type,
     poster: siteVideoPathOf(found.poster),
+    ratios: { computer: PLAYER_RATIO[players.computer], phone: PLAYER_RATIO[players.phone] },
     subtitles:
       subtitles === undefined
         ? null

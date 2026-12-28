@@ -96,7 +96,7 @@ of the harness stays node-ts, with Playwright as the web's end-to-end runner (re
 `account-data` is a module of its own because it needs the bots (a deletion pauses them) and the runs, and `accounts` cannot import `bots`, which imports it. Only
 `apps/api` composes it (task 12.18).
 
-Later releases add `billing` and `support` (0.3.0) and `referrals` (0.4.0). The dashboard and the analytics of the admin area read the other
+Later releases add `billing` and `support` (0.3.0) and `referrals` (0.4.1). The dashboard and the analytics of the admin area read the other
 modules through their ports and own no table.
 
 **Inside a module** the four layers of `packages/bot` hold, with the same direction of imports: `domain` (entities, value objects, the pure

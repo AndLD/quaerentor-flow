@@ -21,6 +21,7 @@ import {
   API_ERROR_CODE,
   type Avatar,
   avatarSchema,
+  BOT_REVIEW_STATE,
   type BotImageSlot,
   botImageSlotSchema,
   type BotLike,
@@ -46,6 +47,17 @@ import {
 import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, rethrowAccountError, SignedIn, type User } from '../../accounts/index.js'
 import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
+import {
+  BOT_NEED,
+  BotHolder,
+  type BotHolding,
+  BotNeeds,
+  MANAGER_ACT,
+  MANAGER_NOTICES,
+  type ManagerAct,
+  type ManagerNoticing,
+  tellOwner
+} from '../../bot-access/index.js'
 import { botRefusal } from '../../bots/index.js'
 import { LIMIT_KIND, LimitedByAddress } from '../../http/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
@@ -121,21 +133,25 @@ function slotOf(slot: string): BotImageSlot {
 }
 
 /**
- * The public profile of the signed-in user's bots, its pictures and its preview (the routes `getBotProfile`, `updateBotProfile`, `previewBot`, `previewBotRuns`,
- * `setBotImage` and `removeBotImage` of the contracts). A body of a picture holds a photo, so none is ever logged.
+ * The public profile of a bot, its pictures and its preview (the routes `getBotProfile`, `updateBotProfile`, `previewBot`, `previewBotRuns`, `setBotImage` and
+ * `removeBotImage` of the contracts): the owner's, and a manager's, who acts under the owner's name and by the owner's rights, so that the review, a block and
+ * the right to publish are those of the owner's account (task I-233); the owner is told at once what a manager did. A body of a picture holds a photo, so none
+ * is ever logged.
  */
 @Controller('bots')
 @UseGuards(SignedIn)
+@BotNeeds(BOT_NEED.Manage)
 export class BotProfileController {
   constructor(
     @Inject(BOTS_LIBRARY) private readonly library: BotsLibrary,
-    @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'set' | 'remove'>
+    @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'set' | 'remove'>,
+    @Inject(MANAGER_NOTICES) private readonly notices: ManagerNoticing
   ) {}
 
   @Get(':botId/profile/preview')
   @Header('Cache-Control', 'no-store')
-  preview(@CurrentUser() user: User, @Param('botId') botId: string): Answer<PublicBot> {
-    return this.library.previewOf(user.id, botId).then((bot) => {
+  preview(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<PublicBot> {
+    return this.library.previewOf(owner.id, botId).then((bot) => {
       if (bot === null) throw new NotFoundException('No such bot')
       return bot
     })
@@ -143,8 +159,8 @@ export class BotProfileController {
 
   @Get(':botId/profile/preview/runs')
   @Header('Cache-Control', 'no-store')
-  previewRuns(@CurrentUser() user: User, @Param('botId') botId: string): Answer<PublicBotRuns> {
-    return this.library.previewRuns(user.id, botId).then((runs) => {
+  previewRuns(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<PublicBotRuns> {
+    return this.library.previewRuns(owner.id, botId).then((runs) => {
       if (runs === null) throw new NotFoundException('No such bot')
       return runs
     })
@@ -152,59 +168,81 @@ export class BotProfileController {
 
   @Put(':botId/profile/images/:slot')
   setImage(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('slot') slot: string,
     @Body(new ZodValidationPipe(avatarSchema)) { image }: Avatar
   ): Answer<BotProfile> {
     const wanted = slotOf(slot)
-    return this.images.set(user.id, botId, wanted, image).then((found) => {
+    return this.images.set(owner.id, botId, wanted, image).then((found) => {
       if (!found) throw new NotFoundException('No such bot')
-      return this.library.profileOf(user.id, botId).then(profileOf)
+      return this.library.profileOf(owner.id, botId).then(profileOf)
     }, rethrowAccountError)
   }
 
   @Delete(':botId/profile/images/:slot')
   removeImage(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('slot') slot: string
   ): Answer<BotProfile> {
     const wanted = slotOf(slot)
-    return this.images.remove(user.id, botId, wanted).then((found) => {
+    return this.images.remove(owner.id, botId, wanted).then((found) => {
       if (!found) throw new NotFoundException('No such bot')
-      return this.library.profileOf(user.id, botId).then(profileOf)
+      return this.library.profileOf(owner.id, botId).then(profileOf)
     }, rethrowAccountError)
   }
 
   @Post(':botId/profile/snapshot')
   @HttpCode(200)
-  updateSnapshot(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
-    return this.library.updateSnapshot(user.id, botId).then(profileOf)
+  updateSnapshot(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<BotProfile> {
+    return this.library.updateSnapshot(owner.id, botId).then(async (result) => {
+      const profile = profileOf(result)
+      await tellOwner(this.notices, owner, botId, MANAGER_ACT.LibraryUpdated)
+      return profile
+    })
   }
 
   @Delete(':botId/profile/snapshot')
-  takeBackUpdate(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
-    return this.library.takeBackUpdate(user.id, botId).then(profileOf)
+  takeBackUpdate(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<BotProfile> {
+    return this.library.takeBackUpdate(owner.id, botId).then(profileOf)
   }
 
   @Get(':botId/profile')
-  read(@CurrentUser() user: User, @Param('botId') botId: string): Answer<BotProfile> {
-    return this.library.profileOf(user.id, botId).then(profileOf)
+  read(@BotHolder() owner: BotHolding, @Param('botId') botId: string): Answer<BotProfile> {
+    return this.library.profileOf(owner.id, botId).then(profileOf)
   }
 
   @Put(':botId/profile')
-  update(
-    @CurrentUser() user: User,
+  async update(
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(updateBotProfileSchema)) body: UpdateBotProfile
-  ): Answer<BotProfile> {
-    return this.library.update(user.id, botId, body).then(profileOf)
+  ): Promise<BotProfile> {
+    // A manager's change is told by what it changed: whether the bot is in the library, and whether the author's name shows
+    const before = owner.botAccess === undefined ? null : await this.library.profileOf(owner.id, botId)
+    const profile = profileOf(await this.library.update(owner.id, botId, body))
+    if (before?.ok) await tellOwner(this.notices, owner, botId, ...profileActs(before.value, profile, body))
+    return profile
   }
+}
+
+/** What a change of the profile did that the owner is told of. */
+function profileActs(before: BotProfile, after: BotProfile, body: UpdateBotProfile): readonly ManagerAct[] {
+  // A bot that an admin rejected is asked for again by the same switch, with nothing changed in the profile
+  const askedAgain = body.published === true && before.review === BOT_REVIEW_STATE.Rejected
+  return [
+    ...(after.published && (!before.published || askedAgain) ? [MANAGER_ACT.Published] : []),
+    ...(!after.published && before.published ? [MANAGER_ACT.TakenOut] : []),
+    ...(after.anonymous !== before.anonymous
+      ? [after.anonymous ? MANAGER_ACT.AuthorHidden : MANAGER_ACT.AuthorShown]
+      : [])
+  ]
 }
 
 /** The bots library as everyone reads it, open to everyone and never cached, so that a block of an admin works at once (the routes `getPublicBot` and `getPublicBotRuns`). How often one address asks is limited (I-198): a bot's page is an opening of a page, its runs are a request. */
 @Controller('bots-library/bots')
+@BotNeeds(BOT_NEED.Library)
 export class PublicBotsController {
   constructor(@Inject(BOTS_LIBRARY) private readonly library: BotsLibrary) {}
 
@@ -293,6 +331,7 @@ function likeOf<T>(result: Result<T, LikeFailure>): T {
  */
 @Controller('bots-library')
 @UseGuards(SignedIn)
+@BotNeeds(BOT_NEED.Library)
 export class BotLikesController {
   constructor(@Inject(LIBRARY_LIKES) private readonly likes: LibraryLikes) {}
 
@@ -325,6 +364,7 @@ export class BotLikesController {
  */
 @Controller('bots-library/bots')
 @UseGuards(SignedIn)
+@BotNeeds(BOT_NEED.Library)
 export class CopyBotController {
   constructor(@Inject(BOT_COPIER) private readonly copier: BotCopier) {}
 

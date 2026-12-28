@@ -30,6 +30,10 @@ export const userTelegramBotsSchema = z.object({
 })
 export type UserTelegramBots = z.infer<typeof userTelegramBotsSchema>
 
+/** The Telegram bots of the bot's owner that the bot uses, for a manager to connect a channel with besides their own: no token and no hint of one (task I-233). */
+export const botTelegramBotsSchema = z.object({ bots: z.array(userTelegramBotSchema) })
+export type BotTelegramBots = z.infer<typeof botTelegramBotsSchema>
+
 export const addTelegramBotSchema = z.strictObject({ token: destinationTokenSchema.shape.token })
 export type AddTelegramBot = z.infer<typeof addTelegramBotSchema>
 

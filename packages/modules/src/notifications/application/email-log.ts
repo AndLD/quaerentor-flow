@@ -42,7 +42,7 @@ export class EmailLog {
   ) {}
 
   /** Keeps an email the sender took. */
-  record(userId: string, template: string, messageId: string | null): Promise<void> {
+  record(userId: string | null, template: string, messageId: string | null): Promise<void> {
     return this.repository.add({
       id: this.newId(),
       userId,

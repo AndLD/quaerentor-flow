@@ -6,6 +6,11 @@ import { BotControls } from '@/components/bots/bot-controls'
 import { BotTitle } from '@/components/bots/bot-title'
 import { BotFacts } from '@/components/bots/bot-facts'
 import { DraftCard } from '@/components/bots/draft/draft-card'
+import { AccessWatch } from '@/components/bots/sharing/access-watch'
+import { LeaveCard } from '@/components/bots/sharing/leave-card'
+import { SavedBy } from '@/components/bots/sharing/saved-by'
+import { ShareCard } from '@/components/bots/sharing/share-card'
+import { StandingNote } from '@/components/bots/sharing/standing-note'
 import { UnreadableBot } from '@/components/bots/unreadable-bot'
 import { StepsLeftCard } from '@/components/guide/steps-left'
 import { CopiedCard } from '@/components/bots/copied-card'
@@ -23,6 +28,7 @@ import { readBotOrUnreadable } from '@/lib/bots/read-bots'
 import { UNREADABLE_BOT } from '@/lib/bots/unreadable'
 import { readBotDraft } from '@/lib/bots/read-draft'
 import { readRuns } from '@/lib/bots/read-runs'
+import { isOwner, mayEdit, mayManage, readStanding } from '@/lib/bots/read-standing'
 import { hasOwnGeminiKey, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
 import { readGuideFacts } from '@/lib/guide/read-facts'
 import { goalOfFacts } from '@/lib/guide/steps'
@@ -42,11 +48,17 @@ function BackToBots(): JSX.Element {
 }
 
 /** The title of the page, where the bot is renamed, with the way back. */
-function BotHeader({ bot }: { bot: Bot }): JSX.Element {
+function BotHeader({ bot, renames }: { bot: Bot; renames: boolean }): JSX.Element {
   return (
     <header className="grid gap-2">
       <BackToBots />
-      <BotTitle botId={bot.id} name={bot.name} />
+      {renames ? (
+        <BotTitle botId={bot.id} name={bot.name} />
+      ) : (
+        <h1 className="text-2xl font-semibold wrap-anywhere" data-selectable>
+          {bot.name}
+        </h1>
+      )}
     </header>
   )
 }
@@ -62,38 +74,52 @@ export default async function BotPage({
   const { locale, botId } = await params
   const copied = (await searchParams)?.copied
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
-  const [found, usage, draft] = await Promise.all([readBotOrUnreadable(botId), readLimits(), readBotDraft(botId)])
-  if (found === null) notFound()
+  const [found, usage, standing] = await Promise.all([readBotOrUnreadable(botId), readLimits(), readStanding(botId)])
+  if (found === null || standing === null) notFound()
   if (found === UNREADABLE_BOT) return <UnreadableBot back={<BackToBots />} />
   const { bot, lastRun, runs } = found
+  const owns = isOwner(standing)
+  const edits = mayEdit(standing)
+  const manages = mayManage(standing)
+  const timeZone = timeZoneName(account.timeZone)
+  // A draft is read by those who edit; the test mode and the steps left are the owner's, whose keys and channels they are
+  const draft = edits ? await readBotDraft(botId) : null
   // The test mode is for a bot that cannot run at work yet: no channel of its own, or no key of its user's
-  const offered = bot.configuration.destinations.length === 0 || !(await hasOwnGeminiKey(botId))
+  const offered = owns && (bot.configuration.destinations.length === 0 || !(await hasOwnGeminiKey(botId)))
   const test = offered ? await Promise.all([readTestMode(), readRuns(botId), readTestRefusal(botId)]) : null
   // A bot on its way to real work says which steps are left; one with no channel and no digest is not on it yet
-  const facts = await readGuideFacts(bot)
-  const goal = goalOfFacts(facts)
+  const facts = owns ? await readGuideFacts(bot) : null
+  const goal = facts === null ? undefined : goalOfFacts(facts)
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
-      <BotHeader bot={bot} />
-      {copied !== undefined && <CopiedCard botId={bot.id} facts={facts} />}
-      <StateCard bot={bot} lastRun={lastRun} timeZone={timeZoneName(account.timeZone)} />
+      <BotHeader bot={bot} renames={edits} />
+      <StandingNote standing={standing} />
+      <SavedBy saved={standing.lastSaved} timeZone={timeZone} />
+      {copied !== undefined && facts !== null && <CopiedCard botId={bot.id} facts={facts} />}
+      <StateCard bot={bot} lastRun={lastRun} timeZone={timeZone} />
       {draft?.draft && <DraftCard botId={bot.id} />}
-      <WaitingCard botId={bot.id} runs={runs} timeZone={timeZoneName(account.timeZone)} />
-      {goal !== undefined && <StepsLeftCard botId={bot.id} goal={goal} facts={facts} />}
+      <WaitingCard botId={bot.id} runs={runs} timeZone={timeZone} />
+      {facts !== null && goal !== undefined && <StepsLeftCard botId={bot.id} goal={goal} facts={facts} />}
       {test !== null && (
         <TestCard
           botId={bot.id}
           mode={test[0]}
           example={nearestExample(bot.configuration)}
           lastRunId={test[1]?.find(({ trigger }) => trigger === RUN_TRIGGER.Test)?.id ?? null}
-          timeZone={timeZoneName(account.timeZone)}
+          timeZone={timeZone}
           refusal={test[2]}
         />
       )}
-      <BotControls botId={bot.id} state={bot.state} />
-      <SetupCard botId={bot.id} />
+      {edits && <BotControls botId={bot.id} state={bot.state} />}
+      {owns && <ShareCard botId={bot.id} name={bot.name} guests={standing.guests} />}
+      <SetupCard botId={bot.id} guest={!manages} />
       <CopyCard botId={bot.id} name={bot.name} botLimit={usage.limits.bots} />
-      <DeleteCard botId={bot.id} name={bot.name} />
+      {owns ? (
+        <DeleteCard botId={bot.id} name={bot.name} />
+      ) : (
+        <LeaveCard botId={bot.id} name={bot.name} owner={standing.ownerName} />
+      )}
+      <AccessWatch botId={bot.id} access={standing.access} />
     </div>
   )
 }

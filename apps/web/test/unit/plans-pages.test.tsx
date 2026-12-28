@@ -20,7 +20,9 @@ const FREE = {
   runsPer24Hours: 2,
   fixedItemsPerBot: 0,
   retentionDays: 14,
-  dataRequestTestsPerDay: 20
+  dataRequestTestsPerDay: 20,
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 const PLANS: Plans = { plans: [{ id: 'free', limits: FREE }] }
 

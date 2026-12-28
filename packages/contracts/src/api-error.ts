@@ -126,6 +126,10 @@ export const API_ERROR_CODE = {
   DataRequestTestLimit: 'data_request_test_limit',
   /** A bot whose retention period is longer than the user's plan allows. */
   RetentionLimit: 'retention_limit',
+  /** A sentence to set a bot up from that is longer than the user's plan allows (I-227). */
+  SentenceLimit: 'sentence_limit',
+  /** A bot that is shared with as many people as the owner's plan allows, the invitations that wait counted (task 22.5). */
+  GuestsLimit: 'guests_limit',
   /** The test mode: the user has not said where they live. */
   TestResidenceNeeded: 'test_residence_needed',
   /** No test run in the European Economic Area, Switzerland or the United Kingdom (record 0013). */
@@ -172,6 +176,10 @@ export const API_ERROR_CODE = {
   BotOwnerBlocked: 'bot_owner_blocked',
   /** No run starts for a bot of an account that waits for its erasure. */
   BotOwnerDeleting: 'bot_owner_deleting',
+  /** The bot is seen by the signed-in user as a guest, and the action needs more than the access the owner gave (task 22.1). */
+  BotAccessMissing: 'bot_access_missing',
+  /** An editor's save moves the posts elsewhere: a channel, its address or its mode changes, which only the bot's owner may do (task 22.1). */
+  BotChannelsOwnerOnly: 'bot_channels_owner_only',
   RequestRefused: 'request_refused',
   /** A notification that cannot be switched off (task 15.4). */
   NotificationLocked: 'notification_locked',
@@ -221,6 +229,16 @@ export const API_ERROR_CODE = {
   MaintenanceNone: 'maintenance_none',
   /** The time of a maintenance is in the past, too far ahead, or its end is not after its start (task 14.6). */
   MaintenanceTimeRefused: 'maintenance_time_refused',
+  /** A user sent as many invitations today as one may (task 22.3). */
+  InvitationLimit: 'invitation_limit',
+  /** The owner invited their own address (task 22.3). */
+  InvitationOwnAddress: 'invitation_own_address',
+  /** The invitation is for another account: the address that it is for, masked, is in `address` (task 22.3). */
+  InvitationOtherAccount: 'invitation_other_account',
+  /** The bot cannot be handed over now: a run of it, a resend or a clearing of its posts works (task 22.6). */
+  HandoverBusy: 'handover_busy',
+  /** The bot does not fit the new owner's plan: the limits it passes are in `limits` (task 22.6). */
+  HandoverDoesNotFit: 'handover_does_not_fit',
   Internal: 'internal'
 } as const
 
@@ -230,7 +248,11 @@ export type ApiErrorCode = (typeof API_ERROR_CODE)[keyof typeof API_ERROR_CODE]
 export const apiErrorSchema = z.object({
   code: z.enum(API_ERROR_CODE),
   message: z.string(),
-  issues: z.array(z.object({ path: z.string(), message: z.string() })).optional()
+  issues: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+  /** An address, masked, that the error names (an invitation for another account). */
+  address: z.string().optional(),
+  /** The limits of the new owner's plan that a bot passes (a handover that does not fit), by their names. */
+  limits: z.array(z.string()).optional()
 })
 
 export type ApiError = z.infer<typeof apiErrorSchema>

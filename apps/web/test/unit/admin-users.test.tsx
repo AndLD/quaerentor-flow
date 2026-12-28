@@ -72,7 +72,9 @@ const NONE: LimitOverride = {
   runsPer24Hours: null,
   fixedItemsPerBot: null,
   retentionDays: null,
-  dataRequestTestsPerDay: null
+  dataRequestTestsPerDay: null,
+  sentenceLength: null,
+  guestsPerBot: null
 }
 const usage = {
   plan: 'free',
@@ -85,7 +87,9 @@ const usage = {
     runsPer24Hours: 2,
     fixedItemsPerBot: 0,
     retentionDays: 14,
-    dataRequestTestsPerDay: 20
+    dataRequestTestsPerDay: 20,
+    sentenceLength: 500,
+    guestsPerBot: 1
   }
 }
 const detail = (rest: Partial<AdminUser> = {}, override = NONE): AdminUserDetail => ({
@@ -229,6 +233,49 @@ describe("a user's page", () => {
       expect(screen.queryByText(none)).not.toBeInTheDocument()
     }
   )
+
+  it('lists the bots that others shared with the user, and gives bots.manage the button that ends an access (task 22.5)', async () => {
+    const sharedBot = {
+      botId: '00000000-0000-4000-8000-0000000000b1',
+      botName: 'Shared news',
+      ownerId: '00000000-0000-4000-8000-0000000000c1',
+      ownerName: 'Cora',
+      ownerEmail: null,
+      access: 'viewer',
+      since: '2026-12-27T10:00:00.000Z',
+      resting: false
+    }
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data: path === '/admin/users/{userId}/shared-bots' ? { bots: [sharedBot] } : detail(),
+        response: { status: 200 }
+      })
+    )
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    const viewer = renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByRole('link', { name: 'Shared news' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'End the access of Shared news' })).not.toBeInTheDocument()
+    viewer.unmount()
+
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.BotsManage]))
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByRole('button', { name: 'End the access of Shared news' })).toBeInTheDocument()
+  })
+
+  it('shows the page of a user whose shared bots cannot be read as one with none (task 22.5)', async () => {
+    mockGet.mockImplementation((path) =>
+      Promise.resolve(
+        path === '/admin/users/{userId}/shared-bots'
+          ? { response: { status: 404 } }
+          : { data: detail(), response: { status: 200 } }
+      )
+    )
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+
+    renderIn('en', await UserPage({ params: params() }))
+
+    expect(screen.getByText('No bot is shared with this user.')).toBeInTheDocument()
+  })
 
   it('tells that a user accepted nothing yet (I-152)', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
@@ -399,6 +446,38 @@ describe('the unlimited limits of a user', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Number of bots: unlimited' }))
     expect(screen.getByLabelText('Number of bots')).toBeEnabled()
+  })
+})
+
+describe('the longest sentence of a user (I-227)', () => {
+  it('is raised by a number from 3 to 4000, and has no box of unlimited', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersLimits]))
+    mockGet.mockResolvedValue({ data: detail(), response: { status: 200 } })
+    const raised = {
+      usage: { ...usage, limits: { ...usage.limits, sentenceLength: 3000 } },
+      override: { ...NONE, sentenceLength: 3000 }
+    }
+    const asked = stubApi({ [`PUT /api/admin/users/${OTHER}/limits`]: () => json(raised) })
+    renderIn('en', await UserPage({ params: params() }))
+    const field = screen.getByLabelText('Longest sentence of a bot, characters')
+
+    expect(screen.getByText('The limit now: 500')).toBeInTheDocument()
+    expect(screen.getByText('Longest sentence for a bot, in characters: 500')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /Longest sentence of a bot, characters: unlimited/ })).toBeNull()
+    expect(screen.getAllByRole('checkbox')).toHaveLength(6)
+
+    for (const bad of ['2', '4001', '12.5', 'many']) {
+      fireEvent.change(field, { target: { value: bad } })
+      press('Save the limits')
+      expect(await screen.findByText('Enter a whole number from 3 to 4000, or leave it empty.')).toBeInTheDocument()
+    }
+    expect(writes(asked)).toEqual([])
+
+    fireEvent.change(field, { target: { value: '3000' } })
+    press('Save the limits')
+    await screen.findByText('The limits are saved.')
+    expect(writes(asked)[0]).toMatchObject({ method: 'PUT', body: { ...NONE, sentenceLength: 3000 } })
+    expect(screen.getByText('The limit now: 3000')).toBeInTheDocument()
   })
 })
 

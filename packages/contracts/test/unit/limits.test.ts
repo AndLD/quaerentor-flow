@@ -1,4 +1,15 @@
-import { API_ERROR_CODE, API_ROUTES, limitsSchema, usageSchema, saveLimitPresetSchema } from '../../src/index.js'
+import {
+  API_ERROR_CODE,
+  API_ROUTES,
+  createBotIdeaSchema,
+  IDEA_SENTENCE,
+  limitOverrideSchema,
+  limitsSchema,
+  planLimitsSchema,
+  SENTENCE_LENGTH,
+  saveLimitPresetSchema,
+  usageSchema
+} from '../../src/index.js'
 
 const limits = {
   bots: 1,
@@ -6,7 +17,9 @@ const limits = {
   runsPer24Hours: 2,
   fixedItemsPerBot: 0,
   retentionDays: 14,
-  dataRequestTestsPerDay: 20
+  dataRequestTestsPerDay: 20,
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 
 describe("a user's limits and usage", () => {
@@ -42,7 +55,9 @@ describe('a preset of limits to keep', () => {
     runsPer24Hours: null,
     fixedItemsPerBot: null,
     retentionDays: null,
-    dataRequestTestsPerDay: null
+    dataRequestTestsPerDay: null,
+    sentenceLength: null,
+    guestsPerBot: null
   }
 
   it('has a name and names at least one limit, a number or unlimited', () => {
@@ -57,5 +72,94 @@ describe('a preset of limits to keep', () => {
     expect(saveLimitPresetSchema.safeParse({ name: ' ', limits: { ...none, bots: 3 } }).success).toBe(false)
     expect(saveLimitPresetSchema.safeParse({ name: 'x'.repeat(61), limits: { ...none, bots: 3 } }).success).toBe(false)
     expect(saveLimitPresetSchema.safeParse({ name: 'Pilot', limits: { ...none, bots: 'many' } }).success).toBe(false)
+  })
+})
+
+describe('the longest sentence that a bot is set up from', () => {
+  const none = {
+    bots: null,
+    topicsPerBot: null,
+    runsPer24Hours: null,
+    fixedItemsPerBot: null,
+    retentionDays: null,
+    dataRequestTestsPerDay: null,
+    sentenceLength: null,
+    guestsPerBot: null
+  }
+  const plan = {
+    bots: 1,
+    topicsPerBot: 2,
+    runsPer24Hours: 2,
+    fixedItemsPerBot: 0,
+    retentionDays: 14,
+    dataRequestTestsPerDay: 20,
+    sentenceLength: 500,
+    guestsPerBot: 1
+  }
+
+  it('starts at 500 and is at most 4000, the least being the shortest sentence that is taken', () => {
+    expect(SENTENCE_LENGTH).toEqual({ min: 3, default: 500, max: 4000 })
+    expect(IDEA_SENTENCE).toEqual({ min: 3, max: 4000 })
+  })
+
+  it.each([
+    ['a limit that holds for a user', (value: unknown) => limitsSchema.safeParse({ ...limits, sentenceLength: value })],
+    ['a limit of a plan', (value: unknown) => planLimitsSchema.safeParse({ ...plan, sentenceLength: value })],
+    [
+      'a limit raised for a user',
+      (value: unknown) => limitOverrideSchema.safeParse({ ...none, sentenceLength: value })
+    ],
+    [
+      'a limit of a preset',
+      (value: unknown) => saveLimitPresetSchema.safeParse({ name: 'Long', limits: { ...none, sentenceLength: value } })
+    ]
+  ])('takes 3 and 4000 as %s, and refuses 4001, 2, a fraction and unlimited', (_name, parse) => {
+    expect(parse(3).success).toBe(true)
+    expect(parse(500).success).toBe(true)
+    expect(parse(4000).success).toBe(true)
+    for (const value of [4001, 2, 0, -1, 1.5, 'unlimited', '500', undefined]) {
+      expect(parse(value).success).toBe(false)
+    }
+  })
+
+  it('may be left out of a limit raised for a user and of a preset, as none, but never of a plan', () => {
+    expect(limitOverrideSchema.safeParse(none).success).toBe(true)
+    expect(planLimitsSchema.safeParse({ ...plan, sentenceLength: undefined }).success).toBe(false)
+  })
+
+  it('is refused by the route of a sentence, at 4001 for anyone, with a code of its own for a plan that allows less', () => {
+    expect(createBotIdeaSchema.safeParse({ sentence: 'x'.repeat(4000), timeZone: 'Europe/Kyiv' }).success).toBe(true)
+    expect(createBotIdeaSchema.safeParse({ sentence: 'x'.repeat(4001), timeZone: 'Europe/Kyiv' }).success).toBe(false)
+    expect(API_ERROR_CODE.SentenceLimit).toBe('sentence_limit')
+  })
+})
+
+describe('the people a bot is shared with (task 22.5)', () => {
+  const plan = { ...limits }
+  const none = {
+    bots: null,
+    topicsPerBot: null,
+    runsPer24Hours: null,
+    fixedItemsPerBot: null,
+    retentionDays: null,
+    dataRequestTestsPerDay: null,
+    sentenceLength: null,
+    guestsPerBot: null
+  }
+
+  it('is a number from none to 100 in every place a limit is held, and never unlimited', () => {
+    for (const parse of [
+      (value: unknown) => limitsSchema.safeParse({ ...limits, guestsPerBot: value }),
+      (value: unknown) => planLimitsSchema.safeParse({ ...plan, guestsPerBot: value }),
+      (value: unknown) => limitOverrideSchema.safeParse({ ...none, guestsPerBot: value }),
+      (value: unknown) => saveLimitPresetSchema.safeParse({ name: 'Wide', limits: { ...none, guestsPerBot: value } })
+    ]) {
+      for (const value of [0, 1, 10, 100]) expect(parse(value).success).toBe(true)
+      for (const value of [101, -1, 1.5, 'unlimited', '3', undefined]) expect(parse(value).success).toBe(false)
+    }
+  })
+
+  it('has a code of its own for a bot that is shared with as many as the plan allows', () => {
+    expect(API_ERROR_CODE.GuestsLimit).toBe('guests_limit')
   })
 })

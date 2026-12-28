@@ -23,6 +23,18 @@ const mockSources = jest.fn()
 const mockAutomatic = jest.fn()
 
 const mockFacts = jest.fn<Promise<unknown>, []>()
+const mockStanding = jest.fn()
+const mockSharing = jest.fn()
+jest.mock('../../src/lib/bots/read-standing', () => ({
+  ...jest.requireActual<object>('../../src/lib/bots/read-standing'),
+  readStanding: () => mockStanding() as unknown,
+  readSharing: () => mockSharing() as unknown,
+  readMyInvitations: () => Promise.resolve([])
+}))
+jest.mock('../../src/lib/bots/read-gifts', () => ({
+  readBotGifts: () => Promise.resolve([]),
+  readBotTelegramBots: () => Promise.resolve([])
+}))
 jest.mock('../../src/lib/guide/read-facts', () => ({ readGuideFacts: () => mockFacts() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
@@ -112,7 +124,9 @@ const usage: Usage = {
     runsPer24Hours: 2,
     fixedItemsPerBot: 0,
     retentionDays: 14,
-    dataRequestTestsPerDay: 20
+    dataRequestTestsPerDay: 20,
+    sentenceLength: 500,
+    guestsPerBot: 1
   },
   botsUsed: 1,
   runsUsed: 0,
@@ -132,7 +146,13 @@ const run = { id: 'r1', botId: BOT_ID, state: 'published', updatedAt: '2026-12-1
 const params = (locale: string, botId = BOT_ID): Promise<{ locale: string; botId: string }> =>
   Promise.resolve({ locale, botId })
 
+const OWNER = { access: 'owner', ownerName: 'Ann', guests: 0, lastSaved: null }
+const SAVED = { by: 'user', label: 'b***@e***.com', mine: false, version: 3, at: '2026-12-27T10:00:00.000Z' }
+const standingOf = (access: string): Record<string, unknown> => ({ ...OWNER, access, lastSaved: SAVED })
+
 beforeEach(() => {
+  mockStanding.mockResolvedValue(OWNER)
+  mockSharing.mockResolvedValue({ shared: [], guestCounts: {} })
   mockHistoryOpen.mockReturnValue(false)
   mockFacts.mockResolvedValue({
     geminiKey: false,
@@ -239,7 +259,7 @@ describe("a bot's page", () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('News')
     expect(screen.getByRole('link', { name: back })).toHaveAttribute('href', `/${locale}/app/bots`)
     expect(screen.getByText(result)).toBeInTheDocument()
-    expect(screen.getAllByRole('region')).toHaveLength(5)
+    expect(screen.getAllByRole('region')).toHaveLength(6)
   })
 
   it('has no link to the versions of its settings while the history is closed to users, and underlines the link to its runs at rest (I-222)', async () => {
@@ -493,5 +513,196 @@ describe("the editors of a bot's configuration", () => {
     mockSources.mockResolvedValue(null)
 
     await expect(SourcesPage({ params: params('en'), searchParams: NO_SEARCH })).rejects.toThrow('NOT FOUND')
+  })
+})
+
+describe('the pages of a bot that another user shared (task 22.4)', () => {
+  const sharedPages = [
+    ChannelsPage,
+    FixedItemsPage,
+    SearchCriteriaPage,
+    SourcesPage,
+    PostTemplatePage,
+    SchedulePage,
+    LibraryPage
+  ]
+
+  it('shows the owner their guests and who saved last, with the window to share, and a guest neither', async () => {
+    mockStanding.mockResolvedValue({ ...standingOf('owner'), guests: 2 })
+    const { unmount } = renderIn('en', await BotPage({ params: params('en') }))
+    expect(screen.getByTestId('guest-count')).toHaveTextContent('Shared with 2 people.')
+    expect(screen.getByTestId('saved-by')).toHaveTextContent('saved by b***@e***.com')
+    expect(screen.queryByTestId('standing-note')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Delete the bot' })).toBeInTheDocument()
+    unmount()
+
+    mockStanding.mockResolvedValue(standingOf('editor'))
+    mockFacts.mockClear()
+    renderIn('en', await BotPage({ params: params('en') }))
+    expect(screen.getByTestId('standing-note')).toHaveTextContent('A bot of Ann')
+    expect(screen.queryByTestId('share-open')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Delete the bot' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Leave the bot' })).toBeInTheDocument()
+    // An editor runs the bot and renames it; the keys are not among the places they set up
+    expect(screen.getByRole('button', { name: 'Run now' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Rename/u })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'API keys' })).toBeNull()
+    expect(mockFacts).not.toHaveBeenCalled()
+    expect(mockDraft).toHaveBeenCalled()
+  })
+
+  it('shows a viewer the bot with nothing to press, no draft, and the name as text', async () => {
+    mockStanding.mockResolvedValue(standingOf('viewer'))
+    mockDraft.mockClear()
+
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    expect(screen.getByTestId('standing-note')).toHaveTextContent('You can see its settings')
+    expect(screen.queryByRole('button', { name: 'Run now' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Rename/u })).toBeNull()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('News')
+    expect(mockDraft).not.toHaveBeenCalled()
+    expect(screen.getByRole('link', { name: 'Search criteria' })).toBeInTheDocument()
+  })
+
+  it('has no page of a bot that the visitor is nothing to', async () => {
+    mockStanding.mockResolvedValue(null)
+
+    await expect(BotPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+    await expect(ChannelsPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+    await expect(DraftPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+    for (const Page of sharedPages.slice(1)) {
+      await expect(Page({ params: params('en'), searchParams: NO_SEARCH })).rejects.toThrow('NOT FOUND')
+    }
+  })
+
+  it.each(['viewer', 'editor'])('shows the channels to %s without a form, with the reason', async (access) => {
+    mockStanding.mockResolvedValue(standingOf(access))
+    mockSetup.mockResolvedValue(richBot)
+
+    renderIn('en', await ChannelsPage({ params: params('en') }))
+
+    expect(
+      screen.getByText(
+        'Where the bot posts, and the token it posts with, are changed by its owner and its managers alone.'
+      )
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('standing-note')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Add a channel/u })).toBeNull()
+  })
+
+  it('gives a manager the bot as its owner has it but for sharing and deleting it, with the keys among the places to set up', async () => {
+    mockStanding.mockResolvedValue({ ...standingOf('manager'), guests: 3 })
+
+    renderIn('en', await BotPage({ params: params('en') }))
+
+    expect(screen.getByTestId('standing-note')).toHaveTextContent('You manage it as Ann does')
+    expect(screen.queryByTestId('share-open')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Delete the bot' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Leave the bot' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Run now' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'API keys' })).toBeInTheDocument()
+  })
+
+  it('gives a manager the forms of the channels, with what they give staying with the bot, and no digest', async () => {
+    mockStanding.mockResolvedValue(standingOf('manager'))
+    mockSetup.mockResolvedValue(richBot)
+
+    renderIn('en', await ChannelsPage({ params: params('en') }))
+
+    expect(screen.getByTestId('manager-gives')).toBeInTheDocument()
+    expect(screen.getByTestId('standing-note')).toHaveTextContent('You manage it as Ann does')
+    expect(screen.getByRole('button', { name: /Add a channel/u })).toBeInTheDocument()
+    expect(screen.queryByText('Personal digest')).toBeNull()
+  })
+
+  it('gives a manager the public page of the bot, under the owner’s name, with the owner’s profile', async () => {
+    mockStanding.mockResolvedValue(standingOf('manager'))
+    mockSetup.mockResolvedValue(richBot)
+    mockProfile.mockResolvedValue({ ...PROFILE })
+    mockPreview.mockResolvedValue(PREVIEW)
+
+    renderIn('en', await LibraryPage({ params: params('en'), searchParams: NO_SEARCH }))
+
+    expect(screen.getByTestId('manager-publish')).toBeInTheDocument()
+    expect(screen.queryByTestId('library-owner-only')).toBeNull()
+  })
+
+  it('has the draft page for those who edit, and none for a viewer', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    mockStanding.mockResolvedValue(standingOf('viewer'))
+    await expect(DraftPage({ params: params('en') })).rejects.toThrow('NOT FOUND')
+
+    mockStanding.mockResolvedValue(standingOf('editor'))
+    mockDraft.mockResolvedValue({ draft: null, live: { version: 1, configuration: richBot.configuration }, base: null })
+    renderIn('en', await DraftPage({ params: params('en') }))
+    expect(screen.getByTestId('standing-note')).toBeInTheDocument()
+  })
+
+  it.each(['viewer', 'editor'])(
+    'shows the bots library page to %s with the tags, and says the public page is the owner’s',
+    async (access) => {
+      mockStanding.mockResolvedValue(standingOf(access))
+      mockSetup.mockResolvedValue(richBot)
+      mockProfile.mockClear()
+
+      renderIn('en', await LibraryPage({ params: params('en'), searchParams: NO_SEARCH }))
+
+      expect(screen.getByTestId('library-owner-only')).toBeInTheDocument()
+      expect(mockProfile).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each(sharedPages.filter((Page) => ![ChannelsPage, LibraryPage].includes(Page)))(
+    'opens an editor page to a viewer as the same page, read as text',
+    async (Page) => {
+      mockStanding.mockResolvedValue(standingOf('viewer'))
+      mockSetup.mockResolvedValue(richBot)
+      mockProfile.mockClear()
+
+      renderIn('en', await Page({ params: params('en'), searchParams: NO_SEARCH }))
+
+      expect(screen.getByTestId('standing-note')).toBeInTheDocument()
+      expect(document.querySelector('[data-readonly-area]')).not.toBeNull()
+      expect(mockProfile).not.toHaveBeenCalled()
+    }
+  )
+
+  it('lists beside the bots how many guests each has, and what is shared with the visitor', async () => {
+    mockSharing.mockResolvedValue({
+      shared: [
+        {
+          id: '00000000-0000-4000-8000-0000000000b2',
+          name: 'Theirs',
+          state: 'active',
+          version: 1,
+          updatedAt: active.updatedAt,
+          access: 'viewer',
+          ownerName: 'Bea'
+        }
+      ],
+      guestCounts: { [BOT_ID]: 3 }
+    })
+
+    renderIn('en', await BotsPage({ params: Promise.resolve({ locale: 'en' }) }))
+
+    expect(screen.getByTestId('shared-with-count')).toHaveTextContent('Shared with 3 people')
+    expect(screen.getByTestId('shared-bots')).toHaveTextContent('Theirs')
+  })
+
+  it('says why the visitor was brought to the list', async () => {
+    renderIn(
+      'en',
+      await BotsPage({ params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve({ ended: '1' }) })
+    )
+    expect(screen.getByTestId('ended-notice')).toHaveTextContent('Your access to a bot has ended')
+  })
+
+  it('says the visitor left a bot', async () => {
+    renderIn(
+      'en',
+      await BotsPage({ params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve({ left: '1' }) })
+    )
+    expect(screen.getByTestId('ended-notice')).toHaveTextContent('You left the bot')
   })
 })

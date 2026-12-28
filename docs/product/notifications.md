@@ -25,7 +25,8 @@ Grouped as the settings group them:
   unlinked; signed out everywhere.
 - **Shared bots:** an invitation to a [shared bot](./bots.md#sharing-a-bot), and its answer; an access changed or ended; a bot
   [offered to be handed over](./bots.md#handing-a-bot-over), and the answer. What goes wrong with a bot is
-  told to its owner; an editor may switch it on for a bot shared with them.
+  told to its owner; an editor or a manager may switch it on for a bot shared with them, bot by bot, in the settings of notifications (off at first, by the editor's own choices of channels, with no reason in it). An access that rests because the plan allows fewer guests, and one that is back, are told to the guest; an invitation whose days ran out is told to the owner, on the same day for every address. An invitation's email goes out always, whatever the settings; its notification reaches the website alone.
+- **What a manager did:** the owner of a bot is told at once, whoever's choices of channels hold, when a manager of it [publishes it, updates it in the library or takes it out, shows or hides the author's name, or adds or removes a channel, a token or a key](./bots.md#sharing-a-bot): the bot, who did it (the name or the address masked) and what, never a value. An editor's changes and the owner's own are told to nobody.
 - **Service:** a maintenance announced, started, ended or cancelled; and a [notice](./administration.md#the-pages-of-the-admin-area) that an admin sent to every user, in the language of the person (this one a person may switch off).
 
 ## For the admins
@@ -79,6 +80,12 @@ the disk) is not sent twice. A message names no person.
 - A person let in from the waiting list gets an email that says so; it is not a notification, and is always sent.
 - Emails go through Amazon SES. Until the service has its email sender it only logs that an email would be sent, with no address and no text,
   and the settings page says that emails are not sent yet.
+- A failure of SES that passes (no answer, too many requests, an error of its side) is tried again: six tries over about an hour, the wait doubling from two
+  minutes, the same for every email, the approval and the invitations included. A lasting one (a refused address or message, a key without the right, an
+  unverified domain) is not tried again. After the last try, or a lasting failure, the job is among the failed ones of the emails queue, where the admins see it;
+  the reason holds the name of the failure and its status, never an address or SES's own words. Each try asks again whether the person still wants the email
+  and still has an account, and one who switched emails off meanwhile gets none. Once SES has taken an email a failure of the log does not send it again; when
+  SES's answer is lost on the way, a second email is possible, and accepted.
 - The **email log** of the admin area (`emails.view`) lists the emails sent, the newest first, and what SES says of each: delivered, bounced or complained of.
   It has no address and no text. When more than 5% of a day's emails bounce, or complaints reach 0.1%, the admins are told once until it ends.
 - What SES says reaches the service through Amazon SNS, and the service believes only a message that Amazon signed and that is of its own topic: the

@@ -616,6 +616,7 @@ describe('the review of a post before it is published', () => {
       ONE_JOB_A_STAGE,
       noOldNotifications,
       noSignUps,
+      noSignUps,
       noMaintenance
     ).onApplicationBootstrap()
     later(25 * HOUR)

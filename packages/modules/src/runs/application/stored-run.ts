@@ -31,6 +31,10 @@ export interface StoredReview extends ReviewRules {
 export interface StoredRun {
   readonly id: string
   readonly botId: string
+  /**
+   * The bot's user now: whom a run's notices go to, and whose bot the run's lookups name. A bot that was handed over keeps its old runs counted to the
+   * user who made them (the store's column), while this is the new owner (task 22.6).
+   */
   readonly userId: string
   readonly botVersion: number
   /** The runner group the run started in: its stages' jobs go to that group's queues. */
@@ -38,6 +42,8 @@ export interface StoredRun {
   readonly trigger: RunTrigger
   /** An admin asked for the run in the admin area, not the bot's user (I-131). */
   readonly byAdmin?: true
+  /** The user who started it by hand: the bot's owner, or an editor of it; none for a scheduled run, an admin's, or one whose user's account is gone (task 22.1). */
+  readonly startedBy?: string
   /** A test run that searches the web too, on the service's key of Tavily (task 21.8). */
   readonly wider?: true
   /** The destination a channel test sends its post to (task 21.14). */

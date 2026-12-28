@@ -131,6 +131,15 @@ One pool (T10, option 1), the service's own pages (T12, option 2), SES (T12, opt
   `admins.manage` gives roles.
 - Later releases add their permissions (billing, support, referrals) to the catalog by the same migration rule.
 
+### Amendment: the access to a bot (task [22.1](../../phases/phase-22-shared-bots/22.1.md))
+
+A bot has its owner and may have **guests**, viewers, editors or managers ([sharing a bot](../../../product/bots.md#sharing-a-bot)); the rule is one, in the `bot-access` module, and it is checked at each request, so that an end of access holds at once.
+
+- **Every route with `:botId` in its path names what it needs**, as the admin area's routes name a permission: `@BotNeeds(BOT_NEED.View | Edit | Manage | Owner)` (a manager has what an editor has, and the channels, tokens, keys and public page of the bot, and not the sharing, the handing over and the deleting, which are the owner's: I-233), or `Library` for the public library's own routes (the public read, the likes, the copy of a public bot), whose use case reads a public bot for anyone. A global guard (`BotAccessGuard`) reads what the signed-in user is to the bot (owner, editor, viewer, none) from the store; a route that names nothing is refused, and a test of the whole API fails for it.
+- **Who has no access gets the answer of a bot that does not exist** (404); a guest who sees the bot and needs more is told so (403 `bot_access_missing`). The versions of the settings stay closed to users by `BOT_HISTORY_FOR_USERS`, guests included.
+- **A guest's request is run as the owner's**: the handler gets the bot's owner (`@BotHolder()`), with the guest in `by`, so that a run, a preview or a test uses the owner's plan, keys and count of the rolling 24 hours, and a version or a run keeps the guest as its author (`bot_versions.author_user_id`, `runs.started_by`). Only the owner adds, removes and switches channels and the digest, sets tokens and keys, shares and deletes; an editor's save whose channels, addresses or modes differ is refused (`bot_channels_owner_only`), and an editor may keep a source private but not make one shared again.
+- **A guest sees which channels have a token, not a character of it**; a copy that a guest makes is a bot of their own, by their plan, with no token, key, run or post, and without the feeds that the owner keeps private. The bot of a user who is blocked or being deleted is shut to its guests.
+
 ## Consequences
 
 - **Easier:** the passwords, their reset and the multi-factor codes are Cognito's; the brand and both languages are the site's; a role changes at

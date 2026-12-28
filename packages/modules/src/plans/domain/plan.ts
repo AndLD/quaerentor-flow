@@ -1,4 +1,5 @@
-import { larger, type Limit } from './limit.js'
+import { GUESTS_PER_BOT, SENTENCE_LENGTH } from '@quaerentor/kernel'
+import { atMost, larger, type Limit, UNLIMITED } from './limit.js'
 
 /** The limits of a plan, each by the name the errors and the pages use (the product's plans and limits). */
 export const LIMIT = {
@@ -8,7 +9,11 @@ export const LIMIT = {
   FixedItemsPerBot: 'fixedItemsPerBot',
   RetentionDays: 'retentionDays',
   /** The tests of the editor of the data requests in 24 hours (task 11.10). */
-  DataRequestTestsPerDay: 'dataRequestTestsPerDay'
+  DataRequestTestsPerDay: 'dataRequestTestsPerDay',
+  /** The longest sentence that a bot is set up from, in characters (I-227). */
+  SentenceLength: 'sentenceLength',
+  /** The people a bot may be shared with at once, the invitations that wait counted (task 22.5). */
+  GuestsPerBot: 'guestsPerBot'
 } as const
 
 export type LimitName = (typeof LIMIT)[keyof typeof LIMIT]
@@ -19,11 +24,33 @@ export type BotShapeLimit = Extract<
   typeof LIMIT.TopicsPerBot | typeof LIMIT.FixedItemsPerBot | typeof LIMIT.RetentionDays
 >
 
-/** What a user may do: a number, or unlimited, for each limit. */
-export type Limits = Readonly<Record<LimitName, Limit>>
+/**
+ * The limits that are a number between two bounds and never unlimited, each with its bounds: a plan, a user and a preset may hold no other
+ * value (the contract refuses it), and a value read from the store that is not one is brought into them. Another limit of this kind, such as
+ * the guests of a bot (22.5), is added here and nowhere else.
+ */
+export const BOUNDED_LIMITS: Readonly<Partial<Record<LimitName, { readonly min: number; readonly max: number }>>> = {
+  [LIMIT.SentenceLength]: SENTENCE_LENGTH,
+  [LIMIT.GuestsPerBot]: GUESTS_PER_BOT
+}
+
+/** Whether a value is a possible limit of this name: a number from 0, unlimited where the limit may be, else within its bounds. */
+export function isLimitValue(name: LimitName, value: unknown): value is Limit {
+  const bounds = BOUNDED_LIMITS[name]
+  if (bounds === undefined) return value === UNLIMITED || (Number.isSafeInteger(value) && (value as number) >= 0)
+  return Number.isInteger(value) && (value as number) >= bounds.min && (value as number) <= bounds.max
+}
+
+/** The limits of `BOUNDED_LIMITS`: a number each, never unlimited. */
+export type BoundedLimitName = typeof LIMIT.SentenceLength | typeof LIMIT.GuestsPerBot
+
+/** What a user may do: a number, or unlimited, for each limit; a number alone for the bounded ones. */
+export type Limits = Readonly<Record<Exclude<LimitName, BoundedLimitName>, Limit> & Record<BoundedLimitName, number>>
 
 /** Limits raised for one user, by a number or to unlimited: the ones an admin set, and no others. */
-export type LimitOverride = Readonly<Partial<Record<LimitName, Limit>>>
+export type LimitOverride = Readonly<
+  Partial<Record<Exclude<LimitName, BoundedLimitName>, Limit> & Record<BoundedLimitName, number>>
+>
 
 /** The plans of the service, by the id a user's record keeps. */
 export const PLAN = { Free: 'free' } as const
@@ -47,7 +74,9 @@ export const PLANS: Readonly<Record<PlanId, Limits>> = {
     runsPer24Hours: 2,
     fixedItemsPerBot: 0,
     retentionDays: 14,
-    dataRequestTestsPerDay: 20
+    dataRequestTestsPerDay: 20,
+    sentenceLength: SENTENCE_LENGTH.default,
+    guestsPerBot: GUESTS_PER_BOT.default
   }
 }
 
@@ -59,13 +88,16 @@ export const planOf = (id: string): PlanId => Object.values(PLAN).find((known) =
  * where there is one (an override never lowers a limit), or unlimited where the override says so.
  */
 export function effectiveLimits(plan: PlanId, override: LimitOverride, base: Limits = PLANS[plan]): Limits {
-  const raised = (name: LimitName): Limit => larger(base[name], override[name] ?? 0)
+  const raised = (name: Exclude<LimitName, BoundedLimitName>): Limit => larger(base[name], override[name] ?? 0)
   return {
     bots: raised(LIMIT.Bots),
     topicsPerBot: raised(LIMIT.TopicsPerBot),
     runsPer24Hours: raised(LIMIT.RunsPer24Hours),
     fixedItemsPerBot: raised(LIMIT.FixedItemsPerBot),
     retentionDays: raised(LIMIT.RetentionDays),
-    dataRequestTestsPerDay: raised(LIMIT.DataRequestTestsPerDay)
+    dataRequestTestsPerDay: raised(LIMIT.DataRequestTestsPerDay),
+    // Never above what the contract holds, whatever the store has: this limit has no unlimited
+    sentenceLength: atMost(SENTENCE_LENGTH.max, larger(base.sentenceLength, override.sentenceLength ?? 0)),
+    guestsPerBot: atMost(GUESTS_PER_BOT.max, larger(base.guestsPerBot, override.guestsPerBot ?? 0))
   }
 }

@@ -88,6 +88,7 @@ interface RunRow {
   readonly runnerGroup: string
   readonly trigger: string
   readonly byAdmin: boolean
+  readonly startedBy: string | null
   readonly wider: boolean
   readonly destinationId: string | null
   readonly state: string
@@ -96,6 +97,8 @@ interface RunRow {
   readonly windowTo: Date | null
   readonly stages: unknown
   readonly review?: ReviewRow | null
+  /** The bot's user now, who may be another than the one the run was counted to: the bot was handed over since (task 22.6). */
+  readonly bot?: { readonly userId: string }
   readonly createdAt: Date
   readonly updatedAt: Date
 }
@@ -115,8 +118,8 @@ interface ReviewRow {
   readonly decidedAt: Date | null
 }
 
-/** The relation every read of a run takes with it. */
-const WITH_REVIEW = { review: true } as const
+/** The relations every read of a run takes with it: its review, and the bot's user now (task 22.6). */
+const WITH_REVIEW = { review: true, bot: { select: { userId: true } } } as const
 
 function reviewOf(row: ReviewRow): StoredReview {
   return {
@@ -169,12 +172,14 @@ function storedRunOf(row: RunRow): StoredRun {
   return {
     id: row.id,
     botId: row.botId,
-    userId: row.userId,
+    // Whose the run is to those it tells and those who look for the bot by it: the bot's user now, not the one the run was counted to, which the column keeps (task 22.6)
+    userId: row.bot?.userId ?? row.userId,
     botVersion: row.botVersion,
     runnerGroup: row.runnerGroup,
     // Only this repository writes the column, from the typed constants
     trigger: row.trigger as RunTrigger,
     ...(row.byAdmin && { byAdmin: true }),
+    ...(row.startedBy !== null && { startedBy: row.startedBy }),
     ...(row.wider && { wider: true }),
     ...(row.destinationId !== null && { destinationId: row.destinationId }),
     state: row.state as RunState,
@@ -299,7 +304,8 @@ async function snapshotOf(
   transaction: Prisma.TransactionClient,
   botId: string,
   configuration: unknown,
-  at: Date
+  at: Date,
+  authorUserId?: string
 ): Promise<number> {
   const newest = await transaction.botVersion.findFirst({
     where: { botId, version: { lt: 0 } },
@@ -308,14 +314,30 @@ async function snapshotOf(
   const plain: unknown = JSON.parse(JSON.stringify(configuration))
   if (newest !== null && isDeepStrictEqual(newest.configuration, plain)) return newest.version
   const version = (newest?.version ?? 0) - 1
-  await transaction.botVersion.create({ data: { botId, version, configuration: json(plain), createdAt: at } })
+  // The one who took the settings from the draft first is its author, as a save names its author (task 22.5)
+  await transaction.botVersion.create({
+    data: { botId, version, configuration: json(plain), createdAt: at, authorUserId: authorUserId ?? null }
+  })
   return version
 }
+
+/** How many times the start of a run is made again when its bot was handed over meanwhile. */
+const MOST_STARTS = 3
+const OWNER_MOVED = Symbol('owner-moved')
 
 export class PrismaRunRepository implements RunRepository {
   constructor(private readonly database: Database) {}
 
-  start(request: StartRequest): Promise<StartOutcome> {
+  async start(request: StartRequest): Promise<StartOutcome> {
+    // A bot handed over between the read of its user and the hold of its row has another user than the one whose row was held: the start is made again (task 22.6)
+    for (let attempt = 0; attempt < MOST_STARTS; attempt++) {
+      const outcome = await this.startOnce(request)
+      if (outcome !== OWNER_MOVED) return outcome
+    }
+    throw new Error('The bot kept changing hands while a run was started')
+  }
+
+  private startOnce(request: StartRequest): Promise<StartOutcome | typeof OWNER_MOVED> {
     const { runId, botId, trigger, at, limitOf, windowOf } = request
     return this.database.$transaction(async (transaction) => {
       const owner = await transaction.bot.findUnique({ where: { id: botId }, select: { userId: true } })
@@ -324,6 +346,7 @@ export class PrismaRunRepository implements RunRepository {
       await transaction.$queryRaw`select id from users where id = ${owner.userId}::uuid for update`
       await transaction.$queryRaw`select id from bots where id = ${botId}::uuid for update`
       const bot = await transaction.bot.findUniqueOrThrow({ where: { id: botId } })
+      if (bot.userId !== owner.userId) return OWNER_MOVED
       if (bot.deletedAt !== null) return { refused: RUN_FAILURE.NotFound }
       const user = await transaction.user.findUniqueOrThrow({
         where: { id: bot.userId },
@@ -341,6 +364,7 @@ export class PrismaRunRepository implements RunRepository {
         runnerGroup: bot.runnerGroup,
         trigger,
         byAdmin: request.byAdmin === true,
+        startedBy: request.startedBy ?? null,
         ...(trigger === RUN_TRIGGER.ChannelTest &&
           request.destinationId !== undefined && { destinationId: request.destinationId }),
         stages: json(WAITING_STAGES),
@@ -417,7 +441,9 @@ export class PrismaRunRepository implements RunRepository {
       )
       // What the run takes of the draft is kept as a version of its own, which the draft's later changes leave as it was
       const botVersion =
-        stored === null ? base.botVersion : await snapshotOf(transaction, botId, version.configuration, at)
+        stored === null
+          ? base.botVersion
+          : await snapshotOf(transaction, botId, version.configuration, at, request.startedBy)
       const row = await transaction.run.create({
         data: { ...base, botVersion, wider, state: RUN_STATE.Queued, windowFrom: window.from, windowTo: window.to }
       })

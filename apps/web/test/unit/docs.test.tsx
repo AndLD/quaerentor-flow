@@ -124,8 +124,9 @@ describe('the links inside a text', () => {
   it('names the neighbours of a page, and none beyond the ends', () => {
     expect(neighbours('set-up-a-bot')).toEqual({ previous: null, next: 'criteria' })
     expect(neighbours('template')).toEqual({ previous: 'criteria', next: 'channels' })
-    expect(neighbours('channels')).toEqual({ previous: 'template', next: 'bots-library' })
-    expect(neighbours('bots-library')).toEqual({ previous: 'channels', next: null })
+    expect(neighbours('channels')).toEqual({ previous: 'template', next: 'sharing' })
+    expect(neighbours('sharing')).toEqual({ previous: 'channels', next: 'bots-library' })
+    expect(neighbours('bots-library')).toEqual({ previous: 'sharing', next: null })
   })
 })
 

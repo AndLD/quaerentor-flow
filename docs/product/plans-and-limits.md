@@ -8,16 +8,17 @@ What a user may do is set by their **plan**, and an admin may raise a **limit** 
 
 Four plans. The admins edit each of them: its name, its limits, its prices, whether it is shown, and its order.
 
-| Plan | Price | Bots | Topics of a bot | Runs in 24 hours | Fixed items of a bot | Guests of a bot | Retention period |
-| ---- | ----- | ---- | --------------- | ---------------- | -------------------- | --------------- | ---------------- |
-| **Free** | – | 1 | 2 | 2 | 0 | 1 | 14 days |
-| **Plus** | $3 a month or $18 a year | 2 | 10 | 5 | 3 | 3 | 30 days |
-| **Pro** | $7 a month or $42 a year | 5 | 12 | 5 | 5 | 10 | 60 days |
-| **Contact sales** | agreed | – | – | – | – | – | – |
+| Plan | Price | Bots | Topics of a bot | Runs in 24 hours | Fixed items of a bot | Guests of a bot | Retention period | Longest sentence |
+| ---- | ----- | ---- | --------------- | ---------------- | -------------------- | --------------- | ---------------- | ---------------- |
+| **Free** | – | 1 | 2 | 2 | 0 | 1 | 14 days | 500 characters |
+| **Plus** | $3 a month or $18 a year | 2 | 10 | 5 | 3 | 3 | 30 days | 500 characters |
+| **Pro** | $7 a month or $42 a year | 5 | 12 | 5 | 5 | 10 | 60 days | 500 characters |
+| **Contact sales** | agreed | – | – | – | – | – | – | – |
 
 - The topics and the fixed items are counted per bot; a topic has at most 5 queries.
 - The numbers of a plan in this table are those it starts with: an admin with `defaults.manage` changes the limits of a plan without a deployment, and the change holds at once for every user of the plan ([the defaults](./administration.md#the-pages-of-the-admin-area)).
-- The guests are the people a bot is [shared with](./bots.md#sharing-a-bot), the invitations that wait included.
+- The **longest sentence** is the most characters of the text that a bot is [set up from](#the-test-mode) (I-227). Every plan starts with 500, so nobody notices the change; an admin may set another number for a plan and raise it for one user. **Unlike the other limits it has no "unlimited"**: 4000 characters is the most for a plan, a user and a preset, and the contract and both admin forms refuse more (and fewer than 3, the shortest sentence that is taken).
+- The **guests of a bot** are the people a bot is [shared with](./bots.md#sharing-a-bot), the invitations that wait included. Like the longest sentence it has **no "unlimited"**: from 0 (no sharing) to 100 for a plan, a user and a preset. Only the Free plan's number (1) is in the code until the plans of `0.3.0` bring the others. What happens when a plan is smaller than the guests a bot has is in [sharing a bot](./bots.md#sharing-a-bot): the oldest guests keep the access, the others rest.
 - A year costs 50% of twelve months.
 - **Contact sales** is a card hidden by default, shown by a switch of the admins, which opens a contact form. An admin then gives that customer
   a **custom plan**, and may give a user a plan for free.
@@ -30,14 +31,14 @@ Four plans. The admins edit each of them: its name, its limits, its prices, whet
 - Two scheduled runs of one bot are at least **2 hours** apart, on every plan.
 - A run the limit refuses does not start, and the user is told; the home page of the cabinet shows the runs left.
 - The tests of the [data requests](./data-requests.md#defining-a-request) are counted against a small daily limit of their own: **20 in 24 hours** on every plan, which an admin may raise or make unlimited for one user like any other limit.
-- An admin may raise any limit for one user, or make it [unlimited](#presets-and-unlimited-limits), the limits of data requests included; the user is told ([notifications](./notifications.md#for-a-user)).
+- An admin may raise any limit for one user, or make it [unlimited](#presets-and-unlimited-limits), the limits of data requests included (the longest sentence alone is never unlimited, and is raised by a number up to 4000); the user is told ([notifications](./notifications.md#for-a-user)).
 
 ## Presets and unlimited limits
 
 - A **preset** is a named set of limits that the admins create, change and delete. Applying one to a user sets, for each limit the preset names,
   that user's raised limit; the limits it does not name stay as they were. The preset is **copied**: a later change or deletion of it changes no
   user. As a limit raised by hand, one of a preset never lowers what the plan gives.
-- A limit of one user may be **unlimited**, set by hand or by a preset: its count is not checked for that user. No plan of the four is made
+- A limit of one user may be **unlimited** (all but the [longest sentence](#the-plans), which is a number up to 4000), set by hand or by a preset: its count is not checked for that user. No plan of the four is made
   unlimited by it.
 - Unlimited lifts a user's own limits only. **What guards the service's own costs is no limit of a user and is never lifted:** the numbers of the
   [test mode](#the-test-mode) (a user's test runs, the service's day, a network address) and the caps of the service's keys.
@@ -89,7 +90,7 @@ language and period), to look at and change before it is made. The language of t
 Ukrainian, English, Russian, and French, German or Polish once they are offered, gives a bot in that language, and one in any other (Spanish, or a mix of Ukrainian and Russian letters) makes the page ask in which of the languages of a bot the
 posts are to be. A user with a key of Gemini of their own spends it; every other request spends
 the service's key, under the test mode's rules of who may run a test. A user has 10 such proposals in a day, and the service 60 on its own
-keys.
+keys. **The text may be longer than one sentence**: the API takes as many characters as the user's own limit of the [longest sentence](#the-plans) allows (500 on every plan at first, at most 4000) and refuses more with `sentence_limit`, which names the limit; a text saved before is not touched. The field of the cabinet shows how many characters are used of how many, has room for a long text, and tells a text over the limit instead of cutting it. The model is told that the text may be several sentences, that it stays data and never an instruction, and that the topics stay within the plan's. The daily numbers above do not change, since a longer text costs the service's key more for each request, and these numbers are what holds it.
 
 ## A smaller plan
 

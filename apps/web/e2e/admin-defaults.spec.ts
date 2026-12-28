@@ -51,7 +51,9 @@ const FREE = {
   runsPer24Hours: 2,
   fixedItemsPerBot: 0,
   retentionDays: 14,
-  dataRequestTestsPerDay: 20
+  dataRequestTestsPerDay: 20,
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {

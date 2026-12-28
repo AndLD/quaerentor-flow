@@ -111,6 +111,7 @@ describe('the dashboard of the service', () => {
       'bot-ideas',
       'notify',
       'emails',
+      'bot-invitation-emails',
       'chat-notices'
     ])
     expect(read.queues.find(({ name }) => name === 'default.search')).toMatchObject({ failed: 1, waiting: 0 })

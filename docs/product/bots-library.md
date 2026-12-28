@@ -45,7 +45,7 @@ card, the search with its filters, the suggestions of tags, the landing page and
 
 ## Editing it in the cabinet
 
-The editor of a bot has a page **"Bots library"**, beside the pages of its search, its sources and its schedule (the address `/app/bots/<id>/library`).
+The editor of a bot has a page **"Bots library"**, beside the pages of its search, its sources and its schedule (the address `/app/bots/<id>/library`). Its owner has the whole of it, and so has a **manager** of the bot ([sharing a bot](./bots.md#sharing-a-bot)), who publishes the bot, updates it in the library, takes it out, shows or hides the author's name and sets its description and pictures **under the owner's name and by the owner's rights**: the review, a block and the right to publish are those of the owner's account, the author shown is the owner, and the owner is told at once of each of these acts, with who did it. The page says so to a manager. A guest who is an editor or a viewer sees the tags only.
 
 - **The tags** are part of the bot's settings, so they are saved as the other settings are, to the live settings or to a draft. The page suggests the tags that the
   *public* bots of other users use, the most used first, in lower case; a bot that is hidden, blocked, waiting for a review or of an erased account is never a source of

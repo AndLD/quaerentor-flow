@@ -70,7 +70,7 @@ flowchart LR
   api -- "ports" --> idp["Cognito, SES, object storage"]
 ```
 
-- **Modules by bounded context:** `accounts`, `account-data`, `access`, `bots`, `bots-library`, `bot-images`, `runs`, `search`, `writing`, `publishing`, `library`, `plans`, `notifications`,
+- **Modules by bounded context:** `accounts`, `account-data`, `access`, `bot-access` (what a person is to a bot, and what a route of a bot needs), `bots`, `bots-library`, `bot-images`, `runs`, `search`, `writing`, `publishing`, `library`, `plans`, `notifications`,
   `site`, `operations`; `billing`, `support` and `referrals` come later. Each module has the four layers below (`domain`, `application`,
   `infrastructure`, `interfaces`) with the same direction of imports, and exports one public entry (its facade, events and contracts).
 - A module imports another only through that entry; the apps import only the modules' entries; the kernel is imported by all. A fact another
@@ -82,6 +82,8 @@ flowchart LR
   `FileStorage`, `SecretCipher`, `ErrorReporter`, `PaymentGateway` (the table of record 0002 names the module and the adapter of each).
   The catalog with each port's SDKs and the folders of its adapter is `eslint/ports.mjs`; the lint rule
   `local/outside-sdk-only-in-its-adapter` refuses an import of one anywhere else, and an SDK of a provider that no port names everywhere.
+  `local/no-insensitive-equals` refuses Prisma's `equals` with `mode: 'insensitive'`, a pattern to PostgreSQL: an account is found by its exact email
+  (`userIdsOfEmail` of `packages/modules/src/database`).
 
 The boundaries are checked by the project's `check:boundaries` command: each module's layers, a module reached only through its entry
 (`@quaerentor/modules/<module>`), and nothing of the service importing `packages/bot` (`dependency-cruiser.service.cjs`). The service's

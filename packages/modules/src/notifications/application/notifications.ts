@@ -6,6 +6,9 @@ import {
   type Notice,
   type Notifier,
   NOTIFICATION_KIND,
+  GUEST_NOTICE_PARAMS_OMITTED,
+  isBotTrouble,
+  isEmailedApart,
   isToldInChat,
   ongoingOfUser
 } from '@quaerentor/kernel'
@@ -41,6 +44,9 @@ export type MailOut = (userId: string, notice: Notice & { readonly key: string }
 /** Hands a notice that is told in the user's private chat to the one that sends it (task 24.3). */
 export type ChatOut = (userId: string, notice: Notice & { readonly key: string }) => Promise<void>
 
+/** The editors of a bot who switched on to be told what goes wrong with it (task 22.5). */
+export type TroubleListeners = (botId: string) => Promise<readonly string[]>
+
 /** Who the admins of a permission are. */
 export type AdminsOf = (permission: Permission) => Promise<readonly string[]>
 
@@ -63,11 +69,12 @@ export class Notifications implements Notifier {
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly log: Logger,
-    private readonly waitMs = NOTIFICATION_WAIT_MS
+    private readonly waitMs = NOTIFICATION_WAIT_MS,
+    private readonly troubleListeners: TroubleListeners = () => Promise.resolve([])
   ) {}
 
   tell(userId: string, notice: Notice): Promise<void> {
-    return this.within(this.attempt(notice, () => this.store([userId], notice)))
+    return this.within(this.attempt(notice, () => this.storeWithGuests(userId, notice)))
   }
 
   tellAdmins(notice: Notice): Promise<void> {
@@ -120,7 +127,7 @@ export class Notifications implements Notifier {
         const at = this.clock.now()
         if (!(await this.repository.beginAlarm(ongoing, at))) return
         try {
-          await this.store([userId], { ...notice, key: `${name}:${at.toISOString()}` })
+          await this.storeWithGuests(userId, { ...notice, key: `${name}:${at.toISOString()}` })
         } catch (error) {
           // Not told: the next time tells it
           await this.repository.endAlarm(ongoing)
@@ -203,6 +210,28 @@ export class Notifications implements Notifier {
     }
   }
 
+  /**
+   * A notice to a bot's owner; what goes wrong with the bot also reaches the editors who switched it on for the bot (task 22.5), each by their own choices of
+   * channels, with no reason in it. An editor's notice that fails does not keep the owner's from being kept: the owner's goes first.
+   */
+  private async storeWithGuests(ownerId: string, notice: Notice): Promise<void> {
+    await this.store([ownerId], notice)
+    const botId = notice.params?.botId
+    if (!isBotTrouble(notice.kind) || typeof botId !== 'string') return
+    // What fails for an editor is logged and does not reach the owner's side: the owner's notice is kept, and an ongoing one is not told again for it
+    try {
+      const editors = (await this.troubleListeners(botId)).filter((id) => id !== ownerId)
+      const params = Object.fromEntries(
+        Object.entries(notice.params ?? {}).filter(([name]) => !GUEST_NOTICE_PARAMS_OMITTED.includes(name))
+      )
+      for (const editor of editors) {
+        await this.store([editor], { kind: notice.kind, params, key: `${notice.key ?? this.newId()}:guest:${editor}` })
+      }
+    } catch (error) {
+      this.log.error({ error, kind: notice.kind }, 'a notice was not told to the editors of a bot')
+    }
+  }
+
   private async store(everyone: readonly string[], { kind, params, key }: Notice): Promise<void> {
     // Those who switched this kind off for the website are not told in it
     const recipients = await this.whoWants(everyone, kind, NOTIFICATION_CHANNEL.App)
@@ -223,13 +252,15 @@ export class Notifications implements Notifier {
     )
     // The email is chosen apart: it goes where the website's choice kept the notification out, and is checked again when it is sent; the queue
     // takes the same event of a person once
-    await Promise.all(
-      everyone.map((userId) =>
-        this.mail(userId, { kind, ...(params && { params }), key: key ?? this.newId() }).catch((error: unknown) => {
-          this.log.warn({ error, kind }, 'an email was not handed on')
-        })
+    if (!isEmailedApart(kind)) {
+      await Promise.all(
+        everyone.map((userId) =>
+          this.mail(userId, { kind, ...(params && { params }), key: key ?? this.newId() }).catch((error: unknown) => {
+            this.log.warn({ error, kind }, 'an email was not handed on')
+          })
+        )
       )
-    )
+    }
     // The private chat is told by the runner that holds the service bot's token, which checks the person's choice and whether they joined it
     if (isToldInChat(kind)) {
       await Promise.all(

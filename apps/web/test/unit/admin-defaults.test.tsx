@@ -46,7 +46,9 @@ const FREE = {
   runsPer24Hours: 2,
   fixedItemsPerBot: 0,
   retentionDays: 14,
-  dataRequestTestsPerDay: 20
+  dataRequestTestsPerDay: 20,
+  sentenceLength: 500,
+  guestsPerBot: 1
 }
 const defaults: ServiceDefaults = { schedule: { times: ['09:00'] }, plans: [{ id: 'free', limits: FREE }] }
 const page = (locale: string): Promise<{ locale: string }> => Promise.resolve({ locale })
@@ -165,6 +167,30 @@ describe('the page of the defaults of the service in the admin area (task 13.14)
       path: '/api/admin/defaults/plans/free',
       body: { ...FREE, bots: 3 }
     })
+  })
+
+  it('shows the longest sentence of a plan as 500, and saves a number from 3 to 4000 with no unlimited', async () => {
+    const asked = stubApi({ 'PUT /api/admin/defaults/plans/free': () => json({ changed: true }) })
+    await show()
+    const form = screen.getByRole('form', { name: 'Plan Free' })
+    const sentence = within(form).getByLabelText('Longest sentence of a bot, characters')
+    const save = (): void => {
+      fireEvent.click(within(form).getByRole('button', { name: 'Save the limits of Free' }))
+    }
+    expect(sentence).toHaveValue('500')
+
+    for (const bad of ['', '2', '4001', '1.5', 'unlimited']) {
+      fireEvent.change(sentence, { target: { value: bad } })
+      save()
+      expect(within(form).getByText('A whole number from 3 to 4000.')).toBeInTheDocument()
+    }
+    expect(asked).toHaveLength(0)
+
+    fireEvent.change(sentence, { target: { value: '4000' } })
+    save()
+
+    expect(await within(form).findByRole('status')).toBeInTheDocument()
+    expect(asked[0]).toMatchObject({ method: 'PUT', body: { ...FREE, sentenceLength: 4000 } })
   })
 
   it('tells what the API refused when a change is not saved', async () => {

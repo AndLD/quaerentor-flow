@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  type AdminSharedBot,
   type AdminUserDetail,
   limitOverrideSchema,
   UNLIMITED,
@@ -14,6 +15,7 @@ import { SubmitButton } from '@/components/account/submit-button'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
 import { bodyOf, fieldsOf, LimitFields } from '@/components/admin/limit-fields'
+import { SharedBotsCard } from '@/components/admin/guests-cards'
 import { LimitPresetsCard } from '@/components/admin/limit-presets-card'
 import { PublishRightCard } from '@/components/admin/publish-right-card'
 import { UserLibraryReviewCard } from '@/components/admin/user-library-review-card'
@@ -32,6 +34,8 @@ export interface UserRights {
   readonly security: boolean
   /** May take a user's right to publish to the bots library, and give it back (task 25.7). */
   readonly library: boolean
+  /** May end the access of a guest of a bot (task 22.5). */
+  readonly botsManage: boolean
   /** May read the review of the bots library, and so which value of it holds for this user (task 25.10). */
   readonly libraryView: boolean
 }
@@ -39,10 +43,13 @@ export interface UserRights {
 /** A user's page: who they are, their bots and usage, the block, and the limits an admin raised for them. */
 export function UserPanel({
   detail: read,
+  sharedBots,
   rights,
   timeZone
 }: {
   detail: AdminUserDetail
+  /** The bots that other users shared with the user (task 22.5). */
+  sharedBots: readonly AdminSharedBot[]
   rights: UserRights
   timeZone: string
 }): JSX.Element {
@@ -125,8 +132,11 @@ export function UserPanel({
               ? t('runsUsedUnlimited', { used: usage.runsUsed })
               : t('runsUsed', { used: usage.runsUsed, limit: usage.limits.runsPer24Hours })}
           </li>
+          <li>{t('sentenceUsed', { limit: usage.limits.sentenceLength })}</li>
+          <li>{t('guestsUsed', { limit: usage.limits.guestsPerBot })}</li>
         </ul>
       </SettingsCard>
+      <SharedBotsCard userId={user.id} bots={sharedBots} canManage={rights.botsManage} />
       <AccessCard detail={detail} canManage={rights.manage} onChanged={setDetail} />
       {rights.security && <UserSecurityCard user={user} />}
       <PublishRightCard

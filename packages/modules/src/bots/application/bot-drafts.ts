@@ -108,7 +108,7 @@ export class BotDrafts {
    * whose live settings were saved since the draft was made is not written over unless `overwrite` says so, after the user has seen both.
    */
   async publish(
-    owner: Pick<BotOwner, 'id'>,
+    owner: Pick<BotOwner, 'id' | 'by' | 'botAccess'>,
     botId: string,
     { revision, overwrite }: PublishDraft
   ): Promise<Result<StoredBot, BotFailure | LimitBreach>> {

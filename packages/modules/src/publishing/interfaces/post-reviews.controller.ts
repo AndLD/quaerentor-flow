@@ -1,3 +1,4 @@
+import { BOT_NEED, BotHolder, BotNeeds, type BotHolding } from '../../bot-access/index.js'
 import {
   ConflictException,
   Controller,
@@ -17,7 +18,7 @@ import {
   type ReviewPreview,
   type Run
 } from '@quaerentor/contracts'
-import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
+import { SignedIn } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { runAnswerOf } from '../../runs/index.js'
 import { POST_REVIEWS, type PostReviews, REVIEW_FAILURE, type ReviewFailure } from '../application/post-reviews.js'
@@ -53,37 +54,40 @@ export class PostReviewsController {
   constructor(@Inject(POST_REVIEWS) private readonly reviews: PostReviews) {}
 
   @Post('publish')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   publish(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('runId') runId: string,
     @Body(new ZodValidationPipe(publishReviewSchema)) body: PublishReview
   ): Answer<{ queued: true }> {
-    return this.reviews.publish(user, botId, runId, body).then((result) => {
+    return this.reviews.publish(owner, botId, runId, body).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return { queued: true as const }
     })
   }
 
   @Post('preview')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
   preview(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotHolding,
     @Param('botId') botId: string,
     @Param('runId') runId: string,
     @Body(new ZodValidationPipe(publishReviewSchema)) body: PublishReview
   ): Answer<ReviewPreview> {
-    return this.reviews.preview(user, botId, runId, body).then((result) => {
+    return this.reviews.preview(owner, botId, runId, body).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return result.value
     })
   }
 
   @Post('discard')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
-  discard(@CurrentUser() user: User, @Param('botId') botId: string, @Param('runId') runId: string): Answer<Run> {
-    return this.reviews.discard(user, botId, runId).then((result) => {
+  discard(@BotHolder() owner: BotHolding, @Param('botId') botId: string, @Param('runId') runId: string): Answer<Run> {
+    return this.reviews.discard(owner, botId, runId).then((result) => {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })

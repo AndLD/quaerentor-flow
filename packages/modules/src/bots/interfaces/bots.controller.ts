@@ -44,9 +44,23 @@ import type { Result } from '@quaerentor/kernel'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { BOT_IMAGES, type BotImages } from '../../bot-images/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import {
+  BOT_ACCESS,
+  BOT_GIFTS,
+  BOT_NEED,
+  BotHolder,
+  type BotGifting,
+  BotNeeds,
+  GIFT_KIND,
+  MANAGER_ACT,
+  MANAGER_NOTICES,
+  type ManagerNoticing,
+  noteGift,
+  tellOwner
+} from '../../bot-access/index.js'
 import { LIMIT } from '../../plans/index.js'
 import { BOT_COPIES, type BotCopies } from '../application/bot-copies.js'
-import { BOTS, type Bots } from '../application/bots.js'
+import { BOTS, type BotOwner, type Bots } from '../application/bots.js'
 import { CHANNEL_REFUSAL } from '../application/channel-check.js'
 import {
   type ConnectFailure,
@@ -70,10 +84,12 @@ import {
   type TokenStatus
 } from '../application/stored-bot.js'
 
-const secretAnswerOf = ({ name, hint, updatedAt }: SavedSecret): RequestSecretStatus => ({
+const secretAnswerOf = ({ name, hint, updatedAt, origins, unbound }: SavedSecret): RequestSecretStatus => ({
   name,
   hint,
-  updatedAt: updatedAt.toISOString()
+  updatedAt: updatedAt.toISOString(),
+  origins: [...origins],
+  unbound: [...unbound]
 })
 
 const tokenAnswerOf = ({ destinationId, hint, updatedAt }: TokenStatus): DestinationTokenStatus => ({
@@ -97,6 +113,15 @@ export const answerOf = (
   createdAt: createdAt.toISOString(),
   updatedAt: updatedAt.toISOString()
 })
+
+/**
+ * The bot as the one who asks may read it: an editor or a viewer is told which channels have a token, and not the last characters of it, which the owner and a
+ * manager see (tasks 22.1, I-233).
+ */
+export const seenBy = (bot: Bot, holder?: Pick<BotOwner, 'botAccess'>): Bot =>
+  holder?.botAccess === undefined || holder.botAccess === BOT_ACCESS.Manager
+    ? bot
+    : { ...bot, tokens: bot.tokens.map((token) => ({ ...token, hint: '' })) }
 
 /** What a channel's check refuses a token for, and how it is said to the user. */
 const CHANNEL_REFUSALS: Readonly<
@@ -177,7 +202,13 @@ function connectRefusal(failure: ConnectFailure): Error {
     })
   }
   if (typeof failure === 'object') return new ForbiddenException(LIMIT_REFUSAL[failure.limit])
-  if (failure === BOT_FAILURE.InsecureFeed || failure === BOT_FAILURE.StaleVersion) return botRefusal(failure)
+  if (
+    failure === BOT_FAILURE.InsecureFeed ||
+    failure === BOT_FAILURE.StaleVersion ||
+    failure === BOT_FAILURE.ChannelsOwnerOnly
+  ) {
+    return botRefusal(failure)
+  }
   if (failure === BOT_FAILURE.NoDraft || failure === BOT_FAILURE.DraftStale || failure === BOT_FAILURE.DraftBehind) {
     return botRefusal(failure)
   }
@@ -197,6 +228,13 @@ export function botRefusal(error: BotFailure | LimitBreach): Error {
       message: 'The draft was saved, published or discarded meanwhile; read it again'
     })
   }
+  if (error === BOT_FAILURE.ChannelsOwnerOnly) {
+    return new ForbiddenException({
+      code: API_ERROR_CODE.BotChannelsOwnerOnly,
+      message:
+        'Only the owner of the bot changes where it posts: an editor changes no channel, and a manager not the digest'
+    })
+  }
   if (error === BOT_FAILURE.DraftBehind) {
     return new ConflictException({
       code: API_ERROR_CODE.DraftBehind,
@@ -208,6 +246,10 @@ export function botRefusal(error: BotFailure | LimitBreach): Error {
   }
   return new NotFoundException('No such bot')
 }
+
+/** Where each destination posts, by its id: the network and the address. */
+const placesOf = (destinations: readonly { id: string; network: string; channel: string }[]): Map<string, string> =>
+  new Map(destinations.map(({ id, network, channel }) => [id, `${network} ${channel}`]))
 
 /** The bot of a result, with the time of its next run, or the HTTP error of its failure. */
 function botOf(result: Result<StoredBot, BotFailure | LimitBreach>, nextRunOf: (bot: StoredBot) => Date | null): Bot {
@@ -224,11 +266,42 @@ export class BotsController {
     @Inject(DESTINATION_TOKENS) private readonly tokens: DestinationTokens,
     @Inject(REQUEST_SECRETS) private readonly secrets: RequestSecrets,
     @Inject(BOT_COPIES) private readonly copies: BotCopies,
-    @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'discardOf'>
+    @Inject(BOT_IMAGES) private readonly images: Pick<BotImages, 'discardOf'>,
+    @Inject(MANAGER_NOTICES) private readonly notices: ManagerNoticing,
+    @Inject(BOT_GIFTS) private readonly gifts: BotGifting
   ) {}
 
-  private botOf(result: Result<StoredBot, BotFailure | LimitBreach>): Bot {
-    return botOf(result, (bot) => this.bots.nextRunOf(bot))
+  private botOf(result: Result<StoredBot, BotFailure | LimitBreach>, holder?: BotOwner): Bot {
+    return seenBy(
+      botOf(result, (bot) => this.bots.nextRunOf(bot)),
+      holder
+    )
+  }
+
+  /** The channels the bot has now, each by its id with its network and address, read only for a manager, whose save is told to the owner by what it changed. */
+  private async channelsBefore(owner: BotOwner, botId: string): Promise<ReadonlyMap<string, string> | undefined> {
+    if (owner.botAccess !== BOT_ACCESS.Manager) return undefined
+    const bot = await this.bots.read(owner, botId)
+    return bot.ok ? placesOf(bot.value.configuration.destinations) : undefined
+  }
+
+  /** What a manager's save did to the channels, told to the owner: the ones that were added and the ones that were taken away. */
+  private async tellChannelChanges(
+    owner: BotOwner,
+    botId: string,
+    request: UpdateBot,
+    before: ReadonlyMap<string, string> | undefined
+  ): Promise<void> {
+    if (before === undefined) return
+    // A channel moved to another address is one taken away and one added: the token stays and posts elsewhere
+    const after = placesOf(request.configuration.destinations)
+    await tellOwner(
+      this.notices,
+      owner,
+      botId,
+      ...([...after].some(([id, place]) => before.get(id) !== place) ? [MANAGER_ACT.ChannelAdded] : []),
+      ...([...before].some(([id, place]) => after.get(id) !== place) ? [MANAGER_ACT.ChannelRemoved] : [])
+    )
   }
 
   @Get()
@@ -243,48 +316,70 @@ export class BotsController {
   }
 
   @Get(':botId')
-  read(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.read(user, botId).then((result) => this.botOf(result))
+  @BotNeeds(BOT_NEED.View)
+  read(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<Bot> {
+    return this.bots.read(owner, botId).then((result) => this.botOf(result, owner))
   }
 
   @Put(':botId')
+  @BotNeeds(BOT_NEED.Edit)
   update(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(updateBotSchema)) body: UpdateBot
   ): Answer<Bot> {
-    return this.bots.update(user, botId, body).then((result) => this.botOf(result))
+    return this.channelsBefore(owner, botId).then((before) =>
+      this.bots.update(owner, botId, body).then(async (result) => {
+        const answer = this.botOf(result, owner)
+        await this.tellChannelChanges(owner, botId, body, before)
+        return answer
+      })
+    )
   }
 
   @Patch(':botId')
+  @BotNeeds(BOT_NEED.Edit)
   rename(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(botNameSchema)) body: BotName
   ): Answer<Bot> {
-    return this.bots.rename(user, botId, body.name).then((result) => this.botOf(result))
+    return this.bots.rename(owner, botId, body.name).then((result) => this.botOf(result, owner))
   }
 
   @Post(':botId/duplicate')
+  @BotNeeds(BOT_NEED.View)
   @HttpCode(200)
   duplicate(
-    @CurrentUser() user: User,
+    @BotHolder() holder: BotOwner,
     @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(botNameSchema)) body: BotName
+    @Body(new ZodValidationPipe(botNameSchema)) body: BotName,
+    @CurrentUser() user: User = holder as User
   ): Answer<Bot> {
-    return this.bots.duplicate(user, botId, body.name).then(async (result) => {
-      if (result.ok) {
-        await this.copies.copy(botId, result.value.id)
-        // The sites that the duplicate took are in its first version, not a change of its own (I-207)
-        await this.bots.recordSources(result.value.id, VERSION_AUTHOR.User, { into: 'first' })
-      }
-      return this.botOf(result)
-    })
+    // The copy is the user's own bot, by their plan, whether the bot is theirs or one they are a guest of (task 22.1)
+    return this.bots
+      .duplicate(
+        holder,
+        botId,
+        body.name,
+        user,
+        // A guest's copy leaves out what the owner keeps private: the address of such a feed may hold a key
+        holder.botAccess === undefined ? undefined : (configuration) => this.copies.withoutPrivate(botId, configuration)
+      )
+      .then(async (result) => {
+        if (result.ok) {
+          await this.copies.copy(botId, result.value.id)
+          // The sites that the duplicate took are in its first version, not a change of its own (I-207)
+          await this.bots.recordSources(result.value.id, VERSION_AUTHOR.User, { into: 'first', authorUserId: user.id })
+        }
+        return this.botOf(result)
+      })
   }
 
   @Delete(':botId')
-  delete(@CurrentUser() user: User, @Param('botId') botId: string): Answer<{ deleted: true }> {
-    return this.bots.delete(user, botId).then(async (result) => {
+  @BotNeeds(BOT_NEED.Owner)
+  delete(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<{ deleted: true }> {
+    return this.bots.delete(owner, botId).then(async (result) => {
       if (!result.ok) throw new NotFoundException('No such bot')
       // The pictures of its public profile go with it (task 25.2)
       await this.images.discardOf(botId)
@@ -293,46 +388,54 @@ export class BotsController {
   }
 
   @Post(':botId/pause')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
-  pause(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.pause(user, botId).then((result) => this.botOf(result))
+  pause(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<Bot> {
+    return this.bots.pause(owner, botId).then((result) => this.botOf(result, owner))
   }
 
   @Post(':botId/resume')
+  @BotNeeds(BOT_NEED.Edit)
   @HttpCode(200)
-  resume(@CurrentUser() user: User, @Param('botId') botId: string): Answer<Bot> {
-    return this.bots.resume(user, botId).then((result) => this.botOf(result))
+  resume(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<Bot> {
+    return this.bots.resume(owner, botId).then((result) => this.botOf(result, owner))
   }
 
   @Post(':botId/destinations')
+  @BotNeeds(BOT_NEED.Manage)
   @HttpCode(200)
   addDestination(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(addDestinationSchema)) body: AddDestination
   ): Answer<Bot> {
-    return this.tokens.connect(user, botId, body).then((result) => {
+    return this.tokens.connect(owner, botId, body).then(async (result) => {
       if (!result.ok) throw connectRefusal(result.error)
-      return answerOf(result.value, this.bots.nextRunOf(result.value))
+      await noteGift(this.gifts, owner, botId, GIFT_KIND.ChannelToken, body.destination.id)
+      await tellOwner(this.notices, owner, botId, MANAGER_ACT.ChannelAdded, MANAGER_ACT.TokenGiven)
+      return seenBy(answerOf(result.value, this.bots.nextRunOf(result.value)), owner)
     })
   }
 
+  /** Names, the origins each is given for and those it lacks, to a guest as well, so that an editor sees that the owner has to give a key; a hint only to the owner (22.2). */
   @Get(':botId/request-secrets')
-  listRequestSecrets(@CurrentUser() user: User, @Param('botId') botId: string): Answer<RequestSecretList> {
-    return this.secrets.list(user, botId).then((result) => {
+  @BotNeeds(BOT_NEED.View)
+  listRequestSecrets(@BotHolder() owner: BotOwner, @Param('botId') botId: string): Answer<RequestSecretList> {
+    return this.secrets.list(owner, botId).then((result) => {
       if (!result.ok) throw tokenRefusal(result.error)
       return { secrets: result.value.map(secretAnswerOf) }
     })
   }
 
   @Put(':botId/request-secrets/:name')
+  @BotNeeds(BOT_NEED.Manage)
   setRequestSecret(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Param('name', new ZodValidationPipe(requestSecretNameSchema)) name: string,
-    @Body(new ZodValidationPipe(requestSecretSchema)) { value }: RequestSecret
+    @Body(new ZodValidationPipe(requestSecretSchema)) { value, origins }: RequestSecret
   ): Answer<RequestSecretStatus> {
-    return this.secrets.save(user, botId, name, value).then((result) => {
+    return this.secrets.save(owner, botId, name, value, origins).then(async (result) => {
       if (!result.ok) {
         if (result.error === REQUEST_SECRET_FAILURE.Limit) {
           throw new ConflictException({
@@ -342,18 +445,25 @@ export class BotsController {
         }
         throw tokenRefusal(result.error)
       }
+      await noteGift(this.gifts, owner, botId, GIFT_KIND.RequestSecret, name)
+      await tellOwner(this.notices, owner, botId, MANAGER_ACT.SecretGiven)
       return secretAnswerOf(result.value)
     })
   }
 
   @Delete(':botId/request-secrets/:name')
+  @BotNeeds(BOT_NEED.Manage)
   deleteRequestSecret(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Param('name', new ZodValidationPipe(requestSecretNameSchema)) name: string
   ): Answer<{ deleted: true }> {
-    return this.secrets.remove(user, botId, name).then((result) => {
-      if (result.ok) return { deleted: true as const }
+    return this.secrets.remove(owner, botId, name).then(async (result) => {
+      if (result.ok) {
+        await this.gifts.taken(botId, GIFT_KIND.RequestSecret, name)
+        await tellOwner(this.notices, owner, botId, MANAGER_ACT.SecretRemoved)
+        return { deleted: true as const }
+      }
       if (result.error === TOKEN_FAILURE.NotFound) throw tokenRefusal(result.error)
       // The names of the places are the ids of the settings; no value is in them
       const places = result.error.uses.map((use) => `${use.itemId}/${use.requestId}`).join(', ')
@@ -365,26 +475,32 @@ export class BotsController {
   }
 
   @Put(':botId/destinations/:destinationId/token')
+  @BotNeeds(BOT_NEED.Manage)
   setToken(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Param('destinationId') destinationId: string,
     @Body(new ZodValidationPipe(destinationTokenSchema)) body: DestinationToken
   ): Answer<DestinationTokenStatus> {
-    return this.tokens.save(user, botId, destinationId, body.token).then((result) => {
+    return this.tokens.save(owner, botId, destinationId, body.token).then(async (result) => {
       if (!result.ok) throw tokenRefusal(result.error)
+      await noteGift(this.gifts, owner, botId, GIFT_KIND.ChannelToken, destinationId)
+      await tellOwner(this.notices, owner, botId, MANAGER_ACT.TokenGiven)
       return tokenAnswerOf(result.value)
     })
   }
 
   @Delete(':botId/destinations/:destinationId/token')
+  @BotNeeds(BOT_NEED.Manage)
   deleteToken(
-    @CurrentUser() user: User,
+    @BotHolder() owner: BotOwner,
     @Param('botId') botId: string,
     @Param('destinationId') destinationId: string
   ): Answer<{ deleted: true }> {
-    return this.tokens.delete(user, botId, destinationId).then((result) => {
+    return this.tokens.delete(owner, botId, destinationId).then(async (result) => {
       if (!result.ok) throw tokenRefusal(result.error)
+      await this.gifts.taken(botId, GIFT_KIND.ChannelToken, destinationId)
+      await tellOwner(this.notices, owner, botId, MANAGER_ACT.TokenRemoved)
       return { deleted: true as const }
     })
   }

@@ -20,3 +20,29 @@ export function withOwnerDefaults<Configuration extends { readonly language?: st
     timeZone: configuration.timeZone ?? owner.timeZone
   }
 }
+
+/** A destination of a bot, as far as where it posts: the network, the address and the mode. */
+interface Placed {
+  readonly id: string
+  readonly network: string
+  readonly channel: string
+  readonly mode: string
+}
+
+/** What of a destination is where a bot posts, and not what: the template is left out. */
+const placeOf = ({ network, channel, mode }: Placed): string => JSON.stringify([network, channel, mode])
+
+/**
+ * Whether a configuration puts the posts somewhere else than the stored one: a channel (or the digest) added or taken away, a channel with another address
+ * or network, or switched to another mode. The templates are not the place, so an editor may change them (task 22.1). `within` narrows the look to some of the
+ * destinations: a manager moves the channels but not the digest, which goes to the owner's own chat, so for them it is the digest alone (task I-233).
+ */
+export function channelsChanged(
+  stored: { readonly destinations: readonly Placed[] },
+  next: { readonly destinations: readonly Placed[] },
+  within: (destination: Placed) => boolean = () => true
+): boolean {
+  const was = new Map(stored.destinations.filter(within).map((destination) => [destination.id, placeOf(destination)]))
+  const now = next.destinations.filter(within)
+  return now.length !== was.size || now.some((destination) => was.get(destination.id) !== placeOf(destination))
+}

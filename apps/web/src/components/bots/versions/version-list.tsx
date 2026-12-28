@@ -41,7 +41,12 @@ export function VersionList({
               </Link>
               <span className="text-sm text-muted-foreground">{when(version.at)}</span>
             </div>
-            <VersionMaker maker={version.maker} admin={version.admin} inAdminArea={inAdminArea} />
+            <VersionMaker
+              maker={version.maker}
+              byGuest={version.byGuest}
+              admin={version.admin}
+              inAdminArea={inAdminArea}
+            />
             {version.first ? (
               <p className="text-sm">{t('first')}</p>
             ) : version.unreadable ? (

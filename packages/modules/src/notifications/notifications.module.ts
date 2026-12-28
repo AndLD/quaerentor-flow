@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import { APP_INTERCEPTOR } from '@nestjs/core'
 import type { Clock, EmailSender, JobQueue, Logger } from '@quaerentor/kernel'
-import { alarmQueue, chatNoticeQueue, emailQueue, notifyQueue } from '@quaerentor/contracts'
+import { alarmQueue, chatNoticeQueue, emailQueue, emailSendOptions, notifyQueue } from '@quaerentor/contracts'
 import { createAccessControl } from '../access/index.js'
 import { AccountsModule, IDENTITY } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
@@ -28,8 +28,12 @@ import { NOTICES, Notices } from './application/notices.js'
 import { NOTIFICATIONS, Notifications } from './application/notifications.js'
 import { AlarmConsumer } from './interfaces/alarm.consumer.js'
 import { PrismaNoticeAudience } from './infrastructure/prisma-notice-audience.js'
+import { prismaTroubleListeners } from './infrastructure/prisma-trouble-listeners.js'
 import { PrismaChoiceRepository } from './infrastructure/prisma-choice-repository.js'
 import { PrismaNotificationRepository } from './infrastructure/prisma-notification-repository.js'
+import { SHARED_BOT_NOTICES, SharedBotNotices } from './application/shared-bot-notices.js'
+import { PrismaSharedBotNoticeStore } from './infrastructure/prisma-shared-bot-notice-store.js'
+import { SharedBotNoticesController } from './interfaces/shared-bot-notices.controller.js'
 import { NoticesController } from './interfaces/notices.controller.js'
 import { NotificationsController } from './interfaces/notifications.controller.js'
 import { NotificationsGateway } from './interfaces/notifications.gateway.js'
@@ -69,7 +73,7 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
       queue.send(
         emailQueue,
         { userId, template: kind, params: { ...params } },
-        { id: `email-${userId}-${key}`.replaceAll(':', '-') }
+        emailSendOptions(`email-${userId}-${key}`)
       ),
     (userId, { kind, params, key }) =>
       queue.send(
@@ -79,7 +83,9 @@ export const createNotifications = (database: Database, clock: Clock, log: Logge
       ),
     clock,
     randomUUID,
-    log
+    log,
+    undefined,
+    prismaTroubleListeners(database)
   )
 }
 
@@ -124,12 +130,19 @@ const providers = [
     UnsubscribeController,
     EmailEventsController,
     EmailLogController,
-    NoticesController
+    NoticesController,
+    SharedBotNoticesController
   ],
   providers: [
     ...providers,
     ...emailProviders,
     { provide: NOTICES, useFactory: createNotices, inject: [DATABASE, NOTIFICATIONS] },
+    {
+      provide: SHARED_BOT_NOTICES,
+      useFactory: (database: Database): SharedBotNotices =>
+        new SharedBotNotices(new PrismaSharedBotNoticeStore(database)),
+      inject: [DATABASE]
+    },
     EmailConsumer,
     { provide: APP_INTERCEPTOR, useClass: TellingInterceptor },
     AlarmConsumer,

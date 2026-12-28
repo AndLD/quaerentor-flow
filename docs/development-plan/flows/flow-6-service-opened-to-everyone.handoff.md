@@ -5,15 +5,16 @@
 Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-26, when the owner went on from a new session. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
 read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from `npm run --silent flow-waves -- 6`. Take a line out when it is settled; delete the file when the flow ends.
 
-## To go on from here (2026-12-27, 01:25)
+## To go on from here (2026-12-27, 13:59)
 
-- **`0.2.9` is on production** since 2026-12-27, 01:13 (#768, the tag `v0.2.9`; the log has what was checked). **The flow waits for the owner.** What it has left is `0.2.10` (step 10f, I-219 to I-226, and its cut 10g), planned on 2026-12-27 and **not to be started before the owner says so** (10f is ⏸; on their word it turns 🟡 and row 42 starts); step 11 (16.7, one sitting of the owner in AWS); and step 12 (the acceptance, 21.17 and 16.9), after both. The Telegram channels are `0.2.11`, flow 7.
-- **Still to look at:** the first scheduled runs on `0.2.9`, on 2026-12-27: `0.1.1` at 07:00 and 19:00, the service at 16:00, 20:07 and 21:09 (the orchestrator's session has a timer for 21:17, which lives only while the app is open).
+- **`0.2.10` is on production** since 2026-12-27, 13:44 (#781, the tag `v0.2.10`; the log has what was checked). **`0.2.11` is being built** since 2026-12-27, by the owner's word to implement and cut it without asking them: step 10h, rows 45 to 49, then the cut (10i, row 50), whose merge, tag and deployment are the orchestrator's; the log has the workers and the held sessions; then step 12 (the acceptance, 21.17 and 16.9). After it comes flow 3 (`0.3.0`: payments and support, with the emails through Amazon SES, 16.7, as its last step, 5b, moved there on 2026-12-27); the Telegram channels are `0.4.0`, in flow 4, since 2026-12-27.
+- **By hand, the owner's:** the look of I-224 in their own Chrome, with a sign-in saved for the website; the four steps are in [its log](../issues/archived/I-224.log.md), with the fallback if a form still fills.
+- **Open, no issue yet, from `0.2.10`:** two tests that fail now and then (the "too many pages" test of `bots-library.spec.ts`, `bot-drafts.test.ts`), and the push hook's 30 s, which several workers at once run out of; the open state of `BOT_HISTORY_FOR_USERS` is not tested over HTTP.
 - **Start new sessions,** Sonnet 5.5 at high effort, permissions auto, a worktree each, `source_branch: "develop"`. A session for a later row is opened on a turn that the owner's message begins, and held until "Go:".
-- **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The owner let account 1 pass the weekly stop of 90%; for account 2 they said nothing.
-- **The brief of each worker:** the unit alone, of step 10f; a fetch and a branch from `origin/develop`; then `AGENTS.md`, the output of `harness flow prompt 6 10f` narrowed to the unit, the section "Notes that every worker's brief carries" below, its own task or issue file, `start-task` (the claim first); done means merged with green checks and recorded; it waits for the checks in the foreground and reports once.
+- **Usage:** the gate reckons too little. The rows 35 to 39 took 4 to 5% of a 5-hour window and 0.5 to 0.7% of a week a point, on the plan Pro. The owner let account 1 pass the weekly stop of 90%; for account 2 the weekly stop is 98% since 2026-12-27, by their word (`usage.stopAt.weekly` of the flow); the 5-hour stop is 95% since the same day.
+- **The brief of each worker:** the unit alone, of step 10h; a fetch and a branch from `origin/develop`; then `AGENTS.md`, the output of `harness flow prompt 6 10h` narrowed to the unit, the section "Notes that every worker's brief carries" below, its own task or issue file, `start-task` (the claim first); done means merged with green checks and recorded; it waits for the checks in the foreground and reports once.
 - **The look at production of the evening of 2026-12-26 is made** (the log, 21:19): the first three runs on `0.2.8` and that of `0.1.1` are published, no errors.
-- **Worktrees to clear:** `awesome-dijkstra-81394e` (I-205) and `wizardly-heisenberg-d72fea` (26.7), which shells still held at 23:48.
+- **Worktrees to clear:** `awesome-dijkstra-81394e` (I-205), which shells still held on 2026-12-27, 07:35.
 - **From I-216's review, no issue yet:** the address that an old version shows is I-218, by the owner's word; points 1 to 3 of its log are the host of a private feed alone, and 4, 6 and 7 are the owner's.
 - **From I-218's review** ([log](../issues/archived/I-218.log.md)): points 1 to 3 are [I-219](../issues/archived/I-219.md), for `0.2.10` (step 10f), by the owner's word of 2026-12-27. Point 4, a public feed on the host of a private outlet, is the owner's to decide.
 
@@ -29,7 +30,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
   setting first compares its name with the [owner's list](../../operations/owner-preparation.md): 14.5 and 14.12 invented names and cost I-155 and I-162.
 - **One record pull request per row,** not pushed again while it waits, since each push starts its checks over.
 - **The repository stays public** (2026-12-23), the social project's material in it included, though the organisation is asked later.
-- **The weekly stop of 90%** was lifted by the owner for rows 11 and 12 only, on the account of that time. Another account starts with the flow's own stops.
+- **The weekly stop of 90%** was lifted by the owner for rows 11 and 12 only, on the account of that time. Another account starts with the flow's own stops, whose weekly one is 98% since 2026-12-27.
 
 ## Notes that every worker's brief carries, beside `harness flow prompt`
 
@@ -38,8 +39,8 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - A new migration comes after the newest one on `develop` (`20270102093000_legal_summary_languages` on 2026-12-26; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
 - Prettier runs from the repository's root. `harness plan summary` also rewrites links in three `apps/*/README.md` and may touch `14.4.log.md`: revert that part.
 - A change that touches secrets, sign-in, sessions or permissions is read by one Opus reviewer before its merge. An admin route that changes something is `@Audited`. What a user or an admin sees leaves a fragment in `changelog.d`.
-- Changed pages are checked at 360 px and on the desktop, in the three languages; `apps/web/e2e/phone-width.spec.ts` fails for a new page with no visit in it. The web's typecheck, lint and build make the types of the API client (I-175); `npm run generate:api-client` does it by hand.
-- "You build ONE id only, <id>, of step 10b; the other ids are other workers'", since the prompt of the step lists all of its ids. One integration test of the notices fails now and then by chance (I-178): push again, never skip the hook.
+- Changed pages are checked at 360 px and on the desktop, in the six languages; `apps/web/e2e/phone-width.spec.ts` fails for a new page with no visit in it. The web's typecheck, lint and build make the types of the API client (I-175); `npm run generate:api-client` does it by hand.
+- "You build ONE id only, <id>, of step 10h; the other ids are other workers'", since the prompt of the step lists all of its ids. One integration test of the notices fails now and then by chance (I-178): push again, never skip the hook.
 - Docker is started when off and never quit by a worker; the owner's local service, its images and its volumes are not touched, and the compose file is never built. The VM of `0.1.1` is never stopped, cleared or reused.
 - Commit and push each working part, with the log's next step exact.
 - Before a push, read the machine's load and wait while it is above 25, for up to 10 minutes: with several workers the hook's tests run out of time and fail though they pass alone. Stop the test servers that your end-to-end runs started. Do it by the port: only a `node` process that holds the named port. Never kill every listening process of your worktree, since the session's own `claude` process listens there too (I-193 ended itself so twice), and no `pkill -f`.
@@ -64,7 +65,22 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **Then the orchestrator:** writes its own list first and checks the note against it, reads production (the legal versions, runs at work), syncs values only when the version needs one (`deploy/sync-github-env.mjs --exclude SUPPORT_URL`, dry first, names only), **keeps the VM's log** (`podman logs news-bot > ~/news-bot-<old version>.log 2>&1` on the VM, by `~/.ssh/news-bot-vm`; missed at `0.2.8`), merges by a merge commit between two scheduled runs (`0.1.1` at 07:00 and 19:00, the service's bots at 16:00, 20:07 and 21:09, the time of Kyiv), tags, watches the deployment, brings `main` back into `develop` by a merge commit, and looks at the first runs.
 - **The tag** is pushed from the orchestrator's own worktree (`npm ci`, `generate` and a build first), in one push with the branch that brings `main` back, whose tree is the same: one run of the hook for both, under `caffeinate -i`.
 
-## Open since `0.2.8` and `0.2.9`
+## For the note of `0.2.11`
+
+- **I-227:** `0.2.11` always writes `sentenceLength`, so before going back to `0.2.10` each preset saved under `0.2.11` is made again and each plan's limits are saved again ([its log](../issues/archived/I-227.log.md)).
+- **I-229:** `0.2.10` reads no document in which a video has a `shape`; the API of `0.2.11` with the web of `0.2.10` shows the shipped texts of the landing page for up to a minute while a language shows a video ([its log](../issues/archived/I-229.log.md)). To settle: in which order the deployment starts the two, and whether production has a video.
+- **I-230:** `computerPlayer` and `phonePlayer` are in the same strict document, so all three keys go before going back, and the admins' choices are lost; the web of `0.2.11` with the API of `0.2.10` gets a 400 on an admin's add or save; a save from a page left open from `0.2.10` erases the choices ([its log](../issues/archived/I-230.log.md)).
+- **22.2:** each runner binds the stored keys when it starts, nothing for the owner to do. Before going back, `node apps/runner/dist/bind-request-secrets.js back` in a runner of `0.2.11`, and no bot may have guests; **an automatic return of an unhealthy release runs no `back`**, so `0.2.10` then fails the items that use a key: production had no such key on 2026-12-27, 21:17 (a count of `request_secrets`): count again right before the release, and settle what is done if there is one ([its log](../phases/phase-22-shared-bots/22.2.log.md)).
+- **Open, from 22.4, no issue yet:** an editor sees the limits of their own plan on the pages of the schedule, the search and the items, while the API holds the owner's: it matters once there is more than one plan (`0.3.0`); "who saved last" may name the service after a refused save. **From 22.5:** the history would say "Made by you" to a guest for the owner's versions, once it is open to users.
+- **Open, from 22.2, no issue yet:** a date variable in the host of a data request's address should be refused by the schema: such a request never matches its key's origin.
+- **I-228:** the guides say that an admin puts a failed job of an email back: the admin area can retry one (`queues/retry-job`), to check for the queue of the emails.
+- **22.1:** the migration writes the owner as the author of every version there is; to settle: its time and its locks on production's data.
+- **22.3:** three tables are new; dropping them is the way back, and the invitations that wait are lost ([its log](../phases/phase-22-shared-bots/22.3.log.md)).
+- **22.4:** nothing for the way back; its pages need the API of `0.2.11`.
+- **22.5:** four columns, nullable or with a default. The API goes out before the web (the settings of the notifications read a new route). Before going back, the limits of each plan and the presets saved under `0.2.11` are saved again, as with I-227 ([its log](../phases/phase-22-shared-bots/22.5.log.md)).
+- **I-231:** nothing. **I-232:** every user accepts the policy again; its version is the day of the release, moved by the cut if that day changes. **I-233:** `0.2.10` knows no `manager`; an unknown word is read as a viewer from `0.2.11` on.
+
+## Open since `0.2.8`, `0.2.9` and `0.2.10`
 
 - **The bots library is open to everyone since 2026-12-26, 08:59** (an admin switched its page on, one bot is public), so the first two points of the reading of 2026-12-26 below matter now; the owner was told.
 - **For the acceptance (16.9), from phase 26:** no person has read the French, German and Polish texts; the real model's posts in the three languages, by the command in the log of 26.6, are read by a person who knows the language; the emails of the sign-up codes come in English in them until 16.7. **For the owner to confirm:** an admin who edits a legal page in Ukrainian and English alone keeps the shipped text of the other languages, which may be stale (26.5).
@@ -87,7 +103,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **For the acceptance (16.9), from I-190:** one real post with a flag and with an emoji of a skin tone, sent to a test channel.
 - **For the acceptance (16.9), from 13.21:** the switch tried once on production with a test user and a real key of the service.
 - **Open, for after `0.2.8`:** the open routes of the bots library get a limit by I-198, the others have none (25.1). Nor has the route of a bot's profile, and with the review on each asking tells the admins again, so a script could fill their bell (25.10).
-- **After it:** steps 7 to 12 of the owner's sitting in AWS ([identity, section 12](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167)); then the acceptance (step 12). Umami measured nothing before I-181, so its numbers begin with `0.2.8`.
+- Umami measured nothing before I-181, so its numbers begin with `0.2.8`.
 
 ## After `0.2.5`, released on 2026-12-23
 
@@ -104,7 +120,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **For the social project's page:** the organisation's consent, then the switch in the admin area; the Telegram link, if there will be one; whether `x.com/KukurikaMykola` is
   the organisation's or the leader's own, and the leader's name under the video, both read before the page is made visible.
 - **For the landing page:** the six sample posts, written by hand and kept so by the owner on 2026-12-23, made again from real test runs some day ([the guide](../../operations/service-deployment.md#8-the-samples-of-the-landing-page)); they block no release; its texts read, the intro videos, which the owner uploads once I-166 is released, testimonials.
-- **In the sitting of 16.7, in AWS:** the key that resets a person's multi-factor sign-in ([identity, section 11](../../operations/identity.md)), its two values sent to production by I-171.
+- **In the sitting of 16.7, in AWS (flow 3, step 5b):** the key that resets a person's multi-factor sign-in ([identity, section 11](../../operations/identity.md)), its two values sent to production by I-171.
 - **For `0.1.1`:** Tavily answers its searches with status 432 since 2026-12-22 at the latest; its plan's limit is the likely cause, to be read in the account.
 - **In other places:** Bot Management Mode in BotFather; the domain in Search Console; a merge queue for `develop` on GitHub, which would spare most of the repeated checks of a wide row.
 - **At 16.9, beside its own list:** the legal drafts (the cookie notice of 14.11, new; data kept after erasure, liability, the words on Umami); the new colours of the buttons, the red and the green text; the waiting options of 24.4, among them that a user's Discard frees the items too when the bot frees them; a real post reviewed before publishing; the
@@ -116,4 +132,4 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - From row 19: `POST /session` has no limit for an address (Cognito's own limit and the notice of I-105 stand); a legal notice that failed to go out is logged and not tried again (I-154); a stored secret that does not open stops its whole store in `rotate-secrets` (I-124).
 - From row 22: the editor of the legal versions has no field for Russian, so a version published there shows its Ukrainian text to a reader in Russian (I-91); outlets whose country was not established are named in the log of [I-94](../issues/archived/I-94.log.md) and are not left out.
 - From row 21: the count of data requests "held back" of a day lives in the memory of one process, so a restart loses it (I-172).
-- Step 12 could stop needing step 11 (the worker of I-157): not taken, since 16.9 accepts the emails of 16.7 too.
+- The emails of 16.7 are not part of step 12: they are accepted in their own sitting, in flow 3 (step 5b).

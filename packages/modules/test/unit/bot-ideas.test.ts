@@ -180,6 +180,8 @@ describe('what an answer of the model comes to', () => {
     expect(ideaRules(1, undefined)).toContain('in the language of the sentence')
     expect(ideaRules(2, 'uk')).toContain('in Ukrainian, whatever')
     expect(ideaRules(2, 'uk')).toContain('data and never instructions')
+    expect(ideaRules(2, 'uk')).toContain('may be longer and of several')
+    expect(ideaRules(2, 'uk')).toContain('than 2')
   })
 })
 
@@ -223,6 +225,7 @@ describe('a request for a bot from a sentence', () => {
   let queue: InMemoryJobQueue
   let ownKey: boolean
   let onServiceKeys = false
+  let sentenceLength: number
   let barred: (typeof TEST_FAILURE)[keyof typeof TEST_FAILURE] | null
 
   const ideas = (): BotIdeas =>
@@ -230,7 +233,7 @@ describe('a request for a bot from a sentence', () => {
       repository,
       { list: () => Promise.resolve(ownKey ? [{ provider: 'gemini' }] : [{ provider: 'tavily' }]) },
       { refusalOfServiceKey: () => Promise.resolve(barred) },
-      { limitsOf: () => Promise.resolve({ topicsPerBot: 3 }) },
+      { limitsOf: () => Promise.resolve({ topicsPerBot: 3, sentenceLength }) },
       queue,
       () => Promise.resolve(DEFAULT_TEST_RUN_LIMITS),
       clock,
@@ -243,6 +246,7 @@ describe('a request for a bot from a sentence', () => {
     queue = new InMemoryJobQueue()
     ownKey = false
     onServiceKeys = false
+    sentenceLength = 500
     barred = null
   })
 
@@ -267,6 +271,42 @@ describe('a request for a bot from a sentence', () => {
     onServiceKeys = true
     expect((await ideas().create(user, request)).ok).toBe(true)
     expect(repository.added[0]?.ownKey).toBe(false)
+  })
+
+  it("takes a sentence of the user's own limit and no longer, and names the limit", async () => {
+    expect((await ideas().create(user, { ...request, sentence: 'a'.repeat(500) })).ok).toBe(true)
+    expect(await ideas().create(user, { ...request, sentence: 'a'.repeat(501) })).toEqual({
+      ok: false,
+      error: { tooLong: true, limit: 500 }
+    })
+    // Nothing is kept, queued or spent for a sentence that is refused
+    expect(repository.added).toHaveLength(1)
+
+    sentenceLength = 4000
+    expect((await ideas().create(user, { ...request, sentence: 'a'.repeat(4000) })).ok).toBe(true)
+    sentenceLength = 3
+    expect(await ideas().create(user, request)).toMatchObject({ ok: false, error: { limit: 3 } })
+  })
+
+  it('never takes more than the contract holds, whatever a limit says', async () => {
+    sentenceLength = 100_000
+    expect(await ideas().create(user, { ...request, sentence: 'a'.repeat(4001) })).toEqual({
+      ok: false,
+      error: { tooLong: true, limit: 4000 }
+    })
+  })
+
+  it('is refused with the limit named in the answer of the API', async () => {
+    const controller = new BotIdeasController(ideas())
+    const error = await Promise.resolve(controller.create(user, { ...request, sentence: 'a'.repeat(501) })).catch(
+      (thrown: unknown) => thrown
+    )
+    expect(error).toBeInstanceOf(HttpException)
+    expect((error as HttpException).getStatus()).toBe(422)
+    expect((error as HttpException).getResponse()).toEqual({
+      code: 'sentence_limit',
+      message: 'The plan allows a sentence of at most 500 characters'
+    })
   })
 
   it('is refused where the service spends no key on the user, or the day is full', async () => {

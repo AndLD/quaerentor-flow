@@ -2,6 +2,7 @@ import { CONTENT_KEY } from '@quaerentor/contracts'
 import botsLibraryDocs from '@/content/docs/bots-library.de.json'
 import channelsDocs from '@/content/docs/channels.de.json'
 import criteriaDocs from '@/content/docs/criteria.de.json'
+import sharingDocs from '@/content/docs/sharing.de.json'
 import setUpDocs from '@/content/docs/set-up-a-bot.de.json'
 import templateDocs from '@/content/docs/template.de.json'
 import cookiesLegal from '@/content/legal/cookies.de.json'
@@ -16,6 +17,7 @@ export const GERMAN_CONTENT: LanguageContent = {
     criteria: criteriaDocs,
     template: templateDocs,
     channels: channelsDocs,
+    sharing: sharingDocs,
     'bots-library': botsLibraryDocs
   },
   // The same version as the Ukrainian pages; each says that the Ukrainian one counts

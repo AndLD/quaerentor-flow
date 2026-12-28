@@ -32,6 +32,9 @@ const video = (changes: Partial<IntroVideo> = {}): IntroVideo => ({
   name: 'Launch',
   video: key('a', 'mp4'),
   seconds: 42,
+  shape: { width: 1080, height: 1920 },
+  computerPlayer: null,
+  phonePlayer: null,
   poster: key('b', 'jpg'),
   subtitles: {},
   languages: ['uk'],
@@ -44,6 +47,7 @@ const list = (...videos: IntroVideo[]): AdminIntroVideos => ({ keeps: true, revi
 
 const opened = {
   seconds: 42,
+  shape: { width: 1080, height: 1920 },
   frameAt: jest.fn(() => Promise.resolve(new Blob(['frame'], { type: 'image/jpeg' }))),
   close: jest.fn()
 }
@@ -78,7 +82,7 @@ describe('the intro video in the admin area (I-166)', () => {
   describe('adding a video', () => {
     const choose = async (form: HTMLElement, video = file('launch.mp4', 'video/mp4')): Promise<void> => {
       fireEvent.change(form.querySelector('[name="video"]') as Element, { target: { files: [video] } })
-      await within(form).findByText(/launch\.mp4: 42 s/)
+      await within(form).findByText(/launch\.mp4: 42 s, .* MB, 1080×1920 px/)
     }
 
     it('opens the file in the browser, uploads the video and the poster, and adds a video with no language', async () => {
@@ -103,11 +107,44 @@ describe('the intro video in the admin area (I-166)', () => {
         {
           method: 'POST',
           path: '/api/admin/site-content/videos',
-          body: { name: 'launch', video: key('c', 'mp4'), seconds: 42, poster: key('d', 'jpg'), subtitles: {} }
+          body: {
+            name: 'launch',
+            video: key('c', 'mp4'),
+            seconds: 42,
+            shape: { width: 1080, height: 1920 },
+            computerPlayer: null,
+            phonePlayer: null,
+            poster: key('d', 'jpg'),
+            subtitles: {}
+          }
         }
       ])
       // It is in the list now, shown in no language
       expect(screen.getByRole('form', { name: 'launch' })).toBeInTheDocument()
+    })
+
+    it('sends no shape for a video whose sides the browser reads outside what a shape may be, and says none (I-229)', async () => {
+      mockOpen.mockResolvedValue({ ...opened, shape: null })
+      mockUpload.mockImplementation((kind: unknown) =>
+        Promise.resolve({ file: { key: kind === 'video' ? key('c', 'mp4') : key('d', 'jpg'), bytes: 1 } })
+      )
+      const asked = stubApi({ 'POST /api/admin/site-content/videos': () => json(list()) })
+      renderIn('en', <IntroVideosEditor initial={list()} />)
+      const form = screen.getByRole('form', { name: 'Add a video' })
+
+      fireEvent.change(form.querySelector('[name="video"]') as Element, {
+        target: { files: [file('launch.mp4', 'video/mp4')] }
+      })
+      expect(await within(form).findByText('launch.mp4: 42 s, 0 MB')).toBeInTheDocument()
+      await waitFor(() => {
+        expect(form.querySelector('img')).not.toBeNull()
+      })
+      fireEvent.click(within(form).getByRole('button', { name: 'Upload the video' }))
+
+      await waitFor(() => {
+        expect(asked).toHaveLength(1)
+      })
+      expect(asked[0]?.body).toMatchObject({ shape: null })
     })
 
     it('previews the poster whole on a black ground of the figure’s proportions (I-225)', async () => {
@@ -225,6 +262,9 @@ describe('the intro video in the admin area (I-166)', () => {
         name: 'Launch 2',
         video: first.video,
         seconds: 42,
+        shape: { width: 1080, height: 1920 },
+        computerPlayer: null,
+        phonePlayer: null,
         poster: first.poster,
         subtitles: { ru: key('e', 'vtt') },
         languages: ['uk', 'ru'],
@@ -432,7 +472,156 @@ describe('the intro video in the admin area (I-166)', () => {
       await waitFor(() => {
         expect(asked).toHaveLength(1)
       })
-      expect(asked[0]?.body).toMatchObject({ video: key('f', 'webm'), poster: key('d', 'jpg'), seconds: 42 })
+      expect(asked[0]?.body).toMatchObject({
+        video: key('f', 'webm'),
+        poster: key('d', 'jpg'),
+        seconds: 42,
+        shape: { width: 1080, height: 1920 }
+      })
+    })
+
+    it('says the shape of each video beside its length and size, and none where it is not known (I-229)', () => {
+      renderIn(
+        'en',
+        <IntroVideosEditor
+          initial={list(
+            video({ name: 'Vertical' }),
+            video({ id: '00000000-0000-4000-8000-000000000002', name: 'Unknown', shape: null })
+          )}
+        />
+      )
+
+      expect(
+        within(screen.getByRole('form', { name: 'Vertical' })).getByText(/MP4: 42 s, 5 MB, 1080×1920 px/)
+      ).toBeInTheDocument()
+      expect(within(screen.getByRole('form', { name: 'Unknown' })).getByText('MP4: 42 s, 5 MB')).toBeInTheDocument()
+    })
+
+    describe('the shape of the player (I-230)', () => {
+      const radio = (group: HTMLElement, name: RegExp): HTMLElement => within(group).getByRole('radio', { name })
+
+      it('shows, for a computer and for a phone apart, the three shapes with the one chosen beforehand marked', () => {
+        renderIn('en', <IntroVideosEditor initial={list(video())} />)
+        const card = screen.getByRole('form', { name: 'Launch' })
+        const computer = within(card).getByTestId('player-computer')
+        const phone = within(card).getByTestId('player-phone')
+
+        expect(radio(computer, /^Horizontal \(16:9\)/)).toBeChecked()
+        expect(within(computer).getByText('(chosen beforehand)').closest('label')).toHaveTextContent('Horizontal')
+        // A vertical video of 1080×1920: the phone has the vertical player beforehand
+        expect(radio(phone, /^Vertical \(9:16\)/)).toBeChecked()
+        expect(within(phone).getByText('(chosen beforehand)').closest('label')).toHaveTextContent('Vertical')
+        for (const group of [computer, phone]) {
+          expect(within(group).getByRole('button', { name: 'Go back to the one chosen beforehand' })).toBeDisabled()
+        }
+      })
+
+      it('works the one beforehand out from the shape of the video, and has none where the shape is not known', () => {
+        renderIn(
+          'en',
+          <IntroVideosEditor
+            initial={list(
+              video({ name: 'Square', shape: { width: 1000, height: 1000 } }),
+              video({ id: '00000000-0000-4000-8000-000000000002', name: 'Unknown', shape: null })
+            )}
+          />
+        )
+
+        expect(
+          radio(within(screen.getByRole('form', { name: 'Square' })).getByTestId('player-phone'), /^Square/)
+        ).toBeChecked()
+        expect(
+          radio(within(screen.getByRole('form', { name: 'Unknown' })).getByTestId('player-phone'), /^Horizontal/)
+        ).toBeChecked()
+      })
+
+      it('shows the poster in the player that is chosen, so that the black sides are seen before the save', () => {
+        renderIn('en', <IntroVideosEditor initial={list(video())} />)
+        const card = screen.getByRole('form', { name: 'Launch' })
+        const computer = within(card).getByTestId('player-computer')
+        const phone = within(card).getByTestId('player-phone')
+
+        expect(within(computer).getByTestId('player-preview-wide')).toHaveStyle({ '--ratio': String(16 / 9) })
+        expect(within(phone).getByTestId('player-preview-tall')).toHaveStyle({ '--ratio': String(9 / 16) })
+        fireEvent.click(radio(computer, /^Square/))
+        fireEvent.click(radio(phone, /^Horizontal/))
+
+        expect(within(computer).getByTestId('player-preview-square').querySelector('img')).toHaveClass('object-contain')
+        expect(within(phone).getByTestId('player-preview-wide')).toBeInTheDocument()
+        expect(
+          within(card).getByRole('img', { name: 'The poster in a player that is Square (1:1)' })
+        ).toBeInTheDocument()
+      })
+
+      it('sends what the admin chose and only that, and goes back to the one chosen beforehand', async () => {
+        const first = video()
+        const asked = stubApi({
+          [`PUT /api/admin/site-content/videos/${first.id}`]: () =>
+            json(list(video({ computerPlayer: 'tall', phonePlayer: 'square' })))
+        })
+        renderIn('en', <IntroVideosEditor initial={list(first)} />)
+        const card = screen.getByRole('form', { name: 'Launch' })
+
+        fireEvent.click(radio(within(card).getByTestId('player-computer'), /^Vertical/))
+        fireEvent.click(radio(within(card).getByTestId('player-phone'), /^Square/))
+        fireEvent.click(
+          within(card).getAllByRole('button', { name: 'Go back to the one chosen beforehand' })[1] as Element
+        )
+        expect(radio(within(card).getByTestId('player-phone'), /^Vertical/)).toBeChecked()
+        fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
+
+        await waitFor(() => {
+          expect(asked).toHaveLength(1)
+        })
+        expect(asked[0]?.body).toMatchObject({ computerPlayer: 'tall', phonePlayer: null })
+      })
+
+      it('shows what the API kept for a video that has a choice, and the button to go back', () => {
+        renderIn('en', <IntroVideosEditor initial={list(video({ computerPlayer: 'square', phonePlayer: 'wide' }))} />)
+        const card = screen.getByRole('form', { name: 'Launch' })
+
+        expect(radio(within(card).getByTestId('player-computer'), /^Square/)).toBeChecked()
+        expect(radio(within(card).getByTestId('player-phone'), /^Horizontal/)).toBeChecked()
+        expect(within(card).getAllByRole('button', { name: 'Go back to the one chosen beforehand' })[0]).toBeEnabled()
+      })
+
+      it('follows a file that is replaced by one of another shape where no phone player was chosen', async () => {
+        mockOpen.mockResolvedValue({ ...opened, shape: { width: 1000, height: 1000 } })
+        mockUpload.mockResolvedValue({ file: { key: key('f', 'webm'), bytes: 1 } })
+        renderIn('en', <IntroVideosEditor initial={list(video())} />)
+        const card = screen.getByRole('form', { name: 'Launch' })
+
+        fireEvent.change(card.querySelector('[name="video"]') as Element, {
+          target: { files: [file('v.webm', 'video/webm')] }
+        })
+
+        await waitFor(() => {
+          expect(radio(within(card).getByTestId('player-phone'), /^Square/)).toBeChecked()
+        })
+      })
+
+      it('is sent with a new video, with the poster made in the page', async () => {
+        mockUpload.mockImplementation((kind: unknown) =>
+          Promise.resolve({ file: { key: kind === 'video' ? key('c', 'mp4') : key('d', 'jpg'), bytes: 1 } })
+        )
+        const asked = stubApi({ 'POST /api/admin/site-content/videos': () => json(list()) })
+        renderIn('en', <IntroVideosEditor initial={list()} />)
+        const form = screen.getByRole('form', { name: 'Add a video' })
+        fireEvent.change(form.querySelector('[name="video"]') as Element, {
+          target: { files: [file('launch.mp4', 'video/mp4')] }
+        })
+        await within(form).findByText(/launch\.mp4: 42 s/)
+
+        const phone = await within(form).findByTestId('player-phone')
+        expect(radio(phone, /^Vertical/)).toBeChecked()
+        fireEvent.click(radio(within(form).getByTestId('player-computer'), /^Vertical/))
+        fireEvent.click(within(form).getByRole('button', { name: 'Upload the video' }))
+
+        await waitFor(() => {
+          expect(asked).toHaveLength(1)
+        })
+        expect(asked[0]?.body).toMatchObject({ computerPlayer: 'tall', phonePlayer: null })
+      })
     })
 
     it('shows the kept poster of a video whole, and the one just replaced as well (I-225)', async () => {

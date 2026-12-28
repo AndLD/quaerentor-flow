@@ -12,7 +12,9 @@ const NONE = {
   runsPer24Hours: null,
   fixedItemsPerBot: null,
   retentionDays: null,
-  dataRequestTestsPerDay: null
+  dataRequestTestsPerDay: null,
+  sentenceLength: null,
+  guestsPerBot: null
 }
 const pilot: LimitPreset = {
   id: PILOT,
@@ -35,7 +37,9 @@ const detail = {
         runsPer24Hours: 2,
         fixedItemsPerBot: 0,
         retentionDays: 14,
-        dataRequestTestsPerDay: 20
+        dataRequestTestsPerDay: 20,
+        sentenceLength: 500,
+        guestsPerBot: 1
       }
     }
   }

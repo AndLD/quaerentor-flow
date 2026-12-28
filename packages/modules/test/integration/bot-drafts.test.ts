@@ -22,7 +22,8 @@ const ANN = {
   createdAt: new Date(0)
 }
 const BEN = { ...ANN, id: '00000000-0000-4000-8000-00000000000b', email: 'ben@example.com' }
-const now = new Date('2026-12-12T10:00:00Z')
+// Each run is made a second after the one before, so that the newest is the one that was made last whatever plan the store takes
+let now = new Date('2026-12-12T10:00:00Z')
 const clock = { now: () => now }
 
 const [main] = ownerConfiguration.destinations
@@ -111,6 +112,7 @@ describe('the draft of a bot’s settings', () => {
       select: { botVersion: true, trigger: true }
     })
     await finish(id)
+    now = new Date(now.getTime() + 1000)
     return run
   }
 

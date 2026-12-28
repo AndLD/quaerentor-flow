@@ -14,8 +14,10 @@ import {
   VERSION_AREAS,
   VERSION_AUTHOR,
   VERSION_CHANGE,
+  VERSION_GUEST,
   VERSION_MAKER,
   type VersionArea,
+  type VersionGuest,
   type VersionMaker,
   type VersionSite,
   type VersionSource
@@ -45,6 +47,10 @@ export interface VersionRow {
   readonly configuration: unknown
   readonly sources: unknown
   readonly sourcesChange: unknown
+  /** Who saved it, where a user did; none where nobody is kept (an account that was erased, or a version made before authors were kept). */
+  readonly authorUserId?: string | null
+  /** The owner of the bot the version is of. */
+  readonly ownerId?: string
 }
 
 /** What the history reads. A version below 1 is the settings that a test run took from a draft, which is no version of the bot, and is never read. */
@@ -59,6 +65,8 @@ export interface BotHistoryStore {
    * very many versions is read as fast as one with few.
    */
   versionSourcesWithPrivate(botId: string): Promise<unknown[]>
+  /** The users who have access to the bot as guests now. */
+  guestIds(botId: string): Promise<ReadonlySet<string>>
   /** Which of the runs are of this bot and still there: a run that was erased is not named. */
   runsThere(botId: string, runIds: readonly string[]): Promise<ReadonlySet<string>>
 }
@@ -183,11 +191,27 @@ function compare(row: VersionRow, before: VersionRow | null, kept: PrivateNow): 
   }
 }
 
-function summaryOf(row: VersionRow, comparison: Comparison, first: boolean): BotVersionSummary {
+/**
+ * Whether a version that a user saved is by a guest of the bot: one who has the access still, or a former guest (their access ended, or their account was erased).
+ * The owner's own, the first version of a bot (the owner makes it) and the versions that nobody made by a user say none.
+ */
+export function guestOf(row: VersionRow, first: boolean, guests: ReadonlySet<string>): VersionGuest | null {
+  if (first || makerOf(row) !== VERSION_MAKER.User || row.ownerId === undefined) return null
+  if (row.authorUserId === row.ownerId) return null
+  return row.authorUserId != null && guests.has(row.authorUserId) ? VERSION_GUEST.Guest : VERSION_GUEST.Former
+}
+
+function summaryOf(
+  row: VersionRow,
+  comparison: Comparison,
+  first: boolean,
+  guests: ReadonlySet<string>
+): BotVersionSummary {
   return {
     version: row.version,
     at: row.createdAt.toISOString(),
     maker: makerOf(row),
+    byGuest: guestOf(row, first, guests),
     first,
     areas: comparison.changes.map(({ area }) => area),
     unreadable: comparison.unreadable
@@ -241,10 +265,11 @@ export class BotHistory {
     // One more than a page: its last is the version before the page's last, which that one is compared with, and its presence says there is a next page
     const rows = await this.store.versionsBelow(botId, after, BOT_VERSIONS_PAGE_SIZE + 1)
     const now = await this.privateNow(userId, botId)
+    const guests = await this.store.guestIds(botId)
     const shown = rows.slice(0, BOT_VERSIONS_PAGE_SIZE)
     const versions = shown.map((row, index) => {
       const before = rows[index + 1] ?? null
-      return summaryOf(row, compare(row, before, now), before === null)
+      return summaryOf(row, compare(row, before, now), before === null, guests)
     })
     const last = shown.at(-1)
     return { versions, next: rows.length > BOT_VERSIONS_PAGE_SIZE && last !== undefined ? last.version : null }
@@ -261,7 +286,7 @@ export class BotHistory {
     const comparison = compare(row, before, now)
     const there = await this.store.runsThere(botId, runsNamedBy(row))
     return {
-      ...summaryOf(row, comparison, before === null),
+      ...summaryOf(row, comparison, before === null, await this.store.guestIds(botId)),
       changes: comparison.changes,
       sites: sitesOf(row, there, now),
       previous: before?.version ?? null

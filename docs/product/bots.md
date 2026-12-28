@@ -118,42 +118,81 @@ it did, and "Save as a draft" stands beside it.
 
 A bot belongs to one user, its **owner**, who may give other users access to it. Such a user is a **guest** of the bot.
 
-| What | Viewer | Editor | Owner |
-| ---- | ------ | ------ | ----- |
-| See the settings, the runs, the posts and their statistics | yes | yes | yes |
-| Copy the bot to their own account, without its tokens and keys | yes | yes | yes |
-| Change the description, the criteria, the sources, the templates, the schedule and the language | – | yes | yes |
-| Run it now, ask for a preview, pause and resume it | – | yes | yes |
-| Take a post down, or send it again | – | yes | yes |
-| Edit and publish, or discard, a post that waits for review | – | yes | yes |
-| Add, remove and switch channels; set tokens and keys | – | – | yes |
-| Share the bot, hand it over, and delete it | – | – | yes |
+| What | Viewer | Editor | Manager | Owner |
+| ---- | ------ | ------ | ------- | ----- |
+| See the settings, the runs, the posts and their statistics | yes | yes | yes | yes |
+| Copy the bot to their own account, without its tokens and keys | yes | yes | yes | yes |
+| Change the description, the criteria, the sources, the templates, the schedule and the language | – | yes | yes | yes |
+| Run it now, ask for a preview, pause and resume it | – | yes | yes | yes |
+| Take a post down, or send it again | – | yes | yes | yes |
+| Edit and publish, or discard, a post that waits for review | – | yes | yes | yes |
+| Add, change and remove channels, and their tokens | – | – | yes | yes |
+| Give, replace and remove the keys of the data requests and the bot's own keys of a provider | – | – | yes | yes |
+| Publish the bot in the bots library, take it out, show or hide the author's name, and manage all of its public page (its description there, its pictures, its updates) | – | – | yes | yes |
+| Switch the personal digest on and off, and use the keys of the owner's account | – | – | – | yes |
+| Share the bot, change or end an access, hand it over, and delete it | – | – | – | yes |
 
-- The owner invites a person by email. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
+- The owner invites a person by email, and may copy the link of the invitation to send it themselves; only the account with that email can accept it. While the service has no email sender, the window says that no email goes out. The person accepts the **invitation** in the cabinet, after signing up if they have no account; the owner is
   never told whether an email has an account. The owner may change or end an access at any time, and a guest may leave.
+- **The invitation** is made by the owner alone, with an email and an access and no text of their own. It gets an email in the language of the person's account, or in the owner's when the address has none, with the names of the owner and of the
+  bot and a link, and, for an account with that address, a notification in the cabinet. The answer to the owner is the same for an address with an account and one without, in its words, its status and its time: it holds the invitation, its link and
+  whether the service sends emails at all (it sends none until the emails of 16.7), never whether this address was found. An invitation made while no email goes out is never emailed later. The **link** is made again whenever the owner asks, and the one that was
+  emailed stays; it works once, and ends with the invitation, which nobody but the service can make a link for. A link lets nobody in by itself: **only the active account with that confirmed email accepts**, whoever has the link. Another account is told which
+  address to use, with it masked; a person without an account signs up first, and finds the invitation after, and one on the waiting list waits with it, the waiting not counted in its days.
+- **An invitation ends** when it is accepted, declined or taken back, or after 14 days, and the email of a person who has no account is erased with it (a person held on the waiting list for 90 days loses it too). A second invitation to the same address takes the place of the first,
+  whose link stops working. A person may decline and refuse every invitation of that owner from then on: the owner is not told, and sees their invitations wait like any. A user may send 20 invitations in a day, answered or taken back or not.
+- In the cabinet, the owner's page of a bot has a **Share** window: it says in plain words, before anything is sent, what each access allows (a guest reads the settings whole, a key typed into an address or a header of a request included; the runs of an editor use the
+  owner's keys and count against the owner's plan; what a manager may do, that they publish under the owner's name and that what they give stays with the bot) and, while the service sends no email, that none goes out and that the owner sends the link; it lists the people with their access, the invitations that wait (each with **Copy invitation link**) and the addresses each key of a
+  data request is given for, and the owner confirms a key's new address before it is sent there. A user's bots shared with them, and the invitations that wait for their answer, are listed under **Shared with you** on the home page and on the page of the bots, and a bot of their
+  own that is shared says with how many. The pages of a bot are the same for a guest, by what they may do: a viewer reads every setting as text and presses nothing that changes the bot; an editor changes the settings and sees the channels and the keys without their forms, with
+  the reason; a manager has the forms of the channels, the keys and the public page of the bot (not the digest), with a note that what they give stays with the bot, and sees what guests gave; the page of the settings says who saved last and when, and a save refused for another's meanwhile tells who, keeps what was written and shows the newer settings beside it. A guest may **leave** after a question; an access that ends while a page is open leads to the list of the bots, with the reason.
 - An editor changes what is posted, not where. Every run counts against the owner's plan and uses the owner's keys, whoever starts it.
+- **A manager** does all that the owner does but share the bot, change or end an access, hand it over and delete it: they connect and move its channels, give its tokens and keys, and publish it. They can invite nobody and raise nobody, themselves included, and may leave. The owner may end a manager's access at any time, or change it to a lesser one, and it holds from the manager's next request. Four rules keep what is the owner's:
+  - **A value that was saved is read by nobody,** a manager included: they see the last characters of a token or a key, as the owner does, and may put another value in its place. A key of a data request still goes only to the origins it was given for ([data requests](./data-requests.md)): to give it to a new address the manager types a value of their own, so a key that the owner gave cannot be sent elsewhere.
+  - **What is of the owner's account stays the owner's:** the keys of the account (a manager is told that the bot uses one, and sees no hint of it), the list of the owner's Telegram bots beyond those that this bot uses, the owner's joined Telegram account, and the personal digest, which goes to the owner's own chat. A channel is connected with the manager's **own** joined Telegram account, with a Telegram bot of their own (made by the service's bot, or pasted) or one of the owner's that this bot already uses, or with a token that they type; a channel that another bot of the owner publishes to is refused as one of another account, and names no bot.
+  - **What a manager gave stays with the bot** when their access ends: a channel, a token, a key. They are told so before they give the first one, and the owner sees who gave each (the name or the masked address; **a former guest** once the account is gone).
+  - **Publishing is under the owner's name and by the owner's rights:** the review, a block and the right to publish are those of the owner's account, and the owner answers for a public bot by the [terms of use](./website.md#the-legal-pages). The Share window says so before the owner makes a guest a manager, and says that a public bot shows everyone the settings as they are saved, a change of an editor's included.
+- **The owner is told at once**, by a notification (and by email as their choices say), when a manager publishes the bot, updates it in the library or takes it out, shows or hides the author's name, or adds or removes a channel, a token or a key: with who did it, and never a value. A manager is counted as any guest in the number of people a bot is shared with, and may switch on the notices of what goes wrong with the bot as an editor may.
 - A key in a [data request](./data-requests.md#defining-a-request) is sent only to the address it was given for. When that address changes, the
   owner gives the key again.
 - Each save keeps who made it. When two people edit at once, the second save is refused and nothing is lost: its author sees who saved, and what.
-- How many people a bot may be shared with comes from the owner's [plan](./plans-and-limits.md#the-plans). A bot shared with a user does not count in
-  that user's own bots.
+- **How many people** a bot may be shared with comes from the owner's [plan](./plans-and-limits.md#the-plans): 1 on Free, 3 on Plus and 10 on Pro (the numbers of Plus and Pro come with the plans of `0.3.0`), which an admin may raise for one user. The **guests and the invitations that wait count together**, whoever the address is, so the refusal says nothing of whether an address has an account; an invitation that ran out of its 14 days no longer counts, and a second invitation to an address is no second person. The limit is checked again when a person **accepts**: if the bot has as many guests as the plan allows by then, the person is told so and the invitation waits, and the owner is told nothing of it. A bot shared with a user does not count in that user's own bots.
+- **A smaller plan, or a lower limit:** the guests who got the access first keep it, as many as the limit says; the others' access rests (their pages say that the bot is not available, with no reason), they are told, and it comes back, oldest first, when the plan or the limit allows it or a guest leaves. The owner's own choice of who keeps the access comes in `0.3.0`. An admin's change of a user's limits applies at once, a change of a plan within the hour.
+- **What an editor is told:** what goes wrong with a bot (a run failed, a post left out, not delivered or sent in part, a bot paused after failures, a source that stopped) is told to the owner as before, and **an editor may switch the same on for a bot shared with them**, in the settings of notifications; it is off at first, a viewer has no such switch, and the editor's own choices of channels hold. The notice an editor gets has no reason in it, and nothing of the owner's keys, tokens, chats or quotas is ever told to a guest.
+- **The history says who saved:** a version saved by a guest says so, and says **a former guest** once their access is gone or their account erased. The settings that a test of a draft takes carry the author of the run.
+- **Ending:** an invitation whose days ran out is told to the owner on the 14th day, the same for every address (it names the address masked); an invitation to an address whose account is erased loses the address at once but lives on to its end like any other, so that the owner sees nothing that an address with no account would not show, and nobody can accept it; a person who declines after the owner's 14 days is not told to the owner. When a guest's account is erased, their access goes and what they saved stays, with no author.
+- **The admins** see the guests of a bot on its page and the bots shared with a user on the user's page, and may end an access (`bots.manage`, audited), which tells the guest as the owner's ending does.
 
 ### Handing a bot over
 
 The owner may **hand a bot over** to another user, who then owns it.
 
-- The owner gives the other person's email and says whether they themselves stay as an editor, as a viewer or not at all. The person accepts or
-  declines in the cabinet; the offer ends after 14 days or when the owner takes it back, and the owner is never told whether an email has an
-  account.
-- It can be accepted only when the bot fits the new owner's plan (the number of bots, the topics, the fixed items); they are told what does not.
-  It is not accepted while a run of the bot works. The retention period is cut to what the new plan allows.
-- **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources, its runs, posts and
-  statistics, the posts that wait for review, and its guests (those over the new plan's number rest until it allows them).
-- **What does not:** no token and no key changes hands. The tokens of the channels, the keys in data requests and the bot's own
-  [API keys](./accounts.md#the-keys-of-a-bot) are deleted, the runs use the new owner's own keys of their account, and the personal digest is switched off, since it goes to the former owner's chat. The bot is **paused** until the new owner
-  gives what is missing and resumes it. The posts already sent are taken down, and deleted after their period, once the new owner's Telegram bot
+- The owner gives the other person's email and says whether they themselves stay as a manager, an editor, a viewer or not at all. The offer is an
+  [invitation](#sharing-a-bot) of the bot itself: it is made, answered and ended as one is, with the same answer for an address with an account and one
+  without, its **link to copy** where the service sends no email, its 14 days, and the owner may take it back at any time. The person accepts or declines in
+  the cabinet, and the owner is never told whether an email has an account. One offer waits for a bot at a time: a new one takes the place of the one before,
+  to whatever address, and it takes no room of the guests (the limit of guests counts people, and the offer is not one).
+- The bot has to fit the new owner's plan (the number of bots, the topics, the fixed items): they are told what does not, and the offer stays. A run of the bot
+  that is at work, or a resend of its posts, holds the handover back as well. A take-down or an admin's clearing that is under way is not seen by it: the posts it
+  has not taken down yet stay in the channel, and the new owner cannot take them down until they give their own token. The retention period is cut to what the
+  new plan allows, at each read, and the settings keep what the former owner set.
+- **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources (a private source that the former
+  owner added is copied into the new owner's, so that it stays when the former owner's account is erased), its runs, posts and
+  statistics, the posts that wait for review (the new owner decides them), and its guests (those over the new plan's number rest until it allows them). It
+  all goes or none of it does, in one change of the store.
+- **What does not:** no token and no key changes hands. The tokens of the channels, the keys in data requests (with the addresses they were given for) and the
+  bot's own [API keys](./accounts.md#the-keys-of-a-bot) are deleted, the runs use the new owner's own keys of their account, and the personal digest is taken
+  out of the settings, since it goes to the former owner's chat. A key that the owner typed into an address or a header of a request is part of the settings
+  and goes: the window says so before it sends the offer. The bot is **paused** until the new owner gives what is missing and resumes it. The draft of the
+  settings, which was written for the former owner's channels and keys, is dropped, and the invitations that wait end with their addresses. A bot that is in the
+  bots library leaves it, since its page names the owner: the new owner publishes it again. The posts already sent are taken down, and deleted after their period, once the new owner's Telegram bot
   has the right to delete in their channel.
-- Both are told. The runs made before stay counted to the former owner.
+- **The former owner** stays as a manager, an editor, a viewer or not at all, as they chose; one who stays is the newest of the guests, and so the first to rest where the new
+  plan has room for fewer. The versions they saved say a guest saved them, or a former guest once they have no access. The new owner is no guest of their own bot.
+- Both are told, and the guests are told that the owner changed. **The runs made before stay counted to the former owner** (their runs of the rolling 24 hours,
+  their test runs), so that a handover never gives anyone runs back; the notices of the bot, its reports and every later run are the new owner's. The handover is
+  kept with the bot (who, to whom, when and what the former owner stayed as; no name or address), and goes into each person's export of their data. When the former owner's account is erased, the bot stays
+  whole with its runs, which the erasure counts to the new owner.
 
 ## Language
 

@@ -22,8 +22,11 @@ model Bot {
   /// The bot's own keys of the providers, beside the user's (task I-188)
   apiKeys        BotApiKey[]
   requestSecrets RequestSecret[]
+  /// The people the owner gave access to, beside the owner (task 22.1)
+  guests         BotGuest[]
   runs           Run[]
   connection     ChannelConnection?
+  gifts          BotGift[]
   /// The tags of the newest version, each trimmed and in lower case, so that the bots library finds a bot by one (task 25.1); kept by the saves
   tagKeys        String[]           @default([]) @map("tag_keys")
   /// The language of the newest version's settings, kept by the saves, so that the bots library lists by it (task 25.3); none for a bot not saved since
@@ -35,6 +38,9 @@ model Bot {
   copiesMade     BotCopy[]          @relation("CopySource")
   /// Where this bot was copied from, when it is a copy
   copiedFrom     BotCopy?           @relation("CopyOfBot")
+  botInvitations BotInvitation[]
+  /// The times the bot was handed over (task 22.6)
+  handovers      BotHandover[]
 
   @@index([userId])
   @@index([tagKeys], type: Gin)
@@ -67,6 +73,9 @@ model BotVersion {
   createdAt     DateTime @map("created_at") @db.Timestamptz(3)
   /// Who made it: user, admin or service (the sources that the runs found), task I-202
   author        String   @default("user")
+  /// The user who saved it when `author` is user: the owner or an editor of the bot (task 22.1); none for a version of an admin or the service, or of a user whose account is gone
+  authorUserId  String?  @map("author_user_id") @db.Uuid
+  authorUser    User?    @relation("BotVersionAuthor", fields: [authorUserId], references: [id], onDelete: SetNull)
   /// The sources that stand beside the settings (the sites of the bot, chosen or found, and the feeds its user keeps private), by kind and address; the settings hold no new field, since an older version of the service refuses one it does not know
   sources       Json     @default("[]")
   /// What it changed over the version before it: settings, name, sources, profile
@@ -75,7 +84,125 @@ model BotVersion {
   sourcesChange Json?    @map("sources_change")
 
   @@id([botId, version])
+  @@index([authorUserId])
   @@map("bot_versions")
+}
+
+/// A guest of a bot, beside its owner (task 22.1): the access is read at each request, so that taking it away holds at once.
+model BotGuest {
+  botId     String   @map("bot_id") @db.Uuid
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation("BotGuestUser", fields: [userId], references: [id], onDelete: Cascade)
+  /// viewer or editor
+  access    String
+  /// The owner who gave it (the user's record, which may be gone)
+  grantedBy String?  @map("granted_by") @db.Uuid
+  granter   User?    @relation("BotGuestGranter", fields: [grantedBy], references: [id], onDelete: SetNull)
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  /// Set while the guest is above the owner's limit of guests: the row stays, the access rests, and it comes back when there is room (task 22.5)
+  restsSince DateTime? @map("rests_since") @db.Timestamptz(3)
+  /// An editor's choice to be told what goes wrong with the bot, off at first (task 22.5)
+  notifyTrouble Boolean @default(false) @map("notify_trouble")
+
+  @@id([botId, userId])
+  @@index([userId])
+  @@index([grantedBy])
+  @@map("bot_guests")
+}
+
+/// An invitation of a person to a bot, by their email, that waits for the answer (task 22.3). The row is deleted when the invitation ends, the address with it.
+/// No link is kept: it is made from the id and the key of the sessions, and made again for a copy.
+model BotInvitation {
+  id        String    @id @db.Uuid
+  botId     String    @map("bot_id") @db.Uuid
+  bot       Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// The owner who invited
+  invitedBy String    @map("invited_by") @db.Uuid
+  inviter   User      @relation("BotInvitationInviter", fields: [invitedBy], references: [id], onDelete: Cascade)
+  /// The address the owner typed, in lower case: a person's personal data, held only while the invitation waits
+  email     String
+  /// viewer or editor; owner for the offer to hand the bot over (task 22.6)
+  access    String
+  /// For the offer to hand the bot over: what the owner stays as, editor, viewer or none; null for an invitation to a guest
+  keeps     String?
+  createdAt DateTime  @map("created_at") @db.Timestamptz(3)
+  /// When the invitation ends; the time its person waits on the waiting list is not counted (it is pushed on by what has passed)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// Since when the clock is held, while the account with this email waits for an admin; none when it runs
+  pausedAt  DateTime? @map("paused_at") @db.Timestamptz(3)
+  /// When the owner was told that the invitation ran out of its days (the days from the day it was made, which the owner sees whatever the person's wait does); none until then
+  expiryToldAt DateTime? @map("expiry_told_at") @db.Timestamptz(3)
+
+  @@unique([botId, email])
+  @@index([email])
+  @@index([expiresAt])
+  @@index([invitedBy])
+  @@map("bot_invitations")
+}
+
+/// A bot handed over from a user to another (task 22.6), kept with the bot: the two ids, the time and what the former owner stayed as. No address or name: an erased account leaves a null.
+model BotHandover {
+  id     String   @id @db.Uuid
+  botId  String   @map("bot_id") @db.Uuid
+  bot    Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  fromUserId String?  @map("from_user_id") @db.Uuid
+  from   User?    @relation("HandoverFrom", fields: [fromUserId], references: [id], onDelete: SetNull)
+  toUserId   String?  @map("to_user_id") @db.Uuid
+  to     User?    @relation("HandoverTo", fields: [toUserId], references: [id], onDelete: SetNull)
+  /// editor, viewer or none: what the former owner stayed as
+  keeps  String
+  at     DateTime @db.Timestamptz(3)
+
+  @@index([botId, at])
+  @@index([fromUserId])
+  @@index([toUserId])
+  @@map("bot_handovers")
+}
+
+/// A user who refused every invitation of an owner (task 22.3): the owner is not told, and their invitations are never shown to the user.
+model BotInvitationRefusal {
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation("InvitationRefuser", fields: [userId], references: [id], onDelete: Cascade)
+  ownerId   String   @map("owner_id") @db.Uuid
+  owner     User     @relation("InvitationRefused", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@id([userId, ownerId])
+  @@index([ownerId])
+  @@map("bot_invitation_refusals")
+}
+
+/// An invitation sent, kept for a day or two to count a user's invitations of a day (task 22.3): no address, and it outlives the invitation.
+model BotInvitationSend {
+  id     String   @id @db.Uuid
+  userId String   @map("user_id") @db.Uuid
+  user   User     @relation("InvitationSender", fields: [userId], references: [id], onDelete: Cascade)
+  at     DateTime @db.Timestamptz(3)
+
+  @@index([userId, at])
+  @@index([at])
+  @@map("bot_invitation_sends")
+}
+
+/// What a guest gave to a bot that stays with it when the guest's access ends (task I-233): a channel's token, a key of the bot's own, or a secret of its data
+/// requests. A row is kept only for what a guest gave, so that the owner sees who gave each; what the owner gives or takes away clears it, and it goes with the bot.
+model BotGift {
+  botId   String   @map("bot_id") @db.Uuid
+  bot     Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  /// channel_token, api_key or request_secret
+  kind    String
+  /// The destination's id, the provider, or the secret's name
+  ref     String
+  /// The guest who gave it; none once their account is erased (the owner sees a former guest)
+  givenBy String?  @map("given_by") @db.Uuid
+  giver   User?    @relation(fields: [givenBy], references: [id], onDelete: SetNull)
+  givenAt DateTime @map("given_at") @db.Timestamptz(3)
+
+  @@id([botId, kind, ref])
+  @@index([givenBy])
+  @@map("bot_gifts")
 }
 
 /// A destination's Telegram token, encrypted by record 0008: only the runners open it.
@@ -114,6 +241,9 @@ model RequestSecret {
   hint      String
   /// The key pair of the record, to find what a rotation has yet to move
   keyId     String   @map("key_id")
+  /// The origins the owner gave the secret for (task 22.2), a copy of what the sealed record holds, which is what a run goes by: the API reads it to tell a page which
+  /// requests the secret no longer holds for. None for a secret kept before 22.2, which the runner has yet to bind
+  origins   Json?
   createdAt DateTime @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
 

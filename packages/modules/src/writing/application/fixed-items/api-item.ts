@@ -1,3 +1,4 @@
+import { secretNamesOfRequest } from '@quaerentor/contracts'
 import type { DataRequestSpec } from '../../../search/index.js'
 import type { ApiFieldSettings, ApiRequestSettings } from '../../domain/fixed-item.js'
 import { valueAtPath, withRequestVariables } from '../../domain/fixed-item-values.js'
@@ -34,9 +35,11 @@ export function dataRequestOf(
     throw new Error('a secret stands in the host of the address')
   }
   for (const [name, value] of Object.entries(request.query)) url.searchParams.set(name, fill(value))
+  const keys = secretNamesOfRequest(request).flatMap((name) => (secrets[name] === undefined ? [] : [secrets[name]]))
   return {
     method: request.method,
     url: url.toString(),
+    ...(keys.length > 0 && { keys }),
     headers: Object.fromEntries(Object.entries(request.headers).map(([name, value]) => [name, fill(value)])),
     ...(request.body !== undefined && {
       body: Object.fromEntries(Object.entries(request.body).map(([name, value]) => [name, fill(value)]))

@@ -34,3 +34,21 @@ export function breachedLimit(
   )
   return breach?.limit ?? null
 }
+
+/**
+ * Every limit of a bot's shape that a configuration passes, not only the first: a bot handed to a user whose plan is smaller is refused with all that
+ * does not fit (task 22.6). The retention is no refusal there, its period is cut to the plan's at each read.
+ */
+export function breachedLimits(
+  configuration: LimitedConfiguration,
+  limits: Pick<Limits, 'topicsPerBot' | 'fixedItemsPerBot'>
+): readonly (typeof LIMIT.TopicsPerBot | typeof LIMIT.FixedItemsPerBot)[] {
+  const shape = [
+    { limit: LIMIT.TopicsPerBot, size: configuration.topics.length },
+    {
+      limit: LIMIT.FixedItemsPerBot,
+      size: configuration.topics.reduce((sum, { fixedItems }) => sum + fixedItems.length, 0)
+    }
+  ] as const
+  return shape.filter(({ limit, size }) => exceeds(size, limits[limit])).map(({ limit }) => limit)
+}

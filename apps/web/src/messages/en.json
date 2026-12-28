@@ -199,12 +199,15 @@
     "runsHint": "The scheduled runs, the runs you start and the previews of all your bots count over the last 24 hours.",
     "runsLeft": "Runs left",
     "bots": "Bots",
+    "sentenceLength": "Longest sentence for a bot",
+    "characters": "{count, plural, one {# character} other {# characters}}",
     "of": "{value} of {limit}",
     "plans": {
       "free": "Free"
     },
     "unlimited": "No limit",
-    "ofUnlimited": "{value}, no limit"
+    "ofUnlimited": "{value}, no limit",
+    "guestsPerBot": "People a bot may be shared with"
   },
   "Admin": {
     "title": "Admin area",
@@ -551,7 +554,8 @@
       "user": "paused by the user",
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
-      "no_chat": "paused: its private chat was left"
+      "no_chat": "paused: its private chat was left",
+      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys"
     },
     "publishRight": {
       "title": "Right to publish to the bots library",
@@ -593,6 +597,7 @@
     "usage": "Usage",
     "botsUsed": "Bots: {used} of {limit}",
     "runsUsed": "Runs in the last 24 hours: {used} of {limit}",
+    "sentenceUsed": "Longest sentence for a bot, in characters: {limit}",
     "blockTitle": "Access",
     "blockLead": "A blocked user is signed out everywhere, is refused at every request and at the sign-in, and their active bots are paused. Unblocking lets them in; their bots stay paused for them to resume.",
     "blockedNote": "This user is blocked.",
@@ -612,7 +617,9 @@
       "runsPer24Hours": "Runs in 24 hours",
       "fixedItemsPerBot": "Fixed items in a bot",
       "retentionDays": "Retention, days",
-      "dataRequestTestsPerDay": "Tests of data requests in 24 hours"
+      "dataRequestTestsPerDay": "Tests of data requests in 24 hours",
+      "sentenceLength": "Longest sentence of a bot, characters",
+      "guestsPerBot": "People a bot is shared with"
     },
     "limitHint": "The limit now: {value}",
     "limitError": "Enter a whole number from 0 to 1,000,000, or leave it empty.",
@@ -760,7 +767,9 @@
       "settings": "The rules of the review",
       "updatesOn": "The updates of their bots wait for an admin’s review; the snapshot that is public stays public.",
       "updatesOff": "The updates of their bots are public as soon as they press “Update in the library”."
-    }
+    },
+    "limitErrorBounded": "Enter a whole number from {min} to {max}, or leave it empty.",
+    "guestsUsed": "People a bot may be shared with: {limit}"
   },
   "AdminBots": {
     "search": "Search",
@@ -781,7 +790,8 @@
       "user": "paused by the user",
       "failures": "paused after its runs kept failing",
       "blocked": "paused by the block",
-      "no_chat": "paused: its private chat was left"
+      "no_chat": "paused: its private chat was left",
+      "handover": "paused: it was handed over to a new owner, who has to give their own tokens and keys"
     },
     "ownerLine": "The owner",
     "runnerGroup": "Runner group {group}",
@@ -1112,10 +1122,13 @@
     "previewInProgress": "A preview of this bot is still being written. Wait for it to end.",
     "botOwnerBlocked": "The bot’s user is blocked, so none of their bots runs.",
     "botOwnerDeleting": "The bot’s account is being deleted, so none of its bots runs.",
+    "botAccessMissing": "Your access to this bot does not allow this. Ask its owner.",
+    "botChannelsOwnerOnly": "Only the owner of the bot may change where it posts. An editor changes no channel, and a manager changes the channels but not the digest, which goes to the owner’s own chat.",
     "botLimit": "Your plan allows no more bots.",
     "topicLimit": "Your plan allows fewer topics in a bot.",
     "fixedItemLimit": "Your plan allows fewer fixed items in a bot.",
     "retentionLimit": "Your plan allows a shorter retention period.",
+    "sentenceLimit": "Your plan allows a shorter sentence. Shorten it and try again.",
     "signUpClosed": "The sign-up is closed now, and no new account can be made.",
     "awaitingApproval": "Your account waits for an admin to let it in.",
     "secondFactorNeeded": "Enter the code from your authenticator app.",
@@ -1187,7 +1200,13 @@
     "profileBusy": "Another request changed this bot’s profile at the same moment. Try again.",
     "botNotPublished": "This bot is not in the bots library, so there is nothing to update there. Publish it first.",
     "updateWaiting": "The update of this bot waits for an admin, so it cannot be asked for again until they decide or you take it back.",
-    "noUpdateWaiting": "No update of this bot waits for an admin, so there is nothing to take back."
+    "noUpdateWaiting": "No update of this bot waits for an admin, so there is nothing to take back.",
+    "invitationLimit": "You have sent as many invitations today as are allowed. Try again tomorrow.",
+    "invitationOwnAddress": "That is your own address: the bot is already yours.",
+    "invitationOtherAccount": "This invitation is for another account.",
+    "guestsLimit": "The bot is shared with as many people as the plan of its owner allows. Try again when there is room.",
+    "handoverBusy": "A run of this bot, or a resend of its posts, is at work, so it cannot be handed over now. Try again when it is done.",
+    "handoverDoesNotFit": "The bot does not fit your plan, so it was not handed over to you."
   },
   "SignIn": {
     "title": "Sign in",
@@ -1332,7 +1351,8 @@
       "user": "Paused by you",
       "failures": "Paused after its scheduled runs kept failing",
       "blocked": "Paused because your account was blocked",
-      "no_chat": "Paused because you left its private chat"
+      "no_chat": "Paused because you left its private chat",
+      "handover": "Paused because it was handed over to you: give your own tokens and keys, then resume it"
     },
     "stateLabel": "State",
     "nextRun": "Next run",
@@ -1708,7 +1728,8 @@
           "tokenHint": "From @BotFather, such as 123456789:AA…",
           "tokenError": "This is not a Telegram bot token. Copy it whole from @BotFather.",
           "keep": "Check and use this bot",
-          "checking": "Checking with Telegram…"
+          "checking": "Checking with Telegram…",
+          "used": "Telegram bots of the owner that this bot uses:"
         },
         "channel": {
           "title": "2. Your channel",
@@ -1832,6 +1853,7 @@
       "secretSaved": "Saved: {hint}.",
       "secretUnset": "No value yet.",
       "secretMissing": "No value is saved for {names}. A request that uses it is not sent, and its item is left out of the post.",
+      "secretOriginsMissing": "The saved value of {name} was given for other addresses than {origins}. A request to {origins} does not get it, and its item is left out of the post. Give the value again to send it there.",
       "secretUsedBy": "Used by {places}.",
       "secretUnused": "No request uses it.",
       "secretKept": "Take it out of the requests to remove it.",
@@ -1918,7 +1940,12 @@
       "removeRequestAsk": "Remove request {number}?",
       "removeYes": "Yes, remove",
       "removeNo": "Keep it",
-      "lineProblem": "Needs fixing"
+      "lineProblem": "Needs fixing",
+      "secretsOwnerOnly": "Only the owner of the bot gives or takes away a key.",
+      "secretGivenFor": "Given for: {origins}",
+      "secretGivenForNone": "Given for no address yet.",
+      "secretOriginsMissingGuest": "The key {name} is not given for {origins}: a request to there does not get it until the owner gives it again.",
+      "secretConfirmOrigins": "Also send this key to {origins}. A request of the settings goes there now, perhaps put there by an editor."
     },
     "sources": {
       "kind": {
@@ -2285,7 +2312,8 @@
       "on": "To be switched on, when the two are given",
       "sources": "Its search is Google News and the sources that the library showed with it, each one that its author did not mark private, approved by an admin or not; the address of any other source was not shown, so it was not copied.",
       "go": "Say where its posts go"
-    }
+    },
+    "sharedWith": "{count, plural, one {Shared with # person} other {Shared with # people}}"
   },
   "Waiting": {
     "title": "You are on the waiting list",
@@ -2452,7 +2480,8 @@
         "none": {
           "gemini": "No key of its own, and none for the account. The bot cannot run until you add one here or on the account’s page.",
           "tavily": "No key of its own, and none for the account. The bot’s sources of Tavily fail until you add one here or on the account’s page."
-        }
+        },
+        "accountHidden": "No key of its own: this bot uses the key of its owner’s account."
       },
       "kept": "Own key set, ending {hint}",
       "state": {
@@ -2584,7 +2613,9 @@
     },
     "makerAdminNamed": "Made by an admin:",
     "makerAdminUnnamed": "Made by an admin (the audit log does not say which)",
-    "privateHidden": "A source that its user keeps private: its address is not shown"
+    "privateHidden": "A source that its user keeps private: its address is not shown",
+    "makerGuest": "Made by a guest of the bot",
+    "makerFormerGuest": "Made by a former guest of the bot"
   },
   "Runs": {
     "title": "Runs and posts",
@@ -3605,7 +3636,8 @@
       "shared": {
         "invitation": "An invitation to a shared bot",
         "invitation_answered": "Your invitation is answered",
-        "access_changed": "Your access to a shared bot changed"
+        "access_changed": "Your access to a shared bot changed",
+        "manager_acted": "A manager changed one of your bots"
       },
       "service": {
         "digests_waiting": "Your digests wait: Telegram does not take the service’s bot now. A channel with a bot of your own still works",
@@ -3701,6 +3733,49 @@
           "failed": "The take-down failed on every try. The job waits among the failed jobs of its queue."
         }
       }
+    },
+    "sharedAs": {
+      "viewer": "{owner} invites you as a viewer",
+      "editor": "{owner} invites you as an editor",
+      "owner": "{owner} offers to hand a bot over to you",
+      "manager": "{owner} invites you as a manager"
+    },
+    "sharedAnswer": {
+      "accepted": "{who} accepted",
+      "declined": "{who} declined",
+      "expired": "The invitation for {who} ran out"
+    },
+    "sharedChange": {
+      "viewer": "You are now a viewer",
+      "editor": "You are now an editor",
+      "ended": "Your access ended",
+      "left": "{who} left the bot",
+      "resting": "Your access rests: the owner’s plan allows fewer people. It comes back when there is room",
+      "restored": "Your access is back",
+      "owner": "The bot is yours now. It is paused: give your own tokens and keys, then resume it",
+      "new_owner": "{who} is the owner of the bot now",
+      "manager": "You are now a manager"
+    },
+    "openInvitation": "Open the invitation",
+    "sharedHandover": {
+      "accepted": "{who} took the bot over",
+      "declined": "{who} declined the bot",
+      "expired": "The offer of the bot for {who} ran out"
+    },
+    "sharedAct": {
+      "published": "{who} published the bot in the bots library",
+      "library_updated": "{who} updated the bot in the bots library",
+      "taken_out": "{who} took the bot out of the bots library",
+      "author_shown": "{who} showed your name as the author of the bot",
+      "author_hidden": "{who} hid your name as the author of the bot",
+      "channel_added": "{who} added a channel",
+      "channel_removed": "{who} removed a channel",
+      "token_given": "{who} gave the token of a channel",
+      "token_removed": "{who} took the token of a channel away",
+      "key_given": "{who} gave a key of the bot’s own",
+      "key_removed": "{who} took a key of the bot’s own away",
+      "secret_given": "{who} gave a key of a data request",
+      "secret_removed": "{who} took a key of a data request away"
     }
   },
   "NotificationSettings": {
@@ -3726,7 +3801,12 @@
       "admin": "For the admins"
     },
     "eventsOf": "{count, plural, one {# event} other {# events}}",
-    "emailsNotSent": "Emails are not sent yet: the service only logs them until its email sender is set up. What you choose here holds from then on."
+    "emailsNotSent": "Emails are not sent yet: the service only logs them until its email sender is set up. What you choose here holds from then on.",
+    "sharedBots": {
+      "title": "Bots shared with you",
+      "lead": "What goes wrong with a bot is told to its owner. As an editor or a manager you may be told the same for a bot shared with you, by the channels you chose above. It is off at first.",
+      "troubleOn": "Tell me what goes wrong with {bot}"
+    }
   },
   "AdminNotices": {
     "writeTitle": "Write the notice",
@@ -3907,6 +3987,8 @@
     "lead": "Write one sentence. The bot’s name, topics and searches are proposed for you to look at and change.",
     "sentence": "What do you want to follow?",
     "sentenceHint": "For example: discounts on children’s bicycles in Kyiv. In Ukrainian, English or another language.",
+    "sentenceCount": "Characters: {used} of {limit}",
+    "sentenceOver": "The text is {over, plural, one {# character} other {# characters}} over the {limit} that your plan allows. Shorten it to go on.",
     "ask": "Propose a bot",
     "asking": "Thinking…",
     "question": "A question about your sentence",
@@ -4250,8 +4332,11 @@
         "runsPer24Hours": "Runs in 24 hours",
         "fixedItemsPerBot": "Fixed items of a bot",
         "retentionDays": "Days a post is kept",
-        "dataRequestTestsPerDay": "Tests of data requests in 24 hours"
-      }
+        "dataRequestTestsPerDay": "Tests of data requests in 24 hours",
+        "sentenceLength": "Longest sentence of a bot, characters",
+        "guestsPerBot": "People a bot is shared with"
+      },
+      "boundedError": "A whole number from {min} to {max}."
     }
   },
   "AdminWebsite": {
@@ -4314,6 +4399,21 @@
         "tooLong": "The video is longer than an hour."
       },
       "details": "{name}: {seconds} s, {megabytes} MB",
+      "detailsShaped": "{name}: {seconds} s, {megabytes} MB, {width}×{height} px",
+      "players": {
+        "title": "Player",
+        "lead": "The shape of the player on the landing page. The video is always whole in it: a video of another shape has black sides or bands, never a cut.",
+        "computer": "On a computer and a tablet",
+        "phone": "On a phone",
+        "shape": {
+          "wide": "Horizontal (16:9)",
+          "tall": "Vertical (9:16)",
+          "square": "Square (1:1)"
+        },
+        "beforehand": "(chosen beforehand)",
+        "preview": "The poster in a player that is {shape}",
+        "back": "Go back to the one chosen beforehand"
+      },
       "posterTitle": "Poster",
       "frame": "Frame at {seconds} s",
       "posterOf": "The poster of “{name}”",
@@ -4634,5 +4734,246 @@
     "requests": "the data requests",
     "sources": "the sources",
     "other": "other settings that the public sees"
+  },
+  "Invitations": {
+    "title": "{owner} invites you to the bot “{bot}”",
+    "viewerLead": "As a viewer you will see its settings, runs and posts, and can copy it. Its channels, keys and costs stay with the owner.",
+    "editorLead": "As an editor you will change what it posts and run it. Its channels and keys stay with the owner, and every run counts against the owner’s plan.",
+    "accept": "Accept",
+    "accepting": "Accepting…",
+    "decline": "Decline",
+    "declining": "Declining…",
+    "refuseOwner": "Refuse every invitation from {owner}",
+    "declinedTitle": "The invitation is declined",
+    "declined": "The owner is told that you declined.",
+    "otherTitle": "This invitation is for another account",
+    "other": "It was sent to {address}. Sign out and sign in with the account of that address, or sign up with it.",
+    "goneTitle": "This invitation does not work",
+    "gone": "It was taken back, answered or has run out. Ask the owner for a new one.",
+    "toBots": "To your bots",
+    "ownerTitle": "{owner} hands the bot “{bot}” over to you",
+    "ownerLead": "If you accept, the bot is yours: its settings with their versions, its schedule, sources, runs, posts and statistics, and its guests come with it, and its runs use your keys and count against your plan. No token and no key comes with it: the tokens of its channels, the keys of its data requests and its own keys are deleted, and its personal digest is switched off. The bot is paused until you give your own and resume it. It must fit your plan, and it is not handed over while a run of it works.",
+    "ownerKeepsEditor": "{owner} stays as an editor of the bot.",
+    "ownerKeepsViewer": "{owner} stays as a viewer of the bot.",
+    "ownerKeepsNone": "{owner} will have no access to the bot afterwards.",
+    "acceptOwner": "Take over the bot",
+    "doesNotFitTitle": "The bot does not fit your plan",
+    "doesNotFit": "It passes these limits: {limits}. Ask the owner to make the bot smaller, or get a bigger plan, and accept again.",
+    "limits": {
+      "bots": "the number of bots",
+      "topicsPerBot": "the topics of a bot",
+      "fixedItemsPerBot": "the fixed items of a bot"
+    },
+    "busyTitle": "Not now",
+    "managerLead": "As a manager you will do all that its owner does but share it, hand it over and delete it: change what it posts, connect its channels, give its keys and publish it under the owner’s name. What you give stays with the bot, and the owner is told at once.",
+    "ownerKeepsManager": "{owner} stays as a manager of the bot."
+  },
+  "AdminGuests": {
+    "guestsTitle": "Guests of the bot",
+    "guestsLead": "People the owner shared the bot with. An access that rests is above the limit of the owner’s plan.",
+    "noGuests": "The bot is shared with nobody.",
+    "sharedTitle": "Bots shared with the user",
+    "sharedLead": "Bots of other users that this user may open.",
+    "noShared": "No bot is shared with this user.",
+    "ownedBy": "Owner: {owner}",
+    "access": {
+      "viewer": "Viewer",
+      "editor": "Editor",
+      "manager": "Manager"
+    },
+    "resting": "resting",
+    "end": "End the access",
+    "endFor": "End the access of {who}",
+    "working": "Working…"
+  },
+  "Sharing": {
+    "standing": {
+      "of": "A bot of {owner}",
+      "viewer": "You can see its settings, runs and posts, and copy it to your account. You cannot change it.",
+      "editor": "You can change what it posts and run it. Its channels, keys and costs stay with {owner}, and every run counts against their plan.",
+      "manager": "You manage it as {owner} does: you change what it posts, connect its channels, give its keys and publish it. You cannot share it, hand it over or delete it. What you give stays with the bot, you publish under {owner}’s name, and {owner} is told at once of what you do."
+    },
+    "savedBy": {
+      "you": "Settings last saved by you, {when}",
+      "user": "Settings last saved by {who}, {when}",
+      "admin": "Settings last changed by an administrator, {when}",
+      "service": "Settings last changed by the service, {when}",
+      "unknown": "Settings last saved {when}"
+    },
+    "leave": {
+      "title": "Leave this bot",
+      "lead": "You will no longer see it, and {owner} is told that you left. They can invite you again.",
+      "button": "Leave the bot",
+      "confirm": "Leave “{name}”? You lose your access to it.",
+      "yes": "Yes, leave",
+      "no": "No, stay",
+      "working": "Leaving…"
+    },
+    "ended": {
+      "ended": "Your access to a bot has ended: its owner ended it, handed the bot over or deleted it.",
+      "left": "You left the bot. Its owner is told."
+    },
+    "card": {
+      "title": "Sharing",
+      "lead": "Give other people access to this bot, as viewers, editors or managers. The bot, its keys and its costs stay yours.",
+      "guests": "{count, plural, =0 {Shared with nobody.} one {Shared with # person.} other {Shared with # people.}}",
+      "button": "Share"
+    },
+    "window": {
+      "title": "Share “{name}”",
+      "close": "Close",
+      "loading": "Loading…",
+      "access": {
+        "title": "What each access allows",
+        "viewer": "Viewer:",
+        "viewerWhat": "sees the settings whole, the runs, the posts and their statistics, and may copy the bot to their own account without its tokens and keys. Presses nothing that changes the bot.",
+        "editor": "Editor:",
+        "editorWhat": "sees all that, and changes the description, the criteria, the sources, the templates, the schedule and the language, runs the bot, asks for previews, pauses and resumes it, takes posts down and decides the posts that wait for review.",
+        "ownerKeeps": "Only you share the bot, change or end an access, hand the bot over and delete it. Every run, whoever starts it, uses your keys and counts against your plan.",
+        "settingsWhole": "A guest reads the settings whole, a key that you typed into an address or a header of a data request included. Give a key only through its secret field, where it is never shown again, and share the bot only with people you trust.",
+        "manager": "Manager:",
+        "managerWhat": "does all that an editor does, and also adds, changes and removes channels and their tokens, gives and replaces the keys of the data requests and the bot’s own keys, publishes the bot in the bots library, updates it there, takes it out, and shows or hides your name as its author. A key that was saved is shown to nobody.",
+        "managerPublishes": "A manager publishes under your name and by the rights of your account: the review, a block and the right to publish are yours, and you answer for a public bot by the terms of use. A public bot shows everyone its settings as they are saved, a change of an editor’s included.",
+        "managerGives": "What a manager gives (a channel, a token, a key) stays with the bot when their access ends, and you see who gave each. You are told at once when a manager publishes the bot, updates it or takes it out, shows or hides your name, or adds or removes a channel, a token or a key, with who did it and never a value. You may end a manager’s access at any time."
+      },
+      "invite": {
+        "title": "Invite a person",
+        "emailGoesOut": "An email with the link goes to the address you give. You can also copy the link and send it yourself.",
+        "noEmail": "No email goes out yet. After you invite, copy the link of the invitation and send it to the person yourself. Only the account with that email can accept it.",
+        "email": "Email of the person",
+        "emailError": "Enter an email address.",
+        "access": "Access",
+        "viewer": "Viewer",
+        "editor": "Editor",
+        "send": "Invite",
+        "sending": "Inviting…",
+        "madeWithEmail": "The invitation for {email} is made. An email with the link goes to that address; you can also copy the link below.",
+        "madeNoEmail": "The invitation for {email} is made. No email was sent: copy the link below and send it to the person yourself.",
+        "manager": "Manager"
+      },
+      "copyLink": "Copy invitation link",
+      "copied": "Copied",
+      "linkOf": "The link of the invitation",
+      "people": {
+        "title": "People with access",
+        "none": "The bot is shared with nobody.",
+        "accessOf": "Access of {who}",
+        "viewer": "Viewer",
+        "editor": "Editor",
+        "end": "End the access of {who}",
+        "endYes": "Yes, end the access of {who}",
+        "endNo": "Keep it",
+        "resting": "Resting: your plan allows fewer people, so this access does not work now",
+        "manager": "Manager"
+      },
+      "waiting": {
+        "title": "Invitations that wait",
+        "none": "No invitation waits for an answer.",
+        "sendYourself": "No email goes out: send each link to the person yourself.",
+        "line": "{email}, as {access}",
+        "viewer": "a viewer",
+        "editor": "an editor",
+        "copyLink": "Copy invitation link",
+        "takeBack": "Take back the invitation for {email}",
+        "lineOwner": "{email}, to take the bot over. Afterwards: {keeps}.",
+        "keepsNone": "you have no access",
+        "keepsViewer": "you stay as a viewer",
+        "keepsEditor": "you stay as an editor",
+        "manager": "a manager",
+        "keepsManager": "you stay as a manager"
+      },
+      "keys": {
+        "title": "Keys of data requests",
+        "lead": "A key is sent only to the addresses it was given for. An editor can point a request to another address, and the key does not follow until you give it again and confirm the new address.",
+        "forNone": "Not given for any address yet.",
+        "givenFor": "Given for: {origins}",
+        "unbound": "Requests also go to {origins}, which the key is not given for: it is not sent there."
+      },
+      "handover": {
+        "title": "Hand the bot over",
+        "lead": "Hand the bot over to another person, who then owns it. They accept it in the cabinet; the offer ends after 14 days or when you take it back, and you are never told whether an address has an account.",
+        "goes": "Goes with the bot: its settings with their versions, its schedule, channels with their templates, sources, runs, posts and statistics, the posts that wait for review and its guests (those above the new owner’s plan rest). The runs you made stay counted to you.",
+        "stays": "Does not go: no token and no key changes hands. The tokens of the channels, the keys of the data requests and the bot’s own keys are deleted, and your personal digest is switched off, since it goes to your chat. The bot is paused until the new owner gives their own and resumes it. A key that you typed into an address or a header does go, with the settings: give keys only through their secret fields.",
+        "rules": "The bot must fit the new owner’s plan, and it is not handed over while a run or a resend of it works. Its invitations that wait end with the handover, and a bot that is in the bots library leaves it until the new owner publishes it again.",
+        "noEmail": "No email goes out yet. After you offer the bot, copy the link of the offer and send it to the person yourself. Only the account with that email can accept it.",
+        "emailGoesOut": "An email with the link goes to the address you give. You can also copy the link and send it yourself.",
+        "email": "Email of the new owner",
+        "emailError": "Enter an email address.",
+        "keeps": "After the handover you stay as",
+        "keepsNone": "Nothing: no access",
+        "keepsViewer": "A viewer",
+        "keepsEditor": "An editor",
+        "send": "Offer the bot",
+        "sending": "Offering…",
+        "madeWithEmail": "The offer for {email} is made. An email with the link goes to that address; you can also copy the link below.",
+        "madeNoEmail": "The offer for {email} is made. No email was sent: copy the link below and send it to the person yourself.",
+        "keepsManager": "A manager"
+      }
+    },
+    "withMe": {
+      "title": "Shared with you",
+      "lead": "Bots that other people gave you access to, and the invitations that wait for your answer.",
+      "invitations": "Invitations to answer",
+      "invitation": "{owner} invites you to “{bot}” as {access}.",
+      "answer": "Open the invitation",
+      "of": "From {owner}; you are {access}.",
+      "viewer": "a viewer",
+      "editor": "an editor",
+      "invitationOwner": "{owner} offers to hand the bot “{bot}” over to you.",
+      "manager": "a manager"
+    },
+    "guest": {
+      "libraryTitle": "Public page",
+      "libraryOwnerOnly": "The public page of a bot, and the switch that shows it in the bots library, are its owner’s and its managers’. The tags above are among the settings.",
+      "channelsTitle": "Channels",
+      "channelsOwnerOnly": "Where the bot posts, and the token it posts with, are changed by its owner and its managers alone.",
+      "channelsNone": "The bot has no channel yet.",
+      "digest": "Personal digest",
+      "modeLive": "posts for real",
+      "modeTest": "test channel",
+      "modeOff": "switched off",
+      "tokenSet": "token set",
+      "tokenNone": "no token",
+      "keysTitle": "API keys",
+      "keysOwnerOnly": "The keys of this bot are its owner’s and its managers’. The runs you start use them and count against the owner’s plan."
+    },
+    "newer": {
+      "refused": "Not saved: somebody saved newer settings meanwhile.",
+      "kept": "What you wrote is still in the form. Look at the newer settings, then read the page again and make your changes over them.",
+      "look": "Look at the newer settings",
+      "reload": "Read the page again",
+      "settings": {
+        "description": "What it gathers",
+        "topics": "Topics and queries",
+        "exclude": "Left out",
+        "tags": "Tags",
+        "schedule": "Schedule",
+        "scheduleValue": "{times} ({zone}); looks back {lookBack} h; up to {limit} items",
+        "retention": "Posts kept",
+        "retentionDays": "{days} days",
+        "retentionOff": "for ever",
+        "review": "Review before publishing",
+        "reviewOn": "on",
+        "reviewOff": "off",
+        "post": "Post"
+      }
+    },
+    "manager": {
+      "givesTitle": "What you give stays with the bot",
+      "gives": "A channel, a token or a key that you give stays with the bot when your access ends. The owner sees who gave each and is told at once, with your name and never a value. A key that was saved is shown to nobody, you included: you see its last characters and may put another in its place.",
+      "publishTitle": "Published under the owner’s name",
+      "publish": "The bot is published under the owner’s name and by the rights of the owner’s account: the review, a block and the right to publish are theirs, and they answer for a public bot by the terms of use. A public bot shows everyone its settings as they are saved, a change of an editor’s included. The owner is told at once what you do here."
+    },
+    "gifts": {
+      "title": "What guests gave to the bot",
+      "lead": "These stay with the bot when a guest’s access ends. No value is shown.",
+      "kind": {
+        "channel_token": "Token of the channel {name}",
+        "api_key": "Own key of the provider “{name}”",
+        "request_secret": "Key of data requests “{name}”"
+      },
+      "by": "Given by {who}, {date}",
+      "former": "a former guest"
+    }
   }
 }

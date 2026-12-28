@@ -27,7 +27,9 @@ const usage: Usage = {
     runsPer24Hours: 2,
     fixedItemsPerBot: 0,
     retentionDays: 14,
-    dataRequestTestsPerDay: 20
+    dataRequestTestsPerDay: 20,
+    sentenceLength: 500,
+    guestsPerBot: 1
   },
   botsUsed: 0,
   runsUsed: 0,

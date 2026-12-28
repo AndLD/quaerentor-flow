@@ -224,9 +224,11 @@ try {
         return
       }
       const itemsOf = query.get('allowItemOf')
-      const user = await db.user.findFirstOrThrow({ where: { email: itemsOf ?? query.get('raiseBotsOf') } })
-      // The Free plan has no fixed item: the specs of their editor get one
-      const limit = itemsOf === null ? { bots: 100 } : { fixedItemsPerBot: 1 }
+      const guestsOf = query.get('raiseGuestsOf')
+      const user = await db.user.findFirstOrThrow({ where: { email: itemsOf ?? guestsOf ?? query.get('raiseBotsOf') } })
+      // The Free plan has no fixed item: the specs of their editor get one. It has one guest a bot (task 22.5): the specs that share a bot with two people get ten
+      const limit =
+        guestsOf !== null ? { guestsPerBot: 10 } : itemsOf === null ? { bots: 100 } : { fixedItemsPerBot: 1 }
       const data = { ...limit, updatedAt: new Date() }
       await db.userLimitOverride.upsert({
         where: { userId: user.id },

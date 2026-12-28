@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { SendEmailCommand } from '@aws-sdk/client-sesv2'
 import { jest } from '@jest/globals'
-import { DATA_REQUEST_REASON, EMAIL_STATUS, EMAIL_TEMPLATE } from '@quaerentor/contracts'
-import { type Logger, NOTIFICATION_KIND, SecretRefused } from '@quaerentor/kernel'
+import { DATA_REQUEST_REASON, EMAIL_RETRY, EMAIL_STATUS, EMAIL_TEMPLATE } from '@quaerentor/contracts'
+import { type Logger, NOTIFICATION_KIND, PassingFailure, SecretRefused } from '@quaerentor/kernel'
 import { QueuedApprovalNotice } from '../../src/accounts/infrastructure/queued-approval-notice.js'
 import { EmailEvents } from '../../src/notifications/application/email-events.js'
 import type { SnsMessage, SnsVerifier } from '../../src/notifications/application/sns-messages.js'
@@ -37,12 +37,14 @@ interface Spy {
   readonly logger: Logger
   readonly info: jest.Mock
   readonly warn: jest.Mock
+  readonly error: jest.Mock
 }
 
 function spyLogger(): Spy {
   const info = jest.fn()
   const warn = jest.fn()
-  return { logger: { debug: jest.fn(), info, warn, error: jest.fn() }, info, warn }
+  const error = jest.fn()
+  return { logger: { debug: jest.fn(), info, warn, error }, info, warn, error }
 }
 
 interface SetUp {
@@ -353,12 +355,27 @@ describe('the sending of the emails', () => {
 
   it('lets a failure of the sender go to the queue, which tries again, and logs nothing', async () => {
     const { store, emails, sender } = setUp()
-    sender.send = () => Promise.reject(new Error('SES is away'))
+    sender.send = () => Promise.reject(new PassingFailure('SES gave no answer: TimeoutError'))
 
     await expect(emails.send({ userId: bob, template: NOTIFICATION_KIND.RunFailed, params: {} })).rejects.toThrow(
-      'SES is away'
+      'SES gave no answer'
     )
     expect(store.kept).toEqual([])
+  })
+
+  it('throws nothing once the sender has taken the email, though the log of the emails fails: no second email goes out', async () => {
+    const { store, emails, sender, out } = setUp()
+    store.add = () => Promise.reject(new PassingFailure('the store is away'))
+
+    await expect(
+      emails.send({ userId: bob, template: NOTIFICATION_KIND.RunFailed, params: {} })
+    ).resolves.toBeUndefined()
+
+    expect(sender.sent).toHaveLength(1)
+    expect(out.error).toHaveBeenCalledTimes(1)
+    const calls: unknown = out.error.mock.calls
+    expect(JSON.stringify(calls)).toContain('run.failed')
+    expect(JSON.stringify(calls)).not.toContain('example.com')
   })
 
   it('hands the approval of a person on to the queue by their id alone', async () => {
@@ -370,7 +387,7 @@ describe('the sending of the emails', () => {
     expect(sent).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'emails' }),
       { userId: bob, template: 'approval', params: {} },
-      { id: `email-approval-${bob}` }
+      { id: `email-approval-${bob}`, retry: EMAIL_RETRY }
     )
   })
 })
@@ -490,19 +507,77 @@ describe('the senders', () => {
     })
   })
 
-  it('rethrows a refusal of SES with no word of its own, which may name the address', async () => {
-    const refused = Object.assign(new Error('Identity ann@example.com is not verified'), {
-      name: 'MessageRejected',
-      $metadata: { httpStatusCode: 400 }
-    })
-    const sender = new SesEmailSender({ send: () => Promise.reject(refused) }, { from: 'n@e.c', configurationSet: '' })
-
-    const failure = await sender
+  const refusalOf = async (error: unknown): Promise<Error> => {
+    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- a failure of any kind is thrown at the sender
+    const sender = new SesEmailSender({ send: () => Promise.reject(error) }, { from: 'n@e.c', configurationSet: '' })
+    return (await sender
       .send({ to: 'ann@example.com', subject: 's', text: 't', html: 'h' })
-      .catch((error: unknown) => error)
+      .catch((failure: unknown) => failure)) as Error
+  }
+  const serviceFailure = (name: string, httpStatusCode: number): Error =>
+    Object.assign(new Error('Identity ann@example.com is not verified'), { name, $metadata: { httpStatusCode } })
 
-    expect((failure as Error).message).toBe('SES refused an email: MessageRejected 400')
-    expect((failure as Error).message).not.toContain('example.com')
+  it.each([
+    ['too many requests', 'TooManyRequestsException', 429, 'SES refused an email: TooManyRequestsException 429'],
+    ['an error of its side', 'InternalFailure', 500, 'SES refused an email: InternalFailure 500'],
+    ['an unavailable service', 'ServiceUnavailable', 503, 'SES refused an email: ServiceUnavailable 503'],
+    [
+      'a throttling named with a client status',
+      'ThrottlingException',
+      400,
+      'SES refused an email: ThrottlingException 400'
+    ]
+  ])('tells %s from SES as a failure that passes, with no word of its own', async (_kind, name, status, reason) => {
+    const failure = await refusalOf(serviceFailure(name, status))
+
+    expect(failure).toBeInstanceOf(PassingFailure)
+    expect(failure.message).toBe(reason)
+    expect(failure.message).not.toContain('example.com')
+    expect(failure.cause).toBeUndefined()
+  })
+
+  it.each([
+    ['a refused message', 'MessageRejected', 400],
+    ['an unverified domain', 'MailFromDomainNotVerifiedException', 400],
+    ['a key without the right', 'AccessDeniedException', 403],
+    ['a wrong key', 'UnrecognizedClientException', 403],
+    ['a sending that is paused', 'SendingPausedException', 400],
+    ['a refused address', 'BadRequestException', 400]
+  ])('tells %s as a failure that lasts, which ends the job, with no word of SES', async (_kind, name, status) => {
+    const failure = await refusalOf(serviceFailure(name, status))
+
+    expect(failure).not.toBeInstanceOf(PassingFailure)
+    expect(failure.message).toBe(`SES refused an email: ${name} ${String(status)}`)
+    expect(failure.message).not.toContain('example.com')
+    expect(failure.cause).toBeUndefined()
+  })
+
+  it('tells no answer from SES as a failure that passes, with the code of the network and no word of its own', async () => {
+    const timedOut = Object.assign(new Error('connect to email.eu-west-1.amazonaws.com for ann@example.com'), {
+      name: 'TimeoutError'
+    })
+    const reset = Object.assign(new Error('read ECONNRESET ann@example.com'), { code: 'ECONNRESET' })
+
+    const first = await refusalOf(timedOut)
+    const second = await refusalOf(reset)
+    const third = await refusalOf('a text that is no error')
+
+    expect(first).toBeInstanceOf(PassingFailure)
+    expect(first.message).toBe('SES gave no answer: TimeoutError')
+    expect(second).toBeInstanceOf(PassingFailure)
+    expect(second.message).toBe('SES gave no answer: ECONNRESET')
+    expect(third).toBeInstanceOf(PassingFailure)
+    expect(third.message).toBe('SES gave no answer: unknown')
+    for (const failure of [first, second, third]) expect(failure.message).not.toMatch(/example\.com|amazonaws/)
+  })
+
+  it('names a failure of SES with no name as an error, and shows no name that is not a plain one', async () => {
+    const unnamed = await refusalOf(
+      Object.assign(new Error('x'), { name: 'bad name ann@example.com', $metadata: { httpStatusCode: 400 } })
+    )
+
+    expect(unnamed).not.toBeInstanceOf(PassingFailure)
+    expect(unnamed.message).toBe('SES refused an email: an error 400')
   })
 
   it('sends with no headers and no configuration set when there are none', async () => {
@@ -709,7 +784,7 @@ describe('the parts of the emails over a store', () => {
     expect(sent).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'emails' }),
       { userId: ann, template: 'run.failed', params: { botName: 'News' } },
-      { id: `email-${ann}-run.failed-r1` }
+      { id: `email-${ann}-run.failed-r1`, retry: EMAIL_RETRY }
     )
   })
 })
@@ -777,7 +852,7 @@ describe('the notification that a post waits for review (task 24.3)', () => {
     expect(sent).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'emails' }),
       { userId: ann, template: 'post.awaits_review', params: waits.params },
-      { id: `email-${ann}-post.awaits_review-r1` }
+      { id: `email-${ann}-post.awaits_review-r1`, retry: EMAIL_RETRY }
     )
     expect(sent).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'chat-notices' }),
@@ -836,16 +911,5 @@ describe('the confirmation of a subscription of SNS', () => {
 
     expect(() => broken.read(`${ann}.sealed`)).toThrow('the key is gone')
     expect(refusing.read(`${ann}.sealed`)).toBeNull()
-  })
-
-  it('sends no words of a refusal that has none', async () => {
-    const sender = new SesEmailSender(
-      { send: () => Promise.reject(new Error('nothing named')) },
-      { from: 'n@e.c', configurationSet: '' }
-    )
-
-    await expect(sender.send({ to: 'a@b.c', subject: 's', text: 't', html: 'h' })).rejects.toThrow(
-      /^SES refused an email: Error$/
-    )
   })
 })

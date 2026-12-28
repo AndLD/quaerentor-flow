@@ -17,6 +17,12 @@ const mockRedirect = jest.fn<never, [string]>((to) => {
   throw new Error(`redirect ${to}`)
 })
 
+jest.mock('../../src/lib/bots/read-standing', () => ({
+  ...jest.requireActual<object>('../../src/lib/bots/read-standing'),
+  readStanding: () => Promise.resolve({ access: 'owner', ownerName: 'Owner', guests: 0, lastSaved: null }),
+  readSharing: () => Promise.resolve({ shared: [], guestCounts: {} }),
+  readMyInvitations: () => Promise.resolve([])
+}))
 jest.mock('../../src/lib/bots/read-bots', () => ({ readBots: () => mockBots() }))
 jest.mock('../../src/lib/bots/read-runs', () => ({ readRuns: (botId: string) => mockRuns(botId) }))
 jest.mock('../../src/lib/keys/read-keys', () => ({ readOnServiceKeys: () => Promise.resolve(onServiceKeys.value) }))
@@ -39,7 +45,9 @@ const free: Usage = {
     runsPer24Hours: 2,
     fixedItemsPerBot: 0,
     retentionDays: 14,
-    dataRequestTestsPerDay: 20
+    dataRequestTestsPerDay: 20,
+    sentenceLength: 500,
+    guestsPerBot: 1
   },
   botsUsed: 1,
   runsUsed: 1,
@@ -73,7 +81,9 @@ describe('the home page of the cabinet', () => {
       'Your plan: Free',
       [
         ['Runs left', '1 of 2'],
-        ['Bots', '1 of 1']
+        ['Bots', '1 of 1'],
+        ['Longest sentence for a bot', '500 characters'],
+        ['People a bot may be shared with', '1']
       ]
     ],
     [
@@ -82,7 +92,9 @@ describe('the home page of the cabinet', () => {
       'Ваш тариф: Безкоштовний',
       [
         ['Залишилось запусків', '1 із 2'],
-        ['Боти', '1 із 1']
+        ['Боти', '1 із 1'],
+        ['Найдовше речення для бота', '500 символів'],
+        ['Скільком людям можна відкрити бота', '1']
       ]
     ]
   ] as const)('shows the plan, the runs left and the bots used in %s', async (locale, title, plan, figures) => {

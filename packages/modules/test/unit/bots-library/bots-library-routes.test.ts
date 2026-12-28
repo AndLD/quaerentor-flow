@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals'
 import { ForbiddenException, NotFoundException } from '@nestjs/common'
+import { NO_MANAGER_NOTICES } from '../../support/manager-fakes.js'
 import { API_ERROR_CODE, BOT_REVIEW_STATE, LIBRARY_KIND, PUBLISH_BLOCK } from '@quaerentor/contracts'
 import { normalizedAddress } from '../../../src/library/index.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
@@ -266,6 +267,137 @@ describe('the profile and the public view of a bot, by the service (task 25.1)',
   })
 })
 
+describe('the public page of a bot, for a manager of it (task I-233)', () => {
+  const MAX = { id: USER, language: 'uk', timeZone: 'Europe/Kyiv', by: 'max', botAccess: 'manager' } as never
+  const OWNER = { id: USER } as never
+  const profile = (published: boolean, anonymous = false, review: string = BOT_REVIEW_STATE.None): never =>
+    ({ botId: BOT, published, anonymous, review }) as never
+
+  /** A library that answers the profiles in turn: the one before a change, and the one after. */
+  const libraryOf = (...profiles: unknown[]): { library: BotsLibrary; asked: string[] } => {
+    const asked: string[] = []
+    const next = (): Promise<{ ok: true; value: unknown }> => Promise.resolve({ ok: true, value: profiles.shift() })
+    return {
+      asked,
+      library: {
+        profileOf: (userId: string) => {
+          asked.push(`profile ${userId}`)
+          return next()
+        },
+        update: (userId: string) => {
+          asked.push(`update ${userId}`)
+          return next()
+        },
+        updateSnapshot: (userId: string) => {
+          asked.push(`snapshot ${userId}`)
+          return next()
+        },
+        takeBackUpdate: (userId: string) => {
+          asked.push(`take back ${userId}`)
+          return next()
+        },
+        previewOf: () => Promise.resolve({ name: 'News' }),
+        previewRuns: () => Promise.resolve({ runs: [] })
+      } as unknown as BotsLibrary
+    }
+  }
+  const noticed = (): {
+    told: string[]
+    notices: {
+      told: (by: string, botId: string, acts: readonly string[]) => Promise<void>
+      holds: () => Promise<boolean>
+    }
+  } => {
+    const told: string[] = []
+    return {
+      told,
+      notices: {
+        told: (by, _botId, acts) => Promise.resolve(void told.push(`${by}:${acts.join('+')}`)),
+        holds: () => Promise.resolve(true)
+      }
+    }
+  }
+
+  it('acts by the owner’s id, and tells the owner of what changed: published, the name hidden and shown, taken out, asked for again', async () => {
+    const { told, notices } = noticed()
+    const { library, asked } = libraryOf(
+      profile(false),
+      profile(true),
+      profile(true),
+      profile(true, true),
+      profile(true, true),
+      profile(true, false),
+      profile(true),
+      profile(false),
+      profile(false, false, BOT_REVIEW_STATE.Rejected),
+      profile(true, false, BOT_REVIEW_STATE.Rejected),
+      profile(true),
+      profile(true)
+    )
+    const controller = new BotProfileController(library, NO_PROFILE_IMAGES, notices)
+
+    await controller.update(MAX, BOT, { published: true })
+    await controller.update(MAX, BOT, { anonymous: true })
+    await controller.update(MAX, BOT, { anonymous: false })
+    await controller.update(MAX, BOT, { published: false })
+    await controller.update(MAX, BOT, { published: true })
+    await controller.update(MAX, BOT, { description: 'Words' })
+
+    expect(told).toEqual([
+      'max:published',
+      'max:author_hidden',
+      'max:author_shown',
+      'max:taken_out',
+      'max:published',
+      'max:'
+    ])
+    // Every asking is by the owner's id: the manager's own account is no part of it
+    expect(new Set(asked.map((line) => line.split(' ').at(-1)))).toEqual(new Set([USER]))
+  })
+
+  it('tells the owner that a manager updated the bot in the library, and nothing of what the owner does or of a view', async () => {
+    const { told, notices } = noticed()
+    const { library } = libraryOf(profile(true), profile(true), profile(true), profile(true))
+    const controller = new BotProfileController(library, NO_PROFILE_IMAGES, notices)
+
+    await controller.updateSnapshot(MAX, BOT)
+    await controller.updateSnapshot(OWNER, BOT)
+    await controller.takeBackUpdate(MAX, BOT)
+    await controller.read(MAX, BOT)
+    expect(await controller.preview(MAX, BOT)).toMatchObject({ name: 'News' })
+    expect(await controller.previewRuns(MAX, BOT)).toMatchObject({ runs: [] })
+
+    expect(told).toEqual(['max:library_updated'])
+  })
+
+  it('answers a picture of a bot that is not there as one that is not there, and the busy and unpublished refusals by their codes', async () => {
+    const { notices } = noticed()
+    const refusing = (error: unknown): BotsLibrary =>
+      ({
+        profileOf: () => Promise.resolve({ ok: false, error }),
+        update: () => Promise.resolve({ ok: false, error })
+      }) as unknown as BotsLibrary
+    const controller = new BotProfileController(refusing(PROFILE_FAILURE.NotFound), NO_PROFILE_IMAGES, notices)
+
+    await expect(controller.setImage(MAX, BOT, 'image', { image: 'aGVsbG8=' })).rejects.toThrow(NotFoundException)
+    await expect(controller.removeImage(MAX, BOT, 'cover')).rejects.toThrow(NotFoundException)
+    expect(() => controller.setImage(MAX, BOT, 'banner', { image: 'aGVsbG8=' })).toThrow(NotFoundException)
+    for (const [failure, code] of [
+      [PROFILE_FAILURE.Busy, API_ERROR_CODE.ProfileBusy],
+      [PROFILE_FAILURE.NotPublished, API_ERROR_CODE.BotNotPublished],
+      [PROFILE_FAILURE.UpdateWaits, API_ERROR_CODE.UpdateWaiting],
+      [PROFILE_FAILURE.NoUpdateWaits, API_ERROR_CODE.NoUpdateWaiting],
+      [PROFILE_FAILURE.Unreadable, API_ERROR_CODE.BotUnreadable]
+    ] as const) {
+      await expect(
+        new BotProfileController(refusing(failure), NO_PROFILE_IMAGES, notices).update(OWNER, BOT, { description: 'x' })
+      ).rejects.toMatchObject({
+        response: { code }
+      })
+    }
+  })
+})
+
 describe('the routes of the bots library (task 25.1)', () => {
   const failing = (error: unknown): BotsLibrary =>
     ({
@@ -275,15 +407,18 @@ describe('the routes of the bots library (task 25.1)', () => {
 
   it('answers the owner their profile, and refuses with the status and the code of each failure', async () => {
     const profile = libraryOf(stored()).library
-    const controller = new BotProfileController(profile, NO_PROFILE_IMAGES)
+    const controller = new BotProfileController(profile, NO_PROFILE_IMAGES, NO_MANAGER_NOTICES)
 
     expect(await controller.read({ id: USER } as never, BOT)).toMatchObject({ botId: BOT, published: false })
     expect(await controller.update({ id: USER } as never, BOT, { description: 'x' })).toMatchObject({ botId: BOT })
     await expect(
-      new BotProfileController(failing(PROFILE_FAILURE.NotFound), NO_PROFILE_IMAGES).read({ id: USER } as never, BOT)
+      new BotProfileController(failing(PROFILE_FAILURE.NotFound), NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).read(
+        { id: USER } as never,
+        BOT
+      )
     ).rejects.toThrow(NotFoundException)
     await expect(
-      new BotProfileController(failing(PROFILE_FAILURE.AuthorUnnamed), NO_PROFILE_IMAGES).update(
+      new BotProfileController(failing(PROFILE_FAILURE.AuthorUnnamed), NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).update(
         { id: USER } as never,
         BOT,
         {
@@ -293,7 +428,8 @@ describe('the routes of the bots library (task 25.1)', () => {
     ).rejects.toMatchObject({ response: { code: API_ERROR_CODE.AuthorNameMissing } })
     const refusal = new BotProfileController(
       failing({ refused: PUBLISH_BLOCK.BotBlocked, reason: 'Spam' }),
-      NO_PROFILE_IMAGES
+      NO_PROFILE_IMAGES,
+      NO_MANAGER_NOTICES
     ).update({ id: USER } as never, BOT, {
       published: true
     })
@@ -307,7 +443,8 @@ describe('the routes of the bots library (task 25.1)', () => {
     await expect(
       new BotProfileController(
         failing({ refused: PUBLISH_BLOCK.AccountNotActive, reason: null }),
-        NO_PROFILE_IMAGES
+        NO_PROFILE_IMAGES,
+        NO_MANAGER_NOTICES
       ).update({ id: USER } as never, BOT, { published: true })
     ).rejects.toMatchObject({ response: { message: 'This account cannot publish bots now' } })
   })
@@ -322,7 +459,12 @@ describe('the routes of the bots library (task 25.1)', () => {
         }
       }) as unknown as BotsLibrary
     const update = (library: BotsLibrary): Promise<unknown> =>
-      Promise.resolve(new BotProfileController(library, NO_PROFILE_IMAGES).updateSnapshot({ id: USER } as never, BOT))
+      Promise.resolve(
+        new BotProfileController(library, NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).updateSnapshot(
+          { id: USER } as never,
+          BOT
+        )
+      )
 
     expect(await update(answering())).toEqual({ botId: BOT })
     expect(asked).toEqual([BOT])
@@ -545,7 +687,7 @@ describe('the edit of the profile in the cabinet (task 25.2)', () => {
         return Promise.resolve(botId === BOT)
       }
     }
-    const controller = new BotProfileController(library, images)
+    const controller = new BotProfileController(library, images, NO_MANAGER_NOTICES)
     const user = { id: USER } as never
 
     expect(await controller.setImage(user, BOT, 'image', { image: 'AAAA' })).toBe(profile)

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { API_ERROR_CODE } from '@quaerentor/contracts'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
-import type { SecretValues } from '@/lib/bots/items-draft'
+import type { SecretOrigins, SecretValues } from '@/lib/bots/items-draft'
 import { SecretValueField } from './secret-value-field'
 
 /** What a page says of where a secret is used: the places, each as the item's legend and the request's number name them. */
@@ -20,6 +20,7 @@ function SecretRow({
   name,
   saved,
   places,
+  origins,
   typed,
   onType,
   onSaved,
@@ -29,6 +30,7 @@ function SecretRow({
   name: string
   saved: RequestSecretStatus | undefined
   places: readonly string[]
+  origins: readonly string[]
   typed: string
   onType: (value: string) => void
   onSaved: (status: RequestSecretStatus) => void
@@ -65,7 +67,15 @@ function SecretRow({
           {t('secretMissing', { names: name })}
         </p>
       )}
-      <SecretValueField botId={botId} name={name} saved={saved} typed={typed} onType={onType} onSaved={onSaved} />
+      <SecretValueField
+        botId={botId}
+        name={name}
+        saved={saved}
+        origins={origins}
+        typed={typed}
+        onType={onType}
+        onSaved={onSaved}
+      />
       {saved !== undefined && (
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -87,13 +97,54 @@ function SecretRow({
   )
 }
 
+/** One secret as a guest sees it: its name, where it is used, and the addresses it is given for; never a value, and nothing to press. */
+function GuestSecretRow({
+  name,
+  saved,
+  places
+}: {
+  name: string
+  saved: RequestSecretStatus | undefined
+  places: readonly string[]
+}): JSX.Element {
+  const t = useTranslations('Bots.items')
+  return (
+    <li className="grid min-w-0 gap-1 rounded-md border p-3 text-sm">
+      <p className="font-medium break-all">
+        <code>{`{secret:${name}}`}</code>
+      </p>
+      <p className="text-muted-foreground" data-selectable>
+        {places.length > 0 ? t('secretUsedBy', { places: places.join('; ') }) : t('secretUnused')}
+      </p>
+      <p data-selectable className="break-all">
+        {saved === undefined
+          ? t('secretUnset')
+          : saved.origins.length === 0
+            ? t('secretGivenForNone')
+            : t('secretGivenFor', { origins: saved.origins.join(', ') })}
+      </p>
+      {saved !== undefined && saved.unbound.length > 0 && (
+        <p role="status" className="text-destructive break-all" data-selectable>
+          {t('secretOriginsMissingGuest', { name, origins: saved.unbound.join(', ') })}
+        </p>
+      )}
+    </li>
+  )
+}
+
 /** The form that gives a new name its value. */
 function NewSecret({
   botId,
+  known,
+  origins,
   onSaved,
   onType
 }: {
   botId: string
+  /** The names that have a row of their own above: a value is given there, where a new address is confirmed. */
+  known: ReadonlySet<string>
+  /** The origins of the requests that use each name: a new name that no request uses yet is given for none, and asked again once one does (22.2). */
+  origins: SecretOrigins
   onSaved: (status: RequestSecretStatus) => void
   onType: (name: string, value: string) => void
 }): JSX.Element {
@@ -105,14 +156,14 @@ function NewSecret({
 
   async function add(): Promise<void> {
     setFailure(null)
-    if (!SECRET_NAME.test(name) || value.trim() === '') {
+    if (!SECRET_NAME.test(name) || value.trim() === '' || known.has(name)) {
       setFailure(API_ERROR_CODE.ValidationFailed)
       return
     }
     try {
       const { data, error } = await api.PUT('/bots/{botId}/request-secrets/{name}', {
         params: { path: { botId, name } },
-        body: { value: value.trim() }
+        body: { value: value.trim(), origins: [...(origins[name] ?? [])] }
       })
       if (data === undefined) {
         setFailure(failureOf(error))
@@ -177,16 +228,21 @@ function NewSecret({
  */
 export function SecretsCard({
   botId,
+  canGive = true,
   saved,
   places,
+  origins,
   typed,
   onType,
   onSaved,
   onRemoved
 }: {
   botId: string
+  /** The visitor is the owner, who alone gives and takes away a key; a guest sees where each is given for (task 22.4). */
+  canGive?: boolean
   saved: readonly RequestSecretStatus[]
   places: SecretPlaces
+  origins: SecretOrigins
   typed: SecretValues
   onType: (name: string, value: string) => void
   onSaved: (status: RequestSecretStatus) => void
@@ -200,24 +256,40 @@ export function SecretsCard({
         <p className="text-sm text-muted-foreground">{t('secretsEmpty')}</p>
       ) : (
         <ul className="grid min-w-0 gap-3">
-          {names.map((name) => (
-            <SecretRow
-              key={name}
-              botId={botId}
-              name={name}
-              saved={saved.find((secret) => secret.name === name)}
-              places={places[name] ?? []}
-              typed={typed[name] ?? ''}
-              onType={(value) => {
-                onType(name, value)
-              }}
-              onSaved={onSaved}
-              onRemoved={onRemoved}
-            />
-          ))}
+          {names.map((name) =>
+            canGive ? (
+              <SecretRow
+                key={name}
+                botId={botId}
+                name={name}
+                saved={saved.find((secret) => secret.name === name)}
+                places={places[name] ?? []}
+                origins={origins[name] ?? []}
+                typed={typed[name] ?? ''}
+                onType={(value) => {
+                  onType(name, value)
+                }}
+                onSaved={onSaved}
+                onRemoved={onRemoved}
+              />
+            ) : (
+              <GuestSecretRow
+                key={name}
+                name={name}
+                saved={saved.find((secret) => secret.name === name)}
+                places={places[name] ?? []}
+              />
+            )
+          )}
         </ul>
       )}
-      <NewSecret botId={botId} onSaved={onSaved} onType={onType} />
+      {canGive ? (
+        <NewSecret botId={botId} known={new Set(names)} origins={origins} onSaved={onSaved} onType={onType} />
+      ) : (
+        <p className="text-sm text-muted-foreground" data-testid="keys-owner-only">
+          {t('secretsOwnerOnly')}
+        </p>
+      )}
     </SettingsCard>
   )
 }

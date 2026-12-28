@@ -29,7 +29,11 @@ export interface FixedItemRequests {
 
 /** The secrets of a bot's data requests, opened in the runner (the bots module's `BotSecrets`). */
 export interface FixedItemSecrets {
-  secretOf(botId: string, name: string): Promise<string | null>
+  /** The value of a secret and the origins it may be sent to, or nothing when it has no value (22.2). */
+  secretOf(
+    botId: string,
+    name: string
+  ): Promise<{ readonly value: string; readonly origins: readonly string[] | null } | null>
 }
 
 /** The search of a fixed item filled from a search: the bot's enabled sources, or those the item names. */
@@ -126,8 +130,9 @@ export class FillFixedItems {
 
   private async fromApi(item: ApiFixedItemSettings, bot: FixedItemsOfBot, opened: string[]): Promise<FilledFixedItem> {
     // Every request is made ready before any is sent, so that a secret with no value stops the item before it sends any request
-    const values = await this.secretsOf(item, bot, opened)
-    const specs = item.requests.map((request) => specOf(request, bot, values))
+    const kept = await this.secretsOf(item, bot, opened)
+    const values = Object.fromEntries(Object.entries(kept).map(([name, secret]) => [name, secret.value]))
+    const specs = item.requests.map((request) => specOf(request, bot, values, kept))
     const answers = new Map(
       await Promise.all(
         item.requests.map(async (request, index) => {
@@ -167,8 +172,8 @@ export class FillFixedItems {
     item: ApiFixedItemSettings,
     bot: FixedItemsOfBot,
     opened: string[]
-  ): Promise<Record<string, string>> {
-    const values: Record<string, string> = {}
+  ): Promise<Record<string, KeptSecret>> {
+    const values: Record<string, KeptSecret> = {}
     const missing: string[] = []
     for (const name of new Set(item.requests.flatMap((request) => secretNamesOfRequest(request)))) {
       const value = await this.secrets.secretOf(bot.botId, name)
@@ -176,7 +181,7 @@ export class FillFixedItems {
         missing.push(name)
       } else {
         values[name] = value
-        opened.push(value)
+        opened.push(value.value)
       }
     }
     if (missing.length > 0) throw new FieldFailed(`no value is set for the secret ${missing.join(', ')}`)
@@ -230,17 +235,37 @@ function valuesOf<Field extends FieldSettings>(
   return values
 }
 
-/** A request for the run's post; one whose address cannot be read leaves the item out, and no text of the error, which may quote the address, is kept. */
+/** A secret as the runner opened it: its value and the origins it was given for, none while it is not bound (22.2). */
+type KeptSecret = NonNullable<Awaited<ReturnType<FixedItemSecrets['secretOf']>>>
+
+/**
+ * A request for the run's post; one whose address cannot be read leaves the item out, and no text of the error, which may quote the address, is kept. A secret
+ * goes only to an origin it was given for, whatever the settings of this run say: a request that uses one for another origin leaves the item out, and nothing
+ * is sent (22.2).
+ */
 function specOf(
   request: ApiFixedItemSettings['requests'][number],
   bot: FixedItemsOfBot,
-  secrets: Readonly<Record<string, string>>
+  secrets: Readonly<Record<string, string>>,
+  kept: Readonly<Record<string, KeptSecret>>
 ): DataRequestSpec {
+  let spec: DataRequestSpec
   try {
-    return dataRequestOf(request, bot, secrets)
+    spec = dataRequestOf(request, bot, secrets)
   } catch {
     throw new FieldFailed(`the address of "${request.id}" cannot be read`)
   }
+  const origin = URL.parse(spec.url)?.origin
+  const refused = secretNamesOfRequest(request).filter((name) => {
+    const secret = kept[name]
+    return secret?.origins == null || origin === undefined || !secret.origins.includes(origin)
+  })
+  if (refused.length > 0) {
+    throw new FieldFailed(
+      `the secret ${refused.join(', ')} is not given for the address of "${request.id}": its owner gives it again`
+    )
+  }
+  return spec
 }
 
 /** Why an item was left out, for the failures that leave it out; nothing for those that fail the stage (the store, a bug). */

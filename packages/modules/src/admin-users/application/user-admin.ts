@@ -44,18 +44,17 @@ const overrideOf = (raised: Raised): LimitOverride => ({
   runsPer24Hours: raised.runsPer24Hours ?? null,
   fixedItemsPerBot: raised.fixedItemsPerBot ?? null,
   retentionDays: raised.retentionDays ?? null,
-  dataRequestTestsPerDay: raised.dataRequestTestsPerDay ?? null
+  dataRequestTestsPerDay: raised.dataRequestTestsPerDay ?? null,
+  sentenceLength: typeof raised.sentenceLength === 'number' ? raised.sentenceLength : null,
+  guestsPerBot: typeof raised.guestsPerBot === 'number' ? raised.guestsPerBot : null
 })
 
+/** The limits that a set of the contract names, each by its name; the ones that are none are left out. */
+const namedOf = (limits: LimitOverride): Partial<Record<LimitName, Limit>> =>
+  Object.fromEntries(LIMITS.flatMap((name) => (limits[name] === null ? [] : [[name, limits[name]]])))
+
 /** The raised limits of the contract as the plans module takes them: the ones left out are the plan's again. */
-const raisedOf = (override: LimitOverride): Raised => {
-  const raised: Partial<Record<LimitName, Limit>> = {}
-  for (const name of LIMITS) {
-    const value = override[name]
-    if (value !== null) raised[name] = value
-  }
-  return raised
-}
+const raisedOf = (override: LimitOverride): Raised => namedOf(override) as Raised
 
 /**
  * What the admin area does with the users (task 13.3): the list with its search, a user's page, the block that ends their sessions and pauses
@@ -67,7 +66,9 @@ export class UserAdmin {
     private readonly limits: UserLimits,
     private readonly sessions: Pick<Sessions, 'endAll'>,
     private readonly bots: Pick<Bots, 'syncSchedule'>,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    /** Brings the guests of the user's bots within their new limit of guests (task 22.5); the hourly pass does it too. */
+    private readonly room: { applyTo(ownerId: string): Promise<number> } = { applyTo: () => Promise.resolve(0) }
   ) {}
 
   /** A page of the users, the newest first, with the cursor of the next page when there is one. */
@@ -150,6 +151,8 @@ export class UserAdmin {
     const saved = await this.limits.setOverride(userId, raisedOf(override))
     // The contract's schema has accepted every value, so only a user who is not there is refused
     if (!saved.ok) return failed(USER_ADMIN_REFUSAL.NotFound)
+    // The guests of the user's bots rest or come back by the new limit now; a failure here is made good by the hourly pass
+    await this.room.applyTo(userId).catch(() => 0)
     return succeeded(await this.limitsOf(userId))
   }
 
@@ -158,12 +161,8 @@ export class UserAdmin {
    * replaces what was raised. As any raised limit, a number below the plan's changes nothing.
    */
   async applyPreset(userId: string, preset: LimitOverride): Promise<Result<AdminUserLimits, UserAdminRefusal>> {
-    const merged = { ...overrideOf(await this.limits.overrideOf(userId)) }
-    for (const name of LIMITS) {
-      const named = preset[name]
-      if (named !== null) merged[name] = named
-    }
-    return this.setLimits(userId, merged)
+    const merged = { ...overrideOf(await this.limits.overrideOf(userId)), ...namedOf(preset) }
+    return this.setLimits(userId, merged as LimitOverride)
   }
 
   /** Closes the test mode, and what the service's Telegram bot sends for them, for a user; or opens it again. */

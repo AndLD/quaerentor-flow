@@ -1,5 +1,6 @@
 import { NO_COPIES } from '../support/no-copies.js'
 import { NO_IMAGES } from '../support/no-images.js'
+import { NO_GIFTS, NO_MANAGER_NOTICES } from '../support/manager-fakes.js'
 import { ONE_JOB_A_STAGE } from '../support/stage-concurrency.js'
 import { RequestSecrets } from '../../src/bots/application/request-secrets.js'
 import { MemoryRequestSecrets } from '../support/memory-request-secrets.js'
@@ -36,7 +37,7 @@ import {
   DestinationTokens
 } from '../../src/bots/index.js'
 import { withOwnerDefaults } from '../../src/bots/domain/bot-version.js'
-import { BotsController } from '../../src/bots/interfaces/bots.controller.js'
+import { BotsController, seenBy } from '../../src/bots/interfaces/bots.controller.js'
 import { createDatabase } from '../../src/database/index.js'
 import {
   API_KEY_CHECK,
@@ -242,7 +243,9 @@ describe('a feed address over HTTP', () => {
         new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
         new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
         NO_COPIES,
-        NO_IMAGES
+        NO_IMAGES,
+        NO_MANAGER_NOTICES,
+        NO_GIFTS
       ).create(ANN, { name: 'News', configuration: withFeeds(OLD) })
     ).rejects.toMatchObject({ status: 422, response: { code: 'feed_not_https' } })
   })
@@ -362,7 +365,9 @@ describe('the controller of the bots', () => {
       new DestinationTokens(bots, new MemoryTokens(), null, acceptAll, { now: () => at }),
       new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
       NO_COPIES,
-      { discardOf: (botId) => Promise.resolve(void discarded.push(botId)) }
+      { discardOf: (botId) => Promise.resolve(void discarded.push(botId)) },
+      NO_MANAGER_NOTICES,
+      NO_GIFTS
     )
     const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
     const save = { name: 'Renamed', version: 1, configuration: ownerConfiguration }
@@ -400,6 +405,199 @@ describe('the controller of the bots', () => {
     await expect(controller.delete(ANN, BOT_ID)).rejects.toMatchObject({ status: 404 })
     // The pictures of its public profile are deleted with it, and only with the one deletion that happened
     expect(discarded).toEqual([BOT_ID])
+  })
+})
+
+describe('the controller of the bots, for a manager of a bot (task I-233)', () => {
+  const MAX = { id: ANN.id, language: ANN.language, timeZone: ANN.timeZone, by: 'max', botAccess: 'manager' } as const
+  const [destination] = ownerConfiguration.destinations
+  if (destination === undefined) throw new Error('The owner configuration has a channel')
+
+  const controllerOf = (): {
+    controller: BotsController
+    told: string[]
+    gifts: string[]
+    secrets: MemoryRequestSecrets
+  } => {
+    const bots = botsOf()
+    const told: string[] = []
+    const gifts: string[] = []
+    const secrets = new MemoryRequestSecrets()
+    const controller = new BotsController(
+      bots,
+      new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), acceptAll, { now: () => at }),
+      new RequestSecrets(bots, secrets, new FakeCipher(), { now: () => new Date(0) }, NO_BOT_DRAFTS),
+      NO_COPIES,
+      { discardOf: () => Promise.resolve() },
+      {
+        told: (by, _botId, acts) => Promise.resolve(void told.push(`${by}:${acts.join('+')}`)),
+        holds: () => Promise.resolve(true)
+      },
+      {
+        given: (_botId, kind, ref, by) => Promise.resolve(void gifts.push(`${kind}/${ref}/${by ?? 'owner'}`)),
+        taken: (_botId, kind, ref) => Promise.resolve(void gifts.push(`taken ${kind}/${ref}`))
+      }
+    )
+    return { controller, told, gifts, secrets }
+  }
+
+  it('keeps the tokens of a manager’s channel, tells the owner of what they gave, and shows them the hint the owner sees', async () => {
+    const { controller, told, gifts } = controllerOf()
+    await controller.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, destinations: [] } })
+
+    const added = await controller.addDestination(MAX, BOT_ID, {
+      version: 1,
+      token: '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw',
+      destination: { ...destination, id: 'second', channel: '@second_channel' }
+    })
+    const replaced = await controller.setToken(MAX, BOT_ID, 'second', {
+      token: '987654321:BBHdqTcvCH1vGWJxfSeofSAs0K5PALDzzz'
+    })
+    await controller.deleteToken(MAX, BOT_ID, 'second')
+
+    expect(added.tokens[0]?.hint).toMatch(/…/u)
+    expect(replaced.hint).toMatch(/…/u)
+    expect(gifts).toEqual(['channel_token/second/max', 'channel_token/second/max', 'taken channel_token/second'])
+    expect(told).toEqual(['max:channel_added+token_given', 'max:token_given', 'max:token_removed'])
+  })
+
+  it('tells the owner what a manager’s save did to the channels: added, moved to another address, taken away, and nothing for none', async () => {
+    const { controller, told } = controllerOf()
+    const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    let version = created.version
+    const save = async (destinations: (typeof ownerConfiguration)['destinations']): Promise<void> => {
+      const saved = await controller.update(MAX, BOT_ID, {
+        version,
+        configuration: { ...ownerConfiguration, destinations }
+      })
+      version = saved.version
+    }
+
+    await save([destination])
+    await save([destination, { ...destination, id: 'second', channel: '@second_channel' }])
+    await save([destination, { ...destination, id: 'second', channel: '@elsewhere' }])
+    await save([destination])
+
+    // The first save changes no channel: nothing to tell, and the notice of none is no notice
+    expect(told).toEqual(['max:', 'max:channel_added', 'max:channel_added+channel_removed', 'max:channel_removed'])
+  })
+
+  it('keeps a manager’s secret by its name, tells the owner, and refuses to take away a name that a request still uses', async () => {
+    const { controller, told, gifts, secrets } = controllerOf()
+    await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
+
+    const saved = await controller.setRequestSecret(MAX, BOT_ID, 'SPARE', {
+      value: 'a-value-of-the-managers',
+      origins: []
+    })
+    const listed = await controller.listRequestSecrets(MAX, BOT_ID)
+    await controller.deleteRequestSecret(MAX, BOT_ID, 'SPARE')
+
+    expect(saved.hint).toMatch(/…/u)
+    expect(listed.secrets[0]?.hint).toMatch(/…/u)
+    expect(secrets.secrets.size).toBe(0)
+    expect(gifts).toEqual(['request_secret/SPARE/max', 'taken request_secret/SPARE'])
+    expect(told).toEqual(['max:secret_given', 'max:secret_removed'])
+  })
+
+  it('tells nobody what the owner does', async () => {
+    const { controller, told, gifts } = controllerOf()
+    await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
+
+    await controller.setRequestSecret(ANN, BOT_ID, 'SPARE', { value: 'a-value-of-the-owners', origins: [] })
+
+    expect(told).toEqual([])
+    expect(gifts).toEqual(['request_secret/SPARE/owner'])
+  })
+})
+
+describe('the controller of the bots, for a guest of a bot (task 22.1)', () => {
+  const EDDIE = {
+    id: ANN.id,
+    language: ANN.language,
+    timeZone: ANN.timeZone,
+    by: 'eddie',
+    botAccess: 'editor'
+  } as const
+  const VERA = { ...EDDIE, by: 'vera', botAccess: 'viewer' } as const
+  const [destination] = ownerConfiguration.destinations
+
+  const controllerOf = (
+    withoutPrivate: string[] = []
+  ): { controller: BotsController; bots: ReturnType<typeof botsOf> } => {
+    const bots = botsOf()
+    const controller = new BotsController(
+      bots,
+      new DestinationTokens(bots, new MemoryTokens(), new FakeCipher(), acceptAll, { now: () => at }),
+      new RequestSecrets(bots, new MemoryRequestSecrets(), null, { now: () => new Date(0) }, NO_BOT_DRAFTS),
+      {
+        copy: () => Promise.resolve(),
+        withoutPrivate: (botId, configuration) => {
+          withoutPrivate.push(botId)
+          return Promise.resolve(configuration)
+        }
+      },
+      { discardOf: () => Promise.resolve() },
+      NO_MANAGER_NOTICES,
+      NO_GIFTS
+    )
+    return { controller, bots }
+  }
+
+  it('lets an editor change a template and no channel, and tells them so where they asked for more', async () => {
+    const { controller } = controllerOf()
+    await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    if (destination === undefined) throw new Error('The owner configuration has a channel')
+    const header = { ...destination.template.header, text: 'By Eddie' }
+    const retemplated = { ...destination, template: { ...destination.template, header } }
+
+    const saved = await controller.update(EDDIE, BOT_ID, {
+      version: 1,
+      configuration: { ...ownerConfiguration, destinations: [retemplated] }
+    })
+    await expect(
+      controller.update(EDDIE, BOT_ID, {
+        version: 2,
+        configuration: { ...ownerConfiguration, destinations: [{ ...retemplated, channel: '@elsewhere' }] }
+      })
+    ).rejects.toMatchObject({ status: 403, response: { code: 'bot_channels_owner_only' } })
+    await expect(
+      controller.addDestination(EDDIE, BOT_ID, {
+        version: 2,
+        token: '123456:abcdefghijklmnopqrstuvwxyz',
+        destination: { ...retemplated, id: 'second', channel: '@second' }
+      })
+    ).rejects.toMatchObject({ status: 403, response: { code: 'bot_channels_owner_only' } })
+
+    expect(saved.version).toBe(2)
+    expect(saved.configuration.destinations[0]?.template.header.text).toBe('By Eddie')
+  })
+
+  it('shows a guest the tokens that are set and not a character of them', async () => {
+    const { controller } = controllerOf()
+    const created = await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    const withToken = { ...created, tokens: [{ destinationId: 'main', hint: 'wxyz', updatedAt: at.toISOString() }] }
+
+    expect(seenBy(withToken, {}).tokens).toEqual(withToken.tokens)
+    expect(seenBy(withToken, VERA).tokens).toEqual([{ ...withToken.tokens[0], hint: '' }])
+    expect(seenBy(withToken).tokens).toEqual(withToken.tokens)
+    expect((await controller.read(VERA, BOT_ID)).tokens).toEqual([])
+    expect((await controller.pause(VERA, BOT_ID)).state).toBe('paused')
+  })
+
+  it("copies a bot to the guest's own account, without what the owner keeps private, and an owner's own copy with it", async () => {
+    const withoutPrivate: string[] = []
+    const { controller, bots } = controllerOf(withoutPrivate)
+    await controller.create(ANN, { name: 'News', configuration: ownerConfiguration })
+    const guest = { ...ANN, id: 'vera-account' }
+
+    const own = await controller.duplicate(ANN, BOT_ID, { name: 'Own' })
+    const copy = await controller.duplicate(VERA, BOT_ID, { name: 'Guest copy' }, guest)
+
+    expect(withoutPrivate).toEqual([BOT_ID])
+    expect(own.name).toBe('Own')
+    expect(copy.name).toBe('Guest copy')
+    expect(await bots.read({ id: 'vera-account' }, copy.id)).toMatchObject({ ok: true })
   })
 })
 

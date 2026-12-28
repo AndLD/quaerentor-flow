@@ -137,14 +137,15 @@ describe("the API's secrets", () => {
     const bot = botSchema.parse((await call('POST', '/bots', { name: 'Keyed', configuration })).body)
     const path = `/bots/${bot.id}/request-secrets`
 
-    const saved = await call('PUT', `${path}/API_KEY`, { value: KEY })
-    const spare = await call('PUT', `${path}/SPARE`, { value: KEY })
+    const saved = await call('PUT', `${path}/API_KEY`, { value: KEY, origins: ['https://bank.gov.ua'] })
+    const spare = await call('PUT', `${path}/SPARE`, { value: KEY, origins: [] })
     const listed = await call('GET', path)
-    const badName = await call('PUT', `${path}/nbu-rates%2Fusd`, { value: KEY })
+    const badName = await call('PUT', `${path}/nbu-rates%2Fusd`, { value: KEY, origins: [] })
     const inUse = await call('DELETE', `${path}/API_KEY`)
     const unused = await call('DELETE', `${path}/SPARE`)
     const elsewhere = await call('PUT', '/bots/00000000-0000-4000-8000-000000000000/request-secrets/API_KEY', {
-      value: KEY
+      value: KEY,
+      origins: []
     })
     const tested = await call('POST', `/bots/${bot.id}/fixed-item-tests`, {
       requests: [{ url: 'https://127.0.0.1/rates?k={secret:API_KEY}', headers: { 'X-Key': '{secret:API_KEY}' } }],
@@ -157,7 +158,12 @@ describe("the API's secrets", () => {
       requests: [{ url: 'https://example.com/' }]
     })
 
-    expect(saved.body).toMatchObject({ name: 'API_KEY', hint: '…-xyz' })
+    expect(saved.body).toMatchObject({
+      name: 'API_KEY',
+      hint: '…-xyz',
+      origins: ['https://bank.gov.ua'],
+      unbound: []
+    })
     expect(spare.status).toBe(200)
     expect(listed.body).toMatchObject({ secrets: [{ name: 'API_KEY', hint: '…-xyz' }, { name: 'SPARE' }] })
     expect(badName.status).toBe(400)
@@ -269,7 +275,7 @@ describe("the API's secrets", () => {
     expect([refused.status, apiErrorSchema.parse(refused.body).code]).toEqual([422, 'secret_refused'])
     expect(saved.body).toMatchObject({ provider: 'gemini', hint: '…qrst', state: 'valid' })
     expect(listed.body).toMatchObject({ keys: [{ provider: 'gemini', hint: '…qrst', state: 'valid' }] })
-    expect(others.body).toEqual({ keys: [], serviceKeys: false })
+    expect(others.body).toEqual({ keys: [], serviceKeys: false, accountProviders: ['gemini'] })
     expect(ofUser.body).toEqual({ bots: [{ botId: bot.id, name: 'Own keys', providers: ['gemini'] }] })
     expect([strange.status, nobody.status, noProvider.status]).toEqual([404, 404, 404])
     // The account's own key is a record of its own, and the bot's another that opens at its place only

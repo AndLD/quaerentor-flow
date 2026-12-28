@@ -26,6 +26,7 @@ import type { Clock, Logger } from '@quaerentor/kernel'
 import type { FileStorage } from '../../accounts/index.js'
 import { publicIntroVideosOf } from './intro-videos.js'
 import { SITE_DOCUMENT, type SiteDocumentRecord, type SiteDocuments } from './site-documents.js'
+import { VideoShapes } from './video-shapes.js'
 
 /** The token of `SiteContent` among the providers. */
 export const SITE_CONTENT = Symbol('SiteContent')
@@ -81,13 +82,17 @@ function photoBytesOf(image: string): Buffer {
  * is told, for as long as it chooses. A document that no longer parses is what the web app ships with.
  */
 export class SiteContent {
+  private readonly shapes: VideoShapes
+
   constructor(
     private readonly documents: SiteDocuments,
     private readonly files: FileStorage,
     private readonly gate: ContentGate,
     private readonly clock: Clock,
     private readonly logger: Logger
-  ) {}
+  ) {
+    this.shapes = new VideoShapes(files, logger)
+  }
 
   /**
    * The words of a group for the website. The social project's are told to those who may open that page only, whom the content's visibility
@@ -109,7 +114,7 @@ export class SiteContent {
       questions: isLanding ? this.listOf(records, SITE_DOCUMENT.Questions, siteQuestionsSchema) : null,
       testimonials: isLanding ? this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema) : null,
       samplesHidden: isLanding ? this.samplesHiddenOf(records) : [],
-      introVideos: isLanding ? publicIntroVideosOf(records, this.logger) : []
+      introVideos: isLanding ? await this.shapes.fill(publicIntroVideosOf(records, this.logger)) : []
     }
   }
 
@@ -128,7 +133,7 @@ export class SiteContent {
         questions: this.listOf(records, SITE_DOCUMENT.Questions, siteQuestionsSchema),
         testimonials: this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema),
         samplesHidden: this.samplesHiddenOf(records),
-        introVideos: publicIntroVideosOf(records, this.logger)
+        introVideos: await this.shapes.fill(publicIntroVideosOf(records, this.logger))
       },
       socialProject: { texts: this.textsOf(SITE_TEXT_SCOPE.SocialProject, records) },
       changes: {

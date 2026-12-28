@@ -1858,7 +1858,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Worktrees:** two removed, none kept; 38.5 GB free before, 41.1 GB after.
 
 ### 2026-12-24 08:56 — decision D2: I-166 moves to `0.2.8`
-- **Why:** its file says it: without the owner's two videos at the cut, the next release. The landing page keeps its picture. It stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md) now.
+- **Why:** its file says it: without the owner's two videos at the cut, the next release. The landing page keeps its picture. It stands in step 5 of [flow 7](./flow-4-telegram-referrals-environments.md) now.
 
 ### 2026-12-24 08:56 — decision D0: wave 22 done; wave 23 started: 10
 - **Units:** 10
@@ -1875,7 +1875,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Question:** `0.2.7` stores a new field with every bot that is saved, and `0.2.6` refuses it; since the readers of many bots parse all rows in one call, one such bot stops the schedules, the list and the retention of all after going back.
 - **Options:** (a) release, with going forward as the only way once a bot was saved, and mend the readers in `0.2.8`; (b) hold the release and store the field only when it is on, which leaves the same hazard with the first bot in Russian.
 - **Choice:** (a) · **Decided by:** orchestrator (seamless)
-- **Why:** nothing that is stored now is refused by `0.2.7`, the night's backup is of `0.2.6`, and three people use the service. The claim was checked in the code of both versions. I-179 stands in step 5 of [flow 7](./flow-7-telegram-channels-as-sources.md).
+- **Why:** nothing that is stored now is refused by `0.2.7`, the night's backup is of `0.2.6`, and three people use the service. The claim was checked in the code of both versions. I-179 stands in step 5 of [flow 7](./flow-4-telegram-referrals-environments.md).
 
 ### 2026-12-24 09:48 — decision D3: `0.2.7` merged into `main` between two runs of `0.1.1`
 - **Why:** the VM was idle since its run of 07:00, and the next bot of the service runs at 16:00; no run was at work. The VM's log was kept as `~/news-bot-0.2.6.log`. The note [0.2.7](../../migrations/0.2.7.md) was read whole against the orchestrator's own list: one statement wrong (the sample posts are in Russian too) and one missing (the replies of the Telegram bots), both sent back and corrected. The 20 checks of #648 were green on its last commit, 2ca29dce.
@@ -1898,7 +1898,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Gate:** 42% and 39% used; GO
 - **Orchestrator:** its context is at 42%; it hands over at 50%
 
-### 2026-12-24 09:59 — step 11 started
+### 2026-12-24 09:59 — decision D1: the code of 16.7 started (then step 11)
 - **Unit:** 11
 - **Executor:** cli, the fallback of session: this turn began with the end of a background command, and the app starts sessions only on the owner's message · **Worker:** `flow-6-row-24-16.7` · **Account:** account 1 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · fresh, its own worktree from develop
 - **Usage before:** 5-hour 42% (resets 2026-12-24T09:10Z) · weekly 39% (resets 2026-12-29T07:00Z)
@@ -1910,7 +1910,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Choice:** (c), written before the worker's recommendations were read; its report had already named (a) as its pick · **Decided by:** orchestrator (seamless)
 - **Why:** with (a) the owner would accept emails that are only logged. Every name of the emails is optional, so `0.2.8` changes nothing until the values are set; after AWS's answer the owner sets them and the service's job alone is run again. I-179 comes with it, since it makes going back safe from the next version on. (b) would carry the same code by hand.
 
-### 2026-12-24 10:39 — step 11 ended: partial
+### 2026-12-24 10:39 — decision D1: the code of 16.7 is merged, its sitting is left (then step 11)
 - **Unit:** 11
 - **Status:** #650 merged (efcd4756), its tree equal to its branch: the code of 16.7, its Terraform and the owner's sitting as [one list](../../operations/identity.md#12-the-emails-through-amazon-ses-the-owners-sitting-task-167). It waits for the owner: steps 1 to 6 of the list at any time, 7 to 11 after AWS's answer. Nothing was run against AWS.
 - **Deviation:** none; an Opus reviewer found three blocking points, all mended before the merge
@@ -3223,3 +3223,367 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Decided by the orchestrator:** I-219 stays in `0.2.10`, since the owner added it there and it is a fix of `0.2.9` too; the acceptance (16.9, step 12) comes after `0.2.10` and is of it too, as with each release that joined this flow; step 11 (16.7) waits for nothing of it
 - **The map:** row 42 with I-219, I-220, I-221, I-224, I-225 and I-226; row 43 with I-222, which changes the history of versions as I-219 does, and I-223; row 44 the cut
 - **Next step:** at the owner's word, 10f to 🟡 and row 42
+
+### 2026-12-27 03:52 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 42 to row 44, then stop
+- **By the owner, on 2026-12-27:** "Continue flow 6 by waves. Complete 0.2.10 and cut of without asking me". It starts step 10f, and is their word that step 10g stops for
+- **Usage before:** 5-hour 8% (resets 2026-12-27T06:30:00Z) · weekly 67% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-27 03:52 — decision D0: wave 42 started: I-219, I-220, I-221, I-224, I-225, I-226
+- **Units:** I-219 (2 SP), I-220, I-221, I-224, I-225 (1 SP each), I-226 (3 SP)
+- **Gate:** GO, 6 of 6 fit (5-hour 16.2%, weekly 2.5% by the estimate; about 45% and 6% by the real cost of the rows before)
+- **Held sessions, opened on the owner's turn:** I-222 `local_0f3d4920-e2aa-42f1-91a7-5bdeb1968c07`, I-223 `local_d237d796-4947-469b-9d0d-76b472766a01`, the cut `local_385ee391-7d56-416c-b715-755f12f5a122`; each waits for "Go:"
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-219
+- **Executor:** session · **Worker:** `local_e48e8d38-b999-45c5-b8b9-8be6ec68bdb3` (f6-r42-i-219) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-220
+- **Executor:** session · **Worker:** `local_8cbf1d0d-0709-48dc-8fb5-13efbe436fb6` (f6-r42-i-220) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-221
+- **Executor:** session · **Worker:** `local_53b0e6c7-553b-42ba-bcfc-7065b1bd9050` (f6-r42-i-221) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-224
+- **Executor:** session · **Worker:** `local_036c349c-283d-49e5-8258-89ee47cb9cef` (f6-r42-i-224) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-225
+- **Executor:** session · **Worker:** `local_86fe510d-765d-4c7c-99f6-502f4836c50e` (f6-r42-i-225) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 03:52 — step 10f started
+- **Unit:** I-226
+- **Executor:** session · **Worker:** `local_676a0cb8-7a43-423d-92bc-d31e28382a93` (f6-r42-i-226) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 42
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-225
+- **Status:** done, #774 (821a07c8). Its tree equal to its branch, 21 checks green. The poster is shown whole, on black, in the three places
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-219
+- **Status:** done, #775 (92f898b5). Its tree equal to its branch, 21 checks green. The three cases are told as private, by the kernel's rule; the Opus reviewer found two more leaks inside the scope, both fixed. No migration
+- **For the note of `0.2.10` and the acceptance:** on the safe side, an admin sees a little less: a feed on the registrable domain of a private feed, a Tavily line with one private domain in it, and a removed site on a private feed's domain are hidden too. A site that the user chose on a private feed's domain is still shown (point 4 of the review of I-218, the owner's)
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-224
+- **Status:** done, #773 (9278f535). Its tree equal to its branch, 21 checks green. One field for every secret value that is no password of the account, in six forms; one Opus reviewer read it
+- **For the note of `0.2.10` and the acceptance:** the look by hand in the owner's Chrome is not made; its steps are in the log of I-224. `new-password` is a hint, and Chrome may still offer to save a value
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-221
+- **Status:** done, #778 (de69594a). Its tree equal to its branch, 21 checks green. The days and the types of the fields are words in the six languages, one heading "Footer"
+- **For the note of `0.2.10` and the acceptance:** not looked at by the worker at 360 px and on the desktop; the end-to-end jobs of the CI passed
+
+### 2026-12-27 07:33 — step 10f ended: partial
+- **Unit:** I-226
+- **Status:** done, #776 (5caf4f16). Its tree equal to its branch, 21 checks green. The navigation is in the middle from 1024 px, one menu button below it; on a phone "Sign up" and "Support us" are in the menu, and "Cabinet" is an icon
+- **For the note of `0.2.10` and the acceptance:** no native speaker has read its French, German and Polish texts. Open, no issue yet: the 404 test of `content-visibility.spec.ts` and the "too many pages" test of `bots-library.spec.ts` may fail under load
+
+### 2026-12-27 07:33 — step 10f ended: blocked
+- **Unit:** I-220
+- **Status:** built and recorded in its branch, #777 (head 7a8f6f66), 21 checks green there, not merged and now behind `develop`. Auto mode refused the worker's `gh pr merge 777 --auto --squash` twice ("Undermining Oversight")
+- **Decided:** D0, the refused merge is not made another way, from the orchestrator's session neither; the owner is asked for it. The branch is brought up to `develop` after row 43, in one go. Only the cut waits for it
+
+### 2026-12-27 07:33 — decision D0: wave 42 done but for I-220, which waits for the owner; wave 43 started: I-222, I-223
+- **Units:** I-222 (1 SP), whose need, I-219, is merged; I-223 (1 SP)
+- **Gate:** GO, 2 of 2 fit. Usage: 5-hour 45% (resets 2026-12-27T06:30:00Z) · weekly 72% (resets 2026-12-27T21:00:00Z); row 42 took 37% and 5% with the orchestrator's own use
+- **Seen in row 42:** the push hook's integration suites ran out of their 30 s under the load of six workers (25 to 65), and pushes were repeated; none skipped the hook
+
+### 2026-12-27 07:33 — step 10f started
+- **Unit:** I-222
+- **Executor:** session · **Worker:** `local_0f3d4920-e2aa-42f1-91a7-5bdeb1968c07` (f6-r43-i-222), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 43
+
+### 2026-12-27 07:33 — step 10f started
+- **Unit:** I-223
+- **Executor:** session · **Worker:** `local_d237d796-4947-469b-9d0d-76b472766a01` (f6-r43-i-223), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 43
+
+### 2026-12-27 07:35 — decision D0: the worktrees of row 42 cleared
+- **Removed:** 6 of 7 (I-219, I-221, I-224, I-225, I-226 and 26.7 of row 40); kept `awesome-dijkstra-81394e` (I-205), which shells still hold. That of I-220 stays for its merge. Free space 18.9 GB before, 24.9 GB after
+
+### 2026-12-27 08:58 — step 10f ended: partial
+- **Unit:** I-223
+- **Status:** done, #780 (8ed2f385). Its tree equal to its branch, 21 checks green. Two Ukrainian texts and a row of the glossary
+
+### 2026-12-27 08:58 — step 10f ended: partial
+- **Unit:** I-222
+- **Status:** done, #779 (d9080aba). Its tree equal to its branch, 21 checks green, one of them (`content-visibility.spec.ts`) after a rerun of the failed job. The history is closed to users by one constant, `BOT_HISTORY_FOR_USERS`; an Opus reviewer found no blocker
+- **For the note of `0.2.10`:** the user's routes and pages of the versions answer 404; the versions are still written, and the admin area's history and the export are as before
+- **Open, no issue yet:** the open state of the switch is not tested over HTTP, which matters when the history is opened to users again; `content-visibility.spec.ts` fails now and then on the order of the streamed page (seen in I-226 too)
+
+### 2026-12-27 08:58 — decision D0: wave 43 done; the cut waits for I-220
+- **I-220:** its worker brings #777 up to `develop` and waits for its checks; the merge waits for the owner's word
+- **Usage:** 5-hour 3% (resets 2026-12-27T11:30:00Z) · weekly 73% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-27 12:44 — step 10f ended: done
+- **Unit:** I-220
+- **Status:** done, #777 (0f1cbe18). Its tree equal to its branch, 21 checks green. Merged by the orchestrator on the owner's word of 2026-12-27 ("Approve the merge"), after auto mode had refused it to the worker
+- **Decided by the worker:** D1, the code of the authenticator app and the sign-in with Google follow the page's language too, as the issue asks
+
+### 2026-12-27 12:44 — decision D0: waves 42 and 43 done; wave 44 started: 10g
+- **Units:** 10g, the cut of `0.2.10`, alone in its row. The owner's word it stops for is that of 03:51: "Complete 0.2.10 and cut of without asking me"
+
+### 2026-12-27 12:44 — step 10g started
+- **Unit:** 10g
+- **Executor:** session · **Worker:** `local_385ee391-7d56-416c-b715-755f12f5a122` (f6-r44-cut-0-2-10), released by "Go:" · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 44
+
+### 2026-12-27 12:46 — decision D0: the orchestrator's own list for the note of `0.2.10`, written before reading it
+- **Nothing to do before the merge:** no migration (`REQUIRED_MIGRATION` is that of `0.2.9`), no change in `deploy`, in the CI, in the env examples or in the dependencies, against `v0.2.9`
+- **What a user notices at once:** the header with its navigation, "Sign in" and "Sign up"; the language of the page kept after each way of signing in; no "Versions of the settings" (404 at a saved address, in the pages and the API); empty fields of a secret; the days in words and one "Footer" on a public bot's page; the whole poster
+- **What an admin notices:** more lines of the history told as private, on the safe side; a site chosen by the user on a private feed's domain is still shown
+- **Going back to `0.2.9`:** safe by the data, since nothing is stored in a new form; it opens the versions to users again, and the three cases of I-219 and the filled secrets come back
+- **Not made:** the look of I-224 in the owner's Chrome; a reading of the header's French, German and Polish texts by a person
+- **To be answered by the note:** what the second deployment since the proxy's change (I-214) does to Caddy's listening on IPv6
+
+### 2026-12-27 13:40 — decision D3: `0.2.10` merged into `main` between two scheduled runs
+- **Why:** the owner's word of 2026-12-27, 03:51 ("Complete 0.2.10 and cut of without asking me"). The note was read whole against the orchestrator's own list (12:46): nothing missing. At 13:39 no run was at work; the next is the service's at 16:00
+- **Choice:** #781 (head 2e651581, 21 checks green) merged by merge commit (d617b7f4), its tree equal to the release branch; the tag `v0.2.10` at it, pushed with the hook run in full · **Decided by:** orchestrator (seamless)
+- **Before it:** no value synced; `SEARCH_INDEXING` and `SUPPORT_URL` are not in the environment `production`; the log of the VM is kept as `~/news-bot-0.2.9.log`. The run of `0.1.1` of 07:00 was published. One channel test, started by hand, failed at 09:58 and passed at 10:03
+- **Checked after, on production:** the deployment passed on its first try (52103025587). The VM runs the image `0.2.10` with both start lines; the service's clone is at d617b7f4, its five containers are healthy, and the API, the runner and the web logged no warning; Caddy's two say only that plain HTTP has no HTTP/2 and 3. No migration is unfinished; 10 bots; four alarms, as before
+- **Looked at in a browser:** the header in the six languages with "Sign in" and "Sign up"; the menu "Services" at 1280 px; the one menu button at 360 px with no sideways scrolling; "Use cases" from the documentation lands on its section; the vertical poster whole at both widths; a public bot's page with the days in words and one heading "Footer"; the new Ukrainian words on the plans page
+- **The limits:** of 130 requests of one machine 119 were let by and 11 refused, and another machine was let by in the same minute
+- **Two points of the note that production corrects, both harmless:** Caddy did not listen on IPv4 alone at `0.2.9`: its setting was `0.0.0.0`, but the socket was open on every address, so this deployment changed only the setting's text; and an intro video with a vertical poster is on production already
+- **Not checked yet:** the first scheduled runs on `0.2.10` (16:00, 19:00, 20:07, 21:09); what needs a signed-in person (the language after a sign-in, the 404 of the versions for a user, the admin's history); the look of I-224 in the owner's Chrome
+
+### 2026-12-27 13:59 — step 10g ended: done
+- **Unit:** 10g
+- **Status:** done, `0.2.10` is on both servers; `main` is back in `develop` by #782 (01778032), by a merge commit, 21 checks green, the trees equal
+- **Open, no issue yet:** `bot-drafts.test.ts` ("keeps the settings a run took") failed once by a version number one off, and passed on a rerun
+
+### 2026-12-27 13:59 — decision D0: wave 44 done; the worktrees of I-220 and of the cut cleared; no wave starts
+- The next rows hold steps 11 and 12, which are the owner's
+
+### 2026-12-27 13:59 — stop: `0.2.10` is released, as the owner asked
+- **Done in this run (rows 42 to 44):** I-219 (#775), I-220 (#777), I-221 (#778), I-222 (#779), I-223 (#780), I-224 (#773), I-225 (#774), I-226 (#776), and `0.2.10` cut and released (#781, `v0.2.10`, #782)
+- **Decided alone:** D3, the merge of the release, by the owner's word
+- **Waits for the owner:** the look of I-224 in their own Chrome; step 11 (16.7, a sitting in AWS); then step 12 (the acceptance: 21.17, 16.9); point 4 of the review of I-218
+- **Usage:** this run began at 5-hour 8% and weekly 67% of account 2 (plan Pro); it ended at 2% of a later window and 75%
+- **Next step:** the look at the first scheduled runs on `0.2.10` after 21:09 on 2026-12-27. Then "Continue flow 6" for step 11, or "Run flow 7" for `0.2.11`
+
+### 2026-12-27 14:56 — decision D3: the shared bots are `0.2.11` in this flow, steps 10h and 11b
+- **By the owner, on 2026-12-27:** "Move shared bots from release 0.4.2 to 0.2.11 flow 6." They stood in `0.3.0-dev.2` of flow 3, not in `0.4.2`, which is the development environment and stays
+- **What it holds:** step 10h, phase 22 (22.1 to 22.6, 23 SP), ⏸ until the owner says to start; step 11b, the cut
+- **It does not need the payments:** the number of guests becomes one more limit of the plans that the service has today, which an admin edits (13.14) and may raise for a user. The owner's choice of who keeps the access when a plan shrinks is made with the other such choices in 17.9 (`0.3.0`); until then those who got it first keep it
+- **The cut needs step 11 (16.7):** an invitation goes out by email, and on production the service only logs its emails until the owner's sitting in AWS. The owner of a bot is never told whether an email has an account, so an invitation that does not arrive could not be seen. The building needs nothing of it. If AWS refuses or is late, whether `0.2.11` goes out without the emails is the owner's word
+- **The acceptance** (16.9, step 12) comes after `0.2.11` and is of it too, as with each release that joined this flow
+- **The fixes after the acceptance** that the owner wants before `0.3.0` are then `0.2.12`, not `0.2.11` as the log of flow 4 says of the same day
+- **The map:** rows 45 to 51: 22.1 and 22.2; 22.3; 22.4 and 22.5; 22.6; 11; 11b; 12
+- **Decided by:** owner (the release and its flow), orchestrator (the rest)
+
+### 2026-12-27 15:00 — decision D2: I-227 joins `0.2.11` (step 10h)
+- **By the owner, on 2026-12-27:** the longest sentence that a bot is set up from, 500 characters today, becomes a limit by plan and by user, 500 for every plan for now, and at most 4000 in the forms too
+- **Choice:** one issue of 3 SP, in row 45 beside 22.1 and 22.2; the limit of the guests (22.5, row 47) follows its way through the code. Step 10h has 26 SP
+- **Chosen for the owner to correct:** this limit has no "unlimited", since 4000 is the most; for one user it only raises what the plan gives, as every other limit does · **Decided by:** owner (the limit, its numbers and its release), orchestrator (the rest)
+
+### 2026-12-27 15:18 — decision D2: I-228 joins `0.2.11` (step 10h)
+- **Found by the orchestrator,** while it corrected the guide of a move of the domain: an email that SES refuses is never tried again, though the comments of the code say so
+- **Choice:** one issue of 2 SP, in row 45, before the invitations of 22.3, which go out the same way. Step 10h has 28 SP · **Decided by:** owner (the issue and its release), orchestrator (the row and the size)
+
+### 2026-12-27 15:24 — decision D3: `0.2.11` does not wait for the emails (step 11)
+- **Asked by the owner:** whether the shared bots can work before Amazon SES is set up. They can: an invitation is in the cabinet of a person with an account, and one without finds it after signing up; only the email that tells them is missing
+- **Choice:** the owner of a bot gets the link of an invitation to copy, and the window says when no email goes out (22.3, 22.4, 22.6, within their sizes). The cut (11b) needs 10h alone. It takes the place of the entry of 14:56, by which the cut waited for step 11
+- **The acceptance** (step 12) does not wait for step 11 either: the emails are accepted in the sitting of 16.7. Step 11 may come at any time, for example once the owner has decided on the domain; it is wanted before the sign-up opens to everyone (`0.3.0`)
+- **The map:** row 49 is 11b, row 50 is 11
+- **Decided by:** owner (the release without the emails, and the link), orchestrator (the rest)
+
+### 2026-12-27 15:29 — decision D3: step 11 (16.7) leaves this flow; it is step 5b of flow 3, in `0.3.0`
+- **By the owner, on 2026-12-27:** "Move 16.7 to the end of flow 3, release 0.3.0"
+- **What is done of it** stays in this log: the code and the guide (2026-12-24); nothing of the sitting in AWS
+- **Choice:** step 11 stays as a done `custom` step, the code alone, since the entries of 2026-12-24 name it; the map keeps its row. This flow ends with the acceptance · **Decided by:** owner
+
+### 2026-12-27 15:34 — decision D2: step 11 is taken out of the flow, and the cut of `0.2.11` is step 10i
+- **By the owner, on 2026-12-27:** the step that was left of 16.7, its code, is of 16.7 and has no place in this flow. All of 16.7 is step 5b of flow 3
+- **Choice:** the row of step 11 is gone, and the cut, 11b, is 10i, right after 10h. The headings of the two entries of 2026-12-24 that named step 11 now say what they are of, since the flow check takes no entry of a step that the flow does not have; their text is as it was. Older entries that say "step 11" or "11b" mean the emails and this cut
+- **Decided by:** owner (the step), orchestrator (the id and the headings)
+
+### 2026-12-27 15:46 — decision D0: 22.2 gets a row of its own, after 22.1
+- **Found** when the owner asked whether the map matches the flow and the plan: 22.2 lets only the owner of a bot give a key and is tested with an editor, and both come with 22.1, which stood in the same row. The check of the map did not see it, since the task's file did not name it
+- **Choice:** 22.2 needs 22.1, 22.3 needs I-228 too, and 22.5 needs I-227 too, each now in the `Needs` of its file; with them the check refused the old row 45. The last two were in the right order already
+- **The map:** row 45 is I-227, I-228 and 22.1; 46 is 22.2; 47 is 22.3; 48 is 22.4 and 22.5; 49 is 22.6; 50 is 10i; 51 is 12
+- **The handoff file:** the brief of a worker names step 10h and the six languages · **Decided by:** owner (the fix), orchestrator (the finding)
+
+### 2026-12-27 15:50 — decision D2: I-229 joins `0.2.11` (step 10h)
+- **By the owner, on 2026-12-27:** on a phone a vertical intro video has a vertical player, and square videos are supported too
+- **Choice:** one issue of 2 SP, in row 45: nothing of the row touches the landing page's video. Step 10h has 30 SP
+- **Chosen for the owner to correct:** a tablet and a computer keep the wide figure, for a square video too; a vertical player is never taller than the screen · **Decided by:** owner (the fix and its release), orchestrator (the rest)
+
+### 2026-12-27 15:55 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 45 to row 50, then stop for the acceptance (row 51)
+- **By the owner, on 2026-12-27:** "Continue flow 6: implement and cut of 0.2.11 without asking me". It starts step 10h, and is their word that step 10i stops for
+- **Usage before:** 5-hour 21% (resets 2026-12-27T16:30:00Z) · weekly 77% (resets 2026-12-27T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-27 15:55 — decision D0: wave 45 started: I-227, I-228, I-229, 22.1
+- **Units:** I-227 (3 SP), I-228 and I-229 (2 SP each), 22.1 (5 SP)
+- **Gate:** GO, 4 of 4 fit (5-hour 21.6%, weekly 3.1% by the estimate; about 50% and 7% by the real cost of the rows before)
+- **Held sessions, opened on the owner's turn, each waits for "Go:":** 22.2 `local_f91eba22-7d7e-458f-be64-0f60d5c333a5`, 22.3 `local_935839e0-c257-4705-bfd6-faae304590ab`, 22.4 `local_3403f023-8bb1-4faa-a5d1-c0395ae1e340`, 22.5 `local_e5a08066-3fb3-4a27-bdb8-9e40ea8727a1`, 22.6 `local_42cad033-7e1a-4dda-b6fa-db294f5085e8`, the cut `local_ebc5e547-4394-45c2-abd0-9695fe51cde0`
+- **The orchestrator's context** is at 49% of its window, by a limit of 50%. It goes on in this session, since the app sends the workers' notes to the session that started them, and starts none on a turn that an event began; what a next orchestrator needs is in this log and the handoff file
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** I-227
+- **Executor:** session · **Worker:** `local_997eab64-42b4-4af5-bc9a-6322b6faf2b3` (f6-r45-i-227) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** I-228
+- **Executor:** session · **Worker:** `local_5836606b-1ee2-4bd2-8458-c39d18cbf134` (f6-r45-i-228) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** I-229
+- **Executor:** session · **Worker:** `local_80a1626d-0054-4260-95c3-2aebc48cf3ce` (f6-r45-i-229) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 15:55 — step 10h started
+- **Unit:** 22.1
+- **Executor:** session · **Worker:** `local_9b8d533c-c859-405d-b50b-a26e5b379cdf` (f6-r45-22-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 45
+
+### 2026-12-27 17:47 — decision D2: the weekly stop of the usage is 98%
+- **By the owner, on 2026-12-27:** "do not be afraid to pass by 85% weekly limit. You can go up to 98%"
+- **Choice:** `usage.stopAt.weekly` goes from 90 to 98; the 5-hour stop stays 85%, of which they said nothing · **Decided by:** owner
+
+### 2026-12-27 17:48 — decision D2: the 5-hour stop of the usage is 95%
+- **By the owner, on 2026-12-27:** "5-hour limit also is changed by 95%", read as up to 95%
+- **Choice:** `usage.stopAt.fiveHour` goes from 85 to 95, beside the weekly 98 · **Decided by:** owner
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** I-228
+- **Status:** done, #795 (39e85859), merged at 17:39, 21 checks green, the trees equal: `EMAIL_RETRY`: 6 tries over about an hour, named once in the contracts (`emailSendOptions`)
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** I-227
+- **Status:** done, #796 (9b23da25), merged at 18:06, 21 checks green, the trees equal: the limit `sentenceLength`, 500 on every plan, 3 to 4000; one nullable column, `20270103080000`
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** I-229
+- **Status:** done, #794 (9e40a391), merged at 18:51, 21 checks green, the trees equal: the shape is kept with the video, and read from the poster for one kept before; no migration
+
+### 2026-12-27 19:33 — step 10h ended: partial
+- **Unit:** 22.1
+- **Status:** done, #797 (77ac90a2), merged at 19:31, 21 checks green, the trees equal: the module `bot-access`, a global guard, `bot_guests` and the authors, `20270103090000`; read by Opus, what it found inside the scope is fixed
+
+### 2026-12-27 19:33 — decision D0: wave 45 done; wave 46 started: 22.2
+- **Usage:** 5-hour 5% (resets 2026-12-27T21:30:00Z) · weekly 84% (resets 2026-12-27T21:00:00Z): row 45, 12 SP, took 7% of the week
+- **For 22.4, from 22.1:** a guest reads the settings whole, a key that was typed into an address or a header included, so the window of sharing says it before the owner invites. **For 22.5:** the export of an account leaves out the bots that a guest may open
+
+### 2026-12-27 19:33 — step 10h started
+- **Unit:** 22.2
+- **Executor:** session · **Worker:** `local_f91eba22-7d7e-458f-be64-0f60d5c333a5` (f6-r46-22-2) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 46
+
+### 2026-12-27 19:41 — decision D2: I-230 joins `0.2.11` (step 10h), in the wave that runs
+- **By the owner, on 2026-12-27:** an admin chooses the player of each intro video, for the web and for a phone apart, of three shapes, with the right one chosen beforehand
+- **Choice:** one issue of 2 SP, in row 46 beside 22.2, since the two share nothing. Step 10h has 32 SP. Its plan is merged at once: it is of the step that the owner told to build without asking
+- **Chosen for the owner to correct:** a computer has the horizontal player until an admin changes it, for a vertical video too; a tablet goes with the computer; a shape between two takes the nearest of the three · **Decided by:** owner (the choice and its release), orchestrator (the rest)
+
+### 2026-12-27 19:43 — step 10h started
+- **Unit:** I-230
+- **Executor:** session · **Worker:** `local_45a9802a-4b9a-413f-9c46-cc247b9bd119` (f6-r46-i-230) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 46, beside 22.2
+
+### 2026-12-27 21:05 — step 10h ended: partial
+- **Unit:** I-230
+- **Status:** done, #800 (4459f013), merged at 20:39, 21 checks green, the trees equal: a choice of player per video for a computer and for a phone, only an admin's own choice is kept; no migration
+
+### 2026-12-27 21:05 — step 10h ended: partial
+- **Unit:** 22.2
+- **Status:** done, #798 (6a65e1fb), merged at 21:04, 21 checks green on the last run (one end-to-end job failed once on the library's specs and passed on its rerun), the trees equal: a key is sealed with the origins it was given for, `20270103100000`; read by Opus, no high finding
+
+### 2026-12-27 21:05 — decision D0: wave 46 done; wave 47 started: 22.3
+- **Usage:** 5-hour 25% (resets 2026-12-27T21:30:00Z) · weekly 87% (resets 2026-12-27T21:00:00Z)
+- **For 22.4, from 22.2:** the window of sharing lists the origins each key is given for, and the owner confirms a new one, since the page now gives a key for every origin of its form, one an editor added included
+
+### 2026-12-27 21:05 — step 10h started
+- **Unit:** 22.3
+- **Executor:** session · **Worker:** `local_935839e0-c257-4705-bfd6-faae304590ab` (f6-r47-22-3) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 47
+
+### 2026-12-27 21:17 — decision D0: the first scheduled runs on `0.2.10` are looked at
+- **The service:** the scheduled runs of 16:00, 20:07 and 21:09 are published, every stage done at its first try, and so is a fourth, of a newer bot, at 21:16. The API logged no warning since 15:30, the runner one: Google News answered 429 to the search of the 21:16 run, which went on without it. The five containers are up for 8 hours and healthy
+- **Alarms:** five: the four of before, and the one of that 429 (since 21:16), with its notice `source.stopped`; to see at the release whether the next run clears it
+- **`0.1.1`:** its run of 19:00 was published at 19:01; Tavily still answers it with status 432, as before; the two other warnings are corrected answers of the model
+- **For the release of `0.2.11`:** production holds no key of a data request (0 rows in `request_secrets`), so an automatic return to `0.2.10` would break none today; count again right before the release. A run at 21:16 joins the hours to keep clear of: read the schedules of every bot first
+
+### 2026-12-27 22:51 — step 10h ended: partial
+- **Unit:** 22.3
+- **Status:** done, #801 (cdbd6476), merged at 22:49, 21 checks green (one end-to-end job failed once on `content-visibility.spec.ts` and passed on its rerun), the trees equal: the module `bot-invitations`, three tables, `20270103110000`; read by Opus, what it found inside the scope is fixed
+- **Open, the owner's:** the privacy policy should name the invitations and the guests before the release; a new version of it is accepted by every user again. The lines are in the log of 22.3, those of 22.5 follow
+
+### 2026-12-27 22:51 — decision D0: wave 47 done; wave 48 started: 22.4, 22.5
+- **Usage:** 5-hour 49% (resets 2026-12-27T21:30:00Z) · weekly 90% (resets 2026-12-27T21:00:00Z)
+
+### 2026-12-27 22:51 — step 10h started
+- **Unit:** 22.4
+- **Executor:** session · **Worker:** `local_3403f023-8bb1-4faa-a5d1-c0395ae1e340` (f6-r48-22-4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 48
+
+### 2026-12-27 22:51 — step 10h started
+- **Unit:** 22.5
+- **Executor:** session · **Worker:** `local_e5a08066-3fb3-4a27-bdb8-9e40ea8727a1` (f6-r48-22-5) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 48
+
+### 2026-12-27 22:51 — decision D2: I-231 joins `0.2.11` (step 10h), in the wave that runs
+- **Why:** the review of 22.3 found that older code finds an account by an email as a pattern; read in the code, it holds, and one of the places moves an account to the person who signs up. Nobody was touched by it: production has 3 users, no two addresses alike in that way, and none that was moved holds such a character (counts, no address read)
+- **Choice:** one issue of 1 SP, in row 48: it shares nothing with 22.4 and 22.5. It goes out with this release, since the release brings more people to the service. Step 10h has 33 SP, `0.2.11` 34 SP · **Decided by:** orchestrator (seamless)
+
+### 2026-12-27 23:19 — decision D3: the new privacy policy goes out with `0.2.11` (I-232)
+- **By the owner, on 2026-12-27:** "Yes, include the updated privacy policy in 0.2.11", told that every user (3 today) accepts it again
+- **Choice:** one issue of 1 SP, I-232, in row 49 beside 22.6: it needs the lines of 22.5, and shares no file with 22.6. Step 10h has 34 SP, `0.2.11` 35 SP · **Decided by:** owner (the policy), orchestrator (its place)
+- **Beside it:** the specification says now that the public page of a bot is its owner's alone, which 22.1 built and the owner asked about
+
+### 2026-12-27 23:19 — decision D0: I-231 is built by the orchestrator, in its own session
+- **Why:** the app refused a session on a turn that the owner did not begin; the issue is small, and 22.4 and 22.5 run for hours. Read by an Opus subagent; #807, merged once its checks pass
+
+### 2026-12-27 23:31 — decision D2: the manager of a bot joins `0.2.11` (I-233)
+- **By the owner, on 2026-12-27:** a level above the editor's, first for the public profile, then "manage channels, tokens, keys", publishing, taking out and the author's name too; sharing, handing over and deleting stay the owner's, who may take back any access; "Add to 0.2.11"
+- **Choice:** one issue of 5 SP, in row 49 beside 22.6 and I-232. Step 10h has 39 SP, `0.2.11` 40 SP. The owner was told that the release then comes about two hours later: 2026-12-28, 07:00 to 12:00 · **Decided by:** owner (the level, its rules, the release), orchestrator (its name, the rules beside, its place)
+
+### 2026-12-27 23:31 — decision D0: a test that failed now and then is put right
+- **What:** `content-visibility.spec.ts` failed in the CI of 22.3 and of I-231: it compared two pages with the numbers that Next.js gives the rows of a payload as they are ready. It compares their contents now; a chore of its own, by the orchestrator, since it held up the merges of this step
+
+### 2026-12-27 23:31 — decision D0: two sessions of row 49 are opened early and wait for "Go:"
+- I-232 `local_3b19f17e-3786-4757-922b-12b44a494cad` (f6-r49-i-232) and I-233 `local_0e5fdbcf-5245-4ac2-912e-48050db49cd8` (f6-r49-i-233), since the app starts a session only on the owner's turn. 22.6, I-232 and I-233 start when 22.4 and 22.5 are merged
+
+### 2026-12-27 23:44 — step 10h ended: partial
+- **Unit:** I-231
+- **Status:** done, #807 (8675ad6e), merged at 23:43, 21 checks green (the end-to-end job of the test above failed once and passed on its rerun), the trees equal: one function finds an account by its exact email, and a lint rule holds it; no migration
+
+### 2026-12-28 01:32 — step 10h ended: partial
+- **Unit:** 22.4
+- **Status:** done, #804 (85754c5e), merged on 2026-12-28 at 00:35, 21 checks green, the trees equal: the sharing window, the bots shared with a user, each page by its reader's access; two reads of the API (`standing`, `shared-bots`), no migration; an Opus review found no leak
+
+### 2026-12-28 01:32 — step 10h ended: partial
+- **Unit:** 22.5
+- **Status:** done, #805 (d562d054), merged at 01:30, 21 checks green, the trees equal: the limit of guests by plan (Free 1), an access that rests under a smaller limit, the notices, the export, the erasure, the admin's cards; migration `20270103120000`
+- **Found by the orchestrator between the two:** `GET /shared-bots` still lists a bot whose access rests; 22.6 puts it right, by its "Go:"
+
+### 2026-12-28 01:32 — decision D0: wave 48 done; wave 49 started: 22.6, I-232, I-233
+- **Also:** #810 is merged (fe3d17ed, 00:04), so `content-visibility.spec.ts` fails by chance no more
+- **Units:** 22.6 (5 SP), I-232 (1 SP), I-233 (5 SP), side by side; the policy's lines of the handover and the manager are checked against the merged code by the orchestrator before the cut
+- **Gate:** 5-hour 22% (reset 04:30), week 7%; the wave needs about 24% and 3.5%: all three fit
+
+### 2026-12-28 01:32 — step 10h started
+- **Unit:** 22.6
+- **Executor:** session · **Worker:** `local_42cad033-7e1a-4dda-b6fa-db294f5085e8` (f6-r49-22-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 49
+
+### 2026-12-28 01:32 — step 10h started
+- **Unit:** I-232
+- **Executor:** session · **Worker:** `local_3b19f17e-3786-4757-922b-12b44a494cad` (f6-r49-i-232) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 49
+
+### 2026-12-28 01:32 — step 10h started
+- **Unit:** I-233
+- **Executor:** session · **Worker:** `local_0e5fdbcf-5245-4ac2-912e-48050db49cd8` (f6-r49-i-233) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 49

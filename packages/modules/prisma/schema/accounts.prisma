@@ -33,10 +33,22 @@ model User {
   createdAt           DateTime             @map("created_at") @db.Timestamptz(3)
   sessions            Session[]
   bots                Bot[]
+  botGuests           BotGuest[]           @relation("BotGuestUser")
+  botGuestsGiven      BotGuest[]           @relation("BotGuestGranter")
+  invitationsSent     BotInvitation[]      @relation("BotInvitationInviter")
+  invitationsRefused  BotInvitationRefusal[] @relation("InvitationRefuser")
+  refusedByOthers     BotInvitationRefusal[] @relation("InvitationRefused")
+  invitationSends     BotInvitationSend[]  @relation("InvitationSender")
+  handedOver          BotHandover[]        @relation("HandoverFrom")
+  handedToUser        BotHandover[]        @relation("HandoverTo")
+  botVersionsAuthored BotVersion[]         @relation("BotVersionAuthor")
+  runsStarted         Run[]                @relation("RunStartedBy")
   apiKeys             UserApiKey[]
   telegramChat        TelegramChat?
   userTelegramBots    UserTelegramBot[]
   channelConnections  ChannelConnection[]
+  channelConnectionsBy ChannelConnection[] @relation("ChannelConnectionBy")
+  botGifts            BotGift[]
   testResidence       TestResidenceAnswer?
   testWait            TestWait?
   topicJudgements     TestTopicJudgement[]
@@ -46,7 +58,7 @@ model User {
   setupMarks          SetupMark[]
   setupReminders      SetupReminder[]
   telegramLinkCode    TelegramLinkCode?
-  runs                Run[]
+  runs                Run[]                @relation("RunUser")
   limitOverride       UserLimitOverride?
   /// The deletion the user asked for, while it waits for its erasure (task 12.18)
   deletion            AccountDeletion?

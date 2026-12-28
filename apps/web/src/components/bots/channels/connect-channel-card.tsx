@@ -1,6 +1,6 @@
 'use client'
 
-import type { Bot } from '@quaerentor/contracts'
+import type { Bot, UserTelegramBot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useCallback, useState } from 'react'
 import { PendingLabel } from '@/components/account/pending-label'
@@ -20,10 +20,13 @@ import { TelegramBotStep } from './telegram-bot-step'
  */
 export function ConnectChannelCard({
   bot,
-  onChanged
+  onChanged,
+  used = []
 }: {
   bot: Bot
   onChanged: (bot: Bot) => void
+  /** The owner's Telegram bots that the bot uses: a manager may connect a channel with one of them besides their own (task I-233). */
+  used?: readonly UserTelegramBot[]
 }): JSX.Element | null {
   const t = useTranslations('Bots.channels.connect')
   const [api] = useState(() => createApiClient())
@@ -46,8 +49,8 @@ export function ConnectChannelCard({
 
   const { state } = telegram
   if (state?.manager === undefined) return null
-  const selected =
-    state.bots.find((one) => one.id === (chosen ?? telegram.made))?.id ?? state.bots[state.bots.length - 1]?.id
+  const all = [...state.bots, ...used]
+  const selected = all.find((one) => one.id === (chosen ?? telegram.made))?.id ?? all[all.length - 1]?.id
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
       {state.joined ? (
@@ -58,11 +61,12 @@ export function ConnectChannelCard({
             suggestedName={bot.name}
             selected={selected}
             onSelect={setChosen}
+            used={used}
           />
           {selected !== undefined && (
             <LinkChannelStep
               bot={bot}
-              telegramBots={state.bots}
+              telegramBots={all}
               selected={selected}
               onConnected={connected}
               onChanged={onChanged}

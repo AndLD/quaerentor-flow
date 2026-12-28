@@ -97,6 +97,7 @@ describe('the job that moves the stored secrets to a new key pair', () => {
         botId: BOT,
         name,
         ...keep(cipher, `header-${header}-wxyz`, requestSecretPlace(BOT, name)),
+        origins: null,
         at
       })
     }

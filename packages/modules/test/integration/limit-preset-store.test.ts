@@ -10,7 +10,9 @@ const NONE = {
   runsPer24Hours: null,
   fixedItemsPerBot: null,
   retentionDays: null,
-  dataRequestTestsPerDay: null
+  dataRequestTestsPerDay: null,
+  sentenceLength: null,
+  guestsPerBot: null
 }
 const preset = (n: number, name: string, limits: Partial<StoredPreset['limits']> = { bots: 3 }): StoredPreset => ({
   id: `00000000-0000-4000-8000-00000000010${String(n)}`,
@@ -63,6 +65,36 @@ describe('the store of the presets of limits', () => {
 
     await expect(failing.create(preset(5, 'Gamma'))).rejects.toBe(broken)
     await expect(failing.update(preset(5, 'Gamma'))).rejects.toBe(broken)
+  })
+
+  it('keeps the sentence length of a preset, and reads a preset that was saved before it existed as naming none', async () => {
+    expect(await store.create(preset(6, 'Long', { sentenceLength: 4000 }))).toBe(true)
+    expect((await store.find(preset(6, '').id))?.limits.sentenceLength).toBe(4000)
+
+    await database.limitPreset.create({
+      data: {
+        id: preset(7, '').id,
+        name: 'Before',
+        limits: {
+          bots: 5,
+          topicsPerBot: null,
+          runsPer24Hours: null,
+          fixedItemsPerBot: null,
+          retentionDays: null,
+          dataRequestTestsPerDay: 7
+        },
+        updatedAt: at
+      }
+    })
+    expect((await store.find(preset(7, '').id))?.limits).toEqual({ ...NONE, bots: 5, dataRequestTestsPerDay: 7 })
+    // One that holds a value that no sentence length can be is read as naming none
+    await database.limitPreset.update({
+      where: { id: preset(7, '').id },
+      data: { limits: { ...NONE, bots: 5, sentenceLength: 'unlimited' } }
+    })
+    expect((await store.find(preset(7, '').id))?.limits.sentenceLength).toBeNull()
+    await store.delete(preset(6, '').id)
+    await store.delete(preset(7, '').id)
   })
 
   it('deletes a preset once, and no user holds a reference to it', async () => {

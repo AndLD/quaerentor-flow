@@ -2,6 +2,7 @@ import { CONTENT_KEY, LEGAL_DOCUMENT } from '@quaerentor/contracts'
 import botsLibrary from '@/content/docs/bots-library.fr.json'
 import channels from '@/content/docs/channels.fr.json'
 import criteria from '@/content/docs/criteria.fr.json'
+import sharing from '@/content/docs/sharing.fr.json'
 import setUp from '@/content/docs/set-up-a-bot.fr.json'
 import template from '@/content/docs/template.fr.json'
 import cookies from '@/content/legal/cookies.fr.json'
@@ -19,6 +20,7 @@ export const FRENCH_CONTENT: LanguageContent = {
     criteria,
     template,
     channels,
+    sharing,
     'bots-library': botsLibrary
   },
   legal: {

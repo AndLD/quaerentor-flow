@@ -137,7 +137,9 @@ describe('the users of the admin area', () => {
           runsPer24Hours: null,
           fixedItemsPerBot: null,
           retentionDays: null,
-          dataRequestTestsPerDay: null
+          dataRequestTestsPerDay: null,
+          sentenceLength: null,
+          guestsPerBot: null
         }
       }
     })
@@ -265,7 +267,9 @@ describe('the users of the admin area', () => {
       runsPer24Hours: null,
       fixedItemsPerBot: null,
       retentionDays: null,
-      dataRequestTestsPerDay: null
+      dataRequestTestsPerDay: null,
+      sentenceLength: null,
+      guestsPerBot: null
     }
 
     const raised = await admin.setLimits(idOf(1), { ...none, bots: 5, runsPer24Hours: 50 })
@@ -284,7 +288,9 @@ describe('the users of the admin area', () => {
       runsPer24Hours: null,
       fixedItemsPerBot: null,
       retentionDays: null,
-      dataRequestTestsPerDay: null
+      dataRequestTestsPerDay: null,
+      sentenceLength: null,
+      guestsPerBot: null
     }
 
     expect(limitOverrideSchema.safeParse({ ...none, bots: 1_000_000 }).success).toBe(true)
@@ -306,7 +312,9 @@ describe('the controller of the users of the admin area', () => {
       runsPer24Hours: null,
       fixedItemsPerBot: null,
       retentionDays: null,
-      dataRequestTestsPerDay: null
+      dataRequestTestsPerDay: null,
+      sentenceLength: null,
+      guestsPerBot: null
     }
 
     expect((await controller.search({})).users).toHaveLength(3)
@@ -369,6 +377,8 @@ describe('the presets of limits', () => {
       fixedItemsPerBot: null,
       retentionDays: null,
       dataRequestTestsPerDay: null,
+      sentenceLength: null,
+      guestsPerBot: null,
       ...limits
     }
   })
@@ -420,6 +430,26 @@ describe('the presets of limits', () => {
     // A later change of the preset changes no user
     await presets.update(preset.value.id, save('Pilot', { bots: 50 }))
     expect((await admin.detail(idOf(1)))?.limits.override.bots).toBe(3)
+  })
+
+  it('carry the longest sentence like any other limit: copied, raised and never lowering the plan’s 500', async () => {
+    const { admin, presets } = setUp()
+    const long = await presets.create(save('Long', { sentenceLength: 3000 }))
+    const short = await presets.create(save('Short', { sentenceLength: 100 }))
+    if (!long.ok || !short.ok) throw new Error('the presets are kept')
+
+    const applied = await admin.applyPreset(idOf(1), long.value.limits)
+    expect(applied.ok && applied.value.override.sentenceLength).toBe(3000)
+    expect(applied.ok && applied.value.usage.limits.sentenceLength).toBe(3000)
+    // A preset that names another limit leaves it as it was
+    const other = await presets.create(save('Bots', { bots: 2 }))
+    if (!other.ok) throw new Error('the preset is kept')
+    expect((await admin.applyPreset(idOf(1), other.value.limits)).ok).toBe(true)
+    expect((await admin.detail(idOf(1)))?.limits.override.sentenceLength).toBe(3000)
+
+    const lowered = await admin.applyPreset(idOf(1), short.value.limits)
+    expect(lowered.ok && lowered.value.override.sentenceLength).toBe(100)
+    expect(lowered.ok && lowered.value.usage.limits.sentenceLength).toBe(500)
   })
 
   it('never lower what the plan gives, and are refused for a user who is not there', async () => {

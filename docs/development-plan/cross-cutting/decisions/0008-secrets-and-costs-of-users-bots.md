@@ -133,6 +133,10 @@ the same `SecretCipher` is the fallback, with its algorithm id unchanged (the fo
 | The nightly backup of the store (record 0003) | `age` (1.4.0 on the server, pinned by SHA-256) to the owner's public key `age1pq1…`: ML-KEM-768 + X25519, the file in ChaCha20-Poly1305 | hybrid (an older `age1…` key would not be) | when `age` changes its recipient types |
 | Outside services (Telegram, Neon, Tavily, Gemini, SES) | their TLS | theirs | – |
 
+### Amendment: a key of a data request is bound to its origins (task [22.2](../../phases/phase-22-shared-bots/22.2.md))
+
+A secret of a bot's data requests seals, beside its value, the **origins** it was given for (the scheme, host and port of each request that the owner gave it to), as one text in its record, so that they cannot be changed apart from the value. The runner, which alone opens a record, sends the key only to those origins, whatever version of the settings the run has, and a request that names another leaves its item out. The `origins` column of `request_secrets` is a copy for the API, which cannot open a record, to tell a page which requests a key no longer holds for; a run never goes by it. Only the owner gives a key (22.1's rule), so an editor who changes an address gets no key to it. A record kept before has no origins: the runner binds it once, when it starts, to the newest settings of its bot.
+
 ## Consequences
 
 - **Easier:** a leak of the store or of the API's environment opens no token or key; the service pays for no user's usage; the format carries

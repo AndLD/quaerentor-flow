@@ -34,7 +34,10 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **excluding group** | `ExcludedGroup` | – | a named group of words of the search criteria; the selection drops a candidate about them even when it matches a topic, and so does the subject of a filled fixed item |
 | **fixed item** | `FixedItemSettings`, `FilledFixedItem` | – | a line of a topic filled only by its own kind of data (a data request, or a search of its own), never by a taken item; it belongs to its bot |
 | **handover** | – | handing a bot over | the change of a bot's owner, offered by the owner and accepted by the other user; no token or key goes with it |
-| **guest** | `BotGuest` | – | a user to whom the owner of a bot gave access to it, as a viewer, who sees it, or as an editor, who changes what it posts |
+| **guest** | `BotGuest` | – | a user to whom the owner of a bot gave access to it, as a viewer, who sees it, as an editor, who changes what it posts, or as a manager, who does all that the owner does but share the bot, hand it over and delete it |
+| **manager** | `BOT_ACCESS.Manager` | – | a guest of a bot whose level is above an editor's: they connect its channels, give its tokens and keys and publish it under the owner's name, and what they give stays with the bot; the owner is told of each |
+| **gift** | `BotGift` | – | what a guest gave to a bot that stays with it when the guest's access ends (a channel's token, a key of the bot's own, a secret of a data request), kept with who gave it, which the owner sees |
+| **resting access** | `restsSince` | – | a guest's access that does not hold while the owner has more guests than their plan allows: the oldest keep theirs, and it comes back with room |
 | **incident** | `Incident` | – | a problem the service detects by itself (a server error, a failed run, stage or job, a bot that finds nothing), with a severity by rules |
 | **invitation** | `BotInvitation` | – | an owner's offer of access to a bot, sent to an email, which the person accepts or declines |
 | **item** | `Item` | – | one thing a search run found and took: a piece of news, a price, a ticket, whatever the bot gathers; the pages call it "item" in English and «знахідка» (what the bot found) in Ukrainian |
@@ -44,6 +47,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **legal page** | `LegalDocument` | – | the terms of use, the privacy policy, the cookie notice or the refund policy, each with versions a user accepts |
 | **library of sources** | `SourceLibrary` | library | the shared catalog of sources and outlets of the whole service, each with its tags, from which bots take their sources |
 | **limit** | `Limit` | – | a count a plan allows a user (bots, topics, runs, fixed items, retention), which an admin may raise for one user |
+| **longest sentence** | `sentenceLength` | – | the most characters of the text that a bot is set up from, a limit of the plan that an admin may raise for one user; 500 on every plan to begin with, at most 4000, and the one limit that is never unlimited |
 | **look-back limit** | `lookBackLimit` | – | the longest time window a search run may have; 24 hours by default |
 | **maintenance** | `Maintenance` | maintenance mode | a time when the website shows the maintenance page, scheduled and announced or started at once; admins pass through |
 | **multi-factor sign-in** | `mfa` | – | a second step of signing in; an option of every user and required of every admin |

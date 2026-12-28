@@ -108,7 +108,7 @@ the whole account, keys of a bot, or both.
   a provider's terms forbid getting around the limits of its API ([record 0013](../development-plan/cross-cutting/decisions/0013-the-test-mode.md)).
 - **Kept as the account's keys are** ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md)):
   checked when saved, encrypted, opened by the runners alone, shown by a masked hint, moved by the rotation of the key pair, and erased with the bot
-  (when it is deleted) and with the account. Only the bot's user sets or reads them; a guest of the bot cannot. A key is no part of the bot's
+  (when it is deleted) and with the account. Only the bot's user sets or reads them: **a guest cannot set them, and no one reads a key that was saved**; the exception is a **manager** of the bot, whom its owner gave the level above an editor's ([sharing a bot](./bots.md#sharing-a-bot)), who gives, replaces and removes the bot's own keys as the owner does, sees the same masked hint, and is told only that the bot uses a key of the owner's account when it has none of its own, with no hint of that key. What a manager gave stays with the bot when their access ends, and the owner is told at once and sees who gave it. A key is no part of the bot's
   configuration, of its export, of a copy of the bot or of a bot [handed over](./bots.md#handing-a-bot-over), or of its public view in the bots
   library, and no answer of the API or line of a log holds one.
 
@@ -172,8 +172,9 @@ browser or an account whose time zone is of those countries gets no test run eit
 - During the 30 days the user can still sign in, and then has one page: the day the data is erased, the export, and the way to **keep the account**. Keeping
   it makes the account work again; its bots stay paused, and the user resumes them. During the 30 days an admin may erase the data at once or cancel the
   deletion.
-- The guests of a deleted account's bots lose their access at once, and have it again if the account is kept. A guest who deletes their account leaves the
-  bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners.
+- The guests of a deleted account's bots, or of a blocked account's, lose their access at once, see the bot as not available with no reason given, and have it again if the account is kept or unblocked. A guest who deletes their account leaves the
+  bots [shared with them](./bots.md#sharing-a-bot), which stay with their owners; what they saved there stays, with no author (the history says "a former guest"). The invitations that wait for the address of an erased account lose the address at once, and live on to their end with no one able to accept them.
+- **The export names the sharing, and holds nothing of another's bot:** the guests of the user's own bots (a name, or an address masked, the access, since when, whether it rests), the bots other users share with them (the bot's id and name, the access), and how many versions and runs they made on bots of others. The settings, runs and posts of a bot that is not theirs are not in it, and neither are the invitations, which hold the address of someone who may have no account.
 - The user's Telegram bots and channels stay theirs: the service deletes its records and tokens of them, and says before the deletion that a bot
   can be deleted in BotFather.
 - What is erased: the account, its bots with their versions, tokens and keys (a bot's own keys too), the records of the user's Telegram bots, their runs, items, posts and deliveries, the data requests' tests, and the

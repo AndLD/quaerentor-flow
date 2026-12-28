@@ -1,4 +1,4 @@
-import type { QueueDefinition } from '@quaerentor/kernel/terms'
+import { type QueueDefinition, SENTENCE_LENGTH } from '@quaerentor/kernel/terms'
 import { z } from 'zod'
 import { TOPIC_REFUSAL_KIND } from '../test-mode/test-mode.js'
 import {
@@ -12,8 +12,11 @@ import { offeredLanguageSchema } from './languages.js'
 // A bot set up from one sentence of its user (task 21.9): the model turns the sentence into a proposal that the user sees and changes before
 // the bot is made. The sentence is data: the answer is read by these schemas alone and can set nothing but their fields.
 
-/** The shortest and the longest sentence that is taken. */
-export const IDEA_SENTENCE = { min: 3, max: 500 } as const
+/**
+ * The shortest sentence that is taken, and the longest that the contract holds for anyone. How long a sentence a user may send is a limit of their
+ * plan (`sentenceLength`, I-227), checked by the API against the user's own limit.
+ */
+export const IDEA_SENTENCE = { min: SENTENCE_LENGTH.min, max: SENTENCE_LENGTH.max } as const
 
 /** The longest name of a bot or of a topic, and the longest description, that a proposal holds. */
 export const IDEA_NAME_MAX = 100

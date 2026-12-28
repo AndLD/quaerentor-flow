@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { API_PREFIX } from '../prefix.js'
+import { playerShapeSchema } from './intro-video-player.js'
 import { SITE_LANGUAGES } from './languages.js'
 
 // The intro videos of the landing page (I-166): an admin uploads a video for each language of the website, and one video may serve several
@@ -93,6 +94,24 @@ const subtitlesSchema = z.partialRecord(languageSchema, z.string().regex(SITE_SU
 
 const secondsSchema = z.number().int().min(1).max(LONGEST_INTRO_VIDEO_SECONDS)
 
+/** The least and the most pixels a side of a video may have in the shape that is kept: the admin's browser reads them, and no real video is outside. */
+export const SHORTEST_VIDEO_SIDE = 16
+export const LONGEST_VIDEO_SIDE = 8192
+
+const sideSchema = z.number().int().min(SHORTEST_VIDEO_SIDE).max(LONGEST_VIDEO_SIDE)
+
+/**
+ * The shape of a video (I-229): its width and height in pixels, as the admin's browser read them, which the landing page needs in its first HTML so that
+ * the player has the video's shape before anything loads. None for a video that was kept before, whose shape the service tells from its poster, and for
+ * a document that has no shape: the figure is 16:9 then.
+ */
+export const videoShapeSchema = z.strictObject({ width: sideSchema, height: sideSchema })
+
+const shapeSchema = videoShapeSchema.nullable().default(null)
+
+/** The player that an admin chose for a computer and a tablet, or for a phone (I-230); none where they chose none: the one chosen beforehand is worked out each time. */
+const chosenPlayerSchema = playerShapeSchema.nullable().default(null)
+
 const languagesSchema = z
   .array(languageSchema)
   .max(SITE_LANGUAGES.length)
@@ -103,6 +122,9 @@ export const introVideoDraftSchema = z.strictObject({
   name: videoNameSchema,
   video: z.string().regex(SITE_VIDEO_KEY),
   seconds: secondsSchema,
+  shape: shapeSchema,
+  computerPlayer: chosenPlayerSchema,
+  phonePlayer: chosenPlayerSchema,
   poster: z.string().regex(SITE_POSTER_KEY),
   subtitles: subtitlesSchema
 })
@@ -140,6 +162,11 @@ export const publicIntroVideoSchema = z.strictObject({
   languages: languagesSchema,
   type: z.enum(INTRO_VIDEO_TYPE),
   video: z.string().regex(SITE_VIDEO_KEY),
+  /** The shape of the video, or none where it cannot be told; a website that is older than this field has none, which is why it is not required. */
+  shape: shapeSchema,
+  /** What an admin chose for the player on a computer and on a phone, none where they chose none (see `playersOf`); a website older than these fields has none. */
+  computerPlayer: chosenPlayerSchema,
+  phonePlayer: chosenPlayerSchema,
   poster: z.string().regex(SITE_POSTER_KEY),
   subtitles: subtitlesSchema
 })
@@ -164,6 +191,7 @@ export const siteVideoFileSchema = z.strictObject({ key: z.string(), bytes: z.nu
 
 export const siteVideoFileNameParamSchema = z.string().regex(SITE_VIDEO_FILE_NAME)
 
+export type VideoShape = z.infer<typeof videoShapeSchema>
 export type IntroVideo = z.infer<typeof introVideoSchema>
 export type IntroVideoDraft = z.infer<typeof introVideoDraftSchema>
 export type SaveIntroVideo = z.infer<typeof saveIntroVideoSchema>

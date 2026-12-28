@@ -82,6 +82,7 @@ function counting(
         rows.filter(({ sources }) => JSON.stringify(sources).includes('"private":true')).map(({ sources }) => sources)
       )
     },
+    guestIds: () => Promise.resolve(new Set()),
     runsThere: () => Promise.resolve(new Set())
   }
   return { store, configurationReads: () => configurationReads, sourceReads: () => sourceReads }

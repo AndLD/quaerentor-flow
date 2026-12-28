@@ -2,8 +2,17 @@
 
 import { PlayIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { type JSX, useState } from 'react'
+import { type CSSProperties, type JSX, useState } from 'react'
 import type { LandingVideo } from '@/lib/site/intro-video'
+
+/**
+ * What the figure has (I-229, I-230): the shape of the player for a phone below the breakpoint `sm` and for a computer from it, both in the first HTML as
+ * custom properties, so that the page does not move when the poster comes, when the video starts, or at the width where one takes the place of the other.
+ * The player is at most as wide as the page (and 42rem on a computer), and at most as tall as the screen shows beneath the page's header, so that it is
+ * whole with its controls; it is in the middle, and the video is whole in it, on black.
+ */
+const FIGURE_CLASSES =
+  'relative mx-auto overflow-hidden rounded-lg border bg-black [aspect-ratio:var(--player-phone)] w-[min(100%,calc((100svh-8rem)*var(--player-phone)))] sm:[aspect-ratio:var(--player-computer)] sm:w-[min(100%,42rem,calc((100svh-8rem)*var(--player-computer)))]'
 
 /**
  * The figure with the intro video (I-166): its poster and a button to play, and nothing of the video is asked for before the press. After it the
@@ -15,7 +24,8 @@ export function IntroPlayer({ video }: { video: LandingVideo }): JSX.Element {
   return (
     <figure
       data-testid="intro-video"
-      className="relative mx-auto aspect-video w-full max-w-2xl overflow-hidden rounded-lg border bg-black"
+      className={FIGURE_CLASSES}
+      style={{ '--player-phone': video.ratios.phone, '--player-computer': video.ratios.computer } as CSSProperties}
     >
       {playing ? (
         <video
