@@ -536,7 +536,7 @@ describe('the parts of the readers page, one by one', () => {
     stubApi({
       [`DELETE /api/admin/readers/links/${LINK}`]: () => json({ cancelled: true }),
       'POST /api/admin/readers/links': () => json(shown, 201),
-      'GET /api/admin/readers/links': () => refusal('internal_error', 500)
+      'GET /api/admin/readers/links': () => refusal('internal', 500)
     })
     panel({ links: [link(), link({ id: OTHER, botId: null, botName: null, madeBy: null })] })
     expect(screen.getAllByText('The service').length).toBeGreaterThan(0)
