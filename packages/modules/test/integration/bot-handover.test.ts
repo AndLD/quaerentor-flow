@@ -302,7 +302,7 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       // The bot is full of guests by the plan, and the offer was made all the same; one offer waits, the later one took the place of the first
       expect(await database.botInvitation.count({ where: { botId: BOT } })).toBe(1)
       expect(queued).toHaveLength(2)
-      expect(queued[0]).toEqual(queued[0] && { invitationId: expect.any(String), email: false })
+      expect(queued[0]).toEqual({ invitationId: (queued[0] as { invitationId: string }).invitationId, email: false })
     })
 
     it('refuses the owner’s own address, and counts among the invitations of the day', async () => {

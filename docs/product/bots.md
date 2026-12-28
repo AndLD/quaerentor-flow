@@ -164,9 +164,10 @@ The owner may **hand a bot over** to another user, who then owns it.
   without, its **link to copy** where the service sends no email, its 14 days, and the owner may take it back at any time. The person accepts or declines in
   the cabinet, and the owner is never told whether an email has an account. One offer waits for a bot at a time: a new one takes the place of the one before,
   to whatever address, and it takes no room of the guests (the limit of guests counts people, and the offer is not one).
-- It can be accepted only when the bot fits the new owner's plan (the number of bots, the topics, the fixed items); they are told what does not, and the offer
-  waits. It is not accepted while a run of the bot works, nor while a resend of its posts does (a take-down or an admin's clearing that is under way is not seen: the post it has not yet taken down stays in the channel, which the new owner cannot take down until they give their own token). The retention period is cut to what the new
-  plan allows, at each read, and the settings keep what the former owner set.
+- The bot has to fit the new owner's plan (the number of bots, the topics, the fixed items): they are told what does not, and the offer stays. A run of the bot
+  that is at work, or a resend of its posts, holds the handover back as well. A take-down or an admin's clearing that is under way is not seen by it: the posts it
+  has not taken down yet stay in the channel, and the new owner cannot take them down until they give their own token. The retention period is cut to what the
+  new plan allows, at each read, and the settings keep what the former owner set.
 - **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources (a private source that the former
   owner added is copied into the new owner's, so that it stays when the former owner's account is erased), its runs, posts and
   statistics, the posts that wait for review (the new owner decides them), and its guests (those over the new plan's number rest until it allows them). It

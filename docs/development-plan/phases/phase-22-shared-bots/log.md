@@ -20,3 +20,8 @@ Append-only log of what concerns the whole phase (decisions before the start, pa
 - **Branch:** `docs/flow-6-row-of-22.2`
 - **Decisions / deviations from the plan:** 22.2 needs the editor and the rule of access of 22.1, so it no longer runs beside it; 22.3 needs I-228 and 22.5 needs I-227, as their issues say.
 - **Next step:** 22.1 in flow 6, step 10h, at the owner's word.
+
+### 2026-12-28 — the phase is done
+- **Branch:** `feature/22.6-bot-handover` (the last task), pull request #811.
+- **Decisions / deviations from the plan:** a handover is an invitation whose access is the bot itself (no table of its own), and a bot that is handed over is paused with the reason `handover`, leaves the bots library and loses its draft, which the product text names. The refusal "while a take-down or a clearing works" is not made (nothing says one works); the texts say "a run or a resend". Each exit criterion with the test that shows it is in [the log of 22.6](./22.6.log.md#the-exit-criteria-of-phase-22-by-the-test-that-shows-each); the one that no test shows end to end is a handed bot run to a channel with the new owner's token.
+- **Next step:** none; `0.2.11` is cut by step 10i of flow 6.
