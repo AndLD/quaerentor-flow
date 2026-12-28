@@ -5,7 +5,7 @@ import {
   type BotGuestRepository,
   type BotStanding
 } from '../../../src/bots/application/bot-guests.js'
-import { CHANNEL_SCOPE, channelsChanged } from '../../../src/bots/domain/bot-version.js'
+import { channelsChanged } from '../../../src/bots/domain/bot-version.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 
 const BOT = '00000000-0000-4000-8000-0000000000b1'
@@ -53,6 +53,7 @@ describe('the one rule of access to a bot (task 22.1)', () => {
 })
 
 describe('the channels of a bot, which only its owner changes', () => {
+  const digestOnly = ({ network }: { network: string }): boolean => network === 'telegram-digest'
   const [destination] = ownerConfiguration.destinations
   if (destination === undefined) throw new Error('The owner configuration has a channel')
   const stored = { destinations: [destination] }
@@ -77,16 +78,16 @@ describe('the channels of a bot, which only its owner changes', () => {
     const digest = { ...destination, id: 'digest', network: 'telegram-digest', channel: 'digest' }
     const withDigest = { destinations: [destination, digest] }
 
-    expect(channelsChanged(stored, { destinations: [] }, CHANNEL_SCOPE.Digest)).toBe(false)
-    expect(
-      channelsChanged(stored, { destinations: [{ ...destination, channel: '@elsewhere' }] }, CHANNEL_SCOPE.Digest)
-    ).toBe(false)
-    expect(channelsChanged(stored, withDigest, CHANNEL_SCOPE.Digest)).toBe(true)
-    expect(channelsChanged(withDigest, stored, CHANNEL_SCOPE.Digest)).toBe(true)
-    expect(
-      channelsChanged(withDigest, { destinations: [destination, { ...digest, mode: 'off' }] }, CHANNEL_SCOPE.Digest)
-    ).toBe(true)
-    expect(channelsChanged(withDigest, withDigest, CHANNEL_SCOPE.Digest)).toBe(false)
+    expect(channelsChanged(stored, { destinations: [] }, digestOnly)).toBe(false)
+    expect(channelsChanged(stored, { destinations: [{ ...destination, channel: '@elsewhere' }] }, digestOnly)).toBe(
+      false
+    )
+    expect(channelsChanged(stored, withDigest, digestOnly)).toBe(true)
+    expect(channelsChanged(withDigest, stored, digestOnly)).toBe(true)
+    expect(channelsChanged(withDigest, { destinations: [destination, { ...digest, mode: 'off' }] }, digestOnly)).toBe(
+      true
+    )
+    expect(channelsChanged(withDigest, withDigest, digestOnly)).toBe(false)
   })
 })
 

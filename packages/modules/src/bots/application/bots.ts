@@ -13,17 +13,11 @@ import {
   type VersionAuthor
 } from '@quaerentor/contracts'
 import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
-import { BOT_LANGUAGE, type BotLanguage, isOfferedLanguage, type Limit } from '@quaerentor/contracts'
+import { BOT_LANGUAGE, type BotLanguage, isOfferedLanguage, type Limit, NETWORK } from '@quaerentor/contracts'
 import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
 import { actorOf, BOT_ACCESS, type BotActing } from '../../bot-access/index.js'
-import {
-  CHANNEL_SCOPE,
-  channelsChanged,
-  FIRST_VERSION,
-  type OwnerDefaults,
-  withOwnerDefaults
-} from '../domain/bot-version.js'
+import { channelsChanged, FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
 import type { UsesChange } from '../../bot-versions/index.js'
 import type { BotRetention } from './bot-retention.js'
 import type { BotRepository } from './bot-repository.js'
@@ -257,7 +251,7 @@ export class Bots {
       channelsChanged(
         current.configuration,
         request.configuration,
-        access === BOT_ACCESS.Manager ? CHANNEL_SCOPE.Digest : CHANNEL_SCOPE.All
+        access === BOT_ACCESS.Manager ? ({ network }) => network === NETWORK.Digest : undefined
       )
     ) {
       return failed(BOT_FAILURE.ChannelsOwnerOnly)
