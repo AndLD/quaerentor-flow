@@ -170,7 +170,13 @@ describe('the notice of a post that waits, in the private chat', () => {
       useFactory: (...args: unknown[]) => unknown
     }[]
     const factory = providers.find(({ provide }) => provide === TELL_IN_CHAT)?.useFactory
-    const settings = { apiUrl: 'http://localhost:9', token: 't', polls: false, siteUrl: 'https://flow.example', contact: '' }
+    const settings = {
+      apiUrl: 'http://localhost:9',
+      token: 't',
+      polls: false,
+      siteUrl: 'https://flow.example',
+      contact: ''
+    }
     const clock = { now: (): Date => new Date('2026-12-22T12:00:00Z') }
     const user = { language: 'uk', timeZone: 'UTC' }
     const database = {

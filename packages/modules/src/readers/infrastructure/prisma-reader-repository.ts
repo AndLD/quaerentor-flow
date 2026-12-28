@@ -83,7 +83,11 @@ async function readerOf(client: Client, row: ReaderRow): Promise<Reader> {
   }
 }
 
-const labelsOf = ({ nickname, name, phoneLanguage }: Person) => ({
+const labelsOf = ({
+  nickname,
+  name,
+  phoneLanguage
+}: Person): { nickname: string | null; name: string; phoneLanguage: string | null } => ({
   nickname: nickname ?? null,
   name,
   phoneLanguage: phoneLanguage ?? null

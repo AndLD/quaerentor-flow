@@ -80,8 +80,7 @@ const TEXTS: Readonly<Record<ReaderLanguage, Texts>> = {
     stopped: 'Gotowe. Nic więcej nie zostanie tu wysłane.',
     removed: 'Posty nie są tu już wysyłane. Aby znów je dostawać, napisz na {contact}',
     contact: 'Aby cokolwiek zmienić, napisz na {contact}',
-    removedElsewhere:
-      'Posty nie są tu już wysyłane. Aby znów je dostawać, napisz do osoby, która wysłała Ci link.',
+    removedElsewhere: 'Posty nie są tu już wysyłane. Aby znów je dostawać, napisz do osoby, która wysłała Ci link.',
     contactElsewhere: 'Aby cokolwiek zmienić, napisz do osoby, która wysłała Ci link.',
     policy: 'Polityka prywatności:'
   }

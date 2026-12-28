@@ -1,5 +1,10 @@
 import { type Clock, failed, type Result, type SecretPlace, succeeded } from '@quaerentor/kernel'
-import { digestOfInvitation, isInvitationCode, newInvitationCode, telegramAddressOf } from '../domain/invitation-code.js'
+import {
+  digestOfInvitation,
+  isInvitationCode,
+  newInvitationCode,
+  telegramAddressOf
+} from '../domain/invitation-code.js'
 import type { ReaderLanguage } from '../domain/reader-language.js'
 import type { ReaderRepository, StoredLink } from './reader-repository.js'
 
