@@ -39,7 +39,9 @@ export async function hasKeyOf(provider: ApiKeyProvider, botId?: string): Promis
   // For a bot, the answer is the bot's own: its keys, and the providers whose key its owner's account has, which is the owner's and not the reader's (task I-233)
   if (botId !== undefined) {
     const list = await readBotKeyList(botId)
-    return list.serviceKeys || list.accountProviders.includes(provider) || list.keys.some((key) => key.provider === provider)
+    return (
+      list.serviceKeys || list.accountProviders.includes(provider) || list.keys.some((key) => key.provider === provider)
+    )
   }
   const { keys, serviceKeys } = await readKeyList()
   // A user on the service's keys is reminded of no key: the service's serve every provider

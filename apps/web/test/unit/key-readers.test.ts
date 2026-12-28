@@ -8,7 +8,12 @@ const mockBotKeys = jest.fn<Promise<{ provider: string }[]>, [string]>()
 jest.mock('../../src/lib/keys/read-keys', () => ({
   readKeys: () => mockKeys(),
   readKeyList: async () => ({ keys: await mockKeys(), serviceKeys: onServiceKeys.value }),
-  readBotKeys: (botId: string) => mockBotKeys(botId)
+  readBotKeys: (botId: string) => mockBotKeys(botId),
+  readBotKeyList: async (botId: string) => ({
+    keys: await mockBotKeys(botId),
+    serviceKeys: onServiceKeys.value,
+    accountProviders: (await mockKeys()).map(({ provider }) => provider)
+  })
 }))
 jest.mock('../../src/lib/api/server-client', () => ({ createServerApi: jest.fn() }))
 
