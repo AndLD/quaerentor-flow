@@ -2,6 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { DESTINATION_MODE, NETWORK, PAUSE_REASON, type BotConfiguration } from '@quaerentor/contracts'
 import type { JobQueue, Logger, Notice, Notifier } from '@quaerentor/kernel'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
+import { botInvitationEmailQueue } from '@quaerentor/contracts'
+import { InvitationMails } from '../../src/bot-invitations/application/invitation-mails.js'
+import { createEmailLog } from '../../src/notifications/index.js'
+import type { Email, EmailSender } from '@quaerentor/kernel'
 import { PrismaErasureStore } from '../../src/account-data/infrastructure/prisma-erasure-store.js'
 import { GUEST_ACCESS } from '../../src/bot-access/index.js'
 import { BotHandover, HANDOVER_REFUSAL } from '../../src/bot-invitations/application/bot-handover.js'
@@ -315,6 +319,40 @@ describe('handing a bot over, in the database (task 22.6)', () => {
     })
   })
 
+  describe('the email and the notice of the offer', () => {
+    const sent: Email[] = []
+    const sender: EmailSender = {
+      delivers: true,
+      send: (email) => {
+        sent.push(email)
+        return Promise.resolve({ messageId: `m${String(sent.length)}` })
+      }
+    }
+
+    it('say that the owner offers the bot, that no token and no key goes with it, and tell the account of the address in the cabinet', async () => {
+      sent.length = 0
+      const links = new InvitationLinks(new FakeCipher(), SITE)
+      const mails = new InvitationMails(store, links, notifier, sender, createEmailLog(database, clock), silent)
+      for (const [address, keeps] of [
+        ['bea@example.com', 'viewer'],
+        ['nobody@example.org', 'none']
+      ] as const) {
+        // A second offer takes the place of the first, so each one's job is done before the next is made
+        await offer(address, keeps)
+        await mails.send(botInvitationEmailQueue.parse({ ...(queued.at(-1) as object), email: true }))
+      }
+
+      expect(sent.map(({ to }) => to)).toEqual(['bea@example.com', 'nobody@example.org'])
+      expect(sent[0]?.text).toContain('“Evening news”')
+      expect(sent[0]?.text).toContain('No token and no key goes with it')
+      expect(sent[0]?.subject).toContain('An offer to take over a bot')
+      // The person with an account is told in the cabinet, in the words of an offer of the bot; the address with none is told nothing
+      expect(
+        told.map(({ userId, notice }) => [userId, notice.kind, (notice.params as { access: string }).access])
+      ).toEqual([[BEA, NOTIFICATION_KIND.BotInvitation, 'owner']])
+    })
+  })
+
   describe('the accept', () => {
     it('gives the bot to the new owner with everything that is the bot’s, paused, and nothing of the former owner’s secrets', async () => {
       await stock()
@@ -505,7 +543,9 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       const refused = await service.accept(BEA, id)
 
       expect(refused).toMatchObject({ refused: HANDOVER_REFUSAL.DoesNotFit })
-      expect((refused as unknown as { limits: string[] }).limits).toEqual(expect.arrayContaining(['bots', 'topicsPerBot']))
+      expect((refused as unknown as { limits: string[] }).limits).toEqual(
+        expect.arrayContaining(['bots', 'topicsPerBot'])
+      )
       // Nothing was changed: the bot, its secrets and the offer are as they were
       expect((await database.bot.findUniqueOrThrow({ where: { id: BOT } })).userId).toBe(ANN)
       expect(await database.botSecret.count({ where: { botId: BOT } })).toBe(1)

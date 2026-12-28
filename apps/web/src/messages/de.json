@@ -4845,10 +4845,10 @@
         "editor": "Bearbeiter",
         "copyLink": "Einladungslink kopieren",
         "takeBack": "Einladung für {email} zurücknehmen",
-        "lineOwner": "{email}: um den Bot zu übernehmen; danach bleiben Sie {keeps}",
-        "keepsNone": "ohne Zugriff",
-        "keepsViewer": "Betrachter",
-        "keepsEditor": "Bearbeiter"
+        "lineOwner": "{email}, um den Bot zu übernehmen. Danach: {keeps}.",
+        "keepsNone": "Sie haben keinen Zugriff",
+        "keepsViewer": "Sie bleiben Betrachter",
+        "keepsEditor": "Sie bleiben Bearbeiter"
       },
       "keys": {
         "title": "Schlüssel der Datenanfragen",

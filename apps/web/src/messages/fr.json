@@ -4845,10 +4845,10 @@
         "editor": "éditeur",
         "copyLink": "Copier le lien de l’invitation",
         "takeBack": "Retirer l’invitation pour {email}",
-        "lineOwner": "{email} : pour reprendre le bot ; ensuite vous restez {keeps}",
-        "keepsNone": "sans accès",
-        "keepsViewer": "lecteur",
-        "keepsEditor": "éditeur"
+        "lineOwner": "{email}, pour reprendre le bot. Ensuite : {keeps}.",
+        "keepsNone": "vous n’avez plus d’accès",
+        "keepsViewer": "vous restez lecteur",
+        "keepsEditor": "vous restez éditeur"
       },
       "keys": {
         "title": "Clés des requêtes de données",

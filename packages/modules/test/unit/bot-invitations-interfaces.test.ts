@@ -69,6 +69,7 @@ const service = () => ({
   emailGoesOut: jest.fn(() => false),
   ofBot: jest.fn(() => Promise.resolve([stored])),
   invite: jest.fn((): Promise<unknown> => Promise.resolve(stored)),
+  handOver: jest.fn((): Promise<unknown> => Promise.resolve({ ...stored, access: 'owner', keeps: 'editor' })),
   linkOfNew: jest.fn(() => 'https://flow.test/en/app/invitations/x'),
   linkOf: jest.fn((): Promise<string | null> => Promise.resolve('https://flow.test/en/app/invitations/y')),
   withdraw: jest.fn(() => Promise.resolve(true)),
@@ -100,7 +101,6 @@ const service = () => ({
           version: 2,
           updatedAt: at,
           access: 'viewer',
-          keeps: null,
           ownerName: 'Ann',
           ownerEmail: null,
           ownerLabel: 'Ann'
@@ -240,6 +240,51 @@ describe('the owner’s routes of the invitations to a bot (task 22.3)', () => {
     expect(await controller.leave(user, BOT)).toEqual({ deleted: true })
     fake.leave.mockResolvedValueOnce(false)
     await expect(failed(() => controller.leave(user, BOT))).resolves.toBeInstanceOf(NotFoundException)
+  })
+})
+
+describe('the offer of the bot itself (task 22.6)', () => {
+  it('is made by the owner like an invitation, with what they stay as in its answer, and refused like one', async () => {
+    const fake = service()
+    const controller = new BotInvitationsController(asService(fake))
+
+    expect(await controller.handOver(owner, BOT, { email: 'bea@example.com', keeps: 'editor' })).toMatchObject({
+      invitation: { id: INVITATION, access: 'owner', keeps: 'editor' },
+      link: 'https://flow.test/en/app/invitations/x',
+      emailGoesOut: false
+    })
+    expect(fake.handOver).toHaveBeenCalledWith(owner, BOT, { email: 'bea@example.com', keeps: 'editor' })
+    fake.handOver.mockResolvedValueOnce(INVITE_REFUSAL.OwnAddress)
+    await expect(
+      failed(() => controller.handOver(owner, BOT, { email: 'ann@example.com', keeps: 'none' }))
+    ).resolves.toBeInstanceOf(ConflictException)
+  })
+
+  it('is refused for the person with the limits of the plan that the bot passes, or because a run works, and the offer waits', async () => {
+    const fake = service()
+    const controller = new InvitationsController(asService(fake))
+    fake.accept.mockResolvedValueOnce({ refused: 'busy' })
+    const busy = await failed(() => controller.accept(user, INVITATION))
+    fake.accept.mockResolvedValueOnce({ refused: 'does-not-fit', limits: ['bots', 'topicsPerBot'] })
+    const fit = await failed(() => controller.accept(user, INVITATION))
+
+    expect(busy).toBeInstanceOf(ConflictException)
+    expect((busy as ConflictException).getResponse()).toMatchObject({ code: API_ERROR_CODE.HandoverBusy })
+    expect((fit as HttpException).getStatus()).toBe(422)
+    expect((fit as HttpException).getResponse()).toMatchObject({
+      code: API_ERROR_CODE.HandoverDoesNotFit,
+      limits: ['bots', 'topicsPerBot']
+    })
+  })
+
+  it('shows the person the offer with what the owner stays as, and a bot that is paused for it in the list', async () => {
+    const fake = service()
+    fake.mine.mockResolvedValueOnce([{ ...view, access: 'owner', keeps: 'viewer' }])
+    const controller = new InvitationsController(asService(fake))
+
+    expect(await controller.mine(user)).toEqual({
+      invitations: [expect.objectContaining({ access: 'owner', keeps: 'viewer' })]
+    })
   })
 })
 

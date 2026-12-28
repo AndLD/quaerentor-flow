@@ -43,6 +43,22 @@
         "The owner changes or ends an access in the “Share” window, and takes back an invitation that waits.",
         "A guest may leave a bot after a question; the owner is told. An access that ends while a page is open leads to the list of the bots, with the reason."
       ]
+    },
+    {
+      "heading": "6. Hand the bot over",
+      "steps": [
+        "Open the bot, press “Share” and find “Hand the bot over” in the window, which says before anything is sent what goes with the bot and what does not.",
+        "Type the email of the new owner, choose what you stay as afterwards (an editor, a viewer or no access) and press “Offer the bot”.",
+        "Send the person the link of the offer as you would an invitation, and take the offer back if you change your mind. The person accepts in the cabinet; the offer ends after 14 days."
+      ],
+      "items": [
+        "Goes with the bot: its settings with their versions, its schedule, channels with their templates, sources, runs, posts and statistics, the posts that wait for review, and its guests.",
+        "Does not go: no token and no key changes hands. The tokens of the channels, the keys of the data requests and the bot’s own keys are deleted, and your personal digest is switched off. A key that you typed into an address or a header goes with the settings, so give keys only through their secret fields.",
+        "The new owner finds the bot paused, gives their own tokens and keys, and resumes it. The runs you made stay counted to you."
+      ],
+      "closing": [
+        "The bot must fit the new owner’s plan, and it is not handed over while a run, a resend or a clearing of its posts works; the person is told what does not fit, and the offer waits."
+      ]
     }
   ]
 }

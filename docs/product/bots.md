@@ -159,18 +159,31 @@ A bot belongs to one user, its **owner**, who may give other users access to it.
 
 The owner may **hand a bot over** to another user, who then owns it.
 
-- The owner gives the other person's email and says whether they themselves stay as an editor, as a viewer or not at all. The person accepts or
-  declines in the cabinet; the offer ends after 14 days or when the owner takes it back, and the owner is never told whether an email has an
-  account.
-- It can be accepted only when the bot fits the new owner's plan (the number of bots, the topics, the fixed items); they are told what does not.
-  It is not accepted while a run of the bot works. The retention period is cut to what the new plan allows.
-- **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources, its runs, posts and
-  statistics, the posts that wait for review, and its guests (those over the new plan's number rest until it allows them).
-- **What does not:** no token and no key changes hands. The tokens of the channels, the keys in data requests and the bot's own
-  [API keys](./accounts.md#the-keys-of-a-bot) are deleted, the runs use the new owner's own keys of their account, and the personal digest is switched off, since it goes to the former owner's chat. The bot is **paused** until the new owner
-  gives what is missing and resumes it. The posts already sent are taken down, and deleted after their period, once the new owner's Telegram bot
+- The owner gives the other person's email and says whether they themselves stay as an editor, as a viewer or not at all. The offer is an
+  [invitation](#sharing-a-bot) of the bot itself: it is made, answered and ended as one is, with the same answer for an address with an account and one
+  without, its **link to copy** where the service sends no email, its 14 days, and the owner may take it back at any time. The person accepts or declines in
+  the cabinet, and the owner is never told whether an email has an account. One offer waits for a bot at a time: a new one takes the place of the one before,
+  to whatever address, and it takes no room of the guests (the limit of guests counts people, and the offer is not one).
+- It can be accepted only when the bot fits the new owner's plan (the number of bots, the topics, the fixed items); they are told what does not, and the offer
+  waits. It is not accepted while a run of the bot works, nor while a resend or a clearing of its posts does. The retention period is cut to what the new
+  plan allows, at each read, and the settings keep what the former owner set.
+- **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources (a private source that the former
+  owner added is copied into the new owner's, so that it stays when the former owner's account is erased), its runs, posts and
+  statistics, the posts that wait for review (the new owner decides them), and its guests (those over the new plan's number rest until it allows them). It
+  all goes or none of it does, in one change of the store.
+- **What does not:** no token and no key changes hands. The tokens of the channels, the keys in data requests (with the addresses they were given for) and the
+  bot's own [API keys](./accounts.md#the-keys-of-a-bot) are deleted, the runs use the new owner's own keys of their account, and the personal digest is taken
+  out of the settings, since it goes to the former owner's chat. A key that the owner typed into an address or a header of a request is part of the settings
+  and goes: the window says so before it sends the offer. The bot is **paused** until the new owner gives what is missing and resumes it. The draft of the
+  settings, which was written for the former owner's channels and keys, is dropped, and the invitations that wait end with their addresses. A bot that is in the
+  bots library leaves it, since its page names the owner: the new owner publishes it again. The posts already sent are taken down, and deleted after their period, once the new owner's Telegram bot
   has the right to delete in their channel.
-- Both are told. The runs made before stay counted to the former owner.
+- **The former owner** stays as an editor, a viewer or not at all, as they chose; one who stays is the newest of the guests, and so the first to rest where the new
+  plan has room for fewer. The versions they saved say a guest saved them, or a former guest once they have no access. The new owner is no guest of their own bot.
+- Both are told, and the guests are told that the owner changed. **The runs made before stay counted to the former owner** (their runs of the rolling 24 hours,
+  their test runs), so that a handover never gives anyone runs back; the notices of the bot, its reports and every later run are the new owner's. The handover is
+  kept with the bot (who, to whom, when and what the former owner stayed as; no name or address), and goes into each person's export of their data. When the former owner's account is erased, the bot stays
+  whole with its runs, which the erasure counts to the new owner.
 
 ## Language
 

@@ -43,6 +43,22 @@
         "Le propriétaire modifie ou termine un accès dans la fenêtre « Partager » et retire une invitation en attente.",
         "Un invité peut quitter un bot après une question ; le propriétaire en est informé. Un accès qui prend fin pendant qu’une page est ouverte mène à la liste des bots, avec la raison."
       ]
+    },
+    {
+      "heading": "6. Céder le bot",
+      "steps": [
+        "Ouvrez le bot, appuyez sur « Partager » et trouvez « Céder le bot » dans la fenêtre, qui dit avant tout envoi ce qui suit le bot et ce qui ne le suit pas.",
+        "Saisissez l’e-mail du nouveau propriétaire, choisissez ce que vous restez ensuite (éditeur, lecteur ou sans accès) et appuyez sur « Proposer le bot ».",
+        "Envoyez à la personne le lien de l’offre comme celui d’une invitation, et retirez l’offre si vous changez d’avis. La personne l’accepte dans l’espace personnel ; l’offre prend fin après 14 jours."
+      ],
+      "items": [
+        "Suit le bot : ses réglages avec leurs versions, son calendrier, ses canaux avec leurs modèles, ses sources, ses exécutions, ses publications et ses statistiques, les publications qui attendent une relecture et ses invités.",
+        "Ne suit pas : aucun jeton ni aucune clé. Les jetons des canaux, les clés des requêtes de données et les clés propres du bot sont supprimés, et votre résumé personnel est désactivé. Une clé saisie dans une adresse ou un en-tête suit avec les réglages ; ne donnez donc les clés que par leurs champs secrets.",
+        "Le nouveau propriétaire trouve le bot en pause, ajoute ses jetons et ses clés, et le reprend. Les exécutions que vous avez faites restent comptées pour vous."
+      ],
+      "closing": [
+        "Le bot doit tenir dans le forfait du nouveau propriétaire, et il n’est pas cédé pendant qu’une exécution, un renvoi ou un effacement de ses publications est en cours ; la personne est informée de ce qui ne tient pas, et l’offre attend."
+      ]
     }
   ]
 }

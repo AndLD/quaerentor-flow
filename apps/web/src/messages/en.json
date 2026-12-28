@@ -4845,10 +4845,10 @@
         "editor": "an editor",
         "copyLink": "Copy invitation link",
         "takeBack": "Take back the invitation for {email}",
-        "lineOwner": "{email}: to take the bot over; afterwards you stay as {keeps}",
-        "keepsNone": "without access",
-        "keepsViewer": "a viewer",
-        "keepsEditor": "an editor"
+        "lineOwner": "{email}, to take the bot over. Afterwards: {keeps}.",
+        "keepsNone": "you have no access",
+        "keepsViewer": "you stay as a viewer",
+        "keepsEditor": "you stay as an editor"
       },
       "keys": {
         "title": "Keys of data requests",

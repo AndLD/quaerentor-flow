@@ -91,7 +91,7 @@ for (const language of ['uk', 'en'] as const) {
       await taker.getByRole('button', { name: card.acceptOwner, exact: true }).click()
 
       await expect(taker.getByTestId('handover-passes')).toContainText(card.limits.bots)
-      await expect(taker.getByRole('alert')).toBeVisible()
+      await expect(taker.getByText(messages[language].Errors.handoverDoesNotFit)).toBeVisible()
       await expect(taker).toHaveURL(/\/app\/invitations\//u)
       await noOverflow(taker)
     })
