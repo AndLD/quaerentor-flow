@@ -329,6 +329,40 @@ describe('the page of a run', () => {
     expect(problems).toHaveTextContent('Your private chat was off and got no post of this run.')
   })
 
+  it('counts the readers that got the post, naming no one', async () => {
+    mockRun.mockResolvedValue({
+      ...detail,
+      problems: {
+        failedSources: [],
+        leftOutItems: [],
+        footerFallbacks: [],
+        channelsLeftOut: [],
+        readers: { total: 3, reached: 2 }
+      }
+    })
+    renderIn('en', await RunPage({ params }))
+    expect(screen.getByRole('region', { name: 'What the run went without' })).toHaveTextContent(
+      '2 of 3 readers got the post.'
+    )
+  })
+
+  it('says why no reader got the post, with no count', async () => {
+    mockRun.mockResolvedValue({
+      ...detail,
+      problems: {
+        failedSources: [],
+        leftOutItems: [],
+        footerFallbacks: [],
+        channelsLeftOut: [],
+        readers: { total: 0, reached: 0, held: 'service-keys' }
+      }
+    })
+    renderIn('en', await RunPage({ params }))
+    const held = screen.getByRole('region', { name: 'What the run went without' })
+    expect(held).toHaveTextContent('The owner is on the service’s keys')
+    expect(held).not.toHaveTextContent('got the post')
+  })
+
   it('reads itself again while its run is not finished, and says so', async () => {
     mockRun.mockResolvedValue({ ...detail, run: { ...run, trigger: 'preview', state: 'writing' } })
     jest.useFakeTimers()

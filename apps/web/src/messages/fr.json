@@ -2783,6 +2783,14 @@
       "notWritten": "Aucune publication n’a pu être rédigée : le texte du modèle n’était pas dans la langue du bot. Réessayez."
     },
     "problems": {
+      "readers": {
+        "reached": "{reached} sur {total, plural, one {# lecteur} other {# lecteurs}} ont reçu le message.",
+        "held": {
+          "no-permission": "Le message ne va à aucun lecteur : le propriétaire de ce bot ne peut pas avoir de lecteurs pour le moment.",
+          "service-keys": "Le message ne va à aucun lecteur : le propriétaire utilise les clés du service, et les lecteurs ne reçoivent que des messages rédigés avec sa propre clé.",
+          "other": "Le message n’est pas encore arrivé chez les lecteurs : le bot Telegram du service n’a pas pu l’envoyer."
+        }
+      },
       "web": "Cette exécution d’essai a laissé de côté la recherche web (Tavily) : aucune n’était disponible pour une exécution d’essai à ce moment-là.",
       "title": "Ce dont l’exécution s’est passée",
       "source": "La source « {source} » a échoué : {reason}",

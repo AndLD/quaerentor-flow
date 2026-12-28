@@ -75,7 +75,13 @@ import { RunReportsController } from './interfaces/run-reports.controller.js'
     {
       provide: RUN_REPORTS,
       useFactory: (runs: Runs, bots: Bots, writings: Writings, database: Database) =>
-        new RunReports(runs, bots, writings, new PrismaDeliveryRepository(database)),
+        new RunReports(
+          runs,
+          bots,
+          writings,
+          new PrismaDeliveryRepository(database),
+          new PrismaReaderDeliveryRepository(database)
+        ),
       inject: [RUNS, BOTS, WRITINGS, DATABASE]
     },
     {
