@@ -1,3 +1,4 @@
+import { USER_ACCESS } from '../../accounts/index.js'
 import { BOT_ACCESS } from '../../bot-access/index.js'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
@@ -31,15 +32,16 @@ export class PrismaPictureStore implements PictureStore {
     const where: Prisma.BotProfileWhereInput[] = []
     if (viewer.userId !== null) {
       // The owner, and a manager of the bot, who sets its public page under the owner's name (task I-233)
+      const own = [{ imageKey: key }, { coverImageKey: key }, shownBySnapshot]
+      where.push({ bot: { userId: viewer.userId, deletedAt: null }, OR: own })
+      // A manager has no more than the owner has: the bot of an owner who is blocked or being deleted is shut to them
       where.push({
         bot: {
           deletedAt: null,
-          OR: [
-            { userId: viewer.userId },
-            { guests: { some: { userId: viewer.userId, access: BOT_ACCESS.Manager, restsSince: null } } }
-          ]
+          user: { access: USER_ACCESS.Active, deletion: null },
+          guests: { some: { userId: viewer.userId, access: BOT_ACCESS.Manager, restsSince: null } }
         },
-        OR: [{ imageKey: key }, { coverImageKey: key }, shownBySnapshot]
+        OR: own
       })
     }
     if (viewer.reviewsLibrary) where.push({ bot: { deletedAt: null }, ...shownBySnapshot })

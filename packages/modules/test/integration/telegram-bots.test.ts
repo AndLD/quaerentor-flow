@@ -139,7 +139,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
       clock,
       log
     )
-    gifts = new BotGifts(managerStore, clock)
+    gifts = new BotGifts(managerStore, clock, log)
     const connect = new ConnectChannel(
       connections,
       bots,
@@ -431,6 +431,15 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     })
 
     const bobsBot = (): Promise<string> => ownBot(BOB, BOB_OWN)
+    /** The state of the wait as the manager reads it: the owner's view of it is none, a wait belongs to whoever began it. */
+    const stateAsManager = async (): Promise<string | undefined> => {
+      const answer = await waits.of(managing, BOT)
+      return answer.ok ? answer.value.connection?.state : undefined
+    }
+    const problemAsManager = async (): Promise<string | undefined> => {
+      const answer = await waits.of(managing, BOT)
+      return answer.ok ? answer.value.connection?.problem : undefined
+    }
     const startAs = async (userBotId: string): Promise<void> => {
       const started = await waits.start(managing, BOT, userBotId)
       if (!started.ok) throw new Error(started.error)
@@ -442,7 +451,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
       // The owner's own Telegram account is no part of the wait: what it does is not heard
       added(BOB_OWN, CHANNEL, ANN_TG)
       added(BOB_OWN, CHANNEL, BOB_TG)
-      await serveUntil(untilState(BOT, CONNECTION_STATE.Connected))
+      await serveUntil(async () => (await stateAsManager()) === CONNECTION_STATE.Connected)
 
       const row = await database.channelConnection.findUniqueOrThrow({ where: { botId: BOT } })
       expect(row).toMatchObject({ userId: ANN, byUserId: BOB, telegramUserId: BigInt(BOB_TG) })
@@ -461,14 +470,25 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
       expect(logged.join() + JSON.stringify(told)).not.toContain(BOB_OWN)
     })
 
+    it('keeps the wait that the owner began to the owner: a manager reads, confirms and cancels none of it', async () => {
+      channel(CHANNEL, {}, 5000)
+      await start(BOT, await ownBot())
+
+      expect(await waits.of(managing, BOT)).toEqual({ ok: true, value: {} })
+      expect(await waits.confirm(managing, BOT)).toEqual({ ok: false, error: 'not-found' })
+      expect(await waits.cancel(managing, BOT)).toBe(false)
+      expect((await stateOf(BOT))?.state).toBe(CONNECTION_STATE.Waiting)
+      expect(await waits.cancel(owner(ANN), BOT)).toBe(true)
+    })
+
     it('ends a wait when the owner ends the manager’s access, and connects nothing', async () => {
       channel(CHANNEL, {}, 7000)
       await startAs(await bobsBot())
       await database.botGuest.deleteMany({ where: { botId: BOT } })
       added(BOB_OWN, CHANNEL, BOB_TG)
-      await serveUntil(untilState(BOT, CONNECTION_STATE.Ended), true)
+      await serveUntil(async () => (await stateAsManager()) === CONNECTION_STATE.Ended, true)
 
-      expect((await stateOf(BOT))?.state).toBe(CONNECTION_STATE.Ended)
+      expect(await stateAsManager()).toBe(CONNECTION_STATE.Ended)
       expect(await destinationsOf(BOT)).toEqual([])
       expect(told).toEqual([])
     })
@@ -482,7 +502,7 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
 
       await startAs(await bobsBot())
       added(BOB_OWN, CHANNEL, BOB_TG)
-      await serveUntil(() => stateOf(BOT).then((connection) => connection?.problem === CONNECTION_PROBLEM.OtherUser))
+      await serveUntil(async () => (await problemAsManager()) === CONNECTION_PROBLEM.OtherUser)
 
       expect(await destinationsOf(BOT)).toEqual([])
       expect(JSON.stringify(await waits.of(managing, BOT))).not.toContain('Sport')
@@ -503,12 +523,13 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
       channel('-1007654321', { username: 'second_channel' }, 5000)
       expect((await waits.start(managing, BOT, owners)).ok).toBe(true)
       added(OWN, '-1007654321', BOB_TG)
-      await serveUntil(() => database.botGift.count({ where: { botId: BOT } }).then((count) => count > 0))
+      await serveUntil(async () => (await destinationsOf(BOT)).length === 2)
 
       expect(await destinationsOf(BOT)).toHaveLength(2)
-      // The Telegram bot is the owner's, so the copy of its token follows it, and the gift is the manager's
+      // The Telegram bot is the owner's, so the copy of its token follows it, and no gift is the manager's: the token is the owner's
       expect(await database.botSecret.count({ where: { botId: BOT, telegramBotId: owners } })).toBe(2)
-      expect(await database.botGift.findMany({ select: { givenBy: true } })).toEqual([{ givenBy: BOB }])
+      expect(await database.botGift.findMany({ select: { givenBy: true } })).toEqual([])
+      expect(told).toMatchObject([{ notice: { params: { act: 'channel_added' } } }])
     })
   })
 

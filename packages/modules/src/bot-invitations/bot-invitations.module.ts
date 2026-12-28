@@ -37,8 +37,9 @@ const managerNoticesProvider = {
 
 const giftsProvider = {
   provide: BOT_GIFTS,
-  useFactory: (database: Database, clock: Clock): BotGifts => new BotGifts(new PrismaManagerStore(database), clock),
-  inject: [DATABASE, CLOCK]
+  useFactory: (database: Database, clock: Clock, log: Logger): BotGifts =>
+    new BotGifts(new PrismaManagerStore(database), clock, log),
+  inject: [DATABASE, CLOCK, LOGGER]
 }
 
 /**

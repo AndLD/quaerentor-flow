@@ -266,6 +266,43 @@ describe('the manager of a bot, through the API (task I-233)', () => {
     expect(await actsOf(EDDIE)).toEqual([])
   })
 
+  it('tells the owner that a channel was moved to another address, and lists no gift of a channel that is gone', async () => {
+    const bot = await shared()
+    const added = botSchema.parse(
+      (
+        await call(MAX, 'POST', `/bots/${bot.id}/destinations`, {
+          version: bot.version,
+          token: TOKEN,
+          destination: {
+            id: 'second',
+            network: 'telegram',
+            channel: '@second_channel',
+            mode: 'test',
+            template: bot.configuration.destinations[0]?.template
+          }
+        })
+      ).body
+    )
+    await database.notification.deleteMany()
+    const moved = await call(MAX, 'PUT', `/bots/${bot.id}`, {
+      version: added.version,
+      configuration: {
+        ...added.configuration,
+        destinations: added.configuration.destinations.map((one) =>
+          one.id === 'second' ? { ...one, channel: '@elsewhere' } : one
+        )
+      }
+    })
+    const dropped = await call(MAX, 'PUT', `/bots/${bot.id}`, {
+      version: botSchema.parse(moved.body).version,
+      configuration: { ...added.configuration, destinations: bot.configuration.destinations }
+    })
+
+    expect([moved.status, dropped.status]).toEqual([200, 200])
+    expect(await actsOf(ANN)).toEqual(['channel_added', 'channel_removed', 'channel_removed'].sort())
+    expect(botGiftListSchema.parse((await call(ANN, 'GET', `/bots/${bot.id}/gifts`)).body).gifts).toEqual([])
+  })
+
   it('tells the owner nothing of what the owner does, and nothing of what an editor changes', async () => {
     const bot = await shared()
     await call(ANN, 'PUT', `/bots/${bot.id}/profile`, { published: true })

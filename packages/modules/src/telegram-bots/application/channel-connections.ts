@@ -40,6 +40,9 @@ const answerOf = (connection: ConnectionRecord, bot: UserBotRecord, now: Date): 
   }
 }
 
+/** Whether the person who asks began the wait: the owner began one with no `byUserId`, a manager one that names them. */
+const beganBy = (connection: ConnectionRecord, owner: Pick<BotOwner, 'by'>): boolean => connection.byUserId === owner.by
+
 /** The API's side of the connecting of a channel (21.10): it starts and ends a wait, which the runner serves. */
 export class ChannelConnections {
   constructor(
@@ -94,7 +97,13 @@ export class ChannelConnections {
     if (!(await this.bots.read(owner, botId)).ok) return failed(CONNECT_FAILURE.NotFound)
     const connection = await this.connections.ofBot(botId)
     const now = this.clock.now()
-    if (connection === null || connection.state !== CONNECTION_STATE.Shared || !isLive(connection, now)) {
+    // A wait belongs to whoever began it: a manager does not confirm the owner's (task I-233)
+    if (
+      connection === null ||
+      !beganBy(connection, owner) ||
+      connection.state !== CONNECTION_STATE.Shared ||
+      !isLive(connection, now)
+    ) {
       return failed(CONNECT_FAILURE.NotFound)
     }
     const confirmed = {
@@ -120,7 +129,9 @@ export class ChannelConnections {
   }
 
   async cancel(owner: BotOwner, botId: string): Promise<boolean> {
-    return (await this.bots.read(owner, botId)).ok && (await this.connections.delete(botId))
+    if (!(await this.bots.read(owner, botId)).ok) return false
+    const connection = await this.connections.ofBot(botId)
+    return connection !== null && beganBy(connection, owner) && (await this.connections.delete(botId))
   }
 
   /** The Telegram bot of the person, else, for a manager, one of the owner's that the bot uses. */
@@ -137,7 +148,7 @@ export class ChannelConnections {
         ? null
         : ((await this.userBots.find(connection.byUserId ?? owner.id, connection.userBotId)) ??
           (await this.userBots.find(owner.id, connection.userBotId)))
-    if (connection === null || bot === null) return {}
+    if (connection === null || bot === null || !beganBy(connection, owner)) return {}
     // The names of the owner's other bots that publish to the same channel are the owner's to read
     const shown = owner.by === undefined ? connection : { ...connection, sharedWith: [] }
     return answerOf(shown, bot, this.clock.now())

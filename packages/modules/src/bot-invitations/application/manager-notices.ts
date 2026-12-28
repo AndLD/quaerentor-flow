@@ -69,15 +69,25 @@ export class ManagerNotices implements ManagerNoticing {
 export class BotGifts implements BotGifting {
   constructor(
     private readonly store: ManagerStore,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly log: Pick<Logger, 'warn'>
   ) {}
 
+  /** A note that cannot be kept is logged and never undoes the act of the one who gave. */
   async given(botId: string, kind: GiftKind, ref: string, by: string | null): Promise<void> {
-    await this.store.keepGift(botId, kind, ref, by, this.clock.now())
+    try {
+      await this.store.keepGift(botId, kind, ref, by, this.clock.now())
+    } catch (error) {
+      this.log.warn({ err: error, botId, kind }, 'the note of who gave a secret could not be kept')
+    }
   }
 
   async taken(botId: string, kind: GiftKind, ref: string): Promise<void> {
-    await this.store.dropGift(botId, kind, ref)
+    try {
+      await this.store.dropGift(botId, kind, ref)
+    } catch (error) {
+      this.log.warn({ err: error, botId, kind }, 'the note of who gave a secret could not be dropped')
+    }
   }
 
   /** What guests gave to the bot, each with its giver's name or masked address, or none for a giver whose account is erased. */

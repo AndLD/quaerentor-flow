@@ -1,4 +1,5 @@
-import { BOT_ACCESS, type GiftKind } from '../../bot-access/index.js'
+import { USER_ACCESS } from '../../accounts/index.js'
+import { BOT_ACCESS, GIFT_KIND, type GiftKind } from '../../bot-access/index.js'
 import type { Database } from '../../database/index.js'
 import type { GiftRow, ManagerRow, ManagerStore } from '../application/manager-notices.js'
 
@@ -7,7 +8,15 @@ export class PrismaManagerStore implements ManagerStore {
 
   async managerOf(botId: string, userId: string): Promise<ManagerRow | null> {
     const guest = await this.database.botGuest.findFirst({
-      where: { botId, userId, access: BOT_ACCESS.Manager, restsSince: null, bot: { deletedAt: null } },
+      where: {
+        botId,
+        userId,
+        access: BOT_ACCESS.Manager,
+        restsSince: null,
+        user: { access: USER_ACCESS.Active },
+        // As the guard reads it: the bot of an owner who is blocked or being deleted is shut to its guests
+        bot: { deletedAt: null, user: { access: USER_ACCESS.Active, deletion: null } }
+      },
       select: { user: { select: { name: true, email: true } }, bot: { select: { name: true, userId: true } } }
     })
     return guest === null
@@ -21,7 +30,20 @@ export class PrismaManagerStore implements ManagerStore {
       orderBy: [{ givenAt: 'asc' }, { ref: 'asc' }],
       select: { kind: true, ref: true, givenBy: true, givenAt: true, giver: { select: { name: true, email: true } } }
     })
-    return gifts.map(({ giver, ...gift }) => ({ ...gift, name: giver?.name ?? null, email: giver?.email ?? null }))
+    // A note whose secret is gone (a channel dropped by a save, a Telegram bot removed) is no gift any more
+    const [tokens, providers, names] = await Promise.all([
+      this.database.botSecret.findMany({ where: { botId }, select: { destinationId: true } }),
+      this.database.botApiKey.findMany({ where: { botId }, select: { provider: true } }),
+      this.database.requestSecret.findMany({ where: { botId }, select: { name: true } })
+    ])
+    const alive: Record<string, ReadonlySet<string>> = {
+      [GIFT_KIND.ChannelToken]: new Set(tokens.map(({ destinationId }) => destinationId)),
+      [GIFT_KIND.ApiKey]: new Set(providers.map(({ provider }) => provider)),
+      [GIFT_KIND.RequestSecret]: new Set(names.map(({ name }) => name))
+    }
+    return gifts
+      .filter(({ kind, ref }) => alive[kind]?.has(ref) === true)
+      .map(({ giver, ...gift }) => ({ ...gift, name: giver?.name ?? null, email: giver?.email ?? null }))
   }
 
   async keepGift(botId: string, kind: GiftKind, ref: string, by: string | null, at: Date): Promise<void> {

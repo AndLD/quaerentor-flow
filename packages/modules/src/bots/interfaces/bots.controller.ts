@@ -247,6 +247,10 @@ export function botRefusal(error: BotFailure | LimitBreach): Error {
   return new NotFoundException('No such bot')
 }
 
+/** Where each destination posts, by its id: the network and the address. */
+const placesOf = (destinations: readonly { id: string; network: string; channel: string }[]): Map<string, string> =>
+  new Map(destinations.map(({ id, network, channel }) => [id, `${network} ${channel}`]))
+
 /** The bot of a result, with the time of its next run, or the HTTP error of its failure. */
 function botOf(result: Result<StoredBot, BotFailure | LimitBreach>, nextRunOf: (bot: StoredBot) => Date | null): Bot {
   if (result.ok) return answerOf(result.value, nextRunOf(result.value))
@@ -274,11 +278,11 @@ export class BotsController {
     )
   }
 
-  /** The ids of the channels the bot has now, read only for a manager, whose save is told to the owner by what it changed. */
-  private async channelsBefore(owner: BotOwner, botId: string): Promise<ReadonlySet<string> | undefined> {
+  /** The channels the bot has now, each by its id with its network and address, read only for a manager, whose save is told to the owner by what it changed. */
+  private async channelsBefore(owner: BotOwner, botId: string): Promise<ReadonlyMap<string, string> | undefined> {
     if (owner.botAccess !== BOT_ACCESS.Manager) return undefined
     const bot = await this.bots.read(owner, botId)
-    return bot.ok ? new Set(bot.value.configuration.destinations.map(({ id }) => id)) : undefined
+    return bot.ok ? placesOf(bot.value.configuration.destinations) : undefined
   }
 
   /** What a manager's save did to the channels, told to the owner: the ones that were added and the ones that were taken away. */
@@ -286,16 +290,17 @@ export class BotsController {
     owner: BotOwner,
     botId: string,
     request: UpdateBot,
-    before: ReadonlySet<string> | undefined
+    before: ReadonlyMap<string, string> | undefined
   ): Promise<void> {
     if (before === undefined) return
-    const after = new Set(request.configuration.destinations.map(({ id }) => id))
+    // A channel moved to another address is one taken away and one added: the token stays and posts elsewhere
+    const after = placesOf(request.configuration.destinations)
     await tellOwner(
       this.notices,
       owner,
       botId,
-      ...(request.configuration.destinations.some(({ id }) => !before.has(id)) ? [MANAGER_ACT.ChannelAdded] : []),
-      ...([...before].some((id) => !after.has(id)) ? [MANAGER_ACT.ChannelRemoved] : [])
+      ...([...after].some(([id, place]) => before.get(id) !== place) ? [MANAGER_ACT.ChannelAdded] : []),
+      ...([...before].some(([id, place]) => after.get(id) !== place) ? [MANAGER_ACT.ChannelRemoved] : [])
     )
   }
 

@@ -152,6 +152,8 @@ export class ConnectChannel {
     token: string
   ): Promise<ConnectionProblem | null> {
     // A manager's connecting is a save of the manager's, under the owner's plan (their access says what they may change, and who is named)
+    // A manager whose access ended while the wait went on adds nothing (task I-233)
+    if (byUserId !== undefined && !(await this.notices.holds(byUserId, botId))) return CONNECTION_PROBLEM.Unavailable
     const owner = { id: userId, ...(byUserId !== undefined && { by: byUserId, botAccess: BOT_ACCESS.Manager }) }
     // The copy of the token follows the Telegram bot of the owner's only: a manager's own bot is theirs, and what they gave stays with this bot alone
     const telegramBotId = (await this.userBots.find(userId, userBotId)) === null ? undefined : userBotId
@@ -181,11 +183,14 @@ export class ConnectChannel {
             )
           : await this.tokens.save(owner, botId, existing.id, token, telegramBotId)
       if (result.ok) {
-        await this.gifts.given(botId, GIFT_KIND.ChannelToken, destinationId, byUserId ?? null)
+        // A token of the owner's Telegram bot is the owner's: the manager gave the channel and not the token
+        const gave = byUserId !== undefined && telegramBotId === undefined
+        await this.gifts.given(botId, GIFT_KIND.ChannelToken, destinationId, gave ? byUserId : null)
         if (byUserId !== undefined) {
-          const acts =
-            existing === undefined ? [MANAGER_ACT.ChannelAdded, MANAGER_ACT.TokenGiven] : [MANAGER_ACT.TokenGiven]
-          await this.notices.told(byUserId, botId, acts)
+          await this.notices.told(byUserId, botId, [
+            ...(existing === undefined ? [MANAGER_ACT.ChannelAdded] : []),
+            ...(gave ? [MANAGER_ACT.TokenGiven] : [])
+          ])
         }
         return null
       }

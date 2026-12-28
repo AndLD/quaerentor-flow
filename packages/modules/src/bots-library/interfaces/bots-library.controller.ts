@@ -21,6 +21,7 @@ import {
   API_ERROR_CODE,
   type Avatar,
   avatarSchema,
+  BOT_REVIEW_STATE,
   type BotImageSlot,
   botImageSlotSchema,
   type BotLike,
@@ -221,15 +222,17 @@ export class BotProfileController {
     // A manager's change is told by what it changed: whether the bot is in the library, and whether the author's name shows
     const before = owner.botAccess === undefined ? null : await this.library.profileOf(owner.id, botId)
     const profile = profileOf(await this.library.update(owner.id, botId, body))
-    if (before?.ok) await tellOwner(this.notices, owner, botId, ...profileActs(before.value, profile))
+    if (before?.ok) await tellOwner(this.notices, owner, botId, ...profileActs(before.value, profile, body))
     return profile
   }
 }
 
 /** What a change of the profile did that the owner is told of. */
-function profileActs(before: BotProfile, after: BotProfile): readonly ManagerAct[] {
+function profileActs(before: BotProfile, after: BotProfile, body: UpdateBotProfile): readonly ManagerAct[] {
+  // A bot that an admin rejected is asked for again by the same switch, with nothing changed in the profile
+  const askedAgain = body.published === true && before.review === BOT_REVIEW_STATE.Rejected
   return [
-    ...(after.published && !before.published ? [MANAGER_ACT.Published] : []),
+    ...(after.published && (!before.published || askedAgain) ? [MANAGER_ACT.Published] : []),
     ...(!after.published && before.published ? [MANAGER_ACT.TakenOut] : []),
     ...(after.anonymous !== before.anonymous
       ? [after.anonymous ? MANAGER_ACT.AuthorHidden : MANAGER_ACT.AuthorShown]
