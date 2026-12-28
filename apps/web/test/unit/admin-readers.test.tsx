@@ -530,4 +530,24 @@ describe('the parts of the readers page, one by one', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Cancel the link' }).at(-1) as HTMLElement)
     await screen.findByRole('alert')
   })
+
+  it('lists a link of the service made by no one, cancels one of two, and keeps the list as it was where it cannot be read again', async () => {
+    const OTHER = '00000000-0000-4000-8000-0000000000c2'
+    stubApi({
+      [`DELETE /api/admin/readers/links/${LINK}`]: () => json({ cancelled: true }),
+      'POST /api/admin/readers/links': () => json(shown, 201),
+      'GET /api/admin/readers/links': () => refusal('internal_error', 500)
+    })
+    panel({ links: [link(), link({ id: OTHER, botId: null, botName: null, madeBy: null })] })
+    expect(screen.getAllByText('The service').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel the link' })[0] as HTMLElement)
+    // The question stands in the first row, and its button stands before the second row's own
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel the link' })[0] as HTMLElement)
+    await screen.findByText('Cancelled')
+    // The other link is still open, with its buttons
+    expect(screen.getAllByTestId('copy-telegram').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Make the link' }))
+    await screen.findByText('The link is ready')
+    expect(screen.getAllByText('Cancelled')).toHaveLength(1)
+  })
 })

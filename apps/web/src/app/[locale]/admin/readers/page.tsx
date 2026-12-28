@@ -32,12 +32,10 @@ export default async function ReadersPage({
   const account = z.uuid().safeParse((await searchParams).account)
   const accountId = account.success ? account.data : undefined
   const manage = access.permissions.includes(PERMISSION.ReadersManage)
-  // Whoever may change may read: a bot's page needs both
-  const view = manage || access.permissions.includes(PERMISSION.ReadersView)
-  // A page that may only change reads nothing of the list, and one that may only read has no bots to give
+  // Whoever may change may read too, and one who may only read has no bots to give
   const [first, links, settings, own] = await Promise.all([
-    view ? readReaders(accountId) : Promise.resolve({ readers: [], next: null }),
-    view ? readReaderLinks() : Promise.resolve([]),
+    readReaders(accountId),
+    readReaderLinks(),
     readReaderSettings().catch(() => ({ cleanup: { enabled: false, days: 30 } })),
     manage ? readReaderBots() : Promise.resolve(null)
   ])
