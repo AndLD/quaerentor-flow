@@ -36,7 +36,7 @@ import {
   type BotsWithOwnKeys
 } from '@quaerentor/contracts'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
-import { API_KEY_FAILURE, API_KEYS, type ApiKeys, type ApiKeyStatus } from '../application/api-keys.js'
+import { API_KEY_FAILURE, API_KEYS, type ApiKeyStatus } from '../application/api-keys.js'
 import {
   BOT_API_KEY_FAILURE,
   BOT_API_KEYS,
@@ -73,13 +73,18 @@ function providerOf(name: string): ApiKeyProvider {
   return provider
 }
 
+/** What the controller asks of the account's keys: which providers the owner has a key of (task I-233). */
+interface AccountKeyList {
+  list(userId: string): Promise<readonly ApiKeyStatus[]>
+}
+
 /** A bot's own keys of the search and the model (the routes `listBotApiKeys` to `deleteBotApiKey`); a key is never answered back. */
 @Controller()
 @UseGuards(SignedIn)
 export class BotApiKeysController {
   constructor(
     @Inject(BOT_API_KEYS) private readonly keys: BotApiKeys,
-    @Inject(API_KEYS) private readonly accountKeys: Pick<ApiKeys, 'list'>,
+    @Inject(API_KEYS) private readonly accountKeys: AccountKeyList,
     @Inject(MANAGER_NOTICES) private readonly notices: ManagerNoticing,
     @Inject(BOT_GIFTS) private readonly gifts: BotGifting
   ) {}

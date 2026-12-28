@@ -19,7 +19,7 @@ export function TelegramBotStep({
   suggestedName,
   selected,
   onSelect,
-  used = []
+  used
 }: {
   telegram: TelegramBotsOfPage
   manager: string
@@ -27,7 +27,7 @@ export function TelegramBotStep({
   selected: string | undefined
   onSelect: (id: string) => void
   /** The owner's Telegram bots that the bot uses, offered to a manager of the bot (task I-233). */
-  used?: readonly UserTelegramBot[]
+  used: readonly UserTelegramBot[]
 }): JSX.Element {
   const t = useTranslations('Bots.channels.connect.bot')
   const group = useId()
