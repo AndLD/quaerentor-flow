@@ -24,5 +24,6 @@ export {
   READER_FEED,
   READER_RULE,
   readerFeedProvider,
+  readersAllowedOf,
   ReadersModule
 } from './readers.module.js'

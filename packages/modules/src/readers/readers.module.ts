@@ -22,6 +22,12 @@ export const createReaderRule = (database: Database, clock: Clock): ReaderRule =
   )
 }
 
+/** Whether an owner may have readers now, over a store: what the sweep of the digests asks. */
+export const readersAllowedOf = (database: Database, clock: Clock): ((ownerId: string) => Promise<boolean>) => {
+  const rule = createReaderRule(database, clock)
+  return (ownerId) => rule.allows(ownerId)
+}
+
 /** The readers of a bot over a store, for the runner's sending. */
 export const createReaders = (database: Database): Readers => new Readers(new PrismaReaderRepository(database))
 
