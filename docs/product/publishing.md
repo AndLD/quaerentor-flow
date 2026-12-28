@@ -189,7 +189,7 @@ publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a tes
   channels.
 - The **personal digest** is a destination of its own kind: the user's private chat with the service's Telegram bot, instead of a channel
   and with no Telegram bot of the user's own ([accounts](./accounts.md#the-test-mode)). It has a template as a channel has, one a bot, may
-  stand beside channels, and every post of it starts with the name of its bot, since several bots of a user write to one chat. The service's
+  stand beside channels, may go to the bot's [readers](./readers.md) too, and every post of it starts with the name of its bot, since several bots of a user write to one chat. The service's
   bot sends it, about 30 messages a second at most and one a second to a chat, so the digests of one hour wait for each other; a limit of
   Telegram delays a digest and never fails it. Telegram lets a bot delete a message of a private chat for **48 hours** only: the retention
   period does not apply to a digest, and it can be taken down for 48 hours after it was sent, which its page says. After `/stop` or a block

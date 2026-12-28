@@ -37,7 +37,7 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | - | ---- | ----- | ----- | --------- | -- | ---------- | ----- | ----- |
 | 3 | tasks | `0.3.0-dev.1` | — | the owner's acceptance of record 0009 (17.1) and a real payment on production | 31 | 7.8% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 4 | cut | `0.3.0-dev.1` | 3 | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
-| 5 | tasks | `18.1`, `18.2`, `18.3`, `18.4`, `18.5`, `18.6`, `18.7` | 4 | the owner's acceptance of record 0010 (18.1) | 18 | 4.5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
+| 5 | tasks | `18.1`, `18.2`, `18.3`, `18.4`, `18.5`, `18.6`, `18.7`, `18.8` | 4 | the owner's acceptance of record 0010 (18.1) | 20 | 5% | Sonnet 5.5, Opus 5.5 for the C3 tasks | ⬜ |
 | 5b | tasks | `16.7` | 5 | the owner's sitting in AWS, and AWS's answer | 3 | 0.8% | Sonnet 5.5 at high effort | ⬜ |
 | 6 | cut | `0.3.0` | 5, 5b | D3: the final cut; after its deployment the owner switches the waiting list off | 1 | 0.7% | Sonnet 5.5 | ⬜ |
 
