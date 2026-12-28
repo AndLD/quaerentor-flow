@@ -57,6 +57,8 @@
     ["27.2", "27.3", "27.5"],
     ["27.4", "27.6"],
     ["10k"],
+    ["I-234", "I-235", "I-236", "I-237"],
+    ["10m"],
     ["12"]
   ],
   "areas": {
@@ -222,6 +224,10 @@
     "I-232": ["web: privacy policy"],
     "I-233": ["modules: access of a manager", "web: access of a manager"],
     "22.6": ["modules: handover of a bot", "web: handover of a bot"],
+    "I-234": ["web: admin bots library", "web: landing bots", "modules: landing bots"],
+    "I-235": ["web: landing intro video", "web: admin intro videos", "modules: intro videos"],
+    "I-236": ["web: test of a bot", "modules: test mode", "modules: keys of a run"],
+    "I-237": ["web: bot from a sentence", "modules: bot ideas"],
     "27.2": ["modules: sending of digests"],
     "27.3": ["modules: admin readers", "web: admin readers"],
     "27.4": ["web: channels of a bot", "modules: readers of a bot"],
