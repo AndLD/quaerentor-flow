@@ -38,7 +38,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 - The units that run at the same time, and that conflicts in shared files are expected: merge `origin/develop`, resolve, `npm ci`, push; never wait for another unit.
 - Node 24 in every shell; first `npm ci`, `npm run generate -w packages/modules`, `npm run build`. The push hook needs Docker and runs every workspace's tests: group the pushes, and never run two full test runs at once.
-- A new migration comes after the newest one on `develop` (`20270103140000_manager_access` on 2026-12-28; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
+- A new migration comes after the newest one on `develop` (`20270104100000_readers` on 2026-12-28; give each unit of a row a later stamp of its own) and raises `REQUIRED_MIGRATION` in `database/schema-version.ts`.
 - Prettier runs from the repository's root. `harness plan summary` also rewrites links in three `apps/*/README.md` and may touch `14.4.log.md`: revert that part.
 - A change that touches secrets, sign-in, sessions or permissions is read by one Opus reviewer before its merge. An admin route that changes something is `@Audited`. What a user or an admin sees leaves a fragment in `changelog.d`.
 - Changed pages are checked at 360 px and on the desktop, in the six languages; `apps/web/e2e/phone-width.spec.ts` fails for a new page with no visit in it. The web's typecheck, lint and build make the types of the API client (I-175); `npm run generate:api-client` does it by hand.
