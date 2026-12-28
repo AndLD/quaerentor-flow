@@ -127,6 +127,7 @@ export class ReaderDelivery {
             'a post was not delivered to a reader'
           )
           await saveAs(reason)
+          if (refused) break
         }
       }
     }

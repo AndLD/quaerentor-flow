@@ -28,6 +28,7 @@ describe('the bots of the digests against the store', () => {
   let drop: () => Promise<void>
   let bots: Bots
   let sweep: DigestChats
+  let readersAllowed = true
   const ids = ['1', '2', '3'].map((n) => `00000000-0000-4000-8000-0000000000b${n}`)
 
   beforeAll(async () => {
@@ -44,7 +45,9 @@ describe('the bots of the digests against the store', () => {
       () => ids[created++] ?? '',
       largeLimits()
     )
-    sweep = new DigestChats(new PrismaDigestBots(database), bots, new RecordingNotifier(), { now: () => at })
+    sweep = new DigestChats(new PrismaDigestBots(database), bots, new RecordingNotifier(), { now: () => at }, () =>
+      Promise.resolve(readersAllowed)
+    )
     const make = (name: string, destinations: unknown[]): Promise<unknown> =>
       bots.create(ANN, { name, configuration: { ...ownerConfiguration, destinations } as never })
     await make('Only digest', [digest])
@@ -71,6 +74,25 @@ describe('the bots of the digests against the store', () => {
     expect(await database.bot.findUnique({ where: { id: only } })).toMatchObject({ state: 'active', pauseReason: null })
 
     await createChatRepository(database).leaveOfUser(ANN.id)
+    expect((await sweep.sweep()).paused).toBe(1)
+  })
+
+  it('keeps a bot with the digest alone going while an active reader can be reached, and pauses it when none can (task 27.2)', async () => {
+    const [only] = ids
+    await database.telegramReader.create({
+      data: { telegramId: 5001n, name: 'r', language: 'uk', state: 'active', stateAt: at, joinedAt: at }
+    })
+    await database.readerBot.create({ data: { telegramId: 5001n, botId: only ?? '', addedAt: at } })
+    expect(await sweep.sweep()).toEqual({ paused: 0, resumed: 1 })
+    expect(await database.bot.findUnique({ where: { id: only } })).toMatchObject({ state: 'active', pauseReason: null })
+
+    // The owner may not have readers now: the reader is a chat that cannot be reached
+    readersAllowed = false
+    expect((await sweep.sweep()).paused).toBe(1)
+    readersAllowed = true
+    expect((await sweep.sweep()).resumed).toBe(1)
+    // The person stopped: nobody to reach
+    await database.telegramReader.update({ where: { telegramId: 5001n }, data: { state: 'stopped' } })
     expect((await sweep.sweep()).paused).toBe(1)
   })
 })
