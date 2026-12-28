@@ -92,7 +92,7 @@ describe('the page of the readers', () => {
       'GET /api/admin/readers/links': () => json({ links: [link()] })
     })
     panel()
-    const language = screen.getByLabelText('Language of the reader') as HTMLSelectElement
+    const language = screen.getByLabelText<HTMLSelectElement>('Language of the reader')
     expect(language.value).toBe('en')
 
     fireEvent.change(screen.getByLabelText('For'), { target: { value: BOT } })
@@ -127,7 +127,7 @@ describe('the page of the readers', () => {
     stubApi({})
     panel()
     expect(screen.queryByLabelText(/email/i)).toBeNull()
-    expect((screen.getByLabelText('Language of the reader') as HTMLSelectElement).value).toBe('en')
+    expect(screen.getByLabelText<HTMLSelectElement>('Language of the reader').value).toBe('en')
     expect(screen.queryByTestId('language-note')).toBeNull()
   })
 
@@ -188,7 +188,7 @@ describe('the page of the readers', () => {
     expect(asked).toEqual([])
   })
 
-  it('offers each person what an admin can do: bots to an active reader, "Add back" to a removed one, and a link to the others', async () => {
+  it('offers each person what an admin can do: bots to an active reader, "Add back" to a removed one, and a link to the others', () => {
     stubApi({})
     panel({
       readers: [
