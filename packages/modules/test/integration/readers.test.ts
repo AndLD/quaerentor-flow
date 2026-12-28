@@ -1,6 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { PERMISSION } from '@quaerentor/contracts'
+import { Prisma } from '../../src/generated/prisma/client.js'
 import { SUPER_ADMIN_ROLE_ID } from '../../src/access/index.js'
 import { createDatabase, migrateDatabase, type Database } from '../../src/database/index.js'
 import { SymmetricSecretCipher } from '../../src/secrets/index.js'
@@ -500,5 +501,31 @@ describe('the readers of a bot', () => {
     expect(await stateOf(1010)).toBe('active')
     expect((await database.telegramReader.findUniqueOrThrow({ where: { telegramId: 1010n } })).linkId).toBeNull()
     expect(READER_STATE.Active).toBe('active')
+  })
+
+  it('reads a language the service does not know as English, and passes on a failure that is no erased bot', async () => {
+    await database.telegramReader.create({
+      data: { telegramId: 6001n, name: 'Old', language: 'xx', state: 'active', stateAt: now, joinedAt: now }
+    })
+    await database.readerBot.create({ data: { telegramId: 6001n, botId: BOT, addedAt: now } })
+    expect((await readers.ofBot(BOT)).find((reader) => reader.telegramId === '6001')?.language).toBe('en')
+
+    const failing = (code: string): PrismaReaderRepository =>
+      new PrismaReaderRepository({
+        bot: { count: () => Promise.resolve(1) },
+        readerLink: {
+          create: () => Promise.reject(new Prisma.PrismaClientKnownRequestError('failed', { code, clientVersion: '7' }))
+        }
+      } as unknown as Database)
+    const link = {
+      id: newId(),
+      digest: 'd',
+      sealedCode: 's',
+      language: 'uk' as const,
+      createdBy: OWNER,
+      createdAt: now
+    }
+    expect(await failing('P2003').addLink({ ...link, botId: BOT })).toBe(false)
+    await expect(failing('P2002').addLink({ ...link, botId: BOT })).rejects.toThrow('failed')
   })
 })
