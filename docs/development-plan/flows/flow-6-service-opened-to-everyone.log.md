@@ -3714,3 +3714,8 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-29 01:03 — decision D2: the readers of a bot get its posts on the service's keys too (step 10j)
 - **By the owner:** read in the report on `0.2.12`; it replaces the rule that such posts go to the owner's own chat alone
 - **Who builds it:** 27.2, told before its pull request #824 merges, takes the verdict out of the code, the contracts, the messages, the specification and record 0013; 27.3 is told to use no such verdict; 27.4.md is corrected here, and its "Go:" names the change · **Decided by:** owner
+
+### 2026-12-29 01:28 — decision D2: `0.2.13` follows `0.2.12` without a question (steps 10l and 10m)
+- **By the owner:** "complete and cut of 0.2.12 without asking me, and then start and complete and cut of 0.2.13 without asking me. No intermediate ask needed." It takes away the stop after `0.2.12` and the one of the cut 10m; the flow stops after the release of `0.2.13`, before the acceptance (step 12)
+- **Held sessions, opened now** since the app starts one only on a turn of the owner; each waits for "Go:" · I-234 `local_f61f5d79-72b2-46d0-bab6-3fa367732972` (f6-r55-i-234) · I-235 `local_9ee607b8-4fc8-4aa1-a179-a106748dbd4f` (f6-r55-i-235) · I-237 `local_2e5644d1-4c07-4738-ae19-a7130782fc92` (f6-r55-i-237) · the cut `local_4b34f305-8076-4588-bb69-194b8fcde9d6` (f6-r56-cut-0-2-13)
+- **Row 55 starts** once `0.2.12` is on both servers and checked: its units start from what production runs · **Decided by:** owner (the chain), orchestrator (the order)
