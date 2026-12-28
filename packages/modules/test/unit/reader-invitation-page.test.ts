@@ -9,7 +9,7 @@ import { ReaderInvitationPageController } from '../../src/readers/interfaces/rea
 const WORKING: ReadLink = { language: 'uk', botName: 'Energy', telegramUrl: 'https://t.me/flow_bot?start=abc' }
 
 const controllerOf = (read: ReaderLinks['read']): ReaderInvitationPageController =>
-  new ReaderInvitationPageController({ read } as ReaderLinks)
+  new ReaderInvitationPageController({ read } as unknown as ReaderLinks)
 
 describe('the reading of an invitation link for its page (task 27.5)', () => {
   it('gives what a link that works opens, as the readers module reads it', async () => {
