@@ -7,9 +7,9 @@ import type {
 export class MemoryRequestSecrets implements RequestSecretRepository {
   readonly secrets = new Map<string, StoredRequestSecret>()
 
-  save(secret: StoredRequestSecret): Promise<void> {
-    this.secrets.set(`${secret.botId}/${secret.name}`, secret)
-    return Promise.resolve()
+  save(secret: StoredRequestSecret): Promise<boolean> {
+    this.secrets.set(`${secret.botId}/${secret.name}`, { ...secret, ownerId: undefined })
+    return Promise.resolve(true)
   }
 
   recordOf(botId: string, name: string): Promise<string | null> {

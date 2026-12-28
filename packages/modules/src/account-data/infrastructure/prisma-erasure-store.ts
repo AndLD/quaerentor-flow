@@ -48,6 +48,12 @@ export class PrismaErasureStore implements ErasureStore {
       await transaction.$executeRaw`
         update runs set user_id = bots.user_id from bots
         where bots.id = runs.bot_id and runs.user_id = ${userId}::uuid and bots.user_id <> ${userId}::uuid`
+      // The reviews of those posts name the user too (who decides them, and who did), with no foreign key to hold them: they go to the bot's owner, and a
+      // decision of the erased user keeps no name
+      await transaction.$executeRaw`
+        update run_reviews set user_id = bots.user_id from runs join bots on bots.id = runs.bot_id
+        where run_reviews.run_id = runs.id and run_reviews.user_id = ${userId}::uuid and bots.user_id <> ${userId}::uuid`
+      await transaction.$executeRaw`update run_reviews set decided_by = null where decided_by = ${userId}::uuid`
       await transaction.libraryUse.deleteMany({ where: ofBots })
       await transaction.libraryEntry.deleteMany({ where: { addedBy: userId, visibility: LIBRARY_VISIBILITY.Private } })
       // What the user shared stays with the library, with no one's name

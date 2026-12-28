@@ -53,7 +53,13 @@ const ownerView = (invitation: StoredInvitation): StoredInvitation => ({
 export const INVITATION_HELD_DAYS = 90
 
 /** Why an invitation was not made. */
-export const INVITE_REFUSAL = { OwnAddress: 'own-address', Limit: 'limit', NoRoom: 'no-room' } as const
+export const INVITE_REFUSAL = {
+  OwnAddress: 'own-address',
+  Limit: 'limit',
+  NoRoom: 'no-room',
+  /** The bot is not the inviter's any more (it was handed over meanwhile): as for a bot that is not theirs, there is none. */
+  NotOwner: 'not-owner'
+} as const
 export type InviteRefusal = (typeof INVITE_REFUSAL)[keyof typeof INVITE_REFUSAL]
 
 /** Why an invitation is not accepted: the bot has no room for another guest (it stays, and nothing is told to the owner, who must not learn that the address has an account). */
@@ -166,6 +172,7 @@ export class BotInvitations {
     )
     if (made === REPLACED.NoRoom) return INVITE_REFUSAL.NoRoom
     if (made === REPLACED.DayUsed) return INVITE_REFUSAL.Limit
+    if (made === REPLACED.NotOwner) return INVITE_REFUSAL.NotOwner
     // One job for every address: what depends on whether it has an account (the notification, the email's language) is done there, so that nothing of it shows
     await this.queue.send(
       botInvitationEmailQueue,

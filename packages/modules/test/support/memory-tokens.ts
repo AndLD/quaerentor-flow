@@ -11,9 +11,9 @@ export class MemoryTokens implements DestinationTokenRepository {
     return `${botId}/${destinationId}`
   }
 
-  save(token: StoredToken): Promise<void> {
-    this.tokens.set(MemoryTokens.key(token.botId, token.destinationId), token)
-    return Promise.resolve()
+  save(token: StoredToken): Promise<boolean> {
+    this.tokens.set(MemoryTokens.key(token.botId, token.destinationId), { ...token, ownerId: undefined })
+    return Promise.resolve(true)
   }
 
   delete(botId: string, destinationId: string): Promise<boolean> {

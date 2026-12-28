@@ -1205,7 +1205,7 @@
     "invitationOwnAddress": "To Twój własny adres: bot już jest Twój.",
     "invitationOtherAccount": "To zaproszenie jest dla innego konta.",
     "guestsLimit": "Bot jest udostępniony tylu osobom, ile pozwala plan jego właściciela. Spróbuj, gdy będzie miejsce.",
-    "handoverBusy": "Trwa uruchomienie tego bota, ponowne wysyłanie lub czyszczenie jego wpisów, więc nie można go teraz przekazać. Spróbuj ponownie, gdy to się zakończy.",
+    "handoverBusy": "Trwa uruchomienie tego bota lub ponowne wysyłanie jego wpisów, więc nie można go teraz przekazać. Spróbuj ponownie, gdy to się zakończy.",
     "handoverDoesNotFit": "Bot nie mieści się w Twoim planie, więc nie został Ci przekazany."
   },
   "SignIn": {
@@ -4862,7 +4862,7 @@
         "lead": "Przekaż bota innej osobie, która zostanie jego właścicielem. Przyjmuje go w panelu; oferta wygasa po 14 dniach albo gdy ją wycofasz, a Ty nigdy nie dowiesz się, czy adres ma konto.",
         "goes": "Przechodzi z botem: jego ustawienia z wersjami, harmonogram, kanały z szablonami, źródła, uruchomienia, wpisy i statystyki, wpisy czekające na przegląd oraz jego goście (ci ponad planem nowego właściciela odpoczywają). Uruchomienia, które wykonałeś, nadal liczą się Tobie.",
         "stays": "Nie przechodzi: żaden token ani klucz nie zmienia rąk. Tokeny kanałów, klucze zapytań o dane i własne klucze bota są usuwane, a Twój osobisty skrót jest wyłączony, bo trafia do Twojego czatu. Bot jest wstrzymany, dopóki nowy właściciel nie poda własnych i go nie wznowi. Klucz wpisany w adres lub nagłówek przechodzi z ustawieniami: podawaj klucze tylko przez pola na sekrety.",
-        "rules": "Bot musi się mieścić w planie nowego właściciela i nie jest przekazywany, dopóki trwa uruchomienie, ponowne wysyłanie lub czyszczenie. Jego oczekujące zaproszenia kończą się wraz z przekazaniem, a bot z biblioteki botów opuszcza ją, dopóki nowy właściciel nie opublikuje go ponownie.",
+        "rules": "Bot musi się mieścić w planie nowego właściciela i nie jest przekazywany, dopóki trwa uruchomienie lub ponowne wysyłanie. Jego oczekujące zaproszenia kończą się wraz z przekazaniem, a bot z biblioteki botów opuszcza ją, dopóki nowy właściciel nie opublikuje go ponownie.",
         "noEmail": "E-maile nie są jeszcze wysyłane. Po złożeniu oferty skopiuj jej link i wyślij go osobie samodzielnie. Przyjąć ją może tylko konto z tym adresem.",
         "emailGoesOut": "E-mail z linkiem trafia na podany adres. Możesz też skopiować link i wysłać go samodzielnie.",
         "email": "E-mail nowego właściciela",

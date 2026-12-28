@@ -57,7 +57,7 @@
         "The new owner finds the bot paused, gives their own tokens and keys, and resumes it. The runs you made stay counted to you."
       ],
       "closing": [
-        "The bot must fit the new owner’s plan, and it is not handed over while a run, a resend or a clearing of its posts works; the person is told what does not fit, and the offer waits."
+        "The bot must fit the new owner’s plan, and it is not handed over while a run or a resend of its posts works; the person is told what does not fit, and the offer waits."
       ]
     }
   ]

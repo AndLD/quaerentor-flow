@@ -124,6 +124,7 @@ export class BotInvitationsController {
         message: 'The address is the owner’s own'
       })
     }
+    if (made === INVITE_REFUSAL.NotOwner) throw new NotFoundException('No such bot')
     if (made === INVITE_REFUSAL.Limit) {
       throw new HttpException(
         { code: API_ERROR_CODE.InvitationLimit, message: 'The invitations of the day are used up' },

@@ -1205,7 +1205,7 @@
     "invitationOwnAddress": "Das ist Ihre eigene Adresse: Der Bot gehört schon Ihnen.",
     "invitationOtherAccount": "Diese Einladung gilt für ein anderes Konto.",
     "guestsLimit": "Der Bot ist mit so vielen Personen geteilt, wie der Tarif seines Besitzers erlaubt. Versuchen Sie es, wenn wieder Platz ist.",
-    "handoverBusy": "Ein Lauf dieses Bots, ein erneutes Senden oder ein Löschen seiner Beiträge läuft gerade, daher kann er jetzt nicht übergeben werden. Versuchen Sie es erneut, wenn es fertig ist.",
+    "handoverBusy": "Ein Lauf dieses Bots oder ein erneutes Senden seiner Beiträge läuft gerade, daher kann er jetzt nicht übergeben werden. Versuchen Sie es erneut, wenn es fertig ist.",
     "handoverDoesNotFit": "Der Bot passt nicht zu Ihrem Tarif und wurde deshalb nicht an Sie übergeben."
   },
   "SignIn": {
@@ -4862,7 +4862,7 @@
         "lead": "Übergeben Sie den Bot an eine andere Person, die ihn dann besitzt. Sie nimmt ihn im Cabinet an; das Angebot endet nach 14 Tagen oder wenn Sie es zurückziehen, und Ihnen wird nie gesagt, ob eine Adresse ein Konto hat.",
         "goes": "Geht mit dem Bot: seine Einstellungen mit ihren Versionen, sein Zeitplan, die Kanäle mit ihren Vorlagen, die Quellen, Läufe, Beiträge und Statistiken, die Beiträge, die auf Prüfung warten, und seine Gäste (die über dem Tarif des neuen Eigentümers ruhen). Die Läufe, die Sie gemacht haben, bleiben Ihnen zugerechnet.",
         "stays": "Geht nicht mit: Kein Token und kein Schlüssel wechselt die Hände. Die Tokens der Kanäle, die Schlüssel der Datenabfragen und die eigenen Schlüssel des Bots werden gelöscht, und Ihr persönlicher Digest wird ausgeschaltet, da er an Ihren Chat geht. Der Bot ist pausiert, bis der neue Eigentümer seine eigenen angibt und ihn fortsetzt. Ein Schlüssel, den Sie in eine Adresse oder einen Header getippt haben, geht mit den Einstellungen mit: Geben Sie Schlüssel nur über ihre geheimen Felder an.",
-        "rules": "Der Bot muss zum Tarif des neuen Eigentümers passen und wird nicht übergeben, solange ein Lauf, ein erneutes Senden oder ein Löschen läuft. Seine wartenden Einladungen enden mit der Übergabe, und ein Bot aus der Bot-Bibliothek verlässt sie, bis der neue Eigentümer ihn erneut veröffentlicht.",
+        "rules": "Der Bot muss zum Tarif des neuen Eigentümers passen und wird nicht übergeben, solange ein Lauf oder ein erneutes Senden läuft. Seine wartenden Einladungen enden mit der Übergabe, und ein Bot aus der Bot-Bibliothek verlässt sie, bis der neue Eigentümer ihn erneut veröffentlicht.",
         "noEmail": "Es werden noch keine E-Mails verschickt. Kopieren Sie nach dem Angebot den Link und schicken Sie ihn der Person selbst. Nur das Konto mit dieser E-Mail kann es annehmen.",
         "emailGoesOut": "Eine E-Mail mit dem Link geht an die angegebene Adresse. Sie können den Link auch kopieren und selbst senden.",
         "email": "E-Mail des neuen Eigentümers",

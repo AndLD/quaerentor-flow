@@ -133,7 +133,7 @@ export class InvitationsController {
         if (accepted.refused === HANDOVER_REFUSAL.Busy) {
           throw new ConflictException({
             code: API_ERROR_CODE.HandoverBusy,
-            message: 'A run, a resend or a clearing of the bot works: try again when it is done'
+            message: 'A run of the bot, or a resend of its posts, works: try again when it is done'
           })
         }
         throw new UnprocessableEntityException({

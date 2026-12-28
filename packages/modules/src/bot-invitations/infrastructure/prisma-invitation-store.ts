@@ -130,6 +130,11 @@ export class PrismaInvitationStore implements InvitationStore {
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-invitations:${invitation.invitedBy}`}))`
       // The people of a bot are counted under a lock of the bot, which the accepting of an invitation takes too: an invitation that becomes a guest is counted once
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-room:${invitation.botId}`}))`
+      // The bot may have been handed over while this waited for the lock: its former owner invites nobody to it any more
+      const owns = await transaction.bot.count({
+        where: { id: invitation.botId, userId: invitation.invitedBy, deletedAt: null }
+      })
+      if (owns === 0) return REPLACED.NotOwner
       const [guests, waiting] = await Promise.all([
         transaction.botGuest.count({ where: { botId: invitation.botId } }),
         transaction.botInvitation.count({
@@ -206,6 +211,11 @@ export class PrismaInvitationStore implements InvitationStore {
   ): Promise<Accepted> {
     return this.database.$transaction(async (transaction) => {
       await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`bot-room:${invitation.botId}`}))`
+      // The inviter must still own the bot: an invitation of its former owner does not make a guest of it
+      const owned = await transaction.bot.count({
+        where: { id: invitation.botId, userId: invitation.invitedBy, deletedAt: null }
+      })
+      if (owned === 0) return ACCEPTED.Ended
       // A guest whose access holds takes no more room; one whose access rests, or a new one, needs it
       const existing = await transaction.botGuest.findUnique({
         where: { botId_userId: { botId: invitation.botId, userId } },

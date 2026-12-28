@@ -57,7 +57,7 @@
         "Der neue Eigentümer findet den Bot pausiert, gibt seine eigenen Tokens und Schlüssel an und setzt ihn fort. Die Läufe, die Sie gemacht haben, bleiben Ihnen zugerechnet."
       ],
       "closing": [
-        "Der Bot muss zum Tarif des neuen Eigentümers passen und wird nicht übergeben, solange ein Lauf, ein erneutes Senden oder ein Löschen seiner Beiträge läuft; die Person erfährt, was nicht passt, und das Angebot wartet."
+        "Der Bot muss zum Tarif des neuen Eigentümers passen und wird nicht übergeben, solange ein Lauf oder ein erneutes Senden seiner Beiträge läuft; die Person erfährt, was nicht passt, und das Angebot wartet."
       ]
     }
   ]

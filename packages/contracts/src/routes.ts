@@ -1436,7 +1436,7 @@ export const API_ROUTES = {
     path: '/invitations/{invitationId}/accept',
     operationId: 'acceptInvitation',
     summary:
-      'Accepts an invitation for the confirmed email of the signed-in account, and gives them the access; 404 for anyone else and for an invitation that has ended; 422 guests_limit when the bot has as many guests as the plan of its owner allows now, and the invitation waits (task 22.3, 22.5). For the offer of the bot itself (access owner): 409 handover_busy while a run, a resend or a clearing of the bot works, 422 handover_does_not_fit with the limits of the new owner\'s plan that the bot passes in `limits` (task 22.6)',
+      'Accepts an invitation for the confirmed email of the signed-in account, and gives them the access; 404 for anyone else and for an invitation that has ended; 422 guests_limit when the bot has as many guests as the plan of its owner allows now, and the invitation waits (task 22.3, 22.5). For the offer of the bot itself (access owner): 409 handover_busy while a run of the bot, or a resend of its posts, works, 422 handover_does_not_fit with the limits of the new owner\'s plan that the bot passes in `limits` (task 22.6)',
     response: acceptedInvitationSchema
   },
   declineInvitation: {

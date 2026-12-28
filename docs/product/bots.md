@@ -165,7 +165,7 @@ The owner may **hand a bot over** to another user, who then owns it.
   the cabinet, and the owner is never told whether an email has an account. One offer waits for a bot at a time: a new one takes the place of the one before,
   to whatever address, and it takes no room of the guests (the limit of guests counts people, and the offer is not one).
 - It can be accepted only when the bot fits the new owner's plan (the number of bots, the topics, the fixed items); they are told what does not, and the offer
-  waits. It is not accepted while a run of the bot works, nor while a resend or a clearing of its posts does. The retention period is cut to what the new
+  waits. It is not accepted while a run of the bot works, nor while a resend of its posts does (a take-down or an admin's clearing that is under way is not seen: the post it has not yet taken down stays in the channel, which the new owner cannot take down until they give their own token). The retention period is cut to what the new
   plan allows, at each read, and the settings keep what the former owner set.
 - **What goes with the bot:** its settings and their versions, its schedule, its channels with their templates, its sources (a private source that the former
   owner added is copied into the new owner's, so that it stays when the former owner's account is erased), its runs, posts and

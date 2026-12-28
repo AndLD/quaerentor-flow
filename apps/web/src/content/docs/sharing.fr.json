@@ -57,7 +57,7 @@
         "Le nouveau propriétaire trouve le bot en pause, ajoute ses jetons et ses clés, et le reprend. Les exécutions que vous avez faites restent comptées pour vous."
       ],
       "closing": [
-        "Le bot doit tenir dans le forfait du nouveau propriétaire, et il n’est pas cédé pendant qu’une exécution, un renvoi ou un effacement de ses publications est en cours ; la personne est informée de ce qui ne tient pas, et l’offre attend."
+        "Le bot doit tenir dans le forfait du nouveau propriétaire, et il n’est pas cédé pendant qu’une exécution ou un renvoi de ses publications est en cours ; la personne est informée de ce qui ne tient pas, et l’offre attend."
       ]
     }
   ]

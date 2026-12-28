@@ -9,11 +9,14 @@ export interface StoredRequestSecret {
   /** A copy of the origins the record seals, for the API, which cannot open it; none for a secret kept before they were (22.2). */
   readonly origins: readonly string[] | null
   readonly at: Date
+  /** The user who saves it, who must still own the bot when the row is written (it may have been handed over meanwhile, task 22.6). */
+  readonly ownerId?: string
 }
 
 /** The store of the secrets of the bots' data requests. */
 export interface RequestSecretRepository {
-  save(secret: StoredRequestSecret): Promise<void>
+  /** False when the bot is not the owner's any more (or is deleted): nothing is written. */
+  save(secret: StoredRequestSecret): Promise<boolean>
   recordOf(botId: string, name: string): Promise<string | null>
   delete(botId: string, name: string): Promise<void>
   ofBot(botId: string): Promise<StoredRequestSecret[]>

@@ -57,7 +57,7 @@
         "Nowy właściciel znajduje bota wstrzymanego, podaje własne tokeny i klucze i go wznawia. Uruchomienia, które wykonałeś, nadal liczą się Tobie."
       ],
       "closing": [
-        "Bot musi się mieścić w planie nowego właściciela i nie jest przekazywany, dopóki trwa uruchomienie, ponowne wysyłanie lub czyszczenie jego wpisów; osoba dowiaduje się, co się nie mieści, a oferta czeka."
+        "Bot musi się mieścić w planie nowego właściciela i nie jest przekazywany, dopóki trwa uruchomienie lub ponowne wysyłanie jego wpisów; osoba dowiaduje się, co się nie mieści, a oferta czeka."
       ]
     }
   ]

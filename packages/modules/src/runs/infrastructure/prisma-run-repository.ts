@@ -321,10 +321,23 @@ async function snapshotOf(
   return version
 }
 
+/** How many times the start of a run is made again when its bot was handed over meanwhile. */
+const MOST_STARTS = 3
+const OWNER_MOVED = Symbol('owner-moved')
+
 export class PrismaRunRepository implements RunRepository {
   constructor(private readonly database: Database) {}
 
-  start(request: StartRequest): Promise<StartOutcome> {
+  async start(request: StartRequest): Promise<StartOutcome> {
+    // A bot handed over between the read of its user and the hold of its row has another user than the one whose row was held: the start is made again (task 22.6)
+    for (let attempt = 0; attempt < MOST_STARTS; attempt++) {
+      const outcome = await this.startOnce(request)
+      if (outcome !== OWNER_MOVED) return outcome
+    }
+    throw new Error('The bot kept changing hands while a run was started')
+  }
+
+  private startOnce(request: StartRequest): Promise<StartOutcome | typeof OWNER_MOVED> {
     const { runId, botId, trigger, at, limitOf, windowOf } = request
     return this.database.$transaction(async (transaction) => {
       const owner = await transaction.bot.findUnique({ where: { id: botId }, select: { userId: true } })
@@ -333,6 +346,7 @@ export class PrismaRunRepository implements RunRepository {
       await transaction.$queryRaw`select id from users where id = ${owner.userId}::uuid for update`
       await transaction.$queryRaw`select id from bots where id = ${botId}::uuid for update`
       const bot = await transaction.bot.findUniqueOrThrow({ where: { id: botId } })
+      if (bot.userId !== owner.userId) return OWNER_MOVED
       if (bot.deletedAt !== null) return { refused: RUN_FAILURE.NotFound }
       const user = await transaction.user.findUniqueOrThrow({
         where: { id: bot.userId },

@@ -1205,7 +1205,7 @@
     "invitationOwnAddress": "That is your own address: the bot is already yours.",
     "invitationOtherAccount": "This invitation is for another account.",
     "guestsLimit": "The bot is shared with as many people as the plan of its owner allows. Try again when there is room.",
-    "handoverBusy": "A run of this bot, a resend or a clearing of its posts is at work, so it cannot be handed over now. Try again when it is done.",
+    "handoverBusy": "A run of this bot, or a resend of its posts, is at work, so it cannot be handed over now. Try again when it is done.",
     "handoverDoesNotFit": "The bot does not fit your plan, so it was not handed over to you."
   },
   "SignIn": {
@@ -4862,7 +4862,7 @@
         "lead": "Hand the bot over to another person, who then owns it. They accept it in the cabinet; the offer ends after 14 days or when you take it back, and you are never told whether an address has an account.",
         "goes": "Goes with the bot: its settings with their versions, its schedule, channels with their templates, sources, runs, posts and statistics, the posts that wait for review and its guests (those above the new owner’s plan rest). The runs you made stay counted to you.",
         "stays": "Does not go: no token and no key changes hands. The tokens of the channels, the keys of the data requests and the bot’s own keys are deleted, and your personal digest is switched off, since it goes to your chat. The bot is paused until the new owner gives their own and resumes it. A key that you typed into an address or a header does go, with the settings: give keys only through their secret fields.",
-        "rules": "The bot must fit the new owner’s plan, and it is not handed over while a run, a resend or a clearing of it works. Its invitations that wait end with the handover, and a bot that is in the bots library leaves it until the new owner publishes it again.",
+        "rules": "The bot must fit the new owner’s plan, and it is not handed over while a run or a resend of it works. Its invitations that wait end with the handover, and a bot that is in the bots library leaves it until the new owner publishes it again.",
         "noEmail": "No email goes out yet. After you offer the bot, copy the link of the offer and send it to the person yourself. Only the account with that email can accept it.",
         "emailGoesOut": "An email with the link goes to the address you give. You can also copy the link and send it yourself.",
         "email": "Email of the new owner",

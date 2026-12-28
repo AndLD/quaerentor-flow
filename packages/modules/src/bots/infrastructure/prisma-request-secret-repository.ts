@@ -10,12 +10,21 @@ function originsOf(value: Prisma.JsonValue | null): string[] | null {
 export class PrismaRequestSecretRepository implements RequestSecretRepository {
   constructor(private readonly database: Database) {}
 
-  async save({ botId, name, record, hint, keyId, origins, at }: StoredRequestSecret): Promise<void> {
+  async save({ botId, name, record, hint, keyId, origins, at, ownerId }: StoredRequestSecret): Promise<boolean> {
     const copy = origins === null ? Prisma.DbNull : [...origins]
-    await this.database.requestSecret.upsert({
-      where: { botId_name: { botId, name } },
-      create: { botId, name, record, hint, keyId, origins: copy, createdAt: at, updatedAt: at },
-      update: { record, hint, keyId, origins: copy, updatedAt: at }
+    return this.database.$transaction(async (transaction) => {
+      // The bot may have been handed over since the owner was asked: a key of the former owner is never written into it
+      if (ownerId !== undefined) {
+        const live = await transaction.$queryRaw<{ id: string }[]>`
+          select id from bots where id = ${botId}::uuid and user_id = ${ownerId}::uuid and deleted_at is null for update`
+        if (live.length === 0) return false
+      }
+      await transaction.requestSecret.upsert({
+        where: { botId_name: { botId, name } },
+        create: { botId, name, record, hint, keyId, origins: copy, createdAt: at, updatedAt: at },
+        update: { record, hint, keyId, origins: copy, updatedAt: at }
+      })
+      return true
     })
   }
 

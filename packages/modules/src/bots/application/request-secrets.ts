@@ -75,7 +75,17 @@ export class RequestSecrets {
     const record = this.encrypter.encrypt(sealedTextOf(value, given), requestSecretPlace(botId, name))
     const at = this.clock.now()
     const hint = hintOf(value)
-    await this.repository.save({ botId, name, record, hint, keyId: this.encrypter.keyIdOf(record), origins: given, at })
+    const written = await this.repository.save({
+      botId,
+      ownerId: owner.id,
+      name,
+      record,
+      hint,
+      keyId: this.encrypter.keyIdOf(record),
+      origins: given,
+      at
+    })
+    if (!written) return failed(TOKEN_FAILURE.NotFound)
     const asked = await this.originsAsked(botId, owner)
     return succeeded(statusOf({ botId, name, record, hint, keyId: '', origins: given, at }, owner, asked))
   }

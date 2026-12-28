@@ -1205,7 +1205,7 @@
     "invitationOwnAddress": "C’est votre propre adresse : le bot est déjà à vous.",
     "invitationOtherAccount": "Cette invitation est pour un autre compte.",
     "guestsLimit": "Le bot est partagé avec autant de personnes que l’offre de son propriétaire le permet. Réessayez quand il y aura de la place.",
-    "handoverBusy": "Une exécution de ce bot, un renvoi ou un effacement de ses publications est en cours, donc il ne peut pas être cédé maintenant. Réessayez quand c’est terminé.",
+    "handoverBusy": "Une exécution de ce bot ou un renvoi de ses publications est en cours, donc il ne peut pas être cédé maintenant. Réessayez quand c’est terminé.",
     "handoverDoesNotFit": "Le bot ne tient pas dans votre forfait, il ne vous a donc pas été cédé."
   },
   "SignIn": {
@@ -4862,7 +4862,7 @@
         "lead": "Cédez le bot à une autre personne, qui en devient alors propriétaire. Elle l’accepte dans l’espace personnel ; l’offre prend fin après 14 jours ou quand vous la retirez, et on ne vous dit jamais si une adresse a un compte.",
         "goes": "Suit le bot : ses réglages avec leurs versions, son calendrier, ses canaux avec leurs modèles, ses sources, ses exécutions, ses publications et ses statistiques, les publications qui attendent une relecture et ses invités (ceux au-delà du forfait du nouveau propriétaire sont en repos). Les exécutions que vous avez faites restent comptées pour vous.",
         "stays": "Ne suit pas : aucun jeton ni aucune clé ne change de mains. Les jetons des canaux, les clés des requêtes de données et les clés propres du bot sont supprimés, et votre résumé personnel est désactivé, puisqu’il va dans votre chat. Le bot est mis en pause jusqu’à ce que le nouveau propriétaire ajoute les siens et le reprenne. Une clé que vous avez saisie dans une adresse ou un en-tête suit, avec les réglages : ne donnez les clés que par leurs champs secrets.",
-        "rules": "Le bot doit tenir dans le forfait du nouveau propriétaire, et il n’est pas cédé pendant qu’une exécution, un renvoi ou un effacement est en cours. Ses invitations en attente prennent fin avec la cession, et un bot de la bibliothèque des bots la quitte jusqu’à ce que le nouveau propriétaire le publie de nouveau.",
+        "rules": "Le bot doit tenir dans le forfait du nouveau propriétaire, et il n’est pas cédé pendant qu’une exécution ou un renvoi est en cours. Ses invitations en attente prennent fin avec la cession, et un bot de la bibliothèque des bots la quitte jusqu’à ce que le nouveau propriétaire le publie de nouveau.",
         "noEmail": "Aucun e-mail n’est encore envoyé. Après l’offre, copiez le lien de l’offre et envoyez-le vous-même à la personne. Seul le compte portant cet e-mail peut l’accepter.",
         "emailGoesOut": "Un e-mail avec le lien part à l’adresse indiquée. Vous pouvez aussi copier le lien et l’envoyer vous-même.",
         "email": "E-mail du nouveau propriétaire",

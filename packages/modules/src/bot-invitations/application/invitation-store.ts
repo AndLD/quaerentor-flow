@@ -69,7 +69,8 @@ export interface ExpiredInvitation {
 }
 
 /** How the making of an invitation ended: made, or why not. */
-export const REPLACED = { Made: 'made', DayUsed: 'day-used', NoRoom: 'no-room' } as const
+/** `NotOwner`: the user who invites no longer owns the bot (it was handed over while the invitation waited for its turn). */
+export const REPLACED = { Made: 'made', DayUsed: 'day-used', NoRoom: 'no-room', NotOwner: 'not-owner' } as const
 export type Replaced = (typeof REPLACED)[keyof typeof REPLACED]
 
 /** How the accepting of an invitation ended: the access is the person's, the invitation had ended meanwhile, or the bot has no room for another guest. */

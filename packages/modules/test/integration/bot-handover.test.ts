@@ -6,6 +6,9 @@ import { botInvitationEmailQueue } from '@quaerentor/contracts'
 import { InvitationMails } from '../../src/bot-invitations/application/invitation-mails.js'
 import { createEmailLog } from '../../src/notifications/index.js'
 import type { Email, EmailSender } from '@quaerentor/kernel'
+import { settingsUnchangedSince } from '../../src/bot-versions/index.js'
+import { PrismaDestinationTokenRepository } from '../../src/bots/infrastructure/prisma-destination-token-repository.js'
+import { PrismaRequestSecretRepository } from '../../src/bots/infrastructure/prisma-request-secret-repository.js'
 import { PrismaErasureStore } from '../../src/account-data/infrastructure/prisma-erasure-store.js'
 import { GUEST_ACCESS } from '../../src/bot-access/index.js'
 import { BotHandover, HANDOVER_REFUSAL } from '../../src/bot-invitations/application/bot-handover.js'
@@ -392,6 +395,90 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       ])
     })
 
+    it('writes the version that takes the digest out as a change of the settings, so that a page left open cannot save it back', async () => {
+      await service.accept(BEA, await offer('bea@example.com'))
+
+      const newest = await database.botVersion.findUniqueOrThrow({
+        where: { botId_version: { botId: BOT, version: 2 } }
+      })
+      expect(newest.changes).toContain('settings')
+      expect(await settingsUnchangedSince(database, BOT, 1, 2)).toBe(false)
+    })
+
+    it('takes the bot out of the library as its owner does: the snapshots go and the review starts again', async () => {
+      await database.botProfile.create({
+        data: {
+          botId: BOT,
+          published: true,
+          publishedAt: START,
+          review: 'approved',
+          reviewedAt: START,
+          createdAt: START,
+          updatedAt: START
+        }
+      })
+      await database.botSnapshot.create({
+        data: {
+          id: randomUUID(),
+          botId: BOT,
+          status: 'public',
+          number: 1,
+          madeAt: START,
+          botVersion: 1,
+          fingerprint: 'f'
+        }
+      })
+
+      await service.accept(BEA, await offer('bea@example.com'))
+
+      expect(await database.botSnapshot.count({ where: { botId: BOT } })).toBe(0)
+      expect(await database.botProfile.findUniqueOrThrow({ where: { botId: BOT } })).toMatchObject({
+        published: false,
+        review: 'none'
+      })
+    })
+
+    it('writes no token or key of the former owner into the bot after it was handed over, and brings no deleted copy back', async () => {
+      await stock()
+      await service.accept(BEA, await offer('bea@example.com'))
+      const at = START
+      const tokens = new PrismaDestinationTokenRepository(database)
+      const secrets = new PrismaRequestSecretRepository(database)
+
+      expect(
+        await tokens.save({ botId: BOT, ownerId: ANN, destinationId: 'd1', record: 'x', hint: '…x', keyId: 'k', at })
+      ).toBe(false)
+      expect(
+        await secrets.save({
+          botId: BOT,
+          ownerId: ANN,
+          name: 'api',
+          record: 'x',
+          hint: '…x',
+          keyId: 'k',
+          origins: [],
+          at
+        })
+      ).toBe(false)
+      expect(
+        await tokens.save({
+          botId: BOT,
+          destinationId: 'd1',
+          record: 'x',
+          hint: '…x',
+          keyId: 'k',
+          at,
+          telegramBotId: randomUUID()
+        })
+      ).toBe(false)
+      expect(await database.botSecret.count({ where: { botId: BOT } })).toBe(0)
+      expect(await database.requestSecret.count({ where: { botId: BOT } })).toBe(0)
+      // The new owner gives theirs
+      expect(
+        await tokens.save({ botId: BOT, ownerId: BEA, destinationId: 'd1', record: 'y', hint: '…y', keyId: 'k', at })
+      ).toBe(true)
+    })
+
     it('lets the former owner stay as an editor, a viewer or not at all, and the new owner be no guest of their own bot', async () => {
       for (const keeps of ['editor', 'viewer', 'none'] as const) {
         await database.botGuest.deleteMany()
@@ -574,6 +661,22 @@ describe('handing a bot over, in the database (task 22.6)', () => {
     })
   })
 
+  describe('an invitation of the former owner that waited for its turn', () => {
+    it('makes no invitation and no guest of the bot of another owner', async () => {
+      const invitation = await offer('cal@example.com')
+      await database.botInvitation.deleteMany()
+      const made = await service.invite(owner, BOT, { email: 'cal@example.com', access: 'viewer' })
+      expect(typeof made === 'string').toBe(false)
+      const waiting = await database.botInvitation.findFirstOrThrow()
+      await database.bot.update({ where: { id: BOT }, data: { userId: BEA } })
+
+      expect(await service.invite(owner, BOT, { email: 'dan@example.com', access: 'viewer' })).toBe('not-owner')
+      expect(await service.accept(CAL, waiting.id)).toBeNull()
+      expect(await database.botGuest.count()).toBe(0)
+      expect(invitation).toBeDefined()
+    })
+  })
+
   describe('the places that look for a thing by the bot’s owner', () => {
     it('counts the bot to the new owner and not to the former one', async () => {
       const id = await offer('bea@example.com')
@@ -656,6 +759,31 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       expect(await erase(ANN)).toBe(true)
 
       expect(await database.run.count({ where: { botId: BOT, userId: BEA } })).toBe(1)
+    })
+
+    it('moves the reviews of the posts, and takes the name of the erased user from the decisions', async () => {
+      const runId = '00000000-0000-4000-8000-000000000a08'
+      await addRun(runId, ANN)
+      await database.runReview.create({
+        data: {
+          runId,
+          userId: ANN,
+          state: 'published',
+          waitHours: 24,
+          atEnd: 'drop',
+          decidedBy: ANN,
+          decidedAt: START,
+          createdAt: START
+        }
+      })
+      await service.accept(BEA, await offer('bea@example.com'))
+
+      expect(await erase(ANN)).toBe(true)
+
+      expect(await database.runReview.findUniqueOrThrow({ where: { runId } })).toMatchObject({
+        userId: BEA,
+        decidedBy: null
+      })
     })
 
     it('does not take the runs of a bot that was handed to the erased user from the bot', async () => {

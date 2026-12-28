@@ -328,14 +328,20 @@ export async function onlyAutomaticSince(
 ): Promise<boolean> {
   if (version >= newest) return version === newest
   const others = await database.botVersion.count({
-    where: { botId, version: { gt: version, lte: newest }, author: { not: VERSION_AUTHOR.Service } }
+    where: {
+      botId,
+      version: { gt: version, lte: newest },
+      // A version of the service that changed the settings (a handover that took out the digest) is no automatic one
+      OR: [{ author: { not: VERSION_AUTHOR.Service } }, { changes: { has: VERSION_CHANGE.Settings } }]
+    }
   })
   return others === 0
 }
 
 /**
  * Whether what a page read of a bot at `version` still holds: every version after it, up to the newest, was made by the service by itself, or changed
- * something other than the settings (a site by hand, a name, the public profile). Only a change of the settings is in the way of a save (I-202).
+ * something other than the settings (a site by hand, a name, the public profile). Only a change of the settings is in the way of a save (I-202), and a
+ * version of the service that says it changed them is one (a handover takes the digest out, task 22.6).
  * Versions before this rule have no list of changes, and count as changes of the settings.
  */
 export async function settingsUnchangedSince(
@@ -349,8 +355,10 @@ export async function settingsUnchangedSince(
     where: { botId, version: { gt: version, lte: newest } },
     select: { author: true, changes: true }
   })
-  return later.every(
-    ({ author, changes }) =>
-      author === VERSION_AUTHOR.Service || (changes.length > 0 && !changes.includes(VERSION_CHANGE.Settings))
+  // A version of the service counts as a change of the settings when it says so (a handover that took out the digest); the sources that the runs find do not
+  return later.every(({ author, changes }) =>
+    author === VERSION_AUTHOR.Service
+      ? !changes.includes(VERSION_CHANGE.Settings)
+      : changes.length > 0 && !changes.includes(VERSION_CHANGE.Settings)
   )
 }

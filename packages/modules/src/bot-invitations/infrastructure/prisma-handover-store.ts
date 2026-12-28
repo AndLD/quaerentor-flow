@@ -1,4 +1,4 @@
-import { BOT_STATE, NETWORK, PAUSE_REASON, VERSION_AUTHOR } from '@quaerentor/contracts'
+import { BOT_REVIEW_STATE, BOT_STATE, NETWORK, PAUSE_REASON, VERSION_AUTHOR } from '@quaerentor/contracts'
 import {
   DELIVERY_STATE,
   FINISHED_RUN_STATES,
@@ -9,6 +9,7 @@ import {
 } from '@quaerentor/kernel'
 import { randomUUID } from 'node:crypto'
 import { BOT_ACCESS } from '../../bot-access/index.js'
+import { appendVersion } from '../../bot-versions/index.js'
 import type { Database } from '../../database/index.js'
 import { Prisma } from '../../generated/prisma/client.js'
 import { breachedLimits, exceeds, LIMIT } from '../../plans/index.js'
@@ -99,42 +100,49 @@ export class PrismaHandoverStore implements HandoverStore {
     await transaction.ongoingAlarm.deleteMany({
       where: { name: { startsWith: ongoingOfUser(formerOwnerId), contains: botId } }
     })
-    // The personal digest goes to the former owner's private chat: it is taken out of the settings, as a version of the service's own
-    const destinations = configuration.destinations ?? []
-    const withoutDigest = destinations.filter(({ network }) => network !== NETWORK.Digest)
-    const newest = destinations.length === withoutDigest.length ? bot.version : bot.version + 1
-    if (newest !== bot.version) {
-      await transaction.botVersion.create({
-        data: {
-          botId,
-          version: newest,
-          configuration: { ...configuration, destinations: withoutDigest } as Prisma.InputJsonObject,
-          createdAt: at,
-          author: VERSION_AUTHOR.Service,
-          authorUserId: null
-        }
-      })
-    }
     await transaction.bot.update({
       where: { id: botId },
-      data: {
-        userId: newOwnerId,
-        state: BOT_STATE.Paused,
-        pauseReason: PAUSE_REASON.Handover,
-        version: newest,
-        updatedAt: at
-      }
+      data: { userId: newOwnerId, state: BOT_STATE.Paused, pauseReason: PAUSE_REASON.Handover, updatedAt: at }
     })
     await this.handPrivateEntries(transaction, botId, formerOwnerId, newOwnerId, at)
+    // The personal digest goes to the former owner's private chat: it is taken out of the settings, as a version of the service's own that says the
+    // settings changed, so that a page left open from before the handover cannot save the digest back (the sources of the version are those the bot has now)
+    const destinations = configuration.destinations ?? []
+    const withoutDigest = destinations.filter(({ network }) => network !== NETWORK.Digest)
+    if (withoutDigest.length !== destinations.length) {
+      await appendVersion(
+        transaction,
+        botId,
+        { version: bot.version, name: bot.name, userId: newOwnerId, deleted: false },
+        {
+          author: VERSION_AUTHOR.Service,
+          at,
+          configuration: { ...configuration, destinations: withoutDigest } as Prisma.InputJsonObject,
+          settingsChanged: true
+        }
+      )
+    }
     // A post that waits for review is the new owner's to decide
     await transaction.runReview.updateMany({
       where: { run: { botId }, state: 'waiting' },
       data: { userId: newOwnerId }
     })
     // The bot leaves the library: its public page would carry the new owner's name and picture, which they did not choose
+    // as the owner's own take-out of it is: the snapshots go, so that none of the former owner's waits for an admin or comes back public under the new
+    // owner's name, and the review starts again
+    await transaction.botSnapshot.deleteMany({ where: { botId } })
     await transaction.botProfile.updateMany({
-      where: { botId, published: true },
-      data: { published: false, updatedAt: at }
+      where: { botId },
+      data: {
+        published: false,
+        review: BOT_REVIEW_STATE.None,
+        reviewReason: null,
+        reviewBasis: null,
+        reviewRuleId: null,
+        reviewAskedAt: null,
+        updateReason: null,
+        updatedAt: at
+      }
     })
     // The invitations that wait were the former owner's: they end, and the addresses are erased with them
     await transaction.botInvitation.deleteMany({ where: { botId } })
@@ -207,7 +215,7 @@ export class PrismaHandoverStore implements HandoverStore {
           id,
           addedBy: newOwnerId,
           feedId,
-          tags: tags ?? Prisma.JsonNull,
+          tags: tags ?? Prisma.DbNull,
           createdAt: at,
           updatedAt: at
         }
