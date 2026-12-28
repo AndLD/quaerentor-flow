@@ -3587,3 +3587,24 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-233
 - **Executor:** session · **Worker:** `local_0e5fdbcf-5245-4ac2-912e-48050db49cd8` (f6-r49-i-233) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 49
+
+### 2026-12-28 05:10 — step 10h ended: partial
+- **Unit:** I-232
+- **Status:** done, #813 (c43b8ad5), merged at 03:12, 21 checks green, the trees equal: the policy of 2026-12-28 in six languages; an acceptance records only the page that changed; the API reads bodies up to 1 MB, since the six texts passed 100 KB
+
+### 2026-12-28 05:10 — step 10h ended: partial
+- **Unit:** I-233
+- **Status:** done, #814 (5b6fad82), merged at 04:19, 21 checks green (one end-to-end job on its rerun), the trees equal: the manager of a bot; migration `20270103140000`; an Opus review, its findings in scope fixed
+
+### 2026-12-28 05:10 — step 10h ended: done
+- **Unit:** 22.6
+- **Status:** done, #811 (8e8ee708), merged at 05:09, 21 checks green, the trees equal: a bot handed over, with no saved secret; migration `20270103130000`; a bot whose access rests is no longer listed as shared; phase 22 is closed
+
+### 2026-12-28 05:10 — decision D0: wave 49 done; wave 50 next: 10i
+- **Found by the orchestrator, comparing the policy with the merged code:** it does not tell of the note of who gave a channel, a token or a key to a bot (`bot_gifts`), nor all that a handover deletes. I-232's session completes the six texts in a follow-up; the version stays 2026-12-28, which no user has seen
+- **Gate:** 5-hour 3% (reset 09:30), week 18%: the cut fits. The row 49 took about 11% of the week
+
+### 2026-12-28 05:10 — step 10i started
+- **Unit:** 10i
+- **Executor:** session · **Worker:** `local_ebc5e547-4394-45c2-abd0-9695fe51cde0` (f6-r50-cut-0-2-11) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 50; it opens the release pull request once the follow-up of I-232 is on `develop`
