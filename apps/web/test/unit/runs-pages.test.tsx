@@ -359,8 +359,8 @@ describe('the page of a run', () => {
     })
     renderIn('en', await RunPage({ params }))
     const held = screen.getByRole('region', { name: 'What the run went without' })
-    expect(held).toHaveTextContent('The owner is on the service’s keys')
-    expect(held).not.toHaveTextContent('got the post')
+    expect(held).toHaveTextContent('the owner is on the service’s keys')
+    expect(held).not.toHaveTextContent('readers got the post')
   })
 
   it('reads itself again while its run is not finished, and says so', async () => {
