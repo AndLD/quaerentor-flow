@@ -4,6 +4,7 @@ import { type JobQueue, STAGE, type StageConcurrency } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP, STAGE_CONCURRENCY } from '../../nest/index.js'
 import { INVITATION_UPKEEP, type InvitationLeavings } from '../../bot-invitations/index.js'
 import { SIGN_UP_PRUNING, type SignUpLeavings } from '../../accounts/index.js'
+import { READER_ADMIN, type ReaderAdmin } from '../../readers/index.js'
 import { MAINTENANCE_MODE, type MaintenanceMode } from '../../site/index.js'
 import { NOTIFICATIONS, type Notifications } from '../../notifications/index.js'
 import { STAGE_RETRY } from '../../runs/index.js'
@@ -20,6 +21,7 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     @Inject(NOTIFICATIONS) private readonly notifications: Notifications,
     @Inject(SIGN_UP_PRUNING) private readonly signUps: SignUpLeavings,
     @Inject(INVITATION_UPKEEP) private readonly invitations: InvitationLeavings,
+    @Inject(READER_ADMIN) private readonly readers: Pick<ReaderAdmin, 'prune'>,
     @Inject(MAINTENANCE_MODE) private readonly maintenance: MaintenanceMode
   ) {}
 
@@ -56,6 +58,8 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
         await this.signUps.run()
         // The invitations to a bot: the clocks of those whose person waits for a let-in, and the ones that ended (task 22.3)
         await this.invitations.run()
+        // The records of the readers who stopped or were removed, once an admin turned the clean-up on (task 27.3)
+        await this.readers.prune()
         return
       }
       await this.notifications.deleteOld()

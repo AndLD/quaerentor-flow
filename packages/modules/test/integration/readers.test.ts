@@ -144,6 +144,7 @@ describe('the readers of a bot', () => {
       store,
       new SymmetricSecretCipher(Buffer.alloc(32, 7).toString('base64url')),
       'flow_test_bot',
+      'https://flow.example',
       clock,
       newId
     )

@@ -26,9 +26,10 @@ interface LinkRow {
   readonly id: string
   readonly digest: string
   readonly botId: string | null
-  readonly bot: { readonly name: string; readonly deletedAt: Date | null } | null
+  readonly bot: { readonly name: string; readonly deletedAt: Date | null; readonly language: string | null } | null
   readonly language: string
   readonly createdBy: string | null
+  readonly creator: { readonly name: string | null; readonly email: string | null } | null
   readonly createdAt: Date
   readonly cancelledAt: Date | null
   readonly _count: { readonly readers: number }
@@ -38,9 +39,10 @@ const LINK_SELECT = {
   id: true,
   digest: true,
   botId: true,
-  bot: { select: { name: true, deletedAt: true } },
+  bot: { select: { name: true, deletedAt: true, language: true } },
   language: true,
   createdBy: true,
+  creator: { select: { name: true, email: true } },
   createdAt: true,
   cancelledAt: true,
   _count: { select: { readers: true } }
@@ -55,8 +57,11 @@ const linkOf = (row: LinkRow): StoredLink => ({
   ...(row.botId !== null && { botId: row.botId }),
   ...(row.bot !== null && row.bot.deletedAt === null && { botName: row.bot.name }),
   botDeleted: row.bot !== null && row.bot.deletedAt !== null,
+  ...(row.bot?.language != null && isReaderLanguage(row.bot.language) && { botLanguage: row.bot.language }),
   language: languageOf(row.language),
   ...(row.createdBy !== null && { createdBy: row.createdBy }),
+  ...(row.creator !== null &&
+    (row.creator.name ?? row.creator.email) !== null && { madeBy: (row.creator.name ?? row.creator.email) as string }),
   createdAt: row.createdAt,
   ...(row.cancelledAt !== null && { cancelledAt: row.cancelledAt }),
   came: row._count.readers
@@ -121,7 +126,8 @@ export class PrismaReaderRepository implements ReaderRepository {
       if (row.state === READER_STATE.Removed) {
         const marked = await transaction.telegramReader.update({
           where: { telegramId },
-          data: { ...labelsOf(person), wantsBack: true }
+          // A person who presses Start after they stopped has come back by themselves: the stop no longer holds
+          data: { ...labelsOf(person), wantsBack: true, stoppedWhileRemoved: false }
         })
         return { outcome: ARRIVAL.Removed, reader: await readerOf(transaction, marked) }
       }
@@ -145,7 +151,7 @@ export class PrismaReaderRepository implements ReaderRepository {
       if (wantsBack) {
         await transaction.telegramReader.updateMany({
           where: { telegramId, state: READER_STATE.Removed },
-          data: { wantsBack: true }
+          data: { wantsBack: true, stoppedWhileRemoved: false }
         })
       }
       const row = await transaction.telegramReader.findUnique({ where: { telegramId } })

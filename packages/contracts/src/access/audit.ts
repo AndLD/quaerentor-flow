@@ -81,7 +81,17 @@ export const AUDIT_ACTION = {
   /** An admin changed the rules of the review before the bots library (task 25.10). */
   BotsLibraryReviewRules: 'bots_library.review_rules',
   PublishRightTake: 'user.publish_right_take',
-  PublishRightGive: 'user.publish_right_give'
+  PublishRightGive: 'user.publish_right_give',
+  /** The readers of a bot (task 27.3): the titles name no nickname, and the code of a link is never in an entry. */
+  ReaderLinkMake: 'reader_link.make',
+  ReaderLinkCancel: 'reader_link.cancel',
+  ReaderBotAdd: 'reader.bot_add',
+  ReaderBotTake: 'reader.bot_take',
+  ReaderRemove: 'reader.remove',
+  ReaderAddBack: 'reader.add_back',
+  ReaderLanguage: 'reader.language',
+  ReaderDelete: 'reader.delete',
+  ReadersCleanup: 'readers.cleanup'
 } as const
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION]
@@ -110,7 +120,13 @@ export const AUDIT_TARGET = {
   BotsLibrary: 'bots_library',
   Legal: 'legal',
   Outlet: 'outlet',
-  LibraryEntry: 'library_entry'
+  LibraryEntry: 'library_entry',
+  /** A reader of a bot, by Telegram's numeric id (task 27.3). */
+  Reader: 'reader',
+  /** An invitation link, by its id and never its code. */
+  ReaderLink: 'reader_link',
+  /** The clean-up settings of the readers, which no one id names. */
+  Readers: 'readers'
 } as const
 
 export type AuditTarget = (typeof AUDIT_TARGET)[keyof typeof AUDIT_TARGET]

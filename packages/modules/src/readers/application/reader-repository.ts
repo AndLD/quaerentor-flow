@@ -11,8 +11,12 @@ export interface StoredLink {
   readonly botName?: string
   /** The bot was deleted by its user: the link lets no one in */
   readonly botDeleted: boolean
+  /** The language of the bot's posts, where it is known */
+  readonly botLanguage?: ReaderLanguage
   readonly language: ReaderLanguage
   readonly createdBy?: string
+  /** Who made it, as the admins know them: the name, else the email */
+  readonly madeBy?: string
   readonly createdAt: Date
   readonly cancelledAt?: Date
   /** How many people came by it */

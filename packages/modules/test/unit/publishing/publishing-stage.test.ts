@@ -815,6 +815,7 @@ describe('the publishing stage', () => {
       noOldNotifications,
       noSignUps,
       noSignUps,
+      { prune: () => Promise.resolve(0) },
       noMaintenance
     ).onApplicationBootstrap()
     await queue.send(maintenanceQueue, { task: 'retention' }, { id: 'retention-1' })
@@ -830,6 +831,7 @@ describe('the publishing stage', () => {
     const run = jest.fn(() => Promise.resolve())
     const deleteOld = jest.fn(() => Promise.resolve(0))
     const runInvitations = jest.fn(() => Promise.resolve())
+    const prune = jest.fn(() => Promise.resolve(0))
     await new PublishingStageConsumer(
       queue,
       stage,
@@ -838,6 +840,7 @@ describe('the publishing stage', () => {
       { deleteOld } as unknown as Notifications,
       { run },
       { run: runInvitations },
+      { prune },
       noMaintenance
     ).onApplicationBootstrap()
 
@@ -847,6 +850,8 @@ describe('the publishing stage', () => {
     expect(run).toHaveBeenCalledTimes(1)
     // The invitations to a bot are kept up in the same pass (task 22.3)
     expect(runInvitations).toHaveBeenCalledTimes(1)
+    // And so is the clean-up of the readers who stopped or were removed (task 27.3)
+    expect(prune).toHaveBeenCalledTimes(1)
     expect(deleteOld).not.toHaveBeenCalled()
   })
 })
@@ -863,6 +868,7 @@ describe("the runner's consumer of a clearing", () => {
       noOldNotifications,
       noSignUps,
       noSignUps,
+      { prune: () => Promise.resolve(0) },
       noMaintenance
     ).onApplicationBootstrap()
     await queue.send(

@@ -174,7 +174,14 @@ describe('the invitation links', () => {
   let made = 0
   const linksOf = (botName: string): ReaderLinks => {
     store = new MemoryLinks()
-    return new ReaderLinks(store as unknown as ReaderRepository, cipher, botName, clock, () => `id-${String(made++)}`)
+    return new ReaderLinks(
+      store as unknown as ReaderRepository,
+      cipher,
+      botName,
+      'https://flow.example/',
+      clock,
+      () => `id-${String(made++)}`
+    )
   }
 
   it('makes no link where the service has no Telegram bot, or for a bot that is not there', async () => {
@@ -223,6 +230,7 @@ describe('the invitation links', () => {
       } as unknown as ReaderRepository,
       new SymmetricSecretCipher(Buffer.alloc(32, 9).toString('base64url')),
       'flow_bot',
+      'https://flow.example',
       clock,
       () => 'x'
     )
@@ -331,7 +339,8 @@ describe("the service's bot with readers", () => {
   const readers = (text: string | null): ReaderChats => ({
     isInvitation: (code) => code.length === INVITATION_CODE_LENGTH,
     invited: () => Promise.resolve('by invitation'),
-    wrote: () => Promise.resolve(text)
+    wrote: () => Promise.resolve(text),
+    touched: () => Promise.resolve()
   })
   const answers = (chats: ChatRepository, chat: ReaderChats | null): AnswerUpdates =>
     new AnswerUpdates(chats, api, clock, '', log, null, chat)

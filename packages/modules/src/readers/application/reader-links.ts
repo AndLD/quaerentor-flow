@@ -3,6 +3,7 @@ import {
   digestOfInvitation,
   isInvitationCode,
   newInvitationCode,
+  siteAddressOf,
   telegramAddressOf
 } from '../domain/invitation-code.js'
 import type { ReaderLanguage } from '../domain/reader-language.js'
@@ -25,8 +26,14 @@ export interface InvitationLink {
   readonly id: string
   readonly botId?: string
   readonly botName?: string
+  /** The bot was deleted: the link lets no one in */
+  readonly botDeleted: boolean
+  /** The language of the bot's posts, for the warning that it differs from the link's */
+  readonly botLanguage?: ReaderLanguage
   readonly language: ReaderLanguage
   readonly createdBy?: string
+  /** Who made it, as the admins know them */
+  readonly madeBy?: string
   readonly createdAt: Date
   readonly cancelledAt?: Date
   readonly came: number
@@ -35,8 +42,10 @@ export interface InvitationLink {
 /** A link with its code, to copy: only for those who may manage the readers. */
 export interface ShownLink extends InvitationLink {
   readonly code: string
-  /** The address straight to Telegram; the one through the website's page is made by the page's task */
+  /** The address straight to Telegram */
   readonly telegramUrl: string
+  /** The address through the website's page (task 27.5), which opens Telegram by itself */
+  readonly siteUrl: string
 }
 
 /** What anyone who holds a link's code may read of it: where it leads and in which language, and nothing of who made it or who came. */
@@ -67,8 +76,11 @@ const viewOf = (link: StoredLink): InvitationLink => ({
   id: link.id,
   ...(link.botId !== undefined && { botId: link.botId }),
   ...(link.botName !== undefined && { botName: link.botName }),
+  botDeleted: link.botDeleted,
+  ...(link.botLanguage !== undefined && { botLanguage: link.botLanguage }),
   language: link.language,
   ...(link.createdBy !== undefined && { createdBy: link.createdBy }),
+  ...(link.madeBy !== undefined && { madeBy: link.madeBy }),
   createdAt: link.createdAt,
   ...(link.cancelledAt !== undefined && { cancelledAt: link.cancelledAt }),
   came: link.came
@@ -84,6 +96,7 @@ export class ReaderLinks {
     private readonly repository: ReaderRepository,
     private readonly cipher: LinkCipher,
     private readonly botName: string,
+    private readonly siteUrl: string,
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly newCode: () => string = newInvitationCode
@@ -106,7 +119,7 @@ export class ReaderLinks {
     if (!written) return failed(LINK_REFUSAL.NoSuchBot)
     const stored = await this.repository.linkById(id)
     if (stored === null) return failed(LINK_REFUSAL.NoSuchBot)
-    return succeeded({ ...viewOf(stored), code, telegramUrl: telegramAddressOf(this.botName, code) })
+    return succeeded(this.shown(stored, code))
   }
 
   /** Every link, the newest first, with how many came by it. */
@@ -120,9 +133,18 @@ export class ReaderLinks {
     if (stored === null || sealed === null || this.botName === '') return null
     try {
       const code = this.cipher.decrypt(sealed, placeOf(id))
-      return { ...viewOf(stored), code, telegramUrl: telegramAddressOf(this.botName, code) }
+      return this.shown(stored, code)
     } catch {
       return null
+    }
+  }
+
+  private shown(stored: StoredLink, code: string): ShownLink {
+    return {
+      ...viewOf(stored),
+      code,
+      telegramUrl: telegramAddressOf(this.botName, code),
+      siteUrl: siteAddressOf(this.siteUrl, stored.language, code)
     }
   }
 

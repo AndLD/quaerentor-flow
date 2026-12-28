@@ -3,6 +3,7 @@ import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
 import { AccountsModule, SignUpPruningModule } from '../accounts/index.js'
 import { BotInvitationsRunnerModule } from '../bot-invitations/index.js'
 import { SNAPSHOT_FOLLOWER, type SnapshotFollower } from '../bot-versions/index.js'
+import { ReadersRunnerModule } from '../readers/index.js'
 import { SiteRunnerModule } from '../site/index.js'
 import { BOT_SECRETS, BOTS, type BotSecrets, type Bots, BotsModule, BotsRunnerModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
@@ -98,6 +99,7 @@ export class PublishingModule {}
     WritingModule,
     SignUpPruningModule,
     BotInvitationsRunnerModule,
+    ReadersRunnerModule,
     SiteRunnerModule
   ],
   providers: [
