@@ -1,11 +1,13 @@
 import {
   FINISHED_RUN_STATES,
+  NO_READERS,
   REVIEW_AT_END,
   REVIEW_STATE,
   RUN_STATE,
   RUN_TRIGGER,
   SKIP_REASON,
   UNPUBLISHED_TRIGGERS,
+  type ReaderFeed,
   type ReviewAtEnd,
   type ReviewState,
   type RunStage,
@@ -14,7 +16,7 @@ import {
   type SkipReason
 } from '@quaerentor/kernel'
 import { isDeepStrictEqual } from 'node:util'
-import { BOT_STATE, DESTINATION_MODE, draftOverLive, readStoredConfiguration } from '@quaerentor/contracts'
+import { BOT_STATE, DESTINATION_MODE, draftOverLive, NETWORK, readStoredConfiguration } from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import { UnreadableBotError } from '../../bots/index.js'
@@ -69,10 +71,20 @@ function draftOverLiveOf(botId: string, live: unknown, draft: unknown): unknown 
 }
 
 /** The destinations of a stored configuration; one stored with no mode is live. */
-function destinationsOf(configuration: unknown): readonly { id: string; mode: string }[] {
-  const { destinations } = configuration as { destinations: readonly { id: string; mode?: string }[] }
-  return destinations.map(({ id, mode }) => ({ id, mode: mode ?? DESTINATION_MODE.Live }))
+function destinationsOf(configuration: unknown): readonly { id: string; mode: string; network?: string }[] {
+  const { destinations } = configuration as {
+    destinations: readonly { id: string; mode?: string; network?: string }[]
+  }
+  return destinations.map(({ id, mode, network }) => ({
+    id,
+    mode: mode ?? DESTINATION_MODE.Live,
+    ...(network !== undefined && { network })
+  }))
 }
+
+/** Whether the configuration has a digest whose owner's own chat is off, which the bot's readers may still get the posts of (task 27.2). */
+const hasOffDigest = (configuration: unknown): boolean =>
+  destinationsOf(configuration).some(({ network, mode }) => network === NETWORK.Digest && mode === DESTINATION_MODE.Off)
 
 /** Whether the configuration has destinations and none is live. */
 const hasNoneLive = (configuration: unknown): boolean => {
@@ -326,7 +338,11 @@ const MOST_STARTS = 3
 const OWNER_MOVED = Symbol('owner-moved')
 
 export class PrismaRunRepository implements RunRepository {
-  constructor(private readonly database: Database) {}
+  constructor(
+    private readonly database: Database,
+    /** The readers of a bot, which let a run start for a digest whose owner's own chat is off (task 27.2). */
+    private readonly readers: ReaderFeed = NO_READERS
+  ) {}
 
   async start(request: StartRequest): Promise<StartOutcome> {
     // A bot handed over between the read of its user and the hold of its row has another user than the one whose row was held: the start is made again (task 22.6)
@@ -335,6 +351,11 @@ export class PrismaRunRepository implements RunRepository {
       if (outcome !== OWNER_MOVED) return outcome
     }
     throw new Error('The bot kept changing hands while a run was started')
+  }
+
+  /** Whether a bot with no live destination has a digest whose owner's own chat is off and readers who get its posts: the run then has someone to write for. */
+  private async readersAreFed(configuration: unknown, botId: string, userId: string): Promise<boolean> {
+    return hasOffDigest(configuration) && (await this.readers.audienceOf(botId, userId)).readers.length > 0
   }
 
   private startOnce(request: StartRequest): Promise<StartOutcome | typeof OWNER_MOVED> {
@@ -382,7 +403,11 @@ export class PrismaRunRepository implements RunRepository {
           stored === null ? live.configuration : draftOverLiveOf(botId, live.configuration, stored.configuration)
       }
       // A run that publishes for good has a live destination to publish to, or it would spend the key and take items for nobody
-      if (RUNS_FOR_LIVE_CHANNELS.includes(trigger) && hasNoneLive(version.configuration))
+      if (
+        RUNS_FOR_LIVE_CHANNELS.includes(trigger) &&
+        hasNoneLive(version.configuration) &&
+        !(await this.readersAreFed(version.configuration, botId, bot.userId))
+      )
         return { refused: RUN_FAILURE.NoLiveChannel }
       if (trigger === RUN_TRIGGER.ChannelTest) {
         const target = destinationsOf(version.configuration).find(({ id }) => id === request.destinationId)

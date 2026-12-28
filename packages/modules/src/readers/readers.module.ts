@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
 import { PERMISSION } from '@quaerentor/contracts'
-import type { Clock } from '@quaerentor/kernel'
+import type { Clock, ReaderFeed } from '@quaerentor/kernel'
 import { createAccessControl } from '../access/index.js'
 import { IDENTITY, PrismaServiceKeySwitch, type Identity } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, SERVICE_BOT_NAME } from '../nest/index.js'
+import { ReaderAudiences } from './application/reader-audience.js'
 import { READER_LINKS, ReaderLinks } from './application/reader-links.js'
 import { ReaderRule } from './application/reader-rule.js'
 import { READERS, Readers } from './application/readers.js'
@@ -23,6 +24,16 @@ export const createReaderRule = (database: Database, clock: Clock): ReaderRule =
 
 /** The readers of a bot over a store, for the runner's sending. */
 export const createReaders = (database: Database): Readers => new Readers(new PrismaReaderRepository(database))
+
+/** The readers a bot's post may go to, over a store: the runner's stages and the API's start of a run make it here. */
+export const createReaderFeed = (database: Database, clock: Clock): ReaderFeed =>
+  new ReaderAudiences(createReaders(database), createReaderRule(database, clock))
+
+/** The token of the feed of readers among the providers. */
+export const READER_FEED = Symbol('ReaderFeed')
+
+/** What a module that asks the stages' readers adds to its providers. */
+export const readerFeedProvider = { provide: READER_FEED, useFactory: createReaderFeed, inject: [DATABASE, CLOCK] }
 
 /** The token of `ReaderRule` among the providers. */
 export const READER_RULE = Symbol('ReaderRule')

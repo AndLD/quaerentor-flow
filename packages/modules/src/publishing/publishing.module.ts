@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Logger, Notifier, ReaderFeed } from '@quaerentor/kernel'
 import { AccountsModule, SignUpPruningModule } from '../accounts/index.js'
 import { BotInvitationsRunnerModule } from '../bot-invitations/index.js'
 import { SNAPSHOT_FOLLOWER, type SnapshotFollower } from '../bot-versions/index.js'
@@ -17,6 +17,7 @@ import {
   TELEGRAM_API_URL,
   TELEGRAM_TIMEOUT_MS
 } from '../nest/index.js'
+import { READER_FEED, readerFeedProvider } from '../readers/index.js'
 import { RUNS, type Runs, RunsModule, RunsRunnerModule, TOPIC_GATE, type TopicGate } from '../runs/index.js'
 import {
   POST_REWRITER,
@@ -36,6 +37,7 @@ import { RUN_ERASER, type RunEraser } from './application/run-eraser.js'
 import { RUN_REPORTS, RunReports } from './application/run-reports.js'
 import { digestOutletOf } from './infrastructure/digest-outlet.js'
 import { PrismaDeliveryRepository } from './infrastructure/prisma-delivery-repository.js'
+import { PrismaReaderDeliveryRepository } from './infrastructure/prisma-reader-delivery-repository.js'
 import { PrismaRunEraser } from './infrastructure/prisma-run-eraser.js'
 import { PrismaStatisticsStore } from './infrastructure/prisma-statistics-store.js'
 import { TelegramPublisher } from './infrastructure/telegram-publisher.js'
@@ -57,6 +59,7 @@ import { RunReportsController } from './interfaces/run-reports.controller.js'
     BotStatisticsController
   ],
   providers: [
+    readerFeedProvider,
     { provide: POST_PREVIEWS, useFactory: (clock: Clock) => new PostPreviews(clock), inject: [CLOCK] },
     {
       provide: PUBLICATIONS,
@@ -65,9 +68,9 @@ import { RunReportsController } from './interfaces/run-reports.controller.js'
     },
     {
       provide: POST_REVIEWS,
-      useFactory: (runs: Runs, bots: Bots, writings: Writings, clock: Clock) =>
-        new PostReviews(runs, bots, writings, clock),
-      inject: [RUNS, BOTS, WRITINGS, CLOCK]
+      useFactory: (runs: Runs, bots: Bots, writings: Writings, clock: Clock, readers: ReaderFeed) =>
+        new PostReviews(runs, bots, writings, clock, readers),
+      inject: [RUNS, BOTS, WRITINGS, CLOCK, READER_FEED]
     },
     {
       provide: RUN_REPORTS,
@@ -118,6 +121,7 @@ export class PublishingModule {}
         serviceBot: ServiceBotSettings,
         topics: TopicGate,
         follower: SnapshotFollower,
+        readers: ReaderFeed,
         telegramTimeoutMs?: number
       ) =>
         new PublishingStage(
@@ -134,7 +138,9 @@ export class PublishingModule {}
           notifier,
           rewriter,
           digestOutletOf(database, serviceBot.token, topics),
-          follower
+          follower,
+          new PrismaReaderDeliveryRepository(database),
+          readers
         ),
       inject: [
         RUNS,
@@ -151,9 +157,11 @@ export class PublishingModule {}
         SERVICE_BOT_SETTINGS,
         TOPIC_GATE,
         SNAPSHOT_FOLLOWER,
+        READER_FEED,
         { token: TELEGRAM_TIMEOUT_MS, optional: true }
       ]
     },
+    readerFeedProvider,
     PublishingStageConsumer
   ]
 })

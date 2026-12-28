@@ -16,6 +16,8 @@ import {
   type Notifier,
   describeError,
   PassingFailure,
+  publishes,
+  type ReaderFeed,
   REVIEW_AT_END,
   REVIEW_STATE,
   RUN_STATE,
@@ -42,13 +44,14 @@ import {
   ANSWER_KIND,
   ANSWER_OUTCOME,
   type ActionAnswer,
+  channelsLine,
   leftLine,
   messagesOut,
   missingIn,
   sentMessages,
   tellAnswer
 } from './action-answers.js'
-import type { Delivery, DeliveryRepository } from './delivery-repository.js'
+import type { Delivery, DeliveryRepository, ReaderDeliveryRepository } from './delivery-repository.js'
 import {
   DIGEST_DELETABLE_MS,
   DIGEST_STOPPED,
@@ -59,6 +62,7 @@ import {
 } from './digest-delivery.js'
 import { anyLiveChannel } from './live-channels.js'
 import { MessageNotSent, type NetworkPublisher, SEND_FAILURE } from './network-publisher.js'
+import { ReaderDelivery } from './reader-delivery.js'
 import type { SnapshotFollower } from '../../bot-versions/index.js'
 import type { RunEraser } from './run-eraser.js'
 
@@ -120,6 +124,8 @@ export class PublishingStage {
   /** The posts of one chat go out one after another, so the messages of two of them do not mix. */
   private readonly chatsAtWork = new OneAtATime()
   private readonly digest: DigestDelivery
+  /** The sending to the readers of a bot (task 27.2); none where the process has no readers, which then are never written to. */
+  private readonly readers: ReaderDelivery | undefined
 
   constructor(
     private readonly runs: Runs,
@@ -135,9 +141,15 @@ export class PublishingStage {
     private readonly notifier: Notifier,
     private readonly rewriter: PostRewriter,
     private readonly outlet: DigestOutlet,
-    private readonly follower: SnapshotFollower
+    private readonly follower: SnapshotFollower,
+    private readonly readerRows?: ReaderDeliveryRepository,
+    private readonly feed?: ReaderFeed
   ) {
     this.digest = new DigestDelivery(outlet, network, log, (delivery) => this.save(delivery))
+    this.readers =
+      readerRows === undefined || this.feed === undefined
+        ? undefined
+        : new ReaderDelivery(this.feed, outlet, network, log, readerRows, clock)
   }
 
   handle(runId: string, action: PublishingAction, lastTry: boolean, job: PublishingJob = {}): Promise<void> {
@@ -161,8 +173,8 @@ export class PublishingStage {
     try {
       // The text its user left of a reviewed post goes in place of the written one, once; a try again sets the same text
       await this.applyReview(run)
-      const { deliveries, waits } = await this.deliver(run, { lastTry, byUser: false })
-      const delivered = deliveries.some((delivery) => wentOut(delivery.state))
+      const { deliveries, readers, waits } = await this.deliver(run, { lastTry, byUser: false })
+      const delivered = [...deliveries, ...readers].some((delivery) => wentOut(delivery.state))
       if (await this.queueRest(run, deliveries, waits, rest ? (job.later ?? 0) + 1 : 0)) return
       // Told before the run ends, so that a try again after a stop still tells it: the same channel of a run is told once
       await this.tellPartly(run)
@@ -215,7 +227,7 @@ export class PublishingStage {
     for (const run of await this.runs.dueReviews(SETTLED_PER_PASS)) {
       try {
         const publish =
-          run.review?.atEnd === REVIEW_AT_END.Publish && (await anyLiveChannel(this.bots, this.writings, run))
+          run.review?.atEnd === REVIEW_AT_END.Publish && (await anyLiveChannel(this.bots, this.writings, run, this.feed))
         const decided = await this.runs.decideReview(run.id, { outcome: publish ? 'publish-at-end' : 'expire', at })
         if (decided === null) continue
         ended += 1
@@ -240,7 +252,7 @@ export class PublishingStage {
   recoverBrokenRuns(): Promise<void> {
     return new BrokenRuns(this.runs, this.queue, this.clock, this.log, {
       tellPartly: (run) => this.tellPartly(run),
-      posted: async (runId) => (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state)),
+      posted: async (runId) => (await this.everyDeliveryOf(runId)).some((delivery) => wentOut(delivery.state)),
       laterJobsOf: (runId) => DIGEST_WAITS_MS.map((_wait, later) => restJobId(runId, later))
     }).recover()
   }
@@ -312,7 +324,7 @@ export class PublishingStage {
       outcome,
       ...(params && { params })
     })
-    const before = messagesOut(await this.deliveries.ofRun(runId))
+    const before = messagesOut(await this.everyDeliveryOf(runId))
     const run = await this.runs.beginResend(runId, jobId)
     if (run === null) {
       this.log.warn({ runId, state: found?.state }, 'a resend was refused: the run is not in a state that sends again')
@@ -334,7 +346,7 @@ export class PublishingStage {
     await this.endResend(runId, rejected ? RUN_STATE.Rejected : RUN_STATE.NotDelivered)
     if (rejected) return answer(ANSWER_OUTCOME.Rejected)
     if (notWritten !== undefined) return answer(ANSWER_OUTCOME.NotWritten, { reason: notWritten })
-    const after = await this.deliveries.ofRun(runId)
+    const after = await this.everyDeliveryOf(runId)
     const sent = messagesOut(after) - before
     const { channels, missing, reason } = missingIn(after)
     if (missing > 0) return answer(ANSWER_OUTCOME.SentPartly, { sent, missing, channels, ...(reason && { reason }) })
@@ -355,7 +367,7 @@ export class PublishingStage {
     if (record.rewritten === true) return { version, rewritten: true }
     // The text that its user approved is sent again as it is, and never written again (task 24.1)
     if (run.review?.state === REVIEW_STATE.Published) return { version, rewritten: false }
-    const deliveries = await this.deliveries.ofRun(run.id)
+    const deliveries = await this.everyDeliveryOf(run.id)
     const untouched = deliveries.every(
       ({ state, messages }) => state !== DELIVERY_STATE.Deleted && reachedNothing(messages)
     )
@@ -372,6 +384,7 @@ export class PublishingStage {
       return { failed: outcome.failed }
     }
     await this.deliveries.discard(run.id)
+    await this.readerRows?.discard(run.id)
     // Told before the mark, so that a try again after a stop still tells it: the same destination of a run is told once
     for (const destinationId of outcome.rejected) await this.runs.rejected(run.id, destinationId)
     await this.runs.mark(run, STAGE.Publishing, { rewritten: true, postVersion: outcome.version })
@@ -379,7 +392,7 @@ export class PublishingStage {
   }
 
   private async endResend(runId: string, undelivered: RunState = RUN_STATE.NotDelivered): Promise<void> {
-    const delivered = (await this.deliveries.ofRun(runId)).some((delivery) => wentOut(delivery.state))
+    const delivered = (await this.everyDeliveryOf(runId)).some((delivery) => wentOut(delivery.state))
     await this.runs.complete(runId, STAGE.Publishing, delivered ? RUN_STATE.Published : undelivered)
   }
 
@@ -410,66 +423,110 @@ export class PublishingStage {
     return true
   }
 
-  /** Sends what each destination's post has not sent; the deliveries as they are then, and the waits of a digest that waits. */
+  /**
+   * Sends what each destination's post has not sent; the deliveries as they are then, the readers' too, and the waits of a digest that waits. The
+   * post of the digest goes to the owner's own chat where that is on, and to the bot's readers where the rule lets it (task 27.2), once for each.
+   */
   private async deliver(
     run: StoredRun,
     sending: Sending,
     version = run.stages[STAGE.Publishing].postVersion ?? run.botVersion
-  ): Promise<{ deliveries: Delivery[]; waits?: readonly number[] }> {
+  ): Promise<{ deliveries: Delivery[]; readers: readonly Delivery[]; waits?: readonly number[] }> {
     const configuration = await this.bots.configurationOf(run.botId, version)
-    if (configuration === null) return { deliveries: [] }
+    if (configuration === null) return { deliveries: [], readers: [] }
     const deliveries: Delivery[] = []
+    let readers: readonly Delivery[] = []
     let waits: readonly number[] | undefined
     const channels = configuration.destinations.some(({ network }) => network !== NETWORK.Digest)
     const sendsTo = await this.sentTo(run)
+    // A preview, a test run and a post to one test channel never reach a reader
+    const toReaders = publishes(run.trigger) ? this.readers : undefined
     for (const post of await this.writings.postsOf(run.id)) {
       const destination = configuration.destinations.find((candidate) => candidate.id === post.destinationId)
-      // A run goes by the settings it started with, but nothing goes to a channel that is off now: not its post, nor the rest, nor a resend
-      if (destination === undefined || !sendsTo(destination.id)) continue
-      const delivery = await this.open(run, destination, post)
+      if (destination === undefined) continue
+      const ownerOn = sendsTo.owner(destination.id)
       if (destination.network !== NETWORK.Digest) {
+        // A run goes by the settings it started with, but nothing goes to a channel that is off now: not its post, nor the rest, nor a resend
+        if (!ownerOn) continue
+        const delivery = await this.open(run, destination, post)
         deliveries.push(await this.chatsAtWork.run(delivery.chat, () => this.send(delivery, run, sending)))
         continue
       }
-      // The posts of several bots of a user go out one after another; a chat of another user does not wait
-      const sent = await this.chatsAtWork.run(`${DIGEST_CHANNEL}:${run.userId}`, () =>
-        this.digest.send(run, configuration, delivery, sending.byUser)
-      )
-      deliveries.push(sent.delivery)
-      if (sent.waiting) waits = channels ? MIXED_WAITS_MS : DIGEST_WAITS_MS
+      const ownerChat = ownerOn ? await this.outlet.chatOf(run.userId) : null
+      if (ownerOn && !(await this.wentToReader(run.id, ownerChat))) {
+        const delivery = await this.open(run, destination, post)
+        // The posts of several bots of a user go out one after another; a chat of another user does not wait
+        const sent = await this.chatsAtWork.run(`${DIGEST_CHANNEL}:${run.userId}`, () =>
+          this.digest.send(run, configuration, delivery, sending.byUser)
+        )
+        deliveries.push(sent.delivery)
+        if (sent.waiting) waits = channels ? MIXED_WAITS_MS : DIGEST_WAITS_MS
+      }
+      if (toReaders !== undefined && sendsTo.readers(destination.id)) {
+        const messages = await this.messagesOf(run, destination, post)
+        const sent = await this.chatsAtWork.run(`${DIGEST_CHANNEL}:readers:${run.userId}`, () =>
+          toReaders.send(run, configuration, { destinationId: destination.id, messages }, ownerChat, sending.byUser)
+        )
+        readers = sent.deliveries
+        if (sent.waiting) waits = channels ? MIXED_WAITS_MS : DIGEST_WAITS_MS
+      }
     }
-    return { deliveries, ...(waits && { waits }) }
+    return { deliveries, readers, ...(waits && { waits }) }
+  }
+
+  /** Whether the post already went to a chat as a reader's: the owner's own chat, once the owner switched it on, is not written to a second time. */
+  private async wentToReader(runId: string, chat: string | null): Promise<boolean> {
+    if (chat === null || this.readerRows === undefined) return false
+    return (await this.readerRows.ofRun(runId)).some(
+      ({ reader, messages }) => reader === chat && messages.some((message) => !isUnsent(message))
+    )
+  }
+
+  /** The owner's deliveries of a run and the readers'. */
+  private async everyDeliveryOf(runId: string): Promise<Delivery[]> {
+    return [...(await this.deliveries.ofRun(runId)), ...((await this.readerRows?.ofRun(runId)) ?? [])]
   }
 
   /**
-   * Whether the bot's settings of now send a run's post to a destination: not to one that is off (task 21.14); and for a post that waited for
-   * review (task 24.1), which a user publishes later than it was written, only to one that is live now, so not to one that was switched to
-   * test or off, or taken from the bot, meanwhile.
+   * Whom the bot's settings of now let a run's post go to, by destination: the owner's own chat, not where it is off (task 21.14), and for a post
+   * that waited for review (task 24.1), which a user publishes later than it was written, only where it is live now, so not where it was switched
+   * to test or off, or taken from the bot, meanwhile; and the readers, who get the digest's post whether the owner's own chat is on or off, and
+   * not where the digest is a test or was taken from the bot.
    */
   private async sentTo(
     run: Pick<StoredRun, 'userId' | 'botId' | 'review'>
-  ): Promise<(destinationId: string) => boolean> {
+  ): Promise<{ owner: (destinationId: string) => boolean; readers: (destinationId: string) => boolean }> {
     const newest = await this.bots.newestOf(run.userId, run.botId)
     const destinations = newest?.configuration.destinations ?? []
+    const readers = new Set(
+      destinations
+        .filter(({ network, mode }) => network === NETWORK.Digest && mode !== DESTINATION_MODE.Test)
+        .map(({ id }) => id)
+    )
     if (run.review?.state === REVIEW_STATE.Published) {
       const live = new Set(destinations.filter(({ mode }) => mode === DESTINATION_MODE.Live).map(({ id }) => id))
-      return (id) => live.has(id)
+      return { owner: (id) => live.has(id), readers: (id) => readers.has(id) }
     }
     const off = new Set(destinations.filter(({ mode }) => mode === DESTINATION_MODE.Off).map(({ id }) => id))
-    return (id) => !off.has(id)
+    return { owner: (id) => !off.has(id), readers: (id) => readers.has(id) }
+  }
+
+  /** The messages of a destination's post; a digest's post names its bot, as several write to one chat. */
+  private async messagesOf(run: StoredRun, destination: Destination, post: WrittenPost): Promise<DeliveryMessage[]> {
+    const name = destination.network === NETWORK.Digest ? await this.bots.nameOf(run.userId, run.botId) : undefined
+    const blocks = name === undefined ? post.blocks : [nameBlock(name), ...post.blocks]
+    return messagesOf(blocks, post.media)
   }
 
   /** The delivery of a post to a destination; a digest's post names its bot, as several write to one chat. */
   private async open(run: StoredRun, destination: Destination, post: WrittenPost): Promise<Delivery> {
-    const name = destination.network === NETWORK.Digest ? await this.bots.nameOf(run.userId, run.botId) : undefined
-    const blocks = name === undefined ? post.blocks : [nameBlock(name), ...post.blocks]
     return this.deliveries.open(
       {
         runId: run.id,
         destinationId: destination.id,
         botId: run.botId,
         chat: destination.channel,
-        messages: messagesOf(blocks, post.media)
+        messages: await this.messagesOf(run, destination, post)
       },
       this.clock.now()
     )
@@ -551,11 +608,17 @@ export class PublishingStage {
     })
   }
 
+  /** A reader's delivery is the readers' store's, any other the deliveries'. */
+  private async store(delivery: Delivery, now: Date): Promise<void> {
+    if (delivery.reader === undefined) await this.deliveries.save(delivery, now)
+    else await this.readerRows?.save(delivery, now)
+  }
+
   private async save(delivery: Delivery): Promise<Delivery> {
     const now = this.clock.now()
     const out = delivery.state === DELIVERY_STATE.Delivered || delivery.state === DELIVERY_STATE.Partly
     const saved = { ...delivery, ...(out && delivery.deliveredAt === undefined && { deliveredAt: now }) }
-    await this.deliveries.save(saved, now)
+    await this.store(saved, now)
     return saved
   }
 
@@ -586,7 +649,7 @@ export class PublishingStage {
     let messages = 0
     let unknown = 0
     let refused: string | undefined
-    for (const delivery of await this.deliveries.ofRun(runId)) {
+    for (const delivery of await this.everyDeliveryOf(runId)) {
       unknown += delivery.messages.filter((message) => message.id === undefined && message.unknown === true).length
       const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
       if (delivery.state === DELIVERY_STATE.Deleted || ids.length === 0) continue
@@ -688,7 +751,7 @@ export class PublishingStage {
   private async takeDown(runId: string, lastTry: boolean): Promise<ActionAnswer> {
     let messages = 0
     const kept: Delivery[] = []
-    for (const delivery of await this.deliveries.ofRun(runId)) {
+    for (const delivery of await this.everyDeliveryOf(runId)) {
       if (delivery.state === DELIVERY_STATE.Deleted) continue
       const ids = delivery.messages.flatMap(({ id }) => (id === undefined ? [] : [id]))
       const failure = ids.length === 0 ? undefined : await this.deleteWith(delivery, ids)
@@ -711,7 +774,7 @@ export class PublishingStage {
         outcome: messages > 0 ? ANSWER_OUTCOME.TakenDown : ANSWER_OUTCOME.NothingToTakeDown,
         params: { messages }
       }
-    const stayed = kept.map(({ chat, messages: held }) => `${chat} (${String(sentMessages(held))})`).join(', ')
+    const stayed = channelsLine(kept.map((delivery) => ({ delivery, count: sentMessages(delivery.messages) })))
     const reason = kept.find(({ error }) => error !== undefined)?.error
     return {
       kind: ANSWER_KIND.TakeDown,
@@ -721,10 +784,7 @@ export class PublishingStage {
   }
 
   private async markDeleted(delivery: Delivery): Promise<void> {
-    await this.deliveries.save(
-      { ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() },
-      this.clock.now()
-    )
+    await this.store({ ...delivery, state: DELIVERY_STATE.Deleted, deletedAt: this.clock.now() }, this.clock.now())
   }
 }
 
