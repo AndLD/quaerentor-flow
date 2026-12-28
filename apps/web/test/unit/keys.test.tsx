@@ -10,14 +10,17 @@ import { renderIn } from './render'
 
 const mockSession = jest.fn<Promise<Account | null>, []>()
 const mockGet = jest.fn<unknown, [string]>()
+const mockAccess = jest.fn(() => 'owner')
+const mockGifts = jest.fn(() => Promise.resolve([] as unknown[]))
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn(), prefetch: jest.fn() }
 
 jest.mock('../../src/lib/bots/read-standing', () => ({
   ...jest.requireActual<object>('../../src/lib/bots/read-standing'),
-  readStanding: () => Promise.resolve({ access: 'owner', ownerName: 'Owner', guests: 0, lastSaved: null }),
+  readStanding: () => Promise.resolve({ access: mockAccess(), ownerName: 'Owner', guests: 0, lastSaved: null }),
   readSharing: () => Promise.resolve({ shared: [], guestCounts: {} }),
   readMyInvitations: () => Promise.resolve([])
 }))
+jest.mock('../../src/lib/bots/read-gifts', () => ({ readBotGifts: () => mockGifts() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/api/server-client', () => ({
   createServerApi: () => Promise.resolve({ GET: (path: string) => mockGet(path) })
@@ -301,6 +304,36 @@ describe('the pages of a bot’s keys and the reading of the switch (task 13.21)
     expect(screen.getByText('Your bots work on the service’s keys')).toBeInTheDocument()
     expect(screen.getAllByText(/Tavily/).length).toBeGreaterThan(0)
     expect(screen.queryByText(/Which keys to use/)).not.toBeInTheDocument()
+  })
+
+  it('tells a manager that the bot uses the account’s key of its owner, with no hint of it, and lets them set the bot’s own', async () => {
+    mockAccess.mockReturnValue('manager')
+    mockGifts.mockResolvedValue([
+      { kind: 'api_key', ref: 'tavily', by: 'e***@e***.com', at: '2026-12-27T10:00:00.000Z' }
+    ])
+    mockSession.mockResolvedValue({ id: 'm', access: 'active', eraseAt: null } as Account)
+    mockGet.mockImplementation((path) =>
+      Promise.resolve({
+        data: path.endsWith('/keys')
+          ? { keys: [], serviceKeys: false, accountProviders: ['gemini'] }
+          : path.endsWith('/gifts')
+            ? { gifts: [{ kind: 'api_key', ref: 'tavily', by: 'e***@e***.com', at: '2026-12-27T10:00:00.000Z' }] }
+            : { id: BOT, name: 'News', configuration: {} },
+        response: { status: 200 }
+      })
+    )
+
+    renderIn('en', await BotKeysPage({ params: Promise.resolve({ locale: 'en', botId: BOT }) }))
+    mockAccess.mockReturnValue('owner')
+    mockGifts.mockResolvedValue([])
+
+    expect(screen.getByText('No key of its own: this bot uses the key of its owner’s account.')).toBeInTheDocument()
+    expect(screen.getByTestId('manager-gives')).toBeInTheDocument()
+    expect(screen.getAllByLabelText(/key/u).length).toBeGreaterThan(0)
+    // The owner's account keys are not asked for by a manager: only the bot's list is read
+    expect(mockGet).not.toHaveBeenCalledWith('/account/keys')
+    expect(screen.getByTestId('gifts')).toHaveTextContent('Own key of the provider “tavily”')
+    expect(screen.getByTestId('gifts')).toHaveTextContent('Given by e***@e***.com')
   })
 
   it('shows a user on the service’s keys the keys they saved, to delete, and no more', async () => {

@@ -80,7 +80,9 @@ export class WatchConnections {
       }
       // Only the account that is joined now is listened to: one that left, or joined another account, ends the wait
       // (the account of a manager who connects a channel to the bot of another is the manager's own)
-      if ((await this.chats.chatOfUser(connection.byUserId ?? connection.userId))?.chatId !== connection.telegramUserId) {
+      if (
+        (await this.chats.chatOfUser(connection.byUserId ?? connection.userId))?.chatId !== connection.telegramUserId
+      ) {
         await this.connections.update({ ...connection, state: CONNECTION_STATE.Ended })
         break
       }

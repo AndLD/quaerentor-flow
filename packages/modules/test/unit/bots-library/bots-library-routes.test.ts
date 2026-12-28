@@ -281,7 +281,10 @@ describe('the routes of the bots library (task 25.1)', () => {
     expect(await controller.read({ id: USER } as never, BOT)).toMatchObject({ botId: BOT, published: false })
     expect(await controller.update({ id: USER } as never, BOT, { description: 'x' })).toMatchObject({ botId: BOT })
     await expect(
-      new BotProfileController(failing(PROFILE_FAILURE.NotFound), NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).read({ id: USER } as never, BOT)
+      new BotProfileController(failing(PROFILE_FAILURE.NotFound), NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).read(
+        { id: USER } as never,
+        BOT
+      )
     ).rejects.toThrow(NotFoundException)
     await expect(
       new BotProfileController(failing(PROFILE_FAILURE.AuthorUnnamed), NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).update(
@@ -325,7 +328,12 @@ describe('the routes of the bots library (task 25.1)', () => {
         }
       }) as unknown as BotsLibrary
     const update = (library: BotsLibrary): Promise<unknown> =>
-      Promise.resolve(new BotProfileController(library, NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).updateSnapshot({ id: USER } as never, BOT))
+      Promise.resolve(
+        new BotProfileController(library, NO_PROFILE_IMAGES, NO_MANAGER_NOTICES).updateSnapshot(
+          { id: USER } as never,
+          BOT
+        )
+      )
 
     expect(await update(answering())).toEqual({ botId: BOT })
     expect(asked).toEqual([BOT])

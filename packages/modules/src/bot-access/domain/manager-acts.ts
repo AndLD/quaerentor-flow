@@ -58,5 +58,10 @@ export async function tellOwner(
 }
 
 /** Notes who gave a secret: a guest, or none for the owner, whose gift is the bot's own and clears an earlier note of a guest's. */
-export const noteGift = (gifts: BotGifting, holder: BotActing, botId: string, kind: GiftKind, ref: string): Promise<void> =>
-  gifts.given(botId, kind, ref, holder.by ?? null)
+export const noteGift = (
+  gifts: BotGifting,
+  holder: BotActing,
+  botId: string,
+  kind: GiftKind,
+  ref: string
+): Promise<void> => gifts.given(botId, kind, ref, holder.by ?? null)

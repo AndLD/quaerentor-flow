@@ -17,7 +17,13 @@ import { BOT_LANGUAGE, type BotLanguage, isOfferedLanguage, type Limit } from '@
 import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
 import { actorOf, BOT_ACCESS, type BotActing } from '../../bot-access/index.js'
-import { CHANNEL_SCOPE, channelsChanged, FIRST_VERSION, type OwnerDefaults, withOwnerDefaults } from '../domain/bot-version.js'
+import {
+  CHANNEL_SCOPE,
+  channelsChanged,
+  FIRST_VERSION,
+  type OwnerDefaults,
+  withOwnerDefaults
+} from '../domain/bot-version.js'
 import type { UsesChange } from '../../bot-versions/index.js'
 import type { BotRetention } from './bot-retention.js'
 import type { BotRepository } from './bot-repository.js'

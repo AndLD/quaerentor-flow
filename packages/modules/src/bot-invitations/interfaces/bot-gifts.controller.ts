@@ -15,7 +15,12 @@ export class BotGiftsController {
   @BotNeeds(BOT_NEED.Manage)
   list(@Param('botId') botId: string): Answer<BotGiftList> {
     return this.gifts.of(botId).then((gifts) => ({
-      gifts: gifts.map(({ kind, ref, by, at }) => ({ kind: kind as BotGiftList['gifts'][number]['kind'], ref, by, at: at.toISOString() }))
+      gifts: gifts.map(({ kind, ref, by, at }) => ({
+        kind: kind as BotGiftList['gifts'][number]['kind'],
+        ref,
+        by,
+        at: at.toISOString()
+      }))
     }))
   }
 }

@@ -231,7 +231,8 @@ export function botRefusal(error: BotFailure | LimitBreach): Error {
   if (error === BOT_FAILURE.ChannelsOwnerOnly) {
     return new ForbiddenException({
       code: API_ERROR_CODE.BotChannelsOwnerOnly,
-      message: 'Only the owner of the bot changes where it posts: an editor changes no channel, and a manager not the digest'
+      message:
+        'Only the owner of the bot changes where it posts: an editor changes no channel, and a manager not the digest'
     })
   }
   if (error === BOT_FAILURE.DraftBehind) {

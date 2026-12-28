@@ -167,7 +167,11 @@ describe('the serving of a wait', () => {
       },
       { find: () => Promise.resolve(options.bot === undefined ? bot : options.bot) },
       { chatOfUser: () => Promise.resolve({ userId: 'ann', chatId: '111', name: '@ann', joinedAt: at }) },
-      { handle: options.handle ?? (() => Promise.resolve(waiting)), finish: () => Promise.resolve(waiting), mayConnect: () => Promise.resolve(true) },
+      {
+        handle: options.handle ?? (() => Promise.resolve(waiting)),
+        finish: () => Promise.resolve(waiting),
+        mayConnect: () => Promise.resolve(true)
+      },
       { updates: options.updates ?? (() => Promise.resolve([])) },
       cipher,
       clock,

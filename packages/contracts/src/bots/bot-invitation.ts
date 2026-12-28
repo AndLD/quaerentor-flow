@@ -66,7 +66,11 @@ export const botGuestListSchema = z.object({ guests: z.array(botGuestSchema) })
 export type BotGuestList = z.infer<typeof botGuestListSchema>
 
 /** What a guest may give to a bot that stays with it when their access ends (task I-233). */
-export const BOT_GIFT_KIND = { ChannelToken: 'channel_token', ApiKey: 'api_key', RequestSecret: 'request_secret' } as const
+export const BOT_GIFT_KIND = {
+  ChannelToken: 'channel_token',
+  ApiKey: 'api_key',
+  RequestSecret: 'request_secret'
+} as const
 export const botGiftKindSchema = z.enum(BOT_GIFT_KIND)
 export type BotGiftKind = z.infer<typeof botGiftKindSchema>
 

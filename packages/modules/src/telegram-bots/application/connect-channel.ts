@@ -15,13 +15,7 @@ import {
   type ChannelHolders,
   type DestinationTokens
 } from '../../bots/index.js'
-import {
-  BOT_ACCESS,
-  type BotGifting,
-  GIFT_KIND,
-  MANAGER_ACT,
-  type ManagerNoticing
-} from '../../bot-access/index.js'
+import { BOT_ACCESS, type BotGifting, GIFT_KIND, MANAGER_ACT, type ManagerNoticing } from '../../bot-access/index.js'
 import { addressOf, isChannel, namesOf } from './channel.js'
 import type { ConnectionRecord, FoundChannel } from './records.js'
 import { type BotReply, botReplyText, chooseChannelKeyboard, REMOVE_KEYBOARD } from '../domain/replies.js'
@@ -189,7 +183,8 @@ export class ConnectChannel {
       if (result.ok) {
         await this.gifts.given(botId, GIFT_KIND.ChannelToken, destinationId, byUserId ?? null)
         if (byUserId !== undefined) {
-          const acts = existing === undefined ? [MANAGER_ACT.ChannelAdded, MANAGER_ACT.TokenGiven] : [MANAGER_ACT.TokenGiven]
+          const acts =
+            existing === undefined ? [MANAGER_ACT.ChannelAdded, MANAGER_ACT.TokenGiven] : [MANAGER_ACT.TokenGiven]
           await this.notices.told(byUserId, botId, acts)
         }
         return null

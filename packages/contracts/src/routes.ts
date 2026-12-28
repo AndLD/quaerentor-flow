@@ -1365,7 +1365,7 @@ export const API_ROUTES = {
     path: '/bots/{botId}/gifts',
     operationId: 'listBotGifts',
     summary:
-      'What guests gave to the bot that stays with it when their access ends (a channel\'s token, a key, a secret of a data request), each with who gave it; never a value; the owner and a manager (task I-233)',
+      "What guests gave to the bot that stays with it when their access ends (a channel's token, a key, a secret of a data request), each with who gave it; never a value; the owner and a manager (task I-233)",
     response: botGiftListSchema
   },
   listBotGuests: {

@@ -26,14 +26,7 @@ import {
   type Invited,
   inviteGuestSchema
 } from '@quaerentor/contracts'
-import {
-  BOT_ACCESS,
-  BOT_NEED,
-  type BotHolding,
-  BotHolder,
-  BotNeeds,
-  type GuestAccess
-} from '../../bot-access/index.js'
+import { BOT_ACCESS, BOT_NEED, type BotHolding, BotHolder, BotNeeds, type GuestAccess } from '../../bot-access/index.js'
 import { CurrentUser, SignedIn } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { emailLanguageOf } from '../../notifications/index.js'

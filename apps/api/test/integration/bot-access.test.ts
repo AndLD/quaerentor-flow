@@ -507,7 +507,7 @@ describe("the access to a bot: the owner's, a manager's, an editor's, a viewer's
     expect(newest.authorUserId).toBe(EDDIE.id)
   })
 
-  it("keeps the keys, the tokens, the channels and the public page to the owner and the manager, and sharing, handing over and deleting to the owner alone", async () => {
+  it('keeps the keys, the tokens, the channels and the public page to the owner and the manager, and sharing, handing over and deleting to the owner alone', async () => {
     const bot = await createBot()
     await share(bot)
     const managed = [

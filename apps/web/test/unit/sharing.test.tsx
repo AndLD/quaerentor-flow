@@ -52,6 +52,14 @@ describe('the note at the top of a bot that is another user’s (task 22.4)', ()
     expect(screen.getByText(/stay with Ann, and every run counts against their plan/u)).toBeInTheDocument()
   })
 
+  it('says that a manager manages as the owner does but may not share, hand over or delete, and that what they give stays', () => {
+    renderIn('en', <StandingNote standing={standing('manager')} />)
+
+    expect(screen.getByTestId('standing-note')).toHaveTextContent('You manage it as Ann does')
+    expect(screen.getByTestId('standing-note')).toHaveTextContent('You cannot share it, hand it over or delete it')
+    expect(screen.getByTestId('standing-note')).toHaveTextContent('Ann is told at once of what you do')
+  })
+
   it('says nothing to the owner', () => {
     renderIn('en', <StandingNote standing={standing('owner')} />)
 
@@ -393,6 +401,12 @@ describe('the window where the owner shares a bot (task 22.4)', () => {
     const explained = screen.getByTestId('access-explained')
     expect(explained).toHaveTextContent(/Viewer:\s*sees the settings whole/u)
     expect(explained).toHaveTextContent(/Editor:/u)
+    expect(explained).toHaveTextContent(/Manager:/u)
+    // The owner is told, before making anyone a manager, that they publish under their name and by their rights, and that what is given stays
+    expect(screen.getByTestId('manager-publishes')).toHaveTextContent(
+      'the review, a block and the right to publish are yours'
+    )
+    expect(explained).toHaveTextContent('stays with the bot when their access ends, and you see who gave each')
     expect(explained).toHaveTextContent('uses your keys and counts against your plan')
     expect(screen.getByTestId('settings-whole')).toHaveTextContent('a key that you typed into an address or a header')
   })
@@ -482,6 +496,11 @@ describe('the window where the owner shares a bot (task 22.4)', () => {
       expect(asked.some(({ method }) => method === 'PUT')).toBe(true)
     })
     expect(asked.find(({ method }) => method === 'PUT')?.body).toEqual({ access: 'editor' })
+    fireEvent.change(screen.getByLabelText('Access of b***@e***.com'), { target: { value: 'manager' } })
+    await waitFor(() => {
+      expect(asked.filter(({ method }) => method === 'PUT')).toHaveLength(2)
+    })
+    expect(asked.filter(({ method }) => method === 'PUT')[1]?.body).toEqual({ access: 'manager' })
 
     fireEvent.click(screen.getByRole('button', { name: 'End the access of b***@e***.com' }))
     fireEvent.click(screen.getByRole('button', { name: 'Yes, end the access of b***@e***.com' }))

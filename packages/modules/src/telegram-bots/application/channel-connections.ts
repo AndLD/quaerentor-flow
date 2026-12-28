@@ -112,7 +112,9 @@ export class ChannelConnections {
     const records = await Promise.all((await this.usedBy(botId)).map((id) => this.userBots.find(owner.id, id)))
     return succeeded(
       records.flatMap((record) =>
-        record === null ? [] : [{ id: record.id, username: record.username, name: record.name, kind: record.kind, hint: '' }]
+        record === null
+          ? []
+          : [{ id: record.id, username: record.username, name: record.name, kind: record.kind, hint: '' }]
       )
     )
   }

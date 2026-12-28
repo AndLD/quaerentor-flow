@@ -172,7 +172,9 @@ export function useNotificationWords(timeZone: string): (notification: Notificat
       kind === 'shared.access_changed' &&
         changed !== undefined &&
         t(`sharedChange.${changed}`, { who: String(who ?? '') }),
-      kind === 'shared.manager_acted' && managerDid !== undefined && t(`sharedAct.${managerDid}`, { who: String(who ?? '') }),
+      kind === 'shared.manager_acted' &&
+        managerDid !== undefined &&
+        t(`sharedAct.${managerDid}`, { who: String(who ?? '') }),
       channel,
       sent !== undefined && total !== undefined && t('sentParts', { sent: Number(sent), total: Number(total) }),
       source,

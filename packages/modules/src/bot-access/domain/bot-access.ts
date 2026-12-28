@@ -3,7 +3,11 @@ export const BOT_ACCESS = { Owner: 'owner', Manager: 'manager', Editor: 'editor'
 export type BotAccess = (typeof BOT_ACCESS)[keyof typeof BOT_ACCESS]
 
 /** What an owner may give a guest: to see the bot, to change what it posts, or to manage it as the owner does but for sharing, handing over and deleting it. */
-export const GUEST_ACCESS = { Manager: BOT_ACCESS.Manager, Editor: BOT_ACCESS.Editor, Viewer: BOT_ACCESS.Viewer } as const
+export const GUEST_ACCESS = {
+  Manager: BOT_ACCESS.Manager,
+  Editor: BOT_ACCESS.Editor,
+  Viewer: BOT_ACCESS.Viewer
+} as const
 export type GuestAccess = (typeof GUEST_ACCESS)[keyof typeof GUEST_ACCESS]
 
 /**

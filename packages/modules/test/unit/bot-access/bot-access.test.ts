@@ -31,9 +31,19 @@ describe('the one rule of access to a bot (task 22.1)', () => {
   })
 
   it('reads a stored access that it does not know as the lesser one', () => {
-    expect(
-      [guestAccessOf('manager'), guestAccessOf('editor'), guestAccessOf('viewer'), guestAccessOf('owner'), guestAccessOf('')]
-    ).toEqual([GUEST_ACCESS.Manager, GUEST_ACCESS.Editor, GUEST_ACCESS.Viewer, GUEST_ACCESS.Viewer, GUEST_ACCESS.Viewer])
+    expect([
+      guestAccessOf('manager'),
+      guestAccessOf('editor'),
+      guestAccessOf('viewer'),
+      guestAccessOf('owner'),
+      guestAccessOf('')
+    ]).toEqual([
+      GUEST_ACCESS.Manager,
+      GUEST_ACCESS.Editor,
+      GUEST_ACCESS.Viewer,
+      GUEST_ACCESS.Viewer,
+      GUEST_ACCESS.Viewer
+    ])
   })
 
   it('names the guest as the one who acts, and the owner otherwise', () => {
@@ -68,14 +78,14 @@ describe('the channels of a bot, which only its owner changes', () => {
     const withDigest = { destinations: [destination, digest] }
 
     expect(channelsChanged(stored, { destinations: [] }, CHANNEL_SCOPE.Digest)).toBe(false)
-    expect(channelsChanged(stored, { destinations: [{ ...destination, channel: '@elsewhere' }] }, CHANNEL_SCOPE.Digest)).toBe(
-      false
-    )
+    expect(
+      channelsChanged(stored, { destinations: [{ ...destination, channel: '@elsewhere' }] }, CHANNEL_SCOPE.Digest)
+    ).toBe(false)
     expect(channelsChanged(stored, withDigest, CHANNEL_SCOPE.Digest)).toBe(true)
     expect(channelsChanged(withDigest, stored, CHANNEL_SCOPE.Digest)).toBe(true)
-    expect(channelsChanged(withDigest, { destinations: [destination, { ...digest, mode: 'off' }] }, CHANNEL_SCOPE.Digest)).toBe(
-      true
-    )
+    expect(
+      channelsChanged(withDigest, { destinations: [destination, { ...digest, mode: 'off' }] }, CHANNEL_SCOPE.Digest)
+    ).toBe(true)
     expect(channelsChanged(withDigest, withDigest, CHANNEL_SCOPE.Digest)).toBe(false)
   })
 })
