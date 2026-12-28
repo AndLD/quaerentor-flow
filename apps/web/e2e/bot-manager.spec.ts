@@ -50,8 +50,8 @@ for (const language of ['uk', 'en'] as const) {
       await expect(window.getByTestId('manager-publishes')).toContainText(
         sharing.window.access.managerPublishes.slice(0, 24)
       )
-      await window.locator('input[name="email"]').fill(managerAccount.email)
-      await window.locator('select[name="access"]').selectOption('manager')
+      await window.locator('input[name="email"]').first().fill(managerAccount.email)
+      await window.locator('select[name="access"]').first().selectOption('manager')
       await window.getByRole('button', { name: sharing.window.invite.send, exact: true }).click()
       const made = window.getByTestId('invited')
       const link = (await made.getByTestId('invitation-link').inputValue()).replace(/^https?:\/\/[^/]+/u, '')
