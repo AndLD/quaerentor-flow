@@ -2783,6 +2783,14 @@
       "notWritten": "Nie udało się napisać posta: tekst modelu nie był w języku bota. Spróbuj ponownie."
     },
     "problems": {
+      "readers": {
+        "reached": "{reached} z {total, plural, one {# czytelnika} few {# czytelników} many {# czytelników} other {# czytelnika}} otrzymało wpis.",
+        "held": {
+          "no-permission": "Wpis nie trafia do żadnego czytelnika: właściciel tego bota nie może teraz mieć czytelników.",
+          "service-keys": "Wpis nie trafia do żadnego czytelnika: właściciel korzysta z kluczy usługi, a czytelnicy dostają tylko wpisy przygotowane na własnym kluczu właściciela.",
+          "other": "Wpis jeszcze nie dotarł do czytelników: bot Telegrama usługi nie mógł go wysłać."
+        }
+      },
       "web": "To uruchomienie próbne pominęło wyszukiwanie w internecie (Tavily): w tej chwili żadne nie było dla niego dostępne.",
       "title": "Bez czego obeszło się uruchomienie",
       "source": "Źródło „{source}” zawiodło: {reason}",

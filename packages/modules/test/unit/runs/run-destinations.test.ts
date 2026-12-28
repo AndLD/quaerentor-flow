@@ -1,6 +1,10 @@
-import { type BotConfiguration } from '@quaerentor/contracts'
+import { type BotConfiguration, DIGEST_CHANNEL, NETWORK } from '@quaerentor/contracts'
 import { RUN_TRIGGER } from '@quaerentor/kernel'
-import { destinationsOfRun, destinationsToRewrite } from '../../../src/runs/application/run-destinations.js'
+import {
+  destinationsOfRun,
+  destinationsToRewrite,
+  readersOfRun
+} from '../../../src/runs/application/run-destinations.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
 
 const [main] = ownerConfiguration.destinations
@@ -52,5 +56,55 @@ describe('the destinations of a run by their modes (task 21.14)', () => {
     const target = { trigger: RUN_TRIGGER.ChannelTest, destinationId: 'd1' }
     expect(ids(destinationsToRewrite(target, modes('live', 'test'), modes('live', 'test')))).toEqual(['d1'])
     expect(destinationsToRewrite(target, modes('live', 'test'), modes('live', 'off'))).toEqual([])
+  })
+
+  describe('with the readers of a bot (task 27.2)', () => {
+    const digest = (mode: 'live' | 'test' | 'off'): Pick<BotConfiguration, 'destinations'> => ({
+      destinations: [
+        { ...main, id: 'digest', network: NETWORK.Digest, channel: DIGEST_CHANNEL, mode },
+        ...modes('test').destinations
+      ]
+    })
+
+    it('writes the digest whose owner’s own chat is off, for a run that publishes for good, and for no other', () => {
+      expect(ids(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Scheduled }, true))).toEqual(['digest'])
+      expect(ids(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Manual }, true))).toEqual(['digest'])
+      expect(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Scheduled })).toEqual([])
+      expect(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Test }, true)).toEqual([])
+      // A preview is shown, not sent: the digest that is off gets none, the test channel beside it does
+      expect(ids(destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.Preview }, true))).toEqual(['d0'])
+      expect(
+        destinationsOfRun(digest('off'), { trigger: RUN_TRIGGER.ChannelTest, destinationId: 'digest' }, true)
+      ).toEqual([])
+    })
+
+    it('writes nothing more for a digest that is a test, and nothing for a channel that is off', () => {
+      expect(destinationsOfRun(digest('test'), { trigger: RUN_TRIGGER.Scheduled }, true)).toEqual([])
+      expect(destinationsOfRun(modes('off'), { trigger: RUN_TRIGGER.Scheduled }, true)).toEqual([])
+    })
+
+    it('writes the digest again for the readers, though it was off when the run started', () => {
+      expect(ids(destinationsToRewrite({ trigger: RUN_TRIGGER.Manual }, digest('off'), digest('off'), true))).toEqual([
+        'digest'
+      ])
+      expect(destinationsToRewrite({ trigger: RUN_TRIGGER.Manual }, digest('off'), digest('off'))).toEqual([])
+    })
+
+    it('asks the feed only where it can change what is written', async () => {
+      const asked: string[] = []
+      const feed = {
+        audienceOf: (botId: string) => {
+          asked.push(botId)
+          return Promise.resolve({ readers: ['1'] })
+        }
+      }
+      const run = { trigger: RUN_TRIGGER.Scheduled, botId: 'bot', userId: 'user' }
+      expect(await readersOfRun(feed, modes('live'), run)).toBe(false)
+      expect(await readersOfRun(feed, digest('live'), run)).toBe(false)
+      expect(await readersOfRun(feed, digest('off'), { ...run, trigger: RUN_TRIGGER.Preview })).toBe(false)
+      expect(asked).toEqual([])
+      expect(await readersOfRun(feed, digest('off'), run)).toBe(true)
+      expect(await readersOfRun({ audienceOf: () => Promise.resolve({ readers: [] }) }, digest('off'), run)).toBe(false)
+    })
   })
 })
