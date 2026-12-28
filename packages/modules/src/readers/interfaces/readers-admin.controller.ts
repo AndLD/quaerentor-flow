@@ -38,14 +38,14 @@ import {
 import { z } from 'zod'
 import { Audited, type AuditedCall, type AuditedTarget, HeldPermissions, Requires } from '../../access/index.js'
 import { CurrentUser, type User } from '../../accounts/index.js'
-import { ZodValidationPipe } from '../../nest/index.js'
+import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { READER_ADMIN, type ReaderAdmin } from '../application/reader-admin.js'
 import { DIRECTORY_OUTCOME, type DirectoryOutcome, type DirectoryPerson } from '../application/reader-directory.js'
 import {
   type InvitationLink,
   LINK_REFUSAL,
   READER_LINKS,
-  ReaderLinks,
+  type ReaderLinks,
   type ShownLink
 } from '../application/reader-links.js'
 
@@ -145,42 +145,48 @@ export class ReadersAdminController {
 
   @Post('search')
   @HttpCode(HttpStatus.OK)
-  async search(
+  search(
     @Body(new ZodValidationPipe(readerSearchSchema)) body: ReaderSearch,
     @HeldPermissions() held: readonly Permission[]
-  ): Promise<AdminReaderList> {
-    const { search, account, botId, accountId, state, after } = body
-    const page = await this.admin.list(
-      {
-        ...(search !== undefined && { search }),
-        ...(account !== undefined && { account }),
-        ...(botId !== undefined && { botId }),
-        ...(accountId !== undefined && { accountId }),
-        ...(state !== undefined && { state }),
-        ...(after !== undefined && { after: { at: new Date(after.at), id: after.id } })
-      },
-      ADMIN_READERS_PAGE_SIZE,
-      holdsEmails(held)
-    )
-    return {
-      readers: page.people.map(readerOf),
-      next: page.next === undefined ? null : { at: iso(page.next.at), id: page.next.id }
-    }
+  ): Answer<AdminReaderList> {
+    return (async (): Promise<AdminReaderList> => {
+      const { search, account, botId, accountId, state, after } = body
+      const page = await this.admin.list(
+        {
+          ...(search !== undefined && { search }),
+          ...(account !== undefined && { account }),
+          ...(botId !== undefined && { botId }),
+          ...(accountId !== undefined && { accountId }),
+          ...(state !== undefined && { state }),
+          ...(after !== undefined && { after: { at: new Date(after.at), id: after.id } })
+        },
+        ADMIN_READERS_PAGE_SIZE,
+        holdsEmails(held)
+      )
+      return {
+        readers: page.people.map(readerOf),
+        next: page.next === undefined ? null : { at: iso(page.next.at), id: page.next.id }
+      }
+    })()
   }
 
   @Get('bots')
   @Requires(PERMISSION.ReadersManage)
-  async bots(@CurrentUser() admin: User): Promise<ReaderBotOptionList> {
-    const [bots, language] = await Promise.all([this.admin.ownBots(admin.id), this.admin.languageOf(admin.id)])
-    return {
-      bots: bots.map(({ id, name, language: botLanguage }) => ({ id, name, language: botLanguage ?? null })),
-      language: language ?? 'en'
-    }
+  bots(@CurrentUser() admin: User): Answer<ReaderBotOptionList> {
+    return (async (): Promise<ReaderBotOptionList> => {
+      const [bots, language] = await Promise.all([this.admin.ownBots(admin.id), this.admin.languageOf(admin.id)])
+      return {
+        bots: bots.map(({ id, name, language: botLanguage }) => ({ id, name, language: botLanguage ?? null })),
+        language: language ?? 'en'
+      }
+    })()
   }
 
   @Get('links')
-  async listLinks(@HeldPermissions() held: readonly Permission[]): Promise<{ links: ReaderLink[] }> {
-    return { links: (await this.links.list()).map((link) => linkOf(link, holdsEmails(held))) }
+  listLinks(@HeldPermissions() held: readonly Permission[]): Answer<{ links: ReaderLink[] }> {
+    return (async (): Promise<{ links: ReaderLink[] }> => {
+      return { links: (await this.links.list()).map((link) => linkOf(link, holdsEmails(held))) }
+    })()
   }
 
   @Post('links')
@@ -189,37 +195,38 @@ export class ReadersAdminController {
     const made = answer as ShownReaderLink
     return { type: AUDIT_TARGET.ReaderLink, id: made.id, change: { botId: made.botId, language: made.language } }
   })
-  async makeLink(
+  makeLink(
     @Body(new ZodValidationPipe(makeReaderLinkSchema)) body: MakeReaderLink,
     @CurrentUser() admin: User,
     @HeldPermissions() held: readonly Permission[]
-  ): Promise<ShownReaderLink> {
-    const made = await this.links.make({
-      ...(body.botId !== undefined && { botId: body.botId }),
-      language: body.language,
-      by: admin.id
-    })
-    if (!made.ok) {
-      if (made.error === LINK_REFUSAL.NoServiceBot) {
-        throw new ConflictException({
-          code: API_ERROR_CODE.ReaderNoServiceBot,
-          message: 'The service has no Telegram bot, so a link leads nowhere'
-        })
+  ): Answer<ShownReaderLink> {
+    return (async (): Promise<ShownReaderLink> => {
+      const made = await this.links.make({
+        ...(body.botId !== undefined && { botId: body.botId }),
+        language: body.language,
+        by: admin.id
+      })
+      if (!made.ok) {
+        if (made.error === LINK_REFUSAL.NoServiceBot) {
+          throw new ConflictException({
+            code: API_ERROR_CODE.ReaderNoServiceBot,
+            message: 'The service has no Telegram bot, so a link leads nowhere'
+          })
+        }
+        throw new NotFoundException('No such bot of yours')
       }
-      throw new NotFoundException('No such bot of yours')
-    }
-    return shownOf(made.value, holdsEmails(held))
+      return shownOf(made.value, holdsEmails(held))
+    })()
   }
 
   @Get('links/:linkId')
   @Requires(PERMISSION.ReadersManage)
-  async showLink(
-    @Param('linkId') linkId: string,
-    @HeldPermissions() held: readonly Permission[]
-  ): Promise<ShownReaderLink> {
-    const shown = await this.links.show(uuidOf(linkId, 'link'))
-    if (shown === null) throw new NotFoundException('No such link')
-    return shownOf(shown, holdsEmails(held))
+  showLink(@Param('linkId') linkId: string, @HeldPermissions() held: readonly Permission[]): Answer<ShownReaderLink> {
+    return (async (): Promise<ShownReaderLink> => {
+      const shown = await this.links.show(uuidOf(linkId, 'link'))
+      if (shown === null) throw new NotFoundException('No such link')
+      return shownOf(shown, holdsEmails(held))
+    })()
   }
 
   @Delete('links/:linkId')
@@ -228,15 +235,19 @@ export class ReadersAdminController {
     type: AUDIT_TARGET.ReaderLink,
     id: params['linkId'] ?? null
   }))
-  async cancelLink(@Param('linkId') linkId: string): Promise<{ cancelled: true }> {
-    if (!(await this.links.cancel(uuidOf(linkId, 'link'))))
-      throw new NotFoundException('No such link, or it was cancelled')
-    return { cancelled: true as const }
+  cancelLink(@Param('linkId') linkId: string): Answer<{ cancelled: true }> {
+    return (async (): Promise<{ cancelled: true }> => {
+      if (!(await this.links.cancel(uuidOf(linkId, 'link'))))
+        throw new NotFoundException('No such link, or it was cancelled')
+      return { cancelled: true as const }
+    })()
   }
 
   @Get('settings')
-  async settings(): Promise<ReaderSettings> {
-    return { cleanup: await this.admin.cleanup() }
+  settings(): Answer<ReaderSettings> {
+    return (async (): Promise<ReaderSettings> => {
+      return { cleanup: await this.admin.cleanup() }
+    })()
   }
 
   @Put('settings')
@@ -246,58 +257,65 @@ export class ReadersAdminController {
     id: null,
     change: { ...(answer as ReaderSettings).cleanup }
   }))
-  async saveSettings(@Body(new ZodValidationPipe(readerCleanupSchema)) body: ReaderCleanup): Promise<ReaderSettings> {
-    return { cleanup: await this.admin.saveCleanup(body) }
+  saveSettings(@Body(new ZodValidationPipe(readerCleanupSchema)) body: ReaderCleanup): Answer<ReaderSettings> {
+    return (async (): Promise<ReaderSettings> => {
+      return { cleanup: await this.admin.saveCleanup(body) }
+    })()
   }
 
   @Put(':telegramId/bots/:botId')
   @Requires(PERMISSION.ReadersManage)
   @Audited(AUDIT_ACTION.ReaderBotAdd, (call) => readerTarget(call, { botId: call.params['botId'] }))
-  async addBot(
+  addBot(
     @Param('telegramId') telegramId: string,
     @Param('botId') botId: string,
     @CurrentUser() admin: User,
     @HeldPermissions() held: readonly Permission[]
-  ): Promise<AdminReader> {
-    const id = telegramIdOf(telegramId)
-    return this.answer(id, await this.admin.addBot(id, uuidOf(botId, 'bot'), admin.id), 'bot of yours', held)
+  ): Answer<AdminReader> {
+    return (async (): Promise<AdminReader> => {
+      const id = telegramIdOf(telegramId)
+      return this.answer(id, await this.admin.addBot(id, uuidOf(botId, 'bot'), admin.id), 'bot of yours', held)
+    })()
   }
 
   @Delete(':telegramId/bots/:botId')
   @Requires(PERMISSION.ReadersManage)
   @Audited(AUDIT_ACTION.ReaderBotTake, (call) => readerTarget(call, { botId: call.params['botId'] }))
-  async takeBot(
+  takeBot(
     @Param('telegramId') telegramId: string,
     @Param('botId') botId: string,
     @CurrentUser() admin: User,
     @HeldPermissions() held: readonly Permission[]
-  ): Promise<AdminReader> {
-    const id = telegramIdOf(telegramId)
-    return this.answer(id, await this.admin.takeBot(id, uuidOf(botId, 'bot'), admin.id), 'bot of yours', held)
+  ): Answer<AdminReader> {
+    return (async (): Promise<AdminReader> => {
+      const id = telegramIdOf(telegramId)
+      return this.answer(id, await this.admin.takeBot(id, uuidOf(botId, 'bot'), admin.id), 'bot of yours', held)
+    })()
   }
 
   @Post(':telegramId/remove')
   @HttpCode(HttpStatus.OK)
   @Requires(PERMISSION.ReadersManage)
   @Audited(AUDIT_ACTION.ReaderRemove, (call) => readerTarget(call))
-  async remove(
-    @Param('telegramId') telegramId: string,
-    @HeldPermissions() held: readonly Permission[]
-  ): Promise<AdminReader> {
-    const id = telegramIdOf(telegramId)
-    return this.answer(id, await this.admin.remove(id), 'reader', held)
+  remove(@Param('telegramId') telegramId: string, @HeldPermissions() held: readonly Permission[]): Answer<AdminReader> {
+    return (async (): Promise<AdminReader> => {
+      const id = telegramIdOf(telegramId)
+      return this.answer(id, await this.admin.remove(id), 'reader', held)
+    })()
   }
 
   @Post(':telegramId/add-back')
   @HttpCode(HttpStatus.OK)
   @Requires(PERMISSION.ReadersManage)
   @Audited(AUDIT_ACTION.ReaderAddBack, (call) => readerTarget(call, { state: (call.answer as AdminReader).state }))
-  async addBack(
+  addBack(
     @Param('telegramId') telegramId: string,
     @HeldPermissions() held: readonly Permission[]
-  ): Promise<AdminReader> {
-    const id = telegramIdOf(telegramId)
-    return this.answer(id, await this.admin.addBack(id), 'reader', held)
+  ): Answer<AdminReader> {
+    return (async (): Promise<AdminReader> => {
+      const id = telegramIdOf(telegramId)
+      return this.answer(id, await this.admin.addBack(id), 'reader', held)
+    })()
   }
 
   @Put(':telegramId/language')
@@ -305,22 +323,26 @@ export class ReadersAdminController {
   @Audited(AUDIT_ACTION.ReaderLanguage, (call) =>
     readerTarget(call, { language: (call.body as ChangeReaderLanguage).language })
   )
-  async changeLanguage(
+  changeLanguage(
     @Param('telegramId') telegramId: string,
     @Body(new ZodValidationPipe(changeReaderLanguageSchema)) body: ChangeReaderLanguage,
     @HeldPermissions() held: readonly Permission[]
-  ): Promise<AdminReader> {
-    const id = telegramIdOf(telegramId)
-    return this.answer(id, await this.admin.setLanguage(id, body.language), 'reader', held)
+  ): Answer<AdminReader> {
+    return (async (): Promise<AdminReader> => {
+      const id = telegramIdOf(telegramId)
+      return this.answer(id, await this.admin.setLanguage(id, body.language), 'reader', held)
+    })()
   }
 
   @Delete(':telegramId')
   @Requires(PERMISSION.ReadersManage)
   @Audited(AUDIT_ACTION.ReaderDelete, (call) => readerTarget(call))
-  async delete(@Param('telegramId') telegramId: string): Promise<{ deleted: true }> {
-    const outcome = await this.admin.delete(telegramIdOf(telegramId))
-    if (outcome !== DIRECTORY_OUTCOME.Done) throw refusal(outcome, 'reader')
-    return { deleted: true as const }
+  delete(@Param('telegramId') telegramId: string): Answer<{ deleted: true }> {
+    return (async (): Promise<{ deleted: true }> => {
+      const outcome = await this.admin.delete(telegramIdOf(telegramId))
+      if (outcome !== DIRECTORY_OUTCOME.Done) throw refusal(outcome, 'reader')
+      return { deleted: true as const }
+    })()
   }
 
   /** The reader as they stand after a change, or the HTTP error of its refusal. */

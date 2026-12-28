@@ -219,6 +219,15 @@ describe('the invitation links', () => {
     expect(await links.show('unknown')).toBeNull()
   })
 
+  it('answers no such bot when the link was erased between its writing and its reading', async () => {
+    const links = linksOf('flow_bot')
+    store.linkById = (): Promise<StoredLink | null> => Promise.resolve(null)
+    expect(await links.make({ language: 'uk', by: 'admin' })).toMatchObject({
+      ok: false,
+      error: LINK_REFUSAL.NoSuchBot
+    })
+  })
+
   it("has two addresses for one code: straight to Telegram, and through the website's page in the link's language", async () => {
     const links = linksOf('flow_bot')
     const result = await links.make({ language: 'pl', by: 'admin' })

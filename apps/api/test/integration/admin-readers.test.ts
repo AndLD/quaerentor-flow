@@ -238,6 +238,10 @@ describe("the API's page of the readers in the admin area", () => {
     ).toBe(400)
     expect((await call(OWNER, 'POST', `/admin/readers/${huge}/remove`)).status).toBe(404)
     expect((await call(OWNER, 'DELETE', `/admin/readers/${huge}`)).status).toBe(404)
+    expect((await call(OWNER, 'DELETE', '/admin/readers/abc')).status).toBe(404)
+    expect(
+      (await call(VIEWER, 'POST', '/admin/readers/search', { after: { at: AT.toISOString(), id: 'abc' } })).status
+    ).toBe(400)
   })
 
   it("lists only the admin's own bots to give readers to, and the language of their pages", async () => {

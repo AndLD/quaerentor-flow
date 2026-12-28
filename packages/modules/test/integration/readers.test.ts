@@ -631,6 +631,14 @@ describe('the readers of a bot', () => {
     await database.telegramReader.deleteMany({ where: { telegramId: { in: [3004n] } } })
   })
 
+  it('lets a person in by a link of the service, which has no bot to add', async () => {
+    const link = await made()
+    telegram.says(2101, `/start ${link.code}`, { language: 'en' })
+    await read()
+    expect(await stateOf(2101)).toBe('active')
+    expect(await botsOf(2101)).toEqual([])
+  })
+
   it('reads a language the service does not know as English, and passes on a failure that is no erased bot', async () => {
     await database.telegramReader.create({
       data: { telegramId: 6001n, name: 'Old', language: 'xx', state: 'active', stateAt: now, joinedAt: now }

@@ -856,6 +856,31 @@ describe('the publishing stage', () => {
   })
 })
 
+describe("the runner's consumer of the maintenance window", () => {
+  it('hands the minute of a scheduled maintenance to its settling, and does not run the retention for it (14.6)', async () => {
+    const { stage, queue } = await setUp()
+    const settle = jest.fn(() => Promise.resolve())
+    const deleteOld = jest.fn(() => Promise.resolve(0))
+    await new PublishingStageConsumer(
+      queue,
+      stage,
+      'default',
+      ONE_JOB_A_STAGE,
+      { deleteOld } as unknown as Notifications,
+      { run: () => Promise.resolve() },
+      { run: () => Promise.resolve() },
+      { prune: () => Promise.resolve(0) },
+      { settle } as never
+    ).onApplicationBootstrap()
+
+    await queue.send(maintenanceQueue, { task: MAINTENANCE_TASK.MaintenanceWindow }, { id: 'window-1' })
+    await queue.runPending()
+
+    expect(settle).toHaveBeenCalledTimes(1)
+    expect(deleteOld).not.toHaveBeenCalled()
+  })
+})
+
 describe("the runner's consumer of a clearing", () => {
   it('hands a job that names the admin to the stage, which clears the run', async () => {
     const { stage, runId, queue, eraser } = await setUp()

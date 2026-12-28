@@ -4,7 +4,7 @@ import { type JobQueue, STAGE, type StageConcurrency } from '@quaerentor/kernel'
 import { JOB_QUEUE, RUNNER_GROUP, STAGE_CONCURRENCY } from '../../nest/index.js'
 import { INVITATION_UPKEEP, type InvitationLeavings } from '../../bot-invitations/index.js'
 import { SIGN_UP_PRUNING, type SignUpLeavings } from '../../accounts/index.js'
-import { READER_ADMIN, type ReaderAdmin } from '../../readers/index.js'
+import { READER_ADMIN, type ReaderUpkeep } from '../../readers/index.js'
 import { MAINTENANCE_MODE, type MaintenanceMode } from '../../site/index.js'
 import { NOTIFICATIONS, type Notifications } from '../../notifications/index.js'
 import { STAGE_RETRY } from '../../runs/index.js'
@@ -21,7 +21,7 @@ export class PublishingStageConsumer implements OnApplicationBootstrap {
     @Inject(NOTIFICATIONS) private readonly notifications: Notifications,
     @Inject(SIGN_UP_PRUNING) private readonly signUps: SignUpLeavings,
     @Inject(INVITATION_UPKEEP) private readonly invitations: InvitationLeavings,
-    @Inject(READER_ADMIN) private readonly readers: Pick<ReaderAdmin, 'prune'>,
+    @Inject(READER_ADMIN) private readonly readers: ReaderUpkeep,
     @Inject(MAINTENANCE_MODE) private readonly maintenance: MaintenanceMode
   ) {}
 

@@ -12,6 +12,11 @@ import {
 /** The token of `ReaderAdmin` among the providers. */
 export const READER_ADMIN = Symbol('ReaderAdmin')
 
+/** The pass of the runner that deletes the records of the stopped and the removed, once an admin turned the clean-up on. */
+export interface ReaderUpkeep {
+  prune(): Promise<number>
+}
+
 /** How many days the clean-up waits at first. */
 export const DEFAULT_CLEANUP_DAYS = 30
 
@@ -28,7 +33,7 @@ export interface DirectoryPage {
  * the language, deleting a record, and the clean-up of the stopped and the removed. Who may is the route's (`readers.view`, `readers.manage`); a bot is
  * given to a reader by its owner alone, as a link is made for it.
  */
-export class ReaderAdmin {
+export class ReaderAdmin implements ReaderUpkeep {
   constructor(
     private readonly directory: ReaderDirectory,
     private readonly clock: Clock

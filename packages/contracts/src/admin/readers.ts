@@ -31,7 +31,7 @@ const LARGEST_TELEGRAM_ID = 9_223_372_036_854_775_807n
 export const readerIdSchema = z
   .string()
   .regex(/^[1-9][0-9]{0,18}$/)
-  .refine((id) => BigInt(id) <= LARGEST_TELEGRAM_ID)
+  .refine((id) => !/^\d{1,19}$/.test(id) || BigInt(id) <= LARGEST_TELEGRAM_ID)
 
 /** The place in the list after which the next page begins: the newest first, and Telegram's id breaks a tie of two. */
 export const readerCursorSchema = z.strictObject({ at: z.iso.datetime(), id: readerIdSchema })
