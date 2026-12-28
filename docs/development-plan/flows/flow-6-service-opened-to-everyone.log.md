@@ -3706,3 +3706,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-29 00:15 — decision D1: I-235 and I-237 are corrected by the owner
 - **I-235:** a video added to a language is shared by both devices, and an admin may choose another for one of them
 - **I-237:** the line names the time of the reset, not "in 24 hours". For one moment to name, a user's count becomes a window of 24 hours from their first request, in place of the rolling one · **Decided by:** owner (the words and the default), orchestrator (the window)
+
+### 2026-12-29 00:41 — decision D2: I-236 is taken out of `0.2.13`
+- **By the owner, on 2026-12-29:** it was asked for in the belief that the "Test" of the digest to the private chat spends the service's keys. It spends the user's own already ("Post a test here"), so nothing has to change: "Test your bot for free" stays on the service's keys and is shown as today
+- **The plan:** the issue was never started and its file is deleted; its number is not used again. Step 10l has 8 SP: I-234, I-235, I-237 · **Decided by:** owner

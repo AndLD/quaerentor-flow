@@ -33,6 +33,5 @@ the `Reported:` line of the issue that holds it.
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
 | [I-234](./I-234.md) | An admin chooses the bots of the landing page for each language of the website, in an order of its own, by two views of the same lists | Unclassified | C2 | 3 | ⬜ | — |
 | [I-235](./I-235.md) | An admin chooses another intro video for a computer and for a phone, in each language of the website, each with a player of its own shape | Unclassified | C2 | 3 | ⬜ | — |
-| [I-236](./I-236.md) | A test run spends the user's own key as soon as there is one, and stays on a bot's page for good | Unclassified | C3 | 5 | ⬜ | — |
 | [I-237](./I-237.md) | A user sees how many bots from a sentence are left before they run out, when they may still make more bots than that | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->
