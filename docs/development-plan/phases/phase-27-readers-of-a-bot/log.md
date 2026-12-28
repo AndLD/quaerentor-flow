@@ -12,3 +12,8 @@ Append-only log of what concerns the whole phase (decisions before the start, pa
 - **The name:** "guest" is a person a bot is shared with (22.1). "Subscriber" was proposed by the owner and wished by them for the payments too, with the question whether one word can serve both. Kept apart: a subscriber pays, a **reader** gets posts. The owner reads it in the pull request.
 - **Read in the code the same day:** the service's bot asks Telegram for messages, blocks and managed bots alone, and its Start knows only the one-time codes of accounts; a chat belongs to an account (`telegram_chats`, whose key is the user); the digest is one destination with the fixed marker `private-chat`; its posts spend the owner's own key, but for a user whom an admin put on the service's keys (13.21). On production, by counts alone: nobody is on the service's keys.
 - **Next step:** 27.1, step 10j of flow 6, at the owner's word.
+
+### 2026-12-28 — a link has two addresses, and the page opens Telegram by itself
+- **Branch:** `docs/27-two-invitation-links`
+- **Decisions / deviations from the plan:** by the owner: the admin chooses to copy the address straight to Telegram or the one through the website, whose page opens the bot by itself (27.5). Leaving the page out was proposed, and not taken. The button stays on the page, since browsers differ in what they let a page open. The bot's description tells of the posts and the policy to those who see no page (27.1). The sizes stay.
+- **Next step:** 27.1, step 10j of flow 6, at the owner's word.
