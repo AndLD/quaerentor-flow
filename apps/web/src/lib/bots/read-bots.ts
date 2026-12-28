@@ -2,7 +2,7 @@ import type { ApiKeyProvider, Bot, BotList, Run, RequestSecretStatus } from '@qu
 import { redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { answerOf } from '@/lib/api/answer-of'
-import { readBotKeyList, readBotKeys, readKeyList } from '@/lib/keys/read-keys'
+import { readBotKeyList, readKeyList } from '@/lib/keys/read-keys'
 import { createServerApi } from '@/lib/api/server-client'
 import { AREA_PATH } from '@/lib/session/areas'
 import { isUnreadableBot, UNREADABLE_BOT } from './unreadable'
