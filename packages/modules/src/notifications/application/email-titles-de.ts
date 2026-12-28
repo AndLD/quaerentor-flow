@@ -52,6 +52,7 @@ export const GERMAN_TITLES: Readonly<Partial<Record<NotificationKind, string>>> 
   [K.BotInvitation]: 'Eine Einladung zu einem gemeinsamen Bot',
   [K.BotInvitationAnswered]: 'Ihre Einladung wurde beantwortet',
   [K.BotAccessChanged]: 'Ihr Zugriff auf einen gemeinsamen Bot hat sich geändert',
+  [K.BotManagerActed]: 'Ein Manager hat einen Ihrer Bots geändert',
   [K.MaintenanceAnnounced]: 'Wartungsarbeiten sind angekündigt',
   [K.MaintenanceStarted]: 'Die Wartungsarbeiten haben begonnen',
   [K.MaintenanceEnded]: 'Die Wartungsarbeiten sind beendet',

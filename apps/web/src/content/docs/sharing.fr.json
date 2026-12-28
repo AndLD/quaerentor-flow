@@ -48,7 +48,7 @@
       "heading": "6. Céder le bot",
       "steps": [
         "Ouvrez le bot, appuyez sur « Partager » et trouvez « Céder le bot » dans la fenêtre, qui dit avant tout envoi ce qui suit le bot et ce qui ne le suit pas.",
-        "Saisissez l’e-mail du nouveau propriétaire, choisissez ce que vous restez ensuite (éditeur, lecteur ou sans accès) et appuyez sur « Proposer le bot ».",
+        "Saisissez l’e-mail du nouveau propriétaire, choisissez ce que vous restez ensuite (gestionnaire, éditeur, lecteur ou sans accès) et appuyez sur « Proposer le bot ».",
         "Envoyez à la personne le lien de l’offre comme celui d’une invitation, et retirez l’offre si vous changez d’avis. La personne l’accepte dans l’espace personnel ; l’offre prend fin après 14 jours."
       ],
       "items": [

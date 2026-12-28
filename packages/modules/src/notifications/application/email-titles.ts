@@ -241,6 +241,11 @@ export const TITLES: Readonly<Record<NotificationKind, Readonly<Record<WrittenLa
     uk: 'Ваш доступ до спільного бота змінився',
     ru: 'Ваш доступ к общему боту изменился'
   },
+  [K.BotManagerActed]: {
+    en: 'A manager changed one of your bots',
+    uk: 'Менеджер змінив одного з ваших ботів',
+    ru: 'Менеджер изменил одного из ваших ботов'
+  },
   [K.MaintenanceAnnounced]: {
     en: 'Maintenance is announced',
     uk: 'Оголошено технічні роботи',

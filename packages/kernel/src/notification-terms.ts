@@ -62,6 +62,8 @@ export const NOTIFICATION_KIND = {
   BotInvitation: 'shared.invitation',
   BotInvitationAnswered: 'shared.invitation_answered',
   BotAccessChanged: 'shared.access_changed',
+  /** A manager of a bot did what the owner answers for: published it, took it out, gave or took away a channel, a token or a key (task I-233). */
+  BotManagerActed: 'shared.manager_acted',
   /** The digests wait because Telegram blocks or limits the service's bot (task 21.13). */
   DigestsWaiting: 'service.digests_waiting',
   MaintenanceAnnounced: 'service.maintenance_announced',
@@ -175,6 +177,7 @@ export const GROUP_OF: Readonly<Record<NotificationKind, NotificationGroup>> = {
   [K.BotInvitation]: G.SharedBots,
   [K.BotInvitationAnswered]: G.SharedBots,
   [K.BotAccessChanged]: G.SharedBots,
+  [K.BotManagerActed]: G.SharedBots,
   [K.DigestsWaiting]: G.Service,
   [K.MaintenanceAnnounced]: G.Service,
   [K.MaintenanceStarted]: G.Service,

@@ -432,7 +432,8 @@ describe('what an offer of a bot says, in every language (task 22.6)', () => {
   })
 
   it('reads what an offer stores of what the owner stays as: a word that is none of the three is no access', () => {
-    expect(['editor', 'viewer', 'none', 'else', null].map((stored) => keepsOf(stored))).toEqual([
+    expect(['manager', 'editor', 'viewer', 'none', 'else', null].map((stored) => keepsOf(stored))).toEqual([
+      'manager',
       'editor',
       'viewer',
       'none',

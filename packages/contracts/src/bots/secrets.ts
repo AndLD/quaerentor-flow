@@ -56,6 +56,12 @@ export const apiKeyListSchema = z.object({
   serviceKeys: z.boolean()
 })
 
+/**
+ * A bot's own keys, by their hints, and for which providers its owner's account has a key that the bot uses while it has none of its own: the providers only, never a
+ * hint of it, so that a manager of the bot sees that the bot uses one (task I-233).
+ */
+export const botApiKeyListSchema = apiKeyListSchema.extend({ accountProviders: z.array(z.enum(API_KEY_PROVIDER)) })
+
 /** The bots of the user that have a key of their own, and for which providers: the account's page says which bots do not use its key (I-188). */
 export const botsWithOwnKeysSchema = z.object({
   bots: z.array(z.object({ botId: z.string(), name: z.string(), providers: z.array(z.enum(API_KEY_PROVIDER)) }))
@@ -66,4 +72,5 @@ export type DestinationTokenStatus = z.infer<typeof destinationTokenStatusSchema
 export type ApiKey = z.infer<typeof apiKeySchema>
 export type ApiKeyStatus = z.infer<typeof apiKeyStatusSchema>
 export type ApiKeyList = z.infer<typeof apiKeyListSchema>
+export type BotApiKeyList = z.infer<typeof botApiKeyListSchema>
 export type BotsWithOwnKeys = z.infer<typeof botsWithOwnKeysSchema>

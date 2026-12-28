@@ -13,6 +13,10 @@ export async function readStanding(botId: string): Promise<BotStanding | null> {
 /** Whether the visitor may change what the bot posts: its owner, or an editor. A viewer sees every setting and presses nothing. */
 export const mayEdit = ({ access }: Pick<BotStanding, 'access'>): boolean => access !== BOT_STANDING.Viewer
 
+/** Whether the visitor manages the bot as its owner does but for sharing it, handing it over and deleting it: the owner, or a manager (task I-233). */
+export const mayManage = ({ access }: Pick<BotStanding, 'access'>): boolean =>
+  access === BOT_STANDING.Owner || access === BOT_STANDING.Manager
+
 /** Whether the bot is the visitor's own. */
 export const isOwner = ({ access }: Pick<BotStanding, 'access'>): boolean => access === BOT_STANDING.Owner
 

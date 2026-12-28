@@ -17,7 +17,12 @@ import type { Opened } from '@/lib/invitations/read-invitation'
 import { BOTS_PATH } from '@/lib/session/areas'
 
 /** The words of what the owner stays as after the handover that an invitation offers (task 22.6). */
-const KEPT = { editor: 'ownerKeepsEditor', viewer: 'ownerKeepsViewer', none: 'ownerKeepsNone' } as const
+const KEPT = {
+  manager: 'ownerKeepsManager',
+  editor: 'ownerKeepsEditor',
+  viewer: 'ownerKeepsViewer',
+  none: 'ownerKeepsNone'
+} as const
 
 /** The limits of a plan that the page of an offer names when a bot does not fit. */
 const LIMITS = ['bots', 'topicsPerBot', 'fixedItemsPerBot'] as const
@@ -95,7 +100,7 @@ function Answer({ invitation, back }: { invitation: MyInvitation; back: JSX.Elem
           ? t('ownerTitle', { owner: invitation.ownerName, bot: invitation.botName })
           : t('title', { owner: invitation.ownerName, bot: invitation.botName })
       }
-      lead={owns ? t('ownerLead') : t(invitation.access === 'editor' ? 'editorLead' : 'viewerLead')}
+      lead={t(`${invitation.access}Lead`)}
       footer={back}
     >
       <div className="grid gap-4">

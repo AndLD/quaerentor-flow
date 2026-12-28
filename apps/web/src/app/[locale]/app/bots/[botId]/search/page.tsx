@@ -4,7 +4,7 @@ import type { JSX } from 'react'
 import { CriteriaForm } from '@/components/bots/criteria/criteria-form'
 import { EditorTitle } from '@/components/bots/editor-title'
 import { GuestFrame } from '@/components/bots/sharing/guest-frame'
-import { isOwner, mayEdit } from '@/lib/bots/read-standing'
+import { mayEdit, mayManage } from '@/lib/bots/read-standing'
 import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { hasKeyOf } from '@/lib/bots/read-bots'
 import { readEditedBot } from '@/lib/bots/edited-bot'
@@ -27,7 +27,7 @@ export default async function SearchCriteriaPage({
   if (edited === null) notFound()
   const { bot, scope, standing } = edited
   // The keys of a bot are its owner's: what a guest sees of the search is the settings, and no word of a missing key
-  const hasTavilyKey = isOwner(standing) ? await hasKeyOf(API_KEY_PROVIDER.Tavily, botId) : true
+  const hasTavilyKey = mayManage(standing) ? await hasKeyOf(API_KEY_PROVIDER.Tavily, botId) : true
   return (
     <div className="mx-auto grid max-w-2xl gap-6">
       <EditorTitle bot={bot} editor="search" />

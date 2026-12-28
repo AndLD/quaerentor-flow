@@ -139,6 +139,10 @@ export {
 export { chatNoticeJobSchema, chatNoticeQueue, type ChatNoticeJob } from './notifications/chat-notices.js'
 export {
   acceptedInvitationSchema,
+  BOT_GIFT_KIND,
+  botGiftKindSchema,
+  botGiftListSchema,
+  botGiftSchema,
   botGuestListSchema,
   botGuestSchema,
   botInvitationJobId,
@@ -170,6 +174,9 @@ export {
   openInvitationSchema,
   type AcceptedInvitation,
   type BotGuest,
+  type BotGift,
+  type BotGiftKind,
+  type BotGiftList,
   type BotGuestList,
   type BotInvitation,
   type BotInvitationJob,
@@ -848,6 +855,7 @@ export {
   newChannelConnectionSchema,
   TELEGRAM_BOT_KIND,
   userTelegramBotSchema,
+  botTelegramBotsSchema,
   userTelegramBotsSchema,
   type AddTelegramBot,
   type ChannelConnection,
@@ -857,12 +865,14 @@ export {
   type NewChannelConnection,
   type TelegramBotKind,
   type UserTelegramBot,
-  type UserTelegramBots
+  type UserTelegramBots,
+  type BotTelegramBots
 } from './telegram/bots.js'
 export {
   API_KEY_PROVIDER,
   API_KEY_STATE,
   apiKeyListSchema,
+  botApiKeyListSchema,
   apiKeySchema,
   apiKeyStatusSchema,
   botsWithOwnKeysSchema,
@@ -870,6 +880,7 @@ export {
   destinationTokenStatusSchema,
   type ApiKey,
   type ApiKeyList,
+  type BotApiKeyList,
   type ApiKeyProvider,
   type ApiKeyState,
   type ApiKeyStatus,

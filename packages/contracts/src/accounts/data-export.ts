@@ -313,7 +313,7 @@ export const dataExportSchema = earlierExportSchema.extend({
         botId: z.uuid(),
         at: z.iso.datetime(),
         role: z.enum(['former_owner', 'new_owner']),
-        formerOwnerStayedAs: z.enum(['editor', 'viewer', 'none'])
+        formerOwnerStayedAs: z.enum(['manager', 'editor', 'viewer', 'none'])
       })
     )
     .optional()

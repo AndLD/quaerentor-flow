@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import type { JSX } from 'react'
 import { EditorTitle } from '@/components/bots/editor-title'
 import { GuestFrame } from '@/components/bots/sharing/guest-frame'
-import { isOwner, mayEdit } from '@/lib/bots/read-standing'
+import { mayEdit, mayManage } from '@/lib/bots/read-standing'
 import { ItemsForm } from '@/components/bots/items/items-form'
 import { DraftEditor } from '@/components/bots/draft/draft-scope'
 import { readRequestSecrets } from '@/lib/bots/read-bots'
@@ -35,7 +35,7 @@ export default async function FixedItemsPage({
           bot={bot}
           itemLimit={usage.limits.fixedItemsPerBot}
           savedSecrets={secrets}
-          ownsKeys={isOwner(standing)}
+          ownsKeys={mayManage(standing)}
         />
       </DraftEditor>
     </div>

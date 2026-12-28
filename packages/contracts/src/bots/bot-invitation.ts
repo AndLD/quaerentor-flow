@@ -8,8 +8,8 @@ export const INVITATION_DAYS = 14
 /** How many invitations one user may send in a day, answered or not: the abuse of the form is bounded. */
 export const INVITATIONS_PER_DAY = 20
 
-/** What an owner gives a guest: to see the bot, or to change what it posts (the product's table of sharing). */
-export const GUEST_ACCESS_LEVEL = { Viewer: 'viewer', Editor: 'editor' } as const
+/** What an owner gives a guest: to see the bot, to change what it posts, or to manage it as the owner does but for sharing it, handing it over and deleting it (the product's table of sharing). */
+export const GUEST_ACCESS_LEVEL = { Viewer: 'viewer', Editor: 'editor', Manager: 'manager' } as const
 export const guestAccessLevelSchema = z.enum(GUEST_ACCESS_LEVEL)
 export type GuestAccessLevel = z.infer<typeof guestAccessLevelSchema>
 
@@ -22,7 +22,7 @@ export const invitationAccessSchema = z.enum(INVITATION_ACCESS)
 export type InvitationAccess = z.infer<typeof invitationAccessSchema>
 
 /** What the owner stays as after a handover: an editor, a viewer, or not at all (task 22.6). */
-export const HANDOVER_KEEPS = { Editor: 'editor', Viewer: 'viewer', None: 'none' } as const
+export const HANDOVER_KEEPS = { Manager: 'manager', Editor: 'editor', Viewer: 'viewer', None: 'none' } as const
 export const handoverKeepsSchema = z.enum(HANDOVER_KEEPS)
 export type HandoverKeeps = z.infer<typeof handoverKeepsSchema>
 
@@ -87,6 +87,30 @@ export type BotGuest = z.infer<typeof botGuestSchema>
 export const botGuestListSchema = z.object({ guests: z.array(botGuestSchema) })
 export type BotGuestList = z.infer<typeof botGuestListSchema>
 
+/** What a guest may give to a bot that stays with it when their access ends (task I-233). */
+export const BOT_GIFT_KIND = {
+  ChannelToken: 'channel_token',
+  ApiKey: 'api_key',
+  RequestSecret: 'request_secret'
+} as const
+export const botGiftKindSchema = z.enum(BOT_GIFT_KIND)
+export type BotGiftKind = z.infer<typeof botGiftKindSchema>
+
+/**
+ * A secret that a guest gave to a bot, and who: `ref` is the id of the channel, the provider of the key or the name of the secret; `by` is the guest's name or
+ * masked address, none when their account is erased (the page says a former guest). No value or hint of it is here.
+ */
+export const botGiftSchema = z.object({
+  kind: botGiftKindSchema,
+  ref: z.string(),
+  by: z.string().nullable(),
+  at: z.iso.datetime()
+})
+export type BotGift = z.infer<typeof botGiftSchema>
+
+export const botGiftListSchema = z.object({ gifts: z.array(botGiftSchema) })
+export type BotGiftList = z.infer<typeof botGiftListSchema>
+
 export const changeGuestAccessSchema = z.object({ access: guestAccessLevelSchema })
 export type ChangeGuestAccess = z.infer<typeof changeGuestAccessSchema>
 
@@ -107,7 +131,7 @@ export const myInvitationListSchema = z.object({ invitations: z.array(myInvitati
 export type MyInvitationList = z.infer<typeof myInvitationListSchema>
 
 /** What a signed-in person is to a bot: its owner, or a guest with an access (the cabinet's pages show only what the access allows). */
-export const BOT_STANDING = { Owner: 'owner', Editor: 'editor', Viewer: 'viewer' } as const
+export const BOT_STANDING = { Owner: 'owner', Manager: 'manager', Editor: 'editor', Viewer: 'viewer' } as const
 export const botStandingAccessSchema = z.enum(BOT_STANDING)
 export type BotStandingAccess = z.infer<typeof botStandingAccessSchema>
 

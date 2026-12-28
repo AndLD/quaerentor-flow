@@ -1,6 +1,6 @@
 'use client'
 
-import { addTelegramBotSchema } from '@quaerentor/contracts'
+import { addTelegramBotSchema, type UserTelegramBot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useId, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -18,13 +18,16 @@ export function TelegramBotStep({
   manager,
   suggestedName,
   selected,
-  onSelect
+  onSelect,
+  used
 }: {
   telegram: TelegramBotsOfPage
   manager: string
   suggestedName: string
   selected: string | undefined
   onSelect: (id: string) => void
+  /** The owner's Telegram bots that the bot uses, offered to a manager of the bot (task I-233). */
+  used: readonly UserTelegramBot[]
 }): JSX.Element {
   const t = useTranslations('Bots.channels.connect.bot')
   const group = useId()
@@ -39,6 +42,24 @@ export function TelegramBotStep({
         <fieldset className="grid gap-2">
           <legend className="sr-only">{t('title')}</legend>
           {bots.map((bot) => (
+            <label key={bot.id} className="flex min-w-0 items-center gap-2 text-sm wrap-anywhere">
+              <input
+                type="radio"
+                name={group}
+                checked={bot.id === selected}
+                onChange={() => {
+                  onSelect(bot.id)
+                }}
+              />
+              <span>{t('one', { username: bot.username, name: bot.name })}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {used.length > 0 && (
+        <fieldset className="grid gap-2" data-testid="used-telegram-bots">
+          <legend className="text-sm text-muted-foreground">{t('used')}</legend>
+          {used.map((bot) => (
             <label key={bot.id} className="flex min-w-0 items-center gap-2 text-sm wrap-anywhere">
               <input
                 type="radio"

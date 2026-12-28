@@ -272,7 +272,7 @@ export class PrismaDataExportReader implements DataExportReader {
               botId,
               at: iso(at),
               role: fromUserId === userId ? ('former_owner' as const) : ('new_owner' as const),
-              formerOwnerStayedAs: keeps === 'editor' || keeps === 'viewer' ? keeps : 'none'
+              formerOwnerStayedAs: keeps === 'manager' || keeps === 'editor' || keeps === 'viewer' ? keeps : 'none'
             }))
           }),
           ...(user.setupMarks.length > 0 && {

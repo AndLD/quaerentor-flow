@@ -119,7 +119,7 @@ describe('handing a bot over, in the database (task 22.6)', () => {
   /** The offer to hand the bot over to an address, as the owner makes it. */
   const offer = async (
     email: string,
-    keeps: 'editor' | 'viewer' | 'none' = 'none',
+    keeps: 'manager' | 'editor' | 'viewer' | 'none' = 'none',
     from: { id: string; language: string; timeZone: string } = owner
   ): Promise<string> => {
     const made = await service.handOver(from, BOT, { email, keeps })
@@ -187,6 +187,7 @@ describe('handing a bot over, in the database (task 22.6)', () => {
     await database.botDraft.create({
       data: { botId: BOT, baseVersion: 1, revision: 1, configuration: {}, createdAt: at, updatedAt: at }
     })
+    await database.botGift.create({ data: { botId: BOT, kind: 'channel_token', ref: 'd1', givenBy: CAL, givenAt: at } })
     await database.ongoingAlarm.create({ data: { name: `user:${ANN}:bot-token:${BOT}:d1`, since: at } })
     await database.ongoingAlarm.create({ data: { name: `user:${ANN}:runs-used-up`, since: at } })
   }
@@ -263,6 +264,7 @@ describe('handing a bot over, in the database (task 22.6)', () => {
     for (const table of [
       database.botInvitation,
       database.botInvitationSend,
+      database.botGift,
       database.botHandover,
       database.botGuest,
       database.ongoingAlarm,
@@ -373,6 +375,7 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       expect(await database.botSecret.count({ where: { botId: BOT } })).toBe(0)
       expect(await database.requestSecret.count({ where: { botId: BOT } })).toBe(0)
       expect(await database.botApiKey.count({ where: { botId: BOT } })).toBe(0)
+      expect(await database.botGift.count({ where: { botId: BOT } })).toBe(0)
       expect(await database.channelConnection.count({ where: { botId: BOT } })).toBe(0)
       expect(await database.botDraft.count({ where: { botId: BOT } })).toBe(0)
       // The alarms of the bot are over for the former owner, those of the account stay
@@ -481,7 +484,7 @@ describe('handing a bot over, in the database (task 22.6)', () => {
     })
 
     it('lets the former owner stay as an editor, a viewer or not at all, and the new owner be no guest of their own bot', async () => {
-      for (const keeps of ['editor', 'viewer', 'none'] as const) {
+      for (const keeps of ['manager', 'editor', 'viewer', 'none'] as const) {
         await database.botGuest.deleteMany()
         await database.bot.update({ where: { id: BOT }, data: { userId: ANN, state: 'active', pauseReason: null } })
         await database.botGuest.create({

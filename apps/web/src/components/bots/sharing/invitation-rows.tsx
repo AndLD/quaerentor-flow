@@ -10,8 +10,14 @@ import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { CopyLink } from './copy-link'
 
 /** The key of the words for what the owner stays as after the handover that an invitation offers (task 22.6). */
-const keepsKey = (keeps: BotInvitation['keeps']): 'keepsNone' | 'keepsViewer' | 'keepsEditor' =>
-  keeps === 'editor' ? 'keepsEditor' : keeps === 'viewer' ? 'keepsViewer' : 'keepsNone'
+const keepsKey = (keeps: BotInvitation['keeps']): 'keepsNone' | 'keepsViewer' | 'keepsEditor' | 'keepsManager' =>
+  keeps === 'manager'
+    ? 'keepsManager'
+    : keeps === 'editor'
+      ? 'keepsEditor'
+      : keeps === 'viewer'
+        ? 'keepsViewer'
+        : 'keepsNone'
 
 /** The invitations of the bot that wait, each with the link to copy and the way to take it back; while no email goes out the owner sends the link (task 22.4). */
 export function InvitationRows({

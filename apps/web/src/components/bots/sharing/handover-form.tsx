@@ -68,6 +68,7 @@ export function HandoverForm({
           <option value="none">{t('keepsNone')}</option>
           <option value="viewer">{t('keepsViewer')}</option>
           <option value="editor">{t('keepsEditor')}</option>
+          <option value="manager">{t('keepsManager')}</option>
         </SelectField>
         <div>
           <SubmitButton pending={form.pending} label={t('send')} pendingLabel={t('sending')} />

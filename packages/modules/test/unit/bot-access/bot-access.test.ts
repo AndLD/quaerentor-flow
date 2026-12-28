@@ -13,23 +13,32 @@ const ANN = '00000000-0000-4000-8000-00000000000a'
 const EDDIE = '00000000-0000-4000-8000-00000000000e'
 
 describe('the one rule of access to a bot (task 22.1)', () => {
-  it('lets the owner do all, an editor change what is posted, and a viewer see', () => {
+  it('lets the owner do all, a manager all but what is the owner’s alone, an editor change what is posted, and a viewer see', () => {
     const table = Object.values(BOT_ACCESS).map((access) => [
       access,
       allows(access, BOT_NEED.View),
       allows(access, BOT_NEED.Edit),
+      allows(access, BOT_NEED.Manage),
       allows(access, BOT_NEED.Owner)
     ])
 
     expect(table).toEqual([
-      ['owner', true, true, true],
-      ['editor', true, true, false],
-      ['viewer', true, false, false]
+      ['owner', true, true, true, true],
+      ['manager', true, true, true, false],
+      ['editor', true, true, false, false],
+      ['viewer', true, false, false, false]
     ])
   })
 
   it('reads a stored access that it does not know as the lesser one', () => {
-    expect([guestAccessOf('editor'), guestAccessOf('viewer'), guestAccessOf('owner'), guestAccessOf('')]).toEqual([
+    expect([
+      guestAccessOf('manager'),
+      guestAccessOf('editor'),
+      guestAccessOf('viewer'),
+      guestAccessOf('owner'),
+      guestAccessOf('')
+    ]).toEqual([
+      GUEST_ACCESS.Manager,
       GUEST_ACCESS.Editor,
       GUEST_ACCESS.Viewer,
       GUEST_ACCESS.Viewer,
@@ -44,6 +53,7 @@ describe('the one rule of access to a bot (task 22.1)', () => {
 })
 
 describe('the channels of a bot, which only its owner changes', () => {
+  const digestOnly = ({ network }: { network: string }): boolean => network === 'telegram-digest'
   const [destination] = ownerConfiguration.destinations
   if (destination === undefined) throw new Error('The owner configuration has a channel')
   const stored = { destinations: [destination] }
@@ -62,6 +72,22 @@ describe('the channels of a bot, which only its owner changes', () => {
     expect(channelsChanged(stored, { destinations: [{ ...destination, channel: '@elsewhere' }] })).toBe(true)
     expect(channelsChanged(stored, { destinations: [{ ...destination, id: 'renamed' }] })).toBe(true)
     expect(channelsChanged(stored, { destinations: [{ ...destination, mode: 'off' }] })).toBe(true)
+  })
+
+  it('takes the digest alone for a manager’s concern: their channels move, the owner’s private chat does not', () => {
+    const digest = { ...destination, id: 'digest', network: 'telegram-digest', channel: 'digest' }
+    const withDigest = { destinations: [destination, digest] }
+
+    expect(channelsChanged(stored, { destinations: [] }, digestOnly)).toBe(false)
+    expect(channelsChanged(stored, { destinations: [{ ...destination, channel: '@elsewhere' }] }, digestOnly)).toBe(
+      false
+    )
+    expect(channelsChanged(stored, withDigest, digestOnly)).toBe(true)
+    expect(channelsChanged(withDigest, stored, digestOnly)).toBe(true)
+    expect(channelsChanged(withDigest, { destinations: [destination, { ...digest, mode: 'off' }] }, digestOnly)).toBe(
+      true
+    )
+    expect(channelsChanged(withDigest, withDigest, digestOnly)).toBe(false)
   })
 })
 

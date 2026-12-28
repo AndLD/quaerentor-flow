@@ -38,6 +38,9 @@ model ChannelConnection {
   user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   userTelegramBotId String          @map("user_telegram_bot_id") @db.Uuid
   userTelegramBot   UserTelegramBot @relation(fields: [userTelegramBotId], references: [id], onDelete: Cascade)
+  /// The manager who connects the channel to the bot of another user, whose Telegram account is the one listened to (task I-233); none when the bot's owner does
+  byUserId          String?         @map("by_user_id") @db.Uuid
+  by                User?           @relation("ChannelConnectionBy", fields: [byUserId], references: [id], onDelete: Cascade)
   /// The user's joined Telegram account: only what it does counts
   telegramUserId    BigInt          @map("telegram_user_id")
   /// waiting, shared, confirmed, connected or ended

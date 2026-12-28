@@ -10,7 +10,7 @@ export const invitationAccessOf = (stored: string): InvitationAccess =>
 
 /** What the owner stays as after a handover, as it is stored: anything that is none of the three is the least, no access. */
 export const handoverKeepsOf = (stored: string | null): HandoverKeeps =>
-  stored === 'editor' || stored === 'viewer' ? stored : 'none'
+  stored === 'manager' || stored === 'editor' || stored === 'viewer' ? stored : 'none'
 
 /** What an invitation says the owner stays as: none for an invitation to a guest, which says nothing of it. */
 export const keepsOf = (stored: string | null): HandoverKeeps | null =>

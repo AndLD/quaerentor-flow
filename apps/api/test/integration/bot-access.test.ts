@@ -64,7 +64,7 @@ const pathOf = (target: object): string => {
   return typeof path === 'string' ? path : ''
 }
 
-describe("the access to a bot: the owner's, an editor's, a viewer's and a stranger's", () => {
+describe("the access to a bot: the owner's, a manager's, an editor's, a viewer's and a stranger's", () => {
   let app: INestApplication
   let url: string
   let database: Database
@@ -72,6 +72,7 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
   let guests: BotGuests
   let ANN: SignedInUser
   let EDDIE: SignedInUser
+  let MAX: SignedInUser
   let VERA: SignedInUser
   let SAM: SignedInUser
   const cognito = new CognitoStub()
@@ -103,6 +104,7 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
   const share = async (bot: Bot): Promise<void> => {
     expect(await guests.grant(bot.id, EDDIE.id, GUEST_ACCESS.Editor, ANN.id)).toBe(true)
     expect(await guests.grant(bot.id, VERA.id, GUEST_ACCESS.Viewer, ANN.id)).toBe(true)
+    expect(await guests.grant(bot.id, MAX.id, GUEST_ACCESS.Manager, ANN.id)).toBe(true)
   }
 
   beforeAll(async () => {
@@ -119,9 +121,10 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
     guests = app.get<BotGuests>(BOT_GUESTS)
     ANN = await signedIn(url, cognito, 'ann@example.com')
     EDDIE = await signedIn(url, cognito, 'eddie@example.com')
+    MAX = await signedIn(url, cognito, 'max@example.com')
     VERA = await signedIn(url, cognito, 'vera@example.com')
     SAM = await signedIn(url, cognito, 'sam@example.com')
-    for (const user of [ANN, EDDIE, VERA, SAM]) await raiseLimits(database, user.id)
+    for (const user of [ANN, EDDIE, MAX, VERA, SAM]) await raiseLimits(database, user.id)
 
     for (const module of app.get(ModulesContainer).values()) {
       for (const { metatype } of module.controllers.values()) {
@@ -175,7 +178,7 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
     ])
   })
 
-  it('judges every route of a bot by the access to it: the owner, an editor, a viewer and a stranger', async () => {
+  it('judges every route of a bot by the access to it: the owner, a manager, an editor, a viewer and a stranger', async () => {
     // The guard's own verdict on each request, read from the calls it answered
     const spy = jest.spyOn(BotAccessGuard.prototype, 'canActivate')
     const verdict = async (from: number): Promise<string> => {
@@ -213,10 +216,13 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
         const stranger = await as(SAM)
         const viewer = await as(VERA)
         const editor = await as(EDDIE)
+        const manager = await as(MAX)
         const owner = await as(ANN)
-        const lesser = need === BOT_NEED.View ? [] : need === BOT_NEED.Edit ? [viewer] : [viewer, editor]
-        const greater =
-          need === BOT_NEED.View ? [viewer, editor, owner] : need === BOT_NEED.Edit ? [editor, owner] : [owner]
+        const ladder = { [BOT_NEED.View]: 0, [BOT_NEED.Edit]: 1, [BOT_NEED.Manage]: 2, [BOT_NEED.Owner]: 3 }
+        const people = [viewer, editor, manager, owner]
+        // Each rung of the ladder (viewer, editor, manager, owner) may do what the route needs when it stands as high as the need
+        const lesser = people.slice(0, ladder[need])
+        const greater = people.slice(ladder[need])
 
         // A stranger is told what is told of a bot that is not there
         table.push(`${route.name} stranger ${String(stranger.status)} ${stranger.seen}`)
@@ -501,22 +507,42 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
     expect(newest.authorUserId).toBe(EDDIE.id)
   })
 
-  it("keeps the owner's keys and tokens to the owner: a guest cannot list, set or take them", async () => {
+  it('keeps the keys, the tokens, the channels and the public page to the owner and the manager, and sharing, handing over and deleting to the owner alone', async () => {
     const bot = await createBot()
     await share(bot)
-    const places = [
+    const managed = [
       ['PUT', `/bots/${bot.id}/request-secrets/TOKEN`],
       ['DELETE', `/bots/${bot.id}/request-secrets/TOKEN`],
       ['PUT', `/bots/${bot.id}/destinations/${randomUUID()}/token`],
+      ['DELETE', `/bots/${bot.id}/destinations/${randomUUID()}/token`],
       ['GET', `/bots/${bot.id}/keys`],
       ['PUT', `/bots/${bot.id}/keys/tavily`],
+      ['DELETE', `/bots/${bot.id}/keys/tavily`],
       ['POST', `/bots/${bot.id}/destinations`],
+      ['GET', `/bots/${bot.id}/channel-connection`],
+      ['POST', `/bots/${bot.id}/channel-connection`],
+      ['DELETE', `/bots/${bot.id}/channel-connection`],
+      ['GET', `/bots/${bot.id}/telegram-bots`],
+      ['GET', `/bots/${bot.id}/gifts`],
+      ['GET', `/bots/${bot.id}/profile`],
+      ['PUT', `/bots/${bot.id}/profile`],
+      ['POST', `/bots/${bot.id}/profile/snapshot`],
+      ['PUT', `/bots/${bot.id}/profile/images/image`]
+    ] as const
+    const owners = [
+      ['GET', `/bots/${bot.id}/invitations`],
+      ['POST', `/bots/${bot.id}/invitations`],
+      ['GET', `/bots/${bot.id}/guests`],
+      ['PUT', `/bots/${bot.id}/guests/${EDDIE.id}`],
+      ['PUT', `/bots/${bot.id}/guests/${MAX.id}`],
+      ['DELETE', `/bots/${bot.id}/guests/${EDDIE.id}`],
       ['DELETE', `/bots/${bot.id}`]
     ] as const
+    const bodyOf = (method: string): object | undefined => (method === 'GET' || method === 'DELETE' ? undefined : {})
 
-    for (const [method, path] of places) {
+    for (const [method, path] of [...managed, ...owners]) {
       for (const guest of [EDDIE, VERA]) {
-        const answer = await call(guest, method, path, method === 'GET' || method === 'DELETE' ? undefined : {})
+        const answer = await call(guest, method, path, bodyOf(method))
         expect([method, path, answer.status, codeOf(answer)]).toEqual([
           method,
           path,
@@ -525,6 +551,22 @@ describe("the access to a bot: the owner's, an editor's, a viewer's and a strang
         ])
       }
     }
+    // A manager is let in to what the owner and the manager do: what they are told is of the request (a body, a value), never that they may not
+    for (const [method, path] of managed) {
+      const answer = await call(MAX, method, path, bodyOf(method))
+      expect([method, path, codeOf(answer)]).not.toEqual([method, path, API_ERROR_CODE.BotAccessMissing])
+    }
+    // And is refused what the owner alone does: sharing, the guests' accesses (their own included) and the deleting
+    for (const [method, path] of owners) {
+      const answer = await call(MAX, method, path, bodyOf(method))
+      expect([method, path, answer.status, codeOf(answer)]).toEqual([
+        method,
+        path,
+        403,
+        API_ERROR_CODE.BotAccessMissing
+      ])
+    }
+    expect((await call(ANN, 'GET', `/bots/${bot.id}`)).status).toBe(200)
   })
 
   it('shows an editor which keys the owner gave and which the owner has to give again, never a hint or a value, and lets no way take the key elsewhere', async () => {

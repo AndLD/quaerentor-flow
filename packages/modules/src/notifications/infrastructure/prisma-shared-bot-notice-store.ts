@@ -4,9 +4,9 @@ import { GUEST_ACCESS } from '../../bot-access/index.js'
 import type { Database } from '../../database/index.js'
 import type { SharedBotNoticeStore } from '../application/shared-bot-notices.js'
 
-/** A bot an editor may choose for: not deleted, its owner's account open, and the guest's access not resting. */
+/** A bot an editor or a manager may choose for: not deleted, its owner's account open, and the guest's access not resting. */
 const OPEN = {
-  access: GUEST_ACCESS.Editor,
+  access: { in: [GUEST_ACCESS.Editor, GUEST_ACCESS.Manager] as string[] },
   restsSince: null,
   bot: { deletedAt: null, user: { access: USER_ACCESS.Active, deletion: null } }
 } as const

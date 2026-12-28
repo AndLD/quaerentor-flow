@@ -73,6 +73,15 @@ describe('the page of an invitation to a bot (task 22.3)', () => {
     expect(screen.getByText(text.viewerLead)).toBeInTheDocument()
   })
 
+  it('says what a manager gets: all the owner does but share, hand over and delete, and that what they give stays', async () => {
+    stubApi({ 'GET /api/invitations': () => json({ invitations: [{ ...invitation, access: 'manager' }] }) })
+
+    await open(ID)
+
+    expect(screen.getByText(text.managerLead)).toBeInTheDocument()
+    expect(screen.getByText(/What you give stays with the bot, and the owner is told at once/u)).toBeInTheDocument()
+  })
+
   it('declines, and refuses the owner’s invitations when the person asks', async () => {
     const asked = stubApi({
       'GET /api/invitations': () => json({ invitations: [invitation] }),
@@ -157,6 +166,7 @@ describe('the page of the offer of a bot itself (task 22.6)', () => {
 
   it('tells what the owner stays as for each choice', async () => {
     for (const [keeps, line] of [
+      ['manager', 'Ann stays as a manager of the bot.'],
       ['editor', 'Ann stays as an editor of the bot.'],
       ['none', 'Ann will have no access to the bot afterwards.']
     ] as const) {
@@ -286,5 +296,34 @@ describe('the words of the notifications of sharing a bot (task 22.3)', () => {
     expect(items[2]).toHaveTextContent('Bea left the bot')
     expect(items[3]).toHaveTextContent('Your access ended')
     expect(items[4]).not.toHaveTextContent('invites you')
+  })
+
+  it('tell the owner what a manager did, with who did it, in each of the languages', async () => {
+    stubApi({
+      'POST /api/notifications/search': () =>
+        json({
+          items: [
+            made('shared.manager_acted', { botName: 'News', who: 'e***@e***.com', act: 'published' }, '000000000011'),
+            made(
+              'shared.manager_acted',
+              { botName: 'News', who: 'e***@e***.com', act: 'token_removed' },
+              '000000000012'
+            ),
+            made('shared.invitation', { botName: 'News', owner: 'Ann', access: 'manager' }, '000000000013'),
+            made('shared.access_changed', { botName: 'News', change: 'manager' }, '000000000014')
+          ],
+          unread: 4,
+          next: null
+        })
+    })
+    renderIn('en', <NotificationBell timeZone="UTC" />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Notifications/ }))
+
+    const items = within(screen.getByRole('dialog')).getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('A manager changed one of your bots')
+    expect(items[0]).toHaveTextContent('e***@e***.com published the bot in the bots library')
+    expect(items[1]).toHaveTextContent('e***@e***.com took the token of a channel away')
+    expect(items[2]).toHaveTextContent('Ann invites you as a manager')
+    expect(items[3]).toHaveTextContent('You are now a manager')
   })
 })

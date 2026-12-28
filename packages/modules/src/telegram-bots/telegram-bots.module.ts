@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Global, Module } from '@nestjs/common'
 import type { Clock, Logger, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
+import { BOT_GIFTS, type BotGifting, MANAGER_NOTICES, type ManagerNoticing } from '../bot-access/index.js'
 import {
   BOT_SECRETS,
   type BotSecrets,
@@ -36,14 +37,14 @@ import { WatchConnections } from './application/watch-connections.js'
 import { HttpTelegramBotsApi } from './infrastructure/http-telegram-bots-api.js'
 import { PrismaConnectionRepository } from './infrastructure/prisma-connection-repository.js'
 import { PrismaUserBotRepository } from './infrastructure/prisma-user-bot-repository.js'
-import { ChannelConnectionsController } from './interfaces/channel-connections.controller.js'
+import { BotTelegramBotsController, ChannelConnectionsController } from './interfaces/channel-connections.controller.js'
 import { CONNECTION_WATCH, ConnectionsWatcher } from './interfaces/connections.watcher.js'
 import { TelegramBotsController } from './interfaces/telegram-bots.controller.js'
 
 /** The API's part: the user's Telegram bots and the starting of a connecting; it holds no service token and opens no record. */
 @Module({
   imports: [AccountsModule, BotsModule],
-  controllers: [TelegramBotsController, ChannelConnectionsController],
+  controllers: [TelegramBotsController, ChannelConnectionsController, BotTelegramBotsController],
   providers: [
     {
       provide: USER_TELEGRAM_BOTS,
@@ -75,7 +76,14 @@ import { TelegramBotsController } from './interfaces/telegram-bots.controller.js
           new PrismaUserBotRepository(database),
           new PrismaConnectionRepository(database),
           createChatRepository(database),
-          clock
+          clock,
+          async (botId) =>
+            (
+              await database.botSecret.findMany({
+                where: { botId, telegramBotId: { not: null } },
+                select: { telegramBotId: true }
+              })
+            ).flatMap(({ telegramBotId }) => (telegramBotId === null ? [] : [telegramBotId]))
         ),
       inject: [BOTS, DATABASE, CLOCK]
     }
@@ -126,17 +134,39 @@ const managedBotsOf = (
         cipher: SecretCipher,
         settings: ServiceBotSettings,
         clock: Clock,
-        log: Logger
+        log: Logger,
+        notices: ManagerNoticing,
+        gifts: BotGifting
       ) => {
         if (!settings.polls) return null
         const api = new HttpTelegramBotsApi(settings.apiUrl)
         const connections = new PrismaConnectionRepository(database)
-        const connect = new ConnectChannel(connections, bots, tokens, createChannelHolders(database), api, log)
         const userBots = new PrismaUserBotRepository(database)
+        const connect = new ConnectChannel(
+          connections,
+          bots,
+          tokens,
+          createChannelHolders(database),
+          api,
+          log,
+          userBots,
+          notices,
+          gifts
+        )
         const chats = createChatRepository(database)
         return new WatchConnections(connections, userBots, chats, connect, api, cipher, clock, log)
       },
-      inject: [DATABASE, BOTS, DESTINATION_TOKENS, SECRET_CIPHER, SERVICE_BOT_SETTINGS, CLOCK, LOGGER]
+      inject: [
+        DATABASE,
+        BOTS,
+        DESTINATION_TOKENS,
+        SECRET_CIPHER,
+        SERVICE_BOT_SETTINGS,
+        CLOCK,
+        LOGGER,
+        MANAGER_NOTICES,
+        BOT_GIFTS
+      ]
     },
     ConnectionsWatcher
   ],

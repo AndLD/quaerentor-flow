@@ -1,22 +1,28 @@
-/** What a person is to a bot: its owner, or a guest the owner gave access to (record 0005, amended by task 22.1). */
-export const BOT_ACCESS = { Owner: 'owner', Editor: 'editor', Viewer: 'viewer' } as const
+/** What a person is to a bot: its owner, or a guest the owner gave access to (record 0005, amended by tasks 22.1 and I-233). */
+export const BOT_ACCESS = { Owner: 'owner', Manager: 'manager', Editor: 'editor', Viewer: 'viewer' } as const
 export type BotAccess = (typeof BOT_ACCESS)[keyof typeof BOT_ACCESS]
 
-/** What an owner may give a guest: to see the bot, or to change what it posts. */
-export const GUEST_ACCESS = { Editor: BOT_ACCESS.Editor, Viewer: BOT_ACCESS.Viewer } as const
+/** What an owner may give a guest: to see the bot, to change what it posts, or to manage it as the owner does but for sharing, handing over and deleting it. */
+export const GUEST_ACCESS = {
+  Manager: BOT_ACCESS.Manager,
+  Editor: BOT_ACCESS.Editor,
+  Viewer: BOT_ACCESS.Viewer
+} as const
 export type GuestAccess = (typeof GUEST_ACCESS)[keyof typeof GUEST_ACCESS]
 
 /**
- * What an endpoint of a bot needs of the person who calls it: to see the bot, to change what it posts, or to be its owner. `Library` is the one
- * way out: a route of the public library, whose use case reads a public bot for anyone and answers for no access of its own.
+ * What an endpoint of a bot needs of the person who calls it: to see the bot, to change what it posts, to manage it (where it posts, its keys and its public
+ * page), or to be its owner. `Library` is the one way out: a route of the public library, whose use case reads a public bot for anyone and answers for no
+ * access of its own.
  */
-export const BOT_NEED = { View: 'view', Edit: 'edit', Owner: 'owner', Library: 'library' } as const
+export const BOT_NEED = { View: 'view', Edit: 'edit', Manage: 'manage', Owner: 'owner', Library: 'library' } as const
 export type BotNeed = (typeof BOT_NEED)[keyof typeof BOT_NEED]
 
 /** The access each need asks for at least; the one rule of who may do what with a bot, which the guard, and nothing else, applies. */
 const NEEDS: Readonly<Record<Exclude<BotNeed, typeof BOT_NEED.Library>, readonly BotAccess[]>> = {
-  [BOT_NEED.View]: [BOT_ACCESS.Viewer, BOT_ACCESS.Editor, BOT_ACCESS.Owner],
-  [BOT_NEED.Edit]: [BOT_ACCESS.Editor, BOT_ACCESS.Owner],
+  [BOT_NEED.View]: [BOT_ACCESS.Viewer, BOT_ACCESS.Editor, BOT_ACCESS.Manager, BOT_ACCESS.Owner],
+  [BOT_NEED.Edit]: [BOT_ACCESS.Editor, BOT_ACCESS.Manager, BOT_ACCESS.Owner],
+  [BOT_NEED.Manage]: [BOT_ACCESS.Manager, BOT_ACCESS.Owner],
   [BOT_NEED.Owner]: [BOT_ACCESS.Owner]
 }
 
@@ -24,9 +30,9 @@ const NEEDS: Readonly<Record<Exclude<BotNeed, typeof BOT_NEED.Library>, readonly
 export const allows = (access: BotAccess, need: Exclude<BotNeed, typeof BOT_NEED.Library>): boolean =>
   NEEDS[need].includes(access)
 
-/** The access of a stored row: a guest's word that is none of the two is the lesser one, never more. */
+/** The access of a stored row: a guest's word that is none of the three is the lesser one, never more (so a version that does not know the manager reads one as a viewer). */
 export const guestAccessOf = (stored: string): GuestAccess =>
-  stored === GUEST_ACCESS.Editor ? GUEST_ACCESS.Editor : GUEST_ACCESS.Viewer
+  stored === GUEST_ACCESS.Manager || stored === GUEST_ACCESS.Editor ? stored : GUEST_ACCESS.Viewer
 
 /**
  * Whom an action is by, when it is not the owner: a guest's request is run as the owner's (their plan, their keys, their runs of the rolling 24 hours), and

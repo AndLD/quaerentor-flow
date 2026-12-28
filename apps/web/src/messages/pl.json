@@ -1123,7 +1123,7 @@
     "botOwnerBlocked": "Użytkownik tego bota jest zablokowany, więc żaden z jego botów się nie uruchamia.",
     "botOwnerDeleting": "Konto tego bota jest usuwane, więc żaden z jego botów się nie uruchamia.",
     "botAccessMissing": "Twój dostęp do tego bota na to nie pozwala. Poproś jego właściciela.",
-    "botChannelsOwnerOnly": "Tylko właściciel bota może zmieniać, gdzie publikuje: jego kanały, ich adresy i tryby.",
+    "botChannelsOwnerOnly": "Tylko właściciel bota może zmieniać, gdzie publikuje. Redaktor nie zmienia żadnego kanału, a menedżer zmienia kanały, ale nie podsumowanie (digest), które trafia na prywatny czat właściciela.",
     "botLimit": "Twój plan nie pozwala na więcej botów.",
     "topicLimit": "Twój plan pozwala na mniej tematów w bocie.",
     "fixedItemLimit": "Twój plan pozwala na mniej stałych pozycji w bocie.",
@@ -1728,7 +1728,8 @@
           "tokenHint": "Z @BotFather, na przykład 123456789:AA…",
           "tokenError": "To nie jest token bota Telegrama. Skopiuj go w całości z @BotFather.",
           "keep": "Sprawdź i użyj tego bota",
-          "checking": "Sprawdzanie w Telegramie…"
+          "checking": "Sprawdzanie w Telegramie…",
+          "used": "Boty właściciela w Telegramie, których używa ten bot:"
         },
         "channel": {
           "title": "2. Twój kanał",
@@ -2479,7 +2480,8 @@
         "none": {
           "gemini": "Brak własnego klucza i klucza konta. Bot nie może się uruchomić, dopóki nie dodasz go tutaj lub na stronie konta.",
           "tavily": "Brak własnego klucza i klucza konta. Źródła bota z Tavily nie działają, dopóki nie dodasz klucza tutaj lub na stronie konta."
-        }
+        },
+        "accountHidden": "Brak własnego klucza: ten bot używa klucza konta jego właściciela."
       },
       "kept": "Własny klucz ustawiony, kończy się na {hint}",
       "state": {
@@ -3634,7 +3636,8 @@
       "shared": {
         "invitation": "Zaproszenie do udostępnionego bota",
         "invitation_answered": "Odpowiedziano na Twoje zaproszenie",
-        "access_changed": "Zmienił się Twój dostęp do udostępnionego bota"
+        "access_changed": "Zmienił się Twój dostęp do udostępnionego bota",
+        "manager_acted": "Menedżer zmienił jednego z Twoich botów"
       },
       "service": {
         "digests_waiting": "Twoje podsumowania czekają: Telegram nie przyjmuje teraz bota usługi. Kanał z Twoim własnym botem nadal działa",
@@ -3734,7 +3737,8 @@
     "sharedAs": {
       "viewer": "{owner} zaprasza Cię jako przeglądającego",
       "editor": "{owner} zaprasza Cię jako edytującego",
-      "owner": "{owner} proponuje przekazać Ci bota"
+      "owner": "{owner} proponuje przekazać Ci bota",
+      "manager": "{owner} zaprasza Cię jako menedżera"
     },
     "sharedAnswer": {
       "accepted": "{who} przyjął(-ęła) zaproszenie",
@@ -3749,13 +3753,29 @@
       "resting": "Twój dostęp jest wstrzymany: plan właściciela pozwala na mniej osób. Wróci, gdy będzie miejsce",
       "restored": "Twój dostęp wrócił",
       "owner": "Bot jest teraz Twój. Jest wstrzymany: podaj własne tokeny i klucze, a potem go wznów",
-      "new_owner": "{who} jest teraz właścicielem bota"
+      "new_owner": "{who} jest teraz właścicielem bota",
+      "manager": "Jesteś teraz menedżerem"
     },
     "openInvitation": "Otwórz zaproszenie",
     "sharedHandover": {
       "accepted": "{who} przejął(-ęła) bota",
       "declined": "{who} odrzucił(-a) bota",
       "expired": "Oferta bota dla {who} wygasła"
+    },
+    "sharedAct": {
+      "published": "{who} opublikował(a) bota w bibliotece botów",
+      "library_updated": "{who} zaktualizował(a) bota w bibliotece botów",
+      "taken_out": "{who} zdjął(-ęła) bota z biblioteki botów",
+      "author_shown": "{who} pokazał(a) Twoje imię jako autora bota",
+      "author_hidden": "{who} ukrył(a) Twoje imię jako autora bota",
+      "channel_added": "{who} dodał(a) kanał",
+      "channel_removed": "{who} usunął(-ęła) kanał",
+      "token_given": "{who} ustawił(a) token kanału",
+      "token_removed": "{who} usunął(-ęła) token kanału",
+      "key_given": "{who} ustawił(a) własny klucz bota",
+      "key_removed": "{who} usunął(-ęła) własny klucz bota",
+      "secret_given": "{who} ustawił(a) klucz zapytania o dane",
+      "secret_removed": "{who} usunął(-ęła) klucz zapytania o dane"
     }
   },
   "NotificationSettings": {
@@ -3784,7 +3804,7 @@
     "emailsNotSent": "E-maile nie są jeszcze wysyłane: usługa tylko je zapisuje w dzienniku, dopóki nie zostanie skonfigurowany jej nadawca e-maili. To, co tu wybierzesz, będzie obowiązywać od tej chwili.",
     "sharedBots": {
       "title": "Boty udostępnione Tobie",
-      "lead": "O tym, co idzie źle z botem, dowiaduje się jego właściciel. Jako edytujący możesz dowiadywać się tego samego o bocie udostępnionym Tobie, kanałami wybranymi wyżej. Na początku jest to wyłączone.",
+      "lead": "O tym, co idzie źle z botem, dowiaduje się jego właściciel. Jako edytujący lub menedżer możesz dowiadywać się tego samego o bocie udostępnionym Tobie, kanałami wybranymi wyżej. Na początku jest to wyłączone.",
       "troubleOn": "Powiadamiaj mnie, co idzie źle z botem {bot}"
     }
   },
@@ -4744,7 +4764,9 @@
       "topicsPerBot": "tematy jednego bota",
       "fixedItemsPerBot": "stałe elementy jednego bota"
     },
-    "busyTitle": "Nie teraz"
+    "busyTitle": "Nie teraz",
+    "managerLead": "Jako menedżer zrobisz wszystko, co właściciel, oprócz udostępniania bota, przekazywania go i usuwania: zmienisz to, co bot publikuje, podłączysz jego kanały, ustawisz jego klucze i opublikujesz go pod imieniem właściciela. To, co ustawisz, zostaje przy bocie, a właściciel od razu się o tym dowie.",
+    "ownerKeepsManager": "{owner} pozostaje menedżerem bota."
   },
   "AdminGuests": {
     "guestsTitle": "Goście bota",
@@ -4756,7 +4778,8 @@
     "ownedBy": "Właściciel: {owner}",
     "access": {
       "viewer": "Przeglądający",
-      "editor": "Edytujący"
+      "editor": "Edytujący",
+      "manager": "Menedżer"
     },
     "resting": "wstrzymany",
     "end": "Zakończ dostęp",
@@ -4767,7 +4790,8 @@
     "standing": {
       "of": "Bot użytkownika {owner}",
       "viewer": "Widzisz jego ustawienia, uruchomienia i wpisy i możesz skopiować go na swoje konto. Nie możesz go zmieniać.",
-      "editor": "Możesz zmieniać to, co publikuje, i go uruchamiać. Kanały, klucze i koszty zostają u {owner}, a każde uruchomienie liczy się do jego planu."
+      "editor": "Możesz zmieniać to, co publikuje, i go uruchamiać. Kanały, klucze i koszty zostają u {owner}, a każde uruchomienie liczy się do jego planu.",
+      "manager": "Zarządzasz nim jak {owner}: zmieniasz to, co publikuje, podłączasz jego kanały, ustawiasz jego klucze i go publikujesz. Nie możesz go udostępniać, przekazywać ani usuwać. To, co ustawisz, zostaje przy bocie, publikujesz pod imieniem {owner}, a {owner} od razu dowiaduje się, co robisz."
     },
     "savedBy": {
       "you": "Ustawienia ostatnio zapisane przez Ciebie, {when}",
@@ -4791,7 +4815,7 @@
     },
     "card": {
       "title": "Udostępnianie",
-      "lead": "Daj innym osobom dostęp do tego bota jako widzom lub redaktorom. Bot, jego klucze i koszty zostają Twoje.",
+      "lead": "Daj innym osobom dostęp do tego bota jako widzom, redaktorom lub menedżerom. Bot, jego klucze i koszty zostają Twoje.",
       "guests": "{count, plural, =0 {Nie udostępniono nikomu.} one {Udostępniono # osobie.} few {Udostępniono # osobom.} many {Udostępniono # osobom.} other {Udostępniono # osoby.}}",
       "button": "Udostępnij"
     },
@@ -4805,8 +4829,12 @@
         "viewerWhat": "widzi ustawienia w całości, uruchomienia, wpisy i ich statystyki i może skopiować bota na własne konto bez tokenów i kluczy. Nie naciska niczego, co zmienia bota.",
         "editor": "Redaktor:",
         "editorWhat": "widzi to wszystko, zmienia opis, kryteria, źródła, szablony, harmonogram i język, uruchamia bota, prosi o podgląd, wstrzymuje go i wznawia, wycofuje wpisy i decyduje o wpisach czekających na przegląd.",
-        "ownerKeeps": "Tylko Ty dodajesz i usuwasz kanały, ustawiasz tokeny i klucze, udostępniasz, przekazujesz i usuwasz bota. Każde uruchomienie, kto je zaczyna, używa Twoich kluczy i liczy się do Twojego planu.",
-        "settingsWhole": "Gość czyta ustawienia w całości, także klucz, który wpisałeś w adres lub nagłówek zapytania o dane. Podawaj klucz tylko w jego tajnym polu, gdzie nie jest już nigdy pokazywany, i udostępniaj bota tylko tym, którym ufasz."
+        "ownerKeeps": "Tylko Ty udostępniasz bota, zmieniasz lub kończysz dostęp, przekazujesz bota i go usuwasz. Każde uruchomienie, kto je zaczyna, używa Twoich kluczy i liczy się do Twojego planu.",
+        "settingsWhole": "Gość czyta ustawienia w całości, także klucz, który wpisałeś w adres lub nagłówek zapytania o dane. Podawaj klucz tylko w jego tajnym polu, gdzie nie jest już nigdy pokazywany, i udostępniaj bota tylko tym, którym ufasz.",
+        "manager": "Menedżer:",
+        "managerWhat": "robi wszystko, co redaktor, a ponadto dodaje, zmienia i usuwa kanały i ich tokeny, ustawia i zastępuje klucze zapytań o dane oraz własne klucze bota, publikuje bota w bibliotece botów, aktualizuje go tam, zdejmuje go i pokazuje lub ukrywa Twoje imię jako autora. Zapisany klucz nie jest pokazywany nikomu.",
+        "managerPublishes": "Menedżer publikuje pod Twoim imieniem i według praw Twojego konta: przegląd, blokada i prawo do publikowania są Twoje, a za publicznego bota odpowiadasz według warunków korzystania. Publiczny bot pokazuje wszystkim swoje ustawienia takimi, jakie są zapisane, także zmianę redaktora.",
+        "managerGives": "To, co ustawia menedżer (kanał, token, klucz), zostaje przy bocie, gdy jego dostęp się kończy, a Ty widzisz, kto co ustawił. Od razu się dowiadujesz, gdy menedżer publikuje bota, aktualizuje go lub zdejmuje, pokazuje lub ukrywa Twoje imię, dodaje lub usuwa kanał, token albo klucz, z imieniem osoby i nigdy z wartością. Dostęp menedżera możesz zakończyć w każdej chwili."
       },
       "invite": {
         "title": "Zaproś osobę",
@@ -4820,7 +4848,8 @@
         "send": "Zaproś",
         "sending": "Zapraszanie…",
         "madeWithEmail": "Zaproszenie dla {email} utworzone. E-mail z linkiem trafi na ten adres; link możesz też skopiować poniżej.",
-        "madeNoEmail": "Zaproszenie dla {email} utworzone. E-mail nie został wysłany: skopiuj link poniżej i wyślij go osobie samemu."
+        "madeNoEmail": "Zaproszenie dla {email} utworzone. E-mail nie został wysłany: skopiuj link poniżej i wyślij go osobie samemu.",
+        "manager": "Menedżer"
       },
       "copyLink": "Skopiuj link zaproszenia",
       "copied": "Skopiowano",
@@ -4834,7 +4863,8 @@
         "end": "Zakończ dostęp: {who}",
         "endYes": "Tak, zakończ dostęp: {who}",
         "endNo": "Zostaw",
-        "resting": "Wstrzymany: Twój plan pozwala na mniej osób, więc ten dostęp teraz nie działa"
+        "resting": "Wstrzymany: Twój plan pozwala na mniej osób, więc ten dostęp teraz nie działa",
+        "manager": "Menedżer"
       },
       "waiting": {
         "title": "Zaproszenia, które czekają",
@@ -4848,7 +4878,9 @@
         "lineOwner": "{email}, aby przejąć bota. Potem: {keeps}.",
         "keepsNone": "nie masz dostępu",
         "keepsViewer": "pozostajesz widzem",
-        "keepsEditor": "pozostajesz redaktorem"
+        "keepsEditor": "pozostajesz redaktorem",
+        "manager": "menedżer",
+        "keepsManager": "pozostajesz menedżerem"
       },
       "keys": {
         "title": "Klucze zapytań o dane",
@@ -4874,7 +4906,8 @@
         "send": "Zaproponuj bota",
         "sending": "Proponowanie…",
         "madeWithEmail": "Oferta dla {email} została utworzona. E-mail z linkiem trafia pod ten adres; możesz też skopiować link poniżej.",
-        "madeNoEmail": "Oferta dla {email} została utworzona. E-mail nie został wysłany: skopiuj link poniżej i wyślij go osobie samodzielnie."
+        "madeNoEmail": "Oferta dla {email} została utworzona. E-mail nie został wysłany: skopiuj link poniżej i wyślij go osobie samodzielnie.",
+        "keepsManager": "Menedżerem"
       }
     },
     "withMe": {
@@ -4886,13 +4919,14 @@
       "of": "Od {owner}; Twój dostęp: {access}.",
       "viewer": "widz",
       "editor": "redaktor",
-      "invitationOwner": "{owner} proponuje przekazać Ci bota „{bot}”."
+      "invitationOwner": "{owner} proponuje przekazać Ci bota „{bot}”.",
+      "manager": "menedżer"
     },
     "guest": {
       "libraryTitle": "Strona publiczna",
-      "libraryOwnerOnly": "Strona publiczna bota i przełącznik pokazujący ją w bibliotece botów należą do właściciela. Tagi powyżej należą do ustawień.",
+      "libraryOwnerOnly": "Strona publiczna bota i przełącznik pokazujący ją w bibliotece botów należą do właściciela i menedżerów. Tagi powyżej należą do ustawień.",
       "channelsTitle": "Kanały",
-      "channelsOwnerOnly": "Gdzie bot publikuje i jakim tokenem, zmienia tylko jego właściciel.",
+      "channelsOwnerOnly": "Gdzie bot publikuje i jakim tokenem, zmieniają tylko jego właściciel i menedżerowie.",
       "channelsNone": "Bot nie ma jeszcze kanału.",
       "digest": "Osobisty skrót",
       "modeLive": "publikuje naprawdę",
@@ -4901,7 +4935,7 @@
       "tokenSet": "token ustawiony",
       "tokenNone": "brak tokenu",
       "keysTitle": "Klucze API",
-      "keysOwnerOnly": "Klucze tego bota należą do jego właściciela. Uruchomienia, które zaczynasz, ich używają i liczą się do planu właściciela."
+      "keysOwnerOnly": "Klucze tego bota należą do jego właściciela i menedżerów. Uruchomienia, które zaczynasz, ich używają i liczą się do planu właściciela."
     },
     "newer": {
       "refused": "Nie zapisano: ktoś w międzyczasie zapisał nowsze ustawienia.",
@@ -4923,6 +4957,23 @@
         "reviewOff": "wyłączony",
         "post": "Wpis"
       }
+    },
+    "manager": {
+      "givesTitle": "To, co ustawisz, zostaje przy bocie",
+      "gives": "Kanał, token lub klucz, które ustawisz, zostają przy bocie, gdy Twój dostęp się kończy. Właściciel widzi, kto co ustawił, i od razu się o tym dowiaduje — z Twoim imieniem i nigdy z wartością. Zapisany klucz nie jest pokazywany nikomu, także Tobie: widzisz jego ostatnie znaki i możesz ustawić inny na jego miejsce.",
+      "publishTitle": "Publikowany pod imieniem właściciela",
+      "publish": "Bot jest publikowany pod imieniem właściciela i według praw jego konta: przegląd, blokada i prawo do publikowania są jego, a za publicznego bota odpowiada on według warunków korzystania. Publiczny bot pokazuje wszystkim swoje ustawienia takimi, jakie są zapisane, także zmianę redaktora. Właściciel od razu dowiaduje się, co tu robisz."
+    },
+    "gifts": {
+      "title": "Co goście ustawili w bocie",
+      "lead": "To zostaje przy bocie, gdy dostęp gościa się kończy. Żadna wartość nie jest pokazywana.",
+      "kind": {
+        "channel_token": "Token kanału {name}",
+        "api_key": "Własny klucz dostawcy „{name}”",
+        "request_secret": "Klucz zapytań o dane „{name}”"
+      },
+      "by": "Ustawił(a) {who}, {date}",
+      "former": "dawny gość"
     }
   }
 }

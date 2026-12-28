@@ -6,6 +6,7 @@ import {
   newChannelTemplate,
   TELEGRAM_BOT_KIND
 } from '@quaerentor/contracts'
+import { BOT_ACCESS } from '../../src/bot-access/index.js'
 import { BotSecrets } from '../../src/bots/application/bot-secrets.js'
 import { type BotOwner, Bots } from '../../src/bots/application/bots.js'
 import { BotSchedules } from '../../src/bots/application/bot-schedules.js'
@@ -31,6 +32,8 @@ import { WatchConnections } from '../../src/telegram-bots/application/watch-conn
 import { HttpTelegramBotsApi } from '../../src/telegram-bots/infrastructure/http-telegram-bots-api.js'
 import { PrismaConnectionRepository } from '../../src/telegram-bots/infrastructure/prisma-connection-repository.js'
 import { PrismaUserBotRepository } from '../../src/telegram-bots/infrastructure/prisma-user-bot-repository.js'
+import { BotGifts, ManagerNotices } from '../../src/bot-invitations/application/manager-notices.js'
+import { PrismaManagerStore } from '../../src/bot-invitations/infrastructure/prisma-manager-store.js'
 import { createUser } from '../support/accounts/create-user.js'
 import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
@@ -87,6 +90,9 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
   let waits: ChannelConnections
   let watch: WatchConnections
   let ids = 0
+  let notices: ManagerNotices
+  let gifts: BotGifts
+  const told: { userId: string; notice: { kind: string; params?: Record<string, unknown> } }[] = []
 
   const newId = (): string => `00000000-0000-4000-9000-${String(++ids).padStart(12, '0')}`
   const owner = (id: string): BotOwner => ({ id, language: 'uk', timeZone: 'Europe/Kyiv' })
@@ -121,7 +127,19 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     managed = new ManagedBots(userBots, chats, secrets, api, cipher, MANAGER, clock, newId, log, () =>
       Promise.resolve()
     )
-    waits = new ChannelConnections(bots, userBots, connections, chats, clock)
+    waits = new ChannelConnections(bots, userBots, connections, chats, clock, async (botId) =>
+      (await database.botSecret.findMany({ where: { botId, telegramBotId: { not: null } } })).flatMap((secret) =>
+        secret.telegramBotId === null ? [] : [secret.telegramBotId]
+      )
+    )
+    const managerStore = new PrismaManagerStore(database)
+    notices = new ManagerNotices(
+      managerStore,
+      { tell: (userId, notice) => Promise.resolve(void told.push({ userId, notice })) },
+      clock,
+      log
+    )
+    gifts = new BotGifts(managerStore, clock, log)
     const connect = new ConnectChannel(
       connections,
       bots,
@@ -129,6 +147,9 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
       new PrismaChannelHolders(database),
       api,
       log,
+      userBots,
+      notices,
+      gifts,
       () => `channel-${String(++ids)}`
     )
     watch = new WatchConnections(connections, userBots, chats, connect, api, cipher, clock, log, () =>
@@ -139,10 +160,13 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
   beforeEach(async () => {
     now = at
     logged.length = 0
+    told.length = 0
     telegram.bots.clear()
     telegram.chats.clear()
     telegram.sent.length = 0
     telegram.offsets.clear()
+    await database.botGift.deleteMany()
+    await database.botGuest.deleteMany()
     await database.channelConnection.deleteMany()
     await database.botSecret.deleteMany()
     await database.userTelegramBot.deleteMany()
@@ -392,6 +416,121 @@ describe("a user's Telegram bots and the connecting of a channel", () => {
     expect((await stateOf(SECOND))?.state).toBe(CONNECTION_STATE.Connected)
     expect(await destinationsOf(SECOND)).toHaveLength(1)
     expect((await waits.confirm(owner(ANN), SECOND)).ok).toBe(false)
+  })
+
+  describe('a manager of the bot, which is the bot of another user (task I-233)', () => {
+    const BOB_OWN = `7000:${'bob'.repeat(12)}`
+    /** Bob the manager, acting on Ann's bot. */
+    const managing = { ...owner(ANN), by: BOB, botAccess: BOT_ACCESS.Manager }
+
+    beforeEach(async () => {
+      telegram.add({ id: 7000, username: 'bob_own_bot', name: 'Bob own', token: BOB_OWN })
+      await database.botGuest.create({
+        data: { botId: BOT, userId: BOB, access: 'manager', grantedBy: ANN, createdAt: at, updatedAt: at }
+      })
+    })
+
+    const bobsBot = (): Promise<string> => ownBot(BOB, BOB_OWN)
+    /** The state of the wait as the manager reads it: the owner's view of it is none, a wait belongs to whoever began it. */
+    const stateAsManager = async (): Promise<string | undefined> => {
+      const answer = await waits.of(managing, BOT)
+      return answer.ok ? answer.value.connection?.state : undefined
+    }
+    const problemAsManager = async (): Promise<string | undefined> => {
+      const answer = await waits.of(managing, BOT)
+      return answer.ok ? answer.value.connection?.problem : undefined
+    }
+    const startAs = async (userBotId: string): Promise<void> => {
+      const started = await waits.start(managing, BOT, userBotId)
+      if (!started.ok) throw new Error(started.error)
+    }
+
+    it("connects a channel with the manager's own Telegram bot and joined account, tells the owner, and keeps who gave the token", async () => {
+      channel(CHANNEL, { username: 'bob_channel' }, 7000)
+      await startAs(await bobsBot())
+      // The owner's own Telegram account is no part of the wait: what it does is not heard
+      added(BOB_OWN, CHANNEL, ANN_TG)
+      added(BOB_OWN, CHANNEL, BOB_TG)
+      await serveUntil(async () => (await stateAsManager()) === CONNECTION_STATE.Connected)
+
+      const row = await database.channelConnection.findUniqueOrThrow({ where: { botId: BOT } })
+      expect(row).toMatchObject({ userId: ANN, byUserId: BOB, telegramUserId: BigInt(BOB_TG) })
+      const [destination] = await destinationsOf(BOT)
+      expect(destination).toMatchObject({ channel: '@bob_channel' })
+      expect(await tokenOfDestination(BOT, destination?.id ?? '')).toBe(BOB_OWN)
+      // What the manager gave is the bot's alone: the copy of their Telegram bot's token does not follow their account
+      expect(await database.botSecret.findFirst({ where: { botId: BOT } })).toMatchObject({ telegramBotId: null })
+      expect(await database.botGift.findMany()).toMatchObject([
+        { botId: BOT, kind: 'channel_token', ref: destination?.id, givenBy: BOB }
+      ])
+      expect(told).toMatchObject([
+        { userId: ANN, notice: { params: { act: 'channel_added', botId: BOT, who: '?' } } },
+        { userId: ANN, notice: { params: { act: 'token_given' } } }
+      ])
+      expect(logged.join() + JSON.stringify(told)).not.toContain(BOB_OWN)
+    })
+
+    it('keeps the wait that the owner began to the owner: a manager reads, confirms and cancels none of it', async () => {
+      channel(CHANNEL, {}, 5000)
+      await start(BOT, await ownBot())
+
+      expect(await waits.of(managing, BOT)).toEqual({ ok: true, value: {} })
+      expect(await waits.confirm(managing, BOT)).toEqual({ ok: false, error: 'not-found' })
+      expect(await waits.cancel(managing, BOT)).toBe(false)
+      expect((await stateOf(BOT))?.state).toBe(CONNECTION_STATE.Waiting)
+      expect(await waits.cancel(owner(ANN), BOT)).toBe(true)
+    })
+
+    it('ends a wait when the owner ends the manager’s access, and connects nothing', async () => {
+      channel(CHANNEL, {}, 7000)
+      await startAs(await bobsBot())
+      await database.botGuest.deleteMany({ where: { botId: BOT } })
+      added(BOB_OWN, CHANNEL, BOB_TG)
+      await serveUntil(async () => (await stateAsManager()) === CONNECTION_STATE.Ended, true)
+
+      expect(await stateAsManager()).toBe(CONNECTION_STATE.Ended)
+      expect(await destinationsOf(BOT)).toEqual([])
+      expect(told).toEqual([])
+    })
+
+    it('refuses a channel that another bot of the owner posts to, as one of another account, and names no bot of theirs', async () => {
+      channel(CHANNEL, { username: 'ann_news' }, 5000)
+      telegram.chats.get(CHANNEL)?.rights.set(7000, { post: true, delete: true })
+      await start(SECOND, await ownBot())
+      added(OWN)
+      await serveUntil(untilState(SECOND, CONNECTION_STATE.Connected))
+
+      await startAs(await bobsBot())
+      added(BOB_OWN, CHANNEL, BOB_TG)
+      await serveUntil(async () => (await problemAsManager()) === CONNECTION_PROBLEM.OtherUser)
+
+      expect(await destinationsOf(BOT)).toEqual([])
+      expect(JSON.stringify(await waits.of(managing, BOT))).not.toContain('Sport')
+    })
+
+    it("lets them use a Telegram bot of the owner's that the bot uses, and no other of the owner's", async () => {
+      channel(CHANNEL, { username: 'ann_news' }, 5000)
+      const owners = await ownBot()
+      const unused = await ownBot(ANN, MADE)
+      await start(BOT, owners)
+      added(OWN)
+      await serveUntil(untilState(BOT, CONNECTION_STATE.Connected))
+
+      const offered = await waits.usedOf(managing, BOT)
+      expect(offered).toMatchObject({ ok: true, value: [{ id: owners, username: 'ann_news_bot', hint: '' }] })
+      expect(JSON.stringify(offered)).not.toContain(unused)
+      expect(await waits.start(managing, BOT, unused)).toEqual({ ok: false, error: 'not-found' })
+      channel('-1007654321', { username: 'second_channel' }, 5000)
+      expect((await waits.start(managing, BOT, owners)).ok).toBe(true)
+      added(OWN, '-1007654321', BOB_TG)
+      await serveUntil(async () => (await destinationsOf(BOT)).length === 2)
+
+      expect(await destinationsOf(BOT)).toHaveLength(2)
+      // The Telegram bot is the owner's, so the copy of its token follows it, and no gift is the manager's: the token is the owner's
+      expect(await database.botSecret.count({ where: { botId: BOT, telegramBotId: owners } })).toBe(2)
+      expect(await database.botGift.findMany({ select: { givenBy: true } })).toEqual([])
+      expect(told).toMatchObject([{ notice: { params: { act: 'channel_added' } } }])
+    })
   })
 
   it('gives the token to a destination that the bot has already', async () => {

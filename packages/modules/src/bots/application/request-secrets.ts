@@ -11,7 +11,7 @@ import { requestSecretPlace } from './token-place.js'
 /** What a page shows of a saved secret. */
 export interface RequestSecretStatus {
   readonly name: string
-  /** The last characters, which only the owner sees: a guest's is empty. */
+  /** The last characters, which the owner and a manager see: another guest's is empty. */
   readonly hint: string
   readonly updatedAt: Date
   /** The origins the secret was given for. */
@@ -149,7 +149,7 @@ function statusOf(
   const given = secret.origins ?? []
   return {
     name: secret.name,
-    hint: asker.botAccess === undefined ? secret.hint : '',
+    hint: asker.botAccess === undefined || asker.botAccess === BOT_ACCESS.Manager ? secret.hint : '',
     updatedAt: secret.at,
     origins: given,
     unbound: (asked.get(secret.name) ?? []).filter((origin) => !given.includes(origin))

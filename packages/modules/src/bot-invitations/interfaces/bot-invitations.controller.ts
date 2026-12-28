@@ -28,7 +28,7 @@ import {
   type Invited,
   inviteGuestSchema
 } from '@quaerentor/contracts'
-import { BOT_ACCESS, BOT_NEED, type BotHolding, BotHolder, BotNeeds } from '../../bot-access/index.js'
+import { BOT_ACCESS, BOT_NEED, type BotHolding, BotHolder, BotNeeds, type GuestAccess } from '../../bot-access/index.js'
 import { CurrentUser, SignedIn } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { emailLanguageOf } from '../../notifications/index.js'
@@ -101,7 +101,7 @@ export class BotInvitationsController {
     @BotHolder() owner: { readonly id: string; readonly language: string },
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(inviteGuestSchema))
-    body: { readonly email: string; readonly access: 'viewer' | 'editor' }
+    body: { readonly email: string; readonly access: GuestAccess }
   ): Answer<Invited> {
     return this.invitations.invite(owner, botId, body).then((made) => this.answered(made, owner.language))
   }
@@ -178,7 +178,7 @@ export class BotInvitationsController {
   change(
     @Param('botId') botId: string,
     @Param('userId') userId: string,
-    @Body(new ZodValidationPipe(changeGuestAccessSchema)) body: { readonly access: 'viewer' | 'editor' }
+    @Body(new ZodValidationPipe(changeGuestAccessSchema)) body: { readonly access: GuestAccess }
   ): Answer<Deleted> {
     return this.invitations.changeAccess(botId, idOf(userId), body.access).then(deletedOrNot('No such guest'))
   }
