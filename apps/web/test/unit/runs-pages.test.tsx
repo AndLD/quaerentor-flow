@@ -354,12 +354,12 @@ describe('the page of a run', () => {
         leftOutItems: [],
         footerFallbacks: [],
         channelsLeftOut: [],
-        readers: { total: 0, reached: 0, held: 'service-keys' }
+        readers: { total: 0, reached: 0, held: 'no-permission' }
       }
     })
     renderIn('en', await RunPage({ params }))
     const held = screen.getByRole('region', { name: 'What the run went without' })
-    expect(held).toHaveTextContent('the owner is on the service’s keys')
+    expect(held).toHaveTextContent('the owner of this bot may not have readers now')
     expect(held).not.toHaveTextContent('readers got the post')
   })
 

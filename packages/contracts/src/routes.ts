@@ -302,6 +302,7 @@ import {
   updateBotProfileSchema
 } from './bots-library/bots-library.js'
 import { libraryLandingSchema, libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
+import { openReaderInvitationSchema, readerInvitationPageSchema } from './readers/reader-invitation-page.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -2694,6 +2695,15 @@ export const API_ROUTES = {
       'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     body: librarySearchSchema,
     response: libraryPageSchema
+  },
+  openReaderInvitation: {
+    method: 'post',
+    path: '/reader-invitations/open',
+    operationId: 'openReaderInvitation',
+    summary:
+      'What the code of an invitation link opens for a person with no account, for the page of the invitation: the language of the link, the bot name where it is for one bot, and the address in Telegram. 404 alike for a cancelled, an unknown and a malformed code; open to everyone, limited by address, never cached (task 27.5)',
+    body: openReaderInvitationSchema,
+    response: readerInvitationPageSchema
   },
   getLandingBots: {
     method: 'get',

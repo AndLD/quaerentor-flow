@@ -5134,5 +5134,13 @@
       "de": "allemand",
       "pl": "polonais"
     }
+  },
+  "Invite": {
+    "bot": "« {name} » vous enverra ses publications sur Telegram.",
+    "service": "Les publications vous arriveront sur Telegram.",
+    "open": "Ouvrir Telegram",
+    "gone": "Ce lien ne fonctionne pas.",
+    "busy": "Trop d’essais. Attendez une minute et rouvrez le lien.",
+    "qr": "Code QR : pointez l’appareil photo de votre téléphone dessus pour ouvrir Telegram"
   }
 }

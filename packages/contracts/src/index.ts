@@ -1312,6 +1312,13 @@ export {
 } from './bots-library/library-list.js'
 
 export {
+  openReaderInvitationSchema,
+  readerInvitationPageSchema,
+  type OpenReaderInvitation,
+  type ReaderInvitationPage
+} from './readers/reader-invitation-page.js'
+
+export {
   adminGuestEndedSchema,
   adminGuestListSchema,
   adminGuestSchema,

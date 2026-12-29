@@ -162,8 +162,8 @@ export const runPostSchema = z.object({
   blocks: z.array(postBlockSchema).max(MAX_REVIEW_BLOCKS).optional()
 })
 
-/** Why the post of a run went to none of the bot's readers (task 27.2): the first two are the rule's, `other` is the digest's own reasons. */
-export const READERS_NOT_SENT = { NoPermission: 'no-permission', ServiceKeys: 'service-keys', Other: 'other' } as const
+/** Why the post of a run went to none of the bot's readers (task 27.2): `no-permission` is the rule's, `other` is the digest's own reasons. */
+export const READERS_NOT_SENT = { NoPermission: 'no-permission', Other: 'other' } as const
 
 /**
  * What came of a run's post for the bot's readers, as counts alone: no reader is named to whoever reads the run's page, a guest of the bot

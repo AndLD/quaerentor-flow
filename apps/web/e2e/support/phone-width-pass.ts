@@ -78,6 +78,8 @@ const ofBot = (page: string): Visit[] => [
  */
 export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'not-found': [at('visitor', '/nothing-is-here'), at('admin', '/nothing-is-here')],
+  // The page of an invitation (27.5) with a link that works has its own spec, in the six languages, on the phone and the desktop; the pass sees the page of one that does not
+  'invite/[code]': [at('visitor', `/invite/${'E'.repeat(43)}`)],
   '(site)': [at('visitor', ''), at('admin', '')],
   '(site)/[...rest]': [
     ...CONTENT_CATALOG.filter(({ kind }) => kind === CONTENT_KIND.Page).map(({ path }) => at('admin', path)),

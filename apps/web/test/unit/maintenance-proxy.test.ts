@@ -108,3 +108,15 @@ describe('the reading of the maintenance state', () => {
     expect(await actual.readMaintenance()).toEqual(ACTIVE)
   })
 })
+
+describe('the page of an invitation in the proxy (task 27.5)', () => {
+  it('goes by as it is: it saves no choice of language and has the link’s language in its address', async () => {
+    state.mockResolvedValue({ status: MAINTENANCE_STATUS.Off, startsAt: null, expectedEnd: null })
+    const response = await proxy(
+      new NextRequest(`http://localhost:3000/de/invite/${'A'.repeat(43)}`, { headers: { 'accept-language': 'fr' } })
+    )
+    expect(response.headers.get('set-cookie')).toBeNull()
+    expect(response.headers.get('location')).toBeNull()
+    expect(response.headers.get('x-middleware-next')).toBe('1')
+  })
+})
