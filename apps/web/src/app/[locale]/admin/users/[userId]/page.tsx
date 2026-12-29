@@ -18,6 +18,16 @@ function BackToUsers(): JSX.Element {
   )
 }
 
+/** The way to the readers' page, filtered to this account: the person is a reader when their chat is joined to the service's bot (task 27.3). */
+function ToTheirReader({ userId }: { userId: string }): JSX.Element {
+  const t = useTranslations('AdminUsers')
+  return (
+    <Link href={`/admin/readers?account=${userId}`} className="tap-line text-sm underline-offset-4 hover:underline">
+      {t('readerLink')}
+    </Link>
+  )
+}
+
 /** A user's page (task 13.3): their bots and usage, the block, and the limits an admin raised for them. */
 export default async function UserPage({
   params
@@ -47,6 +57,7 @@ export default async function UserPage({
             access.permissions.includes(PERMISSION.BotsLibraryManage)
         }}
       />
+      {access.permissions.includes(PERMISSION.ReadersView) && <ToTheirReader userId={userId} />}
     </div>
   )
 }

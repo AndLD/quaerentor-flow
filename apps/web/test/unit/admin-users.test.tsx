@@ -313,6 +313,21 @@ describe("a user's page", () => {
     expect(screen.queryByRole('button', { name: 'Save the limits' })).not.toBeInTheDocument()
   })
 
+  it("leads to the user's reader for an admin who holds readers.view, and to no one else (task 27.3)", async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.ReadersView]))
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.getByRole('link', { name: "Readers: this account in the service's bot" })).toHaveAttribute(
+      'href',
+      `/en/admin/readers?account=${OTHER}`
+    )
+  })
+
+  it('has no way to the readers for an admin who may not read them (task 27.3)', async () => {
+    mockAccess.mockResolvedValue(access([PERMISSION.UsersView]))
+    renderIn('en', await UserPage({ params: params() }))
+    expect(screen.queryByRole('link', { name: /Readers:/ })).not.toBeInTheDocument()
+  })
+
   it('blocks after a confirmation, shows the block with its paused bot, and unblocks', async () => {
     mockAccess.mockResolvedValue(access([PERMISSION.UsersView, PERMISSION.UsersManage]))
     const base = detail({ access: 'blocked' })

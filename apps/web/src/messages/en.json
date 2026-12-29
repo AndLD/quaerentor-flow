@@ -346,7 +346,12 @@
       "title": "Texts of the website",
       "lead": "The words of the landing page, its questions and answers and its testimonials, and the texts of the project’s page, in both languages. A change shows at once, with no deployment. What is not set shows the words the service ships with."
     },
-    "legal": "Legal pages"
+    "legal": "Legal pages",
+    "readers": "Readers",
+    "readersPage": {
+      "title": "Readers",
+      "lead": "People with no account who get the posts of a bot in Telegram, by an invitation link and Start."
+    }
   },
   "AdminBotsLibrary": {
     "figures": "The library in figures",
@@ -769,7 +774,8 @@
       "updatesOff": "The updates of their bots are public as soon as they press “Update in the library”."
     },
     "limitErrorBounded": "Enter a whole number from {min} to {max}, or leave it empty.",
-    "guestsUsed": "People a bot may be shared with: {limit}"
+    "guestsUsed": "People a bot may be shared with: {limit}",
+    "readerLink": "Readers: this account in the service's bot"
   },
   "AdminBots": {
     "search": "Search",
@@ -1206,7 +1212,11 @@
     "invitationOtherAccount": "This invitation is for another account.",
     "guestsLimit": "The bot is shared with as many people as the plan of its owner allows. Try again when there is room.",
     "handoverBusy": "A run of this bot, or a resend of its posts, is at work, so it cannot be handed over now. Try again when it is done.",
-    "handoverDoesNotFit": "The bot does not fit your plan, so it was not handed over to you."
+    "handoverDoesNotFit": "The bot does not fit your plan, so it was not handed over to you.",
+    "readerNotActive": "Only a reader who gets the posts is added to a bot. Copy a link and send it to the others.",
+    "readerNotRemoved": "Only a reader whom an admin removed is added back.",
+    "readerHasAccount": "This reader has an account, so their language is the account's.",
+    "readerNoServiceBot": "The service has no Telegram bot yet, so a link would lead nowhere."
   },
   "SignIn": {
     "title": "Sign in",
@@ -2787,6 +2797,7 @@
         "reached": "{reached} of {total, plural, one {# reader} other {# readers}} got the post.",
         "held": {
           "no-permission": "The post goes to no reader: the owner of this bot may not have readers now.",
+          "service-keys": "The post goes to no reader: the owner is on the service’s keys, and readers get posts made on the owner’s own key only.",
           "other": "The post has not gone to the readers yet: the service’s Telegram bot could not send it."
         }
       },
@@ -3221,7 +3232,16 @@
       "user_publish_right_give": "User’s right to publish given back",
       "bots_library_approve": "Bot approved for the bots library",
       "bots_library_reject": "Bot rejected for the bots library",
-      "bots_library_review_rules": "Rules of the review before the bots library changed"
+      "bots_library_review_rules": "Rules of the review before the bots library changed",
+      "reader_link_make": "Invitation link made",
+      "reader_link_cancel": "Invitation link cancelled",
+      "reader_bot_add": "Reader added to a bot",
+      "reader_bot_take": "Reader taken out of a bot",
+      "reader_remove": "Reader removed",
+      "reader_add_back": "Reader added back",
+      "reader_language": "Reader's language changed",
+      "reader_delete": "Reader's record deleted",
+      "readers_cleanup": "Clean-up of the readers changed"
     }
   },
   "AdminPosts": {
@@ -4981,6 +5001,138 @@
       },
       "by": "Given by {who}, {date}",
       "former": "a former guest"
+    }
+  },
+  "AdminReaders": {
+    "linksTitle": "Invitation links",
+    "linksLead": "A link never ends and takes any number of people, until you cancel it. Send it in any way you like: no email is asked for or sent.",
+    "makeTitle": "Make a link",
+    "forLabel": "For",
+    "forService": "The service: the person chooses bots later",
+    "languageLabel": "Language of the reader",
+    "languageHint": "The page of the link and what the service's bot says to the person are in this language. The posts are in the language of the bot.",
+    "botSpeaks": "The posts of this bot are in {language}.",
+    "differs": "The posts of this bot are in {bot}, and the person will be spoken to in {reader}. Nothing is translated: the posts stay in {bot}. You can go on.",
+    "make": "Make the link",
+    "making": "Making…",
+    "madeTitle": "The link is ready",
+    "copyTelegram": "Copy the Telegram link",
+    "copyTelegramLine": "The person sees the service's bot in Telegram and presses Start.",
+    "copySite": "Copy the link through the website",
+    "copySiteLine": "The person sees a page that opens Telegram by itself, and a button where the browser does not allow it.",
+    "copied": "Copied.",
+    "copyFailed": "The address could not be copied. Select it below and copy it by hand.",
+    "addressLabel": "The address",
+    "linkGone": "This link was cancelled, or its code can no longer be shown.",
+    "gettingLink": "Getting the link…",
+    "cancelLink": "Cancel the link",
+    "cancelQuestion": "Cancel this link? Nobody new comes in by it, and those who came stay.",
+    "cancelConfirm": "Cancel the link",
+    "cancelled": "The link is cancelled.",
+    "linksTable": "The invitation links",
+    "noLinks": "No link was made yet.",
+    "linkColumns": {
+      "bot": "For",
+      "language": "Language",
+      "madeBy": "Made by",
+      "made": "Made",
+      "came": "Came",
+      "state": "State",
+      "actions": "Actions"
+    },
+    "linkState": {
+      "open": "Open",
+      "cancelled": "Cancelled",
+      "botDeleted": "Its bot was deleted"
+    },
+    "forServiceShort": "The service",
+    "cleanupTitle": "Clean-up of the stopped and the removed",
+    "cleanupLead": "The record of a person who stopped or was removed stays with no end. Turn the clean-up on to delete such records after some days.",
+    "cleanupOn": "Delete the records of the stopped and the removed",
+    "cleanupDays": "After how many days",
+    "cleanupDaysHint": "A whole number from {fewest} to {most}, counted from the day the person stopped or was removed.",
+    "cleanupWarning": "Once a record is deleted, an old link lets the person in again, and a removed person is no longer kept out.",
+    "cleanupSave": "Save",
+    "cleanupConfirmQuestion": "Turn the clean-up on? Records of those who stopped or were removed more than {days, plural, one {# day} other {# days}} ago are deleted each hour, and an old link then lets such a person in again.",
+    "cleanupConfirm": "Turn it on",
+    "cleanupSaved": "Saved.",
+    "cleanupIsOff": "The clean-up is off: the records stay.",
+    "cleanupIsOn": "The clean-up is on: {days, plural, one {# day} other {# days}}.",
+    "working": "Working…",
+    "cancel": "Cancel",
+    "listTitle": "Readers",
+    "listLead": "The Telegram accounts joined to the service's bot. A person who joined their own chat and pressed Start by no invitation is here too, and is added by a link.",
+    "searchLabel": "Search by nickname, name or Telegram id",
+    "searchLabelEmails": "Search by nickname, name, Telegram id or email of the account",
+    "accountLabel": "Account",
+    "accountAny": "With or without",
+    "accountWith": "With an account",
+    "accountWithout": "Without an account",
+    "botLabel": "Bot",
+    "botAny": "Any bot",
+    "stateLabel": "State",
+    "stateAny": "Any state",
+    "states": {
+      "active": "Gets the posts",
+      "stopped": "Stopped by themselves",
+      "removed": "Removed by an admin",
+      "none": "Not a reader yet"
+    },
+    "filter": "Show",
+    "filtering": "Looking…",
+    "filteredBy": "Only the reader of one account is shown.",
+    "showAll": "Show everyone",
+    "none": "No one matches.",
+    "table": "The readers",
+    "more": "Show more",
+    "loading": "Loading…",
+    "columns": {
+      "reader": "Reader",
+      "language": "Language",
+      "since": "Since",
+      "bots": "Bots",
+      "state": "State",
+      "account": "Account",
+      "actions": "Actions"
+    },
+    "noNickname": "no nickname",
+    "wantsBack": "Wants to return",
+    "noAccount": "none",
+    "openAccount": "Open the account",
+    "accountLanguage": "{language}, the account's",
+    "noBots": "none",
+    "manage": "Manage",
+    "manageFor": "Manage {name}",
+    "closeManage": "Close",
+    "addToBot": "Add to a bot",
+    "chooseBot": "Bot",
+    "add": "Add",
+    "adding": "Adding…",
+    "noBotsToAdd": "You have no bot to add them to.",
+    "takeOut": "Take out of {bot}",
+    "changeLanguage": "Language of their messages",
+    "saveLanguage": "Change the language",
+    "ofAccount": "This reader has an account, so their language is the account's.",
+    "removeReader": "Remove",
+    "removeQuestion": "Remove this reader? Nothing is sent to them, and an old link does not let them in. You can add them back.",
+    "removeConfirm": "Remove",
+    "addBack": "Add back",
+    "addBackStopped": "They also stopped by themselves while they were removed, so they come back as stopped: copy a link and send it.",
+    "removedNote": "Removed by an admin. Nothing is sent to them, and an old link does not let them in.",
+    "deleteRecord": "Delete the record",
+    "deleteQuestion": "Delete the record of this person now, as when they ask? Their bots go with it, and an old link lets them in again.",
+    "deleteConfirm": "Delete the record",
+    "needLinkStopped": "This person stopped by themselves, and an admin cannot bring them back. Copy a link and send it: they press Start.",
+    "needLinkNone": "This person joined their own chat and pressed Start by no invitation, so they cannot be added to a bot yet. Copy a link and send it.",
+    "copyLinkFor": "Copy a link for them",
+    "linkForBot": "The link is for the bot {bot}.",
+    "languages": {
+      "uk": "Ukrainian",
+      "en": "English",
+      "ru": "Russian",
+      "fr": "French",
+      "de": "German",
+      "pl": "Polish"
     }
   },
   "Invite": {

@@ -19,6 +19,7 @@ import { expectUsableOnPhone, expectUsableWhenOpened, PHONE_WIDTH } from './phon
 import { messages } from '../../src/i18n/messages'
 import { UNBROKEN, wordsOf } from './words'
 import { ADMIN_URL, SUPPORT_SITE_URL, UMAMI_SCRIPT_URL } from './ports'
+import { joinChat, seedReader } from './readers'
 
 // Task 14.9: every page of the website, the cabinet and the admin area at 375 pixels, in every language of the website (26.7). The pages are the files of the app, so
 // a page added later without its visits here fails the first test. One pass per page: it is opened once, read for what scrolls sideways, lies
@@ -175,6 +176,18 @@ export const ROUTES: Readonly<Record<string, readonly Visit[]>> = {
   'admin/queues': [at('admin', '/admin/queues')],
   'admin/roles': [at('admin', '/admin/roles')],
   'admin/search': [at('admin', '/admin/search')],
+  'admin/readers': [
+    at('admin', '/admin/readers'),
+    // With every reader's actions open, and a link made for a bot: the two buttons and their lines (27.3)
+    at('admin', '/admin/readers', async (page, language) => {
+      const readers = messages[language].AdminReaders
+      // A button that opens its row's actions is named by what it does, so the next one is the first that still has the name
+      const manage = page.getByRole('button', { name: new RegExp(`^${readers.manage}`) })
+      while ((await manage.count()) > 0) await manage.first().click()
+      await page.getByRole('button', { name: readers.make }).first().click()
+      await expect(page.getByTestId('reader-link-copy').first()).toBeVisible()
+    })
+  ],
   'admin/runners': [at('admin', '/admin/runners')],
   'admin/signup': [at('admin', '/admin/signup')],
   'admin/users': [
@@ -443,6 +456,11 @@ export function widthPass(languages: readonly AccountLanguage[]): void {
         expect((await page.request.post(`${ADMIN_URL}/?raiseBotsOf=${encodeURIComponent(email)}`)).status()).toBe(204)
 
         // A bot that runs and has a failed source and a fixed item that fails, with a post that is sent, and a failed run of a bot of a long name
+        // The readers of a bot: one in each state, and a person who joined their own chat and pressed Start by no invitation (27.3)
+        await seedReader(page, { nickname: 'phone_active', name: 'An active reader of a long name that goes on' })
+        await seedReader(page, { nickname: 'phone_stopped', name: 'Stopped', state: 'stopped' })
+        await seedReader(page, { nickname: 'phone_removed', name: 'Removed', state: 'removed', wantsBack: true })
+        await joinChat(page, email, 'Own chat')
         const { id: bot, token } = await makePublishingBot(page, language)
         await withFailures(page, bot)
         await page.goto(`/${language}/app/bots/${bot}`)

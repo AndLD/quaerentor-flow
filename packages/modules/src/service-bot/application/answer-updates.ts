@@ -61,7 +61,10 @@ export class AnswerUpdates {
     if (said.kind === 'start' && said.code !== undefined) {
       return readers.isInvitation(said.code) ? readers.invited(person, said.code) : null
     }
-    if ((await this.repository.chatOfTelegram(said.chatId)) !== null) return null
+    if ((await this.repository.chatOfTelegram(said.chatId)) !== null) {
+      await readers.touched(person, said.kind === 'start')
+      return null
+    }
     return readers.wrote(person, said.kind)
   }
 

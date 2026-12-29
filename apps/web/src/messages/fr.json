@@ -346,7 +346,12 @@
       "title": "Textes du site",
       "lead": "Les mots de la page d’accueil, ses questions et réponses et ses témoignages, et les textes de la page du projet, dans les deux langues. Une modification apparaît tout de suite, sans déploiement. Ce qui n’est pas défini affiche les mots livrés avec le service."
     },
-    "legal": "Pages juridiques"
+    "legal": "Pages juridiques",
+    "readers": "Lecteurs",
+    "readersPage": {
+      "title": "Lecteurs",
+      "lead": "Des personnes sans compte qui reçoivent les publications d’un bot dans Telegram, par un lien d’invitation et Start."
+    }
   },
   "AdminBotsLibrary": {
     "figures": "La bibliothèque en chiffres",
@@ -769,7 +774,8 @@
       "updatesOff": "Les mises à jour de ses bots sont publiques dès qu’il appuie sur « Mettre à jour dans la bibliothèque »."
     },
     "limitErrorBounded": "Saisissez un nombre entier de {min} à {max}, ou laissez le champ vide.",
-    "guestsUsed": "Personnes avec qui un bot peut être partagé : {limit}"
+    "guestsUsed": "Personnes avec qui un bot peut être partagé : {limit}",
+    "readerLink": "Lecteurs : ce compte dans le bot du service"
   },
   "AdminBots": {
     "search": "Recherche",
@@ -1206,7 +1212,11 @@
     "invitationOtherAccount": "Cette invitation est pour un autre compte.",
     "guestsLimit": "Le bot est partagé avec autant de personnes que l’offre de son propriétaire le permet. Réessayez quand il y aura de la place.",
     "handoverBusy": "Une exécution de ce bot ou un renvoi de ses publications est en cours, donc il ne peut pas être cédé maintenant. Réessayez quand c’est terminé.",
-    "handoverDoesNotFit": "Le bot ne tient pas dans votre forfait, il ne vous a donc pas été cédé."
+    "handoverDoesNotFit": "Le bot ne tient pas dans votre forfait, il ne vous a donc pas été cédé.",
+    "readerNotActive": "Seul un lecteur qui reçoit les publications est ajouté à un bot. Copiez un lien et envoyez-le aux autres.",
+    "readerNotRemoved": "Seul un lecteur retiré par un admin est rajouté.",
+    "readerHasAccount": "Ce lecteur a un compte : sa langue est celle du compte.",
+    "readerNoServiceBot": "Le service n’a pas encore de bot Telegram, un lien ne mènerait donc nulle part."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -2787,6 +2797,7 @@
         "reached": "{reached} sur {total, plural, one {# lecteur} other {# lecteurs}} ont reçu le message.",
         "held": {
           "no-permission": "Le message ne va à aucun lecteur : le propriétaire de ce bot ne peut pas avoir de lecteurs pour le moment.",
+          "service-keys": "Le message ne va à aucun lecteur : le propriétaire utilise les clés du service, et les lecteurs ne reçoivent que des messages rédigés avec sa propre clé.",
           "other": "Le message n’est pas encore arrivé chez les lecteurs : le bot Telegram du service n’a pas pu l’envoyer."
         }
       },
@@ -3221,7 +3232,16 @@
       "user_publish_right_give": "Droit de publier d’un utilisateur rendu",
       "bots_library_approve": "Bot approuvé pour la bibliothèque de bots",
       "bots_library_reject": "Bot rejeté pour la bibliothèque de bots",
-      "bots_library_review_rules": "Règles de la relecture avant la bibliothèque de bots modifiées"
+      "bots_library_review_rules": "Règles de la relecture avant la bibliothèque de bots modifiées",
+      "reader_link_make": "Lien d’invitation créé",
+      "reader_link_cancel": "Lien d’invitation annulé",
+      "reader_bot_add": "Lecteur ajouté à un bot",
+      "reader_bot_take": "Lecteur retiré d’un bot",
+      "reader_remove": "Lecteur retiré",
+      "reader_add_back": "Lecteur rajouté",
+      "reader_language": "Langue du lecteur modifiée",
+      "reader_delete": "Enregistrement du lecteur supprimé",
+      "readers_cleanup": "Nettoyage des lecteurs modifié"
     }
   },
   "AdminPosts": {
@@ -4981,6 +5001,138 @@
       },
       "by": "Donné par {who}, {date}",
       "former": "un ancien invité"
+    }
+  },
+  "AdminReaders": {
+    "linksTitle": "Liens d’invitation",
+    "linksLead": "Un lien ne se termine jamais et accueille autant de personnes que vous voulez, jusqu’à ce que vous l’annuliez. Envoyez-le comme vous le souhaitez : aucun e-mail n’est demandé ni envoyé.",
+    "makeTitle": "Créer un lien",
+    "forLabel": "Pour",
+    "forService": "Le service : la personne choisira les bots plus tard",
+    "languageLabel": "Langue du lecteur",
+    "languageHint": "La page du lien et ce que le bot du service écrit à la personne seront dans cette langue. Les publications sont dans la langue du bot.",
+    "botSpeaks": "Les publications de ce bot sont en {language}.",
+    "differs": "Les publications de ce bot sont en {bot}, et on parlera à la personne en {reader}. Rien n’est traduit : les publications restent en {bot}. Vous pouvez continuer.",
+    "make": "Créer le lien",
+    "making": "Création…",
+    "madeTitle": "Le lien est prêt",
+    "copyTelegram": "Copier le lien Telegram",
+    "copyTelegramLine": "La personne voit le bot du service dans Telegram et appuie sur Start.",
+    "copySite": "Copier le lien via le site",
+    "copySiteLine": "La personne voit une page qui ouvre Telegram toute seule, avec un bouton là où le navigateur ne le permet pas.",
+    "copied": "Copié.",
+    "copyFailed": "L’adresse n’a pas pu être copiée. Sélectionnez-la ci-dessous et copiez-la à la main.",
+    "addressLabel": "L’adresse",
+    "linkGone": "Ce lien a été annulé, ou son code ne peut plus être affiché.",
+    "gettingLink": "Récupération du lien…",
+    "cancelLink": "Annuler le lien",
+    "cancelQuestion": "Annuler ce lien ? Personne de nouveau n’entre par lui, et ceux qui sont venus restent.",
+    "cancelConfirm": "Annuler le lien",
+    "cancelled": "Le lien est annulé.",
+    "linksTable": "Les liens d’invitation",
+    "noLinks": "Aucun lien n’a encore été créé.",
+    "linkColumns": {
+      "bot": "Pour",
+      "language": "Langue",
+      "madeBy": "Créé par",
+      "made": "Créé",
+      "came": "Venus",
+      "state": "État",
+      "actions": "Actions"
+    },
+    "linkState": {
+      "open": "Actif",
+      "cancelled": "Annulé",
+      "botDeleted": "Son bot a été supprimé"
+    },
+    "forServiceShort": "Le service",
+    "cleanupTitle": "Nettoyage des arrêtés et des retirés",
+    "cleanupLead": "L’enregistrement d’une personne qui s’est arrêtée ou a été retirée reste sans limite. Activez le nettoyage pour supprimer ces enregistrements après quelques jours.",
+    "cleanupOn": "Supprimer les enregistrements des arrêtés et des retirés",
+    "cleanupDays": "Après combien de jours",
+    "cleanupDaysHint": "Un nombre entier de {fewest} à {most}, compté depuis le jour où la personne s’est arrêtée ou a été retirée.",
+    "cleanupWarning": "Une fois l’enregistrement supprimé, un ancien lien laisse de nouveau entrer la personne, et une personne retirée n’est plus tenue à l’écart.",
+    "cleanupSave": "Enregistrer",
+    "cleanupConfirmQuestion": "Activer le nettoyage ? Les enregistrements de ceux qui se sont arrêtés ou ont été retirés il y a plus de {days, plural, one {# jour} other {# jours}} sont supprimés chaque heure, et un ancien lien laisse alors de nouveau entrer cette personne.",
+    "cleanupConfirm": "Activer",
+    "cleanupSaved": "Enregistré.",
+    "cleanupIsOff": "Le nettoyage est désactivé : les enregistrements restent.",
+    "cleanupIsOn": "Le nettoyage est activé : {days, plural, one {# jour} other {# jours}}.",
+    "working": "En cours…",
+    "cancel": "Annuler",
+    "listTitle": "Lecteurs",
+    "listLead": "Les comptes Telegram reliés au bot du service. Une personne qui a relié sa propre conversation et appuyé sur Start sans invitation figure aussi ici, et on l’ajoute par un lien.",
+    "searchLabel": "Rechercher par pseudo, nom ou identifiant Telegram",
+    "searchLabelEmails": "Rechercher par pseudo, nom, identifiant Telegram ou e-mail du compte",
+    "accountLabel": "Compte",
+    "accountAny": "Avec ou sans",
+    "accountWith": "Avec un compte",
+    "accountWithout": "Sans compte",
+    "botLabel": "Bot",
+    "botAny": "Tout bot",
+    "stateLabel": "État",
+    "stateAny": "Tout état",
+    "states": {
+      "active": "Reçoit les publications",
+      "stopped": "Arrêté par la personne",
+      "removed": "Retiré par un admin",
+      "none": "Pas encore lecteur"
+    },
+    "filter": "Afficher",
+    "filtering": "Recherche…",
+    "filteredBy": "Seul le lecteur d’un compte est affiché.",
+    "showAll": "Afficher tout le monde",
+    "none": "Personne ne correspond.",
+    "table": "Les lecteurs",
+    "more": "Afficher plus",
+    "loading": "Chargement…",
+    "columns": {
+      "reader": "Lecteur",
+      "language": "Langue",
+      "since": "Depuis",
+      "bots": "Bots",
+      "state": "État",
+      "account": "Compte",
+      "actions": "Actions"
+    },
+    "noNickname": "sans pseudo",
+    "wantsBack": "Veut revenir",
+    "noAccount": "aucun",
+    "openAccount": "Ouvrir le compte",
+    "accountLanguage": "{language}, celle du compte",
+    "noBots": "aucun",
+    "manage": "Gérer",
+    "manageFor": "Gérer {name}",
+    "closeManage": "Fermer",
+    "addToBot": "Ajouter à un bot",
+    "chooseBot": "Bot",
+    "add": "Ajouter",
+    "adding": "Ajout…",
+    "noBotsToAdd": "Vous n’avez aucun bot auquel les ajouter.",
+    "takeOut": "Retirer du bot {bot}",
+    "changeLanguage": "Langue de leurs messages",
+    "saveLanguage": "Changer la langue",
+    "ofAccount": "Ce lecteur a un compte : sa langue est celle du compte.",
+    "removeReader": "Retirer",
+    "removeQuestion": "Retirer ce lecteur ? Rien ne lui est envoyé, et un ancien lien ne le laisse pas entrer. Vous pouvez le rajouter.",
+    "removeConfirm": "Retirer",
+    "addBack": "Rajouter",
+    "addBackStopped": "Il s’est aussi arrêté lui-même pendant qu’il était retiré, il revient donc arrêté : copiez un lien et envoyez-le.",
+    "removedNote": "Retiré par un admin. Rien ne lui est envoyé, et un ancien lien ne le laisse pas entrer.",
+    "deleteRecord": "Supprimer l’enregistrement",
+    "deleteQuestion": "Supprimer maintenant l’enregistrement de cette personne, comme à sa demande ? Ses bots partent avec lui, et un ancien lien la laisse de nouveau entrer.",
+    "deleteConfirm": "Supprimer l’enregistrement",
+    "needLinkStopped": "Cette personne s’est arrêtée elle-même, et un admin ne peut pas la ramener. Copiez un lien et envoyez-le : elle appuie sur Start.",
+    "needLinkNone": "Cette personne a relié sa propre conversation et appuyé sur Start sans invitation, on ne peut donc pas encore l’ajouter à un bot. Copiez un lien et envoyez-le.",
+    "copyLinkFor": "Copier un lien pour elle",
+    "linkForBot": "Le lien est pour le bot {bot}.",
+    "languages": {
+      "uk": "ukrainien",
+      "en": "anglais",
+      "ru": "russe",
+      "fr": "français",
+      "de": "allemand",
+      "pl": "polonais"
     }
   },
   "Invite": {

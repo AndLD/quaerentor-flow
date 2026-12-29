@@ -66,6 +66,11 @@ export class ReaderChat {
     return this.text(this.replyTo(reader, said), reader.language)
   }
 
+  /** A message of a person whose chat is joined to an account: the labels of the reader they also are are read again, and a removed one who pressed Start is marked. */
+  async touched(person: Person, pressedStart: boolean): Promise<void> {
+    await this.repository.noted(person, pressedStart)
+  }
+
   private replyTo({ state }: Reader, said: Said): ReaderReply {
     if (state === READER_STATE.Removed) return 'removed'
     if (said === 'stop') return 'stopped'
