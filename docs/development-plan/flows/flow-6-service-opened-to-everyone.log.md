@@ -3898,3 +3898,12 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-29 13:53 — decision D0: wave 58 done; the flow waits for the owner
 - **Next:** row 59, the owner's acceptance of `0.2.0` to `0.2.14` (step 12)
+
+### 2026-12-29 21:28 — decision D0: the first scheduled runs on `0.2.14` are looked at
+- **How:** by selects and the logs of both servers alone; nothing was changed
+- **The service:** four scheduled runs, at 20:07, 20:16, 21:09 and 21:16, each published, its own delivery `delivered` with no error. **16:00 did not run:** its bot (`21c50a65`) is paused with the reason `no_chat`, as since 2026-12-28 07:51; its settings were changed at 16:19 today and it stayed paused. `d2449a7e` is paused for the same reason
+- **The readers:** five active; the posts of 20:16 and 21:16 went to five and to four of them, all nine deliveries `delivered`. No test post of a digest was pressed since the release, so the change of I-238 is not seen on production yet
+- **`0.1.1`:** 19:00 finished and published, no channel failed; four times the model was not available and the second one was asked, Tavily failed as since 2026-12-21, and one answer was corrected
+- **The logs since the release:** the API and the web have no warning, no error and no 5xx; the runner has two warnings, both Google News answering 429, at 20:16 (`cf729e9d`) and 21:16 (`2f9902d5`). All containers are healthy, up since the release
+- **The alarms:** eight. Of the seven of before six go on and the one of Google News for `f8ed6ad5` is over; two of the same kind are new: `2f9902d5` since 09:45, before this release, and `cf729e9d` since 20:16. `jobs-piling-up` goes on
+- **Corrected in the handoff:** an older line "Still to look at" (after `0.2.5`) and what follows this flow, both lost in the record of `0.2.14`
