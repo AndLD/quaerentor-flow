@@ -309,7 +309,7 @@ import {
   updateBotProfileSchema
 } from './bots-library/bots-library.js'
 import { libraryLandingSchema, libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
-import { botReadersSchema } from './readers/bot-readers.js'
+import { botReadersSchema, testPostReadersSchema } from './readers/bot-readers.js'
 import { openReaderInvitationSchema, readerInvitationPageSchema } from './readers/reader-invitation-page.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
@@ -1102,6 +1102,14 @@ export const API_ROUTES = {
       "Sends a post to one channel of a bot that is not off, as a run on the user's own key that takes no item and counts among the runs of 24 hours; it is written by the draft of the bot where there is one, unless the live settings are asked for; 404, 409 channel_off, run_in_progress or preview_in_progress, 429 run_limit",
     body: trySettingsChoiceSchema,
     response: runSchema
+  },
+  readTestPostReaders: {
+    method: 'get',
+    path: '/bots/{botId}/destinations/{destinationId}/test-post',
+    operationId: 'readTestPostReaders',
+    summary:
+      'How many readers the test post of a digest in test mode reaches besides its owner, a number and never who (I-238); for whoever may press the button: none where it would reach no reader; 404',
+    response: testPostReadersSchema
   },
   getTestMode: {
     method: 'get',

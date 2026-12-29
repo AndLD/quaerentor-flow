@@ -31,6 +31,10 @@ interface ChannelModeProps {
   readonly name: string
   /** The bot's readers get its posts through this destination, the digest, so switching it off does not leave the bot with nobody to post to (task 27.4). */
   readonly readersGet?: boolean
+  /** How many readers a test post of this destination reaches besides its owner's own chat: the line beside the button says it, and none says nothing (I-238). */
+  readonly readerCount?: number | null
+  /** The owner's own chat is joined, so that the test post goes to it too; false where only the readers get it. */
+  readonly ownChat?: boolean
   readonly onChanged: (bot: Bot) => void
 }
 
@@ -38,7 +42,15 @@ interface ChannelModeProps {
  * What a destination gets (task 21.14): live, a test or nothing, switched at once as a new version of the bot, and for a test the button
  * that sends it a post. The last live destination is switched off after a question.
  */
-export function ChannelMode({ bot, destination, name, readersGet = false, onChanged }: ChannelModeProps): JSX.Element {
+export function ChannelMode({
+  bot,
+  destination,
+  name,
+  readersGet = false,
+  readerCount: counted = 0,
+  ownChat = true,
+  onChanged
+}: ChannelModeProps): JSX.Element {
   const t = useTranslations('Bots.channels.mode')
   const [api] = useState(() => createApiClient())
   const [asked, setAsked] = useState<DestinationMode | null>(null)
@@ -46,6 +58,10 @@ export function ChannelMode({ bot, destination, name, readersGet = false, onChan
   const { body: tries } = useTrySettings(bot.id)
   const { configuration, version } = bot
   const { id: destinationId, mode } = destination
+  // The readers get the test post of a digest too, which is said before the press, in the hint and after it, and never asked (I-238)
+  // While the number is asked for, the button waits: nobody presses it before the line can say who gets the post
+  const readerCount = counted ?? 0
+  const toReaders = mode === DESTINATION_MODE.Test && readerCount > 0
 
   const change = useApiForm({
     schema: updateBotSchema,
@@ -96,7 +112,7 @@ export function ChannelMode({ bot, destination, name, readersGet = false, onChan
           </Button>
         ))}
       </div>
-      <p className="text-sm text-muted-foreground">{t(`${mode}Hint`)}</p>
+      <p className="text-sm text-muted-foreground">{toReaders ? t('testHintReaders') : t(`${mode}Hint`)}</p>
       {asked !== null && (
         <div role="group" aria-label={t('lastLive', { channel: name })} className="grid gap-3">
           <p className="text-sm">{t('lastLive', { channel: name })}</p>
@@ -127,7 +143,7 @@ export function ChannelMode({ bot, destination, name, readersGet = false, onChan
           <Button
             variant="outline"
             className={BUTTON}
-            disabled={post.pending}
+            disabled={post.pending || counted === null}
             onClick={() => {
               setRunId(null)
               void post.run({})
@@ -135,6 +151,7 @@ export function ChannelMode({ bot, destination, name, readersGet = false, onChan
           >
             <PendingLabel pending={post.pending} label={t('post')} pendingLabel={t('posting')} />
           </Button>
+          {toReaders && <p className="text-sm">{t(ownChat ? 'reach' : 'reachReaders', { count: readerCount })}</p>}
           {runId !== null && (
             <Link
               href={`/app/bots/${bot.id}/runs/${runId}`}
@@ -145,7 +162,15 @@ export function ChannelMode({ bot, destination, name, readersGet = false, onChan
           )}
         </div>
       )}
-      <FormStatus text={runId === null ? null : t('posted', { channel: name })} />
+      <FormStatus
+        text={
+          runId === null
+            ? null
+            : toReaders
+              ? t(ownChat ? 'postedReaders' : 'postedOnlyReaders', { count: readerCount })
+              : t('posted', { channel: name })
+        }
+      />
       <FormFailure failure={change.failure ?? post.failure} />
     </div>
   )

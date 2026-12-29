@@ -1863,7 +1863,12 @@
         "lastLive": "{channel} is the last live channel. With none live, no scheduled run starts and “Run now” is refused. Switch it anyway?",
         "yes": "Yes, switch it",
         "no": "Keep it live",
-        "working": "Switching…"
+        "working": "Switching…",
+        "testHintReaders": "Test: gets a post only when you press “Post a test here”, and the readers of this bot get it too. That run takes no news, so the next scheduled run still publishes it in the live channels.",
+        "reach": "Goes to you and {count, plural, one {# reader} other {# readers}}",
+        "reachReaders": "Goes to {count, plural, one {# reader} other {# readers}} (your own chat is not joined)",
+        "postedReaders": "A test post is on its way to you and {count, plural, one {# reader} other {# readers}}.",
+        "postedOnlyReaders": "A test post is on its way to {count, plural, one {# reader} other {# readers}}."
       },
       "readers": {
         "title": "Readers",

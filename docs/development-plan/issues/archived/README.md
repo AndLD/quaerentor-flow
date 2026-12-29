@@ -225,4 +225,5 @@ It is read to find out whether a new report is a problem that was fixed already.
 | [I-234](./I-234.md) | An admin chooses the bots of the landing page for each language of the website, in an order of its own, by two views of the same lists | Unclassified | 3 | — |
 | [I-235](./I-235.md) | An admin chooses another intro video for a computer and for a phone, in each language of the website, each with a player of its own shape | Unclassified | 3 | — |
 | [I-237](./I-237.md) | A user sees how many bots from a sentence are left before they run out, when they may still make more bots than that | Unclassified | 2 | — |
+| [I-238](./I-238.md) | "Post a test here" of a digest in test mode reaches the bot's readers too, and says before the press how many people get it | Unclassified | 2 | — |
 <!-- issue-queue:end -->

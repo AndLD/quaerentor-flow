@@ -128,6 +128,11 @@ try {
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.textsOf(token)))
       return
     }
+    const chatsOf = query.get('sentChats')
+    if (chatsOf !== null) {
+      response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.chatsOf(chatsOf)))
+      return
+    }
     const chat = query.get('startChat')
     if (chat !== null) {
       services.pressStart(SERVICE_BOT.token, Number(chat), query.get('username'), query.get('code'))

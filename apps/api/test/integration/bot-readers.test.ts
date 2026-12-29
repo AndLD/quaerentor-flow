@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common'
 import {
   type Bot,
   botReadersSchema,
+  testPostReadersSchema,
   botListSchema,
   botSchema,
   DIGEST_CHANNEL,
@@ -289,5 +290,55 @@ describe("the API's readers of a bot for its page of channels (task 27.4)", () =
     expect(await shown()).not.toBeNull()
     expect((await call(ADMIN, 'DELETE', `/admin/admins/${lost.user.id}/roles/${lost.role}`)).status).toBe(200)
     expect(await shown()).toBeNull()
+  })
+
+  describe('the number of readers a test post of the digest reaches (I-238)', () => {
+    const testDigest = (mode: string): unknown[] => {
+      const [channel] = configuration.destinations
+      return [{ ...channel, id: 'digest', network: 'telegram-digest', channel: DIGEST_CHANNEL, mode }]
+    }
+    const count = async (user: SignedInUser | null, botId: string, destination = 'digest'): Promise<unknown> => {
+      const answer = await call(user, 'GET', `/bots/${botId}/destinations/${destination}/test-post`)
+      return answer.status === 200 ? testPostReadersSchema.parse(answer.body).readers : answer.status
+    }
+
+    it('tells whoever may press the button how many readers get it, never who, and none for a reader who stopped or was taken out', async () => {
+      const bot = await makeBot(OWNER, testDigest('test'))
+      await reader(70, 'active', bot.id)
+      await reader(71, 'active', bot.id)
+      await reader(72, 'stopped', bot.id)
+      await reader(73, 'removed', bot.id)
+      await guest(bot.id, EDITOR.id, 'editor')
+      await guest(bot.id, MANAGER.id, 'manager')
+      await guest(bot.id, VIEWER.id, 'viewer')
+
+      expect(await count(OWNER, bot.id)).toBe(2)
+      expect(await count(EDITOR, bot.id)).toBe(2)
+      expect(await count(MANAGER, bot.id)).toBe(2)
+      const answer = await call(EDITOR, 'GET', `/bots/${bot.id}/destinations/digest/test-post`)
+      expect(answer.text).not.toContain(NICKNAME)
+      expect(answer.text).not.toContain(ID(70))
+      // A viewer may not press the button, and a stranger and the signed out are told of no bot
+      expect(await count(VIEWER, bot.id)).toBeGreaterThanOrEqual(403)
+      expect(await count(STRANGER, bot.id)).toBe(404)
+      expect(await count(null, bot.id)).toBe(401)
+    })
+
+    it('tells none where the post would reach none: the digest is live, off or not the one asked for, or the owner has not the permission', async () => {
+      const live = await makeBot(OWNER, testDigest('live'))
+      await reader(80, 'active', live.id)
+      const off = await makeBot(OWNER, testDigest('off'))
+      await reader(81, 'active', off.id)
+      const testing = await makeBot(OWNER, testDigest('test'))
+      await reader(82, 'active', testing.id)
+      const plain = await makeBot(PLAIN, testDigest('test'))
+      await reader(83, 'active', plain.id)
+
+      expect(await count(OWNER, live.id)).toBe(0)
+      expect(await count(OWNER, off.id)).toBe(0)
+      expect(await count(OWNER, testing.id, 'another')).toBe(0)
+      expect(await count(PLAIN, plain.id)).toBe(0)
+      expect(await count(OWNER, testing.id)).toBe(1)
+    })
   })
 })

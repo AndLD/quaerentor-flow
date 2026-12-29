@@ -8,7 +8,7 @@ import {
   ServiceKeysExhausted,
   SKIP_REASON
 } from '@quaerentor/kernel'
-import { destinationsOfRun, type StoredRun, type TopicGate, type TopicStop } from '../../runs/index.js'
+import { destinationsOfRun, readersGetPost, type StoredRun, type TopicGate, type TopicStop } from '../../runs/index.js'
 import type { RunKeys } from '../../service-keys/index.js'
 import { type LanguageModel, LanguageModelContentBlocked, type LanguageModels } from '../../writing/index.js'
 import type { DigestAvailability } from './digest-availability.js'
@@ -57,8 +57,11 @@ export class TopicJudge implements TopicGate {
     const destinations = destinationsOfRun(configuration, run)
     const digestAlone = destinations.length > 0 && destinations.every(({ network }) => network === NETWORK.Digest)
     if (!digestAlone || !sendsPost(run.trigger)) return null
-    // The owner's own chat is not needed while the bot has readers who get the post
-    const readers = run.botId !== undefined && (await this.readers.audienceOf(run.botId, run.userId)).readers.length > 0
+    // The owner's own chat is not needed while the bot has readers who get the post (I-238: the test post of the digest too, in its test mode)
+    const readers =
+      run.botId !== undefined &&
+      destinations.some((destination) => readersGetPost(destination, run)) &&
+      (await this.readers.audienceOf(run.botId, run.userId)).readers.length > 0
     return (await this.digests.unavailable(run.userId, !readers)) ? SKIP_REASON.DigestUnavailable : null
   }
 
