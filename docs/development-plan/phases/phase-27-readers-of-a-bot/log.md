@@ -17,3 +17,7 @@ Append-only log of what concerns the whole phase (decisions before the start, pa
 - **Branch:** `docs/27-two-invitation-links`
 - **Decisions / deviations from the plan:** by the owner: the admin chooses to copy the address straight to Telegram or the one through the website, whose page opens the bot by itself (27.5). Leaving the page out was proposed, and not taken. The button stays on the page, since browsers differ in what they let a page open. The bot's description tells of the posts and the policy to those who see no page (27.1). The sizes stay.
 - **Next step:** 27.1, step 10j of flow 6, at the owner's word.
+
+### 2026-12-29 — the service's keys no longer stop the readers
+- **By the owner:** when an admin has put a bot's owner on the service's keys, the bot's readers go on getting its posts; before, they went to the owner's own chat alone. A post is written once for everyone, so readers add nothing to what the service pays. The permission `readers.manage` of the bot's owner stays the condition, and a test run still reaches no reader.
+- **Where:** 27.2 changes the rule, its texts and the specification in its own pull request; 27.4 loses the line about the service's keys on the card.
