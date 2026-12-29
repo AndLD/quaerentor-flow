@@ -6,6 +6,22 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-12-29
+
+Migration note: [docs/migrations/0.2.12.md](docs/migrations/0.2.12.md)
+
+### Added
+
+- a person with no account can now get the posts of a bot in Telegram: an admin's invitation link opens the service's Telegram bot, one press of Start makes them a reader, and the bot answers in their language in one short line. The service's Telegram bot also shows, before Start, what it sends and a link to the privacy policy, in the six languages. The admin page and the sending of the posts follow in the same release.
+- the posts of a bot now go to its readers: each person who pressed Start by an invitation gets the post in their private chat with the service's Telegram bot, written once however many readers there are, whatever key of the language model it was made on. A reader who blocked the bot is stopped without holding anyone else back, the owner's own chat may be switched off while the readers still get the posts, and the page of a run counts the readers who got it, naming none of them. A test run, a preview and "Post a test here" never reach a reader.
+- a page "Readers" in the admin area, under "Users and access": the people who get a bot's posts in Telegram by an invitation link, with the links to make, copy and cancel (one for the bot's Telegram address, one through the website), the language shown before a link is made, what an admin does with each reader (add to a bot of their own, take out, remove, add back, change the language, delete the record), and an optional clean-up of the records of those who stopped or were removed, off until an admin turns it on.
+- a bot's readers on its page of channels, in the card "Digest to your private chat", for the owner of a bot who may have readers: the list holds your own chat, which may be off while the readers get the posts, and the readers with their state; add a reader from those who came by an invitation and take one out; copy an invitation link for this bot, with its language shown first and the working link of a language shown again instead of a new one. A difference between the language of the posts and the reader's is warned of where a reader is added and where the language of the bot is changed, and stops nothing; the card says in one line why nothing goes to readers when the bot has no key to work on. Fixed: the next run of a bot whose own chat is off while its readers get the posts is shown, not "none". Anyone else sees the page as before.
+- the page of an invitation, which a person with no account opens from a link they were sent: it opens the bot in Telegram by itself, once, and keeps the logo, one line about what will come and one large button where the browser does not let it, in the link's language in the six languages of the website, with the QR code on a computer. A link that was cancelled or never was shows one line and opens nothing.
+
+### Changed
+
+- the privacy policy (version 2026-12-29, which every user accepts again) tells of the readers of a bot in six languages: what is kept, that a record stays until it is deleted, what the clean-up and a stop do, and whom to write to. The export of an account holds its record as a reader and the posts sent to it, the erasure of an account deletes them with the account, and an admin's deletion of a reader or the clean-up deletes what was sent to the person too. A guide for the admins tells how to invite a person, what to do when they do not get posts, and what to do when a reader asks to be deleted.
+
 ## [0.2.11] - 2026-12-28
 
 Migration note: [docs/migrations/0.2.11.md](docs/migrations/0.2.11.md)
@@ -522,7 +538,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.11...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.12...HEAD
+[0.2.12]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.11...v0.2.12
 [0.2.11]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.10...v0.2.11
 [0.2.10]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.9...v0.2.10
 [0.2.9]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.8...v0.2.9
