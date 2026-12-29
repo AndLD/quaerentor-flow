@@ -3890,6 +3890,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **`0.1.1`:** labelled `0.2.14`, started, its admin bot polls; its code is the same as in `0.2.13`
 - **The website:** the six languages answer
 - **Not checked:** a real test post to a reader (it needs the owner's press), the new line on the card with a signed-in person, the new texts in French, German, Polish and Russian, and the first scheduled runs on `0.2.14`
+- **The tests of `main` after the merge:** one of 3,898 failed, `bots-library-auto-update.test.ts`, "publishes nothing of a mark taken off by hand", in its first order: the site that a run found was not public yet. The same tree was green on #847, the release touches nothing of it, and it has failed by chance before; the job is run again
 
 ### 2026-12-29 13:53 — step 10o ended: done
 - **Unit:** 10o
