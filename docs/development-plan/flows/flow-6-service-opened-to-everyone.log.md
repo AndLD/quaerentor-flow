@@ -3879,3 +3879,21 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 10o
 - **Executor:** session · **Worker:** `local_a1c37356-3acd-4c6f-93c5-2f8c05fc06fd` (f6-r58-cut-0-2-14) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Usage:** 5-hour 45% (resets 13:20), week 50%
+
+### 2026-12-29 13:53 — decision D3: `0.2.14` is merged and released, by the owner's word
+- **By the owner, on 2026-12-29:** "Yes, build and release 0.2.14 without asking me"
+- **Before the merge:** the note read against the code. One sentence was wrong and was corrected on the release branch: it said that readers are reached only while the bot's owner is on a key of their own, and the code asks the permission alone, as the owner decided. No migration, nothing of `packages/bot` or `deploy`, no legal text. Production: 3 users, 10 bots, 142 runs, 191 versions; no run at work, so no test post was in the queue. The VM's log is kept (`news-bot-0.2.13.log`)
+- **The release:** #847, merged at 13:47 by a merge commit (69aa0283), 21 checks green on the corrected head; the deployment (run 52514027014) green in all its jobs at 13:52; the tag `v0.2.14`
+
+### 2026-12-29 13:53 — decision D0: production is looked over on `0.2.14`, and it stays
+- **The service:** five containers healthy, the clone at the merge commit, the same counts as before, no warning and no error in the logs of the API, the runner and the web; the new route answers 401 to a visitor with no account
+- **`0.1.1`:** labelled `0.2.14`, started, its admin bot polls; its code is the same as in `0.2.13`
+- **The website:** the six languages answer
+- **Not checked:** a real test post to a reader (it needs the owner's press), the new line on the card with a signed-in person, the new texts in French, German, Polish and Russian, and the first scheduled runs on `0.2.14`
+
+### 2026-12-29 13:53 — step 10o ended: done
+- **Unit:** 10o
+- **Status:** done, `0.2.14` is on both servers; `main` goes back into `develop` by a merge commit
+
+### 2026-12-29 13:53 — decision D0: wave 58 done; the flow waits for the owner
+- **Next:** row 59, the owner's acceptance of `0.2.0` to `0.2.14` (step 12)
