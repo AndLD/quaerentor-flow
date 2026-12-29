@@ -6,7 +6,7 @@ import { RefusedTopic } from '../../src/components/bots/test/refused-topic'
 import { TestCard } from '../../src/components/bots/test/test-card'
 import { TestPostCard } from '../../src/components/bots/test/test-post-card'
 import { nearestExample } from '../../src/lib/bots/nearest-example'
-import { hasOwnGeminiKey, readTestMode, readTestPost } from '../../src/lib/bots/read-test'
+import { hasOwnGeminiKey, readIdeaAllowance, readTestMode, readTestPost } from '../../src/lib/bots/read-test'
 import { json, refusal, stubApi } from './api-stub'
 import { richBot } from './bot-fixture'
 import { renderIn } from './render'
@@ -391,6 +391,9 @@ describe('the reading of the test mode', () => {
     expect(await hasOwnGeminiKey()).toBe(true)
     answer(200, { keys: [{ provider: 'tavily' }] })
     expect(await hasOwnGeminiKey()).toBe(false)
+    const allowance = { most: 10, left: 4, resetsAt: null, serviceUsedUp: false, readAt: '2026-12-29T10:00:00.000Z' }
+    answer(200, allowance)
+    expect(await readIdeaAllowance()).toEqual(allowance)
   })
 })
 

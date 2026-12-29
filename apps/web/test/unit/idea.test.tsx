@@ -1,5 +1,7 @@
 import { type BotProposal, type IdeaAllowance, type TestMode, UNLIMITED } from '@quaerentor/contracts'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
+import { NextIntlClientProvider } from 'next-intl'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { IdeaCard } from '../../src/components/bots/idea/idea-card'
 import { KeptCard } from '../../src/components/bots/runs/kept-card'
 import { WiderRunCard } from '../../src/components/bots/test/wider-run-card'
@@ -882,6 +884,47 @@ describe('the suggestions left (I-237)', () => {
     press('Propose a bot')
     await screen.findByText(/2 of 10 left/)
     expect(asked.map(({ method, path }) => `${method} ${path}`)).toContain('GET /api/bot-ideas/allowance')
+  })
+
+  it('moves the hours to the reset with the clock, by the minute', () => {
+    jest.useRealTimers()
+    jest.useFakeTimers({ now: NOW })
+    card(window(3), 20)
+    expect(screen.getByText(/in 5 h 20 min/)).toBeInTheDocument()
+    act(() => {
+      jest.advanceTimersByTime(60 * 60_000)
+    })
+    expect(screen.getByText(/in 4 h 20 min/)).toBeInTheDocument()
+  })
+
+  it('is made on the server by the time of its reading, so that the page and its hydration say the same', () => {
+    jest.useRealTimers()
+    const page = renderToString(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <IdeaCard
+          mode={mode}
+          ownKey={false}
+          timeZone={KYIV}
+          botLimit={20}
+          botsUsed={0}
+          allowance={window(3)}
+          sentenceLimit={500}
+        />
+      </NextIntlClientProvider>
+    )
+    // The reading of 10:00 and the reset at 15:20: 5 h 20 min, whatever the clock of the server is
+    expect(page).toContain('in 5 h 20 min')
+  })
+
+  it('stays as it was where the reading of it fails', async () => {
+    stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'failed' }),
+      'GET /api/bot-ideas/allowance': () => json({ code: 'internal', message: 'No' }, 500)
+    })
+    card(window(3), UNLIMITED)
+    await ask(/No proposal came/)
+    expect(screen.getByText(/3 of 10 left/)).toBeInTheDocument()
   })
 
   it('is read again after a request that the API refused, which counts too', async () => {
