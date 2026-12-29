@@ -11,7 +11,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 - **Still to look at:** the first scheduled runs on `0.2.12`, on 2026-12-29 at 20:07, 21:09 and 21:16 for the service and at 19:00 for `0.1.1`; then take this line out.
 - **Waits for the owner's word:** a bot made from a sentence starts with one search a run whatever the number of its queries, so its runs fail until its search settings are saved once (the log, 2026-12-29); the fix was offered for `0.2.13`.
 - **Open, from the look of 2026-12-28, no issue yet:** the alarm `jobs-piling-up` since 20:15 (ten failed jobs in the queues): which they are is read in the admin area, on the page of the queues; a failed job leaves no line in the runner's log.
-- **Before going back to `0.2.11`:** the ordered list of the note of `0.2.12`, whose counts were all 0 at the release: no reader and no link.
+- **Before going back to `0.2.11`:** the ordered list of [the note](../../migrations/0.2.12.md#how-to-go-back), whose counts were all 0 at the release: no reader and no link.
 - **By hand, the owner's:** the look of I-224 in their own Chrome, with a sign-in saved for the website; the four steps are in [its log](../issues/archived/I-224.log.md), with the fallback if a form still fills.
 - **Open, no issue yet, from `0.2.10`:** two tests that fail now and then (the "too many pages" test of `bots-library.spec.ts`, `bot-drafts.test.ts`), and the push hook's 30 s, which several workers at once run out of; the open state of `BOT_HISTORY_FOR_USERS` is not tested over HTTP.
 - **Start new sessions,** Sonnet 5.5 at high effort, permissions auto, a worktree each, `source_branch: "develop"`. A session for a later row is opened on a turn that the owner's message begins, and held until "Go:".
