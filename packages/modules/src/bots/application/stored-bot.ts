@@ -50,6 +50,8 @@ interface ListedSchedule {
   readonly times: readonly string[]
   /** Whether its scheduled runs start: not where it has destinations and none is live (task 21.14). */
   readonly live: boolean
+  /** Whether it has a digest whose owner's own chat is off, which its readers may still get the posts of (task 27.4). */
+  readonly offDigest?: boolean
   readonly timeZone: string
 }
 

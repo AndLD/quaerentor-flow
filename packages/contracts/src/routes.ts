@@ -302,6 +302,7 @@ import {
   updateBotProfileSchema
 } from './bots-library/bots-library.js'
 import { libraryLandingSchema, libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
+import { botReadersSchema } from './readers/bot-readers.js'
 import { openReaderInvitationSchema, readerInvitationPageSchema } from './readers/reader-invitation-page.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
@@ -1392,6 +1393,14 @@ export const API_ROUTES = {
     summary:
       "What guests gave to the bot that stays with it when their access ends (a channel's token, a key, a secret of a data request), each with who gave it; never a value; the owner and a manager (task I-233)",
     response: botGiftListSchema
+  },
+  readBotReaders: {
+    method: 'get',
+    path: '/bots/{botId}/readers',
+    operationId: 'readBotReaders',
+    summary:
+      "The readers of the bot, in any state and never with an email, and the working links made for it, for the page of its channels (task 27.4); only the bot's owner, and only while the owner holds readers.manage: 404 for anyone else, a guest of the bot included (the same answer as for a bot that is not there), so that nothing tells them the bot has readers",
+    response: botReadersSchema
   },
   listBotGuests: {
     method: 'get',

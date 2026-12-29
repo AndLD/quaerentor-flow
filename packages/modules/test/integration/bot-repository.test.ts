@@ -59,6 +59,7 @@ describe('the repository of the bots', () => {
     expect(await bots.list(BOB)).toEqual([
       {
         live: true,
+        offDigest: false,
         id: '00000000-0000-4000-8000-0000000000b2',
         name: 'News',
         state: 'active',

@@ -1,6 +1,7 @@
 import {
   type Limit,
   BOT_STATE,
+  hasOffDigest,
   noneLive,
   PAUSE_REASON,
   type BotConfiguration,
@@ -142,7 +143,8 @@ export class PrismaBotRepository implements BotRepository {
                 ...summaryOf(row),
                 times: read.schedule.times,
                 timeZone: read.timeZone,
-                live: !noneLive(read.destinations)
+                live: !noneLive(read.destinations),
+                offDigest: hasOffDigest(read.destinations)
               }
         )
       }

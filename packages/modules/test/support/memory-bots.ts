@@ -1,6 +1,7 @@
 import {
   type BotConfiguration,
   type BotState,
+  hasOffDigest,
   noneLive,
   type PauseReason,
   type VersionAuthor
@@ -54,7 +55,8 @@ export class MemoryBots implements BotRepository {
           updatedAt,
           times: configuration.schedule.times,
           timeZone: configuration.timeZone,
-          live: !noneLive(configuration.destinations)
+          live: !noneLive(configuration.destinations),
+          offDigest: hasOffDigest(configuration.destinations)
         }))
     )
   }

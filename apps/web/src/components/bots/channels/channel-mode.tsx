@@ -29,6 +29,8 @@ interface ChannelModeProps {
   readonly destination: Destination
   /** What the destination is called to the user: its address, or "your private chat". */
   readonly name: string
+  /** The bot's readers get its posts through this destination, the digest, so switching it off does not leave the bot with nobody to post to (task 27.4). */
+  readonly readersGet?: boolean
   readonly onChanged: (bot: Bot) => void
 }
 
@@ -36,7 +38,7 @@ interface ChannelModeProps {
  * What a destination gets (task 21.14): live, a test or nothing, switched at once as a new version of the bot, and for a test the button
  * that sends it a post. The last live destination is switched off after a question.
  */
-export function ChannelMode({ bot, destination, name, onChanged }: ChannelModeProps): JSX.Element {
+export function ChannelMode({ bot, destination, name, readersGet = false, onChanged }: ChannelModeProps): JSX.Element {
   const t = useTranslations('Bots.channels.mode')
   const [api] = useState(() => createApiClient())
   const [asked, setAsked] = useState<DestinationMode | null>(null)
@@ -68,7 +70,7 @@ export function ChannelMode({ bot, destination, name, onChanged }: ChannelModePr
 
   const switchTo = (next: DestinationMode): void => {
     if (next === mode) return
-    if (leavesNoneLive(configuration, destination, next)) {
+    if (!(readersGet && next === DESTINATION_MODE.Off) && leavesNoneLive(configuration, destination, next)) {
       setAsked(next)
       return
     }

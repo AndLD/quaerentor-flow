@@ -1,3 +1,6 @@
+/** The token of `ReaderRule` among the providers. */
+export const READER_RULE = Symbol('ReaderRule')
+
 /** Why a bot has no readers, or that it may. */
 export const READER_VERDICT = {
   Allowed: 'allowed',

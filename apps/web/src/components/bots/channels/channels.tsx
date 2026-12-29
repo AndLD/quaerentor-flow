@@ -1,6 +1,6 @@
 'use client'
 
-import type { Bot, UserTelegramBot } from '@quaerentor/contracts'
+import type { Bot, BotReaders, UserTelegramBot } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useCallback, useState } from 'react'
 import { AddChannel } from '@/components/bots/channels/add-channel'
@@ -15,13 +15,19 @@ import { useRouter } from '@/i18n/navigation'
 export function Channels({
   bot: read,
   manager = false,
-  used = []
+  used = [],
+  readers = null,
+  keyMissing = false
 }: {
   bot: Bot
   /** A manager of the bot, who acts under the owner's name: the digest, which goes to the owner's own chat, is not theirs to show (task I-233). */
   manager?: boolean
   /** The owner's Telegram bots that the bot uses, which a manager may connect a channel with besides their own. */
   used?: readonly UserTelegramBot[]
+  /** The bot's readers, for its owner who holds `readers.manage`; none for everyone else, to whom the card is as it was before readers (task 27.4). */
+  readers?: BotReaders | null
+  /** The bot has no key to work on, which the readers' part says */
+  keyMissing?: boolean
 }): JSX.Element {
   const t = useTranslations('Bots.channels')
   const router = useRouter()
@@ -50,7 +56,7 @@ export function Channels({
         )}
         <AddChannel bot={bot} onAdded={changed} />
       </SettingsCard>
-      {!manager && <DigestCard bot={bot} onChanged={changed} />}
+      {!manager && <DigestCard bot={bot} onChanged={changed} readers={readers} keyMissing={keyMissing} />}
       <ConnectChannelCard bot={bot} onChanged={changed} used={used} />
     </>
   )

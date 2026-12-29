@@ -1625,7 +1625,8 @@
       "languageNotesHint": "One rule a line, for the check of the language of the posts.",
       "serviceTexts": "Some texts of the templates are still the ones we gave. Put them into {language, select, uk {Ukrainian} ru {Russian} fr {French} de {German} pl {Polish} other {English}} too?",
       "serviceTextsChange": "Change them",
-      "serviceTextsKeep": "Keep them as they are"
+      "serviceTextsKeep": "Keep them as they are",
+      "readersLanguage": "{count, plural, one {# reader of this bot speaks} other {# readers of this bot speak}} another language than the posts in {language}. Nothing is translated: the posts stay in {language}. You can go on."
     },
     "schedule": {
       "times": "Runs",
@@ -1811,6 +1812,32 @@
         "yes": "Yes, switch it",
         "no": "Keep it live",
         "working": "Switching…"
+      },
+      "readers": {
+        "title": "Readers",
+        "lead": "People without an account who get this bot’s posts in their own private chat with the service’s Telegram bot, once they press Start from an invitation link. Your own chat is one entry of the list and may be off while the readers get the posts.",
+        "entries": "Who gets the posts",
+        "ownChat": "Your private chat",
+        "none": "No reader yet. Copy an invitation link for this bot and send it, or add a person who came by another link.",
+        "takeOut": "Take out",
+        "takeOutFor": "Take {name} out of this bot",
+        "removedNote": "An admin removed this person: nothing is sent to them.",
+        "addLead": "Add a person who came by an invitation and gets posts. A person who has not pressed Start from a link cannot be added: copy a link for this bot and send it.",
+        "add": "Add a reader",
+        "closeAdd": "Close",
+        "noneToAdd": "No one to add: everyone who gets posts is on this bot already, or no one matches.",
+        "candidates": "People who can be added",
+        "addFor": "Add {name} to this bot",
+        "copyLink": "Copy an invitation link",
+        "closeLink": "Close",
+        "linkLead": "A link for this bot: its posts come to the person at once after Start. Where the bot has a link in this language already, it is shown again and no new one is made.",
+        "noKey": "Nothing goes to readers for now: this bot has no key to work on.",
+        "noKeyLink": "Add a key",
+        "noDigest": "This bot has readers but no digest to send their posts through, so they get nothing.",
+        "giveDigest": "Send posts to readers",
+        "working": "Working…",
+        "more": "Only the newest {count} readers are listed.",
+        "allReaders": "All readers are on the page of readers in the admin area."
       }
     },
     "runs": "Runs and posts",
@@ -5133,7 +5160,9 @@
       "fr": "French",
       "de": "German",
       "pl": "Polish"
-    }
+    },
+    "workingTitle": "A working link",
+    "workingLine": "A link of this bot in {language} was made before, so it is shown again and no new one is made."
   },
   "Invite": {
     "bot": "“{name}” will send you its posts in Telegram.",

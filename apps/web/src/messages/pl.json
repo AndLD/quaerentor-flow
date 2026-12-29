@@ -1625,7 +1625,8 @@
       "languageNotesHint": "Jedna zasada w wierszu, do kontroli języka postów.",
       "serviceTexts": "Niektóre teksty szablonów są nadal tymi, które daliśmy. Przełożyć je też na {language, select, uk {język ukraiński} ru {język rosyjski} fr {język francuski} de {język niemiecki} pl {język polski} other {język angielski}}?",
       "serviceTextsChange": "Zmień je",
-      "serviceTextsKeep": "Zostaw bez zmian"
+      "serviceTextsKeep": "Zostaw bez zmian",
+      "readersLanguage": "{count, plural, one {# czytelnik tego bota mówi} few {# czytelników tego bota mówi} many {# czytelników tego bota mówi} other {# czytelnika tego bota mówi}} w innym języku niż wpisy ({language}). Nic nie jest tłumaczone: wpisy zostają w języku „{language}”. Możesz kontynuować."
     },
     "schedule": {
       "times": "Uruchomienia",
@@ -1811,6 +1812,32 @@
         "yes": "Tak, przełącz",
         "no": "Zostaw aktywny",
         "working": "Przełączanie…"
+      },
+      "readers": {
+        "title": "Czytelnicy",
+        "lead": "Osoby bez konta, które dostają wpisy tego bota na swoim prywatnym czacie z botem usługi w Telegramie, gdy naciskają Start z linku z zaproszeniem. Twój własny czat to jeden wpis listy i może być wyłączony, gdy czytelnicy dostają wpisy.",
+        "entries": "Kto dostaje wpisy",
+        "ownChat": "Twój prywatny czat",
+        "none": "Nie ma jeszcze czytelników. Skopiuj link z zaproszeniem dla tego bota i wyślij go albo dodaj osobę, która przyszła innym linkiem.",
+        "takeOut": "Usuń",
+        "takeOutFor": "Usuń {name} z tego bota",
+        "removedNote": "Admin usunął tę osobę: nic do niej nie jest wysyłane.",
+        "addLead": "Dodaj osobę, która przyszła z zaproszenia i dostaje wpisy. Osoby, która nie nacisnęła Start z linku, nie można dodać: skopiuj link dla tego bota i wyślij go.",
+        "add": "Dodaj czytelnika",
+        "closeAdd": "Zamknij",
+        "noneToAdd": "Nie ma kogo dodać: wszyscy, którzy dostają wpisy, są już przy tym bocie, albo nic nie pasuje.",
+        "candidates": "Osoby, które można dodać",
+        "addFor": "Dodaj {name} do tego bota",
+        "copyLink": "Skopiuj link z zaproszeniem",
+        "closeLink": "Zamknij",
+        "linkLead": "Link dla tego bota: jego wpisy trafiają do osoby od razu po Start. Jeśli bot ma już link w tym języku, jest pokazywany ponownie i nie powstaje nowy.",
+        "noKey": "Do czytelników na razie nic nie idzie: ten bot nie ma klucza, żeby pracować.",
+        "noKeyLink": "Dodaj klucz",
+        "noDigest": "Ten bot ma czytelników, ale nie ma podsumowania, którym można by im wysyłać wpisy, więc nic nie dostają.",
+        "giveDigest": "Wysyłaj wpisy czytelnikom",
+        "working": "Trwa…",
+        "more": "Pokazano tylko {count} najnowszych czytelników.",
+        "allReaders": "Wszystkich czytelników widać na stronie czytelników w panelu admina."
       }
     },
     "items": {
@@ -5133,7 +5160,9 @@
       "fr": "francuski",
       "de": "niemiecki",
       "pl": "polski"
-    }
+    },
+    "workingTitle": "Działający link",
+    "workingLine": "Link tego bota w języku „{language}” był już zrobiony, więc jest pokazywany ponownie i nie powstaje nowy."
   },
   "Invite": {
     "bot": "„{name}” będzie wysyłać Ci swoje wpisy w Telegramie.",

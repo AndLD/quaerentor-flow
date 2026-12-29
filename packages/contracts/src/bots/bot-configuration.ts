@@ -286,6 +286,13 @@ export const noneLive = (destinations: readonly Destination[]): boolean =>
   destinations.length > 0 && liveDestinations(destinations).length === 0
 
 /**
+ * Whether a bot has a digest whose owner's own chat is off (task 27.2): the bot's readers may still get its posts through it, so such a bot with readers is
+ * not one that works for nobody, and a run starts and its next run is shown (task 27.4).
+ */
+export const hasOffDigest = (destinations: readonly Pick<Destination, 'network' | 'mode'>[]): boolean =>
+  destinations.some(({ network, mode }) => network === NETWORK.Digest && mode === DESTINATION_MODE.Off)
+
+/**
  * The settings of a bot that the bots library keeps in a snapshot (I-199, widened by I-193), field by field and nothing else: a field added to the
  * configuration later is not in a snapshot, and so not public, until someone puts it among the shown or the hidden of `PUBLIC_FIELDS`, and the test of the
  * fields fails until then. The destinations are not in it (their channels, their tokens, their modes), only the network and the template of each, in

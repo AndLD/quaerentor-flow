@@ -40,7 +40,7 @@ import { Audited, type AuditedCall, type AuditedTarget, HeldPermissions, Require
 import { CurrentUser, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { READER_ADMIN, type ReaderAdmin } from '../application/reader-admin.js'
-import { DIRECTORY_OUTCOME, type DirectoryOutcome, type DirectoryPerson } from '../application/reader-directory.js'
+import { DIRECTORY_OUTCOME, type DirectoryOutcome } from '../application/reader-directory.js'
 import {
   type InvitationLink,
   LINK_REFUSAL,
@@ -48,6 +48,7 @@ import {
   type ReaderLinks,
   type ShownLink
 } from '../application/reader-links.js'
+import { readerOf } from './reader-answers.js'
 
 const uuid = z.uuid()
 
@@ -63,21 +64,6 @@ function telegramIdOf(value: string): string {
 }
 
 const iso = (date: Date): string => date.toISOString()
-
-const readerOf = (person: DirectoryPerson): AdminReader => ({
-  telegramId: person.telegramId,
-  nickname: person.nickname ?? null,
-  name: person.name,
-  language: person.language,
-  languageOfAccount: person.languageOfAccount,
-  state: person.state,
-  wantsBack: person.wantsBack,
-  stoppedWhileRemoved: person.stoppedWhileRemoved,
-  since: iso(person.since),
-  stateAt: person.stateAt === undefined ? null : iso(person.stateAt),
-  bots: person.bots.map(({ id, name, language }) => ({ id, name, language: language ?? null })),
-  account: person.account === undefined ? null : { id: person.account.id, email: person.account.email ?? null }
-})
 
 const linkOf = (link: InvitationLink, emails: boolean): ReaderLink => ({
   id: link.id,

@@ -14,6 +14,8 @@ import { Global, Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js'
 import { type BotConfiguration, runsQueue } from '@quaerentor/contracts'
+import type { ReaderFeed } from '@quaerentor/kernel'
+import type { StoredBot } from '../../src/bots/application/stored-bot.js'
 import {
   createFileStorage,
   createIdentity,
@@ -286,11 +288,11 @@ describe('the bots renamed, copied and listed with their next run', () => {
     const created = await bots.create(ANN, { name: 'News', configuration: ownerConfiguration })
     if (!created.ok) throw new Error('The bot was refused')
 
-    expect(bots.nextRunOf(created.value)).toEqual(NEXT_RUN)
+    expect(await bots.nextRunOf(created.value)).toEqual(NEXT_RUN)
     expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, nextRunAt: NEXT_RUN }])
     const paused = await bots.pause(ANN, BOT_ID)
     if (!paused.ok) throw new Error('The bot was not found')
-    expect(bots.nextRunOf(paused.value)).toBeNull()
+    expect(await bots.nextRunOf(paused.value)).toBeNull()
     expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'paused', nextRunAt: null }])
   })
 
@@ -303,8 +305,62 @@ describe('the bots renamed, copied and listed with their next run', () => {
     const created = await bots.create(ANN, { name: 'News', configuration: { ...ownerConfiguration, destinations } })
     if (!created.ok) throw new Error('The bot was refused')
 
-    expect(bots.nextRunOf(created.value)).toBeNull()
+    expect(await bots.nextRunOf(created.value)).toBeNull()
     expect(await bots.list(ANN)).toMatchObject([{ id: BOT_ID, state: 'active', nextRunAt: null }])
+  })
+
+  it('show the next run of a bot whose own chat is off while its readers get the posts, by the rule that starts a run (task 27.4)', async () => {
+    const [channel] = ownerConfiguration.destinations
+    if (channel === undefined) throw new Error('The owner configuration has a channel')
+    const digestOff = {
+      ...channel,
+      id: 'digest',
+      network: 'telegram-digest' as const,
+      channel: 'digest',
+      mode: 'off' as const
+    }
+    const only = { ...ownerConfiguration, destinations: [digestOff] }
+    // The feed answers for a bot by its owner: the rule of the permission and the readers is the feed's, asked as a run asks it
+    const asked: string[] = []
+    const feed = (readers: string[]): ReaderFeed => ({
+      audienceOf: (botId, ownerId) => {
+        asked.push(`${botId} ${ownerId}`)
+        return Promise.resolve({ readers })
+      }
+    })
+    const make = async (readers: ReaderFeed, configuration: BotConfiguration = only): Promise<[Bots, StoredBot]> => {
+      const bots = new Bots(
+        new MemoryBots(),
+        new BotSchedules(new InMemoryJobQueue()),
+        { now: () => at },
+        () => BOT_ID,
+        largeLimits(),
+        undefined,
+        readers
+      )
+      const created = await bots.create(ANN, { name: 'News', configuration })
+      if (!created.ok) throw new Error('The bot was refused')
+      return [bots, created.value]
+    }
+
+    const [withReaders, readersBot] = await make(feed(['7000000001']))
+    expect(await withReaders.nextRunOf(readersBot)).toEqual(NEXT_RUN)
+    // A guest is shown none, so that a next run that came and went with the readers would not tell them there are some
+    expect(await withReaders.nextRunOf(readersBot, false)).toBeNull()
+    expect(await withReaders.list(ANN)).toMatchObject([{ id: BOT_ID, nextRunAt: NEXT_RUN }])
+    expect(asked).toContain(`${BOT_ID} ${ANN.id}`)
+    // No reader to write to, or the rule says no: the audience is empty and the bot does not run
+    const [alone, aloneBot] = await make(feed([]))
+    expect(await alone.nextRunOf(aloneBot)).toBeNull()
+    expect(await alone.list(ANN)).toMatchObject([{ id: BOT_ID, nextRunAt: null }])
+    // A digest in test mode feeds no reader, and a bot with a live channel runs as it did; neither asks the feed
+    asked.length = 0
+    const testing = { ...only, destinations: [{ ...digestOff, mode: 'test' as const }] }
+    const [tested, testedBot] = await make(feed(['7000000001']), testing)
+    expect(await tested.nextRunOf(testedBot)).toBeNull()
+    const [live, liveBot] = await make(feed([]), ownerConfiguration)
+    expect(await live.nextRunOf(liveBot)).toEqual(NEXT_RUN)
+    expect(asked).toEqual([])
   })
 
   it('list a bot whose settings this version cannot read with no next run, marked, beside the others (I-179)', async () => {

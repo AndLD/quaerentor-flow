@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  type BotReaderLink,
   type MakeReaderLink,
   makeReaderLinkSchema,
   type ReaderBot,
@@ -30,6 +31,7 @@ export function ReaderLinkForm({
   adminLanguage,
   fixedBotId,
   initialLanguage,
+  workingLinks,
   onMade
 }: {
   bots: readonly ReaderBot[]
@@ -39,6 +41,11 @@ export function ReaderLinkForm({
   fixedBotId?: string
   /** The language to begin with where no bot gives one, such as that of the person the link is for */
   initialLanguage?: ReaderLanguageCode
+  /**
+   * The links already made for the bot that are not cancelled (a bot's page of channels, 27.4): where one is in the chosen language, it is shown again and
+   * none is made, so that a bot has one link for each language and not one for each press.
+   */
+  workingLinks?: readonly BotReaderLink[]
   onMade?: (link: ShownReaderLink) => void
 }): JSX.Element {
   const t = useTranslations('AdminReaders')
@@ -49,11 +56,15 @@ export function ReaderLinkForm({
     (fixedBotId !== undefined ? languageOf(fixedBotId) : null) ?? initialLanguage ?? adminLanguage
   )
   const [made, setMade] = useState<ShownReaderLink | null>(null)
+  // A link of the bot that was made before, shown again by its id
+  const [again, setAgain] = useState<string | null>(null)
+  const [known, setKnown] = useState<readonly BotReaderLink[]>(workingLinks ?? [])
   const form = useApiForm({
     schema: makeReaderLinkSchema,
     send: (body: MakeReaderLink) => api.POST('/admin/readers/links', { body }),
     onSuccess: (_body, link) => {
       setMade(link)
+      setKnown((links) => [...links, { id: link.id, language: link.language }])
       onMade?.(link)
     }
   })
@@ -62,6 +73,7 @@ export function ReaderLinkForm({
   const choose = (id: string): void => {
     setBotId(id)
     setMade(null)
+    setAgain(null)
     // The language begins as the bot's, and is shown before the link is made
     const own = id === SERVICE ? null : languageOf(id)
     setLanguage(own ?? (id === SERVICE ? (initialLanguage ?? adminLanguage) : language))
@@ -74,6 +86,12 @@ export function ReaderLinkForm({
         onSubmit={(event) => {
           event.preventDefault()
           setMade(null)
+          setAgain(null)
+          const same = workingLinks === undefined ? undefined : known.find((link) => link.language === language)
+          if (same !== undefined) {
+            setAgain(same.id)
+            return
+          }
           void form.run({ ...(botId !== SERVICE && { botId }), language })
         }}
       >
@@ -107,6 +125,7 @@ export function ReaderLinkForm({
           onChange={(event) => {
             setLanguage(event.target.value as ReaderLanguageCode)
             setMade(null)
+            setAgain(null)
           }}
         >
           {OFFERED_LANGUAGES.map((code) => (
@@ -131,6 +150,13 @@ export function ReaderLinkForm({
         <section aria-label={t('madeTitle')} className="grid gap-3 rounded-lg border p-4">
           <h3 className="font-medium">{t('madeTitle')}</h3>
           <ReaderLinkCopy link={made} />
+        </section>
+      )}
+      {again !== null && (
+        <section aria-label={t('workingTitle')} className="grid gap-3 rounded-lg border p-4">
+          <h3 className="font-medium">{t('workingTitle')}</h3>
+          <p className="text-sm text-muted-foreground">{t('workingLine', { language: name(language) })}</p>
+          <ReaderLinkCopy linkId={again} />
         </section>
       )}
     </div>
