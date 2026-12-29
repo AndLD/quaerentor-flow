@@ -4439,9 +4439,9 @@
     },
     "videos": {
       "title": "Einführungsvideo",
-      "lead": "Das Video der Startseite, für jede Sprache der Website. Ein Video kann mehrere Sprachen bedienen, und eine Sprache zeigt höchstens ein Video. Eine Sprache ohne Video zeigt das Bild.",
+      "lead": "Das Video der Startseite, für jede Sprache der Website. Das Video, das Sie einer Sprache geben, wird auf beiden Geräten gezeigt; für ein Telefon oder für einen Computer können Sie ein anderes wählen, dazu die Form des Players für jedes. Ein Video kann viele Sprachen und Geräte bedienen. Eine Sprache ohne Video zeigt das Bild.",
       "noStorage": "Der Dienst speichert derzeit keine Dateien, daher kann kein Video hochgeladen werden. Die Startseite zeigt ihr Bild.",
-      "empty": "Noch kein Video. Die Startseite zeigt in jeder Sprache ihr Bild.",
+      "empty": "Noch kein Video. Die Startseite zeigt in allen Sprachen ihr Bild.",
       "listLabel": "Die Videos",
       "addTitle": "Ein Video hinzufügen",
       "file": "Videodatei (MP4 oder WebM, bis zu 100 MB)",
@@ -4456,7 +4456,7 @@
       "detailsShaped": "{name}: {seconds} s, {megabytes} MB, {width}×{height} px",
       "players": {
         "title": "Player",
-        "lead": "Die Form des Players auf der Startseite. Das Video ist darin immer ganz zu sehen: Ein Video anderer Form hat schwarze Seiten oder Balken, wird aber nie beschnitten.",
+        "lead": "Die Form des Players auf der Startseite in dieser Sprache. Das Video ist darin immer ganz zu sehen: Ein Video anderer Form hat schwarze Seiten oder Balken, wird aber nie beschnitten.",
         "computer": "Auf Computer und Tablet",
         "phone": "Auf dem Smartphone",
         "shape": {
@@ -4478,12 +4478,7 @@
       "uploading": "Wird hochgeladen … {percent} %",
       "stop": "Stopp",
       "stopped": "Der Upload wurde gestoppt. Es wurde nichts hinzugefügt.",
-      "added": "Das Video ist hinzugefügt. Setzen Sie ein Häkchen bei den Sprachen, die es zeigen, und speichern Sie.",
-      "shownIn": "In diesen Sprachen angezeigt",
-      "showsThis": "zeigt dieses Video",
-      "showsOther": "zeigt „{name}“",
-      "showsPicture": "zeigt das Bild",
-      "takes": "Beim Speichern übernimmt {language} es von „{name}“.",
+      "added": "Das Video ist hinzugefügt. Wählen Sie unten, welche Sprachen es zeigen.",
       "subtitles": "Untertitel für {language} (WebVTT, optional)",
       "subtitlesSet": "Die Untertitel für {language} sind festgelegt.",
       "removeSubtitles": "Die Untertitel für {language} entfernen",
@@ -4494,10 +4489,40 @@
       "working": "Wird gespeichert …",
       "saved": "Gespeichert. Die Startseite zeigt es innerhalb einer Minute, und sofort das, was Sie gespeichert haben.",
       "delete": "Löschen",
-      "confirm": "„{name}“ wird in {languages} angezeigt. Löschen? Diese Sprachen zeigen dann wieder das Bild.",
+      "confirm": "„{name}“ ist in Gebrauch. Löschen?",
       "confirmYes": "Das Video löschen",
       "confirmNo": "Behalten",
-      "deleted": "Das Video ist gelöscht."
+      "deleted": "Das Video ist gelöscht.",
+      "standsNone": "In keiner Sprache angezeigt.",
+      "standsShared": "Auf beiden Geräten in: {languages}.",
+      "standsComputer": "Nur auf Computer und Tablet in: {languages}.",
+      "standsPhone": "Nur auf dem Telefon in: {languages}.",
+      "confirmShared": "{languages}: zeigen dann wieder das Bild.",
+      "confirmComputer": "{languages}: der Computer kehrt zum gemeinsamen Video zurück.",
+      "confirmPhone": "{languages}: das Telefon kehrt zum gemeinsamen Video zurück.",
+      "where": {
+        "title": "Was jede Sprache zeigt",
+        "lead": "Geben Sie einer Sprache ein Video: Es wird auf beiden Geräten gezeigt. Dann können Sie ein anderes Video für ein Telefon oder für einen Computer wählen, dazu die Form des Players für jedes. Eine Sprache ohne Video zeigt das Bild.",
+        "shared": "Video auf beiden Geräten",
+        "picture": "Das Bild (kein Video)",
+        "onBoth": "Auf beiden Geräten",
+        "ownLabel": {
+          "computer": "Video für Computer und Tablet",
+          "phone": "Video für das Telefon"
+        },
+        "another": {
+          "computer": "Ein anderes Video für den Computer",
+          "phone": "Ein anderes Video für das Telefon"
+        },
+        "sharedBack": {
+          "computer": "Zum gemeinsamen Video auf dem Computer zurück",
+          "phone": "Zum gemeinsamen Video auf dem Telefon zurück"
+        },
+        "noOther": "Fügen Sie ein weiteres Video hinzu, um es für ein Gerät zu wählen.",
+        "save": "Speichern",
+        "working": "Wird gespeichert…",
+        "saved": "Gespeichert: {language}. Die Startseite zeigt es innerhalb einer Minute, für das Gespeicherte sofort."
+      }
     },
     "testimonials": {
       "title": "Stimmen von Nutzern",

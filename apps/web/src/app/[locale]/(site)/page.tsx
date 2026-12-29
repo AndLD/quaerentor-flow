@@ -52,7 +52,7 @@ export default async function LandingPage(): Promise<JSX.Element> {
       samplesHidden={words.samplesHidden}
       questions={questions}
       testimonials={testimonials}
-      introVideo={introVideoOf(words.introVideos, localeOf(locale))}
+      introVideo={introVideoOf(words.introVideos, words.introPlaces, localeOf(locale))}
     />
   )
 }

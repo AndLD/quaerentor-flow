@@ -3,12 +3,14 @@
 import { LONGEST_INTRO_VIDEOS, type AdminIntroVideos } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
+import { LOCALES } from '@/i18n/locales'
 import { IntroVideoAdd } from './intro-video-add'
 import { IntroVideoCard } from './intro-video-card'
+import { IntroVideoPlaces } from './intro-video-places'
 
 /**
- * The intro video of the landing page, for each language of the website (I-166): the list of videos, each with the languages that show it, and the
- * form that adds one. With no file storage configured the section says so and offers no upload. The list is what the API answered last, so that
+ * The intro video of the landing page, for each language of the website (I-166, I-235): the list of videos, the form that adds one, and what each
+ * language shows on each device. With no file storage configured the section says so and offers no upload. The list is what the API answered last, so that
  * a change made by another admin shows after the next save or load.
  */
 export function IntroVideosEditor({ initial }: { initial: AdminIntroVideos }): JSX.Element {
@@ -42,7 +44,7 @@ export function IntroVideosEditor({ initial }: { initial: AdminIntroVideos }): J
                 <IntroVideoCard
                   key={JSON.stringify(video)}
                   video={video}
-                  others={list.videos.filter(({ id }) => id !== video.id)}
+                  places={list.places}
                   revision={list.revision ?? 0}
                   justSaved={saved === video.id}
                   onChange={change}
@@ -51,6 +53,9 @@ export function IntroVideosEditor({ initial }: { initial: AdminIntroVideos }): J
             </ul>
           )}
           <IntroVideoAdd full={list.videos.length >= LONGEST_INTRO_VIDEOS} onAdded={change} />
+          {list.videos.length > 0 && (
+            <IntroVideoPlaces list={list} languages={LOCALES} saved={saved} onChange={change} />
+          )}
         </>
       )}
     </section>

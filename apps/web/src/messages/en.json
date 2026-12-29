@@ -4439,7 +4439,7 @@
     },
     "videos": {
       "title": "Intro video",
-      "lead": "The video of the landing page, for each language of the website. One video may serve several languages, and a language shows one video at most. A language with no video shows the picture.",
+      "lead": "The video of the landing page, for each language of the website. A video that you give a language is shown on both devices; you may choose another one for a phone or for a computer, and the shape of the player for each. One video may serve many languages and devices. A language with no video shows the picture.",
       "noStorage": "The service keeps no files now, so no video can be uploaded. The landing page shows its picture.",
       "empty": "No video yet. The landing page shows its picture in every language.",
       "listLabel": "The videos",
@@ -4456,7 +4456,7 @@
       "detailsShaped": "{name}: {seconds} s, {megabytes} MB, {width}×{height} px",
       "players": {
         "title": "Player",
-        "lead": "The shape of the player on the landing page. The video is always whole in it: a video of another shape has black sides or bands, never a cut.",
+        "lead": "The shape of the player on the landing page, in this language. The video is always whole in it: a video of another shape has black sides or bands, never a cut.",
         "computer": "On a computer and a tablet",
         "phone": "On a phone",
         "shape": {
@@ -4478,12 +4478,7 @@
       "uploading": "Uploading… {percent}%",
       "stop": "Stop",
       "stopped": "The upload was stopped. Nothing was added.",
-      "added": "The video is added. Tick the languages that show it and save.",
-      "shownIn": "Shown in these languages",
-      "showsThis": "shows this video",
-      "showsOther": "shows “{name}”",
-      "showsPicture": "shows the picture",
-      "takes": "Saving takes {language} from “{name}”.",
+      "added": "The video is added. Choose below which languages show it.",
       "subtitles": "Subtitles for {language} (WebVTT, optional)",
       "subtitlesSet": "Subtitles for {language} are set.",
       "removeSubtitles": "Remove the subtitles for {language}",
@@ -4494,10 +4489,40 @@
       "working": "Saving…",
       "saved": "Saved. The landing page shows it within a minute, and at once for what you saved.",
       "delete": "Delete",
-      "confirm": "“{name}” is shown in {languages}. Delete it? Those languages show the picture again.",
+      "confirm": "“{name}” is in use. Delete it?",
       "confirmYes": "Delete the video",
       "confirmNo": "Keep it",
-      "deleted": "The video is deleted."
+      "deleted": "The video is deleted.",
+      "standsNone": "Shown in no language.",
+      "standsShared": "On both devices in: {languages}.",
+      "standsComputer": "On a computer and a tablet only in: {languages}.",
+      "standsPhone": "On a phone only in: {languages}.",
+      "confirmShared": "{languages}: show the picture again.",
+      "confirmComputer": "{languages}: the computer goes back to the shared video.",
+      "confirmPhone": "{languages}: the phone goes back to the shared video.",
+      "where": {
+        "title": "What each language shows",
+        "lead": "Give a language a video: it is shown on both devices. Then you may choose another video for a phone or for a computer, and the shape of the player for each. A language with no video shows the picture.",
+        "shared": "Video on both devices",
+        "picture": "The picture (no video)",
+        "onBoth": "On both devices",
+        "ownLabel": {
+          "computer": "Video for a computer and a tablet",
+          "phone": "Video for a phone"
+        },
+        "another": {
+          "computer": "Another video for a computer",
+          "phone": "Another video for a phone"
+        },
+        "sharedBack": {
+          "computer": "Go back to the shared video on a computer",
+          "phone": "Go back to the shared video on a phone"
+        },
+        "noOther": "Add another video to choose one for a device.",
+        "save": "Save",
+        "working": "Saving…",
+        "saved": "Saved: {language}. The landing page shows it within a minute, and at once for what you saved."
+      }
     },
     "testimonials": {
       "title": "Testimonials",

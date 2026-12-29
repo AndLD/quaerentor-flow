@@ -1,11 +1,12 @@
 'use client'
 
 import {
+  INTRO_DEVICE,
   saveIntroVideoSchema,
-  SITE_LANGUAGES,
   siteVideoPathOf,
   type SiteLanguage,
   type AdminIntroVideos,
+  type IntroLanguagePlaces,
   type IntroVideo,
   type SiteVideoFileKind
 } from '@quaerentor/contracts'
@@ -14,9 +15,7 @@ import { type JSX, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
 import { SubmitButton } from '@/components/account/submit-button'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { createApiClient } from '@/lib/api/client'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
@@ -24,7 +23,6 @@ import { useApiForm } from '@/lib/forms/use-api-form'
 import { openVideo, posterOf, VIDEO_PROBLEM, VideoRefused, type VideoProblem } from '@/lib/site/intro-video-file'
 import { refreshSiteWords } from '@/lib/site/refresh-site-words'
 import { useObjectUrl } from './intro-video-add'
-import { IntroVideoPlayers, type PlayerChoice } from './intro-video-players'
 import { useVideoUpload } from './use-video-upload'
 
 type Subtitles = Partial<Record<SiteLanguage, string>>
@@ -44,20 +42,34 @@ function isWebVtt(file: File): Promise<boolean> {
   })
 }
 
+/** The languages that a video is shown in, on both devices and on each device by itself (I-235). */
+export function standsOf(
+  video: IntroVideo,
+  places: readonly IntroLanguagePlaces[]
+): Record<'shared' | 'computer' | 'phone', SiteLanguage[]> {
+  const own = (device: 'computer' | 'phone'): SiteLanguage[] =>
+    places.filter((each) => each[device].video === video.id).map(({ language }) => language)
+  return {
+    shared: places.filter(({ language }) => video.languages.includes(language)).map(({ language }) => language),
+    [INTRO_DEVICE.Computer]: own(INTRO_DEVICE.Computer),
+    [INTRO_DEVICE.Phone]: own(INTRO_DEVICE.Phone)
+  }
+}
+
 /**
- * A video of the list (I-166): its name, the languages that show it, its subtitles, its poster and its file. A language shows one video at most, so
- * ticking one that another video shows takes it from that video, and the card says so before the save.
+ * A video of the list (I-166): its name, its subtitles, its poster and its file, and where it stands (I-235): the languages that show it on both devices
+ * and those that show it on a computer or on a phone alone. Which language shows which video is chosen below, for each language.
  */
 export function IntroVideoCard({
   video,
-  others,
+  places,
   revision,
   justSaved,
   onChange
 }: {
   video: IntroVideo
-  /** The other videos of the list as they are kept, to tell which language each shows now. */
-  others: readonly IntroVideo[]
+  /** What each language shows, to tell where the video stands. */
+  places: readonly IntroLanguagePlaces[]
   /** The revision of the list that this page has: a save names it, and is refused when another admin saved first. */
   revision: number
   /** This card was saved just now: it is a new card, since what it shows is what the API kept, and says so. */
@@ -69,11 +81,9 @@ export function IntroVideoCard({
   const [api] = useState(() => createApiClient())
   const upload = useVideoUpload()
   const [name, setName] = useState(video.name)
-  const [languages, setLanguages] = useState<readonly SiteLanguage[]>(video.languages)
   const [subtitles, setSubtitles] = useState<Subtitles>(video.subtitles)
   const [poster, setPoster] = useState(video.poster)
   const [posterBlob, setPosterBlob] = useState<Blob | null>(null)
-  const [players, setPlayers] = useState<PlayerChoice>({ computer: video.computerPlayer, phone: video.phonePlayer })
   const [file, setFile] = useState({ key: video.video, seconds: video.seconds, shape: video.shape })
   const [problem, setProblem] = useState<string | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
@@ -82,12 +92,9 @@ export function IntroVideoCard({
   const [busy, setBusy] = useState(false)
   const preview = useObjectUrl(posterBlob)
 
-  const shownNow = (language: SiteLanguage): IntroVideo | null =>
-    [video, ...others].find(({ languages: shown }) => shown.includes(language)) ?? null
-  const takes = languages.flatMap((language) => {
-    const holder = others.find(({ languages: shown }) => shown.includes(language))
-    return holder === undefined || video.languages.includes(language) ? [] : [{ language, name: holder.name }]
-  })
+  const stands = standsOf(video, places)
+  const names = (languages: readonly SiteLanguage[]): string => languages.map((each) => LOCALE_NAMES[each]).join(', ')
+  const shown = stands.shared.length + stands.computer.length + stands.phone.length > 0
 
   const edited = (): void => {
     setSaved(false)
@@ -192,12 +199,8 @@ export function IntroVideoCard({
     video: file.key,
     seconds: file.seconds,
     shape: file.shape,
-    computerPlayer: players.computer,
-    phonePlayer: players.phone,
     poster,
     subtitles: Object.fromEntries(Object.entries(subtitles)),
-    // The languages that are stored stay in the video whether or not the editor offers them: a save never takes one away that it did not show
-    languages: SITE_LANGUAGES.filter((language) => languages.includes(language)),
     revision
   }
   return (
@@ -245,51 +248,12 @@ export function IntroVideoCard({
           </div>
         </div>
 
-        <IntroVideoPlayers
-          idPrefix={`video-${video.id}`}
-          shape={file.shape}
-          poster={preview ?? siteVideoPathOf(poster)}
-          choice={players}
-          disabled={busy}
-          onChange={(next) => {
-            edited()
-            setPlayers(next)
-          }}
-        />
-
-        <fieldset className="grid min-w-0 gap-2">
-          <legend className="text-sm font-medium">{t('shownIn')}</legend>
-          {LOCALES.map((language) => {
-            const now = shownNow(language)
-            return (
-              <div key={language} className="flex flex-wrap items-center gap-2">
-                <Checkbox
-                  id={`video-${video.id}-${language}`}
-                  checked={languages.includes(language)}
-                  onCheckedChange={(checked) => {
-                    edited()
-                    setLanguages(
-                      checked === true ? [...languages, language] : languages.filter((each) => each !== language)
-                    )
-                  }}
-                />
-                <Label htmlFor={`video-${video.id}-${language}`}>{LOCALE_NAMES[language]}</Label>
-                <span className="text-sm text-muted-foreground">
-                  {now === null
-                    ? t('showsPicture')
-                    : now.id === video.id
-                      ? t('showsThis')
-                      : t('showsOther', { name: now.name })}
-                </span>
-              </div>
-            )
-          })}
-          {takes.map(({ language, name: holder }) => (
-            <p key={language} role="status" className="text-sm">
-              {t('takes', { language: LOCALE_NAMES[language], name: holder })}
-            </p>
-          ))}
-        </fieldset>
+        <div className="grid gap-1 text-sm" data-testid="intro-video-stands">
+          {!shown && <p className="text-muted-foreground">{t('standsNone')}</p>}
+          {stands.shared.length > 0 && <p>{t('standsShared', { languages: names(stands.shared) })}</p>}
+          {stands.computer.length > 0 && <p>{t('standsComputer', { languages: names(stands.computer) })}</p>}
+          {stands.phone.length > 0 && <p>{t('standsPhone', { languages: names(stands.phone) })}</p>}
+        </div>
 
         <fieldset className="grid min-w-0 gap-2">
           {LOCALES.map((language) => (
@@ -388,12 +352,10 @@ export function IntroVideoCard({
             aria-label={t('delete')}
             className="grid gap-2 rounded-md border border-destructive p-3"
           >
-            <p>
-              {t('confirm', {
-                name: video.name,
-                languages: video.languages.map((language) => LOCALE_NAMES[language]).join(', ')
-              })}
-            </p>
+            <p>{t('confirm', { name: video.name })}</p>
+            {stands.shared.length > 0 && <p>{t('confirmShared', { languages: names(stands.shared) })}</p>}
+            {stands.computer.length > 0 && <p>{t('confirmComputer', { languages: names(stands.computer) })}</p>}
+            {stands.phone.length > 0 && <p>{t('confirmPhone', { languages: names(stands.phone) })}</p>}
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="destructive" disabled={busy} onClick={() => void remove()}>
                 {t('confirmYes')}
@@ -417,7 +379,7 @@ export function IntroVideoCard({
               variant="outline"
               disabled={busy}
               onClick={() => {
-                if (video.languages.length > 0) setConfirming(true)
+                if (shown) setConfirming(true)
                 else void remove()
               }}
             >

@@ -18,7 +18,8 @@ export const NO_WORDS: SiteWords = {
   questions: null,
   testimonials: null,
   samplesHidden: [],
-  introVideos: []
+  introVideos: [],
+  introPlaces: []
 }
 
 /**

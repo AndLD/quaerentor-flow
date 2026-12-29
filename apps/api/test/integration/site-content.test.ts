@@ -110,7 +110,8 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
       questions: null,
       testimonials: null,
       samplesHidden: [],
-      introVideos: []
+      introVideos: [],
+      introPlaces: []
     })
     const content = siteContentSchema.parse((await call(EDITOR, 'GET', '/admin/site-content')).body)
     expect(content.changes).toEqual({
@@ -192,7 +193,8 @@ describe("the API's words of the website that admins edit (task 14.10)", () => {
       questions: null,
       testimonials: null,
       samplesHidden: [],
-      introVideos: []
+      introVideos: [],
+      introPlaces: []
     })
     expect(open.headers.get('vary')).toBe('Cookie')
     expect(siteWordsSchema.parse((await words(null, 'landing')).body).texts).toEqual({})

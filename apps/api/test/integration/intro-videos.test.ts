@@ -131,29 +131,32 @@ describe('the intro videos of the landing page (I-166)', () => {
     video: await keyOf('video', MP4, 'video/mp4'),
     seconds: 12,
     shape: { width: 1080, height: 1920 },
-    computerPlayer: null,
-    phonePlayer: null,
     poster: await keyOf('poster', JPEG, 'image/jpeg'),
     subtitles
   })
 
-  /** What a save sends of a video that the list holds: its own fields, and the languages. */
+  /** What a save sends of a video that the list holds: its own fields. */
   const updateOf = (
-    { name, video, seconds, shape, computerPlayer, phonePlayer, poster, subtitles }: IntroVideo,
-    languages: string[],
+    { name, video, seconds, shape, poster, subtitles }: IntroVideo,
     revision: number | null
-  ): Record<string, unknown> => ({
-    name,
-    video,
-    seconds,
-    shape,
-    computerPlayer,
-    phonePlayer,
-    poster,
-    subtitles,
-    languages,
-    revision
-  })
+  ): Record<string, unknown> => ({ name, video, seconds, shape, poster, subtitles, revision })
+
+  const NONE = { video: null, player: null }
+
+  /** Sets what a language shows: its shared video, and the place of each device. */
+  const shows = async (
+    language: string,
+    shared: string | null,
+    computer: object = NONE,
+    phone: object = NONE,
+    revision?: number | null
+  ): Promise<{ status: number; body: unknown }> =>
+    call(EDITOR, 'PUT', `/admin/site-content/video-places/${language}`, {
+      shared,
+      computer,
+      phone,
+      revision: revision ?? (await revisionNow())
+    })
 
   const revisionNow = async (): Promise<number | null> => (await listed()).revision
 
@@ -167,10 +170,12 @@ describe('the intro videos of the landing page (I-166)', () => {
     return { id: adminIntroVideosSchema.parse(created.body).videos.at(-1)?.id as string, draft }
   }
 
-  const shown = async (): Promise<Record<string, string>> => {
-    const { introVideos } = siteWordsSchema.parse((await call(null, 'GET', '/site/texts/landing')).body)
-    return Object.fromEntries(introVideos.flatMap(({ languages, id }) => languages.map((language) => [language, id])))
-  }
+  const wordsNow = async (): Promise<ReturnType<typeof siteWordsSchema.parse>> =>
+    siteWordsSchema.parse((await call(null, 'GET', '/site/texts/landing')).body)
+
+  /** The video that each language shows on a computer. */
+  const shown = async (): Promise<Record<string, string>> =>
+    Object.fromEntries((await wordsNow()).introPlaces.map(({ language, computer }) => [language, computer.video]))
 
   beforeAll(async () => {
     const test = await createTestDatabase('api_intro_videos')
@@ -208,6 +213,8 @@ describe('the intro videos of the landing page (I-166)', () => {
     }
     expect(files.files.size).toBe(0)
     expect(await listed()).toMatchObject({ keeps: true, revision: null, change: null, videos: [] })
+    expect((await call(ANN, 'PUT', '/admin/site-content/video-places/uk', {})).status).toBe(403)
+    expect((await call(null, 'PUT', '/admin/site-content/video-places/uk', {})).status).toBe(401)
   })
 
   it('keeps an uploaded file only when its type, its first bytes and its length are right', async () => {
@@ -336,23 +343,15 @@ describe('the intro videos of the landing page (I-166)', () => {
     expect(await database.auditEntry.count({ where: { action: AUDIT_ACTION.SiteVideoFile } })).toBeGreaterThan(0)
   })
 
-  it('shows a video in the languages that are ticked, and moves a language from the video that had it', async () => {
+  it('shows a video in the languages that are given it on both devices, and moves a language from the video that had it', async () => {
     const first = (await listed()).videos[0] as IntroVideo
     const second = await added('Second')
 
-    await call(
-      EDITOR,
-      'PUT',
-      `/admin/site-content/videos/${first.id}`,
-      updateOf(first, ['uk', 'en'], await revisionNow())
-    )
+    expect((await shows('uk', first.id)).status).toBe(200)
+    expect((await shows('en', first.id)).status).toBe(200)
     expect(await shown()).toEqual({ uk: first.id, en: first.id })
 
-    const moved = await call(EDITOR, 'PUT', `/admin/site-content/videos/${second.id}`, {
-      ...second.draft,
-      languages: ['en'],
-      revision: await revisionNow()
-    })
+    const moved = await shows('en', second.id)
     expect(moved.status).toBe(200)
     expect(adminIntroVideosSchema.parse(moved.body).videos.map(({ languages }) => languages)).toEqual([['uk'], ['en']])
     expect(await shown()).toEqual({ uk: first.id, en: second.id })
@@ -361,6 +360,84 @@ describe('the intro videos of the landing page (I-166)', () => {
     const words = siteWordsSchema.parse(landing.body)
     expect(words.introVideos.find(({ id }) => id === first.id)?.subtitles).toEqual(first.subtitles)
     expect(landing.headers.get('cache-control')).toBe('no-store')
+  })
+
+  it('has another video for a phone or for a computer, and a player for each, and the way back to the shared one (I-235)', async () => {
+    const [first, second] = (await listed()).videos as [IntroVideo, IntroVideo]
+
+    const answer = await shows('uk', first.id, { video: null, player: 'tall' }, { video: second.id, player: 'square' })
+
+    expect(answer.status).toBe(200)
+    expect(adminIntroVideosSchema.parse(answer.body).places.find(({ language }) => language === 'uk')).toEqual({
+      language: 'uk',
+      computer: { video: null, player: 'tall' },
+      phone: { video: second.id, player: 'square' }
+    })
+    const words = await wordsNow()
+    expect(words.introPlaces.find(({ language }) => language === 'uk')).toEqual({
+      language: 'uk',
+      computer: { video: first.id, player: 'tall' },
+      phone: { video: second.id, player: 'square' }
+    })
+    expect(words.introVideos.map(({ id }) => id).sort()).toEqual([first.id, second.id].sort())
+
+    await shows('uk', first.id)
+
+    expect((await wordsNow()).introPlaces.find(({ language }) => language === 'uk')).toEqual({
+      language: 'uk',
+      computer: { video: first.id, player: null },
+      phone: { video: first.id, player: null }
+    })
+    const entries = await database.auditEntry.findMany({
+      where: { action: AUDIT_ACTION.SiteVideo, targetId: 'video-places:uk' },
+      select: { change: true },
+      orderBy: { at: 'desc' },
+      take: 2
+    })
+    expect(entries.map(({ change }) => change)).toEqual([
+      { shared: first.id, computer: NONE, phone: NONE },
+      {
+        shared: first.id,
+        computer: { video: null, player: 'tall' },
+        phone: { video: second.id, player: 'square' }
+      }
+    ])
+  })
+
+  it('keeps the list as the version before read it: its videos name the shared languages and the players of the first (I-235)', async () => {
+    const [first] = (await listed()).videos as [IntroVideo]
+    await shows('uk', first.id, { video: null, player: 'wide' }, { video: null, player: 'tall' })
+
+    const stored = (await database.siteDocument.findUniqueOrThrow({ where: { key: 'intro-videos' } })).document as {
+      videos: Record<string, unknown>[]
+    }
+
+    // No key that the strict list of the version before does not know
+    const known = [
+      'id',
+      'name',
+      'video',
+      'seconds',
+      'shape',
+      'computerPlayer',
+      'phonePlayer',
+      'poster',
+      'subtitles',
+      'languages',
+      'type',
+      'bytes'
+    ]
+    for (const video of stored.videos) expect(Object.keys(video).filter((key) => !known.includes(key))).toEqual([])
+    expect(stored.videos[0]).toMatchObject({ languages: ['uk'], computerPlayer: 'wide', phonePlayer: 'tall' })
+    expect(Object.keys(stored).sort()).toEqual(['revision', 'videos'])
+    expect(await database.siteDocument.findUniqueOrThrow({ where: { key: 'intro-video-places' } })).toMatchObject({
+      document: {
+        places: expect.arrayContaining([
+          { language: 'uk', computer: { video: null, player: 'wide' }, phone: { video: null, player: 'tall' } }
+        ]) as unknown[]
+      }
+    })
+    await shows('uk', first.id)
   })
 
   it('serves a video of the list by ranges, and the poster and the subtitles whole, to anyone', async () => {
@@ -451,24 +528,29 @@ describe('the intro videos of the landing page (I-166)', () => {
       EDITOR,
       'PUT',
       '/admin/site-content/videos/00000000-0000-4000-8000-0000000000ff',
-      updateOf(first, [], await revisionNow())
+      updateOf(first, await revisionNow())
     )
     expect(unknown.status).toBe(404)
     expect((await call(EDITOR, 'POST', '/admin/site-content/videos', { ...draft, name: ' ' })).status).toBe(400)
-    const twice = await call(
-      EDITOR,
-      'PUT',
-      `/admin/site-content/videos/${first.id}`,
-      updateOf(first, ['uk', 'uk'], await revisionNow())
-    )
-    expect(twice.status).toBe(400)
+    const gone = '00000000-0000-4000-8000-0000000000ff'
+    expect((await shows('uk', gone)).status).toBe(404)
+    expect((await shows('uk', first.id, { video: gone, player: null })).status).toBe(404)
+    // Refused before it is read: a language with no shared video has none of its own for a device, a player is one of three, a language is one of ours
+    expect((await shows('uk', null, { video: first.id, player: null })).status).toBe(400)
+    expect((await shows('uk', first.id, { video: null, player: 'round' })).status).toBe(400)
+    expect((await shows('uk', first.id, NONE, { video: 'not-an-id', player: null })).status).toBe(400)
+    expect((await shows('xx', first.id)).status).toBe(404)
+    expect((await call(EDITOR, 'PUT', '/admin/site-content/video-places/uk', { shared: first.id })).status).toBe(400)
     // A page made before another admin's save is told to reload, and changes nothing
-    const stale = await call(EDITOR, 'PUT', `/admin/site-content/videos/${first.id}`, updateOf(first, [], 0))
+    const stale = await call(EDITOR, 'PUT', `/admin/site-content/videos/${first.id}`, updateOf(first, 0))
     expect(stale.status).toBe(409)
     expect((stale.body as { code: string }).code).toBe(API_ERROR_CODE.VersionConflict)
+    const staleLanguage = await shows('uk', first.id, NONE, NONE, 0)
+    expect(staleLanguage.status).toBe(409)
+    expect((staleLanguage.body as { code: string }).code).toBe(API_ERROR_CODE.VersionConflict)
   })
 
-  it('does not lose a video when two admins add one at once, and ends at ten videos', async () => {
+  it('does not lose a video when two admins add one at once, and ends at 24 videos', async () => {
     const [one, other] = await Promise.all([draftOf('One'), draftOf('Other')])
 
     const answers = await Promise.all([
@@ -480,8 +562,8 @@ describe('the intro videos of the landing page (I-166)', () => {
     const names = (await listed()).videos.map(({ name }) => name)
     expect(names).toEqual(expect.arrayContaining(['One', 'Other']))
     expect(names).toHaveLength(4)
-    for (let each = 0; each < 6; each++) await added(`More ${String(each)}`)
-    const full = await call(EDITOR, 'POST', '/admin/site-content/videos', await draftOf('Eleventh'))
+    for (let each = 0; each < 20; each++) await added(`More ${String(each)}`)
+    const full = await call(EDITOR, 'POST', '/admin/site-content/videos', await draftOf('Twenty-fifth'))
     expect(full.status).toBe(422)
     expect((full.body as { code: string }).code).toBe(API_ERROR_CODE.TooManyVideos)
   })
@@ -545,85 +627,97 @@ describe('the intro videos of the landing page (I-166)', () => {
     })
 
     const words = siteWordsSchema.parse((await call(null, 'GET', '/site/texts/landing')).body)
-    expect(words.introVideos).toEqual([
-      expect.objectContaining({ languages: ['pl'], shape: { width: 1080, height: 1080 } })
-    ])
+    expect(words.introVideos).toEqual([expect.objectContaining({ shape: { width: 1080, height: 1080 } })])
+    expect(words.introPlaces.map(({ language }) => language)).toEqual(['pl'])
     expect((await listed()).videos[0]?.shape).toEqual({ width: 1080, height: 1080 })
     expect((await database.siteDocument.findUniqueOrThrow({ where: { key: 'intro-videos' } })).document).toEqual(
       document
     )
   })
 
-  it('keeps the player that an admin chose for a computer and for a phone, takes it back, and logs each change (I-230)', async () => {
-    const draft = await draftOf('Players')
-    const created = await call(EDITOR, 'POST', '/admin/site-content/videos', {
-      ...draft,
-      computerPlayer: 'tall',
-      phonePlayer: 'square'
-    })
-    expect(created.status).toBe(200)
-    const own = adminIntroVideosSchema.parse(created.body).videos.at(-1) as IntroVideo
-    expect(own).toMatchObject({ computerPlayer: 'tall', phonePlayer: 'square' })
-
-    const saved = await call(
-      EDITOR,
-      'PUT',
-      `/admin/site-content/videos/${own.id}`,
-      updateOf({ ...own, phonePlayer: null }, ['ru'], await revisionNow())
-    )
-    expect(saved.status).toBe(200)
-    expect(adminIntroVideosSchema.parse(saved.body).videos.find(({ id }) => id === own.id)).toMatchObject({
-      computerPlayer: 'tall',
-      phonePlayer: null
-    })
-    const words = siteWordsSchema.parse((await call(null, 'GET', '/site/texts/landing')).body)
-    expect(words.introVideos.find(({ id }) => id === own.id)).toMatchObject({
-      shape: { width: 1080, height: 1920 },
-      computerPlayer: 'tall',
-      phonePlayer: null
-    })
-    const entries = await database.auditEntry.findMany({
-      where: { action: AUDIT_ACTION.SiteVideo },
-      select: { targetId: true, change: true },
-      orderBy: { at: 'desc' },
-      take: 2
-    })
-    expect(entries.map(({ change }) => change)).toEqual([
-      expect.objectContaining({ computerPlayer: 'tall', phonePlayer: null }),
-      expect.objectContaining({ computerPlayer: 'tall', phonePlayer: 'square' })
-    ])
-  })
-
-  it('refuses a player that is none of the three shapes, and takes a video that sends none (I-230)', async () => {
-    const draft = await draftOf('Round')
-    const refused = async (fields: object): Promise<number> =>
-      (await call(EDITOR, 'POST', '/admin/site-content/videos', { ...draft, ...fields })).status
-
-    expect(await refused({ computerPlayer: 'round' })).toBe(400)
-    expect(await refused({ phonePlayer: '9:16' })).toBe(400)
-    expect(await refused({ phonePlayer: 3 })).toBe(400)
-    const without = await call(EDITOR, 'POST', '/admin/site-content/videos', draft)
-    expect(without.status).toBe(200)
-    expect(adminIntroVideosSchema.parse(without.body).videos.at(-1)).toMatchObject({
-      computerPlayer: null,
-      phonePlayer: null
-    })
-  })
-
-  it('reads a document that I-229 stored, with a shape and no player, as having none chosen (I-230)', async () => {
+  it('moves what I-229 and I-230 stored by itself: each language shows its video on both devices with the two players that it had, and the website looks the same (I-235)', async () => {
     const poster = 'site-videos/00000000-0000-4000-8000-0000000000f2.jpg'
     const video = 'site-videos/00000000-0000-4000-8000-0000000000f1.mp4'
+    const other = 'site-videos/00000000-0000-4000-8000-0000000000f4.mp4'
     files.files.set(poster, { bytes: jpegOf(1080, 1920), contentType: 'image/jpeg' })
     files.files.set(video, { bytes: MP4, contentType: 'video/mp4' })
+    files.files.set(other, { bytes: MP4, contentType: 'video/mp4' })
+    const stored = (id: string, key: string, languages: string[], players: object): object => ({
+      id,
+      name: 'Stored',
+      video: key,
+      seconds: 20,
+      shape: { width: 1080, height: 1920 },
+      poster,
+      subtitles: {},
+      languages,
+      type: 'video/mp4',
+      bytes: MP4.length,
+      ...players
+    })
     const document = {
       revision: 50,
       videos: [
+        stored('00000000-0000-4000-8000-0000000000f0', video, ['pl', 'de'], {
+          computerPlayer: 'tall',
+          phonePlayer: 'square'
+        }),
+        stored('00000000-0000-4000-8000-0000000000f3', other, ['fr'], {})
+      ]
+    }
+    await database.siteDocument.deleteMany({ where: { key: 'intro-video-places' } })
+    await database.siteDocument.upsert({
+      where: { key: 'intro-videos' },
+      create: { key: 'intro-videos', document, updatedAt: new Date() },
+      update: { document, updatedAt: new Date() }
+    })
+
+    const words = await wordsNow()
+    expect(words.introPlaces).toEqual([
+      {
+        language: 'fr',
+        computer: { video: '00000000-0000-4000-8000-0000000000f3', player: null },
+        phone: { video: '00000000-0000-4000-8000-0000000000f3', player: null }
+      },
+      {
+        language: 'de',
+        computer: { video: '00000000-0000-4000-8000-0000000000f0', player: 'tall' },
+        phone: { video: '00000000-0000-4000-8000-0000000000f0', player: 'square' }
+      },
+      {
+        language: 'pl',
+        computer: { video: '00000000-0000-4000-8000-0000000000f0', player: 'tall' },
+        phone: { video: '00000000-0000-4000-8000-0000000000f0', player: 'square' }
+      }
+    ])
+    expect(await database.siteDocument.findUnique({ where: { key: 'intro-video-places' } })).toBeNull()
+    expect((await database.siteDocument.findUniqueOrThrow({ where: { key: 'intro-videos' } })).document).toEqual(
+      document
+    )
+    expect((await listed()).places.find(({ language }) => language === 'pl')).toEqual({
+      language: 'pl',
+      computer: { video: null, player: 'tall' },
+      phone: { video: null, player: 'square' }
+    })
+
+    // The first save of anything keeps the places, and the page shows the same
+    await call(EDITOR, 'POST', '/admin/site-content/videos', await draftOf('After the move'))
+
+    expect(await database.siteDocument.findUnique({ where: { key: 'intro-video-places' } })).not.toBeNull()
+    expect((await wordsNow()).introPlaces).toEqual(words.introPlaces)
+  })
+
+  it('reads a video with no shape and no player, stored before I-229, as the website showed it (I-229, I-235)', async () => {
+    const poster = 'site-videos/00000000-0000-4000-8000-0000000000e5.jpg'
+    files.files.set(poster, { bytes: JPEG, contentType: 'image/jpeg' })
+    const document = {
+      revision: 60,
+      videos: [
         {
-          id: '00000000-0000-4000-8000-0000000000f0',
-          name: 'With a shape',
-          video,
+          id: '00000000-0000-4000-8000-0000000000e4',
+          name: 'Oldest',
+          video: 'site-videos/00000000-0000-4000-8000-0000000000e3.mp4',
           seconds: 20,
-          shape: { width: 1080, height: 1920 },
           poster,
           subtitles: {},
           languages: ['pl'],
@@ -632,25 +726,60 @@ describe('the intro videos of the landing page (I-166)', () => {
         }
       ]
     }
-    await database.siteDocument.upsert({
-      where: { key: 'intro-videos' },
-      create: { key: 'intro-videos', document, updatedAt: new Date() },
-      update: { document, updatedAt: new Date() }
-    })
+    await database.siteDocument.deleteMany({ where: { key: 'intro-video-places' } })
+    await database.siteDocument.update({ where: { key: 'intro-videos' }, data: { document } })
 
-    const words = siteWordsSchema.parse((await call(null, 'GET', '/site/texts/landing')).body)
-    expect(words.introVideos).toEqual([
-      expect.objectContaining({
-        languages: ['pl'],
-        shape: { width: 1080, height: 1920 },
-        computerPlayer: null,
-        phonePlayer: null
-      })
-    ])
-    expect((await listed()).videos[0]).toMatchObject({ computerPlayer: null, phonePlayer: null })
+    expect(await wordsNow()).toMatchObject({
+      introVideos: [{ id: '00000000-0000-4000-8000-0000000000e4', shape: null }],
+      introPlaces: [{ language: 'pl', computer: { player: null }, phone: { player: null } }]
+    })
     expect((await database.siteDocument.findUniqueOrThrow({ where: { key: 'intro-videos' } })).document).toEqual(
       document
     )
+  })
+
+  it('goes back to the shared video of a device whose own video is deleted, and shows the picture where the shared one is (I-235)', async () => {
+    await database.siteDocument.deleteMany({ where: { key: { in: ['intro-videos', 'intro-video-places'] } } })
+    const first = await added('Shared')
+    const second = await added('Own')
+    await shows('uk', first.id, NONE, { video: second.id, player: 'square' })
+    await shows('en', second.id)
+
+    const deleted = await call(EDITOR, 'DELETE', `/admin/site-content/videos/${second.id}`)
+
+    expect(deleted.status).toBe(200)
+    expect(adminIntroVideosSchema.parse(deleted.body).places.find(({ language }) => language === 'uk')).toEqual({
+      language: 'uk',
+      computer: NONE,
+      phone: { video: null, player: 'square' }
+    })
+    expect((await wordsNow()).introPlaces).toEqual([
+      {
+        language: 'uk',
+        computer: { video: first.id, player: null },
+        phone: { video: first.id, player: 'square' }
+      }
+    ])
+  })
+
+  it('does not lose the choice of one admin when two admins set two languages at once (I-235)', async () => {
+    const [first] = (await listed()).videos as [IntroVideo]
+    const revision = await revisionNow()
+
+    const answers = await Promise.all([
+      shows('de', first.id, { video: null, player: 'tall' }, NONE, revision),
+      shows('fr', first.id, NONE, { video: null, player: 'square' }, revision)
+    ])
+
+    expect(answers.map(({ status }) => status).sort()).toEqual([200, 409])
+    const places = (await listed()).places
+    const winner = answers[0].status === 200 ? 'de' : 'fr'
+    expect(places.find(({ language }) => language === winner)).not.toEqual({
+      language: winner,
+      computer: NONE,
+      phone: NONE
+    })
+    expect((await listed()).videos.find(({ id }) => id === first.id)?.languages).toContain(winner)
   })
 
   it('fails the upload with files_unavailable when the storage gives no answer', async () => {

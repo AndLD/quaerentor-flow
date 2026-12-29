@@ -1,4 +1,11 @@
-import type { AdminIntroVideos, IntroVideo } from '@quaerentor/contracts'
+import {
+  SITE_LANGUAGES,
+  type AdminIntroVideos,
+  type IntroLanguagePlaces,
+  type IntroPlace,
+  type IntroVideo,
+  type SiteLanguage
+} from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { IntroVideosEditor } from '../../src/components/admin/website/intro-videos-editor'
 import { UploadStopped, VIDEO_PROBLEM, VideoRefused } from '../../src/lib/site/intro-video-file'
@@ -43,7 +50,30 @@ const video = (changes: Partial<IntroVideo> = {}): IntroVideo => ({
   ...changes
 })
 
-const list = (...videos: IntroVideo[]): AdminIntroVideos => ({ keeps: true, revision: 3, change: null, videos })
+const NONE: IntroPlace = { video: null, player: null }
+
+/** The places of the six languages, none of them with a video of its own for a device unless the test says. */
+const placesOf = (
+  own: Partial<Record<SiteLanguage, { computer?: IntroPlace; phone?: IntroPlace }>> = {}
+): IntroLanguagePlaces[] =>
+  SITE_LANGUAGES.map((language) => ({
+    language,
+    computer: own[language]?.computer ?? NONE,
+    phone: own[language]?.phone ?? NONE
+  }))
+
+const list = (...videos: IntroVideo[]): AdminIntroVideos => ({
+  keeps: true,
+  revision: 3,
+  change: null,
+  videos,
+  places: placesOf()
+})
+
+const listWith = (places: IntroLanguagePlaces[], ...videos: IntroVideo[]): AdminIntroVideos => ({
+  ...list(...videos),
+  places
+})
 
 const opened = {
   seconds: 42,
@@ -65,15 +95,19 @@ const file = (fileName: string, type: string): File => new File(['x'], fileName,
 
 describe('the intro video in the admin area (I-166)', () => {
   it('says that no file is kept, and offers no upload, when the service has no storage', () => {
-    renderIn('en', <IntroVideosEditor initial={{ keeps: false, revision: null, change: null, videos: [] }} />)
+    renderIn(
+      'en',
+      <IntroVideosEditor initial={{ keeps: false, revision: null, change: null, videos: [], places: placesOf() }} />
+    )
 
     expect(screen.getByRole('status')).toHaveTextContent('The service keeps no files now')
     expect(screen.queryByTestId('intro-video-add')).toBeNull()
     expect(document.querySelector('input[type="file"]')).toBeNull()
   })
 
-  it('says that the landing page shows its picture while there is no video', () => {
+  it('says that the landing page shows its picture while there is no video, and has no languages to choose for', () => {
     renderIn('en', <IntroVideosEditor initial={list()} />)
+    expect(screen.queryByTestId('intro-places')).toBeNull()
 
     expect(screen.getByText('No video yet. The landing page shows its picture in every language.')).toBeInTheDocument()
     expect(screen.getByRole('form', { name: 'Add a video' })).toBeInTheDocument()
@@ -112,14 +146,12 @@ describe('the intro video in the admin area (I-166)', () => {
             video: key('c', 'mp4'),
             seconds: 42,
             shape: { width: 1080, height: 1920 },
-            computerPlayer: null,
-            phonePlayer: null,
             poster: key('d', 'jpg'),
             subtitles: {}
           }
         }
       ])
-      // It is in the list now, shown in no language
+      // It is in the list now, shown in no language, and the form has no players to choose: they are the language's
       expect(screen.getByRole('form', { name: 'launch' })).toBeInTheDocument()
     })
 
@@ -225,33 +257,43 @@ describe('the intro video in the admin area (I-166)', () => {
   })
 
   describe('a video of the list', () => {
-    it('says which video each language shows, and that ticking a language that another video has takes it, before the save', () => {
-      const first = video()
-      const second = video({ id: '00000000-0000-4000-8000-000000000002', name: 'Reel', languages: ['en'] })
-      renderIn('en', <IntroVideosEditor initial={list(first, second)} />)
+    it('says where the video stands: the languages that show it on both devices, and on a computer or a phone alone (I-235)', () => {
+      const first = video({ languages: ['uk', 'en'] })
+      const second = video({ id: '00000000-0000-4000-8000-000000000002', name: 'Reel', languages: ['ru'] })
+      const places = placesOf({
+        ru: { computer: { video: first.id, player: null } },
+        fr: { phone: { video: first.id, player: null } },
+        de: { phone: { video: first.id, player: null } }
+      })
+      renderIn('en', <IntroVideosEditor initial={listWith(places, first, second)} />)
       const card = screen.getByRole('form', { name: 'Launch' })
+      const stands = within(card).getByTestId('intro-video-stands')
 
-      expect(within(card).getByText('shows this video')).toBeInTheDocument()
-      expect(within(card).getByText('shows “Reel”')).toBeInTheDocument()
-      // Russian, French, German and Polish have no video of their own
-      expect(within(card).getAllByText('shows the picture')).toHaveLength(4)
-      expect(within(card).queryByText(/Saving takes/)).toBeNull()
-
-      fireEvent.click(within(card).getByRole('checkbox', { name: 'English' }))
-
-      expect(within(card).getByText('Saving takes English from “Reel”.')).toBeInTheDocument()
+      expect(stands).toHaveTextContent('On both devices in: Українська, English.')
+      expect(stands).toHaveTextContent('On a computer and a tablet only in: Русский.')
+      expect(stands).toHaveTextContent('On a phone only in: Français, Deutsch.')
+      expect(within(screen.getByRole('form', { name: 'Reel' })).getByTestId('intro-video-stands')).toHaveTextContent(
+        'On both devices in: Русский.'
+      )
+      // The languages are chosen below, for each language, and not on the card
+      expect(within(card).queryByRole('checkbox')).toBeNull()
     })
 
-    it('saves the name, the languages and the subtitles, and shows what the API kept', async () => {
+    it('says that a video that no language shows is shown in none', () => {
+      renderIn('en', <IntroVideosEditor initial={list(video({ languages: [] }))} />)
+
+      expect(screen.getByTestId('intro-video-stands')).toHaveTextContent('Shown in no language.')
+    })
+
+    it('saves the name and the subtitles, and shows what the API kept', async () => {
       const first = video()
-      const kept = video({ name: 'Launch 2', languages: ['uk', 'ru'], subtitles: { ru: key('e', 'vtt') } })
+      const kept = video({ name: 'Launch 2', subtitles: { ru: key('e', 'vtt') } })
       mockUpload.mockResolvedValue({ file: { key: key('e', 'vtt'), bytes: 1 } })
       const asked = stubApi({ [`PUT /api/admin/site-content/videos/${first.id}`]: () => json(list(kept)) })
       renderIn('en', <IntroVideosEditor initial={list(first)} />)
       const card = screen.getByRole('form', { name: 'Launch' })
 
       fireEvent.change(card.querySelector('[name="name"]') as Element, { target: { value: 'Launch 2' } })
-      fireEvent.click(within(card).getByRole('checkbox', { name: 'Русский' }))
       const subtitles = new File(['WEBVTT\n\n'], 'ru.vtt', { type: 'text/vtt' })
       fireEvent.change(card.querySelector('[name="subtitles-ru"]') as Element, { target: { files: [subtitles] } })
       await within(card).findByText('Subtitles for Русский are set.')
@@ -263,11 +305,8 @@ describe('the intro video in the admin area (I-166)', () => {
         video: first.video,
         seconds: 42,
         shape: { width: 1080, height: 1920 },
-        computerPlayer: null,
-        phonePlayer: null,
         poster: first.poster,
         subtitles: { ru: key('e', 'vtt') },
-        languages: ['uk', 'ru'],
         revision: 3
       })
       expect(mockRefresh).toHaveBeenCalled()
@@ -285,14 +324,22 @@ describe('the intro video in the admin area (I-166)', () => {
       expect(mockUpload).not.toHaveBeenCalled()
     })
 
-    it('asks first when a video that is shown is deleted, and deletes it when the admin says so', async () => {
+    it('asks first when a video that is shown is deleted, and says what each place does, and deletes it when the admin says so', async () => {
       const shown = video({ languages: ['uk', 'en'] })
+      const places = placesOf({
+        ru: { computer: { video: shown.id, player: null } },
+        fr: { phone: { video: shown.id, player: null } }
+      })
       const asked = stubApi({ [`DELETE /api/admin/site-content/videos/${shown.id}`]: () => json(list()) })
-      renderIn('en', <IntroVideosEditor initial={list(shown)} />)
+      renderIn('en', <IntroVideosEditor initial={listWith(places, shown)} />)
       const card = screen.getByRole('form', { name: 'Launch' })
 
       fireEvent.click(within(card).getByRole('button', { name: 'Delete' }))
-      expect(within(card).getByRole('alertdialog')).toHaveTextContent('“Launch” is shown in Українська, English.')
+      const dialog = within(card).getByRole('alertdialog')
+      expect(dialog).toHaveTextContent('“Launch” is in use.')
+      expect(dialog).toHaveTextContent('Українська, English: show the picture again.')
+      expect(dialog).toHaveTextContent('Русский: the computer goes back to the shared video.')
+      expect(dialog).toHaveTextContent('Français: the phone goes back to the shared video.')
       fireEvent.click(within(card).getByRole('button', { name: 'Keep it' }))
       expect(asked).toEqual([])
       fireEvent.click(within(card).getByRole('button', { name: 'Delete' }))
@@ -430,8 +477,8 @@ describe('the intro video in the admin area (I-166)', () => {
       expect(within(form).queryByRole('alert')).toBeNull()
     })
 
-    it('offers no upload once ten videos are kept', () => {
-      const ten = Array.from({ length: 10 }, (_unused, each) =>
+    it('offers no upload once 24 videos are kept', () => {
+      const ten = Array.from({ length: 24 }, (_unused, each) =>
         video({
           id: `00000000-0000-4000-8000-0000000001${String(each).padStart(2, '0')}`,
           name: `V${String(each)}`,
@@ -497,14 +544,48 @@ describe('the intro video in the admin area (I-166)', () => {
       expect(within(screen.getByRole('form', { name: 'Unknown' })).getByText('MP4: 42 s, 5 MB')).toBeInTheDocument()
     })
 
-    describe('the shape of the player (I-230)', () => {
+    describe('what each language shows (I-235)', () => {
       const radio = (group: HTMLElement, name: RegExp): HTMLElement => within(group).getByRole('radio', { name })
+      const formOf = (language: string): HTMLElement => screen.getByRole('form', { name: language })
+      const SECOND = '00000000-0000-4000-8000-000000000002'
+      const second = (changes: Partial<IntroVideo> = {}): IntroVideo =>
+        video({
+          id: SECOND,
+          name: 'Reel',
+          video: key('c', 'mp4'),
+          poster: key('d', 'jpg'),
+          shape: { width: 1920, height: 1080 },
+          languages: [],
+          ...changes
+        })
+
+      it('has a form for each language, with its shared video chosen, and none where no video shows', () => {
+        renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk'] }), second())} />)
+
+        expect(SITE_LANGUAGES.map((language) => language)).toHaveLength(6)
+        expect(within(screen.getByTestId('intro-places')).getAllByRole('form')).toHaveLength(6)
+        expect(within(formOf('Українська')).getByRole('combobox', { name: 'Video on both devices' })).toHaveValue(
+          video().id
+        )
+        expect(within(formOf('English')).getByRole('combobox', { name: 'Video on both devices' })).toHaveValue('')
+        // A language with no video has no player to choose, and no other video for a device
+        expect(within(formOf('English')).queryByTestId('intro-video-players')).toBeNull()
+        expect(within(formOf('English')).queryByRole('button', { name: /Another video/ })).toBeNull()
+      })
+
+      it('shows the picture and the videos to choose from, by name', () => {
+        renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk'] }), second())} />)
+
+        const options = within(formOf('English')).getAllByRole('option')
+
+        expect(options.map((option) => option.textContent)).toEqual(['The picture (no video)', 'Launch', 'Reel'])
+      })
 
       it('shows, for a computer and for a phone apart, the three shapes with the one chosen beforehand marked', () => {
-        renderIn('en', <IntroVideosEditor initial={list(video())} />)
-        const card = screen.getByRole('form', { name: 'Launch' })
-        const computer = within(card).getByTestId('player-computer')
-        const phone = within(card).getByTestId('player-phone')
+        renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk'] }))} />)
+        const form = formOf('Українська')
+        const computer = within(form).getByTestId('player-computer')
+        const phone = within(form).getByTestId('player-phone')
 
         expect(radio(computer, /^Horizontal \(16:9\)/)).toBeChecked()
         expect(within(computer).getByText('(chosen beforehand)').closest('label')).toHaveTextContent('Horizontal')
@@ -516,30 +597,26 @@ describe('the intro video in the admin area (I-166)', () => {
         }
       })
 
-      it('works the one beforehand out from the shape of the video, and has none where the shape is not known', () => {
+      it('works the one beforehand out from the shape of the video of that place, and has none where the shape is not known', () => {
         renderIn(
           'en',
           <IntroVideosEditor
             initial={list(
-              video({ name: 'Square', shape: { width: 1000, height: 1000 } }),
-              video({ id: '00000000-0000-4000-8000-000000000002', name: 'Unknown', shape: null })
+              video({ name: 'Square', shape: { width: 1000, height: 1000 }, languages: ['uk'] }),
+              video({ id: SECOND, name: 'Unknown', shape: null, languages: ['en'] })
             )}
           />
         )
 
-        expect(
-          radio(within(screen.getByRole('form', { name: 'Square' })).getByTestId('player-phone'), /^Square/)
-        ).toBeChecked()
-        expect(
-          radio(within(screen.getByRole('form', { name: 'Unknown' })).getByTestId('player-phone'), /^Horizontal/)
-        ).toBeChecked()
+        expect(radio(within(formOf('Українська')).getByTestId('player-phone'), /^Square/)).toBeChecked()
+        expect(radio(within(formOf('English')).getByTestId('player-phone'), /^Horizontal/)).toBeChecked()
       })
 
       it('shows the poster in the player that is chosen, so that the black sides are seen before the save', () => {
-        renderIn('en', <IntroVideosEditor initial={list(video())} />)
-        const card = screen.getByRole('form', { name: 'Launch' })
-        const computer = within(card).getByTestId('player-computer')
-        const phone = within(card).getByTestId('player-phone')
+        renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk'] }))} />)
+        const form = formOf('Українська')
+        const computer = within(form).getByTestId('player-computer')
+        const phone = within(form).getByTestId('player-phone')
 
         expect(within(computer).getByTestId('player-preview-wide')).toHaveStyle({ '--ratio': String(16 / 9) })
         expect(within(phone).getByTestId('player-preview-tall')).toHaveStyle({ '--ratio': String(9 / 16) })
@@ -549,78 +626,193 @@ describe('the intro video in the admin area (I-166)', () => {
         expect(within(computer).getByTestId('player-preview-square').querySelector('img')).toHaveClass('object-contain')
         expect(within(phone).getByTestId('player-preview-wide')).toBeInTheDocument()
         expect(
-          within(card).getByRole('img', { name: 'The poster in a player that is Square (1:1)' })
+          within(form).getByRole('img', { name: 'The poster in a player that is Square (1:1)' })
         ).toBeInTheDocument()
       })
 
       it('sends what the admin chose and only that, and goes back to the one chosen beforehand', async () => {
-        const first = video()
+        const first = video({ languages: ['uk'] })
         const asked = stubApi({
-          [`PUT /api/admin/site-content/videos/${first.id}`]: () =>
-            json(list(video({ computerPlayer: 'tall', phonePlayer: 'square' })))
+          'PUT /api/admin/site-content/video-places/uk': () =>
+            json(listWith(placesOf({ uk: { computer: { video: null, player: 'tall' } } }), first))
         })
         renderIn('en', <IntroVideosEditor initial={list(first)} />)
-        const card = screen.getByRole('form', { name: 'Launch' })
+        const form = formOf('Українська')
 
-        fireEvent.click(radio(within(card).getByTestId('player-computer'), /^Vertical/))
-        fireEvent.click(radio(within(card).getByTestId('player-phone'), /^Square/))
-        fireEvent.click(
-          within(card).getAllByRole('button', { name: 'Go back to the one chosen beforehand' })[1] as Element
-        )
-        expect(radio(within(card).getByTestId('player-phone'), /^Vertical/)).toBeChecked()
-        fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
-
-        await waitFor(() => {
-          expect(asked).toHaveLength(1)
-        })
-        expect(asked[0]?.body).toMatchObject({ computerPlayer: 'tall', phonePlayer: null })
-      })
-
-      it('shows what the API kept for a video that has a choice, and the button to go back', () => {
-        renderIn('en', <IntroVideosEditor initial={list(video({ computerPlayer: 'square', phonePlayer: 'wide' }))} />)
-        const card = screen.getByRole('form', { name: 'Launch' })
-
-        expect(radio(within(card).getByTestId('player-computer'), /^Square/)).toBeChecked()
-        expect(radio(within(card).getByTestId('player-phone'), /^Horizontal/)).toBeChecked()
-        expect(within(card).getAllByRole('button', { name: 'Go back to the one chosen beforehand' })[0]).toBeEnabled()
-      })
-
-      it('follows a file that is replaced by one of another shape where no phone player was chosen', async () => {
-        mockOpen.mockResolvedValue({ ...opened, shape: { width: 1000, height: 1000 } })
-        mockUpload.mockResolvedValue({ file: { key: key('f', 'webm'), bytes: 1 } })
-        renderIn('en', <IntroVideosEditor initial={list(video())} />)
-        const card = screen.getByRole('form', { name: 'Launch' })
-
-        fireEvent.change(card.querySelector('[name="video"]') as Element, {
-          target: { files: [file('v.webm', 'video/webm')] }
-        })
-
-        await waitFor(() => {
-          expect(radio(within(card).getByTestId('player-phone'), /^Square/)).toBeChecked()
-        })
-      })
-
-      it('is sent with a new video, with the poster made in the page', async () => {
-        mockUpload.mockImplementation((kind: unknown) =>
-          Promise.resolve({ file: { key: kind === 'video' ? key('c', 'mp4') : key('d', 'jpg'), bytes: 1 } })
-        )
-        const asked = stubApi({ 'POST /api/admin/site-content/videos': () => json(list()) })
-        renderIn('en', <IntroVideosEditor initial={list()} />)
-        const form = screen.getByRole('form', { name: 'Add a video' })
-        fireEvent.change(form.querySelector('[name="video"]') as Element, {
-          target: { files: [file('launch.mp4', 'video/mp4')] }
-        })
-        await within(form).findByText(/launch\.mp4: 42 s/)
-
-        const phone = await within(form).findByTestId('player-phone')
-        expect(radio(phone, /^Vertical/)).toBeChecked()
         fireEvent.click(radio(within(form).getByTestId('player-computer'), /^Vertical/))
-        fireEvent.click(within(form).getByRole('button', { name: 'Upload the video' }))
+        fireEvent.click(radio(within(form).getByTestId('player-phone'), /^Square/))
+        fireEvent.click(
+          within(form).getAllByRole('button', { name: 'Go back to the one chosen beforehand' })[1] as Element
+        )
+        expect(radio(within(form).getByTestId('player-phone'), /^Vertical/)).toBeChecked()
+        fireEvent.click(within(form).getByRole('button', { name: 'Save' }))
 
         await waitFor(() => {
           expect(asked).toHaveLength(1)
         })
-        expect(asked[0]?.body).toMatchObject({ computerPlayer: 'tall', phonePlayer: null })
+        expect(asked[0]?.body).toEqual({
+          shared: first.id,
+          computer: { video: null, player: 'tall' },
+          phone: { video: null, player: null },
+          revision: 3
+        })
+        expect(await screen.findByRole('status')).toHaveTextContent('Saved: Українська.')
+        expect(mockRefresh).toHaveBeenCalled()
+      })
+
+      it('shows what the API kept for a language that has a choice, and the button to go back', () => {
+        const places = placesOf({
+          uk: { computer: { video: null, player: 'square' }, phone: { video: null, player: 'wide' } }
+        })
+        renderIn('en', <IntroVideosEditor initial={listWith(places, video({ languages: ['uk'] }))} />)
+        const form = formOf('Українська')
+
+        expect(radio(within(form).getByTestId('player-computer'), /^Square/)).toBeChecked()
+        expect(radio(within(form).getByTestId('player-phone'), /^Horizontal/)).toBeChecked()
+        expect(within(form).getAllByRole('button', { name: 'Go back to the one chosen beforehand' })[0]).toBeEnabled()
+      })
+
+      it('gives a language its shared video, which both devices show, and takes it away', async () => {
+        const first = video({ languages: [] })
+        const asked = stubApi({ 'PUT /api/admin/site-content/video-places/en': () => json(list(first)) })
+        renderIn('en', <IntroVideosEditor initial={list(first)} />)
+        const form = formOf('English')
+
+        fireEvent.change(within(form).getByRole('combobox', { name: 'Video on both devices' }), {
+          target: { value: first.id }
+        })
+        expect(within(form).getByText('On both devices')).toBeInTheDocument()
+        expect(within(form).getByTestId('intro-video-players')).toBeInTheDocument()
+        fireEvent.click(within(form).getByRole('button', { name: 'Save' }))
+        await waitFor(() => {
+          expect(asked).toHaveLength(1)
+        })
+        expect(asked[0]?.body).toMatchObject({ shared: first.id, computer: NONE, phone: NONE })
+
+        fireEvent.change(within(form).getByRole('combobox', { name: 'Video on both devices' }), {
+          target: { value: '' }
+        })
+        expect(within(form).queryByTestId('intro-video-players')).toBeNull()
+      })
+
+      it('chooses another video for a phone, and one for a computer, each with the poster and the player of its own', async () => {
+        const first = video({ languages: ['uk'] })
+        const asked = stubApi({ 'PUT /api/admin/site-content/video-places/uk': () => json(list(first, second())) })
+        renderIn('en', <IntroVideosEditor initial={list(first, second())} />)
+        const form = formOf('Українська')
+        const posters = (): (string | null)[] =>
+          within(form)
+            .getAllByRole('img')
+            .map((poster) => poster.querySelector('img')?.getAttribute('src') ?? null)
+
+        expect(within(form).queryByRole('combobox', { name: 'Video for a phone' })).toBeNull()
+        fireEvent.click(within(form).getByRole('button', { name: 'Another video for a phone' }))
+        const phone = within(form).getByRole('combobox', { name: 'Video for a phone' })
+
+        // Only the other videos are offered, and the first is Reel, whose shape is wide
+        expect(
+          within(phone)
+            .getAllByRole('option')
+            .map((option) => option.textContent)
+        ).toEqual(['Reel'])
+        expect(phone).toHaveValue(SECOND)
+        expect(radio(within(form).getByTestId('player-phone'), /^Horizontal/)).toBeChecked()
+        expect(posters()[0]).toMatch(/bb\.jpg/)
+        expect(posters()[1]).toMatch(/dd\.jpg/)
+        fireEvent.click(radio(within(form).getByTestId('player-phone'), /^Square/))
+        fireEvent.click(within(form).getByRole('button', { name: 'Another video for a computer' }))
+        expect(within(form).getByRole('combobox', { name: 'Video for a computer and a tablet' })).toHaveValue(SECOND)
+        fireEvent.click(within(form).getByRole('button', { name: 'Save' }))
+
+        await waitFor(() => {
+          expect(asked).toHaveLength(1)
+        })
+        expect(asked[0]?.body).toEqual({
+          shared: first.id,
+          computer: { video: SECOND, player: null },
+          phone: { video: SECOND, player: 'square' },
+          revision: 3
+        })
+      })
+
+      it('changes the other video of a device to a third one, which the form sends', async () => {
+        const third = second({ id: '00000000-0000-4000-8000-000000000003', name: 'Teaser' })
+        const asked = stubApi({ 'PUT /api/admin/site-content/video-places/uk': () => json(list(video())) })
+        renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk'] }), second(), third)} />)
+        const form = formOf('Українська')
+
+        fireEvent.click(within(form).getByRole('button', { name: 'Another video for a computer' }))
+        const computer = within(form).getByRole('combobox', { name: 'Video for a computer and a tablet' })
+        expect(within(computer).getAllByRole('option')).toHaveLength(2)
+        fireEvent.change(computer, { target: { value: third.id } })
+        fireEvent.click(within(form).getByRole('button', { name: 'Save' }))
+
+        await waitFor(() => {
+          expect(asked).toHaveLength(1)
+        })
+        expect(asked[0]?.body).toMatchObject({ computer: { video: third.id }, phone: NONE })
+      })
+
+      it('goes back to the shared video, and keeps the player that was chosen', () => {
+        const places = placesOf({ uk: { phone: { video: SECOND, player: 'square' } } })
+        renderIn('en', <IntroVideosEditor initial={listWith(places, video({ languages: ['uk'] }), second())} />)
+        const form = formOf('Українська')
+
+        expect(within(form).getByRole('combobox', { name: 'Video for a phone' })).toHaveValue(SECOND)
+        fireEvent.click(within(form).getByRole('button', { name: 'Go back to the shared video on a phone' }))
+
+        expect(within(form).queryByRole('combobox', { name: 'Video for a phone' })).toBeNull()
+        expect(within(form).getByRole('button', { name: 'Another video for a phone' })).toBeEnabled()
+        expect(radio(within(form).getByTestId('player-phone'), /^Square/)).toBeChecked()
+      })
+
+      it('offers no other video for a device where the shared one is the only video, and says so', () => {
+        renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk'] }))} />)
+        const form = formOf('Українська')
+
+        expect(within(form).getByRole('button', { name: 'Another video for a phone' })).toBeDisabled()
+        expect(within(form).getByRole('button', { name: 'Another video for a computer' })).toBeDisabled()
+        expect(within(form).getAllByText('Add another video to choose one for a device.')).toHaveLength(2)
+      })
+
+      it('makes a device that had the video that is now the shared one show the shared video, and sends none for it', async () => {
+        const places = placesOf({ uk: { phone: { video: SECOND, player: null } } })
+        const asked = stubApi({ 'PUT /api/admin/site-content/video-places/uk': () => json(list(video())) })
+        renderIn('en', <IntroVideosEditor initial={listWith(places, video({ languages: ['uk'] }), second())} />)
+        const form = formOf('Українська')
+
+        fireEvent.change(within(form).getByRole('combobox', { name: 'Video on both devices' }), {
+          target: { value: SECOND }
+        })
+        expect(within(form).queryByRole('combobox', { name: 'Video for a phone' })).toBeNull()
+        fireEvent.click(within(form).getByRole('button', { name: 'Save' }))
+
+        await waitFor(() => {
+          expect(asked).toHaveLength(1)
+        })
+        expect(asked[0]?.body).toMatchObject({ shared: SECOND, phone: NONE })
+      })
+
+      it('tells what the API refused when another admin saved first, and what a failure of the network is', async () => {
+        const first = video({ languages: ['uk'] })
+        stubApi({
+          'PUT /api/admin/site-content/video-places/uk': () => json({ code: 'version_conflict', message: 'x' }, 409)
+        })
+        renderIn('en', <IntroVideosEditor initial={list(first)} />)
+        const form = formOf('Українська')
+
+        fireEvent.click(within(form).getByRole('button', { name: 'Save' }))
+
+        expect(await within(form).findByText(/changed meanwhile/)).toBeInTheDocument()
+      })
+
+      it('is in the six languages, which the page has the names of', () => {
+        renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk'] }))} />)
+
+        expect(screen.getByRole('heading', { name: 'What each language shows' })).toBeInTheDocument()
+        expect(screen.getAllByRole('form').map((each) => each.getAttribute('aria-label'))).toEqual(
+          expect.arrayContaining(['Українська', 'English', 'Русский', 'Français', 'Deutsch', 'Polski'])
+        )
       })
     })
 
@@ -736,13 +928,9 @@ describe('the intro video in the admin area (I-166)', () => {
       expect(await screen.findByText(/cannot be reached/)).toBeInTheDocument()
     })
 
-    it('unticks a language that the video had, and refuses subtitles that cannot be read at all', () => {
+    it('refuses subtitles that cannot be read at all', () => {
       renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk', 'en'] }))} />)
       const card = screen.getByRole('form', { name: 'Launch' })
-
-      fireEvent.click(within(card).getByRole('checkbox', { name: 'English' }))
-      expect(within(card).getByRole('checkbox', { name: 'English' })).not.toBeChecked()
-      expect(within(card).getByRole('checkbox', { name: 'Українська' })).toBeChecked()
 
       jest.spyOn(FileReader.prototype, 'readAsText').mockImplementation(function (this: FileReader) {
         this.onerror?.(new ProgressEvent('error') as ProgressEvent<FileReader>)
@@ -768,6 +956,7 @@ describe('the intro video in the admin area (I-166)', () => {
     renderIn('uk', <IntroVideosEditor initial={list(video())} />)
 
     expect(screen.getByRole('heading', { name: 'Вступне відео' })).toBeInTheDocument()
-    expect(screen.getByText('показує це відео')).toBeInTheDocument()
+    expect(screen.getByText('На обох пристроях у мовах: Українська.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Що показує кожна мова' })).toBeInTheDocument()
   })
 })
