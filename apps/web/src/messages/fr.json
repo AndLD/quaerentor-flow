@@ -4439,9 +4439,9 @@
     },
     "videos": {
       "title": "Vidéo de présentation",
-      "lead": "La vidéo de la page d’accueil, pour chaque langue du site. Une vidéo peut servir plusieurs langues, et une langue montre une vidéo au plus. Une langue sans vidéo montre l’image.",
+      "lead": "La vidéo de la page d’accueil, pour chaque langue du site. La vidéo que vous donnez à une langue est montrée sur les deux appareils ; vous pouvez en choisir une autre pour un téléphone ou pour un ordinateur, et la forme du lecteur de chacun. Une vidéo peut servir plusieurs langues et appareils. Une langue sans vidéo montre l’image.",
       "noStorage": "Le service ne conserve aucun fichier pour l’instant, aucune vidéo ne peut donc être téléversée. La page d’accueil montre son image.",
-      "empty": "Pas encore de vidéo. La page d’accueil montre son image dans chaque langue.",
+      "empty": "Aucune vidéo pour l’instant. La page d’accueil montre son image dans toutes les langues.",
       "listLabel": "Les vidéos",
       "addTitle": "Ajouter une vidéo",
       "file": "Fichier vidéo (MP4 ou WebM, 100 Mo au plus)",
@@ -4456,7 +4456,7 @@
       "detailsShaped": "{name} : {seconds} s, {megabytes} Mo, {width}×{height} px",
       "players": {
         "title": "Lecteur",
-        "lead": "La forme du lecteur sur la page d’accueil. La vidéo y est toujours entière : une vidéo d’une autre forme a des côtés ou des bandes noirs, jamais une coupe.",
+        "lead": "La forme du lecteur sur la page d’accueil, dans cette langue. La vidéo y est toujours entière : une vidéo d’une autre forme a des côtés ou des bandes noirs, jamais une coupe.",
         "computer": "Sur ordinateur et tablette",
         "phone": "Sur téléphone",
         "shape": {
@@ -4478,12 +4478,7 @@
       "uploading": "Téléversement… {percent} %",
       "stop": "Arrêter",
       "stopped": "Le téléversement a été arrêté. Rien n’a été ajouté.",
-      "added": "La vidéo est ajoutée. Cochez les langues qui la montrent et enregistrez.",
-      "shownIn": "Montrée dans ces langues",
-      "showsThis": "montre cette vidéo",
-      "showsOther": "montre « {name} »",
-      "showsPicture": "montre l’image",
-      "takes": "L’enregistrement retire {language} de « {name} ».",
+      "added": "La vidéo est ajoutée. Choisissez ci-dessous les langues qui la montrent.",
       "subtitles": "Sous-titres pour {language} (WebVTT, facultatif)",
       "subtitlesSet": "Les sous-titres pour {language} sont définis.",
       "removeSubtitles": "Retirer les sous-titres pour {language}",
@@ -4494,10 +4489,40 @@
       "working": "Enregistrement…",
       "saved": "Enregistré. La page d’accueil la montre dans la minute, et aussitôt pour ce que vous venez d’enregistrer.",
       "delete": "Supprimer",
-      "confirm": "« {name} » est montrée dans {languages}. La supprimer ? Ces langues montreront de nouveau l’image.",
+      "confirm": "« {name} » est utilisée. La supprimer ?",
       "confirmYes": "Supprimer la vidéo",
       "confirmNo": "La garder",
-      "deleted": "La vidéo est supprimée."
+      "deleted": "La vidéo est supprimée.",
+      "standsNone": "Montrée dans aucune langue.",
+      "standsShared": "Sur les deux appareils en : {languages}.",
+      "standsComputer": "Sur ordinateur et tablette seulement en : {languages}.",
+      "standsPhone": "Sur téléphone seulement en : {languages}.",
+      "confirmShared": "{languages} : montreront de nouveau l’image.",
+      "confirmComputer": "{languages} : l’ordinateur revient à la vidéo partagée.",
+      "confirmPhone": "{languages} : le téléphone revient à la vidéo partagée.",
+      "where": {
+        "title": "Ce que montre chaque langue",
+        "lead": "Donnez une vidéo à une langue : elle est montrée sur les deux appareils. Vous pouvez ensuite choisir une autre vidéo pour un téléphone ou pour un ordinateur, et la forme du lecteur de chacun. Une langue sans vidéo montre l’image.",
+        "shared": "Vidéo sur les deux appareils",
+        "picture": "L’image (sans vidéo)",
+        "onBoth": "Sur les deux appareils",
+        "ownLabel": {
+          "computer": "Vidéo pour un ordinateur et une tablette",
+          "phone": "Vidéo pour un téléphone"
+        },
+        "another": {
+          "computer": "Une autre vidéo pour un ordinateur",
+          "phone": "Une autre vidéo pour un téléphone"
+        },
+        "sharedBack": {
+          "computer": "Revenir à la vidéo partagée sur ordinateur",
+          "phone": "Revenir à la vidéo partagée sur téléphone"
+        },
+        "noOther": "Ajoutez une autre vidéo pour en choisir une pour un appareil.",
+        "save": "Enregistrer",
+        "working": "Enregistrement…",
+        "saved": "Enregistré : {language}. La page d’accueil le montre sous une minute, et tout de suite pour ce que vous avez enregistré."
+      }
     },
     "testimonials": {
       "title": "Témoignages",

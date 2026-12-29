@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input'
 import { createApiClient } from '@/lib/api/client'
 import { type Failure, failureOf, NETWORK_FAILURE } from '@/lib/forms/failure'
 import { type OpenedVideo, openVideo, posterOf, VideoRefused, type VideoProblem } from '@/lib/site/intro-video-file'
-import { IntroVideoPlayers, type PlayerChoice } from './intro-video-players'
 import { useVideoUpload } from './use-video-upload'
 
 /** The name that a file gives a video: its own, without the ending. */
@@ -50,7 +49,6 @@ export function IntroVideoAdd({
   const [file, setFile] = useState<File | null>(null)
   const [seconds, setSeconds] = useState(0)
   const [shape, setShape] = useState<VideoShape | null>(null)
-  const [players, setPlayers] = useState<PlayerChoice>({ computer: null, phone: null })
   const [second, setSecond] = useState(0)
   const [poster, setPoster] = useState<Blob | null>(null)
   const [name, setName] = useState('')
@@ -77,7 +75,6 @@ export function IntroVideoAdd({
     setSeconds(0)
     setSecond(0)
     setName('')
-    setPlayers({ computer: null, phone: null })
   }
 
   async function frameAt(at: number): Promise<void> {
@@ -162,8 +159,6 @@ export function IntroVideoAdd({
           video: sent.file.key,
           seconds,
           shape,
-          computerPlayer: players.computer,
-          phonePlayer: players.phone,
           poster: picture.file.key,
           subtitles: {}
         }
@@ -272,16 +267,6 @@ export function IntroVideoAdd({
               />
             </label>
           </fieldset>
-          {preview !== null && (
-            <IntroVideoPlayers
-              idPrefix="new-video"
-              shape={shape}
-              poster={preview}
-              choice={players}
-              disabled={uploading}
-              onChange={setPlayers}
-            />
-          )}
           <label className="grid min-w-0 max-w-full gap-1 text-sm">
             <span>{t('name')}</span>
             <Input
