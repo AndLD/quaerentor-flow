@@ -421,6 +421,18 @@ describe('the test post of the digest and its readers (I-238)', () => {
     expect(within(card()).queryByRole('group')).not.toBeInTheDocument()
   })
 
+  it('keeps the button from being pressed before the number is known, and lets it be pressed when it cannot be read', async () => {
+    let answer: (value: Response) => void = () => undefined
+    stubApi({ ...BOTS_OF_USER, [COUNT]: () => new Promise<Response>((resolve) => (answer = resolve)) })
+    renderIn('en', <Channels bot={testing} readers={readers([reader('7001')])} />)
+    await tick()
+    expect(within(card()).getByRole('button', { name: 'Post a test here' })).toBeDisabled()
+    answer(json({ readers: 2 }))
+    await tick()
+    expect(within(card()).getByRole('button', { name: 'Post a test here' })).toBeEnabled()
+    expect(card()).toHaveTextContent('Goes to you and 2 readers')
+  })
+
   it('uses the singular for one reader', async () => {
     stubApi({ ...BOTS_OF_USER, [COUNT]: () => json({ readers: 1 }) })
     renderIn('en', <Channels bot={testing} readers={readers([reader('7001')])} />)

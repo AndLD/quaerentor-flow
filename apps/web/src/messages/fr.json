@@ -1864,7 +1864,7 @@
         "yes": "Oui, le basculer",
         "no": "Le garder en service",
         "working": "Basculement…",
-        "testHintReaders": "Test : ne reçoit une publication que lorsque vous appuyez sur « Publier un essai ici », et les lecteurs de ce bot la reçoivent aussi. Cette exécution ne prend aucune actualité, la prochaine exécution planifiée la publie donc encore dans les canaux en service.",
+        "testHintReaders": "Test : ne reçoit une publication que lorsque vous appuyez sur « Publier un essai ici », et les lecteurs de ce bot la reçoivent aussi. Cette exécution ne prend aucune actualité, la prochaine exécution planifiée la publie donc encore dans les canaux en service.",
         "reach": "Va à vous et à {count, plural, one {# lecteur} many {# de lecteurs} other {# lecteurs}}",
         "reachReaders": "Va à {count, plural, one {# lecteur} many {# de lecteurs} other {# lecteurs}} (votre propre conversation n’est pas reliée)",
         "postedReaders": "Une publication d’essai est en route vers vous et {count, plural, one {# lecteur} many {# de lecteurs} other {# lecteurs}}.",

@@ -657,6 +657,35 @@ describe('the publishing to the readers of a bot', () => {
       expect(await database.readerDelivery.count({ where: { runId, state: 'delivered' } })).toBe(4)
     })
 
+    it('never sends it, at a rest or a resend, to a reader who came after the first sending, nor where the first sending was held', async () => {
+      await join()
+      // No reader at the first sending, and Telegram limits the owner's chat: the rest comes later, when a reader has joined
+      const early = await botOf('test')
+      telegram.queue(LIMITED)
+      const waiting = await testPost(early)
+      await stage.handle(waiting, PUBLISHING_ACTION.Publish, false)
+      expect(await stateOf(waiting)).toBe('publishing')
+      await addReaders(early, 1, 20)
+      telegram.calls.length = 0
+      await stage.handle(waiting, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+      expect(sentTo()).toEqual([OWN_CHAT])
+      await stage.handle(waiting, PUBLISHING_ACTION.Resend, false, { jobId: `${waiting}-resend` })
+      expect(sentTo().filter((chat) => chat !== OWN_CHAT)).toEqual([])
+      expect(await database.readerDelivery.count({ where: { runId: waiting } })).toBe(0)
+
+      // Held at the first sending for the permission, and given back: a resend still reaches no reader
+      const held = await botOf('test')
+      await addReaders(held, 2, 30)
+      await database.userRole.delete({ where: { userId_roleId: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID } } })
+      const refused = await testPost(held)
+      await stage.handle(refused, PUBLISHING_ACTION.Publish, false)
+      await database.userRole.create({ data: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: now } })
+      telegram.calls.length = 0
+      await stage.handle(refused, PUBLISHING_ACTION.Resend, false, { jobId: `${refused}-resend` })
+      expect(sentTo().filter((chat) => chat !== OWN_CHAT)).toEqual([])
+      expect(await database.readerDelivery.count({ where: { runId: refused } })).toBe(0)
+    })
+
     it('takes the post down from every chat that has it, and a resend after it sends nothing', async () => {
       await join()
       const botId = await botOf('test')

@@ -20,6 +20,7 @@ import {
   REVIEW_AT_END,
   REVIEW_STATE,
   RUN_STATE,
+  RUN_TRIGGER,
   type RunState,
   secretCleaner,
   STAGE
@@ -99,6 +100,8 @@ export interface PublishingJob {
 interface Sending {
   readonly lastTry: boolean
   readonly byUser: boolean
+  /** The first sending of the run's post, and not the rest of it after a break nor a resend: the only one that may take readers for a test post (I-238). */
+  readonly first?: boolean
 }
 
 /** The run whose user is told when a delivery finds the bot's way into its channel lost. */
@@ -174,7 +177,7 @@ export class PublishingStage {
     try {
       // The text its user left of a reviewed post goes in place of the written one, once; a try again sets the same text
       await this.applyReview(run)
-      const { deliveries, readers, waits } = await this.deliver(run, { lastTry, byUser: false })
+      const { deliveries, readers, waits } = await this.deliver(run, { lastTry, byUser: false, first: !rest })
       const delivered = [...deliveries, ...readers].some((delivery) => wentOut(delivery.state))
       if (await this.queueRest(run, deliveries, waits, rest ? (job.later ?? 0) + 1 : 0)) return
       // Told before the run ends, so that a try again after a stop still tells it: the same channel of a run is told once
@@ -443,6 +446,10 @@ export class PublishingStage {
     const sendsTo = await this.sentTo(run)
     // Which posts go to the readers is one rule (`readersGetPost`): a preview, a test run and a test of a channel never do
     const toReaders = this.readers
+    // The readers of a test post are the ones of the press: they are taken at its first sending alone, so that a rest or a resend, hours or days later, never sends
+    // it to a person who came since, nor to those of a test that an older version made for the owner alone (I-238)
+    const test = run.trigger === RUN_TRIGGER.ChannelTest
+    const mayTake = !test || sending.first === true || (await this.readerRows?.stateOf(run.id))?.taken === true
     for (const post of await this.writings.postsOf(run.id)) {
       const destination = configuration.destinations.find((candidate) => candidate.id === post.destinationId)
       if (destination === undefined) continue
@@ -467,7 +474,7 @@ export class PublishingStage {
       }
       // A post that was emptied after its days has nothing to send to a reader who was not taken yet
       const readable = post.deletedAt === undefined || (await this.readerRows?.stateOf(run.id))?.taken === true
-      if (toReaders !== undefined && readable && sendsTo.readers(destination.id)) {
+      if (toReaders !== undefined && readable && mayTake && sendsTo.readers(destination.id)) {
         const messages = await this.messagesOf(run, destination, post)
         // The chat that the digest wrote to is not written to again as a reader's, though the digest is off now; one the reader got it in is the reader's
         const written = covered ? null : (ownerChat ?? (await this.digestWentTo(run.id, destination.id)))

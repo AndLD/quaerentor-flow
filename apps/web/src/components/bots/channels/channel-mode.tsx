@@ -32,7 +32,7 @@ interface ChannelModeProps {
   /** The bot's readers get its posts through this destination, the digest, so switching it off does not leave the bot with nobody to post to (task 27.4). */
   readonly readersGet?: boolean
   /** How many readers a test post of this destination reaches besides its owner's own chat: the line beside the button says it, and none says nothing (I-238). */
-  readonly readerCount?: number
+  readonly readerCount?: number | null
   /** The owner's own chat is joined, so that the test post goes to it too; false where only the readers get it. */
   readonly ownChat?: boolean
   readonly onChanged: (bot: Bot) => void
@@ -47,7 +47,7 @@ export function ChannelMode({
   destination,
   name,
   readersGet = false,
-  readerCount = 0,
+  readerCount: counted = 0,
   ownChat = true,
   onChanged
 }: ChannelModeProps): JSX.Element {
@@ -59,6 +59,8 @@ export function ChannelMode({
   const { configuration, version } = bot
   const { id: destinationId, mode } = destination
   // The readers get the test post of a digest too, which is said before the press, in the hint and after it, and never asked (I-238)
+  // While the number is asked for, the button waits: nobody presses it before the line can say who gets the post
+  const readerCount = counted ?? 0
   const toReaders = mode === DESTINATION_MODE.Test && readerCount > 0
 
   const change = useApiForm({
@@ -141,7 +143,7 @@ export function ChannelMode({
           <Button
             variant="outline"
             className={BUTTON}
-            disabled={post.pending}
+            disabled={post.pending || counted === null}
             onClick={() => {
               setRunId(null)
               void post.run({})

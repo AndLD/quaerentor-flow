@@ -57,11 +57,12 @@ export function DigestCard({
   const on = digest !== undefined && !(forReaders && digest.mode === DESTINATION_MODE.Off)
 
   // How many readers a test post reaches, told beside its button (I-238): a number, asked of the API while the digest is in test mode
-  const [readerCount, setReaderCount] = useState(0)
+  const [readerCount, setReaderCount] = useState<number | null>(null)
   const testId = readers !== null && digest?.mode === DESTINATION_MODE.Test ? digest.id : null
   useEffect(() => {
     if (testId === null) return
     let current = true
+    setReaderCount(null)
     void api
       .GET('/bots/{botId}/destinations/{destinationId}/test-post', {
         params: { path: { botId: bot.id, destinationId: testId } }
@@ -69,7 +70,9 @@ export function DigestCard({
       .then(({ data }) => {
         if (current) setReaderCount(data?.readers ?? 0)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (current) setReaderCount(0)
+      })
     return () => {
       current = false
     }
