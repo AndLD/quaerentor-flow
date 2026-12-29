@@ -59,6 +59,7 @@ One row per concept of the service. A name (a term or an alias) belongs to one c
 | **outlet** | `Outlet` | – | a site whose items the runs keep, known by its registrable domain, in the library of sources |
 | **owner** | `BotOwner` | – | the user a bot belongs to, whose plan and keys its runs use; "the owner" of the service is another person, who runs it |
 | **partner** | `Partner` | – | a user with a referral code and link, who earns free months for the users they bring |
+| **places in reserve** | `reserve` | – | the number of bots, beyond those shown, that a landing page list of one language holds so that the next shows by itself when a bot before it leaves or stops being public; set by an admin with the number of bots shown, the same for every language |
 | **permission** | `Permission` | – | one entry of the fixed catalog of what an admin may do, such as `users.manage` |
 | **plan** | `Plan` | – | Free, Plus, Pro or Contact sales: the limits of a user and their price |
 | **post** | `Post` | digest, publication | the one message a search run publishes to every destination of its bot: its items grouped by topic, written by the template |

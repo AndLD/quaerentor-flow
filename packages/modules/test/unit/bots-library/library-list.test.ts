@@ -230,7 +230,11 @@ describe('the bots of the landing page (task 25.8)', () => {
   })
 
   it('reads the list of the language asked, and no bot of another language’s list', async () => {
-    const bots = [fake(1, { landing: 1 }), fake(2, { landing: 2, landingIn: 'en' }), fake(3, { landing: 1, landingIn: 'en' })]
+    const bots = [
+      fake(1, { landing: 1 }),
+      fake(2, { landing: 2, landingIn: 'en' }),
+      fake(3, { landing: 1, landingIn: 'en' })
+    ]
 
     expect(await landing(bots, 'en')).toEqual(['Bot 3', 'Bot 2'])
     expect(await landing(bots, 'pl')).toEqual([])

@@ -54,11 +54,16 @@ LEFT JOIN "bot_snapshots" s ON s."bot_id" = p."bot_id" AND s."status" = 'public'
 WHERE p."landing_order" IS NOT NULL;
 
 INSERT INTO "bot_landing_bots" ("language", "bot_id", "position")
-SELECT "language", "bot_id", row_number() OVER (PARTITION BY "language" ORDER BY "landing_order", "published_at" DESC NULLS LAST, "bot_id")
+SELECT "language", "bot_id", "position"
 FROM (
-  SELECT p."bot_id", p."landing_order", p."published_at",
-         CASE WHEN s."language" IN ('uk', 'en', 'ru', 'fr', 'de', 'pl') THEN s."language" ELSE 'uk' END AS "language"
-  FROM "bot_profiles" p
-  LEFT JOIN "bot_snapshots" s ON s."bot_id" = p."bot_id" AND s."status" = 'public'
-  WHERE p."landing_order" IS NOT NULL
-) AS "places";
+  SELECT "language", "bot_id", row_number() OVER (PARTITION BY "language" ORDER BY "landing_order", "published_at" DESC NULLS LAST, "bot_id") AS "position"
+  FROM (
+    SELECT p."bot_id", p."landing_order", p."published_at",
+           CASE WHEN s."language" IN ('uk', 'en', 'ru', 'fr', 'de', 'pl') THEN s."language" ELSE 'uk' END AS "language"
+    FROM "bot_profiles" p
+    LEFT JOIN "bot_snapshots" s ON s."bot_id" = p."bot_id" AND s."status" = 'public'
+    WHERE p."landing_order" IS NOT NULL
+  ) AS "places"
+) AS "ranked"
+-- A list holds 24 bots at most (both numbers at their highest); the places past that, which no production data has, stay in the column that 0.2.12 reads
+WHERE "position" <= 24;

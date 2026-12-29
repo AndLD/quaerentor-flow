@@ -98,7 +98,7 @@ export const saveLandingListSchema = z
     version: z.int().nonnegative(),
     bots: z.array(z.uuid()).max(LANDING_LIST_MAX)
   })
-  .refine(({ bots }) => new Set(bots).size === bots.length, { message: 'a bot stands once in a list', path: ['bots'] })
+  .refine(({ bots }) => new Set(bots).size === bots.length, { error: 'a bot stands once in a list', path: ['bots'] })
 export type SaveLandingList = z.infer<typeof saveLandingListSchema>
 
 /** The order of one list given to all the others, with the version of the list that was read. */

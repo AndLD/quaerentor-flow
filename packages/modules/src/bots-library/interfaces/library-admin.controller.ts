@@ -65,12 +65,7 @@ import {
   type LibraryAdminRefusal
 } from '../application/library-admin.js'
 import type { AdminRead } from '../application/library-admin-store.js'
-import {
-  LANDING_LISTS,
-  LANDING_REFUSAL,
-  type LandingLists,
-  type LandingRefusal
-} from '../application/landing-lists.js'
+import { LANDING_LISTS, LANDING_REFUSAL, type LandingLists, type LandingRefusal } from '../application/landing-lists.js'
 import { REVIEW_RULES, REVIEW_RULES_REFUSAL, type ReviewRules } from '../application/review-rules.js'
 
 const uuid = z.uuid()
@@ -137,13 +132,26 @@ function landingRefused(refusal: LandingRefusal): never {
   }
 }
 
-/** What the log keeps of a list: its language, and the names of its bots in the order that visitors see (the answer holds every list). */
-const landingListAudited = ({ params, answer }: AuditedCall): AuditedTarget => {
-  const list = (answer as LandingState).lists.find(({ language }) => language === params['language'])
+/**
+ * What the log keeps of a list: its language, and the names of its bots in the order that visitors see, as the save itself read them; and, for another list that the same
+ * act wrote (a bot chosen for the first time goes to the list of its own language, and an order given to all writes every other list), that list's language and names too.
+ */
+const landingListAudited = ({ params, answer, note }: AuditedCall): AuditedTarget => {
+  const state = answer as LandingState
+  const namesOf = (language: unknown): string[] =>
+    state.lists.find((list) => list.language === language)?.bots.map(({ name }) => name) ?? []
+  const written = Array.isArray(note['written']) ? (note['written'] as string[]) : []
+  const others = written.filter((language) => language !== params['language'])
   return {
     type: AUDIT_TARGET.BotsLibrary,
     id: null,
-    change: { language: params['language'] ?? null, bots: list?.bots.map(({ name }) => name) ?? [] }
+    change: {
+      language: params['language'] ?? null,
+      bots: namesOf(params['language']),
+      ...(others.length > 0 && {
+        alsoWritten: Object.fromEntries(others.map((language) => [language, namesOf(language)]))
+      })
+    }
   }
 }
 
@@ -349,17 +357,12 @@ export class LibraryAdminController {
 
   @Put('bots-library/landing-settings')
   @Requires(PERMISSION.BotsLibraryManage)
-  @Audited(
-    AUDIT_ACTION.BotsLibraryLandingSettings,
-    ({ answer }): AuditedTarget => ({
-      type: AUDIT_TARGET.BotsLibrary,
-      id: null,
-      change: { ...(answer as LandingState).settings }
-    })
-  )
-  saveLandingSettings(
-    @Body(new ZodValidationPipe(landingSettingsSchema)) body: LandingSettings
-  ): Answer<LandingState> {
+  @Audited(AUDIT_ACTION.BotsLibraryLandingSettings, ({ answer }): AuditedTarget => ({
+    type: AUDIT_TARGET.BotsLibrary,
+    id: null,
+    change: { ...(answer as LandingState).settings }
+  }))
+  saveLandingSettings(@Body(new ZodValidationPipe(landingSettingsSchema)) body: LandingSettings): Answer<LandingState> {
     return this.landing.saveSettings(body)
   }
 
@@ -369,10 +372,13 @@ export class LibraryAdminController {
   @Audited(AUDIT_ACTION.BotsLibraryLandingList, landingListAudited)
   async saveLandingList(
     @Param('language') language: string,
-    @Body(new ZodValidationPipe(saveLandingListSchema)) body: SaveLandingList
+    @Body(new ZodValidationPipe(saveLandingListSchema)) body: SaveLandingList,
+    @AuditNote() note: AuditNoter
   ): Promise<LandingState> {
     const saved = await this.landing.save(languageOf(language), body)
-    return saved.ok ? saved.value : landingRefused(saved.error)
+    if (!saved.ok) return landingRefused(saved.error)
+    note({ written: saved.value.written })
+    return saved.value.state
   }
 
   /** The order of one list given to the others. */
@@ -382,10 +388,13 @@ export class LibraryAdminController {
   @Audited(AUDIT_ACTION.BotsLibraryLandingCopy, landingListAudited)
   async copyLandingOrder(
     @Param('language') language: string,
-    @Body(new ZodValidationPipe(copyLandingOrderSchema)) body: CopyLandingOrder
+    @Body(new ZodValidationPipe(copyLandingOrderSchema)) body: CopyLandingOrder,
+    @AuditNote() note: AuditNoter
   ): Promise<LandingState> {
     const copied = await this.landing.copyOrder(languageOf(language), body)
-    return copied.ok ? copied.value : landingRefused(copied.error)
+    if (!copied.ok) return landingRefused(copied.error)
+    note({ written: copied.value.written })
+    return copied.value.state
   }
 
   /** On the page of a user; it hides all the user's public bots at once, which the one rule of the library does with the right. */

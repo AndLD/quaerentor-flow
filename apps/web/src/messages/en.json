@@ -513,7 +513,7 @@
       "saving": "Saving…",
       "numbers": {
         "title": "Numbers of the landing page",
-        "shown": "Bots shown",
+        "shown": "Bots visitors see",
         "shownHint": "How many bots visitors see, from {min} to {max}; the same for every language. The samples follow them.",
         "reserve": "Places in reserve",
         "reserveHint": "How many more bots a list holds, so that the next one shows by itself when a bot before it leaves or stops being public, from 0 to {max}.",
@@ -546,7 +546,7 @@
       "add": {
         "title": "Add a bot",
         "searchLabel": "Search the public bots by name, owner’s email or id",
-        "search": "Search",
+        "search": "Find",
         "searching": "Searching…",
         "results": "Public bots found",
         "add": "Add {name}",

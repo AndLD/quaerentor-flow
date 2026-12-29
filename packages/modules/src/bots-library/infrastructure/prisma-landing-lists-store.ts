@@ -1,4 +1,9 @@
-import { DEFAULT_LANDING_SETTINGS, type LandingSettings, SITE_LANGUAGES, type SiteLanguage } from '@quaerentor/contracts'
+import {
+  DEFAULT_LANDING_SETTINGS,
+  type LandingSettings,
+  SITE_LANGUAGES,
+  type SiteLanguage
+} from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import type { Prisma } from '../../generated/prisma/client.js'
 import { SNAPSHOT_STATUS } from '../application/bots-library-store.js'
@@ -15,7 +20,7 @@ const siteLanguageOf = (language: string | null): SiteLanguage | null =>
   SITE_LANGUAGES.find((known) => known === language) ?? null
 
 /** The ids among `botIds` that everyone sees now: the one rule of the library, never written again. */
-async function publicIds(client: Database | Prisma.TransactionClient, botIds: readonly string[]): Promise<Set<string>> {
+async function publicIds(client: Client, botIds: readonly string[]): Promise<Set<string>> {
   if (botIds.length === 0) return new Set()
   const rows = await client.botProfile.findMany({
     where: { AND: [publicBotWhere, { botId: { in: [...botIds] } }] },
@@ -24,9 +29,55 @@ async function publicIds(client: Database | Prisma.TransactionClient, botIds: re
   return new Set(rows.map(({ botId }) => botId))
 }
 
+type Client = Database | Prisma.TransactionClient
+
+async function readSettings(client: Client): Promise<LandingSettings> {
+  const row = await client.botLandingSettings.findUnique({ where: { id: 1 } })
+  return row === null ? DEFAULT_LANDING_SETTINGS : { shown: row.shown, reserve: row.reserve }
+}
+
+/** Every language's list. The versions are read before the bots, so that a list saved in between is seen as older than it is and never newer: a save made on it is refused as stale, and never undoes another's. */
+async function readLists(client: Client): Promise<readonly StoredLandingList[]> {
+  const versions = await client.botLandingList.findMany({ select: { language: true, version: true } })
+  const entries = await client.botLandingBot.findMany({
+    where: { profile: { bot: { deletedAt: null } } },
+    orderBy: [{ language: 'asc' }, { position: 'asc' }],
+    select: {
+      language: true,
+      botId: true,
+      profile: {
+        select: {
+          bot: { select: { name: true } },
+          snapshots: { where: { status: SNAPSHOT_STATUS.Public }, select: { language: true } }
+        }
+      }
+    }
+  })
+  const seen = await publicIds(
+    client,
+    entries.map(({ botId }) => botId)
+  )
+  return SITE_LANGUAGES.map((language) => ({
+    language,
+    version: versions.find((row) => row.language === language)?.version ?? 0,
+    bots: entries
+      .filter((entry) => entry.language === language)
+      .map(({ botId, profile }): StoredLandingBot => ({
+        botId,
+        name: profile.bot.name,
+        public: seen.has(botId),
+        language: siteLanguageOf(profile.snapshots[0]?.language ?? null)
+      }))
+  }))
+}
+
 /** The work of one transaction: the lists are locked at the first read and stay so until it ends. */
 class PrismaLandingWork implements LandingWork {
   constructor(private readonly transaction: Prisma.TransactionClient) {}
+
+  async snapshot(): ReturnType<LandingWork['snapshot']> {
+    return { settings: await readSettings(this.transaction), lists: await readLists(this.transaction) }
+  }
 
   async lockAll(): ReturnType<LandingWork['lockAll']> {
     // A language that was never saved has no row yet: it is made at version 0, so that every list can be locked and compared
@@ -99,9 +150,8 @@ class PrismaLandingWork implements LandingWork {
 export class PrismaLandingListsStore implements LandingListsStore {
   constructor(private readonly database: Database) {}
 
-  async settings(): Promise<LandingSettings> {
-    const row = await this.database.botLandingSettings.findUnique({ where: { id: 1 } })
-    return row === null ? DEFAULT_LANDING_SETTINGS : { shown: row.shown, reserve: row.reserve }
+  settings(): Promise<LandingSettings> {
+    return readSettings(this.database)
   }
 
   async setSettings({ shown, reserve }: LandingSettings, at: Date): Promise<void> {
@@ -112,42 +162,8 @@ export class PrismaLandingListsStore implements LandingListsStore {
     })
   }
 
-  async lists(): Promise<readonly StoredLandingList[]> {
-    const [versions, entries] = await Promise.all([
-      this.database.botLandingList.findMany({ select: { language: true, version: true } }),
-      this.database.botLandingBot.findMany({
-        where: { profile: { bot: { deletedAt: null } } },
-        orderBy: [{ language: 'asc' }, { position: 'asc' }],
-        select: {
-          language: true,
-          botId: true,
-          profile: {
-            select: {
-              bot: { select: { name: true } },
-              snapshots: { where: { status: SNAPSHOT_STATUS.Public }, select: { language: true } }
-            }
-          }
-        }
-      })
-    ])
-    const seen = await publicIds(
-      this.database,
-      entries.map(({ botId }) => botId)
-    )
-    return SITE_LANGUAGES.map((language) => ({
-      language,
-      version: versions.find((row) => row.language === language)?.version ?? 0,
-      bots: entries
-        .filter((entry) => entry.language === language)
-        .map(
-          ({ botId, profile }): StoredLandingBot => ({
-            botId,
-            name: profile.bot.name,
-            public: seen.has(botId),
-            language: siteLanguageOf(profile.snapshots[0]?.language ?? null)
-          })
-        )
-    }))
+  lists(): Promise<readonly StoredLandingList[]> {
+    return readLists(this.database)
   }
 
   transaction<Result>(act: (work: LandingWork) => Promise<Result>): Promise<Result> {

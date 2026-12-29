@@ -115,7 +115,7 @@ describe('the bots of the landing page by language', () => {
       NO_LOG
     )
     store = new PrismaLandingListsStore(database)
-    lists = new LandingLists(store, admin, { now: () => now })
+    lists = new LandingLists(store, admin, { now: () => now }, NO_LOG)
   })
 
   afterAll(async () => {
@@ -189,7 +189,12 @@ describe('the bots of the landing page by language', () => {
         await publish('E')
       ]
       await save('uk', [a, b, c, d])
-      expect(await marks('uk')).toEqual([LANDING_MARK.Shown, LANDING_MARK.Shown, LANDING_MARK.Shown, LANDING_MARK.Reserve])
+      expect(await marks('uk')).toEqual([
+        LANDING_MARK.Shown,
+        LANDING_MARK.Shown,
+        LANDING_MARK.Shown,
+        LANDING_MARK.Reserve
+      ])
 
       await numbers(1, 1)
 
@@ -359,13 +364,47 @@ describe('the bots of the landing page by language', () => {
 
     it('stays out of its own language’s list when that list is full', async () => {
       await numbers(1, 0)
-      const [taken, english] = [await publish('Taken', { language: 'en' }), await publish('English', { language: 'en' })]
+      const [taken, english] = [
+        await publish('Taken', { language: 'en' }),
+        await publish('English', { language: 'en' })
+      ]
       await save('en', [taken])
 
       await save('pl', [english])
 
       expect((await read('pl')).ids).toEqual([english])
       expect((await read('en')).ids).toEqual([taken])
+    })
+  })
+
+  describe('what a save answers', () => {
+    it('is the lists as the save itself left them, with every language that it wrote, and the copy names the lists it changed', async () => {
+      const english = await publish('English', { language: 'en' })
+      const [a, b] = [await publish('A', { language: 'ru' }), await publish('B', { language: 'ru' })]
+
+      const saved = await lists.save('pl', { version: 0, bots: [english] })
+
+      expect(saved).toMatchObject({ ok: true, value: { written: ['pl', 'en'] } })
+      expect(saved.ok && saved.value.state.lists.find(({ language }) => language === 'en')?.bots).toHaveLength(1)
+      await save('uk', [a, b])
+      await save('de', [b, a])
+      const copied = await lists.copyOrder('uk', { version: (await read('uk')).version })
+      expect(copied).toMatchObject({ ok: true, value: { written: ['de'] } })
+    })
+
+    it('is saved even when the notice to an author fails, which is logged', async () => {
+      const warned: unknown[] = []
+      const failing = new LandingLists(
+        store,
+        { tellOfLanding: () => Promise.reject(new Error('down')) },
+        { now: () => now },
+        { warn: (...arguments_: unknown[]) => warned.push(arguments_) }
+      )
+      const a = await publish('A')
+
+      expect(await failing.save('uk', { version: 0, bots: [a] })).toMatchObject({ ok: true })
+      expect((await read('uk')).ids).toEqual([a])
+      expect(warned).toHaveLength(1)
     })
   })
 

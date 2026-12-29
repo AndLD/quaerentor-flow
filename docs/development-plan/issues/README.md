@@ -31,7 +31,6 @@ the `Reported:` line of the issue that holds it.
 | [I-121](./I-121.md) | The generated pages of the plan conflict whenever two pull requests change the plan at once | Unclassified | C1 | 1 | 🟡 | — |
 | [I-174](./I-174.md) | The settings of a tested draft stay in `bot_versions` for good | Unclassified | C2 | 1 | ⬜ | — |
 | [I-178](./I-178.md) | The test of a notice to every user failed once with an empty list | Unclassified | C1 | 1 | ⬜ | — |
-| [I-234](./I-234.md) | An admin chooses the bots of the landing page for each language of the website, in an order of its own, by two views of the same lists | Unclassified | C2 | 3 | ⬜ | — |
 | [I-235](./I-235.md) | An admin chooses another intro video for a computer and for a phone, in each language of the website, each with a player of its own shape | Unclassified | C2 | 3 | ⬜ | — |
 | [I-237](./I-237.md) | A user sees how many bots from a sentence are left before they run out, when they may still make more bots than that | Unclassified | C2 | 2 | ⬜ | — |
 <!-- issue-queue:end -->

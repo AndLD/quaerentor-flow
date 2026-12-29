@@ -133,9 +133,9 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
     },
     {
       provide: LANDING_LISTS,
-      useFactory: (database: Database, admin: LibraryAdmin, clock: Clock) =>
-        new LandingLists(new PrismaLandingListsStore(database), admin, clock),
-      inject: [DATABASE, LIBRARY_ADMIN, CLOCK]
+      useFactory: (database: Database, admin: LibraryAdmin, clock: Clock, log: Logger) =>
+        new LandingLists(new PrismaLandingListsStore(database), admin, clock, log),
+      inject: [DATABASE, LIBRARY_ADMIN, CLOCK, LOGGER]
     },
     {
       provide: LIBRARY_LIST,

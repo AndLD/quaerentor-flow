@@ -31,7 +31,11 @@ function BotBoxes({ bot, lists }: { bot: AdminLibraryBot; lists: LandingLists })
       <span data-selectable className="font-medium [overflow-wrap:anywhere]">
         {bot.name}
       </span>
-      <div role="group" aria-label={t('boxesOf', { name: bot.name })} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div
+        role="group"
+        aria-label={t('boxesOf', { name: bot.name })}
+        className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {SITE_LANGUAGES.map((language: SiteLanguage) => {
           const ids = all.find((list) => list.language === language)?.bots.map(({ botId }) => botId) ?? []
           const at = ids.indexOf(bot.botId)
@@ -46,10 +50,7 @@ function BotBoxes({ bot, lists }: { bot: AdminLibraryBot; lists: LandingLists })
                   disabled={busy || full}
                   {...(full && { describedBy: `${fullId}-${language}` })}
                   onChange={(on) => {
-                    void lists.save(
-                      language,
-                      on ? [...ids, bot.botId] : ids.filter((id) => id !== bot.botId)
-                    )
+                    void lists.save(language, on ? [...ids, bot.botId] : ids.filter((id) => id !== bot.botId))
                   }}
                 />
                 {ticked && (
@@ -101,7 +102,9 @@ export function ByBotView({ lists }: { lists: LandingLists }): JSX.Element {
         }}
       >
         <TextField
-          action={<SearchButton pending={found.form.pending} label={t('add.search')} pendingLabel={t('add.searching')} />}
+          action={
+            <SearchButton pending={found.form.pending} label={t('add.search')} pendingLabel={t('add.searching')} />
+          }
           name="landing-bots-search"
           type="search"
           label={t('add.searchLabel')}

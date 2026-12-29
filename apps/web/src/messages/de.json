@@ -513,7 +513,7 @@
       "saving": "Wird gespeichert…",
       "numbers": {
         "title": "Zahlen der Startseite",
-        "shown": "Angezeigte Bots",
+        "shown": "Bots, die Besucher sehen",
         "shownHint": "Wie viele Bots Besucher sehen, von {min} bis {max}; für alle Sprachen gleich. Die Beispiele folgen darauf.",
         "reserve": "Plätze in Reserve",
         "reserveHint": "Wie viele Bots eine Liste darüber hinaus hält, damit der nächste von selbst erscheint, wenn ein Bot vor ihm geht oder nicht mehr öffentlich ist, von 0 bis {max}.",
@@ -546,7 +546,7 @@
       "add": {
         "title": "Bot hinzufügen",
         "searchLabel": "Öffentliche Bots nach Name, E-Mail des Eigentümers oder ID suchen",
-        "search": "Suchen",
+        "search": "Finden",
         "searching": "Suche läuft…",
         "results": "Gefundene öffentliche Bots",
         "add": "{name} hinzufügen",

@@ -3693,7 +3693,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Wave:** row 52
 
 ### 2026-12-28 23:26 — decision D2: `0.2.13` is added, the bots of the landing page by language
-- **Asked by the owner:** other bots of the library on the landing page for each language of the website. Settled with them in one evening ([I-234](../issues/I-234.md)): one ordered list for each language, two views of it, the number shown (6) and a reserve (0) that an admin sets
+- **Asked by the owner:** other bots of the library on the landing page for each language of the website. Settled with them in one evening ([I-234](../issues/archived/I-234.md)): one ordered list for each language, two views of it, the number shown (6) and a reserve (0) that an admin sets
 - **The release:** `0.2.12` was recommended; the owner chose `0.2.13` "for now", and may take it back into `0.2.12`
 - **The flow:** step 10l (I-234, 3 SP) and the cut 10m, each at the owner's word, before the acceptance, which now covers `0.2.0` to `0.2.13`; the map gets two rows (55 and 56), and step 12 is row 57 · **Decided by:** owner (the feature and its release), orchestrator (its place in the flow)
 - **Not started:** the build of `0.2.12` goes on, and stops after its release

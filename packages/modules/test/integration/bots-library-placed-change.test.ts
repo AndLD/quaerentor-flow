@@ -133,7 +133,7 @@ describe('a bot with a place that its user changes', () => {
       notifier
     )
     admin = new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library, images, NO_LOG)
-    landing = new LandingLists(new PrismaLandingListsStore(database), admin, clock)
+    landing = new LandingLists(new PrismaLandingListsStore(database), admin, clock, NO_LOG)
   })
 
   beforeEach(async () => {

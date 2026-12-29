@@ -85,7 +85,8 @@ export function useLandingLists(first: LandingState, canManage: boolean): Landin
     }
   })
 
-  const versionOf = (language: SiteLanguage): number => state.lists.find((list) => list.language === language)?.version ?? 0
+  const versionOf = (language: SiteLanguage): number =>
+    state.lists.find((list) => list.language === language)?.version ?? 0
   return {
     canManage,
     state,

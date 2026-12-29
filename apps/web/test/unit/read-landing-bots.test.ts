@@ -35,9 +35,9 @@ beforeEach(() => {
 
 describe('the bots of the landing page that the server keeps (task 25.8)', () => {
   it('asks the API with no cookie, keeps the answer for a minute, and gives the cards', async () => {
-    expect(await readLandingBots()).toEqual([CARD])
+    expect(await readLandingBots('uk')).toEqual([CARD])
 
-    expect(asked[0]?.url).toMatch(/\/bots-library\/landing$/)
+    expect(asked[0]?.url).toMatch(/\/bots-library\/landing\/uk$/)
     expect(asked[0]?.init?.next).toEqual({ revalidate: 60, tags: [LANDING_BOTS_TAG] })
     expect(asked[0]?.init).not.toHaveProperty('headers')
     expect(asked[0]?.init?.signal).toBeInstanceOf(AbortSignal)
@@ -45,12 +45,12 @@ describe('the bots of the landing page that the server keeps (task 25.8)', () =>
 
   it('is no bots for an API that is down, that refuses, that answers what is not a list, or that fails', async () => {
     reply = () => json({ message: 'down' }, 503)
-    expect(await readLandingBots()).toEqual([])
+    expect(await readLandingBots('uk')).toEqual([])
     reply = () => json({ cards: 'no' })
-    expect(await readLandingBots()).toEqual([])
+    expect(await readLandingBots('uk')).toEqual([])
     reply = () => json({ cards: [{ name: 'No id' }] })
-    expect(await readLandingBots()).toEqual([])
+    expect(await readLandingBots('uk')).toEqual([])
     reply = () => Promise.reject(new Error('timeout'))
-    expect(await readLandingBots()).toEqual([])
+    expect(await readLandingBots('uk')).toEqual([])
   })
 })

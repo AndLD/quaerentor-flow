@@ -19,6 +19,8 @@ export interface StoredLandingList {
 
 /** What the rules of the lists do inside one transaction, with every list locked from its first read, so that two admins at once are told apart and not mixed. */
 export interface LandingWork {
+  /** The two numbers and every list as they stand in this transaction: what a save answers, so that it is never another admin's. */
+  snapshot(): Promise<{ readonly settings: LandingSettings; readonly lists: readonly StoredLandingList[] }>
   /** Locks all the lists, in one order, and reads them: for each language its version and its bots that are not deleted, in order. */
   lockAll(): Promise<ReadonlyMap<SiteLanguage, { readonly version: number; readonly botIds: readonly string[] }>>
   /** Which of the bots everyone sees now. */

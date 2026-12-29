@@ -7,7 +7,7 @@ import {
   SITE_LANGUAGES,
   type SiteLanguage
 } from '@quaerentor/contracts'
-import { failed, type Clock, type Result, succeeded } from '@quaerentor/kernel'
+import { failed, type Clock, type Logger, type Result, succeeded } from '@quaerentor/kernel'
 import type { LandingListsStore, LandingWork } from './landing-lists-store.js'
 
 /** The token of `LandingLists` among the providers. */
@@ -29,6 +29,17 @@ export interface LandingAuthors {
   tellOfLanding(botIds: readonly string[], at: Date): Promise<void>
 }
 
+const stateOf = ({ settings, lists }: Awaited<ReturnType<LandingWork['snapshot']>>): LandingState => ({
+  settings,
+  lists: lists.map((list) => ({ ...list, bots: list.bots.map((bot) => ({ ...bot })) }))
+})
+
+/** What a save answers: the lists as they stood in its own transaction, and the languages whose list it wrote (the one asked, and any other that the rules wrote too). */
+export interface LandingSaved {
+  readonly state: LandingState
+  readonly written: readonly SiteLanguage[]
+}
+
 /**
  * The bots of the landing page for each language of the website (I-234): one saved, ordered list for each language and two numbers for all of them. The lists
  * are the only place that holds an order. A save is of one whole list, against the version that the admin read, so that two admins at once lose nothing
@@ -38,13 +49,14 @@ export class LandingLists {
   constructor(
     private readonly store: LandingListsStore,
     private readonly authors: LandingAuthors,
-    private readonly clock: Clock
+    private readonly clock: Clock,
+    private readonly log: Pick<Logger, 'warn'>
   ) {}
 
   /** The two numbers and the list of each language. */
   async state(): Promise<LandingState> {
     const [settings, lists] = await Promise.all([this.store.settings(), this.store.lists()])
-    return { settings, lists: lists.map((list) => ({ ...list, bots: list.bots.map((bot) => ({ ...bot })) })) }
+    return stateOf({ settings, lists })
   }
 
   /** Sets the two numbers. A lowered number takes no bot out of a list: the bots past it stay, and none is added until the list is within its size. */
@@ -60,31 +72,36 @@ export class LandingLists {
   async save(
     language: SiteLanguage,
     { version, bots }: SaveLandingList
-  ): Promise<Result<LandingState, LandingRefusal>> {
-    const settings = await this.store.settings()
+  ): Promise<Result<LandingSaved, LandingRefusal>> {
     const at = this.clock.now()
-    const done = await this.store.transaction(async (work): Promise<Result<readonly string[], LandingRefusal>> => {
-      const lists = await work.lockAll()
-      const current = lists.get(language)
-      if (current === undefined || current.version !== version) return failed(LANDING_REFUSAL.Stale)
-      const held = new Set(current.botIds)
-      const added = bots.filter((botId) => !held.has(botId))
-      if (added.length > 0) {
-        if (bots.length > landingCapacityOf(settings)) return failed(LANDING_REFUSAL.Full)
-        const seen = await work.publicAmong(added)
-        if (added.some((botId) => !seen.has(botId))) return failed(LANDING_REFUSAL.NotPublic)
+    const done = await this.store.transaction(
+      async (work): Promise<Result<{ saved: LandingSaved; first: readonly string[] }, LandingRefusal>> => {
+        const lists = await work.lockAll()
+        // The numbers are read once the lists are locked, so that a save never goes by numbers that are older than the lists it holds
+        const settings = (await work.snapshot()).settings
+        const current = lists.get(language)
+        if (current === undefined || current.version !== version) return failed(LANDING_REFUSAL.Stale)
+        const held = new Set(current.botIds)
+        const added = bots.filter((botId) => !held.has(botId))
+        if (added.length > 0) {
+          if (bots.length > landingCapacityOf(settings)) return failed(LANDING_REFUSAL.Full)
+          const seen = await work.publicAmong(added)
+          if (added.some((botId) => !seen.has(botId))) return failed(LANDING_REFUSAL.NotPublic)
+        }
+        const chosenBefore = await work.heldAmong(added)
+        const first = added.filter((botId) => !chosenBefore.has(botId))
+        await work.write(language, bots, at)
+        const alsoWritten = await this.putFirstInOwnList(work, lists, language, first, settings, at)
+        await work.look(added, at)
+        return succeeded({
+          saved: { state: stateOf(await work.snapshot()), written: [language, ...alsoWritten] },
+          first
+        })
       }
-      const chosenBefore = await work.heldAmong(added)
-      const first = added.filter((botId) => !chosenBefore.has(botId))
-      await work.write(language, bots, at)
-      await this.putFirstInOwnList(work, lists, language, first, settings, at)
-      await work.look(added, at)
-      return succeeded(first)
-    })
+    )
     if (!done.ok) return failed(done.error)
-    // The authors are told after the lists are saved, and a failure to tell never undoes a save
-    if (done.value.length > 0) await this.authors.tellOfLanding(done.value, at)
-    return succeeded(await this.state())
+    await this.tell(done.value.first, at)
+    return succeeded(done.value.saved)
   }
 
   /**
@@ -94,12 +111,13 @@ export class LandingLists {
   async copyOrder(
     language: SiteLanguage,
     { version }: CopyLandingOrder
-  ): Promise<Result<LandingState, LandingRefusal>> {
+  ): Promise<Result<LandingSaved, LandingRefusal>> {
     const at = this.clock.now()
-    const done = await this.store.transaction(async (work): Promise<Result<true, LandingRefusal>> => {
+    return this.store.transaction(async (work): Promise<Result<LandingSaved, LandingRefusal>> => {
       const lists = await work.lockAll()
       const source = lists.get(language)
       if (source === undefined || source.version !== version) return failed(LANDING_REFUSAL.Stale)
+      const written: SiteLanguage[] = []
       for (const other of SITE_LANGUAGES) {
         const list = lists.get(other)
         if (other === language || list === undefined) continue
@@ -108,11 +126,24 @@ export class LandingLists {
           ...source.botIds.filter((botId) => there.has(botId)),
           ...list.botIds.filter((botId) => !source.botIds.includes(botId))
         ]
-        if (ordered.some((botId, index) => botId !== list.botIds[index])) await work.write(other, ordered, at)
+        if (ordered.some((botId, index) => botId !== list.botIds[index])) {
+          await work.write(other, ordered, at)
+          written.push(other)
+        }
       }
-      return succeeded(true)
+      return succeeded({ state: stateOf(await work.snapshot()), written })
     })
-    return done.ok ? succeeded(await this.state()) : failed(done.error)
+  }
+
+  /** The authors are told after the lists are saved, and a failure to tell never undoes a save: it is logged. */
+  private async tell(botIds: readonly string[], at: Date): Promise<void> {
+    if (botIds.length === 0) return
+    await this.authors.tellOfLanding(botIds, at).catch((error: unknown) => {
+      this.log.warn(
+        { botIds, error: String(error) },
+        'the authors of the bots chosen for the landing page were not told'
+      )
+    })
   }
 
   /** A bot chosen for the first time stands in the list of its own language too, when that list has room. */
@@ -123,8 +154,8 @@ export class LandingLists {
     first: readonly string[],
     settings: LandingSettings,
     at: Date
-  ): Promise<void> {
-    if (first.length === 0) return
+  ): Promise<SiteLanguage[]> {
+    if (first.length === 0) return []
     const languages = await work.languagesOf(first)
     const grown = new Map<SiteLanguage, string[]>()
     for (const botId of first) {
@@ -135,5 +166,6 @@ export class LandingLists {
       grown.set(own, [...list, botId])
     }
     for (const [own, botIds] of grown) await work.write(own, botIds, at)
+    return [...grown.keys()]
   }
 }

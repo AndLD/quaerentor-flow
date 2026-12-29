@@ -1,11 +1,6 @@
 'use client'
 
-import {
-  LANDING_RESERVE_MAX,
-  LANDING_SHOWN_MAX,
-  LANDING_SHOWN_MIN,
-  type LandingState
-} from '@quaerentor/contracts'
+import { LANDING_RESERVE_MAX, LANDING_SHOWN_MAX, LANDING_SHOWN_MIN, type LandingState } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useId, useState } from 'react'
 import { FormFailure } from '@/components/account/form-failure'
@@ -102,7 +97,10 @@ export function LandingListsCard({ first, canManage }: { first: LandingState; ca
   const panelId = useId()
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
-      <NumbersForm key={`${String(lists.state.settings.shown)}-${String(lists.state.settings.reserve)}`} lists={lists} />
+      <NumbersForm
+        key={`${String(lists.state.settings.shown)}-${String(lists.state.settings.reserve)}`}
+        lists={lists}
+      />
       {lists.changedMeanwhile && (
         <p role="status" className="text-sm font-medium" data-testid="landing-changed">
           {t('changedMeanwhile')}

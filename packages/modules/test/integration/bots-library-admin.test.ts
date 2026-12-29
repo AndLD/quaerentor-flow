@@ -135,7 +135,7 @@ describe('the bots library in the admin area, in the store', () => {
       NO_IMAGES,
       NO_LOG
     )
-    landing = new LandingLists(new PrismaLandingListsStore(database), admin, { now: () => now })
+    landing = new LandingLists(new PrismaLandingListsStore(database), admin, { now: () => now }, NO_LOG)
     controller = new LibraryAdminController(
       admin,
       new ReviewRules(new PrismaReviewSettingsStore(database), NO_TAGS, NO_PLAN, { now: () => at }, randomUUID),
@@ -570,13 +570,16 @@ describe('the bots library in the admin area, in the store', () => {
         id: null,
         change: { shown: 4, reserve: 2 }
       })
-      const saved = await controller.saveLandingList('uk', { version: 0, bots: [id] })
-      expect(of('saveLandingList', { language: 'uk' }, saved)).toEqual({
+      const savedNote = jest.fn()
+      const saved = await controller.saveLandingList('uk', { version: 0, bots: [id] }, savedNote)
+      expect(savedNote).toHaveBeenCalledWith({ written: ['uk'] })
+      expect(of('saveLandingList', { language: 'uk' }, saved, { written: ['uk', 'en'] })).toEqual({
         type: AUDIT_TARGET.BotsLibrary,
         id: null,
-        change: { language: 'uk', bots: ['News'] }
+        // The act wrote the list of another language too, which the log names
+        change: { language: 'uk', bots: ['News'], alsoWritten: { en: [] } }
       })
-      const copied = await controller.copyLandingOrder('uk', { version: 1 })
+      const copied = await controller.copyLandingOrder('uk', { version: 1 }, jest.fn())
       expect(of('copyLandingOrder', { language: 'uk' }, copied)).toMatchObject({ change: { language: 'uk' } })
       expect((await controller.landingLists()).settings).toEqual({ shown: 4, reserve: 2 })
 

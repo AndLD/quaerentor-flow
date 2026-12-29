@@ -40,8 +40,10 @@ const LEGAL = /admin-legal\.spec\.ts/
 const WEBSITE = /admin-website\.spec\.ts/
 // The pass over every page at 375 pixels (task 14.9), a spec for each two languages of the website (26.7), is a project of its own, so that the desktop and the 360-pixel phone do not run it again
 const WIDTH_PASS = /phone-width(-[a-z-]+)?\.spec\.ts/
+// The landing page's lists of bots are the service's one state too, which the lists of every language share: its spec runs alone, one test after another, at the desktop's width and then the phone's (I-234)
+const LANDING_LISTS = /admin-landing-lists\.spec\.ts/
 const BY_THEMSELVES =
-  /notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
+  /admin-landing-lists\.spec\.ts|notices\.spec\.ts|landing-switches\.spec\.ts|admit-next\.spec\.ts|content-visibility\.spec\.ts|bots-library\.spec\.ts|admin-defaults\.spec\.ts|maintenance\.spec\.ts|admin-legal\.spec\.ts|admin-website\.spec\.ts/
 const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 const PHONE = { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } }
 const PHONE_375 = { ...devices['Pixel 7'], viewport: { width: PHONE_WIDTH, height: 812 } }
@@ -95,7 +97,9 @@ const chainProjects: Project[] = [
   { name: 'legal-desktop', testMatch: LEGAL, dependencies: ['maintenance-phone'], use: DESKTOP },
   { name: 'legal-phone', testMatch: LEGAL, dependencies: ['legal-desktop'], use: PHONE },
   { name: 'website-desktop', testMatch: WEBSITE, dependencies: ['legal-phone'], use: DESKTOP },
-  { name: 'website-phone', testMatch: WEBSITE, dependencies: ['website-desktop'], use: PHONE }
+  { name: 'website-phone', testMatch: WEBSITE, dependencies: ['website-desktop'], use: PHONE },
+  { name: 'landing-lists-desktop', testMatch: LANDING_LISTS, dependencies: ['website-phone'], use: DESKTOP },
+  { name: 'landing-lists-phone', testMatch: LANDING_LISTS, dependencies: ['landing-lists-desktop'], use: PHONE }
 ]
 
 const server = (port: number, path: string): { url: string; reuseExistingServer: boolean; timeout: number } => ({

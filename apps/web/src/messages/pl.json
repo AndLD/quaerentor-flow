@@ -513,7 +513,7 @@
       "saving": "Zapisywanie…",
       "numbers": {
         "title": "Liczby strony głównej",
-        "shown": "Pokazywane boty",
+        "shown": "Boty widoczne dla odwiedzających",
         "shownHint": "Ilu botów widzą odwiedzający, od {min} do {max}; tak samo dla wszystkich języków. Dalej idą przykłady.",
         "reserve": "Miejsca w rezerwie",
         "reserveHint": "Ilu botów więcej trzyma lista, żeby następny pojawił się sam, gdy bot przed nim odejdzie albo przestanie być publiczny, od 0 do {max}.",
@@ -546,7 +546,7 @@
       "add": {
         "title": "Dodaj bota",
         "searchLabel": "Szukaj wśród publicznych botów po nazwie, e-mailu właściciela lub identyfikatorze",
-        "search": "Szukaj",
+        "search": "Znajdź",
         "searching": "Szukanie…",
         "results": "Znalezione boty publiczne",
         "add": "Dodaj bota „{name}”",

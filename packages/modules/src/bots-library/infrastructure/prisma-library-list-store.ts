@@ -1,4 +1,10 @@
-import { BOT_LANGUAGE, type BotLanguage, DEFAULT_LANDING_SETTINGS, landingCapacityOf, type SiteLanguage } from '@quaerentor/contracts'
+import {
+  BOT_LANGUAGE,
+  type BotLanguage,
+  DEFAULT_LANDING_SETTINGS,
+  landingCapacityOf,
+  type SiteLanguage
+} from '@quaerentor/contracts'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { Database } from '../../database/index.js'
 import { SNAPSHOT_STATUS } from '../application/bots-library-store.js'
@@ -63,7 +69,10 @@ export class PrismaLibraryListStore implements LibraryListStore {
   }
 
   async landing(language: SiteLanguage): Promise<string[]> {
-    const row = await this.database.botLandingSettings.findUnique({ where: { id: 1 }, select: { shown: true, reserve: true } })
+    const row = await this.database.botLandingSettings.findUnique({
+      where: { id: 1 },
+      select: { shown: true, reserve: true }
+    })
     const settings = row ?? DEFAULT_LANDING_SETTINGS
     // Only the places inside the two numbers count: a bot past them stays in the list, and is never shown. A bot of those places that is not public is skipped,
     // so the next one, in reserve, shows by itself; with no reserve a visitor sees one fewer

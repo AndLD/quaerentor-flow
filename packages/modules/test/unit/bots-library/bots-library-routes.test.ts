@@ -484,7 +484,9 @@ describe('the routes of the bots library (task 25.1)', () => {
     const landing = { cards: [] }
 
     expect(
-      await new PublicLibraryController({ landing: () => Promise.resolve(landing) } as unknown as LibraryList).landing('uk')
+      await new PublicLibraryController({ landing: () => Promise.resolve(landing) } as unknown as LibraryList).landing(
+        'uk'
+      )
     ).toBe(landing)
   })
 

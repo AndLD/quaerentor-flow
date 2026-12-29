@@ -62,7 +62,7 @@ describe('the limit of an address on the bots library through the API', () => {
     expect((await get(`/bots-library/bots/${BOT}`, address)).status).toBe(429)
     // Another address is not touched by it, and the landing page's own route is no part of the limit
     expect((await search('203.0.113.11')).status).toBe(200)
-    expect((await get('/bots-library/landing', address)).status).toBe(200)
+    expect((await get('/bots-library/landing/uk', address)).status).toBe(200)
 
     now = new Date(now.getTime() + MINUTE_MS)
     expect((await search(address)).status).toBe(200)

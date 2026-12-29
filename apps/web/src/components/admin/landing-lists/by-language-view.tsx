@@ -55,7 +55,9 @@ function AddBot({
         }}
       >
         <TextField
-          action={<SearchButton pending={found.form.pending} label={t('add.search')} pendingLabel={t('add.searching')} />}
+          action={
+            <SearchButton pending={found.form.pending} label={t('add.search')} pendingLabel={t('add.searching')} />
+          }
           name="landing-add-search"
           type="search"
           label={t('add.searchLabel')}
