@@ -44,7 +44,7 @@ little as can be**: one press on a page, Start in Telegram, one short message, a
 - A bot has readers only while **its owner is an admin with the permission for readers**; only they, and no guest of the bot, add and remove them. When the
   owner loses the permission, its readers get nothing until it is back. A bot handed over leaves its readers behind.
 - What readers get is made on whatever key the bot's runs spend: the owner's own, the account's or the bot's, or, while an admin has put the owner on the
-  service's keys, the service's. Readers do not depend on it. A [test run](./accounts.md#the-test-mode) and a test post never reach a reader.
+  service's keys, the service's. Readers do not depend on it. A [test run](./accounts.md#the-test-mode), a preview and the test post of a channel never reach a reader; the test post of the digest does, in its test mode (below).
 
 ## The posts
 
@@ -52,8 +52,9 @@ little as can be**: one press on a page, Start in Telegram, one short message, a
 - **A post is written once** for all of them, by one template, so more readers cost no more of the key. It begins with the name of the bot.
 - Each reader's sending stands alone: a chat that fails is tried again by itself, and neither fails the run nor holds the others back. The pace is
   that of the [personal digest](./publishing.md#destinations-and-networks), and so are the 48 hours in which a post can be taken down; a take-down and a resend reach every reader.
-- "Off" is the digest's own mode: the owner's chat gets nothing while the readers still get the post, and a bot with only that works. A digest that is a test feeds no reader, and an owner who is also a reader gets each post once.
+- "Off" is the digest's own mode: the owner's chat gets nothing while the readers still get the post, and a bot with only that works. A digest that is a test feeds no reader with the posts of its scheduled runs and of "Run now", which send nothing for it; its **test post** is the one exception, below. An owner who is also a reader gets each post once.
 - A bot whose only destination is the private chats works while at least one of them can be reached.
+- **The test post of the digest** ("Post a test here" of the card "Digest to your private chat", in the digest's test mode) goes to the readers too, each chat with a delivery of its own as a published post is sent, and to the owner's own chat where it is joined: one post is written, a chat that fails is tried again by itself and neither fails the run nor holds the others, and a person who is both the owner and a reader gets it once. It takes no news and covers no time window, as every test post. The same gate holds, read at the send: the bot's owner holds the permission for readers, otherwise only the owner's own chat gets it and the run says why. An owner's own chat that is not joined does not stop it while one reader can be reached. Only this post is sent so: the test post of a channel, the free test ("Test your bot for free") and a preview never reach a reader. **The card says it before the press**, in one line beside the button ("Goes to you and 3 readers", the count of those the post reaches now, the owner's own account not counted twice), and asks nothing after it; with no reader the card is as it was. Whoever may press the button sees the number, never who the readers are. A take-down and a resend of that post reach every chat that has it.
 
 ## How it stops, and how it starts again
 

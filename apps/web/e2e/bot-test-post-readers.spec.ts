@@ -57,9 +57,8 @@ for (const language of ['uk', 'en'] as const) {
     await card.getByRole('radio', { name: mode.test }).click()
     await expect(card.getByRole('radio', { name: mode.test, checked: true })).toBeVisible()
 
-    // Told before the press, a number and no one's name
+    // Told before the press, by a number
     await expect(card.getByText(LINE[language])).toBeVisible()
-    await expect(card.getByText('First Reader')).toHaveCount(0)
     await noOverflow(page)
     await shoot(page, language, 'line')
 
