@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { NotFoundException } from '@nestjs/common'
 import { BOT_READERS_SHOWN, botReadersSchema } from '@quaerentor/contracts'
 import type { BotHolding } from '../../src/bot-access/index.js'
+import type { CookieRequest } from '../../src/accounts/index.js'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { createReaderAdmin, ReaderLinks, ReaderRule } from '../../src/readers/index.js'
 import { PrismaReaderRepository } from '../../src/readers/infrastructure/prisma-reader-repository.js'
@@ -23,8 +24,9 @@ describe("the controller of a bot's readers, over a real store (task 27.4)", () 
   let drop: () => Promise<void>
   let controller: BotReadersController
   let permitted: Set<string>
-  const holder = (id: string, by?: string): BotHolding =>
-    ({ id, language: 'uk', timeZone: 'UTC', ...(by && { by }) })
+  let secondFactor = true
+  const REQUEST = { headers: { cookie: 'flow_session=secret' } } as unknown as CookieRequest
+  const holder = (id: string, by?: string): BotHolding => ({ id, language: 'uk', timeZone: 'UTC', ...(by && { by }) })
   const reader = (n: number, state = 'active'): Promise<unknown> =>
     database.telegramReader.create({
       data: {
@@ -55,7 +57,8 @@ describe("the controller of a bot's readers, over a real store (task 27.4)", () 
     controller = new BotReadersController(
       createReaderAdmin(database, clock),
       links,
-      new ReaderRule((ownerId) => Promise.resolve(permitted.has(ownerId)))
+      new ReaderRule((ownerId) => Promise.resolve(permitted.has(ownerId))),
+      { hasSecondFactor: () => Promise.resolve(secondFactor) }
     )
     for (const [id, email, language] of [
       [OWNER, 'owner@example.com', 'de'],
@@ -114,24 +117,38 @@ describe("the controller of a bot's readers, over a real store (task 27.4)", () 
     await make('00000000-0000-4000-8000-0000000000c2', BOT, 'en', now)
     await make('00000000-0000-4000-8000-0000000000c3', ELSEWHERE, 'uk', null)
 
-    const card = botReadersSchema.parse(await controller.read(holder(OWNER), BOT))
+    const card = botReadersSchema.parse(await controller.read(holder(OWNER), BOT, REQUEST))
     expect(card.language).toBe('de')
     expect(card.readers.map((each) => [each.telegramId, each.state])).toEqual([
       [ID(2), 'stopped'],
       [ID(1), 'active']
     ])
     expect(card.links).toEqual([{ id: '00000000-0000-4000-8000-0000000000c1', language: 'uk' }])
+    // Of a reader's bots only this one is given: the others are not the card's
+    expect(card.readers.flatMap((each) => each.bots.map((held) => held.id))).toEqual([BOT, BOT])
     expect(card.more).toBe(false)
   })
 
   it('answers a guest, who acts under the owner’s name, and an owner without the permission as for a bot that is not there', async () => {
-    await expect(Promise.resolve(controller.read(holder(OWNER, GUEST), BOT))).rejects.toBeInstanceOf(NotFoundException)
-    await expect(Promise.resolve(controller.read(holder(NO_PERMISSION), BOT))).rejects.toBeInstanceOf(NotFoundException)
+    await expect(Promise.resolve(controller.read(holder(OWNER, GUEST), BOT, REQUEST))).rejects.toBeInstanceOf(
+      NotFoundException
+    )
+    await expect(Promise.resolve(controller.read(holder(NO_PERMISSION), BOT, REQUEST))).rejects.toBeInstanceOf(
+      NotFoundException
+    )
     // The permission is read again at each call
     permitted.delete(OWNER)
-    await expect(Promise.resolve(controller.read(holder(OWNER), BOT))).rejects.toBeInstanceOf(NotFoundException)
+    await expect(Promise.resolve(controller.read(holder(OWNER), BOT, REQUEST))).rejects.toBeInstanceOf(
+      NotFoundException
+    )
     permitted.add(OWNER)
-    await expect(Promise.resolve(controller.read(holder(OWNER), BOT))).resolves.toBeDefined()
+    await expect(Promise.resolve(controller.read(holder(OWNER), BOT, REQUEST))).resolves.toBeDefined()
+    // A session that did not pass the authenticator's challenge, which the admin area refuses, reads nothing here either
+    secondFactor = false
+    await expect(Promise.resolve(controller.read(holder(OWNER), BOT, REQUEST))).rejects.toBeInstanceOf(
+      NotFoundException
+    )
+    secondFactor = true
   })
 
   it('lists no more than the card shows, and says there are more', async () => {
@@ -139,7 +156,7 @@ describe("the controller of a bot's readers, over a real store (task 27.4)", () 
       await reader(n)
       await database.readerBot.create({ data: { telegramId: BigInt(ID(n)), botId: BOT, addedAt: now } })
     }
-    const card = botReadersSchema.parse(await controller.read(holder(OWNER), BOT))
+    const card = botReadersSchema.parse(await controller.read(holder(OWNER), BOT, REQUEST))
     expect(card.readers).toHaveLength(BOT_READERS_SHOWN)
     expect(card.more).toBe(true)
   })

@@ -275,7 +275,7 @@ export class BotsController {
   ) {}
 
   private async botOf(result: Result<StoredBot, BotFailure | LimitBreach>, holder?: BotOwner): Promise<Bot> {
-    return seenBy(await botOf(result, (bot) => this.bots.nextRunOf(bot)), holder)
+    return seenBy(await botOf(result, (bot) => this.bots.nextRunOf(bot, holder?.by === undefined)), holder)
   }
 
   /** The channels the bot has now, each by its id with its network and address, read only for a manager, whose save is told to the owner by what it changed. */
@@ -413,7 +413,7 @@ export class BotsController {
       if (!result.ok) throw connectRefusal(result.error)
       await noteGift(this.gifts, owner, botId, GIFT_KIND.ChannelToken, body.destination.id)
       await tellOwner(this.notices, owner, botId, MANAGER_ACT.ChannelAdded, MANAGER_ACT.TokenGiven)
-      return seenBy(answerOf(result.value, await this.bots.nextRunOf(result.value)), owner)
+      return seenBy(answerOf(result.value, await this.bots.nextRunOf(result.value, owner.by === undefined)), owner)
     })
   }
 

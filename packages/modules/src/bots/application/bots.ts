@@ -116,13 +116,15 @@ export class Bots {
 
   /**
    * The time of a bot's next scheduled run; none for a paused bot, or one whose runs do not start: it has no live destination, unless its owner's own chat is
-   * off and its readers get the posts (task 27.4).
+   * off and its readers get the posts (task 27.4). A guest of the bot is shown the next run without its readers (`readers` false): a time that came and went
+   * with them would tell the guest that the bot has some.
    */
-  async nextRunOf(bot: StoredBot): Promise<Date | null> {
+  async nextRunOf(bot: StoredBot, readers = true): Promise<Date | null> {
     if (bot.state !== BOT_STATE.Active) return null
     const { destinations } = bot.configuration
     const works =
-      !noneLive(destinations) || (await this.worksForReaders(bot.id, bot.userId, hasOffDigest(destinations)))
+      !noneLive(destinations) ||
+      (readers && (await this.worksForReaders(bot.id, bot.userId, hasOffDigest(destinations))))
     return works ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, this.clock.now()) : null
   }
 

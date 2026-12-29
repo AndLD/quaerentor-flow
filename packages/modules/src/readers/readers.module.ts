@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common'
 import { PERMISSION } from '@quaerentor/contracts'
 import type { Clock, ReaderFeed } from '@quaerentor/kernel'
 import { createAccessControl } from '../access/index.js'
-import { IDENTITY, type Identity } from '../accounts/index.js'
+import { AccountsModule, IDENTITY, type Identity } from '../accounts/index.js'
 import type { Database } from '../database/index.js'
 import { CLOCK, DATABASE, SERVICE_BOT_NAME } from '../nest/index.js'
 import { EMAIL_SITE_URL } from '../notifications/index.js'
@@ -53,6 +53,7 @@ export const readerFeedProvider = { provide: READER_FEED, useFactory: createRead
  * invitation (27.5).
  */
 @Module({
+  imports: [AccountsModule],
   controllers: [ReadersAdminController, ReaderInvitationPageController, BotReadersController],
   providers: [
     { provide: READERS, useFactory: createReaders, inject: [DATABASE] },

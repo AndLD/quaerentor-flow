@@ -345,6 +345,8 @@ describe('the bots renamed, copied and listed with their next run', () => {
 
     const [withReaders, readersBot] = await make(feed(['7000000001']))
     expect(await withReaders.nextRunOf(readersBot)).toEqual(NEXT_RUN)
+    // A guest is shown none, so that a next run that came and went with the readers would not tell them there are some
+    expect(await withReaders.nextRunOf(readersBot, false)).toBeNull()
     expect(await withReaders.list(ANN)).toMatchObject([{ id: BOT_ID, nextRunAt: NEXT_RUN }])
     expect(asked).toContain(`${BOT_ID} ${ANN.id}`)
     // No reader to write to, or the rule says no: the audience is empty and the bot does not run

@@ -105,6 +105,7 @@ export function AddReader({
       >
         <TextField
           name="readerSearch"
+          type="search"
           label={admin('searchLabel')}
           value={search}
           maxLength={100}

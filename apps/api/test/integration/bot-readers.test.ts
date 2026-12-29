@@ -208,6 +208,31 @@ describe("the API's readers of a bot for its page of channels (task 27.4)", () =
     }
   })
 
+  it('tells a guest nothing by the next run, and reads nothing for a session that has no second factor', async () => {
+    const bot = await makeBot(OWNER)
+    await reader(60, 'active', bot.id)
+    await guest(bot.id, VIEWER.id, 'viewer')
+    const next = async (user: SignedInUser): Promise<string | null> =>
+      botSchema.parse((await call(user, 'GET', `/bots/${bot.id}`)).body).nextRunAt ?? null
+    // The owner has a next run, since the readers get the posts; the guest sees none, with or without readers
+    expect(await next(OWNER)).not.toBeNull()
+    expect(await next(VIEWER)).toBeNull()
+    // The admin area asks for the authenticator's challenge of the session, and so does the card
+    const plain = await signedIn(url, cognito, 'no-second-factor@example.com')
+    const role = roleSchema.parse(
+      (
+        await call(ADMIN, 'POST', '/admin/roles', {
+          name: 'readers without a factor',
+          permissions: [PERMISSION.ReadersManage]
+        })
+      ).body
+    )
+    expect((await call(ADMIN, 'PUT', `/admin/admins/${plain.id}/roles/${role.id}`)).status).toBe(200)
+    const own = await makeBot(plain)
+    expect((await call(plain, 'GET', `/bots/${own.id}/readers`)).status).toBe(404)
+    expect((await call(plain, 'POST', '/admin/readers/search', {})).status).toBe(403)
+  })
+
   it('lets only the owner who holds the permission change the readers of a bot, whatever a guest holds', async () => {
     const bot = await makeBot(OWNER)
     await database.telegramReader.create({
