@@ -269,6 +269,13 @@ export class RunServices {
     return this.#sent.filter((call) => call.token === token).flatMap(({ body }) => (body.text ? [body.text] : []))
   }
 
+  /** The chats that the bot of a token has sent a message to, in the order of the sends (I-238). */
+  chatsOf(token) {
+    return this.#sent
+      .filter((call) => call.token === token && call.method === 'sendMessage')
+      .map(({ body }) => String(body.chat_id))
+  }
+
   get url() {
     return `http://127.0.0.1:${String(this.#server.address().port)}`
   }

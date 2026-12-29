@@ -385,3 +385,97 @@ describe('the language of the posts of a bot with readers', () => {
     expect(screen.queryByTestId('readers-language-warning')).not.toBeInTheDocument()
   })
 })
+
+describe('the test post of the digest and its readers (I-238)', () => {
+  beforeEach(() => jest.useFakeTimers())
+  afterEach(() => jest.useRealTimers())
+
+  const testing = { ...richBot, configuration: withDigest(richBot.configuration, 'uk', DESTINATION_MODE.Test) }
+  const digestId = testing.configuration.destinations.find(isDigest)?.id ?? ''
+  const COUNT = `GET /api/bots/${BOT_ID}/destinations/${digestId}/test-post`
+  const POST = `POST /api/bots/${BOT_ID}/destinations/${digestId}/test-post`
+  const BOTS_OF_USER = {
+    [CHAT]: () => json(joined),
+    [BOTS]: () => json({ joined: true, bots: [], managerDown: false })
+  }
+  const press = (): void => {
+    fireEvent.click(within(card()).getByRole('button', { name: 'Post a test here' }))
+  }
+
+  it('says before the press who gets the post, and says the same after it, with no question', async () => {
+    const asked = stubApi({
+      ...BOTS_OF_USER,
+      [COUNT]: () => json({ readers: 3 }),
+      [POST]: () => json({ id: 'run-1' })
+    })
+    renderIn('en', <Channels bot={testing} readers={readers([reader('7001')])} />)
+    await tick()
+
+    expect(card()).toHaveTextContent('Goes to you and 3 readers')
+    expect(card()).toHaveTextContent('and the readers of this bot get it too')
+    press()
+    await tick()
+
+    expect(asked.some(({ method, path }) => method === 'POST' && path.endsWith('/test-post'))).toBe(true)
+    expect(card()).toHaveTextContent('A test post is on its way to you and 3 readers.')
+    expect(within(card()).queryByRole('group')).not.toBeInTheDocument()
+  })
+
+  it('uses the singular for one reader', async () => {
+    stubApi({ ...BOTS_OF_USER, [COUNT]: () => json({ readers: 1 }) })
+    renderIn('en', <Channels bot={testing} readers={readers([reader('7001')])} />)
+    await tick()
+
+    expect(card()).toHaveTextContent('Goes to you and 1 reader')
+    expect(card()).not.toHaveTextContent('1 readers')
+  })
+
+  it('shows the card as it was with no reader: no line, the hint and the answer of a channel', async () => {
+    stubApi({ ...BOTS_OF_USER, [COUNT]: () => json({ readers: 0 }), [POST]: () => json({ id: 'run-1' }) })
+    renderIn('en', <Channels bot={testing} readers={readers([])} />)
+    await tick()
+
+    expect(card()).not.toHaveTextContent('Goes to')
+    expect(card()).toHaveTextContent('gets a post only when you press “Post a test here”')
+    expect(card()).not.toHaveTextContent('readers of this bot get it too')
+    press()
+    await tick()
+    expect(card()).toHaveTextContent('A test post is on its way to Your private chat.')
+  })
+
+  it('asks nothing of the API for a user who has no readers to manage', async () => {
+    const asked = stubApi({ ...BOTS_OF_USER })
+    renderIn('en', <Channels bot={testing} readers={null} />)
+    await tick()
+
+    expect(asked.some(({ path }) => path.endsWith('/test-post'))).toBe(false)
+    expect(card()).not.toHaveTextContent('Goes to')
+  })
+
+  it('offers the test where the owner has joined no chat but the readers can be reached, and says it goes to them alone', async () => {
+    stubApi({
+      [CHAT]: () => json({ available: true }),
+      [BOTS]: () => json({ joined: false, bots: [], managerDown: false }),
+      [COUNT]: () => json({ readers: 2 }),
+      [POST]: () => json({ id: 'run-1' })
+    })
+    renderIn('en', <Channels bot={testing} readers={readers([reader('7001'), reader('7002')])} />)
+    await tick()
+
+    expect(card()).toHaveTextContent('Goes to 2 readers (your own chat is not joined)')
+    press()
+    await tick()
+    expect(card()).toHaveTextContent('A test post is on its way to 2 readers.')
+  })
+
+  it('does not offer the test where nobody gets it: no chat joined and no reader who can be reached', async () => {
+    stubApi({
+      [CHAT]: () => json({ available: true }),
+      [BOTS]: () => json({ joined: false, bots: [], managerDown: false })
+    })
+    renderIn('en', <Channels bot={testing} readers={readers([reader('7001', { state: 'stopped' })])} />)
+    await tick()
+
+    expect(within(card()).queryByRole('button', { name: 'Post a test here' })).not.toBeInTheDocument()
+  })
+})

@@ -1863,7 +1863,12 @@
         "lastLive": "{channel} est le dernier canal en service. Sans canal en service, aucune exécution planifiée ne démarre et « Exécuter maintenant » est refusé. Le basculer quand même ?",
         "yes": "Oui, le basculer",
         "no": "Le garder en service",
-        "working": "Basculement…"
+        "working": "Basculement…",
+        "testHintReaders": "Test : ne reçoit une publication que lorsque vous appuyez sur « Publier un essai ici », et les lecteurs de ce bot la reçoivent aussi. Cette exécution ne prend aucune actualité, la prochaine exécution planifiée la publie donc encore dans les canaux en service.",
+        "reach": "Va à vous et à {count, plural, one {# lecteur} many {# de lecteurs} other {# lecteurs}}",
+        "reachReaders": "Va à {count, plural, one {# lecteur} many {# de lecteurs} other {# lecteurs}} (votre propre conversation n’est pas reliée)",
+        "postedReaders": "Une publication d’essai est en route vers vous et {count, plural, one {# lecteur} many {# de lecteurs} other {# lecteurs}}.",
+        "postedOnlyReaders": "Une publication d’essai est en route vers {count, plural, one {# lecteur} many {# de lecteurs} other {# lecteurs}}."
       },
       "readers": {
         "title": "Lecteurs",

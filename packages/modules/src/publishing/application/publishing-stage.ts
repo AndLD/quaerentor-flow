@@ -16,7 +16,6 @@ import {
   type Notifier,
   describeError,
   PassingFailure,
-  publishes,
   type ReaderFeed,
   REVIEW_AT_END,
   REVIEW_STATE,
@@ -26,7 +25,7 @@ import {
   STAGE
 } from '@quaerentor/kernel'
 import type { BotSecrets, Bots } from '../../bots/index.js'
-import { BrokenRuns, type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
+import { BrokenRuns, readersGetPost, type Runs, STAGE_RETRY, type StoredRun } from '../../runs/index.js'
 import type { PostRewriter, WrittenPost, Writings } from '../../writing/index.js'
 import {
   DELIVERY_STATE,
@@ -442,8 +441,8 @@ export class PublishingStage {
     let waits: readonly number[] | undefined
     const channels = configuration.destinations.some(({ network }) => network !== NETWORK.Digest)
     const sendsTo = await this.sentTo(run)
-    // A preview, a test run and a post to one test channel never reach a reader
-    const toReaders = publishes(run.trigger) ? this.readers : undefined
+    // Which posts go to the readers is one rule (`readersGetPost`): a preview, a test run and a test of a channel never do
+    const toReaders = this.readers
     for (const post of await this.writings.postsOf(run.id)) {
       const destination = configuration.destinations.find((candidate) => candidate.id === post.destinationId)
       if (destination === undefined) continue
@@ -466,7 +465,9 @@ export class PublishingStage {
         deliveries.push(sent.delivery)
         if (sent.waiting) waits = channels ? MIXED_WAITS_MS : DIGEST_WAITS_MS
       }
-      if (toReaders !== undefined && sendsTo.readers(destination.id)) {
+      // A post that was emptied after its days has nothing to send to a reader who was not taken yet
+      const readable = post.deletedAt === undefined || (await this.readerRows?.stateOf(run.id))?.taken === true
+      if (toReaders !== undefined && readable && sendsTo.readers(destination.id)) {
         const messages = await this.messagesOf(run, destination, post)
         // The chat that the digest wrote to is not written to again as a reader's, though the digest is off now; one the reader got it in is the reader's
         const written = covered ? null : (ownerChat ?? (await this.digestWentTo(run.id, destination.id)))
@@ -504,19 +505,15 @@ export class PublishingStage {
   /**
    * Whom the bot's settings of now let a run's post go to, by destination: the owner's own chat, not where it is off (task 21.14), and for a post
    * that waited for review (task 24.1), which a user publishes later than it was written, only where it is live now, so not where it was switched
-   * to test or off, or taken from the bot, meanwhile; and the readers, who get the digest's post whether the owner's own chat is on or off, and
-   * not where the digest is a test or was taken from the bot.
+   * to test or off, or taken from the bot, meanwhile; and the readers, by the rule of `readersGetPost`: the digest's post, whether the owner's own
+   * chat is on or off, and not where the digest is a test, nor taken from the bot, unless the run is the test post pressed for that digest in test mode (I-238).
    */
   private async sentTo(
-    run: Pick<StoredRun, 'userId' | 'botId' | 'review'>
+    run: Pick<StoredRun, 'userId' | 'botId' | 'review' | 'trigger' | 'destinationId'>
   ): Promise<{ owner: (destinationId: string) => boolean; readers: (destinationId: string) => boolean }> {
     const newest = await this.bots.newestOf(run.userId, run.botId)
     const destinations = newest?.configuration.destinations ?? []
-    const readers = new Set(
-      destinations
-        .filter(({ network, mode }) => network === NETWORK.Digest && mode !== DESTINATION_MODE.Test)
-        .map(({ id }) => id)
-    )
+    const readers = new Set(destinations.filter((destination) => readersGetPost(destination, run)).map(({ id }) => id))
     if (run.review?.state === REVIEW_STATE.Published) {
       const live = new Set(destinations.filter(({ mode }) => mode === DESTINATION_MODE.Live).map(({ id }) => id))
       return { owner: (id) => live.has(id), readers: (id) => readers.has(id) }

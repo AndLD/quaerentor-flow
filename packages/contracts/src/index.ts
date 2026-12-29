@@ -1351,8 +1351,10 @@ export {
   BOT_READERS_SHOWN,
   botReaderLinkSchema,
   botReadersSchema,
+  testPostReadersSchema,
   type BotReaderLink,
-  type BotReaders
+  type BotReaders,
+  type TestPostReaders
 } from './readers/bot-readers.js'
 
 export {

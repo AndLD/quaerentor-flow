@@ -3,6 +3,7 @@ import { RUN_TRIGGER } from '@quaerentor/kernel'
 import {
   destinationsOfRun,
   destinationsToRewrite,
+  readersGetPost,
   readersOfRun
 } from '../../../src/runs/application/run-destinations.js'
 import { ownerConfiguration } from '../../support/owner-configuration.js'
@@ -105,6 +106,42 @@ describe('the destinations of a run by their modes (task 21.14)', () => {
       expect(asked).toEqual([])
       expect(await readersOfRun(feed, digest('off'), run)).toBe(true)
       expect(await readersOfRun({ audienceOf: () => Promise.resolve({ readers: [] }) }, digest('off'), run)).toBe(false)
+    })
+  })
+  describe('who the post of a destination goes to among the readers (I-238)', () => {
+    const digestIn = (
+      mode: 'live' | 'test' | 'off'
+    ): Pick<BotConfiguration, 'destinations'>['destinations'][number] => ({
+      ...main,
+      id: 'digest',
+      network: NETWORK.Digest,
+      channel: DIGEST_CHANNEL,
+      mode
+    })
+    const test = { trigger: RUN_TRIGGER.ChannelTest, destinationId: 'digest' }
+
+    it('gives the readers the test post of the digest pressed in its test mode, and of no other mode', () => {
+      expect(readersGetPost(digestIn('test'), test)).toBe(true)
+      expect(readersGetPost(digestIn('live'), test)).toBe(false)
+      expect(readersGetPost(digestIn('off'), test)).toBe(false)
+    })
+
+    it('gives them nothing of a test pressed for another destination, of a channel, a preview and the free test', () => {
+      expect(readersGetPost(digestIn('test'), { trigger: RUN_TRIGGER.ChannelTest, destinationId: 'other' })).toBe(false)
+      expect(readersGetPost(digestIn('test'), { trigger: RUN_TRIGGER.ChannelTest })).toBe(false)
+      expect(
+        readersGetPost({ ...main, mode: 'test' }, { trigger: RUN_TRIGGER.ChannelTest, destinationId: main.id })
+      ).toBe(false)
+      expect(readersGetPost(digestIn('test'), { trigger: RUN_TRIGGER.Preview })).toBe(false)
+      expect(readersGetPost(digestIn('live'), { trigger: RUN_TRIGGER.Test })).toBe(false)
+    })
+
+    it('keeps the posts that are published for good as they were: the digest live or off, and not a test', () => {
+      for (const trigger of [RUN_TRIGGER.Scheduled, RUN_TRIGGER.Manual]) {
+        expect(readersGetPost(digestIn('live'), { trigger })).toBe(true)
+        expect(readersGetPost(digestIn('off'), { trigger })).toBe(true)
+        expect(readersGetPost(digestIn('test'), { trigger })).toBe(false)
+      }
     })
   })
 })

@@ -8,11 +8,26 @@ export interface RunTarget {
 }
 
 /**
+ * Whether the bot's readers get the post written for a destination of a run (task 27.2, I-238), the one place that says it. Only the digest has
+ * readers. A run that publishes for good sends its post to them whether the owner's own chat is live or off, and not while the digest is a test. The
+ * test post of the digest, pressed in its test mode (`channel_test`), goes to them too, and only for the digest it was pressed for. A test of a
+ * channel, the free test and a preview never reach a reader.
+ */
+export function readersGetPost(
+  { id, network, mode }: Pick<Destination, 'id' | 'network' | 'mode'>,
+  { trigger, destinationId }: RunTarget
+): boolean {
+  if (network !== NETWORK.Digest) return false
+  if (trigger === RUN_TRIGGER.ChannelTest) return id === destinationId && mode === DESTINATION_MODE.Test
+  return publishes(trigger) && mode !== DESTINATION_MODE.Test
+}
+
+/**
  * Whether a run's post is written for a digest whose owner's own chat is off (task 27.2): the bot's readers get the digest's post whether the
  * owner's chat is on or off, in a run that publishes for good, so the post is written for it all the same.
  */
-const feedsReaders = ({ network, mode }: Destination, trigger: RunTrigger, readers: boolean): boolean =>
-  readers && publishes(trigger) && network === NETWORK.Digest && mode === DESTINATION_MODE.Off
+const feedsReaders = (destination: Destination, trigger: RunTrigger, readers: boolean): boolean =>
+  readers && destination.mode === DESTINATION_MODE.Off && readersGetPost(destination, { trigger })
 
 /**
  * Whether the readers of a bot may get what a run publishes: it is asked of the feed, and only where the bot has a digest whose owner's own chat is off,

@@ -1863,7 +1863,12 @@
         "lastLive": "{channel} ist der letzte Live-Kanal. Ohne Live-Kanal startet kein geplanter Lauf, und „Jetzt ausführen“ wird abgelehnt. Trotzdem umschalten?",
         "yes": "Ja, umschalten",
         "no": "Live lassen",
-        "working": "Wird umgeschaltet …"
+        "working": "Wird umgeschaltet …",
+        "testHintReaders": "Test: bekommt einen Beitrag nur, wenn Sie „Hier einen Test veröffentlichen“ drücken, und die Leser dieses Bots bekommen ihn auch. Dieser Lauf nimmt keine Nachrichten weg, daher veröffentlicht der nächste geplante Lauf sie noch in den Live-Kanälen.",
+        "reach": "Geht an Sie und {count, plural, one {# Leser} other {# Leser}}",
+        "reachReaders": "Geht an {count, plural, one {# Leser} other {# Leser}} (Ihr eigener Chat ist nicht verbunden)",
+        "postedReaders": "Ein Testbeitrag ist unterwegs zu Ihnen und {count, plural, one {# Leser} other {# Lesern}}.",
+        "postedOnlyReaders": "Ein Testbeitrag ist unterwegs zu {count, plural, one {# Leser} other {# Lesern}}."
       },
       "readers": {
         "title": "Leser",

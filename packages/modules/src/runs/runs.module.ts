@@ -7,11 +7,13 @@ import type { Database } from '../database/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER, RUN_SETTINGS } from '../nest/index.js'
 import { READER_FEED, readerFeedProvider } from '../readers/index.js'
+import { createChatRepository } from '../service-bot/index.js'
 import { RUNS, Runs, type RunSettings } from './application/runs.js'
+import { TEST_POST_AUDIENCE, TestPostAudience } from './application/test-post-audience.js'
 import { PrismaRunRepository } from './infrastructure/prisma-run-repository.js'
 import { withStoredTestLimits } from './infrastructure/stored-test-limits.js'
 import { RunStartConsumer } from './interfaces/run-start.consumer.js'
-import { ChannelTestController, RunsController } from './interfaces/runs.controller.js'
+import { ChannelTestController, ChannelTestReadersController, RunsController } from './interfaces/runs.controller.js'
 
 /** The facade of the runs, which both processes take. */
 const runsProvider = {
@@ -39,11 +41,22 @@ const runsProvider = {
   inject: [DATABASE, BOTS, JOB_QUEUE, CLOCK, RUN_SETTINGS, USER_LIMITS, NOTIFIER, READER_FEED]
 }
 
+/** How many readers a test post of a digest reaches, for the line beside its button (I-238). */
+const testPostAudienceProvider = {
+  provide: TEST_POST_AUDIENCE,
+  useFactory: (database: Database, readers: ReaderFeed): TestPostAudience =>
+    new TestPostAudience(
+      readers,
+      async (userId) => (await createChatRepository(database).chatOfUser(userId))?.chatId ?? null
+    ),
+  inject: [DATABASE, READER_FEED]
+}
+
 /** The API's part of the runs: "run now" and a bot's list of runs. */
 @Module({
   imports: [AccountsModule, BotsModule, PlansModule],
-  controllers: [RunsController, ChannelTestController],
-  providers: [runsProvider, readerFeedProvider],
+  controllers: [RunsController, ChannelTestController, ChannelTestReadersController],
+  providers: [runsProvider, readerFeedProvider, testPostAudienceProvider],
   exports: [RUNS]
 })
 export class RunsModule {}

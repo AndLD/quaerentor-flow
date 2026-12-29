@@ -56,6 +56,25 @@ export function DigestCard({
   const readersGet = forReaders && readers.readers.some(({ state }) => state === ADMIN_READER_STATE.Active)
   const on = digest !== undefined && !(forReaders && digest.mode === DESTINATION_MODE.Off)
 
+  // How many readers a test post reaches, told beside its button (I-238): a number, asked of the API while the digest is in test mode
+  const [readerCount, setReaderCount] = useState(0)
+  const testId = readers !== null && digest?.mode === DESTINATION_MODE.Test ? digest.id : null
+  useEffect(() => {
+    if (testId === null) return
+    let current = true
+    void api
+      .GET('/bots/{botId}/destinations/{destinationId}/test-post', {
+        params: { path: { botId: bot.id, destinationId: testId } }
+      })
+      .then(({ data }) => {
+        if (current) setReaderCount(data?.readers ?? 0)
+      })
+      .catch(() => undefined)
+    return () => {
+      current = false
+    }
+  }, [api, bot.id, testId, readers])
+
   useEffect(() => {
     void api
       .GET('/account/telegram-bots')
@@ -88,8 +107,17 @@ export function DigestCard({
     <>
       {!joined && !waiting && <p className="text-sm">{t('notJoined')}</p>}
       {joined && <p className="text-sm font-medium">{t(on ? 'on' : 'off', { name: state.chat?.name ?? '' })}</p>}
-      {joined && digest !== undefined && (
-        <ChannelMode bot={bot} destination={digest} name={t('name')} readersGet={readersGet} onChanged={onChanged} />
+      {/* The readers get a test post though the owner's own chat is not joined (I-238): the test is offered then too */}
+      {(joined || readersGet) && digest !== undefined && (
+        <ChannelMode
+          bot={bot}
+          destination={digest}
+          name={t('name')}
+          readersGet={readersGet}
+          readerCount={testId === null ? 0 : readerCount}
+          ownChat={joined}
+          onChanged={onChanged}
+        />
       )}
       {waiting && url !== undefined && <StartLink url={url} />}
       {ended && (

@@ -34,3 +34,20 @@ describe('the digest that waits for a chat, when the bot has readers (task 27.2)
     expect(await judgeWith(['5001']).judge(run, configuration)).toBeNull()
   })
 })
+
+describe('the test post of the digest, pressed where the owner has joined no chat (I-238)', () => {
+  const test = (mode: 'test') => ({
+    configuration: { ...configuration, destinations: [{ ...configuration.destinations[0], mode }] as never },
+    run: { userId: 'owner', botId: 'bot', trigger: RUN_TRIGGER.ChannelTest, destinationId: 'digest' } as const
+  })
+
+  it('lets the press through while the bot has a reader who can be reached', async () => {
+    const { configuration: testing, run: pressed } = test('test')
+    expect(await judgeWith(['5001']).judge(pressed, testing)).toBeNull()
+  })
+
+  it('refuses it as before while nobody can get the post but the owner’s own chat, which is not joined', async () => {
+    const { configuration: testing, run: pressed } = test('test')
+    expect(await judgeWith([]).judge(pressed, testing)).toBe(SKIP_REASON.DigestUnavailable)
+  })
+})
