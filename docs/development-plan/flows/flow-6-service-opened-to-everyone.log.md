@@ -3829,6 +3829,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Executor:** session · **Worker:** `local_4b34f305-8076-4588-bb69-194b8fcde9d6` (f6-r56-cut-0-2-13) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 56
 
-### 2026-12-29 10:39 — decision D2: I-238 is added to `0.2.13`, and the cut goes on beside it
-- **By the owner, on 2026-12-29:** a colleague tried `0.2.12` and found that "Post a test here" of a digest in test mode goes to the owner's chat alone; "We want it to send to readers in the test mode as well. If it indeed works like this, add this fix to 0.2.13". The code does so by the rule of 27.2, which the issue changes; the free test and a preview stay the owner's alone
-- **The cut is not held:** the orchestrator first told the worker of the cut to wait for I-238; the owner wrote at once "do not stop the 0.2.13", and the hold was lifted. Row 55 is open again with I-238 (2 SP), built beside 10m; whether the release waits for it is the owner's to say
+### 2026-12-29 10:40 — decision D2: I-238 is planned as `0.2.14`, and `0.2.13` goes on without it
+- **By the owner, on 2026-12-29:** a colleague tried `0.2.12` and found that "Post a test here" of a digest in test mode goes to the owner's chat alone. The code does so by the rule of 27.2, which the issue changes; the free test and a preview stay the owner's alone. Asked first for `0.2.13`, then: "Wait, do not stop the 0.2.13" and "You can add new fix to 0.2.14"
+- **The cut:** the orchestrator had told its worker to wait for I-238, and took that back within minutes
+- **The plan:** steps 10n (I-238, 2 SP) and 10o (the cut of `0.2.14`), rows 57 and 58 of the map; the acceptance (step 12, 16.9) comes after them. No unit of them starts before the owner's word
