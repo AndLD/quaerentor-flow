@@ -62,7 +62,6 @@ export function DigestCard({
   useEffect(() => {
     if (testId === null) return
     let current = true
-    setReaderCount(null)
     void api
       .GET('/bots/{botId}/destinations/{destinationId}/test-post', {
         params: { path: { botId: bot.id, destinationId: testId } }
