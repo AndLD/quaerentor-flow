@@ -3577,7 +3577,7 @@
           "perAddressADay": "Testläufe einer Adresse pro Tag",
           "keptForNewcomers": "Vom Tag für Neulinge zurückgehalten",
           "judgementsPerUserADay": "Themenbeurteilungen eines Nutzers pro Tag",
-          "ideasPerUserADay": "Bots aus einem Satz eines Nutzers pro Tag",
+          "ideasPerUserADay": "Bots aus einem Satz eines Nutzers pro 24-Stunden-Fenster",
           "ideasADay": "Bots aus einem Satz pro Tag mit den Schlüsseln des Dienstes",
           "widerPerUser": "Läufe mit Websuche eines Nutzers insgesamt",
           "widerADay": "Läufe mit Websuche pro Tag",
@@ -4131,7 +4131,22 @@
     "fieldError": "Füllen Sie dieses Feld aus.",
     "searchesWeb": "Der Test durchsucht auch das Web, nicht nur die Nachrichten.",
     "newsOnly": "Es werden jetzt nur die Nachrichten durchsucht: Die Websuche der kostenlosen Tests ist aufgebraucht. Der Bot kann das Web mit Ihrem eigenen Tavily-Schlüssel durchsuchen.",
-    "blockedError": "Zeile {line} der gesperrten Seiten ist weder eine Domain wie example.com noch eine Endung wie .ru."
+    "blockedError": "Zeile {line} der gesperrten Seiten ist weder eine Domain wie example.com noch eine Endung wie .ru.",
+    "allowance": {
+      "left": "KI-Vorschläge: noch {left} von {most}.",
+      "back": "{day, select, today {Alle {most} sind heute um {time} zurück, in {wait}.} other {Alle {most} sind morgen um {time} zurück, in {wait}.}}",
+      "waitHoursMinutes": "{hours} Std. {minutes} Min.",
+      "waitHours": "{hours} Std.",
+      "waitMinutes": "{minutes} Min.",
+      "untouched": "KI-Vorschläge: {most} von {most} übrig, für 24 Stunden ab der ersten Anfrage.",
+      "eachCounts": "Jede Anfrage zählt, auch eine Rückfrage und eine erneute Anfrage.",
+      "none": "Keine KI-Vorschläge mehr übrig.",
+      "byHandNow": "Ein Bot lässt sich jetzt gleich von Hand erstellen.",
+      "byHand": "Bot von Hand erstellen",
+      "serviceNone": "Derzeit sind keine KI-Vorschläge verfügbar.",
+      "serviceKey": "Ein eigener Gemini-Schlüssel schaltet sie frei.",
+      "addKey": "Eigenen Schlüssel hinzufügen"
+    }
   },
   "Setup": {
     "title": "Ihr erster Beitrag",

@@ -4,7 +4,12 @@ import { botIdeaQueue, type BotIdea, botProposalSchema, setPreviewLanguages } fr
 import { RUN_TRIGGER } from '@quaerentor/kernel'
 import type { User } from '../../src/accounts/index.js'
 import { BOT_IDEAS, BotIdeas, IDEA_FAILURE } from '../../src/bot-ideas/application/bot-ideas.js'
-import type { BotIdeaRepository, IdeaOutcome, StoredIdea } from '../../src/bot-ideas/application/bot-idea-repository.js'
+import type {
+  BotIdeaRepository,
+  IdeaOutcome,
+  IdeaStanding,
+  StoredIdea
+} from '../../src/bot-ideas/application/bot-idea-repository.js'
 import { type IdeaAnswer, ideaRules } from '../../src/bot-ideas/application/idea-rules.js'
 import { MAKE_BOT_IDEA, MakeBotIdea, outcomeOf } from '../../src/bot-ideas/application/make-bot-idea.js'
 import { proposalOf } from '../../src/bot-ideas/application/proposal.js'
@@ -197,6 +202,15 @@ class MemoryIdeas implements BotIdeaRepository {
     return Promise.resolve(this.full)
   }
 
+  current: IdeaStanding = { used: 0, startedAt: null, endsAt: null, serviceFull: false }
+
+  readonly standingOf: string[] = []
+
+  standing(userId: string): Promise<IdeaStanding> {
+    this.standingOf.push(userId)
+    return Promise.resolve(this.current)
+  }
+
   find(): Promise<BotIdea | null> {
     return Promise.resolve(this.stored)
   }
@@ -317,6 +331,57 @@ describe('a request for a bot from a sentence', () => {
     expect(await ideas().create(user, request)).toEqual({ ok: false, error: IDEA_FAILURE.Used })
     repository.full = 'service'
     expect(await ideas().create(user, request)).toEqual({ ok: false, error: IDEA_FAILURE.Busy })
+  })
+
+  describe('what is left of them (I-237)', () => {
+    const day = 24 * 60 * 60 * 1000
+
+    it('is all of them, and no time to the reset, before the first request of a window', async () => {
+      expect(await ideas().allowance(user.id)).toEqual({
+        most: 10,
+        left: 10,
+        resetsAt: null,
+        serviceUsedUp: false,
+        readAt: at.toISOString()
+      })
+      expect(repository.standingOf).toEqual([user.id])
+    })
+
+    it('is the rest of the window, and the moment when all of them are back', async () => {
+      const began = new Date(at.getTime() - 3 * 60 * 60 * 1000)
+      repository.current = { used: 7, startedAt: began, endsAt: new Date(began.getTime() + day), serviceFull: false }
+      expect(await ideas().allowance(user.id)).toMatchObject({
+        most: 10,
+        left: 3,
+        resetsAt: new Date(began.getTime() + day).toISOString()
+      })
+    })
+
+    it('is none, never below, where more were made than the limit says: an admin lowered it', async () => {
+      repository.current = { used: 12, startedAt: at, endsAt: new Date(at.getTime() + day), serviceFull: false }
+      expect((await ideas().allowance(user.id)).left).toBe(0)
+    })
+
+    it("tells that the service's day is used up, with no number of it, for a user who spends its key", async () => {
+      repository.current = { used: 0, startedAt: null, endsAt: null, serviceFull: true }
+      const told = await ideas().allowance(user.id)
+      expect(told.serviceUsedUp).toBe(true)
+      expect(Object.keys(told).sort()).toEqual(['left', 'most', 'readAt', 'resetsAt', 'serviceUsedUp'])
+    })
+
+    it("holds a user of their own key back by the service's day never, but by an admin's switch to its keys", async () => {
+      repository.current = { used: 0, startedAt: null, endsAt: null, serviceFull: true }
+      ownKey = true
+      expect((await ideas().allowance(user.id)).serviceUsedUp).toBe(false)
+      onServiceKeys = true
+      expect((await ideas().allowance(user.id)).serviceUsedUp).toBe(true)
+    })
+
+    it('is given by the route of the allowance, to the signed-in user alone', async () => {
+      const answer = await new BotIdeasController(ideas()).allowance(user)
+      expect(answer).toMatchObject({ most: 10, left: 10 })
+      expect(repository.standingOf).toEqual([user.id])
+    })
   })
 
   it('answers the HTTP codes the pages tell the user by', async () => {

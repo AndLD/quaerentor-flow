@@ -50,7 +50,9 @@ jest.mock('../../src/lib/bots/read-runs', () => ({
 jest.mock('../../src/lib/bots/read-test', () => ({
   readTestMode: () => Promise.resolve({ closed: true }),
   readTestRefusal: () => Promise.resolve(undefined),
-  hasOwnGeminiKey: () => Promise.resolve(false)
+  hasOwnGeminiKey: () => Promise.resolve(false),
+  readIdeaAllowance: () =>
+    Promise.resolve({ most: 10, left: 10, resetsAt: null, serviceUsedUp: false, readAt: '2026-12-29T10:00:00.000Z' })
 }))
 jest.mock('../../src/lib/keys/read-keys', () => ({
   readKeys: () => mockKeys(),
@@ -72,6 +74,8 @@ jest.mock('next-intl/server', () => ({
 }))
 
 const withoutChannel: Bot = { ...richBot, configuration: { ...richBot.configuration, destinations: [] } }
+/** All ten left, none yet used. */
+const ALLOWANCE = { most: 10, left: 10, resetsAt: null, serviceUsedUp: false, readAt: '2026-12-29T10:00:00.000Z' }
 const press = (name: string): void => {
   fireEvent.click(screen.getByRole('button', { name }))
 }
@@ -336,6 +340,8 @@ describe('the guide to real work', () => {
         language="uk"
         timeZone="Europe/Berlin"
         botLimit={1}
+        botsUsed={0}
+        allowance={ALLOWANCE}
         sentenceLimit={500}
         mode={closedMode}
         ownKey={false}
@@ -365,6 +371,8 @@ describe('the guide to real work', () => {
         language="en"
         timeZone="Europe/Berlin"
         botLimit={1}
+        botsUsed={0}
+        allowance={ALLOWANCE}
         sentenceLimit={500}
         mode={{ ...closedMode, closed: false }}
         ownKey={false}
@@ -391,6 +399,8 @@ describe('the guide to real work', () => {
         language="en"
         timeZone="Europe/Berlin"
         botLimit={1}
+        botsUsed={0}
+        allowance={ALLOWANCE}
         sentenceLimit={500}
         mode={{ ...closedMode, closed: false }}
         ownKey={false}

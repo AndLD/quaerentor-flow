@@ -268,6 +268,7 @@ export {
   botProposalSchema,
   createBotIdeaSchema,
   IDEA_DESCRIPTION_MAX,
+  ideaAllowanceSchema,
   IDEA_NAME_MAX,
   IDEA_SENTENCE,
   IDEA_STATE,
@@ -275,6 +276,7 @@ export {
   type BotIdeaJob,
   type BotProposal,
   type CreateBotIdea,
+  type IdeaAllowance,
   type IdeaState
 } from './bots/bot-idea.js'
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'

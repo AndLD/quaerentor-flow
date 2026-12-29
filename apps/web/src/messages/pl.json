@@ -3577,7 +3577,7 @@
           "perAddressADay": "Uruchomienia próbne z jednego adresu dziennie",
           "keptForNewcomers": "Zachowane z dnia dla nowych osób",
           "judgementsPerUserADay": "Oceny tematów użytkownika dziennie",
-          "ideasPerUserADay": "Boty ze zdania użytkownika dziennie",
+          "ideasPerUserADay": "Boty ze zdania użytkownika w oknie 24 godzin",
           "ideasADay": "Boty ze zdania dziennie na kluczach usługi",
           "widerPerUser": "Uruchomienia z wyszukiwaniem w internecie użytkownika w ogóle",
           "widerADay": "Uruchomienia z wyszukiwaniem w internecie dziennie",
@@ -4131,7 +4131,22 @@
     "fieldError": "Wypełnij to pole.",
     "searchesWeb": "Test przeszukuje też internet, nie tylko wiadomości.",
     "newsOnly": "Przeszukiwane są teraz tylko wiadomości: wyszukiwanie w internecie w darmowych testach zostało wykorzystane. Bot może przeszukiwać internet za pomocą Twojego własnego klucza Tavily.",
-    "blockedError": "Wiersz {line} zablokowanych stron nie jest ani domeną w rodzaju example.com, ani końcówką w rodzaju .ru."
+    "blockedError": "Wiersz {line} zablokowanych stron nie jest ani domeną w rodzaju example.com, ani końcówką w rodzaju .ru.",
+    "allowance": {
+      "left": "Propozycje AI: zostało {left} z {most}.",
+      "back": "{day, select, today {Wszystkie {most} wrócą dziś o {time}, za {wait}.} other {Wszystkie {most} wrócą jutro o {time}, za {wait}.}}",
+      "waitHoursMinutes": "{hours} godz. {minutes} min",
+      "waitHours": "{hours} godz.",
+      "waitMinutes": "{minutes} min",
+      "untouched": "Propozycje AI: {most} z {most}, przez 24 godziny od pierwszego zapytania.",
+      "eachCounts": "Każde zapytanie się liczy, także pytanie zwrotne i ponowne zapytanie.",
+      "none": "Nie zostały żadne propozycje AI.",
+      "byHandNow": "Bota można utworzyć ręcznie od razu.",
+      "byHand": "Utwórz bota ręcznie",
+      "serviceNone": "Propozycje AI są teraz niedostępne.",
+      "serviceKey": "Otwiera je własny klucz Gemini.",
+      "addKey": "Dodaj własny klucz"
+    }
   },
   "Setup": {
     "title": "Twój pierwszy post",

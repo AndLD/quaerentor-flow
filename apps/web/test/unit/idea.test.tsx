@@ -1,5 +1,7 @@
-import type { BotProposal, TestMode } from '@quaerentor/contracts'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { type BotProposal, type IdeaAllowance, type TestMode, UNLIMITED } from '@quaerentor/contracts'
+import { renderToString } from 'react-dom/server'
+import { NextIntlClientProvider } from 'next-intl'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { IdeaCard } from '../../src/components/bots/idea/idea-card'
 import { KeptCard } from '../../src/components/bots/runs/kept-card'
 import { WiderRunCard } from '../../src/components/bots/test/wider-run-card'
@@ -40,6 +42,15 @@ const mode: TestMode = {
   serviceKeys: false
 }
 
+/** Ten of ten left, no window begun: the line stands only for a user who may make more bots than that, which these tests' limit of one bot never is. */
+const ALLOWANCE: IdeaAllowance = {
+  most: 10,
+  left: 10,
+  resetsAt: null,
+  serviceUsedUp: false,
+  readAt: '2026-12-29T10:00:00.000Z'
+}
+
 const proposal: BotProposal = {
   name: 'Bikes in Kyiv',
   description: 'Discounts on bicycles for children in Kyiv',
@@ -74,7 +85,16 @@ describe('a bot from a sentence', () => {
     })
     renderIn(
       'en',
-      <IdeaCard mode={mode} ownKey={false} timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} offersTest />
+      <IdeaCard
+        mode={mode}
+        ownKey={false}
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+        offersTest
+      />
     )
     await ask(/a narrower bot is proposed/)
 
@@ -112,6 +132,8 @@ describe('a bot from a sentence', () => {
         timeZone="Europe/Berlin"
         botLimit={1}
         sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
       />
     )
     await ask('Your bot, as proposed')
@@ -130,7 +152,18 @@ describe('a bot from a sentence', () => {
         question: { text: 'What should it follow?', examples: ['news of space'] }
       })
     })
-    renderIn('en', <IdeaCard mode={mode} ownKey={false} timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey={false}
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+      />
+    )
     await ask('What should it follow?', 'hello there')
 
     press('news of space')
@@ -146,7 +179,18 @@ describe('a bot from a sentence', () => {
       'POST /api/bot-ideas': answered({ state: 'thinking' }),
       [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'language' })
     })
-    renderIn('en', <IdeaCard mode={mode} ownKey={false} timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey={false}
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+      />
+    )
     await ask('In which language should the posts be?', 'rowery dla dzieci')
 
     press('Ukrainian')
@@ -165,14 +209,36 @@ describe('a bot from a sentence', () => {
       'POST /api/bot-ideas': answered({ state: 'thinking' }),
       [`GET /api/bot-ideas/${IDEA_ID}`]: answered(outcome)
     })
-    renderIn('en', <IdeaCard mode={mode} ownKey={false} timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey={false}
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+      />
+    )
     await ask(text)
     expect(screen.getByRole('alert')).toHaveTextContent(text)
   })
 
   it("says that the day's bots from a sentence are used up", async () => {
     stubApi({ 'POST /api/bot-ideas': () => refusal('ideas_used', 429) })
-    renderIn('en', <IdeaCard mode={mode} ownKey={false} timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey={false}
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+      />
+    )
     await ask(/Too many bots were set up/)
   })
 
@@ -183,7 +249,18 @@ describe('a bot from a sentence', () => {
 
     it('starts with the sentence of the kept example, which the person may change', () => {
       document.cookie = 'example=prices; Path=/'
-      renderIn('en', <IdeaCard mode={mode} ownKey={false} timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+      renderIn(
+        'en',
+        <IdeaCard
+          mode={mode}
+          ownKey={false}
+          timeZone="Europe/Berlin"
+          botLimit={1}
+          sentenceLimit={500}
+          botsUsed={0}
+          allowance={ALLOWANCE}
+        />
+      )
 
       expect(screen.getByLabelText('What do you want to follow?')).toHaveValue(messages.en.Landing.examples.prices.idea)
       type('What do you want to follow?', 'Cheap flights')
@@ -193,7 +270,18 @@ describe('a bot from a sentence', () => {
     it('says the sentence in the language of the page, and lets the example go once it is sent', async () => {
       document.cookie = 'example=news; Path=/'
       stubApi({ 'POST /api/bot-ideas': answered({ state: 'thinking' }) })
-      renderIn('uk', <IdeaCard mode={mode} ownKey={false} timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+      renderIn(
+        'uk',
+        <IdeaCard
+          mode={mode}
+          ownKey={false}
+          timeZone="Europe/Berlin"
+          botLimit={1}
+          sentenceLimit={500}
+          botsUsed={0}
+          allowance={ALLOWANCE}
+        />
+      )
 
       expect(screen.getByLabelText('За чим ви хочете стежити?')).toHaveValue(messages.uk.Landing.examples.news.idea)
       fireEvent.click(screen.getByRole('button', { name: 'Запропонувати бота' }))
@@ -205,7 +293,18 @@ describe('a bot from a sentence', () => {
 
     it('starts empty where the cookie holds no example of the page', () => {
       document.cookie = 'example=other; Path=/'
-      renderIn('en', <IdeaCard mode={mode} ownKey={false} timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+      renderIn(
+        'en',
+        <IdeaCard
+          mode={mode}
+          ownKey={false}
+          timeZone="Europe/Berlin"
+          botLimit={1}
+          sentenceLimit={500}
+          botsUsed={0}
+          allowance={ALLOWANCE}
+        />
+      )
 
       expect(screen.getByLabelText('What do you want to follow?')).toHaveValue('')
     })
@@ -220,6 +319,8 @@ describe('a bot from a sentence', () => {
         timeZone="Europe/Berlin"
         botLimit={1}
         sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
       />
     )
     expect(screen.getByRole('button', { name: 'No, I live elsewhere' })).toBeInTheDocument()
@@ -237,6 +338,8 @@ describe('a bot from a sentence', () => {
           timeZone="Europe/Berlin"
           botLimit={1}
           sentenceLimit={500}
+          botsUsed={0}
+          allowance={ALLOWANCE}
         />
       )
       expect(container).toBeEmptyDOMElement()
@@ -256,7 +359,16 @@ describe('the proposal of a bot in Russian (I-94)', () => {
     const asked = stubApi(routes)
     renderIn(
       'en',
-      <IdeaCard mode={mode} ownKey timeZone="Europe/Uzhgorod" botLimit={1} sentenceLimit={500} onCreated={jest.fn()} />
+      <IdeaCard
+        mode={mode}
+        ownKey
+        timeZone="Europe/Uzhgorod"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+        onCreated={jest.fn()}
+      />
     )
     await ask('Your bot, as proposed')
 
@@ -275,7 +387,16 @@ describe('the proposal of a bot in Russian (I-94)', () => {
     const asked = stubApi(routes)
     renderIn(
       'en',
-      <IdeaCard mode={mode} ownKey timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} onCreated={jest.fn()} />
+      <IdeaCard
+        mode={mode}
+        ownKey
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+        onCreated={jest.fn()}
+      />
     )
     await ask('Your bot, as proposed')
     expect(screen.queryByLabelText('Leave out media from Russia')).not.toBeInTheDocument()
@@ -301,7 +422,16 @@ describe('the parts of a proposal', () => {
     const made = jest.fn()
     renderIn(
       'en',
-      <IdeaCard mode={mode} ownKey timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} onCreated={made} />
+      <IdeaCard
+        mode={mode}
+        ownKey
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+        onCreated={made}
+      />
     )
     await ask('Your bot, as proposed')
 
@@ -338,7 +468,18 @@ describe('the parts of a proposal', () => {
 
   it('name the field that is left empty, and send nothing', async () => {
     const asked = stubApi(routes)
-    renderIn('en', <IdeaCard mode={mode} ownKey timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+      />
+    )
     await ask('Your bot, as proposed')
 
     type('Name', '')
@@ -349,7 +490,18 @@ describe('the parts of a proposal', () => {
 
   it('say that the plan allows no more bots', async () => {
     stubApi({ ...routes, 'POST /api/bots': () => refusal('bot_limit', 409) })
-    renderIn('en', <IdeaCard mode={mode} ownKey timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+      />
+    )
     await ask('Your bot, as proposed')
 
     press('Make the bot')
@@ -377,6 +529,8 @@ describe('the parts of a proposal', () => {
           timeZone="Europe/Berlin"
           botLimit={1}
           sentenceLimit={500}
+          botsUsed={0}
+          allowance={ALLOWANCE}
           offersTest
         />
       )
@@ -400,7 +554,16 @@ describe('the parts of a proposal', () => {
     })
     renderIn(
       'en',
-      <IdeaCard mode={mode} ownKey={false} timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} offersTest />
+      <IdeaCard
+        mode={mode}
+        ownKey={false}
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+        offersTest
+      />
     )
     await ask('Your bot, as proposed')
 
@@ -427,7 +590,18 @@ describe('a sentence with no answer', () => {
       'POST /api/bot-ideas': answered({ state: 'thinking' }),
       [`GET /api/bot-ideas/${IDEA_ID}`]: () => (replies[polled++] ?? answered({ state: 'thinking' }))()
     })
-    renderIn('en', <IdeaCard mode={mode} ownKey timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+      />
+    )
     type('What do you want to follow?', 'bikes')
     press('Propose a bot')
     await screen.findByText('Your bot, as proposed', undefined, { timeout: IDEA_POLL_MS * 6 })
@@ -435,7 +609,18 @@ describe('a sentence with no answer', () => {
 
   it('says that the network gave none', async () => {
     stubApi({})
-    renderIn('en', <IdeaCard mode={mode} ownKey timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+      />
+    )
     await ask(/cannot be reached/)
   })
 
@@ -450,7 +635,18 @@ describe('a sentence with no answer', () => {
       .spyOn(Date, 'now')
       .mockReturnValueOnce(start)
       .mockReturnValue(start + 600_000)
-    renderIn('en', <IdeaCard mode={mode} ownKey timeZone="Europe/Berlin" botLimit={1} sentenceLimit={500} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        sentenceLimit={500}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+      />
+    )
     await ask(/No proposal came/)
   })
 })
@@ -508,7 +704,18 @@ describe('the draft of a proposal', () => {
 
 describe('the longest sentence, a limit of the plan (I-227)', () => {
   const card = (sentenceLimit: number): void => {
-    renderIn('en', <IdeaCard mode={mode} ownKey timeZone="Europe/Berlin" botLimit={1} sentenceLimit={sentenceLimit} />)
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey
+        timeZone="Europe/Berlin"
+        botLimit={1}
+        botsUsed={0}
+        allowance={ALLOWANCE}
+        sentenceLimit={sentenceLimit}
+      />
+    )
   }
 
   it('shows how many characters are used of how many, and has room for a long text', () => {
@@ -573,5 +780,223 @@ describe('the longest sentence, a limit of the plan (I-227)', () => {
     press('Propose a bot')
 
     expect(await screen.findByText(/Your plan allows a shorter sentence/)).toBeInTheDocument()
+  })
+})
+
+describe('the suggestions left (I-237)', () => {
+  const NOW = new Date('2026-12-29T10:00:00Z').getTime()
+  const KYIV = 'Europe/Kyiv'
+  const window = (left: number, rest: Partial<IdeaAllowance> = {}): IdeaAllowance => ({
+    ...ALLOWANCE,
+    left,
+    resetsAt: '2026-12-29T15:20:00.000Z',
+    ...rest
+  })
+  const card = (allowance: IdeaAllowance, botLimit: number | typeof UNLIMITED, botsUsed = 0): void => {
+    renderIn(
+      'en',
+      <IdeaCard
+        mode={mode}
+        ownKey={false}
+        timeZone={KYIV}
+        botLimit={botLimit}
+        botsUsed={botsUsed}
+        allowance={allowance}
+        sentenceLimit={500}
+      />
+    )
+  }
+
+  /** Only the date is faked: the page's polling and the testing library's waits go on by the real timers. */
+  const at = (moment: number): void => {
+    jest.useFakeTimers({
+      now: moment,
+      doNotFake: [
+        'hrtime',
+        'nextTick',
+        'performance',
+        'queueMicrotask',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+        'requestIdleCallback',
+        'cancelIdleCallback',
+        'setImmediate',
+        'clearImmediate',
+        'setInterval',
+        'clearInterval',
+        'setTimeout',
+        'clearTimeout'
+      ]
+    })
+  }
+
+  beforeEach(() => {
+    at(NOW)
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  it('says how many are left, of how many, and when all are back in the time zone of the user, with the hours to it', () => {
+    card(window(3), 20)
+    expect(
+      screen.getByText('AI suggestions: 3 of 10 left. All 10 are back today at 17:20 GMT+2, in 5 h 20 min.')
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Each request counts, a question back and asking again included/)).toBeInTheDocument()
+    type('What do you want to follow?', 'discounts on bikes')
+    expect(screen.getByRole('button', { name: 'Propose a bot' })).not.toBeDisabled()
+  })
+
+  it('says tomorrow where the reset falls on the next day of the user', () => {
+    at(new Date('2026-12-29T20:00:00Z').getTime())
+    card(window(1, { resetsAt: '2026-12-30T01:10:00.000Z' }), UNLIMITED)
+    expect(screen.getByText(/All 10 are back tomorrow at 03:10 GMT\+2, in 5 h 10 min\./)).toBeInTheDocument()
+  })
+
+  it('says only the hours or only the minutes where the other is none', () => {
+    card(window(2, { resetsAt: '2026-12-29T12:00:00.000Z' }), 20)
+    expect(screen.getByText(/in 2 h\./)).toBeInTheDocument()
+  })
+
+  it('says before the first request that all are left, for 24 hours from the first one', () => {
+    card(window(10, { resetsAt: null }), UNLIMITED)
+    expect(screen.getByText('AI suggestions: 10 of 10 left, for 24 hours from the first one.')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['as many bots left as suggestions', 5, 2, 3],
+    ['fewer bots left than suggestions', 2, 0, 5]
+  ])('is not there with %s: the bots end first', (_name, botLimit, botsUsed, left) => {
+    card(window(left), botLimit, botsUsed)
+    expect(screen.queryByText(/AI suggestions/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Propose a bot' })).toBeInTheDocument()
+  })
+
+  it('is right after each press, with no reload', async () => {
+    const asked = stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'failed' }),
+      'GET /api/bot-ideas/allowance': () => json(window(2))
+    })
+    card(window(3), UNLIMITED)
+    expect(screen.getByText(/3 of 10 left/)).toBeInTheDocument()
+    type('What do you want to follow?', 'discounts on bikes')
+    press('Propose a bot')
+    await screen.findByText(/2 of 10 left/)
+    expect(asked.map(({ method, path }) => `${method} ${path}`)).toContain('GET /api/bot-ideas/allowance')
+  })
+
+  it('moves the hours to the reset with the clock, by the minute', () => {
+    jest.useRealTimers()
+    jest.useFakeTimers({ now: NOW })
+    card(window(3), 20)
+    expect(screen.getByText(/in 5 h 20 min/)).toBeInTheDocument()
+    act(() => {
+      jest.advanceTimersByTime(60 * 60_000)
+    })
+    expect(screen.getByText(/in 4 h 20 min/)).toBeInTheDocument()
+  })
+
+  it('is made on the server by the time of its reading, so that the page and its hydration say the same', () => {
+    jest.useRealTimers()
+    const page = renderToString(
+      <NextIntlClientProvider locale="en" messages={messages.en}>
+        <IdeaCard
+          mode={mode}
+          ownKey={false}
+          timeZone={KYIV}
+          botLimit={20}
+          botsUsed={0}
+          allowance={window(3)}
+          sentenceLimit={500}
+        />
+      </NextIntlClientProvider>
+    )
+    // The reading of 10:00 and the reset at 15:20: 5 h 20 min, whatever the clock of the server is
+    expect(page).toContain('in 5 h 20 min')
+  })
+
+  it('stays as it was where the reading of it fails', async () => {
+    stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: answered({ state: 'failed' }),
+      'GET /api/bot-ideas/allowance': () => json({ code: 'internal', message: 'No' }, 500)
+    })
+    card(window(3), UNLIMITED)
+    await ask(/No proposal came/)
+    expect(screen.getByText(/3 of 10 left/)).toBeInTheDocument()
+  })
+
+  it('is read again after a request that the API refused, which counts too', async () => {
+    stubApi({
+      'POST /api/bot-ideas': () => refusal('ideas_used', 429),
+      'GET /api/bot-ideas/allowance': () => json(window(0))
+    })
+    card(window(1), UNLIMITED)
+    type('What do you want to follow?', 'discounts on bikes')
+    press('Propose a bot')
+    await screen.findByText('No AI suggestions left.')
+  })
+
+  it('keeps what was typed and cannot be pressed where none are left, and says when they are back and the way to a bot by hand', () => {
+    card(window(0), UNLIMITED)
+    type('What do you want to follow?', 'discounts on bikes')
+    expect(screen.getByLabelText('What do you want to follow?')).toHaveValue('discounts on bikes')
+    expect(screen.getByRole('button', { name: 'Propose a bot' })).toBeDisabled()
+    expect(screen.getByText('No AI suggestions left.')).toBeInTheDocument()
+    expect(screen.getByText('All 10 are back today at 17:20 GMT+2, in 5 h 20 min.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Make a bot by hand' })).toHaveAttribute('href', '#new-bot')
+    expect(screen.queryByText(/AI suggestions: /)).not.toBeInTheDocument()
+  })
+
+  it('offers no way to a bot by hand where no more bots may be made', () => {
+    card(window(0), 2, 2)
+    expect(screen.getByText('No AI suggestions left.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Make a bot by hand' })).not.toBeInTheDocument()
+  })
+
+  it("says before the press that the service's own are used up, and tells no number of them", () => {
+    card(window(10, { resetsAt: null, serviceUsedUp: true }), UNLIMITED)
+    expect(screen.getByText('No AI suggestions are available for now.')).toBeInTheDocument()
+    expect(screen.getByText('A key of Gemini of your own opens them.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Add your own key' })).toHaveAttribute('href', '/en/app/keys')
+    expect(screen.getByRole('link', { name: 'Make a bot by hand' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Propose a bot' })).toBeDisabled()
+    expect(document.body.textContent).not.toMatch(/\b60\b/)
+  })
+
+  it('cannot be asked again by a question back or a language where none are left', async () => {
+    stubApi({
+      'POST /api/bot-ideas': answered({ state: 'thinking' }),
+      [`GET /api/bot-ideas/${IDEA_ID}`]: answered({
+        state: 'question',
+        question: { text: 'What should it follow?', examples: ['news of space'] }
+      }),
+      'GET /api/bot-ideas/allowance': () => json(window(0))
+    })
+    card(window(1), UNLIMITED)
+    await ask('What should it follow?', 'hello there')
+    await screen.findByText('No AI suggestions left.')
+    expect(screen.getByRole('button', { name: 'news of space' })).toBeDisabled()
+    expect(screen.getByLabelText('What do you want to follow?')).toHaveValue('hello there')
+  })
+
+  it.each([['uk'], ['ru'], ['fr'], ['de'], ['pl']] as const)('is written in %s', (language) => {
+    renderIn(
+      language,
+      <IdeaCard
+        mode={mode}
+        ownKey={false}
+        timeZone={KYIV}
+        botLimit={UNLIMITED}
+        botsUsed={0}
+        allowance={window(3)}
+        sentenceLimit={500}
+      />
+    )
+    const note = messages[language].Idea.allowance
+    expect(note.left).not.toBe(messages.en.Idea.allowance.left)
+    expect(screen.getByText(new RegExp(note.eachCounts.slice(0, 12)))).toBeInTheDocument()
+    expect(document.body.textContent).toMatch(/17:20 (GMT|UTC)\+2/)
   })
 })

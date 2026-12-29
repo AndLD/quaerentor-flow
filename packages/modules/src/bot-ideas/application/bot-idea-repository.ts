@@ -1,4 +1,5 @@
 import type { BotIdea, BotLanguage } from '@quaerentor/contracts'
+import type { IdeaWindow } from './idea-window.js'
 
 /** What an idea came to, as it is kept: everything of the answer but what the request gave. */
 export type IdeaOutcome = Pick<BotIdea, 'state' | 'proposal' | 'question' | 'refusal'>
@@ -18,7 +19,7 @@ export interface StoredIdea extends NewIdea {
   readonly id: string
 }
 
-/** The most requests in the rolling 24 hours: of one user, and of all users together on the service's keys. */
+/** The most requests of a user in their window of 24 hours, and of all users together on the service's keys in the rolling 24 hours. */
 export interface IdeaLimits {
   readonly ideasPerUserADay: number
   readonly ideasADay: number
@@ -28,12 +29,20 @@ export interface IdeaLimits {
 export const IDEA_FULL = { User: 'user', Service: 'service' } as const
 export type IdeaFull = (typeof IDEA_FULL)[keyof typeof IDEA_FULL]
 
+/** Where a user stands: their window (I-237) and whether the service's day is used up. */
+export interface IdeaStanding extends IdeaWindow {
+  /** The service's requests of the rolling 24 hours on its own keys are used up. */
+  readonly serviceFull: boolean
+}
+
 export interface BotIdeaRepository {
   /**
    * Keeps a request, counted and kept as one so that requests at once never pass a limit; the ones older than a day are deleted, whose
-   * sentences are not kept longer and which count no more.
+   * sentences are not kept longer and which count no more. The first request of a window opens it.
    */
   add(idea: StoredIdea, at: Date, limits: IdeaLimits): Promise<IdeaFull | null>
+  /** Where the user stands at `at`, counted as `add` counts. */
+  standing(userId: string, at: Date, limits: IdeaLimits): Promise<IdeaStanding>
   /** The user's idea, or null. */
   find(userId: string, id: string): Promise<BotIdea | null>
   /**

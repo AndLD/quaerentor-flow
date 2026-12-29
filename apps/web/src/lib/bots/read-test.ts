@@ -1,4 +1,10 @@
-import { API_KEY_PROVIDER, type TestMode, type TestPostStatus, type TopicRefusal } from '@quaerentor/contracts'
+import {
+  API_KEY_PROVIDER,
+  type IdeaAllowance,
+  type TestMode,
+  type TestPostStatus,
+  type TopicRefusal
+} from '@quaerentor/contracts'
 import { answerOf } from '@/lib/api/answer-of'
 import { readBotKeys, readKeyList } from '@/lib/keys/read-keys'
 import { createServerApi } from '@/lib/api/server-client'
@@ -31,4 +37,10 @@ export async function hasOwnGeminiKey(botId?: string): Promise<boolean> {
   if (serviceKeys) return true
   const own = botId === undefined ? [] : await readBotKeys(botId)
   return [...keys, ...own].some(({ provider }) => provider === API_KEY_PROVIDER.Gemini)
+}
+
+/** What the signed-in user has left of the bots from a sentence, read on the server for the page (I-237). */
+export async function readIdeaAllowance(): Promise<IdeaAllowance> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/bot-ideas/allowance'), 'the suggestions left')
 }
