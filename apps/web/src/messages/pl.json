@@ -4983,5 +4983,13 @@
       "by": "Ustawił(a) {who}, {date}",
       "former": "dawny gość"
     }
+  },
+  "Invite": {
+    "bot": "„{name}” będzie wysyłać Ci swoje wpisy w Telegramie.",
+    "service": "Wpisy będą do Ciebie przychodzić w Telegramie.",
+    "open": "Otwórz Telegram",
+    "gone": "Ten link nie działa.",
+    "busy": "Za dużo prób. Poczekaj minutę i otwórz link ponownie.",
+    "qr": "Kod QR: skieruj na niego aparat telefonu, aby otworzyć Telegram"
   }
 }

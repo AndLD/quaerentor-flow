@@ -19,7 +19,7 @@ Left for later, not planned: invitations made by users for their own bots, and t
 | [27.2](./27.2.md) | Send a bot's post to several private chats: written once, each reader's sending by itself, and only on the owner's own key | C3 | 5 | ✅ |
 | [27.3](./27.3.md) | Give the admin area its page of readers: the list with its filters, the links to make, copy and cancel, and what an admin does with a reader | C2 | 5 | ⬜ |
 | [27.4](./27.4.md) | Show a bot's readers on its page of channels: the owner's own chat as one entry, readers added and removed, and a link for this bot | C2 | 3 | ⬜ |
-| [27.5](./27.5.md) | Make the page of an invitation, which opens the bot in Telegram by itself, and keeps the logo, one line and one button where the browser does not let it | C2 | 2 | ⬜ |
+| [27.5](./27.5.md) | Make the page of an invitation, which opens the bot in Telegram by itself, and keeps the logo, one line and one button where the browser does not let it | C2 | 2 | ✅ |
 | [27.6](./27.6.md) | Tell of the readers in the privacy policy, the export and the erasure of an account, and the guide of the admins | C2 | 2 | ⬜ |
 <!-- phase-tasks:end -->
 

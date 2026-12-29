@@ -4983,5 +4983,13 @@
       "by": "Given by {who}, {date}",
       "former": "a former guest"
     }
+  },
+  "Invite": {
+    "bot": "“{name}” will send you its posts in Telegram.",
+    "service": "Posts will come to you in Telegram.",
+    "open": "Open Telegram",
+    "gone": "This link does not work.",
+    "busy": "Too many tries. Wait a minute and open the link again.",
+    "qr": "QR code: point your phone’s camera at it to open Telegram"
   }
 }
