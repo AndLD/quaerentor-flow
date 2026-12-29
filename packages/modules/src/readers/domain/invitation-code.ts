@@ -18,3 +18,10 @@ export const digestOfInvitation = (code: string): string => createHash('sha256')
 
 /** The address that opens the service's bot in Telegram with the code as Start's parameter. */
 export const telegramAddressOf = (botName: string, code: string): string => `https://t.me/${botName}?start=${code}`
+
+/**
+ * The address of the website's page of an invitation (task 27.5), which opens the bot in Telegram by itself: `/<language>/invite/<code>` under the
+ * site's address. The one place that makes it, so that the page's route and the link that is copied cannot part.
+ */
+export const siteAddressOf = (siteUrl: string, language: string, code: string): string =>
+  `${siteUrl.replace(/\/+$/, '')}/${language}/invite/${code}`

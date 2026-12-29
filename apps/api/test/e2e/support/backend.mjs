@@ -8,7 +8,7 @@
 //
 // Needs the builds of the API and of the runner (`dist/main.js` of each) and Docker. The stubs are the ones of the API's own tests, run as they are by Node's type stripping.
 import { spawn } from 'node:child_process'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { MAINTENANCE_TASK, maintenanceQueue, stageQueue } from '@quaerentor/contracts'
@@ -152,6 +152,41 @@ try {
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(services.deletedBy(deleter)))
       return
     }
+    // An invitation link of the readers of a bot (27.5), made as the admin's page will (27.3): in a language, for a bot or for the service; the answer is
+    // its code, which the page of the invitation takes. `cancelReaderLink` ends the link of a code
+    const linkLanguage = query.get('readerLink')
+    if (linkLanguage !== null) {
+      const code = randomBytes(32).toString('base64url')
+      db.readerLink
+        .create({
+          data: {
+            id: randomUUID(),
+            digest: createHash('sha256').update(code).digest('hex'),
+            sealedCode: 'not-a-seal-of-the-specs',
+            botId: query.get('bot'),
+            language: linkLanguage,
+            createdAt: new Date()
+          }
+        })
+        .then(
+          () => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ code })),
+          (error) => response.writeHead(500).end(String(error))
+        )
+      return
+    }
+    const cancelled = query.get('cancelReaderLink')
+    if (cancelled !== null) {
+      db.readerLink
+        .updateMany({
+          where: { digest: createHash('sha256').update(cancelled).digest('hex') },
+          data: { cancelledAt: new Date() }
+        })
+        .then(
+          () => response.writeHead(204).end(),
+          (error) => response.writeHead(500).end(String(error))
+        )
+      return
+    }
     const raise = async () => {
       // A run of a bot that failed today, and a job that the specs' runner cannot read, which so fails for good (13.7)
       const broken = query.get('failRun')
@@ -221,6 +256,37 @@ try {
           data: { id: randomUUID(), name: `e2e ${randomUUID()}`, permissions, createdAt: now }
         })
         await db.userRole.create({ data: { userId: grantee.id, roleId: role.id, grantedAt: now } })
+        return
+      }
+      // A reader of a bot, as the service's bot would have made them by Start (27.3), and an account that joined its own chat and pressed Start by no invitation
+      const reader = query.get('seedReader')
+      if (reader !== null) {
+        const now = new Date()
+        await db.telegramReader.create({
+          data: {
+            telegramId: BigInt(reader),
+            nickname: query.get('nickname'),
+            name: query.get('name') ?? 'Reader',
+            language: query.get('language') ?? 'uk',
+            state: query.get('state') ?? 'active',
+            stateAt: now,
+            joinedAt: now,
+            wantsBack: query.get('wantsBack') === 'true'
+          }
+        })
+        return
+      }
+      const chatOf = query.get('joinChat')
+      if (chatOf !== null) {
+        const owner = await db.user.findFirstOrThrow({ where: { email: chatOf } })
+        await db.telegramChat.create({
+          data: {
+            userId: owner.id,
+            chatId: BigInt(query.get('chatId') ?? '0'),
+            name: query.get('name') ?? 'Chat',
+            joinedAt: new Date()
+          }
+        })
         return
       }
       const itemsOf = query.get('allowItemOf')

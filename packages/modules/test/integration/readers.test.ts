@@ -12,8 +12,10 @@ import { TelegramChats } from '../../src/service-bot/application/telegram-chats.
 import { HttpBotApi } from '../../src/service-bot/infrastructure/http-bot-api.js'
 import { PrismaChatRepository } from '../../src/service-bot/infrastructure/prisma-chat-repository.js'
 import {
+  createReaderAdmin,
   createReaderRule,
   descriptionText,
+  readersAllowedOf,
   PrismaReaderRepository,
   READER_LANGUAGES,
   READER_STATE,
@@ -144,6 +146,7 @@ describe('the readers of a bot', () => {
       store,
       new SymmetricSecretCipher(Buffer.alloc(32, 7).toString('base64url')),
       'flow_test_bot',
+      'https://flow.example',
       clock,
       newId
     )
@@ -475,14 +478,17 @@ describe('the readers of a bot', () => {
     expect(telegram.described.every((entry) => entry.text.length <= 512 && entry.text.includes('/privacy'))).toBe(true)
   })
 
-  it('asks who may have readers: an owner who holds the permission and is on no service keys', async () => {
+  it('asks who may have readers: an owner who holds the permission, whatever keys the owner is on', async () => {
     const rule = createReaderRule(database, clock)
     expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.NoPermission)
     expect(await rule.allows(OWNER)).toBe(false)
+    expect(await readersAllowedOf(database, clock)(OWNER)).toBe(false)
     await database.userRole.create({ data: { userId: OWNER, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: now } })
     expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.Allowed)
+    expect(await readersAllowedOf(database, clock)(OWNER)).toBe(true)
+    // An admin put the owner on the service's keys: the readers are no concern of that (the owner, 2026-12-29)
     await database.serviceKeyUser.create({ data: { userId: OWNER, enabledAt: now } })
-    expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.ServiceKeys)
+    expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.Allowed)
     await database.serviceKeyUser.delete({ where: { userId: OWNER } })
     await database.userRole.delete({ where: { userId_roleId: { userId: OWNER, roleId: SUPER_ADMIN_ROLE_ID } } })
     expect(await rule.allows(OWNER)).toBe(false)
@@ -501,6 +507,140 @@ describe('the readers of a bot', () => {
     expect(await stateOf(1010)).toBe('active')
     expect((await database.telegramReader.findUniqueOrThrow({ where: { telegramId: 1010n } })).linkId).toBeNull()
     expect(READER_STATE.Active).toBe('active')
+  })
+
+  it('keeps the stop of a removed person: "Add back" makes them stopped, and a link and Start makes them active again', async () => {
+    const admin = createReaderAdmin(database, clock)
+    const link = await made({ botId: BOT })
+    telegram.says(2001, `/start ${link.code}`, { language: 'en' })
+    await read()
+    expect(await admin.remove('2001')).toBe('done')
+    expect(await admin.one('2001', false)).toMatchObject({ state: 'removed', stoppedWhileRemoved: false })
+
+    // They stop by themselves while they are removed: nothing changes but that the stop is kept
+    telegram.says(2001, '/stop')
+    await read()
+    expect(await admin.one('2001', false)).toMatchObject({ state: 'removed', stoppedWhileRemoved: true })
+    // A bare Start with no link does not undo it: only a person who comes by a link has come back
+    telegram.says(2001, '/start')
+    await read()
+    expect(await admin.one('2001', false)).toMatchObject({
+      state: 'removed',
+      stoppedWhileRemoved: true,
+      wantsBack: true
+    })
+    telegram.says(2001, '/stop')
+    await read()
+    // A stop is no wish to return
+    expect(await admin.one('2001', false)).toMatchObject({ stoppedWhileRemoved: true, wantsBack: false })
+    expect(await admin.addBack('2001')).toBe('done')
+    expect(await admin.one('2001', false)).toMatchObject({
+      state: 'stopped',
+      wantsBack: false,
+      stoppedWhileRemoved: false
+    })
+    expect((await readers.ofBot(BOT)).map((reader) => reader.telegramId)).not.toContain('2001')
+    expect(await admin.addBack('2001')).toBe('not-removed')
+    telegram.says(2001, `/start ${link.code}`, { language: 'en' })
+    await read()
+    expect(await stateOf(2001)).toBe('active')
+
+    // Removed again and then Start by a link: they came back by themselves, so the stop no longer holds and "Add back" makes them active
+    await admin.remove('2001')
+    telegram.says(2001, '/stop')
+    await read()
+    telegram.says(2001, `/start ${link.code}`, { language: 'en' })
+    await read()
+    expect(await admin.one('2001', false)).toMatchObject({
+      state: 'removed',
+      wantsBack: true,
+      stoppedWhileRemoved: false
+    })
+    await admin.addBack('2001')
+    expect(await stateOf(2001)).toBe('active')
+    expect((await readers.ofBot(BOT)).map((reader) => reader.telegramId)).toContain('2001')
+  })
+
+  it('marks a removed reader whose chat is joined to an account when they press Start, and reads their labels again whenever they write', async () => {
+    const admin = createReaderAdmin(database, clock)
+    const link = await made({ botId: BOT })
+    telegram.says(2002, `/start ${link.code}`, { username: 'first' })
+    await read()
+    const code = codeOfLink(await chats.link(ANN, true))
+    telegram.says(2002, `/start ${code}`)
+    await read()
+    expect(await chats.of(ANN)).toMatchObject({ chat: { name: 'Pat' } })
+    await admin.remove('2002')
+
+    // The account's side answers; the reader's side only notes who they are now and that they want to return
+    telegram.says(2002, 'hello', { username: 'second', first: 'Pat Two' })
+    await read()
+    expect(await database.telegramReader.findUnique({ where: { telegramId: 2002n } })).toMatchObject({
+      nickname: 'second',
+      name: 'Pat Two',
+      wantsBack: false
+    })
+    telegram.says(2002, '/start', { username: 'third' })
+    await read()
+    expect(await database.telegramReader.findUnique({ where: { telegramId: 2002n } })).toMatchObject({
+      nickname: 'third',
+      state: 'removed',
+      wantsBack: true
+    })
+    await chats.leave(ANN)
+    await admin.delete('2002')
+  })
+
+  it('cleans up the stopped and the removed by days, only once an admin turns it on, and leaves the active and the account alone', async () => {
+    const admin = createReaderAdmin(database, clock)
+    const day = 24 * 60 * 60 * 1000
+    const ago = (days: number): Date => new Date(now.getTime() - days * day)
+    const rows = [
+      [3001n, 'stopped', 40],
+      [3002n, 'removed', 40],
+      [3003n, 'stopped', 10],
+      [3004n, 'active', 400],
+      [3005n, 'removed', 31]
+    ] as const
+    for (const [telegramId, state, days] of rows) {
+      await database.telegramReader.create({
+        data: { telegramId, name: 'Old', language: 'uk', state, stateAt: ago(days), joinedAt: ago(500) }
+      })
+      await database.readerBot.create({ data: { telegramId, botId: BOT, addedAt: ago(500) } })
+    }
+    // A stopped reader whose chat is joined to an account: their record goes, and the account's chat stays
+    await database.telegramChat.create({ data: { userId: OWNER, chatId: 3005n, name: 'Account', joinedAt: ago(500) } })
+
+    // Off by default, and a pass that is off deletes nothing
+    expect(await admin.cleanup()).toEqual({ enabled: false, days: 30 })
+    expect(await admin.prune()).toBe(0)
+    expect(await database.telegramReader.count({ where: { telegramId: { gte: 3001n, lte: 3005n } } })).toBe(5)
+
+    await admin.saveCleanup({ enabled: true, days: 30 })
+    expect(await admin.cleanup()).toEqual({ enabled: true, days: 30 })
+    expect(await admin.prune()).toBe(3)
+    const left = await database.telegramReader.findMany({
+      where: { telegramId: { gte: 3001n, lte: 3005n } },
+      orderBy: { telegramId: 'asc' }
+    })
+    expect(left.map((reader) => reader.telegramId)).toEqual([3003n, 3004n])
+    expect(await database.readerBot.count({ where: { telegramId: { in: [3001n, 3002n, 3005n] } } })).toBe(0)
+    expect(await database.telegramChat.count({ where: { chatId: 3005n } })).toBe(1)
+
+    // Fewer days reach more records
+    await admin.saveCleanup({ enabled: true, days: 5 })
+    expect(await admin.prune()).toBe(1)
+    await admin.saveCleanup({ enabled: false, days: 30 })
+    await database.telegramChat.deleteMany({ where: { chatId: 3005n } })
+    await database.telegramReader.deleteMany({ where: { telegramId: { in: [3004n] } } })
+  })
+
+  it('lets a person in by a link of the service, which has no bot to add', async () => {
+    const link = await made()
+    telegram.says(2101, `/start ${link.code}`, { language: 'en' })
+    await read()
+    expect(await stateOf(2101)).toBe('active')
+    expect(await botsOf(2101)).toEqual([])
   })
 
   it('reads a language the service does not know as English, and passes on a failure that is no erased bot', async () => {

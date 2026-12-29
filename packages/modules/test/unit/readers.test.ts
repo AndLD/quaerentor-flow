@@ -27,7 +27,7 @@ import {
   type ReaderLanguage
 } from '../../src/readers/index.js'
 import { ARRIVAL, type ReaderRepository, type StoredLink } from '../../src/readers/application/reader-repository.js'
-import { digestOfInvitation, newInvitationCode } from '../../src/readers/domain/invitation-code.js'
+import { digestOfInvitation, newInvitationCode, siteAddressOf } from '../../src/readers/domain/invitation-code.js'
 import { readerReplyText, type ReaderReply } from '../../src/readers/domain/replies.js'
 import { SymmetricSecretCipher } from '../../src/secrets/index.js'
 
@@ -101,21 +101,17 @@ describe("what the service's bot says to a reader", () => {
 })
 
 describe('who may have readers', () => {
-  it("needs the permission of the owner, and the owner's own keys", async () => {
+  it('needs the permission of the owner, and nothing of the key that a post is made on', async () => {
     const asked: string[] = []
-    const rule = (held: boolean, service: boolean): ReaderRule =>
-      new ReaderRule(
-        (owner) => {
-          asked.push(owner)
-          return Promise.resolve(held)
-        },
-        () => Promise.resolve(service)
-      )
-    expect(await rule(true, false).verdictOf('owner')).toBe(READER_VERDICT.Allowed)
-    expect(await rule(true, false).allows('owner')).toBe(true)
-    expect(await rule(false, false).verdictOf('owner')).toBe(READER_VERDICT.NoPermission)
-    expect(await rule(true, true).verdictOf('owner')).toBe(READER_VERDICT.ServiceKeys)
-    expect(await rule(false, true).allows('owner')).toBe(false)
+    const rule = (held: boolean): ReaderRule =>
+      new ReaderRule((owner) => {
+        asked.push(owner)
+        return Promise.resolve(held)
+      })
+    expect(await rule(true).verdictOf('owner')).toBe(READER_VERDICT.Allowed)
+    expect(await rule(true).allows('owner')).toBe(true)
+    expect(await rule(false).verdictOf('owner')).toBe(READER_VERDICT.NoPermission)
+    expect(await rule(false).allows('owner')).toBe(false)
     expect(new Set(asked)).toEqual(new Set(['owner']))
   })
 })
@@ -174,7 +170,14 @@ describe('the invitation links', () => {
   let made = 0
   const linksOf = (botName: string): ReaderLinks => {
     store = new MemoryLinks()
-    return new ReaderLinks(store as unknown as ReaderRepository, cipher, botName, clock, () => `id-${String(made++)}`)
+    return new ReaderLinks(
+      store as unknown as ReaderRepository,
+      cipher,
+      botName,
+      'https://flow.example/',
+      clock,
+      () => `id-${String(made++)}`
+    )
   }
 
   it('makes no link where the service has no Telegram bot, or for a bot that is not there', async () => {
@@ -212,6 +215,27 @@ describe('the invitation links', () => {
     expect(await links.show('unknown')).toBeNull()
   })
 
+  it('answers no such bot when the link was erased between its writing and its reading', async () => {
+    const links = linksOf('flow_bot')
+    store.linkById = (): Promise<StoredLink | null> => Promise.resolve(null)
+    expect(await links.make({ language: 'uk', by: 'admin' })).toMatchObject({
+      ok: false,
+      error: LINK_REFUSAL.NoSuchBot
+    })
+  })
+
+  it("has two addresses for one code: straight to Telegram, and through the website's page in the link's language", async () => {
+    const links = linksOf('flow_bot')
+    const result = await links.make({ language: 'pl', by: 'admin' })
+    if (!result.ok) throw new Error('not made')
+    const { code, telegramUrl, siteUrl } = result.value
+    expect(telegramUrl).toBe(`https://t.me/flow_bot?start=${code}`)
+    // The site's address is joined once whether it ends in a slash or not
+    expect(siteUrl).toBe(`https://flow.example/pl/invite/${code}`)
+    expect(siteAddressOf('https://flow.example//', 'uk', 'abc')).toBe('https://flow.example/uk/invite/abc')
+    expect((await links.show(result.value.id))?.siteUrl).toBe(siteUrl)
+  })
+
   it('shows no code that does not open (another key)', async () => {
     const links = linksOf('flow_bot')
     const result = await links.make({ language: 'uk', by: 'admin' })
@@ -223,6 +247,7 @@ describe('the invitation links', () => {
       } as unknown as ReaderRepository,
       new SymmetricSecretCipher(Buffer.alloc(32, 9).toString('base64url')),
       'flow_bot',
+      'https://flow.example',
       clock,
       () => 'x'
     )
@@ -331,7 +356,8 @@ describe("the service's bot with readers", () => {
   const readers = (text: string | null): ReaderChats => ({
     isInvitation: (code) => code.length === INVITATION_CODE_LENGTH,
     invited: () => Promise.resolve('by invitation'),
-    wrote: () => Promise.resolve(text)
+    wrote: () => Promise.resolve(text),
+    touched: () => Promise.resolve()
   })
   const answers = (chats: ChatRepository, chat: ReaderChats | null): AnswerUpdates =>
     new AnswerUpdates(chats, api, clock, '', log, null, chat)

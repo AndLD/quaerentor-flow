@@ -43,8 +43,8 @@ little as can be**: one press on a page, Start in Telegram, one short message, a
 
 - A bot has readers only while **its owner is an admin with the permission for readers**; only they, and no guest of the bot, add and remove them. When the
   owner loses the permission, its readers get nothing until it is back. A bot handed over leaves its readers behind.
-- What readers get is always made on the **owner's own key** of the language model, the account's or the bot's. While an admin has put the owner on the
-  service's keys, the posts go to the owner's own chat alone, and the page says why. A [test run](./accounts.md#the-test-mode) and a test post never reach a reader.
+- What readers get is made on whatever key the bot's runs spend: the owner's own, the account's or the bot's, or, while an admin has put the owner on the
+  service's keys, the service's. Readers do not depend on it. A [test run](./accounts.md#the-test-mode) and a test post never reach a reader.
 
 ## The posts
 
@@ -52,6 +52,7 @@ little as can be**: one press on a page, Start in Telegram, one short message, a
 - **A post is written once** for all of them, by one template, so more readers cost no more of the key. It begins with the name of the bot.
 - Each reader's sending stands alone: a chat that fails is tried again by itself, and neither fails the run nor holds the others back. The pace is
   that of the [personal digest](./publishing.md#destinations-and-networks), and so are the 48 hours in which a post can be taken down; a take-down and a resend reach every reader.
+- "Off" is the digest's own mode: the owner's chat gets nothing while the readers still get the post, and a bot with only that works. A digest that is a test feeds no reader, and an owner who is also a reader gets each post once.
 - A bot whose only destination is the private chats works while at least one of them can be reached.
 
 ## How it stops, and how it starts again
@@ -65,6 +66,9 @@ gives to whoever writes to it.
 | an admin removes the reader | nothing is sent; an old link does not let them in: the bot names the contact, and the admin sees that they want to return | "Add back"; the person does nothing |
 | the person sends `/stop`, leaves by the cabinet, or blocks the bot | nothing is sent, the person's own digest included | any working link and Start; an admin cannot do it for them |
 
+- **A removed person who also stops** (`/stop`, or a block of the bot) while they are removed stays removed, and the stop is kept with the record: "Add back"
+  then makes them a stopped reader, not an active one, so that nothing is sent against their stop, and the page offers the link to copy. If they press Start
+  again after that, the stop no longer holds and "Add back" makes them active.
 - **The records stay** after a stop and a removal, with no end by default. A switch of the admins, **off until they turn it on**, deletes them after a number of
   days (30 at first). An admin may delete one at once, as when the person asks. The page says before both that an old link then lets the person in again.
 - The [erasure of an account](./accounts.md#deleting-the-account-and-exporting-the-data) deletes its reader too, whatever the switch says, and the export holds it.
@@ -74,7 +78,8 @@ gives to whoever writes to it.
 A page of the admin area, **Readers**, lists the Telegram accounts joined to the service's bot: the nickname and the name, the language, since when,
 the bots, whether they stopped or were removed, and the account, if any, with the way to its page. It filters by with and without an account, by bot and by state. A user who
 joined their own chat and pressed Start by no invitation is in the list too, and cannot be added to a bot before they do: the page offers the
-link to copy. Blocking, plans and limits belong to accounts and are not here. Every change is in the audit log.
+link to copy. An admin adds a reader to a bot of their own only and takes them out of one of their own only (the owner adds and removes), and may remove, add back, give another
+language (not to one with an account, whose language is the account's) and delete the record. Blocking, plans and limits belong to accounts and are not here. Every change is in the audit log.
 
 ## Later
 

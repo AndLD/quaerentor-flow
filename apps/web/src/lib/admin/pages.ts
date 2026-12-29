@@ -22,6 +22,7 @@ import {
   SearchIcon,
   ServerIcon,
   UserCogIcon,
+  UsersRoundIcon,
   UserXIcon,
   UserPlusIcon,
   UsersIcon
@@ -72,6 +73,13 @@ export const ADMIN_PAGES: readonly AdminPage[] = [
     icon: UserCogIcon
   },
   { path: '/users', label: 'users', group: ADMIN_GROUP.Users, permissions: [PERMISSION.UsersView], icon: UsersIcon },
+  {
+    path: '/readers',
+    label: 'readers',
+    group: ADMIN_GROUP.Users,
+    permissions: [PERMISSION.ReadersView, PERMISSION.ReadersManage],
+    icon: UsersRoundIcon
+  },
   {
     path: '/deletions',
     label: 'deletions',

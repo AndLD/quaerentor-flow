@@ -100,12 +100,19 @@ export class PrismaChatRepository implements ChatRepository {
 
   /**
    * The person who leaves a chat of the service's bot, or blocks it, stops being sent anything, a reader's posts too: one truth of the chat and of
-   * the reader (phase 27). A removed reader stays removed.
+   * the reader (phase 27). A removed reader stays removed, with the stop kept beside the record, so that an admin's "Add back" does not send
+   * to them against it (task 27.3).
    */
   private async stopReader(transaction: Prisma.TransactionClient, telegramId: bigint): Promise<void> {
+    // The row is held, so that an admin's "Add back" does not slip between the two writes and lose the stop
+    await transaction.$queryRaw`select 1 from telegram_readers where telegram_id = ${telegramId} for update`
     await transaction.telegramReader.updateMany({
       where: { telegramId, state: READER_STATE.Active },
       data: { state: READER_STATE.Stopped, stateAt: this.clock.now() }
+    })
+    await transaction.telegramReader.updateMany({
+      where: { telegramId, state: READER_STATE.Removed },
+      data: { stoppedWhileRemoved: true, wantsBack: false }
     })
   }
 }

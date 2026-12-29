@@ -44,6 +44,8 @@ model TelegramReader {
   stateAt       DateTime    @map("state_at") @db.Timestamptz(3)
   /// A removed person who pressed Start again, which the admins see
   wantsBack     Boolean     @default(false) @map("wants_back")
+  /// A removed person who also stopped by themselves (`/stop`, a block, the chat left) while they were removed: "Add back" makes them stopped, not active, so that nothing is sent against their stop
+  stoppedWhileRemoved Boolean @default(false) @map("stopped_while_removed")
   joinedAt      DateTime    @map("joined_at") @db.Timestamptz(3)
   /// The link they came by; none once it was deleted with its bot
   linkId        String?     @map("link_id") @db.Uuid
@@ -89,4 +91,15 @@ model ReaderLink {
   @@index([botId])
   @@index([createdBy])
   @@map("reader_links")
+}
+
+/// The clean-up of the records of the stopped and the removed (task 27.3): one set, off until an admin turns it on, and the days after which a record is deleted.
+model ReaderSettings {
+  /// Always 1: the settings are one set
+  id             Int      @id @default(1)
+  cleanupEnabled Boolean  @default(false) @map("cleanup_enabled")
+  cleanupDays    Int      @default(30) @map("cleanup_days")
+  updatedAt      DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("reader_settings")
 }

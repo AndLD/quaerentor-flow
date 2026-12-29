@@ -4,6 +4,7 @@ import createMiddleware from 'next-intl/middleware'
 import { withoutRussianPreference } from './i18n/browser-language'
 import { LOCALES, type Locale } from './i18n/locales'
 import { routing } from './i18n/routing'
+import { isInvitePath } from './lib/readers/invite-path'
 import { AREA_PATH } from './lib/session/areas'
 import { isOpenDuringMaintenance, MAINTENANCE_PATH, readMaintenance } from './lib/site/maintenance'
 
@@ -53,6 +54,9 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
   const closed = await maintenanceResponse(request)
   if (closed !== null) return closed
   const { pathname, search } = request.nextUrl
+  // The page of an invitation is in the link's language, which its address names whatever the browser says, and its visit saves no choice of language,
+  // as the middleware of the languages would (task 27.5): it goes by as it is
+  if (isInvitePath(pathname)) return NextResponse.next()
   const page = areaPageOf(pathname)
   if (page !== null && !request.cookies.get(SESSION_COOKIE)?.value) {
     const url = request.nextUrl.clone()

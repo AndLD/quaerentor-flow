@@ -17,4 +17,9 @@ export interface ReaderChats {
   invited(person: WritingPerson, code: string): Promise<string>
   /** The text to answer a person who is a reader and wrote anything else (a plain Start, `/stop`, a message); null where the person is no reader. */
   wrote(person: WritingPerson, said: 'start' | 'stop' | 'other'): Promise<string | null>
+  /**
+   * A message of a person whose chat is joined to an account, who is also a reader: their nickname and name are read again, and a removed one who pressed Start is
+   * marked as wanting to return. Nothing is said to them (the account's side answers).
+   */
+  touched(person: WritingPerson, pressedStart: boolean): Promise<void>
 }

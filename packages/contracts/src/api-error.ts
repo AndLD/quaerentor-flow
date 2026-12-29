@@ -193,6 +193,14 @@ export const API_ERROR_CODE = {
   UserTagTitleTaken: 'user_tag_title_taken',
   /** A rule of the review before the bots library names the tag, so it is not deleted until it is taken out of the rule (task 25.10). */
   UserTagInUse: 'user_tag_in_use',
+  /** A bot is added to a person who is not an active reader: one who stopped, was removed or is no reader yet (task 27.3). */
+  ReaderNotActive: 'reader_not_active',
+  /** "Add back" for a person an admin did not remove (task 27.3). */
+  ReaderNotRemoved: 'reader_not_removed',
+  /** A reader with an account has the account's language, which is not changed here (task 27.3). */
+  ReaderHasAccount: 'reader_has_account',
+  /** The service has no Telegram bot, so no link leads anywhere (task 27.3). */
+  ReaderNoServiceBot: 'reader_no_service_bot',
   /** A request of a bot uses the secret, so it is not taken away until the request stops using it (I-196). */
   RequestSecretInUse: 'request_secret_in_use',
   /** The bot keeps as many secrets as it may, so a new name is not taken until one is taken away (I-196). */

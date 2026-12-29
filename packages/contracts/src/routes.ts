@@ -237,6 +237,20 @@ import {
   userTagSchema,
   userTagsOfUserSchema
 } from './admin/user-tags.js'
+import {
+  adminReaderListSchema,
+  adminReaderSchema,
+  changeReaderLanguageSchema,
+  makeReaderLinkSchema,
+  readerBotOptionListSchema,
+  readerCleanupSchema,
+  readerDeletedSchema,
+  readerLinkCancelledSchema,
+  readerLinkListSchema,
+  readerSearchSchema,
+  readerSettingsSchema,
+  shownReaderLinkSchema
+} from './admin/readers.js'
 import { defaultsChangedSchema, planLimitsSchema, serviceDefaultsSchema } from './admin/defaults.js'
 import { scheduleSchema } from './bots/bot-configuration.js'
 import { serviceActionSchema, serviceResourcesSchema, testLimitsSchema } from './admin/service-resources.js'
@@ -288,6 +302,7 @@ import {
   updateBotProfileSchema
 } from './bots-library/bots-library.js'
 import { libraryLandingSchema, libraryPageSchema, librarySearchSchema } from './bots-library/library-list.js'
+import { openReaderInvitationSchema, readerInvitationPageSchema } from './readers/reader-invitation-page.js'
 
 /** An answer that is the bytes of a file, not JSON: its media type. */
 export interface FileAnswer {
@@ -2330,6 +2345,121 @@ export const API_ROUTES = {
     summary: 'Takes a tag from a user; users.manage; 404',
     response: userTagsOfUserSchema
   },
+  searchReaders: {
+    method: 'post',
+    path: '/admin/readers/search',
+    operationId: 'searchReaders',
+    summary:
+      "The Telegram accounts joined to the service's bot, newest first, filtered by a search, an account, a bot and a state, a page at a time; a person who joined their own chat and pressed Start by no invitation is in it with the state none; the email of an account only for an admin who holds users.view; readers.view or readers.manage",
+    body: readerSearchSchema,
+    response: adminReaderListSchema
+  },
+  listReaderBots: {
+    method: 'get',
+    path: '/admin/readers/bots',
+    operationId: 'listReaderBots',
+    summary:
+      "The bots the admin may give readers to, their own that are not deleted, each with the language of its posts, and the language of the admin's own pages; readers.manage",
+    response: readerBotOptionListSchema
+  },
+  listReaderLinks: {
+    method: 'get',
+    path: '/admin/readers/links',
+    operationId: 'listReaderLinks',
+    summary:
+      'The invitation links, the newest first, each with how many came by it and never its code, and who made it by name, by email only for an admin who holds users.view; readers.view or readers.manage',
+    response: readerLinkListSchema
+  },
+  makeReaderLink: {
+    method: 'post',
+    path: '/admin/readers/links',
+    operationId: 'makeReaderLink',
+    summary:
+      "Makes an invitation link for one of the admin's own bots, or for the service, in a language; it never ends and takes any number of people; the answer has the two addresses to copy; readers.manage, audited without the code; 404 for a bot that is not the admin's own; 409 reader_no_service_bot",
+    body: makeReaderLinkSchema,
+    response: shownReaderLinkSchema
+  },
+  showReaderLink: {
+    method: 'get',
+    path: '/admin/readers/links/{linkId}',
+    operationId: 'showReaderLink',
+    summary:
+      'A link that is not cancelled, with the two addresses to copy again; readers.manage; 404 for a link that is cancelled, not there, or whose code does not open',
+    response: shownReaderLinkSchema
+  },
+  cancelReaderLink: {
+    method: 'delete',
+    path: '/admin/readers/links/{linkId}',
+    operationId: 'cancelReaderLink',
+    summary: 'Cancels a link: nobody new comes in by it, and those who came stay; readers.manage, audited; 404',
+    response: readerLinkCancelledSchema
+  },
+  readReaderSettings: {
+    method: 'get',
+    path: '/admin/readers/settings',
+    operationId: 'readReaderSettings',
+    summary:
+      'The clean-up of the records of the stopped and the removed: off until turned on, and its days; readers.view or readers.manage',
+    response: readerSettingsSchema
+  },
+  saveReaderSettings: {
+    method: 'put',
+    path: '/admin/readers/settings',
+    operationId: 'saveReaderSettings',
+    summary:
+      'Turns the clean-up of the stopped and the removed on or off and sets its days; an old link lets a person whose record was deleted in again; readers.manage, audited',
+    body: readerCleanupSchema,
+    response: readerSettingsSchema
+  },
+  addReaderBot: {
+    method: 'put',
+    path: '/admin/readers/{telegramId}/bots/{botId}',
+    operationId: 'addReaderBot',
+    summary:
+      "Adds an active reader to one of the admin's own bots, once; readers.manage, audited; 404; 409 reader_not_active for a person who stopped, was removed or is no reader (the page offers a link to copy)",
+    response: adminReaderSchema
+  },
+  takeReaderBot: {
+    method: 'delete',
+    path: '/admin/readers/{telegramId}/bots/{botId}',
+    operationId: 'takeReaderBot',
+    summary:
+      "Takes a reader out of one of the admin's own bots, which stops that bot's posts only; readers.manage, audited; 404 for a bot that is not the admin's own",
+    response: adminReaderSchema
+  },
+  removeReader: {
+    method: 'post',
+    path: '/admin/readers/{telegramId}/remove',
+    operationId: 'removeReader',
+    summary:
+      'Removes a reader: nothing is sent and an old link does not let them in; their bots are kept for "Add back"; readers.manage, audited; 404',
+    response: adminReaderSchema
+  },
+  addReaderBack: {
+    method: 'post',
+    path: '/admin/readers/{telegramId}/add-back',
+    operationId: 'addReaderBack',
+    summary:
+      'Brings a removed reader back with the bots they had, active at once; one who also stopped while they were removed comes back as stopped; readers.manage, audited; 404; 409 reader_not_removed',
+    response: adminReaderSchema
+  },
+  changeReaderLanguage: {
+    method: 'put',
+    path: '/admin/readers/{telegramId}/language',
+    operationId: 'changeReaderLanguage',
+    summary:
+      "Changes the language of what the service's bot says to a reader; readers.manage, audited; 404; 409 reader_has_account for a reader whose chat is joined to an account, which has the account's language",
+    body: changeReaderLanguageSchema,
+    response: adminReaderSchema
+  },
+  deleteReader: {
+    method: 'delete',
+    path: '/admin/readers/{telegramId}',
+    operationId: 'deleteReader',
+    summary:
+      'Deletes the record of a reader at once, as when the person asks; an old link then lets them in again; readers.manage, audited; 404',
+    response: readerDeletedSchema
+  },
   readDashboard: {
     method: 'get',
     path: '/admin/dashboard',
@@ -2565,6 +2695,15 @@ export const API_ROUTES = {
       'A page of the bots library as everyone reads it, open to everyone and never cached: the public bots whose name, description or tags hold the search, by the tags and the language kept, the promoted first and then by likes, by the last run or by the newest; each as a card, with the tags and the languages the filters offer; 429 too_many_attempts with Retry-After when one network address asks too often (I-198)',
     body: librarySearchSchema,
     response: libraryPageSchema
+  },
+  openReaderInvitation: {
+    method: 'post',
+    path: '/reader-invitations/open',
+    operationId: 'openReaderInvitation',
+    summary:
+      'What the code of an invitation link opens for a person with no account, for the page of the invitation: the language of the link, the bot name where it is for one bot, and the address in Telegram. 404 alike for a cancelled, an unknown and a malformed code; open to everyone, limited by address, never cached (task 27.5)',
+    body: openReaderInvitationSchema,
+    response: readerInvitationPageSchema
   },
   getLandingBots: {
     method: 'get',

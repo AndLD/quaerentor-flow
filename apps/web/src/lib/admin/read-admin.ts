@@ -11,6 +11,7 @@ import type {
   AdminDashboard,
   AdminLibraryList,
   AdminList,
+  AdminReaderList,
   AdminOutletList,
   AdminPostList,
   AdminPostStatistics,
@@ -25,6 +26,9 @@ import type {
   EmailLogList,
   NoticeAudience,
   PendingDeletionList,
+  ReaderBotOptionList,
+  ReaderLinkList,
+  ReaderSettings,
   ReviewSettings,
   RoleList,
   LegalAdmin,
@@ -307,4 +311,31 @@ export async function readBotsLibrary(search?: string): Promise<AdminBotsLibrary
 export async function readReviewSettings(): Promise<ReviewSettings> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/bots-library/review-settings'), 'the review of the bots library')
+}
+
+/** The first page of the readers, the newest first, or those of one account, asked of the API on the server. */
+export async function readReaders(accountId?: string): Promise<AdminReaderList> {
+  const api = await createServerApi()
+  return answerOf(
+    await api.POST('/admin/readers/search', { body: accountId === undefined ? {} : { accountId } }),
+    'the readers'
+  )
+}
+
+/** The invitation links, never with their codes, asked of the API on the server. */
+export async function readReaderLinks(): Promise<ReaderLinkList['links']> {
+  const api = await createServerApi()
+  return (await answerOf(await api.GET('/admin/readers/links'), 'the invitation links')).links
+}
+
+/** The clean-up of the stopped and the removed, asked of the API on the server. */
+export async function readReaderSettings(): Promise<ReaderSettings> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/readers/settings'), 'the settings of the readers')
+}
+
+/** The bots the admin may give readers to, and the language of their own pages, asked of the API on the server. */
+export async function readReaderBots(): Promise<ReaderBotOptionList> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/readers/bots'), 'the bots to give readers to')
 }

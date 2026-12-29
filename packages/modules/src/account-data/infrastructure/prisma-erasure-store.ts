@@ -39,6 +39,9 @@ export class PrismaErasureStore implements ErasureStore {
       const botIds = (await transaction.bot.findMany({ where: { userId }, select: { id: true } })).map(({ id }) => id)
       const ofBots = { botId: { in: botIds } }
       await transaction.delivery.deleteMany({ where: ofBots })
+      // What the readers of the user's bots got of their runs
+      await transaction.readerDelivery.deleteMany({ where: ofBots })
+      await transaction.readerSending.deleteMany({ where: ofBots })
       await transaction.writtenPost.deleteMany({ where: ofBots })
       await transaction.runFixedItem.deleteMany({ where: ofBots })
       await transaction.item.deleteMany({ where: ofBots })
