@@ -6,6 +6,14 @@ a release moves the fragments under its version.
 
 ## [Unreleased]
 
+## [0.2.14] - 2026-12-29
+
+Migration note: [docs/migrations/0.2.14.md](docs/migrations/0.2.14.md)
+
+### Fixed
+
+- "Post a test here" of the card "Digest to your private chat", in the digest's test mode, now reaches the bot's readers too, and not the owner's own chat alone, as the people who found it wanted. One post is written and sent to the owner's chat and to every active reader of the bot, each chat with a delivery of its own; a chat that fails is tried again by itself and holds no other, and a person who is both the owner and a reader gets it once. Beside the button one short line says who gets it before the press ("Goes to you and 3 readers", in the six languages), and nothing is asked after it; with no reader the card stays as it was. It works where the owner's own chat is not joined, while one reader can be reached, and still needs the owner to hold the permission for readers. The test post of a channel, the free test and a preview never reach a reader, and a scheduled run and "Run now" still send nothing for a digest in test mode. No migration: going back to `0.2.13` makes the test post of the digest go to the owner's chat alone again, and the posts already sent to readers stay as they are.
+
 ## [0.2.13] - 2026-12-29
 
 Migration note: [docs/migrations/0.2.13.md](docs/migrations/0.2.13.md)
@@ -551,7 +559,8 @@ Migration note: [docs/migrations/0.1.0.md](docs/migrations/0.1.0.md)
 
 - no bot token, MongoDB password or API key is written to the log, stored with a run or sent to the admin chat: a network error of Telegram used to write the bot's token into the log.
 
-[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.13...HEAD
+[Unreleased]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.14...HEAD
+[0.2.14]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.13...v0.2.14
 [0.2.13]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.12...v0.2.13
 [0.2.12]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.11...v0.2.12
 [0.2.11]: https://github.com/AndLD/quaerentor-flow/compare/v0.2.10...v0.2.11
