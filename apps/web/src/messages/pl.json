@@ -4494,9 +4494,9 @@
     },
     "videos": {
       "title": "Film wprowadzający",
-      "lead": "Film strony głównej, dla każdego języka strony. Jeden film może obsługiwać kilka języków, a język pokazuje najwyżej jeden film. Język bez filmu pokazuje obraz.",
+      "lead": "Film strony głównej, dla każdego języka strony. Film, który dajesz językowi, jest pokazywany na obu urządzeniach; dla telefonu lub dla komputera możesz wybrać inny oraz kształt odtwarzacza dla każdego. Jeden film może obsługiwać wiele języków i urządzeń. Język bez filmu pokazuje obraz.",
       "noStorage": "Usługa nie przechowuje teraz plików, więc nie można przesłać filmu. Strona główna pokazuje swój obraz.",
-      "empty": "Nie ma jeszcze filmu. Strona główna pokazuje swój obraz w każdym języku.",
+      "empty": "Brak filmów. Strona główna pokazuje obraz we wszystkich językach.",
       "listLabel": "Filmy",
       "addTitle": "Dodaj film",
       "file": "Plik filmu (MP4 lub WebM, do 100 MB)",
@@ -4511,7 +4511,7 @@
       "detailsShaped": "{name}: {seconds} s, {megabytes} MB, {width}×{height} px",
       "players": {
         "title": "Odtwarzacz",
-        "lead": "Kształt odtwarzacza na stronie głównej. Film jest w nim zawsze cały: film o innym kształcie ma czarne boki lub pasy, ale nigdy nie jest przycinany.",
+        "lead": "Kształt odtwarzacza na stronie głównej w tym języku. Film jest w nim zawsze cały: film o innym kształcie ma czarne boki lub pasy, ale nigdy nie jest przycinany.",
         "computer": "Na komputerze i tablecie",
         "phone": "Na telefonie",
         "shape": {
@@ -4533,12 +4533,7 @@
       "uploading": "Przesyłanie… {percent}%",
       "stop": "Zatrzymaj",
       "stopped": "Przesyłanie zostało zatrzymane. Nic nie dodano.",
-      "added": "Film został dodany. Zaznacz języki, które go pokazują, i zapisz.",
-      "shownIn": "Pokazywany w tych językach",
-      "showsThis": "pokazuje ten film",
-      "showsOther": "pokazuje „{name}”",
-      "showsPicture": "pokazuje obraz",
-      "takes": "Zapisanie odbiera język {language} filmowi „{name}”.",
+      "added": "Film został dodany. Poniżej wybierz języki, które go pokazują.",
       "subtitles": "Napisy dla języka {language} (WebVTT, opcjonalnie)",
       "subtitlesSet": "Napisy dla języka {language} są ustawione.",
       "removeSubtitles": "Usuń napisy dla języka {language}",
@@ -4549,10 +4544,40 @@
       "working": "Zapisywanie…",
       "saved": "Zapisano. Strona główna pokaże to w ciągu minuty, a od razu dla tego, co zapisano.",
       "delete": "Usuń",
-      "confirm": "Film „{name}” jest pokazywany w językach: {languages}. Usunąć go? Te języki znów pokażą obraz.",
+      "confirm": "Film „{name}” jest używany. Usunąć go?",
       "confirmYes": "Usuń film",
       "confirmNo": "Zachowaj",
-      "deleted": "Film został usunięty."
+      "deleted": "Film został usunięty.",
+      "standsNone": "Nie jest pokazywany w żadnym języku.",
+      "standsShared": "Na obu urządzeniach w językach: {languages}.",
+      "standsComputer": "Tylko na komputerze i tablecie w językach: {languages}.",
+      "standsPhone": "Tylko na telefonie w językach: {languages}.",
+      "confirmShared": "{languages}: znów pokażą obraz.",
+      "confirmComputer": "{languages}: komputer wróci do wspólnego filmu.",
+      "confirmPhone": "{languages}: telefon wróci do wspólnego filmu.",
+      "where": {
+        "title": "Co pokazuje każdy język",
+        "lead": "Daj językowi film: jest pokazywany na obu urządzeniach. Potem możesz wybrać inny film dla telefonu lub dla komputera oraz kształt odtwarzacza dla każdego. Język bez filmu pokazuje obraz.",
+        "shared": "Film na obu urządzeniach",
+        "picture": "Obraz (bez filmu)",
+        "onBoth": "Na obu urządzeniach",
+        "ownLabel": {
+          "computer": "Film dla komputera i tabletu",
+          "phone": "Film dla telefonu"
+        },
+        "another": {
+          "computer": "Inny film dla komputera",
+          "phone": "Inny film dla telefonu"
+        },
+        "sharedBack": {
+          "computer": "Wróć do wspólnego filmu na komputerze",
+          "phone": "Wróć do wspólnego filmu na telefonie"
+        },
+        "noOther": "Dodaj kolejny film, aby wybrać go dla urządzenia.",
+        "save": "Zapisz",
+        "working": "Zapisywanie…",
+        "saved": "Zapisano: {language}. Strona główna pokaże to w ciągu minuty, a to, co zapisałeś, od razu."
+      }
     },
     "testimonials": {
       "title": "Opinie",

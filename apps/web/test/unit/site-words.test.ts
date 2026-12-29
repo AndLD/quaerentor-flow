@@ -20,7 +20,8 @@ const WORDS = {
   questions: null,
   testimonials: null,
   samplesHidden: [],
-  introVideos: []
+  introVideos: [],
+  introPlaces: []
 }
 let asked: { url: string; init: (RequestInit & { next?: unknown }) | undefined }[]
 let reply: () => Response | Promise<Response>

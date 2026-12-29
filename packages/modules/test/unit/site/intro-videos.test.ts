@@ -1,5 +1,12 @@
 import { Readable } from 'node:stream'
-import { SITE_VIDEO_FILE_KIND, siteVideoKeyOf, type IntroVideoDraft } from '@quaerentor/contracts'
+import {
+  SITE_LANGUAGES,
+  SITE_VIDEO_FILE_KIND,
+  siteVideoKeyOf,
+  type IntroPlace,
+  type IntroVideoDraft,
+  type SiteLanguage
+} from '@quaerentor/contracts'
 import { jpegOf } from '../../support/site/jpeg.js'
 import type { Logger } from '@quaerentor/kernel'
 import { FileStorageUnavailable } from '../../../src/accounts/index.js'
@@ -44,7 +51,12 @@ class MemoryDocuments implements SiteDocuments {
     return Promise.resolve()
   }
 
-  async saveIfRevision(record: SiteDocumentRecord, revision: number | null): Promise<boolean> {
+  /** The transaction: nothing of the second record is kept unless the first is. */
+  async saveIfRevision(
+    record: SiteDocumentRecord,
+    revision: number | null,
+    alongside?: SiteDocumentRecord
+  ): Promise<boolean> {
     const hook = this.beforeCheck
     this.beforeCheck = null
     await hook?.()
@@ -61,6 +73,7 @@ class MemoryDocuments implements SiteDocuments {
     const held = found === undefined ? null : (found.document as { revision: number }).revision
     if (held !== revision) return false
     await this.save(record)
+    if (alongside !== undefined) await this.save(alongside)
     return true
   }
 
@@ -116,8 +129,6 @@ describe('the intro videos of the landing page (I-166)', () => {
     video: await upload(SITE_VIDEO_FILE_KIND.Video, MP4, 'video/mp4'),
     seconds: 30,
     shape: { width: 720, height: 1280 },
-    computerPlayer: null,
-    phonePlayer: null,
     poster: await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg'),
     subtitles: Object.fromEntries(
       await Promise.all(
@@ -128,13 +139,26 @@ describe('the intro videos of the landing page (I-166)', () => {
 
   const revisionOf = async (): Promise<number> => (await videos.list()).revision as number
 
+  const NO_PLACE: IntroPlace = { video: null, player: null }
+
+  /** Gives a language its shared video, and what it shows on each device. */
+  const shows = (
+    language: SiteLanguage,
+    shared: string | null,
+    computer: IntroPlace = NO_PLACE,
+    phone: IntroPlace = NO_PLACE
+  ): Promise<Awaited<ReturnType<IntroVideos['savePlaces']>>> =>
+    revisionOf().then((revision) => videos.savePlaces(language, { shared, computer, phone }, ADMIN, revision))
+
   const added = async (name: string, languages: ('uk' | 'en' | 'ru')[] = []): Promise<string> => {
     const draft = await draftOf(name)
     const list = await videos.create(draft, ADMIN)
     const id = list.videos.at(-1)?.id as string
-    if (languages.length > 0) await videos.save(id, { ...draft, languages }, ADMIN, await revisionOf())
+    for (const language of languages) await shows(language, id)
     return id
   }
+
+  const publicOf = (): ReturnType<typeof publicIntroVideosOf> => publicIntroVideosOf(documents.records, logger())
 
   beforeEach(() => {
     documents = new MemoryDocuments()
@@ -286,7 +310,13 @@ describe('the intro videos of the landing page (I-166)', () => {
 
   describe('the list', () => {
     it('is empty and keeps files while nothing was added', async () => {
-      expect(await videos.list()).toEqual({ keeps: true, revision: null, change: null, videos: [] })
+      expect(await videos.list()).toEqual({
+        keeps: true,
+        revision: null,
+        change: null,
+        videos: [],
+        places: SITE_LANGUAGES.map((language) => ({ language, computer: NO_PLACE, phone: NO_PLACE }))
+      })
     })
 
     it('adds a video of the files that were uploaded, with no language, and tells who changed it', async () => {
@@ -300,11 +330,13 @@ describe('the intro videos of the landing page (I-166)', () => {
           id: expect.any(String) as string,
           type: 'video/mp4',
           bytes: MP4.length,
-          languages: []
+          languages: [],
+          computerPlayer: null,
+          phonePlayer: null
         }
       ])
       expect(list.change).toEqual({ changedAt: AT.toISOString(), changedBy: { id: ADMIN, email: 'admin@example.com' } })
-      expect(publicIntroVideosOf(documents.records, logger())).toEqual([])
+      expect(publicOf()).toEqual({ introVideos: [], introPlaces: [] })
     })
 
     describe('the shape of a video (I-229)', () => {
@@ -333,15 +365,10 @@ describe('the intro videos of the landing page (I-166)', () => {
         const draft = await draftOf('Vertical')
 
         const list = await videos.create({ ...draft, shape: { width: 1080, height: 1920 } }, ADMIN)
-        await videos.save(
-          list.videos[0]?.id as string,
-          { ...(list.videos[0] as IntroVideoDraft), languages: ['uk'] },
-          ADMIN,
-          list.revision as number
-        )
+        await shows('uk', list.videos[0]?.id as string)
 
         expect((await videos.list()).videos[0]?.shape).toEqual({ width: 1080, height: 1920 })
-        expect(publicIntroVideosOf(documents.records, logger())[0]?.shape).toEqual({ width: 1080, height: 1920 })
+        expect(publicOf().introVideos[0]?.shape).toEqual({ width: 1080, height: 1920 })
       })
 
       it('is told from the poster for a video that was kept without one, and the stored document is left as it was', async () => {
@@ -351,7 +378,7 @@ describe('the intro videos of the landing page (I-166)', () => {
 
         expect((await videos.list()).videos[0]?.shape).toEqual({ width: 1080, height: 1920 })
         const shapes = new VideoShapes(files, logger())
-        expect((await shapes.fill(publicIntroVideosOf(documents.records, logger())))[0]?.shape).toEqual({
+        expect((await shapes.fill(publicOf().introVideos))[0]?.shape).toEqual({
           width: 1080,
           height: 1920
         })
@@ -362,7 +389,7 @@ describe('the intro videos of the landing page (I-166)', () => {
         await keep(stored(await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')))
 
         expect((await videos.list()).videos[0]?.shape).toBeNull()
-        expect(publicIntroVideosOf(documents.records, logger())[0]?.shape).toBeNull()
+        expect(publicOf().introVideos[0]?.shape).toBeNull()
       })
 
       it('is none, with a warning, when the storage cannot be asked, and is asked again next time', async () => {
@@ -378,99 +405,323 @@ describe('the intro videos of the landing page (I-166)', () => {
       })
     })
 
-    describe('the players that an admin chose (I-230)', () => {
-      const saveWith = async (
-        draft: IntroVideoDraft,
-        choice: Pick<IntroVideoDraft, 'computerPlayer' | 'phonePlayer'>,
-        languages: ('uk' | 'en')[] = ['uk']
-      ): Promise<void> => {
-        const list = await videos.create(draft, ADMIN)
-        const own = list.videos[0] as IntroVideoDraft & { id: string }
-        await videos.save(own.id, { ...own, ...choice, languages }, ADMIN, list.revision as number)
-      }
+    describe('what each language shows (I-235)', () => {
+      const stored = (id: string, poster: string, changes: object = {}): object => ({
+        id,
+        name: 'Kept before',
+        video: siteVideoKeyOf(`${id}.mp4`),
+        seconds: 20,
+        shape: { width: 1080, height: 1920 },
+        poster,
+        subtitles: {},
+        languages: ['uk'],
+        type: 'video/mp4',
+        bytes: MP4.length,
+        ...changes
+      })
+      const keep = (document: object, key: string = SITE_DOCUMENT.IntroVideos): Promise<void> =>
+        documents.save({ key, document, changedAt: AT, changedBy: ADMIN })
+      const placesOf = async (language: SiteLanguage): Promise<object | undefined> =>
+        (await videos.list()).places.find((each) => each.language === language)
 
-      it('are kept as chosen, for each kind of screen, in the list and in the public words', async () => {
-        await saveWith(await draftOf('Chosen'), { computerPlayer: 'tall', phonePlayer: 'square' })
+      it('is the shared video on both devices, with no player chosen: the page shows it as it works it out', async () => {
+        const first = await added('First', ['uk'])
 
-        expect((await videos.list()).videos[0]).toMatchObject({ computerPlayer: 'tall', phonePlayer: 'square' })
-        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
-          computerPlayer: 'tall',
-          phonePlayer: 'square'
+        expect(await placesOf('uk')).toEqual({ language: 'uk', computer: NO_PLACE, phone: NO_PLACE })
+        expect((await videos.list()).videos[0]?.languages).toEqual(['uk'])
+        expect(publicOf()).toMatchObject({
+          introVideos: [{ id: first }],
+          introPlaces: [
+            { language: 'uk', computer: { video: first, player: null }, phone: { video: first, player: null } }
+          ]
         })
       })
 
-      it('are none for a video that nobody chose for, and the document keeps none', async () => {
-        await saveWith(await draftOf('Not chosen'), { computerPlayer: null, phonePlayer: null })
+      it('is another video for a phone alone, or for a computer alone, each with a player of its own, the shared one on the other', async () => {
+        const first = await added('First', [])
+        const second = await added('Second')
+        const third = await added('Third')
 
-        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
-          computerPlayer: null,
-          phonePlayer: null
-        })
-        expect(JSON.stringify(documents.records)).toContain('"computerPlayer":null')
-      })
+        await shows('uk', first, { video: null, player: 'tall' }, { video: second, player: 'square' })
+        await shows('en', first, { video: third, player: null }, { video: null, player: 'wide' })
 
-      it('are taken back by a save that sends none, and the other kind of screen keeps its own', async () => {
-        const draft = await draftOf('Taken back')
-        const list = await videos.create({ ...draft, computerPlayer: 'tall', phonePlayer: 'square' }, ADMIN)
-        const own = list.videos[0] as IntroVideoDraft & { id: string }
-
-        await videos.save(own.id, { ...own, phonePlayer: null, languages: ['uk'] }, ADMIN, list.revision as number)
-
-        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
-          computerPlayer: 'tall',
-          phonePlayer: null
+        expect(publicOf().introPlaces).toEqual([
+          { language: 'uk', computer: { video: first, player: 'tall' }, phone: { video: second, player: 'square' } },
+          { language: 'en', computer: { video: third, player: null }, phone: { video: first, player: 'wide' } }
+        ])
+        expect(publicOf().introVideos.map(({ id }) => id)).toEqual([first, second, third])
+        expect(await placesOf('uk')).toEqual({
+          language: 'uk',
+          computer: { video: null, player: 'tall' },
+          phone: { video: second, player: 'square' }
         })
       })
 
-      it('stay with the video when its file is replaced by one of another shape, so that the one worked out follows the file', async () => {
-        const draft = await draftOf('Replaced')
-        const list = await videos.create({ ...draft, shape: { width: 1080, height: 1920 }, phonePlayer: 'wide' }, ADMIN)
-        const own = list.videos[0] as IntroVideoDraft & { id: string }
-        const next = await draftOf('Replaced')
+      it('shares one video among many languages and devices, and shows each video once in the words', async () => {
+        const first = await added('First', ['uk', 'en', 'ru'])
+        const second = await added('Second')
+        await shows('ru', first, NO_PLACE, { video: second, player: null })
 
-        await videos.save(
-          own.id,
-          { ...own, video: next.video, poster: next.poster, shape: { width: 1000, height: 1000 }, languages: ['uk'] },
-          ADMIN,
-          list.revision as number
-        )
+        expect(publicOf().introVideos.map(({ id }) => id)).toEqual([first, second])
+        expect(publicOf().introPlaces.map(({ language }) => language)).toEqual(['uk', 'en', 'ru'])
+      })
 
-        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
-          shape: { width: 1000, height: 1000 },
-          phonePlayer: 'wide',
-          computerPlayer: null
+      it('goes back to the shared video where a device is given none, or the shared one itself', async () => {
+        const first = await added('First', ['uk'])
+        const second = await added('Second')
+        await shows('uk', first, NO_PLACE, { video: second, player: null })
+
+        await shows('uk', first, { video: first, player: null }, NO_PLACE)
+
+        expect(await placesOf('uk')).toEqual({ language: 'uk', computer: NO_PLACE, phone: NO_PLACE })
+        expect(publicOf().introVideos.map(({ id }) => id)).toEqual([first])
+      })
+
+      it('is the picture for a language with no shared video, which has no video of its own for a device, and keeps the players chosen', async () => {
+        const first = await added('First', ['uk'])
+        const second = await added('Second')
+
+        await shows('uk', null, { video: second, player: 'tall' }, NO_PLACE)
+
+        expect(publicOf()).toEqual({ introVideos: [], introPlaces: [] })
+        expect(await placesOf('uk')).toEqual({
+          language: 'uk',
+          computer: { video: null, player: 'tall' },
+          phone: NO_PLACE
+        })
+        expect((await videos.list()).videos.find(({ id }) => id === first)?.languages).toEqual([])
+      })
+
+      it('refuses a video that is not in the list, whether the shared one or one for a device', async () => {
+        const first = await added('First')
+        const gone = '00000000-0000-4000-8000-0000000000ff'
+
+        await expect(shows('uk', gone)).rejects.toThrow(VideoNotFound)
+        await expect(shows('uk', first, { video: gone, player: null })).rejects.toThrow(VideoNotFound)
+        await expect(shows('uk', first, NO_PLACE, { video: gone, player: null })).rejects.toThrow(VideoNotFound)
+      })
+
+      it('has a language share one video at most: giving it another takes it from the first', async () => {
+        const first = await added('First', ['uk', 'en'])
+        const second = await added('Second')
+
+        const list = await shows('en', second)
+
+        expect(list.videos.map(({ id, languages }) => [id, languages])).toEqual([
+          [first, ['uk']],
+          [second, ['en']]
+        ])
+      })
+
+      it('stays when a video is saved again: its name and files change, and the languages and places do not', async () => {
+        const first = await added('First', ['uk'])
+        const second = await added('Second')
+        await shows('uk', first, { video: null, player: 'tall' }, { video: second, player: 'square' })
+        const kept = (await videos.list()).videos[0] as IntroVideoDraft
+
+        await videos.save(first, { ...kept, name: 'Renamed' }, ADMIN, await revisionOf())
+
+        expect((await videos.list()).videos[0]).toMatchObject({ name: 'Renamed', languages: ['uk'] })
+        expect(await placesOf('uk')).toEqual({
+          language: 'uk',
+          computer: { video: null, player: 'tall' },
+          phone: { video: second, player: 'square' }
         })
       })
 
-      it('are none for a document that was stored before them, with the document left as it was', async () => {
+      it('keeps the players of the version before in the list, the ones of the first shared language, so that going back shows what the page shows', async () => {
+        const first = await added('First', [])
+        await shows('en', first, { video: null, player: 'square' }, { video: null, player: 'tall' })
+        await shows('uk', first, { video: null, player: 'wide' }, NO_PLACE)
+
+        const kept = (await videos.list()).videos[0]
+        const document = documents.records.find(({ key }) => key === SITE_DOCUMENT.IntroVideos)?.document
+
+        // `uk` comes before `en`: a language with no choice shows none
+        expect(kept).toMatchObject({ languages: ['en', 'uk'], computerPlayer: 'wide', phonePlayer: null })
+        expect(document).toMatchObject({ videos: [{ computerPlayer: 'wide', phonePlayer: null }] })
+      })
+
+      it('keeps the places in a document of their own, beside the list, in the same save, which the list never names', async () => {
+        const first = await added('First', ['uk'])
+        const second = await added('Second')
+        await shows('uk', first, NO_PLACE, { video: second, player: 'tall' })
+
+        const kept = documents.records.find(({ key }) => key === SITE_DOCUMENT.IntroVideoPlaces)
+
+        expect(Object.keys(kept?.document as object)).toEqual(['places'])
+        expect(kept?.document).toMatchObject({
+          places: expect.arrayContaining([
+            { language: 'uk', computer: NO_PLACE, phone: { video: second, player: 'tall' } }
+          ]) as unknown[]
+        })
+        expect(
+          Object.keys(documents.records.find(({ key }) => key === SITE_DOCUMENT.IntroVideos)?.document as object)
+        ).toEqual(['revision', 'videos'])
+        expect(kept?.changedBy).toBe(ADMIN)
+      })
+
+      it('goes back to the shared video of a device whose own video is deleted, and the language whose shared video is deleted shows the picture', async () => {
+        const first = await added('First', ['uk', 'en'])
+        const second = await added('Second')
+        await shows('uk', first, NO_PLACE, { video: second, player: 'square' })
+        await shows('en', first, { video: second, player: null }, NO_PLACE)
+
+        const own = await videos.remove(second, ADMIN)
+
+        expect(own.places.find(({ language }) => language === 'uk')).toMatchObject({
+          phone: { video: null, player: 'square' }
+        })
+        expect(
+          publicOf().introPlaces.map(({ language, computer, phone }) => [language, computer.video, phone.video])
+        ).toEqual([
+          ['uk', first, first],
+          ['en', first, first]
+        ])
+
+        const shared = await videos.remove(first, ADMIN)
+
+        expect(shared.places.find(({ language }) => language === 'uk')).toMatchObject({ phone: { player: 'square' } })
+        expect(publicOf()).toEqual({ introVideos: [], introPlaces: [] })
+      })
+
+      it('moves what was stored before it by itself: each language shows its video on both devices, with the two players that the video had', async () => {
         const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')
-        const before = {
-          id: '00000000-0000-4000-8000-0000000000c2',
-          name: 'Kept before',
-          video: siteVideoKeyOf('00000000-0000-4000-8000-0000000000c2.mp4'),
-          seconds: 20,
-          shape: { width: 1080, height: 1080 },
-          poster,
-          subtitles: {},
-          languages: ['uk'],
-          type: 'video/mp4',
-          bytes: MP4.length
-        }
-        await documents.save({
-          key: SITE_DOCUMENT.IntroVideos,
-          document: { revision: 0, videos: [before] },
-          changedAt: AT,
-          changedBy: ADMIN
+        const idA = '00000000-0000-4000-8000-0000000000d1'
+        const idB = '00000000-0000-4000-8000-0000000000d2'
+        await keep({
+          revision: 4,
+          videos: [
+            stored(idA, poster, { languages: ['uk', 'en'], computerPlayer: 'tall', phonePlayer: 'square' }),
+            stored(idB, poster, {
+              languages: ['ru'],
+              computerPlayer: null,
+              phonePlayer: null,
+              video: siteVideoKeyOf(`${idB}.webm`),
+              type: 'video/webm'
+            })
+          ]
         })
-        const stored = JSON.stringify(documents.records)
+        const before = JSON.stringify(documents.records)
 
-        expect(publicIntroVideosOf(documents.records, logger())[0]).toMatchObject({
-          shape: { width: 1080, height: 1080 },
-          computerPlayer: null,
-          phonePlayer: null
+        expect(publicOf().introPlaces).toEqual([
+          { language: 'uk', computer: { video: idA, player: 'tall' }, phone: { video: idA, player: 'square' } },
+          { language: 'en', computer: { video: idA, player: 'tall' }, phone: { video: idA, player: 'square' } },
+          { language: 'ru', computer: { video: idB, player: null }, phone: { video: idB, player: null } }
+        ])
+        expect(
+          (await videos.list()).places.slice(0, 3).map(({ computer, phone }) => [computer.player, phone.player])
+        ).toEqual([
+          ['tall', 'square'],
+          ['tall', 'square'],
+          [null, null]
+        ])
+        expect(JSON.stringify(documents.records)).toBe(before)
+
+        // The first save of anything writes the places down, and they stay the same
+        await videos.create(await draftOf('Next'), ADMIN)
+
+        expect(documents.records.some(({ key }) => key === SITE_DOCUMENT.IntroVideoPlaces)).toBe(true)
+        expect(
+          publicOf().introPlaces.map(({ language, computer, phone }) => [language, computer.player, phone.player])
+        ).toEqual([
+          ['uk', 'tall', 'square'],
+          ['en', 'tall', 'square'],
+          ['ru', null, null]
+        ])
+      })
+
+      it('reads a list that has a video with no shape and no player as it was read before, and the document is left as it was', async () => {
+        const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')
+        const bare = { ...stored('00000000-0000-4000-8000-0000000000d3', poster), shape: undefined }
+        await keep({ revision: 0, videos: [bare] })
+        const before = JSON.stringify(documents.records)
+
+        expect(publicOf()).toMatchObject({
+          introVideos: [{ shape: null }],
+          introPlaces: [{ language: 'uk', computer: { player: null }, phone: { player: null } }]
         })
         expect((await videos.list()).videos[0]).toMatchObject({ computerPlayer: null, phonePlayer: null })
-        expect(JSON.stringify(documents.records)).toBe(stored)
+        expect(JSON.stringify(documents.records)).toBe(before)
+      })
+
+      it('reads a video of its own that is gone, or is the shared one, or belongs to a language with no shared video, as the shared one', async () => {
+        const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')
+        const idA = '00000000-0000-4000-8000-0000000000d4'
+        await keep({ revision: 0, videos: [stored(idA, poster)] })
+        const gone = '00000000-0000-4000-8000-0000000000ee'
+        await keep(
+          {
+            places: [
+              { language: 'uk', computer: { video: gone, player: 'tall' }, phone: { video: idA, player: null } },
+              { language: 'en', computer: { video: idA, player: null }, phone: NO_PLACE }
+            ]
+          },
+          SITE_DOCUMENT.IntroVideoPlaces
+        )
+
+        expect(publicOf().introPlaces).toEqual([
+          { language: 'uk', computer: { video: idA, player: 'tall' }, phone: { video: idA, player: null } }
+        ])
+        expect((await videos.list()).places.find(({ language }) => language === 'en')).toEqual({
+          language: 'en',
+          computer: NO_PLACE,
+          phone: NO_PLACE
+        })
+      })
+
+      it('reads the shared videos with the players that were kept with them, and warns, when the places no longer parse', async () => {
+        const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')
+        await keep({
+          revision: 0,
+          videos: [stored('00000000-0000-4000-8000-0000000000d5', poster, { phonePlayer: 'tall' })]
+        })
+        await keep({ places: 'broken' }, SITE_DOCUMENT.IntroVideoPlaces)
+
+        expect(publicOf().introPlaces[0]).toMatchObject({ language: 'uk', phone: { player: 'tall' } })
+        expect(warnings).toContain(
+          'The places of the intro videos no longer parse: the shared videos are shown with the players that were kept with them'
+        )
+      })
+
+      it('refuses a save over a list that has moved on, and keeps the places that the other admin saved', async () => {
+        const first = await added('First', ['uk'])
+        const seen = await revisionOf()
+        await videos.savePlaces(
+          'uk',
+          { shared: first, computer: { video: null, player: 'tall' }, phone: NO_PLACE },
+          ADMIN,
+          seen
+        )
+
+        await expect(
+          videos.savePlaces(
+            'uk',
+            { shared: first, computer: { video: null, player: 'square' }, phone: NO_PLACE },
+            ADMIN,
+            seen
+          )
+        ).rejects.toThrow(VideosChangedMeanwhile)
+
+        expect(await placesOf('uk')).toMatchObject({ computer: { player: 'tall' } })
+      })
+
+      it('writes nothing of the places when the list was saved by another admin between the read and the write, and keeps what that admin saved', async () => {
+        const first = await added('First', ['uk'])
+        const seen = await revisionOf()
+        documents.beforeCheck = async () => {
+          await videos.create(await draftOf('Theirs'), ADMIN)
+        }
+
+        await expect(
+          videos.savePlaces('en', { shared: first, computer: NO_PLACE, phone: NO_PLACE }, ADMIN, seen)
+        ).rejects.toThrow(VideosChangedMeanwhile)
+
+        expect((await videos.list()).videos.map(({ name, languages }) => [name, languages])).toEqual([
+          ['First', ['uk']],
+          ['Theirs', []]
+        ])
+        expect(publicOf().introPlaces.map(({ language }) => language)).toEqual(['uk'])
       })
     })
 
@@ -486,27 +737,10 @@ describe('the intro videos of the landing page (I-166)', () => {
       )
     })
 
-    it('keeps ten videos and no more', async () => {
-      for (let each = 0; each < 10; each++) await added(`Video ${String(each)}`)
+    it('keeps 24 videos and no more', async () => {
+      for (let each = 0; each < 24; each++) await added(`Video ${String(each)}`)
 
       await expect(videos.create(await draftOf('One too many'), ADMIN)).rejects.toThrow(TooManyVideos)
-    })
-
-    it('has a language show one video at most: ticking it for another video takes it from the first', async () => {
-      const first = await added('First', ['uk', 'en'])
-      const second = await added('Second')
-      const secondDraft = (await videos.list()).videos.find(({ id }) => id === second) as IntroVideoDraft
-
-      const list = await videos.save(second, { ...secondDraft, languages: ['en', 'ru'] }, ADMIN, await revisionOf())
-
-      expect(list.videos.map(({ id, languages }) => [id, languages])).toEqual([
-        [first, ['uk']],
-        [second, ['en', 'ru']]
-      ])
-      expect(publicIntroVideosOf(documents.records, logger()).map(({ languages }) => languages)).toEqual([
-        ['uk'],
-        ['en', 'ru']
-      ])
     })
 
     it('deletes the files that a replaced video no longer names, and keeps the others', async () => {
@@ -514,7 +748,7 @@ describe('the intro videos of the landing page (I-166)', () => {
       const before = (await videos.list()).videos[0] as IntroVideoDraft & { id: string }
       const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')
 
-      await videos.save(id, { ...before, poster, languages: ['uk'] }, ADMIN, await revisionOf())
+      await videos.save(id, { ...before, poster }, ADMIN, await revisionOf())
 
       expect(files.files.has(before.poster)).toBe(false)
       expect(files.files.has(poster)).toBe(true)
@@ -527,11 +761,11 @@ describe('the intro videos of the landing page (I-166)', () => {
       const kept = (await videos.list()).videos[0] as IntroVideoDraft
       const poster = await upload(SITE_VIDEO_FILE_KIND.Poster, JPEG, 'image/jpeg')
       // Another admin saves the same video first
-      await videos.save(id, { ...kept, poster, languages: ['uk'] }, ADMIN, seen)
+      await videos.save(id, { ...kept, poster }, ADMIN, seen)
 
-      await expect(videos.save(id, { ...kept, languages: ['en'] }, ADMIN, seen)).rejects.toThrow(VideosChangedMeanwhile)
+      await expect(videos.save(id, { ...kept, name: 'Late' }, ADMIN, seen)).rejects.toThrow(VideosChangedMeanwhile)
 
-      expect((await videos.list()).videos[0]?.languages).toEqual(['uk'])
+      expect((await videos.list()).videos[0]?.name).toBe('Intro')
     })
 
     it('deletes a video, which leaves the website at once, and its files go from the storage', async () => {
@@ -541,7 +775,7 @@ describe('the intro videos of the landing page (I-166)', () => {
       const list = await videos.remove(id, ADMIN)
 
       expect(list.videos).toEqual([])
-      expect(publicIntroVideosOf(documents.records, logger())).toEqual([])
+      expect(publicOf()).toEqual({ introVideos: [], introPlaces: [] })
       expect(files.files.has(kept?.video as string)).toBe(false)
       expect(files.files.has(kept?.poster as string)).toBe(false)
       await expect(videos.remove(id, ADMIN)).rejects.toThrow(VideoNotFound)
@@ -582,7 +816,7 @@ describe('the intro videos of the landing page (I-166)', () => {
       documents.records = [{ key: 'intro-videos', document: { videos: 'broken' }, changedAt: AT, changedBy: null }]
 
       expect((await videos.list()).videos).toEqual([])
-      expect(publicIntroVideosOf(documents.records, logger())).toEqual([])
+      expect(publicOf()).toEqual({ introVideos: [], introPlaces: [] })
       await videos.create(await draftOf('New'), ADMIN)
 
       expect((await videos.list()).videos).toHaveLength(1)

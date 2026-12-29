@@ -31,7 +31,8 @@ jest.mock('../../src/lib/site/site-words', () => ({
       questions: null,
       testimonials: null,
       samplesHidden: mockHiddenSamples,
-      introVideos: []
+      introVideos: [],
+      introPlaces: []
     })
 }))
 jest.mock('../../src/lib/bots-library/read-landing-bots', () => ({

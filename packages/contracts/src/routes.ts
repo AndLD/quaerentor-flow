@@ -87,6 +87,7 @@ import {
 import {
   adminIntroVideosSchema,
   introVideoDraftSchema,
+  saveIntroPlacesSchema,
   saveIntroVideoSchema,
   siteVideoFileSchema
 } from './site/intro-videos.js'
@@ -488,8 +489,17 @@ export const API_ROUTES = {
     path: '/admin/site-content/videos/{id}',
     operationId: 'saveIntroVideo',
     summary:
-      'Replaces a video with the one sent (its name, files, subtitles and languages): a language that another video had is taken from it, a file that no video names any more is deleted from the storage; answers the list; content.manage; 404 video_not_found, 409 version_conflict when the list changed since the revision that the body names, 422 video_file_missing',
+      'Replaces a video with the one sent (its name, files and subtitles; the languages that show it stay as they are, and are changed by the places): a file that no video names any more is deleted from the storage; answers the list; content.manage; 404 video_not_found, 409 version_conflict when the list changed since the revision that the body names, 422 video_file_missing',
     body: saveIntroVideoSchema,
+    response: adminIntroVideosSchema
+  },
+  saveIntroVideoPlaces: {
+    method: 'put',
+    path: '/admin/site-content/video-places/{language}',
+    operationId: 'saveIntroVideoPlaces',
+    summary:
+      'Sets what a language of the website shows (I-235): its shared video, which both devices show (none: the picture), another video for a computer or for a phone, and the player that is chosen for each device (none: the one chosen beforehand); a language that shows another shared video leaves the one that had it; answers the list; content.manage; 404 video_not_found, 409 version_conflict when the list changed since the revision that the body names, 422 when a language with no shared video names a video of its own',
+    body: saveIntroPlacesSchema,
     response: adminIntroVideosSchema
   },
   deleteIntroVideo: {

@@ -94,9 +94,41 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
     expect((await documents.all())[0]?.document).toEqual({ revision: 2, videos: [] })
   })
 
+  it('keeps a second document in the same transaction as the first, and none of it when the first is refused (I-235)', async () => {
+    const documents = new PrismaSiteDocuments(database)
+    const list = (revision: number): Parameters<PrismaSiteDocuments['saveIfRevision']>[0] => ({
+      key: 'intro-videos',
+      document: { revision, videos: [] },
+      changedAt: AT,
+      changedBy: ADMIN
+    })
+    const places = (language: string): Parameters<PrismaSiteDocuments['saveIfRevision']>[0] => ({
+      key: 'intro-video-places',
+      document: { places: [{ language }] },
+      changedAt: AT,
+      changedBy: ADMIN
+    })
+
+    expect(await documents.saveIfRevision(list(0), null, places('uk'))).toBe(true)
+    // Two who read revision 0: the one that is told keeps nothing of its places, and the other's stay
+    const seconds = await Promise.all([
+      documents.saveIfRevision(list(1), 0, places('en')),
+      documents.saveIfRevision(list(1), 0, places('fr'))
+    ])
+    expect(seconds.filter(Boolean)).toHaveLength(1)
+    expect(await documents.saveIfRevision(list(5), 0, places('de'))).toBe(false)
+
+    const kept = await documents.all()
+    expect(kept.find(({ key }) => key === 'intro-videos')?.document).toEqual({ revision: 1, videos: [] })
+    const winner = seconds[0] ? 'en' : 'fr'
+    expect(kept.find(({ key }) => key === 'intro-video-places')?.document).toEqual({ places: [{ language: winner }] })
+  })
+
   it('tells a failure of the store that is no clash of two saves, and does not take it for one (I-166)', async () => {
+    const store = { siteDocument: { create: () => Promise.reject(new Error('the store is down')) } }
     const broken = new PrismaSiteDocuments({
-      siteDocument: { create: () => Promise.reject(new Error('the store is down')) }
+      ...store,
+      $transaction: (run: (transaction: typeof store) => Promise<boolean>) => run(store)
     } as unknown as Database)
 
     await expect(
@@ -206,7 +238,8 @@ describe('the store and the routes of the words of the website (task 14.10)', ()
       questions: null,
       testimonials: null,
       samplesHidden: [],
-      introVideos: []
+      introVideos: [],
+      introPlaces: []
     })
     expect(() => words.read('other', { headers: {} })).toThrow(NotFoundException)
     await expect(words.read(SITE_TEXT_SCOPE.SocialProject, { headers: {} })).rejects.toThrow(NotFoundException)

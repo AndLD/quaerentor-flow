@@ -105,7 +105,8 @@ describe('the words of the website that admins edit (task 14.10)', () => {
       questions: null,
       testimonials: null,
       samplesHidden: [],
-      introVideos: []
+      introVideos: [],
+      introPlaces: []
     })
     documents.unreadable = true
     await expect(content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)).rejects.toThrow('down')
@@ -162,7 +163,14 @@ describe('the words of the website that admins edit (task 14.10)', () => {
 
     const words = await content.wordsOf(SITE_TEXT_SCOPE.Landing, undefined)
 
-    expect(words).toEqual({ texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] })
+    expect(words).toEqual({
+      texts: {},
+      questions: null,
+      testimonials: null,
+      samplesHidden: [],
+      introVideos: [],
+      introPlaces: []
+    })
     expect(warnings).toHaveLength(2)
   })
 

@@ -1,4 +1,11 @@
-import type { AdminIntroVideos, BotLanguage, IntroVideo, SiteQuestion, SiteTestimonial } from '@quaerentor/contracts'
+import type {
+  AdminIntroVideos,
+  BotLanguage,
+  IntroLanguagePlaces,
+  IntroVideo,
+  SiteQuestion,
+  SiteTestimonial
+} from '@quaerentor/contracts'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { LegalPanel } from '../../src/components/admin/legal/legal-panel'
 import { NoticePanel } from '../../src/components/admin/notice-panel'
@@ -423,38 +430,59 @@ describe('the intro video in six languages (I-166, 26.5)', () => {
     type: 'video/mp4',
     bytes: 1024
   }
-  const list = (video: IntroVideo): AdminIntroVideos => ({ keeps: true, revision: 1, change: null, videos: [video] })
-
-  it('offers a checkbox for each language, and saves the ones that are ticked in the order of the list', async () => {
-    const asked = stubApi({ [`PUT /api/admin/site-content/videos/${kept.id}`]: () => json(list(kept)) })
-    renderIn('en', <IntroVideosEditor initial={list(kept)} />)
-    const card = screen.getByRole('form', { name: 'Launch' })
-
-    expect(within(card).getAllByRole('checkbox')).toHaveLength(6)
-    expect(within(card).getByRole('checkbox', { name: 'Français' })).toBeChecked()
-    fireEvent.click(within(card).getByRole('checkbox', { name: 'Polski' }))
-    fireEvent.click(within(card).getByRole('checkbox', { name: 'English' }))
-    fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
-
-    await waitFor(() => {
-      expect(asked.length).toBeGreaterThan(0)
-    })
-    expect((asked[0]?.body as { languages: string[] }).languages).toEqual(['uk', 'en', 'fr', 'pl'])
+  const list = (video: IntroVideo): AdminIntroVideos => ({
+    keeps: true,
+    revision: 1,
+    change: null,
+    videos: [video],
+    places: ['uk', 'en', 'ru', 'fr', 'de', 'pl'].map((language) => ({
+      language: language as IntroLanguagePlaces['language'],
+      computer: { video: null, player: null },
+      phone: { video: null, player: null }
+    }))
   })
 
-  it('offers three while the others are hidden, and a save keeps a language that was stored in a hidden one', async () => {
-    offered = THREE
-    const asked = stubApi({ [`PUT /api/admin/site-content/videos/${kept.id}`]: () => json(list(kept)) })
+  it('offers a form for each language, with the video that it has chosen, and saves one language by itself', async () => {
+    const asked = stubApi({ 'PUT /api/admin/site-content/video-places/pl': () => json(list(kept)) })
     renderIn('en', <IntroVideosEditor initial={list(kept)} />)
-    const card = screen.getByRole('form', { name: 'Launch' })
+    const places = screen.getByTestId('intro-places')
 
-    expect(within(card).getAllByRole('checkbox')).toHaveLength(3)
-    fireEvent.click(within(card).getByRole('checkbox', { name: 'English' }))
-    fireEvent.click(within(card).getByRole('button', { name: 'Save' }))
+    expect(within(places).getAllByRole('form')).toHaveLength(6)
+    expect(within(places).getByRole('form', { name: 'Français' })).toHaveTextContent('Video on both devices')
+    expect(
+      within(within(places).getByRole('form', { name: 'Français' })).getByRole('combobox', {
+        name: 'Video on both devices'
+      })
+    ).toHaveValue(kept.id)
+    const polish = within(places).getByRole('form', { name: 'Polski' })
+    fireEvent.change(within(polish).getByRole('combobox', { name: 'Video on both devices' }), {
+      target: { value: kept.id }
+    })
+    fireEvent.click(within(polish).getByRole('button', { name: 'Save' }))
 
     await waitFor(() => {
       expect(asked.length).toBeGreaterThan(0)
     })
-    expect((asked[0]?.body as { languages: string[] }).languages).toEqual(['uk', 'en', 'fr'])
+    expect(asked[0]?.body).toMatchObject({ shared: kept.id })
+  })
+
+  it('offers three while the others are hidden, and a save of one of them changes no other language', async () => {
+    offered = THREE
+    const asked = stubApi({ 'PUT /api/admin/site-content/video-places/en': () => json(list(kept)) })
+    renderIn('en', <IntroVideosEditor initial={list(kept)} />)
+    const places = screen.getByTestId('intro-places')
+
+    expect(within(places).getAllByRole('form')).toHaveLength(3)
+    const english = within(places).getByRole('form', { name: 'English' })
+    fireEvent.change(within(english).getByRole('combobox', { name: 'Video on both devices' }), {
+      target: { value: kept.id }
+    })
+    fireEvent.click(within(english).getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(asked.length).toBeGreaterThan(0)
+    })
+    // The languages that are hidden are not in the request: the one that is saved is the one named by its path
+    expect(Object.keys(asked[0]?.body as object).sort()).toEqual(['computer', 'phone', 'revision', 'shared'])
   })
 })

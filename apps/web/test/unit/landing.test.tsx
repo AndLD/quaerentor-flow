@@ -13,7 +13,14 @@ let mockTestimonials: readonly Testimonial[] = []
 let mockSupportUrl: string | null = null
 let mockSocialProject: 'visible' | 'preview' | null = null
 let mockBotsLibrary: 'visible' | 'preview' | null = null
-let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] }
+let mockWords: SiteWords = {
+  texts: {},
+  questions: null,
+  testimonials: null,
+  samplesHidden: [],
+  introVideos: [],
+  introPlaces: []
+}
 let mockLocale: 'en' | 'uk' = 'en'
 
 // The page is held at the content file's empty state; the filled state is a test of its own
@@ -43,7 +50,7 @@ beforeEach(() => {
   mockSupportUrl = null
   mockSocialProject = null
   mockBotsLibrary = null
-  mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] }
+  mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [], introPlaces: [] }
   mockLocale = 'en'
   mockStatus.mockResolvedValue({ open: true, waitingList: false })
 })
@@ -92,7 +99,8 @@ describe('the landing page', () => {
       questions: [{ question: { uk: 'Що нового?', en: 'What is new?' }, answer: { uk: 'Усе.', en: 'Everything.' } }],
       testimonials: null,
       samplesHidden: [],
-      introVideos: []
+      introVideos: [],
+      introPlaces: []
     }
     renderIn('uk', await LandingPage())
 
@@ -118,7 +126,8 @@ describe('the landing page', () => {
         }
       ],
       samplesHidden: [],
-      introVideos: []
+      introVideos: [],
+      introPlaces: []
     }
     const { unmount } = renderIn('en', await LandingPage())
 
@@ -130,7 +139,7 @@ describe('the landing page', () => {
     )
     unmount()
 
-    mockWords = { texts: {}, questions: null, testimonials: [], samplesHidden: [], introVideos: [] }
+    mockWords = { texts: {}, questions: null, testimonials: [], samplesHidden: [], introVideos: [], introPlaces: [] }
     renderIn('en', await LandingPage())
     expect(screen.queryByText('From the file')).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'What people say' })).not.toBeInTheDocument()

@@ -17,11 +17,14 @@ import {
   AUDIT_ACTION,
   AUDIT_TARGET,
   introVideoDraftSchema,
+  saveIntroPlacesSchema,
   saveIntroVideoSchema,
   PERMISSION,
+  SITE_LANGUAGES,
   siteVideoFileKindSchema,
   type AdminIntroVideos,
   type IntroVideoDraft,
+  type SaveIntroPlaces,
   type SaveIntroVideo,
   type SiteVideoFile
 } from '@quaerentor/contracts'
@@ -45,24 +48,24 @@ const fileAudited = ({ params }: AuditedCall): AuditedTarget => ({
 const createAudited = ({ body }: AuditedCall): AuditedTarget => ({
   type: AUDIT_TARGET.Content,
   id: 'video',
-  change: {
-    created: (body as IntroVideoDraft).name,
-    computerPlayer: (body as IntroVideoDraft).computerPlayer,
-    phonePlayer: (body as IntroVideoDraft).phonePlayer
-  }
+  change: { created: (body as IntroVideoDraft).name }
 })
 
 const saveAudited = ({ params, body }: AuditedCall): AuditedTarget => ({
   type: AUDIT_TARGET.Content,
   id: `video:${params['id'] ?? ''}`,
-  change: {
-    name: (body as SaveIntroVideo).name,
-    languages: (body as SaveIntroVideo).languages,
-    // None is the player chosen beforehand, which is worked out and not kept
-    computerPlayer: (body as SaveIntroVideo).computerPlayer,
-    phonePlayer: (body as SaveIntroVideo).phonePlayer
-  }
+  change: { name: (body as SaveIntroVideo).name }
 })
+
+const placesAudited = ({ params, body }: AuditedCall): AuditedTarget => {
+  const { shared, computer, phone } = body as SaveIntroPlaces
+  return {
+    type: AUDIT_TARGET.Content,
+    id: `video-places:${params['language'] ?? ''}`,
+    // None for a device's video is the shared one, and none for its player is the one chosen beforehand: both are worked out and not kept
+    change: { shared, computer, phone }
+  }
+}
 
 const deleteAudited = ({ params }: AuditedCall): AuditedTarget => ({
   type: AUDIT_TARGET.Content,
@@ -150,6 +153,20 @@ export class AdminIntroVideosController {
     @CurrentUser() admin: User
   ): Answer<AdminIntroVideos> {
     return this.videos.save(id, input, admin.id, revision).catch(rethrowSiteError)
+  }
+
+  @Put('video-places/:language')
+  @Requires(PERMISSION.ContentManage)
+  @Header('Cache-Control', 'no-store')
+  @Audited(AUDIT_ACTION.SiteVideo, placesAudited)
+  savePlaces(
+    @Param('language') language: string,
+    @Body(new ZodValidationPipe(saveIntroPlacesSchema)) { revision, ...input }: SaveIntroPlaces,
+    @CurrentUser() admin: User
+  ): Answer<AdminIntroVideos> {
+    const known = SITE_LANGUAGES.find((each) => each === language)
+    if (known === undefined) return Promise.reject(new NotFoundException('No such language'))
+    return this.videos.savePlaces(known, input, admin.id, revision).catch(rethrowSiteError)
   }
 
   @Delete('videos/:id')

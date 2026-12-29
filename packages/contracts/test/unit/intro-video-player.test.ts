@@ -1,4 +1,4 @@
-import { COMPUTER_PLAYER_BEFOREHAND, PLAYER_RATIO, phonePlayerBeforehand, playersOf } from '../../src/index.js'
+import { COMPUTER_PLAYER_BEFOREHAND, PLAYER_RATIO, phonePlayerBeforehand, playerOf } from '../../src/index.js'
 
 describe('the player of the intro video (I-230)', () => {
   describe('the one chosen beforehand for a phone', () => {
@@ -25,29 +25,28 @@ describe('the player of the intro video (I-230)', () => {
     })
   })
 
-  describe('the two players of a video', () => {
-    const video = { shape: { width: 1080, height: 1920 }, computerPlayer: null, phonePlayer: null } as const
+  describe('the player of a language on a device (I-235)', () => {
+    const tall = { width: 1080, height: 1920 }
 
-    it('are horizontal on a computer whatever the video is, and nearest on a phone, where nobody chose', () => {
+    it('is horizontal on a computer whatever the video is, and nearest on a phone, where nobody chose', () => {
       expect(COMPUTER_PLAYER_BEFOREHAND).toBe('wide')
-      expect(playersOf(video)).toEqual({ computer: 'wide', phone: 'tall' })
-      expect(playersOf({ ...video, shape: null })).toEqual({ computer: 'wide', phone: 'wide' })
+      expect(playerOf('computer', null, tall)).toBe('wide')
+      expect(playerOf('phone', null, tall)).toBe('tall')
+      expect(playerOf('phone', null, null)).toBe('wide')
     })
 
-    it('are what an admin chose, each apart from the other', () => {
-      expect(playersOf({ ...video, computerPlayer: 'tall' })).toEqual({ computer: 'tall', phone: 'tall' })
-      expect(playersOf({ ...video, phonePlayer: 'square' })).toEqual({ computer: 'wide', phone: 'square' })
-      expect(playersOf({ ...video, computerPlayer: 'square', phonePlayer: 'wide' })).toEqual({
-        computer: 'square',
-        phone: 'wide'
-      })
+    it('is what an admin chose for that device, apart from the other', () => {
+      expect(playerOf('computer', 'tall', tall)).toBe('tall')
+      expect(playerOf('phone', 'square', tall)).toBe('square')
+      expect(playerOf('phone', 'wide', tall)).toBe('wide')
+      expect(playerOf('computer', 'square', null)).toBe('square')
     })
 
-    it('follow the video that replaces another where nobody chose, and keep what was chosen', () => {
+    it('follows the video that the place shows where nobody chose, and keeps what was chosen', () => {
       const square = { width: 1000, height: 1000 }
 
-      expect(playersOf({ ...video, shape: square }).phone).toBe('square')
-      expect(playersOf({ ...video, shape: square, phonePlayer: 'tall' }).phone).toBe('tall')
+      expect(playerOf('phone', null, square)).toBe('square')
+      expect(playerOf('phone', 'tall', square)).toBe('tall')
     })
   })
 
