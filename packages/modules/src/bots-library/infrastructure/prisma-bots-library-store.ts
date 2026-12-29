@@ -413,7 +413,7 @@ export class PrismaBotsLibraryStore implements BotsLibraryStore {
     const claimed = await this.database.$executeRaw`
       update bot_profiles p set change_told_at = ${at}
       where p.bot_id = ${botId}::uuid and p.change_told_at is null and p.looked_at is not null
-        and (p.promoted_order is not null or p.landing_order is not null)
+        and (p.promoted_order is not null or exists (select 1 from bot_landing_bots l where l.bot_id = p.bot_id))
         and exists (select 1 from bot_snapshots s where s.bot_id = p.bot_id and s.status = ${SNAPSHOT_STATUS.Public} and s.made_at > p.looked_at)`
     return claimed > 0
   }

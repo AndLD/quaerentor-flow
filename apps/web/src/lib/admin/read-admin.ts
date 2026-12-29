@@ -29,6 +29,7 @@ import type {
   ReaderBotOptionList,
   ReaderLinkList,
   ReaderSettings,
+  LandingState,
   ReviewSettings,
   RoleList,
   LegalAdmin,
@@ -311,6 +312,12 @@ export async function readBotsLibrary(search?: string): Promise<AdminBotsLibrary
 export async function readReviewSettings(): Promise<ReviewSettings> {
   const api = await createServerApi()
   return answerOf(await api.GET('/admin/bots-library/review-settings'), 'the review of the bots library')
+}
+
+/** The bots of the landing page for each language, and the two numbers, asked of the API on the server (I-234). */
+export async function readLandingLists(): Promise<LandingState> {
+  const api = await createServerApi()
+  return answerOf(await api.GET('/admin/bots-library/landing'), 'the landing page’s lists of bots')
 }
 
 /** The first page of the readers, the newest first, or those of one account, asked of the API on the server. */

@@ -192,6 +192,12 @@ import {
 } from './admin/bots-library.js'
 import { reviewDecisionSchema, reviewSettingsSchema, saveReviewSettingsSchema } from './admin/bots-library-review.js'
 import {
+  copyLandingOrderSchema,
+  landingSettingsSchema,
+  landingStateSchema,
+  saveLandingListSchema
+} from './admin/landing-lists.js'
+import {
   adminBotSourcesSchema,
   adminOutletListSchema,
   adminOutletSchema,
@@ -2113,21 +2119,40 @@ export const API_ROUTES = {
     summary: 'Takes a bot out of the promoted; bots_library.manage; 404',
     response: adminLibraryBotSchema
   },
-  markLibraryBotForLanding: {
-    method: 'put',
-    path: '/admin/bots-library/{botId}/landing',
-    operationId: 'markLibraryBotForLanding',
+  getLandingLists: {
+    method: 'get',
+    path: '/admin/bots-library/landing',
+    operationId: 'getLandingLists',
     summary:
-      'Marks a bot for the landing page at a place, the lowest place first; the landing page shows it only while it is public; bots_library.manage; 404',
-    body: libraryPlaceSchema,
-    response: adminLibraryBotSchema
+      "The bots of the landing page for each language of the website: the saved list of each in the order that visitors see, with the version of the list and for each bot whether everyone sees it now, and the two numbers (bots shown, 6 by default, 1 to 12; places in reserve, 0 by default, 0 to 12); bots_library.view or bots_library.manage; never cached",
+    response: landingStateSchema
   },
-  unmarkLibraryBotForLanding: {
-    method: 'delete',
-    path: '/admin/bots-library/{botId}/landing',
-    operationId: 'unmarkLibraryBotForLanding',
-    summary: 'Takes the mark for the landing page from a bot; bots_library.manage; 404',
-    response: adminLibraryBotSchema
+  saveLandingList: {
+    method: 'put',
+    path: '/admin/bots-library/landing/{language}',
+    operationId: 'saveLandingList',
+    summary:
+      "Saves the list of one language of the website, whole and in the order given (the version of the list that the admin read, and the bot ids): a bot is added, taken out or moved by the list sent, and the answer is every list. A bot that no list held is also put at the end of the list of its own language if that list has room; its author is told once. bots_library.manage; 404 for a language that is not one; 409 landing_list_stale when another admin saved the list since the page read it, 409 landing_list_full when a bot is added to a list that holds as many as the two numbers say, 409 landing_bot_not_public for a bot that is added and is not public now",
+    body: saveLandingListSchema,
+    response: landingStateSchema
+  },
+  copyLandingOrder: {
+    method: 'post',
+    path: '/admin/bots-library/landing/{language}/copy',
+    operationId: 'copyLandingOrder',
+    summary:
+      "Gives the order of the list of one language to every other list: the bots that two lists share come in that order and first, a bot that only the other list holds after them in the order it had; no bot is added or taken out. bots_library.manage; 404; 409 landing_list_stale when the list changed since the page read it",
+    body: copyLandingOrderSchema,
+    response: landingStateSchema
+  },
+  saveLandingSettings: {
+    method: 'put',
+    path: '/admin/bots-library/landing-settings',
+    operationId: 'saveLandingSettings',
+    summary:
+      'Sets the two numbers of the landing page, the same for every language (bots shown, places in reserve); a lowered number takes no bot out of a list. bots_library.manage; 422 for a number out of its range',
+    body: landingSettingsSchema,
+    response: landingStateSchema
   },
   takePublishRight: {
     method: 'put',
@@ -2716,10 +2741,10 @@ export const API_ROUTES = {
   },
   getLandingBots: {
     method: 'get',
-    path: '/bots-library/landing',
+    path: '/bots-library/landing/{language}',
     operationId: 'getLandingBots',
     summary:
-      'The bots that an admin marked for the landing page and that are public now, as cards of the library, by the places the admin gave them (at most six), open to everyone; none for no mark; never cached',
+      "The first public bots of the landing page's list of a language of the website, as cards of the library, in the admin's order, as many as the admin set (6 by default); none for an empty list; open to everyone; 404 for a language that is not one; never cached",
     response: libraryLandingSchema
   },
   previewBot: {

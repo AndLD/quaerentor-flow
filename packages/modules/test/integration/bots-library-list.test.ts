@@ -98,6 +98,8 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
     await database.run.deleteMany()
     await database.botLike.deleteMany()
     await database.botProfile.deleteMany()
+    await database.botLandingList.deleteMany()
+    await database.botLandingSettings.deleteMany()
     await database.botVersion.deleteMany()
     await database.bot.deleteMany()
     await database.user.deleteMany()
@@ -381,35 +383,57 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
     })
   })
 
-  describe('the bots marked for the landing page (task 25.8)', () => {
-    const mark = (botId: string, landingOrder: number): Promise<unknown> =>
-      database.botProfile.update({ where: { botId }, data: { landingOrder } })
+  describe('the bots of the landing page by language (task 25.8, I-234)', () => {
+    /** Puts bots in the list of a language, in the order given. */
+    const put = async (
+      language: string,
+      botIds: readonly string[],
+      numbers?: { shown: number; reserve: number }
+    ): Promise<void> => {
+      await database.botLandingList.upsert({
+        where: { language },
+        create: { language, version: 1, updatedAt: at },
+        update: {}
+      })
+      await database.botLandingBot.deleteMany({ where: { language } })
+      await database.botLandingBot.createMany({
+        data: botIds.map((botId, index) => ({ language, botId, position: index + 1 }))
+      })
+      if (numbers !== undefined) {
+        await database.botLandingSettings.upsert({
+          where: { id: 1 },
+          create: { id: 1, ...numbers, updatedAt: at },
+          update: numbers
+        })
+      }
+    }
 
-    it('lists the marked public bots by their places, the newest published first among equals, as cards', async () => {
+    it('lists the public bots of a language in the order of its list, as cards, and leaves out those of the others', async () => {
       const third = await publish(ANN, 'Third', {}, { publishedAt: day(1) })
       const second = await publish(BOB, 'Second', {}, { publishedAt: day(2) })
       const first = await publish(CAT, 'First', {}, { publishedAt: day(3) })
-      const unmarked = await publish(ANN, 'Unmarked')
-      await mark(third, 5)
-      await mark(second, 5)
-      await mark(first, 1)
+      const unlisted = await publish(ANN, 'Unlisted')
+      await put('uk', [first, second, third])
+      await put('en', [third, first])
 
-      expect(await new PrismaLibraryListStore(database).marked(10)).toEqual([first, second, third])
-      expect((await list.landing()).cards.map(({ name }) => name)).toEqual(['First', 'Second', 'Third'])
-      expect((await list.landing()).cards.map(({ id }) => id)).not.toContain(unmarked)
+      expect(await new PrismaLibraryListStore(database).landing('uk')).toEqual([first, second, third])
+      expect((await list.landing('uk')).cards.map(({ name }) => name)).toEqual(['First', 'Second', 'Third'])
+      expect((await list.landing('en')).cards.map(({ name }) => name)).toEqual(['Third', 'First'])
+      expect((await list.landing('fr')).cards).toEqual([])
+      expect((await list.landing('uk')).cards.map(({ id }) => id)).not.toContain(unlisted)
     })
 
-    it('leaves a bot out as soon as it is not public, and brings it back with its place when it is again', async () => {
+    it('leaves a bot out as soon as it is not public, and brings it back in its place when it is again', async () => {
       const shown = await publish(ANN, 'Shown')
       const unpublished = await publish(BOB, 'Unpublished', {}, { published: false })
       const blocked = await publish(CAT, 'Blocked')
       const deleted = await publish(ANN, 'Deleted')
       const unnamed = await publish(BOB, 'Unnamed author')
-      for (const [place, id] of [shown, unpublished, blocked, deleted, unnamed].entries()) await mark(id, place + 1)
+      await put('uk', [shown, unpublished, blocked, deleted, unnamed])
       await database.botProfile.update({ where: { botId: blocked }, data: { blockedAt: at, blockedReason: 'Spam' } })
       await database.bot.update({ where: { id: deleted }, data: { deletedAt: at } })
       await database.user.update({ where: { id: BOB }, data: { name: null } })
-      const named = async (): Promise<string[]> => (await list.landing()).cards.map(({ name }) => name)
+      const named = async (): Promise<string[]> => (await list.landing('uk')).cards.map(({ name }) => name)
 
       expect(await named()).toEqual(['Shown'])
 
@@ -419,14 +443,36 @@ describe('the list of the bots library, over the store (task 25.3)', () => {
       expect(await named()).toEqual(['Shown', 'Blocked', 'Unnamed author'])
     })
 
-    it('shows none when none is marked, and at most the number asked', async () => {
-      const store = new PrismaLibraryListStore(database)
+    it('shows none for an empty list, and six by default', async () => {
       await publish(ANN, 'Plain')
-      expect((await list.landing()).cards).toEqual([])
+      expect((await list.landing('uk')).cards).toEqual([])
 
-      for (const [place, name] of ['A', 'B', 'C'].entries()) await mark(await publish(ANN, name), place + 1)
+      const ids: string[] = []
+      for (const name of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) ids.push(await publish(ANN, name))
+      await put('uk', ids)
 
-      expect(await store.marked(2)).toHaveLength(2)
+      expect(await new PrismaLibraryListStore(database).landing('uk')).toEqual(ids.slice(0, 6))
+    })
+
+    it('shows as many as the admin set, the next bot of the reserve taking the place of one that leaves, and none past both numbers', async () => {
+      const ids: string[] = []
+      for (const name of ['A', 'B', 'C', 'D']) ids.push(await publish(ANN, name))
+      const store = new PrismaLibraryListStore(database)
+
+      // Two shown, one in reserve: the fourth bot is past both numbers, and stays in the list unseen
+      await put('uk', ids, { shown: 2, reserve: 1 })
+      expect(await store.landing('uk')).toEqual(ids.slice(0, 2))
+      await database.botProfile.update({ where: { botId: ids[0] }, data: { published: false } })
+      expect(await store.landing('uk')).toEqual(ids.slice(1, 3))
+      await database.botProfile.update({ where: { botId: ids[1] }, data: { published: false } })
+      expect(await store.landing('uk')).toEqual([ids[2]])
+      await database.botProfile.updateMany({ where: { botId: { in: ids.slice(0, 2) } }, data: { published: true } })
+      expect(await store.landing('uk')).toEqual(ids.slice(0, 2))
+
+      // With no reserve, a bot that leaves leaves a visitor one bot fewer
+      await put('uk', ids, { shown: 2, reserve: 0 })
+      await database.botProfile.update({ where: { botId: ids[0] }, data: { published: false } })
+      expect(await store.landing('uk')).toEqual([ids[1]])
     })
   })
 

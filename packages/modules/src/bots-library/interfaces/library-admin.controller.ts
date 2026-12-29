@@ -18,6 +18,15 @@ import {
   type AdminLibraryBot,
   type ApproveLibraryBot,
   approveLibraryBotSchema,
+  type CopyLandingOrder,
+  copyLandingOrderSchema,
+  type LandingSettings,
+  type LandingState,
+  landingLanguageSchema,
+  landingSettingsSchema,
+  type SaveLandingList,
+  saveLandingListSchema,
+  type SiteLanguage,
   rejectLibraryBotSchema,
   type RejectLibraryBot,
   type ReadLibraryBot,
@@ -56,6 +65,12 @@ import {
   type LibraryAdminRefusal
 } from '../application/library-admin.js'
 import type { AdminRead } from '../application/library-admin-store.js'
+import {
+  LANDING_LISTS,
+  LANDING_REFUSAL,
+  type LandingLists,
+  type LandingRefusal
+} from '../application/landing-lists.js'
 import { REVIEW_RULES, REVIEW_RULES_REFUSAL, type ReviewRules } from '../application/review-rules.js'
 
 const uuid = z.uuid()
@@ -94,6 +109,44 @@ function answerOf<Value>(result: Result<Changed<Value>, LibraryAdminRefusal>, wh
   return result.value.value
 }
 
+/** The language of a path, or 404 for what the website does not have. */
+function languageOf(value: string): SiteLanguage {
+  const language = landingLanguageSchema.safeParse(value)
+  if (!language.success) throw new NotFoundException('No such language')
+  return language.data
+}
+
+/** The 409 that tells an admin why a list was not saved: the page then reads the lists again. */
+function landingRefused(refusal: LandingRefusal): never {
+  switch (refusal) {
+    case LANDING_REFUSAL.Stale:
+      throw new ConflictException({
+        code: API_ERROR_CODE.LandingListStale,
+        message: 'Another admin saved this list after this page read it: read it again before you change it'
+      })
+    case LANDING_REFUSAL.Full:
+      throw new ConflictException({
+        code: API_ERROR_CODE.LandingListFull,
+        message: 'The list holds as many bots as the two numbers say: take one out before you add another'
+      })
+    case LANDING_REFUSAL.NotPublic:
+      throw new ConflictException({
+        code: API_ERROR_CODE.LandingBotNotPublic,
+        message: 'A bot that everyone does not see now cannot be added to a list'
+      })
+  }
+}
+
+/** What the log keeps of a list: its language, and the names of its bots in the order that visitors see (the answer holds every list). */
+const landingListAudited = ({ params, answer }: AuditedCall): AuditedTarget => {
+  const list = (answer as LandingState).lists.find(({ language }) => language === params['language'])
+  return {
+    type: AUDIT_TARGET.BotsLibrary,
+    id: null,
+    change: { language: params['language'] ?? null, bots: list?.bots.map(({ name }) => name) ?? [] }
+  }
+}
+
 /** An act that changed nothing (a repeat) is in the log as such, with no reason or place that was never stored. */
 const repeated = ({ note }: AuditedCall): boolean => note['unchanged'] === true
 
@@ -129,7 +182,8 @@ const userAudited =
 export class LibraryAdminController {
   constructor(
     @Inject(LIBRARY_ADMIN) private readonly library: LibraryAdmin,
-    @Inject(REVIEW_RULES) private readonly review: ReviewRules
+    @Inject(REVIEW_RULES) private readonly review: ReviewRules,
+    @Inject(LANDING_LISTS) private readonly landing: LandingLists
   ) {}
 
   /** By a body, so that a search by an email is in no address and no log of one. */
@@ -286,22 +340,52 @@ export class LibraryAdminController {
     return this.library.promote(idOf(botId, 'bot'), null).then((result) => answerOf(result, 'bot', note))
   }
 
-  @Put('bots-library/:botId/landing')
-  @Requires(PERMISSION.BotsLibraryManage)
-  @Audited(AUDIT_ACTION.BotsLibraryLanding, botAudited(({ landingOrder }) => ({ order: landingOrder })))
-  landing(
-    @Param('botId') botId: string,
-    @Body(new ZodValidationPipe(libraryPlaceSchema)) { order }: LibraryPlace,
-    @AuditNote() note: AuditNoter
-  ): Answer<AdminLibraryBot> {
-    return this.library.markForLanding(idOf(botId, 'bot'), order).then((result) => answerOf(result, 'bot', note))
+  /** The bots of the landing page for each language, and the two numbers: what both views of the page read. */
+  @Get('bots-library/landing')
+  @Requires(PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage)
+  landingLists(): Answer<LandingState> {
+    return this.landing.state()
   }
 
-  @Delete('bots-library/:botId/landing')
+  @Put('bots-library/landing-settings')
   @Requires(PERMISSION.BotsLibraryManage)
-  @Audited(AUDIT_ACTION.BotsLibraryUnlanding, botAudited())
-  unmark(@Param('botId') botId: string, @AuditNote() note: AuditNoter): Answer<AdminLibraryBot> {
-    return this.library.markForLanding(idOf(botId, 'bot'), null).then((result) => answerOf(result, 'bot', note))
+  @Audited(
+    AUDIT_ACTION.BotsLibraryLandingSettings,
+    ({ answer }): AuditedTarget => ({
+      type: AUDIT_TARGET.BotsLibrary,
+      id: null,
+      change: { ...(answer as LandingState).settings }
+    })
+  )
+  saveLandingSettings(
+    @Body(new ZodValidationPipe(landingSettingsSchema)) body: LandingSettings
+  ): Answer<LandingState> {
+    return this.landing.saveSettings(body)
+  }
+
+  /** One list, whole and in its order (a bot added, taken out or moved), against the version that the admin read. */
+  @Put('bots-library/landing/:language')
+  @Requires(PERMISSION.BotsLibraryManage)
+  @Audited(AUDIT_ACTION.BotsLibraryLandingList, landingListAudited)
+  async saveLandingList(
+    @Param('language') language: string,
+    @Body(new ZodValidationPipe(saveLandingListSchema)) body: SaveLandingList
+  ): Promise<LandingState> {
+    const saved = await this.landing.save(languageOf(language), body)
+    return saved.ok ? saved.value : landingRefused(saved.error)
+  }
+
+  /** The order of one list given to the others. */
+  @Post('bots-library/landing/:language/copy')
+  @HttpCode(200)
+  @Requires(PERMISSION.BotsLibraryManage)
+  @Audited(AUDIT_ACTION.BotsLibraryLandingCopy, landingListAudited)
+  async copyLandingOrder(
+    @Param('language') language: string,
+    @Body(new ZodValidationPipe(copyLandingOrderSchema)) body: CopyLandingOrder
+  ): Promise<LandingState> {
+    const copied = await this.landing.copyOrder(languageOf(language), body)
+    return copied.ok ? copied.value : landingRefused(copied.error)
   }
 
   /** On the page of a user; it hides all the user's public bots at once, which the one rule of the library does with the right. */

@@ -37,6 +37,7 @@ import { Button } from '@/components/ui/button'
 import { createApiClient } from '@/lib/api/client'
 import { refreshLandingBots } from '@/lib/bots-library/refresh-landing-bots'
 import { useApiForm } from '@/lib/forms/use-api-form'
+import { LOCALE_NAMES } from '@/i18n/locales'
 import { useZonedTime } from '@/lib/time/use-zoned-time'
 
 /** What the admin who reads the page may do: the permissions of the page that change something. */
@@ -46,14 +47,12 @@ export interface BotsLibraryRights {
 
 const NOTHING = z.object({})
 
-/** The place of a bot among the promoted, or on the landing page: a number to set, and a button that takes the place away. */
+/** The place of a bot among the promoted: a number to set, and a button that takes the place away. */
 function PlaceControl({
-  kind,
   botId,
   order,
   onChanged
 }: {
-  kind: 'promotion' | 'landing'
   botId: string
   order: number | null
   onChanged: (bot: AdminLibraryBot) => void
@@ -64,20 +63,14 @@ function PlaceControl({
   const path = { params: { path: { botId } } }
   const set = useApiForm({
     schema: libraryPlaceSchema,
-    send: (body) =>
-      kind === 'promotion'
-        ? api.PUT('/admin/bots-library/{botId}/promotion', { ...path, body })
-        : api.PUT('/admin/bots-library/{botId}/landing', { ...path, body }),
+    send: (body) => api.PUT('/admin/bots-library/{botId}/promotion', { ...path, body }),
     onSuccess: (_body, bot) => {
       onChanged(bot)
     }
   })
   const take = useApiForm({
     schema: NOTHING,
-    send: () =>
-      kind === 'promotion'
-        ? api.DELETE('/admin/bots-library/{botId}/promotion', path)
-        : api.DELETE('/admin/bots-library/{botId}/landing', path),
+    send: () => api.DELETE('/admin/bots-library/{botId}/promotion', path),
     onSuccess: (_body, bot) => {
       setPlace('')
       onChanged(bot)
@@ -93,13 +86,13 @@ function PlaceControl({
       }}
     >
       <TextField
-        name={`${kind}-${botId}`}
+        name={`promotion-${botId}`}
         type="number"
         inputMode="numeric"
         min={1}
         max={HIGHEST_LIBRARY_PLACE}
-        label={t(`${kind}.label`)}
-        hint={t(`${kind}.hint`)}
+        label={t('promotion.label')}
+        hint={t('promotion.hint')}
         {...(set.invalid.length > 0 && { error: t('placeInvalid', { highest: HIGHEST_LIBRARY_PLACE }) })}
         value={place}
         onChange={(event) => {
@@ -110,7 +103,7 @@ function PlaceControl({
         <Button type="submit" variant="outline" disabled={set.pending || place === ''}>
           <PendingLabel
             pending={set.pending}
-            label={order === null ? t(`${kind}.set`) : t(`${kind}.change`)}
+            label={order === null ? t('promotion.set') : t('promotion.change')}
             pendingLabel={t('saving')}
           />
         </Button>
@@ -123,7 +116,7 @@ function PlaceControl({
               void take.run({})
             }}
           >
-            <PendingLabel pending={take.pending} label={t(`${kind}.take`)} pendingLabel={t('saving')} />
+            <PendingLabel pending={take.pending} label={t('promotion.take')} pendingLabel={t('saving')} />
           </Button>
         )}
       </div>
@@ -243,19 +236,11 @@ function BotActions({
           />
         )}
       </div>
-      {/* Keyed by the place, so that a place that another admin changed shows in the field after the next search */}
+      {/* Keyed by the place, so that a place that another admin changed shows in the field after the next search; the landing page's lists are the card above the list */}
       <PlaceControl
         key={`promotion-${String(bot.promotedOrder)}`}
-        kind="promotion"
         botId={bot.botId}
         order={bot.promotedOrder}
-        onChanged={onChanged}
-      />
-      <PlaceControl
-        key={`landing-${String(bot.landingOrder)}`}
-        kind="landing"
-        botId={bot.botId}
-        order={bot.landingOrder}
         onChanged={onChanged}
       />
     </div>
@@ -370,7 +355,11 @@ function BotCard({
       </dl>
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span>{bot.promotedOrder === null ? t('notPromoted') : t('promotedAt', { place: bot.promotedOrder })}</span>
-        <span>{bot.landingOrder === null ? t('notOnLanding') : t('landingAt', { place: bot.landingOrder })}</span>
+        <span>
+          {bot.landing.length === 0
+            ? t('notOnLanding')
+            : t('onLanding', { languages: bot.landing.map((language) => LOCALE_NAMES[language]).join(', ') })}
+        </span>
       </p>
       {rights.manage && <BotActions bot={bot} onChanged={onChanged} />}
     </li>

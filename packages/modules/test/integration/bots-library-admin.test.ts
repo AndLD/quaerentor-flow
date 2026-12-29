@@ -12,9 +12,11 @@ import {
 } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { auditedOf, requiredOf } from '../../src/access/index.js'
+import { LandingLists } from '../../src/bots-library/application/landing-lists.js'
 import { LibraryAdmin } from '../../src/bots-library/application/library-admin.js'
 import type { LibraryAdminStore } from '../../src/bots-library/application/library-admin-store.js'
 import { ReviewRules } from '../../src/bots-library/application/review-rules.js'
+import { PrismaLandingListsStore } from '../../src/bots-library/infrastructure/prisma-landing-lists-store.js'
 import { PrismaReviewSettingsStore } from '../../src/bots-library/infrastructure/prisma-review-settings-store.js'
 import { PrismaLibraryAdminStore } from '../../src/bots-library/infrastructure/prisma-library-admin-store.js'
 import { PrismaLibraryCounts } from '../../src/bots-library/infrastructure/prisma-library-counts.js'
@@ -48,6 +50,7 @@ describe('the bots library in the admin area, in the store', () => {
   let notifier: RecordingNotifier
   let now = at
   let admin: LibraryAdmin
+  let landing: LandingLists
   let controller: LibraryAdminController
 
   async function publish(
@@ -86,6 +89,13 @@ describe('the bots library in the admin area, in the store', () => {
     return id
   }
 
+  /** Puts a bot at the end of the list of a language, or takes it out (the lists of the landing page, I-234); the refusal if the lists do not take it. */
+  async function markForLanding(botId: string, on = true, language: 'uk' | 'en' = 'uk'): Promise<{ ok: boolean }> {
+    const list = (await landing.state()).lists.find((one) => one.language === language)
+    const others = list?.bots.map(({ botId: id }) => id).filter((id) => id !== botId) ?? []
+    return landing.save(language, { version: list?.version ?? 0, bots: on ? [...others, botId] : others })
+  }
+
   const names = async (search: Parameters<LibraryAdmin['search']>[0] = {}): Promise<string[]> =>
     (await admin.search(search)).bots.map(({ name }) => name)
 
@@ -101,6 +111,8 @@ describe('the bots library in the admin area, in the store', () => {
     await database.botLike.deleteMany()
     await database.botCopy.deleteMany()
     await database.botProfile.deleteMany()
+    await database.botLandingList.deleteMany()
+    await database.botLandingSettings.deleteMany()
     await database.botVersion.deleteMany()
     await database.bot.deleteMany()
     await database.user.deleteMany()
@@ -123,9 +135,11 @@ describe('the bots library in the admin area, in the store', () => {
       NO_IMAGES,
       NO_LOG
     )
+    landing = new LandingLists(new PrismaLandingListsStore(database), admin, { now: () => now })
     controller = new LibraryAdminController(
       admin,
-      new ReviewRules(new PrismaReviewSettingsStore(database), NO_TAGS, NO_PLAN, { now: () => at }, randomUUID)
+      new ReviewRules(new PrismaReviewSettingsStore(database), NO_TAGS, NO_PLAN, { now: () => at }, randomUUID),
+      landing
     )
   })
 
@@ -166,12 +180,14 @@ describe('the bots library in the admin area, in the store', () => {
     expect(statistics).toMatchObject({ public: 3, blocked: 1, hidden: 3, promoted: 1, landing: 0 })
     // A bot that its user did not publish is listed only while an admin set a place for it
     expect(await names({ show: ADMIN_BOTS_LIBRARY_SHOW.Promoted })).toEqual(['Account waits'])
-    await database.botProfile.updateMany({ where: { bot: { name: 'Not published' } }, data: { landingOrder: 1 } })
+    const notPublished = await database.botProfile.findFirstOrThrow({ where: { bot: { name: 'Not published' } } })
+    await database.botLandingList.create({ data: { language: 'en', version: 1, updatedAt: at } })
+    await database.botLandingBot.create({ data: { language: 'en', botId: notPublished.botId, position: 1 } })
     expect((await admin.search({ show: ADMIN_BOTS_LIBRARY_SHOW.Landing })).bots[0]).toMatchObject({
       name: 'Not published',
       state: 'unpublished',
       hiddenBy: null,
-      landingOrder: 1
+      landing: ['en']
     })
   })
 
@@ -222,8 +238,8 @@ describe('the bots library in the admin area, in the store', () => {
         }
       })
     }
-    await database.botProfile.update({ where: { botId: third }, data: { promotedOrder: 1, landingOrder: 2 } })
-    await database.botProfile.update({ where: { botId: second }, data: { promotedOrder: 5, landingOrder: 1 } })
+    await database.botProfile.update({ where: { botId: third }, data: { promotedOrder: 1 } })
+    await database.botProfile.update({ where: { botId: second }, data: { promotedOrder: 5 } })
 
     const order = async (sort: Parameters<LibraryAdmin['search']>[0]['sort']): Promise<string[]> =>
       (await admin.search({ sort, show: ADMIN_BOTS_LIBRARY_SHOW.Public })).bots.map(({ name }) => name)
@@ -232,7 +248,6 @@ describe('the bots library in the admin area, in the store', () => {
     expect(await order(ADMIN_BOTS_LIBRARY_SORT.Copies)).toEqual(['Second', 'Third', 'First'])
     expect(await order(ADMIN_BOTS_LIBRARY_SORT.Copiers)).toEqual(['Second', 'Third', 'First'])
     expect(await order(ADMIN_BOTS_LIBRARY_SORT.Promoted)).toEqual(['Third', 'Second', 'First'])
-    expect(await order(ADMIN_BOTS_LIBRARY_SORT.Landing)).toEqual(['Second', 'Third', 'First'])
     const counts = (await admin.search({ sort: ADMIN_BOTS_LIBRARY_SORT.Copies, show: ADMIN_BOTS_LIBRARY_SHOW.Public }))
       .bots[0]
     expect(counts).toMatchObject({ name: 'Second', likes: 1, copies: 2, copiers: 2 })
@@ -276,10 +291,10 @@ describe('the bots library in the admin area, in the store', () => {
     expect(await admin.promote(id, 1)).toMatchObject({ value: { changed: true, value: { promotedOrder: 1 } } })
     expect(await admin.promote(id, null)).toMatchObject({ value: { changed: true, value: { promotedOrder: null } } })
     expect(await admin.promote(id, null)).toMatchObject({ value: { changed: false } })
-    expect(await admin.markForLanding(id, 2)).toMatchObject({ value: { changed: true, value: { landingOrder: 2 } } })
-    expect(await admin.markForLanding(id, null)).toMatchObject({
-      value: { changed: true, value: { landingOrder: null } }
-    })
+    expect(await markForLanding(id)).toMatchObject({ ok: true })
+    expect((await admin.search({})).bots[0]).toMatchObject({ landing: ['uk'] })
+    expect(await markForLanding(id, false)).toMatchObject({ ok: true })
+    expect((await admin.search({})).bots[0]).toMatchObject({ landing: [] })
     // A place is told only when a bot gets its first, and each mark apart (the cases of it are below)
     expect(notifier.told.map(({ kind }) => kind)).toEqual([
       NOTIFICATION_KIND.BotLibraryBlocked,
@@ -298,7 +313,7 @@ describe('the bots library in the admin area, in the store', () => {
       await database.bot.update({ where: { id }, data: { name: 'Renamed, not public yet' } })
 
       await admin.promote(id, 1)
-      await admin.markForLanding(id, 2)
+      await markForLanding(id)
 
       expect(notifier.told).toEqual([
         { userId: ANN, kind: NOTIFICATION_KIND.BotLibraryPromoted, params: { botName: 'News', botId: id } },
@@ -320,14 +335,14 @@ describe('the bots library in the admin area, in the store', () => {
     it('tells nothing for a changed place, for a mark taken away, or for the same place set again', async () => {
       const id = await publish(ANN, 'News')
       await admin.promote(id, 3)
-      await admin.markForLanding(id, 3)
+      await markForLanding(id)
       expect(told()).toHaveLength(2)
 
       await admin.promote(id, 1)
       await admin.promote(id, 1)
-      await admin.markForLanding(id, 1)
+      await markForLanding(id)
       await admin.promote(id, null)
-      await admin.markForLanding(id, null)
+      await markForLanding(id, false)
       await admin.promote(id, null)
 
       expect(told()).toHaveLength(2)
@@ -342,7 +357,7 @@ describe('the bots library in the admin area, in the store', () => {
       expect(told()).toEqual([NOTIFICATION_KIND.BotLibraryPromoted])
 
       // The landing page's mark has its own day: it was not told yet, so it is told now
-      await admin.markForLanding(id, 1)
+      await markForLanding(id)
       expect(told()).toEqual([NOTIFICATION_KIND.BotLibraryPromoted, NOTIFICATION_KIND.BotLibraryOnLanding])
 
       await admin.promote(id, null)
@@ -369,7 +384,8 @@ describe('the bots library in the admin area, in the store', () => {
 
       for (const id of [blocked, unpublished, waiting]) {
         await admin.promote(id, 1)
-        await admin.markForLanding(id, 1)
+        // A bot that is not public cannot be added to a list of the landing page
+        expect(await markForLanding(id)).toMatchObject({ ok: false, error: 'not-public' })
       }
       expect(notifier.told).toEqual([])
 
@@ -413,7 +429,6 @@ describe('the bots library in the admin area, in the store', () => {
       expect(await admin.block(id, 'x')).toEqual({ ok: false, error: 'not-found' })
       expect(await admin.unblock(id)).toEqual({ ok: false, error: 'not-found' })
       expect(await admin.promote(id, 1)).toEqual({ ok: false, error: 'not-found' })
-      expect(await admin.markForLanding(id, 1)).toEqual({ ok: false, error: 'not-found' })
     }
     expect(await admin.takeRight(randomUUID(), 'x')).toEqual({ ok: false, error: 'not-found' })
     expect(await admin.giveRight(randomUUID())).toEqual({ ok: false, error: 'not-found' })
@@ -447,8 +462,10 @@ describe('the bots library in the admin area, in the store', () => {
     const marked = await publish(BOB, 'Marked only', {}, { published: false })
     await database.botProfile.update({
       where: { botId: marked },
-      data: { publishedAt: null, promotedOrder: 2, landingOrder: 3 }
+      data: { publishedAt: null, promotedOrder: 2 }
     })
+    await database.botLandingList.create({ data: { language: 'uk', version: 1, updatedAt: at } })
+    await database.botLandingBot.create({ data: { language: 'uk', botId: marked, position: 1 } })
     await database.botProfile.update({ where: { botId: live }, data: { promotedOrder: 9 } })
 
     for (const sort of Object.values(ADMIN_BOTS_LIBRARY_SORT)) {
@@ -457,7 +474,6 @@ describe('the bots library in the admin area, in the store', () => {
     }
     expect(await names({ sort: ADMIN_BOTS_LIBRARY_SORT.Published })).toEqual(['Live', 'Marked only'])
     expect(await names({ sort: ADMIN_BOTS_LIBRARY_SORT.Promoted })).toEqual(['Marked only', 'Live'])
-    expect(await names({ sort: ADMIN_BOTS_LIBRARY_SORT.Landing })).toEqual(['Marked only', 'Live'])
     expect((await admin.search({})).bots.find(({ name }) => name === 'Marked only')).toMatchObject({
       publishedAt: null
     })
@@ -508,8 +524,9 @@ describe('the bots library in the admin area, in the store', () => {
         unblock: AUDIT_ACTION.BotsLibraryUnblock,
         promote: AUDIT_ACTION.BotsLibraryPromote,
         unpromote: AUDIT_ACTION.BotsLibraryUnpromote,
-        landing: AUDIT_ACTION.BotsLibraryLanding,
-        unmark: AUDIT_ACTION.BotsLibraryUnlanding,
+        saveLandingSettings: AUDIT_ACTION.BotsLibraryLandingSettings,
+        saveLandingList: AUDIT_ACTION.BotsLibraryLandingList,
+        copyLandingOrder: AUDIT_ACTION.BotsLibraryLandingCopy,
         take: AUDIT_ACTION.PublishRightTake,
         give: AUDIT_ACTION.PublishRightGive
       } as const
@@ -546,11 +563,22 @@ describe('the bots library in the admin area, in the store', () => {
       expect(of('unpromote', { botId: id }, await controller.unpromote(id, jest.fn()))).toMatchObject({
         change: { name: 'News' }
       })
-      const marked = await controller.landing(id, { order: 6 }, jest.fn())
-      expect(of('landing', { botId: id }, marked)).toMatchObject({ change: { name: 'News', order: 6 } })
-      expect(of('unmark', { botId: id }, await controller.unmark(id, jest.fn()))).toMatchObject({
-        change: { name: 'News' }
+      // The lists of the landing page: the log keeps the language, the names in the order visitors see, and the two numbers
+      const settings = await controller.saveLandingSettings({ shown: 4, reserve: 2 })
+      expect(of('saveLandingSettings', {}, settings)).toEqual({
+        type: AUDIT_TARGET.BotsLibrary,
+        id: null,
+        change: { shown: 4, reserve: 2 }
       })
+      const saved = await controller.saveLandingList('uk', { version: 0, bots: [id] })
+      expect(of('saveLandingList', { language: 'uk' }, saved)).toEqual({
+        type: AUDIT_TARGET.BotsLibrary,
+        id: null,
+        change: { language: 'uk', bots: ['News'] }
+      })
+      const copied = await controller.copyLandingOrder('uk', { version: 1 })
+      expect(of('copyLandingOrder', { language: 'uk' }, copied)).toMatchObject({ change: { language: 'uk' } })
+      expect((await controller.landingLists()).settings).toEqual({ shown: 4, reserve: 2 })
 
       const taken = await controller.take(ANN, { reason: 'Abuse' }, jest.fn())
       expect(of('take', { userId: ANN }, taken)).toEqual({
