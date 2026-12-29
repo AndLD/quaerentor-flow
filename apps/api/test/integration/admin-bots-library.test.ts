@@ -425,7 +425,15 @@ describe("the API's bots library in the admin area", () => {
       'First of Ann'
     ])
     expect(await audited('bots_library.landing_copy')).toEqual([
-      { targetId: null, change: { language: 'uk', bots: ['Second of Bob', 'First of Ann'] } }
+      {
+        targetId: null,
+        // The list of Polish was written by the same act, which the entry names
+        change: {
+          language: 'uk',
+          bots: ['Second of Bob', 'First of Ann'],
+          alsoWritten: { pl: ['Second of Bob', 'First of Ann'] }
+        }
+      }
     ])
   })
 
