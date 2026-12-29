@@ -100,6 +100,10 @@ describe('the routes of the admin area for the intro videos (I-166)', () => {
       calls.push(`save ${String(parameters[0])} ${String(parameters[3])}`)
       return Promise.resolve(answer)
     },
+    savePlaces: (...parameters: unknown[]) => {
+      calls.push(`savePlaces ${String(parameters[0])} ${String(parameters[2])} ${String(parameters[3])}`)
+      return Promise.resolve(answer)
+    },
     remove: () => Promise.resolve(answer)
   } as unknown as IntroVideos
   const controller = new AdminIntroVideosController(videos)
@@ -160,6 +164,16 @@ describe('the routes of the admin area for the intro videos (I-166)', () => {
     })
     expect(auditedOf(route('remove'))?.of(call({}, {}))).toMatchObject({ id: 'video:' })
     expect(auditedOf(route('create'))?.action).toBe(AUDIT_ACTION.SiteVideo)
+  })
+
+  it('sets what a language shows, for the admin and the revision that the page was made from, and refuses a language that is none of ours (I-235)', async () => {
+    const places = { shared: null, computer: { video: null, player: null }, phone: { video: null, player: null } }
+
+    await controller.savePlaces('fr', { ...places, revision: 7 }, user)
+
+    expect(calls).toContain('savePlaces fr admin-1 7')
+    calls.length = 0
+    await expect(controller.savePlaces('xx', { ...places, revision: 7 }, user)).rejects.toThrow(NotFoundException)
   })
 
   it('hands an upload its kind, the length and the type that it says, and refuses a kind that is none', async () => {

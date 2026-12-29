@@ -74,7 +74,9 @@ function LanguagePlaces({
     phone: { video: own.phone, player: players.phone },
     revision
   }
-  const shownOn = (device: IntroDevice): IntroVideo | undefined => videoOf(own[device]) ?? sharedVideo
+  /** The video that a device shows: its own, else the shared one that is given. */
+  const shownOn = (device: IntroDevice, shared: IntroVideo): IntroVideo => videoOf(own[device]) ?? shared
+  const firstOther = others[0]?.id
   return (
     <li className="min-w-0">
       <form
@@ -118,16 +120,16 @@ function LanguagePlaces({
           <>
             <p className="text-sm text-muted-foreground">{t('onBoth')}</p>
             {DEVICES.map((device) => {
-              const open = own[device] !== null
+              const chosen = own[device]
               return (
                 <div key={device} className="grid min-w-0 gap-2" data-testid={`own-${device}`}>
-                  {open ? (
+                  {chosen !== null ? (
                     <div className="flex flex-wrap items-end gap-3">
                       <label className="grid min-w-0 max-w-full gap-1 text-sm">
                         <span>{t(`ownLabel.${device}`)}</span>
                         <select
                           name={`own-${device}`}
-                          value={own[device] ?? ''}
+                          value={chosen}
                           className="h-9 min-w-0 rounded-md border bg-background px-2"
                           onChange={(event) => {
                             edited()
@@ -161,10 +163,10 @@ function LanguagePlaces({
                         variant="outline"
                         size="sm"
                         className="h-auto min-h-8 whitespace-normal py-1"
-                        disabled={others.length === 0}
+                        disabled={firstOther === undefined}
                         onClick={() => {
                           edited()
-                          setOwn((before) => ({ ...before, [device]: others[0]?.id ?? null }))
+                          setOwn((before) => ({ ...before, [device]: firstOther ?? null }))
                         }}
                       >
                         {t(`another.${device}`)}
@@ -178,8 +180,8 @@ function LanguagePlaces({
             <IntroVideoPlayers
               idPrefix={`places-${language}`}
               videos={{
-                computer: previewOf(shownOn(INTRO_DEVICE.Computer) ?? sharedVideo),
-                phone: previewOf(shownOn(INTRO_DEVICE.Phone) ?? sharedVideo)
+                computer: previewOf(shownOn(INTRO_DEVICE.Computer, sharedVideo)),
+                phone: previewOf(shownOn(INTRO_DEVICE.Phone, sharedVideo))
               }}
               choice={players}
               disabled={form.pending}

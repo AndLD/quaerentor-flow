@@ -735,6 +735,24 @@ describe('the intro video in the admin area (I-166)', () => {
         })
       })
 
+      it('changes the other video of a device to a third one, which the form sends', async () => {
+        const third = second({ id: '00000000-0000-4000-8000-000000000003', name: 'Teaser' })
+        const asked = stubApi({ 'PUT /api/admin/site-content/video-places/uk': () => json(list(video())) })
+        renderIn('en', <IntroVideosEditor initial={list(video({ languages: ['uk'] }), second(), third)} />)
+        const form = formOf('Українська')
+
+        fireEvent.click(within(form).getByRole('button', { name: 'Another video for a computer' }))
+        const computer = within(form).getByRole('combobox', { name: 'Video for a computer and a tablet' })
+        expect(within(computer).getAllByRole('option')).toHaveLength(2)
+        fireEvent.change(computer, { target: { value: third.id } })
+        fireEvent.click(within(form).getByRole('button', { name: 'Save' }))
+
+        await waitFor(() => {
+          expect(asked).toHaveLength(1)
+        })
+        expect(asked[0]?.body).toMatchObject({ computer: { video: third.id }, phone: NONE })
+      })
+
       it('goes back to the shared video, and keeps the player that was chosen', () => {
         const places = placesOf({ uk: { phone: { video: SECOND, player: 'square' } } })
         renderIn('en', <IntroVideosEditor initial={listWith(places, video({ languages: ['uk'] }), second())} />)
