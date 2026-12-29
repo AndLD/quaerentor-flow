@@ -40,7 +40,9 @@ export function AddReader({
   const admin = useTranslations('AdminReaders')
   const nameOf = useLanguageNames()
   const [api] = useState(() => createApiClient())
-  const [found, setFound] = useState<readonly AdminReader[] | null>(null)
+  const [found, setFound] = useState<readonly AdminReader[]>([])
+  // Whether the first answer came, so that "no one" is not said before it
+  const [loaded, setLoaded] = useState(false)
   const [more, setMore] = useState<{ at: string; id: string } | null>(null)
   const [search, setSearch] = useState('')
   // What the list answers: "more" asks for the next page of it, not of what is being typed
@@ -52,8 +54,9 @@ export function AddReader({
     send: (body) => api.POST('/admin/readers/search', { body }),
     onSuccess: (body, answer) => {
       setAsked(body.search ?? '')
+      setLoaded(true)
       setFound((current) =>
-        body.after === undefined ? botReaders(answer.readers) : [...(current ?? []), ...botReaders(answer.readers)]
+        body.after === undefined ? botReaders(answer.readers) : [...current, ...botReaders(answer.readers)]
       )
       setMore(answer.next)
     }
@@ -74,7 +77,7 @@ export function AddReader({
       return api.PUT('/admin/readers/{telegramId}/bots/{botId}', { params: { path: { telegramId, botId: bot.id } } })
     },
     onSuccess: (_body, reader) => {
-      setFound((current) => current?.filter((person) => person.telegramId !== reader.telegramId) ?? null)
+      setFound((current) => current.filter((person) => person.telegramId !== reader.telegramId))
       onAdded(reader)
     }
   })
@@ -116,8 +119,8 @@ export function AddReader({
         />
       </form>
       <FormFailure failure={looking.failure} />
-      {found !== null && found.length === 0 && <p className="text-sm text-muted-foreground">{t('noneToAdd')}</p>}
-      {found !== null && found.length > 0 && (
+      {loaded && found.length === 0 && <p className="text-sm text-muted-foreground">{t('noneToAdd')}</p>}
+      {found.length > 0 && (
         <ul className="grid gap-3" aria-label={t('candidates')}>
           {found.map((person) => {
             const botLanguage = bot.configuration.language

@@ -35,7 +35,8 @@ jest.mock('../../src/lib/bots/read-gifts', () => ({
   readBotGifts: () => Promise.resolve([]),
   readBotTelegramBots: () => Promise.resolve([])
 }))
-jest.mock('../../src/lib/bots/read-readers', () => ({ readBotReaders: () => Promise.resolve(null) }))
+const mockReaders = jest.fn()
+jest.mock('../../src/lib/bots/read-readers', () => ({ readBotReaders: () => mockReaders() as unknown }))
 jest.mock('../../src/lib/guide/read-facts', () => ({ readGuideFacts: () => mockFacts() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
@@ -152,6 +153,7 @@ const SAVED = { by: 'user', label: 'b***@e***.com', mine: false, version: 3, at:
 const standingOf = (access: string): Record<string, unknown> => ({ ...OWNER, access, lastSaved: SAVED })
 
 beforeEach(() => {
+  mockReaders.mockResolvedValue(null)
   mockStanding.mockResolvedValue(OWNER)
   mockSharing.mockResolvedValue({ shared: [], guestCounts: {} })
   mockHistoryOpen.mockReturnValue(false)
@@ -575,6 +577,20 @@ describe('the pages of a bot that another user shared (task 22.4)', () => {
     for (const Page of sharedPages.slice(1)) {
       await expect(Page({ params: params('en'), searchParams: NO_SEARCH })).rejects.toThrow('NOT FOUND')
     }
+  })
+
+  it('warns the owner who may have readers of the language of the post, with the languages of those who get the posts, and no one else', async () => {
+    mockSetup.mockResolvedValue(richBot)
+    const reader = (state: string, language: string): object => ({ state, language })
+    mockReaders.mockResolvedValue({
+      language: 'en',
+      readers: [reader('active', 'en'), reader('stopped', 'en'), reader('active', 'uk')],
+      more: false,
+      links: []
+    })
+    renderIn('en', await PostTemplatePage({ params: params('en'), searchParams: NO_SEARCH }))
+    // The bot writes in Ukrainian: one of the two readers who get the posts speaks English, and the stopped one is not counted
+    expect(screen.getByTestId('readers-language-warning')).toHaveTextContent('1 reader of this bot speaks')
   })
 
   it.each(['viewer', 'editor'])('shows the channels to %s without a form, with the reason', async (access) => {

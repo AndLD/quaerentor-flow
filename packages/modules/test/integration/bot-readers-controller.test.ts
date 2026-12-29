@@ -151,6 +151,29 @@ describe("the controller of a bot's readers, over a real store (task 27.4)", () 
     secondFactor = true
   })
 
+  it('begins a link in English for an owner whose pages are in a language the service’s bot does not speak', async () => {
+    const odd = '00000000-0000-4000-8000-0000000000a4'
+    await database.user.create({
+      data: { id: odd, email: 'odd@example.com', language: 'xx', timeZone: 'UTC', createdAt: now }
+    })
+    permitted.add(odd)
+    await database.bot.create({
+      data: {
+        id: '00000000-0000-4000-8000-0000000000b3',
+        userId: odd,
+        name: 'Odd',
+        state: 'active',
+        version: 1,
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+    const card = botReadersSchema.parse(
+      await controller.read(holder(odd), '00000000-0000-4000-8000-0000000000b3', REQUEST)
+    )
+    expect(card.language).toBe('en')
+  })
+
   it('lists no more than the card shows, and says there are more', async () => {
     for (let n = 100; n < 100 + BOT_READERS_SHOWN + 2; n++) {
       await reader(n)

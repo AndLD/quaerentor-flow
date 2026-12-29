@@ -230,6 +230,114 @@ describe("a bot's readers in the card of its digest", () => {
     expect(screen.getByRole('region', { name: 'The link is ready' })).toBeInTheDocument()
   })
 
+  it('searches by a word, shows more of the list on a press, and tells when it fails to give the bot its digest', async () => {
+    let page = 0
+    const asked = stubApi({
+      [CHAT]: () => json(joined),
+      [BOTS]: () => json({ joined: true, bots: [], managerDown: false }),
+      [SEARCH]: () => {
+        page += 1
+        return json({
+          readers: [reader(`700${String(page)}`)],
+          next: page <= 2 ? { at: '2026-12-20T10:00:00.000Z', id: '7001' } : null
+        })
+      },
+      [SAVE]: () => refusal('version_conflict', 409)
+    })
+    renderIn('en', <Channels bot={richBot} readers={readers([])} />)
+    await tick()
+    fireEvent.click(within(card()).getByRole('button', { name: 'Add a reader' }))
+    await tick()
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nick' } })
+    fireEvent.submit(screen.getByRole('searchbox').closest('form') as HTMLFormElement)
+    await tick()
+    expect(asked.filter(({ path }) => path === '/api/admin/readers/search').at(-1)?.body).toMatchObject({
+      state: 'active',
+      search: 'nick'
+    })
+
+    fireEvent.click(within(card()).getByRole('button', { name: 'Show more' }))
+    await tick()
+    expect(asked.filter(({ path }) => path === '/api/admin/readers/search').at(-1)?.body).toMatchObject({
+      search: 'nick',
+      after: { id: '7001' }
+    })
+    expect(within(card()).queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
+
+    // The bot has no digest, and saving it is refused: the reader is not added and the refusal is shown
+    fireEvent.click(within(card()).getAllByRole('button', { name: /^Add nick/ })[0] as HTMLElement)
+    await tick()
+    expect(asked.some(({ method, path }) => method === 'PUT' && path.startsWith('/api/admin/readers'))).toBe(false)
+    expect(within(card()).getAllByRole('alert').length).toBeGreaterThan(0)
+  })
+
+  it('names a person with no nickname by their name, and says so where no one can be added', async () => {
+    let page = 0
+    stubApi({
+      [CHAT]: () => json(joined),
+      [BOTS]: () => json({ joined: true, bots: [], managerDown: false }),
+      [SEARCH]: () => {
+        page += 1
+        return json({ readers: page === 1 ? [reader('7005', { nickname: null, language: 'uk' })] : [], next: null })
+      }
+    })
+    renderIn('en', <Channels bot={withDigestOff} readers={readers([])} />)
+    await tick()
+    fireEvent.click(within(card()).getByRole('button', { name: 'Add a reader' }))
+    await tick()
+    const candidate = within(screen.getByRole('list', { name: 'People who can be added' })).getByRole('listitem')
+    expect(candidate).toHaveTextContent('Name 7005')
+    expect(candidate).not.toHaveTextContent('@')
+    // The bot and the person speak one language: nothing to warn of
+    expect(within(candidate).queryByRole('status')).not.toBeInTheDocument()
+
+    fireEvent.submit(screen.getByRole('searchbox').closest('form') as HTMLFormElement)
+    await tick()
+    expect(card()).toHaveTextContent('No one to add')
+  })
+
+  it('gives a bot that has readers and no digest a notice, and the digest with the owner’s own chat off on one press', async () => {
+    const asked = stubApi({
+      [CHAT]: () => json(joined),
+      [BOTS]: () => json({ joined: true, bots: [], managerDown: false }),
+      [SAVE]: () => json(withDigestOff)
+    })
+    renderIn('en', <Channels bot={richBot} readers={readers([reader('7001')])} />)
+    await tick()
+    expect(card()).toHaveTextContent('no digest to send their posts through')
+
+    fireEvent.click(within(card()).getByRole('button', { name: 'Send posts to readers' }))
+    await tick()
+
+    const sent = asked.find(({ method }) => method === 'PUT')?.body as { configuration: BotConfiguration }
+    expect(sent.configuration.destinations.find(isDigest)?.mode).toBe(DESTINATION_MODE.Off)
+    expect(card()).not.toHaveTextContent('no digest to send their posts through')
+  })
+
+  it('does not ask to switch the owner’s own chat off as the last live channel while readers get the posts, and asks where none do', async () => {
+    const live = { ...richBot, configuration: withDigest({ ...richBot.configuration, destinations: [] }, 'uk') }
+    const asked = stubApi({
+      [CHAT]: () => json(joined),
+      [BOTS]: () => json({ joined: true, bots: [], managerDown: false }),
+      [SAVE]: () => json(withDigestOff)
+    })
+    renderIn('en', <Channels bot={live} readers={readers([reader('7001')])} />)
+    await tick()
+    fireEvent.click(within(card()).getByRole('radio', { name: 'Off' }))
+    await tick()
+    expect(asked.some(({ method }) => method === 'PUT')).toBe(true)
+  })
+
+  it('asks it of a bot whose readers are none', async () => {
+    const live = { ...richBot, configuration: withDigest({ ...richBot.configuration, destinations: [] }, 'uk') }
+    stubApi({ [CHAT]: () => json(joined), [BOTS]: () => json({ joined: true, bots: [], managerDown: false }) })
+    renderIn('en', <Channels bot={live} readers={readers([])} />)
+    await tick()
+    fireEvent.click(within(card()).getByRole('radio', { name: 'Off' }))
+    await tick()
+    expect(card()).toHaveTextContent('is the last live channel')
+  })
+
   it('refuses nothing it cannot say: a refused take-out shows the refusal', async () => {
     stubApi({
       [CHAT]: () => json(joined),
