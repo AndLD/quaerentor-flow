@@ -3723,3 +3723,30 @@ session that continues the flow reads the flow file, the tail of this log and th
 ### 2026-12-29 02:17 — decision D0: the pushes of row 52 take turns
 - **Seen:** the pre-push gates of 27.2, 27.3 and 27.5 ran at once from 01:35 (a load of over 30); the databases of the tests started too slowly, 54 hooks ran into their 30 seconds, and commits waited 40 minutes for a push with no fault in the code
 - **Choice:** one gate at a time, in the order 27.2 (the fix of the rule on the service's keys, which 27.4 needs), 27.3, 27.5; a branch that is only behind is brought up to date on the host. The "Go:" of the next rows says so from the start · **Decided by:** orchestrator
+
+### 2026-12-29 03:51 — step 10j ended: partial
+- **Unit:** 27.2
+- **Status:** done, #824 (24583273) and its follow-up #830 (c38301a6), 21 checks green each, the trees equal: one post sent to several chats; migration `20270104110000`; an Opus review. #830 brings the owner's rule of the service's keys, and the old verdict is gone from the code, the contracts and the six message files
+- **Left to others:** the erasure of a reader's deliveries in others' bots (27.6), the next run shown for a bot that lives on its readers (27.4). **Not taken:** the page of a run has no "Resend" for a reader whose failure is lasting; the API's resend does it
+
+### 2026-12-29 03:51 — step 10j ended: partial
+- **Unit:** 27.5
+- **Status:** done, #823 (e7f50c9b), 21 checks green, the trees equal: the page of an invitation at `/<language>/invite/<code>`; one end-to-end failure was the specs racing the page's own opening of Telegram, fixed in them. Its pictures were looked at by the orchestrator
+
+### 2026-12-29 03:51 — step 10j ended: partial
+- **Unit:** 27.3
+- **Status:** done, #825 (40e82f5f), 21 checks green, the trees equal: the admin page of the readers, their links and actions, and the clean-up (off); migration `20270104120000`; an Opus review with no high finding
+
+### 2026-12-29 03:51 — decision D0: wave 52 done; wave 53 started: 27.4, 27.6
+- **Units:** 27.4 (3 SP), 27.6 (2 SP), side by side; each "Go:" names the changed rule of the keys, what 27.2 left to it, and that pushes take turns
+- **Gate:** 5-hour 4% (resets 08:20), week 34%: both fit. Row 52 took about 10% of the week with the plan work beside it
+
+### 2026-12-29 03:51 — step 10j started
+- **Unit:** 27.4
+- **Executor:** session · **Worker:** `local_4d6e1b74-a925-4821-9c6f-246acb48c7d7` (f6-r53-27-4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 53
+
+### 2026-12-29 03:51 — step 10j started
+- **Unit:** 27.6
+- **Executor:** session · **Worker:** `local_1cb7ba28-c0a1-48b9-a2b5-b766efee8dd7` (f6-r53-27-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 53
