@@ -3719,3 +3719,7 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner:** "complete and cut of 0.2.12 without asking me, and then start and complete and cut of 0.2.13 without asking me. No intermediate ask needed." It takes away the stop after `0.2.12` and the one of the cut 10m; the flow stops after the release of `0.2.13`, before the acceptance (step 12)
 - **Held sessions, opened now** since the app starts one only on a turn of the owner; each waits for "Go:" · I-234 `local_f61f5d79-72b2-46d0-bab6-3fa367732972` (f6-r55-i-234) · I-235 `local_9ee607b8-4fc8-4aa1-a179-a106748dbd4f` (f6-r55-i-235) · I-237 `local_2e5644d1-4c07-4738-ae19-a7130782fc92` (f6-r55-i-237) · the cut `local_4b34f305-8076-4588-bb69-194b8fcde9d6` (f6-r56-cut-0-2-13)
 - **Row 55 starts** once `0.2.12` is on both servers and checked: its units start from what production runs · **Decided by:** owner (the chain), orchestrator (the order)
+
+### 2026-12-29 02:17 — decision D0: the pushes of row 52 take turns
+- **Seen:** the pre-push gates of 27.2, 27.3 and 27.5 ran at once from 01:35 (a load of over 30); the databases of the tests started too slowly, 54 hooks ran into their 30 seconds, and commits waited 40 minutes for a push with no fault in the code
+- **Choice:** one gate at a time, in the order 27.2 (the fix of the rule on the service's keys, which 27.4 needs), 27.3, 27.5; a branch that is only behind is brought up to date on the host. The "Go:" of the next rows says so from the start · **Decided by:** orchestrator
