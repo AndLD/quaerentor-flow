@@ -3862,3 +3862,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-238
 - **Executor:** session · **Worker:** `local_af358b69-0e6a-4de8-a689-37b74a689b7e` (f6-r57-i-238) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus 5.5 · **Permissions:** auto · its own worktree
 - **Wave:** row 57
+
+### 2026-12-29 12:50 — step 10n ended: done
+- **Unit:** I-238
+- **Status:** done, merged as #845 (b79aa31a) at 12:49, 21 checks green, the merge equal to the reviewed head
+- **What it does:** one rule, `readersGetPost`, says who gets a post: the test post of the digest, pressed in its test mode, reaches the readers too; a test of a channel, the free test and a preview still do not. The card says before the press how many readers get it, in six languages
+- **Found by its review and fixed:** the rest of a test post or a resend could have reached a reader who joined later; a test post now takes its readers at its first sending alone
+- **Left as it was:** a test that reached nobody cannot be sent again from its page; a new press does it
+- **Way back:** no migration, nothing to undo; `0.2.13` sends the test to the owner alone again
+- **Not checked:** a real Telegram send
+
+### 2026-12-29 12:50 — decision D0: wave 57 done; wave 58 next
+- **Next:** the cut of `0.2.14` (10o), on the owner's word of 2026-12-29 to build and release it without asking
+
+### 2026-12-29 12:50 — step 10o started
+- **Unit:** 10o
+- **Executor:** session · **Worker:** `local_a1c37356-3acd-4c6f-93c5-2f8c05fc06fd` (f6-r58-cut-0-2-14) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Usage:** 5-hour 45% (resets 13:20), week 50%
