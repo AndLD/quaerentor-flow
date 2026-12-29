@@ -2,7 +2,7 @@
 
 # Phase 27 — Readers of a bot: a person with no account gets the posts of the bots an admin chose, from the service's Telegram bot, by one link and Start (22 SP)
 
-**Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
+**Status:** ✅ Done · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
 Asked by the owner on 2026-12-28. The service's Telegram bot writes only to the private chat of a user of the service, with that user's own posts. This phase lets an admin invite
 people from outside, who neither sign up nor set anything, to get the posts of the admin's bots ([the readers of a bot](../../../product/readers.md)). The first of them are a few people who
