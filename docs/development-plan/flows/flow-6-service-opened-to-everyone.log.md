@@ -3750,3 +3750,58 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 27.6
 - **Executor:** session · **Worker:** `local_1cb7ba28-c0a1-48b9-a2b5-b766efee8dd7` (f6-r53-27-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 53
+
+### 2026-12-29 05:55 — step 10j ended: partial
+- **Unit:** 27.6
+- **Status:** done, #831 (9867bb3e), merged at 04:30, 21 checks green, the trees equal: the privacy policy of 2026-12-29, the reader in the export and in the erasure, the guide `docs/operations/readers.md`; an Opus review, whose worst finding (a result saved for a deleted reader failed the run) is fixed
+- **Left as they are:** a reader deleted between the reading of the audience and the taking of the readers leaves delivery rows with no record; the audit log keeps the Telegram id after a deletion, and the policy says so
+
+### 2026-12-29 05:55 — step 10j ended: done
+- **Unit:** 27.4
+- **Status:** done, #833 (d0a9d190), merged at 05:54, 21 checks green, the trees equal: the readers on a bot's page of channels, and the next run of a bot that lives on its readers; no migration; an Opus review, its three findings fixed
+
+### 2026-12-29 05:55 — decision D0: wave 53 done; wave 54 next: 10k
+- **Gate:** 5-hour 30% (resets 08:20), week 37%: the cut fits. Row 53 took about 3% of the week, and its pushes took turns with no failure of the machine
+
+### 2026-12-29 05:55 — step 10k started
+- **Unit:** 10k
+- **Executor:** session · **Worker:** `local_27d135f4-1027-4cf9-928d-ed563d429563` (f6-r54-cut-0-2-12) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 54
+
+### 2026-12-29 07:08 — decision D3: `0.2.12` is merged and released, by the owner's word
+- **By the owner, on 2026-12-28 and again on 2026-12-29:** "complete and cut of 0.2.12 without asking me, and then start and complete and cut of 0.2.13 without asking me"
+- **Before the merge:** the note read against the orchestrator's own list, and it carries the new rule of the service's keys; the new Ukrainian and English lines of the policy went to the owner at about 05:58, and the release did not wait for them. Production: 3 users, 9 bots, 150 runs, 162 versions; no run at work; no legal version published by an admin; the super-admin role held `waitlist.approve`; `SITE_URL` in the API and the runner. The run of `0.1.1` of 07:00 published. The VM's log is kept (`news-bot-0.2.11.log`)
+- **The release:** #834, merged at 07:01 by a merge commit (0830565a), 21 checks green, the trees equal; the deployment (run 52453243096) green in all its jobs at 07:07; the tag `v0.2.12`
+
+### 2026-12-29 07:08 — decision D0: production is looked over on `0.2.12`, and it stays
+- **The service:** five containers healthy, the clone at the merge commit; the three migrations took 0.4 seconds in all; no bot, run or version lost; the super-admin role alone holds `readers.view` and `readers.manage`; no reader and no link yet; the runner has the contact address and logged no failure to set the bot's description. One error in the API's log, at its start: the name of the store was not resolved once, and the next reads worked
+- **`0.1.1`:** labelled `0.2.12`, started, its admin bot polls, no warning
+- **The website:** the policy of 2026-12-29 in the six languages; the page of an invitation that does not exist answers with no cookie, its API with 404, and the admin's route refuses a visitor (401)
+- **Not checked:** what needs a signed-in person or a real Telegram (the Readers page, a link, the first Start, the first post to a reader, the policy asked again); the first scheduled runs on `0.2.12`
+
+### 2026-12-29 07:08 — step 10k ended: done
+- **Unit:** 10k
+- **Status:** done, `0.2.12` is on both servers; `main` goes back into `develop` by a pull request of its own, by a merge commit
+
+### 2026-12-29 07:08 — decision D0: a defect found on production waits for the owner
+- **Seen while production was read:** a bot made from a sentence starts with `searchesPerRun` 1 (`FIRST_SEARCH_BUDGET`, `apps/web/src/lib/bots/new-bot.ts`) whatever the number of its queries, so with Google News alone every run of it fails until its search settings are saved once. Four bots met it since 2026-12-23, and `a8e72972` still has it
+- **Asked:** whether the fix joins `0.2.13` (about 2 SP); no issue is written before the answer, and nothing waits for it
+
+### 2026-12-29 07:08 — decision D0: wave 54 done; wave 55 started: I-234, I-235, I-237
+- **Units:** I-234 (3 SP), I-235 (3 SP), I-237 (2 SP), side by side; the migration stamps `20270105100000`, `…110000`, `…120000`; pushes take turns
+- **Gate:** 5-hour 39% (resets 08:20), week 38%: all three fit
+
+### 2026-12-29 07:08 — step 10l started
+- **Unit:** I-234
+- **Executor:** session · **Worker:** `local_f61f5d79-72b2-46d0-bab6-3fa367732972` (f6-r55-i-234) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 55
+
+### 2026-12-29 07:08 — step 10l started
+- **Unit:** I-235
+- **Executor:** session · **Worker:** `local_9ee607b8-4fc8-4aa1-a179-a106748dbd4f` (f6-r55-i-235) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 55
+
+### 2026-12-29 07:08 — step 10l started
+- **Unit:** I-237
+- **Executor:** session · **Worker:** `local_2e5644d1-4c07-4738-ae19-a7130782fc92` (f6-r55-i-237) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 55
