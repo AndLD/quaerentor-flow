@@ -3852,3 +3852,13 @@ session that continues the flow reads the flow file, the tail of this log and th
 
 ### 2026-12-29 11:22 — decision D0: wave 56 done; the flow waits for the owner
 - **Next:** row 57, I-238 of `0.2.14`, at the owner's word: they were asked at 10:41 whether it is built and released without another question
+
+### 2026-12-29 11:37 — decision D0: wave 57 started: I-238
+- **By the owner, on 2026-12-29:** "Yes, build and release 0.2.14 without asking me"
+- **Units:** I-238 (2 SP), alone in its row; the cut 10o follows, its session is open and held: `local_a1c37356-3acd-4c6f-93c5-2f8c05fc06fd` (f6-r58-cut-0-2-14)
+- **Before it:** `main` is back in `develop` (#843, 68f11c2c), 21 checks green
+
+### 2026-12-29 11:37 — step 10n started
+- **Unit:** I-238
+- **Executor:** session · **Worker:** `local_af358b69-0e6a-4de8-a689-37b74a689b7e` (f6-r57-i-238) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus 5.5 · **Permissions:** auto · its own worktree
+- **Wave:** row 57
