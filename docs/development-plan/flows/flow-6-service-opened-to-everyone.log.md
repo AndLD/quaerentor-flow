@@ -3890,11 +3890,11 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **`0.1.1`:** labelled `0.2.14`, started, its admin bot polls; its code is the same as in `0.2.13`
 - **The website:** the six languages answer
 - **Not checked:** a real test post to a reader (it needs the owner's press), the new line on the card with a signed-in person, the new texts in French, German, Polish and Russian, and the first scheduled runs on `0.2.14`
-- **The tests of `main` after the merge:** one of 3,898 failed, `bots-library-auto-update.test.ts`, "publishes nothing of a mark taken off by hand", in its first order: the site that a run found was not public yet. The same tree was green on #847, the release touches nothing of it, and it has failed by chance before; the job is run again
+- **The tests of `main` after the merge:** one of 3,898 failed, `bots-library-auto-update.test.ts`, "publishes nothing of a mark taken off by hand", in its first order: the site that a run found was not public yet. The same tree was green on #847, the release touches nothing of it, and it has failed by chance before; the job was run again and passed
 
 ### 2026-12-29 13:53 — step 10o ended: done
 - **Unit:** 10o
-- **Status:** done, `0.2.14` is on both servers; `main` goes back into `develop` by a merge commit
+- **Status:** done, `0.2.14` is on both servers; `main` is back in `develop` by a merge commit (#848), 21 checks green
 
 ### 2026-12-29 13:53 — decision D0: wave 58 done; the flow waits for the owner
 - **Next:** row 59, the owner's acceptance of `0.2.0` to `0.2.14` (step 12)
