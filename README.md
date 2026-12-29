@@ -63,6 +63,7 @@ handles the sign-in. The first version, a single bot for one channel, still runs
 - [Start the service on your machine and work on the code](./docs/engineering/development.md).
 - [The server of the service](./docs/operations/service-deployment.md).
 - [The first version](./docs/operations/first-version.md): run it and set up its bots.
+- [The readers of a bot](./docs/operations/readers.md): how an admin invites a person to get posts in Telegram, and what to do when they do not come.
 - [What the product is, in full](./docs/product/README.md), and [the development plan](./docs/development-plan/README.md).
 - [The rules for agents and people](./AGENTS.md).
 

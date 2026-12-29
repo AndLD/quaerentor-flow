@@ -71,7 +71,9 @@ gives to whoever writes to it.
   again after that, the stop no longer holds and "Add back" makes them active.
 - **The records stay** after a stop and a removal, with no end by default. A switch of the admins, **off until they turn it on**, deletes them after a number of
   days (30 at first). An admin may delete one at once, as when the person asks. The page says before both that an old link then lets the person in again.
-- The [erasure of an account](./accounts.md#deleting-the-account-and-exporting-the-data) deletes its reader too, whatever the switch says, and the export holds it.
+- The [erasure of an account](./accounts.md#deleting-the-account-and-exporting-the-data) deletes its reader too (the record found by the id of the account's joined chat, its bots, and what was sent to the person on **other owners'** bots, whatever the switch says), and the export holds the record, the bots they get and the posts sent to them. A reader who left the chat from the cabinet before is an ordinary record by then.
+- **What was sent to a reader** (the run, Telegram's id, the messages' ids, whether it arrived) stays with the run, and goes with an admin's clearing of the run, the erasure of the owner's account and the deletion of the reader's record, **by an admin's "Delete", by the clean-up or by the erasure of the account**. A reader with no account who asks to be deleted or to know what is kept writes to the contact, and an admin answers ([the guide](../operations/readers.md)).
+- The [privacy policy](./website.md#the-legal-pages) says all this in six languages; a reader accepts nothing, since the page of the invitation, the bot's description before Start and its first message link it.
 
 ## What an admin sees
 

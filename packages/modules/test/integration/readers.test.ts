@@ -610,6 +610,20 @@ describe('the readers of a bot', () => {
     }
     // A stopped reader whose chat is joined to an account: their record goes, and the account's chat stays
     await database.telegramChat.create({ data: { userId: OWNER, chatId: 3005n, name: 'Account', joinedAt: ago(500) } })
+    // What was sent to a reader goes with their record (task 27.6), and stays for one whose record stays
+    const RUN = '00000000-0000-4000-8000-0000000000c1'
+    await database.readerDelivery.createMany({
+      data: [3001n, 3002n, 3003n, 3004n].map((telegramId) => ({
+        runId: RUN,
+        telegramId,
+        destinationId: 'digest',
+        botId: BOT,
+        messages: [],
+        state: 'delivered',
+        createdAt: ago(40),
+        updatedAt: ago(40)
+      }))
+    })
 
     // Off by default, and a pass that is off deletes nothing
     expect(await admin.cleanup()).toEqual({ enabled: false, days: 30 })
@@ -626,6 +640,9 @@ describe('the readers of a bot', () => {
     expect(left.map((reader) => reader.telegramId)).toEqual([3003n, 3004n])
     expect(await database.readerBot.count({ where: { telegramId: { in: [3001n, 3002n, 3005n] } } })).toBe(0)
     expect(await database.telegramChat.count({ where: { chatId: 3005n } })).toBe(1)
+    expect(
+      (await database.readerDelivery.findMany({ orderBy: { telegramId: 'asc' } })).map((row) => row.telegramId)
+    ).toEqual([3003n, 3004n])
 
     // Fewer days reach more records
     await admin.saveCleanup({ enabled: true, days: 5 })
@@ -633,6 +650,7 @@ describe('the readers of a bot', () => {
     await admin.saveCleanup({ enabled: false, days: 30 })
     await database.telegramChat.deleteMany({ where: { chatId: 3005n } })
     await database.telegramReader.deleteMany({ where: { telegramId: { in: [3004n] } } })
+    await database.readerDelivery.deleteMany()
   })
 
   it('lets a person in by a link of the service, which has no bot to add', async () => {

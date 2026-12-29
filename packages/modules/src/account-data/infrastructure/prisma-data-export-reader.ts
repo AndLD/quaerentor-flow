@@ -183,6 +183,27 @@ export class PrismaDataExportReader implements DataExportReader {
           select: { botId: true, at: true, keeps: true, fromUserId: true },
           orderBy: [{ at: 'asc' }, { id: 'asc' }]
         })
+        // The user as a reader of others' bots (task 27.6): the record is found by the id of their joined chat, and holds the bots they get and what was sent to them
+        const readerRow =
+          user.telegramChat === null
+            ? null
+            : await transaction.telegramReader.findUnique({
+                where: { telegramId: user.telegramChat.chatId },
+                include: {
+                  bots: {
+                    select: { botId: true, addedAt: true, bot: { select: { name: true, deletedAt: true } } },
+                    orderBy: [{ addedAt: 'asc' }, { botId: 'asc' }]
+                  }
+                }
+              })
+        const readerPosts =
+          readerRow === null
+            ? []
+            : await transaction.readerDelivery.findMany({
+                where: { telegramId: readerRow.telegramId },
+                select: { runId: true, botId: true, state: true, deliveredAt: true, deletedAt: true },
+                orderBy: [{ createdAt: 'asc' }, { runId: 'asc' }]
+              })
         const madeOnOthers = [...new Set([...versionsOnOthers, ...runsOnOthers].map(({ botId }) => botId))].sort()
         const { limitOverride } = user
 
@@ -197,6 +218,30 @@ export class PrismaDataExportReader implements DataExportReader {
               chatId: String(user.telegramChat.chatId),
               name: user.telegramChat.name,
               joinedAt: iso(user.telegramChat.joinedAt)
+            }
+          }),
+          ...(readerRow !== null && {
+            reader: {
+              telegramId: String(readerRow.telegramId),
+              nickname: readerRow.nickname,
+              name: readerRow.name,
+              language: readerRow.language,
+              phoneLanguage: readerRow.phoneLanguage,
+              state: readerRow.state,
+              stateAt: iso(readerRow.stateAt),
+              wantsBack: readerRow.wantsBack,
+              joinedAt: iso(readerRow.joinedAt),
+              // The name of a bot that was deleted is no longer the reader's to read
+              bots: readerRow.bots.map(({ botId, addedAt, bot }) => ({
+                botId,
+                botName: bot.deletedAt === null ? bot.name : null,
+                addedAt: iso(addedAt)
+              })),
+              posts: readerPosts.map(({ deliveredAt, deletedAt, ...post }) => ({
+                ...post,
+                deliveredAt: isoOrNull(deliveredAt),
+                deletedAt: isoOrNull(deletedAt)
+              }))
             }
           }),
           ...(user.testResidence && {

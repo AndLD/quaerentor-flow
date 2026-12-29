@@ -92,8 +92,9 @@ export class PrismaReaderDeliveryRepository implements ReaderDeliveryRepository 
   async save(delivery: Delivery, at: Date): Promise<void> {
     if (delivery.reader === undefined) throw new Error('a delivery that is not a reader’s was saved as one')
     const { runId, messages, state, error, deliveredAt, deletedAt } = delivery
-    await this.database.readerDelivery.update({
-      where: { runId_telegramId: { runId, telegramId: BigInt(delivery.reader) } },
+    // `updateMany`: a reader whose record an admin deleted meanwhile has no row any more (task 27.6), which ends nothing of the run or of the others' sending
+    await this.database.readerDelivery.updateMany({
+      where: { runId, telegramId: BigInt(delivery.reader) },
       data: {
         messages: json(messages),
         state,
