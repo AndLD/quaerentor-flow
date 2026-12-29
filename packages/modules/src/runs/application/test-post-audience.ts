@@ -1,5 +1,7 @@
 import { type BotConfiguration } from '@quaerentor/contracts'
 import { NO_READERS, RUN_TRIGGER, type ReaderFeed } from '@quaerentor/kernel'
+import type { Database } from '../../database/index.js'
+import { createChatRepository } from '../../service-bot/index.js'
 import { readersGetPost } from './run-destinations.js'
 
 /** The token of `TestPostAudience` among the providers. */
@@ -29,3 +31,10 @@ export class TestPostAudience {
     return readers.filter((reader) => reader !== own).length
   }
 }
+
+/** The reckoning over a store: the owner's own chat is the one that they joined to the service's bot. */
+export const createTestPostAudience = (database: Database, feed: ReaderFeed): TestPostAudience =>
+  new TestPostAudience(
+    feed,
+    async (userId) => (await createChatRepository(database).chatOfUser(userId))?.chatId ?? null
+  )

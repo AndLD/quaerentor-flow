@@ -7,9 +7,8 @@ import type { Database } from '../database/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
 import { CLOCK, DATABASE, JOB_QUEUE, NOTIFIER, RUN_SETTINGS } from '../nest/index.js'
 import { READER_FEED, readerFeedProvider } from '../readers/index.js'
-import { createChatRepository } from '../service-bot/index.js'
 import { RUNS, Runs, type RunSettings } from './application/runs.js'
-import { TEST_POST_AUDIENCE, TestPostAudience } from './application/test-post-audience.js'
+import { createTestPostAudience, TEST_POST_AUDIENCE } from './application/test-post-audience.js'
 import { PrismaRunRepository } from './infrastructure/prisma-run-repository.js'
 import { withStoredTestLimits } from './infrastructure/stored-test-limits.js'
 import { RunStartConsumer } from './interfaces/run-start.consumer.js'
@@ -44,11 +43,7 @@ const runsProvider = {
 /** How many readers a test post of a digest reaches, for the line beside its button (I-238). */
 const testPostAudienceProvider = {
   provide: TEST_POST_AUDIENCE,
-  useFactory: (database: Database, readers: ReaderFeed): TestPostAudience =>
-    new TestPostAudience(
-      readers,
-      async (userId) => (await createChatRepository(database).chatOfUser(userId))?.chatId ?? null
-    ),
+  useFactory: createTestPostAudience,
   inject: [DATABASE, READER_FEED]
 }
 
