@@ -745,6 +745,139 @@ describe('the data of an account', () => {
     })
   })
 
+  describe('the user as a reader (task 27.6)', () => {
+    const ANN_CHAT = 7_200_000_001n
+    const OTHER_READER = 7_200_000_002n
+    const BOB_BOT = id('b', 3, 1)
+    const BOB_DELETED_BOT = id('b', 3, 2)
+    const RUN = id('b', 4, 1)
+    const delivery = (telegramId: bigint, botId: string, runId = RUN): Promise<unknown> =>
+      database.readerDelivery.create({
+        data: {
+          runId,
+          telegramId,
+          destinationId: 'digest',
+          botId,
+          messages: [{ id: 1_234_567 }],
+          state: 'delivered',
+          deliveredAt: at,
+          createdAt: at,
+          updatedAt: at
+        }
+      })
+    const asReader = async (): Promise<void> => {
+      await database.telegramChat.create({ data: { userId: ANN, chatId: ANN_CHAT, name: 'Ann', joinedAt: at } })
+      await database.telegramReader.createMany({
+        data: [ANN_CHAT, OTHER_READER].map((telegramId) => ({
+          telegramId,
+          nickname: `nick${String(telegramId)}`,
+          name: `Reader ${String(telegramId)}`,
+          language: 'uk',
+          phoneLanguage: 'uk',
+          state: 'stopped',
+          stateAt: at,
+          joinedAt: at
+        }))
+      })
+      await database.readerBot.createMany({
+        data: [
+          { telegramId: ANN_CHAT, botId: BOB_BOT, addedAt: at },
+          { telegramId: ANN_CHAT, botId: BOB_DELETED_BOT, addedAt: at },
+          { telegramId: OTHER_READER, botId: BOB_BOT, addedAt: at }
+        ]
+      })
+      await delivery(ANN_CHAT, BOB_BOT)
+      await delivery(OTHER_READER, BOB_BOT)
+      await delivery(ANN_CHAT, BOB_BOT, id('b', 4, 2))
+      // The chat is named in a digest of a bot that Ann handed over, and in a code of Bob's that waits to move it
+      await database.delivery.updateMany({ where: { botId: BOB_BOT }, data: { privateChat: String(ANN_CHAT) } })
+      await database.telegramLinkCode.create({
+        data: { userId: BOB, digest: 'bob-code', chatId: ANN_CHAT, state: 'taken', expiresAt: at }
+      })
+    }
+    const erase = async (): Promise<void> => {
+      await deletions().request({
+        userId: ANN,
+        requestedAt: at,
+        eraseAt: new Date('2027-01-09T10:00:00Z'),
+        refreshToken: null
+      })
+      expect(await new PrismaErasureStore(database).erase(ANN, new Date('2027-01-20T10:00:00Z'))).toBe(true)
+    }
+
+    afterEach(async () => {
+      await database.readerDelivery.deleteMany()
+      await database.telegramReader.deleteMany()
+      await database.telegramLinkCode.deleteMany()
+    })
+
+    it('holds the record of the reader of the account, the bots they get and what was sent to them, and nothing of another reader', async () => {
+      await asReader()
+      const data = dataExportSchema.parse(await new PrismaDataExportReader(database).read(ANN, at))
+
+      expect(data.reader).toEqual({
+        telegramId: String(ANN_CHAT),
+        nickname: `nick${String(ANN_CHAT)}`,
+        name: `Reader ${String(ANN_CHAT)}`,
+        language: 'uk',
+        phoneLanguage: 'uk',
+        state: 'stopped',
+        stateAt: at.toISOString(),
+        wantsBack: false,
+        joinedAt: at.toISOString(),
+        // The name of a bot that was deleted is not given
+        bots: [
+          { botId: BOB_BOT, botName: 'bot 1 of b', addedAt: at.toISOString() },
+          { botId: BOB_DELETED_BOT, botName: null, addedAt: at.toISOString() }
+        ].sort((one, two) => one.botId.localeCompare(two.botId)),
+        posts: [BOB_BOT, BOB_BOT].map((botId, n) => ({
+          runId: id('b', 4, n + 1),
+          botId,
+          state: 'delivered',
+          deliveredAt: at.toISOString(),
+          deletedAt: null
+        }))
+      })
+      const text = JSON.stringify(data)
+      expect(text).not.toContain(String(OTHER_READER))
+      expect(text).not.toContain('1234567')
+    })
+
+    it('has no reader for a user whose chat is no reader’s, or who has no chat', async () => {
+      expect((await new PrismaDataExportReader(database).read(ANN, at)).reader).toBeUndefined()
+      await database.telegramChat.create({ data: { userId: ANN, chatId: ANN_CHAT, name: 'Ann', joinedAt: at } })
+      expect((await new PrismaDataExportReader(database).read(ANN, at)).reader).toBeUndefined()
+      await database.telegramChat.deleteMany()
+    })
+
+    it('is erased with the account: the record, its bots, and what was sent to the person on the bots of others, and none of another reader', async () => {
+      await asReader()
+
+      await erase()
+
+      expect(await database.telegramReader.findMany({ select: { telegramId: true } })).toEqual([
+        { telegramId: OTHER_READER }
+      ])
+      expect(await database.readerBot.findMany({ select: { telegramId: true } })).toEqual([
+        { telegramId: OTHER_READER }
+      ])
+      expect(await database.readerDelivery.findMany({ select: { telegramId: true } })).toEqual([
+        { telegramId: OTHER_READER }
+      ])
+      expect(await database.delivery.count({ where: { privateChat: String(ANN_CHAT) } })).toBe(0)
+      expect(await database.telegramLinkCode.count({ where: { userId: BOB } })).toBe(0)
+    })
+
+    it('leaves a reader whose chat is no longer joined to the account: they are no one of the account by then', async () => {
+      await asReader()
+      await database.telegramChat.deleteMany()
+
+      await erase()
+
+      expect(await database.telegramReader.count({ where: { telegramId: ANN_CHAT } })).toBe(1)
+    })
+  })
+
   describe('the deletions', () => {
     const asked = (
       userId: string,

@@ -218,6 +218,34 @@ export const dataExportSchema = earlierExportSchema.extend({
   notifications: z.array(exportedNotificationSchema),
   /** The private chat joined to the service's Telegram bot, when one is. */
   telegramChat: z.object({ chatId: z.string(), name: z.string(), joinedAt: z.iso.datetime() }).optional(),
+  /**
+   * The user's record as a reader of bots (task 27.6), kept by the Telegram id of the chat they joined: what the service holds of them as a reader, the bots whose
+   * posts they get (the id, the name, since when) and the posts sent to them (the run, the bot, whether it arrived, and when), never the messages' ids or a post's text.
+   * None for a user whose chat was never a reader's.
+   */
+  reader: z
+    .object({
+      telegramId: z.string(),
+      nickname: z.string().nullable(),
+      name: z.string(),
+      language: z.string(),
+      phoneLanguage: z.string().nullable(),
+      state: z.string(),
+      stateAt: time,
+      wantsBack: z.boolean(),
+      joinedAt: time,
+      bots: z.array(z.object({ botId: z.uuid(), botName: z.string().nullable(), addedAt: time })),
+      posts: z.array(
+        z.object({
+          runId: z.uuid(),
+          botId: z.uuid(),
+          state: z.string(),
+          deliveredAt: time.nullable(),
+          deletedAt: time.nullable()
+        })
+      )
+    })
+    .optional(),
   /** The user's own Telegram bots that the service keeps a token of, by the token's hint only. */
   telegramBots: z
     .array(

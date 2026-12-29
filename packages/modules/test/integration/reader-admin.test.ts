@@ -6,6 +6,7 @@ import type { User } from '../../src/accounts/index.js'
 import type { Answer } from '../../src/nest/index.js'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { ReaderLinks, createReaderAdmin } from '../../src/readers/index.js'
+import { PrismaReaderDeliveryRepository } from '../../src/publishing/infrastructure/prisma-reader-delivery-repository.js'
 import { PrismaReaderRepository } from '../../src/readers/infrastructure/prisma-reader-repository.js'
 import { ReadersAdminController } from '../../src/readers/interfaces/readers-admin.controller.js'
 import { SymmetricSecretCipher } from '../../src/secrets/index.js'
@@ -229,7 +230,37 @@ describe('the controller of the readers page, over a real store', () => {
     expect(await code(controller.changeLanguage(ID(4), { language: 'fr' }, READ))).toBe(API_ERROR_CODE.ReaderHasAccount)
     expect(await code(controller.changeLanguage(ID(99), { language: 'fr' }, READ))).toBe(NotFoundException)
 
+    // What was sent to the person goes with the record, and what was sent to another does not (task 27.6)
+    const RUN = '00000000-0000-4000-8000-0000000000c1'
+    await database.readerDelivery.createMany({
+      data: [1, 2].map((n) => ({
+        runId: RUN,
+        telegramId: BigInt(ID(n)),
+        destinationId: 'digest',
+        botId: BOT,
+        messages: [],
+        state: 'delivered',
+        createdAt: now,
+        updatedAt: now
+      }))
+    })
     expect(await controller.delete(ID(1))).toEqual({ deleted: true })
+    expect((await database.readerDelivery.findMany()).map((row) => row.telegramId)).toEqual([BigInt(ID(2))])
+    // A sending that saves what it sent to the deleted person ends nothing, and brings no row back
+    await new PrismaReaderDeliveryRepository(database).save(
+      {
+        runId: RUN,
+        destinationId: 'digest',
+        botId: BOT,
+        chat: 'digest',
+        reader: ID(1),
+        messages: [],
+        state: 'delivered'
+      },
+      now
+    )
+    expect((await database.readerDelivery.findMany()).map((row) => row.telegramId)).toEqual([BigInt(ID(2))])
+    await database.readerDelivery.deleteMany()
     expect(await code(controller.delete(ID(1)))).toBe(NotFoundException)
     expect(await code(controller.delete('nope'))).toBe(NotFoundException)
   })
