@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { NotFoundException } from '@nestjs/common'
 import { BOT_READERS_SHOWN, botReadersSchema } from '@quaerentor/contracts'
 import type { BotHolding } from '../../src/bot-access/index.js'
-import type { CookieRequest } from '../../src/accounts/index.js'
+import type { CookieRequest, Sessions } from '../../src/accounts/index.js'
 import { createDatabase, type Database, migrateDatabase } from '../../src/database/index.js'
 import { createReaderAdmin, ReaderLinks, ReaderRule } from '../../src/readers/index.js'
 import { PrismaReaderRepository } from '../../src/readers/infrastructure/prisma-reader-repository.js'
@@ -58,7 +58,7 @@ describe("the controller of a bot's readers, over a real store (task 27.4)", () 
       createReaderAdmin(database, clock),
       links,
       new ReaderRule((ownerId) => Promise.resolve(permitted.has(ownerId))),
-      { hasSecondFactor: () => Promise.resolve(secondFactor) }
+      { hasSecondFactor: () => Promise.resolve(secondFactor) } as unknown as Sessions
     )
     for (const [id, email, language] of [
       [OWNER, 'owner@example.com', 'de'],
@@ -151,26 +151,10 @@ describe("the controller of a bot's readers, over a real store (task 27.4)", () 
     secondFactor = true
   })
 
-  it('begins a link in English for an owner whose pages are in a language the service’s bot does not speak', async () => {
-    const odd = '00000000-0000-4000-8000-0000000000a4'
-    await database.user.create({
-      data: { id: odd, email: 'odd@example.com', language: 'xx', timeZone: 'UTC', createdAt: now }
-    })
-    permitted.add(odd)
-    await database.bot.create({
-      data: {
-        id: '00000000-0000-4000-8000-0000000000b3',
-        userId: odd,
-        name: 'Odd',
-        state: 'active',
-        version: 1,
-        createdAt: now,
-        updatedAt: now
-      }
-    })
-    const card = botReadersSchema.parse(
-      await controller.read(holder(odd), '00000000-0000-4000-8000-0000000000b3', REQUEST)
-    )
+  it('begins a link in English where the owner’s pages have no language that the service’s bot speaks', async () => {
+    const ghost = '00000000-0000-4000-8000-0000000000a9'
+    permitted.add(ghost)
+    const card = botReadersSchema.parse(await controller.read(holder(ghost), BOT, REQUEST))
     expect(card.language).toBe('en')
   })
 

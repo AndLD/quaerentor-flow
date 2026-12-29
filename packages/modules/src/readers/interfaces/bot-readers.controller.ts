@@ -21,7 +21,7 @@ export class BotReadersController {
     @Inject(READER_ADMIN) private readonly admin: ReaderAdmin,
     @Inject(READER_LINKS) private readonly links: ReaderLinks,
     @Inject(READER_RULE) private readonly rule: ReaderRule,
-    @Inject(SESSIONS) private readonly sessions: Pick<Sessions, 'hasSecondFactor'>
+    @Inject(SESSIONS) private readonly sessions: Sessions
   ) {}
 
   @Get()
