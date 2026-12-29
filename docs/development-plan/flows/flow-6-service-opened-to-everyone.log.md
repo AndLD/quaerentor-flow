@@ -3750,3 +3750,20 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** 27.6
 - **Executor:** session · **Worker:** `local_1cb7ba28-c0a1-48b9-a2b5-b766efee8dd7` (f6-r53-27-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 53
+
+### 2026-12-29 05:55 — step 10j ended: partial
+- **Unit:** 27.6
+- **Status:** done, #831 (9867bb3e), merged at 04:30, 21 checks green, the trees equal: the privacy policy of 2026-12-29, the reader in the export and in the erasure, the guide `docs/operations/readers.md`; an Opus review, whose worst finding (a result saved for a deleted reader failed the run) is fixed
+- **Left as they are:** a reader deleted between the reading of the audience and the taking of the readers leaves delivery rows with no record; the audit log keeps the Telegram id after a deletion, and the policy says so
+
+### 2026-12-29 05:55 — step 10j ended: done
+- **Unit:** 27.4
+- **Status:** done, #833 (d0a9d190), merged at 05:54, 21 checks green, the trees equal: the readers on a bot's page of channels, and the next run of a bot that lives on its readers; no migration; an Opus review, its three findings fixed
+
+### 2026-12-29 05:55 — decision D0: wave 53 done; wave 54 next: 10k
+- **Gate:** 5-hour 30% (resets 08:20), week 37%: the cut fits. Row 53 took about 3% of the week, and its pushes took turns with no failure of the machine
+
+### 2026-12-29 05:55 — step 10k started
+- **Unit:** 10k
+- **Executor:** session · **Worker:** `local_27d135f4-1027-4cf9-928d-ed563d429563` (f6-r54-cut-0-2-12) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 54
