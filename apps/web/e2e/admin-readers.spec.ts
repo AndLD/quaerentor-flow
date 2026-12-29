@@ -112,7 +112,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await expect(page.getByText(t.filteredBy)).toHaveCount(0)
 
       await page.getByRole('searchbox').fill(tag)
-      await page.getByRole('button', { name: t.filter }).click()
+      await page.getByRole('button', { name: t.filter, exact: true }).click()
       await expect(page.getByRole('table', { name: t.table }).getByRole('row')).toHaveCount(5)
       await expectTable(page, t.table, [
         t.columns.reader,

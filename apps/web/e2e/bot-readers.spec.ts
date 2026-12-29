@@ -57,7 +57,7 @@ for (const language of ['uk', 'en'] as const) {
       // Added from those who came by an invitation, with the caution of the language and no stop
       await card.getByRole('button', { name: t.add, exact: true }).click()
       await card.getByRole('searchbox').fill(`rdr${tag}`)
-      await card.getByRole('button', { name: admin.filter }).click()
+      await card.getByRole('button', { name: admin.filter, exact: true }).click()
       const candidate = card.getByRole('list', { name: t.candidates }).getByRole('listitem')
       await expect(candidate).toHaveCount(1)
       await expect(candidate.getByRole('status')).toContainText(admin.differs.slice(0, 12))
