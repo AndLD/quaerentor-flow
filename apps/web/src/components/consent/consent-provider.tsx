@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import Script from 'next/script'
 import { createContext, type JSX, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { type Consent, consentCookie, readStoredConsent } from '@/lib/analytics/consent'
+import { isInvitePath } from '@/lib/readers/invite-path'
 import { isMeasuredPath, setMeasuring, trackPageView, UMAMI_SCRIPT_ID } from '@/lib/analytics/events'
 import type { UmamiSettings } from '@/lib/analytics/umami'
 import { CookieNotice } from './cookie-notice'
@@ -78,7 +79,9 @@ export function ConsentProvider({
   return (
     <ConsentContext.Provider value={state}>
       {children}
-      {available && open && <CookieNotice consent={consent} focus={reopened} onChoose={choose} />}
+      {available && open && !isInvitePath(pathname) && (
+        <CookieNotice consent={consent} focus={reopened} onChoose={choose} />
+      )}
       {umami !== null && consent?.analytics === true && isMeasuredPath(pathname) && (
         <Script
           id={UMAMI_SCRIPT_ID}

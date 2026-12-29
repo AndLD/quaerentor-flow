@@ -1,5 +1,6 @@
 import { readStoredConsent } from '@/lib/analytics/consent'
 import { LOCALES } from '@/i18n/locales'
+import { isInvitePath } from '@/lib/readers/invite-path'
 import { AREA_PATH } from '@/lib/session/areas'
 
 /** The steps of the sign-up funnel that are sent to Umami as events (task 14.12), each named once. */
@@ -44,9 +45,10 @@ export function setMeasuring(on: boolean): void {
 
 /**
  * Whether a page is measured: the public pages are (the site, the legal pages and the account pages of the sign-up), and the cabinet and the
- * admin area, where a person is known, are never.
+ * admin area, where a person is known, are never, and nor is the page of an invitation, whose address is a secret (task 27.5).
  */
 export function isMeasuredPath(pathname: string): boolean {
+  if (isInvitePath(pathname)) return false
   const [, first = '', ...rest] = pathname.split('/')
   const withoutLanguage = LOCALES.some((locale) => locale === first) ? `/${rest.join('/')}` : pathname
   return !Object.values(AREA_PATH).some((area) => withoutLanguage === area || withoutLanguage.startsWith(`${area}/`))

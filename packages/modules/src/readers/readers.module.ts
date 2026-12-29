@@ -10,6 +10,7 @@ import { ReaderAudiences } from './application/reader-audience.js'
 import { READER_LINKS, ReaderLinks } from './application/reader-links.js'
 import { ReaderRule } from './application/reader-rule.js'
 import { READERS, Readers } from './application/readers.js'
+import { ReaderInvitationPageController } from './interfaces/reader-invitation-page.controller.js'
 import { PrismaReaderRepository } from './infrastructure/prisma-reader-repository.js'
 
 /** The rule of who may have readers over a store: the API and the runner both make it here. */
@@ -42,9 +43,10 @@ export const READER_RULE = Symbol('ReaderRule')
 
 /**
  * The readers of a bot (phase 27), for the API: the readers, the invitation links and the rule of who may have readers, for the pages that
- * the other tasks of the phase make. It has no route of its own.
+ * the other tasks of the phase make. Its one route is the open reading of a link for the page of an invitation (27.5).
  */
 @Module({
+  controllers: [ReaderInvitationPageController],
   providers: [
     { provide: READERS, useFactory: createReaders, inject: [DATABASE] },
     {

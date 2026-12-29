@@ -6,6 +6,7 @@ import { getMessages } from 'next-intl/server'
 import type { JSX, ReactNode } from 'react'
 import { ConsentProvider } from '@/components/consent/consent-provider'
 import { LegalFooter } from '@/components/legal/legal-footer'
+import { UnlessInvitation } from '@/components/site/unless-invitation'
 import { clientMessages } from '@/i18n/client-messages'
 import type { Messages } from '@/i18n/messages'
 import { routing } from '@/i18n/routing'
@@ -52,7 +53,9 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={clientMessages(shipped as Messages)}>
           <ConsentProvider initial={consent} umami={umami}>
             {children}
-            <LegalFooter supportUrl={supportUrl} />
+            <UnlessInvitation>
+              <LegalFooter supportUrl={supportUrl} />
+            </UnlessInvitation>
           </ConsentProvider>
         </NextIntlClientProvider>
       </body>
