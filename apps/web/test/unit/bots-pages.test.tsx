@@ -35,6 +35,7 @@ jest.mock('../../src/lib/bots/read-gifts', () => ({
   readBotGifts: () => Promise.resolve([]),
   readBotTelegramBots: () => Promise.resolve([])
 }))
+jest.mock('../../src/lib/bots/read-readers', () => ({ readBotReaders: () => Promise.resolve(null) }))
 jest.mock('../../src/lib/guide/read-facts', () => ({ readGuideFacts: () => mockFacts() }))
 jest.mock('../../src/lib/session/read-session', () => ({ readSession: () => mockSession() }))
 jest.mock('../../src/lib/bots/read-bots', () => ({
