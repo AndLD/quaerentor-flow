@@ -114,7 +114,7 @@ export class SiteContent {
       questions: isLanding ? this.listOf(records, SITE_DOCUMENT.Questions, siteQuestionsSchema) : null,
       testimonials: isLanding ? this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema) : null,
       samplesHidden: isLanding ? this.samplesHiddenOf(records) : [],
-      introVideos: isLanding ? await this.shapes.fill(publicIntroVideosOf(records, this.logger)) : []
+      ...(isLanding ? await this.introOf(records) : { introVideos: [], introPlaces: [] })
     }
   }
 
@@ -133,7 +133,7 @@ export class SiteContent {
         questions: this.listOf(records, SITE_DOCUMENT.Questions, siteQuestionsSchema),
         testimonials: this.listOf(records, SITE_DOCUMENT.Testimonials, siteTestimonialsSchema),
         samplesHidden: this.samplesHiddenOf(records),
-        introVideos: await this.shapes.fill(publicIntroVideosOf(records, this.logger))
+        ...(await this.introOf(records))
       },
       socialProject: { texts: this.textsOf(SITE_TEXT_SCOPE.SocialProject, records) },
       changes: {
@@ -197,6 +197,14 @@ export class SiteContent {
     const record: SiteDocumentRecord = { key, document, changedAt: this.clock.now(), changedBy: adminId }
     await this.documents.save(record)
     return changeOfRecord(record, await this.emailsOf([record])) as SiteChange
+  }
+
+  /** The intro videos that a place shows, with the shape of each that was kept without one, and what each language shows on each device. */
+  private async introOf(
+    records: readonly SiteDocumentRecord[]
+  ): Promise<Pick<SiteWords, 'introVideos' | 'introPlaces'>> {
+    const { introVideos, introPlaces } = publicIntroVideosOf(records, this.logger)
+    return { introVideos: await this.shapes.fill(introVideos), introPlaces }
   }
 
   private textsOf(scope: SiteTextScope, records: readonly SiteDocumentRecord[]): SiteTexts {

@@ -1,4 +1,4 @@
-import type { BotLanguage } from '@quaerentor/contracts'
+import type { BotLanguage, SiteLanguage } from '@quaerentor/contracts'
 import type { SnapshotContent } from './snapshot-content.js'
 
 /** A public bot as the list first reads it: only what the search, the filters and the order need. */
@@ -24,8 +24,8 @@ export interface StoredCard {
 export interface LibraryListStore {
   /** The public bots whose snapshot's name or description holds the text, or that have it (or a word of it) as a tag; every public bot for no text. */
   matching(text: string): Promise<ListedBot[]>
-  /** The ids of the public bots that an admin marked for the landing page, by their places, the lowest first and the newest published first among equals; at most `limit`. */
-  marked(limit: number): Promise<string[]>
+  /** The ids of the public bots of the landing page's list of a language, in the admin's order: the first as many as the admin set to show (I-234). */
+  landing(language: SiteLanguage): Promise<string[]>
   /** The cards of the given bots that are public; a bot that is not public is not among them. */
   cards(botIds: readonly string[]): Promise<StoredCard[]>
   /** The moment of the newest finished real run of each bot made with published settings (I-199), by `LAST_RUN_TRIGGERS` and `LAST_RUN_STATES`; a bot with none is not in the map. */

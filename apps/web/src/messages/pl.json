@@ -327,7 +327,7 @@
     "botsLibrary": "Biblioteka botów",
     "botsLibraryPage": {
       "title": "Biblioteka botów",
-      "lead": "Publiczna półka botów, a nie biblioteka źródeł: boty opublikowane przez użytkowników, z ich właścicielami (których publiczność nigdy nie widzi), polubieniami i kopiami. Zablokuj bota, wyróżnij go, oznacz go na stronę główną. Prawo użytkownika do publikowania jest na stronie użytkownika."
+      "lead": "Publiczna półka botów, a nie biblioteka źródeł: boty, które opublikowali użytkownicy, z ich właścicielami (których publiczność nigdy nie widzi), polubieniami i kopiami. Zablokuj bota, poleć go, wybierz go na stronę główną. Prawo użytkownika do publikowania jest na stronie użytkownika."
     },
     "library": "Biblioteka źródeł",
     "libraryPage": {
@@ -387,8 +387,7 @@
       "likes": "Najczęściej polubione",
       "copies": "Najwięcej kopii",
       "copiers": "Najwięcej osób, które kopiowały",
-      "promoted": "Miejsce wśród wyróżnionych",
-      "landing": "Miejsce na stronie głównej"
+      "promoted": "Miejsce wśród wyróżnionych"
     },
     "tagLabel": "Tag",
     "searchInvalid": "Wyszukiwanie może mieć najwyżej 100 znaków.",
@@ -424,7 +423,7 @@
     "notPromoted": "Niewyróżniony",
     "promotedAt": "Wyróżniony, miejsce {place}",
     "notOnLanding": "Nie na stronie głównej",
-    "landingAt": "Oznaczony na stronę główną, miejsce {place}",
+    "onLanding": "Na stronie głównej: {languages}",
     "block": "Zablokuj tego bota",
     "confirmBlock": "Zablokować bota {name}? Natychmiast opuszcza bibliotekę, jego uruchomienia trwają dalej, a jego właściciel dostaje informację dlaczego.",
     "reasonLabel": "Powód",
@@ -439,13 +438,6 @@
       "set": "Wyróżnij",
       "change": "Zmień miejsce",
       "take": "Zdejmij z wyróżnionych"
-    },
-    "landing": {
-      "label": "Miejsce na stronie głównej",
-      "hint": "Strona główna pokazuje oznaczone boty, które są publiczne; najniższe miejsce jako pierwsze. Autor dostaje informację, że bot został wybrany, najwyżej raz dziennie; strona pokazuje najwyżej sześć botów.",
-      "set": "Oznacz na stronę główną",
-      "change": "Zmień miejsce",
-      "take": "Odbierz oznaczenie"
     },
     "placeInvalid": "Liczba całkowita od 1 do {highest}.",
     "saving": "Zapisywanie…",
@@ -514,6 +506,63 @@
         "update": "Użytkownik zaktualizował bota dnia {date}; publiczna migawka pozostaje publiczna, dopóki nie zatwierdzisz tej. Różni się od publicznej pod względem:",
         "publishing": "Użytkownik opublikował bota dnia {date}; nikt go nie widzi, dopóki go nie zatwierdzisz."
       }
+    },
+    "landingLists": {
+      "title": "Boty strony głównej według języka",
+      "lead": "Każdy język strony ma własną zapisaną listę botów, w kolejności, którą widzą odwiedzający. Dwa widoki poniżej pokazują te same listy: co zmienisz w jednym, jest zmienione w drugim. Miejsca wśród polecanych botów biblioteki to coś innego i zostają, jak są.",
+      "saving": "Zapisywanie…",
+      "numbers": {
+        "title": "Liczby strony głównej",
+        "shown": "Boty widoczne dla odwiedzających",
+        "shownHint": "Ilu botów widzą odwiedzający, od {min} do {max}; tak samo dla wszystkich języków. Dalej idą przykłady.",
+        "reserve": "Miejsca w rezerwie",
+        "reserveHint": "Ilu botów więcej trzyma lista, żeby następny pojawił się sam, gdy bot przed nim odejdzie albo przestanie być publiczny, od 0 do {max}.",
+        "invalid": "Liczba całkowita od {min} do {max}.",
+        "save": "Zapisz liczby",
+        "saved": "Liczby zapisane. Zmniejszona liczba nie usuwa żadnego bota z listy."
+      },
+      "views": "Widoki list",
+      "view": {
+        "language": "Według języka",
+        "bot": "Według bota"
+      },
+      "changedMeanwhile": "Inny admin zmienił listę po tym, jak ta strona ją odczytała. Listy pokazano takie, jakie są teraz: zrób swoją zmianę jeszcze raz.",
+      "language": "Język strony",
+      "byLanguageLead": "Lista języka „{language}” stoi w kolejności, którą widzą jego odwiedzający. Przeciągnij bota za uchwyt albo użyj przycisków; nowa kolejność zapisuje się od razu i zmienia tylko ten język.",
+      "empty": "Na liście języka „{language}” nie ma botów: jego odwiedzający widzą same przykłady.",
+      "list": "Boty z listy",
+      "drag": "Przeciągnij bota „{name}”, aby go przenieść",
+      "up": "Przesuń bota „{name}” w górę",
+      "down": "Przesuń bota „{name}” w dół",
+      "takeOut": "Usuń bota „{name}” z listy",
+      "mark": {
+        "shown": "Pokazywany",
+        "reserve": "W rezerwie",
+        "not-shown": "Niepokazywany",
+        "not-public": "Teraz niepubliczny"
+      },
+      "count": "Zajęte miejsca: {count} z {capacity}",
+      "full": "Lista jest pełna: usuń bota, zanim dodasz kolejnego.",
+      "add": {
+        "title": "Dodaj bota",
+        "searchLabel": "Szukaj wśród publicznych botów po nazwie, e-mailu właściciela lub identyfikatorze",
+        "search": "Znajdź",
+        "searching": "Szukanie…",
+        "results": "Znalezione boty publiczne",
+        "add": "Dodaj bota „{name}”",
+        "none": "Żaden publiczny bot nie pasuje albo lista ma już wszystkie."
+      },
+      "copy": {
+        "label": "Użyj tej kolejności dla wszystkich języków",
+        "question": "Przekazać kolejność listy języka „{language}” wszystkim pozostałym listom? Boty, które mają obie listy, staną na początku w tej kolejności; bot, który jest tylko na drugiej liście, pójdzie za nimi w kolejności, którą miał. Żaden bot nie zostanie dodany ani usunięty.",
+        "confirm": "Użyj tej kolejności"
+      },
+      "byBotLead": "Boty publiczne, wyszukiwane i sortowane jak lista poniżej. Zaznaczenie stawia bota na końcu listy tego języka; odznaczenie go usuwa, a te poniżej przesuwają się w górę. Nic tutaj nie zmienia kolejności.",
+      "sortLabel": "Kolejność",
+      "botsList": "Boty publiczne",
+      "boxesOf": "Listy bota „{name}”",
+      "position": "{place}.",
+      "listFull": "Lista języka „{language}” jest pełna: najpierw usuń z niej bota."
     }
   },
   "AdminDeletions": {
@@ -1216,7 +1265,10 @@
     "readerNotActive": "Do bota dodaje się tylko czytelnika, który dostaje wpisy. Pozostałym skopiuj link i wyślij go.",
     "readerNotRemoved": "Z powrotem dodaje się tylko czytelnika, którego usunął admin.",
     "readerHasAccount": "Ten czytelnik ma konto, więc jego język to język konta.",
-    "readerNoServiceBot": "Serwis nie ma jeszcze bota w Telegramie, więc link nie prowadziłby nigdzie."
+    "readerNoServiceBot": "Serwis nie ma jeszcze bota w Telegramie, więc link nie prowadziłby nigdzie.",
+    "landingListStale": "Inny admin zapisał tę listę po tym, jak ta strona ją odczytała. Listy odczytano ponownie.",
+    "landingListFull": "Lista ma tyle botów, ile mówią dwie liczby. Usuń jednego, zanim dodasz kolejnego.",
+    "landingBotNotPublic": "Ten bot nie jest teraz publiczny, więc nie można go dodać do listy."
   },
   "SignIn": {
     "title": "Logowanie",
@@ -3268,7 +3320,10 @@
       "reader_add_back": "Czytelnika dodano z powrotem",
       "reader_language": "Zmieniono język czytelnika",
       "reader_delete": "Usunięto zapis czytelnika",
-      "readers_cleanup": "Zmieniono czyszczenie czytelników"
+      "readers_cleanup": "Zmieniono czyszczenie czytelników",
+      "bots_library_landing_list": "Zmieniono listę strony głównej",
+      "bots_library_landing_copy": "Kolejność listy strony głównej przekazano pozostałym listom",
+      "bots_library_landing_settings": "Ustawiono liczby strony głównej"
     }
   },
   "AdminPosts": {
@@ -4454,9 +4509,9 @@
     },
     "videos": {
       "title": "Film wprowadzający",
-      "lead": "Film strony głównej, dla każdego języka strony. Jeden film może obsługiwać kilka języków, a język pokazuje najwyżej jeden film. Język bez filmu pokazuje obraz.",
+      "lead": "Film strony głównej, dla każdego języka strony. Film, który dajesz językowi, jest pokazywany na obu urządzeniach; dla telefonu lub dla komputera możesz wybrać inny oraz kształt odtwarzacza dla każdego. Jeden film może obsługiwać wiele języków i urządzeń. Język bez filmu pokazuje obraz.",
       "noStorage": "Usługa nie przechowuje teraz plików, więc nie można przesłać filmu. Strona główna pokazuje swój obraz.",
-      "empty": "Nie ma jeszcze filmu. Strona główna pokazuje swój obraz w każdym języku.",
+      "empty": "Brak filmów. Strona główna pokazuje obraz we wszystkich językach.",
       "listLabel": "Filmy",
       "addTitle": "Dodaj film",
       "file": "Plik filmu (MP4 lub WebM, do 100 MB)",
@@ -4471,7 +4526,7 @@
       "detailsShaped": "{name}: {seconds} s, {megabytes} MB, {width}×{height} px",
       "players": {
         "title": "Odtwarzacz",
-        "lead": "Kształt odtwarzacza na stronie głównej. Film jest w nim zawsze cały: film o innym kształcie ma czarne boki lub pasy, ale nigdy nie jest przycinany.",
+        "lead": "Kształt odtwarzacza na stronie głównej w tym języku. Film jest w nim zawsze cały: film o innym kształcie ma czarne boki lub pasy, ale nigdy nie jest przycinany.",
         "computer": "Na komputerze i tablecie",
         "phone": "Na telefonie",
         "shape": {
@@ -4493,12 +4548,7 @@
       "uploading": "Przesyłanie… {percent}%",
       "stop": "Zatrzymaj",
       "stopped": "Przesyłanie zostało zatrzymane. Nic nie dodano.",
-      "added": "Film został dodany. Zaznacz języki, które go pokazują, i zapisz.",
-      "shownIn": "Pokazywany w tych językach",
-      "showsThis": "pokazuje ten film",
-      "showsOther": "pokazuje „{name}”",
-      "showsPicture": "pokazuje obraz",
-      "takes": "Zapisanie odbiera język {language} filmowi „{name}”.",
+      "added": "Film został dodany. Poniżej wybierz języki, które go pokazują.",
       "subtitles": "Napisy dla języka {language} (WebVTT, opcjonalnie)",
       "subtitlesSet": "Napisy dla języka {language} są ustawione.",
       "removeSubtitles": "Usuń napisy dla języka {language}",
@@ -4509,10 +4559,40 @@
       "working": "Zapisywanie…",
       "saved": "Zapisano. Strona główna pokaże to w ciągu minuty, a od razu dla tego, co zapisano.",
       "delete": "Usuń",
-      "confirm": "Film „{name}” jest pokazywany w językach: {languages}. Usunąć go? Te języki znów pokażą obraz.",
+      "confirm": "Film „{name}” jest używany. Usunąć go?",
       "confirmYes": "Usuń film",
       "confirmNo": "Zachowaj",
-      "deleted": "Film został usunięty."
+      "deleted": "Film został usunięty.",
+      "standsNone": "Nie jest pokazywany w żadnym języku.",
+      "standsShared": "Na obu urządzeniach w językach: {languages}.",
+      "standsComputer": "Tylko na komputerze i tablecie w językach: {languages}.",
+      "standsPhone": "Tylko na telefonie w językach: {languages}.",
+      "confirmShared": "{languages}: znów pokażą obraz.",
+      "confirmComputer": "{languages}: komputer wróci do wspólnego filmu.",
+      "confirmPhone": "{languages}: telefon wróci do wspólnego filmu.",
+      "where": {
+        "title": "Co pokazuje każdy język",
+        "lead": "Daj językowi film: jest pokazywany na obu urządzeniach. Potem możesz wybrać inny film dla telefonu lub dla komputera oraz kształt odtwarzacza dla każdego. Język bez filmu pokazuje obraz.",
+        "shared": "Film na obu urządzeniach",
+        "picture": "Obraz (bez filmu)",
+        "onBoth": "Na obu urządzeniach",
+        "ownLabel": {
+          "computer": "Film dla komputera i tabletu",
+          "phone": "Film dla telefonu"
+        },
+        "another": {
+          "computer": "Inny film dla komputera",
+          "phone": "Inny film dla telefonu"
+        },
+        "sharedBack": {
+          "computer": "Wróć do wspólnego filmu na komputerze",
+          "phone": "Wróć do wspólnego filmu na telefonie"
+        },
+        "noOther": "Dodaj kolejny film, aby wybrać go dla urządzenia.",
+        "save": "Zapisz",
+        "working": "Zapisywanie…",
+        "saved": "Zapisano: {language}. Strona główna pokaże to w ciągu minuty, a to, co zapisałeś, od razu."
+      }
     },
     "testimonials": {
       "title": "Opinie",

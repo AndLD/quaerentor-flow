@@ -100,6 +100,10 @@ describe('the routes of the admin area for the intro videos (I-166)', () => {
       calls.push(`save ${String(parameters[0])} ${String(parameters[3])}`)
       return Promise.resolve(answer)
     },
+    savePlaces: (...parameters: unknown[]) => {
+      calls.push(`savePlaces ${String(parameters[0])} ${String(parameters[2])} ${String(parameters[3])}`)
+      return Promise.resolve(answer)
+    },
     remove: () => Promise.resolve(answer)
   } as unknown as IntroVideos
   const controller = new AdminIntroVideosController(videos)
@@ -122,7 +126,7 @@ describe('the routes of the admin area for the intro videos (I-166)', () => {
 
   it('names the permission and the audit action of each, and what each is done to', () => {
     const route = (name: string): object => Reflect.get(AdminIntroVideosController.prototype, name) as object
-    for (const name of ['list', 'upload', 'discard', 'create', 'save', 'remove']) {
+    for (const name of ['list', 'upload', 'discard', 'create', 'save', 'savePlaces', 'remove']) {
       expect(requiredOf(AdminIntroVideosController, route(name))).toEqual([PERMISSION.ContentManage])
     }
     expect(auditedOf(route('list'))).toBeUndefined()
@@ -141,17 +145,35 @@ describe('the routes of the admin area for the intro videos (I-166)', () => {
       id: 'video',
       change: { created: 'Intro' }
     })
-    expect(auditedOf(route('save'))?.of(call({ id: 'v1' }, { name: 'Intro', languages: ['uk'] }))).toMatchObject({
+    expect(auditedOf(route('save'))?.of(call({ id: 'v1' }, { name: 'Intro' }))).toEqual({
+      type: AUDIT_TARGET.Content,
       id: 'video:v1',
-      change: { name: 'Intro', languages: ['uk'] }
+      change: { name: 'Intro' }
     })
-    expect(auditedOf(route('save'))?.of(call({}, { name: 'Intro', languages: [] }))).toMatchObject({ id: 'video:' })
+    expect(auditedOf(route('save'))?.of(call({}, { name: 'Intro' }))).toMatchObject({ id: 'video:' })
+    const places = { shared: 'v1', computer: { video: 'v2', player: 'tall' }, phone: { video: null, player: null } }
+    expect(auditedOf(route('savePlaces'))?.of(call({ language: 'fr' }, { ...places, revision: 3 }))).toEqual({
+      type: AUDIT_TARGET.Content,
+      id: 'video-places:fr',
+      change: places
+    })
+    expect(auditedOf(route('savePlaces'))?.of(call({}, places))).toMatchObject({ id: 'video-places:' })
     expect(auditedOf(route('remove'))?.of(call({ id: 'v1' }, {}))).toMatchObject({
       id: 'video:v1',
       change: { deleted: true }
     })
     expect(auditedOf(route('remove'))?.of(call({}, {}))).toMatchObject({ id: 'video:' })
     expect(auditedOf(route('create'))?.action).toBe(AUDIT_ACTION.SiteVideo)
+  })
+
+  it('sets what a language shows, for the admin and the revision that the page was made from, and refuses a language that is none of ours (I-235)', async () => {
+    const places = { shared: null, computer: { video: null, player: null }, phone: { video: null, player: null } }
+
+    await controller.savePlaces('fr', { ...places, revision: 7 }, user)
+
+    expect(calls).toContain('savePlaces fr admin-1 7')
+    calls.length = 0
+    await expect(controller.savePlaces('xx', { ...places, revision: 7 }, user)).rejects.toThrow(NotFoundException)
   })
 
   it('hands an upload its kind, the length and the type that it says, and refuses a kind that is none', async () => {

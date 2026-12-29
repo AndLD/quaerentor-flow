@@ -31,6 +31,7 @@ import {
   type CopyPublicBot,
   copyPublicBotSchema,
   type LibraryLanding,
+  landingLanguageSchema,
   type LibraryPage,
   type LibrarySearch,
   librarySearchSchema,
@@ -280,11 +281,13 @@ export class PublicLibraryController {
     return this.list.search(search)
   }
 
-  /** The bots marked for the landing page, public now, as cards (the route `getLandingBots`, task 25.8). */
-  @Get('landing')
+  /** The bots of the landing page's list of a language, public now, as cards, in the admin's order (the route `getLandingBots`, task 25.8, I-234). */
+  @Get('landing/:language')
   @Header('Cache-Control', 'no-store')
-  landing(): Answer<LibraryLanding> {
-    return this.list.landing()
+  landing(@Param('language') language: string): Answer<LibraryLanding> {
+    const known = landingLanguageSchema.safeParse(language)
+    if (!known.success) throw new NotFoundException('No such language')
+    return this.list.landing(known.data)
   }
 }
 

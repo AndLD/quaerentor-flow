@@ -4,8 +4,9 @@ import { z } from 'zod'
 import type { JSX } from 'react'
 import { BotsLibraryPanel } from '@/components/admin/bots-library-panel'
 import { ReviewSettingsCard } from '@/components/admin/bots-library-review-settings'
+import { LandingListsCard } from '@/components/admin/landing-lists/landing-lists-card'
 import { adminPageAt } from '@/lib/admin/pages'
-import { readBotsLibrary, readReviewSettings } from '@/lib/admin/read-admin'
+import { readBotsLibrary, readLandingLists, readReviewSettings } from '@/lib/admin/read-admin'
 import { adminTimeZone, requireAdminPage } from '@/lib/session/guards'
 
 /** The title of the page: an async page cannot use `useTranslations`. */
@@ -33,12 +34,13 @@ export default async function BotsLibraryPage({
   const found = typeof search === 'string' && z.uuid().safeParse(search).success ? search : undefined
   const access = await requireAdminPage(locale, adminPageAt('/bots-library'))
   const timeZone = await adminTimeZone(locale)
-  const [first, review] = await Promise.all([readBotsLibrary(found), readReviewSettings()])
+  const [first, review, landing] = await Promise.all([readBotsLibrary(found), readReviewSettings(), readLandingLists()])
   const manage = access.permissions.includes(PERMISSION.BotsLibraryManage)
   return (
     <div className="mx-auto grid max-w-5xl gap-6">
       <BotsLibraryTitle />
       <ReviewSettingsCard settings={review} canManage={manage} />
+      <LandingListsCard first={landing} canManage={manage} />
       <BotsLibraryPanel
         key={found ?? ''}
         first={first}

@@ -1,4 +1,10 @@
-import { BOT_LANGUAGE, type BotLanguage } from '@quaerentor/contracts'
+import {
+  BOT_LANGUAGE,
+  type BotLanguage,
+  DEFAULT_LANDING_SETTINGS,
+  landingCapacityOf,
+  type SiteLanguage
+} from '@quaerentor/contracts'
 import type { Prisma } from '../../generated/prisma/client.js'
 import type { Database } from '../../database/index.js'
 import { SNAPSHOT_STATUS } from '../application/bots-library-store.js'
@@ -62,14 +68,29 @@ export class PrismaLibraryListStore implements LibraryListStore {
     })
   }
 
-  async marked(limit: number): Promise<string[]> {
-    const rows = await this.database.botProfile.findMany({
-      where: { AND: [publicBotWhere, { landingOrder: { not: null } }] },
-      orderBy: [{ landingOrder: 'asc' }, { publishedAt: 'desc' }, { botId: 'asc' }],
-      take: limit,
+  async landing(language: SiteLanguage): Promise<string[]> {
+    const row = await this.database.botLandingSettings.findUnique({
+      where: { id: 1 },
+      select: { shown: true, reserve: true }
+    })
+    const settings = row ?? DEFAULT_LANDING_SETTINGS
+    // Only the places inside the two numbers count: a bot past them stays in the list, and is never shown. A bot of those places that is not public is skipped,
+    // so the next one, in reserve, shows by itself; with no reserve a visitor sees one fewer
+    const places = await this.database.botLandingBot.findMany({
+      where: { language, profile: { bot: { deletedAt: null } } },
+      orderBy: { position: 'asc' },
+      take: landingCapacityOf(settings),
       select: { botId: true }
     })
-    return rows.map(({ botId }) => botId)
+    const seen = await this.database.botProfile.findMany({
+      where: { AND: [publicBotWhere, { botId: { in: places.map(({ botId }) => botId) } }] },
+      select: { botId: true }
+    })
+    const publicIds = new Set(seen.map(({ botId }) => botId))
+    return places
+      .map(({ botId }) => botId)
+      .filter((botId) => publicIds.has(botId))
+      .slice(0, settings.shown)
   }
 
   async cards(botIds: readonly string[]): Promise<StoredCard[]> {

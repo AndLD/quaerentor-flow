@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { BOT_REVIEW_STATE, libraryDifferenceSchema, PUBLISH_BLOCK } from '../bots-library/bots-library.js'
 import { tagSchema } from '../bots/tags.js'
+import { landingLanguageSchema } from './landing-lists.js'
 import { userTagSchema } from './user-tags.js'
 
 // The bots library in the admin area (task 25.7): its bots with their counts, the block of a bot, its place among the promoted and on the landing
@@ -15,7 +16,7 @@ export const LONGEST_BOTS_LIBRARY_SEARCH = 100
 /** The longest reason that an admin gives for a block or for a right taken: the owner reads it. */
 export const LONGEST_LIBRARY_REASON = 300
 
-/** The highest place that an admin gives a bot among the promoted or on the landing page; a lower number stands first. */
+/** The highest place that an admin gives a bot among the promoted; a lower number stands first. */
 export const HIGHEST_LIBRARY_PLACE = 9999
 
 /** Which bots the list shows: every one that is, or was, in the library, or only those in one state. */
@@ -28,6 +29,7 @@ export const ADMIN_BOTS_LIBRARY_SHOW = {
   /** Published by their users but not seen: a right taken, an account that cannot publish, a name missing. */
   Hidden: 'hidden',
   Promoted: 'promoted',
+  /** The bots that are in a list of the landing page, whatever its language (I-234). */
   Landing: 'landing',
   /** The bots that wait for an admin's review before they are in the library, and those whose update waits (task 25.10, I-199). */
   Waiting: 'waiting',
@@ -43,9 +45,7 @@ export const ADMIN_BOTS_LIBRARY_SORT = {
   Copies: 'copies',
   Copiers: 'copiers',
   /** By the place among the promoted, the lowest first, the bots that are not promoted last. */
-  Promoted: 'promoted',
-  /** By the place on the landing page, the lowest first, the bots that are not marked last. */
-  Landing: 'landing'
+  Promoted: 'promoted'
 } as const
 export type AdminBotsLibrarySort = (typeof ADMIN_BOTS_LIBRARY_SORT)[keyof typeof ADMIN_BOTS_LIBRARY_SORT]
 
@@ -125,8 +125,8 @@ export const adminLibraryBotSchema = z.object({
   blockedReason: z.string().nullable(),
   /** The place among the promoted, none for a bot that is not promoted; a lower number stands first. */
   promotedOrder: z.int().nullable(),
-  /** The place on the landing page (task 25.8), none for a bot that is not marked. */
-  landingOrder: z.int().nullable(),
+  /** The languages whose list of the landing page holds the bot (task 25.8, I-234); none for a bot that is in no list. */
+  landing: z.array(landingLanguageSchema),
   likes: z.int().nonnegative(),
   /** How many copies were made of the bot, and by how many users. */
   copies: z.int().nonnegative(),
@@ -189,7 +189,7 @@ export const rejectLibraryBotSchema = readLibraryBotSchema.extend({
 })
 export type RejectLibraryBot = z.infer<typeof rejectLibraryBotSchema>
 
-/** A place among the promoted or on the landing page. */
+/** A place among the promoted. */
 export const libraryPlaceSchema = z.strictObject({ order: z.int().min(1).max(HIGHEST_LIBRARY_PLACE) })
 
 /** What an admin knows of a user's right to publish, and of the bots it hides. */

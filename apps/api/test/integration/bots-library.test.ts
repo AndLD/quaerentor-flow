@@ -779,7 +779,7 @@ describe("the API's bots library (task 25.1)", () => {
       expect(await found('new name')).toBe(0)
       expect(await found('new words')).toBe(0)
       expect(await found('old words')).toBe(1)
-      expect((await call(null, 'GET', '/bots-library/landing')).text).not.toContain('A new name')
+      expect((await call(null, 'GET', '/bots-library/landing/uk')).text).not.toContain('A new name')
       expect((await profileOf(ANN, bot)).snapshot.differences).toEqual([
         'name',
         'tags',

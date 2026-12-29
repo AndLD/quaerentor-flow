@@ -33,7 +33,10 @@ jest.mock('../../src/lib/site/search', () => ({ readSearchSettings: () => Promis
 jest.mock('../../src/lib/site/support-link', () => ({ readSupportUrl: () => Promise.resolve(mockSupportUrl) }))
 jest.mock('../../src/lib/analytics/umami', () => ({ readUmami: () => Promise.resolve(mockUmami) }))
 // The messages of the request are the shipped ones until an admin sets a text (task 14.10)
-jest.mock('next-intl/server', () => ({ getMessages: () => Promise.resolve(messages.uk) }))
+jest.mock('next-intl/server', () => ({
+  getMessages: () => Promise.resolve(messages.uk),
+  getLocale: () => Promise.resolve('en')
+}))
 jest.mock('next/headers', () => ({
   cookies: () =>
     Promise.resolve({ get: () => (mockConsentCookie === undefined ? undefined : { value: mockConsentCookie }) })

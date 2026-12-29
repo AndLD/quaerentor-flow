@@ -1,10 +1,11 @@
 'use client'
 
 import {
-  COMPUTER_PLAYER_BEFOREHAND,
+  INTRO_DEVICE,
   PLAYER_RATIO,
   PLAYER_SHAPE,
-  phonePlayerBeforehand,
+  playerOf,
+  type IntroDevice,
   type PlayerShape,
   type VideoShape
 } from '@quaerentor/contracts'
@@ -12,16 +13,18 @@ import { useTranslations } from 'next-intl'
 import { type CSSProperties, type JSX } from 'react'
 import { Button } from '@/components/ui/button'
 
-/** The choice for one kind of screen: what an admin chose, or none for the one chosen beforehand. */
-export interface PlayerChoice {
-  readonly computer: PlayerShape | null
-  readonly phone: PlayerShape | null
+/** The choice for each kind of screen: what an admin chose, or none for the one chosen beforehand. */
+export type PlayerChoice = Readonly<Record<IntroDevice, PlayerShape | null>>
+
+/** The video that a device shows, as far as its player needs: the shape of the file, which the choice beforehand for a phone is worked out from, and the address of the poster that the preview shows. */
+export interface PlayerVideo {
+  readonly shape: VideoShape | null
+  readonly poster: string
 }
 
 const SHAPES: readonly PlayerShape[] = [PLAYER_SHAPE.Wide, PLAYER_SHAPE.Tall, PLAYER_SHAPE.Square]
 
-const SCREEN = { Computer: 'computer', Phone: 'phone' } as const
-type Screen = (typeof SCREEN)[keyof typeof SCREEN]
+const SCREENS: readonly IntroDevice[] = [INTRO_DEVICE.Computer, INTRO_DEVICE.Phone]
 
 /**
  * The poster in a player of the shape that is chosen (I-230), whole on its black as it is on the landing page, so that the admin sees the black sides
@@ -43,42 +46,36 @@ function PlayerPreview({ poster, shape, label }: { poster: string; shape: Player
 }
 
 /**
- * The shape of the player of one video (I-230), on a computer and a tablet and on a phone apart: horizontal, vertical or square. The one that an admin
- * did not choose is the one chosen beforehand, which is marked and which a button goes back to; the poster is shown in the player that is chosen.
+ * The shape of the player of one language on a computer and a tablet and on a phone apart (I-230, I-235): horizontal, vertical or square. The one that an
+ * admin did not choose is the one chosen beforehand from the video of that place, which is marked and which a button goes back to; the poster of that
+ * video is shown in the player that is chosen.
  */
 export function IntroVideoPlayers({
   idPrefix,
-  shape,
-  poster,
+  videos,
   choice,
   disabled,
   onChange
 }: {
   idPrefix: string
-  /** The shape of the video's file, which the choice beforehand for a phone is worked out from. */
-  shape: VideoShape | null
-  /** The address of the poster that the previews show. */
-  poster: string
+  /** The video that each device shows. */
+  videos: Readonly<Record<IntroDevice, PlayerVideo>>
   choice: PlayerChoice
   disabled: boolean
   onChange: (next: PlayerChoice) => void
 }): JSX.Element {
   const t = useTranslations('AdminWebsite.videos.players')
-  const beforehand: Record<Screen, PlayerShape> = {
-    [SCREEN.Computer]: COMPUTER_PLAYER_BEFOREHAND,
-    [SCREEN.Phone]: phonePlayerBeforehand(shape)
-  }
-  const screens: readonly Screen[] = [SCREEN.Computer, SCREEN.Phone]
   return (
     <fieldset className="grid min-w-0 gap-3" data-testid="intro-video-players">
       <legend className="text-sm font-medium">{t('title')}</legend>
       <p className="text-sm text-muted-foreground">{t('lead')}</p>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-        {screens.map((screen) => {
-          const chosen = screen === SCREEN.Computer ? choice.computer : choice.phone
-          const effective = chosen ?? beforehand[screen]
+        {SCREENS.map((screen) => {
+          const chosen = choice[screen]
+          const beforehand = playerOf(screen, null, videos[screen].shape)
+          const effective = chosen ?? beforehand
           const set = (next: PlayerShape | null): void => {
-            onChange(screen === SCREEN.Computer ? { ...choice, computer: next } : { ...choice, phone: next })
+            onChange({ ...choice, [screen]: next })
           }
           return (
             <fieldset key={screen} data-testid={`player-${screen}`} className="grid min-w-0 content-start gap-2">
@@ -97,13 +94,13 @@ export function IntroVideoPlayers({
                   />
                   <span>
                     {t(`shape.${each}`)}
-                    {beforehand[screen] === each && <span className="text-muted-foreground"> {t('beforehand')}</span>}
+                    {beforehand === each && <span className="text-muted-foreground"> {t('beforehand')}</span>}
                   </span>
                 </label>
               ))}
               <div className="flex flex-wrap items-center gap-3">
                 <PlayerPreview
-                  poster={poster}
+                  poster={videos[screen].poster}
                   shape={effective}
                   label={t('preview', { shape: t(`shape.${effective}`) })}
                 />

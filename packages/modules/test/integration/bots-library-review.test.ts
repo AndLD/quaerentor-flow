@@ -14,6 +14,7 @@ import {
 } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND } from '@quaerentor/kernel'
 import { auditedOf, requiredOf } from '../../src/access/index.js'
+import type { LandingLists } from '../../src/bots-library/application/landing-lists.js'
 import { LibraryAdminController } from '../../src/bots-library/interfaces/library-admin.controller.js'
 import { BotImages } from '../../src/bot-images/application/bot-images.js'
 import type { AdminRead } from '../../src/bots-library/application/library-admin-store.js'
@@ -859,7 +860,7 @@ describe('the review before a bot is in the bots library (task 25.10)', () => {
     const route = (name: keyof LibraryAdminController): object => Reflect.get(LibraryAdminController.prototype, name)
     let controller: LibraryAdminController
     beforeEach(() => {
-      controller = new LibraryAdminController(admin, review)
+      controller = new LibraryAdminController(admin, review, {} as unknown as LandingLists)
     })
 
     it('name the permission of each route, and log each act with what is set after it', async () => {

@@ -1,5 +1,7 @@
 import { CONTENT_KEY } from '@quaerentor/contracts'
+import { getLocale } from 'next-intl/server'
 import type { JSX, ReactNode } from 'react'
+import { type Locale, localeOf } from '@/i18n/locales'
 import { readLandingBots } from '@/lib/bots-library/read-landing-bots'
 import { SiteShell } from '@/components/shell/site-shell'
 import { readSession } from '@/lib/session/read-session'
@@ -22,21 +24,22 @@ async function isSignedIn(): Promise<boolean> {
  * Whether the landing page has its examples section for this visitor: the marked bots count only while the bots library is visible to them, so
  * they are not asked for while it is not. The words are asked for at once, beside the access, so that the layout waits for one round of answers.
  */
-async function examplesShown(library: Promise<unknown>): Promise<boolean> {
+async function examplesShown(library: Promise<unknown>, locale: Locale): Promise<boolean> {
   const words = readLandingWords()
-  const bots = (await library) === null ? [] : await readLandingBots()
+  const bots = (await library) === null ? [] : await readLandingBots(locale)
   return hasExamples(bots.length, (await words).samplesHidden)
 }
 
 export default async function SiteLayout({ children }: { children: ReactNode }): Promise<JSX.Element> {
   const library = readContentAccessOf(CONTENT_KEY.BotsLibrary)
+  const locale = localeOf(await getLocale())
   const [supportUrl, botsLibrary, socialProject, signedIn, signUp, examples] = await Promise.all([
     readSupportUrl(),
     library,
     readContentAccessOf(CONTENT_KEY.SocialProject),
     isSignedIn(),
     readSignUpStatus(),
-    examplesShown(library)
+    examplesShown(library, locale)
   ])
   return (
     <SiteShell

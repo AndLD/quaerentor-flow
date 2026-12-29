@@ -22,6 +22,8 @@ model BotProfile {
   blockedAt     DateTime?      @map("blocked_at") @db.Timestamptz(3)
   blockedReason String?        @map("blocked_reason")
   promotedOrder Int?           @map("promoted_order")
+  /// Read by no code since 0.2.13 (I-234): the lists of the landing page, `bot_landing_bots`, hold the places, and the migration copied this column into them. It stays one release, so that going back to 0.2.12 finds
+  /// the places that stood when 0.2.13 came (expand, then contract: record 0003), and a later release drops it
   landingOrder  Int?           @map("landing_order")
   /// When the author was last told that an admin promoted the bot, and that one chose it for the landing page (I-200): a mark set again within a day of it tells no one
   promotedToldAt DateTime?     @map("promoted_told_at") @db.Timestamptz(3)
@@ -52,6 +54,8 @@ model BotProfile {
   createdAt     DateTime       @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime       @map("updated_at") @db.Timestamptz(3)
   snapshots     BotSnapshot[]
+  /// The lists of the landing page that hold the bot, one for each language (I-234)
+  landing       BotLandingBot[]
 
   @@index([published, publishedAt])
   @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "bot_profiles_description_trgm_idx")
@@ -60,6 +64,41 @@ model BotProfile {
   @@index([review])
   @@index([reviewRuleId])
   @@map("bot_profiles")
+}
+
+/// The list of the landing page of one language of the website (I-234): the bots in the order that visitors see. `version` counts its saves, so that an admin who
+/// saved from a list that another admin changed since is told and not silently overwritten. A language with no row holds no bot, at version 0.
+model BotLandingList {
+  language  String          @id
+  version   Int             @default(0)
+  updatedAt DateTime        @map("updated_at") @db.Timestamptz(3)
+  bots      BotLandingBot[]
+
+  @@map("bot_landing_lists")
+}
+
+/// A bot in a list of the landing page, at a position (from 1). A bot that stops being public keeps its place; one that is deleted leaves with its profile.
+model BotLandingBot {
+  language String
+  list     BotLandingList @relation(fields: [language], references: [language], onDelete: Cascade)
+  botId    String         @map("bot_id") @db.Uuid
+  profile  BotProfile     @relation(fields: [botId], references: [botId], onDelete: Cascade)
+  position Int
+
+  @@id([language, botId])
+  @@index([language, position])
+  @@index([botId])
+  @@map("bot_landing_bots")
+}
+
+/// The two numbers of the landing page, the same for every language (I-234): one row, made by the first save; with none the defaults hold (6 shown, 0 in reserve).
+model BotLandingSettings {
+  id        Int      @id @default(1)
+  shown     Int      @default(6)
+  reserve   Int      @default(0)
+  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+
+  @@map("bot_landing_settings")
 }
 
 /// The review before a bot is in the library, for the users without a paid plan and for those with one (task 25.10): one row, made by the first save.

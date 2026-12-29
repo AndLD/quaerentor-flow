@@ -6,7 +6,14 @@ import { messages } from '../../src/i18n/messages'
 import { socialProjectTranslator } from '../../src/lib/site/social-project-texts'
 
 let mockLocale: 'en' | 'uk' = 'en'
-let mockWords: SiteWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] }
+let mockWords: SiteWords = {
+  texts: {},
+  questions: null,
+  testimonials: null,
+  samplesHidden: [],
+  introVideos: [],
+  introPlaces: []
+}
 
 jest.mock('next-intl/server', () => ({
   getLocale: () => Promise.resolve(mockLocale),
@@ -16,7 +23,7 @@ jest.mock('../../src/lib/site/site-words', () => ({ readSocialProjectWords: () =
 
 beforeEach(() => {
   mockLocale = 'en'
-  mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [] }
+  mockWords = { texts: {}, questions: null, testimonials: null, samplesHidden: [], introVideos: [], introPlaces: [] }
 })
 
 describe('the translator of the social project’s page (task 14.10)', () => {
@@ -32,7 +39,8 @@ describe('the translator of the social project’s page (task 14.10)', () => {
       questions: null,
       testimonials: null,
       samplesHidden: [],
-      introVideos: []
+      introVideos: [],
+      introPlaces: []
     }
 
     expect((await socialProjectTranslator())('lead')).toBe('A lead of mine')

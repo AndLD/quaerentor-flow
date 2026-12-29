@@ -18,6 +18,7 @@ import { CLOCK, DATABASE, LOGGER, NOTIFIER } from '../nest/index.js'
 import { USER_TAG_READER, type UserTagReader, UserTagsModule } from '../user-tags/index.js'
 import { BOT_COPIER, BotCopier } from './application/bot-copier.js'
 import { BOTS_LIBRARY, BotsLibrary } from './application/bots-library.js'
+import { LANDING_LISTS, LandingLists } from './application/landing-lists.js'
 import { LIBRARY_ADMIN, LibraryAdmin } from './application/library-admin.js'
 import { LIBRARY_COUNTS } from './application/library-counts.js'
 import { LIBRARY_LIKES, LibraryLikes } from './application/library-likes.js'
@@ -25,6 +26,7 @@ import { LIBRARY_LIST, LibraryList } from './application/library-list.js'
 import { LIBRARY_RUNS } from './application/library-runs.js'
 import { PICTURE_READERS, PictureReaders } from './application/picture-readers.js'
 import { REVIEW_RULES, ReviewRules } from './application/review-rules.js'
+import { PrismaLandingListsStore } from './infrastructure/prisma-landing-lists-store.js'
 import { PrismaReviewSettingsStore } from './infrastructure/prisma-review-settings-store.js'
 import { PrismaCopyStore } from './infrastructure/prisma-copy-store.js'
 import { PrismaBotsLibraryStore } from './infrastructure/prisma-bots-library-store.js'
@@ -130,6 +132,12 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
       inject: [DATABASE, LIBRARY_COUNTS, NOTIFIER, CLOCK, BOTS_LIBRARY, BOT_IMAGES, LOGGER]
     },
     {
+      provide: LANDING_LISTS,
+      useFactory: (database: Database, admin: LibraryAdmin, clock: Clock, log: Logger) =>
+        new LandingLists(new PrismaLandingListsStore(database), admin, clock, log),
+      inject: [DATABASE, LIBRARY_ADMIN, CLOCK, LOGGER]
+    },
+    {
       provide: LIBRARY_LIST,
       useFactory: (database: Database, counts: PrismaLibraryCounts) =>
         new LibraryList(new PrismaLibraryListStore(database), counts),
@@ -139,6 +147,7 @@ import { LibraryAdminController } from './interfaces/library-admin.controller.js
   exports: [
     BOT_COPIER,
     BOTS_LIBRARY,
+    LANDING_LISTS,
     LIBRARY_ADMIN,
     LIBRARY_COUNTS,
     LIBRARY_LIKES,
