@@ -327,7 +327,7 @@
     "botsLibrary": "Bibliothèque de bots",
     "botsLibraryPage": {
       "title": "Bibliothèque de bots",
-      "lead": "L’étagère publique des bots, pas la bibliothèque de sources : les bots que les utilisateurs ont publiés, avec leurs propriétaires (que le public ne voit jamais), leurs likes et leurs copies. Bloquez un bot, recommandez-le, choisissez-le pour la page d’accueil. Le droit de publier d’un utilisateur est sur la page de l’utilisateur."
+      "lead": "L’étagère publique des bots, pas la bibliothèque de sources : les bots que les utilisateurs ont publiés, avec leurs propriétaires (que le public ne voit jamais), leurs likes et leurs copies. Bloquez un bot, recommandez-le, choisissez-le pour la page d’accueil. Le droit de publier d’un utilisateur est sur la page de l’utilisateur."
     },
     "library": "Bibliothèque de sources",
     "libraryPage": {
@@ -423,7 +423,7 @@
     "notPromoted": "Non mis en avant",
     "promotedAt": "Mis en avant, rang {place}",
     "notOnLanding": "Pas sur la page d’accueil",
-    "onLanding": "Sur la page d’accueil : {languages}",
+    "onLanding": "Sur la page d’accueil : {languages}",
     "block": "Bloquer ce bot",
     "confirmBlock": "Bloquer {name} ? Il quitte aussitôt la bibliothèque, ses exécutions continuent, et son propriétaire est informé du motif.",
     "reasonLabel": "Motif",
@@ -509,12 +509,12 @@
     },
     "landingLists": {
       "title": "Les bots de la page d’accueil, par langue",
-      "lead": "Chaque langue du site a sa propre liste enregistrée de bots, dans l’ordre que voient les visiteurs. Les deux vues ci-dessous montrent les mêmes listes : ce que vous changez dans l’une est changé dans l’autre. Les places parmi les bots recommandés de la bibliothèque sont une autre chose et restent comme elles sont.",
+      "lead": "Chaque langue du site a sa propre liste enregistrée de bots, dans l’ordre que voient les visiteurs. Les deux vues ci-dessous montrent les mêmes listes : ce que vous changez dans l’une est changé dans l’autre. Les places parmi les bots recommandés de la bibliothèque sont une autre chose et restent comme elles sont.",
       "saving": "Enregistrement…",
       "numbers": {
         "title": "Nombres de la page d’accueil",
         "shown": "Bots vus par les visiteurs",
-        "shownHint": "Combien de bots les visiteurs voient, de {min} à {max} ; le même pour toutes les langues. Les exemples suivent.",
+        "shownHint": "Combien de bots les visiteurs voient, de {min} à {max} ; le même pour toutes les langues. Les exemples suivent.",
         "reserve": "Places en réserve",
         "reserveHint": "Combien de bots de plus une liste garde, pour que le suivant s’affiche tout seul quand un bot avant lui part ou cesse d’être public, de 0 à {max}.",
         "invalid": "Un nombre entier de {min} à {max}.",
@@ -526,10 +526,10 @@
         "language": "Par langue",
         "bot": "Par bot"
       },
-      "changedMeanwhile": "Un autre admin a changé une liste après que cette page l’a lue. Les listes sont montrées telles qu’elles sont maintenant : refaites votre changement.",
+      "changedMeanwhile": "Un autre admin a changé une liste après que cette page l’a lue. Les listes sont montrées telles qu’elles sont maintenant : refaites votre changement.",
       "language": "Langue du site",
-      "byLanguageLead": "La liste de la langue « {language} » est dans l’ordre que voient ses visiteurs. Faites glisser un bot par sa poignée, ou utilisez les boutons ; un nouvel ordre est enregistré tout de suite et ne change que cette langue.",
-      "empty": "Aucun bot dans la liste de la langue « {language} » : ses visiteurs ne voient que les exemples.",
+      "byLanguageLead": "La liste de la langue « {language} » est dans l’ordre que voient ses visiteurs. Faites glisser un bot par sa poignée, ou utilisez les boutons ; un nouvel ordre est enregistré tout de suite et ne change que cette langue.",
+      "empty": "Aucun bot dans la liste de la langue « {language} » : ses visiteurs ne voient que les exemples.",
       "list": "Bots de la liste",
       "drag": "Faire glisser {name} pour le déplacer",
       "up": "Monter {name}",
@@ -542,7 +542,7 @@
         "not-public": "Pas public pour l’instant"
       },
       "count": "{count} places prises sur {capacity}",
-      "full": "La liste est pleine : retirez un bot avant d’en ajouter un autre.",
+      "full": "La liste est pleine : retirez un bot avant d’en ajouter un autre.",
       "add": {
         "title": "Ajouter un bot",
         "searchLabel": "Chercher parmi les bots publics par nom, e-mail du propriétaire ou identifiant",
@@ -554,15 +554,15 @@
       },
       "copy": {
         "label": "Utiliser cet ordre pour toutes les langues",
-        "question": "Donner l’ordre de la liste de la langue « {language} » à toutes les autres listes ? Un bot que deux listes ont en commun vient en premier, dans cet ordre ; un bot que seule l’autre liste contient les suit dans l’ordre qu’il avait. Aucun bot n’est ajouté ni retiré.",
+        "question": "Donner l’ordre de la liste de la langue « {language} » à toutes les autres listes ? Un bot que deux listes ont en commun vient en premier, dans cet ordre ; un bot que seule l’autre liste contient les suit dans l’ordre qu’il avait. Aucun bot n’est ajouté ni retiré.",
         "confirm": "Utiliser cet ordre maintenant"
       },
-      "byBotLead": "Les bots publics, cherchés et triés comme la liste ci-dessous. Une case cochée met le bot à la fin de la liste de cette langue ; décochée, elle le retire et ceux qui sont dessous remontent. Rien ici ne change un ordre.",
+      "byBotLead": "Les bots publics, cherchés et triés comme la liste ci-dessous. Une case cochée met le bot à la fin de la liste de cette langue ; décochée, elle le retire et ceux qui sont dessous remontent. Rien ici ne change un ordre.",
       "sortLabel": "Ordre",
       "botsList": "Bots publics",
       "boxesOf": "Listes de {name}",
-      "position": "{place, selectordinal, one {#er} other {#e}}",
-      "listFull": "La liste de la langue « {language} » est pleine : retirez-en d’abord un bot."
+      "position": "n° {place}",
+      "listFull": "La liste de la langue « {language} » est pleine : retirez-en d’abord un bot."
     }
   },
   "AdminDeletions": {
@@ -1268,7 +1268,7 @@
     "readerNoServiceBot": "Le service n’a pas encore de bot Telegram, un lien ne mènerait donc nulle part.",
     "landingListStale": "Un autre admin a enregistré cette liste après que cette page l’a lue. Les listes ont été relues.",
     "landingListFull": "La liste contient autant de bots que les deux nombres le disent. Retirez-en un avant d’en ajouter un autre.",
-    "landingBotNotPublic": "Ce bot n’est pas public pour l’instant : on ne peut pas l’ajouter à une liste."
+    "landingBotNotPublic": "Ce bot n’est pas public pour l’instant : on ne peut pas l’ajouter à une liste."
   },
   "SignIn": {
     "title": "Se connecter",
