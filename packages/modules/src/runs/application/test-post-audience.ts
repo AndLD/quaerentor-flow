@@ -1,5 +1,5 @@
 import { type BotConfiguration } from '@quaerentor/contracts'
-import { NO_READERS, RUN_TRIGGER, type ReaderFeed } from '@quaerentor/kernel'
+import { RUN_TRIGGER, type ReaderFeed } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
 import { createChatRepository } from '../../service-bot/index.js'
 import { readersGetPost } from './run-destinations.js'
@@ -14,8 +14,8 @@ export const TEST_POST_AUDIENCE = Symbol('TestPostAudience')
  */
 export class TestPostAudience {
   constructor(
-    private readonly feed: ReaderFeed = NO_READERS,
-    private readonly chatOf: (userId: string) => Promise<string | null> = () => Promise.resolve(null)
+    private readonly feed: ReaderFeed,
+    private readonly chatOf: (userId: string) => Promise<string | null>
   ) {}
 
   async readersOf(

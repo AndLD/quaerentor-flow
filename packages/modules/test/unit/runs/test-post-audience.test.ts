@@ -1,5 +1,7 @@
 import { DIGEST_CHANNEL, NETWORK } from '@quaerentor/contracts'
 import type { Database } from '../../../src/database/index.js'
+import { runAnswerOf } from '../../../src/runs/index.js'
+import type { StoredRun } from '../../../src/runs/index.js'
 import { ChannelTestReadersController } from '../../../src/runs/interfaces/runs.controller.js'
 import { createTestPostAudience, TestPostAudience } from '../../../src/runs/application/test-post-audience.js'
 import type { Bots } from '../../../src/bots/index.js'
@@ -35,8 +37,9 @@ describe('how many readers a test post of the digest reaches (I-238)', () => {
     expect(await audience.readersOf(bot('live'), 'owner', 'digest')).toBe(0)
     expect(await audience.readersOf(bot('off'), 'owner', 'digest')).toBe(0)
     expect(await audience.readersOf(bot('test'), 'owner', 'other')).toBe(0)
-    expect(await new TestPostAudience(feed([])).readersOf(bot('test'), 'owner', 'digest')).toBe(0)
-    expect(await new TestPostAudience().readersOf(bot('test'), 'owner', 'digest')).toBe(0)
+    expect(
+      await new TestPostAudience(feed([]), () => Promise.resolve(null)).readersOf(bot('test'), 'owner', 'digest')
+    ).toBe(0)
   })
 
   it('reads the owner’s own chat from the store', async () => {
@@ -68,6 +71,64 @@ describe('how many readers a test post of the digest reaches (I-238)', () => {
       new ChannelTestReadersController(missing, audience).readers(owner, 'bot', 'digest')
     ).rejects.toMatchObject({
       status: 404
+    })
+  })
+})
+
+describe('a run as the API answers it (the optional parts, I-238)', () => {
+  const base = {
+    id: 'run',
+    botId: 'bot',
+    userId: 'owner',
+    runnerGroup: 'g',
+    trigger: 'manual',
+    state: 'published',
+    botVersion: -3,
+    stages: {},
+    createdAt: new Date(0),
+    updatedAt: new Date(1000)
+  } as unknown as StoredRun
+  const at = new Date('2026-12-29T10:00:00Z')
+
+  it('carries what the run has and nothing it has not', () => {
+    const plain = runAnswerOf({ ...base, botVersion: 3 })
+    expect(plain).not.toHaveProperty('byAdmin')
+    expect(plain).not.toHaveProperty('draft')
+    expect(plain).not.toHaveProperty('review')
+
+    const full = runAnswerOf({
+      ...base,
+      byAdmin: true,
+      wider: true,
+      delivered: true,
+      skipReason: 'limit',
+      timeWindow: { from: at, to: at },
+      review: {
+        state: 'published',
+        waitHours: 24,
+        atEnd: 'drop',
+        freeItems: false,
+        itemsFreed: false,
+        edited: true,
+        expiresAt: at,
+        remindedAt: at,
+        decidedAt: at,
+        decidedBy: 'someone'
+      }
+    } as unknown as StoredRun)
+    expect(full).toMatchObject({
+      byAdmin: true,
+      wider: true,
+      delivered: true,
+      draft: true,
+      skipReason: 'limit',
+      timeWindow: { from: at.toISOString(), to: at.toISOString() },
+      review: { byWait: false, decidedBy: 'someone', expiresAt: at.toISOString() }
+    })
+    expect(
+      runAnswerOf({ ...base, review: { state: 'published', waitHours: 1 } } as unknown as StoredRun).review
+    ).toMatchObject({
+      byWait: true
     })
   })
 })
