@@ -362,6 +362,16 @@ describe('the bots of the landing page by language', () => {
       expect((await read('en')).ids).toEqual([english])
     })
 
+    it('stays out of any list of its own when its language is none that the website has', async () => {
+      const odd = await publish('Odd')
+      await database.botSnapshot.updateMany({ where: { botId: odd }, data: { language: 'xx' } })
+
+      await save('pl', [odd])
+
+      expect((await read('pl')).ids).toEqual([odd])
+      expect((await read('uk')).ids).toEqual([])
+    })
+
     it('stays out of its own language’s list when that list is full', async () => {
       await numbers(1, 0)
       const [taken, english] = [

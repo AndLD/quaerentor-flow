@@ -2,9 +2,9 @@
 
 import {
   ADMIN_BOTS_LIBRARY_SHOW,
-  ADMIN_BOTS_LIBRARY_SORT,
   type AdminBotsLibraryList,
   type AdminBotsLibrarySearch,
+  type AdminBotsLibrarySort,
   adminBotsLibrarySearchSchema
 } from '@quaerentor/contracts'
 import { useState } from 'react'
@@ -15,8 +15,8 @@ import { type ApiForm, useApiForm } from '@/lib/forms/use-api-form'
 export interface PublicBots {
   readonly list: AdminBotsLibraryList | null
   readonly form: ApiForm
-  /** Reads the first page, or another page of the same search, in an order. */
-  readonly search: (text: string, sort: AdminBotsLibrarySearch['sort'], page?: number) => Promise<void>
+  /** Reads the first page of a search, in an order. */
+  readonly search: (text: string, sort: AdminBotsLibrarySort) => Promise<void>
   readonly turn: (page: number) => Promise<void>
 }
 
@@ -36,12 +36,12 @@ export function usePublicBots(): PublicBots {
   return {
     list,
     form,
-    search: (text, sort = ADMIN_BOTS_LIBRARY_SORT.Published, page = 1) =>
+    search: (text, sort) =>
       form.run({
         ...(text.trim() !== '' && { search: text.trim() }),
         show: ADMIN_BOTS_LIBRARY_SHOW.Public,
         sort,
-        page
+        page: 1
       }),
     turn: (page) => form.run({ ...asked, page })
   }

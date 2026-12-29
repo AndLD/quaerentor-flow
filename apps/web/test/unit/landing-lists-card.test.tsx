@@ -50,6 +50,19 @@ const names = (): string[] =>
     .getAllByTestId('landing-bot')
     .map((row) => row.querySelector('[data-selectable]')?.textContent ?? '')
 
+// jsdom has no pointer events: the page reads the kind of the pointer and where it is, so a test makes them as the mouse's, with these two added
+class TestPointerEvent extends MouseEvent {
+  readonly pointerType: string
+  readonly pointerId: number
+  constructor(type: string, init: MouseEventInit & { pointerType?: string; pointerId?: number } = {}) {
+    super(type, init)
+    this.pointerType = init.pointerType ?? ''
+    this.pointerId = init.pointerId ?? 0
+  }
+}
+Object.defineProperty(window, 'PointerEvent', { value: TestPointerEvent, configurable: true })
+const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 50))
+
 beforeEach(() => {
   mockRefresh.mockReset()
   mockRefresh.mockResolvedValue(true)
@@ -109,6 +122,27 @@ describe('the lists by language', () => {
     expect(mockRefresh).toHaveBeenCalledTimes(1)
   })
 
+  it('moves a bot down by its button', async () => {
+    const asked = stubApi({
+      'PUT /api/admin/bots-library/landing/uk': () =>
+        json(state({ uk: [entry(B, 'Second'), entry(A, 'First')] }, { shown: 6, reserve: 0 }, 4))
+    })
+    renderIn(
+      'en',
+      <LandingListsCard
+        first={state({ uk: [entry(A, 'First'), entry(B, 'Second')] }, { shown: 6, reserve: 0 })}
+        canManage
+      />
+    )
+
+    press('Move First down')
+
+    await waitFor(() => {
+      expect(names()).toEqual(['Second', 'First'])
+    })
+    expect(asked[0]?.body).toEqual({ version: 3, bots: [B, A] })
+  })
+
   it('takes a bot out, and says where the list stands afterwards', async () => {
     const asked = stubApi({
       'PUT /api/admin/bots-library/landing/uk': () =>
@@ -166,6 +200,7 @@ describe('the lists by language', () => {
       break
     }
     // A press that does not move, or that is cancelled, saves nothing
+    await settle()
     const count = asked.length
     const handle = screen.getByRole('button', { name: 'Drag Second to move it' })
     fireEvent.pointerDown(handle, { pointerType: 'touch', pointerId: 2, clientY: 10 })
@@ -173,6 +208,11 @@ describe('the lists by language', () => {
     fireEvent.pointerDown(handle, { pointerType: 'touch', pointerId: 3, clientY: 10 })
     fireEvent.pointerMove(handle, { pointerType: 'touch', pointerId: 3, clientY: 120 })
     fireEvent.pointerCancel(handle, { pointerType: 'touch', pointerId: 3 })
+    // A press of the right button, and a move or a lift with nothing pressed, begin and end nothing
+    fireEvent.pointerDown(handle, { pointerType: 'mouse', pointerId: 4, button: 2, clientY: 10 })
+    fireEvent.pointerUp(handle, { pointerType: 'mouse', pointerId: 4, clientY: 120 })
+    fireEvent.pointerMove(handle, { pointerType: 'mouse', pointerId: 4, clientY: 120 })
+    await settle()
     expect(asked).toHaveLength(count)
     jest.restoreAllMocks()
   })
@@ -244,6 +284,36 @@ describe('the lists by language', () => {
       expect(asked).toHaveLength(3)
     })
     expect(asked[2]?.body).toEqual({ version: 9, bots: [] })
+  })
+
+  it('shows the refusal itself when the lists cannot be read again after a stale save', async () => {
+    stubApi({
+      'PUT /api/admin/bots-library/landing/uk': () => refusal('landing_list_stale', 409),
+      'GET /api/admin/bots-library/landing': () => refusal('internal', 500)
+    })
+    renderIn('en', <LandingListsCard first={state({ uk: [entry(A, 'First'), entry(B, 'Second')] })} canManage />)
+
+    press('Move Second up')
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByTestId('landing-changed')).not.toBeInTheDocument()
+  })
+
+  it('reads a language that the lists lack as an empty list at version 0', async () => {
+    const asked = stubApi({
+      'POST /api/admin/bots-library/search': () => json(found(adminBot(C, 'Third'))),
+      'PUT /api/admin/bots-library/landing/uk': () => json(state({ uk: [entry(C, 'Third')] }, undefined, 1))
+    })
+    renderIn('en', <LandingListsCard first={{ settings: { shown: 6, reserve: 0 }, lists: [] }} canManage />)
+
+    expect(screen.getByTestId('landing-empty')).toBeInTheDocument()
+    press('Find')
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Third' }))
+
+    await waitFor(() => {
+      expect(names()).toEqual(['Third'])
+    })
+    expect(asked[1]?.body).toEqual({ version: 0, bots: [C] })
   })
 
   it('shows what the API refused when a bot cannot be added', async () => {

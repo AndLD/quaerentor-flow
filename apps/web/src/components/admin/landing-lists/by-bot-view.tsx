@@ -83,7 +83,7 @@ export function ByBotView({ lists }: { lists: LandingLists }): JSX.Element {
   const found = usePublicBots()
   const [text, setText] = useState('')
   const [sort, setSort] = useState<AdminBotsLibrarySort>(ADMIN_BOTS_LIBRARY_SORT.Published)
-  const { search } = found
+  const { search, list: result } = found
   useEffect(() => {
     void search('', ADMIN_BOTS_LIBRARY_SORT.Published)
     // Once, on opening: the next reads are the admin's own searches
@@ -139,23 +139,23 @@ export function ByBotView({ lists }: { lists: LandingLists }): JSX.Element {
           ))}
         </ul>
       )}
-      {found.list !== null && found.list.pages > 1 && (
+      {result !== null && result.pages > 1 && (
         <nav aria-label={library('pages')} className="flex flex-wrap items-center gap-3">
           <Button
             variant="outline"
-            disabled={found.form.pending || found.list.page <= 1}
+            disabled={found.form.pending || result.page <= 1}
             onClick={() => {
-              void found.turn((found.list?.page ?? 1) - 1)
+              void found.turn(result.page - 1)
             }}
           >
             {library('previous')}
           </Button>
-          <span className="text-sm">{library('pageOf', { page: found.list.page, pages: found.list.pages })}</span>
+          <span className="text-sm">{library('pageOf', { page: result.page, pages: result.pages })}</span>
           <Button
             variant="outline"
-            disabled={found.form.pending || found.list.page >= found.list.pages}
+            disabled={found.form.pending || result.page >= result.pages}
             onClick={() => {
-              void found.turn((found.list?.page ?? 1) + 1)
+              void found.turn(result.page + 1)
             }}
           >
             {library('next')}

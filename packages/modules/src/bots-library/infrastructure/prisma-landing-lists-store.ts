@@ -93,15 +93,19 @@ class PrismaLandingWork implements LandingWork {
       orderBy: [{ language: 'asc' }, { position: 'asc' }],
       select: { language: true, botId: true }
     })
-    return new Map(
-      SITE_LANGUAGES.map((language) => [
-        language,
-        {
-          version: versions.find((row) => row.language === language)?.version ?? 0,
-          botIds: entries.filter((entry) => entry.language === language).map(({ botId }) => botId)
-        }
-      ])
-    )
+    const listOf = (language: SiteLanguage): { version: number; botIds: string[] } => ({
+      version: versions.find((row) => row.language === language)?.version ?? 0,
+      botIds: entries.filter((entry) => entry.language === language).map(({ botId }) => botId)
+    })
+    // Written out, so that the type says that every language of the website has its list
+    return {
+      uk: listOf('uk'),
+      en: listOf('en'),
+      ru: listOf('ru'),
+      fr: listOf('fr'),
+      de: listOf('de'),
+      pl: listOf('pl')
+    }
   }
 
   publicAmong(botIds: readonly string[]): Promise<ReadonlySet<string>> {

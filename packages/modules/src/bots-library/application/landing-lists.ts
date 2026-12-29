@@ -79,8 +79,8 @@ export class LandingLists {
         const lists = await work.lockAll()
         // The numbers are read once the lists are locked, so that a save never goes by numbers that are older than the lists it holds
         const settings = (await work.snapshot()).settings
-        const current = lists.get(language)
-        if (current === undefined || current.version !== version) return failed(LANDING_REFUSAL.Stale)
+        const current = lists[language]
+        if (current.version !== version) return failed(LANDING_REFUSAL.Stale)
         const held = new Set(current.botIds)
         const added = bots.filter((botId) => !held.has(botId))
         if (added.length > 0) {
@@ -115,12 +115,12 @@ export class LandingLists {
     const at = this.clock.now()
     return this.store.transaction(async (work): Promise<Result<LandingSaved, LandingRefusal>> => {
       const lists = await work.lockAll()
-      const source = lists.get(language)
-      if (source === undefined || source.version !== version) return failed(LANDING_REFUSAL.Stale)
+      const source = lists[language]
+      if (source.version !== version) return failed(LANDING_REFUSAL.Stale)
       const written: SiteLanguage[] = []
       for (const other of SITE_LANGUAGES) {
-        const list = lists.get(other)
-        if (other === language || list === undefined) continue
+        const list = lists[other]
+        if (other === language) continue
         const there = new Set(list.botIds)
         const ordered = [
           ...source.botIds.filter((botId) => there.has(botId)),
@@ -161,7 +161,7 @@ export class LandingLists {
     for (const botId of first) {
       const own = languages.get(botId)
       if (own === undefined || own === language) continue
-      const list = grown.get(own) ?? [...(lists.get(own)?.botIds ?? [])]
+      const list = grown.get(own) ?? [...lists[own].botIds]
       if (list.length >= landingCapacityOf(settings)) continue
       grown.set(own, [...list, botId])
     }

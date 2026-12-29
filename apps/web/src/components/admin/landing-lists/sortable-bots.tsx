@@ -92,7 +92,7 @@ export function SortableBots({
               {bot.name}
             </span>
             <span data-testid="landing-mark" className="text-sm text-muted-foreground">
-              {t(`mark.${marks[index] ?? 'shown'}`)}
+              {t(`mark.${marks[index] as LandingMark}`)}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">

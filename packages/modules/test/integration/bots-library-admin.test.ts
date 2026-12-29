@@ -598,6 +598,29 @@ describe('the bots library in the admin area, in the store', () => {
       expect((await controller.search({ search: 'news' })).bots).toHaveLength(1)
     })
 
+    it('answers 409 with the code of each refusal of a list, and 404 for a language that the site lacks (I-234)', async () => {
+      const [a, b, blocked] = [await publish(ANN, 'A'), await publish(ANN, 'B'), await publish(ANN, 'Blocked')]
+      await admin.block(blocked, 'Spam')
+      await controller.saveLandingSettings({ shown: 1, reserve: 0 })
+      await controller.saveLandingList('uk', { version: 0, bots: [a] }, jest.fn())
+      const note = jest.fn()
+      const code = async (call: Promise<unknown>): Promise<unknown> =>
+        call.then(
+          () => 'none',
+          (error: { getResponse: () => { code: string } }) => error.getResponse().code
+        )
+
+      expect(await code(controller.saveLandingList('uk', { version: 0, bots: [] }, note))).toBe('landing_list_stale')
+      expect(await code(controller.saveLandingList('uk', { version: 1, bots: [a, b] }, note))).toBe('landing_list_full')
+      expect(await code(controller.saveLandingList('en', { version: 0, bots: [blocked] }, note))).toBe(
+        'landing_bot_not_public'
+      )
+      expect(await code(controller.copyLandingOrder('uk', { version: 7 }, note))).toBe('landing_list_stale')
+      await expect(controller.saveLandingList('xx', { version: 0, bots: [] }, note)).rejects.toThrow(NotFoundException)
+      await expect(controller.copyLandingOrder('xx', { version: 0 }, note)).rejects.toThrow(NotFoundException)
+      expect(note).not.toHaveBeenCalled()
+    })
+
     it('answers 404 for an id that is none, a bot that is not there and a user who is not there', async () => {
       const note = jest.fn()
       expect(() => controller.block('not-an-id', { reason: 'x' }, note)).toThrow(NotFoundException)
