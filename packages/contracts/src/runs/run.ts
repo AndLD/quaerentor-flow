@@ -162,8 +162,27 @@ export const runPostSchema = z.object({
   blocks: z.array(postBlockSchema).max(MAX_REVIEW_BLOCKS).optional()
 })
 
+/** Why the post of a run went to none of the bot's readers (task 27.2): `no-permission` is the rule's, `other` is the digest's own reasons. */
+export const READERS_NOT_SENT = { NoPermission: 'no-permission', Other: 'other' } as const
+
+/**
+ * What came of a run's post for the bot's readers, as counts alone: no reader is named to whoever reads the run's page, a guest of the bot
+ * included (task 27.2).
+ */
+export const runReadersSchema = z.object({
+  /** The readers the post was taken for, when the sending began. */
+  total: z.number().int().nonnegative(),
+  /** The readers who have the whole post. */
+  reached: z.number().int().nonnegative(),
+  /** Why nothing goes to them now, where the sending is held back. */
+  held: z.enum(READERS_NOT_SENT).optional()
+})
+export type RunReaders = z.infer<typeof runReadersSchema>
+
 /** What a run went without, and why: its post has less in it than the bot names. No reason holds a secret. */
 export const runProblemsSchema = z.object({
+  /** The readers the post went to, and why not where it did not (task 27.2); none for a run that had no readers. */
+  readers: runReadersSchema.optional(),
   /** A test run of a bot with Tavily among its sources asked it nothing: no test run that searches the web was left for it (I-141). */
   webLeftOut: z.literal(true).optional(),
   /** How many links the option "Leave out media from Russia" kept out of the search; absent when it left none (I-94). */

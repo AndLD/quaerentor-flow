@@ -3587,3 +3587,166 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-233
 - **Executor:** session · **Worker:** `local_0e5fdbcf-5245-4ac2-912e-48050db49cd8` (f6-r49-i-233) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 49
+
+### 2026-12-28 05:10 — step 10h ended: partial
+- **Unit:** I-232
+- **Status:** done, #813 (c43b8ad5), merged at 03:12, 21 checks green, the trees equal: the policy of 2026-12-28 in six languages; an acceptance records only the page that changed; the API reads bodies up to 1 MB, since the six texts passed 100 KB
+
+### 2026-12-28 05:10 — step 10h ended: partial
+- **Unit:** I-233
+- **Status:** done, #814 (5b6fad82), merged at 04:19, 21 checks green (one end-to-end job on its rerun), the trees equal: the manager of a bot; migration `20270103140000`; an Opus review, its findings in scope fixed
+
+### 2026-12-28 05:10 — step 10h ended: done
+- **Unit:** 22.6
+- **Status:** done, #811 (8e8ee708), merged at 05:09, 21 checks green, the trees equal: a bot handed over, with no saved secret; migration `20270103130000`; a bot whose access rests is no longer listed as shared; phase 22 is closed
+
+### 2026-12-28 05:10 — decision D0: wave 49 done; wave 50 next: 10i
+- **Found by the orchestrator, comparing the policy with the merged code:** it does not tell of the note of who gave a channel, a token or a key to a bot (`bot_gifts`), nor all that a handover deletes. I-232's session completes the six texts in a follow-up; the version stays 2026-12-28, which no user has seen
+- **Gate:** 5-hour 3% (reset 09:30), week 18%: the cut fits. The row 49 took about 11% of the week
+
+### 2026-12-28 05:10 — step 10i started
+- **Unit:** 10i
+- **Executor:** session · **Worker:** `local_ebc5e547-4394-45c2-abd0-9695fe51cde0` (f6-r50-cut-0-2-11) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 50; it opens the release pull request once the follow-up of I-232 is on `develop`
+
+### 2026-12-28 07:08 — decision D3: `0.2.11` is merged and released, by the owner's word
+- **By the owner, on 2026-12-27:** "Continue flow 6: implement and cut of 0.2.11 without asking me"
+- **Before the merge:** the note read against the orchestrator's own list; #815 (74b383b5, 21 checks green, the trees equal) completed the policy with what a manager gave and with the handover; its new Ukrainian and English lines went to the owner at 06:05, with the time until 07:00 to hold the release, and no word came. Production: 3 users, 9 bots, 143 runs, 157 versions; no key of a data request, no legal version published by an admin, no preset; no run at work; the run of `0.1.1` of 07:00 published. The VM's log is kept (`news-bot-0.2.10.log`)
+- **The release:** #816, merged at 07:02 by a merge commit (532363f7), 21 checks green, the trees equal; the deployment (run 52228441500) green in all its jobs at 07:06; the tag `v0.2.11`
+
+### 2026-12-28 07:08 — decision D0: production is looked over on `0.2.11`, and it stays
+- **The service:** five containers healthy, the clone at the merge commit; the seven migrations took about a second in all; no bot, run or version lost; the versions have their authors (154 of 157, the rest the service's or an admin's) and the runs started by hand their starters; no warning in the logs of the API, the web and the runner
+- **`0.1.1`:** labelled `0.2.11`, started, its admin bot polls
+- **The website:** the policy of 2026-12-28 in the six languages, with the lines on the manager and the handover; the guide's page on sharing; the pages of the site in uk and en answer; the new routes refuse a visitor (401), and a body of 200 KB meets no limit of the proxy (401, not 413)
+- **The intro video:** the owner's vertical video, uploaded before, plays in a 9:16 player at 375 px (343 by 610, no overflow) and in the horizontal one at 1280 px
+- **Not checked:** what needs a signed-in person (the policy asked again, the Share window, a manager, a handover, the players chosen in the admin area); a square video; the first scheduled runs of the service; the texts read by a person in French, German, Polish and Russian
+
+### 2026-12-28 07:08 — step 10i ended: done
+- **Unit:** 10i
+- **Status:** done, `0.2.11` is on both servers; `main` goes back into `develop` by #817, by a merge commit
+
+### 2026-12-28 07:08 — decision D0: wave 50 done; no wave starts
+- The next row holds step 12, the owner's acceptance
+
+### 2026-12-28 07:08 — stop: `0.2.11` is released, as the owner asked
+- **Done in this run (rows 45 to 50):** 22.1 (#797), 22.2 (#798), 22.3 (#801), 22.4 (#804), 22.5 (#805), 22.6 (#811), I-227 (#796), I-228 (#795), I-229 (#794), I-230 (#800), I-231 (#807), I-232 (#813, #815), I-233 (#814), the test of #810, and `0.2.11` cut and released (#816, `v0.2.11`, #817)
+- **Decided alone:** D2, I-231 in this release; D3, the merge of the release, by the owner's word
+- **Waits for the owner:** step 12 (the acceptance: 21.17, 16.9); the look of I-224 in their own Chrome; point 4 of the review of I-218
+- **Usage:** this run began at 5-hour 21% and weekly 77% of account 2 (plan Pro), passed the reset of the week, and ended at 18% and 20%
+- **Next step:** the look at the first scheduled runs on `0.2.11` after 21:16 on 2026-12-28; then the owner's acceptance, and after it "Run flow 3"
+
+### 2026-12-28 18:59 — decision D2: `0.2.12` is added, the readers of a bot
+- **Asked by the owner:** a release `0.2.12` in this flow for people from outside who get the posts of an admin's bots from the service's Telegram bot, by a link and Start; settled with them in three rounds ([the phase's log](../phases/phase-27-readers-of-a-bot/log.md))
+- **The flow:** step 10j (27.1 to 27.6, 22 SP) and the cut 10k, before the acceptance, which now covers `0.2.0` to `0.2.12`; the map gets four rows. The owner will add smaller features and fixes, and says when it starts
+- **Beside it:** 18.8, one address of support, in `0.3.0` (flow 3, step 5)
+
+### 2026-12-28 20:41 — running
+- **Session:** `local_878d206a-7f00-4bcf-9c55-0e291eac5baf`, on account 2 · **Mode:** seamless · **Steps:** by waves, from row 51 to row 54, then stop for the acceptance (row 55)
+- **By the owner, on 2026-12-28:** "Continue flow 6, start and cut of 0.2.12 without asking me". It starts step 10j, and is their word that `0.2.12` is complete, which step 10k stops for
+- **Usage before:** 5-hour 13% (resets 2026-12-28T20:20:00Z) · weekly 22% (resets 2027-01-03T21:00:00Z), of account 2, plan Pro
+
+### 2026-12-28 20:41 — decision D0: wave 51 started: 27.1
+- **Units:** 27.1 (5 SP), alone: the five others build on its store
+- **Gate:** GO, it fits (5-hour 9%, weekly 1.3% by the estimate; about 22% and 3% by the real cost of the rows before)
+- **Held sessions, opened on the owner's turn, each waits for "Go:":** 27.2 `local_5a47ce4e-d741-4ee7-b375-5ca44891b6d5`, 27.3 `local_e113a872-5ddc-4c0b-9268-7904db5b2b9d`, 27.5 `local_07fd7032-3d12-49eb-90e5-64581a2b20e9`, 27.4 `local_4d6e1b74-a925-4821-9c6f-246acb48c7d7`, 27.6 `local_1cb7ba28-c0a1-48b9-a2b5-b766efee8dd7`, the cut `local_27d135f4-1027-4cf9-928d-ed563d429563`
+- **For the owner to see before the release, without holding it:** the pictures of the invitation page (27.5) and the new lines of the privacy policy (27.6)
+
+### 2026-12-28 20:41 — step 10j started
+- **Unit:** 27.1
+- **Executor:** session · **Worker:** `local_05c7bac4-6154-46a1-beaf-f9cea94893a3` (f6-r51-27-1) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 51
+
+### 2026-12-28 21:28 — decision D0: the first scheduled runs on `0.2.11` are looked at
+- **How:** by selects and the logs of both servers alone; nothing was changed
+- **The service:** 20:07, 21:09 and 21:16 are published, each delivery `delivered` with no error. **16:00 did not run:** its bot (`21c50a65`) has been paused with the reason `no_chat` since 07:51, as its only destination is a private chat that is no longer joined; its owner got the notice. The pause is the rule of the digest and no fault of the release; what ended the joining was not looked for
+- **`0.1.1`:** 19:00 finished and published, no channel failed; two warnings (Tavily's 432, as since 2026-12-21, and a corrected answer)
+- **The logs since the release:** the API and the web have no warning, no error and no 5xx; the runner has one warning, Google News answered 429 to one source at 20:07. All containers are healthy, up since the release
+- **The alarms:** the five of before go on, and two are new. One is the source of that 429. The other is `jobs-piling-up` of 20:15: the failed jobs of the queues, kept for 30 days, reached the threshold of 10. **Which jobs failed is not known:** neither the database nor a log names them, and the queues were not read, since this look goes by selects and logs only. The page of the queues in the admin area shows each with its reason
+- **Seen on the way:** a job that fails on every try leaves no line in the runner's log, so an alarm of the failed jobs cannot be explained from the logs
+
+### 2026-12-28 22:25 — step 10j ended: partial
+- **Unit:** 27.1
+- **Status:** done, #821 (e5bc37a0), merged at 22:24, 21 checks green, the trees equal: the readers, their links, Start by a link, the bot's description, `readers.view` and `readers.manage`; migration `20270104100000`; an Opus review, its findings in scope fixed (a link for a bot is made by its owner alone; a handover cancels its links)
+- **For the note of `0.2.12`:** the runners read `LEGAL_CONTACT_EMAIL`; the rest is in [its log](../phases/phase-27-readers-of-a-bot/27.1.log.md)
+
+### 2026-12-28 22:25 — decision D1: "Add back" makes a removed reader active at once
+- **Asked by the worker of 27.1:** whether a reader who is added back should wait as stopped until a new Start, since a stop made while removed is not recorded
+- **Choice:** the owner's rule in [readers.md](../../product/readers.md) stays (the person does nothing); 27.3 records a stop made while removed, and only such a reader comes back as stopped · **Decided by:** orchestrator
+
+### 2026-12-28 22:25 — decision D0: wave 51 done; wave 52 started: 27.2, 27.3, 27.5
+- **Units:** 27.2 (5 SP), 27.3 (5 SP), 27.5 (2 SP), side by side
+- **Gate:** 5-hour 1% (resets 2026-12-29 03:20), week 24%; the wave needs about 54% and 7% by the real cost of the rows before: all three fit
+
+### 2026-12-28 22:25 — step 10j started
+- **Unit:** 27.2
+- **Executor:** session · **Worker:** `local_5a47ce4e-d741-4ee7-b375-5ca44891b6d5` (f6-r52-27-2) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 52
+
+### 2026-12-28 22:25 — step 10j started
+- **Unit:** 27.3
+- **Executor:** session · **Worker:** `local_e113a872-5ddc-4c0b-9268-7904db5b2b9d` (f6-r52-27-3) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 52
+
+### 2026-12-28 22:25 — step 10j started
+- **Unit:** 27.5
+- **Executor:** session · **Worker:** `local_07fd7032-3d12-49eb-90e5-64581a2b20e9` (f6-r52-27-5) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 52
+
+### 2026-12-28 23:26 — decision D2: `0.2.13` is added, the bots of the landing page by language
+- **Asked by the owner:** other bots of the library on the landing page for each language of the website. Settled with them in one evening ([I-234](../issues/I-234.md)): one ordered list for each language, two views of it, the number shown (6) and a reserve (0) that an admin sets
+- **The release:** `0.2.12` was recommended; the owner chose `0.2.13` "for now", and may take it back into `0.2.12`
+- **The flow:** step 10l (I-234, 3 SP) and the cut 10m, each at the owner's word, before the acceptance, which now covers `0.2.0` to `0.2.13`; the map gets two rows (55 and 56), and step 12 is row 57 · **Decided by:** owner (the feature and its release), orchestrator (its place in the flow)
+- **Not started:** the build of `0.2.12` goes on, and stops after its release
+
+### 2026-12-29 00:01 — decision D2: I-235, I-236 and I-237 join `0.2.13` (step 10l)
+- **Asked by the owner:** another intro video for a phone than for a computer, in each language; the test runs of a user with a key on that key, with the test mode kept in sight; the bots from a sentence that are left, shown before they run out
+- **Choice:** three issues (3, 5 and 2 SP); step 10l has 13 SP, all four in row 55. Its stop leaves the table, since a step with one stands alone in its row: that it starts only at the owner's word is in the releases file and the handoff, as it was for `0.2.12`. For I-236 the owner asked whether the test mode bears it: it does, as what a test run is and whose key it spends are two questions, and only the second changes
+- **Chosen for the owner to correct:** a phone with no video of its own shows the computer's, and the other way round; tests on an own key count among the runs of the plan, as previews do; the line of I-237 stands only while more bots than proposals are left · **Decided by:** owner (the features and their release), orchestrator (the rest)
+
+### 2026-12-29 00:15 — decision D1: I-235 and I-237 are corrected by the owner
+- **I-235:** a video added to a language is shared by both devices, and an admin may choose another for one of them
+- **I-237:** the line names the time of the reset, not "in 24 hours". For one moment to name, a user's count becomes a window of 24 hours from their first request, in place of the rolling one · **Decided by:** owner (the words and the default), orchestrator (the window)
+
+### 2026-12-29 00:41 — decision D2: I-236 is taken out of `0.2.13`
+- **By the owner, on 2026-12-29:** it was asked for in the belief that the "Test" of the digest to the private chat spends the service's keys. It spends the user's own already ("Post a test here"), so nothing has to change: "Test your bot for free" stays on the service's keys and is shown as today
+- **The plan:** the issue was never started and its file is deleted; its number is not used again. Step 10l has 8 SP: I-234, I-235, I-237 · **Decided by:** owner
+
+### 2026-12-29 01:03 — decision D2: the readers of a bot get its posts on the service's keys too (step 10j)
+- **By the owner:** read in the report on `0.2.12`; it replaces the rule that such posts go to the owner's own chat alone
+- **Who builds it:** 27.2, told before its pull request #824 merges, takes the verdict out of the code, the contracts, the messages, the specification and record 0013; 27.3 is told to use no such verdict; 27.4.md is corrected here, and its "Go:" names the change · **Decided by:** owner
+
+### 2026-12-29 01:28 — decision D2: `0.2.13` follows `0.2.12` without a question (steps 10l and 10m)
+- **By the owner:** "complete and cut of 0.2.12 without asking me, and then start and complete and cut of 0.2.13 without asking me. No intermediate ask needed." It takes away the stop after `0.2.12` and the one of the cut 10m; the flow stops after the release of `0.2.13`, before the acceptance (step 12)
+- **Held sessions, opened now** since the app starts one only on a turn of the owner; each waits for "Go:" · I-234 `local_f61f5d79-72b2-46d0-bab6-3fa367732972` (f6-r55-i-234) · I-235 `local_9ee607b8-4fc8-4aa1-a179-a106748dbd4f` (f6-r55-i-235) · I-237 `local_2e5644d1-4c07-4738-ae19-a7130782fc92` (f6-r55-i-237) · the cut `local_4b34f305-8076-4588-bb69-194b8fcde9d6` (f6-r56-cut-0-2-13)
+- **Row 55 starts** once `0.2.12` is on both servers and checked: its units start from what production runs · **Decided by:** owner (the chain), orchestrator (the order)
+
+### 2026-12-29 02:17 — decision D0: the pushes of row 52 take turns
+- **Seen:** the pre-push gates of 27.2, 27.3 and 27.5 ran at once from 01:35 (a load of over 30); the databases of the tests started too slowly, 54 hooks ran into their 30 seconds, and commits waited 40 minutes for a push with no fault in the code
+- **Choice:** one gate at a time, in the order 27.2 (the fix of the rule on the service's keys, which 27.4 needs), 27.3, 27.5; a branch that is only behind is brought up to date on the host. The "Go:" of the next rows says so from the start · **Decided by:** orchestrator
+
+### 2026-12-29 03:51 — step 10j ended: partial
+- **Unit:** 27.2
+- **Status:** done, #824 (24583273) and its follow-up #830 (c38301a6), 21 checks green each, the trees equal: one post sent to several chats; migration `20270104110000`; an Opus review. #830 brings the owner's rule of the service's keys, and the old verdict is gone from the code, the contracts and the six message files
+- **Left to others:** the erasure of a reader's deliveries in others' bots (27.6), the next run shown for a bot that lives on its readers (27.4). **Not taken:** the page of a run has no "Resend" for a reader whose failure is lasting; the API's resend does it
+
+### 2026-12-29 03:51 — step 10j ended: partial
+- **Unit:** 27.5
+- **Status:** done, #823 (e7f50c9b), 21 checks green, the trees equal: the page of an invitation at `/<language>/invite/<code>`; one end-to-end failure was the specs racing the page's own opening of Telegram, fixed in them. Its pictures were looked at by the orchestrator
+
+### 2026-12-29 03:51 — step 10j ended: partial
+- **Unit:** 27.3
+- **Status:** done, #825 (40e82f5f), 21 checks green, the trees equal: the admin page of the readers, their links and actions, and the clean-up (off); migration `20270104120000`; an Opus review with no high finding
+
+### 2026-12-29 03:51 — decision D0: wave 52 done; wave 53 started: 27.4, 27.6
+- **Units:** 27.4 (3 SP), 27.6 (2 SP), side by side; each "Go:" names the changed rule of the keys, what 27.2 left to it, and that pushes take turns
+- **Gate:** 5-hour 4% (resets 08:20), week 34%: both fit. Row 52 took about 10% of the week with the plan work beside it
+
+### 2026-12-29 03:51 — step 10j started
+- **Unit:** 27.4
+- **Executor:** session · **Worker:** `local_4d6e1b74-a925-4821-9c6f-246acb48c7d7` (f6-r53-27-4) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 53
+
+### 2026-12-29 03:51 — step 10j started
+- **Unit:** 27.6
+- **Executor:** session · **Worker:** `local_1cb7ba28-c0a1-48b9-a2b5-b766efee8dd7` (f6-r53-27-6) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 53

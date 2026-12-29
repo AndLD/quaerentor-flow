@@ -1,4 +1,4 @@
-import { type Bot, type Run, RUN_TRIGGER } from '@quaerentor/contracts'
+import { BOT_STATE, type Bot, type Run, RUN_TRIGGER } from '@quaerentor/contracts'
 import { notFound } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { JSX } from 'react'
@@ -129,7 +129,8 @@ function StateCard({ bot, lastRun, timeZone }: { bot: Bot; lastRun: Run | null; 
   return (
     <SettingsCard title={t('stateLabel')}>
       <BotFacts bot={bot} timeZone={timeZone} lastRun={lastRun} />
-      {hasNoLiveDestination(bot.configuration) && (
+      {/* An active bot that shows a next run works though no channel is live: its readers get the posts (task 27.4) */}
+      {hasNoLiveDestination(bot.configuration) && !(bot.state === BOT_STATE.Active && bot.nextRunAt !== undefined) && (
         <p role="status" className="text-sm">
           {t('noLive')}{' '}
           <Link href={`/app/bots/${bot.id}/channels`} className="font-medium underline underline-offset-4">

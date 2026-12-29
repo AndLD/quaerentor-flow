@@ -23,3 +23,38 @@ model Delivery {
   @@index([state, deliveredAt])
   @@map("deliveries")
 }
+
+/// The readers that a run's post was taken for (task 27.2): one row for a run, written when the readers were taken, which is fixed from then on,
+/// or when the sending was held back (no permission, the service's keys) and no reader was taken yet.
+model ReaderSending {
+  runId     String    @id @map("run_id") @db.Uuid
+  botId     String    @map("bot_id") @db.Uuid
+  /// When the readers of the run were taken; none while the sending was only held back
+  takenAt   DateTime? @map("taken_at") @db.Timestamptz(3)
+  /// Why nothing goes to the readers, as the sending last saw it; none once it goes
+  held      String?
+  updatedAt DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  @@map("reader_sendings")
+}
+
+/// A run's post in one reader's private chat (task 27.2): its messages and their ids, as a delivery holds them for a channel, so that a break or a try again sends nothing twice.
+model ReaderDelivery {
+  runId         String    @map("run_id") @db.Uuid
+  /// Telegram's id of the reader: the chat the messages went to
+  telegramId    BigInt    @map("telegram_id")
+  destinationId String    @map("destination_id")
+  botId         String    @map("bot_id") @db.Uuid
+  messages      Json
+  /// pending, delivered, partly, failed or deleted
+  state         String
+  error         String?
+  deliveredAt   DateTime? @map("delivered_at") @db.Timestamptz(3)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt     DateTime  @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  @@id([runId, telegramId])
+  @@index([botId])
+  @@map("reader_deliveries")
+}

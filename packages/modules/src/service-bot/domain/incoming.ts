@@ -43,8 +43,15 @@ export const REPLY_LANGUAGES = ['uk', 'en', 'ru', 'fr', 'de', 'pl'] as const
 /** The language of the bot's replies: that of a person's Telegram (or account) when it is one that is offered, else English. */
 export type ReplyLanguage = (typeof REPLY_LANGUAGES)[number]
 
+/** The person behind a chat, as far as Telegram tells it; a field is there only where it is known. */
 interface FromChat {
   readonly chatId: string
+  /** The Telegram username, without the `@` */
+  readonly username?: string
+  /** The person's own name, where `name` is not it: a `start` names a person by the username when there is one */
+  readonly fullName?: string
+  /** The `language_code` of their Telegram */
+  readonly phoneLanguage?: string
 }
 
 export type Incoming =
@@ -104,10 +111,29 @@ export function incomingOf(
   const { from, text } = message
   const chatId = String(message.chat.id)
   const language = replyLanguageOf(from?.language_code, offered)
+  const fullName = [from?.first_name, from?.last_name].filter(Boolean).join(' ')
+  const person = {
+    chatId,
+    ...(from?.username !== undefined && { username: from.username }),
+    ...(from?.language_code !== undefined && { phoneLanguage: from.language_code })
+  }
   const [, command, code] = COMMAND.exec(text ?? '') ?? []
-  if (command === 'stop') return { id, said: { kind: 'stop', chatId, language } }
-  if (command !== 'start') return { id, said: { kind: 'other', chatId, language } }
-  const name =
-    from?.username !== undefined ? `@${from.username}` : [from?.first_name, from?.last_name].filter(Boolean).join(' ')
-  return { id, said: { kind: 'start', chatId, language, name, ...(code !== undefined && { code }) } }
+  if (command === 'stop') {
+    return { id, said: { kind: 'stop', ...person, ...(fullName !== '' && { fullName }), language } }
+  }
+  if (command !== 'start') {
+    return { id, said: { kind: 'other', ...person, ...(fullName !== '' && { fullName }), language } }
+  }
+  const name = from?.username !== undefined ? `@${from.username}` : fullName
+  return {
+    id,
+    said: {
+      kind: 'start',
+      ...person,
+      ...(from?.username !== undefined && fullName !== '' && { fullName }),
+      language,
+      name,
+      ...(code !== undefined && { code })
+    }
+  }
 }

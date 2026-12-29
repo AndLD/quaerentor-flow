@@ -135,15 +135,22 @@ export class DigestDelivery {
   }
 
   /** True where the digest may go out, and otherwise the reason it does not. */
-  private async allowed(run: RunOfDigest, configuration: BotConfiguration): Promise<true | string> {
-    try {
-      return (await this.outlet.topicsAllowed(run, configuration)) || DIGEST_STOPPED.TopicRefused
-    } catch (error) {
-      this.log.warn(
-        { error: error instanceof Error ? error.name : 'unknown' },
-        'the topics of a digest were not judged'
-      )
-      return DIGEST_STOPPED.NotJudged
-    }
+  private allowed(run: RunOfDigest, configuration: BotConfiguration): Promise<true | string> {
+    return digestAllowed(this.outlet, this.log, run, configuration)
+  }
+}
+
+/** True where the post of a digest may go out by its topics (record 0013), and otherwise the reason it does not; a topic that could not be judged waits. */
+export async function digestAllowed(
+  outlet: Pick<DigestOutlet, 'topicsAllowed'>,
+  log: Logger,
+  run: RunOfDigest,
+  configuration: BotConfiguration
+): Promise<true | string> {
+  try {
+    return (await outlet.topicsAllowed(run, configuration)) || DIGEST_STOPPED.TopicRefused
+  } catch (error) {
+    log.warn({ error: error instanceof Error ? error.name : 'unknown' }, 'the topics of a digest were not judged')
+    return DIGEST_STOPPED.NotJudged
   }
 }

@@ -1,5 +1,8 @@
 import type { TelegramLinkState } from '@quaerentor/contracts'
+import { type Clock, systemClock } from '@quaerentor/kernel'
 import type { Database } from '../../database/index.js'
+import type { Prisma } from '../../generated/prisma/client.js'
+import { READER_STATE } from '../../readers/index.js'
 import type { ChatRepository, JoinedChat, LinkCode } from '../application/chat-repository.js'
 
 const chatOf = (row: { userId: string; chatId: bigint; name: string; joinedAt: Date }): JoinedChat => ({
@@ -28,7 +31,10 @@ const rowOf = ({ chatId, ...code }: LinkCode): CodeRow => ({
 })
 
 export class PrismaChatRepository implements ChatRepository {
-  constructor(private readonly database: Database) {}
+  constructor(
+    private readonly database: Database,
+    private readonly clock: Clock = systemClock
+  ) {}
 
   async chatOfUser(userId: string): Promise<JoinedChat | null> {
     const row = await this.database.telegramChat.findUnique({ where: { userId } })
@@ -74,15 +80,39 @@ export class PrismaChatRepository implements ChatRepository {
   }
 
   async leaveOfUser(userId: string): Promise<boolean> {
-    const [, left] = await this.database.$transaction([
-      this.database.telegramLinkCode.deleteMany({ where: { userId } }),
-      this.database.telegramChat.deleteMany({ where: { userId } })
-    ])
-    return left.count > 0
+    return this.database.$transaction(async (transaction) => {
+      const chat = await transaction.telegramChat.findUnique({ where: { userId }, select: { chatId: true } })
+      await transaction.telegramLinkCode.deleteMany({ where: { userId } })
+      const { count } = await transaction.telegramChat.deleteMany({ where: { userId } })
+      if (chat !== null) await this.stopReader(transaction, chat.chatId)
+      return count > 0
+    })
   }
 
   async leaveOfTelegram(chatId: string): Promise<boolean> {
-    const { count } = await this.database.telegramChat.deleteMany({ where: { chatId: BigInt(chatId) } })
-    return count > 0
+    const id = BigInt(chatId)
+    return this.database.$transaction(async (transaction) => {
+      const { count } = await transaction.telegramChat.deleteMany({ where: { chatId: id } })
+      await this.stopReader(transaction, id)
+      return count > 0
+    })
+  }
+
+  /**
+   * The person who leaves a chat of the service's bot, or blocks it, stops being sent anything, a reader's posts too: one truth of the chat and of
+   * the reader (phase 27). A removed reader stays removed, with the stop kept beside the record, so that an admin's "Add back" does not send
+   * to them against it (task 27.3).
+   */
+  private async stopReader(transaction: Prisma.TransactionClient, telegramId: bigint): Promise<void> {
+    // The row is held, so that an admin's "Add back" does not slip between the two writes and lose the stop
+    await transaction.$queryRaw`select 1 from telegram_readers where telegram_id = ${telegramId} for update`
+    await transaction.telegramReader.updateMany({
+      where: { telegramId, state: READER_STATE.Active },
+      data: { state: READER_STATE.Stopped, stateAt: this.clock.now() }
+    })
+    await transaction.telegramReader.updateMany({
+      where: { telegramId, state: READER_STATE.Removed },
+      data: { stoppedWhileRemoved: true, wantsBack: false }
+    })
   }
 }

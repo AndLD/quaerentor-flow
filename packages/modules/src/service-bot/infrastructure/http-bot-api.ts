@@ -1,7 +1,7 @@
 import { SERVICE_CHECK_REASON, type ServiceCheckReason } from '@quaerentor/contracts'
 import { z } from 'zod'
 import { networkFailureOf } from '../../http/index.js'
-import type { BotApi } from '../application/bot-api.js'
+import type { BotApi, BotDescriber } from '../application/bot-api.js'
 
 const answer = z.object({ ok: z.boolean(), result: z.unknown().optional(), description: z.string().optional() })
 
@@ -13,10 +13,10 @@ const POLL_MARGIN_MS = 10_000
  * The calls that may be made again when the first got no answer at all: they change nothing at Telegram. `sendMessage` is not among them, as
  * a message whose answer was lost may have been delivered.
  */
-const ASKED_AGAIN = new Set(['getMe', 'getUpdates'])
+const ASKED_AGAIN = new Set(['getMe', 'getUpdates', 'setMyDescription'])
 
 /** Telegram's Bot API with the service's own token, which no error names. */
-export class HttpBotApi implements BotApi {
+export class HttpBotApi implements BotApi, BotDescriber {
   constructor(
     private readonly apiUrl: string,
     private readonly token: string
@@ -35,6 +35,14 @@ export class HttpBotApi implements BotApi {
     await this.call(
       'sendMessage',
       { chat_id: chatId, text, link_preview_options: { is_disabled: true } },
+      AbortSignal.timeout(SEND_TIMEOUT_MS)
+    )
+  }
+
+  async describe(description: string, languageCode?: string): Promise<void> {
+    await this.call(
+      'setMyDescription',
+      { description, ...(languageCode !== undefined && { language_code: languageCode }) },
       AbortSignal.timeout(SEND_TIMEOUT_MS)
     )
   }

@@ -74,5 +74,7 @@ export const PRIVATE_PATHS = [
   SITE_PATH.AcceptTerms,
   '/waiting',
   '/deletion',
-  '/unsubscribe'
+  '/unsubscribe',
+  // The page of an invitation link, whose code is a secret (task 27.5)
+  '/invite'
 ] as const

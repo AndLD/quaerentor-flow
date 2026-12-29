@@ -118,7 +118,7 @@ echo "SESSIONS_KEY=$(node -p "require('node:crypto').randomBytes(32).toString('b
 | ----- | ---------- | --------------- |
 | `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID` | the pool and the API's client; not secret | with the pool |
 | `COGNITO_CLIENT_SECRET` | proves that a call comes from the API | with the client |
-| `SESSIONS_KEY` | encrypts the sessions' tokens in the store ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md#the-inventory-of-algorithms)) | at will: everyone signs in again |
+| `SESSIONS_KEY` | encrypts the sessions' tokens in the store ([record 0008](../development-plan/cross-cutting/decisions/0008-secrets-and-costs-of-users-bots.md#the-inventory-of-algorithms)) | at will: everyone signs in again, and the invitation links of the readers, which it seals, can no longer be shown again to copy (they still let people in; an admin makes a new one) |
 
 The API needs all four or none; with none it serves everything but the sign-in. The calls it makes are proved by the client's secret, so it holds no key of AWS, but for the one that [section 11](#11-the-reset-of-a-persons-multi-factor-sign-in) may give it: `COGNITO_ADMIN_ACCESS_KEY_ID` and `COGNITO_ADMIN_SECRET_ACCESS_KEY`, both or none.
 

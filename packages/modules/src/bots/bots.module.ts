@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Module } from '@nestjs/common'
 import { APP_GUARD } from '@nestjs/core'
 import { BOT_HISTORY_FOR_USERS } from '@quaerentor/contracts'
-import type { Clock, JobQueue, Logger, Notifier, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Logger, Notifier, ReaderFeed, SecretCipher, SecretEncrypter } from '@quaerentor/kernel'
 import { AccountsModule } from '../accounts/index.js'
 import { BotImagesModule } from '../bot-images/index.js'
 import { PlansModule, PlansRunnerModule, USER_LIMITS, type UserLimits } from '../plans/index.js'
@@ -17,6 +17,7 @@ import {
   SECRET_ENCRYPTER,
   TELEGRAM_API_URL
 } from '../nest/index.js'
+import { READER_FEED, readerFeedProvider } from '../readers/index.js'
 import { storedSchedule } from '../service-defaults/index.js'
 import { BotSchedules } from './application/bot-schedules.js'
 import { BOT_SECRETS, BotSecrets } from './application/bot-secrets.js'
@@ -56,7 +57,8 @@ const botsProvider = {
     queue: JobQueue,
     clock: Clock,
     limits: UserLimits,
-    readings: SettingsReadings
+    readings: SettingsReadings,
+    readers: ReaderFeed
   ): Bots =>
     new Bots(
       new PrismaBotRepository(database, readings),
@@ -64,9 +66,10 @@ const botsProvider = {
       clock,
       randomUUID,
       limits,
-      storedSchedule(database)
+      storedSchedule(database),
+      readers
     ),
-  inject: [DATABASE, JOB_QUEUE, CLOCK, USER_LIMITS, SETTINGS_READINGS]
+  inject: [DATABASE, JOB_QUEUE, CLOCK, USER_LIMITS, SETTINGS_READINGS, READER_FEED]
 }
 
 /** The API's part of the bots: their routes, and their tokens encrypted with the public key only. */
@@ -75,6 +78,7 @@ const botsProvider = {
   controllers: [BotsController, BotDraftsController, BotHistoryController],
   providers: [
     settingsReadingsProvider,
+    readerFeedProvider,
     botsProvider,
     {
       provide: BOT_GUESTS,
@@ -141,6 +145,7 @@ export class BotsModule {}
   imports: [PlansRunnerModule],
   providers: [
     settingsReadingsProvider,
+    readerFeedProvider,
     botsProvider,
     {
       provide: BOT_SECRETS,

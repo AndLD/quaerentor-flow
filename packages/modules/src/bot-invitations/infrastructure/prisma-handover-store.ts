@@ -94,6 +94,12 @@ export class PrismaHandoverStore implements HandoverStore {
     await transaction.botApiKey.deleteMany({ where: { botId } })
     // What the guests gave to the bot goes with the secrets it noted (task I-233)
     await transaction.botGift.deleteMany({ where: { botId } })
+    // A bot handed over leaves its readers behind, and the invitations that were made for it let no one in (phase 27)
+    await transaction.readerBot.deleteMany({ where: { botId } })
+    await transaction.readerLink.updateMany({
+      where: { botId, cancelledAt: null },
+      data: { cancelledAt: at }
+    })
     // The connecting of a channel that waits was made by the former owner's Telegram bot and account
     await transaction.channelConnection.deleteMany({ where: { botId } })
     // The draft was written for the former owner's channels and keys, and the guests' work in it is lost with it

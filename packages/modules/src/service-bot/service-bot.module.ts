@@ -14,7 +14,15 @@ import {
   type ServiceBotSettings
 } from '../nest/index.js'
 import { createNotificationChoices } from '../notifications/index.js'
+import {
+  descriptionText,
+  PrismaReaderRepository,
+  READER_LANGUAGES,
+  ReaderChat,
+  readerLanguageOf
+} from '../readers/index.js'
 import { AnswerUpdates } from './application/answer-updates.js'
+import { DescribeBot } from './application/describe-bot.js'
 import type { ManagedBotListener } from './application/managed-bot-listener.js'
 import { PollUpdates } from './application/poll-updates.js'
 import { REMIND_SETUP, RemindSetup } from './application/remind-setup.js'
@@ -37,7 +45,7 @@ import { UPDATES, UpdatesPoller } from './interfaces/updates.poller.js'
     {
       provide: TELEGRAM_CHATS,
       useFactory: (database: Database, botName: string, clock: Clock) =>
-        new TelegramChats(new PrismaChatRepository(database), botName, clock),
+        new TelegramChats(new PrismaChatRepository(database, clock), botName, clock),
       inject: [DATABASE, SERVICE_BOT_NAME, CLOCK]
     }
   ]
@@ -62,9 +70,18 @@ const pause = (ms: number, signal: AbortSignal): Promise<void> =>
       ) => {
         if (settings.token === '' || !settings.polls) return null
         const api = new HttpBotApi(settings.apiUrl, settings.token)
-        const chats = new PrismaChatRepository(database)
-        const answers = new AnswerUpdates(chats, api, clock, settings.siteUrl, log, managed)
-        return new PollUpdates(api, answers, log, pause)
+        const chats = new PrismaChatRepository(database, clock)
+        const readers = new ReaderChat(
+          new PrismaReaderRepository(database),
+          { contact: settings.contact, siteUrl: settings.siteUrl },
+          clock,
+          log
+        )
+        const answers = new AnswerUpdates(chats, api, clock, settings.siteUrl, log, managed, readers)
+        const description = new DescribeBot(api, READER_LANGUAGES, (language) =>
+          descriptionText(readerLanguageOf(language), settings.siteUrl)
+        )
+        return new PollUpdates(api, answers, log, pause, () => description.run())
       },
       inject: [DATABASE, SERVICE_BOT_SETTINGS, CLOCK, LOGGER, { token: MANAGED_BOT_LISTENER, optional: true }]
     },

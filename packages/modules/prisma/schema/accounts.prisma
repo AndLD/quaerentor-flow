@@ -58,6 +58,7 @@ model User {
   setupMarks          SetupMark[]
   setupReminders      SetupReminder[]
   telegramLinkCode    TelegramLinkCode?
+  readerLinks         ReaderLink[]
   runs                Run[]                @relation("RunUser")
   limitOverride       UserLimitOverride?
   /// The deletion the user asked for, while it waits for its erasure (task 12.18)

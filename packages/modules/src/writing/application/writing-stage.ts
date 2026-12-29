@@ -17,6 +17,8 @@ import {
   SKIP_REASON,
   type RunState,
   type RunTrigger,
+  NO_READERS,
+  type ReaderFeed,
   secretCleaner,
   ServiceKeysExhausted,
   STAGE,
@@ -25,6 +27,7 @@ import {
 import type { Bots } from '../../bots/index.js'
 import {
   destinationsOfRun,
+  readersOfRun,
   type RunTarget,
   type Runs,
   type StoredRun,
@@ -65,9 +68,10 @@ import type { WrittenPostRepository } from './written-post.js'
  */
 function destinationsOf(
   configuration: BotConfiguration,
-  run: RunTarget
+  run: RunTarget,
+  readers: boolean
 ): readonly Pick<BotConfiguration['destinations'][number], 'id' | 'template'>[] {
-  if (run.trigger !== RUN_TRIGGER.Test) return destinationsOfRun(configuration, run)
+  if (run.trigger !== RUN_TRIGGER.Test) return destinationsOfRun(configuration, run, readers)
   const { destinations, language } = configuration
   return destinations.length > 0
     ? destinations.slice(0, 1)
@@ -115,7 +119,9 @@ export class WritingStage {
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly log: Logger,
-    private readonly topics: Pick<TopicGate, 'refusedByProvider'>
+    private readonly topics: Pick<TopicGate, 'refusedByProvider'>,
+    /** The readers of a bot: the post of a digest whose owner's own chat is off is still written for them (task 27.2). */
+    private readonly readers: ReaderFeed = NO_READERS
   ) {}
 
   /** `attempt` is the try of the run's writing, the first 1: a passing failure is tried again later inside the run's slot. */
@@ -150,7 +156,8 @@ export class WritingStage {
         return
       }
       const footerFallbacks: { destinationId: string; reason: string }[] = []
-      for (const destination of destinationsOf(configuration, run)) {
+      const readers = await readersOfRun(this.readers, configuration, run)
+      for (const destination of destinationsOf(configuration, run, readers)) {
         const reason = await this.write(model, { runId, botId: run.botId, destinationId: destination.id }, digest, {
           template: destination.template,
           window: run.timeWindow,

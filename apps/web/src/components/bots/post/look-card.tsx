@@ -1,4 +1,10 @@
-import { BOT_LANGUAGE, offeredLanguages, type BotLanguage, MAX_ITEM_LIMIT } from '@quaerentor/contracts'
+import {
+  BOT_LANGUAGE,
+  offeredLanguages,
+  type BotLanguage,
+  MAX_ITEM_LIMIT,
+  type ReaderLanguageCode
+} from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { SelectField } from '@/components/account/select-field'
@@ -18,17 +24,22 @@ import type { PostErrorOf } from './use-post-text'
 export function LookCard({
   draft,
   errorOf,
-  onChange
+  onChange,
+  readerLanguages = []
 }: {
   draft: PostDraft
   errorOf: PostErrorOf
   onChange: (change: Partial<PostDraft>) => void
+  /** The languages of the readers who get the bot's posts: a language of the posts that differs from some of them is warned of, and stops nothing */
+  readerLanguages?: readonly ReaderLanguageCode[]
 }): JSX.Element {
   // Asked after a change of the language, while a template holds a text the service gave in another one
   const [asking, setAsking] = useState(false)
   const cautionOf = useLanguageCaution(draft.language)
   const { language, itemLimit, languageNotes, topics } = draft
   const t = useTranslations('Bots.post')
+  const names = useTranslations('AdminReaders.languages')
+  const otherReaders = readerLanguages.filter((reads) => reads !== language).length
   const changeTopic = (changed: TopicLookDraft): void => {
     onChange({ topics: topics.map((topic) => (topic.id === changed.id ? changed : topic)) })
   }
@@ -50,6 +61,11 @@ export function LookCard({
           </option>
         ))}
       </SelectField>
+      {otherReaders > 0 && (
+        <p role="status" data-testid="readers-language-warning" className="text-sm text-warning-text">
+          {t('readersLanguage', { count: otherReaders, language: names(language) })}
+        </p>
+      )}
       {asking && (
         <div className="grid gap-2 rounded-md border border-warning p-3">
           <p role="status" className="text-sm">

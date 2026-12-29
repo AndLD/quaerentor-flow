@@ -48,6 +48,7 @@ import {
   SERVICE_BOT_NAME,
   TELEGRAM_API_URL
 } from '@quaerentor/modules/nest'
+import { ReadersModule } from '@quaerentor/modules/readers'
 import { ServiceBotModule } from '@quaerentor/modules/service-bot'
 import { TelegramBotsModule } from '@quaerentor/modules/telegram-bots'
 import { BotIdeasModule } from '@quaerentor/modules/bot-ideas'
@@ -84,6 +85,7 @@ import type { ApiServices } from './services.js'
     SiteModule,
     OperationsModule,
     ServiceBotModule,
+    ReadersModule,
     TelegramBotsModule,
     TestModeModule,
     BotIdeasModule

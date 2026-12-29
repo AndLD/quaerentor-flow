@@ -64,6 +64,8 @@ export interface ServiceBotSettings {
   readonly token: string
   readonly polls: boolean
   readonly siteUrl: string
+  /** The service's contact (`LEGAL_CONTACT_EMAIL`), which the bot gives a reader who writes to it; empty where none is set */
+  readonly contact: string
 }
 
 /** What keeps the bots that the service's bot manages (21.10): a runner that has none keeps no token. */

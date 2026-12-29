@@ -28,6 +28,7 @@ import { FakeCipher } from '../support/fake-cipher.js'
 import { ownerConfiguration } from '../support/owner-configuration.js'
 import { createTestDatabase } from './support/test-database.js'
 
+const READER_LINK = '00000000-0000-4000-8000-0000000000e1'
 const START = new Date('2026-12-27T10:00:00Z')
 const ANN = '00000000-0000-4000-8000-00000000000a'
 const BEA = '00000000-0000-4000-8000-0000000000b0'
@@ -188,6 +189,13 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       data: { botId: BOT, baseVersion: 1, revision: 1, configuration: {}, createdAt: at, updatedAt: at }
     })
     await database.botGift.create({ data: { botId: BOT, kind: 'channel_token', ref: 'd1', givenBy: CAL, givenAt: at } })
+    await database.readerLink.create({
+      data: { id: READER_LINK, digest: 'digest', sealedCode: 'seal', botId: BOT, language: 'uk', createdAt: at }
+    })
+    await database.telegramReader.create({
+      data: { telegramId: 5n, name: 'Pat', language: 'uk', state: 'active', stateAt: at, joinedAt: at }
+    })
+    await database.readerBot.create({ data: { telegramId: 5n, botId: BOT, addedAt: at } })
     await database.ongoingAlarm.create({ data: { name: `user:${ANN}:bot-token:${BOT}:d1`, since: at } })
     await database.ongoingAlarm.create({ data: { name: `user:${ANN}:runs-used-up`, since: at } })
   }
@@ -265,6 +273,9 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       database.botInvitation,
       database.botInvitationSend,
       database.botGift,
+      database.readerBot,
+      database.telegramReader,
+      database.readerLink,
       database.botHandover,
       database.botGuest,
       database.ongoingAlarm,
@@ -376,6 +387,10 @@ describe('handing a bot over, in the database (task 22.6)', () => {
       expect(await database.requestSecret.count({ where: { botId: BOT } })).toBe(0)
       expect(await database.botApiKey.count({ where: { botId: BOT } })).toBe(0)
       expect(await database.botGift.count({ where: { botId: BOT } })).toBe(0)
+      // The readers stay behind, and the old link lets no one in
+      expect(await database.readerBot.count({ where: { botId: BOT } })).toBe(0)
+      expect(await database.telegramReader.count({ where: { telegramId: 5n } })).toBe(1)
+      expect((await database.readerLink.findUniqueOrThrow({ where: { id: READER_LINK } })).cancelledAt).not.toBeNull()
       expect(await database.channelConnection.count({ where: { botId: BOT } })).toBe(0)
       expect(await database.botDraft.count({ where: { botId: BOT } })).toBe(0)
       // The alarms of the bot are over for the former owner, those of the account stay

@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common'
-import type { Clock, JobQueue, Logger, Notifier } from '@quaerentor/kernel'
+import type { Clock, JobQueue, Logger, Notifier, ReaderFeed } from '@quaerentor/kernel'
 import { AccountsModule, IDENTITY, type Identity, PrismaServiceKeySwitch } from '../accounts/index.js'
 import { BOT_DRAFTS, BOTS, type BotDrafts, type Bots, BotsModule } from '../bots/index.js'
 import type { Database } from '../database/index.js'
@@ -25,6 +25,7 @@ import {
   TOPIC_GATE,
   withStoredTestLimits
 } from '../runs/index.js'
+import { READER_FEED, readerFeedProvider } from '../readers/index.js'
 import { createChatRepository } from '../service-bot/index.js'
 import { createServiceKeyRoom, RUN_KEYS, type RunKeys, RunKeysModule } from '../service-keys/index.js'
 import { GeminiModels, type GeminiSettings, WRITINGS, type Writings, WritingPostsModule } from '../writing/index.js'
@@ -134,7 +135,8 @@ export class TestModeRunnerModule {}
         settings: GeminiSettings,
         runSettings: RunSettings,
         clock: Clock,
-        log: Logger
+        log: Logger,
+        readers: ReaderFeed
       ) =>
         new TopicJudge(
           new PrismaTopicJudgements(database),
@@ -143,10 +145,12 @@ export class TestModeRunnerModule {}
           async () => (await testLimitsOf(withStoredTestLimits(database, runSettings))).judgementsPerUserADay,
           clock,
           new PrismaTestModeRepository(database),
-          new PrismaDigestAvailability(database)
+          new PrismaDigestAvailability(database),
+          readers
         ),
-      inject: [DATABASE, RUN_KEYS, GEMINI_SETTINGS, RUN_SETTINGS, CLOCK, LOGGER]
-    }
+      inject: [DATABASE, RUN_KEYS, GEMINI_SETTINGS, RUN_SETTINGS, CLOCK, LOGGER, READER_FEED]
+    },
+    readerFeedProvider
   ],
   exports: [TOPIC_GATE]
 })

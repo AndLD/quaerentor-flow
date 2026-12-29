@@ -33,6 +33,16 @@ const KEPT = {
   pl: [/kto go dał/, /były gość/, /według identyfikatorów/]
 } as const
 
+/** The readers of a bot (27.6): the record that stays until it is deleted, the stop, the clean-up, the policy's address, and the cookie of the page. */
+const READERS = {
+  uk: [/Читачі:/, /доки його не видалять/, /«\/stop»/, /очищення/, /не ставить жодного кукі/],
+  en: [/Readers:/, /until it is deleted/, /“\/stop”/, /clean-up/, /sets no cookie/],
+  ru: [/Читатели:/, /пока её не удалят/, /«\/stop»/, /очистке/, /не ставит куки/],
+  fr: [/Lecteurs :/, /jusqu’à ce qu’il soit supprimé/, /« \/stop »/, /nettoyage/, /ne dépose aucun cookie/],
+  de: [/Leser:/, /bis er gelöscht wird/, /„\/stop“/, /Bereinigung/, /setzt kein Cookie/],
+  pl: [/Czytelnicy:/, /dopóki nie zostanie usunięty/, /„\/stop”/, /czyszczenie/, /nie ustawia żadnego ciasteczka/]
+} as const
+
 describe('the texts of the legal pages', () => {
   it.each(LEGAL_DOCUMENTS.flatMap((document) => WRITTEN_LOCALES.map((locale) => [document, locale] as const)))(
     'the %s in %s has the version that the contracts name, so that a new text asks for a new acceptance',
@@ -81,6 +91,15 @@ describe('the texts of the legal pages', () => {
     (locale) => {
       const privacy = textOf(LEGAL_DOCUMENT.Privacy, locale)
       for (const word of KEPT[locale]) expect(privacy).toMatch(word)
+    }
+  )
+
+  it.each(WRITTEN_LOCALES)(
+    'the privacy policy in %s tells of the readers of a bot: what is kept, that it stays until deleted, the stop and the clean-up, and the cookie of the page',
+    (locale) => {
+      const privacy = textOf(LEGAL_DOCUMENT.Privacy, locale)
+      for (const word of READERS[locale]) expect(privacy).toMatch(word)
+      expect(textOf(LEGAL_DOCUMENT.Terms, locale)).not.toMatch(READERS[locale][0])
     }
   )
 

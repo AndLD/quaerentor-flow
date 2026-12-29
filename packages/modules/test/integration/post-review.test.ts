@@ -617,6 +617,7 @@ describe('the review of a post before it is published', () => {
       noOldNotifications,
       noSignUps,
       noSignUps,
+      { prune: () => Promise.resolve(0) },
       noMaintenance
     ).onApplicationBootstrap()
     later(25 * HOUR)

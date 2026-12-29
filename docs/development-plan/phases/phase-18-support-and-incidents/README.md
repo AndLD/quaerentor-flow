@@ -1,6 +1,6 @@
 [← Development plan](../../README.md)
 
-# Phase 18 — Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry (18 SP)
+# Phase 18 — Support and incidents: users' reports and feature requests, incidents collected by the service with their severity, an admin board, the alarm in Telegram, and Sentry (20 SP)
 
 **Status:** ⬜ Not started · **Work log:** [log](./log.md), and a log beside each task (`<id>.log.md`)
 
@@ -18,6 +18,7 @@ chat in Telegram if one is connected. How much of it is built here and how much 
 | [18.5](./18.5.md) | Send the incidents above a severity to the admin chat in Telegram, when one is connected, once per incident | C2 | 2 | ⬜ |
 | [18.6](./18.6.md) | Tell users when the status of their report changes | C1 | 1 | ⬜ |
 | [18.7](./18.7.md) | Report errors to Sentry behind the `ErrorReporter` port: the web app, the API and the runner, in Sentry's EU region, without personal data | C2 | 2 | ⬜ |
+| [18.8](./18.8.md) | Name one address of support, apart from the contact of the legal pages, and lead there everyone who has no other way to write | C2 | 2 | ⬜ |
 <!-- phase-tasks:end -->
 
 Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log) · ✅ done. Agent: the task's agent-complexity marker (plan method, section 7).
