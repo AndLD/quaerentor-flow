@@ -18,6 +18,7 @@ import { useApiForm } from '@/lib/forms/use-api-form'
 import { BlockedSitesDetails } from './blocked-sites-details'
 import { LanguageHint, useLanguageCaution } from './language-caution'
 import { LeaveOutRussiaField } from './leave-out-russia-field'
+import { BY_HAND_ID } from './idea/idea-allowance-note'
 import { LimitNotice } from './limit-notice'
 
 const NAME_MAX = 100
@@ -96,7 +97,7 @@ export function NewBotForm({
   })
 
   return (
-    <SettingsCard title={t('new.title')} lead={t('new.lead')}>
+    <SettingsCard id={BY_HAND_ID} title={t('new.title')} lead={t('new.lead')}>
       <form
         noValidate
         onSubmit={(event) => {

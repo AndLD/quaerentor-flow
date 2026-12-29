@@ -90,7 +90,7 @@ import {
   saveIntroVideoSchema,
   siteVideoFileSchema
 } from './site/intro-videos.js'
-import { botIdeaSchema, createBotIdeaSchema } from './bots/bot-idea.js'
+import { botIdeaSchema, createBotIdeaSchema, ideaAllowanceSchema } from './bots/bot-idea.js'
 import { postPreviewRequestSchema, postPreviewSchema } from './bots/post-preview.js'
 import {
   addDestinationSchema,
@@ -1126,6 +1126,14 @@ export const API_ROUTES = {
       "Asks the model for a bot from one sentence, on the user's own key or on the service's for a test; 422 sentence_limit for a sentence longer than the user's limit, 429 ideas_used, and where the service's key is spent 403 test_residence_needed, test_region or test_closed, 503 test_busy",
     body: createBotIdeaSchema,
     response: botIdeaSchema
+  },
+  getIdeaAllowance: {
+    method: 'get',
+    path: '/bot-ideas/allowance',
+    operationId: 'getIdeaAllowance',
+    summary:
+      "How many bots from a sentence the user has left in their window of 24 hours, of how many, when all of them are back, and whether the service's own are used up for them",
+    response: ideaAllowanceSchema
   },
   getBotIdea: {
     method: 'get',

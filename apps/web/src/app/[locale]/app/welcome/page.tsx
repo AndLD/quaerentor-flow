@@ -23,7 +23,7 @@ import { Link } from '@/i18n/navigation'
 import { nearestExample } from '@/lib/bots/nearest-example'
 import { readBots, readBotSetup } from '@/lib/bots/read-bots'
 import { readRuns } from '@/lib/bots/read-runs'
-import { hasOwnGeminiKey, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
+import { hasOwnGeminiKey, readIdeaAllowance, readTestMode, readTestRefusal } from '@/lib/bots/read-test'
 import { channelsOf } from '@/lib/bots/digest'
 import { readGuideFacts } from '@/lib/guide/read-facts'
 import {
@@ -83,12 +83,19 @@ function MadeBot({ name }: { name: string }): JSX.Element {
  */
 async function setupContent(bot: Bot | null, language: string, timeZone: string): Promise<ReactNode> {
   if (bot === null) {
-    const [usage, mode, ownKey] = await Promise.all([readLimits(), readTestMode(), hasOwnGeminiKey()])
+    const [usage, mode, ownKey, allowance] = await Promise.all([
+      readLimits(),
+      readTestMode(),
+      hasOwnGeminiKey(),
+      readIdeaAllowance()
+    ])
     return (
       <FirstBotStep
         language={language}
         timeZone={timeZone}
         botLimit={usage.limits.bots}
+        botsUsed={usage.botsUsed}
+        allowance={allowance}
         sentenceLimit={usage.limits.sentenceLength}
         mode={mode}
         ownKey={ownKey}

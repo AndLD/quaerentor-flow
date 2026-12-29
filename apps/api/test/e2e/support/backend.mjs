@@ -289,6 +289,26 @@ try {
         })
         return
       }
+      // Requests of a user for bots from a sentence, made on their own key some hours ago in one window that began then (I-237), so that a spec need not make them
+      const ideasOf = query.get('seedIdeas')
+      if (ideasOf !== null) {
+        const owner = await db.user.findFirstOrThrow({ where: { email: ideasOf } })
+        const began = new Date(Date.now() - Number(query.get('hoursAgo') ?? '3') * 3_600_000)
+        await db.botIdea.createMany({
+          data: Array.from({ length: Number(query.get('count') ?? '1') }, () => ({
+            id: randomUUID(),
+            userId: owner.id,
+            sentence: 'news about space',
+            ownKey: true,
+            maxTopics: 3,
+            state: 'failed',
+            taken: true,
+            createdAt: began,
+            windowStart: began
+          }))
+        })
+        return
+      }
       const itemsOf = query.get('allowItemOf')
       const guestsOf = query.get('raiseGuestsOf')
       const user = await db.user.findFirstOrThrow({ where: { email: itemsOf ?? guestsOf ?? query.get('raiseBotsOf') } })

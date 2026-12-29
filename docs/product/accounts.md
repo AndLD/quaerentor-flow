@@ -126,7 +126,7 @@ serve a bot.
   counted with its tokens and cost, the next key when one is spent or refused. With none left the run fails with that reason ("the service has no
   key with room left"). **It never falls back to the user's keys**, those of a bot included, and a key of the service that fails never falls back
   to another source.
-- **A bot set up from a sentence** on the service's key is a request of the test mode's, under its limits (10 a day for the user, 60 for the service), and so
+- **A bot set up from a sentence** on the service's key is a request of the test mode's, under its limits (10 in a window of 24 hours for the user, 60 a day for the service), and so
   may use the part kept for the tests.
 - **The part kept for the tests.** A request of such a bot leaves the share of each cap that the [test mode](./plans-and-limits.md#the-test-mode)
   keeps for the test runs of new users (30 % by default), so that these bots never use it up; the test runs may take the whole cap. The dashboard

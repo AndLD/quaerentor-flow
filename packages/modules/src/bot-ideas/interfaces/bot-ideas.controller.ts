@@ -15,7 +15,13 @@ import {
   UnprocessableEntityException,
   UseGuards
 } from '@nestjs/common'
-import { API_ERROR_CODE, type BotIdea, type CreateBotIdea, createBotIdeaSchema } from '@quaerentor/contracts'
+import {
+  API_ERROR_CODE,
+  type BotIdea,
+  type CreateBotIdea,
+  createBotIdeaSchema,
+  type IdeaAllowance
+} from '@quaerentor/contracts'
 import { CurrentUser, SignedIn, type User } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
 import { TEST_FAILURE } from '../../test-mode/index.js'
@@ -68,6 +74,12 @@ export class BotIdeasController {
       if (!result.ok) throw refusal(result.error)
       return result.value
     })
+  }
+
+  /** Declared before `:ideaId`, which would take its name for an id. */
+  @Get('allowance')
+  allowance(@CurrentUser() user: User): Answer<IdeaAllowance> {
+    return this.ideas.allowance(user.id)
   }
 
   @Get(':ideaId')

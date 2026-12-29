@@ -66,7 +66,9 @@ jest.mock('../../src/lib/bots/read-test', () => ({
   readTestMode: () => Promise.resolve(null),
   readTestPost: () => Promise.resolve(null),
   // The user has a key of their own, and the bot a channel: the page offers no test run
-  hasOwnGeminiKey: () => Promise.resolve(true)
+  hasOwnGeminiKey: () => Promise.resolve(true),
+  readIdeaAllowance: () =>
+    Promise.resolve({ most: 10, left: 10, resetsAt: null, serviceUsedUp: false, readAt: '2026-12-29T10:00:00.000Z' })
 }))
 const mockHistoryOpen = jest.fn<boolean, []>()
 

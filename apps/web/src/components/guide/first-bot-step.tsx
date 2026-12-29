@@ -1,6 +1,6 @@
 'use client'
 
-import { SETUP_STEP, TEST_RESIDENCE, type TestMode, type Limit } from '@quaerentor/contracts'
+import { type IdeaAllowance, SETUP_STEP, TEST_RESIDENCE, type TestMode, type Limit } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { type JSX, useState } from 'react'
 import { IdeaCard } from '@/components/bots/idea/idea-card'
@@ -17,6 +17,10 @@ interface FirstBotStepProps {
   language: string
   timeZone: string
   botLimit: Limit
+  /** How many bots the user has now. */
+  botsUsed: number
+  /** What the user has left of the suggestions from a sentence (I-237). */
+  allowance: IdeaAllowance
   /** The most characters of the sentence that the bot is made from, by the user's plan. */
   sentenceLimit: number
   mode: TestMode
@@ -31,6 +35,8 @@ export function FirstBotStep({
   language,
   timeZone,
   botLimit,
+  botsUsed,
+  allowance,
   sentenceLimit,
   mode,
   ownKey
@@ -59,6 +65,8 @@ export function FirstBotStep({
         mode={mode}
         ownKey={ownKey}
         botLimit={botLimit}
+        botsUsed={botsUsed}
+        allowance={allowance}
         sentenceLimit={sentenceLimit}
         timeZone={timeZone}
         offersTest

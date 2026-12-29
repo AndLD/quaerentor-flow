@@ -3522,7 +3522,7 @@
           "perAddressADay": "Exécutions d’essai d’une adresse par jour",
           "keptForNewcomers": "Part de la journée réservée aux nouveaux venus",
           "judgementsPerUserADay": "Jugements de sujets d’un utilisateur par jour",
-          "ideasPerUserADay": "Bots créés à partir d’une phrase par un utilisateur par jour",
+          "ideasPerUserADay": "Bots créés à partir d’une phrase par un utilisateur sur une fenêtre de 24 heures",
           "ideasADay": "Bots créés à partir d’une phrase par jour avec les clés du service",
           "widerPerUser": "Exécutions avec recherche web d’un utilisateur au total",
           "widerADay": "Exécutions avec recherche web par jour",
@@ -4076,7 +4076,22 @@
     "fieldError": "Remplissez ce champ.",
     "searchesWeb": "L’essai cherche aussi sur le web, pas seulement dans les actualités.",
     "newsOnly": "Seules les actualités sont cherchées maintenant : la recherche web des essais gratuits est épuisée. Le bot peut chercher sur le web avec votre propre clé Tavily.",
-    "blockedError": "La ligne {line} des sites bloqués n’est ni un domaine comme example.com ni une terminaison comme .ru."
+    "blockedError": "La ligne {line} des sites bloqués n’est ni un domaine comme example.com ni une terminaison comme .ru.",
+    "allowance": {
+      "left": "Suggestions de l’IA : {left} restantes sur {most}.",
+      "back": "{day, select, today {Les {most} reviennent aujourd’hui à {time}, dans {wait}.} other {Les {most} reviennent demain à {time}, dans {wait}.}}",
+      "waitHoursMinutes": "{hours} h {minutes} min",
+      "waitHours": "{hours} h",
+      "waitMinutes": "{minutes} min",
+      "untouched": "Suggestions de l’IA : {most} sur {most} restantes, pour 24 heures à partir de la première demande.",
+      "eachCounts": "Chaque demande compte, une question en retour et une nouvelle demande aussi.",
+      "none": "Il ne reste aucune suggestion de l’IA.",
+      "byHandNow": "Un bot peut être créé à la main dès maintenant.",
+      "byHand": "Créer un bot à la main",
+      "serviceNone": "Aucune suggestion de l’IA n’est disponible pour le moment.",
+      "serviceKey": "Votre propre clé Gemini les ouvre.",
+      "addKey": "Ajouter votre propre clé"
+    }
   },
   "Setup": {
     "title": "Votre première publication",

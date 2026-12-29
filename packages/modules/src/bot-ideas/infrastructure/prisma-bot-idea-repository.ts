@@ -7,8 +7,10 @@ import {
   type IdeaFull,
   type IdeaLimits,
   type IdeaOutcome,
+  type IdeaStanding,
   type StoredIdea
 } from '../application/bot-idea-repository.js'
+import { type WindowedIdea, windowOf } from '../application/idea-window.js'
 
 export class PrismaBotIdeaRepository implements BotIdeaRepository {
   constructor(private readonly database: Database) {}
@@ -19,16 +21,47 @@ export class PrismaBotIdeaRepository implements BotIdeaRepository {
       await transaction.$executeRaw`select pg_advisory_xact_lock(hashtext('bot_ideas'))`
       // The day's counts are of what is left
       await transaction.botIdea.deleteMany({ where: { createdAt: { lte: rollingWindowStart(at) } } })
-      const made = await transaction.botIdea.count({ where: { userId: idea.userId } })
-      if (made >= limits.ideasPerUserADay) return IDEA_FULL.User
-      if (!idea.ownKey && (await transaction.botIdea.count({ where: { ownKey: false } })) >= limits.ideasADay) {
-        return IDEA_FULL.Service
-      }
+      const window = windowOf(await this.userIdeas(transaction, idea.userId), at)
+      if (window.used >= limits.ideasPerUserADay) return IDEA_FULL.User
+      if (!idea.ownKey && (await this.serviceIsFull(transaction, limits))) return IDEA_FULL.Service
       await transaction.botIdea.create({
-        data: { ...idea, language: idea.language ?? null, state: IDEA_STATE.Thinking, createdAt: at }
+        data: {
+          ...idea,
+          language: idea.language ?? null,
+          state: IDEA_STATE.Thinking,
+          createdAt: at,
+          windowStart: window.startedAt ?? at
+        }
       })
       return null
     })
+  }
+
+  async standing(userId: string, at: Date, limits: IdeaLimits): Promise<IdeaStanding> {
+    // Read between deletions: a request a day old is gone from the rows and from the counts alike
+    const live = await this.database.botIdea.findMany({
+      where: { createdAt: { gt: rollingWindowStart(at) }, OR: [{ userId }, { ownKey: false }] },
+      select: { userId: true, ownKey: true, createdAt: true, windowStart: true }
+    })
+    return {
+      ...windowOf(
+        live.filter((each) => each.userId === userId),
+        at
+      ),
+      serviceFull: live.filter((each) => !each.ownKey).length >= limits.ideasADay
+    }
+  }
+
+  /** The user's requests of the last day, which are all that a window of a day can hold. */
+  private userIdeas(database: Pick<Database, 'botIdea'>, userId: string): Promise<WindowedIdea[]> {
+    return database.botIdea.findMany({
+      where: { userId },
+      select: { createdAt: true, windowStart: true }
+    })
+  }
+
+  private async serviceIsFull(database: Pick<Database, 'botIdea'>, limits: IdeaLimits): Promise<boolean> {
+    return (await database.botIdea.count({ where: { ownKey: false } })) >= limits.ideasADay
   }
 
   async find(userId: string, id: string): Promise<BotIdea | null> {

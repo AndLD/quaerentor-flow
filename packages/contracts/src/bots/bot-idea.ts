@@ -87,6 +87,24 @@ export const botIdeaSchema = z.object({
 })
 export type BotIdea = z.infer<typeof botIdeaSchema>
 
+/**
+ * What the user has left of the bots proposed from a sentence (I-237): one window of 24 hours from their first request, which gives all of
+ * them back at its end. The service's own day is never a number here, only whether it is used up for this user.
+ */
+export const ideaAllowanceSchema = z.object({
+  /** The most requests of a window: the limit of a user. */
+  most: z.number().int().nonnegative(),
+  /** The requests left in the window now. */
+  left: z.number().int().nonnegative(),
+  /** When the window ends and all the requests are back; none before the first request of a window. */
+  resetsAt: z.iso.datetime().nullable(),
+  /** The service's own requests of the day are used up and the user would spend one of them: they have none for now. */
+  serviceUsedUp: z.boolean(),
+  /** When this was read, from which the page counts the hours to the reset. */
+  readAt: z.iso.datetime()
+})
+export type IdeaAllowance = z.infer<typeof ideaAllowanceSchema>
+
 /** The hourly deletion of the ideas older than a day, whose sentences are kept no longer. */
 export const BOT_IDEA_TASK = { Prune: 'prune' } as const
 
