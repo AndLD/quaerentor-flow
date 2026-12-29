@@ -4,6 +4,7 @@ import {
   DESTINATION_MODE,
   DIGEST_CHANNEL,
   type Destination,
+  type DestinationMode,
   NETWORK,
   newChannelTemplate
 } from '@quaerentor/contracts'
@@ -16,15 +17,22 @@ export const isDigest = ({ network }: Pick<Destination, 'network'>): boolean => 
 export const channelsOf = (destinations: readonly Destination[]): Destination[] =>
   destinations.filter((destination) => !isDigest(destination))
 
-/** The configuration with the digest on, its template made as a new channel's; as it is where it is on already. */
-export function withDigest(configuration: BotConfiguration, language: BotLanguage): BotConfiguration {
+/**
+ * The configuration with the digest, its template made as a new channel's, in the mode asked; as it is where it is there already. The digest of a bot with
+ * readers is in the mode `off` when its owner's own chat is not to get the posts: the readers still do (task 27.4).
+ */
+export function withDigest(
+  configuration: BotConfiguration,
+  language: BotLanguage,
+  mode: DestinationMode = DESTINATION_MODE.Live
+): BotConfiguration {
   if (configuration.destinations.some(isDigest)) return configuration
   const digest: Destination = {
     id: newIdOf('digest'),
     network: NETWORK.Digest,
     channel: DIGEST_CHANNEL,
     template: newChannelTemplate(language),
-    mode: DESTINATION_MODE.Live
+    mode
   }
   return { ...configuration, destinations: [...configuration.destinations, digest] }
 }

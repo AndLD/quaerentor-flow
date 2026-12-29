@@ -295,6 +295,7 @@ export {
   telegramChannelSchema,
   isTimeZone,
   liveDestinations,
+  hasOffDigest,
   noneLive,
   newBotConfigurationSchema,
   scheduleSchema,
@@ -1310,6 +1311,14 @@ export {
   type LibrarySearchInput,
   type PublicBotCard
 } from './bots-library/library-list.js'
+
+export {
+  BOT_READERS_SHOWN,
+  botReaderLinkSchema,
+  botReadersSchema,
+  type BotReaderLink,
+  type BotReaders
+} from './readers/bot-readers.js'
 
 export {
   openReaderInvitationSchema,

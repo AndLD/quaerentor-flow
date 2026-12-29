@@ -4,6 +4,7 @@ import {
   type BotConfiguration,
   type CreateBot,
   DEFAULT_SCHEDULE_TIMES,
+  hasOffDigest,
   insecureFeedsOf,
   noneLive,
   PAUSE_REASON,
@@ -12,7 +13,15 @@ import {
   VERSION_AUTHOR,
   type VersionAuthor
 } from '@quaerentor/contracts'
-import { type Clock, DEFAULT_RUNNER_GROUP, failed, type Result, succeeded } from '@quaerentor/kernel'
+import {
+  type Clock,
+  DEFAULT_RUNNER_GROUP,
+  failed,
+  NO_READERS,
+  type ReaderFeed,
+  type Result,
+  succeeded
+} from '@quaerentor/kernel'
 import { BOT_LANGUAGE, type BotLanguage, isOfferedLanguage, type Limit, NETWORK } from '@quaerentor/contracts'
 import { atMost, LIMIT, breachedLimit, type Limits } from '../../plans/index.js'
 import { nextRunOf } from '../domain/next-run.js'
@@ -73,19 +82,30 @@ export class Bots {
     private readonly clock: Clock,
     private readonly newId: () => string,
     private readonly limits: BotLimits,
-    private readonly newBotSchedule: NewBotSchedule = () => Promise.resolve(undefined)
+    private readonly newBotSchedule: NewBotSchedule = () => Promise.resolve(undefined),
+    private readonly readers: ReaderFeed = NO_READERS
   ) {}
+
+  /**
+   * Whether a bot with no live destination works all the same, for its readers (task 27.2, 27.4): it has a digest whose owner's own chat is off, and readers
+   * who may get its posts now. It is the rule by which a run starts, so what the cabinet shows of the next run follows it.
+   */
+  private async worksForReaders(botId: string, userId: string, offDigest: boolean): Promise<boolean> {
+    return offDigest && (await this.readers.audienceOf(botId, userId)).readers.length > 0
+  }
 
   async list(owner: BotOwner): Promise<BotOverview[]> {
     const now = this.clock.now()
-    return (await this.repository.list(owner.id)).map((listed) => {
-      if ('unreadable' in listed) return { ...listed, nextRunAt: null }
-      const { times, timeZone, live, ...summary } = listed
-      return {
-        ...summary,
-        nextRunAt: summary.state === BOT_STATE.Active && live ? nextRunOf(times, timeZone, now) : null
-      }
-    })
+    return Promise.all(
+      (await this.repository.list(owner.id)).map(async (listed): Promise<BotOverview> => {
+        if ('unreadable' in listed) return { ...listed, nextRunAt: null }
+        const { times, timeZone, live, offDigest, ...summary } = listed
+        const works =
+          summary.state === BOT_STATE.Active &&
+          (live || (await this.worksForReaders(summary.id, owner.id, offDigest === true)))
+        return { ...summary, nextRunAt: works ? nextRunOf(times, timeZone, now) : null }
+      })
+    )
   }
 
   /** The newest version of a user's bot and its configuration; none for a bot that is gone. */
@@ -94,11 +114,16 @@ export class Bots {
     return bot && { version: bot.version, configuration: bot.configuration }
   }
 
-  /** The time of a bot's next scheduled run; none for a paused bot, or one with no live destination, whose runs do not start. */
-  nextRunOf(bot: StoredBot): Date | null {
-    return bot.state === BOT_STATE.Active && !noneLive(bot.configuration.destinations)
-      ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, this.clock.now())
-      : null
+  /**
+   * The time of a bot's next scheduled run; none for a paused bot, or one whose runs do not start: it has no live destination, unless its owner's own chat is
+   * off and its readers get the posts (task 27.4).
+   */
+  async nextRunOf(bot: StoredBot): Promise<Date | null> {
+    if (bot.state !== BOT_STATE.Active) return null
+    const { destinations } = bot.configuration
+    const works =
+      !noneLive(destinations) || (await this.worksForReaders(bot.id, bot.userId, hasOffDigest(destinations)))
+    return works ? nextRunOf(bot.configuration.schedule.times, bot.configuration.timeZone, this.clock.now()) : null
   }
 
   /** The name of a user's bot, for what tells of it; none for a bot that is gone. */

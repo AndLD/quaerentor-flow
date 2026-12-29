@@ -16,7 +16,13 @@ import {
   type SkipReason
 } from '@quaerentor/kernel'
 import { isDeepStrictEqual } from 'node:util'
-import { BOT_STATE, DESTINATION_MODE, draftOverLive, NETWORK, readStoredConfiguration } from '@quaerentor/contracts'
+import {
+  BOT_STATE,
+  DESTINATION_MODE,
+  draftOverLive,
+  hasOffDigest,
+  readStoredConfiguration
+} from '@quaerentor/contracts'
 import type { Database } from '../../database/index.js'
 import { USER_ACCESS } from '../../accounts/index.js'
 import { UnreadableBotError } from '../../bots/index.js'
@@ -83,8 +89,7 @@ function destinationsOf(configuration: unknown): readonly { id: string; mode: st
 }
 
 /** Whether the configuration has a digest whose owner's own chat is off, which the bot's readers may still get the posts of (task 27.2). */
-const hasOffDigest = (configuration: unknown): boolean =>
-  destinationsOf(configuration).some(({ network, mode }) => network === NETWORK.Digest && mode === DESTINATION_MODE.Off)
+const hasOffDigestIn = (configuration: unknown): boolean => hasOffDigest(destinationsOf(configuration))
 
 /** Whether the configuration has destinations and none is live. */
 const hasNoneLive = (configuration: unknown): boolean => {
@@ -409,7 +414,7 @@ export class PrismaRunRepository implements RunRepository {
       if (
         RUNS_FOR_LIVE_CHANNELS.includes(trigger) &&
         hasNoneLive(version.configuration) &&
-        !(readers && hasOffDigest(version.configuration))
+        !(readers && hasOffDigestIn(version.configuration))
       )
         return { refused: RUN_FAILURE.NoLiveChannel }
       if (trigger === RUN_TRIGGER.ChannelTest) {

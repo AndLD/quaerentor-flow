@@ -1625,7 +1625,8 @@
       "languageNotesHint": "Eine Regel pro Zeile, für die Prüfung der Sprache der Beiträge.",
       "serviceTexts": "Einige Texte der Vorlagen sind noch die, die wir mitgegeben haben. Auch {language, select, uk {ins Ukrainische} ru {ins Russische} fr {ins Französische} de {ins Deutsche} pl {ins Polnische} other {ins Englische}} übertragen?",
       "serviceTextsChange": "Ändern",
-      "serviceTextsKeep": "So lassen, wie sie sind"
+      "serviceTextsKeep": "So lassen, wie sie sind",
+      "readersLanguage": "{count, plural, one {# Leser dieses Bots spricht} other {# Leser dieses Bots sprechen}} eine andere Sprache als die Beiträge ({language}). Nichts wird übersetzt: Die Beiträge bleiben auf {language}. Sie können fortfahren."
     },
     "schedule": {
       "times": "Läufe",
@@ -1811,6 +1812,32 @@
         "yes": "Ja, umschalten",
         "no": "Live lassen",
         "working": "Wird umgeschaltet …"
+      },
+      "readers": {
+        "title": "Leser",
+        "lead": "Menschen ohne Konto, die die Beiträge dieses Bots in ihrem eigenen privaten Chat mit dem Telegram-Bot des Dienstes erhalten, sobald sie über einen Einladungslink Start drücken. Ihr eigener Chat ist ein Eintrag der Liste und kann aus sein, während die Leser die Beiträge erhalten.",
+        "entries": "Wer die Beiträge erhält",
+        "ownChat": "Ihr privater Chat",
+        "none": "Noch kein Leser. Kopieren Sie einen Einladungslink für diesen Bot und schicken Sie ihn, oder fügen Sie eine Person hinzu, die über einen anderen Link gekommen ist.",
+        "takeOut": "Entfernen",
+        "takeOutFor": "{name} aus diesem Bot entfernen",
+        "removedNote": "Ein Admin hat diese Person entfernt: Ihr wird nichts gesendet.",
+        "addLead": "Fügen Sie eine Person hinzu, die über eine Einladung gekommen ist und Beiträge erhält. Wer nicht über einen Link Start gedrückt hat, kann nicht hinzugefügt werden: Kopieren Sie einen Link für diesen Bot und schicken Sie ihn.",
+        "add": "Leser hinzufügen",
+        "closeAdd": "Schließen",
+        "noneToAdd": "Niemand zum Hinzufügen: Alle, die Beiträge erhalten, sind schon in diesem Bot, oder nichts passt.",
+        "candidates": "Personen, die hinzugefügt werden können",
+        "addFor": "{name} zu diesem Bot hinzufügen",
+        "copyLink": "Einladungslink kopieren",
+        "closeLink": "Schließen",
+        "linkLead": "Ein Link für diesen Bot: Seine Beiträge kommen bei der Person gleich nach Start an. Hat der Bot schon einen Link in dieser Sprache, wird er wieder angezeigt und kein neuer erstellt.",
+        "noKey": "An die Leser geht vorerst nichts: Dieser Bot hat keinen Schlüssel, mit dem er arbeiten kann.",
+        "noKeyLink": "Schlüssel hinzufügen",
+        "noDigest": "Dieser Bot hat Leser, aber keinen Digest, über den ihre Beiträge gesendet werden, daher erhalten sie nichts.",
+        "giveDigest": "Beiträge an Leser senden",
+        "working": "Wird ausgeführt…",
+        "more": "Nur die neuesten {count} Leser werden gezeigt.",
+        "allReaders": "Alle Leser stehen auf der Seite der Leser im Admin-Bereich."
       }
     },
     "runs": "Läufe und Beiträge",
@@ -5133,7 +5160,9 @@
       "fr": "Französisch",
       "de": "Deutsch",
       "pl": "Polnisch"
-    }
+    },
+    "workingTitle": "Ein gültiger Link",
+    "workingLine": "Ein Link dieses Bots auf {language} wurde schon erstellt, daher wird er wieder angezeigt und kein neuer erstellt."
   },
   "Invite": {
     "bot": "„{name}“ schickt Ihnen seine Beiträge in Telegram.",

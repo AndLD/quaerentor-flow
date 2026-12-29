@@ -1,6 +1,6 @@
 'use client'
 
-import type { Bot } from '@quaerentor/contracts'
+import type { Bot, ReaderLanguageCode } from '@quaerentor/contracts'
 import { useTranslations } from 'next-intl'
 import { useChannelName } from '@/lib/bots/use-channel-name'
 import { type JSX, useState } from 'react'
@@ -19,7 +19,16 @@ import { TemplateCard } from './template-card'
 import { usePostText } from './use-post-text'
 
 /** How a bot's posts look: their language and topics, and the template of each channel beside the post it makes. */
-export function PostForm({ bot, timeZone }: { bot: Bot; timeZone: string }): JSX.Element {
+export function PostForm({
+  bot,
+  timeZone,
+  readerLanguages
+}: {
+  bot: Bot
+  timeZone: string
+  /** The languages of the bot's readers who get its posts, for its owner who may have readers; none for everyone else (task 27.4) */
+  readerLanguages?: readonly ReaderLanguageCode[]
+}): JSX.Element {
   const t = useTranslations('Bots.post')
   const nameOf = useChannelName()
   const [draft, setDraft] = useState<PostDraft>(() => postDraftOf(bot.configuration))
@@ -60,7 +69,12 @@ export function PostForm({ bot, timeZone }: { bot: Bot; timeZone: string }): JSX
       }}
     >
       <div className="grid min-w-0 gap-6">
-        <LookCard draft={draft} errorOf={errorOf} onChange={change} />
+        <LookCard
+          draft={draft}
+          errorOf={errorOf}
+          onChange={change}
+          {...(readerLanguages !== undefined && { readerLanguages })}
+        />
         <RussiaHint
           botId={bot.id}
           language={draft.language}

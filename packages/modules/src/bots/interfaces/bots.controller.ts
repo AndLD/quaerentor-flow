@@ -252,8 +252,11 @@ const placesOf = (destinations: readonly { id: string; network: string; channel:
   new Map(destinations.map(({ id, network, channel }) => [id, `${network} ${channel}`]))
 
 /** The bot of a result, with the time of its next run, or the HTTP error of its failure. */
-function botOf(result: Result<StoredBot, BotFailure | LimitBreach>, nextRunOf: (bot: StoredBot) => Date | null): Bot {
-  if (result.ok) return answerOf(result.value, nextRunOf(result.value))
+async function botOf(
+  result: Result<StoredBot, BotFailure | LimitBreach>,
+  nextRunOf: (bot: StoredBot) => Promise<Date | null>
+): Promise<Bot> {
+  if (result.ok) return answerOf(result.value, await nextRunOf(result.value))
   throw botRefusal(result.error)
 }
 
@@ -271,11 +274,8 @@ export class BotsController {
     @Inject(BOT_GIFTS) private readonly gifts: BotGifting
   ) {}
 
-  private botOf(result: Result<StoredBot, BotFailure | LimitBreach>, holder?: BotOwner): Bot {
-    return seenBy(
-      botOf(result, (bot) => this.bots.nextRunOf(bot)),
-      holder
-    )
+  private async botOf(result: Result<StoredBot, BotFailure | LimitBreach>, holder?: BotOwner): Promise<Bot> {
+    return seenBy(await botOf(result, (bot) => this.bots.nextRunOf(bot)), holder)
   }
 
   /** The channels the bot has now, each by its id with its network and address, read only for a manager, whose save is told to the owner by what it changed. */
@@ -330,7 +330,7 @@ export class BotsController {
   ): Answer<Bot> {
     return this.channelsBefore(owner, botId).then((before) =>
       this.bots.update(owner, botId, body).then(async (result) => {
-        const answer = this.botOf(result, owner)
+        const answer = await this.botOf(result, owner)
         await this.tellChannelChanges(owner, botId, body, before)
         return answer
       })
@@ -413,7 +413,7 @@ export class BotsController {
       if (!result.ok) throw connectRefusal(result.error)
       await noteGift(this.gifts, owner, botId, GIFT_KIND.ChannelToken, body.destination.id)
       await tellOwner(this.notices, owner, botId, MANAGER_ACT.ChannelAdded, MANAGER_ACT.TokenGiven)
-      return seenBy(answerOf(result.value, this.bots.nextRunOf(result.value)), owner)
+      return seenBy(answerOf(result.value, await this.bots.nextRunOf(result.value)), owner)
     })
   }
 

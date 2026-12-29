@@ -60,6 +60,18 @@ export class ReaderAdmin implements ReaderUpkeep {
     return person && withoutEmail(person, emails)
   }
 
+  /**
+   * The readers of one bot in any state, newest first, at most `limit` and whether there are more, with no email: for the bot's owner, whose page of
+   * channels shows them (task 27.4). Whether the person asking owns the bot and may have readers is the route's.
+   */
+  async ofBot(
+    botId: string,
+    limit: number
+  ): Promise<{ readonly people: readonly DirectoryPerson[]; readonly more: boolean }> {
+    const page = await this.list({ botId }, limit, false)
+    return { people: page.people, more: page.next !== undefined }
+  }
+
   ownBots(ownerId: string): Promise<readonly OwnBot[]> {
     return this.directory.ownBots(ownerId)
   }

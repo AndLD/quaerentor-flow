@@ -10,7 +10,7 @@ export {
   type ShownLink
 } from './application/reader-links.js'
 export { READER_ADMIN, ReaderAdmin, type ReaderUpkeep } from './application/reader-admin.js'
-export { READER_VERDICT, ReaderRule, type ReaderVerdict } from './application/reader-rule.js'
+export { READER_RULE, READER_VERDICT, ReaderRule, type ReaderVerdict } from './application/reader-rule.js'
 export { READERS, Readers } from './application/readers.js'
 export { isInvitationCode, INVITATION_CODE_LENGTH, siteAddressOf } from './domain/invitation-code.js'
 export { READER_STATE, type Person, type Reader, type ReaderOfBot, type ReaderState } from './domain/reader.js'
@@ -24,7 +24,6 @@ export {
   createReaderRule,
   createReaders,
   READER_FEED,
-  READER_RULE,
   readerFeedProvider,
   readersAllowedOf,
   ReadersModule,

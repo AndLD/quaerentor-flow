@@ -78,9 +78,9 @@ export class BotDraftsController {
     @Param('botId') botId: string,
     @Body(new ZodValidationPipe(publishDraftSchema)) body: PublishDraft
   ): Answer<Bot> {
-    return this.drafts.publish(owner, botId, body).then((result) => {
+    return this.drafts.publish(owner, botId, body).then(async (result) => {
       if (!result.ok) throw botRefusal(result.error)
-      return seenBy(answerOf(result.value, this.bots.nextRunOf(result.value)), owner)
+      return seenBy(answerOf(result.value, await this.bots.nextRunOf(result.value)), owner)
     })
   }
 

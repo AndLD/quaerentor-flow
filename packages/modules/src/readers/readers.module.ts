@@ -10,8 +10,9 @@ import { EMAIL_SITE_URL } from '../notifications/index.js'
 import { READER_ADMIN, ReaderAdmin } from './application/reader-admin.js'
 import { ReaderAudiences } from './application/reader-audience.js'
 import { READER_LINKS, ReaderLinks } from './application/reader-links.js'
-import { ReaderRule } from './application/reader-rule.js'
+import { READER_RULE, ReaderRule } from './application/reader-rule.js'
 import { READERS, Readers } from './application/readers.js'
+import { BotReadersController } from './interfaces/bot-readers.controller.js'
 import { ReaderInvitationPageController } from './interfaces/reader-invitation-page.controller.js'
 import { ReadersAdminController } from './interfaces/readers-admin.controller.js'
 import { PrismaReaderDirectory } from './infrastructure/prisma-reader-directory.js'
@@ -46,16 +47,13 @@ export const READER_FEED = Symbol('ReaderFeed')
 /** What a module that asks the stages' readers adds to its providers. */
 export const readerFeedProvider = { provide: READER_FEED, useFactory: createReaderFeed, inject: [DATABASE, CLOCK] }
 
-/** The token of `ReaderRule` among the providers. */
-export const READER_RULE = Symbol('ReaderRule')
-
 /**
  * The readers of a bot (phase 27), for the API: the readers, the invitation links and the rule of who may have readers, for the pages that
  * the other tasks of the phase make, the routes of the admin page of the readers (task 27.3), and the open reading of a link for the page of an
  * invitation (27.5).
  */
 @Module({
-  controllers: [ReadersAdminController, ReaderInvitationPageController],
+  controllers: [ReadersAdminController, ReaderInvitationPageController, BotReadersController],
   providers: [
     { provide: READERS, useFactory: createReaders, inject: [DATABASE] },
     {
