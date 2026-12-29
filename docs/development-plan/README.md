@@ -46,7 +46,7 @@ is updated in the change that starts or finishes it.
 | 24 | Review before publishing: a user who switches it on sees each post as built, edits its text and publishes or discards it | 17 | C2–C3 | ✅ Done |
 | 25 | The bots library: a user publishes a bot with a public profile, everyone can find it, read how it is set and see its last posts, and any user can copy it to their own account | 41 | C2–C3 | ✅ Done |
 | 26 | More languages: the whole service in French, German and Polish, and bots that write in them | 34 | C2–C3 | ✅ Done |
-| 27 | Readers of a bot: a person with no account gets the posts of the bots an admin chose, from the service's Telegram bot, by one link and Start | 22 | C2–C3 | ⬜ Not started |
+| 27 | Readers of a bot: a person with no account gets the posts of the bots an admin chose, from the service's Telegram bot, by one link and Start | 22 | C2–C3 | ✅ Done |
 |  | **Total of Phases 1–27** | **801** | | |
 <!-- plan-summary:end -->
 
