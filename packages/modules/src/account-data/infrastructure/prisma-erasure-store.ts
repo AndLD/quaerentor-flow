@@ -62,6 +62,19 @@ export class PrismaErasureStore implements ErasureStore {
       // What the user shared stays with the library, with no one's name
       await transaction.libraryEntry.updateMany({ where: { addedBy: userId }, data: { addedBy: null } })
       await transaction.dataRequestTest.deleteMany({ where: { userId } })
+      // The account's chat is a reader's id too (task 27.6): the person as a reader of other owners' bots goes with the account, whether or not the clean-up is on,
+      // and so does what was sent to them, which the erasure of the bots above does not reach (the bots of others hold those rows)
+      const chat = await transaction.telegramChat.findUnique({ where: { userId }, select: { chatId: true } })
+      if (chat !== null) {
+        await transaction.telegramReader.deleteMany({ where: { telegramId: chat.chatId } })
+        await transaction.readerDelivery.deleteMany({ where: { telegramId: chat.chatId } })
+        // The chat is named in the digests of a bot the user handed over (`private_chat`), and in the codes that wait to move it to another account
+        await transaction.delivery.updateMany({
+          where: { privateChat: String(chat.chatId) },
+          data: { privateChat: null }
+        })
+        await transaction.telegramLinkCode.deleteMany({ where: { chatId: chat.chatId } })
+      }
       // The versions and the secrets of a bot go with it, the sessions, the keys, the limits and the deletion with the user
       await transaction.bot.deleteMany({ where: { userId } })
       await transaction.ongoingAlarm.deleteMany({ where: { name: { startsWith: ongoingOfUser(userId) } } })

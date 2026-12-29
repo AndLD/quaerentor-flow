@@ -227,9 +227,15 @@ export class PrismaReaderDirectory implements ReaderDirectory {
     })
   }
 
-  async delete(telegramId: string): Promise<DirectoryOutcome> {
-    const { count } = await this.database.telegramReader.deleteMany({ where: { telegramId: BigInt(telegramId) } })
-    return count > 0 ? Done : NotFound
+  /** The record and what was sent to the person (`reader_deliveries`, by Telegram's id), which is theirs as much as the record is (task 27.6). */
+  delete(telegramId: string): Promise<DirectoryOutcome> {
+    const id = BigInt(telegramId)
+    return this.database.$transaction(async (transaction) => {
+      const { count } = await transaction.telegramReader.deleteMany({ where: { telegramId: id } })
+      if (count === 0) return NotFound
+      await transaction.readerDelivery.deleteMany({ where: { telegramId: id } })
+      return Done
+    })
   }
 
   async cleanup(): Promise<ReaderCleanupSettings> {
@@ -245,11 +251,18 @@ export class PrismaReaderDirectory implements ReaderDirectory {
     })
   }
 
-  async deleteEnded(cutoff: Date): Promise<number> {
-    const { count } = await this.database.telegramReader.deleteMany({
-      where: { state: { in: [READER_STATE.Stopped, READER_STATE.Removed] }, stateAt: { lt: cutoff } }
+  /** The records of the stopped and the removed before the cutoff, with what was sent to each (task 27.6). */
+  deleteEnded(cutoff: Date): Promise<number> {
+    return this.database.$transaction(async (transaction) => {
+      // The rows are held while they are still ended, so that a Start by a link in between keeps its person; the records go before what was sent to them, as in `delete`
+      const ended = await transaction.$queryRaw<{ telegram_id: bigint }[]>`
+        select telegram_id from telegram_readers
+        where state in (${READER_STATE.Stopped}, ${READER_STATE.Removed}) and state_at < ${cutoff} for update`
+      const ids = ended.map(({ telegram_id }) => telegram_id)
+      const { count } = await transaction.telegramReader.deleteMany({ where: { telegramId: { in: ids } } })
+      await transaction.readerDelivery.deleteMany({ where: { telegramId: { in: ids } } })
+      return count
     })
-    return count
   }
 
   /** The row of a reader, held until the end of the transaction so that an admin's change and a person's Start do not cross. */

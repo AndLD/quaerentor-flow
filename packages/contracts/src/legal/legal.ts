@@ -26,7 +26,7 @@ export const isAcceptedLegalDocument = (document: LegalDocument): document is Ac
  */
 export const LEGAL_VERSIONS: Readonly<Record<LegalDocument, string>> = {
   [LEGAL_DOCUMENT.Terms]: '2026-12-25',
-  [LEGAL_DOCUMENT.Privacy]: '2026-12-28',
+  [LEGAL_DOCUMENT.Privacy]: '2026-12-29',
   [LEGAL_DOCUMENT.Cookies]: '2026-12-23'
 }
 
