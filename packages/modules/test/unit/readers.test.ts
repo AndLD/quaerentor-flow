@@ -101,21 +101,17 @@ describe("what the service's bot says to a reader", () => {
 })
 
 describe('who may have readers', () => {
-  it("needs the permission of the owner, and the owner's own keys", async () => {
+  it('needs the permission of the owner, and nothing of the key that a post is made on', async () => {
     const asked: string[] = []
-    const rule = (held: boolean, service: boolean): ReaderRule =>
-      new ReaderRule(
-        (owner) => {
-          asked.push(owner)
-          return Promise.resolve(held)
-        },
-        () => Promise.resolve(service)
-      )
-    expect(await rule(true, false).verdictOf('owner')).toBe(READER_VERDICT.Allowed)
-    expect(await rule(true, false).allows('owner')).toBe(true)
-    expect(await rule(false, false).verdictOf('owner')).toBe(READER_VERDICT.NoPermission)
-    expect(await rule(true, true).verdictOf('owner')).toBe(READER_VERDICT.ServiceKeys)
-    expect(await rule(false, true).allows('owner')).toBe(false)
+    const rule = (held: boolean): ReaderRule =>
+      new ReaderRule((owner) => {
+        asked.push(owner)
+        return Promise.resolve(held)
+      })
+    expect(await rule(true).verdictOf('owner')).toBe(READER_VERDICT.Allowed)
+    expect(await rule(true).allows('owner')).toBe(true)
+    expect(await rule(false).verdictOf('owner')).toBe(READER_VERDICT.NoPermission)
+    expect(await rule(false).allows('owner')).toBe(false)
     expect(new Set(asked)).toEqual(new Set(['owner']))
   })
 })

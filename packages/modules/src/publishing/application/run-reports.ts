@@ -116,8 +116,7 @@ export class RunReports {
 
 /** The reasons that the rule gives, by the words the store keeps them in; any other reason of the digest is `other`. */
 const HELD: Record<string, RunReaders['held']> = {
-  'no-permission': READERS_NOT_SENT.NoPermission,
-  'service-keys': READERS_NOT_SENT.ServiceKeys
+  'no-permission': READERS_NOT_SENT.NoPermission
 }
 
 /** What the run went without, from what its stages recorded; every reason cleaned once more of what has the form of a secret. */

@@ -43,8 +43,8 @@ little as can be**: one press on a page, Start in Telegram, one short message, a
 
 - A bot has readers only while **its owner is an admin with the permission for readers**; only they, and no guest of the bot, add and remove them. When the
   owner loses the permission, its readers get nothing until it is back. A bot handed over leaves its readers behind.
-- What readers get is always made on the **owner's own key** of the language model, the account's or the bot's. While an admin has put the owner on the
-  service's keys, the posts go to the owner's own chat alone, and the page says why. A [test run](./accounts.md#the-test-mode) and a test post never reach a reader.
+- What readers get is made on whatever key the bot's runs spend: the owner's own, the account's or the bot's, or, while an admin has put the owner on the
+  service's keys, the service's. Readers do not depend on it. A [test run](./accounts.md#the-test-mode) and a test post never reach a reader.
 
 ## The posts
 

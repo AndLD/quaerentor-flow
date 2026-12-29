@@ -476,7 +476,7 @@ describe('the readers of a bot', () => {
     expect(telegram.described.every((entry) => entry.text.length <= 512 && entry.text.includes('/privacy'))).toBe(true)
   })
 
-  it('asks who may have readers: an owner who holds the permission and is on no service keys', async () => {
+  it('asks who may have readers: an owner who holds the permission, whatever keys the owner is on', async () => {
     const rule = createReaderRule(database, clock)
     expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.NoPermission)
     expect(await rule.allows(OWNER)).toBe(false)
@@ -484,8 +484,9 @@ describe('the readers of a bot', () => {
     await database.userRole.create({ data: { userId: OWNER, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: now } })
     expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.Allowed)
     expect(await readersAllowedOf(database, clock)(OWNER)).toBe(true)
+    // An admin put the owner on the service's keys: the readers are no concern of that (the owner, 2026-12-29)
     await database.serviceKeyUser.create({ data: { userId: OWNER, enabledAt: now } })
-    expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.ServiceKeys)
+    expect(await rule.verdictOf(OWNER)).toBe(READER_VERDICT.Allowed)
     await database.serviceKeyUser.delete({ where: { userId: OWNER } })
     await database.userRole.delete({ where: { userId_roleId: { userId: OWNER, roleId: SUPER_ADMIN_ROLE_ID } } })
     expect(await rule.allows(OWNER)).toBe(false)

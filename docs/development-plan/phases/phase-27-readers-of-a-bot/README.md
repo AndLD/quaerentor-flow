@@ -16,7 +16,7 @@ Left for later, not planned: invitations made by users for their own bots, and t
 | # | Task | Agent | SP | Status |
 | - | ---- | ----- | -- | ------ |
 | [27.1](./27.1.md) | Keep the readers and their invitation links, and let a person become a reader by Start in the service's Telegram bot, with an account or without | C3 | 5 | ✅ |
-| [27.2](./27.2.md) | Send a bot's post to several private chats: written once, each reader's sending by itself, and only on the owner's own key | C3 | 5 | ✅ |
+| [27.2](./27.2.md) | Send a bot's post to several private chats: written once, each reader's sending by itself, whatever key the post was made on | C3 | 5 | ✅ |
 | [27.3](./27.3.md) | Give the admin area its page of readers: the list with its filters, the links to make, copy and cancel, and what an admin does with a reader | C2 | 5 | ⬜ |
 | [27.4](./27.4.md) | Show a bot's readers on its page of channels: the owner's own chat as one entry, readers added and removed, and a link for this bot | C2 | 3 | ⬜ |
 | [27.5](./27.5.md) | Make the page of an invitation, which opens the bot in Telegram by itself, and keeps the logo, one line and one button where the browser does not let it | C2 | 2 | ✅ |
@@ -27,7 +27,7 @@ Task status: ⬜ not started · 🟡 in progress (branch noted in the task's log
 
 **Exit criteria:** An admin makes a link for a bot in Ukrainian and copies it; a person with no account opens it on a phone, straight in Telegram or through the page that opens Telegram by itself, presses Start, reads one message in Ukrainian, and gets the
 bot's next scheduled post; the admin sees them in the list, adds them to a second bot in another language after a warning, takes them out and adds them back; a removed person does not return by
-the old link; a chat that blocked the bot fails neither the run nor the other readers' posts; a bot whose owner is on the service's keys or has no permission sends to no reader; nothing on a reader's way shows a button or a command to stop.
+the old link; a chat that blocked the bot fails neither the run nor the other readers' posts; a bot whose owner has no permission sends to no reader, and one whose owner is on the service's keys still does; nothing on a reader's way shows a button or a command to stop.
 
 ## Implementation log
 
