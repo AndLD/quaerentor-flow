@@ -73,8 +73,8 @@ The orchestrator reads this block (the procedure `run-flow`); a setting left out
 | 10i | cut | `0.2.11` | 10h | the owner's word that `0.2.11` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
 | 10j | tasks | `27.1`, `27.2`, `27.3`, `27.4`, `27.5`, `27.6` | 10i | — | 22 | 5.5% | Sonnet 5.5 at high effort, reviews by Opus 5.5 | ✅ |
 | 10k | cut | `0.2.12` | 10j | the owner's word that `0.2.12` is complete | 1 | 0.7% | Sonnet 5.5 | ✅ |
-| 10l | tasks | `I-234`, `I-235`, `I-237` | 10k | — | 8 | 2% | Sonnet 5.5 at high effort | 🟡 |
-| 10m | cut | `0.2.13` | 10l | — | 1 | 0.7% | Sonnet 5.5 | ⬜ |
+| 10l | tasks | `I-234`, `I-235`, `I-237` | 10k | — | 8 | 2% | Sonnet 5.5 at high effort | ✅ |
+| 10m | cut | `0.2.13` | 10l | — | 1 | 0.7% | Sonnet 5.5 | 🟡 |
 | 12 | tasks | `21.17`, `16.9` | 10m | the acceptance | 4 | 1% | Sonnet 5.5 at high effort | ⬜ |
 
 State: ⬜ not started · 🟡 running · ⏸ waits for the owner · ⛔ blocked · ✅ done. The State column is a cache of the repository's state; the log is the record.

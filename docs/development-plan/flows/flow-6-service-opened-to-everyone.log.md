@@ -3805,3 +3805,26 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-237
 - **Executor:** session · **Worker:** `local_2e5644d1-4c07-4738-ae19-a7130782fc92` (f6-r55-i-237) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
 - **Wave:** row 55
+
+### 2026-12-29 10:28 — step 10l ended: partial
+- **Unit:** I-235
+- **Status:** done, #837 (6b052b13) merged at 09:33, 21 checks green, the trees equal. No migration, the stamp is unused. The list of the videos keeps the form that `0.2.12` reads; each device's video and the players are in a row of their own that the first save makes
+- **For the note of the release:** before going back, ten videos at most may be kept. One rerun of the browser tests that run alone, for the known flaky test of the library
+
+### 2026-12-29 10:28 — step 10l ended: partial
+- **Unit:** I-234
+- **Status:** done, #836 (951aaf9e) merged at 10:03, 21 checks green, the trees equal; an Opus review of the guards, its findings on the transaction and the audit fixed
+- **Decision D1:** a bot that is in no list and is added to any language goes into the list of its own language too, when that has room. It follows the map that the owner checked ("choose a bot for the first time: its own language is ticked, if that list has room"); told to the owner at 10:22
+- **Left:** `bot_profiles.landing_order` stays for one release, for the way back, and is dropped after `0.2.13`
+
+### 2026-12-29 10:28 — step 10l ended: done
+- **Unit:** I-237
+- **Status:** done, #838 (ef2da33a) merged at 10:26, 21 checks green, the trees equal. One nullable column with a backfill of the last 24 hours
+
+### 2026-12-29 10:28 — decision D0: wave 55 done; wave 56 next: 10m
+- **Gate:** 5-hour 13% (resets 13:20), week 46%: the cut fits. The migrations of the two issues were read by the orchestrator: both add only, and going back leaves them unread
+
+### 2026-12-29 10:28 — step 10m started
+- **Unit:** 10m
+- **Executor:** session · **Worker:** `local_4b34f305-8076-4588-bb69-194b8fcde9d6` (f6-r56-cut-0-2-13) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Wave:** row 56
