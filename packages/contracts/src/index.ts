@@ -268,6 +268,7 @@ export {
   botProposalSchema,
   createBotIdeaSchema,
   IDEA_DESCRIPTION_MAX,
+  ideaAllowanceSchema,
   IDEA_NAME_MAX,
   IDEA_SENTENCE,
   IDEA_STATE,
@@ -275,6 +276,7 @@ export {
   type BotIdeaJob,
   type BotProposal,
   type CreateBotIdea,
+  type IdeaAllowance,
   type IdeaState
 } from './bots/bot-idea.js'
 export { buildOpenApiDocument, type OpenApiDocument } from './openapi.js'
@@ -654,6 +656,31 @@ export {
   type LibraryReason,
   type PublishRight
 } from './admin/bots-library.js'
+export {
+  copyLandingOrderSchema,
+  DEFAULT_LANDING_SETTINGS,
+  LANDING_LIST_MAX,
+  LANDING_MARK,
+  LANDING_RESERVE_MAX,
+  LANDING_SHOWN_DEFAULT,
+  LANDING_SHOWN_MAX,
+  LANDING_SHOWN_MIN,
+  landingCapacityOf,
+  landingLanguageSchema,
+  landingListBotSchema,
+  landingListSchema,
+  landingMarksOf,
+  landingSettingsSchema,
+  landingStateSchema,
+  saveLandingListSchema,
+  type CopyLandingOrder,
+  type LandingList,
+  type LandingListBot,
+  type LandingMark,
+  type LandingSettings,
+  type LandingState,
+  type SaveLandingList
+} from './admin/landing-lists.js'
 export {
   MOST_REVIEW_RULES,
   MOST_TAGS_OF_A_REVIEW_RULE,
@@ -1073,12 +1100,14 @@ export {
 } from './site/content.js'
 export {
   COMPUTER_PLAYER_BEFOREHAND,
+  INTRO_DEVICE,
   PLAYER_RATIO,
   PLAYER_SHAPE,
+  introDeviceSchema,
   phonePlayerBeforehand,
+  playerOf,
   playerShapeSchema,
-  playersOf,
-  type PlayerChoices,
+  type IntroDevice,
   type PlayerShape,
   type PlayerVideoShape
 } from './site/intro-video-player.js'
@@ -1100,10 +1129,14 @@ export {
   adminIntroVideosSchema,
   introVideoDraftSchema,
   introVideoSchema,
-  introVideoUpdateSchema,
+  introLanguagePlacesSchema,
+  introPlaceSchema,
+  introVideoPlacesDocumentSchema,
   introVideosDocumentSchema,
-  saveIntroVideoSchema,
+  publicIntroPlacesSchema,
   publicIntroVideoSchema,
+  saveIntroPlacesSchema,
+  saveIntroVideoSchema,
   siteVideoContentTypeOf,
   siteVideoFileKindSchema,
   siteVideoFileNameParamSchema,
@@ -1116,8 +1149,11 @@ export {
   type IntroVideo,
   type IntroVideoDraft,
   type IntroVideoType,
-  type IntroVideoUpdate,
+  type IntroLanguagePlaces,
+  type IntroPlace,
+  type PublicIntroPlaces,
   type PublicIntroVideo,
+  type SaveIntroPlaces,
   type SaveIntroVideo,
   type SiteVideoFile,
   type SiteVideoFileKind
@@ -1292,7 +1328,6 @@ export {
 } from './bots-library/bots-library.js'
 export {
   CARD_DESCRIPTION_LENGTH,
-  LANDING_BOTS,
   LIBRARY_ORDER,
   LIBRARY_PAGE_SIZE,
   LIBRARY_TAG_CHOICES,

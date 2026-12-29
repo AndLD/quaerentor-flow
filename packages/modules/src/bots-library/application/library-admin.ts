@@ -109,7 +109,7 @@ export function adminLibraryBotOf(record: AdminLibraryRecord, count: LibraryCoun
     blockedAt: record.blockedAt?.toISOString() ?? null,
     blockedReason: blocked ? record.blockedReason : null,
     promotedOrder: record.promotedOrder,
-    landingOrder: record.landingOrder,
+    landing: [...record.landing],
     likes: count.likes,
     copies: count.copies,
     copiers: count.copiers,
@@ -147,11 +147,9 @@ const byNewest: Sorter = (first, second) =>
   (second.publishedAt?.getTime() ?? Number.NEGATIVE_INFINITY) -
   (first.publishedAt?.getTime() ?? Number.NEGATIVE_INFINITY)
 
-/** By a place, the lowest first, the bots that have none last. */
-const byPlace =
-  (place: (key: AdminLibraryKey) => number | null): Sorter =>
-  (first, second) =>
-    (place(first) ?? Number.POSITIVE_INFINITY) - (place(second) ?? Number.POSITIVE_INFINITY)
+/** By the place among the promoted, the lowest first, the bots that have none last. */
+const byPromotion: Sorter = (first, second) =>
+  (first.promotedOrder ?? Number.POSITIVE_INFINITY) - (second.promotedOrder ?? Number.POSITIVE_INFINITY)
 
 /** By a count, the highest first. */
 const byCount =
@@ -164,8 +162,7 @@ const SORTERS: Readonly<Record<AdminBotsLibrarySort, Sorter>> = {
   [ADMIN_BOTS_LIBRARY_SORT.Likes]: byCount(({ likes }) => likes),
   [ADMIN_BOTS_LIBRARY_SORT.Copies]: byCount(({ copies }) => copies),
   [ADMIN_BOTS_LIBRARY_SORT.Copiers]: byCount(({ copiers }) => copiers),
-  [ADMIN_BOTS_LIBRARY_SORT.Promoted]: byPlace(({ promotedOrder }) => promotedOrder),
-  [ADMIN_BOTS_LIBRARY_SORT.Landing]: byPlace(({ landingOrder }) => landingOrder)
+  [ADMIN_BOTS_LIBRARY_SORT.Promoted]: byPromotion
 }
 
 /**
@@ -277,14 +274,12 @@ export class LibraryAdmin {
     )
   }
 
-  /** Marks a bot for the landing page at a place, or takes the mark away when `order` is none. */
-  markForLanding(botId: string, order: number | null): Promise<Result<Changed<AdminLibraryBot>, LibraryAdminRefusal>> {
-    return this.change(
-      botId,
-      (at) => this.store.setLanding(botId, order, at),
-      undefined,
-      (record, at) => this.tellOfMark(record, MARK_NOTICE.Landing, at)
-    )
+  /**
+   * Tells the authors of the bots that were chosen for the landing page for the first time (I-200, I-234): each one the rules of the notice hold for, that is, a bot that
+   * is public now and whose author was not told of this mark within the day. A bot that was deleted meanwhile has no one to tell.
+   */
+  async tellOfLanding(botIds: readonly string[], at: Date): Promise<void> {
+    for (const record of await this.store.records(botIds)) await this.tellOfMark(record, MARK_NOTICE.Landing, at)
   }
 
   /**

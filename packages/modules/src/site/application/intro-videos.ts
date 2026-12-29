@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import {
   INTRO_VIDEO_TYPE,
+  introVideoPlacesDocumentSchema,
   introVideosDocumentSchema,
   LONGEST_INTRO_VIDEOS,
   SITE_VIDEO_FILE_NAME,
@@ -9,16 +10,20 @@ import {
   siteVideoContentTypeOf,
   siteVideoKeyOf,
   type AdminIntroVideos,
+  type IntroLanguagePlaces,
   type IntroVideo,
   type IntroVideoDraft,
-  type IntroVideoUpdate,
+  type PublicIntroPlaces,
   type PublicIntroVideo,
+  type SaveIntroPlaces,
   type SiteChange,
+  type SiteLanguage,
   type SiteVideoFile,
   type SiteVideoFileKind
 } from '@quaerentor/contracts'
 import type { Clock, Logger } from '@quaerentor/kernel'
 import { type ByteRange, type FileStorage, FileStorageUnavailable } from '../../accounts/index.js'
+import { placesOf, publicIntroOf, withLegacyPlayers } from './intro-video-places.js'
 import { SITE_DOCUMENT, type SiteDocumentRecord, type SiteDocuments } from './site-documents.js'
 import { VideoShapes } from './video-shapes.js'
 
@@ -134,35 +139,45 @@ function startsAs(type: string, head: Buffer): boolean {
 
 const heldKeys = (video: IntroVideo): string[] => [video.video, video.poster, ...Object.values(video.subtitles)]
 
+/** What the landing page needs of the intro videos: the videos that a place shows and what each language shows on each device. */
+export interface PublicIntro {
+  readonly introVideos: PublicIntroVideo[]
+  readonly introPlaces: PublicIntroPlaces[]
+}
+
+/** The places that were kept beside the list, or none where there are none or they no longer parse (the list's own `languages` then stand, with the players that its videos had). */
+function keptPlacesOf(records: readonly SiteDocumentRecord[], logger: Logger): IntroLanguagePlaces[] | null {
+  const record = records.find(({ key }) => key === SITE_DOCUMENT.IntroVideoPlaces)
+  if (record === undefined) return null
+  const found = introVideoPlacesDocumentSchema.safeParse(record.document)
+  if (found.success) return found.data.places
+  logger.warn(
+    { key: record.key },
+    'The places of the intro videos no longer parse: the shared videos are shown with the players that were kept with them'
+  )
+  return null
+}
+
 /**
- * The videos that some language shows, as the landing page needs them; a document that no longer parses shows none. A video kept before its shape was has
- * none here: `VideoShapes` tells it from the poster.
+ * The videos that some place shows, as the landing page needs them; a document that no longer parses shows none. A video kept before its shape was has
+ * none here: `VideoShapes` tells it from the poster. A list that was kept before the places were shows what it showed: each language's video on both
+ * devices, with the two players that the video had.
  */
-export function publicIntroVideosOf(records: readonly SiteDocumentRecord[], logger: Logger): PublicIntroVideo[] {
+export function publicIntroVideosOf(records: readonly SiteDocumentRecord[], logger: Logger): PublicIntro {
   const record = records.find(({ key }) => key === SITE_DOCUMENT.IntroVideos)
-  if (record === undefined) return []
+  if (record === undefined) return { introVideos: [], introPlaces: [] }
   const found = introVideosDocumentSchema.safeParse(record.document)
   if (!found.success) {
     logger.warn({ key: record.key }, 'The intro videos no longer parse: the landing page shows its picture')
-    return []
+    return { introVideos: [], introPlaces: [] }
   }
-  return found.data.videos
-    .filter(({ languages }) => languages.length > 0)
-    .map(({ id, languages, type, video, shape, computerPlayer, phonePlayer, poster, subtitles }) => ({
-      id,
-      languages,
-      type,
-      video,
-      shape,
-      computerPlayer,
-      phonePlayer,
-      poster,
-      subtitles
-    }))
+  return publicIntroOf(found.data.videos, placesOf(found.data.videos, keptPlacesOf(records, logger)))
 }
 
 interface State {
   readonly videos: IntroVideo[]
+  /** The places of every language as they are now (see `placesOf`). */
+  readonly places: IntroLanguagePlaces[]
   /** The revision that the document holds, or none while there is no document. */
   readonly revision: number | null
   /** A document that is there and no longer parses: a save replaces it as it is, the only one that can. */
@@ -271,33 +286,35 @@ export class IntroVideos {
     await this.files.delete(key)
   }
 
-  /** Adds a video of the files that the uploads kept; it has no language, so the website is as it was until one is ticked. */
+  /** Adds a video of the files that the uploads kept; it has no language, so the website is as it was until a language is given it. */
   async create(draft: IntroVideoDraft, adminId: string): Promise<AdminIntroVideos> {
     const { type, bytes } = await this.verified(draft)
     const id = this.newId()
-    const state = await this.mutate(adminId, (videos) => {
-      if (videos.length >= LONGEST_INTRO_VIDEOS) throw new TooManyVideos()
-      this.checkNotHeldElsewhere(videos, draft, null)
-      return [...videos, { ...draft, id, type, bytes, languages: [] }]
+    const state = await this.mutate(adminId, (list) => {
+      if (list.videos.length >= LONGEST_INTRO_VIDEOS) throw new TooManyVideos()
+      this.checkNotHeldElsewhere(list.videos, draft, null)
+      return {
+        ...list,
+        videos: [...list.videos, { ...draft, id, type, bytes, languages: [], computerPlayer: null, phonePlayer: null }]
+      }
     })
     return this.answer(state.after)
   }
 
-  /** Replaces a video; a language that it now shows leaves the video that showed it, and a file that no video names any more is deleted. */
-  async save(id: string, input: IntroVideoUpdate, adminId: string, revision: number): Promise<AdminIntroVideos> {
+  /** Replaces a video's name, files and subtitles; the languages that show it are the places' to change, and a file that no video names any more is deleted. */
+  async save(id: string, input: IntroVideoDraft, adminId: string, revision: number): Promise<AdminIntroVideos> {
     // A page that is behind is told so before anything else: its files may be the ones that the newer save threw away
     if ((await this.state()).revision !== revision) throw new VideosChangedMeanwhile()
     const { type, bytes } = await this.verified(input)
     const state = await this.mutate(
       adminId,
-      (videos) => {
-        if (!videos.some((video) => video.id === id)) throw new VideoNotFound()
-        this.checkNotHeldElsewhere(videos, input, id)
-        return videos.map((video) =>
-          video.id === id
-            ? { ...input, id, type, bytes }
-            : { ...video, languages: video.languages.filter((language) => !input.languages.includes(language)) }
-        )
+      (list) => {
+        if (!list.videos.some((video) => video.id === id)) throw new VideoNotFound()
+        this.checkNotHeldElsewhere(list.videos, input, id)
+        return {
+          ...list,
+          videos: list.videos.map((video) => (video.id === id ? { ...video, ...input, type, bytes } : video))
+        }
       },
       revision
     )
@@ -305,11 +322,53 @@ export class IntroVideos {
     return this.answer(state.after)
   }
 
-  /** Deletes a video: it leaves the website at once, and its files are deleted from the storage. */
+  /**
+   * Sets what a language shows (I-235): its shared video, which both devices show, another video for either, and the player of each device. A language
+   * that is given a shared video leaves the one that had it, and a video that is no longer shown anywhere stays in the list.
+   */
+  async savePlaces(
+    language: SiteLanguage,
+    input: Omit<SaveIntroPlaces, 'revision'>,
+    adminId: string,
+    revision: number
+  ): Promise<AdminIntroVideos> {
+    const wanted = [input.shared, input.computer.video, input.phone.video]
+    const state = await this.mutate(
+      adminId,
+      (list) => {
+        for (const id of wanted)
+          if (id !== null && !list.videos.some((video) => video.id === id)) throw new VideoNotFound()
+        // A device whose own video is the shared one shows it as it does with none
+        const own = (id: string | null): string | null => (id === input.shared ? null : id)
+        return {
+          videos: list.videos.map((video) => ({
+            ...video,
+            languages: [
+              ...video.languages.filter((each) => each !== language),
+              ...(video.id === input.shared ? [language] : [])
+            ]
+          })),
+          places: list.places.map((places) =>
+            places.language === language
+              ? {
+                  language,
+                  computer: { video: own(input.computer.video), player: input.computer.player },
+                  phone: { video: own(input.phone.video), player: input.phone.player }
+                }
+              : places
+          )
+        }
+      },
+      revision
+    )
+    return this.answer(state.after)
+  }
+
+  /** Deletes a video: it leaves the website at once, a language that shared it shows the picture, a device that had it as its own shows the shared video, and its files are deleted from the storage. */
   async remove(id: string, adminId: string): Promise<AdminIntroVideos> {
-    const state = await this.mutate(adminId, (videos) => {
-      if (!videos.some((video) => video.id === id)) throw new VideoNotFound()
-      return videos.filter((video) => video.id !== id)
+    const state = await this.mutate(adminId, (list) => {
+      if (!list.videos.some((video) => video.id === id)) throw new VideoNotFound()
+      return { ...list, videos: list.videos.filter((video) => video.id !== id) }
     })
     await this.deleteUnused(state.before, state.after.videos)
     return this.answer(state.after)
@@ -359,52 +418,72 @@ export class IntroVideos {
     )
   }
 
-  /** Applies a change to the list over the revision that was read, and again over a newer one while another admin's save came first. */
+  /**
+   * Applies a change to the list and the places over the revision that was read, and again over a newer one while another admin's save came first. Both
+   * documents are written in one transaction, guarded by the list's revision: the list keeps the shared videos and the players of the version before, so
+   * that it still reads them, and the places keep the rest.
+   */
   private async mutate(
     adminId: string,
-    edit: (videos: IntroVideo[]) => IntroVideo[],
+    edit: (list: Pick<State, 'videos' | 'places'>) => Pick<State, 'videos' | 'places'>,
     /** The revision that the admin's page was made from: a list that has moved on is not saved over, whoever moved it. */
     expected?: number
   ): Promise<{ before: IntroVideo[]; after: State }> {
     for (let attempt = 0; attempt < SAVE_TRIES; attempt++) {
       const state = await this.state()
       if (expected !== undefined && state.revision !== expected) throw new VideosChangedMeanwhile()
-      const videos = edit(state.videos)
+      const edited = edit(state)
+      // What the edit left dangling (a video that is gone) is read as none, and the list's players follow the places
+      const places = placesOf(edited.videos, edited.places)
+      const videos = withLegacyPlayers(edited.videos, places)
       const revision = (state.revision ?? -1) + 1
+      const changedAt = this.clock.now()
       const record: SiteDocumentRecord = {
         key: SITE_DOCUMENT.IntroVideos,
         document: { revision, videos },
-        changedAt: this.clock.now(),
+        changedAt,
         changedBy: adminId
       }
-      if (state.broken) await this.documents.save(record)
-      else if (!(await this.documents.saveIfRevision(record, state.revision))) continue
-      return { before: state.videos, after: { videos, revision, broken: false, record } }
+      const kept: SiteDocumentRecord = {
+        key: SITE_DOCUMENT.IntroVideoPlaces,
+        document: { places },
+        changedAt,
+        changedBy: adminId
+      }
+      if (state.broken) {
+        await this.documents.save(record)
+        await this.documents.save(kept)
+      } else if (!(await this.documents.saveIfRevision(record, state.revision, kept))) continue
+      return { before: state.videos, after: { videos, places, revision, broken: false, record } }
     }
     throw new VideosChangedMeanwhile()
   }
 
   private async state(): Promise<State> {
-    const record = (await this.documents.all()).find(({ key }) => key === SITE_DOCUMENT.IntroVideos)
-    if (record === undefined) return { videos: [], revision: null, broken: false, record }
+    const records = await this.documents.all()
+    const record = records.find(({ key }) => key === SITE_DOCUMENT.IntroVideos)
+    if (record === undefined) return { videos: [], places: placesOf([], null), revision: null, broken: false, record }
     const found = introVideosDocumentSchema.safeParse(record.document)
     if (!found.success) {
       this.logger.warn({ key: record.key }, 'The intro videos no longer parse: they are shown and served as none')
-      return { videos: [], revision: null, broken: true, record }
+      return { videos: [], places: placesOf([], null), revision: null, broken: true, record }
     }
-    return { videos: found.data.videos, revision: found.data.revision, broken: false, record }
+    const { videos, revision } = found.data
+    return { videos, places: placesOf(videos, keptPlacesOf(records, this.logger)), revision, broken: false, record }
   }
 
   private async answer({
     videos,
+    places,
     record,
     revision
-  }: Pick<State, 'videos' | 'record' | 'revision'>): Promise<AdminIntroVideos> {
+  }: Pick<State, 'videos' | 'places' | 'record' | 'revision'>): Promise<AdminIntroVideos> {
     return {
       keeps: this.files.keeps,
       revision,
       change: await this.changeOf(record),
-      videos: await this.shapes.fill(videos)
+      videos: await this.shapes.fill(videos),
+      places
     }
   }
 

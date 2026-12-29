@@ -5,7 +5,8 @@ import {
   botIdeaQueue,
   type BotIdea,
   type CreateBotIdea,
-  IDEA_STATE
+  IDEA_STATE,
+  type IdeaAllowance
 } from '@quaerentor/contracts'
 import { type Limit, SENTENCE_LENGTH, UNLIMITED } from '@quaerentor/contracts'
 import { type Clock, failed, type JobQueue, type Result, succeeded } from '@quaerentor/kernel'
@@ -62,9 +63,7 @@ export class BotIdeas {
     const { topicsPerBot, sentenceLength } = await this.plans.limitsOf(user.id)
     const longest = Math.min(sentenceLength, SENTENCE_LENGTH.max)
     if (sentence.length > longest) return failed({ tooLong: true, limit: longest })
-    const ownKey =
-      !(await this.serviceKeys.isOn(user.id)) &&
-      (await this.keys.list(user.id)).some(({ provider }) => provider === API_KEY_PROVIDER.Gemini)
+    const ownKey = await this.spendsOwnKey(user.id)
     if (!ownKey) {
       const refused = await this.testMode.refusalOfServiceKey(user, timeZone)
       if (refused !== null) return failed(refused)
@@ -82,6 +81,32 @@ export class BotIdeas {
     if (full !== null) return failed(full === IDEA_FULL.User ? IDEA_FAILURE.Used : IDEA_FAILURE.Busy)
     await this.queue.send(botIdeaQueue, { ideaId: id }, { id })
     return succeeded({ id, state: IDEA_STATE.Thinking, sentence })
+  }
+
+  /**
+   * What the user has left of the requests in their window, and whether the service's own are used up for them (I-237): no number of the
+   * service's is told, and a user who spends a key of their own is never held by the service's day.
+   */
+  async allowance(userId: string): Promise<IdeaAllowance> {
+    const at = this.clock.now()
+    const limits = await this.limits()
+    const standing = await this.repository.standing(userId, at, limits)
+    const most = limits.ideasPerUserADay
+    return {
+      most,
+      left: Math.max(0, most - standing.used),
+      resetsAt: standing.endsAt === null ? null : standing.endsAt.toISOString(),
+      serviceUsedUp: standing.serviceFull && !(await this.spendsOwnKey(userId)),
+      readAt: at.toISOString()
+    }
+  }
+
+  /** The user's own key of Gemini is spent, unless an admin put them on the service's keys (13.21), whose keys of their own are not used. */
+  private async spendsOwnKey(userId: string): Promise<boolean> {
+    return (
+      !(await this.serviceKeys.isOn(userId)) &&
+      (await this.keys.list(userId)).some(({ provider }) => provider === API_KEY_PROVIDER.Gemini)
+    )
   }
 
   read(userId: string, id: string): Promise<BotIdea | null> {

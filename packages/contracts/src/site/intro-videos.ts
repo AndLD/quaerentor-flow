@@ -5,6 +5,8 @@ import { SITE_LANGUAGES } from './languages.js'
 
 // The intro videos of the landing page (I-166): an admin uploads a video for each language of the website, and one video may serve several
 // languages. The list is one document of the site's documents; the files are in the file storage, and the API serves them from its own domain.
+// Since I-235 a language has a video shared by both devices and may have another for a computer or for a phone, and each device has its own player; the
+// shared video is the list's own `languages` (so that the version before can still read the list), and the rest is a second document, the places.
 
 /** The kinds of file of a video, each sent to the API as the raw body of a request of its own. */
 export const SITE_VIDEO_FILE_KIND = { Video: 'video', Poster: 'poster', Subtitles: 'subtitles' } as const
@@ -41,7 +43,7 @@ export const SITE_VIDEO_FILE_SPEC = {
 export const LONGEST_INTRO_VIDEO_BYTES = SITE_VIDEO_FILE_SPEC[SITE_VIDEO_FILE_KIND.Video].longest
 
 /** The most videos that are kept. */
-export const LONGEST_INTRO_VIDEOS = 10
+export const LONGEST_INTRO_VIDEOS = 24
 
 /** The longest a video may be, in seconds: the admin area's own reading of the file refuses a longer one. */
 export const LONGEST_INTRO_VIDEO_SECONDS = 3600
@@ -109,7 +111,7 @@ export const videoShapeSchema = z.strictObject({ width: sideSchema, height: side
 
 const shapeSchema = videoShapeSchema.nullable().default(null)
 
-/** The player that an admin chose for a computer and a tablet, or for a phone (I-230); none where they chose none: the one chosen beforehand is worked out each time. */
+/** The player that an admin chose for a language on a device, or none where they chose none: the one chosen beforehand is worked out each time (`playerOf`). */
 const chosenPlayerSchema = playerShapeSchema.nullable().default(null)
 
 const languagesSchema = z
@@ -123,23 +125,40 @@ export const introVideoDraftSchema = z.strictObject({
   video: z.string().regex(SITE_VIDEO_KEY),
   seconds: secondsSchema,
   shape: shapeSchema,
-  computerPlayer: chosenPlayerSchema,
-  phonePlayer: chosenPlayerSchema,
   poster: z.string().regex(SITE_POSTER_KEY),
   subtitles: subtitlesSchema
 })
 
-/** A video that is saved again: the draft and the languages that show it; a language shows one video at most, so one named here leaves the video that had it. */
-export const introVideoUpdateSchema = introVideoDraftSchema.extend({ languages: languagesSchema })
-
 /** What a save of a video sends: the video, and the revision of the list that the admin's page was made from, so that a change made meanwhile by another admin is not undone. */
-export const saveIntroVideoSchema = introVideoUpdateSchema.extend({ revision: z.number().int().min(0) })
+export const saveIntroVideoSchema = introVideoDraftSchema.extend({ revision: z.number().int().min(0) })
 
-/** A video as it is kept. */
-export const introVideoSchema = introVideoUpdateSchema.extend({
+/**
+ * A video as it is kept. `languages` are the ones that it is the shared video of; the two players are what the version before I-235 kept for the video,
+ * which the places have taken over and which are kept (the first shared language's) so that going back to that version shows what the page showed.
+ */
+export const introVideoSchema = introVideoDraftSchema.extend({
+  languages: languagesSchema,
+  computerPlayer: chosenPlayerSchema,
+  phonePlayer: chosenPlayerSchema,
   id: z.uuid(),
   type: z.enum(INTRO_VIDEO_TYPE),
   bytes: z.number().int().min(1).max(LONGEST_INTRO_VIDEO_BYTES)
+})
+
+/**
+ * What a language shows on one device (I-235): the video of its own that an admin chose for the device, or none for the language's shared video, and
+ * the player that they chose for it, or none for the one chosen beforehand.
+ */
+export const introPlaceSchema = z.strictObject({
+  video: z.uuid().nullable().default(null),
+  player: chosenPlayerSchema
+})
+
+/** The two places of a language, one for each device. */
+export const introLanguagePlacesSchema = z.strictObject({
+  language: languageSchema,
+  computer: introPlaceSchema,
+  phone: introPlaceSchema
 })
 
 /** The document: its revision rises with each save, so that two admins who save at once do not lose each other's change. */
@@ -156,26 +175,59 @@ export const introVideosDocumentSchema = z
     { error: 'a language shows one video at most' }
   )
 
-/** What the landing page needs of a video that a language shows. */
-export const publicIntroVideoSchema = z.strictObject({
+/** The places of the languages, as they are kept: a second document of the site's documents, which the version before I-235 never reads. */
+export const introVideoPlacesDocumentSchema = z.strictObject({
+  /** Written with the list in one transaction, whose revision guards both: a language that is not here has no place of its own, and a video that is gone is read as none. */
+  places: z
+    .array(introLanguagePlacesSchema)
+    .max(SITE_LANGUAGES.length)
+    .refine((places) => new Set(places.map(({ language }) => language)).size === places.length, {
+      error: 'must name each language once'
+    })
+})
+
+/**
+ * What a save of a language's video sends: its shared video (none: the picture), the places of the two devices, and the revision of the list that the
+ * admin's page was made from. A language with no shared video has no place of its own, since a device with no video would show the picture beside
+ * a device that plays one.
+ */
+export const saveIntroPlacesSchema = z
+  .strictObject({
+    shared: z.uuid().nullable(),
+    computer: introPlaceSchema,
+    phone: introPlaceSchema,
+    revision: z.number().int().min(0)
+  })
+  .refine(({ shared, computer, phone }) => shared !== null || (computer.video === null && phone.video === null), {
+    error: 'a language with no shared video has no video of its own for a device'
+  })
+
+/** What the landing page needs of a video that a language shows: its files and its shape, the language and the device being the place's. */
+export const publicIntroVideoSchema = z.object({
   id: z.uuid(),
-  languages: languagesSchema,
   type: z.enum(INTRO_VIDEO_TYPE),
   video: z.string().regex(SITE_VIDEO_KEY),
-  /** The shape of the video, or none where it cannot be told; a website that is older than this field has none, which is why it is not required. */
+  /** The shape of the video, or none where it cannot be told. */
   shape: shapeSchema,
-  /** What an admin chose for the player on a computer and on a phone, none where they chose none (see `playersOf`); a website older than these fields has none. */
-  computerPlayer: chosenPlayerSchema,
-  phonePlayer: chosenPlayerSchema,
   poster: z.string().regex(SITE_POSTER_KEY),
   subtitles: subtitlesSchema
+})
+
+/** What one device of a language shows: the id of a video of `introVideos`, and the player that an admin chose for it, none for the one chosen beforehand (`playerOf`). */
+const publicPlaceSchema = z.strictObject({ video: z.uuid(), player: chosenPlayerSchema })
+
+/** The places of a language that shows a video: a language with none shows the picture and has no entry. */
+export const publicIntroPlacesSchema = z.strictObject({
+  language: languageSchema,
+  computer: publicPlaceSchema,
+  phone: publicPlaceSchema
 })
 
 /** What the editor of the admin area starts from, and what each change answers. */
 export const adminIntroVideosSchema = z.strictObject({
   /** Whether the service keeps files at all: none is configured when false, and the page offers no upload. */
   keeps: z.boolean(),
-  /** The revision of the list, which a save of a video names; none while no video was ever added. */
+  /** The revision of the list, which a save of a video or of a language names; none while no video was ever added. */
   revision: z.number().int().min(0).nullable(),
   change: z
     .strictObject({
@@ -183,7 +235,9 @@ export const adminIntroVideosSchema = z.strictObject({
       changedBy: z.object({ id: z.uuid(), email: z.string().nullable() }).nullable()
     })
     .nullable(),
-  videos: z.array(introVideoSchema)
+  videos: z.array(introVideoSchema),
+  /** The places of every language of the website, the shared video being the one whose `languages` name it. */
+  places: z.array(introLanguagePlacesSchema)
 })
 
 /** What an upload answers: the key that a video then names. */
@@ -195,7 +249,10 @@ export type VideoShape = z.infer<typeof videoShapeSchema>
 export type IntroVideo = z.infer<typeof introVideoSchema>
 export type IntroVideoDraft = z.infer<typeof introVideoDraftSchema>
 export type SaveIntroVideo = z.infer<typeof saveIntroVideoSchema>
-export type IntroVideoUpdate = z.infer<typeof introVideoUpdateSchema>
+export type IntroPlace = z.infer<typeof introPlaceSchema>
+export type IntroLanguagePlaces = z.infer<typeof introLanguagePlacesSchema>
+export type SaveIntroPlaces = z.infer<typeof saveIntroPlacesSchema>
+export type PublicIntroPlaces = z.infer<typeof publicIntroPlacesSchema>
 export type PublicIntroVideo = z.infer<typeof publicIntroVideoSchema>
 export type AdminIntroVideos = z.infer<typeof adminIntroVideosSchema>
 export type SiteVideoFile = z.infer<typeof siteVideoFileSchema>

@@ -2,9 +2,11 @@ import { randomUUID } from 'node:crypto'
 import { ADMIN_BOTS_LIBRARY_SHOW, type AdminBotsLibraryShow, VERSION_AUTHOR } from '@quaerentor/contracts'
 import { NOTIFICATION_KIND, RUN_STATE, RUN_TRIGGER } from '@quaerentor/kernel'
 import { BotsLibrary } from '../../src/bots-library/application/bots-library.js'
+import { LandingLists } from '../../src/bots-library/application/landing-lists.js'
 import { LibraryAdmin } from '../../src/bots-library/application/library-admin.js'
 import type { Holding } from '../../src/bots-library/application/review-rules.js'
 import { PrismaBotsLibraryStore } from '../../src/bots-library/infrastructure/prisma-bots-library-store.js'
+import { PrismaLandingListsStore } from '../../src/bots-library/infrastructure/prisma-landing-lists-store.js'
 import { PrismaLibraryAdminStore } from '../../src/bots-library/infrastructure/prisma-library-admin-store.js'
 import { PrismaLibraryCounts } from '../../src/bots-library/infrastructure/prisma-library-counts.js'
 import { PrismaLibraryRuns } from '../../src/bots-library/infrastructure/prisma-library-runs.js'
@@ -33,6 +35,7 @@ describe('a bot with a place that its user changes', () => {
   let bots: PrismaBotRepository
   let library: BotsLibrary
   let admin: LibraryAdmin
+  let landing: LandingLists
   let notifier: RecordingNotifier
   let now: Date
   let reviewUpdates = false
@@ -130,6 +133,7 @@ describe('a bot with a place that its user changes', () => {
       notifier
     )
     admin = new LibraryAdmin(new PrismaLibraryAdminStore(database), counts, notifier, clock, library, images, NO_LOG)
+    landing = new LandingLists(new PrismaLandingListsStore(database), admin, clock, NO_LOG)
   })
 
   beforeEach(async () => {
@@ -142,6 +146,7 @@ describe('a bot with a place that its user changes', () => {
     await database.libraryUse.deleteMany()
     await database.libraryEntry.deleteMany()
     await database.botProfile.deleteMany()
+    await database.botLandingList.deleteMany()
     await database.botVersion.deleteMany()
     await database.bot.deleteMany()
     await database.user.deleteMany()
@@ -176,7 +181,10 @@ describe('a bot with a place that its user changes', () => {
     ['promoted', (): ReturnType<LibraryAdmin['promote']> => admin.promote(BOT, 1), ADMIN_BOTS_LIBRARY_SHOW.Promoted],
     [
       'on the landing page',
-      (): ReturnType<LibraryAdmin['markForLanding']> => admin.markForLanding(BOT, 1),
+      async (): Promise<unknown> => {
+        const list = (await landing.state()).lists.find(({ language }) => language === 'uk')
+        return landing.save('uk', { version: list?.version ?? 0, bots: [BOT] })
+      },
       ADMIN_BOTS_LIBRARY_SHOW.Landing
     ]
   ] as const)('a bot that was never reviewed and is %s', (_place, give, shown) => {
@@ -223,7 +231,9 @@ describe('a bot with a place that its user changes', () => {
       await change('A change')
       tick()
       await admin.promote(BOT, 2)
-      await admin.markForLanding(BOT, 2)
+      // A bot that is on the landing page is moved, and no one has read the change
+      const list = (await landing.state()).lists.find(({ language }) => language === 'uk')
+      await landing.save('uk', { version: list?.version ?? 0, bots: [BOT] })
 
       expect(await marked()).toBe(true)
       expect(changes()).toBe(1)

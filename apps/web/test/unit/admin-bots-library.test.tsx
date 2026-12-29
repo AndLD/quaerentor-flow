@@ -69,7 +69,7 @@ const bot = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
   blockedAt: null,
   blockedReason: null,
   promotedOrder: null,
-  landingOrder: null,
+  landing: [],
   likes: 4,
   copies: 3,
   copiers: 2,
@@ -120,10 +120,18 @@ beforeEach(() => {
   mockPost.mockReset()
   mockGet.mockReset()
   // The review is off for everyone until an admin turns it on
-  mockGet.mockResolvedValue({
-    data: { unpaid: false, paid: false, rules: [], availableTags: [], updatedAt: null },
-    response: { status: 200 }
-  })
+  mockGet.mockImplementation((path) =>
+    Promise.resolve({
+      data:
+        path === '/admin/bots-library/landing'
+          ? {
+              settings: { shown: 6, reserve: 0 },
+              lists: ['uk', 'en', 'ru', 'fr', 'de', 'pl'].map((language) => ({ language, version: 0, bots: [] }))
+            }
+          : { unpaid: false, paid: false, rules: [], availableTags: [], updatedAt: null },
+      response: { status: 200 }
+    })
+  )
   mockRefreshLanding.mockReset()
   mockRefreshLanding.mockResolvedValue(true)
   mockSession.mockResolvedValue(admin)
@@ -159,7 +167,7 @@ describe('the page of the bots library in the admin area', () => {
     readsAre(
       list(
         [
-          bot({ promotedOrder: 2, landingOrder: 5 }),
+          bot({ promotedOrder: 2, landing: ['uk', 'en'] }),
           bot({
             botId: OTHER_BOT,
             name: 'Coins',
@@ -200,7 +208,8 @@ describe('the page of the bots library in the admin area', () => {
     expect(items).toHaveLength(2)
     expect(items[0]).toHaveTextContent('Owner: ann@example.com')
     expect(items[0]).toHaveTextContent('Promoted, place 2')
-    expect(items[0]).toHaveTextContent('Marked for the landing page, place 5')
+    expect(items[0]).toHaveTextContent('On the landing page: Українська, English')
+    expect(items[1]).toHaveTextContent('Not on the landing page')
     // The day is written in the admin's zone: 23:30 UTC is the next day in Kyiv
     expect(items[0]).toHaveTextContent('published Dec 21, 2026')
     expect(items[1]).toHaveTextContent('Owner: ann@example.com · published anonymously')
@@ -217,17 +226,16 @@ describe('the page of the bots library in the admin area', () => {
   })
 
   it.each([
-    ['en', /The author is told when a bot gets its first place/, /The author is told that the bot was chosen/],
-    ['uk', /Автора повідомляють, коли бот отримує перше місце/, /Автора повідомляють, що бота обрано/],
-    ['ru', /Автора уведомляют, когда бот получает первое место/, /Автора уведомляют, что бот выбран/]
+    ['en', /The author is told when a bot gets its first place/],
+    ['uk', /Автора повідомляють, коли бот отримує перше місце/],
+    ['ru', /Автора уведомляют, когда бот получает первое место/]
   ] as const)(
-    'says in %s beside the place among the promoted and the mark for the landing page that the author is told (I-200)',
-    async (locale, promotion, landing) => {
+    'says in %s beside the place among the promoted that the author is told (I-200)',
+    async (locale, promotion) => {
       readsAre(list([bot()]))
       renderIn(locale, await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
       expect(screen.getByText(promotion)).toBeInTheDocument()
-      expect(screen.getByText(landing)).toBeInTheDocument()
     }
   )
 
@@ -236,7 +244,7 @@ describe('the page of the bots library in the admin area', () => {
     renderIn('en', await BotsLibraryPage({ params: page(), searchParams: Promise.resolve({}) }))
 
     expect(screen.getByText('Kyiv weather')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Block|Promote|Mark for the landing page/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Block|Promote/ })).not.toBeInTheDocument()
   })
 
   it('searches with the filter, the order and the tag, and turns the pages of that search', async () => {
@@ -294,11 +302,10 @@ describe('the page of the bots library in the admin area', () => {
     expect(asked).toEqual([{ method: 'DELETE', path: `/api/admin/bots-library/${BOT}/block`, body: undefined }])
   })
 
-  it('sets a place among the promoted and on the landing page, and takes each away', async () => {
+  it('sets a place among the promoted, and takes it away', async () => {
     const asked = await open({
       [`PUT /api/admin/bots-library/${BOT}/promotion`]: () => json(bot({ promotedOrder: 3 })),
-      [`DELETE /api/admin/bots-library/${BOT}/promotion`]: () => json(bot()),
-      [`PUT /api/admin/bots-library/${BOT}/landing`]: () => json(bot({ landingOrder: 1 }))
+      [`DELETE /api/admin/bots-library/${BOT}/promotion`]: () => json(bot())
     })
 
     fireEvent.change(screen.getByLabelText('Place among the promoted'), { target: { value: '3' } })
@@ -310,15 +317,9 @@ describe('the page of the bots library in the admin area', () => {
     expect(await screen.findByText('Not promoted')).toBeInTheDocument()
     expect(screen.getByLabelText('Place among the promoted')).toHaveValue(null)
 
-    fireEvent.change(screen.getByLabelText('Place on the landing page'), { target: { value: '1' } })
-    press('Mark for the landing page')
-    expect(await screen.findByText('Marked for the landing page, place 1')).toBeInTheDocument()
-    // Each act ends the landing page's kept list of bots, so that it shows there at once (task 25.8)
-    expect(mockRefreshLanding).toHaveBeenCalledTimes(3)
     expect(asked.map(({ method, path, body }) => [method, path.split('/').at(-1), body])).toEqual([
       ['PUT', 'promotion', { order: 3 }],
-      ['DELETE', 'promotion', undefined],
-      ['PUT', 'landing', { order: 1 }]
+      ['DELETE', 'promotion', undefined]
     ])
   })
 
@@ -389,16 +390,16 @@ describe('the faults and the corners of the page of the bots library', () => {
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
   })
 
-  it('refuses a mark that the API refused, and takes the next page of the same search', async () => {
+  it('refuses a place that the API refused, and takes the next page of the same search', async () => {
     readsAre(list([bot()], { total: 30, page: 1, pages: 2 }))
     const asked = await open({
-      [`PUT /api/admin/bots-library/${BOT}/landing`]: () => refusal('not_found', 404),
+      [`PUT /api/admin/bots-library/${BOT}/promotion`]: () => refusal('not_found', 404),
       'POST /api/admin/bots-library/search': () =>
         json(list([bot({ name: 'Page two' })], { total: 30, page: 2, pages: 2 }))
     })
 
-    fireEvent.change(screen.getByLabelText('Place on the landing page'), { target: { value: '2' } })
-    press('Mark for the landing page')
+    fireEvent.change(screen.getByLabelText('Place among the promoted'), { target: { value: '2' } })
+    press('Promote')
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
     press('Next page')

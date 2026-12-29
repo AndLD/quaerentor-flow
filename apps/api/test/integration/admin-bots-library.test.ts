@@ -132,6 +132,8 @@ describe("the API's bots library in the admin area", () => {
     await database.delivery.deleteMany()
     await database.run.deleteMany()
     await database.botProfile.deleteMany()
+    await database.botLandingList.deleteMany()
+    await database.botLandingSettings.deleteMany()
     await database.botVersion.deleteMany()
     await database.bot.deleteMany()
     for (const [user, name] of [
@@ -320,53 +322,151 @@ describe("the API's bots library in the admin area", () => {
     ])
   })
 
-  it('marks a bot for the landing page at a place, audited, and takes the mark away', async () => {
-    const bot = await published(ANN, 'News of Ann')
-    const path = `/admin/bots-library/${bot.id}/landing`
-
-    expect(code(await call(VIEWER, 'PUT', path, { order: 2 }))).toBe('permission_missing')
-    expect((await call(MANAGER, 'PUT', path, { order: 2 })).body).toMatchObject({
-      landingOrder: 2,
-      promotedOrder: null
+  /** The lists of the landing page as the admin reads them; the list of a language is saved whole against its version. */
+  const lists = async (): Promise<{
+    settings: { shown: number; reserve: number }
+    lists: { language: string; version: number; bots: { botId: string; name: string; public: boolean }[] }[]
+  }> => (await call(MANAGER, 'GET', '/admin/bots-library/landing')).body as Awaited<ReturnType<typeof lists>>
+  const saveList = async (
+    user: SignedInUser,
+    language: string,
+    botIds: readonly string[],
+    version?: number
+  ): Promise<{ status: number; body: unknown }> =>
+    call(user, 'PUT', `/admin/bots-library/landing/${language}`, {
+      version: version ?? (await lists()).lists.find((list) => list.language === language)?.version ?? 0,
+      bots: botIds
     })
-    expect(await audited('bots_library.landing')).toEqual([
-      { targetId: bot.id, change: { name: 'News of Ann', order: 2 } }
+
+  it('puts a bot in the list of a language, audited, takes it out, and tells its owner once (I-234)', async () => {
+    const bot = await published(ANN, 'News of Ann')
+
+    expect(code(await saveList(VIEWER, 'uk', [bot.id]))).toBe('permission_missing')
+    expect((await saveList(MANAGER, 'uk', [bot.id])).status).toBe(200)
+    expect(await audited('bots_library.landing_list')).toEqual([
+      { targetId: null, change: { language: 'uk', bots: ['News of Ann'] } }
     ])
     expect((await listed({ show: 'landing' })).total).toBe(1)
     expect((await listed()).statistics.landing).toBe(1)
+    expect((await listed()).bots[0]).toMatchObject({ landing: ['uk'] })
 
-    expect((await call(MANAGER, 'DELETE', path)).body).toMatchObject({ landingOrder: null })
-    expect(await audited('bots_library.unlanding')).toHaveLength(1)
+    expect((await saveList(MANAGER, 'uk', [])).status).toBe(200)
+    expect(await audited('bots_library.landing_list')).toHaveLength(2)
     expect((await listed({ show: 'landing' })).total).toBe(0)
-    // The owner is told that the bot was chosen for the landing page, once, and not of the mark taken away
+    // The owner is told that the bot was chosen for the landing page, once, and not of its being taken out
     expect(await told(ANN)).toEqual([
       expect.objectContaining({ kind: 'bot.library_on_landing', params: { botName: 'News of Ann', botId: bot.id } })
     ])
   })
 
-  it('shows the marked bots to everyone on the landing page route, by their places, and only while they are public (task 25.8)', async () => {
+  it('reads the lists with a view or a manage permission, and sets the two numbers, audited, in their ranges (I-234)', async () => {
+    expect((await call(VIEWER, 'GET', '/admin/bots-library/landing')).status).toBe(200)
+    expect(code(await call(OTHER_ADMIN, 'GET', '/admin/bots-library/landing'))).toBe('permission_missing')
+    expect((await lists()).settings).toEqual({ shown: 6, reserve: 0 })
+    expect((await lists()).lists.map(({ language }) => language)).toEqual(['uk', 'en', 'ru', 'fr', 'de', 'pl'])
+
+    const numbers = '/admin/bots-library/landing-settings'
+    expect(code(await call(VIEWER, 'PUT', numbers, { shown: 3, reserve: 1 }))).toBe('permission_missing')
+    expect((await call(MANAGER, 'PUT', numbers, { shown: 3, reserve: 1 })).status).toBe(200)
+    expect((await lists()).settings).toEqual({ shown: 3, reserve: 1 })
+    expect(await audited('bots_library.landing_settings')).toEqual([
+      { targetId: null, change: { shown: 3, reserve: 1 } }
+    ])
+    for (const refused of [
+      { shown: 0, reserve: 0 },
+      { shown: 13, reserve: 0 },
+      { shown: 6, reserve: -1 },
+      { shown: 6, reserve: 13 },
+      { shown: 6.5, reserve: 0 },
+      { shown: 6 }
+    ]) {
+      expect((await call(MANAGER, 'PUT', numbers, refused)).status).toBe(400)
+    }
+    expect((await lists()).settings).toEqual({ shown: 3, reserve: 1 })
+  })
+
+  it('refuses a full list, a bot that is not public, a list that changed meanwhile and a language the site lacks, each by its code (I-234)', async () => {
+    const [first, second, third] = [
+      await published(ANN, 'First of Ann'),
+      await published(BOB, 'Second of Bob'),
+      await published(ANN, 'Third of Ann')
+    ]
+    await call(MANAGER, 'PUT', '/admin/bots-library/landing-settings', { shown: 2, reserve: 0 })
+    const { version } = (await lists()).lists[0] ?? { version: 0 }
+
+    expect((await saveList(MANAGER, 'uk', [first.id, second.id], version)).status).toBe(200)
+    expect(code(await saveList(MANAGER, 'uk', [first.id, second.id, third.id]))).toBe('landing_list_full')
+    // The second admin read the list before the first saved it
+    expect(code(await saveList(ONLY_MANAGE, 'uk', [third.id], version))).toBe('landing_list_stale')
+    expect((await call(MANAGER, 'PUT', `/admin/bots-library/${third.id}/block`, { reason: 'Spam' })).status).toBe(200)
+    expect(code(await saveList(MANAGER, 'en', [third.id]))).toBe('landing_bot_not_public')
+    expect((await call(MANAGER, 'PUT', '/admin/bots-library/landing/xx', { version: 0, bots: [] })).status).toBe(404)
+    expect(
+      (await call(MANAGER, 'PUT', '/admin/bots-library/landing/uk', { version: 0, bots: [first.id, first.id] })).status
+    ).toBe(400)
+    expect((await lists()).lists.find(({ language }) => language === 'uk')?.bots.map(({ name }) => name)).toEqual([
+      'First of Ann',
+      'Second of Bob'
+    ])
+  })
+
+  it('gives the order of one list to all the others, audited (I-234)', async () => {
+    const [first, second] = [await published(ANN, 'First of Ann'), await published(BOB, 'Second of Bob')]
+    await saveList(MANAGER, 'uk', [second.id, first.id])
+    await saveList(MANAGER, 'pl', [first.id, second.id])
+    const path = '/admin/bots-library/landing/uk/copy'
+    const version = (await lists()).lists[0]?.version ?? 0
+
+    expect(code(await call(VIEWER, 'POST', path, { version }))).toBe('permission_missing')
+    expect(code(await call(MANAGER, 'POST', path, { version: version + 1 }))).toBe('landing_list_stale')
+    expect((await call(MANAGER, 'POST', path, { version })).status).toBe(200)
+    expect((await lists()).lists.find(({ language }) => language === 'pl')?.bots.map(({ name }) => name)).toEqual([
+      'Second of Bob',
+      'First of Ann'
+    ])
+    expect(await audited('bots_library.landing_copy')).toEqual([
+      {
+        targetId: null,
+        // The list of Polish was written by the same act, which the entry names
+        change: {
+          language: 'uk',
+          bots: ['Second of Bob', 'First of Ann'],
+          alsoWritten: { pl: ['Second of Bob', 'First of Ann'] }
+        }
+      }
+    ])
+  })
+
+  it('shows the bots of a language’s list to everyone on the landing page route, in the admin’s order, and only while they are public (task 25.8, I-234)', async () => {
     const first = await published(ANN, 'First of Ann')
     const second = await published(BOB, 'Second of Bob')
     const plain = await published(ANN, 'Plain of Ann')
-    const landing = async (): Promise<{ names: string[]; cache: string | null }> => {
-      const response = await fetch(`${url}/api/bots-library/landing`)
-      const cards = libraryLandingSchema.parse(await response.json()).cards
-      return { names: cards.map(({ name }) => name), cache: response.headers.get('cache-control') }
+    const landing = async (language = 'uk'): Promise<{ names: string[]; cache: string | null; status: number }> => {
+      const response = await fetch(`${url}/api/bots-library/landing/${language}`)
+      const cards = response.ok ? libraryLandingSchema.parse(await response.json()).cards : []
+      return {
+        names: cards.map(({ name }) => name),
+        cache: response.headers.get('cache-control'),
+        status: response.status
+      }
     }
 
-    expect(await landing()).toEqual({ names: [], cache: 'no-store' })
-    await call(MANAGER, 'PUT', `/admin/bots-library/${second.id}/landing`, { order: 1 })
-    await call(MANAGER, 'PUT', `/admin/bots-library/${first.id}/landing`, { order: 2 })
+    expect(await landing()).toEqual({ names: [], cache: 'no-store', status: 200 })
+    await saveList(MANAGER, 'uk', [second.id, first.id])
+    await saveList(MANAGER, 'en', [first.id])
     expect((await landing()).names).toEqual(['Second of Bob', 'First of Ann'])
+    expect((await landing('en')).names).toEqual(['First of Ann'])
+    expect((await landing('pl')).names).toEqual([])
+    expect((await landing('xx')).status).toBe(404)
     expect(plain.id).not.toBe(first.id)
 
     await call(MANAGER, 'PUT', `/admin/bots-library/${second.id}/block`, { reason: 'Spam' })
     expect((await landing()).names).toEqual(['First of Ann'])
     await call(ANN, 'PUT', `/bots/${first.id}/profile`, { published: false })
     expect((await landing()).names).toEqual([])
-    await call(MANAGER, 'DELETE', `/admin/bots-library/${first.id}/landing`)
+    // A bot that stops being public keeps its place, and shows in it when it is public again
     await call(ANN, 'PUT', `/bots/${first.id}/profile`, { published: true })
-    expect((await landing()).names).toEqual([])
+    expect((await landing()).names).toEqual(['First of Ann'])
   })
 
   it('answers 404 for a bot that is not there, is deleted, or never made a profile, and for a path that is no id', async () => {
@@ -380,7 +480,6 @@ describe("the API's bots library in the admin area", () => {
       expect((await call(MANAGER, 'PUT', `/admin/bots-library/${id}/block`, { reason: 'x' })).status).toBe(404)
       expect((await call(MANAGER, 'DELETE', `/admin/bots-library/${id}/block`)).status).toBe(404)
       expect((await call(MANAGER, 'PUT', `/admin/bots-library/${id}/promotion`, { order: 1 })).status).toBe(404)
-      expect((await call(MANAGER, 'PUT', `/admin/bots-library/${id}/landing`, { order: 1 })).status).toBe(404)
     }
     expect(await database.auditEntry.count({ where: { action: { startsWith: 'bots_library.' } } })).toBe(0)
   })

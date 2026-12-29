@@ -41,6 +41,8 @@ interface ProposalFormProps {
   runsTest: boolean
   /** A wider search can be made now, which a test run of a bot that the news rarely answer takes. */
   widerOpen: boolean
+  /** No suggestion is left, so the model cannot be asked again for another language (I-237). */
+  languageLocked?: boolean
   /** Asks the model again for the bot's posts in another language. */
   onLanguage: (language: BotLanguage) => void
   /** Where to go with a bot that is not run at once; its own page when nothing else is asked. */
@@ -54,6 +56,7 @@ export function ProposalForm({
   timeZone,
   runsTest,
   widerOpen,
+  languageLocked = false,
   onLanguage,
   onCreated
 }: ProposalFormProps): JSX.Element {
@@ -204,6 +207,7 @@ export function ProposalForm({
         name="language"
         label={t('language')}
         value={proposal.language}
+        disabled={languageLocked}
         onChange={(event) => {
           onLanguage(event.target.value as BotLanguage)
         }}

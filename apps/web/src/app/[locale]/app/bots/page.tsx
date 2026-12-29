@@ -7,7 +7,7 @@ import { IdeaCard } from '@/components/bots/idea/idea-card'
 import { NewBotForm } from '@/components/bots/new-bot-form'
 import { readBots } from '@/lib/bots/read-bots'
 import { readMyInvitations, readSharing } from '@/lib/bots/read-standing'
-import { hasOwnGeminiKey, readTestMode } from '@/lib/bots/read-test'
+import { hasOwnGeminiKey, readIdeaAllowance, readTestMode } from '@/lib/bots/read-test'
 import { readLimits } from '@/lib/limits/read-limits'
 import { AREA_PATH } from '@/lib/session/areas'
 import { requireAccount } from '@/lib/session/guards'
@@ -30,13 +30,14 @@ export default async function BotsPage({
   const { locale } = await params
   const brought = await searchParams
   const account = await requireAccount(locale, AREA_PATH.Cabinet)
-  const [bots, usage, mode, ownKey, sharing, invitations] = await Promise.all([
+  const [bots, usage, mode, ownKey, sharing, invitations, allowance] = await Promise.all([
     readBots(),
     readLimits(),
     readTestMode(),
     hasOwnGeminiKey(),
     readSharing(),
-    readMyInvitations()
+    readMyInvitations(),
+    readIdeaAllowance()
   ])
   const timeZone = timeZoneName(account.timeZone)
   return (
@@ -57,6 +58,8 @@ export default async function BotsPage({
           mode={mode}
           ownKey
           botLimit={usage.limits.bots}
+          botsUsed={usage.botsUsed}
+          allowance={allowance}
           sentenceLimit={usage.limits.sentenceLength}
           timeZone={account.timeZone}
         />

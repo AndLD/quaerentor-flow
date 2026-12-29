@@ -6,6 +6,7 @@ import {
   IDEA_STATE,
   SETUP_STEP,
   TEST_RESIDENCE,
+  type IdeaAllowance,
   type TestMode,
   type Limit
 } from '@quaerentor/contracts'
@@ -16,10 +17,13 @@ import { PendingLabel } from '@/components/account/pending-label'
 import { TextAreaField } from '@/components/account/text-area-field'
 import { SettingsCard } from '@/components/settings/settings-card'
 import { Button } from '@/components/ui/button'
+import { allowanceNoteOf, botsLeftOf, mayAsk } from '@/lib/bots/idea-allowance'
 import { useIdea } from '@/lib/bots/use-idea'
+import { useIdeaAllowance } from '@/lib/bots/use-idea-allowance'
 import { markSetup } from '@/lib/setup/mark'
 import { forgetExample, keptExample } from '@/lib/site/kept-example'
 import { ResidenceQuestion } from '../test/residence-question'
+import { IdeaAllowanceNote } from './idea-allowance-note'
 import { ProposalForm } from './proposal-form'
 
 interface IdeaCardProps {
@@ -28,6 +32,10 @@ interface IdeaCardProps {
   /** The user saved a key of Gemini of their own, which the request spends. */
   ownKey: boolean
   botLimit: Limit
+  /** How many bots the user has now, which with the limit says how many more they may make. */
+  botsUsed: number
+  /** What the user has left of the suggestions, as the page read it (I-237). */
+  allowance: IdeaAllowance
   /** The most characters of the sentence, by the user's plan (I-227). */
   sentenceLimit: number
   /** The time zone of the user's account, which with the browser's tells whether the user is from Ukraine. */
@@ -56,6 +64,8 @@ export function IdeaCard({
   mode,
   ownKey,
   botLimit,
+  botsUsed,
+  allowance: read,
   sentenceLimit,
   timeZone,
   offersTest = false,
@@ -68,7 +78,14 @@ export function IdeaCard({
   const [typed, setSentence] = useState<string>()
   const kept = useSyncExternalStore(neverChanges, keptExample, () => undefined)
   const sentence = typed ?? (kept === undefined ? '' : examples(`${kept}.idea`))
-  const { idea, pending, failure, ask } = useIdea()
+  const { idea, pending, failure, ask: send } = useIdea()
+  const { allowance, refresh } = useIdeaAllowance(read)
+  const note = allowanceNoteOf(allowance, botsLeftOf(botLimit, botsUsed))
+  // What is left is read again after each request, the refused one too, so that the line is right with no reload
+  const ask = async (...request: Parameters<typeof send>): Promise<void> => {
+    await send(...request)
+    await refresh()
+  }
 
   if (!ownKey && !serviceServes(mode)) return null
   if (!ownKey && mode.residence === TEST_RESIDENCE.Unanswered) {
@@ -82,6 +99,7 @@ export function IdeaCard({
   const short = length < IDEA_SENTENCE.min
   // A text over the limit is told and never cut: the field takes all that is typed or pasted
   const over = Math.max(0, length - sentenceLimit)
+  const open = mayAsk(note)
 
   return (
     <SettingsCard title={t('title')} lead={t('lead')}>
@@ -90,7 +108,7 @@ export function IdeaCard({
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          if (short || over > 0) return
+          if (short || over > 0 || !open) return
           markSetup(SETUP_STEP.SentenceWritten)
           setSentence(sentence)
           forgetExample()
@@ -109,7 +127,8 @@ export function IdeaCard({
             setSentence(event.target.value)
           }}
         />
-        <Button type="submit" className="w-fit" disabled={pending || short || over > 0}>
+        <IdeaAllowanceNote allowance={allowance} note={note} timeZone={timeZone} />
+        <Button type="submit" className="w-fit" disabled={pending || short || over > 0 || !open}>
           <PendingLabel pending={pending} label={t('ask')} pendingLabel={t('asking')} />
         </Button>
       </form>
@@ -124,6 +143,7 @@ export function IdeaCard({
                 variant="outline"
                 size="sm"
                 className="h-auto whitespace-normal text-left"
+                disabled={!open}
                 onClick={() => {
                   setSentence(example)
                   void ask(example)
@@ -140,7 +160,13 @@ export function IdeaCard({
           <p>{t('whichLanguage')}</p>
           <div className="flex flex-wrap gap-2">
             {offeredLanguages().map((language) => (
-              <Button key={language} type="button" variant="outline" onClick={() => void ask(idea.sentence, language)}>
+              <Button
+                key={language}
+                type="button"
+                variant="outline"
+                disabled={!open}
+                onClick={() => void ask(idea.sentence, language)}
+              >
                 {t(`languages.${language}`)}
               </Button>
             ))}
@@ -159,6 +185,7 @@ export function IdeaCard({
           timeZone={timeZone}
           runsTest={offersTest && testOpen(mode)}
           widerOpen={mode.wider}
+          languageLocked={!open}
           onLanguage={(language) => void ask(idea.sentence, language)}
           onCreated={onCreated}
         />

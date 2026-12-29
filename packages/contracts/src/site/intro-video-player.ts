@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-// The shape of the intro video's player (I-230): an admin chooses it for each video, on a computer and a tablet and on a phone apart; the choice that
-// an admin did not make is worked out, here, by the one function that the landing page and the admin's form share, so that what the form says is what
-// the page has. Only what an admin chose is kept.
+// The shape of the intro video's player (I-230, I-235): an admin chooses it for each language, on a computer and a tablet and on a phone apart; the
+// choice that an admin did not make is worked out, here, by the one function that the landing page and the admin's screen share, so that what the
+// screen says is what the page has. Only what an admin chose is kept.
 
 /** The three shapes of a player: horizontal (16:9), vertical (9:16) and square (1:1). */
 export const PLAYER_SHAPE = { Wide: 'wide', Tall: 'tall', Square: 'square' } as const
@@ -24,13 +24,6 @@ export interface PlayerVideoShape {
   readonly height: number
 }
 
-/** What a video says of its players: the shape that was read from the file, and the two choices that an admin made, none where they made none. */
-export interface PlayerChoices {
-  readonly shape: PlayerVideoShape | null
-  readonly computerPlayer: PlayerShape | null
-  readonly phonePlayer: PlayerShape | null
-}
-
 /** On a computer and a tablet the player is horizontal, whatever the video is. */
 export const COMPUTER_PLAYER_BEFOREHAND: PlayerShape = PLAYER_SHAPE.Wide
 
@@ -48,13 +41,18 @@ export function phonePlayerBeforehand(shape: PlayerVideoShape | null): PlayerSha
   return width >= height ? PLAYER_SHAPE.Wide : PLAYER_SHAPE.Tall
 }
 
-/** The two players of a video: the admin's choice where there is one, else the one chosen beforehand. */
-export function playersOf({ shape, computerPlayer, phonePlayer }: PlayerChoices): {
-  computer: PlayerShape
-  phone: PlayerShape
-} {
-  return {
-    computer: computerPlayer ?? COMPUTER_PLAYER_BEFOREHAND,
-    phone: phonePlayer ?? phonePlayerBeforehand(shape)
-  }
+/** The two kinds of screen that have a player of their own: a computer and a tablet (the page from the breakpoint `sm` on), and a phone. */
+export const INTRO_DEVICE = { Computer: 'computer', Phone: 'phone' } as const
+
+export type IntroDevice = (typeof INTRO_DEVICE)[keyof typeof INTRO_DEVICE]
+
+export const introDeviceSchema = z.enum(INTRO_DEVICE)
+
+/**
+ * The player of a language on a device (I-235): the one that an admin chose for that place, else the one chosen beforehand from the video that the place
+ * shows. One function for the landing page and the admin's screen, so that what the screen says is what the page has.
+ */
+export function playerOf(device: IntroDevice, chosen: PlayerShape | null, shape: PlayerVideoShape | null): PlayerShape {
+  if (chosen !== null) return chosen
+  return device === INTRO_DEVICE.Computer ? COMPUTER_PLAYER_BEFOREHAND : phonePlayerBeforehand(shape)
 }

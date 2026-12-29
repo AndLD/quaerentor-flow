@@ -205,7 +205,7 @@ describe('the open routes of the bots library, over a bot whose every value is m
         ['POST', '/bots-library/search', { text: 'MARK' }],
         ['POST', '/bots-library/search', { tags: ['markedtag'], language: 'uk', order: 'newest' }],
         ['POST', '/bots-library/search', { text: 'markedtag', order: 'last-run' }],
-        ['GET', '/bots-library/landing'],
+        ['GET', '/bots-library/landing/uk'],
         ['GET', `/bots-library/bots/${bot.id}`],
         ['GET', `/bots-library/bots/${bot.id}/runs`]
       ]
@@ -253,7 +253,9 @@ describe('the open routes of the bots library, over a bot whose every value is m
       coverColor: 'teal'
     })
     expect(published.status).toBe(200)
-    await database.botProfile.update({ where: { botId: bot.id }, data: { promotedOrder: 1, landingOrder: 1 } })
+    await database.botProfile.update({ where: { botId: bot.id }, data: { promotedOrder: 1 } })
+    await database.botLandingList.create({ data: { language: 'uk', version: 1, updatedAt: new Date() } })
+    await database.botLandingBot.create({ data: { language: 'uk', botId: bot.id, position: 1 } })
     const runId = crypto.randomUUID()
     const at = new Date('2026-12-23T08:30:00Z')
     await database.run.create({

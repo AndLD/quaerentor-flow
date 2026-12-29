@@ -159,6 +159,36 @@ async function seenWhole(image: Locator): Promise<{ whole: boolean; proportions:
   })
 }
 
+type VideoWords = (typeof messages)['en']['AdminWebsite']['videos']
+
+/** The form of a language in the section "Intro video" (I-235): there is one for each language, named by it. */
+const placesOf = (section: Locator, languageName: string): Locator =>
+  section.getByRole('form', { name: languageName, exact: true })
+
+/** Sets what a language shows and saves it; the form is a new one when it is saved, so the saved message is looked for in the new one. */
+async function savePlaces(
+  section: Locator,
+  languageName: string,
+  words: VideoWords,
+  choose: (form: Locator) => Promise<void>
+): Promise<void> {
+  const form = placesOf(section, languageName)
+  await choose(form)
+  await form.getByRole('button', { name: words.where.save }).click()
+  await expect(placesOf(section, languageName).getByRole('status')).toHaveText(
+    words.where.saved.replace('{language}', languageName)
+  )
+}
+
+/** Gives a language its shared video, by the name that the list shows, which both devices show. */
+const showsIn = (section: Locator, languageName: string, videoName: string, words: VideoWords): Promise<void> =>
+  savePlaces(section, languageName, words, (form) =>
+    form
+      .getByRole('combobox', { name: words.where.shared })
+      .selectOption({ label: videoName })
+      .then(() => undefined)
+  )
+
 const SUBTITLES = Buffer.from('WEBVTT\n\n00:00.000 --> 00:01.500\nHello\n')
 
 for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
@@ -412,7 +442,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       await add.getByRole('button', { name: words.upload }).click()
       await expect(add.getByText(words.added)).toBeVisible()
 
-      // It has no language yet: nothing on the website changes until one is ticked and saved
+      // It has no language yet: nothing on the website changes until a language is given it
       const anonymous = await visitor(browser)
       await anonymous.goto(`/${language}`)
       await expect(anonymous.getByText(intro.caption)).toBeVisible()
@@ -421,10 +451,11 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         .locator(`[name="subtitles-${language}"]`)
         .setInputFiles({ name: 'sub.vtt', mimeType: 'text/vtt', buffer: SUBTITLES })
       await expect(card.getByText(words.subtitlesSet.replace('{language}', ownName))).toBeVisible()
-      await card.getByRole('checkbox', { name: ownName }).click()
-      await card.getByRole('checkbox', { name: otherName }).click()
       await card.getByRole('button', { name: words.save }).click()
       await expect(section.getByRole('form', { name: 'intro' }).getByRole('status')).toHaveText(words.saved)
+      await showsIn(section, ownName, 'intro', words)
+      await showsIn(section, otherName, 'intro', words)
+      await expect(card.getByTestId('intro-video-stands')).toContainText(otherName)
       expect(await fitsDevice(page)).toBe(true)
 
       // The poster and a button: nothing of the video is asked for before the press
@@ -456,9 +487,12 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       expect(await second.getByTestId('intro-video').locator('source').getAttribute('src')).toBe(
         await player.locator('source').getAttribute('src')
       )
-      await card.getByRole('checkbox', { name: otherName }).click()
-      await card.getByRole('button', { name: words.save }).click()
-      await expect(section.getByRole('form', { name: 'intro' }).getByRole('status')).toHaveText(words.saved)
+      await savePlaces(section, otherName, words, (form) =>
+        form
+          .getByRole('combobox', { name: words.where.shared })
+          .selectOption({ label: words.where.picture })
+          .then(() => undefined)
+      )
       await second.goto(`/${other}`)
       await expect(second.getByText(messages[other].Landing.intro.caption)).toBeVisible()
 
@@ -466,6 +500,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       const source = await player.locator('source').getAttribute('src')
       await section.getByRole('form', { name: 'intro' }).getByRole('button', { name: words.delete }).click()
       await expect(section.getByRole('alertdialog')).toBeVisible()
+      await expect(section.getByRole('alertdialog')).toContainText(ownName)
       await section.getByRole('button', { name: words.confirmYes }).click()
       await expect(section.getByText(words.empty)).toBeVisible()
       await anonymous.goto(`/${language}`)
@@ -511,9 +546,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
         // The card of the list, with the poster as it is kept
         const card = section.getByRole('form', { name: 'shape' })
-        await card.getByRole('checkbox', { name: ownName }).click()
-        await card.getByRole('button', { name: words.save }).click()
-        await expect(section.getByRole('form', { name: 'shape' }).getByRole('status')).toHaveText(words.saved)
+        await showsIn(section, ownName, 'shape', words)
         await expect
           .poll(() =>
             card
@@ -580,9 +613,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         await expect(add.getByText(words.added)).toBeVisible()
         const card = section.getByRole('form', { name: shape.name })
         await expect(card.getByText(new RegExp(`${String(shape.width)}×${String(shape.height)} px`))).toBeVisible()
-        await card.getByRole('checkbox', { name: ownName }).click()
-        await card.getByRole('button', { name: words.save }).click()
-        await expect(section.getByRole('form', { name: shape.name }).getByRole('status')).toHaveText(words.saved)
+        await showsIn(section, ownName, shape.name, words)
 
         for (const screen of SCREENS) {
           for (const colorScheme of ['light', 'dark'] as const) {
@@ -633,7 +664,7 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
       }
     })
 
-    test('lets an admin choose the shape of the player for a computer and for a phone, and go back to the one chosen beforehand, whole on every screen (I-230)', async ({
+    test('lets an admin choose the shape of the player of a language for a computer and for a phone, and go back to the one chosen beforehand, whole on every screen (I-230, I-235)', async ({
       page,
       browser
     }, testInfo) => {
@@ -663,30 +694,30 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
         mimeType: 'video/webm',
         buffer: await recordedWebm(page, { width: 320, height: 180 })
       })
-      // The form shows the poster in the player that is chosen, the one beforehand marked, before anything is sent
-      const addComputer = add.getByTestId('player-computer')
-      const addPhone = add.getByTestId('player-phone')
-      await expect(addComputer.getByTestId('player-preview-wide')).toBeVisible()
-      await expect(addPhone.getByText(players.beforehand)).toBeVisible()
-      await addPhone.getByRole('radio', { name: players.shape.tall }).click()
-      await expect(addPhone.getByTestId('player-preview-tall')).toBeVisible()
-      await addPhone.getByRole('button', { name: players.back }).click()
-      await expect(addPhone.getByTestId('player-preview-wide')).toBeVisible()
       await add.getByRole('button', { name: words.upload }).click()
       await expect(add.getByText(words.added)).toBeVisible()
+      await showsIn(section, ownName, 'players', words)
 
-      const card = section.getByRole('form', { name: 'players' })
-      await card.getByRole('checkbox', { name: ownName }).click()
-      await card.getByTestId('player-computer').getByRole('radio', { name: players.shape.tall }).click()
-      await card.getByTestId('player-phone').getByRole('radio', { name: players.shape.square }).click()
-      await expect(card.getByTestId('player-computer').getByTestId('player-preview-tall')).toBeVisible()
-      await expect(card.getByTestId('player-phone').getByTestId('player-preview-square')).toBeVisible()
-      expect(await fitsDevice(page)).toBe(true)
-      await card.getByRole('button', { name: words.save }).click()
-      await expect(section.getByRole('form', { name: 'players' }).getByRole('status')).toHaveText(words.saved)
-      // The card at the width of a phone: the two choices and their previews are within the page's width
+      // The form of the language shows the poster in the player that is chosen, the one beforehand marked, before anything is sent
+      const form = placesOf(section, ownName)
+      const computerPlayer = form.getByTestId('player-computer')
+      const phonePlayer = form.getByTestId('player-phone')
+      await expect(computerPlayer.getByTestId('player-preview-wide')).toBeVisible()
+      await expect(phonePlayer.getByText(players.beforehand)).toBeVisible()
+      await phonePlayer.getByRole('radio', { name: players.shape.tall }).click()
+      await expect(phonePlayer.getByTestId('player-preview-tall')).toBeVisible()
+      await phonePlayer.getByRole('button', { name: players.back }).click()
+      await expect(phonePlayer.getByTestId('player-preview-wide')).toBeVisible()
+      await savePlaces(section, ownName, words, async (places) => {
+        await places.getByTestId('player-computer').getByRole('radio', { name: players.shape.tall }).click()
+        await places.getByTestId('player-phone').getByRole('radio', { name: players.shape.square }).click()
+        await expect(places.getByTestId('player-computer').getByTestId('player-preview-tall')).toBeVisible()
+        await expect(places.getByTestId('player-phone').getByTestId('player-preview-square')).toBeVisible()
+        expect(await fitsDevice(page)).toBe(true)
+      })
+      // The form at the width of a phone: the two choices and their previews are within the page's width
       await page.setViewportSize({ width: 360, height: 800 })
-      await expect(section.getByRole('form', { name: 'players' }).getByTestId('player-phone')).toBeVisible()
+      await expect(placesOf(section, ownName).getByTestId('player-phone')).toBeVisible()
       expect(await fitsDevice(page)).toBe(true)
       await page.setViewportSize({ width: 1440, height: 900 })
 
@@ -736,17 +767,149 @@ for (const language of ['uk', 'en'] as const satisfies readonly Language[]) {
 
       // The admin's page keeps both choices, and going back to the one chosen beforehand is kept too
       await page.goto(`/${language}/admin/website`)
-      const kept = section.getByRole('form', { name: 'players' })
+      const kept = placesOf(section, ownName)
       await expect(kept.getByTestId('player-computer').getByRole('radio', { name: players.shape.tall })).toBeChecked()
       await expect(kept.getByTestId('player-phone').getByRole('radio', { name: players.shape.square })).toBeChecked()
-      await kept.getByTestId('player-computer').getByRole('button', { name: players.back }).click()
-      await kept.getByTestId('player-phone').getByRole('button', { name: players.back }).click()
-      await expect(kept.getByTestId('player-computer').getByRole('radio', { name: players.shape.wide })).toBeChecked()
-      await expect(kept.getByTestId('player-phone').getByRole('radio', { name: players.shape.wide })).toBeChecked()
-      await kept.getByRole('button', { name: words.save }).click()
-      await expect(section.getByRole('form', { name: 'players' }).getByRole('status')).toHaveText(words.saved)
+      await savePlaces(section, ownName, words, async (places) => {
+        await places.getByTestId('player-computer').getByRole('button', { name: players.back }).click()
+        await places.getByTestId('player-phone').getByRole('button', { name: players.back }).click()
+        await expect(
+          places.getByTestId('player-computer').getByRole('radio', { name: players.shape.wide })
+        ).toBeChecked()
+        await expect(places.getByTestId('player-phone').getByRole('radio', { name: players.shape.wide })).toBeChecked()
+      })
       await checkScreens('wide', 'wide')
       await noVideos(page)
+    })
+
+    test('shows a language one video on both devices, or another one on a phone, and a visitor’s browser asks for one poster and for nothing of a video before the press (I-235)', async ({
+      page,
+      browser
+    }, testInfo) => {
+      // The visitors have contexts of their own at the widths below, so that the second project of the spec has nothing more to look at
+      test.skip(testInfo.project.name.endsWith('phone'), 'the visitors of this test choose their own widths')
+      test.setTimeout(300_000)
+      const words = messages[language].AdminWebsite.videos
+      const ownName = { uk: 'Українська', en: 'English' }[language]
+      const otherName = { uk: 'English', en: 'Українська' }[language]
+      await adminOf(page, language, ['content.manage'])
+      await page.goto(`/${language}/admin/website`)
+      const section = page.getByTestId('intro-videos')
+      await expect(section.getByText(words.empty)).toBeVisible()
+      // A wide video, shared, and a vertical one that the phone of this language shows in its place
+      for (const [name, size] of [
+        ['shared', { width: 320, height: 180 }],
+        ['phone', { width: 180, height: 320 }]
+      ] as const) {
+        const add = section.getByRole('form', { name: words.addTitle })
+        await add.locator('[name="video"]').setInputFiles({
+          name: `${name}.webm`,
+          mimeType: 'video/webm',
+          buffer: await recordedWebm(page, size)
+        })
+        await expect(add.locator('img').first()).toBeVisible()
+        await add.getByRole('button', { name: words.upload }).click()
+        await expect(add.getByText(words.added)).toBeVisible()
+      }
+      // One language has the shared video for both devices; the other has it, and another for a phone
+      await showsIn(section, otherName, 'shared', words)
+      await savePlaces(section, ownName, words, async (places) => {
+        await places.getByRole('combobox', { name: words.where.shared }).selectOption({ label: 'shared' })
+        await places.getByRole('button', { name: words.where.another.phone }).click()
+        await places.getByRole('combobox', { name: words.where.ownLabel.phone }).selectOption({ label: 'phone' })
+        // The phone's player is worked out from the video that it shows: vertical, while the computer's is horizontal
+        await expect(places.getByTestId('player-phone').getByTestId('player-preview-tall')).toBeVisible()
+        await expect(places.getByTestId('player-computer').getByTestId('player-preview-wide')).toBeVisible()
+      })
+      await expect(section.getByRole('form', { name: 'phone' }).getByTestId('intro-video-stands')).toContainText(
+        ownName
+      )
+      await expect(section.getByRole('form', { name: 'shared' }).getByTestId('intro-video-stands')).toContainText(
+        otherName
+      )
+      expect(await fitsDevice(page)).toBe(true)
+      const kept = (await (await page.request.get('/api/admin/site-content/videos')).json()) as {
+        videos: { name: string; poster: string; video: string }[]
+      }
+      const files = (name: string): { poster: string; video: string } => {
+        const found = kept.videos.find((each) => each.name === name) as { poster: string; video: string }
+        return { poster: `/api/files/${found.poster}`, video: `/api/files/${found.video}` }
+      }
+      const shared = files('shared')
+      const phoneOnly = files('phone')
+
+      const SCREENS = [
+        { name: 'a phone', width: 360, height: 740, phone: true },
+        { name: 'a computer', width: 1280, height: 720, phone: false }
+      ] as const
+      for (const screen of SCREENS) {
+        for (const [tag, shown] of [
+          [ownName, screen.phone ? phoneOnly : shared],
+          [otherName, shared]
+        ] as const) {
+          const context = await browser.newContext({ viewport: screen })
+          const visitorPage = await context.newPage()
+          const asked: string[] = []
+          visitorPage.on('request', (request) => asked.push(request.url()))
+          const pageLanguage = tag === ownName ? language : other
+          await visitorPage.goto(`/${pageLanguage}`)
+          const figure = visitorPage.getByTestId('intro-video')
+          const poster = figure.locator('img')
+          await expect(poster).toBeVisible()
+          await expect.poll(() => poster.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+          await visitorPage.waitForTimeout(800)
+          // One poster, the one of this device, and nothing of any video before the press
+          const posters = asked.filter((url) => url.includes('site-videos') && url.endsWith('.jpg'))
+          expect(new Set(posters.map((url) => new URL(url).pathname)), `${tag} on ${screen.name}`).toEqual(
+            new Set([shown.poster])
+          )
+          expect(asked.filter((url) => url.includes('site-videos') && url.endsWith('.webm'))).toEqual([])
+          // The shape follows the video of the place: vertical on the phone that has the vertical video, wide elsewhere
+          await figure.evaluate((element) => {
+            element.scrollIntoView({ block: 'center' })
+          })
+          const before = await figure.boundingBox()
+          const box = before as { width: number; height: number }
+          const height = await visitorPage.evaluate(() => document.documentElement.scrollHeight)
+          expect(box.width / box.height).toBeCloseTo(tag === ownName && screen.phone ? 9 / 16 : 16 / 9, 1)
+          expect(await fitsDevice(visitorPage)).toBe(true)
+
+          // The press plays the video of this device, and nothing around it moves
+          await visitorPage.getByRole('button', { name: messages[pageLanguage].Landing.intro.play }).click()
+          const player = figure.locator('video')
+          await expect(player).toBeVisible()
+          await expect
+            .poll(() => player.evaluate((video: HTMLVideoElement) => video.readyState))
+            .toBeGreaterThanOrEqual(2)
+          expect(new URL((await player.locator('source').getAttribute('src')) as string, 'http://x').pathname).toBe(
+            shown.video
+          )
+          expect(await figure.boundingBox()).toEqual(before)
+          expect(await visitorPage.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
+          const videos = asked.filter((url) => url.includes('site-videos') && url.endsWith('.webm'))
+          expect(new Set(videos.map((url) => new URL(url).pathname))).toEqual(new Set([shown.video]))
+          await context.close()
+        }
+      }
+
+      // The way back: the phone shows the shared video again, with the shape that was chosen kept
+      await savePlaces(section, ownName, words, async (places) => {
+        await places.getByRole('button', { name: words.where.sharedBack.phone }).click()
+        await expect(places.getByTestId('player-phone').getByTestId('player-preview-wide')).toBeVisible()
+      })
+      const context = await browser.newContext({ viewport: SCREENS[0] })
+      const back = await context.newPage()
+      await back.goto(`/${language}`)
+      await expect(back.getByTestId('intro-video').locator('img')).toHaveAttribute('src', shared.poster)
+      await context.close()
+
+      // Both videos are deleted in the admin area, which also ends the web server's kept copy of the words: the spec after this one sees the picture
+      for (const name of ['phone', 'shared']) {
+        const card = section.getByRole('form', { name, exact: true })
+        await card.getByRole('button', { name: words.delete }).click()
+        if (name === 'shared') await section.getByRole('button', { name: words.confirmYes }).click()
+        await expect(section.getByRole('form', { name, exact: true })).toHaveCount(0)
+      }
     })
 
     test('fits the screen of the device', async ({ page }) => {

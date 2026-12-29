@@ -83,7 +83,7 @@ const waiting = (rest: Partial<AdminLibraryBot> = {}): AdminLibraryBot => ({
   blockedAt: null,
   blockedReason: null,
   promotedOrder: null,
-  landingOrder: null,
+  landing: [],
   likes: 0,
   copies: 0,
   copiers: 0,
@@ -127,7 +127,18 @@ const manager = [PERMISSION.BotsLibraryView, PERMISSION.BotsLibraryManage]
 
 function readsAre(read: AdminBotsLibraryList, review: ReviewSettings = settings()): void {
   mockPost.mockResolvedValue({ data: read, response: { status: 200 } })
-  mockGet.mockResolvedValue({ data: review, response: { status: 200 } })
+  mockGet.mockImplementation((path) =>
+    Promise.resolve({
+      data:
+        path === '/admin/bots-library/landing'
+          ? {
+              settings: { shown: 6, reserve: 0 },
+              lists: ['uk', 'en', 'ru', 'fr', 'de', 'pl'].map((language) => ({ language, version: 0, bots: [] }))
+            }
+          : review,
+      response: { status: 200 }
+    })
+  )
 }
 
 beforeEach(() => {

@@ -327,7 +327,7 @@
     "botsLibrary": "Bibliothèque de bots",
     "botsLibraryPage": {
       "title": "Bibliothèque de bots",
-      "lead": "L’étagère publique des bots, pas la bibliothèque de sources : les bots publiés par les utilisateurs, avec leurs propriétaires (que le public ne voit jamais), leurs mentions « j’aime » et leurs copies. Bloquez un bot, mettez-le en avant, marquez-le pour la page d’accueil. Le droit d’un utilisateur de publier se règle sur sa page."
+      "lead": "L’étagère publique des bots, pas la bibliothèque de sources : les bots que les utilisateurs ont publiés, avec leurs propriétaires (que le public ne voit jamais), leurs likes et leurs copies. Bloquez un bot, recommandez-le, choisissez-le pour la page d’accueil. Le droit de publier d’un utilisateur est sur la page de l’utilisateur."
     },
     "library": "Bibliothèque de sources",
     "libraryPage": {
@@ -387,8 +387,7 @@
       "likes": "Les plus aimés",
       "copies": "Les plus copiés",
       "copiers": "Le plus de personnes ayant copié",
-      "promoted": "Rang parmi les bots mis en avant",
-      "landing": "Rang sur la page d’accueil"
+      "promoted": "Rang parmi les bots mis en avant"
     },
     "tagLabel": "Étiquette",
     "searchInvalid": "La recherche ne peut pas dépasser 100 caractères.",
@@ -424,7 +423,7 @@
     "notPromoted": "Non mis en avant",
     "promotedAt": "Mis en avant, rang {place}",
     "notOnLanding": "Pas sur la page d’accueil",
-    "landingAt": "Marqué pour la page d’accueil, rang {place}",
+    "onLanding": "Sur la page d’accueil : {languages}",
     "block": "Bloquer ce bot",
     "confirmBlock": "Bloquer {name} ? Il quitte aussitôt la bibliothèque, ses exécutions continuent, et son propriétaire est informé du motif.",
     "reasonLabel": "Motif",
@@ -439,13 +438,6 @@
       "set": "Mettre en avant",
       "change": "Changer le rang",
       "take": "Retirer des bots mis en avant"
-    },
-    "landing": {
-      "label": "Rang sur la page d’accueil",
-      "hint": "La page d’accueil montre les bots marqués qui sont publics ; le rang le plus bas d’abord. L’auteur est informé que le bot a été choisi, une fois par jour au plus ; la page montre six bots au plus.",
-      "set": "Marquer pour la page d’accueil",
-      "change": "Changer le rang",
-      "take": "Retirer la marque"
     },
     "placeInvalid": "Un nombre entier de 1 à {highest}.",
     "saving": "Enregistrement…",
@@ -514,6 +506,63 @@
         "update": "L’utilisateur a mis le bot à jour le {date} ; la version publique reste publique jusqu’à ce que vous approuviez celle-ci. Elle diffère de la version publique par :",
         "publishing": "L’utilisateur a publié le bot le {date} ; personne ne le voit tant que vous ne l’avez pas approuvé."
       }
+    },
+    "landingLists": {
+      "title": "Les bots de la page d’accueil, par langue",
+      "lead": "Chaque langue du site a sa propre liste enregistrée de bots, dans l’ordre que voient les visiteurs. Les deux vues ci-dessous montrent les mêmes listes : ce que vous changez dans l’une est changé dans l’autre. Les places parmi les bots recommandés de la bibliothèque sont une autre chose et restent comme elles sont.",
+      "saving": "Enregistrement…",
+      "numbers": {
+        "title": "Nombres de la page d’accueil",
+        "shown": "Bots vus par les visiteurs",
+        "shownHint": "Combien de bots les visiteurs voient, de {min} à {max} ; le même pour toutes les langues. Les exemples suivent.",
+        "reserve": "Places en réserve",
+        "reserveHint": "Combien de bots de plus une liste garde, pour que le suivant s’affiche tout seul quand un bot avant lui part ou cesse d’être public, de 0 à {max}.",
+        "invalid": "Un nombre entier de {min} à {max}.",
+        "save": "Enregistrer les nombres",
+        "saved": "Les nombres sont enregistrés. Un nombre abaissé ne retire aucun bot d’une liste."
+      },
+      "views": "Vues des listes",
+      "view": {
+        "language": "Par langue",
+        "bot": "Par bot"
+      },
+      "changedMeanwhile": "Un autre admin a changé une liste après que cette page l’a lue. Les listes sont montrées telles qu’elles sont maintenant : refaites votre changement.",
+      "language": "Langue du site",
+      "byLanguageLead": "La liste de la langue « {language} » est dans l’ordre que voient ses visiteurs. Faites glisser un bot par sa poignée, ou utilisez les boutons ; un nouvel ordre est enregistré tout de suite et ne change que cette langue.",
+      "empty": "Aucun bot dans la liste de la langue « {language} » : ses visiteurs ne voient que les exemples.",
+      "list": "Bots de la liste",
+      "drag": "Faire glisser {name} pour le déplacer",
+      "up": "Monter {name}",
+      "down": "Descendre {name}",
+      "takeOut": "Retirer {name} de la liste",
+      "mark": {
+        "shown": "Affiché",
+        "reserve": "En réserve",
+        "not-shown": "Non affiché",
+        "not-public": "Pas public pour l’instant"
+      },
+      "count": "{count} places prises sur {capacity}",
+      "full": "La liste est pleine : retirez un bot avant d’en ajouter un autre.",
+      "add": {
+        "title": "Ajouter un bot",
+        "searchLabel": "Chercher parmi les bots publics par nom, e-mail du propriétaire ou identifiant",
+        "search": "Trouver",
+        "searching": "Recherche…",
+        "results": "Bots publics trouvés",
+        "add": "Ajouter {name}",
+        "none": "Aucun bot public ne correspond, ou la liste les contient tous."
+      },
+      "copy": {
+        "label": "Utiliser cet ordre pour toutes les langues",
+        "question": "Donner l’ordre de la liste de la langue « {language} » à toutes les autres listes ? Un bot que deux listes ont en commun vient en premier, dans cet ordre ; un bot que seule l’autre liste contient les suit dans l’ordre qu’il avait. Aucun bot n’est ajouté ni retiré.",
+        "confirm": "Utiliser cet ordre maintenant"
+      },
+      "byBotLead": "Les bots publics, cherchés et triés comme la liste ci-dessous. Une case cochée met le bot à la fin de la liste de cette langue ; décochée, elle le retire et ceux qui sont dessous remontent. Rien ici ne change un ordre.",
+      "sortLabel": "Ordre",
+      "botsList": "Bots publics",
+      "boxesOf": "Listes de {name}",
+      "position": "n° {place}",
+      "listFull": "La liste de la langue « {language} » est pleine : retirez-en d’abord un bot."
     }
   },
   "AdminDeletions": {
@@ -1216,7 +1265,10 @@
     "readerNotActive": "Seul un lecteur qui reçoit les publications est ajouté à un bot. Copiez un lien et envoyez-le aux autres.",
     "readerNotRemoved": "Seul un lecteur retiré par un admin est rajouté.",
     "readerHasAccount": "Ce lecteur a un compte : sa langue est celle du compte.",
-    "readerNoServiceBot": "Le service n’a pas encore de bot Telegram, un lien ne mènerait donc nulle part."
+    "readerNoServiceBot": "Le service n’a pas encore de bot Telegram, un lien ne mènerait donc nulle part.",
+    "landingListStale": "Un autre admin a enregistré cette liste après que cette page l’a lue. Les listes ont été relues.",
+    "landingListFull": "La liste contient autant de bots que les deux nombres le disent. Retirez-en un avant d’en ajouter un autre.",
+    "landingBotNotPublic": "Ce bot n’est pas public pour l’instant : on ne peut pas l’ajouter à une liste."
   },
   "SignIn": {
     "title": "Se connecter",
@@ -3268,7 +3320,10 @@
       "reader_add_back": "Lecteur rajouté",
       "reader_language": "Langue du lecteur modifiée",
       "reader_delete": "Enregistrement du lecteur supprimé",
-      "readers_cleanup": "Nettoyage des lecteurs modifié"
+      "readers_cleanup": "Nettoyage des lecteurs modifié",
+      "bots_library_landing_list": "Liste de la page d’accueil modifiée",
+      "bots_library_landing_copy": "Ordre d’une liste de la page d’accueil donné aux autres",
+      "bots_library_landing_settings": "Nombres de la page d’accueil fixés"
     }
   },
   "AdminPosts": {
@@ -3522,7 +3577,7 @@
           "perAddressADay": "Exécutions d’essai d’une adresse par jour",
           "keptForNewcomers": "Part de la journée réservée aux nouveaux venus",
           "judgementsPerUserADay": "Jugements de sujets d’un utilisateur par jour",
-          "ideasPerUserADay": "Bots créés à partir d’une phrase par un utilisateur par jour",
+          "ideasPerUserADay": "Bots créés à partir d’une phrase par un utilisateur sur une fenêtre de 24 heures",
           "ideasADay": "Bots créés à partir d’une phrase par jour avec les clés du service",
           "widerPerUser": "Exécutions avec recherche web d’un utilisateur au total",
           "widerADay": "Exécutions avec recherche web par jour",
@@ -4076,7 +4131,22 @@
     "fieldError": "Remplissez ce champ.",
     "searchesWeb": "L’essai cherche aussi sur le web, pas seulement dans les actualités.",
     "newsOnly": "Seules les actualités sont cherchées maintenant : la recherche web des essais gratuits est épuisée. Le bot peut chercher sur le web avec votre propre clé Tavily.",
-    "blockedError": "La ligne {line} des sites bloqués n’est ni un domaine comme example.com ni une terminaison comme .ru."
+    "blockedError": "La ligne {line} des sites bloqués n’est ni un domaine comme example.com ni une terminaison comme .ru.",
+    "allowance": {
+      "left": "Suggestions de l’IA : {left} restantes sur {most}.",
+      "back": "{day, select, today {Les {most} reviennent aujourd’hui à {time}, dans {wait}.} other {Les {most} reviennent demain à {time}, dans {wait}.}}",
+      "waitHoursMinutes": "{hours} h {minutes} min",
+      "waitHours": "{hours} h",
+      "waitMinutes": "{minutes} min",
+      "untouched": "Suggestions de l’IA : {most} sur {most} restantes, pour 24 heures à partir de la première demande.",
+      "eachCounts": "Chaque demande compte, une question en retour et une nouvelle demande aussi.",
+      "none": "Il ne reste aucune suggestion de l’IA.",
+      "byHandNow": "Un bot peut être créé à la main dès maintenant.",
+      "byHand": "Créer un bot à la main",
+      "serviceNone": "Aucune suggestion de l’IA n’est disponible pour le moment.",
+      "serviceKey": "Votre propre clé Gemini les ouvre.",
+      "addKey": "Ajouter votre propre clé"
+    }
   },
   "Setup": {
     "title": "Votre première publication",
@@ -4439,9 +4509,9 @@
     },
     "videos": {
       "title": "Vidéo de présentation",
-      "lead": "La vidéo de la page d’accueil, pour chaque langue du site. Une vidéo peut servir plusieurs langues, et une langue montre une vidéo au plus. Une langue sans vidéo montre l’image.",
+      "lead": "La vidéo de la page d’accueil, pour chaque langue du site. La vidéo que vous donnez à une langue est montrée sur les deux appareils ; vous pouvez en choisir une autre pour un téléphone ou pour un ordinateur, et la forme du lecteur de chacun. Une vidéo peut servir plusieurs langues et appareils. Une langue sans vidéo montre l’image.",
       "noStorage": "Le service ne conserve aucun fichier pour l’instant, aucune vidéo ne peut donc être téléversée. La page d’accueil montre son image.",
-      "empty": "Pas encore de vidéo. La page d’accueil montre son image dans chaque langue.",
+      "empty": "Aucune vidéo pour l’instant. La page d’accueil montre son image dans toutes les langues.",
       "listLabel": "Les vidéos",
       "addTitle": "Ajouter une vidéo",
       "file": "Fichier vidéo (MP4 ou WebM, 100 Mo au plus)",
@@ -4456,7 +4526,7 @@
       "detailsShaped": "{name} : {seconds} s, {megabytes} Mo, {width}×{height} px",
       "players": {
         "title": "Lecteur",
-        "lead": "La forme du lecteur sur la page d’accueil. La vidéo y est toujours entière : une vidéo d’une autre forme a des côtés ou des bandes noirs, jamais une coupe.",
+        "lead": "La forme du lecteur sur la page d’accueil, dans cette langue. La vidéo y est toujours entière : une vidéo d’une autre forme a des côtés ou des bandes noirs, jamais une coupe.",
         "computer": "Sur ordinateur et tablette",
         "phone": "Sur téléphone",
         "shape": {
@@ -4478,12 +4548,7 @@
       "uploading": "Téléversement… {percent} %",
       "stop": "Arrêter",
       "stopped": "Le téléversement a été arrêté. Rien n’a été ajouté.",
-      "added": "La vidéo est ajoutée. Cochez les langues qui la montrent et enregistrez.",
-      "shownIn": "Montrée dans ces langues",
-      "showsThis": "montre cette vidéo",
-      "showsOther": "montre « {name} »",
-      "showsPicture": "montre l’image",
-      "takes": "L’enregistrement retire {language} de « {name} ».",
+      "added": "La vidéo est ajoutée. Choisissez ci-dessous les langues qui la montrent.",
       "subtitles": "Sous-titres pour {language} (WebVTT, facultatif)",
       "subtitlesSet": "Les sous-titres pour {language} sont définis.",
       "removeSubtitles": "Retirer les sous-titres pour {language}",
@@ -4494,10 +4559,40 @@
       "working": "Enregistrement…",
       "saved": "Enregistré. La page d’accueil la montre dans la minute, et aussitôt pour ce que vous venez d’enregistrer.",
       "delete": "Supprimer",
-      "confirm": "« {name} » est montrée dans {languages}. La supprimer ? Ces langues montreront de nouveau l’image.",
+      "confirm": "« {name} » est utilisée. La supprimer ?",
       "confirmYes": "Supprimer la vidéo",
       "confirmNo": "La garder",
-      "deleted": "La vidéo est supprimée."
+      "deleted": "La vidéo est supprimée.",
+      "standsNone": "Montrée dans aucune langue.",
+      "standsShared": "Sur les deux appareils en : {languages}.",
+      "standsComputer": "Sur ordinateur et tablette seulement en : {languages}.",
+      "standsPhone": "Sur téléphone seulement en : {languages}.",
+      "confirmShared": "{languages} : montreront de nouveau l’image.",
+      "confirmComputer": "{languages} : l’ordinateur revient à la vidéo partagée.",
+      "confirmPhone": "{languages} : le téléphone revient à la vidéo partagée.",
+      "where": {
+        "title": "Ce que montre chaque langue",
+        "lead": "Donnez une vidéo à une langue : elle est montrée sur les deux appareils. Vous pouvez ensuite choisir une autre vidéo pour un téléphone ou pour un ordinateur, et la forme du lecteur de chacun. Une langue sans vidéo montre l’image.",
+        "shared": "Vidéo sur les deux appareils",
+        "picture": "L’image (sans vidéo)",
+        "onBoth": "Sur les deux appareils",
+        "ownLabel": {
+          "computer": "Vidéo pour un ordinateur et une tablette",
+          "phone": "Vidéo pour un téléphone"
+        },
+        "another": {
+          "computer": "Une autre vidéo pour un ordinateur",
+          "phone": "Une autre vidéo pour un téléphone"
+        },
+        "sharedBack": {
+          "computer": "Revenir à la vidéo partagée sur ordinateur",
+          "phone": "Revenir à la vidéo partagée sur téléphone"
+        },
+        "noOther": "Ajoutez une autre vidéo pour en choisir une pour un appareil.",
+        "save": "Enregistrer",
+        "working": "Enregistrement…",
+        "saved": "Enregistré : {language}. La page d’accueil le montre sous une minute, et tout de suite pour ce que vous avez enregistré."
+      }
     },
     "testimonials": {
       "title": "Témoignages",
