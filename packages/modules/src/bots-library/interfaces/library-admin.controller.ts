@@ -138,19 +138,17 @@ function landingRefused(refusal: LandingRefusal): never {
  */
 const landingListAudited = ({ params, answer, note }: AuditedCall): AuditedTarget => {
   const state = answer as LandingState
-  const namesOf = (language: unknown): string[] =>
-    state.lists.find((list) => list.language === language)?.bots.map(({ name }) => name) ?? []
-  const written = Array.isArray(note['written']) ? (note['written'] as string[]) : []
-  const others = written.filter((language) => language !== params['language'])
+  const namesOf = (language: string): string[] =>
+    state.lists.filter((list) => list.language === language).flatMap((list) => list.bots.map(({ name }) => name))
+  const language = String(params['language'])
+  const others = ([] as unknown[]).concat(note['written'] ?? []).filter((written) => written !== language) as string[]
   return {
     type: AUDIT_TARGET.BotsLibrary,
     id: null,
     change: {
-      language: params['language'] ?? null,
-      bots: namesOf(params['language']),
-      ...(others.length > 0 && {
-        alsoWritten: Object.fromEntries(others.map((language) => [language, namesOf(language)]))
-      })
+      language,
+      bots: namesOf(language),
+      ...(others.length > 0 && { alsoWritten: Object.fromEntries(others.map((other) => [other, namesOf(other)])) })
     }
   }
 }
