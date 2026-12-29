@@ -604,11 +604,14 @@ describe('the bots library in the admin area, in the store', () => {
       await controller.saveLandingSettings({ shown: 1, reserve: 0 })
       await controller.saveLandingList('uk', { version: 0, bots: [a] }, jest.fn())
       const note = jest.fn()
-      const code = async (call: Promise<unknown>): Promise<unknown> =>
-        call.then(
-          () => 'none',
-          (error: { getResponse: () => { code: string } }) => error.getResponse().code
-        )
+      const code = async (call: Promise<unknown>): Promise<unknown> => {
+        try {
+          await call
+          return 'none'
+        } catch (error: unknown) {
+          return (error as { getResponse: () => { code: string } }).getResponse().code
+        }
+      }
 
       expect(await code(controller.saveLandingList('uk', { version: 0, bots: [] }, note))).toBe('landing_list_stale')
       expect(await code(controller.saveLandingList('uk', { version: 1, bots: [a, b] }, note))).toBe('landing_list_full')
