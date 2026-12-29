@@ -3833,3 +3833,22 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **By the owner, on 2026-12-29:** a colleague tried `0.2.12` and found that "Post a test here" of a digest in test mode goes to the owner's chat alone. The code does so by the rule of 27.2, which the issue changes; the free test and a preview stay the owner's alone. Asked first for `0.2.13`, then: "Wait, do not stop the 0.2.13" and "You can add new fix to 0.2.14"
 - **The cut:** the orchestrator had told its worker to wait for I-238, and took that back within minutes
 - **The plan:** steps 10n (I-238, 2 SP) and 10o (the cut of `0.2.14`), rows 57 and 58 of the map; the acceptance (step 12, 16.9) comes after them. No unit of them starts before the owner's word
+
+### 2026-12-29 11:22 — decision D3: `0.2.13` is merged and released, by the owner's word
+- **By the owner, on 2026-12-29:** "complete and cut of 0.2.12 without asking me, and then start and complete and cut of 0.2.13 without asking me", and again at 10:39: "do not stop the 0.2.13"
+- **Before the merge:** the note read whole against the orchestrator's own list and the two migrations. Production: 3 users, 10 bots, 142 runs, 191 versions (eight runs fewer than at 07:08, since a signed-in user cleared some by hand); no run at work; no bot with a place on the landing page; two intro videos, so the step of the ten videos is not needed for going back; no request for a bot from a sentence kept. The VM's log is kept (`news-bot-0.2.12.log`)
+- **The release:** #842, merged at 11:05 by a merge commit (bf992507), 21 checks green, the trees equal; the deployment (run 52487555596) green in all its jobs at 11:10; the tag `v0.2.13`
+
+### 2026-12-29 11:22 — decision D0: production is looked over on `0.2.13`, and it stays
+- **The service:** five containers healthy, the clone at the merge commit; the two migrations took 0.23 seconds in all; the same counts of users, bots, runs and versions as before; the lists of the landing page are empty, as expected; no warning and no error in the logs of the API, the runner and the web
+- **`0.1.1`:** labelled `0.2.13`, started, its admin bot polls; its code is the same as in `0.2.12`
+- **The website:** the six languages answer; the landing page's route answers for a language with an empty list; the intro video plays in Ukrainian in the built-in browser, on a desktop and at 375 px, whole and vertical in both, with no error in the console
+- **The readers of `0.2.12` in use:** two readers, two links, and two posts delivered to readers this morning, none failed
+- **Not checked:** what needs a signed-in person (the card of the lists, the form of the videos by language and device, the line of the suggestions left), a real phone, and the first scheduled runs on `0.2.13`
+
+### 2026-12-29 11:22 — step 10m ended: done
+- **Unit:** 10m
+- **Status:** done, `0.2.13` is on both servers; `main` goes back into `develop` by #843, by a merge commit
+
+### 2026-12-29 11:22 — decision D0: wave 56 done; the flow waits for the owner
+- **Next:** row 57, I-238 of `0.2.14`, at the owner's word: they were asked at 10:41 whether it is built and released without another question
