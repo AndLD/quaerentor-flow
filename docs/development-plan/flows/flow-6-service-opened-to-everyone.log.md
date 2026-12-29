@@ -3862,3 +3862,39 @@ session that continues the flow reads the flow file, the tail of this log and th
 - **Unit:** I-238
 - **Executor:** session · **Worker:** `local_af358b69-0e6a-4de8-a689-37b74a689b7e` (f6-r57-i-238) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort, a review by Opus 5.5 · **Permissions:** auto · its own worktree
 - **Wave:** row 57
+
+### 2026-12-29 12:50 — step 10n ended: done
+- **Unit:** I-238
+- **Status:** done, merged as #845 (b79aa31a) at 12:49, 21 checks green, the merge equal to the reviewed head
+- **What it does:** one rule, `readersGetPost`, says who gets a post: the test post of the digest, pressed in its test mode, reaches the readers too; a test of a channel, the free test and a preview still do not. The card says before the press how many readers get it, in six languages
+- **Found by its review and fixed:** the rest of a test post or a resend could have reached a reader who joined later; a test post now takes its readers at its first sending alone
+- **Left as it was:** a test that reached nobody cannot be sent again from its page; a new press does it
+- **Way back:** no migration, nothing to undo; `0.2.13` sends the test to the owner alone again
+- **Not checked:** a real Telegram send
+
+### 2026-12-29 12:50 — decision D0: wave 57 done; wave 58 next
+- **Next:** the cut of `0.2.14` (10o), on the owner's word of 2026-12-29 to build and release it without asking
+
+### 2026-12-29 12:50 — step 10o started
+- **Unit:** 10o
+- **Executor:** session · **Worker:** `local_a1c37356-3acd-4c6f-93c5-2f8c05fc06fd` (f6-r58-cut-0-2-14) · **Account:** account 2 · **Model:** Sonnet 5.5 at high effort · **Permissions:** auto · its own worktree
+- **Usage:** 5-hour 45% (resets 13:20), week 50%
+
+### 2026-12-29 13:53 — decision D3: `0.2.14` is merged and released, by the owner's word
+- **By the owner, on 2026-12-29:** "Yes, build and release 0.2.14 without asking me"
+- **Before the merge:** the note read against the code. One sentence was wrong and was corrected on the release branch: it said that readers are reached only while the bot's owner is on a key of their own, and the code asks the permission alone, as the owner decided. No migration, nothing of `packages/bot` or `deploy`, no legal text. Production: 3 users, 10 bots, 142 runs, 191 versions; no run at work, so no test post was in the queue. The VM's log is kept (`news-bot-0.2.13.log`)
+- **The release:** #847, merged at 13:47 by a merge commit (69aa0283), 21 checks green on the corrected head; the deployment (run 52514027014) green in all its jobs at 13:52; the tag `v0.2.14`
+
+### 2026-12-29 13:53 — decision D0: production is looked over on `0.2.14`, and it stays
+- **The service:** five containers healthy, the clone at the merge commit, the same counts as before, no warning and no error in the logs of the API, the runner and the web; the new route answers 401 to a visitor with no account
+- **`0.1.1`:** labelled `0.2.14`, started, its admin bot polls; its code is the same as in `0.2.13`
+- **The website:** the six languages answer
+- **Not checked:** a real test post to a reader (it needs the owner's press), the new line on the card with a signed-in person, the new texts in French, German, Polish and Russian, and the first scheduled runs on `0.2.14`
+- **The tests of `main` after the merge:** one of 3,898 failed, `bots-library-auto-update.test.ts`, "publishes nothing of a mark taken off by hand", in its first order: the site that a run found was not public yet. The same tree was green on #847, the release touches nothing of it, and it has failed by chance before; the job was run again and passed
+
+### 2026-12-29 13:53 — step 10o ended: done
+- **Unit:** 10o
+- **Status:** done, `0.2.14` is on both servers; `main` is back in `develop` by a merge commit (#848), 21 checks green
+
+### 2026-12-29 13:53 — decision D0: wave 58 done; the flow waits for the owner
+- **Next:** row 59, the owner's acceptance of `0.2.0` to `0.2.14` (step 12)

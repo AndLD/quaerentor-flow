@@ -5,12 +5,13 @@
 Written on 2026-12-23, when the flow was paused to go on from another account, and brought up to date on 2026-12-26, when the owner went on from a new session. It gathers what was spread over the log, the tasks' logs and the orchestrator's own notes. What is done and what comes next is
 read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from `npm run --silent flow-waves -- 6`. Take a line out when it is settled; delete the file when the flow ends.
 
-## To go on from here (2026-12-29, 11:22)
+## To go on from here (2026-12-29, 14:00)
 
-- **`0.2.13` is on production** since 2026-12-29, 11:10 (#842, the tag `v0.2.13`; the log has what was checked); `0.2.12` was there from 07:07. **`0.2.14`** is planned next ([I-238](../issues/archived/I-238.md): the test post of a digest to the bot's readers too; steps 10n and 10o); it is being built since then, and is cut and released without asking, by the owner's word of 2026-12-29. After it the flow stops. Then step 12 is the owner's (the acceptance of `0.2.0` to `0.2.14`, 21.17 and 16.9). After it comes flow 3 (`0.3.0`: payments and support, with the emails through Amazon SES, 16.7, as its last step, 5b); the Telegram channels are `0.4.0`, in flow 4. None starts before the owner's word.
-- **Still to look at:** the first scheduled runs on `0.2.13`, on 2026-12-29 at 20:07, 21:09 and 21:16 for the service and at 19:00 for `0.1.1`; then take this line out.
+- **`0.2.14` is on production** since 2026-12-29, 13:52 (#847, the tag `v0.2.14`; the log has what was checked); `0.2.13` was there from 11:10, `0.2.12` from 07:07. Nothing is being built: what is left of the flow is the owner's acceptance (step 12), and nothing starts before their word.
+- **Still to look at:** the first scheduled runs on `0.2.14`, on 2026-12-29 at 16:00, 20:07, 21:09 and 21:16 for the service and at 19:00 for `0.1.1`; then take this line out.
 - **Waits for the owner's word:** a bot made from a sentence starts with one search a run whatever the number of its queries, so its runs fail until its search settings are saved once (the log, 2026-12-29); the fix was offered for `0.2.13`, which goes out without it.
 - **Open, from the look of 2026-12-28, no issue yet:** the alarm `jobs-piling-up` since 20:15 (ten failed jobs in the queues): which they are is read in the admin area, on the page of the queues; a failed job leaves no line in the runner's log.
+- **Before going back to `0.2.13`:** nothing to undo ([the note](../../migrations/0.2.14.md#how-to-go-back)).
 - **Before going back to `0.2.12`:** the ordered list of [the note](../../migrations/0.2.13.md#how-to-go-back); two intro videos were kept at the release, so its step of the ten videos is not needed.
 - **After `0.2.13`:** a release drops `bot_profiles.landing_order` and its index, which are kept only for the way back (I-234).
 - **By hand, the owner's:** the look of I-224 in their own Chrome, with a sign-in saved for the website; the four steps are in [its log](../issues/archived/I-224.log.md), with the fallback if a form still fills.
@@ -99,7 +100,7 @@ read from the [log](./flow-6-service-opened-to-everyone.log.md)'s tail and from 
 
 ## After `0.2.5`, released on 2026-12-23
 
-- **Still to look at:** the first hourly pass of the retention; the guide of the owner's copied bot, whose step "Post" now reads not done (I-159); the runner's lines about the service's Telegram bot (I-150);
+- **Still to look at:** the first scheduled runs on `0.2.14`, on 2026-12-29 at 16:00, 20:07, 21:09 and 21:16 for the service and at 19:00 for `0.1.1`; then take this line out.
   the script and the statistics address of Umami against its own Edit page (I-162 took them from an example).
 - **After `0.2.7`, released on 2026-12-24:** going back to `0.2.6` is safe only while no bot was saved by `0.2.7` ([note](../../migrations/0.2.7.md), I-179); otherwise the way is forward. Looked at on 2026-12-25: the service's three runs of that day (16:00, 20:07, 21:09) were published, and so were those of `0.1.1` at 19:00 and at 07:00 the next day; Tavily still answers `0.1.1` with status 432.
 - **After `0.2.6`, released on 2026-12-24:** a short planned maintenance is still to be tried on production by an admin; the admin pages need the owner's sign-in. **At a later cut:** the clean-up of the candidates can be turned on by `SERVICE_CANDIDATES_CLEANUP_ENABLED=true` in the environment `production` (I-176), which deletes old records and so is the owner's word; `SEARCH_INDEXING=on` is still the owner's choice of the day, `SUPPORT_URL` stays unset (below). Going back to `0.2.5` leaves the minute's job of the maintenance in Redis, which `0.2.5` fails each minute ([note](../../migrations/0.2.6.md)). A second proxy in front needs `API_PROXY_HOPS=2`, a name to add to `OPTIONAL` in `deploy/service/env.mjs` on that day. The pull request that brings `main` back comes from a branch of its own that joins `develop`, since `main` cannot be updated (#634, replaced by #635).
