@@ -16,6 +16,7 @@ export { BrokenRuns, type BrokenPublishing } from './application/broken-runs.js'
 export {
   destinationsOfRun,
   destinationsToRewrite,
+  readersGetPost,
   readersOfRun,
   type RunTarget
 } from './application/run-destinations.js'
@@ -42,3 +43,4 @@ export {
   type JudgedCandidateRecord,
   type KeptHost
 } from './application/candidate-record.js'
+export { TEST_POST_AUDIENCE, TestPostAudience } from './application/test-post-audience.js'

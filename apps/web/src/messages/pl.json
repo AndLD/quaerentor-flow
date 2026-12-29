@@ -1863,7 +1863,12 @@
         "lastLive": "Kanał {channel} jest ostatnim aktywnym kanałem. Gdy żaden nie jest aktywny, żadne uruchomienie według harmonogramu się nie rozpoczyna, a „Uruchom teraz” jest odrzucane. Mimo to go przełączyć?",
         "yes": "Tak, przełącz",
         "no": "Zostaw aktywny",
-        "working": "Przełączanie…"
+        "working": "Przełączanie…",
+        "testHintReaders": "Testowy: dostaje post tylko wtedy, gdy naciśniesz „Wyślij tu post próbny”, a dostają go też czytelnicy tego bota. To uruchomienie nie bierze żadnych wiadomości, więc następne uruchomienie według harmonogramu nadal publikuje je w kanałach aktywnych.",
+        "reach": "Trafi do ciebie i {count, plural, one {# czytelnika} few {# czytelników} many {# czytelników} other {# czytelnika}}",
+        "reachReaders": "Trafi do {count, plural, one {# czytelnika} few {# czytelników} many {# czytelników} other {# czytelnika}} (twój własny czat nie jest połączony)",
+        "postedReaders": "Post próbny jest w drodze do ciebie i {count, plural, one {# czytelnika} few {# czytelników} many {# czytelników} other {# czytelnika}}.",
+        "postedOnlyReaders": "Post próbny jest w drodze do {count, plural, one {# czytelnika} few {# czytelników} many {# czytelników} other {# czytelnika}}."
       },
       "readers": {
         "title": "Czytelnicy",

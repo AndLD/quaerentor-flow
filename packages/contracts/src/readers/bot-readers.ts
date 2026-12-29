@@ -23,3 +23,10 @@ export const botReadersSchema = z.object({
 
 export type BotReaderLink = z.infer<typeof botReaderLinkSchema>
 export type BotReaders = z.infer<typeof botReadersSchema>
+
+/**
+ * How many readers a test post of a digest reaches (I-238), for whoever may press "Post a test here": a number and never who. It is none where the
+ * post would reach no reader: the bot has none, its owner may not have them, the destination is not a digest in test mode, or the only reader is the owner.
+ */
+export const testPostReadersSchema = z.object({ readers: z.int().min(0) })
+export type TestPostReaders = z.infer<typeof testPostReadersSchema>

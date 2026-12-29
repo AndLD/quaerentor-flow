@@ -17,13 +17,16 @@ import {
   API_ERROR_CODE,
   type Run,
   type RunList,
+  type TestPostReaders,
   trySettingsChoiceSchema,
   type TrySettingsChoice
 } from '@quaerentor/contracts'
 import { REVIEW_STATE } from '@quaerentor/kernel'
 import { SignedIn } from '../../accounts/index.js'
 import { type Answer, ZodValidationPipe } from '../../nest/index.js'
+import { BOTS, type Bots } from '../../bots/index.js'
 import { RUNS, type Runs } from '../application/runs.js'
+import { TEST_POST_AUDIENCE, type TestPostAudience } from '../application/test-post-audience.js'
 import { RUN_FAILURE, type RunFailure, type StoredRun } from '../application/stored-run.js'
 
 /** A run as the API answers it. */
@@ -138,6 +141,28 @@ export class ChannelTestController {
       if (!result.ok) throw refusal(result.error)
       return runAnswerOf(result.value)
     })
+  }
+}
+
+/** How many readers the test post of a digest reaches, a number and never who (the route `readTestPostReaders` of the contracts, I-238). */
+@Controller('bots/:botId/destinations/:destinationId/test-post')
+@UseGuards(SignedIn)
+export class ChannelTestReadersController {
+  constructor(
+    @Inject(BOTS) private readonly bots: Bots,
+    @Inject(TEST_POST_AUDIENCE) private readonly audience: TestPostAudience
+  ) {}
+
+  @Get()
+  @BotNeeds(BOT_NEED.Edit)
+  async readers(
+    @BotHolder() owner: BotHolding,
+    @Param('botId') botId: string,
+    @Param('destinationId') destinationId: string
+  ): Promise<TestPostReaders> {
+    const bot = await this.bots.read(owner, botId)
+    if (!bot.ok) throw new NotFoundException('No such bot')
+    return { readers: await this.audience.readersOf(bot.value, owner.id, destinationId) }
   }
 }
 

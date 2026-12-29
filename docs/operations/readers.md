@@ -29,7 +29,7 @@ Search the list for them (their nickname, their name or Telegram's own number; t
 | **active**, and the bot is among theirs | the bot has no post yet, or something holds the sending | the next paragraph |
 
 When an active reader of the bot still gets nothing: the owner of the bot has lost `readers.manage` (the readers get nothing until it is back, and the run's page says why), the bot is
-paused or has no run to come, the post was a test run, a preview or a test post (they never reach a reader), or Telegram does not let the bot write to the chat. The page of the run says
+paused or has no run to come, the post was a test run, a preview or the test post of a channel (they never reach a reader; the test post of the digest in its test mode does, with the number of readers said beside its button), or Telegram does not let the bot write to the chat. The page of the run says
 how many of its readers its post **reached** (or why none was sent), and names no one. A chat that failed is tried again by itself, and never holds the other readers back. **A bot on the
 service's keys** gives its readers the posts as before: the key no longer matters to them.
 

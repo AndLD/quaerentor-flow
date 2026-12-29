@@ -51,3 +51,9 @@ export async function cancelReaderLink(page: Page, code: string): Promise<void> 
 
 /** What Telegram's own address of a link is: the plain one, which opens the app where there is one. */
 export const telegramAddressOf = (code: string): string => `https://t.me/${SERVICE_BOT}?start=${code}`
+
+/** The chats that the service's Telegram bot has sent a message to, in the order of the sends (I-238). */
+export const chatsSentTo = async (page: Page): Promise<string[]> =>
+  (await (
+    await page.request.get(`${ADMIN_URL}/?sentChats=${encodeURIComponent('555:service-bot-of-the-specs')}`)
+  ).json()) as string[]

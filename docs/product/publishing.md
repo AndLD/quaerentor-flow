@@ -200,7 +200,8 @@ publishing. A preview, a [test run](./accounts.md#the-test-mode) and "Post a tes
     requests of the user's key, since its post is written apart.
   - `test` gets a post only when the user presses "Post a test here". That is a run of its own kind (the trigger `channel_test`) on the
     user's own key, counted among the plan's runs as a preview is, whose post is written and sent to that destination alone. It takes no
-    item, so the next scheduled run still publishes the same news in the live destinations, and it covers no time window.
+    item, so the next scheduled run still publishes the same news in the live destinations, and it covers no time window. The test post of the
+    **digest** goes to the bot's [readers](./readers.md#the-posts) too, each chat with a delivery of its own, and to no reader in any other case.
   - `off` gets nothing, and keeps its token, its template and its posts; one press brings it back. The retention and the take-down still
     work in a destination that is off.
   - The destinations share the topics, the sources and the schedule and differ in the template. A change holds from the next run: a run under

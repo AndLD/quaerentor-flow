@@ -139,15 +139,24 @@ describe('the publishing to the readers of a bot', () => {
   }
 
   /** A run of the bot whose writing ended with a post for the digest. */
-  async function writtenRun(botId: string, trigger: string = RUN_TRIGGER.Manual): Promise<string> {
-    const started = await runs.runNow(ANN, botId)
+  async function writtenRun(
+    botId: string,
+    trigger: string = RUN_TRIGGER.Manual,
+    destinationId?: string
+  ): Promise<string> {
+    // A test post is pressed for the digest, which is a test; any other run is a run now
+    const started =
+      destinationId === undefined ? await runs.runNow(ANN, botId) : await runs.testChannel(ANN, botId, 'digest')
     const runId = started.ok ? started.value.id : ''
     if (!started.ok) throw new Error(`the run was refused: ${started.error}`)
     for (const step of [STAGE.Search, STAGE.Writing] as const) {
       await runs.begin(runId, step)
       await runs.complete(runId, step)
     }
-    await database.run.update({ where: { id: runId }, data: { trigger } })
+    await database.run.update({
+      where: { id: runId },
+      data: { trigger, ...(destinationId !== undefined && { destinationId }) }
+    })
     await posts.save({
       runId,
       destinationId: 'digest',
@@ -538,6 +547,208 @@ describe('the publishing to the readers of a bot', () => {
       expect(await database.readerSending.count({ where: { runId } })).toBe(0)
     }
   )
+
+  describe('the test post of a digest in its test mode (I-238)', () => {
+    /** A run of "Post a test here" of the bot's digest, which is a test. */
+    const testPost = (botId: string, destinationId = 'digest'): Promise<string> =>
+      writtenRun(botId, RUN_TRIGGER.ChannelTest, destinationId)
+
+    it('writes one post and sends it to the owner’s chat and to each reader, each chat with a delivery of its own', async () => {
+      await join()
+      const botId = await botOf('test')
+      const readers = await addReaders(botId, 3)
+      const runId = await testPost(botId)
+
+      await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+      expect(sentTo().sort()).toEqual([OWN_CHAT, ...readers].sort())
+      expect(new Set(telegram.calls.map(({ body }) => body['text']))).toEqual(
+        new Set(['<b>Morning &lt;news&gt;</b>\n\nПерша'])
+      )
+      expect(await database.writtenPost.count({ where: { runId } })).toBe(1)
+      expect(await database.delivery.count({ where: { runId } })).toBe(1)
+      expect(await database.readerDelivery.count({ where: { runId, state: 'delivered' } })).toBe(3)
+      expect(await stateOf(runId)).toBe('published')
+      expect((await reports.of(ANN, botId, runId))?.problems.readers).toEqual({ total: 3, reached: 3 })
+    })
+
+    it('goes to the owner’s chat alone where the bot has no reader, as it did', async () => {
+      await join()
+      const runId = await testPost(await botOf('test'))
+
+      await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+      expect(sentTo()).toEqual([OWN_CHAT])
+      expect(await database.readerSending.count({ where: { runId } })).toBe(0)
+      expect(await database.readerDelivery.count({ where: { runId } })).toBe(0)
+    })
+
+    it('reaches the readers where the owner has joined no chat, and the run is published', async () => {
+      const botId = await botOf('test')
+      const readers = await addReaders(botId, 2)
+      const runId = await testPost(botId)
+
+      await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+      expect(sentTo().sort()).toEqual(readers.sort())
+      expect(await stateOf(runId)).toBe('published')
+      expect((await database.delivery.findFirstOrThrow({ where: { runId } })).state).toBe('failed')
+    })
+
+    it('fails neither the run nor the others for a reader who blocked the bot', async () => {
+      await join()
+      const botId = await botOf('test')
+      const [first, second] = await addReaders(botId, 2)
+      telegram.queue(OK, BLOCKED)
+      const runId = await testPost(botId)
+
+      await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+      expect(await stateOf(runId)).toBe('published')
+      const states = await Promise.all([rowOf(runId, first ?? ''), rowOf(runId, second ?? '')])
+      expect(states.map(({ state }) => state).sort()).toEqual(['delivered', 'failed'])
+      expect((await reports.of(ANN, botId, runId))?.problems.readers).toEqual({ total: 2, reached: 1 })
+    })
+
+    it('gives an owner who is a reader too the post once', async () => {
+      await join()
+      const botId = await botOf('test')
+      await ownerAsReader(botId)
+      const [other] = await addReaders(botId, 1)
+      const runId = await testPost(botId)
+
+      await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+
+      expect(sentTo().sort()).toEqual([OWN_CHAT, other].sort())
+      expect(await database.readerDelivery.count({ where: { runId } })).toBe(1)
+    })
+
+    it('sends the owner’s chat alone, and says why, once the owner has not the permission for readers', async () => {
+      await join()
+      const botId = await botOf('test')
+      await addReaders(botId, 2)
+      await database.userRole.delete({ where: { userId_roleId: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID } } })
+      const runId = await testPost(botId)
+
+      await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+      await database.userRole.create({ data: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: now } })
+
+      expect(sentTo()).toEqual([OWN_CHAT])
+      expect((await reports.of(ANN, botId, runId))?.problems.readers).toEqual({
+        total: 0,
+        reached: 0,
+        held: 'no-permission'
+      })
+    })
+
+    it('goes on after a runner stopped half way, and nobody gets it twice', async () => {
+      await join()
+      const botId = await botOf('test')
+      const readers = await addReaders(botId, 4)
+      const runId = await testPost(botId)
+      calledUntilStopped = 2
+
+      await expect(stage.handle(runId, PUBLISHING_ACTION.Publish, false)).rejects.toThrow('the runner stopped')
+      calledUntilStopped = Number.POSITIVE_INFINITY
+      await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+      await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: `${runId}-resend` })
+
+      expect(sentTo().sort()).toEqual([OWN_CHAT, ...readers].sort())
+      expect(await database.readerDelivery.count({ where: { runId, state: 'delivered' } })).toBe(4)
+    })
+
+    it('never sends it, at a rest or a resend, to a reader who came after the first sending, nor where the first sending was held', async () => {
+      await join()
+      // No reader at the first sending, and Telegram limits the owner's chat: the rest comes later, when a reader has joined
+      const early = await botOf('test')
+      telegram.queue(LIMITED)
+      const waiting = await testPost(early)
+      await stage.handle(waiting, PUBLISHING_ACTION.Publish, false)
+      expect(await stateOf(waiting)).toBe('publishing')
+      await addReaders(early, 1, 20)
+      telegram.calls.length = 0
+      await stage.handle(waiting, PUBLISHING_ACTION.SendRest, false, { later: 0 })
+      expect(sentTo()).toEqual([OWN_CHAT])
+      await stage.handle(waiting, PUBLISHING_ACTION.Resend, false, { jobId: `${waiting}-resend` })
+      expect(sentTo().filter((chat) => chat !== OWN_CHAT)).toEqual([])
+      expect(await database.readerDelivery.count({ where: { runId: waiting } })).toBe(0)
+
+      // Held at the first sending for the permission, and given back: a resend still reaches no reader
+      const held = await botOf('test')
+      await addReaders(held, 2, 30)
+      await database.userRole.delete({ where: { userId_roleId: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID } } })
+      const refused = await testPost(held)
+      await stage.handle(refused, PUBLISHING_ACTION.Publish, false)
+      await database.userRole.create({ data: { userId: ANN.id, roleId: SUPER_ADMIN_ROLE_ID, grantedAt: now } })
+      telegram.calls.length = 0
+      await stage.handle(refused, PUBLISHING_ACTION.Resend, false, { jobId: `${refused}-resend` })
+      expect(sentTo().filter((chat) => chat !== OWN_CHAT)).toEqual([])
+      expect(await database.readerDelivery.count({ where: { runId: refused } })).toBe(0)
+    })
+
+    it('takes the post down from every chat that has it, and a resend after it sends nothing', async () => {
+      await join()
+      const botId = await botOf('test')
+      await addReaders(botId, 2)
+      const runId = await testPost(botId)
+      await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+      telegram.calls.length = 0
+
+      await stage.handle(runId, PUBLISHING_ACTION.TakeDown, false)
+      expect(sentTo('deleteMessage').sort()).toHaveLength(3)
+      await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: `${runId}-resend` })
+
+      expect(sentTo()).toEqual([])
+      expect(await database.readerDelivery.count({ where: { runId, state: 'deleted' } })).toBe(2)
+    })
+
+    it('sends a reader whose chat failed the post again by a resend, and nobody else', async () => {
+      await join()
+      const botId = await botOf('test')
+      const readers = await addReaders(botId, 2)
+      telegram.queue(OK, GONE)
+      const runId = await testPost(botId)
+      await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+      telegram.calls.length = 0
+
+      await stage.handle(runId, PUBLISHING_ACTION.Resend, false, { jobId: `${runId}-resend` })
+
+      expect(sentTo()).toHaveLength(1)
+      expect(readers).toContain(sentTo()[0])
+    })
+
+    it('sends nothing to a reader for a test pressed for another channel, nor for a scheduled run of the digest in test mode', async () => {
+      await join()
+      const botId = await botOf('test')
+      await addReaders(botId, 2)
+      const other = await writtenRun(botId, RUN_TRIGGER.ChannelTest, 'another-channel')
+      await stage.handle(other, PUBLISHING_ACTION.Publish, false)
+      const scheduled = await writtenRun(botId, RUN_TRIGGER.Scheduled, 'digest')
+      await stage.handle(scheduled, PUBLISHING_ACTION.Publish, false)
+
+      expect(sentTo().filter((chat) => chat !== OWN_CHAT)).toEqual([])
+      expect(await database.readerDelivery.count({ where: { runId: { in: [other, scheduled] } } })).toBe(0)
+    })
+
+    it('is refused, as the test of any channel is, once the digest is off', async () => {
+      const off = await botOf('off')
+      await addReaders(off, 1, 9)
+
+      expect(await runs.testChannel(ANN, off, 'digest')).toEqual({ ok: false, error: RUN_FAILURE.ChannelOff })
+    })
+
+    it('never reaches a reader by a preview or a free test, where the digest is a test', async () => {
+      await join()
+      const botId = await botOf('test')
+      await addReaders(botId, 2)
+      for (const trigger of [RUN_TRIGGER.Preview, RUN_TRIGGER.Test]) {
+        const runId = await writtenRun(botId, trigger, 'digest')
+        await stage.handle(runId, PUBLISHING_ACTION.Publish, false)
+        expect(await database.readerDelivery.count({ where: { runId } })).toBe(0)
+      }
+      expect(sentTo().filter((chat) => chat !== OWN_CHAT)).toEqual([])
+    })
+  })
 
   it('takes a post down from every chat that got it, and keeps the readers’ records of a post past its 48 hours', async () => {
     await join()
